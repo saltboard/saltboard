@@ -140,13 +140,24 @@ class ScopeTalkBackTest {
     @Test
     fun manyWavesAreFoldedAtFirst() {
         val waves = buildRunsUi(
-            ActivityRuns(runs = (1..100).map { ActivityRun(it, 300.0 + it, timerSeconds = 40.0) }),
+            ActivityRuns(
+                runs = (1..100).map {
+                    ActivityRun(it, distanceMeters = 300.0 + it, timerSeconds = 40.0)
+                },
+            ),
         )!!
         show { RunsCard(waves, Color.Blue, selected = null) }
         val rows = hasContentDescription("Wave ", substring = true)
         compose.onAllNodes(rows, useUnmergedTree = true).assertCountEquals(10)
         compose.onNodeWithText("Show all (100)").performClick()
         compose.onAllNodes(rows, useUnmergedTree = true).assertCountEquals(100)
+    }
+
+    /** The marked row stays in sight: the first ten and that one. */
+    @Test
+    fun aFoldedTableKeepsTheMarkedRow() {
+        assertEquals((1..10) + 40, foldedRows((1..100).toList()) { it == 40 })
+        assertEquals((1..10).toList(), foldedRows((1..100).toList()) { it == 3 })
     }
 
     private fun scope(number: Int) = RunScope(

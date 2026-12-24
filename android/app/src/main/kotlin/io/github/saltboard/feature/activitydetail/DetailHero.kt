@@ -47,7 +47,11 @@ fun ActivityDetailUi.detailNumbers(scope: RunScope?): DetailNumbers {
     val hero = metrics.heroMetrics()
     val waves = hero.any { it.kind == SessionMetricKind.Waves }
     val covered = hero.flatMap { it.kind.statLabels(waves) }.toSet()
-    return DetailNumbers(hero, emptyList(), stats.filter { it.label !in covered })
+    return DetailNumbers(
+        metrics = hero,
+        shown = emptyList(),
+        rest = stats.filter { it.label !in covered } + runs?.totals.orEmpty(),
+    )
 }
 
 /**

@@ -75,11 +75,13 @@
     <string name="act_laps_chart_fastest">最快：第 %2$d %1$s，%3$s，%4$s。</string>
     <string name="act_laps_chart_slowest">最慢：第 %2$d %1$s，%3$s。</string>
     <string name="act_stat_lap_calories">卡路里 · 本圈合计</string>
-    <string name="act_noun_run">道浪</string>
+    <string name="act_noun_wave">道浪</string>
+    <string name="act_noun_run">趟</string>
     <string name="act_noun_lap">圈</string>
     <string name="act_noun_split">分段</string>
     <string name="act_noun_interval">间歇</string>
-    <string name="act_noun_run_title">道浪</string>
+    <string name="act_noun_wave_title">道浪</string>
+    <string name="act_noun_run_title">趟</string>
     <string name="act_noun_lap_title">圈</string>
     <string name="act_noun_split_title">分段</string>
     <string name="act_noun_interval_title">间歇</string>
@@ -89,7 +91,8 @@
     <string name="act_map_of_lap">第 %1$d 圈的地图</string>
     <string name="act_map_of_split">第 %1$d 分段的地图</string>
     <string name="act_map_of_interval">第 %1$d 个间歇的地图</string>
-    <string name="act_map_no_route_run">地图上未显示第 %1$d 道浪的路线</string>
+    <string name="act_map_no_route_wave">地图上未显示第 %1$d 道浪的路线</string>
+    <string name="act_map_no_route_run">地图上未显示第 %1$d 趟的路线</string>
     <string name="act_map_no_route_lap">地图上未显示第 %1$d 圈的路线</string>
     <string name="act_map_no_route_split">地图上未显示第 %1$d 分段的路线</string>
     <string name="act_map_no_route_interval">地图上未显示第 %1$d 个间歇的路线</string>
@@ -107,8 +110,11 @@
     <string name="act_whole_ride">整个骑行</string>
     <string name="act_whole_swim">整个游泳</string>
     <string name="act_whole_activity">整个活动</string>
-    <plurals name="act_count_runs">
+    <plurals name="act_count_waves">
         <item quantity="other">%1$d 道浪</item>
+    </plurals>
+    <plurals name="act_count_runs">
+        <item quantity="other">%1$d 趟</item>
     </plurals>
     <plurals name="act_count_laps">
         <item quantity="other">%1$d 圈</item>
@@ -124,7 +130,7 @@
     <string name="act_scope_entry_starred">第 %2$d %1$s，%3$s</string>
     <string name="act_scope_announce_entry">第 %2$d %1$s，共 %3$d%4$s。统计数据只显示这一%5$s。%6$s</string>
     <string name="act_scope_announce_whole">%1$s，%2$s。统计数据显示全部。</string>
-    <string name="act_fit_title_runs">浪未加载</string>
+    <string name="act_fit_title_waves">浪未加载</string>
     <string name="act_fit_title_laps">圈未加载</string>
     <string name="act_fit_title_details">部分详情未加载</string>
     <string name="act_fit_offline">你处于离线状态。浪、圈和手表型号来自活动文件，Saltboard 只会从 Garmin 下载一次。恢复联网后会重试。</string>

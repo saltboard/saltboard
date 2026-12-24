@@ -82,11 +82,13 @@
     <string name="act_laps_chart_slowest">Más lento: %1$s %2$d, %3$s.</string>
     <string name="act_stat_lap_calories">Calorías · total de la vuelta</string>
 
-    <string name="act_noun_run">ola</string>
+    <string name="act_noun_wave">ola</string>
+    <string name="act_noun_run">pasada</string>
     <string name="act_noun_lap">vuelta</string>
     <string name="act_noun_split">parcial</string>
     <string name="act_noun_interval">intervalo</string>
-    <string name="act_noun_run_title">Ola</string>
+    <string name="act_noun_wave_title">Ola</string>
+    <string name="act_noun_run_title">Pasada</string>
     <string name="act_noun_lap_title">Vuelta</string>
     <string name="act_noun_split_title">Parcial</string>
     <string name="act_noun_interval_title">Intervalo</string>
@@ -96,7 +98,8 @@
     <string name="act_map_of_lap">Mapa de la vuelta %1$d</string>
     <string name="act_map_of_split">Mapa del parcial %1$d</string>
     <string name="act_map_of_interval">Mapa del intervalo %1$d</string>
-    <string name="act_map_no_route_run">Sin ruta en el mapa para la ola %1$d</string>
+    <string name="act_map_no_route_wave">Sin ruta en el mapa para la ola %1$d</string>
+    <string name="act_map_no_route_run">Sin ruta en el mapa para la pasada %1$d</string>
     <string name="act_map_no_route_lap">Sin ruta en el mapa para la vuelta %1$d</string>
     <string name="act_map_no_route_split">Sin ruta en el mapa para el parcial %1$d</string>
     <string name="act_map_no_route_interval">Sin ruta en el mapa para el intervalo %1$d</string>
@@ -114,10 +117,15 @@
     <string name="act_whole_ride">Salida completa</string>
     <string name="act_whole_swim">Nado completo</string>
     <string name="act_whole_activity">Actividad completa</string>
-    <plurals name="act_count_runs">
+    <plurals name="act_count_waves">
         <item quantity="one">%1$d ola</item>
         <item quantity="many">%1$d de olas</item>
         <item quantity="other">%1$d olas</item>
+    </plurals>
+    <plurals name="act_count_runs">
+        <item quantity="one">%1$d pasada</item>
+        <item quantity="many">%1$d de pasadas</item>
+        <item quantity="other">%1$d pasadas</item>
     </plurals>
     <plurals name="act_count_laps">
         <item quantity="one">%1$d vuelta</item>
@@ -140,7 +148,7 @@
     <string name="act_scope_announce_entry">%1$s %2$d de %3$d%4$s. Los datos muestran solo esta selección (%5$s).%6$s</string>
     <string name="act_scope_announce_whole">%1$s, %2$s. Los datos muestran todo.</string>
 
-    <string name="act_fit_title_runs">No se cargaron las olas</string>
+    <string name="act_fit_title_waves">No se cargaron las olas</string>
     <string name="act_fit_title_laps">No se cargaron las vueltas</string>
     <string name="act_fit_title_details">No se cargaron algunos detalles</string>
     <string name="act_fit_offline">No tienes conexión. Las olas, las vueltas y el modelo del reloj salen del archivo de la actividad, que Saltboard descarga de Garmin una sola vez. Lo volverá a intentar cuando vuelvas a tener conexión.</string>

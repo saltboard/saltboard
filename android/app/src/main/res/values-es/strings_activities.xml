@@ -61,11 +61,17 @@
     <string name="act_elevation_unreliable_note">El reloj registró una altitud no válida, así que el ascenso total no es fiable.</string>
     <string name="act_hr_chart_description">Frecuencia cardiaca durante la actividad: media %1$s, máxima %2$s pulsaciones por minuto</string>
     <string name="act_speed_chart_description">Velocidad durante la actividad: máxima %1$s</string>
-    <string name="act_chart_runs_legend">Las zonas sombreadas son olas</string>
-    <plurals name="act_chart_runs_description">
+    <string name="act_chart_waves_legend">Las zonas sombreadas son olas</string>
+    <string name="act_chart_runs_legend">Las zonas sombreadas son pasadas</string>
+    <plurals name="act_chart_waves_description">
         <item quantity="one">La zona sombreada marca %1$d ola.</item>
         <item quantity="many">Las zonas sombreadas marcan %1$d de olas.</item>
         <item quantity="other">Las zonas sombreadas marcan %1$d olas.</item>
+    </plurals>
+    <plurals name="act_chart_runs_description">
+        <item quantity="one">La zona sombreada marca %1$d pasada.</item>
+        <item quantity="many">Las zonas sombreadas marcan %1$d de pasadas.</item>
+        <item quantity="other">Las zonas sombreadas marcan %1$d pasadas.</item>
     </plurals>
 
     <string name="act_stat_duration">Duración</string>
@@ -96,15 +102,22 @@
     <string name="act_stat_stroke_distance">Dist. por brazada</string>
     <string name="act_stat_water_temp">Temp. del agua</string>
 
-    <string name="act_runs_title">Olas</string>
-    <string name="act_run_number">Ola %1$d</string>
+    <string name="act_waves_title">Olas</string>
+    <string name="act_stat_longest_run">Pasada más larga</string>
+    <string name="act_stat_active_time">Activo</string>
+    <string name="act_runs_title">Pasadas</string>
+    <string name="act_wave_number">Ola %1$d</string>
+    <string name="act_run_number">Pasada %1$d</string>
+    <string name="act_wave_longest">Más larga</string>
     <string name="act_run_longest">Más larga</string>
     <string name="act_run_avg">media %1$s</string>
     <string name="act_run_max">máx. %1$s</string>
 
     <string name="act_scope_session_cd">Sesión completa</string>
-    <string name="act_map_of_run">Mapa de la ola %1$d</string>
-    <string name="act_run_no_gps">Sin GPS para esta ola</string>
+    <string name="act_map_of_wave">Mapa de la ola %1$d</string>
+    <string name="act_map_of_run">Mapa de la pasada %1$d</string>
+    <string name="act_wave_no_gps">Sin GPS para esta ola</string>
+    <string name="act_run_no_gps">Sin GPS para esta pasada</string>
 
     <string name="act_chart_heart_rate">Frecuencia cardiaca</string>
     <string name="act_chart_speed">Velocidad</string>

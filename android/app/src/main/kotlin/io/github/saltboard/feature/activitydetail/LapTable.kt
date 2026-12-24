@@ -151,10 +151,9 @@ internal fun LapTable(model: LapsModel, color: Color, accent: Color, selected: I
     val large = LocalDensity.current.fontScale > 1.3f
     val head = headers(model)
     val poolLeading = poolLeadingWidth(model)
-    val rows = if (!showAll &&
-        model.segments.size > COLLAPSE_ABOVE
-    ) {
-        model.segments.take(COLLAPSED_ROWS)
+    val folded = !showAll && model.segments.size > COLLAPSE_ABOVE
+    val rows = if (folded) {
+        foldedRows(model.segments) { selected != null && it.number == selected }
     } else {
         model.segments
     }
@@ -182,7 +181,7 @@ internal fun LapTable(model: LapsModel, color: Color, accent: Color, selected: I
                 }
             }
         }
-        if (!showAll && model.segments.size > COLLAPSE_ABOVE) {
+        if (folded) {
             ShowAllButton(model.segments.size) { showAll = true }
         }
     }
@@ -247,6 +246,10 @@ internal fun TableRow(modifier: Modifier, content: @Composable RowScope.() -> Un
  */
 
 /** More rows than this collapse to the first [COLLAPSED_ROWS] and a "Show all" button. */
-private const val COLLAPSE_ABOVE = 12
+internal const val COLLAPSE_ABOVE = 12
 
 private const val COLLAPSED_ROWS = 10
+
+/** The first [rows] of a long table, and the marked one also when it comes later. */
+internal fun <T> foldedRows(rows: List<T>, isMarked: (T) -> Boolean): List<T> =
+    rows.filterIndexed { i, row -> i < COLLAPSED_ROWS || isMarked(row) }

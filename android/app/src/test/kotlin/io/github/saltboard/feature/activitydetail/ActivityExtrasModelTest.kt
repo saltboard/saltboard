@@ -128,7 +128,7 @@ class ActivityExtrasModelTest {
                 laps = laps,
             )
         val ui = buildActivityDetailUi(activity("wakesurfing", ActivitySummary()), null, null, fit)
-        assertEquals(ScopeNoun.Run, ui.scopeSet!!.noun)
+        assertEquals(ScopeNoun.Wave, ui.scopeSet!!.noun)
         assertEquals(WholeNoun.Session, ui.scopeSet!!.whole)
         assertNull(ui.laps)
     }
@@ -168,7 +168,7 @@ class ActivityExtrasModelTest {
 
     @Test
     fun noGpsNoteAndMapLabelUseTheScopeNoun() {
-        assertEquals(R.string.act_run_no_gps, ScopeNoun.Run.noGps)
+        assertEquals(R.string.act_wave_no_gps, ScopeNoun.Wave.noGps)
         assertEquals(R.string.act_lap_no_gps, ScopeNoun.Lap.noGps)
         assertEquals(R.string.act_split_no_gps, ScopeNoun.Split.noGps)
         assertEquals(R.string.act_interval_no_gps, ScopeNoun.Interval.noGps)

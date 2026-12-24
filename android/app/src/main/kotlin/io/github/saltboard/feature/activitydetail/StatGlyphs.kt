@@ -14,12 +14,14 @@ import io.github.saltboard.core.ui.art.MetricGlyph
  */
 fun statGlyph(@StringRes label: Int): MetricGlyph? = when (label) {
     R.string.act_stat_duration,
+    R.string.act_stat_active_time,
     R.string.act_stat_session_time,
     R.string.act_stat_moving_time,
     -> MetricGlyph.Duration
 
     R.string.act_stat_distance,
     R.string.act_stat_distance_approx,
+    R.string.act_stat_longest_run,
     -> MetricGlyph.Distance
 
     R.string.act_stat_avg_pace,

@@ -30,17 +30,33 @@ data class RunRow(
     val isLongest: Boolean,
 )
 
-/** The "Waves" section: one row per wave (FIT run) and the segments for the map. */
+/**
+ * The waves of a water sport or the runs of a snow sport (both FIT "runs", [noun]): one row each and
+ * the segments for the map.
+ */
 data class RunsUi(
     val rows: List<RunRow>,
     val mapRuns: List<TrackRun>,
+    val noun: ScopeNoun = ScopeNoun.Wave,
+    /** Their totals where the strong card has none: the longest run and the active time. */
+    val totals: List<StatItem> = emptyList(),
     /** One entry per run, in run order: what the screen shows in that run's scope (ux-activity-extras.md §7). */
     val scopes: List<RunScope> = emptyList(),
     /** Each run's time range on the session HR/speed charts, in elapsed minutes (see [runChartBands]). */
     val chartBands: List<ClosedFloatingPointRange<Double>> = emptyList(),
 ) {
     val count: Int get() = rows.size
+    val bands: RunBands get() = RunBands(chartBands, noun)
     fun scope(number: Int?): RunScope? = number?.let { n -> scopes.firstOrNull { it.number == n } }
+}
+
+/** The shaded parts of a session chart, in minutes, and what they are. */
+data class RunBands(val ranges: List<ClosedFloatingPointRange<Double>>, val noun: ScopeNoun) {
+    val isEmpty: Boolean get() = ranges.isEmpty()
+
+    companion object {
+        val None = RunBands(emptyList(), ScopeNoun.Wave)
+    }
 }
 
 /**
@@ -59,7 +75,7 @@ data class RunScope(
     val endLocal: LocalTime?,
 ) {
     /**
-     * The entry's wall-clock span for the scope stepper: `07:12–07:19`, `7:12–7:19 AM`, or just
+     * The entry's wall-clock span on the strong card: `07:12–07:19`, `7:12–7:19 AM`, or just
      * the start when the end is unknown; null without a start. [is24Hour] is the user's time
      * format (`is24HourClock()`).
      */
@@ -71,7 +87,7 @@ data class RunScope(
 }
 
 /**
- * What one scope entry is called: a wakesurf run, a lap, a computed km split or an interval.
+ * What one scope entry is called: a wave, the run of a snow sport, a lap, a computed km split or an interval.
  * [noGps] is the note shown when the selected entry has no track ("No GPS for this lap"), [mapOf]
  * the map's label ("Map of lap 3") and [noRoute] its label when the entry has no GPS point, so
  * the map draws no route for it ("No route on the map for lap 3"); a walk never talks about "runs".
@@ -81,6 +97,7 @@ enum class ScopeNoun(
     @param:StringRes val mapOf: Int,
     @param:StringRes val noRoute: Int,
 ) {
+    Wave(R.string.act_wave_no_gps, R.string.act_map_of_wave, R.string.act_map_no_route_wave),
     Run(R.string.act_run_no_gps, R.string.act_map_of_run, R.string.act_map_no_route_run),
     Lap(R.string.act_lap_no_gps, R.string.act_map_of_lap, R.string.act_map_no_route_lap),
     Split(R.string.act_split_no_gps, R.string.act_map_of_split, R.string.act_map_no_route_split),
@@ -150,7 +167,7 @@ data class ChartSeries(val x: List<Double>, val y: List<Double>) {
         get() = if (x.size < 2) 1.0 else maxOf(1.0, 3 * (x.last() - x.first()) / (x.size - 1))
 }
 
-/** The waves section from the FIT runs; null when there are none. */
+/** The waves, or the runs of a sport without [water], from the FIT file; null when there are none. */
 fun buildRunsUi(
     runs: ActivityRuns?,
     details: ActivityDetails? = null,
@@ -184,8 +201,23 @@ fun buildRunsUi(
         runScope(run, runStats(run, water, units), series, utcOffsetSeconds, units)
             .copy(isLongest = run.number == longest)
     }
-    return RunsUi(rows, mapRuns, scopes, runChartBands(runs, details))
+    return RunsUi(
+        rows = rows,
+        mapRuns = mapRuns,
+        noun = if (water) ScopeNoun.Wave else ScopeNoun.Run,
+        totals = if (water) emptyList() else runTotals(runs, units),
+        scopes = scopes,
+        chartBands = runChartBands(runs, details),
+    )
 }
+
+/** What the strong card says of waves, for the runs of a snow sport: it leads with other numbers. */
+private fun runTotals(runs: ActivityRuns, units: UnitSystem): List<StatItem> = listOfNotNull(
+    ActivityFormat.distance(runs.longest?.distanceMeters, units)
+        ?.let { StatItem(R.string.act_stat_longest_run, it) },
+    ActivityFormat.duration(runs.activeSeconds)
+        ?.let { StatItem(R.string.act_stat_active_time, it) },
+)
 
 /** What the screen shows while the wave [run] is chosen: its numbers, its part of the charts, its time. */
 private fun runScope(

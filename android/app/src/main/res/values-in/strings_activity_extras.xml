@@ -81,11 +81,13 @@
     <string name="act_laps_chart_slowest">Paling lambat: %1$s %2$d, %3$s.</string>
     <string name="act_stat_lap_calories">Kalori · total lap</string>
 
-    <string name="act_noun_run">ombak</string>
+    <string name="act_noun_wave">ombak</string>
+    <string name="act_noun_run">putaran</string>
     <string name="act_noun_lap">lap</string>
     <string name="act_noun_split">split</string>
     <string name="act_noun_interval">interval</string>
-    <string name="act_noun_run_title">Ombak</string>
+    <string name="act_noun_wave_title">Ombak</string>
+    <string name="act_noun_run_title">Putaran</string>
     <string name="act_noun_lap_title">Lap</string>
     <string name="act_noun_split_title">Split</string>
     <string name="act_noun_interval_title">Interval</string>
@@ -95,7 +97,8 @@
     <string name="act_map_of_lap">Peta lap %1$d</string>
     <string name="act_map_of_split">Peta split %1$d</string>
     <string name="act_map_of_interval">Peta interval %1$d</string>
-    <string name="act_map_no_route_run">Tidak ada rute di peta untuk ombak %1$d</string>
+    <string name="act_map_no_route_wave">Tidak ada rute di peta untuk ombak %1$d</string>
+    <string name="act_map_no_route_run">Tidak ada rute di peta untuk putaran %1$d</string>
     <string name="act_map_no_route_lap">Tidak ada rute di peta untuk lap %1$d</string>
     <string name="act_map_no_route_split">Tidak ada rute di peta untuk split %1$d</string>
     <string name="act_map_no_route_interval">Tidak ada rute di peta untuk interval %1$d</string>
@@ -113,8 +116,11 @@
     <string name="act_whole_ride">Seluruh sesi sepeda</string>
     <string name="act_whole_swim">Seluruh renang</string>
     <string name="act_whole_activity">Seluruh aktivitas</string>
-    <plurals name="act_count_runs">
+    <plurals name="act_count_waves">
         <item quantity="other">%1$d ombak</item>
+    </plurals>
+    <plurals name="act_count_runs">
+        <item quantity="other">%1$d putaran</item>
     </plurals>
     <plurals name="act_count_laps">
         <item quantity="other">%1$d lap</item>
@@ -131,7 +137,7 @@
     <string name="act_scope_announce_entry">%1$s %2$d dari %3$d%4$s. Statistik hanya menampilkan %5$s ini.%6$s</string>
     <string name="act_scope_announce_whole">%1$s, %2$s. Statistik menampilkan semuanya.</string>
 
-    <string name="act_fit_title_runs">Ombak tidak dapat dimuat</string>
+    <string name="act_fit_title_waves">Ombak tidak dapat dimuat</string>
     <string name="act_fit_title_laps">Lap tidak dapat dimuat</string>
     <string name="act_fit_title_details">Beberapa detail tidak dapat dimuat</string>
     <string name="act_fit_offline">Anda sedang offline. Ombak, lap, dan model jam tangan berasal dari file aktivitas, yang diunduh Saltboard dari Garmin satu kali. Saltboard akan mencoba lagi saat Anda kembali online.</string>

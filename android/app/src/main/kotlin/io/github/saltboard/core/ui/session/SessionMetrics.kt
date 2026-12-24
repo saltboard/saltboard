@@ -281,7 +281,13 @@ private fun unsuitableKinds(sport: SessionSport, rowing: Boolean): Set<SessionMe
         SessionSport.Other -> if (rowing) {
             setOf(SessionMetricKind.Pace100, SessionMetricKind.AvgPace)
         } else {
-            setOf(SessionMetricKind.Pace100)
+            // The runs of a day on skis are no waves.
+            setOf(
+                SessionMetricKind.Pace100,
+                SessionMetricKind.Waves,
+                SessionMetricKind.LongestWave,
+                SessionMetricKind.OnTheWater,
+            )
         }
     }
 

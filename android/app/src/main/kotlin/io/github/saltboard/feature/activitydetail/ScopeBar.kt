@@ -59,6 +59,9 @@ private data class ScopeWords(
 @Composable
 private fun scopeWords(set: ScopeSet): ScopeWords {
     val (noun, title) = when (set.noun) {
+        ScopeNoun.Wave -> stringResource(R.string.act_noun_wave) to
+            stringResource(R.string.act_noun_wave_title)
+
         ScopeNoun.Run -> stringResource(R.string.act_noun_run) to
             stringResource(R.string.act_noun_run_title)
 
@@ -81,6 +84,8 @@ private fun scopeWords(set: ScopeSet): ScopeWords {
         WholeNoun.Activity -> stringResource(R.string.act_whole_activity)
     }
     val count = when (set.noun) {
+        ScopeNoun.Wave -> pluralStringResource(R.plurals.act_count_waves, set.count, set.count)
+
         ScopeNoun.Run -> pluralStringResource(R.plurals.act_count_runs, set.count, set.count)
 
         ScopeNoun.Lap -> pluralStringResource(R.plurals.act_count_laps, set.count, set.count)
@@ -105,12 +110,10 @@ private fun scopeWords(set: ScopeSet): ScopeWords {
         },
         wholeName = wholeName,
         star = stringResource(
-            if (set.noun ==
-                ScopeNoun.Run
-            ) {
-                R.string.act_run_longest
-            } else {
-                R.string.act_laps_fastest
+            when (set.noun) {
+                ScopeNoun.Wave -> R.string.act_wave_longest
+                ScopeNoun.Run -> R.string.act_run_longest
+                else -> R.string.act_laps_fastest
             },
         ),
         count = count,

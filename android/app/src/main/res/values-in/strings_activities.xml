@@ -59,9 +59,13 @@
     <string name="act_elevation_unreliable_note">Jam tangan merekam ketinggian yang tidak valid, jadi total pendakian tidak dapat diandalkan.</string>
     <string name="act_hr_chart_description">Denyut jantung selama aktivitas: rata-rata %1$s, tertinggi %2$s denyut per menit</string>
     <string name="act_speed_chart_description">Kecepatan selama aktivitas: tertinggi %1$s</string>
-    <string name="act_chart_runs_legend">Area berarsir adalah ombak</string>
-    <plurals name="act_chart_runs_description">
+    <string name="act_chart_waves_legend">Area berarsir adalah ombak</string>
+    <string name="act_chart_runs_legend">Area berarsir adalah putaran</string>
+    <plurals name="act_chart_waves_description">
         <item quantity="other">Area berarsir menandai %1$d ombak.</item>
+    </plurals>
+    <plurals name="act_chart_runs_description">
+        <item quantity="other">Area berarsir menandai %1$d putaran.</item>
     </plurals>
 
     <string name="act_stat_duration">Durasi</string>
@@ -92,15 +96,22 @@
     <string name="act_stat_stroke_distance">Jarak per stroke</string>
     <string name="act_stat_water_temp">Suhu air</string>
 
-    <string name="act_runs_title">Ombak</string>
-    <string name="act_run_number">Ombak %1$d</string>
+    <string name="act_waves_title">Ombak</string>
+    <string name="act_stat_longest_run">Putaran terpanjang</string>
+    <string name="act_stat_active_time">Aktif</string>
+    <string name="act_runs_title">Putaran</string>
+    <string name="act_wave_number">Ombak %1$d</string>
+    <string name="act_run_number">Putaran %1$d</string>
+    <string name="act_wave_longest">Terpanjang</string>
     <string name="act_run_longest">Terpanjang</string>
     <string name="act_run_avg">rata-rata %1$s</string>
     <string name="act_run_max">maks. %1$s</string>
 
     <string name="act_scope_session_cd">Seluruh sesi</string>
-    <string name="act_map_of_run">Peta ombak %1$d</string>
-    <string name="act_run_no_gps">Tidak ada GPS untuk ombak ini</string>
+    <string name="act_map_of_wave">Peta ombak %1$d</string>
+    <string name="act_map_of_run">Peta putaran %1$d</string>
+    <string name="act_wave_no_gps">Tidak ada GPS untuk ombak ini</string>
+    <string name="act_run_no_gps">Tidak ada GPS untuk putaran ini</string>
 
     <string name="act_chart_heart_rate">Denyut jantung</string>
     <string name="act_chart_speed">Kecepatan</string>

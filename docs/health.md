@@ -210,7 +210,7 @@ Common to all activities: duration, distance (if > 0), avg/max HR, active calori
 | Type | Show | Derive / caveat |
 |---|---|---|
 | Running | Pace (min:ss /km from `averageMovingSpeed`), avg HR, cadence (steps/min), stride length, elevation gain, km splits from FIT/laps, zones | Optional **aerobic decoupling** (speed:HR ratio, 1st half ÷ 2nd half − 1) for steady runs ≥ 40 min; < 5% = "steady" |
-| Open-water swim | Distance (m), pace **/100 m** (from moving speed), SWOLF, total strokes, stroke rate (spm), distance per stroke, water temp (`averageTemperature`) | GPS drifts in water: label distance "approx." Wrist HR in water is unreliable: grey out HR/zones with ⓘ "Wrist heart rate is less accurate in water" (the ⓘ opens the tile's info sheet, `ux-activity-extras.md` §1.2.1) |
+| Open-water swim | Distance (m; yd or mi in imperial, `ux-units.md` §1), pace **/100 m or /100 yd** (from moving speed), SWOLF, total strokes, stroke rate (spm), distance per stroke, water temp (`averageTemperature`) | GPS drifts in water: label distance "approx." Wrist HR in water is unreliable: grey out HR/zones with ⓘ "Wrist heart rate is less accurate in water" (the ⓘ opens the tile's info sheet, `ux-activity-extras.md` §1.2.1) |
 | Wakesurf | Session time, **ride count** (each ride is a separate ~5-min activity, so count that day's wakesurf activities, or laps if > 1), max speed (km/h) | Same HR caveat as swimming. No pace. Elevation is a sentinel (−500): hide it |
 | Walking | Steps, distance, pace, avg HR, duration | Short auto-detected walks: list them under "Other movement", not as workouts |
 | Indoor cardio | Duration, avg/max HR, zones, calories | No distance or pace |

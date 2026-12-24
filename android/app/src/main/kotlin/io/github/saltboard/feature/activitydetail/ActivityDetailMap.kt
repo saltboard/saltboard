@@ -55,7 +55,7 @@ internal fun DetailMap(
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val noun = scopes?.noun ?: ScopeNoun.Run
+    val noun = scopes?.noun ?: ScopeNoun.Wave
     // "Map of the whole walk", or the selected entry's; one without GPS says so, as the map draws no
     // route for it (#274).
     val label = when {

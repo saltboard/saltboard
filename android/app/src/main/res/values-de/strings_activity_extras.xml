@@ -80,11 +80,13 @@
     <string name="act_laps_chart_slowest">Langsamste: %1$s %2$d, %3$s.</string>
     <string name="act_stat_lap_calories">Kalorien · Runde gesamt</string>
 
-    <string name="act_noun_run">Welle</string>
+    <string name="act_noun_wave">Welle</string>
+    <string name="act_noun_run">Run</string>
     <string name="act_noun_lap">Runde</string>
     <string name="act_noun_split">Split</string>
     <string name="act_noun_interval">Intervall</string>
-    <string name="act_noun_run_title">Welle</string>
+    <string name="act_noun_wave_title">Welle</string>
+    <string name="act_noun_run_title">Run</string>
     <string name="act_noun_lap_title">Runde</string>
     <string name="act_noun_split_title">Split</string>
     <string name="act_noun_interval_title">Intervall</string>
@@ -94,7 +96,8 @@
     <string name="act_map_of_lap">Karte von Runde %1$d</string>
     <string name="act_map_of_split">Karte von Split %1$d</string>
     <string name="act_map_of_interval">Karte von Intervall %1$d</string>
-    <string name="act_map_no_route_run">Keine Route auf der Karte für Welle %1$d</string>
+    <string name="act_map_no_route_wave">Keine Route auf der Karte für Welle %1$d</string>
+    <string name="act_map_no_route_run">Keine Route auf der Karte für Run %1$d</string>
     <string name="act_map_no_route_lap">Keine Route auf der Karte für Runde %1$d</string>
     <string name="act_map_no_route_split">Keine Route auf der Karte für Split %1$d</string>
     <string name="act_map_no_route_interval">Keine Route auf der Karte für Intervall %1$d</string>
@@ -112,9 +115,13 @@
     <string name="act_whole_ride">Ganze Fahrt</string>
     <string name="act_whole_swim">Ganzes Schwimmen</string>
     <string name="act_whole_activity">Ganze Aktivität</string>
-    <plurals name="act_count_runs">
+    <plurals name="act_count_waves">
         <item quantity="one">%1$d Welle</item>
         <item quantity="other">%1$d Wellen</item>
+    </plurals>
+    <plurals name="act_count_runs">
+        <item quantity="one">%1$d Run</item>
+        <item quantity="other">%1$d Runs</item>
     </plurals>
     <plurals name="act_count_laps">
         <item quantity="one">%1$d Runde</item>
@@ -134,7 +141,7 @@
     <string name="act_scope_announce_entry">%1$s %2$d von %3$d%4$s. Werte nur für diese Auswahl (%5$s).%6$s</string>
     <string name="act_scope_announce_whole">%1$s, %2$s. Werte für alles.</string>
 
-    <string name="act_fit_title_runs">Wellen nicht geladen</string>
+    <string name="act_fit_title_waves">Wellen nicht geladen</string>
     <string name="act_fit_title_laps">Runden nicht geladen</string>
     <string name="act_fit_title_details">Einige Details nicht geladen</string>
     <string name="act_fit_offline">Du bist offline. Wellen, Runden und das Uhrenmodell stammen aus der Aktivitätsdatei, die Saltboard einmal von Garmin herunterlädt. Es versucht es erneut, sobald du wieder online bist.</string>

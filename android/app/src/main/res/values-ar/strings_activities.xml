@@ -72,14 +72,23 @@
     <string name="act_elevation_unreliable_note">سجّلت الساعة ارتفاعًا غير صالح، لذا فإن الصعود الإجمالي غير موثوق.</string>
     <string name="act_hr_chart_description">نبض القلب خلال النشاط: المتوسط %1$s، والأعلى %2$s نبضة في الدقيقة</string>
     <string name="act_speed_chart_description">السرعة خلال النشاط: الأعلى %1$s</string>
-    <string name="act_chart_runs_legend">المناطق المظللة هي الأمواج</string>
-    <plurals name="act_chart_runs_description">
+    <string name="act_chart_waves_legend">المناطق المظللة هي الأمواج</string>
+    <string name="act_chart_runs_legend">المناطق المظللة هي الجولات</string>
+    <plurals name="act_chart_waves_description">
         <item quantity="zero">المناطق المظللة تحدد %1$d موجة.</item>
         <item quantity="one">المنطقة المظللة تحدد موجة واحدة.</item>
         <item quantity="two">المنطقتان المظللتان تحددان موجتين.</item>
         <item quantity="few">المناطق المظللة تحدد %1$d موجات.</item>
         <item quantity="many">المناطق المظللة تحدد %1$d موجة.</item>
         <item quantity="other">المناطق المظللة تحدد %1$d موجة.</item>
+    </plurals>
+    <plurals name="act_chart_runs_description">
+        <item quantity="zero">المناطق المظللة تحدد %1$d جولة.</item>
+        <item quantity="one">المنطقة المظللة تحدد جولة واحدة.</item>
+        <item quantity="two">المنطقتان المظللتان تحددان جولتين.</item>
+        <item quantity="few">المناطق المظللة تحدد %1$d جولات.</item>
+        <item quantity="many">المناطق المظللة تحدد %1$d جولة.</item>
+        <item quantity="other">المناطق المظللة تحدد %1$d جولة.</item>
     </plurals>
 
     <!-- Detail: stat labels -->
@@ -112,16 +121,23 @@
     <string name="act_stat_water_temp">حرارة الماء</string>
 
     <!-- Detail: runs (active segments inside one activity, from the FIT file) -->
-    <string name="act_runs_title">الأمواج</string>
-    <string name="act_run_number">الموجة %1$d</string>
+    <string name="act_waves_title">الأمواج</string>
+    <string name="act_stat_longest_run">أطول جولة</string>
+    <string name="act_stat_active_time">نشط</string>
+    <string name="act_runs_title">الجولات</string>
+    <string name="act_wave_number">الموجة %1$d</string>
+    <string name="act_run_number">الجولة %1$d</string>
+    <string name="act_wave_longest">الأطول</string>
     <string name="act_run_longest">الأطول</string>
     <string name="act_run_avg">متوسط %1$s</string>
     <string name="act_run_max">أقصى %1$s</string>
 
     <!-- Detail: session / single-run scope (ux-activity-extras.md §7) -->
     <string name="act_scope_session_cd">الجلسة كاملة</string>
-    <string name="act_map_of_run">خريطة الموجة %1$d</string>
-    <string name="act_run_no_gps">لا يوجد GPS لهذه الموجة</string>
+    <string name="act_map_of_wave">خريطة الموجة %1$d</string>
+    <string name="act_map_of_run">خريطة الجولة %1$d</string>
+    <string name="act_wave_no_gps">لا يوجد GPS لهذه الموجة</string>
+    <string name="act_run_no_gps">لا يوجد GPS لهذه الجولة</string>
 
     <!-- Detail: chart titles -->
     <string name="act_chart_heart_rate">نبض القلب</string>

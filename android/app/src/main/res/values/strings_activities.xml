@@ -66,10 +66,15 @@
     <string name="act_elevation_unreliable_note">The watch recorded invalid altitude, so the elevation gain is unreliable.</string>
     <string name="act_hr_chart_description">Heart rate during the activity: average %1$s, highest %2$s beats per minute</string>
     <string name="act_speed_chart_description">Speed during the activity: highest %1$s</string>
-    <string name="act_chart_runs_legend">Shaded areas are waves</string>
-    <plurals name="act_chart_runs_description">
+    <string name="act_chart_waves_legend">Shaded areas are waves</string>
+    <string name="act_chart_runs_legend">Shaded areas are runs</string>
+    <plurals name="act_chart_waves_description">
         <item quantity="one">Shaded area marks %1$d wave.</item>
         <item quantity="other">Shaded areas mark %1$d waves.</item>
+    </plurals>
+    <plurals name="act_chart_runs_description">
+        <item quantity="one">Shaded area marks %1$d run.</item>
+        <item quantity="other">Shaded areas mark %1$d runs.</item>
     </plurals>
 
     <!-- Detail: stat labels -->
@@ -102,17 +107,24 @@
     <string name="act_stat_stroke_distance">Dist. per stroke</string>
     <string name="act_stat_water_temp">Water temp</string>
 
-    <!-- Detail: waves (active segments inside one activity, from the FIT file; "runs" in the code) -->
-    <string name="act_runs_title">Waves</string>
-    <string name="act_run_number">Wave %1$d</string>
+    <!-- Detail: waves of a water sport, runs of a snow sport (active segments inside one activity, from the FIT file) -->
+    <string name="act_waves_title">Waves</string>
+    <string name="act_stat_longest_run">Longest run</string>
+    <string name="act_stat_active_time">Active</string>
+    <string name="act_runs_title">Runs</string>
+    <string name="act_wave_number">Wave %1$d</string>
+    <string name="act_run_number">Run %1$d</string>
+    <string name="act_wave_longest">Longest</string>
     <string name="act_run_longest">Longest</string>
     <string name="act_run_avg">avg %1$s</string>
     <string name="act_run_max">max %1$s</string>
 
     <!-- Detail: session / single-wave scope (ux-activity-extras.md §7) -->
     <string name="act_scope_session_cd">Whole session</string>
-    <string name="act_map_of_run">Map of wave %1$d</string>
-    <string name="act_run_no_gps">No GPS for this wave</string>
+    <string name="act_map_of_wave">Map of wave %1$d</string>
+    <string name="act_map_of_run">Map of run %1$d</string>
+    <string name="act_wave_no_gps">No GPS for this wave</string>
+    <string name="act_run_no_gps">No GPS for this run</string>
 
     <!-- Detail: chart titles -->
     <string name="act_chart_heart_rate">Heart rate</string>

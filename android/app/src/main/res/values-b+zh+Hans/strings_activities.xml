@@ -56,9 +56,13 @@
     <string name="act_elevation_unreliable_note">手表记录的海拔无效，因此爬升数据不可靠。</string>
     <string name="act_hr_chart_description">活动期间的心率：平均 %1$s，最高 %2$s 次/分钟</string>
     <string name="act_speed_chart_description">活动期间的速度：最高 %1$s</string>
-    <string name="act_chart_runs_legend">阴影区域为各道浪</string>
-    <plurals name="act_chart_runs_description">
+    <string name="act_chart_waves_legend">阴影区域为各道浪</string>
+    <string name="act_chart_runs_legend">阴影区域为各趟</string>
+    <plurals name="act_chart_waves_description">
         <item quantity="other">阴影区域标出了 %1$d 道浪。</item>
+    </plurals>
+    <plurals name="act_chart_runs_description">
+        <item quantity="other">阴影区域标出了 %1$d 趟。</item>
     </plurals>
     <string name="act_stat_duration">时长</string>
     <string name="act_stat_session_time">总时长</string>
@@ -87,14 +91,21 @@
     <string name="act_stat_stroke_rate">划频</string>
     <string name="act_stat_stroke_distance">每次划水距离</string>
     <string name="act_stat_water_temp">水温</string>
-    <string name="act_runs_title">浪</string>
-    <string name="act_run_number">第 %1$d 道浪</string>
+    <string name="act_waves_title">浪</string>
+    <string name="act_stat_longest_run">最长一趟</string>
+    <string name="act_stat_active_time">运动时间</string>
+    <string name="act_runs_title">趟次</string>
+    <string name="act_wave_number">第 %1$d 道浪</string>
+    <string name="act_run_number">第 %1$d 趟</string>
+    <string name="act_wave_longest">最长</string>
     <string name="act_run_longest">最长</string>
     <string name="act_run_avg">平均 %1$s</string>
     <string name="act_run_max">最大 %1$s</string>
     <string name="act_scope_session_cd">整个训练</string>
-    <string name="act_map_of_run">第 %1$d 道浪的地图</string>
-    <string name="act_run_no_gps">这道浪没有 GPS</string>
+    <string name="act_map_of_wave">第 %1$d 道浪的地图</string>
+    <string name="act_map_of_run">第 %1$d 趟的地图</string>
+    <string name="act_wave_no_gps">这道浪没有 GPS</string>
+    <string name="act_run_no_gps">这一趟没有 GPS</string>
     <string name="act_chart_heart_rate">心率</string>
     <string name="act_chart_speed">速度</string>
     <string name="act_type_running">跑步</string>

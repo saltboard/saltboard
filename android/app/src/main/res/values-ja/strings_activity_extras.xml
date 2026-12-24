@@ -75,11 +75,13 @@
     <string name="act_laps_chart_fastest">最速の%1$s %2$d、%3$s、%4$s。</string>
     <string name="act_laps_chart_slowest">最遅の%1$s %2$d、%3$s。</string>
     <string name="act_stat_lap_calories">カロリー · ラップ合計</string>
-    <string name="act_noun_run">波</string>
+    <string name="act_noun_wave">波</string>
+    <string name="act_noun_run">ライド</string>
     <string name="act_noun_lap">ラップ</string>
     <string name="act_noun_split">スプリット</string>
     <string name="act_noun_interval">インターバル</string>
-    <string name="act_noun_run_title">波</string>
+    <string name="act_noun_wave_title">波</string>
+    <string name="act_noun_run_title">ライド</string>
     <string name="act_noun_lap_title">ラップ</string>
     <string name="act_noun_split_title">スプリット</string>
     <string name="act_noun_interval_title">インターバル</string>
@@ -89,7 +91,8 @@
     <string name="act_map_of_lap">ラップ %1$d の地図</string>
     <string name="act_map_of_split">スプリット %1$d の地図</string>
     <string name="act_map_of_interval">インターバル %1$d の地図</string>
-    <string name="act_map_no_route_run">波 %1$d のルートは地図に表示されていません</string>
+    <string name="act_map_no_route_wave">波 %1$d のルートは地図に表示されていません</string>
+    <string name="act_map_no_route_run">ライド %1$d のルートは地図に表示されていません</string>
     <string name="act_map_no_route_lap">ラップ %1$d のルートは地図に表示されていません</string>
     <string name="act_map_no_route_split">スプリット %1$d のルートは地図に表示されていません</string>
     <string name="act_map_no_route_interval">インターバル %1$d のルートは地図に表示されていません</string>
@@ -107,8 +110,11 @@
     <string name="act_whole_ride">ライド全体</string>
     <string name="act_whole_swim">スイム全体</string>
     <string name="act_whole_activity">アクティビティ全体</string>
-    <plurals name="act_count_runs">
+    <plurals name="act_count_waves">
         <item quantity="other">%1$d 本の波</item>
+    </plurals>
+    <plurals name="act_count_runs">
+        <item quantity="other">%1$d ライド</item>
     </plurals>
     <plurals name="act_count_laps">
         <item quantity="other">%1$d ラップ</item>
@@ -124,7 +130,7 @@
     <string name="act_scope_entry_starred">%1$s %2$d、%3$s</string>
     <string name="act_scope_announce_entry">%1$s %2$d / %3$d%4$s。この%5$sの統計のみを表示しています。%6$s</string>
     <string name="act_scope_announce_whole">%1$s、%2$s。全体の統計を表示しています。</string>
-    <string name="act_fit_title_runs">波を読み込めませんでした</string>
+    <string name="act_fit_title_waves">波を読み込めませんでした</string>
     <string name="act_fit_title_laps">ラップを読み込めませんでした</string>
     <string name="act_fit_title_details">一部の詳細を読み込めませんでした</string>
     <string name="act_fit_offline">オフラインです。波、ラップ、ウォッチのモデルはアクティビティファイルから取得します。Saltboard はこのファイルを Garmin から一度だけダウンロードします。オンラインに戻ると再試行します。</string>

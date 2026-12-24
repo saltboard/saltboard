@@ -82,11 +82,13 @@
     <string name="act_laps_chart_slowest">Le plus lent : %1$s %2$d, %3$s.</string>
     <string name="act_stat_lap_calories">Calories · total du circuit</string>
 
-    <string name="act_noun_run">vague</string>
+    <string name="act_noun_wave">vague</string>
+    <string name="act_noun_run">run</string>
     <string name="act_noun_lap">circuit</string>
     <string name="act_noun_split">split</string>
     <string name="act_noun_interval">intervalle</string>
-    <string name="act_noun_run_title">Vague</string>
+    <string name="act_noun_wave_title">Vague</string>
+    <string name="act_noun_run_title">Run</string>
     <string name="act_noun_lap_title">Circuit</string>
     <string name="act_noun_split_title">Split</string>
     <string name="act_noun_interval_title">Intervalle</string>
@@ -96,7 +98,8 @@
     <string name="act_map_of_lap">Carte du circuit %1$d</string>
     <string name="act_map_of_split">Carte du split %1$d</string>
     <string name="act_map_of_interval">Carte de l’intervalle %1$d</string>
-    <string name="act_map_no_route_run">Aucun tracé sur la carte pour la vague %1$d</string>
+    <string name="act_map_no_route_wave">Aucun tracé sur la carte pour la vague %1$d</string>
+    <string name="act_map_no_route_run">Aucun tracé sur la carte pour le run %1$d</string>
     <string name="act_map_no_route_lap">Aucun tracé sur la carte pour le circuit %1$d</string>
     <string name="act_map_no_route_split">Aucun tracé sur la carte pour le split %1$d</string>
     <string name="act_map_no_route_interval">Aucun tracé sur la carte pour l’intervalle %1$d</string>
@@ -114,10 +117,15 @@
     <string name="act_whole_ride">Sortie entière</string>
     <string name="act_whole_swim">Nage entière</string>
     <string name="act_whole_activity">Activité entière</string>
-    <plurals name="act_count_runs">
+    <plurals name="act_count_waves">
         <item quantity="one">%1$d vague</item>
         <item quantity="many">%1$d de vagues</item>
         <item quantity="other">%1$d vagues</item>
+    </plurals>
+    <plurals name="act_count_runs">
+        <item quantity="one">%1$d run</item>
+        <item quantity="many">%1$d de runs</item>
+        <item quantity="other">%1$d runs</item>
     </plurals>
     <plurals name="act_count_laps">
         <item quantity="one">%1$d circuit</item>
@@ -140,7 +148,7 @@
     <string name="act_scope_announce_entry">%1$s %2$d sur %3$d%4$s. Les données ne concernent que cette sélection (%5$s).%6$s</string>
     <string name="act_scope_announce_whole">%1$s, %2$s. Les données concernent l’ensemble.</string>
 
-    <string name="act_fit_title_runs">Vagues non chargées</string>
+    <string name="act_fit_title_waves">Vagues non chargées</string>
     <string name="act_fit_title_laps">Circuits non chargés</string>
     <string name="act_fit_title_details">Certains détails non chargés</string>
     <string name="act_fit_offline">Vous êtes hors ligne. Les vagues, les circuits et le modèle de montre viennent du fichier d’activité, que Saltboard télécharge une seule fois depuis Garmin. Nouvel essai dès votre retour en ligne.</string>

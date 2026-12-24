@@ -105,6 +105,24 @@ class DetailNumbersTest {
         assertFalse(SessionMetricKind.MaxSpeed in kinds("platform_paddle_tennis"))
     }
 
+    /** The segments of a day on skis are runs; what the strong card of waves says stands below. */
+    @Test
+    fun aDayOnSkisHasRunsAndNoWaves() {
+        val ski = ui("resort_skiing", fit = waves)
+        assertEquals(ScopeNoun.Run, ski.scopeSet!!.noun)
+        val numbers = ski.detailNumbers(null)
+        assertEquals(SessionMetricKind.Duration, numbers.metrics.first().kind)
+        assertFalse(ski.metrics.others.any { it.kind == SessionMetricKind.Waves })
+        val rest = numbers.rest.associate { it.label to it.value.number }
+        assertEquals("1.20", rest[R.string.act_stat_longest_run])
+        assertEquals("5:16", rest[R.string.act_stat_active_time])
+        val surf = ui("wakesurfing", fit = waves)
+        assertEquals(ScopeNoun.Wave, surf.scopeSet!!.noun)
+        assertFalse(
+            R.string.act_stat_longest_run in surf.detailNumbers(null).rest.map { it.label },
+        )
+    }
+
     @Test
     fun withoutADistanceTheTimeLeads() {
         val indoors = full.copy(distance = null)

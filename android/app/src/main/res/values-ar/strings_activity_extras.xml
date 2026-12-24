@@ -103,11 +103,13 @@
     <string name="act_stat_lap_calories">السعرات · مجموع اللفة</string>
 
     <!-- Scope bar nouns (docs/ux-activity-extras.md 2.3, ux-activity-extras.md §7) -->
-    <string name="act_noun_run">موجة</string>
+    <string name="act_noun_wave">موجة</string>
+    <string name="act_noun_run">جولة</string>
     <string name="act_noun_lap">لفة</string>
     <string name="act_noun_split">جزء</string>
     <string name="act_noun_interval">فترة</string>
-    <string name="act_noun_run_title">الموجة</string>
+    <string name="act_noun_wave_title">الموجة</string>
+    <string name="act_noun_run_title">الجولة</string>
     <string name="act_noun_lap_title">اللفة</string>
     <string name="act_noun_split_title">الجزء</string>
     <string name="act_noun_interval_title">الفترة</string>
@@ -117,7 +119,8 @@
     <string name="act_map_of_lap">خريطة اللفة %1$d</string>
     <string name="act_map_of_split">خريطة الجزء %1$d</string>
     <string name="act_map_of_interval">خريطة الفترة %1$d</string>
-    <string name="act_map_no_route_run">لا يظهر مسار على الخريطة للموجة %1$d</string>
+    <string name="act_map_no_route_wave">لا يظهر مسار على الخريطة للموجة %1$d</string>
+    <string name="act_map_no_route_run">لا يظهر مسار على الخريطة للجولة %1$d</string>
     <string name="act_map_no_route_lap">لا يظهر مسار على الخريطة للفة %1$d</string>
     <string name="act_map_no_route_split">لا يظهر مسار على الخريطة للجزء %1$d</string>
     <string name="act_map_no_route_interval">لا يظهر مسار على الخريطة للفترة %1$d</string>
@@ -135,13 +138,21 @@
     <string name="act_whole_ride">الركوب كاملًا</string>
     <string name="act_whole_swim">السباحة كاملة</string>
     <string name="act_whole_activity">النشاط كاملًا</string>
-    <plurals name="act_count_runs">
+    <plurals name="act_count_waves">
         <item quantity="zero">&#x200F;%1$d موجة</item>
         <item quantity="one">موجة واحدة</item>
         <item quantity="two">موجتان</item>
         <item quantity="few">&#x200F;%1$d موجات</item>
         <item quantity="many">&#x200F;%1$d موجة</item>
         <item quantity="other">&#x200F;%1$d موجة</item>
+    </plurals>
+    <plurals name="act_count_runs">
+        <item quantity="zero">&#x200F;%1$d جولة</item>
+        <item quantity="one">جولة واحدة</item>
+        <item quantity="two">جولتان</item>
+        <item quantity="few">&#x200F;%1$d جولات</item>
+        <item quantity="many">&#x200F;%1$d جولة</item>
+        <item quantity="other">&#x200F;%1$d جولة</item>
     </plurals>
     <plurals name="act_count_laps">
         <item quantity="zero">&#x200F;%1$d لفة</item>
@@ -177,7 +188,7 @@
     <string name="act_scope_announce_whole">&#x200F;%1$s، %2$s. تعرض الإحصاءات الكل.</string>
 
     <!-- Activity file (FIT) notice (docs/ux-activity-extras.md §2.1): runs, laps and the watch model -->
-    <string name="act_fit_title_runs">لم يتم تحميل الأمواج</string>
+    <string name="act_fit_title_waves">لم يتم تحميل الأمواج</string>
     <string name="act_fit_title_laps">لم يتم تحميل اللفات</string>
     <string name="act_fit_title_details">لم يتم تحميل بعض التفاصيل</string>
     <string name="act_fit_offline">أنت غير متصل. تأتي الأمواج واللفات وطراز الساعة من ملف النشاط الذي ينزّله Saltboard من Garmin مرة واحدة. سيحاول مجددًا عند عودة الاتصال.</string>

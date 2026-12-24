@@ -112,7 +112,7 @@ data class ActivityDetailUi(
     val scopeSet: ScopeSet?
         get() {
             runs?.let { r ->
-                return ScopeSet(ScopeNoun.Run, whole, r.scopes).takeIf {
+                return ScopeSet(r.noun, whole, r.scopes).takeIf {
                     it.count >
                         1
                 }

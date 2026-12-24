@@ -101,11 +101,13 @@
     <string name="act_stat_lap_calories">Calories · lap total</string>
 
     <!-- Scope bar nouns (docs/ux-activity-extras.md 2.3, ux-activity-extras.md §7) -->
-    <string name="act_noun_run">wave</string>
+    <string name="act_noun_wave">wave</string>
+    <string name="act_noun_run">run</string>
     <string name="act_noun_lap">lap</string>
     <string name="act_noun_split">split</string>
     <string name="act_noun_interval">interval</string>
-    <string name="act_noun_run_title">Wave</string>
+    <string name="act_noun_wave_title">Wave</string>
+    <string name="act_noun_run_title">Run</string>
     <string name="act_noun_lap_title">Lap</string>
     <string name="act_noun_split_title">Split</string>
     <string name="act_noun_interval_title">Interval</string>
@@ -116,7 +118,8 @@
     <string name="act_map_of_split">Map of split %1$d</string>
     <string name="act_map_of_interval">Map of interval %1$d</string>
     <!-- The map's TalkBack label when the selected entry has no GPS point: no route is drawn for it (#274). -->
-    <string name="act_map_no_route_run">No route on the map for wave %1$d</string>
+    <string name="act_map_no_route_wave">No route on the map for wave %1$d</string>
+    <string name="act_map_no_route_run">No route on the map for run %1$d</string>
     <string name="act_map_no_route_lap">No route on the map for lap %1$d</string>
     <string name="act_map_no_route_split">No route on the map for split %1$d</string>
     <string name="act_map_no_route_interval">No route on the map for interval %1$d</string>
@@ -135,9 +138,13 @@
     <string name="act_whole_ride">Whole ride</string>
     <string name="act_whole_swim">Whole swim</string>
     <string name="act_whole_activity">Whole activity</string>
-    <plurals name="act_count_runs">
+    <plurals name="act_count_waves">
         <item quantity="one">%1$d wave</item>
         <item quantity="other">%1$d waves</item>
+    </plurals>
+    <plurals name="act_count_runs">
+        <item quantity="one">%1$d run</item>
+        <item quantity="other">%1$d runs</item>
     </plurals>
     <plurals name="act_count_laps">
         <item quantity="one">%1$d lap</item>
@@ -161,7 +168,7 @@
     <string name="act_scope_announce_whole">%1$s, %2$s. Stats show all of it.</string>
 
     <!-- Activity file (FIT) notice (docs/ux-activity-extras.md §2.1): runs, laps and the watch model -->
-    <string name="act_fit_title_runs">Waves didn\'t load</string>
+    <string name="act_fit_title_waves">Waves didn\'t load</string>
     <string name="act_fit_title_laps">Laps didn\'t load</string>
     <string name="act_fit_title_details">Some details didn\'t load</string>
     <string name="act_fit_offline">You\'re offline. Waves, laps and the watch model come from the activity file, which Saltboard downloads from Garmin once. It tries again when you\'re back.</string>

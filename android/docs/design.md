@@ -169,6 +169,21 @@ than the topic blocks, because a list can hold one sport from top to bottom; the
 Lowest contrast of all sports (`TopicColorsTest`): 9.3:1, quieter text 6.1:1, badge on its row 4.0:1. Some of them
 look alike to a color-blind person, so the icon and the name are required.
 
+The activity's own screen and the view of joined sessions have one **strong card** in the same hue, `heroOf(group)`, as
+strong as the hero of Today; everything under it is neutral. Its badge is filled with the text colour.
+
+| Sport | Light: container, text, quieter text | Dark: container, text, quieter text |
+|---|---|---|
+| Run | `#FFBC70` `#402800` `#5C3B0C` | `#F2A650` `#301C00` `#4C300A` |
+| Bike | `#94C8FF` `#002848` `#16406A` | `#82BAF6` `#001E38` `#0E3456` |
+| Swim | `#7DD6F4` `#00303F` `#0E4658` | `#68C6E8` `#002430` `#0A3A4A` |
+| Water sports | `#5CDCC0` `#00302A` `#0C483E` | `#4CCBB0` `#002620` `#093E35` |
+| Walk / hike | `#C6B6FF` `#241A50` `#413772` | `#B6A4F6` `#1A113F` `#352B62` |
+| Strength / cardio | `#FFACD4` `#451030` `#672C50` | `#F09AC6` `#360A25` `#562242` |
+| Other | `#BECBC7` `#1D2725` `#3B4643` | `#ADBBB7` `#141C1A` `#303A37` |
+
+Lowest contrast (`TopicColorsTest`): 8.0:1, quieter text 5.7:1.
+
 Groups come from `ActivityGroup.fromTypeKey`: indoor cardio machines by their exact Garmin keys (`indoor_rowing`,
 `elliptical`, `stair_climbing`), the rest by words of the key; treadmill and indoor cycling stay with running and
 cycling, and `rowing` on the water stays a water sport. A type can have its own Material icon in its group's color
@@ -316,9 +331,8 @@ never for body text.
 |---|---|---|
 | Theme | `MaterialExpressiveTheme`, `dynamicLight/DarkColorScheme` | stable |
 | App nav (Today · Trends · Activities · Me) | `NavigationSuite` + `NavigationSuiteItem` in the app's own `TabBarShell` (§4): short navigation bar on phone, wide navigation rail ≥ 600 dp; filled icon when selected, outlined otherwise; every tab with its label (§4.1); or the floating tab bar (§11) | stable |
-| Top bar (Today, Trends, Activities, Me; Day and the list of all metrics, metric details and joined sessions with a back arrow, the last with a menu for `⚙`) | `SaltboardMainTopBar`: title with `arrow_drop_down` and the whole date under it, one button that opens the picker; then `‹` `›` with `saltboardIconButtonShapes()` (morph on press), and `⟲` off the current period where there is room. On Me the person's glyph before the title (40 dp, on the water block), and the channel badge and `⚙` at the end; with large text in a narrow window (effective width under 240 dp) the badge stands under the date, which needs the width. On the page's colour, no divider, no change of colour on scroll. Laid out in the app, not with M3's `TopAppBar`: its fixed height cuts large text, and it has no place for the arrows under the date. Three forms by effective width (§4.1). Title and date slide on a change of period (`fastSpatialSpec`, `defaultEffectsSpec`). Spec: `docs/ux-period-navigation.md` §1 | custom |
+| Top bar (Today, Trends, Activities, Me; Day and the list of all metrics, metric details, an activity and joined sessions with a back arrow, the last two with their own menu for `⚙`) | `SaltboardMainTopBar`: title with `arrow_drop_down` and the whole date under it, one button that opens the picker; then `‹` `›` with `saltboardIconButtonShapes()` (morph on press), and `⟲` off the current period where there is room. On Me the person's glyph before the title (40 dp, on the water block), and the channel badge and `⚙` at the end; with large text in a narrow window (effective width under 240 dp) the badge stands under the date, which needs the width. On the page's colour, no divider, no change of colour on scroll. Laid out in the app, not with M3's `TopAppBar`: its fixed height cuts large text, and it has no place for the arrows under the date. Three forms by effective width (§4.1). Title and date slide on a change of period (`fastSpatialSpec`, `defaultEffectsSpec`). Spec: `docs/ux-period-navigation.md` §1 | custom |
 | Top bar (Settings and its screens) | `SaltboardTopAppBar`: `MediumFlexibleTopAppBar` with `exitUntilCollapsedScrollBehavior` (large title collapsing on scroll), subtitle + channel badge (`ChannelBadge`); small `TopAppBar` without a scroll behavior | stable |
-| Top bar (detail) | `TopAppBar` transparent over map → `surfaceContainer` after collapse | stable |
 | Period pickers | Day and Week: `DatePickerDialog` (+ "Today" / "This week"); Month: `SaltboardMonthPicker` (`AlertDialog`, year row + 3×4 grid of `ToggleButton`s; the selected month is checked and morphs). No in-content stepper | stable |
 | Period swipe | `SaltboardPeriodPager` on `SaltboardHorizontalPager` (reverse, current page = latest) on Today, Trends and the metric details (§2.4); arrows, picker and `⟲` spring the pager there (`springToPage`); title animates with `AnimatedContent` (`fastSpatialSpec` slide + `defaultEffectsSpec` fade). The new page, and the preview during the swipe, opens at the reader's place (same first card and offset, `PagedScrollMemory`); only a tab reselect goes back to the top | stable |
 | Metric tile | `MetricTile` in a `MetricTileRow` (`core/ui/components`): neutral card, `CardHeader` with a `TopicBadge`, number, `StatusLine`s; one height, labels and numbers aligned (§4.1), one TalkBack stop, `CardTap` haptic. Used by the vitals row; elsewhere `Card` (filled) for most; tonal hero (`surfaceContainer`, `extraLarge`); `OutlinedCard` for empty/locked cards | stable |
@@ -398,35 +412,35 @@ The week and month sketch shows the idea only; the cards, their order and the mo
 ```text
 ACTIVITY DETAIL                     SETTINGS
 ┌──────────────────────────┐        ┌──────────────────────────┐
-│ ←                    ⋮   │ over map│ ← Settings              │
-│      ~~~ track ~~~       │ 40% h   │ ACCOUNT                  │
-│   ●start      ⚑end       │         │  Display name            │
-│╰────────────────────────╯│ 28dp    │ API KEY                  │
-│ (🏄) Wakesurf            │ bottom  │  Keys are valid 1 year…  │
-│ Sun 2 Mar, 18:25 · Lagoon│ corners │  Create a key ↗          │
-│ ┌1:12:04┬6.4 km─┬31 km/h┐│ stats   │  Replace key             │
-│ │Duration│Dist. │Max spd││ grid    │ APPEARANCE               │
-│ ├────────┼──────┼───────┤│ 3 col   │  Use wallpaper colors [○]│
-│ │132 bpm │171   │ 640   ││         │ ABOUT                    │
-│ ╰────────┴──────┴───────╯│         │Saltboard 0.1.0 BETA·3 Dec│
-│ ╭ Heart rate ──────────╮ │         │  Made by B. Krukowski    │
-│ │                      │ │         │  Contact & feedback ↗    │
-│ │                      │ │         │  Releases on GitHub ↗    │
-│ ╰──────────────────────╯ │         │ [  Log out  ] (error)    │
+│ ← Morning run          ⋮ │        │ ← Settings               │
+│   Sat, Dec 19 · Oslo     │        │ ACCOUNT                  │
+│ Data from Garmin …       │        │  Display name            │
+│╭────────────────────────╮│ the    │ API KEY                  │
+││(🏃) Running            ││ sport's│  Keys are valid 1 year…  │
+││ 8.04 km                ││ strong │  Create a key ↗          │
+││ 1:07:33     8:24 /km   ││ tone   │  Replace key             │
+│╰────────────────────────╯│        │ APPEARANCE               │
+│ [Whole run] (1) (2★) (3)→│ sticky │  Use wallpaper colors [○]│
+│╭────────────────────────╮│        │ ABOUT                    │
+││      ~~~ map ~~~     ⛶ ││ 260 dp │ Saltboard 0.1.0 BETA·3 Dec│
+│╰────────────────────────╯│        │  Made by B. Krukowski    │
+│╭ Pace · Heart rate … ───╮│        │  Contact & feedback ↗    │
+│╭ Laps ──────────────────╮│        │  Releases on GitHub ↗    │
+│╭ Every other number ────╮│        │ [  Log out  ] (error)    │
+│ [        Share         ] │ always │                          │
 └──────────────────────────┘        └──────────────────────────┘
 ```
 
-**Detail map behavior:**
+The page of an activity and of joined sessions is one component (`SessionPage`, `docs/ux-activity-extras.md` §2.3, §3.6).
 
-- The map is 40% of the screen height and draws edge-to-edge under the status bar. Its bottom corners are 28 dp. On scroll it collapses with parallax
-  (0.5×) down to 0. The `TopAppBar` fades in over the last 20 % of the collapse that brings the content up to the bar, so
-  it is fully solid before any content can scroll under it (content never shows through a top bar, on any screen).
-- The map does not take scroll gestures inside the scroll view. Tap it to open a full-screen map route.
-- With no GPS there is no header image: a plain solid top bar and the title block; a water sport gets the illustrated
-  header card instead (`docs/ux-art.md` §6.3).
-- The stats show before the track (the activity details, the largest download). While the details load, while the FIT
-  file loads after details without a track (its positions stand in), or after the details failed, the header keeps
-  its 40 % with a `surfaceContainerHigh` placeholder when the summary has a start position (TalkBack: "Loading
+**Detail map behavior** (`TrackMapCard`, one card for an activity and for joined sessions):
+
+- A card of 260 dp in the page. It does not take scroll gestures. The whole card opens the full-screen map, which a
+  sign in its corner says; the credit of the map stands in full below the track.
+- An activity without GPS has no map card and nothing in its place.
+- The numbers show before the track (the activity details, the largest download). While the details load, while the FIT
+  file loads after details without a track (its positions stand in), or after the details failed, a
+  `surfaceContainerHigh` placeholder keeps the card's size when the summary has a start position (TalkBack: "Loading
   map"; after a failure a decorative error icon, and the details hint card below says why). The heart-rate
   and speed cards the summary promises show skeleton cards of their real size, note line included.
 
@@ -633,7 +647,7 @@ Floating tab bar drag: one `VirtualKey` per tab the finger crosses (a step above
 
 ## 10. Surf art
 
-> **Naming:** the setting is shown to users as **"Illustrations"** ("Sport scenes, card art and playful
+> **Naming:** the setting is shown to users as **"Illustrations"** ("Sport scenes and playful
 > comparisons"), because it covers every sport, not only surfing. The docs and code still call it "Surf art"
 > (`settings_surf_art`, `LocalSurfArt`). "Surf mode" keeps its name: it really does force the surf scene.
 
@@ -657,7 +671,7 @@ of clarity. Palette: the app palette (section 7): deep blue → aqua water, whit
   holding the wing up), SUP (an upright paddler), waterski (a skier leaning back on two skis). Land sports and swims have
   a person too: runner, trail runner, walker, hiker (backpack, pole), cyclist on a road bike, freestyle swimmer in the pool
   and in open water; strength and indoor cardio stay still lifes. People are one-colour silhouettes in the scene ink
-  built from tapered limbs with no lumps at the joints (`design/sport-art/figures.py`, shared with the sport bands); the
+  built from tapered limbs with no lumps at the joints (`design/sport-art/figures.py`); the
   runner is a lean figure mid-stride with visible feet, and the runner and the cyclist cast a small flat shadow on the
   ground. The light road is a mid grey, so the dark ink keeps at least 3:1 on it in every setting. Boards point their nose where the rider travels, fins
   under the tail; equipment keeps real proportions to a person (`design/sport-art/README.md`, Figure rules).
@@ -667,14 +681,8 @@ of clarity. Palette: the app palette (section 7): deep blue → aqua water, whit
   indoor cardio (heartbeat line over the sea). Mapping from `typeKey`: `SportMotif.fromTypeKey` (treadmill, indoor cycling and
   rowing count as indoor cardio). Each layer has a light paint (pale dawn sky, so dark status-bar icons stay readable) and a
   dark one (dusk sky, light icons); the art follows light/dark but not dynamic color, like the activity colors.
-- **Where (`docs/ux-art.md` §2, §6): art lives only inside cards.** A water sport (`SportMotif.isWater`:
-  wakesurf, wakeboard, surf, kitesurf, windsurf, wingfoil, SUP, waterski) without GPS gets the **illustrated header card**
-  (`SportHeaderCard`): the full-colour scene on top of an `extraLarge` card (136 dp, empty sky cut except for the kite,
-  sail and wing), the scenes' front wave colour (`w4`) continuing below it with a sea-ink scrim, and the title, date ·
-  place and attribution in fixed light ink (≥ 7:1 in light and dark, unit-tested). The card is one TalkBack node; it grows
-  with the font scale and never puts text on the scene. It is the accepted exception to "art never adds height" (its
-  header is still shorter than the 40 % map header). With GPS the map is the header and the title block has no art.
-  Art is never drawn inside stat tiles.
+- **Where (`docs/ux-art.md` §2, §6):** on the shared image. The activity list, the detail and the joined view carry
+  no scene, and art is never drawn inside stat tiles.
   List rows (Activities, Today) get a small accent at the bottom of the activity glyph (`ActivityGlyph(motif = …)`): water,
   a lane rope, hills or a road in the activity color, kept below the icon so its contrast is unchanged; strength and indoor
   cardio get none.
@@ -694,46 +702,11 @@ of clarity. Palette: the app palette (section 7): deep blue → aqua water, whit
   never stops mid-screen; `listEndMinHeightPx`). Every placement reads `LocalSurfArt` ("Surf art"
   in Settings, provided by `MainActivity`); the art is cleared from semantics and never sits under a control. With
   translucent bars the art is content, so it scrolls under the translucent chrome like everything else.
-- **Card wave (`docs/ux-art.md` §6.1):** cards get their decoration through
-  `CardDecoration` (`core/ui/art/CardDecoration.kt`, a sealed interface: `Wave(size)`, `SportBand(kind)`, `None`);
-  each variant owns its bottom inset, so padding and skeletons follow the variant. To add a variant, implement it
-  there and add its branch to `Modifier.cardDecoration` (`CardWave.kt`). `CardDecorationStrategy.forActivityStats`
-  gives the activity stats card the wave only for a water sport (`SportMotif.isWater`) with GPS, or that sport's band
-  (below); every other sport, and a water sport that shows the header card, keeps a plain card.
-  The wave: three Stokes-like swells (`cos θ + 0.3 cos 2θ`) in a band 6 % of the width of the stats card (20–26 dp), clipped to the card's shape, with a 1.5 dp foam line on the front crest;
-  tones from `tertiaryContainer` (back) and `primaryContainer` (middle, front), each toned to a contrast target
-  against the card with its hue kept (light 1.15 / 1.38 / 1.70:1; `onSurfaceVariant` stays ≥ 4.5:1 on every layer).
-  **Dark mode** is its own design, night water rather than a scaled-down light wave: layers lighter than the card,
-  deep blue at the back to lighter teal at the front (1.20 / 1.45 / 1.80:1, the front held to 1.4–2.2:1 in every
-  tested dark scheme), and a slightly luminous foam line (front tone + `primary`, 2.2:1 against the card), never grey
-  mud and never a glow. The inset keeps the last line 6 dp above the highest crest. A one-shot roll-in with `motionScheme.slowSpatialSpec()`
-  plays the first time a card appears; no loop; none with "Remove animations". One art element per screen.
-- **Sport bands (`docs/ux-art.md` §6.2):** four water sports get a picture at the
-  bottom of the stats card instead of the plain wave: `SportBand(Wakesurf)` (a long, low wake boat about 3.5 rider
-  heights long with a raked bow, a low tower arch and a swim platform; its wake a long wave behind the stern, and a
-  few rider lengths back the surfer rides its face ropeless, board flat on the water, relaxed stance), `SportBand(Wakeboard)` (boat, tow rope, the rider in the air holding the handle), `SportBand(Kite)` (kite in
-  the sky, lines to the rider slightly in the air) and `SportBand(Surf)` (a surfer on a wave whose lip curls over).
-  Mapping: `CardDecorationStrategy.sportBandFor` (wakesurf, wakeboard, kitesurf, surf); windsurf, wingfoil (a
-  hand-held wing, not a kite), SUP and waterski keep `Wave(Stats)`. The band is 13 % of the card width (46–60 dp,
-  49 dp on a 380 dp card); the card wave's three layers fill its bottom 46 %, and a small generated scene
-  (`CardBandData.kt`, viewport `width × 100`) stands on them; its group (boat, rope, rider, kite, wake crest) is centred on the card and kept 12 dp inside it
- . The
-  inset clears the scene's highest point by 6 dp (`cardBandInsetDp`; 27–46 dp on a 380 dp card, kite tallest), so text
-  never overlaps it, also at 200 % font. Shapes carry roles, not colours (`cardBandColors`): the wave's tones and
-  foam for water, the figure in a calm ink (a shade of the water, not a strong accent: the
-  front wave colour with 35 % grey, toned to 3.1:1 against the front layer, darker in light and lighter in dark, so
-  ≥ 3:1 against every wave tone and the card, WCAG 1.4.11; about 5.3:1 / 5.6:1 against the card) and the kite canopy in a `tertiary` accent (≥ 3.4:1,
-  only over the plain card). The scene rides in with the front layer in the same one-shot roll-in; still with
-  "Remove animations". Decorative: no semantics. **Adding a band:** a scene in `design/card-bands/bands.py`, a
-  `SportBandKind`, a line in `sportBandFor`, regenerate (`gen_kt.py`, `preview.py`). Previews of every band
-  (light/dark, 360/412/600 dp) and of the matching share scenes: `design/card-bands/previews/`.
 - **Share image backdrop:** with "Surf art" on, the story/post backdrop is the activity's own sport scene
   (`SportArtBackdrop`, `shareScene`), tinted per style (Sunset light paints, Night dark paints, Lagoon light paints under
   a teal wash, Match theme resolving to Sunset or Night). Without a map or route the scene sits in the empty top slot;
   with one it moves to the bottom of the image, so the map and route keep priority. The metrics panel and the
   attribution pill are unchanged. Without "Surf art", or for a sport without a scene, the generic surf backdrop stays.
-  The wakesurf, wakeboard, kite and surf scenes show the same riders as their sport bands, so the card and the
-  shared image tell the same story (in every local scene setting and with Surf mode).
   The scene is placed by its subject group (`sportSubject`: figure and gear, plus the palms or local side props and
   the walk and run scenes' sun, unioned over every local setting): whole in the free band next to the text panel and the
   pill, centred across the image, scaled down only when it would not fit (`shareScenePlacement`,
@@ -747,12 +720,12 @@ of clarity. Palette: the app palette (section 7): deep blue → aqua water, whit
   Tropical (default, the scenes above), Coast (dune grass, cool sea, lighthouse), Countryside (green hills, trees),
   Winter (snow, snowy spruces, pale sky), Mountains (rocky peaks, alpine meadow), Desert (dunes, mesas). Land sports
   get their own scene per setting (`SportArtLocalData.kt`); water sports keep their geometry and take a cool or cold
-  water palette on the sky, sun, sea and sand layers (also the header card's sea under the text). `SceneClassifier`
+  water palette on the sky, sun, sea and sand layers. `SceneClassifier`
   picks the setting offline (`SceneSetting.kt`, Natural Earth table `SceneRegionData.kt`); "Surf mode" (Settings →
   Appearance, and a switch on the Share screen) always uses the tropical scenes. Today and the background scenes are
   unchanged.
 - **Sources:** the sport-art generator (`art.py`, `scenes.py`, `figures.py`, `settings.py`, `gen_kt.py`,
-  `gen_local_kt.py`, previews) lives in `design/sport-art/`; the sport bands in `design/card-bands/`; the region table generator is `tools/generate_scene_regions.py`; the
+  `gen_local_kt.py`, previews) lives in `design/sport-art/`; the region table generator is `tools/generate_scene_regions.py`; the
   background-scene motif generator is `design/surf-scene/surf_scene.py` (writes `SurfSceneData.kt` and a
   light/dark preview sheet). Change a generator and regenerate rather than editing the data files. Check each change in
   light and dark at phone size.
@@ -799,14 +772,14 @@ exported SVGs and the contact sheet: `design/icons/metrics/` (README).
 | `Training` | target over a line of sea (a lone fin read as a shark fin) | Aerobic training effect |
 | `Swim` | freestyle swimmer (head, body, arm reaching forward) over a wave line | SWOLF, strokes, stroke rate, distance per stroke, pace /100 m or /100 yd (share) |
 | `WaterTemp` | thermometer standing in the sea | Water temperature |
-| `Waves` | breaking wave: back, crest and a lip curling over the hollow | Total runs (wakesurf), waves (share) |
+| `Waves` | breaking wave: back, crest and a lip curling over the hollow | Waves (share) |
 | `SweatLoss` | the coconut with a straw (full colour on the sweat tile with Surf art on) | Sweat loss |
 
 Not shown in the app yet, planned glyphs when they arrive: hydration (coconut or a water drop), respiration (a breeze),
 floors (dune steps), training readiness/status (the target).
 
 - **Where:** Today, Trends and Me (every card, tile and row, in a `TopicBadge`), the list of all metrics, the metric detail hero (`duo` in `onSecondaryContainer`
-  on a 48 dp `Cookie9Sided` in `secondaryContainer`), the activity stat tiles (18 dp `onSurfaceVariant` before the
+  on a 48 dp `Cookie9Sided` in `secondaryContainer`), the activity's other numbers (18 dp `onSurfaceVariant` before the
   label, top-aligned with its first line; the sweat-loss tile uses the full-colour coconut with Surf art on;
   `docs/ux-activity-extras.md` §1.2.1) and the share image's secondary metrics (32 px in the secondary ink). Not the launcher icon, the tab bar, the
   activity type glyphs or state illustrations.

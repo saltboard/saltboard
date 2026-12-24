@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.activitydetail
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -37,46 +38,59 @@ import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.unbroken
 
-/** More waves than this collapse to the first [COLLAPSED_WAVES] and a "Show all" button. */
-private const val COLLAPSE_ABOVE = 12
-
-private const val COLLAPSED_WAVES = 10
-
 /**
- * The waves (FIT runs) inside the activity, one under the other; the [selected] one is marked. They
+ * The waves, or the runs of a snow sport (both FIT runs), one under the other; the [selected] one is
+ * marked. They
  * are read here and chosen with the chips ([ScopeBar]); their count, the longest and the fastest
  * stand on the strong card.
  */
 @Composable
 internal fun RunsCard(runs: RunsUi, color: Color, selected: Int?, modifier: Modifier = Modifier) {
     var showAll by rememberSaveable { mutableStateOf(false) }
-    val collapsed = !showAll && runs.count > COLLAPSE_ABOVE
+    val words = RowWords.of(runs.noun)
+    val folded = !showAll && runs.count > COLLAPSE_ABOVE
     SaltboardCard(modifier) {
         Column(
             Modifier.padding(vertical = SaltboardSpacing.cardPadding),
             verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
         ) {
             Text(
-                stringResource(R.string.act_runs_title),
+                stringResource(words.title),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier
                     .padding(horizontal = SaltboardSpacing.cardPadding)
                     .semantics { heading() },
             )
             Column {
-                val rows = if (collapsed) runs.rows.take(COLLAPSED_WAVES) else runs.rows
-                rows.forEach { RunRowItem(it, color, selected == it.number) }
+                val rows =
+                    if (folded) foldedRows(runs.rows) { it.number == selected } else runs.rows
+                rows.forEach { RunRowItem(it, words, color, selected == it.number) }
             }
-            if (collapsed) ShowAllButton(runs.count) { showAll = true }
+            if (folded) ShowAllButton(runs.count) { showAll = true }
         }
+    }
+}
+
+/** What the rows are called: the waves of a water sport or the runs of a snow sport. */
+private enum class RowWords(
+    @param:StringRes val title: Int,
+    @param:StringRes val number: Int,
+    @param:StringRes val longest: Int,
+) {
+    Waves(R.string.act_waves_title, R.string.act_wave_number, R.string.act_wave_longest),
+    Runs(R.string.act_runs_title, R.string.act_run_number, R.string.act_run_longest),
+    ;
+
+    companion object {
+        fun of(noun: ScopeNoun): RowWords = if (noun == ScopeNoun.Run) Runs else Waves
     }
 }
 
 /** "Wave 1, longest, 1.20 kilometers, 2 minutes 32 seconds, avg 28.1 kilometers per hour, …". */
 @Composable
-private fun runDescription(row: RunRow): String = listOfNotNull(
-    stringResource(R.string.act_run_number, row.number),
-    if (row.isLongest) stringResource(R.string.act_run_longest).lowercase() else null,
+private fun runDescription(row: RunRow, words: RowWords): String = listOfNotNull(
+    stringResource(words.number, row.number),
+    if (row.isLongest) stringResource(words.longest).lowercase() else null,
     row.distance?.let { spokenValue(it.number, it.unit) },
     row.durationSeconds?.let { spokenDuration(it, withSeconds = true) },
     row.avgSpeed?.let {
@@ -89,8 +103,8 @@ private fun runDescription(row: RunRow): String = listOfNotNull(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun RunRowItem(row: RunRow, color: Color, isSelected: Boolean) {
-    val spoken = runDescription(row)
+private fun RunRowItem(row: RunRow, words: RowWords, color: Color, isSelected: Boolean) {
+    val spoken = runDescription(row, words)
     val quiet = SaltboardTheme.topics.neutral.secondaryContent
     Row(
         modifier = Modifier
@@ -115,12 +129,12 @@ private fun RunRowItem(row: RunRow, color: Color, isSelected: Boolean) {
                     row.durationSeconds?.let(Format::clock),
                 ).joinToString("\u00A0· ")
                 Text(
-                    main.ifEmpty { stringResource(R.string.act_run_number, row.number) },
+                    main.ifEmpty { stringResource(words.number, row.number) },
                     style = MaterialTheme.typography.titleSmall.tabularNumbers(),
                 )
                 if (row.isLongest) {
                     Text(
-                        stringResource(R.string.act_run_longest),
+                        stringResource(words.longest),
                         style = MaterialTheme.typography.bodyMedium,
                         color = quiet,
                     )
