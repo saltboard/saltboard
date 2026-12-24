@@ -5,6 +5,7 @@ package io.github.saltboard.feature.me
 
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.Section
+import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.activities.ActivityIndex
 import io.github.saltboard.data.activities.IndexedActivity
 import io.github.saltboard.data.error.GarminException
@@ -103,7 +104,8 @@ class OwnMonthsTest {
 
     @Test
     fun runningIsTheSumOfTheRecordedRuns() {
-        val running = card(months(12), index("2027-01-02")).series(MonthMetric.Running)!!
+        val running = card(months(12), index("2027-01-02")).valueOrNull!!
+            .shownIn(UnitSystem.Metric).series.single { it.metric == MonthMetric.Running }
         assertEquals(8_000.0, running.marked.value, 0.0)
         assertEquals(listOf(0.0, 10_000.0, 0.0, 8_000.0), running.dots.takeLast(4).map { it.value })
         assertEquals(MonthRank(MonthRank.Kind.Higher, 10, 11), running.rank)
@@ -138,6 +140,20 @@ class OwnMonthsTest {
             activeDay(date, steps = 6_000 + if (ago == 0 && date.dayOfMonth == 1) 5 else 0)
         }
         assertEquals(MonthRank.Kind.Equal, card(months).series(MonthMetric.Steps)!!.rank.kind)
+    }
+
+    /** 99.9 and 100.0 km are both 62.1 miles. */
+    @Test
+    fun runsAreComparedInTheUnitTheyAreShownIn() {
+        fun rank(units: UnitSystem, before: Double, last: Double): MonthRank.Kind {
+            val dots = listOf(before, last)
+                .mapIndexed { i, metres -> MonthDot(lastMonth.plusMonths(i - 1L), metres) }
+            val months = OwnMonths(listOf(MonthSeries(MonthMetric.Running, dots)))
+            return months.shownIn(units).series.single().rank.kind
+        }
+        assertEquals(MonthRank.Kind.Highest, rank(UnitSystem.Metric, 99_900.0, 100_000.0))
+        assertEquals(MonthRank.Kind.Equal, rank(UnitSystem.Imperial, 99_900.0, 100_000.0))
+        assertEquals(MonthRank.Kind.Equal, rank(UnitSystem.Metric, 100_000.0, 100_040.0))
     }
 
     // ------------------------------------------------------------------ waiting

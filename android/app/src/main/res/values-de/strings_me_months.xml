@@ -29,11 +29,11 @@
     <string name="me_months_next">Nächster Monat</string>
     <plurals name="me_months_steps_highest">
         <item quantity="one">%1$s: mehr Schritte als im %2$s Monat davor</item>
-        <item quantity="other">%1$s: mehr Schritte als in allen %2$s Monaten davor</item>
+        <item quantity="other">%1$s: mehr Schritte als in jedem der %2$s Monate davor</item>
     </plurals>
     <plurals name="me_months_steps_lowest">
         <item quantity="one">%1$s: weniger Schritte als im %2$s Monat davor</item>
-        <item quantity="other">%1$s: weniger Schritte als in allen %2$s Monaten davor</item>
+        <item quantity="other">%1$s: weniger Schritte als in jedem der %2$s Monate davor</item>
     </plurals>
     <plurals name="me_months_steps_higher">
         <item quantity="one">%1$s: mehr Schritte als in %2$s der %3$s Monate davor</item>
@@ -45,11 +45,11 @@
     </plurals>
     <plurals name="me_months_floors_highest">
         <item quantity="one">%1$s: mehr Etagen als im %2$s Monat davor</item>
-        <item quantity="other">%1$s: mehr Etagen als in allen %2$s Monaten davor</item>
+        <item quantity="other">%1$s: mehr Etagen als in jedem der %2$s Monate davor</item>
     </plurals>
     <plurals name="me_months_floors_lowest">
         <item quantity="one">%1$s: weniger Etagen als im %2$s Monat davor</item>
-        <item quantity="other">%1$s: weniger Etagen als in allen %2$s Monaten davor</item>
+        <item quantity="other">%1$s: weniger Etagen als in jedem der %2$s Monate davor</item>
     </plurals>
     <plurals name="me_months_floors_higher">
         <item quantity="one">%1$s: mehr Etagen als in %2$s der %3$s Monate davor</item>
@@ -61,11 +61,11 @@
     </plurals>
     <plurals name="me_months_running_highest">
         <item quantity="one">%1$s: mehr gelaufen als im %2$s Monat davor</item>
-        <item quantity="other">%1$s: mehr gelaufen als in allen %2$s Monaten davor</item>
+        <item quantity="other">%1$s: mehr gelaufen als in jedem der %2$s Monate davor</item>
     </plurals>
     <plurals name="me_months_running_lowest">
         <item quantity="one">%1$s: weniger gelaufen als im %2$s Monat davor</item>
-        <item quantity="other">%1$s: weniger gelaufen als in allen %2$s Monaten davor</item>
+        <item quantity="other">%1$s: weniger gelaufen als in jedem der %2$s Monate davor</item>
     </plurals>
     <plurals name="me_months_running_higher">
         <item quantity="one">%1$s: mehr gelaufen als in %2$s der %3$s Monate davor</item>
@@ -77,11 +77,11 @@
     </plurals>
     <plurals name="me_months_intensity_highest">
         <item quantity="one">%1$s: mehr Intensitätsminuten als im %2$s Monat davor</item>
-        <item quantity="other">%1$s: mehr Intensitätsminuten als in allen %2$s Monaten davor</item>
+        <item quantity="other">%1$s: mehr Intensitätsminuten als in jedem der %2$s Monate davor</item>
     </plurals>
     <plurals name="me_months_intensity_lowest">
         <item quantity="one">%1$s: weniger Intensitätsminuten als im %2$s Monat davor</item>
-        <item quantity="other">%1$s: weniger Intensitätsminuten als in allen %2$s Monaten davor</item>
+        <item quantity="other">%1$s: weniger Intensitätsminuten als in jedem der %2$s Monate davor</item>
     </plurals>
     <plurals name="me_months_intensity_higher">
         <item quantity="one">%1$s: mehr Intensitätsminuten als in %2$s der %3$s Monate davor</item>

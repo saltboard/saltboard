@@ -34,7 +34,7 @@ enum class MePart {
  *
  * @property daysBefore the days that the last weeks are compared with, as [nightsBefore].
  * @property months the person's own months ([MonthsRead]).
- * @property weeklyAges the weekly fitness ages of half a year that are on the phone.
+ * @property pastAges the fitness ages of half a year that are on the phone ([PastAges]).
  * @property activities the activity index as it lies on the phone; null when there is none.
  * @property fetchedAt when the live data of each part was fetched (epoch millis).
  */
@@ -49,7 +49,7 @@ data class MeParts(
     val daysBefore: Part<List<DailySummaryV2>>? = null,
     val nightsBefore: Part<List<DailySleep>>? = null,
     val months: Part<MonthsRead>? = null,
-    val weeklyAges: Map<LocalDate, Double> = emptyMap(),
+    val pastAges: Map<LocalDate, Double> = emptyMap(),
     val activities: ActivityIndex? = null,
     val fetchedAt: Map<MePart, Long> = emptyMap(),
 ) {

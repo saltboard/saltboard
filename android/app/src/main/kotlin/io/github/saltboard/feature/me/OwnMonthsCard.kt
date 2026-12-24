@@ -92,7 +92,9 @@ private class MonthTexts(
  * then on each choice.
  */
 @Composable
-internal fun OwnMonthsCard(months: OwnMonths, modifier: Modifier = Modifier) {
+internal fun OwnMonthsCard(ownMonths: OwnMonths, modifier: Modifier = Modifier) {
+    val units = LocalUnitSystem.current
+    val months = remember(ownMonths, units) { ownMonths.shownIn(units) }
     val activity = SaltboardTheme.topics.of(Topic.Activity)
     val tone = activity.block
     var choice by rememberSaveable { mutableStateOf(MonthMetric.Steps) }

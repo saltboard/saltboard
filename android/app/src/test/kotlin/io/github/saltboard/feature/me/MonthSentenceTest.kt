@@ -33,11 +33,11 @@ class MonthSentenceTest {
     fun everyCaseReadsAsASentence() {
         fun en(id: Int, count: Int? = null) = text("en", id, 35, "November", count)
         assertEquals(
-            "November: more steps than in all 35 months before",
+            "November: more steps than in any of the 35 months before",
             en(R.plurals.me_months_steps_highest),
         )
         assertEquals(
-            "November: fewer floors than in all 35 months before",
+            "November: fewer floors than in any of the 35 months before",
             en(R.plurals.me_months_floors_lowest),
         )
         assertEquals(

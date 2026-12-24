@@ -9,7 +9,9 @@ import io.github.saltboard.core.metric.Vo2Blocks
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.Section
 import io.github.saltboard.data.error.GarminException
+import io.github.saltboard.data.model.FitnessAge
 import io.github.saltboard.data.prefs.Vo2HistoryDepth
+import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.MeHistoryPart
 import io.github.saltboard.data.repository.PrefetchFocus
 import io.github.saltboard.data.repository.PrefetchFocusSink
@@ -355,6 +357,17 @@ class MeViewModelTest {
         assertEquals(days, repository.requests("fitnessage/").size)
     }
 
+    /** The references are for adults: a person's age counts also when Garmin has no fitness age. */
+    @Test
+    fun theActualAgeIsKnownWithoutAFitnessAge() = runTest(dispatcher) {
+        val repository = object : GarminRepository by repository() {
+            override suspend fun fitnessAge(date: LocalDate, refresh: Boolean) =
+                FitnessAge(chronologicalAge = 16)
+        }
+        val read = MeLoader(repository, FixedDepth(), FakeClock({ today })).fitnessAge(today, false)
+        assertEquals(DatedAge(null, today, actualAge = 16), read)
+    }
+
     @Test
     fun aFitnessAgeThatFailsNamesItsReason() = runTest(dispatcher) {
         val vm = viewModel(repository().apply { ageError = rateLimited })
@@ -417,6 +430,22 @@ class MeViewModelTest {
         assertEquals(Section.Hidden, vm.model.ownMonths)
     }
 
+    /** Early in a new page it is one month long: unworn, it says nothing about the years before. */
+    @Test
+    fun aMonthInADrawerAtTheStartOfAPageDoesNotEndTheReading() = runTest(dispatcher) {
+        val shortDay = generateSequence(today) { it.plusMonths(1) }.first { day ->
+            SummaryPages.of(day).first().dayCount <= 31
+        }
+        val short = SummaryPages.of(shortDay).first()
+        val repository = object : GarminRepository by MeRepository(shortDay.minusYears(3)) {
+            override suspend fun dailySummaryPage(page: DateRange) = page.days().map { date ->
+                MeFixtures.activeDay(date).copy(includesWellnessData = date !in short)
+            }
+        }
+        val read = MeLoader(repository, FixedDepth(), FakeClock({ shortDay })).months(shortDay)
+        assertTrue("${read.months.size}", read.months.size >= OwnMonthsBuilder.MIN_MONTHS)
+    }
+
     /** Garmin's 429 for the months is the months' own; Retry reads what is missing. */
     @Test
     fun aRateLimitOfTheMonthsLeavesTheRestAlone() = runTest(dispatcher) {
@@ -454,8 +483,8 @@ class MeViewModelTest {
         assertTrue(vm.model.changes is Section.Shown)
         done(MeHistoryPart.Months, pages)
         assertTrue(vm.model.ownMonths is Section.Shown)
-        val weeks = FitnessMath.comparedSampleDates(today).map { "fitnessage/$it" }
-        done(MeHistoryPart.FitnessAges, weeks)
+        val ages = FitnessMath.comparedSampleDates(today).map { "fitnessage/$it" }
+        done(MeHistoryPart.FitnessAges, ages)
         val rows = vm.model.changes.valueOrNull!!.groups.values.flatten().map { it.metric }
         assertTrue("$rows", DetailMetric.FitnessAge in rows)
         assertEquals("the screen itself asked for nothing", asked, repository.fake.network.size)

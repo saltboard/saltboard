@@ -134,6 +134,12 @@ object FitnessMath {
     /** The last 90 days and the 90 before, which Me compares ([Vo2Trend.HALF_DAYS] each). */
     const val AGE_COMPARED_DAYS = Vo2Trend.COMPARED_DAYS
 
+    /**
+     * Weeks between the fitness ages that Me compares. Garmin builds the value from averages over
+     * weeks, so it moves slowly, and each one costs a request.
+     */
+    const val AGE_SAMPLE_WEEKS = 4
+
     /** VO2max estimates of [days] for [sport], oldest first, one per date; non-positive values are dropped. */
     fun vo2Estimates(days: List<MaxMetDay>, sport: Vo2Sport = Vo2Sport.Running): List<Vo2Estimate> =
         days.mapNotNull { day ->
@@ -250,11 +256,14 @@ object FitnessMath {
     }
 
     /**
-     * The weekly samples of the last [AGE_COMPARED_DAYS] days before [today], newest first: the
-     * Sundays, which the detail reads as well.
+     * The days whose fitness ages Me compares, newest first: every [AGE_SAMPLE_WEEKS]th Sunday of
+     * the last [AGE_COMPARED_DAYS] days before [today], three or four in each half. They are fixed
+     * days, so a new one comes every four weeks and the others are never read again, and the
+     * detail reads the same Sundays.
      */
     fun comparedSampleDates(today: LocalDate): List<LocalDate> =
         weeklySampleDates(DateRange.lastDays(today, AGE_COMPARED_DAYS)).drop(1)
+            .filter { sunday -> sunday.toEpochDay() / DAYS_A_WEEK % AGE_SAMPLE_WEEKS == 0L }
 
     /**
      * Fitness-age change of the newest sample against the first sample of the range (detail hero). Lower is
@@ -299,6 +308,8 @@ object FitnessMath {
             ) to (c.priority ?: Int.MAX_VALUE)
         }.sortedBy { it.second }.map { it.first }
     }
+
+    private const val DAYS_A_WEEK = 7
 
     /** Round half up (34.5 -> 35), the rounding the spec asks for; [Math.round] would do the same for positives. */
     fun roundHalfUp(value: Double): Int = floor(value + 0.5).toInt()

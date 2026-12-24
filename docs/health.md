@@ -129,7 +129,7 @@ estimates), rounded as they are shown before they are compared, so the differenc
 | Metric | Last | Before | Least data | Steady below |
 |---|---|---|---|---|
 | VO2max | 90 days, median | the 90 days before | 3 estimates each (§2.3) | ±1 ml/kg/min |
-| Fitness age | 90 days, median of the weekly values | the 90 days before | 8 weeks each | ±1 year |
+| Fitness age | 90 days, median of a value every four weeks | the 90 days before | 3 values each | ±1 year |
 | Intensity minutes a week | 4 full weeks, Monday to Sunday | the 12 weeks before | 21 and 56 worn days | ±10% |
 | Steps a day | 28 full days | the 90 days before | 14 and 45 worn days | ±10% |
 | Sleep | 28 nights, the last one included | the 90 nights before | 14 and 45 nights | ±20 min |
@@ -138,6 +138,13 @@ estimates), rounded as they are shown before they are compared, so the differenc
 
 - The thresholds are those of the detail, of Trends and of the usual band (`DetailMetric.threshold`, `UsualBand`): one
   definition of "about the same" per metric. A change exactly at the threshold counts.
+- **Means, not medians**, for days and nights: the tile of Me, Trends and the usual of the detail are means, and the same
+  days must give the same number everywhere. Over 28 days one unusual day weighs little against the thresholds. Estimates
+  are few and jump, so theirs are medians. The fitness age is built by Garmin from averages over weeks and moves slowly, so
+  a value every four weeks is enough, for a quarter of the requests of one a week.
+- **Windows** never overlap. 28 days hold every weekday four times, so a weekend does not tip the comparison. A holiday, an
+  illness or the season can be the whole reason of a change; the app knows none of them, so it names no cause, and only the
+  numbers and the windows are shown.
 - **"Improving"** only where one direction is better for every adult: VO2max up, fitness age down, intensity minutes up as
   long as the weeks before were under the WHO's 150. Both halves of the four weeks must then lie above the weeks before:
   one strong week is higher, not better. Sleep, resting heart rate, HRV and steps are higher, lower or steady: more sleep
@@ -148,12 +155,14 @@ estimates), rounded as they are shown before they are compared, so the differenc
   answer has no hours of wear, so a day worn for a part counts. The intensity minutes of a week are the mean of the worn
   days times 7, so a missing day is no day without exercise; in Trends a week is its plain total.
 - **Below the reference** (§3): the intensity minutes and the sleep of this table when they are under 150 minutes a week and
-  under 7 hours. The value, the reference "for adults" and its source, nothing else; never under 18, where Garmin gives
-  the actual age.
+  under 7 hours. The value, the reference "for adults" and its source, nothing else. The age is
+  the actual age in Garmin's fitness age answer, which can be there without a fitness age: under 18 nothing is shown, nor
+  when that request fails; without an age in the answer the rows are shown, as they say that the reference is for adults.
+  Intensity minutes that are "improving" are not listed, so no metric is praised and found too low at once.
 - **Own months** (`OwnMonthsBuilder`): a completed month is valid with at least 20 worn days. From 12 valid months of the last
   36 the last one is compared with those before it, unless it is more than three months old. Steps and floors are means per
-  worn day, intensity minutes per week, the running distance is the sum of the recorded runs. Never other people, never a
-  percentile, never sleep, heart rate, HRV or weight.
+  worn day, intensity minutes per week, the running distance is the sum of the recorded runs, to the tenth
+  of a kilometre or mile that is shown. Never other people, never a percentile, never sleep, heart rate, HRV or weight.
 
 ## 3. Evidence-based reference points (the only ones to use)
 

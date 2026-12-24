@@ -55,7 +55,7 @@ enum class MeHistoryPart {
     /** The daily summaries of the own months ([SummaryPages]). */
     Months,
 
-    /** The weekly fitness ages of half a year ([FitnessMath.comparedSampleDates]). */
+    /** The fitness ages of half a year that Me compares ([FitnessMath.comparedSampleDates]). */
     FitnessAges,
 }
 

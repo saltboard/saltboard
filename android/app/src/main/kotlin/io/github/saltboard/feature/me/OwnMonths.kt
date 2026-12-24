@@ -8,6 +8,7 @@ import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.WornDays
 import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.ui.Section
+import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.activities.ActivityIndex
 import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.repository.Part
@@ -36,7 +37,10 @@ data class WornMonth(
 /** The [months] read up to the end of the last completed one, [upTo]. */
 data class MonthsRead(val upTo: LocalDate, val months: List<WornMonth>)
 
-/** One dot: the [value] of [month], rounded as it is shown; the running distance in metres. */
+/**
+ * One dot: the [value] of [month], rounded as it is shown; the running distance in metres, which
+ * [OwnMonths.shownIn] rounds in the person's unit.
+ */
 @Immutable
 data class MonthDot(val month: LocalDate, val value: Double)
 
@@ -87,7 +91,21 @@ data class MonthRank(val kind: Kind, val count: Int, val of: Int) {
 
 /** The card: the [series] that exist, in the order of [MonthMetric]. */
 @Immutable
-data class OwnMonths(val series: List<MonthSeries>)
+data class OwnMonths(val series: List<MonthSeries>) {
+    /**
+     * With the running distances rounded to the tenth of a kilometre or mile that [units] show, so
+     * that months with the same number on screen are equal.
+     */
+    fun shownIn(units: UnitSystem): OwnMonths = OwnMonths(
+        series.map { one ->
+            if (one.metric != MonthMetric.Running) return@map one
+            val step = units.metersPerDistanceUnit / 10
+            one.copy(dots = one.dots.map { it.copy(value = rounded(it.value, step)) })
+        },
+    )
+}
+
+private fun rounded(value: Double, step: Double): Double = floor(value / step + 0.5) * step
 
 object OwnMonthsBuilder {
     /** Worn days that make a month valid. */
@@ -98,6 +116,10 @@ object OwnMonthsBuilder {
 
     /** The newest valid month must be one of so many last ones: an older one is no news. */
     const val NEWEST_WITHIN_MONTHS = 3L
+
+    /** The oldest month that the card names when [upTo] ends the last completed one. */
+    fun oldestNamed(upTo: LocalDate): LocalDate =
+        upTo.withDayOfMonth(1).minusMonths(NEWEST_WITHIN_MONTHS - 1)
 
     /** The valid months among [days], which hold whole completed months; oldest first. */
     fun months(days: List<DailySummaryV2>): List<WornMonth> = WornDays.of(days)
@@ -151,7 +173,7 @@ object OwnMonthsBuilder {
 
     private fun List<MonthDot>.isEnough(upTo: LocalDate): Boolean = size >= MIN_MONTHS &&
         any { it.value > 0 } &&
-        last().month.isAfter(upTo.withDayOfMonth(1).minusMonths(NEWEST_WITHIN_MONTHS))
+        !last().month.isBefore(oldestNamed(upTo))
 
     private fun dots(
         metric: MonthMetric,
@@ -183,12 +205,9 @@ object OwnMonthsBuilder {
             .mapNotNull { run -> run.localDate?.let { it.withDayOfMonth(1) to run.distanceM } }
             .groupBy({ it.first }) { it.second ?: 0.0 }
         return read.months.map { month ->
-            MonthDot(month.month, rounded(metres[month.month].orEmpty().sum(), HUNDRED_METRES))
+            MonthDot(month.month, metres[month.month].orEmpty().sum())
         }
     }
 
-    private fun rounded(value: Double, step: Double): Double = floor(value / step + 0.5) * step
-
     private const val ONE_DECIMAL = 0.1
-    private const val HUNDRED_METRES = 100.0
 }

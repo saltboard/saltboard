@@ -5,7 +5,6 @@ package io.github.saltboard.feature.me
 
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
-import io.github.saltboard.core.metric.FitnessAgeTile
 import io.github.saltboard.core.metric.FitnessMath
 import io.github.saltboard.core.metric.HrvStatusShare
 import io.github.saltboard.core.ui.Section
@@ -185,14 +184,14 @@ class MeChangesTest {
         assertNull(parts().changes().group(DetailMetric.Vo2Max))
     }
 
-    private fun ages(recent: Double, before: Double, count: Int = 26) =
+    private fun ages(recent: Double, before: Double, count: Int = 7) =
         FitnessMath.comparedSampleDates(monday).take(count).associateWith {
             if (it.isAfter(monday.minusDays(90))) recent else before
         }
 
     @Test
     fun aLowerFitnessAgeIsAnImprovement() {
-        fun changes(ages: Map<LocalDate, Double>) = parts().copy(weeklyAges = ages).changes()
+        fun changes(ages: Map<LocalDate, Double>) = parts().copy(pastAges = ages).changes()
         val younger = changes(ages(34.6, 35.6))
         assertEquals(ChangeGroup.Improving, younger.group(DetailMetric.FitnessAge))
         assertEquals(-1.0, younger.row(DetailMetric.FitnessAge).change.delta, 1e-9)
@@ -204,9 +203,27 @@ class MeChangesTest {
             ChangeGroup.Steady,
             changes(ages(35.0, 35.9)).group(DetailMetric.FitnessAge),
         )
-        // Seven weeks of the time before are too few.
-        val weeks = ages(34.6, 35.6).keys.count { it.isAfter(monday.minusDays(90)) }
-        assertNull(changes(ages(34.6, 35.6, weeks + 7)).group(DetailMetric.FitnessAge))
+        // Two values of the time before are too few.
+        val recent = ages(34.6, 35.6).keys.count { it.isAfter(monday.minusDays(90)) }
+        assertNull(changes(ages(34.6, 35.6, recent + 2)).group(DetailMetric.FitnessAge))
+    }
+
+    /** Enough values in both halves on every day, from fixed days: one new request in four weeks. */
+    @Test
+    fun theComparedFitnessAgesAreFewAndFixed() {
+        val days = (0L..400L).map { monday.plusDays(it) }
+        days.forEach { today ->
+            val dates = FitnessMath.comparedSampleDates(today)
+            val (recent, before) = dates.partition { it.isAfter(today.minusDays(90)) }
+            assertTrue("$today: $dates", recent.size in 3..4 && before.size in 3..4)
+        }
+        days.zipWithNext { yesterday, today ->
+            val new = FitnessMath.comparedSampleDates(today) -
+                FitnessMath.comparedSampleDates(yesterday).toSet()
+            assertTrue("$today: $new", new.isEmpty() || new == listOf(yesterday))
+        }
+        val all = days.flatMap(FitnessMath::comparedSampleDates).distinct().sorted()
+        all.zipWithNext { a, b -> assertEquals(28, ChronoUnit.DAYS.between(a, b)) }
     }
 
     // ------------------------------------------------------------------ days that count
@@ -345,10 +362,40 @@ class MeChangesTest {
             day = { n -> activeDay(monday.minusDays(n), intensity = 1).takeIf { n < 20 } },
         )
         assertEquals(emptyList<BelowReference>(), few.model().belowReference)
-        val low = MeChangesBuilder(parts(night = { night(monday.minusDays(it), 20_000) }))
-        assertEquals(2, low.belowReference(FitnessAgeTile(35, actualAge = 18, null)).size)
-        assertEquals(2, low.belowReference(null).size)
-        assertEquals(0, low.belowReference(FitnessAgeTile(18, actualAge = 17, null)).size)
+        val low = parts(night = { night(monday.minusDays(it), 20_000) })
+        fun rows(age: Part<DatedAge>?) = low.copy(fitnessAge = age).model().belowReference.size
+        assertEquals(2, rows(Part.Loaded(DatedAge(MeFixtures.AGE, monday, actualAge = 18))))
+        assertEquals("Garmin gives no age", 2, rows(Part.Loaded(DatedAge(null, monday))))
+        assertEquals(0, rows(Part.Loaded(DatedAge(MeFixtures.AGE, monday, actualAge = 17))))
+        assertEquals("no fitness age", 0, rows(Part.Loaded(DatedAge(null, monday, actualAge = 17))))
+        assertEquals("the age is not read", 0, rows(null))
+        assertEquals(0, rows(Part.Failed(GarminException.RateLimited(60))))
+    }
+
+    /** One metric is never praised and found too low at once. */
+    @Test
+    fun improvingMinutesAreNotBelowTheReference() {
+        fun model(recent: Int, before: Int) = parts(
+            day = { activeDay(monday.minusDays(it), intensity = if (it <= 28) recent else before) },
+        ).model()
+        val better = model(recent = 18, before = 12)
+        assertEquals(
+            ChangeGroup.Improving,
+            better.changes.valueOrNull!!.group(DetailMetric.Intensity),
+        )
+        assertEquals(emptyList<BelowReference>(), better.belowReference)
+        assertEquals(1, model(recent = 12, before = 18).belowReference.size)
+        assertEquals(1, model(recent = 18, before = 18).belowReference.size)
+    }
+
+    /** The steps decide on a watch without a heart rate: such an account is not new for ever. */
+    @Test
+    fun aWatchWithoutAHeartRateIsCompared() {
+        val changes = parts(
+            day = { activeDay(monday.minusDays(it)).copy(heartRate = null) },
+        ).changes()
+        assertEquals(ChangeGroup.Steady, changes.group(DetailMetric.Steps))
+        assertNull(changes.group(DetailMetric.HeartRate))
     }
 
     /** The row, the tile and the usual of the detail are one number. */

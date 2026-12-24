@@ -152,8 +152,9 @@ Two neutral cards of facts. The rules, windows and thresholds: `health.md` §2.4
 
 **"Below the reference"** (`BelowReferenceCard`): at most two rows, "Intensity minutes a week, last 4 weeks" under 150 minutes
 (WHO) and "Sleep, last 28 nights" under 7 hours (AASM and SRS), each with its value, the reference "for adults" and its
-source. The card is not there when neither is below, with too few days, or for a person whose actual age Garmin gives as
-under 18. It never says what to do.
+source. The card is not there when neither is below, with too few days, for a person whose actual age Garmin gives as
+under 18, or when the request that tells the age failed. Intensity minutes under "Improving" are not repeated here. It never
+says what to do.
 
 ## 6. You among your own months
 

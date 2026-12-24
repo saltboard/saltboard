@@ -183,7 +183,7 @@ object MeModelBuilder {
             restingHr = average(parts.days, restingHrDays(parts), fullDays(parts.today, DAYS)),
             sleep = if (withSleep) sleep(parts) else Section.Hidden,
             changes = changes.changes((hero.valueOrNull as? Vo2Hero)?.recent),
-            belowReference = changes.belowReference(fitnessAge.valueOrNull),
+            belowReference = changes.belowReference(),
             ownMonths = OwnMonthsBuilder.build(parts),
             learning = learning(parts, hasVo2 = vo2?.hasEstimate, fitnessAge),
             weight = if (showWeight) weight(parts) else Section.Hidden,

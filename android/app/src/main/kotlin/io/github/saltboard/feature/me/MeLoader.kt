@@ -57,11 +57,15 @@ data class Vo2Read(val days: List<MaxMetDay>, val readFrom: LocalDate) {
     }
 }
 
-/** The weekly fitness [ages] on the phone; [complete] once every week was read. */
-data class WeeklyAges(val ages: Map<LocalDate, Double>, val complete: Boolean)
+/** The compared fitness [ages] on the phone; [complete] once every one of them was read. */
+data class PastAges(val ages: Map<LocalDate, Double>, val complete: Boolean)
 
-/** Garmin's fitness age [age] and the day it is from; null when no day of the look-back has one. */
-data class DatedAge(val age: FitnessAge?, val date: LocalDate)
+/**
+ * Garmin's fitness age [age] and the day it is from; null when no day of the look-back has one.
+ * [actualAge] is the person's age in years, which Garmin can give without a fitness age; null when
+ * it does not.
+ */
+data class DatedAge(val age: FitnessAge?, val date: LocalDate, val actualAge: Int? = null)
 
 /**
  * The requests behind Me and the list of all metrics (android/docs/architecture.md section 10.1),
@@ -98,14 +102,16 @@ class MeLoader(
 
     /**
      * The person's own months ([SummaryPages]), newest page first and no further than a page without
-     * any worn day: nothing older is expected then.
+     * any worn day: nothing older is expected then. The newest page can be as short as a month, so
+     * it ends the reading only when it holds every month that the card could name.
      */
     suspend fun months(today: LocalDate): MonthsRead {
         val shown = SummaryPages.months(today)
+        val oldestNamed = OwnMonthsBuilder.oldestNamed(shown.endInclusive)
         val days = mutableListOf<DailySummaryV2>()
         for (page in SummaryPages.of(today)) {
             val read = repository.dailySummaryPage(page)
-            if (read.none { it.hasWellnessData }) break
+            if (read.none { it.hasWellnessData } && !page.start.isAfter(oldestNamed)) break
             days += read.filter { day ->
                 TrendMath.parseDate(day.calendarDate)?.let { it in shown } == true
             }
@@ -114,18 +120,18 @@ class MeLoader(
     }
 
     /**
-     * The weekly fitness ages of half a year, from the cache alone: one request each, so only
+     * The compared fitness ages of half a year, from the cache alone: one request each, so only
      * prefetch and the detail ask Garmin for them.
      */
-    suspend fun weeklyAges(today: LocalDate): WeeklyAges {
+    suspend fun pastAges(today: LocalDate): PastAges {
         val dates = FitnessMath.comparedSampleDates(today)
         val read = dates.mapNotNull { day ->
-            repository.cachedOnly { DatedAge(repository.fitnessAge(day), day) }
+            repository.cachedOnly { day to repository.fitnessAge(day) }
         }
-        val ages = read.mapNotNull { (age, day) ->
+        val ages = read.mapNotNull { (day, age) ->
             age?.fitnessAge?.takeIf { it > 0 }?.let { day to it }
         }
-        return WeeklyAges(ages.toMap(), complete = read.size == dates.size)
+        return PastAges(ages.toMap(), complete = read.size == dates.size)
     }
 
     /**
@@ -180,12 +186,14 @@ class MeLoader(
      * nothing) and stopping at the first value. Garmin answers one day per request.
      */
     suspend fun fitnessAge(today: LocalDate, refresh: Boolean): DatedAge {
+        var actualAge: Int? = null
         for (back in 0L..FitnessMath.AGE_LOOK_BACK_DAYS) {
             val day = today.minusDays(back)
             val age = DayCalls.fitnessAge.load(repository, day, refresh && back == 0L)
-            if (FitnessMath.fitnessAgeTile(age) != null) return DatedAge(age, day)
+            actualAge = actualAge ?: age?.chronologicalAge?.takeIf { it > 0 }
+            if (FitnessMath.fitnessAgeTile(age) != null) return DatedAge(age, day, actualAge)
         }
-        return DatedAge(null, today)
+        return DatedAge(null, today, actualAge)
     }
 
     /**

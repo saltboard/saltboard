@@ -203,7 +203,7 @@ class MeViewModel(
                 }
             }
             weightJob?.join()
-            readWeeklyAges()
+            readPastAges()
             near.keys.toList().forEach(::readPast)
             // The session is over and Login replaces the screen: nothing to report.
             if (failures.any { it.requiresLogin }) return@launch
@@ -281,7 +281,7 @@ class MeViewModel(
         when (part) {
             MeHistoryPart.Compared -> peek(MeRequests.compared, parts.today)
             MeHistoryPart.Months -> peek(listOf(MeRequests.months), parts.today)
-            MeHistoryPart.FitnessAges -> readWeeklyAges()
+            MeHistoryPart.FitnessAges -> readPastAges()
         }
         reportHistory()
     }
@@ -308,15 +308,15 @@ class MeViewModel(
             parts.fitnessAge?.valueOrNull?.age != null && !agesComplete
     }
 
-    /** Every weekly fitness age has been read once. */
+    /** Every fitness age that is compared has been read once. */
     private var agesComplete = false
 
-    /** The weekly fitness ages that are on the phone by now; never asks Garmin. */
-    private suspend fun readWeeklyAges() {
+    /** The past fitness ages that are on the phone by now; never asks Garmin. */
+    private suspend fun readPastAges() {
         if (parts.fitnessAge?.valueOrNull?.age == null) return
-        val read = loader.weeklyAges(parts.today)
+        val read = loader.pastAges(parts.today)
         agesComplete = read.complete
-        if (read.ages != parts.weeklyAges) arrive { it.copy(weeklyAges = read.ages) }
+        if (read.ages != parts.pastAges) arrive { it.copy(pastAges = read.ages) }
     }
 
     /**

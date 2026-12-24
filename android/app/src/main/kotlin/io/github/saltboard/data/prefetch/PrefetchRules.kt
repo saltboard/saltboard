@@ -85,12 +85,12 @@ data class PrefetchRules(
     /**
      * Whether Me prefetches what its cards further down are built from, after the VO2max years: the
      * 90 days before the last weeks, the own months of three years in pages of 365 days, and the
-     * weekly fitness ages of half a year, up to 38 requests, once, as settled days are final.
+     * fitness ages of half a year, up to 19 requests, once, as settled days are final.
      */
     val meHistory: Boolean = true,
     /**
      * [meHistory] on a metered network: no. A card that comes into view reads what it needs itself,
-     * but never the 26 fitness ages.
+     * but never the fitness ages.
      */
     val meteredMeHistory: Boolean = false,
     /**

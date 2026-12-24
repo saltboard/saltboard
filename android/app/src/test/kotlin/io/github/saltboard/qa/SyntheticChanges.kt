@@ -11,9 +11,8 @@ import java.time.temporal.ChronoUnit
  * What makes the last weeks of [QaDataSet.ChangingMonths] differ from the time before, so that Me
  * has every group of "Over the last months" and both references; the other data sets stay level.
  *
- * - better: VO2max and fitness age over 90 days, the intensity minutes of the last weeks, which
- *   still are below the reference;
- * - higher: the steps; lower: the sleep, below its reference;
+ * - better: VO2max and fitness age over 90 days;
+ * - higher: the steps; lower: the intensity minutes and the sleep, both below their reference;
  * - steady: the resting heart rate; the HRV is not balanced on every fifth day.
  */
 class SyntheticChanges(private val dataSet: QaDataSet, private val today: LocalDate) {
@@ -32,11 +31,11 @@ class SyntheticChanges(private val dataSet: QaDataSet, private val today: LocalD
         else -> 0.9 + SEASON * (6 - kotlin.math.abs(date.monthValue - 6))
     }
 
-    /** Factor of the intensity minutes: under 150 a week, but more than before. */
+    /** Factor of the intensity minutes: under 150 a week, and fewer than before. */
     fun intensity(date: LocalDate): Double = when {
         !changes -> 1.0
-        isRecent(date) -> 0.42
-        else -> 0.28
+        isRecent(date) -> 0.28
+        else -> 0.42
     }
 
     /** Seconds of sleep more or less. */

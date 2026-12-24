@@ -28,10 +28,10 @@
     <string name="me_months_previous">Bulan sebelumnya</string>
     <string name="me_months_next">Bulan berikutnya</string>
     <plurals name="me_months_steps_highest">
-        <item quantity="other">%1$s: lebih banyak langkah daripada semua %2$s bulan sebelumnya</item>
+        <item quantity="other">%1$s: lebih banyak langkah daripada bulan mana pun dari %2$s bulan sebelumnya</item>
     </plurals>
     <plurals name="me_months_steps_lowest">
-        <item quantity="other">%1$s: lebih sedikit langkah daripada semua %2$s bulan sebelumnya</item>
+        <item quantity="other">%1$s: lebih sedikit langkah daripada bulan mana pun dari %2$s bulan sebelumnya</item>
     </plurals>
     <plurals name="me_months_steps_higher">
         <item quantity="other">%1$s: lebih banyak langkah daripada %2$s dari %3$s bulan sebelumnya</item>
@@ -40,10 +40,10 @@
         <item quantity="other">%1$s: lebih sedikit langkah daripada %2$s dari %3$s bulan sebelumnya</item>
     </plurals>
     <plurals name="me_months_floors_highest">
-        <item quantity="other">%1$s: lebih banyak lantai daripada semua %2$s bulan sebelumnya</item>
+        <item quantity="other">%1$s: lebih banyak lantai daripada bulan mana pun dari %2$s bulan sebelumnya</item>
     </plurals>
     <plurals name="me_months_floors_lowest">
-        <item quantity="other">%1$s: lebih sedikit lantai daripada semua %2$s bulan sebelumnya</item>
+        <item quantity="other">%1$s: lebih sedikit lantai daripada bulan mana pun dari %2$s bulan sebelumnya</item>
     </plurals>
     <plurals name="me_months_floors_higher">
         <item quantity="other">%1$s: lebih banyak lantai daripada %2$s dari %3$s bulan sebelumnya</item>
@@ -52,10 +52,10 @@
         <item quantity="other">%1$s: lebih sedikit lantai daripada %2$s dari %3$s bulan sebelumnya</item>
     </plurals>
     <plurals name="me_months_running_highest">
-        <item quantity="other">%1$s: lebih banyak lari daripada semua %2$s bulan sebelumnya</item>
+        <item quantity="other">%1$s: lebih banyak lari daripada bulan mana pun dari %2$s bulan sebelumnya</item>
     </plurals>
     <plurals name="me_months_running_lowest">
-        <item quantity="other">%1$s: lebih sedikit lari daripada semua %2$s bulan sebelumnya</item>
+        <item quantity="other">%1$s: lebih sedikit lari daripada bulan mana pun dari %2$s bulan sebelumnya</item>
     </plurals>
     <plurals name="me_months_running_higher">
         <item quantity="other">%1$s: lebih banyak lari daripada %2$s dari %3$s bulan sebelumnya</item>
@@ -64,10 +64,10 @@
         <item quantity="other">%1$s: lebih sedikit lari daripada %2$s dari %3$s bulan sebelumnya</item>
     </plurals>
     <plurals name="me_months_intensity_highest">
-        <item quantity="other">%1$s: lebih banyak menit intensitas daripada semua %2$s bulan sebelumnya</item>
+        <item quantity="other">%1$s: lebih banyak menit intensitas daripada bulan mana pun dari %2$s bulan sebelumnya</item>
     </plurals>
     <plurals name="me_months_intensity_lowest">
-        <item quantity="other">%1$s: lebih sedikit menit intensitas daripada semua %2$s bulan sebelumnya</item>
+        <item quantity="other">%1$s: lebih sedikit menit intensitas daripada bulan mana pun dari %2$s bulan sebelumnya</item>
     </plurals>
     <plurals name="me_months_intensity_higher">
         <item quantity="other">%1$s: lebih banyak menit intensitas daripada %2$s dari %3$s bulan sebelumnya</item>

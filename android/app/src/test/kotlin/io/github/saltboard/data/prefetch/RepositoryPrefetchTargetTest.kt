@@ -122,7 +122,7 @@ class RepositoryPrefetchTargetTest {
 
     /** The past of Me: exactly the keys its loader asks for, each once. */
     @Test
-    fun thePastOfMeIsOneRequestAPageAndAWeek() = runTest {
+    fun thePastOfMeIsOneRequestAPageAndAnAge() = runTest {
         suspend fun requests(part: MeHistoryPart): List<String> {
             val repo = FakeGarminRepository()
             RepositoryPrefetchTarget(repo, FakeClock({ today }))
@@ -135,9 +135,9 @@ class RepositoryPrefetchTargetTest {
             requests(MeHistoryPart.Compared),
         )
         assertEquals(SummaryPages.of(today).map { "page/$it" }, requests(MeHistoryPart.Months))
-        val weeks = requests(MeHistoryPart.FitnessAges)
-        assertEquals(FitnessMath.comparedSampleDates(today).map { "fitnessage/$it" }, weeks)
-        assertTrue("${weeks.size}", weeks.size in 25..26)
+        val ages = requests(MeHistoryPart.FitnessAges)
+        assertEquals(FitnessMath.comparedSampleDates(today).map { "fitnessage/$it" }, ages)
+        assertTrue("${ages.size}", ages.size in 6..7)
     }
 
     @Test

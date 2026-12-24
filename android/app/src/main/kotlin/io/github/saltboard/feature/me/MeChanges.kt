@@ -6,7 +6,6 @@ package io.github.saltboard.feature.me
 import androidx.compose.runtime.Immutable
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
-import io.github.saltboard.core.metric.FitnessAgeTile
 import io.github.saltboard.core.metric.HrvStatusMath
 import io.github.saltboard.core.metric.HrvStatusShare
 import io.github.saltboard.core.metric.UsualBand
@@ -94,9 +93,6 @@ object ChangeRules {
     /** Worn days the weeks need: as many as three of the four, and eight of the twelve. */
     const val WEEKS_MIN_DAYS = 3 * DAYS_A_WEEK
     const val WEEKS_BEFORE_MIN_DAYS = 8 * DAYS_A_WEEK
-
-    /** Weekly fitness ages that each 90 days need. */
-    const val MIN_AGES = 8
 
     /** The references are for adults. */
     const val ADULT_YEARS = 18
@@ -235,13 +231,13 @@ internal class MeChangesBuilder(private val parts: MeParts) {
         return ChangeGroup.entries.mapNotNull { g -> byGroup[g]?.let { g to it } }.toMap()
     }
 
-    /** Medians with one decimal, as those of VO2max ([Vo2Trend]). */
+    /** Medians with one decimal and from as many values as those of VO2max ([Vo2Trend]). */
     private fun fitnessAge(): ChangeRow? {
         if (parts.fitnessAge?.valueOrNull?.age == null) return null
         fun half(end: LocalDate): Double? {
             val range = DateRange.lastDays(end, Vo2Trend.HALF_DAYS)
-            val ages = parts.weeklyAges.filterKeys { it in range }.values.toList()
-            return ages.takeIf { it.size >= ChangeRules.MIN_AGES }?.let(TrendMath::median)
+            val ages = parts.pastAges.filterKeys { it in range }.values.toList()
+            return ages.takeIf { it.size >= Vo2Trend.MIN_ESTIMATES }?.let(TrendMath::median)
         }
         val recent = half(today) ?: return null
         val before = half(today.minusDays(Vo2Trend.HALF_DAYS.toLong())) ?: return null
@@ -313,17 +309,21 @@ internal class MeChangesBuilder(private val parts: MeParts) {
 
     /**
      * What lies below its reference for adults: at most two rows, and only from enough days. Empty
-     * until every request it reads has ended, and for a person under 18.
+     * until every request it reads has ended, for a person under 18, and while the request that
+     * tells the age has failed. Garmin may answer without an age: the rows name whom they are for.
+     *
+     * Intensity minutes that are improving are not here: one card would praise what the next one
+     * finds too low.
      */
-    fun belowReference(age: FitnessAgeTile?): List<BelowReference> {
-        val read = listOf(parts.days, parts.nights, parts.daysBefore, parts.fitnessAge)
-        val actual = age?.actualAge
-        if (read.any { it == null } || (actual != null && actual < ChangeRules.ADULT_YEARS)) {
-            return emptyList()
-        }
+    fun belowReference(): List<BelowReference> {
+        val read = listOf(parts.days, parts.nights, parts.daysBefore)
+        val age = parts.fitnessAge?.valueOrNull
+        if (read.any { it == null } || age == null) return emptyList()
+        if (age.actualAge != null && age.actualAge < ChangeRules.ADULT_YEARS) return emptyList()
+        val improving = intensity()?.let { ChangeRules.isImproving(it, everyHalfUp(it)) } == true
         val minutes = TrendMath.baseline(daily(weeks, ::intensityOf), ChangeRules.WEEKS_MIN_DAYS)
             ?.let(::aWeek)
-            ?.takeIf { it < TrendMath.WHO_WEEKLY_INTENSITY_MINUTES }
+            ?.takeIf { it < TrendMath.WHO_WEEKLY_INTENSITY_MINUTES && !improving }
         val sleep = TrendMath.baseline(lastNights.days().map { nights[it] })
             ?.let(ChangeRules::wholeMinutes)
             ?.takeIf { it < TrendMath.SHORT_NIGHT_SECONDS }
@@ -335,12 +335,14 @@ internal class MeChangesBuilder(private val parts: MeParts) {
 }
 
 /**
- * The last weeks of these parts have too few days for the person's usual: nothing can be compared
- * yet, so nothing older is asked for and no card waits.
+ * The last weeks of these parts have too few days for the person's usual, neither worn ones nor
+ * ones with a resting heart rate, which some watches do not measure: nothing can be compared yet,
+ * so nothing older is asked for and no card waits.
  */
 internal val MeParts.isNew: Boolean
     get() = days?.valueOrNull?.let { read ->
-        read.count { restingHrOf(it) != null } < TrendMath.BASELINE_MIN_VALID_DAYS
+        maxOf(WornDays.of(read).size, read.count { restingHrOf(it) != null }) <
+            TrendMath.BASELINE_MIN_VALID_DAYS
     } == true
 
 /** The resting heart rate of [day]; null without one. */

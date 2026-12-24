@@ -5,7 +5,7 @@
      The last weeks and the own months on Me. Keep placeholders (%1$s, %2$s…) exactly as in values/. -->
 <resources>
     <string name="me_changes_title">ここ数か月</string>
-    <string name="me_changes_improving">向上</string>
+    <string name="me_changes_improving">改善</string>
     <string name="me_changes_higher">普段より高い</string>
     <string name="me_changes_lower">普段より低い</string>
     <string name="me_changes_steady">ほぼ横ばい</string>

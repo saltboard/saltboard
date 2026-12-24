@@ -99,7 +99,7 @@ synthetic FIT files' tracks are made up), and activity ids are small made-up num
 | `five-months` | Five months of typical data: Me compares the last weeks, but has too few own months |
 | `one-year` | One year of typical data |
 | `fourteen-months` | Fourteen months of typical data: 13 own months on Me |
-| `changing-months` | 36 completed months in which the last weeks differ from the time before: on Me every group of "Over the last months" (VO2max, fitness age and intensity minutes better, steps higher, sleep lower, resting heart rate steady, HRV balanced on some days), both rows of "Below the reference" and 36 own months |
+| `changing-months` | 36 completed months in which the last weeks differ from the time before: on Me every group of "Over the last months" (VO2max and fitness age better, steps higher, intensity minutes and sleep lower, resting heart rate steady, HRV balanced on some days), both rows of "Below the reference" and 36 own months |
 | `no-floors` | Typical data of a watch without a barometer: no "Floors" among the own months |
 | `no-hrv` | Typical data of a watch that does not measure the HRV |
 | `no-vo2max` | Typical data of a watch that does not estimate VO2max |
