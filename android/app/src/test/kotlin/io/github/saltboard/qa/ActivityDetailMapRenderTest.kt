@@ -92,7 +92,7 @@ class ActivityDetailMapRenderTest {
     /** Every part of the page can be scrolled to, for the renders. */
     @Test
     fun thePartsOfThePageHaveKeys() {
-        open(QaDataSet.RunWithLaps)
+        open(QaDataSet.RoadRide)
         val scroller = QaScroller(compose, compose::settle)
         listOf("map", "charts", "zones", "laps", "more", "numbers").forEach {
             scroller.scrollTo(QaScroll.parse(it))

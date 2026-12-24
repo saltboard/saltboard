@@ -201,6 +201,7 @@ fun newestKind(dataSet: QaDataSet): SyntheticActivityKind? = when (dataSet) {
 fun newestFitFixture(dataSet: QaDataSet): String? = when (dataSet) {
     QaDataSet.WalkWithIndoorLaps -> "fit_walk_indoor_synthetic.zip"
     QaDataSet.YardPoolSwim -> "fit_pool_yards_synthetic.zip"
+    QaDataSet.RoadRide -> "fit_run_charts_synthetic.zip"
     else -> null
 }
 

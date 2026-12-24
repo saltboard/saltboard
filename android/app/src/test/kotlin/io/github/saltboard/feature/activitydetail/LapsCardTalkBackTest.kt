@@ -90,7 +90,7 @@ class LapsCardTalkBackTest {
     /** Open water follows the person's miles: laps in yards, their pace per 100 yards. */
     @Test
     fun openWaterLapsReadYardsInImperial() {
-        val laps = (1..2).map {
+        val laps = (1..3).map {
             ActivityLap(it, distanceMeters = 457.2, timerSeconds = 500.0 + it)
         }
         show("open_water_swimming", ActivityRuns(laps = laps), UnitSystem.Imperial)

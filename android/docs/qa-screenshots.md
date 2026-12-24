@@ -125,7 +125,7 @@ synthetic FIT files' tracks are made up), and activity ids are small made-up num
 | `unusual-activities` | The newest activity has no name and no number, the one before took 25 seconds, the one before that 26 hours and has a long name |
 | `pool-swim` | The newest activity is a swim in a 25 m pool with intervals |
 | `open-water-swim` | The newest activity is a swim in open water with laps and a track |
-| `road-ride` | The newest activity is a ride with laps |
+| `road-ride` | The newest activity is a ride with two laps and time in heart rate zones |
 | `hike-with-splits` | The newest activity is a hike without laps, so the app counts splits |
 | `strength-workout` | The newest activity is a strength workout: no distance, no track |
 | `skiing-day` | The newest activity is a sport the app has no group for |

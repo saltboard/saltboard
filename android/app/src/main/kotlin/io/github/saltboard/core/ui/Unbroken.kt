@@ -7,13 +7,13 @@ package io.github.saltboard.core.ui
  * [value], a formatted number with its unit, with its parts held together in a sentence: on one
  * line and in their order ([Bidi.inSentence]). No-break spaces do that where words are parted by
  * spaces; Chinese and Japanese lines may end between any two characters ("1時 / 間11分"), so there
- * a joiner without a width stands between all of them. For the eye only: TalkBack reads the plain
- * value.
+ * a joiner without a width stands between all of them. One stands after a slash, too,
+ * where a line may end in any language ("km/ / h"). For the eye only: TalkBack reads the plain value.
  */
 fun unbroken(value: String): String {
     val spaced = value.replace(' ', NO_BREAK_SPACE)
     val joined = spaced.any(::endsLinesAnywhere)
-    val held = if (joined) spaced.toList().joinToString(JOINER) else spaced
+    val held = if (joined) spaced.toList().joinToString(JOINER) else spaced.replace("/", "/$JOINER")
     return Bidi.inSentence(held)
 }
 

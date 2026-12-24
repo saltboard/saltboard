@@ -646,7 +646,7 @@ One tile **spans the last row** of the stats grid (3 columns, or 2 at `fontScale
   - Active: the **activity color** (`android/docs/design.md` §2.1).
   - Resting: `outlineVariant`. Not `outline`, which is almost the same as the "Other" color `#5A6461`.
 - **Legend:** `labelMedium`. Numbers are `onSurface` with `tnum`, and words are `onSurfaceVariant`. Each entry starts with an 8 dp swatch (2 dp corners) in its segment color. Active sits at the start and resting at the end, under its segment. A `FlowRow` with 16 dp spacing wraps it at 200%. Words carry the meaning, not color.
-- **Copy:** label "Calories". Legend "487 active", "36 resting", with no unit. 
+- **Copy:** label "Calories". Legend "487 active", "36 resting", with no unit.
 - **TalkBack:** one merged node, with the bar excluded (`clearAndSetSemantics`). It reads "Calories, 523 kilocalories total: 487 active, 36 resting".
 - **Arithmetic:** active = round(total) − round(resting), so the parts always add up to the displayed total.
 
