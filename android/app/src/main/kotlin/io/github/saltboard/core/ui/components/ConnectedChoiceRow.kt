@@ -97,7 +97,7 @@ fun <T> ConnectedChoiceRow(
     description: (@Composable (T) -> String)? = null,
     maxLines: Int = 2,
     buttonHeight: Dp = ToggleButtonDefaults.MinHeight,
-    colors: ToggleButtonColors = ToggleButtonDefaults.toggleButtonColors(),
+    colors: ToggleButtonColors = ToggleButtonDefaults.colors(),
 ) {
     val labels = options.map { label(it) }
     val descriptions = description?.let { describe -> options.map { describe(it) } }
