@@ -394,9 +394,9 @@ tasks.withType<Test>().configureEach {
     if (sharePreviews || qaScreenshots) {
         systemProperty("robolectric.graphicsMode", "NATIVE")
         systemProperty("robolectric.pixelCopyRenderMode", "hardware")
-        // The QA screenshots are split into four classes (ScreenshotRenderTest.PARTS), one process each. They
-        // often wait for the screen to settle, so they run side by side whatever the number of cores, and
-        // share the 16 GB of a CI runner with the Gradle and Kotlin daemons.
+        // The QA screenshots are split into four classes (ScreenshotRenderTest.PARTS), one process each; a
+        // machine with fewer than four cores gets fewer processes, because Gradle never starts more than it
+        // has workers. They share the 16 GB of a CI runner with the Gradle and Kotlin daemons.
         maxParallelForks = if (qaScreenshots) 4 else 1
         maxHeapSize = if (qaScreenshots) "2g" else "4g"
     } else {
