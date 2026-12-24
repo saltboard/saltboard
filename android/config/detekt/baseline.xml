@@ -115,7 +115,6 @@
     <ID>NestedBlockDepth:FitStreams.kt$FitStreams$internal fun pauses(messages: List&lt;FitParser.Message&gt;): List&lt;LongRange&gt;</ID>
     <ID>NestedBlockDepth:ShareSceneCompositionTest.kt$ShareSceneCompositionTest$@Test fun everySubjectIsWholeAndClearOfThePanelAndPill()</ID>
     <ID>NestedBlockDepth:TranslucentMaterialTest.kt$TranslucentMaterialTest$@Test fun lensIsASoftButVisiblePillOverCalmContent()</ID>
-    <ID>NestedBlockDepth:TranslucentPolicy.kt$TranslucentMaterial$fun sampleBackdrop(pixels: IntArray, width: Int, height: Int, dark: Boolean): BackdropSample?</ID>
     <ID>ReturnCount:ActivityExtras.kt$ActivityStreams$fun distanceAt(epochSeconds: Long): Double?</ID>
     <ID>ReturnCount:CardDecoration.kt$CardDecorationStrategy$fun forActivityStats( motif: SportMotif?, surfArt: Boolean, showsHeaderCard: Boolean, ): CardDecoration</ID>
     <ID>ReturnCount:DayDataState.kt$DayDataState.Companion$fun classify(facts: DayFacts): DayDataState</ID>
