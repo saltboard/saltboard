@@ -99,7 +99,8 @@ jobs:
           version=$(../tools/next-version.sh --build "dev.pr${PR}.${K}")
           task=assembleRelease
           [ "$VARIANT" = release ] || task=assembleDebug
-          VERSION_NAME="$version" VERSION_CODE="$(git rev-list --count HEAD)" BUILD_TIME_MILLIS="$(date +%s%3N)" \
+          code=$(git rev-list --count HEAD) # on its own line, so that a failure stops the build
+          VERSION_NAME="$version" VERSION_CODE="$code" BUILD_TIME_MILLIS="$(date +%s%3N)" \
             GIT_SHA="$GITHUB_SHA" gradle --no-daemon "$task" -PprBuild=true
           mkdir -p dist
           cp "app/build/outputs/apk/$VARIANT/app-$VARIANT-unsigned.apk" dist/app-dev-unsigned.apk

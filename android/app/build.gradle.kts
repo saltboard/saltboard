@@ -71,6 +71,16 @@ val privateSigning: Map<String, String>? = run {
     }
 }
 
+// An APK with the release key is an update on people's phones, so it never ships with the default values above:
+// the build fails when CI did not pass one of them (a git command that failed, a shallow checkout).
+val hasOwnVersion = gitSha.matches(Regex("[0-9a-f]{7}")) &&
+    appVersionCode > 1 &&
+    !appVersionName.endsWith(".local")
+check(privateSigning == null || hasOwnVersion) {
+    "A build with the release key needs GIT_SHA, VERSION_CODE and VERSION_NAME, not commit '$gitSha', " +
+        "version code $appVersionCode and version '$appVersionName'"
+}
+
 // Build time (epoch millis, UTC), set once per CI job (nightly, canary, release and dev builds). Read from
 // the environment instead of the clock, so it stays the same across configurations: a value that
 // changes on every configuration would invalidate the configuration cache and recompile BuildConfig.

@@ -416,7 +416,7 @@ Planned structural changes are tracked as GitHub issues.
   `<version.txt>.dev.local`); the channel badge reads it (`core/platform/BuildChannel.kt`); `versionCode` = number of commits on
   `main` (`VERSION_CODE`), so later builds always install over earlier ones. Only the jobs that build an APK to
   install set these variables and `GIT_SHA`, the commit in Settings → About; other builds have version code 1 and the
-  commit "local", so the build cache can reuse what they compile.
+  commit "local", so the build cache can reuse what they compile. A build with the release key fails without them.
 - Signing: the private release key from Actions secrets (`docs/release-signing.md`); no keystore is
   committed. Without the secrets the release APK is unsigned; debug builds use the default debug key.
 - Generated Kotlin (art and tables written by `tools/` and `design/`) lives in `app/src/generated/kotlin`, in the

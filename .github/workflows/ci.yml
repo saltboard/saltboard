@@ -158,7 +158,7 @@ jobs:
           oldest=$(grep -ho '<testsuite [^>]*' app/build/test-results/testDebugUnitTest/TEST-*.xml \
             | sed -E 's/.* timestamp="([^"]*)".*/\1/' | sort | head -n 1)
           echo "Started: $TESTS_STARTED, oldest result: $oldest"
-          if [[ "$oldest" < "$TESTS_STARTED" ]]; then
+          if [[ -z "$TESTS_STARTED" || "$oldest" < "$TESTS_STARTED" ]]; then
             echo "::error::Test results are missing or come from an earlier run: keep the test task out of the build cache."
             exit 1
           fi
