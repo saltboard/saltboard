@@ -117,10 +117,13 @@ Verified against live Personal API responses; the synthetic fixtures in `fixture
 
 ### 5.2 The day's activity
 
-- The newest activity of the day: glyph, name (its type when it has none), "7:30 AM, 1:11:32" over the distance, and at
+- The newest activity of the day: glyph, name (its type when it has none), "7:30 AM, 1h 11m" over the distance, and at
   the end, with its unit small and light, the key value of its sport (pace, speed or heart rate, the one its row in
   Activities shows: `RowMetric`), and a 48 dp share button that opens the share image (`ux-activity-extras.md`). A
   name too long to stand beside the value goes over both, so the card stays one low row at 360 dp.
+- The duration is written in hours and minutes (`Format.duration`; "<1m" under a minute) and read the same by
+  TalkBack ("1 hour 11 minutes"): an `mm:ss` duration beside a 12-hour start time reads like a 24-hour time of day
+  (#354). The start time and the duration never break across lines; the line breaks between them or after the date.
 - **Joined sessions** are one row with their totals ("Wakesurf, 2 parts"): it opens the joined view
   (`ux-activity-extras.md` §3.6), and its share button shares them together. Offers to join stay on the list and in the
   activity detail.
