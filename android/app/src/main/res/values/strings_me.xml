@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- The Me tab and the list of all metrics (docs/ux-me.md). English only. -->
+<resources>
+    <!-- The first day with data, under "Me". %1$s: a month and year in the form it takes after the word
+         ("May 2022", Polish "maja 2022") -->
+    <string name="me_since_month">Since %1$s</string>
+    <!-- The same for a start in the last weeks. %1$s: a day ("December 8") -->
+    <string name="me_since_day">Since %1$s</string>
+    <!-- The title of the VO2max card: the sport is part of it, as running and cycling have a value each -->
+    <string name="me_vo2_running">VO2max, running</string>
+    <string name="me_vo2_cycling">VO2max, cycling</string>
+    <!-- Under the title: what VO2max is, and the day of the estimate (%1$s) -->
+    <string name="me_vo2_estimate">fitness estimate, %1$s</string>
+    <!-- Under the chart. Typical value: the median, the word of fitness_vo2_year_median -->
+    <string name="me_vo2_dots">Dots are estimates</string>
+    <string name="me_vo2_dots_and_lines">Dots are estimates, lines the typical value per year</string>
+    <!-- Behind the number of steps: "6,421 a day" -->
+    <string name="me_steps_a_day">a day</string>
+    <!-- TalkBack: the first and the last value of a small chart. %1$s and %3$s: values, %2$s and %4$s: days -->
+    <string name="me_course">from %1$s on %2$s to %3$s on %4$s</string>
+    <!-- What an average counts: %1$s days with a value. A full day is over -->
+    <plurals name="me_average_days">
+        <item quantity="one">average of %1$s day</item>
+        <item quantity="other">average of %1$s days</item>
+    </plurals>
+    <plurals name="me_average_full_days">
+        <item quantity="one">average of %1$s full day</item>
+        <item quantity="other">average of %1$s full days</item>
+    </plurals>
+    <plurals name="me_average_nights">
+        <item quantity="one">average of %1$s night</item>
+        <item quantity="other">average of %1$s nights</item>
+    </plurals>
+    <!-- The first weeks (docs/ux-me.md section 5). Never promise a date -->
+    <string name="me_learning_title">Your watch is still getting to know you</string>
+    <string name="me_learning_usual">Higher or lower than your usual</string>
+    <string name="me_learning_usual_days">Learning your usual, %1$s of %2$s days</string>
+    <string name="me_learning_hrv">HRV status</string>
+    <!-- %1$s: nights with HRV so far, %2$s: 21 -->
+    <string name="me_learning_hrv_nights">After about three weeks of nights, %1$s of %2$s so far</string>
+    <string name="me_learning_vo2_text">After a few outdoor runs or brisk walks with heart rate, if your watch supports it</string>
+    <string name="me_learning_age_text">Once Garmin has enough of your weeks, if your watch supports it</string>
+    <!-- The list of every metric with a detail, by topic -->
+    <string name="me_all_metrics">All metrics</string>
+    <string name="me_all_metrics_detail">Every number, with its history</string>
+    <string name="topic_activity">Activity</string>
+    <string name="topic_heart">Heart</string>
+    <string name="topic_energy">Energy</string>
+    <string name="topic_body">Body</string>
+</resources>

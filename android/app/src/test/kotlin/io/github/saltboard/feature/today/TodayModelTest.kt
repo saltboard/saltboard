@@ -3,6 +3,8 @@
 
 package io.github.saltboard.feature.today
 
+import io.github.saltboard.core.metric.Vo2Sport
+import io.github.saltboard.core.ui.Section
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.ActivityType
@@ -12,10 +14,10 @@ import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.model.GoalValueV2
 import io.github.saltboard.data.model.HeartRateV2
 import io.github.saltboard.data.model.IntensityMinutesV2
+import io.github.saltboard.data.model.MaxMetDay
+import io.github.saltboard.data.model.MaxMetValue
 import io.github.saltboard.data.model.MovementV2
 import io.github.saltboard.data.model.SleepNeed
-import io.github.saltboard.data.model.WeightEntry
-import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.repository.Part
 import java.io.IOException
 import java.time.LocalDate
@@ -34,7 +36,7 @@ class TodayModelTest {
         summary: Part<DailySummary?> = Part.Loaded(null),
         sleep: Part<DailySleep?> = Part.Loaded(null),
         activities: Part<List<ActivityListItem>> = Part.Loaded(emptyList()),
-        weighIns: Part<WeightHistory> = Part.Loaded(WeightHistory(emptyList(), null)),
+        vo2Max: Part<List<MaxMetDay>> = Part.Loaded(emptyList()),
     ) = TodayParts(
         date = date,
         summary = summary,
@@ -43,7 +45,7 @@ class TodayModelTest {
         heartRate = Part.Loaded(null),
         bodyBattery = Part.Loaded(null),
         activities = activities,
-        weighIns = weighIns,
+        vo2Max = vo2Max,
     )
 
     @Test
@@ -106,20 +108,41 @@ class TodayModelTest {
     fun failedPartsAreReportedPerSection() {
         val failed = Part.Failed(GarminException.Http(500, "/x"))
         val model = TodayModelBuilder.build(
-            snapshot(
-                sleep = failed,
-                weighIns = Part.Loaded(
-                    WeightHistory(
-                        listOf(WeightEntry(calendarDate = "$date", weight = 78_400.0)),
-                        null,
-                    ),
-                ),
-            ),
+            snapshot(sleep = failed),
             null,
             ZoneOffset.UTC,
         )
         assertTrue(model.sleep is Section.Failed)
-        assertEquals(78.4, model.weight.valueOrNull!!.kg, 1e-9)
+        assertEquals(Section.Hidden, model.activities)
+    }
+
+    /** Garmin's whole number, only on the day it was made; a run before a ride of the same day. */
+    @Test
+    fun aNewVo2MaxEstimateBelongsToItsDay() {
+        fun value(day: LocalDate, precise: Double) =
+            MaxMetValue("$day", vo2MaxPreciseValue = precise, vo2MaxValue = precise.toInt() + 0.0)
+        fun newVo2(vararg days: MaxMetDay) = TodayModelBuilder.build(
+            snapshot(vo2Max = Part.Loaded(days.toList())),
+            null,
+            ZoneOffset.UTC,
+        ).newVo2
+        val before = date.minusDays(1)
+        assertNull(newVo2())
+        assertNull(newVo2(MaxMetDay(generic = value(before, 47.2))))
+        assertEquals(
+            NewVo2Model(48, Vo2Sport.Running),
+            newVo2(
+                MaxMetDay(generic = value(before, 47.2)),
+                MaxMetDay(generic = value(date, 48.4), cycling = value(date, 51.0)),
+            ),
+        )
+        assertEquals(
+            NewVo2Model(51, Vo2Sport.Cycling),
+            newVo2(MaxMetDay(cycling = value(date, 51.0))),
+        )
+        val failed = snapshot(vo2Max = Part.Failed(GarminException.Http(500, "/maxmet")))
+        assertNull(TodayModelBuilder.build(failed, null, ZoneOffset.UTC).newVo2)
+        assertEquals("nothing on screen names it", emptyList<GarminException>(), failed.errors)
     }
 
     @Test

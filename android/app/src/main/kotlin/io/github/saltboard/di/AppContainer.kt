@@ -204,7 +204,7 @@ open class AppContainer(context: Context) {
         )
     }
 
-    /** The local type/year index of all activities (Activities tab and its filtered lists). */
+    /** The local type/year index of all activities (Activities and its filtered lists; Me). */
     val activityIndex: ActivityIndexStore by lazy {
         ActivityIndexStore(
             repository,

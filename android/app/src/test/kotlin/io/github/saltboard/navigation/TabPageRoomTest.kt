@@ -16,7 +16,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import io.github.saltboard.R
-import io.github.saltboard.feature.trends.TrendsPeriod
 import io.github.saltboard.qa.QaScroll
 import io.github.saltboard.qa.QaScroller
 import io.github.saltboard.qa.QaStart
@@ -67,11 +66,11 @@ class TabPageRoomTest {
 
     private fun checkPage(settings: String) {
         val app = SyntheticApp(compose.activity)
-        app.applySettings(QaStart(TrendsPeriod.Week), settings)
+        app.applySettings(QaStart(TopLevelDestination.Me), settings)
         compose.mainClock.autoAdvance = false
         compose.setContent { SaltboardRoot(app.container) }
-        compose.settleUntil(SETTLE_STEPS, "Trends, loaded") {
-            compose.shows(string(R.string.trends_totals_title)) && !compose.showsLoading()
+        compose.settleUntil(SETTLE_STEPS, "Me, loaded") {
+            compose.shows(string(R.string.today_vitals_rhr)) && !compose.showsLoading()
         }
         QaScroller(compose, compose::settle).scrollTo(QaScroll.End)
         val before = checkNotNull(place())
@@ -132,13 +131,13 @@ class TabPageRoomTest {
         val lastText: Float?,
     )
 
-    /** The [Place] of the Trends page; null while it is not composed. */
+    /** The [Place] of the page of Me; null while it is not composed. */
     private fun place(): Place? {
-        val list = compose.onAllNodes(TRENDS_LIST, useUnmergedTree = true)
+        val list = compose.onAllNodes(ME_LIST, useUnmergedTree = true)
             .fetchSemanticsNodes()
             .singleOrNull() ?: return null
         val range = list.config[SemanticsProperties.VerticalScrollAxisRange]
-        val footer = hasText(string(R.string.trends_footer))
+        val footer = hasText(string(R.string.today_disclaimer))
         val last = compose.onAllNodes(footer, useUnmergedTree = true).fetchSemanticsNodes()
         return Place(
             top = list.positionInRoot.y,
@@ -172,10 +171,10 @@ class TabPageRoomTest {
         const val FRAMES = 120
         const val GESTURE_STEPS = 6
 
-        /** The list of Trends, by the key of its last item; also when that is not composed. */
-        val TRENDS_LIST = SemanticsMatcher("the list of Trends") { node ->
+        /** The list of Me, by the key of its last item; also when that is not composed. */
+        val ME_LIST = SemanticsMatcher("the list of Me") { node ->
             val indexOf = node.config.getOrNull(SemanticsProperties.IndexForKey)
-            indexOf != null && indexOf("footer") >= 0
+            indexOf != null && indexOf("all-metrics") >= 0
         }
     }
 }

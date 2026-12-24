@@ -23,7 +23,7 @@ notices is said in the card it is about, never in a card of its own.
 | D4 | The day's activity stands **directly under the steps**, always, with a share button. | It is what people open the app for after a session. |
 | D5 | Body Battery shows the **latest level with its time** and the curve of the day. | "Now" is only true while it is; a level from the morning says "at 06:40". |
 | D6 | The "Tonight" sleep-need line shows only in the evening, with Garmin's suggested bedtime window when it is sane. | The window's meaning matches Garmin Connect (§3); the full card is on the Sleep detail (`ux-sleep-coach.md`). |
-| D7 | Blood oxygen, weight, VO2max and fitness age are quiet rows at the end. | They change slowly, so they are not glance values. |
+| D7 | Blood oxygen is a quiet row at the end. VO2max, fitness age and weight are on Me (`ux-me.md`); only a new VO2max estimate has a row, on its day. | They change slowly, so they are no part of a day. |
 | D8 | An insight is one line in the card it concerns, at most one per card (§5.10). | The number and what it means are read together. |
 | D9 | No customisation (hide/reorder), except "Show weight". | One well-chosen layout. |
 
@@ -46,7 +46,7 @@ Verified against live Personal API responses; the synthetic fixtures in `fixture
 | **Suggested bedtime window** | yes, **verified** | `sleepNeed/nextSleepNeed.recommendedBedtimeStartMins/EndMins` (e.g. 50 / 70) and `sleepAlignment.optimalSleepWindowStart/End/MidpointMins` (e.g. −170 / 290 / 60): minutes after local midnight of the wake-up day (negative = the evening before). Matches Garmin Connect's Sleep Coach (`ux-sleep-coach.md` §1). |
 | Garmin's sleep coach text | no | `sleepScoreFeedback`/`Insight` are enum keys (e.g. `NEGATIVE_LATE_BED_TIME`), not the coach's prose. Not used on Home. |
 | Training readiness / status | no (404) | Left out (product.md "Honest"). |
-| VO2max, fitness age | yes | see `ux-fitness-metrics.md` |
+| A new VO2max estimate | yes | `maxmet/daily`: the day's `generic` / `cycling` `vo2MaxValue` |
 
 **Bedtime window (D6):** verified against Garmin Connect's Sleep Coach as "minutes after local midnight"
 (negative = before midnight); shipped (`ux-sleep-coach.md`). **Still open:** check at midday whether today's
@@ -62,7 +62,7 @@ Verified against live Personal API responses; the synthetic fixtures in `fixture
 5. Sleep (§5.5)
 6. Resting HR, HRV and stress, three tiles (§5.6)
 7. Heart rate over the day, then what Body Battery changed and how the stress splits (§5.7)
-8. Blood oxygen, weight, VO2max, fitness age (§5.8), then the disclaimer line
+8. Blood oxygen, a new VO2max estimate (§5.8), then the disclaimer line
 
 - On a phone of 411 × 914 dp at 100 % font the steps, an activity, Body Battery and intensity, calories and the start
   of sleep belong above the fold; "Data from Garmin" always does. On a narrower phone or with larger text cards move
@@ -210,24 +210,8 @@ The row always keeps its three tiles: a missing value shows `—` with its reaso
 Outlined rows on the page's colour (`QuietRow`): glyph, name, value, and in small text the date or range that belongs to it.
 
 - **Blood oxygen**: the average, and the lowest reading. Left out when there is none.
-- **Weight**: the latest weigh-in on or before the day (`LatestWeighIn`), of any age up to 5 years. The day's own
-  weigh-in shows as it is (with its time when the day has two or more). Without one, the latest earlier weigh-in
-  shows muted, with **"Last weigh-in 3 Dec"** (`Format.weighInDate`: the year when not this year), so it never reads
-  as that day's; more than 30 days old (`WeighInAge`), the history icon stands before that line, as in the Weight
-  detail. TalkBack reads the date with the month spelled out. Where it comes from: the weigh-in the day's own
-  request names (Garmin's `previousDateWeight`, about 31 days before the day's 28-day bucket; no extra request),
-  else the Weight detail's backwards search (`WeighInSearch`, `ux-metric-detail.md` "Weight"; same blocks and
-  cache keys, so the detail opened from here, or Today after the detail, asks nothing again). The search runs in
-  its own job: the day never waits for it; the row shows a cached answer at once, otherwise it appears in its slot
-  when the search answers. Its cost: one request per 364-day block it has to read, newest first, stopping at the
-  block with the weigh-in (an 11-month-old weigh-in: 1 or 2 requests), at most 6 when there is none in 5 years; each
-  block is read once its last day has settled (the newest block's key moves once per 28 days). The blocks are quiet
-  reads: a 429 fails the search at once and the row shows the inline Retry card (never "no weigh-in"); an answer is
-  kept. The row is left out when the search finds none and when "Show weight" is off, which also means no search at all.
-- **VO2max and fitness age** (`ux-fitness-metrics.md` §2.1), **every day**: the latest VO2max estimate on or before the
-  day with its date and its change over 90 days, and the day's fitness age, or, when Garmin has none for the day, the
-  latest of the 7 days before it, muted with "Updated 30 Nov". Each is left out when missing; a failure with nothing
-  cached shows the inline Retry card.
+- **New VO2max estimate**: Garmin's whole number and its sport, only on the day the estimate was made. Most days have
+  none, so nothing stands in for the row while it loads, and a failure is not reported. A tap opens the VO2max detail.
 
 ### 5.9 Steps still syncing after a new activity
 

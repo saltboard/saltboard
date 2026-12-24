@@ -12,6 +12,7 @@ import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.model.FitnessAge
 import io.github.saltboard.data.model.HeartRateDay
 import io.github.saltboard.data.model.HrvDay
+import io.github.saltboard.data.model.MaxMetDay
 import io.github.saltboard.data.model.WeightHistory
 import java.time.LocalDate
 
@@ -46,9 +47,12 @@ object DayCalls {
         activitiesIn(DateRange.day(d), r)
     }
 
+    /** The day's VO2max estimates; for today from the live tail every range up to today reads. */
+    val vo2Max = DayCall<List<MaxMetDay>>("vo2") { d, r -> maxMetrics(DateRange.day(d), r) }
+
     /**
      * The day's weigh-ins and the latest one before it ([WeightHistory.previous]), from the same
-     * request as [GarminRepository.weighIns]: Today's Weight card falls back to that one.
+     * request as [GarminRepository.weighIns]: the weight row of Me, not one of Today's parts.
      */
     val weighIns = DayCall<WeightHistory>("weight") { d, r ->
         weightHistory(DateRange.day(d), r)
@@ -65,14 +69,14 @@ object DayCalls {
     }
 
     /**
-     * The fitness age on the day: a metric detail's request for a day (the fitness age detail's
-     * sample), not one of Today's parts.
+     * The fitness age on the day: a request of Me and of the fitness age detail (its sample), not
+     * one of Today's parts.
      */
     val fitnessAge = DayCall<FitnessAge?>("fitness-age") { d, r -> this.fitnessAge(d, r) }
 
     /** The day's own parts. */
     val day: List<DayCall<*>> =
-        listOf(summary, sleep, hrv, heartRate, bodyBattery, activities, weighIns)
+        listOf(summary, sleep, hrv, heartRate, bodyBattery, activities, vo2Max)
 
     /** The 28-day context (baselines, weekly intensity, insights). */
     val context: List<DayCall<*>> = listOf(contextDays, contextSleep)

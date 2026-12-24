@@ -11,9 +11,10 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import io.github.saltboard.core.metric.ActivityGroup
+import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.LocalAppClock
-import io.github.saltboard.core.ui.LocalShowWeight
+import io.github.saltboard.core.ui.Section
 import io.github.saltboard.core.ui.UiState
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.data.error.GarminException
@@ -58,11 +59,11 @@ class TodayOrderTest {
         vitals = vitals,
         heartRate = Section.Shown(TodaySamples.heartRate),
         activities = Section.Shown(listOf(surf, surf.copy(id = 2))),
-        weight = Section.Shown(WeightModel(78.3, null, today)),
         bodyBatteryStress = Section.Shown(
             BodyBatteryStressModel(TodaySamples.bodyBattery, TodaySamples.stress),
         ),
         spo2 = Section.Shown(Spo2Model(96, 91)),
+        newVo2 = NewVo2Model(48, Vo2Sport.Running),
         hasWellness = true,
         contextHasWellness = true,
     )
@@ -81,7 +82,7 @@ class TodayOrderTest {
     fun aFullDay() = assertCards(
         listOf("Steps", "Wakesurf", "Share", "Body Battery", "Intensity", "Calories so far") +
             listOf("Sleep") + tiles + listOf("Heart rate", "Body Battery", "Stress") +
-            listOf("Blood oxygen (SpO2)", "Weight", "VO2max", "Fitness age"),
+            listOf("Blood oxygen (SpO2)", "New VO2max estimate"),
         state(full),
     )
 
@@ -95,16 +96,16 @@ class TodayOrderTest {
                 activities = Section.Hidden,
                 bodyBatteryStress = Section.Hidden,
                 spo2 = Section.Hidden,
-                weight = Section.Hidden,
+                newVo2 = null,
             ),
-        ).copy(fitness = Section.Hidden),
+        ),
     )
 
     @Test
     fun aPastDayNamesItsDay() = assertCards(
         listOf("Steps", "Wakesurf", "Share", "Body Battery", "Intensity", "Calories", "Sleep") +
             tiles + listOf("Heart rate", "Body Battery", "Stress") +
-            listOf("Blood oxygen (SpO2)", "Weight", "VO2max", "Fitness age"),
+            listOf("Blood oxygen (SpO2)", "New VO2max estimate"),
         state(full, today = today.plusDays(9)),
     )
 
@@ -114,7 +115,7 @@ class TodayOrderTest {
         val error = GarminException.Network(IOException("synthetic"))
         val unknown = TodayModelBuilder.unknown(today, error)
             .copy(heartRate = Section.Failed(error), activities = Section.Failed(error))
-        val state = state(unknown).copy(fitness = Section.Failed(error))
+        val state = state(unknown)
         assertCards(
             listOf(
                 "Steps",
@@ -125,17 +126,10 @@ class TodayOrderTest {
         )
     }
 
-    @Test
-    fun weightIsGoneWithShowWeightOff() {
-        show(state(full), showWeight = false)
-        assertEquals(emptyList<String>(), cards().filter { it == "Weight" })
-    }
-
     private fun state(model: TodayModel, today: LocalDate = this.today) = TodayUiState(
         date = model.date,
         today = today,
         content = UiState(data = model),
-        fitness = Section.Shown(TodaySamples.fitness),
     )
 
     private fun assertCards(expected: List<String>, state: TodayUiState) {
@@ -143,13 +137,10 @@ class TodayOrderTest {
         assertEquals(expected, cards().filter { it in KNOWN })
     }
 
-    private fun show(state: TodayUiState, showWeight: Boolean = true) {
+    private fun show(state: TodayUiState) {
         val now = LocalTime.of(15, 42)
         compose.setContent {
-            CompositionLocalProvider(
-                LocalShowWeight provides showWeight,
-                LocalAppClock provides FakeClock(state.today),
-            ) {
+            CompositionLocalProvider(LocalAppClock provides FakeClock(state.today)) {
                 SaltboardTheme(darkTheme = false, dynamicColor = false) {
                     DayCards(
                         checkNotNull(state.content.data),
@@ -199,9 +190,7 @@ class TodayOrderTest {
             "Stress",
             "Heart rate",
             "Blood oxygen (SpO2)",
-            "Weight",
-            "VO2max",
-            "Fitness age",
+            "New VO2max estimate",
         )
     }
 }

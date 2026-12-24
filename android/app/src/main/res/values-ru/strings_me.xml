@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Russian (ru). Translated with AI (rules: docs/ux-i18n.md).
+     The Me tab and the list of all metrics. Keep placeholders (%1$s, %2$s…) exactly as in values/. -->
+<resources>
+    <string name="me_since_month">С %1$s</string>
+    <string name="me_since_day">С %1$s</string>
+    <string name="me_vo2_running">VO2max, бег</string>
+    <string name="me_vo2_cycling">VO2max, велосипед</string>
+    <string name="me_vo2_estimate">оценка формы, %1$s</string>
+    <string name="me_vo2_dots">Точки — оценки</string>
+    <string name="me_vo2_dots_and_lines">Точки — оценки, линии — типичное значение за год</string>
+    <string name="me_steps_a_day">в день</string>
+    <string name="me_course">от %1$s, %2$s, до %3$s, %4$s</string>
+    <plurals name="me_average_days">
+        <item quantity="one">среднее за %1$s день</item>
+        <item quantity="few">среднее за %1$s дня</item>
+        <item quantity="many">среднее за %1$s дней</item>
+        <item quantity="other">среднее за %1$s дня</item>
+    </plurals>
+    <plurals name="me_average_full_days">
+        <item quantity="one">среднее за %1$s полный день</item>
+        <item quantity="few">среднее за %1$s полных дня</item>
+        <item quantity="many">среднее за %1$s полных дней</item>
+        <item quantity="other">среднее за %1$s полного дня</item>
+    </plurals>
+    <plurals name="me_average_nights">
+        <item quantity="one">среднее за %1$s ночь</item>
+        <item quantity="few">среднее за %1$s ночи</item>
+        <item quantity="many">среднее за %1$s ночей</item>
+        <item quantity="other">среднее за %1$s ночи</item>
+    </plurals>
+    <string name="me_learning_title">Часы ещё узнают вас</string>
+    <string name="me_learning_usual">Выше или ниже обычного</string>
+    <string name="me_learning_usual_days">Определяем, что для вас обычно: %1$s из %2$s дней</string>
+    <string name="me_learning_hrv">Статус ВСР</string>
+    <string name="me_learning_hrv_nights">Примерно через три недели, пока ночей: %1$s из %2$s</string>
+    <string name="me_learning_vo2_text">После нескольких пробежек или быстрых прогулок на улице с измерением пульса, если часы это поддерживают</string>
+    <string name="me_learning_age_text">Когда у Garmin будет достаточно ваших недель, если часы это поддерживают</string>
+    <string name="me_all_metrics">Все показатели</string>
+    <string name="me_all_metrics_detail">Каждое число с его историей</string>
+    <string name="topic_activity">Активность</string>
+    <string name="topic_heart">Сердце</string>
+    <string name="topic_energy">Энергия</string>
+    <string name="topic_body">Тело</string>
+</resources>

@@ -3,6 +3,7 @@
 
 package io.github.saltboard.data.prefetch
 
+import io.github.saltboard.core.metric.Vo2Blocks
 import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.repository.DayCalls
@@ -101,6 +102,19 @@ class RepositoryPrefetchTargetTest {
         val expected = own.map { "period/$week/$it" } + own.map { "period/$previous/$it" } +
             listOf("period/$week/baseline", "period/$week/fitnessage")
         assertEquals(expected, keys)
+    }
+
+    /** One request per block, under the cache key that Me and the VO2max detail read. */
+    @Test
+    fun theYearsOfVo2MaxAreOneRequestABlock() = runTest {
+        val repo = FakeGarminRepository()
+        val day = Vo2Blocks.startOf(today)
+        val blocks = Vo2Blocks.between(day.minusDays(84), day)
+        val parts = RepositoryPrefetchTarget(repo, FakeClock({ today }))
+            .parts(PrefetchItem.Vo2Years(blocks))
+        assertEquals(blocks.map { "vo2/$it" }, parts.map { it.key })
+        parts.forEach { it.fetch() }
+        assertEquals(blocks.map { "maxmet/$it" }, repo.network)
     }
 
     @Test

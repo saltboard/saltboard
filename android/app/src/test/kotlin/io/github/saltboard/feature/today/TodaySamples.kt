@@ -5,16 +5,7 @@ package io.github.saltboard.feature.today
 
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.ClockWindow
-import io.github.saltboard.core.metric.FitnessAgeTile
-import io.github.saltboard.core.metric.FitnessCardModel
-import io.github.saltboard.core.metric.Vo2Estimate
-import io.github.saltboard.core.metric.Vo2Sport
-import io.github.saltboard.core.metric.Vo2Tile
-import io.github.saltboard.core.stats.Change
-import io.github.saltboard.core.stats.Direction
-import io.github.saltboard.core.stats.Tone
 import io.github.saltboard.core.ui.chart.DayPoint
-import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 
@@ -71,15 +62,5 @@ internal object TodaySamples {
         averageHr = 138,
         averageSpeedMps = 1.05,
         maxSpeedMps = 26.2,
-    )
-
-    val fitness = FitnessCardModel(
-        Vo2Tile(
-            estimate = Vo2Estimate(LocalDate.of(2026, 11, 26), 48.3, 48, Vo2Sport.Cycling),
-            change = Change(1.7, Direction.Up, Tone.Good),
-            changeDays = 90,
-            stale = false,
-        ),
-        FitnessAgeTile(35, actualAge = 41, achievable = 32, from = LocalDate.of(2026, 11, 28)),
     )
 }

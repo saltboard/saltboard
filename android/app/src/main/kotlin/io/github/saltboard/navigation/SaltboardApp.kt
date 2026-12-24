@@ -288,7 +288,7 @@ internal fun NavDestination.topLevel(): TopLevelDestination? =
         hierarchy.any { it.hasRoute(top.route::class) }
     }
 
-/** A tab root (Today, Trends, Activities) rather than a screen pushed on a tab's stack. */
+/** A tab root (Today, Trends, Activities, Me) rather than a screen pushed on a tab's stack. */
 internal fun NavDestination.isTopLevel(): Boolean =
     topLevel() != null || hasRoute(LoginRoute::class)
 

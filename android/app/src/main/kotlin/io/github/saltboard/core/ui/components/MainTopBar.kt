@@ -58,17 +58,20 @@ import io.github.saltboard.core.ui.windowWidthDp
 import kotlin.math.roundToInt
 
 /**
- * The top bar of Today, Trends and Activities, and of the day and metric screens pushed on
- * them (android/docs/design.md §3): [title] with ▾, which opens the picker, [subtitle] under it,
- * then ‹ › and the settings. It lies on the page's colour, without a divider.
+ * The top bar of the tabs, and of the day and metric screens pushed on them
+ * (android/docs/design.md §3): [title] with ▾, which opens the picker, [subtitle] under it, then
+ * ‹ ›; on Me the person's [picture] before the title, and the build's channel and the settings at
+ * the end. It lies on the page's colour, without a divider.
  *
  * It is laid out here and not with M3's `TopAppBar`, whose fixed height cuts large text and which
  * has no place for the arrows under the date. Its form follows the effective width
  * ([CompactLayout.topBarForm]); heights are minimums, so the bar grows with its text.
  *
  * @param subtitle null when the title says everything.
+ * @param picture stands before the title, [PICTURE_SIZE] high; only without a [period].
+ * @param onSettings opens the settings: their one place is Me, with the [ChannelBadge] beside them.
  * @param menu a button with the screen's menu, in the place of the settings.
- * @param period the period shown and its steps; null on a screen without periods (Activities).
+ * @param period the period shown and its steps; null on a screen without periods (Activities, Me).
  * @param scroll from [rememberTopBarScroll]; the screen's [SaltboardPullToRefreshBox] gets it too.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -79,11 +82,12 @@ fun SaltboardMainTopBar(
     modifier: Modifier = Modifier,
     period: BarPeriod? = null,
     onBack: (() -> Unit)? = null,
+    picture: (@Composable () -> Unit)? = null,
     onSettings: (() -> Unit)? = null,
     menu: (@Composable () -> Unit)? = null,
     scroll: TopAppBarScrollBehavior? = null,
 ) {
-    val last = menu ?: onSettings?.let { @Composable { SettingsButton(it) } }
+    val last = menu ?: onSettings?.let { @Composable { SettingsWithChannel(it) } }
     // Translucent bars: no container of its own, on a translucent band that content scrolls under.
     val page = if (LocalSaltboardLook.current.isTranslucentBars) {
         Color.Transparent
@@ -102,11 +106,12 @@ fun SaltboardMainTopBar(
                     .windowInsetsPadding(TopAppBarDefaults.windowInsets)
                     .then(if (scroll != null) Modifier.leavesWith(scroll) else Modifier),
             ) {
-                when (CompactLayout.topBarForm(windowWidthDp(), currentFontScale())) {
-                    TopBarForm.OneRow -> OneRowBar(text, period, onBack, last)
-
-                    TopBarForm.DateBelow, TopBarForm.ScrollsAway ->
-                        StackedBar(text, period, onBack, last)
+                val form = CompactLayout.topBarForm(windowWidthDp(), currentFontScale())
+                // Beside a picture both lines wrap: there are no arrows to make room for.
+                if (form == TopBarForm.OneRow || picture != null) {
+                    OneRowBar(text, period, onBack, last, picture)
+                } else {
+                    StackedBar(text, period, onBack, last)
                 }
             }
         }
@@ -162,6 +167,7 @@ private fun OneRowBar(
     period: BarPeriod?,
     onBack: (() -> Unit)?,
     last: (@Composable () -> Unit)?,
+    picture: (@Composable () -> Unit)?,
 ) {
     BoxWithConstraints(
         Modifier
@@ -180,6 +186,9 @@ private fun OneRowBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (onBack != null) BackButton(onBack)
+            if (picture != null) {
+                Box(Modifier.padding(end = SaltboardSpacing.s)) { picture() }
+            }
             BarTitleBlock(
                 text,
                 period,
@@ -308,9 +317,14 @@ private fun BackButton(onClick: () -> Unit) = BarButton(
     onClick,
 )
 
+/** The settings, and before them what kind of build this is. */
 @Composable
-private fun SettingsButton(onClick: () -> Unit) =
-    BarButton(Icons.Filled.Settings, stringResource(R.string.settings_title), onClick)
+private fun SettingsWithChannel(onClick: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        ChannelBadge(Modifier.padding(horizontal = SaltboardSpacing.xxs))
+        BarButton(Icons.Filled.Settings, stringResource(R.string.settings_title), onClick)
+    }
+}
 
 @Composable
 private fun CurrentButton(period: BarPeriod) =
@@ -350,6 +364,9 @@ private fun BarButton(
 /** The bar in one row at 100 % font: title and date with the space around them. */
 private val BAR_HEIGHT = 64.dp
 
+/** The height of the person's picture before the title. */
+val PICTURE_SIZE = 40.dp
+
 /** The space between ‹ and ›. */
 private val STEP_GAP = 2.dp
 
@@ -364,7 +381,7 @@ private val StepsWidth = ButtonSize * 2 + STEP_GAP
 
 // ---------------------------------------------------------------- previews
 
-/** Today, a past day and Activities, one under the other. */
+/** Today, a past day, Activities and Me, one under the other. */
 @Composable
 private fun MainTopBarPreviews() {
     @Composable
@@ -385,13 +402,13 @@ private fun MainTopBarPreviews() {
                 onGoToCurrent = {},
             ),
         ),
-        onSettings = {},
     )
     SaltboardTheme(dynamicColor = false) {
         Column {
             Bar("Today", "Wednesday, Dec 23", current = true)
             Bar("Dec 21", "Monday", current = false)
-            SaltboardMainTopBar("Activities", "Newest first", onSettings = {})
+            SaltboardMainTopBar("Activities", "Newest first")
+            SaltboardMainTopBar("Me", "Since May 2022", onSettings = {})
         }
     }
 }

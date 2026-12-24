@@ -72,6 +72,10 @@ Notes:
   previous period (as the Sleep card's change lines do); on the first day the resting HR card has no change line and
   no note. Dates only, no weather (`HotSeason`).
 
+- Averages on Me: the resting heart rate over the last 28 full days, the sleep over the last 28 nights, the steps over the
+  last 14 full days. Days without a value are left out and the text says how many counted. They are the person's level,
+  not a comparison: no change, no colour.
+
 ### 2.1 Usual range
 
 The person's own usual, drawn as the baseline band behind a chart (`UsualBand`; which charts draw it:
@@ -111,6 +115,9 @@ estimate with another:
 | Least data | 3 estimates in each half or year, and every day of it read (a year from 1 January on): no median of a part |
 | Threshold | ±1 ml/kg/min on the shown medians; below it "about the same" |
 | A sport that is over | no estimate in the last 12 months: no Running / Cycling switch; the two are never merged |
+| The number itself | Garmin's own whole number of the latest estimate (`vo2MaxValue`, the one on the watch; the precise value rounded half up only where Garmin sends none), on Me, in the detail, in the list of all metrics and in Today's row alike. It can lie beside a typical value of the last 90 days that is almost 1 higher or lower: one is the latest estimate, the other a median with one decimal |
+| Axis of the charts | whole numbers around the middle of the values, at least 4 ml/kg/min from end to end (`Vo2Trend.AXIS_SPAN`), on Me and in the detail: changes within the threshold must look small |
+| Where | the detail and Me (`ux-me.md` §3), by the same rules; Me shows both changes in the text colour of its card |
 | Wording | "typical value", never "median", in the app |
 | Not said | why it changed, a category, a comparison with other people |
 

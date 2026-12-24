@@ -5,6 +5,7 @@ package io.github.saltboard.feature.metricdetail
 
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
+import io.github.saltboard.core.metric.Vo2Blocks
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.error.GarminException
@@ -42,7 +43,7 @@ import org.junit.Test
 class Vo2EarlierYearsTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private val today = LocalDate.parse("2026-12-05")
-    private val usualStart = Vo2History.usualStart(today, today)
+    private val usualStart = Vo2Blocks.usualStart(today)
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -263,7 +264,7 @@ class Vo2EarlierYearsTest {
             taps++
         }
         assertFalse(Vo2History.canSearchEarlier(vm.state.value))
-        assertTrue(Vo2History.OLDEST in repo.network.last())
+        assertTrue(Vo2Blocks.OLDEST in repo.network.last())
         assertEquals(repo.network.toSet().size, repo.network.size)
         assertEquals(emptyList<DateRange>(), Vo2History.nextBlocks(vm.state.value))
     }
@@ -309,7 +310,7 @@ class Vo2EarlierYearsTest {
             today = today,
             range = DetailRange.All,
             vo2Earlier = Vo2Earlier(readFrom = from),
-            readBlocks = Vo2History.blocksBetween(from, usualStart).map { it.start }.toSet() - hole,
+            readBlocks = Vo2Blocks.between(from, usualStart).map { it.start }.toSet() - hole,
         )
         val next = Vo2History.nextBlocks(state)
         assertEquals(hole, next.first().start)

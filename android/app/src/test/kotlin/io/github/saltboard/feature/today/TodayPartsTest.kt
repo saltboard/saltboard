@@ -110,7 +110,7 @@ class TodayPartsTest {
             DayPart.HeartRate -> copy(heartRate = failed)
             DayPart.BodyBattery -> copy(bodyBattery = failed)
             DayPart.Activities -> copy(activities = failed)
-            DayPart.WeighIns -> copy(weighIns = failed)
+            DayPart.Vo2Max -> copy(vo2Max = failed)
             DayPart.Context -> copy(context = failed)
         }
     }

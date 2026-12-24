@@ -67,6 +67,7 @@
     <string name="hint_offline_body_day">Os números deste dia carregam quando a conexão voltar. Ainda não há nada neste celular.</string>
     <string name="hint_offline_body_week">Os números desta semana carregam quando a conexão voltar. Ainda não há nada neste celular.</string>
     <string name="hint_offline_body_month">Os números deste mês carregam quando a conexão voltar. Ainda não há nada neste celular.</string>
+    <string name="hint_offline_body_me">Seus números carregam quando a conexão voltar.</string>
     <string name="hint_failed_title">Não foi possível acessar a Garmin</string>
     <string name="hint_failed_body">A Garmin não respondeu. Seus dados estão seguros lá — tente de novo em instantes.</string>
     <string name="hint_rate_limited_title">A Garmin precisa de uma pausa</string>
@@ -147,7 +148,7 @@
     <string name="today_latest_activity">Atividade mais recente</string>
     <string name="today_weight_title">Peso</string>
     <string name="today_weight_body_fat">Gordura corporal %1$s%%</string>
-    <string name="today_weight_latest_at">Última pesagem às %1$s</string>
+    <string name="today_vo2_new">Nova estimativa de VO2 máximo</string>
 
     <string name="today_insight_r1">Sua frequência cardíaca em repouso subiu e a VFC está abaixo do habitual. Seu corpo pode estar sob esforço, então considere um dia leve.</string>
     <string name="today_insight_r2">Sua frequência cardíaca em repouso está acima do habitual há alguns dias. Pouco descanso, calor ou uma semana corrida podem influenciar.</string>

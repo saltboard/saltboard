@@ -64,6 +64,7 @@
     <string name="hint_offline_body_day">Die Werte dieses Tages laden, sobald du wieder online bist. Noch nichts auf diesem Telefon.</string>
     <string name="hint_offline_body_week">Die Werte dieser Woche laden, sobald du wieder online bist. Noch nichts auf diesem Telefon.</string>
     <string name="hint_offline_body_month">Die Werte dieses Monats laden, sobald du wieder online bist. Noch nichts auf diesem Telefon.</string>
+    <string name="hint_offline_body_me">Deine Werte laden, sobald du wieder online bist.</string>
     <string name="hint_failed_title">Garmin nicht erreichbar</string>
     <string name="hint_failed_body">Garmin hat nicht geantwortet. Deine Daten sind dort sicher – versuche es gleich noch einmal.</string>
     <string name="hint_rate_limited_title">Garmin braucht eine Pause</string>
@@ -144,7 +145,7 @@
     <string name="today_latest_activity">Letzte Aktivität</string>
     <string name="today_weight_title">Gewicht</string>
     <string name="today_weight_body_fat">Körperfett %1$s%%</string>
-    <string name="today_weight_latest_at">Letzte Wägung um %1$s</string>
+    <string name="today_vo2_new">Neuer VO2max-Wert</string>
 
     <string name="today_insight_r1">Deine Ruheherzfrequenz ist erhöht und die HFV liegt unter deinem üblichen Wert. Dein Körper ist vielleicht belastet – gönn dir einen lockeren Tag.</string>
     <string name="today_insight_r2">Deine Ruheherzfrequenz ist seit ein paar Tagen höher als üblich. Hitze, eine volle Woche oder zu wenig Erholung können eine Rolle spielen.</string>

@@ -60,6 +60,7 @@
     <string name="hint_offline_body_day">恢复联网后将加载这一天的数据。这部手机上还没有数据。</string>
     <string name="hint_offline_body_week">恢复联网后将加载本周的数据。这部手机上还没有数据。</string>
     <string name="hint_offline_body_month">恢复联网后将加载本月的数据。这部手机上还没有数据。</string>
+    <string name="hint_offline_body_me">恢复联网后将加载你的数据。</string>
     <string name="hint_failed_title">无法连接 Garmin</string>
     <string name="hint_failed_body">Garmin 没有响应。你的数据在那里很安全——请稍后重试。</string>
     <string name="hint_rate_limited_title">Garmin 需要休息一下</string>
@@ -132,7 +133,7 @@
     <string name="today_latest_activity">最近活动</string>
     <string name="today_weight_title">体重</string>
     <string name="today_weight_body_fat">体脂率 %1$s%%</string>
-    <string name="today_weight_latest_at">最近一次称重 %1$s</string>
+    <string name="today_vo2_new">新的最大摄氧量估算</string>
     <string name="today_insight_r1">你的静息心率上升，HRV 低于平时。身体可能处于压力之下，可以考虑轻松一天。</string>
     <string name="today_insight_r2">这几天你的静息心率一直高于平时。休息不足、炎热或忙碌的一周都可能有影响。</string>
     <string name="today_insight_r3">你的睡眠不到 %1$s 小时。早点睡有助于恢复。</string>

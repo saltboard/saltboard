@@ -15,6 +15,7 @@ import kotlin.math.sin
  * The VO2max estimates of a [SyntheticAccount]: running every third day, [usual] plus the day's
  * [noise] (0 to 1, by day and salt), or [given] on every day; from [firstDay] on.
  *
+ * - Without [QaDataSet.hasVo2Max]: none at all.
  * - [QaDataSet.Vo2MaxOlderThan60Days]: none in the last 75 days.
  * - [QaDataSet.Vo2MaxSixYears]: from 1 March five calendar years back, so in six of them, as often
  *   as for a person who runs once or twice a week: about 45 a year, 1 to 15 days apart. They rise
@@ -46,7 +47,7 @@ class SyntheticVo2(
 
     /** The days of [range] with an estimate, oldest first. */
     fun days(range: DateRange): List<MaxMetDay> = range.days()
-        .filter { !it.isBefore(first) && !it.isAfter(last) }
+        .filter { dataSet.hasVo2Max && !it.isBefore(first) && !it.isAfter(last) }
         .mapNotNull { day ->
             val run = if (hasRun(day)) value(day, given ?: running(day)) else null
             val ride = if (day in rides) {

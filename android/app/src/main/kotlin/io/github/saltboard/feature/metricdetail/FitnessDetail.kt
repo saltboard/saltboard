@@ -38,18 +38,23 @@ import io.github.saltboard.core.metric.FitnessAgeFactor
 import io.github.saltboard.core.metric.FitnessMath
 import io.github.saltboard.core.metric.UsualBand
 import io.github.saltboard.core.metric.Vo2Sport
+import io.github.saltboard.core.metric.Vo2Trend
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.chart.ChartReferenceLine
 import io.github.saltboard.core.ui.chart.SaltboardLineChart
 import io.github.saltboard.core.ui.chart.describeUsualRange
+import io.github.saltboard.core.ui.chart.levelTicks
+import io.github.saltboard.core.ui.chart.yearLevels
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.fitnessPeriodText
 import io.github.saltboard.core.ui.components.saltboardConnectedButtonShapes
+import io.github.saltboard.core.ui.spokenMetricValue
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
+import io.github.saltboard.core.ui.unitOf
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -151,6 +156,11 @@ internal fun FitnessHistoryCard(
             val carry = series.carryFrom.takeUnless { dotsOnly }
             val years = if (allYears) Vo2History.yearMedians(state) else emptyList()
             val refs = if (isVo2) emptyList() else fitnessAgeReferenceLines(state)
+            val ticks = remember(series, years, band) {
+                val drawn = points.map { it.second } + years.map { it.median } +
+                    listOfNotNull(band?.start, band?.endInclusive, series.carryFrom?.second)
+                levelTicks(drawn, Vo2Trend.AXIS_SPAN).takeIf { isVo2 }
+            }
             val description = if (isVo2) {
                 vo2Description(dates, points, state.range, rangeText)?.let {
                     withUsualRange(it, band)
@@ -173,6 +183,7 @@ internal fun FitnessHistoryCard(
                 unit = unit,
                 stepped = !isVo2,
                 showPoints = isVo2,
+                yTicks = ticks,
                 referenceLines = refs,
                 band = band,
                 // Dashed "no new estimate since" from the last value to the range end.

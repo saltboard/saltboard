@@ -76,7 +76,8 @@ fun interface PrefetchTarget {
  * The same calls as the screens: [DayCalls] for a day (its parts and Today's 28-day context) and
  * for a metric detail's day part (one call), and
  * [PeriodCalls] for a week or month (the period's and its comparison period's own parts plus the
- * baseline and the fitness age), so a prefetched page can be shown from the cache alone.
+ * baseline and the fitness age), so a prefetched page can be shown from the cache alone; one call
+ * per block of the VO2max years of Me.
  * Through the normal repository and executor: the cache answers settled data for free, and the
  * executor's per-key lock joins a running foreground request.
  */
@@ -100,6 +101,10 @@ class RepositoryPrefetchTarget(
                 item.call.load(repository, item.date)
             },
         )
+
+        is PrefetchItem.Vo2Years -> item.blocks.map { block ->
+            PrefetchPart(item, "vo2/$block") { repository.maxMetrics(block) }
+        }
     }
 
     /** [call] of [range], keyed `period/<range>/<name>`. */
@@ -350,7 +355,7 @@ class Prefetcher(
     private val PrefetchItem.budgetKind: BudgetKind
         get() = when (this) {
             is PrefetchItem.Day, is PrefetchItem.DayPart -> BudgetKind.Days
-            is PrefetchItem.Period -> BudgetKind.Periods
+            is PrefetchItem.Period, is PrefetchItem.Vo2Years -> BudgetKind.Periods
         }
 
     /**

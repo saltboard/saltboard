@@ -10,13 +10,11 @@ import io.github.saltboard.data.model.DailySleep
 import io.github.saltboard.data.model.DailySummary
 import io.github.saltboard.data.model.HeartRateDay
 import io.github.saltboard.data.model.HrvDay
-import io.github.saltboard.data.model.WeightEntry
-import io.github.saltboard.data.model.WeightHistory
+import io.github.saltboard.data.model.MaxMetDay
 import io.github.saltboard.data.repository.DayCall
 import io.github.saltboard.data.repository.DayCalls
 import io.github.saltboard.data.repository.Fetched
 import io.github.saltboard.data.repository.GarminRepository
-import io.github.saltboard.data.repository.LatestWeighIn
 import io.github.saltboard.data.repository.Part
 import io.github.saltboard.data.repository.loadPart
 import java.time.LocalDate
@@ -30,7 +28,7 @@ import kotlinx.coroutines.coroutineScope
  */
 
 /** One request behind Today's cards: a part of the day or its 28-day context. */
-enum class DayPart { Summary, Sleep, Hrv, HeartRate, BodyBattery, Activities, WeighIns, Context }
+enum class DayPart { Summary, Sleep, Hrv, HeartRate, BodyBattery, Activities, Vo2Max, Context }
 
 /**
  * The parts of one day as they arrive. A part is null while its request is pending, else its
@@ -44,15 +42,8 @@ data class TodayParts(
     val heartRate: Part<HeartRateDay?>? = null,
     val bodyBattery: Part<BodyBatteryDay?>? = null,
     val activities: Part<List<ActivityListItem>>? = null,
-    val weighIns: Part<WeightHistory>? = null,
+    val vo2Max: Part<List<MaxMetDay>>? = null,
     val context: Part<TodayContext>? = null,
-    /**
-     * The Weight card's backwards search ([io.github.saltboard.data.repository.WeighInSearch]),
-     * run only when [weighIns] names no weigh-in on or before the day: the weigh-in it found, a
-     * loaded null when there is none in its look-back, or its failure; null while it has not
-     * answered. Not a [DayPart]: the day never waits for it.
-     */
-    val weighInSearch: Part<WeightEntry?>? = null,
     /**
      * When the live data of each part on hand was fetched (epoch millis); a part with final data
      * (a settled day) or none yet has no entry.
@@ -67,26 +58,12 @@ data class TodayParts(
         DayPart.HeartRate -> heartRate
         DayPart.BodyBattery -> bodyBattery
         DayPart.Activities -> activities
-        DayPart.WeighIns -> weighIns
+        DayPart.Vo2Max -> vo2Max
         DayPart.Context -> context
     }
 
     /** True once every part in [keys] has loaded or failed. */
     fun settled(vararg keys: DayPart): Boolean = keys.all { part(it) != null }
-
-    /**
-     * True when the Weight card needs the backwards search
-     * ([io.github.saltboard.data.repository.QuietWeighInSearch]): the day's
-     * weight part loaded without a weigh-in on or before the day (its own or Garmin's
-     * `previousDateWeight`, which reach back to
-     * [io.github.saltboard.data.repository.WeighInSearch.endBefore] of the day), and the search
-     * has not answered.
-     */
-    val needsWeighInSearch: Boolean
-        get() {
-            val history = weighIns?.valueOrNull ?: return false
-            return weighInSearch !is Part.Loaded && LatestWeighIn.of(history, date) == null
-        }
 
     /** Every part has loaded or failed. */
     val allSettled: Boolean get() = DayPart.entries.all { part(it) != null }
@@ -98,11 +75,11 @@ data class TodayParts(
     val updatedAtMillis: Long? get() = fetchedAt.values.minOrNull()
 
     /**
-     * Errors of the day's own parts that failed without a cached value (not the context's): their
-     * cards show Retry, and the next automatic refresh asks for them again.
+     * Errors of the day's own parts that failed without a cached value (not of the parts in
+     * [SILENT]): their cards show Retry, and the next automatic refresh asks for them again.
      */
     val errors: List<GarminException>
-        get() = DayPart.entries.filter { it != DayPart.Context }
+        get() = DayPart.entries.filter { it !in SILENT }
             .mapNotNull { part(it)?.errorOrNull }
 
     /**
@@ -116,7 +93,7 @@ data class TodayParts(
         heartRate = heartRate ?: cached.heartRate,
         bodyBattery = bodyBattery ?: cached.bodyBattery,
         activities = activities ?: cached.activities,
-        weighIns = weighIns ?: cached.weighIns,
+        vo2Max = vo2Max ?: cached.vo2Max,
         context = context ?: cached.context,
         fetchedAt = cached.fetchedAt.filterKeys { part(it) == null } + fetchedAt,
     )
@@ -136,6 +113,14 @@ data class TodayParts(
         if (part is Part.Failed && current is Part.Loaded) return this
         val ages = updatedAtMillis?.let { fetchedAt + (key to it) } ?: (fetchedAt - key)
         return this.write(part).copy(fetchedAt = ages)
+    }
+
+    companion object {
+        /**
+         * Parts whose failure nothing on the screen names: the baselines of the context, and the
+         * row of a new VO2max estimate, which is missing on most days anyway.
+         */
+        val SILENT = setOf(DayPart.Context, DayPart.Vo2Max)
     }
 }
 
@@ -205,8 +190,8 @@ object TodayRequests {
         }
     val activities: DayRequest<List<ActivityListItem>> =
         request(DayPart.Activities, DayCalls.activities, { activities }) { copy(activities = it) }
-    val weighIns: DayRequest<WeightHistory> =
-        request(DayPart.WeighIns, DayCalls.weighIns, { weighIns }) { copy(weighIns = it) }
+    val vo2Max: DayRequest<List<MaxMetDay>> =
+        request(DayPart.Vo2Max, DayCalls.vo2Max, { vo2Max }) { copy(vo2Max = it) }
 
     /** The 28-day context: its summaries and nights, in parallel. */
     val context: DayRequest<TodayContext> = DayRequest(
@@ -223,7 +208,7 @@ object TodayRequests {
 
     /** Every request, in the order of [DayPart]. */
     val all: List<DayRequest<*>> =
-        listOf(summary, sleep, hrv, heartRate, bodyBattery, activities, weighIns, context)
+        listOf(summary, sleep, hrv, heartRate, bodyBattery, activities, vo2Max, context)
 
     /** The request of [key] made through the shared [call]. */
     private fun <T> request(

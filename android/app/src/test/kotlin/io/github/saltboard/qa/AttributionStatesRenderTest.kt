@@ -105,16 +105,24 @@ class AttributionStatesRenderTest(
             account.dataSet == QaDataSet.EmptyAccount -> when (screen) {
                 "activities" -> strings.getString(R.string.activities_empty)
                 "metric-sleep" -> strings.getString(R.string.metric_gap_not_synced)
+                "me" -> strings.getString(R.string.me_learning_title)
                 else -> strings.getString(R.string.hint_welcome_title)
             }
 
-            else -> when (screen) {
-                "today" -> strings.getString(R.string.today_steps_title)
-                "week", "month" -> strings.getString(R.string.trends_totals_title)
-                "activities" -> account.activities.first().type.title
-                ACTIVITY_DETAIL -> strings.getString(R.string.act_stat_avg_pace)
-                else -> "Bedtime " // The night's line, metric_bed_wake.
-            }
+            else -> loadedText(account)
+        }
+    }
+
+    /** A text of [account]'s data on [screen]. */
+    private fun loadedText(account: SyntheticAccount): String {
+        val strings = compose.activity
+        return when (screen) {
+            "today" -> strings.getString(R.string.today_steps_title)
+            "week", "month" -> strings.getString(R.string.trends_totals_title)
+            "activities" -> account.activities.first().type.title
+            "me" -> strings.getString(R.string.today_vitals_rhr)
+            ACTIVITY_DETAIL -> strings.getString(R.string.act_stat_avg_pace)
+            else -> "Bedtime " // The night's line, metric_bed_wake.
         }
     }
 
@@ -148,7 +156,7 @@ class AttributionStatesRenderTest(
         private const val SETTLE_STEPS = 40
 
         private val SCREENS =
-            listOf("today", "week", "month", "activities", ACTIVITY_DETAIL, "metric-sleep")
+            listOf("today", "week", "month", "activities", "me", ACTIVITY_DETAIL, "metric-sleep")
         private val STATES = listOf(
             QaState.Loading,
             QaState.Failed,

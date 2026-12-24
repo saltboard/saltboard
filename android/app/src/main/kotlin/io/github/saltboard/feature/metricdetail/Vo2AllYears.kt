@@ -25,22 +25,24 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
+import io.github.saltboard.core.metric.Vo2Blocks
 import io.github.saltboard.core.metric.Vo2Estimate
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.metric.Vo2Trend
 import io.github.saltboard.core.metric.Vo2Year
-import io.github.saltboard.core.stats.Change
-import io.github.saltboard.core.stats.Direction
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.chart.ChartLegend
 import io.github.saltboard.core.ui.chart.ChartLegendItem
-import io.github.saltboard.core.ui.chart.ChartLevel
 import io.github.saltboard.core.ui.chart.LegendMark
+import io.github.saltboard.core.ui.components.FitnessChange
 import io.github.saltboard.core.ui.components.SaltboardLoadingIndicator
-import io.github.saltboard.core.ui.components.fitnessChangeAmount
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
+import io.github.saltboard.core.ui.components.vo2RecentChange
+import io.github.saltboard.core.ui.components.vo2YearText
+import io.github.saltboard.core.ui.components.vo2YearsChange
+import io.github.saltboard.core.ui.components.vo2YearsText
 import io.github.saltboard.core.ui.messageRes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -54,17 +56,6 @@ import java.time.LocalDate
  */
 
 /**
- * A change in the hero of a fitness detail: [shown] next to its arrow, [spoken] with the direction
- * in words, and optionally the numbers behind it in [detail].
- */
-internal data class HeroChange(
-    val change: Change,
-    val shown: String,
-    val spoken: String,
-    val detail: String? = null,
-)
-
-/**
  * The VO2max hero's changes: the median of the last 90 days against the 90 before (left out while
  * the estimate is [stale] and until all these days were read) and, on All, the first year's median
  * against the latest year's.
@@ -74,8 +65,7 @@ internal fun vo2Changes(
     state: MetricDetailUiState,
     estimates: List<Vo2Estimate>,
     stale: Boolean,
-): List<HeroChange> {
-    val days = Format.integer(Vo2Trend.HALF_DAYS)
+): List<FitnessChange> {
     val compared = DateRange.lastDays(state.date, Vo2Trend.COMPARED_DAYS)
     val recent = if (stale || !Vo2History.isRead(state, compared)) {
         null
@@ -87,71 +77,7 @@ internal fun vo2Changes(
     } else {
         null
     }
-    return listOfNotNull(
-        recent?.let {
-            HeroChange(
-                change = it.change,
-                shown = recentChangeText(it.change, days, spoken = false),
-                spoken = recentChangeText(it.change, days, spoken = true),
-                detail = stringResource(
-                    R.string.fitness_vo2_medians,
-                    days,
-                    Format.decimal(it.recent),
-                    Format.decimal(it.before),
-                ),
-            )
-        },
-        years?.let {
-            val first = yearText(it.first)
-            val last = yearText(it.last)
-            HeroChange(
-                change = it.change,
-                shown = yearsChangeText(it.change, first, last, spoken = false),
-                spoken = yearsChangeText(it.change, first, last, spoken = true),
-            )
-        },
-    )
-}
-
-@Composable
-private fun recentChangeText(change: Change, days: String, spoken: Boolean): String =
-    if (change.direction == Direction.Same) {
-        stringResource(R.string.fitness_vo2_change_before_same, days)
-    } else {
-        stringResource(
-            R.string.fitness_vo2_change_before,
-            fitnessChangeAmount(change, spoken),
-            days,
-        )
-    }
-
-@Composable
-private fun yearsChangeText(change: Change, first: String, last: String, spoken: Boolean): String =
-    if (change.direction == Direction.Same) {
-        stringResource(R.string.fitness_vo2_change_years_same, first, last)
-    } else {
-        stringResource(
-            R.string.fitness_vo2_change_years,
-            fitnessChangeAmount(change, spoken),
-            first,
-            last,
-        )
-    }
-
-private fun yearText(year: Vo2Year): String = Format.digits(year.year.toLong())
-
-/** The [years]' medians as levels of the chart over [window] (X = days from its start). */
-internal fun yearLevels(years: List<Vo2Year>, window: DateRange): List<ChartLevel> = years.map {
-    val first = LocalDate.of(it.year, 1, 1)
-    val start = maxOf(first, window.start)
-    val end = minOf(first.plusYears(1), window.endInclusive)
-    ChartLevel(
-        MetricDetailMath.dayIndex(
-            window,
-            start,
-        ).toDouble()..MetricDetailMath.dayIndex(window, end).toDouble(),
-        it.median,
-    )
+    return listOfNotNull(recent?.let { vo2RecentChange(it) }, years?.let { vo2YearsChange(it) })
 }
 
 /** What the History card shows under the chart of all years: the legend and [years]' medians. */
@@ -170,10 +96,10 @@ internal fun Vo2YearMedians(years: List<Vo2Year>) {
         ),
     )
     if (years.isEmpty()) return
-    val values = years.map { yearText(it) to Format.decimal(it.median) }
-    val spoken = values.joinToString("; ") { (year, median) -> "$year, $median" }
+    val values = years.map { vo2YearText(it) to Format.decimal(it.median) }
+    val spoken = vo2YearsText(years)
     Column(
-        Modifier.clearAndSetSemantics { contentDescription = "$medianLabel: $spoken" },
+        Modifier.clearAndSetSemantics { contentDescription = spoken },
         verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.numberToLabel),
     ) {
         Text(
@@ -204,7 +130,7 @@ internal fun Vo2YearMedians(years: List<Vo2Year>) {
 /**
  * The end of the History card on All: how far back was searched once that is a whole year before
  * the first estimate, why the last read stopped, "Show earlier" ([onShowEarlier]) down to
- * [Vo2History.OLDEST], and the way to the sport that is over ([onSport]), which has no switch above
+ * [Vo2Blocks.OLDEST], and the way to the sport that is over ([onSport]), which has no switch above
  * the chart.
  */
 @Composable

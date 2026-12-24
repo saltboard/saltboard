@@ -1,0 +1,67 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.feature.me
+
+import io.github.saltboard.core.metric.Vo2Estimate
+import io.github.saltboard.core.metric.Vo2Medians
+import io.github.saltboard.core.metric.Vo2Sport
+import io.github.saltboard.core.metric.Vo2Trend
+import io.github.saltboard.core.metric.Vo2Year
+import io.github.saltboard.core.stats.Change
+import io.github.saltboard.core.stats.Direction
+import io.github.saltboard.core.stats.Tone
+import io.github.saltboard.core.time.DateRange
+import java.time.LocalDate
+
+/** Synthetic values for the cards of Me. */
+internal object MeSamples {
+    val today: LocalDate = LocalDate.of(2026, 12, 21)
+
+    private val estimates = (0L..1_600L step 40).map {
+        Vo2Estimate(today.minusDays(1_600 - it), 44.3 + it / 432.0, 48, Vo2Sport.Running)
+    }
+
+    private val years = listOf(
+        Vo2Year(2022, 44.3),
+        Vo2Year(2023, 45.1),
+        Vo2Year(2024, 46.4),
+        Vo2Year(2025, 45.9),
+        Vo2Year(2026, 48.0),
+    )
+
+    /** Five years, with both changes. */
+    val sixYears = Vo2Hero(
+        latest = estimates.last(),
+        stale = false,
+        recent = Vo2Medians(47.4, 46.2, Change(1.2, Direction.Up, Tone.Good)),
+        history = Vo2Years(
+            DateRange(estimates.first().date, today),
+            estimates,
+            years,
+            Vo2Trend.yearsChange(years),
+            hasEarlier = true,
+        ),
+    )
+
+    /** The last estimate, of a ride, is nine months old. */
+    val stale = Vo2Hero(
+        latest = Vo2Estimate(LocalDate.of(2025, 9, 28), 52.6, 53, Vo2Sport.Cycling),
+        stale = true,
+        recent = null,
+        history = null,
+    )
+
+    fun average(mean: Double, vararg last: Double) = DailyAverage(
+        mean,
+        DateRange.lastDays(today.minusDays(1), 28),
+        List(28 - last.size) { mean } + last.toList(),
+    )
+
+    val learning = Learning(
+        usual = Progress(9, 14),
+        hrvStatus = Progress(9, 21),
+        vo2Max = true,
+        fitnessAge = true,
+    )
+}

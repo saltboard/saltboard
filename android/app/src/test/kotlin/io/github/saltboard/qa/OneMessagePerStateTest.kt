@@ -140,7 +140,7 @@ class OneMessagePerStateTest(private val screen: String, private val state: Stri
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}_{1}")
         fun cases(): List<Array<Any>> =
-            listOf("today", "week", "month", "activities").flatMap { screen ->
+            listOf("today", "week", "month", "activities", "me").flatMap { screen ->
                 (QaState.entries - QaState.Loading).map { arrayOf<Any>(screen, it.key) }
             }
     }

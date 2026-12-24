@@ -19,14 +19,20 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.core.ui.theme.tabularNumbers
 import kotlin.math.abs
 
 /*
@@ -62,9 +68,16 @@ data class ChartReferenceLine(
     val dotted: Boolean = false,
 )
 
-/** A value that holds over [xRange] (X units), such as the median of a year. */
+/**
+ * A value that holds over [xRange] (X units), such as the median of a year; [label] is written at
+ * its line where the stretch is wide enough for it.
+ */
 @Immutable
-data class ChartLevel(val xRange: ClosedFloatingPointRange<Double>, val value: Double)
+data class ChartLevel(
+    val xRange: ClosedFloatingPointRange<Double>,
+    val value: Double,
+    val label: String? = null,
+)
 
 // ---------------------------------------------------------------- line
 
@@ -95,14 +108,16 @@ data class ChartLevel(val xRange: ClosedFloatingPointRange<Double>, val value: D
  * @param secondaryGapThreshold [gapThreshold] of the secondary series (e.g. weigh-in dots with a
  *   joined trend line); defaults to [gapThreshold].
  * @param levels values that each hold over a part of the X range (yearly medians), as solid 2.5 dp
- *   lines in `onSurface` with a `surface` edge over the points, so they stand out from hundreds of
- *   them, with a small gap between neighbours.
+ *   lines in [ChartInk.level] with an edge in [ChartInk.card] over the points, so they stand out
+ *   from hundreds of them, with a small gap between neighbours.
  * @param lastDot marks the latest point with a dot in this colour (a day that still runs).
  * @param onSelect called with the point index when the user selects a point (tap, drag or TalkBack
  *   action).
  * @param yTicks fixed Y gridline values (ascending, e.g. clean pace steps); the values must lie
  *   inside them. Defaults to 3 clean values covering the data.
  * @param invertY draw the smallest value at the top (pace: faster is higher).
+ * @param ink the colours of axis and levels, for a chart on a coloured card.
+ * @param scrub false on a card that opens the metric: the chart takes no gestures.
  */
 @Composable
 fun SaltboardLineChart(
@@ -134,6 +149,8 @@ fun SaltboardLineChart(
     secondarySolid: Boolean = false,
     levels: List<ChartLevel> = emptyList(),
     lastDot: Color = Color.Unspecified,
+    ink: ChartInk = chartInk(),
+    scrub: Boolean = true,
 ) {
     val count = minOf(x.size, y.size)
     val secondaryCount = minOf(secondaryX.size, secondaryY.size)
@@ -150,8 +167,12 @@ fun SaltboardLineChart(
         color == Color.Unspecified -> SaltboardTheme.colors.seriesSteps
         else -> color
     }
-    val surface = MaterialTheme.colorScheme.surface
-    val levelColor = MaterialTheme.colorScheme.onSurface
+    val measurer = rememberTextMeasurer()
+    val levelStyle = MaterialTheme.typography.labelMedium.tabularNumbers()
+        .copy(color = ink.level, fontWeight = FontWeight.Bold)
+    val levelLabels = remember(levels, measurer, levelStyle) {
+        levels.map { level -> level.label?.let { measurer.measure(it, levelStyle) } }
+    }
     val secondaryColor = if (secondarySolid) {
         MaterialTheme.colorScheme.onSurfaceVariant
     } else {
@@ -202,6 +223,8 @@ fun SaltboardLineChart(
         tooltipText = tooltip ?: { i -> withUnit(chartValueNumber(y[i]), unit) },
         contentDescription = contentDescription,
         onSelect = onSelect,
+        ink = ink,
+        scrub = scrub,
     ) { plot, span, yToPx, selected ->
         xBands.forEach { range ->
             val (l, r) = span.between(fraction(range.start), fraction(range.endInclusive))
@@ -264,7 +287,17 @@ fun SaltboardLineChart(
                 fraction(level.xRange.start),
                 fraction(level.xRange.endInclusive),
             )
-            drawLevel(left, right, yToPx(level.value), levelColor, edge = surface)
+            drawLevel(left, right, yToPx(level.value), ink.level, edge = ink.card)
+        }
+        // After every line, so no neighbour's line crosses a label.
+        levels.forEachIndexed { i, level ->
+            val label = levelLabels[i] ?: return@forEachIndexed
+            val (left, right) = span.between(
+                fraction(level.xRange.start),
+                fraction(level.xRange.endInclusive),
+            )
+            val line = Triple(left, right, yToPx(level.value))
+            drawLevelLabel(label, line, floor = plot.bottom, edge = ink.card)
         }
         if ((band != null || lastDot.isSpecified) && count > 0) {
             drawLatestDot(
@@ -274,7 +307,7 @@ fun SaltboardLineChart(
         }
         if (selected != null && selected < count) {
             val center = Offset(span.xAt(fraction(x[selected])), yToPx(y[selected]))
-            drawCircle(surface, radius = 5.dp.toPx(), center = center)
+            drawCircle(ink.card, radius = 5.dp.toPx(), center = center)
             drawCircle(lineColor, radius = 3.5.dp.toPx(), center = center)
         }
     }
@@ -282,6 +315,28 @@ fun SaltboardLineChart(
 
 /** Opacity of the dots of [SaltboardLineChart] when they are many: still 3:1 on a card. */
 private const val CROWDED_DOT_ALPHA = 0.8f
+
+/**
+ * The [label] of a level that is drawn along [line] (its left end, its right end and its height),
+ * in the middle under it, or over it where the bottom of the plot ([floor]) is too near, with an
+ * [edge] in the card's colour over the points behind it; left out where it is wider than the line.
+ */
+private fun DrawScope.drawLevelLabel(
+    label: TextLayoutResult,
+    line: Triple<Float, Float, Float>,
+    floor: Float,
+    edge: Color,
+) {
+    val (left, right, y) = line
+    if (label.size.width > right - left) return
+    val gap = 4.dp.toPx()
+    val below = y + gap
+    val top = if (below + label.size.height <= floor) below else y - gap - label.size.height
+    val at = Offset((left + right - label.size.width) / 2, top)
+    drawText(label, edge, at, drawStyle = Stroke(4.dp.toPx(), join = StrokeJoin.Round))
+    // Named, as the paint of a measured text keeps the last style: the digits would be outlined, too.
+    drawText(label, topLeft = at, drawStyle = Fill)
+}
 
 /** One [ChartLevel] from [left] to [right] at [y]: a line in [color] with an [edge] around it. */
 private fun DrawScope.drawLevel(left: Float, right: Float, y: Float, color: Color, edge: Color) {

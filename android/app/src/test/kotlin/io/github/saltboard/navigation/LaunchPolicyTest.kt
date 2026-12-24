@@ -20,7 +20,7 @@ class LaunchPolicyTest {
     @Test
     fun theStoredNamesOfTheTabs() {
         assertEquals(
-            listOf("Today", "Trends", "Activities"),
+            listOf("Today", "Trends", "Activities", "Me"),
             TopLevelDestination.entries.map { it.name },
         )
     }

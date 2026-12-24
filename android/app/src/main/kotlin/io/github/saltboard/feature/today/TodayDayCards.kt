@@ -6,27 +6,24 @@ package io.github.saltboard.feature.today
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
-import io.github.saltboard.core.ui.LocalShowWeight
+import io.github.saltboard.core.ui.Section
+import io.github.saltboard.core.ui.components.CARD_LIST_GAP
 import io.github.saltboard.core.ui.components.DataSourceLine
-import io.github.saltboard.core.ui.components.FailedCard
+import io.github.saltboard.core.ui.components.DisclaimerLine
+import io.github.saltboard.core.ui.components.cardListPadding
+import io.github.saltboard.core.ui.components.cardSection
 import io.github.saltboard.core.ui.components.loadingCard
+import io.github.saltboard.core.ui.components.moving
 import io.github.saltboard.core.ui.openGarminConnectApp
-import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import java.time.LocalTime
 
 /** What the cards of a day open and do. */
@@ -76,13 +73,12 @@ internal fun DayCards(
     updateBanner: (@Composable () -> Unit)? = null,
 ) {
     val day = DayView(model, state, dayState, now, motion, actions)
-    val showWeight = LocalShowWeight.current
     val sourceStatus = daySourceStatus(state, dayState)
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
-        contentPadding = dayListPadding(),
-        verticalArrangement = Arrangement.spacedBy(DAY_CARD_GAP),
+        contentPadding = cardListPadding(),
+        verticalArrangement = Arrangement.spacedBy(CARD_LIST_GAP),
     ) {
         item(key = "source") { DataSourceLine(sourceStatus, actions.refresh) }
         // Update recommended / available (ADR 0011): on today's page only, above the day's cards.
@@ -116,29 +112,23 @@ internal fun DayCards(
                 }
             }
         }
-        section(
+        cardSection(
             "hr",
             day.shown(model.heartRate),
             R.string.today_hr_title,
             actions.refresh,
             loading = { HeartRateSkeleton(day.isToday, it) },
         ) { hr, modifier -> HeartRateCard(hr, day.isToday, actions.open, modifier) }
-        section(
+        cardSection(
             "bb-stress",
             day.shown(model.bodyBatteryStress),
             R.string.today_bb_stress_title,
             actions.refresh,
             loading = { ChangeAndStressSkeleton(day.isToday, it) },
         ) { both, modifier -> ChangeAndStressRow(both, day.isToday, actions.open, modifier) }
-        quietRows(day, showWeight)
+        quietRows(day)
         item(key = "disclaimer") {
-            Text(
-                stringResource(R.string.today_disclaimer),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.moving(this).fillMaxWidth().padding(top = SaltboardSpacing.xs),
-            )
+            DisclaimerLine(Modifier.moving(this))
         }
     }
 }
@@ -198,7 +188,7 @@ private fun LazyListScope.activity(day: DayView) {
             )
         }
 
-        else -> section(
+        else -> cardSection(
             "activities",
             activities,
             R.string.activities_title,
@@ -243,7 +233,7 @@ private fun LazyListScope.sleep(day: DayView) {
             Box(Modifier.moving(this)) { NoSleepCard(day.isToday, day.actions.open) }
         }
 
-        SleepSlot.Card -> section(
+        SleepSlot.Card -> cardSection(
             "sleep",
             day.model.sleep,
             R.string.today_sleep_title,
@@ -262,66 +252,16 @@ private fun LazyListScope.sleep(day: DayView) {
 }
 
 /**
- * Blood oxygen, weight, VO2max and fitness age. They have no skeleton: nothing but each other and
- * the disclaimer stands under them, and a device may have none of them.
+ * Blood oxygen, and on the day of one a new VO2max estimate. They have no skeleton: nothing but
+ * each other and the disclaimer stands under them, and a device may have none of them.
  */
-private fun LazyListScope.quietRows(day: DayView, showWeight: Boolean) {
+private fun LazyListScope.quietRows(day: DayView) {
     val open = day.actions.open
-    val refresh = day.actions.refresh
     val spo2 = day.shown(day.model.spo2)
-    section("spo2", spo2, R.string.metric_title_spo2, refresh) { value, modifier ->
+    cardSection("spo2", spo2, R.string.metric_title_spo2, day.actions.refresh) { value, modifier ->
         Box(modifier) { Spo2Row(value, open) }
     }
-    if (showWeight) {
-        val weight = day.shown(day.model.weight)
-        section("weight", weight, R.string.today_weight_title, refresh) { value, modifier ->
-            Box(modifier) { WeightRow(value, day.state.today, open) }
-        }
-    }
-    val fitness = day.shown(day.state.fitness)
-    section("fitness", fitness, R.string.fitness_card_title, refresh) { value, modifier ->
-        FitnessRows(value, open, modifier)
+    day.model.newVo2?.let { estimate ->
+        item(key = "vo2-max") { Box(Modifier.moving(this)) { NewVo2Row(estimate, open) } }
     }
 }
-
-/**
- * One card of the list at [key]: its skeleton while it loads ([loading]; null: nothing), "Couldn't
- * load" with Retry when its own request failed, nothing without data. It takes its place with a fade
- * and the cards under it move, so nothing jumps.
- */
-private fun <T> LazyListScope.section(
-    key: String,
-    section: Section<T>,
-    titleRes: Int,
-    onRetry: () -> Unit,
-    loading: (@Composable (Modifier) -> Unit)? = null,
-    content: @Composable (T, Modifier) -> Unit,
-) {
-    when (section) {
-        Section.Hidden -> Unit
-
-        Section.Loading -> if (loading != null) item(key = key) { loading(Modifier.moving(this)) }
-
-        is Section.Failed -> item(key = key) {
-            Box(Modifier.moving(this)) { FailedCard(stringResource(titleRes), onRetry) }
-        }
-
-        is Section.Shown -> item(key = key) { content(section.value, Modifier.moving(this)) }
-    }
-}
-
-/** How a card of the list of [scope] comes, goes and moves when one above it changes. */
-@Composable
-private fun Modifier.moving(scope: LazyItemScope): Modifier {
-    val motion = MaterialTheme.motionScheme
-    return with(scope) {
-        animateItem(
-            fadeInSpec = motion.defaultEffectsSpec(),
-            placementSpec = motion.defaultSpatialSpec(),
-            fadeOutSpec = motion.defaultEffectsSpec(),
-        )
-    }
-}
-
-/** Between two cards, and between the tiles of a row: one rhythm for the whole page. */
-internal val DAY_CARD_GAP = SaltboardSpacing.xs

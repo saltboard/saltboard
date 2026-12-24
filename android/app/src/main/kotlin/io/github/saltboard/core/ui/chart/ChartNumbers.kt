@@ -51,6 +51,20 @@ fun niceTicks(
     return (0..intervals).map { lo + it * rawStep }
 }
 
+/**
+ * Three whole axis values for a level that moves little: the middle of [values] and as far below as
+ * above it, at least [minSpan] apart in all, so that small ups and downs look small. Null without
+ * a value.
+ */
+fun levelTicks(values: List<Double>, minSpan: Int): List<Double>? {
+    val known = values.filter { it.isFinite() }.ifEmpty { return null }
+    val low = known.min()
+    val high = known.max()
+    val middle = floor((low + high) / 2 + 0.5)
+    val half = maxOf(ceil(middle - low), ceil(high - middle), ceil(minSpan / 2.0))
+    return listOf(middle - half, middle, middle + half)
+}
+
 private val NICE_MULTIPLIERS =
     listOf(1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 15.0, 20.0, 25.0, 30.0, 40.0, 50.0, 60.0, 80.0, 100.0)
 

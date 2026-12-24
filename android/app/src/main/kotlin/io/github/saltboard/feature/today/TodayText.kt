@@ -10,8 +10,7 @@ import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.GuideNumbers
 
 /*
- * Words the cards of Today share: why a value is missing, how a card's parts are read as one text,
- * and the lines of the insight rules.
+ * Words the cards of Today share: why a value is missing, and the lines of the insight rules.
  */
 
 /** The line under a "—" (docs/ux-empty-states.md section 4.2). */
@@ -45,30 +44,6 @@ internal fun zeroSentenceText(reason: MissingReason): String? = when (reason) {
     MissingReason.NoReading -> stringResource(R.string.reason_sentence_no_reading)
     MissingReason.Offline, MissingReason.NotLoaded -> null
 }
-
-/** This text followed by [sentence] ("Steps, 0 of 10,000. Not synced yet."), or unchanged. */
-@Composable
-internal fun String.withSentence(sentence: String?): String =
-    if (sentence == null) this else stringResource(R.string.today_a11y_with_reason, this, sentence)
-
-/** The [parts] of a card as TalkBack reads them, one after the other; null ones are left out. */
-@Composable
-internal fun spokenParts(vararg parts: String?): String = spokenList(parts.filterNotNull())
-
-/** [spokenParts] of a list with at least one part. */
-@Composable
-internal fun spokenList(parts: List<String>): String =
-    parts.reduce { spoken, next -> stringResource(R.string.today_list_join, spoken, next) }
-
-/** The [sentences] of a card with a pause after each: one card, several statements. */
-@Composable
-internal fun spokenSentences(vararg sentences: String?): String =
-    sentences.filterNotNull().reduce { spoken, next -> spoken.withSentence(next) }
-
-/** What TalkBack reads for a card that loads: "Sleep, loading". */
-@Composable
-internal fun loadingText(title: String): String =
-    spokenParts(title, stringResource(R.string.metric_loading_value))
 
 /** The one line of an insight rule in the card it concerns ([DayInsights]). */
 @Composable

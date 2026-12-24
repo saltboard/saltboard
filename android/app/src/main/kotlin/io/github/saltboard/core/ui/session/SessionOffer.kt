@@ -150,7 +150,7 @@ internal fun breakMinutes(seconds: Double): Int = ceil(seconds / SECONDS_PER_MIN
 
 private const val SECONDS_PER_MINUTE = 60
 
-/** A sport's [label] as a word inside a sentence: "Wakesurf" → "wakesurf", but "HIIT" stays. */
+/** A [label] as a word inside a sentence: "Wakesurf" → "wakesurf", "Today" → "today"; "HIIT" stays. */
 internal fun insideSentence(label: String): String {
     val word = label.getOrNull(1)?.isLowerCase() == true
     return if (word) label.replaceFirstChar { it.lowercase(Format.locale()) } else label

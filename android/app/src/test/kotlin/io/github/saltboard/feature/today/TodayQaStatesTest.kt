@@ -16,9 +16,6 @@ import java.time.ZoneId
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -48,16 +45,16 @@ class TodayQaStatesTest {
 
     private fun viewModel(
         state: QaState,
-        set: QaDataSet = QaDataSet.TypicalDay,
         compute: CoroutineDispatcher = dispatcher,
-        showWeight: Flow<Boolean> = flowOf(true),
         outings: FakeOutings = FakeOutings(),
     ) = TodayViewModel(
-        SyntheticGarminRepository(SyntheticAccount(set, now, ZoneId.of("UTC")), state),
+        SyntheticGarminRepository(
+            SyntheticAccount(QaDataSet.TypicalDay, now, ZoneId.of("UTC")),
+            state,
+        ),
         outings,
         clock = FakeClock({ today }),
         compute = compute,
-        showWeight = showWeight,
     )
 
     @Test
@@ -68,30 +65,6 @@ class TodayQaStatesTest {
         val seen = "shown ${content.data != null}, loading ${content.data?.loading}, " +
             "refreshing ${content.isRefreshing}, error ${content.error}"
         assertEquals("shown true, loading [], refreshing true, error null", seen)
-    }
-
-    /**
-     * The search for an old weigh-in answers from the cache while the day's first model is still
-     * being built: the model with the weigh-in shows the day first, and still says that the
-     * refresh runs.
-     */
-    @Test
-    fun anOldWeighInFoundDuringTheFirstBuildKeepsTheRefreshBar() = runTest(dispatcher) {
-        val builds = HeldDispatcher()
-        val showWeight = MutableStateFlow(false)
-        val vm = viewModel(QaState.ColdStart, QaDataSet.WeighInYearsBack, builds, showWeight)
-        runCurrent()
-        assertEquals("the first build waits", 1, builds.waiting)
-        showWeight.value = true
-        runCurrent()
-        assertEquals("the build with the weigh-in waits too", 2, builds.waiting)
-        assertNull(vm.state.value.content.data)
-        while (builds.waiting > 0) {
-            builds.runAll()
-            runCurrent()
-        }
-        assertNotNull(vm.state.value.content.data)
-        assertTrue(vm.state.value.content.isRefreshing)
     }
 
     /**

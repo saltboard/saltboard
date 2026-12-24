@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Polish (pl). Translated with AI (rules: docs/ux-i18n.md).
+     The Me tab and the list of all metrics. Keep placeholders (%1$s, %2$s…) exactly as in values/. -->
+<resources>
+    <string name="me_since_month">Od %1$s</string>
+    <string name="me_since_day">Od %1$s</string>
+    <string name="me_vo2_running">VO2max, bieganie</string>
+    <string name="me_vo2_cycling">VO2max, rower</string>
+    <string name="me_vo2_estimate">szacunek kondycji, %1$s</string>
+    <string name="me_vo2_dots">Kropki to szacunki</string>
+    <string name="me_vo2_dots_and_lines">Kropki to szacunki, linie to typowa wartość w roku</string>
+    <string name="me_steps_a_day">dziennie</string>
+    <string name="me_course">od %1$s, %2$s, do %3$s, %4$s</string>
+    <plurals name="me_average_days">
+        <item quantity="one">średnia z %1$s dnia</item>
+        <item quantity="few">średnia z %1$s dni</item>
+        <item quantity="many">średnia z %1$s dni</item>
+        <item quantity="other">średnia z %1$s dnia</item>
+    </plurals>
+    <plurals name="me_average_full_days">
+        <item quantity="one">średnia z %1$s pełnego dnia</item>
+        <item quantity="few">średnia z %1$s pełnych dni</item>
+        <item quantity="many">średnia z %1$s pełnych dni</item>
+        <item quantity="other">średnia z %1$s pełnego dnia</item>
+    </plurals>
+    <plurals name="me_average_nights">
+        <item quantity="one">średnia z %1$s nocy</item>
+        <item quantity="few">średnia z %1$s nocy</item>
+        <item quantity="many">średnia z %1$s nocy</item>
+        <item quantity="other">średnia z %1$s nocy</item>
+    </plurals>
+    <string name="me_learning_title">Twój zegarek wciąż Cię poznaje</string>
+    <string name="me_learning_usual">Wyżej lub niżej niż zwykle</string>
+    <string name="me_learning_usual_days">Ustalanie, co jest dla Ciebie zwykłe: %1$s z %2$s dni</string>
+    <string name="me_learning_hrv">Status HRV</string>
+    <string name="me_learning_hrv_nights">Po około trzech tygodniach, na razie %1$s z %2$s nocy</string>
+    <string name="me_learning_vo2_text">Po kilku biegach lub szybkich spacerach na zewnątrz z pomiarem tętna, jeśli Twój zegarek to obsługuje</string>
+    <string name="me_learning_age_text">Gdy Garmin zbierze dość tygodni Twoich danych, jeśli Twój zegarek to obsługuje</string>
+    <string name="me_all_metrics">Wszystkie dane</string>
+    <string name="me_all_metrics_detail">Każda liczba ze swoją historią</string>
+    <string name="topic_activity">Aktywność</string>
+    <string name="topic_heart">Serce</string>
+    <string name="topic_energy">Energia</string>
+    <string name="topic_body">Ciało</string>
+</resources>

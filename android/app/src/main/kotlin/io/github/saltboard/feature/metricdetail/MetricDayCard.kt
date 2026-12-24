@@ -26,11 +26,14 @@ import io.github.saltboard.core.ui.chart.SaltboardLineChart
 import io.github.saltboard.core.ui.chart.SaltboardStackSegment
 import io.github.saltboard.core.ui.chart.SaltboardStackedBar
 import io.github.saltboard.core.ui.components.SaltboardCard
+import io.github.saltboard.core.ui.formatValue
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
+import io.github.saltboard.core.ui.titleRes
+import io.github.saltboard.core.ui.unitOf
 import kotlin.math.floor
 
 /**

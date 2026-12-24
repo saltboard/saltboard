@@ -28,6 +28,8 @@ on:
           - day
           - activities
           - activities-filtered
+          - me
+          - all-metrics
           - activity-detail
           - activity-detail-lap-1
           - activity-detail-lap-2
@@ -65,6 +67,10 @@ on:
         options:
           - typical-day
           - empty-account
+          - nine-days
+          - three-weeks
+          - one-year
+          - no-vo2max
           - partly-loaded-period
           - vo2max-older-than-60-days
           - vo2max-six-years

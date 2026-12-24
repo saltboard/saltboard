@@ -35,6 +35,12 @@ object Vo2Trend {
     /** Fewer estimates than this have no median: one or two are single readings. */
     const val MIN_ESTIMATES = 3
 
+    /**
+     * The smallest span of a VO2max chart's axis in ml/kg/min (docs/health.md section 2.3): with a
+     * change below 1 "about the same", a year within 1 must not fill the chart.
+     */
+    const val AXIS_SPAN = 4
+
     /** A sport without an estimate in this many days before the shown date is over. */
     const val CURRENT_DAYS = 365
 

@@ -8,6 +8,7 @@
     <string name="nav_today">Hari ini</string>
     <string name="nav_trends">Tren</string>
     <string name="nav_activities">Aktivitas</string>
+    <string name="nav_me">Saya</string>
     <string name="activities_title">Aktivitas</string>
 
     <string name="action_back">Kembali</string>

@@ -3,7 +3,7 @@
 
 package io.github.saltboard.feature.today
 
-import io.github.saltboard.core.metric.FitnessCardModel
+import io.github.saltboard.core.ui.Section
 import io.github.saltboard.core.ui.UiState
 import java.time.LocalDate
 import java.time.LocalTime
@@ -26,11 +26,6 @@ data class TodayUiState(
     val updatedAtMillis: Long? = null,
     /** Garmin could not be reached on the last request: the attribution line says "Offline · saved 14:05". */
     val offline: Boolean = false,
-    /**
-     * The below-the-fold Fitness card of [date], shown every day with the latest values
-     * ([TodayFitness]); loaded beside the day's parts, on its own.
-     */
-    val fitness: Section<FitnessCardModel> = Section.Loading,
     /** Today without activities: the newest activity of any day (docs/ux-home.md section 5.2). */
     val latestActivity: LatestActivity? = null,
     /**
@@ -101,7 +96,6 @@ data class TodayUiState(
         content = UiState(data = model),
         isUserRefresh = false,
         updatedAtMillis = null,
-        fitness = Section.Loading,
         latestActivity = null,
         neighbours = emptyMap(),
         anyActivityEver = null,

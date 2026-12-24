@@ -67,7 +67,6 @@ import java.time.YearMonth
 fun TrendsScreen(
     length: TrendsPeriod,
     onLength: (TrendsPeriod) -> Unit,
-    onOpenSettings: () -> Unit,
     onOpenDay: (LocalDate) -> Unit = {},
     reselectSignal: Int = 0,
     onOpenMetric: (DetailMetric, LocalDate, DetailRange) -> Unit = { _, _, _ -> },
@@ -142,7 +141,6 @@ fun TrendsScreen(
                         onGoToCurrent = viewModel::showToday,
                     ),
                 ),
-                onSettings = onOpenSettings,
                 scroll = topBarScroll,
             )
         },

@@ -3,6 +3,7 @@
 
 package io.github.saltboard.data.prefetch
 
+import io.github.saltboard.core.metric.Vo2Blocks
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.repository.PeriodKind
 import io.github.saltboard.data.repository.PrefetchFocus
@@ -34,6 +35,10 @@ object PrefetchPlanner {
      * Metric detail: the focus's request of D−1, D+1, … up to [PrefetchRules.metricDayRadius]
      * ([PrefetchRules.meteredMetricDayRadius] when [metered]), in the Day order and limits, and no
      * warm-up: the detail's history is loaded by the screen and shared by its neighbouring days.
+     *
+     * VO2max years: the next year of 28-day blocks before what Me has read, newest first, down to
+     * the start of the usual history ([PrefetchRules.vo2Years], [PrefetchRules.meteredVo2Years]).
+     * One year at a time, so Me can stop where the estimates begin.
      */
     fun plan(
         focus: PrefetchFocus,
@@ -50,6 +55,13 @@ object PrefetchPlanner {
         is PrefetchFocus.MetricDay -> {
             val radius = if (metered) rules.meteredMetricDayRadius else rules.metricDayRadius
             nearDays(focus.date, radius, today, rules).map { PrefetchItem.DayPart(it, focus.call) }
+        }
+
+        is PrefetchFocus.Vo2Years -> {
+            val wanted = if (metered) rules.meteredVo2Years else rules.vo2Years
+            val blocks = Vo2Blocks.between(Vo2Blocks.usualStart(today), focus.readFrom)
+                .take(Vo2Blocks.YEAR_BLOCKS)
+            listOfNotNull(PrefetchItem.Vo2Years(blocks).takeIf { wanted && blocks.isNotEmpty() })
         }
     }
 

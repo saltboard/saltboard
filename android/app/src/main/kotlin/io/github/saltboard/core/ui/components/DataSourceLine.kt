@@ -37,9 +37,8 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
 
 /**
  * The attribution line under the title of a screen with live data: "Data from Garmin" in every
- * state (AGENTS.md "Product rules"), next to it what [status] says about the data ("as of 06:40",
- * "Offline · saved 06:40"), and at the end the build's channel. A tap reads the data from Garmin
- * again, as a pull does.
+ * state (AGENTS.md "Product rules") and next to it what [status] says about the data ("as of
+ * 06:40", "Offline · saved 06:40"). A tap reads the data from Garmin again, as a pull does.
  *
  * What does not fit next to the source moves under it, and long text wraps: nothing is cut. A
  * change of height is animated, so the cards below never jump. TalkBack reads the line once.
@@ -73,7 +72,6 @@ fun DataSourceLine(
                     SourcePart(icon, status.text, colors.onSurface)
                 }
             },
-            { ChannelBadge() },
         ),
         modifier = modifier
             .fillMaxWidth()
@@ -121,53 +119,37 @@ internal fun SourcePart(
 
 /**
  * Lays out [DataSourceLine]: source, dot and status on one row while they fit whole; otherwise the
- * status goes under the source, without the dot. The channel badge ends the first row with room.
+ * status goes under the source, without the dot.
  */
 private object SourceLinePolicy : MultiContentMeasurePolicy {
     override fun MeasureScope.measure(
         measurables: List<List<Measurable>>,
         constraints: Constraints,
     ): MeasureResult {
-        val (sourcePart, statusParts, badgePart) = measurables
+        val (sourcePart, statusParts) = measurables
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val width = constraints.maxWidth
         val gap = SaltboardSpacing.xxs.roundToPx()
-        val badge = badgePart.firstOrNull()?.measure(loose)
-        val badgeRoom = badge?.let { it.width + gap } ?: 0
         val source = sourcePart.first().measure(loose)
 
         val dot = statusParts.firstOrNull()?.measure(loose)
         val statusWidth = statusParts.lastOrNull()?.maxIntrinsicWidth(Constraints.Infinity) ?: 0
         val dotRoom = dot?.let { it.width + 2 * gap } ?: 0
-        val oneRow = source.width + dotRoom + statusWidth + badgeRoom <= width
-        val badgeOnFirstRow = oneRow || source.width + badgeRoom <= width
-        val statusRoom = if (badgeOnFirstRow) width else width - badgeRoom
-        val status = statusParts.lastOrNull()
-            ?.measure(loose.copy(maxWidth = statusRoom.coerceAtLeast(0)))
+        val oneRow = source.width + dotRoom + statusWidth <= width
+        val status = statusParts.lastOrNull()?.measure(loose)
 
-        val first = listOfNotNull(source, badge.takeIf { badgeOnFirstRow }) +
-            if (oneRow) listOfNotNull(dot, status) else emptyList()
-        val second = listOfNotNull(status.takeIf { !oneRow }, badge.takeIf { !badgeOnFirstRow })
+        val first = listOfNotNull(source, dot.takeIf { oneRow }, status.takeIf { oneRow })
         val firstHeight = first.maxOf(Placeable::height)
-        val height = firstHeight + (second.maxOfOrNull(Placeable::height) ?: 0)
+        val height = firstHeight + (status?.height?.takeIf { !oneRow } ?: 0)
         return layout(width, height) {
-            fun Placeable.centred(x: Int, top: Int, rowHeight: Int) =
-                placeRelative(x, top + (rowHeight - this.height) / 2)
+            fun Placeable.centred(x: Int) = placeRelative(x, (firstHeight - this.height) / 2)
 
-            source.centred(0, 0, firstHeight)
-            badge?.let {
-                val x = width - it.width
-                if (badgeOnFirstRow) {
-                    it.centred(x, 0, firstHeight)
-                } else {
-                    it.centred(x, firstHeight, height - firstHeight)
-                }
-            }
+            source.centred(0)
             if (oneRow) {
-                dot?.centred(source.width + gap, 0, firstHeight)
-                status?.centred(source.width + dotRoom, 0, firstHeight)
+                dot?.centred(source.width + gap)
+                status?.centred(source.width + dotRoom)
             } else {
-                status?.centred(0, firstHeight, height - firstHeight)
+                status?.placeRelative(0, firstHeight)
             }
         }
     }

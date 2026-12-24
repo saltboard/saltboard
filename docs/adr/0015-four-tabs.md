@@ -1,6 +1,6 @@
 # 0015. Four tabs; slow signals live on Week, Month and the metric details
 
-**Status:** Accepted; the four tabs superseded by [0020](0020-one-trends-tab.md)
+**Status:** Accepted; the four tabs superseded by [0020](0020-one-trends-tab.md), no tab for slow signals by [0021](0021-me-tab.md)
 
 **Date:** 2026-12-12
 

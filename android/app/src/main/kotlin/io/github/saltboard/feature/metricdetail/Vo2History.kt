@@ -5,6 +5,7 @@ package io.github.saltboard.feature.metricdetail
 
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
+import io.github.saltboard.core.metric.Vo2Blocks
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.metric.Vo2Trend
 import io.github.saltboard.core.metric.Vo2Year
@@ -29,26 +30,16 @@ data class Vo2Earlier(
  */
 internal object Vo2History {
     /** Blocks one "Show earlier" reads at most: 13 × 28 = 364 days, one request each. */
-    const val STEP_BLOCKS = 13
-
-    /** "Show earlier" ends with the block of this day, so an empty search has an end. */
-    val OLDEST: LocalDate = LocalDate.of(2012, 1, 1)
+    const val STEP_BLOCKS = Vo2Blocks.YEAR_BLOCKS
 
     private val blockDays = DetailMetric.Vo2Max.source.chunkDays.toLong()
 
     /** Days of one "Show earlier"; so many without an estimate say how far back was searched. */
-    private val stepDays = STEP_BLOCKS * blockDays
-
-    /** The first day of the oldest block that the All range of [date] loads by itself. */
-    fun usualStart(date: LocalDate, today: LocalDate): LocalDate = MetricDetailMath.chunks(
-        MetricDetailMath.fetchWindow(date, DetailRange.All, DetailMetric.Vo2Max),
-        DetailMetric.Vo2Max.source.chunkDays,
-        today,
-    ).last().start
+    private val stepDays = Vo2Blocks.EMPTY_YEAR_DAYS
 
     /** The first day of the oldest block read for [state]'s day; always the first of a block. */
     fun readFrom(state: MetricDetailUiState): LocalDate {
-        val usual = usualStart(state.date, state.today)
+        val usual = Vo2Blocks.usualStart(state.date)
         return minOf(usual, state.vo2Earlier.readFrom ?: usual)
     }
 
@@ -57,28 +48,23 @@ internal object Vo2History {
         MetricDetailMath.chunks(days, blockDays.toInt(), state.today)
             .all { it.start in state.readBlocks }
 
-    /** True while there are days before the read ones, down to [OLDEST]. */
-    fun canSearchEarlier(state: MetricDetailUiState): Boolean = readFrom(state).isAfter(OLDEST)
+    /** True while there are days before the read ones, down to [Vo2Blocks.OLDEST]. */
+    fun canSearchEarlier(state: MetricDetailUiState): Boolean =
+        readFrom(state).isAfter(Vo2Blocks.OLDEST)
 
     /**
      * The blocks the next "Show earlier" reads, newest first: the [STEP_BLOCKS] before the oldest
-     * read day, none that ends before [OLDEST]. A block between them and the usual history of today
-     * that was left out (a day change stops a history load) comes first, so no hole stays.
+     * read day, none that ends before [Vo2Blocks.OLDEST]. A block between them and the usual
+     * history of today that was left out (a day change stops a history load) comes first, so no
+     * hole stays.
      */
     fun nextBlocks(state: MetricDetailUiState): List<DateRange> {
         val from = readFrom(state)
-        val newest = maxOf(from, usualStart(state.today, state.today))
-        return blocksBetween(from.minusDays(stepDays), newest)
-            .filter { it.start !in state.readBlocks && !it.endInclusive.isBefore(OLDEST) }
+        val newest = maxOf(from, Vo2Blocks.usualStart(state.today))
+        return Vo2Blocks.between(from.minusDays(stepDays), newest)
+            .filter { it.start !in state.readBlocks && !it.endInclusive.isBefore(Vo2Blocks.OLDEST) }
             .take(STEP_BLOCKS)
     }
-
-    /** The blocks before [day] back to [oldest], newest first; empty when [oldest] is not older. */
-    fun blocksBetween(oldest: LocalDate, day: LocalDate): List<DateRange> =
-        generateSequence(day.minusDays(blockDays)) { it.minusDays(blockDays) }
-            .takeWhile { !it.isBefore(oldest) }
-            .map { DateRange(it, it.plusDays(blockDays - 1)) }
-            .toList()
 
     /** The oldest loaded estimate of the shown sport up to the shown day. */
     fun firstEstimate(state: MetricDetailUiState): LocalDate? =

@@ -7,6 +7,7 @@
     <string name="nav_today">Hoy</string>
     <string name="nav_trends">Tendencias</string>
     <string name="nav_activities">Actividades</string>
+    <string name="nav_me">Yo</string>
     <string name="activities_title">Actividades</string>
 
     <string name="action_back">Atrás</string>

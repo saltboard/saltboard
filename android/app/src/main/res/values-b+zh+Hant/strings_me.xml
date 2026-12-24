@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Chinese, Traditional (zh-Hant; Taiwan usage, also Hong Kong and Macau). Translated with AI (rules: docs/ux-i18n.md).
+     The Me tab and the list of all metrics. Keep placeholders (%1$s, %2$s…) exactly as in values/. -->
+<resources>
+    <string name="me_since_month">自%1$s起</string>
+    <string name="me_since_day">自%1$s起</string>
+    <string name="me_vo2_running">最大攝氧量，跑步</string>
+    <string name="me_vo2_cycling">最大攝氧量，騎乘</string>
+    <string name="me_vo2_estimate">體能估算，%1$s</string>
+    <string name="me_vo2_dots">圓點是估算值</string>
+    <string name="me_vo2_dots_and_lines">圓點是估算值，橫線是每年典型值</string>
+    <string name="me_steps_a_day">/天</string>
+    <string name="me_course">從 %2$s的 %1$s 到 %4$s的 %3$s</string>
+    <plurals name="me_average_days">
+        <item quantity="other">%1$s 天的平均值</item>
+    </plurals>
+    <plurals name="me_average_full_days">
+        <item quantity="other">%1$s 個完整日的平均值</item>
+    </plurals>
+    <plurals name="me_average_nights">
+        <item quantity="other">%1$s 晚的平均值</item>
+    </plurals>
+    <string name="me_learning_title">手錶還在認識你</string>
+    <string name="me_learning_usual">高於或低於平時</string>
+    <string name="me_learning_usual_days">正在了解你的平時水準，%1$s/%2$s 天</string>
+    <string name="me_learning_hrv">HRV 狀態</string>
+    <string name="me_learning_hrv_nights">大約三週的夜間資料後出現，目前 %1$s/%2$s</string>
+    <string name="me_learning_vo2_text">在戶外跑步或快走幾次並測量心率之後出現（需手錶支援）</string>
+    <string name="me_learning_age_text">Garmin 累積足夠多週的資料後出現（需手錶支援）</string>
+    <string name="me_all_metrics">所有指標</string>
+    <string name="me_all_metrics_detail">每個數值及其歷史</string>
+    <string name="topic_activity">活動</string>
+    <string name="topic_heart">心臟</string>
+    <string name="topic_energy">能量</string>
+    <string name="topic_body">身體</string>
+</resources>

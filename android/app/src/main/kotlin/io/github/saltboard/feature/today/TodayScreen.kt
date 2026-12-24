@@ -4,7 +4,6 @@
 package io.github.saltboard.feature.today
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -41,6 +40,7 @@ import io.github.saltboard.core.ui.TrackPosition
 import io.github.saltboard.core.ui.VisibilityEffect
 import io.github.saltboard.core.ui.components.BarPeriod
 import io.github.saltboard.core.ui.components.BarPeriodActions
+import io.github.saltboard.core.ui.components.CARD_LIST_GAP
 import io.github.saltboard.core.ui.components.CountUp
 import io.github.saltboard.core.ui.components.DataSourceLine
 import io.github.saltboard.core.ui.components.RefreshMessages
@@ -50,6 +50,7 @@ import io.github.saltboard.core.ui.components.SaltboardPeriodPager
 import io.github.saltboard.core.ui.components.SaltboardPullToRefreshBox
 import io.github.saltboard.core.ui.components.SaltboardRefreshBar
 import io.github.saltboard.core.ui.components.announcePolitely
+import io.github.saltboard.core.ui.components.cardListPadding
 import io.github.saltboard.core.ui.components.dayBarLabels
 import io.github.saltboard.core.ui.components.loadingCard
 import io.github.saltboard.core.ui.components.rememberTopBarScroll
@@ -58,10 +59,8 @@ import io.github.saltboard.core.ui.rememberPageListState
 import io.github.saltboard.core.ui.rememberPagedScrollMemory
 import io.github.saltboard.core.ui.rememberSourceStatus
 import io.github.saltboard.core.ui.session.SessionNotices
-import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
 import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
-import io.github.saltboard.core.ui.translucent.withTranslucentChrome
 import io.github.saltboard.di.saltboardViewModel
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -79,7 +78,7 @@ private const val VISIBLE_REFRESH_MILLIS = 10 * 60_000L
  * no data, an inline Retry when they failed (android/docs/architecture.md section 3).
  *
  * The same screen is the pushed Day screen of the Month calendar: [initialDate] is the day, [onBack] shows a
- * back arrow and no settings (the nav bar is hidden there). [reselectSignal] changes when the Today tab is tapped
+ * back arrow (the nav bar is hidden there). [reselectSignal] changes when the Today tab is tapped
  * again: it jumps to today, or scrolls to the top when already there.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -89,7 +88,6 @@ fun TodayScreen(
     onOpenJoined: (Long) -> Unit,
     onShareActivity: (Long) -> Unit,
     onOpenDayActivities: (LocalDate) -> Unit,
-    onOpenSettings: () -> Unit,
     initialDate: LocalDate? = null,
     onBack: (() -> Unit)? = null,
     reselectSignal: Int = 0,
@@ -104,7 +102,6 @@ fun TodayScreen(
             clock = it.clock,
             prefetcher = it.prefetcher,
             compute = it.dispatchers.compute,
-            showWeight = it.preferences.showWeight,
         )
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -168,7 +165,6 @@ fun TodayScreen(
                     ),
                 ),
                 onBack = onBack,
-                onSettings = if (onBack == null) onOpenSettings else null,
                 scroll = topBarScroll,
             )
         },
@@ -389,8 +385,8 @@ private fun TodayLoading(isToday: Boolean, onRefresh: () -> Unit) {
     val label = stringResource(if (isToday) R.string.today_loading else R.string.today_loading_day)
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = dayListPadding(),
-        verticalArrangement = Arrangement.spacedBy(DAY_CARD_GAP),
+        contentPadding = cardListPadding(),
+        verticalArrangement = Arrangement.spacedBy(CARD_LIST_GAP),
     ) {
         item(key = "source") { DataSourceLine(status = null, onRefresh) }
         item(key = "skeleton") { TodaySkeleton(isToday, Modifier.loadingCard(label)) }
@@ -408,21 +404,3 @@ internal fun daySourceStatus(state: TodayUiState, dayState: DayDataState): Sourc
         state.offline,
         refreshing = state.content.isRefreshing,
     ).takeUnless { dayState.isUnreachable }
-
-/**
- * Content padding of the day list. Shared by [DayCards] and [TodayLoading] so the skeleton and the
- * loaded cards start at the same height.
- */
-@Composable
-internal fun dayListPadding(): PaddingValues = PaddingValues(
-    start = SaltboardSpacing.gutter,
-    end = SaltboardSpacing.gutter,
-    top = DAY_LIST_TOP,
-    bottom = SaltboardSpacing.l,
-).withTranslucentChrome()
-
-/**
- * Space between the top bar and the attribution line: the wavy refresh bar runs in it and never
- * covers the age of the data (Trends: the list's own padding).
- */
-private val DAY_LIST_TOP = SaltboardSpacing.m

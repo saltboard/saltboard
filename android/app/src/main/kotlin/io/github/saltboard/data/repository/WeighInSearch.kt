@@ -133,7 +133,7 @@ class WeighInSearch(private val repository: GarminRepository) {
          * The last day the search covers for [day]: the day before the 28-day bucket that holds
          * it. The weight request of the day ([GarminRepository.weightHistory]) reads that bucket
          * up to the day, and its `previousDateWeight` the ~31 days before it, so the search only
-         * has to look further back. Today's Weight card and the Weight detail both search from
+         * has to look further back. Me's weight row and the Weight detail both search from
          * here for the shown day, so they ask for the same blocks.
          */
         fun endBefore(day: LocalDate): LocalDate {

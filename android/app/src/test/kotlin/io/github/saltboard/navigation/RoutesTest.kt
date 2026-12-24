@@ -45,6 +45,8 @@ class RoutesTest {
         assertEquals(TodayRoute, roundTrip(TodayRoute.serializer(), TodayRoute))
         assertEquals(TrendsRoute, roundTrip(TrendsRoute.serializer(), TrendsRoute))
         assertEquals(ActivitiesRoute, roundTrip(ActivitiesRoute.serializer(), ActivitiesRoute))
+        assertEquals(MeRoute, roundTrip(MeRoute.serializer(), MeRoute))
+        assertEquals(AllMetricsRoute, roundTrip(AllMetricsRoute.serializer(), AllMetricsRoute))
         assertEquals(SettingsRoute, roundTrip(SettingsRoute.serializer(), SettingsRoute))
         assertEquals(LicensesRoute, roundTrip(LicensesRoute.serializer(), LicensesRoute))
         assertEquals(LanguageRoute, roundTrip(LanguageRoute.serializer(), LanguageRoute))
@@ -59,7 +61,7 @@ class RoutesTest {
     fun navigationBarHasTheProductDestinations() {
         val bar = TopLevelDestination.entries
         assertEquals(
-            listOf(TodayRoute, TrendsRoute, ActivitiesRoute),
+            listOf(TodayRoute, TrendsRoute, ActivitiesRoute, MeRoute),
             bar.map {
                 it.route
             },

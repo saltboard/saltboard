@@ -18,6 +18,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.DetailMetric
+import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.haptics.SaltboardHaptic
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -25,7 +26,6 @@ import io.github.saltboard.testing.FakeAppLanguage
 import io.github.saltboard.testing.assertReadsOnly
 import io.github.saltboard.testing.exposedTexts
 import io.github.saltboard.testing.talkBackText
-import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import org.junit.After
@@ -384,28 +384,23 @@ class TodayCardsTalkBackTest {
         assertEquals(listOf("open 7", "share 7"), did)
     }
 
-    /** An earlier weigh-in is dated, with the month spelled out for TalkBack (#107). */
     @Test
-    fun theQuietRowsSayWhenTheirValueIsFrom() {
-        val today = LocalDate.of(2026, 12, 12)
-        val earlier = WeightModel(79.6, 21.0, LocalDate.of(2026, 12, 3), earlier = true)
+    fun theQuietRowsAreReadOnceWithTheirUnitsInWords() {
         val rows = show {
             Column {
                 Spo2Row(Spo2Model(96, 91), onOpen = { opened += it })
-                WeightRow(earlier, today, onOpen = { opened += it })
-                WeightRow(WeightModel(79.6, null, today), today, onOpen = { opened += it })
+                NewVo2Row(NewVo2Model(48, Vo2Sport.Running), onOpen = { opened += it })
             }
         }
         assertEquals(
             listOf(
                 "Blood oxygen (SpO2), 96 percent, lowest 91%",
-                "Weight, 79.6 kilograms, Last weigh-in 3 December, Body fat 21.0%",
-                "Weight, 79.6 kilograms",
+                "New VO2max estimate, 48 millilitres per kilogram per minute, Running",
             ),
             rows.map { it.talkBackText() },
         )
         rows.forEach { it.click() }
-        assertEquals(listOf(DetailMetric.Spo2, DetailMetric.Weight, DetailMetric.Weight), opened)
+        assertEquals(listOf(DetailMetric.Spo2, DetailMetric.Vo2Max), opened)
     }
 
     /** Shows [content] and returns its tap targets, top to bottom. */

@@ -70,7 +70,7 @@ data class FitnessAgeTile(
     val actualAge: Int?,
     val achievable: Int?,
     /**
-     * The earlier day the value is from, when Garmin has none for the shown day (Today,
+     * The earlier day the value is from, when Garmin has none for the shown day (Me,
      * [FitnessMath.AGE_LOOK_BACK_DAYS]): the tile is muted and dated, so it never reads as that
      * day's. Null for the shown day's own value.
      */
@@ -124,8 +124,8 @@ object FitnessMath {
     const val LAST_CHANGE_DAYS = 365
 
     /**
-     * Days before the shown day that Today looks back for a fitness age when Garmin has none for
-     * the day (`fitnessage` answers one day per request): newest first, stopping at the first
+     * Days before today that Me looks back for a fitness age when Garmin has none for the day
+     * (`fitnessage` answers one day per request): newest first, stopping at the first
      * value, so it costs at most this many requests, each once (a settled day is cached for good,
      * a day without a value too).
      */
@@ -221,18 +221,14 @@ object FitnessMath {
     }
 
     /**
-     * The Fitness card for [date]; null when both tiles are missing (the card hides). [age] is
-     * Garmin's fitness age of [ageDate]: the day itself, or an earlier day when it has none.
+     * The Fitness card for [date] with Garmin's fitness [age] of that day; null when both tiles are
+     * missing (the card hides).
      */
-    fun card(
-        estimates: List<Vo2Estimate>,
-        age: FitnessAge?,
-        date: LocalDate,
-        ageDate: LocalDate = date,
-    ): FitnessCardModel? = FitnessCardModel(
-        vo2Tile(estimates, date),
-        fitnessAgeTile(age, from = ageDate.takeIf { it.isBefore(date) }),
-    ).takeUnless { it.isEmpty }
+    fun card(estimates: List<Vo2Estimate>, age: FitnessAge?, date: LocalDate): FitnessCardModel? =
+        FitnessCardModel(
+            vo2Tile(estimates, date),
+            fitnessAgeTile(age),
+        ).takeUnless { it.isEmpty }
 
     /**
      * Dates of the weekly fitness-age samples of [window], newest first: its last day, then every Sunday back to

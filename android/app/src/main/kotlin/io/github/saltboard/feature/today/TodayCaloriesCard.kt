@@ -43,11 +43,14 @@ import io.github.saltboard.core.ui.components.WholeWordsText
 import io.github.saltboard.core.ui.components.WidePart
 import io.github.saltboard.core.ui.components.numberWithUnit
 import io.github.saltboard.core.ui.components.viewTrendClickable
+import io.github.saltboard.core.ui.loadingText
+import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.Topic
 import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.theme.tabularNumbers
+import io.github.saltboard.core.ui.withSentence
 
 /**
  * The day's calories, one low neutral card (docs/ux-home.md section 5.4): the total, and at its side

@@ -65,6 +65,7 @@
     <string name="hint_offline_body_day">Les chiffres de ce jour se chargeront dès que vous serez en ligne. Rien sur ce téléphone pour l’instant.</string>
     <string name="hint_offline_body_week">Les chiffres de cette semaine se chargeront dès que vous serez en ligne. Rien sur ce téléphone pour l’instant.</string>
     <string name="hint_offline_body_month">Les chiffres de ce mois se chargeront dès que vous serez en ligne. Rien sur ce téléphone pour l’instant.</string>
+    <string name="hint_offline_body_me">Vos chiffres se chargeront dès que vous serez en ligne.</string>
     <string name="hint_failed_title">Impossible de joindre Garmin</string>
     <string name="hint_failed_body">Garmin n’a pas répondu. Vos données y sont en sécurité ; réessayez dans un instant.</string>
     <string name="hint_rate_limited_title">Garmin a besoin d’une pause</string>
@@ -145,7 +146,7 @@
     <string name="today_latest_activity">Dernière activité</string>
     <string name="today_weight_title">Poids</string>
     <string name="today_weight_body_fat">Masse grasse %1$s %%</string>
-    <string name="today_weight_latest_at">Dernière pesée à %1$s</string>
+    <string name="today_vo2_new">Nouvelle estimation de VO2 max.</string>
 
     <string name="today_insight_r1">Votre FC au repos a augmenté et votre VFC est sous votre niveau habituel. Votre corps est peut-être sous tension : envisagez une journée tranquille.</string>
     <string name="today_insight_r2">Votre FC au repos est plus élevée que d’habitude depuis quelques jours. La chaleur, une semaine chargée ou le manque de repos peuvent jouer.</string>

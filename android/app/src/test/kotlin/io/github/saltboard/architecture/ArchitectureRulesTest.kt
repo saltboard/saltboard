@@ -228,6 +228,7 @@ class ArchitectureRulesTest {
         assertNull(violation("feature.settings", "data.update.UpdateChecker"))
         assertNull(violation("feature.update", "data.update.UpdateNotice"))
         assertNull(violation("feature.activities", "data.activities.ActivityIndexStore"))
+        assertNull(violation("feature.me", "data.activities.ActivityIndex"))
         assertNull(violation("feature.settings", "data.devlog.DeveloperOptions"))
         assertNull(violation("feature.devoptions", "data.devlog.NetworkLogEntry"))
         assertNull(violation("feature.today", "di.saltboardViewModel"))
@@ -492,6 +493,7 @@ class ArchitectureRulesTest {
             "settings" to listOf("data.update", "data.devlog"),
             "update" to listOf("data.update"),
             "activities" to listOf("data.activities"),
+            "me" to listOf("data.activities"),
             "devoptions" to listOf("data.devlog"),
         )
 

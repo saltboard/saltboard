@@ -18,14 +18,7 @@ import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.GuideNumbers
-import io.github.saltboard.core.ui.LocalUnitSystem
-import io.github.saltboard.core.ui.Measure
 import io.github.saltboard.core.ui.components.SaltboardCard
-import io.github.saltboard.core.ui.spokenDuration
-import io.github.saltboard.core.ui.spokenMeasure
-import io.github.saltboard.core.ui.spokenMinuteCount
-import io.github.saltboard.core.ui.spokenVo2max
-import io.github.saltboard.core.ui.spokenWhole
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import kotlin.math.abs
 
@@ -69,23 +62,6 @@ internal fun AboutCard(metric: DetailMetric) {
 // ---------------------------------------------------------------- per-metric text
 
 @StringRes
-internal fun DetailMetric.titleRes(): Int = when (this) {
-    DetailMetric.HeartRate -> R.string.metric_title_heart_rate
-    DetailMetric.Hrv -> R.string.metric_title_hrv
-    DetailMetric.BodyBattery -> R.string.metric_body_battery
-    DetailMetric.Stress -> R.string.metric_stress
-    DetailMetric.Spo2 -> R.string.metric_title_spo2
-    DetailMetric.Sleep -> R.string.trends_sleep_title
-    DetailMetric.Steps -> R.string.metric_steps
-    DetailMetric.Intensity -> R.string.metric_intensity_minutes
-    DetailMetric.ActiveKcal -> R.string.metric_active_kcal
-    DetailMetric.Distance -> R.string.metric_distance
-    DetailMetric.Weight -> R.string.trends_weight_title
-    DetailMetric.Vo2Max -> R.string.fitness_vo2max
-    DetailMetric.FitnessAge -> R.string.fitness_age
-}
-
-@StringRes
 private fun DetailMetric.aboutRes(): Int = when (this) {
     DetailMetric.HeartRate -> R.string.metric_about_heart_rate
     DetailMetric.Hrv -> R.string.metric_about_hrv
@@ -127,68 +103,6 @@ private fun aboutText(metric: DetailMetric): String {
 
 /** Top of Garmin's 0–100 scales (Body Battery, stress). */
 private const val SCALE_MAX = 100
-
-@Composable
-internal fun unitOf(metric: DetailMetric): String? = when (metric) {
-    DetailMetric.HeartRate -> stringResource(R.string.unit_bpm)
-    DetailMetric.Hrv -> stringResource(R.string.unit_ms)
-    DetailMetric.Spo2 -> "%"
-    DetailMetric.Intensity -> stringResource(R.string.unit_min)
-    DetailMetric.ActiveKcal -> stringResource(R.string.unit_kcal)
-    DetailMetric.Distance -> LocalUnitSystem.current.distanceUnit.symbol
-    DetailMetric.Weight -> LocalUnitSystem.current.weightUnit.symbol
-    DetailMetric.Vo2Max -> stringResource(R.string.unit_vo2max)
-    DetailMetric.FitnessAge -> stringResource(R.string.fitness_unit_years)
-    else -> null
-}
-
-/**
- * [value] of [metric] for TalkBack (design.md 8): "52 beats per minute", "7 hours 30 minutes",
- * never a symbol, in the grammatical form the shown number needs (docs/ux-i18n.md 4).
- */
-@Composable
-internal fun spokenMetricValue(metric: DetailMetric, value: Double): String =
-    if (metric == DetailMetric.Sleep) {
-        spokenDuration(value * 3600)
-    } else {
-        spokenMetricNumber(metric, formatValue(metric, value))
-    }
-
-/** A shown [number] of [metric] (any but sleep) with its unit in words ([spokenMetricValue]). */
-@Composable
-internal fun spokenMetricNumber(metric: DetailMetric, number: String): String = when (metric) {
-    DetailMetric.HeartRate -> spokenWhole(R.plurals.unit_spoken_bpm, number)
-
-    DetailMetric.Hrv -> spokenWhole(R.plurals.unit_spoken_ms, number)
-
-    DetailMetric.Spo2 -> spokenWhole(R.plurals.unit_spoken_percent, number)
-
-    DetailMetric.Intensity -> spokenMinuteCount(number)
-
-    DetailMetric.ActiveKcal -> spokenWhole(R.plurals.unit_spoken_kcal, number)
-
-    DetailMetric.Distance ->
-        spokenMeasure(Measure(number, LocalUnitSystem.current.distanceUnit))
-
-    DetailMetric.Weight -> spokenMeasure(Measure(number, LocalUnitSystem.current.weightUnit))
-
-    DetailMetric.Vo2Max -> spokenVo2max(number)
-
-    DetailMetric.FitnessAge -> spokenWhole(R.plurals.unit_spoken_years, number)
-
-    DetailMetric.BodyBattery, DetailMetric.Stress, DetailMetric.Sleep, DetailMetric.Steps -> number
-}
-
-/** Sleep values are hours -> "7h 32m"; distance and weight 1 decimal; everything else integer. */
-internal fun formatValue(metric: DetailMetric, value: Double): String = when (metric) {
-    DetailMetric.Sleep -> Format.duration(value * 3600)
-
-    DetailMetric.Distance, DetailMetric.Weight, DetailMetric.Vo2Max, DetailMetric.FitnessAge -> Format.decimal(
-        value,
-    )
-
-    else -> Format.integer(value)
-}
 
 internal fun signed(delta: Double, magnitude: String): String = when {
     delta > 0 -> "+$magnitude"

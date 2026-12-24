@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Arabic (ar). Translated with AI (rules: docs/ux-i18n.md).
+     The Me tab and the list of all metrics. Keep placeholders (%1$s, %2$s…) exactly as in values/. -->
+<resources>
+    <string name="me_since_month">منذ %1$s</string>
+    <string name="me_since_day">منذ %1$s</string>
+    <string name="me_vo2_running">&#x200F;VO2max، الجري</string>
+    <string name="me_vo2_cycling">&#x200F;VO2max، ركوب الدراجة</string>
+    <string name="me_vo2_estimate">تقدير للياقة، %1$s</string>
+    <string name="me_vo2_dots">النقاط هي التقديرات</string>
+    <string name="me_vo2_dots_and_lines">النقاط هي التقديرات، والخطوط هي القيمة النموذجية لكل سنة</string>
+    <string name="me_steps_a_day">يوميًا</string>
+    <string name="me_course">من %1$s في %2$s إلى %3$s في %4$s</string>
+    <plurals name="me_average_days">
+        <item quantity="zero">متوسط %1$s يوم</item>
+        <item quantity="one">متوسط يوم واحد</item>
+        <item quantity="two">متوسط يومين</item>
+        <item quantity="few">متوسط %1$s أيام</item>
+        <item quantity="many">متوسط %1$s يومًا</item>
+        <item quantity="other">متوسط %1$s يوم</item>
+    </plurals>
+    <plurals name="me_average_full_days">
+        <item quantity="zero">متوسط %1$s يوم كامل</item>
+        <item quantity="one">متوسط يوم كامل واحد</item>
+        <item quantity="two">متوسط يومين كاملين</item>
+        <item quantity="few">متوسط %1$s أيام كاملة</item>
+        <item quantity="many">متوسط %1$s يومًا كاملًا</item>
+        <item quantity="other">متوسط %1$s يوم كامل</item>
+    </plurals>
+    <plurals name="me_average_nights">
+        <item quantity="zero">متوسط %1$s ليلة</item>
+        <item quantity="one">متوسط ليلة واحدة</item>
+        <item quantity="two">متوسط ليلتين</item>
+        <item quantity="few">متوسط %1$s ليالٍ</item>
+        <item quantity="many">متوسط %1$s ليلة</item>
+        <item quantity="other">متوسط %1$s ليلة</item>
+    </plurals>
+    <string name="me_learning_title">ما زالت ساعتك تتعرّف عليك</string>
+    <string name="me_learning_usual">أعلى أو أقل من المعتاد لديك</string>
+    <string name="me_learning_usual_days">جارٍ التعرّف على المعتاد لديك: %1$s من %2$s يومًا</string>
+    <string name="me_learning_hrv">حالة HRV</string>
+    <string name="me_learning_hrv_nights">بعد نحو ثلاثة أسابيع من الليالي، %1$s من %2$s حتى الآن</string>
+    <string name="me_learning_vo2_text">بعد بضع مرات من الجري أو المشي السريع في الهواء الطلق مع قياس نبض القلب، إذا كانت ساعتك تدعم ذلك</string>
+    <string name="me_learning_age_text">عندما يتوفر لدى Garmin ما يكفي من أسابيعك، إذا كانت ساعتك تدعم ذلك</string>
+    <string name="me_all_metrics">كل المقاييس</string>
+    <string name="me_all_metrics_detail">كل رقم مع سجلّه</string>
+    <string name="topic_activity">النشاط</string>
+    <string name="topic_heart">القلب</string>
+    <string name="topic_energy">الطاقة</string>
+    <string name="topic_body">الجسم</string>
+</resources>

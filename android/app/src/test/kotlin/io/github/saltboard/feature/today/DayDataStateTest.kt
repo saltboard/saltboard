@@ -11,7 +11,6 @@ import io.github.saltboard.data.model.DailySummary
 import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.model.GoalValueV2
 import io.github.saltboard.data.model.MovementV2
-import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.repository.Part
 import java.io.IOException
 import java.time.LocalDate
@@ -322,7 +321,7 @@ class DayDataStateTest {
         heartRate = Part.Loaded(null),
         bodyBattery = Part.Loaded(null),
         activities = Part.Loaded(emptyList()),
-        weighIns = Part.Loaded(WeightHistory(emptyList(), null)),
+        vo2Max = Part.Loaded(emptyList()),
     )
 
     @Test

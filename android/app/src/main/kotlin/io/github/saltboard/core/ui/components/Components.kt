@@ -86,8 +86,8 @@ import io.github.saltboard.data.error.GarminException
 import kotlin.math.roundToInt
 
 /**
- * The build-channel tag shown in the top app bars, on the main screens in the attribution line
- * ([DataSourceLine]) (product.md: a build that is not a stable release always says so): "DEV",
+ * The build-channel tag shown in the top app bars, on the main screens on Me alone
+ * ([SaltboardMainTopBar]) (product.md: a build that is not a stable release always says so): "DEV",
  * "CANARY", "NIGHTLY" or "BETA" from the version name ([BuildChannel.ofApp]); nothing for a stable
  * release. One line at its intrinsic width: it never
  * wraps letter by letter when its row is tight (the row shortens its other parts instead). The
