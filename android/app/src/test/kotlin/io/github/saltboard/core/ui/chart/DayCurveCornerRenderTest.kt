@@ -42,10 +42,10 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The end of a [DayCurve] on a day that is over, at the bottom of a card: its dot and line lie
- * inside the card's outline, which is drawn on its own to compare with. In both directions, at the
- * heights the curve has at 100 and 200 % font, and with the smallest and the largest corners a card
- * can have. Synthetic values.
+ * The end of a [DayCurve] on a day that is over or nearly so, at the bottom of a card: its dot and
+ * line lie inside the card's outline, which is drawn on its own to compare with. In both
+ * directions, at the heights the curve has at 100 and 200 % font, and with the smallest and the
+ * largest corners a card can have. Synthetic values.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -117,18 +117,12 @@ class DayCurveCornerRenderTest {
     private fun Set<Pair<Int, Int>>.atTheEnd(look: Look) =
         filter { (x, _) -> if (look.rtl) x < WIDTH / 2 else x > WIDTH / 2 }
 
-    /** A day that ends at midnight at the [last] level. */
-    private fun assertEndsInsideTheCard(last: Double) = looks.forEach { look ->
+    /** A day whose last points are [end]. */
+    private fun assertEndsInsideTheCard(vararg end: DayPoint) = looks.forEach { look ->
         val card = draw(look) {
             Box(Modifier.fillMaxSize().background(Color.Black, MaterialTheme.shapes.large))
         }.placesOf(Color.Black)
-        val day = curve(
-            look,
-            DayPoint(0.0, 50.0),
-            DayPoint(6.0, 80.0),
-            DayPoint(21.0, 30.0),
-            DayPoint(24.0, last),
-        )
+        val day = curve(look, DayPoint(0.0, 50.0), DayPoint(6.0, 80.0), *end)
         val dot = day.placesOf(colors.ink).atTheEnd(look)
         val line = day.placesOf(colors.line).atTheEnd(look)
         assertTrue("$look: the dot", dot.size > 30 && line.isNotEmpty())
@@ -140,10 +134,22 @@ class DayCurveCornerRenderTest {
     }
 
     @Test
-    fun aLowEndIsInsideTheRoundCorner() = assertEndsInsideTheCard(last = 20.0)
+    fun aLowEndIsInsideTheRoundCorner() =
+        assertEndsInsideTheCard(DayPoint(21.0, 30.0), DayPoint(24.0, 20.0))
 
     @Test
-    fun aHighEndIsInsideTheRoundCorner() = assertEndsInsideTheCard(last = 80.0)
+    fun aHighEndIsInsideTheRoundCorner() =
+        assertEndsInsideTheCard(DayPoint(21.0, 30.0), DayPoint(24.0, 80.0))
+
+    /** Late in the evening the last point is in the corner, too, though the day is still open. */
+    @Test
+    fun aLateEveningIsInsideTheRoundCorner() =
+        assertEndsInsideTheCard(DayPoint(21.0, 30.0), DayPoint(22.5, 20.0))
+
+    /** A low point before a high end needs more room than the end itself. */
+    @Test
+    fun aLowPointBeforeAHighEndIsInsideTheRoundCorner() =
+        assertEndsInsideTheCard(DayPoint(22.5, 20.0), DayPoint(24.0, 60.0))
 
     /** A day that is still open keeps its scale: 15 of 24 hours are at five eighths of the width. */
     @Test

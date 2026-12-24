@@ -12,15 +12,15 @@ import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
 
-/** The hues of [wallpaperScheme] that stand for every wallpaper, in degrees. */
-internal val WALLPAPER_HUES: List<Int> = (0 until 360 step 30).toList()
+/** The hues of [wallpaperScheme] that stand for every wallpaper, in degrees; null for a grey one. */
+internal val WALLPAPER_HUES: List<Int?> = (0 until 360 step 30).toList() + null
 
 /**
- * A scheme as the system derives it from a wallpaper of [hue] in its default style ("tonal spot"):
- * the M3 tones, with the saturation of the primary, secondary and neutral palettes. Roles that no
- * test reads keep M3's baseline.
+ * A scheme as the system derives it from a wallpaper of [hue] (null: a grey one, whose palettes are
+ * all grey) in its default style ("tonal spot"): the M3 tones, with the saturation of the primary,
+ * secondary and neutral palettes. Roles that no test reads keep M3's baseline.
  */
-internal fun wallpaperScheme(hue: Int, dark: Boolean): ColorScheme {
+internal fun wallpaperScheme(hue: Int?, dark: Boolean): ColorScheme {
     fun strong(tone: Int) = lch(tone, 36.0, hue)
     fun quiet(tone: Int) = lch(tone, 16.0, hue)
     fun grey(tone: Int) = lch(tone, 0.0, hue)
@@ -68,10 +68,10 @@ internal fun Color.chroma(): Double = convert(ColorSpaces.CieLab).let {
     hypot(it.green.toDouble(), it.blue.toDouble())
 }
 
-/** The colour of a [tone] (CIE L*), [chroma] and [hue]; white and black have no hue. */
-private fun lch(tone: Int, chroma: Double, hue: Int): Color {
-    val angle = Math.toRadians(hue.toDouble())
-    val reach = if (tone == 100) 0.0 else chroma
+/** The colour of a [tone] (CIE L*), [chroma] and [hue]; white has no hue, and null is a grey. */
+private fun lch(tone: Int, chroma: Double, hue: Int?): Color {
+    val angle = Math.toRadians((hue ?: 0).toDouble())
+    val reach = if (tone == 100 || hue == null) 0.0 else chroma
     return Color(
         tone.toFloat(),
         (reach * cos(angle)).toFloat(),

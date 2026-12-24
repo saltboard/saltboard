@@ -73,7 +73,7 @@ its M3E header), and inset partial sheets.
   | Dynamic, any hue, dark (tones 6 / 90 / 60 / 80 / 20) | 9.0:1 | 7.7:1 | 6.9:1 | 3.7:1 |
 
   WCAG luminance depends only on the tone, and Calm's pill in the wallpaper's `secondary` has the tones of `primary`, so the
-  dynamic rows hold for both color styles; the test runs both in twelve hues, and the M3 baseline (purple) scheme. The frosted fallback is
+  dynamic rows hold for both color styles; the test runs both in twelve hues and in grey, and the M3 baseline (purple) scheme. The frosted fallback is
   denser and passes the same checks. Change `TranslucentMaterial` and the test together.
 - **Accessibility services.** The tab bar is a `selectableGroup` of `Role.Tab` items named by their visible labels, so
   TalkBack, Voice Access and Switch Access find all tabs at any scroll position; it is read after the screen's content.

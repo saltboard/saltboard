@@ -75,7 +75,7 @@ Dynamic color is **off by default** (Settings toggle "Use wallpaper colors", `Ap
 stored choice is kept) and changes the page, bars and buttons in either style, not the cards. Vivid takes the system's scheme as it is.
 In Calm `primary` / `onPrimary` (and `surfaceTint`) are the wallpaper's `secondary` / `onSecondary`: the same family in the same tones
 with less saturation, so the contrasts stay. This rule stands only in `CalmColors.kt` (`LookColors.ofWallpaper`); `CalmButtonsTest` checks it
-for every hue. The app's own schemes below follow M3
+for every hue and for a grey wallpaper. The app's own schemes below follow M3
 tonal roles. Regenerate them with Material Theme Builder from the seed and keep these values unless the builder disagrees by more than one tone.
 The table has Vivid's values; Calm changes only the roles in the second one.
 
@@ -103,8 +103,8 @@ The table has Vivid's values; Calm changes only the roles in the second one.
 Calm's `primary` fills the selected tab, buttons and switches and is the colour of links, so its saturation is about 60 % of a
 strong teal's (CIELAB chroma at most 18; Vivid has 30 and 42, `CalmButtonsTest`). It is told from what is not selected by brightness, not
 by hue: at least 5.4:1 in light and 5.2:1 in dark on every container, and 4.5:1 as text on `secondaryContainer`, too.
-`primaryContainer` (the loading circle) and `inversePrimary` (the action of a snackbar) are the same in both styles: small and
-shown only for a moment.
+`primaryContainer` (the loading circle, the nightly badge) and `inversePrimary` (the action of a snackbar) are the same in both styles: small, and
+mostly shown only for a moment.
 
 The light containers of Calm are as much darker than Vivid's as its page, so an unselected button, a chip or the selected
 tab stands out as clearly in both: `surfaceContainer` 1.10:1 on the page, `surfaceContainerHigh` 1.16:1,
@@ -459,7 +459,7 @@ never for body text.
 | Two tiles side by side | `MetricTilePair`: `MetricTile` or `TopicTile` (a tile with content of its own); the label stands beside the badge while every label of the pair fits there (`CompactLayout.pairForm`) | stable |
 | Goal bar | `GoalBar` (straight) and `WavyGoalBar` (`LinearWavyProgressIndicator`, still) on a track of the same hue | stable / [exp] |
 | Parts of one whole | `SaltboardStackedBar`: 2 dp gaps, each part with its colour, height and fill (plain or striped); `SegmentSwatch` in the legend | custom |
-| Curve of a day | `DayCurve`: 24 hours wide, highest and lowest value marked, a dot at the last sample, dots for the hours to come; it stands at the bottom of a card, and a day that is over is drawn a little narrower, so that the round corner cuts neither line nor dot | custom |
+| Curve of a day | `DayCurve`: 24 hours wide, highest and lowest value marked, a dot at the last sample, dots for the hours to come; it stands at the bottom of a card, and a day that is over is drawn a little narrower, so that the round corner cuts neither the end of the line nor its dot | custom |
 | Quiet row | `QuietRow`: an outlined row on the page's colour with glyph, name, value and small dated text; `QuietLink`: the same row that leads somewhere, with an icon and no value | stable |
 | Dots of a small group | `DotPlot`: one dot per value on an axis, equal ones on each other, one marked by its shape and label; the whole plot is the tap target (the own months of Me) | custom |
 | Bars of a week or month | `PeriodBars`: from zero, one slot per day, the value in its bar, above it or left to the touch, a dashed line for a goal, today as an outline (steps and nights of Trends) | custom |
