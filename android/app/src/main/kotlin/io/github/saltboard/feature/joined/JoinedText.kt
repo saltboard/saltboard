@@ -10,6 +10,7 @@ import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.session.spokenMetric
 import io.github.saltboard.core.ui.spokenDuration
+import io.github.saltboard.core.ui.unbroken
 import java.time.LocalDateTime
 
 /** [value] for screen readers; "Not loaded" while it is not known. */
@@ -34,7 +35,7 @@ private fun notKnown(): String = stringResource(R.string.joined_no_value)
 internal fun cellText(cell: JoinedCell, rowUnit: String?): String = when (cell) {
     is JoinedCell.Value -> {
         val unit = ownUnit(cell.value.metric, rowUnit)
-        listOfNotNull(cell.value.metric.number, unit).joinToString(" ")
+        unbroken(listOfNotNull(cell.value.metric.number, unit).joinToString(" "))
     }
 
     is JoinedCell.Time -> clock(cell.seconds)

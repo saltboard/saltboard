@@ -3,13 +3,21 @@
 
 package io.github.saltboard.feature.activitydetail
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.model.Activity
+import io.github.saltboard.data.model.ActivityLap
 import io.github.saltboard.data.model.ActivityRun
 import io.github.saltboard.data.model.ActivityRuns
 import io.github.saltboard.data.model.ActivitySummary
 import io.github.saltboard.data.model.ActivityType
+import io.github.saltboard.data.repository.JoinedSession
+import io.github.saltboard.feature.joined.JoinedTable
+import io.github.saltboard.feature.joined.JoinedTestSessions
+import io.github.saltboard.feature.joined.joinedUi
 import io.github.saltboard.feature.today.TodayFitTest
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -18,7 +26,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The strong card of the activity detail and the table of the waves in every language, on phones of
+ * The strong card of the activity detail, the table of the waves and the headers of the tables in every language, on phones of
  * 320, 360 and 411 dp and at 100, 130 and 200 % font: no text is cut or broken inside a word.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
@@ -73,6 +81,35 @@ class DetailCardsFitTest(language: String) : TodayFitTest(language) {
                 "wave" to { Hero(surf, selected = 3) },
                 "waves" to { RunsCard(surf.runs!!, Color.Blue, selected = 2) },
             ),
+        )
+    }
+
+    /** Titles and headers with a unit: the table of the laps in both systems, and of joined parts. */
+    @Test
+    fun theHeadersKeepTheirUnits() {
+        val laps = (1..3).map {
+            ActivityLap(it, distanceMeters = 1_000.4, timerSeconds = 240.0 + 9 * it, avgPower = 180)
+        }
+        val tables = listOf("running", "open_water_swimming", "road_biking", "indoor_rowing")
+            .flatMap { type -> UnitSystem.entries.map { type to it } }
+            .associate { (type, units) ->
+                "$type $units" to buildLapsModel(type, ActivityRuns(laps = laps), units)!!
+            }
+        val parts = listOf(JoinedTestSessions.first, JoinedTestSessions.second)
+            .map { JoinedSession(it) }
+        assertWhole(
+            tables.mapValues { (_, model) ->
+                {
+                    Column {
+                        LapsHeading(model)
+                        HeaderRow(model, LocalDensity.current.fontScale > LARGE_FONT)
+                    }
+                }
+            } + UnitSystem.entries.associate { units ->
+                "joined $units" to {
+                    JoinedTable(joinedUi(parts, units))
+                }
+            },
         )
     }
 

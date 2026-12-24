@@ -57,6 +57,7 @@ import io.github.saltboard.core.ui.spokenWhole
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
+import io.github.saltboard.core.ui.unbroken
 import io.github.saltboard.data.model.HrZoneSource
 import kotlin.math.ceil
 import kotlin.math.roundToInt
@@ -171,7 +172,7 @@ private fun ActivityChartCard(chart: ActivityChart, charts: ActivityChartsUi, co
     val pace = metric == ChartMetric.Pace
     val summary = stringResource(
         if (pace) R.string.act_chart_summary_pace else R.string.act_chart_summary,
-        "${valueText(metric, chart.avg)} $symbol",
+        unbroken("${valueText(metric, chart.avg)} $symbol"),
         valueText(metric, chart.min),
         valueText(metric, chart.max),
     )

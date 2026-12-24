@@ -229,8 +229,11 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   so its noisy pace doesn't look as important as a full lap.
 - **Span:** the half-height equals the largest |lap − average| among full laps, rounded up to 15 s/km (or 1 km/h, 2 s/100 m or yd, or 5 s/500 m for rowing).
   There are three gridlines: −span, average and +span (`android/docs/design.md` §5).
-- **Stub laps** (under 50% of the median lap distance) are drawn as a dashed outline, are clipped to the span, never count as "Fastest"
-  and do not set the span.
+- **Stub laps** (under 50% of the median lap distance) are drawn as a dashed outline, never count as "Fastest"
+  and do not set the span. One beyond the span has no bar; its tooltip and its row in the table say its value. A grey bar
+  beyond the span (a slow recovery) ends in a point at the edge.
+- **No fastest among equals:** when all full laps read the same at the shown precision, none has the star, the accent or
+  the word, in the chips, the chart and the table. The same holds for the longest wave.
 - **Color:** bars use the activity color. In the whole-activity scope the fastest bar is at 100% and the others at 55%. In lap scope the
   selected bar is at 100% and the others at 28%. Rest, warm-up, recovery and cool-down use `outlineVariant`, and rest between
   pool intervals is a 2 dp tick on the zero line. The fastest or selected bar gets a direct label ("★ 7:41"). Lap numbers sit under
@@ -246,7 +249,7 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
 
 - Rows are read, not tapped (the chips choose, §2.3); only a pool interval opens its lengths. They are 48 dp or taller. The row starts with a number disc in the activity color, like run rows; the fastest lap's
   disc uses the longest wave's accent, and the row shows "★ Fastest" as text, whole in
-  every language: beside the disc, or under the row's values where the lap column is too narrow for it, and always there in a pool's table. The marked row has the inner tone (`SaltboardTopicColors.inner`). Numbers use `tnum`,
+  every language: beside the disc, or under the row's values where the lap column is too narrow for it, and always there in a pool's table. The marked row has the inner tone (`SaltboardTopicColors.inner`). A unit never parts from its number or its slash (`unbroken`, `unbrokenUnit`). Numbers use `tnum`,
   are right-aligned and use `bodyLarge` (`titleSmall` weight in the selected row). Column headers use `bodyMedium` in `onSurfaceVariant`.
 - **Columns adapt so nothing is shown twice:**
   - Uniform auto laps (every lap except the last has the same distance): **Lap · Pace · vs avg · Avg HR** (the pace per

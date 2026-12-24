@@ -62,7 +62,7 @@ fun PartsLineChart(
     val points = remember(parts) { parts.flatMap { part -> part.x.indices.map { part to it } } }
     val ticks = remember(parts) {
         val values = parts.flatMap { it.y }
-        roundTicks(values.minOrNull() ?: 0.0, values.maxOrNull() ?: 1.0)
+        curveTicks(values.minOrNull() ?: 0.0, values.maxOrNull() ?: 1.0, CurveSpan.HeartRate)
     }
     val style = rememberRefLineStyle()
     val labels = remember(pauses, style) {

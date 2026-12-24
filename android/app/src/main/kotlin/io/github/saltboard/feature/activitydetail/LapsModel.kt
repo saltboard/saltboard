@@ -5,6 +5,7 @@ package io.github.saltboard.feature.activitydetail
 
 import io.github.saltboard.core.metric.PaceLength
 import io.github.saltboard.core.metric.isRowing
+import io.github.saltboard.core.ui.chart.SPAN_TOLERANCE
 import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.model.ActivityLap
@@ -269,13 +270,10 @@ fun buildLapsModel(
     val averageValue = axis.of(averageSpeed, units)
 
     val candidates = raw.filter { it.role.isWork && !isStub(it) && it.speed != null }
-    val fastestIndex = if (candidates.size >=
-        2
-    ) {
-        candidates.maxByOrNull { it.speed!! }?.index
-    } else {
-        null
-    }
+    // Laps that all read the same have no fastest one, whatever the hidden decimals say.
+    val read = candidates.mapNotNull { r -> axis.of(r.speed, units)?.let { axisText(axis, it) } }
+    val fastestIndex = candidates.takeIf { read.distinct().size > 1 }
+        ?.maxByOrNull { it.speed!! }?.index
 
     val selectableAll = !pool && !workout
     var number = 0
@@ -442,7 +440,11 @@ data class LapBar(
 )
 
 /** The diverging bar chart: bars around the average [average] (axis unit), half-height [span]. */
-data class LapChartModel(val bars: List<LapBar>, val average: Double, val span: Double)
+data class LapChartModel(val bars: List<LapBar>, val average: Double, val span: Double) {
+    /** Whether [bar] leaves the axis: a stub, or a step that is no work. */
+    fun leavesAxis(bar: LapBar): Boolean =
+        bar.delta != null && abs(bar.delta) > span + SPAN_TOLERANCE
+}
 
 /**
  * Chart of [model] (docs/ux-activity-extras.md 2.4): bars go up for faster than the average and down for slower;

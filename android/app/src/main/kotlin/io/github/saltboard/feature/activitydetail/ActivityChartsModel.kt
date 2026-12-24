@@ -3,7 +3,8 @@
 
 package io.github.saltboard.feature.activitydetail
 
-import io.github.saltboard.core.ui.chart.roundTicks
+import io.github.saltboard.core.ui.chart.CurveSpan
+import io.github.saltboard.core.ui.chart.curveTicks
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.model.ActivityDetails
 import io.github.saltboard.data.model.ActivityStreams
@@ -19,21 +20,21 @@ import kotlin.math.floor
  */
 
 /** What a chart shows. */
-enum class ChartMetric {
+enum class ChartMetric(val span: CurveSpan) {
     /** Minutes per km or mile; faster is higher (the Y axis is inverted). */
-    Pace,
+    Pace(CurveSpan.Pace),
 
     /** km/h or mph. */
-    Speed,
+    Speed(CurveSpan.Speed),
 
     /** m or ft above sea level. */
-    Elevation,
+    Elevation(CurveSpan.Elevation),
 
     /** bpm. */
-    HeartRate,
+    HeartRate(CurveSpan.HeartRate),
 
     /** Steps per minute on foot, rpm on a bike. */
-    Cadence,
+    Cadence(CurveSpan.Cadence),
 }
 
 /** The X axis of every chart of an activity. */
@@ -343,7 +344,8 @@ object ActivityCharts {
         return if (metric == ChartMetric.Pace) {
             val lo = percentile(values, PACE_LOW_PERCENTILE)
             val hi = percentile(values, PACE_HIGH_PERCENTILE)
-            val ticks = paceTicks(lo, hi)
+            val shown = metric.span.around(lo, hi)
+            val ticks = paceTicks(shown.start, shown.endInclusive)
             val clamped = values.map { it.coerceIn(ticks.first(), ticks.last()) }
             // Average pace = pace of the average speed, not the average of paces.
             val avg = 1.0 / values.map { 1.0 / it }.average()
@@ -366,7 +368,7 @@ object ActivityCharts {
                 avg = values.average(),
                 max = values.max(),
                 expanded = expanded,
-                yTicks = roundTicks(values.min(), values.max()),
+                yTicks = curveTicks(values.min(), values.max(), metric.span),
                 gapThreshold = gap,
             )
         }

@@ -51,7 +51,7 @@ data class SyntheticActivity(
         averageHR = 138.0.takeIf { heartRate },
         maxHR = ACTIVITY_MAX_HR.toDouble().takeIf { heartRate },
         averageSpeed = distanceMeters?.let { it / durationSeconds },
-        maxSpeed = distanceMeters?.let { 1.6 * it / durationSeconds },
+        maxSpeed = distanceMeters?.let { maxOf(1.6 * it / durationSeconds, type.boatSpeed) },
         elevationGain = distanceMeters?.let { 40.0 },
         elevationLoss = distanceMeters?.let { 38.0 },
         aerobicTrainingEffect = 3.1,
@@ -115,6 +115,8 @@ enum class SyntheticActivityKind(
     val parentTypeId: Int? = null,
     /** Meters per stroke, for swims. */
     val strokeMeters: Double? = null,
+    /** The top speed (m/s) between the waves, on the boat, above that of every wave of its file. */
+    val boatSpeed: Double = 0.0,
 ) {
     Running("running", 1, "Morning run", "fit_run_laps_synthetic.zip"),
     Walking("walking", 9, "Evening walk", "fit_walk_laps_synthetic.zip"),
@@ -124,6 +126,7 @@ enum class SyntheticActivityKind(
         "Wakesurf",
         "fit_wakesurf_synthetic.zip",
         parentTypeId = 228,
+        boatSpeed = 8.6,
     ),
     LapSwimming(
         "lap_swimming",

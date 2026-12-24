@@ -24,6 +24,7 @@ import io.github.saltboard.R
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.components.SaltboardCard
+import io.github.saltboard.core.ui.components.WholeWordsText
 import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.session.PartLabel
 import io.github.saltboard.core.ui.session.PartSwatch
@@ -32,6 +33,7 @@ import io.github.saltboard.core.ui.spokenDuration
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
+import io.github.saltboard.core.ui.unbroken
 import io.github.saltboard.core.ui.windowWidthDp
 
 /** Effective widths (dp) of the table's label column and of a value like "1:24:17". */
@@ -107,10 +109,10 @@ private fun HeaderRow(parts: Int) {
 @Composable
 private fun WideRow(row: JoinedRow, modifier: Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        Text(
+        WholeWordsText(
             rowLabel(row),
+            MaterialTheme.typography.bodyMedium,
             Modifier.weight(LABEL_DP),
-            style = MaterialTheme.typography.bodyMedium,
         )
         row.cells.forEach { Number(it, row.unit, Modifier.weight(VALUE_DP)) }
         Number(row.whole, row.unit, Modifier.weight(VALUE_DP), bold = true)
@@ -120,7 +122,7 @@ private fun WideRow(row: JoinedRow, modifier: Modifier) {
 @Composable
 private fun StackedRow(row: JoinedRow, modifier: Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs)) {
-        Text(rowLabel(row), style = MaterialTheme.typography.titleSmall)
+        WholeWordsText(rowLabel(row), MaterialTheme.typography.titleSmall)
         row.cells.forEachIndexed { i, cell ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PartLabel(i, Modifier.weight(1f))
@@ -157,7 +159,7 @@ private fun Number(
 /** "Max speed, km/h"; the label alone for a count or a time. */
 @Composable
 private fun rowLabel(row: JoinedRow): String =
-    listOfNotNull(stringResource(row.label), row.unit).joinToString(", ")
+    listOfNotNull(stringResource(row.label), row.unit?.let(::unbroken)).joinToString(", ")
 
 /** "Max speed, Part 1: 21.7 kilometers per hour, Part 2: …, Whole: …". */
 @Composable

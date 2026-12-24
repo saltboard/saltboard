@@ -26,8 +26,9 @@ import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.Measure
+import io.github.saltboard.core.ui.chart.CurveSpan
 import io.github.saltboard.core.ui.chart.SaltboardLineChart
-import io.github.saltboard.core.ui.chart.roundTicks
+import io.github.saltboard.core.ui.chart.curveTicks
 import io.github.saltboard.core.ui.components.ChartSkeleton
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.SkeletonText
@@ -225,7 +226,9 @@ private fun HeartRateCard(
             y = series.y,
             height = SaltboardSizes.chartOnDetail,
             xLabels = timeAxisLabels(series.x.maxOrNull() ?: 0.0),
-            yTicks = remember(series) { roundTicks(series.y.min(), series.y.max()) },
+            yTicks = remember(series) {
+                curveTicks(series.y.min(), series.y.max(), CurveSpan.HeartRate)
+            },
             // Dim only the line, not the axis labels (contrast).
             color = if (dimmed) color.copy(alpha = 0.6f) else color,
             areaFill = true,
@@ -253,7 +256,9 @@ private fun SpeedCard(series: ChartSeries, color: Color, runBands: RunBands = Ru
             y = series.y,
             height = SaltboardSizes.chartOnDetail,
             xLabels = timeAxisLabels(series.x.maxOrNull() ?: 0.0),
-            yTicks = remember(series) { roundTicks(series.y.min(), series.y.max()) },
+            yTicks = remember(series) {
+                curveTicks(series.y.min(), series.y.max(), CurveSpan.Speed)
+            },
             color = color,
             unit = units.speedUnit.symbol,
             gapThreshold = series.gapMinutes,

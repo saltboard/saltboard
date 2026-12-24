@@ -28,6 +28,7 @@ import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.core.ui.components.ChoiceLabelFit
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.core.ui.unbrokenUnit
 import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.data.fit.FitRuns
 import io.github.saltboard.navigation.ShortNavBarLabelsRenderTest
@@ -91,7 +92,8 @@ class RowingSplitRenderTest(private val language: String) {
             Bidi.strip(split.text).replace('\u00A0', ' ').endsWith(value.unit),
         )
         assertTrue("$language: $split", split.whole && split.lines == 1)
-        val header = app.getString(R.string.act_col_split_per_meters, Format.integer(500))
+        val header =
+            unbrokenUnit(app.getString(R.string.act_col_split_per_meters, Format.integer(500)))
         val head = texts.single { it.text == header }
         assertTrue("$language: $head", head.whole && head.lines <= 2)
     }
@@ -105,7 +107,8 @@ class RowingSplitRenderTest(private val language: String) {
         show(fontScale = 2f)
         val app = RuntimeEnvironment.getApplication()
         val texts = drawnTexts()
-        val header = app.getString(R.string.act_col_split_per_meters, Format.integer(500))
+        val header =
+            unbrokenUnit(app.getString(R.string.act_col_split_per_meters, Format.integer(500)))
         listOf(app.getString(R.string.act_col_lap), header).forEach { label ->
             // The last one: some languages title the card with the same word, above the table.
             val head = texts.last { it.text == label }

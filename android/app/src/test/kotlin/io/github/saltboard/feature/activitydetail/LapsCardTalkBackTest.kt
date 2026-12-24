@@ -26,6 +26,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import io.github.saltboard.core.ui.AppLocale
+import io.github.saltboard.core.ui.unbrokenUnit
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.fit.FitRuns
 import io.github.saltboard.data.model.ActivityLap
@@ -83,8 +84,11 @@ class LapsCardTalkBackTest {
         assertFalse(texts.toString(), texts.any { "/500" in it })
         // The table's header (drawn, hidden from TalkBack, which reads each row in full): the
         // split, never "Pace", which reads as stroke rate to rowers in some languages.
-        compose.onNodeWithText("Split /500 m", useUnmergedTree = true).assertExists()
-        compose.onNodeWithText("Pace /500 m", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithText(unbrokenUnit("Split /500 m"), useUnmergedTree = true).assertExists()
+        compose.onNodeWithText(
+            unbrokenUnit("Pace /500 m"),
+            useUnmergedTree = true,
+        ).assertDoesNotExist()
     }
 
     /** Open water follows the person's miles: laps in yards, their pace per 100 yards. */
@@ -94,9 +98,9 @@ class LapsCardTalkBackTest {
             ActivityLap(it, distanceMeters = 457.2, timerSeconds = 500.0 + it)
         }
         show("open_water_swimming", ActivityRuns(laps = laps), UnitSystem.Imperial)
-        compose.onNodeWithText("Pace /100 yd", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText(unbrokenUnit("Pace /100 yd"), useUnmergedTree = true).assertExists()
         compose.onNodeWithText("Auto lap every", substring = true, useUnmergedTree = true)
-            .assertTextContains("500 yd", substring = true)
+            .assertTextContains("500\u00A0yd", substring = true)
         val spoken = lapNode("Lap 1,").talkBackText()
         listOf("500 yards", "1:40 per 100 yards").forEach { assertTrue(spoken, it in spoken) }
     }
@@ -125,7 +129,7 @@ class LapsCardTalkBackTest {
             assertTrue("$it: $spoken", it in spoken)
         }
         assertFalse(spoken, "meters" in spoken)
-        listOf("Pool 25 yd", "3 × 100 yd").forEach {
+        listOf("Pool 25\u00A0yd", "3 × 100\u00A0yd").forEach {
             compose.onNodeWithText(it, substring = true, useUnmergedTree = true).assertExists()
         }
     }
@@ -135,7 +139,7 @@ class LapsCardTalkBackTest {
     fun rowingLapsSubtitleIsInMetersInImperial() {
         show("indoor_rowing", "fit_rowing_laps_synthetic.zip", UnitSystem.Imperial)
         compose.onNodeWithText("Auto lap every", substring = true, useUnmergedTree = true)
-            .assertTextContains("500 m", substring = true)
+            .assertTextContains("500\u00A0m", substring = true)
         compose.onNodeWithText("0.31 mi", substring = true, useUnmergedTree = true)
             .assertDoesNotExist()
     }
@@ -290,7 +294,7 @@ class LapsCardTalkBackTest {
         show("running", "fit_run_laps_synthetic.zip", fontScale = 2f)
         // The first two columns keep their header; the wrapped values carry their labels.
         compose.onNodeWithText("Lap", useUnmergedTree = true).assertExists()
-        compose.onNodeWithText("Pace /km", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText(unbrokenUnit("Pace /km"), useUnmergedTree = true).assertExists()
         listOf("vs avg\u00A0\u22120:29\u00A0·", "Avg HR\u00A0147").forEach {
             compose.onNodeWithText(it, useUnmergedTree = true).assertExists()
         }

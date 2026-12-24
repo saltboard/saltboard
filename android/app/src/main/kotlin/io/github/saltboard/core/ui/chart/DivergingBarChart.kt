@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.theme.RectRadii
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
+import kotlin.math.abs
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -85,7 +86,7 @@ data class ChartBackdrop(val x: List<Float>, val y: List<Float>)
 
 /**
  * Bars that grow up and down from a centred zero line (the average), with three gridlines: +[span], zero, -[span]
- * (design.md 5). Bar width follows [DivergingBar.weight]; values are clipped to the span. Labels: [upLabel] and
+ * (design.md 5). Bar width follows [DivergingBar.weight]; a bar that leaves the span ends in a point at its edge. Labels: [upLabel] and
  * [downLabel] at the top and bottom start corners, [topAxis]/[zeroAxis]/[bottomAxis] at the end edge; in RTL
  * the bars run right → left ([PlotSpan]).
  *
@@ -163,8 +164,12 @@ fun SaltboardDivergingBarChart(
     ) {
         val corner = 4.dp.toPx()
         val gap = 2.dp.toPx()
-        val axisWidth = 44.dp.toPx()
-        val labelBand = 18.dp.toPx()
+        val axisTexts = listOf(topAxis, zeroAxis, bottomAxis)
+            .map { measurer.measure(it, label.copy(color = onVariant)) }
+        val axisGap = 4.dp.toPx()
+        // Both grow with the font, so the numbers of the axis are never cut.
+        val axisWidth = maxOf(44.dp.toPx(), axisTexts.maxOf { it.size.width } + 2 * axisGap)
+        val labelBand = maxOf(18.dp.toPx(), axisTexts.first().size.height.toFloat())
         // Laps run from the start edge (right in RTL); the value axis sits at the end edge.
         val xSpan = PlotSpan.of(size.width, axisWidth, layoutDirection == LayoutDirection.Rtl)
         val plot = Rect(xSpan.left, labelBand, xSpan.right, size.height - labelBand)
@@ -238,10 +243,14 @@ fun SaltboardDivergingBarChart(
                 val radius = minOf(corner, w / 2)
                 val topRadius = if (up) radius else 0f
                 val bottomRadius = if (up) 0f else radius
-                val path = corners.roundRectPath(
-                    rect,
-                    RectRadii(topRadius, topRadius, bottomRadius, bottomRadius),
-                )
+                val path = if (abs(value) > span + SPAN_TOLERANCE) {
+                    pointedBar(rect, up, tip = minOf(6.dp.toPx(), rect.height))
+                } else {
+                    corners.roundRectPath(
+                        rect,
+                        RectRadii(topRadius, topRadius, bottomRadius, bottomRadius),
+                    )
+                }
                 when (bar.style) {
                     DivergingBarStyle.Stub -> drawPath(
                         path,
@@ -282,13 +291,11 @@ fun SaltboardDivergingBarChart(
                     } else {
                         (bottom).coerceAtMost(size.height - layout.size.height)
                     }
-                    val tx = (x + (w - layout.size.width) / 2).coerceIn(
-                        plot.left,
-                        (
-                            plot.right -
-                                layout.size.width
-                            ).coerceAtLeast(plot.left),
-                    )
+                    // Clear of the axis, whose numbers stand right beside the plot.
+                    val clear = 8.dp.toPx()
+                    val from = plot.left + if (xSpan.rtl) clear else 0f
+                    val to = plot.right - layout.size.width - if (xSpan.rtl) 0f else clear
+                    val tx = (x + (w - layout.size.width) / 2).coerceIn(from, maxOf(from, to))
                     drawText(layout, topLeft = Offset(tx, ty))
                 }
             }
@@ -305,13 +312,8 @@ fun SaltboardDivergingBarChart(
         )
 
         // Labels: direction words at the start corners, values at the end edge.
-        listOf(
-            topAxis to plot.top,
-            zeroAxis to zeroY,
-            bottomAxis to plot.bottom,
-        ).forEach { (text, ly) ->
-            val layout = measurer.measure(text, label.copy(color = onVariant))
-            val axisX = xSpan.axisLabelX(layout.size.width.toFloat(), 4.dp.toPx())
+        axisTexts.zip(listOf(plot.top, zeroY, plot.bottom)).forEach { (layout, ly) ->
+            val axisX = xSpan.axisLabelX(layout.size.width.toFloat(), axisGap)
             drawText(layout, topLeft = Offset(axisX, ly - layout.size.height / 2f))
         }
         val upLayout = measurer.measure(upLabel, label.copy(color = onVariant))
@@ -352,6 +354,22 @@ fun SaltboardDivergingBarChart(
         }
     }
 }
+
+/** [rect] with a point of [tip] px at its far end: the value lies beyond the axis. */
+private fun pointedBar(rect: Rect, up: Boolean, tip: Float): Path = Path().apply {
+    val base = if (up) rect.bottom else rect.top
+    val end = if (up) rect.top else rect.bottom
+    val shoulder = if (up) end + tip else end - tip
+    moveTo(rect.left, base)
+    lineTo(rect.left, shoulder)
+    lineTo(rect.center.x, end)
+    lineTo(rect.right, shoulder)
+    lineTo(rect.right, base)
+    close()
+}
+
+/** A value this close to the span still lies on it. */
+internal const val SPAN_TOLERANCE = 1e-6
 
 /** How long the tooltip of a tapped bar stays. */
 private const val TAP_TOOLTIP_MILLIS = 2_000L

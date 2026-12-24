@@ -153,6 +153,19 @@ class ScopeTalkBackTest {
         compose.onAllNodes(rows, useUnmergedTree = true).assertCountEquals(100)
     }
 
+    /** Waves that read the same, and a single one, have no longest. */
+    @Test
+    fun equalWavesHaveNoLongest() {
+        fun longest(vararg meters: Double) = buildRunsUi(
+            ActivityRuns(
+                runs = meters.mapIndexed { i, far -> ActivityRun(i + 1, distanceMeters = far) },
+            ),
+        )!!.scopes.filter { it.isLongest }.map { it.number }
+        assertEquals(emptyList<Int>(), longest(300.1, 300.2))
+        assertEquals(emptyList<Int>(), longest(300.0))
+        assertEquals(listOf(2), longest(300.0, 320.0))
+    }
+
     /** The marked row stays in sight: the first ten and that one. */
     @Test
     fun aFoldedTableKeepsTheMarkedRow() {

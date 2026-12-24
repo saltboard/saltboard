@@ -509,8 +509,12 @@ the main screens' top bar and the attribution line, in every language at 320, 36
   Use **lines** for continuous signals or trends (all-day HR, resting HR, HRV, activity HR). Use **range bars** for Body
   Battery high and low. Use a **stacked horizontal bar** for sleep stages and stress proportions. Never use pie charts.
 - **Gridlines:** at most 3 horizontal gridlines, 1 dp, `outlineVariant` at 50%. No vertical gridlines. No chart border.
-- **Axes:** the Y axis sits on the right with 3 to 5 labels at round steps (`roundTicks`: 1, 1.5, 2, 2.5, 3, 4, 5, 6 or 8 times a power of ten). The X axis shows day initials (Week) or 1/8/15/22/29 (Month), or
+- **Axes:** the Y axis sits on the right with 3 to 5 labels at round steps (`roundTicks`: 1, 2, 5, 10, 20, 25, 30, 40, 50 or 60, times a power of ten). The X axis shows day initials (Week) or 1/8/15/22/29 (Month), or
   hour marks 0/6/12/18 (24 h). Labels use `labelSmall` with `tnum`.
+- **Smallest span:** a curve that hardly moves looks calm. The value axis of an activity's curve spans at least 20 bpm
+  (heart rate), 1 min per km or mile (pace), 4 km/h or mph (speed), 30 m or ft (elevation) or 20 per minute (cadence),
+  centred on the data and never below 0 for it (`CurveSpan`, the one place of these numbers). VO2max has its own in
+  `Vo2Trend`.
 - **Color:** data uses the fixed series colors of section 2.1, or its topic's `series` on a card in the new look, at least
   3:1 against the card and never dynamic roles: the default is `seriesSteps`, and non-current
   bars use it at 40% alpha. **Today's or the selected bar is full `seriesSteps`**,

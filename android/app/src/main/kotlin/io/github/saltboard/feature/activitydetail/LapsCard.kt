@@ -26,11 +26,13 @@ import io.github.saltboard.core.ui.chart.DivergingBar
 import io.github.saltboard.core.ui.chart.DivergingBarStyle
 import io.github.saltboard.core.ui.chart.SaltboardDivergingBarChart
 import io.github.saltboard.core.ui.components.SaltboardCard
+import io.github.saltboard.core.ui.components.WholeWordsText
 import io.github.saltboard.core.ui.spokenDuration
 import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.spokenValue
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
+import io.github.saltboard.core.ui.unbroken
 import io.github.saltboard.core.units.UnitSystem
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -73,16 +75,7 @@ fun LapsCard(
             Modifier.padding(vertical = SaltboardSpacing.cardPadding),
             verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
         ) {
-            Column(Modifier.padding(horizontal = SaltboardSpacing.cardPadding)) {
-                LapsTitle(model)
-                lapsSubtitle(model)?.let {
-                    Text(
-                        it,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
+            LapsHeading(model, Modifier.padding(horizontal = SaltboardSpacing.cardPadding))
             if (chart != null) {
                 Column(Modifier.padding(horizontal = SaltboardSpacing.cardPadding)) {
                     LapChart(model, chart, color, selected)
@@ -96,6 +89,21 @@ fun LapsCard(
                 }
             }
             LapTable(model, color, accent, selected)
+        }
+    }
+}
+
+/** "Laps 9" and under it where they come from: "Auto lap every 1 km". */
+@Composable
+internal fun LapsHeading(model: LapsModel, modifier: Modifier = Modifier) {
+    Column(modifier) {
+        LapsTitle(model)
+        lapsSubtitle(model)?.let {
+            WholeWordsText(
+                it,
+                MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -118,7 +126,7 @@ private fun LapsTitle(model: LapsModel) {
             stringResource(
                 R.string.act_intervals_repeat,
                 model.workCount,
-                Bidi.strip(model.distanceText(repeat)),
+                Bidi.strip(unbroken(model.distanceText(repeat))),
             ),
         )
 
@@ -181,7 +189,7 @@ internal val LapsModel.lengthUnits: UnitSystem
 @Composable
 private fun lapsSubtitle(model: LapsModel): String? = when {
     model.columns == LapColumns.Pool -> model.poolLengthMeters?.let {
-        stringResource(R.string.act_laps_pool, model.distanceText(it))
+        stringResource(R.string.act_laps_pool, unbroken(model.distanceText(it)))
     }
 
     model.columns == LapColumns.Workout -> stringResource(R.string.act_laps_workout)
@@ -190,7 +198,7 @@ private fun lapsSubtitle(model: LapsModel): String? = when {
 
     model.autoLapMeters != null -> stringResource(
         R.string.act_laps_auto,
-        model.distanceText(model.autoLapMeters),
+        unbroken(model.distanceText(model.autoLapMeters)),
     )
 
     else -> stringResource(R.string.act_laps_button)
@@ -264,7 +272,8 @@ private fun lapBars(model: LapsModel, chart: LapChartModel, selected: Int?): Lis
         val labelled = if (selected != null) bar.number == selected else bar.isFastest
         DivergingBar(
             weight = bar.weight,
-            value = bar.delta,
+            // A short lap beyond the axis has no bar, only its row in the table.
+            value = bar.delta.takeUnless { bar.isStub && chart.leavesAxis(bar) },
             style = style,
             number = bar.number?.let(Format::integer),
             directLabel = if (labelled &&
@@ -315,7 +324,7 @@ private fun lapChartDescription(model: LapsModel, chart: LapChartModel): String 
                 vsSpoken(axis, f.vsAverage, model.units),
             )
         },
-        slowest?.takeIf { it != fastest }?.let { s ->
+        slowest?.takeIf { fastest != null && it != fastest }?.let { s ->
             val v = axis.of(s.speed, model.units) ?: return@let null
             stringResource(R.string.act_laps_chart_slowest, noun, s.number ?: 0, axisText(axis, v))
         },

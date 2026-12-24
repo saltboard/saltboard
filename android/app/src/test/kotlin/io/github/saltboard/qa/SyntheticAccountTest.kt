@@ -9,6 +9,7 @@ import io.github.saltboard.core.metric.outingOf
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.activities.IndexedActivity
 import io.github.saltboard.data.activities.SportsInUse
+import io.github.saltboard.data.fit.FitRuns
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -226,6 +227,18 @@ class SyntheticAccountTest {
         assertEquals(1_371.6, swims.first().distanceMeters!!, 1e-9)
         assertEquals(swims.first(), account(QaDataSet.YardPoolSwim).activities.first())
         assertTrue(swims.drop(1).all { it.fitFixture == it.type.fitFixture })
+    }
+
+    /** The boat is faster than every wave, as Garmin's top speed is the whole recording's. */
+    @Test
+    fun aSessionIsAtLeastAsFastAsItsWaves() {
+        account(QaDataSet.ThreeWakesurfSessions).activities.take(3).forEach { session ->
+            val file = checkNotNull(javaClass.classLoader)
+                .getResource("fixtures/${session.fitFixture}").readBytes()
+            val waves = FitRuns.fromFit(checkNotNull(FitRuns.fitBytes(file.inputStream())))
+            val top = checkNotNull(session.listItem(zone).maxSpeed)
+            assertTrue("$top, ${waves.maxSpeed}", top >= checkNotNull(waves.maxSpeed))
+        }
     }
 
     /** Two or three wakesurf sessions in a row on the newest day, which the Share screen joins. */

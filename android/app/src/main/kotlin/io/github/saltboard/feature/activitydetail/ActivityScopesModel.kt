@@ -177,11 +177,13 @@ fun buildRunsUi(
 ): RunsUi? {
     if (runs == null || runs.count == 0) return null
     val f = ActivityFormat
-    val longest = runs.longest?.number
-    val rows = runs.runs.map { run ->
+    val distances = runs.runs.map { f.distance(it.distanceMeters, units) }
+    // Waves that all read the same, or a single one, have no longest.
+    val longest = runs.longest?.number.takeIf { distances.filterNotNull().distinct().size > 1 }
+    val rows = runs.runs.zip(distances) { run, distance ->
         RunRow(
             number = run.number,
-            distance = f.distance(run.distanceMeters, units),
+            distance = distance,
             durationSeconds = run.durationSeconds?.takeIf { it > 0.0 },
             avgSpeed = f.speed(run.avgSpeed, units),
             maxSpeed = f.speed(run.maxSpeed, units),

@@ -27,13 +27,14 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.components.WholeWordsText
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.core.ui.unbrokenUnit
 
 /** A table cell: text, weight and whether it is the row's main value. */
 internal data class Cell(val text: String, val weight: Float = 1f)
@@ -61,9 +62,15 @@ private fun paceHeaderText(model: LapsModel): String {
         LapAxis.PacePer100yd -> R.string.act_col_pace_per_yards
         else -> model.imperial(R.string.act_col_pace_km, R.string.act_col_pace_mi)
     }
-    return model.axis.per?.let { stringResource(title, Format.integer(it.count)) }
+    val text = model.axis.per?.let { stringResource(title, Format.integer(it.count)) }
         ?: stringResource(title)
+    return unbrokenUnit(text)
 }
+
+/** "km/h" or "mph". */
+@Composable
+private fun speedHeaderText(model: LapsModel): String =
+    unbrokenUnit(stringResource(model.imperial(R.string.act_col_kmh, R.string.act_col_mph)))
 
 @Composable
 internal fun headers(model: LapsModel): List<Cell> = when (model.columns) {
@@ -97,7 +104,7 @@ internal fun headers(model: LapsModel): List<Cell> = when (model.columns) {
         Cell(stringResource(R.string.act_col_lap), 0.8f),
         Cell(stringResource(R.string.act_col_dist)),
         Cell(stringResource(R.string.act_col_time)),
-        Cell(stringResource(model.imperial(R.string.act_col_kmh, R.string.act_col_mph))),
+        Cell(speedHeaderText(model)),
         if (model.hasPower) Cell(stringResource(R.string.act_col_avg_w)) else null,
     )
 
@@ -131,15 +138,11 @@ internal fun headers(model: LapsModel): List<Cell> = when (model.columns) {
         Cell(stringResource(R.string.act_col_dist)),
         Cell(stringResource(R.string.act_col_time)),
         Cell(
-            stringResource(
-                if (model.axis ==
-                    LapAxis.Speed
-                ) {
-                    model.imperial(R.string.act_col_kmh, R.string.act_col_mph)
-                } else {
-                    R.string.act_col_pace
-                },
-            ),
+            if (model.axis == LapAxis.Speed) {
+                speedHeaderText(model)
+            } else {
+                stringResource(R.string.act_col_pace)
+            },
         ),
     )
 }
@@ -148,7 +151,7 @@ internal fun headers(model: LapsModel): List<Cell> = when (model.columns) {
 internal fun LapTable(model: LapsModel, color: Color, accent: Color, selected: Int?) {
     var showAll by rememberSaveable { mutableStateOf(false) }
     var expanded by rememberSaveable { mutableStateOf<Int?>(null) }
-    val large = LocalDensity.current.fontScale > 1.3f
+    val large = LocalDensity.current.fontScale > LARGE_FONT
     val head = headers(model)
     val poolLeading = poolLeadingWidth(model)
     val folded = !showAll && model.segments.size > COLLAPSE_ABOVE
@@ -158,9 +161,7 @@ internal fun LapTable(model: LapsModel, color: Color, accent: Color, selected: I
         model.segments
     }
     Column {
-        // At a large font a row shows its first two columns on the first line; the others wrap
-        // under it with their labels (LapRow), so the header names only those two.
-        HeaderRow(if (large) listOf(head[0], head[1].copy(weight = 1f)) else head, model, large)
+        HeaderRow(model, large)
         rows.forEach { seg ->
             when {
                 model.columns == LapColumns.Pool && seg.role == SegmentRole.Rest -> RestDivider(seg)
@@ -204,9 +205,15 @@ internal fun ShowAllButton(count: Int, onClick: () -> Unit) {
 internal fun selectedRowColor(isSelected: Boolean): Color =
     if (isSelected) SaltboardTheme.topics.inner.container else Color.Transparent
 
-/** The column labels [head]; hidden from TalkBack, which reads each row in full. */
+/**
+ * The column labels ([headers]); hidden from TalkBack, which reads each row in full. At a [large] font
+ * a row shows its first two columns on the first line and wraps the others under it with their labels
+ * ([LapRow]), so the header names only those two.
+ */
 @Composable
-private fun HeaderRow(head: List<Cell>, model: LapsModel, large: Boolean) {
+internal fun HeaderRow(model: LapsModel, large: Boolean) {
+    val all = headers(model)
+    val head = if (large) listOf(all[0], all[1].copy(weight = 1f)) else all
     TableRow(
         Modifier
             .padding(horizontal = SaltboardSpacing.cardPadding)
@@ -214,16 +221,14 @@ private fun HeaderRow(head: List<Cell>, model: LapsModel, large: Boolean) {
             .clearAndSetSemantics {},
     ) {
         head.forEachIndexed { i, cell ->
-            Text(
+            // A header wraps ("Split" over "/500 m") rather than lose its unit in a narrow column.
+            WholeWordsText(
                 cell.text,
-                style = MaterialTheme.typography.bodyMedium,
+                MaterialTheme.typography.bodyMedium.copy(
+                    textAlign = if (i == 0) TextAlign.Start else TextAlign.End,
+                ),
+                Modifier.weight(cell.weight),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = if (i == 0) TextAlign.Start else TextAlign.End,
-                // Two lines before an ellipsis: a header wraps ("Split" over "/500 m") rather
-                // than lose its unit in a narrow column. At a large font it wraps as needed.
-                maxLines = if (large) Int.MAX_VALUE else 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(cell.weight),
             )
         }
         if (model.columns == LapColumns.Pool) Box(Modifier.width(LENGTHS_BUTTON))
@@ -249,6 +254,9 @@ internal fun TableRow(modifier: Modifier, content: @Composable RowScope.() -> Un
 internal const val COLLAPSE_ABOVE = 12
 
 private const val COLLAPSED_ROWS = 10
+
+/** Above this font scale a row of the table takes more than one line. */
+internal const val LARGE_FONT = 1.3f
 
 /** The first [rows] of a long table, and the marked one also when it comes later. */
 internal fun <T> foldedRows(rows: List<T>, isMarked: (T) -> Boolean): List<T> =

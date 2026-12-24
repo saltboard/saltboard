@@ -17,6 +17,17 @@ fun unbroken(value: String): String {
     return Bidi.inSentence(held)
 }
 
+/**
+ * [label], which ends in a unit with a slash, with that unit held together as by [unbroken]: a
+ * header "Pace /100 yd" may only break before "/100 yd". Unchanged without a slash.
+ */
+fun unbrokenUnit(label: String): String {
+    val slash = label.indexOf('/')
+    if (slash < 0) return label
+    val unit = label.lastIndexOf(' ', slash) + 1
+    return label.substring(0, unit) + unbroken(label.substring(unit))
+}
+
 /** Whether a line may end before and after [char], as in Chinese and Japanese. */
 private fun endsLinesAnywhere(char: Char): Boolean =
     Character.UnicodeScript.of(char.code) in SCRIPTS_WITHOUT_SPACES
