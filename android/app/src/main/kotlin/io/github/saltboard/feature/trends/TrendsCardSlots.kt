@@ -13,7 +13,7 @@ import io.github.saltboard.core.ui.components.loadingCard
 import java.time.LocalDate
 
 /**
- * The Week/Month cards that keep their frame: each shows its own skeleton ([loadingLabel] for
+ * The Trends cards that keep their frame: each shows its own skeleton ([loadingLabel] for
  * TalkBack) while the [inputs] it reads are loading, and its own failure ("Couldn't load
  * ‹[title]›" with Retry) when one of them failed with nothing cached (android/docs/architecture.md
  * section 3 "Per-card loading").

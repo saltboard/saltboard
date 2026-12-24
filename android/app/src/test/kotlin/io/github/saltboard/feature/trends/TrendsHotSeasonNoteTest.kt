@@ -13,7 +13,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The Week/Month hot-season note (docs/health.md §2): the period's days up to today against the
+ * The Trends hot-season note (docs/health.md §2): the period's days up to today against the
  * previous period, by dates only, so it is known while every part is still loading.
  */
 class TrendsHotSeasonNoteTest {

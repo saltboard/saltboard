@@ -16,7 +16,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
- * The Week/Month summary lines (docs/health.md §2): the HRV status share, the usual sleep times
+ * The Trends summary lines (docs/health.md §2): the HRV status share, the usual sleep times
  * and the 7 h count, with the minimum day and night counts of a week and a month.
  */
 class TrendsSummaryLinesTest {

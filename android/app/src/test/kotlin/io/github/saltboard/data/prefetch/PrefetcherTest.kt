@@ -284,7 +284,7 @@ class PrefetcherTest {
     private val pastWeek = PrefetchFocus.Period(DateRange.isoWeek(focusDay), PeriodKind.Week)
 
     /**
-     * Regression: days that use up their session budget leave Week/Month their own, so periods
+     * Regression: days that use up their session budget leave Trends its own, so periods
      * still get neighbours.
      */
     @Test

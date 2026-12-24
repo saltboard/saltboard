@@ -14,7 +14,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
 
 /**
- * Where the reader is in a paged screen (Today/Day, Week, Month, a metric detail): the first
+ * Where the reader is in a paged screen (Today/Day, Trends, a metric detail): the first
  * visible item of the page on screen and how far it is scrolled (px). A new page, and the preview
  * of a neighbour during a swipe, opens at the same card and offset instead of jumping to the top.
  * Only reopening the screen from the tab bar starts at the top again ([reset]).

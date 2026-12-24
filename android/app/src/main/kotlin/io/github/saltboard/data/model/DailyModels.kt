@@ -96,7 +96,7 @@ data class DailySummaryV2(
      * True when the day holds watch data: not marked `includesWellnessData: false`, with steps,
      * intensity minutes or Body Battery. A missing record, all-null counters and the flag off all
      * read as "no data" (docs/ux-empty-states.md section 3). Shared by Today's 28-day context and
-     * the Week/Month "new user" check.
+     * the Trends "new user" check.
      */
     val hasWellnessData: Boolean
         get() = includesWellnessData != false &&

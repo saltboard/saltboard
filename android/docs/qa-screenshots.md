@@ -26,7 +26,7 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
 
 | Input | What | Default |
 |---|---|---|
-| `screen` | The screen: `today`, `week`, `month`, `day` (yesterday, pushed from the Month calendar), `activities`, `activities-filtered` (the Activities list as Week's "Activities by type" opens it: the type group of the newest activity in that activity's week, Monday to Sunday), `activity-detail` (the newest activity), `activity-detail-lap-<n>` (the same with lap 1 to 4 selected, below), `joined-session` (the newest sessions as one, with `share_parts`; [Joined sessions](#data-sets)), `metric-<metric>` (the metric detail of today, at its default range), `metric-vo2-max-all` (VO2max of all years: the All range), `share-screen` (the Share screen of the newest activity), `share-image` (the share image alone, at its real size; [Share image](#share-image)), `settings`, `language`, `licences`, `licence-text` (the full text of the Apache License 2.0), `login`, `developer-options`, `network-log`, `network-log-entry` (the developer options and their network log with synthetic entries, below) | `today` |
+| `screen` | The screen: `today`, `week` and `month` (Trends with that length), `day` (yesterday, pushed from the Month calendar), `activities`, `activities-filtered` (the Activities list as "Activities by type" on Trends opens it: the type group of the newest activity in that activity's week, Monday to Sunday), `activity-detail` (the newest activity), `activity-detail-lap-<n>` (the same with lap 1 to 4 selected, below), `joined-session` (the newest sessions as one, with `share_parts`; [Joined sessions](#data-sets)), `metric-<metric>` (the metric detail of today, at its default range), `metric-vo2-max-all` (VO2max of all years: the All range), `share-screen` (the Share screen of the newest activity), `share-image` (the share image alone, at its real size; [Share image](#share-image)), `settings`, `language`, `licences`, `licence-text` (the full text of the Apache License 2.0), `login`, `developer-options`, `network-log`, `network-log-entry` (the developer options and their network log with synthetic entries, below) | `today` |
 | `data_set` | A synthetic data set (below) | `typical-day` |
 | `state` | `loaded`, `loading`, `failed`, `offline`, `429`, `cold-start`, `old`, `refresh-failed`, `refresh-429` (below) | `loaded` |
 | `app_settings` | App settings as `key=value`, separated by commas or spaces, e.g. `use_translucent_bars=on, use_smooth_corners=off, units=imperial, clock_format=24h, surf_mode=on, show_weight=off`; on `share-image` and `share-screen` also the `share_*` choices ([Share image](#share-image)); on `today`, `activities` and `joined-session` also `share_parts` ([Joined sessions](#data-sets)) | none (the app's defaults) |
@@ -40,7 +40,8 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
 **App settings** are checked against the real preference keys of `AppPreferences` (read from the class, so every
 current and future setting works, experimental ones such as `use_translucent_bars` and `use_smooth_corners` (smooth
 corners, design.md §2.3) included): booleans take `on`/`off`
-(or `true`/`false`), `units` takes `metric`/`imperial`, `clock_format` `system`/`12h`/`24h`, `last_tab` a tab name.
+(or `true`/`false`), `units` takes `metric`/`imperial`, `clock_format` `system`/`12h`/`24h`, `last_tab` a tab name, `trends_length`
+`Week`/`Month` (the `screen` input decides both).
 An unknown key or a wrong value fails the run with a message that lists every key and its type, and suggests the
 closest key (`translucent_bars` → `use_translucent_bars`). Without `units`, the units follow the language's region (English
 is shown with a US region, so imperial). A key that is not given keeps the app's default, so the bars are the
@@ -198,7 +199,7 @@ what a phone shows. Positions, separated by commas or spaces, at most 10:
   takes its part first, and a shorter screen stops at its end;
 - a card key: that card at the top of the window. Keys are the item keys of the screen's list, in lower case with
   hyphens. Today and Day: `hero`, `hint`, `activities`, `body-battery-intensity`, `calories`, `sleep`, `vitals`,
-  `hr`, `bb-stress`, `spo2`, `weight`, `fitness`, `disclaimer`. Week and Month: `insights`, `totals`, `calendar` (Month), `steps`, `sleep`,
+  `hr`, `bb-stress`, `spo2`, `weight`, `fitness`, `disclaimer`. `week` and `month`: `length` (the choice between them), `insights`, `totals`, `calendar` (Month), `steps`, `sleep`,
   `recovery-title`, `resting-hr`, `hrv`, `body-battery`, `stress`, `types`, `fitness`, `weight`, `footer`. A card
   that is not on the screen in the chosen data set and state (for example `weight` with `show_weight=off`) fails the
   run; screens without card keys (Settings, an activity detail) take `end` or an offset.
@@ -268,7 +269,7 @@ one image. Saving, the share sheet and swiping between the formats stay checks o
 | `refresh-failed` | The cached data from three hours ago; the job then refreshes the screen as a pull does, and Garmin answers HTTP 500: the snackbar and the age |
 | `refresh-429` | The same, but Garmin answers the refresh with HTTP 429 |
 
-The two `refresh-` states need a screen whose attribution line refreshes: Today, Week, Month, Day, Activities and the
+The two `refresh-` states need a screen whose attribution line refreshes: Today, Trends, Day, Activities and the
 metric details; another screen fails the run.
 
 ## Destinations
@@ -417,8 +418,8 @@ and runs with `-PqaScreenshots`. Gradle passes the settings from the `QA_SCREENS
    their own with the chosen settings written under their real keys, the app's clock by one that stands still at 15:42
    ([Time](#time)), the update checks by ones without network, the
    map by its stand-in (Known limits), the Share screen's remembered choices by the `share_*` ones;
-4. draws the whole app as `MainActivity` does (`SaltboardRoot`), on the screen's tab (the `last_tab` setting a cold
-   start reads) with a detail screen pushed on top (`SaltboardApp`'s `launchRoute`); for `share-image`, only the app's `ShareCard` in
+4. draws the whole app as `MainActivity` does (`SaltboardRoot`), on the screen's tab (the `last_tab` and `trends_length`
+   settings a cold start reads) with a detail screen pushed on top (`SaltboardApp`'s `launchRoute`); for `share-image`, only the app's `ShareCard` in
    the app's theme, from the model of the share previews (`previewModel`);
 5. lets it load on the test's clock and saves the window as a PNG; `qa-render.yml` then strips its metadata chunks.
 

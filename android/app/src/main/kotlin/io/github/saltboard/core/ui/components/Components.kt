@@ -247,7 +247,7 @@ fun translucentTopAppBarColors(): TopAppBarColors = TopAppBarDefaults.topAppBarC
 
 /**
  * The one card surface of the app (design.md §2.1, §2.3: filled Card, the neutral card's colours,
- * large shape). Every screen uses this so Today, Week/Month, detail and Settings look the same.
+ * large shape). Every screen uses this so Today, Trends, detail and Settings look the same.
  * [tone] fills it with a topic's block or the hero's colour, within the colour budget (§1).
  */
 @Composable
@@ -484,7 +484,7 @@ enum class ChangeDirection { Up, Down, Same }
 
 /**
  * Arrow icon + "signed number · Word", in one color (health.md 6: never color alone). The single change
- * indicator for Today and Week/Month, so the same delta looks and reads the same on every tab.
+ * indicator for Today and Trends, so the same delta looks and reads the same on every tab.
  */
 @Composable
 fun ChangeIndicator(
@@ -508,7 +508,7 @@ fun ChangeIndicator(
     }
 }
 
-/** Garmin HRV status: icon + labelLarge text in the trend color. Same on Today and Week/Month; not clickable. */
+/** Garmin HRV status: icon + labelLarge text in the trend color. Same on Today and Trends; not clickable. */
 @Composable
 fun HrvStatus(status: String?, modifier: Modifier = Modifier) {
     val colors = SaltboardTheme.colors

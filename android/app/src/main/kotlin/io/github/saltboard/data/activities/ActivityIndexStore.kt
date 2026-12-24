@@ -25,7 +25,7 @@ import kotlinx.serialization.json.Json
  * the open-ended list, in-flight dedupe and rate-limit handling).
  *
  * One instance per process (`AppContainer.activityIndex`): the Activities tab and the filtered lists pushed from
- * Week/Month share it, and syncs never run twice at once. Sign-out empties it ([wipe]); a sync that started before
+ * Trends shares it, and syncs never run twice at once. Sign-out empties it ([wipe]); a sync that started before
  * the sign-out neither saves nor publishes its pages afterwards ([fence]).
  *
  * @param io runs the disk work; tests pass their own dispatcher so nothing runs on a real thread.

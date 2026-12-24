@@ -11,7 +11,7 @@ import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 
-/** Week/Month labels: signed deltas, the period header, day labels and compact axis ticks. */
+/** Trends labels: signed deltas, the period header, day labels and compact axis ticks. */
 class TrendsLabelsTest {
     private lateinit var savedLocale: Locale
 

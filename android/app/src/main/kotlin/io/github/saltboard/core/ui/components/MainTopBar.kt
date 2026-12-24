@@ -58,7 +58,7 @@ import io.github.saltboard.core.ui.windowWidthDp
 import kotlin.math.roundToInt
 
 /**
- * The top bar of Today, Week, Month and Activities, and of the day and metric screens pushed on
+ * The top bar of Today, Trends and Activities, and of the day and metric screens pushed on
  * them (android/docs/design.md §3): [title] with ▾, which opens the picker, [subtitle] under it,
  * then ‹ › and the settings. It lies on the page's colour, without a divider.
  *

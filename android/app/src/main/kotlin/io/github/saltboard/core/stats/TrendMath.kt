@@ -9,7 +9,7 @@ import kotlin.math.abs
 /*
  * Shared statistics of the app (health.md): means that skip missing values, the 28-day baseline
  * rule (at least 14 valid days) and the change of a value against a reference with a threshold and
- * polarity. Pure Kotlin, used by Week/Month and the metric detail screen.
+ * polarity. Pure Kotlin, used by Trends and the metric detail screen.
  */
 
 /** Which way of a metric is favorable (health.md "Δ-color"). */

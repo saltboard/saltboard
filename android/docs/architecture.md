@@ -37,7 +37,7 @@ io.github.saltboard
 ├── di/                                  manual DI: AppContainer (one instance of everything per process),
 │                                        SaltboardViewModel (LocalAppContainer, saltboardViewModel { container -> VM })
 ├── navigation/                          Routes.kt (routes + TopLevelDestination), SaltboardRoot.kt (AppContainer, settings and theme
-│                                        around UpdateGate + SaltboardApp), SaltboardApp.kt (NavigationSuiteScaffold),
+│                                        around UpdateGate + SaltboardApp), SaltboardApp.kt (the tab bar of either look), TabBarShell.kt (the bar over the pages),
 │                                        SaltboardNavHost.kt (NavHost)
 ├── core/
 │   ├── clipboard/                       SensitiveClipboard: the one clipboard access for sensitive text (Login's key, the copied log)
@@ -502,7 +502,10 @@ Planned structural changes are tracked as GitHub issues.
   `AppLocale` and `FormatSymbols` on every start; a new choice recreates the activity. Sign-out resets it through a
   `LocalDataWiper` that `SessionManager` runs after the key is removed (`afterKeyRemoved`), so the recreated screen
   is Login. Tests use `FakeAppLanguage`.
-- **Week and Month** (`feature/trends`): `TrendsViewModel` launches each part of the page (`TrendsRequests` over
+- **Trends** (`feature/trends`): one route and one `TrendsViewModel` for both lengths (ADR 0020): its state holds the shown
+  `TrendsPeriod` and range, and its memory the pages of weeks and months side by side, so `showLength` is a move to
+  another range like a swipe (`TrendsPeriod.counterpart` says to which). The length the tab opens with comes from
+  `AppPreferences.trendsLength` through `SaltboardApp`. The ViewModel launches each part of the page (`TrendsRequests` over
   `PeriodCalls`: the period's own parts, the comparison period's, the 28-day baseline and the fitness age) on its own
   and merges each arrival into one `TrendsParts` per period in memory, by the same rules as Today (a failure keeps the
   cached value; a cache peek only fills gaps; a part that failed with nothing cached is retried by the next automatic
@@ -573,9 +576,9 @@ mode (`PrefetchRequest`: no 429 retry, no sync-status change, requests counted) 
 This section is platform-neutral. Why: `docs/adr/0016-prefetch-metric-detail-neighbours.md`.
 
 Goal: opening the app loads what the user is about to look at before they swipe: swiping to the next day, or opening
-the Week tab, shows data at once. Today warms the neighbouring days, the current and previous week and the current and
-previous month; Week/Month prefetch their neighbours; a metric detail prefetches its one request of the neighbouring
-days. Today, Week/Month and the metric details report focus after their load and clear it when hidden; focus counts
+Trends, shows data at once. Today warms the neighbouring days, the current and previous week and the current and
+previous month; Trends prefetches the neighbours of the shown period and the period of its other length; a metric detail prefetches its one request of the neighbouring
+days. Today, Trends and the metric details report focus after their load and clear it when hidden; focus counts
 only from a visible screen. Budgets are per kind (days; weeks/months), with a per-minute
 wait that cache hits skip and a new focus or foreground request ends; **no request budget** by default (a 429 is the
 throttle); on metered networks only the previous period; a 404 part completes its item. The scope is a configuration
@@ -594,8 +597,8 @@ the prefetch/caching policy has a unit test. The `pr-review` skill checks this
 | Focus (what the user looks at) | Prefetch, in this order | Requests per item (cache misses only) |
 |---|---|---|
 | Day `D` (Today pager) | `D−1`, `D+1`, `D−2`, `D+2`, `D−3`, `D+3` — nearest first, the past before the future at equal distance, **never after today** | the parts of `DayCalls`: summary, sleep, HRV, HR, Body Battery, activities, weigh-ins (≤ 7), plus the 28-day context (daily + sleep summaries, shared buckets, usually cached) |
-| Day `D`, after the days: **warm-up** | the current ISO week, the previous week, the current month, the previous month (each with its comparison period), so Week and Month open from the cache and one swipe back is ready | per period: the `PeriodCalls` parts of the period and its previous period + the 28-day baseline + the fitness age at the period's end; most 28-day buckets are shared, so a few requests each, and settled periods only once |
-| Week `W` / Month `M` (Trends) | `W−1` (+ its comparison `W−2`), then `W+1` (if it has started); months alike | as for the warm-up; a month spans 2 buckets per endpoint |
+| Day `D`, after the days: **warm-up** | the current ISO week, the previous week, the current month, the previous month (each with its comparison period), so Trends opens from the cache in both lengths and one swipe back is ready | per period: the `PeriodCalls` parts of the period and its previous period + the 28-day baseline + the fitness age at the period's end; most 28-day buckets are shared, so a few requests each, and settled periods only once |
+| Week `W` / Month `M` (Trends) | `W−1` (+ its comparison `W−2`), then `W+1` (if it has started), then the month a tap on "Month" opens (+ its comparison month); months alike, with their week last. Which one that is: `docs/ux-period-navigation.md` §7 | as for the warm-up; a month spans 2 buckets per endpoint |
 | Day `D` of a metric detail (`MetricDay`) | `D−1`, `D+1` — the past first, **never after today**; no warm-up | one: the request the page needs beyond its history (`MetricDetailViewModel.dayCall`): the Day card's (HR, HRV, Body Battery, the summary for stress, sleep) or the fitness age of the day; none for metrics drawn from their history alone. The history chunks are loaded by the screen and shared by the neighbouring days; their missing chunks are read from the cache only |
 | Activity list/detail | nothing (FIT files and activity details are large and opened rarely) | — |
 
@@ -613,7 +616,8 @@ defaults there and this table, together:
 | `metricDayRadius` / `meteredMetricDayRadius` | 1 / 1 | days on each side of a metric detail's day whose one request is prefetched |
 | `warmPeriods` / `warmPreviousPeriods` | `{Week, Month}` / 1 | periods warmed after Today's days (weeks first): the current one and this many before it |
 | `meteredWarmPeriods` / `meteredWarmPreviousPeriods` | `{Week, Month}` / 0 | the same on a metered network: the current week and month only |
-| `periodNeighbours` / `meteredPeriodNeighbours` | `{Week, Month}` / `{Week, Month}` | Week/Month kinds that prefetch their previous/next period (on metered: the previous one only) |
+| `periodNeighbours` / `meteredPeriodNeighbours` | `{Week, Month}` / `{Week, Month}` | lengths of Trends that prefetch their previous/next period (on metered: the previous one only) |
+| `otherLength` / `meteredOtherLength` | yes / no | whether Trends prefetches the period of its other length, after the neighbours. For the current week and month it is a cache hit: they are warmed on every network |
 | `sessionBudget` / `perMinuteBudget` | none / none | optional caps per session / rolling minute, **per budget kind** (rule 6) |
 | `quietMillis` | 500 ms | quiet period before prefetch starts (rule 2) |
 | `newSessionAfterMillis` | 30 min | time in the background that starts a new session (rule 6) |
@@ -624,7 +628,7 @@ and settled data is cached for good, so the warm-up costs its requests once (lat
 cache). Garmin's HTTP 429 is the signal: any 429 stops all prefetch until the shared cooldown ends (rule 5).
 Prefetch stays strictly sequential (one request at a time), behind foreground requests and after a quiet period.
 Metered networks get a smaller scope by default (days ±1, the current week and month, the previous period on
-Week/Month), because mobile data costs the user money.
+Trends), because mobile data costs the user money.
 
 ### 10.2 Rules
 
@@ -681,7 +685,7 @@ Week/Month), because mobile data costs the user money.
      status ≥ `THERMAL_STATUS_SEVERE`;
    - on a **metered** network (neither `NET_CAPABILITY_NOT_METERED` nor `NET_CAPABILITY_TEMPORARILY_NOT_METERED`):
      days ±1 (`meteredDayRadius`), the current week and month (`meteredWarmPeriods`, no previous ones), and on
-     Week/Month only the previous period (`meteredPeriodNeighbours`; a closed period is settled: a one-time
+     Trends only the previous period (`meteredPeriodNeighbours`; a closed period is settled: a one-time
      cost, cached for good);
    - only while a screen is visible: no prefetch from the background (the hourly `FreshDataWorker` stays the only
      background traffic).

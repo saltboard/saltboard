@@ -23,7 +23,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * What a Week/Month page shows while parts are still loading (android/docs/architecture.md
+ * What a page of Trends shows while parts are still loading (android/docs/architecture.md
  * section 3 "Per-card loading", docs/ux-empty-states.md section 5): pure rules of
  * [TrendsAggregator], [TrendsCardKind] and [PeriodHint], synthetic values ([TrendsSamples]).
  */

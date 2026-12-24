@@ -31,7 +31,7 @@ fun ActivityGroup.icon(): ImageVector = when (this) {
  * Icon of the activity type [typeKey]: Material's rower for rowing, on the water or on a
  * machine (the group color tells them apart), otherwise the icon of its group. Rows, the
  * activity header and the Type filter use it, so a type has the same icon everywhere;
- * group-level places (group chips, Week/Month "by type") keep [ActivityGroup.icon].
+ * group-level places (group chips, Trends "by type") keep [ActivityGroup.icon].
  */
 fun activityTypeIcon(typeKey: String?): ImageVector = if (isRowing(typeKey)) {
     Icons.Filled.Rowing

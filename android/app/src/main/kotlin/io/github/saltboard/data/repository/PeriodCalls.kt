@@ -14,7 +14,7 @@ import io.github.saltboard.data.model.WeightHistory
 import java.time.LocalDate
 
 /**
- * One request behind a Week/Month page. [name] names it in prefetch keys
+ * One request behind a page of Trends. [name] names it in prefetch keys
  * (`period/<range>/<name>`).
  */
 class PeriodCall<T> internal constructor(
@@ -34,7 +34,7 @@ class PeriodCall<T> internal constructor(
 }
 
 /**
- * The requests behind a Week/Month page, defined once: Trends and prefetch
+ * The requests behind a page of Trends, defined once: Trends and prefetch
  * (`RepositoryPrefetchTarget`) ask for the same cache keys (architecture.md section 10.1). Each
  * one is loaded on its own, so one slow or failing request holds only its own card (section 3
  * "Per-card loading").

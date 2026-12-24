@@ -34,7 +34,7 @@
     <string name="period_cell_no_data">&#x200F;%1$s، لا توجد بيانات</string>
     <string name="period_cell_activity">، نشاط</string>
 
-    <!-- Activities: the second line of the top bar, and the list filtered from Week/Month -->
+    <!-- Activities: the second line of the top bar, and the list filtered from Trends -->
     <string name="activities_newest_first">الأحدث أولًا</string>
     <string name="activities_show">عرض الأنشطة</string>
     <string name="activities_filter_empty">لا توجد أنشطة تطابق عامل التصفية هذا</string>

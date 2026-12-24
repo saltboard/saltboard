@@ -15,7 +15,7 @@ and the website.
 - **Wording:** use "trend", "compared with your usual", "higher than your 4-week average", "may", "consider". Never use "abnormal", "risk", "diagnosis", "unhealthy", "warning" or disease names.
 - **Info-sheet footer:** "Saltboard shows trends from your Garmin device, not medical advice. If you feel unwell, talk to a doctor."
 
-## 2. Metric reference (Today / Week / Month)
+## 2. Metric reference (Today / Trends)
 
 Δ-color: **↑good** = a rise is favorable, **↓good** = a fall is, **Neutral** = arrow and number only. Changes within the threshold show as "about the same", uncolored.
 
@@ -39,7 +39,7 @@ and the website.
 
 Notes:
 
-- Comparisons use completed days (Week/Month, "last week" and "your usual" alike): a day that is not over would read
+- Comparisons use completed days (Trends, "last week" and "your usual" alike): a day that is not over would read
   as a fall. Totals, averages and charts still show today; only the change lines leave it out (`comparableDays`).
   - The running week compares its completed days with the same weekdays of the week before, the running month with the
     same first days of the month before (with all of it when it is shorter: on 31 March, 30 days against February's 28).
@@ -54,21 +54,21 @@ Notes:
     weight compare single readings, not days.
 - Intensity minutes: Garmin counts **moderate + 2 × vigorous**, in bouts of at least 10 continuous minutes on older firmware ([Garmin manual](https://www8.garmin.com/manuals/webhelp/fenix5/EN-US/GUID-63522E07-AD5E-4D2D-B680-3129A2300238.html)). Compute `moderate + 2*vigorous` from the daily summary. Do not add activity intensity minutes again, because they are already included.
 - HRV: no population ranges. If `status` is null, show the nightly value labeled "building baseline" or "not available on this device".
-- HRV status share (Week/Month): "Balanced on 24 of 30 days", the days of the period up to today with the
-  latest Garmin status; Garmin's word, no judgement of ours. Week/Month show it with at least 4 (week) / 15 (month)
+- HRV status share (Trends): "Balanced on 24 of 30 days", the days of the period up to today with the
+  latest Garmin status; Garmin's word, no judgement of ours. Trends shows it with at least 4 (week) / 15 (month)
   days that have a status, otherwise the line is left out (`HrvStatusMath`).
-- Sleep timing (Week/Month): "Usually 23:20–07:05 · varies by about 40 min", the circular medians of the
+- Sleep timing (Trends): "Usually 23:20–07:05 · varies by about 40 min", the circular medians of the
   local start and end times (across midnight) and the standard deviation of the sleep midpoint, rounded to 5 min.
   It needs at least 5 nights with both times in a week and 15 in a month, otherwise the line is left out (missing
   is not zero). No direction, no judgement, no colour (`SleepRegularity`). TalkBack
   reads the times and the variation as words: "Usually 23:20 to 07:05, varies by about 40 minutes". When the
-  variation rounds to 0 min, Week/Month show only the times ("Usually 23:20–07:05").
-- Nights of 7 h or more: Week/Month count the nights **under** 7 h in the Sleep card's header ("8 of 25 nights under
+  variation rounds to 0 min, Trends shows only the times ("Usually 23:20–07:05").
+- Nights of 7 h or more: Trends counts the nights **under** 7 h in the Sleep card's header ("8 of 25 nights under
   7 h"); a night of exactly 7 h is not short.
-- Hot-season note (Week/Month): "Hot months often raise resting heart rate." on the resting HR card and
+- Hot-season note (Trends): "Hot months often raise resting heart rate." on the resting HR card and
   "Hot months can shorten sleep." on the Sleep card, `labelSmall`, no colour, under the change lines. It shows when
   the shares of May–Sep days (the R8 months) in the shown days and in the days they are compared with differ by
-  50 points or more, exactly 50 included: Week/Month compare the period's days up to today with the same days of the
+  50 points or more, exactly 50 included: Trends compares the period's days up to today with the same days of the
   previous period (as the Sleep card's change lines do); on the first day the resting HR card has no change line and
   no note. Dates only, no weather (`HotSeason`).
 
@@ -127,7 +127,7 @@ Do not show a reference range for HRV, SpO2, respiration, stress, Body Battery, 
 
 ## 4. Local insight rules
 
-Evaluate daily after sync. Week and Month show **at most 2**, highest severity first; Today says at most one per card, in
+Evaluate daily after sync. Trends shows **at most 2**, highest severity first; Today says at most one per card, in
 the card it is about (`ux-home.md` §5.10). Severity: `info` (ℹ), `positive` (✓), `attention` (⚠, never red). Baseline = 28-day mean excluding today.
 
 | # | Condition | Message | Severity |

@@ -18,7 +18,7 @@ import java.time.LocalDate
 /** A Garmin type he did, e.g. `wakesurfing` → "Wakesurf · 142" (name: `core.ui.activityTypeLabel`). */
 data class TypeOption(val type: String, val count: Int)
 
-/** A type group, offered when it spans more than one of his types (or is selected, e.g. from Week/Month). */
+/** A type group, offered when it spans more than one of his types (or is selected, e.g. from Trends). */
 data class GroupOption(val group: ActivityGroup, val count: Int)
 
 data class YearOption(val year: Int, val count: Int)

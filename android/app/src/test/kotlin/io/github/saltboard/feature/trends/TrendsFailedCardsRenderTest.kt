@@ -37,7 +37,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Week/Month cards whose part failed with nothing cached (#144): each says "Couldn't load ‹card›"
+ * Trends cards whose part failed with nothing cached (#144): each says "Couldn't load ‹card›"
  * with Retry, never 0 or "no readings"; a failed tile of the totals says "couldn't load"; the
  * calendar says when its activity dots are unknown. Also in Arabic (right to left) at 200 % font
  * on a 360 dp phone.

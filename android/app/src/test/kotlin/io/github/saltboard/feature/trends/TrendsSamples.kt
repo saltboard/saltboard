@@ -34,7 +34,7 @@ import java.time.LocalDateTime
 import java.time.ZoneOffset
 
 /**
- * Synthetic Week/Month pages where every part has data, so every card shows all its lines
+ * Synthetic pages of Trends where every part has data, so every card shows all its lines
  * (change, "usual", legends): the loaded state the skeletons are measured against, and the base
  * the loading-rule tests take parts away from. The totals are more than 10 % higher than in the
  * period before, so their change lines have a number; the other changes are small ("About the same

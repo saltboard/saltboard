@@ -20,7 +20,7 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The parts of a Week/Month page as they arrive (pure; synthetic values). */
+/** The parts of a page of Trends as they arrive (pure; synthetic values). */
 class TrendsPartsTest {
     private val today = LocalDate.parse("2026-12-03")
     private val week = DateRange.isoWeek(today)

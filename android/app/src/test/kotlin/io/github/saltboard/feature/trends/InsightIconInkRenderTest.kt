@@ -26,7 +26,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Regression test of #303: the icon of an insight message on Week and Month is drawn in the container's own content colour (at least 4.5:1), not in a trend colour, in light
+ * Regression test of #303: the icon of an insight message on Trends is drawn in the container's own content colour (at least 4.5:1), not in a trend colour, in light
  * and dark.
  */
 @RunWith(RobolectricTestRunner::class)

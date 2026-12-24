@@ -38,7 +38,7 @@ sealed interface ActivityPeriod {
             DateRange(LocalDate.of(year, 1, 1), LocalDate.of(year, 12, 31))
     }
 
-    /** A fixed range: picked in the custom range picker, or the week/month opened from Week/Month. */
+    /** A fixed range: picked in the custom range picker, or the week/month opened from Trends. */
     data class Custom(val dates: DateRange) : ActivityPeriod {
         override fun range(today: LocalDate) = dates
     }
@@ -54,14 +54,14 @@ sealed interface ActivityPeriod {
  * or its type is selected) and a [period]. The period's date range goes to the search endpoint
  * (`startDate`/`endDate`); types are matched on the client, because one group spans several Garmin type keys.
  *
- * Week/Month "Activities by type" opens the list with `ActivityFilter(group = …, range = …)`.
+ * Trends "Activities by type" opens the list with `ActivityFilter(group = …, range = …)`.
  */
 data class ActivityFilter(
     val groups: Set<ActivityGroup> = emptySet(),
     val types: Set<String> = emptySet(),
     val period: ActivityPeriod? = null,
 ) {
-    /** The Week/Month entry point: one group and a fixed range. */
+    /** The Trends entry point: one group and a fixed range. */
     constructor(group: ActivityGroup?, range: DateRange?) :
         this(groups = setOfNotNull(group), period = range?.let { ActivityPeriod.Custom(it) })
 

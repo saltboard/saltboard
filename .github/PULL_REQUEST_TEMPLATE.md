@@ -33,7 +33,7 @@ not change the UI. -->
 ## Owner check
 
 <!-- Optional. What the owner looks at after merge, one checkbox per check (screen, language, font size,
-light/dark), e.g. "- [ ] Week: the sleep card in Arabic at 200 % font". First what a QA render can show (with its
+light/dark), e.g. "- [ ] Trends, week: the sleep card in Arabic at 200 % font". First what a QA render can show (with its
 Publish evidence settings), then what needs a phone. In a batch with a QA issue, the open items that QA
 evidence does not show move there after merge (AGENTS.md, Workflow). Problems found become new issues that link
 this PR. Delete this section if nothing needs a look on a phone. -->

@@ -7,7 +7,7 @@ import androidx.compose.runtime.compositionLocalOf
 
 /**
  * The app-wide "Show weight" setting (docs/product.md §3 Settings): false hides every weigh-in
- * surface (Today, Week/Month and the Weight detail entry points they hold) and the body fat and
+ * surface (Today, Trends and the Weight detail entry points they hold) and the body fat and
  * BMI rows of the fitness age detail.
  * Provided by MainActivity from DataStore `show_weight`; on by default.
  */

@@ -33,7 +33,7 @@
     <string name="period_cell_no_data">%1$s, no data</string>
     <string name="period_cell_activity">, activity</string>
 
-    <!-- Activities: the second line of the top bar, and the list filtered from Week/Month -->
+    <!-- Activities: the second line of the top bar, and the list filtered from Trends -->
     <string name="activities_newest_first">Newest first</string>
     <string name="activities_show">Show activities</string>
     <string name="activities_filter_empty">No activities match this filter</string>

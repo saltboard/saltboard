@@ -34,7 +34,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * [SaltboardPeriodPager], the one host of the period screens (Today, Week, Month, the metric
+ * [SaltboardPeriodPager], the one host of the period screens (Today, Trends, the metric
  * details): page 0 is at the end, so a swipe to the right shows the older page and reports it; a
  * page the screen sets (arrows, picker) is reached on the pager's own spring and reported once; a
  * swipe past the current period stays on it. With a new series of pages the shown one changes in

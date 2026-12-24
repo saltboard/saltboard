@@ -11,7 +11,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Week and Month hint cards (docs/ux-empty-states.md section 5). */
+/** Trends hint cards (docs/ux-empty-states.md section 5). */
 class PeriodHintTest {
     private fun hint(
         hasSummary: Boolean = true,

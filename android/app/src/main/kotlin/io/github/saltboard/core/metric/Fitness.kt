@@ -17,7 +17,7 @@ import kotlin.math.floor
 
 /*
  * Garmin's fitness estimates, VO2max and fitness age (docs/ux-fitness-metrics.md): the shared "Fitness" card of
- * Today, Week and Month and the pure logic of their detail screens. Unit-tested in FitnessMathTest.
+ * Today and Trends and the pure logic of their detail screens. Unit-tested in FitnessMathTest.
  */
 
 /** Which Garmin estimate a VO2max value is: `generic` (runs and walks) or `cycling` (rides with power). */

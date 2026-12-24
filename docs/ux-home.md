@@ -272,7 +272,7 @@ One line in the card an insight is about, at most one per card; the rules are in
   shape. Two cards have more than one: the steps (the distance, §5.1) and the activity (share, "+2 more").
 - **Swipe** left/right changes the day (pager), **pull** refreshes, and **tapping the Today tab again** scrolls to the top
   or jumps to today. Swipes, arrows and the picker keep the reader's place: the next day opens at the same card and
-  offset (also Week/Month); only the tab reselect goes back to the top.
+  offset (also on Trends); only the tab reselect goes back to the top.
 - **No long-press or edit mode** (D9).
 - **Haptics:** one `VirtualKey` click on a tap on a tile, the pull-to-refresh threshold, one `VirtualKey` click when a swipe
   lands on another day and one `Reject` double click when a swipe pulls past today or the oldest day (design.md §8).

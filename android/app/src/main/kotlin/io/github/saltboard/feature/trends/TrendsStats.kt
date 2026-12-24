@@ -143,7 +143,7 @@ data class BodyBatteryStats(
 data class ActivityTypeTotal(val group: ActivityGroup, val count: Int, val seconds: Double)
 
 /**
- * Activities of a Week/Month period.
+ * Activities of a period of Trends.
  *
  * @property totals distance, time, water time and active kcal for the line above "Activities by
  *   type" (docs/ux-activity-summaries.md).

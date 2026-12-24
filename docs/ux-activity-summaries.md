@@ -19,7 +19,7 @@ never ellipsizes). Parts are joined with " · " and a part without data is left 
 |---|---|---|---|
 | Activities tab, under the filter chips | every activity matching the current Type + Period filter (no filter = the whole history), from the local activity index | count · distance · time · water time · active kcal | the index is complete (a half-built index would show wrong totals) |
 | Today / Day, "Activities" section, under its title | the day's activities | distance · time · water time · active kcal | 2 or more activities (one row already says it all) |
-| Week / Month, "Activities by type" card, above the type rows | the period's activities | time · distance · water time · active kcal | the card shows (1+ activity); the count stays in the card's header |
+| Trends, "Activities by type" card, above the type rows | the period's activities | time · distance · water time · active kcal | the card shows (1+ activity); the count stays in the card's header |
 
 Not shown on the "Latest activity" fallback of Today (it is one old activity, not a set) or on the activity
 detail (it has its own stats). Other lists were checked: the Runs list of a wakesurf session has its own summary
@@ -68,7 +68,7 @@ the section it summarises:
 - Distance below 1 km is read in meters ("850 meters"); durations under an hour read minutes only.
 
 It is not a heading and has no action. On Today it sits after the "Activities" heading, so it is read right after
-it; on Week/Month it is read after the card title and before the first type row.
+it; on Trends it is read after the card title and before the first type row.
 
 ## 6. Platform notes
 

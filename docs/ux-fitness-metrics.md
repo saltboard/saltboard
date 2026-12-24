@@ -1,6 +1,6 @@
 # VO2max and fitness age
 
-VO2max and fitness age with history charts. It adds two `DetailMetric`s and one card that Today, Week and Month share. Read it with `ux-home.md` (where
+VO2max and fitness age with history charts. It adds two `DetailMetric`s and one card that Today and Trends share. Read it with `ux-home.md` (where
 the card sits), `ux-metric-detail.md` (the screen these details reuse) and `health.md` §1–3 (wording, no population norms).
 
 ## 1. Data (Personal API)
@@ -22,14 +22,14 @@ the card sits), `ux-metric-detail.md` (the screen these details reuse) and `heal
   All = 157), plus the last day of the range. One request at a time, newest first, drawn as they arrive. Past days are cached
   forever, so a range is only ever fetched once. 1Y and All are fetched lazily, and a 429 stops the fill (the chart shows what
   it has + "Some weeks couldn't load · Retry"). This follows the prefetch/budget rules in `AGENTS.md`.
-- Today and Week/Month need only the **latest** values: VO2max from the days the Week/Month screens already fetch, and
+- Today and Trends need only the **latest** values: VO2max from the days Trends already fetches, and
   on Today from the 90 days up to the shown day (the year before only when those hold no estimate, §2.1); fitness age
   from the day's call (`fitnessage/day`, already in the repository), and on Today, when Garmin has none for the day,
   from the days before it (at most 7, §2.1).
 
 ## 2. Cards
 
-### 2.1 "Fitness" card (Today below the fold, Week, Month)
+### 2.1 "Fitness" card (Today below the fold, Trends)
 
 ```text
 ╭ ↗ Fitness   Garmin estimates ───────────────────╮
@@ -41,7 +41,7 @@ the card sits), `ux-metric-detail.md` (the screen these details reuse) and `heal
 ╰─────────────────────────────────────────────────╯
 ```
 
-- Title "Fitness" + `Garmin estimates` (`labelMedium`). It is the VO2max card of Week/Month; Today shows the same two
+- Title "Fitness" + `Garmin estimates` (`labelMedium`). It is the VO2max card of Trends; Today shows the same two
   values as quiet rows at its end (`ux-home.md` §5.8).
 - **Today shows it every day** with the latest values as of the shown day: the latest VO2max estimate on or
   before it (its own date on the last line, so it never reads as that day's estimate) and the latest fitness age on
@@ -52,11 +52,11 @@ the card sits), `ux-metric-detail.md` (the screen these details reuse) and `heal
   without a value is cached like one with it, so each day costs a request once). Every request reads the cache
   first, so days already seen cost nothing, and settled days never again. The card shows its cached value at once;
   a failure keeps it, and with nothing cached the card shows Retry and the next automatic refresh loads it again.
-  Week/Month always keep the card.
+  Trends always keeps the card.
 - **VO2max tile:** the latest `vo2MaxValue` (integer: Garmin's own rounding, the same number as the watch). The change line
   compares `vo2MaxPreciseValue` with the last value on or before 90 days ago, one decimal: `↑ 1.7 in 90 days` (`trendGood`),
   `↓ 1.2 in 90 days` (`trendWarn`), or `About the same over 90 days` (|Δ| < 1, health.md threshold ±1, neutral). Last line:
-  `Updated 26 Nov · run` (`sport` RUNNING → run, CYCLING → ride). On Week/Month the change is "this period vs the
+  `Updated 26 Nov · run` (`sport` RUNNING → run, CYCLING → ride). On Trends the change is "this period vs the
   previous one", as `TrendsAggregation` does.
 - **Stale VO2max** (no estimate for more than 60 days before the shown date, `FitnessMath.STALE_DAYS`; 60 days is
   not stale, 61 is): the number in `onSurfaceVariant`, no change line, and `No new estimate since 26 Sep`, the
@@ -166,7 +166,7 @@ Same screen as every metric (`ux-metric-detail.md`), with these differences:
   trend." Sources: [Garmin](https://www.garmin.com/en-AU/blog/?p=2605),
   [Garmin manual](https://www8.garmin.com/manuals/webhelp/vivoactive4_4S/EN-US/GUID-5C6CB6AA-3603-4708-89FB-C819F065A5B0.html).
   Then the health.md §1 footer.
-- **Insight R11** (health.md) stays on Week/Month. Nothing new on Home.
+- **Insight R11** (health.md) stays on Trends. Nothing new on Home.
 
 ## 4. Fitness age detail
 
@@ -265,4 +265,4 @@ about texts say **"Garmin's estimate"**. No Garmin or Firstbeat logos.
    (`fixtures/fitness_age_day.json`).
 4. Weekly-sample loader with sequential requests, newest first, cancellable, cached forever for past days. Unit tests
    for sample dates, carry-forward and the change line.
-5. Replace the Week/Month VO2max card with the shared Fitness card. Add it to Today below the fold.
+5. Replace the VO2max card with the shared Fitness card. Add it to Today below the fold.

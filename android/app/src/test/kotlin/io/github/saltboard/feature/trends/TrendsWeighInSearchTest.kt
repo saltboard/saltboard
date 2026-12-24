@@ -38,7 +38,7 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * The Week/Month Weight card of a period without weigh-ins (#143): the latest weigh-in before
+ * The Trends Weight card of a period without weigh-ins (#143): the latest weigh-in before
  * it, from Today's and the Weight detail's backwards search (the same blocks and cache keys), in
  * its own job, never with "Show weight" off. Virtual time, fake repository, synthetic weigh-ins.
  */

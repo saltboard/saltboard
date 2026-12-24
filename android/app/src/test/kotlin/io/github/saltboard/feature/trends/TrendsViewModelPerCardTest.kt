@@ -44,7 +44,7 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * Week and Month load, refresh and fail per card (android/docs/architecture.md section 3
+ * Trends loads, refreshes and fails per card (android/docs/architecture.md section 3
  * "Per-card loading"): a slow or failing request holds only its own card. Virtual time, fake
  * repository, synthetic values.
  */

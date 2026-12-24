@@ -87,7 +87,7 @@ object CardDecorationStrategy {
     }
 
     /**
-     * An activity list row (Activities tab, Today, Week and Month lists): the
+     * An activity list row (Activities tab, Today and Trends lists): the
      * faint row wave for a water sport ([SportMotif.isWater]) with "Surf art" on, a plain row
      * otherwise. Never a figure: a picture would break the list's rhythm.
      */

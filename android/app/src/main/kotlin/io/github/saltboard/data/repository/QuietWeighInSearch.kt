@@ -9,7 +9,7 @@ import java.time.LocalDate
 
 /**
  * The backwards search for the latest weigh-in as a card's own part: Today's Weight card
- * (docs/ux-home.md §5.8) and the Week/Month Weight card (#143). It is the Weight detail's
+ * (docs/ux-home.md §5.8) and the Trends Weight card (#143). It is the Weight detail's
  * [WeighInSearch], up to [WeighInSearch.LOOK_BACK_YEARS] years back, with the same blocks and
  * cache keys, so opening one screen after another costs no new request. The callers run it in
  * its own job, so nothing else waits for it.

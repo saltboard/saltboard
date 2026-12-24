@@ -14,7 +14,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 
 /*
- * Pure aggregation for the Week and Month screens (health.md section 2). No Android types here so that
+ * Pure aggregation for the Trends screen (health.md section 2). No Android types here so that
  * everything is covered by JVM unit tests (TrendsAggregationTest).
  *
  * Rules:
@@ -48,7 +48,7 @@ internal fun DailySummaryV2.bbHighOrNull(): Double? = bodyBattery?.maxValue?.toD
 internal fun DailySummaryV2.bbLowOrNull(): Double? = bodyBattery?.minValue?.toDouble()
 internal fun DailySummaryV2.bbChargeOrNull(): Double? = bodyBattery?.overnightCharge?.toDouble()
 
-/** Builds everything the Week/Month screens show. */
+/** Builds everything the Trends pages show. */
 object TrendsAggregator {
 
     /**

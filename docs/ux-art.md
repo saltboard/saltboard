@@ -22,7 +22,7 @@ targets.
    sun on the horizon, layered waves. Sport scenes add one-colour figures (`design/sport-art/README.md`, Figure rules).
 6. **Static.** Nothing loops; the loader is the only sanctioned loop (`android/docs/design.md` §10). Login has one
    entrance motion (§5.4), cards one roll-in (§6.1).
-7. **One art element per screen**; data-dense screens (Week, Month, metric detail, charts, errors) stay clean. On
+7. **One art element per screen**; data-dense screens (Trends, metric detail, charts, errors) stay clean. On
    Today it is the scene of the steps card.
 
 ## 2. Placements
@@ -39,7 +39,7 @@ targets.
 | Settings footer | tonal | under the last item and "Made for wakesurf days", 130 dp, to the bottom edge |
 | Activities, end of list | tonal | under "That's every activity since …", 170 dp; on a short list it grows to the bottom of the viewport |
 | Share image | sport scene backdrop (§7) | `ux-activity-extras.md` §3.2 |
-| Week, Month, metric detail, sheets, dialogs, errors, offline, rate limit | none | data first; errors stay plain |
+| Trends, metric detail, sheets, dialogs, errors, offline, rate limit | none | data first; errors stay plain |
 
 ## 3. Legibility and contrast
 

@@ -40,7 +40,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Each Week/Month card's skeleton has the height of the card it stands for (no layout jump when
+ * Each Trends card's skeleton has the height of the card it stands for (no layout jump when
  * its parts arrive, docs/ux-empty-states.md section 2): the card drawn with [TrendsSamples] (every
  * part with data, so every change, "usual" and legend line shows) is measured against its
  * skeleton on a 360 dp phone and at 600 dp, for a closed week, a running week, a closed month,

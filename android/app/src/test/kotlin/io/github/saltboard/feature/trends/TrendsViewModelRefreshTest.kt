@@ -30,7 +30,7 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * Week/Month: the quiet refresh on return (a new week moves on, stale data reloads), a failed
+ * Trends: the quiet refresh on return (a new week moves on, stale data reloads), a failed
  * automatic refresh keeps the numbers, and a pull answered from the cache says why.
  */
 @OptIn(ExperimentalCoroutinesApi::class)

@@ -44,13 +44,13 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 /*
- * Week and Month without data (docs/ux-empty-states.md section 5): the hint card under the
+ * Trends without data (docs/ux-empty-states.md section 5): the hint card under the
  * attribution and the frames of the totals, steps and sleep cards, so a period never turns into an
  * empty screen.
  */
 
 /**
- * The hint card of a Week or Month page for [hint]: copy per period, one action. [range] names a
+ * The hint card of a page of Trends for [hint]: copy per period, one action. [range] names a
  * past period ("Your watch sent nothing for 2–8 Nov"); [onCurrent] jumps to the current one.
  */
 @Composable

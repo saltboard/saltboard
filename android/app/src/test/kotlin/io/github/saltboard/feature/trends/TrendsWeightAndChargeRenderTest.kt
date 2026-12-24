@@ -23,7 +23,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * The Week/Month cards of #48 and #143 as TalkBack reads them: the Body Battery card's average
+ * The Trends cards of #48 and #143 as TalkBack reads them: the Body Battery card's average
  * overnight charge and its change line inside the card's one node, and the Weight card of a
  * week without weigh-ins with the earlier weigh-in and its date. Synthetic values.
  */

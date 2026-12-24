@@ -23,8 +23,8 @@ your watch; once it syncs with Garmin Connect your data appears here".
    **Open Garmin Connect**. Cards never repeat the hint's sentence.
 5. **Light surf tone where nothing is wrong** (new user, a day off); **plain words for errors** (offline, failures),
    as in `android/docs/design.md` §10.
-6. Week, Month and metric detail follow the same rules: structure stays, empty parts say why.
-7. **The attribution stays.** Every data screen (Today, Week, Month, metric detail, Activities, activity detail)
+6. Trends and metric detail follow the same rules: structure stays, empty parts say why.
+7. **The attribution stays.** Every data screen (Today, Trends, metric detail, Activities, activity detail)
    shows it right under its title in every state: loaded, loading, offline, failed, rate limited and empty; notes and
    hint cards sit below it. The source is known before any data, so the line never waits for the network. An
    activity names its device (`GarminSourceLabel`): "Data from Garmin" until the model is known, in the height of
@@ -186,13 +186,13 @@ The vitals row always keeps its three tiles.
 | Rate limited, no cache | Garmin needs a pause | Too many requests for now. Saltboard tries again at ‹14:05›. | (none; Retry is disabled until then) | — |
 
 Reason lines of cards and tiles: "not synced", "no reading", "offline", "not loaded" (failed). Calories captions: "Active and resting appear after a sync", "Resting only: Garmin's estimate".
-Week/Month and detail copy is in §6–7.
+Trends and detail copy is in §6–7.
 
-## 5. Week and Month
+## 5. Trends
 
 No full-screen "No data for this period". The period's cards keep their frames:
 
-- **Hint card** (same component) under the attribution, at the top, only when the **whole** period has no data:
+- **Hint card** (same component) under the attribution and the length choice, at the top, only when the **whole** period has no data:
   - current period: **"Nothing synced this week yet"** / "…this month yet" — "Wear your watch — once it syncs with
     Garmin Connect, your week fills in here." (month: "your month") + Open Garmin Connect.
   - past period: **"No watch data this week"** / "…this month" — "Your watch sent nothing for ‹2–8 Nov›." +

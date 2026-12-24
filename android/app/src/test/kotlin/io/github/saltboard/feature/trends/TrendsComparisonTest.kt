@@ -33,7 +33,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Regression tests of #303: the change lines of Week and Month compare completed days only, so an
+ * Regression tests of #303: the change lines of Trends compare completed days only, so an
  * unfinished today never reads as a fall; totals, averages and charts still show it. Synthetic
  * values: a completed day is 20 % above the same day of the period before, and today has hardly
  * begun.

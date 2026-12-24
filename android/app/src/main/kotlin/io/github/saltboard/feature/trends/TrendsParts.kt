@@ -23,7 +23,7 @@ import io.github.saltboard.data.repository.loadPart
 import java.time.LocalDate
 
 /*
- * Week and Month load, refresh and fail per card (android/docs/architecture.md section 3
+ * Trends loads, refreshes and fails per card (android/docs/architecture.md section 3
  * "Per-card loading"): every request behind the cards is launched on its own, and the summary is
  * rebuilt from whatever has arrived. Pure Kotlin, unit-tested in TrendsPartsTest.
  */
@@ -32,7 +32,7 @@ import java.time.LocalDate
 enum class PeriodPart { Days, Sleep, Hrv, Activities, MaxMetrics, Weight }
 
 /**
- * One request behind a Week/Month page: a [PeriodPart] of the shown period or, [ofPrevious], of
+ * One request behind a page of Trends: a [PeriodPart] of the shown period or, [ofPrevious], of
  * its comparison period, or the baseline or the fitness age ([periodPart] null).
  */
 enum class TrendsInput(val periodPart: PeriodPart? = null, val ofPrevious: Boolean = false) {
@@ -80,7 +80,7 @@ data class PeriodParts(
 }
 
 /**
- * The parts of one Week/Month page as they arrive: the shown period ([current]), its comparison
+ * The parts of one page of Trends as they arrive: the shown period ([current]), its comparison
  * period ([previous]), the 28-day [baseline] and the [fitnessAge] at the period's end. A part is
  * null while its request is pending, else its result.
  */
@@ -213,7 +213,7 @@ internal enum class RequestScope {
 }
 
 /**
- * The request of one [TrendsInput], made through the shared [PeriodCalls], so Week/Month and
+ * The request of one [TrendsInput], made through the shared [PeriodCalls], so Trends and
  * prefetch ask for the same cache keys.
  */
 class TrendsRequest<T> internal constructor(
@@ -284,7 +284,7 @@ class TrendsArrival(
     fun into(parts: TrendsParts): TrendsParts = apply(parts)
 }
 
-/** The requests behind a Week/Month page, one per [TrendsInput], through [PeriodCalls]. */
+/** The requests behind a page of Trends, one per [TrendsInput], through [PeriodCalls]. */
 object TrendsRequests {
     val all: List<TrendsRequest<*>> = listOf(
         request(TrendsInput.Days, PeriodCalls.days, RequestScope.Shown, { current.days }) {

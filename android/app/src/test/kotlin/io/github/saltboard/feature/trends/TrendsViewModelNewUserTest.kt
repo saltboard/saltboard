@@ -22,7 +22,7 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * The Welcome card on Week and Month (docs/ux-empty-states.md section 5): an empty current period
+ * The Welcome card on Trends (docs/ux-empty-states.md section 5): an empty current period
  * without watch data before it asks Garmin once for any activity; a past period never asks.
  */
 @OptIn(ExperimentalCoroutinesApi::class)

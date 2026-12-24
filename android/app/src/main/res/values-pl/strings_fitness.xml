@@ -4,7 +4,7 @@
 <!-- Polish (pl). Translated with AI (rules: docs/ux-i18n.md).
      Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
 <resources>
-    <!-- Fitness card (Today, Week, Month) -->
+    <!-- Fitness card (Today, Trends) -->
     <string name="fitness_card_title">Kondycja</string>
     <string name="fitness_card_subtitle">Szacunki Garmina</string>
     <string name="fitness_vo2max">VO2max</string>
