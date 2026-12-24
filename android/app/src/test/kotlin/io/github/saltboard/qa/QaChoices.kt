@@ -40,6 +40,7 @@ data class QaScreen(
         Metric("metric"),
         ShareScreen("share-screen"),
         ShareImage("share-image"),
+        ArrangeToday("arrange-today"),
         Settings("settings"),
         Language("language"),
         Licences("licences"),

@@ -59,10 +59,33 @@ class TodayPartsTest {
 
     @Test
     fun theContextFailsSilently() {
-        val failed =
+        val days =
             TodayRequests.context.merge(TodayParts(date), Fetched(Part.Failed(error), null))
-        assertTrue(failed.settled(DayPart.Context))
+        val failed = TodayRequests.nights.merge(days, Fetched(Part.Failed(error), null))
+        assertTrue(failed.settled(DayPart.Context, DayPart.Nights))
         assertTrue(failed.errors.isEmpty())
+    }
+
+    /** A hidden card's part holds nothing up, and what is still on hand of it says nothing. */
+    @Test
+    fun aPartNobodyWantsNeitherWaitsNorFailsNorAges() {
+        val wanted = setOf(DayPart.Summary, DayPart.Activities, DayPart.Context)
+        val old = TodayRequests.heartRate
+            .merge(TodayParts(date), Fetched(Part.Loaded(null), 1_000L))
+            .let { TodayRequests.hrv.merge(it, Fetched(Part.Failed(error), null)) }
+            .let { TodayRequests.summary.merge(it, Fetched(summary(100), 5_000L)) }
+        assertEquals(1_000L, old.updatedAtMillis)
+        assertEquals(listOf(error), old.errors)
+        val hidden = old.copy(wanted = wanted)
+        assertEquals(5_000L, hidden.updatedAtMillis)
+        assertTrue(hidden.errors.isEmpty())
+        assertTrue(hidden.settled(DayPart.Sleep, DayPart.Summary))
+        assertFalse(hidden.allSettled)
+        val rest = listOf(DayPart.Activities, DayPart.Context)
+            .fold(hidden) { parts, key -> parts.copyFailed(key, error) }
+        assertTrue(rest.allSettled)
+        // Shown again, the card has what was on hand.
+        assertEquals(Part.Loaded(null), rest.copy(wanted = DayPart.entries.toSet()).heartRate)
     }
 
     @Test
@@ -112,6 +135,7 @@ class TodayPartsTest {
             DayPart.Activities -> copy(activities = failed)
             DayPart.Vo2Max -> copy(vo2Max = failed)
             DayPart.Context -> copy(context = failed)
+            DayPart.Nights -> copy(nights = failed)
         }
     }
 }

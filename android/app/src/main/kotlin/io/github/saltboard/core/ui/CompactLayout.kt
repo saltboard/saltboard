@@ -95,6 +95,13 @@ object CompactLayout {
         }
     }
 
+    /**
+     * How a tile made for half of the width is laid out when it stands alone: as a card of its own,
+     * with the label beside the badge and a chevron, as every wide card has them.
+     */
+    fun aloneForm(widthDp: Float, fontScale: Float): TileForm =
+        if (oneItemPerLine(widthDp, fontScale)) TileForm.OwnRowOnePerLine else TileForm.OwnRow
+
     /** What is not tile in a row of two: the gutters of the screen (16 dp each) and the gap (8). */
     private const val PAIR_AROUND_DP = 40f
 

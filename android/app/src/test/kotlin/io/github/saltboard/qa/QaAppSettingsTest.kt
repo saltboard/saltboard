@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
+import io.github.saltboard.data.model.TodayCard
 import io.github.saltboard.data.prefs.AppPreferences
 import java.nio.file.Files
 import kotlinx.coroutines.CoroutineScope
@@ -105,6 +106,24 @@ class QaAppSettingsTest {
         assertTrue(failure("trends_length=Year").contains("Month"))
         assertTrue(failure("units").contains("not key=value"))
         assertTrue(failure("=on").contains("not key=value"))
+    }
+
+    @Test
+    fun theCardsOfTodayAreTakenByTheirIds() {
+        val read = renderedWith("today_order=sleep.vitals.calories, today_hidden=spo2.hr") {
+            todayArrangement.first()
+        }
+        assertEquals(setOf(TodayCard.Spo2, TodayCard.HeartRate), read.hidden)
+        val named = listOf(TodayCard.Sleep, TodayCard.Vitals, TodayCard.Calories)
+        assertEquals(named, read.order.filter { it in named })
+        val none = renderedWith("today_hidden=all") { todayArrangement.first() }
+        assertEquals(emptyList<TodayCard>(), none.shown)
+        assertEquals(TodayCard.entries, none.order)
+        assertTrue(failure("today_order=sleep.steps").contains("body-battery"))
+        assertTrue(failure("today_hidden=sleep.sleep").contains("each once"))
+        // Publish evidence takes 64 characters: every card but one, which then keeps its place.
+        val longest = TodayCard.entries.dropLast(1).joinToString(".") { it.id }
+        assertTrue(longest, longest.length <= 64)
     }
 
     @Test

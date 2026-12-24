@@ -5,6 +5,8 @@ package io.github.saltboard.data.prefs
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import io.github.saltboard.core.units.ClockFormat
+import io.github.saltboard.data.model.TodayArrangement
+import io.github.saltboard.data.model.TodayCard
 import java.io.File
 import java.nio.file.Files
 import kotlinx.coroutines.CoroutineScope
@@ -137,6 +139,36 @@ class AppPreferencesTest {
         assertTrue(reopened.useTranslucentBars.first())
         reopened.setUseTranslucentBars(false)
         assertFalse(reopened.useTranslucentBars.first())
+    }
+
+    @Test
+    fun todayIsAsItWasUntilItIsArrangedAndAChangeIsKept() = runBlocking {
+        val first = open()
+        assertEquals(TodayArrangement.Default, first.todayArrangement.first())
+        first.editTodayArrangement { it.moved(TodayCard.Sleep, 0) }
+        first.editTodayArrangement { it.withCard(TodayCard.Calories, shown = false) }
+        closeAll()
+        val second = open()
+        val kept = second.todayArrangement.first()
+        assertEquals(TodayCard.Sleep, kept.order.first())
+        assertEquals(setOf(TodayCard.Calories), kept.hidden)
+        // As the other settings of the look: the next account keeps it.
+        second.clearNavigationState()
+        assertEquals(kept, second.todayArrangement.first())
+    }
+
+    /** Only what differs is stored, so a later version may change the rest of its default. */
+    @Test
+    fun theDefaultOfTodayIsNotStored() = runBlocking {
+        val store = store()
+        val preferences = AppPreferences(store) { "PL" }
+        preferences.editTodayArrangement { it.withCard(TodayCard.Spo2, shown = false) }
+        assertEquals(
+            mapOf(AppPreferences.KEY_TODAY_HIDDEN to "spo2"),
+            store.data.first().asMap(),
+        )
+        preferences.editTodayArrangement { TodayArrangement.Default }
+        assertTrue(store.data.first().asMap().isEmpty())
     }
 
     /** A default may change later: only a choice of the person is written. */

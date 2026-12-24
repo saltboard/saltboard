@@ -5,6 +5,7 @@ package io.github.saltboard.data.prefs
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -12,8 +13,10 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import io.github.saltboard.core.units.ClockFormat
 import io.github.saltboard.core.units.UnitSystem
+import io.github.saltboard.data.model.TodayArrangement
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
 private val Context.appPrefsDataStore: DataStore<Preferences> by preferencesDataStore(
@@ -138,6 +141,25 @@ class AppPreferences internal constructor(
     }
 
     /**
+     * "Arrange Today" (docs/ux-home.md section 4.1): the order of its cards and the hidden ones.
+     * The default until the person changes something; what is still as in the default is not stored.
+     */
+    val todayArrangement: Flow<TodayArrangement> =
+        store.data.map { it.todayArrangement() }.distinctUntilChanged()
+
+    /** Stores what [change] makes of the stored arrangement, one change after the other. */
+    suspend fun editTodayArrangement(change: (TodayArrangement) -> TodayArrangement) {
+        store.edit {
+            val changed = change(it.todayArrangement())
+            it.setOrRemove(KEY_TODAY_ORDER, changed.storedOrder)
+            it.setOrRemove(KEY_TODAY_HIDDEN, changed.storedHidden)
+        }
+    }
+
+    private fun Preferences.todayArrangement() =
+        TodayArrangement.read(this[KEY_TODAY_ORDER], this[KEY_TODAY_HIDDEN])
+
+    /**
      * "Developer options" (#224, docs/developer-options.md): hidden until the version in Settings
      * is tapped 7 times; while on, the in-memory network log runs. Off by default.
      */
@@ -176,13 +198,11 @@ class AppPreferences internal constructor(
 
     /** Stores [encoded], or removes the stored filter when it is null. */
     suspend fun setActivitiesFilter(encoded: String?) {
-        store.edit {
-            if (encoded == null) {
-                it.remove(KEY_ACTIVITIES_FILTER)
-            } else {
-                it[KEY_ACTIVITIES_FILTER] = encoded
-            }
-        }
+        store.edit { it.setOrRemove(KEY_ACTIVITIES_FILTER, encoded) }
+    }
+
+    private fun MutablePreferences.setOrRemove(key: Preferences.Key<String>, value: String?) {
+        if (value == null) remove(key) else this[key] = value
     }
 
     /**
@@ -240,6 +260,8 @@ class AppPreferences internal constructor(
         val KEY_ACTIVITIES_FILTER = stringPreferencesKey("activities_filter")
         val KEY_VO2_HISTORY_FROM = stringPreferencesKey("vo2_history_from")
         val KEY_SHOW_WEIGHT = booleanPreferencesKey("show_weight")
+        val KEY_TODAY_ORDER = stringPreferencesKey("today_order")
+        val KEY_TODAY_HIDDEN = stringPreferencesKey("today_hidden")
         val KEY_DEVELOPER_OPTIONS = booleanPreferencesKey("developer_options")
     }
 }

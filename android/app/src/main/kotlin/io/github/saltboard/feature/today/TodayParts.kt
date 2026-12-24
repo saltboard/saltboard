@@ -8,6 +8,7 @@ import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.BodyBatteryDay
 import io.github.saltboard.data.model.DailySleep
 import io.github.saltboard.data.model.DailySummary
+import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.model.HeartRateDay
 import io.github.saltboard.data.model.HrvDay
 import io.github.saltboard.data.model.MaxMetDay
@@ -18,8 +19,6 @@ import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.Part
 import io.github.saltboard.data.repository.loadPart
 import java.time.LocalDate
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 
 /*
  * Today loads, refreshes and fails per card (android/docs/architecture.md section 3 "Per-card
@@ -27,12 +26,29 @@ import kotlinx.coroutines.coroutineScope
  * from whatever has arrived. Pure Kotlin, unit-tested in TodayPartsTest.
  */
 
-/** One request behind Today's cards: a part of the day or its 28-day context. */
-enum class DayPart { Summary, Sleep, Hrv, HeartRate, BodyBattery, Activities, Vo2Max, Context }
+/**
+ * One request behind Today's cards: a part of the day, or one of the two of its 28-day context (the
+ * daily summaries, [Context], and the [Nights]).
+ */
+enum class DayPart {
+    Summary,
+    Sleep,
+    Hrv,
+    HeartRate,
+    BodyBattery,
+    Activities,
+    Vo2Max,
+    Context,
+    Nights,
+}
 
 /**
  * The parts of one day as they arrive. A part is null while its request is pending, else its
  * result; a card is built once every part it reads has settled ([settled]).
+ *
+ * @property wanted the parts the shown cards read ([TodayRequests.wantedBy]). Another one is never
+ *   asked for, so nothing waits for it, its age says nothing about the page and its failure is none;
+ *   what is on hand of it is kept for the day its card is shown again.
  */
 data class TodayParts(
     val date: LocalDate,
@@ -43,12 +59,14 @@ data class TodayParts(
     val bodyBattery: Part<BodyBatteryDay?>? = null,
     val activities: Part<List<ActivityListItem>>? = null,
     val vo2Max: Part<List<MaxMetDay>>? = null,
-    val context: Part<TodayContext>? = null,
+    val context: Part<List<DailySummaryV2>>? = null,
+    val nights: Part<List<DailySleep>>? = null,
     /**
      * When the live data of each part on hand was fetched (epoch millis); a part with final data
      * (a settled day) or none yet has no entry.
      */
     val fetchedAt: Map<DayPart, Long> = emptyMap(),
+    val wanted: Set<DayPart> = DayPart.entries.toSet(),
 ) {
     /** The result of [key]; null while it is pending. */
     fun part(key: DayPart): Part<*>? = when (key) {
@@ -60,26 +78,27 @@ data class TodayParts(
         DayPart.Activities -> activities
         DayPart.Vo2Max -> vo2Max
         DayPart.Context -> context
+        DayPart.Nights -> nights
     }
 
-    /** True once every part in [keys] has loaded or failed. */
-    fun settled(vararg keys: DayPart): Boolean = keys.all { part(it) != null }
+    /** True once every [wanted] part in [keys] has loaded or failed. */
+    fun settled(vararg keys: DayPart): Boolean = keys.all { it !in wanted || part(it) != null }
 
-    /** Every part has loaded or failed. */
-    val allSettled: Boolean get() = DayPart.entries.all { part(it) != null }
+    /** Every [wanted] part has loaded or failed. */
+    val allSettled: Boolean get() = wanted.all { part(it) != null }
 
     /** At least one part has arrived: the day's cards replace the page skeleton. */
     val anyArrived: Boolean get() = DayPart.entries.any { part(it) != null }
 
-    /** Fetch time of the oldest live data on hand ("as of 14:05"); null when all final. */
-    val updatedAtMillis: Long? get() = fetchedAt.values.minOrNull()
+    /** Fetch time of the oldest live data shown ("as of 14:05"); null when all final. */
+    val updatedAtMillis: Long? get() = fetchedAt.filterKeys { it in wanted }.values.minOrNull()
 
     /**
      * Errors of the day's own parts that failed without a cached value (not of the parts in
      * [SILENT]): their cards show Retry, and the next automatic refresh asks for them again.
      */
     val errors: List<GarminException>
-        get() = DayPart.entries.filter { it !in SILENT }
+        get() = DayPart.entries.filter { it in wanted && it !in SILENT }
             .mapNotNull { part(it)?.errorOrNull }
 
     /**
@@ -95,6 +114,7 @@ data class TodayParts(
         activities = activities ?: cached.activities,
         vo2Max = vo2Max ?: cached.vo2Max,
         context = context ?: cached.context,
+        nights = nights ?: cached.nights,
         fetchedAt = cached.fetchedAt.filterKeys { part(it) == null } + fetchedAt,
     )
 
@@ -120,17 +140,17 @@ data class TodayParts(
          * Parts whose failure nothing on the screen names: the baselines of the context, and the
          * row of a new VO2max estimate, which is missing on most days anyway.
          */
-        val SILENT = setOf(DayPart.Context, DayPart.Vo2Max)
+        val SILENT = setOf(DayPart.Context, DayPart.Nights, DayPart.Vo2Max)
     }
 }
 
 /**
- * The request of one [DayPart], made through the shared [DayCalls], so Today, prefetch and the
+ * The request of one [DayPart], made through the shared [call], so Today, prefetch and the
  * background refresh (`FreshDataRefresher`) ask for the same cache keys.
  */
 class DayRequest<T> internal constructor(
     val key: DayPart,
-    private val call: suspend (GarminRepository, LocalDate, Boolean) -> T,
+    val call: DayCall<T>,
     private val read: TodayParts.() -> Part<T>?,
     private val write: TodayParts.(Part<T>) -> TodayParts,
 ) {
@@ -139,7 +159,9 @@ class DayRequest<T> internal constructor(
         repository: GarminRepository,
         date: LocalDate,
         refresh: Boolean,
-    ): Fetched<Part<T>> = repository.withDataAge { loadPart { call(repository, date, refresh) } }
+    ): Fetched<Part<T>> = repository.withDataAge {
+        loadPart { call.load(repository, date, refresh) }
+    }
 
     /** [parts] with [fetched] merged in by the rule of [TodayParts.merged]. */
     fun merge(parts: TodayParts, fetched: Fetched<Part<T>>): TodayParts =
@@ -171,51 +193,40 @@ class Arrival(
     fun into(parts: TodayParts): TodayParts = apply(parts)
 }
 
-/**
- * The requests behind Today's cards, one per [DayPart]: the shared [DayCalls], with the two
- * context calls loaded together as one part.
- */
+/** The requests behind Today's cards, one per [DayPart], each through its shared [DayCalls] call. */
 object TodayRequests {
     val summary: DayRequest<DailySummary?> =
-        request(DayPart.Summary, DayCalls.summary, { summary }) { copy(summary = it) }
+        DayRequest(DayPart.Summary, DayCalls.summary, { summary }) { copy(summary = it) }
     val sleep: DayRequest<DailySleep?> =
-        request(DayPart.Sleep, DayCalls.sleep, { sleep }) { copy(sleep = it) }
+        DayRequest(DayPart.Sleep, DayCalls.sleep, { sleep }) { copy(sleep = it) }
     val hrv: DayRequest<HrvDay?> =
-        request(DayPart.Hrv, DayCalls.hrv, { hrv }) { copy(hrv = it) }
+        DayRequest(DayPart.Hrv, DayCalls.hrv, { hrv }) { copy(hrv = it) }
     val heartRate: DayRequest<HeartRateDay?> =
-        request(DayPart.HeartRate, DayCalls.heartRate, { heartRate }) { copy(heartRate = it) }
+        DayRequest(DayPart.HeartRate, DayCalls.heartRate, { heartRate }) { copy(heartRate = it) }
     val bodyBattery: DayRequest<BodyBatteryDay?> =
-        request(DayPart.BodyBattery, DayCalls.bodyBattery, { bodyBattery }) {
+        DayRequest(DayPart.BodyBattery, DayCalls.bodyBattery, { bodyBattery }) {
             copy(bodyBattery = it)
         }
     val activities: DayRequest<List<ActivityListItem>> =
-        request(DayPart.Activities, DayCalls.activities, { activities }) { copy(activities = it) }
+        DayRequest(DayPart.Activities, DayCalls.activities, { activities }) {
+            copy(activities = it)
+        }
     val vo2Max: DayRequest<List<MaxMetDay>> =
-        request(DayPart.Vo2Max, DayCalls.vo2Max, { vo2Max }) { copy(vo2Max = it) }
+        DayRequest(DayPart.Vo2Max, DayCalls.vo2Max, { vo2Max }) { copy(vo2Max = it) }
 
-    /** The 28-day context: its summaries and nights, in parallel. */
-    val context: DayRequest<TodayContext> = DayRequest(
-        DayPart.Context,
-        { repository, d, r ->
-            coroutineScope {
-                val days = async { DayCalls.contextDays.load(repository, d, r) }
-                val nights = async { DayCalls.contextSleep.load(repository, d, r) }
-                TodayContext(days.await(), nights.await())
-            }
-        },
-        { context },
-    ) { copy(context = it) }
+    /** The daily summaries of the 28-day context: the week's intensity, the usual, a step goal. */
+    val context: DayRequest<List<DailySummaryV2>> =
+        DayRequest(DayPart.Context, DayCalls.contextDays, { context }) { copy(context = it) }
+
+    /** The nights of the 28-day context, which only the insight of the sleep card reads. */
+    val nights: DayRequest<List<DailySleep>> =
+        DayRequest(DayPart.Nights, DayCalls.contextSleep, { nights }) { copy(nights = it) }
 
     /** Every request, in the order of [DayPart]. */
     val all: List<DayRequest<*>> =
-        listOf(summary, sleep, hrv, heartRate, bodyBattery, activities, vo2Max, context)
+        listOf(summary, sleep, hrv, heartRate, bodyBattery, activities, vo2Max, context, nights)
 
-    /** The request of [key] made through the shared [call]. */
-    private fun <T> request(
-        key: DayPart,
-        call: DayCall<T>,
-        read: TodayParts.() -> Part<T>?,
-        write: TodayParts.(Part<T>) -> TodayParts,
-    ): DayRequest<T> =
-        DayRequest(key, { repository, d, r -> call.load(repository, d, r) }, read, write)
+    /** The parts that the shown cards read, by their [calls] ([DayCalls.forCards]). */
+    fun wantedBy(calls: List<DayCall<*>>): Set<DayPart> =
+        all.filter { it.call in calls }.map { it.key }.toSet()
 }

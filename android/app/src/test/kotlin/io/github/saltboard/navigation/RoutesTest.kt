@@ -48,6 +48,8 @@ class RoutesTest {
         assertEquals(MeRoute, roundTrip(MeRoute.serializer(), MeRoute))
         assertEquals(AllMetricsRoute, roundTrip(AllMetricsRoute.serializer(), AllMetricsRoute))
         assertEquals(SettingsRoute, roundTrip(SettingsRoute.serializer(), SettingsRoute))
+        val arrange = roundTrip(ArrangeTodayRoute.serializer(), ArrangeTodayRoute)
+        assertEquals(ArrangeTodayRoute, arrange)
         assertEquals(LicensesRoute, roundTrip(LicensesRoute.serializer(), LicensesRoute))
         assertEquals(LanguageRoute, roundTrip(LanguageRoute.serializer(), LanguageRoute))
         assertEquals(

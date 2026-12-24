@@ -13,6 +13,7 @@ import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.model.HeartRateDay
 import io.github.saltboard.data.model.HrvDay
 import io.github.saltboard.data.model.MaxMetDay
+import io.github.saltboard.data.model.TodayCard
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.sync.FreshDataRefresher.Outcome
 import io.github.saltboard.testing.FakeClock
@@ -35,11 +36,13 @@ class FreshDataRefresherTest {
     private val today = LocalDate.of(2026, 5, 10)
     private val repository = RecordingRepository()
     private var signOutWaits = 0
+    private var shown: List<TodayCard> = TodayCard.entries
 
     private fun refresher(signedIn: Boolean = true) = FreshDataRefresher(
         credentials = InMemoryCredentialStore(signedIn),
         repository = repository,
         awaitAuthSignOut = { signOutWaits++ },
+        shownCards = { shown },
         clock = FakeClock({ today }),
     )
 
@@ -82,8 +85,23 @@ class FreshDataRefresherTest {
         assertEquals(
             names.map { it to today } + names.map { it to yesterday } +
                 listOf("context-days" to today, "context-sleep" to today),
-            FreshDataRefresher.requests(today).map { it.call.name to it.date },
+            FreshDataRefresher.requests(today, shown).map { it.call.name to it.date },
         )
+    }
+
+    /** What nobody sees is not kept fresh either; the steps and the activity always are. */
+    @Test
+    fun hiddenCardsAreNotRefreshed() = runTest {
+        shown = emptyList()
+        assertEquals(Outcome.Done, refresher().refresh())
+        val expected = listOf(
+            "summary 2026-05-10",
+            "activities 2026-05-10..2026-05-10",
+            "summary 2026-05-09",
+            "activities 2026-05-09..2026-05-09",
+            "context-days 2026-04-12..2026-05-10",
+        ).map { "$it refresh=false" }
+        assertEquals(expected.sorted(), repository.requests.sorted())
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)

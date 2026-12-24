@@ -52,6 +52,7 @@ on:
           - metric-vo2-max-all
           - share-screen
           - share-image
+          - arrange-today
           - settings
           - language
           - licences

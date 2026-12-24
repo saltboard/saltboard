@@ -11,6 +11,9 @@ import io.github.saltboard.core.ui.PageCache
 import io.github.saltboard.core.ui.UiState
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.Outings
+import io.github.saltboard.data.model.TodayArrangement
+import io.github.saltboard.data.repository.DayCall
+import io.github.saltboard.data.repository.DayCalls
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.OutingRepository
 import io.github.saltboard.data.repository.PrefetchFocus
@@ -35,6 +38,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
@@ -47,6 +52,8 @@ class TodayViewModel(
     initialDate: LocalDate? = null,
     /** Today's date, now and the time zone (a fake clock in tests). */
     private val clock: AppClock = SystemAppClock,
+    /** "Arrange Today": nothing is asked for before it is known, and nothing for a hidden card. */
+    arrangement: Flow<TodayArrangement> = flowOf(TodayArrangement.Default),
     /** Prefetches the neighbouring days once a day has loaded; null in tests. */
     prefetcher: PrefetchFocusSink? = null,
     /** Days prefetch has finished: the neighbours among them are read from the cache at once. */
@@ -66,6 +73,7 @@ class TodayViewModel(
                 !it.isAfter(clock.today())
             } ?: clock.today(),
             today = clock.today(),
+            arrangement = null,
         ),
     )
     val state: StateFlow<TodayUiState> = _state.asStateFlow()
@@ -81,6 +89,13 @@ class TodayViewModel(
      * parts or joins put in its place.
      */
     private var loading: LocalDate? = null
+
+    /** The requests of the shown cards and the parts they bring; none until the setting is read. */
+    private var calls: List<DayCall<*>> = emptyList()
+    private var wanted: Set<DayPart> = emptySet()
+
+    /** What the load in flight, or the last one, asked for: [wanted] at its start. */
+    private var asked: Set<DayPart> = emptySet()
 
     /**
      * The parts of each day in memory: the one copy that loads, cache peeks and the steps
@@ -123,6 +138,8 @@ class TodayViewModel(
     )
 
     init {
+        // Before the load, which waits for the first arrangement.
+        viewModelScope.launch { arrangement.collect { arrange(it) } }
         load(refresh = false)
         viewModelScope.launch {
             repository.syncStatus.collect { status ->
@@ -148,6 +165,26 @@ class TodayViewModel(
         }
     }
 
+    /**
+     * Shows the cards as [arrangement] says. A card that is shown again takes what the cache has of
+     * it at once; the rest is asked for when Today is seen again ([refreshIfStale]), so switching a
+     * card on and off costs nothing.
+     */
+    private suspend fun arrange(arrangement: TodayArrangement) {
+        val before = wanted
+        calls = DayCalls.forCards(arrangement.shown)
+        wanted = TodayRequests.wantedBy(calls)
+        _state.update { it.copy(arrangement = arrangement) }
+        // Another order alone changes no model.
+        if (wanted == before) return
+        val days = parts.keys.toList()
+        days.forEach { parts[it] = partsOf(it).copy(wanted = wanted) }
+        for (date in days) {
+            if (!complete(date)) peekInto(date)
+            rebuild(date)
+        }
+    }
+
     fun refresh() = load(refresh = true)
 
     /**
@@ -162,10 +199,10 @@ class TodayViewModel(
             showDate(today)
             return
         }
-        if (loadJob?.isActive == true) return
-        if (current.content.data != null && needsRefresh(current.date, current.updatedAtMillis)) {
-            load(refresh = false, debounce = false)
-        }
+        // A load that began before a card was shown again does not bring that card.
+        if (loadJob?.isActive == true && asked.containsAll(wanted)) return
+        val stale = needsRefresh(current.date, current.updatedAtMillis) || !complete(current.date)
+        if (current.content.data != null && stale) load(refresh = false, debounce = false)
     }
 
     /**
@@ -221,6 +258,7 @@ class TodayViewModel(
             )
         }
         loadJob = viewModelScope.launch {
+            _state.first { it.arrangement != null }
             // Show every card the cache has at once, before the debounce (also for a day that is
             // only partly in memory).
             if (!refresh && !complete(date)) peekInto(date)
@@ -253,12 +291,12 @@ class TodayViewModel(
             if (date == clock.today()) stepsSync.onTodayLoaded(date, loaded)
             preloadNeighbours(date)
             // The focused day has loaded: prefetch its neighbours (architecture.md section 10).
-            focus.report(PrefetchFocus.Day(date))
+            focus.report(PrefetchFocus.Day(date, calls))
         }
     }
 
     /**
-     * Loads every part of [date] on its own (architecture.md section 3 "Per-card loading"): each
+     * Loads every [wanted] part of [date] on its own (architecture.md section 3 "Per-card loading"): each
      * arrival is merged into [parts] at once (a failure keeps a cached value) and the model is
      * rebuilt off the main thread, conflated, so a slow or failing request holds only its own
      * card. Returns the errors of the day's own parts. A lost login cancels the load: the session
@@ -269,10 +307,11 @@ class TodayViewModel(
         // Only the latest parts are built: arrivals during a build collapse into the next one.
         val arrivals = Channel<Unit>(Channel.CONFLATED)
         val failures = mutableListOf<GarminException>()
+        asked = wanted
         coroutineScope {
             val builder = launch { arrivals.consumeEach { rebuild(date) } }
             coroutineScope {
-                for (request in TodayRequests.all) {
+                for (request in requests()) {
                     launch {
                         val arrival = request.arrive(repository, date, refresh)
                         val error = arrival.error
@@ -295,10 +334,14 @@ class TodayViewModel(
         return failures.toList()
     }
 
-    /** The parts of [date] in memory; none yet when it was never read. */
-    private fun partsOf(date: LocalDate): TodayParts = parts[date] ?: TodayParts(date)
+    /** The requests of the shown cards. */
+    private fun requests(): List<DayRequest<*>> = TodayRequests.all.filter { it.key in wanted }
 
-    /** True when every part of [date] is in memory: nothing more to read from the cache. */
+    /** The parts of [date] in memory; none yet when it was never read. */
+    private fun partsOf(date: LocalDate): TodayParts =
+        parts[date] ?: TodayParts(date, wanted = wanted)
+
+    /** True when every [wanted] part of [date] is in memory: nothing more to read from the cache. */
     private fun complete(date: LocalDate): Boolean = parts[date]?.allSettled == true
 
     /**
@@ -342,7 +385,7 @@ class TodayViewModel(
      */
     private suspend fun peekInto(date: LocalDate) {
         val cached = coroutineScope {
-            TodayRequests.all.map { async { it.peek(repository, date) } }
+            requests().map { async { it.peek(repository, date) } }
                 .awaitAll()
                 .fold(TodayParts(date)) { found, arrival -> arrival?.into(found) ?: found }
         }
@@ -398,7 +441,7 @@ class TodayViewModel(
         focus.onVisible()
         val s = _state.value
         if (s.content.data != null && !s.content.isRefreshing) {
-            focus.report(PrefetchFocus.Day(s.date))
+            focus.report(PrefetchFocus.Day(s.date, calls))
         }
     }
 

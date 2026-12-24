@@ -119,9 +119,10 @@ class QaJobInStepTest {
 
     /** A value [QaAppSettings] accepts for [entry]. */
     private fun sample(entry: PreferenceSchema.Entry): String =
-        QaAppSettings.KNOWN_VALUES[entry.name]?.first() ?: when (entry.type) {
-            PreferenceSchema.Type.Boolean -> "on"
-            PreferenceSchema.Type.String -> "text"
+        QaAppSettings.KNOWN_VALUES[entry.name]?.first() ?: when {
+            entry.name in QaAppSettings.CARD_LISTS -> QaAppSettings.ALL_CARDS
+            entry.type == PreferenceSchema.Type.Boolean -> "on"
+            entry.type == PreferenceSchema.Type.String -> "text"
             else -> "1"
         }
 

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Japanese (ja). Translated with AI (rules: docs/ux-i18n.md).
+     The page "Arrange Today". Keep placeholders (%1$s, %2$s…) exactly as in values/. -->
+<resources>
+    <string name="arrange_title">「今日」の表示を編集</string>
+    <string name="arrange_settings_hint">カードの並べ替えと非表示</string>
+    <string name="arrange_hint">カードをドラッグして並べ替え、表示しないものをオフにします。すべての日に適用されます。値は「傾向」と「自分」で引き続き確認できます。</string>
+    <string name="arrange_always_on_top">常に一番上に表示</string>
+    <string name="arrange_activity">その日のアクティビティ</string>
+    <string name="arrange_vitals">安静時心拍、HRV、ストレス</string>
+    <string name="arrange_no_data">ウォッチのデータがまだありません</string>
+    <string name="arrange_estimate_day">新しい推定値が出た日のみ</string>
+    <string name="arrange_position">%1$s、%3$s 件中 %2$s 番目</string>
+    <string name="arrange_move">%1$sを移動</string>
+    <string name="arrange_move_up">上に移動</string>
+    <string name="arrange_move_down">下に移動</string>
+    <string name="arrange_restore">デフォルトの順序に戻す</string>
+    <string name="arrange_restored">デフォルトの順序に戻し、すべてのカードを表示しました</string>
+</resources>

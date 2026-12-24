@@ -45,6 +45,7 @@ import io.github.saltboard.di.LocalAppContainer
 import io.github.saltboard.feature.activities.ActivitiesScreen
 import io.github.saltboard.feature.activities.ActivityFilter
 import io.github.saltboard.feature.activitydetail.ActivityDetailScreen
+import io.github.saltboard.feature.arrange.ArrangeTodayScreen
 import io.github.saltboard.feature.joined.JoinedScreen
 import io.github.saltboard.feature.login.LoginScreen
 import io.github.saltboard.feature.me.AllMetricsScreen
@@ -92,6 +93,7 @@ internal fun SaltboardNavHost(
         )
     }
     val openJoined: (Long) -> Unit = { id -> navController.navigate(JoinedRoute(id)) }
+    val arrangeToday: () -> Unit = { navController.navigate(ArrangeTodayRoute) }
     val shareActivity: (Long) -> Unit = { id -> navController.navigate(ShareRoute(id)) }
     val openDayActivities: (LocalDate) -> Unit = { day ->
         navController.navigate(FilteredActivitiesRoute(null, "$day", "$day"))
@@ -206,6 +208,7 @@ internal fun SaltboardNavHost(
                         onOpenJoined = openJoined,
                         onShareActivity = shareActivity,
                         onOpenDayActivities = openDayActivities,
+                        onArrange = arrangeToday,
                         onOpenMetric = openMetric,
                         reselectSignal = reselects[TopLevelDestination.Today] ?: 0,
                         updateBanner = updateBannerSlot(LocalAppContainer.current.updates),
@@ -234,6 +237,7 @@ internal fun SaltboardNavHost(
                         onOpenJoined = openJoined,
                         onShareActivity = shareActivity,
                         onOpenDayActivities = openDayActivities,
+                        onArrange = arrangeToday,
                         initialDate = date,
                         onBack = { navController.popBackStack() },
                         onOpenMetric = openMetric,
@@ -347,9 +351,13 @@ internal fun SaltboardNavHost(
                         onBack = { navController.popBackStack() },
                         onOpenLicenses = { navController.navigate(LicensesRoute) },
                         onOpenLanguage = { navController.navigate(LanguageRoute) },
+                        onArrangeToday = arrangeToday,
                         onOpenDeveloperOptions = { navController.navigate(DeveloperOptionsRoute) },
                         appLanguage = LocalAppContainer.current.appLanguage,
                     )
+                }
+                destination<ArrangeTodayRoute>(controller) {
+                    ArrangeTodayScreen(onBack = { navController.popBackStack() })
                 }
                 destination<LanguageRoute>(controller) {
                     LanguagePickerScreen(

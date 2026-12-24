@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Polish (pl). Translated with AI (rules: docs/ux-i18n.md).
+     The page "Arrange Today". Keep placeholders (%1$s, %2$s…) exactly as in values/. -->
+<resources>
+    <string name="arrange_title">Ułóż ekran Dziś</string>
+    <string name="arrange_settings_hint">Przesuwaj i ukrywaj karty</string>
+    <string name="arrange_hint">Przeciągnij karty w wybranej kolejności i wyłącz te, które chcesz ukryć. Dotyczy to każdego dnia. Ich wartości zostają w zakładkach Trendy i Ja.</string>
+    <string name="arrange_always_on_top">Zawsze na górze</string>
+    <string name="arrange_activity">Aktywność dnia</string>
+    <string name="arrange_vitals">Tętno spoczynkowe, HRV i stres</string>
+    <string name="arrange_no_data">Zegarek nie przesłał jeszcze danych</string>
+    <string name="arrange_estimate_day">Tylko w dniu nowego szacunku</string>
+    <string name="arrange_position">%1$s, %2$s z %3$s</string>
+    <string name="arrange_move">Przenieś: %1$s</string>
+    <string name="arrange_move_up">Przenieś w górę</string>
+    <string name="arrange_move_down">Przenieś w dół</string>
+    <string name="arrange_restore">Przywróć domyślną kolejność</string>
+    <string name="arrange_restored">Przywrócono domyślną kolejność i wszystkie karty</string>
+</resources>

@@ -4,6 +4,7 @@
 package io.github.saltboard.qa
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -91,12 +92,29 @@ class QaValuesTest {
 
     @Test
     fun cardKeysMatchAsWrittenAndAsEnumNames() {
-        assertEquals(listOf("body-battery", "BodyBattery"), QaScroll.candidateKeys("body-battery"))
+        assertEquals(
+            listOf("body-battery-change", "BodyBatteryChange"),
+            QaScroll.candidateKeys("body-battery-change"),
+        )
         assertEquals(listOf("weight", "Weight"), QaScroll.candidateKeys("weight"))
         assertEquals(
             listOf("recovery-title", "RecoveryTitle"),
             QaScroll.candidateKeys("recovery-title"),
         )
+    }
+
+    /** Arranged by hand, a half of Today stands before, behind or without the other one. */
+    @Test
+    fun aHalfOfTodayIsFoundInWhateverRowItStands() {
+        val rows = listOf("body-battery-intensity", "intensity-body-battery")
+        listOf("body-battery", "intensity").forEach { half ->
+            val keys = QaScroll.candidateKeys(half)
+            assertEquals(half, half, keys.first())
+            assertTrue(half, keys.containsAll(rows))
+        }
+        val pair = QaScroll.candidateKeys("body-battery-intensity")
+        assertTrue("$pair", pair.containsAll(rows + "body-battery"))
+        assertFalse("the other half alone: $pair", "intensity" in pair)
     }
 
     @Test

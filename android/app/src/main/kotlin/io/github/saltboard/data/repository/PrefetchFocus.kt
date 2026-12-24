@@ -17,8 +17,8 @@ import kotlinx.coroutines.flow.Flow
 
 /** What the user looks at. Screens report it; ViewModels never prefetch themselves. */
 sealed interface PrefetchFocus {
-    /** The Today pager shows [date]. */
-    data class Day(val date: LocalDate) : PrefetchFocus
+    /** The Today pager shows [date], with the cards that read [calls] ([DayCalls.forCards]). */
+    data class Day(val date: LocalDate, val calls: List<DayCall<*>> = DayCalls.all) : PrefetchFocus
 
     /**
      * Trends shows the week or month [range]; [kind] says how to step to the neighbours.
@@ -71,9 +71,10 @@ enum class PeriodKind {
 /** One unit of prefetch work; its parts are the repository calls a screen makes for it. */
 sealed interface PrefetchItem {
     /**
-     * The per-day parts of `day(date)` (the 28-day context buckets are shared and usually cached).
+     * The parts of `day(date)` that the shown cards of Today read, [calls] (the 28-day context
+     * buckets are shared and usually cached).
      */
-    data class Day(val date: LocalDate) : PrefetchItem
+    data class Day(val date: LocalDate, val calls: List<DayCall<*>> = DayCalls.all) : PrefetchItem
 
     /**
      * The `PeriodCalls` parts of [range] with its baseline, and those its comparison period

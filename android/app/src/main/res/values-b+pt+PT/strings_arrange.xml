@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Portuguese (Portugal) (pt-PT). Translated with AI (rules: docs/ux-i18n.md). Only the strings that
+     Portugal says differently from the Brazilian base in values-pt/strings_arrange.xml, which Android shows for every
+     other string. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="arrange_hint">Arraste os cartões para a ordem que quiser e desative os que prefere ocultar. Isto aplica-se a todos os dias. Os valores continuam em Tendências e Eu.</string>
+    <string name="arrange_vitals">FC em repouso, VFC e stress</string>
+    <string name="arrange_restore">Repor a ordem predefinida</string>
+    <string name="arrange_restored">Ordem predefinida reposta, todos os cartões visíveis</string>
+</resources>

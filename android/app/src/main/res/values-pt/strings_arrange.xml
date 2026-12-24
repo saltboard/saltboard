@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Portuguese (pt). Translated with AI (rules: docs/ux-i18n.md).
+     The page "Arrange Today". Keep placeholders (%1$s, %2$s…) exactly as in values/. -->
+<resources>
+    <string name="arrange_title">Organizar Hoje</string>
+    <string name="arrange_settings_hint">Mova ou oculte os cartões</string>
+    <string name="arrange_hint">Arraste os cartões para a ordem que quiser e desative os que prefere ocultar. Isso vale para todos os dias. Os valores continuam em Tendências e Eu.</string>
+    <string name="arrange_always_on_top">Sempre no topo</string>
+    <string name="arrange_activity">Atividade do dia</string>
+    <string name="arrange_vitals">FC em repouso, VFC e estresse</string>
+    <string name="arrange_no_data">Ainda sem dados do relógio</string>
+    <string name="arrange_estimate_day">Só no dia de uma nova estimativa</string>
+    <string name="arrange_position">%1$s, %2$s de %3$s</string>
+    <string name="arrange_move">Mover %1$s</string>
+    <string name="arrange_move_up">Mover para cima</string>
+    <string name="arrange_move_down">Mover para baixo</string>
+    <string name="arrange_restore">Restaurar a ordem padrão</string>
+    <string name="arrange_restored">Ordem padrão restaurada, todos os cartões visíveis</string>
+</resources>

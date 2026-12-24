@@ -11,8 +11,6 @@ import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.ui.Section
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.ActivityListItem
-import io.github.saltboard.data.model.DailySleep
-import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.model.MaxMetDay
 import io.github.saltboard.data.model.Outings
 import io.github.saltboard.data.repository.Part
@@ -77,9 +75,6 @@ data class TodayModel(
     val hasActivities: Boolean get() = activities is Section.Shown
 }
 
-/** Extra data for baselines and insights: the 28 days before the day plus the day itself. */
-data class TodayContext(val days: List<DailySummaryV2>, val sleep: List<DailySleep>)
-
 object TodayModelBuilder {
     /** HR samples further apart than this break the line (watch off the wrist). */
     const val HR_GAP_HOURS = 0.25
@@ -88,7 +83,7 @@ object TodayModelBuilder {
      * The model of the day from the [parts] that have arrived. A card is [Section.Loading] (an
      * always-drawn one: in [TodayModel.loading]) until every part it reads has settled, so it never
      * shows a half-built value: steps, Body Battery, intensity, calories and vitals as
-     * [loadingTiles] says; sleep = sleep, context; heart rate = heart rate, summary; Body Battery
+     * [loadingTiles] says; sleep = sleep, nights; heart rate = heart rate, summary; Body Battery
      * change & stress = summary, Body Battery; blood oxygen = summary; activities = its own part;
      * a new VO2max estimate = its own part. The insight lines read the same parts as their cards.
      * [joins] make one row of joined sessions and change nothing else.
@@ -105,7 +100,8 @@ object TodayModelBuilder {
         val summaryPart = parts.summary
         val summary = summaryPart?.valueOrNull
         val context = parts.context?.valueOrNull
-        val v2ByDate = context?.days.orEmpty().mapNotNull { d ->
+        val nights = parts.nights?.valueOrNull
+        val v2ByDate = context.orEmpty().mapNotNull { d ->
             d.calendarDate?.let { runCatching { LocalDate.parse(it) }.getOrNull()?.to(d) }
         }.toMap()
         val before = (1..Baselines.WINDOW_DAYS).map { date.minusDays(it.toLong()) }
@@ -135,14 +131,14 @@ object TodayModelBuilder {
             )
         }
 
-        val sleepByDate = context?.sleep.orEmpty().filter { it.hasData }
+        val sleepByDate = nights.orEmpty().filter { it.hasData }
             .mapNotNull { s ->
                 s.calendarDate?.let { runCatching { LocalDate.parse(it) }.getOrNull()?.to(s) }
             }.toMap()
 
         // ---- sleep
         val sleepNight = parts.sleep?.valueOrNull?.takeIf { it.hasData }
-        val sleepPart = parts.sleep.takeIf { parts.settled(DayPart.Context) }
+        val sleepPart = parts.sleep.takeIf { parts.settled(DayPart.Nights) }
         val sleep: Section<SleepModel> = when (val part = sleepPart) {
             null -> Section.Loading
 
@@ -303,7 +299,7 @@ object TodayModelBuilder {
             hrvLastNight = hrvTile?.lastNight,
             hrvBalancedLow = hrvTile?.balancedLow,
             sleepSecondsLastNight = sleepNight?.sleepTimeSeconds,
-            sleepSecondsLast7 = if (context == null) emptyList() else sleepLast7,
+            sleepSecondsLast7 = if (nights == null) emptyList() else sleepLast7,
             stressRecent = listOf(
                 v2(date.minusDays(2))?.stress?.avgLevel?.nonNegativeOrNull(),
                 v2(date.minusDays(1))?.stress?.avgLevel?.nonNegativeOrNull(),
@@ -338,7 +334,7 @@ object TodayModelBuilder {
             sleepMissing = parts.sleep is Part.Loaded && sleepNight == null,
             summaryError = summaryPart?.errorOrNull,
             hasWellness = hasWellness,
-            contextHasWellness = context?.days?.any { DayDataState.hasWellnessData(it) },
+            contextHasWellness = context?.any { DayDataState.hasWellnessData(it) },
             loading = loadingTiles(parts, undecided),
             hintReady = hintReady,
         )

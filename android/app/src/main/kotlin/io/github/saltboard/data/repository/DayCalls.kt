@@ -13,6 +13,7 @@ import io.github.saltboard.data.model.FitnessAge
 import io.github.saltboard.data.model.HeartRateDay
 import io.github.saltboard.data.model.HrvDay
 import io.github.saltboard.data.model.MaxMetDay
+import io.github.saltboard.data.model.TodayCard
 import io.github.saltboard.data.model.WeightHistory
 import java.time.LocalDate
 
@@ -81,6 +82,30 @@ object DayCalls {
     /** The 28-day context (baselines, weekly intensity, insights). */
     val context: List<DayCall<*>> = listOf(contextDays, contextSleep)
 
-    /** Everything a day needs. */
+    /** Everything a day needs with every card shown. */
     val all: List<DayCall<*>> = day + context
+
+    /**
+     * What Today asks for on every day, whichever cards are hidden: the steps and the day's
+     * activity always show, and the hint card reads the same three. The 28 days hold the step goal
+     * of a day without its own.
+     */
+    private val always: Set<DayCall<*>> = setOf(summary, activities, contextDays)
+
+    /** The requests of a day with only [cards] shown, in the order of [all]. */
+    fun forCards(cards: Collection<TodayCard>): List<DayCall<*>> {
+        val read = always + cards.flatMap(::of)
+        return all.filter { it in read }
+    }
+
+    /** The requests [card] is built from; most serve other cards as well. */
+    private fun of(card: TodayCard): List<DayCall<*>> = when (card) {
+        TodayCard.BodyBattery, TodayCard.ChangeAndStress -> listOf(summary, bodyBattery)
+        TodayCard.Intensity -> listOf(summary, contextDays)
+        TodayCard.Calories, TodayCard.Spo2 -> listOf(summary)
+        TodayCard.Sleep -> listOf(sleep, contextSleep)
+        TodayCard.Vitals -> listOf(summary, hrv, heartRate, contextDays)
+        TodayCard.HeartRate -> listOf(summary, heartRate)
+        TodayCard.NewVo2Max -> listOf(vo2Max)
+    }
 }

@@ -40,6 +40,15 @@ enum class SaltboardHaptic(
 
     /** A tap on a metric tile opens its detail: the platform's click of a key. */
     CardTap(HapticFeedbackType.VirtualKey),
+
+    /** A row of "Arrange Today" is lifted and follows the finger, after a long press too. */
+    RowLifted(HapticFeedbackType.GestureThresholdActivate),
+
+    /** The lifted row changes places with the next one: a full click, as a drag across the tabs. */
+    RowPassed(HapticFeedbackType.VirtualKey),
+
+    /** The lifted row is let go: a light tick. */
+    RowDropped(HapticFeedbackType.SegmentTick),
 }
 
 /** Plays [haptic]. */

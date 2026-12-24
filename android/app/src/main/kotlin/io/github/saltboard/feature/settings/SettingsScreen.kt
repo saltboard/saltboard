@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -79,8 +80,9 @@ private val SETTINGS_FOOTER_HEIGHT = 130.dp
  * SETTINGS (product.md "Settings"): key note + create/replace key, units, language (the app
  * language; the AI note and the report link for translations only), appearance, updates, legal,
  * about, the hidden developer options (once on), log out. [onOpenLanguage] opens the language
- * picker, [onOpenDeveloperOptions] the developer options; [appLanguage] is the app language the
- * Language section shows.
+ * picker, [onArrangeToday] the page that moves and hides the cards of Today,
+ * [onOpenDeveloperOptions] the developer options; [appLanguage] is the app language the Language
+ * section shows.
  * M3 Expressive segmented lists (design.md §12): each section is a group of
  * [SegmentedListItem]s, first and last rounded more, separated by [ListItemDefaults.SegmentedGap].
  */
@@ -89,6 +91,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onOpenLicenses: () -> Unit,
     onOpenLanguage: () -> Unit,
+    onArrangeToday: () -> Unit,
     onOpenDeveloperOptions: () -> Unit,
     appLanguage: AppLanguage,
 ) {
@@ -220,7 +223,7 @@ fun SettingsScreen(
                 )
 
                 SectionTitle(stringResource(R.string.settings_section_appearance))
-                val appearanceItems = if (surfArt) 6 else 5
+                val appearanceItems = if (surfArt) 7 else 6
                 SegmentedGroup {
                     // The whole row toggles, and TalkBack reads label + state as one switch.
                     SegmentedListItem(
@@ -289,6 +292,22 @@ fun SettingsScreen(
                             },
                         ) { Text(stringResource(R.string.surf_mode)) }
                     }
+                    SegmentedListItem(
+                        onClick = onArrangeToday,
+                        shapes = ListItemDefaults.segmentedShapes(
+                            appearanceItems - 2,
+                            appearanceItems,
+                        ),
+                        supportingContent = {
+                            Text(stringResource(R.string.arrange_settings_hint))
+                        },
+                        trailingContent = {
+                            Icon(
+                                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                contentDescription = null,
+                            )
+                        },
+                    ) { Text(stringResource(R.string.arrange_title)) }
                     // "Show weight" (product.md §3 Settings): off hides every weigh-in in the app.
                     SegmentedListItem(
                         checked = state.showWeight,

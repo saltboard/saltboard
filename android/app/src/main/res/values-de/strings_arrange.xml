@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- German (de). Translated with AI (rules: docs/ux-i18n.md).
+     The page "Arrange Today". Keep placeholders (%1$s, %2$s…) exactly as in values/. -->
+<resources>
+    <string name="arrange_title">Heute anpassen</string>
+    <string name="arrange_settings_hint">Karten verschieben oder ausblenden</string>
+    <string name="arrange_hint">Zieh die Karten in deine Reihenfolge und schalte aus, was du ausblenden möchtest. Das gilt für jeden Tag. Die Werte bleiben unter Trends und Ich.</string>
+    <string name="arrange_always_on_top">Immer ganz oben</string>
+    <string name="arrange_activity">Aktivität des Tages</string>
+    <string name="arrange_vitals">Ruhe-HF, HFV und Stress</string>
+    <string name="arrange_no_data">Noch keine Daten von deiner Uhr</string>
+    <string name="arrange_estimate_day">Nur am Tag eines neuen Werts</string>
+    <string name="arrange_position">%1$s, %2$s von %3$s</string>
+    <string name="arrange_move">%1$s verschieben</string>
+    <string name="arrange_move_up">Nach oben</string>
+    <string name="arrange_move_down">Nach unten</string>
+    <string name="arrange_restore">Standardreihenfolge wiederherstellen</string>
+    <string name="arrange_restored">Standardreihenfolge wiederhergestellt, alle Karten sichtbar</string>
+</resources>
