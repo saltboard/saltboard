@@ -61,12 +61,17 @@ class TodayUpperCardsFitTest(language: String) : TodayFitTest(language) {
                 Pair(BodyBatteryModel(), TodaySamples.intensity.copy(minutes = null), today)
             },
             "calories" to { CaloriesCard(CaloriesModel(2_345, 1_234, 1_111), onOpen = {}) },
+            "usual calories" to { CaloriesCard(CaloriesModel(2_087, 487, 1_600), onOpen = {}) },
             "total only" to {
                 CaloriesCard(CaloriesModel(0, null, null), {}, caption = CaloriesCaption.AfterSync)
             },
             "missing calories" to { CaloriesCard(null, onOpen = {}) },
         ),
-        skeletons = mapOf<String, @Composable () -> Unit>("calories" to { CaloriesSkeleton() }),
+        skeletons = mapOf<String, @Composable () -> Unit>(
+            "usual calories" to {
+                CaloriesSkeleton()
+            },
+        ),
     )
 
     @Composable

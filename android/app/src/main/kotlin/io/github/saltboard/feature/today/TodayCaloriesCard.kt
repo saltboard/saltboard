@@ -33,6 +33,7 @@ import io.github.saltboard.core.ui.components.StatusLine
 import io.github.saltboard.core.ui.components.TopicBadge
 import io.github.saltboard.core.ui.components.TopicBadgeLargeSize
 import io.github.saltboard.core.ui.components.TrendChevron
+import io.github.saltboard.core.ui.components.WholeWordsText
 import io.github.saltboard.core.ui.components.WidePart
 import io.github.saltboard.core.ui.components.numberWithUnit
 import io.github.saltboard.core.ui.components.viewTrendClickable
@@ -203,7 +204,7 @@ private fun LegendEntry(color: Color, number: Int, word: String) {
             Format.integer(number),
             style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
         )
-        Text(word, style = MaterialTheme.typography.bodyMedium)
+        WholeWordsText(word, MaterialTheme.typography.bodyMedium)
     }
 }
 

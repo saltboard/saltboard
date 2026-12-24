@@ -12,11 +12,13 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.ui.AppLocale
+import io.github.saltboard.core.ui.LocalAppClock
 import io.github.saltboard.core.ui.LocalShowWeight
 import io.github.saltboard.core.ui.UiState
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.testing.FakeAppLanguage
+import io.github.saltboard.testing.FakeClock
 import java.io.IOException
 import java.time.LocalDate
 import java.time.LocalTime
@@ -144,7 +146,10 @@ class TodayOrderTest {
     private fun show(state: TodayUiState, showWeight: Boolean = true) {
         val now = LocalTime.of(15, 42)
         compose.setContent {
-            CompositionLocalProvider(LocalShowWeight provides showWeight) {
+            CompositionLocalProvider(
+                LocalShowWeight provides showWeight,
+                LocalAppClock provides FakeClock(state.today),
+            ) {
                 SaltboardTheme(darkTheme = false, dynamicColor = false) {
                     DayCards(
                         checkNotNull(state.content.data),
