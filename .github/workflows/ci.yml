@@ -14,7 +14,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, tmp/327]
 
 permissions:
   contents: read
@@ -54,7 +54,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           gradle-version: ${{ env.GRADLE_VERSION }}
-          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          cache-read-only: ${{ contains(github.event.head_commit.message, 'like a pull request') }}
           # Dependency verification reads the cached .pom and .module files without marking them used, so
           # setup-gradle's cleanup would delete them and every later job would download them again (#210).
           # Gradle's own cleanup still removes files unused for 30 days.
@@ -63,11 +63,11 @@ jobs:
       # On main, which saves the cache, the build starts without the build cache of earlier runs: main saves only its
       # own entries, instead of all older ones too, which nothing would remove.
       - name: Empty build cache (main)
-        if: github.ref == 'refs/heads/main'
+        if: ${{ !contains(github.event.head_commit.message, 'like a pull request') }}
         run: rm -rf ~/.gradle/caches/build-cache-*
 
       - name: Kotlin style (Spotless + ktlint)
-        run: gradle spotlessCheck
+        run: gradle --console=plain spotlessCheck
 
       # Baselines (CONTRIBUTING.md): existing findings are listed in the baseline, new ones fail. When a
       # baseline is missing (e.g. a new check), it is generated and uploaded as an artifact to be
@@ -79,7 +79,7 @@ jobs:
             echo "::error::config/detekt/baseline.xml was missing: download the 'baselines' artifact and commit it."
             exit 1
           fi
-          gradle detekt
+          gradle --console=plain detekt
 
       - name: Android Lint
         run: |
@@ -88,7 +88,7 @@ jobs:
             echo "::error::app/lint-baseline.xml was missing: download the 'baselines' artifact and commit it."
             exit 1
           fi
-          gradle lintRelease
+          gradle --console=plain lintRelease
           # minSdk 31 (ADR 0009): a call above the minimum must be gated, never baselined.
           if grep -q 'id="NewApi"' app/lint-baseline.xml; then
             echo "::error::app/lint-baseline.xml contains NewApi issues: gate those calls instead."
@@ -134,7 +134,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           gradle-version: ${{ env.GRADLE_VERSION }}
-          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          cache-read-only: ${{ contains(github.event.head_commit.message, 'like a pull request') }}
           # Dependency verification reads the cached .pom and .module files without marking them used, so
           # setup-gradle's cleanup would delete them and every later job would download them again (#210).
           # Gradle's own cleanup still removes files unused for 30 days.
@@ -143,13 +143,13 @@ jobs:
       # On main, which saves the cache, the build starts without the build cache of earlier runs: main saves only its
       # own entries, instead of all older ones too, which nothing would remove.
       - name: Empty build cache (main)
-        if: github.ref == 'refs/heads/main'
+        if: ${{ !contains(github.event.head_commit.message, 'like a pull request') }}
         run: rm -rf ~/.gradle/caches/build-cache-*
 
       - name: Unit tests + coverage, debug build
         run: |
           echo "TESTS_STARTED=$(date -u +%FT%TZ)" >> "$GITHUB_ENV"
-          gradle --stacktrace koverXmlReportDebug koverHtmlReportDebug assembleDebug
+          gradle --console=plain --stacktrace koverXmlReportDebug koverHtmlReportDebug assembleDebug
 
       # Test results never come from the build cache (app/build.gradle.kts says why). Restored results keep the time
       # at which the tests ran.

@@ -1,0 +1,59 @@
+# SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+# SPDX-License-Identifier: Apache-2.0
+name: Identity probe
+on:
+  push:
+    branches: [tmp/327]
+permissions:
+  contents: read
+jobs:
+  identity:
+    if: contains(github.event.head_commit.message, 'identity')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          gradle-version: "9.6.1"
+          cache-read-only: true
+      - run: |
+          collect() { # name
+            mkdir -p "/tmp/id/$1"
+            find app/build \( -name BuildConfig.java -o -name AndroidManifest.xml \) | while read -r f; do
+              cp "$f" "/tmp/id/$1/$(echo "$f" | tr / _)"; done
+            rm -rf app/build
+          }
+          tasks=(:app:generateReleaseBuildConfig :app:processReleaseManifestForPackage)
+          debug=(:app:generateDebugBuildConfig :app:processDebugManifestForPackage)
+          for side in old new; do
+            [ $side = new ] || cp app/build.gradle.kts /tmp/new.kts
+            [ $side = new ] || git show c2455844d00998d998b8db144cacbd7de18ec2a3:android/app/build.gradle.kts > app/build.gradle.kts
+            [ $side = old ] || cp /tmp/new.kts app/build.gradle.kts
+            sha=(); [ $side = old ] || sha=(GIT_SHA="$GITHUB_SHA")
+            for name in 0.1.0-beta.2 0.1.0-beta.1.nightly.20261224 0.1.0-beta.1.canary.57; do
+              env VERSION_NAME=$name VERSION_CODE="$(git rev-list --count HEAD)" BUILD_TIME_MILLIS=1798029296000 "${sha[@]}" \
+                gradle -q "${tasks[@]}"
+              collect "$side/$name"
+            done
+            env VERSION_NAME=0.1.0-beta.1.dev.pr12.3 VERSION_CODE="$(git rev-list --count HEAD)" BUILD_TIME_MILLIS=1798029296000 \
+              "${sha[@]}" gradle -q "${tasks[@]}" "${debug[@]}" -PprBuild=true
+            collect "$side/dev"
+            gradle -q "${debug[@]}"
+            collect "$side-plain"
+          done
+          find /tmp/id/new -type f | wc -l
+          diff -r /tmp/id/old /tmp/id/new && echo "SAME for release, nightly, canary and dev builds"
+          grep -rhE "GIT_SHA|VERSION_(CODE|NAME)|BUILD_TIME" /tmp/id/new | sort | uniq -c
+          grep -rhoE 'android:version(Code|Name)="[^"]*"' /tmp/id/new | sort | uniq -c
+          echo "PLAIN:"; diff -r /tmp/id/old-plain /tmp/id/new-plain || true
