@@ -94,6 +94,12 @@ The table has Vivid's values; Calm changes only the roles in the second one.
 | primary (and surfaceTint) / onPrimary, 7:1 | `#006459` / `#FFFFFF` | `#6CC4B7` / `#00201C` |
 | outline | `#6C7574`, 3:1 on the floating tab bar | as above |
 | background, surface, surfaceBright | `#F0F3F2`, one page color | as above |
+| surfaceContainerLow / – / High / Highest | `#EAEDEC` `#E4E9E8` `#DEE3E2` `#D9DCDB` | as above |
+| surfaceDim, surfaceVariant, secondaryContainer, outlineVariant | `#D0D4D3` `#D3DEDA` `#C5E1DB` `#B7C2BE` | as above |
+
+The light containers of Calm are as much darker than Vivid's as its page, so an unselected button, a chip or the selected
+tab stands out as clearly in both: `surfaceContainer` 1.10:1 on the page, `surfaceContainerHigh` 1.16:1,
+`surfaceContainerHighest` 1.24:1 (`TopicColorsTest`).
 
 **Dark surfaces are brand-tinted and stepped** (the hue of the topics must show on a dark page, too). The container
 levels are far enough apart that blocks separate from the background: the neutral card (topic colors below) on `surface`
@@ -596,7 +602,7 @@ functions, `CompactLayoutTest`); screens read the window width with `windowWidth
 | A tile of a pair that stands alone (`MetricTilePair` with one label) | A wide card at every width: the label beside the badge and a chevron (`CompactLayout.aloneForm`); below 240 dp of effective width the label under the badge. |
 | Legends and other small entries | `EvenColumns`: as many equal columns as the widest entry allows, down to one. `BesideOrBelow`: two parts side by side while both fit, else one under the other. |
 | Chip rows | Scroll horizontally (Activities filter bar) or wrap (`FlowRow`, Share options); never squeeze. |
-| Connected button groups (History range buttons, metric switches, Week and Month of Trends) | `ConnectedChoiceRow`: the buttons share the row while every label fits its share whole (at most two lines, range labels one, broken only between words, `ChoiceLabelFit`); otherwise the group scrolls horizontally at the labels' natural one-line width, with the edge spring and edge haptics, and the selected choice is scrolled into view. A switch inside a card that must show all its choices (`wraps`, the own months of Me) puts them two in a row, or one, instead. Never an ellipsis, never a word cut in the middle. |
+| Connected button groups (History range buttons, metric switches, Week and Month of Trends) | `ConnectedChoiceRow`: the buttons share the row while every label fits its share whole (at most two lines, range labels one, broken only between words, `ChoiceLabelFit`); otherwise the group scrolls horizontally at the labels' natural one-line width, with the edge spring and edge haptics, and the selected choice is scrolled into view. A switch that must show all its choices (`wraps`: the own months of Me; units and time format in Settings and on Login; colors in Settings) puts them two in a row, or one, instead. Never an ellipsis, never a word cut in the middle. |
 | Card headers with a title and a value (History card: "History" and its date range) | `FlowRow`: the value sits at the end of the title's line while both fit, otherwise it moves under the title, which keeps the whole width and wraps only between words. Never squeezed into a mid-word break. |
 | Main top bar (`SaltboardMainTopBar`) | By **effective width** (`CompactLayout.topBarForm`): from 340 dp one row of 64 dp; below 340 dp the date has the whole width under the row of title and arrows; the arrows go under the date only where the widest title of the screen does not fit beside them, so they never move while the user steps; below 240 dp the bar scrolls away with the content, too (`rememberTopBarScroll`). Heights are minimums. A long title gets smaller down to `titleMedium`, then wraps between words; never an ellipsis. |
 | Other top app bars, dialogs, sheets | M3E components wrap their titles. |

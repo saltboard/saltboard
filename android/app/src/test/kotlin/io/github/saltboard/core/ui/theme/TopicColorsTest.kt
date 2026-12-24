@@ -155,6 +155,36 @@ class TopicColorsTest {
         }
     }
 
+    /**
+     * The quiet surfaces (unselected buttons, chips, the tab bar, skeletons) show on the page in
+     * every look, the selected tab on its bar, and what is drawn on them keeps its contrast.
+     */
+    @Test
+    fun theQuietSurfacesStandOutFromThePage() = looks.forEach { (name, look) ->
+        look.scheme.run {
+            val steps = mapOf(
+                surfaceContainerLow to 1.05,
+                surfaceContainer to 1.09,
+                surfaceContainerHigh to 1.15,
+                surfaceContainerHighest to 1.23,
+                surfaceVariant to 1.22,
+                secondaryContainer to 1.23,
+            )
+            steps.forEach { (container, step) ->
+                assertContrast(step, container, surface, "$name step to the page")
+                assertContrast(7.0, onSurface, container, "$name text")
+                assertContrast(4.5, onSurfaceVariant, container, "$name quieter text")
+            }
+            // The transits of a route on the stand-in of a map, and the edge of a switch.
+            listOf(surfaceContainer, surfaceContainerHigh, surfaceContainerHighest)
+                .forEach { assertContrast(3.0, outline, it, "$name outline") }
+            assertContrast(1.6, outlineVariant, surface, "$name quiet line")
+            assertContrast(1.12, secondaryContainer, surfaceContainer, "$name selected tab")
+            assertContrast(4.5, onSecondaryContainer, secondaryContainer, "$name selected text")
+            assertContrast(4.5, primary, surfaceContainerHigh, "$name text button")
+        }
+    }
+
     @Test
     fun heartCardsAreNeverRed() = sets.values.forEach {
         assertEquals(it.neutral, it.of(Topic.Heart).block)

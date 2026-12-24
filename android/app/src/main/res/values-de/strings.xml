@@ -72,7 +72,7 @@
     <string name="settings_section_appearance">Darstellung</string>
     <string name="settings_color_style">Farben</string>
     <string name="settings_color_style_hint">Wie kräftig die Farben von Karten und Diagrammen sind. Geteilte Bilder bleiben gleich.</string>
-    <string name="color_style_calm">Ruhig</string>
+    <string name="color_style_calm">Dezent</string>
     <string name="color_style_vivid">Kräftig</string>
     <string name="settings_dynamic_color">Hintergrundfarben verwenden</string>
     <string name="settings_dynamic_color_hint">Seite, Leisten und Schaltflächen. Karten behalten ihre eigenen Farben.</string>

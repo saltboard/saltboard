@@ -223,6 +223,15 @@ private val CalmLightScheme: ColorScheme = SaltboardLightColors.copy(
     background = CalmLightPage,
     surface = CalmLightPage,
     surfaceBright = CalmLightPage,
+    // As much darker as the page, so quiet buttons, chips and the selected tab keep their step.
+    secondaryContainer = Color(0xFFC5E1DB),
+    surfaceVariant = Color(0xFFD3DEDA),
+    outlineVariant = Color(0xFFB7C2BE),
+    surfaceDim = Color(0xFFD0D4D3),
+    surfaceContainerLow = Color(0xFFEAEDEC),
+    surfaceContainer = Color(0xFFE4E9E8),
+    surfaceContainerHigh = Color(0xFFDEE3E2),
+    surfaceContainerHighest = Color(0xFFD9DCDB),
 )
 
 private val CalmDarkPrimary = Color(0xFF6CC4B7)

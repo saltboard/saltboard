@@ -48,7 +48,15 @@ class VividColorsTest {
             trend 1A6B3C 5A6461 8A5000 B3261E
             series 00806E A86400 1F6FD1
             badges B35900 0061A4 00739A 007A5E 6750A4 A03B7A 5A6461
-            scheme 006B5F FFFFFF F7FAF9 F7FAF9 F7FAF9 006B5F 6F7977
+            primary 006B5F FFFFFF 74F8E5 00201C 53DBC9 006B5F
+            secondary 4A635F FFFFFF CCE8E2 05201C
+            tertiary 456179 FFFFFF CCE5FF 001E31
+            error BA1A1A FFFFFF FFDAD6 410002
+            page F7FAF9 F7FAF9 F7FAF9 D7DBDA
+            on page 171D1C 171D1C 3F4947
+            containers FFFFFF F1F4F3 EBF0EF E5EAE9 E0E3E2 DAE5E1
+            lines 6F7977 BEC9C5
+            inverse 2B3231 ECF2F0
         """.trimIndent(),
         described(dark = false),
     )
@@ -86,7 +94,15 @@ class VividColorsTest {
             trend 7DDB9B BEC9C5 FFB870 FFB4AB
             series 2DE0C4 FFB23E 7AA7FF
             badges FFB067 9ECAFF 7FD0F5 5FE0B4 CFBCFF FFAEDA BEC9C5
-            scheme 53DBC9 003731 0E1413 0E1413 353F3E 53DBC9 899390
+            primary 53DBC9 003731 00574D 74F8E5 006B5F 53DBC9
+            secondary B1CCC6 1C3531 334B47 CCE8E2
+            tertiary ADCAE6 153349 2D4961 CCE5FF
+            error FFB4AB 690005 93000A FFDAD6
+            page 0E1413 0E1413 353F3E 0E1413
+            on page DEE4E2 DEE4E2 BEC9C5
+            containers 090E0E 1A2322 212B2A 2B3534 353F3E 3F4947
+            lines 899390 3F4947
+            inverse DEE4E2 2B3231
         """.trimIndent(),
         described(dark = true),
     )
@@ -116,10 +132,32 @@ class VividColorsTest {
             lines += "series " + listOf(seriesSteps, seriesIntensity, seriesBattery).hex()
             lines += "badges " + ActivityGroup.entries.map { forActivity(it) }.hex()
         }
-        // The roles that Calm changes; the others are the same in both.
         scheme.run {
-            val page = listOf(background, surface, surfaceBright)
-            lines += "scheme " + (listOf(primary, onPrimary) + page + surfaceTint + outline).hex()
+            lines += "primary " + listOf(
+                primary,
+                onPrimary,
+                primaryContainer,
+                onPrimaryContainer,
+                inversePrimary,
+                surfaceTint,
+            ).hex()
+            lines += "secondary " +
+                listOf(secondary, onSecondary, secondaryContainer, onSecondaryContainer).hex()
+            lines += "tertiary " +
+                listOf(tertiary, onTertiary, tertiaryContainer, onTertiaryContainer).hex()
+            lines += "error " + listOf(error, onError, errorContainer, onErrorContainer).hex()
+            lines += "page " + listOf(background, surface, surfaceBright, surfaceDim).hex()
+            lines += "on page " + listOf(onBackground, onSurface, onSurfaceVariant).hex()
+            lines += "containers " + listOf(
+                surfaceContainerLowest,
+                surfaceContainerLow,
+                surfaceContainer,
+                surfaceContainerHigh,
+                surfaceContainerHighest,
+                surfaceVariant,
+            ).hex()
+            lines += "lines " + listOf(outline, outlineVariant).hex()
+            lines += "inverse " + listOf(inverseSurface, inverseOnSurface).hex()
         }
         return lines.joinToString("\n")
     }
