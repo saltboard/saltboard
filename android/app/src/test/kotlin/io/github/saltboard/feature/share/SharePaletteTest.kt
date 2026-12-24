@@ -54,9 +54,9 @@ class SharePaletteTest {
     fun everyPartIsVisibleAndItsNumberReadable() {
         styles.forEach { style ->
             val p = SharePalette.of(style)
-            assertEquals("$style", p.parts.size, p.parts.toSet().size)
-            p.parts.forEach { part ->
-                assertTrue("$style number", contrast(p.partInk, part) >= 4.5)
+            assertEquals("$style", p.parts.all.size, p.parts.all.toSet().size)
+            p.parts.all.forEach { part ->
+                assertTrue("$style number", contrast(p.parts.ink, part) >= 4.5)
                 (p.sky + p.waves).forEach { behind ->
                     val panel = p.panel.compositeOver(behind)
                     assertTrue("$style bar", contrast(part, panel) >= 3.0)

@@ -13,18 +13,11 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import io.github.saltboard.R
-import io.github.saltboard.core.ui.AppLocale
-import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.navigation.SaltboardRoot
 import io.github.saltboard.testing.settleUntil
 import io.github.saltboard.testing.shows
 import io.github.saltboard.testing.showsLoading
-import java.nio.file.Files
-import java.time.LocalDateTime
-import java.time.ZoneId
-import java.util.Locale
 import kotlin.math.abs
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -76,25 +69,11 @@ class AttributionStatesRenderTest(
     /** Draws [screen] in [set] and [qaState] and returns the bounds of its attribution line. */
     private fun render(set: QaDataSet, qaState: QaState): Rect {
         val qaScreen = QaScreen.parse(screen)
-        val account = SyntheticAccount(set, LocalDateTime.now(), ZoneId.systemDefault())
-        val container = QaContainer(
-            compose.activity,
-            SyntheticGarminRepository(account, qaState),
-            Locale.US,
-            signedIn = true,
-            dir = Files.createTempDirectory("qa-prefs").toFile(),
-        )
-        runBlocking {
-            container.applySettings(
-                QaAppSettings.parse(""),
-                ScreenshotRenderTest.startTab(qaScreen),
-            )
-        }
-        val route = ScreenshotRenderTest.launchRoute(qaScreen, account)
+        val app = SyntheticApp(compose.activity, set, qaState)
+        app.applySettings(ScreenshotRenderTest.startTab(qaScreen))
+        val route = ScreenshotRenderTest.launchRoute(qaScreen, app.account)
         if (content == null) {
-            AppLocale.load(container.appLanguage)
-            FormatSymbols.load(compose.activity.resources)
-            content = container to route
+            content = app.container to route
             compose.mainClock.autoAdvance = false
             compose.setContent {
                 content?.let { (shownContainer, shownRoute) ->
@@ -103,9 +82,9 @@ class AttributionStatesRenderTest(
                 }
             }
         } else {
-            content = container to route
+            content = app.container to route
         }
-        val content = contentOf(account, qaState)
+        val content = contentOf(app.account, qaState)
         compose.settleUntil(SETTLE_STEPS, "$screen/${set.key}/${qaState.key} with \"$content\"") {
             compose.shows(content, substring = true) &&
                 (qaState == QaState.Loading || !compose.showsLoading())

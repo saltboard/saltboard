@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package io.github.saltboard.feature.metricdetail
+package io.github.saltboard.core.ui.components
 
 import android.provider.Settings
 import androidx.activity.ComponentActivity

@@ -44,17 +44,24 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
  * What does not fit next to the source moves under it, and long text wraps: nothing is cut. A
  * change of height is animated, so the cards below never jump. TalkBack reads the line once.
  *
- * A screen of one recorded item names its device instead: [GarminSourceLabel].
+ * Joined sessions name their device here, too ([deviceModel], [viaConnectOnly]); a screen of one
+ * recorded item, which has no status, does it with [GarminSourceLabel].
  */
 @Composable
-fun DataSourceLine(status: SourceStatus?, onRefresh: () -> Unit, modifier: Modifier = Modifier) {
+fun DataSourceLine(
+    status: SourceStatus?,
+    onRefresh: () -> Unit,
+    modifier: Modifier = Modifier,
+    deviceModel: String? = null,
+    viaConnectOnly: Boolean = false,
+) {
     val colors = MaterialTheme.colorScheme
     Layout(
         contents = listOf(
             {
                 SourcePart(
                     Icons.Outlined.Watch,
-                    stringResource(R.string.source_garmin),
+                    sourceText(deviceModel, viaConnectOnly),
                     colors.onSurfaceVariant,
                 )
             },

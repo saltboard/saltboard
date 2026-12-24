@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.sp
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.components.AutoSizeNumber
+import io.github.saltboard.core.ui.components.ChoiceLabelFit
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.metricNumber
 

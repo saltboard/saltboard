@@ -1,6 +1,6 @@
 # Privacy
 
-Last updated: 2026-12-23.
+Last updated: 2026-12-24.
 
 Short version: **Saltboard collects nothing.** There is no Saltboard server, no account, no analytics, no
 telemetry, no ads, no crash reporting and no tracking SDK of any kind. Your Garmin data goes from Garmin to
@@ -15,7 +15,7 @@ This page describes the Android app as built from this repository. It is checked
 |---|---|---|
 | Your Personal API key and the current access token | the app's private storage (`files/datastore/saltboard_secure.preferences_pb`) | **only as ciphertext**: AES-256-GCM with a non-exportable key in the **Android Keystore**. The key is created in **StrongBox** (a separate secure chip) when the phone has one and it works, otherwise in the phone's Trusted Execution Environment (TEE). The key material never leaves that hardware; the app only asks it to encrypt or decrypt. |
 | Garmin data (daily summaries, sleep, activities, FIT files) | the app's private storage and cache | plain files readable only by Saltboard (Android app sandbox), so screens open fast and work offline. Size-limited and pruned automatically. |
-| Which sessions you joined into one, on the Share screen | the app's private storage (`files/outings.json`) | only the ids of those activities, no name, time or place. Garmin does not have this, so "Clear saved data" keeps it; signing out deletes it |
+| Which sessions you joined into one, and which you chose to keep separate | the app's private storage (`files/outings.json`) | only the ids of those activities, no name, time or place. Garmin does not have this, so "Clear saved data" keeps it; signing out deletes it |
 | Settings (units, theme, filters) and how far back you loaded your VO2max history (a date) | the app's private storage | no health data; signing out forgets the filters and that date |
 | The app's language, if you choose one | Android's per-app language setting, kept by Android outside Saltboard's storage (also in the system's Settings → Apps → Saltboard → Language), so the backup rules below do not cover it | no personal data; reset to Automatic on sign-out |
 | Map tiles | the app's private cache | cached by the map library |

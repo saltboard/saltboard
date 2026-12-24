@@ -48,6 +48,7 @@ import io.github.saltboard.core.ui.chart.ChartLegend
 import io.github.saltboard.core.ui.chart.ChartLegendItem
 import io.github.saltboard.core.ui.chart.LegendMark
 import io.github.saltboard.core.ui.chart.SaltboardLineChart
+import io.github.saltboard.core.ui.components.ConnectedChoiceRow
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.SkeletonLine
 import io.github.saltboard.core.ui.components.lastWeighInText

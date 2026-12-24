@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import io.github.saltboard.BuildConfig
+import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.core.ui.AppLanguage
 import io.github.saltboard.core.ui.map.MapEngine
 import io.github.saltboard.data.auth.CredentialStore
@@ -33,8 +34,8 @@ import kotlinx.coroutines.SupervisorJob
  * false), the settings by a DataStore file of its own in [dir] (written by [applySettings]), the
  * phone's language list by [systemLocale] (Automatic app language), the update checks by ones
  * that never reach the network, the map by its stand-in ([MapEngine.StandIn]: MapLibre's
- * native library does not run on the JVM, and no tiles are loaded), and the Share screen's
- * remembered choices by those of [share]. Everything else (caches, prefetch, FIT extras, session)
+ * native library does not run on the JVM, and no tiles are loaded), the time by [clock]
+ * ([QaClock]), and the Share screen's remembered choices by those of [share]. Everything else (caches, prefetch, FIT extras, session)
  * is the app's own.
  */
 class QaContainer(
@@ -43,6 +44,7 @@ class QaContainer(
     systemLocale: Locale,
     signedIn: Boolean,
     dir: File,
+    override val clock: AppClock,
     share: QaShare? = null,
 ) : AppContainer(context) {
     private val store: DataStore<Preferences> = PreferenceDataStoreFactory.create(
@@ -67,6 +69,7 @@ class QaContainer(
         installedVersion = BuildConfig.VERSION_NAME,
         channel = BuildConfig.UPDATE_CHANNEL,
         scope = appScope,
+        clock = clock,
     )
 
     /**

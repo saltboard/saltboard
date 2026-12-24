@@ -13,6 +13,7 @@ import io.github.saltboard.data.model.ActivityType
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
+import io.github.saltboard.testing.FakeOutings
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
@@ -98,9 +99,11 @@ class ActivitiesFilterActionsTest {
     ) = ActivitiesViewModel(
         repo,
         ActivityIndexStore(repo, File(dir, "index.json"), SessionFence(), dispatcher),
+        FakeOutings(),
         initialFilter = initialFilter,
         storeFilter = { stored += it },
         clock = FakeClock({ today }, { 0L }),
+        compute = dispatcher,
     )
 
     @Test

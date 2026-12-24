@@ -3,9 +3,14 @@
 
 package io.github.saltboard.feature.share
 
+import io.github.saltboard.core.metric.SessionSport
+import io.github.saltboard.core.metric.sessionNumbers
 import io.github.saltboard.core.ui.art.SceneClassifier
 import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.art.SportMotif
+import io.github.saltboard.core.ui.session.SessionMetric
+import io.github.saltboard.core.ui.session.intervals
+import io.github.saltboard.core.ui.session.sessionMetrics
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.fit.GarminProductNames
 import io.github.saltboard.data.fit.GarminProducts
@@ -24,12 +29,12 @@ data class ShareContent(
     /** The activity's name, shown only on request; null when joined sessions have different ones. */
     val name: String?,
     val typeKey: String,
-    val sport: ShareSport,
+    val sport: SessionSport,
     val date: LocalDate?,
     val place: String?,
-    val hero: ShareMetric?,
+    val hero: SessionMetric?,
     /** Secondary metrics in default order: the first three are shown, the rest can be swapped in. */
-    val metrics: List<ShareMetric>,
+    val metrics: List<SessionMetric>,
     /** One GPS track per session, in the order of [parts]; one without GPS is empty. */
     val tracks: List<List<LatLon>>,
     /** The starts of the wakesurf runs of a single activity; joined sessions show none. */
@@ -63,14 +68,14 @@ fun buildShareContent(
     productNames: GarminProductNames = GarminProducts,
 ): ShareContent {
     val s = activity.summaryDTO ?: ActivitySummary()
-    val sport = ShareSport.of(activity.typeKey)
+    val sport = SessionSport.of(activity.typeKey)
     val swimUnit = ActivityRuns.swimUnit(activity.typeKey, fit)
-    val metrics = shareMetrics(
+    val metrics = sessionMetrics(
         activity.typeKey,
         sessionNumbers(activity, fit),
         swimUnit,
         units,
-        intervals = if (sport == ShareSport.PoolSwim) intervals(fit, swimUnit) else null,
+        intervals = if (sport == SessionSport.PoolSwim) intervals(fit, swimUnit) else null,
     )
     val track = trackOf(details, fit)
     val notFromGarmin =

@@ -3,6 +3,8 @@
 
 package io.github.saltboard.feature.share
 
+import io.github.saltboard.core.ui.session.SessionMetric
+import io.github.saltboard.core.ui.session.SessionMetricKind
 import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.fit.FitDevice
@@ -67,9 +69,9 @@ class ShareContentTest {
                 ActivityRuns(device = FitDevice(1, 4536)),
                 productNames = names,
             )
-        assertEquals(ShareMetric(ShareMetricKind.Distance, "7.32", "km"), c.hero)
+        assertEquals(SessionMetric(SessionMetricKind.Distance, "7.32", "km"), c.hero)
         assertEquals(
-            listOf(ShareMetricKind.Duration, ShareMetricKind.AvgPace, ShareMetricKind.AvgHr),
+            listOf(SessionMetricKind.Duration, SessionMetricKind.AvgPace, SessionMetricKind.AvgHr),
             c.metrics.take(3).map {
                 it.kind
             },
@@ -84,13 +86,13 @@ class ShareContentTest {
     @Test
     fun hikeSwapsHeartRateForElevation() {
         val c = buildShareContent(activity("hiking", run), null, null)
-        assertEquals(ShareMetricKind.ElevGain, c.metrics[2].kind)
+        assertEquals(SessionMetricKind.ElevGain, c.metrics[2].kind)
     }
 
     @Test
     fun unreliableElevationIsNotShared() {
         val c = buildShareContent(activity("hiking", run.copy(minElevation = -500.0)), null, null)
-        assertTrue(c.metrics.none { it.kind == ShareMetricKind.ElevGain })
+        assertTrue(c.metrics.none { it.kind == SessionMetricKind.ElevGain })
     }
 
     @Test
@@ -109,12 +111,12 @@ class ShareContentTest {
                 null,
                 fit,
             )
-        assertEquals(ShareMetric(ShareMetricKind.Waves, "2", count = 2), c.hero)
+        assertEquals(SessionMetric(SessionMetricKind.Waves, "2", count = 2), c.hero)
         assertEquals(
             listOf(
-                ShareMetricKind.LongestWave,
-                ShareMetricKind.MaxSpeed,
-                ShareMetricKind.OnTheWater,
+                SessionMetricKind.LongestWave,
+                SessionMetricKind.MaxSpeed,
+                SessionMetricKind.OnTheWater,
             ),
             c.metrics.take(3).map {
                 it.kind
@@ -145,8 +147,8 @@ class ShareContentTest {
                 null,
                 ActivityRuns(laps = laps),
             )
-        assertEquals(ShareMetric(ShareMetricKind.Distance, "1,200", "m"), c.hero)
-        assertEquals(ShareMetric(ShareMetricKind.Intervals, "6 × 100", "m", 6), c.metrics[2])
+        assertEquals(SessionMetric(SessionMetricKind.Distance, "1,200", "m"), c.hero)
+        assertEquals(SessionMetric(SessionMetricKind.Intervals, "6 × 100", "m", 6), c.metrics[2])
         assertEquals("1:52", c.metrics[1].number) // 100 / 0.89 m/s
     }
 
@@ -166,9 +168,12 @@ class ShareContentTest {
                 ActivityRuns(laps = laps, poolUnit = LengthUnit.Yards),
                 units,
             )
-            assertEquals(ShareMetric(ShareMetricKind.Distance, "300", "yd"), c.hero)
-            assertEquals(ShareMetric(ShareMetricKind.Pace100, "1:40", "/100 yd"), c.metrics[1])
-            assertEquals(ShareMetric(ShareMetricKind.Intervals, "3 × 100", "yd", 3), c.metrics[2])
+            assertEquals(SessionMetric(SessionMetricKind.Distance, "300", "yd"), c.hero)
+            assertEquals(SessionMetric(SessionMetricKind.Pace100, "1:40", "/100 yd"), c.metrics[1])
+            assertEquals(
+                SessionMetric(SessionMetricKind.Intervals, "3 × 100", "yd", 3),
+                c.metrics[2],
+            )
         }
     }
 
@@ -183,8 +188,8 @@ class ShareContentTest {
                 null,
                 null,
             )
-        assertEquals(ShareMetricKind.Duration, c.hero?.kind)
-        assertEquals(ShareMetricKind.Calories, c.metrics.first().kind)
+        assertEquals(SessionMetricKind.Duration, c.hero?.kind)
+        assertEquals(SessionMetricKind.Calories, c.metrics.first().kind)
     }
 
     @Test
@@ -204,10 +209,10 @@ class ShareContentTest {
     @Test
     fun imperialImageUsesMilesAndFeetButSwimsStayInMeters() {
         val c = buildShareContent(activity("hiking", run), null, null, UnitSystem.Imperial)
-        assertEquals(ShareMetric(ShareMetricKind.Distance, "4.55", "mi"), c.hero)
+        assertEquals(SessionMetric(SessionMetricKind.Distance, "4.55", "mi"), c.hero)
         // 481 s per km = 774 s per mile; 41 m = 134.5 ft.
-        assertEquals(ShareMetric(ShareMetricKind.AvgPace, "12:54", "/mi"), c.metrics[1])
-        assertEquals(ShareMetric(ShareMetricKind.ElevGain, "135", "ft"), c.metrics[2])
+        assertEquals(SessionMetric(SessionMetricKind.AvgPace, "12:54", "/mi"), c.metrics[1])
+        assertEquals(SessionMetric(SessionMetricKind.ElevGain, "135", "ft"), c.metrics[2])
         assertEquals(UnitSystem.Imperial, c.units)
         val swim = buildShareContent(
             activity("lap_swimming", ActivitySummary(distance = 1200.0, duration = 1500.0)),
@@ -215,6 +220,6 @@ class ShareContentTest {
             null,
             UnitSystem.Imperial,
         )
-        assertEquals(ShareMetric(ShareMetricKind.Distance, "1,200", "m"), swim.hero)
+        assertEquals(SessionMetric(SessionMetricKind.Distance, "1,200", "m"), swim.hero)
     }
 }

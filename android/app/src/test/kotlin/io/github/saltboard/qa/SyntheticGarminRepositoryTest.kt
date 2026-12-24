@@ -4,12 +4,20 @@
 package io.github.saltboard.qa
 
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.core.units.UnitSystem
+import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.data.error.GarminException
+import io.github.saltboard.data.fit.ActivityRunsStore
 import io.github.saltboard.data.repository.ActivityFileDownload
+import io.github.saltboard.data.repository.JoinedSession
+import io.github.saltboard.data.repository.loadSession
+import io.github.saltboard.feature.joined.joinedUi
 import java.io.File
 import java.nio.file.Files
+import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
@@ -22,10 +30,10 @@ import org.junit.Test
 /** Each [QaState] answers, fails or holds the requests the way the screens expect. */
 class SyntheticGarminRepositoryTest {
     private val now = LocalDateTime.parse("2031-03-11T12:00:00")
-    private val nowMillis = 1_900_000_000_000L
+    private val nowMillis = Instant.parse("2031-03-11T12:00:00Z").toEpochMilli()
 
     private fun repository(state: QaState, set: QaDataSet = QaDataSet.TypicalDay) =
-        SyntheticGarminRepository(SyntheticAccount(set, now, ZoneId.of("UTC")), state) { nowMillis }
+        SyntheticGarminRepository(SyntheticAccount(set, now, ZoneId.of("UTC")), state)
 
     private val today = now.toLocalDate()
 
@@ -52,6 +60,24 @@ class SyntheticGarminRepositoryTest {
         val error = runCatching { repo.downloadActivityFile(older, target) }.exceptionOrNull()
         assertTrue("$error", error is GarminException.Network)
         target.delete()
+    }
+
+    /** The renders of the joined view show all of it: numbers, tracks and heart rate. */
+    @Test
+    fun anOutingFillsTheJoinedView() = runTest {
+        val repo = repository(QaState.Loaded, QaDataSet.ThreeWakesurfSessions)
+        val io = StandardTestDispatcher(testScheduler)
+        val dir = Files.createTempDirectory("qa-joined").toFile()
+        val files = ActivityRunsStore(repo, dir, SessionFence(), io, io)
+        val parts = repo.activitiesIn(DateRange.day(today)).reversed().map {
+            JoinedSession(loadSession(it.activityId, repo, files), it)
+        }
+        val ui = joinedUi(parts, UnitSystem.Metric)
+        assertEquals(3, ui.parts.size)
+        assertTrue(ui.hasWaves)
+        assertTrue(ui.hasTrack)
+        assertTrue(checkNotNull(ui.heartRate).parts.all { it.y.size > 1 })
+        dir.deleteRecursively()
     }
 
     @Test

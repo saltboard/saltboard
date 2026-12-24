@@ -6,6 +6,7 @@ package io.github.saltboard.feature.activities
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.LengthPace
 import io.github.saltboard.core.metric.PaceLength
+import io.github.saltboard.core.metric.SessionRow
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.Measure
@@ -18,24 +19,27 @@ import kotlin.math.roundToLong
  * Pure display logic of the Activities list (design.md 4 "Activity rows"), unit-tested on the JVM.
  */
 
-/** Activities of one calendar month, newest first. [month] is null for items without a start time. */
-data class MonthSection(val month: YearMonth?, val items: List<ActivityListItem>)
+/** The rows of one calendar month, newest first. [month] is null for items without a start time. */
+data class MonthSection(val month: YearMonth?, val rows: List<SessionRow>)
 
-/** Groups a newest-first list into month sections, keeping the list order. */
-fun groupByMonth(items: List<ActivityListItem>): List<MonthSection> {
+/**
+ * Groups newest-first rows into month sections, keeping their order. Joined sessions stand in the
+ * month of their newest activity, like every row.
+ */
+fun groupByMonth(rows: List<SessionRow>): List<MonthSection> {
     val sections = mutableListOf<MonthSection>()
     var current: YearMonth? = null
-    var bucket = mutableListOf<ActivityListItem>()
+    var bucket = mutableListOf<SessionRow>()
     var started = false
-    for (item in items) {
-        val month = item.startLocalDateTime?.let(YearMonth::from)
+    for (row in rows) {
+        val month = row.first.startLocalDateTime?.let(YearMonth::from)
         if (started && month != current) {
             sections += MonthSection(current, bucket)
             bucket = mutableListOf()
         }
         current = month
         started = true
-        bucket += item
+        bucket += row
     }
     if (started) sections += MonthSection(current, bucket)
     return sections
@@ -104,16 +108,3 @@ private val FOOT_KEYS = listOf("run", "walk", "hik")
 /** A speed (m/s) in [units]; null for a missing or non-positive one. */
 private fun Double?.speed(units: UnitSystem): Measure? =
     this?.takeIf { it > 0.0 }?.let { Format.speedMeasure(it, units) }
-
-/**
- * Distance for a row: swims in meters, everything else in [units]; null when there is no distance.
- * No known field of the list response says that a pool is measured in yards (docs/ux-units.md 1).
- */
-fun rowDistance(item: ActivityListItem, units: UnitSystem = UnitSystem.Metric): Measure? {
-    val meters = item.distance?.takeIf { it > 0.0 } ?: return null
-    return if ("swim" in item.typeKey.lowercase()) {
-        Format.lengthMeasure(meters)
-    } else {
-        Format.distanceMeasure(meters, units)
-    }
-}

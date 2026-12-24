@@ -32,9 +32,9 @@ import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.FormatSymbols
+import io.github.saltboard.core.ui.components.ChoiceLabelFit
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
-import io.github.saltboard.feature.metricdetail.ChoiceLabelFit
 import io.github.saltboard.navigation.ShortNavBarLabelsRenderTest
 import io.github.saltboard.qa.QaRequest
 import io.github.saltboard.testing.FakeAppLanguage

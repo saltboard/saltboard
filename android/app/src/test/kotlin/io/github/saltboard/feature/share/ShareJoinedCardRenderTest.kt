@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -22,10 +23,14 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
+import io.github.saltboard.R
 import io.github.saltboard.core.ui.art.sportSubject
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.data.model.OutingsEdit
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -113,6 +118,19 @@ class ShareJoinedCardRenderTest {
     @Config(qualifiers = "+ja")
     fun theCardFitsInJapanese() = checkEveryLayout()
 
+    /** The label stands beside its icon in half the panel. */
+    @Test
+    @Config(qualifiers = "+ru")
+    fun theLongestWaveIsNamedInFullInRussian() {
+        val model = previewModel(previewCase(ShareFormat.Story, ShareMapMode.Map, parts = 2))
+        compose.setContent { ShareCard(model) }
+        val label = compose.activity.getString(R.string.share_metric_longest_wave)
+        val layouts = mutableListOf<TextLayoutResult>()
+        compose.onNodeWithText(label, useUnmergedTree = true).fetchSemanticsNode()
+            .config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        assertFalse(label, layouts.single().isLineEllipsized(0))
+    }
+
     private val taps = mutableListOf<String>()
 
     private var fontScale by mutableFloatStateOf(1f)
@@ -181,7 +199,7 @@ class ShareJoinedCardRenderTest {
 
     @Test
     fun aJoinCanBeUndone() {
-        val sessions = ShareSessions(joined = true, changed = SessionsChange.Joined)
+        val sessions = ShareSessions(joined = true, changed = OutingsEdit.Joined)
         showScreen(ShareUiState(joined, NO_MAP, sessions = sessions))
         compose.onNodeWithText("2 sessions joined").assertExists()
         compose.onNodeWithText("Undo").performClick()

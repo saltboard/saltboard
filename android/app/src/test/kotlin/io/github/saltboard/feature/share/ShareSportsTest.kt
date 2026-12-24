@@ -3,6 +3,9 @@
 
 package io.github.saltboard.feature.share
 
+import io.github.saltboard.core.metric.SessionSport
+import io.github.saltboard.core.ui.session.SessionMetric
+import io.github.saltboard.core.ui.session.SessionMetricKind
 import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivityDetails
 import io.github.saltboard.data.model.ActivitySummary
@@ -49,13 +52,17 @@ class ShareSportsTest {
     @Test
     fun rideShowsSpeedAndClimb() {
         val c = content("road_biking", summary)
-        assertEquals(ShareSport.Ride, c.sport)
-        assertEquals(ShareMetricKind.Distance, c.hero?.kind)
+        assertEquals(SessionSport.Ride, c.sport)
+        assertEquals(SessionMetricKind.Distance, c.hero?.kind)
         assertEquals(
-            listOf(ShareMetricKind.Duration, ShareMetricKind.AvgSpeed, ShareMetricKind.ElevGain),
+            listOf(
+                SessionMetricKind.Duration,
+                SessionMetricKind.AvgSpeed,
+                SessionMetricKind.ElevGain,
+            ),
             c.metrics.take(3).map { it.kind },
         )
-        assertTrue(c.metrics.none { it.kind == ShareMetricKind.AvgPace })
+        assertTrue(c.metrics.none { it.kind == SessionMetricKind.AvgPace })
     }
 
     /** Rowing on the machine and on the water: distance, time and the split per 500 m (#260). */
@@ -63,27 +70,35 @@ class ShareSportsTest {
     fun rowingShowsTheSplitPer500m() {
         listOf("indoor_rowing", "rowing_v2").forEach { type ->
             val c = content(type, summary.copy(distance = 5_000.0, averageMovingSpeed = 4.0))
-            assertEquals(ShareMetricKind.Distance, c.hero?.kind)
+            assertEquals(SessionMetricKind.Distance, c.hero?.kind)
             assertEquals(
-                listOf(ShareMetricKind.Duration, ShareMetricKind.Pace500, ShareMetricKind.AvgHr),
+                listOf(
+                    SessionMetricKind.Duration,
+                    SessionMetricKind.Pace500,
+                    SessionMetricKind.AvgHr,
+                ),
                 c.metrics.take(3).map { it.kind },
             )
             assertEquals(
-                ShareMetric(ShareMetricKind.Pace500, "2:05", "/500 m"),
-                c.metrics.first { it.kind == ShareMetricKind.Pace500 },
+                SessionMetric(SessionMetricKind.Pace500, "2:05", "/500 m"),
+                c.metrics.first { it.kind == SessionMetricKind.Pace500 },
             )
             // Never a pace per 100 m or per km for a rowing session.
             assertTrue(
                 c.metrics.none {
-                    it.kind == ShareMetricKind.Pace100 || it.kind == ShareMetricKind.AvgPace
+                    it.kind == SessionMetricKind.Pace100 || it.kind == SessionMetricKind.AvgPace
                 },
             )
         }
         // Other sports never offer the split.
-        assertTrue(content("running", summary).metrics.none { it.kind == ShareMetricKind.Pace500 })
+        assertTrue(
+            content("running", summary).metrics.none {
+                it.kind == SessionMetricKind.Pace500
+            },
+        )
         assertTrue(
             content("strength_training", summary).metrics.none {
-                it.kind == ShareMetricKind.Pace500
+                it.kind == SessionMetricKind.Pace500
             },
         )
     }
@@ -95,30 +110,30 @@ class ShareSportsTest {
                 "open_water_swimming",
                 summary.copy(distance = 1850.0, averageMovingSpeed = 0.8),
             )
-        assertEquals(ShareSport.OpenWater, c.sport)
-        assertEquals(ShareMetric(ShareMetricKind.Distance, "1,850", "m"), c.hero)
+        assertEquals(SessionSport.OpenWater, c.sport)
+        assertEquals(SessionMetric(SessionMetricKind.Distance, "1,850", "m"), c.hero)
         assertEquals(
-            listOf(ShareMetricKind.Duration, ShareMetricKind.Pace100, ShareMetricKind.AvgHr),
+            listOf(SessionMetricKind.Duration, SessionMetricKind.Pace100, SessionMetricKind.AvgHr),
             c.metrics.take(3).map { it.kind },
         )
-        assertTrue(c.metrics.none { it.kind == ShareMetricKind.MaxSpeed })
+        assertTrue(c.metrics.none { it.kind == SessionMetricKind.MaxSpeed })
     }
 
     @Test
     fun poolSwimWithoutIntervalsSkipsThem() {
         val c = content("lap_swimming", summary.copy(distance = 1000.0, averageMovingSpeed = 0.9))
-        assertEquals(ShareSport.PoolSwim, c.sport)
-        assertTrue(c.metrics.none { it.kind == ShareMetricKind.Intervals })
+        assertEquals(SessionSport.PoolSwim, c.sport)
+        assertTrue(c.metrics.none { it.kind == SessionMetricKind.Intervals })
     }
 
     @Test
     fun waterSportWithoutWavesLeadsWithTime() {
         val c = content("kitesurfing", summary)
-        assertEquals(ShareSport.WaterSport, c.sport)
-        assertEquals(ShareMetricKind.Duration, c.hero?.kind)
-        assertEquals(ShareMetricKind.MaxSpeed, c.metrics.first().kind)
+        assertEquals(SessionSport.WaterSport, c.sport)
+        assertEquals(SessionMetricKind.Duration, c.hero?.kind)
+        assertEquals(SessionMetricKind.MaxSpeed, c.metrics.first().kind)
         // Elevation is never shared for water sports.
-        assertTrue(c.metrics.none { it.kind == ShareMetricKind.ElevGain })
+        assertTrue(c.metrics.none { it.kind == SessionMetricKind.ElevGain })
     }
 
     @Test

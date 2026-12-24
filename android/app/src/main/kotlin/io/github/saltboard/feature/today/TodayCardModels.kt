@@ -3,14 +3,11 @@
 
 package io.github.saltboard.feature.today
 
-import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.ClockWindow
 import io.github.saltboard.core.metric.WeighInAge
-import io.github.saltboard.core.ui.Format
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.repository.LatestWeighIn
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.time.LocalTime
 import kotlin.math.roundToInt
 
@@ -140,28 +137,6 @@ data class HeartRateModel(
     val max: Int?,
     val resting: Int?,
 )
-
-data class ActivityRowModel(
-    val id: Long,
-    val name: String?,
-    val typeKey: String,
-    val group: ActivityGroup,
-    val start: LocalDateTime?,
-    val durationSeconds: Double?,
-    val distanceMeters: Double?,
-    val averageHr: Int?,
-)
-
-/**
- * The start of an activity row: `07:12` / `7:12 AM`, with the weekday (`Sun 7:12 AM`) when the
- * list spans several days ([showDay]); [is24Hour] comes from `is24HourClock()`.
- */
-internal fun activityRowTime(start: LocalDateTime, showDay: Boolean, is24Hour: Boolean): String =
-    if (showDay) {
-        Format.weekdayTime(start, is24Hour)
-    } else {
-        Format.timeOfDay(start.toLocalTime(), is24Hour)
-    }
 
 internal fun LocalTime.minuteOnly(): LocalTime = withSecond(0).withNano(0)
 

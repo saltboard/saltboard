@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Chinese, Simplified (zh-Hans; mainland China, Singapore). Translated with AI (rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Garmin Connect terms (身体电量, 强度分钟数,
+     最大摄氧量). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
+<resources>
+    <plurals name="sessions_offer_apart">
+        <item quantity="other">%1$s：%2$s 段活动，间隔 %3$s</item>
+    </plurals>
+    <plurals name="sessions_offer_in_a_row">
+        <item quantity="other">%1$s：连续 %2$s 段活动</item>
+    </plurals>
+    <string name="sessions_join">合并</string>
+    <string name="sessions_keep_apart">保持分开</string>
+    <string name="sessions_join_with">与其他活动合并…</string>
+    <plurals name="sessions_joined_only_here">
+        <item quantity="other">已合并 %1$s 段活动，仅在 Saltboard 中</item>
+    </plurals>
+    <string name="sessions_kept_apart">活动保持分开</string>
+    <string name="sessions_not_stored">无法保存到手机</string>
+    <string name="joined_whole">全部</string>
+    <string name="joined_part">第 %1$s 段</string>
+    <string name="joined_in_part">在第 %1$s 段</string>
+    <string name="joined_whole_value">全部：%1$s</string>
+    <string name="joined_part_value">第 %1$s 段：%2$s</string>
+    <string name="joined_recorded">记录时长</string>
+    <string name="joined_fastest_wave">最快一道浪</string>
+    <string name="joined_longest_wave">最长一道浪</string>
+    <string name="joined_longest_wave_time">最长一道浪的用时</string>
+    <string name="joined_start">开始</string>
+    <string name="joined_break">休息</string>
+    <string name="joined_start_to_finish">从开始到结束</string>
+    <plurals name="joined_map_description">
+        <item quantity="other">显示 %1$s 段轨迹的地图</item>
+    </plurals>
+    <string name="joined_map_part">显示第 %1$s 段轨迹的地图</string>
+    <string name="joined_part_no_gps">第 %1$s 段没有 GPS</string>
+    <plurals name="joined_hr_description">
+        <item quantity="other">%1$s 段活动按时刻显示的心率，休息处留空：平均 %2$s，最高 %3$s 次/分钟</item>
+    </plurals>
+    <string name="joined_part_missing">第 %1$s 段尚未完整保存在此手机上。缺少的数据会在加载后显示。</string>
+    <string name="joined_part_details">第 %1$s 段详情</string>
+    <string name="joined_no_value">无数据</string>
+    <string name="joined_more">更多选项</string>
+</resources>

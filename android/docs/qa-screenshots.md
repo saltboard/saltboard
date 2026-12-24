@@ -26,10 +26,10 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
 
 | Input | What | Default |
 |---|---|---|
-| `screen` | The screen: `today`, `week`, `month`, `day` (yesterday, pushed from the Month calendar), `activities`, `activities-filtered` (the Activities list as Week's "Activities by type" opens it: the type group of the newest activity in that activity's week, Monday to Sunday), `activity-detail` (the newest activity), `activity-detail-lap-<n>` (the same with lap 1 to 4 selected, below), `metric-<metric>` (the metric detail of today, at its default range), `metric-vo2-max-all` (VO2max of all years: the All range), `share-screen` (the Share screen of the newest activity), `share-image` (the share image alone, at its real size; [Share image](#share-image)), `settings`, `language`, `licences`, `licence-text` (the full text of the Apache License 2.0), `login`, `developer-options`, `network-log`, `network-log-entry` (the developer options and their network log with synthetic entries, below) | `today` |
+| `screen` | The screen: `today`, `week`, `month`, `day` (yesterday, pushed from the Month calendar), `activities`, `activities-filtered` (the Activities list as Week's "Activities by type" opens it: the type group of the newest activity in that activity's week, Monday to Sunday), `activity-detail` (the newest activity), `activity-detail-lap-<n>` (the same with lap 1 to 4 selected, below), `joined-session` (the newest sessions as one, with `share_parts`; [Joined sessions](#data-sets)), `metric-<metric>` (the metric detail of today, at its default range), `metric-vo2-max-all` (VO2max of all years: the All range), `share-screen` (the Share screen of the newest activity), `share-image` (the share image alone, at its real size; [Share image](#share-image)), `settings`, `language`, `licences`, `licence-text` (the full text of the Apache License 2.0), `login`, `developer-options`, `network-log`, `network-log-entry` (the developer options and their network log with synthetic entries, below) | `today` |
 | `data_set` | A synthetic data set (below) | `typical-day` |
 | `state` | `loaded`, `loading`, `failed`, `offline`, `429`, `cold-start`, `old`, `refresh-failed`, `refresh-429` (below) | `loaded` |
-| `app_settings` | App settings as `key=value`, separated by commas or spaces, e.g. `use_translucent_bars=off, use_smooth_corners=off, units=imperial, clock_format=24h, surf_mode=on, show_weight=off`; on `share-image` and `share-screen` also the `share_*` choices ([Share image](#share-image)) | none (the app's defaults) |
+| `app_settings` | App settings as `key=value`, separated by commas or spaces, e.g. `use_translucent_bars=off, use_smooth_corners=off, units=imperial, clock_format=24h, surf_mode=on, show_weight=off`; on `share-image` and `share-screen` also the `share_*` choices ([Share image](#share-image)); on `today`, `activities` and `joined-session` also `share_parts` ([Joined sessions](#data-sets)) | none (the app's defaults) |
 | `languages` | `all` (every shipped language), or a list of `en`, `pl`, `ar`, `ru`, `de`, `es`, `fr`, `zh-Hans`, `zh-Hant`, `ja`, `pt-BR`, `pt-PT`, `in` and the pseudo-locales `en-XA`, `ar-XB`. Right to left follows the language. | `all` |
 | `system` | Phone settings as `key=value` items separated by spaces or `;`; a value may be a comma list (below) | `font_scale=1.0 screen=411x914 density=xxhdpi theme=light` |
 | `seed` | Varies the synthetic values: empty (the values the date gives), `random` (the job picks a seed and records it) or a number from `0` to `999999999` (that seed again); [Seed and values](#seed-and-values) | empty |
@@ -85,12 +85,13 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
 ### Data sets
 
 All values are computed from the date and the seed, relative to the day of the run, so the screens always show recent
-data; the same day and seed always give the same numbers ([Seed and values](#seed-and-values)). Nothing comes from a real person: no names, no places, no real GPS tracks (the
+data; the same day and seed always give the same numbers ([Seed and values](#seed-and-values)). The app shows 15:42 of
+that day, whenever the job runs ([Time](#time)). Nothing comes from a real person: no names, no places, no real GPS tracks (the
 synthetic FIT files' tracks are made up), and activity ids are small made-up numbers.
 
 | Data set | What it shows |
 |---|---|
-| `typical-day` | Three years of everyday data; an activity every other day (run, walk, wakesurf, pool swim, strength, hike, indoor rowing), today's once the morning is over |
+| `typical-day` | Three years of everyday data; an activity every other day (run, walk, wakesurf, pool swim, strength, hike, indoor rowing), today's included |
 | `empty-account` | A signed-in account without any data |
 | `partly-loaded-period` | Typical data, but the sleep and HRV requests are not cached and never answer: those cards keep loading while the others show. With `offline` they fail with no connection, so those cards show their own "Couldn't load" while the others show the cached data |
 | `vo2max-older-than-60-days` | The last VO2max estimate is 75 days old |
@@ -99,7 +100,7 @@ synthetic FIT files' tracks are made up), and activity ids are small made-up num
 | `weigh-in-years-back` | One weigh-in only, about two and a half years back |
 | `run-with-laps` | The newest activity is a run whose FIT file has laps |
 | `wakesurf-session` | The newest activity is a wakesurf session |
-| `two-wakesurf-sessions` | The newest day has two wakesurf sessions 19 minutes apart, which the Share screen offers to join. With `offline` the older one's FIT file is not on the phone, so a joined image names a missing part |
+| `two-wakesurf-sessions` | The newest day has two wakesurf sessions 19 minutes apart, which the list, the activity detail and the Share screen offer to join. With `offline` the older one's FIT file is not on the phone, so the joined view and a joined image name a missing part |
 | `three-wakesurf-sessions` | The same with three sessions in a row |
 | `rowing-with-laps` | The newest activity is an indoor rowing session with a distance (a split of 2:05 /500 m) whose FIT file has 500 m laps |
 | `walk-with-indoor-laps` | The newest activity is a walk that went indoors, without details, so its track comes from the FIT file: 4 laps, lap 2 without any GPS point, lap 3 with only three drifting fixes |
@@ -113,17 +114,29 @@ wakesurf run where the activity has those instead) is selected before the captur
 follow it. An activity with fewer entries fails the run with a message. With `walk-with-indoor-laps`, lap 2 shows a lap
 without GPS (no lap segment, the route dimmed, "No GPS for this lap") and lap 3 a lap with only a few drifting fixes.
 
+**Joined sessions.** With `two-wakesurf-sessions` or `three-wakesurf-sessions`, `activities` shows the offer to join
+the newest day's sessions and `today` their rows. The app setting `share_parts=2` (or `3`) joins that many of them
+before: one row on both screens, and the joined view on `joined-session`, which needs it. These three screens take one
+number, which is not in the file name, like any app setting: several numbers are [several sets](#several-sets-in-one-run).
+With `state=offline` the parts whose FIT file is not on the phone have their placeholder.
+
 **Developer options.** `developer-options`, `network-log` and `network-log-entry` turn the developer options on
 (#224). The job sends no HTTP request, so the network log is filled with synthetic entries (`SyntheticNetworkLog`):
 basic entries with every status (2xx, 404, 429, 5xx, a network error, cache decisions, a failed load), then
 extended ones, the newest an activity details 404 with a short made-up body, which `network-log-entry` opens. The
 data set and state do not change these screens.
 
+### Time
+
+The screens show today's real date (UTC, the runner's time zone) at a fixed time, **15:42**: today has data for every card
+and its activity is over, and two renders of one day with the same settings show the same values, whatever the hour.
+The synthetic account, the app's own clock and the ages in the attribution line ("as of …") all follow it (`QaClock`).
+
 ### Seed and values
 
 **`seed`** varies the values of the chosen data set. Empty (or `0`) keeps the values the date gives. Any other number
 gives another made-up person, with base values inside the plausible ranges below, and other day-to-day values; the same
-number and inputs always render the same images. `random` is picked by the render workflow before the render, so every
+number and inputs render the same images on the same day. `random` is picked by the render workflow before the render, so every
 image of a run has the same seed; the run summary records it, and so does the media repository's subfolder `README.md`
 (its workflow picks the number itself). The data set's own trait stays (for example the raised resting heart rate of
 `resting-hr-insight`).
@@ -401,7 +414,8 @@ and runs with `-PqaScreenshots`. Gradle passes the settings from the `QA_SCREENS
    transparency before the activity starts;
 3. builds the app's own `AppContainer` with only what reaches outside the app replaced (`QaContainer`): Garmin by
    `SyntheticGarminRepository` over a `SyntheticAccount`, the key by an in-memory one, the settings by a DataStore of
-   their own with the chosen settings written under their real keys, the update checks by ones without network, the
+   their own with the chosen settings written under their real keys, the app's clock by one that stands still at 15:42
+   ([Time](#time)), the update checks by ones without network, the
    map by its stand-in (Known limits), the Share screen's remembered choices by the `share_*` ones;
 4. draws the whole app as `MainActivity` does (`SaltboardRoot`), on the screen's tab (the `last_tab` setting a cold
    start reads) with a detail screen pushed on top (`SaltboardApp`'s `launchRoute`); for `share-image`, only the app's `ShareCard` in
@@ -450,7 +464,8 @@ accepted on its own) and synthetic data for it (`SyntheticAccount`, a data set o
 - **Channel badge**: the screens show the DEV badge, as every build that is not a published APK does.
 - **One window**: the screenshot is what fits in the window; `scroll_to` shows the parts below it
   ([Scroll positions](#scroll-positions)).
-- **Today** is the day of the run, so dates and the parts of today depend on when the job runs (UTC).
+- **Today** is the day of the run (UTC), so the dates and the values of today change from day to day; the time is
+  always 15:42 ([Time](#time)), so an early morning or a late evening is not shown.
 - The update channel lives in a store of its own and is not an app setting here.
 - Haptics, scrolling feel, real TalkBack and performance stay manual checks on a phone.
 

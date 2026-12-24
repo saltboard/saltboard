@@ -11,15 +11,18 @@ import io.github.saltboard.core.time.SystemAppClock
 import io.github.saltboard.core.ui.PageCache
 import io.github.saltboard.core.ui.UiState
 import io.github.saltboard.data.error.GarminException
-import io.github.saltboard.data.model.ActivityListItem
+import io.github.saltboard.data.model.Outings
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.OutingRepository
 import io.github.saltboard.data.repository.Part
 import io.github.saltboard.data.repository.PrefetchFocus
 import io.github.saltboard.data.repository.PrefetchFocusReporter
 import io.github.saltboard.data.repository.PrefetchFocusSink
 import io.github.saltboard.data.repository.PrefetchItem
 import io.github.saltboard.data.repository.QuietWeighInSearch
+import io.github.saltboard.data.repository.SessionEdits
+import io.github.saltboard.data.repository.loadPart
 import io.github.saltboard.data.repository.orShown
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineDispatcher
@@ -45,6 +48,7 @@ import kotlinx.coroutines.withContext
 
 class TodayViewModel(
     private val repository: GarminRepository,
+    private val outings: OutingRepository,
     /** The day to open (pushed Day screen from the Month calendar); null = today. Clamped to today. */
     initialDate: LocalDate? = null,
     /** Today's date, now and the time zone (a fake clock in tests). */
@@ -76,7 +80,18 @@ class TodayViewModel(
         ),
     )
     val state: StateFlow<TodayUiState> = _state.asStateFlow()
+
+    /** Undoes the separating that led back to this screen. */
+    val sessionEdits = SessionEdits(outings, viewModelScope)
+    private var joins = Outings()
     private var loadJob: Job? = null
+
+    /**
+     * The day whose load is in flight. A day's first model reads it when it is shown, so the wavy
+     * bar does not depend on which build comes first: that of the cached parts, or one that newer
+     * parts or joins put in its place.
+     */
+    private var loading: LocalDate? = null
 
     /**
      * The parts of each day in memory: the one copy that loads, cache peeks and the steps
@@ -115,14 +130,24 @@ class TodayViewModel(
     private var latestActivityJob: Job? = null
     private var neighboursJob: Job? = null
 
-    /** The timed re-fetch of today's summary after a newer activity ([StepsSyncCheck]). */
-    private var stepsSyncJob: Job? = null
-
-    /** The activity the re-fetch ran (or runs) for: never twice for the same one. */
-    private var stepsSyncFor: Long? = null
-
-    /** Today's activities at the last load, to notice a new one; null before the first load. */
-    private var todayActivities: List<ActivityListItem>? = null
+    /** The timed re-fetch of today's summary after a newer activity. */
+    private val stepsSync = TodayStepsSync(
+        repository,
+        clock,
+        viewModelScope,
+        mayFetch = { date -> focus.visible && _state.value.date == date },
+        // The rest of the day is unchanged: rebuild it with the new summary, no requests.
+        onSummary = { date, fetched ->
+            parts[date] = TodayRequests.summary.merge(partsOf(date), fetched)
+            rebuild(date)
+        },
+        onSyncing = { date, on ->
+            _state.update {
+                val day = if (on) date else it.stepsSyncingDate?.takeIf { d -> d != date }
+                if (day == it.stepsSyncingDate) it else it.copy(stepsSyncingDate = day)
+            }
+        },
+    )
 
     init {
         load(refresh = false)
@@ -134,6 +159,15 @@ class TodayViewModel(
                         rateLimitedUntilMillis = status.rateLimitedUntilMillis,
                     )
                 }
+            }
+        }
+        viewModelScope.launch {
+            outings.outings.collect { stored ->
+                // The first answer for most people: nothing joined, as assumed until then.
+                if (stored == joins) return@collect
+                joins = stored
+                parts.keys.toList().forEach { rebuild(it) }
+                _state.value.latestActivity?.let { lookUpLatestActivity(_state.value.date, false) }
             }
         }
         viewModelScope.launch {
@@ -218,6 +252,7 @@ class TodayViewModel(
         weighInSearchJob?.cancel()
         latestActivityJob?.cancel()
         val date = _state.value.date
+        loading = date
         _state.update {
             // A shown model is refreshed behind the wavy bar only when it needs it; a fresh one
             // (a cached neighbour, a settled day) is re-read from the cache without an indicator.
@@ -233,7 +268,7 @@ class TodayViewModel(
             // Show every card the cache has at once, before the debounce (also for a day that is
             // only partly in memory).
             if (!refresh && !complete(date)) peekInto(date)
-            val shownBefore = _state.value.content.data != null
+            val shownBefore = partsOf(date).anyArrived
             // Debounce fast swipes: a page that is swiped past within 300 ms costs no requests.
             if (debounce) delay(settleMillis)
             val failures = loadParts(date, refresh)
@@ -241,11 +276,13 @@ class TodayViewModel(
             // A pull or Retry reports what failed; an automatic refresh keeps the cached values
             // quietly (the attribution line shows how old they are), and a first load reports the cards
             // that failed without a cached value.
+            val unreachable = repository.syncStatus.value.unreachableError(clock.nowMillis())
             val error = when {
-                refresh -> failures.firstOrNull() ?: unreachableError()
+                refresh -> failures.firstOrNull() ?: unreachable
                 shownBefore -> null
                 else -> loaded.errors.firstOrNull()
             }
+            loading = null
             _state.update {
                 if (it.date != date) {
                     it
@@ -257,7 +294,7 @@ class TodayViewModel(
                     )
                 }
             }
-            if (date == clock.today()) onTodayLoaded(date, loaded)
+            if (date == clock.today()) stepsSync.onTodayLoaded(date, loaded)
             preloadNeighbours(date)
             // The focused day has loaded: prefetch its neighbours (architecture.md section 10).
             focus.report(PrefetchFocus.Day(date))
@@ -311,14 +348,15 @@ class TodayViewModel(
 
     /**
      * Builds the model of [date]'s parts off the main thread and shows it, unless newer parts
-     * arrived meanwhile (whoever merged them builds again). [fromCache]: the parts were read from
-     * the cache, so a day shown for the first time refreshes behind the wavy bar only if stale.
+     * or joins arrived meanwhile (whoever brought them builds again). A day shown for the first
+     * time while it still loads refreshes behind the wavy bar if what it shows is stale.
      */
-    private suspend fun rebuild(date: LocalDate, fromCache: Boolean = false) {
+    private suspend fun rebuild(date: LocalDate) {
         val built = partsOf(date)
+        val with = joins
         if (!built.anyArrived) return
-        val model = withContext(compute) { TodayModelBuilder.build(built, clock.zone) }
-        if (parts[date] !== built) return
+        val model = withContext(compute) { TodayModelBuilder.build(built, clock.zone, with) }
+        if (parts[date] !== built || joins !== with) return
         remember(date, model)
         val updatedAt = built.updatedAtMillis
         _state.update {
@@ -326,12 +364,12 @@ class TodayViewModel(
                 it
             } else {
                 val first = it.content.data == null
-                val stale = first && fromCache && repository.isStale(updatedAt, date)
+                val refreshes = first && loading == date && repository.isStale(updatedAt, date)
                 it.copy(
                     content = it.content.copy(
                         data = model,
                         isLoading = false,
-                        isRefreshing = it.content.isRefreshing || stale,
+                        isRefreshing = it.content.isRefreshing || refreshes,
                     ),
                     updatedAtMillis = updatedAt,
                 )
@@ -357,7 +395,7 @@ class TodayViewModel(
             .let { it.copy(weighInSearch = cachedWeighInSearch(it)) }
         if (filled == current) return
         parts[date] = filled
-        rebuild(date, fromCache = true)
+        rebuild(date)
     }
 
     /** Keeps [model] of [date] in [recent]; updates the pager. */
@@ -400,74 +438,6 @@ class TodayViewModel(
         if (date == clock.today() && activities.isEmpty()) lookUpLatestActivity(date, refresh)
     }
 
-    /**
-     * Today's [loaded] parts have settled: when its newest activity is not in the summary yet (or,
-     * when that cannot be told, the activity is new since the last load), the summary is fetched
-     * again after 1, 3 and 10 minutes (docs/ux-home.md section 5.7). A summary that caught up ends
-     * it.
-     */
-    private fun onTodayLoaded(date: LocalDate, loaded: TodayParts) {
-        val activities = loaded.activities?.valueOrNull ?: return
-        val summaryPart = loaded.summary ?: return
-        if (summaryPart is Part.Failed) return
-        val previous = todayActivities
-        todayActivities = activities
-        val sync = StepsSyncCheck.check(summaryPart.valueOrNull, activities)
-        val newest = StepsSyncCheck.newestActivity(activities)?.activityId
-        val previousIds = previous?.map { it.activityId }?.toSet()
-        when {
-            StepsSyncCheck.shouldStart(sync, newest, stepsSyncFor, previousIds) ->
-                startStepsSync(date, newest!!, sync == StepsSync.Behind)
-
-            sync == StepsSync.CaughtUp && stepsSyncJob?.isActive == true -> {
-                stepsSyncJob?.cancel()
-                setStepsSyncing(date, false)
-            }
-        }
-    }
-
-    /**
-     * Fetches today's summary again after each of [StepsSyncCheck.REFETCH_AFTER_MINUTES] (one
-     * request each), skipping a turn while the screen is hidden, offline or in Garmin's 429
-     * cool-down (architecture.md section 3), and stops once the summary includes the activity.
-     * [behind] shows "Steps still syncing" meanwhile; without a way to tell it stays hidden.
-     */
-    private fun startStepsSync(date: LocalDate, activityId: Long, behind: Boolean) {
-        stepsSyncJob?.cancel()
-        stepsSyncFor = activityId
-        setStepsSyncing(date, behind)
-        stepsSyncJob = viewModelScope.launch {
-            var waited = 0L
-            for (minute in StepsSyncCheck.REFETCH_AFTER_MINUTES) {
-                delay((minute - waited) * MILLIS_PER_MINUTE)
-                waited = minute
-                if (clock.today() != date) break
-                val status = repository.syncStatus.value
-                val blocked = status.offline || status.isRateLimited(clock.nowMillis())
-                if (!focus.visible || blocked || _state.value.date != date) continue
-                val fetched = TodayRequests.summary.load(repository, date, refresh = true)
-                val error = fetched.value.errorOrNull
-                // A lost login: SessionManager signs out (reported by the executor).
-                if (error?.requiresLogin == true) return@launch
-                if (error != null) continue
-                val summary = fetched.value.valueOrNull
-                // The rest of the day is unchanged: rebuild it with the new summary, no requests.
-                parts[date] = TodayRequests.summary.merge(partsOf(date), fetched)
-                rebuild(date)
-                val activities = todayActivities.orEmpty()
-                if (StepsSyncCheck.check(summary, activities) == StepsSync.CaughtUp) break
-            }
-            setStepsSyncing(date, false)
-        }
-    }
-
-    private fun setStepsSyncing(date: LocalDate, on: Boolean) {
-        _state.update {
-            val day = if (on) date else it.stepsSyncingDate?.takeIf { d -> d != date }
-            if (day == it.stepsSyncingDate) it else it.copy(stepsSyncingDate = day)
-        }
-    }
-
     /** The screen is visible again: prefetch around the shown day if it is loaded. */
     fun onVisible() {
         focus.onVisible()
@@ -488,17 +458,18 @@ class TodayViewModel(
     private fun lookUpLatestActivity(date: LocalDate, refresh: Boolean) {
         latestActivityJob?.cancel()
         latestActivityJob = viewModelScope.launch {
-            val found = runCatchingGarmin {
+            val found = loadPart {
                 repository.activities(start = 0, limit = 1, refresh = refresh)
+            }.valueOrNull
+            val latest = found?.firstOrNull()?.let { newest ->
+                var row: LatestActivity
+                // Again when the joins change while the day is read.
+                do {
+                    val with = joins
+                    row = repository.latestActivity(newest, with)
+                } while (joins !== with)
+                row
             }
-            val latest = found
-                ?.firstOrNull()
-                ?.let {
-                    LatestActivity(
-                        TodayModelBuilder.activityRow(it),
-                        it.startLocalDateTime?.toLocalDate(),
-                    )
-                }
             _state.update {
                 if (it.date != date) {
                     it
@@ -571,8 +542,7 @@ class TodayViewModel(
     private suspend fun showWeighInSearch(date: LocalDate, found: Part<WeightEntry?>) {
         val current = parts[date] ?: return
         parts[date] = current.copy(weighInSearch = found.orShown(current.weighInSearch))
-        // It may replace the day's first model, still being built from the same cached parts.
-        rebuild(date, fromCache = _state.value.content.data == null)
+        rebuild(date)
     }
 
     private fun showFitness(date: LocalDate, card: Section<FitnessCardModel>) {
@@ -580,21 +550,8 @@ class TodayViewModel(
         _state.update { if (it.date != date) it else it.copy(fitness = card) }
     }
 
-    /** Runs [block]; a Garmin error gives null (below-the-fold extras fail silently). */
-    private suspend fun <T> runCatchingGarmin(block: suspend () -> T): T? = try {
-        block()
-    } catch (e: GarminException) {
-        null
-    }
-
-    /** A pull that was answered from the cache because Garmin was unreachable still tells the user why. */
-    private fun unreachableError(): GarminException? =
-        repository.syncStatus.value.unreachableError(clock.nowMillis())
-
     private companion object {
         /** Days kept in memory: the shown day, its two neighbours and a few seen before. */
         const val MAX_RECENT = 9
-
-        const val MILLIS_PER_MINUTE = 60_000L
     }
 }

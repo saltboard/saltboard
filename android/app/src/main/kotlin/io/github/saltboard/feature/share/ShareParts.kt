@@ -32,7 +32,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.session.SessionMetric
+import io.github.saltboard.core.ui.session.metricUnit
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.data.repository.PartState
 
 /** Parts side by side under the strip; more continue on the next row. */
 internal const val SHARE_PARTS_PER_ROW = 4
@@ -42,9 +45,6 @@ private const val STRIP_PX = 18
 
 /** Diameter (px) of a part's number beside its values. */
 private const val NUMBER_PX = 48
-
-/** The color of the part at [index] (from 0), on the map and in the panel. */
-internal fun SharePalette.partColor(index: Int): Color = parts[index % parts.size]
 
 /**
  * The joined sessions in the text panel (3.5): a strip with a bar per part and a dotted line per
@@ -59,8 +59,8 @@ internal fun PartsStrip(model: ShareCardModel, large: Boolean) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             shareStrip(parts).forEachIndexed { i, width ->
                 if (i % 2 == 0) {
-                    val ready = parts[i / 2].state == SharePartState.Ready
-                    val color = palette.partColor(i / 2)
+                    val ready = parts[i / 2].state == PartState.Ready
+                    val color = palette.parts.of(i / 2)
                     Box(
                         Modifier
                             .weight(width)
@@ -118,16 +118,16 @@ private fun RowScope.PartValues(
             Modifier
                 .size(NUMBER_PX.dp)
                 .clip(SaltboardTheme.corners.capsule)
-                .background(palette.partColor(index)),
+                .background(palette.parts.of(index)),
             contentAlignment = Alignment.Center,
         ) {
             Text(Format.integer(index + 1), style = partNumberStyle(palette))
         }
         Column {
             val main = when (part.state) {
-                SharePartState.Ready -> part.metrics.getOrNull(0)?.let { valueText(it) }.orEmpty()
-                SharePartState.Loading -> "–"
-                SharePartState.Missing -> stringResource(R.string.share_part_not_loaded)
+                PartState.Ready -> part.metrics.getOrNull(0)?.let { valueText(it) }.orEmpty()
+                PartState.Loading -> "–"
+                PartState.Missing -> stringResource(R.string.share_part_not_loaded)
             }
             Text(
                 main,
@@ -155,8 +155,8 @@ private fun RowScope.PartValues(
 
 /** The number of a part, on its color. */
 internal fun partNumberStyle(palette: SharePalette) =
-    TextStyle(fontSize = 28.sp, fontWeight = FontWeight.Bold, color = palette.partInk)
+    TextStyle(fontSize = 28.sp, fontWeight = FontWeight.Bold, color = palette.parts.ink)
 
 @Composable
-private fun valueText(metric: ShareMetric): String =
+private fun valueText(metric: SessionMetric): String =
     listOf(metric.number, metricUnit(metric)).filter { it.isNotEmpty() }.joinToString(" ")

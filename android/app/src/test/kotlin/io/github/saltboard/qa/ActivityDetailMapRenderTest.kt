@@ -15,8 +15,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import io.github.saltboard.R
-import io.github.saltboard.core.ui.AppLocale
-import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.core.ui.map.MapEngine
 import io.github.saltboard.core.ui.map.TRACK_MAP_STAND_IN_TAG
 import io.github.saltboard.di.AppContainer
@@ -28,12 +26,7 @@ import io.github.saltboard.testing.assertReadsOnly
 import io.github.saltboard.testing.settle
 import io.github.saltboard.testing.settleUntil
 import io.github.saltboard.testing.showsLoading
-import java.nio.file.Files
-import java.time.LocalDateTime
-import java.time.ZoneId
-import java.util.Locale
 import kotlin.math.abs
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -144,40 +137,16 @@ class ActivityDetailMapRenderTest {
     @Test
     fun onlyTheRendersDrawTheStandIn() {
         assertEquals(MapEngine.MapLibre, AppContainer(compose.activity).mapEngine)
-        val container = QaContainer(
-            compose.activity,
-            SyntheticGarminRepository(
-                SyntheticAccount(QaDataSet.TypicalDay, LocalDateTime.now(), ZoneId.systemDefault()),
-                QaState.Loaded,
-            ),
-            Locale.US,
-            signedIn = true,
-            dir = Files.createTempDirectory("qa-prefs").toFile(),
-        )
-        assertEquals(MapEngine.StandIn, container.mapEngine)
+        assertEquals(MapEngine.StandIn, SyntheticApp(compose.activity).container.mapEngine)
     }
 
     /** Draws the detail of [dataSet]'s newest activity as the QA job does, and lets it load. */
     private fun open(dataSet: QaDataSet) {
-        val account = SyntheticAccount(dataSet, LocalDateTime.now(), ZoneId.systemDefault())
-        val container = QaContainer(
-            compose.activity,
-            SyntheticGarminRepository(account, QaState.Loaded),
-            Locale.US,
-            signedIn = true,
-            dir = Files.createTempDirectory("qa-prefs").toFile(),
-        )
-        runBlocking {
-            container.applySettings(
-                QaAppSettings.parse(""),
-                TopLevelDestination.Activities.name,
-            )
-        }
-        AppLocale.load(container.appLanguage)
-        FormatSymbols.load(compose.activity.resources)
-        val route = ActivityDetailRoute(account.activities.first().id)
+        val app = SyntheticApp(compose.activity, dataSet)
+        app.applySettings(TopLevelDestination.Activities.name)
+        val route = ActivityDetailRoute(app.account.activities.first().id)
         compose.mainClock.autoAdvance = false
-        compose.setContent { SaltboardRoot(container, route) }
+        compose.setContent { SaltboardRoot(app.container, route) }
         // The map and the laps come from the FIT file, read and parsed on real threads.
         compose.settleUntil(SETTLE_STEPS, "${dataSet.key}: the map and the laps") {
             hasTag(TRACK_MAP_STAND_IN_TAG) && hasTag(SCOPE_NEXT_TAG) && !compose.showsLoading()
