@@ -52,6 +52,29 @@ class LogMaskingTest {
         )
     }
 
+    /** Whoever has the address has the picture; it is part of every activity list. */
+    @Test
+    fun theAddressOfTheProfilePictureIsMasked() {
+        val json = """{"ownerProfileImageUrlLarge":"https://pictures.example/l.png",""" +
+            """"profileImageUrlSmall" : "https:\/\/pictures.example\/s.png",""" +
+            """"ownerProfileImageUrlMedium":null,"activityName":"Run"}"""
+        assertEquals(
+            """{"ownerProfileImageUrlLarge":"***","profileImageUrlSmall" : "***",""" +
+                """"ownerProfileImageUrlMedium":null,"activityName":"Run"}""",
+            LogMasking.mask(json, emptyList()),
+        )
+        // An answer cut in the middle of the address.
+        val cut = """[{"ownerProfileImageUrlLarge":"https://pictures.example/pers"""
+        assertEquals(
+            """[{"ownerProfileImageUrlLarge":"***"""",
+            LogMasking.mask(cut, emptyList()),
+        )
+        assertEquals(
+            """[{"ownerProfileImageUrlLarge":"***"""",
+            LogMasking.mask("$cut\\", emptyList()),
+        )
+    }
+
     @Test
     fun credentialOfAnAuthorizationHeader() {
         assertEquals("k-1", LogMasking.credentialOf("ApiKey k-1"))

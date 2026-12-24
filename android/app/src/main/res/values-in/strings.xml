@@ -67,6 +67,8 @@
     <string name="settings_key_note">Kunci Personal API kedaluwarsa setelah jangka waktu yang Anda pilih saat membuatnya (paling lama satu tahun). Buat kunci baru sebelum kunci Anda kedaluwarsa.</string>
     <string name="settings_replace_key">Ganti kunci</string>
     <string name="settings_replace_key_hint">Menghapus kunci saat ini dan membuka halaman masuk</string>
+    <string name="settings_profile_picture">Tampilkan foto profil Garmin saya</string>
+    <string name="settings_profile_picture_hint">Memuat foto dari server yang ditentukan Garmin (saat ini milik Amazon), yang dapat melihat alamat IP Anda dan alamat fotonya.</string>
     <string name="settings_section_appearance">Tampilan</string>
     <string name="settings_dynamic_color">Gunakan warna wallpaper</string>
     <string name="settings_translucent_bars">Bilah semi-transparan (eksperimental)</string>

@@ -14,7 +14,8 @@ package io.github.saltboard.data.devlog
  * 3. JSON string fields whose name speaks of a token, key, secret or password are replaced;
  * 4. query parameters with such a name are replaced.
  *
- * Headers are never kept at all, and the token exchange's answer is never kept
+ * The address of the own profile picture, which Garmin's activity answers hold, is replaced as well
+ * (ADR 0022). Headers are never kept at all, and the token exchange's answer is never kept
  * ([NetworkLogEntry.Body.Hidden]).
  */
 object LogMasking {
@@ -39,6 +40,15 @@ object LogMasking {
         RegexOption.IGNORE_CASE,
     )
 
+    /**
+     * `ownerProfileImageUrlLarge`, `profileImageUrlSmall` and the like: whoever has the address has
+     * the picture. A body is cut at a length, so the value may lack its closing quote.
+     */
+    private val PICTURE_FIELD = Regex(
+        """("[A-Za-z]*profileImageUrl[A-Za-z]*"\s*:\s*)"(?:[^"\\]|\\.)*(?:"|\\?\z)""",
+        RegexOption.IGNORE_CASE,
+    )
+
     /** [text] with every secret of [secrets] and every secret-like value masked. */
     fun mask(text: String, secrets: Collection<String>): String {
         var masked = text
@@ -49,6 +59,7 @@ object LogMasking {
             .forEach { masked = masked.replace(it, MASK) }
         masked = CREDENTIAL.replace(masked) { "${it.groupValues[1]} $MASK" }
         masked = JSON_FIELD.replace(masked) { "${it.groupValues[1]}\"$MASK\"" }
+        masked = PICTURE_FIELD.replace(masked) { "${it.groupValues[1]}\"$MASK\"" }
         masked = QUERY_PARAMETER.replace(masked) { "${it.groupValues[1]}$MASK" }
         return masked
     }

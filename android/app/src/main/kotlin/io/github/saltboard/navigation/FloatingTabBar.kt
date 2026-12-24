@@ -18,12 +18,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -320,11 +318,7 @@ private fun FloatingTab(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Icon(
-                if (underLens) destination.selectedIcon else destination.icon,
-                contentDescription = null,
-                modifier = Modifier.size(FloatingTabBarDefaults.IconSize),
-            )
+            TabIcon(destination, underLens, FloatingTabBarDefaults.IconSize)
             TabLabel(
                 stringResource(destination.label),
                 labelStyle,

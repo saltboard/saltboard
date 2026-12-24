@@ -79,6 +79,8 @@
     <string name="settings_key_note">Klucze Personal API wygasają po okresie wybranym przy ich tworzeniu (maksymalnie rok). Utwórz nowy, zanim wygaśnie.</string>
     <string name="settings_replace_key">Zmień klucz</string>
     <string name="settings_replace_key_hint">Usuwa obecny klucz i otwiera logowanie</string>
+    <string name="settings_profile_picture">Pokazuj moje zdjęcie profilowe z Garmina</string>
+    <string name="settings_profile_picture_hint">Pobiera zdjęcie z serwera, który wskazuje Garmin (obecnie Amazon) i który widzi Twój adres IP oraz adres zdjęcia.</string>
     <string name="settings_section_appearance">Wygląd</string>
     <string name="settings_dynamic_color">Kolory z tapety</string>
     <string name="settings_translucent_bars">Półprzezroczyste paski (eksperymentalne)</string>

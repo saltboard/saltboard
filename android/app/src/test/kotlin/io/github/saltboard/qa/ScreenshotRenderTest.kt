@@ -116,6 +116,8 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
             dir = Files.createTempDirectory("qa-prefs").toFile(),
             clock = clock,
             share = case.share,
+            // Its address is part of an activity list, so an account without any has none.
+            hasPicture = account.activities.isNotEmpty(),
         )
         runBlocking { container.applySettings(request.appSettings, start(request.screen)) }
         runBlocking { prepare(request.screen.kind, container) }

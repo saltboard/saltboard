@@ -38,8 +38,6 @@ import io.github.saltboard.data.network.GarminApi
 import io.github.saltboard.data.network.GarminApiExecutor
 import java.io.File
 import java.io.IOException
-import java.io.InputStream
-import java.io.OutputStream
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -59,6 +57,8 @@ class DefaultGarminRepository(
     private val statusTracker: SyncStatusTracker = SyncStatusTracker(),
     /** Where the activity file is written to disk; tests pass their own dispatcher. */
     private val io: CoroutineDispatcher = Dispatchers.IO,
+    /** Asked before the first page of an activity list is loaded ([reportingPicture]). */
+    private val ownPictureReports: () -> OwnPictureReport = { { _, _ -> } },
 ) : GarminRepository {
 
     // ---------------------------------------------------------------- helpers
@@ -467,9 +467,12 @@ class DefaultGarminRepository(
         val maxAge =
             range?.let { maxAge(it.endInclusive) }
                 ?: Freshness.MaxAge(CachePolicy.LIST_MAX_AGE_MILLIS)
-        return executor.get(key, maxAge, refresh, ListSerializer(ActivityListItem.serializer())) {
+        suspend fun load() = executor.get(key, maxAge, refresh, ActivityPageSerializer) {
             api.searchActivities(start, limit, range?.start, range?.endInclusive, activityType)
-        }.orEmpty()
+        }
+        // Later pages are older activities of the same account: they say nothing new.
+        val page = if (start == 0) reportingPicture(ownPictureReports, ::load) else load()
+        return page?.items.orEmpty()
     }
 
     override suspend fun activitiesIn(range: DateRange, refresh: Boolean): List<ActivityListItem> {
@@ -581,20 +584,4 @@ class DefaultGarminRepository(
                 clock.nowMillis(),
                 clock.zone,
             )
-}
-
-/**
- * Copies [input] to [output] if it is at most [limit] bytes long. False as soon as [input] turns
- * out longer: at most [limit] bytes reach [output] and the rest is never read.
- */
-internal fun copyAtMost(input: InputStream, output: OutputStream, limit: Long): Boolean {
-    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-    var copied = 0L
-    while (true) {
-        val read = input.read(buffer)
-        if (read < 0) return true
-        if (copied + read > limit) return false
-        output.write(buffer, 0, read)
-        copied += read
-    }
 }

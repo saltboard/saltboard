@@ -66,6 +66,10 @@ repository root, except `app/…` and `gradle/…`, which are inside this folder
   available) and `CredentialStore`. `allowBackup="false"` and the data-extraction rules stay.
 - Logging: only `SafeLoggingInterceptor` in debug builds (redacted path templates). No `Log` calls with
   data values in release code; no `printStackTrace`.
+- The own profile picture (ADR 0022) is the only request without a fixed host: `PictureHttp` and `PictureAddress` stay
+  inside `data/picture`, and an HTTP client is built only in the three files `OpenHostRulesTest` lists. The picture is
+  drawn by `PersonPicture` and the Me tab's icon only, never in a shared image; its address is never logged, and
+  `data/picture` keeps only a hash of it.
 - The developer options' network log (#224) is memory only (`data.devlog.NetworkLog`): requests reach it only
   through `NetworkLogInterceptor` and cache decisions only through `GarminApiExecutor`; every entry and the
   copied text go through `LogMasking`. Never write it to disk, logcat, saved state or a navigation argument.

@@ -3,11 +3,8 @@
 
 package io.github.saltboard.feature.me
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -17,7 +14,6 @@ import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -31,9 +27,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.ActivityGroup
@@ -43,11 +37,10 @@ import io.github.saltboard.core.ui.AutoRefreshEffect
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.VisibilityEffect
-import io.github.saltboard.core.ui.art.MeFilledIcon
 import io.github.saltboard.core.ui.components.CARD_LIST_GAP
 import io.github.saltboard.core.ui.components.DataSourceLine
 import io.github.saltboard.core.ui.components.DisclaimerLine
-import io.github.saltboard.core.ui.components.PICTURE_SIZE
+import io.github.saltboard.core.ui.components.PersonPicture
 import io.github.saltboard.core.ui.components.QuietLink
 import io.github.saltboard.core.ui.components.RefreshMessages
 import io.github.saltboard.core.ui.components.SaltboardHintActionButton
@@ -65,9 +58,6 @@ import io.github.saltboard.core.ui.components.moving
 import io.github.saltboard.core.ui.components.rememberTopBarScroll
 import io.github.saltboard.core.ui.components.showBar
 import io.github.saltboard.core.ui.rememberSourceStatus
-import io.github.saltboard.core.ui.theme.SaltboardCorners
-import io.github.saltboard.core.ui.theme.SaltboardTheme
-import io.github.saltboard.core.ui.theme.Topic
 import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
 import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
 import io.github.saltboard.data.error.GarminException
@@ -177,7 +167,7 @@ internal fun MeScreenContent(
             SaltboardMainTopBar(
                 title = stringResource(R.string.nav_me),
                 subtitle = state.model.since?.let { sinceText(it, state.today) },
-                picture = { Person() },
+                picture = { PersonPicture() },
                 onSettings = onOpenSettings,
                 scroll = topBarScroll,
             )
@@ -315,23 +305,6 @@ private fun LazyListScope.cards(state: MeUiState, actions: MeActions) {
 @Composable
 private fun InView(card: MeCard, actions: MeActions) {
     LaunchedEffect(card) { actions.near(card) }
-}
-
-/** The person: a glyph on the colour of the sea. */
-@Composable
-private fun Person() {
-    val water = SaltboardTheme.topics.of(Topic.Water).block
-    Box(
-        Modifier.size(PICTURE_SIZE).clip(SaltboardCorners.Circle).background(water.container),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            MeFilledIcon,
-            contentDescription = null,
-            tint = water.content,
-            modifier = Modifier.size(24.dp),
-        )
-    }
 }
 
 /** "Since May 2022"; a start in the last weeks names its day: "Since December 8". */

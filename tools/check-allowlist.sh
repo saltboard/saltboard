@@ -4,7 +4,9 @@
 
 # Privacy allowlist check (CI, every PR; the lists and how to request an entry: privacy/README.md). Fails when
 #  1. the app source mentions a host that is in neither privacy/hosts.txt (hosts the app connects
-#     to, described in PRIVACY.md) nor links.txt (browser links, licence URLs);
+#     to, described in PRIVACY.md) nor links.txt (browser links, licence URLs). The own profile picture is loaded from
+#     the address Garmin gives, so the source names no host for it and none is allowed here (ADR 0022;
+#     OpenHostRulesTest keeps every other part of the app away from it);
 #  2. a build file or the resolved release runtime classpath contains a denylisted tracking/ads/crash SDK;
 #  3. (with a module list) a runtime dependency group is not in dependencies.txt;
 #  4. (with merged manifests) a merged manifest does not request exactly the permissions of permissions.txt, or does

@@ -370,9 +370,6 @@ private fun BarButton(
 /** The bar in one row at 100 % font: title and date with the space around them. */
 private val BAR_HEIGHT = 64.dp
 
-/** The height of the person's picture before the title. */
-val PICTURE_SIZE = 40.dp
-
 /** The space between ‹ and ›. */
 private val STEP_GAP = 2.dp
 

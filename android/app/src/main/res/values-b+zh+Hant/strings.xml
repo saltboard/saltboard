@@ -59,6 +59,8 @@
     <string name="settings_key_note">個人 API 金鑰會在建立時選擇的期限後到期（最長一年）。請在到期前建立新金鑰。</string>
     <string name="settings_replace_key">更換金鑰</string>
     <string name="settings_replace_key_hint">刪除目前金鑰並開啟登入頁</string>
+    <string name="settings_profile_picture">顯示我的 Garmin 個人檔案相片</string>
+    <string name="settings_profile_picture_hint">從 Garmin 指定的伺服器（目前是 Amazon）載入相片，該伺服器能看到你的 IP 位址和相片的位址。</string>
     <string name="settings_section_appearance">外觀</string>
     <string name="settings_dynamic_color">使用桌布顏色</string>
     <string name="settings_translucent_bars">半透明列（實驗性）</string>

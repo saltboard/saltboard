@@ -35,7 +35,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The Settings rows of the experimental appearance options ([ExperimentalSwitch]: "Translucent
+ * The Settings rows of the experimental appearance options ([SwitchRow]: "Translucent
  * bars", #167; "Smooth corners", #42) on a 360 dp phone at 200 % font (linear, larger than
  * Android 14's non-linear scale) in English, German (long words) and Arabic (right to left): each
  * title and hint is laid out whole (no ellipsis, nothing cut at the bottom), inside its row and
@@ -44,7 +44,7 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], application = android.app.Application::class)
-class ExperimentalSwitchRenderTest {
+class SwitchRowRenderTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
@@ -80,7 +80,7 @@ class ExperimentalSwitchRenderTest {
                         Modifier.width(SCREEN_DP.dp).padding(horizontal = SaltboardSpacing.gutter),
                     ) {
                         Column {
-                            ExperimentalSwitch(
+                            SwitchRow(
                                 title = R.string.settings_translucent_bars,
                                 hint = R.string.settings_translucent_bars_hint,
                                 checked = true,
@@ -88,7 +88,7 @@ class ExperimentalSwitchRenderTest {
                                 index = 0,
                                 count = 2,
                             )
-                            ExperimentalSwitch(
+                            SwitchRow(
                                 title = R.string.settings_smooth_corners,
                                 hint = R.string.settings_smooth_corners_hint,
                                 checked = false,

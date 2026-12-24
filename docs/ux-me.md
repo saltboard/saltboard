@@ -79,7 +79,7 @@ The order is fixed: VO2max or steps (§3), two tiles (§4), what the watch still
 the time before and what lies below a reference (§5), the own months (§6), weight, all metrics (§8), the sports of
 earlier times (§8.1), the disclaimer. A card without data is left out; the rest moves up.
 
-- **Top bar:** the person's glyph, "Me", the day the data starts, the label of a build that is not a stable release
+- **Top bar:** the person's glyph, or the own Garmin profile picture when its setting is on (`product.md` §3, "Settings"), "Me", the day the data starts, the label of a build that is not a stable release
   (`product.md` §1, "Channel label") and the settings. This is the only way to the settings and the only main screen
   with the label.
 - **"Since May 2022"** is the earliest activity, VO2max estimate or day of the last weeks that is on the phone. It shows

@@ -141,6 +141,19 @@ class AppPreferences internal constructor(
     }
 
     /**
+     * "Show my Garmin profile picture" (ADR 0022). Off by default: on lets the app load that one
+     * picture from whatever server Garmin names. Changed only through
+     * `data.repository.ProfilePicture`, which deletes the picture when it is turned off; sign-out
+     * turns it off.
+     */
+    val showProfilePicture: Flow<Boolean> =
+        store.data.map { it[KEY_SHOW_PROFILE_PICTURE] ?: false }.distinctUntilChanged()
+
+    suspend fun setShowProfilePicture(enabled: Boolean) {
+        store.edit { it[KEY_SHOW_PROFILE_PICTURE] = enabled }
+    }
+
+    /**
      * "Arrange Today" (docs/ux-home.md section 4.1): the order of its cards and the hidden ones.
      * The default until the person changes something; what is still as in the default is not stored.
      */
@@ -260,6 +273,7 @@ class AppPreferences internal constructor(
         val KEY_ACTIVITIES_FILTER = stringPreferencesKey("activities_filter")
         val KEY_VO2_HISTORY_FROM = stringPreferencesKey("vo2_history_from")
         val KEY_SHOW_WEIGHT = booleanPreferencesKey("show_weight")
+        val KEY_SHOW_PROFILE_PICTURE = booleanPreferencesKey("show_profile_picture")
         val KEY_TODAY_ORDER = stringPreferencesKey("today_order")
         val KEY_TODAY_HIDDEN = stringPreferencesKey("today_hidden")
         val KEY_DEVELOPER_OPTIONS = booleanPreferencesKey("developer_options")

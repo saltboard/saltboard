@@ -59,6 +59,8 @@
     <string name="settings_key_note">Personal API キーの有効期限は作成時に選んだ期間です（最長一年）。期限が切れる前に新しいキーを作成してください。</string>
     <string name="settings_replace_key">キーを置き換える</string>
     <string name="settings_replace_key_hint">現在のキーを削除してサインイン画面を開きます</string>
+    <string name="settings_profile_picture">Garmin のプロフィール写真を表示</string>
+    <string name="settings_profile_picture_hint">写真は Garmin が指定するサーバー（現在は Amazon）から読み込まれ、そのサーバーには IP アドレスと写真のアドレスが伝わります。</string>
     <string name="settings_section_appearance">外観</string>
     <string name="settings_dynamic_color">壁紙の色を使用</string>
     <string name="settings_translucent_bars">半透明バー（試験運用版）</string>

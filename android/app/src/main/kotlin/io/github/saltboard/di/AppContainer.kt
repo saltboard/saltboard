@@ -33,6 +33,8 @@ import io.github.saltboard.data.devlog.NetworkLog
 import io.github.saltboard.data.fit.ActivityRunsStore
 import io.github.saltboard.data.network.GarminApiExecutor
 import io.github.saltboard.data.network.HttpClients
+import io.github.saltboard.data.picture.PictureHttp
+import io.github.saltboard.data.picture.ProfilePictureStore
 import io.github.saltboard.data.prefetch.AndroidPrefetchConditions
 import io.github.saltboard.data.prefetch.PrefetchConditions
 import io.github.saltboard.data.prefetch.PrefetchGate
@@ -46,8 +48,10 @@ import io.github.saltboard.data.prefs.StoredVo2HistoryDepth
 import io.github.saltboard.data.prefs.Vo2HistoryDepth
 import io.github.saltboard.data.repository.DefaultGarminRepository
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.ProfilePicture
 import io.github.saltboard.data.repository.ShareExporter
 import io.github.saltboard.data.repository.SyncStatusTracker
+import io.github.saltboard.data.repository.rereadSavedActivities
 import io.github.saltboard.data.share.AndroidShareExporter
 import io.github.saltboard.data.share.ShareFiles
 import io.github.saltboard.data.sync.FreshDataRefresher
@@ -67,10 +71,10 @@ import kotlinx.coroutines.withContext
  * To add a dependency: add a `val` (lazy if expensive) and use it in the ViewModel factory.
  *
  * Open for the JVM screenshot renders (android/docs/qa-screenshots.md): they replace only what
- * reaches outside the app ([appLanguage], [preferences], [credentials], [repository], [updates])
- * and the remembered share choices ([shareOptions]) with synthetic, in-memory versions, draw maps
- * without MapLibre ([mapEngine]), stop the time ([clock]) and keep everything else as the app
- * builds it.
+ * reaches outside the app ([appLanguage], [preferences], [credentials], [repository], [updates],
+ * [profilePicture]) and the remembered share choices ([shareOptions]) with synthetic, in-memory
+ * versions, draw maps without MapLibre ([mapEngine]), stop the time ([clock]) and keep everything
+ * else as the app builds it.
  */
 open class AppContainer(context: Context) {
     private val appContext = context.applicationContext
@@ -186,10 +190,38 @@ open class AppContainer(context: Context) {
             clock = clock,
             statusTracker = syncStatus,
             io = dispatchers.io,
+            ownPictureReports = {
+                val session = sessionFence.generation();
+                { own, fetchedAt -> profilePictureStore.offer(own, fetchedAt, session) }
+            },
         )
     }
 
     open val repository: GarminRepository get() = defaultRepository
+
+    /** Built with the first request, so not at all while the setting is off. */
+    private val pictureHttp by lazy { PictureHttp(PictureHttp.client()) }
+
+    /**
+     * The own Garmin profile picture, off by default (ADR 0022). [PictureHttp] is the one client
+     * without a fixed host; nothing but this store gets it. Outside [cacheDir], so "Clear saved
+     * data" deletes it through [ProfilePicture.clear].
+     */
+    private val profilePictureStore: ProfilePictureStore by lazy {
+        ProfilePictureStore(
+            preferences,
+            { address -> pictureHttp.load(address) },
+            File(appContext.filesDir, "profile-picture"),
+            sessionFence,
+            appScope,
+            io = dispatchers.io,
+            clock = clock,
+            reread = { repository.rereadSavedActivities(clock.today()) },
+        )
+    }
+
+    /** What the screens show of it. */
+    open val profilePicture: ProfilePicture get() = profilePictureStore
 
     /** Parsed runs, laps and device of each opened activity's FIT file (inside [cacheDir]). */
     private val fitExtrasDir: File get() = File(cacheDir, "fit-runs")
@@ -314,6 +346,8 @@ open class AppContainer(context: Context) {
             LocalDataWiper { if (mapEngine == MapEngine.MapLibre) clearMapTileCache(appContext) },
             shareOptions,
             vo2HistoryDepth,
+            // The own profile picture and its setting.
+            profilePictureStore,
             // The network log (memory only) and its extended level.
             developerOptions,
         )

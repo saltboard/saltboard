@@ -18,6 +18,21 @@ the app connects to, which libraries it ships, which permissions it has and what
 
 Lines starting with `#` are comments; one entry per line.
 
+### The one request without a listed host
+
+The person's own Garmin profile picture is loaded from the address Garmin's API gives for it, whatever its host
+(`docs/adr/0022-own-profile-picture-from-an-open-host.md`): today Amazon S3, `s3.amazonaws.com`. It is off by default and
+described in `PRIVACY.md` ("Your profile picture"). It is **no entry** in `hosts.txt`, because an entry would allow that host
+for the whole app; a comment there names it. What keeps it an exception:
+
+- the address comes only from the account's own activity list, read from Garmin's listed host;
+- only the package `data/picture` can load it, with an HTTP client of its own that has no key, token, cookies or log, takes
+  HTTPS only and refuses addresses inside the phone or a local network, for every redirect too;
+- `OpenHostRulesTest` fails when another file builds an HTTP client or uses this one, and the host check below still
+  fails when the source names any host that is not listed.
+
+A second feature that needs an open host needs its own decision (an ADR) and the owner's approval.
+
 ## How the CI check works
 
 `tools/check-allowlist.sh` runs in the CI workflow (`.github/workflows/ci.yml`) on every pull request and on
@@ -65,6 +80,7 @@ The `pr-review` skill runs the `security-audit` skill on every pull request; a c
 anti-tracking section (2.9) in full and an approval from the owner (`.github/CODEOWNERS`). Reviewers check that:
 
 - the entry is really needed and as narrow as possible (an exact host, an exact group instead of a wildcard);
+- the exception for the profile picture stays as narrow as described above;
 - a new host is HTTPS, uses the system certificates, is in `PRIVACY.md` and the website privacy page, and sends
   no identifier beyond what the feature needs;
 - a link host is never fetched by the app;

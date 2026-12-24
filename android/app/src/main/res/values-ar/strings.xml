@@ -80,6 +80,8 @@
     <string name="settings_key_note">تنتهي صلاحية مفاتيح Personal API بعد المدة التي اخترتها عند إنشائها (سنة واحدة كحد أقصى). يُرجى إنشاء مفتاح جديد قبل انتهاء صلاحيته.</string>
     <string name="settings_replace_key">استبدال المفتاح</string>
     <string name="settings_replace_key_hint">يزيل المفتاح الحالي ويفتح شاشة تسجيل الدخول</string>
+    <string name="settings_profile_picture">إظهار صورة ملفي الشخصي على Garmin</string>
+    <string name="settings_profile_picture_hint">يحمّل الصورة من الخادم الذي يحدده Garmin لها (خادم Amazon حاليًا)، ويرى هذا الخادم عنوان IP الخاص بك وعنوان الصورة.</string>
     <string name="settings_section_appearance">المظهر</string>
     <string name="settings_dynamic_color">استخدام ألوان الخلفية</string>
     <string name="settings_translucent_bars">أشرطة شبه شفافة (تجريبي)</string>

@@ -17,6 +17,8 @@ them, and would undermine the reason the app exists.
 - Network hosts are only `personal.connectapi.garmin.com` and `tiles.openfreemap.org` (`privacy/hosts.txt`),
   plus GitHub for updates ([ADR 0011](0011-force-update-and-update-check.md)): `raw.githubusercontent.com` (the
   force-update file, once a day) and `api.github.com` (the update check, off by default). Neither sends an identifier.
+  The one exception is the own Garmin profile picture, off by default
+  ([ADR 0022](0022-own-profile-picture-from-an-open-host.md)).
   A new host, permission or dependency needs a privacy review and updates to `PRIVACY.md` and the allowlist in the
   same PR.
 - CI (`tools/check-allowlist.sh`) and the `security-audit` skill block violations.

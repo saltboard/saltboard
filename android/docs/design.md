@@ -820,7 +820,12 @@ arms out), towed riders lean back with the handle at the hips. Before/after shee
   Material's own icon, although the charts run the other way in Arabic.
 - **Me tab** (`core/ui/art/MeIcons.kt`, `tools/generate_me_icon.py`): a person, head and shoulders, over the same wavy water
   line. Filled (selected): solid; outlined (unselected): the same outline, 2 units wide. The filled one is also the picture in
-  the top bar of Me. It is a sign for "you", never a photo or an avatar from the account.
+  the top bar of Me and beside the key in the settings. It is a sign for "you".
+- **The own profile picture** (`core/ui/components/PersonPicture.kt`; off by default, ADR 0022) takes the glyph's place and
+  size: a circle of 40 dp in the top bar of Me and in the settings, and of the icon's 24 dp on the Me tab in both bars and
+  the rail. It has no filled form, so on the tab a ring in the icon's colour says whether it is selected: 2 dp when selected,
+  1 dp when not, beside the pill and the label that every tab has. Decorative for TalkBack. It never appears in a shared
+  image.
 
 ## 11. Translucent bars (experimental)
 

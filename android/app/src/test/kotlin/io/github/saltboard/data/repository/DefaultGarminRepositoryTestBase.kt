@@ -43,6 +43,7 @@ open class DefaultGarminRepositoryTestBase {
         zone: ZoneId = ZoneOffset.UTC,
         respondBody: ((Request) -> ResponseBody)? = null,
         io: CoroutineDispatcher = Dispatchers.IO,
+        ownPictureReports: () -> OwnPictureReport = { { _, _ -> } },
         respond: (Request) -> Answer = { Answer() },
     ): DefaultGarminRepository {
         val tokens = fakeTokens()
@@ -73,6 +74,7 @@ open class DefaultGarminRepositoryTestBase {
             cache = cache,
             clock = FakeClock({ today }, { clock }, { zone }),
             io = io,
+            ownPictureReports = ownPictureReports,
         )
     }
 

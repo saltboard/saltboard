@@ -50,6 +50,10 @@ closest key (`translucent_bars` → `use_translucent_bars`). Without `units`, th
 is shown with a US region, so imperial). A key that is not given keeps the app's default, so the bars are the
 standard ones unless `use_translucent_bars=on`, and corners are smooth unless `use_smooth_corners=off`.
 
+`show_profile_picture=on` shows a made-up profile picture (`SyntheticPicture`: four plain fields in two colours) in the top bar
+of Me, on the Me tab and in Settings; without it, and with `empty-account`, whose missing activities name no picture, the
+glyph stands there. Nothing is loaded in either case.
+
 **Phone settings** (`system`):
 
 | Key | Values |

@@ -5,7 +5,6 @@ package io.github.saltboard.navigation
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Icon
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuite
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
@@ -212,12 +211,7 @@ internal fun SaltboardNavigationItems(
         NavigationSuiteItem(
             selected = selected,
             onClick = { onTab(destination) },
-            icon = {
-                Icon(
-                    if (selected) destination.selectedIcon else destination.icon,
-                    contentDescription = null,
-                )
-            },
+            icon = { TabIcon(destination, selected) },
             label = { TabLabel(stringResource(destination.label), labelStyle) },
             navigationSuiteType = navigationType,
         )

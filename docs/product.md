@@ -14,8 +14,9 @@ activity, including the track on a map.
 - **Offline-friendly.** Every response is cached on the device. Screens draw from the cache first, then refresh.
   Past days are final once fetched; today and yesterday are always refetched.
 - **Private.** Data stays on the device: no analytics, no crash upload, no backend
-  (`docs/adr/0007-no-tracking.md`). The key is encrypted (Android Keystore). The only hosts are
-  `personal.connectapi.garmin.com` and the map tiles.
+  (`docs/adr/0007-no-tracking.md`). The key is encrypted (Android Keystore). The hosts are fixed
+  (`privacy/hosts.txt`): Garmin's Personal API, the map tiles and GitHub for updates. The one exception, off by default, is
+  the person's own Garmin profile picture (`docs/adr/0022-own-profile-picture-from-an-open-host.md`).
 - **A companion, not a replacement.** Saltboard is a better-looking view of the user's own data. The Garmin
   Connect app stays required: it syncs the watch and owns devices, settings, goals, coaching and social.
   Saltboard never writes to Garmin, manages devices or replaces a Garmin Connect feature (see
@@ -134,7 +135,11 @@ session of the sport, a menu holds **Join with…** and the link.
 ### Settings
 
 - **Key note:** keys expire; create a new one before it does, with a **Create a key** link (same URL) and
-  **Replace key**.
+  **Replace key**. The person's glyph stands beside it, or the profile picture; above it below an effective width of 340 dp.
+- **Show my Garmin profile picture** (off by default, DataStore `show_profile_picture`, ADR 0022), under the key, with the
+  hint "Loads the picture from the server Garmin names for it (today Amazon's), which sees your IP address and the address
+  of the picture." On, the picture takes the place of the glyph here, in the top bar of Me and on the Me tab, in
+  the same size; until it is there, or without one, the glyph stays, without an error. Off deletes it. Signing out turns it off.
 - **Units:** Metric | Imperial, applied at once everywhere, incl. charts and the share image (`ux-units.md`).
 - **Language:** **App language**, Automatic (the phone's language) or one of the shipped languages, the same choice
   as the system's per-app language screen (Android 13+; `ux-i18n.md` §1.1). Then, in every language, the AI note
@@ -152,7 +157,8 @@ session of the sport, a menu holds **Join with…** and the link.
     Your data stays in Garmin Connect." Off hides every weigh-in: the weight on Me and in the list of all metrics, the Weight row of Trends,
     the entry points of the Weight metric detail, weight in shared images, and the body fat and BMI rows of the
     fitness age detail. The fitness age itself is unaffected (it is Garmin's number).
-- **Clear saved data**: empties the cache; joined sessions stay, and the snackbar says so (ADR 0018).
+- **Clear saved data**: empties the cache and deletes the profile picture, which comes back with the next activity list
+  while its setting is on; joined sessions stay, and the snackbar says so (ADR 0018).
 - **Log out**: after a confirm dialog that names the joined sessions, wipe the key, token, cache and joined sessions,
   reset the app language to Automatic, then show Login.
 - Version (with its pre-release suffix, e.g. `0.1.0-beta.1`) and build date.

@@ -11,6 +11,7 @@ import io.github.saltboard.data.auth.SessionManager
 import io.github.saltboard.data.devlog.DeveloperOptions
 import io.github.saltboard.data.prefs.AppPreferences
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.ProfilePicture
 import io.github.saltboard.data.update.UpdateCheckMode
 import io.github.saltboard.data.update.UpdateChecker
 import kotlinx.coroutines.flow.SharingStarted
@@ -42,6 +43,8 @@ data class SettingsUiState(
     val updateCheckMode: UpdateCheckMode = UpdateCheckMode.Off,
     /** The hidden developer options are on (#224): Settings shows their row. */
     val developerOptions: Boolean = false,
+    /** "Show my Garmin profile picture" (ADR 0022). */
+    val showProfilePicture: Boolean = false,
 )
 
 class SettingsViewModel(
@@ -52,6 +55,8 @@ class SettingsViewModel(
     private val updates: UpdateChecker? = null,
     /** The hidden developer options (#224); null: the version taps do nothing (tests). */
     private val developerOptions: DeveloperOptions? = null,
+    /** The own Garmin profile picture; null: its switch does nothing (tests). */
+    private val profilePicture: ProfilePicture? = null,
 ) : ViewModel() {
     private val versionTaps = VersionTaps()
 
@@ -81,6 +86,8 @@ class SettingsViewModel(
         )
     }.combine(developerOptions?.enabled ?: flowOf(false)) { settings, developer ->
         settings.copy(developerOptions = developer)
+    }.combine(preferences.showProfilePicture) { settings, picture ->
+        settings.copy(showProfilePicture = picture)
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
@@ -123,6 +130,11 @@ class SettingsViewModel(
         viewModelScope.launch { preferences.setShowWeight(enabled) }
     }
 
+    /** Off also deletes the picture and ends a running load. */
+    fun setShowProfilePicture(enabled: Boolean) {
+        viewModelScope.launch { profilePicture?.setShown(enabled) }
+    }
+
     fun setSurfMode(enabled: Boolean) {
         viewModelScope.launch { preferences.setSurfMode(enabled) }
     }
@@ -135,10 +147,14 @@ class SettingsViewModel(
         viewModelScope.launch { preferences.setClockFormat(format) }
     }
 
-    /** Clears the response cache, then calls [onDone] (Settings shows a confirmation snackbar). */
+    /**
+     * Clears the response cache and then the own picture, so no saved activity list can bring it
+     * back in between; then calls [onDone] (Settings shows a confirmation snackbar).
+     */
     fun clearCache(onDone: () -> Unit = {}) {
         viewModelScope.launch {
             repository.clearCache()
+            profilePicture?.clear()
             onDone()
         }
     }
