@@ -45,23 +45,15 @@ class MeCardsFitTest(language: String) : TodayFitTest(language) {
         ),
     )
 
-    /**
-     * The longest texts of each metric. One metric has no switch: with large text the switch
-     * scrolls, and ConnectedChoiceRow has tests of its own.
-     */
+    /** The card holds the texts of every metric, in the room of the longest, and all four choices. */
     @Test
-    fun theOwnMonthsAreWhole() {
-        fun only(metric: MonthMetric, last: Double) =
-            OwnMonths(MeSamples.monthsEndingWith(last).series.filter { it.metric == metric })
-        assertWhole(
-            mapOf(
-                "highest steps" to { OwnMonthsCard(only(MonthMetric.Steps, 99_803.0)) },
-                "floors" to { OwnMonthsCard(only(MonthMetric.Floors, 9_803.0)) },
-                "running" to { OwnMonthsCard(only(MonthMetric.Running, 9_803.0)) },
-                "lowest intensity" to { OwnMonthsCard(only(MonthMetric.Intensity, 1.0)) },
-            ),
-        )
-    }
+    fun theOwnMonthsAreWhole() = assertWhole(
+        mapOf(
+            "highest" to { OwnMonthsCard(MeSamples.monthsEndingWith(99_803.0)) },
+            "among" to { OwnMonthsCard(MeSamples.months) },
+            "lowest" to { OwnMonthsCard(MeSamples.monthsEndingWith(1.0)) },
+        ),
+    )
 
     private fun weight(day: LocalDate) =
         WeightModel(112.4, bodyFatPercent = 22.4, date = day, outOfDate = day != today)
