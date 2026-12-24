@@ -11,6 +11,8 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
@@ -25,6 +27,7 @@ import io.github.saltboard.testing.showsLoading
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Rule
 import org.junit.Test
@@ -72,6 +75,29 @@ class TrendsTabTest {
         waitFor(R.string.period_this_week)
         week.assertIsSelected()
         assertEquals("back again", before.id, month.fetchSemanticsNode().id)
+    }
+
+    /** Six weeks back, to the month that holds that week, and back to the same week. */
+    @Test
+    fun anOlderWeekLeadsToItsMonthAndBack() {
+        open { applySettings(QaStart(TrendsPeriod.Week)) }
+        waitFor(R.string.period_this_week)
+        repeat(6) {
+            previous().performClick()
+            compose.settle(SETTLE_STEPS)
+        }
+        val month = length(R.string.trends_length_month)
+        val button = month.fetchSemanticsNode().id
+        val week = previousPeriod()
+        month.performClick()
+        waitForCards()
+        month.assertIsSelected()
+        assertEquals("the button is another one", button, month.fetchSemanticsNode().id)
+        assertNotEquals("the arrow still names a week", week, previousPeriod())
+        length(R.string.trends_length_week).performClick()
+        waitForCards()
+        assertEquals("another week", week, previousPeriod())
+        assertEquals("the button is another one", button, month.fetchSemanticsNode().id)
     }
 
     @Test
@@ -122,11 +148,22 @@ class TrendsTabTest {
     /** Waits for the screen with [title] in its bar and all its cards. */
     private fun waitFor(title: Int) {
         val text = compose.activity.getString(title)
-        compose.settleUntil(SETTLE_STEPS, "$text, loaded") {
-            compose.shows(text) && !compose.showsLoading()
-        }
+        compose.settleUntil(SETTLE_STEPS, text) { compose.shows(text) }
+        waitForCards()
+    }
+
+    private fun waitForCards() {
+        compose.settleUntil(SETTLE_STEPS, "all cards") { !compose.showsLoading() }
         compose.settle(SETTLE_STEPS)
     }
+
+    /** The ‹ of the top bar, whose name says which period it goes to. */
+    private fun previous() = compose.onNode(
+        hasClickAction() and hasContentDescription("Previous ", substring = true),
+    )
+
+    private fun previousPeriod(): String = previous().fetchSemanticsNode()
+        .config[SemanticsProperties.ContentDescription].single()
 
     private fun length(label: Int) = compose.onNode(withRole(Role.RadioButton, label))
 

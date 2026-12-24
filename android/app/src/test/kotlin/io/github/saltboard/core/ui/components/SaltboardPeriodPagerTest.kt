@@ -79,9 +79,10 @@ class SaltboardPeriodPagerTest {
     }
 
     /** The page the pager shows: the one whose start is at the pager's start. */
-    private fun shownPage(): Int = (0 until PAGES).single { index ->
+    private fun shownPage(pages: Int = PAGES): Int = (0 until pages).single { index ->
         compose.onAllNodesWithTag("page-$index").fetchSemanticsNodes().any { node ->
-            abs(node.boundsInRoot.left) < 1f
+            // A page the pager composes ahead of a swipe has no place yet.
+            node.boundsInRoot.width > 0f && abs(node.boundsInRoot.left) < 1f
         }
     }
 
@@ -142,6 +143,19 @@ class SaltboardPeriodPagerTest {
         assertEquals(9, shownPage())
         assertEquals(node, compose.onNodeWithTag("page-9").fetchSemanticsNode().id)
         assertEquals(setOf("months-2", "weeks-9"), drawn.toSet())
+    }
+
+    /** Also from a page far beyond the end of the new series (an old week to its month). */
+    @Test
+    fun aNewSeriesTakesThePlaceOfAFarPage() {
+        pages = 157
+        page = 150
+        setPager()
+        val node = compose.onNodeWithTag("page-150").fetchSemanticsNode().id
+        change("months", page = 34, pages = 37)
+        compose.waitForIdle()
+        assertEquals(node, compose.onNodeWithTag("page-34").fetchSemanticsNode().id)
+        assertEquals(34, shownPage(pages = 37))
     }
 
     /** The other pages of a new series are its own, also when the shown page's index stays. */

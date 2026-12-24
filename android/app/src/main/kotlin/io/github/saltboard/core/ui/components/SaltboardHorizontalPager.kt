@@ -15,7 +15,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -24,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
@@ -110,10 +110,10 @@ fun SaltboardPeriodPager(
 ) {
     val state = rememberPagerState(initialPage = page) { pageCount }
     val keys = remember { PageKeys(series) }
-    // Before the pager measures its pages, so no page of the new series is composed for the old
-    // position.
-    SideEffect {
-        if (keys.changeTo(series, from = state.currentPage, to = page)) {
+    // Before the pages compose again: a page whose key the pager cannot find by then is disposed.
+    if (keys.series != series) {
+        Snapshot.withoutReadObservation {
+            keys.changeTo(series, from = state.currentPage, to = page)
             state.requestScrollToPage(page)
         }
     }
@@ -142,7 +142,10 @@ fun SaltboardPeriodPager(
  * page with other content.
  */
 @Stable
-private class PageKeys(private var series: Any) {
+private class PageKeys(series: Any) {
+    var series: Any by mutableStateOf(series)
+        private set
+
     /** How often the series has changed: keys of different series never meet. */
     private var generation by mutableIntStateOf(0)
 
@@ -155,13 +158,11 @@ private class PageKeys(private var series: Any) {
     private fun keyOf(page: Int): String =
         kept?.takeIf { it.first == page }?.second ?: "$generation/$page"
 
-    /** Hands the key of page [from] to page [to] of the [next] series; false when it is not new. */
-    fun changeTo(next: Any, from: Int, to: Int): Boolean {
-        if (next == series) return false
+    /** Hands the key of page [from] to page [to] of the [next] series. */
+    fun changeTo(next: Any, from: Int, to: Int) {
         kept = to to keyOf(from)
         generation++
         series = next
-        return true
     }
 }
 
