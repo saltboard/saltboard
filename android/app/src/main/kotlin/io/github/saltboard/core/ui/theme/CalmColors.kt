@@ -212,7 +212,14 @@ private val CalmDarkExtendedColors = SaltboardDarkExtendedColors.copy(
 /** One page colour, a step darker than the cards. */
 private val CalmLightPage = Color(0xFFF0F3F2)
 
+/** A step darker than in Vivid, so that white reaches 7:1 on it. */
+private val CalmLightPrimary = Color(0xFF006459)
+
 private val CalmLightScheme: ColorScheme = SaltboardLightColors.copy(
+    primary = CalmLightPrimary,
+    surfaceTint = CalmLightPrimary,
+    // Reaches 3:1 on the floating tab bar, which is as much darker as the page.
+    outline = Color(0xFF6C7574),
     background = CalmLightPage,
     surface = CalmLightPage,
     surfaceBright = CalmLightPage,

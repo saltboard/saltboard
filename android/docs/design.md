@@ -91,7 +91,8 @@ The table has Vivid's values; Calm changes only the roles in the second one.
 
 | Role in Calm | Light | Dark |
 |---|---|---|
-| primary (and surfaceTint) / onPrimary | as above | `#6CC4B7` / `#00201C` |
+| primary (and surfaceTint) / onPrimary, 7:1 | `#006459` / `#FFFFFF` | `#6CC4B7` / `#00201C` |
+| outline | `#6C7574`, 3:1 on the floating tab bar | as above |
 | background, surface, surfaceBright | `#F0F3F2`, one page color | as above |
 
 **Dark surfaces are brand-tinted and stepped** (the hue of the topics must show on a dark page, too). The container
