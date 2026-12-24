@@ -35,6 +35,9 @@ on:
 permissions:
   contents: read
 
+# Signed builds start from scratch: no shared cache (android/docs/release-signing.md "Rules").
+cache-mode: none
+
 concurrency:
   group: dev-build-sign-${{ github.event.workflow_run.id }}
   cancel-in-progress: false

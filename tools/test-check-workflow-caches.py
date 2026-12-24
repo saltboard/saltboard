@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+# SPDX-License-Identifier: Apache-2.0
+"""Tests for tools/check-workflow-caches.py with synthetic workflows.
+Run: tools/test-check-workflow-caches.py
+"""
+
+import pathlib
+import subprocess
+import sys
+import tempfile
+import textwrap
+import unittest
+
+SCRIPT = pathlib.Path(__file__).resolve().with_name("check-workflow-caches.py")
+NEEDS_NONE = "needs cache-mode: none"
+NEEDS_READ = "needs cache-mode: read or none"
+
+
+class CheckWorkflowCaches(unittest.TestCase):
+    def check(self, *problems, files=None, **workflows):
+        """Checks the workflows (name=text) and expects one error with each of the texts, in order."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = pathlib.Path(temp)
+            texts = {f".github/workflows/{name}.yml": text for name, text in workflows.items()} | (files or {})
+            for name, text in texts.items():
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(textwrap.dedent(text))
+            run = subprocess.run([sys.executable, SCRIPT, root], capture_output=True, text=True)
+        self.assertEqual(run.stderr, "")
+        errors = [line for line in run.stdout.splitlines() if line.startswith("::error")]
+        self.assertEqual(len(errors), len(problems), run.stdout)
+        for error, problem in zip(errors, problems):
+            self.assertIn(problem, error)
+        self.assertEqual(run.returncode, 1 if problems else 0)
+
+    def job(self, body, *problems, top="", files=None):
+        """Checks a workflow with one job of these lines."""
+        text = f"on: push\n{top}\njobs:\n  a:\n" + textwrap.indent(textwrap.dedent(body), "    ")
+        self.check(*problems, w=text, files=files)
+
+    def test_a_job_without_environment_and_secret_may_use_the_cache(self):
+        self.job("""
+            steps:
+              - uses: actions/checkout@0
+              - uses: gradle/actions/setup-gradle@0
+              - uses: actions/cache@0
+              - run: echo "secrets.TOKEN is only text here"
+            """)
+
+    def test_an_environment_needs_cache_mode_none(self):
+        for environment in ("environment: release", "environment: {name: release}", "environment:\n  name: release",
+                            '"environment": dev', "environment: ${{ inputs.where }}"):
+            with self.subTest(environment):
+                self.job(environment, NEEDS_NONE)
+                self.job(environment + "\ncache-mode: read", NEEDS_NONE)
+                self.job(environment + "\ncache-mode: write-only", NEEDS_NONE)
+                self.job(environment + "\ncache-mode: none")
+                self.job(environment + "\n'cache-mode': \"none\"")
+
+    def test_a_secret_needs_cache_mode_none(self):
+        for step in ("env: {T: '${{ secrets.T }}'}", "run: echo ${{secrets.T}}", "with: {t: \"${{ SECRETS['T'] }}\"}",
+                     "run: |\n    echo ${{ toJSON(secrets) }}", "with: {t: \"${{ inputs.a || secrets [ 'T' ] }}\"}",
+                     "run: >-\n    echo ${{ github.token\n    || secrets.T }}",
+                     "run: echo ${{ format('{0}}}', secrets.T) }}"):
+            with self.subTest(step):
+                self.job(f"steps:\n- {step}", NEEDS_NONE)
+                self.job(f"cache-mode: none\nsteps:\n- {step}")
+        self.job("secrets: inherit\nuses: ./.github/workflows/b.yml", NEEDS_NONE)
+        self.job("secrets: {t: x}\nuses: ./.github/workflows/b.yml", NEEDS_NONE)
+        self.job("runs-on: x", NEEDS_NONE, top="env: {T: '${{ secrets.T }}'}")
+
+    def test_words_that_only_look_like_the_secrets_context(self):
+        self.job("steps:\n- run: echo ${{ inputs.secrets }} ${{ inputs.a }} secrets ${{ steps.my-secrets.outputs.x }}")
+
+    def test_the_job_overrides_the_workflow(self):
+        self.job("environment: release", top="cache-mode: none")
+        self.job("environment: release\ncache-mode: write", NEEDS_NONE, top="cache-mode: none")
+        self.job("environment: release\ncache-mode: none", top="cache-mode: read")
+
+    def test_no_step_of_a_signed_build_asks_for_a_cache(self):
+        for step, reason in {
+            "uses: actions/cache@0": "actions/cache",
+            "uses: 'Actions/Cache/restore@0'": "actions/cache/restore",
+            "{uses: actions/cache@0, with: {path: x}}": "actions/cache",
+            "uses: gradle/actions/setup-gradle@0": "cache-disabled: true",
+            "uses: gradle/actions/setup-gradle@0\n  with: {cache-read-only: true}": "cache-disabled: true",
+            "uses: gradle/actions/setup-gradle@0\n  with:\n    cache-disabled: false # true": "cache-disabled: true",
+            "uses: gradle/actions/setup-gradle@0\n  env:\n    cache-disabled: true": "cache-disabled: true",
+            "uses: actions/setup-java@0\n  with: {cache: gradle}": "cache: gradle",
+            "with:\n    'cache': \"gradle\"\n  uses: actions/setup-java@0": "cache: gradle",
+            "uses: actions/setup-node@0": "package-manager-cache: false",
+            "uses: actions/setup-go@0": "cache: false",
+        }.items():
+            with self.subTest(step):
+                self.job(f"environment: release\ncache-mode: none\nsteps:\n- {step}", reason)
+
+    def test_steps_with_the_cache_switched_off(self):
+        self.job("""
+            environment: release
+            cache-mode: none
+            steps:
+              - uses: actions/setup-java@0
+                with: {java-version: "21"}
+              - uses: gradle/actions/setup-gradle@0
+                with:
+                  # cache-disabled: false
+                  "cache-disabled": 'true'
+              - uses: actions/setup-go@0
+                with: {cache: false}
+              - run: "echo 'uses: actions/cache@0'"
+            """)
+
+    def test_an_alias_counts_as_what_it_stands_for(self):
+        self.check("job b has an environment or a secret and uses no cache: actions/cache", w="""
+            jobs:
+              a:
+                steps: &steps
+                  - uses: actions/cache@0
+              b:
+                environment: release
+                cache-mode: none
+                steps: *steps
+            """)
+
+    def test_local_composite_actions_are_read(self):
+        action = {".github/actions/x/action.yml": "runs:\n  steps:\n    - uses: ./.github/actions/y\n",
+                  ".github/actions/y/action.yaml": "runs:\n  steps:\n    - uses: actions/cache@0\n"
+                                                  "    - uses: ./.github/actions/x\n"}
+        for uses in ("./.github/actions/x", "$/.github/actions/x"):
+            with self.subTest(uses):
+                self.job(f"environment: release\ncache-mode: none\nsteps:\n- uses: {uses}", "actions/cache",
+                         files=action)
+        self.job("steps:\n- uses: ./missing", "no action.yml")
+
+    def test_another_commit_never_writes_the_cache(self):
+        for step in ("with: {ref: '${{ inputs.sha }}'}", "with:\n    repository: a/b", "with: {REF: x}"):
+            step = f"steps:\n- uses: actions/checkout@0\n  {step}"
+            with self.subTest(step):
+                self.job(step, NEEDS_READ)
+                self.job(f"cache-mode: write\n{step}", NEEDS_READ)
+                self.job(f"cache-mode: write-only\n{step}", NEEDS_READ)
+                self.job(f"cache-mode: read\n{step}")
+                self.job(step, top="cache-mode: none")
+
+    def test_unknown_values(self):
+        self.job("cache-mode: off", "job a: unknown cache-mode: off")
+        self.job("cache-mode: ${{ inputs.mode }}", "unknown cache-mode")
+        self.job("runs-on: x", "unknown cache-mode: None", top="cache-mode: None")
+
+    def test_files_that_cannot_be_checked(self):
+        self.check("cannot be checked", w="jobs: [")
+        self.check("cannot be checked", w="- a\n")
+        self.check("no workflow", files={"README.md": ""})
+        self.check(NEEDS_NONE, files={".github/workflows/w.yaml": "jobs: {a: {environment: release}}"})
+
+
+if __name__ == "__main__":
+    unittest.main()

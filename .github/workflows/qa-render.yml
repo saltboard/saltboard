@@ -9,16 +9,13 @@ name: QA render
 # an artifact of the calling run, named by the caller. It publishes nothing: a caller that does has a job of its own for
 # it, which never runs the rendered code.
 #
-# Security: read-only (`contents: read`), no secrets, no Gradle cache (a fork's code could poison it), checkout by a
+# Security: read-only (`contents: read`), no secrets, no Actions cache (`cache-mode: none`), checkout by a
 # full commit SHA of the source repository only, verified after checkout. Before the checkout, the commit must be
 # reachable from a branch or tag of the source repository, or be the current head of one of its open pull requests
 # (fork pull requests included); anything else, such as a commit that exists only in a fork, is refused. Inside a
 # called workflow `github.*` is the caller's context, so nothing here relies on the event, except to refuse who may
-# write a dependency store. Inputs reach the shell only through environment variables. The rendered code runs in the
-# caller's branch context and could write to that branch's Actions cache (the runner's token allows it whatever the
-# permissions). So in the source repository, whose CI and release jobs restore Gradle caches, the commit must be the
-# one the calling run is on: no code of another branch or of a fork reaches a cache there. Another caller that renders
-# code it does not trust (a fork PR) uses no Actions cache in any workflow of its repository.
+# write a dependency store. Inputs reach the shell only through environment variables. In the source repository the
+# commit must also be the one the calling run is on, so a run there renders only the code of its own branch.
 #
 # A caller can name a dependency store (`dependency_store`): Gradle's downloads of an earlier run, as an artifact of
 # the calling repository, so that a render does not ask Maven Central for all of them, which answers runners that ask
@@ -68,6 +65,8 @@ on:
 
 permissions:
   contents: read
+
+cache-mode: none
 
 env:
   # The only repository this workflow renders.

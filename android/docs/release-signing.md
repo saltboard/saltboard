@@ -102,6 +102,15 @@ anyone can publish a malicious "update".
 - Never commit a keystore, a `.b64` of it, a password or a `keystore.properties`.
 - The secrets reach only the "Release signing key" and the release build step, never `GITHUB_ENV`, logs or
   artifacts. GitHub masks secret values in logs.
+- **Signed builds start from scratch: no shared cache.** What is signed with the release key depends only on the
+  reviewed commit and on dependencies whose checksums are verified
+  ([CONTRIBUTING.md](../../CONTRIBUTING.md#dependency-verification)); the Gradle distribution is checked against its
+  checksum too. Every workflow with a job that has an environment or a
+  secret sets `cache-mode: none`, which GitHub enforces for the whole job, and `setup-gradle` gets
+  `cache-disabled: true`.
+- **The cache of `main` holds only what builds of `main` wrote.** A job that checks out another commit has
+  `cache-mode: read` (dev builds) or `none` (QA renders).
+- CI keeps both cache rules ("Workflow caches", `tools/check-workflow-caches.py`).
 
 ## Dev key
 
@@ -112,8 +121,8 @@ so each dev build installs over the previous one. It is a different key from the
 How the key stays away from PR code:
 
 1. `dev-build-command.yml` accepts `/build` only from repository **admins** and pins the PR head commit.
-2. `dev-build.yml` runs the PR's code with a read-only token and **no secrets**, builds `assembleRelease
-   -PprBuild=true` (not debuggable; `assembleDebug -PprBuild=true` for `/build debug`) with no signing config, so
+2. `dev-build.yml` runs the PR's code with a read-only token, a cache it can only read and **no secrets**, builds
+   `assembleRelease -PprBuild=true` (not debuggable; `assembleDebug -PprBuild=true` for `/build debug`) with no signing config, so
    the APK is unsigned, and uploads it as the one-day artifact `dev-unsigned-pr<N>-<k>-<sha>`. With
    `-PprBuild=true`, Gradle refuses to configure if any release signing variable is set.
 3. `dev-build-sign.yml` (`workflow_run`, **no checkout**, runs only fixed commands from the default branch)
