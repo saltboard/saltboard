@@ -83,7 +83,7 @@
     <string name="reason_a11y_not_loaded">не загружено</string>
     <string name="reason_sentence_not_synced">Ещё не синхронизировано.</string>
     <string name="reason_sentence_no_reading">Нет измерений за этот день.</string>
-    <string name="today_a11y_join">%1$s, %2$s</string>
+    <string name="today_list_join">%1$s, %2$s</string>
     <string name="today_a11y_with_reason">%1$s. %2$s</string>
     <string name="today_calories_caption_after_sync">Активные и в покое появятся после синхронизации</string>
     <string name="today_calories_caption_resting_only">Только в покое: оценка Garmin</string>

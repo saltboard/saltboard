@@ -17,7 +17,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
@@ -27,11 +26,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasurePolicy
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.ActivityGroup
@@ -44,14 +50,13 @@ import io.github.saltboard.core.ui.activityTypeLabel
 import io.github.saltboard.core.ui.art.SportMotif
 import io.github.saltboard.core.ui.components.ActivityGlyph
 import io.github.saltboard.core.ui.components.AutoSizeNumber
-import io.github.saltboard.core.ui.components.BesideOrBelow
 import io.github.saltboard.core.ui.components.CardSkeleton
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.StatusLine
 import io.github.saltboard.core.ui.components.TrendChevron
 import io.github.saltboard.core.ui.components.WholeWordsText
-import io.github.saltboard.core.ui.components.WidePart
 import io.github.saltboard.core.ui.components.activityContainerKey
+import io.github.saltboard.core.ui.components.numberWithUnit
 import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
 import io.github.saltboard.core.ui.components.saltboardSharedContainer
 import io.github.saltboard.core.ui.currentFontScale
@@ -144,7 +149,13 @@ private fun NewestActivity(
     )
     val start = activity.start?.let { startText(it, latest) }
     val distance = activity.distanceMeters?.let { Format.distanceMeasure(it, units) }
-    val facts = listOfNotNull(activity.durationSeconds?.let { Format.clock(it) }, distance?.text)
+    val duration = activity.durationSeconds?.let { Format.clock(it) }
+    // "7:30 AM, 1:11:32" over "1.5 km"; an earlier day's date takes a line of its own.
+    val facts = if (latest) {
+        listOf(listOfNotNull(start), listOfNotNull(duration, distance?.text))
+    } else {
+        listOf(listOfNotNull(start, duration), listOfNotNull(distance?.text))
+    }
     val caption = stringResource(R.string.today_latest_activity).takeIf { latest }
     val spoken = spokenParts(
         caption,
@@ -178,19 +189,113 @@ private fun NewestActivity(
             )
         },
     ) {
-        val text = @Composable { ActivityText(caption, name, listOfNotNull(start) + facts) }
-        if (key == null) {
-            text()
+        val lines = facts.filter { it.isNotEmpty() }.map { spokenList(it) }
+        Layout(
+            content = {
+                Column {
+                    if (caption != null) FactLine(caption)
+                    WholeWordsText(name, MaterialTheme.typography.titleMedium)
+                }
+                Column { lines.forEach { FactLine(it) } }
+                if (key != null) {
+                    KeyNumber(key)
+                    FactLine(stringResource(key.label))
+                }
+            },
+            measurePolicy = ActivityTextPolicy,
+        )
+    }
+}
+
+/**
+ * The texts of an activity: its title, its facts and, where it has one, the number of its key value
+ * and that number's name. The value stands at the end beside title and facts; a title too long for
+ * that goes over both, so the card stays low on a narrow phone. Only where large text leaves the
+ * facts less than [FACTS_SHARE] of the width does the value go under them.
+ */
+private object ActivityTextPolicy : MeasurePolicy {
+    override fun MeasureScope.measure(
+        measurables: List<Measurable>,
+        constraints: Constraints,
+    ): MeasureResult {
+        val gap = SaltboardSpacing.xs.roundToPx()
+        val title = measurables[0]
+        val facts = measurables[1]
+        val value = measurables.drop(2)
+        val wanted = value.maxOfOrNull { it.maxIntrinsicWidth(Constraints.Infinity) } ?: 0
+        val factsWidth = facts.maxIntrinsicWidth(Constraints.Infinity)
+        val titleWidth = title.maxIntrinsicWidth(Constraints.Infinity)
+        // A parent that asks for the height without a width gets everything on whole lines.
+        val width = if (constraints.hasBoundedWidth) {
+            constraints.maxWidth
         } else {
-            BesideOrBelow(
-                wide = WidePart.Main,
-                gap = SaltboardSpacing.xs,
-                main = text,
-                aside = { KeyValue(key) },
-            )
+            maxOf(titleWidth, factsWidth) + gap + wanted
+        }
+        val rest = if (value.isEmpty()) width else width - gap - wanted
+        val needed = maxOf(
+            facts.minIntrinsicWidth(Constraints.Infinity),
+            minOf(factsWidth, (width * FACTS_SHARE).toInt()),
+        )
+        val beside = needed <= rest
+        val over = beside && titleWidth > rest
+        val first = title.measure(Constraints(maxWidth = if (over || !beside) width else rest))
+        val second = facts.measure(Constraints(maxWidth = if (beside) rest else width))
+        val shown = value.map { it.measure(Constraints(maxWidth = width)) }
+        return if (beside) {
+            placeBeside(width, first, second, shown, over)
+        } else {
+            placeBelow(width, listOf(first, second), shown, gap)
+        }
+    }
+
+    /** [value] at the end, in the middle of title and facts, or of the facts under a title [over]. */
+    private fun MeasureScope.placeBeside(
+        width: Int,
+        title: Placeable,
+        facts: Placeable,
+        value: List<Placeable>,
+        over: Boolean,
+    ): MeasureResult {
+        val above = if (over) title.height else 0
+        val texts = title.height + facts.height - above
+        val valueHeight = value.sumOf { it.height }
+        val row = maxOf(texts, valueHeight)
+        return layout(width, above + row) {
+            val top = if (over) 0 else (row - texts) / 2
+            title.placeRelative(0, top)
+            facts.placeRelative(0, top + title.height)
+            var y = above + (row - valueHeight) / 2
+            value.forEach {
+                it.placeRelative(width - it.width, y)
+                y += it.height
+            }
+        }
+    }
+
+    private fun MeasureScope.placeBelow(
+        width: Int,
+        texts: List<Placeable>,
+        value: List<Placeable>,
+        gap: Int,
+    ): MeasureResult {
+        val top = texts.sumOf { it.height } + gap
+        return layout(width, top + value.sumOf { it.height }) {
+            var y = 0
+            texts.forEach {
+                it.placeRelative(0, y)
+                y += it.height
+            }
+            y = top
+            value.forEach {
+                it.placeRelative(0, y)
+                y += it.height
+            }
         }
     }
 }
+
+/** The part of the width that the facts keep beside the key value. */
+private const val FACTS_SHARE = 0.45f
 
 /** The glyph beside the text; above it with very large text, which then has the whole width. */
 @Composable
@@ -227,35 +332,28 @@ private fun startText(start: LocalDateTime, latest: Boolean): String {
     ).joinToString(" · ")
 }
 
+/** A line of quieter text: "12:41 PM, 58:12". */
 @Composable
-private fun ActivityText(caption: String?, name: String, facts: List<String>) {
-    val quiet = SaltboardTheme.topics.neutral.secondaryContent
-    val style = MaterialTheme.typography.bodyMedium.tabularNumbers()
-    Column {
-        if (caption != null) WholeWordsText(caption, style, color = quiet)
-        WholeWordsText(name, MaterialTheme.typography.titleMedium)
-        // The time on its own line, then duration and distance.
-        facts.take(1).forEach { WholeWordsText(it, style, color = quiet) }
-        val rest = facts.drop(1).joinToString(" · ")
-        if (rest.isNotEmpty()) WholeWordsText(rest, style, color = quiet)
-    }
-}
+private fun FactLine(text: String) = WholeWordsText(
+    text,
+    MaterialTheme.typography.bodyMedium.tabularNumbers(),
+    color = SaltboardTheme.topics.neutral.secondaryContent,
+)
 
-/** `22.4 km/h` over "Max speed". */
+/** `22.4 km/h`, the unit small and light beside the number. */
 @Composable
-private fun KeyValue(key: RowMetric) {
-    Column {
-        AutoSizeNumber(
-            key.text,
-            style = MaterialTheme.typography.titleLarge.metricNumber()
-                .copy(color = LocalContentColor.current),
-        )
-        Text(
-            stringResource(key.label),
-            style = MaterialTheme.typography.bodyMedium,
-            color = SaltboardTheme.topics.neutral.secondaryContent,
-        )
-    }
+private fun KeyNumber(key: RowMetric) {
+    val style = MaterialTheme.typography.titleLarge.metricNumber()
+    AutoSizeNumber(
+        numberWithUnit(
+            key.number,
+            key.unit,
+            style,
+            unitStyle = MaterialTheme.typography.bodyMedium,
+            unitColor = SaltboardTheme.topics.neutral.secondaryContent,
+        ),
+        style = style,
+    )
 }
 
 /** "+2 more" across the card's bottom edge, opening the list of the day. */

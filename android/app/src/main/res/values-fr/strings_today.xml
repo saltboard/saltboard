@@ -82,7 +82,7 @@
     <string name="reason_a11y_not_loaded">non chargé</string>
     <string name="reason_sentence_not_synced">Pas encore synchronisé.</string>
     <string name="reason_sentence_no_reading">Aucune mesure pour ce jour.</string>
-    <string name="today_a11y_join">%1$s, %2$s</string>
+    <string name="today_list_join">%1$s, %2$s</string>
     <string name="today_a11y_with_reason">%1$s. %2$s</string>
     <string name="today_calories_caption_after_sync">Actives et au repos s’affichent après une synchronisation</string>
     <string name="today_calories_caption_resting_only">Au repos uniquement : estimation Garmin</string>

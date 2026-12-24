@@ -76,7 +76,7 @@
     <string name="reason_a11y_not_loaded">読み込まれていません</string>
     <string name="reason_sentence_not_synced">まだ同期されていません。</string>
     <string name="reason_sentence_no_reading">この日の計測はありません。</string>
-    <string name="today_a11y_join">%1$s、%2$s</string>
+    <string name="today_list_join">%1$s、%2$s</string>
     <string name="today_a11y_with_reason">%1$s。%2$s</string>
     <string name="today_calories_caption_after_sync">アクティブと安静時は同期後に表示されます</string>
     <string name="today_calories_caption_resting_only">安静時のみ：Garmin の推定値</string>

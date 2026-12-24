@@ -5,6 +5,7 @@ package io.github.saltboard.feature.today
 
 import androidx.compose.runtime.Composable
 import io.github.saltboard.core.metric.ActivityGroup
+import io.github.saltboard.testing.WindowSize
 import java.time.LocalTime
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,26 +28,37 @@ class TodayUpperCardsFitTest(language: String) : TodayFitTest(language) {
     private val pastDay = PairDay(isToday = false, now = LocalTime.of(15, 42))
 
     @Test
-    fun theStepsAndTheActivityAreWhole() = assertWhole(
-        cards = mapOf<String, @Composable () -> Unit>(
-            "goal met" to { StepsCard(TodaySamples.steps, onOpen = {}) },
-            "on the way" to { StepsCard(StepsModel(4_026, 8_000, 3_100.0), onOpen = {}) },
-            "a long day" to { StepsCard(StepsModel(45_678, 8_000, 37_200.0), onOpen = {}) },
-            "syncing" to { StepsCard(StepsModel(4_026, 8_000, 3_100.0), {}, syncing = true) },
-            "no goal" to { StepsCard(StepsModel(0, null, 0.0), onOpen = {}) },
-            "missing" to {
-                StepsCard(StepsModel(null, 8_000, null), {}, missing = MissingReason.NotLoaded)
-            },
-            "surf" to {
-                val insight = Insight(InsightRule.R8)
-                ActivityCard(listOf(surf, swim, surf), actions, insight = insight)
-            },
-            "joined" to { ActivityCard(listOf(surf.copy(parts = 3), swim), actions) },
-            "latest" to { ActivityCard(listOf(swim), actions, latest = true) },
-            "steps" to { StepsCard(StepsModel(8_000, 10_000, 6_000.0), onOpen = {}) },
-        ),
-        skeletons = mapOf<String, @Composable () -> Unit>("steps" to { StepsSkeleton() }),
+    fun theStepsAndTheActivityAreWhole() {
+        assertWhole(stepsAndActivity, stepsLoading)
+        // One row on the most common narrow phone too, with one more line for a long title or time.
+        val narrow = WindowSize(360, 1f)
+        assertLow(narrow, 112, "swim", "run", "session")
+    }
+
+    private val stepsAndActivity = mapOf<String, @Composable () -> Unit>(
+        "goal met" to { StepsCard(TodaySamples.steps, onOpen = {}) },
+        "on the way" to { StepsCard(StepsModel(4_026, 8_000, 3_100.0), onOpen = {}) },
+        "a long day" to { StepsCard(StepsModel(45_678, 8_000, 37_200.0), onOpen = {}) },
+        "syncing" to { StepsCard(StepsModel(4_026, 8_000, 3_100.0), {}, syncing = true) },
+        "no goal" to { StepsCard(StepsModel(0, null, 0.0), onOpen = {}) },
+        "missing" to {
+            StepsCard(StepsModel(null, 8_000, null), {}, missing = MissingReason.NotLoaded)
+        },
+        "surf" to {
+            val insight = Insight(InsightRule.R8)
+            ActivityCard(listOf(surf, swim, surf), actions, insight = insight)
+        },
+        "swim" to { ActivityCard(listOf(swim), actions) },
+        "run" to {
+            val run = TodaySamples.activity("running", ActivityGroup.Run)
+            ActivityCard(listOf(run.copy(averageSpeedMps = 2.8)), actions)
+        },
+        "session" to { ActivityCard(listOf(surf), actions) },
+        "joined" to { ActivityCard(listOf(surf.copy(parts = 3), swim), actions) },
+        "latest" to { ActivityCard(listOf(swim), actions, latest = true) },
+        "steps" to { StepsCard(StepsModel(8_000, 10_000, 6_000.0), onOpen = {}) },
     )
+    private val stepsLoading = mapOf<String, @Composable () -> Unit>("steps" to { StepsSkeleton() })
 
     @Test
     fun theTilesAndTheCaloriesAreWhole() {

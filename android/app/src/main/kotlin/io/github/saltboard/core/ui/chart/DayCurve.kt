@@ -25,7 +25,9 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
+import kotlin.math.abs
 
 /** A level at a time of the day, in hours since midnight (0 to 24). */
 @Immutable
@@ -46,8 +48,9 @@ data class DayCurveColors(val line: Color, val fill: Color, val ink: Color)
  * that are built once per size. Give it a height; the card says in words what it shows.
  *
  * @param points ascending in time, at least two.
- * @param marks values written over their points (the highest, the lowest); one that would run into
- *   an earlier one or into the last dot is left out.
+ * @param marks values written over their points (the highest, the lowest), clear of the line and
+ *   within the text margin of the card; one that would run into an earlier one or into the last dot
+ *   is left out.
  */
 @Composable
 fun DayCurve(
@@ -95,6 +98,7 @@ private class DayPlot(scope: CacheDrawScope, points: List<DayPoint>, private val
     private val span = PlotSpan(0f, size.width, rtl)
     private val dot = with(scope) { DOT_RADIUS.toPx() }
     private val edge = with(scope) { 4.dp.toPx() }
+    private val margin = with(scope) { SaltboardSpacing.s.toPx() }
     private val low = points.minOf { it.level }
 
     /** A day without ups and downs is a flat line, not a mountain of one point. */
@@ -140,13 +144,39 @@ private class DayPlot(scope: CacheDrawScope, points: List<DayPoint>, private val
         }
     }
 
+    /** The highest place (smallest y) of the line between [left] and [right]. */
+    private fun crest(left: Float, right: Float): Float {
+        // Between two points the line only rises or only falls: its top is at an end or a point.
+        val from = offsets.minOf { it.x }
+        val to = offsets.maxOf { it.x }
+        val ends = listOf(left, right).map { it.coerceIn(from, to) }
+        return minOf(
+            ends.minOf(::heightAt),
+            offsets.filter { it.x in left..right }.minOfOrNull { it.y } ?: size.height,
+        )
+    }
+
+    /** The y of the line at [x]: the piece of [line] over it, halved until it is found. */
+    private fun heightAt(x: Float): Float {
+        val (a, b) = offsets.zipWithNext().first { (a, b) -> x in minOf(a.x, b.x)..maxOf(a.x, b.x) }
+        var from = 0f
+        var to = 1f
+        repeat(HALVINGS) {
+            val t = (from + to) / 2
+            val s = 1 - t
+            val share = 1.5f * s * t + t * t * t
+            if (abs(share * (b.x - a.x)) < abs(x - a.x)) from = t else to = t
+        }
+        return a.y + (b.y - a.y) * from * from * (3 - 2 * from)
+    }
+
     fun place(texts: List<Pair<DayPoint, TextLayoutResult>>): List<Pair<Offset, TextLayoutResult>> {
         val taken = mutableListOf(Rect(last, 2 * dot))
         return texts.mapNotNull { (point, text) ->
             val (width, height) = text.size.width.toFloat() to text.size.height.toFloat()
-            val anchor = at(point)
-            val x = (anchor.x - width / 2).coerceIn(edge, maxOf(edge, size.width - edge - width))
-            val y = (anchor.y - height - edge / 2).coerceAtLeast(0f)
+            val room = maxOf(margin, size.width - margin - width)
+            val x = (at(point).x - width / 2).coerceIn(margin, room)
+            val y = (crest(x, x + width) - height - edge / 2).coerceAtLeast(0f)
             val box = Rect(Offset(x, y), Size(width, height))
             if (taken.any { it.overlaps(box) }) return@mapNotNull null
             taken += box
@@ -156,6 +186,9 @@ private class DayPlot(scope: CacheDrawScope, points: List<DayPoint>, private val
 }
 
 private val DOT_RADIUS = 4.5.dp
+
+/** Steps to a place on the line within a thousandth of its piece. */
+private const val HALVINGS = 10
 
 /** Hours in a day. */
 private const val HOURS = 24.0

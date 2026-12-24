@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -23,6 +24,7 @@ import io.github.saltboard.core.ui.art.MetricGlyph
 import io.github.saltboard.core.ui.chart.ChartLabel
 import io.github.saltboard.core.ui.chart.ChartReferenceLine
 import io.github.saltboard.core.ui.chart.SaltboardLineChart
+import io.github.saltboard.core.ui.chart.niceTicks
 import io.github.saltboard.core.ui.components.CardSkeleton
 import io.github.saltboard.core.ui.components.HeaderDetail
 import io.github.saltboard.core.ui.components.SaltboardCard
@@ -66,6 +68,9 @@ internal fun HeartRateCard(
         range,
         latest?.let { stringResource(R.string.today_hr_latest, spokenBpm(last), time) },
     )
+    val extremes = remember(hr) {
+        hr.bpm + listOfNotNull(hr.min, hr.max, hr.resting).map { it.toDouble() }
+    }
     SaltboardCard(
         modifier.viewTrendClickable(
             MaterialTheme.shapes.large,
@@ -91,6 +96,9 @@ internal fun HeartRateCard(
                 color = SaltboardTheme.topics.of(Topic.Heart).series,
                 areaFill = true,
                 xRange = 0.0..24.0,
+                // Garmin takes the extremes from finer data than these samples, so they can lie
+                // outside the curve: the axis holds every number the card names.
+                yTicks = extremes.let { niceTicks(it.min(), it.max(), includeZero = false) },
                 xLabels = listOf(0, 6, 12, 18).map {
                     ChartLabel(it.toDouble(), Format.axisHour(it, is24Hour))
                 },

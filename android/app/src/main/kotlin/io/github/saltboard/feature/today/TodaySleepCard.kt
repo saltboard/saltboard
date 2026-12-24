@@ -174,19 +174,25 @@ private fun TimeAsleep(sleepSeconds: Int, verdict: String) {
     }
 }
 
-/** Garmin's word and score on the page's colour, so it reads as a label and not as a button. */
+/**
+ * Garmin's word and score on the page's colour, so it reads as a label and not as a button. One line
+ * at 100 % font is a pill; a longer text takes more lines, clear of the corners ([ChipCorner]).
+ */
 @Composable
 private fun VerdictChip(text: String) {
     WholeWordsText(
         text,
         MaterialTheme.typography.labelLarge.tabularNumbers(),
         Modifier
-            .clip(SaltboardTheme.corners.capsule)
+            .clip(SaltboardTheme.corners.shape(ChipCorner))
             .background(MaterialTheme.colorScheme.surface)
             .padding(horizontal = SaltboardSpacing.s, vertical = SaltboardSpacing.xxs),
         color = MaterialTheme.colorScheme.onSurface,
     )
 }
+
+/** Half the height of a one-line chip. It does not grow with the chip, or it would cut the text. */
+internal val ChipCorner = 14.dp
 
 @Composable
 private fun TonightLine(text: String) {

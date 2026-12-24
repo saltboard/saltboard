@@ -80,7 +80,8 @@ Verified against live Personal API responses; the synthetic fixtures in `fixture
 │ ▬▬▬▬▬▬▬▬▭▭▭▭▭▭▭▭                    ╰─────╯ │
 ╰──────────────────────────────────────────────╯
 ╭ 🏄 Wakesurf                          (share) ╮  the day's newest activity
-│    12:10 · 1:12:04 · 6.4 km    22.5 km/h    │
+│    12:10, 1:12:04              22.5 km/h    │
+│    6.4 km                      Max speed    │
 │ +2 more                                    › │
 ╰──────────────────────────────────────────────╯
 ╭ ▯ Body Battery ───╮╭ ⚡ Intensity ───────────╮
@@ -116,9 +117,10 @@ Verified against live Personal API responses; the synthetic fixtures in `fixture
 
 ### 5.2 The day's activity
 
-- The newest activity of the day: glyph, name (its type when it has none), start · duration · distance, the key value
-  of its sport (pace, speed or heart rate, the one its row in Activities shows: `RowMetric`), and a 48 dp share button that
-  opens the share image (`ux-activity-extras.md`).
+- The newest activity of the day: glyph, name (its type when it has none), "7:30 AM, 1:11:32" over the distance, and at
+  the end, with its unit small and light, the key value of its sport (pace, speed or heart rate, the one its row in
+  Activities shows: `RowMetric`), and a 48 dp share button that opens the share image (`ux-activity-extras.md`). A
+  name too long to stand beside the value goes over both, so the card stays one low row at 360 dp.
 - **Joined sessions** are one row with their totals ("Wakesurf, 2 parts"): it opens the joined view
   (`ux-activity-extras.md` §3.6), and its share button shares them together. Offers to join stay on the list and in the
   activity detail.
@@ -193,7 +195,8 @@ The row always keeps its three tiles: a missing value shows `—` with its reaso
 ### 5.7 Heart rate, Body Battery change and stress split
 
 - **Heart rate** (neutral): under the title, today, "82 bpm at 14:00", the latest sample with its time; the lowest and
-  highest value, on the same line while they fit;
+  highest value, on the same line while they fit; an axis that holds all of them, as Garmin takes the extremes from finer
+  data than the samples of the curve;
   the line of the day with a dot at the last sample and the resting heart rate dashed. A gap in the samples is a gap in the line.
 - **Body Battery, change today**: "+60 charged" and "−45 drained", each over its bar (the longer one is full), then
   "High 88 at 06:00" and "Low 31 at 11:30".

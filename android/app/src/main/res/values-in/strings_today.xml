@@ -81,7 +81,7 @@
     <string name="reason_a11y_not_loaded">tidak dimuat</string>
     <string name="reason_sentence_not_synced">Belum disinkronkan.</string>
     <string name="reason_sentence_no_reading">Tidak ada pembacaan untuk hari tersebut.</string>
-    <string name="today_a11y_join">%1$s, %2$s</string>
+    <string name="today_list_join">%1$s, %2$s</string>
     <string name="today_a11y_with_reason">%1$s. %2$s</string>
     <string name="today_calories_caption_after_sync">Aktif dan istirahat muncul setelah sinkronisasi</string>
     <string name="today_calories_caption_resting_only">Hanya istirahat: perkiraan Garmin</string>

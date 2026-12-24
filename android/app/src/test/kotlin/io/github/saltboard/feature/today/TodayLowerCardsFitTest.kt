@@ -4,10 +4,13 @@
 package io.github.saltboard.feature.today
 
 import androidx.compose.runtime.Composable
+import io.github.saltboard.R
+import io.github.saltboard.core.ui.Format
 import java.time.LocalDate
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -20,18 +23,25 @@ class TodayLowerCardsFitTest(language: String) : TodayFitTest(language) {
     private val nights = Insight(InsightRule.R4, shortNights = 5)
 
     @Test
-    fun theNightIsWhole() = assertWhole(
-        cards = mapOf<String, @Composable () -> Unit>(
-            "evening" to {
-                SleepCard(TodaySamples.night, onOpen = {}, showTonight = true, insight = nights)
-            },
-            "that night" to {
-                val poor = TodaySamples.night.copy(qualifier = "EXCELLENT")
-                SleepCard(poor, onOpen = {}, isToday = false, insight = Insight(InsightRule.R3))
-            },
-            "no score" to { SleepCard(TodaySamples.night.copy(score = null), onOpen = {}) },
-            "no night" to { NoSleepCard(isToday = true) },
-        ),
+    fun theNightIsWhole() {
+        assertWhole(theNight)
+        val score = Format.integer(100)
+        assertChipHolds("evening", score, ChipCorner)
+        assertChipHolds("that night", score, ChipCorner)
+        val noScore = RuntimeEnvironment.getApplication().getString(R.string.today_sleep_no_score)
+        assertChipHolds("no score", noScore, ChipCorner)
+    }
+
+    private val theNight = mapOf<String, @Composable () -> Unit>(
+        "evening" to {
+            SleepCard(TodaySamples.night, onOpen = {}, showTonight = true, insight = nights)
+        },
+        "that night" to {
+            val poor = TodaySamples.night.copy(qualifier = "EXCELLENT")
+            SleepCard(poor, onOpen = {}, isToday = false, insight = Insight(InsightRule.R3))
+        },
+        "no score" to { SleepCard(TodaySamples.night.copy(score = null), onOpen = {}) },
+        "no night" to { NoSleepCard(isToday = true) },
     )
 
     @Test

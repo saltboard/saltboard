@@ -145,7 +145,7 @@ private fun TileRowScope.VitalTile(
         value = reading?.number ?: stringResource(R.string.today_value_missing),
         unit = reading?.unit,
         spoken = read.fold(label) { spoken, next ->
-            stringResource(R.string.today_a11y_join, spoken, next)
+            stringResource(R.string.today_list_join, spoken, next)
         },
         onClick = onClick,
         muted = reading == null,

@@ -3,17 +3,26 @@
 
 package io.github.saltboard.feature.today
 
+import android.graphics.Region
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.toSize
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.CompactLayout
+import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.testing.HAS_LAYOUT
 import io.github.saltboard.testing.ShippedLanguageRule
 import io.github.saltboard.testing.WindowSize
@@ -77,6 +86,45 @@ abstract class TodayFitTest(private val language: String) {
                 ).fetchSemanticsNodes().map { it.positionInRoot.y }.distinct().size != 1
             }
         assertNoProblems(apart.map { (size, name) -> "$language $size $name: not in one row" })
+    }
+
+    /** The cards [names], shown by [assertWhole], are at most [height] dp high in [size]. */
+    internal fun assertLow(size: WindowSize, height: Int, vararg names: String) = assertNoProblems(
+        names.map { it to with(compose.density) { node(size, it).size.height.toDp().value } }
+            .filter { (_, shown) -> shown > height }
+            .map { (name, shown) -> "$language $size $name: $shown dp high" },
+    )
+
+    /**
+     * The chip of the card [name] that shows [part] holds every line of its text, in a shape with
+     * corners of [corner], round or smooth, clear of the curves.
+     */
+    internal fun assertChipHolds(name: String, part: String, corner: Dp) {
+        val problems = WindowSize.PHONES.flatMap { size ->
+            val chip = compose.onAllNodes(
+                size.holds() and hasAnyAncestor(hasTestTag(name)) and HAS_LAYOUT and
+                    hasText(part, substring = true),
+                useUnmergedTree = true,
+            ).fetchSemanticsNodes().single()
+            val text = chip.textLayout()
+            val left = (chip.size.width - text.size.width) / 2f
+            val top = (chip.size.height - text.size.height) / 2f
+            val area = Region(0, 0, chip.size.width, chip.size.height)
+            listOf(SaltboardCorners.Circular, SaltboardCorners.Smooth).flatMap { corners ->
+                val outline = corners.shape(corner)
+                    .createOutline(chip.size.toSize(), LayoutDirection.Ltr, compose.density)
+                val shape = Path().apply { addOutline(outline) }
+                val inside = Region().apply { setPath(shape.asAndroidPath(), area) }
+                (0 until text.lineCount).filterNot { line ->
+                    val xs = listOf(text.getLineLeft(line) + 1, text.getLineRight(line) - 1)
+                    val ys = listOf(text.getLineTop(line) + 1, text.getLineBottom(line) - 1)
+                    xs.all { x ->
+                        ys.all { y -> inside.contains((left + x).toInt(), (top + y).toInt()) }
+                    }
+                }.map { "$language $size $name: line $it leaves the ${corners.style} chip" }
+            }
+        }
+        assertNoProblems(problems)
     }
 
     private fun textProblems(size: WindowSize, name: String): List<String> {

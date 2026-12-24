@@ -58,7 +58,7 @@ internal fun spokenParts(vararg parts: String?): String = spokenList(parts.filte
 /** [spokenParts] of a list with at least one part. */
 @Composable
 internal fun spokenList(parts: List<String>): String =
-    parts.reduce { spoken, next -> stringResource(R.string.today_a11y_join, spoken, next) }
+    parts.reduce { spoken, next -> stringResource(R.string.today_list_join, spoken, next) }
 
 /** The [sentences] of a card with a pause after each: one card, several statements. */
 @Composable

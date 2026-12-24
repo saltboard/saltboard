@@ -29,11 +29,13 @@ internal fun lengthPace(typeKey: String, averageSpeed: Double?): LengthPace? =
     PaceLength.of(typeKey)?.let { LengthPace.of(averageSpeed, it) }
 
 /**
- * The key value of an activity: [text] as drawn, the name of the value, and what TalkBack reads
- * instead of [text] ([spokenRowMetric]).
+ * The key value of an activity: [text] as drawn in one size, or its [number] and [unit] in two, the
+ * name of the value, and what TalkBack reads instead ([spokenRowMetric]).
  */
 internal sealed interface RowMetric {
-    val text: String
+    val number: String
+    val unit: String
+    val text: String get() = Bidi.isolate("$number $unit")
 
     /** "Avg pace", "Max speed": said where the row has the room for it. */
     @get:StringRes
@@ -42,21 +44,21 @@ internal sealed interface RowMetric {
     /** `3:31 /100 m`, `2:05 /500 m`. */
     data class PerLength(val pace: LengthPace) : RowMetric {
         override val label: Int get() = R.string.act_stat_avg_pace
-        override val text: String
-            get() = Bidi.isolate(
-                "${paceClock(pace.seconds)} ${Format.paceLengthSymbol(pace.length)}",
-            )
+        override val number: String get() = paceClock(pace.seconds)
+        override val unit: String get() = Format.paceLengthSymbol(pace.length)
     }
 
     /** `5:32 /km`, `21.4 km/h`. */
     data class Value(val measure: Measure, @StringRes override val label: Int) : RowMetric {
-        override val text: String get() = measure.text
+        override val number: String get() = measure.number
+        override val unit: String get() = measure.unit.symbol
     }
 
     /** `154 bpm`. */
     data class HeartRate(val bpm: Double) : RowMetric {
         override val label: Int get() = R.string.act_stat_avg_hr
-        override val text: String get() = Format.bpm(bpm)
+        override val number: String get() = Format.integer(bpm)
+        override val unit: String get() = Format.bpmSymbol()
     }
 }
 

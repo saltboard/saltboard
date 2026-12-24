@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -49,13 +52,20 @@ class DayPartsRenderTest {
     private val points =
         listOf(DayPoint(0.0, 20.0), DayPoint(6.0, 80.0), DayPoint(18.0, 40.0))
 
+    private var drawn by mutableStateOf<Pair<LayoutDirection, @Composable () -> Unit>?>(null)
+
+    /** Draws [content] in place of what this test drew before. */
     private fun draw(rtl: Boolean, content: @Composable () -> Unit): Bitmap {
-        val direction = if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr
-        compose.setContent {
-            CompositionLocalProvider(LocalLayoutDirection provides direction) {
-                SaltboardTheme(darkTheme = false, dynamicColor = false) {
-                    Box(Modifier.testTag(TAG).requiredWidth(240.dp).background(Color.White)) {
-                        content()
+        val first = drawn == null
+        drawn = (if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) to content
+        if (first) {
+            compose.setContent {
+                val (direction, shown) = checkNotNull(drawn)
+                CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                    SaltboardTheme(darkTheme = false, dynamicColor = false) {
+                        Box(Modifier.testTag(TAG).requiredWidth(240.dp).background(Color.White)) {
+                            shown()
+                        }
                     }
                 }
             }
@@ -79,6 +89,26 @@ class DayPartsRenderTest {
 
     @Test
     fun theDayRunsTheOtherWayInArabic() = assertDotAt(60, rtl = true)
+
+    /** A value of midnight stands at the card's text margin, whole and over the rising line. */
+    @Test
+    fun theLabelOfTheFirstPointIsClearOfTheEdgeAndTheLine() {
+        listOf(false, true).forEach { rtl ->
+            val lowest = listOf(DayMark(points.first(), "20"))
+            val plain = draw(rtl) { DayCurve(points, emptyList(), colors, Modifier.height(60.dp)) }
+            val image = draw(rtl) { DayCurve(points, lowest, colors, Modifier.height(60.dp)) }
+            val label = image.columnsOf(colors.ink) - plain.columnsOf(colors.ink).toSet()
+            assertTrue("$label", label.size > 2)
+            val inset = if (rtl) image.width - 1 - label.max() else label.min()
+            assertTrue("$inset from the edge", inset in 12..17)
+            label.forEach { x ->
+                val rows = 0 until image.height
+                val ink = rows.last { image.getPixel(x, it) == colors.ink.toArgb() }
+                val line = rows.first { plain.getPixel(x, it) == colors.line.toArgb() }
+                assertTrue("column $x: text down to $ink, line from $line", ink < line)
+            }
+        }
+    }
 
     @Test
     fun withoutRoomOrPointsNothingIsDrawn() {
