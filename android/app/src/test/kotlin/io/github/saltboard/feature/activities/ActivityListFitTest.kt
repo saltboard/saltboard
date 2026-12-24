@@ -22,7 +22,7 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], application = android.app.Application::class)
-class ActivityListFitTest(language: String) : TodayFitTest(language) {
+class ActivityListFitTest(private val language: String) : TodayFitTest(language) {
     private fun activity(type: String, name: String? = null) = ActivityListItem(
         activityId = 1,
         activityName = name,
@@ -47,7 +47,9 @@ class ActivityListFitTest(language: String) : TodayFitTest(language) {
     fun theRowsAreWhole() {
         assertWhole(rows)
         // The name of the value wraps before the facts do: at most one of them has a second line.
-        assertLow(WindowSize(360, 1f), 116, "usual surf", "usual ride", "usual run")
+        // Chinese writes its units out ("15.0 公里/小时"), so each of the four facts has a line.
+        val height = if (language.startsWith("zh")) 128 else 116
+        assertLow(WindowSize(360, 1f), height, "usual surf", "usual ride", "usual run")
     }
 
     private val rows = mapOf<String, @Composable () -> Unit>(
