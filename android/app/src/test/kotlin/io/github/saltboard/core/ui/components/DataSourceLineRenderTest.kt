@@ -25,7 +25,6 @@ import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.SourceStatus
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
-import io.github.saltboard.feature.metricdetail.ChoiceLabelFit
 import io.github.saltboard.qa.QaRequest
 import io.github.saltboard.testing.InWindow
 import io.github.saltboard.testing.ShippedLanguageRule

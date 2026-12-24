@@ -28,6 +28,7 @@ import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.FormatSymbols
+import io.github.saltboard.core.ui.components.ChoiceLabelFit
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.navigation.ShortNavBarLabelsRenderTest

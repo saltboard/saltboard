@@ -28,6 +28,7 @@ data class QaScreen(
         ActivitiesFiltered("activities-filtered"),
         ActivityDetail("activity-detail"),
         ActivityDetailLap("activity-detail-lap"),
+        JoinedSession("joined-session"),
         Metric("metric"),
         ShareScreen("share-screen"),
         ShareImage("share-image"),
@@ -121,8 +122,8 @@ enum class QaDataSet(val key: String) {
 
     /**
      * Typical data; the newest day has two wakesurf sessions with a short break (friends taking
-     * turns), which the Share screen offers to join. Offline the older one's FIT file is not on
-     * the phone.
+     * turns), which the app offers to join. Offline the older one's FIT file is not on the
+     * phone.
      */
     TwoWakesurfSessions("two-wakesurf-sessions"),
 

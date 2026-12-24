@@ -5,6 +5,7 @@ package io.github.saltboard.core.metric
 
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.ActivityType
+import io.github.saltboard.data.model.Outings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -108,6 +109,23 @@ class OutingSessionsTest {
         assertEquals(emptyList<Long>(), outingOf(1, emptyList()))
         // By hand they can still be joined.
         assertEquals(listOf(1L, 2L), sameSportThatDay(1, unknown).map { it.activityId })
+    }
+
+    @Test
+    fun keptApartSessionsEndTheOutingBetweenThem() {
+        val day = listOf(session(1, "08:00", 40), session(2, "09:00", 40), session(3, "10:00", 40))
+        val apart = Outings().keepApart(listOf(1, 2))
+        assertEquals(emptyList<Long>(), outingOf(1, day, apart))
+        assertEquals(listOf(2L, 3L), outingOf(2, day, apart))
+    }
+
+    @Test
+    fun anOfferTakesInWhatIsJoinedAlready() {
+        assertEquals(listOf(1L, 2L), offerOf(listOf(1, 2), Outings()))
+        val joins = Outings().join(listOf(2, 9))
+        assertEquals(setOf(1L, 2L, 9L), offerOf(listOf(1, 2), joins).toSet())
+        assertEquals(emptyList<Long>(), offerOf(listOf(2, 9), joins))
+        assertEquals(emptyList<Long>(), offerOf(emptyList(), joins))
     }
 
     @Test

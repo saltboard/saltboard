@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.metric.ActivityGroup
+import io.github.saltboard.core.metric.SessionRow
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.activityTypeLabel
@@ -33,6 +34,8 @@ import io.github.saltboard.core.ui.components.ActivityGlyph
 import io.github.saltboard.core.ui.components.activityContainerKey
 import io.github.saltboard.core.ui.components.saltboardSharedContainer
 import io.github.saltboard.core.ui.is24HourClock
+import io.github.saltboard.core.ui.rowDistance
+import io.github.saltboard.core.ui.session.sessionTitle
 import io.github.saltboard.core.ui.spokenBpm
 import io.github.saltboard.core.ui.spokenDuration
 import io.github.saltboard.core.ui.spokenMeasure
@@ -45,6 +48,10 @@ import io.github.saltboard.data.model.ActivityListItem
  * One row of the list: [item]'s glyph, name, start, duration, distance ([rowDistance]) and key
  * metric ([rowMetric]), every number through [Format] in the app's locale. [index] and [count]
  * place the row in its month's segmented group.
+ *
+ * @param parts how many joined sessions the row stands for ([SessionRow.Joined.total] is then the
+ *   [item]); it says so after the name.
+ * @param containerId the activity whose detail, or joined view, the row grows into.
  */
 @Composable
 internal fun ActivityRow(
@@ -53,6 +60,8 @@ internal fun ActivityRow(
     count: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    parts: Int = 1,
+    containerId: Long = item.activityId,
 ) {
     val group = ActivityGroup.fromTypeKey(item.typeKey)
     val units = LocalUnitSystem.current
@@ -71,7 +80,7 @@ internal fun ActivityRow(
         shapes = shapes,
         modifier = modifier
             .fillMaxWidth()
-            .saltboardSharedContainer(activityContainerKey(item.activityId))
+            .saltboardSharedContainer(activityContainerKey(containerId))
             .cardDecoration(
                 decoration,
                 shapes.shape,
@@ -128,8 +137,9 @@ internal fun ActivityRow(
         },
     ) {
         Text(
-            item.activityName ?: typeLabel,
-            maxLines = 1,
+            sessionTitle(item.activityName ?: typeLabel, parts),
+            // "2 parts" stands last and must not be cut off by a long name.
+            maxLines = if (parts > 1) 2 else 1,
             overflow = TextOverflow.Ellipsis,
         )
     }

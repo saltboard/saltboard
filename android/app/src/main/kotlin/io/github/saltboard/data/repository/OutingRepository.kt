@@ -4,11 +4,28 @@
 package io.github.saltboard.data.repository
 
 import io.github.saltboard.data.model.Outings
+import io.github.saltboard.data.model.OutingsChange
+import io.github.saltboard.data.model.OutingsNotice
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 
-/** The sessions the user joined ([Outings]), kept on the phone until sign-out. */
+/** The sessions the user joined or keeps apart ([Outings]), on the phone until sign-out. */
 interface OutingRepository {
-    suspend fun outings(): Outings
+    /**
+     * The joined sessions as stored now and after every edit. The list, Today, the activity
+     * detail, the joined view and the Share screen follow it, so all of them change together.
+     */
+    val outings: Flow<Outings>
 
-    /** Stores what [change] makes of the joined sessions and returns them as they were before. */
-    suspend fun edit(change: (Outings) -> Outings): Outings
+    /** Stores what [change] makes of the joined sessions and returns what it did. */
+    suspend fun edit(change: (Outings) -> Outings): OutingsChange
+
+    /**
+     * The message about the last edit, shown by the screen that comes next: joining opens the
+     * joined view, and separating leaves it. In memory only.
+     */
+    val notice: StateFlow<OutingsNotice?>
+
+    /** Hands [notice] to the next screen; null once it has been shown. */
+    fun setNotice(notice: OutingsNotice?)
 }

@@ -133,7 +133,7 @@ data class QaCase(
      */
     val fileName: String
         get() {
-            val at = listOfNotNull(share?.name, scroll.name).joinToString("-")
+            val at = listOfNotNull(share?.takeIf { it.image }?.name, scroll.name).joinToString("-")
             val parts = listOfNotNull(
                 request.set?.let { "set$it" },
                 request.screen.key,

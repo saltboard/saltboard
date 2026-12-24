@@ -318,16 +318,22 @@ internal fun lineSegments(
 
 /**
  * Draws [segments] in [color]: a segment of one point is a 1.5 dp dot. [areaFill] adds
- * [drawAreaFill] under the line.
+ * [drawAreaFill] under the line; [dashes] (px) make it a dashed one.
  */
-private fun DrawScope.drawLineSegments(
+internal fun DrawScope.drawLineSegments(
     segments: List<List<Offset>>,
     color: Color,
     areaFill: Boolean,
     plot: Rect,
+    dashes: FloatArray? = null,
 ) {
     if (areaFill) drawAreaFill(segments, color, plot)
-    val stroke = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+    val stroke = Stroke(
+        width = 2.dp.toPx(),
+        cap = StrokeCap.Round,
+        join = StrokeJoin.Round,
+        pathEffect = dashes?.let { PathEffect.dashPathEffect(it) },
+    )
     segments.forEach { segment ->
         if (segment.size == 1) {
             drawCircle(color, radius = 1.5.dp.toPx(), center = segment.first())

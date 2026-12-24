@@ -51,11 +51,7 @@ fun GarminSourceLabel(
 ) {
     val ink = color.takeOrElse { MaterialTheme.colorScheme.onSurfaceVariant }
     val generic = stringResource(R.string.source_garmin)
-    val text = when {
-        viaConnectOnly -> stringResource(R.string.source_garmin_connect)
-        !deviceModel.isNullOrBlank() -> stringResource(R.string.source_garmin_device, deviceModel)
-        else -> generic
-    }
+    val text = sourceText(deviceModel, viaConnectOnly)
     // Before the model is known the line is the generic text: its lines are the line's height.
     val heightText = if (viaConnectOnly) text else generic
     val style = MaterialTheme.typography.labelMedium
@@ -87,6 +83,14 @@ fun GarminSourceLabel(
             lines = lines..lines,
         )
     }
+}
+
+/** "Data from Garmin", with the device once it is known, or where a foreign item came from. */
+@Composable
+internal fun sourceText(deviceModel: String?, viaConnectOnly: Boolean): String = when {
+    viaConnectOnly -> stringResource(R.string.source_garmin_connect)
+    !deviceModel.isNullOrBlank() -> stringResource(R.string.source_garmin_device, deviceModel)
+    else -> stringResource(R.string.source_garmin)
 }
 
 /** Lines [text] takes at [widthPx] in [style]; one line when the width is not bounded. */

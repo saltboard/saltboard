@@ -61,6 +61,8 @@ import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
 import io.github.saltboard.core.ui.map.LocalMapEngine
 import io.github.saltboard.core.ui.map.MapEngine
+import io.github.saltboard.core.ui.session.SessionMetricKind
+import io.github.saltboard.core.ui.session.metricUnit
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.di.saltboardViewModel
 import java.time.format.DateTimeFormatter
@@ -400,8 +402,8 @@ private fun shareSummary(content: ShareContent, showName: Boolean): String {
         DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(Format.locale()),
     )
     val hero = content.hero?.let { "${it.number} ${metricUnit(it)}".trim() }
-    val duration = content.metrics.firstOrNull { it.kind == ShareMetricKind.Duration }?.number
-        ?.takeIf { content.hero?.kind != ShareMetricKind.Duration }
+    val duration = content.metrics.firstOrNull { it.kind == SessionMetricKind.Duration }?.number
+        ?.takeIf { content.hero?.kind != SessionMetricKind.Duration }
     return listOfNotNull(shareTitle(content, showName), hero, duration, date).joinToString(", ")
 }
 

@@ -16,6 +16,7 @@ import io.github.saltboard.feature.metricdetail.MetricDetailMath
 import io.github.saltboard.feature.metricdetail.MetricDetailViewModel
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
+import io.github.saltboard.testing.FakeOutings
 import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlinx.coroutines.CompletableDeferred
@@ -90,6 +91,7 @@ class TodayWeighInSearchTest {
         date: LocalDate = today,
     ) = TodayViewModel(
         repo,
+        FakeOutings(),
         initialDate = date,
         clock = FakeClock({ today }),
         compute = dispatcher,

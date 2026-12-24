@@ -3,23 +3,25 @@
 
 package io.github.saltboard.feature.share
 
-import io.github.saltboard.core.metric.SessionSpan
 import io.github.saltboard.core.metric.outingTotals
-import io.github.saltboard.core.metric.span
+import io.github.saltboard.core.metric.sessionNumbers
+import io.github.saltboard.core.ui.session.SessionMetric
+import io.github.saltboard.core.ui.session.SessionMetricKind
+import io.github.saltboard.core.ui.session.sessionMetrics
+import io.github.saltboard.core.ui.session.waveCount
 import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.fit.GarminProductNames
 import io.github.saltboard.data.fit.GarminProducts
-import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.ActivityRuns
+import io.github.saltboard.data.repository.JoinedSession
+import io.github.saltboard.data.repository.PartState
+import io.github.saltboard.data.repository.SessionLoad
 
 /*
  * The share image of joined sessions (docs/ux-activity-extras.md 3.5): the totals of the outing,
  * and one part per session. Pure logic, unit-tested.
  */
-
-/** What a part of the image shows; a part that is not [Ready] stops the image from being shared. */
-enum class SharePartState { Ready, Loading, Missing }
 
 /**
  * One of the joined sessions on the image: its own values of the hero metric and of the time
@@ -27,24 +29,11 @@ enum class SharePartState { Ready, Loading, Missing }
  * [breakSeconds] until the next part. Both null when not known.
  */
 data class SharePart(
-    val state: SharePartState,
-    val metrics: List<ShareMetric> = emptyList(),
+    val state: PartState,
+    val metrics: List<SessionMetric> = emptyList(),
     val seconds: Double? = null,
     val breakSeconds: Double? = null,
 )
-
-/** A joined session: how far it has [load]ed, and its row in the day's activity list, if known. */
-data class JoinedSession(val load: SessionLoad, val listed: ActivityListItem? = null) {
-    val span: SessionSpan?
-        get() = (load as? SessionLoad.Ready)?.activity?.summaryDTO?.span ?: listed?.span
-
-    val state: SharePartState
-        get() = when {
-            load == SessionLoad.Loading -> SharePartState.Loading
-            load is SessionLoad.Ready && load.complete -> SharePartState.Ready
-            else -> SharePartState.Missing
-        }
-}
 
 /** Stands for a total that waits for a part, so a smaller number never passes as the total. */
 private const val NO_TOTAL = "–"
@@ -68,14 +57,14 @@ fun joinedShareContent(
         .map { ActivityRuns.swimUnit(it.activity.typeKey, it.fit) }.distinct()
     // While a part is missing, the others still say which totals the image will show.
     val counted = loaded.filterNotNull().let { all -> all.filter { it.complete }.ifEmpty { all } }
-    val totals = shareMetrics(
+    val totals = sessionMetrics(
         first.typeKey,
         outingTotals(counted.map { sessionNumbers(it.activity, it.fit) }),
         pools.singleOrNull() ?: LengthUnit.Meters,
         units,
     )
-    val complete = sessions.all { it.state == SharePartState.Ready }
-    fun total(metric: ShareMetric) = if (complete) metric else metric.copy(number = NO_TOTAL)
+    val complete = sessions.all { it.state == PartState.Ready }
+    fun total(metric: SessionMetric) = if (complete) metric else metric.copy(number = NO_TOTAL)
     return first.copy(
         name = shared(each) { it.name },
         place = shared(each) { it.place },
@@ -90,7 +79,7 @@ fun joinedShareContent(
             val next = sessions.getOrNull(i + 1)?.span
             SharePart(
                 state = session.state,
-                metrics = if (session.state == SharePartState.Ready) {
+                metrics = if (session.state == PartState.Ready) {
                     partMetrics(checkNotNull(each[i]), totals.hero?.kind)
                 } else {
                     emptyList()
@@ -110,11 +99,11 @@ private fun shared(parts: List<ShareContent?>, value: (ShareContent) -> String?)
  * A part's own value of the image's [hero] and the time that goes with it, so the parts add up to
  * the totals above them: the time on the water beside waves, else the duration.
  */
-private fun partMetrics(part: ShareContent, hero: ShareMetricKind?): List<ShareMetric> {
+private fun partMetrics(part: ShareContent, hero: SessionMetricKind?): List<SessionMetric> {
     val own = (listOfNotNull(part.hero) + part.metrics).associateBy { it.kind }
-    val waves = hero == ShareMetricKind.Waves
+    val waves = hero == SessionMetricKind.Waves
     val main = own[hero] ?: if (waves) waveCount(0) else null
-    val time = own[if (waves) ShareMetricKind.OnTheWater else ShareMetricKind.Duration]
+    val time = own[if (waves) SessionMetricKind.OnTheWater else SessionMetricKind.Duration]
     return listOfNotNull(main, time).distinct()
 }
 

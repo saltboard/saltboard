@@ -85,4 +85,22 @@ class SessionNumbersTest {
         val run = first.copy(waves = 0)
         assertEquals(11.0, outingTotals(listOf(run, none)).maxSpeedMps!!, 0.0)
     }
+
+    /** A maximum names its part; the boat's speed of a part without waves never does. */
+    @Test
+    fun theBestsNameTheirPart() {
+        val parts = listOf(
+            SessionNumbers(waves = 2, maxSpeedMps = 5.0, maxHr = 160.0, longestWaveMeters = 300.0),
+            SessionNumbers(waves = 0, maxSpeedMps = 12.0, maxHr = 160.0),
+            SessionNumbers(
+                waves = 3,
+                maxSpeedMps = 6.0,
+                longestWaveMeters = 400.0,
+                longestWaveSeconds = 80.0,
+            ),
+        )
+        assertEquals(OutingBests(maxSpeed = 2, maxHr = 0, longestWave = 2), outingBests(parts))
+        assertEquals(80.0, outingTotals(parts).longestWaveSeconds!!, 0.0)
+        assertEquals(OutingBests(null, null, null), outingBests(listOf(SessionNumbers())))
+    }
 }

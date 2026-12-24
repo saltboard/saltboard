@@ -132,44 +132,6 @@ object ShareOptionsPolicy {
     }
 }
 
-/** Sport families with their own hero and secondary metrics (3.2 table). */
-enum class ShareSport {
-    WaterSport,
-    Run,
-    Walk,
-    Hike,
-    Ride,
-    PoolSwim,
-    OpenWater,
-    Other,
-    ;
-
-    companion object {
-        fun of(typeKey: String?): ShareSport {
-            val k = typeKey.orEmpty().lowercase()
-            return when {
-                "open_water" in k -> OpenWater
-
-                "swim" in k -> PoolSwim
-
-                "wake" in k || "surf" in k || "kite" in k || "paddl" in k || "sail" in k ||
-                    "water" in k ||
-                    "foil" in k -> WaterSport
-
-                "run" in k -> Run
-
-                "hik" in k || "mountaineer" in k -> Hike
-
-                "walk" in k -> Walk
-
-                "cycl" in k || "bik" in k || "ride" in k -> Ride
-
-                else -> Other
-            }
-        }
-    }
-}
-
 /**
  * The sport scene of the share image's backdrop (docs/ux-activity-extras.md 3.2), so not every
  * image looks the same: the activity's own [SportMotif] scene (wakesurf boat wake, kite, pool

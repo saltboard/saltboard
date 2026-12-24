@@ -9,6 +9,7 @@ import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.SyncStatus
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
+import io.github.saltboard.testing.FakeOutings
 import java.io.IOException
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
@@ -59,6 +60,7 @@ class TodayViewModelNavigationTest {
     private fun TestScope.viewModel(repo: GarminRepository, initial: LocalDate? = null) =
         TodayViewModel(
             repo,
+            FakeOutings(),
             initialDate = initial,
             clock = FakeClock({ now }),
             compute = dispatcher,

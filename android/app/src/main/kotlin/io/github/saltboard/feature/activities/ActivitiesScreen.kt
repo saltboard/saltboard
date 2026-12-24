@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.R
+import io.github.saltboard.core.metric.SessionRow
 import io.github.saltboard.core.ui.AutoRefreshEffect
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
@@ -67,11 +68,15 @@ import io.github.saltboard.core.ui.components.rememberTopBarScroll
 import io.github.saltboard.core.ui.components.stateIcon
 import io.github.saltboard.core.ui.fullScreenMessageRes
 import io.github.saltboard.core.ui.rememberSourceStatus
+import io.github.saltboard.core.ui.session.SessionNotices
+import io.github.saltboard.core.ui.session.SessionOffer
+import io.github.saltboard.core.ui.startCased
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.translucent.LocalTranslucentChrome
 import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
 import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
 import io.github.saltboard.core.ui.translucent.withTranslucentChrome
+import io.github.saltboard.data.repository.SessionEdits
 import io.github.saltboard.di.saltboardViewModel
 import java.time.YearMonth
 
@@ -84,6 +89,7 @@ import java.time.YearMonth
 @Composable
 fun ActivitiesScreen(
     onOpenActivity: (Long) -> Unit,
+    onOpenJoined: (Long) -> Unit,
     onOpenSettings: () -> Unit,
     filter: ActivityFilter? = null,
     onBack: (() -> Unit)? = null,
@@ -95,11 +101,13 @@ fun ActivitiesScreen(
         ActivitiesViewModel(
             it.repository,
             it.activityIndex,
+            it.outings,
             filter,
             storeFilter = { f ->
                 it.preferences.setActivitiesFilter(ActivityFilterPersistence.encode(f))
             },
             clock = it.clock,
+            compute = it.dispatchers.compute,
         )
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -109,8 +117,11 @@ fun ActivitiesScreen(
     var customRange by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val retry = stringResource(R.string.action_retry)
+    val edits = viewModel.sessionEdits
+    val notice by edits.notice.collectAsStateWithLifecycle()
+    SessionNotices(notice, snackbar, edits::undo, edits::noticeShown, onOpenJoined)
     val listState = rememberLazyListState()
-    val sections = remember(state.items) { groupByMonth(state.items) }
+    val sections = state.sections
 
     // Load the next page when the last visible row is within 5 of the end.
     val nearEnd by remember {
@@ -212,6 +223,9 @@ fun ActivitiesScreen(
                         when {
                             state.isLoading && state.items.isEmpty() && state.error == null -> ListSkeleton()
 
+                            // The rows are built a moment after the first activities arrive.
+                            state.items.isNotEmpty() && sections.isEmpty() -> ListSkeleton()
+
                             state.items.isEmpty() && state.error != null -> ScrollableState {
                                 val error = state.error
                                 SaltboardStateView(
@@ -259,26 +273,19 @@ fun ActivitiesScreen(
                                     ) { _ ->
                                         MonthHeader(section.month)
                                     }
-                                    val count = section.items.size
-                                    itemsIndexed(section.items, key = { _, it ->
-                                        it.activityId
-                                    }, contentType = { _, _ -> "row" }) { i, item ->
-                                        ActivityRow(
-                                            item = item,
+                                    val count = section.rows.size
+                                    itemsIndexed(
+                                        section.rows,
+                                        key = { _, row -> row.key },
+                                        contentType = { _, row -> row.contentType },
+                                    ) { i, row ->
+                                        ListRow(
+                                            row = row,
                                             index = i,
                                             count = count,
-                                            onClick = { onOpenActivity(item.activityId) },
-                                            modifier = Modifier.padding(
-                                                start = SaltboardSpacing.gutter,
-                                                end = SaltboardSpacing.gutter,
-                                                bottom = if (i ==
-                                                    count - 1
-                                                ) {
-                                                    SaltboardSpacing.cardGap
-                                                } else {
-                                                    ListItemDefaults.SegmentedGap
-                                                },
-                                            ),
+                                            edits = edits,
+                                            onOpenActivity = onOpenActivity,
+                                            onOpenJoined = onOpenJoined,
                                         )
                                     }
                                 }
@@ -355,9 +362,59 @@ fun ActivitiesScreen(
     }
 }
 
+/** Stable across a join: the row of joined sessions keeps the key of its newest one. */
+private val SessionRow.key: Any
+    get() = if (this is SessionRow.Offer) "offer-${first.activityId}" else first.activityId
+
+private val SessionRow.contentType: String
+    get() = if (this is SessionRow.Offer) "offer" else "row"
+
+/** One [row] of a month's segmented group: an activity, joined sessions or an offer to join. */
+@Composable
+private fun ListRow(
+    row: SessionRow,
+    index: Int,
+    count: Int,
+    edits: SessionEdits,
+    onOpenActivity: (Long) -> Unit,
+    onOpenJoined: (Long) -> Unit,
+) {
+    val last = index == count - 1
+    val modifier = Modifier.padding(
+        start = SaltboardSpacing.gutter,
+        end = SaltboardSpacing.gutter,
+        bottom = if (last) SaltboardSpacing.cardGap else ListItemDefaults.SegmentedGap,
+    )
+    val id = row.first.activityId
+    when (row) {
+        is SessionRow.Single ->
+            ActivityRow(row.first, index, count, onClick = { onOpenActivity(id) }, modifier)
+
+        is SessionRow.Joined -> ActivityRow(
+            row.total,
+            index,
+            count,
+            onClick = { onOpenJoined(id) },
+            modifier,
+            parts = row.parts.size,
+            containerId = id,
+        )
+
+        is SessionRow.Offer -> SessionOffer(
+            typeKey = row.first.typeKey,
+            count = row.ids.size,
+            breakSeconds = row.breakSeconds,
+            onJoin = { edits.join(row.ids) },
+            onKeepApart = { edits.keepApart(row.ids) },
+            modifier = modifier,
+            shape = ListItemDefaults.segmentedShapes(index, count).shape,
+        )
+    }
+}
+
 /** "March 2020" in the user's locale, capitalised. */
 private fun monthLabel(month: YearMonth): String =
-    Format.date(month, DateSkeleton.MONTH_YEAR).replaceFirstChar { it.titlecase(Format.locale()) }
+    startCased(Format.date(month, DateSkeleton.MONTH_YEAR))
 
 /**
  * End of the list: "That's every activity since March 2020" ([oldest] = month of the last row)
