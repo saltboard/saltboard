@@ -72,13 +72,17 @@ import org.robolectric.shadows.ShadowLooper
  * the inputs in `QA_SCREENSHOT_*` environment variables:
  * `gradle :app:testDebugUnitTest --tests '*ScreenshotRenderTest*' -PqaScreenshots`.
  *
+ * An image waits most of its time for the screen to settle, so the cases are dealt out to four
+ * subclasses ([ScreenshotRenderTestPart1] and so on), which Gradle runs in a process each: a
+ * class never leaves its process, but the images do not depend on each other.
+ *
  * The parameter is the case's index (the request is read again inside the test), so nothing
  * crosses from the runner's class loader into Robolectric's.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], application = android.app.Application::class)
-class ScreenshotRenderTest(private val index: Int, private val name: String) {
+abstract class ScreenshotRenderTest(private val index: Int, private val name: String) {
     private val out: String? = System.getProperty(OUT)
     private val case: QaCase? by lazy { out?.let { allCases()[index] } }
 
@@ -160,7 +164,8 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
             case.request.screen.lap?.let { QaLapSelector(compose, ::settle).select(it) }
             QaScroller(compose, ::settle).scrollTo(case.scroll)
         } catch (e: QaInputException) {
-            // Another set can fail too: each one adds its line.
+            // Another case can fail too, in another process as well: each adds its line, which the
+            // system appends in one piece.
             File(checkNotNull(out)).apply { mkdirs() }.resolve("error.txt")
                 .appendText("${case.request.label}${e.message}\n")
             throw e
@@ -290,21 +295,26 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
             },
         ).flatMap { it.cases() }
 
+        /** The subclasses, and the processes Gradle runs them in (app/build.gradle.kts). */
+        internal const val PARTS = 4
+
         /**
-         * One parameter per screenshot, named by its file. A bad input fails here, before any
-         * rendering, and its message is also written to `error.txt` for the job summary.
+         * The parameters of subclass [part] (from 0): every fourth screenshot of the run, so that
+         * the sets are spread evenly, each named by its file; none when the run has fewer
+         * screenshots than parts. A bad input fails here, before any rendering, and its message is
+         * also written to `error.txt` for the job summary; only the first part reports it.
          */
-        @JvmStatic
-        @ParameterizedRobolectricTestRunner.Parameters(name = "{1}")
-        fun cases(): List<Array<Any>> {
+        internal fun part(part: Int): List<Array<Any>> {
             val out = System.getProperty(OUT) ?: return listOf(arrayOf(0, "skipped"))
             val cases = try {
                 allCases()
             } catch (e: QaInputException) {
+                if (part != 0) return emptyList()
                 File(out).apply { mkdirs() }.resolve("error.txt").writeText(e.message.orEmpty())
                 throw e
             }
-            return cases.mapIndexed { i, case -> arrayOf(i, case.fileName) }
+            return cases.mapIndexed { i, case -> arrayOf<Any>(i, case.fileName) }
+                .filterIndexed { i, _ -> i % PARTS == part }
         }
 
         /** Robolectric's resource qualifiers for [case]: locale, direction, window, theme. */
