@@ -130,7 +130,7 @@ repo's own data (the unofficial sync of the same `usersummary` service) and the 
 
 ## 4. Today, card by card
 
-Fixed order (`ux-home.md` §4) with **one slot** for the hint, directly under the steps: steps → **hint slot** →
+Default order (`ux-home.md` §4; a hidden card has no state) with **one slot** for the hint, directly under the steps: steps → **hint slot** →
 activity → Body Battery and intensity → calories → sleep → vitals → the rest. When a whole-day hint shows (`TodayNothingSynced`, `NewUser`, `Offline…`,
 `Failed…`, `RecentDayNoData`, `OldDayNoData`) it **stands in for the sleep card** (sleep is part of what is
 missing). `TodaySleepMissing` uses the sleep card's own morning variant in the same slot.

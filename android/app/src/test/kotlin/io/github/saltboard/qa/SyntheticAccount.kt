@@ -237,9 +237,9 @@ class SyntheticAccount(
             mediumStressPercentage = 15.0,
             highStressPercentage = 5.0,
             activityStressPercentage = 5.0,
-            averageSpo2 = spo2Average,
-            lowestSpo2 = spo2Lowest,
-            latestSpo2 = spo2Latest,
+            averageSpo2 = spo2Average.takeIf { dataSet.hasSpo2 },
+            lowestSpo2 = spo2Lowest.takeIf { dataSet.hasSpo2 },
+            latestSpo2 = spo2Latest.takeIf { dataSet.hasSpo2 },
             avgWakingRespirationValue = 14.0,
             floorsAscended = (12 * noise(date, 12) * dayShare(date)),
             userFloorsAscendedGoal = 10,
@@ -324,7 +324,7 @@ class SyntheticAccount(
         )
     }
 
-    fun spo2(date: LocalDate): Spo2Day? = date.takeIf(::hasDay)?.let {
+    fun spo2(date: LocalDate): Spo2Day? = date.takeIf { dataSet.hasSpo2 && hasDay(it) }?.let {
         Spo2Day(
             calendarDate = "$date",
             averageSpO2 = spo2Average,
@@ -397,7 +397,7 @@ class SyntheticAccount(
                 avgValue = spo2Average,
                 minValue = spo2Lowest.toDouble(),
                 latestValue = spo2Latest.toDouble(),
-            ),
+            ).takeIf { dataSet.hasSpo2 },
             respiration = ValueStatsV2(avgValue = 14.0, minValue = 10.0, maxValue = 20.0),
             stress = StressV2(avgLevel = stress(date), maxLevel = maxStress(date)),
             includesWellnessData = true,

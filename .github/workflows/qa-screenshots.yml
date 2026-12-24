@@ -80,6 +80,7 @@ on:
           - no-step-goal
           - no-floors
           - no-hrv
+          - no-spo2
           - no-vo2max
           - partly-loaded-period
           - vo2max-older-than-60-days

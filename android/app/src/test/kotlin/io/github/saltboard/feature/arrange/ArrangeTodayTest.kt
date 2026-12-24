@@ -186,8 +186,7 @@ class ArrangeTodayTest {
     @Test
     fun theHandleDragsARowPastTheOthers() {
         show()
-        handle("Body Battery").performTouchInput { drag(2 * rowPitch() + 10) }
-        compose.waitForIdle()
+        handle("Body Battery").drag(2 * rowPitch() + 10)
         assertEquals(2, arrangement.order.indexOf(TodayCard.BodyBattery))
         assertEquals(
             TodayCard.entries - TodayCard.BodyBattery,
@@ -202,8 +201,7 @@ class ArrangeTodayTest {
             ),
             haptics,
         )
-        handle("Body Battery").performTouchInput { drag(-2 * rowPitch() - 10) }
-        compose.waitForIdle()
+        handle("Body Battery").drag(-2 * rowPitch() - 10)
         assertEquals(TodayArrangement.Default, arrangement)
     }
 
@@ -225,8 +223,7 @@ class ArrangeTodayTest {
     @Test
     fun aShortDragChangesNothing() {
         show()
-        handle("Sleep").performTouchInput { drag(rowPitch() / 3) }
-        compose.waitForIdle()
+        handle("Sleep").drag(rowPitch() / 3)
         assertEquals(TodayArrangement.Default, arrangement)
     }
 
@@ -267,16 +264,27 @@ class ArrangeTodayTest {
         return rows[1] - rows[0]
     }
 
-    private fun TouchInjectionScope.drag(distance: Float) {
-        down(center)
-        moveInSteps(distance)
-        up()
+    /** As a finger, with frames between its moves: the rows change places while it is down. */
+    private fun SemanticsNodeInteraction.drag(distance: Float) {
+        performTouchInput {
+            down(center)
+            passSlop(distance)
+        }
+        repeat(STEPS) {
+            performTouchInput { moveBy(Offset(0f, distance / STEPS)) }
+            compose.waitForIdle()
+        }
+        performTouchInput { up() }
+        compose.waitForIdle()
     }
 
-    /** As a finger: many small moves after the touch slop. */
-    private fun TouchInjectionScope.moveInSteps(distance: Float) {
+    private fun TouchInjectionScope.passSlop(distance: Float) {
         val slop = if (distance < 0) -viewConfiguration.touchSlop else viewConfiguration.touchSlop
         moveBy(Offset(0f, slop))
+    }
+
+    private fun TouchInjectionScope.moveInSteps(distance: Float) {
+        passSlop(distance)
         repeat(STEPS) { moveBy(Offset(0f, distance / STEPS)) }
     }
 

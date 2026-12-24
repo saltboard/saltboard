@@ -1,6 +1,6 @@
 # Home (Today)
 
-The Today tab and the Day screen of a past day: the same cards in the same fixed order. Replaces the Today priority
+The Today tab and the Day screen of a past day: the same cards in the same order, which a person can change (§4.1). Replaces the Today priority
 list in `product.md` §3 and the Today part of `android/docs/design.md` §4 where they differ. The values in the
 examples are made up. Colours, type and shapes: `android/docs/design.md` §2; the design review behind this page:
 `design-review/2026-12-redesign.md`.
@@ -17,7 +17,7 @@ notices is said in the card it is about, never in a card of its own.
 
 | # | Decision | Why |
 |---|---|---|
-| D1 | The order is **fixed** (§4) and the same on today and on a past day. | Answers, in order: *how active am I, what did I do, how much is left in me, how did I sleep, how am I doing.* Fixed order means no surprises. |
+| D1 | One **default order** (§4), the same on today and on a past day; a card never moves by itself. | Answers, in order: *how active am I, what did I do, how much is left in me, how did I sleep, how am I doing.* A card stands where it stood yesterday: no surprises. |
 | D2 | **One hero**: the steps on yellow, with the page's largest number and its only scene. | One thing leads; three equal rings lead nowhere. |
 | D3 | Colour is a budget: yellow hero, blue Body Battery, purple sleep; the other cards are neutral with a coloured badge. | Colour says what a card is about and never carries meaning alone: name, glyph and badge shape do. |
 | D4 | The day's activity stands **directly under the steps**, always, with a share button. | It is what people open the app for after a session. |
@@ -25,7 +25,7 @@ notices is said in the card it is about, never in a card of its own.
 | D6 | The "Tonight" sleep-need line shows only in the evening, with Garmin's suggested bedtime window when it is sane. | The window's meaning matches Garmin Connect (§3); the full card is on the Sleep detail (`ux-sleep-coach.md`). |
 | D7 | Blood oxygen is a quiet row at the end. VO2max, fitness age and weight are on Me (`ux-me.md`); only a new VO2max estimate has a row, on its day. | They change slowly, so they are no part of a day. |
 | D8 | An insight is one line in the card it concerns, at most one per card (§5.10). | The number and what it means are read together. |
-| D9 | No customisation (hide/reorder), except "Show weight". | One well-chosen layout. |
+| D9 | A person can **move and hide** the cards below the steps and the day's activity, on a page of its own ("Arrange Today", §4.1), not in an edit mode of Today. | Somebody who never looks at calories scrolls past them every day. The default stays one well-chosen layout, and a long press on Today never starts something by accident. |
 
 ## 3. Data check (Personal API only)
 
@@ -55,6 +55,8 @@ Verified against live Personal API responses; the synthetic fixtures in `fixture
 
 ## 4. Order and what must fit
 
+The default; a person can change it from point 3 on (§4.1).
+
 1. Steps (the hero, §5.1), or its hint card right below it when the day has no data (`ux-empty-states.md` §4)
 2. The day's activity (§5.2)
 3. Body Battery and intensity, two tiles side by side (§5.3)
@@ -69,6 +71,68 @@ Verified against live Personal API responses; the synthetic fixtures in `fixture
   below it: nothing shrinks or is cut to keep them there (§9).
 - One gap, 8 dp, between cards and between tiles.
 - A tablet shows the same single column (`android/docs/design.md` §4).
+
+### 4.1 Arrange Today
+
+A page that moves the cards of Today and hides them, for every day alike. It opens from a quiet button at the end of
+Today and of every other day, and from Settings → Appearance.
+
+What Today is made of, and what can be done with it:
+
+| Block | Id | Fixed, movable, hideable | Why |
+|---|---|---|---|
+| Attribution line | | fixed | Garmin's name stands above the data on every screen |
+| Update card, hint card, "Couldn't load", offline | | not in the list | They are messages about the page, not cards of it |
+| Steps (§5.1) | | fixed, always shown | The one hero (D2) |
+| The day's activity (§5.2), "+2 more", "Latest activity" | | fixed, always shown | Directly under the steps (D4) |
+| Body Battery (half) | `body-battery` | movable, hideable | |
+| Intensity (half) | `intensity` | movable, hideable | |
+| Calories | `calories` | movable, hideable | |
+| Sleep, with its insight and the "Tonight" line; "No sleep recorded" and the morning card in its place | `sleep` | movable, hideable | |
+| Resting HR, HRV and stress, with their insight | `vitals` | movable, hideable, **one row** | The insight sums up the three |
+| Heart rate over the day | `hr` | movable, hideable | |
+| Body Battery change and stress split | `bb-stress` | movable, hideable, **one row** | One card of two parts that fail and load together |
+| Blood oxygen | `spo2` | movable, hideable | |
+| New VO2max estimate | `vo2-max` | movable, hideable | It shows only on the day of an estimate; the list says so |
+| The button "Arrange Today", the disclaimer | | fixed, at the end | The way back when every card is hidden |
+
+- **The list:** first the steps and the activity, "Always at the top", without a switch. Then every other card, the hidden
+  ones too, with the badge and the name it has on Today, a switch and a handle. Weight is not in it: it is on Me, and
+  "Show weight" rules it everywhere.
+- **Moving:** drag the handle, or press the row long and drag; the row changes places with a neighbour once it covers half
+  of it, and the list scrolls while the row is held beyond an edge. A tap on the handle opens a menu with "Move up" and "Move down" for
+  a keyboard, Switch Access and anybody who does not drag; TalkBack has the two as actions of the row, which it reads as
+  "Sleep, 3 of 9", and hears the new place after a move. The focus stays on the row, which stays in view.
+- **Every change applies at once.** "Restore the default order" shows every card again as well; a snackbar says so and
+  takes it back with "Undo".
+- **Cards without data:** a card whose values are on none of the last 28 worn days stays in the list with "No data from your
+  watch yet", so that nobody searches for it. It is read from the phone alone; the page asks Garmin for nothing. The vitals
+  never say it, as the saved days do not tell whether there is an HRV.
+- **Layout:** two halves that follow each other share a row, in their order; a half alone is a card as wide as the page. Only the
+  arrangement decides that (hidden cards do not count), never what a day has data for, so a card keeps its size from day to day. A tablet
+  has the same single column.
+- **Hidden is hidden:** no reminder and no replacement, also when the card had something to say.
+- **Stored** as ids in the settings (`today_order`, `today_hidden`), joined with dots, and only what differs from the default. An id that the
+  app does not know is ignored, a repeated one counts once, and a card that is not named, as after an update, is shown after
+  the card it follows by default. "Clear saved data" and signing out keep it, as they keep the other settings of the look.
+
+**Requests.** A hidden card asks for nothing that no shown card needs (`DayCalls.forCards`); the prefetched days and the
+background refresh follow. Trends, Me and the details ask for their own data, whatever is hidden here.
+
+| Request | Read by |
+|---|---|
+| Summary | always: steps, hint; Body Battery, intensity, calories, vitals, heart rate, Body Battery change and stress, blood oxygen |
+| Activities | always: the day's activity, hint |
+| Daily summaries of 28 days | always: a missing step goal, hint; intensity of the week, the usual of the vitals |
+| Night | sleep |
+| Nights of 28 days | sleep (its insight) |
+| HRV | vitals |
+| Heart rate | heart rate; vitals (the resting HR where the summary has none) |
+| Body Battery | Body Battery; Body Battery change and stress |
+| VO2max | new VO2max estimate |
+
+So sleep saves two requests a day, the vitals one, the VO2max row one; heart rate and Body Battery save theirs when both
+of their cards are hidden, and the others none. With every card hidden a day costs three.
 
 ## 5. The cards
 
@@ -145,6 +209,8 @@ Verified against live Personal API responses; the synthetic fixtures in `fixture
   when the earlier days of the week could not be loaded), a wavy bar and, when the goal is reached, "Goal met".
 - The names stay whole in every language: beside the badge while they fit, under it otherwise
   (`CompactLayout.pairForm`), and one tile per row when the effective width is below 340 dp.
+- One of the two alone (§4.1) is a wide card: the name beside the badge, a chevron, and a higher curve of the day
+  (`CompactLayout.aloneForm`).
 
 ### 5.4 Calories
 
@@ -261,7 +327,7 @@ One line in the card an insight is about, at most one per card; the rules are in
 - **Swipe** left/right changes the day (pager), **pull** refreshes, and **tapping the Today tab again** scrolls to the top
   or jumps to today. Swipes, arrows and the picker keep the reader's place: the next day opens at the same card and
   offset (also on Trends); only the tab reselect goes back to the top.
-- **No long-press or edit mode** (D9).
+- **No long-press or edit mode** (D9): the cards are arranged on a page of its own (§4.1).
 - **Haptics:** one `VirtualKey` click on a tap on a tile, the pull-to-refresh threshold, one `VirtualKey` click when a swipe
   lands on another day and one `Reject` double click when a swipe pulls past today or the oldest day (design.md §8).
 
@@ -286,7 +352,7 @@ always said a second way: stages by height and name, medium stress by stripes an
 
 ## 9. Accessibility
 
-- **TalkBack order:** top bar → attribution → the cards in the order of §4, each one stop, read in words:
+- **TalkBack order:** top bar → attribution → the cards in the order of the page, each one stop, read in words:
   - "Steps, 4,026 of 8,000", then its second stop "3.1 kilometers on foot"; "Steps, 10,412 of 10,000, Goal of 10,000
     met".
   - "Body Battery, 64, now, energy, of 100, highest 88, lowest 31"; "Intensity, 90 of 150, active minutes this week".

@@ -15,6 +15,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import io.github.saltboard.data.model.TodayArrangement
 import io.github.saltboard.data.model.TodayCard
+import io.github.saltboard.qa.QaDataSet
 import io.github.saltboard.qa.QaStart
 import io.github.saltboard.qa.SyntheticApp
 import io.github.saltboard.testing.settle
@@ -97,8 +98,24 @@ class ArrangeTodayAppTest {
         button(TITLE).assertExists()
     }
 
-    private fun open(start: QaStart, settings: String = ""): SyntheticApp {
-        val app = SyntheticApp(compose.activity)
+    /** What the phone has saved of the last weeks tells what this watch never sends. */
+    @Test
+    fun aCardWithoutDataStaysInTheListAndSaysSo() {
+        open(QaStart(), dataSet = QaDataSet.NoSpo2)
+        waitForCards()
+        assertFalse(reads("Blood oxygen"))
+        button(TITLE).performClick()
+        compose.settleUntil(STEPS, "the note of the blood oxygen") {
+            reads("Blood oxygen (SpO2), 8 of 9, No data from your watch yet")
+        }
+    }
+
+    private fun open(
+        start: QaStart,
+        settings: String = "",
+        dataSet: QaDataSet = QaDataSet.TypicalDay,
+    ): SyntheticApp {
+        val app = SyntheticApp(compose.activity, dataSet)
         app.applySettings(start, settings)
         compose.mainClock.autoAdvance = false
         compose.setContent { SaltboardRoot(app.container) }

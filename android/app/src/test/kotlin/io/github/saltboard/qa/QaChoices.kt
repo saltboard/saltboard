@@ -141,6 +141,9 @@ enum class QaDataSet(val key: String) {
     /** Typical data of a watch that does not measure the HRV. */
     NoHrv("no-hrv"),
 
+    /** Typical data of a watch that does not measure the blood oxygen. */
+    NoSpo2("no-spo2"),
+
     /** Typical data of a watch that does not estimate VO2max. */
     NoVo2Max("no-vo2max"),
 
