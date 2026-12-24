@@ -68,7 +68,8 @@ import kotlinx.coroutines.withContext
  * Open for the JVM screenshot renders (android/docs/qa-screenshots.md): they replace only what
  * reaches outside the app ([appLanguage], [preferences], [credentials], [repository], [updates])
  * and the remembered share choices ([shareOptions]) with synthetic, in-memory versions, draw maps
- * without MapLibre ([mapEngine]) and keep everything else as the app builds it.
+ * without MapLibre ([mapEngine]), stop the time ([clock]) and keep everything else as the app
+ * builds it.
  */
 open class AppContainer(context: Context) {
     private val appContext = context.applicationContext
@@ -83,7 +84,7 @@ open class AppContainer(context: Context) {
      * The app's one clock (today, now and the time zone), chosen here only: every class below
      * that needs the time gets it, and tests give the same classes a fake clock instead.
      */
-    val clock: AppClock = SystemAppClock
+    open val clock: AppClock = SystemAppClock
 
     /** Lives as long as the process (session state, cache maintenance). */
     val appScope: CoroutineScope = CoroutineScope(SupervisorJob() + dispatchers.compute)
