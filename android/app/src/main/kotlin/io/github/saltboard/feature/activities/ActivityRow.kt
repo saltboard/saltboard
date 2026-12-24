@@ -106,10 +106,11 @@ internal fun ActivityRow(
     val click = onClick?.let {
         Modifier.clickable(interactions, ripple(), role = Role.Button, onClick = it)
     }
-    SaltboardCard(
-        modifier.saltboardSharedContainer(activityContainerKey(containerId)),
-        tone = tone,
-    ) {
+    // Loading rows have no activity: with one key for all of them they would fight for its bounds.
+    val container = onClick?.let {
+        Modifier.saltboardSharedContainer(activityContainerKey(containerId))
+    }
+    SaltboardCard(modifier.then(container ?: Modifier), tone = tone) {
         Row(
             Modifier
                 .fillMaxWidth()
