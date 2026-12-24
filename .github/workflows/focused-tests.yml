@@ -36,6 +36,12 @@ jobs:
     name: Focused tests
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        local: ["23:59", "00:01", "12:00"]
+    env:
+      LOCAL_TIME: ${{ matrix.local }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -56,3 +62,16 @@ jobs:
           TEST_CLASSES: ${{ inputs.classes }}
           TEST_REPEAT: ${{ inputs.repeat }}
         run: tools/run-focused-tests.py
+
+      - name: Render twice the same settings
+        if: always()
+        working-directory: android
+        env:
+          QA_SCREENSHOT_LANGUAGES: en
+          QA_SCREENSHOT_SETS: '[{},{"screen":"week"},{"screen":"month"},{"screen":"activities"},{"screen":"metric-heart-rate"},{"screen":"metric-body-battery"},{"screen":"activity-detail"},{"screen":"today","state":"old"},{"screen":"today","state":"offline"}]'
+        run: |
+          for i in 1 2; do
+            rm -rf app/build/qa-screenshots
+            gradle :app:testDebugUnitTest --rerun --tests '*ScreenshotRenderTest*' -PqaScreenshots
+            (cd app/build/qa-screenshots && sha256sum *.png | sed "s/^/RENDER $i $LOCAL_TIME /")
+          done

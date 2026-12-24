@@ -367,6 +367,21 @@ tasks.withType<Test>().configureEach {
     // The jars are an input: the tests depend on the sync and rerun when a jar changes.
     inputs.files(robolectricJars).withPropertyName("robolectricJars")
     systemProperty("robolectric.dependency.dir", robolectricJarDir.get().asFile.path)
+    val localTime = System.getenv("LOCAL_TIME").orEmpty()
+    if (localTime.isNotEmpty()) {
+        jvmArgumentProviders.add(
+            CommandLineArgumentProvider {
+                val now = java.time.LocalTime.now(java.time.ZoneOffset.UTC)
+                val wanted = java.time.LocalTime.parse(localTime)
+                val ahead = Math.floorMod(java.time.Duration.between(now, wanted).toMinutes() + 1, 1440L)
+                val minutes = if (ahead > 720) ahead - 1440 else ahead
+                val sign = if (minutes < 0) "-" else "+"
+                val zone = "GMT%s%02d:%02d".format(sign, Math.abs(minutes) / 60, Math.abs(minutes) % 60)
+                println("LOCAL_TIME $localTime: zone $zone, started at $now UTC")
+                listOf("-Duser.timezone=$zone")
+            },
+        )
+    }
     testLogging {
         events("failed")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
