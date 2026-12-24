@@ -4,16 +4,18 @@
 
 """Checks which jobs of the workflows use the shared Actions cache (android/docs/release-signing.md "Rules").
 
- 1. Signed builds start from scratch: a job with an `environment` or a secret has `cache-mode: none`, and no step of
-    it, local composite actions included, asks for a cache. What is signed depends only on the reviewed commit and on
-    dependencies with verified checksums.
+ 1. Signed builds start from scratch: when a job of a workflow has an `environment` or a secret, every job of that
+    workflow has `cache-mode: none`, so that a job which signs or publishes gets nothing from a job with a cache. No
+    step of them, local composite actions included, uses a cache action or a cache input known here; any other one
+    gets no cache from GitHub either.
  2. The cache of a branch holds only what the code of that branch wrote: a job that checks out another commit than
     the one its run is on (`ref` or `repository` of actions/checkout) has `cache-mode: read` or `none`.
  3. Every `cache-mode` has a known value (actionlint does not know the key: .github/actionlint.yaml).
 
 GitHub enforces `cache-mode` through the job's cache token, whatever runs in the job:
 https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#controlling-cache-access-with-cache-mode
-A commit that a script fetches itself (`git fetch`) is not seen by rule 2.
+Rule 2 does not see a commit that a script fetches itself (`git fetch`) or that an action or a reusable workflow of
+another repository checks out.
 
 Needs PyYAML. Usage: tools/check-workflow-caches.py [<repository root>]
 """
@@ -100,20 +102,21 @@ def check_workflow(root, workflow):
     default = workflow.get("cache-mode")
     if default is not None and default not in MODES:
         yield f"unknown cache-mode: {default}"
-    workflow_secret = uses_secret(workflow.get("env", ""))
-    for name, job in mapping(workflow.get("jobs")).items():
-        job = mapping(job)
+    jobs = {name: mapping(job) for name, job in mapping(workflow.get("jobs")).items()}
+    # `secrets` of a job that calls a workflow: `inherit` or a mapping.
+    signed = uses_secret(workflow.get("env", "")) or any(
+        "environment" in job or "secrets" in job or uses_secret(job) for job in jobs.values())
+    for name, job in jobs.items():
         mode = job.get("cache-mode", default)
         if "cache-mode" in job and mode not in MODES:
             yield f"job {name}: unknown cache-mode: {mode}"
         steps = list(steps_of(root, job.get("steps")))
-        # `secrets` of a job that calls a workflow: `inherit` or a mapping.
-        if "environment" in job or "secrets" in job or workflow_secret or uses_secret(job):
+        if signed:
+            why = "a job of this workflow has an environment or a secret, and signed builds start from scratch"
             if mode != "none":
-                yield (f"job {name} has an environment or a secret and needs cache-mode: none "
-                       "(signed builds start from scratch)")
+                yield f"job {name} needs cache-mode: none ({why})"
             for reason in filter(None, map(cache_step, steps)):
-                yield f"job {name} has an environment or a secret and uses no cache: {reason}"
+                yield f"job {name} uses no cache: {reason} ({why})"
         elif mode not in ("read", "none") and any(map(other_commit, steps)):
             yield f"job {name} checks out another commit than its run's and needs cache-mode: read or none"
 

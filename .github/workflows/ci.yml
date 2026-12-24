@@ -416,7 +416,7 @@ jobs:
           pip install --quiet yamllint==1.37.1
           yamllint --strict .github .yamllint.yml .markdownlint-cli2.yaml
 
-      # Jobs with an environment or a secret use no cache, and builds of other commits write none
+      # Workflows with an environment or a secret use no cache, and builds of other commits write none
       # (android/docs/release-signing.md "Rules"). PyYAML comes with yamllint.
       - name: Workflow caches
         run: tools/check-workflow-caches.py

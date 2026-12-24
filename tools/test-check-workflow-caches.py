@@ -71,6 +71,16 @@ class CheckWorkflowCaches(unittest.TestCase):
         self.job("secrets: {t: x}\nuses: ./.github/workflows/b.yml", NEEDS_NONE)
         self.job("runs-on: x", NEEDS_NONE, top="env: {T: '${{ secrets.T }}'}")
 
+    def test_one_signed_job_decides_for_the_whole_workflow(self):
+        build = "steps: [{uses: actions/checkout@0}, {run: gradle assembleRelease}]"
+        for sign in ("environment: release", "env: {T: '${{ secrets.T }}'}", "uses: ./b.yml\n    secrets: inherit"):
+            with self.subTest(sign):
+                sign = f"  sign:\n    cache-mode: none\n    needs: build\n    {sign}\n"
+                self.check("job build needs cache-mode: none", w=f"jobs:\n  build:\n    {build}\n{sign}")
+                self.check("job build uses no cache: actions/cache", w=(
+                    f"cache-mode: none\njobs:\n  build:\n    steps: [{{uses: actions/cache@0}}]\n{sign}"))
+                self.check(w=f"cache-mode: none\njobs:\n  build:\n    {build}\n{sign}")
+
     def test_words_that_only_look_like_the_secrets_context(self):
         self.job("steps:\n- run: echo ${{ inputs.secrets }} ${{ inputs.a }} secrets ${{ steps.my-secrets.outputs.x }}")
 
@@ -113,14 +123,14 @@ class CheckWorkflowCaches(unittest.TestCase):
             """)
 
     def test_an_alias_counts_as_what_it_stands_for(self):
-        self.check("job b has an environment or a secret and uses no cache: actions/cache", w="""
+        self.check(*["uses no cache: actions/cache"] * 2, w="""
+            cache-mode: none
             jobs:
               a:
                 steps: &steps
                   - uses: actions/cache@0
               b:
                 environment: release
-                cache-mode: none
                 steps: *steps
             """)
 
