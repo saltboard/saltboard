@@ -18,8 +18,11 @@ import java.time.ZoneId
 object QaClock {
     private val TIME: LocalTime = LocalTime.of(15, 42)
 
-    /** The clock of tests: a fixed Wednesday, so a test sees the same data whenever it runs. */
-    val Test: AppClock = at(LocalDate.of(2026, 12, 16), ZoneId.of("UTC"))
+    /**
+     * The clock of tests: a fixed Thursday, so a test sees the same data whenever it runs. The
+     * sport of [QaDataSet.TypicalDay]'s newest activity changes with the date; here it is a run.
+     */
+    val Test: AppClock = at(LocalDate.of(2026, 12, 17), ZoneId.of("UTC"))
 
     /** The clock of QA renders: today's real date, so the images show current dates. */
     fun ofToday(): AppClock = at(SystemAppClock.today(), SystemAppClock.zone)
