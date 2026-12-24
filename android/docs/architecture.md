@@ -5,6 +5,8 @@ Read with `docs/product.md`, `design.md`, `docs/health.md`.
 Saltboard is a single-module, single-user Android app (`io.github.saltboard`) that reads the user's own data from
 Garmin's official **Personal API**. No backend, no analytics, no Google services.
 
+A line of the probe.
+
 ## 1. Stack
 
 | Area | Choice | Version |
