@@ -20,7 +20,7 @@ import io.github.saltboard.core.ui.spokenWhole
 import io.github.saltboard.core.ui.theme.Topic
 
 /*
- * The rows at the end of Today (docs/ux-home.md section 5.8): values that change slowly.
+ * The quiet rows of Today (docs/ux-home.md section 5.8): values that change slowly.
  */
 
 /** Blood oxygen of the day: the average, and the lowest reading. */

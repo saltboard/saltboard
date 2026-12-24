@@ -5,6 +5,7 @@ package io.github.saltboard.feature.today
 
 import io.github.saltboard.core.ui.Section
 import io.github.saltboard.core.ui.UiState
+import io.github.saltboard.data.model.TodayArrangement
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -48,6 +49,11 @@ data class TodayUiState(
      * (docs/ux-home.md section 5.9); null = none. The steps card then says "Steps still syncing".
      */
     val stepsSyncingDate: LocalDate? = null,
+    /**
+     * The order of the cards and the hidden ones, the same on every day; null until the setting is
+     * read, when nothing has been asked for or shown yet.
+     */
+    val arrangement: TodayArrangement? = TodayArrangement.Default,
 ) {
     /** The shown day's steps do not count its newest activity yet. */
     val stepsSyncing: Boolean get() = stepsSyncingDate != null && stepsSyncingDate == date

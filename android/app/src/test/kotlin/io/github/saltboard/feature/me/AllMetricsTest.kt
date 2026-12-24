@@ -18,7 +18,6 @@ import io.github.saltboard.feature.me.MeFixtures.night
 import io.github.saltboard.feature.me.MeFixtures.ride
 import io.github.saltboard.feature.me.MeFixtures.run
 import io.github.saltboard.feature.me.MeFixtures.weighIn
-import io.github.saltboard.feature.today.TodayContext
 import io.github.saltboard.feature.today.TodayModelBuilder
 import io.github.saltboard.feature.today.TodayParts
 import io.github.saltboard.qa.QaDataSet
@@ -34,6 +33,7 @@ import org.junit.Test
 
 /** The list of all metrics: complete, grouped, and with the latest value of each. */
 class AllMetricsTest {
+    private val zone = ZoneId.of("Europe/Warsaw")
     private val today = LocalDate.parse("2026-12-21")
 
     @Test
@@ -95,7 +95,6 @@ class AllMetricsTest {
      */
     @Test
     fun everyRowSaysWhatTodayOrTheDetailSays() {
-        val zone = ZoneId.of("Europe/Warsaw")
         val now = LocalDateTime.parse("2026-12-21T18:00:00")
         val account = SyntheticAccount(QaDataSet.TypicalDay, now, zone)
         val earlier = SyntheticAccount(QaDataSet.TypicalDay, now.minusHours(2), zone)
@@ -114,7 +113,8 @@ class AllMetricsTest {
                 bodyBattery = Part.Loaded(account.bodyBattery(DateRange.day(today)).single()),
                 activities = Part.Loaded(emptyList()),
                 vo2Max = Part.Loaded(estimates),
-                context = Part.Loaded(TodayContext(account.dailySummaries(days), nights)),
+                context = Part.Loaded(account.dailySummaries(days)),
+                nights = Part.Loaded(nights),
             ),
             zone,
             nowMillis = account.nowMillis,

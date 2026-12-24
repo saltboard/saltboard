@@ -17,6 +17,8 @@ import io.github.saltboard.core.ui.chart.DayPoint
 import io.github.saltboard.core.ui.components.CARD_LIST_GAP
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.data.model.TodayArrangement
+import io.github.saltboard.data.model.TodayCard
 import java.time.LocalDateTime
 import java.time.LocalTime
 
@@ -28,26 +30,47 @@ import java.time.LocalTime
 
 /**
  * The page while nothing of the day has arrived (docs/ux-home.md section 7): the skeleton of every
- * card that is always there, in order and in its size, so nothing shifts when the data arrives.
+ * shown card that is always there, as [arrangement] orders them and in its size, so nothing shifts
+ * when the data arrives. Until the arrangement is read (null), only the two that never move.
  */
 @Composable
-internal fun TodaySkeleton(isToday: Boolean, modifier: Modifier = Modifier) {
+internal fun TodaySkeleton(
+    isToday: Boolean,
+    arrangement: TodayArrangement?,
+    modifier: Modifier = Modifier,
+) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(CARD_LIST_GAP)) {
         StepsSkeleton()
         ActivitySkeleton()
-        EnergyAndIntensityRow(
+        arrangement?.rows.orEmpty().forEach { row -> RowSkeleton(row, isToday) }
+    }
+}
+
+@Composable
+private fun RowSkeleton(row: List<TodayCard>, isToday: Boolean) {
+    when (row.first()) {
+        TodayCard.BodyBattery, TodayCard.Intensity -> EnergyAndIntensityRow(
             BodyBatteryModel(),
             IntensityModel(null, TrendMath.WHO_WEEKLY_INTENSITY_MINUTES, isWeekly = true),
             PairDay(isToday, LocalTime.NOON),
             MissingReason.NotSynced,
             onOpen = {},
             loading = setOf(DayTile.BodyBattery, DayTile.Intensity),
+            cards = row,
         )
-        CaloriesSkeleton()
-        SleepSkeleton()
-        VitalsSkeleton()
-        HeartRateSkeleton(isToday)
-        ChangeAndStressSkeleton(isToday)
+
+        TodayCard.Calories -> CaloriesSkeleton()
+
+        TodayCard.Sleep -> SleepSkeleton()
+
+        TodayCard.Vitals -> VitalsSkeleton()
+
+        TodayCard.HeartRate -> HeartRateSkeleton(isToday)
+
+        TodayCard.ChangeAndStress -> ChangeAndStressSkeleton(isToday)
+
+        // Not on every day or device.
+        TodayCard.Spo2, TodayCard.NewVo2Max -> Unit
     }
 }
 

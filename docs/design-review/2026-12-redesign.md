@@ -102,7 +102,7 @@ doing over the years).
   give the same feeling honestly.
 - **An overall score, grades or advice.** Saltboard shows Garmin's values and is not a coach.
 - **BMI**, and body weight as a goal or a warning.
-- **A Year view, a basic and a pro mode, search, customising Today**: later or not at all.
+- **A Year view, a basic and a pro mode, search**: later or not at all.
 - **Raised contrast and high contrast text** as settings of the topic colours: open for a later step.
 
 ## Mockups

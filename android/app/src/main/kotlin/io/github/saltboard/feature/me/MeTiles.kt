@@ -251,7 +251,7 @@ private fun TileRowScope.RestingHrTile(average: DailyAverage, onOpen: (() -> Uni
         } else {
             {
                 Column(
-                    Modifier.padding(horizontal = SaltboardSpacing.s)
+                    Modifier.padding(horizontal = sidePadding)
                         .padding(bottom = SaltboardSpacing.s),
                 ) {
                     SmallLine(
@@ -306,7 +306,7 @@ private fun TileRowScope.SleepTile(average: DailyAverage, onOpen: (() -> Unit)?)
                 average.values,
                 sleep.accent,
                 Modifier
-                    .padding(horizontal = SaltboardSpacing.s)
+                    .padding(horizontal = sidePadding)
                     .padding(top = SaltboardSpacing.xxs, bottom = SaltboardSpacing.s)
                     .height(SMALL_CHART_HEIGHT),
             )

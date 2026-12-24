@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Chinese, Traditional (zh-Hant; Taiwan usage, also Hong Kong and Macau). Translated with AI (rules: docs/ux-i18n.md).
+     The page "Arrange Today". Keep placeholders (%1$s, %2$s…) exactly as in values/. -->
+<resources>
+    <string name="arrange_title">調整「今天」頁面</string>
+    <string name="arrange_settings_hint">移動或隱藏卡片</string>
+    <string name="arrange_hint">拖曳卡片調整順序，關閉想要隱藏的卡片。對每一天都生效。數值仍可在「趨勢」和「我」中查看。</string>
+    <string name="arrange_always_on_top">始終在最上方</string>
+    <string name="arrange_activity">當天的活動</string>
+    <string name="arrange_vitals">靜止心率、HRV 和壓力</string>
+    <string name="arrange_no_data">手錶尚未傳來資料</string>
+    <string name="arrange_estimate_day">僅在有新估算的那天</string>
+    <string name="arrange_position">%1$s，第 %2$s 項，共 %3$s 項</string>
+    <string name="arrange_move">移動%1$s</string>
+    <string name="arrange_move_up">上移</string>
+    <string name="arrange_move_down">下移</string>
+    <string name="arrange_restore">恢復預設順序</string>
+    <string name="arrange_restored">已恢復預設順序，顯示所有卡片</string>
+</resources>

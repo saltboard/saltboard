@@ -67,6 +67,14 @@ class CompactLayoutTest {
     }
 
     @Test
+    fun aHalfAloneIsLaidOutAsAWideCard() {
+        assertEquals(TileForm.OwnRow, CompactLayout.aloneForm(840f, 1f))
+        assertEquals(TileForm.OwnRow, CompactLayout.aloneForm(411f, 1f))
+        assertEquals(TileForm.OwnRow, CompactLayout.aloneForm(320f, 1f))
+        assertEquals(TileForm.OwnRowOnePerLine, CompactLayout.aloneForm(411f, 2f))
+    }
+
+    @Test
     fun theSceneLeavesBeforeAnyTextShrinks() {
         assertTrue(CompactLayout.heroHasScene(360f, 1f))
         assertTrue(CompactLayout.heroHasScene(411f, 1.15f))

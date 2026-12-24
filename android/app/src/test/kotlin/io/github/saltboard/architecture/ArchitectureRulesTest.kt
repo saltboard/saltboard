@@ -32,7 +32,7 @@ import org.junit.Test
  * Paging goes through the shared pager (#49, android/docs/design.md §2.4): a raw `HorizontalPager`
  * only in [SHARED_PAGER], and a hand-written drag gesture (any direction: a gesture cannot be
  * told apart from a swipe by name alone) only where a drag is not paging ([DRAG_ALLOWED]: chart
- * scrubbing and the floating tab bar's lens).
+ * scrubbing, the floating tab bar's lens and the rows of "Arrange Today").
  *
  * Rounded corners come only from the corner source (#42, android/docs/design.md §2.3 "Smooth
  * corners"): no `RoundedCornerShape`, `CircleShape`, `drawRoundRect`, `RoundRect` or
@@ -394,8 +394,15 @@ class ArchitectureRulesTest {
         /** The only file that may use foundation's `HorizontalPager` directly. */
         const val SHARED_PAGER = "core/ui/components/SaltboardHorizontalPager.kt"
 
-        /** Where a drag gesture is not paging: chart scrubbing and the floating tab bar's lens. */
-        val DRAG_ALLOWED = listOf("core/ui/chart/", "navigation/FloatingTabBar.kt")
+        /**
+         * Where a drag gesture is not paging: chart scrubbing, the floating tab bar's lens and the
+         * rows of "Arrange Today", which move up and down.
+         */
+        val DRAG_ALLOWED = listOf(
+            "core/ui/chart/",
+            "navigation/FloatingTabBar.kt",
+            "feature/arrange/ArrangeTodayScreen.kt",
+        )
         val RAW_PAGER = Regex("""(?<![\w.])HorizontalPager\s*\(|pager\.HorizontalPager\b""")
         val DRAG_GESTURE = Regex(
             """\b(?:detectHorizontalDragGestures|detectDragGestures|horizontalDrag|draggable|""" +

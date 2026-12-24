@@ -61,6 +61,7 @@ import io.github.saltboard.core.ui.rememberSourceStatus
 import io.github.saltboard.core.ui.session.SessionNotices
 import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
 import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
+import io.github.saltboard.data.model.TodayArrangement
 import io.github.saltboard.di.saltboardViewModel
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -73,8 +74,8 @@ private const val VISIBLE_REFRESH_MILLIS = 10 * 60_000L
 
 /**
  * TODAY (product.md "Today", docs/ux-period-navigation.md): the top bar (its title opens the
- * picker, ‹ › change the day), a day pager (swipe right for earlier days), pull-to-refresh, and the cards in
- * priority order. Each card loads on its own: its skeleton until its parts arrive, hidden when they have
+ * picker, ‹ › change the day), a day pager (swipe right for earlier days), pull-to-refresh, and the cards as
+ * the person arranged them ([onArrange] opens the page for it). Each card loads on its own: its skeleton until its parts arrive, hidden when they have
  * no data, an inline Retry when they failed (android/docs/architecture.md section 3).
  *
  * The same screen is the pushed Day screen of the Month calendar: [initialDate] is the day, [onBack] shows a
@@ -88,6 +89,7 @@ fun TodayScreen(
     onOpenJoined: (Long) -> Unit,
     onShareActivity: (Long) -> Unit,
     onOpenDayActivities: (LocalDate) -> Unit,
+    onArrange: () -> Unit,
     initialDate: LocalDate? = null,
     onBack: (() -> Unit)? = null,
     reselectSignal: Int = 0,
@@ -100,6 +102,7 @@ fun TodayScreen(
             it.outings,
             initialDate = initialDate,
             clock = it.clock,
+            arrangement = it.preferences.todayArrangement,
             prefetcher = it.prefetcher,
             compute = it.dispatchers.compute,
         )
@@ -194,6 +197,7 @@ fun TodayScreen(
                     ),
                     refresh = viewModel::refresh,
                     today = viewModel::goToToday,
+                    arrange = onArrange,
                 ),
                 onShowDate = viewModel::showDate,
                 // The update card (ADR 0011) only on the Today tab, never on a pushed day.
@@ -282,7 +286,7 @@ private fun DayPager(
                         onFilled = { filledOn = it },
                     )
                 } else {
-                    TodayLoading(isToday = pageDate == today, actions.refresh)
+                    TodayLoading(pageDate == today, state.arrangement, actions.refresh)
                 }
             }
         }
@@ -316,7 +320,7 @@ private fun DayContent(
             TodayModelBuilder.unknown(state.date, it)
         }
     if (model == null) {
-        TodayLoading(state.isToday, actions.refresh)
+        TodayLoading(state.isToday, state.arrangement, actions.refresh)
         return
     }
     // Only real cards record the position: the one-card skeleton above would clamp it to 0.
@@ -381,7 +385,7 @@ private fun TodayUpdatedAnnouncement(day: String, hint: DayHint?) {
  * the one loading node.
  */
 @Composable
-private fun TodayLoading(isToday: Boolean, onRefresh: () -> Unit) {
+private fun TodayLoading(isToday: Boolean, arrangement: TodayArrangement?, onRefresh: () -> Unit) {
     val label = stringResource(if (isToday) R.string.today_loading else R.string.today_loading_day)
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -389,7 +393,9 @@ private fun TodayLoading(isToday: Boolean, onRefresh: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(CARD_LIST_GAP),
     ) {
         item(key = "source") { DataSourceLine(status = null, onRefresh) }
-        item(key = "skeleton") { TodaySkeleton(isToday, Modifier.loadingCard(label)) }
+        item(key = "skeleton") {
+            TodaySkeleton(isToday, arrangement, Modifier.loadingCard(label))
+        }
     }
 }
 

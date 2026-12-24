@@ -189,17 +189,8 @@ private fun TileRowScope.TileCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     SaltboardCard(modifier, tone) {
-        val padding = when {
-            form.ownRow ->
-                PaddingValues(
-                    horizontal = SaltboardSpacing.cardPadding,
-                    vertical = SaltboardSpacing.s,
-                )
-
-            large -> PaddingValues(SaltboardSpacing.s)
-
-            else -> PaddingValues(SaltboardSpacing.xs)
-        }
+        val vertical = if (form.ownRow) SaltboardSpacing.s else sidePadding
+        val padding = PaddingValues(horizontal = sidePadding, vertical = vertical)
         Column(Modifier.padding(padding), content = content)
         if (footer != null) {
             Spacer(Modifier.weight(1f))

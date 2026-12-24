@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
@@ -52,6 +53,7 @@ import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.Topic
 import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.theme.tabularNumbers
+import io.github.saltboard.data.model.TodayCard
 import java.time.LocalTime
 
 /*
@@ -65,7 +67,8 @@ internal data class PairDay(val isToday: Boolean, val now: LocalTime)
 
 /**
  * Body Battery now, on the blue block, with the day's curve along its bottom edge, and the intensity
- * minutes of the week against the goal. Each tile loads on its own ([loading]).
+ * minutes of the week against the goal, in the order of [cards]; one of them alone is a card as wide
+ * as the page. Each tile loads on its own ([loading]).
  */
 @Composable
 internal fun EnergyAndIntensityRow(
@@ -76,23 +79,35 @@ internal fun EnergyAndIntensityRow(
     onOpen: (DetailMetric) -> Unit,
     modifier: Modifier = Modifier,
     loading: Set<DayTile> = emptySet(),
+    cards: List<TodayCard> = listOf(TodayCard.BodyBattery, TodayCard.Intensity),
 ) {
     val energy = stringResource(R.string.today_body_battery_title)
     val active = stringResource(R.string.today_intensity_title)
-    MetricTilePair(listOf(energy, active), modifier) {
-        if (DayTile.BodyBattery in loading) {
-            CardSkeleton(loadingText(energy), SaltboardTheme.topics.of(Topic.Energy).block) {
-                BodyBatteryTile(UsualBodyBattery, day, missing, onClick = null)
+    val alone = cards.size == 1
+    val labels = cards.map { if (it == TodayCard.BodyBattery) energy else active }
+    MetricTilePair(labels, modifier) {
+        cards.forEach { card ->
+            when {
+                card == TodayCard.BodyBattery && DayTile.BodyBattery in loading -> {
+                    val tone = SaltboardTheme.topics.of(Topic.Energy).block
+                    CardSkeleton(loadingText(energy), tone) {
+                        BodyBatteryTile(UsualBodyBattery, day, missing, alone, onClick = null)
+                    }
+                }
+
+                card == TodayCard.BodyBattery -> BodyBatteryTile(bodyBattery, day, missing, alone) {
+                    onOpen(DetailMetric.BodyBattery)
+                }
+
+                DayTile.Intensity in loading ->
+                    CardSkeleton(loadingText(active), SaltboardTheme.topics.neutral) {
+                        IntensityTile(UsualIntensity, day.isToday, missing, onClick = null)
+                    }
+
+                else -> IntensityTile(intensity, day.isToday, missing) {
+                    onOpen(DetailMetric.Intensity)
+                }
             }
-        } else {
-            BodyBatteryTile(bodyBattery, day, missing) { onOpen(DetailMetric.BodyBattery) }
-        }
-        if (DayTile.Intensity in loading) {
-            CardSkeleton(loadingText(active), SaltboardTheme.topics.neutral) {
-                IntensityTile(UsualIntensity, day.isToday, missing, onClick = null)
-            }
-        } else {
-            IntensityTile(intensity, day.isToday, missing) { onOpen(DetailMetric.Intensity) }
         }
     }
 }
@@ -102,6 +117,7 @@ private fun TileRowScope.BodyBatteryTile(
     model: BodyBatteryModel,
     day: PairDay,
     missing: MissingReason,
+    alone: Boolean,
     onClick: (() -> Unit)?,
 ) {
     val label = stringResource(R.string.today_body_battery_title)
@@ -124,7 +140,7 @@ private fun TileRowScope.BodyBatteryTile(
         muted = level == null,
         tone = SaltboardTheme.topics.of(Topic.Energy).block,
         footer = if (level != null && model.curve.size >= 2) {
-            { BodyBatteryCurve(model) }
+            { BodyBatteryCurve(model, if (alone) WIDE_CURVE_HEIGHT else CURVE_HEIGHT) }
         } else {
             null
         },
@@ -158,7 +174,7 @@ private fun levelTime(hours: Double?, day: PairDay): String? {
 
 /** The day's curve with its highest and lowest value, as wide as the tile. */
 @Composable
-private fun BodyBatteryCurve(model: BodyBatteryModel) {
+private fun BodyBatteryCurve(model: BodyBatteryModel, height: Dp) {
     val energy = SaltboardTheme.topics.of(Topic.Energy)
     fun mark(value: Int?, at: Double?): DayMark? {
         val point = model.curve.firstOrNull { it.hours == at } ?: return null
@@ -174,7 +190,7 @@ private fun BodyBatteryCurve(model: BodyBatteryModel) {
         ),
         modifier = Modifier
             .padding(top = SaltboardSpacing.xxs)
-            .height((42.dp * currentFontScale()).coerceIn(42.dp, 72.dp)),
+            .height((height * currentFontScale()).coerceIn(height, height + 30.dp)),
     )
 }
 
@@ -220,8 +236,8 @@ private fun TileRowScope.IntensityTile(
                     color = accent,
                     trackColor = lerp(card, accent, TRACK_STRENGTH),
                     modifier = Modifier.padding(
-                        start = SaltboardSpacing.s,
-                        end = SaltboardSpacing.s,
+                        start = sidePadding,
+                        end = sidePadding,
                         bottom = SaltboardSpacing.m,
                     ),
                 )
@@ -475,6 +491,10 @@ private const val SCALE_MAX = 100
 private const val DAY_END_HOURS = 23.5
 private const val SECONDS_PER_HOUR = 3_600.0
 private const val MINUTES_PER_HOUR = 60
+
+/** The height of the day's curve in half of the width, and in a card as wide as the page. */
+private val CURVE_HEIGHT = 42.dp
+private val WIDE_CURVE_HEIGHT = 64.dp
 
 /** How far the curve's fill goes from the card's colour to the accent. */
 private const val CURVE_STRENGTH = 0.36f

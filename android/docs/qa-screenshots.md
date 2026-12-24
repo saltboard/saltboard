@@ -26,7 +26,7 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
 
 | Input | What | Default |
 |---|---|---|
-| `screen` | The screen: `today`, `week` and `month` (Trends with that length), `day` (yesterday, pushed from the Month calendar), `activities`, `activities-filtered` (the Activities list as the sports of Trends open it: the type group of the newest activity in that activity's week, Monday to Sunday), `me` (Me, with the activity index that Activities leaves on the phone), `all-metrics` (the list of all metrics, pushed from Me), `activity-detail` (the newest activity), `activity-detail-lap-<n>` (the same with lap 1 to 4 selected, below), `joined-session` (the newest sessions as one, with `share_parts`; [Joined sessions](#data-sets)), `metric-<metric>` (the metric detail of today, at its default range), `metric-vo2-max-all` (VO2max of all years: the All range), `share-screen` (the Share screen of the newest activity), `share-image` (the share image alone, at its real size; [Share image](#share-image)), `settings`, `language`, `licences`, `licence-text` (the full text of the Apache License 2.0), `login`, `developer-options`, `network-log`, `network-log-entry` (the developer options and their network log with synthetic entries, below) | `today` |
+| `screen` | The screen: `today`, `week` and `month` (Trends with that length), `day` (yesterday, pushed from the Month calendar), `activities`, `activities-filtered` (the Activities list as the sports of Trends open it: the type group of the newest activity in that activity's week, Monday to Sunday), `me` (Me, with the activity index that Activities leaves on the phone), `all-metrics` (the list of all metrics, pushed from Me), `activity-detail` (the newest activity), `activity-detail-lap-<n>` (the same with lap 1 to 4 selected, below), `joined-session` (the newest sessions as one, with `share_parts`; [Joined sessions](#data-sets)), `metric-<metric>` (the metric detail of today, at its default range), `metric-vo2-max-all` (VO2max of all years: the All range), `share-screen` (the Share screen of the newest activity), `share-image` (the share image alone, at its real size; [Share image](#share-image)), `arrange-today` (the page that moves and hides the cards of Today), `settings`, `language`, `licences`, `licence-text` (the full text of the Apache License 2.0), `login`, `developer-options`, `network-log`, `network-log-entry` (the developer options and their network log with synthetic entries, below) | `today` |
 | `data_set` | A synthetic data set (below) | `typical-day` |
 | `state` | `loaded`, `loading`, `failed`, `offline`, `429`, `cold-start`, `old`, `refresh-failed`, `refresh-429` (below) | `loaded` |
 | `app_settings` | App settings as `key=value`, separated by commas or spaces, e.g. `use_translucent_bars=on, use_smooth_corners=off, units=imperial, clock_format=24h, surf_mode=on, show_weight=off`; on `share-image` and `share-screen` also the `share_*` choices ([Share image](#share-image)); on `today`, `activities` and `joined-session` also `share_parts` ([Joined sessions](#data-sets)) | none (the app's defaults) |
@@ -41,7 +41,10 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
 current and future setting works, experimental ones such as `use_translucent_bars` and `use_smooth_corners` (smooth
 corners, design.md §2.3) included): booleans take `on`/`off`
 (or `true`/`false`), `units` takes `metric`/`imperial`, `clock_format` `system`/`12h`/`24h`, `last_tab` a tab name, `trends_length`
-`Week`/`Month` (the `screen` input decides both).
+`Week`/`Month` (the `screen` input decides both). `today_order` and `today_hidden` take the ids of Today's movable cards (`body-battery`,
+`intensity`, `calories`, `sleep`, `vitals`, `hr`, `bb-stress`, `spo2`, `vo2-max`), joined with dots and each once:
+`today_order=sleep.vitals.calories`, or `today_hidden=all`. A card that is not in `today_order` stands after the one it follows by default.
+Publish evidence takes values of at most 64 characters, so an order there leaves one card out.
 An unknown key or a wrong value fails the run with a message that lists every key and its type, and suggests the
 closest key (`translucent_bars` → `use_translucent_bars`). Without `units`, the units follow the language's region (English
 is shown with a US region, so imperial). A key that is not given keeps the app's default, so the bars are the
@@ -106,6 +109,7 @@ synthetic FIT files' tracks are made up), and activity ids are small made-up num
 | `no-step-goal` | Typical data of a person without a step goal: no goal line, days at goal or legend for them |
 | `no-floors` | Typical data of a watch without a barometer: no "Floors" among the own months |
 | `no-hrv` | Typical data of a watch that does not measure the HRV |
+| `no-spo2` | Typical data of a watch that does not measure the blood oxygen: no such row on `today`, and a note for it on `arrange-today` |
 | `no-vo2max` | Typical data of a watch that does not estimate VO2max |
 | `partly-loaded-period` | Typical data, but the sleep and HRV requests are not cached and never answer: those cards keep loading while the others show. With `offline` they fail with no connection, so those cards show their own "Couldn't load" while the others show the cached data |
 | `vo2max-older-than-60-days` | The last VO2max estimate is 75 days old |
@@ -226,8 +230,11 @@ what a phone shows. Positions, separated by commas or spaces, at most 10:
 - an offset in dp, `1` to `20000`, e.g. `1800` (digits are always an offset; `0` or more than `20000` fails): scrolled as far as a finger would move, so a collapsing title bar
   takes its part first, and a shorter screen stops at its end;
 - a card key: that card at the top of the window. Keys are the item keys of the screen's list, in lower case with
-  hyphens. Today and Day: `hero`, `hint`, `activities`, `body-battery-intensity`, `calories`, `sleep`, `vitals`,
-  `hr`, `bb-stress`, `spo2`, `vo2-max` (the day of a new estimate), `disclaimer`. `me`: `source`, `hero`, `tiles-0`, `tiles-1`, `learning`, `changes`, `reference`, `own-months`, `weight`,
+  hyphens. Today and Day: `hero`, `hint`, `activities`, `body-battery`, `intensity`, `body-battery-intensity` (the
+  row of the two halves), `calories`, `sleep`, `vitals`,
+  `hr`, `bb-stress`, `spo2`, `vo2-max` (the day of a new estimate), `arrange` (the button), `disclaimer`; they work in
+  every order of the cards, and a half is found in a row of its own and in the row it shares. `arrange-today`: `hint`, `steps`,
+  `activity`, the cards by their ids, `restore`. `me`: `source`, `hero`, `tiles-0`, `tiles-1`, `learning`, `changes`, `reference`, `own-months`, `weight`,
   `all-metrics`, `not-recently` (`past-sports`), `disclaimer`; `activities`: `summary` (the totals), `month-<yyyy-mm>` (the header of a month on the list) and `end`; `all-metrics`: `source` and the topics (`activity`, `fitness`, `heart`, `sleep`, `energy`, `body`). `week` and `month`: `source`, `length` (the choice between them), `hint`, `steps` (with the bars or the calendar),
   `on-foot`, `effort` (intensity and activity time), `compared`, `sports`, `sleep`, `heart` (resting HR and HRV), `energy`
   (Body Battery and stress), `weight` (a period with a weigh-in), `disclaimer`. A card

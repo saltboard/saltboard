@@ -36,7 +36,8 @@ class TodayCardLoadingTest {
             bodyBattery = Part.Loaded(null),
             activities = Part.Loaded(emptyList()),
             vo2Max = Part.Loaded(emptyList()),
-            context = Part.Loaded(TodayContext(emptyList(), emptyList())),
+            context = Part.Loaded(emptyList()),
+            nights = Part.Loaded(emptyList()),
         )
         return pending.fold(all) { parts, key ->
             when (key) {
@@ -48,6 +49,7 @@ class TodayCardLoadingTest {
                 DayPart.Activities -> parts.copy(activities = null)
                 DayPart.Vo2Max -> parts.copy(vo2Max = null)
                 DayPart.Context -> parts.copy(context = null)
+                DayPart.Nights -> parts.copy(nights = null)
             }
         }
     }
@@ -100,8 +102,13 @@ class TodayCardLoadingTest {
         // The weekly intensity, the trends and a missing step goal come from the 28-day context.
         val model = build(partsWithout(DayPart.Context))
         assertEquals(setOf(DayTile.Steps, DayTile.Intensity, DayTile.Vitals), model.loading)
-        assertEquals(Section.Loading, model.sleep)
         assertFalse(model.hintReady)
+        // Its nights are for the sleep card alone.
+        assertEquals(Section.Hidden, model.sleep)
+        val noNights = build(partsWithout(DayPart.Nights))
+        assertEquals(Section.Loading, noNights.sleep)
+        assertEquals(emptySet<DayTile>(), noNights.loading)
+        assertTrue(noNights.hintReady)
         // Cards that do not read it are built, the steps too when the day names its goal.
         assertTrue(model.bodyBatteryStress is Section.Hidden)
         val goal = Part.Loaded<DailySummary?>(summary.value?.copy(dailyStepGoal = 9_000))

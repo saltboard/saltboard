@@ -5,6 +5,7 @@ package io.github.saltboard.feature.today
 
 import androidx.compose.runtime.Composable
 import io.github.saltboard.core.metric.ActivityGroup
+import io.github.saltboard.data.model.TodayCard
 import io.github.saltboard.testing.WindowSize
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -80,7 +81,7 @@ class TodayUpperCardsFitTest(language: String) : TodayFitTest(language) {
     @Test
     fun theTilesAndTheCaloriesAreWhole() {
         assertWhole(tilesAndCalories, caloriesLoading)
-        assertSideBySide("usual pair", "pair", "past day")
+        assertSideBySide("usual pair", "pair", "past day", "intensity first")
     }
 
     private val tilesAndCalories = mapOf<String, @Composable () -> Unit>(
@@ -99,6 +100,18 @@ class TodayUpperCardsFitTest(language: String) : TodayFitTest(language) {
         "missing pair" to {
             Pair(BodyBatteryModel(), TodaySamples.intensity.copy(minutes = null), today)
         },
+        "body battery alone" to { Alone(TodayCard.BodyBattery) },
+        "intensity alone" to { Alone(TodayCard.Intensity) },
+        "intensity first" to {
+            EnergyAndIntensityRow(
+                TodaySamples.bodyBattery,
+                TodaySamples.intensity,
+                today,
+                MissingReason.NotLoaded,
+                onOpen = {},
+                cards = listOf(TodayCard.Intensity, TodayCard.BodyBattery),
+            )
+        },
         "calories" to { CaloriesCard(CaloriesModel(2_345, 1_234, 1_111), onOpen = {}) },
         "usual calories" to { CaloriesCard(CaloriesModel(2_087, 487, 1_600), onOpen = {}) },
         "total only" to {
@@ -108,6 +121,16 @@ class TodayUpperCardsFitTest(language: String) : TodayFitTest(language) {
     )
     private val caloriesLoading = mapOf<String, @Composable () -> Unit>(
         "usual calories" to { CaloriesSkeleton() },
+    )
+
+    @Composable
+    private fun Alone(card: TodayCard) = EnergyAndIntensityRow(
+        TodaySamples.bodyBattery,
+        TodaySamples.intensity,
+        today,
+        MissingReason.NotLoaded,
+        onOpen = {},
+        cards = listOf(card),
     )
 
     @Composable

@@ -26,6 +26,7 @@ import io.github.saltboard.feature.share.previewModel
 import io.github.saltboard.feature.trends.TrendsPeriod
 import io.github.saltboard.navigation.ActivityDetailRoute
 import io.github.saltboard.navigation.AllMetricsRoute
+import io.github.saltboard.navigation.ArrangeTodayRoute
 import io.github.saltboard.navigation.DayRoute
 import io.github.saltboard.navigation.DeveloperOptionsRoute
 import io.github.saltboard.navigation.FilteredActivitiesRoute
@@ -413,6 +414,7 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
         /** The screens pushed without arguments, by their kind. */
         private val PUSHED_SCREENS: Map<QaScreen.Kind, Any> = mapOf(
             QaScreen.Kind.AllMetrics to AllMetricsRoute,
+            QaScreen.Kind.ArrangeToday to ArrangeTodayRoute,
             QaScreen.Kind.Settings to SettingsRoute,
             QaScreen.Kind.Language to LanguageRoute,
             QaScreen.Kind.Licences to LicensesRoute,

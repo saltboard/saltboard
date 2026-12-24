@@ -6,13 +6,18 @@ package io.github.saltboard.feature.today
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.ui.Section
@@ -23,7 +28,10 @@ import io.github.saltboard.core.ui.components.cardListPadding
 import io.github.saltboard.core.ui.components.cardSection
 import io.github.saltboard.core.ui.components.loadingCard
 import io.github.saltboard.core.ui.components.moving
+import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.openGarminConnectApp
+import io.github.saltboard.data.model.TodayArrangement
+import io.github.saltboard.data.model.TodayCard
 import java.time.LocalTime
 
 /** What the cards of a day open and do. */
@@ -32,6 +40,8 @@ internal class DayActions(
     val activity: ActivityActions,
     val refresh: () -> Unit,
     val today: () -> Unit,
+    /** Opens "Arrange Today". */
+    val arrange: () -> Unit,
 )
 
 /** The shown day as its cards read it, decided once per composition of the page. */
@@ -55,11 +65,11 @@ private class DayView(
 }
 
 /**
- * The day's cards in the fixed order of docs/ux-home.md section 4: the steps, the hint or the day's
- * activity, Body Battery and intensity, calories, sleep, the vitals, the heart rate, Body Battery
- * change and stress, and the quiet rows. The cards up to the vitals are always drawn
- * (docs/ux-empty-states.md section 4); a whole-day hint card of [dayState] stands in for the
- * sleep card.
+ * The day's cards: the steps, the hint and the day's activity, which always stay on top, then the
+ * other cards as the person arranged them (docs/ux-home.md sections 4 and 4.1), the button to
+ * arrange them and the disclaimer. Body Battery, intensity, calories and the vitals are drawn
+ * without data too (docs/ux-empty-states.md section 4); a whole-day hint card of [dayState] stands
+ * in for the sleep card.
  */
 @Composable
 internal fun DayCards(
@@ -88,45 +98,8 @@ internal fun DayCards(
         steps(day)
         hint(day)
         activity(day)
-        item(key = "body-battery-intensity") {
-            EnergyAndIntensityRow(
-                model.bodyBattery,
-                model.intensity,
-                PairDay(day.isToday, now),
-                day.missing,
-                actions.open,
-                Modifier.moving(this),
-                model.loading,
-            )
-        }
-        calories(day)
-        sleep(day)
-        item(key = "vitals") {
-            Box(Modifier.moving(this)) {
-                if (DayTile.Vitals in model.loading) {
-                    val label = stringResource(R.string.today_loading_vitals)
-                    VitalsSkeleton(Modifier.loadingCard(label))
-                } else {
-                    val insight = model.insights.vitals
-                    VitalsRow(model.vitals, actions.open, day.missing, day.isToday, insight)
-                }
-            }
-        }
-        cardSection(
-            "hr",
-            day.shown(model.heartRate),
-            R.string.today_hr_title,
-            actions.refresh,
-            loading = { HeartRateSkeleton(day.isToday, it) },
-        ) { hr, modifier -> HeartRateCard(hr, day.isToday, actions.open, modifier) }
-        cardSection(
-            "bb-stress",
-            day.shown(model.bodyBatteryStress),
-            R.string.today_bb_stress_title,
-            actions.refresh,
-            loading = { ChangeAndStressSkeleton(day.isToday, it) },
-        ) { both, modifier -> ChangeAndStressRow(both, day.isToday, actions.open, modifier) }
-        quietRows(day)
+        state.arrangement?.rows.orEmpty().forEach { row -> cards(day, row) }
+        item(key = "arrange") { ArrangeButton(actions.arrange, Modifier.moving(this)) }
         item(key = "disclaimer") {
             DisclaimerLine(Modifier.moving(this))
         }
@@ -201,7 +174,64 @@ private fun LazyListScope.activity(day: DayView) {
     }
 }
 
-private fun LazyListScope.calories(day: DayView) = item(key = "calories") {
+/** One [row] of [TodayArrangement.rows]. */
+private fun LazyListScope.cards(day: DayView, row: List<TodayCard>) {
+    when (row.first()) {
+        TodayCard.BodyBattery, TodayCard.Intensity -> halves(day, row)
+        TodayCard.Calories -> calories(day)
+        TodayCard.Sleep -> sleep(day)
+        TodayCard.Vitals -> vitals(day)
+        TodayCard.HeartRate -> heartRate(day)
+        TodayCard.ChangeAndStress -> changeAndStress(day)
+        TodayCard.Spo2 -> spo2(day)
+        TodayCard.NewVo2Max -> newVo2(day)
+    }
+}
+
+/** The key names both halves in their order: "body-battery-intensity". */
+private fun LazyListScope.halves(day: DayView, cards: List<TodayCard>) =
+    item(key = cards.joinToString("-") { it.id }) {
+        EnergyAndIntensityRow(
+            day.model.bodyBattery,
+            day.model.intensity,
+            PairDay(day.isToday, day.now),
+            day.missing,
+            day.actions.open,
+            Modifier.moving(this),
+            day.model.loading,
+            cards,
+        )
+    }
+
+private fun LazyListScope.vitals(day: DayView) = item(key = TodayCard.Vitals.id) {
+    val model = day.model
+    Box(Modifier.moving(this)) {
+        if (DayTile.Vitals in model.loading) {
+            VitalsSkeleton(Modifier.loadingCard(stringResource(R.string.today_loading_vitals)))
+        } else {
+            val insight = model.insights.vitals
+            VitalsRow(model.vitals, day.actions.open, day.missing, day.isToday, insight)
+        }
+    }
+}
+
+private fun LazyListScope.heartRate(day: DayView) = cardSection(
+    TodayCard.HeartRate.id,
+    day.shown(day.model.heartRate),
+    R.string.today_hr_title,
+    day.actions.refresh,
+    loading = { HeartRateSkeleton(day.isToday, it) },
+) { hr, modifier -> HeartRateCard(hr, day.isToday, day.actions.open, modifier) }
+
+private fun LazyListScope.changeAndStress(day: DayView) = cardSection(
+    TodayCard.ChangeAndStress.id,
+    day.shown(day.model.bodyBatteryStress),
+    R.string.today_bb_stress_title,
+    day.actions.refresh,
+    loading = { ChangeAndStressSkeleton(day.isToday, it) },
+) { both, modifier -> ChangeAndStressRow(both, day.isToday, day.actions.open, modifier) }
+
+private fun LazyListScope.calories(day: DayView) = item(key = TodayCard.Calories.id) {
     if (DayTile.Calories in day.model.loading) {
         CaloriesSkeleton(Modifier.moving(this))
     } else {
@@ -222,19 +252,21 @@ private fun LazyListScope.sleep(day: DayView) {
         // The hint card under the steps says it.
         SleepSlot.Hint -> Unit
 
-        SleepSlot.MorningCard -> item(key = "sleep") {
+        SleepSlot.MorningCard -> item(key = TodayCard.Sleep.id) {
             val context = LocalContext.current
             Box(Modifier.moving(this)) { SleepNotSyncedCard { openGarminConnectApp(context) } }
         }
 
-        SleepSlot.Skeleton -> item(key = "sleep") { SleepSkeleton(Modifier.moving(this)) }
+        SleepSlot.Skeleton -> item(key = TodayCard.Sleep.id) {
+            SleepSkeleton(Modifier.moving(this))
+        }
 
-        SleepSlot.NoSleep -> item(key = "sleep") {
+        SleepSlot.NoSleep -> item(key = TodayCard.Sleep.id) {
             Box(Modifier.moving(this)) { NoSleepCard(day.isToday, day.actions.open) }
         }
 
         SleepSlot.Card -> cardSection(
-            "sleep",
+            TodayCard.Sleep.id,
             day.model.sleep,
             R.string.today_sleep_title,
             day.actions.refresh,
@@ -252,16 +284,30 @@ private fun LazyListScope.sleep(day: DayView) {
 }
 
 /**
- * Blood oxygen, and on the day of one a new VO2max estimate. They have no skeleton: nothing but
- * each other and the disclaimer stands under them, and a device may have none of them.
+ * Blood oxygen. It has no skeleton: a device may not measure it, and it arrives with the summary that
+ * most cards around it wait for.
  */
-private fun LazyListScope.quietRows(day: DayView) {
-    val open = day.actions.open
-    val spo2 = day.shown(day.model.spo2)
-    cardSection("spo2", spo2, R.string.metric_title_spo2, day.actions.refresh) { value, modifier ->
-        Box(modifier) { Spo2Row(value, open) }
+private fun LazyListScope.spo2(day: DayView) = cardSection(
+    TodayCard.Spo2.id,
+    day.shown(day.model.spo2),
+    R.string.metric_title_spo2,
+    day.actions.refresh,
+) { value, modifier -> Box(modifier) { Spo2Row(value, day.actions.open) } }
+
+/** A new VO2max estimate, on its day. It has no skeleton: most days have none. */
+private fun LazyListScope.newVo2(day: DayView) {
+    val estimate = day.model.newVo2 ?: return
+    item(key = TodayCard.NewVo2Max.id) {
+        Box(Modifier.moving(this)) { NewVo2Row(estimate, day.actions.open) }
     }
-    day.model.newVo2?.let { estimate ->
-        item(key = "vo2-max") { Box(Modifier.moving(this)) { NewVo2Row(estimate, open) } }
+}
+
+/** The way to "Arrange Today", at the end of the cards on every day. */
+@Composable
+private fun ArrangeButton(onClick: () -> Unit, modifier: Modifier) {
+    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        TextButton(onClick = onClick, shapes = saltboardButtonShapes()) {
+            Text(stringResource(R.string.arrange_title), textAlign = TextAlign.Center)
+        }
     }
 }

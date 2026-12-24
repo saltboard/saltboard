@@ -77,8 +77,8 @@ fun interface PrefetchTarget {
 }
 
 /**
- * The same calls as the screens: [DayCalls] for a day (its parts and Today's 28-day context) and
- * for a metric detail's day part (one call), and
+ * The same calls as the screens: [DayCalls] for a day (the parts and the 28-day context that the
+ * shown cards of Today read) and for a metric detail's day part (one call), and
  * [PeriodCalls] for a week or month (the period's parts and baseline and what its comparison period is
  * compared by), so a prefetched page can be shown from the cache alone; one call
  * per block of the VO2max years of Me, and what its other cards need of the past.
@@ -87,7 +87,7 @@ fun interface PrefetchTarget {
  */
 class RepositoryPrefetchTarget(private val repository: GarminRepository) : PrefetchTarget {
     override fun parts(item: PrefetchItem): List<PrefetchPart> = when (item) {
-        is PrefetchItem.Day -> DayCalls.all.map { call ->
+        is PrefetchItem.Day -> item.calls.map { call ->
             PrefetchPart(item, "day/${item.date}/${call.name}") {
                 call.load(repository, item.date)
             }

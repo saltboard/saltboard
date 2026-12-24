@@ -81,6 +81,10 @@ data class FilteredActivitiesRoute(val group: String?, val start: String?, val e
 @Serializable
 data object SettingsRoute
 
+/** "Arrange Today" (docs/ux-home.md 4.1), pushed from the end of Today and from Settings. */
+@Serializable
+data object ArrangeTodayRoute
+
 /** The app language picker, pushed from Settings → Language (docs/ux-i18n.md 1.1). */
 @Serializable
 data object LanguageRoute

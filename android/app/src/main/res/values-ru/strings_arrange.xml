@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Russian (ru). Translated with AI (rules: docs/ux-i18n.md).
+     The page "Arrange Today". Keep placeholders (%1$s, %2$s…) exactly as in values/. -->
+<resources>
+    <string name="arrange_title">Настроить «Сегодня»</string>
+    <string name="arrange_settings_hint">Перемещайте или скрывайте карточки</string>
+    <string name="arrange_hint">Перетаскивайте карточки, чтобы расположить их в нужном порядке, и выключите те, которые хотите скрыть. Это действует для всех дней. Значения скрытых карточек остаются на вкладках «Тренды» и «Я».</string>
+    <string name="arrange_always_on_top">Всегда сверху</string>
+    <string name="arrange_activity">Занятие дня</string>
+    <string name="arrange_vitals">Пульс покоя, ВСР и стресс</string>
+    <string name="arrange_no_data">Часы ещё не передали данных</string>
+    <string name="arrange_estimate_day">Только в день новой оценки</string>
+    <string name="arrange_position">%1$s, %2$s из %3$s</string>
+    <string name="arrange_move">Переместить: %1$s</string>
+    <string name="arrange_move_up">Переместить вверх</string>
+    <string name="arrange_move_down">Переместить вниз</string>
+    <string name="arrange_restore">Вернуть порядок по умолчанию</string>
+    <string name="arrange_restored">Порядок по умолчанию восстановлен, показаны все карточки</string>
+</resources>

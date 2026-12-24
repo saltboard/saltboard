@@ -52,6 +52,7 @@ on:
           - metric-vo2-max-all
           - share-screen
           - share-image
+          - arrange-today
           - settings
           - language
           - licences
@@ -79,6 +80,7 @@ on:
           - no-step-goal
           - no-floors
           - no-hrv
+          - no-spo2
           - no-vo2max
           - partly-loaded-period
           - vo2max-older-than-60-days

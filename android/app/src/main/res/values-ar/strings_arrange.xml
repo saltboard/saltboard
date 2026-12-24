@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Arabic (ar). Translated with AI (rules: docs/ux-i18n.md).
+     The page "Arrange Today". Keep placeholders (%1$s, %2$s…) exactly as in values/. -->
+<resources>
+    <string name="arrange_title">ترتيب صفحة «اليوم»</string>
+    <string name="arrange_settings_hint">نقل البطاقات أو إخفاؤها</string>
+    <string name="arrange_hint">اسحب البطاقات إلى الترتيب الذي تريده وأوقف ما تود إخفاءه. ينطبق ذلك على كل الأيام. تبقى قيمها في «الاتجاهات» و«أنا».</string>
+    <string name="arrange_always_on_top">دائمًا في الأعلى</string>
+    <string name="arrange_activity">نشاط اليوم</string>
+    <string name="arrange_vitals">نبض الراحة وHRV والتوتر</string>
+    <string name="arrange_no_data">لا توجد بيانات من ساعتك بعد</string>
+    <string name="arrange_estimate_day">فقط في يوم تقدير جديد</string>
+    <string name="arrange_position">&#x200F;%1$s، %2$s من %3$s</string>
+    <string name="arrange_move">نقل %1$s</string>
+    <string name="arrange_move_up">نقل لأعلى</string>
+    <string name="arrange_move_down">نقل لأسفل</string>
+    <string name="arrange_restore">استعادة الترتيب الافتراضي</string>
+    <string name="arrange_restored">تمت استعادة الترتيب الافتراضي وإظهار كل البطاقات</string>
+</resources>

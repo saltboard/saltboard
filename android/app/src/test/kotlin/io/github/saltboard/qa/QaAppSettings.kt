@@ -7,6 +7,8 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import io.github.saltboard.core.units.ClockFormat
 import io.github.saltboard.core.units.UnitSystem
+import io.github.saltboard.data.model.TodayArrangement
+import io.github.saltboard.data.model.TodayCard
 import io.github.saltboard.data.prefs.AppPreferences
 import io.github.saltboard.feature.trends.TrendsPeriod
 import io.github.saltboard.navigation.TopLevelDestination
@@ -59,7 +61,7 @@ object PreferenceSchema {
  * The `app_settings` input: `key=value` pairs separated by commas or spaces, such as
  * `use_translucent_bars=on, units=imperial, clock_format=24h`. Every key is a real [AppPreferences]
  * key ([PreferenceSchema]); booleans take on/off/true/false, numbers a number, strings any text,
- * and the settings with a fixed set of values ([KNOWN_VALUES]) only those. Anything else fails
+ * and the settings with a fixed set of values ([KNOWN_VALUES], [CARD_LISTS]) only those. Anything else fails
  * with a message that lists the keys. The share choices (`share_style=night`) are taken out before
  * ([QaShare.split]).
  */
@@ -84,6 +86,17 @@ class QaAppSettings private constructor(val values: Map<PreferenceSchema.Entry, 
             "last_tab" to TopLevelDestination.entries.map { it.name },
             "trends_length" to TrendsPeriod.entries.map { it.name },
         )
+
+        /**
+         * The settings of "Arrange Today": cards by their ids, joined with dots as the app stores
+         * them (`today_order=sleep.vitals.calories`), or [ALL_CARDS].
+         */
+        val CARD_LISTS: Set<String> = setOf("today_order", "today_hidden")
+
+        /** Every card, in the default order. */
+        const val ALL_CARDS = "all"
+
+        private val CARD_IDS = TodayCard.entries.map { it.id }
 
         private val BOOLEANS = mapOf("on" to true, "true" to true, "off" to false, "false" to false)
 
@@ -110,8 +123,11 @@ class QaAppSettings private constructor(val values: Map<PreferenceSchema.Entry, 
             val value: Any? = when (entry.type) {
                 PreferenceSchema.Type.Boolean -> BOOLEANS[raw.lowercase()]
 
-                PreferenceSchema.Type.String ->
+                PreferenceSchema.Type.String -> if (entry.name in CARD_LISTS) {
+                    cards(raw)
+                } else {
                     raw.takeIf { KNOWN_VALUES[entry.name]?.contains(it) ?: true }
+                }
 
                 PreferenceSchema.Type.Int -> raw.toIntOrNull()
 
@@ -126,11 +142,25 @@ class QaAppSettings private constructor(val values: Map<PreferenceSchema.Entry, 
             )
         }
 
-        private fun expected(entry: PreferenceSchema.Entry): String =
-            KNOWN_VALUES[entry.name]?.joinToString(" or ") ?: when (entry.type) {
-                PreferenceSchema.Type.Boolean -> "on or off"
-                else -> "a ${entry.type.name.lowercase()}"
+        /** The cards [raw] names, as they are stored; null with an unknown or a repeated one. */
+        private fun cards(raw: String): String? {
+            val ids = raw.split(TodayArrangement.SEPARATOR)
+            return when {
+                raw == ALL_CARDS -> CARD_IDS.joinToString(TodayArrangement.SEPARATOR)
+                ids.all { it in CARD_IDS } && ids.distinct() == ids -> raw
+                else -> null
             }
+        }
+
+        private fun expected(entry: PreferenceSchema.Entry): String = when {
+            entry.name in CARD_LISTS ->
+                "$ALL_CARDS, or cards joined with dots, each once: ${CARD_IDS.joinToString()}"
+
+            entry.type == PreferenceSchema.Type.Boolean -> "on or off"
+
+            else -> KNOWN_VALUES[entry.name]?.joinToString(" or ")
+                ?: "a ${entry.type.name.lowercase()}"
+        }
 
         /** The real key that contains [name] or is contained in it (`translucent_bars`). */
         private fun hint(name: String): String {

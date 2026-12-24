@@ -58,6 +58,7 @@ import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 /**
@@ -337,6 +338,7 @@ open class AppContainer(context: Context) {
             repository,
             clock = clock,
             awaitAuthSignOut = session::awaitAuthSignOut,
+            shownCards = { preferences.todayArrangement.first().shown },
         )
     }
 }

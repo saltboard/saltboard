@@ -3,6 +3,8 @@
 
 package io.github.saltboard.qa
 
+import io.github.saltboard.data.model.TodayCard
+
 /**
  * Where the screen's list is scrolled before the capture: the `scroll_to` input
  * (android/docs/qa-screenshots.md), a comma list with one screenshot per position, so a screen
@@ -73,12 +75,25 @@ sealed class QaScroll(val name: String?) {
         }
 
         /**
-         * The keys a lazy list may use for [key]: as written (`weight`, `bb-stress`) and as an
-         * enum name (`body-battery` → `BodyBattery`).
+         * The keys a lazy list may use for [key]: as written (`weight`, `bb-stress`), as an
+         * enum name (`body-battery` → `BodyBattery`), and for the halves of Today the rows they
+         * can stand in, whichever way the cards are arranged.
          */
         fun candidateKeys(key: String): List<String> = listOf(
             key,
             key.split('-').joinToString("") { part -> part.replaceFirstChar(Char::uppercaseChar) },
-        ).distinct()
+        ).plus(rowsOfHalves(key)).distinct()
+
+        /**
+         * The rows of Today with the half [key] (`intensity`), or with the first half of the pair
+         * [key] (`body-battery-intensity`): the pair either way round, then the half alone.
+         */
+        private fun rowsOfHalves(key: String): List<String> {
+            val halves = TodayCard.entries.filter { it.half }.map { it.id }
+            val pairs = halves.flatMap { a -> (halves - a).map { b -> listOf(a, b) } }
+            val pair = pairs.firstOrNull { it.joinToString("-") == key }
+            val half = pair?.first() ?: key.takeIf { it in halves } ?: return emptyList()
+            return pairs.filter { half in it }.map { it.joinToString("-") } + half
+        }
     }
 }

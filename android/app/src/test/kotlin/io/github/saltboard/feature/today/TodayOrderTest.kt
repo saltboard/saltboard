@@ -6,9 +6,12 @@ package io.github.saltboard.feature.today
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.Vo2Sport
@@ -18,6 +21,8 @@ import io.github.saltboard.core.ui.Section
 import io.github.saltboard.core.ui.UiState
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.data.error.GarminException
+import io.github.saltboard.data.model.TodayArrangement
+import io.github.saltboard.data.model.TodayCard
 import io.github.saltboard.testing.FakeAppLanguage
 import io.github.saltboard.testing.FakeClock
 import java.io.IOException
@@ -109,6 +114,45 @@ class TodayOrderTest {
         state(full, today = today.plusDays(9)),
     )
 
+    /** The two halves share a row only when they follow each other, whatever a day has data for. */
+    @Test
+    fun arrangedByHand() {
+        val order = listOf(
+            TodayCard.Vitals,
+            TodayCard.Intensity,
+            TodayCard.Spo2,
+            TodayCard.BodyBattery,
+            TodayCard.Sleep,
+        )
+        val arrangement = TodayArrangement(order + (TodayCard.entries - order.toSet()))
+            .withCard(TodayCard.Spo2, shown = false)
+            .withCard(TodayCard.HeartRate, shown = false)
+            .withCard(TodayCard.ChangeAndStress, shown = false)
+        assertCards(
+            listOf("Steps", "Wakesurf", "Share") + tiles +
+                listOf("Intensity", "Body Battery", "Sleep") +
+                listOf("Calories so far", "New VO2max estimate"),
+            state(full).copy(arrangement = arrangement),
+        )
+        val (intensity, battery) = listOf("Intensity", "Body Battery").map(::card)
+        assertEquals("one row", intensity.positionInRoot.y, battery.positionInRoot.y)
+        assertEquals("one size", intensity.size, battery.size)
+    }
+
+    @Test
+    fun aHalfAloneIsAsWideAsThePage() {
+        val arrangement = TodayArrangement.Default.withCard(TodayCard.Intensity, shown = false)
+        show(state(full).copy(arrangement = arrangement))
+        assertEquals(card("Calories so far").size.width, card("Body Battery").size.width)
+    }
+
+    @Test
+    fun withEveryCardHiddenTheFrameAndTheWayBackStay() {
+        val none = TodayArrangement(hidden = TodayCard.entries.toSet())
+        assertCards(listOf("Steps", "Wakesurf", "Share"), state(full).copy(arrangement = none))
+        compose.onNode(hasText("Arrange Today") and hasClickAction()).assertExists()
+    }
+
     /** One hint under the steps instead of the sleep card, and nothing that only failed. */
     @Test
     fun offlineWithNothingSaved() {
@@ -154,6 +198,7 @@ class TodayOrderTest {
                             activity = ActivityActions(open = {}, share = {}, openDay = {}),
                             refresh = {},
                             today = {},
+                            arrange = {},
                         ),
                     )
                 }
@@ -161,6 +206,14 @@ class TodayOrderTest {
         }
         compose.waitForIdle()
     }
+
+    /** The first tile or card whose words begin with [name]. */
+    private fun card(name: String): SemanticsNode = compose.onAllNodes(
+        SemanticsMatcher("is $name") { node ->
+            node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
+                .any { it.startsWith("$name,") }
+        },
+    ).fetchSemanticsNodes().minBy { it.positionInRoot.y }
 
     /** The first words of every node, from the top to the bottom and from the start to the end. */
     private fun cards(): List<String> = compose.onAllNodes(SemanticsMatcher("any node") { true })

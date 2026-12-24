@@ -49,7 +49,7 @@ object PrefetchPlanner {
         metered: Boolean,
         rules: PrefetchRules = PrefetchRules.App,
     ): List<PrefetchItem> = when (focus) {
-        is PrefetchFocus.Day -> days(focus.date, today, metered, rules) +
+        is PrefetchFocus.Day -> days(focus, today, metered, rules) +
             warm(today, metered, rules)
 
         is PrefetchFocus.Period -> neighbours(focus, today, metered, rules) +
@@ -73,14 +73,15 @@ object PrefetchPlanner {
         }
     }
 
+    /** The days around the [focus], each with what the focused day asks for: no hidden card. */
     private fun days(
-        date: LocalDate,
+        focus: PrefetchFocus.Day,
         today: LocalDate,
         metered: Boolean,
         rules: PrefetchRules,
     ): List<PrefetchItem> {
         val radius = if (metered) rules.meteredDayRadius else rules.dayRadius
-        return nearDays(date, radius, today, rules).map { PrefetchItem.Day(it) }
+        return nearDays(focus.date, radius, today, rules).map { PrefetchItem.Day(it, focus.calls) }
     }
 
     /**

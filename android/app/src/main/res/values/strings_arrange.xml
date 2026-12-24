@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- The page "Arrange Today": move the cards of Today and hide them (docs/ux-home.md 4.1). English only. -->
+<resources>
+    <!-- The page's title, the button at the end of Today that opens it, and its row in Settings.
+         "Today" is the name of the tab (nav_today) -->
+    <string name="arrange_title">Arrange Today</string>
+    <!-- Under it in Settings -->
+    <string name="arrange_settings_hint">Move or hide its cards</string>
+    <!-- "Trends" and "Me" are the names of the tabs (nav_trends, nav_me) -->
+    <string name="arrange_hint">Drag the cards into the order you like and switch off the ones you want to hide. This applies to every day. Their values stay in Trends and Me.</string>
+    <!-- Under the two cards that cannot be moved or hidden -->
+    <string name="arrange_always_on_top">Always at the top</string>
+    <!-- The card with the newest activity of the day -->
+    <string name="arrange_activity">Activity of the day</string>
+    <!-- The three tiles of one row: today_vitals_rhr, today_vitals_hrv, today_vitals_stress -->
+    <string name="arrange_vitals">Resting HR, HRV and stress</string>
+    <!-- Under a card that is on but does not show, as the watch measures nothing for it -->
+    <string name="arrange_no_data">No data from your watch yet</string>
+    <!-- Under "New VO2max estimate" (today_vo2_new) -->
+    <string name="arrange_estimate_day">Only on the day of a new estimate</string>
+    <!-- TalkBack. %1$s: a card, %2$s: its place in the list, %3$s: how many there are ("Sleep, 3 of 9") -->
+    <string name="arrange_position">%1$s, %2$s of %3$s</string>
+    <!-- TalkBack: the handle of a card (%1$s), which opens a menu with the next two -->
+    <string name="arrange_move">Move %1$s</string>
+    <string name="arrange_move_up">Move up</string>
+    <string name="arrange_move_down">Move down</string>
+    <string name="arrange_restore">Restore the default order</string>
+    <!-- After a tap on it, with "Undo" -->
+    <string name="arrange_restored">Default order restored, all cards shown</string>
+</resources>

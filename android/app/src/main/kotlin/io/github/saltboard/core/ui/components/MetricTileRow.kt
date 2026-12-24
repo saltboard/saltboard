@@ -21,6 +21,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.TileForm
@@ -36,6 +37,13 @@ class TileRowScope internal constructor(
     internal val form: TileForm,
     internal val large: Boolean = false,
 ) {
+    /** The side padding of the card's text, for a footer that lines up with it. */
+    val sidePadding: Dp get() = when {
+        form.ownRow -> SaltboardSpacing.cardPadding
+        large -> SaltboardSpacing.s
+        else -> SaltboardSpacing.xs
+    }
+
     /** The text is so large that a line holds one item: a unit then takes a line of its own. */
     val oneItemPerLine: Boolean get() = form == TileForm.OwnRowOnePerLine
 
@@ -75,7 +83,8 @@ fun MetricTileRow(modifier: Modifier = Modifier, content: @Composable TileRowSco
 /**
  * [MetricTileRow] for two tiles, each half as wide as the screen. The labels stand beside the badges
  * while the widest of [labels] fits there on one line, else both go under them ([CompactLayout.pairForm]),
- * so the numbers of the two always line up and no metric name is ever cut or broken.
+ * so the numbers of the two always line up and no metric name is ever cut or broken. One label is one
+ * tile, which then has the whole width ([CompactLayout.aloneForm]).
  */
 @Composable
 fun MetricTilePair(
@@ -89,8 +98,13 @@ fun MetricTilePair(
     val style = MaterialTheme.typography.titleSmall
     val measurer = rememberTextMeasurer()
     val scope = remember(labels, style, measurer, width, fontScale, density) {
-        val widest = labels.maxOf { measurer.measure(it, style, maxLines = 1).size.width }
-        TileRowScope(CompactLayout.pairForm(width, fontScale, widest / density), large = true)
+        val form = if (labels.size == 1) {
+            CompactLayout.aloneForm(width, fontScale)
+        } else {
+            val widest = labels.maxOf { measurer.measure(it, style, maxLines = 1).size.width }
+            CompactLayout.pairForm(width, fontScale, widest / density)
+        }
+        TileRowScope(form, large = true)
     }
     TileLayout(scope, modifier, content)
 }

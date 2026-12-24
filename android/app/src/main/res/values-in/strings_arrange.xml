@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Indonesian (id; Android's resource folder uses the legacy code "in"). Translated with AI (rules: docs/ux-i18n.md).
+     The page "Arrange Today". Keep placeholders (%1$s, %2$s…) exactly as in values/. -->
+<resources>
+    <string name="arrange_title">Atur Hari ini</string>
+    <string name="arrange_settings_hint">Pindahkan atau sembunyikan kartunya</string>
+    <string name="arrange_hint">Seret kartu ke urutan yang Anda inginkan dan nonaktifkan yang ingin disembunyikan. Ini berlaku untuk setiap hari. Nilainya tetap ada di Tren dan Saya.</string>
+    <string name="arrange_always_on_top">Selalu di atas</string>
+    <string name="arrange_activity">Aktivitas hari itu</string>
+    <string name="arrange_vitals">HR istirahat, HRV, dan stres</string>
+    <string name="arrange_no_data">Belum ada data dari jam tangan Anda</string>
+    <string name="arrange_estimate_day">Hanya pada hari perkiraan baru</string>
+    <string name="arrange_position">%1$s, %2$s dari %3$s</string>
+    <string name="arrange_move">Pindahkan %1$s</string>
+    <string name="arrange_move_up">Pindahkan ke atas</string>
+    <string name="arrange_move_down">Pindahkan ke bawah</string>
+    <string name="arrange_restore">Pulihkan urutan bawaan</string>
+    <string name="arrange_restored">Urutan bawaan dipulihkan, semua kartu ditampilkan</string>
+</resources>

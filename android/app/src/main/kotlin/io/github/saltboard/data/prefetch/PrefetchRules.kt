@@ -4,6 +4,7 @@
 package io.github.saltboard.data.prefetch
 
 import io.github.saltboard.data.repository.PeriodKind
+import io.github.saltboard.data.repository.PrefetchFocus
 
 /**
  * What prefetch loads and how much it may spend (android/docs/architecture.md section 10.1): the
@@ -25,7 +26,7 @@ import io.github.saltboard.data.repository.PeriodKind
 data class PrefetchRules(
     /**
      * Days on each side of the day Today shows (nearest first, the past before the future, never
-     * after today).
+     * after today). Of each day only what the shown cards read ([PrefetchFocus.Day]).
      */
     val dayRadius: Int = 3,
     /** [dayRadius] on a metered network. */

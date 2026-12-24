@@ -7,6 +7,7 @@ import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.core.time.SystemAppClock
 import io.github.saltboard.data.auth.CredentialStore
 import io.github.saltboard.data.error.GarminException
+import io.github.saltboard.data.model.TodayCard
 import io.github.saltboard.data.repository.DayCall
 import io.github.saltboard.data.repository.DayCalls
 import io.github.saltboard.data.repository.GarminRepository
@@ -24,12 +25,14 @@ import kotlinx.coroutines.flow.first
  *
  * @param awaitAuthSignOut waits for the sign-out that a lost login started
  *   (`SessionManager.awaitAuthSignOut`).
+ * @param shownCards the cards of Today that are not hidden: nothing else is asked for.
  * @param clock the app clock (today's date).
  */
 class FreshDataRefresher(
     private val credentials: CredentialStore,
     private val repository: GarminRepository,
     private val awaitAuthSignOut: suspend () -> Unit,
+    private val shownCards: suspend () -> Collection<TodayCard>,
     private val clock: AppClock = SystemAppClock,
 ) {
     /** What the worker tells WorkManager after a refresh. */
@@ -50,8 +53,9 @@ class FreshDataRefresher(
      */
     suspend fun refresh(): Outcome {
         if (!credentials.hasApiKey.first()) return Outcome.Done
+        val cards = shownCards()
         val errors: List<GarminException> = coroutineScope {
-            requests(clock.today()).map { (call, date) ->
+            requests(clock.today(), cards).map { (call, date) ->
                 async { loadPart { call.load(repository, date) }.errorOrNull }
             }.awaitAll().filterNotNull()
         }
@@ -71,12 +75,14 @@ class FreshDataRefresher(
     companion object {
         /**
          * The calls of one refresh: the parts of [today] and yesterday, and today's 28-day context
-         * (only its live tail, yesterday and today, goes to Garmin): the same calls as Today
-         * ([DayCalls]), without forcing a refresh.
+         * (only its live tail, yesterday and today, goes to Garmin): the same calls as Today with
+         * the shown [cards] ([DayCalls.forCards]), without forcing a refresh.
          */
-        fun requests(today: LocalDate): List<Request> =
-            listOf(today, today.minusDays(1)).flatMap { date ->
-                DayCalls.day.map { Request(it, date) }
-            } + DayCalls.context.map { Request(it, today) }
+        fun requests(today: LocalDate, cards: Collection<TodayCard>): List<Request> {
+            val (context, day) = DayCalls.forCards(cards).partition { it in DayCalls.context }
+            return listOf(today, today.minusDays(1)).flatMap { date ->
+                day.map { Request(it, date) }
+            } + context.map { Request(it, today) }
+        }
     }
 }

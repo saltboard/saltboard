@@ -98,6 +98,7 @@ io.github.saltboard
 └── feature/                             one package per screen: <Name>Screen.kt + <Name>ViewModel.kt
     ├── login/        key entry and sign-in
     ├── today/        the day: cards, insights, steps sync check
+    ├── arrange/      "Arrange Today": move and hide its cards
     ├── trends/       Week + Month (TrendsPeriod), aggregation
     ├── activities/   paging list with filters and the activity index
     ├── me/           VO2max over the years, fitness age, the last weeks, the own months, weight, the first weeks, the list
@@ -319,7 +320,8 @@ All `suspend`, main-safe, cached; `refresh: Boolean = false` everywhere.
 
 `DayCalls` (`data/repository`) defines a day's requests once: summary, sleep, HRV, HR, Body Battery, activities,
 weigh-ins (as `weightHistory`: the day's weigh-ins and the one before them) and the 28-day context (daily and sleep summaries). Today, prefetch and `FreshDataRefresher` load each one
-on its own, so they ask for the same cache keys. `PeriodCalls` does the same for a week or month: the period's own
+on its own, so they ask for the same cache keys, and only what the shown cards read: `DayCalls.forCards` is the one place that
+says which card needs which request (`docs/ux-home.md` §4.1). `PeriodCalls` does the same for a week or month: the period's own
 parts (daily summaries, sleep, HRV, activities, maxmet, weigh-ins with the weigh-in before the period), loaded for
 the shown period and its comparison period, plus the 28-day baseline and the fitness age at the period's end; Week,
 Month and prefetch load each one on its own (§3 "Per-card loading").
@@ -468,7 +470,7 @@ Planned structural changes are tracked as GitHub issues.
   switches threads takes a `CoroutineDispatcher`; `AppContainer.dispatchers` (`AppDispatchers`: `io`, `compute`) passes
   the real ones, tests pass a test dispatcher.
 - **Today** (`feature/today`): `TodayViewModel` launches each part of the day (`TodayRequests` over `DayCalls`,
-  with the 28-day context for baselines, weekly intensity minutes and insights) on its own and merges each arrival
+  with the two requests of the 28-day context for baselines, weekly intensity minutes and insights) on its own and merges each arrival
   into one `TodayParts` per day in memory (a failure keeps the cached value; a cache peek only fills gaps); a
   conflated builder turns them into `Section`s (Loading → the card's own skeleton / Hidden / Failed → inline Retry /
   Shown) with `TodayModelBuilder` (pure) on the compute dispatcher. A card loads until every part it reads has
@@ -476,7 +478,12 @@ Planned structural changes are tracked as GitHub issues.
   without watch data the hero waits for those parts too, so its calories caption never changes after it appears. A card
   that failed with nothing cached is retried by the next automatic refresh. `TodayInsights` applies `docs/health.md` §4.
   The VO2max of the day is one of the parts, for the row of a new estimate alone: nothing waits for it, and its failure is
-  not reported (`TodayParts.SILENT`).
+  not reported (`TodayParts.SILENT`). The order of the cards and the hidden ones are a setting (`TodayArrangement`, a flow of
+  `AppPreferences`): no request goes out before it is read, and only the parts of shown cards are asked for, waited for and count for
+  the age of the data (`TodayParts.wanted`). A card that is shown again takes what is saved at once and asks for the rest when Today
+  is seen again.
+- **Arrange Today** (`feature/arrange`): one list over the same setting, each change stored at once. `RowDrag` holds the order while
+  a finger has a row, drawn where the finger is; the list does not follow its first row when that moves (`requestScrollToItem`).
 - **Me** (`feature/me`): `MeViewModel` launches each request of `MeRequests` (over `MeLoader`, `DayCalls` and `Vo2Blocks`)
   on its own and merges each arrival into one `MeParts`; `MeModelBuilder` (pure) builds the cards on the compute
   dispatcher. The cache answers first, a failure keeps the value, and a part that failed is asked again by the next
@@ -602,7 +609,7 @@ the prefetch/caching policy has a unit test. The `pr-review` skill checks this
 
 | Focus (what the user looks at) | Prefetch, in this order | Requests per item (cache misses only) |
 |---|---|---|
-| Day `D` (Today pager) | `D−1`, `D+1`, `D−2`, `D+2`, `D−3`, `D+3` — nearest first, the past before the future at equal distance, **never after today** | the parts of `DayCalls`: summary, sleep, HRV, HR, Body Battery, activities, VO2max (≤ 7), plus the 28-day context (daily + sleep summaries, shared buckets, usually cached) |
+| Day `D` (Today pager) | `D−1`, `D+1`, `D−2`, `D+2`, `D−3`, `D+3` — nearest first, the past before the future at equal distance, **never after today** | the parts of `DayCalls` that the shown cards of Today read (`PrefetchFocus.Day.calls`), at most all: summary, sleep, HRV, HR, Body Battery, activities, VO2max (≤ 7), plus the 28-day context (daily + sleep summaries, shared buckets, usually cached) |
 | Day `D`, after the days: **warm-up** | the current ISO week, the previous week, the current month, the previous month (each with its comparison period), so Trends opens from the cache in both lengths and one swipe back is ready | per period: the `PeriodCalls` parts of the period and its previous period + the 28-day baseline; most 28-day buckets are shared, so a few requests each, and settled periods only once |
 | Week `W` / Month `M` (Trends) | `W−1` (+ its comparison `W−2`), then `W+1` (if it has started), then the month a tap on "Month" opens (+ its comparison month); months alike, with their week last. Which one that is: `docs/ux-period-navigation.md` §7 | as for the warm-up; a month spans 2 buckets per endpoint |
 | Day `D` of a metric detail (`MetricDay`) | `D−1`, `D+1` — the past first, **never after today**; no warm-up | one: the request the page needs beyond its history (`MetricDetailViewModel.dayCall`): the Day card's (HR, HRV, Body Battery, the summary for stress, sleep) or the fitness age of the day; none for metrics drawn from their history alone. The history chunks are loaded by the screen and shared by the neighbouring days; their missing chunks are read from the cache only |
