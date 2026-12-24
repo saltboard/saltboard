@@ -120,19 +120,17 @@ class TrendsAggregationTest {
         assertEquals(2, s.steps.goalDays)
         assertEquals(1, s.steps.daysAtGoal)
         assertNull(s.steps.perDay[1])
-        assertEquals(100.0, s.steps.change!!.change.delta, eps)
+        // One day worn in both weeks does not speak for seven.
+        assertNull(s.steps.change)
         assertTrue(s.isComplete)
     }
 
     @Test
     fun weekRestingHrMeanChangeAndBaseline() {
-        val current =
-            snapshot(week, days = listOf(day("2026-11-23", rhr = 60), day("2026-11-24", rhr = 62)))
-        val previous =
-            snapshot(
-                prevWeek,
-                days = listOf(day("2026-11-16", rhr = 55), day("2026-11-17", rhr = 57)),
-            )
+        fun four(range: DateRange, first: Int, second: Int) = range.days().take(4)
+            .mapIndexed { i, date -> day("$date", rhr = if (i % 2 == 0) first else second) }
+        val current = snapshot(week, days = four(week, 60, 62))
+        val previous = snapshot(prevWeek, days = four(prevWeek, 55, 57))
         val baseline = (1..20).map { day(week.start.minusDays(it.toLong()).toString(), rhr = 56) }
         val s = summarize(
             TrendsPeriod.Week,
@@ -147,6 +145,7 @@ class TrendsAggregationTest {
         assertEquals(Direction.Up, s.restingHr.againstUsual)
         val row = s.changes!!.rows.single { it.kind == ComparedKind.RestingHr }
         assertEquals(5.0, row.change.delta, eps)
+        assertEquals(ComparedDays(week, worn = 4), row.days)
     }
 
     @Test
