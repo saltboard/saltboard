@@ -3,23 +3,8 @@
 
 package io.github.saltboard.core.ui.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.ButtonGroupDefaults
-import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalSystemIs24Hour
@@ -27,61 +12,33 @@ import io.github.saltboard.core.units.ClockFormat
 import java.time.LocalTime
 
 /**
- * Connected System | 12-hour | 24-hour toggle (M3E button group, like [UnitSystemToggle]) for the
- * "Time format" setting on Login and in Settings (docs/ux-units.md 6). Each button is a radio
- * button for TalkBack, read with an example time in that format ("12-hour, 1:05 PM"); "System"
- * names what the phone uses now.
+ * Connected System | 12-hour | 24-hour toggle ([ConnectedChoiceRow]) for the "Time format" setting
+ * on Login and in Settings (docs/ux-units.md 6). TalkBack reads each button with an example time in
+ * that format ("12-hour, 1:05 PM"); "System" names what the phone uses now. Where a label does not
+ * fit a third of the row, the buttons stand two in a row or under each other.
  */
 @Composable
-fun ClockFormatToggle(
-    selected: ClockFormat,
-    onSelect: (ClockFormat) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val haptics = LocalHapticFeedback.current
+fun ClockFormatToggle(selected: ClockFormat, onSelect: (ClockFormat) -> Unit) {
     val systemIs24Hour = LocalSystemIs24Hour.current
-    Row(
-        modifier.selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-    ) {
-        ClockFormat.entries.forEachIndexed { i, format ->
-            val checked = format == selected
-            val label = when (format) {
-                ClockFormat.System -> stringResource(R.string.clock_format_system)
+    ConnectedChoiceRow(
+        options = ClockFormat.entries,
+        selected = selected,
+        label = { it.label() },
+        onSelect = onSelect,
+        description = {
+            val example = Format.timeOfDay(EXAMPLE_TIME, it.is24Hour(systemIs24Hour))
+            stringResource(R.string.clock_format_option_a11y, it.label(), example)
+        },
+        maxLines = 1,
+        wraps = true,
+    )
+}
 
-                ClockFormat.TwelveHour -> stringResource(
-                    R.string.clock_format_12h,
-                    Format.digits(12),
-                )
-
-                ClockFormat.TwentyFourHour ->
-                    stringResource(R.string.clock_format_24h, Format.digits(24))
-            }
-            val example = Format.timeOfDay(EXAMPLE_TIME, format.is24Hour(systemIs24Hour))
-            val description = stringResource(R.string.clock_format_option_a11y, label, example)
-            ToggleButton(
-                checked = checked,
-                onCheckedChange = {
-                    if (!checked) {
-                        haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                        onSelect(format)
-                    }
-                },
-                shapes = saltboardConnectedButtonShapes(i, ClockFormat.entries.size),
-                modifier = Modifier.weight(1f).semantics {
-                    role = Role.RadioButton
-                    this.selected = checked
-                },
-            ) {
-                // On the label, not the button: TalkBack would read both.
-                Text(
-                    label,
-                    maxLines = 1,
-                    modifier = Modifier.clearAndSetSemantics { contentDescription = description },
-                )
-            }
-        }
-    }
+@Composable
+private fun ClockFormat.label(): String = when (this) {
+    ClockFormat.System -> stringResource(R.string.clock_format_system)
+    ClockFormat.TwelveHour -> stringResource(R.string.clock_format_12h, Format.digits(12))
+    ClockFormat.TwentyFourHour -> stringResource(R.string.clock_format_24h, Format.digits(24))
 }
 
 /** The time the TalkBack labels show as an example: 1:05 PM / 13:05. */

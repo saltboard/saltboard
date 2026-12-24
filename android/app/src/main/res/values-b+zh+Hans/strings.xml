@@ -62,7 +62,12 @@
     <string name="settings_profile_picture">显示我的 Garmin 个人资料照片</string>
     <string name="settings_profile_picture_hint">从 Garmin 指定的服务器（目前是 Amazon）加载照片，该服务器能看到你的 IP 地址和照片的地址。</string>
     <string name="settings_section_appearance">外观</string>
+    <string name="settings_color_style">颜色</string>
+    <string name="settings_color_style_hint">卡片和图表颜色的浓淡。分享的图片保持不变。</string>
+    <string name="color_style_calm">柔和</string>
+    <string name="color_style_vivid">鲜艳</string>
     <string name="settings_dynamic_color">使用壁纸颜色</string>
+    <string name="settings_dynamic_color_hint">页面、栏和按钮。卡片保留自己的颜色。</string>
     <string name="settings_translucent_bars">半透明栏（实验性）</string>
     <string name="settings_translucent_bars_hint">导航栏和顶部栏悬浮在内容上方，呈半透明模糊效果。开启省电模式或降低透明度时，透明感会减弱。</string>
     <string name="settings_smooth_corners">平滑圆角（实验性）</string>

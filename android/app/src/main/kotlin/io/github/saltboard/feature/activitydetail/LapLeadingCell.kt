@@ -16,7 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -33,6 +32,7 @@ import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import io.github.saltboard.core.ui.theme.discInk
 import io.github.saltboard.core.ui.theme.tabularNumbers
 
 /** The smallest number disc, and the room a long number keeps at its sides together. */
@@ -78,7 +78,7 @@ internal fun NumberDisc(number: Int, color: Color) {
     Text(
         Format.integer(number),
         style = discStyle(),
-        color = if (color.luminance() > 0.45f) Color.Black else Color.White,
+        color = discInk(color),
         maxLines = 1,
         softWrap = false,
         modifier = Modifier

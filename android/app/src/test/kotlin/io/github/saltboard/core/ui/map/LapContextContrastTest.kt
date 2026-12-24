@@ -20,8 +20,10 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.art.contrastRatio
 import io.github.saltboard.core.ui.art.relativeLuminance
+import io.github.saltboard.core.ui.theme.LookColors
 import io.github.saltboard.core.ui.theme.SaltboardDarkColors
 import io.github.saltboard.core.ui.theme.SaltboardLightColors
+import io.github.saltboard.data.model.ColorStyle
 import io.github.saltboard.data.model.GeoPoint
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -50,7 +52,11 @@ class LapContextContrastTest {
     @Config(qualifiers = "w411dp-h914dp-notnight-xxhdpi")
     fun theDimmedRouteStandsOutOnTheLightBasemap() = assertContrast(
         // The app's own colours, and Material's tone 50, which wallpaper colours use too.
-        schemes = listOf(SaltboardLightColors, lightColorScheme()),
+        schemes = listOf(
+            SaltboardLightColors,
+            LookColors.of(ColorStyle.Calm, dark = false).scheme,
+            lightColorScheme(),
+        ),
         basemap = mapOf(
             "land" to 0xF8F4F0,
             "park, over land" to 0xE2ECD4,

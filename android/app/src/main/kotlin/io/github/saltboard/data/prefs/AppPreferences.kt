@@ -13,9 +13,11 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import io.github.saltboard.core.units.ClockFormat
 import io.github.saltboard.core.units.UnitSystem
+import io.github.saltboard.data.model.ColorStyle
 import io.github.saltboard.data.model.TodayArrangement
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
@@ -66,6 +68,17 @@ class AppPreferences internal constructor(
     }
 
     /**
+     * "Colors": how strong the colours of cards and charts are (android/docs/design.md §2.1).
+     * [DEFAULT_COLOR_STYLE] until the person chooses; a stored choice is kept.
+     */
+    val colorStyle: Flow<ColorStyle> =
+        store.data.map { ColorStyle.fromKey(it[KEY_COLOR_STYLE]) ?: DEFAULT_COLOR_STYLE }
+
+    suspend fun setColorStyle(style: ColorStyle) {
+        store.edit { it[KEY_COLOR_STYLE] = style.key }
+    }
+
+    /**
      * "Use wallpaper colors" (dynamic color) for the page, bars and buttons. Off by default
      * ([DEFAULT_DYNAMIC_COLOR]); a stored choice is kept.
      */
@@ -98,6 +111,11 @@ class AppPreferences internal constructor(
     suspend fun setUseSmoothCorners(enabled: Boolean) {
         store.edit { it[KEY_SMOOTH_CORNERS] = enabled }
     }
+
+    /** Every setting of the look of all screens, first emitted when all of them are read. */
+    val look: Flow<LookSettings> =
+        combine(useDynamicColor, colorStyle, useTranslucentBars, useSmoothCorners, ::LookSettings)
+            .distinctUntilChanged()
 
     /**
      * "Surf art" (docs/ux-art.md §4): background scenes and the playful comparisons of
@@ -253,13 +271,15 @@ class AppPreferences internal constructor(
 
     internal companion object {
         /**
-         * Defaults of the look settings (#236), shared with the values the app shows before
-         * DataStore answers, so a cold start draws the default look from the first frame.
+         * Defaults of the look settings (#236), shared with the values Settings has before
+         * DataStore answers.
          */
+        val DEFAULT_COLOR_STYLE = ColorStyle.Calm
         const val DEFAULT_DYNAMIC_COLOR = false
         const val DEFAULT_TRANSLUCENT_BARS = false
         const val DEFAULT_SMOOTH_CORNERS = true
 
+        val KEY_COLOR_STYLE = stringPreferencesKey("color_style")
         val KEY_DYNAMIC_COLOR = booleanPreferencesKey("use_dynamic_color")
         val KEY_TRANSLUCENT_BARS = booleanPreferencesKey("use_translucent_bars")
         val KEY_SMOOTH_CORNERS = booleanPreferencesKey("use_smooth_corners")

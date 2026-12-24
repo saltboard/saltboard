@@ -96,7 +96,14 @@
     <string name="settings_profile_picture">Show my Garmin profile picture</string>
     <string name="settings_profile_picture_hint">Loads the picture from the server Garmin names for it (today Amazon\'s), which sees your IP address and the address of the picture.</string>
     <string name="settings_section_appearance">Appearance</string>
+    <!-- "Colors: Calm | Vivid": the two choices are adjectives for colors, not moods, and agree with the title. They
+         stand on two buttons side by side, so at most about 9 letters each. -->
+    <string name="settings_color_style">Colors</string>
+    <string name="settings_color_style_hint">How strong the colors of cards and charts are. Shared images stay the same.</string>
+    <string name="color_style_calm">Calm</string>
+    <string name="color_style_vivid">Vivid</string>
     <string name="settings_dynamic_color">Use wallpaper colors</string>
+    <string name="settings_dynamic_color_hint">Page, bars and buttons. Cards keep their own colors.</string>
     <string name="settings_translucent_bars">Translucent bars (experimental)</string>
     <string name="settings_translucent_bars_hint">Navigation and top bars float above the content, translucent and blurred. Less see-through while Battery Saver or reduced transparency is on.</string>
     <string name="settings_smooth_corners">Smooth corners (experimental)</string>

@@ -40,7 +40,7 @@ import kotlinx.coroutines.SupervisorJob
  * remembered choices by those of [share]. Everything else (caches, prefetch, FIT extras, session) is
  * the app's own.
  */
-class QaContainer(
+open class QaContainer(
     context: Context,
     override val repository: GarminRepository,
     systemLocale: Locale,

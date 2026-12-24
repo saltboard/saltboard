@@ -52,6 +52,8 @@ repository root, except `app/…` and `gradle/…`, which are inside this folder
   (`android/docs/design.md` §1, §2.1, §4.1).
 - Colours from `MaterialTheme.colorScheme` / `SaltboardTheme.colors`, spacing from `SaltboardSpacing`, charts only through
   `core/ui/chart`, maps only through `core/ui/map`. Light and dark, dynamic colour on and off.
+  The colour styles Calm and Vivid differ only in the bundle the theme picks (`LookColors`): never ask which one is on,
+  add a token (`android/docs/design.md` §2.1).
 - MapLibre is called only behind the map engine (`LocalMapEngine` / `AppContainer.mapEngine`): a screen draws
   `TrackMap`, never a `MapView`, snapshotter or `MapLibreSetup.ensure` of its own. The JVM renders and tests
   draw the stand-in, since MapLibre's native library does not load there; `ArchitectureRulesTest` lists the

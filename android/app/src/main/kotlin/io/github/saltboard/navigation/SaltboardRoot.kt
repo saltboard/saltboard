@@ -3,10 +3,13 @@
 
 package io.github.saltboard.navigation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.core.ui.LocalAppClock
@@ -22,7 +25,6 @@ import io.github.saltboard.core.ui.theme.CornerStyle
 import io.github.saltboard.core.ui.theme.SaltboardLook
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.units.ClockFormat
-import io.github.saltboard.data.prefs.AppPreferences
 import io.github.saltboard.di.AppContainer
 import io.github.saltboard.di.LocalAppContainer
 import io.github.saltboard.feature.update.UpdateGate
@@ -37,17 +39,13 @@ import io.github.saltboard.feature.update.UpdateGate
  */
 @Composable
 fun SaltboardRoot(container: AppContainer, launchRoute: Any? = null) {
-    // The look settings: their defaults until DataStore answers, so a cold start with nothing
-    // stored draws the default look from the first frame.
-    val dynamicColor by container.preferences.useDynamicColor.collectAsStateWithLifecycle(
-        initialValue = AppPreferences.DEFAULT_DYNAMIC_COLOR,
-    )
-    val translucentBars by container.preferences.useTranslucentBars.collectAsStateWithLifecycle(
-        initialValue = AppPreferences.DEFAULT_TRANSLUCENT_BARS,
-    )
-    val smoothCorners by container.preferences.useSmoothCorners.collectAsStateWithLifecycle(
-        initialValue = AppPreferences.DEFAULT_SMOOTH_CORNERS,
-    )
+    // Until the look settings are read (a few ms, and the same store holds the tab the app opens
+    // on) the window background shows, so no frame has a look the person has not chosen.
+    val look = container.look.collectAsStateWithLifecycle().value
+    if (look == null) {
+        Box(Modifier.fillMaxSize())
+        return
+    }
     val surfArt by container.preferences.surfArt.collectAsStateWithLifecycle(
         initialValue = true,
     )
@@ -77,9 +75,10 @@ fun SaltboardRoot(container: AppContainer, launchRoute: Any? = null) {
         LocalProfilePicture provides remember(picture) { picture?.asImageBitmap() },
     ) {
         SaltboardTheme(
-            dynamicColor = dynamicColor,
-            look = if (translucentBars) SaltboardLook.TranslucentBars else SaltboardLook.Expressive,
-            corners = if (smoothCorners) CornerStyle.Smooth else CornerStyle.Circular,
+            dynamicColor = look.dynamicColor,
+            colorStyle = look.colorStyle,
+            look = if (look.translucentBars) SaltboardLook.TranslucentBars else SaltboardLook.Expressive,
+            corners = if (look.smoothCorners) CornerStyle.Smooth else CornerStyle.Circular,
         ) {
             // Force update (ADR 0011): blocks the app below the published minimum version.
             UpdateGate(container.updates) { SaltboardApp(container, launchRoute) }

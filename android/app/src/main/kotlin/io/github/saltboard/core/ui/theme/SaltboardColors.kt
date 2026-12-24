@@ -17,6 +17,9 @@ import io.github.saltboard.core.metric.ActivityGroup
  * `secondary`/`tertiary` roles, so data never turns grey in dark mode or with a low-chroma wallpaper
  * (design.md §12). Steps is the brand teal and doubles as the chart accent
  * (today's / selected bar). Contrast and CVD checks: design.md 2.1.
+ *
+ * The values here are those of ColorStyle.Vivid and, in both styles, of the share image; those of
+ * ColorStyle.Calm are in CalmColors.kt.
  */
 @Immutable
 data class SaltboardColors(

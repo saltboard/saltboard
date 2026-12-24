@@ -70,7 +70,12 @@
     <string name="settings_profile_picture">Afficher ma photo de profil Garmin</string>
     <string name="settings_profile_picture_hint">Charge la photo depuis le serveur indiqué par Garmin (actuellement celui d’Amazon), qui voit votre adresse IP et l’adresse de la photo.</string>
     <string name="settings_section_appearance">Apparence</string>
+    <string name="settings_color_style">Couleurs</string>
+    <string name="settings_color_style_hint">Intensité des couleurs des cartes et des graphiques. Les images partagées ne changent pas.</string>
+    <string name="color_style_calm">Douces</string>
+    <string name="color_style_vivid">Vives</string>
     <string name="settings_dynamic_color">Couleurs du fond d’écran</string>
+    <string name="settings_dynamic_color_hint">Page, barres et boutons. Les cartes gardent leurs propres couleurs.</string>
     <string name="settings_translucent_bars">Barres translucides (expérimental)</string>
     <string name="settings_translucent_bars_hint">La barre de navigation et les barres du haut flottent au-dessus du contenu, translucides et floutées. Moins transparentes quand l’économiseur de batterie ou la transparence réduite est activé.</string>
     <string name="settings_smooth_corners">Coins adoucis (expérimental)</string>

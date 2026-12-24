@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import io.github.saltboard.core.units.ClockFormat
 import io.github.saltboard.core.units.UnitSystem
+import io.github.saltboard.data.model.ColorStyle
 import io.github.saltboard.data.model.TodayArrangement
 import io.github.saltboard.data.model.TodayCard
 import io.github.saltboard.data.prefs.AppPreferences
@@ -83,6 +84,7 @@ class QaAppSettings private constructor(val values: Map<PreferenceSchema.Entry, 
         val KNOWN_VALUES: Map<String, List<String>> = mapOf(
             "units" to UnitSystem.entries.map { it.key },
             "clock_format" to ClockFormat.entries.map { it.key },
+            "color_style" to ColorStyle.entries.map { it.key },
             "last_tab" to TopLevelDestination.entries.map { it.name },
             "trends_length" to TrendsPeriod.entries.map { it.name },
         )

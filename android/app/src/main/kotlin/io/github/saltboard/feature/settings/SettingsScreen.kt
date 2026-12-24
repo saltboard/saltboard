@@ -57,9 +57,7 @@ import io.github.saltboard.core.ui.art.LocalSurfArt
 import io.github.saltboard.core.ui.art.SurfScene
 import io.github.saltboard.core.ui.art.SurfSceneVariant
 import io.github.saltboard.core.ui.art.bleedHorizontally
-import io.github.saltboard.core.ui.components.ClockFormatToggle
 import io.github.saltboard.core.ui.components.SaltboardTopAppBar
-import io.github.saltboard.core.ui.components.UnitSystemToggle
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.openGarminConnectApp
 import io.github.saltboard.core.ui.openInBrowser
@@ -156,32 +154,13 @@ fun SettingsScreen(
                 // Applied at once on every screen (LocalUnitSystem), no restart (docs/ux-units.md 3).
                 SectionTitle(stringResource(R.string.units_title))
                 SegmentedGroup {
-                    SegmentedListItem(
-                        shapes = ListItemDefaults.segmentedShapes(0, 2),
-                        supportingContent = {
-                            Column(verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s)) {
-                                Text(stringResource(R.string.settings_units_hint))
-                                UnitSystemToggle(
-                                    state.unitSystem,
-                                    viewModel::setUnitSystem,
-                                    Modifier.fillMaxWidth(),
-                                )
-                            }
-                        },
-                    ) { Text(stringResource(R.string.settings_units_item)) }
-                    SegmentedListItem(
-                        shapes = ListItemDefaults.segmentedShapes(1, 2),
-                        supportingContent = {
-                            Column(verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s)) {
-                                Text(stringResource(R.string.settings_clock_format_hint))
-                                ClockFormatToggle(
-                                    state.clockFormat,
-                                    viewModel::setClockFormat,
-                                    Modifier.fillMaxWidth(),
-                                )
-                            }
-                        },
-                    ) { Text(stringResource(R.string.settings_clock_format_item)) }
+                    UnitsRow(state.unitSystem, viewModel::setUnitSystem, index = 0, count = 2)
+                    ClockFormatRow(
+                        state.clockFormat,
+                        viewModel::setClockFormat,
+                        index = 1,
+                        count = 2,
+                    )
                 }
 
                 // The app language (docs/ux-i18n.md 1.1), the AI note and the link to report a
@@ -207,28 +186,28 @@ fun SettingsScreen(
                 )
 
                 SectionTitle(stringResource(R.string.settings_section_appearance))
-                val appearanceItems = if (surfArt) 7 else 6
+                val appearanceItems = if (surfArt) 8 else 7
                 SegmentedGroup {
-                    // The whole row toggles, and TalkBack reads label + state as one switch.
-                    SegmentedListItem(
+                    ColorStyleRow(
+                        state.colorStyle,
+                        viewModel::setColorStyle,
+                        index = 0,
+                        count = appearanceItems,
+                    )
+                    SwitchRow(
+                        title = R.string.settings_dynamic_color,
+                        hint = R.string.settings_dynamic_color_hint,
                         checked = state.useDynamicColor,
-                        onCheckedChange = { checked ->
-                            haptics.performHapticFeedback(
-                                if (checked) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff,
-                            )
-                            viewModel.setUseDynamicColor(checked)
-                        },
-                        shapes = ListItemDefaults.segmentedShapes(0, appearanceItems),
-                        trailingContent = {
-                            Switch(checked = state.useDynamicColor, onCheckedChange = null)
-                        },
-                    ) { Text(stringResource(R.string.settings_dynamic_color)) }
+                        onCheckedChange = viewModel::setUseDynamicColor,
+                        index = 1,
+                        count = appearanceItems,
+                    )
                     SwitchRow(
                         title = R.string.settings_translucent_bars,
                         hint = R.string.settings_translucent_bars_hint,
                         checked = state.useTranslucentBars,
                         onCheckedChange = viewModel::setUseTranslucentBars,
-                        index = 1,
+                        index = 2,
                         count = appearanceItems,
                     )
                     SwitchRow(
@@ -236,7 +215,7 @@ fun SettingsScreen(
                         hint = R.string.settings_smooth_corners_hint,
                         checked = state.useSmoothCorners,
                         onCheckedChange = viewModel::setUseSmoothCorners,
-                        index = 2,
+                        index = 3,
                         count = appearanceItems,
                     )
                     // Background scenes and playful comparisons (docs/ux-art.md §4); the numbers always stay.
@@ -248,7 +227,7 @@ fun SettingsScreen(
                             )
                             viewModel.setSurfArt(checked)
                         },
-                        shapes = ListItemDefaults.segmentedShapes(3, appearanceItems),
+                        shapes = ListItemDefaults.segmentedShapes(4, appearanceItems),
                         supportingContent = {
                             Text(stringResource(R.string.settings_surf_art_hint))
                         },
@@ -267,7 +246,7 @@ fun SettingsScreen(
                                 haptics.performHapticFeedback(feedback)
                                 viewModel.setSurfMode(checked)
                             },
-                            shapes = ListItemDefaults.segmentedShapes(4, appearanceItems),
+                            shapes = ListItemDefaults.segmentedShapes(5, appearanceItems),
                             supportingContent = {
                                 Text(stringResource(R.string.settings_surf_mode_hint))
                             },

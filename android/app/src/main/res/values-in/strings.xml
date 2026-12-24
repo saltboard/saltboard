@@ -70,7 +70,12 @@
     <string name="settings_profile_picture">Tampilkan foto profil Garmin saya</string>
     <string name="settings_profile_picture_hint">Memuat foto dari server yang ditentukan Garmin (saat ini milik Amazon), yang dapat melihat alamat IP Anda dan alamat fotonya.</string>
     <string name="settings_section_appearance">Tampilan</string>
+    <string name="settings_color_style">Warna</string>
+    <string name="settings_color_style_hint">Seberapa kuat warna kartu dan grafik. Gambar yang dibagikan tidak berubah.</string>
+    <string name="color_style_calm">Lembut</string>
+    <string name="color_style_vivid">Cerah</string>
     <string name="settings_dynamic_color">Gunakan warna wallpaper</string>
+    <string name="settings_dynamic_color_hint">Halaman, bilah, dan tombol. Kartu tetap memakai warnanya sendiri.</string>
     <string name="settings_translucent_bars">Bilah semi-transparan (eksperimental)</string>
     <string name="settings_translucent_bars_hint">Bilah navigasi dan bilah atas mengambang di atas konten, semi-transparan dan buram. Kurang tembus pandang saat Penghemat Baterai atau pengurangan transparansi aktif.</string>
     <string name="settings_smooth_corners">Sudut halus (eksperimental)</string>

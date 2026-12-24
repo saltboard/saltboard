@@ -2,5 +2,5 @@
 <!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <resources>
-    <color name="saltboard_window_background">#F7FAF9</color>
+    <color name="saltboard_window_background">#F0F3F2</color>
 </resources>

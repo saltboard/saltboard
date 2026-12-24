@@ -56,6 +56,7 @@ import io.github.saltboard.core.ui.components.saltboardShape
 import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.theme.CardTone
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -82,8 +83,8 @@ data class CalendarDay(
  * A month from Monday to Sunday (docs/ux-period-navigation.md section 5). A day at the goal is a
  * filled shape with a light number, any other day a ring whose thick part is its share of the goal,
  * so the two differ in shape and weight and not by colour alone; a day without steps has only its
- * number. A dot marks an activity, a frame [today]. Every shape is drawn in the text colour of
- * [tone], far over 3:1 on it.
+ * number. A dot marks an activity, a frame [today]. It stands on the hero: a day at the goal has
+ * the colours of `DataTones.heroDay`, every other shape the text colour of [tone].
  *
  * Days up to [today] open [onOpenDay]; each is a TalkBack stop of its own, at least 48 dp high and
  * as wide as a seventh of the card. The weekday initials are not read: TalkBack would read them as
@@ -107,6 +108,8 @@ fun MonthCalendar(
         val side = minOf(cell - 2.dp, SHAPE_SIDE * currentFontScale().coerceAtLeast(1f))
         val height = maxOf(MIN_TARGET, side + SaltboardSpacing.xs)
         val style = numberStyle(side)
+        val data = SaltboardTheme.topics.data
+        val look = CellLook(side, goal, style, tone, data.heroDay, data.onHeroDay, today)
         Column {
             WeekdayHeader(tone)
             cells.chunked(DAYS_A_WEEK).forEach { week ->
@@ -118,7 +121,7 @@ fun MonthCalendar(
                         } else {
                             DayCell(
                                 day,
-                                CellLook(side, goal, style, tone, today),
+                                look,
                                 onOpenDay.takeIf { !day.date.isAfter(today) },
                                 box,
                             )
@@ -163,6 +166,9 @@ private data class CellLook(
     val goal: Shape,
     val number: TextStyle,
     val tone: CardTone,
+    /** The fill of a day at the goal, and its number and dot. */
+    val goalFill: Color,
+    val goalInk: Color,
     val today: LocalDate,
 )
 
@@ -180,7 +186,7 @@ private fun DayCell(
     val reached = day.share != null && day.share >= 1f
     val frame = MaterialTheme.shapes.small
     val ink = when {
-        reached -> tone.container
+        reached -> look.goalInk
         future -> tone.secondaryContent
         else -> tone.content
     }
@@ -205,7 +211,8 @@ private fun DayCell(
                     )
                 val outline = look.goal.createOutline(area.size, layoutDirection, this)
                 onDrawBehind {
-                    drawDay(day, area, outline, reached, tone.content)
+                    val fill = if (reached) look.goalFill else tone.content
+                    drawDay(day, area, outline, reached, fill)
                     if (day.dot) {
                         val y = area.bottom - side * DOT_FROM_BOTTOM
                         drawCircle(ink, DOT_RADIUS.toPx(), Offset(area.center.x, y))
@@ -261,10 +268,11 @@ private fun DrawScope.drawDay(
 /** What a mark of the calendar or the bars means, in the legend under them. */
 enum class PeriodMark { Goal, Share, Activity, GoalLine }
 
-/** [mark] with its [text], in the colours of [tone]. */
+/** [mark] with its [text], in the colours of [tone], the hero's, and of a day at the goal. */
 @Composable
 fun PeriodLegendItem(mark: PeriodMark, text: String, tone: CardTone) {
     val goal = saltboardShape(SaltboardShape.Sunny)
+    val goalFill = SaltboardTheme.topics.data.heroDay
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
@@ -277,7 +285,7 @@ fun PeriodLegendItem(mark: PeriodMark, text: String, tone: CardTone) {
                     area,
                     goal.createOutline(size, layoutDirection, this),
                     reached = mark == PeriodMark.Goal,
-                    tone.content,
+                    if (mark == PeriodMark.Goal) goalFill else tone.content,
                 )
 
                 PeriodMark.Activity -> drawCircle(tone.content)

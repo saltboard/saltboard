@@ -26,7 +26,9 @@
     <string name="settings_replace_key_hint">Remove a chave atual e abre o ecrã de início de sessão</string>
     <string name="settings_profile_picture">Mostrar a minha foto de perfil do Garmin</string>
     <string name="settings_profile_picture_hint">Carrega a foto a partir do servidor indicado pela Garmin (atualmente o da Amazon), que vê o seu endereço IP e o endereço da foto.</string>
+    <string name="settings_color_style_hint">Intensidade das cores dos cartões e gráficos. As imagens partilhadas não mudam.</string>
     <string name="settings_dynamic_color">Usar as cores da imagem de fundo</string>
+    <string name="settings_dynamic_color_hint">Página, barras e botões. Os cartões mantêm as suas próprias cores.</string>
     <string name="settings_translucent_bars_hint">A barra de navegação e as barras superiores flutuam sobre o conteúdo, translúcidas e desfocadas. Ficam menos transparentes quando a Poupança de bateria ou a redução de transparência estão ativas.</string>
     <string name="settings_show_weight_hint">Oculta as pesagens em todo o Saltboard. Os seus dados continuam no Garmin Connect.</string>
     <string name="settings_contact">Contacto e feedback</string>

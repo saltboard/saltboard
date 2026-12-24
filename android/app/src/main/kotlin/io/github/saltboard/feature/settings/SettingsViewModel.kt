@@ -9,6 +9,7 @@ import io.github.saltboard.core.units.ClockFormat
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.auth.SessionManager
 import io.github.saltboard.data.devlog.DeveloperOptions
+import io.github.saltboard.data.model.ColorStyle
 import io.github.saltboard.data.prefs.AppPreferences
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.ProfilePicture
@@ -27,6 +28,8 @@ import kotlinx.coroutines.launch
  * it from `LocalSurfArt`, like every other screen.
  */
 data class SettingsUiState(
+    /** "Colors": how strong the colours of cards and charts are. */
+    val colorStyle: ColorStyle = AppPreferences.DEFAULT_COLOR_STYLE,
     val useDynamicColor: Boolean = AppPreferences.DEFAULT_DYNAMIC_COLOR,
     val useTranslucentBars: Boolean = AppPreferences.DEFAULT_TRANSLUCENT_BARS,
     /** "Smooth corners (experimental)" (#42): continuous-curvature corners everywhere. */
@@ -66,12 +69,16 @@ class SettingsViewModel(
     /** The settings, combined from their flows into one state. */
     val state: StateFlow<SettingsUiState> = combine(
         combine(
-            preferences.useDynamicColor,
-            preferences.useTranslucentBars,
-            preferences.useSmoothCorners,
+            preferences.look,
             preferences.surfMode,
-        ) { dynamicColor, translucentBars, smoothCorners, surfMode ->
-            SettingsUiState(dynamicColor, translucentBars, smoothCorners, surfMode)
+        ) { look, surfMode ->
+            SettingsUiState(
+                colorStyle = look.colorStyle,
+                useDynamicColor = look.dynamicColor,
+                useTranslucentBars = look.translucentBars,
+                useSmoothCorners = look.smoothCorners,
+                surfMode = surfMode,
+            )
         },
         preferences.showWeight,
         preferences.unitSystem,
@@ -108,6 +115,10 @@ class SettingsViewModel(
     /** Stores [mode]; turning the check on checks right away (then at most once a day). */
     fun setUpdateCheckMode(mode: UpdateCheckMode) {
         updates?.setMode(mode)
+    }
+
+    fun setColorStyle(style: ColorStyle) {
+        viewModelScope.launch { preferences.setColorStyle(style) }
     }
 
     fun setUseDynamicColor(enabled: Boolean) {

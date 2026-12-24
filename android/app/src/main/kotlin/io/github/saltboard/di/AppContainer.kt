@@ -43,6 +43,7 @@ import io.github.saltboard.data.prefetch.Prefetcher
 import io.github.saltboard.data.prefetch.RepositoryPrefetchTarget
 import io.github.saltboard.data.prefs.AppPreferences
 import io.github.saltboard.data.prefs.DataStoreShareOptionsStore
+import io.github.saltboard.data.prefs.LookSettings
 import io.github.saltboard.data.prefs.ShareOptionsStore
 import io.github.saltboard.data.prefs.StoredVo2HistoryDepth
 import io.github.saltboard.data.prefs.Vo2HistoryDepth
@@ -62,7 +63,10 @@ import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
 
 /**
@@ -103,6 +107,14 @@ open class AppContainer(context: Context) {
     /** Default units from the phone's region, which a per-app language does not change. */
     open val preferences: AppPreferences by lazy {
         AppPreferences(appContext) { appLanguage.systemRegion() }
+    }
+
+    /**
+     * The look of every screen, null until the settings are read. Kept for the process, so an
+     * activity that is created again (a rotation) has it in its first frame.
+     */
+    open val look: StateFlow<LookSettings?> by lazy {
+        preferences.look.stateIn(appScope, SharingStarted.Eagerly, null)
     }
 
     open val credentials: CredentialStore by lazy { DataStoreCredentialStore(appContext) }

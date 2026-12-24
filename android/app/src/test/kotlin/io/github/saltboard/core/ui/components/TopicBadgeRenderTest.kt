@@ -14,7 +14,6 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import io.github.saltboard.core.ui.art.MetricGlyph
-import io.github.saltboard.core.ui.theme.SaltboardLightTopicColors
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.Topic
 import org.junit.Assert.assertEquals
@@ -39,15 +38,16 @@ class TopicBadgeRenderTest {
 
     @Test
     fun theEnergyBadgeIsALyingPill() {
+        var accent = Color.Unspecified
         compose.setContent {
             SaltboardTheme(darkTheme = false, dynamicColor = false) {
+                accent = SaltboardTheme.topics.of(Topic.Energy).accent
                 Box(Modifier.testTag(TAG).background(Color.White)) {
                     TopicBadge(Topic.Energy, MetricGlyph.Stress)
                 }
             }
         }
         val pixels = compose.onNodeWithTag(TAG).captureToImage().toPixelMap()
-        val accent = SaltboardLightTopicColors.of(Topic.Energy).accent
         val middle = pixels.width / 2
         // 28 dp wide and 21 dp tall: the sides touch the badge's edge, 3.5 dp stay free above.
         assertEquals(accent, pixels[EDGE, middle])

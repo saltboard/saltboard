@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextLayoutResult
@@ -30,6 +29,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.theme.discInk
 import io.github.saltboard.data.model.GeoPoint
 import kotlin.math.PI
 import kotlin.math.cos
@@ -139,15 +139,11 @@ private fun DrawScope.drawParts(
         val part = shown[i].first
         drawCircle(Color.White, radius = 11.dp.toPx(), center = center)
         drawCircle(part.color, radius = 9.dp.toPx(), center = center)
-        val ink = if (part.color.luminance() > LIGHT_LUMINANCE) Color.Black else Color.White
-        val text = number(part.index + 1, ink)
+        val text = number(part.index + 1, discInk(part.color))
         val half = Offset(text.size.width / 2f, text.size.height / 2f)
         drawText(text, topLeft = center - half)
     }
 }
-
-/** From this luminance on a part's colour takes a dark number ([numberMarkerBitmap]). */
-private const val LIGHT_LUMINANCE = 0.45f
 
 /** A polyline through [points]; null below two points. */
 private fun path(points: List<Offset>): Path? = points.takeIf { it.size >= 2 }?.let {

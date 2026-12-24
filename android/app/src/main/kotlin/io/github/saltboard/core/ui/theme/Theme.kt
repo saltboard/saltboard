@@ -13,14 +13,17 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.data.model.ColorStyle
 
 /**
  * App theme: Material 3 Expressive (expressive motion scheme, stable in material3 1.5.0), dynamic
  * color when [dynamicColor] is on (always available: minSdk 35), otherwise the app's own Lagoon
  * schemes. Explicit [saltboardShapes] and [SaltboardTypography]. Extended colors (trend, data series, activity)
  * via [LocalSaltboardColors] and topic colors via [LocalSaltboardTopicColors]; they never follow
- * dynamic color, so cards, rings and charts keep their colors and stay vivid in dark mode
- * (design.md §2.1, §12).
+ * dynamic color, so cards, rings and charts keep their colors (design.md §2.1, §12).
+ *
+ * [colorStyle] picks one bundle of all these colors ([LookColors]); with [dynamicColor] the page,
+ * bars and buttons follow the wallpaper in either style.
  *
  * This is the single theme entry point. [look] is the look of the bars (docs/translucent-bars.md),
  * published as [LocalSaltboardLook]; colors, shapes, type and motion are the same in both.
@@ -29,28 +32,25 @@ import io.github.saltboard.core.ui.Format
  * through [SaltboardCorners.follow] and [LocalSaltboardCorners] is provided, so every rounded
  * corner follows it. [CornerStyle.Circular] leaves the scale untouched.
  *
- * [look] and [corners] default to the app's defaults (standard bars, smooth corners), so previews
- * show what a fresh install shows.
+ * [colorStyle], [look] and [corners] default to the app's defaults (calm colors, standard bars,
+ * smooth corners), so previews show what a fresh install shows.
  */
 @Composable
 fun SaltboardTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean,
+    colorStyle: ColorStyle = ColorStyle.Calm,
     look: SaltboardLook = SaltboardLook.Expressive,
     corners: CornerStyle = CornerStyle.Smooth,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
+    val colors = LookColors.of(colorStyle, darkTheme)
     val colorScheme = when {
-        dynamicColor ->
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-
-        darkTheme -> SaltboardDarkColors
-
-        else -> SaltboardLightColors
+        !dynamicColor -> colors.scheme
+        darkTheme -> dynamicDarkColorScheme(context)
+        else -> dynamicLightColorScheme(context)
     }
-    val extended = if (darkTheme) SaltboardDarkExtendedColors else SaltboardLightExtendedColors
-    val topics = if (darkTheme) SaltboardDarkTopicColors else SaltboardLightTopicColors
 
     val displayCorner = rememberDisplayCornerRadius()
     val cornerSource = SaltboardCorners.of(corners)
@@ -59,8 +59,8 @@ fun SaltboardTheme(
     }
 
     CompositionLocalProvider(
-        LocalSaltboardColors provides extended,
-        LocalSaltboardTopicColors provides topics,
+        LocalSaltboardColors provides colors.extended,
+        LocalSaltboardTopicColors provides colors.topics,
         LocalPartColors provides if (darkTheme) PartColors.Dark else PartColors.Light,
         LocalSaltboardLook provides look,
         LocalSaltboardCorners provides cornerSource,
