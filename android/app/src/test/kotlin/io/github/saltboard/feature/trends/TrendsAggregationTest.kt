@@ -181,7 +181,8 @@ class TrendsAggregationTest {
     @Test
     fun monthIntensityIsMeanPerWeek() {
         val month = DateRange.month(d("2026-11-01")) // 30 days
-        val days = month.days().map { day(it.toString(), steps = 9_000.0, moderate = 30) } // 900 min total
+        // 900 minutes in all.
+        val days = month.days().map { day(it.toString(), steps = 9_000.0, moderate = 30) }
         val s = summarize(
             TrendsPeriod.Month,
             snapshot(month, days = days),

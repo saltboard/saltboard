@@ -21,9 +21,6 @@ class CountPluralsTest {
     private fun plural(id: Int, quantity: Int, vararg args: Any): String =
         RuntimeEnvironment.getApplication().resources.getQuantityString(id, quantity, *args)
 
-    private fun string(id: Int, vararg args: Any): String =
-        RuntimeEnvironment.getApplication().getString(id, *args)
-
     @Test
     fun daysAtGoalAgreeWithTheDaysThatCount() {
         assertEquals("0 of 1 day at goal", plural(R.plurals.trends_days_at_goal, 1, 0, 1))

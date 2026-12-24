@@ -66,7 +66,8 @@ fun levelTicks(values: List<Double>, minSpan: Int): List<Double>? {
 }
 
 private val NICE_MULTIPLIERS =
-    listOf(1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 15.0, 20.0, 25.0, 30.0, 40.0, 50.0, 60.0, 80.0, 100.0)
+    listOf(1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0) +
+        listOf(15.0, 20.0, 25.0, 30.0, 40.0, 50.0, 60.0, 80.0, 100.0)
 
 /** Axis label: `8`, `2.5`, `6k`, `12.5k`. */
 fun chartAxisNumber(value: Double): String =
