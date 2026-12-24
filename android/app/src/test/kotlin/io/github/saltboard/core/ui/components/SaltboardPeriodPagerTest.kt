@@ -81,8 +81,8 @@ class SaltboardPeriodPagerTest {
     /** The page the pager shows: the one whose start is at the pager's start. */
     private fun shownPage(pages: Int = PAGES): Int = (0 until pages).single { index ->
         compose.onAllNodesWithTag("page-$index").fetchSemanticsNodes().any { node ->
-            // A page the pager composes ahead of a swipe has no place yet.
-            node.boundsInRoot.width > 0f && abs(node.boundsInRoot.left) < 1f
+            // A page the pager composes ahead of a swipe is not placed yet.
+            node.layoutInfo.isPlaced && abs(node.boundsInRoot.left) < 1f
         }
     }
 
