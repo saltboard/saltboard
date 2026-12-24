@@ -26,7 +26,8 @@ data class Headline(val value: Double, val days: Int, val soFar: Boolean)
  * @property goal Garmin's step goal; null when the person has none.
  * @property daysAtGoal of [goalDays]: the completed days with steps, and today only once it has
  *   reached the goal ([todayAtGoal]): nothing can take it back, and until then it is not missed.
- * @property change the completed days against the same days of the period before.
+ * @property change the completed days against the same days of the period before, and the days it
+ *   counts ([changeDays]).
  * @property zeroDays Garmin has a record with exactly 0 steps: not a worn day, so it is left out of
  *   [perDay] and the average, but the chart marks it apart from a day without a record.
  */
@@ -40,6 +41,7 @@ data class StepsStats(
     val goalDays: Int,
     val todayAtGoal: Boolean,
     val change: ChangeRow?,
+    val changeDays: ComparedDays? = null,
     /** The comparison period is still loading: the change line keeps its place. */
     val changePending: Boolean = false,
     val zeroDays: List<Boolean> = emptyList(),
@@ -74,17 +76,12 @@ data class MeanSeries(
     val usualPending: Boolean = false,
 )
 
-/**
- * @property lastNights how many of the last seven nights up to today were short, when that rule
- *   speaks ([io.github.saltboard.core.metric.ShortNights]); only for the running period.
- */
 data class SleepStats(
     val durationPerNight: List<Double?>,
     val meanDurationSeconds: Double?,
     val meanScore: Double?,
     val shortNights: Int,
     val nights: Int,
-    val lastNights: Int? = null,
 ) {
     val hasData: Boolean get() = nights > 0
 }

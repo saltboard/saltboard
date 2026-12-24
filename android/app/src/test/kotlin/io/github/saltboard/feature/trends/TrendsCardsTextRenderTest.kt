@@ -23,6 +23,7 @@ import io.github.saltboard.core.stats.Change
 import io.github.saltboard.core.stats.Direction
 import io.github.saltboard.core.stats.Tone
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.data.repository.Part
 import io.github.saltboard.feature.trends.TrendsSamples.failing
 import io.github.saltboard.feature.trends.TrendsSamples.without
 import java.time.LocalDate
@@ -150,8 +151,9 @@ class TrendsCardsTextRenderTest {
     fun aMonthComparesItsAverageWeekAndSaysSo() {
         val month = summary(TrendsPeriod.Month)
         val change = Change(20.0, Direction.Up, Tone.Neutral, isPercent = true)
-        val row = ComparedRow(ComparedKind.Intensity, 180.0, 150.0, change, month.comparedDays!!)
-        show(TrendsCard.Compared, month.copy(changes = PeriodChanges(listOf(row), row.days)))
+        val days = ComparedDays(month.comparedDays!!)
+        val row = ComparedRow(ComparedKind.Intensity, 180.0, 150.0, change, days)
+        show(TrendsCard.Compared, month.copy(changes = PeriodChanges(listOf(row), days)))
         assertShown("a week, before ")
     }
 
@@ -168,6 +170,38 @@ class TrendsCardsTextRenderTest {
         show(TrendsCard.Compared, summary())
         assertShown("Compared with the week before")
         assertShown(", before ", times = summary().changes!!.rows.size)
+    }
+
+    /** The days that count are said, not only the first and the last of them. */
+    @Test
+    fun aComparisonWithGapsSaysHowManyDaysCount() {
+        val week = summary()
+        val days = ComparedDays(week.comparedDays!!, worn = 2)
+        show(TrendsCard.Steps, week.copy(steps = week.steps.copy(changeDays = days)))
+        assertShown("(2 of 3 days): ")
+    }
+
+    @Test
+    fun oneNightHasNoCountOfShortNights() {
+        show(TrendsCard.Sleep, summary(today = monday))
+        assertSpoken("Average per night")
+        assertShown("nights under", times = 0)
+    }
+
+    /** A new account: the card says it in words and is no higher than them. */
+    @Test
+    fun withoutAStepTheCardHasNoEmptyChart() {
+        val none = summary {
+            copy(
+                current = current.copy(
+                    days = Part.Loaded(emptyList()),
+                    activities = Part.Loaded(emptyList()),
+                ),
+            )
+        }
+        show(TrendsCard.Steps, none)
+        assertShown("no days yet")
+        compose.onAllNodes(hasContentDescription("Monday", substring = true)).assertCountEquals(0)
     }
 
     @Test

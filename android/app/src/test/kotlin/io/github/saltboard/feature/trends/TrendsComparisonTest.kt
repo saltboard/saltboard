@@ -102,7 +102,7 @@ class TrendsComparisonTest {
         assertTrue(s.steps.todayInTotal)
         assertEquals(1_000.0, s.steps.perDay[2]!!, eps)
         assertTrue(s.changes!!.rows.all { it.change.direction == Direction.Up })
-        assertEquals(DateRange(week.start, d("2026-11-24")), s.changes!!.days)
+        assertEquals(ComparedDays(DateRange(week.start, d("2026-11-24"))), s.changes!!.days)
     }
 
     /** Goal days are the completed days, and today once nothing can take the goal away. */
@@ -183,7 +183,7 @@ class TrendsComparisonTest {
     /** Three rows at most, those that moved most against their own threshold, in the card's order. */
     @Test
     fun theCardNamesTheThreeStrongestChanges() {
-        fun compared(now: Double, then: Double) = Compared(now, then, week)
+        fun compared(now: Double, then: Double) = Compared(now, then, ComparedDays(week))
         val changes = PeriodChanges.of(
             mapOf(
                 ComparedKind.Steps to compared(8_000.0, 10_000.0),
@@ -201,7 +201,40 @@ class TrendsComparisonTest {
         val quiet = PeriodChanges.of(mapOf(ComparedKind.Hrv to compared(50.0, 49.0)), week)!!
         assertTrue(quiet.rows.isEmpty())
         // Without a period before there is no card.
-        assertNull(PeriodChanges.of(mapOf(ComparedKind.Hrv to Compared(50.0, null, week)), week))
+        val alone = Compared(50.0, null, ComparedDays(week))
+        assertNull(PeriodChanges.of(mapOf(ComparedKind.Hrv to alone), week))
+    }
+
+    /** Only days worn in both weeks are compared, and only when they are at least half (#350). */
+    @Test
+    fun daysWithoutTheWatchAreLeftOutOfBothWeeks() {
+        val thursday = d("2026-11-26")
+        fun on(worn: Set<Int>, wornBefore: Set<Int>) = summarize(
+            TrendsPeriod.Week,
+            // Every day of this week is 20 % above the usual one; the Tuesday before was a race.
+            snapshot(week, worn.map { day(week.start.plusDays(it.toLong()), 1.2) }),
+            snapshot(
+                prevWeek,
+                prevWeek.days().mapIndexedNotNull { i, date ->
+                    if (i in wornBefore) day(date, if (i == 1) 3.0 else 1.0) else null
+                },
+            ),
+            null,
+            thursday,
+        )
+        // Monday alone does not speak for three days.
+        val monday = on(worn = setOf(0), wornBefore = setOf(0, 1, 2))
+        assertNull(monday.steps.change)
+        assertFalse(monday.steps.changePending)
+        assertNull(monday.changes)
+        assertNull(on(worn = setOf(0, 1, 2), wornBefore = setOf(1)).steps.change)
+        // Monday and Wednesday, without the Tuesday before that has no counterpart.
+        val two = on(worn = setOf(0, 2), wornBefore = setOf(0, 1, 2))
+        assertEquals(20.0, two.steps.change!!.change.delta, eps)
+        val named = ComparedDays(DateRange(week.start, wednesday), worn = 2)
+        assertEquals(named, two.steps.changeDays)
+        assertEquals(two.steps.changeDays, two.changes!!.days)
+        assertFalse(two.steps.changeDays!!.whole)
     }
 
     @Test
@@ -309,7 +342,7 @@ class TrendsComparisonTest {
         val withTonight = s(nights = 3)
         assertEquals(3_600.0, withTonight.row(ComparedKind.Sleep)!!.change.delta, eps)
         assertEquals(10.0, withTonight.row(ComparedKind.Hrv)!!.change.delta, eps)
-        assertEquals(3, withTonight.row(ComparedKind.Hrv)!!.days.dayCount)
+        assertEquals(3, withTonight.row(ComparedKind.Hrv)!!.days.range.dayCount)
         // Not synced yet, Mon–Tue: 9 h against 7.5 h, 60 ms against 45 ms.
         val waiting = s(nights = 2)
         assertEquals(5_400.0, waiting.row(ComparedKind.Sleep)!!.change.delta, eps)

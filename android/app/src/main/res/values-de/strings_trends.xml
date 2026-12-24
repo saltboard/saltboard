@@ -120,7 +120,7 @@
     <string name="trends_active_kcal">Aktive kcal</string>
     <string name="trends_active_minutes">aktive Minuten</string>
     <string name="trends_active_minutes_so_far">aktive Minuten bisher</string>
-    <string name="trends_average_score">Durchschnittliche Punktzahl %1$s</string>
+    <string name="trends_average_score">Ø Punktzahl %1$s</string>
     <string name="trends_sports">Sportarten</string>
     <string name="trends_compared_week">Verglichen mit der Woche davor</string>
     <string name="trends_compared_month">Verglichen mit dem Monat davor</string>

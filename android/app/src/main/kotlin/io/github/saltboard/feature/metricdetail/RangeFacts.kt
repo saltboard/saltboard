@@ -10,6 +10,7 @@ import io.github.saltboard.core.metric.HotSeason
 import io.github.saltboard.core.metric.HrvStatusMath
 import io.github.saltboard.core.metric.HrvStatusShare
 import io.github.saltboard.core.metric.MetricChange
+import io.github.saltboard.core.metric.ShortNights
 import io.github.saltboard.core.metric.SleepRegularity
 import io.github.saltboard.core.metric.UsualSleepTimes
 import io.github.saltboard.core.stats.Change
@@ -27,6 +28,8 @@ import java.time.LocalDate
  *   them; the intensity minutes as sums, everything else as averages.
  * @property nights [change] counts nights, the last one included.
  * @property score the average sleep score of the same nights.
+ * @property shortNights how many of the last seven nights were short, when that rule speaks
+ *   ([ShortNights], the sentence of Today).
  * @property usualTimes when the person usually sleeps, over the nights of the range.
  * @property hrvShare how often Garmin's latest HRV status held in the range.
  * @property hotSeason one side of [change] has many more hot-season days ([HotSeason]).
@@ -36,12 +39,14 @@ data class RangeFacts(
     val nights: Boolean,
     val change: ChangeRow? = null,
     val score: ScoreChange? = null,
+    val shortNights: Int? = null,
     val usualTimes: UsualSleepTimes? = null,
     val hrvShare: HrvStatusShare? = null,
     val hotSeason: Boolean = false,
 ) {
     val isEmpty: Boolean
-        get() = change == null && score == null && usualTimes == null && hrvShare == null
+        get() = change == null && score == null && shortNights == null && usualTimes == null &&
+            hrvShare == null
 
     companion object {
         /** The range itself and the days before it. */
@@ -86,6 +91,10 @@ data class RangeFacts(
                 } else {
                     null
                 },
+                shortNights = ShortNights.ofLastNights(
+                    DateRange.lastDays(date, ShortNights.NIGHTS).days()
+                        .mapNotNull { history.nights[it]?.sleepTimeSeconds },
+                ),
                 usualTimes = if (metric == DetailMetric.Sleep) {
                     SleepRegularity.usualTimes(
                         shown.mapNotNull { history.nights[it] },

@@ -49,7 +49,7 @@ class TrendsCardsFitTest(language: String) : TodayFitTest(language) {
                     ActivityTypeTotal(it, count = 12, seconds = 12 * 3_600.0 + 45 * 60)
                 },
             ),
-            sleep = summary.sleep.copy(meanDurationSeconds = 10.75 * 3_600, lastNights = 5),
+            sleep = summary.sleep.copy(meanDurationSeconds = 10.75 * 3_600),
         )
     }
 

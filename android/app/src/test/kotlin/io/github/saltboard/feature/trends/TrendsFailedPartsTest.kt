@@ -77,7 +77,6 @@ class TrendsFailedPartsTest {
         assertNotNull(s.steps.headline)
         assertNotNull(s.steps.change)
         assertFalse(s.sleep.hasData)
-        assertNull(s.sleep.lastNights)
         // The other metrics are still compared; the nights are not.
         assertTrue(s.changes!!.rows.isNotEmpty())
         assertTrue(s.changes!!.rows.none { it.kind == ComparedKind.Sleep })

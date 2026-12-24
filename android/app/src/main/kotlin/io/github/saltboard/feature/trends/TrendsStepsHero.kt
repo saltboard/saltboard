@@ -113,21 +113,33 @@ internal fun StepsHero(
                 }
                 text.total?.let { WholeWordsText(it, MaterialTheme.typography.bodyMedium) }
             }
-            val days = Modifier.padding(top = SaltboardSpacing.s)
-            when (summary.period) {
-                TrendsPeriod.Week -> WeekBars(summary, onOpenDay, days)
-
-                TrendsPeriod.Month -> MonthCalendar(
-                    days = calendarDays(summary),
-                    today = summary.today,
-                    tone = tone,
-                    onOpenDay = onOpenDay,
-                    modifier = days,
-                )
+            if (summary.hasDaysToShow) {
+                HeroDays(summary, onOpenDay)
             }
-            DaysLegend(summary, Modifier.padding(top = SaltboardSpacing.xs))
         }
     }
+}
+
+/** Without a step or an activity every day would be an empty mark, and the card says it in words. */
+private val TrendsSummary.hasDaysToShow: Boolean
+    get() = steps.headline != null || activities.activeDays.isNotEmpty()
+
+/** The days as bars or as a calendar, and what their marks mean. */
+@Composable
+private fun HeroDays(summary: TrendsSummary, onOpenDay: ((LocalDate) -> Unit)?) {
+    val days = Modifier.padding(top = SaltboardSpacing.s)
+    when (summary.period) {
+        TrendsPeriod.Week -> WeekBars(summary, onOpenDay, days)
+
+        TrendsPeriod.Month -> MonthCalendar(
+            days = calendarDays(summary),
+            today = summary.today,
+            tone = SaltboardTheme.topics.hero,
+            onOpenDay = onOpenDay,
+            modifier = days,
+        )
+    }
+    DaysLegend(summary, Modifier.padding(top = SaltboardSpacing.xs))
 }
 
 /**
@@ -151,15 +163,14 @@ private fun heroText(summary: TrendsSummary): HeroText {
     val steps = summary.steps
     val headline = steps.headline
         ?: return HeroText(null, null, null, sentence = emptyText(summary), total = null)
-    val days = summary.comparedDays
     return HeroText(
         number = Format.integer(headline.value),
         unit = stringResource(
             if (headline.soFar) R.string.trends_today_so_far else R.string.me_a_day,
         ),
         goal = daysAtGoalText(steps, summary.isComplete),
-        sentence = if (days != null && steps.change != null) {
-            comparisonSentence(steps.change.change, days, summary)
+        sentence = if (steps.changeDays != null && steps.change != null) {
+            comparisonSentence(steps.change.change, steps.changeDays, summary)
         } else {
             null
         },
@@ -190,7 +201,8 @@ private fun HeroNumber(number: String?, unit: String?) {
 private fun SentencePlaceholder(summary: TrendsSummary, style: TextStyle) {
     val days = summary.comparedDays ?: return
     val sample = Change(SAMPLE_PERCENT, Direction.Up, Tone.Neutral, isPercent = true)
-    WholeWordsText(comparisonSentence(sample, days, summary), style, color = Color.Transparent)
+    val sentence = comparisonSentence(sample, ComparedDays(days), summary)
+    WholeWordsText(sentence, style, color = Color.Transparent)
 }
 
 /**

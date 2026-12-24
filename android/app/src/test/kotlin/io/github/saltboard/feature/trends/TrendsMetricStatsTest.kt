@@ -58,16 +58,6 @@ class TrendsMetricStatsTest {
         assertEquals(6.5 * 3600, s.sleep.meanDurationSeconds!!, eps)
         assertEquals(215.0 / 3, s.sleep.meanScore!!, eps)
         assertNull(s.sleep.durationPerNight[4])
-        assertNull(s.sleep.lastNights)
-        // Read on the Friday itself, three of the last seven nights are short.
-        val friday = summarize(
-            TrendsPeriod.Week,
-            snapshot(week, sleep = nights),
-            snapshot(prevWeek),
-            null,
-            d("2026-11-27"),
-        )
-        assertEquals(3, friday.sleep.lastNights)
     }
 
     @Test

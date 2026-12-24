@@ -64,7 +64,7 @@ class TrendsTotalsAgreeTest {
         assertEquals(5_040.0, MetricChange.fullMinutes(seconds), EPS)
         val week = periods.first().second
         val row = PeriodChanges.of(
-            mapOf(ComparedKind.ActivityTime to Compared(seconds, 3_600.0, week)),
+            mapOf(ComparedKind.ActivityTime to Compared(seconds, 3_600.0, ComparedDays(week))),
             week,
         )!!.rows.single()
         assertEquals(Format.duration(seconds), Format.duration(row.recent))

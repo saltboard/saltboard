@@ -5,11 +5,9 @@ package io.github.saltboard.feature.trends
 
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.HrvStatusMath
-import io.github.saltboard.core.metric.ShortNights
 import io.github.saltboard.core.metric.UsualBand
 import io.github.saltboard.core.metric.WeighInAge
 import io.github.saltboard.core.stats.TrendMath
-import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.components.WeightModel
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.DailySleep
@@ -28,14 +26,12 @@ internal class NightsCompared(comparison: PeriodComparison, parts: TrendsParts) 
     val sleep: Map<LocalDate, DailySleep> =
         parts.current.sleep?.valueOrNull.orEmpty().nightsByDate()
 
-    /** Null while the period before is loading, and when it failed. */
-    val sleepBefore: Map<LocalDate, DailySleep>? =
-        parts.previous.sleep?.valueOrNull?.nightsByDate()
-
     val hrv: Map<LocalDate, HrvSummary> = parts.current.hrv?.valueOrNull.orEmpty().byDay()
 
     val sleepCompared: Compared =
-        comparison.nights(sleep, sleepBefore.orEmpty()) { it.durationOrNull() }
+        comparison.nights(sleep, parts.previous.sleep?.valueOrNull.orEmpty().nightsByDate()) {
+            it.durationOrNull()
+        }
 
     val hrvCompared: Compared =
         comparison.nights(hrv, parts.previous.hrv?.valueOrNull.orEmpty().byDay()) {
@@ -43,13 +39,11 @@ internal class NightsCompared(comparison: PeriodComparison, parts: TrendsParts) 
         }
 }
 
-/** Sleep of the shown period of [comparison]; [before] are the nights of the period before. */
+/** Sleep of the shown [days]. */
 fun TrendsAggregator.sleepStats(
-    comparison: PeriodComparison,
+    days: List<LocalDate>,
     nights: Map<LocalDate, DailySleep>,
-    before: Map<LocalDate, DailySleep>?,
 ): SleepStats {
-    val days = comparison.range.days()
     val duration = TrendMath.perDay(days, nights) { it.durationOrNull() }
     return SleepStats(
         durationPerNight = duration,
@@ -57,24 +51,7 @@ fun TrendsAggregator.sleepStats(
         meanScore = TrendMath.mean(TrendMath.perDay(days, nights) { it.score?.toDouble() }),
         shortNights = duration.count { it != null && it < TrendMath.SHORT_NIGHT_SECONDS },
         nights = duration.count { it != null },
-        lastNights = lastShortNights(comparison, nights, before),
     )
-}
-
-/**
- * The rule of several short nights on the last seven nights up to today, which can begin in the
- * period before; only for the running period, and unknown (null) while those are not there.
- */
-private fun lastShortNights(
-    comparison: PeriodComparison,
-    nights: Map<LocalDate, DailySleep>,
-    before: Map<LocalDate, DailySleep>?,
-): Int? {
-    if (comparison.today !in comparison.range) return null
-    val last = DateRange.lastDays(comparison.today, ShortNights.NIGHTS)
-    if (before == null && last.start.isBefore(comparison.range.start)) return null
-    val all = before.orEmpty() + nights
-    return ShortNights.ofLastNights(last.days().mapNotNull { all[it]?.sleepTimeSeconds })
 }
 
 /** The nights with data by the day they end on. */

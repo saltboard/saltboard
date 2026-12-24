@@ -45,6 +45,9 @@ Notes:
   - The running week compares its completed days with the same weekdays of the week before, the running month with the
     same first days of the month before (with all of it when it is shorter: on 31 March, 30 days against February's 28).
     On the first day of a week or month no day is completed, so nothing is compared.
+  - **Worn days only, the same in both:** a day without a value in one of the two periods is left out of both, so a Monday is
+    not compared with a whole week. At least half of the days must be left, otherwise nothing is compared. Days that are
+    left out are said: "Mon – Wed (2 of 3 days): 25% more than the week before" (`PeriodComparison`).
   - A past week or month compares whole with whole. The text always says "the week before" / "the month before", and in a
     running period it names the days that count ("Mon – Tue").
   - **Days at goal** count the completed days with steps, and today once it has reached the goal (`ux-trends.md` §2).
@@ -179,7 +182,7 @@ Do not show a reference range for HRV, SpO2, respiration, stress, Body Battery, 
 ## 4. Local insight rules
 
 Evaluate daily after sync. A rule speaks in the card it is about, never in a card of its own: on Today at most one per
-card (`ux-home.md` §5.10), on Trends R4 in the sleep card and R5 in the intensity tile (`ux-trends.md`). R6 is said by the tile's
+card (`ux-home.md` §5.10), on Trends R5 in the intensity tile (`ux-trends.md`). R4 also stands in the sleep detail. R6 is said by the tile's
 "123 of 150", on Trends and on Today; R11 is the change of VO2max on Me and in its detail. Severity: `info` (ℹ), `positive` (✓), `attention` (⚠, never red). Baseline = 28-day mean excluding today.
 
 | # | Condition | Message | Severity |
@@ -187,7 +190,7 @@ card (`ux-home.md` §5.10), on Trends R4 in the sleep card and R5 in the intensi
 | R1 | RHR ≥ baseline + 5 bpm **and** (HRV status ∈ {UNBALANCED, LOW, POOR} **or** last-night HRV < `balancedLow`) | "Your resting heart rate is up and HRV is below your usual. Your body may be under strain, so consider an easy day." | attention |
 | R2 | RHR ≥ baseline + 5 bpm for 3 days in a row (HRV not low) | "Your resting heart rate has been higher than usual for a few days. Too little rest, heat or a busy week can all play a part." | info |
 | R3 | Sleep < 6 h last night | "You slept under 6 hours. An earlier night could help you recover." | attention |
-| R4 | ≥ 3 of the last 7 nights < 7 h | "Last 7 nights: {n} under 7 hours", on Today and in the sleep card of the running week or month | info |
+| R4 | ≥ 3 of the last 7 nights < 7 h | "Last 7 nights: {n} under 7 hours", on Today and in the sleep detail (7D and 30D) | info |
 | R5 | Weekly intensity minutes ≥ 150 | "Goal met" in the intensity tile; month: "Goal of 150 met" when the average week reaches it | positive |
 | R6 | It is Thursday or later, the week is < 75 min, and 150 is still reachable | the tile's "{n} of 150" | info |
 | R7 | HRV status BALANCED and RHR ≤ baseline for 3+ days | "Your recovery signals look steady compared with your usual." | positive |

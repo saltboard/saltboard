@@ -166,15 +166,15 @@ private fun timeText(row: ComparedRow): RowText {
     )
 }
 
-/** "Mon–Tue 8,622, before 13,064"; a period that is over names no days. */
+/** "Mon–Tue 8,622, before 13,064"; a whole period that is over names no days. */
 @Composable
 private fun detailText(row: ComparedRow, summary: TrendsSummary, words: RowWords): String =
-    if (summary.isComplete) {
+    if (summary.isComplete && row.days.whole) {
         stringResource(R.string.trends_compared_values, words.recent, words.before)
     } else {
         stringResource(
             R.string.trends_compared_days,
-            daysText(row.days, summary.period),
+            comparedDaysText(row.days, summary.period),
             words.recent,
             words.before,
         )

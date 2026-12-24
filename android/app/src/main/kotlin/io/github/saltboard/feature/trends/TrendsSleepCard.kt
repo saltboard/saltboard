@@ -22,7 +22,6 @@ import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.MetricChange
-import io.github.saltboard.core.metric.ShortNights
 import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.GuideNumbers
@@ -52,8 +51,7 @@ import io.github.saltboard.core.ui.theme.metricNumber
 
 /**
  * The nights on the purple block (docs/ux-trends.md section 5): the average night with the average
- * score, how many were under seven hours, a line when the last seven nights had several short ones,
- * and a bar per night from zero with the seven-hour line. A night is over once the watch has sent
+ * score, how many were under seven hours, and a bar per night from zero with the seven-hour line. A night is over once the watch has sent
  * it, so the last one always counts.
  */
 @Composable
@@ -72,14 +70,13 @@ internal fun SleepCard(
     val score = sleep.meanScore?.let {
         stringResource(R.string.trends_average_score, Format.integer(it))
     }
-    val nights = nightLines(sleep)
+    val shortNights = shortNightsText(sleep)
     val open = LocalOpenMetric.current?.takeIf { clickable }
     val none = if (sleep.hasData) null else noNightsText(summary)
     val spoken = if (none == null) {
         spokenSentences(
             spokenParts(title, average, spokenDuration(seconds), score),
-            nights.short,
-            nights.last,
+            shortNights,
             spokenHighLow(summary.days, sleep.durationPerNight) { spokenDuration(it) },
         )
     } else {
@@ -108,35 +105,26 @@ internal fun SleepCard(
             )
             if (none == null) {
                 AverageNight(seconds, score)
-                StatusLine(nights.short)
-                nights.last?.let { StatusLine(it) }
+                shortNights?.let { StatusLine(it) }
                 NightBars(summary)
             }
         }
     }
 }
 
-/** "2 of 3 nights under 7 h", and "Last 7 nights: 3 under 7 hours" when that rule speaks. */
-private class NightLines(val short: String, val last: String?)
-
+/** "2 of 3 nights under 7 h"; null for a single night, which the average already says. */
 @Composable
-private fun nightLines(sleep: SleepStats) = NightLines(
-    short = pluralStringResource(
+private fun shortNightsText(sleep: SleepStats): String? = if (sleep.nights < 2) {
+    null
+} else {
+    pluralStringResource(
         R.plurals.trends_short_nights,
         sleep.shortNights,
         sleep.shortNights,
         sleep.nights,
         GuideNumbers.sleepHours(),
-    ),
-    last = sleep.lastNights?.let {
-        stringResource(
-            R.string.today_insight_r4,
-            Format.integer(ShortNights.NIGHTS),
-            Format.integer(it),
-            GuideNumbers.sleepHours(),
-        )
-    },
-)
+    )
+}
 
 /** "per night · no nights synced yet". */
 @Composable

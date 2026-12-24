@@ -50,16 +50,20 @@ week and month, swipe and pickers: `ux-period-navigation.md`; empty, loading and
   last one Garmin sent for the period. Without a step goal there is no line, no legend for it and no such count.
 - **The sentence** compares the completed days with the same days of the period before: "Mon – Tue: 34% less than the week
   before", "Dec 1 – 22: much like the month before". A period that is over is compared whole and names no days. Each case
-  is one string per language. A change under 10% is "much like". The percent is that of the two shown numbers.
+  is one string per language. With days that were not worn in one of the two periods it says how many count, "Mon – Wed
+  (2 of 3 days): …", and with fewer than half of them there is no sentence. A change under 10% is "much like". The percent is that of the two shown numbers.
 - **Total:** "Total 21,269, today included so far"; without the addition when today has no steps or the period is over.
-- **Week, bars** (`PeriodBars`): from zero; a value stands in its bar when it fits, else above it, else only the touch and
-  TalkBack have it; today is an outline, a day with 0 steps a tick at the ground, a day without a record a gap. The goal is a
-  dashed line, named in the legend. Every day up to today is a button that opens the day.
+- **Week, bars** (`PeriodBars`): from zero. Every bar has its value inside, or on top when the bar is too low, and the bars grow
+  for it down to a narrow gap; where the widest value does not fit (320 dp, large text) none has one, and the touch and TalkBack
+  say it. The goal line never crosses a value: the value moves under it, or the line stops for it. Today is
+  an outline, a day with 0 steps a tick at the ground, a day without a record a gap. The goal is a dashed line, named in the
+  legend. Every day up to today is a button that opens the day.
 - **Month, calendar** (`MonthCalendar`): a day at goal is a dark filled shape with a light number; another day has a ring
   whose thick part is its share of the goal; a dot marks an activity; today has a frame. So nothing is told by colour alone,
   and every shape has a contrast of at least 3:1 to the card (`TopicColorsTest`). Without a goal all rings are plain. A cell
   is 48 dp high and a seventh of the card wide. A month has its own four, five or six rows, and its loading card has the
   same, so nothing jumps when it arrives.
+- **No steps and no activity:** the card is as high as its words, without empty bars or an empty calendar.
 - **TalkBack:** the card is one stop (number, days at goal, sentence, total, days with an activity), then each day is one:
   "Wednesday 3 December, 8,412 steps, 84 percent of goal, activity". Days to come are silent.
 
@@ -101,8 +105,7 @@ week and month, swipe and pickers: `ux-period-navigation.md`; empty, loading and
 ## 5. Sleep
 
 The average night with the average score as a chip, "2 of 3 nights under 7 h", and a bar per night **from zero** with the
-line of 7 hours, named at its end. A night of exactly 7 h is not short. In the running period the rule R4 of `health.md` §4
-adds "Last 7 nights: 3 under 7 hours", the sentence of Today; its nights may begin in the period before. Tonight's sleep
+line of 7 hours, named at its end. A night of exactly 7 h is not short. With a single night the count is left out. Tonight's sleep
 counts as soon as the watch has sent it.
 
 ## 6. Recovery and weight

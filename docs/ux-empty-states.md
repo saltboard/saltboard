@@ -199,9 +199,9 @@ No full-screen "No data for this period". The period's cards keep their frames:
     "Go to this week" / "Go to this month" (the existing `currentLabel` action).
   - offline / failed / rate limited with no cache: the Today copy with "this week" / "this month".
   - new user: the Welcome variant.
-- **Steps:** `—` with "no days yet" (running) or "no readings this week"; the days stay: bars with their labels and the goal
-  line, or the whole calendar. Days with 0 steps are a tick at the ground, days without a record are gaps, days to come
-  have no bar, are not counted as missing and cannot be opened.
+- **Steps:** `—` with "no days yet" (running) or "no readings this week", as high as these words: no empty bars or calendar.
+  With an activity in the period the days stay. In a partly empty period days with 0 steps are a tick at the ground, days
+  without a record are gaps, days to come have no bar, are not counted as missing and cannot be opened.
 - **Tiles** (distance, calories, intensity, recovery): `—` + "no readings this week". The activity time shows `0 min` and
   "0 activities": no activity is a fact, not a missing reading.
 - **Sleep:** "per night · no nights synced yet" / "per night · no nights recorded".

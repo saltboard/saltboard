@@ -3,41 +3,56 @@
 
 package io.github.saltboard.core.ui.chart
 
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Where the bars of a week or month, their line and their values stand ([BarPlot]). */
 class PeriodBarsTest {
     private val eps = 0.01f
 
-    private fun plot(values: List<Double?>, line: Double? = null, rtl: Boolean = false) = BarPlot(
+    /** Slots of 100 px and bars from zero to 110; a text is 16 px high. */
+    private fun plot(
+        values: List<Double?>,
+        line: Double? = null,
+        rtl: Boolean = false,
+        textWidth: Float? = null,
+    ) = BarPlot(
         values,
         line,
-        PlotSpan(0f, 700f, rtl),
+        PlotSpan(0f, 100f * values.size, rtl),
         ground = 110f,
-        headroom = 10f,
         stub = 3f,
+        texts = ValueRoom(
+            sizes = values.map { value ->
+                textWidth?.takeIf { value != null }?.let { Size(it, 16f) }
+            },
+            pad = 3f,
+            side = 1f,
+            gap = 2f,
+        ),
     )
 
     @Test
-    fun barsStartAtZeroAndTheHighestReachesTheHeadroom() {
-        val plot = plot(listOf(10_000.0, 5_000.0, null, 1.0))
-        assertEquals(10f, plot.bar(0)!!.top, eps)
-        assertEquals(60f, plot.bar(1)!!.top, eps)
+    fun barsStartAtZeroAndTheHighestReachesTheTop() {
+        val plot = plot(listOf(11_000.0, 5_500.0, null, 1.0))
+        assertEquals(0f, plot.bar(0)!!.top, eps)
+        assertEquals(55f, plot.bar(1)!!.top, eps)
         assertNull(plot.bar(2))
         // One step is still seen.
         assertEquals(3f, plot.bar(3)!!.height, eps)
-        plot.bar(0)!!.let { assertEquals(110f, it.bottom, eps) }
+        assertEquals(110f, plot.bar(0)!!.bottom, eps)
     }
 
     @Test
     fun theGoalLineCountsForTheHeight() {
         val plot = plot(listOf(4_000.0), line = 8_000.0)
-        assertEquals(10f, plot.lineY!!, eps)
-        assertEquals(60f, plot.bar(0)!!.top, eps)
+        assertEquals(0f, plot.lineY!!, eps)
+        assertEquals(55f, plot.bar(0)!!.top, eps)
         assertNull(plot(listOf(4_000.0)).lineY)
         // Nothing to draw is no reason to fail.
         assertNull(plot(listOf(null, null)).bar(0))
@@ -50,32 +65,50 @@ class PeriodBarsTest {
         assertEquals(650f, plot(values, rtl = true).middle(0), eps)
     }
 
+    /** Every bar has its number, or none has: the highest day never stands without one alone. */
     @Test
-    fun aValueStandsOnItsBarElseAboveItElseNowhere() {
-        val bar = Size(40f, 80f)
-        assertEquals(BarText.Inside, BarText.placeOf(38f, 16f, bar, slot = 50f))
-        assertEquals(BarText.Above, BarText.placeOf(46f, 16f, bar, slot = 50f))
-        assertEquals(BarText.Above, BarText.placeOf(38f, 16f, Size(40f, 9f), slot = 50f))
-        assertEquals(BarText.None, BarText.placeOf(72f, 32f, bar, slot = 50f))
-        // A value above the highest bar still stands inside the chart.
-        val low = plot(listOf(10_000.0, 100.0))
-        assertEquals(true, low.textSpot(1, width = 60, height = 8, pad = 3f)!!.bottom <= 110f)
+    fun theNumbersStandOnAllBarsOrOnNone() {
+        val week = listOf(10_724.0, 6_523.0, 300.0, null)
+        val narrow = plot(week, textWidth = 70f)
+        assertTrue(narrow.showsValues)
+        assertEquals(76f, narrow.bar(0)!!.width, eps)
+        // The bars grow for them, down to a gap of 2 px.
+        val wide = plot(week, textWidth = 96f)
+        assertEquals(98f, wide.bar(0)!!.width, eps)
+        for (plot in listOf(narrow, wide)) (0..2).forEach { assertNotNull(plot.textSpot(it)) }
+        assertNull(wide.textSpot(3))
+        val tooWide = plot(week, textWidth = 97f)
+        assertFalse(tooWide.showsValues)
+        week.indices.forEach { assertNull(tooWide.textSpot(it)) }
+        assertEquals(76f, tooWide.bar(0)!!.width, eps)
     }
 
-    /** The goal line leaves out the value of a day just under it, which stands above its bar. */
     @Test
-    fun theLineNeverStrikesThroughAValue() {
-        // Bars of 76 px in slots of 100 px: the first passes the line, the second ends just under it.
-        val plot = plot(listOf(9_000.0, 7_500.0, null, null, null, null, null), line = 8_000.0)
+    fun aNumberStandsInItsBarOrOnTopOfALowOne() {
+        val plot = plot(listOf(11_000.0, 300.0), textWidth = 70f)
+        assertEquals(3f, plot.textSpot(0)!!.top, eps)
+        val low = plot.textSpot(1)!!
+        assertEquals(plot.bar(1)!!.top - 3f, low.bottom, eps)
+        assertTrue(low.top >= 0f)
+    }
+
+    /** The number of a day that has just reached the goal moves under the line. */
+    @Test
+    fun theLineNeverStrikesThroughANumber() {
+        val values = listOf(11_000.0, 8_300.0, 7_900.0, 8_000.0)
+        val plot = plot(values, line = 8_000.0, textWidth = 70f)
         val y = plot.lineY!!
-        assertEquals(true, plot.bar(0)!!.top < y && plot.bar(1)!!.top > y)
-        val value = Rect(102f, y - 4f, 198f, y + 4f)
-        val pieces = plot.linePieces(listOf(null, value))
-        assertEquals(listOf(null, 0, null, null), pieces.map { it.bar })
-        assertEquals(value.left, pieces[2].to, eps)
-        assertEquals(value.right, pieces[3].from, eps)
-        assertEquals(700f, pieces.last().to, eps)
-        // Without a value in its way the line is whole.
-        assertEquals(3, plot.linePieces(emptyList()).size)
+        for (i in values.indices) {
+            val spot = plot.textSpot(i)!!
+            assertFalse("day $i", y in spot.top..spot.bottom)
+            assertTrue(spot.bottom <= 110f)
+        }
+        assertEquals(y + 3f, plot.textSpot(1)!!.top, eps)
+        // A goal far under the highest day passes the number on top of a low bar: the line stops.
+        val low = plot(listOf(11_000.0, 300.0), line = 1_500.0, textWidth = 70f)
+        val spot = low.textSpot(1)!!
+        assertTrue(low.lineY!! in spot.top..spot.bottom)
+        assertTrue(low.linePieces().none { it.from < spot.right && it.to > spot.left })
+        assertEquals(200f, low.linePieces().last().to, eps)
     }
 }

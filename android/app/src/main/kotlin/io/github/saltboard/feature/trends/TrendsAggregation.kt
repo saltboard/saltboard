@@ -79,7 +79,7 @@ object TrendsAggregator {
             intensity = intensityStats(period, periodDays, cur),
             restingHr = meanSeries(periodDays, DetailMetric.HeartRate) { it.restingHrOrNull() },
             stress = meanSeries(periodDays, DetailMetric.Stress) { it.stressOrNull() },
-            sleep = sleepStats(comparison, nights.sleep, nights.sleepBefore),
+            sleep = sleepStats(days, nights.sleep),
             hrv = hrvStats(days, nights.hrv),
             bodyBattery = BodyBatteryStats(
                 meanSeries(periodDays, DetailMetric.BodyBattery) { it.bbHighOrNull() },
@@ -157,7 +157,7 @@ object TrendsAggregator {
     ): Compared? = when {
         period == TrendsPeriod.Month ->
             days.compared({ perWeekAverage(TrendMath.sum(it), it.size) }) { it.intensityOrNull() }
-                .takeIf { it.days != null && it.days.dayCount >= DAYS_A_WEEK }
+                .takeIf { it.days != null && it.days.range.dayCount >= DAYS_A_WEEK }
 
         isComplete -> days.compared(TrendMath::sum) { it.intensityOrNull() }
 
@@ -169,7 +169,7 @@ object TrendsAggregator {
         val shown = parts.current.activities?.valueOrNull ?: return null
         val before = parts.previous.activities?.valueOrNull ?: return null
         fun seconds(items: List<ActivityListItem>) = items.sumOf { it.duration ?: 0.0 }
-        return Compared(seconds(shown), seconds(before), range)
+        return Compared(seconds(shown), seconds(before), ComparedDays(range))
     }
 
     /** The shown period's parts that failed: their cards, the "partial data" note, the hint. */
@@ -212,6 +212,7 @@ object TrendsAggregator {
             goalDays = completed.size + if (todayAtGoal) 1 else 0,
             todayAtGoal = todayAtGoal,
             change = compared.change(DetailMetric.Steps),
+            changeDays = compared.days,
             changePending = compared.pending,
             zeroDays = days.map { records[it]?.movement?.steps?.value == 0.0 },
         )

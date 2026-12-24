@@ -49,6 +49,7 @@ each, without colour; a line that has too little data is left out. The day detai
 |---|---|---|
 | "last 7 days 8,622, before 13,064" with "−34%" | all with a history but VO2max, fitness age and weight | the last 7 or 30 full days (nights for sleep, HRV and the overnight charge, the last one included) against as many before them; at least half of both must have a value; intensity minutes as sums, all others as averages. Below the threshold (`health.md` §2) the two values stand without a difference |
 | "Average score 78" with "+6" | Sleep | the same nights; the difference from 5 points on |
+| "Last 7 nights: 3 under 7 hours" | Sleep | `health.md` §4, rule R4, for the seven nights up to the shown day; the sentence of Today |
 | "Balanced on 24 of 30 days" | HRV | `health.md` §2, HRV status share |
 | "Usually 23:20–07:05 · varies by about 40 min" | Sleep | `health.md` §2, sleep timing |
 | The hot-season note | Resting HR, sleep | `health.md` §2, hot-season note |

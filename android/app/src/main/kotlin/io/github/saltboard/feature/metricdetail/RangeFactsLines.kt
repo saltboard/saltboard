@@ -17,10 +17,12 @@ import androidx.compose.ui.semantics.contentDescription
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.ChangeRow
 import io.github.saltboard.core.metric.DetailMetric
+import io.github.saltboard.core.metric.ShortNights
 import io.github.saltboard.core.metric.UsualSleepTimes
 import io.github.saltboard.core.stats.Direction
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.GuideNumbers
 import io.github.saltboard.core.ui.components.BesideOrBelow
 import io.github.saltboard.core.ui.components.WholeWordsText
 import io.github.saltboard.core.ui.components.WidePart
@@ -57,6 +59,16 @@ internal fun RangeFactsLines(state: MetricDetailUiState, charge: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs)) {
         facts.change?.let { ChangeFact(facts, it) }
         facts.score?.let { ScoreFact(facts, it) }
+        facts.shortNights?.let {
+            Fact(
+                stringResource(
+                    R.string.today_insight_r4,
+                    Format.integer(ShortNights.NIGHTS),
+                    Format.integer(it),
+                    GuideNumbers.sleepHours(),
+                ),
+            )
+        }
         facts.hrvShare?.let { Fact(hrvStatusShareText(it)) }
         facts.usualTimes?.let { UsualTimesFact(it) }
         if (facts.hotSeason) {

@@ -44,6 +44,7 @@ internal object TrendsUsual {
                 change = compared?.let {
                     MetricChange.of(DetailMetric.Steps, STEPS, STEPS / 1.34)
                 },
+                changeDays = compared?.let { ComparedDays(it) },
             ),
             failed = FailedParts(emptyList()),
         )
@@ -77,7 +78,7 @@ internal object TrendsUsual {
             meanDurationSeconds = SLEEP_SECONDS,
             meanScore = SCORE,
             shortNights = 1,
-            nights = 3,
+            nights = if (summary.comparedDays == null) 1 else 3,
         ),
     )
 
@@ -98,7 +99,8 @@ internal object TrendsUsual {
     }
 
     /** Three rows, as the card has when much has changed. */
-    fun changes(summary: TrendsSummary): PeriodChanges? = summary.comparedDays?.let { days ->
+    fun changes(summary: TrendsSummary): PeriodChanges? = summary.comparedDays?.let { completed ->
+        val days = ComparedDays(completed)
         val change = Change(-12.0, Direction.Down, Tone.Neutral, isPercent = true)
         PeriodChanges(
             listOf(

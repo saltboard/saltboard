@@ -6,6 +6,7 @@ package io.github.saltboard.feature.metricdetail
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.stats.Direction
+import io.github.saltboard.data.model.DailySleep
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -161,5 +162,21 @@ class RangeFactsTest {
         assertNull(window(DetailMetric.Steps, DetailRange.D90))
         assertNull(window(DetailMetric.Weight, DetailRange.D30))
         assertNull(window(DetailMetric.Vo2Max, DetailRange.D30))
+    }
+
+    /** Rule R4, the sentence of Today, for the seven nights up to the shown day (#350). */
+    @Test
+    fun severalShortNightsAreNamed() {
+        fun nights(short: Int) = HistoryData(
+            nights = (0 until 7).associate { ago ->
+                val day = today.minusDays(ago.toLong())
+                day to DailySleep(sleepTimeSeconds = if (ago < short) 6 * 3_600 else 8 * 3_600)
+            },
+        )
+        assertEquals(3, facts(DetailMetric.Sleep, nights(short = 3))!!.shortNights)
+        assertNull(facts(DetailMetric.Sleep, nights(short = 2)))
+        // The nights of a later day do not count.
+        val before = facts(DetailMetric.Sleep, nights(short = 3), date = today.minusDays(1))
+        assertNull(before)
     }
 }

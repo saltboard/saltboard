@@ -65,6 +65,18 @@ internal fun daysText(days: DateRange, period: TrendsPeriod): String {
     )
 }
 
+/**
+ * [daysText] of a comparison, and how many of them count when some were not worn in one of the two
+ * periods: "Mon – Wed (2 of 3 days)".
+ */
+@Composable
+internal fun comparedDaysText(days: ComparedDays, period: TrendsPeriod): String {
+    val range = daysText(days.range, period)
+    if (days.whole) return range
+    val all = days.range.dayCount
+    return "$range (${pluralStringResource(R.plurals.trends_coverage_days, all, days.worn, all)})"
+}
+
 /** "34%" the way the language writes it, on one line. */
 @Composable
 private fun percentText(delta: Double): String = unbroken(
@@ -72,15 +84,19 @@ private fun percentText(delta: Double): String = unbroken(
 )
 
 /**
- * "Mon–Tue: 34% less than the week before": the [change] of [days], the completed days of the shown
- * period, against the same days of the period before. A period that is over is compared whole and
- * names no days. One whole sentence per case, so every language orders its words itself.
+ * "Mon–Tue: 34% less than the week before": the [change] of [days], completed days of the shown
+ * period, against the same days of the period before. A period that is over and was worn whole names
+ * no days. One whole sentence per case, so every language orders its words itself.
  */
 @Composable
-internal fun comparisonSentence(change: Change, days: DateRange, summary: TrendsSummary): String {
+internal fun comparisonSentence(
+    change: Change,
+    days: ComparedDays,
+    summary: TrendsSummary,
+): String {
     val week = summary.period == TrendsPeriod.Week
     val percent = percentText(change.delta)
-    if (summary.isComplete) {
+    if (summary.isComplete && days.whole) {
         return when (change.direction) {
             Direction.Same -> samePeriodSentence(days, summary)
 
@@ -95,7 +111,7 @@ internal fun comparisonSentence(change: Change, days: DateRange, summary: Trends
             )
         }
     }
-    val shown = daysText(days, summary.period)
+    val shown = comparedDaysText(days, summary.period)
     return when (change.direction) {
         Direction.Same -> samePeriodSentence(days, summary)
 
@@ -115,14 +131,14 @@ internal fun comparisonSentence(change: Change, days: DateRange, summary: Trends
 
 /** "Dec 1–22: much like the month before", or without the days once the period is over. */
 @Composable
-internal fun samePeriodSentence(days: DateRange, summary: TrendsSummary): String {
+internal fun samePeriodSentence(days: ComparedDays, summary: TrendsSummary): String {
     val week = summary.period == TrendsPeriod.Week
-    return if (summary.isComplete) {
+    return if (summary.isComplete && days.whole) {
         stringResource(if (week) R.string.trends_same_week else R.string.trends_same_month)
     } else {
         stringResource(
             if (week) R.string.trends_same_week_days else R.string.trends_same_month_days,
-            daysText(days, summary.period),
+            comparedDaysText(days, summary.period),
         )
     }
 }

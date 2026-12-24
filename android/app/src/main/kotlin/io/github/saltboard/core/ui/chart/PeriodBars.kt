@@ -22,13 +22,17 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.toSize
 import io.github.saltboard.core.ui.theme.RectRadii
 import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -55,7 +59,8 @@ data class PeriodBarLine(val value: Double, val label: String? = null)
  *
  * @property values null = no bar but a dot on the ground: a day without data, or still to come.
  * @property labels under the bars; null = none.
- * @property texts the value on its bar, where it fits ([BarText.placeOf]).
+ * @property texts the values: every bar has its own, or, where the widest does not fit, none has
+ *   ([BarPlot.showsValues]); the day itself then says it, by a touch and to TalkBack.
  * @property today drawn as an outline: the day is not over.
  * @property zeroes days that are known to be 0, a low stub instead of a dot.
  */
@@ -68,34 +73,12 @@ data class PeriodBarData(
     val zeroes: List<Boolean> = emptyList(),
 )
 
-/** Where the value of a bar is written. */
-enum class BarText {
-    Inside,
-    Above,
-
-    /** There is no room: the day itself says it, by a touch and to TalkBack. */
-    None,
-    ;
-
-    companion object {
-        /**
-         * Inside the bar if the text fits it, else above it if it fits the day's [slot]; the
-         * paddings are part of the text's size.
-         */
-        fun placeOf(textWidth: Float, textHeight: Float, bar: Size, slot: Float): BarText = when {
-            textWidth <= bar.width && textHeight <= bar.height -> Inside
-            textWidth <= slot -> Above
-            else -> None
-        }
-    }
-}
-
 /**
  * The days of a week or a month as bars from zero, oldest at the start, with a dashed [line]. It
  * takes no gestures and has no semantics: the card around it opens the days or the metric and says
  * the values in words.
  *
- * @param height of the bars with the values above them; the labels come under it.
+ * @param height of the highest bar; the labels come under it.
  */
 @Composable
 fun PeriodBars(
@@ -112,28 +95,13 @@ fun PeriodBars(
     val direction = LocalLayoutDirection.current
     // Texts are laid out once per content, not in every frame of a scroll or a swipe.
     val texts = remember(data, line, style, density, direction) {
-        val strong = style.copy(fontWeight = FontWeight.SemiBold)
-        fun measured(text: String?, style: TextStyle) = text?.let { measurer.measure(it, style) }
-        BarTexts(
-            labels = data.labels.mapIndexed { i, label ->
-                measured(label, if (i == data.today) strong else style)
-            },
-            values = data.texts.map { measured(it, strong) },
-            line = measured(line?.label, strong),
-        )
+        BarTexts.measure(data, line, style, measurer)
     }
     val labels = with(density) { texts.labelHeight.toDp() }
     Spacer(
         modifier.fillMaxWidth().height(height + LABEL_GAP + labels).drawWithCache {
-            val gutter = texts.line?.let { it.size.width + LINE_GAP.toPx() } ?: 0f
-            val plot = BarPlot(
-                values = data.values,
-                line = line?.value,
-                span = PlotSpan.of(size.width, gutter, layoutDirection == LayoutDirection.Rtl),
-                ground = height.toPx(),
-                headroom = texts.valueHeight + if (texts.valueHeight > 0) TEXT_GAP.toPx() else 0f,
-                stub = STUB.toPx(),
-            )
+            val rtl = layoutDirection == LayoutDirection.Rtl
+            val plot = plotOf(data, line, texts, height, spanOf(texts, size.width, rtl))
             onDrawBehind {
                 drawDays(plot, data, texts, colors, corners)
                 line?.let { drawLine(plot, data, texts, colors) }
@@ -143,33 +111,101 @@ fun PeriodBars(
 }
 
 /** The laid out texts of [PeriodBars]. */
-private class BarTexts(
+internal class BarTexts(
     val labels: List<TextLayoutResult?>,
     val values: List<TextLayoutResult?>,
     val line: TextLayoutResult?,
 ) {
     val labelHeight: Int = labels.maxOfOrNull { it?.size?.height ?: 0 } ?: 0
-    val valueHeight: Int = values.maxOfOrNull { it?.size?.height ?: 0 } ?: 0
+
+    companion object {
+        fun measure(
+            data: PeriodBarData,
+            line: PeriodBarLine?,
+            style: TextStyle,
+            measurer: TextMeasurer,
+        ): BarTexts {
+            val strong = style.copy(fontWeight = FontWeight.SemiBold)
+            // Close digits, so that five of them stand in a bar of a week on a 360 dp phone.
+            val value = strong.copy(letterSpacing = 0.sp)
+            fun measured(text: String?, style: TextStyle) =
+                text?.let { measurer.measure(it, style, softWrap = false) }
+            return BarTexts(
+                labels = data.labels.mapIndexed { i, label ->
+                    measured(label, if (i == data.today) strong else style)
+                },
+                values = data.texts.map { measured(it, value) },
+                line = measured(line?.label, strong),
+            )
+        }
+    }
 }
+
+/** The part of [width] px that the days share: all but the room of the line's label. */
+internal fun Density.spanOf(texts: BarTexts, width: Float, rtl: Boolean): PlotSpan =
+    PlotSpan.of(width, texts.line?.let { it.size.width + LINE_GAP.toPx() } ?: 0f, rtl)
+
+/** The plot of [data] on [span], as it is drawn. */
+internal fun Density.plotOf(
+    data: PeriodBarData,
+    line: PeriodBarLine?,
+    texts: BarTexts,
+    height: Dp,
+    span: PlotSpan,
+): BarPlot = BarPlot(
+    values = data.values,
+    line = line?.value,
+    span = span,
+    ground = height.toPx(),
+    stub = STUB.toPx(),
+    texts = ValueRoom(
+        sizes = texts.values.map { text -> text?.size?.toSize() },
+        pad = TEXT_PAD.toPx(),
+        side = TEXT_SIDE.toPx(),
+        gap = BAR_GAP.toPx(),
+    ),
+)
+
+/**
+ * What the values of the days need, in px: their [sizes], [pad] above and below, [side] at both
+ * sides, and the [gap] that stays between two bars.
+ */
+internal data class ValueRoom(
+    val sizes: List<Size?>,
+    val pad: Float,
+    val side: Float,
+    val gap: Float,
+)
 
 /**
  * Where the bars stand, in px: [ground] is the zero line, and the highest value or the line reaches
- * [headroom] under the top. A small value is never lower than [stub].
+ * the top. A small value is never lower than [stub].
  */
 internal class BarPlot(
     private val values: List<Double?>,
     line: Double?,
     val span: PlotSpan,
     val ground: Float,
-    private val headroom: Float,
     private val stub: Float,
+    private val texts: ValueRoom,
 ) {
     private val top = (values.filterNotNull() + listOfNotNull(line)).maxOrNull()?.takeIf { it > 0 }
         ?: 1.0
 
     val slot: Float = span.width / values.size.coerceAtLeast(1)
 
-    private fun heightOf(value: Double): Float = (value / top).toFloat() * (ground - headroom)
+    /** The width the widest value needs in its bar. */
+    private val textWidth: Float = (texts.sizes.maxOfOrNull { it?.width ?: 0f } ?: 0f)
+        .let { if (it > 0) it + 2 * texts.side else 0f }
+
+    /** One rule for the whole chart: a day without its number would look like a day without data. */
+    val showsValues: Boolean = textWidth > 0 && textWidth <= slot - texts.gap
+
+    /** The bars grow for their values, down to a narrow gap. */
+    private val barWidth: Float =
+        if (showsValues) maxOf(slot * BAR_SHARE, textWidth) else slot * BAR_SHARE
+
+    private fun heightOf(value: Double): Float = (value / top).toFloat() * ground
 
     val lineY: Float? = line?.let { ground - heightOf(it) }
 
@@ -177,36 +213,43 @@ internal class BarPlot(
 
     /** The bar of the day at [index]; null without a value. */
     fun bar(index: Int): Rect? = values[index]?.let { value ->
-        val width = slot * BAR_SHARE
-        val left = middle(index) - width / 2
-        Rect(left, ground - heightOf(value).coerceAtLeast(stub), left + width, ground)
+        val left = middle(index) - barWidth / 2
+        Rect(left, ground - heightOf(value).coerceAtLeast(stub), left + barWidth, ground)
     }
 
-    /** Where a value text of [width] × [height] with [pad] around it stands; null = no room. */
-    fun textSpot(index: Int, width: Int, height: Int, pad: Float): Rect? {
-        val bar = bar(index) ?: return null
-        val left = bar.center.x - width / 2f
-        val place = BarText.placeOf(width + pad, height + 2 * pad, bar.size, slot)
-        val y = when (place) {
-            BarText.Inside -> bar.top + pad
-            BarText.Above -> bar.top - pad / 2 - height
-            BarText.None -> return null
-        }
-        return Rect(left, y, left + width, y + height)
+    /**
+     * Where the value of the day at [index] stands: at the top of its bar, under the line where that
+     * would cross it, or on top of a bar too low for it. Null without a value, and on every day when
+     * one of them does not fit.
+     */
+    fun textSpot(index: Int): Rect? {
+        val bar = bar(index)
+        val size = texts.sizes.getOrNull(index)
+        if (bar == null || size == null || !showsValues) return null
+        val y = topOfText(bar, size.height)
+        val left = bar.center.x - size.width / 2
+        return Rect(left, y, left + size.width, y + size.height)
+    }
+
+    private fun topOfText(bar: Rect, height: Float): Float {
+        val room = height + 2 * texts.pad
+        if (room > bar.height) return bar.top - texts.pad - height
+        val underLine = lineY?.takeIf { it in bar.top..bar.top + room }?.plus(texts.pad)
+        val fits = underLine != null && underLine + height + texts.pad <= ground
+        return if (fits) underLine else bar.top + texts.pad
     }
 
     /**
      * The line from end to end. Over a bar it takes the colour of the bar's text, so it is seen
-     * there too, and it leaves out the values at their [spots], which it would strike through: also
-     * the one above the bar of a day just under the line.
+     * there too, and it leaves out a value that stands in its way.
      */
-    fun linePieces(spots: List<Rect?>): List<LinePiece> {
+    fun linePieces(): List<LinePiece> {
         val y = lineY ?: return emptyList()
         val pieces = mutableListOf<LinePiece>()
         var x = span.left
         values.indices.sortedBy(::middle).forEach { i ->
             val crossed = bar(i)?.takeIf { it.top < y }
-            val spot = spots.getOrNull(i)?.takeIf { y in it.top..it.bottom }
+            val spot = textSpot(i)?.takeIf { y in it.top..it.bottom }
             if (crossed != null) {
                 pieces += LinePiece(x, crossed.left)
                 pieces += LinePiece(crossed.left, spot?.left ?: crossed.right, i)
@@ -242,7 +285,7 @@ private fun DrawScope.drawDays(
             drawNoBar(plot, i, known = data.zeroes.getOrElse(i) { false }, colors)
         }
         texts.values.getOrNull(i)?.let { text ->
-            val spot = plot.textSpot(i, text.size.width, text.size.height, TEXT_PAD.toPx())
+            val spot = plot.textSpot(i)
             if (spot != null) {
                 val onBar = !open && bar != null && spot.top >= bar.top
                 drawText(text, if (onBar) colors.onBar else colors.ink, spot.topLeft)
@@ -305,11 +348,7 @@ private fun DrawScope.drawLine(
 ) {
     val y = plot.lineY ?: return
     val step = 4.dp.toPx()
-    val spots = data.values.indices.map { i ->
-        texts.values.getOrNull(i)
-            ?.let { plot.textSpot(i, it.size.width, it.size.height, TEXT_PAD.toPx()) }
-    }
-    plot.linePieces(spots).forEach { piece ->
+    plot.linePieces().forEach { piece ->
         // One rhythm of dashes along the whole line.
         val phase = (piece.from - plot.span.left) % (2 * step)
         val effect = PathEffect.dashPathEffect(floatArrayOf(step, step), phase)
@@ -328,13 +367,18 @@ private fun DrawScope.drawLine(
     }
 }
 
-/** The part of a day's slot that its bar fills. */
+/** The part of a day's slot that its bar fills, unless its value needs more. */
 private const val BAR_SHARE = 0.76f
 
-/** Between the ground and the labels, and between a value and the edge of its bar. */
+/** Between the ground and the labels. */
 private val LABEL_GAP = 4.dp
+
+/** Between a value and the top of its bar or the line, and between it and the sides of its bar. */
 private val TEXT_PAD = 3.dp
-private val TEXT_GAP = 3.dp
+private val TEXT_SIDE = 1.dp
+
+/** Between two bars that have grown for their values. */
+private val BAR_GAP = 2.dp
 
 /** Between the bars and the label of the line. */
 private val LINE_GAP = 8.dp

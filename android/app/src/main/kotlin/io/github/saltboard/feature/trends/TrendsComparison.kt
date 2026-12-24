@@ -24,14 +24,22 @@ import kotlin.math.abs
  */
 
 /**
+ * The days a comparison names: [range] of the shown period, of which [worn] count. A day without a
+ * value in one of the two periods is left out of both.
+ */
+data class ComparedDays(val range: DateRange, val worn: Int = range.dayCount) {
+    val whole: Boolean get() = worn == range.dayCount
+}
+
+/**
  * One metric of the shown period ([current]) and of the period before it ([previous]), both over
- * the comparable days ([days] of the shown period); null where those days have no value. [waiting]:
- * the period before is still loading.
+ * the same comparable days ([days] of the shown period); null where too few of those days have a
+ * value. [waiting]: the period before is still loading.
  */
 data class Compared(
     val current: Double?,
     val previous: Double?,
-    val days: DateRange?,
+    val days: ComparedDays?,
     private val waiting: Boolean = false,
 ) {
     /** A change will show once the period before has loaded: its line keeps its place. */
@@ -87,17 +95,29 @@ class PeriodComparison(
         summary: (List<Double?>) -> Double?,
         value: (T) -> Double?,
     ): Compared {
-        fun of(range: DateRange?, values: Map<LocalDate, T>?): Double? {
-            if (range == null || values == null) return null
-            return summary(TrendMath.perDay(range.days(), values, value))
+        val waiting = before == null
+        if (days == null) return Compared(null, null, null, waiting)
+        val now = TrendMath.perDay(days.current.days(), shown, value)
+        val then = before?.let { TrendMath.perDay(days.previous.days(), it, value) }
+        val recent = if (then == null) now else now.whereKnown(then)
+        val earlier = then?.whereKnown(now)
+        val named = ComparedDays(days.current, recent.count { it != null })
+        if (!recent.isEnough() || earlier?.isEnough() == false) {
+            return Compared(null, null, named, waiting)
         }
-        return Compared(
-            of(days?.current, shown),
-            of(days?.previous, before),
-            days?.current,
-            waiting = before == null,
-        )
+        return Compared(summary(recent), earlier?.let(summary), named, waiting)
     }
+
+    /**
+     * These values without the days whose counterpart in [other] has none, so a Monday is not
+     * compared with a whole week. A day without a counterpart, at the end of the longer of two
+     * months, stays.
+     */
+    private fun List<Double?>.whereKnown(other: List<Double?>): List<Double?> =
+        mapIndexed { i, value -> value.takeIf { i > other.lastIndex || other[i] != null } }
+
+    /** At least half of the days, as everywhere two times are compared (docs/health.md section 2). */
+    private fun List<Double?>.isEnough(): Boolean = 2 * count { it != null } >= size
 }
 
 /**
@@ -170,14 +190,14 @@ data class ComparedRow(
     val recent: Double,
     val before: Double,
     val change: Change,
-    val days: DateRange,
+    val days: ComparedDays,
 )
 
 /**
  * The comparison card: [rows] are the metrics that changed, at most [MAX_ROWS] of them, those that
  * changed most against their own threshold. Empty when every compared metric is about the same.
  */
-data class PeriodChanges(val rows: List<ComparedRow>, val days: DateRange) {
+data class PeriodChanges(val rows: List<ComparedRow>, val days: ComparedDays) {
     companion object {
         const val MAX_ROWS = 3
 
@@ -186,7 +206,8 @@ data class PeriodChanges(val rows: List<ComparedRow>, val days: DateRange) {
 
         /**
          * The card of the [compared] metrics; null without one that has a value in both periods.
-         * [days] are the completed days of the shown period.
+         * [days] are the completed days of the shown period, of which the card names as many as
+         * every metric has.
          */
         fun of(compared: Map<ComparedKind, Compared>, days: DateRange): PeriodChanges? {
             val rows = compared.mapNotNull { (kind, value) -> row(kind, value) }
@@ -195,7 +216,8 @@ data class PeriodChanges(val rows: List<ComparedRow>, val days: DateRange) {
                 .sortedByDescending { strength(it) }
                 .take(MAX_ROWS)
                 .sortedBy { it.kind }
-            return PeriodChanges(changed, days)
+            val fewest = rows.map { it.days }.filter { it.range == days }.minByOrNull { it.worn }
+            return PeriodChanges(changed, fewest ?: ComparedDays(days))
         }
 
         private fun row(kind: ComparedKind, compared: Compared): ComparedRow? {
@@ -206,7 +228,7 @@ data class PeriodChanges(val rows: List<ComparedRow>, val days: DateRange) {
         }
 
         /** The activity time in full minutes, as it is shown. */
-        private fun timeRow(kind: ComparedKind, time: Compared, days: DateRange): ComparedRow? {
+        private fun timeRow(kind: ComparedKind, time: Compared, days: ComparedDays): ComparedRow? {
             val recent = time.current?.let(MetricChange::fullMinutes) ?: return null
             val before = time.previous?.let(MetricChange::fullMinutes) ?: return null
             return TrendMath
