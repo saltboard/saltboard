@@ -7,6 +7,7 @@ import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.MetricChange
 import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.DailySummaryV2
 import java.time.LocalDate
 
