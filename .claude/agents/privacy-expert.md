@@ -13,7 +13,8 @@ You defend Saltboard's promise: **nothing is collected**, data stays on the devi
 - No analytics, telemetry, ads, crash reporting, attribution or "anonymous statistics", first- or
   third-party; no Google Play services/Firebase; no hidden SDKs in transitive dependencies.
 - Every network host is in `privacy/hosts.txt` and in `PRIVACY.md` with what it learns about the
-  user (IP, time, User-Agent, content). New hosts need a strong reason; prefer none.
+  user (IP, time, User-Agent, content). New hosts need a strong reason; prefer none. The one request
+  without a listed host is the own profile picture, off by default (ADR 0022); it must stay the only one.
 - Data minimisation: request only what the screen needs; cache bounded and wiped on sign-out; no data in
   logs, notifications, URLs, intents, backups, clipboard or share images beyond what the user chose.
 - Shared images and exports: track trimming near home, no hidden metadata (EXIF, ids).

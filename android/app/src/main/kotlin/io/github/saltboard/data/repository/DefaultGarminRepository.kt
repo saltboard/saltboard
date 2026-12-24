@@ -36,10 +36,9 @@ import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.model.WeightRange
 import io.github.saltboard.data.network.GarminApi
 import io.github.saltboard.data.network.GarminApiExecutor
+import io.github.saltboard.data.picture.OwnPicture
 import java.io.File
 import java.io.IOException
-import java.io.InputStream
-import java.io.OutputStream
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -59,6 +58,8 @@ class DefaultGarminRepository(
     private val statusTracker: SyncStatusTracker = SyncStatusTracker(),
     /** Where the activity file is written to disk; tests pass their own dispatcher. */
     private val io: CoroutineDispatcher = Dispatchers.IO,
+    /** Gets what the newest page of an activity list says about the own picture, and its age. */
+    private val onOwnPicture: (OwnPicture, Long) -> Unit = { _, _ -> },
 ) : GarminRepository {
 
     // ---------------------------------------------------------------- helpers
@@ -467,9 +468,12 @@ class DefaultGarminRepository(
         val maxAge =
             range?.let { maxAge(it.endInclusive) }
                 ?: Freshness.MaxAge(CachePolicy.LIST_MAX_AGE_MILLIS)
-        return executor.get(key, maxAge, refresh, ListSerializer(ActivityListItem.serializer())) {
+        suspend fun load() = executor.get(key, maxAge, refresh, ActivityPageSerializer) {
             api.searchActivities(start, limit, range?.start, range?.endInclusive, activityType)
-        }.orEmpty()
+        }
+        // Later pages are older activities of the same account: they say nothing new.
+        val page = if (start == 0) reportingPicture(onOwnPicture, ::load) else load()
+        return page?.items.orEmpty()
     }
 
     override suspend fun activitiesIn(range: DateRange, refresh: Boolean): List<ActivityListItem> {
@@ -581,20 +585,4 @@ class DefaultGarminRepository(
                 clock.nowMillis(),
                 clock.zone,
             )
-}
-
-/**
- * Copies [input] to [output] if it is at most [limit] bytes long. False as soon as [input] turns
- * out longer: at most [limit] bytes reach [output] and the rest is never read.
- */
-internal fun copyAtMost(input: InputStream, output: OutputStream, limit: Long): Boolean {
-    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-    var copied = 0L
-    while (true) {
-        val read = input.read(buffer)
-        if (read < 0) return true
-        if (copied + read > limit) return false
-        output.write(buffer, 0, read)
-        copied += read
-    }
 }

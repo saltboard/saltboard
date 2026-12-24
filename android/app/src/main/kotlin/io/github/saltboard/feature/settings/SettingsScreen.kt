@@ -16,7 +16,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -69,7 +68,6 @@ import io.github.saltboard.core.ui.translucent.LocalTranslucentChrome
 import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
 import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
 import io.github.saltboard.core.ui.translucent.withTranslucentChrome
-import io.github.saltboard.data.auth.SessionManager
 import io.github.saltboard.di.saltboardViewModel
 import kotlinx.coroutines.launch
 
@@ -77,7 +75,7 @@ import kotlinx.coroutines.launch
 private val SETTINGS_FOOTER_HEIGHT = 130.dp
 
 /**
- * SETTINGS (product.md "Settings"): key note + create/replace key, units, language (the app
+ * SETTINGS (product.md "Settings"): key note + create/replace key and the profile picture, units, language (the app
  * language; the AI note and the report link for translations only), appearance, updates, legal,
  * about, the hidden developer options (once on), log out. [onOpenLanguage] opens the language
  * picker, [onArrangeToday] the page that moves and hides the cards of Today,
@@ -103,6 +101,7 @@ fun SettingsScreen(
                 it.repository,
                 it.updates,
                 it.developerOptions,
+                it.profilePicture,
             )
         }
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -115,9 +114,6 @@ fun SettingsScreen(
     val turnedOn = stringResource(R.string.dev_options_turned_on)
     val alreadyOn = stringResource(R.string.dev_options_already_on)
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    val openIcon: @Composable () -> Unit = {
-        Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null)
-    }
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -150,24 +146,12 @@ fun SettingsScreen(
                 verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.cardGap),
             ) {
                 SectionTitle(stringResource(R.string.settings_section_key))
-                SegmentedGroup {
-                    SegmentedListItem(shapes = ListItemDefaults.segmentedShapes(0, 3)) {
-                        Text(stringResource(R.string.settings_key_note))
-                    }
-                    SegmentedListItem(
-                        onClick = { openInBrowser(context, SessionManager.CREATE_KEY_URL) },
-                        shapes = ListItemDefaults.segmentedShapes(1, 3),
-                        trailingContent = openIcon,
-                    ) { Text(stringResource(R.string.login_create_key)) }
-                    SegmentedListItem(
-                        // Replacing the key wipes it: confirm first (same dialog as Log out).
-                        onClick = { confirmSignOut = true },
-                        shapes = ListItemDefaults.segmentedShapes(2, 3),
-                        supportingContent = {
-                            Text(stringResource(R.string.settings_replace_key_hint))
-                        },
-                    ) { Text(stringResource(R.string.settings_replace_key)) }
-                }
+                AccountGroup(
+                    showPicture = state.showProfilePicture,
+                    onShowPicture = viewModel::setShowProfilePicture,
+                    // Replacing the key wipes it: confirm first (same dialog as Log out).
+                    onReplaceKey = { confirmSignOut = true },
+                )
 
                 // Applied at once on every screen (LocalUnitSystem), no restart (docs/ux-units.md 3).
                 SectionTitle(stringResource(R.string.units_title))
@@ -239,7 +223,7 @@ fun SettingsScreen(
                             Switch(checked = state.useDynamicColor, onCheckedChange = null)
                         },
                     ) { Text(stringResource(R.string.settings_dynamic_color)) }
-                    ExperimentalSwitch(
+                    SwitchRow(
                         title = R.string.settings_translucent_bars,
                         hint = R.string.settings_translucent_bars_hint,
                         checked = state.useTranslucentBars,
@@ -247,7 +231,7 @@ fun SettingsScreen(
                         index = 1,
                         count = appearanceItems,
                     )
-                    ExperimentalSwitch(
+                    SwitchRow(
                         title = R.string.settings_smooth_corners,
                         hint = R.string.settings_smooth_corners_hint,
                         checked = state.useSmoothCorners,
@@ -428,12 +412,12 @@ fun SettingsScreen(
 }
 
 /**
- * The switch of an experimental appearance option ("Translucent bars", docs/translucent-bars.md;
- * "Smooth corners", design.md §2.3): the [title] string, the [hint] below it, item [index] of a
- * segmented group of [count]; the option applies at once, without a restart.
+ * A setting with a switch: the [title] string, the [hint] below it, item [index] of a segmented
+ * group of [count]; it applies at once, without a restart. The whole row toggles, and TalkBack reads
+ * label, hint and state as one switch.
  */
 @Composable
-internal fun ExperimentalSwitch(
+internal fun SwitchRow(
     @StringRes title: Int,
     @StringRes hint: Int,
     checked: Boolean,

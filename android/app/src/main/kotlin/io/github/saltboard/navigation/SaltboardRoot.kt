@@ -6,6 +6,8 @@ package io.github.saltboard.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.core.ui.LocalAppClock
 import io.github.saltboard.core.ui.LocalClockFormat
@@ -13,6 +15,7 @@ import io.github.saltboard.core.ui.LocalShowWeight
 import io.github.saltboard.core.ui.LocalSystemIs24Hour
 import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.art.LocalSurfArt
+import io.github.saltboard.core.ui.components.LocalProfilePicture
 import io.github.saltboard.core.ui.map.LocalMapEngine
 import io.github.saltboard.core.ui.rememberSystemIs24Hour
 import io.github.saltboard.core.ui.theme.CornerStyle
@@ -60,6 +63,8 @@ fun SaltboardRoot(container: AppContainer, launchRoute: Any? = null) {
     val clockFormat by container.preferences.clockFormat.collectAsStateWithLifecycle(
         initialValue = ClockFormat.System,
     )
+    // The own profile picture (ADR 0022): null, so the glyph, until it is there.
+    val picture by container.profilePicture.picture.collectAsStateWithLifecycle()
     CompositionLocalProvider(
         LocalAppContainer provides container,
         LocalAppClock provides container.clock,
@@ -69,6 +74,7 @@ fun SaltboardRoot(container: AppContainer, launchRoute: Any? = null) {
         LocalShowWeight provides showWeight,
         LocalUnitSystem provides units,
         LocalMapEngine provides container.mapEngine,
+        LocalProfilePicture provides remember(picture) { picture?.asImageBitmap() },
     ) {
         SaltboardTheme(
             dynamicColor = dynamicColor,

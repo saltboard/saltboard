@@ -24,6 +24,8 @@
     <string name="settings_title">Definições</string>
     <string name="settings_key_note">As chaves da Personal API expiram após o prazo escolhido ao criá-las (até um ano). Crie uma nova antes que a sua expire.</string>
     <string name="settings_replace_key_hint">Remove a chave atual e abre o ecrã de início de sessão</string>
+    <string name="settings_profile_picture">Mostrar a minha foto de perfil do Garmin</string>
+    <string name="settings_profile_picture_hint">Carrega a foto a partir do servidor indicado pela Garmin (atualmente o da Amazon), que vê o seu endereço IP e o endereço da foto.</string>
     <string name="settings_dynamic_color">Usar as cores da imagem de fundo</string>
     <string name="settings_translucent_bars_hint">A barra de navegação e as barras superiores flutuam sobre o conteúdo, translúcidas e desfocadas. Ficam menos transparentes quando a Poupança de bateria ou a redução de transparência estão ativas.</string>
     <string name="settings_show_weight_hint">Oculta as pesagens em todo o Saltboard. Os seus dados continuam no Garmin Connect.</string>

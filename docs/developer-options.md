@@ -36,7 +36,11 @@ The log is empty when the app starts and keeps the last 300 entries.
   off again every time the app starts.
 
 At both levels your Personal API key and your access token are always hidden (shown as `***`), and the answer
-of the key exchange is never kept.
+of the key exchange is never kept. The web address of your Garmin profile picture, which Garmin sends with every activity
+list, is hidden too: whoever has the address can open the picture.
+
+The log is about the requests to Garmin. Loading your profile picture, if you turned it on, goes to another server
+([PRIVACY.md](../PRIVACY.md#your-profile-picture)) and is not in it, so a copied log does not tell which server that was.
 
 ## Copy and clear
 

@@ -63,6 +63,15 @@ class AppPreferencesTest {
     }
 
     @Test
+    fun theProfilePictureIsOffByDefaultAndRemembered() = runBlocking {
+        val first = open()
+        assertFalse(first.showProfilePicture.first())
+        first.setShowProfilePicture(true)
+        closeAll()
+        assertTrue(open().showProfilePicture.first())
+    }
+
+    @Test
     fun surfModeIsOffByDefaultAndRemembered() = runBlocking {
         val first = open()
         assertFalse(first.surfMode.first())

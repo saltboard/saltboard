@@ -16,6 +16,7 @@ import io.github.saltboard.data.auth.CredentialStore
 import io.github.saltboard.data.prefs.AppPreferences
 import io.github.saltboard.data.prefs.ShareOptionsStore
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.ProfilePicture
 import io.github.saltboard.data.update.UpdateChecker
 import io.github.saltboard.data.update.UpdateHttp
 import io.github.saltboard.di.AppContainer
@@ -35,8 +36,9 @@ import kotlinx.coroutines.SupervisorJob
  * phone's language list by [systemLocale] (Automatic app language), the update checks by ones
  * that never reach the network, the map by its stand-in ([MapEngine.StandIn]: MapLibre's
  * native library does not run on the JVM, and no tiles are loaded), the time by [clock]
- * ([QaClock]), and the Share screen's remembered choices by those of [share]. Everything else (caches, prefetch, FIT extras, session)
- * is the app's own.
+ * ([QaClock]), the own profile picture by a drawn one ([QaProfilePicture]), and the Share screen's
+ * remembered choices by those of [share]. Everything else (caches, prefetch, FIT extras, session) is
+ * the app's own.
  */
 class QaContainer(
     context: Context,
@@ -46,6 +48,8 @@ class QaContainer(
     dir: File,
     override val clock: AppClock,
     share: QaShare? = null,
+    /** Whether the account has a profile picture; it shows with `show_profile_picture=on`. */
+    hasPicture: Boolean = true,
 ) : AppContainer(context) {
     private val store: DataStore<Preferences> = PreferenceDataStoreFactory.create(
         scope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
@@ -56,6 +60,9 @@ class QaContainer(
         FakeAppLanguage(system = listOf(systemLocale.toLanguageTag()))
 
     override val preferences: AppPreferences = AppPreferences(store) { systemLocale.country }
+
+    override val profilePicture: ProfilePicture =
+        QaProfilePicture(preferences, appScope, hasPicture)
 
     override val credentials: CredentialStore = InMemoryCredentialStore(signedIn)
 

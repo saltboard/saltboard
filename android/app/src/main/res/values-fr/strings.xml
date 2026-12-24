@@ -67,6 +67,8 @@
     <string name="settings_key_note">Les clés Personal API expirent à la fin de la durée choisie lors de leur création (un an au maximum). Créez-en une nouvelle avant l’expiration.</string>
     <string name="settings_replace_key">Remplacer la clé</string>
     <string name="settings_replace_key_hint">Supprime la clé actuelle et ouvre la connexion</string>
+    <string name="settings_profile_picture">Afficher ma photo de profil Garmin</string>
+    <string name="settings_profile_picture_hint">Charge la photo depuis le serveur indiqué par Garmin (actuellement celui d’Amazon), qui voit votre adresse IP et l’adresse de la photo.</string>
     <string name="settings_section_appearance">Apparence</string>
     <string name="settings_dynamic_color">Couleurs du fond d’écran</string>
     <string name="settings_translucent_bars">Barres translucides (expérimental)</string>

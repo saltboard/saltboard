@@ -67,6 +67,8 @@
     <string name="settings_key_note">Ключи Personal API действуют в течение срока, выбранного при создании (не более года). Создайте новый до истечения срока.</string>
     <string name="settings_replace_key">Заменить ключ</string>
     <string name="settings_replace_key_hint">Удаляет текущий ключ и открывает вход</string>
+    <string name="settings_profile_picture">Показывать моё фото профиля Garmin</string>
+    <string name="settings_profile_picture_hint">Загружает фото с сервера, который указывает Garmin (сейчас это Amazon); он видит ваш IP-адрес и адрес фото.</string>
     <string name="settings_section_appearance">Оформление</string>
     <string name="settings_dynamic_color">Цвета обоев</string>
     <string name="settings_translucent_bars">Полупрозрачные панели (экспериментально)</string>

@@ -91,6 +91,10 @@
     <string name="settings_key_note">Personal API keys expire after the period you chose when creating them (up to one year). Create a new one before yours expires.</string>
     <string name="settings_replace_key">Replace key</string>
     <string name="settings_replace_key_hint">Removes the current key and opens sign-in</string>
+    <!-- Settings → API key: a switch, off by default (docs/adr/0022). "the address of the picture" is
+         its web address. The hint is one sentence and names Amazon and the IP address. -->
+    <string name="settings_profile_picture">Show my Garmin profile picture</string>
+    <string name="settings_profile_picture_hint">Loads the picture from the server Garmin names for it (today Amazon\'s), which sees your IP address and the address of the picture.</string>
     <string name="settings_section_appearance">Appearance</string>
     <string name="settings_dynamic_color">Use wallpaper colors</string>
     <string name="settings_translucent_bars">Translucent bars (experimental)</string>

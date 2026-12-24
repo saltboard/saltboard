@@ -12,7 +12,8 @@ PR, whole-repo mode before a release) and report findings by severity.
 ## You check
 
 - Key and token: Keystore-encrypted only, never logged or exposed; sign-out wipes keys and data.
-- Network: HTTPS only, system CAs, no custom trust managers, no cleartext, hosts on the allowlist.
+- Network: HTTPS only, system CAs, no custom trust managers, no cleartext, hosts on the allowlist
+  (one exception, as narrow as ADR 0022 says: the own profile picture).
 - Manifest: exported components (the launcher activity, and those of AndroidX libraries behind system
   permissions), providers and `<queries>` exactly as in `privacy/components.txt`, `FLAG_IMMUTABLE`
   PendingIntents, no new permissions, deep links or list entries without a reason; `allowBackup=false` stays.

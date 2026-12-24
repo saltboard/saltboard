@@ -3,10 +3,12 @@
 
 package io.github.saltboard.feature.settings
 
+import android.graphics.Bitmap
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import io.github.saltboard.core.units.ClockFormat
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.prefs.AppPreferences
+import io.github.saltboard.data.repository.ProfilePicture
 import io.github.saltboard.testing.FakeGarminRepository
 import io.github.saltboard.testing.fakeSession
 import io.github.saltboard.testing.finish
@@ -18,6 +20,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -106,6 +109,40 @@ class SettingsViewModelTest {
         assertFalse(preferences.useSmoothCorners.first())
         assertFalse(preferences.surfArt.first())
         assertEquals(ClockFormat.TwentyFourHour, preferences.clockFormat.first())
+    }
+
+    /** The switch and "Clear saved data" go through [ProfilePicture], which owns the files. */
+    @Test
+    fun thePictureFollowsTheSwitchAndGoesWithTheSavedData() = test {
+        val repo = FakeGarminRepository()
+        val done = mutableListOf<String>()
+        val picture = object : ProfilePicture {
+            override val picture = MutableStateFlow<Bitmap?>(null)
+
+            override suspend fun setShown(shown: Boolean) {
+                done += "shown=$shown"
+                preferences.setShowProfilePicture(shown)
+            }
+
+            override suspend fun clear() {
+                done += "cleared, ${repo.cached.size} saved"
+            }
+        }
+        repo.cached += "activities"
+        val session = fakeSession(repo, backgroundScope)
+        val vm = SettingsViewModel(preferences, session, repo, profilePicture = picture)
+            .also { created += it }
+        assertFalse(vm.state.value.showProfilePicture)
+
+        vm.setShowProfilePicture(true)
+        vm.state.first { it.showProfilePicture }
+        val cleared = CompletableDeferred<Unit>()
+        vm.clearCache { cleared.complete(Unit) }
+        cleared.await()
+        vm.setShowProfilePicture(false)
+        vm.state.first { !it.showProfilePicture }
+
+        assertEquals(listOf("shown=true", "cleared, 0 saved", "shown=false"), done)
     }
 
     @Test

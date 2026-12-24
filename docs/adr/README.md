@@ -27,6 +27,7 @@ deleted but marked **Superseded by NNNN**.
 | [0019](0019-standard-bars-by-default.md) | The standard tab bar by default, always in view with whole labels; the translucent look changes only the bars | Accepted |
 | [0020](0020-one-trends-tab.md) | One Trends tab for weeks and months | Accepted; the list of tabs superseded by [0021](0021-me-tab.md) |
 | [0021](0021-me-tab.md) | A Me tab for the years and the settings; Me loads when it is opened | Accepted |
+| [0022](0022-own-profile-picture-from-an-open-host.md) | The own Garmin profile picture, off by default: the one request without a fixed host | Accepted |
 
 Template: `# NNNN. Title`, then **Status**, **Date** (the day the decision is accepted, `YYYY-MM-DD`, UTC),
 **Context**, **Decision**, **Consequences**; at most one screen. A superseded ADR keeps its date; the superseding ADR

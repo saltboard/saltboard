@@ -33,7 +33,10 @@ Everything is written in **English** (code, docs, commits, issues, PRs, labels).
   Google Play services/Firebase, nothing "anonymous". Data stays on the device.
 - Network hosts are only `personal.connectapi.garmin.com`, `tiles.openfreemap.org` and, for updates (ADR 0011),
   `raw.githubusercontent.com` (force-update file) and `api.github.com` (opt-in update check)
-  (`privacy/hosts.txt`). A new host, permission or dependency needs a privacy review and an update
+  (`privacy/hosts.txt`). **The one exception** (ADR 0022): the person's own Garmin profile picture, only while its
+  setting is on (off by default), is loaded from the address in Garmin's own activity list, whatever its host, by
+  `data/picture` alone, over HTTPS, without credentials and never from a local address. No other request may use it.
+  A new host, permission or dependency needs a privacy review and an update
   to `PRIVACY.md` and the lists in `privacy/` in the same PR (`privacy/README.md`). A change to `PRIVACY.md`
   sets its `Last updated:` date to the merge day (UTC).
 - Key and token only encrypted with the Android Keystore (AES-256-GCM, StrongBox when available);

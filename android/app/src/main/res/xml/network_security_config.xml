@@ -8,7 +8,9 @@
     and GitHub rotate their certificates, and a stale pin would lock every user out until an
     update. Hosts (all HTTPS, privacy/hosts.txt, PRIVACY.md): personal.connectapi.garmin.com,
     tiles.openfreemap.org, raw.githubusercontent.com (force update) and api.github.com (opt-in
-    update check, ADR 0011).
+    update check, ADR 0011). The policy names no host, so it needs no exception for the own profile
+    picture (off by default, ADR 0022), which comes from the server Garmin names: that server gets
+    the same HTTPS and system authorities, and data/picture checks where the address leads.
 -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="false">
