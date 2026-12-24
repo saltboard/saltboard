@@ -40,8 +40,8 @@ import kotlinx.coroutines.flow.StateFlow
 
 /**
  * A [GarminRepository] that answers from a [SyntheticAccount] the way Garmin and the cache would
- * in [state] ([QaState]), with no network and no disk cache. [nowMillis] is the wall clock the
- * fetch times are counted back from.
+ * in [state] ([QaState]), with no network and no disk cache. The fetch times are counted back
+ * from the moment the account is seen at.
  *
  * Cached states ([QaState.Loaded], [QaState.Offline], [QaState.Old]...) answer cache-only
  * reads; the others miss them, like a fresh install. Requests then answer, fail or never return
@@ -52,7 +52,6 @@ import kotlinx.coroutines.flow.StateFlow
 class SyntheticGarminRepository(
     private val account: SyntheticAccount,
     private val state: QaState,
-    private val nowMillis: () -> Long = System::currentTimeMillis,
 ) : GarminRepository {
     override val syncStatus: StateFlow<SyncStatus> = MutableStateFlow(
         when (state) {
@@ -60,7 +59,7 @@ class SyntheticGarminRepository(
 
             QaState.RateLimited, QaState.RefreshRateLimited -> SyncStatus(
                 rateLimitedUntilMillis =
-                    nowMillis() + COOL_DOWN_MILLIS,
+                    account.nowMillis + COOL_DOWN_MILLIS,
             )
 
             else -> SyncStatus()
@@ -237,7 +236,7 @@ class SyntheticGarminRepository(
 
     override suspend fun <T> withDataAge(block: suspend () -> T): Fetched<T> {
         val value = block()
-        val fetchedAt = ageMillis?.let { nowMillis() - it }
+        val fetchedAt = ageMillis?.let { account.nowMillis - it }
         return Fetched(value, fetchedAt, fetchedAt)
     }
 

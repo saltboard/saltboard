@@ -8,16 +8,9 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import io.github.saltboard.R
-import io.github.saltboard.core.ui.AppLocale
-import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.navigation.SaltboardRoot
 import io.github.saltboard.testing.settleUntil
 import io.github.saltboard.testing.shows
-import java.nio.file.Files
-import java.time.LocalDateTime
-import java.time.ZoneId
-import java.util.Locale
-import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -62,26 +55,11 @@ class ShowWeightRenderTest {
 
     private fun render(appSettings: String, bodyFat: Boolean) {
         val screen = QaScreen.parse("metric-fitness-age")
-        val account =
-            SyntheticAccount(QaDataSet.TypicalDay, LocalDateTime.now(), ZoneId.systemDefault())
-        val container = QaContainer(
-            compose.activity,
-            SyntheticGarminRepository(account, QaState.Loaded),
-            Locale.US,
-            signedIn = true,
-            dir = Files.createTempDirectory("qa-prefs").toFile(),
-        )
-        runBlocking {
-            container.applySettings(
-                QaAppSettings.parse(appSettings),
-                ScreenshotRenderTest.startTab(screen),
-            )
-        }
-        AppLocale.load(container.appLanguage)
-        FormatSymbols.load(compose.activity.resources)
+        val app = SyntheticApp(compose.activity)
+        app.applySettings(ScreenshotRenderTest.startTab(screen), appSettings)
         compose.mainClock.autoAdvance = false
-        val route = ScreenshotRenderTest.launchRoute(screen, account)
-        compose.setContent { SaltboardRoot(container, route) }
+        val route = ScreenshotRenderTest.launchRoute(screen, app.account)
+        compose.setContent { SaltboardRoot(app.container, route) }
         val rhrRow = compose.activity.getString(R.string.fitness_factor_rhr)
         val bodyFatRow = compose.activity.getString(R.string.fitness_factor_body_fat)
         compose.settleUntil(SETTLE_STEPS, "the factors, body fat among them: $bodyFat") {

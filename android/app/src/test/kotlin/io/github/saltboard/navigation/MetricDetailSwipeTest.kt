@@ -21,22 +21,10 @@ import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.HISTORY_YEARS
-import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.Format
-import io.github.saltboard.core.ui.FormatSymbols
-import io.github.saltboard.qa.QaAppSettings
-import io.github.saltboard.qa.QaContainer
-import io.github.saltboard.qa.QaDataSet
-import io.github.saltboard.qa.QaState
-import io.github.saltboard.qa.SyntheticAccount
-import io.github.saltboard.qa.SyntheticGarminRepository
+import io.github.saltboard.qa.SyntheticApp
 import io.github.saltboard.testing.settle
 import io.github.saltboard.testing.settleUntil
-import java.nio.file.Files
-import java.time.LocalDateTime
-import java.time.ZoneId
-import java.util.Locale
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -63,23 +51,11 @@ class MetricDetailSwipeTest(private val metric: DetailMetric) {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private fun open() {
-        val account =
-            SyntheticAccount(QaDataSet.TypicalDay, LocalDateTime.now(), ZoneId.systemDefault())
-        val container = QaContainer(
-            compose.activity,
-            SyntheticGarminRepository(account, QaState.Loaded),
-            Locale.US,
-            signedIn = true,
-            dir = Files.createTempDirectory("metric-swipe-prefs").toFile(),
-        )
-        runBlocking {
-            container.applySettings(QaAppSettings.parse(""), TopLevelDestination.Today.name)
-        }
-        AppLocale.load(container.appLanguage)
-        FormatSymbols.load(compose.activity.resources)
+        val app = SyntheticApp(compose.activity)
+        app.applySettings()
         compose.mainClock.autoAdvance = false
-        val route = MetricDetailRoute(metric.name, "${account.today}", metric.defaultRange.name)
-        compose.setContent { SaltboardRoot(container, launchRoute = route) }
+        val route = MetricDetailRoute(metric.name, "${app.account.today}", metric.defaultRange.name)
+        compose.setContent { SaltboardRoot(app.container, launchRoute = route) }
         // Its charts are the last to arrive: with data, they can be scrubbed.
         compose.settleUntil(LOAD_STEPS, "$metric: ${chartsToScrub(metric)} charts with data") {
             charts().fetchSemanticsNodes().size == chartsToScrub(metric)

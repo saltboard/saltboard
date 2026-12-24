@@ -41,8 +41,6 @@ import java.io.File
 import java.nio.file.Files
 import java.time.DayOfWeek
 import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale
 import java.util.concurrent.TimeUnit
@@ -95,10 +93,10 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
         val case = checkNotNull(case)
         val request = case.request
         val locale = QaRequest.systemLocale(case.language)
+        val clock = QaClock.ofToday()
         val account = SyntheticAccount(
             request.dataSet,
-            LocalDateTime.now(),
-            ZoneId.systemDefault(),
+            clock,
             seed = request.seed,
             values = request.values,
         )
@@ -108,6 +106,7 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
             locale,
             signedIn = request.screen.kind != QaScreen.Kind.Login,
             dir = Files.createTempDirectory("qa-prefs").toFile(),
+            clock = clock,
             share = case.share,
         )
         runBlocking { container.applySettings(request.appSettings, startTab(request.screen)) }
