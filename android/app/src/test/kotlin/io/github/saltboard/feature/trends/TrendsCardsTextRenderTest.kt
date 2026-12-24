@@ -1,0 +1,165 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.feature.trends
+
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import io.github.saltboard.core.metric.DetailMetric
+import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.feature.trends.TrendsSamples.failing
+import java.time.LocalDate
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** What the cards of Trends say, to the eye and to TalkBack, and what they open. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(
+    sdk = [35],
+    qualifiers = "en-rUS-w411dp-h3000dp-mdpi",
+    application = android.app.Application::class,
+)
+class TrendsCardsTextRenderTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private val opened = mutableListOf<Any?>()
+
+    private val monday = TrendsSamples.runningWeek.start
+
+    private fun summary(
+        period: TrendsPeriod = TrendsPeriod.Week,
+        today: LocalDate = TrendsSamples.today,
+        change: TrendsParts.() -> TrendsParts = { this },
+    ): TrendsSummary {
+        val range = when (period) {
+            TrendsPeriod.Week -> TrendsSamples.runningWeek
+            TrendsPeriod.Month -> TrendsSamples.runningMonth
+        }
+        return TrendsSamples.summary(
+            period,
+            TrendsSamples.parts(period, range, today).change(),
+            today,
+        )
+    }
+
+    private fun show(card: TrendsCard, summary: TrendsSummary, fontScale: Float = 1f) {
+        compose.setContent {
+            CompositionLocalProvider(
+                LocalDensity provides Density(1f, fontScale),
+                LocalOpenMetric provides { opened += it },
+                LocalOpenActivities provides { opened += it },
+            ) {
+                SaltboardTheme(darkTheme = false, dynamicColor = false) {
+                    Box(Modifier.width(379.dp)) {
+                        TrendsCardOf(card, summary, TrendsCardActions({ opened += it }, {}))
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+    }
+
+    private fun assertSpoken(text: String) =
+        compose.onAllNodes(hasContentDescription(text, substring = true)).assertCountEquals(1)
+
+    private fun assertShown(text: String, times: Int = 1) =
+        compose.onAllNodes(hasText(text, substring = true), useUnmergedTree = true)
+            .assertCountEquals(times)
+
+    @Test
+    fun theStepsNameTheirAverageTheDaysAndTheTotal() {
+        show(TrendsCard.Steps, summary())
+        assertSpoken("a day")
+        assertSpoken("than the week before")
+        assertShown("4 of 4 days at goal")
+        assertShown("today included so far")
+        // The goal is a line with a legend, not a colour alone.
+        assertShown("Goal ")
+    }
+
+    @Test
+    fun onTheFirstDayTheNumberIsTodaysOwn() {
+        show(TrendsCard.Steps, summary(today = monday))
+        assertSpoken("today so far")
+        assertShown("the week before", times = 0)
+        assertShown("at goal", times = 0)
+        assertShown("Total ", times = 0)
+    }
+
+    @Test
+    fun everyDayUpToTodayOpensItsDay() {
+        show(TrendsCard.Steps, summary())
+        val day = compose.onNodeWithContentDescription("Tuesday", substring = true)
+        day.performClick()
+        assertEquals(listOf<Any?>(monday.plusDays(1)), opened)
+        // Friday has not come yet: nothing to read or to open.
+        compose.onAllNodes(hasContentDescription("Friday", substring = true)).assertCountEquals(0)
+    }
+
+    @Test
+    fun theMonthExplainsItsShapes() {
+        show(TrendsCard.Steps, summary(TrendsPeriod.Month))
+        assertShown("share of the goal")
+        assertShown("an activity")
+        assertSpoken("with an activity")
+        assertSpoken("Wednesday")
+    }
+
+    @Test
+    fun theActivityTimeOpensAllActivitiesOfThePeriod() {
+        show(TrendsCard.Effort, summary())
+        compose.onNodeWithContentDescription("Activity time", substring = true).performClick()
+        compose.onNodeWithContentDescription("Intensity", substring = true).performClick()
+        assertEquals(listOf(null, DetailMetric.Intensity), opened)
+    }
+
+    @Test
+    fun theComparisonNamesItsDaysAndBothValues() {
+        show(TrendsCard.Compared, summary())
+        assertShown("Compared with the week before")
+        assertShown(", before ", times = summary().changes!!.rows.size)
+    }
+
+    @Test
+    fun nothingChangedIsOneQuietSentence() {
+        val quiet = summary().let { it.copy(changes = it.changes!!.copy(rows = emptyList())) }
+        show(TrendsCard.Compared, quiet)
+        assertShown("much like the week before")
+        assertShown(", before ", times = 0)
+    }
+
+    @Test
+    fun aFailedWeighInOffersRetry() {
+        show(TrendsCard.Weight, summary { failing(TrendsInput.Weight) })
+        assertShown("Couldn't load Weight")
+    }
+
+    /** With very large text on a narrow phone every card still draws and says its numbers. */
+    @Test
+    @Config(qualifiers = "en-rUS-w320dp-h3000dp-mdpi")
+    fun everyCardDrawsAtTwiceTheFontSize() {
+        show(TrendsCard.Heart, summary(), fontScale = 2f)
+        assertSpoken("Resting")
+        assertSpoken("HRV")
+    }
+}

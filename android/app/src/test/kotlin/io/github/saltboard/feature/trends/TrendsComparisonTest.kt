@@ -209,7 +209,7 @@ class TrendsComparisonTest {
         val sunday = page(TrendsPeriod.Week, week, week.endInclusive)
         assertEquals(20.0, sunday.steps.change!!.change.delta, eps)
         // A running week's total is not compared with a full one.
-        assertNull(sunday.intensity.change)
+        assertNull(sunday.row(ComparedKind.Intensity))
         val november = DateRange.month(d("2026-11-01"))
         val last = page(TrendsPeriod.Month, november, november.endInclusive)
         assertEquals(20.0, last.steps.change!!.change.delta, eps)

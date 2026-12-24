@@ -152,8 +152,6 @@ class TrendsViewModelPerCardTest {
         val summary = vm.shown()
         // Only the sleep card waits; the others are rendered.
         assertEquals(setOf(TrendsInput.Sleep), summary.pending)
-        assertTrue(summary.loading(TrendsInput.Sleep))
-        assertFalse(summary.loading(TrendsInput.Days, TrendsInput.Activities, TrendsInput.Hrv))
         assertEquals(6_000.0, summary.steps.headline!!.value, EPS)
         assertEquals(40.0, summary.hrv.mean!!, EPS)
         // No hint card is decided while a part of the period is missing (it would flash).
@@ -178,7 +176,7 @@ class TrendsViewModelPerCardTest {
         advanceUntilIdle()
         val waiting = vm.shown()
         // The steps card is drawn; its change line keeps its place.
-        assertFalse(waiting.loading(TrendsInput.Days))
+        assertFalse(TrendsInput.Days in waiting.pending)
         assertNotNull(waiting.steps.headline)
         assertNull(waiting.steps.change)
         assertTrue(waiting.steps.changePending)

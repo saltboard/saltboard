@@ -93,11 +93,7 @@ data class RangeFacts(
 
         /** The mean of [days], or null when fewer than half of them have a value. */
         private fun mean(values: Map<LocalDate, Double>, days: DateRange): Double? =
-            TrendMath.baseline(
-                days.days().map { values[it] },
-                minValidDays =
-                    (days.dayCount + 1) / 2,
-            )
+            TrendMath.baseline(days.days().map { values[it] }, (days.dayCount + 1) / 2)
 
         private fun change(
             metric: DetailMetric,
@@ -128,13 +124,8 @@ data class RangeFacts(
         /** The latest status of the shown days and on how many of them it held. */
         private fun hrvShare(history: HistoryData, shown: List<LocalDate>): HrvStatusShare? {
             val known = shown.filter { HrvStatusMath.known(history.labels[it]) != null }
-            val least = if (shown.size <=
-                WEEK
-            ) {
-                WEEK_MIN_STATUS_DAYS
-            } else {
-                HrvStatusMath.MONTH_MIN_DAYS
-            }
+            val aWeek = shown.size <= WEEK
+            val least = if (aWeek) WEEK_MIN_STATUS_DAYS else HrvStatusMath.MONTH_MIN_DAYS
             if (known.size < least) return null
             return HrvStatusMath.share(history.labels[known.last()], known) { history.labels[it] }
         }

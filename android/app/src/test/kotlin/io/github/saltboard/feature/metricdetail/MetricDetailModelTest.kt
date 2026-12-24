@@ -501,4 +501,20 @@ class MetricDetailModelTest {
         assertEquals(MassDirection.DOWN, change.fatMass.direction)
         assertEquals(-1.6, change.fatMass.deltaKg, eps)
     }
+
+    @Test
+    fun aWeighInIsComparedWithTheOneBeforeIt() {
+        fun entry(date: String, kg: Double) = WeightEntry(
+            calendarDate = date,
+            date = LocalDate.parse(date).toEpochDay(),
+            weight = kg * 1_000,
+        )
+        val weighIns = listOf(entry("2026-11-20", 81.0), entry("2026-12-02", 80.6))
+        val change = MetricDetailMath.heroWeighIn(weighIns, today)!!.change!!
+        assertEquals(-0.4, change.change.delta, 1e-6)
+        assertEquals(LocalDate.parse("2026-11-20"), change.since)
+        // The first weigh-in has nothing before it.
+        val first = MetricDetailMath.heroWeighIn(weighIns, LocalDate.parse("2026-11-25"))!!
+        assertNull(first.change)
+    }
 }
