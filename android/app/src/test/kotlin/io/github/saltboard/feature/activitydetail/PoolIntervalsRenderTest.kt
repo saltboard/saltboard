@@ -102,8 +102,12 @@ class PoolIntervalsRenderTest(private val language: String, private val width: I
         val distance = Format.lengthMeasure(meters, unit)
         val title = textNodes().single { "×" in it.text() }
         val text = title.text()
-        val number = title.layout().getBoundingBox(text.lastIndexOf(distance.number))
-        val symbol = title.layout().getBoundingBox(text.lastIndexOf(distance.unit.symbol))
+        // By their first characters: joiners may stand between the others (`unbroken`).
+        val times = text.indexOf('×')
+        val number = title.layout()
+            .getBoundingBox(text.indexOf(distance.number.first(), times))
+        val symbol = title.layout()
+            .getBoundingBox(text.indexOf(distance.unit.symbol.first(), times))
         val inOrder = if (Bidi.isRtl(Format.locale())) {
             number.left >= symbol.right
         } else {
