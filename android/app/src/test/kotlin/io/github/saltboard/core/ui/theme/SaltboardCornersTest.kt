@@ -25,6 +25,7 @@ import org.junit.Test
 class SaltboardCornersTest {
     private val circular = SaltboardCorners.Circular
     private val smooth = SaltboardCorners.Smooth
+    private val scale = saltboardShapes(displayCorner = 40.dp)
 
     @Test
     fun circularCornersAreTheRoundedCornerShapesOfBefore() {
@@ -34,10 +35,10 @@ class SaltboardCornersTest {
             circular.shape(28.dp, 28.dp, 0.dp, 0.dp),
         )
         assertEquals(RoundedCornerShape(percent = 50), circular.capsule)
-        assertSame(SaltboardShapes, circular.follow(SaltboardShapes))
+        assertSame(scale, circular.follow(scale))
         assertSame(CircleShape, circular.follow(CircleShape))
-        assertEquals(RoundedCornerShape(4.dp), SaltboardShapes.extraSmall)
-        assertEquals(RoundedCornerShape(16.dp), SaltboardShapes.large)
+        assertEquals(RoundedCornerShape(4.dp), scale.extraSmall)
+        assertEquals(RoundedCornerShape(24.dp), scale.large)
     }
 
     @Test
@@ -51,8 +52,8 @@ class SaltboardCornersTest {
             ),
             smooth.shape(16.dp),
         )
-        val followed = smooth.follow(SaltboardShapes)
-        steps(SaltboardShapes).zip(steps(followed)).forEach { (before, after) ->
+        val followed = smooth.follow(scale)
+        steps(scale).zip(steps(followed)).forEach { (before, after) ->
             assertTrue("$after is not smooth", after is SmoothCornerShape)
             assertEquals(before.topStart, after.topStart)
             assertEquals(before.topEnd, after.topEnd)
@@ -88,11 +89,13 @@ class SaltboardCornersTest {
     }
 
     @Test
-    fun theTranslucentBarsScaleFollowsTheStyleToo() {
-        val scale = translucentBarsShapes(48.dp)
-        val followed = smooth.follow(scale)
-        steps(followed).forEach { assertTrue("$it is not smooth", it is SmoothCornerShape) }
-        assertEquals(scale.large.topStart, followed.large.topStart)
+    fun cardsFollowTheDisplayCornerWithinTheirBounds() {
+        fun card(display: Int) = saltboardShapes(display.dp).large
+        assertEquals(RoundedCornerShape(24.dp), card(40))
+        assertEquals(RoundedCornerShape(20.dp), card(0))
+        assertEquals(RoundedCornerShape(32.dp), card(60))
+        assertEquals(RoundedCornerShape(12.dp), scale.medium)
+        assertEquals(RoundedCornerShape(32.dp), scale.extraLarge)
     }
 
     @Test

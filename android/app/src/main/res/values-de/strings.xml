@@ -8,7 +8,6 @@
     <string name="nav_week">Woche</string>
     <string name="nav_month">Monat</string>
     <string name="nav_activities">Aktivitäten</string>
-    <string name="nav_show_tabs">Alle Tabs anzeigen</string>
 
     <string name="action_back">Zurück</string>
     <string name="action_cancel">Abbrechen</string>
@@ -71,7 +70,7 @@
     <string name="settings_section_appearance">Darstellung</string>
     <string name="settings_dynamic_color">Hintergrundfarben verwenden</string>
     <string name="settings_translucent_bars">Durchscheinende Leisten (experimentell)</string>
-    <string name="settings_translucent_bars_hint">Navigationsleiste und obere Leisten schweben durchscheinend und weichgezeichnet über dem Inhalt; die untere Leiste wird beim Scrollen kleiner. Weniger durchsichtig bei aktivem Energiesparmodus oder reduzierter Transparenz.</string>
+    <string name="settings_translucent_bars_hint">Navigationsleiste und obere Leisten schweben durchscheinend und weichgezeichnet über dem Inhalt. Weniger durchsichtig bei aktivem Energiesparmodus oder reduzierter Transparenz.</string>
     <string name="settings_smooth_corners">Weiche Ecken (experimentell)</string>
     <string name="settings_smooth_corners_hint">Abgerundete Ecken gehen fließend in die geraden Kanten über, statt einem Kreisbogen zu folgen.</string>
     <string name="settings_show_weight">Gewicht anzeigen</string>

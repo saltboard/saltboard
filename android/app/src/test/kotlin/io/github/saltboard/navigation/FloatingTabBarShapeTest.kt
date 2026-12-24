@@ -38,7 +38,7 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * The floating tab bar always has circular ends (#272, android/docs/design.md §2.3): with "Smooth
  * corners" on, the capsule, its shadow and clip, and the selection lens draw exactly as with the
- * setting off, expanded and minimised. Rendered at xxhdpi over black, where the milky capsule's
+ * setting off. Rendered at xxhdpi over black, where the milky capsule's
  * edge and the lens's edge show clearly, so a smooth outline (up to about 1 dp off the circular
  * one near the ends) would change many pixels.
  */
@@ -62,48 +62,39 @@ class FloatingTabBarShapeTest {
     fun smoothCornersDrawTheBarAsCircularCornersDo() {
         compose.setContent {
             Column(Modifier.fillMaxSize().background(Color.Black)) {
-                for (minimized in MINIMIZED) {
-                    for (style in CornerStyle.entries) {
-                        TaggedBar(minimized, style)
-                    }
-                }
+                for (style in CornerStyle.entries) TaggedBar(style)
             }
         }
         compose.waitForIdle()
-        for (minimized in MINIMIZED) {
-            val circular = pixels(tag(minimized, CornerStyle.Circular))
-            val smooth = pixels(tag(minimized, CornerStyle.Smooth))
-            assertTrue("no bar drawn (minimized $minimized)", circular.any { it != BLACK })
-            assertEquals(circular.size, smooth.size)
-            val differing = circular.indices.count { differs(circular[it], smooth[it]) }
-            assertEquals("pixels changed by smooth corners (minimized $minimized)", 0, differing)
-        }
+        val circular = pixels(CornerStyle.Circular.name)
+        val smooth = pixels(CornerStyle.Smooth.name)
+        assertTrue("no bar drawn", circular.any { it != BLACK })
+        assertEquals(circular.size, smooth.size)
+        val differing = circular.indices.count { differs(circular[it], smooth[it]) }
+        assertEquals("pixels changed by smooth corners", 0, differing)
     }
 
     /** The bar in its own clipped box, with corner [style], tagged for [pixels]. */
     @Composable
-    private fun TaggedBar(minimized: Boolean, style: CornerStyle) {
+    private fun TaggedBar(style: CornerStyle) {
         Box(
             Modifier
                 .fillMaxWidth()
                 .height(BOX_HEIGHT)
                 .clipToBounds()
-                .testTag(tag(minimized, style)),
+                .testTag(style.name),
         ) {
             SaltboardTheme(darkTheme = false, dynamicColor = false, corners = style) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomStart) {
                     FloatingTabBar(
                         current = TopLevelDestination.entries.first(),
-                        minimized = minimized,
+                        layout = rememberFloatingTabBarLayout(),
                         onSelect = {},
-                        onExpand = {},
                     )
                 }
             }
         }
     }
-
-    private fun tag(minimized: Boolean, style: CornerStyle) = "bar-$minimized-$style"
 
     /** The ARGB pixels of the node tagged [tag]. */
     private fun pixels(tag: String): IntArray {
@@ -119,8 +110,6 @@ class FloatingTabBarShapeTest {
     }
 
     private companion object {
-        val MINIMIZED = listOf(false, true)
-
         /** Room for one bar with its gap below and part of its shadow above. */
         val BOX_HEIGHT = 120.dp
 

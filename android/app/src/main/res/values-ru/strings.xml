@@ -8,7 +8,6 @@
     <string name="nav_week">Неделя</string>
     <string name="nav_month">Месяц</string>
     <string name="nav_activities">Занятия</string>
-    <string name="nav_show_tabs">Показать все вкладки</string>
 
     <string name="action_back">Назад</string>
     <string name="action_cancel">Отмена</string>
@@ -71,7 +70,7 @@
     <string name="settings_section_appearance">Оформление</string>
     <string name="settings_dynamic_color">Цвета обоев</string>
     <string name="settings_translucent_bars">Полупрозрачные панели (экспериментально)</string>
-    <string name="settings_translucent_bars_hint">Панель навигации и верхние панели парят над содержимым, полупрозрачные и размытые; нижняя панель уменьшается при прокрутке. В режиме энергосбережения или при уменьшенной прозрачности они менее прозрачны.</string>
+    <string name="settings_translucent_bars_hint">Панель навигации и верхние панели парят над содержимым, полупрозрачные и размытые. В режиме энергосбережения или при уменьшенной прозрачности они менее прозрачны.</string>
     <string name="settings_smooth_corners">Плавные углы (экспериментально)</string>
     <string name="settings_smooth_corners_hint">Скруглённые углы плавно переходят в прямые края, а не следуют дуге окружности.</string>
     <string name="settings_show_weight">Показывать вес</string>

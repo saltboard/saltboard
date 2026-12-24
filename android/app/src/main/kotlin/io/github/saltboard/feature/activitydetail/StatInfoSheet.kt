@@ -38,8 +38,7 @@ import io.github.saltboard.core.ui.art.MetricIcons
 import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.metricNumber
-import io.github.saltboard.core.ui.translucent.saltboardSheetContainerColor
-import io.github.saltboard.core.ui.translucent.saltboardSheetShape
+import io.github.saltboard.core.ui.theme.saltboardSheetShape
 
 /*
  * The parts of a stat tile that are more than a number (docs/ux-activity-extras.md 1): its icon
@@ -82,7 +81,6 @@ fun StatInfoSheet(item: StatItem, surfArt: Boolean, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         shape = saltboardSheetShape(),
-        containerColor = saltboardSheetContainerColor(),
     ) {
         Column(
             Modifier.padding(horizontal = SaltboardSpacing.l).padding(bottom = SaltboardSpacing.xl),

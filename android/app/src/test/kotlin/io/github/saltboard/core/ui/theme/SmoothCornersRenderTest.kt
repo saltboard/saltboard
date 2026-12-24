@@ -71,7 +71,7 @@ class SmoothCornersRenderTest {
     @Test
     fun withTheOptionOffNothingChanges() {
         val shapes = render(CornerStyle.Circular)
-        assertEquals(SaltboardShapes, shapes)
+        assertEquals(saltboardShapes(DISPLAY_CORNER.dp), shapes)
         PROBED.forEach { assertProbe(it, smooth = false) }
     }
 
@@ -85,7 +85,6 @@ class SmoothCornersRenderTest {
                 SaltboardTheme(
                     darkTheme = false,
                     dynamicColor = false,
-                    look = SaltboardLook.Expressive,
                     corners = style,
                 ) {
                     themeShapes = MaterialTheme.shapes
@@ -93,7 +92,7 @@ class SmoothCornersRenderTest {
                     Box(Modifier.fillMaxSize().background(Color.White).testTag(ROOT)) {
                         Column {
                             Card(
-                                modifier = Modifier.size(WIDE.dp, TALL.dp).testTag(CARD),
+                                modifier = Modifier.size(WIDE.dp, CARD_TALL.dp).testTag(CARD),
                                 shape = MaterialTheme.shapes.large,
                                 colors = CardDefaults.cardColors(containerColor = Color.Black),
                             ) {}
@@ -167,6 +166,12 @@ class SmoothCornersRenderTest {
         const val SCALE = 6f
         const val WIDE = 120
         const val TALL = 70
+
+        /** Room for the whole smooth curve of a card's corners. */
+        const val CARD_TALL = 110
+
+        /** The display corner where none is reported, as here; a card is 16 dp less round. */
+        const val DISPLAY_CORNER = 40
         const val BUTTON = 40
         const val GAP = 10
         const val CANVAS_RADIUS = 16f
@@ -177,8 +182,8 @@ class SmoothCornersRenderTest {
         const val CANVAS = "canvas"
 
         val PROBED = listOf(
-            // The theme's large step: 16 dp.
-            Probe(CARD, 16f),
+            // The theme's large step.
+            Probe(CARD, DISPLAY_CORNER - 16f),
             // A capsule: half the button's height.
             Probe(BUTTON_TAG, BUTTON / 2f),
             Probe(CANVAS, CANVAS_RADIUS),

@@ -10,7 +10,6 @@
     <string name="nav_week">Semana</string>
     <string name="nav_month">Mês</string>
     <string name="nav_activities">Atividades</string>
-    <string name="nav_show_tabs">Mostrar todas as guias</string>
 
     <string name="action_back">Voltar</string>
     <string name="action_cancel">Cancelar</string>
@@ -72,7 +71,7 @@
     <string name="settings_section_appearance">Aparência</string>
     <string name="settings_dynamic_color">Usar cores do papel de parede</string>
     <string name="settings_translucent_bars">Barras translúcidas (experimental)</string>
-    <string name="settings_translucent_bars_hint">A barra de navegação e as barras superiores flutuam sobre o conteúdo, translúcidas e desfocadas; a barra inferior diminui enquanto você rola a tela. Ficam menos transparentes quando a Economia de bateria ou a redução de transparência está ativa.</string>
+    <string name="settings_translucent_bars_hint">A barra de navegação e as barras superiores flutuam sobre o conteúdo, translúcidas e desfocadas. Ficam menos transparentes quando a Economia de bateria ou a redução de transparência está ativa.</string>
     <string name="settings_smooth_corners">Cantos suaves (experimental)</string>
     <string name="settings_smooth_corners_hint">Os cantos arredondados passam gradualmente para as bordas retas em vez de seguir um arco de círculo.</string>
     <string name="settings_show_weight">Mostrar peso</string>

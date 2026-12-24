@@ -4,7 +4,6 @@
 package io.github.saltboard.core.ui.translucent
 
 import kotlin.math.roundToInt
-import kotlin.math.sign
 
 /**
  * How the translucent bars are rendered.
@@ -47,17 +46,10 @@ fun translucentQuality(
  *
  * The backdrop is blurred, saturated and then *luminosity-compressed*: every colour channel of the
  * content is mapped into a band ([lumaBand]). Full-width top bars carry titles: a strong blur, a
- * narrow band and a fixed tint ("regular" material). The floating tab bar is flat, translucent
- * *milky* material: a blur that makes text behind it illegible and a
- * milky `surface` tint ([TranslucentPalette.tint]) of [FLOATING_TINT_LIGHT] / [FLOATING_TINT_DARK]
- * (full content range), so colours and shapes behind it
- * softly show through; no rim, sheen or refraction (M3E: no 3D bevel). The tint rises only where
- * the labels need it, and never above [FLOATING_TINT_MAX] ([floatingTint]: the tint keeps
- * the buttons legible whatever is behind them). The selection lens
- * is a soft translucent tonal pill
- * ([lensColor]: `secondaryContainer`, as the M3 navigation indicator) that only has to be
- * visibly distinct from calm content's bar ([MIN_LENS_CONTRAST]) and carries its label in
- * [TranslucentPalette.onLens].
+ * narrow band and a fixed tint ("regular" material). The floating tab bar is flat *milky* material:
+ * a blur that makes text behind it illegible and a dense `surface` tint ([FLOATING_TINT]) over the
+ * full range of the content, so its colours still show softly while the labels, the selected tab's
+ * pill and the bar's edge keep their contrast over whatever lies behind (TranslucentMaterialTest).
  */
 object TranslucentMaterial {
     /** Blur radius of top bars' backdrop, dp (Android's blur radius; converted to px). */
@@ -100,21 +92,10 @@ object TranslucentMaterial {
     const val FLOATING_DARK_LUMA_SCALE = 1f
 
     /**
-     * Milky tint of the floating tab bar, light theme ([TranslucentPalette.tint] = `surface`):
-     * translucent white milk, content behind it visibly shows through (much more tint is
-     * practically opaque).
+     * Milky `surface` tint of the floating tab bar, in both themes. The least at which the bar, its
+     * `outline` edge and the content around it are 3:1 apart over every content.
      */
-    const val FLOATING_TINT_LIGHT = 0.55f
-
-    /** Milky tint in the dark theme: smoky `surface`. */
-    const val FLOATING_TINT_DARK = 0.65f
-
-    /**
-     * The adaptive tint never goes above this. Only near-black (light) or near-white (dark)
-     * content under the labels lifts it, by a few percent (≈ 56 % / ≈ 68 %), to reach
-     * [TARGET_CONTRAST]; calm content keeps the floor (TranslucentMaterialTest).
-     */
-    const val FLOATING_TINT_MAX = 0.9f
+    const val FLOATING_TINT = 0.82f
 
     /**
      * Tint opacity of full-width top bars: titles and subtitles sit on them, so they stay calmer.
@@ -140,36 +121,11 @@ object TranslucentMaterial {
     const val SHEEN_DARK = 0.05f
 
     /**
-     * Opacity of the selection lens's `secondaryContainer` over the milky bar: a
-     * very light pill, barely darker than the bar (an opaque or `secondary` pill looks too strong).
-     */
-    const val LENS_ALPHA = 0.9f
-
-    /**
-     * The selection lens against the bar over calm content (the app's background and cards):
-     * visibly distinct, nothing more (luminance ratio; ≈ 1.2:1 in light, ≈ 1.5:1 in dark). Not
-     * WCAG 1.4.11's 3:1: as in the M3 navigation bar, the selected state is not carried by the
-     * pill's colour alone but by the filled icon and the emphasized label, and TalkBack announces
-     * the tab as selected; the pill is a supporting cue. Over mid-grey content it may fade.
-     */
-    const val MIN_LENS_CONTRAST = 1.15
-
-    /** WCAG AA for labels (tab labels are 12 sp). */
-    const val MIN_CONTRAST = 4.5
-
-    /**
-     * What the adaptive tint aims for over the sampled worst colour: above [MIN_CONTRAST], because
-     * a sample pixel (a few dp wide) averages away some detail under a label.
-     */
-    const val TARGET_CONTRAST = 5.0
-
-    /**
      * Tint opacity over the backdrop for [quality], theme ([dark]) and kind of chrome ([floating]).
-     * For the floating tab bar's material with blur this is the *floor* of [floatingTint].
      */
     fun tintAlpha(quality: TranslucentQuality, dark: Boolean, floating: Boolean): Float = when {
         quality == TranslucentQuality.Frosted -> FROSTED_ALPHA
-        floating -> if (dark) FLOATING_TINT_DARK else FLOATING_TINT_LIGHT
+        floating -> FLOATING_TINT
         else -> if (dark) BAR_TINT_DARK else BAR_TINT_LIGHT
     }
 
@@ -224,18 +180,6 @@ object TranslucentMaterial {
         return matrix
     }
 
-    /** [rgb] (0xRRGGBB, alpha ignored) through a colour [matrix] ([colorMatrix] layout). */
-    fun applyMatrix(matrix: FloatArray, rgb: Int): Int {
-        val r = (rgb shr 16) and 0xFF
-        val g = (rgb shr 8) and 0xFF
-        val b = rgb and 0xFF
-        fun row(i: Int): Int {
-            val v = matrix[i * 5] * r + matrix[i * 5 + 1] * g + matrix[i * 5 + 2] * b
-            return (v + matrix[i * 5 + 4]).roundToInt().coerceIn(0, 255)
-        }
-        return (row(0) shl 16) or (row(1) shl 8) or row(2)
-    }
-
     /**
      * The worst content colour (0xRRGGBB) after the luminosity band: black under the light
      * material, white under the dark material.
@@ -248,11 +192,10 @@ object TranslucentMaterial {
 
     /**
      * The background labels sit on: [content] (already through the band) under a [tint] of
-     * [surface] (the tint colour: [TranslucentPalette.tint] for the floating tab bar), then the
-     * sheen of the theme and kind of chrome ([sheen]), which lifts the background (it only counts
-     * in the dark theme, where it works against light labels). The floating tab bar's shadow does
-     * not count: the blurred backdrop copy under the tint is opaque, so the shadow never shows
-     * under the labels.
+     * [surface], then the sheen of the theme and kind of chrome ([sheen]), which lifts the
+     * background (it only counts in the dark theme, where it works against light labels). The
+     * floating tab bar's shadow does not count: the blurred backdrop copy under the tint is opaque,
+     * so the shadow never shows under the labels.
      */
     fun translucentUnderLabels(
         content: Int,
@@ -273,8 +216,7 @@ object TranslucentMaterial {
 
     /**
      * The worst background text on the material can get, as 0xRRGGBB: [worstContent] under the
-     * fixed tint ([tintAlpha]). For the floating tab bar the adaptive tint is checked by
-     * [floatingTint].
+     * fixed tint ([tintAlpha]).
      *
      * @param surface the theme's `surface` colour, 0xRRGGBB.
      */
@@ -286,116 +228,6 @@ object TranslucentMaterial {
             dark,
             floating,
         )
-
-    /** [top] with [alpha] over [bottom], both 0xRRGGBB. */
-    fun over(top: Int, alpha: Float, bottom: Int): Int {
-        fun channel(shift: Int): Int =
-            (alpha * ((top shr shift) and 0xFF) + (1 - alpha) * ((bottom shr shift) and 0xFF))
-                .toInt().coerceIn(0, 255)
-        return (channel(16) shl 16) or (channel(8) shl 8) or channel(0)
-    }
-
-    /** Contrast of the unselected tab labels (`onSurface`) on the bar's [background]. */
-    fun labelContrast(background: Int, palette: TranslucentPalette): Double =
-        contrast(palette.onSurface, background)
-
-    /**
-     * The selection lens's colour: [TranslucentPalette.lens] (`secondaryContainer`) at [LENS_ALPHA]
-     * over the bar's [background].
-     */
-    fun lensColor(background: Int, palette: TranslucentPalette): Int =
-        over(palette.lens, LENS_ALPHA, background)
-
-    /** Luminance ratio of the selection lens against the bar's [background]. */
-    fun lensContrast(background: Int, palette: TranslucentPalette): Double =
-        contrast(lensColor(background, palette), background)
-
-    /**
-     * Contrast of the selected tab's label ([TranslucentPalette.onLens]) on the lens over the bar.
-     */
-    fun selectedLabelContrast(background: Int, palette: TranslucentPalette): Double =
-        contrast(palette.onLens, lensColor(background, palette))
-
-    /**
-     * The smallest tint (≥ [floor]) of the floating tab bar over the content colour [worst]
-     * (0xRRGGBB, after the band) at which the tab labels reach [target] ([labelContrast]). A denser
-     * tint always helps over the worst content, because the tint colour is what labels are designed
-     * against.
-     */
-    fun requiredTint(
-        worst: Int,
-        palette: TranslucentPalette,
-        dark: Boolean,
-        floor: Float,
-        target: Double = TARGET_CONTRAST,
-    ): Float {
-        fun ok(tint: Float): Boolean {
-            val bar = translucentUnderLabels(worst, palette.tint, tint, dark, floating = true)
-            return labelContrast(bar, palette) >= target
-        }
-        if (ok(floor)) return floor
-        var low = floor
-        var high = 1f
-        repeat(20) {
-            val mid = (low + high) / 2
-            if (ok(mid)) high = mid else low = mid
-        }
-        return high
-    }
-
-    /**
-     * Adaptive tint of the floating tab bar: the floor ([tintAlpha]) over calm content, rising
-     * only as far as the darkest (light theme) or brightest (dark theme) part of the [sample]
-     * needs for [TARGET_CONTRAST] (labels), at most [FLOATING_TINT_MAX]. Without a sample yet,
-     * the worst possible content is assumed ([worstContent]), so labels are never unreadable.
-     */
-    fun floatingTint(sample: BackdropSample?, palette: TranslucentPalette, dark: Boolean): Float {
-        val floor = tintAlpha(TranslucentQuality.Blur, dark, floating = true)
-        val worst = sample?.worst ?: worstContent(dark, floating = true)
-        return requiredTint(worst, palette, dark, floor).coerceAtMost(FLOATING_TINT_MAX)
-    }
-
-    /**
-     * Reads a coarse capture of the content under the floating tab bar ([pixels], ARGB, row-major,
-     * [width] × [height], each pixel a few dp wide): puts it through the floating tab bar's colour
-     * matrix, averages each pixel with its neighbours (3 × 3, less than the material's own blur, so
-     * extremes stay on the safe side) and returns the worst colour for labels. Null for an empty
-     * capture.
-     */
-    fun sampleBackdrop(pixels: IntArray, width: Int, height: Int, dark: Boolean): BackdropSample? {
-        if (width <= 0 || height <= 0 || pixels.size < width * height) return null
-        val matrix = backdropMatrix(dark, floating = true)
-        val banded = IntArray(width * height) { applyMatrix(matrix, pixels[it]) }
-        var worst = 0
-        var worstLuminance = if (dark) -1.0 else 2.0
-        for (y in 0 until height) {
-            for (x in 0 until width) {
-                var r = 0
-                var g = 0
-                var b = 0
-                var n = 0
-                for (dy in -1..1) {
-                    for (dx in -1..1) {
-                        val sx = x + dx
-                        val sy = y + dy
-                        if (sx !in 0 until width || sy !in 0 until height) continue
-                        val c = banded[sy * width + sx]
-                        r += (c shr 16) and 0xFF
-                        g += (c shr 8) and 0xFF
-                        b += c and 0xFF
-                        n++
-                    }
-                }
-                val avg = ((r / n) shl 16) or ((g / n) shl 8) or (b / n)
-                val l = luminance(avg)
-                if (if (dark) l > worstLuminance else l < worstLuminance) {
-                    worstLuminance = l
-                    worst = avg
-                }
-            }
-        }
-        return BackdropSample(worst = worst)
-    }
 
     /** WCAG 2.x contrast ratio of two 0xRRGGBB colours (1..21). */
     fun contrast(a: Int, b: Int): Double {
@@ -411,74 +243,5 @@ object TranslucentMaterial {
             return if (c <= 0.03928) c / 12.92 else Math.pow((c + 0.055) / 1.055, 2.4)
         }
         return 0.2126 * linear(16) + 0.7152 * linear(8) + 0.0722 * linear(0)
-    }
-}
-
-/**
- * The theme colours the tab bar's contrast depends on, as 0xRRGGBB (dynamic colour included).
- *
- * @property surface the app background (`surface`).
- * @property onSurface unselected tab labels and icons.
- * @property tint the milky tint of the floating tab bar (`surface`).
- * @property lens the selection lens's colour (`secondaryContainer`, at
- *   [TranslucentMaterial.LENS_ALPHA]).
- * @property onLens the selected tab's icon and label (`onSecondaryContainer`).
- */
-data class TranslucentPalette(
-    val surface: Int,
-    val onSurface: Int,
-    val tint: Int,
-    val lens: Int,
-    val onLens: Int,
-)
-
-/**
- * What the floating tab bar's material learned from the content under it
- * ([TranslucentMaterial.sampleBackdrop]).
- *
- * @property worst the content colour (after the luminosity band, 0xRRGGBB) that is hardest for the
- *   labels: the darkest under the light material, the brightest under the dark material.
- */
-data class BackdropSample(val worst: Int)
-
-/**
- * Decides when the floating tab bar minimises:
- * reading on (content moving up) for [thresholdPx] minimises it, scrolling back by the same
- * distance expands it. Small back-and-forth movements below the threshold change nothing.
- *
- * @param thresholdPx scroll distance in pixels that flips the state; must be > 0.
- */
-class TabBarMinimizer(private val thresholdPx: Float) {
-    private var travel = 0f
-
-    /**
-     * Feeds one vertical scroll step.
-     *
-     * @param consumedY pixels the content scrolled in this step (Compose sign: negative = content
-     *   moved up, i.e. the user reads further down).
-     * @return true to minimise, false to expand, or null when the threshold was not crossed.
-     */
-    fun onScroll(consumedY: Float): Boolean? {
-        if (consumedY == 0f) return null
-        if (travel != 0f && sign(travel) != sign(consumedY)) travel = 0f
-        travel += consumedY
-        return when {
-            travel <= -thresholdPx -> {
-                travel = 0f
-                true
-            }
-
-            travel >= thresholdPx -> {
-                travel = 0f
-                false
-            }
-
-            else -> null
-        }
-    }
-
-    /** Forgets the distance travelled (e.g. after a tab switch). */
-    fun reset() {
-        travel = 0f
     }
 }

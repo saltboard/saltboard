@@ -38,9 +38,8 @@ import io.github.saltboard.core.ui.LocalAppClock
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.components.saltboardToggleButtonShapes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import io.github.saltboard.core.ui.theme.saltboardSheetShape
 import io.github.saltboard.core.ui.theme.tabularNumbers
-import io.github.saltboard.core.ui.translucent.saltboardSheetContainerColor
-import io.github.saltboard.core.ui.translucent.saltboardSheetShape
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -74,7 +73,6 @@ internal fun PeriodFilterSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         shape = saltboardSheetShape(),
-        containerColor = saltboardSheetContainerColor(),
     ) {
         SheetColumn(title = stringResource(R.string.act_filter_period)) {
             ChipFlow {

@@ -46,9 +46,8 @@ import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.activityTypeIcon
 import io.github.saltboard.core.ui.theme.icon
+import io.github.saltboard.core.ui.theme.saltboardSheetShape
 import io.github.saltboard.core.ui.theme.tabularNumbers
-import io.github.saltboard.core.ui.translucent.saltboardSheetContainerColor
-import io.github.saltboard.core.ui.translucent.saltboardSheetShape
 import kotlinx.coroutines.launch
 
 /**
@@ -76,7 +75,6 @@ internal fun TypeFilterSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         shape = saltboardSheetShape(),
-        containerColor = saltboardSheetContainerColor(),
     ) {
         SheetColumn(title = stringResource(R.string.act_filter_type)) {
             when {

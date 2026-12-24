@@ -107,13 +107,12 @@ class QaAppSettingsTest {
     }
 
     @Test
-    fun experimentalLooksFollowTheAppDefaultsAndCanBeTurnedOff() {
+    fun experimentalLooksFollowTheAppDefaultsAndCanBeSwitched() {
         val defaults = renderedWith("") { useTranslucentBars.first() to useSmoothCorners.first() }
-        assertEquals(true to true, defaults)
-        val off = renderedWith("use_translucent_bars=off, use_smooth_corners=off") {
+        assertEquals(false to true, defaults)
+        val switched = renderedWith("use_translucent_bars=on, use_smooth_corners=off") {
             useTranslucentBars.first() to useSmoothCorners.first()
         }
-        assertFalse(off.first)
-        assertFalse(off.second)
+        assertEquals(true to false, switched)
     }
 }

@@ -124,15 +124,25 @@ class AppPreferencesTest {
     }
 
     @Test
-    fun translucentBarsAreOnByDefaultAndAStoredOffIsKept() = runBlocking {
+    fun translucentBarsAreOffUntilChosenAndEveryStoredChoiceIsKept() = runBlocking {
         val first = open()
-        assertTrue(first.useTranslucentBars.first())
-        first.setUseTranslucentBars(false)
+        assertFalse(first.useTranslucentBars.first())
+        first.setUseTranslucentBars(true)
         closeAll()
         val reopened = open()
-        assertFalse(reopened.useTranslucentBars.first())
-        reopened.setUseTranslucentBars(true)
         assertTrue(reopened.useTranslucentBars.first())
+        reopened.setUseTranslucentBars(false)
+        assertFalse(reopened.useTranslucentBars.first())
+    }
+
+    /** A default may change later: only a choice of the person is written. */
+    @Test
+    fun readingTheLookStoresNothing() = runBlocking {
+        val store = store()
+        val preferences = AppPreferences(store) { "PL" }
+        preferences.useTranslucentBars.first()
+        preferences.useSmoothCorners.first()
+        assertTrue(store.data.first().asMap().isEmpty())
     }
 
     @Test

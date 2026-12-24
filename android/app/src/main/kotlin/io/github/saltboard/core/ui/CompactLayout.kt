@@ -20,36 +20,20 @@ object CompactLayout {
     /** Font scale from which grids drop to two columns (the Today rings' large-font layout). */
     const val LARGE_FONT_SCALE = 1.3f
 
-    /** Room (dp at 100 % font) a navigation tab needs to show its label without cutting it. */
-    const val NAV_LABEL_ROOM_DP = 72f
-
-    /** Side inset (dp) of the floating tab bar from the screen edges; less on narrow phones. */
-    const val FLOATING_TAB_BAR_SIDE_INSET_DP = 20f
+    /**
+     * Side inset (dp) of the floating tab bar from the screen edges: the gutter of the screen, so
+     * the bar lines up with the cards.
+     */
+    const val FLOATING_TAB_BAR_SIDE_INSET_DP = 16f
 
     /**
-     * [FLOATING_TAB_BAR_SIDE_INSET_DP] on narrow phones, where every dp of the bar goes to the tabs
-     * and the selected tab's label.
+     * [FLOATING_TAB_BAR_SIDE_INSET_DP] on narrow phones, where every dp of the bar goes to the
+     * tabs' labels.
      */
-    const val FLOATING_TAB_BAR_SIDE_INSET_NARROW_DP = 12f
+    const val FLOATING_TAB_BAR_SIDE_INSET_NARROW_DP = 8f
 
     /** True below [NARROW_WIDTH_DP]. */
     fun isNarrow(widthDp: Float): Boolean = widthDp < NARROW_WIDTH_DP
-
-    /**
-     * Whether every navigation tab shows its label. When false, only the selected tab does and the
-     * others show their icon (M3 navigation bar guidance for tight bars); the hidden labels stay
-     * the tabs' accessibility names. Labels need [NAV_LABEL_ROOM_DP] per tab at 100 % font, scaled
-     * by [fontScale].
-     */
-    fun showAllNavLabels(widthDp: Float, fontScale: Float, tabCount: Int): Boolean {
-        if (isNarrow(widthDp)) return false
-        if (tabCount <= 0) return true
-        return widthDp / tabCount >= NAV_LABEL_ROOM_DP * fontScale.coerceAtLeast(1f)
-    }
-
-    /** Whether a tab's label is drawn: always for the [selected] tab, else [showAllNavLabels]. */
-    fun showNavLabel(selected: Boolean, widthDp: Float, fontScale: Float, tabCount: Int): Boolean =
-        selected || showAllNavLabels(widthDp, fontScale, tabCount)
 
     /** Floating tab bar side inset (dp) for a window [widthDp] wide. */
     fun floatingTabBarSideInsetDp(widthDp: Float): Float = if (isNarrow(widthDp)) {

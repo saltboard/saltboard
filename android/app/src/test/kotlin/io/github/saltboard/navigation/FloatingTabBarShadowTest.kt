@@ -36,8 +36,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The floating tab bar's shadow (#43, android/docs/translucent-bars.md "Shadow"): soft, visible
- * all around the capsule (above, at the sides and below), in the same place expanded and
- * minimised. Rendered over white in the light theme (1 px = 1 dp), where the old elevation shadow
+ * all around the capsule (above, at the sides and below). Rendered over white in the light theme (1 px = 1 dp), where the old elevation shadow
  * disappeared.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -72,16 +71,7 @@ class FloatingTabBarShadowTest {
     }
 
     @Test
-    fun theShadowIsVisibleAllAroundTheExpandedCapsule() {
-        assertShadowAllAround(minimized = false)
-    }
-
-    @Test
-    fun theMinimisedCapsuleKeepsTheShadow() {
-        assertShadowAllAround(minimized = true)
-    }
-
-    private fun assertShadowAllAround(minimized: Boolean) {
+    fun theShadowIsVisibleAllAroundTheCapsule() {
         compose.setContent {
             CompositionLocalProvider(LocalDensity provides Density(1f, 1f)) {
                 SaltboardTheme(
@@ -92,9 +82,8 @@ class FloatingTabBarShadowTest {
                     Box(Modifier.fillMaxSize().background(Color.White).testTag(ROOT)) {
                         FloatingTabBar(
                             current = TopLevelDestination.Today,
-                            minimized = minimized,
+                            layout = rememberFloatingTabBarLayout(),
                             onSelect = {},
-                            onExpand = {},
                             modifier = Modifier.align(Alignment.BottomCenter),
                         )
                     }

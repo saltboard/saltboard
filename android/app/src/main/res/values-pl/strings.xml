@@ -9,7 +9,6 @@
     <string name="nav_week">Tydzień</string>
     <string name="nav_month">Miesiąc</string>
     <string name="nav_activities">Aktywności</string>
-    <string name="nav_show_tabs">Pokaż wszystkie karty</string>
 
     <!-- Common actions -->
     <string name="action_back">Wstecz</string>
@@ -83,7 +82,7 @@
     <string name="settings_section_appearance">Wygląd</string>
     <string name="settings_dynamic_color">Kolory z tapety</string>
     <string name="settings_translucent_bars">Półprzezroczyste paski (eksperymentalne)</string>
-    <string name="settings_translucent_bars_hint">Pasek nawigacji i górne paski unoszą się nad treścią, półprzezroczyste i rozmyte; dolny pasek zmniejsza się podczas przewijania. Mniej przezroczyste, gdy włączone jest oszczędzanie baterii lub ograniczona przezroczystość.</string>
+    <string name="settings_translucent_bars_hint">Pasek nawigacji i górne paski unoszą się nad treścią, półprzezroczyste i rozmyte. Mniej przezroczyste, gdy włączone jest oszczędzanie baterii lub ograniczona przezroczystość.</string>
     <string name="settings_smooth_corners">Gładkie narożniki (eksperymentalne)</string>
     <string name="settings_smooth_corners_hint">Zaokrąglone narożniki płynnie przechodzą w proste krawędzie zamiast biec po łuku koła.</string>
     <string name="settings_show_weight">Pokazuj wagę</string>

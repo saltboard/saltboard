@@ -10,7 +10,6 @@
     <string name="nav_week">الأسبوع</string>
     <string name="nav_month">الشهر</string>
     <string name="nav_activities">الأنشطة</string>
-    <string name="nav_show_tabs">عرض كل علامات التبويب</string>
 
     <!-- Common actions -->
     <string name="action_back">رجوع</string>
@@ -84,7 +83,7 @@
     <string name="settings_section_appearance">المظهر</string>
     <string name="settings_dynamic_color">استخدام ألوان الخلفية</string>
     <string name="settings_translucent_bars">أشرطة شبه شفافة (تجريبي)</string>
-    <string name="settings_translucent_bars_hint">يطفو شريط التنقّل والأشرطة العلوية فوق المحتوى، شبه شفافة وضبابية؛ ويصغر الشريط السفلي أثناء التمرير. تصبح أقل شفافية أثناء تشغيل توفير البطارية أو تقليل الشفافية.</string>
+    <string name="settings_translucent_bars_hint">يطفو شريط التنقّل والأشرطة العلوية فوق المحتوى، شبه شفافة وضبابية. تصبح أقل شفافية أثناء تشغيل توفير البطارية أو تقليل الشفافية.</string>
     <string name="settings_smooth_corners">زوايا ناعمة (تجريبي)</string>
     <string name="settings_smooth_corners_hint">تنحني الزوايا المستديرة تدريجيًا نحو الحواف المستقيمة بدلًا من اتباع قوس دائري.</string>
     <string name="settings_show_weight">إظهار الوزن</string>

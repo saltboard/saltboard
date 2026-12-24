@@ -8,7 +8,6 @@
     <string name="nav_week">Semana</string>
     <string name="nav_month">Mes</string>
     <string name="nav_activities">Actividades</string>
-    <string name="nav_show_tabs">Mostrar todas las pestañas</string>
 
     <string name="action_back">Atrás</string>
     <string name="action_cancel">Cancelar</string>
@@ -71,7 +70,7 @@
     <string name="settings_section_appearance">Apariencia</string>
     <string name="settings_dynamic_color">Usar colores del fondo de pantalla</string>
     <string name="settings_translucent_bars">Barras translúcidas (experimental)</string>
-    <string name="settings_translucent_bars_hint">La barra de navegación y las barras superiores flotan sobre el contenido, translúcidas y difuminadas; la barra inferior se reduce al desplazarte. Menos transparentes con el ahorro de batería o la transparencia reducida activados.</string>
+    <string name="settings_translucent_bars_hint">La barra de navegación y las barras superiores flotan sobre el contenido, translúcidas y difuminadas. Menos transparentes con el ahorro de batería o la transparencia reducida activados.</string>
     <string name="settings_smooth_corners">Esquinas suaves (experimental)</string>
     <string name="settings_smooth_corners_hint">Las esquinas redondeadas pasan gradualmente a los bordes rectos en lugar de seguir un arco circular.</string>
     <string name="settings_show_weight">Mostrar peso</string>

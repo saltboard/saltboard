@@ -54,9 +54,8 @@ import io.github.saltboard.core.ui.spokenDuration
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.metricNumber
+import io.github.saltboard.core.ui.theme.saltboardSheetShape
 import io.github.saltboard.core.ui.theme.tabularNumbers
-import io.github.saltboard.core.ui.translucent.saltboardSheetContainerColor
-import io.github.saltboard.core.ui.translucent.saltboardSheetShape
 import java.time.LocalDate
 import kotlin.math.abs
 
@@ -260,7 +259,6 @@ private fun SleepCoachInfoSheet(timing: SleepTiming?, is24Hour: Boolean, onDismi
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         shape = saltboardSheetShape(),
-        containerColor = saltboardSheetContainerColor(),
     ) {
         Column(
             Modifier.padding(horizontal = SaltboardSpacing.l).padding(bottom = SaltboardSpacing.xl),

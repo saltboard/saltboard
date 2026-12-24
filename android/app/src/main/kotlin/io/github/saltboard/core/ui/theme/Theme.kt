@@ -17,28 +17,26 @@ import io.github.saltboard.core.ui.Format
 /**
  * App theme: Material 3 Expressive (expressive motion scheme, stable in material3 1.5.0), dynamic
  * color when [dynamicColor] is on (always available: minSdk 35), otherwise the app's own Lagoon
- * schemes. Explicit [SaltboardShapes] and [SaltboardTypography]. Extended colors (trend, data series, activity)
+ * schemes. Explicit [saltboardShapes] and [SaltboardTypography]. Extended colors (trend, data series, activity)
  * via [LocalSaltboardColors] and topic colors via [LocalSaltboardTopicColors]; they never follow
  * dynamic color, so cards, rings and charts keep their colors and stay vivid in dark mode
  * (design.md §2.1, §12).
  *
- * This is the single theme entry point. [look] switches the experimental translucent bars look
- * (docs/translucent-bars.md): it only swaps the corner scale for concentric [translucentBarsShapes]
- * and publishes [LocalSaltboardLook]; colors, type and motion stay M3E. With
- * [SaltboardLook.Expressive] the theme is exactly the M3E theme.
+ * This is the single theme entry point. [look] is the look of the bars (docs/translucent-bars.md),
+ * published as [LocalSaltboardLook]; colors, shapes, type and motion are the same in both.
  *
  * [corners] is the corner style ("Smooth corners (experimental)", #42): the shape scale is passed
  * through [SaltboardCorners.follow] and [LocalSaltboardCorners] is provided, so every rounded
  * corner follows it. [CornerStyle.Circular] leaves the scale untouched.
  *
- * [look] and [corners] default to the app's defaults (translucent bars and smooth corners on,
- * #236), so previews show what a fresh install shows.
+ * [look] and [corners] default to the app's defaults (standard bars, smooth corners), so previews
+ * show what a fresh install shows.
  */
 @Composable
 fun SaltboardTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean,
-    look: SaltboardLook = SaltboardLook.TranslucentBars,
+    look: SaltboardLook = SaltboardLook.Expressive,
     corners: CornerStyle = CornerStyle.Smooth,
     content: @Composable () -> Unit,
 ) {
@@ -56,13 +54,8 @@ fun SaltboardTheme(
 
     val displayCorner = rememberDisplayCornerRadius()
     val cornerSource = SaltboardCorners.of(corners)
-    val shapes = remember(look, displayCorner, cornerSource) {
-        val scale = if (look.isTranslucentBars) {
-            translucentBarsShapes(displayCorner)
-        } else {
-            SaltboardShapes
-        }
-        cornerSource.follow(scale)
+    val shapes = remember(displayCorner, cornerSource) {
+        cornerSource.follow(saltboardShapes(displayCorner))
     }
 
     CompositionLocalProvider(

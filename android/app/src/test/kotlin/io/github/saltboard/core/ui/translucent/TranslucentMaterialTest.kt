@@ -3,14 +3,14 @@
 
 package io.github.saltboard.core.ui.translucent
 
+import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The material keeps text legible over any content and the selection lens a soft but visible pill
- * (docs/translucent-bars.md 3).
+ * The material keeps the tabs legible and the bar, its edge and the selected tab's pill apart from
+ * each other and from the content, whatever that is (docs/translucent-bars.md 3).
  */
 class TranslucentMaterialTest {
     // The app's own scheme (core/ui/theme/Color.kt).
@@ -18,42 +18,37 @@ class TranslucentMaterialTest {
     private val lightOnSurface = 0x171D1C
     private val lightOnSurfaceVariant = 0x3F4947
     private val darkSurface = 0x0E1413
-    private val darkOnSurface = 0xDEE4E2
     private val darkOnSurfaceVariant = 0xBEC9C5
 
-    private val lightPalette = TranslucentPalette(
-        surface = lightSurface,
-        onSurface = lightOnSurface,
-        tint = lightSurface,
-        lens = 0xCCE8E2,
-        onLens = 0x05201C,
-    )
-    private val darkPalette = TranslucentPalette(
-        surface = darkSurface,
-        onSurface = darkOnSurface,
-        tint = darkSurface,
-        lens = 0x334B47,
-        onLens = 0xCCE8E2,
-    )
+    /** The colours of the floating tab bar, as 0xRRGGBB. */
+    private data class Palette(
+        val surface: Int,
+        val onSurface: Int,
+        val outline: Int,
+        val primary: Int,
+        val onPrimary: Int,
+    ) {
+        val dark = TranslucentMaterial.luminance(surface) < 0.5
+    }
 
     /**
-     * Light and dark palettes: the app's own, the M3 baseline (purple) scheme, and the bare tones
-     * dynamic colour uses for every hue (surface T98 / T6, onSurface T10 / T90,
-     * secondaryContainer T90 / T30, onSecondaryContainer T10 / T90, and T30 in light as in the
-     * 2025 schemes): WCAG luminance depends only on the tone, so greys of those tones stand for
-     * any wallpaper hue.
+     * The app's own colours, the M3 baseline (purple) scheme, and the bare tones dynamic colour
+     * uses for every hue: WCAG luminance depends only on the tone, so greys of those tones stand
+     * for any wallpaper.
      */
-    private val palettes: List<Pair<TranslucentPalette, Boolean>> = listOf(
-        lightPalette to false,
-        darkPalette to true,
-        TranslucentPalette(0xFEF7FF, 0x1D1B20, 0xFEF7FF, 0xE8DEF8, 0x1D192B) to false,
-        TranslucentPalette(0x141218, 0xE6E0E9, 0x141218, 0x4A4458, 0xE8DEF8) to true,
-        TranslucentPalette(t(98), t(10), t(98), t(90), t(10)) to false,
-        TranslucentPalette(t(98), t(10), t(98), t(90), t(30)) to false,
-        TranslucentPalette(t(6), t(90), t(6), t(30), t(90)) to true,
+    private val palettes = listOf(
+        Palette(lightSurface, lightOnSurface, 0x6F7977, 0x006B5F, 0xFFFFFF),
+        Palette(darkSurface, 0xDEE4E2, 0x899390, 0x53DBC9, 0x003731),
+        Palette(0xFEF7FF, 0x1D1B20, 0x79747E, 0x6750A4, 0xFFFFFF),
+        Palette(0x141218, 0xE6E0E9, 0x938F99, 0xD0BCFF, 0x381E72),
+        Palette(t(98), t(10), t(50), t(40), t(100)),
+        Palette(t(6), t(90), t(60), t(80), t(20)),
     )
 
-    private fun palette(dark: Boolean) = if (dark) darkPalette else lightPalette
+    /** What can lie behind the bar: every grey, and colours from every part of the cube. */
+    private val contents: List<Int> = (0..255 step 5).map(::grey) + CHANNEL.flatMap { r ->
+        CHANNEL.flatMap { g -> CHANNEL.map { b -> (r shl 16) or (g shl 8) or b } }
+    }
 
     private fun grey(v: Int) = (v shl 16) or (v shl 8) or v
 
@@ -64,24 +59,46 @@ class TranslucentMaterialTest {
         return grey(Math.round(c * 255).toInt().coerceIn(0, 255))
     }
 
-    private fun bar(worst: Int, tint: Float, palette: TranslucentPalette, dark: Boolean): Int =
-        TranslucentMaterial.translucentUnderLabels(worst, palette.tint, tint, dark, floating = true)
+    /** The bar over [content], as the backdrop's colour matrix and the tint draw it. */
+    private fun bar(content: Int, palette: Palette): Int {
+        val matrix = TranslucentMaterial.backdropMatrix(palette.dark, floating = true)
+        return TranslucentMaterial.translucentUnderLabels(
+            through(matrix, content),
+            palette.surface,
+            TranslucentMaterial.tintAlpha(TranslucentQuality.Blur, palette.dark, floating = true),
+            palette.dark,
+            floating = true,
+        )
+    }
 
-    private fun labelsOn(worst: Int, tint: Float, dark: Boolean): Double =
-        TranslucentMaterial.labelContrast(bar(worst, tint, palette(dark), dark), palette(dark))
+    /** The bar over [content] without blur: the frosted tint alone. */
+    private fun frosted(content: Int, palette: Palette): Int =
+        TranslucentMaterial.translucentUnderLabels(
+            content,
+            palette.surface,
+            TranslucentMaterial.tintAlpha(TranslucentQuality.Frosted, palette.dark, true),
+            palette.dark,
+            floating = true,
+        )
+
+    /** Runs [check] with the bar in both qualities over every content in every palette. */
+    private fun overEveryContent(check: (where: String, Palette, content: Int, bar: Int) -> Unit) {
+        for (palette in palettes) {
+            for (content in contents) {
+                val where = "content=%06X %s".format(content, palette)
+                check("blur $where", palette, content, bar(content, palette))
+                check("frosted $where", palette, content, frosted(content, palette))
+            }
+        }
+    }
 
     @Test
-    fun floatingTabBarIsTranslucentFlatMilk() {
+    fun theTabBarIsDenseFlatMilk() {
         for (dark in listOf(false, true)) {
-            val floor = TranslucentMaterial.tintAlpha(
-                TranslucentQuality.Blur,
-                dark,
-                floating = true,
-            )
-            // Clearly translucent: content visibly shows through.
-            assertTrue("floating tint $floor", floor in 0.5f..0.7f)
-            assertTrue(floor < TranslucentMaterial.FROSTED_ALPHA)
-            // Flat (M3E): no sheen; the content keeps its full range under the milk.
+            // Still translucent, and denser than a top bar.
+            val tint = TranslucentMaterial.tintAlpha(TranslucentQuality.Blur, dark, true)
+            assertTrue("tint $tint", tint in 0.75f..0.85f)
+            assertTrue(tint < TranslucentMaterial.FROSTED_ALPHA)
             assertEquals(0f, TranslucentMaterial.sheen(dark, floating = true), 0f)
             assertEquals(1f to 0f, TranslucentMaterial.lumaBand(dark, floating = true))
         }
@@ -89,172 +106,37 @@ class TranslucentMaterialTest {
     }
 
     @Test
-    fun tabLabelsReachAaOverBlackOrWhiteContentBeforeAnySample() {
-        for (dark in listOf(false, true)) {
-            val tint = TranslucentMaterial.floatingTint(null, palette(dark), dark)
-            val worst = TranslucentMaterial.worstContent(dark, floating = true)
-            assertAtLeast(TranslucentMaterial.MIN_CONTRAST, labelsOn(worst, tint, dark))
-            assertTrue("tint $tint below the cap", tint <= TranslucentMaterial.FLOATING_TINT_MAX)
-        }
-    }
-
-    @Test
-    fun labelsReadOverAnyContentInEveryPalette() {
-        for ((palette, dark) in palettes) {
-            val matrix = TranslucentMaterial.backdropMatrix(dark, floating = true)
-            val floor = TranslucentMaterial.tintAlpha(
-                TranslucentQuality.Blur,
-                dark,
-                floating = true,
-            )
-            for (v in 0..255 step 5) {
-                val content = TranslucentMaterial.applyMatrix(matrix, grey(v))
-                val tint = TranslucentMaterial.floatingTint(BackdropSample(content), palette, dark)
-                val where = "dark=$dark palette=$palette content=$v"
-                // Only near-black (light) / near-white (dark) content lifts the tint, a little.
-                assertTrue("$where: tint $tint", tint >= floor && tint <= floor + 0.05f)
-                val onBar = bar(content, tint, palette, dark)
-                assertAtLeast(
-                    TranslucentMaterial.MIN_CONTRAST,
-                    TranslucentMaterial.labelContrast(onBar, palette),
-                    where,
-                )
-                assertAtLeast(
-                    TranslucentMaterial.MIN_CONTRAST,
-                    TranslucentMaterial.selectedLabelContrast(onBar, palette),
-                    where,
-                )
-            }
-        }
-    }
-
-    @Test
-    fun calmContentKeepsTheTranslucentFloor() {
-        for ((palette, dark) in palettes) {
-            val matrix = TranslucentMaterial.backdropMatrix(dark, floating = true)
-            val floor = TranslucentMaterial.tintAlpha(
-                TranslucentQuality.Blur,
-                dark,
-                floating = true,
-            )
-            val calm = if (dark) listOf(palette.surface) else listOf(palette.surface, 0xFFFFFF)
-            for (content in calm) {
-                val sample = BackdropSample(TranslucentMaterial.applyMatrix(matrix, content))
-                assertEquals(
-                    floor,
-                    TranslucentMaterial.floatingTint(sample, palette, dark),
-                    0.0001f,
-                )
-            }
-        }
-    }
-
-    @Test
-    fun lensIsASoftButVisiblePillOverCalmContent() {
-        for ((palette, dark) in palettes) {
-            val matrix = TranslucentMaterial.backdropMatrix(dark, floating = true)
-            val floor = TranslucentMaterial.tintAlpha(
-                TranslucentQuality.Blur,
-                dark,
-                floating = true,
-            )
-            val calm = if (dark) listOf(palette.surface) else listOf(palette.surface, 0xFFFFFF)
-            for (content in calm) {
-                val onBar =
-                    bar(TranslucentMaterial.applyMatrix(matrix, content), floor, palette, dark)
-                val frosted = TranslucentMaterial.over(
-                    palette.tint,
-                    TranslucentMaterial.FROSTED_ALPHA,
-                    content,
-                )
-                for (background in listOf(onBar, frosted)) {
-                    val ratio = TranslucentMaterial.lensContrast(background, palette)
-                    val where = "dark=$dark palette=$palette content=$content"
-                    assertAtLeast(TranslucentMaterial.MIN_LENS_CONTRAST, ratio, where)
-                    // Soft in light: barely darker than the bar, not a coloured pill.
-                    if (!dark) assertTrue("$where: $ratio not soft", ratio <= 1.3)
-                }
-            }
-        }
-    }
-
-    @Test
-    fun frostedFallbackKeepsAllLabelsReadable() {
-        for ((palette, dark) in palettes) {
-            for (content in listOf(0x000000, 0xFFFFFF)) {
-                val frosted = TranslucentMaterial.over(
-                    palette.tint,
-                    TranslucentMaterial.FROSTED_ALPHA,
-                    content,
-                )
-                val where = "dark=$dark palette=$palette content=$content"
-                assertAtLeast(
-                    TranslucentMaterial.MIN_CONTRAST,
-                    TranslucentMaterial.labelContrast(frosted, palette),
-                    where,
-                )
-                assertAtLeast(
-                    TranslucentMaterial.MIN_CONTRAST,
-                    TranslucentMaterial.selectedLabelContrast(frosted, palette),
-                    where,
-                )
-            }
-        }
-    }
-
-    @Test
-    fun adaptiveTintRisesJustEnoughForAHigherTarget() {
-        // The safety net, should the milk ever be thinned: over black content the light bar
-        // needs a denser tint for 10:1, and gets no more than that.
-        val floor = TranslucentMaterial.FLOATING_TINT_LIGHT
-        val tint = TranslucentMaterial.requiredTint(
-            0x000000,
-            lightPalette,
-            false,
-            floor,
-            target = 10.0,
-        )
-        assertTrue("tint $tint above floor", tint > floor)
-        assertAtLeast(10.0, labelsOn(0x000000, tint, dark = false))
-        assertTrue("not minimal", labelsOn(0x000000, tint - 0.03f, dark = false) < 10.0)
-    }
-
-    @Test
-    fun theTargetKeepsAMarginAboveAa() {
-        assertTrue(TranslucentMaterial.TARGET_CONTRAST > TranslucentMaterial.MIN_CONTRAST)
-        assertTrue(TranslucentMaterial.FLOATING_TINT_MAX < TranslucentMaterial.FROSTED_ALPHA)
-    }
-
-    @Test
-    fun sampleOfUniformContentGivesItsBandedColour() {
-        val white = IntArray(64 * 10) { 0xFFFFFFFF.toInt() }
-        assertEquals(
-            BackdropSample(0xFFFFFF),
-            TranslucentMaterial.sampleBackdrop(white, 64, 10, dark = false),
+    fun labelsReadOverEveryContent() = overEveryContent { where, palette, _, bar ->
+        assertAtLeast(AA_TEXT, TranslucentMaterial.contrast(palette.onSurface, bar), where)
+        assertAtLeast(
+            AA_TEXT,
+            TranslucentMaterial.contrast(palette.onPrimary, palette.primary),
+            where,
         )
     }
 
+    /** The pill is opaque, so only the bar around it changes with the content. */
     @Test
-    fun samplePicksTheWorstPartForTheTheme() {
-        // Left half black, right half white.
-        val pixels = IntArray(64 * 10) { if (it % 64 < 32) 0xFF000000.toInt() else -1 }
-        val light = TranslucentMaterial.sampleBackdrop(pixels, 64, 10, dark = false)!!
-        val dark = TranslucentMaterial.sampleBackdrop(pixels, 64, 10, dark = true)!!
-        // The floating tab bar keeps the full range: black is the worst under the light material,
-        // white under the dark material.
-        assertEquals(grey(0), light.worst)
-        assertEquals(grey(255), dark.worst)
-        assertNull(TranslucentMaterial.sampleBackdrop(IntArray(0), 0, 0, dark = false))
+    fun thePillStandsOutFromTheBarOverEveryContent() = overEveryContent { where, palette, _, bar ->
+        assertAtLeast(AA_GRAPHICS, TranslucentMaterial.contrast(palette.primary, bar), where)
+    }
+
+    /** The edge line is told from the bar inside it or from the content outside it. */
+    @Test
+    fun theEdgeIsVisibleOverEveryContent() = overEveryContent { where, palette, content, bar ->
+        val inside = TranslucentMaterial.contrast(palette.outline, bar)
+        val outside = TranslucentMaterial.contrast(palette.outline, content)
+        assertAtLeast(AA_GRAPHICS, maxOf(inside, outside), where)
     }
 
     @Test
-    fun floatingMatrixSaturatesAndKeepsTheRange() {
+    fun theTabBarSaturatesAndKeepsTheRange() {
         val matrix = TranslucentMaterial.backdropMatrix(dark = false, floating = true)
-        assertEquals(grey(255), TranslucentMaterial.applyMatrix(matrix, 0xFFFFFF))
-        assertEquals(grey(0), TranslucentMaterial.applyMatrix(matrix, 0x000000))
+        assertEquals(grey(255), through(matrix, 0xFFFFFF))
+        assertEquals(grey(0), through(matrix, 0x000000))
         // Saturation pushes a muted red further from grey.
-        val red = TranslucentMaterial.applyMatrix(matrix, 0xC08080)
-        assertTrue(((red shr 16) and 0xFF) > ((red shr 8) and 0xFF))
+        val red = through(matrix, 0xC08080)
+        assertTrue(((red shr 16) and 0xFF) > ((red shr 8) and 0xFF) + 0x40)
     }
 
     @Test
@@ -308,10 +190,26 @@ class TranslucentMaterialTest {
         assertEquals(1.0, TranslucentMaterial.contrast(0x777777, 0x777777), 0.0001)
     }
 
+    /** [rgb] (0xRRGGBB) through a colour [matrix], as the platform's colour filter does it. */
+    private fun through(matrix: FloatArray, rgb: Int): Int {
+        val channels = listOf(16, 8, 0).map { (rgb shr it) and 0xFF }
+        fun row(i: Int): Int {
+            val sum = channels.indices.sumOf { (matrix[i * 5 + it] * channels[it]).toDouble() }
+            return (sum + matrix[i * 5 + 4]).roundToInt().coerceIn(0, 255)
+        }
+        return (row(0) shl 16) or (row(1) shl 8) or row(2)
+    }
+
     /** Red channel of a grey pixel [value] (0..255) through [matrix]. */
     private fun apply(matrix: FloatArray, value: Float): Float =
         (matrix[0] + matrix[1] + matrix[2]) * value + matrix[4]
 
     private fun assertAtLeast(min: Double, actual: Double, where: String = "") =
         assertTrue("contrast $actual < $min $where", actual >= min)
+
+    private companion object {
+        const val AA_TEXT = 4.5
+        const val AA_GRAPHICS = 3.0
+        val CHANNEL = 0..255 step 51
+    }
 }
