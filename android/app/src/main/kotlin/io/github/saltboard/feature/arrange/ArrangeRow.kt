@@ -189,10 +189,11 @@ private fun stepsFrom(place: RowPlace, onStep: (Int) -> Unit): List<SaltboardMen
     )
 }
 
+/** The place to drag, by [modifier], and the button that opens the menu with [moves]. */
 @Composable
-private fun Handle(name: String, moves: List<SaltboardMenuItem>, drag: Modifier) {
+private fun Handle(name: String, moves: List<SaltboardMenuItem>, modifier: Modifier) {
     var open by remember { mutableStateOf(false) }
-    Box(Modifier.padding(end = SaltboardSpacing.xxs).then(drag)) {
+    Box(modifier.padding(end = SaltboardSpacing.xxs)) {
         IconButton(onClick = { open = true }, shapes = saltboardIconButtonShapes()) {
             Icon(
                 Icons.Filled.DragHandle,
