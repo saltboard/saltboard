@@ -103,13 +103,15 @@ days"). Activity totals sit above the activity lists (`ux-activities.md`).
 
 ### Activities
 
-- Newest first, grouped by month, with infinite scroll via `start`/`limit` (page 20). Empty: "No activities yet".
-- Row: type glyph and color, name, local date/time, duration, distance (if more than 0), one key metric per type:
+Specified in `ux-activities.md`.
+
+- Newest first, grouped by month with its totals, with infinite scroll via `start`/`limit` (page 20). Empty: "No activities yet".
+- Row in the color of its sport: badge, name, local date/time, duration, distance (if more than 0), one key metric per type:
   pace for runs, walks and hikes, pace /100 m for swims (also in yard pools, `ux-units.md` §1), the split (pace
   /500 m) for rowing on the water and on the machine, max speed for water sports, average speed for rides, otherwise average HR (also for a swim or a rowing
   session without a speed). TalkBack reads a pace per meters in words ("3:04 per 100 meters", "2:05 per 500 meters"):
   the symbol is drawn but kept out of the row's semantics, so no screen reader can read it instead.
-- Filters by sport group and period; the filters survive a relaunch (`ux-period-navigation.md` §6).
+- A chip per sport of the last weeks with its time; the sports that are over wait under "More sports". The filters survive a relaunch (`ux-period-navigation.md` §6).
 - Sessions of one sport with short breaks are offered to be joined, in Saltboard only; joined ones are one row with
   their totals and a view of their own (`ux-activity-extras.md` §3.6).
 

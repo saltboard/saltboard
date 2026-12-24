@@ -482,7 +482,7 @@ Planned structural changes are tracked as GitHub issues.
   dispatcher. The cache answers first, a failure keeps the value, and a part that failed is asked again by the next
   automatic refresh. The weight has a job of its own, which exists only while "Show weight" is on. The older years of
   VO2max are read from the cache alone, newest block first up to the first that is missing. The activity index is only
-  read (`MePast`), never synced. `AllMetricsViewModel` peeks the same requests in the cache and asks Garmin nothing.
+  read (`MePast`), never synced; `pastSports` adds the cached lists of the days since it was read. `AllMetricsViewModel` peeks the same requests in the cache and asks Garmin nothing.
   What each opening costs: §10.1.
 - **Share** (`feature/share`): `ShareViewModel` loads the opened activity and, each on its own, the sessions it is joined
   with (`loadSession`: summary, details, FIT file; `ActivityRunsStore` locks per activity, so a slow download holds up

@@ -123,7 +123,8 @@ Verified against live Personal API responses; the synthetic fixtures in `fixture
   name too long to stand beside the value goes over both, so the card stays one low row at 360 dp.
 - The duration is written in hours and minutes (`Format.duration`; "<1m" under a minute) and read the same by
   TalkBack ("1 hour 11 minutes"): an `mm:ss` duration beside a 12-hour start time reads like a 24-hour time of day
-  (#354). The start time and the duration never break across lines; the line breaks between them or after the date.
+  (#354). The start time, the duration and the distance never break across lines, in Japanese and Chinese either
+  (`unbroken`); the line breaks between them or after the date. Texts and layout are those of the list's rows (`ActivityLine`).
 - **Joined sessions** are one row with their totals ("Wakesurf, 2 parts"): it opens the joined view
   (`ux-activity-extras.md` §3.6), and its share button shares them together. Offers to join stay on the list and in the
   activity detail.

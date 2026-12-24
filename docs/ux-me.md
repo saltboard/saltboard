@@ -68,11 +68,16 @@ people and never advises (`health.md` §1). It has no period to step through and
 ╰──────────────────────────────────────────╯
 ╭ Weight                        78.3 kg  › ╮  quiet row
 ╭ All metrics                            › ╮  quiet row
+╭ Not recently ────────────────────────────╮  outlined like a quiet row
+│ 🚲 Bike                                › │
+│   Last: August 2025                      │
+╰──────────────────────────────────────────╯
   Disclaimer
 ```
 
 The order is fixed: VO2max or steps (§3), two tiles (§4), what the watch still has to learn (§7), the last weeks against
-the time before and what lies below a reference (§5), the own months (§6), weight, all metrics (§8), the disclaimer. A card without data is left out; the rest moves up.
+the time before and what lies below a reference (§5), the own months (§6), weight, all metrics (§8), the sports of
+earlier times (§8.1), the disclaimer. A card without data is left out; the rest moves up.
 
 - **Top bar:** the person's glyph, "Me", the day the data starts, the label of a build that is not a stable release
   (`product.md` §1, "Channel label") and the settings. This is the only way to the settings and the only main screen
@@ -203,6 +208,16 @@ detail of today at its default range.
 The list **asks Garmin for nothing**: it reads the cache, also when it is old, and each detail loads its own data. A
 metric without a value on the phone has only its name. With "Show weight" off the weight is not listed.
 
+### 8.1 Not recently
+
+The sports without an activity in the last 90 days, each with the month of its last one, the latest first. A tap opens
+the activity list with that sport alone. The words are neutral, and nobody is told off: a person whose every activity is
+older has no such row (`ux-activities.md` §3).
+
+It asks Garmin for nothing and says only what is true: the activity index must have been read to its end
+(Activities does that) in the last 14 days, and the lists of the days since then must be on the phone, as the sport could
+be back in one of them. Otherwise the row is not there. "Other" holds what has no group of its own, so it is not named.
+
 ## 9. Loading, empty and error states
 
 `ux-empty-states.md` §1 and §2 apply. Every card loads, fails and hides on its own; a pull reads yesterday and today again,
@@ -227,7 +242,7 @@ What is asked for and when: `android/docs/architecture.md` §10.1.
   millilitres per kilogram per minute, fitness estimate, December 21, 1.2 higher vs the 90 days before, …" with the
   typical value of each year; then "Show earlier". "Resting heart rate, 52 beats per minute, average of 28 days, from 53 on
   November 23 to 51 on December 20". The changes are a heading per group and a stop per row, "Steps, last 28 days 10,180,
-  before 8,950, 14% higher". The own months are one stop with the title and the sentence; its actions "Previous month" and
+  before 8,950, 14% higher". "Not recently" is a heading with a stop per sport, "Bike, Last: August 2025". The own months are one stop with the title and the sentence; its actions "Previous month" and
   "Next month" step through the months and read each with its value; then come the choices. Each row of the learning card is read once with its numbers.
 - **Font scale:** nothing is cut at 320, 360 and 411 dp and at 100, 130 and 200 % in any language (`MeCardsFitTest`).
 - Colour is never the only cue: names, arrows, badges and their shapes say the same.

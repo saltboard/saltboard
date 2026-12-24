@@ -49,6 +49,7 @@ import io.github.saltboard.core.ui.components.saltboardSharedContainer
 import io.github.saltboard.core.ui.components.startFact
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.loadingText
+import io.github.saltboard.core.ui.rowDistance
 import io.github.saltboard.core.ui.rowMetric
 import io.github.saltboard.core.ui.session.sessionTitle
 import io.github.saltboard.core.ui.spokenDuration
@@ -137,7 +138,7 @@ private fun NewestActivity(
     )
     val is24Hour = is24HourClock()
     val start = activity.start?.let { startFact(it, latest, is24Hour) }
-    val distance = activity.distanceMeters?.let { Format.distanceMeasure(it, units) }
+    val distance = rowDistance(activity.typeKey, activity.distanceMeters, units)
     val duration = activity.durationSeconds?.let { durationFact(it) }
     // "7:30 AM, 1h 11m" over "1.5 km"; an earlier day's date takes a line of its own.
     val far = distance?.let { unbroken(it.text) }

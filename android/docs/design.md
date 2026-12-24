@@ -152,6 +152,23 @@ appears with a **type icon**. Use these colors only for graphics (≥ 3:1 requir
 
 Activity colors **do not** follow dynamic color. They are identity colors.
 
+**Sport tones.** In the activity list the row's colour means the sport: `SaltboardTheme.topics.of(group)` (`SportTones.kt`) is a
+pale tone of the activity color, and the badge on it is filled with the activity color itself, its icon in the tone. Paler
+than the topic blocks, because a list can hold one sport from top to bottom; the rest of that screen stays neutral.
+
+| Sport | Light: container, text, quieter text | Dark: container, text, quieter text |
+|---|---|---|
+| Run | `#FFE9C6` `#402800` `#6A4F20` | `#4A2F0A` `#FFE0B0` `#D8B989` |
+| Bike | `#D5E7FF` `#002848` `#2A5070` | `#0A3158` `#D0E8FF` `#A2C0DC` |
+| Swim | `#CAEEFA` `#00303F` `#22566A` | `#073B4F` `#C6ECFC` `#98C4D6` |
+| Water sports | `#C2F3E7` `#00302A` `#215A50` | `#044438` `#B8F8E4` `#90CDBB` |
+| Walk / hike | `#E6DFFF` `#241A50` `#4B4378` | `#352C5E` `#E6DEFF` `#BDB4DE` |
+| Strength / cardio | `#FFDFED` `#451030` `#70395A` | `#4F2441` `#FFDDEF` `#DDB1CB` |
+| Other | `#E4E9E7` `#1D2725` `#47524F` | `#2C3836` `#E2EAE7` `#B4C0BC` |
+
+Lowest contrast of all sports (`TopicColorsTest`): 9.3:1, quieter text 6.1:1, badge on its row 4.0:1. Some of them
+look alike to a color-blind person, so the icon and the name are required.
+
 Groups come from `ActivityGroup.fromTypeKey`: indoor cardio machines by their exact Garmin keys (`indoor_rowing`,
 `elliptical`, `stair_climbing`), the rest by words of the key; treadmill and indoor cycling stay with running and
 cycling, and `rowing` on the water stays a water sport. A type can have its own Material icon in its group's color
@@ -316,9 +333,9 @@ never for body text.
 | Rows of a list card | `RowsCard` with `MetricTextRow` or `MetricListRow`: badge, title, small text and a value at the end, each row a button of its own (Trends, Me) | stable |
 | Small chart of a tile | `SmallLine` (gaps in the data break it, a dot at the end, a band for the usual range) and `SmallBars`: no axis; the values that matter are written beside them, and TalkBack reads those | custom |
 | Status chips (HRV "Balanced") | `AssistChip` (non-clickable → `SuggestionChip`) with trend-color leading icon | stable |
-| Activity type filters | `FilterChip` row | stable |
-| Activity rows | `ListItem` (leading glyph, headline name, supporting date·duration·distance, trailing key metric per type, `rowMetric`) | stable |
-| Month group headers | sticky `stickyHeader` with `titleSmall` | stable |
+| Activity filters | `FilterChip` row: the period, every sport, a chip per sport with its time, "More sports" with a sheet (`docs/ux-activities.md` §3) | stable |
+| Activity rows | `ActivityRow`: `SaltboardCard` in the sport's tone (§2.1) with `ActivityLine` (glyph, name, date and time, duration and distance, key value with its name, `rowMetric`) and a chevron; the card of Today uses the same line | custom |
+| Month group headers | sticky `stickyHeader` with `titleLarge` and the month's number and time at the end (`BesideOrBelow`) | stable |
 | Metric explanation | `ModalBottomSheet` opened by tapping the card's `ⓘ` | stable |
 | Refresh (user pull) | `SaltboardPullToRefreshBox`: `PullToRefreshBox` + `PullToRefreshDefaults.IndicatorBox` (56×40 dp pill, loading-indicator colors) with the surf wave inside, `GestureThresholdActivate` haptic | stable / [exp] |
 | Background refresh (automatic) | `SaltboardRefreshBar`: the surf wave as a 16 dp full-width bar (primary on `secondaryContainer`) under the top bar, never together with the pull indicator | custom |
@@ -362,13 +379,13 @@ The Today sketch above shows the idea only; the cards and their order are specif
 WEEK / MONTH                        ACTIVITIES
 ┌──────────────────────────┐        ┌──────────────────────────┐
 │ 1 – 7 Dec ▾       ⟲ ‹ › │        │ Activities               │
-│ This week                │        │ DECEMBER 2026            │ sticky header
-│ ┌steps─┬dist──┬kcal─┬min┐│        │ (🏄) Wakesurf      1:12h │ glyph in type color
-│ │58 914│41.2km│3 120│162││ totals │      Wed 3 Dec · 6.4 km  │
-│ └──────┴──────┴─────┴───┘│ (h-scroll│ (🏃) Morning run  42:10 │
-│ ╭ Steps ──── avg 8 416 ─╮│  on 412dp)│      Tue 2 Dec · 7.9 km │
-│ │ ▅ ▇ ▃ ▆ █ ▂ ░  - goal │││        │ ...                      │
-│ │ M T W T F S S         │││        │ NOVEMBER 2026            │
+│ This week                │        │ [Period][All 9h][Run 4h] │ chips
+│ ┌steps─┬dist──┬kcal─┬min┐│        │ December 2026  9, 13h 21m│ sticky header
+│ │58 914│41.2km│3 120│162││ totals │╭(🏄) Wakesurf 22 km/h  ›╮│ the sport's color
+│ └──────┴──────┴─────┴───┘│ (h-scroll│╰ Dec 3 · 1h 12m, 6.4 km ╯│
+│ ╭ Steps ──── avg 8 416 ─╮│  on 412dp)│╭(🏃) Run     5:20 /km ›╮│
+│ │ ▅ ▇ ▃ ▆ █ ▂ ░  - goal │││        │╰ Dec 2 · 42m, 7.9 km    ╯│
+│ │ M T W T F S S         │││        │ November 2026            │
 │ ╰──────────────────────╯│        └──────────────────────────┘
 │ Sleep · Recovery · Types │         Loading more: LoadingIndicator row
 │ · Stress · VO2max · Wt   │         Empty: icon + "No activities yet"
@@ -691,15 +708,6 @@ of clarity. Palette: the app palette (section 7): deep blue → aqua water, whit
   tested dark scheme), and a slightly luminous foam line (front tone + `primary`, 2.2:1 against the card), never grey
   mud and never a glow. The inset keeps the last line 6 dp above the highest crest. A one-shot roll-in with `motionScheme.slowSpatialSpec()`
   plays the first time a card appears; no loop; none with "Remove animations". One art element per screen.
-- **List-row wave:** "for water activities, a delicate wave background on the list row (a
-  full picture would wreck the layout)". `CardDecorationStrategy.forActivityRow` gives an activity row
-  `Wave(CardWaveSize.Row)` for a water sport (`SportMotif.isWater`) with "Surf art" on, `None` otherwise; the
-  Activities tab and the Today and Trends activity lists use it. The band is 3 % of the row width (10–12 dp)
-  inside the row's own bottom padding (no inset, the row keeps its height): two of the card wave's layers (far and
-  near swell) in its back and front tones, drawn translucent over the segmented item's container and clipped to its
-  shape, at alphas that land 1.10 / 1.22:1 light and 1.14 / 1.30:1 dark against the row (`cardWaveRowColors`,
-  tested ≤ 1.25 / 1.35, and text in the strip keeps ≥ 4.5:1). No foam, no figure, no roll-in (rows recycle while
-  scrolling). Preview: `design/card-bands/previews/list-rows.png`.
 - **Sport bands (`docs/ux-art.md` §6.2):** four water sports get a picture at the
   bottom of the stats card instead of the plain wave: `SportBand(Wakesurf)` (a long, low wake boat about 3.5 rider
   heights long with a raked bow, a low tower arch and a swim platform; its wake a long wave behind the stern, and a
