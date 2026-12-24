@@ -77,8 +77,8 @@ val hasOwnVersion = gitSha.matches(Regex("[0-9a-f]{7}")) &&
     appVersionCode > 1 &&
     !appVersionName.endsWith(".local")
 check(privateSigning == null || hasOwnVersion) {
-    "A build with the release key needs GIT_SHA, VERSION_CODE and VERSION_NAME, not commit '$gitSha', " +
-        "version code $appVersionCode and version '$appVersionName'"
+    "A build with the release key needs GIT_SHA, VERSION_CODE and VERSION_NAME, not " +
+        "commit '$gitSha', version code $appVersionCode and version '$appVersionName'"
 }
 
 // Build time (epoch millis, UTC), set once per CI job (nightly, canary, release and dev builds). Read from
