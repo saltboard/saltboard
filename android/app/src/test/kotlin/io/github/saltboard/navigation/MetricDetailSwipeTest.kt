@@ -64,7 +64,9 @@ class MetricDetailSwipeTest(private val metric: DetailMetric) {
 
     private fun open() {
         val account =
-            SyntheticAccount(QaDataSet.TypicalDay, LocalDateTime.now().withHour(12), ZoneId.systemDefault())
+            LocalDateTime.now().withHour(12).let {
+                SyntheticAccount(QaDataSet.TypicalDay, it, ZoneId.systemDefault())
+            }
         val container = QaContainer(
             compose.activity,
             SyntheticGarminRepository(account, QaState.Loaded),
