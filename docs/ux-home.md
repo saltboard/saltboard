@@ -172,7 +172,7 @@ of their cards are hidden, and the others none. With every card hidden a day cos
 - **The line under it** says one thing: why the value is missing; else "Steps still syncing" (§5.9); else "of 8,000";
   or, once the goal is reached, a check and "Goal of 8,000 met". No confetti, no badge: it is said and the bar is full.
   Without a goal there is neither line nor bar.
-- **The bar** is drawn in the card's text colour on a track of the same hue, at least 3:1. It fills once, on the
+- **The bar** is drawn in `heroDay` (`android/docs/design.md` §2.1) on a track of the card's hue, at least 3:1. It fills once, on the
   day's first show of today; when a refresh replaces the hint card, the number counts up once. With animations removed
   both are simply there.
 - **The scene** is the app's surf scene (`ux-art.md` §2) under a round top in the bottom end corner, day or night by

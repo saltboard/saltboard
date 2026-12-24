@@ -147,7 +147,8 @@ session of the sport, a menu holds **Join with…** and the link.
   mistake** (**Report a translation mistake** in a translation), the repository's translation-mistake issue form
   with the language and app version prefilled (`ux-i18n.md` §1).
   Android: `AboutLinks.translationMistakeUrl`.
-- **Appearance:** use wallpaper colors, Illustrations and Surf mode (`ux-art.md` §4), **Arrange Today** (`ux-home.md`
+- **Appearance:** Colors (Calm, the default, or Vivid: how strong the colours of cards and charts are; shared images stay
+  the same; `android/docs/design.md` §2.1), use wallpaper colors (page, bars and buttons), Illustrations and Surf mode (`ux-art.md` §4), **Arrange Today** (`ux-home.md`
   §4.1), show weight, Translucent bars
   (experimental, off by default: a floating tab bar and top bars that the content shows through,
   `android/docs/translucent-bars.md`), Smooth corners (experimental, on by default: every

@@ -40,7 +40,7 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
 **App settings** are checked against the real preference keys of `AppPreferences` (read from the class, so every
 current and future setting works, experimental ones such as `use_translucent_bars` and `use_smooth_corners` (smooth
 corners, design.md §2.3) included): booleans take `on`/`off`
-(or `true`/`false`), `units` takes `metric`/`imperial`, `clock_format` `system`/`12h`/`24h`, `last_tab` a tab name, `trends_length`
+(or `true`/`false`), `units` takes `metric`/`imperial`, `clock_format` `system`/`12h`/`24h`, `color_style` `calm`/`vivid`, `last_tab` a tab name, `trends_length`
 `Week`/`Month` (the `screen` input decides both). `today_order` and `today_hidden` take the ids of Today's movable cards (`body-battery`,
 `intensity`, `calories`, `sleep`, `vitals`, `hr`, `bb-stress`, `spo2`, `vo2-max`), joined with dots and each once:
 `today_order=sleep.vitals.calories`, or `today_hidden=all`. A card that is not in `today_order` stands after the one it follows by default.
@@ -48,7 +48,8 @@ Publish evidence takes values of at most 64 characters, so an order there leaves
 An unknown key or a wrong value fails the run with a message that lists every key and its type, and suggests the
 closest key (`translucent_bars` → `use_translucent_bars`). Without `units`, the units follow the language's region (English
 is shown with a US region, so imperial). A key that is not given keeps the app's default, so the bars are the
-standard ones unless `use_translucent_bars=on`, and corners are smooth unless `use_smooth_corners=off`.
+standard ones unless `use_translucent_bars=on`, corners are smooth unless `use_smooth_corners=off`, and the colours are the
+calm ones unless `color_style=vivid` (`design.md` §2.1). `share-image` takes no `color_style`: the image is the same in both.
 
 `show_profile_picture=on` shows a made-up profile picture (`SyntheticPicture`: four plain fields in two colours) in the top bar
 of Me, on the Me tab and in Settings; without it, and with `empty-account`, whose missing activities name no picture, the
@@ -501,7 +502,7 @@ accepted on its own) and synthetic data for it (`SyntheticAccount`, a data set o
   `ActivityDetailMapRenderTest` renders it in every CI run, a lap without GPS included.
 - **Share image**: its map is a stand-in too ([Share image](#share-image)); the real basemap is a check on a phone. The
   **Share previews** workflow renders contact sheets of every sport (`design/share-previews/README.md`).
-- **Dynamic colour** ("Use wallpaper colors", off by default): the renders show the app's own colours;
+- **Dynamic colour** ("Use wallpaper colors", off by default): the renders show the app's own colours, in the style of `color_style`;
   `use_dynamic_color=on` uses Robolectric's default system palette.
 - **Channel badge**: Me and the screens with a top bar of their own show the DEV badge, as every build that is not a published APK does.
 - **One window**: the screenshot is what fits in the window; `scroll_to` shows the parts below it

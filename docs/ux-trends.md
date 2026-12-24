@@ -58,7 +58,7 @@ week and month, swipe and pickers: `ux-period-navigation.md`; empty, loading and
   say it. The goal line never crosses a value: the value moves under it, or the line stops for it. Today is
   an outline, a day with 0 steps a tick at the ground, a day without a record a gap. The goal is a dashed line, named in the
   legend. Every day up to today is a button that opens the day.
-- **Month, calendar** (`MonthCalendar`): a day at goal is a dark filled shape with a light number; another day has a ring
+- **Month, calendar** (`MonthCalendar`): a day at goal is a filled shape (`heroDay`) with its number in it; another day has a ring
   whose thick part is its share of the goal; a dot marks an activity; today has a frame. So nothing is told by colour alone,
   and every shape has a contrast of at least 3:1 to the card (`TopicColorsTest`). Without a goal all rings are plain. A cell
   is 48 dp high and a seventh of the card wide. A month has its own four, five or six rows, and its loading card has the

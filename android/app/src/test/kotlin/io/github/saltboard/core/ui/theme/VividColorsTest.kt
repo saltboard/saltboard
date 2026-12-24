@@ -106,34 +106,27 @@ class VividColorsTest {
         ActivityGroup.entries.mapTo(lines) { "row $it ${topics.of(it).hex()}" }
         ActivityGroup.entries.mapTo(lines) { "hero $it ${topics.heroOf(it).hex()}" }
         topics.data.run {
-            lines += "data " + hex(
-                sleepDeep,
-                sleepLight,
-                sleepRem,
-                sleepAwake,
-                stressRest,
-                caloriesResting,
-                heroBar,
-                onHeroBar,
-            )
-            lines += "heroDay ${hex(heroDay, onHeroDay)} $heroTrackStrength"
+            val stages = listOf(sleepDeep, sleepLight, sleepRem, sleepAwake)
+            val rest = listOf(stressRest, caloriesResting)
+            lines += "data " + (stages + rest + heroBar + onHeroBar).hex()
+            lines += "heroDay ${listOf(heroDay, onHeroDay).hex()} $heroTrackStrength"
         }
         extended.run {
-            lines += "trend " + hex(trendGood, trendNeutral, trendWarn, trendBad)
-            lines += "series " + hex(seriesSteps, seriesIntensity, seriesBattery)
-            lines += "badges " + ActivityGroup.entries.joinToString(" ") { forActivity(it).hex() }
+            lines += "trend " + listOf(trendGood, trendNeutral, trendWarn, trendBad).hex()
+            lines += "series " + listOf(seriesSteps, seriesIntensity, seriesBattery).hex()
+            lines += "badges " + ActivityGroup.entries.map { forActivity(it) }.hex()
         }
         // The roles that Calm changes; the others are the same in both.
         scheme.run {
-            lines += "scheme " +
-                hex(primary, onPrimary, background, surface, surfaceBright, surfaceTint)
+            val page = listOf(background, surface, surfaceBright)
+            lines += "scheme " + (listOf(primary, onPrimary) + page + surfaceTint).hex()
         }
         return lines.joinToString("\n")
     }
 
-    private fun CardTone.hex() = hex(container, content, secondaryContent)
+    private fun CardTone.hex() = listOf(container, content, secondaryContent).hex()
 
-    private fun hex(vararg colors: Color) = colors.joinToString(" ") { it.hex() }
+    private fun List<Color>.hex() = joinToString(" ") { it.hex() }
 
     private fun Color.hex() = "%06X".format(toArgb() and 0xFFFFFF)
 }

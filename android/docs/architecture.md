@@ -51,7 +51,8 @@ io.github.saltboard
 │   ├── coroutines/                      suspendRunCatching (cancellation-safe runCatching), AppDispatchers (io, compute)
 │   ├── legal/OpenSourceNotices          the in-app licence screen's data
 │   └── ui/                              shared UI only (no data access)
-│       ├── theme/                       Color (fallback schemes), SaltboardColors (trend + activity group colors), Type, Spacing,
+│       ├── theme/                       Color (fallback schemes), SaltboardColors (trend + activity group colors), LookColors (one bundle per
+│       │                                color style and theme) with CalmColors, Type, Spacing,
 │       │                                Theme, ActivityIcons
 │       ├── components/                  SaltboardMainTopBar, SaltboardTopAppBar, DataSourceLine, SaltboardStateView, SaltboardCard, numbers
 │       ├── translucent/                 experimental translucent bars look: backdrop blur, SaltboardScreenContent, policies (translucent-bars.md)
@@ -84,7 +85,7 @@ io.github.saltboard
 │   ├── fit/                             FitParser and the parsers of the FIT extras (FitRuns, FitLaps, FitStreams,
 │   │                                    FitHrZones, FitDevice); ActivityRunsStore (the ActivityExtrasRepository)
 │   ├── prefetch/                        PrefetchRules, PrefetchPlanner (pure), Prefetcher, AndroidPrefetchConditions (§10)
-│   ├── prefs/                           AppPreferences (non-secret settings), ShareOptionsStore (share choices per sport),
+│   ├── prefs/                           AppPreferences (non-secret settings; LookSettings, the look settings read together), ShareOptionsStore (share choices per sport),
 │   │                                    Vo2HistoryDepth (oldest day read by "Show earlier")
 │   ├── share/                           ShareFiles (share PNG, FileProvider chooser, Pictures copy), AndroidShareExporter
 │   ├── sync/                            FreshDataWorker (hourly, WorkManager) runs FreshDataRefresher

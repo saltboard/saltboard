@@ -53,9 +53,28 @@ that opts into `ExperimentalMaterial3ExpressiveApi`, so that an API change touch
 
 **Brand seed: `#0E7C6B` "Lagoon".** It is a deep teal. It reads as water (wakesurfing, open water) and health without
 borrowing Garmin's blue or the clichéd fitness red/green. It also generates a calm neutral palette that suits dense data.
+
+**Two color styles, Calm and Vivid.** Large areas of strong color can be tiring to look at, above all a bright strong card
+on a dark page. **Calm**, the default, has less saturated cards in the light theme and deep strong cards with light text in
+the dark theme, because brightness counts there more than saturation; badges, bars and lines stay clear in both. **Vivid**
+has the saturated cards and, in the dark theme, bright strong ones. The setting is "Colors" in Settings → Appearance
+(`ColorStyle`, DataStore `color_style` = `calm` or `vivid`, `AppPreferences.DEFAULT_COLOR_STYLE`; a stored choice is kept,
+applied at once).
+
+- `SaltboardTheme` picks **one bundle per style and theme** (`LookColors`: topic colors, extended colors, scheme) and hands
+  its parts out. No screen, chart or component asks which style is on; what differs between them is a token.
+- Calm's values are all in `CalmColors.kt`; those of Vivid stand in `Color.kt`, `SaltboardColors.kt`, `TopicColors.kt` and
+  `SportTones.kt`, and `VividColorsTest` pins them. `TopicColorsTest` holds the limits of both styles in both themes.
+- The trend colors, the colors of the parts of joined sessions, the art and the **share image** are the same in both.
+- **First frame:** the look settings (color style, wallpaper colors, translucent bars, smooth corners) are read together
+  (`AppContainer.look`), and the app draws nothing over the window background until they are there, so a cold start never
+  shows a look the person has not chosen. The window background is Calm's page, so with Vivid the light page changes by one
+  small step.
+
 Dynamic color is **off by default** (Settings toggle "Use wallpaper colors", `AppPreferences.DEFAULT_DYNAMIC_COLOR`; a
-stored choice is kept) and changes the page, bars and buttons, not the cards. The app's own schemes below follow M3
+stored choice is kept) and changes the page, bars and buttons in either style, not the cards. The app's own schemes below follow M3
 tonal roles. Regenerate them with Material Theme Builder from the seed and keep these values unless the builder disagrees by more than one tone.
+The table has Vivid's values; Calm changes only the roles in the second one.
 
 | Role | Light | Dark |
 |---|---|---|
@@ -70,7 +89,12 @@ tonal roles. Regenerate them with Material Theme Builder from the seed and keep 
 | outline / outlineVariant | `#6F7977` / `#BEC9C5` | `#899390` / `#3F4947` |
 | surfaceContainerLow / – / High / Highest | `#F1F4F3` `#EBF0EF` `#E5EAE9` `#E0E3E2` | `#1A2322` `#212B2A` `#2B3534` `#353F3E` |
 
-**Dark surfaces are brand-tinted and stepped** (dark mode must look as colorful as light mode). The container
+| Role in Calm | Light | Dark |
+|---|---|---|
+| primary (and surfaceTint) / onPrimary | as above | `#6CC4B7` / `#00201C` |
+| background, surface, surfaceBright | `#F0F3F2`, one page color | as above |
+
+**Dark surfaces are brand-tinted and stepped** (the hue of the topics must show on a dark page, too). The container
 levels are far enough apart that blocks separate from the background: the neutral card (topic colors below) on `surface`
 1.21:1, `surfaceContainer` 1.28:1, `surfaceContainerHighest` 1.71:1. `onSurface` stays 8.4:1 and `onSurfaceVariant`
 6.4:1 even on `surfaceContainerHighest`. With dynamic color on, the dynamic roles keep the chrome (bars, buttons, surfaces).
@@ -79,6 +103,23 @@ levels are far enough apart that blocks separate from the background: the neutra
 filled card (`block`), the `accent` with the glyph colour on it (`onAccent`), the chart `series` (the accent) and the
 badge's shape. **Every card of the app is the neutral card** (`SaltboardCard`, `MetricTile`) unless its
 screen gives it a topic block or the hero tone, so two neutral surfaces never stand side by side. Light and dark, **never** dynamic; feature code names a topic, never a hex value.
+
+**Calm** (badge shapes as in Vivid's table):
+
+| Topic | Light: container, text, quieter text · accent | Dark: container, text, quieter text · accent |
+|---|---|---|
+| Hero card (one per screen) | `#F9D395` `#402800` `#5D3F0B` | `#67390F` `#FFEAD0` `#E3C4A0` |
+| Hero card of Me (`fitnessHero`) | `#BFE3B3` `#082808` `#1F451B` | `#1E4B35` `#E0F5E6` `#B3D3BE` |
+| Neutral card | `#FCFCFB` `#182028` `#485058` | `#1A2630` `#E8F0F0` `#B8C4C8` |
+| Activity | `#F3DEB8` `#402800` `#6A4F20` · `#9D5E2B` | `#48331F` `#FFE0B0` `#D8B989` · `#E8AA59` |
+| Sleep | `#DED6F4` `#201850` `#484076` · `#6D60BE` | `#302C52` `#E0D8FF` `#B9B1DC` · `#978CD5` |
+| Heart | the neutral card · `#9A2D26` | the neutral card · `#E0887B` |
+| Energy | `#CAE2F5` `#002848` `#2A5070` · `#16549E` | `#17324F` `#D0E8FF` `#A2C0DC` · `#86B9F9` |
+| Fitness | `#D4EACB` `#103010` `#385A35` · `#205620` | `#253D2B` `#D0F8C8` `#A8D0A1` · `#93D887` |
+| Body | `#E6DFD1` `#302820` `#585047` · `#73604D` | `#3E3833` `#F0E8D8` `#C9C1B3` · `#D0B79E` |
+| Water | `#C2EAE0` `#003030` `#235A57` · `#2B736C` | `#1B3D3D` `#B8F8F0` `#90D0C9` · `#69D3C6` |
+
+**Vivid:**
 
 | Topic | Badge shape | Light: container, text, quieter text · accent | Dark: container, text, quieter text · accent |
 |---|---|---|---|
@@ -93,34 +134,67 @@ screen gives it a topic block or the hero tone, so two neutral surfaces never st
 | Body | Square | `#E8E0D0` `#302820` `#585047` · `#786048` | `#403830` `#F0E8D8` `#C9C1B3` · `#D8B898` |
 | Water | Cookie9 | `#A0F0E0` `#003030` `#235A57` · `#007870` | `#004040` `#B8F8F0` `#90D0C9` · `#40D8C8` |
 
-The glyph on the accent is `#FFFFFF` in light and `#101818` in dark. Contrast, lowest value of all topics
-(`TopicColorsTest`): text 9.4:1, quieter text 5.6:1, accent on its own block 3.8:1 and on the neutral card 5.2:1, glyph
-on accent 5.2:1. **Data shapes** (bars, lines, calendar days, stages) reach at least 3:1 against their card, or have an
-outline that does. On the hero, text has 8.0:1 and quieter text 5.9:1; its badge and bar are drawn in its text colour. On the hero of Me
-it is 8.7:1 and 6.0:1, and its chart is drawn in the text colour, too (`ChartInk`).
-`topics.data` holds the shades of parts of one whole, which no topic has: the sleep stages on the sleep block, the resting
-share of stress and of calories on the neutral card, and the bars and filled days on the hero (`heroBar`, with
-`onHeroBar` for the numbers in them). `topics.inner` is the tone of a tile inside a neutral card (`#EEF1F4`, dark `#263541`),
+The glyph on the accent is `#FFFFFF` in light and `#101818` in dark. Lowest contrast of all topics in either theme
+(`TopicColorsTest`):
+
+| Pair | Calm | Vivid | Limit |
+|---|---|---|---|
+| Text on a topic's card / quieter text | 9.4 / 5.8 | 9.4 / 5.6 | 7 / 4.5 |
+| Accent on its own block / on the neutral card | 3.7 / 5.0 | 3.8 / 5.2 | 3 |
+| Glyph on the accent | 5.2 | 5.2 | 4.5 |
+| Hero: text / quieter text | 8.3 / 5.8 | 8.0 / 5.9 | 7, in Calm 8 / 4.5 |
+| Hero of Me: text / quieter text | 8.7 / 6.1 | 8.7 / 6.1 | 7, in Calm 8 / 4.5 |
+
+**Data shapes** (bars, lines, calendar days, stages) reach at least 3:1 against their card, or have an
+outline that does. The badge of a hero is drawn in its text colour, and so is the chart on the hero of Me (`ChartInk`).
+`topics.data` holds the shades of parts of one whole, which no topic has: the sleep stages on the sleep block and the resting
+share of stress and of calories on the neutral card; and what is drawn on the hero:
+
+| Token on the hero | For | Calm: light, dark | Vivid: light, dark |
+|---|---|---|---|
+| `heroBar` / `onHeroBar` | the bars of a week and the numbers in them | `#95521F` / `#FFFFFF`, `#F0A838` / `#301C00` | `#A05000` / `#FFFFFF`, `#7A3E00` / `#FFFFFF` |
+| `heroDay` / `onHeroDay` | the days at the goal of a month with their numbers, dots and legend; the filled part of the steps bar | `#402800` / `#F9D395`, `#F0A838` / `#301C00` | `#402800` / `#FFC048`, `#301C00` / `#F0A838` |
+| `heroTrackStrength` | how far the empty part of the steps bar (`topics.heroTrack`) goes from the card to its text | 0.24, 0.15 | 0.24, 0.24 |
+
+| Shade | Calm: light, dark | Vivid: light, dark |
+|---|---|---|
+| Sleep: deep | `#221B68`, `#C5BFE8` | `#2C1C88`, `#CFC6FF` |
+| Sleep: light | `#7967CA`, `#7F75B9` | `#7A62D8`, `#8878D8` |
+| Sleep: REM | `#4B3CA2`, `#9E94D8` | `#4C34B0`, `#A898F8` |
+| Sleep: awake | `#A05D24`, `#E5AD66` | `#A85800`, `#FFB040` |
+| Stress at rest | `#638EBC`, `#6383AA` | `#5C94D0`, `#5E8CC4` |
+| Calories at rest | `#AD8250`, `#9C7843` | `#C08747`, `#987239` |
+
+`topics.inner` is the tone of a tile inside a neutral card (Calm `#EDF0F2`, dark `#263541`; Vivid `#EEF1F4`, dark `#263541`),
 so it never mixes the greenish surface steps with the blue-grey card. Shades that lie beside each other also differ by height, stripes or
 a gap, and by name in the legend (`SaltboardStackedBar`).
-Color-vision check (Machado 2009, full severity, ΔE76): some topics look alike to a color-blind person, above all
-**sleep and energy** (0.5 apart for deutan in light, 3 in dark), so the badge shape and the name are required, not
-decoration, and no chart tells two topics apart by color alone. The test lists every such pair; heart and energy, side
-by side in the vitals row, stay at least 61 apart.
+A **number on a disc** of any color (laps, runs, parts) is black or white, whichever contrasts more (`discInk`), at least 4.5:1.
+
+Color-vision check (Machado 2009, full severity, ΔE76, a pair under 10 looks alike): in **Calm no two topic badges and no
+two sport badges look alike** (the closest are 10.2 and 11.1 apart), because their lightness differs in steps; the pale cards
+under them still do. In **Vivid** some do, above all **sleep and energy** (0.5 apart for deutan in light, 3 in dark). So in
+both styles the badge shape and the name are required, not decoration, and no chart tells two topics apart by color alone.
+The test lists every such pair per style; heart and energy, side by side in the vitals row, stay at least 52 apart (Vivid 61).
 
 **Data-series colors.** `SaltboardColors.seriesSteps` / `seriesIntensity` / `seriesBattery` are fixed identity colors for data, like
-the activity colors: they **never** follow dynamic color and never come from `secondary`/`tertiary`, so charts stay vivid
+the activity colors: they **never** follow dynamic color and never come from `secondary`/`tertiary`, so charts never turn grey
 in dark mode and with a low-chroma wallpaper. The metric details use one each for steps,
 intensity minutes and Body Battery. `seriesSteps` is the brand teal and is also the default chart series color and the
 "today / selected bar" accent. Charts always carry labels, so color is never alone.
 
-| Token | Light | Dark | Light contrast (`surface` / `surfaceContainerHighest`) | Dark contrast (`surfaceContainer` / `surfaceContainerHighest`) |
+| Token in Calm | Light | Dark | Contrast on the neutral card, light / dark |
+|---|---|---|---|
+| `seriesSteps` | `#297E6E` | `#67CFBA` | 4.8 / 8.2 |
+| `seriesIntensity` | `#A16827` | `#E5AF66` | 4.5 / 7.8 |
+| `seriesBattery` | `#3271C3` | `#7F9FDE` | 4.8 / 5.8 |
+
+| Token in Vivid | Light | Dark | Light contrast (`surface` / `surfaceContainerHighest`) | Dark contrast (`surfaceContainer` / `surfaceContainerHighest`) |
 |---|---|---|---|---|
 | `seriesSteps` | `#00806E` | `#2DE0C4` | 4.6 / 3.8 | 8.7 / 6.5 |
 | `seriesIntensity` | `#A86400` | `#FFB23E` | 4.5 / 3.6 | 8.1 / 6.1 |
 | `seriesBattery` | `#1F6FD1` | `#7AA7FF` | 4.7 / 3.8 | 6.1 / 4.6 |
 
-All ≥ 3:1 (graphics). WCAG 2.x formula. Color-vision check (Machado 2009 simulation at full severity, CIELAB ΔE76, smallest pair):
+All ≥ 3:1 (graphics). WCAG 2.x formula. Color-vision check of Vivid (Machado 2009 simulation at full severity, CIELAB ΔE76, smallest pair):
 dark 55 protan, 49 deutan, 23 tritan (steps–battery, which also differ in lightness); light 46 / 58 / 14. Tonal roles such as
 `#53DBC9`, `#B1CCC6`, `#ADCAE6` score 3 / 5 / 6, i.e. indistinguishable. Re-run both checks on any changed value.
 
@@ -140,21 +214,35 @@ Never use color alone: always pair it with an arrow icon (↑ ↓ →) and a wor
 **Activity colors.** Hues come from the Okabe-Ito color-blind-safe set and are tuned for M3 tone. Every activity color always
 appears with a **type icon**. Use these colors only for graphics (≥ 3:1 required). Text always uses `onSurface`.
 
-| Type (`typeKey` group) | Light | Dark | Icon (Material Symbols Rounded) |
+| Type (`typeKey` group) | Calm: light, dark | Vivid: light, dark | Icon (Material Symbols Rounded) |
 |---|---|---|---|
-| Run (running, treadmill) | `#B35900` | `#FFB067` | `directions_run` |
-| Bike (cycling*) | `#0061A4` | `#9ECAFF` | `directions_bike` |
-| Swim (open water, pool) | `#00739A` | `#7FD0F5` | `pool` |
-| Water sports (wakesurf, wakeboard, surf, kite, wing and foil, SUP, kayak, sailing, water ski, rowing) | `#007A5E` | `#5FE0B4` | `surfing` |
-| Walk / hike | `#6750A4` | `#CFBCFF` | `hiking` |
-| Strength / cardio (strength, HIIT, yoga, indoor cardio machines: rowing machine, elliptical, stair climber) | `#A03B7A` | `#FFAEDA` | `fitness_center` |
-| Other | `#5A6461` | `#BEC9C5` | `exercise` |
+| Run (running, treadmill) | `#A7602C`, `#E1A36B` | `#B35900`, `#FFB067` | `directions_run` |
+| Bike (cycling*) | `#02406E`, `#BCDAFF` | `#0061A4`, `#9ECAFF` | `directions_bike` |
+| Swim (open water, pool) | `#357999`, `#619EBA` | `#00739A`, `#7FD0F5` | `pool` |
+| Water sports (wakesurf, wakeboard, surf, kite, wing and foil, SUP, kayak, sailing, water ski, rowing) | `#17654F`, `#69C8A5` | `#007A5E`, `#5FE0B4` | `surfing` |
+| Walk / hike | `#604F91`, `#BCAEE2` | `#6750A4`, `#CFBCFF` | `hiking` |
+| Strength / cardio (strength, HIIT, yoga, indoor cardio machines: rowing machine, elliptical, stair climber) | `#8C3D6D`, `#F4B3D6` | `#A03B7A`, `#FFAEDA` | `fitness_center` |
+| Other | `#6C7472`, `#909895` | `#5A6461`, `#BEC9C5` | `exercise` |
 
 Activity colors **do not** follow dynamic color. They are identity colors.
 
 **Sport tones.** In the activity list the row's colour means the sport: `SaltboardTheme.topics.of(group)` (`SportTones.kt`) is a
 pale tone of the activity color, and the badge on it is filled with the activity color itself, its icon in the tone. Paler
 than the topic blocks, because a list can hold one sport from top to bottom; the rest of that screen stays neutral.
+
+**Calm:**
+
+| Sport | Light: container, text, quieter text | Dark: container, text, quieter text |
+|---|---|---|
+| Run | `#F4E4CA` `#402800` `#6A4F20` | `#44311B` `#FFE0B0` `#D8B989` |
+| Bike | `#DAE8FA` `#002848` `#2A5070` | `#19324C` `#D0E8FF` `#A2C0DC` |
+| Swim | `#D1ECF5` `#00303F` `#22566A` | `#1C3A48` `#C6ECFC` `#98C4D6` |
+| Water sports | `#CBEFE6` `#00302A` `#215A50` | `#1E4138` `#B8F8E4` `#90CDBB` |
+| Walk / hike | `#E7E2FA` `#241A50` `#4B4378` | `#353052` `#E6DEFF` `#BDB4DE` |
+| Strength / cardio | `#F7DFE9` `#451030` `#70395A` | `#482A3E` `#FFDDEF` `#DDB1CB` |
+| Other | `#E2E7E5` `#1D2725` `#47524F` | `#2F3736` `#E2EAE7` `#B4C0BC` |
+
+**Vivid:**
 
 | Sport | Light: container, text, quieter text | Dark: container, text, quieter text |
 |---|---|---|
@@ -166,11 +254,25 @@ than the topic blocks, because a list can hold one sport from top to bottom; the
 | Strength / cardio | `#FFDFED` `#451030` `#70395A` | `#4F2441` `#FFDDEF` `#DDB1CB` |
 | Other | `#E4E9E7` `#1D2725` `#47524F` | `#2C3836` `#E2EAE7` `#B4C0BC` |
 
-Lowest contrast of all sports (`TopicColorsTest`): 9.3:1, quieter text 6.1:1, badge on its row 4.0:1. Some of them
-look alike to a color-blind person, so the icon and the name are required.
+Lowest contrast of all sports (`TopicColorsTest`): text 9.4:1 in Calm and 9.3:1 in Vivid, quieter text 6.1:1, badge on its row
+3.8:1 and 4.0:1. In Vivid some badges look alike to a color-blind person, so the icon and the name are required.
 
 The activity's own screen and the view of joined sessions have one **strong card** in the same hue, `heroOf(group)`, as
-strong as the hero of Today; everything under it is neutral. Its badge is filled with the text colour.
+strong as the hero of Today (in dark Calm as deep); everything under it is neutral. Its badge is filled with the text colour.
+
+**Calm:**
+
+| Sport | Light: container, text, quieter text | Dark: container, text, quieter text |
+|---|---|---|
+| Run | `#F4CA9E` `#402800` `#5C3B0C` | `#673722` `#FBE8DD` `#DDBFAE` |
+| Bike | `#B6D6F9` `#002848` `#16406A` | `#22466B` `#DDEDFF` `#B5CAE1` |
+| Swim | `#A8DCEF` `#00303F` `#0E4658` | `#1B4C5D` `#DAF2FB` `#ACCEDB` |
+| Water sports | `#9DE3D1` `#00302A` `#0C483E` | `#0B4F42` `#DCF5ED` `#ADD0C6` |
+| Walk / hike | `#D4CBF9` `#241A50` `#413772` | `#463B70` `#EBE8FF` `#C8C3E0` |
+| Strength / cardio | `#F6C1D9` `#451030` `#672C50` | `#60354B` `#FCE6F0` `#DCBDCC` |
+| Other | `#C9D6D2` `#1D2725` `#3B4643` | `#3A4745` `#E8EFEC` `#B8C4C0` |
+
+**Vivid:**
 
 | Sport | Light: container, text, quieter text | Dark: container, text, quieter text |
 |---|---|---|
@@ -182,7 +284,7 @@ strong as the hero of Today; everything under it is neutral. Its badge is filled
 | Strength / cardio | `#FFACD4` `#451030` `#672C50` | `#F09AC6` `#360A25` `#562242` |
 | Other | `#BECBC7` `#1D2725` `#3B4643` | `#ADBBB7` `#141C1A` `#303A37` |
 
-Lowest contrast (`TopicColorsTest`): 8.0:1, quieter text 5.7:1.
+Lowest contrast (`TopicColorsTest`): 8.1:1 in Calm and 8.0:1 in Vivid, quieter text 5.4:1 and 5.7:1.
 
 Groups come from `ActivityGroup.fromTypeKey`: indoor cardio machines by their exact Garmin keys (`indoor_rowing`,
 `elliptical`, `stair_climbing`), the rest by words of the key; treadmill and indoor cycling stay with running and
@@ -421,7 +523,7 @@ ACTIVITY DETAIL                     SETTINGS
 ││ 8.04 km                ││ strong │  Create a key ↗          │
 ││ 1:07:33     8:24 /km   ││ tone   │  Replace key             │
 │╰────────────────────────╯│        │ APPEARANCE               │
-│ [Whole run] (1) (2★) (3)→│ sticky │  Use wallpaper colors [○]│
+│ [Whole run] (1) (2★) (3)→│ sticky │  Colors [Calm | Vivid]   │
 │╭────────────────────────╮│        │ ABOUT                    │
 ││      ~~~ map ~~~     ⛶ ││ 260 dp │ Saltboard 0.1.0 BETA·3 Dec│
 │╰────────────────────────╯│        │  Made by B. Krukowski    │
