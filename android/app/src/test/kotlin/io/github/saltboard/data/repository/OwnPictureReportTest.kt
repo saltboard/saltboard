@@ -18,15 +18,24 @@ import org.junit.Test
 class OwnPictureReportTest : DefaultGarminRepositoryTestBase() {
     private val told = mutableListOf<Pair<String?, Long>>()
 
+    /** Requests that were already sent when the repository asked where to report to. */
+    private val sentBefore = mutableListOf<Int>()
+
     private fun repo() = repository(
-        onOwnPicture = { own: OwnPicture, at -> told += own.address?.url?.encodedPath to at },
+        ownPictureReports = {
+            sentBefore += requests.size;
+            { own: OwnPicture, at -> told += own.address?.url?.encodedPath to at }
+        },
     ) { request ->
         val path = request.url.encodedPath
         when {
-            path.endsWith("/search/activities") -> Answer(
-                body = """[{"activityId":1,"ownerId":7,""" +
-                    """"ownerProfileImageUrlLarge":"https://pictures.example/own.png"}]""",
-            )
+            path.endsWith("/search/activities") -> {
+                val name = if (request.url.queryParameter("limit") == "1") "first" else "own"
+                Answer(
+                    body = """[{"activityId":1,"ownerId":7,""" +
+                        """"ownerProfileImageUrlLarge":"https://pictures.example/$name.png"}]""",
+                )
+            }
 
             else -> Answer(
                 body = """{"activityId":1,"metadataDTO":{"userInfoDto":{""" +
@@ -44,6 +53,19 @@ class OwnPictureReportTest : DefaultGarminRepositoryTestBase() {
         repo.activities(0, 20)
         assertEquals(listOf("/own.png" to now, "/own.png" to now), told)
         assertEquals(1, requests.size)
+        assertEquals("before the request, in the session that sends it", 0, sentBefore.first())
+    }
+
+    /** "The newest activity" can be saved from months ago and name a picture that is gone. */
+    @Test
+    fun aRecentDayIsReadAgainBeforeAnOldOpenList() = runBlocking {
+        val repo = repo()
+        repo.activities(0, 1)
+        clock += 60_000
+        repo.activitiesIn(DateRange.day(today.minusDays(3)))
+        told.clear()
+        repo.rereadSavedActivities(today)
+        assertEquals(listOf("/own.png" to clock), told)
     }
 
     @Test

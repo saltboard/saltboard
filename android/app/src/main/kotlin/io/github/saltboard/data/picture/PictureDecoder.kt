@@ -4,8 +4,9 @@
 package io.github.saltboard.data.picture
 
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
 import android.graphics.Matrix
+import java.nio.ByteBuffer
 import kotlin.math.max
 import kotlin.math.min
 
@@ -13,7 +14,8 @@ import kotlin.math.min
  * Makes the small square picture the app shows out of a file from the internet. Only a PNG, JPEG or
  * WebP file gets as far as Android's decoder, by its first bytes and not by what the server calls it,
  * and only with sides of at most [MAX_SIDE] pixels, which are read before any pixel. Everything else,
- * and a file the decoder cannot read, is no picture.
+ * and a file the decoder cannot read to its end, is no picture. Of an animation it takes the first
+ * frame.
  */
 internal object PictureDecoder {
     /** The side of the picture that is kept, px: 40 dp on the densest screens, and a little more. */
@@ -41,15 +43,18 @@ internal object PictureDecoder {
     private fun ByteArray.has(mark: ByteArray, at: Int = 0): Boolean =
         size >= at + mark.size && mark.indices.all { this[at + it] == mark[it] }
 
-    private fun middle(file: ByteArray): Bitmap? {
-        val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeByteArray(file, 0, file.size, options)
-        val shorter = min(options.outWidth, options.outHeight)
-        if (shorter < 1 || max(options.outWidth, options.outHeight) > MAX_SIDE) return null
-        options.inJustDecodeBounds = false
-        // The largest power of two that leaves at least SIDE px.
-        options.inSampleSize = Integer.highestOneBit(max(1, shorter / SIDE))
-        val read = BitmapFactory.decodeByteArray(file, 0, file.size, options) ?: return null
+    private fun middle(file: ByteArray): Bitmap {
+        // ImageDecoder throws for a file that is cut off; BitmapFactory would fill the rest with grey.
+        val source = ImageDecoder.createSource(ByteBuffer.wrap(file))
+        val read = ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+            val sides = info.size
+            require(max(sides.width, sides.height) <= MAX_SIDE) { "Too large" }
+            // The largest power of two that leaves at least SIDE px.
+            val shorter = min(sides.width, sides.height)
+            decoder.setTargetSampleSize(Integer.highestOneBit(max(1, shorter / SIDE)))
+            decoder.setOnPartialImageListener { true }
+            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+        }
         val side = min(read.width, read.height)
         val scale = min(1f, SIDE.toFloat() / side)
         return Bitmap.createBitmap(

@@ -77,12 +77,13 @@ class ProfilePictureStore(
 
     /**
      * What an activity list that Garmin sent at [fetchedAt] says about the picture: called for every
-     * list the app reads, from Garmin or saved. Returns at once.
+     * list the app reads, from Garmin or saved. Returns at once. [session] is the fence's generation
+     * from before the list was asked for: a list of an account that has signed out since then says
+     * nothing about the next one.
      */
-    fun offer(own: OwnPicture, fetchedAt: Long) {
-        val session = fence.generation()
+    fun offer(own: OwnPicture, fetchedAt: Long, session: Long) {
         scope.launch(io) {
-            locked { if (fence.isCurrent(session) && isOn()) consider(own, fetchedAt, session) }
+            locked { if (isOn()) consider(own, fetchedAt, session) }
         }
     }
 
@@ -137,28 +138,28 @@ class ProfilePictureStore(
         when {
             own.address == null -> removed(known, fetchedAt)
 
-            wanted == known.kept && _picture.value != null ->
+            wanted == known.kept && _picture.value != null -> {
+                // A load still running is for an address that Garmin no longer names.
+                running?.cancel()
                 record = known.copy(seenAt = fetchedAt)
+            }
 
             known.mayAsk(own.address, now) -> {
-                // Written before the request, so a start that ends in the middle counts too.
+                // Written before the request, so a start that ends in the middle counts too. Where
+                // it cannot be written, asking would start again with every start of the app.
                 write(PictureRecord(known.kept, fetchedAt, askedAt = now))
-                running = scope.launch(io) { load(own.address, session) }
+                running = scope.launch(io) { load(own.address, fence.generation()) }
             }
         }
     }
 
     /** The account has no picture, or no longer one. */
     private fun removed(known: PictureRecord, fetchedAt: Long) {
-        val next = PictureRecord(kept = null, seenAt = fetchedAt, askedAt = known.askedAt)
-        if (record != null && next == known.copy(seenAt = fetchedAt)) {
-            record = next
-            return
-        }
-        running?.cancel()
         file.delete()
         _picture.value = null
-        write(next)
+        val next = PictureRecord(kept = null, seenAt = fetchedAt, askedAt = known.askedAt)
+        // The usual case of an account without a picture writes nothing.
+        if (record != null && next == known.copy(seenAt = fetchedAt)) record = next else write(next)
     }
 
     private suspend fun load(address: PictureAddress, session: Long) {
@@ -190,12 +191,18 @@ class ProfilePictureStore(
 
     /** Saves [picture] as a new PNG file; false when the phone has no room for it. */
     private fun keep(picture: Bitmap): Boolean = replace(file) { target ->
-        target.outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, it) }
+        // A full disk is no exception here but a false, with half a file written.
+        check(
+            target.outputStream().use {
+                picture.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, it)
+            },
+        )
     }
 
-    private fun write(next: PictureRecord) {
+    /** Remembers [next]; false when it could not be saved. */
+    private fun write(next: PictureRecord): Boolean {
         record = next
-        replace(recordFile) {
+        return replace(recordFile) {
             it.writeText(GarminJson.encodeToString(PictureRecord.serializer(), next))
         }
     }

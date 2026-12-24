@@ -61,7 +61,8 @@ class PictureHttpTest {
         dns: Dns = PUBLIC,
         proxies: ProxySelector? = null,
     ): PictureAnswer = runBlocking {
-        PictureHttp(server.client(dns), proxies).load(checkNotNull(PictureAddress.parse(address)))
+        val http = PictureHttp(server.client(dns), proxies = { proxies })
+        http.load(checkNotNull(PictureAddress.parse(address)))
     }
 
     private fun PictureAnswer.bytes(): ByteArray = (this as PictureAnswer.File).bytes
@@ -232,7 +233,7 @@ class PictureHttpTest {
     fun everythingTogetherEndsInTime() {
         val hold = CountDownLatch(1)
         val server = server { _, _ -> hold.await(1, TimeUnit.MINUTES) }
-        val http = PictureHttp(server.client(PUBLIC), proxies = null, totalMillis = 500)
+        val http = PictureHttp(server.client(PUBLIC), proxies = { null }, totalMillis = 500)
         val address = checkNotNull(PictureAddress.parse("https://pictures.example/a.png"))
         val started = System.nanoTime()
         assertEquals(PictureAnswer.Unreachable, runBlocking { http.load(address) })
@@ -253,7 +254,7 @@ class PictureHttpTest {
             }
             hungUp.countDown()
         }
-        val http = PictureHttp(server.client(PUBLIC), proxies = null)
+        val http = PictureHttp(server.client(PUBLIC), proxies = { null })
         val address = checkNotNull(PictureAddress.parse("https://pictures.example/a.png"))
         val load = async(Dispatchers.IO) { http.load(address) }
         assertTrue(asked.await(20, TimeUnit.SECONDS))
@@ -268,6 +269,37 @@ class PictureHttpTest {
         assertEquals(PictureAnswer.Unreachable, load(server, proxies = proxied))
         assertTrue(server.connectedTo.isEmpty())
         assertArrayEquals(FILE, load(server, proxies = selector(Proxy.NO_PROXY)).bytes())
+    }
+
+    /** Android sets another selector when the phone joins a network with a proxy script. */
+    @Test
+    fun aProxyThatComesLaterCountsToo() {
+        val server = pages("/a.png" to response("200 OK", body = FILE))
+        val address = checkNotNull(PictureAddress.parse("https://pictures.example/a.png"))
+        val before = ProxySelector.getDefault()
+        try {
+            ProxySelector.setDefault(selector(Proxy.NO_PROXY))
+            val http = PictureHttp(server.client(PUBLIC))
+            assertArrayEquals(FILE, runBlocking { http.load(address) }.bytes())
+            val proxy = Proxy(Proxy.Type.HTTP, InetSocketAddress.createUnresolved("p", 1))
+            ProxySelector.setDefault(selector(proxy))
+            assertEquals(PictureAnswer.Unreachable, runBlocking { http.load(address) })
+            assertEquals(1, server.connectedTo.size)
+        } finally {
+            ProxySelector.setDefault(before)
+        }
+    }
+
+    @Test
+    fun aSelectorThatCannotTellLoadsNothing() {
+        val server = pages("/a.png" to response("200 OK", body = FILE))
+        val failing = object : ProxySelector() {
+            override fun select(uri: URI) = throw IllegalArgumentException("$uri")
+
+            override fun connectFailed(uri: URI, address: SocketAddress, error: IOException) = Unit
+        }
+        assertEquals(PictureAnswer.Unreachable, load(server, proxies = failing))
+        assertTrue(server.connectedTo.isEmpty())
     }
 
     private fun selector(proxy: Proxy) = object : ProxySelector() {

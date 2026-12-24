@@ -7,7 +7,6 @@ import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.data.cache.MemoryResponseCache
 import io.github.saltboard.data.network.GarminApiExecutor
 import io.github.saltboard.data.network.HttpClients
-import io.github.saltboard.data.picture.OwnPicture
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.fakeTokens
 import java.time.Instant
@@ -44,7 +43,7 @@ open class DefaultGarminRepositoryTestBase {
         zone: ZoneId = ZoneOffset.UTC,
         respondBody: ((Request) -> ResponseBody)? = null,
         io: CoroutineDispatcher = Dispatchers.IO,
-        onOwnPicture: (OwnPicture, Long) -> Unit = { _, _ -> },
+        ownPictureReports: () -> OwnPictureReport = { { _, _ -> } },
         respond: (Request) -> Answer = { Answer() },
     ): DefaultGarminRepository {
         val tokens = fakeTokens()
@@ -75,7 +74,7 @@ open class DefaultGarminRepositoryTestBase {
             cache = cache,
             clock = FakeClock({ today }, { clock }, { zone }),
             io = io,
-            onOwnPicture = onOwnPicture,
+            ownPictureReports = ownPictureReports,
         )
     }
 

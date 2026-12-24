@@ -36,7 +36,6 @@ import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.model.WeightRange
 import io.github.saltboard.data.network.GarminApi
 import io.github.saltboard.data.network.GarminApiExecutor
-import io.github.saltboard.data.picture.OwnPicture
 import java.io.File
 import java.io.IOException
 import java.time.Instant
@@ -58,8 +57,8 @@ class DefaultGarminRepository(
     private val statusTracker: SyncStatusTracker = SyncStatusTracker(),
     /** Where the activity file is written to disk; tests pass their own dispatcher. */
     private val io: CoroutineDispatcher = Dispatchers.IO,
-    /** Gets what the newest page of an activity list says about the own picture, and its age. */
-    private val onOwnPicture: (OwnPicture, Long) -> Unit = { _, _ -> },
+    /** Asked before the first page of an activity list is loaded ([reportingPicture]). */
+    private val ownPictureReports: () -> OwnPictureReport = { { _, _ -> } },
 ) : GarminRepository {
 
     // ---------------------------------------------------------------- helpers
@@ -472,7 +471,7 @@ class DefaultGarminRepository(
             api.searchActivities(start, limit, range?.start, range?.endInclusive, activityType)
         }
         // Later pages are older activities of the same account: they say nothing new.
-        val page = if (start == 0) reportingPicture(onOwnPicture, ::load) else load()
+        val page = if (start == 0) reportingPicture(ownPictureReports, ::load) else load()
         return page?.items.orEmpty()
     }
 

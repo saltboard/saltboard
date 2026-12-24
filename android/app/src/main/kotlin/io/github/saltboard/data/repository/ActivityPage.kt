@@ -22,6 +22,9 @@ import kotlinx.serialization.json.JsonDecoder
  */
 internal class ActivityPage(val items: List<ActivityListItem>, val picture: OwnPicture?)
 
+/** Gets what an activity list says about the own picture, and when Garmin sent the list. */
+internal typealias OwnPictureReport = (OwnPicture, Long) -> Unit
+
 /** Reads an [ActivityPage] from the list Garmin sends. */
 internal object ActivityPageSerializer : DeserializationStrategy<ActivityPage> {
     private val items = ListSerializer(ActivityListItem.serializer())
@@ -37,25 +40,26 @@ internal object ActivityPageSerializer : DeserializationStrategy<ActivityPage> {
 }
 
 /**
- * Runs [load], the first page of a list, and passes what it says about the own picture to [report]
- * with the time Garmin sent it. Only the account's own list gets here: an activity's own answer
+ * Runs [load], the first page of a list, and passes what it says about the own picture on with the
+ * time Garmin sent it. [reports] is called before [load], so that whoever listens knows in which
+ * session the list was asked for. Only the account's own list gets here: an activity's own answer
  * names a picture too, but of whoever recorded it.
  */
 internal suspend fun reportingPicture(
-    report: (OwnPicture, Long) -> Unit,
+    reports: () -> OwnPictureReport,
     load: suspend () -> ActivityPage?,
 ): ActivityPage? {
     val age = DataAgeCollector(outer = currentCoroutineContext()[DataAgeCollector])
     val page = withContext(age) { load() }
     val fetchedAt = age.oldestFetchMillis
-    if (page?.picture != null && fetchedAt != null) report(page.picture, fetchedAt)
+    if (page?.picture != null && fetchedAt != null) reports()(page.picture, fetchedAt)
     return page
 }
 
 /**
- * Reads the newest activity list that is saved on the phone, never asking Garmin: what it says about
- * the own picture reaches `ProfilePictureStore` with it. The open lists come first, then the days
- * of the last week.
+ * Reads a recent activity list that is saved on the phone, never asking Garmin: what it says about
+ * the own picture reaches `ProfilePictureStore` with it. The days of the last week come first, as
+ * their lists are at most a week old; the open lists can be from long ago.
  */
 internal suspend fun GarminRepository.rereadSavedActivities(today: LocalDate) {
     val limits = listOf(1, GarminLimits.ACTIVITY_PAGE, GarminLimits.ACTIVITY_SWEEP_PAGE)

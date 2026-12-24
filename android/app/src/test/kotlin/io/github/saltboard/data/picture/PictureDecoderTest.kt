@@ -69,6 +69,20 @@ class PictureDecoderTest {
         ).forEach { (name, bytes) -> assertNull(name, PictureDecoder.decode(bytes)) }
     }
 
+    /** A download that ended early would otherwise stay as a picture with a grey part. */
+    @Test
+    fun aFileThatIsCutOffIsNone() {
+        listOf(
+            Bitmap.CompressFormat.PNG,
+            Bitmap.CompressFormat.JPEG,
+            Bitmap.CompressFormat.WEBP_LOSSLESS,
+        ).forEach { format ->
+            val whole = file(800, 600, format)
+            assertNotNull("$format", PictureDecoder.decode(whole))
+            assertNull("$format", PictureDecoder.decode(whole.copyOf(whole.size / 2)))
+        }
+    }
+
     /** The sides are read before a pixel is: this file claims 1.6 billion of them. */
     @Test
     fun hugeSidesAreRefused() {

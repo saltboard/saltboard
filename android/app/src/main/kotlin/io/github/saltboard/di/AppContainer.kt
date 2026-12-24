@@ -190,11 +190,17 @@ open class AppContainer(context: Context) {
             clock = clock,
             statusTracker = syncStatus,
             io = dispatchers.io,
-            onOwnPicture = { picture, fetchedAt -> profilePictureStore.offer(picture, fetchedAt) },
+            ownPictureReports = {
+                val session = sessionFence.generation();
+                { own, fetchedAt -> profilePictureStore.offer(own, fetchedAt, session) }
+            },
         )
     }
 
     open val repository: GarminRepository get() = defaultRepository
+
+    /** Built with the first request, so not at all while the setting is off. */
+    private val pictureHttp by lazy { PictureHttp(PictureHttp.client()) }
 
     /**
      * The own Garmin profile picture, off by default (ADR 0022). [PictureHttp] is the one client
@@ -204,7 +210,7 @@ open class AppContainer(context: Context) {
     private val profilePictureStore: ProfilePictureStore by lazy {
         ProfilePictureStore(
             preferences,
-            PictureHttp(PictureHttp.client()),
+            { address -> pictureHttp.load(address) },
             File(appContext.filesDir, "profile-picture"),
             sessionFence,
             appScope,

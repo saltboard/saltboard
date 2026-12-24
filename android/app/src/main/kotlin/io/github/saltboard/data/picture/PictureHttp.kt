@@ -53,7 +53,8 @@ sealed interface PictureAnswer {
  */
 class PictureHttp(
     private val client: OkHttpClient,
-    private val proxies: ProxySelector? = ProxySelector.getDefault(),
+    /** Asked before every request: Android replaces it when the network brings a proxy script. */
+    private val proxies: () -> ProxySelector? = ProxySelector.getDefault().let { { it } },
     private val totalMillis: Long = TOTAL_MILLIS,
 ) : PictureSource {
     override suspend fun load(address: PictureAddress): PictureAnswer {
@@ -70,8 +71,9 @@ class PictureHttp(
         return PictureAnswer.Refused
     }
 
+    /** Also when the selector cannot tell: it throws for an address it does not understand. */
     private fun isProxied(url: HttpUrl): Boolean =
-        proxies?.select(url.toUri()).orEmpty().any { it.type() != Proxy.Type.DIRECT }
+        proxies()?.select(url.toUri()).orEmpty().any { it.type() != Proxy.Type.DIRECT }
 
     /** One request, which ends with the coroutine that waits for it. */
     private suspend fun get(address: PictureAddress, nanos: Long): Step =

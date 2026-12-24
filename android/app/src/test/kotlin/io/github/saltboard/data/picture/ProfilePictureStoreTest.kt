@@ -20,12 +20,14 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.Collections
+import java.util.concurrent.CountDownLatch
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
@@ -99,7 +101,7 @@ class ProfilePictureStoreTest {
 
     /** What an activity list fetched [ago] says; waits until all it leads to is done. */
     private fun ProfilePictureStore.tell(path: String?, ago: Duration = Duration.ZERO) {
-        offer(own(path), now - ago.toMillis())
+        offer(own(path), now - ago.toMillis(), fence.generation())
         idle()
     }
 
@@ -149,7 +151,7 @@ class ProfilePictureStoreTest {
     @Test
     fun turningItOnReadsTheSavedListsAgain() {
         lateinit var store: ProfilePictureStore
-        store = start(reread = { store.offer(own("/a.png"), now) })
+        store = start(reread = { store.offer(own("/a.png"), now, fence.generation()) })
         runBlocking { store.setShown(true) }
         idle()
         assertSynthetic(store.picture.value)
@@ -324,7 +326,7 @@ class ProfilePictureStoreTest {
             }
             PictureAnswer.File(PNG)
         }
-        store.offer(own("/late.png"), now)
+        store.offer(own("/late.png"), now, fence.generation())
         runBlocking {
             called.await()
             delete(store)
@@ -341,13 +343,13 @@ class ProfilePictureStoreTest {
     fun anAnswerThatIgnoresTheCancellationIsNotWritten() {
         val store = startOn()
         val called = CompletableDeferred<Unit>()
-        val respond = java.util.concurrent.CountDownLatch(1)
+        val respond = CountDownLatch(1)
         answer = {
             called.complete(Unit)
             respond.await()
             PictureAnswer.File(PNG)
         }
-        store.offer(own("/late.png"), now)
+        store.offer(own("/late.png"), now, fence.generation())
         runBlocking {
             called.await()
             store.setShown(false)
@@ -355,6 +357,78 @@ class ProfilePictureStoreTest {
         respond.countDown()
         idle()
         assertGone(store, isOn = false)
+    }
+
+    /** A load that was held up (the phone slept, its clock was set) while the next one starts. */
+    @Test
+    fun theSwitchEndsEveryLoadNotOnlyTheLast() {
+        val store = startOn()
+        val called = Channel<CountDownLatch>(Channel.UNLIMITED)
+        answer = {
+            val respond = CountDownLatch(1)
+            called.send(respond)
+            respond.await()
+            PictureAnswer.File(PNG)
+        }
+        store.offer(own("/a.png"), now, fence.generation())
+        val first = runBlocking { called.receive() }
+        later(Duration.ofHours(2))
+        store.offer(own("/b.png"), now, fence.generation())
+        val second = runBlocking { called.receive() }
+        runBlocking { store.setShown(false) }
+        first.countDown()
+        second.countDown()
+        idle()
+        assertGone(store, isOn = false)
+    }
+
+    /** The person removes the picture in Garmin Connect while the app is still loading it. */
+    @Test
+    fun aPictureRemovedWhileItLoadsDoesNotAppear() {
+        val store = startOn()
+        val called = CompletableDeferred<Unit>()
+        val respond = CountDownLatch(1)
+        answer = {
+            called.complete(Unit)
+            respond.await()
+            PictureAnswer.File(PNG)
+        }
+        store.offer(own("/a.png"), now, fence.generation())
+        runBlocking { called.await() }
+        store.offer(own(null), now + 1, fence.generation())
+        // Takes the same lock, so the list has had its turn.
+        runBlocking { store.setShown(true) }
+        respond.countDown()
+        idle()
+        assertNull(store.picture.value)
+        assertEquals(listOf("record.json"), files)
+    }
+
+    /** A list that was asked for with the key of an account that has signed out since. */
+    @Test
+    fun aListOfTheAccountBeforeSaysNothing() {
+        val store = startOn()
+        val before = fence.generation()
+        runBlocking {
+            signOut(store)
+            store.setShown(true)
+        }
+        store.offer(own("/before.png"), now, before)
+        idle()
+        assertEquals(emptyList<String>(), asked)
+        assertEquals(emptyList<String>(), files)
+    }
+
+    /** Without room for the note that it was asked, every start would ask again. */
+    @Test
+    fun whereNothingCanBeSavedNothingIsAskedFor() {
+        val store = startOn()
+        idle()
+        dir.deleteRecursively()
+        dir.writeText("no folder")
+        store.tell("/a.png")
+        assertEquals(emptyList<String>(), asked)
+        assertNull(store.picture.value)
     }
 
     @Test
