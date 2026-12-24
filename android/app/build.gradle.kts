@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 // SPDX-License-Identifier: Apache-2.0
 
+import java.time.Duration
+import java.time.LocalTime
+import java.time.ZoneOffset
 import io.github.saltboard.buildlogic.GenerateGarminProductCodes
 import io.github.saltboard.buildlogic.generatedKotlinClasses
 
@@ -371,9 +374,9 @@ tasks.withType<Test>().configureEach {
     if (localTime.isNotEmpty()) {
         jvmArgumentProviders.add(
             CommandLineArgumentProvider {
-                val now = java.time.LocalTime.now(java.time.ZoneOffset.UTC)
-                val wanted = java.time.LocalTime.parse(localTime)
-                val ahead = Math.floorMod(java.time.Duration.between(now, wanted).toMinutes() + 1, 1440L)
+                val now = LocalTime.now(ZoneOffset.UTC)
+                val wanted = LocalTime.parse(localTime)
+                val ahead = Math.floorMod(Duration.between(now, wanted).toMinutes() + 1, 1440L)
                 val minutes = if (ahead > 720) ahead - 1440 else ahead
                 val sign = if (minutes < 0) "-" else "+"
                 val zone = "GMT%s%02d:%02d".format(sign, Math.abs(minutes) / 60, Math.abs(minutes) % 60)
