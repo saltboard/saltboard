@@ -7,6 +7,7 @@ import android.graphics.Bitmap
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import io.github.saltboard.core.units.ClockFormat
 import io.github.saltboard.core.units.UnitSystem
+import io.github.saltboard.data.model.ColorStyle
 import io.github.saltboard.data.prefs.AppPreferences
 import io.github.saltboard.data.repository.ProfilePicture
 import io.github.saltboard.testing.FakeGarminRepository
@@ -85,6 +86,7 @@ class SettingsViewModelTest {
         assertEquals(defaults, vm.state.value)
         assertEquals(defaults, vm.state.first { it == defaults })
 
+        vm.setColorStyle(ColorStyle.Vivid)
         vm.setUseDynamicColor(false)
         vm.setUseTranslucentBars(true)
         vm.setUseSmoothCorners(false)
@@ -95,6 +97,7 @@ class SettingsViewModelTest {
         vm.setClockFormat(ClockFormat.TwentyFourHour)
 
         val saved = SettingsUiState(
+            colorStyle = ColorStyle.Vivid,
             useDynamicColor = false,
             useTranslucentBars = true,
             useSmoothCorners = false,
@@ -104,6 +107,7 @@ class SettingsViewModelTest {
             clockFormat = ClockFormat.TwentyFourHour,
         )
         assertEquals(saved, vm.state.first { it == saved })
+        assertEquals(ColorStyle.Vivid, preferences.colorStyle.first())
         assertFalse(preferences.useDynamicColor.first())
         assertTrue(preferences.useTranslucentBars.first())
         assertFalse(preferences.useSmoothCorners.first())

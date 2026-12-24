@@ -62,7 +62,12 @@
     <string name="settings_profile_picture">Garmin のプロフィール写真を表示</string>
     <string name="settings_profile_picture_hint">写真は Garmin が指定するサーバー（現在は Amazon）から読み込まれ、そのサーバーには IP アドレスと写真のアドレスが伝わります。</string>
     <string name="settings_section_appearance">外観</string>
+    <string name="settings_color_style">色</string>
+    <string name="settings_color_style_hint">カードとグラフの色の強さ。共有する画像は変わりません。</string>
+    <string name="color_style_calm">控えめ</string>
+    <string name="color_style_vivid">鮮やか</string>
     <string name="settings_dynamic_color">壁紙の色を使用</string>
+    <string name="settings_dynamic_color_hint">ページ、バー、ボタンの色。カードの色は変わりません。</string>
     <string name="settings_translucent_bars">半透明バー（試験運用版）</string>
     <string name="settings_translucent_bars_hint">ナビゲーション バーと上部のバーが、半透明でぼかされた状態でコンテンツの上に浮かびます。バッテリーセーバーまたは透明度を下げる設定がオンのときは、透けにくくなります。</string>
     <string name="settings_smooth_corners">なめらかな角（試験運用版）</string>

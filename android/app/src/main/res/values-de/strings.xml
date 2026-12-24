@@ -70,7 +70,12 @@
     <string name="settings_profile_picture">Mein Garmin-Profilbild anzeigen</string>
     <string name="settings_profile_picture_hint">Lädt das Bild von dem Server, den Garmin dafür nennt (derzeit Amazon); er sieht deine IP-Adresse und die Adresse des Bildes.</string>
     <string name="settings_section_appearance">Darstellung</string>
+    <string name="settings_color_style">Farben</string>
+    <string name="settings_color_style_hint">Wie kräftig die Farben von Karten und Diagrammen sind. Geteilte Bilder bleiben gleich.</string>
+    <string name="color_style_calm">Ruhig</string>
+    <string name="color_style_vivid">Kräftig</string>
     <string name="settings_dynamic_color">Hintergrundfarben verwenden</string>
+    <string name="settings_dynamic_color_hint">Seite, Leisten und Schaltflächen. Karten behalten ihre eigenen Farben.</string>
     <string name="settings_translucent_bars">Durchscheinende Leisten (experimentell)</string>
     <string name="settings_translucent_bars_hint">Navigationsleiste und obere Leisten schweben durchscheinend und weichgezeichnet über dem Inhalt. Weniger durchsichtig bei aktivem Energiesparmodus oder reduzierter Transparenz.</string>
     <string name="settings_smooth_corners">Weiche Ecken (experimentell)</string>

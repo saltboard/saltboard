@@ -70,7 +70,12 @@
     <string name="settings_profile_picture">Показывать моё фото профиля Garmin</string>
     <string name="settings_profile_picture_hint">Загружает фото с сервера, который указывает Garmin (сейчас это Amazon); он видит ваш IP-адрес и адрес фото.</string>
     <string name="settings_section_appearance">Оформление</string>
+    <string name="settings_color_style">Цвета</string>
+    <string name="settings_color_style_hint">Насыщенность цветов карточек и графиков. Изображения, которыми вы делитесь, не меняются.</string>
+    <string name="color_style_calm">Мягкие</string>
+    <string name="color_style_vivid">Яркие</string>
     <string name="settings_dynamic_color">Цвета обоев</string>
+    <string name="settings_dynamic_color_hint">Фон, панели и кнопки. У карточек остаются свои цвета.</string>
     <string name="settings_translucent_bars">Полупрозрачные панели (экспериментально)</string>
     <string name="settings_translucent_bars_hint">Панель навигации и верхние панели парят над содержимым, полупрозрачные и размытые. В режиме энергосбережения или при уменьшенной прозрачности они менее прозрачны.</string>
     <string name="settings_smooth_corners">Плавные углы (экспериментально)</string>

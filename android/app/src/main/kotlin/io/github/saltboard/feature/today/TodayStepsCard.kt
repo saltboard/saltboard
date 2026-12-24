@@ -27,7 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -195,7 +194,7 @@ private fun StepsCount(
     motion: HeroMotion,
     modifier: Modifier,
 ) {
-    val tone = SaltboardTheme.topics.hero
+    val topics = SaltboardTheme.topics
     // The count-up plays once per hint replaced, not again when the card scrolls back into view.
     var counted by rememberSaveable(motion.countUp) { mutableStateOf(false) }
     val count = remember(motion.countUp) { motion.countUp && !counted }
@@ -205,7 +204,8 @@ private fun StepsCount(
     Column(modifier) {
         AutoSizeNumber(
             shown?.let { Format.integer(it) } ?: stringResource(R.string.today_value_missing),
-            style = MaterialTheme.typography.displayLarge.metricNumber().copy(color = tone.content),
+            style = MaterialTheme.typography.displayLarge.metricNumber()
+                .copy(color = topics.hero.content),
             minFontSize = 24.sp,
         )
         GoalLine(steps, missing, syncing)
@@ -213,8 +213,8 @@ private fun StepsCount(
             val fill = rememberFill((shown ?: 0).toFloat() / goal, motion.fill)
             GoalBar(
                 progress = { fill.value },
-                color = tone.content,
-                trackColor = lerp(tone.container, tone.content, TRACK_STRENGTH),
+                color = topics.data.heroDay,
+                trackColor = topics.heroTrack,
                 modifier = Modifier.padding(vertical = SaltboardSpacing.xs),
             )
         }
@@ -304,6 +304,3 @@ internal val StepsSceneSize = DpSize(112.dp, 120.dp)
 
 /** The smallest height of a tap target. */
 private val MIN_TARGET = 48.dp
-
-/** How far the empty part of the bar goes from the card's colour to its text colour. */
-private const val TRACK_STRENGTH = 0.24f

@@ -9,8 +9,9 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import androidx.compose.ui.graphics.Color
-import androidx.core.graphics.ColorUtils
+import androidx.compose.ui.graphics.toArgb
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.theme.discInk
 
 /** 16 dp disk with a 4x4 black/white checker and a thin white ring (design.md 6: end marker). */
 internal fun finishFlagBitmap(context: Context): Bitmap {
@@ -62,15 +63,7 @@ internal fun numberMarkerBitmap(context: Context, number: Int, argb: Int): Bitma
     canvas.drawCircle(radius, radius, radius - 2 * metrics.density, paint)
     val text = Format.integer(number)
     val fill = argb or (0xFF shl 24)
-    // Light run colors (dark theme) get dark digits so the number keeps its contrast.
-    paint.color =
-        if (ColorUtils.calculateLuminance(fill) >
-            0.45
-        ) {
-            android.graphics.Color.BLACK
-        } else {
-            android.graphics.Color.WHITE
-        }
+    paint.color = discInk(Color(fill)).toArgb()
     paint.textAlign = Paint.Align.CENTER
     paint.typeface = android.graphics.Typeface.DEFAULT_BOLD
     paint.textSize = (if (text.length > 2) 9f else 11f) * metrics.density

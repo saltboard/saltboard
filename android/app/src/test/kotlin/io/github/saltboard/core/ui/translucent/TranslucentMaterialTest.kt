@@ -39,6 +39,9 @@ class TranslucentMaterialTest {
     private val palettes = listOf(
         Palette(lightSurface, lightOnSurface, 0x6F7977, 0x006B5F, 0xFFFFFF),
         Palette(darkSurface, 0xDEE4E2, 0x899390, 0x53DBC9, 0x003731),
+        // Calm: another page in light, another primary in dark (core/ui/theme/CalmColors.kt).
+        Palette(0xF0F3F2, lightOnSurface, 0x6F7977, 0x006B5F, 0xFFFFFF),
+        Palette(darkSurface, 0xDEE4E2, 0x899390, 0x6CC4B7, 0x00201C),
         Palette(0xFEF7FF, 0x1D1B20, 0x79747E, 0x6750A4, 0xFFFFFF),
         Palette(0x141218, 0xE6E0E9, 0x938F99, 0xD0BCFF, 0x381E72),
         Palette(t(98), t(10), t(50), t(40), t(100)),

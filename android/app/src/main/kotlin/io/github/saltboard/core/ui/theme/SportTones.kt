@@ -9,7 +9,8 @@ import io.github.saltboard.core.metric.ActivityGroup
 /*
  * The colour of each sport's rows on the activity list (android/docs/design.md §2.1): a pale tone
  * of the sport's own colour (SaltboardColors.forActivity), which fills the badge on it. Paler than
- * the topics' blocks, as a list can hold one sport from top to bottom.
+ * the topics' blocks, as a list can hold one sport from top to bottom. These are the values of
+ * ColorStyle.Vivid; those of ColorStyle.Calm are in CalmColors.kt.
  */
 
 internal val LightSportTones: Map<ActivityGroup, CardTone> = mapOf(

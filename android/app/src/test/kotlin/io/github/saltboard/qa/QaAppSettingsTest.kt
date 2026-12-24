@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
+import io.github.saltboard.data.model.ColorStyle
 import io.github.saltboard.data.model.TodayCard
 import io.github.saltboard.data.prefs.AppPreferences
 import java.nio.file.Files
@@ -102,6 +103,7 @@ class QaAppSettingsTest {
         assertTrue(failure("surf_mode=maybe").contains("expected on or off"))
         assertTrue(failure("units=furlongs").contains("expected metric or imperial"))
         assertTrue(failure("clock_format=13h").contains("24h"))
+        assertTrue(failure("color_style=loud").contains("expected calm or vivid"))
         assertTrue(failure("last_tab=Home").contains("Trends"))
         assertTrue(failure("trends_length=Year").contains("Month"))
         assertTrue(failure("units").contains("not key=value"))
@@ -124,6 +126,13 @@ class QaAppSettingsTest {
         // Publish evidence takes 64 characters: every card but one, which then keeps its place.
         val longest = TodayCard.entries.dropLast(1).joinToString(".") { it.id }
         assertTrue(longest, longest.length <= 64)
+    }
+
+    @Test
+    fun coloursFollowTheAppDefaultAndCanBeSwitched() {
+        assertEquals(ColorStyle.Calm, renderedWith("") { colorStyle.first() })
+        val vivid = renderedWith("color_style=vivid") { colorStyle.first() }
+        assertEquals(ColorStyle.Vivid, vivid)
     }
 
     @Test

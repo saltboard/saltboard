@@ -150,6 +150,7 @@ class TodayMotionTest {
         /** Half of the bar: 12 dp high, about 220 dp long. */
         const val BAR_PIXELS = 1_300
 
+        /** The text colour of the card in the light theme, in either colour style. */
         val INK = SaltboardLightTopicColors.hero.content
     }
 }

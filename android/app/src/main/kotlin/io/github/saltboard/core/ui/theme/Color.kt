@@ -11,7 +11,8 @@ import androidx.compose.ui.graphics.Color
 /*
  * The app's own color schemes, used unless "Use wallpaper colors" is on.
  * Source: android/docs/design.md section 2.1, brand seed #0E7C6B "Lagoon". Roles the spec does not
- * list were derived from the same seed (Material Theme Builder tones). Replace values here only.
+ * list were derived from the same seed (Material Theme Builder tones). ColorStyle.Vivid uses them
+ * as they are; ColorStyle.Calm changes a few roles (CalmColors.kt).
  *
  * Dark: brand-tinted surfaces with visible steps between the container levels (card on background
  * 1.16:1), so cards do not look grey on grey (design.md §12).

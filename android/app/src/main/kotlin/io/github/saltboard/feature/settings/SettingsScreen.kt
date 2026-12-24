@@ -207,28 +207,28 @@ fun SettingsScreen(
                 )
 
                 SectionTitle(stringResource(R.string.settings_section_appearance))
-                val appearanceItems = if (surfArt) 7 else 6
+                val appearanceItems = if (surfArt) 8 else 7
                 SegmentedGroup {
-                    // The whole row toggles, and TalkBack reads label + state as one switch.
-                    SegmentedListItem(
+                    ColorStyleRow(
+                        state.colorStyle,
+                        viewModel::setColorStyle,
+                        index = 0,
+                        count = appearanceItems,
+                    )
+                    SwitchRow(
+                        title = R.string.settings_dynamic_color,
+                        hint = R.string.settings_dynamic_color_hint,
                         checked = state.useDynamicColor,
-                        onCheckedChange = { checked ->
-                            haptics.performHapticFeedback(
-                                if (checked) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff,
-                            )
-                            viewModel.setUseDynamicColor(checked)
-                        },
-                        shapes = ListItemDefaults.segmentedShapes(0, appearanceItems),
-                        trailingContent = {
-                            Switch(checked = state.useDynamicColor, onCheckedChange = null)
-                        },
-                    ) { Text(stringResource(R.string.settings_dynamic_color)) }
+                        onCheckedChange = viewModel::setUseDynamicColor,
+                        index = 1,
+                        count = appearanceItems,
+                    )
                     SwitchRow(
                         title = R.string.settings_translucent_bars,
                         hint = R.string.settings_translucent_bars_hint,
                         checked = state.useTranslucentBars,
                         onCheckedChange = viewModel::setUseTranslucentBars,
-                        index = 1,
+                        index = 2,
                         count = appearanceItems,
                     )
                     SwitchRow(
@@ -236,7 +236,7 @@ fun SettingsScreen(
                         hint = R.string.settings_smooth_corners_hint,
                         checked = state.useSmoothCorners,
                         onCheckedChange = viewModel::setUseSmoothCorners,
-                        index = 2,
+                        index = 3,
                         count = appearanceItems,
                     )
                     // Background scenes and playful comparisons (docs/ux-art.md §4); the numbers always stay.
@@ -248,7 +248,7 @@ fun SettingsScreen(
                             )
                             viewModel.setSurfArt(checked)
                         },
-                        shapes = ListItemDefaults.segmentedShapes(3, appearanceItems),
+                        shapes = ListItemDefaults.segmentedShapes(4, appearanceItems),
                         supportingContent = {
                             Text(stringResource(R.string.settings_surf_art_hint))
                         },
@@ -267,7 +267,7 @@ fun SettingsScreen(
                                 haptics.performHapticFeedback(feedback)
                                 viewModel.setSurfMode(checked)
                             },
-                            shapes = ListItemDefaults.segmentedShapes(4, appearanceItems),
+                            shapes = ListItemDefaults.segmentedShapes(5, appearanceItems),
                             supportingContent = {
                                 Text(stringResource(R.string.settings_surf_mode_hint))
                             },

@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.ui.art.contrastRatio
+import io.github.saltboard.data.model.ColorStyle
 import kotlin.math.pow
 import kotlin.math.sqrt
 import org.junit.Assert.assertEquals
@@ -16,20 +17,21 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The topic colours (android/docs/design.md §2.1): every pair that is drawn on each other keeps
- * its WCAG contrast, and what a colour-blind person cannot tell apart by colour is known and
+ * The topic colours (android/docs/design.md §2.1), Calm and Vivid, light and dark: every pair that
+ * is drawn on each other keeps its WCAG contrast, and what a colour-blind person cannot tell apart by colour is known and
  * differs in the badge's shape.
  */
 class TopicColorsTest {
-    private val sets = mapOf(
-        "light" to SaltboardLightTopicColors,
-        "dark" to SaltboardDarkTopicColors,
-    )
+    /** "Calm light" and so on. */
+    private val looks: Map<String, LookColors> = ColorStyle.entries.flatMap { style ->
+        listOf("light" to false, "dark" to true).map { (theme, dark) ->
+            "$style $theme" to LookColors.of(style, dark)
+        }
+    }.toMap()
 
-    private val badges = mapOf(
-        "light" to SaltboardLightExtendedColors,
-        "dark" to SaltboardDarkExtendedColors,
-    )
+    private val sets = looks.mapValues { it.value.topics }
+
+    private fun ofStyle(style: ColorStyle) = looks.filterKeys { it.startsWith("$style ") }.values
 
     @Test
     fun textReachesItsContrastOnEveryCard() = sets.forEach { (name, colors) ->
@@ -62,7 +64,7 @@ class TopicColorsTest {
             val row = colors.of(sport)
             assertContrast(7.0, row.content, row.container, "$name $sport content")
             assertContrast(4.5, row.secondaryContent, row.container, "$name $sport secondary")
-            val badge = badges.getValue(name).forActivity(sport)
+            val badge = looks.getValue(name).extended.forActivity(sport)
             assertContrast(3.0, badge, row.container, "$name $sport badge")
         }
     }
@@ -79,14 +81,29 @@ class TopicColorsTest {
         assertEquals(containers.size, containers.toSet().size)
     }
 
-    /** The badge and the bar of a strong card take its text colour; the bar's empty part shows. */
+    /** The badge of a strong card takes its text colour. */
     @Test
-    fun theShapesOfTheStrongCardsReadOnThem() = sets.forEach { (name, colors) ->
+    fun theBadgeOfTheStrongCardsReadsOnThem() = sets.forEach { (name, colors) ->
         listOf(colors.hero, colors.fitnessHero).forEach { hero ->
-            val track = lerp(hero.container, hero.content, 0.24f)
-            assertContrast(3.0, hero.content, track, "$name filled part")
             assertContrast(4.5, hero.container, hero.content, "$name glyph")
         }
+    }
+
+    /** The steps bar of Today: its filled part on the card and beside the empty part. */
+    @Test
+    fun theStepsBarReadsOnTheStrongCard() = sets.forEach { (name, colors) ->
+        val filled = colors.data.heroDay
+        assertContrast(3.0, filled, colors.hero.container, "$name filled part on the card")
+        assertContrast(3.0, filled, colors.heroTrack, "$name filled part on the empty one")
+    }
+
+    /** Calm has less colour to lead the eye, so its large numbers and buttons have more contrast. */
+    @Test
+    fun theNumbersAndButtonsOfCalmHaveMoreContrast() = ofStyle(ColorStyle.Calm).forEach { look ->
+        val heroes = ActivityGroup.entries.map { look.topics.heroOf(it) } +
+            look.topics.hero + look.topics.fitnessHero
+        heroes.forEach { assertContrast(8.0, it.content, it.container, "number on $it") }
+        assertContrast(7.0, look.scheme.onPrimary, look.scheme.primary, "onPrimary")
     }
 
     @Test
@@ -104,7 +121,8 @@ class TopicColorsTest {
         val hero = colors.hero.container
         assertContrast(3.0, colors.data.heroBar, hero, "$name bar")
         assertContrast(4.5, colors.data.onHeroBar, colors.data.heroBar, "$name value in a bar")
-        assertContrast(4.5, hero, colors.hero.content, "$name number of a day at the goal")
+        assertContrast(3.0, colors.data.heroDay, hero, "$name day at the goal")
+        assertContrast(4.5, colors.data.onHeroDay, colors.data.heroDay, "$name number in it")
     }
 
     /** The values over the curve of Body Battery can stand on its fill. */
@@ -118,10 +136,7 @@ class TopicColorsTest {
     /** Every card of the app is the neutral one, so its other colours are drawn on it too. */
     @Test
     fun theAppsOtherColoursReadOnTheNeutralCard() {
-        listOf(
-            Triple(SaltboardLightTopicColors, SaltboardLightColors, SaltboardLightExtendedColors),
-            Triple(SaltboardDarkTopicColors, SaltboardDarkColors, SaltboardDarkExtendedColors),
-        ).forEach { (topics, scheme, extended) ->
+        looks.values.forEach { (topics, extended, scheme) ->
             val card = topics.neutral.container
             listOf(
                 scheme.onSurface,
@@ -164,11 +179,11 @@ class TopicColorsTest {
     }
 
     /**
-     * The pairs that look alike to somebody. A new pair here is a reason to look at the colours
-     * again; the shape and the name tell these apart.
+     * The pairs of Vivid that look alike to somebody. A new pair here is a reason to look at the
+     * colours again; the shape and the name tell these apart.
      */
     @Test
-    fun theLookAlikesAreKnown() {
+    fun theLookAlikesOfVividAreKnown() {
         assertEquals(
             setOf(
                 setOf(Topic.Activity, Topic.Fitness),
@@ -177,7 +192,7 @@ class TopicColorsTest {
                 setOf(Topic.Heart, Topic.Fitness),
                 setOf(Topic.Sleep, Topic.Energy),
             ),
-            lookAlikes { it.accent },
+            lookAlikes(ColorStyle.Vivid) { it.accent },
         )
         assertEquals(
             setOf(
@@ -190,14 +205,53 @@ class TopicColorsTest {
                 setOf(Topic.Sleep, Topic.Energy),
                 setOf(Topic.Sleep, Topic.Heart),
             ),
-            lookAlikes { it.block.container },
+            lookAlikes(ColorStyle.Vivid) { it.block.container },
+        )
+        assertEquals(
+            setOf(
+                setOf(ActivityGroup.Bike, ActivityGroup.Swim),
+                setOf(ActivityGroup.Bike, ActivityGroup.Walk),
+                setOf(ActivityGroup.Swim, ActivityGroup.WaterSports),
+                setOf(ActivityGroup.Swim, ActivityGroup.Walk),
+                setOf(ActivityGroup.Swim, ActivityGroup.StrengthCardio),
+                setOf(ActivityGroup.WaterSports, ActivityGroup.Other),
+                setOf(ActivityGroup.Walk, ActivityGroup.Other),
+                setOf(ActivityGroup.StrengthCardio, ActivityGroup.Other),
+            ),
+            sportLookAlikes(ColorStyle.Vivid),
+        )
+    }
+
+    /** In Calm no two badges look alike; the pale cards under them still do. */
+    @Test
+    fun noBadgesOfCalmLookAlike() {
+        assertEquals(emptySet<Any>(), lookAlikes(ColorStyle.Calm) { it.accent })
+        assertEquals(emptySet<Any>(), sportLookAlikes(ColorStyle.Calm))
+        assertEquals(
+            setOf(
+                setOf(Topic.Activity, Topic.Fitness),
+                setOf(Topic.Activity, Topic.Body),
+                setOf(Topic.Sleep, Topic.Heart),
+                setOf(Topic.Sleep, Topic.Energy),
+                setOf(Topic.Sleep, Topic.Fitness),
+                setOf(Topic.Sleep, Topic.Body),
+                setOf(Topic.Heart, Topic.Energy),
+                setOf(Topic.Heart, Topic.Fitness),
+                setOf(Topic.Heart, Topic.Water),
+                setOf(Topic.Energy, Topic.Fitness),
+                setOf(Topic.Energy, Topic.Water),
+                setOf(Topic.Fitness, Topic.Body),
+                setOf(Topic.Fitness, Topic.Water),
+                setOf(Topic.Body, Topic.Water),
+            ),
+            lookAlikes(ColorStyle.Calm) { it.block.container },
         )
     }
 
     /** With full colour vision every two topics differ clearly. */
     @Test
     fun noTopicsLookAlikeWithFullColourVision() = sets.values.forEach { colors ->
-        pairs().forEach { (a, b) ->
+        pairs(Topic.entries).forEach { (a, b) ->
             val (first, second) = colors.of(a) to colors.of(b)
             assertTrue(ColorVision.Full.distance(first.accent, second.accent) >= 20)
             val blocks = ColorVision.Full.distance(first.block.container, second.block.container)
@@ -205,17 +259,24 @@ class TopicColorsTest {
         }
     }
 
-    private fun lookAlikes(color: (TopicColors) -> Color): Set<Set<Topic>> =
-        sets.values.flatMap { colors ->
-            pairs().filter { (a, b) ->
-                ColorVision.entries.any {
-                    it.distance(color(colors.of(a)), color(colors.of(b))) < LOOK_ALIKE
-                }
-            }
-        }.mapTo(mutableSetOf()) { (a, b) -> setOf(a, b) }
+    private fun lookAlikes(style: ColorStyle, color: (TopicColors) -> Color): Set<Set<Topic>> =
+        ofStyle(style).flatMapTo(mutableSetOf()) { look ->
+            alike(Topic.entries) { color(look.topics.of(it)) }
+        }
 
-    private fun pairs(): List<Pair<Topic, Topic>> = Topic.entries.flatMap { a ->
-        Topic.entries.filter { it > a }.map { a to it }
+    private fun sportLookAlikes(style: ColorStyle): Set<Set<ActivityGroup>> =
+        ofStyle(style).flatMapTo(mutableSetOf()) { look ->
+            alike(ActivityGroup.entries) { look.extended.forActivity(it) }
+        }
+
+    /** The pairs of [all] whose colours somebody can take for the same. */
+    private fun <T : Comparable<T>> alike(all: List<T>, color: (T) -> Color): List<Set<T>> =
+        pairs(all).filter { (a, b) ->
+            ColorVision.entries.any { it.distance(color(a), color(b)) < LOOK_ALIKE }
+        }.map { (a, b) -> setOf(a, b) }
+
+    private fun <T : Comparable<T>> pairs(all: List<T>): List<Pair<T, T>> = all.flatMap { a ->
+        all.filter { it > a }.map { a to it }
     }
 
     private fun assertContrast(min: Double, over: Color, under: Color, what: String) {

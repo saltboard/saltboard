@@ -6,6 +6,7 @@ package io.github.saltboard.core.ui.theme
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.ui.components.SaltboardShape
 
@@ -51,6 +52,17 @@ data class DataTones(
     /** The days on the hero of Trends, and the text on them. */
     val heroBar: Color,
     val onHeroBar: Color,
+    /**
+     * What is reached on the hero: the days at the goal in a month, with their numbers and dots in
+     * [onHeroDay], and the filled part of the steps bar.
+     */
+    val heroDay: Color,
+    val onHeroDay: Color,
+    /**
+     * How far the empty part of the steps bar goes from the hero's colour to its text colour, 0 to
+     * 1: [heroDay] stands out at least 3:1 on it.
+     */
+    val heroTrackStrength: Float,
 )
 
 /**
@@ -66,7 +78,7 @@ data class SaltboardTopicColors(
     val inner: CardTone,
     /**
      * The strong card of a screen about activity: the steps of Today, and of Me in the first weeks.
-     * Its badge and bar take the text colour.
+     * Its badge takes the text colour; its bars and days are in [DataTones].
      */
     val hero: CardTone,
     /** The strong card of Me: VO2max. As [hero], in the colour of fitness; never both on a screen. */
@@ -76,6 +88,9 @@ data class SaltboardTopicColors(
     private val sports: Map<ActivityGroup, CardTone>,
     private val sportHeroes: Map<ActivityGroup, CardTone>,
 ) {
+    /** The empty part of the steps bar on the [hero]. */
+    val heroTrack: Color = lerp(hero.container, hero.content, data.heroTrackStrength)
+
     fun of(topic: Topic): TopicColors = topics.getValue(topic)
 
     /** The card of an activity of [sport] in the activity list, where the colour names the sport. */
@@ -84,6 +99,10 @@ data class SaltboardTopicColors(
     /** The strong card of the screen of one activity of [sport], or of joined ones. */
     fun heroOf(sport: ActivityGroup): CardTone = sportHeroes.getValue(sport)
 }
+
+/*
+ * The values of ColorStyle.Vivid; those of ColorStyle.Calm are in CalmColors.kt.
+ */
 
 private val LightNeutral = CardTone(Color(0xFFFFFFFF), Color(0xFF182028), Color(0xFF485058))
 private val DarkNeutral = CardTone(Color(0xFF1A2630), Color(0xFFE8F0F0), Color(0xFFB8C4C8))
@@ -104,6 +123,9 @@ val SaltboardLightTopicColors = SaltboardTopicColors(
         caloriesResting = Color(0xFFC08747),
         heroBar = Color(0xFFA05000),
         onHeroBar = Color(0xFFFFFFFF),
+        heroDay = Color(0xFF402800),
+        onHeroDay = Color(0xFFFFC048),
+        heroTrackStrength = 0.24f,
     ),
     topics = mapOf(
         Topic.Activity to lightTopic(
@@ -161,6 +183,9 @@ val SaltboardDarkTopicColors = SaltboardTopicColors(
         caloriesResting = Color(0xFF987239),
         heroBar = Color(0xFF7A3E00),
         onHeroBar = Color(0xFFFFFFFF),
+        heroDay = Color(0xFF301C00),
+        onHeroDay = Color(0xFFF0A838),
+        heroTrackStrength = 0.24f,
     ),
     topics = mapOf(
         Topic.Activity to darkTopic(
@@ -204,11 +229,11 @@ val SaltboardDarkTopicColors = SaltboardTopicColors(
 )
 
 /** A light topic: a white glyph on the dark accent. */
-private fun lightTopic(block: CardTone, accent: Color, badgeShape: SaltboardShape) =
+internal fun lightTopic(block: CardTone, accent: Color, badgeShape: SaltboardShape) =
     TopicColors(block, accent, onAccent = Color(0xFFFFFFFF), badgeShape)
 
 /** A dark topic: a near-black glyph on the bright accent. */
-private fun darkTopic(block: CardTone, accent: Color, badgeShape: SaltboardShape) =
+internal fun darkTopic(block: CardTone, accent: Color, badgeShape: SaltboardShape) =
     TopicColors(block, accent, onAccent = Color(0xFF101818), badgeShape)
 
 val LocalSaltboardTopicColors = staticCompositionLocalOf { SaltboardLightTopicColors }

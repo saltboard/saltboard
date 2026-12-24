@@ -5,6 +5,7 @@ package io.github.saltboard.data.prefs
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import io.github.saltboard.core.units.ClockFormat
+import io.github.saltboard.data.model.ColorStyle
 import io.github.saltboard.data.model.TodayArrangement
 import io.github.saltboard.data.model.TodayCard
 import java.io.File
@@ -127,6 +128,28 @@ class AppPreferencesTest {
         assertEquals(ClockFormat.TwelveHour, reopened.clockFormat.first())
         reopened.setClockFormat(ClockFormat.TwentyFourHour)
         assertEquals(ClockFormat.TwentyFourHour, reopened.clockFormat.first())
+    }
+
+    @Test
+    fun coloursAreCalmByDefaultAndAStoredVividIsKept() = runBlocking {
+        val first = open()
+        assertEquals(ColorStyle.Calm, first.colorStyle.first())
+        first.setColorStyle(ColorStyle.Vivid)
+        closeAll()
+        assertEquals(ColorStyle.Vivid, open().colorStyle.first())
+    }
+
+    /** What an installation that never stored a look setting shows, and one that stored them all. */
+    @Test
+    fun theLookHoldsEveryStoredChoice() = runBlocking {
+        val first = open()
+        assertEquals(LookSettings(false, ColorStyle.Calm, false, true), first.look.first())
+        first.setUseDynamicColor(true)
+        first.setColorStyle(ColorStyle.Vivid)
+        first.setUseTranslucentBars(true)
+        first.setUseSmoothCorners(false)
+        closeAll()
+        assertEquals(LookSettings(true, ColorStyle.Vivid, true, false), open().look.first())
     }
 
     @Test
