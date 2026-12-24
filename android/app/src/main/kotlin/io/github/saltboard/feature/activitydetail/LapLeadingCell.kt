@@ -140,7 +140,7 @@ internal fun LeadingCell(
         seg.isStub && model.columns == LapColumns.UniformPace -> seg.distanceMeters?.let {
             Text(
                 model.distanceText(it),
-                style = MaterialTheme.typography.labelMedium.tabularNumbers(),
+                style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = maxLines,
             )
@@ -156,7 +156,7 @@ internal fun discNumber(seg: LapSegment): Int = seg.number ?: (seg.index + 1)
 internal fun FastestMark(maxLines: Int) {
     Text(
         fastestMarkText(),
-        style = MaterialTheme.typography.labelMedium,
+        style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = maxLines,
     )
@@ -178,7 +178,7 @@ internal fun fastestMarkFits(number: Int, width: Dp): Boolean {
     val measurer = rememberTextMeasurer()
     val mark = measurer.measure(
         fastestMarkText(),
-        MaterialTheme.typography.labelMedium,
+        MaterialTheme.typography.bodyMedium,
         softWrap = false,
     )
     val digits = measurer.measure(Format.integer(number), discStyle(), softWrap = false)

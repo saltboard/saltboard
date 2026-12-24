@@ -9,7 +9,7 @@ import io.github.saltboard.core.metric.SessionNumbers
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.session.SessionMetric
 import io.github.saltboard.core.ui.session.SessionMetricKind
-import io.github.saltboard.core.ui.session.label
+import io.github.saltboard.core.ui.session.labelWith
 import java.time.LocalDateTime
 
 /** One number of the table: as written ([text], without the row's unit) and what it stands for. */
@@ -109,10 +109,9 @@ private fun waveTimeRow(
  */
 @StringRes
 internal fun joinedLabel(kind: SessionMetricKind, waves: Boolean): Int = when (kind) {
-    SessionMetricKind.MaxSpeed -> if (waves) R.string.joined_fastest_wave else kind.label
     SessionMetricKind.Duration -> R.string.joined_recorded
     SessionMetricKind.LongestWave -> R.string.joined_longest_wave
-    else -> kind.label
+    else -> kind.labelWith(waves)
 }
 
 /** The unit that [cell] writes itself in a row with [rowUnit]: its own when the row has none. */

@@ -38,7 +38,7 @@ activity, including the track on a map.
 
 | In | Not in (see §6) |
 |---|---|
-| Login with the key; Today, Trends (weeks and months), Activities and Me tabs; day and metric detail; activity detail with map, stats, charts, laps, HR zones, wakesurf runs and calories; share image; Settings (key, units, clock, language, appearance, data and privacy, licences); offline cache and prefetch; twelve languages | multiple accounts, writing to Garmin, coaching, social, a backend, tracking of any kind, store distribution (GitHub releases only) |
+| Login with the key; Today, Trends (weeks and months), Activities and Me tabs; day and metric detail; activity detail with map, stats, charts, laps, HR zones, waves and calories; share image; Settings (key, units, clock, language, appearance, data and privacy, licences); offline cache and prefetch; twelve languages | multiple accounts, writing to Garmin, coaching, social, a backend, tracking of any kind, store distribution (GitHub releases only) |
 
 ## 3. Screens
 
@@ -107,7 +107,7 @@ Specified in `ux-activities.md`.
 
 - Newest first, grouped by month with its totals, with infinite scroll via `start`/`limit` (page 20). Empty: "No activities yet".
 - Row in the color of its sport: badge, name, local date/time, duration, distance (if more than 0), one key metric per type:
-  pace for runs, walks and hikes, pace /100 m for swims (also in yard pools, `ux-units.md` §1), the split (pace
+  pace for runs, walks and hikes, pace /100 m for swims (/100 yd in open water for imperial units; also in yard pools /100 m, `ux-units.md` §1), the split (pace
   /500 m) for rowing on the water and on the machine, max speed for water sports, average speed for rides, otherwise average HR (also for a swim or a rowing
   session without a speed). TalkBack reads a pace per meters in words ("3:04 per 100 meters", "2:05 per 500 meters"):
   the symbol is drawn but kept out of the row's semantics, so no screen reader can read it instead.
@@ -123,10 +123,11 @@ metrics. The settings are reached from here.
 
 ### Activity detail
 
-Top to bottom: **map** header (if GPS) or the illustrated header card (water sport without GPS, `ux-art.md` §6.3),
-title block (name, date/time, place, attribution), **key stats grid** (per type, see §5) with the calories breakdown,
-charts and time in HR zones, laps or wakesurf runs, sweat loss and playful comparisons (`ux-activity-extras.md`).
-**Share** opens the share image screen; **Open in Garmin Connect** links to the activity. When the day has another
+Specified in `ux-activity-extras.md`. Top to bottom: name, date/time and place in the bar, attribution, the **key
+numbers** on one card in the sport's strong color (the ones the share image shows), chips for the laps, waves or intervals, the
+**map** (if GPS), charts and time in HR zones, the table of the laps or waves, every other number (per type, see §5) with
+the calories breakdown, sweat loss and playful comparisons. A chosen lap or wave changes the numbers, the map and the charts.
+**Share** stands at the bottom and opens the share image screen; **Open in Garmin Connect** in the bar links to the activity. When the day has another
 session of the sport, a menu holds **Join with…** and the link.
 
 ### Settings

@@ -7,8 +7,8 @@ package io.github.saltboard.core.units
  * The measurement system the user reads numbers in (docs/ux-units.md). Garmin's data is always
  * metric (meters, m/s, kg, ml, °C); only the display converts, through `core.ui.Format`.
  *
- * Swims and rowing are the exception: their lengths and paces have a [LengthUnit] of their own in
- * both systems, because the pool (25 m, 25 yd) or the sport defines it, not the user's preference.
+ * Swims and rowing have a [LengthUnit] of their own for lengths and paces: the pool (25 m, 25 yd) or
+ * the sport defines it, not the user's preference; only a swim in open water follows this one.
  *
  * @property key the value stored in the preferences; never rename it.
  */

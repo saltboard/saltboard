@@ -9,7 +9,6 @@ import io.github.saltboard.core.ui.session.SessionMetric
 import io.github.saltboard.core.ui.session.SessionMetricKind
 import io.github.saltboard.core.ui.session.sessionMetrics
 import io.github.saltboard.core.ui.session.waveCount
-import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.fit.GarminProductNames
 import io.github.saltboard.data.fit.GarminProducts
@@ -54,13 +53,13 @@ fun joinedShareContent(
     val ready = each.filterNotNull()
     val first = ready.first()
     val pools = loaded.filterNotNull()
-        .map { ActivityRuns.swimUnit(it.activity.typeKey, it.fit) }.distinct()
+        .map { ActivityRuns.swimUnit(it.activity.typeKey, it.fit, units) }.distinct()
     // While a part is missing, the others still say which totals the image will show.
     val counted = loaded.filterNotNull().let { all -> all.filter { it.complete }.ifEmpty { all } }
     val totals = sessionMetrics(
         first.typeKey,
         outingTotals(counted.map { sessionNumbers(it.activity, it.fit) }),
-        pools.singleOrNull() ?: LengthUnit.Meters,
+        pools.singleOrNull() ?: ActivityRuns.swimUnit(first.typeKey, null, units),
         units,
     )
     val complete = sessions.all { it.state == PartState.Ready }

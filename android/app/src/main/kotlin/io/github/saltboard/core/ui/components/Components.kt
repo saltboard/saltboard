@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -321,20 +320,6 @@ fun SaltboardStateView(
 /** State icon for an error: CloudOff when offline, ErrorOutline otherwise. */
 fun GarminException?.stateIcon(): ImageVector =
     if (this is GarminException.Network) Icons.Outlined.CloudOff else Icons.Outlined.ErrorOutline
-
-/** [SaltboardStateView] centered on the whole screen. */
-@Composable
-fun FullScreenState(
-    icon: ImageVector,
-    text: String,
-    modifier: Modifier = Modifier,
-    actionLabel: String? = null,
-    onAction: (() -> Unit)? = null,
-) {
-    Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        SaltboardStateView(icon, text, actionLabel = actionLabel, onAction = onAction)
-    }
-}
 
 // ---------------------------------------------------------------- numbers
 

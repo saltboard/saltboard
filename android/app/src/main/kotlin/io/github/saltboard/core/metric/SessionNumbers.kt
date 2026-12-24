@@ -33,7 +33,7 @@ data class SessionNumbers(
 
 /**
  * The numbers of [activity]; [fit] adds the waves. Never an elevation the watch recorded wrongly
- * ([ActivitySummary.elevationUnreliable]).
+ * ([ActivitySummary.elevationUnreliable], [ActivityRuns.altitudeUnreliable]).
  */
 fun sessionNumbers(activity: Activity, fit: ActivityRuns?): SessionNumbers {
     val s = activity.summaryDTO ?: ActivitySummary()
@@ -48,7 +48,9 @@ fun sessionNumbers(activity: Activity, fit: ActivityRuns?): SessionNumbers {
         maxSpeedMps = waveSpeed ?: s.maxSpeed,
         averageHr = s.averageHR,
         maxHr = s.maxHR,
-        elevationGainMeters = s.elevationGain?.takeIf { !s.elevationUnreliable },
+        elevationGainMeters = s.elevationGain?.takeIf {
+            !s.elevationUnreliable && fit?.altitudeUnreliable != true
+        },
         calories = s.calories,
         waves = waves,
         longestWaveMeters = fit?.longest?.distanceMeters,

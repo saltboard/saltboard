@@ -1,22 +1,45 @@
 # Activity extras: sweat loss, playful comparisons, laps, share image
 
-Everything below the stats on an activity: sweat loss and playful comparisons (§1), laps and splits (§2), the share
-image (§3), charts and time in heart-rate zones (§5), the calories breakdown (§6) and wakesurf runs (§7). Read it with
-`android/docs/design.md` (tokens, §10 Surf art) and `ux-art.md`.
+The activity detail and the view of joined sessions: the numbers, sweat loss and playful comparisons (§1), laps and
+splits (§2), the share image and joined sessions (§3), charts and time in heart-rate zones (§5), the calories breakdown
+(§6) and the waves of a water sport (§7). Read it with `android/docs/design.md` (tokens, §10 Surf art) and `ux-art.md`.
 
-## 1. Sweat loss and playful comparisons
+**The page, from top to bottom:** the bar with the name, the date, the time and the place; the Garmin attribution;
+"Session 2 of 3" for a sport recorded more than once that day; the strong card with the numbers (§1.0); the offer to
+join sessions (§3.6); the chips (§2.3); the map; notes; the charts and the time in zones (§5); the table of the laps or
+waves (§2.5, §7); every other number (§1.2.1). **Share** stands in full width at the bottom, always in reach. The end of
+the bar opens the activity in Garmin Connect; when it can be joined with another session, a menu holds both. There is no
+scene (`ux-art.md` §6).
+
+## 1. Numbers, sweat loss and playful comparisons
+
+### 1.0 The strong card
+
+One card in the sport's strong tone (`android/docs/design.md` §2.1) with one large number and up to four more, two in a
+row, or one below an effective width of 240 dp. They are the numbers the share image chooses, from the same function
+(`activityMetrics`, the table in §3.2), plus one: maxima stand last, because those of joined sessions name their part.
+Its first lines say what the numbers belong to: "Running" with "Whole run · 9 laps", or "Lap 3 of 9 · Fastest" with its
+time of day. Both take two lines, so a choice moves nothing.
+
+- **Nothing is twice, nothing is lost:** what the strong card shows is not in the card of the other numbers
+  (`detailNumbers`). With waves, "Fastest wave" is the best speed on a wave, while Garmin's "Max speed", which can be the
+  boat's, and "Session", the length of the recording, stay below.
+- **Explanations:** a number with a sheet (§1.2.1) opens it from here as well, with an ⓘ after its label.
+- **TalkBack** stops once on the card, or on the first lines and on each number when one of them opens a sheet. A choice
+  is announced from here ("Lap 3 of 9, fastest. Stats show this lap only.").
+- The detail writes exact times ("1:11:32"): none of them stands beside a time of day.
 
 ### 1.1 Data
 
 `waterEstimated` (ml) is in the Personal API activity summary (`ActivitySummary.waterEstimated`, already parsed). Typical values
 range from 49 ml (a 5-min wakesurf set) to 2,014 ml (a 3-hour walk). It is Garmin's estimate, and Garmin
-does not publish the formula. Garmin gives a total only, not a value per lap or run.
+does not publish the formula. Garmin gives a total only, not a value per lap or wave.
 
 ### 1.2 The sweat-loss tile
 
 - **Where:** a regular tile **in the stats grid** (`StatsGrid`), right after the Intensity tile so it shares its row,
   or at the end of the grid when there is no Intensity tile (`withSweatLossTile`). Shown in **session scope only**.
-  In a run or lap scope it is hidden, because we don't pro-rate Garmin's total. There is no separate sweat-loss card.
+  With one wave or lap chosen it is hidden, because we don't pro-rate Garmin's total. There is no separate sweat-loss card.
 - **Hidden** when the value is missing or 0, like every activity detail stat; never a "—" placeholder
   (`android/docs/design.md` §4 "States for all tabs").
 - **Tile:** value "988 ml" like every other tile; label "Sweat loss" with the coconut icon (18 dp; the full-colour
@@ -30,10 +53,13 @@ does not publish the formula. Garmin gives a total only, not a value per lap or 
   Garmin and `data/tables` (`_ml`), and it avoids "1.1 L" hiding precision.
 - **TalkBack:** one merged node "Sweat loss, 988 millilitres" with the click action "Show details".
 
-### 1.2.1 Stats grid rules
+### 1.2.1 The other numbers
+
+One neutral card at the end of the page (`StatsGrid`), three tiles in a row, two below an effective width of 340 dp
+and one below 240 dp.
 
 - Every tile has the same parts: the value on top (one line, `titleLarge` metric style), then the icon and the label
-  (`labelMedium`, up to two lines, top-aligned so the icon stays level with the first line), then nothing else. Rows
+  (`bodyMedium`, top-aligned so the icon stays level with the first line), then nothing else. Rows
   are filled in order (`statRows`), tiles in a row are top-aligned, so the values of one row share a baseline.
 - **Nothing extra inside a tile:** comparisons and notes never add a line. The value and its unit ("2:05 /500 m") are one
   line that shrinks to fit a narrow tile rather than cut or wrap the unit.
@@ -42,7 +68,7 @@ does not publish the formula. Garmin gives a total only, not a value per lap or 
   "Avg pace, 3:04 per 100 meters", "Avg split, 2:05 per 500 meters" (`StatValue.per`, `spokenPacePerLength`).
 - **Rowing** (`indoor_rowing` on the machine, `rowing_v2` on the water): an **Avg split** tile, the pace per 500 m from
   the average moving speed (`2:05 /500 m`, meters in both unit systems), comes right after the distance and the time,
-  which move to the front (`withSplitTile`): rowers and the rowing machine's monitor judge a session by these three.
+  which move to the front (`withSplitTile`), so a chosen lap leads with them too: rowers and the rowing machine's monitor judge a session by these three.
 - **One ⓘ rule:** an ⓘ on a tile **always** means the tile is tappable and opens its info sheet;
   a tile with nothing to explain has no ⓘ. The ⓘ is the same everywhere: 12 sp `Icons.Outlined.Info` in
   `onSurfaceVariant`, inline right after the label's last word (inline text content, so it follows the text even
@@ -61,8 +87,8 @@ does not publish the formula. Garmin gives a total only, not a value per lap or 
   look). The HR chart's own subtitle still says it. Notes that belong to no tile (approximate GPS distance in
   open water, HR not recorded, hot-season run) stay as note rows.
 - Short labels so they fit one line at 100 % font in three columns: "Intensity" (not "Intensity min"), "Elev. gain",
-  "Session" / "Moving" / "Active" (not "… time"; the stopwatch icon says it is a time). At 200 % font the grid has two
-  columns and labels may wrap to two lines.
+  "Session" / "Moving" / "Active" (not "… time"; the stopwatch icon says it is a time). With large text the grid has fewer
+  columns and a label wraps.
 
 ### 1.3 Comparison rules (all analogies)
 
@@ -80,8 +106,8 @@ does not publish the formula. Garmin gives a total only, not a value per lap or 
 | Value | Comparison | Where | Why |
 |---|---|---|---|
 | Sweat loss (ml) | **none** | — | A coconut count (1 = 330 ml) added nothing; the coconut stays as the metric icon |
-| Elevation gain (m) | **Palm trees tall**, 1 = 25 m (a tall coconut palm) | info sheet of the "Elev. gain" stat tile: a 24 dp mono palm + "≈ 1½ palms" + "For scale: a tall coconut palm is about 25 m." (82 ft in imperial; the size is formatted like the elevation gain) | Height ↔ height is honest. Only for walk, hike, trail run, run and ride, only when gain is at least 12.5 m, and never when the elevation is unreliable (§2.1) |
-| Open-water swim distance (m) | **Olympic pool lengths**, 1 = 50 m | info sheet of the distance tile of open-water swims: "For scale: one Olympic pool length is 50 m." (always meters, like the swim distance) | A swimmer's own unit. Pool swims already show lengths, so they get no comparison |
+| Elevation gain (m) | **Palm trees tall**, 1 = 25 m (a tall coconut palm) | info sheet of "Elev. gain": a 24 dp mono palm + "≈ 1½ palms" + "For scale: a tall coconut palm is about 25 m." (82 ft in imperial; the size is formatted like the elevation gain) | Height ↔ height is honest. Only for walk, hike, trail run, run and ride, only when gain is at least 12.5 m, and never when the elevation is unreliable (§2.1) |
+| Open-water swim distance (m) | **Olympic pool lengths**, 1 = 50 m | info sheet of the distance of open-water swims, on the strong card: "For scale: one Olympic pool length is 50 m." (the pool is 50 m long in both unit systems) | A swimmer's own unit. Pool swims already show lengths, so they get no comparison |
 | Calories | **none** | — | Food comparisons ("= 2 donuts") push diet culture and can hurt people with eating disorders. Calories already have the active/resting bar (`ux-activity-extras.md` §6) |
 | Duration, speed, distance on land, steps, HR | **none** | — | No honest, familiar unit at these scales ("1.3 marathons", "faster than a turtle" add noise, not meaning) |
 
@@ -149,39 +175,48 @@ is unreliable."; the share image leaves the elevation out.
 | Open-water swim | **Laps** | FIT laps (often auto per 500 m or manual) | hide |
 | Rowing (machine, water) | **Laps** | FIT laps (often auto per 500 m), by their split per 500 m; distances in meters in both unit systems | hide |
 | Any sport with a structured workout (laps carry `intensity` or `wkt_step_index`) | **Intervals** | steps: warm-up, work, recovery, cool-down | — |
-| Wakesurf and other water sports with `split` runs | **Runs** | unchanged (`ux-activity-extras.md` §7) | — |
+| Wakesurf and other water sports with `split` runs | **Waves** | §7 | — |
 | Strength, indoor cardio without laps | — | none | — |
 
 Show the card only with **2 or more** segments. A last stub (for example 0.04 km after 8 auto laps) is a real lap: it gets its own
 row, but see the stub rule in §2.4.
 
-### 2.3 Scope: one pattern with wakesurf runs
+### 2.3 The chips: one selector for laps, splits, intervals and waves
 
-Laps reuse the **scope bar** from `ux-activity-extras.md` §7 unchanged: a `LazyRow` of single-select `FilterChip`s ("Whole run" /
-"Whole ride" / "Whole swim", then "1" … "n"), the ‹ › scope label and the run stepper in the floating toolbar. Selecting lap N
-drives the whole screen:
+A `LazyRow` of single-select `FilterChip`s ("Whole run" / "Whole ride" / "Whole swim", then "1" … "n"), under the strong
+card. It is the only selector: the rows of the table and the bars of the chart are read, not tapped, and there is no
+second bar for the choice.
+
+- **Always in sight:** the chips scroll with the page up to the top bar and stay there, over the cards that scroll under
+  them. There is one copy of them, so TalkBack reads them once; the scroll position is read while they are placed, not
+  while they are composed.
+- **Always possible to clear:** the chosen chip has a ✕ and a second tap on it shows the whole activity again, as the
+  first chip does. The chosen chip scrolls into view.
+- The page keeps its scroll position when the choice changes.
+
+Choosing lap N drives the whole screen:
 
 | Element | Whole activity | Lap N |
 |---|---|---|
 | Map | full track | full track in `outline`, opaque, 3 dp over a 5 dp casing (it stays visible as context, at least 3:1 against the land, parks, buildings and roads of both basemaps and against its casing; on light water the white casing carries it), lap N in the activity color with its own start dot and end flag; camera fits lap N, however few its GPS points (indoor drift included; a single fix gets the dot and the flag) |
-| Stats grid | session stats | Distance, Time, Pace (or Speed), Avg/Max HR, Elev. gain (or Avg power, or SWOLF) for the lap |
-| Calories | breakdown tile | plain tile with the lap's `total_calories`, labelled "lap total · no breakdown" |
+| Strong card, other numbers | the numbers of §1.0, the other stats | Distance, Time, Pace (or Speed), Avg/Max HR, Elev. gain (or Avg power, or SWOLF) for the lap |
+| Calories | breakdown tile | plain tile with the lap's `total_calories` |
 | Sweat loss | tile | hidden (Garmin gives a total only) |
 | Laps card | chart with all bars + table | the same, with lap N at full strength and the row highlighted |
 | HR / pace / speed charts | whole activity | lap N's window, x from 0:00 |
 
-The scope label reads "Lap 8 of 9 · Fastest · 06:59–07:07". The chip of the fastest lap carries a `star` icon (not color alone).
+The strong card reads "Lap 8 of 9 · Fastest" and under it "06:59–07:07". The chip of the fastest lap carries a `star` icon (not color alone).
 A lap's GPS points are the track points whose timestamps lie between the lap's start and end (the FIT `record`s of its
 window, `FitLaps`), so a lap with any fix has GPS. A selected lap, split or interval without any GPS point draws no
 segment, start dot or end flag: the full track stays muted as context, framed as for the whole activity, never drawn as if
-it were the lap (a wakesurf run without GPS keeps the session map, §7). The note "No GPS for this lap" explains it, in the
-sport's segment noun (lap, split, interval; "run" only for wakesurf runs); TalkBack reads the map as "No route on the map
-for lap 3" instead of "Map of lap 3", and the stepper's announcement ends with the same note (#274). With nothing
+it were the lap (a wave without GPS keeps the session map, §7). The note "No GPS for this lap" explains it, in the
+sport's segment noun (lap, split, interval; "wave" only for the waves of a water sport); TalkBack reads the map as "No route on the map
+for lap 3" instead of "Map of lap 3", and the announcement of the choice ends with the same note (#274). With nothing
 selected it reads the whole activity in the sport's noun: "Map of the whole walk" (`WholeNoun.mapOf`).
-A computed split is called a **split** in the scope bar, the stepper, the map's label, the notes and the table's rows,
+A computed split is called a **split** in the chips, the strong card, the map's label, the notes and the table's rows,
 in both unit systems; the card's title ("Splits per km") and the table's first column header say how long one is.
-Tapping a row or a bar selects that lap and scrolls to the top. Tapping the selected one returns to the whole activity. Motion,
-rotation survival and TalkBack are the same as for runs.
+The choice survives rotation. The charts and the other numbers cross-fade (`defaultEffectsSpec`) and the camera moves to
+the lap; with animations off everything snaps.
 
 ### 2.4 Chart: diverging bars around the average
 
@@ -194,24 +229,30 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   so its noisy pace doesn't look as important as a full lap.
 - **Span:** the half-height equals the largest |lap − average| among full laps, rounded up to 15 s/km (or 1 km/h, 2 s/100 m or yd, or 5 s/500 m for rowing).
   There are three gridlines: −span, average and +span (`android/docs/design.md` §5).
-- **Stub laps** (under 50% of the median lap distance) are drawn as a dashed outline, are clipped to the span, never count as "Fastest"
-  and do not set the span.
+- **Stub laps** (under 50% of the median lap distance) are drawn as a dashed outline, never count as "Fastest"
+  and do not set the span. One beyond the span has no bar; its tooltip and its row in the table say its value. A grey bar
+  beyond the span (a slow recovery) ends in a point at the edge.
+- **No fastest among equals:** when all full laps read the same at the shown precision, none has the star, the accent or
+  the word, in the chips, the chart and the table. The same holds for the longest wave.
 - **Color:** bars use the activity color. In the whole-activity scope the fastest bar is at 100% and the others at 55%. In lap scope the
   selected bar is at 100% and the others at 28%. Rest, warm-up, recovery and cool-down use `outlineVariant`, and rest between
   pool intervals is a 2 dp tick on the zero line. The fastest or selected bar gets a direct label ("★ 7:41"). Lap numbers sit under
   each bar when it is at least 12 dp wide.
-- **Interaction:** tap a bar to select the lap (the same as the chip). Drag to scrub, with the `android/docs/design.md` §5 tooltip and a `SegmentTick` haptic per bar.
+- **Interaction:** a tap on a bar shows its tooltip for two seconds, a drag scrubs through the bars with the
+  `android/docs/design.md` §5 tooltip and a `SegmentTick` haptic per bar. The bar of the chosen lap is marked.
 - **Elevation context** (hike, trail run): the elevation profile is drawn behind the bars as an `onSurfaceVariant` area at 10%,
   noted under the chart as "Shaded = elevation profile".
 - Height 170 dp. TalkBack summary: "Pace compared with the 8:24 average. Fastest lap 8, 7:41, 43 seconds faster than average. Slowest
-  lap 6, 8:44." Custom actions "Next lap" and "Previous lap" are available.
+  lap 6, 8:44." The rows of the table give every lap.
 
 ### 2.5 Table
 
-- Rows are **48 dp minimum** (they are tap targets). The row starts with a number disc in the activity color, like run rows; the fastest lap's
-  disc uses the longest-run accent, and the row shows "★ Fastest" as text, whole in
-  every language: beside the disc, or under the row's values where the lap column is too narrow for it, and always there in a pool's table. The selected row uses `surfaceContainerHighest`. Numbers use `tnum`,
-  are right-aligned and use `bodyLarge` (`titleSmall` weight in the selected row). Column headers use `labelMedium` in `onSurfaceVariant`.
+- Rows are read, not tapped (the chips choose, §2.3); only a pool interval opens its lengths. They are 48 dp or taller. The row starts with a number disc in the activity color, like run rows; the fastest lap's
+  disc uses the longest wave's accent, and the row shows "★ Fastest" as text, whole in
+  every language: beside the disc, or under the row's values where the lap column is too narrow for it, and always there in a pool's table. The marked row has the inner tone (`SaltboardTopicColors.inner`). A unit never parts from its number or its slash (`unbroken`, `unbrokenUnit`). Numbers use `tnum`,
+  are right-aligned and use `bodyLarge` (`titleSmall` weight in the selected row). Column headers use `bodyMedium` in `onSurfaceVariant`.
+- Below an effective width of 340 dp (a small phone, large text) a row keeps its first two columns on the first line and
+  wraps the others under it, each with its label.
 - **Columns adapt so nothing is shown twice:**
   - Uniform auto laps (every lap except the last has the same distance): **Lap · Pace · vs avg · Avg HR** (the pace per
     km or mile, "Pace /100 m" for swims, and for rowing the split "Split /500 m": rowers call it the split, and
@@ -227,7 +268,8 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   - Structured workouts: step names ("Warm-up", "1 · Run", "Recover", …). Work steps use `bodyLarge` at 48 dp, other steps
     use `bodyMedium` in `onSurfaceVariant` at 36 dp (not tappable).
 - "vs avg" is written "−0:43" or "+0:20" (a true minus sign) and reads "43 seconds faster than average". It is never colored alone.
-- More than 12 rows: show the first 10 and a `TextButton` "Show all (42)" that expands in place.
+- More than 12 rows: show the first 10, the marked row also when it comes later, and a `TextButton` "Show all (42)" that
+  expands in place.
 - At `fontScale` above 1.3, each row becomes two lines (number + main value, then the secondary values), like `RunRowItem`.
   The header row then names the first two columns, and each wrapped value carries its own column label
   ("vs avg −0:29 · Avg HR 147"), so no number stands without its meaning. A line breaks only between the values, never
@@ -235,9 +277,8 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
 - TalkBack per row: "Lap 8, fastest, 1 kilometer, 7:41 per kilometer, 29 seconds faster than average, heart rate 147 beats per
   minute"; a lap's time is a duration ("8 minutes 32 seconds"), and so are a pool rest and a length ("Length 1, 27
   seconds, SWOLF 38"). The value only one table has is read too: a ride's "average power 162 watts", a hike's "ascent 50
-  meters, descent 0 meters", a pool interval's "SWOLF 38". A workout step is "Interval 1, Run". The row's action says what
-  a tap does ("Show on map", "Show details" for a lap without GPS, "Show the whole activity" on the selected row). A pace per
-  meters or yards is read in words, never as the symbol: "2:08 per 500 meters" for a rowing lap, "1:52 per 100 meters" for a swim (`spokenPacePerLength`). The selected state is the platform's own (`selected`). Wakesurf run rows read the same way.
+  meters, descent 0 meters", a pool interval's "SWOLF 38". A workout step is "Interval 1, Run". A pace per
+  meters or yards is read in words, never as the symbol: "2:08 per 500 meters" for a rowing lap, "1:52 per 100 meters" for a swim (`spokenPacePerLength`). The selected state is the platform's own (`selected`). The rows of waves read the same way.
 
 ---
 
@@ -245,7 +286,7 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
 
 ### 3.1 Entry and flow
 
-1. Activity detail: a **Share** tonal `IconButton` (`share`) sits in the top bar next to `⋮`. It is visible over the map and in the solid bar.
+1. Activity detail: **Share** in full width at the bottom of the screen, as in the joined view, always in reach.
 2. Tapping it pushes a full-screen **"Share activity"** route (not a bottom sheet: the preview needs the height, and predictive back
    works as usual). It contains, top to bottom (`share-flow.png`, left):
    - **Preview** on a `surfaceContainer` stage (`extraLarge`). It is rendered live from the same composable that makes the image.
@@ -302,11 +343,11 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   palette for the water sports. Worked out on the phone from the start point, date and elevation against a built-in
   Natural Earth table (no permission, no network); no GPS keeps the tropical scene. When the scene is not the tropical
   one, a "Surf mode" switch under the style chips brings the surf scene back; the choice is remembered (Settings →
-  Appearance → Surf mode) for later shares and the activity art.
+  Appearance → Surf mode) for later shares.
 - **Map card** (with GPS): 60 px corners (20 dp at the preview scale) and a 9 px white rim. Tiles come from the same OpenFreeMap style as the app
   via MapLibre `MapSnapshotter` (light style for Sunset/Lagoon, dark for Night). The track uses the activity color with a casing, as in
   `android/docs/design.md` §6. **Attribution "© OpenFreeMap © OpenMapTiles © OpenStreetMap" with "openstreetmap.org/copyright" on a second line is printed small on the map card** (required by the OSM and OpenMapTiles licences; the URL is the ODbL reference an image must print).
-- **Route only:** no basemap. The track is drawn straight on the backdrop (activity color over a soft white halo). For wakesurf the run numbers sit on amber discs. No street or coastline is visible, so the place can't be recognised.
+- **Route only:** no basemap. The track is drawn straight on the backdrop (activity color over a soft white halo). For wakesurf the wave numbers sit on amber discs. No street or coastline is visible, so the place can't be recognised.
 - **Text panel:** frosted glass, white at 88% (Sunset) or `#0E1C26` at 84% (Night), with 54 px corners. It holds:
   - "SPORT · DAY DATE" as an overline with letter spacing; with "Show activity name" the activity's name instead of
     the sport
@@ -328,13 +369,17 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
 
 | Sport | Hero | Secondary (default) |
 |---|---|---|
-| Wakesurf / water sports | waves (runs) | Longest wave, Max speed, On the water (active time) |
-| Run, walk, hike | distance | Time, Avg pace, Avg HR (hike: Elev. gain instead of HR) |
-| Ride | distance | Time, Avg speed, Elev. gain |
-| Pool swim | distance | Time, Pace /100 m or /100 yd, Intervals ("6 × 100 m", "6 × 100 yd"), in the pool's unit (`ux-units.md` §1) |
-| Open water | distance | Time, Pace /100 m, Avg HR |
-| Rowing (machine, water) | distance | Time, Avg split (`2:05 /500 m`), Avg HR; never a pace per 100 m or per km |
+| Wakesurf / water sports, with waves | waves | Longest wave, Fastest wave, On the water (active time) |
+| Water sports without waves | duration | Max speed, distance, Avg HR |
+| Run, walk, hike | distance | Duration, Avg pace, Avg HR (hike: Elev. gain instead of HR) |
+| Ride | distance | Duration, Avg speed, Elev. gain |
+| Pool swim | distance | Duration, Avg pace /100 m or /100 yd, Intervals ("6 × 100 m", "6 × 100 yd"), in the pool's unit (`ux-units.md` §1) |
+| Open water | distance | Duration, Avg pace /100 m or /100 yd, Avg HR, in the person's unit (`ux-units.md` §1) |
+| Rowing (machine, water) | distance | Duration, Avg split (`2:05 /500 m`), Avg HR; never a pace per 100 m or per km |
 | Strength, cardio | duration | Calories, Avg HR, Max HR |
+
+  A number has one name on the image and on the strong card (`labelWith`): with waves the top speed is "Fastest wave"
+  on both, as "Max speed" on the detail is the whole recording's. A label too long for its third gets smaller letters.
 
 - **Scene composition:** the data panel never covers the subject, and the subject is centred. Each sport scene has a **subject group** (the figure with its boat, rope and wake crest, kite and lines,
   sail, wing, splash or bike, and the scene's palms or local side props and the walk scene's sun, so nothing is cut off at the image edge; `sportSubject`, generated with the scenes as the union
@@ -431,7 +476,7 @@ week, month and records keep counting Garmin's activities (a join changes none o
 sessions, 30 min apart", or "3 wakesurf sessions in a row", with **Keep separate** (a text button) and **Join**. It
 stands on the page itself, between its two rows, tied to both by a dotted line in the sport's color from badge to badge; with an
 activity of another sport between the two it is a card.
-The same offer stands as a card under the notes of the activity detail.
+The same offer stands as a card under the strong card of the activity detail.
 
 - "Keep separate" is remembered; these sessions are not offered again. A session that arrives later is offered with the
   one it follows. Separating joined sessions counts as keeping them separate.
@@ -452,11 +497,11 @@ The bar is that of the main screens: the name, under it the date and the number 
 attribution line under it names the device the parts share, and says how old the data is once it is out of date, or that
 the phone is offline. From top to bottom:
 
-1. The numbers on the sport's color; a maximum names the part it comes from ("in part 2"). "On the water" is the active
+1. The strong card (§1.0) with the double badge; a maximum names the part it comes from ("in part 2"). "On the water" is the active
    time of the FIT files; the sum of the recordings is "Recorded". "Longest wave" is a distance; its time is in the table.
    "Fastest wave" is the top speed on a wave; the row in the list has Garmin's top speed, which can be the boat's, and so
    a part without a wave has none here.
-2. **Whole / Part 1 / Part 2** as connected buttons. A choice changes the numbers and mutes the other parts on the map
+2. **Whole / Part 1 / Part 2** as connected buttons, which stay under the top bar while the page scrolls. A choice changes the numbers and mutes the other parts on the map
    and the chart; the places of the numbers stay. "Details of part 1" opens that activity's own detail.
 3. One map with every track, each with its color, line style and number at its start; no line crosses a break.
 4. The heart rate over the time of day, each part counted from its own start as on its detail, with a gap for each break
@@ -499,7 +544,7 @@ through the same pipeline as laps (parsed once, cached as JSON with the laps, `A
 
 ### 5.1 Which charts each sport gets
 
-One card per chart, below the stats, laps and runs. **Open** charts first, then the time in zones, then the
+One card per chart, below the map. **Open** charts first, then the time in zones, then the
 **folded** charts (a folded card is just its header: title, summary line and a chevron; tap to open; the state
 survives rotation). X axis: distance from the start (km or mi) when the file has a distance, else minutes.
 
@@ -511,11 +556,10 @@ survives rotation). X axis: distance from the start (km or mi) when the file has
 | Hike, mountaineering | Elevation, Heart rate | Pace, Cadence (spm) |
 | Ride (outdoor) | Speed, Heart rate | Elevation, Cadence (rpm) |
 | Indoor / virtual ride | Speed, Heart rate | Cadence (rpm) |
-| Wakesurf and other water sports, swims, anything else | the existing Heart rate and Speed cards (details-based, with the run bands) | — |
+| Wakesurf and other water sports, swims, anything else | Heart rate and Speed (details-based, with a band per wave) | — |
 
 - For water sports the FIT stream only **stands in** when the activity details have no heart-rate or speed series
-  (or Garmin has no details at all, #225); their charts stay time-based with the run bands (`ux-activity-extras.md`
-  §7). The run and lap scopes' windows of these charts and the run bands then come from the same stream.
+  (or Garmin has no details at all, #225); their charts stay time-based with the bands of the waves (§7). The windows of a chosen wave or lap and the bands then come from the same stream.
 - Where a FIT chart has the same metric, the older details-based Heart rate / Speed card is not shown (no duplicates).
 - Elevation is **left out** when the elevation is unreliable (§2.1); one quiet line says "No elevation chart: the
   watch recorded invalid altitude." Stretches of invalid altitude are already dropped from the stream otherwise.
@@ -543,7 +587,9 @@ survives rotation). X axis: distance from the start (km or mi) when the file has
 ### 5.3 Chart look and interaction
 
 - `SaltboardLineChart` (`core/ui/chart`), 200 dp, the activity color, 2 dp line; area fill only for heart rate and elevation.
-  Right-hand Y axis with 3 gridlines; X labels at clean values with the unit on the last ("3 km", "40 min").
+  Right-hand Y axis with 3 or 4 gridlines at round steps (`roundTicks`: 100, 125, 150 bpm, never 50, 130, 210); a pace has
+  the clean steps of §5.2. X labels at clean values with the unit on the last ("3 km", "40 min"), in hours from four hours
+  on ("26 h").
 - **Lap boundaries**: every other lap (2nd, 4th, …) is shaded with the activity color at 8 % across the chart height
   (no vertical lines, `design.md` §5), with the note "Shaded bands: every other lap". Computed splits count as laps.
 - Tap or drag: the usual marker and tooltip ("2.40 km · 5:31 /km"); TalkBack "Previous/Next point" actions.
@@ -568,7 +614,7 @@ survives rotation). X axis: distance from the start (km or mi) when the file has
 ### 5.5 Lap scope
 
 Selecting a lap or split (§2.3) shows its window of the same charts, x from 0, without lap shading, and the zone
-times **counted from the chart points of that lap** (the watch writes totals only for the session). Wakesurf runs
+times **counted from the chart points of that lap** (the watch writes totals only for the session). Waves
 keep their own charts; the zones card is shown for the whole session only.
 
 ### 5.6 Accessibility
@@ -608,7 +654,7 @@ One tile **spans the last row** of the stats grid (3 columns, or 2 at `fontScale
   - Active: the **activity color** (`android/docs/design.md` §2.1).
   - Resting: `outlineVariant`. Not `outline`, which is almost the same as the "Other" color `#5A6461`.
 - **Legend:** `labelMedium`. Numbers are `onSurface` with `tnum`, and words are `onSurfaceVariant`. Each entry starts with an 8 dp swatch (2 dp corners) in its segment color. Active sits at the start and resting at the end, under its segment. A `FlowRow` with 16 dp spacing wraps it at 200%. Words carry the meaning, not color.
-- **Copy:** label "Calories". Legend "487 active", "36 resting", with no unit. Drop `act_stat_active_calories` from the grid.
+- **Copy:** label "Calories". Legend "487 active", "36 resting", with no unit.
 - **TalkBack:** one merged node, with the bar excluded (`clearAndSetSemantics`). It reads "Calories, 523 kilocalories total: 487 active, 36 resting".
 - **Arithmetic:** active = round(total) − round(resting), so the parts always add up to the displayed total.
 
@@ -622,55 +668,45 @@ A plain 1/3 tile "523 kcal Calories", no bar, still last, when:
 
 ### 6.2 Placement
 
-Always **last**, after all 1/3 tiles, for every type (Run, Walk, Swim, Wakesurf, Water sport, Cycling, Generic). The final 1/3 row may stay ragged.
+Always **last** in the card of the other numbers (§1.2.1), for every type. Where the calories stand on the strong card
+(strength, indoor cardio), the breakdown stays here: its parts are what the strong card does not say.
 
 Today shows the day's total the same way on its own card (`ux-home.md` §5.4).
 
-## 7. Wakesurf runs: session vs single run
+## 7. Waves: session vs one wave
 
-### 7.1 One scope for the whole screen
+A water sport whose FIT file holds `split` messages of its active segments has **waves**: the strong card, the chips, the card
+and the share image all call them so. Garmin's own word is runs, which reads as jogging beside other sports.
 
-A **scope bar** sits under the map and sticks below the top bar when the map collapses. Its scope (Session or Run N) drives the map, stats, calories and charts at once. The screen opens on **Session**.
+### 7.1 One choice for the whole screen
 
-```text
-│      ~~~ map ~~~           │
-│ [Session] (1) (2) (3★)(4)→ │ LazyRow of FilterChips
-│ ‹  Run 3 of 5 · Longest  › │ scope label
-│ 412 m   0:48   21.4 km/h   │ stats = run 3 only
-```
+The chips of §2.3: "Session", then 1 to n, the longest wave with a star. The screen opens on **Session**. With one
+wave there are no chips. There is no swipe between waves, because charts own horizontal drags, and system back leaves
+the screen: the ✕ of the chosen chip and the first chip are the way back.
 
-- **Chips:** single-select `FilterChip`s ("Session", "1" … "n"), 8 dp apart, in a `LazyRow`. Not `ButtonGroup` or `SegmentedButton`: sessions can have 15+ runs. The longest run gets a `star` icon (not color alone). The selected chip auto-scrolls into view.
-- **Scope label:** `titleSmall` with `tnum`, e.g. "Whole session · 5 runs" or "Run 3 of 5 · Longest · 17:21–17:22". It sits between ‹ › `IconButton`s labelled "Previous run" and "Next run":
-  - From Session, › goes to run 1.
-  - From run 1, ‹ goes back to Session.
-  - › is disabled on the last run.
-- **No swipe paging**, because charts own horizontal drags. System back is not intercepted (`android/docs/design.md`), so the Session chip is the way back.
-- With 1 run, there is no scope bar.
+### 7.2 What wave N changes
 
-### 7.2 What Run N changes
-
-| Element | Session | Run N |
+| Element | Session | Wave N |
 |---|---|---|
-| Map | grey transit + all runs, numbered markers | **only run N**, in the activity color, with its start dot and end flag |
-| Camera | fit whole track | fit run N, same padding |
-| Stats grid | unchanged | Distance, Duration, Avg/Max speed, Avg/Max HR, Calories |
+| Strong card | waves, "On the water", longest wave, fastest wave | "Wave 3 of 5 · Longest", its time of day, distance, duration, speeds, heart rate |
+| Map | grey transit + all waves, numbered markers | **only wave N**, in the activity color, with its start dot and end flag |
+| Camera | fit whole track | fit wave N, same padding |
 | Calories | full-width breakdown (§6) | **plain tile, total only** ("7 kcal", `split.total_calories`) |
-| HR/speed charts | whole session, with runs as 12% activity-color bands | the run's window only, x-axis from 0:00 |
-| Runs card | summary tiles + list | list only, row N selected |
+| HR/speed charts | whole session, with waves as 12% activity-color bands | the wave's window only, x-axis from 0:00 |
+| Waves card | list | list, row N marked |
 
 - **Calories:** splits have no BMR value, so show no breakdown and no estimate.
-- **Run HR:** avg and max come from FIT `record.heart_rate` within [start, end]. They keep the water-HR caveat. Missing values hide the tile.
-- **Transit** appears only in Session scope: the grey line on the map and the gaps between chart bands.
-- **A run without GPS:** keep the session map and add the note "No GPS for this run".
+- **Heart rate of a wave:** avg and max come from FIT `record.heart_rate` within [start, end]. They keep the water-HR caveat. Missing values hide the tile.
+- **Transit** appears only with the whole session: the grey line on the map and the gaps between chart bands.
+- **A wave without GPS:** keep the session map and add the note "No GPS for this wave".
 
-### 7.3 Runs list and scope bar
+### 7.3 The list
 
-Tapping a row selects that run and scrolls to the top. Tapping the selected row returns to Session. List and chips always agree.
+One row per wave with its number, distance, time and speeds, the longest one named; more than 12 are folded as in §2.5.
+The rows are read, not tapped. The count, the longest and the fastest wave stand on the strong card, not here again.
 
-### 7.4 Motion
+### 7.4 TalkBack
 
-Camera `easeCamera` 400 ms; run lines fade (`defaultEffectsSpec`); stats and charts cross-fade, no count-up; the label slides in the direction of travel (`fastSpatialSpec`). All snap when animations are off. Scope survives rotation.
-
-### 7.5 TalkBack
-
-Chips read "Whole session" / "Run 3, longest" with the "Selected" state. The scope label is `liveRegion = Polite` ("Run 3 of 5, longest. Stats show this run only.") and the grid's `heading()`. Map: "Map of the whole session" / "Map of run 3".
+Chips read "Whole session" / "Wave 3, longest" with the "Selected" state. The strong card announces a choice
+(`liveRegion = Polite`: "Wave 3 of 5, longest. Stats show this wave only."). Map: "Map of the whole session" / "Map of
+wave 3".

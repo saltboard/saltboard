@@ -56,6 +56,31 @@ class NiceTicksTest {
         }
     }
 
+    /** A calm curve looks calm: at least the smallest span of its kind, around its middle. */
+    @Test
+    fun aCurveHasTheSmallestSpanOfItsKind() {
+        assertEquals(
+            listOf(130.0, 140.0, 150.0, 160.0),
+            curveTicks(145.0, 152.0, CurveSpan.HeartRate),
+        )
+        assertEquals(
+            listOf(90.0, 100.0, 110.0),
+            curveTicks(100.0, 100.0, CurveSpan.HeartRate),
+        )
+        assertEquals(listOf(0.0, 2.0, 4.0), curveTicks(0.2, 0.9, CurveSpan.Speed))
+        // A wide one keeps its own range, and one below sea level goes below 0.
+        assertEquals(roundTicks(48.0, 150.0), curveTicks(48.0, 150.0, CurveSpan.HeartRate))
+        assertTrue(curveTicks(-3.0, 1.0, CurveSpan.Elevation).first() < -10)
+        CurveSpan.entries.filter { it != CurveSpan.Pace }.forEach { kind ->
+            for (tenths in 0..500 step 7) {
+                val ticks = curveTicks(60.0, 60 + tenths / 10.0, kind)
+                val name = "$kind $tenths: $ticks"
+                assertTrue(name, ticks.last() - ticks.first() >= kind.smallest)
+                assertTrue(name, ticks.first() <= 60 && ticks.last() >= 60 + tenths / 10.0)
+            }
+        }
+    }
+
     /** The heart rate axis: steps a reader counts in, never 50, 130, 210. */
     @Test
     fun roundTicksAreMultiplesOfTheirStep() {

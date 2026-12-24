@@ -67,6 +67,18 @@ class TopicColorsTest {
         }
     }
 
+    /** The numbers of an activity's own screen, and its badge, which takes the text colour. */
+    @Test
+    fun everySportReadsOnItsStrongCard() = sets.forEach { (name, colors) ->
+        ActivityGroup.entries.forEach { sport ->
+            val hero = colors.heroOf(sport)
+            assertContrast(7.0, hero.content, hero.container, "$name $sport hero content")
+            assertContrast(4.5, hero.secondaryContent, hero.container, "$name $sport hero quiet")
+        }
+        val containers = ActivityGroup.entries.map { colors.heroOf(it).container }
+        assertEquals(containers.size, containers.toSet().size)
+    }
+
     /** The badge and the bar of a strong card take its text colour; the bar's empty part shows. */
     @Test
     fun theShapesOfTheStrongCardsReadOnThem() = sets.forEach { (name, colors) ->

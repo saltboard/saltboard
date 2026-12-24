@@ -269,8 +269,8 @@ needs. Only names keep their digit (`VO2max`, `SpO2`).
   handles 0 where it is spoken: a time that rounds to 0 minutes reads "under a minute" or "no time"
   (`spokenNoMinutes`), and spoken units read 0 with their `_fraction` text where `unit_spoken_zero_plural` is
   true (Portuguese "0 metros", "0 minutos"; French keeps "0 mètre").
-- Gendered agreement (Polish `następne okrążenie` / `następny przejazd`): strings that combine a noun from
-  another string with an adjective use a colon form (`Dalej: %1$s`), and second-person text avoids gendered
+- Gendered agreement (Polish `to okrążenie` / `ten zjazd` / `ta fala`): strings that combine a noun from
+  another string with an adjective use a colon form (`Statystyki tylko dla: %1$s`), and second-person text avoids gendered
   past tense (`Sen trwał krócej…`, not `Spałeś…`): the app does not know the user's gender.
 
 ## 5. Shipping a language (infrastructure)

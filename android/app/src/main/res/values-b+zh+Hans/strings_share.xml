@@ -31,8 +31,6 @@
     <string name="share_saved">已保存到相册</string>
     <string name="share_failed">无法生成图片</string>
     <string name="share_chooser_title">分享活动图片</string>
-    <string name="share_metric_time">时间</string>
-    <string name="share_metric_pace_100">配速</string>
     <string name="share_metric_waves">浪数</string>
     <string name="share_metric_longest_wave">最长一道浪</string>
     <string name="share_metric_on_the_water">水上时间</string>

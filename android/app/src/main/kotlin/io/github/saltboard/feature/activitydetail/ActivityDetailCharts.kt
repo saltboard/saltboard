@@ -12,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -19,11 +20,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.Measure
+import io.github.saltboard.core.ui.chart.CurveSpan
 import io.github.saltboard.core.ui.chart.SaltboardLineChart
+import io.github.saltboard.core.ui.chart.curveTicks
 import io.github.saltboard.core.ui.components.ChartSkeleton
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.SkeletonText
@@ -54,7 +59,7 @@ internal fun ScopeCharts(
         val speed = (if (current == null) ui.speed else current.speed)
             .takeUnless { fitCharts?.hasSpeed == true }
         // Session scope shades each run; a run scope already shows only that run's window.
-        val bands = if (current == null) runs?.chartBands.orEmpty() else emptyList()
+        val bands = if (current == null) runs?.bands ?: RunBands.None else RunBands.None
         hr?.let {
             HeartRateCard(it, dimmed = ui.waterHrCaveat, color = activityColor, runBands = bands)
         }
@@ -64,7 +69,7 @@ internal fun ScopeCharts(
             ui,
             heartRateCovered = hr != null || fitCharts?.hasHeartRate == true,
             speedCovered = speed != null || fitCharts?.hasSpeed == true,
-            runBands = bands.isNotEmpty(),
+            runBands = !bands.isEmpty,
         )
         pending.heartRate?.let { slot ->
             ChartPlaceholder(
@@ -97,7 +102,7 @@ internal fun ChartPlaceholder(label: String, title: String, note: String?) {
     val typography = MaterialTheme.typography
     ChartCardFrame(
         title = { SkeletonText(title, typography.titleMedium) },
-        note = note?.let { { SkeletonText(it, typography.labelMedium) } },
+        note = note?.let { { SkeletonText(it, typography.bodyMedium) } },
         modifier = Modifier.loadingCard(label),
     ) {
         ChartSkeleton()
@@ -108,12 +113,18 @@ internal fun ChartPlaceholder(label: String, title: String, note: String?) {
 @Composable
 internal fun ChartCard(title: String, note: String?, content: @Composable () -> Unit) {
     ChartCardFrame(
-        title = { Text(title, style = MaterialTheme.typography.titleMedium) },
+        title = {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() },
+            )
+        },
         note = note?.let {
             {
                 Text(
                     it,
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -150,19 +161,19 @@ private const val RUN_BAND_ALPHA = 0.12f
 
 /** Legend under the chart title when runs are shaded, so the bands are not explained by color alone. */
 @Composable
-private fun runBandsNote(runBands: List<ClosedFloatingPointRange<Double>>): String? =
-    if (runBands.isEmpty()) null else stringResource(R.string.act_chart_runs_legend)
+private fun runBandsNote(runBands: RunBands): String? = when {
+    runBands.isEmpty -> null
+    runBands.noun == ScopeNoun.Run -> stringResource(R.string.act_chart_runs_legend)
+    else -> stringResource(R.string.act_chart_waves_legend)
+}
 
 /**
  * The heart-rate card's note line: the water-sport caveat ([dimmed]) and the runs legend; null =
  * none ([heartRateCardHasNote], the rule its placeholder follows too).
  */
 @Composable
-private fun heartRateNote(
-    dimmed: Boolean,
-    runBands: List<ClosedFloatingPointRange<Double>>,
-): String? {
-    if (!heartRateCardHasNote(dimmed, runBands.isNotEmpty())) return null
+private fun heartRateNote(dimmed: Boolean, runBands: RunBands): String? {
+    if (!heartRateCardHasNote(dimmed, !runBands.isEmpty)) return null
     return listOfNotNull(
         if (dimmed) stringResource(R.string.act_water_hr_note) else null,
         runBandsNote(runBands),
@@ -171,19 +182,24 @@ private fun heartRateNote(
 
 /** The speed card's note line: the runs legend; null = none ([speedCardHasNote]). */
 @Composable
-private fun speedNote(runBands: List<ClosedFloatingPointRange<Double>>): String? =
-    if (speedCardHasNote(runBands.isNotEmpty())) runBandsNote(runBands) else null
+private fun speedNote(runBands: RunBands): String? =
+    if (speedCardHasNote(!runBands.isEmpty)) runBandsNote(runBands) else null
 
 /** Chart description with the number of shaded runs appended for TalkBack. */
 @Composable
-private fun withRunBands(
-    description: String,
-    runBands: List<ClosedFloatingPointRange<Double>>,
-): String = if (runBands.isEmpty()) {
+private fun withRunBands(description: String, runBands: RunBands): String = if (runBands.isEmpty) {
     description
 } else {
     description + ". " +
-        pluralStringResource(R.plurals.act_chart_runs_description, runBands.size, runBands.size)
+        pluralStringResource(
+            if (runBands.noun == ScopeNoun.Run) {
+                R.plurals.act_chart_runs_description
+            } else {
+                R.plurals.act_chart_waves_description
+            },
+            runBands.ranges.size,
+            runBands.ranges.size,
+        )
 }
 
 @Composable
@@ -191,7 +207,7 @@ private fun HeartRateCard(
     series: ChartSeries,
     dimmed: Boolean,
     color: Color,
-    runBands: List<ClosedFloatingPointRange<Double>> = emptyList(),
+    runBands: RunBands = RunBands.None,
 ) {
     val description = withRunBands(
         stringResource(
@@ -209,24 +225,24 @@ private fun HeartRateCard(
             x = series.x,
             y = series.y,
             height = SaltboardSizes.chartOnDetail,
+            xLabels = timeAxisLabels(series.x.maxOrNull() ?: 0.0),
+            yTicks = remember(series) {
+                curveTicks(series.y.min(), series.y.max(), CurveSpan.HeartRate)
+            },
             // Dim only the line, not the axis labels (contrast).
             color = if (dimmed) color.copy(alpha = 0.6f) else color,
             areaFill = true,
             unit = stringResource(R.string.unit_bpm),
-            gapThreshold = 1.0,
+            gapThreshold = series.gapMinutes,
             contentDescription = description,
-            xBands = runBands,
+            xBands = runBands.ranges,
             xBandColor = color.copy(alpha = RUN_BAND_ALPHA),
         )
     }
 }
 
 @Composable
-private fun SpeedCard(
-    series: ChartSeries,
-    color: Color,
-    runBands: List<ClosedFloatingPointRange<Double>> = emptyList(),
-) {
+private fun SpeedCard(series: ChartSeries, color: Color, runBands: RunBands = RunBands.None) {
     val units = LocalUnitSystem.current
     val top = Measure(Format.decimal(series.max), units.speedUnit)
     val description =
@@ -239,11 +255,15 @@ private fun SpeedCard(
             x = series.x,
             y = series.y,
             height = SaltboardSizes.chartOnDetail,
+            xLabels = timeAxisLabels(series.x.maxOrNull() ?: 0.0),
+            yTicks = remember(series) {
+                curveTicks(series.y.min(), series.y.max(), CurveSpan.Speed)
+            },
             color = color,
             unit = units.speedUnit.symbol,
-            gapThreshold = 1.0,
+            gapThreshold = series.gapMinutes,
             contentDescription = description,
-            xBands = runBands,
+            xBands = runBands.ranges,
             xBandColor = color.copy(alpha = RUN_BAND_ALPHA),
         )
     }

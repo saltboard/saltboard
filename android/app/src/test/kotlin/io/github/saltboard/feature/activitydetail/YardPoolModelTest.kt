@@ -108,12 +108,25 @@ class YardPoolModelTest {
 
     /** The watch's own setting may sit in an open-water file: there is no pool to follow. */
     @Test
-    fun openWaterIsInMeters() {
+    fun openWaterFollowsThePersonAndNotTheFile() {
         assertInMeters(
             detail(yardPool, type = "open_water_swimming"),
             R.string.act_stat_distance_approx,
         )
         assertEquals(LapAxis.PacePer100m, buildLapsModel("open_water_swimming", yardPool)!!.axis)
+
+        val meters = fit("fit_pool_synthetic.zip")
+        val miles = detail(meters, UnitSystem.Imperial, "open_water_swimming")
+        assertEquals(StatValue("300", "yd"), miles.value(R.string.act_stat_distance_approx))
+        assertEquals(
+            StatValue("1:40", "/100 yd", PaceLength.Swim100yd),
+            miles.value(R.string.act_stat_avg_pace),
+        )
+        assertEquals("300", miles.metrics.hero?.number)
+        assertEquals(
+            LapAxis.PacePer100yd,
+            buildLapsModel("open_water_swimming", meters, UnitSystem.Imperial)!!.axis,
+        )
     }
 
     /** GPS drifts in open water; a pool's distance is counted in lengths. */

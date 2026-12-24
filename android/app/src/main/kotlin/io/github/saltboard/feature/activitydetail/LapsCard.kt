@@ -15,7 +15,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
@@ -25,12 +26,13 @@ import io.github.saltboard.core.ui.chart.DivergingBar
 import io.github.saltboard.core.ui.chart.DivergingBarStyle
 import io.github.saltboard.core.ui.chart.SaltboardDivergingBarChart
 import io.github.saltboard.core.ui.components.SaltboardCard
+import io.github.saltboard.core.ui.components.WholeWordsText
 import io.github.saltboard.core.ui.spokenDuration
 import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.spokenValue
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
-import io.github.saltboard.core.units.LengthUnit
+import io.github.saltboard.core.ui.unbroken
 import io.github.saltboard.core.units.UnitSystem
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -57,40 +59,51 @@ internal fun LapsModel.imperial(metric: Int, imperial: Int): Int = if (units ==
 internal fun axisText(axis: LapAxis, value: Double): String =
     if (axis == LapAxis.Speed) Format.decimal(value) else ActivityFormat.minutesSeconds(value)
 
-/**
- * The laps card. [selected] is the selected lap number (null = whole activity); [onSelect] toggles a lap (the
- * caller returns to the whole activity when the selected one is tapped again and scrolls to the top).
- */
+/** The laps card. The bar and the row of the [selected] lap are marked (null = the whole activity). */
 @Composable
-fun LapsCard(laps: LapsUi, color: Color, accent: Color, selected: Int?, onSelect: (Int) -> Unit) {
+fun LapsCard(
+    laps: LapsUi,
+    color: Color,
+    accent: Color,
+    selected: Int?,
+    modifier: Modifier = Modifier,
+) {
     val model = laps.model
     val chart = remember(model) { lapChart(model) }
-    SaltboardCard {
+    SaltboardCard(modifier) {
         Column(
             Modifier.padding(vertical = SaltboardSpacing.cardPadding),
             verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
         ) {
-            Column(Modifier.padding(horizontal = SaltboardSpacing.cardPadding)) {
-                LapsTitle(model)
-                Text(
-                    lapsSubtitle(model),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            LapsHeading(model, Modifier.padding(horizontal = SaltboardSpacing.cardPadding))
             if (chart != null) {
                 Column(Modifier.padding(horizontal = SaltboardSpacing.cardPadding)) {
-                    LapChart(model, chart, color, selected, onSelect)
+                    LapChart(model, chart, color, selected)
                     chartNote(model)?.let {
                         Text(
                             it,
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
             }
-            LapTable(model, color, accent, selected, onSelect)
+            LapTable(model, color, accent, selected)
+        }
+    }
+}
+
+/** "Laps 9" and under it where they come from: "Auto lap every 1 km". */
+@Composable
+internal fun LapsHeading(model: LapsModel, modifier: Modifier = Modifier) {
+    Column(modifier) {
+        LapsTitle(model)
+        lapsSubtitle(model)?.let {
+            WholeWordsText(
+                it,
+                MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -113,7 +126,7 @@ private fun LapsTitle(model: LapsModel) {
             stringResource(
                 R.string.act_intervals_repeat,
                 model.workCount,
-                Bidi.strip(model.distanceText(repeat)),
+                Bidi.strip(unbroken(model.distanceText(repeat))),
             ),
         )
 
@@ -123,7 +136,11 @@ private fun LapsTitle(model: LapsModel) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
     ) {
-        Text(title, style = MaterialTheme.typography.titleMedium)
+        Text(
+            title,
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.semantics { heading() },
+        )
         Text(
             extra,
             style = MaterialTheme.typography.titleMedium.tabularNumbers(),
@@ -145,11 +162,12 @@ internal fun LapsModel.spokenDistance(meters: Double): String? =
     lapDistance(meters)?.let { spokenValue(it.number, it.unit) }
 
 /**
- * A lap's distance: whole yards in a yard pool, else in [lengthUnits], whole kilometers or miles
- * without decimals, otherwise as in the stats.
+ * A lap's distance as in the lap's stats ([lapLength]), but whole kilometers or miles without
+ * decimals.
  */
 private fun LapsModel.lapDistance(meters: Double): StatValue? {
-    if (axis.per?.unit == LengthUnit.Yards) return ActivityFormat.length(meters, LengthUnit.Yards)
+    val swim = sport == LapSport.PoolSwim || sport == LapSport.OpenWater
+    if (swim) return lapLength(meters)
     val units = lengthUnits
     return ActivityFormat.distance(meters, units)?.let {
         val whole = units.distance(meters)
@@ -162,36 +180,28 @@ private fun LapsModel.lapDistance(meters: Double): StatValue? {
 }
 
 /**
- * Units of lap distances: the card's, except swims and rowing, whose paces are per a fixed length
- * ([LapAxis.per]): their laps never follow the setting, like the lap's stats.
+ * Units of lap distances that are not a swim's: the card's, except for rowing, whose laps are in
+ * meters in both unit systems, like its split.
  */
 internal val LapsModel.lengthUnits: UnitSystem
     get() = if (axis.per != null) UnitSystem.Metric else units
 
 @Composable
-private fun lapsSubtitle(model: LapsModel): String {
-    val source = when {
-        model.columns == LapColumns.Pool -> model.poolLengthMeters?.let {
-            stringResource(R.string.act_laps_pool, model.distanceText(it))
-        }
-
-        model.columns == LapColumns.Workout -> stringResource(R.string.act_laps_workout)
-
-        model.computed -> stringResource(R.string.act_splits_computed)
-
-        model.autoLapMeters != null -> stringResource(
-            R.string.act_laps_auto,
-            model.distanceText(model.autoLapMeters),
-        )
-
-        else -> stringResource(R.string.act_laps_button)
+private fun lapsSubtitle(model: LapsModel): String? = when {
+    model.columns == LapColumns.Pool -> model.poolLengthMeters?.let {
+        stringResource(R.string.act_laps_pool, unbroken(model.distanceText(it)))
     }
-    val hint = when {
-        model.columns == LapColumns.Pool -> stringResource(R.string.act_laps_tap_interval)
-        model.kind == LapCardKind.Splits -> stringResource(R.string.act_laps_tap_split)
-        else -> stringResource(R.string.act_laps_tap_lap)
-    }
-    return listOfNotNull(source, hint).joinToString(" · ")
+
+    model.columns == LapColumns.Workout -> stringResource(R.string.act_laps_workout)
+
+    model.computed -> stringResource(R.string.act_splits_computed)
+
+    model.autoLapMeters != null -> stringResource(
+        R.string.act_laps_auto,
+        unbroken(model.distanceText(model.autoLapMeters)),
+    )
+
+    else -> stringResource(R.string.act_laps_button)
 }
 
 @Composable
@@ -203,16 +213,41 @@ private fun chartNote(model: LapsModel): String? = when {
 }
 
 @Composable
-private fun LapChart(
-    model: LapsModel,
-    chart: LapChartModel,
-    color: Color,
-    selected: Int?,
-    onSelect: (Int) -> Unit,
-) {
+private fun LapChart(model: LapsModel, chart: LapChartModel, color: Color, selected: Int?) {
     val axis = model.axis
-    val noun = lapNoun(model)
-    val bars = chart.bars.map { bar ->
+    val bars = lapBars(model, chart, selected)
+    // Axis labels: the faster end on top. Paces: average - span on top; speed: average + span.
+    val top = if (axis.lowerIsFaster) chart.average - chart.span else chart.average + chart.span
+    val bottom = if (axis.lowerIsFaster) chart.average + chart.span else chart.average - chart.span
+    val description = lapChartDescription(model, chart)
+    val profile = model.elevation
+    val backdrop = profile?.let { p ->
+        val maxD = p.distanceMeters.last().takeIf { it > 0.0 } ?: return@let null
+        val minA = p.altitudeMeters.min()
+        val range = (p.altitudeMeters.max() - minA).takeIf { it > 0.0 } ?: return@let null
+        ChartBackdrop(
+            x = p.distanceMeters.map { (it / maxD).toFloat() },
+            y = p.altitudeMeters.map { ((it - minA) / range * 0.9).toFloat() },
+        )
+    }
+    SaltboardDivergingBarChart(
+        bars = bars,
+        span = chart.span,
+        color = color,
+        upLabel = "▲ " + stringResource(R.string.act_laps_faster),
+        downLabel = "▼ " + stringResource(R.string.act_laps_slower),
+        topAxis = axisText(axis, top.coerceAtLeast(0.0)),
+        zeroAxis = axisText(axis, chart.average),
+        bottomAxis = axisText(axis, bottom.coerceAtLeast(0.0)),
+        description = description,
+        backdrop = backdrop,
+    )
+}
+
+/** The bars of [chart]; the [selected] lap, or without one the fastest, stands out and is labelled. */
+private fun lapBars(model: LapsModel, chart: LapChartModel, selected: Int?): List<DivergingBar> {
+    val axis = model.axis
+    return chart.bars.map { bar ->
         val segment = model.segments[bar.segmentIndex]
         val style = when {
             bar.restTick -> DivergingBarStyle.Tick
@@ -237,7 +272,8 @@ private fun LapChart(
         val labelled = if (selected != null) bar.number == selected else bar.isFastest
         DivergingBar(
             weight = bar.weight,
-            value = bar.delta,
+            // A short lap beyond the axis has no bar, only its row in the table.
+            value = bar.delta.takeUnless { bar.isStub && chart.leavesAxis(bar) },
             style = style,
             number = bar.number?.let(Format::integer),
             directLabel = if (labelled &&
@@ -253,14 +289,18 @@ private fun LapChart(
             },
         )
     }
-    // Axis labels: the faster end on top. Paces: average - span on top; speed: average + span.
-    val top = if (axis.lowerIsFaster) chart.average - chart.span else chart.average + chart.span
-    val bottom = if (axis.lowerIsFaster) chart.average + chart.span else chart.average - chart.span
+}
+
+/** "Pace compared with the 8:24 average. Fastest lap 8, 7:41, …. Slowest lap 6, 8:44." */
+@Composable
+private fun lapChartDescription(model: LapsModel, chart: LapChartModel): String {
+    val axis = model.axis
+    val noun = lapNoun(model)
     val fastest = model.fastest
     val slowest = model.segments.filter {
         it.role.isWork && !it.isStub && it.speed != null
     }.minByOrNull { it.speed!! }
-    val description = listOfNotNull(
+    return listOfNotNull(
         stringResource(
             R.string.act_laps_chart_description,
             stringResource(
@@ -284,58 +324,11 @@ private fun LapChart(
                 vsSpoken(axis, f.vsAverage, model.units),
             )
         },
-        slowest?.takeIf { it != fastest }?.let { s ->
+        slowest?.takeIf { fastest != null && it != fastest }?.let { s ->
             val v = axis.of(s.speed, model.units) ?: return@let null
             stringResource(R.string.act_laps_chart_slowest, noun, s.number ?: 0, axisText(axis, v))
         },
     ).joinToString(" ")
-    val selectable = model.selectable.mapNotNull { it.number }
-    val next = stringResource(R.string.act_scope_next, noun)
-    val previous = stringResource(R.string.act_scope_previous, noun)
-    val actions = listOf(
-        CustomAccessibilityAction(next) {
-            val target = if (selected ==
-                null
-            ) {
-                selectable.firstOrNull()
-            } else {
-                selectable.firstOrNull { it > selected }
-            }
-            target?.let(onSelect)
-            target != null
-        },
-        CustomAccessibilityAction(previous) {
-            val target = selected?.let { s -> selectable.lastOrNull { it < s } }
-            target?.let(onSelect)
-            target != null
-        },
-    )
-    val profile = model.elevation
-    val backdrop = profile?.let { p ->
-        val maxD = p.distanceMeters.last().takeIf { it > 0.0 } ?: return@let null
-        val minA = p.altitudeMeters.min()
-        val range = (p.altitudeMeters.max() - minA).takeIf { it > 0.0 } ?: return@let null
-        ChartBackdrop(
-            x = p.distanceMeters.map { (it / maxD).toFloat() },
-            y = p.altitudeMeters.map { ((it - minA) / range * 0.9).toFloat() },
-        )
-    }
-    SaltboardDivergingBarChart(
-        bars = bars,
-        span = chart.span,
-        color = color,
-        upLabel = "▲ " + stringResource(R.string.act_laps_faster),
-        downLabel = "▼ " + stringResource(R.string.act_laps_slower),
-        topAxis = axisText(axis, top.coerceAtLeast(0.0)),
-        zeroAxis = axisText(axis, chart.average),
-        bottomAxis = axisText(axis, bottom.coerceAtLeast(0.0)),
-        description = description,
-        backdrop = backdrop,
-        onSelect = { index ->
-            model.segments[chart.bars[index].segmentIndex].number?.let(onSelect)
-        },
-        actions = actions,
-    )
 }
 
 /**

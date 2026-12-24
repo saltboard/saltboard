@@ -79,8 +79,8 @@ enum class SportMotif(val accent: GlyphAccent) {
         }
 
     /**
-     * A board or boat water sport: without GPS its activity gets the illustrated header card
-     * (docs/ux-art.md §6.3). Swimming is not one: open water and pool keep the plain title.
+     * A board or boat water sport, whose scene takes the water of the place it was in
+     * (docs/ux-art.md §7.1). Swimming is not one of them.
      */
     val isWater: Boolean
         get() = when (this) {

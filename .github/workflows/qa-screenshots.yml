@@ -96,6 +96,17 @@ on:
           - one-sport
           - past-sports
           - unusual-activities
+          - pool-swim
+          - open-water-swim
+          - road-ride
+          - hike-with-splits
+          - strength-workout
+          - skiing-day
+          - short-activity
+          - long-activity
+          - no-heart-rate
+          - bare-activity
+          - file-not-saved
       state:
         description: State (what Garmin and the cache answer)
         type: choice

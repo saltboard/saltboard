@@ -12,11 +12,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertTextContains
-import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -28,6 +26,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import io.github.saltboard.core.ui.AppLocale
+import io.github.saltboard.core.ui.unbrokenUnit
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.fit.FitRuns
 import io.github.saltboard.data.model.ActivityLap
@@ -39,7 +38,6 @@ import io.github.saltboard.testing.talkBackText
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -50,8 +48,8 @@ import org.robolectric.annotation.Config
 
 /**
  * What TalkBack reads in the laps card ([LapsCard]) (#260, #278): each lap's distance, time, pace
- * and heart rate in words ("2:08 per 500 meters", "8 minutes 32 seconds"), never a symbol, what a
- * tap on it does and whether it is selected; the table's header shows "Split /500 m" for rowing,
+ * and heart rate in words ("2:08 per 500 meters", "8 minutes 32 seconds"), never a symbol, and
+ * whether it is the chosen one; the table's header shows "Split /500 m" for rowing,
  * never for swims, and at 200 % font the wrapped values keep their column labels. Uses the
  * synthetic FIT files of fixtures/fit/make_synthetic_fit.py.
  */
@@ -86,8 +84,25 @@ class LapsCardTalkBackTest {
         assertFalse(texts.toString(), texts.any { "/500" in it })
         // The table's header (drawn, hidden from TalkBack, which reads each row in full): the
         // split, never "Pace", which reads as stroke rate to rowers in some languages.
-        compose.onNodeWithText("Split /500 m", useUnmergedTree = true).assertExists()
-        compose.onNodeWithText("Pace /500 m", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithText(unbrokenUnit("Split /500 m"), useUnmergedTree = true).assertExists()
+        compose.onNodeWithText(
+            unbrokenUnit("Pace /500 m"),
+            useUnmergedTree = true,
+        ).assertDoesNotExist()
+    }
+
+    /** Open water follows the person's miles: laps in yards, their pace per 100 yards. */
+    @Test
+    fun openWaterLapsReadYardsInImperial() {
+        val laps = (1..3).map {
+            ActivityLap(it, distanceMeters = 457.2, timerSeconds = 500.0 + it)
+        }
+        show("open_water_swimming", ActivityRuns(laps = laps), UnitSystem.Imperial)
+        compose.onNodeWithText(unbrokenUnit("Pace /100 yd"), useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Auto lap every", substring = true, useUnmergedTree = true)
+            .assertTextContains("500\u00A0yd", substring = true)
+        val spoken = lapNode("Lap 1,").talkBackText()
+        listOf("500 yards", "1:40 per 100 yards").forEach { assertTrue(spoken, it in spoken) }
     }
 
     @Test
@@ -114,7 +129,7 @@ class LapsCardTalkBackTest {
             assertTrue("$it: $spoken", it in spoken)
         }
         assertFalse(spoken, "meters" in spoken)
-        listOf("Pool 25 yd", "3 × 100 yd").forEach {
+        listOf("Pool 25\u00A0yd", "3 × 100\u00A0yd").forEach {
             compose.onNodeWithText(it, substring = true, useUnmergedTree = true).assertExists()
         }
     }
@@ -124,7 +139,7 @@ class LapsCardTalkBackTest {
     fun rowingLapsSubtitleIsInMetersInImperial() {
         show("indoor_rowing", "fit_rowing_laps_synthetic.zip", UnitSystem.Imperial)
         compose.onNodeWithText("Auto lap every", substring = true, useUnmergedTree = true)
-            .assertTextContains("500 m", substring = true)
+            .assertTextContains("500\u00A0m", substring = true)
         compose.onNodeWithText("0.31 mi", substring = true, useUnmergedTree = true)
             .assertDoesNotExist()
     }
@@ -177,25 +192,18 @@ class LapsCardTalkBackTest {
         assertTrue(spoken, "seconds" in spoken && "SWOLF" in spoken)
     }
 
-    /** The row says what a tap does and whether it is the shown lap, in the platform's words. */
+    /** The chips choose a lap; here its row is marked, and no row is a tap target. */
     @Test
-    fun aLapRowNamesItsActionAndItsSelectedState() {
-        val chosen = mutableListOf<Int>()
-        show("running", "fit_run_laps_synthetic.zip", selected = 2, onSelect = { chosen += it })
-        val (first, second) = compose.onAllNodes(
-            hasClickAction() and
-                hasAnyDescendant(hasContentDescription("Lap ", substring = true)),
-            useUnmergedTree = true,
-        ).fetchSemanticsNodes().filter { it.talkBackText().startsWith("Lap ") }
-        assertEquals("Show on map", first.config[SemanticsActions.OnClick].label)
-        assertEquals("Show the whole activity", second.config[SemanticsActions.OnClick].label)
-        assertEquals(false, first.config.getOrNull(SemanticsProperties.Selected))
-        assertEquals(true, second.config.getOrNull(SemanticsProperties.Selected))
-        listOf(first, second).forEach { row ->
-            assertNull(row.config.getOrNull(SemanticsProperties.StateDescription))
-            compose.runOnUiThread { row.config[SemanticsActions.OnClick].action!!.invoke() }
-        }
-        assertEquals(listOf(1, 2), chosen)
+    fun theChosenLapIsMarkedInTheTable() {
+        show("running", "fit_run_laps_synthetic.zip", selected = 2)
+        val chosen = listOf("Lap 1,", "Lap 2,")
+            .map { lapNode(it).config.getOrNull(SemanticsProperties.Selected) }
+        assertEquals(listOf(null, true), chosen)
+        assertEquals(
+            emptyList<String>(),
+            compose.onAllNodes(hasClickAction(), useUnmergedTree = true).fetchSemanticsNodes()
+                .map { it.talkBackText() }.filter { it.startsWith("Lap ") },
+        )
     }
 
     /** A ride's average power, only in its table, is read with the unit in words. */
@@ -281,33 +289,12 @@ class LapsCardTalkBackTest {
         assertTrue(spoken, spoken.startsWith(name) && value in spoken)
     }
 
-    /** The route is known, but lap 2 was indoors: the map draws nothing for it (#274). */
-    @Test
-    fun aLapWithoutGpsOnARouteDoesNotPromiseTheMap() {
-        show("walking", "fit_walk_indoor_synthetic.zip")
-        val labels = compose.onAllNodes(hasClickAction(), useUnmergedTree = true)
-            .fetchSemanticsNodes().filter { it.talkBackText().startsWith("Lap ") }
-            .map { it.config[SemanticsActions.OnClick].label }
-        val onMap = "Show on map"
-        assertEquals(listOf(onMap, "Show details", onMap, onMap), labels)
-    }
-
-    /** Without a route there is no map to show the lap on. */
-    @Test
-    fun aLapWithoutARouteDoesNotPromiseAMap() {
-        show("indoor_rowing", "fit_rowing_laps_synthetic.zip")
-        val rows = compose.onAllNodes(hasClickAction(), useUnmergedTree = true)
-            .fetchSemanticsNodes().filter { it.talkBackText().startsWith("Lap ") }
-        assertEquals(5, rows.size)
-        rows.forEach { assertEquals("Show details", it.config[SemanticsActions.OnClick].label) }
-    }
-
     @Test
     fun at200PercentFontEveryValueHasItsColumnLabel() {
         show("running", "fit_run_laps_synthetic.zip", fontScale = 2f)
         // The first two columns keep their header; the wrapped values carry their labels.
         compose.onNodeWithText("Lap", useUnmergedTree = true).assertExists()
-        compose.onNodeWithText("Pace /km", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText(unbrokenUnit("Pace /km"), useUnmergedTree = true).assertExists()
         listOf("vs avg\u00A0\u22120:29\u00A0·", "Avg HR\u00A0147").forEach {
             compose.onNodeWithText(it, useUnmergedTree = true).assertExists()
         }
@@ -319,8 +306,7 @@ class LapsCardTalkBackTest {
         units: UnitSystem = UnitSystem.Metric,
         selected: Int? = null,
         fontScale: Float = 1f,
-        onSelect: (Int) -> Unit = {},
-    ) = show(type, fit(fixture), units, selected, fontScale, onSelect)
+    ) = show(type, fit(fixture), units, selected, fontScale)
 
     private fun show(
         type: String,
@@ -328,7 +314,6 @@ class LapsCardTalkBackTest {
         units: UnitSystem = UnitSystem.Metric,
         selected: Int? = null,
         fontScale: Float = 1f,
-        onSelect: (Int) -> Unit = {},
     ) {
         val laps = buildLapsUi(
             buildLapsModel(type, runs, units),
@@ -344,7 +329,7 @@ class LapsCardTalkBackTest {
             ) {
                 MaterialTheme {
                     Column(Modifier.verticalScroll(rememberScrollState())) {
-                        LapsCard(laps, Color.Blue, Color.Red, selected, onSelect)
+                        LapsCard(laps, Color.Blue, Color.Red, selected)
                     }
                 }
             }

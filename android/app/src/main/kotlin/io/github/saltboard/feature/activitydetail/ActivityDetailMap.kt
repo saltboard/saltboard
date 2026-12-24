@@ -31,11 +31,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
 import io.github.saltboard.core.ui.map.TrackMap
+import io.github.saltboard.core.ui.map.TrackMapCard
 import io.github.saltboard.core.ui.map.TrackMapDefaults
 import io.github.saltboard.core.ui.map.TrackRun
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -43,32 +42,59 @@ import io.github.saltboard.core.ui.theme.SaltboardTheme
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
- * The map header's surface while the details load, or after they failed ([failure]: its icon,
- * centred below the top bar ([iconTopPadding]); the hint card below says why). Decorative: the
- * window above it carries the TalkBack label.
+ * The track among the cards, with the entry of [scope] shown on it; while the details load, or after
+ * they failed ([DetailsLayout], [failure]), the same place without it, so nothing moves when it comes.
  */
 @Composable
-internal fun MapPlaceholder(
+internal fun DetailMap(
+    ui: ActivityDetailUi,
+    look: DetailMapLook,
+    scopes: ScopeSet?,
+    scope: RunScope?,
     failure: DetailsNotice?,
-    iconTopPadding: Dp,
+    onOpen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
-        failure?.let {
-            Box(
-                Modifier.fillMaxSize().padding(top = iconTopPadding),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    it.reason.noticeIcon(),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(32.dp),
-                )
-            }
-        }
+    val noun = scopes?.noun ?: ScopeNoun.Wave
+    // "Map of the whole walk", or the selected entry's; one without GPS says so, as the map draws no
+    // route for it (#274).
+    val label = when {
+        ui.hasTrack -> scope?.let { stringResource(noun.mapLabel(it), it.number) }
+            ?: stringResource(ui.whole.mapOf)
+
+        // One TalkBack node for the loading map; the hint card says why one did not load.
+        failure == null -> stringResource(R.string.act_loading_map)
+
+        else -> null
     }
+    val map = @Composable { size: Modifier ->
+        TrackMap(
+            track = ui.track,
+            lineColor = look.color,
+            modifier = size,
+            runs = look.runs,
+            selectedRun = scope?.number,
+            accentColor = LONGEST_RUN_ACCENT,
+            transitColor = look.transitColor,
+            runsAreLaps = look.runsAreLaps,
+        )
+    }
+    TrackMapCard(
+        label = label,
+        modifier = modifier,
+        onOpen = onOpen.takeIf { ui.hasTrack },
+        placeholder = failure?.reason?.noticeIcon(),
+        map = map.takeIf { ui.hasTrack },
+    )
 }
+
+/** How the activity's track is drawn, among the cards and in full screen. */
+internal class DetailMapLook(
+    val color: Color,
+    val transitColor: Color,
+    val runs: List<TrackRun>,
+    val runsAreLaps: Boolean,
+)
 
 /**
  * Interactive full-screen route (pan, zoom, rotate). Back or the close button returns to the detail.
@@ -78,11 +104,8 @@ internal fun MapPlaceholder(
 @Composable
 internal fun FullScreenMap(
     ui: ActivityDetailUi,
-    color: Color,
+    look: DetailMapLook,
     selectedRun: Int?,
-    transitColor: Color,
-    mapRuns: List<TrackRun>,
-    runsAreLaps: Boolean,
     onClose: () -> Unit,
 ) {
     var backProgress by remember { mutableFloatStateOf(0f) }
@@ -112,18 +135,18 @@ internal fun FullScreenMap(
     ) {
         TrackMap(
             track = ui.track,
-            lineColor = color,
+            lineColor = look.color,
             modifier = Modifier.fillMaxSize(),
             interactive = true,
             cameraPadding = TrackMapDefaults.cameraPadding(
                 extraTop =
                     statusTop + SaltboardSpacing.xxl,
             ),
-            runs = mapRuns,
+            runs = look.runs,
             selectedRun = selectedRun,
             accentColor = LONGEST_RUN_ACCENT,
-            transitColor = transitColor,
-            runsAreLaps = runsAreLaps,
+            transitColor = look.transitColor,
+            runsAreLaps = look.runsAreLaps,
         )
         FilledTonalIconButton(
             onClick = onClose,

@@ -3,14 +3,10 @@
 
 package io.github.saltboard.feature.joined
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,7 +14,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -27,7 +22,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.ui.Format
@@ -39,7 +33,7 @@ import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.map.TrackMap
-import io.github.saltboard.core.ui.map.TrackMapDefaults
+import io.github.saltboard.core.ui.map.TrackMapCard
 import io.github.saltboard.core.ui.map.TrackPart
 import io.github.saltboard.core.ui.session.PartLabel
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -47,16 +41,13 @@ import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.data.repository.PartState
 import java.time.LocalTime
 
-/** Height of the map card. */
-private val MAP_HEIGHT = 260.dp
-
 /**
  * Every part's track on one map ([TrackMap] with parts), the others muted while the part at
  * [selected] is chosen; under it the parts without GPS by name. Keeps its place while the tracks
  * load; nothing without GPS.
  */
 @Composable
-internal fun MapCard(ui: JoinedUi, selected: Int?) {
+internal fun MapCard(ui: JoinedUi, selected: Int?, modifier: Modifier = Modifier) {
     if (!ui.hasTrack && !ui.trackPending) return
     val colors = SaltboardTheme.parts
     val parts = remember(ui.parts, colors) {
@@ -75,24 +66,17 @@ internal fun MapCard(ui: JoinedUi, selected: Int?) {
             Format.integer(drawn),
         )
     }
-    Column(verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs)) {
-        val frame = Modifier
-            .fillMaxWidth()
-            .height(MAP_HEIGHT)
-            .clip(MaterialTheme.shapes.large)
-            .semantics { contentDescription = label }
-        if (ui.hasTrack) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs)) {
+        val map = @Composable { size: Modifier ->
             TrackMap(
                 track = emptyList(),
                 lineColor = colors.of(0),
-                modifier = frame,
-                cameraPadding = TrackMapDefaults.cameraPadding(),
+                modifier = size,
                 parts = parts,
                 selectedPart = selected,
             )
-        } else {
-            Box(frame.background(MaterialTheme.colorScheme.surfaceContainerHigh))
         }
+        TrackMapCard(label, map = map.takeIf { ui.hasTrack })
         ui.parts.forEachIndexed { i, part ->
             if (part.state == PartState.Ready && !parts[i].hasLine) {
                 Text(
@@ -111,10 +95,10 @@ internal fun MapCard(ui: JoinedUi, selected: Int?) {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun HeartRateCard(ui: JoinedUi, selected: Int?) {
+internal fun HeartRateCard(ui: JoinedUi, selected: Int?, modifier: Modifier = Modifier) {
     val chart = ui.heartRate
     if (chart == null && ui.parts.none { it.state == PartState.Loading }) return
-    SaltboardCard {
+    SaltboardCard(modifier) {
         Column(
             Modifier.padding(SaltboardSpacing.cardPadding),
             verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),

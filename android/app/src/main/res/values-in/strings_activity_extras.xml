@@ -3,12 +3,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Indonesian (id; Android's resource folder uses the legacy code "in"). Translated with AI (rules: docs/ux-i18n.md).
      Missing keys fall back to English. Keep placeholders
-     (%1$s, %2$d…) exactly as in values/. Scope nouns: putaran (run), lap, km, interval; Indonesian puts the
-     modifier after the noun ("lap berikutnya") with no agreement, so any noun fits. A pool length is "panjang",
+     (%1$s, %2$d…) exactly as in values/. Scope nouns: ombak (wave), putaran (run), lap, split, interval;
+     Indonesian puts the modifier after the noun ("lap ini") with no agreement, so any noun fits. A pool length is "panjang",
      as in Garmin's Indonesian swim terminology. -->
 <resources>
     <string name="settings_surf_art">Ilustrasi</string>
-    <string name="settings_surf_art_hint">Ilustrasi olahraga, gambar kartu, dan perbandingan seru</string>
+    <string name="settings_surf_art_hint">Ilustrasi olahraga dan perbandingan seru</string>
 
     <string name="act_sweat_loss">Keringat yang hilang</string>
     <string name="act_sweat_garmin_estimate">Perkiraan Garmin</string>
@@ -34,9 +34,6 @@
     <string name="act_splits_computed">Dihitung dari GPS (tidak ada lap yang direkam)</string>
     <string name="act_laps_workout">Langkah latihan dari jam tangan</string>
     <string name="act_laps_pool">Kolam %1$s</string>
-    <string name="act_laps_tap_lap">ketuk lap untuk memfokuskannya</string>
-    <string name="act_laps_tap_split">ketuk split untuk memfokuskannya</string>
-    <string name="act_laps_tap_interval">ketuk interval untuk melihat panjang kolamnya</string>
     <string name="act_laps_faster">lebih cepat</string>
     <string name="act_laps_slower">lebih lambat</string>
     <string name="act_laps_elevation_note">Arsir = profil ketinggian</string>
@@ -49,6 +46,7 @@
     <string name="act_col_step">Langkah</string>
     <string name="act_col_pace_km">Pace /km</string>
     <string name="act_col_pace_per_meters">Pace /%1$s m</string>
+    <string name="act_col_pace_per_yards">Pace /%1$s yd</string>
     <string name="act_col_split_per_meters">Split /%1$s m</string>
     <string name="act_col_pace">Pace</string>
     <string name="act_col_vs_avg">vs rerata</string>
@@ -76,19 +74,18 @@
     <string name="act_lap_hr_spoken">denyut jantung %1$s</string>
     <string name="act_lap_power_spoken">daya rata-rata %1$s</string>
     <string name="act_lap_climb_spoken">naik %1$s, turun %2$s</string>
-    <string name="act_lap_show_on_map">Tampilkan di peta</string>
     <string name="act_lap_show_whole">Tampilkan seluruh aktivitas</string>
     <string name="act_laps_chart_description">%1$s dibandingkan dengan rata-rata %2$s.</string>
     <string name="act_laps_chart_fastest">Tercepat: %1$s %2$d, %3$s, %4$s.</string>
     <string name="act_laps_chart_slowest">Paling lambat: %1$s %2$d, %3$s.</string>
     <string name="act_stat_lap_calories">Kalori · total lap</string>
-    <string name="act_scope_next">%1$s berikutnya</string>
-    <string name="act_scope_previous">%1$s sebelumnya</string>
 
+    <string name="act_noun_wave">ombak</string>
     <string name="act_noun_run">putaran</string>
     <string name="act_noun_lap">lap</string>
     <string name="act_noun_split">split</string>
     <string name="act_noun_interval">interval</string>
+    <string name="act_noun_wave_title">Ombak</string>
     <string name="act_noun_run_title">Putaran</string>
     <string name="act_noun_lap_title">Lap</string>
     <string name="act_noun_split_title">Split</string>
@@ -99,6 +96,7 @@
     <string name="act_map_of_lap">Peta lap %1$d</string>
     <string name="act_map_of_split">Peta split %1$d</string>
     <string name="act_map_of_interval">Peta interval %1$d</string>
+    <string name="act_map_no_route_wave">Tidak ada rute di peta untuk ombak %1$d</string>
     <string name="act_map_no_route_run">Tidak ada rute di peta untuk putaran %1$d</string>
     <string name="act_map_no_route_lap">Tidak ada rute di peta untuk lap %1$d</string>
     <string name="act_map_no_route_split">Tidak ada rute di peta untuk split %1$d</string>
@@ -117,6 +115,9 @@
     <string name="act_whole_ride">Seluruh sesi sepeda</string>
     <string name="act_whole_swim">Seluruh renang</string>
     <string name="act_whole_activity">Seluruh aktivitas</string>
+    <plurals name="act_count_waves">
+        <item quantity="other">%1$d ombak</item>
+    </plurals>
     <plurals name="act_count_runs">
         <item quantity="other">%1$d putaran</item>
     </plurals>
@@ -135,14 +136,14 @@
     <string name="act_scope_announce_entry">%1$s %2$d dari %3$d%4$s. Statistik hanya menampilkan %5$s ini.%6$s</string>
     <string name="act_scope_announce_whole">%1$s, %2$s. Statistik menampilkan semuanya.</string>
 
-    <string name="act_fit_title_runs">Putaran tidak dapat dimuat</string>
+    <string name="act_fit_title_waves">Ombak tidak dapat dimuat</string>
     <string name="act_fit_title_laps">Lap tidak dapat dimuat</string>
     <string name="act_fit_title_details">Beberapa detail tidak dapat dimuat</string>
-    <string name="act_fit_offline">Anda sedang offline. Putaran, lap, dan model jam tangan berasal dari file aktivitas, yang diunduh Saltboard dari Garmin satu kali. Saltboard akan mencoba lagi saat Anda kembali online.</string>
-    <string name="act_fit_rate_limited">Garmin sedang sibuk, jadi file aktivitas berisi putaran, lap, dan model jam tangan tidak dapat diunduh. Coba lagi dalam satu menit.</string>
-    <string name="act_fit_failed">File aktivitas berisi putaran, lap, dan model jam tangan tidak dapat diunduh dari Garmin.</string>
-    <string name="act_fit_no_file">Garmin tidak memiliki file dari jam tangan untuk aktivitas ini, jadi putaran, lap, dan model jam tangan tidak ditampilkan.</string>
-    <string name="act_fit_unreadable">Saltboard tidak dapat membaca file dari jam tangan untuk aktivitas ini, jadi putaran, lap, dan model jam tangan tidak ditampilkan.</string>
+    <string name="act_fit_offline">Anda sedang offline. Ombak, putaran, lap, dan model jam tangan berasal dari file aktivitas, yang diunduh Saltboard dari Garmin satu kali. Saltboard akan mencoba lagi saat Anda kembali online.</string>
+    <string name="act_fit_rate_limited">Garmin sedang sibuk, jadi file aktivitas berisi ombak, putaran, lap, dan model jam tangan tidak dapat diunduh. Coba lagi dalam satu menit.</string>
+    <string name="act_fit_failed">File aktivitas berisi ombak, putaran, lap, dan model jam tangan tidak dapat diunduh dari Garmin.</string>
+    <string name="act_fit_no_file">Garmin tidak memiliki file dari jam tangan untuk aktivitas ini, jadi ombak, putaran, lap, dan model jam tangan tidak ditampilkan.</string>
+    <string name="act_fit_unreadable">Saltboard tidak dapat membaca file dari jam tangan untuk aktivitas ini, jadi ombak, putaran, lap, dan model jam tangan tidak ditampilkan.</string>
     <string name="act_loading_map">Memuat peta</string>
     <string name="act_loading_heart_rate_chart">Memuat grafik denyut jantung</string>
     <string name="act_loading_speed_chart">Memuat grafik kecepatan</string>

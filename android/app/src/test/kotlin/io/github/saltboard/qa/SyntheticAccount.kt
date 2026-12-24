@@ -518,6 +518,7 @@ class SyntheticAccount(
         val distance = when (kind) {
             SyntheticActivityKind.Strength -> null
             SyntheticActivityKind.LapSwimming -> dataSet.poolSwimMeters(newest)
+            SyntheticActivityKind.OpenWater -> duration * 0.85
             SyntheticActivityKind.IndoorRowing -> duration * 4.0
             else -> duration * 2.6
         }

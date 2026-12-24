@@ -35,3 +35,30 @@ internal val DarkSportTones: Map<ActivityGroup, CardTone> = mapOf(
         CardTone(Color(0xFF4F2441), Color(0xFFFFDDEF), Color(0xFFDDB1CB)),
     ActivityGroup.Other to CardTone(Color(0xFF2C3836), Color(0xFFE2EAE7), Color(0xFFB4C0BC)),
 )
+
+/*
+ * The strong card of an activity's own screen (android/docs/design.md §2.1): the sport's hue at the
+ * strength of the hero of Today, one per screen. Its badge takes the text colour.
+ */
+
+internal val LightSportHeroes: Map<ActivityGroup, CardTone> = mapOf(
+    ActivityGroup.Run to CardTone(Color(0xFFFFBC70), Color(0xFF402800), Color(0xFF5C3B0C)),
+    ActivityGroup.Bike to CardTone(Color(0xFF94C8FF), Color(0xFF002848), Color(0xFF16406A)),
+    ActivityGroup.Swim to CardTone(Color(0xFF7DD6F4), Color(0xFF00303F), Color(0xFF0E4658)),
+    ActivityGroup.WaterSports to CardTone(Color(0xFF5CDCC0), Color(0xFF00302A), Color(0xFF0C483E)),
+    ActivityGroup.Walk to CardTone(Color(0xFFC6B6FF), Color(0xFF241A50), Color(0xFF413772)),
+    ActivityGroup.StrengthCardio to
+        CardTone(Color(0xFFFFACD4), Color(0xFF451030), Color(0xFF672C50)),
+    ActivityGroup.Other to CardTone(Color(0xFFBECBC7), Color(0xFF1D2725), Color(0xFF3B4643)),
+)
+
+internal val DarkSportHeroes: Map<ActivityGroup, CardTone> = mapOf(
+    ActivityGroup.Run to CardTone(Color(0xFFF2A650), Color(0xFF301C00), Color(0xFF4C300A)),
+    ActivityGroup.Bike to CardTone(Color(0xFF82BAF6), Color(0xFF001E38), Color(0xFF0E3456)),
+    ActivityGroup.Swim to CardTone(Color(0xFF68C6E8), Color(0xFF002430), Color(0xFF0A3A4A)),
+    ActivityGroup.WaterSports to CardTone(Color(0xFF4CCBB0), Color(0xFF002620), Color(0xFF093E35)),
+    ActivityGroup.Walk to CardTone(Color(0xFFB6A4F6), Color(0xFF1A113F), Color(0xFF352B62)),
+    ActivityGroup.StrengthCardio to
+        CardTone(Color(0xFFF09AC6), Color(0xFF360A25), Color(0xFF562242)),
+    ActivityGroup.Other to CardTone(Color(0xFFADBBB7), Color(0xFF141C1A), Color(0xFF303A37)),
+)

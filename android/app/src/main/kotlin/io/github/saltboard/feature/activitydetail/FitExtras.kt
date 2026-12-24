@@ -38,7 +38,7 @@ sealed interface FitExtrasState {
     }
 }
 
-/** What the missing sections are called in the notice, by sport: wakesurf "Runs", running "Laps", ... */
+/** What the missing sections are called in the notice, by sport: wakesurf "Waves", running "Laps", ... */
 enum class FitSubject {
     /** Wakesurf and other water sports with rides inside one activity. */
     Runs,
@@ -69,7 +69,7 @@ data class FitNotice(
     /** Title of the hint card ("Laps didn't load"). */
     @get:StringRes
     val titleRes: Int get() = when (subject) {
-        FitSubject.Runs -> R.string.act_fit_title_runs
+        FitSubject.Runs -> R.string.act_fit_title_waves
         FitSubject.Laps -> R.string.act_fit_title_laps
         FitSubject.Details -> R.string.act_fit_title_details
     }

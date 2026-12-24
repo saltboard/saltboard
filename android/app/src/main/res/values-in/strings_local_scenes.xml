@@ -9,7 +9,7 @@
     <string name="surf_mode">Mode selancar</string>
     <string name="share_surf_mode_hint_off">Pemandangan sesuai tempat aktivitas: %1$s. Aktifkan untuk pemandangan selancar tropis, sekarang dan untuk gambar berikutnya.</string>
     <string name="share_surf_mode_hint_on">Pemandangan selancar tropis, di mana pun lokasi aktivitasnya. Juga dipakai untuk gambar berikutnya.</string>
-    <string name="settings_surf_mode_hint">Selalu pemandangan selancar tropis di gambar yang dibagikan dan gambar aktivitas. Nonaktif: pemandangan sesuai lokasi awal aktivitas, ditentukan di ponsel ini.</string>
+    <string name="settings_surf_mode_hint">Selalu pemandangan selancar tropis di gambar yang dibagikan. Nonaktif: pemandangan sesuai lokasi awal aktivitas, ditentukan di ponsel ini.</string>
     <string name="scene_setting_tropical">pantai tropis</string>
     <string name="scene_setting_coast">pantai yang sejuk</string>
     <string name="scene_setting_countryside">pedesaan</string>

@@ -69,6 +69,31 @@ class LapsModelTest {
         assertEquals(40.0, chart.bars[8].weight, 1e-6) // narrow bar for the stub
     }
 
+    /** Only what does not set the span can leave it: the short ninth lap, much faster, does. */
+    @Test
+    fun aStubCanLeaveTheAxis() {
+        val laps = List(4) { lap(it + 1, 1_000.0, 300.0 + 4 * it) } + lap(5, 60.0, 9.0)
+        val chart = lapChart(buildLapsModel("running", ActivityRuns(laps = laps))!!)!!
+        assertEquals(
+            listOf(false, false, false, false, true),
+            chart.bars.map(chart::leavesAxis),
+        )
+        assertTrue(chart.bars.last().isStub)
+    }
+
+    /** Laps that read the same have no fastest one; one that reads faster has the star. */
+    @Test
+    fun equalLapsHaveNoFastest() {
+        fun fastest(type: String, vararg seconds: Double) = buildLapsModel(
+            type,
+            ActivityRuns(laps = seconds.mapIndexed { i, s -> lap(i + 1, 1_000.0, s) }),
+        )!!.fastest?.number
+        assertNull(fastest("open_water_swimming", 800.0, 800.4, 799.8))
+        assertNull(fastest("road_biking", 150.0, 150.1))
+        assertEquals(3, fastest("open_water_swimming", 800.0, 800.4, 780.0))
+        assertEquals(2, fastest("road_biking", 150.0, 140.0))
+    }
+
     @Test
     fun singleLapHikeShowsComputedSplits() {
         val model = buildLapsModel("hiking", fit("fit_hike_synthetic.zip"))!!

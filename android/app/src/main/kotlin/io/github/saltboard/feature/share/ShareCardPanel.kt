@@ -36,8 +36,10 @@ import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.activityTypeLabel
 import io.github.saltboard.core.ui.art.MetricGlyph
+import io.github.saltboard.core.ui.components.AutoSizeNumber
+import io.github.saltboard.core.ui.session.SessionMetricKind
 import io.github.saltboard.core.ui.session.glyph
-import io.github.saltboard.core.ui.session.metricLabel
+import io.github.saltboard.core.ui.session.labelWith
 import io.github.saltboard.core.ui.session.metricUnit
 import io.github.saltboard.core.ui.session.sessionTitle
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -61,6 +63,7 @@ internal fun TextPanel(
 ) {
     val p = model.palette
     val c = model.content
+    val waves = c.hero?.kind == SessionMetricKind.Waves
     Column(
         Modifier
             .fillMaxWidth()
@@ -119,11 +122,11 @@ internal fun TextPanel(
                             tint = p.inkSecondary,
                             modifier = Modifier.size(32.dp),
                         )
-                        Text(
-                            metricLabel(metric.kind),
-                            style = TextStyle(fontSize = 28.sp, color = p.inkSecondary),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                        // A long name gets smaller letters, never an ellipsis.
+                        AutoSizeNumber(
+                            stringResource(metric.kind.labelWith(waves)),
+                            TextStyle(fontSize = 28.sp, color = p.inkSecondary),
+                            minFontSize = 18.sp,
                         )
                     }
                     Row(verticalAlignment = Alignment.Bottom) {

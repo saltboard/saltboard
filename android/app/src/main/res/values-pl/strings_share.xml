@@ -30,8 +30,6 @@
     <string name="share_saved">Zapisano w Zdjęciach</string>
     <string name="share_failed">Nie udało się utworzyć obrazu</string>
     <string name="share_chooser_title">Udostępnij obraz aktywności</string>
-    <string name="share_metric_time">Czas</string>
-    <string name="share_metric_pace_100">Tempo</string>
     <string name="share_metric_waves">Fale</string>
     <string name="share_metric_longest_wave">Najdłuższa fala</string>
     <string name="share_metric_on_the_water">Na wodzie</string>

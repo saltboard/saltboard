@@ -9,14 +9,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.LocalUnitSystem
@@ -28,7 +30,6 @@ import io.github.saltboard.testing.assertReadsOnly
 import io.github.saltboard.testing.talkBackText
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -38,8 +39,8 @@ import org.robolectric.annotation.Config
 
 /**
  * What TalkBack reads for the scopes of an activity (#278, #282): a split is a "split" in the
- * scope bar as in the map's label, in both unit systems, each chip is read once, and a wakesurf
- * run's row reads its values in words with its action and selected state. Synthetic values.
+ * chips as in the map's label, in both unit systems, each chip is read once, and a wave's row
+ * reads its values in words. Synthetic values.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(
@@ -85,9 +86,23 @@ class ScopeTalkBackTest {
         assertEquals("Map of split 2", map)
     }
 
+    /** The cross of the chosen chip is a second tap: it shows the whole activity again. */
     @Test
-    fun aRunRowReadsItsValuesInWordsWithItsActionAndState() {
-        val runs = buildRunsUi(
+    fun theChosenChipClearsTheChoice() {
+        val scopes = ScopeSet(ScopeNoun.Lap, WholeNoun.Run, (1..3).map(::scope))
+        val chosen = mutableListOf<Int?>()
+        val chips = show { ScopeBar(scopes, selected = 2, onSelect = { chosen += it }) }
+        val labels = chips.map { it.config[SemanticsActions.OnClick].label }
+        assertEquals(listOf(null, null, "Show the whole activity", null), labels)
+        chips.forEach { chip ->
+            compose.runOnUiThread { chip.config[SemanticsActions.OnClick].action!!.invoke() }
+        }
+        assertEquals(listOf(null, 1, null, 3), chosen)
+    }
+
+    @Test
+    fun aWaveReadsItsValuesInWordsAndIsNoTapTarget() {
+        val waves = buildRunsUi(
             ActivityRuns(
                 runs = listOf(
                     ActivityRun(
@@ -96,54 +111,66 @@ class ScopeTalkBackTest {
                         timerSeconds = 152.0,
                         avgSpeed = 7.8,
                         maxSpeed = 9.5,
-                        lats = listOf(-33.05, -33.05),
-                        lons = listOf(68.25, 68.26),
                     ),
                     ActivityRun(2, distanceMeters = 450.0, timerSeconds = 61.0),
-                    // No GPS point: the map has nothing to draw for it.
-                    ActivityRun(3, distanceMeters = 300.0, timerSeconds = 40.0),
                 ),
             ),
-            sessionSeconds = 900.0,
         )!!
-        val chosen = mutableListOf<Int>()
-        val rows = show {
-            RunsCard(runs, Color.Blue, selected = 2, hasMap = true, onSelect = { chosen += it })
-        }
-        assertEquals(3, rows.size)
+        assertEquals(
+            emptyList<SemanticsNode>(),
+            show { RunsCard(waves, Color.Blue, selected = 2) },
+        )
+        val rows = compose.onAllNodes(
+            hasContentDescription("Wave ", substring = true),
+            useUnmergedTree = true,
+        ).fetchSemanticsNodes()
+        assertEquals(2, rows.size)
         rows[0].assertReadsOnly(
-            "Run 1, longest, 1.20 kilometers, 2 minutes 32 seconds, " +
+            "Wave 1, longest, 1.20 kilometers, 2 minutes 32 seconds, " +
                 "avg 28.1 kilometers per hour, max 34.2 kilometers per hour",
         )
-        rows[1].assertReadsOnly("Run 2, 450 meters, 1 minute 1 second")
-        val labels = rows.map { it.config[SemanticsActions.OnClick].label }
+        rows[1].assertReadsOnly("Wave 2, 450 meters, 1 minute 1 second")
         assertEquals(
-            listOf("Show on map", "Show the whole activity", "Show details"),
-            labels,
-        )
-        assertEquals(
-            listOf(false, true, false),
+            listOf(null, true),
             rows.map { it.config.getOrNull(SemanticsProperties.Selected) },
         )
-        rows.forEach { row ->
-            compose.runOnUiThread {
-                assertTrue(row.config[SemanticsActions.OnClick].action!!.invoke())
-            }
-        }
-        assertEquals(listOf(1, 2, 3), chosen)
     }
 
-    /** The label between the arrows announces the scope once, not again by its visible text. */
+    /** A hundred waves: the first ten, and the others on request. */
     @Test
-    fun theStepperReadsItsLabelOnce() {
-        val scopes = ScopeSet(ScopeNoun.Split, WholeNoun.Hike, (1..3).map(::scope))
-        show { RunStepper(scopes, selected = 2, onSelect = {}) }
-        val label = compose.onNode(isHeading(), useUnmergedTree = true).fetchSemanticsNode()
-        label.assertReadsOnly("Split 2 of 3. Stats show this split only.")
-        assertEquals(
-            LiveRegionMode.Polite,
-            label.config.getOrNull(SemanticsProperties.LiveRegion),
-        )
+    fun manyWavesAreFoldedAtFirst() {
+        val waves = buildRunsUi(
+            ActivityRuns(
+                runs = (1..100).map {
+                    ActivityRun(it, distanceMeters = 300.0 + it, timerSeconds = 40.0)
+                },
+            ),
+        )!!
+        show { RunsCard(waves, Color.Blue, selected = null) }
+        val rows = hasContentDescription("Wave ", substring = true)
+        compose.onAllNodes(rows, useUnmergedTree = true).assertCountEquals(10)
+        compose.onNodeWithText("Show all (100)").performClick()
+        compose.onAllNodes(rows, useUnmergedTree = true).assertCountEquals(100)
+    }
+
+    /** Waves that read the same, and a single one, have no longest. */
+    @Test
+    fun equalWavesHaveNoLongest() {
+        fun longest(vararg meters: Double) = buildRunsUi(
+            ActivityRuns(
+                runs = meters.mapIndexed { i, far -> ActivityRun(i + 1, distanceMeters = far) },
+            ),
+        )!!.scopes.filter { it.isLongest }.map { it.number }
+        assertEquals(emptyList<Int>(), longest(300.1, 300.2))
+        assertEquals(emptyList<Int>(), longest(300.0))
+        assertEquals(listOf(2), longest(300.0, 320.0))
+    }
+
+    /** The marked row stays in sight: the first ten and that one. */
+    @Test
+    fun aFoldedTableKeepsTheMarkedRow() {
+        assertEquals((1..10) + 40, foldedRows((1..100).toList()) { it == 40 })
+        assertEquals((1..10).toList(), foldedRows((1..100).toList()) { it == 3 })
     }
 
     private fun scope(number: Int) = RunScope(

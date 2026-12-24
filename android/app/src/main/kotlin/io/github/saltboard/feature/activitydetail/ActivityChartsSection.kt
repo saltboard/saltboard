@@ -36,6 +36,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
@@ -49,13 +50,16 @@ import io.github.saltboard.core.ui.chart.SaltboardLineChart
 import io.github.saltboard.core.ui.chart.chartAxisNumber
 import io.github.saltboard.core.ui.chart.niceTicks
 import io.github.saltboard.core.ui.components.SaltboardCard
+import io.github.saltboard.core.ui.session.pagePart
 import io.github.saltboard.core.ui.spokenNoMinutes
 import io.github.saltboard.core.ui.spokenValue
 import io.github.saltboard.core.ui.spokenWhole
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
+import io.github.saltboard.core.ui.unbroken
 import io.github.saltboard.data.model.HrZoneSource
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 /*
@@ -77,7 +81,7 @@ private const val SECONDS_PER_MINUTE = 60.0
  * goes on the zones card.
  */
 @Composable
-fun ActivityChartsSection(charts: ActivityChartsUi, color: Color, waterHrNote: Boolean) {
+internal fun ActivityChartsSection(charts: ActivityChartsUi, color: Color, waterHrNote: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.cardGap)) {
         val (open, folded) = charts.charts.partition { it.expanded }
         open.forEach { ActivityChartCard(it, charts, color) }
@@ -86,7 +90,7 @@ fun ActivityChartsSection(charts: ActivityChartsUi, color: Color, waterHrNote: B
         if (charts.elevationHidden) {
             Text(
                 stringResource(R.string.act_chart_elevation_hidden),
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = SaltboardSpacing.xs),
             )
@@ -168,7 +172,7 @@ private fun ActivityChartCard(chart: ActivityChart, charts: ActivityChartsUi, co
     val pace = metric == ChartMetric.Pace
     val summary = stringResource(
         if (pace) R.string.act_chart_summary_pace else R.string.act_chart_summary,
-        "${valueText(metric, chart.avg)} $symbol",
+        unbroken("${valueText(metric, chart.avg)} $symbol"),
         valueText(metric, chart.min),
         valueText(metric, chart.max),
     )
@@ -211,7 +215,7 @@ private fun ActivityChartCard(chart: ActivityChart, charts: ActivityChartsUi, co
                     Text(title, style = MaterialTheme.typography.titleMedium)
                     Text(
                         summary,
-                        style = MaterialTheme.typography.labelMedium.tabularNumbers(),
+                        style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -241,7 +245,7 @@ private fun ActivityChartCard(chart: ActivityChart, charts: ActivityChartsUi, co
                     if (charts.lapBands.isNotEmpty()) {
                         Text(
                             stringResource(R.string.act_chart_laps_legend),
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -261,9 +265,12 @@ private fun LineFor(
 ) {
     val units = LocalUnitSystem.current
     val distance = charts.axis == ChartXAxis.Distance
-    val minutes = stringResource(R.string.act_chart_time_axis)
-    val xUnit = if (distance) units.distanceUnit.symbol else minutes
-    val xLabels = remember(charts.xMax, xUnit) { xAxisLabels(charts.xMax, xUnit) }
+    val xLabels = if (distance) {
+        val unit = units.distanceUnit.symbol
+        remember(charts.xMax, unit) { xAxisLabels(charts.xMax, unit) }
+    } else {
+        timeAxisLabels(charts.xMax)
+    }
     val metric = chart.metric
     val x = chart.series.x
     val y = chart.series.y
@@ -293,6 +300,37 @@ private fun LineFor(
         invertY = chart.invertY,
     )
 }
+
+/** The labels of a time axis of [minutes] ([xAxisLabels]); in hours from [HOURS_FROM_MINUTES] on. */
+@Composable
+internal fun timeAxisLabels(minutes: Double): List<ChartLabel> {
+    val inHours = minutes >= HOURS_FROM_MINUTES
+    val unit = stringResource(if (inHours) R.string.unit_h else R.string.act_chart_time_axis)
+    return remember(minutes, unit) {
+        if (inHours) hourLabels(minutes, unit) else xAxisLabels(minutes, unit)
+    }
+}
+
+/** Three to five labels at whole hours of an axis in minutes: 0, 2, 4, 6 h and never 2.5 h. */
+private fun hourLabels(minutes: Double, unit: String): List<ChartLabel> {
+    val hours = minutes / MINUTES_PER_HOUR
+    val step = HOUR_STEPS.firstOrNull { hours / it <= MAX_HOUR_STEPS }
+        ?: (HOUR_STEPS.last() * ceil(hours / (HOUR_STEPS.last() * MAX_HOUR_STEPS)).toInt())
+    val count = (hours / step).toInt()
+    return (0..count).map {
+        val number = chartAxisNumber((it * step).toDouble())
+        ChartLabel(it * step * MINUTES_PER_HOUR, if (it == count) "$number $unit" else number)
+    }
+}
+
+/** Steps of an axis in hours that fit the day. */
+private val HOUR_STEPS = listOf(1, 2, 3, 6, 12, 24)
+private const val MAX_HOUR_STEPS = 4
+
+private const val MINUTES_PER_HOUR = 60.0
+
+/** Four hours: "1.6k min" says nothing, "24 h" does. */
+private const val HOURS_FROM_MINUTES = 240.0
 
 /** About 4 clean X labels from 0 to [xMax]; the last one carries the [unit] ("6 km", "40 min"). */
 internal fun xAxisLabels(xMax: Double, unit: String): List<ChartLabel> {
@@ -336,7 +374,7 @@ private fun HrZonesCard(zones: HrZonesUi, color: Color, waterHrNote: Boolean) {
         if (!zones.fromWatchTotals) stringResource(R.string.act_zones_counted) else null,
         if (waterHrNote) stringResource(R.string.act_water_hr_note) else null,
     )
-    SaltboardCard {
+    SaltboardCard(Modifier.pagePart("zones")) {
         Column(
             Modifier.padding(SaltboardSpacing.cardPadding),
             verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
@@ -344,10 +382,11 @@ private fun HrZonesCard(zones: HrZonesUi, color: Color, waterHrNote: Boolean) {
             Text(
                 stringResource(R.string.act_zones_title),
                 style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() },
             )
             Text(
                 notes.joinToString(" · "),
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             SaltboardColumnChart(
@@ -367,7 +406,7 @@ private fun HrZonesCard(zones: HrZonesUi, color: Color, waterHrNote: Boolean) {
                         Format.clock(zones.belowSeconds),
                         Format.integer(1),
                     ),
-                    style = MaterialTheme.typography.labelMedium.tabularNumbers(),
+                    style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

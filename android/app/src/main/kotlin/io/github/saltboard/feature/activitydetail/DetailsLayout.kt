@@ -8,10 +8,9 @@ package io.github.saltboard.feature.activitydetail
  * ([ActivityDetailUi.expectsTrack] and the charts) and where the details stand. Pure, so the screen
  * only draws it.
  *
- * @property mapPending the map header keeps its 40 % with a placeholder while the details load,
- *   or while the FIT file that can bring the track instead loads.
- * @property mapFailed the map header keeps its place with a failure icon; the details notice says
- *   why.
+ * @property mapPending the map keeps its place while the details load, or while the FIT file that
+ *   can bring the track instead loads.
+ * @property mapFailed the map keeps its place with a failure icon; the details notice says why.
  * @property chartsPending the details are loading: the promised charts show placeholders
  *   ([pendingCharts]).
  */
@@ -21,8 +20,8 @@ data class DetailsLayout(
     val mapFailed: Boolean,
     val chartsPending: Boolean,
 ) {
-    /** The 40 % map header shows: the track, or its placeholder. */
-    val hasHeader: Boolean get() = hasTrack || mapPending || mapFailed
+    /** The map has a place among the cards: with the track, or while there is none yet. */
+    val hasMap: Boolean get() = hasTrack || mapPending || mapFailed
 
     companion object {
         /**

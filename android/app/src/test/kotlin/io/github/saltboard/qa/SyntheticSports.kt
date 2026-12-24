@@ -42,25 +42,44 @@ internal fun QaDataSet.sportOn(daysAgo: Long, usual: SyntheticActivityKind) = wh
     else -> usual
 }
 
-/** The newest activities of [QaDataSet.UnusualActivities]: nameless and bare, seconds, a day. */
-internal fun QaDataSet.unusual(daysAgo: Long, activity: SyntheticActivity): SyntheticActivity =
-    if (this != QaDataSet.UnusualActivities) {
-        activity
+/**
+ * [activity], of a day [daysAgo], with what is unusual about it in this data set. In
+ * [QaDataSet.UnusualActivities] the newest three are nameless and bare, seconds, and a day long.
+ */
+internal fun QaDataSet.unusual(daysAgo: Long, activity: SyntheticActivity): SyntheticActivity {
+    // The data set of which this activity is the newest one.
+    val own = if (this ==
+        QaDataSet.UnusualActivities
+    ) {
+        UNUSUAL[daysAgo]
     } else {
-        when (daysAgo) {
-            0L -> activity.copy(name = null, measured = false)
-
-            1L -> activity.copy(durationSeconds = 25.0, distanceMeters = 60.0)
-
-            2L -> activity.copy(
-                name = "Walk around the whole island in one day and one night",
-                durationSeconds = 26 * 3_600.0 + 14 * 60,
-                distanceMeters = 104_300.0,
-            )
-
-            else -> activity
-        }
+        takeIf { daysAgo == 0L }
     }
+    return when (own) {
+        QaDataSet.BareActivity ->
+            activity.copy(name = null, measured = false, fitFixture = NO_FILE)
+
+        QaDataSet.ShortActivity ->
+            activity.copy(durationSeconds = 25.0, distanceMeters = 60.0, fitFixture = NO_FILE)
+
+        QaDataSet.LongActivity -> activity.copy(
+            name = "Walk around the whole island in one day and one night",
+            durationSeconds = 26 * 3_600.0 + 14 * 60,
+            distanceMeters = 104_300.0,
+        )
+
+        QaDataSet.NoHeartRate -> activity.copy(heartRate = false, fitFixture = NO_FILE)
+
+        else -> activity
+    }
+}
+
+/** The newest days of [QaDataSet.UnusualActivities], each as in the data set of that activity alone. */
+private val UNUSUAL =
+    mapOf(0L to QaDataSet.BareActivity, 1L to QaDataSet.ShortActivity, 2L to QaDataSet.LongActivity)
+
+/** No fixture has this name: Garmin has no file of the activity. */
+private const val NO_FILE = "none"
 
 private val GYM = setOf(SyntheticActivityKind.Strength, SyntheticActivityKind.IndoorRowing)
 private const val GYM_ENDED = 150L

@@ -76,7 +76,6 @@ class ActivityRunScopeTest {
         val ui = requireNotNull(
             buildRunsUi(
                 ActivityRuns(listOf(run, other), 11, 220.0, 6.0),
-                850.0,
                 details,
                 water = true,
                 utcOffsetSeconds =
@@ -148,7 +147,7 @@ class ActivityRunScopeTest {
         assertEquals(3.0, bands[0].endInclusive, 1e-9)
         assertEquals(5.0, bands[1].start, 1e-9)
         assertEquals(6.0, bands[1].endInclusive, 1e-9)
-        assertEquals(bands, requireNotNull(buildRunsUi(runs, 600.0, details)).chartBands)
+        assertEquals(bands, requireNotNull(buildRunsUi(runs, details)).chartBands)
         assertTrue(runChartBands(runs, null).isEmpty())
     }
 

@@ -20,8 +20,13 @@ Exact factors: 1 mi = 1,609.344 m, 1 yd = 0.9144 m, 1 ft = 0.3048 m, 1 lb = 0.45
 
 Not converted: steps, kcal, bpm, ms, %, minutes, scores, VO2max (ml/kg/min is the unit Garmin and the
 literature use in every country). The **rowing split** (pace /500 m) and the distances of rowing laps stay in
-meters: rowers and rowing machines measure in meters in every country. Lap distances of rowing and open-water swims
-are in meters in the laps card, its subtitle ("Auto lap every 500 m") and the lap's stats.
+meters: rowers and rowing machines measure in meters in every country.
+
+**Open-water swims follow the person.** Metric: whole meters at any length ("1,500 m", "3,800 m"), the way swimmers
+name their distances, and pace /100 m. Imperial: whole yards below one mile ("1,640 yd") and miles from there on
+("1.15 mi"; one decimal in the list and on Today), with pace /100 yd at every length. Someone who trains in yards
+compares paces per 100 yd, and swims races of a mile and more in open water; meters are the unit of neither. The lap
+distances, "Auto lap every 547 yd" and what screen readers say are in the same units.
 
 **Pool swims follow the pool**, never this setting: pool length ("Pool 25 m", "Pool 25 yd"), swim distance, pace
 (/100 m or /100 yd), intervals ("6 × 100 yd") and stroke distance are in the unit Garmin recorded for the pool. The
@@ -32,7 +37,7 @@ pace is converted, not only relabelled: 100 yd = 91.44 m, so 1:49 /100 m is 1:40
   meters: it is never guessed from the length.
 - **Where**: the activity detail (stats, laps, lengths, lap chart), the share image and what screen readers say
   ("1:40 per 100 yards").
-- **Meters everywhere else**: open water, and the rows of the Activities list and Today, because no
+- **Meters in the rows** of the Activities list and Today, because no
   known field of the list response carries the pool's unit (the reference responses hold no pool swim) and the app
   does not download a FIT file for a row.
 - **Until the FIT file is read** (the first time an activity is opened), and when Garmin has none, the detail shows
@@ -80,8 +85,10 @@ survives sign-out.
 - **Laps**: computed splits are per km or per **mile** (both are computed when the activity file is parsed, so a
   change of units needs no new download); "Auto lap every 1 mi", columns "mi", "Pace /mi", "mph"; ascent and
   descent in ft.
-- **Comparisons** keep their count: a palm is 25 m ≈ 82 ft, an Olympic pool is 50 m (pool lengths, open-water swims:
-  meters). The sweat loss tile shows ml or fl oz with no coconut count.
+- **Swims** have one function for every distance (`swimDistance`, `rowDistance` for the rows) and one for the unit of
+  the pace (`PaceLength.of`), so the list, Today, the detail, its laps, the joined view and the shared image agree (§1).
+  Totals over several activities are km or mi like those of any sport.
+- **Comparisons** keep their count: a palm is 25 m ≈ 82 ft, an Olympic pool is 50 m in both systems. The sweat loss tile shows ml or fl oz with no coconut count.
 - **Share image** follows the setting at the time it is made (distance, pace, speed, elevation, sweat line); a pool
   swim follows its pool (§1).
 
@@ -90,14 +97,15 @@ survives sign-out.
 Unit tests cover the conversions and region defaults, every formatter in both systems (including the
 sweat volume, palm and pool sizes), activity stats, laps and mile splits, the share image metrics, the activity list
 key metric, the metric-detail history conversion and the activity detail rebuilding its stats when the setting
-changes. Pool swims: the unit read from a yard and a meter pool's file, a missing unit, open water, and the detail
-before its file is loaded.
+changes. Pool swims: the unit read from a yard and a meter pool's file, a missing unit, and the detail
+before its file is loaded. Open water: both systems, the mile and the yard before it, and that the row, the detail and
+the share image agree (`SwimDistanceTest`).
 
 ## 6. Time format (12/24-hour)
 
 Every time of day in the app (Home's sleep header and Tonight window, the Sleep detail's "Bedtime · Wake" line and
 Sleep Coach card, Day-chart axes, tooltips and events, activity start times in Today's rows, the Activities list
-and the activity header, lap/run spans in the scope stepper, "updated at" and "tries again at" notes, the build
+and the activity header, the time of a lap or wave on the strong card, "updated at" and "tries again at" notes, the build
 time in Settings) follows one setting:
 
 - **Time format: System | 12-hour | 24-hour**, default **System** = the phone's own 12/24-hour setting, re-read

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 # SPDX-License-Identifier: Apache-2.0
 
-"""Small flat rider figures shared by the sport scenes (scenes.py) and the card bands (design/card-bands).
+"""Small flat rider figures shared by the sport scenes (scenes.py) and the water-sport icons.
 
 A rider is a one-colour silhouette built from tapered capsules (limbs), a capsule (torso) and a circle (head), posed by
 a few joints: the hip, the neck, the two feet and the two hands. Knees and elbows are solved with two-bone IK, so the limbs always

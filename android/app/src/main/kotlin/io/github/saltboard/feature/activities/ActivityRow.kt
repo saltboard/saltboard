@@ -3,43 +3,35 @@
 
 package io.github.saltboard.feature.activities
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.SessionRow
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.activityTypeLabel
-import io.github.saltboard.core.ui.art.SportMotif
-import io.github.saltboard.core.ui.components.ActivityGlyph
 import io.github.saltboard.core.ui.components.ActivityLine
 import io.github.saltboard.core.ui.components.SaltboardCard
-import io.github.saltboard.core.ui.components.SaltboardShape
+import io.github.saltboard.core.ui.components.SportBadge
+import io.github.saltboard.core.ui.components.SportBadgeSize
 import io.github.saltboard.core.ui.components.TrendChevron
 import io.github.saltboard.core.ui.components.activityContainerKey
 import io.github.saltboard.core.ui.components.durationFact
-import io.github.saltboard.core.ui.components.saltboardShape
 import io.github.saltboard.core.ui.components.saltboardSharedContainer
 import io.github.saltboard.core.ui.components.startFacts
 import io.github.saltboard.core.ui.currentFontScale
@@ -54,7 +46,6 @@ import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.spokenRowMetric
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
-import io.github.saltboard.core.ui.theme.activityTypeIcon
 import io.github.saltboard.core.ui.unbroken
 import io.github.saltboard.core.ui.windowWidthDp
 import io.github.saltboard.data.model.ActivityListItem
@@ -132,7 +123,7 @@ internal fun ActivityRow(
                 quiet = tone.secondaryContent,
                 modifier = Modifier.weight(1f),
             ) {
-                SportBadge(item.typeKey, pressed, joined = parts > 1)
+                SportBadge(item.typeKey, joined = parts > 1, pressed = pressed)
             }
             if (!CompactLayout.tileForm(windowWidthDp(), currentFontScale()).ownRow) {
                 TrendChevron(tint = tone.secondaryContent)
@@ -141,46 +132,8 @@ internal fun ActivityRow(
     }
 }
 
-/** The sport's badge on its card; for [joined] sessions a second one shows behind it. */
-@Composable
-private fun SportBadge(typeKey: String, pressed: Boolean, joined: Boolean) {
-    val group = ActivityGroup.fromTypeKey(typeKey)
-    val tone = SaltboardTheme.topics.of(group)
-    val glyph = @Composable { size: Dp, modifier: Modifier ->
-        ActivityGlyph(
-            group,
-            modifier,
-            size = size,
-            pressed = pressed,
-            motif = SportMotif.fromTypeKey(typeKey),
-            icon = activityTypeIcon(typeKey),
-            card = tone,
-        )
-    }
-    if (!joined) {
-        glyph(BADGE_SIZE, Modifier)
-        return
-    }
-    Box(Modifier.size(BADGE_SIZE)) {
-        val behind = SaltboardTheme.colors.forActivity(group).copy(alpha = BEHIND_ALPHA)
-        Box(
-            Modifier
-                .align(Alignment.TopEnd)
-                .size(JOINED_BADGE_SIZE)
-                .clip(saltboardShape(SaltboardShape.Cookie9))
-                .background(behind),
-        )
-        glyph(JOINED_BADGE_SIZE, Modifier.align(Alignment.BottomStart))
-    }
-}
-
-/** The start padding of a row and the size of its badge. */
+/** The start padding of a row. */
 private val ROW_START_PADDING = SaltboardSpacing.s
-private val BADGE_SIZE = 48.dp
 
 /** From the start of a row to the middle of its badge, where the line of an offer meets it. */
-internal val BADGE_MIDDLE = ROW_START_PADDING + BADGE_SIZE / 2
-
-/** Each of the two badges of joined sessions: together they take the place of one. */
-private val JOINED_BADGE_SIZE = 40.dp
-private const val BEHIND_ALPHA = 0.45f
+internal val BADGE_MIDDLE = ROW_START_PADDING + SportBadgeSize / 2

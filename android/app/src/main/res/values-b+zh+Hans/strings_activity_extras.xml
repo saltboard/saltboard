@@ -6,7 +6,7 @@
      最大摄氧量). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
 <resources>
     <string name="settings_surf_art">插图</string>
-    <string name="settings_surf_art_hint">运动场景、卡片插图和趣味对比</string>
+    <string name="settings_surf_art_hint">运动场景和趣味对比</string>
     <string name="act_sweat_loss">出汗量</string>
     <string name="act_sweat_garmin_estimate">Garmin 估算</string>
     <string name="act_sweat_info_text">出汗量是 Garmin 对你在此活动中流失水分的估算。Garmin 未公开计算方法，请仅作粗略参考。这不是饮水建议。</string>
@@ -29,9 +29,6 @@
     <string name="act_splits_computed">根据 GPS 计算（未记录计圈）</string>
     <string name="act_laps_workout">来自手表的训练步骤</string>
     <string name="act_laps_pool">泳池 %1$s</string>
-    <string name="act_laps_tap_lap">点按一圈以聚焦</string>
-    <string name="act_laps_tap_split">点按一个分段以聚焦</string>
-    <string name="act_laps_tap_interval">点按一个间歇查看其趟长</string>
     <string name="act_laps_faster">更快</string>
     <string name="act_laps_slower">更慢</string>
     <string name="act_laps_elevation_note">阴影 = 海拔剖面</string>
@@ -44,6 +41,7 @@
     <string name="act_col_step">步骤</string>
     <string name="act_col_pace_km">配速 /公里</string>
     <string name="act_col_pace_per_meters">配速 /%1$s米</string>
+    <string name="act_col_pace_per_yards">配速 /%1$s码</string>
     <string name="act_col_split_per_meters">分段配速 /%1$s米</string>
     <string name="act_col_pace">配速</string>
     <string name="act_col_vs_avg">对比平均</string>
@@ -71,18 +69,17 @@
     <string name="act_lap_hr_spoken">心率 %1$s</string>
     <string name="act_lap_power_spoken">平均功率 %1$s</string>
     <string name="act_lap_climb_spoken">上升 %1$s，下降 %2$s</string>
-    <string name="act_lap_show_on_map">在地图上显示</string>
     <string name="act_lap_show_whole">显示整个活动</string>
     <string name="act_laps_chart_description">%1$s与平均 %2$s 的对比。</string>
     <string name="act_laps_chart_fastest">最快：第 %2$d %1$s，%3$s，%4$s。</string>
     <string name="act_laps_chart_slowest">最慢：第 %2$d %1$s，%3$s。</string>
     <string name="act_stat_lap_calories">卡路里 · 本圈合计</string>
-    <string name="act_scope_next">下一%1$s</string>
-    <string name="act_scope_previous">上一%1$s</string>
+    <string name="act_noun_wave">道浪</string>
     <string name="act_noun_run">趟</string>
     <string name="act_noun_lap">圈</string>
     <string name="act_noun_split">分段</string>
     <string name="act_noun_interval">间歇</string>
+    <string name="act_noun_wave_title">道浪</string>
     <string name="act_noun_run_title">趟</string>
     <string name="act_noun_lap_title">圈</string>
     <string name="act_noun_split_title">分段</string>
@@ -93,6 +90,7 @@
     <string name="act_map_of_lap">第 %1$d 圈的地图</string>
     <string name="act_map_of_split">第 %1$d 分段的地图</string>
     <string name="act_map_of_interval">第 %1$d 个间歇的地图</string>
+    <string name="act_map_no_route_wave">地图上未显示第 %1$d 道浪的路线</string>
     <string name="act_map_no_route_run">地图上未显示第 %1$d 趟的路线</string>
     <string name="act_map_no_route_lap">地图上未显示第 %1$d 圈的路线</string>
     <string name="act_map_no_route_split">地图上未显示第 %1$d 分段的路线</string>
@@ -111,6 +109,9 @@
     <string name="act_whole_ride">整个骑行</string>
     <string name="act_whole_swim">整个游泳</string>
     <string name="act_whole_activity">整个活动</string>
+    <plurals name="act_count_waves">
+        <item quantity="other">%1$d 道浪</item>
+    </plurals>
     <plurals name="act_count_runs">
         <item quantity="other">%1$d 趟</item>
     </plurals>
@@ -128,14 +129,14 @@
     <string name="act_scope_entry_starred">第 %2$d %1$s，%3$s</string>
     <string name="act_scope_announce_entry">第 %2$d %1$s，共 %3$d%4$s。统计数据只显示这一%5$s。%6$s</string>
     <string name="act_scope_announce_whole">%1$s，%2$s。统计数据显示全部。</string>
-    <string name="act_fit_title_runs">趟次未加载</string>
+    <string name="act_fit_title_waves">浪未加载</string>
     <string name="act_fit_title_laps">圈未加载</string>
     <string name="act_fit_title_details">部分详情未加载</string>
-    <string name="act_fit_offline">你处于离线状态。趟次、圈和手表型号来自活动文件，Saltboard 只会从 Garmin 下载一次。恢复联网后会重试。</string>
-    <string name="act_fit_rate_limited">Garmin 目前正忙，无法下载包含趟次、圈和手表型号的活动文件。请一分钟后重试。</string>
-    <string name="act_fit_failed">无法从 Garmin 下载包含趟次、圈和手表型号的活动文件。</string>
-    <string name="act_fit_no_file">Garmin 没有此活动来自手表的文件，因此不显示趟次、圈和手表型号。</string>
-    <string name="act_fit_unreadable">Saltboard 无法读取此活动来自手表的文件，因此不显示趟次、圈和手表型号。</string>
+    <string name="act_fit_offline">你处于离线状态。浪、趟次、圈和手表型号来自活动文件，Saltboard 只会从 Garmin 下载一次。恢复联网后会重试。</string>
+    <string name="act_fit_rate_limited">Garmin 目前正忙，无法下载包含浪、趟次、圈和手表型号的活动文件。请一分钟后重试。</string>
+    <string name="act_fit_failed">无法从 Garmin 下载包含浪、趟次、圈和手表型号的活动文件。</string>
+    <string name="act_fit_no_file">Garmin 没有此活动来自手表的文件，因此不显示浪、趟次、圈和手表型号。</string>
+    <string name="act_fit_unreadable">Saltboard 无法读取此活动来自手表的文件，因此不显示浪、趟次、圈和手表型号。</string>
     <string name="act_loading_map">正在加载地图</string>
     <string name="act_loading_heart_rate_chart">正在加载心率图表</string>
     <string name="act_loading_speed_chart">正在加载速度图表</string>

@@ -9,7 +9,7 @@ Requirements: Python 3 with shapely, cairosvg and Pillow.
 | `art.py` | Palette, viewport (600 × 216), geometry helpers, the `Scene` class |
 | `scenes.py` | The tropical scene of every sport (the default) |
 | `runner.py` | The runner of the running scenes, with its shadow and its feet on the surface |
-| `figures.py` | The people: riders, swimmer, paddler, walker, hiker, a road bike with its rider (also used by the sport bands, `design/card-bands/`) |
+| `figures.py` | The people: riders, swimmer, paddler, walker, hiker, a road bike with its rider |
 | `settings.py` | The local settings: land scenes per setting, water palettes |
 | `out.py` | SVG and Kotlin writers |
 | `gen_kt.py` | Writes `SportArtData.kt` (tropical scenes) |
@@ -28,7 +28,7 @@ Never edit the generated Kotlin files by hand; change the generator and run it a
 
 ## Figure rules
 
-Every figure (share scenes, header card, stats-card bands in `design/card-bands/`, water-sport icons) follows these:
+Every figure (share scenes, water-sport icons) follows these:
 
 - **Board orientation:** the nose points where the rider travels; fins sit under the tail, never the nose.
   Twin-tips (wakeboard, kiteboard) are symmetric with bindings or straps and have fins at both ends.

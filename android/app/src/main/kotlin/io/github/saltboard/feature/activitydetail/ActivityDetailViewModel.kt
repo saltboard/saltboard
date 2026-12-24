@@ -5,6 +5,7 @@ package io.github.saltboard.feature.activitydetail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.saltboard.core.metric.SessionSport
 import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.time.SystemAppClock
@@ -26,6 +27,7 @@ import io.github.saltboard.data.repository.cachedActivitiesOn
 import io.github.saltboard.data.repository.loadPart
 import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
@@ -35,6 +37,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -60,6 +64,9 @@ data class ActivityDetailData(
     val ui: ActivityDetailUi by lazy {
         buildActivityDetailUi(activity, details, sessions, runs, units)
     }
+
+    /** The day it started, on the clock of the place; known without building [ui]. */
+    val day: LocalDate? get() = activity.summaryDTO?.startLocalDateTime?.toLocalDate()
 
     /**
      * What to show instead of the FIT sections; null = nothing (loading, loaded, another maker's
@@ -102,15 +109,23 @@ class ActivityDetailViewModel(
     private val clock: AppClock = SystemAppClock,
     /** The units setting; every change rebuilds the shown stats without reloading anything. */
     unitSystem: Flow<UnitSystem> = flowOf(UnitSystem.Metric),
-    /** The "Surf mode" setting (docs/ux-art.md §4). */
-    surfMode: Flow<Boolean> = flowOf(false),
+    /** Where [ActivityDetailData.ui] is built before it is shown; null = where it is first read. */
+    compute: CoroutineDispatcher? = null,
 ) : ViewModel() {
     private val _state = MutableStateFlow(UiState<ActivityDetailData>(isLoading = true))
-    val state: StateFlow<UiState<ActivityDetailData>> = _state.asStateFlow()
 
-    /** "Surf mode": the header card keeps the tropical scene wherever the activity was. */
-    val surfMode: StateFlow<Boolean> =
-        surfMode.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+    /**
+     * What the screen shows. Its model is built before it is published: the charts and windows of a
+     * hundred waves take too long for the main thread. While one is built, newer data replaces what
+     * waits.
+     */
+    val state: StateFlow<UiState<ActivityDetailData>> = if (compute == null) {
+        _state.asStateFlow()
+    } else {
+        _state.onEach { it.data?.ui }
+            .flowOn(compute)
+            .stateIn(viewModelScope, SharingStarted.Eagerly, _state.value)
+    }
 
     private val _revalidating = MutableStateFlow(false)
 
@@ -220,7 +235,7 @@ class ActivityDetailViewModel(
      * allows.
      */
     private fun isStale(data: ActivityDetailData): Boolean {
-        val day: LocalDate = data.ui.start?.toLocalDate() ?: return false
+        val day: LocalDate = data.day ?: return false
         return repository.isStale(fetchedAtMillis ?: return false, day)
     }
 
@@ -250,7 +265,7 @@ class ActivityDetailViewModel(
                 val summary = repository.withDataAge {
                     loadPart { repository.activity(activityId, refresh) }
                 }
-                val data = publishSummary(summary, quiet, poolRuns(summary.value.valueOrNull))
+                val data = publishSummary(summary, quiet, firstRuns(summary.value.valueOrNull))
                 if (data == null) {
                     detailsPart.cancel()
                     return@launch
@@ -267,13 +282,17 @@ class ActivityDetailViewModel(
     }
 
     /**
-     * The cached FIT extras of a pool swim about to be shown first, so it opens in its pool's unit;
-     * null for other activities, whose summary does not wait for the file.
+     * The cached FIT extras of an activity about to be shown first, where the numbers of the strong
+     * card come from them: a pool swim opens in its pool's unit, a water sport with its waves. Null for
+     * other activities, whose summary does not wait for the file.
      */
-    private suspend fun poolRuns(activity: Activity?): ActivityRuns? {
-        val first = activity != null && _state.value.data == null
-        if (!first || LapSport.of(activity?.typeKey) != LapSport.PoolSwim) return null
-        return runsStore?.cached(activityId)
+    private suspend fun firstRuns(activity: Activity?): ActivityRuns? {
+        if (activity == null || _state.value.data != null) return null
+        val needed = when (SessionSport.of(activity.typeKey)) {
+            SessionSport.PoolSwim, SessionSport.WaterSport -> true
+            else -> false
+        }
+        return if (needed) runsStore?.cached(activityId) else null
     }
 
     /**
@@ -435,9 +454,9 @@ class ActivityDetailViewModel(
      * which asks for the day's list.
      */
     private suspend fun loadSessions(data: ActivityDetailData, refresh: Boolean) {
-        val day = data.ui.start?.toLocalDate() ?: return
+        val day = data.day ?: return
         sameDay.value = repository.cachedActivitiesOn(day)
-        if (data.ui.kind != DetailKind.Wakesurf) return
+        if (DetailKind.of(data.activity.typeKey) != DetailKind.Wakesurf) return
         val list = loadPart { repository.activitiesIn(DateRange.day(day), refresh) }.valueOrNull
             ?: return
         sameDay.value = list

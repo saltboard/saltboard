@@ -5,7 +5,7 @@
 <resources>
     <!-- Settings → Appearance (docs/ux-art.md §4) -->
     <string name="settings_surf_art">Illustrations</string>
-    <string name="settings_surf_art_hint">Sport scenes, card art and playful comparisons</string>
+    <string name="settings_surf_art_hint">Sport scenes and playful comparisons</string>
 
     <!-- Sweat loss tile (1.2) -->
     <string name="act_sweat_loss">Sweat loss</string>
@@ -41,9 +41,6 @@
     <string name="act_laps_workout">Workout steps from the watch</string>
     <!-- "Pool 25 m", "Pool 25 yd" -->
     <string name="act_laps_pool">Pool %1$s</string>
-    <string name="act_laps_tap_lap">tap a lap to focus it</string>
-    <string name="act_laps_tap_split">tap a split to focus it</string>
-    <string name="act_laps_tap_interval">tap an interval for its lengths</string>
     <string name="act_laps_faster">faster</string>
     <string name="act_laps_slower">slower</string>
     <string name="act_laps_elevation_note">Shaded = elevation profile</string>
@@ -57,6 +54,7 @@
     <string name="act_col_step">Step</string>
     <string name="act_col_pace_km">Pace /km</string>
     <string name="act_col_pace_per_meters">Pace /%1$s m</string>
+    <string name="act_col_pace_per_yards">Pace /%1$s yd</string>
     <!-- Rowing laps' column, the split per 500 m: "Pace" reads as stroke rate to some rowers. -->
     <string name="act_col_split_per_meters">Split /%1$s m</string>
     <string name="act_col_pace">Pace</string>
@@ -93,22 +91,21 @@
     <!-- %1$s = "162 watts" (unit_spoken_watts); %1$s and %2$s = "50 meters" (a hike lap's climb) -->
     <string name="act_lap_power_spoken">average power %1$s</string>
     <string name="act_lap_climb_spoken">ascent %1$s, descent %2$s</string>
-    <!-- What a tap on a lap or run row does: the lap on the map, or back from it (also without a map). -->
-    <string name="act_lap_show_on_map">Show on map</string>
+    <!-- TalkBack: what a tap on the chosen lap's or wave's chip does. -->
     <string name="act_lap_show_whole">Show the whole activity</string>
     <!-- "Lap pace compared with the 8:24 average. Fastest lap 8, 7:41, 43 seconds faster. Slowest lap 6, 8:44." -->
     <string name="act_laps_chart_description">%1$s compared with the %2$s average.</string>
     <string name="act_laps_chart_fastest">Fastest %1$s %2$d, %3$s, %4$s.</string>
     <string name="act_laps_chart_slowest">Slowest %1$s %2$d, %3$s.</string>
     <string name="act_stat_lap_calories">Calories · lap total</string>
-    <string name="act_scope_next">Next %1$s</string>
-    <string name="act_scope_previous">Previous %1$s</string>
 
     <!-- Scope bar nouns (docs/ux-activity-extras.md 2.3, ux-activity-extras.md §7) -->
+    <string name="act_noun_wave">wave</string>
     <string name="act_noun_run">run</string>
     <string name="act_noun_lap">lap</string>
     <string name="act_noun_split">split</string>
     <string name="act_noun_interval">interval</string>
+    <string name="act_noun_wave_title">Wave</string>
     <string name="act_noun_run_title">Run</string>
     <string name="act_noun_lap_title">Lap</string>
     <string name="act_noun_split_title">Split</string>
@@ -120,6 +117,7 @@
     <string name="act_map_of_split">Map of split %1$d</string>
     <string name="act_map_of_interval">Map of interval %1$d</string>
     <!-- The map's TalkBack label when the selected entry has no GPS point: no route is drawn for it (#274). -->
+    <string name="act_map_no_route_wave">No route on the map for wave %1$d</string>
     <string name="act_map_no_route_run">No route on the map for run %1$d</string>
     <string name="act_map_no_route_lap">No route on the map for lap %1$d</string>
     <string name="act_map_no_route_split">No route on the map for split %1$d</string>
@@ -139,6 +137,10 @@
     <string name="act_whole_ride">Whole ride</string>
     <string name="act_whole_swim">Whole swim</string>
     <string name="act_whole_activity">Whole activity</string>
+    <plurals name="act_count_waves">
+        <item quantity="one">%1$d wave</item>
+        <item quantity="other">%1$d waves</item>
+    </plurals>
     <plurals name="act_count_runs">
         <item quantity="one">%1$d run</item>
         <item quantity="other">%1$d runs</item>
@@ -164,15 +166,15 @@
     <string name="act_scope_announce_entry">%1$s %2$d of %3$d%4$s. Stats show this %5$s only.%6$s</string>
     <string name="act_scope_announce_whole">%1$s, %2$s. Stats show all of it.</string>
 
-    <!-- Activity file (FIT) notice (docs/ux-activity-extras.md §2.1): runs, laps and the watch model -->
-    <string name="act_fit_title_runs">Runs didn\'t load</string>
+    <!-- Activity file (FIT) notice (docs/ux-activity-extras.md §2.1): waves, runs, laps and the watch model -->
+    <string name="act_fit_title_waves">Waves didn\'t load</string>
     <string name="act_fit_title_laps">Laps didn\'t load</string>
     <string name="act_fit_title_details">Some details didn\'t load</string>
-    <string name="act_fit_offline">You\'re offline. Runs, laps and the watch model come from the activity file, which Saltboard downloads from Garmin once. It tries again when you\'re back.</string>
-    <string name="act_fit_rate_limited">Garmin is busy right now, so the activity file with runs, laps and the watch model couldn\'t be downloaded. Try again in a minute.</string>
-    <string name="act_fit_failed">The activity file with runs, laps and the watch model couldn\'t be downloaded from Garmin.</string>
-    <string name="act_fit_no_file">Garmin has no file from the watch for this activity, so runs, laps and the watch model aren\'t shown.</string>
-    <string name="act_fit_unreadable">Saltboard couldn\'t read the file from the watch for this activity, so runs, laps and the watch model aren\'t shown.</string>
+    <string name="act_fit_offline">You\'re offline. Waves, runs, laps and the watch model come from the activity file, which Saltboard downloads from Garmin once. It tries again when you\'re back.</string>
+    <string name="act_fit_rate_limited">Garmin is busy right now, so the activity file with waves, runs, laps and the watch model couldn\'t be downloaded. Try again in a minute.</string>
+    <string name="act_fit_failed">The activity file with waves, runs, laps and the watch model couldn\'t be downloaded from Garmin.</string>
+    <string name="act_fit_no_file">Garmin has no file from the watch for this activity, so waves, runs, laps and the watch model aren\'t shown.</string>
+    <string name="act_fit_unreadable">Saltboard couldn\'t read the file from the watch for this activity, so waves, runs, laps and the watch model aren\'t shown.</string>
     <string name="act_loading_map">Loading map</string>
     <string name="act_loading_heart_rate_chart">Loading heart rate chart</string>
     <string name="act_loading_speed_chart">Loading speed chart</string>

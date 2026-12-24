@@ -5,12 +5,9 @@
      Portugal says differently from the Brazilian base in values-pt/strings_activity_extras.xml, which Android shows for every
      other string. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
 <resources>
-    <string name="settings_surf_art_hint">Cenas de desporto, arte nos cartões e comparações divertidas</string>
+    <string name="settings_surf_art_hint">Cenas de desporto e comparações divertidas</string>
     <string name="act_sweat_info_text">A perda de suor é a estimativa da Garmin do líquido que perdeu nesta atividade. A Garmin não publica como é calculada, por isso use-a só como referência aproximada. Não é uma recomendação de quanto beber.</string>
     <string name="act_splits_computed">Calculado pelo GPS (nenhuma volta registada)</string>
-    <string name="act_laps_tap_lap">toque numa volta para a destacar</string>
-    <string name="act_laps_tap_split">toque numa parcial para a destacar</string>
-    <string name="act_laps_tap_interval">toque num intervalo para ver os comprimentos</string>
     <string name="act_laps_grey_note">Cinzento = aquecimento, recuperação, arrefecimento</string>
     <string name="act_laps_rest_note">Cinzento = descanso</string>
     <string name="act_lap_length">Comprimento %1$d</string>
@@ -22,11 +19,11 @@
     <string name="act_whole_hike">Percurso pedestre inteiro</string>
     <string name="act_whole_ride">Percurso de bicicleta inteiro</string>
     <string name="act_scope_announce_whole">%1$s, %2$s. A mostrar todas as estatísticas.</string>
-    <string name="act_fit_offline">Está sem ligação. As corridas, as voltas e o modelo do relógio vêm do ficheiro da atividade, que o Saltboard transfere da Garmin uma vez. Volta a tentar quando a ligação voltar.</string>
-    <string name="act_fit_rate_limited">A Garmin está ocupada agora, por isso não foi possível transferir o ficheiro da atividade com as corridas, as voltas e o modelo do relógio. Tente novamente dentro de um minuto.</string>
-    <string name="act_fit_failed">Não foi possível transferir da Garmin o ficheiro da atividade com as corridas, as voltas e o modelo do relógio.</string>
-    <string name="act_fit_no_file">A Garmin não tem um ficheiro do relógio para esta atividade, por isso as corridas, as voltas e o modelo do relógio não aparecem.</string>
-    <string name="act_fit_unreadable">O Saltboard não conseguiu ler o ficheiro do relógio desta atividade, por isso as corridas, as voltas e o modelo do relógio não aparecem.</string>
+    <string name="act_fit_offline">Está sem ligação. As ondas, as descidas, as voltas e o modelo do relógio vêm do ficheiro da atividade, que o Saltboard transfere da Garmin uma vez. Volta a tentar quando a ligação voltar.</string>
+    <string name="act_fit_rate_limited">A Garmin está ocupada agora, por isso não foi possível transferir o ficheiro da atividade com as ondas, as descidas, as voltas e o modelo do relógio. Tente novamente dentro de um minuto.</string>
+    <string name="act_fit_failed">Não foi possível transferir da Garmin o ficheiro da atividade com as ondas, as descidas, as voltas e o modelo do relógio.</string>
+    <string name="act_fit_no_file">A Garmin não tem um ficheiro do relógio para esta atividade, por isso as ondas, as descidas, as voltas e o modelo do relógio não aparecem.</string>
+    <string name="act_fit_unreadable">O Saltboard não conseguiu ler o ficheiro do relógio desta atividade, por isso as ondas, as descidas, as voltas e o modelo do relógio não aparecem.</string>
     <string name="act_loading_map">A carregar o mapa</string>
     <string name="act_loading_heart_rate_chart">A carregar o gráfico de frequência cardíaca</string>
     <string name="act_loading_speed_chart">A carregar o gráfico de velocidade</string>

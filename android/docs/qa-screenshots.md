@@ -123,13 +123,24 @@ synthetic FIT files' tracks are made up), and activity ids are small made-up num
 | `one-sport` | Typical data of somebody who only wakesurfs: a list in one colour |
 | `past-sports` | The last time in the gym was five months ago and the last ride 16 months ago: on `activities` both wait under "More sports", on `me` they stand under "Not recently" |
 | `unusual-activities` | The newest activity has no name and no number, the one before took 25 seconds, the one before that 26 hours and has a long name |
+| `pool-swim` | The newest activity is a swim in a 25 m pool with intervals |
+| `open-water-swim` | The newest activity is a swim in open water with laps and a track |
+| `road-ride` | The newest activity is a ride with two laps and time in heart rate zones |
+| `hike-with-splits` | The newest activity is a hike without laps, so the app counts splits |
+| `strength-workout` | The newest activity is a strength workout: no distance, no track |
+| `skiing-day` | The newest activity is a sport the app has no group for |
+| `short-activity` | The newest activity took 25 seconds |
+| `long-activity` | The newest activity is a walk of 26 hours with a long name |
+| `no-heart-rate` | The newest activity is a ride without a heart rate, and Garmin has no file of it |
+| `bare-activity` | The newest activity has no name and no number |
+| `file-not-saved` | The newest activity is a wakesurf session whose FIT file is not on the phone: it is still loading, and with `offline` it fails |
 
 The FIT files are the synthetic ones of `fixtures/fit/make_synthetic_fit.py`.
 
-**A selected lap.** `activity-detail-lap-<n>` opens the activity detail as `activity-detail` does, then taps the scope
-stepper's "next" button `n` times, as a finger would (`QaLapSelector`), so lap `n` (the `n`-th split, interval or
-wakesurf run where the activity has those instead) is selected before the capture: the map, stats, charts and notes
-follow it. An activity with fewer entries fails the run with a message. With `walk-with-indoor-laps`, lap 2 shows a lap
+**A selected lap.** `activity-detail-lap-<n>` opens the activity detail as `activity-detail` does, then scrolls
+the row of chips to the chip of lap `n` and taps it, as a finger would (`QaLapSelector`), so lap `n` (the `n`-th split,
+interval or wave where the activity has those instead) is selected before the capture: the strong card, the map, the
+charts and the notes follow it. An activity with fewer entries fails the run with a message. With `walk-with-indoor-laps`, lap 2 shows a lap
 without GPS (no lap segment, the route dimmed, "No GPS for this lap") and lap 3 a lap with only a few drifting fixes.
 
 **Joined sessions.** With `two-wakesurf-sessions` or `three-wakesurf-sessions`, `activities` shows the offer to join
@@ -221,7 +232,11 @@ what a phone shows. Positions, separated by commas or spaces, at most 10:
   `on-foot`, `effort` (intensity and activity time), `compared`, `sports`, `sleep`, `heart` (resting HR and HRV), `energy`
   (Body Battery and stress), `weight` (a period with a weigh-in), `disclaimer`. A card
   that is not on the screen in the chosen data set and state (for example `weight` with `show_weight=off`) fails the
-  run; screens without card keys (Settings, an activity detail) take `end` or an offset.
+  run; screens without card keys (Settings) take `end` or an offset.
+- on `activity-detail`, also with a lap: `numbers` (the strong card), `chips`, `map`, `charts`, `zones`, `laps` (laps,
+  splits, intervals or waves) and `more` (every other number); on `joined-session`: `numbers`, `chips` (Whole / Part 1 /
+  Part 2), `map`, `charts`, `parts` (the table) and `break`. The chips stay under the top bar, so a part further down
+  stands below them.
 
 The list scrolled is the vertical one that covers most of the window (the page shown, not its neighbours). An image
 at a position other than the top adds `_at-<position>` to its name (below).

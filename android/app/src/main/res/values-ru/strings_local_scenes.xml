@@ -7,7 +7,7 @@
     <string name="surf_mode">Режим сёрфинга</string>
     <string name="share_surf_mode_hint_off">Сцена соответствует месту занятия: %1$s. Включите, чтобы получить тропическую сёрф-сцену сейчас и для следующих публикаций.</string>
     <string name="share_surf_mode_hint_on">Тропическая сёрф-сцена, где бы вы ни были. Также для следующих публикаций.</string>
-    <string name="settings_surf_mode_hint">Всегда тропические сёрф-сцены на изображениях и в иллюстрациях занятий. Выключено: сцена соответствует месту старта, определяется на этом телефоне.</string>
+    <string name="settings_surf_mode_hint">Всегда тропические сёрф-сцены на изображениях. Выключено: сцена соответствует месту старта, определяется на этом телефоне.</string>
     <string name="scene_setting_tropical">тропическое побережье</string>
     <string name="scene_setting_coast">прохладное побережье</string>
     <string name="scene_setting_countryside">сельская местность</string>

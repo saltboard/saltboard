@@ -7,12 +7,9 @@ package io.github.saltboard.core.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -28,7 +25,6 @@ import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
@@ -36,14 +32,12 @@ import androidx.compose.material3.MenuGroupShapes
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.Typography
-import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.material3.toPath
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -277,8 +271,8 @@ fun saltboardShape(shape: SaltboardShape): Shape = when (shape) {
  *   design.md 10.2) instead of [icon].
  * @param icon the type's Material icon (`activityTypeIcon` where the type is known), else the
  *   group's.
- * @param card the sport's own card under the glyph (`SaltboardTopicColors.of`): the shape is then
- *   filled with the activity color and the icon has the card's color.
+ * @param card the sport's own card under the glyph (`SaltboardTopicColors.of`, `heroOf`): the shape
+ *   is then filled with [fill] and the icon has the card's color.
  */
 @Composable
 fun ActivityGlyph(
@@ -290,6 +284,7 @@ fun ActivityGlyph(
     motif: SportMotif? = null,
     icon: ImageVector = group.icon(),
     card: CardTone? = null,
+    fill: Color = SaltboardTheme.colors.forActivity(group),
 ) {
     val sport = SaltboardTheme.colors.forActivity(group)
     val color = card?.container ?: sport
@@ -308,7 +303,7 @@ fun ActivityGlyph(
                 shape = MorphShape(morph, morphProgress)
                 clip = true
             }
-            .background(if (card != null) sport else sport.copy(alpha = 0.16f)),
+            .background(if (card != null) fill else sport.copy(alpha = 0.16f)),
         contentAlignment = Alignment.Center,
     ) {
         if (motif !=

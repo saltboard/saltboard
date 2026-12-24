@@ -31,8 +31,6 @@
     <string name="share_saved">Disimpan ke Galeri</string>
     <string name="share_failed">Tidak dapat membuat gambar</string>
     <string name="share_chooser_title">Bagikan gambar aktivitas</string>
-    <string name="share_metric_time">Waktu</string>
-    <string name="share_metric_pace_100">Pace</string>
     <string name="share_metric_waves">Ombak</string>
     <string name="share_metric_longest_wave">Ombak terpanjang</string>
     <string name="share_metric_on_the_water">Di atas air</string>

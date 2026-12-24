@@ -5,7 +5,7 @@
      Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
 <resources>
     <string name="settings_surf_art">Ilustraciones</string>
-    <string name="settings_surf_art_hint">Escenas deportivas, arte en las tarjetas y comparaciones divertidas</string>
+    <string name="settings_surf_art_hint">Escenas deportivas y comparaciones divertidas</string>
 
     <string name="act_sweat_loss">Pérdida de sudor</string>
     <string name="act_sweat_garmin_estimate">Estimación de Garmin</string>
@@ -35,9 +35,6 @@
     <string name="act_splits_computed">Calculado con el GPS (sin vueltas registradas)</string>
     <string name="act_laps_workout">Pasos del entrenamiento del reloj</string>
     <string name="act_laps_pool">Piscina de %1$s</string>
-    <string name="act_laps_tap_lap">toca una vuelta para destacarla</string>
-    <string name="act_laps_tap_split">toca un parcial para destacarlo</string>
-    <string name="act_laps_tap_interval">toca un intervalo para ver sus largos</string>
     <string name="act_laps_faster">más rápido</string>
     <string name="act_laps_slower">más lento</string>
     <string name="act_laps_elevation_note">Sombreado = perfil de altitud</string>
@@ -50,6 +47,7 @@
     <string name="act_col_step">Paso</string>
     <string name="act_col_pace_km">Ritmo /km</string>
     <string name="act_col_pace_per_meters">Ritmo /%1$s m</string>
+    <string name="act_col_pace_per_yards">Ritmo /%1$s yd</string>
     <string name="act_col_split_per_meters">Parcial /%1$s m</string>
     <string name="act_col_pace">Ritmo</string>
     <string name="act_col_vs_avg">vs. media</string>
@@ -77,20 +75,19 @@
     <string name="act_lap_hr_spoken">frecuencia cardiaca %1$s</string>
     <string name="act_lap_power_spoken">potencia media %1$s</string>
     <string name="act_lap_climb_spoken">ascenso %1$s, descenso %2$s</string>
-    <string name="act_lap_show_on_map">Mostrar en el mapa</string>
     <string name="act_lap_show_whole">Mostrar la actividad completa</string>
     <string name="act_laps_chart_description">%1$s en comparación con la media de %2$s.</string>
     <string name="act_laps_chart_fastest">Más rápido: %1$s %2$d, %3$s, %4$s.</string>
     <string name="act_laps_chart_slowest">Más lento: %1$s %2$d, %3$s.</string>
     <string name="act_stat_lap_calories">Calorías · total de la vuelta</string>
-    <string name="act_scope_next">Siguiente: %1$s</string>
-    <string name="act_scope_previous">Anterior: %1$s</string>
 
-    <string name="act_noun_run">pasada</string>
+    <string name="act_noun_wave">ola</string>
+    <string name="act_noun_run">bajada</string>
     <string name="act_noun_lap">vuelta</string>
     <string name="act_noun_split">parcial</string>
     <string name="act_noun_interval">intervalo</string>
-    <string name="act_noun_run_title">Pasada</string>
+    <string name="act_noun_wave_title">Ola</string>
+    <string name="act_noun_run_title">Bajada</string>
     <string name="act_noun_lap_title">Vuelta</string>
     <string name="act_noun_split_title">Parcial</string>
     <string name="act_noun_interval_title">Intervalo</string>
@@ -100,7 +97,8 @@
     <string name="act_map_of_lap">Mapa de la vuelta %1$d</string>
     <string name="act_map_of_split">Mapa del parcial %1$d</string>
     <string name="act_map_of_interval">Mapa del intervalo %1$d</string>
-    <string name="act_map_no_route_run">Sin ruta en el mapa para la pasada %1$d</string>
+    <string name="act_map_no_route_wave">Sin ruta en el mapa para la ola %1$d</string>
+    <string name="act_map_no_route_run">Sin ruta en el mapa para la bajada %1$d</string>
     <string name="act_map_no_route_lap">Sin ruta en el mapa para la vuelta %1$d</string>
     <string name="act_map_no_route_split">Sin ruta en el mapa para el parcial %1$d</string>
     <string name="act_map_no_route_interval">Sin ruta en el mapa para el intervalo %1$d</string>
@@ -118,10 +116,15 @@
     <string name="act_whole_ride">Salida completa</string>
     <string name="act_whole_swim">Nado completo</string>
     <string name="act_whole_activity">Actividad completa</string>
+    <plurals name="act_count_waves">
+        <item quantity="one">%1$d ola</item>
+        <item quantity="many">%1$d de olas</item>
+        <item quantity="other">%1$d olas</item>
+    </plurals>
     <plurals name="act_count_runs">
-        <item quantity="one">%1$d pasada</item>
-        <item quantity="many">%1$d de pasadas</item>
-        <item quantity="other">%1$d pasadas</item>
+        <item quantity="one">%1$d bajada</item>
+        <item quantity="many">%1$d de bajadas</item>
+        <item quantity="other">%1$d bajadas</item>
     </plurals>
     <plurals name="act_count_laps">
         <item quantity="one">%1$d vuelta</item>
@@ -144,14 +147,14 @@
     <string name="act_scope_announce_entry">%1$s %2$d de %3$d%4$s. Los datos muestran solo esta selección (%5$s).%6$s</string>
     <string name="act_scope_announce_whole">%1$s, %2$s. Los datos muestran todo.</string>
 
-    <string name="act_fit_title_runs">No se cargaron las pasadas</string>
+    <string name="act_fit_title_waves">No se cargaron las olas</string>
     <string name="act_fit_title_laps">No se cargaron las vueltas</string>
     <string name="act_fit_title_details">No se cargaron algunos detalles</string>
-    <string name="act_fit_offline">No tienes conexión. Las pasadas, las vueltas y el modelo del reloj salen del archivo de la actividad, que Saltboard descarga de Garmin una sola vez. Lo volverá a intentar cuando vuelvas a tener conexión.</string>
-    <string name="act_fit_rate_limited">Garmin está ocupado ahora, así que no se pudo descargar el archivo de la actividad con las pasadas, las vueltas y el modelo del reloj. Inténtalo de nuevo en un minuto.</string>
-    <string name="act_fit_failed">No se pudo descargar de Garmin el archivo de la actividad con las pasadas, las vueltas y el modelo del reloj.</string>
-    <string name="act_fit_no_file">Garmin no tiene un archivo del reloj para esta actividad, así que no se muestran las pasadas, las vueltas ni el modelo del reloj.</string>
-    <string name="act_fit_unreadable">Saltboard no pudo leer el archivo del reloj de esta actividad, así que no se muestran las pasadas, las vueltas ni el modelo del reloj.</string>
+    <string name="act_fit_offline">No tienes conexión. Las olas, las bajadas, las vueltas y el modelo del reloj salen del archivo de la actividad, que Saltboard descarga de Garmin una sola vez. Lo volverá a intentar cuando vuelvas a tener conexión.</string>
+    <string name="act_fit_rate_limited">Garmin está ocupado ahora, así que no se pudo descargar el archivo de la actividad con las olas, las bajadas, las vueltas y el modelo del reloj. Inténtalo de nuevo en un minuto.</string>
+    <string name="act_fit_failed">No se pudo descargar de Garmin el archivo de la actividad con las olas, las bajadas, las vueltas y el modelo del reloj.</string>
+    <string name="act_fit_no_file">Garmin no tiene un archivo del reloj para esta actividad, así que no se muestran las olas, las bajadas, las vueltas ni el modelo del reloj.</string>
+    <string name="act_fit_unreadable">Saltboard no pudo leer el archivo del reloj de esta actividad, así que no se muestran las olas, las bajadas, las vueltas ni el modelo del reloj.</string>
     <string name="act_loading_map">Cargando el mapa</string>
     <string name="act_loading_heart_rate_chart">Cargando el gráfico de frecuencia cardiaca</string>
     <string name="act_loading_speed_chart">Cargando el gráfico de velocidad</string>

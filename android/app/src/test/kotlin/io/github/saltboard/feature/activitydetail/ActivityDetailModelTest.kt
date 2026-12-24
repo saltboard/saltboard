@@ -172,21 +172,11 @@ class ActivityDetailModelTest {
             activeSeconds = 534.0,
             maxSpeed = 6.271,
         )
-        val ui = requireNotNull(buildRunsUi(runs, sessionSeconds = 850.0))
-        assertEquals(
-            listOf(
-                R.string.act_stat_total_runs to "5",
-                R.string.act_stat_longest_run to "863",
-                R.string.act_stat_max_speed to "22.6",
-                R.string.act_stat_active_time to "8:54",
-                R.string.act_stat_session_time to "14:10",
-            ),
-            ui.summary.map { it.label to it.value.number },
-        )
+        val ui = requireNotNull(buildRunsUi(runs))
         assertEquals(listOf(5), ui.rows.filter { it.isLongest }.map { it.number })
         assertEquals(listOf(5), ui.mapRuns.filter { it.highlight }.map { it.number })
         assertEquals("3:01", Format.clock(ui.rows.last().durationSeconds))
-        assertNull(buildRunsUi(ActivityRuns(), 850.0))
+        assertNull(buildRunsUi(ActivityRuns()))
     }
 
     @Test
@@ -295,12 +285,12 @@ class ActivityDetailModelTest {
         val pending = DetailsLayout.of(gps, pending = true, failed = false)
         assertTrue(pending.mapPending)
         assertFalse(pending.mapFailed)
-        assertTrue(pending.hasHeader)
+        assertTrue(pending.hasMap)
         val failed = DetailsLayout.of(gps, pending = false, failed = true)
         assertTrue(failed.mapFailed)
-        assertTrue(failed.hasHeader)
+        assertTrue(failed.hasMap)
         // Loaded without a track: no header.
-        assertFalse(DetailsLayout.of(gps, pending = false, failed = false).hasHeader)
+        assertFalse(DetailsLayout.of(gps, pending = false, failed = false).hasMap)
 
         val noGps = buildActivityDetailUi(
             io.github.saltboard.data.model.Activity(
@@ -310,7 +300,7 @@ class ActivityDetailModelTest {
             null,
             null,
         )
-        assertFalse(DetailsLayout.of(noGps, pending = true, failed = false).hasHeader)
+        assertFalse(DetailsLayout.of(noGps, pending = true, failed = false).hasMap)
     }
 
     @Test
@@ -326,7 +316,7 @@ class ActivityDetailModelTest {
         // The details are in without a track (Garmin's 404): the FIT file may still bring it.
         val waiting = DetailsLayout.of(gps, pending = false, failed = false, trackPending = true)
         assertTrue(waiting.mapPending)
-        assertTrue(waiting.hasHeader)
+        assertTrue(waiting.hasMap)
         // A details failure shows its own failed map, not a placeholder.
         val failed = DetailsLayout.of(gps, pending = false, failed = true, trackPending = true)
         assertFalse(failed.mapPending)

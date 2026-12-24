@@ -40,14 +40,14 @@ fun metricUnit(metric: SessionMetric): String = when (metric.kind) {
 val SessionMetricKind.label: Int
     get() = when (this) {
         SessionMetricKind.Distance -> R.string.act_stat_distance
-        SessionMetricKind.Duration -> R.string.share_metric_time
+        SessionMetricKind.Duration -> R.string.act_stat_duration
         SessionMetricKind.AvgPace -> R.string.act_stat_avg_pace
         SessionMetricKind.AvgSpeed -> R.string.act_stat_avg_speed
         SessionMetricKind.AvgHr -> R.string.act_stat_avg_hr
         SessionMetricKind.MaxHr -> R.string.act_stat_max_hr
         SessionMetricKind.ElevGain -> R.string.act_stat_elevation_gain
         SessionMetricKind.Calories -> R.string.act_stat_calories
-        SessionMetricKind.Pace100 -> R.string.share_metric_pace_100
+        SessionMetricKind.Pace100 -> R.string.act_stat_avg_pace
         SessionMetricKind.Pace500 -> R.string.act_stat_avg_split
         SessionMetricKind.Intervals -> R.string.act_intervals_title
         SessionMetricKind.Waves -> R.string.share_metric_waves
@@ -56,8 +56,13 @@ val SessionMetricKind.label: Int
         SessionMetricKind.OnTheWater -> R.string.share_metric_on_the_water
     }
 
-@Composable
-fun metricLabel(kind: SessionMetricKind): String = stringResource(kind.label)
+/**
+ * [label] in a session with [waves] or without: with them the top speed is the best one on a wave
+ * and says so, as Garmin's "Max speed" of the whole recording is often the boat's.
+ */
+@StringRes
+fun SessionMetricKind.labelWith(waves: Boolean): Int =
+    if (waves && this == SessionMetricKind.MaxSpeed) R.string.joined_fastest_wave else label
 
 /**
  * [metric] for screen readers, units in words: "22.4 kilometers per hour", "44 minutes 5 seconds",

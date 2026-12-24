@@ -23,9 +23,11 @@ enum class SessionSport {
 
                 "swim" in k -> PoolSwim
 
-                "wake" in k || "surf" in k || "kite" in k || "paddl" in k || "sail" in k ||
-                    "water" in k ||
-                    "foil" in k -> WaterSport
+                // On the water or a machine, rowers read distance, time and split.
+                isRowing(k) -> Other
+
+                ActivityGroup.fromTypeKey(k) == ActivityGroup.WaterSports || "water" in k ->
+                    WaterSport
 
                 "run" in k -> Run
 

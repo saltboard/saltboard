@@ -10,7 +10,7 @@ import os
 import scenes
 import settings
 from out import kt_scene, path_d
-from art import PAL, check_bottom_row
+from art import check_bottom_row
 # SPDX header of the generated file (REUSE, CONTRIBUTING.md "Licence headers"). The year is the year the
 # file was first generated: it stays on every regeneration, never the current year or a range.
 # REUSE-IgnoreStart
@@ -23,10 +23,6 @@ SPDX_HEADER = (
 NAMES = {'wakesurf':'Wakesurf','wakeboard':'Wakeboard','surf':'Surf','kitesurf':'Kitesurf','windsurf':'Windsurf',
  'wingfoil':'Wingfoil','foil':'Foil','sup':'Sup','waterski':'Waterski','run':'Run','trail':'Trail','walk':'Walk','hike':'Hike',
  'pool':'PoolSwim','open_water':'OpenWater','bike':'Bike','strength':'Strength','cardio':'Cardio'}
-# Header card ink and scrim (docs/ux-art.md §6.3; contrast measured in SportHeaderTest).
-SCRIM = {'light': '#032A40', 'dark': '#021426'}
-INK = '#FFFFFF'
-INK_SECONDARY = '#DCE8EE'
 parts=[]; mx=0; total=0; boxes=[]
 for k,fn in NAMES.items():
     sc=scenes.SCENES[k]()
@@ -72,23 +68,7 @@ internal fun sportSubjectBox(motif: SportMotif): SceneBox = when (motif) {
     else -> checkNotNull(familySubjectBox(motif)) { "No scene for $motif" }
 }
 
-/** Header card (docs/ux-art.md §6.3): the scenes' nearest wave band (`w4`), continued under the text. */
-internal const val SCENE_SEA_LIGHT = 0x%s
-
-internal const val SCENE_SEA_DARK = 0x%s
-
-/** Sea-ink scrim over the header card's text area (opacity ramp in SportHeader.kt). */
-internal const val SCENE_SCRIM_LIGHT = 0x%s
-
-internal const val SCENE_SCRIM_DARK = 0x%s
-
-/** Fixed ink on the header card's dark sea, in both themes: the title, then the date and attribution. */
-internal const val SCENE_INK = 0x%s
-
-internal const val SCENE_INK_SECONDARY = 0x%s
-
-''' % ((when, '\n'.join(boxes)) + tuple('FF' + c.lstrip('#').upper() for c in (
-    PAL['light']['w4'], PAL['dark']['w4'], SCRIM['light'], SCRIM['dark'], INK, INK_SECONDARY)))
+''' % (when, '\n'.join(boxes))
 body=hdr+'\n'.join(parts)
 body=body.replace("S(0x","S(0x")
 import re

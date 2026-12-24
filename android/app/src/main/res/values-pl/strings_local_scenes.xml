@@ -8,7 +8,7 @@
     <!-- %1$s = where the scene is set (nominative, after a colon) -->
     <string name="share_surf_mode_hint_off">Scena pasuje do miejsca aktywności: %1$s. Włącz, aby mieć tropikalną scenę surfingową, teraz i przy kolejnych udostępnieniach.</string>
     <string name="share_surf_mode_hint_on">Tropikalna scena surfingowa, gdziekolwiek była aktywność. Także przy kolejnych udostępnieniach.</string>
-    <string name="settings_surf_mode_hint">Zawsze tropikalne sceny surfingowe na udostępnianych obrazach i grafikach aktywności. Wyłączone: scena pasuje do miejsca startu aktywności, wyznaczanego na tym telefonie.</string>
+    <string name="settings_surf_mode_hint">Zawsze tropikalne sceny surfingowe na udostępnianych obrazach. Wyłączone: scena pasuje do miejsca startu aktywności, wyznaczanego na tym telefonie.</string>
     <string name="scene_setting_tropical">tropikalne wybrzeże</string>
     <string name="scene_setting_coast">chłodne wybrzeże</string>
     <string name="scene_setting_countryside">wieś</string>

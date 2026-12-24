@@ -254,7 +254,7 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   whole-screen state.
 - **Errors.** Everything is a `GarminException` (sealed). Each part captures its own failure (`Part.Failed`),
   so one failing endpoint never blanks or freezes the other cards ("Per-card loading").
-  UI messages: `GarminException.messageRes()` (strings.xml). The FIT file of an activity (runs, laps, watch
+  UI messages: `GarminException.messageRes()` (strings.xml). The FIT file of an activity (waves, laps, watch
   model) is never silently missing: `FitExtrasState` + `FitNotice` (`feature/activitydetail/FitExtras.kt`)
   show a hint card with Retry for offline / 429 / other download failures and a quiet note when Garmin has no
   file (404, 204) or it cannot be read. The activity details (track and series) load on their own after the
@@ -451,7 +451,7 @@ Planned structural changes are tracked as GitHub issues.
 ## 9. Feature notes
 
 - **Shared UI** (`core/ui/components/Components.kt`): `SaltboardCard` (`surfaceContainerLow`), `SkeletonCards`,
-  `ListSkeleton`, `SaltboardStateView`/`FullScreenState` (icon + text + button), `HrvStatus`, `ChangeIndicator`,
+  `ListSkeleton`, `SaltboardStateView` (icon + text + button), `HrvStatus`, `ChangeIndicator`,
   `numberWithUnit`/`durationText` (unit sized relative to the number) and `AutoSizeNumber` (hero numbers never clip).
   Units live in one `unit_*` string set.
 - **Errors:** `GarminException.Unexpected` wraps everything that is not a Garmin error (Keystore, disk);
@@ -484,6 +484,12 @@ Planned structural changes are tracked as GitHub issues.
   VO2max are read from the cache alone, newest block first up to the first that is missing. The activity index is only
   read (`MePast`), never synced; `pastSports` adds the cached lists of the days since it was read. `AllMetricsViewModel` peeks the same requests in the cache and asks Garmin nothing.
   What each opening costs: §10.1.
+- **Activity detail** (`feature/activitydetail`): `ActivityDetailViewModel` loads the summary, the details and the FIT
+  file each on its own. `buildActivityDetailUi` (pure) makes the whole model, with the numbers, the chips, the charts and the
+  tables of every lap or wave, on the compute dispatcher before it is published, so choosing a lap only picks a part of
+  it. For a pool swim and a water sport the parsed FIT file on the phone is read before the first draw, as the unit of
+  the pool and the waves decide what the strong card says. The page (`core/ui/session/SessionPage`) is shared with the
+  joined view.
 - **Share** (`feature/share`): `ShareViewModel` loads the opened activity and, each on its own, the sessions it is joined
   with (`loadSession`: summary, details, FIT file; `ActivityRunsStore` locks per activity, so a slow download holds up
   only its own part) and rebuilds the image on each arrival (`buildShareContent`, `joinedShareContent`, both pure over
@@ -558,7 +564,7 @@ Planned structural changes are tracked as GitHub issues.
   The download and its unzipped `.fit` entry are read within `FitLimits` (32 MiB of FIT content, 16 zip entries,
   no entry name that leaves its folder); a file over a limit is shown as unreadable.
   One parse yields:
-  - **Runs** (`FitRuns`): Garmin's wakesurf "runs" are FIT `split` messages (`split_type` surf_active 11, also
+  - **Runs** (`FitRuns`), which the app calls waves for a water sport: Garmin's wakesurf "runs" are FIT `split` messages (`split_type` surf_active 11, also
     windsurf_active 23, ski_run_split 30) plus a `split_summary`; the Personal API JSON lacks them.
   - **Laps and streams** (`FitLaps`, `FitStreams`): timer pauses from `event`, 1 s speed spikes removed by a
     Hampel filter, resampled to ≤ 500 points and smoothed (`docs/ux-activity-extras.md` §2, §5).

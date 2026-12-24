@@ -9,12 +9,15 @@ import io.github.saltboard.core.metric.ActivityTotals
 import io.github.saltboard.core.metric.HotSeason
 import io.github.saltboard.core.metric.LengthPace
 import io.github.saltboard.core.metric.PaceLength
+import io.github.saltboard.core.metric.SessionNumbers
+import io.github.saltboard.core.metric.isOpenWater
 import io.github.saltboard.core.metric.isRowing
+import io.github.saltboard.core.metric.sessionNumbers
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.Measure
-import io.github.saltboard.core.ui.art.SceneClassifier
-import io.github.saltboard.core.ui.art.SceneSetting
-import io.github.saltboard.core.ui.art.SportMotif
+import io.github.saltboard.core.ui.session.SessionMetrics
+import io.github.saltboard.core.ui.session.activityMetrics
+import io.github.saltboard.core.ui.swimDistance
 import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.fit.GarminProductNames
@@ -54,6 +57,12 @@ data class ActivityDetailUi(
     val track: List<GeoPoint>,
     val sessions: SessionCount?,
     val runs: RunsUi?,
+    /**
+     * The numbers of the strong card, chosen and written as on the share image ([activityMetrics]),
+     * and the [numbers] behind them, for TalkBack.
+     */
+    val metrics: SessionMetrics,
+    val numbers: SessionNumbers,
     /** Valid total/active/resting split for the full-width Calories tile; null = plain tile in [stats] or none. */
     val calories: CaloriesBreakdown?,
     val heartRate: ChartSeries?,
@@ -78,17 +87,15 @@ data class ActivityDetailUi(
     val elevationUnreliable: Boolean = false,
     /** Units of every value above (docs/ux-units.md); the screen's sweat tile uses them too. */
     val units: UnitSystem = UnitSystem.Metric,
-    /** Where the scene art is set (docs/ux-art.md §7), worked out on the phone. */
-    val sceneSetting: SceneSetting = SceneSetting.Tropical,
     /**
      * Pace/speed, elevation, heart-rate and cadence charts and the time in heart-rate zones from
      * the FIT file, per scope (docs/ux-activity-extras.md 5); null when there are none.
      */
     val charts: ScopedCharts? = null,
     /**
-     * The summary has a start position, so the details should bring a GPS track: the map header
-     * keeps its place while they load. Rarely wrong: a track without a start position adds the
-     * header late, a start position without a track removes it.
+     * The summary has a start position, so the details should bring a GPS track: the map keeps its
+     * place while they load. Rarely wrong: a track without a start position adds the map late, a
+     * start position without a track removes it.
      */
     val expectsTrack: Boolean = false,
     /** The summary has an average heart rate, so the details should bring the heart-rate series. */
@@ -101,11 +108,11 @@ data class ActivityDetailUi(
     /** What the whole activity is called: a session with runs (wakesurf), else by its sport. */
     val whole: WholeNoun get() = if (runs != null) WholeNoun.Session else WholeNoun.of(typeKey)
 
-    /** The scope bar: runs win over laps; null with fewer than 2 entries. */
+    /** The chips: waves win over laps; null with fewer than 2 entries. */
     val scopeSet: ScopeSet?
         get() {
             runs?.let { r ->
-                return ScopeSet(ScopeNoun.Run, whole, r.scopes).takeIf {
+                return ScopeSet(r.noun, whole, r.scopes).takeIf {
                     it.count >
                         1
                 }
@@ -169,7 +176,11 @@ object ActivityFormat {
     /** A [Measure] as a stats tile value. */
     private fun Measure.stat(): StatValue = StatValue(number, unit.symbol)
 
-    /** Meters -> whole m or yd by [unit], in both unit systems (swims, rowing laps). */
+    /** A swim's distance or a lap's of it, two decimals where it is in miles ([swimDistance]). */
+    fun swim(meters: Double?, unit: LengthUnit, openWater: Boolean): StatValue? =
+        meters?.takeIf { it > 0.0 }?.let { swimDistance(it, unit, openWater, digits = 2).stat() }
+
+    /** Meters -> whole m or yd by [unit], in both unit systems (rowing laps). */
     fun length(meters: Double?, unit: LengthUnit): StatValue? =
         meters?.takeIf { it > 0.0 }?.let { Format.lengthMeasure(it, unit).stat() }
 
@@ -271,7 +282,7 @@ fun buildActivityDetailUi(
     } else {
         null
     }
-    val openWater = activity.typeKey.lowercase().contains("open_water")
+    val openWater = isOpenWater(activity.typeKey)
     val elevationUnreliable = summary.elevationUnreliable || runs?.altitudeUnreliable == true
     val stats = withSplitTile(
         statsFor(
@@ -280,7 +291,7 @@ fun buildActivityDetailUi(
             openWater,
             elevationUnreliable,
             units,
-            ActivityRuns.swimUnit(activity.typeKey, runs),
+            ActivityRuns.swimUnit(activity.typeKey, runs, units),
         ),
         if (isRowing(activity.typeKey)) {
             ActivityFormat.pacePerLength(movingSpeedOf(summary), PaceLength.Rowing500m)
@@ -313,12 +324,13 @@ fun buildActivityDetailUi(
         sessions = if (kind == DetailKind.Wakesurf) sessions else null,
         runs = buildRunsUi(
             runs,
-            summary.duration,
             details,
             water,
             utcOffsetSeconds(summary),
             units,
         ),
+        metrics = activityMetrics(activity, runs, units),
+        numbers = sessionNumbers(activity, runs),
         calories = calories?.takeIf { it.hasParts },
         heartRate = hr,
         speed = speed,
@@ -335,7 +347,6 @@ fun buildActivityDetailUi(
         laps = lapsUi,
         elevationUnreliable = elevationUnreliable &&
             stats.any { it.label == R.string.act_stat_elevation_gain },
-        sceneSetting = activitySceneSetting(activity.typeKey, summary, track),
         charts = ActivityCharts.build(
             typeKey = activity.typeKey,
             streams = runs?.streams,
@@ -348,26 +359,5 @@ fun buildActivityDetailUi(
         expectsTrack = summary.startLatitude != null && summary.startLongitude != null,
         expectsHeartRate = (summary.averageHR ?: 0.0) > 0.0,
         expectsSpeed = speedChart && (summary.averageSpeed ?: 0.0) > 0.0,
-    )
-}
-
-/**
- * The local scene setting of an activity (docs/ux-art.md §7.2): its start point (or the
- * [track]'s first point), start date and lowest believable elevation, classified on the phone.
- */
-internal fun activitySceneSetting(
-    typeKey: String,
-    summary: ActivitySummary,
-    track: List<GeoPoint>,
-): SceneSetting {
-    val first = track.firstOrNull { it.lat != null && it.lon != null && it.valid != false }
-    val lat = summary.startLatitude ?: first?.lat
-    val lon = summary.startLongitude ?: first?.lon
-    return SceneClassifier.classify(
-        lat = lat,
-        lon = if (lat == null) null else lon,
-        date = summary.startLocalDateTime?.toLocalDate(),
-        elevationM = summary.minElevation?.takeIf { !summary.elevationUnreliable },
-        motif = SportMotif.fromTypeKey(typeKey),
     )
 }

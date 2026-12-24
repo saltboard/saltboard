@@ -11,11 +11,10 @@
     <string name="act_filter_still_reading">Ainda a ler o seu histórico, as contagens podem aumentar.</string>
     <string name="act_open_map">Abrir o mapa em ecrã inteiro</string>
     <string name="act_water_hr_sheet">A água e os movimentos rápidos dos braços perturbam o sensor ótico de frequência cardíaca do relógio, por isso as leituras na água podem ficar demasiado baixas ou oscilar. Uma cinta peitoral emparelhada com o relógio é mais precisa.</string>
-    <string name="act_hr_avg_max_sheet">FC média é a média da atividade, corrida ou volta que está a ver; FC máx. é a leitura mais alta.</string>
+    <string name="act_hr_avg_max_sheet">FC média é a média da atividade, onda ou volta que está a ver; FC máx. é a leitura mais alta.</string>
     <string name="act_hr_not_recorded">Frequência cardíaca: não registada por este dispositivo</string>
     <string name="act_gps_approx_note">O GPS desvia-se na água, por isso a distância é aproximada.</string>
     <string name="act_elevation_unreliable_note">O relógio registou uma altitude inválida, por isso o ganho de elevação não é fiável.</string>
-    <string name="act_runs_hint">Toque numa corrida para a ver no mapa</string>
     <string name="act_type_treadmill_running">Corrida em passadeira</string>
     <string name="act_type_trail_running">Corrida em trilho</string>
     <string name="act_type_indoor_running">Corrida em interior</string>

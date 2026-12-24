@@ -135,7 +135,7 @@ private fun StatValueText(item: StatItem, estimate: Boolean) {
                 }
             }
             if (estimate) {
-                withStyle(typography.labelMedium.toSpanStyle().copy(color = muted)) {
+                withStyle(typography.bodyMedium.toSpanStyle().copy(color = muted)) {
                     append(" · $estimateText")
                 }
             }

@@ -49,14 +49,18 @@
     <string name="act_session_of">當天第 %1$d 次（共 %2$d 次）</string>
     <string name="act_water_hr_note">腕式心率在水中準確度較低</string>
     <string name="act_water_hr_sheet">水和快速的手臂動作會干擾手錶的光學心率感測器，因此水中的讀數可能偏低或跳動。與手錶配對的胸帶更準確。</string>
-    <string name="act_hr_avg_max_sheet">平均心率是你正在查看的活動、趟次或圈的平均值；最大心率是其中的最高讀數。</string>
+    <string name="act_hr_avg_max_sheet">平均心率是你正在查看的活動、浪或圈的平均值；最大心率是其中的最高讀數。</string>
     <string name="act_hr_not_recorded">心率：此裝置未記錄</string>
     <string name="act_hot_season_note">炎熱季節的跑步。配速和心率無法與較涼爽的月份直接比較。</string>
     <string name="act_gps_approx_note">GPS 在水中會漂移，因此距離為近似值。</string>
     <string name="act_elevation_unreliable_note">手錶記錄的海拔無效，因此爬升資料不可靠。</string>
     <string name="act_hr_chart_description">活動期間的心率：平均 %1$s，最高 %2$s 次/分鐘</string>
     <string name="act_speed_chart_description">活動期間的速度：最高 %1$s</string>
+    <string name="act_chart_waves_legend">陰影區域為各道浪</string>
     <string name="act_chart_runs_legend">陰影區域為各趟</string>
+    <plurals name="act_chart_waves_description">
+        <item quantity="other">陰影區域標出了 %1$d 道浪。</item>
+    </plurals>
     <plurals name="act_chart_runs_description">
         <item quantity="other">陰影區域標出了 %1$d 趟。</item>
     </plurals>
@@ -87,17 +91,20 @@
     <string name="act_stat_stroke_rate">划手頻率</string>
     <string name="act_stat_stroke_distance">每次划手距離</string>
     <string name="act_stat_water_temp">水溫</string>
-    <string name="act_stat_total_runs">總趟數</string>
+    <string name="act_waves_title">浪</string>
     <string name="act_stat_longest_run">最長一趟</string>
     <string name="act_stat_active_time">運動時間</string>
     <string name="act_runs_title">趟次</string>
-    <string name="act_runs_hint">輕觸一趟即可在地圖上顯示</string>
+    <string name="act_wave_number">第 %1$d 道浪</string>
     <string name="act_run_number">第 %1$d 趟</string>
+    <string name="act_wave_longest">最長</string>
     <string name="act_run_longest">最長</string>
     <string name="act_run_avg">平均 %1$s</string>
     <string name="act_run_max">最大 %1$s</string>
     <string name="act_scope_session_cd">整個訓練</string>
+    <string name="act_map_of_wave">第 %1$d 道浪的地圖</string>
     <string name="act_map_of_run">第 %1$d 趟的地圖</string>
+    <string name="act_wave_no_gps">這道浪沒有 GPS</string>
     <string name="act_run_no_gps">這一趟沒有 GPS</string>
     <string name="act_chart_heart_rate">心率</string>
     <string name="act_chart_speed">速度</string>

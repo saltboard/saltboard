@@ -14,6 +14,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -27,9 +28,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -39,6 +38,10 @@ import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.theme.RectRadii
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
+import kotlin.math.abs
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** How a [DivergingBar] is painted (docs/ux-activity-extras.md 2.4). */
 enum class DivergingBarStyle {
@@ -83,13 +86,12 @@ data class ChartBackdrop(val x: List<Float>, val y: List<Float>)
 
 /**
  * Bars that grow up and down from a centred zero line (the average), with three gridlines: +[span], zero, -[span]
- * (design.md 5). Bar width follows [DivergingBar.weight]; values are clipped to the span. Labels: [upLabel] and
+ * (design.md 5). Bar width follows [DivergingBar.weight]; a bar that leaves the span ends in a point at its edge. Labels: [upLabel] and
  * [downLabel] at the top and bottom start corners, [topAxis]/[zeroAxis]/[bottomAxis] at the end edge; in RTL
  * the bars run right → left ([PlotSpan]).
  *
- * Tap selects a bar ([onSelect], index into [bars]); a horizontal drag scrubs with a tooltip and a SegmentTick
- * haptic per bar. [description] is the TalkBack summary; [actions] are custom accessibility actions such as
- * "Next lap" / "Previous lap".
+ * A tap shows a bar's tooltip for a moment; a horizontal drag scrubs with it and a SegmentTick haptic per bar.
+ * [description] is the TalkBack summary.
  */
 @Composable
 fun SaltboardDivergingBarChart(
@@ -105,8 +107,6 @@ fun SaltboardDivergingBarChart(
     modifier: Modifier = Modifier,
     height: Dp = 170.dp,
     backdrop: ChartBackdrop? = null,
-    onSelect: (Int) -> Unit = {},
-    actions: List<CustomAccessibilityAction> = emptyList(),
 ) {
     val measurer = rememberTextMeasurer()
     val haptics = LocalHapticFeedback.current
@@ -117,8 +117,9 @@ fun SaltboardDivergingBarChart(
     val inverseSurface = MaterialTheme.colorScheme.inverseSurface
     val inverseOn = MaterialTheme.colorScheme.inverseOnSurface
     val currentBars by rememberUpdatedState(bars)
-    val select by rememberUpdatedState(onSelect)
     var scrub by remember { mutableStateOf<Int?>(null) }
+    val scope = rememberCoroutineScope()
+    var hide by remember { mutableStateOf<Job?>(null) }
     // Bar geometry of the last draw, used to hit-test taps and drags.
     val hits = remember { mutableListOf<ClosedFloatingPointRange<Float>>() }
     val corners = SaltboardTheme.corners
@@ -131,14 +132,23 @@ fun SaltboardDivergingBarChart(
         modifier
             .fillMaxWidth()
             .height(height)
-            .semantics {
-                contentDescription = description
-                if (actions.isNotEmpty()) customActions = actions
+            .semantics { contentDescription = description }
+            .pointerInput(Unit) {
+                detectTapGestures { offset ->
+                    scrub = hit(offset.x)
+                    hide?.cancel()
+                    hide = scope.launch {
+                        delay(TAP_TOOLTIP_MILLIS)
+                        scrub = null
+                    }
+                }
             }
-            .pointerInput(Unit) { detectTapGestures { offset -> hit(offset.x)?.let(select) } }
             .pointerInput(Unit) {
                 detectHorizontalDragGestures(
-                    onDragStart = { scrub = hit(it.x) },
+                    onDragStart = {
+                        hide?.cancel()
+                        scrub = hit(it.x)
+                    },
                     onDragEnd = { scrub = null },
                     onDragCancel = { scrub = null },
                 ) { change, _ ->
@@ -154,8 +164,12 @@ fun SaltboardDivergingBarChart(
     ) {
         val corner = 4.dp.toPx()
         val gap = 2.dp.toPx()
-        val axisWidth = 44.dp.toPx()
-        val labelBand = 18.dp.toPx()
+        val axisTexts = listOf(topAxis, zeroAxis, bottomAxis)
+            .map { measurer.measure(it, label.copy(color = onVariant)) }
+        val axisGap = 4.dp.toPx()
+        // Both grow with the font, so the numbers of the axis are never cut.
+        val axisWidth = maxOf(44.dp.toPx(), axisTexts.maxOf { it.size.width } + 2 * axisGap)
+        val labelBand = maxOf(18.dp.toPx(), axisTexts.first().size.height.toFloat())
         // Laps run from the start edge (right in RTL); the value axis sits at the end edge.
         val xSpan = PlotSpan.of(size.width, axisWidth, layoutDirection == LayoutDirection.Rtl)
         val plot = Rect(xSpan.left, labelBand, xSpan.right, size.height - labelBand)
@@ -229,10 +243,14 @@ fun SaltboardDivergingBarChart(
                 val radius = minOf(corner, w / 2)
                 val topRadius = if (up) radius else 0f
                 val bottomRadius = if (up) 0f else radius
-                val path = corners.roundRectPath(
-                    rect,
-                    RectRadii(topRadius, topRadius, bottomRadius, bottomRadius),
-                )
+                val path = if (abs(value) > span + SPAN_TOLERANCE) {
+                    pointedBar(rect, up, tip = minOf(6.dp.toPx(), rect.height))
+                } else {
+                    corners.roundRectPath(
+                        rect,
+                        RectRadii(topRadius, topRadius, bottomRadius, bottomRadius),
+                    )
+                }
                 when (bar.style) {
                     DivergingBarStyle.Stub -> drawPath(
                         path,
@@ -273,13 +291,11 @@ fun SaltboardDivergingBarChart(
                     } else {
                         (bottom).coerceAtMost(size.height - layout.size.height)
                     }
-                    val tx = (x + (w - layout.size.width) / 2).coerceIn(
-                        plot.left,
-                        (
-                            plot.right -
-                                layout.size.width
-                            ).coerceAtLeast(plot.left),
-                    )
+                    // Clear of the axis, whose numbers stand right beside the plot.
+                    val clear = 8.dp.toPx()
+                    val from = plot.left + if (xSpan.rtl) clear else 0f
+                    val to = plot.right - layout.size.width - if (xSpan.rtl) 0f else clear
+                    val tx = (x + (w - layout.size.width) / 2).coerceIn(from, maxOf(from, to))
                     drawText(layout, topLeft = Offset(tx, ty))
                 }
             }
@@ -296,13 +312,8 @@ fun SaltboardDivergingBarChart(
         )
 
         // Labels: direction words at the start corners, values at the end edge.
-        listOf(
-            topAxis to plot.top,
-            zeroAxis to zeroY,
-            bottomAxis to plot.bottom,
-        ).forEach { (text, ly) ->
-            val layout = measurer.measure(text, label.copy(color = onVariant))
-            val axisX = xSpan.axisLabelX(layout.size.width.toFloat(), 4.dp.toPx())
+        axisTexts.zip(listOf(plot.top, zeroY, plot.bottom)).forEach { (layout, ly) ->
+            val axisX = xSpan.axisLabelX(layout.size.width.toFloat(), axisGap)
             drawText(layout, topLeft = Offset(axisX, ly - layout.size.height / 2f))
         }
         val upLayout = measurer.measure(upLabel, label.copy(color = onVariant))
@@ -343,3 +354,22 @@ fun SaltboardDivergingBarChart(
         }
     }
 }
+
+/** [rect] with a point of [tip] px at its far end: the value lies beyond the axis. */
+private fun pointedBar(rect: Rect, up: Boolean, tip: Float): Path = Path().apply {
+    val base = if (up) rect.bottom else rect.top
+    val end = if (up) rect.top else rect.bottom
+    val shoulder = if (up) end + tip else end - tip
+    moveTo(rect.left, base)
+    lineTo(rect.left, shoulder)
+    lineTo(rect.center.x, end)
+    lineTo(rect.right, shoulder)
+    lineTo(rect.right, base)
+    close()
+}
+
+/** A value this close to the span still lies on it. */
+internal const val SPAN_TOLERANCE = 1e-6
+
+/** How long the tooltip of a tapped bar stays. */
+private const val TAP_TOOLTIP_MILLIS = 2_000L

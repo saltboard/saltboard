@@ -118,6 +118,40 @@ fun roundTicks(min: Double, max: Double): List<Double> {
     }
 }
 
+/**
+ * The smallest span of the value axis of each kind of curve, in its display unit, so that small ups
+ * and downs look small: a heart rate that keeps to 145 to 152 bpm is calm, not a storm
+ * (android/docs/design.md 5).
+ */
+enum class CurveSpan(val smallest: Double) {
+    HeartRate(20.0),
+
+    /** Minutes per km or mile. */
+    Pace(1.0),
+
+    /** km/h or mph. */
+    Speed(4.0),
+
+    /** Meters or feet. */
+    Elevation(30.0),
+
+    /** Steps or turns per minute. */
+    Cadence(20.0),
+    ;
+
+    /** [min]..[max], widened around its middle to the [smallest] span; never below 0 for it. */
+    fun around(min: Double, max: Double): ClosedFloatingPointRange<Double> {
+        val missing = smallest - (max - min)
+        if (!missing.isFinite() || missing <= 0) return min..max
+        val low = (min - missing / 2).let { if (min >= 0) maxOf(it, 0.0) else it }
+        return low..low + smallest
+    }
+}
+
+/** [roundTicks] of a curve from [min] to [max] over at least the smallest span of its [kind]. */
+fun curveTicks(min: Double, max: Double, kind: CurveSpan): List<Double> =
+    kind.around(min, max).let { roundTicks(it.start, it.endInclusive) }
+
 /** The multiples of [step] around [min]..[max], at least three; null when they are too many. */
 private fun roundAxis(min: Double, max: Double, step: Int): List<Double>? {
     val first = floor(min / step)

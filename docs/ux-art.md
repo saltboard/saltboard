@@ -1,15 +1,15 @@
-# Illustrations: background art, card art, Login and local scenes
+# Illustrations: background art, Login and local scenes
 
-The surf tone that Saltboard adds on top of Material 3 Expressive: background scenes, card decorations, the
-illustrated header card, the Login scene and the local sport scenes. Android tokens and component names:
+The surf tone that Saltboard adds on top of Material 3 Expressive: background scenes, the Login scene and the local
+sport scenes of the shared images. Android tokens and component names:
 `android/docs/design.md` §10. The scenes come from the generators in `design/`, with fixed placements, sizes and contrast
 targets.
 
 ## 1. Principles
 
 1. **Art lives inside shapes.** Art is contained: inside a card, clipped to its shape, or filling space that already
-   exists (Login, empty states, the list end, the Settings footer). It never adds height to a screen (one exception:
-   the header card, §6.3) and never floats as a faint watermark on `surface`, where it reads as a rendering glitch.
+   exists (Login, empty states, the list end, the Settings footer). It never adds height to a screen and never floats
+   as a faint watermark on `surface`, where it reads as a rendering glitch.
 2. **Always background.** Art never carries information and never sits under a control, a chart or a number. Text sits
    on art only under the contrast rules of §3.
 3. **Colour is not art.** The coloured cards and badges of the topics (`android/docs/design.md` §2.1) carry
@@ -21,8 +21,8 @@ targets.
 5. **One motif vocabulary:** an island with a palm, two boards in the sand (the app icon's amber and coral boards), the
    sun on the horizon, layered waves. Sport scenes add one-colour figures (`design/sport-art/README.md`, Figure rules).
 6. **Static.** Nothing loops; the loader is the only sanctioned loop (`android/docs/design.md` §10). Login has one
-   entrance motion (§5.4), cards one roll-in (§6.1).
-7. **One art element per screen**; data-dense screens (Trends, metric detail, charts, errors) stay clean. On
+   entrance motion (§5.4).
+7. **One art element per screen**; data-dense screens (Trends, metric detail, an activity, charts, errors) stay clean. On
    Today it is the scene of the steps card.
 
 ## 2. Placements
@@ -31,14 +31,11 @@ targets.
 |---|---|---|
 | Login | full scene | the top ~52 % of the screen, full-bleed under the status bar; the form sits on a sheet below (§5) |
 | Today and Day, steps card | full scene, 112 × 120 dp under a round top (`SurfSceneVariant.Hero`) | the card's bottom end corner, beside the number and never under text; it leaves first in a window narrow for its text size (`ux-home.md` §5.1) |
-| Activity with GPS, water sport | card wave or sport band (§6.1, §6.2) | bottom of the stats card; the map is the header |
-| Activity without GPS, water sport | illustrated header card (§6.3) | replaces the plain title block; stats card plain |
-| Activity, snow sport | snow ridge (§8.1) | bottom of the stats card |
 | Empty states (no data, filtered list, first sync) | full "postcard", 300 × 160 dp, `extraLarge` corners | centred above the title, instead of the 96 dp icon |
 | Settings footer | tonal | under the last item and "Made for wakesurf days", 130 dp, to the bottom edge |
 | Activities, end of list | tonal | under "That's every activity since …", 170 dp; on a short list it grows to the bottom of the viewport |
 | Share image | sport scene backdrop (§7) | `ux-activity-extras.md` §3.2 |
-| Trends, metric detail, sheets, dialogs, errors, offline, rate limit | none | data first; errors stay plain |
+| Trends, metric detail, activity detail, joined sessions, sheets, dialogs, errors, offline, rate limit | none | data first; errors stay plain |
 
 ## 3. Legibility and contrast
 
@@ -59,11 +56,11 @@ Measured with the WCAG formula on the actual pixels behind the text (WCAG failur
 ## 4. Settings
 
 - **"Illustrations"** (Settings → Appearance; code and preference name "Surf art", `LocalSurfArt`), subtitle "Sport
-  scenes, card art and playful comparisons", on by default. Off removes every placement of §2 and the comparison rows
+  scenes and playful comparisons", on by default. Off removes every placement of §2 and the comparison rows
   of `ux-activity-extras.md` §1.3 (the numbers stay); the loader and the glyph accents stay, because they are part of
   the layout.
 - **"Surf mode"**, right under it and shown only while Illustrations is on; off by default (DataStore `surf_mode`).
-  Hint: "Always tropical surf scenes in shared images and activity art. Off: the scene matches where the activity
+  Hint: "Always tropical surf scenes in shared images. Off: the scene matches where the activity
   started, worked out on this phone."
 - **Surf mode shortcut on the Share screen:** a full-row M3E switch with the surfer icon (outlined off, filled on)
   under the style chips, shown only when a sport scene is drawn and the automatic setting would change it
@@ -139,81 +136,17 @@ height on `defaultSpatialSpec()`, tagline fade on `defaultEffectsSpec()`.
 waves, foam and glint stay parametric in `SurfSceneLayout.kt` (unit-tested), so they stretch with any width.
 `SurfScene(variant)` (`core/ui/art/SurfScene.kt`) draws every background scene with `drawWithCache`, no bitmaps.
 
-## 6. Card art
+## 6. Activity screens
 
-Cards get their decoration through a strategy (`core/ui/art/CardDecoration.kt`): `sealed interface CardDecoration`
-with `Wave(size)`, `SportBand(kind)`, `SnowRidge` and `None`. Each variant owns its bottom inset, so the card padding
-and the skeleton's follow it. `CardDecorationStrategy.forActivityStats(motif, surfArt, showsHeaderCard)` picks the
-stats card's decoration.
-A new variant is one implementation plus one branch in `Modifier.cardDecoration` (`CardWave.kt`).
-
-| Activity | Stats card |
-|---|---|
-| Wakesurf, wakeboard, kitesurf, surf (with GPS) | `SportBand(kind)` (§6.2) |
-| Windsurf, wingfoil, foil, SUP, waterski (with GPS) | `Wave(Stats)` |
-| Water sport without GPS | `None`: the header card (§6.3) is the screen's art |
-| Snow sport | `SnowRidge` (§8.1) |
-| Every other sport, or Illustrations off | `None` |
-
-### 6.1 Card wave
-
-- **Size:** a band 6 % of the width of the stats card (20–26 dp); layers are fractions of the
-  band height and card width, so the composition is the same on every width.
-- **Shape:** three swells, back to front, each `cos θ + 0.3 · cos 2θ` (sharper crests, flatter troughs): baseline
-  36 / 56 / 76 % of the band, amplitude 24 / 20 / 15 %, wavelength 70 / 52 / 38 % of the card width, clipped to the
-  card's shape; a 1.5 dp foam line along the front crest.
-- **Paint:** back `tertiaryContainer`, middle and front `primaryContainer`, each **toned** to a contrast target against
-  the card by scaling its linear RGB (hue and saturation kept): light 1.15 / 1.38 / 1.70:1 (darker than the card).
-  **Dark is night water**, not a scaled-down light wave: layers lighter than the card, deep blue at the back to teal at
-  the front, 1.20 / 1.45 / 1.80:1, the front held to 1.4–2.2:1 in every tested dark scheme; the foam is the front tone
-  mixed with `primary`, toned to 2.2:1 (light: front tone with 55 % white). `onSurfaceVariant` stays ≥ 4.5:1 on every
-  layer.
-- **Never under text:** the inset is `band × (1 − highest crest) + 6 dp − content bottom padding`; the skeleton applies
-  the same inset without drawing (`cardDecorationInset`), so loading → loaded does not jump.
-- **Motion:** one roll-in the first time a card appears (each layer rises and slides into place on
-  `motionScheme.slowSpatialSpec()`); the played flag is saved; none with "Remove animations".
-
-### 6.2 Sport bands
-
-Four water sports get a picture at the bottom of the stats card instead of the plain wave
-(`CardDecorationStrategy.sportBandFor`):
-
-| Kind | Picture |
-|---|---|
-| `Wakesurf` | a long, low wake boat (about 3.5 rider heights, raked bow, low tower arch, swim platform); its wake a long wave behind the stern, the surfer riding its face ropeless, board flat, relaxed upright stance |
-| `Wakeboard` | the same boat, tow rope, the rider in the air over the wake holding the handle at the hips |
-| `Kite` | a crescent kite high on long lines, the rider slightly in the air, bar at the hips |
-| `Surf` | a surfer on the face of a wave whose lip curls over |
-
-- The band is 13 % of the card width (46–60 dp); the card wave's three layers fill its bottom 46 % and a generated
-  scene (`CardBandData.kt`, viewport `width × 100`) stands on them. The group (boat, rope, rider, kite, wake crest) is
-  centred on the card and kept 12 dp inside it.
-- **Never under text:** the content ends 6 dp above the scene's highest point (`cardBandInsetDp`), at every width and
-  font scale (unit-tested).
-- **Colour roles, not colours** (`cardBandColors`): water in the wave's tones and foam; the figure, board, boat and
-  lines in a calm ink (the front wave colour with 35 % grey, toned to 3.1:1 against the front layer, so ≥ 3:1 against
-  every wave tone and the card); the kite canopy in a `tertiary` accent (≥ 3.4:1, only above the water).
-- Rides in with the front layer; decorative, no semantics. The share scenes of these sports show the same riders.
-- Sources and previews: `design/card-bands/README.md`.
-
-### 6.3 Illustrated header card (water sport without GPS)
-
-- **When:** `SportMotif.isWater`, no track, Illustrations on. Other sports without GPS keep the plain title block.
-- **Layout:** a card with `extraLarge` (28 dp) corners in the 16 dp gutters. The top 136 dp is the sport scene
-  (`SportArt`, scaled to the height and centred with an optional per-scene x nudge; the top 40 viewport units of empty
-  sky cut, except for the kite, sail and wing). Below it the scene's front wave colour continues as a flat fill, with
-  a sea-ink scrim (0 → 50 % at 45 % → 72 % at the bottom edge) under the title (`#FFFFFF`, 24 sp, 500), date · place
-  and the attribution (`#DCE8EE`).
-- **Contrast:** the ink is ≥ 7:1 on scrim-over-sea for every water scene, water palette and theme (unit-tested).
-- The card is one TalkBack node (title, date, attribution); the scene is cleared from semantics. It grows with the font
-  scale (the scene keeps 136 dp) and text never moves into the scene. Sessions and notes stay below the card.
-- It is the accepted exception to "art never adds height": its header is still shorter than the 40 % map header.
+The list, the activity detail and the view of joined sessions carry no scene. The sport shows in its colour and its
+glyph (`android/docs/design.md` §2.1): a badge in the list, the strong card with the numbers in the detail. The scene
+of the sport (§7, §8) belongs to the image that is shared from there (`ux-activity-extras.md` §3.2).
 
 ## 7. Local scenes
 
-The sport scenes (share image backdrop and header card) follow where the activity started, with the tropical scene as
-the fallback; Surf mode (§4) keeps the tropical scenes. Today, list rows, the card wave and the background scenes are
-not affected. Illustrations off still means no sport scenes at all.
+The sport scenes (the backdrop of the share image) follow where the activity started, with the tropical scene as the
+fallback; Surf mode (§4) keeps the tropical scenes. Today, list rows and the background scenes are not affected.
+Illustrations off still means no sport scenes at all.
 
 ### 7.1 Settings
 
@@ -268,8 +201,8 @@ the art should feel right, not be a climate map; Surf mode brings the surf scene
 
 ### 7.4 Contrast and privacy
 
-- Share image: the frosted text panel and attribution pill keep their ink ≥ 4.5:1 over every setting's ground colours;
-  the header card keeps ≥ 7:1 on the scrim over every water palette (unit-tested).
+- Share image: the frosted text panel and attribution pill keep their ink ≥ 4.5:1 over every setting's ground colours
+  (unit-tested).
 - The coordinates come from activity data already cached on the phone: no location permission, no reverse geocoding,
   no network. The image says only "somewhere wintry", not where; the share privacy rules of `ux-activity-extras.md`
   §3.3 apply. The Settings privacy text says the scene is worked out on the phone.
@@ -306,8 +239,6 @@ the same way (`ShareSceneCompositionTest`).
   environment.
 - **Surf mode twist:** the snow foreground under a tropical sky: a piste running down to a turquoise sea, a palm with
   snow on its fronds and a surfboard stuck upright in the snow. The Share screen offers the switch for every snow sport.
-- **Card decoration:** `SnowRidge` (`CardSnowRidge.kt`): a far ridge in a tonal primary-container colour with snow caps
-  and a near drift with a fine primary edge, as tall as the stats wave.
 
 ### 8.2 Board family
 
@@ -316,13 +247,11 @@ Water boards keep the water scenes and palettes; land boards ride a paved promen
 | Sport (Garmin `typeKey`) | Scene |
 |---|---|
 | Surf, wakesurf, wakeboard, kitesurf (`kite_foiling` too), windsurf, wing foil, SUP, waterski | the original water scenes |
-| Foil (`hydrofoil`, `e_foil`, `surf_foiling`, any other `*foil*`) | a rider flying on a short foil board; a water sport (wave, header card) |
+| Foil (`hydrofoil`, `e_foil`, `surf_foiling`, any other `*foil*`) | a rider flying on a short foil board; a water sport |
 | Snowboard | the winter scene (§8.1) |
 | Skateboard (`skate_boarding`, `skateboarding`, `longboarding`) | a skater pushing along the promenade |
 | Inline skating (`inline_skating`, `roller_skating`) | a skater stroking along the promenade |
 | Scooter (`scooter`, `e_scooter`) | a rider kicking a scooter along the promenade |
-
-Land boards keep plain cards.
 
 ### 8.3 Racket and court sports
 
@@ -340,7 +269,7 @@ ball.
 
 Outdoor courts take the setting's environment and move into the hall in winter. Hall sports (and the pool) look the
 same everywhere: a pale hall with high windows that take the sky paints, and a wooden floor; the setting and Surf mode
-change nothing for them (`SportMotif.isIndoor`, `sceneChanges`). Plain cards.
+change nothing for them (`SportMotif.isIndoor`, `sceneChanges`).
 
 ### 8.4 Running and cycling
 
