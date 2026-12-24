@@ -53,7 +53,8 @@ each, without colour; a line that has too little data is left out. The day detai
 | "Usually 23:20–07:05 · varies by about 40 min" | Sleep | `health.md` §2, sleep timing |
 | The hot-season note | Resting HR, sleep | `health.md` §2, hot-season note |
 
-The history is read back to twice the range for it: 14 or 60 days, 28-day blocks that the 28-day usual and Trends read as well.
+For it 30D reads 60 days back, one or two 28-day blocks more than its chart needs. They come after the shown days, Trends and Me
+read the same blocks, and settled ones are read once. 7D needs no more than the 28-day usual.
 While days are loading or failed no line shows: unknown is not empty. On 90D and 1Y the chart itself is the trend.
 
 ## Range selector placement
