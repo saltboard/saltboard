@@ -5,6 +5,7 @@ package io.github.saltboard.feature.metricdetail
 
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.units.UnitSystem
+import io.github.saltboard.data.model.DailySleep
 import java.time.LocalDate
 
 /** Accumulated history of one metric, by calendar date. */
@@ -34,6 +35,8 @@ data class HistoryData(
      * points; a night without one is missing (#48).
      */
     val charge: Map<LocalDate, Double> = emptyMap(),
+    /** Sleep: Garmin's nights, for when the person usually sleeps. */
+    val nights: Map<LocalDate, DailySleep> = emptyMap(),
 ) {
     operator fun plus(other: HistoryData) = HistoryData(
         primary + other.primary,
@@ -48,6 +51,7 @@ data class HistoryData(
         muscle + other.muscle,
         bodyWater + other.bodyWater,
         charge + other.charge,
+        nights + other.nights,
     )
 }
 

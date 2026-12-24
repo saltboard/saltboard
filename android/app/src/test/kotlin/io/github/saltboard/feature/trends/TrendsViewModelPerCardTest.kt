@@ -139,7 +139,7 @@ class TrendsViewModelPerCardTest {
         vararg except: String,
     ) {
         val item = PrefetchItem.Period(range, PrefetchPlanner.shift(range, PeriodKind.Week, -1))
-        RepositoryPrefetchTarget(repo, FakeClock({ today })).parts(item)
+        RepositoryPrefetchTarget(repo).parts(item)
             .filter { it.key !in except }
             .forEach { it.fetch() }
     }

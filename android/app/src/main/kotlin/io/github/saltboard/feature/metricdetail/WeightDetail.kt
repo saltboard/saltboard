@@ -40,6 +40,7 @@ import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.MassChange
 import io.github.saltboard.core.metric.MassDirection
+import io.github.saltboard.core.stats.Direction
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalUnitSystem
@@ -53,6 +54,7 @@ import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.SkeletonLine
 import io.github.saltboard.core.ui.components.lastWeighInText
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
+import io.github.saltboard.core.ui.signed
 import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -71,7 +73,7 @@ import kotlin.math.abs
 
 /**
  * Under the Weight hero: "Last weigh-in 14 Jan" (the weigh-in's own day, never the selected day;
- * its year when not this year) and that weigh-in's "Body fat 25.1 % · Muscle 41.6 kg · Body water
+ * its year when not this year), its change against the one before it and that weigh-in's "Body fat 25.1 % · Muscle 41.6 kg · Body water
  * 55.2 %" when the scale measured them. [spoken] writes them for TalkBack: the month spelled out
  * and the mass in words ("41.6 kilograms").
  */
@@ -97,8 +99,27 @@ internal fun weightHeroLines(
     ).joinToString(" · ")
     return listOfNotNull(
         lastWeighInText(weighIn.date, today, long = spoken),
+        weighIn.change?.let { weighInChangeText(it, today, spoken) },
         composition.takeIf { it.isNotEmpty() },
     )
+}
+
+/** "−0.4 kg · Lower than on 2 Dec", or only the words when it is about the same. */
+@Composable
+private fun weighInChangeText(change: WeighInChange, today: LocalDate, spoken: Boolean): String {
+    val day = Format.shortDate(change.since, today, long = spoken)
+    val words = stringResource(
+        when (change.change.direction) {
+            Direction.Up -> R.string.trends_change_higher_on
+            Direction.Down -> R.string.trends_change_lower_on
+            Direction.Same -> R.string.trends_change_same_on
+        },
+        day,
+    )
+    if (change.change.direction == Direction.Same) return words
+    val amount = abs(change.change.delta)
+    val number = if (spoken) spokenMass(amount) else signed(change.change.delta, massText(amount))
+    return "$number · $words"
 }
 
 /**

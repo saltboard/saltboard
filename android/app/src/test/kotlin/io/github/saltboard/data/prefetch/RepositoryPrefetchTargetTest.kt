@@ -38,7 +38,7 @@ class RepositoryPrefetchTargetTest {
         val repo = FakeGarminRepository()
         val day = LocalDate.parse("2026-11-20")
         val parts =
-            RepositoryPrefetchTarget(repo, FakeClock({ today })).parts(PrefetchItem.Day(day))
+            RepositoryPrefetchTarget(repo).parts(PrefetchItem.Day(day))
         parts.forEach { it.fetch() }
         // Today reads every DayCalls part on its own (and needs the 28-day context).
         val shown = repo.cachedOnly { DayCalls.all.map { it.load(repo, day) } }
@@ -58,7 +58,7 @@ class RepositoryPrefetchTargetTest {
     fun aDayPartIsOneRequestKeyedLikeTodaysPart() = runTest {
         val repo = FakeGarminRepository()
         val day = LocalDate.parse("2026-11-20")
-        val target = RepositoryPrefetchTarget(repo, FakeClock({ today }))
+        val target = RepositoryPrefetchTarget(repo)
         val parts = target.parts(PrefetchItem.DayPart(day, DayCalls.hrv))
         assertEquals(listOf("day/$day/hrv"), parts.map { it.key })
         assertTrue(parts.single().key in target.parts(PrefetchItem.Day(day)).map { it.key })
@@ -73,7 +73,7 @@ class RepositoryPrefetchTargetTest {
         val week = DateRange.isoWeek(LocalDate.parse("2026-11-18"))
         val previous = PrefetchPlanner.shift(week, PeriodKind.Week, -1)
         val item = PrefetchItem.Period(week, previous)
-        RepositoryPrefetchTarget(repo, FakeClock({ today })).parts(item).forEach { it.fetch() }
+        RepositoryPrefetchTarget(repo).parts(item).forEach { it.fetch() }
         // Trends reads every PeriodCalls part on its own: the period's and its comparison
         // period's own parts, the baseline and the fitness age.
         val shown = repo.cachedOnly {
@@ -113,7 +113,7 @@ class RepositoryPrefetchTargetTest {
         val repo = FakeGarminRepository()
         val day = Vo2Blocks.startOf(today)
         val blocks = Vo2Blocks.between(day.minusDays(84), day)
-        val parts = RepositoryPrefetchTarget(repo, FakeClock({ today }))
+        val parts = RepositoryPrefetchTarget(repo)
             .parts(PrefetchItem.Vo2Years(blocks))
         assertEquals(blocks.map { "vo2/$it" }, parts.map { it.key })
         parts.forEach { it.fetch() }
@@ -125,7 +125,7 @@ class RepositoryPrefetchTargetTest {
     fun thePastOfMeIsOneRequestAPageAndAnAge() = runTest {
         suspend fun requests(part: MeHistoryPart): List<String> {
             val repo = FakeGarminRepository()
-            RepositoryPrefetchTarget(repo, FakeClock({ today }))
+            RepositoryPrefetchTarget(repo)
                 .parts(PrefetchItem.MeHistory(part, today)).forEach { it.fetch() }
             return repo.network
         }

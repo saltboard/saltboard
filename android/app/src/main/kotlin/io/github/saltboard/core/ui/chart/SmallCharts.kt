@@ -29,6 +29,8 @@ import io.github.saltboard.core.ui.theme.SaltboardTheme
  * The [values] as a line in [color] with a dot in [dot] on the latest; a day without a value (null)
  * is a gap, a day alone between two gaps a point. The lowest and the highest value fill the height,
  * unless they lie closer than [minRange]: a steady value is a flat line, not a mountain.
+ *
+ * @param band the person's usual range behind the line, in [bandColor]; the height holds it too.
  */
 @Composable
 fun SmallLine(
@@ -37,7 +39,10 @@ fun SmallLine(
     color: Color,
     dot: Color,
     modifier: Modifier = Modifier,
+    band: ClosedFloatingPointRange<Double>? = null,
+    bandColor: Color = Color.Unspecified,
 ) {
+    val corners = SaltboardTheme.corners
     Spacer(
         modifier.fillMaxWidth().drawWithCache {
             val known = values.filterNotNull()
@@ -45,13 +50,16 @@ fun SmallLine(
             val radius = 4.dp.toPx()
             val rtl = layoutDirection == LayoutDirection.Rtl
             val span = PlotSpan(radius, size.width - radius, rtl)
-            val range = maxOf(known.max() - known.min(), minRange)
-            val low = (known.max() + known.min() - range) / 2
+            val shown = known + listOfNotNull(band?.start, band?.endInclusive)
+            val range = maxOf(shown.max() - shown.min(), minRange)
+            val low = (shown.max() + shown.min() - range) / 2
+            fun y(value: Double): Float {
+                val share = ((value - low) / range).toFloat()
+                return size.height - radius - share * (size.height - 2 * radius)
+            }
             val points = values.mapIndexed { i, value ->
                 value?.let {
-                    val x = span.xAt(i.toFloat() / (values.size - 1).coerceAtLeast(1))
-                    val share = ((it - low) / range).toFloat()
-                    Offset(x, size.height - radius - share * (size.height - 2 * radius))
+                    Offset(span.xAt(i.toFloat() / (values.size - 1).coerceAtLeast(1)), y(it))
                 }
             }
             val line = Path()
@@ -70,6 +78,16 @@ fun SmallLine(
             }
             val stroke = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
             onDrawBehind {
+                if (band != null) {
+                    val top = y(band.endInclusive)
+                    corners.fillRoundRect(
+                        this,
+                        bandColor,
+                        Offset(0f, top),
+                        Size(size.width, (y(band.start) - top).coerceAtLeast(1f)),
+                        radius,
+                    )
+                }
                 drawPath(line, color, style = stroke)
                 points.lastOrNull { it != null }?.let { drawCircle(dot, radius, it) }
             }

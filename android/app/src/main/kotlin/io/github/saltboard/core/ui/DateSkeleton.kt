@@ -44,6 +44,9 @@ object DateSkeleton {
     /** `Sunday` (standalone). */
     const val WEEKDAY = "EEEE"
 
+    /** `Sun`, and `Mon – Tue` for a range within a week. */
+    const val WEEKDAY_SHORT = "E"
+
     /** `2026` (`2026年` in Japanese). */
     const val YEAR = "y"
 
@@ -81,6 +84,7 @@ object DateSkeleton {
         MONTH_SHORT to "MMM",
         WEEKDAY_DAY_MONTH_LONG to "EEEE d MMMM",
         WHOLE_WEEKDAY_DAY_MONTH to "EEEE, d MMM",
+        WEEKDAY_SHORT to "EEE",
         WEEKDAY_DAY to "EEE d",
         DAY_MONTH_TIME_24 to "d MMM, HH:mm",
         DAY_MONTH_TIME_12 to "d MMM, h:mm a",

@@ -3,6 +3,7 @@
 
 package io.github.saltboard.data.prefetch
 
+import androidx.compose.runtime.getValue
 import io.github.saltboard.core.metric.FitnessMath
 import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.core.time.DateRange
@@ -79,16 +80,13 @@ fun interface PrefetchTarget {
 /**
  * The same calls as the screens: [DayCalls] for a day (its parts and Today's 28-day context) and
  * for a metric detail's day part (one call), and
- * [PeriodCalls] for a week or month (the period's and its comparison period's own parts plus the
- * baseline and the fitness age), so a prefetched page can be shown from the cache alone; one call
+ * [PeriodCalls] for a week or month (the period's parts and baseline and what its comparison period is
+ * compared by), so a prefetched page can be shown from the cache alone; one call
  * per block of the VO2max years of Me, and what its other cards need of the past.
  * Through the normal repository and executor: the cache answers settled data for free, and the
  * executor's per-key lock joins a running foreground request.
  */
-class RepositoryPrefetchTarget(
-    private val repository: GarminRepository,
-    private val clock: AppClock = SystemAppClock,
-) : PrefetchTarget {
+class RepositoryPrefetchTarget(private val repository: GarminRepository) : PrefetchTarget {
     override fun parts(item: PrefetchItem): List<PrefetchPart> = when (item) {
         is PrefetchItem.Day -> DayCalls.all.map { call ->
             PrefetchPart(item, "day/${item.date}/${call.name}") {
@@ -97,8 +95,8 @@ class RepositoryPrefetchTarget(
         }
 
         is PrefetchItem.Period -> listOf(item.range, item.previous).flatMap { r ->
-            PeriodCalls.own.map { call -> periodPart(item, call, r) }
-        }.distinctBy { it.key } + PeriodCalls.context.map { periodPart(item, it, item.range) }
+            PeriodCalls.compared.map { call -> periodPart(item, call, r) }
+        }.distinctBy { it.key } + PeriodCalls.shownOnly.map { periodPart(item, it, item.range) }
 
         is PrefetchItem.DayPart -> listOf(
             PrefetchPart(item, "day/${item.date}/${item.call.name}") {
@@ -136,7 +134,7 @@ class RepositoryPrefetchTarget(
     /** [call] of [range], keyed `period/<range>/<name>`. */
     private fun periodPart(item: PrefetchItem, call: PeriodCall<*>, range: DateRange) =
         PrefetchPart(item, "period/$range/${call.name}") {
-            call.load(repository, range, clock.today())
+            call.load(repository, range)
         }
 }
 

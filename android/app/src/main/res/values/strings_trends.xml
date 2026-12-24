@@ -210,4 +210,57 @@
     <string name="trends_loading_body_battery">Loading Body Battery</string>
     <string name="trends_loading_stress">Loading stress</string>
     <string name="trends_bb_avg_charge">Average overnight charge</string>
+    <!-- The new cards. Behind a number: the average of the completed days ("8,622 a day") or weeks -->
+    <string name="trends_a_day">a day</string>
+    <string name="trends_a_week">a week</string>
+    <!-- Behind or under today's own number, on the first day of a week or month -->
+    <string name="trends_today_so_far">today so far</string>
+    <string name="trends_total_so_far">Total %1$s, today included so far</string>
+    <!-- A full day is over: today is not counted yet. The plural agrees with %2$d -->
+    <plurals name="trends_full_days_at_goal">
+        <item quantity="one">%1$d of %2$d full day at goal</item>
+        <item quantity="other">%1$d of %2$d full days at goal</item>
+    </plurals>
+    <!-- Steps against the period before. %1$s: the days that count ("Mon – Tue", "Dec 1 – 22"), %2$s: "34%" -->
+    <string name="trends_less_week_days">%1$s: %2$s less than the week before</string>
+    <string name="trends_more_week_days">%1$s: %2$s more than the week before</string>
+    <string name="trends_same_week_days">%1$s: much like the week before</string>
+    <string name="trends_less_month_days">%1$s: %2$s less than the month before</string>
+    <string name="trends_more_month_days">%1$s: %2$s more than the month before</string>
+    <string name="trends_same_month_days">%1$s: much like the month before</string>
+    <!-- The same for a week or month that is over. %1$s: "34%" -->
+    <string name="trends_less_week">%1$s less than the week before</string>
+    <string name="trends_more_week">%1$s more than the week before</string>
+    <string name="trends_same_week">Much like the week before</string>
+    <string name="trends_less_month">%1$s less than the month before</string>
+    <string name="trends_more_month">%1$s more than the month before</string>
+    <string name="trends_same_month">Much like the month before</string>
+    <!-- Legend of the month calendar -->
+    <string name="trends_legend_share">share of the goal</string>
+    <string name="trends_legend_activity">an activity</string>
+    <string name="trends_legend_no_dots">Activities couldn\'t be loaded, so no day has a dot.</string>
+    <!-- TalkBack, a day of a person without a step goal -->
+    <string name="period_cell_steps_no_goal">%1$s, %2$s steps</string>
+    <!-- TalkBack, the course of a small chart. %2$s and %4$s: "Monday 21 December" -->
+    <string name="trends_a11y_high_low">highest %1$s on %2$s, lowest %3$s on %4$s</string>
+    <!-- Title of the tile with the distance walked and run, as counted from the steps -->
+    <string name="trends_on_foot">On foot</string>
+    <string name="trends_active_kcal">Active kcal</string>
+    <string name="trends_active_minutes">active minutes</string>
+    <string name="trends_active_minutes_so_far">active minutes so far</string>
+    <string name="trends_average_score">Average score %1$s</string>
+    <string name="trends_sports">Sports</string>
+    <string name="trends_compared_week">Compared with the week before</string>
+    <string name="trends_compared_month">Compared with the month before</string>
+    <!-- A row: the days that count ("Mon – Tue"), the value of these days, and the one of the period before -->
+    <string name="trends_compared_days">%1$s %2$s, before %3$s</string>
+    <string name="trends_compared_values">%1$s, before %2$s</string>
+    <!-- Lines under a number in half of a 360 dp row, beside today_vitals_about_usual -->
+    <string name="trends_higher_than_usual">higher than usual</string>
+    <string name="trends_lower_than_usual">lower than usual</string>
+    <!-- Body Battery: "79 to 19", the average high and low of a day; "high and low" stands under it -->
+    <string name="trends_bb_to">to %1$s</string>
+    <string name="trends_bb_high_low">high and low</string>
+    <!-- Under the line of the daily highs: the lowest and the highest of them -->
+    <string name="trends_bb_highs">daily high %1$s to %2$s</string>
 </resources>

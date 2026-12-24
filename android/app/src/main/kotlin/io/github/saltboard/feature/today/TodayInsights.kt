@@ -4,7 +4,7 @@
 package io.github.saltboard.feature.today
 
 import io.github.saltboard.core.metric.ActivityGroup
-import io.github.saltboard.core.stats.TrendMath
+import io.github.saltboard.core.metric.ShortNights
 import java.time.LocalDateTime
 import java.time.Month
 
@@ -63,12 +63,6 @@ object TodayInsights {
     /** R3: a night under this many hours is short. */
     const val SHORT_SLEEP_HOURS = 6
 
-    /** R4: from this many short nights of the last [NIGHTS] on. */
-    private const val SHORT_NIGHTS = 3
-
-    /** R4: how many nights it looks at. */
-    const val NIGHTS = 7
-
     private val LOW_HRV_STATUSES = setOf("UNBALANCED", "LOW", "POOR")
     private val HEAT_MONTHS =
         setOf(Month.MAY, Month.JUNE, Month.JULY, Month.AUGUST, Month.SEPTEMBER)
@@ -115,9 +109,8 @@ object TodayInsights {
         }
 
         // R4: 3+ of the last 7 nights under 7 h.
-        val shortNights = input.sleepSecondsLast7.takeLast(NIGHTS)
-            .count { it in 1 until TrendMath.SHORT_NIGHT_SECONDS }
-        if (shortNights >= SHORT_NIGHTS) add(Insight(InsightRule.R4, shortNights))
+        ShortNights.ofLastNights(input.sleepSecondsLast7)
+            ?.let { add(Insight(InsightRule.R4, it)) }
 
         // R7: HRV balanced and RHR at or below usual for 3+ days.
         if (input.hrvStatus?.uppercase() == "BALANCED" && rhrBase != null &&

@@ -262,7 +262,7 @@ open class AppContainer(context: Context) {
             override fun isCoolingDown() = executor.isCoolingDown()
         }
         Prefetcher(
-            target = RepositoryPrefetchTarget(repository, clock),
+            target = RepositoryPrefetchTarget(repository),
             gate = gate,
             rules = PrefetchRules.App,
             conditions = prefetchConditions,

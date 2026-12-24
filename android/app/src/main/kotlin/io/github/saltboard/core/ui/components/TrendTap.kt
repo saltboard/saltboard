@@ -3,6 +3,7 @@
 
 package io.github.saltboard.core.ui.components
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -26,11 +27,18 @@ import io.github.saltboard.R
  * and a chevron after the title or label.
  */
 
-/** Makes the element open its trend; a no-op when [onClick] is null. Apply before padding. */
+/**
+ * Makes the element open its trend, or what [clickLabel] says; a no-op when [onClick] is null. Apply
+ * before padding.
+ */
 @Composable
-fun Modifier.viewTrendClickable(shape: Shape, onClick: (() -> Unit)?): Modifier {
+fun Modifier.viewTrendClickable(
+    shape: Shape,
+    onClick: (() -> Unit)?,
+    @StringRes clickLabel: Int = R.string.metric_view_trend,
+): Modifier {
     if (onClick == null) return this
-    val label = stringResource(R.string.metric_view_trend)
+    val label = stringResource(clickLabel)
     return this.clip(shape).clickable(onClickLabel = label, role = Role.Button, onClick = onClick)
 }
 

@@ -94,25 +94,36 @@ private fun cleanDouble(v: Double): Double = (v * 1e6).roundToLong() / 1e6
 internal fun withUnit(value: String, unit: String): String =
     if (unit.isEmpty()) value else Bidi.isolate("$value $unit")
 
-/** Y ticks for a chart: 3 "clean" values covering [min]..[max] (design.md: 3 labels, rounded). */
-fun niceTicks(min: Double, max: Double, fromZero: Boolean): List<Double> {
-    // NaN/Infinity can come from the server (allowSpecialFloatingPointValues): never crash the chart.
-    if (!min.isFinite() || !max.isFinite()) return listOf(0.0, 0.5, 1.0)
-    val lo = if (fromZero) 0.0 else min
-    val hi = if (max <= lo) lo + 1.0 else max
-    val rawStep = (hi - lo) / 2.0
-    val magnitude = 10.0.pow(floor(log10(rawStep)))
-    val step = listOf(1.0, 2.0, 2.5, 5.0, 10.0).map {
-        it * magnitude
-    }.first { it >= rawStep * 0.999 }
-    val start = if (fromZero) 0.0 else floor(lo / step) * step
-    val ticks = mutableListOf(start, start + step, start + 2 * step)
-    while (ticks.last() < hi) ticks += ticks.last() + step
-    return if (ticks.size > 3) {
-        // Keep 3 labels: widen the step instead.
-        val wide = ceil((hi - start) / 2.0 / step) * step
-        listOf(start, start + wide, start + 2 * wide)
-    } else {
-        ticks
+/**
+ * Three to five whole axis values covering [min]..[max] in steps a reader counts in ([ROUND_STEPS])
+ * and on multiples of the step, so a heart rate of 48 to 150 reads 40, 80, 120, 160 and never 50,
+ * 130, 210. The axis that reaches least beyond the data wins, then the one with fewer values. For
+ * metrics in whole numbers.
+ */
+fun roundTicks(min: Double, max: Double): List<Double> {
+    if (!min.isFinite() || !max.isFinite()) return listOf(0.0, 1.0, 2.0)
+    val high = maxOf(max, min + 1)
+    var decade = 1
+    while (true) {
+        val axes = ROUND_STEPS.mapNotNull { roundAxis(min, high, it * decade) }
+        if (axes.isNotEmpty()) {
+            return axes.minWith(
+                compareBy({
+                    it.last() - it.first()
+                }, { it.size }),
+            )
+        }
+        decade *= 10
     }
 }
+
+/** The multiples of [step] around [min]..[max], at least three; null when they are too many. */
+private fun roundAxis(min: Double, max: Double, step: Int): List<Double>? {
+    val first = floor(min / step)
+    val count = (maxOf(ceil(max / step), first + 2) - first).toInt() + 1
+    return if (count > MAX_ROUND_TICKS) null else List(count) { (first + it) * step }
+}
+
+private val ROUND_STEPS = listOf(1, 2, 5, 10, 20, 25, 30, 40, 50, 60)
+
+private const val MAX_ROUND_TICKS = 5

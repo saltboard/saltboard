@@ -7,6 +7,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import io.github.saltboard.core.ui.components.SaltboardShape
+import io.github.saltboard.data.model.Activity
 
 /** What a card is about; each has its own colours and badge shape ([SaltboardTopicColors]). */
 enum class Topic { Activity, Sleep, Heart, Energy, Fitness, Body, Water }
@@ -35,7 +36,8 @@ data class TopicColors(
 
 /**
  * Data shapes that need a tone of their own beside the topics' accents, each at least 3:1 on the
- * card it is drawn on: the stages on the sleep block, the others on the neutral card. Neighbours
+ * card it is drawn on: the stages on the sleep block, the bars of the days on the hero, the others
+ * on the neutral card. Neighbours
  * of one bar differ in height or pattern too, as their tones alone are close.
  */
 @Immutable
@@ -46,6 +48,9 @@ data class DataTones(
     val sleepAwake: Color,
     val stressRest: Color,
     val caloriesResting: Color,
+    /** The days on the hero of Trends, and the text on them. */
+    val heroBar: Color,
+    val onHeroBar: Color,
 )
 
 /**
@@ -57,6 +62,8 @@ data class DataTones(
 data class SaltboardTopicColors(
     /** The card without a topic colour; the topic then shows in the badge alone. */
     val neutral: CardTone,
+    /** A tile inside a [neutral] card: one quiet step of the same grey. */
+    val inner: CardTone,
     /**
      * The strong card of a screen about activity: the steps of Today, and of Me in the first weeks.
      * Its badge and bar take the text colour.
@@ -72,9 +79,12 @@ data class SaltboardTopicColors(
 
 private val LightNeutral = CardTone(Color(0xFFFFFFFF), Color(0xFF182028), Color(0xFF485058))
 private val DarkNeutral = CardTone(Color(0xFF1A2630), Color(0xFFE8F0F0), Color(0xFFB8C4C8))
+private val LightInner = LightNeutral.copy(container = Color(0xFFEEF1F4))
+private val DarkInner = DarkNeutral.copy(container = Color(0xFF263541))
 
 val SaltboardLightTopicColors = SaltboardTopicColors(
     neutral = LightNeutral,
+    inner = LightInner,
     hero = CardTone(Color(0xFFFFC048), Color(0xFF402800), Color(0xFF5D3F0B)),
     fitnessHero = CardTone(Color(0xFF88D878), Color(0xFF082808), Color(0xFF1F451B)),
     data = DataTones(
@@ -84,6 +94,8 @@ val SaltboardLightTopicColors = SaltboardTopicColors(
         sleepAwake = Color(0xFFA85800),
         stressRest = Color(0xFF5C94D0),
         caloriesResting = Color(0xFFC08747),
+        heroBar = Color(0xFFA05000),
+        onHeroBar = Color(0xFFFFFFFF),
     ),
     topics = mapOf(
         Topic.Activity to lightTopic(
@@ -127,6 +139,7 @@ val SaltboardLightTopicColors = SaltboardTopicColors(
 
 val SaltboardDarkTopicColors = SaltboardTopicColors(
     neutral = DarkNeutral,
+    inner = DarkInner,
     hero = CardTone(Color(0xFFF0A838), Color(0xFF301C00), Color(0xFF4D3108)),
     fitnessHero = CardTone(Color(0xFF7CCB6C), Color(0xFF062006), Color(0xFF1B3E16)),
     data = DataTones(
@@ -136,6 +149,8 @@ val SaltboardDarkTopicColors = SaltboardTopicColors(
         sleepAwake = Color(0xFFFFB040),
         stressRest = Color(0xFF5E8CC4),
         caloriesResting = Color(0xFF987239),
+        heroBar = Color(0xFF7A3E00),
+        onHeroBar = Color(0xFFFFFFFF),
     ),
     topics = mapOf(
         Topic.Activity to darkTopic(

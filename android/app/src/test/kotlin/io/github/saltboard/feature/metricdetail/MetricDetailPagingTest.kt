@@ -225,7 +225,7 @@ class MetricDetailPagingTest(private val metric: DetailMetric) {
      * waiting, so its queue shows what was planned.
      */
     private fun TestScope.prefetcher(repo: FakeGarminRepository) = Prefetcher(
-        target = RepositoryPrefetchTarget(repo, FakeClock({ today })),
+        target = RepositoryPrefetchTarget(repo),
         gate = object : PrefetchGate {
             override val foregroundInFlight = MutableStateFlow(1)
 

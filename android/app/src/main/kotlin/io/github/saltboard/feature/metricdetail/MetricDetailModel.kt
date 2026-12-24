@@ -15,6 +15,7 @@ import io.github.saltboard.core.metric.Vo2Estimate
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.metric.WeighInAge
 import io.github.saltboard.core.stats.Change
+import io.github.saltboard.core.stats.Polarity
 import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.DateSkeleton
@@ -30,6 +31,8 @@ import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale
+import kotlin.math.ceil
+import kotlin.math.floor
 
 /*
  * Pure logic of the metric detail screen (docs/ux-metric-detail.md), unit-tested in MetricDetailModelTest:
@@ -40,7 +43,7 @@ import java.util.Locale
 /**
  * The Weight hero's weigh-in ([MetricDetailMath.heroWeighIn]): its own day, [weight] and [muscle]
  * in the shown unit (kg or lb), body fat and body water in percent (null when the scale did not
- * measure them), and whether it is out of date for the selected day ([WeighInAge]: muted, with the
+ * measure them), its [change] against the weigh-in before it, and whether it is out of date for the selected day ([WeighInAge]: muted, with the
  * history icon).
  */
 data class HeroWeighIn(
@@ -50,7 +53,11 @@ data class HeroWeighIn(
     val muscle: Double?,
     val outOfDate: Boolean,
     val bodyWaterPercent: Double? = null,
+    val change: WeighInChange? = null,
 )
+
+/** The [change] of a weigh-in, in the shown unit, against the one before it, of the day [since]. */
+data class WeighInChange(val change: Change, val since: LocalDate)
 
 /**
  * Where the Weight hero's backwards search ([io.github.saltboard.data.repository.WeighInSearch])
@@ -97,7 +104,8 @@ object MetricDetailMath {
         DateRange.lastDays(date, range.days)
 
     /**
-     * Days to fetch: the window plus the 28 baseline days before the selected date. VO2max fetches one extra
+     * Days to fetch: the window plus the 28 baseline days before the selected date, and up to 30D the
+     * days before the window that it is compared with ([RangeFacts]). VO2max fetches one extra
      * 28-day block before the window instead: the value before the range starts its line and its change.
      */
     fun fetchWindow(date: LocalDate, range: DetailRange, metric: DetailMetric? = null): DateRange {
@@ -107,7 +115,16 @@ object MetricDetailMath {
         ) {
             return DateRange(shown.start.minusDays(TrendMath.BASELINE_DAYS.toLong()), date)
         }
-        val baselineStart = date.minusDays(TrendMath.BASELINE_DAYS.toLong())
+        val before =
+            if (RangeFacts.shownFor(
+                    range,
+                )
+            ) {
+                RangeFacts.WINDOWS * range.days
+            } else {
+                TrendMath.BASELINE_DAYS
+            }
+        val baselineStart = date.minusDays(maxOf(before, TrendMath.BASELINE_DAYS).toLong())
         return DateRange(
             if (baselineStart.isBefore(shown.start)) baselineStart else shown.start,
             date,
@@ -392,7 +409,23 @@ object MetricDetailMath {
             muscle = reading?.muscleKg?.times(factor),
             outOfDate = WeighInAge.isOutOfDate(day, date),
             bodyWaterPercent = reading?.waterPercent,
+            change = weighInChange(entry, LatestWeighIn.of(weighIns, day.minusDays(1)), factor),
         )
+    }
+
+    /** [entry] against the weigh-in [before] it; null without one. A change below 0.1 kg is none. */
+    private fun weighInChange(
+        entry: WeightEntry,
+        before: WeightEntry?,
+        factor: Double,
+    ): WeighInChange? {
+        val change = TrendMath.change(
+            entry.weightKg,
+            before?.weightKg,
+            DetailMetric.Weight.threshold,
+            Polarity.Neutral,
+        ) ?: return null
+        return WeighInChange(change.copy(delta = change.delta * factor), before!!.localDate!!)
     }
 
     /**

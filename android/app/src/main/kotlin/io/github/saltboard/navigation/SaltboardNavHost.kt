@@ -82,10 +82,10 @@ internal fun SaltboardNavHost(
     val openMetric: (DetailMetric, LocalDate, DetailRange) -> Unit = { metric, date, range ->
         navController.navigate(MetricDetailRoute(metric.name, date.toString(), range.name))
     }
-    val openActivities: (ActivityGroup, DateRange) -> Unit = { group, range ->
+    val openActivities: (ActivityGroup?, DateRange) -> Unit = { group, range ->
         navController.navigate(
             FilteredActivitiesRoute(
-                group.name,
+                group?.name,
                 range.start.toString(),
                 range.endInclusive.toString(),
             ),

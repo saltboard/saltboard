@@ -8,19 +8,14 @@ import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.DailySleep
 import io.github.saltboard.data.model.DailySummaryV2
-import io.github.saltboard.data.model.FitnessAge
 import io.github.saltboard.data.model.HrvSummary
-import io.github.saltboard.data.model.MaxMetDay
-import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.repository.Fetched
 import io.github.saltboard.data.repository.GarminRepository
-import io.github.saltboard.data.repository.LatestWeighIn
 import io.github.saltboard.data.repository.Part
 import io.github.saltboard.data.repository.PeriodCall
 import io.github.saltboard.data.repository.PeriodCalls
 import io.github.saltboard.data.repository.loadPart
-import java.time.LocalDate
 
 /*
  * Trends loads, refreshes and fails per card (android/docs/architecture.md section 3
@@ -29,32 +24,28 @@ import java.time.LocalDate
  */
 
 /** One of a period's own parts (the same six for the shown and the comparison period). */
-enum class PeriodPart { Days, Sleep, Hrv, Activities, MaxMetrics, Weight }
+enum class PeriodPart { Days, Sleep, Hrv, Activities, Weight }
 
 /**
  * One request behind a page of Trends: a [PeriodPart] of the shown period or, [ofPrevious], of
- * its comparison period, or the baseline or the fitness age ([periodPart] null).
+ * its comparison period, or the baseline ([periodPart] null).
  */
 enum class TrendsInput(val periodPart: PeriodPart? = null, val ofPrevious: Boolean = false) {
     Days(PeriodPart.Days),
     Sleep(PeriodPart.Sleep),
     Hrv(PeriodPart.Hrv),
     Activities(PeriodPart.Activities),
-    MaxMetrics(PeriodPart.MaxMetrics),
     Weight(PeriodPart.Weight),
     PreviousDays(PeriodPart.Days, ofPrevious = true),
     PreviousSleep(PeriodPart.Sleep, ofPrevious = true),
     PreviousHrv(PeriodPart.Hrv, ofPrevious = true),
     PreviousActivities(PeriodPart.Activities, ofPrevious = true),
-    PreviousMaxMetrics(PeriodPart.MaxMetrics, ofPrevious = true),
-    PreviousWeight(PeriodPart.Weight, ofPrevious = true),
     Baseline,
-    FitnessAge,
     ;
 
     companion object {
         /** The shown period's own parts: the cards and the hint card read them. */
-        val own: List<TrendsInput> = listOf(Days, Sleep, Hrv, Activities, MaxMetrics, Weight)
+        val own: List<TrendsInput> = listOf(Days, Sleep, Hrv, Activities, Weight)
     }
 }
 
@@ -65,7 +56,6 @@ data class PeriodParts(
     val sleep: Part<List<DailySleep>>? = null,
     val hrv: Part<List<HrvSummary>>? = null,
     val activities: Part<List<ActivityListItem>>? = null,
-    val maxMetrics: Part<List<MaxMetDay>>? = null,
     val weight: Part<WeightHistory>? = null,
 ) {
     /** The result of [key]; null while it is pending. */
@@ -74,29 +64,19 @@ data class PeriodParts(
         PeriodPart.Sleep -> sleep
         PeriodPart.Hrv -> hrv
         PeriodPart.Activities -> activities
-        PeriodPart.MaxMetrics -> maxMetrics
         PeriodPart.Weight -> weight
     }
 }
 
 /**
  * The parts of one page of Trends as they arrive: the shown period ([current]), its comparison
- * period ([previous]), the 28-day [baseline] and the [fitnessAge] at the period's end. A part is
- * null while its request is pending, else its result.
+ * period ([previous]) and the 28-day [baseline]. A part is null while its request is pending, else its
+ * result.
  */
 data class TrendsParts(
     val current: PeriodParts,
     val previous: PeriodParts,
     val baseline: Part<List<DailySummaryV2>>? = null,
-    val fitnessAge: Part<FitnessAge?>? = null,
-    /**
-     * The Weight card's backwards search
-     * ([io.github.saltboard.data.repository.QuietWeighInSearch]), run only when the period's
-     * weight request names no weigh-in on or before its end ([needsWeighInSearch]): the weigh-in it found, a loaded null when there is none in its
-     * look-back, or its failure; null while it has not answered. Not a [TrendsInput]: nothing
-     * waits for it (#143).
-     */
-    val weighInSearch: Part<WeightEntry?>? = null,
     /**
      * When the live data of each of the shown period's parts on hand was fetched (epoch millis);
      * a part with final data (a closed period) or none yet has no entry.
@@ -109,7 +89,7 @@ data class TrendsParts(
     fun part(key: TrendsInput): Part<*>? {
         val own = key.periodPart
         return when {
-            own == null -> if (key == TrendsInput.Baseline) baseline else fitnessAge
+            own == null -> baseline
             key.ofPrevious -> previous.part(own)
             else -> current.part(own)
         }
@@ -117,19 +97,6 @@ data class TrendsParts(
 
     /** True once every part in [keys] has loaded or failed. */
     fun settled(vararg keys: TrendsInput): Boolean = keys.all { part(it) != null }
-
-    /**
-     * True when the Weight card needs the backwards search: the period's weight request loaded
-     * without a weigh-in on or before the period's end (its own or Garmin's `previousDateWeight`,
-     * which reach back to [io.github.saltboard.data.repository.WeighInSearch.endBefore] of its
-     * first day), and the search has not answered.
-     */
-    val needsWeighInSearch: Boolean
-        get() {
-            val history = current.weight?.valueOrNull ?: return false
-            return weighInSearch !is Part.Loaded &&
-                LatestWeighIn.of(history, range.endInclusive) == null
-        }
 
     /** The parts still pending. */
     val pending: Set<TrendsInput>
@@ -159,8 +126,6 @@ data class TrendsParts(
         current = current.filledFrom(cached.current),
         previous = previous.filledFrom(cached.previous),
         baseline = baseline ?: cached.baseline,
-        fitnessAge = fitnessAge ?: cached.fitnessAge,
-        weighInSearch = weighInSearch ?: cached.weighInSearch,
         fetchedAt = cached.fetchedAt.filterKeys { part(it) == null } + fetchedAt,
     )
 
@@ -193,7 +158,6 @@ private fun PeriodParts.filledFrom(cached: PeriodParts): PeriodParts = copy(
     sleep = sleep ?: cached.sleep,
     hrv = hrv ?: cached.hrv,
     activities = activities ?: cached.activities,
-    maxMetrics = maxMetrics ?: cached.maxMetrics,
     weight = weight ?: cached.weight,
 )
 
@@ -207,9 +171,6 @@ internal enum class RequestScope {
 
     /** The 28 days before the shown period: closed days, read from the cache when there. */
     Baseline,
-
-    /** The fitness age at the shown period's end: refetched on a pull. */
-    Fitness,
 }
 
 /**
@@ -224,18 +185,17 @@ class TrendsRequest<T> internal constructor(
     private val write: TrendsParts.(Part<T>) -> TrendsParts,
 ) {
     /**
-     * Loads the part of the page of [parts] ([today] places a running period's fitness age): its
-     * result (failures captured) and, for the shown period's own parts, the age of its live data.
+     * Loads the part of the page of [parts]: its result (failures captured) and, for the shown
+     * period's own parts, the age of its live data.
      */
     suspend fun load(
         repository: GarminRepository,
         parts: TrendsParts,
-        today: LocalDate,
         refresh: Boolean,
     ): Fetched<Part<T>> {
         val range = if (scope == RequestScope.Previous) parts.previous.range else parts.range
-        val again = refresh && (scope == RequestScope.Shown || scope == RequestScope.Fitness)
-        val load = suspend { loadPart { call.load(repository, range, today, again) } }
+        val again = refresh && scope == RequestScope.Shown
+        val load = suspend { loadPart { call.load(repository, range, again) } }
         return if (scope == RequestScope.Shown) {
             repository.withDataAge { load() }
         } else {
@@ -251,10 +211,9 @@ class TrendsRequest<T> internal constructor(
     suspend fun arrive(
         repository: GarminRepository,
         parts: TrendsParts,
-        today: LocalDate,
         refresh: Boolean,
     ): TrendsArrival {
-        val fetched = load(repository, parts, today, refresh)
+        val fetched = load(repository, parts, refresh)
         return TrendsArrival(key, fetched.value.errorOrNull) { merge(it, fetched) }
     }
 
@@ -263,12 +222,8 @@ class TrendsRequest<T> internal constructor(
      * not cached or cannot be read: only the network load decides that a card failed
      * (architecture.md section 10.2 rule 9).
      */
-    suspend fun peek(
-        repository: GarminRepository,
-        parts: TrendsParts,
-        today: LocalDate,
-    ): TrendsArrival? {
-        val fetched = repository.cachedOnly { load(repository, parts, today, refresh = false) }
+    suspend fun peek(repository: GarminRepository, parts: TrendsParts): TrendsArrival? {
+        val fetched = repository.cachedOnly { load(repository, parts, refresh = false) }
             ?.takeIf { it.value is Part.Loaded }
             ?: return null
         return TrendsArrival(key, error = null) { merge(it, fetched) }
@@ -302,12 +257,6 @@ object TrendsRequests {
             RequestScope.Shown,
             { current.activities },
         ) { copy(current = current.copy(activities = it)) },
-        request(
-            TrendsInput.MaxMetrics,
-            PeriodCalls.maxMetrics,
-            RequestScope.Shown,
-            { current.maxMetrics },
-        ) { copy(current = current.copy(maxMetrics = it)) },
         request(TrendsInput.Weight, PeriodCalls.weight, RequestScope.Shown, { current.weight }) {
             copy(current = current.copy(weight = it))
         },
@@ -332,27 +281,9 @@ object TrendsRequests {
             RequestScope.Previous,
             { previous.activities },
         ) { copy(previous = previous.copy(activities = it)) },
-        request(
-            TrendsInput.PreviousMaxMetrics,
-            PeriodCalls.maxMetrics,
-            RequestScope.Previous,
-            { previous.maxMetrics },
-        ) { copy(previous = previous.copy(maxMetrics = it)) },
-        request(
-            TrendsInput.PreviousWeight,
-            PeriodCalls.weight,
-            RequestScope.Previous,
-            { previous.weight },
-        ) { copy(previous = previous.copy(weight = it)) },
         request(TrendsInput.Baseline, PeriodCalls.baseline, RequestScope.Baseline, { baseline }) {
             copy(baseline = it)
         },
-        request(
-            TrendsInput.FitnessAge,
-            PeriodCalls.fitnessAge,
-            RequestScope.Fitness,
-            { fitnessAge },
-        ) { copy(fitnessAge = it) },
     )
 
     private fun <T> request(

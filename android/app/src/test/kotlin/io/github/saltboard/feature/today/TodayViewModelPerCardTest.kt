@@ -145,7 +145,7 @@ class TodayViewModelPerCardTest {
         date: LocalDate,
         vararg except: String,
     ) {
-        RepositoryPrefetchTarget(repo, FakeClock({ today })).parts(PrefetchItem.Day(date))
+        RepositoryPrefetchTarget(repo).parts(PrefetchItem.Day(date))
             .filter { it.key !in except }
             .forEach { it.fetch() }
     }

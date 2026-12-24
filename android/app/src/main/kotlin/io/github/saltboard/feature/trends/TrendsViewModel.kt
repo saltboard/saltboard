@@ -12,14 +12,11 @@ import io.github.saltboard.core.ui.PageCache
 import io.github.saltboard.core.ui.UiState
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.repository.GarminRepository
-import io.github.saltboard.data.repository.Part
 import io.github.saltboard.data.repository.PeriodKind
 import io.github.saltboard.data.repository.PrefetchFocus
 import io.github.saltboard.data.repository.PrefetchFocusReporter
 import io.github.saltboard.data.repository.PrefetchFocusSink
 import io.github.saltboard.data.repository.PrefetchItem
-import io.github.saltboard.data.repository.QuietWeighInSearch
-import io.github.saltboard.data.repository.orShown
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -36,7 +33,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
@@ -46,7 +42,7 @@ import kotlinx.coroutines.withContext
  * One week or month at a time, with the pages of both lengths in one memory, so changing the length
  * shows a period that was seen or prefetched at once. Loads each part of the period, the previous
  * period (for "change vs last week/month"), the 28 days before the period (baseline,
- * health.md) and the fitness age on its own and rebuilds the summary with [TrendsAggregator]
+ * health.md) on its own and rebuilds the summary with [TrendsAggregator]
  * (pure, unit-tested) as each part arrives (android/docs/architecture.md section 3 "Per-card
  * loading").
  */
@@ -68,11 +64,6 @@ class TrendsViewModel(
      * user stops on.
      */
     private val settleMillis: Long = PrefetchFocusSink.SETTLE_MILLIS,
-    /**
-     * The "Show weight" setting (on by default): while it is off, the Weight card's backwards
-     * search never runs.
-     */
-    showWeight: Flow<Boolean> = flowOf(true),
 ) : ViewModel() {
     private val _state = MutableStateFlow(
         TrendsUiState(period, period.rangeContaining(clock.today()), clock.today()),
@@ -102,17 +93,6 @@ class TrendsViewModel(
         if (oldest != _state.value.range) parts.remove(oldest)
     }
 
-    /**
-     * The Weight card's backwards search ([searchWeighIn]), the period it runs for and whether it
-     * may go to Garmin.
-     */
-    private val weighIns = QuietWeighInSearch(repository, clock)
-    private var weighInSearchJob: Job? = null
-    private var weighInSearchRun: Pair<DateRange, Boolean>? = null
-
-    /** The "Show weight" setting as last read; false until it is known. */
-    private var weightShown = false
-
     init {
         load(refresh = false)
         viewModelScope.launch {
@@ -127,17 +107,6 @@ class TrendsViewModel(
         }
         viewModelScope.launch {
             prefetched.collect { item -> if (item is PrefetchItem.Period) onPrefetched(item.range) }
-        }
-        viewModelScope.launch {
-            showWeight.collect { shown ->
-                weightShown = shown
-                if (!shown) {
-                    weighInSearchJob?.cancel()
-                } else {
-                    // While the period loads, its weight part starts the search after the debounce.
-                    searchWeighIn(_state.value.range, network = loadJob?.isActive != true)
-                }
-            }
         }
     }
 
@@ -166,12 +135,10 @@ class TrendsViewModel(
 
     /**
      * Whether [range] should be fetched again: its live days are stale, or one of its cards failed
-     * with nothing cached, the Weight card's search included (it is retried quietly; offline or in
-     * a 429 cool-down the request fails at once).
+     * with nothing cached (offline or in a 429 cool-down the request fails at once).
      */
     private fun needsRefresh(range: DateRange, updatedAtMillis: Long?): Boolean =
-        isStale(range, updatedAtMillis) || parts[range]?.failed?.isNotEmpty() == true ||
-            (weightShown && parts[range]?.weighInSearch is Part.Failed)
+        isStale(range, updatedAtMillis) || parts[range]?.failed?.isNotEmpty() == true
 
     fun previous() {
         val shown = _state.value
@@ -228,7 +195,6 @@ class TrendsViewModel(
     private fun load(refresh: Boolean, debounce: Boolean = false) {
         loadJob?.cancel()
         neighboursJob?.cancel()
-        weighInSearchJob?.cancel()
         val range = _state.value.range
         _state.update {
             // A shown summary is refreshed behind the wavy bar only when it needs it; a fresh one
@@ -281,7 +247,6 @@ class TrendsViewModel(
      */
     private suspend fun loadParts(range: DateRange, refresh: Boolean): List<GarminException> {
         val load = currentCoroutineContext().job
-        val today = clock.today()
         // Only the latest parts are built: arrivals during a build collapse into the next one.
         val arrivals = Channel<Unit>(Channel.CONFLATED)
         val failures = mutableListOf<GarminException>()
@@ -290,7 +255,7 @@ class TrendsViewModel(
             coroutineScope {
                 for (request in TrendsRequests.all) {
                     launch {
-                        val arrival = request.arrive(repository, partsOf(range), today, refresh)
+                        val arrival = request.arrive(repository, partsOf(range), refresh)
                         val error = arrival.error
                         // The executor already told SessionManager: it signs out, Login shows.
                         if (error?.requiresLogin == true) {
@@ -301,7 +266,6 @@ class TrendsViewModel(
                         if (error != null && arrival.key in TrendsInput.own) failures += error
                         parts[range] = arrival.into(partsOf(range))
                         arrivals.send(Unit)
-                        if (arrival.key == TrendsInput.Weight) searchWeighIn(range, network = true)
                     }
                 }
             }
@@ -357,9 +321,8 @@ class TrendsViewModel(
      */
     private suspend fun peekInto(range: DateRange) {
         val empty = TrendsParts.of(TrendsPeriod.of(range), range)
-        val today = clock.today()
         val cached = coroutineScope {
-            TrendsRequests.all.map { async { it.peek(repository, empty, today) } }
+            TrendsRequests.all.map { async { it.peek(repository, empty) } }
                 .awaitAll()
                 .fold(empty) { found, arrival -> arrival?.into(found) ?: found }
         }
@@ -368,35 +331,6 @@ class TrendsViewModel(
         if (filled == current) return
         parts[range] = filled
         rebuild(range, fromCache = true)
-        // The search's blocks may be cached too: the Weight card shows at once.
-        if (range == _state.value.range) searchWeighIn(range, network = false)
-    }
-
-    /**
-     * The Weight card's backwards search for [range] ([QuietWeighInSearch], #143), in its own job:
-     * the period's load, its refresh indicator and the other cards never wait for it, and the card
-     * appears in its slot when it answers. Only while "Show weight" is on and the period's weight
-     * part names no weigh-in ([TrendsParts.needsWeighInSearch]); with [network] the blocks the
-     * cache does not hold are fetched, else only the cache answers. It shares its blocks and cache
-     * keys with Today and the Weight detail, so it adds no request they have made.
-     */
-    private fun searchWeighIn(range: DateRange, network: Boolean) {
-        if (!weightShown || !partsOf(range).needsWeighInSearch) return
-        val running = weighInSearchRun?.takeIf { weighInSearchJob?.isActive == true }
-        // The same search runs already (a cache-only one gives way to one that may fetch).
-        if (running == (range to true) || running == (range to network)) return
-        weighInSearchJob?.cancel()
-        weighInSearchRun = range to network
-        weighInSearchJob = viewModelScope.launch {
-            val found = weighIns.search(range.start, network) ?: return@launch
-            // A lost login: SessionManager signs out and Login replaces the screen.
-            if (found.errorOrNull?.requiresLogin == true) return@launch
-            val current = parts[range] ?: return@launch
-            parts[range] = current.copy(weighInSearch = found.orShown(current.weighInSearch))
-            // While the first summary is being built from the cache, this one takes its place: it
-            // shows the same cached parts, with the refresh behind them.
-            rebuild(range, fromCache = _state.value.content.data == null)
-        }
     }
 
     /**

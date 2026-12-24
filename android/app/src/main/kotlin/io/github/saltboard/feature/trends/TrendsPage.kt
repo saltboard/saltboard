@@ -3,16 +3,9 @@
 
 package io.github.saltboard.feature.trends
 
-import androidx.annotation.StringRes
-import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -23,22 +16,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.IntSize
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.LocalShowWeight
 import io.github.saltboard.core.ui.PagedScrollMemory
 import io.github.saltboard.core.ui.SourceStatus
 import io.github.saltboard.core.ui.TrackPosition
+import io.github.saltboard.core.ui.components.CARD_LIST_GAP
 import io.github.saltboard.core.ui.components.DataSourceLine
-import io.github.saltboard.core.ui.components.FailedCard
-import io.github.saltboard.core.ui.components.loadingCard
+import io.github.saltboard.core.ui.components.DisclaimerLine
+import io.github.saltboard.core.ui.components.cardListPadding
+import io.github.saltboard.core.ui.components.moving
 import io.github.saltboard.core.ui.openGarminConnectApp
 import io.github.saltboard.core.ui.rememberSourceStatus
-import io.github.saltboard.core.ui.theme.SaltboardSpacing
-import io.github.saltboard.core.ui.translucent.withTranslucentChrome
 import java.time.LocalDate
 
 /**
@@ -103,8 +92,8 @@ internal fun TrendsPage(
     LazyColumn(
         state = shownState,
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(SaltboardSpacing.gutter).withTranslucentChrome(),
-        verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.cardGap),
+        contentPadding = cardListPadding(),
+        verticalArrangement = Arrangement.spacedBy(CARD_LIST_GAP),
     ) {
         when {
             summary == null && hintCard != null -> {
@@ -120,7 +109,6 @@ internal fun TrendsPage(
                     // known about data that has not arrived.
                     sourceStatus = status
                         .takeUnless { summary == null || hint?.isError == true },
-                    isCurrent = state.isCurrent,
                     hintCard = hintCard,
                     unreachable = hint?.isError == true,
                 ),
@@ -148,7 +136,6 @@ private fun rememberLoadingListState(page: LazyListState): LazyListState = remem
  * What a page shows around its cards and what its cards do.
  *
  * @property sourceStatus what the attribution line says about the data next to its source.
- * @property isCurrent the current period: "Today so far" under an empty steps chart.
  * @property hintCard the hint card when the whole period has no data, else null.
  * @property unreachable the hint card says the period could not be loaded (offline, failed or
  *   rate limited): the cards whose parts failed are left out under it (#144).
@@ -156,7 +143,6 @@ private fun rememberLoadingListState(page: LazyListState): LazyListState = remem
 private class TrendsPageContext(
     val actions: TrendsPageActions,
     val sourceStatus: SourceStatus?,
-    val isCurrent: Boolean,
     val hintCard: (@Composable () -> Unit)?,
     val unreachable: Boolean,
 )
@@ -179,176 +165,41 @@ private fun LazyListScope.headItems(
 }
 
 /**
- * The period's cards. With a hint card (the whole period has no data) the hint sits under the
- * head and the totals, steps, sleep and recovery cards keep their frames with 0 and "—"
- * (docs/ux-empty-states.md section 5). A card whose part failed shows "Couldn't load" with Retry,
- * or is left out under a hint card that says the period could not be loaded ([TrendsPageContext]).
+ * The period's cards. With a hint card (the whole period has no data) the hint sits under the head
+ * and the cards keep their frames with "—" and the reason (docs/ux-empty-states.md section 5). A card
+ * whose part failed says so, or is left out under a hint card that says the period could not be
+ * loaded ([TrendsSummary.shows]).
  */
 private fun LazyListScope.trendsContent(
     summary: TrendsSummary,
     page: TrendsPageContext,
-    showWeight: Boolean = true,
+    showWeight: Boolean,
 ) {
     val hintCard = page.hintCard
     headItems(page.sourceStatus, summary.period, page.actions)
     // The hint card already explains an empty period; the note would repeat it.
     // The note waits until the parts that can fail have settled: it never flashes mid-load.
-    if (summary.failed.any && summary.hintReady && hintCard == null) partialNoteItem()
+    if (summary.failed.any && summary.hintReady && hintCard == null) {
+        item(key = "partial") { PartialNote(Modifier.moving(this)) }
+    }
     if (hintCard != null) item(key = "hint") { hintCard() }
-    // Each card shows its own skeleton until its own parts arrive (architecture.md section 3).
-    // The insights keep their slot with a skeleton until their parts settle and leave it with a
-    // size animation when there is none, so the cards below never jump.
-    insightsItem(summary)
-    cardSlotItems(summary, page)
-    // The activity types, Fitness and Weight cards (below the fold) appear once loaded or failed.
-    for (card in BelowTheFold.entries) {
-        if (card == BelowTheFold.Weight && !showWeight) continue
-        when {
-            !summary.failed.any(card.input) -> item(key = card.key) { card.Content(summary) }
-
-            summary.showsFailure(card.input, page.unreachable) -> item(key = card.key) {
-                FailedCard(stringResource(card.title), page.actions.onRefresh)
-            }
+    val actions = TrendsCardActions(page.actions.onOpenDay, page.actions.onRefresh)
+    val cards = TrendsCard.entries.filter {
+        (it != TrendsCard.Weight || showWeight) && summary.shows(it, page.unreachable)
+    }
+    for (card in cards) {
+        item(key = card.key, contentType = card) {
+            TrendsCardOf(card, summary, actions, Modifier.moving(this))
         }
     }
-    item(key = "footer") {
-        Text(
-            stringResource(R.string.trends_footer),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.fillMaxWidth().padding(vertical = SaltboardSpacing.s),
-            textAlign = TextAlign.Center,
-        )
-    }
-}
-
-/**
- * The cards that keep their frame ([TrendsCardKind]), each in its slot, but for the ones left out
- * under a hint card that says the period could not be loaded ([TrendsSummary.leftOut]).
- */
-private fun LazyListScope.cardSlotItems(summary: TrendsSummary, page: TrendsPageContext) {
-    val shown = TrendsCardKind.entries.filter {
-        (it != TrendsCardKind.Calendar || summary.period == TrendsPeriod.Month) &&
-            !summary.leftOut(it, page.unreachable)
-    }
-    for (kind in shown) {
-        // The recovery cards always keep their frames: "—" + "no readings this week" when empty.
-        if (kind == shown.firstOrNull { it in RECOVERY_CARDS }) {
-            item(key = "recovery-title") {
-                SectionTitle(stringResource(R.string.trends_recovery_title))
-            }
-        }
-        item(key = kind.name) {
-            TrendsCardSlot(
-                kind,
-                summary,
-                page.isCurrent,
-                page.actions.onOpenDay,
-                page.actions.onRefresh,
-            )
-        }
-    }
-}
-
-/**
- * The cards below the fold, each reading one [input]: drawn once it has data, "Couldn't load
- * ‹[title]›" when it failed.
- */
-private enum class BelowTheFold(
-    val key: String,
-    val input: TrendsInput,
-    @StringRes val title: Int,
-) {
-    Types("types", TrendsInput.Activities, R.string.trends_activities_title),
-    Fitness("fitness", TrendsInput.MaxMetrics, R.string.fitness_card_title),
-    Weight("weight", TrendsInput.Weight, R.string.trends_weight_title),
-    ;
-
-    /** The card of [summary]; nothing until it has data. */
-    @Composable
-    fun Content(summary: TrendsSummary) {
-        when (this) {
-            Types -> ActivityTypesCard(summary)
-            Fitness -> summary.fitness?.let { TrendsFitnessCard(it) }
-            Weight -> WeightCard(summary)
-        }
-    }
-}
-
-/** The recovery cards, in their order on the page. */
-private val RECOVERY_CARDS = listOf(
-    TrendsCardKind.RestingHr,
-    TrendsCardKind.Hrv,
-    TrendsCardKind.BodyBattery,
-    TrendsCardKind.Stress,
-)
-
-/**
- * The "partial data" note; it fades in and the cards below move down smoothly.
- */
-private fun LazyListScope.partialNoteItem() {
-    item(key = "partial") {
-        val motion = MaterialTheme.motionScheme
-        PartialNote(
-            Modifier.animateItem(
-                fadeInSpec = motion.defaultEffectsSpec(),
-                placementSpec = motion.defaultSpatialSpec(),
-                fadeOutSpec = motion.defaultEffectsSpec(),
-            ),
-        )
-    }
-}
-
-/**
- * The insights slot while its parts load or when there is an insight; an empty slot leaves with
- * a fade while the cards below move up smoothly.
- */
-private fun LazyListScope.insightsItem(summary: TrendsSummary) {
-    if (!summary.insightsPending && summary.insights.isEmpty()) return
-    item(key = "insights") {
-        val motion = MaterialTheme.motionScheme
-        InsightsSlot(
-            summary,
-            Modifier.animateItem(
-                fadeInSpec = motion.defaultEffectsSpec(),
-                placementSpec = motion.defaultSpatialSpec(),
-                fadeOutSpec = motion.defaultEffectsSpec(),
-            ),
-        )
-    }
-}
-
-/**
- * The insights card, or its skeleton ("Loading insights") while its parts load; a change of
- * height animates, so the cards below move smoothly.
- */
-@Composable
-private fun InsightsSlot(summary: TrendsSummary, modifier: Modifier) {
-    val size = MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>()
-    Box(modifier.animateContentSize(size)) {
-        if (summary.insightsPending) {
-            InsightsSkeleton(Modifier.loadingCard(stringResource(R.string.trends_loading_insights)))
-        } else {
-            InsightsCard(summary.insights)
-        }
-    }
-}
-
-@Composable
-private fun SectionTitle(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = SaltboardSpacing.s).semantics { heading() },
-    )
+    item(key = "disclaimer") { DisclaimerLine() }
 }
 
 @Composable
 private fun PartialNote(modifier: Modifier = Modifier) {
     Text(
         stringResource(R.string.trends_partial),
-        style = MaterialTheme.typography.bodySmall,
+        style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier.fillMaxWidth(),
     )

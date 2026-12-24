@@ -18,6 +18,7 @@ import io.github.saltboard.core.metric.WornDays
 import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.Section
+import io.github.saltboard.core.ui.components.WeightModel
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.repository.Part
@@ -138,15 +139,6 @@ data class Learning(
     val hrvStatus: Progress?,
     val vo2Max: Boolean,
     val fitnessAge: Boolean,
-)
-
-/** The latest weigh-in; [outOfDate] mutes it ([WeighInAge]). */
-@Immutable
-data class WeightModel(
-    val kg: Double,
-    val bodyFatPercent: Double?,
-    val date: LocalDate,
-    val outOfDate: Boolean,
 )
 
 object MeModelBuilder {

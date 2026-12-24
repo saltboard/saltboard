@@ -107,8 +107,10 @@ object HistoryMappers {
         val secondary = mutableMapOf<LocalDate, Double>()
         val labels = mutableMapOf<LocalDate, String>()
         val goal = mutableMapOf<LocalDate, Double>()
+        val byDay = mutableMapOf<LocalDate, DailySleep>()
         nights.filter { it.hasData }.forEach { n ->
             val day = date(n.calendarDate) ?: return@forEach
+            byDay[day] = n
             primary[day] = (n.sleepTimeSeconds ?: 0) / 3600.0
             n.score?.let { secondary[day] = it.toDouble() }
             n.scoreQualifier?.let { labels[day] = it }
@@ -119,6 +121,7 @@ object HistoryMappers {
             secondary = secondary,
             labels = labels,
             goal = goal,
+            nights = byDay,
         )
     }
 

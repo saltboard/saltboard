@@ -3,387 +3,150 @@
 
 package io.github.saltboard.feature.trends
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
-import io.github.saltboard.core.stats.Change
-import io.github.saltboard.core.ui.Format
-import io.github.saltboard.core.ui.GuideNumbers
-import io.github.saltboard.core.ui.LocalUnitSystem
-import io.github.saltboard.core.ui.chart.ShareBar
-import io.github.saltboard.core.ui.components.SaltboardCard
-import io.github.saltboard.core.ui.components.TrendChevron
-import io.github.saltboard.core.ui.components.durationText
-import io.github.saltboard.core.ui.components.viewTrendClickable
-import io.github.saltboard.core.ui.signedInt
-import io.github.saltboard.core.ui.theme.SaltboardSpacing
-import io.github.saltboard.core.ui.theme.SaltboardTheme
-import io.github.saltboard.core.ui.theme.icon
-import io.github.saltboard.core.ui.theme.tabularNumbers
-
-// ---------------------------------------------------------------- insights
+import io.github.saltboard.core.ui.components.FailedCard
+import io.github.saltboard.core.ui.components.WeightRow
+import java.time.LocalDate
 
 /**
- * Insights are messages, not metrics: `secondaryContainer` with `extraLarge` corners and
- * `onSecondaryContainer` text and icons, the one pair whose contrast the color scheme assures with
- * any wallpaper. The icon's shape and its label tell the kind of message (health.md section 6).
+ * The cards of a period in their order (docs/ux-trends.md section 1), each an item of the page's list
+ * with its [key] (the `scroll_to` names of android/docs/qa-screenshots.md) and the [inputs] it reads.
+ * A card shows its own skeleton while they load and its own failure when they failed with nothing
+ * cached (android/docs/architecture.md section 3 "Per-card loading").
  */
-@Composable
-internal fun InsightsCard(insights: List<TrendInsight>) {
-    if (insights.isEmpty()) return
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        ),
-    ) {
-        Column(
-            Modifier.padding(SaltboardSpacing.cardPadding),
-            verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
-        ) {
-            insights.forEach { insight ->
-                val icon = when (insight.severity) {
-                    InsightSeverity.Positive -> Icons.Filled.CheckCircle
-                    InsightSeverity.Info -> Icons.Filled.Info
-                    InsightSeverity.Attention -> Icons.Filled.Warning
-                }
-                Row(
-                    Modifier.semantics(mergeDescendants = true) {
-                    },
-                    horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
-                ) {
-                    Icon(
-                        icon,
-                        contentDescription = severityLabel(insight.severity),
-                        modifier = Modifier.size(20.dp),
-                    )
-                    Text(insightText(insight), style = MaterialTheme.typography.bodyMedium)
-                }
-            }
-        }
-    }
+internal enum class TrendsCard(val key: String, val inputs: List<TrendsInput>) {
+    Steps("steps", listOf(TrendsInput.Days)),
+    OnFoot("on-foot", listOf(TrendsInput.Days)),
+    Effort("effort", listOf(TrendsInput.Days, TrendsInput.Activities)),
+
+    /** It reads the period before too, and is built once all of its parts have settled. */
+    Compared("compared", emptyList()),
+    Sports("sports", listOf(TrendsInput.Activities)),
+    Sleep("sleep", listOf(TrendsInput.Sleep)),
+    Heart("heart", listOf(TrendsInput.Days, TrendsInput.Hrv)),
+    Energy("energy", listOf(TrendsInput.Days)),
+    Weight("weight", listOf(TrendsInput.Weight)),
 }
-
-@Composable
-private fun severityLabel(severity: InsightSeverity): String = stringResource(
-    when (severity) {
-        InsightSeverity.Positive -> R.string.trends_insight_positive
-        InsightSeverity.Info -> R.string.trends_insight_info
-        InsightSeverity.Attention -> R.string.trends_insight_attention
-    },
-)
-
-@Composable
-private fun insightText(insight: TrendInsight): String = when (insight) {
-    is TrendInsight.IntensityGoalReached -> stringResource(
-        R.string.trends_insight_intensity_reached,
-        GuideNumbers.weeklyIntensityMinutes(),
-    )
-
-    is TrendInsight.IntensityToGo -> pluralStringResource(
-        R.plurals.trends_insight_intensity_to_go,
-        insight.minutesToGo,
-        insight.minutesToGo,
-        GuideNumbers.weeklyIntensityMinutes(),
-    )
-
-    is TrendInsight.IntensityMonthAverageReached -> pluralStringResource(
-        R.plurals.trends_insight_intensity_month,
-        insight.perWeek,
-        Format.integer(insight.perWeek),
-        GuideNumbers.weeklyIntensityMinutes(),
-    )
-
-    is TrendInsight.ShortNights ->
-        stringResource(R.string.trends_insight_short_nights, GuideNumbers.sleepHours())
-
-    is TrendInsight.Vo2MaxUp -> stringResource(R.string.trends_insight_vo2max_up)
-}
-
-// ---------------------------------------------------------------- totals row
 
 /**
- * The totals tiles of [this] summary: one per known value, and the activity time's tile with
- * "Couldn't load" when the activities failed (an unknown time is never left out silently).
+ * True while what reads [input] shows its skeleton: the part is loading, or the period looks empty
+ * before the parts that decide it have settled ([TrendsSummary.hintReady]): one still loading may
+ * bring data, and a period that turns out unreachable shows the hint card instead of failed cards.
  */
-private val TrendsSummary.totalsTiles: List<TotalKind>
-    get() = buildList {
-        if (steps.dailyAverage != null) add(TotalKind.Steps)
-        if (distance.total != null) add(TotalKind.Distance)
-        if (activeKcal.total != null) add(TotalKind.ActiveKcal)
-        if (intensity.total != null) add(TotalKind.Intensity)
-        if (failed.any(TrendsInput.Activities)) {
-            add(TotalKind.ActivitiesFailed)
-        } else if (activities.count > 0) {
-            add(TotalKind.ActivityTime)
-        }
-    }
+internal fun TrendsSummary.showsSkeleton(input: TrendsInput): Boolean =
+    input in pending || (isEmpty && !hintReady)
 
 /**
- * True when the period has a day value for a totals tile: else the totals keep their slot with
- * the frame ([TotalsFrameCard]).
+ * Whether [card] has a place in the list. Under a hint card that says the period could not be loaded
+ * ([unreachable]) a card whose part failed has only a failure of its own to add, so it is left out.
  */
-internal val TrendsSummary.hasTotalsTiles: Boolean
-    get() = steps.dailyAverage != null || distance.total != null || activeKcal.total != null ||
-        intensity.total != null || activities.count > 0
+internal fun TrendsSummary.shows(card: TrendsCard, unreachable: Boolean): Boolean {
+    if (unreachable && card.inputs.any { failed.any(it) }) return false
+    return when (card) {
+        TrendsCard.Compared -> changes != null || changesPending
 
-@Composable
-internal fun TotalsCard(summary: TrendsSummary) {
-    val reference = summary.previousReference()
-    val tiles = summary.totalsTiles
-    if (tiles.isEmpty()) return
-    SaltboardCard {
-        Column(
-            Modifier.padding(SaltboardSpacing.cardPadding),
-            verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
-        ) {
-            Text(
-                stringResource(R.string.trends_totals_title),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(bottom = SaltboardSpacing.xxs),
-            )
-            // Tiles are contained blocks: `shapes.medium` on `surfaceContainer`, one level above the
-            // card, equal height per row.
-            tiles.chunked(2).forEach { row ->
-                Row(
-                    Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-                    horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
-                ) {
-                    row.forEach { kind ->
-                        Box(
-                            Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
-                                .clip(MaterialTheme.shapes.medium)
-                                .background(MaterialTheme.colorScheme.surfaceContainer),
-                        ) { TotalTileFor(kind, summary, reference) }
-                    }
-                    if (row.size == 1) Spacer(Modifier.weight(1f))
-                }
-            }
-        }
+        TrendsCard.Sports ->
+            showsSkeleton(TrendsInput.Activities) || failed.any(TrendsInput.Activities) ||
+                activities.byType.isNotEmpty()
+
+        // No skeleton: most weeks have no weigh-in, and a row that goes again is worse than one that comes.
+        TrendsCard.Weight -> weight != null || (failed.any(TrendsInput.Weight) && hintReady)
+
+        else -> true
     }
 }
 
-/** A totals tile that opens its metric (ripple in the tile's `shapes.medium`, at least 48 dp). */
+/** What the cards of a page do besides opening metrics and activities. */
+internal class TrendsCardActions(val onOpenDay: (LocalDate) -> Unit, val onRetry: () -> Unit)
+
+/** [card] of [summary]: its skeleton, its failure with Retry, or its data. */
 @Composable
-private fun Modifier.tileClickable(metric: DetailMetric?): Modifier {
-    val open = LocalOpenMetric.current
-    val onClick = if (metric != null && open != null) ({ open(metric) }) else null
-    return this.fillMaxSize().viewTrendClickable(
-        MaterialTheme.shapes.medium,
-        onClick,
-    ).heightIn(min = 48.dp).padding(SaltboardSpacing.s)
-}
-
-@Composable
-private fun TileLabel(text: String, tappable: Boolean) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        // One line next to the chevron (a wrapped "Active calories per day" looks broken); the labels are short,
-        // larger fonts ellipsize and TalkBack still reads the whole label.
-        Text(
-            text,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false),
-        )
-        if (tappable) TrendChevron(16.dp)
-    }
-}
-
-private enum class TotalKind {
-    Steps,
-    Distance,
-    ActiveKcal,
-    Intensity,
-    ActivityTime,
-
-    /** The activities failed: the activity time is unknown ("—", "couldn't load"). */
-    ActivitiesFailed,
-}
-
-@Composable
-private fun TotalTileFor(kind: TotalKind, summary: TrendsSummary, reference: Reference) {
-    val units = LocalUnitSystem.current
-    when (kind) {
-        TotalKind.Steps -> TotalTile(
-            label = stringResource(R.string.trends_steps_per_day),
-            value = Format.integer(summary.steps.dailyAverage),
-            unit = null,
-            secondary = withCoverage(
-                stringResource(R.string.trends_total_value, Format.integer(summary.steps.total)),
-                summary.coverage(summary.steps.perDay),
-            ),
-            change = summary.steps.change,
-            changePending = summary.steps.changePending,
-            reference = reference,
-            metric = DetailMetric.Steps,
-        )
-
-        TotalKind.Distance -> TotalTile(
-            label = stringResource(R.string.metric_distance),
-            value =
-                summary.distance.total?.let { Format.longDistanceMeasure(it, units).number }
-                    ?: Format.decimal(null),
-            unit = units.distanceUnit.symbol,
-            secondary = stringResource(
-                R.string.trends_per_day_value,
-                Format.distance(summary.distance.dailyAverage, units),
-            ),
-            change = summary.distance.change,
-            changePending = summary.distance.changePending,
-            reference = reference,
-            metric = DetailMetric.Distance,
-        )
-
-        TotalKind.ActiveKcal -> TotalTile(
-            label = stringResource(R.string.trends_active_kcal_per_day),
-            value = Format.integer(summary.activeKcal.dailyAverage),
-            unit = stringResource(R.string.unit_kcal),
-            secondary = stringResource(
-                R.string.trends_total_value,
-                Format.integer(summary.activeKcal.total),
-            ),
-            change = summary.activeKcal.change,
-            changePending = summary.activeKcal.changePending,
-            reference = reference,
-            metric = DetailMetric.ActiveKcal,
-        )
-
-        TotalKind.Intensity -> IntensityTile(summary)
-
-        TotalKind.ActivityTime -> TotalTile(
-            label = stringResource(R.string.trends_activity_time),
-            value = null,
-            unit = null,
-            duration = summary.activities.totalSeconds,
-            secondary = pluralText(
-                R.plurals.trends_activity_count,
-                summary.activities.count,
-                summary.activities.count,
-            ),
-            change = summary.activities.timeChange,
-            changePending = summary.activities.changePending,
-            reference = reference,
-        )
-
-        TotalKind.ActivitiesFailed -> TotalTile(
-            label = stringResource(R.string.trends_activity_time),
-            value = stringResource(R.string.today_value_missing),
-            unit = null,
-            secondary = stringResource(R.string.trends_tile_failed),
-            change = null,
-            reference = reference,
-        )
-    }
-}
-
-@Composable
-private fun TotalTile(
-    label: String,
-    value: String?,
-    unit: String?,
-    duration: Double? = null,
-    secondary: String?,
-    change: Change?,
-    reference: Reference,
-    changePending: Boolean = false,
-    formatDelta: (Double) -> String = { signedInt(it) },
-    metric: DetailMetric? = null,
+internal fun TrendsCardOf(
+    card: TrendsCard,
+    summary: TrendsSummary,
+    actions: TrendsCardActions,
+    modifier: Modifier = Modifier,
 ) {
-    Column(
-        Modifier.tileClickable(metric).semantics(mergeDescendants = true) {},
-        verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.numberToLabel),
-    ) {
-        TileLabel(label, metric != null && LocalOpenMetric.current != null)
-        if (duration != null) {
-            HeroValue(durationText(duration, heroStyle(large = false)), label = null, large = false)
-        } else {
-            HeroValue(value = value.orEmpty(), unit = unit, label = null, large = false)
+    when (card) {
+        TrendsCard.Steps -> OneCard(
+            summary,
+            TrendsInput.Days,
+            R.string.today_steps_title,
+            actions,
+            modifier,
+            skeleton = { StepsHeroSkeleton(summary, it) },
+        ) { StepsHero(summary, actions.onOpenDay, it) }
+
+        TrendsCard.OnFoot -> SumTiles(TileRow.MovedAndBurned, summary, modifier)
+
+        TrendsCard.Effort -> SumTiles(TileRow.Effort, summary, modifier)
+
+        TrendsCard.Compared -> when (val changes = summary.changes) {
+            null -> CompareCardSkeleton(summary, modifier)
+            else -> CompareCard(changes, summary, modifier)
         }
-        if (secondary != null) {
-            Text(
-                secondary,
-                style = MaterialTheme.typography.bodySmall.tabularNumbers(),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+
+        TrendsCard.Sports -> OneCard(
+            summary,
+            TrendsInput.Activities,
+            R.string.trends_sports,
+            actions,
+            modifier,
+            skeleton = { SportsCardSkeleton(summary, it) },
+        ) { SportsCard(summary.activities, it) }
+
+        TrendsCard.Sleep -> OneCard(
+            summary,
+            TrendsInput.Sleep,
+            R.string.today_sleep_title,
+            actions,
+            modifier,
+            skeleton = { SleepCardSkeleton(summary, it) },
+        ) { SleepCard(summary, it) }
+
+        TrendsCard.Heart -> RecoveryTiles(RecoveryRow.Heart, summary, modifier)
+
+        TrendsCard.Energy -> RecoveryTiles(RecoveryRow.Energy, summary, modifier)
+
+        TrendsCard.Weight -> {
+            val weight = summary.weight
+            val open = LocalOpenMetric.current
+            if (weight == null) {
+                Box(modifier) {
+                    FailedCard(stringResource(R.string.today_weight_title), actions.onRetry)
+                }
+            } else {
+                val onOpen = { open?.invoke(DetailMetric.Weight) ?: Unit }
+                WeightRow(weight, summary.today, onOpen, modifier)
+            }
         }
-        ChangeLine(change, reference, pending = changePending, formatDelta = formatDelta)
     }
 }
 
+/** A card with one part of its own, [input]; [title] names it when it could not be loaded. */
 @Composable
-private fun IntensityTile(summary: TrendsSummary) {
-    val intensity = summary.intensity
-    val isWeek = summary.period == TrendsPeriod.Week
-    val shown = if (isWeek) intensity.total else intensity.perWeekAverage
-    val goal = intensity.weeklyGoal
-    Column(
-        Modifier.tileClickable(DetailMetric.Intensity).semantics(mergeDescendants = true) {},
-        verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.numberToLabel),
-    ) {
-        TileLabel(
-            stringResource(
-                if (isWeek) R.string.metric_intensity_minutes else R.string.trends_intensity_per_week,
-            ),
-            LocalOpenMetric.current != null,
-        )
-        HeroValue(
-            value = Format.integer(shown),
-            unit = stringResource(R.string.unit_min),
-            label = null,
-            large = false,
-        )
-        Text(
-            stringResource(R.string.trends_of_goal, Format.integer(goal)),
-            style = MaterialTheme.typography.bodySmall.tabularNumbers(),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        ShareBar(
-            fraction = ((shown ?: 0.0) / goal).toFloat(),
-            color = SaltboardTheme.colors.seriesIntensity,
-            modifier = Modifier.padding(vertical = SaltboardSpacing.xxs),
-        )
-        ChangeLine(
-            intensity.change,
-            summary.previousReference(),
-            pending = intensity.changePending,
-        )
+private fun OneCard(
+    summary: TrendsSummary,
+    input: TrendsInput,
+    @StringRes title: Int,
+    actions: TrendsCardActions,
+    modifier: Modifier,
+    skeleton: @Composable (Modifier) -> Unit,
+    card: @Composable (Modifier) -> Unit,
+) {
+    when {
+        summary.showsSkeleton(input) -> skeleton(modifier)
+
+        summary.failed.any(input) -> Box(modifier) {
+            FailedCard(stringResource(title), actions.onRetry)
+        }
+
+        else -> card(modifier)
     }
 }

@@ -28,6 +28,7 @@ import java.time.format.TextStyle
 import java.time.temporal.TemporalAccessor
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.math.abs
 import kotlin.math.roundToLong
 
 /**
@@ -473,6 +474,11 @@ object Format {
         fun f(date: LocalDate, pattern: String) = date.format(formatterOf(pattern, locale))
         val full = DateSkeleton.fallback(skeleton)
         val hasDay = 'd' in skeleton
+        if (skeleton ==
+            DateSkeleton.WEEKDAY_SHORT
+        ) {
+            return f(start, full) + RANGE_DASH + f(end, full)
+        }
         val sameYear = start.year == end.year
         val sameMonth = sameYear && start.month == end.month
         if (sameMonth && (!hasDay || start.dayOfMonth == end.dayOfMonth)) return f(end, full)

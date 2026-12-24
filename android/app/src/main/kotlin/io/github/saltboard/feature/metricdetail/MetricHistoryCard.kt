@@ -166,6 +166,7 @@ internal fun HistoryCard(
                     },
                 )
             }
+            RangeFactsLines(state, charge = name != null)
         }
     }
 }

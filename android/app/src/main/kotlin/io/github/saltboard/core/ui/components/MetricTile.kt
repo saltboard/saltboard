@@ -3,6 +3,7 @@
 
 package io.github.saltboard.core.ui.components
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.art.MetricGlyph
 import io.github.saltboard.core.ui.haptics.SaltboardHaptic
@@ -68,7 +70,11 @@ fun TileRowScope.MetricTile(
     status()
 }
 
-/** The card of a tile with its badge and label over any [content]; else as [MetricTile]. */
+/**
+ * The card of a tile with its badge and label over any [content]; else as [MetricTile].
+ *
+ * @param clickLabel what a tap opens, when it is not the metric's trend.
+ */
 @Composable
 fun TileRowScope.TopicTile(
     topic: Topic,
@@ -79,6 +85,7 @@ fun TileRowScope.TopicTile(
     modifier: Modifier = Modifier,
     tone: CardTone = SaltboardTheme.topics.neutral,
     footer: (@Composable () -> Unit)? = null,
+    @StringRes clickLabel: Int = R.string.metric_view_trend,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
@@ -90,7 +97,7 @@ fun TileRowScope.TopicTile(
     }
     TileCard(
         modifier
-            .viewTrendClickable(MaterialTheme.shapes.large, click)
+            .viewTrendClickable(MaterialTheme.shapes.large, click, clickLabel)
             // After the click, which it would clear: the tile is read once, in words.
             .clearAndSetSemantics { contentDescription = spoken },
         tone,

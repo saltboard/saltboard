@@ -7,7 +7,6 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -25,6 +24,8 @@ import io.github.saltboard.core.ui.chart.ChartLabel
 import io.github.saltboard.core.ui.chart.SaltboardColumnChart
 import io.github.saltboard.core.ui.chart.SaltboardLineChart
 import io.github.saltboard.core.ui.chart.SaltboardRangeBarChart
+import io.github.saltboard.core.ui.chart.chartAxisNumber
+import io.github.saltboard.core.ui.chart.roundTicks
 import io.github.saltboard.core.ui.components.ConnectedChoiceRow
 import io.github.saltboard.core.ui.formatValue
 import io.github.saltboard.core.ui.theme.SaltboardSizes
@@ -206,9 +207,12 @@ internal fun HistoryChartOf(
             } else {
                 emptyList()
             }
+            val drawn = idx.map { values[it]!! } + secondaryIdx.map { points[it].secondary!! } +
+                listOfNotNull(band?.start, band?.endInclusive)
             SaltboardLineChart(
                 x = idx.map { it.toDouble() },
                 y = idx.map { values[it]!! },
+                yTicks = drawn.takeIf { it.isNotEmpty() }?.let { roundTicks(it.min(), it.max()) },
                 height = SaltboardSizes.chartOnDetail,
                 color = seriesColor(metric),
                 xRange = 0.0..(points.size - 1).coerceAtLeast(1).toDouble(),

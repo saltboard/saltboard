@@ -5,8 +5,6 @@ package io.github.saltboard.feature.me
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -18,7 +16,6 @@ import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,6 +26,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
+import io.github.saltboard.core.metric.ChangeRow
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.HrvStatusMath
@@ -41,29 +39,21 @@ import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.GuideNumbers
-import io.github.saltboard.core.ui.art.MetricIcon
-import io.github.saltboard.core.ui.art.glyph
 import io.github.saltboard.core.ui.components.CardSkeleton
-import io.github.saltboard.core.ui.components.SaltboardCard
+import io.github.saltboard.core.ui.components.MetricTextRow
+import io.github.saltboard.core.ui.components.RowsCard
 import io.github.saltboard.core.ui.components.WholeWordsText
-import io.github.saltboard.core.ui.components.fitnessChangeAmount
+import io.github.saltboard.core.ui.components.differenceText
 import io.github.saltboard.core.ui.components.hrvStatusShareText
 import io.github.saltboard.core.ui.components.quietRowDetailStyle
+import io.github.saltboard.core.ui.components.rowTitle
+import io.github.saltboard.core.ui.components.rowValue
+import io.github.saltboard.core.ui.components.spokenDifference
+import io.github.saltboard.core.ui.components.spokenRowValue
 import io.github.saltboard.core.ui.loadingText
-import io.github.saltboard.core.ui.signed
-import io.github.saltboard.core.ui.signedDecimal
-import io.github.saltboard.core.ui.signedDuration
-import io.github.saltboard.core.ui.signedPercent
-import io.github.saltboard.core.ui.spokenBpm
-import io.github.saltboard.core.ui.spokenDuration
 import io.github.saltboard.core.ui.spokenList
-import io.github.saltboard.core.ui.spokenMetricNumber
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
-import io.github.saltboard.core.ui.theme.metricNumber
-import io.github.saltboard.core.ui.titleRes
-import io.github.saltboard.core.ui.topic
-import kotlin.math.abs
 
 /*
  * "Over the last months" and "Below the reference" (docs/ux-me.md section 5): neutral cards of rows
@@ -135,23 +125,6 @@ internal fun BelowReferenceCard(
             spoken = spokenList(listOf(title, spokenRowValue(row.metric, row.value), reference)),
             onOpen = { onOpen(row.metric, DetailRange.D30) },
         )
-    }
-}
-
-/** A neutral card with a heading over rows as wide as the card. */
-@Composable
-private fun RowsCard(
-    @StringRes title: Int,
-    modifier: Modifier,
-    content: @Composable ColumnScope.() -> Unit,
-) = SaltboardCard(modifier) {
-    Column(Modifier.padding(vertical = SaltboardSpacing.s)) {
-        WholeWordsText(
-            stringResource(title),
-            MaterialTheme.typography.titleMedium,
-            Modifier.padding(horizontal = SaltboardSpacing.m).semantics { heading() },
-        )
-        content()
     }
 }
 
@@ -244,102 +217,6 @@ private fun windowText(metric: DetailMetric, recent: String, before: String): St
         else ->
             stringResource(R.string.me_changes_days, GuideNumbers.baselineDays(), recent, before)
     }
-
-/**
- * [value] of a row; the unit only where the number alone could be read as another one. A line never
- * ends inside it.
- */
-@Composable
-private fun rowValue(metric: DetailMetric, value: Double): String = when {
-    metric == DetailMetric.Sleep -> unbroken(Format.duration(value))
-
-    metric == DetailMetric.Intensity ->
-        unbroken("${Format.integer(value)} ${stringResource(R.string.unit_min)}")
-
-    metric.isFitnessEstimate -> Format.decimal(value)
-
-    else -> Format.integer(value)
-}
-
-/** [value] with its parts held together in a sentence, on one line and in their order. */
-private fun unbroken(value: String): String = Bidi.inSentence(value.replace(' ', '\u00A0'))
-
-/** [rowValue] for TalkBack, without a symbol. */
-@Composable
-private fun spokenRowValue(metric: DetailMetric, value: Double): String = when (metric) {
-    DetailMetric.Sleep -> spokenDuration(value)
-    DetailMetric.Intensity -> spokenMetricNumber(metric, Format.integer(value))
-    else -> rowValue(metric, value)
-}
-
-/** "+14%", "−22m", "+4 bpm", "+1.2". */
-private fun differenceText(row: ChangeRow): String {
-    val delta = row.change.delta
-    return when {
-        row.change.isPercent -> signedPercent(delta)
-        row.metric == DetailMetric.Sleep -> signedDuration(delta)
-        row.metric == DetailMetric.HeartRate -> signed(delta, Format.bpm(abs(delta)))
-        else -> signedDecimal(delta)
-    }
-}
-
-/** "14% higher", "22 minutes lower", "1.2 higher". */
-@Composable
-private fun spokenDifference(row: ChangeRow): String {
-    val delta = abs(row.change.delta)
-    val amount = when {
-        row.change.isPercent -> Format.integer(delta) + "%"
-        row.metric == DetailMetric.Sleep -> spokenDuration(delta)
-        row.metric == DetailMetric.HeartRate -> spokenBpm(delta)
-        else -> return fitnessChangeAmount(row.change, spoken = true)
-    }
-    val up = row.change.direction == Direction.Up
-    return stringResource(if (up) R.string.change_higher else R.string.change_lower, amount)
-}
-
-/** The resting heart rate has the detail of the heart rate, and its own name here. */
-@Composable
-private fun rowTitle(metric: DetailMetric, spoken: Boolean = false): String = stringResource(
-    when {
-        metric != DetailMetric.HeartRate -> metric.titleRes()
-        spoken -> R.string.fitness_factor_rhr
-        else -> R.string.today_vitals_rhr
-    },
-)
-
-/** Glyph, [title] over [detail], and [value] at the end where there is one ([MetricListRow]). */
-@Composable
-private fun MetricTextRow(
-    metric: DetailMetric,
-    title: String,
-    detail: String,
-    value: String?,
-    spoken: String,
-    onOpen: (() -> Unit)?,
-) = MetricListRow(
-    spoken = spoken,
-    onOpen = onOpen,
-    leading = {
-        MetricIcon(metric.glyph, tint = SaltboardTheme.topics.of(metric.topic).accent)
-    },
-    main = {
-        WholeWordsText(title, MaterialTheme.typography.titleSmall)
-        WholeWordsText(
-            detail,
-            quietRowDetailStyle(),
-            color = SaltboardTheme.topics.neutral.secondaryContent,
-        )
-    },
-    aside = {
-        if (value != null) {
-            Text(
-                value,
-                style = MaterialTheme.typography.titleMedium.metricNumber(),
-                softWrap = false,
-            )
-        }
-    },
-)
 
 /** [MeChangesCard] while its past loads, in the size of a usual one. */
 @Composable
