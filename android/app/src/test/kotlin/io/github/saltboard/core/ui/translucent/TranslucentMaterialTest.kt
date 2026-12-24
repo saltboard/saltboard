@@ -210,6 +210,6 @@ class TranslucentMaterialTest {
     private companion object {
         const val AA_TEXT = 4.5
         const val AA_GRAPHICS = 3.0
-        val CHANNEL = 0..255 step 51
+        val CHANNEL = 0..255 step 17
     }
 }

@@ -1,8 +1,8 @@
 # Saltboard — Design spec (Material 3 Expressive)
 
 Read with `docs/product.md` (IA and data are defined there). Target: Compose Material 3 **1.5.0**, Material 3
-Expressive. Why M3E, and why the translucent bars and smooth corners looks are on by default:
-`docs/adr/0017-translucent-bars-and-smooth-corners-on-by-default.md`.
+Expressive. Why M3E and smooth corners: `docs/adr/0017-translucent-bars-and-smooth-corners-on-by-default.md`; why the
+standard bars are the default and the translucent ones an option: `docs/adr/0019-standard-bars-by-default.md`.
 
 ## 0. Platform facts this spec relies on
 
@@ -184,10 +184,13 @@ never for body text.
 
 ### 2.3 Shape, spacing, elevation
 
-- **Corners:** the theme passes an explicit `SaltboardShapes` (`core/ui/theme/Shape.kt`). Use extraSmall 4 for tooltips and the chart scrubber,
-  small 8 for chips and the inner tiles of stat grids, medium 12 for list thumbnails and tiles, large 16 for cards, extraLarge 28
-  for the Today hero, insight messages, sheets, dialogs and the map's bottom corners, and full for rings, FAB and badges. The M3E
-  steps `largeIncreased` 20, `extraLargeIncreased` 32 and `extraExtraLarge` 48 are available. Activity glyph containers use
+- **Corners:** the theme passes an explicit scale (`saltboardShapes`, `core/ui/theme/Shape.kt`) that is concentric with
+  the corners of the display (`RoundedCorner`, 40 dp where none is reported), so nested shapes share their centre: large
+  for cards = display − 16 dp gutter (20 to 32 dp), medium for list thumbnails and inner tiles = card − 16 dp padding (at
+  least 12 dp), extraLarge for the hero, insight messages, dialogs and the map's bottom corners = card + 8 dp (at most
+  40 dp); a sheet has the display's own radius (`saltboardSheetShape`). Small controls keep fixed steps: extraSmall 4 for
+  tooltips and the chart scrubber, small 10 for chips and the inner tiles of stat grids; full for rings, FAB and badges.
+  The M3E steps `largeIncreased` (card + 4), `extraLargeIncreased` (hero + 4) and `extraExtraLarge` 48 are available. Activity glyph containers use
   `MaterialShapes.Cookie9Sided` **[exp]** through `ActivityGlyph`; empty and error states put their icon in a `Cookie12Sided`
   (`SaltboardStateIcon`). Interactive controls use the `shapes = …` overloads with the app's shapes (`saltboardButtonShapes()`,
   `saltboardIconButtonShapes()`, `saltboardToggleButtonShapes()`, `saltboardConnectedButtonShapes(index, count)` in
@@ -199,16 +202,16 @@ never for body text.
   ease from the straight sides towards the circle of the same radius and meet at the corner's middle, so the curvature
   never jumps and the corner starts 2 × radius from the vertex. Smoothing 1 (the library's maximum) because at the same
   radius smaller values barely show: at 0.6 the outline leaves the circular arc by under 1 % of the radius (a third of a
-  pixel on a card), at 1 by up to about 3 %, most visible on sheets, dialogs, the hero card and the translucent-bars
+  pixel on a card), at 1 by up to about 3 %, most visible on sheets, dialogs, the hero card and the
   cards; the apex stays on the arc, so no corner looks sharper. Where a side is too short, the library gives up
   smoothing before radius, so capsules keep round ends (only their long sides ease into them) and circles stay circles.
-  The setting does not apply to the floating tab bar (translucent-bars.md): its capsule (expanded and minimised, with its
-  shadow and clip), the selection lens and the tabs' press ripple always have circular ends
+  The setting does not apply to the floating tab bar (translucent-bars.md): its capsule (with its
+  shadow, edge and clip), the selection lens and the tabs' press ripple always have circular ends
   (`FloatingTabBarDefaults.Corners`). On a capsule only 64 dp tall the smooth long sides make the middle of the bar read
   thick, and the lens's 4 dp inset from the rim looks uneven where the two smooth outlines meet the ends; circular ends
   keep the lens concentric with the bar and the inset even all the way round.
   - **One source.** `SaltboardCorners` (`core/ui/theme/SaltboardCorners.kt`, read as `SaltboardTheme.corners`) builds every
-    rounded shape: the theme's scale (`follow(Shapes)`, also the translucent-bars scale), `shape(radius)`, `capsule`,
+    rounded shape: the theme's scale (`follow(Shapes)`), `shape(radius)`, `capsule`,
     `Circle`, component shapes (`follow(shape)` rebuilds an M3 default with the same corner sizes), and for canvases
     `roundRectPath(rect, radii)` and `fillRoundRect(…)` (chart bars, tooltips, reference chips, the tab bar's lens, the
     share image's map credit); the floating tab bar uses `SaltboardCorners.Circular` whatever the
@@ -287,7 +290,7 @@ never for body text.
 | Need | Compose API | Status |
 |---|---|---|
 | Theme | `MaterialExpressiveTheme`, `dynamicLight/DarkColorScheme` | stable |
-| App nav (Today · Week · Month · Activities) | `NavigationSuiteScaffold` + `NavigationSuiteItem`: short navigation bar on phone, wide navigation rail ≥ 600 dp; filled icon when selected, outlined otherwise | stable |
+| App nav (Today · Week · Month · Activities) | `NavigationSuiteScaffold` + `NavigationSuiteItem`: short navigation bar on phone, wide navigation rail ≥ 600 dp; filled icon when selected, outlined otherwise; every tab with its label (§4.1); or the floating tab bar (§11) | stable |
 | Top bar (Today, Week, Month, Activities; Day, metric details and joined sessions with a back arrow, the last with a menu for `⚙`) | `SaltboardMainTopBar`: title with `arrow_drop_down` and the whole date under it, one button that opens the picker; then `‹` `›` and `⚙` with `saltboardIconButtonShapes()` (morph on press), and `⟲` off the current period where there is room. On the page's colour, no divider, no change of colour on scroll. Laid out in the app, not with M3's `TopAppBar`: its fixed height cuts large text, and it has no place for the arrows under the date. Three forms by effective width (§4.1). Title and date slide on a change of period (`fastSpatialSpec`, `defaultEffectsSpec`). Spec: `docs/ux-period-navigation.md` §1 | custom |
 | Top bar (Settings and its screens) | `SaltboardTopAppBar`: `MediumFlexibleTopAppBar` with `exitUntilCollapsedScrollBehavior` (large title collapsing on scroll), subtitle + channel badge (`ChannelBadge`); small `TopAppBar` without a scroll behavior | stable |
 | Top bar (detail) | `TopAppBar` transparent over map → `surfaceContainer` after collapse | stable |
@@ -431,8 +434,8 @@ functions, `CompactLayoutTest`); screens read the window width with `windowWidth
 
 | Below 360 dp (narrow) or at a large font | Rule |
 |---|---|
-| Navigation bar (M3E short bar and floating tab bar) | Only the selected tab shows its label, the others are icons named by their content description (M3 guidance). Labels need 72 dp per tab at 100 % font, scaled by the font: at 200 % only the selected label shows on every phone. The four tabs keep ≥ 48 dp targets at 320 dp. In the M3E short bar a label is never cut: one that does not fit its tab (at 200 % on a 360 dp phone the selected label of most languages, such as "Aujourd’hui" or "アクティビティ") shrinks with `TextAutoSize` until it fits, never below its size at 100 % font (`NavBarLabel`, `ShortNavBarLabelsRenderTest` in every shipped language, #247). |
-| Floating tab bar | Side inset 12 dp instead of 20 dp below 360 dp. |
+| Tab bars (M3E bar and rail, floating tab bar) | Every tab always shows its icon and its whole label, all four labels in one size, so nothing moves or changes when the tab does; the label is also the tab's name. The labels are single words, so a second line cannot help: where the longest one does not fit its tab ("Actividades", "Aktywności", "Aujourd’hui" at a large font), all four get smaller until it fits, never below 12 dp, their size at 100 % (11 dp, M3's smallest text, in the floating bar on a 320 dp phone), and never an ellipsis (`TabLabels`). The bars grow with the label. The room of a label: a quarter of the window in the M3E bar (80 dp at 320 dp), 60 dp less where it stands beside the icon (a phone on its side), 80 dp in the rail; in the floating bar 10 dp less than its tab, whose ends are round (64 dp at 320 dp, 70 dp at 360 dp). "Actividades" needs 68.5 dp at 100 %; Japanese says 運動, because アクティビティ needs 88 dp. |
+| Floating tab bar | Side inset 8 dp instead of 16 dp below 360 dp. |
 | Metric tile rows (`MetricTileRow`; every row that moves to the new look) | By **effective width** = window width ÷ font scale (`CompactLayout.effectiveWidthDp`, `tileForm`), one number for narrow windows and large text. From 400 dp three tiles share the row and show a chevron; from 340 dp they share it without one; below 340 dp each has its own row; below 240 dp a card also holds one item per line (the label goes under the badge). Texts in a shared row are worded to fit it: a label on one line, at most two lines under the number. A word that is still wider than its tile's share (bold text of the system) sends the tiles into rows of their own too: never a cut or a break inside a word. Heights are minimums: tiles side by side are as tall as the tallest needs. |
 | Tile grids of the other cards | `gridColumns`: two columns from 130 % font; a row of four becomes 2 × 2 on a narrow phone (Today's sleep stage legend); rows of three stay. |
 | Chip rows | Scroll horizontally (Activities filter bar) or wrap (`FlowRow`, Share options); never squeeze. |
@@ -441,8 +444,9 @@ functions, `CompactLayoutTest`); screens read the window width with `windowWidth
 | Main top bar (`SaltboardMainTopBar`) | By **effective width** (`CompactLayout.topBarForm`): from 340 dp one row of 64 dp; below 340 dp the date has the whole width under the row of title, arrows and settings; the arrows go under the date only where the widest title of the screen does not fit beside them, so they never move while the user steps; below 240 dp the bar scrolls away with the content, too (`rememberTopBarScroll`). Heights are minimums. A long title gets smaller down to `titleMedium`, then wraps between words; never an ellipsis. |
 | Other top app bars, dialogs, sheets | M3E components wrap their titles. |
 
-`CompactNavRenderTest` renders both navigation bars on API 31 (Robolectric) at 320 dp and 360 dp, and at 200 % font,
-and the navigation rail on a wide window. `MetricTitlesRenderTest` renders the History card header in German and French
+`ShortNavBarLabelsRenderTest` and `FloatingTabBarLabelsRenderTest` draw both tab bars on API 31 (Robolectric) in every
+language at 320, 360 and 411 dp and 100, 130 and 200 %, and the bar of a phone on its side and the rail: no label is
+cut. `TabBarsRenderTest` scrolls every tab of the app to its end at 200 % in both looks: nothing stays under the bar. `MetricTitlesRenderTest` renders the History card header in German and French
 at 100 % and 200 % font and the top bar with every metric title in all 12 languages, on 360 dp: no line ends inside a
 word (`ChoiceLabelFit`), and no title is cut. `MainTopBarRenderTest` and `DataSourceLineRenderTest` do the same for
 the main screens' top bar and the attribution line, in every language at 320, 360 and 411 dp and 100, 130 and 200 %.
@@ -529,7 +533,7 @@ Plain `pathData` and `fillColor` only (no fonts, `<group>` transforms, arcs or g
 
 ## 8. Accessibility
 
-- **Touch targets** are ≥ 48×48 dp. The top-bar period arrows use `IconButton` (48), and chart scrubbing uses the whole chart height. The minimised floating tab bar's tab is the whole 68 × 52 dp capsule (`touchOutset`, translucent-bars.md §3).
+- **Touch targets** are ≥ 48×48 dp. The top-bar period arrows use `IconButton` (48), and chart scrubbing uses the whole chart height.
 - **Contrast:** text is ≥ 4.5:1 and graphics are ≥ 3:1. Trend and activity colors are always paired with an icon or text.
 - **TalkBack:**
   - Each metric card is one focus node (`Modifier.semantics(mergeDescendants = true)`), for example
@@ -818,34 +822,33 @@ arms out), towed riders lean back with the handle at the hips. Before/after shee
 
 ## 11. Translucent bars (experimental)
 
-An experimental look, on by default (Settings → Appearance → "Translucent bars (experimental)", DataStore
-`use_translucent_bars`, a stored off is kept, applied at once): a
-translucent, blurred bottom navigation bar that floats above the content and shrinks while scrolling, and translucent
-top bars that content scrolls under. M3E stays the reference design underneath and nothing here applies with the switch off. Mapping, values and contrast numbers: `translucent-bars.md`.
+An experimental look of the bars, off by default (Settings → Appearance → "Translucent bars (experimental)", DataStore
+`use_translucent_bars`, only a stored choice counts and it is kept, applied at once): a translucent, blurred tab bar
+that floats above the content, and translucent top bars that content scrolls under. It changes nothing but the bars.
+Mapping, values and contrast numbers: `translucent-bars.md`.
 
-- **Navigation layer only.** The tab bar becomes a floating, translucent milky capsule (inset 20 dp, 8 dp above
-  the gesture bar; no rim or bevel, only a soft shadow all around it; the selection is a very light concentric
-  `secondaryContainer` pill, as the M3 navigation indicator, with a filled icon and an emphasized label) that minimises to the selected tab while reading on and expands on scrolling back or
-  a tap (never with TalkBack on). Top bars keep their M3E content on a full-width translucent band. Cards, charts, data and
-  activity colours, sport art and the surf wave stay as in sections 2–10 (nothing translucent in the content layer).
+- **Navigation layer only.** The tab bar becomes a floating, milky capsule (inset 16 dp, 8 dp above the gesture bar) with
+  a 1 dp edge in `outline` and a soft shadow all around it. The selected tab lies on an opaque concentric pill in
+  `primary` with a filled icon and `onPrimary` content. It is always in view on the tabs. Top bars keep their M3E content
+  on a full-width translucent band. Cards, sheets, charts, data and activity colours, sport art and the surf wave stay as
+  in sections 2–10.
 - **Content under chrome.** Screens use `SaltboardScreenContent` + `withTranslucentChrome()` so lists scroll under both bars and
   still end above them; screens pass `saltboardScaffoldInsets()` so snackbars float above the tab bar.
-- **Material.** Blur 24 dp + saturation ×1.6 of the recorded content (`RenderEffect`), a milky `surface` tint at 55 %
-  (65 % dark) on the tab bar, flat (no rim or sheen). Frosted fallback (94 % tint, no blur) in Battery Saver, with One UI
-  "Reduce transparency and blur" or "High contrast text". Sheets: frosted container, larger radius.
+- **Material.** Blur 24 dp + saturation ×1.6 of the recorded content (`RenderEffect`), a milky `surface` tint at 84 %
+  on the tab bar, flat (no sheen or bevel). Frosted fallback (94 % tint, no blur) in Battery Saver, with One UI
+  "Reduce transparency and blur" or "High contrast text".
 - **Selection motion.** The lens's leading edge (in the direction of travel) moves on `fastSpatialSpec`, the trailing
   edge on `defaultSpatialSpec` (no delay), so it stretches by at most +24 % of its width (≤ 24 dp) on a jump to the
   next tab and +16 % (≤ 16 dp) on a longer one (never below 90 %, no height change), and overshoots through a soft
-  limit of `cap × tanh(excess / cap)`, the cap being the room between a tab's end and its label (about 8 dp at 100 %
-  font, at least 4 dp) and 4 dp past the first or last tab. Minimise/expand: both edges on `defaultSpatialSpec`, no
-  stretch. Drag: 1:1 with a `VirtualKey` click per tab crossed; the release springs with the finger's velocity, at
+  limit of `cap × tanh(excess / cap)`, the cap being the room between a tab's end and its label (5 dp) and
+  4 dp past the first or last tab. Drag: 1:1 with a `VirtualKey` click per tab crossed; the release springs with the finger's velocity, at
   least 400 dp/s towards the tab, so the settle always shows a bounce. "Remove animations" snaps.
 - **Shadow.** The floating capsule casts a soft drop shadow all around it, as M3's floating elements (floating
   toolbar, FAB: elevation level 3) pair a wide ambient and a tight key shadow: ambient blur 24 dp, 4 dp down, black at
   18 % (light) / 40 % (dark); key blur 4 dp, 1 dp down, black at 10 % / 24 %. Clearly visible over light content; over
-  dark content it stays subtle and the capsule's tonal contrast separates it. The same in the frosted fallback and
-  when minimised. Drop shadows with fixed colours, not elevation: the platform scales an elevation shadow by the
-  theme's shadow alphas (about 4 % ambient), which makes a soft one invisible. The plain M3E bar (translucent bars off) stays flush, tonal,
+  dark content it stays subtle and the capsule's tonal contrast separates it. The same in the frosted fallback.
+  Drop shadows with fixed colours, not elevation: the platform scales an elevation shadow by the
+  theme's shadow alphas (about 4 % ambient), which makes a soft one invisible. The standard bar is flush, tonal,
   without a shadow.
 - **Per-destination sampling.** Translucent chrome samples only its own destination's content: a top bar its own
   screen, the tab bar the destination on top of the back stack (`LocalTranslucentScope`, provided per NavHost entry
@@ -853,7 +856,6 @@ top bars that content scrolls under. M3E stays the reference design underneath a
   chrome that sampled every recorded layer would show the previous screen for a moment (#117). Any state that
   draws one screen's content into shared chrome (backdrops, samples, snapshots) is keyed to the destination it
   belongs to, never kept in the shell across navigation.
-- **Shapes.** Concentric with the display corner: cards = display radius − gutter (20–32 dp), tiles = card − padding.
 - **Code.** `LocalSaltboardLook` (`core/ui/theme/SaltboardLook.kt`) gates it; translucent-bars parts live in `core/ui/translucent/` and
   `navigation/FloatingTabBar*.kt`. New screens: use `SaltboardScreenContent`, `withTranslucentChrome()` and `saltboardScaffoldInsets()`.
 

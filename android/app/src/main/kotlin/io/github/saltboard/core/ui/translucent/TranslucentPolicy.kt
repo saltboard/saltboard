@@ -95,7 +95,7 @@ object TranslucentMaterial {
      * Milky `surface` tint of the floating tab bar, in both themes. The least at which the bar, its
      * `outline` edge and the content around it are 3:1 apart over every content.
      */
-    const val FLOATING_TINT = 0.82f
+    const val FLOATING_TINT = 0.84f
 
     /**
      * Tint opacity of full-width top bars: titles and subtitles sit on them, so they stay calmer.
