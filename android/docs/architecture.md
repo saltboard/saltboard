@@ -100,7 +100,8 @@ io.github.saltboard
     ├── today/        the day: cards, insights, steps sync check
     ├── trends/       Week + Month (TrendsPeriod), aggregation
     ├── activities/   paging list with filters and the activity index
-    ├── me/           VO2max over the years, fitness age, weight, the first weeks, the list of all metrics
+    ├── me/           VO2max over the years, fitness age, the last weeks, the own months, weight, the first weeks, the list
+    │                 of all metrics
     ├── activitydetail/ map, stats, charts, laps, runs and other FIT extras
     ├── joined/       joined sessions as one: numbers, map, heart rate and a table of the parts
     ├── metricdetail/ one metric over a day / week / month / year, fitness and weight details
@@ -603,6 +604,7 @@ the prefetch/caching policy has a unit test. The `pr-review` skill checks this
 | Week `W` / Month `M` (Trends) | `W−1` (+ its comparison `W−2`), then `W+1` (if it has started), then the month a tap on "Month" opens (+ its comparison month); months alike, with their week last. Which one that is: `docs/ux-period-navigation.md` §7 | as for the warm-up; a month spans 2 buckets per endpoint |
 | Day `D` of a metric detail (`MetricDay`) | `D−1`, `D+1` — the past first, **never after today**; no warm-up | one: the request the page needs beyond its history (`MetricDetailViewModel.dayCall`): the Day card's (HR, HRV, Body Battery, the summary for stress, sleep) or the fitness age of the day; none for metrics drawn from their history alone. The history chunks are loaded by the screen and shared by the neighbouring days; their missing chunks are read from the cache only |
 | Me, once a VO2max estimate is known (`Vo2Years`) | the 28-day blocks of VO2max between those Me has read and the start of the usual three years, newest first, a year (13 blocks) per item. Me asks for the next year when one is done, and stops once a year without an estimate lies before the first one; the chart grows once, when all are there | one per block, **once**: 13 for an account of a few months, 26 for one of about a year, about 33 for more; settled blocks are final. Never on a metered network |
+| Me, after the VO2max years (`MeHistory`), one part after the other, each only when it is not on the phone | 1. the 90 days and nights before Today's context (`ScreenRequests.comparedBefore`); 2. the daily summaries of the own months (`SummaryPages`); 3. the weekly fitness ages of half a year (the Sundays, as in the detail), only for a person who has one | 1. up to 4 per endpoint, 28-day blocks shared with Trends and the details; 2. at most 4, one per page; 3. 25 or 26, one per week. All **once**; settled days are final. Never on a metered network |
 | Activity list/detail | nothing (FIT files and activity details are large and opened rarely) | — |
 
 The 28-day context ranges Today needs are already shared, epoch-aligned buckets (§3), so day prefetch only
@@ -614,12 +616,27 @@ fetches the per-day endpoints. An item prefetches **everything its page is built
 | Me | Opened after Today | The first time ever | A pull |
 |---|---|---|---|
 | Daily summaries and nights of 28 days (Today's context) | 0 | 0 after Today, else 2 to 4 | 2 (yesterday and today) |
-| HRV of the same days, only for its status | 0 once a status is known | 1 or 2 | 0, or 1 without a status |
+| HRV of the same days | 0 once the last night has a status | 1 or 2 | 0, or 1 without a status of the last night |
 | VO2max of 180 days | 0 or 1 (yesterday and today) | 7 or 8 blocks; without any estimate 7 more, once | 1 |
 | Fitness age | 1 | 1, up to 8 when Garmin has none for the last days | 1 |
 | Weigh-in, only with "Show weight" | 1 | 1 or 2, and up to 6 search blocks when the last one is old | 1 |
 
 So an ordinary opening costs 2 or 3 requests. The list of all metrics costs none.
+
+The cards further down need more of the past. Each reads its own when it comes into view (`MeViewModel.onNear`), on any
+network, and on Wi-Fi prefetch has mostly read it before:
+
+| Card | The first time | Later | A pull |
+|---|---|---|---|
+| "Over the last months" and "Below the reference" | 6 to 8: the 90 days before, days and nights | 0; every 28 days one new block per endpoint, which Today's context reads anyway | 0 |
+| The fitness age in it | 0: from the phone only. 25 or 26 by prefetch on Wi-Fi, or by the detail; without them the row is absent | 1 a week, by prefetch | 0 |
+| The own months | 1 to 4 pages of 365 days, newest first, no further than a page without a worn day; none for an account that started in the last four months | 0; **one or two after each month** (the newest page ends with the last completed month) | 0 |
+
+`SummaryPages` aligns the pages to fixed days, so a settled page keeps its key and is never read again; the cuts of the newest
+page at earlier months are pruned (`SummaryPages.leftoverKeys`). A page is about 1 MB, so it stays on disk and out of the
+memory cache (`MemoryResponseCache.MAX_ENTRY_CHARS`), and is parsed once per opening of the app, when its card comes near.
+The running distance costs nothing: it comes from the activity index, once Activities has read it after the month's end
+(`ActivityIndex.covers`). A 429 for one of these requests is the failure of its own card.
 
 The years are read behind Me and not only when the detail is opened, because its card is made of them: the change of the
 typical value per year and a line per year need at least two calendar years, and half a year shows neither. They are the
@@ -641,6 +658,7 @@ defaults there and this table, together:
 | `periodNeighbours` / `meteredPeriodNeighbours` | `{Week, Month}` / `{Week, Month}` | lengths of Trends that prefetch their previous/next period (on metered: the previous one only) |
 | `otherLength` / `meteredOtherLength` | yes / no | whether Trends prefetches the period of its other length, after the neighbours. For the current week and month it is a cache hit: they are warmed on every network |
 | `vo2Years` / `meteredVo2Years` | yes / no | whether the usual years of VO2max are read behind Me, one after the other |
+| `meHistory` / `meteredMeHistory` | yes / no | whether the past that the lower cards of Me need is read behind it, after the VO2max years |
 | `sessionBudget` / `perMinuteBudget` | none / none | optional caps per session / rolling minute, **per budget kind** (rule 6) |
 | `quietMillis` | 500 ms | quiet period before prefetch starts (rule 2) |
 | `newSessionAfterMillis` | 30 min | time in the background that starts a new session (rule 6) |
@@ -746,6 +764,6 @@ Trends), because mobile data costs the user money.
   `PrefetchFocusReporter` holds a screen's visibility and last focus (only a visible screen reports, leaving
   clears only its own focus; `PrefetchFocusReporterTest`). Features never import `data.prefetch`.
 - Callers: `TodayViewModel` (day focus), `TrendsViewModel` (week/month focus), `MetricDetailViewModel` (metric
-  day focus: `PrefetchFocus.MetricDay`, items `PrefetchItem.DayPart`), `MeViewModel` (`PrefetchFocus.Vo2Years`), each with a `PrefetchFocusReporter` and a
+  day focus: `PrefetchFocus.MetricDay`, items `PrefetchItem.DayPart`), `MeViewModel` (`PrefetchFocus.Vo2Years`, then `PrefetchFocus.MeHistory`), each with a `PrefetchFocusReporter` and a
   `core.ui.PageCache` of the pages it has built (bounded, newest last) for the pager's neighbours (Me has no pager). ViewModels
   only report focus; they never prefetch themselves.

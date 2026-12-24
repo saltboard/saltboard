@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Arabic (ar). Translated with AI (rules: docs/ux-i18n.md).
+     The last weeks and the own months on Me. Keep placeholders (%1$s, %2$s…) exactly as in values/. -->
+<resources>
+    <string name="me_changes_title">خلال الأشهر الأخيرة</string>
+    <string name="me_changes_improving">في تحسّن</string>
+    <string name="me_changes_higher">أعلى من المعتاد</string>
+    <string name="me_changes_lower">أقل من المعتاد</string>
+    <string name="me_changes_steady">دون تغيّر يُذكر</string>
+    <string name="me_changes_days">آخر %1$s يومًا %2$s، وقبلها %3$s</string>
+    <string name="me_changes_nights">آخر %1$s ليلة %2$s، وقبلها %3$s</string>
+    <string name="me_changes_weeks">آخر %1$s أسابيع %2$s أسبوعيًا، وقبلها %3$s</string>
+    <string name="me_reference_title">أقل من القيمة المرجعية</string>
+    <string name="me_reference_intensity_title">دقائق الشدة أسبوعيًا، آخر %1$s أسابيع</string>
+    <string name="me_reference_intensity">القيمة المرجعية للبالغين: %1$s دقيقة أو أكثر (منظمة الصحة العالمية)</string>
+    <string name="me_reference_sleep_title">النوم، آخر %1$s ليلة</string>
+    <string name="me_reference_sleep">القيمة المرجعية للبالغين: %1$s ساعات أو أكثر (AASM وSRS)</string>
+    <string name="me_months_title">أنت بين أشهرك</string>
+    <string name="me_months_floors">الطوابق</string>
+    <string name="me_months_dots">كل نقطة شهر، والممتلئة لشهر كانت قيمته أقل</string>
+    <string name="me_months_label">&#x200F;%1$s: %2$s</string>
+    <string name="me_months_unit_steps">خطوة يوميًا</string>
+    <string name="me_months_unit_floors">طابق يوميًا</string>
+    <string name="me_months_unit_distance">&#x200F;%1$s شهريًا</string>
+    <string name="me_months_unit_intensity">دقيقة أسبوعيًا</string>
+    <string name="me_months_previous">الشهر السابق</string>
+    <string name="me_months_next">الشهر التالي</string>
+    <plurals name="me_months_steps_highest">
+        <item quantity="zero">&#x200F;%1$s: خطوات أكثر من كل شهر من أصل %2$s شهر سابق</item>
+        <item quantity="one">&#x200F;%1$s: خطوات أكثر من كل شهر من أصل %2$s شهر سابق</item>
+        <item quantity="two">&#x200F;%1$s: خطوات أكثر من كل شهر من أصل %2$s شهرين سابقين</item>
+        <item quantity="few">&#x200F;%1$s: خطوات أكثر من كل شهر من أصل %2$s أشهر سابقة</item>
+        <item quantity="many">&#x200F;%1$s: خطوات أكثر من كل شهر من أصل %2$s شهرًا سابقًا</item>
+        <item quantity="other">&#x200F;%1$s: خطوات أكثر من كل شهر من أصل %2$s شهر سابق</item>
+    </plurals>
+    <plurals name="me_months_steps_lowest">
+        <item quantity="zero">&#x200F;%1$s: خطوات أقل من كل شهر من أصل %2$s شهر سابق</item>
+        <item quantity="one">&#x200F;%1$s: خطوات أقل من كل شهر من أصل %2$s شهر سابق</item>
+        <item quantity="two">&#x200F;%1$s: خطوات أقل من كل شهر من أصل %2$s شهرين سابقين</item>
+        <item quantity="few">&#x200F;%1$s: خطوات أقل من كل شهر من أصل %2$s أشهر سابقة</item>
+        <item quantity="many">&#x200F;%1$s: خطوات أقل من كل شهر من أصل %2$s شهرًا سابقًا</item>
+        <item quantity="other">&#x200F;%1$s: خطوات أقل من كل شهر من أصل %2$s شهر سابق</item>
+    </plurals>
+    <plurals name="me_months_steps_higher">
+        <item quantity="zero">&#x200F;%1$s: خطوات أكثر من %2$s من أصل %3$s شهر سابق</item>
+        <item quantity="one">&#x200F;%1$s: خطوات أكثر من %2$s من أصل %3$s شهر سابق</item>
+        <item quantity="two">&#x200F;%1$s: خطوات أكثر من %2$s من أصل %3$s شهرين سابقين</item>
+        <item quantity="few">&#x200F;%1$s: خطوات أكثر من %2$s من أصل %3$s أشهر سابقة</item>
+        <item quantity="many">&#x200F;%1$s: خطوات أكثر من %2$s من أصل %3$s شهرًا سابقًا</item>
+        <item quantity="other">&#x200F;%1$s: خطوات أكثر من %2$s من أصل %3$s شهر سابق</item>
+    </plurals>
+    <plurals name="me_months_steps_lower">
+        <item quantity="zero">&#x200F;%1$s: خطوات أقل من %2$s من أصل %3$s شهر سابق</item>
+        <item quantity="one">&#x200F;%1$s: خطوات أقل من %2$s من أصل %3$s شهر سابق</item>
+        <item quantity="two">&#x200F;%1$s: خطوات أقل من %2$s من أصل %3$s شهرين سابقين</item>
+        <item quantity="few">&#x200F;%1$s: خطوات أقل من %2$s من أصل %3$s أشهر سابقة</item>
+        <item quantity="many">&#x200F;%1$s: خطوات أقل من %2$s من أصل %3$s شهرًا سابقًا</item>
+        <item quantity="other">&#x200F;%1$s: خطوات أقل من %2$s من أصل %3$s شهر سابق</item>
+    </plurals>
+    <plurals name="me_months_floors_highest">
+        <item quantity="zero">&#x200F;%1$s: طوابق أكثر من كل شهر من أصل %2$s شهر سابق</item>
+        <item quantity="one">&#x200F;%1$s: طوابق أكثر من كل شهر من أصل %2$s شهر سابق</item>
+        <item quantity="two">&#x200F;%1$s: طوابق أكثر من كل شهر من أصل %2$s شهرين سابقين</item>
+        <item quantity="few">&#x200F;%1$s: طوابق أكثر من كل شهر من أصل %2$s أشهر سابقة</item>
+        <item quantity="many">&#x200F;%1$s: طوابق أكثر من كل شهر من أصل %2$s شهرًا سابقًا</item>
+        <item quantity="other">&#x200F;%1$s: طوابق أكثر من كل شهر من أصل %2$s شهر سابق</item>
+    </plurals>
+    <plurals name="me_months_floors_lowest">
+        <item quantity="zero">&#x200F;%1$s: طوابق أقل من كل شهر من أصل %2$s شهر سابق</item>
+        <item quantity="one">&#x200F;%1$s: طوابق أقل من كل شهر من أصل %2$s شهر سابق</item>
+        <item quantity="two">&#x200F;%1$s: طوابق أقل من كل شهر من أصل %2$s شهرين سابقين</item>
+        <item quantity="few">&#x200F;%1$s: طوابق أقل من كل شهر من أصل %2$s أشهر سابقة</item>
+        <item quantity="many">&#x200F;%1$s: طوابق أقل من كل شهر من أصل %2$s شهرًا سابقًا</item>
+        <item quantity="other">&#x200F;%1$s: طوابق أقل من كل شهر من أصل %2$s شهر سابق</item>
+    </plurals>
+    <plurals name="me_months_floors_higher">
+        <item quantity="zero">&#x200F;%1$s: طوابق أكثر من %2$s من أصل %3$s شهر سابق</item>
+        <item quantity="one">&#x200F;%1$s: طوابق أكثر من %2$s من أصل %3$s شهر سابق</item>
+        <item quantity="two">&#x200F;%1$s: طوابق أكثر من %2$s من أصل %3$s شهرين سابقين</item>
+        <item quantity="few">&#x200F;%1$s: طوابق أكثر من %2$s من أصل %3$s أشهر سابقة</item>
+        <item quantity="many">&#x200F;%1$s: طوابق أكثر من %2$s من أصل %3$s شهرًا سابقًا</item>
+        <item quantity="other">&#x200F;%1$s: طوابق أكثر من %2$s من أصل %3$s شهر سابق</item>
+    </plurals>
+    <plurals name="me_months_floors_lower">
+        <item quantity="zero">&#x200F;%1$s: طوابق أقل من %2$s من أصل %3$s شهر سابق</item>
+        <item quantity="one">&#x200F;%1$s: طوابق أقل من %2$s من أصل %3$s شهر سابق</item>
+        <item quantity="two">&#x200F;%1$s: طوابق أقل من %2$s من أصل %3$s شهرين سابقين</item>
+        <item quantity="few">&#x200F;%1$s: طوابق أقل من %2$s من أصل %3$s أشهر سابقة</item>
+        <item quantity="many">&#x200F;%1$s: طوابق أقل من %2$s من أصل %3$s شهرًا سابقًا</item>
+        <item quantity="other">&#x200F;%1$s: طوابق أقل من %2$s من أصل %3$s شهر سابق</item>
+    </plurals>
+    <plurals name="me_months_running_highest">
+        <item quantity="zero">&#x200F;%1$s: جري أكثر من كل شهر من أصل %2$s شهر سابق</item>
+        <item quantity="one">&#x200F;%1$s: جري أكثر من كل شهر من أصل %2$s شهر سابق</item>
+        <item quantity="two">&#x200F;%1$s: جري أكثر من كل شهر من أصل %2$s شهرين سابقين</item>
+        <item quantity="few">&#x200F;%1$s: جري أكثر من كل شهر من أصل %2$s أشهر سابقة</item>
+        <item quantity="many">&#x200F;%1$s: جري أكثر من كل شهر من أصل %2$s شهرًا سابقًا</item>
+        <item quantity="other">&#x200F;%1$s: جري أكثر من كل شهر من أصل %2$s شهر سابق</item>
+    </plurals>
+    <plurals name="me_months_running_lowest">
+        <item quantity="zero">&#x200F;%1$s: جري أقل من كل شهر من أصل %2$s شهر سابق</item>
+        <item quantity="one">&#x200F;%1$s: جري أقل من كل شهر من أصل %2$s شهر سابق</item>
+        <item quantity="two">&#x200F;%1$s: جري أقل من كل شهر من أصل %2$s شهرين سابقين</item>
+        <item quantity="few">&#x200F;%1$s: جري أقل من كل شهر من أصل %2$s أشهر سابقة</item>
+        <item quantity="many">&#x200F;%1$s: جري أقل من كل شهر من أصل %2$s شهرًا سابقًا</item>
+        <item quantity="other">&#x200F;%1$s: جري أقل من كل شهر من أصل %2$s شهر سابق</item>
+    </plurals>
+    <plurals name="me_months_running_higher">
+        <item quantity="zero">&#x200F;%1$s: جري أكثر من %2$s من أصل %3$s شهر سابق</item>
+        <item quantity="one">&#x200F;%1$s: جري أكثر من %2$s من أصل %3$s شهر سابق</item>
+        <item quantity="two">&#x200F;%1$s: جري أكثر من %2$s من أصل %3$s شهرين سابقين</item>
+        <item quantity="few">&#x200F;%1$s: جري أكثر من %2$s من أصل %3$s أشهر سابقة</item>
+        <item quantity="many">&#x200F;%1$s: جري أكثر من %2$s من أصل %3$s شهرًا سابقًا</item>
+        <item quantity="other">&#x200F;%1$s: جري أكثر من %2$s من أصل %3$s شهر سابق</item>
+    </plurals>
+    <plurals name="me_months_running_lower">
+        <item quantity="zero">&#x200F;%1$s: جري أقل من %2$s من أصل %3$s شهر سابق</item>
+        <item quantity="one">&#x200F;%1$s: جري أقل من %2$s من أصل %3$s شهر سابق</item>
+        <item quantity="two">&#x200F;%1$s: جري أقل من %2$s من أصل %3$s شهرين سابقين</item>
+        <item quantity="few">&#x200F;%1$s: جري أقل من %2$s من أصل %3$s أشهر سابقة</item>
+        <item quantity="many">&#x200F;%1$s: جري أقل من %2$s من أصل %3$s شهرًا سابقًا</item>
+        <item quantity="other">&#x200F;%1$s: جري أقل من %2$s من أصل %3$s شهر سابق</item>
+    </plurals>
+    <plurals name="me_months_intensity_highest">
+        <item quantity="zero">&#x200F;%1$s: دقائق شدة أكثر من كل شهر من أصل %2$s شهر سابق</item>
+        <item quantity="one">&#x200F;%1$s: دقائق شدة أكثر من كل شهر من أصل %2$s شهر سابق</item>
+        <item quantity="two">&#x200F;%1$s: دقائق شدة أكثر من كل شهر من أصل %2$s شهرين سابقين</item>
+        <item quantity="few">&#x200F;%1$s: دقائق شدة أكثر من كل شهر من أصل %2$s أشهر سابقة</item>
+        <item quantity="many">&#x200F;%1$s: دقائق شدة أكثر من كل شهر من أصل %2$s شهرًا سابقًا</item>
+        <item quantity="other">&#x200F;%1$s: دقائق شدة أكثر من كل شهر من أصل %2$s شهر سابق</item>
+    </plurals>
+    <plurals name="me_months_intensity_lowest">
+        <item quantity="zero">&#x200F;%1$s: دقائق شدة أقل من كل شهر من أصل %2$s شهر سابق</item>
+        <item quantity="one">&#x200F;%1$s: دقائق شدة أقل من كل شهر من أصل %2$s شهر سابق</item>
+        <item quantity="two">&#x200F;%1$s: دقائق شدة أقل من كل شهر من أصل %2$s شهرين سابقين</item>
+        <item quantity="few">&#x200F;%1$s: دقائق شدة أقل من كل شهر من أصل %2$s أشهر سابقة</item>
+        <item quantity="many">&#x200F;%1$s: دقائق شدة أقل من كل شهر من أصل %2$s شهرًا سابقًا</item>
+        <item quantity="other">&#x200F;%1$s: دقائق شدة أقل من كل شهر من أصل %2$s شهر سابق</item>
+    </plurals>
+    <plurals name="me_months_intensity_higher">
+        <item quantity="zero">&#x200F;%1$s: دقائق شدة أكثر من %2$s من أصل %3$s شهر سابق</item>
+        <item quantity="one">&#x200F;%1$s: دقائق شدة أكثر من %2$s من أصل %3$s شهر سابق</item>
+        <item quantity="two">&#x200F;%1$s: دقائق شدة أكثر من %2$s من أصل %3$s شهرين سابقين</item>
+        <item quantity="few">&#x200F;%1$s: دقائق شدة أكثر من %2$s من أصل %3$s أشهر سابقة</item>
+        <item quantity="many">&#x200F;%1$s: دقائق شدة أكثر من %2$s من أصل %3$s شهرًا سابقًا</item>
+        <item quantity="other">&#x200F;%1$s: دقائق شدة أكثر من %2$s من أصل %3$s شهر سابق</item>
+    </plurals>
+    <plurals name="me_months_intensity_lower">
+        <item quantity="zero">&#x200F;%1$s: دقائق شدة أقل من %2$s من أصل %3$s شهر سابق</item>
+        <item quantity="one">&#x200F;%1$s: دقائق شدة أقل من %2$s من أصل %3$s شهر سابق</item>
+        <item quantity="two">&#x200F;%1$s: دقائق شدة أقل من %2$s من أصل %3$s شهرين سابقين</item>
+        <item quantity="few">&#x200F;%1$s: دقائق شدة أقل من %2$s من أصل %3$s أشهر سابقة</item>
+        <item quantity="many">&#x200F;%1$s: دقائق شدة أقل من %2$s من أصل %3$s شهرًا سابقًا</item>
+        <item quantity="other">&#x200F;%1$s: دقائق شدة أقل من %2$s من أصل %3$s شهر سابق</item>
+    </plurals>
+    <plurals name="me_months_equal">
+        <item quantity="zero">&#x200F;%1$s: مثل كل شهر من أصل %2$s شهر سابق</item>
+        <item quantity="one">&#x200F;%1$s: مثل كل شهر من أصل %2$s شهر سابق</item>
+        <item quantity="two">&#x200F;%1$s: مثل كل شهر من أصل %2$s شهرين سابقين</item>
+        <item quantity="few">&#x200F;%1$s: مثل كل شهر من أصل %2$s أشهر سابقة</item>
+        <item quantity="many">&#x200F;%1$s: مثل كل شهر من أصل %2$s شهرًا سابقًا</item>
+        <item quantity="other">&#x200F;%1$s: مثل كل شهر من أصل %2$s شهر سابق</item>
+    </plurals>
+</resources>

@@ -30,6 +30,7 @@ class SyntheticVo2(
     private val given: Double?,
     private val noise: (LocalDate, Int) -> Double,
 ) {
+    private val changes = SyntheticChanges(dataSet, today)
     private val sixYears = dataSet == QaDataSet.Vo2MaxSixYears
     private val first: LocalDate =
         if (sixYears) LocalDate.of(today.year - YEARS_BACK, 3, 1) else firstDay
@@ -70,7 +71,7 @@ class SyntheticVo2(
     }
 
     private fun running(day: LocalDate): Double {
-        if (!sixYears) return usual + noise(day, SALT_VALUE)
+        if (!sixYears) return usual + changes.vo2Max(day) + noise(day, SALT_VALUE)
         val share = ChronoUnit.DAYS.between(first, day).toDouble() /
             ChronoUnit.DAYS.between(first, today)
         // Zero at both ends, so the whole rise stays [RISE].

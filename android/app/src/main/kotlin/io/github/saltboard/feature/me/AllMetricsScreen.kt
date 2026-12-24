@@ -5,9 +5,7 @@ package io.github.saltboard.feature.me
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -16,11 +14,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -34,22 +29,18 @@ import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.VisibilityEffect
 import io.github.saltboard.core.ui.art.glyph
 import io.github.saltboard.core.ui.components.AutoSizeNumber
-import io.github.saltboard.core.ui.components.BesideOrBelow
 import io.github.saltboard.core.ui.components.CARD_LIST_GAP
 import io.github.saltboard.core.ui.components.GarminSourceLabel
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.SaltboardMainTopBar
 import io.github.saltboard.core.ui.components.TopicBadge
 import io.github.saltboard.core.ui.components.TopicBadgeLargeSize
-import io.github.saltboard.core.ui.components.TrendChevron
 import io.github.saltboard.core.ui.components.WholeWordsText
-import io.github.saltboard.core.ui.components.WidePart
 import io.github.saltboard.core.ui.components.cardListPadding
 import io.github.saltboard.core.ui.components.numberWithUnit
 import io.github.saltboard.core.ui.components.quietRowDetailStyle
 import io.github.saltboard.core.ui.components.rememberTopBarScroll
 import io.github.saltboard.core.ui.components.scrollsTopBar
-import io.github.saltboard.core.ui.components.viewTrendClickable
 import io.github.saltboard.core.ui.formatValue
 import io.github.saltboard.core.ui.session.insideSentence
 import io.github.saltboard.core.ui.spokenMeasure
@@ -69,7 +60,7 @@ import io.github.saltboard.di.saltboardViewModel
 import java.time.LocalDate
 
 /**
- * ALL METRICS (docs/ux-me.md section 6): the way to every metric's detail, by topic, each with the
+ * ALL METRICS (docs/ux-me.md section 8): the way to every metric's detail, by topic, each with the
  * latest value that is on the phone.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -162,56 +153,36 @@ private fun MetricRow(
         shown?.spoken,
         reading?.let { readingDate(metric, it.date, today, long = true) },
     )
-    Row(
-        Modifier
-            .viewTrendClickable(MaterialTheme.shapes.large, onOpen)
-            .heightIn(min = 56.dp)
-            .padding(
-                start = SaltboardSpacing.m,
-                end = SaltboardSpacing.xs,
-                top = SaltboardSpacing.xs,
-                bottom = SaltboardSpacing.xs,
-            )
-            // After the click, which it would clear: the row is read once, in words.
-            .clearAndSetSemantics { contentDescription = spoken },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
-    ) {
-        TopicBadge(metric.topic, metric.glyph, size = TopicBadgeLargeSize)
-        BesideOrBelow(
-            wide = WidePart.Main,
-            gap = SaltboardSpacing.xs,
-            main = {
-                Column {
-                    WholeWordsText(name, MaterialTheme.typography.titleSmall)
-                    reading?.let {
-                        WholeWordsText(
-                            readingDate(metric, it.date, today),
-                            quietRowDetailStyle(),
-                            color = tone.secondaryContent,
-                        )
-                    }
-                }
-            },
-            aside = {
-                val style = MaterialTheme.typography.titleMedium.metricNumber()
-                if (shown != null) {
-                    AutoSizeNumber(
-                        numberWithUnit(
-                            shown.number,
-                            shown.unit,
-                            style,
-                            MaterialTheme.typography.bodyMedium,
-                        ),
-                        style = style,
-                        minFontSize = NUMBER_MIN_SIZE,
-                    )
-                }
-            },
-            modifier = Modifier.weight(1f),
-        )
-        TrendChevron()
-    }
+    MetricListRow(
+        spoken = spoken,
+        onOpen = onOpen,
+        leading = { TopicBadge(metric.topic, metric.glyph, size = TopicBadgeLargeSize) },
+        main = {
+            WholeWordsText(name, MaterialTheme.typography.titleSmall)
+            reading?.let {
+                WholeWordsText(
+                    readingDate(metric, it.date, today),
+                    quietRowDetailStyle(),
+                    color = tone.secondaryContent,
+                )
+            }
+        },
+        aside = {
+            val style = MaterialTheme.typography.titleMedium.metricNumber()
+            if (shown != null) {
+                AutoSizeNumber(
+                    numberWithUnit(
+                        shown.number,
+                        shown.unit,
+                        style,
+                        MaterialTheme.typography.bodyMedium,
+                    ),
+                    style = style,
+                    minFontSize = NUMBER_MIN_SIZE,
+                )
+            }
+        },
+    )
 }
 
 /** A value as the list shows and TalkBack reads it. */

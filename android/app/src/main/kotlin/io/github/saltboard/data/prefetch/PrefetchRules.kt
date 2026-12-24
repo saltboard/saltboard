@@ -14,7 +14,7 @@ import io.github.saltboard.data.repository.PeriodKind
  * loaded before they swipe. Today warms, in order: the neighbouring days, the current and previous
  * week, the current and previous month; Trends prefetches the neighbours of the shown period and the
  * period of its other length; a metric detail prefetches the one request of its neighbouring days;
- * Me the rest of the usual years of VO2max.
+ * Me the rest of the usual years of VO2max and the past its other cards need.
  * There is no request budget by default: the key is the user's own, Garmin publishes no limits,
  * settled data is cached for good (the warm-up costs its requests once), and any HTTP 429 stops all
  * prefetch until the shared cooldown ends.
@@ -82,6 +82,17 @@ data class PrefetchRules(
     val vo2Years: Boolean = true,
     /** [vo2Years] on a metered network: no, the chart then shows what is cached. */
     val meteredVo2Years: Boolean = false,
+    /**
+     * Whether Me prefetches what its cards further down are built from, after the VO2max years: the
+     * 90 days before the last weeks, the own months of three years in pages of 365 days, and the
+     * weekly fitness ages of half a year, up to 38 requests, once, as settled days are final.
+     */
+    val meHistory: Boolean = true,
+    /**
+     * [meHistory] on a metered network: no. A card that comes into view reads what it needs itself,
+     * but never the 26 fitness ages.
+     */
+    val meteredMeHistory: Boolean = false,
     /**
      * Prefetch requests per session and budget kind (days; weeks/months), or null for no cap (the
      * default: a 429 is the throttle). Cache hits never count.

@@ -73,16 +73,18 @@ import io.github.saltboard.di.saltboardViewModel
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
-/** What the cards of Me open. */
+/** What the cards of Me open, and [near] when one of those further down comes into view. */
 internal class MeActions(
     val open: (DetailMetric, DetailRange) -> Unit,
     val allMetrics: () -> Unit,
     val refresh: () -> Unit,
+    val near: (MeCard) -> Unit = {},
 )
 
 /**
  * ME (docs/ux-me.md): how the person is doing over the years. VO2max with its chart, fitness age
- * and resting heart rate, the weight, the way to every metric, and in the first weeks what the
+ * and resting heart rate, what the last weeks changed, what lies below a reference, the last month
+ * among the person's own, the weight, the way to every metric, and in the first weeks what the
  * watch still has to learn. The settings and the build's channel are in its top bar, and only
  * there. Tapping the selected tab again ([reselectSignal] changes) scrolls to the top.
  */
@@ -122,6 +124,7 @@ fun MeScreen(
             open = { metric, range -> onOpenMetric(metric, state.today, range) },
             allMetrics = onOpenAllMetrics,
             refresh = viewModel::refresh,
+            near = viewModel::onNear,
         ),
         onOpenSettings = onOpenSettings,
     )
@@ -250,6 +253,37 @@ private fun LazyListScope.cards(state: MeUiState, actions: MeActions) {
         item(key = "learning") { LearningCard(learning, Modifier.moving(this)) }
     }
     cardSection(
+        "changes",
+        model.changes,
+        R.string.me_changes_title,
+        actions.refresh,
+        loading = { modifier ->
+            InView(MeCard.Changes, actions)
+            MeChangesSkeleton(modifier)
+        },
+    ) { changes, modifier ->
+        InView(MeCard.Changes, actions)
+        MeChangesCard(changes, actions.open, modifier)
+    }
+    if (model.belowReference.isNotEmpty()) {
+        item(key = "reference") {
+            BelowReferenceCard(model.belowReference, actions.open, Modifier.moving(this))
+        }
+    }
+    cardSection(
+        "own-months",
+        model.ownMonths,
+        R.string.me_months_title,
+        actions.refresh,
+        loading = { modifier ->
+            InView(MeCard.OwnMonths, actions)
+            OwnMonthsSkeleton(modifier)
+        },
+    ) { months, modifier ->
+        InView(MeCard.OwnMonths, actions)
+        OwnMonthsCard(months, modifier)
+    }
+    cardSection(
         "weight",
         model.weight,
         R.string.today_weight_title,
@@ -258,6 +292,15 @@ private fun LazyListScope.cards(state: MeUiState, actions: MeActions) {
         val open = { actions.open(DetailMetric.Weight, DetailRange.D30) }
         WeightRow(weight, state.today, open, modifier)
     }
+}
+
+/**
+ * Says that [card] is composed: the list does that for the cards in the window and, while it is
+ * scrolled, for the next one.
+ */
+@Composable
+private fun InView(card: MeCard, actions: MeActions) {
+    LaunchedEffect(card) { actions.near(card) }
 }
 
 /** The person: a glyph on the colour of the sea. */

@@ -45,6 +45,7 @@ internal class MeRepository(
     var hrvStatus: String? = "BALANCED"
     var restingHr = 50
     var daysError: GarminException? = null
+    var pagesError: GarminException? = null
 
     /** Thrown by a block of the weigh-in search that goes to Garmin. */
     var blockError: GarminException? = null
@@ -68,6 +69,15 @@ internal class MeRepository(
         daysError?.let { throw it }
         fake.dailySummaries(range, refresh)
         return range.known().map { day(it, restingHr = restingHr) }
+    }
+
+    /** The pages of the own months that went to Garmin. */
+    val pages: List<String> get() = requests("page/")
+
+    override suspend fun dailySummaryPage(page: DateRange): List<DailySummaryV2> {
+        if (currentCoroutineContext()[CacheOnlyRequest] == null) pagesError?.let { throw it }
+        fake.dailySummaryPage(page)
+        return page.known().map { day(it) }
     }
 
     override suspend fun sleepSummaries(range: DateRange, refresh: Boolean): List<DailySleep> {

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Chinese, Simplified (zh-Hans; mainland China, Singapore). Translated with AI (rules: docs/ux-i18n.md).
+     The last weeks and the own months on Me. Keep placeholders (%1$s, %2$s…) exactly as in values/. -->
+<resources>
+    <string name="me_changes_title">最近几个月</string>
+    <string name="me_changes_improving">有所提升</string>
+    <string name="me_changes_higher">高于平时</string>
+    <string name="me_changes_lower">低于平时</string>
+    <string name="me_changes_steady">基本平稳</string>
+    <string name="me_changes_days">最近 %1$s 天 %2$s，之前 %3$s</string>
+    <string name="me_changes_nights">最近 %1$s 晚 %2$s，之前 %3$s</string>
+    <string name="me_changes_weeks">最近 %1$s 周每周 %2$s，之前 %3$s</string>
+    <string name="me_reference_title">低于参考值</string>
+    <string name="me_reference_intensity_title">每周强度分钟数，最近 %1$s 周</string>
+    <string name="me_reference_intensity">成人参考值：%1$s 分钟或以上（世界卫生组织）</string>
+    <string name="me_reference_sleep_title">睡眠，最近 %1$s 晚</string>
+    <string name="me_reference_sleep">成人参考值：%1$s 小时或以上（AASM 和 SRS）</string>
+    <string name="me_months_title">与自己的各个月相比</string>
+    <string name="me_months_floors">楼层</string>
+    <string name="me_months_dots">每个圆点代表一个月，实心表示较少</string>
+    <string name="me_months_label">%1$s：%2$s</string>
+    <string name="me_months_unit_steps">步/天</string>
+    <string name="me_months_unit_floors">层/天</string>
+    <string name="me_months_unit_distance">%1$s/月</string>
+    <string name="me_months_unit_intensity">分钟/周</string>
+    <string name="me_months_previous">上个月</string>
+    <string name="me_months_next">下个月</string>
+    <plurals name="me_months_steps_highest">
+        <item quantity="other">%1$s：步数比之前 %2$s 个月都多</item>
+    </plurals>
+    <plurals name="me_months_steps_lowest">
+        <item quantity="other">%1$s：步数比之前 %2$s 个月都少</item>
+    </plurals>
+    <plurals name="me_months_steps_higher">
+        <item quantity="other">%1$s：步数比之前 %3$s 个月中的 %2$s 个月多</item>
+    </plurals>
+    <plurals name="me_months_steps_lower">
+        <item quantity="other">%1$s：步数比之前 %3$s 个月中的 %2$s 个月少</item>
+    </plurals>
+    <plurals name="me_months_floors_highest">
+        <item quantity="other">%1$s：楼层比之前 %2$s 个月都多</item>
+    </plurals>
+    <plurals name="me_months_floors_lowest">
+        <item quantity="other">%1$s：楼层比之前 %2$s 个月都少</item>
+    </plurals>
+    <plurals name="me_months_floors_higher">
+        <item quantity="other">%1$s：楼层比之前 %3$s 个月中的 %2$s 个月多</item>
+    </plurals>
+    <plurals name="me_months_floors_lower">
+        <item quantity="other">%1$s：楼层比之前 %3$s 个月中的 %2$s 个月少</item>
+    </plurals>
+    <plurals name="me_months_running_highest">
+        <item quantity="other">%1$s：跑步距离比之前 %2$s 个月都长</item>
+    </plurals>
+    <plurals name="me_months_running_lowest">
+        <item quantity="other">%1$s：跑步距离比之前 %2$s 个月都短</item>
+    </plurals>
+    <plurals name="me_months_running_higher">
+        <item quantity="other">%1$s：跑步距离比之前 %3$s 个月中的 %2$s 个月长</item>
+    </plurals>
+    <plurals name="me_months_running_lower">
+        <item quantity="other">%1$s：跑步距离比之前 %3$s 个月中的 %2$s 个月短</item>
+    </plurals>
+    <plurals name="me_months_intensity_highest">
+        <item quantity="other">%1$s：强度分钟数比之前 %2$s 个月都多</item>
+    </plurals>
+    <plurals name="me_months_intensity_lowest">
+        <item quantity="other">%1$s：强度分钟数比之前 %2$s 个月都少</item>
+    </plurals>
+    <plurals name="me_months_intensity_higher">
+        <item quantity="other">%1$s：强度分钟数比之前 %3$s 个月中的 %2$s 个月多</item>
+    </plurals>
+    <plurals name="me_months_intensity_lower">
+        <item quantity="other">%1$s：强度分钟数比之前 %3$s 个月中的 %2$s 个月少</item>
+    </plurals>
+    <plurals name="me_months_equal">
+        <item quantity="other">%1$s：与之前 %2$s 个月都相同</item>
+    </plurals>
+</resources>

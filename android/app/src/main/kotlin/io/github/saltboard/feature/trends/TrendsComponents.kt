@@ -44,6 +44,8 @@ import io.github.saltboard.core.ui.components.SkeletonText
 import io.github.saltboard.core.ui.components.TrendChevron
 import io.github.saltboard.core.ui.components.numberWithUnit
 import io.github.saltboard.core.ui.components.viewTrendClickable
+import io.github.saltboard.core.ui.signedInt
+import io.github.saltboard.core.ui.signedPercent
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.metricNumber
@@ -61,25 +63,6 @@ import kotlin.math.roundToInt
 @ReadOnlyComposable
 internal fun pluralText(@PluralsRes id: Int, count: Int, vararg args: Any): String =
     LocalContext.current.resources.getQuantityString(id, count, *args)
-
-/** U+2212 minus for negative numbers, "+" for positive (health.md: signed numbers). */
-internal fun signed(delta: Double, magnitude: String): String = when {
-    delta > 0 -> "+$magnitude"
-    delta < 0 -> "−$magnitude"
-    else -> magnitude
-}
-
-internal fun signedInt(delta: Double, unit: String = ""): String = signed(
-    delta,
-    Format.integer(abs(delta)) + unit,
-)
-internal fun signedDecimal(delta: Double, unit: String = ""): String = signed(
-    delta,
-    Format.decimal(abs(delta)) + unit,
-)
-internal fun signedPercent(delta: Double): String = signedInt(delta, "%")
-internal fun signedDuration(deltaSeconds: Double): String =
-    signed(deltaSeconds, Format.duration(abs(deltaSeconds)))
 
 private fun locale(): Locale = Format.locale()
 

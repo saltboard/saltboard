@@ -39,9 +39,29 @@ class MeCardsFitTest(language: String) : TodayFitTest(language) {
             "steps" to { StepsHeroCard(MeSamples.average(23_456.0), open) },
             "learning" to { LearningCard(MeSamples.learning) },
             "weight" to { WeightRow(weight(today), today, onOpen = {}) },
+            "changes" to { MeChangesCard(MeSamples.changes, open) },
+            "reference" to { BelowReferenceCard(MeSamples.belowReference, open) },
             "old weight" to { WeightRow(weight(LocalDate.of(2025, 9, 28)), today, onOpen = {}) },
         ),
     )
+
+    /**
+     * The longest texts of each metric. One metric has no switch: with large text the switch
+     * scrolls, and ConnectedChoiceRow has tests of its own.
+     */
+    @Test
+    fun theOwnMonthsAreWhole() {
+        fun only(metric: MonthMetric, last: Double) =
+            OwnMonths(MeSamples.monthsEndingWith(last).series.filter { it.metric == metric })
+        assertWhole(
+            mapOf(
+                "highest steps" to { OwnMonthsCard(only(MonthMetric.Steps, 99_803.0)) },
+                "floors" to { OwnMonthsCard(only(MonthMetric.Floors, 9_803.0)) },
+                "running" to { OwnMonthsCard(only(MonthMetric.Running, 9_803.0)) },
+                "lowest intensity" to { OwnMonthsCard(only(MonthMetric.Intensity, 1.0)) },
+            ),
+        )
+    }
 
     private fun weight(day: LocalDate) =
         WeightModel(112.4, bodyFatPercent = 22.4, date = day, outOfDate = day != today)

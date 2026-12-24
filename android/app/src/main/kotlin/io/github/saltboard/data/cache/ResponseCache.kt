@@ -37,12 +37,14 @@ interface ResponseCache {
 /**
  * Small LRU in memory, bounded by the total size of the bodies ([maxChars], UTF-16 chars, so about
  * twice that in bytes of heap) and by [maxEntries]. Activity details are several hundred KB each,
- * so a count limit alone could hold tens of MB. A body larger than the whole
- * budget is not kept in memory at all (the disk level still has it).
+ * so a count limit alone could hold tens of MB. A body larger than [maxEntryChars] is not kept in
+ * memory at all (the disk level still has it): a year of daily summaries is about 1 MB, read once,
+ * and four of them would push out everything Today and Trends need.
  */
 class MemoryResponseCache(
     private val maxChars: Long = DEFAULT_MAX_CHARS,
     private val maxEntries: Int = 200,
+    private val maxEntryChars: Long = minOf(maxChars, MAX_ENTRY_CHARS),
 ) : ResponseCache {
     private val map = LinkedHashMap<String, CachedResponse>(16, 0.75f, true)
     private var chars = 0L
@@ -55,7 +57,7 @@ class MemoryResponseCache(
         synchronized(map) {
             map.remove(key)?.let { chars -= sizeOf(it) }
             val entry = CachedResponse(body, nowMillis)
-            if (sizeOf(entry) > maxChars) return
+            if (sizeOf(entry) > maxEntryChars) return
             map[key] = entry
             chars += sizeOf(entry)
             // Least recently used first (access order).
@@ -81,6 +83,9 @@ class MemoryResponseCache(
     companion object {
         /** 4 M chars: about 8 MB of heap for the bodies. */
         const val DEFAULT_MAX_CHARS = 4L * 1024 * 1024
+
+        /** An eighth of it: larger than nearly every answer but a whole year. */
+        const val MAX_ENTRY_CHARS = DEFAULT_MAX_CHARS / 8
     }
 }
 

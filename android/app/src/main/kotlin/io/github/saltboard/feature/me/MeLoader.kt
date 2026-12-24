@@ -7,6 +7,7 @@ import io.github.saltboard.core.metric.FitnessMath
 import io.github.saltboard.core.metric.Vo2Blocks
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.metric.Vo2Trend
+import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.model.DailySleep
@@ -22,6 +23,7 @@ import io.github.saltboard.data.repository.LatestWeighIn
 import io.github.saltboard.data.repository.Part
 import io.github.saltboard.data.repository.QuietWeighInSearch
 import io.github.saltboard.data.repository.ScreenRequests
+import io.github.saltboard.data.repository.SummaryPages
 import java.time.LocalDate
 
 /** The VO2max history as far as it was read: every day from [readFrom] on. */
@@ -55,6 +57,9 @@ data class Vo2Read(val days: List<MaxMetDay>, val readFrom: LocalDate) {
     }
 }
 
+/** The weekly fitness [ages] on the phone; [complete] once every week was read. */
+data class WeeklyAges(val ages: Map<LocalDate, Double>, val complete: Boolean)
+
 /** Garmin's fitness age [age] and the day it is from; null when no day of the look-back has one. */
 data class DatedAge(val age: FitnessAge?, val date: LocalDate)
 
@@ -83,14 +88,55 @@ class MeLoader(
         return DayCalls.contextSleep.load(repository, today)
     }
 
+    /** The 90 days before those of [days]; all of them settled. */
+    suspend fun daysBefore(today: LocalDate): List<DailySummaryV2> =
+        repository.dailySummaries(ScreenRequests.comparedBefore(today))
+
+    /** The nights of the days before. */
+    suspend fun nightsBefore(today: LocalDate): List<DailySleep> =
+        repository.sleepSummaries(ScreenRequests.comparedBefore(today))
+
     /**
-     * The HRV of the same days, which only says whether Garmin has an HRV status yet: once the
-     * cache knows one, Garmin is not asked again.
+     * The person's own months ([SummaryPages]), newest page first and no further than a page without
+     * any worn day: nothing older is expected then.
+     */
+    suspend fun months(today: LocalDate): MonthsRead {
+        val shown = SummaryPages.months(today)
+        val days = mutableListOf<DailySummaryV2>()
+        for (page in SummaryPages.of(today)) {
+            val read = repository.dailySummaryPage(page)
+            if (read.none { it.hasWellnessData }) break
+            days += read.filter { day ->
+                TrendMath.parseDate(day.calendarDate)?.let { it in shown } == true
+            }
+        }
+        return MonthsRead(shown.endInclusive, OwnMonthsBuilder.months(days))
+    }
+
+    /**
+     * The weekly fitness ages of half a year, from the cache alone: one request each, so only
+     * prefetch and the detail ask Garmin for them.
+     */
+    suspend fun weeklyAges(today: LocalDate): WeeklyAges {
+        val dates = FitnessMath.comparedSampleDates(today)
+        val read = dates.mapNotNull { day ->
+            repository.cachedOnly { DatedAge(repository.fitnessAge(day), day) }
+        }
+        val ages = read.mapNotNull { (age, day) ->
+            age?.fitnessAge?.takeIf { it > 0 }?.let { day to it }
+        }
+        return WeeklyAges(ages.toMap(), complete = read.size == dates.size)
+    }
+
+    /**
+     * The HRV of the same days as [days]: how often Garmin called it balanced, and whether there is
+     * a status yet. Once the cache knows that of the last night, nothing can change any more and
+     * Garmin is not asked again.
      */
     suspend fun hrv(today: LocalDate, refresh: Boolean): List<HrvSummary> {
         val range = ScreenRequests.dayContext(today)
         repository.cachedOnly { repository.hrvSummaries(range) }
-            ?.takeIf { days -> days.any { it.hasStatus } }
+            ?.takeIf { days -> days.any { it.calendarDate == "$today" && it.hasStatus } }
             ?.let { return it }
         if (refresh) repository.hrvSummaries(DateRange.day(today), refresh = true)
         return repository.hrvSummaries(range)

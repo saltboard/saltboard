@@ -308,6 +308,7 @@ never for body text.
 | Parts of one whole | `SaltboardStackedBar`: 2 dp gaps, each part with its colour, height and fill (plain or striped); `SegmentSwatch` in the legend | custom |
 | Curve of a day | `DayCurve`: 24 hours wide, highest and lowest value marked, a dot at the last sample, dots for the hours to come | custom |
 | Quiet row | `QuietRow`: an outlined row on the page's colour with glyph, name, value and small dated text; `QuietLink`: the same row that leads somewhere, with an icon and no value | stable |
+| Dots of a small group | `DotPlot`: one dot per value on an axis, equal ones on each other, one marked by its shape and label; the whole plot is the tap target (the own months of Me) | custom |
 | Small chart of a tile | `SmallLine` (gaps in the data break it, a dot at the end) and `SmallBars`: no axis; the values that matter are written beside them, and TalkBack reads those | custom |
 | Status chips (HRV "Balanced") | `AssistChip` (non-clickable → `SuggestionChip`) with trend-color leading icon | stable |
 | Activity type filters | `FilterChip` row | stable |

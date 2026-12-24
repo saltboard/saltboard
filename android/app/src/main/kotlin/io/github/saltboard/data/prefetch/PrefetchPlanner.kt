@@ -39,6 +39,9 @@ object PrefetchPlanner {
      * VO2max years: the next year of 28-day blocks before what Me has read, newest first, down to
      * the start of the usual history ([PrefetchRules.vo2Years], [PrefetchRules.meteredVo2Years]).
      * One year at a time, so Me can stop where the estimates begin.
+     *
+     * The rest of the past of Me: the one part it names ([PrefetchRules.meHistory],
+     * [PrefetchRules.meteredMeHistory]).
      */
     fun plan(
         focus: PrefetchFocus,
@@ -62,6 +65,11 @@ object PrefetchPlanner {
             val blocks = Vo2Blocks.between(Vo2Blocks.usualStart(today), focus.readFrom)
                 .take(Vo2Blocks.YEAR_BLOCKS)
             listOfNotNull(PrefetchItem.Vo2Years(blocks).takeIf { wanted && blocks.isNotEmpty() })
+        }
+
+        is PrefetchFocus.MeHistory -> {
+            val wanted = if (metered) rules.meteredMeHistory else rules.meHistory
+            listOfNotNull(PrefetchItem.MeHistory(focus.part, today).takeIf { wanted })
         }
     }
 

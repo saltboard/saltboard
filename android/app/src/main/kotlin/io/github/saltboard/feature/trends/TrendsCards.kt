@@ -47,6 +47,7 @@ import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.TrendChevron
 import io.github.saltboard.core.ui.components.durationText
 import io.github.saltboard.core.ui.components.viewTrendClickable
+import io.github.saltboard.core.ui.signedInt
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.icon

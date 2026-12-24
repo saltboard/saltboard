@@ -85,6 +85,8 @@ class SyntheticAccount(
     /** The first day with data ([QaDataSet.firstDay]). */
     val firstDay: LocalDate = dataSet.firstDay(today)
 
+    private val changes = SyntheticChanges(dataSet, today)
+
     /** Whether the account has wellness data on [date]. */
     fun hasDay(date: LocalDate): Boolean = !date.isBefore(firstDay) && !date.isAfter(today)
 
@@ -106,7 +108,7 @@ class SyntheticAccount(
     fun steps(date: LocalDate): Int = values.int(QaValue.Steps) ?: run {
         val weekend = if (date.dayOfWeek.value >= WEEKEND) WEEKEND_STEPS else 0
         val base = profile.baseSteps + weekend + STEP_SPREAD * noise(date, 1)
-        (base * dayShare(date)).roundToInt()
+        (base * changes.steps(date) * dayShare(date)).roundToInt()
     }
 
     fun restingHr(date: LocalDate): Int = values.int(QaValue.RestingHr) ?: run {
@@ -149,6 +151,7 @@ class SyntheticAccount(
 
     fun sleepSeconds(date: LocalDate): Int = values.int(QaValue.SleepMinutes)?.let { it * 60 }
         ?: (profile.baseSleepSeconds + SLEEP_SPREAD * noise(date, 3)).roundToInt()
+            .plus(changes.sleep(date))
 
     private fun sleepScore(date: LocalDate): Int =
         values.int(QaValue.SleepScore) ?: (60 + (35 * noise(date, 14)).roundToInt())
@@ -180,10 +183,10 @@ class SyntheticAccount(
     private fun maxStress(date: LocalDate): Int = minOf(MAX_LEVEL, stress(date) + 50)
 
     private fun moderate(date: LocalDate): Int = values.int(QaValue.IntensityModerate)
-        ?: (45 * noise(date, 8) * dayShare(date)).roundToInt()
+        ?: (45 * noise(date, 8) * changes.intensity(date) * dayShare(date)).roundToInt()
 
     private fun vigorous(date: LocalDate): Int = values.int(QaValue.IntensityVigorous)
-        ?: (25 * noise(date, 9) * dayShare(date)).roundToInt()
+        ?: (25 * noise(date, 9) * changes.intensity(date) * dayShare(date)).roundToInt()
 
     private fun activeKcal(date: LocalDate): Double = values[QaValue.ActiveKcal]
         ?: ((250 + 600 * noise(date, 10)) * dayShare(date))
@@ -271,7 +274,7 @@ class SyntheticAccount(
                 lowestSpO2Value = spo2Lowest - 1,
                 averageRespirationValue = 13.5,
                 sleepScores = SleepScores(
-                    overall = SleepScore(value = score, qualifierKey = qualifier(score)),
+                    overall = SleepScore(value = score, qualifierKey = sleepQualifier(score)),
                 ),
                 deviceRemCapable = true,
             )
@@ -280,7 +283,7 @@ class SyntheticAccount(
     fun hrv(date: LocalDate): HrvDay? = hrvSummary(date)?.let { HrvDay(hrvSummary = it) }
 
     private fun hrvSummary(date: LocalDate): HrvSummary? = date.takeIf(::hasDay)
-        ?.takeIf { dataSet != QaDataSet.PartlyLoadedPeriod }
+        ?.takeIf { dataSet.hasHrv }
         ?.let {
             val weekly = values.int(QaValue.HrvMs) ?: (profile.baseHrvMs + HRV_SPREAD / 2)
             HrvSummary(
@@ -288,14 +291,18 @@ class SyntheticAccount(
                 weeklyAvg = weekly,
                 lastNightAvg = hrvMs(date),
                 lastNight5MinHigh = hrvMs(date) + 15,
-                status = if (hasHrvStatus(date)) profile.hrvStatus(weekly) else "NONE",
+                status = hrvStatus(date, weekly),
                 baseline = profile.hrvBaseline,
             )
         }
 
     /** Garmin gives an HRV status after about three weeks of nights. */
-    private fun hasHrvStatus(date: LocalDate): Boolean =
-        !date.isBefore(firstDay.plusDays(HRV_STATUS_NIGHTS - 1))
+    private fun hrvStatus(date: LocalDate, weekly: Int): String =
+        if (date.isBefore(firstDay.plusDays(HRV_STATUS_NIGHTS - 1))) {
+            "NONE"
+        } else {
+            changes.hrvStatus(date, profile.hrvStatus(weekly))
+        }
 
     fun heartRate(date: LocalDate): HeartRateDay? = date.takeIf(::hasDay)?.let {
         val samples = heartRates(date).map { (time, bpm) ->
@@ -329,7 +336,7 @@ class SyntheticAccount(
     fun fitnessAge(date: LocalDate): FitnessAge? =
         date.takeIf { hasDay(it) && !dataSet.isNew }?.let {
             FitnessAge(
-                fitnessAge = 35.4,
+                fitnessAge = 35.4 + changes.fitnessAge(date),
                 chronologicalAge = 41,
                 achievableFitnessAge = 32.0,
                 previousFitnessAge = 35.9,
@@ -382,7 +389,7 @@ class SyntheticAccount(
                     goal = STEP_GOAL.toDouble(),
                     distanceInMeters = distance(date).toDouble(),
                 ),
-                floorsAscended = GoalValueV2(value = 8.0, goal = 10.0),
+                floorsAscended = changes.floors(noise(date, 12)),
             ),
             pulseOx = ValueStatsV2(
                 avgValue = spo2Average,
@@ -506,7 +513,7 @@ class SyntheticAccount(
         // Indoor rowing at 4 m/s: a split of 2:05 /500 m.
         val distance = when (kind) {
             SyntheticActivityKind.Strength -> null
-            SyntheticActivityKind.LapSwimming -> poolSwimMeters(newest)
+            SyntheticActivityKind.LapSwimming -> dataSet.poolSwimMeters(newest)
             SyntheticActivityKind.IndoorRowing -> duration * 4.0
             else -> duration * 2.6
         }
@@ -514,10 +521,6 @@ class SyntheticAccount(
         val fit = newestFitFixture(dataSet).takeIf { newest } ?: kind.fitFixture
         return SyntheticActivity(id, kind, date.atTime(ACTIVITY_START), duration, distance, fit)
     }
-
-    /** A pool swim of 1,500 m; 1,500 yd for the newest one of [QaDataSet.YardPoolSwim]. */
-    private fun poolSwimMeters(newest: Boolean): Double =
-        if (newest && dataSet == QaDataSet.YardPoolSwim) 1_371.6 else 1_500.0
 
     fun activity(id: Long): SyntheticActivity? = activities.firstOrNull { it.id == id }
 
@@ -543,13 +546,6 @@ class SyntheticAccount(
 
     private fun gmt(time: LocalDateTime): String =
         time.atZone(zone).withZoneSameInstant(ZoneOffset.UTC).toLocalDateTime().format(GARMIN_GMT)
-
-    private fun qualifier(score: Int): String = when {
-        score >= 90 -> "EXCELLENT"
-        score >= 80 -> "GOOD"
-        score >= 60 -> "FAIR"
-        else -> "POOR"
-    }
 
     companion object {
         /** Activity ids start here: small, obviously made-up numbers. */

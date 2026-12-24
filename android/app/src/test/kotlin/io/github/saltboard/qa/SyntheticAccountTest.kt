@@ -27,7 +27,12 @@ class SyntheticAccountTest {
 
     @Test
     fun everyDataSetLoadsEveryKindOfData() {
-        val young = setOf(QaDataSet.EmptyAccount, QaDataSet.NineDays, QaDataSet.ThreeWeeks)
+        val young = setOf(
+            QaDataSet.EmptyAccount,
+            QaDataSet.NineDays,
+            QaDataSet.ThreeWeeks,
+            QaDataSet.FiveMonths,
+        )
         QaDataSet.entries.filter { it !in young }.forEach { set ->
             val account = account(set)
             val today = account.today

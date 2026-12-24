@@ -5,11 +5,14 @@ package io.github.saltboard.feature.me
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
@@ -25,13 +28,17 @@ import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.art.MetricGlyph
 import io.github.saltboard.core.ui.art.MetricIcon
 import io.github.saltboard.core.ui.art.glyph
+import io.github.saltboard.core.ui.components.BesideOrBelow
 import io.github.saltboard.core.ui.components.GoalBar
 import io.github.saltboard.core.ui.components.LastWeighInLine
 import io.github.saltboard.core.ui.components.QuietRow
 import io.github.saltboard.core.ui.components.SaltboardCard
+import io.github.saltboard.core.ui.components.TrendChevron
 import io.github.saltboard.core.ui.components.WholeWordsText
+import io.github.saltboard.core.ui.components.WidePart
 import io.github.saltboard.core.ui.components.lastWeighInText
 import io.github.saltboard.core.ui.components.quietRowDetailStyle
+import io.github.saltboard.core.ui.components.viewTrendClickable
 import io.github.saltboard.core.ui.spokenList
 import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.spokenParts
@@ -89,7 +96,7 @@ internal fun WeightRow(
 }
 
 /**
- * "Your watch is still getting to know you" (docs/ux-me.md section 5): a row for each thing that is
+ * "Your watch is still getting to know you" (docs/ux-me.md section 7): a row for each thing that is
  * still missing, with how far it is where the phone can count it. Never a date: when it comes is up
  * to Garmin. The bars are neutral; they are no goal.
  */
@@ -174,6 +181,47 @@ private fun LearningRow(
                 }
             }
         }
+    }
+}
+
+/**
+ * One metric as a row of a card: [leading], then [main] with [aside] at its end or, where both do
+ * not fit, under it, and a chevron. A tap opens the metric; TalkBack stops once and reads [spoken].
+ *
+ * @param onOpen null = not tappable (the shape of a loading card).
+ */
+@Composable
+internal fun MetricListRow(
+    spoken: String,
+    onOpen: (() -> Unit)?,
+    leading: @Composable () -> Unit,
+    main: @Composable ColumnScope.() -> Unit,
+    aside: @Composable () -> Unit,
+) {
+    Row(
+        Modifier
+            .viewTrendClickable(MaterialTheme.shapes.large, onOpen)
+            .heightIn(min = 56.dp)
+            .padding(
+                start = SaltboardSpacing.m,
+                end = SaltboardSpacing.xs,
+                top = SaltboardSpacing.xs,
+                bottom = SaltboardSpacing.xs,
+            )
+            // After the click, which it would clear: the row is read once, in words.
+            .clearAndSetSemantics { contentDescription = spoken },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
+    ) {
+        leading()
+        BesideOrBelow(
+            wide = WidePart.Main,
+            gap = SaltboardSpacing.xs,
+            main = { Column(content = main) },
+            aside = aside,
+            modifier = Modifier.weight(1f),
+        )
+        TrendChevron()
     }
 }
 

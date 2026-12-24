@@ -35,3 +35,11 @@ internal fun SyntheticBody.fitnessComponents(
     ),
     "rhr" to FitnessAgeComponent(value = restingHr.toDouble(), priority = 4),
 )
+
+/** Garmin's word for a sleep [score]. */
+internal fun sleepQualifier(score: Int): String = when {
+    score >= 90 -> "EXCELLENT"
+    score >= 80 -> "GOOD"
+    score >= 60 -> "FAIR"
+    else -> "POOR"
+}

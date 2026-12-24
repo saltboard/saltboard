@@ -52,6 +52,13 @@ interface GarminRepository {
 
     // ---------------------------------------------------------------- ranges (chunked)
     suspend fun dailySummaries(range: DateRange, refresh: Boolean = false): List<DailySummaryV2>
+
+    /**
+     * The daily summaries of one [page] of [SummaryPages] (at most 365 days) in a single request,
+     * not in 28-day buckets, so three years cost four. A page Garmin answers with 404 is empty. The
+     * default reads [dailySummaries].
+     */
+    suspend fun dailySummaryPage(page: DateRange): List<DailySummaryV2> = dailySummaries(page)
     suspend fun sleepSummaries(range: DateRange, refresh: Boolean = false): List<DailySleep>
     suspend fun hrvSummaries(range: DateRange, refresh: Boolean = false): List<HrvSummary>
     suspend fun bodyBattery(range: DateRange, refresh: Boolean = false): List<BodyBatteryDay>

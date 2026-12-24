@@ -3,14 +3,17 @@
 
 package io.github.saltboard.data.prefetch
 
+import io.github.saltboard.core.metric.FitnessMath
 import io.github.saltboard.core.metric.Vo2Blocks
 import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.repository.DayCalls
+import io.github.saltboard.data.repository.MeHistoryPart
 import io.github.saltboard.data.repository.PeriodCalls
 import io.github.saltboard.data.repository.PeriodKind
 import io.github.saltboard.data.repository.PrefetchItem
 import io.github.saltboard.data.repository.ScreenRequests
+import io.github.saltboard.data.repository.SummaryPages
 import io.github.saltboard.data.repository.loadPart
 import io.github.saltboard.feature.today.Baselines
 import io.github.saltboard.testing.FakeClock
@@ -115,6 +118,26 @@ class RepositoryPrefetchTargetTest {
         assertEquals(blocks.map { "vo2/$it" }, parts.map { it.key })
         parts.forEach { it.fetch() }
         assertEquals(blocks.map { "maxmet/$it" }, repo.network)
+    }
+
+    /** The past of Me: exactly the keys its loader asks for, each once. */
+    @Test
+    fun thePastOfMeIsOneRequestAPageAndAWeek() = runTest {
+        suspend fun requests(part: MeHistoryPart): List<String> {
+            val repo = FakeGarminRepository()
+            RepositoryPrefetchTarget(repo, FakeClock({ today }))
+                .parts(PrefetchItem.MeHistory(part, today)).forEach { it.fetch() }
+            return repo.network
+        }
+        val before = ScreenRequests.comparedBefore(today)
+        assertEquals(
+            listOf("summaries/$before", "sleeps/$before"),
+            requests(MeHistoryPart.Compared),
+        )
+        assertEquals(SummaryPages.of(today).map { "page/$it" }, requests(MeHistoryPart.Months))
+        val weeks = requests(MeHistoryPart.FitnessAges)
+        assertEquals(FitnessMath.comparedSampleDates(today).map { "fitnessage/$it" }, weeks)
+        assertTrue("${weeks.size}", weeks.size in 25..26)
     }
 
     @Test

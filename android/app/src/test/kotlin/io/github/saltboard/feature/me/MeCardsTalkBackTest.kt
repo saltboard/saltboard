@@ -4,18 +4,30 @@
 package io.github.saltboard.feature.me
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.FitnessAgeTile
+import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalAppClock
 import io.github.saltboard.core.ui.Section
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -24,6 +36,7 @@ import io.github.saltboard.testing.exposedTexts
 import io.github.saltboard.testing.talkBackText
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -119,6 +132,102 @@ class MeCardsTalkBackTest {
                 it.first
             },
         )
+    }
+
+    /** Each row says its window, both values and the difference, in words, and opens its detail. */
+    @Test
+    fun theChangesAreReadRowByRow() {
+        val rows = show { MeChangesCard(MeSamples.changes, open) }
+        assertEquals(
+            listOf(
+                "VO2max, last 90 days 47.4, before 46.2, 1.2 higher",
+                "Intensity minutes, last 4 weeks 143 minutes a week, before 119 minutes, 20% higher",
+                "Steps, last 28 days 10,180, before 8,950, 14% higher",
+                "Sleep, last 28 nights 6 hours 48 minutes, before 7 hours 10 minutes, " +
+                    "22 minutes lower",
+                "Resting heart rate, last 28 days 53, before 55",
+                "Heart rate variability (HRV), Balanced on 23 of 28 days",
+            ).map { it.substringAfter(", ") },
+            rows.map { it.talkBackText().substringAfter(", ") },
+        )
+        assertTrue(rows[4].talkBackText().startsWith("Resting heart rate"))
+        rows.forEach { it.click() }
+        assertEquals(DetailMetric.Vo2Max to DetailRange.D90, opened.first())
+        assertTrue(opened.drop(1).all { it.second == DetailRange.D30 })
+        assertEquals(6, opened.map { it.first }.toSet().size)
+    }
+
+    @Test
+    fun theReferenceIsReadWithItsValueAndSource() {
+        val rows = show { BelowReferenceCard(MeSamples.belowReference, open) }
+        assertEquals(
+            listOf(
+                "Intensity minutes a week, last 4 weeks, 119 minutes, " +
+                    "Reference for adults: 150 minutes or more (WHO)",
+                "Sleep, last 28 nights, 6 hours 48 minutes, " +
+                    "Reference for adults: 7 hours or more (AASM and SRS)",
+            ),
+            rows.map { it.talkBackText() },
+        )
+        rows.forEach { it.click() }
+        assertEquals(listOf(DetailMetric.Intensity, DetailMetric.Sleep), opened.map { it.first })
+    }
+
+    /** One stop with the sentence, two actions through the months, then a stop per choice. */
+    @Test
+    fun theMonthsAreOneStopThatStepsThroughThem() {
+        val choices = show { OwnMonthsCard(MeSamples.months) }
+        assertEquals(4, choices.size)
+        val steps = hasContentDescription("You among your own months", substring = true)
+        fun card() = compose.onNode(steps, useUnmergedTree = true).fetchSemanticsNode()
+        fun state() = card().config[SemanticsProperties.StateDescription]
+        fun act(label: String): Boolean {
+            val action = card().config[SemanticsActions.CustomActions].single { it.label == label }
+            return compose.runOnUiThread { action.action() }.also { compose.waitForIdle() }
+        }
+        assertEquals(
+            "You among your own months, November: more steps than in 26 of the 35 months before",
+            card().talkBackText(),
+        )
+        assertEquals("November, 9,803 steps a day", state())
+        assertFalse("nothing after the last one", act("Next month"))
+        assertTrue(act("Previous month"))
+        assertTrue(state(), state().startsWith("October 2026, "))
+        assertTrue(act("Next month"))
+        assertEquals("November, 9,803 steps a day", state())
+
+        compose.onNodeWithText("Running").performClick()
+        compose.waitForIdle()
+        assertTrue(card().talkBackText(), "running than in" in card().talkBackText())
+        assertTrue(state(), state().endsWith("kilometers a month"))
+    }
+
+    /** The switch changes the words and the dots, never the size of the card. */
+    @Test
+    fun everyChoiceKeepsTheHeightOfTheCard() {
+        show { Box(Modifier.testTag("card")) { OwnMonthsCard(MeSamples.months) } }
+        val heights = listOf("Steps", "Floors", "Running", "Intensity").map { choice ->
+            compose.onNodeWithText(choice).performClick()
+            compose.waitForIdle()
+            compose.onNodeWithTag("card").fetchSemanticsNode().size.height
+        }
+        assertEquals("$heights", 1, heights.toSet().size)
+    }
+
+    /** A tap anywhere in the plot takes the nearest dot. */
+    @Test
+    fun aTapOnTheLowestDotNamesItsMonth() {
+        show { OwnMonthsCard(MeSamples.months) }
+        val card = compose.onNode(
+            hasContentDescription("You among your own months", substring = true),
+            useUnmergedTree = true,
+        )
+        // The plot stands over the axis and the line that explains it.
+        card.performTouchInput { click(Offset(2f, height - 70f)) }
+        compose.waitForIdle()
+        val lowest = MeSamples.months.series.first().dots.minBy { it.value }
+        val state = card.fetchSemanticsNode().config[SemanticsProperties.StateDescription]
+        assertTrue(state, state.endsWith("${Format.integer(lowest.value)} steps a day"))
     }
 
     @Test

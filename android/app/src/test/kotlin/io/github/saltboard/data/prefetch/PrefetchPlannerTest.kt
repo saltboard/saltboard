@@ -6,6 +6,7 @@ package io.github.saltboard.data.prefetch
 import io.github.saltboard.core.metric.Vo2Blocks
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.repository.DayCalls
+import io.github.saltboard.data.repository.MeHistoryPart
 import io.github.saltboard.data.repository.PeriodKind
 import io.github.saltboard.data.repository.PrefetchFocus
 import io.github.saltboard.data.repository.PrefetchItem
@@ -354,5 +355,13 @@ class PrefetchPlannerTest {
         assertEquals(2, (last as PrefetchItem.Vo2Years).blocks.size)
         val read = PrefetchFocus.Vo2Years(Vo2Blocks.usualStart(today))
         assertEquals(emptyList<PrefetchItem>(), PrefetchPlanner.plan(read, today, metered = false))
+    }
+
+    @Test
+    fun meReadsItsPastOnWifiOnly() = MeHistoryPart.entries.forEach { part ->
+        val focus = PrefetchFocus.MeHistory(part)
+        val items = PrefetchPlanner.plan(focus, today, metered = false)
+        assertEquals(listOf(PrefetchItem.MeHistory(part, today)), items)
+        assertEquals(emptyList<PrefetchItem>(), PrefetchPlanner.plan(focus, today, metered = true))
     }
 }

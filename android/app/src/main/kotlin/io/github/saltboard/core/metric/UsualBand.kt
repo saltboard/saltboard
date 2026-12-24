@@ -16,6 +16,9 @@ object UsualBand {
     /** Sleep duration: the usual ± 20 min, in hours (health.md §2.1). */
     const val SLEEP_HOURS = 20 / 60.0
 
+    /** [SLEEP_HOURS] in seconds, as Garmin gives a night. */
+    const val SLEEP_SECONDS = SLEEP_HOURS * 3_600
+
     /** VO2max: the mean ± 1 ml/kg/min (health.md §2). */
     const val VO2MAX = 1.0
 

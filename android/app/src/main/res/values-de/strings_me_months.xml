@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- German (de). Translated with AI (rules: docs/ux-i18n.md).
+     The last weeks and the own months on Me. Keep placeholders (%1$s, %2$s…) exactly as in values/. -->
+<resources>
+    <string name="me_changes_title">In den letzten Monaten</string>
+    <string name="me_changes_improving">Verbessert</string>
+    <string name="me_changes_higher">Höher als üblich</string>
+    <string name="me_changes_lower">Niedriger als üblich</string>
+    <string name="me_changes_steady">Etwa gleich</string>
+    <string name="me_changes_days">letzte %1$s Tage %2$s, davor %3$s</string>
+    <string name="me_changes_nights">letzte %1$s Nächte %2$s, davor %3$s</string>
+    <string name="me_changes_weeks">letzte %1$s Wochen %2$s pro Woche, davor %3$s</string>
+    <string name="me_reference_title">Unter dem Richtwert</string>
+    <string name="me_reference_intensity_title">Intensitätsminuten pro Woche, letzte %1$s Wochen</string>
+    <string name="me_reference_intensity">Richtwert für Erwachsene: mindestens %1$s Minuten (WHO)</string>
+    <string name="me_reference_sleep_title">Schlaf, letzte %1$s Nächte</string>
+    <string name="me_reference_sleep">Richtwert für Erwachsene: mindestens %1$s Stunden (AASM und SRS)</string>
+    <string name="me_months_title">Du unter deinen eigenen Monaten</string>
+    <string name="me_months_floors">Etagen</string>
+    <string name="me_months_dots">Ein Punkt pro Monat, gefüllt, wo es weniger war</string>
+    <string name="me_months_label">%1$s: %2$s</string>
+    <string name="me_months_unit_steps">Schritte pro Tag</string>
+    <string name="me_months_unit_floors">Etagen pro Tag</string>
+    <string name="me_months_unit_distance">%1$s pro Monat</string>
+    <string name="me_months_unit_intensity">Minuten pro Woche</string>
+    <string name="me_months_previous">Vorheriger Monat</string>
+    <string name="me_months_next">Nächster Monat</string>
+    <plurals name="me_months_steps_highest">
+        <item quantity="one">%1$s: mehr Schritte als im %2$s Monat davor</item>
+        <item quantity="other">%1$s: mehr Schritte als in allen %2$s Monaten davor</item>
+    </plurals>
+    <plurals name="me_months_steps_lowest">
+        <item quantity="one">%1$s: weniger Schritte als im %2$s Monat davor</item>
+        <item quantity="other">%1$s: weniger Schritte als in allen %2$s Monaten davor</item>
+    </plurals>
+    <plurals name="me_months_steps_higher">
+        <item quantity="one">%1$s: mehr Schritte als in %2$s der %3$s Monate davor</item>
+        <item quantity="other">%1$s: mehr Schritte als in %2$s der %3$s Monate davor</item>
+    </plurals>
+    <plurals name="me_months_steps_lower">
+        <item quantity="one">%1$s: weniger Schritte als in %2$s der %3$s Monate davor</item>
+        <item quantity="other">%1$s: weniger Schritte als in %2$s der %3$s Monate davor</item>
+    </plurals>
+    <plurals name="me_months_floors_highest">
+        <item quantity="one">%1$s: mehr Etagen als im %2$s Monat davor</item>
+        <item quantity="other">%1$s: mehr Etagen als in allen %2$s Monaten davor</item>
+    </plurals>
+    <plurals name="me_months_floors_lowest">
+        <item quantity="one">%1$s: weniger Etagen als im %2$s Monat davor</item>
+        <item quantity="other">%1$s: weniger Etagen als in allen %2$s Monaten davor</item>
+    </plurals>
+    <plurals name="me_months_floors_higher">
+        <item quantity="one">%1$s: mehr Etagen als in %2$s der %3$s Monate davor</item>
+        <item quantity="other">%1$s: mehr Etagen als in %2$s der %3$s Monate davor</item>
+    </plurals>
+    <plurals name="me_months_floors_lower">
+        <item quantity="one">%1$s: weniger Etagen als in %2$s der %3$s Monate davor</item>
+        <item quantity="other">%1$s: weniger Etagen als in %2$s der %3$s Monate davor</item>
+    </plurals>
+    <plurals name="me_months_running_highest">
+        <item quantity="one">%1$s: mehr gelaufen als im %2$s Monat davor</item>
+        <item quantity="other">%1$s: mehr gelaufen als in allen %2$s Monaten davor</item>
+    </plurals>
+    <plurals name="me_months_running_lowest">
+        <item quantity="one">%1$s: weniger gelaufen als im %2$s Monat davor</item>
+        <item quantity="other">%1$s: weniger gelaufen als in allen %2$s Monaten davor</item>
+    </plurals>
+    <plurals name="me_months_running_higher">
+        <item quantity="one">%1$s: mehr gelaufen als in %2$s der %3$s Monate davor</item>
+        <item quantity="other">%1$s: mehr gelaufen als in %2$s der %3$s Monate davor</item>
+    </plurals>
+    <plurals name="me_months_running_lower">
+        <item quantity="one">%1$s: weniger gelaufen als in %2$s der %3$s Monate davor</item>
+        <item quantity="other">%1$s: weniger gelaufen als in %2$s der %3$s Monate davor</item>
+    </plurals>
+    <plurals name="me_months_intensity_highest">
+        <item quantity="one">%1$s: mehr Intensitätsminuten als im %2$s Monat davor</item>
+        <item quantity="other">%1$s: mehr Intensitätsminuten als in allen %2$s Monaten davor</item>
+    </plurals>
+    <plurals name="me_months_intensity_lowest">
+        <item quantity="one">%1$s: weniger Intensitätsminuten als im %2$s Monat davor</item>
+        <item quantity="other">%1$s: weniger Intensitätsminuten als in allen %2$s Monaten davor</item>
+    </plurals>
+    <plurals name="me_months_intensity_higher">
+        <item quantity="one">%1$s: mehr Intensitätsminuten als in %2$s der %3$s Monate davor</item>
+        <item quantity="other">%1$s: mehr Intensitätsminuten als in %2$s der %3$s Monate davor</item>
+    </plurals>
+    <plurals name="me_months_intensity_lower">
+        <item quantity="one">%1$s: weniger Intensitätsminuten als in %2$s der %3$s Monate davor</item>
+        <item quantity="other">%1$s: weniger Intensitätsminuten als in %2$s der %3$s Monate davor</item>
+    </plurals>
+    <plurals name="me_months_equal">
+        <item quantity="one">%1$s: gleich viel wie im %2$s Monat davor</item>
+        <item quantity="other">%1$s: gleich viel wie in allen %2$s Monaten davor</item>
+    </plurals>
+</resources>

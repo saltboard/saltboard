@@ -44,13 +44,25 @@ data class IndexedActivity(
  * pages are fetched until a known activity shows up ([ActivityIndexSync]).
  *
  * @property complete the whole history has been read once (the oldest page was reached).
+ * @property readOn the day (`YYYY-MM-DD`) of the last refresh that ended without an error; null in an
+ *   index written before this was kept.
  */
 @Serializable
 data class ActivityIndex(
     val version: Int = FORMAT_VERSION,
     val complete: Boolean = false,
     val entries: List<IndexedActivity> = emptyList(),
+    val readOn: String? = null,
 ) {
+    /**
+     * True when every activity up to [day] is here: the whole history was read, and once more after
+     * that day was over.
+     */
+    fun covers(day: LocalDate): Boolean {
+        val read = readOn?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return false
+        return complete && read.isAfter(day)
+    }
+
     companion object {
         /**
          * Bumped when [IndexedActivity] gains data that old entries lack: an index of another

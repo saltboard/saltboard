@@ -3,6 +3,9 @@
 
 package io.github.saltboard.feature.me
 
+import io.github.saltboard.core.metric.DetailMetric
+import io.github.saltboard.core.metric.HrvStatusMath
+import io.github.saltboard.core.metric.HrvStatusShare
 import io.github.saltboard.core.metric.Vo2Estimate
 import io.github.saltboard.core.metric.Vo2Medians
 import io.github.saltboard.core.metric.Vo2Sport
@@ -10,7 +13,9 @@ import io.github.saltboard.core.metric.Vo2Trend
 import io.github.saltboard.core.metric.Vo2Year
 import io.github.saltboard.core.stats.Change
 import io.github.saltboard.core.stats.Direction
+import io.github.saltboard.core.stats.Polarity
 import io.github.saltboard.core.stats.Tone
+import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.time.DateRange
 import java.time.LocalDate
 
@@ -64,4 +69,61 @@ internal object MeSamples {
         vo2Max = true,
         fitnessAge = true,
     )
+
+    private fun row(
+        metric: DetailMetric,
+        recent: Double,
+        before: Double,
+        percent: Boolean = false,
+    ) = ChangeRow(
+        metric,
+        recent,
+        before,
+        TrendMath.change(
+            recent,
+            before,
+            if (metric == DetailMetric.Sleep) 1_200.0 else metric.threshold,
+            Polarity.Neutral,
+            percent,
+        )!!,
+    )
+
+    /** Every group, with a difference in every unit. */
+    val changes = MeChanges(
+        groups = mapOf(
+            ChangeGroup.Improving to listOf(
+                ChangeRow(DetailMetric.Vo2Max, 47.4, 46.2, sixYears.recent!!.change),
+                row(DetailMetric.Intensity, 143.0, 119.0, percent = true),
+            ),
+            ChangeGroup.Higher to listOf(row(DetailMetric.Steps, 10_180.0, 8_950.0, true)),
+            ChangeGroup.Lower to listOf(row(DetailMetric.Sleep, 24_480.0, 25_800.0)),
+            ChangeGroup.Steady to listOf(row(DetailMetric.HeartRate, 53.0, 55.0)),
+        ),
+        hrv = HrvStatusShare(HrvStatusMath.BALANCED, 23, 28),
+        partial = false,
+    )
+
+    val belowReference = listOf(
+        BelowReference(DetailMetric.Intensity, 119.0),
+        BelowReference(DetailMetric.Sleep, 24_480.0),
+    )
+
+    private val november = LocalDate.of(2026, 11, 1)
+
+    /** 36 months of every metric up to November, whose value is [last] for each of them. */
+    fun monthsEndingWith(last: Double) = OwnMonths(
+        MonthMetric.entries.map { metric ->
+            val before = List(35) { i ->
+                // 26 of them below 9,803, in no order.
+                val rank = (i * 11) % 35
+                MonthDot(
+                    november.minusMonths(35L - i),
+                    if (rank < 26) 7_000.0 + rank * 100 else 9_900.0 + (rank - 26) * 150,
+                )
+            }
+            MonthSeries(metric, before + MonthDot(november, last))
+        },
+    )
+
+    val months = monthsEndingWith(9_803.0)
 }

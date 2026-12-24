@@ -140,6 +140,16 @@ class MetricDetailModelTest {
         assertEquals(10.0, steps.delta, eps)
     }
 
+    /** Sleep is in hours here, and so is its threshold, the width of the usual band. */
+    @Test
+    fun twentyMinutesMoreSleepIsAChange() {
+        fun direction(hours: Double) =
+            MetricDetailMath.changeVsUsual(DetailMetric.Sleep, hours, Baseline(7.0, 20))!!.direction
+        assertEquals(io.github.saltboard.core.stats.Direction.Up, direction(7.4))
+        assertEquals(io.github.saltboard.core.stats.Direction.Down, direction(6.5))
+        assertEquals(io.github.saltboard.core.stats.Direction.Same, direction(7.3))
+    }
+
     @Test
     fun chunksAreAlignedNewestFirstAndClipped() {
         val window = MetricDetailMath.fetchWindow(today, DetailRange.D90)

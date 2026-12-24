@@ -7,6 +7,7 @@ import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.ActivityTotals
 import io.github.saltboard.core.metric.HrvStatusMath
 import io.github.saltboard.core.metric.SleepRegularity
+import io.github.saltboard.core.metric.UsualBand
 import io.github.saltboard.core.metric.WeighInAge
 import io.github.saltboard.core.metric.toSummaryActivity
 import io.github.saltboard.core.stats.Polarity
@@ -49,9 +50,8 @@ fun TrendsAggregator.sleepStats(
         meanScore = TrendMath.mean(score),
         shortNights = duration.count { it != null && it < TrendMath.SHORT_NIGHT_SECONDS },
         nights = duration.count { it != null },
-        // 15 minutes counts as "about the same".
         durationChange = durations.change(
-            15 * 60.0,
+            UsualBand.SLEEP_SECONDS,
             if (longNights) Polarity.Neutral else Polarity.HigherIsBetter,
         ),
         scoreChange = scores.change(5.0, Polarity.HigherIsBetter),
@@ -76,7 +76,7 @@ private fun DailySleep.durationOrNull(): Double? = sleepTimeSeconds?.toDouble()
  */
 fun TrendsAggregator.minStatusDays(period: TrendsPeriod): Int = when (period) {
     TrendsPeriod.Week -> 4
-    TrendsPeriod.Month -> 15
+    TrendsPeriod.Month -> HrvStatusMath.MONTH_MIN_DAYS
 }
 
 /**

@@ -3,6 +3,7 @@
 
 package io.github.saltboard.data.prefetch
 
+import io.github.saltboard.core.metric.FitnessMath
 import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.time.SystemAppClock
@@ -10,11 +11,14 @@ import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.network.PrefetchRequest
 import io.github.saltboard.data.repository.DayCalls
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.MeHistoryPart
 import io.github.saltboard.data.repository.PeriodCall
 import io.github.saltboard.data.repository.PeriodCalls
 import io.github.saltboard.data.repository.PrefetchFocus
 import io.github.saltboard.data.repository.PrefetchFocusSink
 import io.github.saltboard.data.repository.PrefetchItem
+import io.github.saltboard.data.repository.ScreenRequests
+import io.github.saltboard.data.repository.SummaryPages
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -77,7 +81,7 @@ fun interface PrefetchTarget {
  * for a metric detail's day part (one call), and
  * [PeriodCalls] for a week or month (the period's and its comparison period's own parts plus the
  * baseline and the fitness age), so a prefetched page can be shown from the cache alone; one call
- * per block of the VO2max years of Me.
+ * per block of the VO2max years of Me, and what its other cards need of the past.
  * Through the normal repository and executor: the cache answers settled data for free, and the
  * executor's per-key lock joins a running foreground request.
  */
@@ -104,6 +108,28 @@ class RepositoryPrefetchTarget(
 
         is PrefetchItem.Vo2Years -> item.blocks.map { block ->
             PrefetchPart(item, "vo2/$block") { repository.maxMetrics(block) }
+        }
+
+        is PrefetchItem.MeHistory -> meHistory(item)
+    }
+
+    /** One part per request, except the 28-day buckets of the compared days and nights. */
+    private fun meHistory(item: PrefetchItem.MeHistory): List<PrefetchPart> = when (item.part) {
+        MeHistoryPart.Compared -> ScreenRequests.comparedBefore(item.today).let { range ->
+            listOf(
+                PrefetchPart(item, "me/$range/days") { repository.dailySummaries(range) },
+                PrefetchPart(item, "me/$range/nights") { repository.sleepSummaries(range) },
+            )
+        }
+
+        MeHistoryPart.Months -> SummaryPages.of(item.today).map { page ->
+            PrefetchPart(item, "me/$page/page") { repository.dailySummaryPage(page) }
+        }
+
+        MeHistoryPart.FitnessAges -> FitnessMath.comparedSampleDates(item.today).map { day ->
+            PrefetchPart(item, "day/$day/${DayCalls.fitnessAge.name}") {
+                DayCalls.fitnessAge.load(repository, day)
+            }
         }
     }
 
@@ -355,7 +381,9 @@ class Prefetcher(
     private val PrefetchItem.budgetKind: BudgetKind
         get() = when (this) {
             is PrefetchItem.Day, is PrefetchItem.DayPart -> BudgetKind.Days
-            is PrefetchItem.Period, is PrefetchItem.Vo2Years -> BudgetKind.Periods
+
+            is PrefetchItem.Period, is PrefetchItem.Vo2Years, is PrefetchItem.MeHistory ->
+                BudgetKind.Periods
         }
 
     /**

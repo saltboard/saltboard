@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Japanese (ja). Translated with AI (rules: docs/ux-i18n.md).
+     The last weeks and the own months on Me. Keep placeholders (%1$s, %2$s…) exactly as in values/. -->
+<resources>
+    <string name="me_changes_title">ここ数か月</string>
+    <string name="me_changes_improving">向上</string>
+    <string name="me_changes_higher">普段より高い</string>
+    <string name="me_changes_lower">普段より低い</string>
+    <string name="me_changes_steady">ほぼ横ばい</string>
+    <string name="me_changes_days">直近 %1$s 日間 %2$s、その前 %3$s</string>
+    <string name="me_changes_nights">直近 %1$s 晩 %2$s、その前 %3$s</string>
+    <string name="me_changes_weeks">直近 %1$s 週間 週 %2$s、その前 %3$s</string>
+    <string name="me_reference_title">目安を下回る項目</string>
+    <string name="me_reference_intensity_title">週あたりの強度の高い運動時間、直近 %1$s 週間</string>
+    <string name="me_reference_intensity">成人の目安：%1$s 分以上（WHO）</string>
+    <string name="me_reference_sleep_title">睡眠、直近 %1$s 晩</string>
+    <string name="me_reference_sleep">成人の目安：%1$s 時間以上（AASM・SRS）</string>
+    <string name="me_months_title">自分の月ごとの比較</string>
+    <string name="me_months_floors">階数</string>
+    <string name="me_months_dots">一つの点が一か月。塗りつぶしは少なかった月</string>
+    <string name="me_months_label">%1$s：%2$s</string>
+    <string name="me_months_unit_steps">歩/日</string>
+    <string name="me_months_unit_floors">階/日</string>
+    <string name="me_months_unit_distance">%1$s/月</string>
+    <string name="me_months_unit_intensity">分/週</string>
+    <string name="me_months_previous">前の月</string>
+    <string name="me_months_next">次の月</string>
+    <plurals name="me_months_steps_highest">
+        <item quantity="other">%1$s：歩数はそれまでの %2$s か月のどの月よりも多い</item>
+    </plurals>
+    <plurals name="me_months_steps_lowest">
+        <item quantity="other">%1$s：歩数はそれまでの %2$s か月のどの月よりも少ない</item>
+    </plurals>
+    <plurals name="me_months_steps_higher">
+        <item quantity="other">%1$s：歩数はそれまでの %3$s か月のうち %2$s か月より多い</item>
+    </plurals>
+    <plurals name="me_months_steps_lower">
+        <item quantity="other">%1$s：歩数はそれまでの %3$s か月のうち %2$s か月より少ない</item>
+    </plurals>
+    <plurals name="me_months_floors_highest">
+        <item quantity="other">%1$s：上った階数はそれまでの %2$s か月のどの月よりも多い</item>
+    </plurals>
+    <plurals name="me_months_floors_lowest">
+        <item quantity="other">%1$s：上った階数はそれまでの %2$s か月のどの月よりも少ない</item>
+    </plurals>
+    <plurals name="me_months_floors_higher">
+        <item quantity="other">%1$s：上った階数はそれまでの %3$s か月のうち %2$s か月より多い</item>
+    </plurals>
+    <plurals name="me_months_floors_lower">
+        <item quantity="other">%1$s：上った階数はそれまでの %3$s か月のうち %2$s か月より少ない</item>
+    </plurals>
+    <plurals name="me_months_running_highest">
+        <item quantity="other">%1$s：走った距離はそれまでの %2$s か月のどの月よりも長い</item>
+    </plurals>
+    <plurals name="me_months_running_lowest">
+        <item quantity="other">%1$s：走った距離はそれまでの %2$s か月のどの月よりも短い</item>
+    </plurals>
+    <plurals name="me_months_running_higher">
+        <item quantity="other">%1$s：走った距離はそれまでの %3$s か月のうち %2$s か月より長い</item>
+    </plurals>
+    <plurals name="me_months_running_lower">
+        <item quantity="other">%1$s：走った距離はそれまでの %3$s か月のうち %2$s か月より短い</item>
+    </plurals>
+    <plurals name="me_months_intensity_highest">
+        <item quantity="other">%1$s：強度の高い運動時間はそれまでの %2$s か月のどの月よりも長い</item>
+    </plurals>
+    <plurals name="me_months_intensity_lowest">
+        <item quantity="other">%1$s：強度の高い運動時間はそれまでの %2$s か月のどの月よりも短い</item>
+    </plurals>
+    <plurals name="me_months_intensity_higher">
+        <item quantity="other">%1$s：強度の高い運動時間はそれまでの %3$s か月のうち %2$s か月より長い</item>
+    </plurals>
+    <plurals name="me_months_intensity_lower">
+        <item quantity="other">%1$s：強度の高い運動時間はそれまでの %3$s か月のうち %2$s か月より短い</item>
+    </plurals>
+    <plurals name="me_months_equal">
+        <item quantity="other">%1$s：それまでの %2$s か月のどの月とも同じ</item>
+    </plurals>
+</resources>

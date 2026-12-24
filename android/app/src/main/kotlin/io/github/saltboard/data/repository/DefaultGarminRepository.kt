@@ -95,6 +95,9 @@ class DefaultGarminRepository(
         /** Cache key prefix of [weighInBlock]: one key per aligned search block. */
         const val WEIGHT_BLOCK = "weight/block"
 
+        /** Cache key prefix of [dailySummaryPage]: one key per page of [SummaryPages]. */
+        const val SUMMARY_PAGE = "summary/page"
+
         /** Every bucketed range call's key prefix: the calls whose keys follow [requestRanges]. */
         val RANGED_NAMES = listOf(
             RANGE_SUMMARY,
@@ -119,7 +122,8 @@ class DefaultGarminRepository(
          * the current block and the [lookbackBuckets] - 1 before it, this lists every key such a
          * block can have had (its start to each day, each two-day tail and each single day) minus
          * the keys [requestRanges] uses for [today]. The weigh-in search's earlier block cuts
-         * follow ([WeighInSearch.leftoverKeys]). Keys of the current requests are never listed,
+         * and the page cuts of the own months follow ([WeighInSearch.leftoverKeys],
+         * [SummaryPages.leftoverKeys]). Keys of the current requests are never listed,
          * so pruning costs no extra request.
          */
         fun leftoverKeys(
@@ -143,7 +147,8 @@ class DefaultGarminRepository(
             }
             return RANGED_NAMES.flatMap { name ->
                 dead.map { "$name/${it.start}/${it.endInclusive}" }
-            } + WeighInSearch.leftoverKeys(today, WEIGHT_BLOCK)
+            } + WeighInSearch.leftoverKeys(today, WEIGHT_BLOCK) +
+                SummaryPages.leftoverKeys(today, SUMMARY_PAGE)
         }
 
         /**
@@ -279,6 +284,18 @@ class DefaultGarminRepository(
     ) { s, e ->
         api.dailySummaries(s, e)
     }.distinctBy { it.calendarDate }.sortedBy { it.calendarDate.orEmpty() }
+
+    override suspend fun dailySummaryPage(page: DateRange): List<DailySummaryV2> {
+        val clipped = page.clipTo(clock.today()) ?: return emptyList()
+        require(clipped.dayCount <= SummaryPages.DAYS) { "Page too long for daily summaries" }
+        val days: List<DailySummaryV2>? = executor.getOrEmpty(
+            "$SUMMARY_PAGE/${clipped.start}/${clipped.endInclusive}",
+            maxAge(clipped.endInclusive),
+            refresh = false,
+            ListSerializer(DailySummaryV2.serializer()),
+        ) { api.dailySummaries(clipped.start, clipped.endInclusive) }
+        return days.orEmpty()
+    }
 
     override suspend fun sleepSummaries(range: DateRange, refresh: Boolean) = chunked(
         RANGE_SLEEP,

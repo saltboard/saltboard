@@ -3,6 +3,8 @@
 
 package io.github.saltboard.data.activities
 
+import io.github.saltboard.core.time.AppClock
+import io.github.saltboard.core.time.SystemAppClock
 import io.github.saltboard.data.auth.LocalDataWiper
 import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.data.json.GarminJson
@@ -35,6 +37,7 @@ class ActivityIndexStore(
     private val file: File,
     private val fence: SessionFence,
     private val io: CoroutineDispatcher = Dispatchers.IO,
+    private val clock: AppClock = SystemAppClock,
 ) : LocalDataWiper {
     private val mutex = Mutex()
     private val _index = MutableStateFlow<ActivityIndex?>(null)
@@ -68,6 +71,7 @@ class ActivityIndexStore(
                         if (fence.isCurrent(session)) _index.value = progress
                     },
                 )
+                latest = latest.copy(readOn = clock.today().toString())
                 if (fence.isCurrent(session)) _index.value = latest
             } finally {
                 // Keep the pages read so far, also when the screen was closed mid-build; never

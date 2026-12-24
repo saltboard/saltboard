@@ -39,7 +39,7 @@ data object ActivitiesRoute
 @Serializable
 data object MeRoute
 
-/** The list of every metric with a detail (docs/ux-me.md section 6), pushed from Me. */
+/** The list of every metric with a detail (docs/ux-me.md section 8), pushed from Me. */
 @Serializable
 data object AllMetricsRoute
 

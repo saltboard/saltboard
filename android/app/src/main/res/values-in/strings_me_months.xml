@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Indonesian (id; Android's resource folder uses the legacy code "in"). Translated with AI (rules: docs/ux-i18n.md).
+     The last weeks and the own months on Me. Keep placeholders (%1$s, %2$s…) exactly as in values/. -->
+<resources>
+    <string name="me_changes_title">Beberapa bulan terakhir</string>
+    <string name="me_changes_improving">Membaik</string>
+    <string name="me_changes_higher">Lebih tinggi dari biasanya</string>
+    <string name="me_changes_lower">Lebih rendah dari biasanya</string>
+    <string name="me_changes_steady">Stabil</string>
+    <string name="me_changes_days">%1$s hari terakhir %2$s, sebelumnya %3$s</string>
+    <string name="me_changes_nights">%1$s malam terakhir %2$s, sebelumnya %3$s</string>
+    <string name="me_changes_weeks">%1$s minggu terakhir %2$s per minggu, sebelumnya %3$s</string>
+    <string name="me_reference_title">Di bawah acuan</string>
+    <string name="me_reference_intensity_title">Menit intensitas per minggu, %1$s minggu terakhir</string>
+    <string name="me_reference_intensity">Acuan untuk orang dewasa: %1$s menit atau lebih (WHO)</string>
+    <string name="me_reference_sleep_title">Tidur, %1$s malam terakhir</string>
+    <string name="me_reference_sleep">Acuan untuk orang dewasa: %1$s jam atau lebih (AASM dan SRS)</string>
+    <string name="me_months_title">Anda di antara bulan-bulan Anda</string>
+    <string name="me_months_floors">Lantai</string>
+    <string name="me_months_dots">Satu titik per bulan, terisi jika lebih sedikit</string>
+    <string name="me_months_label">%1$s: %2$s</string>
+    <string name="me_months_unit_steps">langkah per hari</string>
+    <string name="me_months_unit_floors">lantai per hari</string>
+    <string name="me_months_unit_distance">%1$s per bulan</string>
+    <string name="me_months_unit_intensity">menit per minggu</string>
+    <string name="me_months_previous">Bulan sebelumnya</string>
+    <string name="me_months_next">Bulan berikutnya</string>
+    <plurals name="me_months_steps_highest">
+        <item quantity="other">%1$s: lebih banyak langkah daripada semua %2$s bulan sebelumnya</item>
+    </plurals>
+    <plurals name="me_months_steps_lowest">
+        <item quantity="other">%1$s: lebih sedikit langkah daripada semua %2$s bulan sebelumnya</item>
+    </plurals>
+    <plurals name="me_months_steps_higher">
+        <item quantity="other">%1$s: lebih banyak langkah daripada %2$s dari %3$s bulan sebelumnya</item>
+    </plurals>
+    <plurals name="me_months_steps_lower">
+        <item quantity="other">%1$s: lebih sedikit langkah daripada %2$s dari %3$s bulan sebelumnya</item>
+    </plurals>
+    <plurals name="me_months_floors_highest">
+        <item quantity="other">%1$s: lebih banyak lantai daripada semua %2$s bulan sebelumnya</item>
+    </plurals>
+    <plurals name="me_months_floors_lowest">
+        <item quantity="other">%1$s: lebih sedikit lantai daripada semua %2$s bulan sebelumnya</item>
+    </plurals>
+    <plurals name="me_months_floors_higher">
+        <item quantity="other">%1$s: lebih banyak lantai daripada %2$s dari %3$s bulan sebelumnya</item>
+    </plurals>
+    <plurals name="me_months_floors_lower">
+        <item quantity="other">%1$s: lebih sedikit lantai daripada %2$s dari %3$s bulan sebelumnya</item>
+    </plurals>
+    <plurals name="me_months_running_highest">
+        <item quantity="other">%1$s: lebih banyak lari daripada semua %2$s bulan sebelumnya</item>
+    </plurals>
+    <plurals name="me_months_running_lowest">
+        <item quantity="other">%1$s: lebih sedikit lari daripada semua %2$s bulan sebelumnya</item>
+    </plurals>
+    <plurals name="me_months_running_higher">
+        <item quantity="other">%1$s: lebih banyak lari daripada %2$s dari %3$s bulan sebelumnya</item>
+    </plurals>
+    <plurals name="me_months_running_lower">
+        <item quantity="other">%1$s: lebih sedikit lari daripada %2$s dari %3$s bulan sebelumnya</item>
+    </plurals>
+    <plurals name="me_months_intensity_highest">
+        <item quantity="other">%1$s: lebih banyak menit intensitas daripada semua %2$s bulan sebelumnya</item>
+    </plurals>
+    <plurals name="me_months_intensity_lowest">
+        <item quantity="other">%1$s: lebih sedikit menit intensitas daripada semua %2$s bulan sebelumnya</item>
+    </plurals>
+    <plurals name="me_months_intensity_higher">
+        <item quantity="other">%1$s: lebih banyak menit intensitas daripada %2$s dari %3$s bulan sebelumnya</item>
+    </plurals>
+    <plurals name="me_months_intensity_lower">
+        <item quantity="other">%1$s: lebih sedikit menit intensitas daripada %2$s dari %3$s bulan sebelumnya</item>
+    </plurals>
+    <plurals name="me_months_equal">
+        <item quantity="other">%1$s: sama dengan semua %2$s bulan sebelumnya</item>
+    </plurals>
+</resources>

@@ -19,6 +19,7 @@ import io.github.saltboard.core.ui.components.FitnessCard
 import io.github.saltboard.core.ui.components.LastWeighInLine
 import io.github.saltboard.core.ui.components.fitnessChangeAmount
 import io.github.saltboard.core.ui.components.lastWeighInText
+import io.github.saltboard.core.ui.signedDecimal
 import java.time.LocalDate
 
 /**

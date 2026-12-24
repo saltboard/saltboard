@@ -101,8 +101,26 @@ enum class QaDataSet(val key: String) {
     /** An account of 20 nights: a usual and VO2max estimates, no HRV status or fitness age yet. */
     ThreeWeeks("three-weeks"),
 
+    /** Five months of typical data: the last weeks have a time before, the months are too few. */
+    FiveMonths("five-months"),
+
     /** One year of typical data. */
     OneYear("one-year"),
+
+    /** Fourteen months of typical data: 13 own months. */
+    FourteenMonths("fourteen-months"),
+
+    /**
+     * Three years in which the last weeks differ ([SyntheticChanges]): every group of "Over the last
+     * months", both references, 36 own months.
+     */
+    ChangingMonths("changing-months"),
+
+    /** Typical data of a watch without a barometer: no floors. */
+    NoFloors("no-floors"),
+
+    /** Typical data of a watch that does not measure the HRV. */
+    NoHrv("no-hrv"),
 
     /** Typical data of a watch that does not estimate VO2max. */
     NoVo2Max("no-vo2max"),

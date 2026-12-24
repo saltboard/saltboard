@@ -27,7 +27,7 @@ and the website.
 | Intensity minutes | Minutes of moderate activity plus double the vigorous minutes. | min, integer | Weekly **total** (Mon–Sun, same as Garmin); Month: mean per week | WHO target 150/wk (their Garmin goal) | ↑good (vs goal) |
 | Resting HR | Your lowest typical heart rate at rest, measured over the day. | bpm, integer | **Mean** of daily values | 28-day mean | ↓good (±3 bpm) |
 | HRV (overnight) | Variation between heartbeats while you sleep. Higher than your usual generally means you are well recovered. | ms, integer | Show Garmin `weeklyAvg` + `status`; Month: mean of nightly values | Garmin `baseline` band (`balancedLow`–`balancedUpper`) | Use Garmin status: BALANCED = good, UNBALANCED/LOW = attention, POOR = attention |
-| Sleep duration | Total time asleep last night, excluding awake time. | h + min (7 h 24 min) | **Mean** per night + count of nights < 7 h | Adult recommendation ≥ 7 h; their Garmin sleep need | ↑good up to the need, neutral above 9 h |
+| Sleep duration | Total time asleep last night, excluding awake time. | h + min (7 h 24 min) | **Mean** per night + count of nights < 7 h | Adult recommendation ≥ 7 h; their Garmin sleep need | ↑good up to the need, neutral above 9 h (±20 min) |
 | Sleep score | Garmin's 0–100 rating of last night's sleep. | integer + Garmin qualifier (Excellent/Good/Fair/Poor) | Mean | 28-day mean | ↑good (±5) |
 | Sleep stages | Time in deep, light and REM sleep and time awake. | h + min and % | Mean per night | Garmin's per-stage optimal range (from `sleepScores`) | Use Garmin qualifier text only |
 | Stress (avg) | Garmin's 0–100 estimate of how hard your body is working, based on heart-rate variability. | integer; bands 0–25 rest, 26–50 low, 51–75 medium, 76–100 high | Mean | 28-day mean | ↓good (±5) |
@@ -84,7 +84,7 @@ The person's own usual, drawn as the baseline band behind a chart (`UsualBand`; 
 | Rule | Value |
 |---|---|
 | Band | the usual ± a fixed threshold; HRV uses Garmin's own balanced range, no band of ours |
-| Thresholds (exactly at the threshold counts) | resting HR ±3 bpm, sleep ±20 min, VO2max ±1 |
+| Thresholds (exactly at the threshold counts) | resting HR ±3 bpm, sleep ±20 min, VO2max ±1; changes of these metrics below them are "about the same" everywhere (detail, Trends, Me) |
 | Never | population ranges, notifications, badges, streaks, goals, scores, a thresholded "see a doctor" |
 
 ### 2.2 Body composition (`ux-metric-detail.md` "Weight")
@@ -120,6 +120,40 @@ estimate with another:
 | Where | the detail and Me (`ux-me.md` §3), by the same rules; Me shows both changes in the text colour of its card |
 | Wording | "typical value", never "median", in the app |
 | Not said | why it changed, a category, a comparison with other people |
+
+### 2.4 The last weeks and the own months (`ux-me.md` §5, §6)
+
+What Me compares, and from when on it says anything. Both sides are averages of days or nights (medians for the two fitness
+estimates), rounded as they are shown before they are compared, so the difference is what a reader gets from the two numbers.
+
+| Metric | Last | Before | Least data | Steady below |
+|---|---|---|---|---|
+| VO2max | 90 days, median | the 90 days before | 3 estimates each (§2.3) | ±1 ml/kg/min |
+| Fitness age | 90 days, median of the weekly values | the 90 days before | 8 weeks each | ±1 year |
+| Intensity minutes a week | 4 full weeks, Monday to Sunday | the 12 weeks before | 21 and 56 worn days | ±10% |
+| Steps a day | 28 full days | the 90 days before | 14 and 45 worn days | ±10% |
+| Sleep | 28 nights, the last one included | the 90 nights before | 14 and 45 nights | ±20 min |
+| Resting HR | 28 full days | the 90 days before | 14 and 45 days | ±3 bpm |
+| HRV | nights of the last 28 that Garmin called balanced, of those with a status | none | 15 nights with a status | no change is shown |
+
+- The thresholds are those of the detail, of Trends and of the usual band (`DetailMetric.threshold`, `UsualBand`): one
+  definition of "about the same" per metric. A change exactly at the threshold counts.
+- **"Improving"** only where one direction is better for every adult: VO2max up, fitness age down, intensity minutes up as
+  long as the weeks before were under the WHO's 150. Both halves of the four weeks must then lie above the weeks before:
+  one strong week is higher, not better. Sleep, resting heart rate, HRV and steps are higher, lower or steady: more sleep
+  may be recovery or illness, a lower heart rate fitness or a new medicine, and more steps are not better for everybody.
+- **Completed days only:** no average holds today, except the sleep of the night that is over.
+- **Worn days only** (`WornDays`): watch data, steps above 0 and a heart rate. A watch in a drawer sends days, too, with no
+  or a few steps; they are left out, never counted as low. On a watch without a heart rate the steps decide. Garmin's
+  answer has no hours of wear, so a day worn for a part counts. The intensity minutes of a week are the mean of the worn
+  days times 7, so a missing day is no day without exercise; in Trends a week is its plain total.
+- **Below the reference** (§3): the intensity minutes and the sleep of this table when they are under 150 minutes a week and
+  under 7 hours. The value, the reference "for adults" and its source, nothing else; never under 18, where Garmin gives
+  the actual age.
+- **Own months** (`OwnMonthsBuilder`): a completed month is valid with at least 20 worn days. From 12 valid months of the last
+  36 the last one is compared with those before it, unless it is more than three months old. Steps and floors are means per
+  worn day, intensity minutes per week, the running distance is the sum of the recorded runs. Never other people, never a
+  percentile, never sleep, heart rate, HRV or weight.
 
 ## 3. Evidence-based reference points (the only ones to use)
 

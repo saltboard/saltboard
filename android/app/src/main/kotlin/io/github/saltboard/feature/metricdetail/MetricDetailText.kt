@@ -19,6 +19,7 @@ import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.GuideNumbers
 import io.github.saltboard.core.ui.components.SaltboardCard
+import io.github.saltboard.core.ui.signed
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import kotlin.math.abs
 
@@ -103,12 +104,6 @@ private fun aboutText(metric: DetailMetric): String {
 
 /** Top of Garmin's 0–100 scales (Body Battery, stress). */
 private const val SCALE_MAX = 100
-
-internal fun signed(delta: Double, magnitude: String): String = when {
-    delta > 0 -> "+$magnitude"
-    delta < 0 -> "−$magnitude"
-    else -> magnitude
-}
 
 /**
  * A Body Battery event's [impact] as a signed whole number in the locale's digits: `+12`, `−5`

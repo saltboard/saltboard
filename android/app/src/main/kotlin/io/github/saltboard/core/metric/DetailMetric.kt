@@ -48,7 +48,10 @@ enum class DetailMetric(
     val source: HistorySource,
     val chart: HistoryChart,
     val polarity: Polarity,
-    /** "About the same" threshold for the change vs usual (health.md section 2). */
+    /**
+     * "About the same" threshold for a change (health.md section 2), in the unit of the metric's
+     * history: sleep in hours, percent with [percentChange]. One rule for the detail, Trends and Me.
+     */
     val threshold: Double,
     val percentChange: Boolean = false,
     /** 1Y plots weekly totals instead of weekly means (intensity minutes, health.md: weekly total). */
@@ -64,7 +67,7 @@ enum class DetailMetric(
     ),
     Stress(HistorySource.DailySummaries, HistoryChart.Bars, Polarity.LowerIsBetter, 5.0),
     Spo2(HistorySource.DailySummaries, HistoryChart.Line, Polarity.Neutral, 1.0),
-    Sleep(HistorySource.Sleep, HistoryChart.Bars, Polarity.HigherIsBetter, 15 * 60.0),
+    Sleep(HistorySource.Sleep, HistoryChart.Bars, Polarity.HigherIsBetter, UsualBand.SLEEP_HOURS),
     Steps(
         HistorySource.DailySummaries,
         HistoryChart.Bars,
