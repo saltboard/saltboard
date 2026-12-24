@@ -37,7 +37,7 @@ December 2026                                  13 activities, 13h 21m
 - **Laid out by the width that text really has** (window ÷ font scale): under 340 dp the chevron goes and the value stands under the
   facts where it does not fit beside them; under 240 dp the badge stands above the name and every item has its own line.
 - **Joined sessions** are one row with a double badge; **the offer to join** stands between its two rows without a card of
-  its own, tied to both by a dotted line in the sport's colour.
+  its own, tied to both by a dotted line in the sport's colour. With an activity of another sport between the two it is a card.
 - One TalkBack stop: name, sport, start, duration, distance, value, all in words.
 
 ## 2. The months
@@ -56,7 +56,8 @@ the month. A month that the period cuts counts its shown part.
    "Trail run") with their number. While the choice was made there, this chip names it ("Wakesurf +2").
 4. **Clear** removes sports and period at once.
 
-The chip of the choice is scrolled into view, also when the list opens filtered. Another choice starts the list at its top.
+The chip of the choice is scrolled into view, also when the list opens filtered; without a sport the row is at its start,
+where "All" is. Another choice starts the list at its top.
 
 **A sport is over** without an activity in the last 90 days (`SportsInUse`). It has no chip and stands first under "More sports";
 Me names it under "Not recently" (`ux-me.md` §8). Neutral words, because a break is nobody's fault:

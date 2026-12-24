@@ -216,7 +216,7 @@ older has no such row (`ux-activities.md` §3).
 
 It asks Garmin for nothing and says only what is true: the activity index must have been read to its end
 (Activities does that) in the last 14 days, and the lists of the days since then must be on the phone, as the sport could
-be back in one of them. Otherwise the row is not there. "Other" holds what has no group of its own, so it is not named.
+be back in one of them. An index of today is enough, and a list of today on the phone is looked at as well. Otherwise the row is not there. "Other" holds what has no group of its own, so it is not named.
 
 ## 9. Loading, empty and error states
 

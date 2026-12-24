@@ -429,7 +429,8 @@ week, month and records keep counting Garmin's activities (a join changes none o
 
 **The offer.** Under the newest session of an outing (the rule of 3.5) the Activities list has a quiet row: "2 wakesurf
 sessions, 30 min apart", or "3 wakesurf sessions in a row", with **Keep separate** (a text button) and **Join**. It
-stands on the page itself, between its two rows, tied to both by a dotted line in the sport's color from badge to badge.
+stands on the page itself, between its two rows, tied to both by a dotted line in the sport's color from badge to badge; with an
+activity of another sport between the two it is a card.
 The same offer stands as a card under the notes of the activity detail.
 
 - "Keep separate" is remembered; these sessions are not offered again. A session that arrives later is offered with the

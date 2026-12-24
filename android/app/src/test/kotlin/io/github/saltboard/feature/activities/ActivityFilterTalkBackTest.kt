@@ -4,13 +4,23 @@
 package io.github.saltboard.feature.activities
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -96,6 +106,26 @@ class ActivityFilterTalkBackTest {
             listOf("Period", "sport null", "sport Walk", "sport Run", "Sports", "clear"),
             taps,
         )
+    }
+
+    /** "Clear" stands at the far end of the row: after a tap on it "All" is the choice. */
+    @Test
+    fun theChipOfTheChoiceIsInSight() {
+        var filter by mutableStateOf(ActivityFilter(group = ActivityGroup.Bike, range = null))
+        compose.setContent {
+            SaltboardTheme(darkTheme = false, dynamicColor = false) {
+                Box(Modifier.width(240.dp)) {
+                    ActivityFilterBar(filter, facets, FilterActions({}, {}, {}))
+                }
+            }
+        }
+        fun chip(spoken: String) =
+            compose.onNode(hasContentDescription(spoken), useUnmergedTree = true)
+        chip("Type filter: Bike").assertIsDisplayed()
+        chip("All, 13 hours 21 minutes").assertIsNotDisplayed()
+
+        filter = ActivityFilter()
+        chip("All, 13 hours 21 minutes").assertIsDisplayed()
     }
 
     /** What no other chip names stands on "More sports": a type, a sport that is over. */

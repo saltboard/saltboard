@@ -58,6 +58,17 @@ class PastSportsTest {
         assertEquals(ride, Repo(emptyMap()).pastSports(index(today), today))
     }
 
+    /** The first ride in over a year, recorded after the index was read this morning. */
+    @Test
+    fun aSportThatCameBackTodayIsNotOver() = runTest {
+        val back = ActivityListItem(
+            activityId = 5,
+            activityType = ActivityType(typeKey = "road_biking"),
+            startTimeLocal = "$today 09:00:00",
+        )
+        assertTrue(Repo(mapOf(today to listOf(back))).pastSports(index(today), today).isEmpty())
+    }
+
     @Test
     fun anIndexThatIsMissingOrUnfinishedSaysNothing() = runTest {
         val repo = Repo(emptyMap())

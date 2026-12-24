@@ -8,7 +8,7 @@
     <string name="act_loading_more">アクティビティをさらに読み込み中</string>
     <string name="act_sports_all">すべて</string>
     <string name="act_sports_more">その他のスポーツ</string>
-    <string name="sports_not_recently">最近はなし</string>
+    <string name="sports_not_recently">最近の記録なし</string>
     <string name="sports_last">前回：%1$s</string>
     <string name="act_filter_period">期間</string>
     <string name="act_filter_clear_all">クリア</string>

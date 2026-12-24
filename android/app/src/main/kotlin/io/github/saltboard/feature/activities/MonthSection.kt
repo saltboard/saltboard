@@ -17,6 +17,16 @@ import java.time.YearMonth
 data class MonthSection(val month: YearMonth?, val rows: List<SessionRow>, val key: String)
 
 /**
+ * Whether the row at [index] is an offer to join that stands between two of its own sessions. An
+ * activity of another sport can lie between them (a walk between two wakesurfs).
+ */
+internal fun List<SessionRow>.isOfferBetweenItsRows(index: Int): Boolean {
+    val offer = getOrNull(index) as? SessionRow.Offer ?: return false
+    val below = getOrNull(index + 1) ?: return false
+    return below.first.activityId in offer.ids
+}
+
+/**
  * Groups newest-first rows into month sections, keeping their order. Joined sessions stand in the
  * month of their newest activity, like every row. An item without a start time can part a month in
  * two; the second part then has a [MonthSection.key] of its own.

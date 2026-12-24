@@ -83,7 +83,7 @@ internal class FilterActions(
  * "More sports" for the rest, for several at once and for single types. A tap on a sport shows it
  * alone, a tap on the shown one every sport again. "More sports" names what was chosen in its sheet
  * as long as no other chip does. The chip of the choice is scrolled into view, also when the list
- * opens with it.
+ * opens with it; without a sport the row goes back to its start, where "All" is.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -96,8 +96,10 @@ internal fun ActivityFilterBar(
     val sports = facets?.sports.orEmpty()
     val rest = filter.copy(groups = filter.groups - sports.map { it.group }.toSet())
     val chosen = remember { BringIntoViewRequester() }
-    LaunchedEffect(filter.groups, filter.types, facets == null) { chosen.bringIntoView() }
     val chipScroll = rememberScrollState()
+    LaunchedEffect(filter, facets == null) {
+        if (filter.hasTypes) chosen.bringIntoView() else chipScroll.animateScrollTo(0)
+    }
     // A drag against either end of the row: one "wall" double click (design.md §8) and the
     // pager's stretch and spring-back (§2.4).
     val edgeHaptics = rememberScrollHaptics(chipScroll.interactionSource)

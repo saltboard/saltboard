@@ -48,6 +48,7 @@ import io.github.saltboard.core.ui.components.WidePart
 import io.github.saltboard.core.ui.components.loadingCard
 import io.github.saltboard.core.ui.loadingText
 import io.github.saltboard.core.ui.session.ConnectedSessionOffer
+import io.github.saltboard.core.ui.session.SessionOffer
 import io.github.saltboard.core.ui.spokenDuration
 import io.github.saltboard.core.ui.spokenList
 import io.github.saltboard.core.ui.spokenParts
@@ -136,13 +137,14 @@ private fun LazyListScope.month(
         contentType = { _, row -> row.contentType },
     ) { i, row ->
         // An offer touches the rows above and below it, which its line ties together.
+        val tied = rows.isOfferBetweenItsRows(i)
         val gap = when {
-            row is SessionRow.Offer || rows.getOrNull(i + 1) is SessionRow.Offer -> 0.dp
+            tied || rows.isOfferBetweenItsRows(i + 1) -> 0.dp
             i == rows.lastIndex -> SaltboardSpacing.cardGap
             else -> CARD_LIST_GAP
         }
         val gutter = SaltboardSpacing.gutter
-        ListRow(row, actions, Modifier.padding(start = gutter, end = gutter, bottom = gap))
+        ListRow(row, tied, actions, Modifier.padding(start = gutter, end = gutter, bottom = gap))
     }
 }
 
@@ -153,9 +155,12 @@ private val SessionRow.key: Any
 private val SessionRow.contentType: String
     get() = if (this is SessionRow.Offer) "offer" else "row"
 
-/** One [row] of a month: an activity, joined sessions or an offer to join. */
+/**
+ * One [row] of a month: an activity, joined sessions or an offer to join, [tied] to the rows above
+ * and below it or, with another sport below it, a card of its own.
+ */
 @Composable
-private fun ListRow(row: SessionRow, actions: ListActions, modifier: Modifier) {
+private fun ListRow(row: SessionRow, tied: Boolean, actions: ListActions, modifier: Modifier) {
     val id = row.first.activityId
     when (row) {
         is SessionRow.Single ->
@@ -169,15 +174,26 @@ private fun ListRow(row: SessionRow, actions: ListActions, modifier: Modifier) {
             containerId = id,
         )
 
-        is SessionRow.Offer -> ConnectedSessionOffer(
-            typeKey = row.first.typeKey,
-            count = row.ids.size,
-            breakSeconds = row.breakSeconds,
-            onJoin = { actions.join(row.ids) },
-            onKeepApart = { actions.keepApart(row.ids) },
-            lineStart = BADGE_MIDDLE,
-            modifier = modifier,
-        )
+        is SessionRow.Offer -> if (tied) {
+            ConnectedSessionOffer(
+                typeKey = row.first.typeKey,
+                count = row.ids.size,
+                breakSeconds = row.breakSeconds,
+                onJoin = { actions.join(row.ids) },
+                onKeepApart = { actions.keepApart(row.ids) },
+                lineStart = BADGE_MIDDLE,
+                modifier = modifier,
+            )
+        } else {
+            SessionOffer(
+                typeKey = row.first.typeKey,
+                count = row.ids.size,
+                breakSeconds = row.breakSeconds,
+                onJoin = { actions.join(row.ids) },
+                onKeepApart = { actions.keepApart(row.ids) },
+                modifier = modifier,
+            )
+        }
     }
 }
 
