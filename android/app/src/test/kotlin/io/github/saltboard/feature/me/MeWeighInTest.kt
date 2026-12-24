@@ -6,6 +6,7 @@ package io.github.saltboard.feature.me
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.ui.Section
+import io.github.saltboard.core.ui.components.WeightModel
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.repository.WeighInSearch
 import io.github.saltboard.feature.me.MeFixtures.weighIn

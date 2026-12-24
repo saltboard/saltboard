@@ -117,8 +117,7 @@ class AttributionStatesRenderTest(
     private fun loadedText(account: SyntheticAccount): String {
         val strings = compose.activity
         return when (screen) {
-            "today" -> strings.getString(R.string.today_steps_title)
-            "week", "month" -> strings.getString(R.string.trends_totals_title)
+            "today", "week", "month" -> strings.getString(R.string.today_steps_title)
             "activities" -> account.activities.first().type.title
             "me" -> strings.getString(R.string.today_vitals_rhr)
             ACTIVITY_DETAIL -> strings.getString(R.string.act_stat_avg_pace)

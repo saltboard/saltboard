@@ -127,7 +127,7 @@ class TrendsViewModelPrefetchTest {
         assertFalse(first.content.isLoading)
         advanceUntilIdle()
         assertTrue(states.filter { it.range == lastWeek }.none { it.content.isLoading })
-        // Everything the page needs was prefetched: no request at all (the fitness age included).
+        // Everything the page needs was prefetched: no request at all.
         assertEquals(networkBefore, repo.network.size)
     }
 
@@ -176,7 +176,7 @@ class TrendsViewModelPrefetchTest {
         val lastMonth = DateRange.month(LocalDate.parse("2026-11-01"))
         assertEquals(setOf(lastMonth), month.state.value.neighbours.keys)
         val warmed = listOf(thisWeek, lastWeek, DateRange.month(today), lastMonth)
-            .map { it.toString() } + "fitnessage/"
+            .map { it.toString() }
         val sent = repo.network.drop(networkBefore)
         assertTrue(
             "no request for the warmed periods: $sent",

@@ -25,19 +25,9 @@ class CountPluralsTest {
         RuntimeEnvironment.getApplication().getString(id, *args)
 
     @Test
-    fun daysAtGoalAgreeWithTheDaysWithData() {
+    fun daysAtGoalAgreeWithTheDaysThatCount() {
         assertEquals("0 of 1 day at goal", plural(R.plurals.trends_days_at_goal, 1, 0, 1))
         assertEquals("1 of 7 days at goal", plural(R.plurals.trends_days_at_goal, 7, 1, 7))
-    }
-
-    @Test
-    fun calendarDescriptionCountsEachPartOnItsOwn() {
-        val goal = plural(R.plurals.trends_calendar_desc_goal, 30, 12, 30)
-        val activity = plural(R.plurals.trends_calendar_desc_activity, 1, 1)
-        assertEquals(
-            "Calendar of the month. 12 of 30 days reached the step goal, 1 day with an activity.",
-            string(R.string.trends_calendar_desc, goal, activity),
-        )
     }
 
     @Test
@@ -75,16 +65,9 @@ class CountPluralsTest {
         assertEquals("Cel osiągnięty: 0 z 1 dnia", plural(R.plurals.trends_days_at_goal, 1, 0, 1))
         assertEquals("1 dzień z aktywnością", activityDays(1))
         assertEquals("3 dni z aktywnością", activityDays(3))
-        // The month's average week reads in the form of its own number (#193).
-        fun month(perWeek: Int) =
-            plural(R.plurals.trends_insight_intensity_month, perWeek, perWeek.toString(), "150")
         assertEquals(
-            "W tym miesiącu średnio 152 minuty intensywności tygodniowo, powyżej celu 150.",
-            month(152),
-        )
-        assertEquals(
-            "W tym miesiącu średnio 160 minut intensywności tygodniowo, powyżej celu 150.",
-            month(160),
+            "Cel osiągnięty: 1 z 2 pełnych dni",
+            plural(R.plurals.trends_full_days_at_goal, 2, 1, 2),
         )
     }
 }

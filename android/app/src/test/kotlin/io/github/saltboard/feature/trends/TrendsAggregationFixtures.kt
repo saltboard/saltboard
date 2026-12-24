@@ -13,7 +13,6 @@ import io.github.saltboard.data.model.GoalValueV2
 import io.github.saltboard.data.model.HeartRateV2
 import io.github.saltboard.data.model.HrvSummary
 import io.github.saltboard.data.model.IntensityMinutesV2
-import io.github.saltboard.data.model.MaxMetDay
 import io.github.saltboard.data.model.MovementV2
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.model.WeightHistory
@@ -55,7 +54,6 @@ internal object TrendsAggregationFixtures {
         sleep: List<DailySleep> = emptyList(),
         hrv: List<HrvSummary> = emptyList(),
         activities: List<ActivityListItem> = emptyList(),
-        maxMet: List<MaxMetDay> = emptyList(),
         weights: List<WeightEntry> = emptyList(),
         before: WeightEntry? = null,
     ) = PeriodParts(
@@ -64,7 +62,6 @@ internal object TrendsAggregationFixtures {
         sleep = Part.Loaded(sleep),
         hrv = Part.Loaded(hrv),
         activities = Part.Loaded(activities),
-        maxMetrics = Part.Loaded(maxMet),
         weight = Part.Loaded(WeightHistory(weights, before)),
     )
 
@@ -73,7 +70,6 @@ internal object TrendsAggregationFixtures {
     /** A period whose parts all failed: nothing to compare with. */
     fun unavailable(range: DateRange) = PeriodParts(
         range,
-        unavailable,
         unavailable,
         unavailable,
         unavailable,
@@ -97,7 +93,6 @@ internal object TrendsAggregationFixtures {
             current = current,
             previous = previous ?: unavailable(period.previous(current.range)),
             baseline = baselineDays?.let { Part.Loaded(it) } ?: unavailable,
-            fitnessAge = Part.Loaded(null),
         ),
         today,
     )

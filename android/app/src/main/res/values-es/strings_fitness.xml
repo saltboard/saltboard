@@ -5,17 +5,12 @@
      Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
 <resources>
     <string name="fitness_card_title">Forma física</string>
-    <string name="fitness_card_subtitle">Estimaciones de Garmin</string>
     <string name="fitness_vo2max">VO2 máx.</string>
     <string name="fitness_age">Edad física</string>
     <string name="fitness_unit_years">años</string>
-    <string name="fitness_updated">Actualizado %1$s · %2$s</string>
     <string name="fitness_age_updated">Actualizado %1$s</string>
-    <string name="fitness_sport_run">carrera</string>
-    <string name="fitness_sport_ride">ciclismo</string>
     <string name="fitness_actual_age">Edad real %1$d</string>
     <string name="fitness_achievable">Alcanzable %1$d</string>
-    <string name="fitness_vo2_a11y">VO2 máx., %1$s mililitros por kilogramo por minuto. %2$s</string>
     <plurals name="fitness_age_a11y">
         <item quantity="one">Edad física, %1$d año. %2$s</item>
         <item quantity="many">Edad física, %1$d de años. %2$s</item>
@@ -24,8 +19,6 @@
 
     <string name="fitness_change">%1$s en %2$s</string>
     <string name="fitness_change_same">Casi igual en %1$s</string>
-    <string name="fitness_change_same_short">Casi igual</string>
-    <string name="fitness_change_this_period">%1$s respecto al periodo anterior</string>
     <string name="fitness_period_30d">%1$s días</string>
     <string name="fitness_period_90d">%1$s días</string>
     <string name="fitness_period_1y">un año</string>

@@ -12,7 +12,7 @@
     <string name="me_vo2_estimate">Fitness-Schätzung, %1$s</string>
     <string name="me_vo2_dots">Punkte sind Schätzungen</string>
     <string name="me_vo2_dots_and_lines">Punkte sind Schätzungen, Linien der typische Wert pro Jahr</string>
-    <string name="me_steps_a_day">pro Tag</string>
+    <string name="me_a_day">pro Tag</string>
     <string name="me_course">von %1$s am %2$s auf %3$s am %4$s</string>
     <plurals name="me_average_days">
         <item quantity="one">Schnitt aus %1$s Tag</item>

@@ -155,7 +155,7 @@ private fun heroText(summary: TrendsSummary): HeroText {
     return HeroText(
         number = Format.integer(headline.value),
         unit = stringResource(
-            if (headline.soFar) R.string.trends_today_so_far else R.string.trends_a_day,
+            if (headline.soFar) R.string.trends_today_so_far else R.string.me_a_day,
         ),
         goal = daysAtGoalText(steps, summary.isComplete),
         sentence = if (days != null && steps.change != null) {

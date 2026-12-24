@@ -1,21 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- VO2max and fitness age (docs/ux-fitness-metrics.md): the shared Fitness card and the two details. English only. -->
+<!-- VO2max and fitness age (docs/ux-fitness-metrics.md): the Fitness card and the two details. English only. -->
 <resources>
-    <!-- Fitness card (Today, Trends) -->
+    <!-- Fitness card (Me) -->
     <string name="fitness_card_title">Fitness</string>
-    <string name="fitness_card_subtitle">Garmin estimates</string>
     <string name="fitness_vo2max">VO2max</string>
     <string name="fitness_age">Fitness age</string>
     <string name="fitness_unit_years">years</string>
-    <string name="fitness_updated">Updated %1$s · %2$s</string>
     <string name="fitness_age_updated">Updated %1$s</string>
-    <string name="fitness_sport_run">run</string>
-    <string name="fitness_sport_ride">ride</string>
     <string name="fitness_actual_age">Actual age %1$d</string>
     <string name="fitness_achievable">Achievable %1$d</string>
-    <string name="fitness_vo2_a11y">VO2max, %1$s millilitres per kilogram per minute. %2$s</string>
     <plurals name="fitness_age_a11y">
         <item quantity="one">Fitness age, %1$d year. %2$s</item>
         <item quantity="other">Fitness age, %1$d years. %2$s</item>
@@ -24,8 +19,6 @@
     <!-- Changes: "↑ 1.7 in 90 days" (arrow drawn separately) -->
     <string name="fitness_change">%1$s in %2$s</string>
     <string name="fitness_change_same">About the same over %1$s</string>
-    <string name="fitness_change_same_short">About the same</string>
-    <string name="fitness_change_this_period">%1$s vs the previous period</string>
     <!-- %1$s = 30, always; the noun after it takes the form of that number (Arabic يومًا for 11–99, أيام for 3–10; Polish and Russian their own forms). -->
     <string name="fitness_period_30d">%1$s days</string>
     <!-- %1$s = 90, always; the noun after it takes the form of that number (Arabic يومًا for 11–99, أيام for 3–10; Polish and Russian their own forms). -->

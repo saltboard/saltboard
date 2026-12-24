@@ -16,7 +16,6 @@ import io.github.saltboard.data.repository.ScreenRequests
 import io.github.saltboard.data.repository.SummaryPages
 import io.github.saltboard.data.repository.loadPart
 import io.github.saltboard.feature.today.Baselines
-import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
 import java.time.LocalDate
 import kotlinx.coroutines.test.runTest
@@ -74,22 +73,21 @@ class RepositoryPrefetchTargetTest {
         val previous = PrefetchPlanner.shift(week, PeriodKind.Week, -1)
         val item = PrefetchItem.Period(week, previous)
         RepositoryPrefetchTarget(repo).parts(item).forEach { it.fetch() }
-        // Trends reads every PeriodCalls part on its own: the period's and its comparison
-        // period's own parts, the baseline and the fitness age.
+        // Trends reads every PeriodCalls part on its own: the period's, what its comparison period
+        // is compared by, and the baseline.
+        suspend fun read(from: FakeGarminRepository) {
+            (PeriodCalls.compared + PeriodCalls.shownOnly).forEach { it.load(from, week) }
+            PeriodCalls.compared.forEach { it.load(from, previous) }
+        }
         val shown = repo.cachedOnly {
-            PeriodCalls.own.forEach { it.load(repo, week, today) }
-            PeriodCalls.own.forEach { it.load(repo, previous, today) }
-            PeriodCalls.context.forEach { it.load(repo, week, today) }
-            // Not null: Garmin's "no fitness age" must not read as a cache miss.
+            read(repo)
             true
         }
         assertNotNull("misses: ${repo.misses}", shown)
         assertTrue(repo.misses.isEmpty())
         // Nothing more either: prefetch asks for exactly the keys the screen asks for.
         val screen = FakeGarminRepository()
-        PeriodCalls.own.forEach { it.load(screen, week, today) }
-        PeriodCalls.own.forEach { it.load(screen, previous, today) }
-        PeriodCalls.context.forEach { it.load(screen, week, today) }
+        read(screen)
         assertEquals(screen.network.toSet(), repo.network.toSet())
     }
 
@@ -98,12 +96,13 @@ class RepositoryPrefetchTargetTest {
     fun periodPartsAreKeyedByRangeAndName() {
         val week = DateRange.isoWeek(LocalDate.parse("2026-11-18"))
         val previous = PrefetchPlanner.shift(week, PeriodKind.Week, -1)
-        val keys = RepositoryPrefetchTarget(FakeGarminRepository(), FakeClock({ today }))
+        val keys = RepositoryPrefetchTarget(FakeGarminRepository())
             .parts(PrefetchItem.Period(week, previous))
             .map { it.key }
-        val own = listOf("days", "sleep", "hrv", "activities", "maxmet", "weight")
-        val expected = own.map { "period/$week/$it" } + own.map { "period/$previous/$it" } +
-            listOf("period/$week/baseline", "period/$week/fitnessage")
+        val compared = listOf("days", "sleep", "hrv", "activities")
+        val expected = compared.map { "period/$week/$it" } +
+            compared.map { "period/$previous/$it" } +
+            listOf("period/$week/weight", "period/$week/baseline")
         assertEquals(expected, keys)
     }
 
@@ -159,8 +158,5 @@ class RepositoryPrefetchTargetTest {
         val baseline = ScreenRequests.periodBaseline(week)
         assertEquals(week.start.minusDays(1), baseline.endInclusive)
         assertEquals(TrendMath.BASELINE_DAYS, baseline.dayCount)
-        val current = DateRange.isoWeek(today)
-        assertEquals(today, ScreenRequests.periodFitnessDate(current, today))
-        assertEquals(week.endInclusive, ScreenRequests.periodFitnessDate(week, today))
     }
 }

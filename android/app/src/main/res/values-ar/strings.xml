@@ -56,7 +56,6 @@
     <string name="metric_active_kcal">السعرات النشطة</string>
     <string name="metric_body_battery">Body Battery</string>
     <string name="metric_stress">التوتر</string>
-    <string name="metric_resting_hr">نبض القلب أثناء الراحة</string>
     <string name="metric_sleep_score">نتيجة النوم</string>
 
     <!-- Units (shared by all screens) -->

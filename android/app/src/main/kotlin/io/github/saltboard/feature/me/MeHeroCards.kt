@@ -207,7 +207,7 @@ internal fun StepsHeroCard(
     val tone = SaltboardTheme.topics.hero
     val title = stringResource(R.string.today_steps_title)
     val number = Format.integer(steps.mean)
-    val unit = stringResource(R.string.me_steps_a_day)
+    val unit = stringResource(R.string.me_a_day)
     val days = averageOfFullDays(steps.count)
     val open = onOpen?.let { show -> { show(DetailMetric.Steps, DetailRange.D30) } }
     HeroCard(tone, spokenList(listOf(title, "$number $unit", days)), open, modifier) {

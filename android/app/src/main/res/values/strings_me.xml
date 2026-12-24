@@ -16,8 +16,8 @@
     <!-- Under the chart. Typical value: the median, the word of fitness_vo2_year_median -->
     <string name="me_vo2_dots">Dots are estimates</string>
     <string name="me_vo2_dots_and_lines">Dots are estimates, lines the typical value per year</string>
-    <!-- Behind the number of steps: "6,421 a day" -->
-    <string name="me_steps_a_day">a day</string>
+    <!-- Behind an average, of steps or calories: "6,421 a day" -->
+    <string name="me_a_day">a day</string>
     <!-- TalkBack: the first and the last value of a small chart. %1$s and %3$s: values, %2$s and %4$s: days -->
     <string name="me_course">from %1$s on %2$s to %3$s on %4$s</string>
     <!-- What an average counts: %1$s days with a value. A full day is over -->

@@ -23,7 +23,7 @@ import io.github.saltboard.data.repository.loadPart
  * rebuilt from whatever has arrived. Pure Kotlin, unit-tested in TrendsPartsTest.
  */
 
-/** One of a period's own parts (the same six for the shown and the comparison period). */
+/** One of a period's own parts (the same five for the shown and the comparison period). */
 enum class PeriodPart { Days, Sleep, Hrv, Activities, Weight }
 
 /**

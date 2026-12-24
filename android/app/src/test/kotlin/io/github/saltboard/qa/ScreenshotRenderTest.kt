@@ -100,7 +100,7 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
         val case = checkNotNull(case)
         val request = case.request
         val locale = QaRequest.systemLocale(case.language)
-        val clock = QaClock.ofToday()
+        val clock = QaClock.ofToday(request.dataSet)
         val account = SyntheticAccount(
             request.dataSet,
             clock,

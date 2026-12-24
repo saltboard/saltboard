@@ -10,7 +10,6 @@ import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.model.GoalValueV2
 import io.github.saltboard.data.model.HrvSummary
 import io.github.saltboard.data.model.MovementV2
-import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.prefetch.PrefetchPlanner
 import io.github.saltboard.data.prefetch.RepositoryPrefetchTarget
 import io.github.saltboard.data.repository.CacheOnlyRequest
@@ -124,14 +123,6 @@ class TrendsViewModelPerCardTest {
 
     private val shown: TrendsViewModel.() -> TrendsSummary = { state.value.content.data!! }
 
-    /**
-     * Garmin names a weigh-in before every range, so the Weight card needs no backwards search
-     * (#143, TrendsWeighInSearchTest) and the request counts here are the period's parts alone.
-     */
-    private fun FakeGarminRepository.withWeighInBefore() = apply {
-        weightPrevious = WeightEntry(calendarDate = "2026-11-01", date = 1L, weight = 80_000.0)
-    }
-
     /** Caches every prefetch part of [range] (and its comparison week) except those in [except]. */
     private suspend fun prefetchExcept(
         repo: GarminRepository,
@@ -163,12 +154,12 @@ class TrendsViewModelPerCardTest {
         assertEquals(setOf(TrendsInput.Sleep), summary.pending)
         assertTrue(summary.loading(TrendsInput.Sleep))
         assertFalse(summary.loading(TrendsInput.Days, TrendsInput.Activities, TrendsInput.Hrv))
-        assertEquals(6_000.0, summary.steps.dailyAverage!!, EPS)
+        assertEquals(6_000.0, summary.steps.headline!!.value, EPS)
         assertEquals(40.0, summary.hrv.mean!!, EPS)
         // No hint card is decided while a part of the period is missing (it would flash).
         assertFalse(summary.hintReady)
-        // The insights read the nights: they wait too.
-        assertTrue(summary.insights.isEmpty())
+        // The comparison card reads the nights: it waits too.
+        assertTrue(summary.changesPending)
 
         repo.sleepGate?.complete(Unit)
         advanceUntilIdle()
@@ -188,13 +179,9 @@ class TrendsViewModelPerCardTest {
         val waiting = vm.shown()
         // The steps card is drawn; its change line keeps its place.
         assertFalse(waiting.loading(TrendsInput.Days))
-        assertNotNull(waiting.steps.dailyAverage)
+        assertNotNull(waiting.steps.headline)
         assertNull(waiting.steps.change)
         assertTrue(waiting.steps.changePending)
-        // A card without readings ("—") has no change line to wait for.
-        assertFalse(waiting.restingHr.changePending)
-        // A running week shows no intensity change: nothing waits for one.
-        assertFalse(waiting.intensity.changePending)
 
         repo.steps = 3_000.0
         repo.daysGate?.complete(Unit)
@@ -210,7 +197,7 @@ class TrendsViewModelPerCardTest {
         val repo = ScriptedRepository()
         val vm = viewModel(repo)
         advanceUntilIdle()
-        assertEquals(6_000.0, vm.shown().steps.dailyAverage!!, EPS)
+        assertEquals(6_000.0, vm.shown().steps.headline!!.value, EPS)
         assertEquals(40.0, vm.shown().hrv.mean!!, EPS)
 
         repo.steps = 9_000.0
@@ -221,7 +208,7 @@ class TrendsViewModelPerCardTest {
         advanceUntilIdle()
         val summary = vm.shown()
         // The steps updated, the failed HRV kept its cached value, and nothing is reported.
-        assertEquals(9_000.0, summary.steps.dailyAverage!!, EPS)
+        assertEquals(9_000.0, summary.steps.headline!!.value, EPS)
         assertEquals(40.0, summary.hrv.mean!!, EPS)
         assertFalse(summary.failed.any)
         assertNull(vm.state.value.content.error)
@@ -240,12 +227,12 @@ class TrendsViewModelPerCardTest {
         advanceUntilIdle()
         assertEquals(error, vm.state.value.content.error)
         assertEquals(40.0, vm.shown().hrv.mean!!, EPS)
-        assertEquals(2_000.0, vm.shown().steps.dailyAverage!!, EPS)
+        assertEquals(2_000.0, vm.shown().steps.headline!!.value, EPS)
     }
 
     @Test
     fun aPartlyCachedWeekShowsEveryCachedCardFirst() = runTest(dispatcher) {
-        val repo = FakeGarminRepository().withWeighInBefore()
+        val repo = FakeGarminRepository()
         prefetchExcept(repo, thisWeek, "period/$thisWeek/sleep")
         val prefetched = repo.network.size
         val vm = viewModel(repo)
@@ -286,24 +273,21 @@ class TrendsViewModelPerCardTest {
     /** The parts are the shared PeriodCalls, as prefetch makes them: each asked for once. */
     @Test
     fun everyPartIsRequestedOnce() = runTest(dispatcher) {
-        val repo = FakeGarminRepository().withWeighInBefore()
+        val repo = FakeGarminRepository()
         viewModel(repo)
         advanceUntilIdle()
-        val own = { r: DateRange ->
+        val compared = { r: DateRange ->
             listOf(
                 "summaries/$r",
                 "sleeps/$r",
                 "hrvs/$r",
                 "activities/0/$ACTIVITY_PAGE/$r/null",
-                "maxmet/$r",
-                "weight/$r",
             )
         }
-        val expected = own(thisWeek) + own(lastWeek) +
-            "summaries/${ScreenRequests.periodBaseline(thisWeek)}" +
-            "fitnessage/${ScreenRequests.periodFitnessDate(thisWeek, today)}"
+        val expected = compared(thisWeek) + compared(lastWeek) + "weight/$thisWeek" +
+            "summaries/${ScreenRequests.periodBaseline(thisWeek)}"
         for (key in expected) assertEquals(key, 1, repo.network.count { it == key })
-        // 14 parts and the new-user lookup of an empty week, nothing else.
+        // Ten parts and the new-user lookup of an empty week, nothing else.
         assertEquals(expected.size + 1, repo.network.size)
         assertEquals(repo.network.distinct(), repo.network)
 

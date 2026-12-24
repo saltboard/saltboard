@@ -41,7 +41,6 @@
     <string name="metric_active_kcal">アクティブカロリー</string>
     <string name="metric_body_battery">Body Battery</string>
     <string name="metric_stress">ストレス</string>
-    <string name="metric_resting_hr">安静時心拍数</string>
     <string name="metric_sleep_score">睡眠スコア</string>
     <string name="unit_bpm">bpm</string>
     <string name="unit_ms">ms</string>

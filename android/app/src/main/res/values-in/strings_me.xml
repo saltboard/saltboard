@@ -11,7 +11,7 @@
     <string name="me_vo2_estimate">perkiraan kebugaran, %1$s</string>
     <string name="me_vo2_dots">Titik adalah perkiraan</string>
     <string name="me_vo2_dots_and_lines">Titik adalah perkiraan, garis adalah nilai tipikal per tahun</string>
-    <string name="me_steps_a_day">per hari</string>
+    <string name="me_a_day">per hari</string>
     <string name="me_course">dari %1$s pada %2$s ke %3$s pada %4$s</string>
     <plurals name="me_average_days">
         <item quantity="other">rata-rata %1$s hari</item>

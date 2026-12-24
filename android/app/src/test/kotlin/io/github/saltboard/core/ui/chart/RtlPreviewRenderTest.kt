@@ -5,11 +5,13 @@ package io.github.saltboard.core.ui.chart
 
 import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
@@ -145,17 +147,22 @@ class RtlPreviewRenderTest {
                     highlightIndex = 0,
                     modifier = Modifier.testTag("range-$direction"),
                 )
-                TrendBarChart(
-                    values = listOf(10.0, 2.0, 3.0, 2.0, 4.0, 3.0, 2.0),
-                    xLabels = labels,
-                    description = "",
-                    tooltip = { null },
-                    formatTick = { Format.integer(it) },
+                PeriodBars(
+                    PeriodBarData(
+                        values = listOf(10.0, null, null, null, null, null, null),
+                        labels = labels,
+                    ),
+                    PeriodBarColors(RED, Color.White, Color.Black, Color.Gray),
+                    height = 80.dp,
+                    line = PeriodBarLine(6.0, "Goal"),
+                    modifier = Modifier.testTag("period-$direction"),
+                )
+                SmallLine(
+                    listOf(5.0, 6.0, 5.0, null, null, null, null),
+                    minRange = 1.0,
                     color = RED,
-                    highlightIndex = 0,
-                    goal = 6.0,
-                    goalLabel = "Goal",
-                    modifier = Modifier.testTag("trend-$direction"),
+                    dot = Color.Black,
+                    modifier = Modifier.height(36.dp).testTag("small-line-$direction"),
                 )
                 SaltboardDivergingBarChart(
                     bars = listOf(DivergingBar(1.0, 4.0, DivergingBarStyle.Strong)) +
@@ -177,7 +184,6 @@ class RtlPreviewRenderTest {
                     ),
                     modifier = Modifier.testTag("stack-$direction"),
                 )
-                ShareBar(0.3f, RED, Modifier.testTag("share-$direction"))
                 // Visual only: back/forward/trend icons mirror; durations stay one isolated run.
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
@@ -227,6 +233,6 @@ class RtlPreviewRenderTest {
     private companion object {
         const val ROOT = "rtl-root"
         val RED = Color(0xFFFF0000)
-        val CHARTS = listOf("column", "line", "range", "trend", "laps", "stack", "share")
+        val CHARTS = listOf("column", "line", "range", "period", "small-line", "laps", "stack")
     }
 }

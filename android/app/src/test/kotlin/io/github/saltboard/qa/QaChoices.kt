@@ -3,8 +3,14 @@
 
 package io.github.saltboard.qa
 
+import androidx.compose.material.icons.outlined.Language
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
+import io.github.saltboard.data.devlog.DeveloperOptions
+import io.github.saltboard.data.devlog.NetworkLog
+import io.github.saltboard.data.devlog.NetworkLogEntry
+import io.github.saltboard.data.model.FirstDayOfWeek
+import io.github.saltboard.data.repository.JoinedSession
 
 /**
  * The screens the "QA screenshots" workflow can render (android/docs/qa-screenshots.md). Its
@@ -115,6 +121,18 @@ enum class QaDataSet(val key: String) {
      * months", both references, 36 own months.
      */
     ChangingMonths("changing-months"),
+
+    /** Typical data seen on the Monday of the current week: no completed day of the week yet. */
+    FirstDayOfWeek("first-day-of-week"),
+
+    /** Typical data seen on the last day of the latest month whose calendar has six rows. */
+    SixRowMonth("six-row-month"),
+
+    /** Typical data with two days of every week without the watch. */
+    DaysWithoutWatch("days-without-watch"),
+
+    /** Typical data of a person without a step goal. */
+    NoStepGoal("no-step-goal"),
 
     /** Typical data of a watch without a barometer: no floors. */
     NoFloors("no-floors"),

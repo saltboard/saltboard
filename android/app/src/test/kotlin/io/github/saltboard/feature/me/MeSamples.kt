@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.me
 
+import io.github.saltboard.core.metric.ChangeRow
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.HrvStatusMath
 import io.github.saltboard.core.metric.HrvStatusShare

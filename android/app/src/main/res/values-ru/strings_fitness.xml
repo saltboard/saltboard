@@ -5,17 +5,12 @@
      Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
 <resources>
     <string name="fitness_card_title">Форма</string>
-    <string name="fitness_card_subtitle">Оценки Garmin</string>
     <string name="fitness_vo2max">VO2max</string>
     <string name="fitness_age">Фитнес-возраст</string>
     <string name="fitness_unit_years">лет</string>
-    <string name="fitness_updated">Обновлено %1$s · %2$s</string>
     <string name="fitness_age_updated">Обновлено %1$s</string>
-    <string name="fitness_sport_run">бег</string>
-    <string name="fitness_sport_ride">велосипед</string>
     <string name="fitness_actual_age">Возраст %1$d</string>
     <string name="fitness_achievable">Достижимый %1$d</string>
-    <string name="fitness_vo2_a11y">VO2max, %1$s миллилитров на килограмм в минуту. %2$s</string>
     <plurals name="fitness_age_a11y">
         <item quantity="one">Фитнес-возраст: %1$d год. %2$s</item>
         <item quantity="few">Фитнес-возраст: %1$d года. %2$s</item>
@@ -25,8 +20,6 @@
 
     <string name="fitness_change">%1$s за %2$s</string>
     <string name="fitness_change_same">Почти без изменений за %1$s</string>
-    <string name="fitness_change_same_short">Почти без изменений</string>
-    <string name="fitness_change_this_period">%1$s к предыдущему периоду</string>
     <string name="fitness_period_30d">%1$s дней</string>
     <string name="fitness_period_90d">%1$s дней</string>
     <string name="fitness_period_1y">год</string>

@@ -17,51 +17,22 @@
     <string name="trends_go_to_this_month">Zu diesem Monat</string>
     <string name="trends_no_days_yet">noch keine Tage</string>
     <string name="trends_tile_failed">nicht geladen</string>
-    <string name="trends_activities_count_title">Aktivitäten</string>
-    <string name="trends_this_week_lower">diese Woche</string>
-    <string name="trends_this_month_lower">diesen Monat</string>
-    <string name="trends_today_so_far_steps">Heute bisher: %1$s Schritte. Spätere Tage füllen sich, sobald sie kommen.</string>
     <string name="trends_sleep_per_night_none_yet">pro Nacht · noch keine Nächte synchronisiert</string>
     <string name="trends_sleep_per_night_none">pro Nacht · keine Nächte aufgezeichnet</string>
     <string name="trends_no_readings_week">keine Messwerte diese Woche</string>
     <string name="trends_no_readings_month">keine Messwerte diesen Monat</string>
-    <string name="trends_steps_zero_tooltip">%1$s · %2$s</string>
-    <string name="trends_label_with_coverage">%1$s · %2$s</string>
     <plurals name="trends_coverage_days">
         <item quantity="one">%1$d von %2$d Tag</item>
         <item quantity="other">%1$d von %2$d Tagen</item>
     </plurals>
-    <plurals name="trends_coverage_nights">
-        <item quantity="one">%1$d von %2$d Nacht</item>
-        <item quantity="other">%1$d von %2$d Nächten</item>
-    </plurals>
     <string name="trends_partial">Einige Daten konnten nicht geladen werden. Zum erneuten Versuch nach unten ziehen.</string>
     <string name="trends_footer">Saltboard zeigt Trends von deinem Garmin-Gerät, keine medizinische Beratung. Wenn du dich unwohl fühlst, sprich mit einer Ärztin oder einem Arzt.</string>
-    <string name="trends_recovery_title">Erholung</string>
 
-    <string name="trends_ref_last_week">letzte Woche</string>
-    <string name="trends_ref_last_month">letzten Monat</string>
-    <string name="trends_ref_usual">üblich</string>
-    <string name="trends_ref_before">vorher</string>
-    <string name="trends_change_higher">Höher als %1$s</string>
-    <string name="trends_change_lower">Niedriger als %1$s</string>
-    <string name="trends_change_same">Etwa wie %1$s</string>
     <string name="trends_change_higher_on">Höher als am %1$s</string>
     <string name="trends_change_lower_on">Niedriger als am %1$s</string>
     <string name="trends_change_same_on">Etwa wie am %1$s</string>
-    <string name="trends_change_higher_week_before">Höher als in der Woche davor</string>
-    <string name="trends_change_lower_week_before">Niedriger als in der Woche davor</string>
-    <string name="trends_change_same_week_before">Etwa wie in der Woche davor</string>
-    <string name="trends_change_higher_month_before">Höher als im Monat davor</string>
-    <string name="trends_change_lower_month_before">Niedriger als im Monat davor</string>
-    <string name="trends_change_same_month_before">Etwa wie im Monat davor</string>
-    <string name="trends_usual_28d">Dein Normalwert (%1$s Tage)</string>
 
-    <string name="trends_totals_title">Summen</string>
-    <string name="trends_steps_per_day">Schritte / Tag</string>
-    <string name="trends_active_kcal_per_day">Aktive kcal / Tag</string>
     <string name="trends_activity_time">Aktivitätszeit</string>
-    <string name="trends_intensity_per_week">Intensität / Woche</string>
     <string name="trends_total_value">Gesamt %1$s</string>
     <string name="trends_per_day_value">%1$s pro Tag</string>
     <string name="trends_of_goal">Ziel %1$s</string>
@@ -70,25 +41,12 @@
         <item quantity="other">%1$d Aktivitäten</item>
     </plurals>
 
-    <string name="trends_average">Durchschnitt</string>
-    <string name="trends_daily_average">Tagesdurchschnitt</string>
-    <string name="trends_latest">Neuester</string>
-    <string name="trends_period_average">Durchschnitt des Zeitraums</string>
     <string name="trends_goal">Ziel</string>
     <plurals name="trends_days_at_goal">
         <item quantity="one">%1$d von %2$d Tag am Ziel</item>
         <item quantity="other">%1$d von %2$d Tagen am Ziel</item>
     </plurals>
 
-    <string name="trends_calendar_title">Kalender</string>
-    <string name="trends_calendar_legend">Dunklere Tage haben mehr Schritte. Ein Punkt markiert einen Tag mit Aktivität.</string>
-    <string name="trends_calendar_activities_failed">Dunklere Tage haben mehr Schritte. Die Aktivitäten konnten nicht geladen werden, daher hat kein Tag einen Punkt.</string>
-    <string name="trends_calendar_desc_activities_failed">Kalender des Monats. %1$s. Die Aktivitäten konnten nicht geladen werden.</string>
-    <string name="trends_calendar_desc">Kalender des Monats. %1$s, %2$s.</string>
-    <plurals name="trends_calendar_desc_goal">
-        <item quantity="one">An %1$d von %2$d Tag Schrittziel erreicht</item>
-        <item quantity="other">An %1$d von %2$d Tagen Schrittziel erreicht</item>
-    </plurals>
     <plurals name="trends_calendar_desc_activity">
         <item quantity="one">%1$d Tag mit Aktivität</item>
         <item quantity="other">%1$d Tage mit Aktivität</item>
@@ -96,9 +54,7 @@
 
     <string name="trends_sleep_title">Schlaf</string>
     <string name="trends_avg_per_night">Ø pro Nacht</string>
-    <string name="trends_avg_sleep_score">Ø Wert</string>
     <string name="trends_sleep_7h">%1$s h</string>
-    <string name="trends_sleep_legend">Balken sind bei höherem Schlafwert dunkler. Die Linie markiert %1$s Stunden.</string>
     <string name="trends_sleep_usual_times">Meist %1$s · schwankt um etwa %2$s</string>
     <string name="trends_sleep_usual_times_spoken">Meist %1$s bis %2$s, schwankt um etwa %3$s</string>
     <string name="trends_sleep_usual_times_steady">Meist %1$s</string>
@@ -108,24 +64,17 @@
         <item quantity="other">%1$d von %2$d Nächten unter %3$s h</item>
     </plurals>
 
-    <string name="trends_hrv_title">HFV (nachts)</string>
     <string name="trends_hrv_weekly_avg">%1$s-Tage-Schnitt</string>
-    <string name="trends_hrv_nightly_mean">Schnitt der Nachtwerte</string>
-    <string name="trends_hrv_band_legend">Der schattierte Streifen ist dein ausgeglichener Bereich laut Garmin.</string>
     <string name="trends_hrv_status_share">%1$s an %2$s</string>
     <string name="trends_rhr_hot_season">Heiße Monate erhöhen oft den Ruhepuls.</string>
     <string name="trends_sleep_hot_season">Heiße Monate können den Schlaf verkürzen.</string>
 
-    <string name="trends_bb_avg_high">Ø Tageshöchstwert</string>
-    <string name="trends_bb_avg_low">Ø Tagestiefstwert</string>
-    <string name="trends_bb_high_desc">Body Battery Tageshöchstwert</string>
 
     <string name="trends_stress_rest">Ruhe</string>
     <string name="trends_stress_low">Niedrig</string>
     <string name="trends_stress_medium">Mittel</string>
     <string name="trends_stress_high">Hoch</string>
 
-    <string name="trends_activities_title">Aktivitäten nach Typ</string>
     <string name="trends_group_run">Laufen</string>
     <string name="trends_group_bike">Rad</string>
     <string name="trends_group_swim">Schwimmen</string>
@@ -135,54 +84,46 @@
     <string name="trends_group_other">Sonstiges</string>
 
     <string name="trends_weight_title">Gewicht</string>
-    <string name="trends_body_fat">Körperfett</string>
-    <plurals name="trends_weigh_ins">
-        <item quantity="one">%1$d Wiegung</item>
-        <item quantity="other">%1$d Wiegungen</item>
-    </plurals>
 
-    <string name="trends_insight_positive">Gute Nachricht</string>
-    <string name="trends_insight_info">Hinweis</string>
-    <string name="trends_insight_attention">Achtung</string>
-    <string name="trends_insight_intensity_reached">%1$s Intensitätsminuten diese Woche geschafft. Stark.</string>
-    <plurals name="trends_insight_intensity_to_go">
-        <item quantity="one">Noch %1$d Intensitätsminute bis %2$s diese Woche.</item>
-        <item quantity="other">Noch %1$d Intensitätsminuten bis %2$s diese Woche.</item>
-    </plurals>
-    <plurals name="trends_insight_intensity_month">
-        <item quantity="one">Diesen Monat im Schnitt %1$s Intensitätsminuten pro Woche, über dem Ziel von %2$s.</item>
-        <item quantity="other">Diesen Monat im Schnitt %1$s Intensitätsminuten pro Woche, über dem Ziel von %2$s.</item>
-    </plurals>
-    <string name="trends_insight_short_nights">Mehrere kurze Nächte in diesem Zeitraum. Die meisten Erwachsenen brauchen %1$s+ Stunden.</string>
-    <string name="trends_insight_vo2max_up">Deine VO2max-Schätzung hat sich gegenüber der Zeit vor diesem Zeitraum verbessert.</string>
 
-    <string name="trends_a11y_this_week">diese Woche</string>
-    <string name="trends_a11y_this_month">diesen Monat</string>
-    <string name="trends_a11y_in_period">im Zeitraum %1$s</string>
-    <string name="trends_chart_a11y_empty_yet">%1$s %2$s. Noch keine Tage mit Daten.</string>
-    <string name="trends_chart_a11y_empty">%1$s %2$s. Keine Tage mit Daten.</string>
-    <plurals name="trends_chart_a11y_days">
-        <item quantity="one">%1$d von %2$d Tag mit Daten</item>
-        <item quantity="other">%1$d von %2$d Tagen mit Daten</item>
-    </plurals>
-    <plurals name="trends_chart_a11y_nights">
-        <item quantity="one">%1$d von %2$d Nacht mit Daten</item>
-        <item quantity="other">%1$d von %2$d Nächten mit Daten</item>
-    </plurals>
-    <string name="trends_chart_a11y_head">%1$s %2$s, %3$s.</string>
-    <string name="trends_chart_a11y_head_total">%1$s %2$s, %3$s, gesamt %4$s.</string>
-    <string name="trends_chart_a11y_stats">Durchschnitt %1$s, höchster %2$s am %3$s, niedrigster %4$s am %5$s.</string>
     <string name="trends_chart_desc_empty">%1$s: keine Daten für diesen Zeitraum.</string>
-
-    <!-- Skeletons while a card loads: one TalkBack node each (docs/ux-empty-states.md section 2) -->
-    <string name="trends_loading_insights">Hinweise werden geladen</string>
-    <string name="trends_loading_totals">Summen werden geladen</string>
-    <string name="trends_loading_calendar">Kalender wird geladen</string>
-    <string name="trends_loading_steps">Schritte werden geladen</string>
-    <string name="trends_loading_sleep">Schlaf wird geladen</string>
-    <string name="trends_loading_resting_hr">Ruheherzfrequenz wird geladen</string>
-    <string name="trends_loading_hrv">HFV wird geladen</string>
-    <string name="trends_loading_body_battery">Body Battery wird geladen</string>
-    <string name="trends_loading_stress">Stress wird geladen</string>
-    <string name="trends_bb_avg_charge">Ø Nachtladung</string>
+    <string name="trends_a_week">pro Woche</string>
+    <string name="trends_today_so_far">heute bisher</string>
+    <string name="trends_total_so_far">Gesamt %1$s, heute bisher mitgezählt</string>
+    <plurals name="trends_full_days_at_goal">
+        <item quantity="one">%1$d von %2$d ganzem Tag am Ziel</item>
+        <item quantity="other">%1$d von %2$d ganzen Tagen am Ziel</item>
+    </plurals>
+    <string name="trends_less_week_days">%1$s: %2$s weniger als in der Woche davor</string>
+    <string name="trends_more_week_days">%1$s: %2$s mehr als in der Woche davor</string>
+    <string name="trends_same_week_days">%1$s: etwa wie in der Woche davor</string>
+    <string name="trends_less_month_days">%1$s: %2$s weniger als im Monat davor</string>
+    <string name="trends_more_month_days">%1$s: %2$s mehr als im Monat davor</string>
+    <string name="trends_same_month_days">%1$s: etwa wie im Monat davor</string>
+    <string name="trends_less_week">%1$s weniger als in der Woche davor</string>
+    <string name="trends_more_week">%1$s mehr als in der Woche davor</string>
+    <string name="trends_same_week">Etwa wie in der Woche davor</string>
+    <string name="trends_less_month">%1$s weniger als im Monat davor</string>
+    <string name="trends_more_month">%1$s mehr als im Monat davor</string>
+    <string name="trends_same_month">Etwa wie im Monat davor</string>
+    <string name="trends_legend_share">Anteil am Ziel</string>
+    <string name="trends_legend_activity">eine Aktivität</string>
+    <string name="trends_legend_no_dots">Aktivitäten konnten nicht geladen werden, deshalb hat kein Tag einen Punkt.</string>
+    <string name="period_cell_steps_no_goal">%1$s, %2$s Schritte</string>
+    <string name="trends_a11y_high_low">höchster Wert %1$s am %2$s, niedrigster %3$s am %4$s</string>
+    <string name="trends_on_foot">Zu Fuß</string>
+    <string name="trends_active_kcal">Aktive kcal</string>
+    <string name="trends_active_minutes">aktive Minuten</string>
+    <string name="trends_active_minutes_so_far">aktive Minuten bisher</string>
+    <string name="trends_average_score">Durchschnittliche Punktzahl %1$s</string>
+    <string name="trends_sports">Sportarten</string>
+    <string name="trends_compared_week">Verglichen mit der Woche davor</string>
+    <string name="trends_compared_month">Verglichen mit dem Monat davor</string>
+    <string name="trends_compared_days">%1$s %2$s, davor %3$s</string>
+    <string name="trends_compared_values">%1$s, davor %2$s</string>
+    <string name="trends_higher_than_usual">höher als üblich</string>
+    <string name="trends_lower_than_usual">niedriger als üblich</string>
+    <string name="trends_bb_to">bis %1$s</string>
+    <string name="trends_bb_high_low">Höchst- und Tiefstwert</string>
+    <string name="trends_bb_highs">Tageshoch %1$s bis %2$s</string>
 </resources>

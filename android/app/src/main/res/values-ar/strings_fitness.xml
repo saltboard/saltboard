@@ -4,19 +4,14 @@
 <!-- Arabic (ar). Translated with AI (rules: docs/ux-i18n.md).
      VO2max and fitness age. Keep placeholders exactly as in values/. -->
 <resources>
-    <!-- Fitness card (Today, Trends) -->
+    <!-- Fitness card (Me) -->
     <string name="fitness_card_title">اللياقة</string>
-    <string name="fitness_card_subtitle">تقديرات Garmin</string>
     <string name="fitness_vo2max">VO2max</string>
     <string name="fitness_age">العمر اللياقي</string>
     <string name="fitness_unit_years">سنة</string>
-    <string name="fitness_updated">التحديث %1$s · %2$s</string>
     <string name="fitness_age_updated">تم التحديث %1$s</string>
-    <string name="fitness_sport_run">الجري</string>
-    <string name="fitness_sport_ride">ركوب الدراجة</string>
     <string name="fitness_actual_age">العمر الفعلي %1$d</string>
     <string name="fitness_achievable">القابل للتحقيق %1$d</string>
-    <string name="fitness_vo2_a11y">&#x200F;VO2max، %1$s مليلتر لكل كيلوغرام في الدقيقة. %2$s</string>
     <plurals name="fitness_age_a11y">
         <item quantity="zero">العمر اللياقي، %1$d سنة. %2$s</item>
         <item quantity="one">العمر اللياقي، سنة واحدة. %2$s</item>
@@ -29,8 +24,6 @@
     <!-- Changes: "↑ 1.7 in 90 days" (arrow drawn separately) -->
     <string name="fitness_change">&#x200F;%1$s خلال %2$s</string>
     <string name="fitness_change_same">دون تغيير تقريبًا خلال %1$s</string>
-    <string name="fitness_change_same_short">دون تغيير تقريبًا</string>
-    <string name="fitness_change_this_period">&#x200F;%1$s مقارنة بالفترة السابقة</string>
     <string name="fitness_period_30d">&#x200F;%1$s يومًا</string>
     <string name="fitness_period_90d">&#x200F;%1$s يومًا</string>
     <string name="fitness_period_1y">عام</string>

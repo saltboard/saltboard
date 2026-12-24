@@ -67,7 +67,6 @@
     <string name="metric_active_kcal">Active calories</string>
     <string name="metric_body_battery">Body Battery</string>
     <string name="metric_stress">Stress</string>
-    <string name="metric_resting_hr">Resting heart rate</string>
     <string name="metric_sleep_score">Sleep score</string>
 
     <!-- Units (shared by all screens) -->

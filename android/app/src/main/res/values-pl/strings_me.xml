@@ -11,7 +11,7 @@
     <string name="me_vo2_estimate">szacunek kondycji, %1$s</string>
     <string name="me_vo2_dots">Kropki to szacunki</string>
     <string name="me_vo2_dots_and_lines">Kropki to szacunki, linie to typowa wartość w roku</string>
-    <string name="me_steps_a_day">dziennie</string>
+    <string name="me_a_day">dziennie</string>
     <string name="me_course">od %1$s, %2$s, do %3$s, %4$s</string>
     <plurals name="me_average_days">
         <item quantity="one">średnia z %1$s dnia</item>

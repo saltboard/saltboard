@@ -41,7 +41,6 @@
     <string name="metric_active_kcal">活动卡路里</string>
     <string name="metric_body_battery">身体电量</string>
     <string name="metric_stress">压力</string>
-    <string name="metric_resting_hr">静息心率</string>
     <string name="metric_sleep_score">睡眠分数</string>
     <string name="unit_bpm">次/分</string>
     <string name="unit_ms">毫秒</string>

@@ -11,7 +11,7 @@
     <string name="me_vo2_estimate">estimativa de condicionamento, %1$s</string>
     <string name="me_vo2_dots">Os pontos são estimativas</string>
     <string name="me_vo2_dots_and_lines">Os pontos são estimativas; as linhas, o valor típico por ano</string>
-    <string name="me_steps_a_day">por dia</string>
+    <string name="me_a_day">por dia</string>
     <string name="me_course">de %1$s em %2$s para %3$s em %4$s</string>
     <plurals name="me_average_days">
         <item quantity="one">média de %1$s dia</item>

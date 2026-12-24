@@ -3,12 +3,16 @@
 
 package io.github.saltboard.qa
 
+import androidx.compose.ui.input.key.type
 import io.github.saltboard.core.time.AppClock
+import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.time.SystemAppClock
 import io.github.saltboard.core.time.localTime
+import java.time.LocalDate
 import java.time.LocalTime
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -17,7 +21,7 @@ class QaClockTest {
     @Test
     fun aRenderShowsTheRealDateAtTheFixedTime() {
         val before = SystemAppClock.today()
-        val clock = QaClock.ofToday()
+        val clock = QaClock.ofToday(QaDataSet.TypicalDay)
         assertTrue(clock.today() in before..SystemAppClock.today())
         assertEquals(LocalTime.of(15, 42), clock.localTime())
         assertEquals(SystemAppClock.zone, clock.zone)
@@ -25,7 +29,28 @@ class QaClockTest {
 
     @Test
     fun theAccountAndTheAgeOfItsDataFollowTheClock() = runTest {
-        for (clock in listOf(QaClock.Test, QaClock.ofToday())) assertFollows(clock)
+        for (clock in listOf(
+            QaClock.Test,
+            QaClock.ofToday(QaDataSet.TypicalDay),
+        )) {
+            assertFollows(clock)
+        }
+    }
+
+    @Test
+    fun aDataSetAboutADayIsSeenOnThatDay() {
+        for (day in DateRange(LocalDate.of(2026, 1, 1), LocalDate.of(2027, 12, 31)).days()) {
+            val monday = QaDataSet.FirstDayOfWeek.seenOn(day)
+            assertEquals(DateRange.isoWeek(day).start, monday)
+            val last = QaDataSet.SixRowMonth.seenOn(day)
+            assertFalse("$day", last.isAfter(day))
+            val rows = DateRange.month(last).days().map { DateRange.isoWeek(it) }.distinct().size
+            assertEquals("$day", 6, rows)
+            assertEquals(last, DateRange.month(last).endInclusive)
+        }
+        val today = LocalDate.of(2026, 12, 17)
+        assertEquals(LocalDate.of(2026, 8, 31), QaDataSet.SixRowMonth.seenOn(today))
+        assertEquals(today, QaDataSet.TypicalDay.seenOn(today))
     }
 
     @Test

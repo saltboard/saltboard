@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.me
 
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyColumn
@@ -30,7 +31,10 @@ import io.github.saltboard.core.metric.FitnessAgeTile
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalAppClock
 import io.github.saltboard.core.ui.Section
+import io.github.saltboard.core.ui.components.WeightModel
+import io.github.saltboard.core.ui.components.WeightRow
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.core.ui.topic
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.exposedTexts
 import io.github.saltboard.testing.talkBackText

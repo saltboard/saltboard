@@ -95,7 +95,6 @@
     <ID>LongParameterList:SurfWave.kt$( style: SurfWaveStyle, phase: Float, boardX: Float, amount: Float, color: Color, trackColor: Color, )</ID>
     <ID>LongParameterList:TrendChartFrame.kt$( frame: Frame, ticks: List&lt;Double&gt;, formatTick: (Double) -&gt; String, xLabels: List&lt;String?&gt;, highlightIndex: Int?, measurer: TextMeasurer, style: TextStyle, gridColor: Color, highlightColor: Color, futureFrom: Int? = null, )</ID>
     <ID>LongParameterList:TrendChartFrame.kt$( measurer: TextMeasurer, style: TextStyle, tooltipStyle: TextStyle, ticks: List&lt;Double&gt;, formatTick: (Double) -&gt; String, count: Int, )</ID>
-    <ID>LongParameterList:TrendsAggregation.kt$TrendsAggregator$( period: TrendsPeriod, range: DateRange, today: LocalDate, intensity: IntensityStats?, sleep: SleepStats?, vo2: Vo2MaxStats?, )</ID>
     <ID>LoopWithTooManyJumpStatements:ActivityChartsModel.kt$ActivityCharts$for</ID>
     <ID>LoopWithTooManyJumpStatements:FitHrZones.kt$FitHrZones$for</ID>
     <ID>LoopWithTooManyJumpStatements:GarminProducts.kt$GarminProductTable$for</ID>

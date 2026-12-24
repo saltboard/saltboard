@@ -46,7 +46,6 @@
     <string name="metric_active_kcal">Активные калории</string>
     <string name="metric_body_battery">Body Battery</string>
     <string name="metric_stress">Стресс</string>
-    <string name="metric_resting_hr">Пульс в покое</string>
     <string name="metric_sleep_score">Оценка сна</string>
 
     <string name="unit_bpm">уд/мин</string>

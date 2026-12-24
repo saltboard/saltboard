@@ -5,16 +5,13 @@ package io.github.saltboard.data.repository
 
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.error.GarminException
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
 import kotlinx.coroutines.runBlocking
 import okhttp3.Request
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Assert.fail
 import org.junit.Test
 
 /**
@@ -428,8 +425,8 @@ class DefaultGarminRepositoryTest : DefaultGarminRepositoryTestBase() {
         }
         val week = DateRange(LocalDate.parse("2026-11-09"), LocalDate.parse("2026-11-15"))
         // Each part of a week is its own request (PeriodCalls), loaded on its own.
-        val parts = PeriodCalls.own.associateWith { call ->
-            loadPart { call.load(repo, week, today) }
+        val parts = (PeriodCalls.compared + PeriodCalls.shownOnly).associateWith { call ->
+            loadPart { call.load(repo, week) }
         }
         assertTrue(parts.getValue(PeriodCalls.sleep).errorOrNull is GarminException.Unauthorized)
         assertEquals(emptyList<Any>(), parts.getValue(PeriodCalls.days).valueOrNull)

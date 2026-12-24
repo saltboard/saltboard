@@ -12,14 +12,11 @@ import io.github.saltboard.data.model.BodyBatteryV2
 import io.github.saltboard.data.model.CaloriesV2
 import io.github.saltboard.data.model.DailySleep
 import io.github.saltboard.data.model.DailySummaryV2
-import io.github.saltboard.data.model.FitnessAge
 import io.github.saltboard.data.model.GoalValueV2
 import io.github.saltboard.data.model.HeartRateV2
 import io.github.saltboard.data.model.HrvBaseline
 import io.github.saltboard.data.model.HrvSummary
 import io.github.saltboard.data.model.IntensityMinutesV2
-import io.github.saltboard.data.model.MaxMetDay
-import io.github.saltboard.data.model.MaxMetValue
 import io.github.saltboard.data.model.MovementV2
 import io.github.saltboard.data.model.SleepScore
 import io.github.saltboard.data.model.SleepScores
@@ -35,10 +32,10 @@ import java.time.ZoneOffset
 
 /**
  * Synthetic pages of Trends where every part has data, so every card shows all its lines
- * (change, "usual", legends): the loaded state the skeletons are measured against, and the base
- * the loading-rule tests take parts away from. The totals are more than 10 % higher than in the
- * period before, so their change lines have a number; the other changes are small ("About the same
- * as …"). Values are made up and round.
+ * (the comparison, "usual", ranges): the loaded state the skeletons are measured against, and the
+ * base the loading-rule tests take parts away from. The steps, the distance, the calories and the
+ * activity time are more than 10 % higher than in the period before; the other changes are small.
+ * Values are made up and round.
  */
 object TrendsSamples {
     /** A Thursday after [closedWeek]. */
@@ -64,7 +61,6 @@ object TrendsSamples {
             current = period(range, shift = 0, today),
             previous = period(previous, shift = 1, today),
             baseline = Part.Loaded(baseline.days().map { day(it, shift = 2) }),
-            fitnessAge = Part.Loaded(FitnessAge(fitnessAge = 38.0, chronologicalAge = 42)),
         )
     }
 
@@ -83,10 +79,7 @@ object TrendsSamples {
         pending.fold(this) { p, k ->
             val own = k.periodPart
             if (own == null) {
-                when (k) {
-                    TrendsInput.Baseline -> p.copy(baseline = null)
-                    else -> p.copy(fitnessAge = null)
-                }
+                p.copy(baseline = null)
             } else if (k.ofPrevious) {
                 p.copy(previous = p.previous.without(own))
             } else {
@@ -105,8 +98,7 @@ object TrendsSamples {
         val part = Part.Failed(error)
         val own = k.periodPart
         when {
-            own == null && k == TrendsInput.Baseline -> p.copy(baseline = part)
-            own == null -> p.copy(fitnessAge = part)
+            own == null -> p.copy(baseline = part)
             k.ofPrevious -> p.copy(previous = p.previous.failing(own, part))
             else -> p.copy(current = p.current.failing(own, part))
         }
@@ -118,7 +110,6 @@ object TrendsSamples {
             PeriodPart.Sleep -> copy(sleep = failed)
             PeriodPart.Hrv -> copy(hrv = failed)
             PeriodPart.Activities -> copy(activities = failed)
-            PeriodPart.MaxMetrics -> copy(maxMetrics = failed)
             PeriodPart.Weight -> copy(weight = failed)
         }
 
@@ -127,7 +118,6 @@ object TrendsSamples {
         PeriodPart.Sleep -> copy(sleep = null)
         PeriodPart.Hrv -> copy(hrv = null)
         PeriodPart.Activities -> copy(activities = null)
-        PeriodPart.MaxMetrics -> copy(maxMetrics = null)
         PeriodPart.Weight -> copy(weight = null)
     }
 
@@ -140,13 +130,9 @@ object TrendsSamples {
             sleep = Part.Loaded(days.map { night(it, shift) }),
             hrv = Part.Loaded(days.map { hrv(it, shift) }),
             activities = Part.Loaded(days.take(3).mapIndexed { i, d -> activity(d, i, shift) }),
-            maxMetrics = Part.Loaded(listOf(vo2(days.last(), 50.0 - shift))),
             weight = Part.Loaded(WeightHistory(listOf(weighIn(days.last(), shift)), null)),
         )
     }
-
-    private fun vo2(date: LocalDate, value: Double) =
-        MaxMetDay(MaxMetValue(calendarDate = "$date", vo2MaxPreciseValue = value))
 
     private fun weighIn(date: LocalDate, shift: Int) =
         WeightEntry(calendarDate = "$date", date = 1L, weight = 80_000.0 + shift * 500)

@@ -238,7 +238,7 @@ private fun TileRowScope.ActiveKcalTile(summary: TrendsSummary, clickable: Boole
     }
     val number = Format.integer(headline.value)
     val unit = stringResource(
-        if (headline.soFar) R.string.trends_today_so_far else R.string.trends_a_day,
+        if (headline.soFar) R.string.trends_today_so_far else R.string.me_a_day,
     )
     ValueTile(
         SumTile.ActiveKcal,

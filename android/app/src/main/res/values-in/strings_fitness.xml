@@ -6,25 +6,18 @@
      (%1$s, %2$d…) exactly as in values/. "Usia kebugaran" is Garmin's Indonesian term for fitness age. -->
 <resources>
     <string name="fitness_card_title">Kebugaran</string>
-    <string name="fitness_card_subtitle">Perkiraan Garmin</string>
     <string name="fitness_vo2max">VO2max</string>
     <string name="fitness_age">Usia kebugaran</string>
     <string name="fitness_unit_years">tahun</string>
-    <string name="fitness_updated">Diperbarui %1$s · %2$s</string>
     <string name="fitness_age_updated">Diperbarui %1$s</string>
-    <string name="fitness_sport_run">lari</string>
-    <string name="fitness_sport_ride">bersepeda</string>
     <string name="fitness_actual_age">Usia sebenarnya %1$d</string>
     <string name="fitness_achievable">Dapat dicapai %1$d</string>
-    <string name="fitness_vo2_a11y">VO2max, %1$s mililiter per kilogram per menit. %2$s</string>
     <plurals name="fitness_age_a11y">
         <item quantity="other">Usia kebugaran, %1$d tahun. %2$s</item>
     </plurals>
 
     <string name="fitness_change">%1$s dalam %2$s</string>
     <string name="fitness_change_same">Hampir sama selama %1$s</string>
-    <string name="fitness_change_same_short">Hampir sama</string>
-    <string name="fitness_change_this_period">%1$s vs periode sebelumnya</string>
     <string name="fitness_period_30d">%1$s hari</string>
     <string name="fitness_period_90d">%1$s hari</string>
     <string name="fitness_period_1y">setahun</string>
