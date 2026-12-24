@@ -97,20 +97,19 @@ class DetailCardsFitTest(language: String) : TodayFitTest(language) {
             }
         val parts = listOf(JoinedTestSessions.first, JoinedTestSessions.second)
             .map { JoinedSession(it) }
-        assertWhole(
-            tables.mapValues { (_, model) ->
-                {
-                    Column {
-                        LapsHeading(model)
-                        HeaderRow(model, LocalDensity.current.fontScale > LARGE_FONT)
-                    }
+        val cards = mutableMapOf<String, @Composable () -> Unit>()
+        tables.forEach { (name, model) ->
+            cards[name] = {
+                Column {
+                    LapsHeading(model)
+                    HeaderRow(model, LocalDensity.current.fontScale > LARGE_FONT)
                 }
-            } + UnitSystem.entries.associate { units ->
-                "joined $units" to {
-                    JoinedTable(joinedUi(parts, units))
-                }
-            },
-        )
+            }
+        }
+        UnitSystem.entries.forEach { units ->
+            cards["joined $units"] = { JoinedTable(joinedUi(parts, units)) }
+        }
+        assertWhole(cards)
     }
 
     @Composable
