@@ -33,7 +33,7 @@
         <item quantity="one">average of %1$s night</item>
         <item quantity="other">average of %1$s nights</item>
     </plurals>
-    <!-- The first weeks (docs/ux-me.md section 5). Never promise a date -->
+    <!-- The first weeks (docs/ux-me.md section 7). Never promise a date -->
     <string name="me_learning_title">Your watch is still getting to know you</string>
     <string name="me_learning_usual">Higher or lower than your usual</string>
     <string name="me_learning_usual_days">Learning your usual, %1$s of %2$s days</string>

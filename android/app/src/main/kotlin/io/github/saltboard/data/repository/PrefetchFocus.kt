@@ -3,6 +3,7 @@
 
 package io.github.saltboard.data.repository
 
+import io.github.saltboard.core.metric.FitnessMath
 import io.github.saltboard.core.metric.Vo2Blocks
 import io.github.saltboard.core.time.DateRange
 import java.time.LocalDate
@@ -41,6 +42,21 @@ sealed interface PrefetchFocus {
      * year; Me reports the next one while there can be earlier estimates.
      */
     data class Vo2Years(val readFrom: LocalDate) : PrefetchFocus
+
+    /** Me does not have [part] of the past yet, which its cards further down need. */
+    data class MeHistory(val part: MeHistoryPart) : PrefetchFocus
+}
+
+/** What the cards of Me below the first ones are built from, each read once. */
+enum class MeHistoryPart {
+    /** The days and nights the last weeks are compared with ([ScreenRequests.comparedBefore]). */
+    Compared,
+
+    /** The daily summaries of the own months ([SummaryPages]). */
+    Months,
+
+    /** The fitness ages of half a year that Me compares ([FitnessMath.comparedSampleDates]). */
+    FitnessAges,
 }
 
 enum class PeriodKind {
@@ -70,6 +86,9 @@ sealed interface PrefetchItem {
 
     /** At most a year of VO2max [blocks] ([Vo2Blocks]), newest first, one request each. */
     data class Vo2Years(val blocks: List<DateRange>) : PrefetchItem
+
+    /** [part] of the past that Me shows on [today]. */
+    data class MeHistory(val part: MeHistoryPart, val today: LocalDate) : PrefetchItem
 }
 
 /**

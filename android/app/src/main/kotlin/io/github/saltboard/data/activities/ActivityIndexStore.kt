@@ -3,11 +3,14 @@
 
 package io.github.saltboard.data.activities
 
+import io.github.saltboard.core.time.AppClock
+import io.github.saltboard.core.time.SystemAppClock
 import io.github.saltboard.data.auth.LocalDataWiper
 import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.data.json.GarminJson
 import io.github.saltboard.data.repository.GarminRepository
 import java.io.File
+import java.time.Instant
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -35,6 +38,7 @@ class ActivityIndexStore(
     private val file: File,
     private val fence: SessionFence,
     private val io: CoroutineDispatcher = Dispatchers.IO,
+    private val clock: AppClock = SystemAppClock,
 ) : LocalDataWiper {
     private val mutex = Mutex()
     private val _index = MutableStateFlow<ActivityIndex?>(null)
@@ -58,16 +62,23 @@ class ActivityIndexStore(
             val start = loadLocked() ?: ActivityIndex()
             var latest = start
             try {
-                latest = ActivityIndexSync.sync(
-                    index = start,
-                    fetch = { offset ->
-                        repository.activities(offset, ActivityIndexSync.PAGE, refresh = refresh)
-                    },
-                    onProgress = { progress ->
-                        latest = progress
-                        if (fence.isCurrent(session)) _index.value = progress
-                    },
-                )
+                val synced = repository.withDataAge {
+                    ActivityIndexSync.sync(
+                        index = start,
+                        fetch = { offset ->
+                            repository.activities(offset, ActivityIndexSync.PAGE, refresh = refresh)
+                        },
+                        onProgress = { progress ->
+                            latest = progress
+                            if (fence.isCurrent(session)) _index.value = progress
+                        },
+                    )
+                }
+                // Without a connection the cache answers with a page of an earlier day.
+                val answered = synced.updatedAtMillis
+                    ?.let { Instant.ofEpochMilli(it).atZone(clock.zone).toLocalDate() }
+                    ?: clock.today()
+                latest = synced.value.copy(readOn = maxOf("$answered", start.readOn.orEmpty()))
                 if (fence.isCurrent(session)) _index.value = latest
             } finally {
                 // Keep the pages read so far, also when the screen was closed mid-build; never

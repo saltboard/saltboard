@@ -58,6 +58,17 @@ object ScreenRequests {
     /** Today's context of [date]: the [DAY_CONTEXT_DAYS] days before it and the day itself. */
     fun dayContext(date: LocalDate): DateRange = DateRange(date.minusDays(DAY_CONTEXT_DAYS), date)
 
+    /** Days that Me compares the last 28 days with ([comparedBefore]). */
+    const val COMPARED_BEFORE_DAYS = 90
+
+    /**
+     * The days before [dayContext] of [today] that Me compares the last weeks with: 90 days or 12
+     * weeks before the last 28 days or four weeks (docs/health.md section 2.4). All of them have
+     * settled, so they are read once.
+     */
+    fun comparedBefore(today: LocalDate): DateRange =
+        DateRange.lastDays(dayContext(today).start.minusDays(1), COMPARED_BEFORE_DAYS)
+
     /** The baseline of a week or month: the [TrendMath.BASELINE_DAYS] days before it. */
     fun periodBaseline(range: DateRange): DateRange =
         DateRange.lastDays(range.start.minusDays(1), TrendMath.BASELINE_DAYS)

@@ -96,7 +96,12 @@ synthetic FIT files' tracks are made up), and activity ids are small made-up num
 | `empty-account` | A signed-in account without any data |
 | `nine-days` | An account of nine full days and today: the usual is still being learned; no VO2max, no fitness age, no HRV status |
 | `three-weeks` | An account of 20 nights: a usual and the first VO2max estimates; no fitness age and no HRV status yet |
+| `five-months` | Five months of typical data: Me compares the last weeks, but has too few own months |
 | `one-year` | One year of typical data |
+| `fourteen-months` | Fourteen months of typical data: 13 own months on Me |
+| `changing-months` | 36 completed months in which the last weeks differ from the time before: on Me every group of "Over the last months" (VO2max and fitness age better, steps higher, intensity minutes and sleep lower, resting heart rate steady, HRV balanced on some days), both rows of "Below the reference" and 36 own months |
+| `no-floors` | Typical data of a watch without a barometer: no "Floors" among the own months |
+| `no-hrv` | Typical data of a watch that does not measure the HRV |
 | `no-vo2max` | Typical data of a watch that does not estimate VO2max |
 | `partly-loaded-period` | Typical data, but the sleep and HRV requests are not cached and never answer: those cards keep loading while the others show. With `offline` they fail with no connection, so those cards show their own "Couldn't load" while the others show the cached data |
 | `vo2max-older-than-60-days` | The last VO2max estimate is 75 days old |
@@ -203,7 +208,7 @@ what a phone shows. Positions, separated by commas or spaces, at most 10:
   takes its part first, and a shorter screen stops at its end;
 - a card key: that card at the top of the window. Keys are the item keys of the screen's list, in lower case with
   hyphens. Today and Day: `hero`, `hint`, `activities`, `body-battery-intensity`, `calories`, `sleep`, `vitals`,
-  `hr`, `bb-stress`, `spo2`, `vo2-max` (the day of a new estimate), `disclaimer`. `me`: `source`, `hero`, `tiles-0`, `tiles-1`, `learning`, `weight`,
+  `hr`, `bb-stress`, `spo2`, `vo2-max` (the day of a new estimate), `disclaimer`. `me`: `source`, `hero`, `tiles-0`, `tiles-1`, `learning`, `changes`, `reference`, `own-months`, `weight`,
   `all-metrics`, `disclaimer`; `all-metrics`: `source` and the topics (`activity`, `fitness`, `heart`, `sleep`, `energy`, `body`). `week` and `month`: `length` (the choice between them), `insights`, `totals`, `calendar` (Month), `steps`, `sleep`,
   `recovery-title`, `resting-hr`, `hrv`, `body-battery`, `stress`, `types`, `fitness`, `weight`, `footer`. A card
   that is not on the screen in the chosen data set and state (for example `weight` with `show_weight=off`) fails the

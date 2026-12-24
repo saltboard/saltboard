@@ -14,6 +14,7 @@ import io.github.saltboard.core.metric.Vo2Trend
 import io.github.saltboard.core.metric.Vo2Year
 import io.github.saltboard.core.metric.Vo2YearsChange
 import io.github.saltboard.core.metric.WeighInAge
+import io.github.saltboard.core.metric.WornDays
 import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.Section
@@ -36,6 +37,9 @@ import java.time.LocalDate
  * @property restingHr the resting heart rate of the last 28 full days.
  * @property sleep the last 28 nights: beside the resting heart rate while there is no fitness age,
  *   or no VO2max.
+ * @property changes the last weeks against the time before them.
+ * @property belowReference what lies below the reference for adults; empty when nothing does.
+ * @property ownMonths the last month among the person's own.
  * @property learning what the watch still has to learn; null once it knows the person.
  */
 @Immutable
@@ -45,6 +49,9 @@ data class MeModel(
     val fitnessAge: Section<FitnessAgeTile> = Section.Loading,
     val restingHr: Section<DailyAverage> = Section.Loading,
     val sleep: Section<DailyAverage> = Section.Loading,
+    val changes: Section<MeChanges> = Section.Loading,
+    val belowReference: List<BelowReference> = emptyList(),
+    val ownMonths: Section<OwnMonths> = Section.Loading,
     val learning: Learning? = null,
     val weight: Section<WeightModel> = Section.Loading,
 ) {
@@ -117,7 +124,7 @@ data class DailyAverage(val mean: Double, val range: DateRange, val values: List
 data class Progress(val done: Int, val needed: Int)
 
 /**
- * What the watch still has to learn (docs/ux-me.md section 5). A row goes when its item is there,
+ * What the watch still has to learn (docs/ux-me.md section 7). A row goes when its item is there,
  * and the card once the person's usual and the HRV status are.
  *
  * @property usual days towards "higher or lower than your usual".
@@ -168,12 +175,16 @@ object MeModelBuilder {
         val fitnessAge = fitnessAge(parts)
         val withSleep = hero !is Section.Loading && fitnessAge !is Section.Loading &&
             (hero.valueOrNull !is Vo2Hero || fitnessAge is Section.Hidden)
+        val changes = MeChangesBuilder(parts)
         return MeModel(
             since = since(parts),
             hero = hero,
             fitnessAge = fitnessAge,
             restingHr = average(parts.days, restingHrDays(parts), fullDays(parts.today, DAYS)),
             sleep = if (withSleep) sleep(parts) else Section.Hidden,
+            changes = changes.changes((hero.valueOrNull as? Vo2Hero)?.recent),
+            belowReference = changes.belowReference(),
+            ownMonths = OwnMonthsBuilder.build(parts),
             learning = learning(parts, hasVo2 = vo2?.hasEstimate, fitnessAge),
             weight = if (showWeight) weight(parts) else Section.Hidden,
         )
@@ -226,9 +237,8 @@ object MeModelBuilder {
     }
 
     private fun steps(parts: MeParts): Section<StepsHero> {
-        val byDay = parts.days?.valueOrNull.orEmpty()
-            .filter { it.hasWellnessData }
-            .byDay({ it.calendarDate }) { it.movement?.steps?.value?.takeIf { steps -> steps > 0 } }
+        val byDay = WornDays.of(parts.days?.valueOrNull.orEmpty())
+            .byDay({ it.calendarDate }) { it.movement?.steps?.value }
         val section = average(parts.days, byDay, fullDays(parts.today, STEP_DAYS))
         return when (section) {
             is Section.Shown -> Section.Shown(StepsHero(section.value))
@@ -254,9 +264,8 @@ object MeModelBuilder {
         }
 
     private fun restingHrDays(parts: MeParts): Map<LocalDate, Double> =
-        parts.days?.valueOrNull.orEmpty().byDay({ it.calendarDate }) { day ->
-            day.heartRate?.restingValue?.takeIf { it > 0 }?.toDouble()
-        }
+        parts.days?.valueOrNull.orEmpty()
+            .byDay({ it.calendarDate }, ::restingHrOf)
 
     /** The nights up to the last one, which is over: today's counts. */
     private fun sleep(parts: MeParts): Section<DailyAverage> {

@@ -24,6 +24,7 @@ import io.github.saltboard.testing.showsLoading
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -54,7 +55,8 @@ class MeTabTest {
         waitFor("VO2max, running")
         assertShown("Dots are estimates, lines the typical value per year", "Show earlier")
         assertShown("Fitness age", "Resting HR", "Weight", "All metrics")
-        assertMissing("Sleep", LEARNING)
+        // The sleep has a row among the changes, but no tile.
+        assertMissing("average of 28 nights", LEARNING)
     }
 
     @Test
@@ -88,6 +90,42 @@ class MeTabTest {
         waitFor("average of 14 full days")
         assertShown("Fitness age", "Resting HR")
         assertMissing("VO2max, running", LEARNING)
+    }
+
+    /** Every group, both references, and the last of 36 months among the others. */
+    @Test
+    fun changingWeeksShowEveryGroupAndTheOwnMonths() {
+        open(QaDataSet.ChangingMonths)
+        waitFor(CHANGES)
+        assertShown("Improving", "Higher than usual", "Lower than usual", "Steady")
+        assertShown("Below the reference", "Floors", "Intensity")
+        assertTrue(compose.shows("35 months before", substring = true))
+        // The activities have not been read on this phone.
+        assertMissing("Running")
+    }
+
+    @Test
+    fun fiveMonthsAreComparedAndTooFewForOwnMonths() {
+        open(QaDataSet.FiveMonths)
+        waitFor(CHANGES)
+        assertShown("Steady")
+        assertFalse(compose.shows(OWN_MONTHS, substring = true))
+    }
+
+    @Test
+    fun whatAWatchDoesNotMeasureIsNotThere() {
+        open(QaDataSet.NoFloors)
+        waitFor(CHANGES)
+        assertTrue(compose.shows(OWN_MONTHS, substring = true))
+        assertMissing("Floors")
+    }
+
+    @Test
+    fun theFirstWeeksHaveNeither() {
+        open(QaDataSet.NineDays)
+        waitFor(LEARNING)
+        assertMissing(CHANGES, "Below the reference")
+        assertFalse(compose.shows(OWN_MONTHS, substring = true))
     }
 
     @Test
@@ -184,6 +222,8 @@ class MeTabTest {
 
     private companion object {
         const val STEPS = 20
+        const val CHANGES = "Over the last months"
+        const val OWN_MONTHS = "You among your own months"
         const val LEARNING = "Your watch is still getting to know you"
     }
 }

@@ -36,13 +36,43 @@ people and never advises (`health.md` §1). It has no period to step through and
 │ Achievable 32     ││ 53           51     │
 ╰───────────────────╯╰─────────────────────╯
 ╭ Your watch is still getting to know you ─╮  first weeks only
+╭ Over the last months ────────────────────╮
+│ ↗ Improving                              │
+│ ◠ VO2max                          +1.2 › │
+│   last 90 days 47.4, before 46.2         │
+│ ↑ Higher than usual                      │
+│ ✿ Steps                           +14% › │
+│   last 28 days 10,180, before 8,950      │
+│ ↓ Lower than usual                       │
+│ ● Sleep                           −22m › │
+│   last 28 nights 6h 48m, before 7h 10m   │
+│ − Steady                                 │
+│ ♥ Resting HR                           › │
+│   last 28 days 53, before 55             │
+│ ──────────────────────────────────────── │
+│ ♥ HRV                                  › │
+│   Balanced on 23 of 28 days              │
+╰──────────────────────────────────────────╯
+╭ Below the reference ─────────────────────╮  only when something is
+│ ● Sleep, last 28 nights         6h 48m › │
+│   Reference for adults: 7 hours or more  │
+╰──────────────────────────────────────────╯
+╭ ✿ You among your own months ─────────────╮  amber
+│ November: more steps than in 26 of the   │
+│ 35 months before                         │
+│              November: 9,803             │
+│        ● ●●● ●●    │                     │
+│   ●  ●●●●●●●●●●●●● ✿ ○○ ○○ ○   ○         │
+│ 7,000         steps a day         12,000 │
+│ [Steps | Floors | Running | Intensity]   │
+╰──────────────────────────────────────────╯
 ╭ Weight                        78.3 kg  › ╮  quiet row
 ╭ All metrics                            › ╮  quiet row
   Disclaimer
 ```
 
-The order is fixed: VO2max or steps (§3), two tiles (§4), what the watch still has to learn (§5), weight, all metrics
-(§6), the disclaimer. A card without data is left out; the rest moves up.
+The order is fixed: VO2max or steps (§3), two tiles (§4), what the watch still has to learn (§7), the last weeks against
+the time before and what lies below a reference (§5), the own months (§6), weight, all metrics (§8), the disclaimer. A card without data is left out; the rest moves up.
 
 - **Top bar:** the person's glyph, "Me", the day the data starts, the label of a build that is not a stable release
   (`product.md` §1, "Channel label") and the settings. This is the only way to the settings and the only main screen
@@ -57,8 +87,10 @@ The order is fixed: VO2max or steps (§3), two tiles (§4), what the watch still
   weight" off there is no row and no request.
 - **Tablet:** the same single column as on a phone (`android/docs/design.md` §4).
 
-Colour budget: green for the VO2max card and the fitness age, purple for the sleep where it stands in; everything else
-is neutral. The resting heart rate is a neutral card with a red badge.
+Colour budget: green for the VO2max card and the fitness age, purple for the sleep where it stands in, amber for the own
+months; everything else is neutral. The resting heart rate is a neutral card with a red badge. The own months stay amber
+whichever metric is chosen, also for the intensity minutes, whose topic is fitness: the card is about moving, a card that
+changed its colour with the switch would look like another one, and so a window never holds more than three colours.
 
 ## 3. The strong card
 
@@ -94,7 +126,56 @@ does not estimate it. The average of the last 14 full days with a bar for each; 
 The sleep takes the place of a fitness age that Garmin does not give, and stands beside the resting heart rate while the
 steps lead. The two tiles share a row under the rules of every pair (`android/docs/design.md` §4.1).
 
-## 5. "Your watch is still getting to know you"
+## 5. The last weeks against the time before
+
+Two neutral cards of facts. The rules, windows and thresholds: `health.md` §2.4.
+
+**"Over the last months"** (`MeChangesCard`) has a row per metric, in groups; a group without rows is not there:
+
+| Group | What is in it |
+|---|---|
+| Improving | only VO2max up, fitness age down, and intensity minutes up from under the WHO's 150 a week |
+| Higher than usual, Lower than usual | every other change, without a verdict: sleep, resting heart rate and steps are never "improving", because what is better depends on the person |
+| Steady | a change below the metric's threshold; it names no difference |
+
+- **A row** says its window and both values, "last 28 days 10,180, before 8,950", and the difference at its end: a
+  percentage for steps and intensity minutes, else in the unit. A tap opens the detail over 30 days, or 90 days for VO2max
+  and fitness age.
+- **VO2max** is the change of the strong card, from the same function (`Vo2Trend.recentChange`): the two never disagree.
+  The resting heart rate is the number of its tile.
+- **HRV** stands alone at the end: "Balanced on 23 of 28 days", Garmin's word. It has no direction, and few balanced days
+  would be no "steady", so it is in no group.
+- **A row is absent** with too few days on either side, and so is the card without a row. When a request fails, the rows of
+  the others stay, with "Some data couldn't be loaded. Pull down to try again."
+- **Weight** is never here, whatever "Show weight" says.
+- No red, no green, no praise and no advice; the glyph has its topic's colour, the text is that of a neutral card.
+
+**"Below the reference"** (`BelowReferenceCard`): at most two rows, "Intensity minutes a week, last 4 weeks" under 150 minutes
+(WHO) and "Sleep, last 28 nights" under 7 hours (AASM and SRS), each with its value, the reference "for adults" and its
+source. The card is not there when neither is below, with too few days, for a person whose actual age Garmin gives as
+under 18, or when the request that tells the age failed. Intensity minutes under "Improving" are not repeated here. It never
+says what to do.
+
+## 6. You among your own months
+
+`OwnMonthsCard`, from 12 valid months on: one dot per completed month, at most 36, the last one marked and named in a
+sentence. What a valid month is and how months are compared: `health.md` §2.4.
+
+- **The switch** has steps a day, floors a day, running distance a month and intensity minutes a week. A choice is there
+  only when its data is: no floors without a barometer, no running without a run or while the list of activities on the
+  phone does not reach past the last month (Activities reads it). The choice lasts while the screen does; it is no setting.
+- **The sentence** is one whole string per case and metric, in every language: above all months before, below all, above
+  26 of 35, below 9 of 35 when it is above none, the same as all. Months that show the same number are equal.
+- **The dots** lie by value on an axis with clean ends and its unit, equal ones on each other. A dot is at most 13 dp and gets
+  smaller before two would touch, also at 320 dp (`dotGrid`). The marked month has a shape of its own and a label; lower
+  months are filled dots, the others rings, so nothing depends on colour.
+- **A dot's month:** a tap or a drag anywhere in the plot takes the nearest dot, the arrow keys go a month back or on, and
+  the label names the month and its value. The card itself opens nothing: floors have no detail, and a tap belongs to the
+  dots.
+- **One height** for every choice: each changing text keeps the room of the longest one. Where the four choices do not fit
+  in one row with whole labels, they stand two in a row, or one with large text; they never scroll out of sight.
+
+## 7. "Your watch is still getting to know you"
 
 In the first weeks a card says what is missing and why, so an empty place does not look like a fault:
 
@@ -111,7 +192,7 @@ In the first weeks a card says what is missing and why, so an empty place does n
   measured every night, so a watch without a value in 3 nights gets no row for it.
 - It never promises a date. The bars are neutral: they are no goal.
 
-## 6. All metrics
+## 8. All metrics
 
 A pushed screen with every metric that has a detail (`DetailMetric`), grouped by topic: activity, fitness, heart, sleep,
 energy, body. Each row has its badge, its name and, where the phone has one, the latest value with its day ("Yesterday",
@@ -122,7 +203,7 @@ detail of today at its default range.
 The list **asks Garmin for nothing**: it reads the cache, also when it is old, and each detail loads its own data. A
 metric without a value on the phone has only its name. With "Show weight" off the weight is not listed.
 
-## 7. Loading, empty and error states
+## 9. Loading, empty and error states
 
 `ux-empty-states.md` §1 and §2 apply. Every card loads, fails and hides on its own; a pull reads yesterday and today again,
 never the years.
@@ -131,17 +212,22 @@ never the years.
 |---|---|
 | First opening, nothing cached | The skeletons of the VO2max card and two tiles in their size; the learning card appears once it is known |
 | Opened again | Everything from the cache at once, then what is stale behind it |
+| Scrolled down for the first time | The skeletons of "Over the last months" and of the own months, until their past is read; on Wi-Fi it is mostly there already |
 | A request failed | Its card with Retry; a value that was there stays |
 | Nothing could be loaded | One hint card with the reason and Retry, and "All metrics" |
+| The first weeks | No card of §5 and §6 and no skeleton of them: there is nothing to compare yet |
+| Garmin answers 429 for the months | Their card with Retry; the rest of the page stays |
 | A new account without data | Only the learning card and "All metrics" |
 
 What is asked for and when: `android/docs/architecture.md` §10.1.
 
-## 8. Accessibility
+## 10. Accessibility
 
 - **TalkBack:** top bar → attribution → the cards in their order, each one stop in words: "VO2max, running, 48
   millilitres per kilogram per minute, fitness estimate, December 21, 1.2 higher vs the 90 days before, …" with the
   typical value of each year; then "Show earlier". "Resting heart rate, 52 beats per minute, average of 28 days, from 53 on
-  November 23 to 51 on December 20". Each row of the learning card is read once with its numbers.
+  November 23 to 51 on December 20". The changes are a heading per group and a stop per row, "Steps, last 28 days 10,180,
+  before 8,950, 14% higher". The own months are one stop with the title and the sentence; its actions "Previous month" and
+  "Next month" step through the months and read each with its value; then come the choices. Each row of the learning card is read once with its numbers.
 - **Font scale:** nothing is cut at 320, 360 and 411 dp and at 100, 130 and 200 % in any language (`MeCardsFitTest`).
 - Colour is never the only cue: names, arrows, badges and their shapes say the same.

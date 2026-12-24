@@ -69,7 +69,12 @@ on:
           - empty-account
           - nine-days
           - three-weeks
+          - five-months
           - one-year
+          - fourteen-months
+          - changing-months
+          - no-floors
+          - no-hrv
           - no-vo2max
           - partly-loaded-period
           - vo2max-older-than-60-days

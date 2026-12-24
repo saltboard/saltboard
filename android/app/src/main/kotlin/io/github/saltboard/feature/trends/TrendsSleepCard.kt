@@ -19,6 +19,7 @@ import io.github.saltboard.core.ui.GuideNumbers
 import io.github.saltboard.core.ui.chart.TrendBarChart
 import io.github.saltboard.core.ui.components.durationText
 import io.github.saltboard.core.ui.is24HourClock
+import io.github.saltboard.core.ui.signedDuration
 import io.github.saltboard.core.ui.spokenDuration
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme

@@ -22,6 +22,9 @@ object Bidi {
     /** U+2069 POP DIRECTIONAL ISOLATE: ends the isolate. */
     const val PDI: Char = '⁩'
 
+    /** U+200F RIGHT-TO-LEFT MARK: an invisible right-to-left letter. */
+    private const val RLM: Char = '\u200F'
+
     /** Languages written right to left (ISO 639; `iw` is Java's old code for Hebrew). */
     private val RTL_LANGUAGES =
         setOf("ar", "fa", "he", "iw", "ur", "ps", "sd", "ug", "yi", "dv", "ckb")
@@ -46,6 +49,25 @@ object Bidi {
         text.isEmpty() || !isRtl(locale) -> text
         text.first() == FSI && text.last() == PDI -> text
         else -> "$FSI$text$PDI"
+    }
+
+    /**
+     * [text], a formatted value, for a place inside a sentence. A value whose letters all read
+     * right to left ("٦س ٤٨د") stands between right-to-left marks and not in an isolate: it needs
+     * no direction of its own, and Android orders the parts of a deeper level wrongly on a line
+     * with a number before it ("آخر ٢٨ ليلة ٦س ٤٨د": `AndroidBidi.directions` steps over the run
+     * after each one it has reversed). Any other value is one isolate, as by [isolate].
+     */
+    fun inSentence(text: String, locale: Locale = Format.locale()): String {
+        if (!isRtl(locale)) return text
+        val value = strip(text)
+        val letters = value.filter(Char::isLetter)
+        val rightToLeft = letters.isNotEmpty() && letters.all { letter ->
+            val direction = Character.getDirectionality(letter)
+            direction == Character.DIRECTIONALITY_RIGHT_TO_LEFT ||
+                direction == Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC
+        }
+        return if (rightToLeft) "$RLM$value$RLM" else isolate(value, locale)
     }
 
     /** [text] without the isolate marks [isolate] adds (for parsing, comparisons and tests). */

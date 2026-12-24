@@ -49,6 +49,18 @@ class MemoryResponseCacheTest {
         assertEquals(10L, cache.sizeChars)
     }
 
+    /** A year of daily summaries is read once: it must not push out what the screens need. */
+    @Test
+    fun aWholeYearIsNotKeptInMemory() = runBlocking {
+        val cache = MemoryResponseCache()
+        cache.put("today", body(3_000), 1)
+        cache.put("details", body(400_000), 2)
+        cache.put("year", body(900_000), 3)
+        assertNull(cache.get("year"))
+        assertNotNull(cache.get("today"))
+        assertNotNull(cache.get("details"))
+    }
+
     @Test
     fun replacingAnEntryCountsOnlyTheNewBody() = runBlocking {
         val cache = MemoryResponseCache(maxChars = 100)

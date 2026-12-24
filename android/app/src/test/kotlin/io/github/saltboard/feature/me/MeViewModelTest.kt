@@ -3,15 +3,21 @@
 
 package io.github.saltboard.feature.me
 
+import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.FitnessMath
 import io.github.saltboard.core.metric.Vo2Blocks
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.Section
 import io.github.saltboard.data.error.GarminException
+import io.github.saltboard.data.model.FitnessAge
 import io.github.saltboard.data.prefs.Vo2HistoryDepth
+import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.MeHistoryPart
 import io.github.saltboard.data.repository.PrefetchFocus
 import io.github.saltboard.data.repository.PrefetchFocusSink
 import io.github.saltboard.data.repository.PrefetchItem
+import io.github.saltboard.data.repository.ScreenRequests
+import io.github.saltboard.data.repository.SummaryPages
 import io.github.saltboard.testing.FakeClock
 import java.time.LocalDate
 import kotlinx.coroutines.CompletableDeferred
@@ -235,6 +241,8 @@ class MeViewModelTest {
         assertEquals(1, repository.requests("maxmet/").size)
     }
 
+    private fun history(part: MeHistoryPart) = PrefetchFocus.MeHistory(part)
+
     /** Reads the year that [Prefetch.focus] asks for into the cache; returns its blocks. */
     private suspend fun Prefetch.readYear(repository: MeRepository): List<DateRange> {
         val from = (focus as PrefetchFocus.Vo2Years).readFrom
@@ -268,7 +276,7 @@ class MeViewModelTest {
         assertNull(prefetch.focus)
         vm.onVisible()
         advanceUntilIdle()
-        assertNull("the years are read", prefetch.focus)
+        assertEquals("the years are read", history(MeHistoryPart.Compared), prefetch.focus)
     }
 
     /** A new account: one year without an estimate before the first one is enough. */
@@ -281,16 +289,15 @@ class MeViewModelTest {
         val prefetch = Prefetch()
         val vm = viewModel(repository, prefetch)
         advanceUntilIdle()
-        val asked = prefetch.focus
         prefetch.readYear(repository)
         advanceUntilIdle()
-        assertEquals("no second year", asked, prefetch.focus)
+        assertEquals("no second year", history(MeHistoryPart.Compared), prefetch.focus)
         assertEquals(first, vm.vo2.history!!.window.start)
         assertTrue(!vm.vo2.history!!.hasEarlier)
         vm.onHidden()
         vm.onVisible()
         advanceUntilIdle()
-        assertNull(prefetch.focus)
+        assertEquals(history(MeHistoryPart.Compared), prefetch.focus)
     }
 
     /** A block Garmin has no answer for is not in the cache: it is not asked for in a circle. */
@@ -306,7 +313,7 @@ class MeViewModelTest {
         repository.fake.cached += (year - year[4]).map { "maxmet/$it" }
         prefetch.completed.emit(PrefetchItem.Vo2Years(year))
         advanceUntilIdle()
-        assertEquals(asked, prefetch.focus)
+        assertEquals(history(MeHistoryPart.Compared), prefetch.focus)
         // The chart takes what is there, up to the gap.
         val start = vm.vo2.history!!.window.start
         assertTrue("$start", start in year[3])
@@ -317,7 +324,7 @@ class MeViewModelTest {
         val prefetch = Prefetch()
         viewModel(repository().apply { vo2Days = emptySet() }, prefetch)
         advanceUntilIdle()
-        assertNull(prefetch.focus)
+        assertEquals(history(MeHistoryPart.Compared), prefetch.focus)
     }
 
     // ------------------------------------------------------------------ fitness age
@@ -350,11 +357,141 @@ class MeViewModelTest {
         assertEquals(days, repository.requests("fitnessage/").size)
     }
 
+    /** The references are for adults: a person's age counts also when Garmin has no fitness age. */
+    @Test
+    fun theActualAgeIsKnownWithoutAFitnessAge() = runTest(dispatcher) {
+        val repository = object : GarminRepository by repository() {
+            override suspend fun fitnessAge(date: LocalDate, refresh: Boolean) =
+                FitnessAge(chronologicalAge = 16)
+        }
+        val read = MeLoader(repository, FixedDepth(), FakeClock({ today })).fitnessAge(today, false)
+        assertEquals(DatedAge(null, today, actualAge = 16), read)
+    }
+
     @Test
     fun aFitnessAgeThatFailsNamesItsReason() = runTest(dispatcher) {
         val vm = viewModel(repository().apply { ageError = rateLimited })
         advanceUntilIdle()
         assertEquals(Section.Failed(rateLimited), vm.model.fitnessAge)
         assertTrue(vm.model.hero is Section.Shown)
+    }
+
+    // ------------------------------------------------------------------ the past further down
+
+    private val before = ScreenRequests.comparedBefore(today)
+    private val pages = SummaryPages.of(today).map { "page/$it" }
+
+    /** A card asks for its past once it comes into view, on any network, and never again. */
+    @Test
+    fun aCardInViewReadsItsOwnPastOnce() = runTest(dispatcher) {
+        val repository = repository()
+        val vm = viewModel(repository)
+        advanceUntilIdle()
+        assertEquals(Section.Loading, vm.model.changes)
+        assertEquals(Section.Loading, vm.model.ownMonths)
+
+        var asked = repository.fake.network.size
+        vm.onNear(MeCard.Changes)
+        advanceUntilIdle()
+        val changes = listOf("summaries/$before", "sleeps/$before")
+        assertEquals(changes, repository.fake.network.drop(asked))
+        assertTrue(vm.model.changes is Section.Shown)
+
+        asked = repository.fake.network.size
+        vm.onNear(MeCard.OwnMonths)
+        advanceUntilIdle()
+        assertEquals(pages, repository.fake.network.drop(asked))
+        assertEquals(1, vm.model.ownMonths.valueOrNull!!.series.size)
+
+        // A pull, another look and a new ViewModel read none of it again.
+        vm.refresh()
+        vm.onNear(MeCard.OwnMonths)
+        advanceUntilIdle()
+        viewModel(repository).onNear(MeCard.OwnMonths)
+        advanceUntilIdle()
+        assertEquals(pages, repository.pages)
+        assertEquals(1, repository.requests("sleeps/$before").size)
+    }
+
+    @Test
+    fun theMonthsStopAtAnEmptyPageAndAYoungAccountAsksForNone() = runTest(dispatcher) {
+        val two = MeRepository(today.minusDays(500))
+        viewModel(two).onNear(MeCard.OwnMonths)
+        advanceUntilIdle()
+        val reached = SummaryPages.of(today)
+            .indexOfFirst { it.endInclusive.isBefore(today.minusDays(500)) }
+        assertEquals(pages.take(reached + 1), two.pages)
+
+        val young = MeRepository(today.minusDays(60))
+        val vm = viewModel(young)
+        vm.onNear(MeCard.OwnMonths)
+        advanceUntilIdle()
+        assertEquals(emptyList<String>(), young.pages)
+        assertEquals(Section.Hidden, vm.model.ownMonths)
+    }
+
+    /** Early in a new page it is one month long: unworn, it says nothing about the years before. */
+    @Test
+    fun aMonthInADrawerAtTheStartOfAPageDoesNotEndTheReading() = runTest(dispatcher) {
+        val shortDay = generateSequence(today) { it.plusMonths(1) }.first { day ->
+            SummaryPages.of(day).first().dayCount <= 31
+        }
+        val short = SummaryPages.of(shortDay).first()
+        val repository = object : GarminRepository by MeRepository(shortDay.minusYears(3)) {
+            override suspend fun dailySummaryPage(page: DateRange) = page.days().map { date ->
+                MeFixtures.activeDay(date).copy(includesWellnessData = date !in short)
+            }
+        }
+        val read = MeLoader(repository, FixedDepth(), FakeClock({ shortDay })).months(shortDay)
+        assertTrue("${read.months.size}", read.months.size >= OwnMonthsBuilder.MIN_MONTHS)
+    }
+
+    /** Garmin's 429 for the months is the months' own; Retry reads what is missing. */
+    @Test
+    fun aRateLimitOfTheMonthsLeavesTheRestAlone() = runTest(dispatcher) {
+        val repository = repository().apply { pagesError = rateLimited }
+        val vm = viewModel(repository)
+        advanceUntilIdle()
+        val hero = vm.model.hero
+        vm.onNear(MeCard.OwnMonths)
+        advanceUntilIdle()
+        assertEquals(Section.Failed(rateLimited), vm.model.ownMonths)
+        assertTrue(vm.model.changes is Section.Shown)
+        assertEquals(hero, vm.model.hero)
+        assertNull(vm.state.value.error)
+        repository.pagesError = null
+        vm.refresh()
+        advanceUntilIdle()
+        assertTrue(vm.model.ownMonths is Section.Shown)
+    }
+
+    /** On Wi-Fi all of it is read behind the page, one part after the other, each once. */
+    @Test
+    fun prefetchReadsThePastPartByPart() = runTest(dispatcher) {
+        val repository = repository().apply { vo2Days = emptySet() }
+        val prefetch = Prefetch()
+        val vm = viewModel(repository, prefetch)
+        advanceUntilIdle()
+        suspend fun done(part: MeHistoryPart, keys: List<String>) {
+            assertEquals(history(part), prefetch.focus)
+            repository.fake.cached += keys
+            prefetch.completed.emit(PrefetchItem.MeHistory(part, today))
+            advanceUntilIdle()
+        }
+        val asked = repository.fake.network.size
+        done(MeHistoryPart.Compared, listOf("summaries/$before", "sleeps/$before"))
+        assertTrue(vm.model.changes is Section.Shown)
+        done(MeHistoryPart.Months, pages)
+        assertTrue(vm.model.ownMonths is Section.Shown)
+        val ages = FitnessMath.comparedSampleDates(today).map { "fitnessage/$it" }
+        done(MeHistoryPart.FitnessAges, ages)
+        val rows = vm.model.changes.valueOrNull!!.groups.values.flatten().map { it.metric }
+        assertTrue("$rows", DetailMetric.FitnessAge in rows)
+        assertEquals("the screen itself asked for nothing", asked, repository.fake.network.size)
+
+        vm.onHidden()
+        vm.onVisible()
+        advanceUntilIdle()
+        assertNull("everything is there", prefetch.focus)
     }
 }

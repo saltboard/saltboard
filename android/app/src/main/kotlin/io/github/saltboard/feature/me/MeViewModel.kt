@@ -12,10 +12,12 @@ import io.github.saltboard.data.activities.ActivityIndex
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.prefs.Vo2HistoryDepth
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.MeHistoryPart
 import io.github.saltboard.data.repository.PrefetchFocus
 import io.github.saltboard.data.repository.PrefetchFocusReporter
 import io.github.saltboard.data.repository.PrefetchFocusSink
 import io.github.saltboard.data.repository.PrefetchItem
+import io.github.saltboard.data.repository.SummaryPages
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
@@ -47,6 +49,9 @@ data class MeUiState(
     val rateLimitedUntilMillis: Long = 0,
 )
 
+/** The cards further down, whose past is read only once they come near the window. */
+enum class MeCard { Changes, OwnMonths }
+
 /**
  * What the phone knows of the years before without a request: how far back VO2max was read
  * ([vo2Depth]) and the activity index as it lies on the phone ([activities]), never synced from
@@ -60,6 +65,9 @@ class MePast(val vo2Depth: Vo2HistoryDepth, val activities: suspend () -> Activi
  * has at once, then what is stale or missing. Once an estimate is there, prefetch reads the usual
  * VO2max years behind it ([PrefetchFocus.Vo2Years]), one after the other up to the first estimate,
  * and the chart grows once, when they are complete.
+ *
+ * The cards further down need more of the past. A card that comes into view asks for its own
+ * ([onNear]); on Wi-Fi prefetch reads all of it behind the page ([PrefetchFocus.MeHistory]).
  *
  * @param past what the phone knows of the years before.
  */
@@ -84,6 +92,13 @@ class MeViewModel(
     private var loadJob: Job? = null
     private var weightJob: Job? = null
     private val focus = PrefetchFocusReporter(prefetcher)
+    private val prefetches = prefetcher != null
+
+    /** The cards that have been in view, and the job that reads the past of each. */
+    private val near = mutableMapOf<MeCard, Job?>()
+
+    /** The parts of the past that prefetch was asked for since the tab was opened: each once. */
+    private val asked = mutableSetOf<MeHistoryPart>()
 
     init {
         viewModelScope.launch {
@@ -108,13 +123,37 @@ class MeViewModel(
         }
         if (prefetcher != null) {
             viewModelScope.launch {
-                prefetcher.completed.collect { if (it is PrefetchItem.Vo2Years) onYearRead(it) }
+                prefetcher.completed.collect {
+                    if (it is PrefetchItem.Vo2Years) onYearRead(it)
+                    if (it is PrefetchItem.MeHistory) onHistoryRead(it.part)
+                }
             }
         }
         load(refresh = false)
     }
 
     fun refresh() = load(refresh = true)
+
+    /** [card] has come near the window: reads the past it shows, from the cache where it is. */
+    fun onNear(card: MeCard) {
+        if (card !in near) readPast(card)
+    }
+
+    /** Settled days are final, so a pull reads only what is missing. */
+    private fun readPast(card: MeCard) {
+        near[card]?.cancel()
+        val today = clock.today()
+        near[card] = viewModelScope.launch {
+            coroutineScope { MeRequests.compared.forEach { launch { it.fetch(today, false) } } }
+            if (card == MeCard.OwnMonths && !parts.hasMonths && OwnMonthsBuilder.mayExist(parts)) {
+                MeRequests.months.fetch(today, false)
+            }
+        }
+    }
+
+    /** The own months are on hand, up to the last completed one. */
+    private val MeParts.hasMonths: Boolean
+        get() = months?.valueOrNull?.upTo == SummaryPages.months(today).endInclusive
 
     /** The tab is shown again: reads what is stale, failed, or of an earlier day. */
     fun refreshIfStale() {
@@ -131,7 +170,8 @@ class MeViewModel(
             val index = past.activities()
             if (index != parts.activities) arrive { it.copy(activities = index) }
         }
-        if (loadJob?.isActive != true) reportFocus()
+        asked.clear()
+        if (loadJob?.isActive != true) viewModelScope.launch { reportFocus() }
     }
 
     /** The screen or the app went away: no prefetch from the background. */
@@ -152,7 +192,8 @@ class MeViewModel(
         val failures = mutableListOf<GarminException>()
         if (weightShown) loadWeight(refresh, failures)
         loadJob = viewModelScope.launch {
-            if (!refresh) peek(MeRequests.always, today)
+            asked.clear()
+            if (!refresh) peek(MeRequests.always + MeRequests.compared, today)
             val shownBefore = parts.anyLoaded
             // What the cache answered can be old: the wavy bar runs until it has been read again.
             if (!refresh && isShownStale(today)) _state.update { it.copy(isRefreshing = true) }
@@ -162,12 +203,14 @@ class MeViewModel(
                 }
             }
             weightJob?.join()
+            readPastAges()
+            near.keys.toList().forEach(::readPast)
             // The session is over and Login replaces the screen: nothing to report.
             if (failures.any { it.requiresLogin }) return@launch
             val error = when {
                 refresh -> failures.firstOrNull() ?: unreachable()
                 shownBefore -> null
-                else -> parts.errors.firstOrNull()
+                else -> failures.firstOrNull()
             }
             _state.update {
                 it.copy(isRefreshing = false, isUserRefresh = false, error = error)
@@ -221,11 +264,59 @@ class MeViewModel(
         val years = MeRequests.vo2.peek(repository, loader, parts.today) ?: return
         val next = years.into(parts).missingYears()
             ?.takeIf { !it.readFrom.isAfter(year.blocks.last().start) }
-        if (next != null) focus.report(next) else arrive(years::into)
+        if (next != null) {
+            focus.report(next)
+        } else {
+            arrive(years::into)
+            reportHistory()
+        }
     }
 
-    private fun reportFocus() {
-        parts.missingYears()?.let { focus.report(it) }
+    private suspend fun reportFocus() {
+        parts.missingYears()?.let { focus.report(it) } ?: reportHistory()
+    }
+
+    /** Prefetch has read [part] of the past: the cards take it, and the next part follows. */
+    private suspend fun onHistoryRead(part: MeHistoryPart) {
+        when (part) {
+            MeHistoryPart.Compared -> peek(MeRequests.compared, parts.today)
+            MeHistoryPart.Months -> peek(listOf(MeRequests.months), parts.today)
+            MeHistoryPart.FitnessAges -> readPastAges()
+        }
+        reportHistory()
+    }
+
+    /** Asks prefetch for the next part of the past that is not on the phone, each once. */
+    private suspend fun reportHistory() {
+        if (!prefetches) return
+        val next = MeHistoryPart.entries.firstOrNull { it !in asked && isMissing(it) } ?: return
+        asked += next
+        focus.report(PrefetchFocus.MeHistory(next))
+    }
+
+    private suspend fun isMissing(part: MeHistoryPart): Boolean = when (part) {
+        MeHistoryPart.Compared -> !parts.isNew && MeRequests.compared.any { !it.isIn(parts) }
+
+        MeHistoryPart.Months -> {
+            if (!parts.hasMonths && OwnMonthsBuilder.mayExist(parts)) {
+                peek(listOf(MeRequests.months), parts.today)
+            }
+            !parts.hasMonths && OwnMonthsBuilder.mayExist(parts)
+        }
+
+        MeHistoryPart.FitnessAges ->
+            parts.fitnessAge?.valueOrNull?.age != null && !agesComplete
+    }
+
+    /** Every fitness age that is compared has been read once. */
+    private var agesComplete = false
+
+    /** The past fitness ages that are on the phone by now; never asks Garmin. */
+    private suspend fun readPastAges() {
+        if (parts.fitnessAge?.valueOrNull?.age == null) return
+        val read = loader.pastAges(parts.today)
+        agesComplete = read.complete
+        if (read.ages != parts.pastAges) arrive { it.copy(pastAges = read.ages) }
     }
 
     /**

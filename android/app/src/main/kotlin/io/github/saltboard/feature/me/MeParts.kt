@@ -16,12 +16,25 @@ import io.github.saltboard.data.repository.map
 import java.time.LocalDate
 
 /** One request behind Me's cards ([MeRequests]). */
-enum class MePart { Days, Nights, Hrv, Vo2Max, FitnessAge, WeighIn }
+enum class MePart {
+    Days,
+    Nights,
+    Hrv,
+    Vo2Max,
+    FitnessAge,
+    WeighIn,
+    DaysBefore,
+    NightsBefore,
+    Months,
+}
 
 /**
  * The parts of Me as they arrive. A part is null while its request is pending, else its result; a
  * card is built once every part it reads is there ([MeModelBuilder.build]).
  *
+ * @property daysBefore the days that the last weeks are compared with, as [nightsBefore].
+ * @property months the person's own months ([MonthsRead]).
+ * @property pastAges the fitness ages of half a year that are on the phone ([PastAges]).
  * @property activities the activity index as it lies on the phone; null when there is none.
  * @property fetchedAt when the live data of each part was fetched (epoch millis).
  */
@@ -33,10 +46,25 @@ data class MeParts(
     val vo2: Part<Vo2Read>? = null,
     val fitnessAge: Part<DatedAge>? = null,
     val weighIn: Part<WeightEntry?>? = null,
+    val daysBefore: Part<List<DailySummaryV2>>? = null,
+    val nightsBefore: Part<List<DailySleep>>? = null,
+    val months: Part<MonthsRead>? = null,
+    val pastAges: Map<LocalDate, Double> = emptyMap(),
     val activities: ActivityIndex? = null,
     val fetchedAt: Map<MePart, Long> = emptyMap(),
 ) {
-    private val all get() = listOf(days, nights, hrv, vo2, fitnessAge, weighIn)
+    private val all
+        get() = listOf(
+            days,
+            nights,
+            hrv,
+            vo2,
+            fitnessAge,
+            weighIn,
+            daysBefore,
+            nightsBefore,
+            months,
+        )
 
     /** A part has loaded: there is something to show. */
     val anyLoaded: Boolean get() = all.any { it is Part.Loaded }
@@ -49,7 +77,7 @@ data class MeParts(
 
     /**
      * Fetch time of the oldest live data on hand ("as of 14:05"); null when all is final. Not the
-     * HRV's, of which nothing is shown but what is missing ([MeLoader.hrv]).
+     * HRV's, which is read until the last night has a status and is final then ([MeLoader.hrv]).
      */
     val updatedAtMillis: Long? get() = (fetchedAt - MePart.Hrv).values.minOrNull()
 }
@@ -79,8 +107,8 @@ class MeRequest<T>(
         repository.cachedOnly { load(repository, loader, today, refresh = false) }
             ?.takeIf { it.error == null }
 
-    /** Whether [parts] have this part. */
-    fun isIn(parts: MeParts): Boolean = parts.read() != null
+    /** Whether [parts] have the value of this part. */
+    fun isIn(parts: MeParts): Boolean = parts.read() is Part.Loaded
 
     /** A failure never replaces a value: the card keeps it, with its age. */
     private fun MeParts.with(part: Part<T>, updatedAtMillis: Long?): MeParts {
@@ -116,6 +144,22 @@ object MeRequests {
     val weighIn: MeRequest<WeightEntry?> =
         MeRequest(MePart.WeighIn, MeLoader::weighIn, { weighIn }) { copy(weighIn = it) }
 
-    /** What Me always reads: everything but the [weighIn]. */
+    private val daysBefore: MeRequest<List<DailySummaryV2>> =
+        MeRequest(MePart.DaysBefore, { d, _ -> daysBefore(d) }, { daysBefore }) {
+            copy(daysBefore = it)
+        }
+    private val nightsBefore: MeRequest<List<DailySleep>> =
+        MeRequest(MePart.NightsBefore, { d, _ -> nightsBefore(d) }, { nightsBefore }) {
+            copy(nightsBefore = it)
+        }
+
+    /** What the last weeks are compared with: once "Over the last months" comes into view. */
+    val compared: List<MeRequest<*>> = listOf(daysBefore, nightsBefore)
+
+    /** The own months, once their card comes into view. */
+    val months: MeRequest<MonthsRead> =
+        MeRequest(MePart.Months, { d, _ -> months(d) }, { months }) { copy(months = it) }
+
+    /** What Me always reads: everything but the [weighIn] and the past further down. */
     val always: List<MeRequest<*>> = listOf(days, nights, hrv, vo2, fitnessAge)
 }

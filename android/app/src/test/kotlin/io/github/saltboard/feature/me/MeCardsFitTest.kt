@@ -39,7 +39,19 @@ class MeCardsFitTest(language: String) : TodayFitTest(language) {
             "steps" to { StepsHeroCard(MeSamples.average(23_456.0), open) },
             "learning" to { LearningCard(MeSamples.learning) },
             "weight" to { WeightRow(weight(today), today, onOpen = {}) },
+            "changes" to { MeChangesCard(MeSamples.changes, open) },
+            "reference" to { BelowReferenceCard(MeSamples.belowReference, open) },
             "old weight" to { WeightRow(weight(LocalDate.of(2025, 9, 28)), today, onOpen = {}) },
+        ),
+    )
+
+    /** The card holds the texts of every metric, in the room of the longest, and all four choices. */
+    @Test
+    fun theOwnMonthsAreWhole() = assertWhole(
+        mapOf(
+            "highest" to { OwnMonthsCard(MeSamples.monthsEndingWith(99_803.0)) },
+            "among" to { OwnMonthsCard(MeSamples.months) },
+            "lowest" to { OwnMonthsCard(MeSamples.monthsEndingWith(1.0)) },
         ),
     )
 

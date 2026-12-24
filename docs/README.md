@@ -20,7 +20,7 @@ repository root.
 | Doc | Screen or feature |
 |---|---|
 | [ux-home.md](ux-home.md) | Today |
-| [ux-me.md](ux-me.md) | Me: VO2max over the years, the first weeks, all metrics |
+| [ux-me.md](ux-me.md) | Me: VO2max over the years, the last weeks, the own months, the first weeks, all metrics |
 | [ux-period-navigation.md](ux-period-navigation.md) | Top bar, swipe, pickers, relaunch, weeks and months (Today, Trends) |
 | [ux-empty-states.md](ux-empty-states.md) | Empty, zero and not-synced states |
 | [ux-metric-detail.md](ux-metric-detail.md) | Metric detail screen, including the latest weigh-in and body composition |

@@ -8,6 +8,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -21,6 +22,7 @@ import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonColors
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
@@ -84,7 +86,9 @@ import kotlinx.coroutines.flow.first
  * [label] names each of [options]; [description], when given, is what TalkBack reads instead (the
  * range buttons' short "30D" reads "30 days"). [maxLines] is 1 where a label must stay on one line
  * (a number and its unit). [buttonHeight] is the least height of the buttons: 40 dp inside a card
- * (the touch target is 48 dp all the same), more where the group steers a whole screen.
+ * (the touch target is 48 dp all the same), more where the group steers a whole screen. [colors] are
+ * those of the buttons on a card in a topic's colour. With [wraps] the group never scrolls: where
+ * one row is too narrow, the choices stand two in a row, or one, so all of them are in sight.
  */
 @Composable
 fun <T> ConnectedChoiceRow(
@@ -95,6 +99,8 @@ fun <T> ConnectedChoiceRow(
     description: (@Composable (T) -> String)? = null,
     maxLines: Int = 2,
     buttonHeight: Dp = ToggleButtonDefaults.MinHeight,
+    colors: ToggleButtonColors = ToggleButtonDefaults.colors(),
+    wraps: Boolean = false,
 ) {
     val labels = options.map { label(it) }
     val descriptions = description?.let { describe -> options.map { describe(it) } }
@@ -106,19 +112,35 @@ fun <T> ConnectedChoiceRow(
     val locale = Format.locale()
     val density = LocalDensity.current
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val share = ChoiceLabelFit.shareWidth(maxWidth, choices.size)
-        val sharePx = with(density) { share.toPx() }.toInt()
-        val fits = remember(labels, sharePx, style, density, locale, maxLines) {
-            val width = Constraints(maxWidth = sharePx.coerceAtLeast(0))
-            labels.all { label ->
-                val layout = measurer.measure(label, style, constraints = width)
-                sharePx > 0 && ChoiceLabelFit.fits(layout, maxLines, locale)
-            }
+        val width = maxWidth
+        // How many choices share a row with every label whole; null when not even the fewest do.
+        val inRow = remember(labels, width, style, density, locale, maxLines, wraps) {
+            val counts = if (wraps) listOf(labels.size, 2, 1) else listOf(labels.size)
+            counts.firstOrNull { count ->
+                // A pixel to spare: a label that is a fraction too wide still measures as one line,
+                // but is drawn with an ellipsis.
+                val share =
+                    with(density) { ChoiceLabelFit.shareWidth(width, count).toPx() }.toInt() - 1
+                val room = Constraints(maxWidth = share.coerceAtLeast(0))
+                share > 0 && labels.all { label ->
+                    val layout = measurer.measure(label, style, constraints = room)
+                    ChoiceLabelFit.fits(layout, maxLines, locale)
+                }
+            } ?: 1.takeIf { wraps }
         }
-        if (fits || !constraints.hasBoundedWidth) {
-            SharedRow(choices, style, maxLines, buttonHeight, onSelect)
+        if (inRow != null || !constraints.hasBoundedWidth) {
+            Column(
+                Modifier.selectableGroup(),
+                verticalArrangement = Arrangement.spacedBy(
+                    ButtonGroupDefaults.ConnectedSpaceBetween,
+                ),
+            ) {
+                choices.chunked(inRow ?: choices.size).forEach { row ->
+                    SharedRow(row, style, maxLines, buttonHeight, colors, onSelect)
+                }
+            }
         } else {
-            ScrollingRow(choices, style, buttonHeight, onSelect)
+            ScrollingRow(choices, style, buttonHeight, colors, onSelect)
         }
     }
 }
@@ -138,10 +160,11 @@ private fun <T> SharedRow(
     style: TextStyle,
     maxLines: Int,
     buttonHeight: Dp,
+    colors: ToggleButtonColors,
     onSelect: (T) -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth().height(IntrinsicSize.Min).selectableGroup(),
+        Modifier.fillMaxWidth().height(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
     ) {
         choices.forEachIndexed { i, choice ->
@@ -149,6 +172,7 @@ private fun <T> SharedRow(
                 choice = choice,
                 shapes = saltboardConnectedButtonShapes(i, choices.size),
                 padding = SHARED_PADDING_H,
+                colors = colors,
                 onSelect = onSelect,
                 modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = buttonHeight),
             ) {
@@ -171,6 +195,7 @@ private fun <T> ScrollingRow(
     choices: List<Choice<T>>,
     style: TextStyle,
     buttonHeight: Dp,
+    colors: ToggleButtonColors,
     onSelect: (T) -> Unit,
 ) {
     val scroll = rememberScrollState()
@@ -206,6 +231,7 @@ private fun <T> ScrollingRow(
                 choice = choice,
                 shapes = saltboardConnectedButtonShapes(i, choices.size),
                 padding = SCROLLING_PADDING_H,
+                colors = colors,
                 onSelect = onSelect,
                 modifier = Modifier.heightIn(min = buttonHeight).onPlaced { coordinates ->
                     val at = Placement(
@@ -226,6 +252,7 @@ private fun <T> ChoiceButton(
     choice: Choice<T>,
     shapes: ToggleButtonShapes,
     padding: Dp,
+    colors: ToggleButtonColors,
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
@@ -240,6 +267,7 @@ private fun <T> ChoiceButton(
             }
         },
         shapes = shapes,
+        colors = colors,
         modifier = modifier.semantics {
             role = Role.RadioButton
             selected = choice.checked

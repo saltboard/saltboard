@@ -119,7 +119,9 @@ Português (Portugal) as equal choices. Numbers and dates come from CLDR through
 - Bidi isolates: `Format` wraps every composite value — number + unit (`Measure.text`, `bpm`, `kcal`, chart
   tooltips), compact durations, signed minutes, time windows — in FSI … PDI (`core/ui/Bidi.kt`), only when
   the formatting locale is RTL, so English and Polish strings carry no invisible characters. Building blocks
-  (`integer`, `decimal`, `minutesSeconds`, `timeOfDay`) stay bare, so a value is isolated once.
+  (`integer`, `decimal`, `minutesSeconds`, `timeOfDay`) stay bare, so a value is isolated once. In a sentence that holds a bare number before the value
+  ("آخر ٢٨ ليلة ٦س ٤٨د"), `Bidi.inSentence` sets a value of Arabic letters between right-to-left marks instead:
+  Android draws the parts of an isolate in the wrong order there.
 - RTL strings: a translation whose first strong character is Latin or a placeholder (`Garmin …`, `%1$s …`)
   starts with `&#x200F;` (RIGHT-TO-LEFT MARK), so the paragraph still resolves right to left.
 - Text: Arabic is set in the system font (Noto Naskh/Sans Arabic): `typographyFor(locale)` switches the whole

@@ -211,6 +211,7 @@ open class AppContainer(context: Context) {
             File(cacheDir, "activity-index.json"),
             sessionFence,
             io = dispatchers.io,
+            clock = clock,
         )
     }
 

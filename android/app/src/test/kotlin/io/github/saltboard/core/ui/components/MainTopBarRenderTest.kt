@@ -106,7 +106,7 @@ class MainTopBarRenderTest(private val language: String) {
                                 stringResource(R.string.nav_me),
                                 stringResource(
                                     R.string.me_since_month,
-                                    Format.monthYearInText(LocalDate.parse("2022-09-01")),
+                                    longestMonth(),
                                 ),
                                 picture = { Box(Modifier.size(PICTURE_SIZE)) },
                                 onSettings = {},
@@ -124,6 +124,11 @@ class MainTopBarRenderTest(private val language: String) {
                 .forEach { (kinds, names) -> checkForm(size, kinds, names) }
         }
     }
+
+    /** The month of a year whose name, as a sentence has it, holds the longest word. */
+    private fun longestMonth(): String = (1..12)
+        .map { Format.monthYearInText(LocalDate.of(2022, it, 1)) }
+        .maxBy { month -> month.split(' ').maxOf { it.length } }
 
     @Composable
     private fun PeriodBar(name: String, title: BarTitle) {

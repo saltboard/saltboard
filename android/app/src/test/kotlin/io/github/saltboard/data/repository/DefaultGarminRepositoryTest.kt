@@ -358,6 +358,33 @@ class DefaultGarminRepositoryTest : DefaultGarminRepositoryTestBase() {
         assertEquals(0, requests.size)
     }
 
+    /** The own months: a whole page in one request, kept for good, also where Garmin has nothing. */
+    @Test
+    fun aPageOfDailySummariesIsOneRequestOnce() = runBlocking {
+        val pages = SummaryPages.of(today)
+        val repo = repository { request ->
+            if (request.url.queryParameter("startDate") == "${pages.last().start}") {
+                Answer(code = 404, body = "")
+            } else {
+                val day = request.url.queryParameter("startDate")
+                Answer(body = """{"data":[{"calendarDate":"$day"}]}""")
+            }
+        }
+        repeat(2) {
+            assertEquals(
+                listOf("${pages.first().start}"),
+                repo.dailySummaryPage(pages.first()).map { it.calendarDate },
+            )
+            assertEquals(emptyList<Any>(), repo.dailySummaryPage(pages.last()))
+        }
+        assertEquals(
+            listOf(pages.first(), pages.last()).map { "${it.start}..${it.endInclusive}" },
+            requests.map {
+                "${it.url.queryParameter("startDate")}..${it.url.queryParameter("endDate")}"
+            },
+        )
+    }
+
     // ------------------------------------------------------------------ snapshots
 
     @Test

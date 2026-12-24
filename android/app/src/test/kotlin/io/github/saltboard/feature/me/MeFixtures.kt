@@ -9,6 +9,7 @@ import io.github.saltboard.data.model.FitnessAge
 import io.github.saltboard.data.model.GoalValueV2
 import io.github.saltboard.data.model.HeartRateV2
 import io.github.saltboard.data.model.HrvSummary
+import io.github.saltboard.data.model.IntensityMinutesV2
 import io.github.saltboard.data.model.MaxMetDay
 import io.github.saltboard.data.model.MaxMetValue
 import io.github.saltboard.data.model.MovementV2
@@ -28,6 +29,23 @@ internal object MeFixtures {
         movement = MovementV2(steps = GoalValueV2(value = steps.toDouble())),
         includesWellnessData = true,
     )
+
+    /** A day with [intensity] minutes and [floors] beside the steps. */
+    fun activeDay(
+        date: LocalDate,
+        steps: Int = 6_000,
+        intensity: Int = 20,
+        floors: Double? = 8.0,
+    ) = day(date, steps).copy(
+        intensityMinutes = IntensityMinutesV2(moderate = intensity, vigorous = 0),
+        movement = MovementV2(
+            steps = GoalValueV2(value = steps.toDouble()),
+            floorsAscended = floors?.let { GoalValueV2(value = it) },
+        ),
+    )
+
+    /** A watch in a drawer: a few steps when it was moved, no heart rate. */
+    fun drawerDay(date: LocalDate) = day(date, steps = 40).copy(heartRate = HeartRateV2())
 
     fun night(date: LocalDate, seconds: Int = 27_000) =
         DailySleep(calendarDate = "$date", sleepTimeSeconds = seconds)

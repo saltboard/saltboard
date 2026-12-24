@@ -7,6 +7,7 @@ import io.github.saltboard.core.metric.FitnessMath
 import io.github.saltboard.core.metric.Vo2Blocks
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.metric.Vo2Trend
+import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.model.DailySleep
@@ -22,6 +23,7 @@ import io.github.saltboard.data.repository.LatestWeighIn
 import io.github.saltboard.data.repository.Part
 import io.github.saltboard.data.repository.QuietWeighInSearch
 import io.github.saltboard.data.repository.ScreenRequests
+import io.github.saltboard.data.repository.SummaryPages
 import java.time.LocalDate
 
 /** The VO2max history as far as it was read: every day from [readFrom] on. */
@@ -55,8 +57,15 @@ data class Vo2Read(val days: List<MaxMetDay>, val readFrom: LocalDate) {
     }
 }
 
-/** Garmin's fitness age [age] and the day it is from; null when no day of the look-back has one. */
-data class DatedAge(val age: FitnessAge?, val date: LocalDate)
+/** The compared fitness [ages] on the phone; [complete] once every one of them was read. */
+data class PastAges(val ages: Map<LocalDate, Double>, val complete: Boolean)
+
+/**
+ * Garmin's fitness age [age] and the day it is from; null when no day of the look-back has one.
+ * [actualAge] is the person's age in years, which Garmin can give without a fitness age; null when
+ * it does not.
+ */
+data class DatedAge(val age: FitnessAge?, val date: LocalDate, val actualAge: Int? = null)
 
 /**
  * The requests behind Me and the list of all metrics (android/docs/architecture.md section 10.1),
@@ -83,14 +92,57 @@ class MeLoader(
         return DayCalls.contextSleep.load(repository, today)
     }
 
+    /** The 90 days before those of [days]; all of them settled. */
+    suspend fun daysBefore(today: LocalDate): List<DailySummaryV2> =
+        repository.dailySummaries(ScreenRequests.comparedBefore(today))
+
+    /** The nights of the days before. */
+    suspend fun nightsBefore(today: LocalDate): List<DailySleep> =
+        repository.sleepSummaries(ScreenRequests.comparedBefore(today))
+
     /**
-     * The HRV of the same days, which only says whether Garmin has an HRV status yet: once the
-     * cache knows one, Garmin is not asked again.
+     * The person's own months ([SummaryPages]), newest page first and no further than a page without
+     * any worn day: nothing older is expected then. The newest page can be as short as a month, so
+     * it ends the reading only when it holds every month that the card could name.
+     */
+    suspend fun months(today: LocalDate): MonthsRead {
+        val shown = SummaryPages.months(today)
+        val oldestNamed = OwnMonthsBuilder.oldestNamed(shown.endInclusive)
+        val days = mutableListOf<DailySummaryV2>()
+        for (page in SummaryPages.of(today)) {
+            val read = repository.dailySummaryPage(page)
+            if (read.none { it.hasWellnessData } && !page.start.isAfter(oldestNamed)) break
+            days += read.filter { day ->
+                TrendMath.parseDate(day.calendarDate)?.let { it in shown } == true
+            }
+        }
+        return MonthsRead(shown.endInclusive, OwnMonthsBuilder.months(days))
+    }
+
+    /**
+     * The compared fitness ages of half a year, from the cache alone: one request each, so only
+     * prefetch and the detail ask Garmin for them.
+     */
+    suspend fun pastAges(today: LocalDate): PastAges {
+        val dates = FitnessMath.comparedSampleDates(today)
+        val read = dates.mapNotNull { day ->
+            repository.cachedOnly { day to repository.fitnessAge(day) }
+        }
+        val ages = read.mapNotNull { (day, age) ->
+            age?.fitnessAge?.takeIf { it > 0 }?.let { day to it }
+        }
+        return PastAges(ages.toMap(), complete = read.size == dates.size)
+    }
+
+    /**
+     * The HRV of the same days as [days]: how often Garmin called it balanced, and whether there is
+     * a status yet. Once the cache knows that of the last night, nothing can change any more and
+     * Garmin is not asked again.
      */
     suspend fun hrv(today: LocalDate, refresh: Boolean): List<HrvSummary> {
         val range = ScreenRequests.dayContext(today)
         repository.cachedOnly { repository.hrvSummaries(range) }
-            ?.takeIf { days -> days.any { it.hasStatus } }
+            ?.takeIf { days -> days.any { it.calendarDate == "$today" && it.hasStatus } }
             ?.let { return it }
         if (refresh) repository.hrvSummaries(DateRange.day(today), refresh = true)
         return repository.hrvSummaries(range)
@@ -134,12 +186,14 @@ class MeLoader(
      * nothing) and stopping at the first value. Garmin answers one day per request.
      */
     suspend fun fitnessAge(today: LocalDate, refresh: Boolean): DatedAge {
+        var actualAge: Int? = null
         for (back in 0L..FitnessMath.AGE_LOOK_BACK_DAYS) {
             val day = today.minusDays(back)
             val age = DayCalls.fitnessAge.load(repository, day, refresh && back == 0L)
-            if (FitnessMath.fitnessAgeTile(age) != null) return DatedAge(age, day)
+            actualAge = actualAge ?: age?.chronologicalAge?.takeIf { it > 0 }
+            if (FitnessMath.fitnessAgeTile(age) != null) return DatedAge(age, day, actualAge)
         }
-        return DatedAge(null, today)
+        return DatedAge(null, today, actualAge)
     }
 
     /**

@@ -19,7 +19,7 @@ import java.time.LocalDate
  */
 data class MetricReading(val value: Double, val date: LocalDate)
 
-/** The list of all metrics (docs/ux-me.md section 6). Pure Kotlin; unit-tested in AllMetricsTest. */
+/** The list of all metrics (docs/ux-me.md section 8). Pure Kotlin; unit-tested in AllMetricsTest. */
 object AllMetrics {
     /** The topics in the order of the list. */
     private val TOPICS = listOf(

@@ -102,6 +102,9 @@ class FakeGarminRepository : GarminRepository {
     override suspend fun dailySummaries(range: DateRange, refresh: Boolean): List<DailySummaryV2> =
         call("summaries/$range", emptyList())
 
+    override suspend fun dailySummaryPage(page: DateRange): List<DailySummaryV2> =
+        call("page/$page", emptyList())
+
     override suspend fun sleepSummaries(range: DateRange, refresh: Boolean): List<DailySleep> =
         call("sleeps/$range", emptyList())
 

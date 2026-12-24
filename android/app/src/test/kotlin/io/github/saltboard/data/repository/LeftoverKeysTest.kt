@@ -77,10 +77,11 @@ class LeftoverKeysTest {
         assertTrue("steps/range/2026-11-19/2026-12-01" !in leftovers)
         assertTrue("steps/range/2026-12-02/2026-12-03" !in leftovers)
         // Every bucketed endpoint gets the same treatment; the weigh-in search's earlier block
-        // cuts are listed too (WeighInSearchTest).
+        // cuts and those of the own months are listed too (WeighInSearchTest, SummaryPagesTest).
         val perName = leftovers.groupBy { it.substringBeforeLast('/').substringBeforeLast('/') }
         assertEquals(
-            DefaultGarminRepository.RANGED_NAMES.toSet() + DefaultGarminRepository.WEIGHT_BLOCK,
+            DefaultGarminRepository.RANGED_NAMES.toSet() + DefaultGarminRepository.WEIGHT_BLOCK +
+                DefaultGarminRepository.SUMMARY_PAGE,
             perName.keys,
         )
     }

@@ -3,6 +3,10 @@
 
 package io.github.saltboard.feature.trends
 
+import io.github.saltboard.core.ui.signedDecimal
+import io.github.saltboard.core.ui.signedDuration
+import io.github.saltboard.core.ui.signedInt
+import io.github.saltboard.core.ui.signedPercent
 import java.time.LocalDate
 import java.util.Locale
 import org.junit.After
