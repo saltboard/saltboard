@@ -18,7 +18,7 @@ interface AppClock {
     /** The phone's time zone, read on every call: the user may change it while the app runs. */
     val zone: ZoneId
 
-    /** Today's date in [zone]. */
+    /** Today's date in the clock's [zone]. */
     fun today(): LocalDate
 
     /** Now, in epoch milliseconds. */
@@ -36,4 +36,3 @@ object SystemAppClock : AppClock {
 
     override fun nowMillis(): Long = System.currentTimeMillis()
 }
-// probe 2
