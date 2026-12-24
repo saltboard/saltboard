@@ -13,7 +13,7 @@ import kotlin.math.roundToInt
 
 /**
  * Numbers that count up from 0 to their value (docs/ux-empty-states.md section 3: when a refresh
- * replaces Today's hint card with data, the cards' numbers count up as the rings fill). The pure
+ * replaces Today's hint card with data, the number of steps counts up as its bar fills). The pure
  * parts are here for the unit tests (CountUpTest); [rememberCountUp] runs them with the M3E motion
  * scheme and snaps when the system's "Remove animations" is on.
  */

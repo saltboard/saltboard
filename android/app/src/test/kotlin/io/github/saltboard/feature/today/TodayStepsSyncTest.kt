@@ -30,7 +30,7 @@ import org.junit.Test
 
 /**
  * Today fetches its summary again after a newer activity (1, 3 and 10 minutes) and says "Steps
- * still syncing" meanwhile (docs/ux-home.md section 5.7).
+ * still syncing" meanwhile (docs/ux-home.md section 5.9).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class TodayStepsSyncTest {
@@ -99,7 +99,7 @@ class TodayStepsSyncTest {
         runCurrent()
         assertEquals(2, repo.summaryRefetches)
         assertFalse(vm.state.value.stepsSyncing)
-        assertEquals(5_000, vm.state.value.content.data?.hero?.steps)
+        assertEquals(5_000, vm.state.value.content.data?.steps?.count)
         advanceTimeBy(10 * minute)
         runCurrent()
         assertEquals(2, repo.summaryRefetches)

@@ -13,8 +13,8 @@ your watch; once it syncs with Garmin Connect your data appears here".
 
 ## 1. Principles
 
-1. **Today never shows a full-screen message.** The layout of `ux-home.md` §5 is always there: hero, the hint/sleep
-   slot, vitals row, activities. Missing values become `0` or `—` inside that layout. (Exceptions: sign-in needed →
+1. **Today never shows a full-screen message.** The layout of `ux-home.md` §5 is always there: the steps, the hint or the day's activity,
+   Body Battery and intensity, calories, the vitals. Missing values become `0` or `—` inside that layout. (Exceptions: sign-in needed →
    Login, as now. Nothing else.)
 2. **Zero is a value, dash is "unknown".** `0` only where 0 is the true count (§2). `—` where Saltboard does not know.
    Never fake a number, never show yesterday's value as today's.
@@ -58,9 +58,9 @@ The attribution line of the other screens (`DataSourceLine`) also says how old t
 
 | | When | Looks like | Never |
 |---|---|---|---|
-| **Skeleton** | Per card: the first request for this card's data is in flight and nothing is cached for it (`android/docs/architecture.md` §3 "Per-card loading"). | The final layout of the card, with ring tracks (no arc) and `surfaceContainerHighest` blocks for numbers (`ux-home.md` §7). No text, no hint card. TalkBack: one node per loading card ("Loading sleep"); while every card is loading, one screen node ("Loading today") replaces them. | Shown after the card's request has finished, failed or timed out. Never used to mean "no data". Never screen-wide once any card has data. |
-| **Placeholder `—`** | The value is **unknown**: not synced yet, no reading for that day, the request failed, offline with no cache. | Same slot and size as the number; `—` in the number style at `onSurfaceVariant`, **no unit**, a reason line under it. Rings: track only, no arc. | Mixed with a unit ("— ms"), drawn as an empty space, or used for a known 0. |
-| **Zero `0`** | The value is a **counter** and Saltboard knows the day (see below). | A normal number in `onSurface`; ring track with no arc; bar with a 2 dp baseline tick in charts. | Used for a measurement (Body Battery, heart rate, HRV, stress, SpO2, sleep, weight, VO2 max). |
+| **Skeleton** | Per card: the first request for this card's data is in flight and nothing is cached for it (`android/docs/architecture.md` §3 "Per-card loading"). | The final layout of the card, in its size, with blocks where numbers and text will be, on Today also in the card's colour (`ux-home.md` §7). No text, no hint card. TalkBack: one node per loading card ("Loading sleep"); while every card is loading, one screen node ("Loading today") replaces them. | Shown after the card's request has finished, failed or timed out. Never used to mean "no data". Never screen-wide once any card has data. |
+| **Placeholder `—`** | The value is **unknown**: not synced yet, no reading for that day, the request failed, offline with no cache. | Same slot and size as the number; `—` in the number style at `onSurfaceVariant`, **no unit**, a reason line under it. No bar and no curve. | Mixed with a unit ("— ms"), drawn as an empty space, or used for a known 0. |
+| **Zero `0`** | The value is a **counter** and Saltboard knows the day (see below). | A normal number; an empty goal bar; bar with a 2 dp baseline tick in charts. | Used for a measurement (Body Battery, heart rate, HRV, stress, SpO2, sleep, weight, VO2 max). |
 
 **Counters** (may show 0): steps, distance, floors, active kilocalories, intensity minutes (day and week), activity
 count and activity time, period totals.
@@ -130,28 +130,28 @@ repo's own data (the unofficial sync of the same `usersummary` service) and the 
 
 ## 4. Today, card by card
 
-Fixed order (D1 of `ux-home.md`) with **one slot** for the hint: hero → **hint slot** → sleep → vitals →
-activities → below the fold. When a whole-day hint shows (`TodayNothingSynced`, `NewUser`, `Offline…`,
+Fixed order (`ux-home.md` §4) with **one slot** for the hint, directly under the steps: steps → **hint slot** →
+activity → Body Battery and intensity → calories → sleep → vitals → the rest. When a whole-day hint shows (`TodayNothingSynced`, `NewUser`, `Offline…`,
 `Failed…`, `RecentDayNoData`, `OldDayNoData`) it **stands in for the sleep card** (sleep is part of what is
 missing). `TodaySleepMissing` uses the sleep card's own morning variant in the same slot.
 
 | Card / value | Synced data | Today, not synced | Past day, no data | Offline / error, no cache |
 |---|---|---|---|---|
-| **Steps ring** | value | `0` + "of 10,000" | `0` + "of 10,000" | `—` + "of 10,000" |
-| **Intensity ring** (week) | value | the week's known sum (earlier days) + today's 0; `0` if nothing | same rule for that week | `—` |
-| **Body Battery ring** | value + "high · low" | `—`, unit line "not synced", sub-line hidden | `—`, "no reading", sub-line hidden | `—`, "now", sub-line hidden |
-| **Calories row** | total + bar + legend | `0 kcal Calories so far`, neutral track, caption "Active and resting appear after a sync" | Garmin's total if any (often resting only); caption "Resting only: Garmin's estimate" when active is 0; else `0` | `—`, no bar, no caption |
-| **Distance** | value | `0.0 km` (always shown with the hero) | `0.0 km` | `—` |
+| **Steps** | value | `0` + "of 10,000" | `0` + "of 10,000" | `—` + "of 10,000" |
+| **Intensity** (week) | value | the week's known sum (earlier days) + today's 0; `0` if nothing | same rule for that week | `—` |
+| **Body Battery** | value, its time, the curve | `—` + "not synced", no curve | `—` + "no reading", no curve | `—` + "offline" (or "not loaded"), no curve |
+| **Calories** | total + bar + legend | `0 kcal`, no bar, caption "Active and resting appear after a sync" | Garmin's total if any (often resting only); caption "Resting only: Garmin's estimate" when active is 0; else `0` | `—`, no bar, no caption |
+| **Distance on foot** | value | left out | left out | left out |
 | **Step goal** ("of 10,000") | the day's `dailyStepGoal` | the latest known goal from the 28-day context; hidden if none | the day's goal, else latest known | latest cached goal, else hidden |
-| **Sleep card** | as `ux-home.md` §5.3 | replaced by the hint card | replaced by the hint card | replaced by the hint card |
+| **Sleep card** | as `ux-home.md` §5.5 | replaced by the hint card | replaced by the hint card | replaced by the hint card |
 | **Sleep, after 12:00 / past day with other data** | — | compact card (56 dp): moon, "Sleep", "No sleep recorded last night", chevron → Sleep detail | compact: "No sleep recorded for this night" | — |
 | **Resting HR / HRV / Stress tiles** | value + context | all three kept: `—` + "not synced" | `—` + "no reading" | `—` + "offline" (or "not loaded") |
-| **Activities** | the day's list | "Latest activity · ‹date›" (as now); `NewUser`: card with "No activities yet. Time to catch a wave?" | hidden (as now) | hidden |
-| Highlights, Heart rate, Body Battery & stress, More vitals, Weight | shown with data | hidden | hidden | hidden |
+| **Activity** | the day's list | "Latest activity · ‹date›" (as now); `NewUser`: card with "No activities yet. Time to catch a wave?" | hidden (as now) | hidden |
+| Heart rate, Body Battery change and stress split, blood oxygen, weight | shown with data | hidden | hidden | hidden |
 | **Fitness** (VO2 max, fitness age) | as now ("as of ‹date›") | as now: last known value with its date; hidden if none | as now | from cache, else hidden |
 | Attribution | "Data from Garmin", with the age when it is old (§1.1) | same (Saltboard's fetch time, not the watch's) | "Data from Garmin" | "Data from Garmin" |
 
-A tile or ring with `—` stays tappable and opens its metric detail (history may exist even when today has none).
+A tile or card with `—` stays tappable and opens its metric detail (history may exist even when today has none).
 The vitals row always keeps its three tiles.
 
 ### 4.1 Hint card
@@ -185,7 +185,7 @@ The vitals row always keeps its three tiles.
 | Failed, no cache | Couldn't reach Garmin | Garmin didn't answer. Your data is safe there — try again in a moment. | Retry | — |
 | Rate limited, no cache | Garmin needs a pause | Too many requests for now. Saltboard tries again at ‹14:05›. | (none; Retry is disabled until then) | — |
 
-Reason lines of rings and tiles: "not synced", "no reading", "offline", "not loaded" (failed). Calories captions: "Active and resting appear after a sync", "Resting only: Garmin's estimate".
+Reason lines of cards and tiles: "not synced", "no reading", "offline", "not loaded" (failed). Calories captions: "Active and resting appear after a sync", "Resting only: Garmin's estimate".
 Week/Month and detail copy is in §6–7.
 
 ## 5. Week and Month
@@ -258,8 +258,8 @@ No full-screen "No data for this period". The period's cards keep their frames:
 ## 7. TalkBack
 
 - `—` is never read as "dash": the content description uses the reason.
-  - Ring, zero: "Steps, 0 of 10,000 so far. Not synced yet. Double-tap to view trend."
-  - Ring, unknown: "Body Battery, not synced yet. Double-tap to view trend."
+  - Zero: "Steps, 0 of 10,000. Not synced yet. Double-tap to view trend."
+  - Unknown: "Body Battery, not synced yet. Double-tap to view trend."
   - Tile: "Resting heart rate, no reading for this day. Double-tap to view trend."
   - Calories: "Calories so far, 0 kilocalories. Active and resting appear after a sync." (the bar is excluded)
 - **Hint card:** one merged node for title + body, title marked as a heading
@@ -269,7 +269,7 @@ No full-screen "No data for this period". The period's cards keep their frames:
   failed refresh, the reason is announced once instead of a snackbar (`RefreshMessages`).
 - Losing the connection and getting it back are announced once each, politely. A screen opened offline announces
   nothing: its attribution line says so.
-- Focus order: top bar → attribution → rings → calories → distance → hint card → sleep → tiles → activities.
+- Focus order: top bar → attribution → steps → hint card → the cards in the order of `ux-home.md` §4.
 - Week charts: "Steps this week. No days with data yet." / "Steps this week, 3 of 7 days with data, total 24,310."
 - Metric chart: "HRV, last 30 days. No readings."
 - Font scale 2.0: the hint body wraps freely; the button goes full width; no truncation.

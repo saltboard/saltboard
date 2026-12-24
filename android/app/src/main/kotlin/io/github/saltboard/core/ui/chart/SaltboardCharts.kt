@@ -20,6 +20,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -64,10 +66,6 @@ data class ChartReferenceLine(
 @Immutable
 data class ChartLevel(val xRange: ClosedFloatingPointRange<Double>, val value: Double)
 
-/** One segment of [SaltboardStackedBar]. */
-@Immutable
-data class SaltboardStackSegment(val value: Double, val color: Color)
-
 // ---------------------------------------------------------------- line
 
 /**
@@ -99,6 +97,7 @@ data class SaltboardStackSegment(val value: Double, val color: Color)
  * @param levels values that each hold over a part of the X range (yearly medians), as solid 2.5 dp
  *   lines in `onSurface` with a `surface` edge over the points, so they stand out from hundreds of
  *   them, with a small gap between neighbours.
+ * @param lastDot marks the latest point with a dot in this colour (a day that still runs).
  * @param onSelect called with the point index when the user selects a point (tap, drag or TalkBack
  *   action).
  * @param yTicks fixed Y gridline values (ascending, e.g. clean pace steps); the values must lie
@@ -134,6 +133,7 @@ fun SaltboardLineChart(
     secondaryGapThreshold: Double? = gapThreshold,
     secondarySolid: Boolean = false,
     levels: List<ChartLevel> = emptyList(),
+    lastDot: Color = Color.Unspecified,
 ) {
     val count = minOf(x.size, y.size)
     val secondaryCount = minOf(secondaryX.size, secondaryY.size)
@@ -266,9 +266,9 @@ fun SaltboardLineChart(
             )
             drawLevel(left, right, yToPx(level.value), levelColor, edge = surface)
         }
-        if (band != null && count > 0) {
+        if ((band != null || lastDot.isSpecified) && count > 0) {
             drawLatestDot(
-                bandColors.dot,
+                lastDot.takeOrElse { bandColors.dot },
                 Offset(span.xAt(fraction(x[count - 1])), yToPx(y[count - 1])),
             )
         }

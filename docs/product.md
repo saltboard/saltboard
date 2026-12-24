@@ -10,7 +10,7 @@ Garmin. While the version is 0.x the app is a beta (`docs/adr/0010-beta-until-1-
 activity, including the track on a map.
 
 - **One screen, glanceable.** Each tab answers one question. Big numbers come first, charts second.
-- **Delightful.** Material 3 Expressive, dynamic color, goal rings, short purposeful motion. Metric or imperial units and a 12- or 24-hour clock (System by default; `ux-units.md`).
+- **Delightful.** Material 3 Expressive, dynamic color, one clear hero per screen, short purposeful motion. Metric or imperial units and a 12- or 24-hour clock (System by default; `ux-units.md`).
 - **Offline-friendly.** Every response is cached on the device. Screens draw from the cache first, then refresh.
   Past days are final once fetched; today and yesterday are always refetched.
 - **Private.** Data stays on the device: no analytics, no crash upload, no backend
@@ -80,8 +80,8 @@ Layout and art: `ux-art.md` §5.
 
 ### Today
 
-Specified in `ux-home.md`: hero rings and calories bar, sleep, vitals row and activities above the fold; Body
-Battery, heart rate, stress, fitness and weight below. Tapping a metric opens its detail (`ux-metric-detail.md`).
+Specified in `ux-home.md`: the steps, the day's activity, Body Battery and intensity, calories, sleep, the vitals, heart
+rate and stress over the day, then blood oxygen, weight, VO2max and fitness age. Tapping a metric opens its detail (`ux-metric-detail.md`).
 
 ### Week and Month (priority order)
 

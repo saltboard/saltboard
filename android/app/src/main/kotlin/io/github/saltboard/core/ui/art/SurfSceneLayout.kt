@@ -60,6 +60,20 @@ enum class SurfSceneVariant(internal val spec: SurfSceneSpec) {
         ),
     ),
 
+    /**
+     * The steps card of Today: a 112 x 120 dp window with a round top at the card's bottom end
+     * corner, beside the number and never under text.
+     */
+    Hero(
+        SurfSceneSpec(
+            SurfArtMode.Full,
+            horizon = 0.62f,
+            sunX = 0.30f,
+            islandX = 0.66f,
+            palmDp = 60f,
+        ),
+    ),
+
     /** Settings, under the last item: 130 dp to the bottom edge. */
     Footer(
         SurfSceneSpec(

@@ -507,15 +507,6 @@ object Format {
         return dateTime.format(formatterOf(pattern))
     }
 
-    /**
-     * A weekday and time of day, `Sun 07:12` or `Sun 7:12 AM`, in the phone's 12/24-hour setting
-     * ([is24Hour]): for rows that only need to tell the days of one week apart.
-     */
-    fun weekdayTime(dateTime: LocalDateTime, is24Hour: Boolean): String {
-        val day = dateTime.dayOfWeek.getDisplayName(TextStyle.SHORT, locale())
-        return "$day ${timeOfDay(dateTime.toLocalTime(), is24Hour)}"
-    }
-
     /** A weekday name ([style] SHORT "Sun", NARROW "S", FULL "Sunday") in the current locale. */
     fun weekday(day: java.time.DayOfWeek, style: TextStyle): String =
         day.getDisplayName(style, locale())

@@ -4,24 +4,33 @@
 package io.github.saltboard.core.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.saltboard.core.ui.theme.CardTone
 import io.github.saltboard.core.ui.theme.SaltboardSizes
+import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 
 /*
@@ -98,6 +107,61 @@ fun SkeletonText(text: String, style: TextStyle, modifier: Modifier = Modifier) 
         Text(text, style = style, color = Color.Transparent)
     }
 }
+
+/**
+ * A card while its data loads, in the size it will have: [card] is the loaded card itself with
+ * usual values, laid out but not drawn, so the size is right in every language, width and font
+ * scale. On it, in the card's own [tone], stand a badge, a title and as many lines as [lines] says.
+ * The [card] must not be tappable. TalkBack reads [label].
+ */
+@Composable
+fun CardSkeleton(
+    label: String,
+    tone: CardTone,
+    modifier: Modifier = Modifier,
+    shape: Shape = MaterialTheme.shapes.large,
+    lines: Int = 2,
+    card: @Composable () -> Unit,
+) {
+    val block = tone.content.copy(alpha = SKELETON_ALPHA)
+    Box(
+        modifier.clip(shape).background(tone.container).loadingCard(label),
+        propagateMinConstraints = true,
+    ) {
+        Box(Modifier.drawWithContent {}, propagateMinConstraints = true) { card() }
+        Column(
+            Modifier.matchParentSize().padding(SaltboardSpacing.s),
+            verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
+            ) {
+                Box(
+                    Modifier
+                        .size(TopicBadgeLargeSize)
+                        .clip(SaltboardTheme.corners.capsule)
+                        .background(block),
+                )
+                SkeletonBlock(block, SKELETON_TITLE_WIDTH, SKELETON_TITLE_HEIGHT)
+            }
+            repeat(lines) { line ->
+                // The number, then full-width lines.
+                val width = SKELETON_NUMBER_WIDTH.takeIf { line == 0 }
+                val height = if (line == 0) SKELETON_NUMBER_HEIGHT else SKELETON_TITLE_HEIGHT
+                SkeletonBlock(block, width, height)
+            }
+        }
+    }
+}
+
+/** Opacity of the pills of a [CardSkeleton]: the card's text colour, faint on any tone. */
+private const val SKELETON_ALPHA = 0.12f
+
+private val SKELETON_TITLE_WIDTH = 72.dp
+private val SKELETON_TITLE_HEIGHT = 14.dp
+private val SKELETON_NUMBER_WIDTH = 104.dp
+private val SKELETON_NUMBER_HEIGHT = 28.dp
 
 /**
  * One TalkBack node for a skeleton: "Loading sleep" for a card, "Loading today" for a page

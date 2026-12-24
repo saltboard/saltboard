@@ -48,13 +48,13 @@ import java.time.LocalDate
 import kotlin.math.abs
 
 /**
- * The shared "Fitness" card of Today (below the fold), Week and Month (docs/ux-fitness-metrics.md section 2.1):
+ * The shared "Fitness" card of Week and Month (docs/ux-fitness-metrics.md section 2.1):
  * Garmin's VO2max and fitness age as two tiles, each its own clickable that opens its detail. A missing tile
  * leaves the other the full width; callers hide the card when [FitnessCardModel.isEmpty]. A stale
  * VO2max estimate puts the [Vo2StaleInfoButton] in the card's title row.
  *
- * @param changeText the VO2max change line for a non-stale tile: "↑ 1.7 in 90 days" on Today, or the
- *   period comparison on Week/Month; `spoken` asks for TalkBack's form, with the arrow's direction
+ * @param changeText the VO2max change line for a non-stale tile: the
+ *   period comparison; `spoken` asks for TalkBack's form, with the arrow's direction
  *   in words. See [fitnessChangeText] and [fitnessChangeAmount].
  * @param onOpenVo2Max / [onOpenFitnessAge] open the details; null = the tile is not tappable.
  */
@@ -128,14 +128,7 @@ private fun Vo2TileContent(
     val spokenChange = change?.let { changeText(it, true) }
     // The estimate's own day: short on screen, the month spelled out for TalkBack.
     val dateLine = vo2DateLine(tile, DateSkeleton.DAY_MONTH)
-    val description = stringResource(
-        R.string.fitness_vo2_a11y,
-        Format.integer(tile.estimate.rounded),
-        listOfNotNull(
-            spokenChange.takeIf { !tile.stale },
-            vo2DateLine(tile, DateSkeleton.DAY_MONTH_LONG),
-        ).joinToString(". "),
-    )
+    val description = vo2Spoken(tile, spokenChange)
     FitnessTile(
         label = stringResource(R.string.fitness_vo2max),
         glyph = MetricGlyph.Vo2Max,
@@ -164,29 +157,50 @@ private fun Vo2TileContent(
     }
 }
 
+/** What TalkBack reads for [tile] with its change line [spokenChange]: value, change, whole date. */
+@Composable
+internal fun vo2Spoken(tile: Vo2Tile, spokenChange: String?): String = stringResource(
+    R.string.fitness_vo2_a11y,
+    Format.integer(tile.estimate.rounded),
+    listOfNotNull(
+        spokenChange.takeIf { !tile.stale },
+        vo2DateLine(tile, DateSkeleton.DAY_MONTH_LONG),
+    ).joinToString(". "),
+)
+
+/** The actual and the achievable age, each where Garmin gives it. */
+@Composable
+internal fun fitnessAgeLines(tile: FitnessAgeTile): List<String> = listOfNotNull(
+    tile.actualAge?.let { stringResource(R.string.fitness_actual_age, it) },
+    tile.achievable?.let { stringResource(R.string.fitness_achievable, it) },
+)
+
+/** What TalkBack reads for [tile]: the value, its [fitnessAgeLines], and an earlier day whole. */
+@Composable
+internal fun fitnessAgeSpoken(tile: FitnessAgeTile): String {
+    val date = tile.from?.let { fitnessAgeDateLine(it, DateSkeleton.DAY_MONTH_LONG) }
+    return pluralStringResource(
+        R.plurals.fitness_age_a11y,
+        tile.age,
+        tile.age,
+        (fitnessAgeLines(tile) + listOfNotNull(date)).joinToString(". "),
+    )
+}
+
 @Composable
 private fun FitnessAgeTileContent(
     tile: FitnessAgeTile,
     onClick: (() -> Unit)?,
     modifier: Modifier,
 ) {
-    val lines = listOfNotNull(
-        tile.actualAge?.let { stringResource(R.string.fitness_actual_age, it) },
-        tile.achievable?.let { stringResource(R.string.fitness_achievable, it) },
-    )
+    val lines = fitnessAgeLines(tile)
     // A value of an earlier day: its day, short on screen and with the month spelled out for
     // TalkBack, so it never reads as the shown day's.
     val dateLine = tile.from?.let { fitnessAgeDateLine(it, DateSkeleton.DAY_MONTH) }
-    val spokenDate = tile.from?.let { fitnessAgeDateLine(it, DateSkeleton.DAY_MONTH_LONG) }
     FitnessTile(
         label = stringResource(R.string.fitness_age),
         glyph = MetricGlyph.FitnessAge,
-        description = pluralStringResource(
-            R.plurals.fitness_age_a11y,
-            tile.age,
-            tile.age,
-            (lines + listOfNotNull(spokenDate)).joinToString(". "),
-        ),
+        description = fitnessAgeSpoken(tile),
         onClick = onClick,
         modifier = modifier,
     ) {
@@ -212,7 +226,7 @@ private fun FitnessAgeTileContent(
 
 /** "Updated 26 Nov": the day an earlier fitness age is from, written by [skeleton]. */
 @Composable
-private fun fitnessAgeDateLine(day: LocalDate, skeleton: String): String =
+internal fun fitnessAgeDateLine(day: LocalDate, skeleton: String): String =
     stringResource(R.string.fitness_age_updated, Format.date(day, skeleton))
 
 @Composable
@@ -332,7 +346,7 @@ fun fitnessChangeAmount(change: Change, spoken: Boolean): String {
  * run", or "No new estimate since 26 Sep" when it is stale (the VO2max detail's wording).
  */
 @Composable
-private fun vo2DateLine(tile: Vo2Tile, skeleton: String): String {
+internal fun vo2DateLine(tile: Vo2Tile, skeleton: String): String {
     val day = Format.date(tile.estimate.date, skeleton)
     if (tile.stale) return stringResource(R.string.fitness_vo2_stale, day)
     val sport = when (tile.estimate.sport) {

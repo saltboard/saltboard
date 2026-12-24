@@ -6,6 +6,7 @@ package io.github.saltboard.feature.today
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -17,6 +18,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.art.rememberAnimatorDurationScale
+import io.github.saltboard.core.ui.theme.SaltboardLightTopicColors
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.testing.FakeAppLanguage
 import org.junit.After
@@ -31,9 +33,10 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The hero's rings fill again when data replaces the hint card, but not when "Remove animations"
- * is switched off later (#253). The arc is measured by the pixels in the steps colour, frame by
- * frame on a paused clock. Synthetic values.
+ * The goal bar and the number of the steps card move when data replaces the hint card and on the
+ * day's first show, but not when "Remove animations" is switched off later (#253). The bar and the
+ * number are measured together by the pixels in the card's text colour, frame by frame on a paused
+ * clock. Synthetic values.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -42,13 +45,12 @@ import org.robolectric.annotation.GraphicsMode
     qualifiers = "en-rGB-w411dp-h891dp-mdpi",
     application = android.app.Application::class,
 )
-class HeroRingRefillTest {
+class TodayMotionTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    private var countUp by mutableStateOf(false)
+    private var motion by mutableStateOf(HeroMotion())
     private var seenScale = -1f
-    private var stepsColor = 0
 
     @Before
     fun setUp() {
@@ -62,27 +64,40 @@ class HeroRingRefillTest {
     }
 
     @Test
-    fun switchingAnimationsBackOnDoesNotFillTheRingsAgain() {
+    fun switchingAnimationsBackOnDoesNotPlayAgain() {
         setScale(0f)
-        countUp = true
+        motion = HeroMotion(countUp = true)
         show()
         assertEquals("animations are off", 0f, seenScale, 0f)
-        val full = arcPixels()
+        val full = inkPixels()
         setScale(1f)
         val frames = nextFrames()
         assertEquals("the card saw the change", 1f, seenScale, 0f)
-        assertEquals("arc pixels per frame", List(FRAMES) { full }, frames)
+        assertEquals("ink per frame", List(FRAMES) { full }, frames)
     }
 
-    /** The counterpart: shows that the measurement above sees a refill. */
+    /** The counterpart: shows that the measurement above sees the bar fill. */
     @Test
-    fun dataThatReplacesTheHintFillsTheRingsAgain() {
+    fun dataThatReplacesTheHintFillsTheBarAgain() {
         setScale(1f)
         show()
-        val full = arcPixels()
-        countUp = true
+        val full = inkPixels()
+        motion = HeroMotion(countUp = true)
         val frames = nextFrames()
-        assertTrue("full arc $full, frames $frames", frames.min() < full / 2)
+        assertTrue("full bar $full, frames $frames", frames.min() < full - BAR_PIXELS)
+    }
+
+    @Test
+    fun theBarFillsOnTheFirstShowOfTheDay() {
+        setScale(1f)
+        motion = HeroMotion(fill = true)
+        compose.mainClock.autoAdvance = false
+        compose.setContent { Card() }
+        val first = nextFrames().first()
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        val full = inkPixels()
+        assertTrue("first $first, full $full", first < full - BAR_PIXELS)
     }
 
     private fun setScale(scale: Float) {
@@ -94,49 +109,47 @@ class HeroRingRefillTest {
 
     /** Shows the card at rest, then pauses the clock. */
     private fun show() {
-        compose.setContent {
-            SaltboardTheme(darkTheme = false, dynamicColor = false) {
-                stepsColor = SaltboardTheme.colors.seriesSteps.toArgb()
-                seenScale = rememberAnimatorDurationScale()
-                Box(Modifier.testTag(TAG)) { HeroCard(HERO, countUp = countUp) }
-            }
-        }
+        compose.setContent { Card() }
         compose.waitForIdle()
         compose.mainClock.autoAdvance = false
     }
 
-    /** The arc's pixels in each of the next [FRAMES] frames. */
+    @Composable
+    private fun Card() {
+        SaltboardTheme(darkTheme = false, dynamicColor = false) {
+            seenScale = rememberAnimatorDurationScale()
+            Box(Modifier.testTag(TAG)) {
+                StepsCard(StepsModel(7_412, 8_000, 5_400.0), onOpen = {}, motion = motion)
+            }
+        }
+    }
+
+    /** The ink in each of the next [FRAMES] frames. */
     private fun nextFrames(): List<Int> = List(FRAMES) {
         compose.waitForIdle()
         compose.mainClock.advanceTimeByFrame()
         compose.waitForIdle()
-        arcPixels()
+        inkPixels()
     }
 
-    /** Pixels of the card in the steps colour: the ring's arc and its small icon. */
-    private fun arcPixels(): Int {
+    /** Pixels of the card in its text colour: the bar's filled part, the number, the badge. */
+    private fun inkPixels(): Int {
         val image = compose.onNodeWithTag(TAG).captureToImage()
         val pixels = IntArray(image.width * image.height)
         image.readPixels(pixels)
-        return pixels.count { it == stepsColor }
+        val ink = INK.toArgb()
+        return pixels.count { it == ink }
     }
 
     private companion object {
-        const val TAG = "hero"
+        const val TAG = "steps"
 
-        /** Enough frames for a refill to start, few enough that its arc is still short. */
+        /** Enough frames for the fill to start, few enough that the bar is still short. */
         const val FRAMES = 4
 
-        val HERO = HeroModel(
-            steps = 8_412,
-            stepGoal = 10_000,
-            intensityMinutes = 90,
-            intensityGoal = 150,
-            intensityIsWeekly = true,
-            bodyBattery = 64,
-            distanceMeters = 6_400.0,
-            activeKcal = 487,
-            calories = CaloriesModel(total = 2_087, active = 487, resting = 1_600),
-        )
+        /** Half of the bar: 12 dp high, about 220 dp long. */
+        const val BAR_PIXELS = 1_300
+
+        val INK = SaltboardLightTopicColors.hero.content
     }
 }

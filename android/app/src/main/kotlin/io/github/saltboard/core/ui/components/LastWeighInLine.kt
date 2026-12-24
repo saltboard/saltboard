@@ -24,7 +24,7 @@ import java.time.LocalDate
 
 /*
  * The "Last weigh-in ‹date›" line under a weight that is not the shown day's own: the Weight
- * detail hero and Today's Weight card (docs/ux-metric-detail.md "Weight", docs/ux-home.md §5.6).
+ * detail hero and Today's weight row (docs/ux-metric-detail.md "Weight", docs/ux-home.md §5.8).
  */
 
 /**
@@ -63,6 +63,6 @@ fun LastWeighInLine(
                 modifier = Modifier.size(18.dp),
             )
         }
-        Text(text, style = style, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        WholeWordsText(text, style, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

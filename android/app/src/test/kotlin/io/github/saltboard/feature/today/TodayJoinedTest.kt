@@ -23,7 +23,6 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
@@ -84,7 +83,6 @@ class TodayJoinedTest {
         assertEquals(2_400.0, rows.last().durationSeconds!!, 0.0)
     }
 
-    /** The line under the title counts Garmin's activities, joined or not. */
     @Test
     fun aJoinChangesNoTotal() {
         val parts = TodayParts(date = today, activities = Part.Loaded(sessions))
@@ -92,9 +90,8 @@ class TodayJoinedTest {
         val after = TodayModelBuilder.build(parts, ZoneOffset.UTC, Outings().join(listOf(1, 2)))
         assertEquals(3, rows(before).size)
         assertEquals(2, rows(after).size)
-        assertNotNull(before.activityTotals)
-        assertEquals(before.activityTotals, after.activityTotals)
-        assertEquals(before.insights, after.insights)
+        // Nothing else of the day changes: not its totals, not its insights.
+        assertEquals(before.copy(activities = after.activities), after)
     }
 
     @Test

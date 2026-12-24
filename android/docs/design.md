@@ -40,9 +40,9 @@ that opts into `ExperimentalMaterial3ExpressiveApi`, so that an API change touch
    least a third of the cards neutral. Heart cards are always neutral with a red badge: a red block reads as an alarm.
    Name and badge shape always come with a colour. Screens move to this look one by one
    (`docs/design-review/2026-12-redesign.md`); a screen that has not keeps its series and activity colours.
-3. **Motion with purpose.** Motion explains change: period swipes, ring fills, map fit and the container
+3. **Motion with purpose.** Motion explains change: period swipes, the goal bar filling, map fit and the container
    transform from a list row to its detail. Nothing loops. Nothing runs for more than 500 ms. Motion respects "Remove animations".
-4. **Generous spacing.** Spacing sits on a 4/8 dp grid with 16 dp screen gutters and 12 dp gaps between cards. Each card
+4. **Generous spacing.** Spacing sits on a 4/8 dp grid with 16 dp screen gutters and 12 dp gaps between cards (8 dp in the new look). Each card
    holds one idea. When in doubt, take something out.
 5. **Data-ink.** Charts use no borders, 3D or legends when a direct label works. Gridlines are faint, and
    at most 3 of them per chart. Every pixel either encodes data or helps someone read it.
@@ -77,11 +77,12 @@ levels are far enough apart that blocks separate from the background: the neutra
 
 **Topic colors.** `SaltboardTheme.topics` (`core/ui/theme/TopicColors.kt`) holds the neutral card and, per topic, the
 filled card (`block`), the `accent` with the glyph colour on it (`onAccent`), the chart `series` (the accent) and the
-badge's shape. **Every card of the app is the neutral card** (`SaltboardCard`, the Today hero, `MetricTile`) until its
-screen gives it a topic block, so two neutral surfaces never stand side by side. Light and dark, **never** dynamic; feature code names a topic, never a hex value.
+badge's shape. **Every card of the app is the neutral card** (`SaltboardCard`, `MetricTile`) unless its
+screen gives it a topic block or the hero tone, so two neutral surfaces never stand side by side. Light and dark, **never** dynamic; feature code names a topic, never a hex value.
 
 | Topic | Badge shape | Light: container, text, quieter text · accent | Dark: container, text, quieter text · accent |
 |---|---|---|---|
+| Hero card (one per screen) | — | `#FFC048` `#402800` `#5D3F0B` | `#F0A838` `#301C00` `#4D3108` |
 | Neutral card | — | `#FFFFFF` `#182028` `#485058` | `#1A2630` `#E8F0F0` `#B8C4C8` |
 | Activity | Sunny | `#FFD890` `#402800` `#6A4F20` · `#A85800` | `#503000` `#FFE0B0` `#D8B989` · `#FFB040` |
 | Sleep | Circle | `#D8D0FF` `#201850` `#484076` · `#6048C0` | `#302860` `#E0D8FF` `#B9B1DC` · `#B0A0FF` |
@@ -94,29 +95,30 @@ screen gives it a topic block, so two neutral surfaces never stand side by side.
 The glyph on the accent is `#FFFFFF` in light and `#101818` in dark. Contrast, lowest value of all topics
 (`TopicColorsTest`): text 9.4:1, quieter text 5.6:1, accent on its own block 3.8:1 and on the neutral card 5.2:1, glyph
 on accent 5.2:1. **Data shapes** (bars, lines, calendar days, stages) reach at least 3:1 against their card, or have an
-outline that does.
+outline that does. On the hero, text has 8.0:1 and quieter text 5.9:1; its badge and bar are drawn in its text colour.
+`topics.data` holds the shades of parts of one whole, which no topic has: the sleep stages on the sleep block, the resting
+share of stress and of calories on the neutral card. Shades that lie beside each other also differ by height, stripes or
+a gap, and by name in the legend (`SaltboardStackedBar`).
 Color-vision check (Machado 2009, full severity, ΔE76): some topics look alike to a color-blind person, above all
 **sleep and energy** (0.5 apart for deutan in light, 3 in dark), so the badge shape and the name are required, not
 decoration, and no chart tells two topics apart by color alone. The test lists every such pair; heart and energy, side
 by side in the vitals row, stay at least 61 apart.
 
 **Data-series colors.** `SaltboardColors.seriesSteps` / `seriesIntensity` / `seriesBattery` are fixed identity colors for data, like
-the activity colors: they **never** follow dynamic color and never come from `secondary`/`tertiary`, so rings and charts stay vivid
-in dark mode and with a low-chroma wallpaper. Rings use one each (steps, intensity minutes, Body Battery) and so do the matching
-Week/Month and metric-detail series. `seriesSteps` is the brand teal and is also the default chart series color and the
-"today / selected bar" accent. Ring tracks are the series color at 24% over `surfaceContainerHighest`
-(`SaltboardColors.seriesTrack`), so an empty ring still shows its hue. Rings always carry labels, so color is never alone.
+the activity colors: they **never** follow dynamic color and never come from `secondary`/`tertiary`, so charts stay vivid
+in dark mode and with a low-chroma wallpaper. Week, Month and the metric details use one each for steps,
+intensity minutes and Body Battery. `seriesSteps` is the brand teal and is also the default chart series color and the
+"today / selected bar" accent. Charts always carry labels, so color is never alone.
 
 | Token | Light | Dark | Light contrast (`surface` / `surfaceContainerHighest`) | Dark contrast (`surfaceContainer` / `surfaceContainerHighest`) |
 |---|---|---|---|---|
 | `seriesSteps` | `#00806E` | `#2DE0C4` | 4.6 / 3.8 | 8.7 / 6.5 |
 | `seriesIntensity` | `#A86400` | `#FFB23E` | 4.5 / 3.6 | 8.1 / 6.1 |
 | `seriesBattery` | `#1F6FD1` | `#7AA7FF` | 4.7 / 3.8 | 6.1 / 4.6 |
-| `seriesCalories` | `#B83A4B` | `#FF8A80` | 5.3 / 4.3 | 6.4 / 4.8 |
 
 All ≥ 3:1 (graphics). WCAG 2.x formula. Color-vision check (Machado 2009 simulation at full severity, CIELAB ΔE76, smallest pair):
-dark 55 protan, 49 deutan, 23 tritan (steps–battery, which also differ in lightness); light 46 / 58 / 14. Tonal ring roles such as
-`#53DBC9`, `#B1CCC6`, `#ADCAE6` score 3 / 5 / 6, i.e. indistinguishable. Re-run both checks on any changed value. `seriesCalories` (sunset coral, the calories bar on Today, `docs/ux-home.md` §8): smallest ΔE vs the other series is light 13 (protan, vs steps) and dark 19 (tritan, vs intensity).
+dark 55 protan, 49 deutan, 23 tritan (steps–battery, which also differ in lightness); light 46 / 58 / 14. Tonal roles such as
+`#53DBC9`, `#B1CCC6`, `#ADCAE6` score 3 / 5 / 6, i.e. indistinguishable. Re-run both checks on any changed value.
 
 **Semantic trend colors.** These are `SaltboardColors` in a `CompositionLocal` and are not part of `ColorScheme`. Each one is ≥ 4.5:1 on `surface` and on
 `surfaceContainerHigh`. Values were checked with the WCAG formula: light ≥ 5.6:1, dark ≥ 8.4:1.
@@ -164,7 +166,7 @@ cycling, and `rowing` on the water stays a water sport. A type can have its own 
 
 | Element | Role | Tweaks |
 |---|---|---|
-| Today hero number (inside ring) | `displayMediumEmphasized` (`heroNumber()`) | weight 600, `tnum`, tracking −0.5 |
+| Hero number (the steps on Today) | `displayLargeEmphasized` (`metricNumber()`) | weight 600, `tnum` |
 | Card hero metric | `displaySmallEmphasized` (`metricNumber()`) | weight 600, `tnum` |
 | Totals row value | `headlineMediumEmphasized` (`metricNumber()`) | weight 600, `tnum` |
 | Tile value | `headlineSmallEmphasized` (`metricNumber()`) | weight 600, `tnum` |
@@ -225,7 +227,7 @@ never for body text.
 - **Spacing:** 4, 8, 12, 16, 24, 32, 48 dp. Screen gutter 16 (24 at medium width or wider). Card padding 16.
   Card-to-card gap 12. Section gap 24. Number-to-label gap 4.
 - **Elevation:** show hierarchy with tonal surfaces and corner size, not shadows (M3 Expressive containment). Cards are `Card`
-  (filled, the neutral card of §2.1, `large`) at 0 dp. The Today hero is the same card with `extraLarge` corners; tiles inside cards use `surfaceContainer` blocks; insight messages use `secondaryContainer`
+  (filled, the neutral card of §2.1, `large`) at 0 dp. The steps card of Today has the hero tone and `extraLarge` corners; tiles inside cards use `surfaceContainer` blocks; insight messages use `secondaryContainer`
   with icons and text in `onSecondaryContainer`. No `ElevatedCard`.
   The top app bar takes `surfaceContainer` when scrolled. Sheets sit at level 1 tone.
 
@@ -234,7 +236,7 @@ never for body text.
 - Root: `MaterialExpressiveTheme(motionScheme = MotionScheme.expressive())` (stable). Components pick up
   spring specs automatically. Every hand-written animation takes its spec from `MaterialTheme.motionScheme`: no `tween(…)`, no `spring(…)`.
 - Navigation: pushed screens slide in a quarter width (`defaultSpatialSpec`) and fade (`defaultEffectsSpec`); switching tabs only fades.
-- Use the **expressive** springs (`defaultSpatialSpec`, `fastSpatialSpec`) for spatial moves: ring fill, card expand
+- Use the **expressive** springs (`defaultSpatialSpec`, `fastSpatialSpec`) for spatial moves: goal bar fill, card expand
   and the shared-element transition from row to detail. Use `defaultEffectsSpec` for color and alpha, because it does not overshoot.
 - Number count-up runs 400 ms with `animateIntAsState(fastSpatialSpec)` and **only on first load**, never on refresh.
 - When `Settings.Global.ANIMATOR_DURATION_SCALE == 0`, all values snap. Read it only through
@@ -294,7 +296,11 @@ never for body text.
 | Period pickers | Day and Week: `DatePickerDialog` (+ "Today" / "This week"); Month: `SaltboardMonthPicker` (`AlertDialog`, year row + 3×4 grid of `ToggleButton`s; the selected month is checked and morphs). No in-content stepper | stable |
 | Period swipe | `SaltboardPeriodPager` on `SaltboardHorizontalPager` (reverse, current page = latest) on Today, Week, Month and the metric details (§2.4); arrows, picker and `⟲` spring the pager there (`springToPage`); title animates with `AnimatedContent` (`fastSpatialSpec` slide + `defaultEffectsSpec` fade). The new page, and the preview during the swipe, opens at the reader's place (same first card and offset, `PagedScrollMemory`); only a tab reselect goes back to the top | stable |
 | Metric tile | `MetricTile` in a `MetricTileRow` (`core/ui/components`): neutral card, `CardHeader` with a `TopicBadge`, number, `StatusLine`s; one height, labels and numbers aligned (§4.1), one TalkBack stop, `CardTap` haptic. Used by the vitals row; elsewhere `Card` (filled) for most; tonal hero (`surfaceContainer`, `extraLarge`); `OutlinedCard` for empty/locked cards | stable |
-| Goal ring | Custom `Canvas` arc (12 dp stroke, round cap) in its `series*` color; track = series color at 24% over `surfaceContainerHighest` | custom |
+| Two tiles side by side | `MetricTilePair`: `MetricTile` or `TopicTile` (a tile with content of its own); the label stands beside the badge while every label of the pair fits there (`CompactLayout.pairForm`) | stable |
+| Goal bar | `GoalBar` (straight) and `WavyGoalBar` (`LinearWavyProgressIndicator`, still) on a track of the same hue | stable / [exp] |
+| Parts of one whole | `SaltboardStackedBar`: 2 dp gaps, each part with its colour, height and fill (plain or striped); `SegmentSwatch` in the legend | custom |
+| Curve of a day | `DayCurve`: 24 hours wide, highest and lowest value marked, a dot at the last sample, dots for the hours to come | custom |
+| Quiet row | `QuietRow`: an outlined row on the page's colour with glyph, name, value and small dated text | stable |
 | Status chips (HRV "Balanced") | `AssistChip` (non-clickable → `SuggestionChip`) with trend-color leading icon | stable |
 | Activity type filters | `FilterChip` row | stable |
 | Activity rows | `ListItem` (leading glyph, headline name, supporting date·duration·distance, trailing key metric per type, `rowMetric`) | stable |
@@ -321,8 +327,8 @@ LOGIN                               TODAY
 │   [app icon 72dp]        │        │ Thu, 3 Dec · BETA        │ subtitle (⟲ only off today)
 │   Saltboard       BETA   │display │                          │ (› disabled on today)
 │   Your Garmin data,      │        │ ╭──────────────────────╮ │
-│   beautifully.           │body    │ │  ◯ 8 412   ◯ 95  ◯ 62│ │ ElevatedCard: 3 rings
-│ ╭──────────────────────╮ │        │ │  steps    int.min  BB │ │ center ring larger
+│   beautifully.           │body    │ │ 8,412       (scene)  │ │ hero card: steps     
+│ ╭──────────────────────╮ │        │ │ of 10,000 ▬▬▬▬▬▭▭    │ │                     
 │ │ Personal API key  📋👁│ │        │ ╰──────────────────────╯ │
 │ ╰──────────────────────╯ │        │ ╭ Sleep ────────── 82 ─╮ │ score + "Good"
 │ [      Sign in         ] │        │ │ 7h 32m ▇▇▅▅▅▃▃▁ stages│ │
@@ -336,9 +342,7 @@ LOGIN                               TODAY
                                     └──────────────────────────┘
 ```
 
-The Today sketch above shows the structure only; the current Today layout is specified in `docs/ux-home.md`. Rings are
-ordered steps,
-intensity, Body Battery, in `seriesSteps` (teal, the accent), `seriesIntensity` (amber) and `seriesBattery` (blue) (section 2.1).
+The Today sketch above shows the idea only; the cards and their order are specified in `docs/ux-home.md`.
 
 ```text
 WEEK / MONTH                        ACTIVITIES
@@ -406,7 +410,7 @@ ACTIVITY DETAIL                     SETTINGS
 - *Empty day or period:* Today, Week and Month never show a full-screen message. The cards keep their frames, and
   only when the **whole** day or period has no data a hint card says why and offers one action (Open Garmin
   Connect, "Go to today" / "Go to this week" / "Go to this month", or Retry) (`docs/ux-empty-states.md` §3–5). On
-  Today it stands in for the sleep card under the hero; on Week and Month it sits at the top, under the
+  Today it stands right under the steps and in for the sleep card; on Week and Month it sits at the top, under the
   attribution. A partly empty period shows its empty days as gaps, with no hint card. The centred
   `SaltboardStateView` is only for the Activities list (empty, a filter with no match, or failed with nothing
   cached) and for an activity detail that failed with nothing cached.
@@ -417,8 +421,8 @@ ACTIVITY DETAIL                     SETTINGS
   distance, floors, active kilocalories, intensity minutes, activity count and time, period totals) shows `0` when
   Garmin answered for the day. An **unknown value** (not synced, no reading, failed, offline with no cache) shows
   `—` in the number's slot, with no unit and a reason line ("not synced", "no reading", "offline", "not loaded"); the
-  Today rings and vitals tiles, the Week/Month totals, sleep and recovery cards and the metric detail hero keep their
-  frames this way. Cards that have nothing to show at all (Highlights, More vitals, Weight, Fitness, Insights and
+  cards of Today up to the vitals, the Week/Month totals, sleep and recovery cards and the metric detail hero keep their
+  frames this way. Cards that have nothing to show at all (heart rate, blood oxygen, weight, VO2max, Insights and
   the like) are hidden. On screens `docs/ux-empty-states.md` does not cover (activity detail), a missing stat or
   chart is hidden, never a `—`.
 
@@ -434,7 +438,7 @@ functions, `CompactLayoutTest`); screens read the window width with `windowWidth
 | Navigation bar (M3E short bar and floating tab bar) | Only the selected tab shows its label, the others are icons named by their content description (M3 guidance). Labels need 72 dp per tab at 100 % font, scaled by the font: at 200 % only the selected label shows on every phone. The four tabs keep ≥ 48 dp targets at 320 dp. In the M3E short bar a label is never cut: one that does not fit its tab (at 200 % on a 360 dp phone the selected label of most languages, such as "Aujourd’hui" or "アクティビティ") shrinks with `TextAutoSize` until it fits, never below its size at 100 % font (`NavBarLabel`, `ShortNavBarLabelsRenderTest` in every shipped language, #247). |
 | Floating tab bar | Side inset 12 dp instead of 20 dp below 360 dp. |
 | Metric tile rows (`MetricTileRow`; every row that moves to the new look) | By **effective width** = window width ÷ font scale (`CompactLayout.effectiveWidthDp`, `tileForm`), one number for narrow windows and large text. From 400 dp three tiles share the row and show a chevron; from 340 dp they share it without one; below 340 dp each has its own row; below 240 dp a card also holds one item per line (the label goes under the badge). Texts in a shared row are worded to fit it: a label on one line, at most two lines under the number. A word that is still wider than its tile's share (bold text of the system) sends the tiles into rows of their own too: never a cut or a break inside a word. Heights are minimums: tiles side by side are as tall as the tallest needs. |
-| Tile grids of the other cards | `gridColumns`: two columns from 130 % font; a row of four becomes 2 × 2 on a narrow phone (Today's sleep stage legend); rows of three stay. |
+| Legends and other small entries | `EvenColumns`: as many equal columns as the widest entry allows, down to one. `BesideOrBelow`: two parts side by side while both fit, else one under the other. |
 | Chip rows | Scroll horizontally (Activities filter bar) or wrap (`FlowRow`, Share options); never squeeze. |
 | Connected button groups (History range buttons, metric switches) | `ConnectedChoiceRow`: the buttons share the row while every label fits its share whole (at most two lines, range labels one, broken only between words, `ChoiceLabelFit`); otherwise the group scrolls horizontally at the labels' natural one-line width, with the edge spring and edge haptics, and the selected choice is scrolled into view. Never an ellipsis, never a word cut in the middle. |
 | Card headers with a title and a value (History card: "History" and its date range) | `FlowRow`: the value sits at the end of the title's line while both fit, otherwise it moves under the title, which keeps the whole width and wraps only between words. Never squeezed into a mid-word break. |
@@ -636,16 +640,15 @@ of clarity. Palette: the app palette (section 7): deep blue → aqua water, whit
   List rows (Activities, Today) get a small accent at the bottom of the activity glyph (`ActivityGlyph(motif = …)`): water,
   a lane rope, hills or a road in the activity color, kept below the icon so its contrast is unchanged; strength and indoor
   cardio get none.
-- **Micro-moments:** the goal-met ring badge shows the app icon's crossed surfboards (`CrossedBoardsIcon`, a one-color 20 dp
-  glyph in a 30 dp SoftBurst, generated by `tools/generate_boards_badge.py`) instead of a check, and the ring's
-  TalkBack text says "goal met". Copy: "No activities yet. Time to catch a wave?", the 150-intensity-minutes insight ends
+- **Micro-moments:** a reached goal is said in words with a check ("Goal of 8,000 met"), without confetti. Copy: "No activities yet. Time to catch a wave?", the 150-intensity-minutes insight ends
   "Nice work." No text contains an emoji: TalkBack reads its name aloud. Errors, numbers and labels stay plain.
 - **Background art (`docs/ux-art.md` §2, §5):** `SurfScene(variant)` in `core/ui/art/SurfScene.kt` draws the island
   with a palm and two boards, the sun on the horizon and layered waves. Sky, sun, waves, foam and glint are parametric
   (`SurfSceneLayout.kt`, unit-tested); the island motif is generated into `SurfSceneData.kt`. Two modes: **full** (fixed
   palette, light dawn / dark dusk with stars) where no text overlaps it, and **tonal** (`primary` blended over `surface`,
   opaque blends so overlaps never add up; alpha ≤ 0.16 and, with dynamic colour, scaled down at runtime when the
-  strongest pixel would pass 1.3:1 light / 1.4:1 dark). Placements: Login (full, §5 of the spec), the empty-state postcard
+  strongest pixel would pass 1.3:1 light / 1.4:1 dark). Placements: Login (full, §5 of the spec), the steps card of Today (full, in its
+  end corner), the empty-state postcard
   (`SaltboardStateView(postcard = true)`: no data, filtered list, first sync; errors keep the icon), the Settings footer
   ("Made for wakesurf days", 130 dp to the bottom edge; with translucent bars it also runs behind the bars) and the end of
   the Activities list (170 dp under "That's every activity since …"; on a short list the item grows to the bottom
@@ -658,27 +661,15 @@ of clarity. Palette: the app palette (section 7): deep blue → aqua water, whit
   each variant owns its bottom inset, so padding and skeletons follow the variant. To add a variant, implement it
   there and add its branch to `Modifier.cardDecoration` (`CardWave.kt`). `CardDecorationStrategy.forActivityStats`
   gives the activity stats card the wave only for a water sport (`SportMotif.isWater`) with GPS, or that sport's band
-  (below); every other sport, and a water sport that shows the header card, keeps a plain card. The Today hero passes
-  `Wave(Hero)` directly (the app's surf mark).
-  The wave: three Stokes-like swells (`cos θ + 0.3 cos 2θ`) in a band 7.5 % of the card width on the hero (24–32 dp)
-  and 6 % on the stats card (20–26 dp), clipped to the card's shape, with a 1.5 dp foam line on the front crest;
+  (below); every other sport, and a water sport that shows the header card, keeps a plain card.
+  The wave: three Stokes-like swells (`cos θ + 0.3 cos 2θ`) in a band 6 % of the width of the stats card (20–26 dp), clipped to the card's shape, with a 1.5 dp foam line on the front crest;
   tones from `tertiaryContainer` (back) and `primaryContainer` (middle, front), each toned to a contrast target
   against the card with its hue kept (light 1.15 / 1.38 / 1.70:1; `onSurfaceVariant` stays ≥ 4.5:1 on every layer).
   **Dark mode** is its own design, night water rather than a scaled-down light wave: layers lighter than the card,
   deep blue at the back to lighter teal at the front (1.20 / 1.45 / 1.80:1, the front held to 1.4–2.2:1 in every
   tested dark scheme), and a slightly luminous foam line (front tone + `primary`, 2.2:1 against the card), never grey
   mud and never a glow. The inset keeps the last line 6 dp above the highest crest. A one-shot roll-in with `motionScheme.slowSpatialSpec()`
-  plays the first time a card appears; no loop; none with "Remove animations". One art element per screen, except
-  Today, whose Sleep card adds the night sky (below).
-- **Night sky (`docs/ux-art.md` §6.4):** the Today Sleep card's `CardDecoration.NightSky` (`CardNightSky.kt`): a
-  tonal crescent moon (26 dp) with three small four-point stars in the card's top end corner, between the header
-  text and the chevron at 100 % font and above the hero row, and a calm night swell (the row wave's two layers, 10–12
-  dp) inside the card's 16 dp bottom padding. Tonal: `primary` blended into the card as opaque colours at 0.12 (moon,
-  stars), 0.06 and 0.10 (swell), scaled down by `tonalAlphaScale` against the card with dynamic colour; ≤ 1.3:1
-  light and ≤ 1.4:1 dark, `onSurfaceVariant` ≥ 7:1 on every shape in the fallback schemes (`CardNightSkyTest`).
-  No inset, so the card keeps its size with Illustrations on or off; static (no roll-in, nothing for "Remove
-  animations" to stop); no semantics; mirrored to the start side in right to left with the rest of the card.
-  Another sleep card shows the same art by passing `CardDecoration.NightSky` to `Modifier.cardDecoration`.
+  plays the first time a card appears; no loop; none with "Remove animations". One art element per screen.
 - **List-row wave:** "for water activities, a delicate wave background on the list row (a
   full picture would wreck the layout)". `CardDecorationStrategy.forActivityRow` gives an activity row
   `Wave(CardWaveSize.Row)` for a water sport (`SportMotif.isWater`) with "Surf art" on, `None` otherwise; the
@@ -749,8 +740,7 @@ exported SVGs and the contact sheet: `design/icons/metrics/` (README).
   the surf part is only an accent (a sea line, a water level, sand ripples).
 - **Grid:** 24 × 24, live area 2..22, 2-unit strokes, round caps; drawn to read at 18–24 dp (never below 18 dp).
 - **Two variants, both tinted by `Icon(tint = …)` with theme colours:** `mono` (one colour) for M3E icon slots;
-  `duo` (the accent at 45 % alpha) where the design already uses colour: the Today rings and card headers in their
-  series colours and the metric detail hero. The accent is cut back 1 unit so the two parts never touch, and the
+  `duo` (the accent at 45 % alpha) where the design already uses colour: the metric detail hero. The accent is cut back 1 unit so the two parts never touch, and the
   meaning is carried by the main part alone, drawn at full alpha in the slot's usual tint, so the fainter accent is
   supporting detail.
 - **Decorative** next to a label (`contentDescription = null`); each glyph has a description string
@@ -786,8 +776,7 @@ exported SVGs and the contact sheet: `design/icons/metrics/` (README).
 Not shown in the app yet, planned glyphs when they arrive: hydration (coconut or a water drop), respiration (a breeze),
 floors (dune steps), training readiness/status (the target).
 
-- **Where:** Today (the three rings, Calories row, Sleep, Heart rate, Body Battery & stress, SpO2 and Weight card
-  headers, the vitals tiles in a `TopicBadge` at 18 dp, the Fitness card tiles), the metric detail hero (`duo` in `onSecondaryContainer`
+- **Where:** Today (every card, tile and row, in a `TopicBadge`), the Fitness card tiles of Week and Month, the metric detail hero (`duo` in `onSecondaryContainer`
   on a 48 dp `Cookie9Sided` in `secondaryContainer`), the activity stat tiles (18 dp `onSurfaceVariant` before the
   label, top-aligned with its first line; the sweat-loss tile uses the full-colour coconut with Surf art on;
   `docs/ux-activity-extras.md` §1.2.1) and the share image's secondary metrics (32 px in the secondary ink). Not the launcher icon, the tab bar, the
@@ -913,7 +902,7 @@ The release notes and the API dump disagree on two names; the dump wins:
    `shapes = …` overloads with `core/ui/components/ComponentShapes.kt`, so they morph on press or check.
 3. **Typography:** numbers use the `*Emphasized` roles + `tnum` (`metricNumber()`); card and bar titles may use
    `title*Emphasized`, body text never does. Units stay two steps smaller and regular weight (§2.2).
-4. **Colour and containment:** data (rings, chart series) uses the fixed `SaltboardTheme.colors.series*` tokens, never
+4. **Colour and containment:** data (chart series) uses the fixed `SaltboardTheme.colors.series*` tokens, never
    dynamic `secondary`/`tertiary`, so dark mode looks as colourful as light mode. Hierarchy comes from tonal surfaces
    and corner size, not elevation. Cards take topic colours from `SaltboardTheme.topics` within the colour budget
    (§1, §2.1).

@@ -5,8 +5,6 @@ package io.github.saltboard.feature.today
 
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.stats.TrendMath
-import java.time.DayOfWeek
-import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.Month
 
@@ -14,21 +12,26 @@ import java.time.Month
  * Local insight rules of health.md section 4, evaluated for ONE day (the day shown on Today).
  * Pure functions: no Android, no I/O. Unit-tested in TodayInsightsTest.
  *
- * Applied here: R1, R2, R3, R4, R5, R6, R7, R8, R10.
- * Not applied on Today: R9 (activity footnote, belongs to activity detail) and R11 (VO2max over
- * 90 days, a Trends rule). The 3-day cooldown per rule is not applied: Today can show any past day,
- * so the rules are evaluated statelessly for the day on screen.
+ * A rule has no card of its own: it is one line in the card it concerns ([DayInsights]). Applied
+ * here: R1, R2, R3, R4, R7, R8, R10. Not here: R5 and R6 (the intensity tile shows the minutes, the
+ * goal and "Goal met" itself), R9 (activity footnote, belongs to activity detail) and R11 (VO2max
+ * over 90 days, a Trends rule). The 3-day cooldown per rule is not applied: Today can show any past
+ * day, so the rules are evaluated statelessly for the day on screen.
  */
 
-enum class InsightSeverity { Attention, Info, Positive }
+enum class InsightRule { R1, R2, R3, R4, R7, R8, R10 }
 
-enum class InsightRule { R1, R2, R3, R4, R5, R6, R7, R8, R10 }
+/** [shortNights] is only set for R4 ("3 under 7 hours"). */
+data class Insight(val rule: InsightRule, val shortNights: Int = 0)
 
-/** [minutesToGo] is only set for R6 ("{n} intensity minutes to go"). */
-data class Insight(
-    val rule: InsightRule,
-    val severity: InsightSeverity,
-    val minutesToGo: Int? = null,
+/** At most one line per card; null = the rules of that card say nothing. */
+data class DayInsights(
+    /** In the sleep card: a short last night (R3), else several short ones (R4). */
+    val sleep: Insight? = null,
+    /** Under the resting HR, HRV and stress tiles, which it sums up (R1, R2, R10, R7). */
+    val vitals: Insight? = null,
+    /** In the card of the day's activity: heat (R8). */
+    val activity: Insight? = null,
 )
 
 /** A logged activity, reduced to what the heat rule (R8) needs. */
@@ -39,7 +42,6 @@ data class InsightActivity(val group: ActivityGroup, val startLocal: LocalDateTi
  * null = no data that day (missing is not zero).
  */
 data class InsightInput(
-    val date: LocalDate,
     /** Resting HR of the last 3 days (oldest first, the day itself last). */
     val restingHrRecent: List<Int?>,
     /** 28-day resting HR baseline (excluding the day), null when not valid. */
@@ -51,8 +53,6 @@ data class InsightInput(
     val sleepSecondsLastNight: Int?,
     /** Sleep of the last 7 nights ending on the day, seconds (nights without data omitted). */
     val sleepSecondsLast7: List<Int>,
-    /** Intensity minutes of the ISO week (Monday .. the day), null when unknown. */
-    val weekIntensityMinutes: Int?,
     /** Average stress of the last 3 days (oldest first, the day itself last). */
     val stressRecent: List<Int?>,
     val stressBaseline: Double?,
@@ -60,29 +60,30 @@ data class InsightInput(
 )
 
 object TodayInsights {
-    const val MAX_SHOWN = 2
-
     /** R3: a night under this many hours is short. */
     const val SHORT_SLEEP_HOURS = 6
 
-    /** Upper bound used for "150 is still reachable" (R6): a realistic daily maximum. */
-    private const val REACHABLE_MINUTES_PER_DAY = 90
+    /** R4: from this many short nights of the last [NIGHTS] on. */
+    private const val SHORT_NIGHTS = 3
+
+    /** R4: how many nights it looks at. */
+    const val NIGHTS = 7
 
     private val LOW_HRV_STATUSES = setOf("UNBALANCED", "LOW", "POOR")
     private val HEAT_MONTHS =
         setOf(Month.MAY, Month.JUNE, Month.JULY, Month.AUGUST, Month.SEPTEMBER)
     private val HEAT_GROUPS = setOf(ActivityGroup.Run, ActivityGroup.Walk, ActivityGroup.Bike)
 
-    /** All rules that fire, highest severity first, at most [MAX_SHOWN]. */
-    fun evaluate(input: InsightInput): List<Insight> = allFiring(input)
-        .sortedBy { severityRank(it.severity) }
-        .take(MAX_SHOWN)
-
-    /** Attention first, then positive news, then general info. */
-    private fun severityRank(s: InsightSeverity): Int = when (s) {
-        InsightSeverity.Attention -> 0
-        InsightSeverity.Positive -> 1
-        InsightSeverity.Info -> 2
+    /** The most important rule that fires for each card. */
+    fun evaluate(input: InsightInput): DayInsights {
+        val firing = allFiring(input)
+        fun first(vararg rules: InsightRule): Insight? =
+            rules.firstNotNullOfOrNull { rule -> firing.firstOrNull { it.rule == rule } }
+        return DayInsights(
+            sleep = first(InsightRule.R3, InsightRule.R4),
+            vitals = first(InsightRule.R1, InsightRule.R2, InsightRule.R10, InsightRule.R7),
+            activity = first(InsightRule.R8),
+        )
     }
 
     fun allFiring(input: InsightInput): List<Insight> = buildList {
@@ -96,13 +97,13 @@ object TodayInsights {
         val rhrUpToday = rhrToday != null && rhrBase != null && rhrToday >= rhrBase + 5
 
         // R1: RHR up and HRV low.
-        if (rhrUpToday && hrvLow) add(Insight(InsightRule.R1, InsightSeverity.Attention))
+        if (rhrUpToday && hrvLow) add(Insight(InsightRule.R1))
 
         // R2: RHR up 3 days in a row, HRV not low.
         if (!hrvLow && rhrBase != null &&
             lastNAll(input.restingHrRecent, 3) { it >= rhrBase + 5 }
         ) {
-            add(Insight(InsightRule.R2, InsightSeverity.Info))
+            add(Insight(InsightRule.R2))
         }
 
         // R3: under 6 h last night.
@@ -110,38 +111,19 @@ object TodayInsights {
         if (sleep != null && sleep > 0 &&
             sleep < SHORT_SLEEP_HOURS * 3600
         ) {
-            add(Insight(InsightRule.R3, InsightSeverity.Attention))
+            add(Insight(InsightRule.R3))
         }
 
         // R4: 3+ of the last 7 nights under 7 h.
-        val shortNights = input.sleepSecondsLast7.takeLast(7)
+        val shortNights = input.sleepSecondsLast7.takeLast(NIGHTS)
             .count { it in 1 until TrendMath.SHORT_NIGHT_SECONDS }
-        if (shortNights >= 3) {
-            add(Insight(InsightRule.R4, InsightSeverity.Info))
-        }
-
-        // R5 / R6: weekly intensity minutes.
-        val week = input.weekIntensityMinutes
-        if (week != null) {
-            if (week >= TrendMath.WHO_WEEKLY_INTENSITY_MINUTES) {
-                add(Insight(InsightRule.R5, InsightSeverity.Positive))
-            } else {
-                val dow = input.date.dayOfWeek
-                val daysLeft = DayOfWeek.SUNDAY.value - dow.value + 1 // including the day itself
-                val toGo = TrendMath.WHO_WEEKLY_INTENSITY_MINUTES - week
-                if (dow.value >= DayOfWeek.THURSDAY.value && week < 75 &&
-                    toGo <= daysLeft * REACHABLE_MINUTES_PER_DAY
-                ) {
-                    add(Insight(InsightRule.R6, InsightSeverity.Info, minutesToGo = toGo))
-                }
-            }
-        }
+        if (shortNights >= SHORT_NIGHTS) add(Insight(InsightRule.R4, shortNights))
 
         // R7: HRV balanced and RHR at or below usual for 3+ days.
         if (input.hrvStatus?.uppercase() == "BALANCED" && rhrBase != null &&
             lastNAll(input.restingHrRecent, 3) { it <= rhrBase }
         ) {
-            add(Insight(InsightRule.R7, InsightSeverity.Positive))
+            add(Insight(InsightRule.R7))
         }
 
         // R8: run / walk / ride in the hot season between 10:00 and 17:00 (water sports excluded).
@@ -150,12 +132,12 @@ object TodayInsights {
             a.group in HEAT_GROUPS && start != null && start.month in HEAT_MONTHS &&
                 start.hour in 10 until 17
         }
-        if (hot) add(Insight(InsightRule.R8, InsightSeverity.Info))
+        if (hot) add(Insight(InsightRule.R8))
 
         // R10: stress average at least 10 above usual for 3 days.
         val stressBase = input.stressBaseline
         if (stressBase != null && lastNAll(input.stressRecent, 3) { it >= stressBase + 10 }) {
-            add(Insight(InsightRule.R10, InsightSeverity.Info))
+            add(Insight(InsightRule.R10))
         }
     }
 

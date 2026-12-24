@@ -164,8 +164,11 @@ class SyntheticProfileTest {
         val samples = checkNotNull(account.heartRate(date)?.heartRateValues)
             .map { it[1].toString().toInt() }
         assertTrue(what, samples.isNotEmpty())
-        assertTrue(what, samples.max() <= checkNotNull(account.heartRate(date)?.maxHeartRate))
-        assertTrue(what, samples.max() <= checkNotNull(day.maxHeartRate))
+        // The curve reaches the lowest and the highest value that every answer names.
+        val extremes = samples.min() to samples.max()
+        val curve = account.heartRate(date)
+        assertEquals(what, extremes, curve?.minHeartRate to curve?.maxHeartRate)
+        assertEquals(what, extremes, day.minHeartRate to day.maxHeartRate)
         val asleep = checkNotNull(sleep.sleepTimeSeconds)
         assertEquals(
             what,

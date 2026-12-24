@@ -1,7 +1,7 @@
 # Garmin Sleep Coach card
 
 Platform-neutral spec.
-Related: `ux-home.md` §3 (data check), §5.3 (Home sleep card and its "Tonight" line), `ux-metric-detail.md` (Sleep
+Related: `ux-home.md` §3 (data check), §5.5 (Home sleep card and its "Tonight" line), `ux-metric-detail.md` (Sleep
 detail), `ux-empty-states.md`.
 
 ## 1. Data (verified)
@@ -56,7 +56,7 @@ synced the night); the Day card then stays hidden as before.
 - Lines without data are left out (no baseline → no delta line; no sane window → no pill; unknown keys → nothing).
   A bedtime window that is empty, reversed or longer than 6 h is treated as not sane.
 - Wording stays Garmin's: every figure says "Garmin", no "target", no advice of Saltboard's own, no warning colour
-  for "not aligned" (it states a fact; `ux-home.md` §5.3 D5).
+  for "not aligned" (it states a fact).
 - TalkBack: header is a heading; the body is one text ("Tonight. Garmin sleep need 7 hours 10 minutes. −20 minutes
   vs your baseline 7 hours 30 minutes. Garmin suggests bed 12:50–1:10 AM. …").
 - The About card keeps the general sleep-need text; the adjustment lines are on this card.
@@ -70,5 +70,5 @@ shows and the history stays (existing Day-card rule). No separate empty state: n
 
 ## 4. Home (compact)
 
-The existing evening "Tonight" line (`ux-home.md` §5.3, today from 18:00) gains the window when it is sane:
+The existing evening "Tonight" line (`ux-home.md` §5.5, today from 18:00) gains the window when it is sane:
 `Tonight: Garmin sleep need 7h 10m · bed 12:50–1:10 AM`. Nothing else is added to Home.

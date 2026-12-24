@@ -623,7 +623,7 @@ A plain 1/3 tile "523 kcal Calories", no bar, still last, when:
 
 Always **last**, after all 1/3 tiles, for every type (Run, Walk, Swim, Wakesurf, Water sport, Cycling, Generic). The final 1/3 row may stay ragged.
 
-Today shows the daily total with the same component under the rings, with `seriesCalories` for the active segment (`ux-home.md` §5.2).
+Today shows the day's total the same way on its own card (`ux-home.md` §5.4).
 
 ## 7. Wakesurf runs: session vs single run
 

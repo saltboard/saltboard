@@ -183,9 +183,8 @@ class RtlPreviewRenderTest {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
                     Text(
                         stringResource(
-                            R.string.today_sleep_need_short,
+                            R.string.today_sleep_tonight,
                             Format.duration(27_000),
-                            Format.duration(1_500),
                         ),
                         Modifier.weight(1f).padding(horizontal = 8.dp),
                     )

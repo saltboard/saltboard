@@ -15,7 +15,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * "Steps still syncing" (docs/ux-home.md section 5.7): whether today's summary already counts the
+ * "Steps still syncing" (docs/ux-home.md section 5.9): whether today's summary already counts the
  * newest activity, read from the synthetic Personal API fixtures.
  */
 class StepsSyncCheckTest {

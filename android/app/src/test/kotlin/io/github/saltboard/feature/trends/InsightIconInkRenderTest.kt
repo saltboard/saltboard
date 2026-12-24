@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package io.github.saltboard.feature.today
+package io.github.saltboard.feature.trends
 
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
@@ -17,8 +17,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
-import io.github.saltboard.feature.trends.InsightsCard as TrendsInsightsCard
-import io.github.saltboard.feature.trends.TrendInsight
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -28,8 +26,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Regression test of #303: the icon of every kind of insight message, on Today and on Week/Month,
- * is drawn in the container's own content colour (at least 4.5:1), not in a trend colour, in light
+ * Regression test of #303: the icon of an insight message on Week and Month is drawn in the container's own content colour (at least 4.5:1), not in a trend colour, in light
  * and dark.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -57,13 +54,8 @@ class InsightIconInkRenderTest {
                 ink = MaterialTheme.colorScheme.onSecondaryContainer
                 container = MaterialTheme.colorScheme.secondaryContainer
                 Column {
-                    TODAY.forEach { insight ->
-                        Box(Modifier.testTag(insight.severity.name)) {
-                            InsightsCard(listOf(insight))
-                        }
-                    }
                     Box(Modifier.testTag(TRENDS)) {
-                        TrendsInsightsCard(listOf(TrendInsight.IntensityGoalReached(160)))
+                        InsightsCard(listOf(TrendInsight.IntensityGoalReached(160)))
                     }
                 }
             }
@@ -71,10 +63,8 @@ class InsightIconInkRenderTest {
         compose.waitForIdle()
         val ratio = contrast(ink, container)
         assertTrue("$ratio:1", ratio >= 4.5)
-        for (tag in TODAY.map { it.severity.name } + TRENDS) {
-            val drawn = iconPixels(tag).count { it == ink.toArgb() }
-            assertTrue("$tag: $drawn px in the container's ink", drawn > MIN_ICON_PIXELS)
-        }
+        val drawn = iconPixels(TRENDS).count { it == ink.toArgb() }
+        assertTrue("$drawn px in the container's ink", drawn > MIN_ICON_PIXELS)
     }
 
     /** The pixels of the 20 dp icon at the start of the first message of the card [tag]. */
@@ -94,12 +84,6 @@ class InsightIconInkRenderTest {
     }
 
     private companion object {
-        /** One message of each kind. */
-        val TODAY = listOf(
-            Insight(InsightRule.R3, InsightSeverity.Attention),
-            Insight(InsightRule.R5, InsightSeverity.Positive),
-            Insight(InsightRule.R6, InsightSeverity.Info, minutesToGo = 20),
-        )
         const val TRENDS = "trends"
         const val ICON_DP = 20
 

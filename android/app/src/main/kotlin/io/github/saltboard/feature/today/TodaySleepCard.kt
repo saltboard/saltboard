@@ -3,25 +3,25 @@
 
 package io.github.saltboard.feature.today
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bedtime
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -29,222 +29,207 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
+import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.Format
-import io.github.saltboard.core.ui.art.CardDecoration
-import io.github.saltboard.core.ui.art.LocalSurfArt
 import io.github.saltboard.core.ui.art.MetricGlyph
-import io.github.saltboard.core.ui.art.cardDecoration
-import io.github.saltboard.core.ui.chart.SaltboardStackSegment
 import io.github.saltboard.core.ui.chart.SaltboardStackedBar
 import io.github.saltboard.core.ui.components.AutoSizeNumber
+import io.github.saltboard.core.ui.components.CardSkeleton
+import io.github.saltboard.core.ui.components.HeaderDetail
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.SaltboardHintCard
 import io.github.saltboard.core.ui.components.SaltboardOpenGarminConnectButton
+import io.github.saltboard.core.ui.components.StatusLine
+import io.github.saltboard.core.ui.components.TopicBadge
+import io.github.saltboard.core.ui.components.TopicBadgeLargeSize
 import io.github.saltboard.core.ui.components.TrendChevron
+import io.github.saltboard.core.ui.components.WholeWordsText
+import io.github.saltboard.core.ui.components.WideCardHeader
 import io.github.saltboard.core.ui.components.durationText
 import io.github.saltboard.core.ui.components.viewTrendClickable
+import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.spokenDuration
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.core.ui.theme.Topic
 import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.theme.tabularNumbers
+import io.github.saltboard.core.ui.windowWidthDp
+import java.time.LocalTime
 
 /**
- * Sleep card (docs/ux-home.md section 5.3): bed–wake times in the header, the duration with Garmin's sleep-need
- * line, the score on the right, the stage bar (totals, not chronology) with a 4-column legend and, on today's
- * evening, Garmin's sleep need for tonight. Taps open the Sleep detail. With Illustrations on, the
- * tonal night sky sits behind it ([sleepDecoration]); it is decorative, so TalkBack reads only
- * the card's content.
+ * The night on the purple block (docs/ux-home.md section 5.5): the time asleep, Garmin's word and
+ * score in a chip, the stages as a bar (totals, not chronology) that adds up to the time asleep, and
+ * one line of an insight rule when it says something. On today's evening Garmin's sleep need for
+ * tonight stands last; the need of the shown night is in the Sleep detail, which a tap opens.
+ *
+ * @param isToday false names an earlier night "that night".
+ * @param onOpen null = not tappable (the shape of the loading card).
  */
 @Composable
 internal fun SleepCard(
     sleep: SleepModel,
+    onOpen: ((DetailMetric) -> Unit)?,
+    modifier: Modifier = Modifier,
+    isToday: Boolean = true,
     showTonight: Boolean = false,
-    onOpen: (DetailMetric) -> Unit = {},
+    insight: Insight? = null,
 ) {
-    val colors = MaterialTheme.colorScheme
-    val qualifier = sleepQualifier(sleep.qualifier)
-    // Stage tones start from the fixed series teal, so they never go grey with a low-chroma wallpaper.
-    val base = SaltboardTheme.colors.seriesSteps
-    val stages = listOf(
-        Triple(stringResource(R.string.today_sleep_stage_deep), sleep.deepSeconds, base),
-        Triple(
-            stringResource(R.string.today_sleep_stage_light),
-            sleep.lightSeconds,
-            lerp(base, colors.surface, 0.6f),
-        ),
-        Triple(
-            stringResource(R.string.today_sleep_stage_rem),
-            sleep.remSeconds,
-            lerp(base, colors.surface, 0.35f),
-        ),
-        Triple(
-            stringResource(R.string.today_sleep_stage_awake),
-            sleep.awakeSeconds,
-            SaltboardTheme.colors.seriesBattery,
-        ),
-    ).filter { it.second > 0 }
-    val needLine = needText(sleep) { minutesText(it) }
+    val tone = SaltboardTheme.topics.of(Topic.Sleep).block
     val is24Hour = is24HourClock()
-    val tonight = if (showTonight) tonightText(sleep, is24Hour) { minutesText(it) } else null
-    val bedWake = if (sleep.bedtime != null && sleep.wake != null) {
-        stringResource(
-            R.string.today_sleep_bed_wake,
-            Format.timeOfDay(sleep.bedtime, is24Hour),
-            Format.timeOfDay(sleep.wake, is24Hour),
-        )
-    } else {
-        null
-    }
-    // Everything the card shows, with its times in words: TalkBack reads only this.
-    val description = listOfNotNull(
-        stringResource(R.string.today_sleep_card_a11y, spokenSleep(sleep.sleepSeconds)),
-        bedWake,
-        sleep.score?.let {
-            "${stringResource(R.string.today_sleep_score)} ${Format.integer(it)}"
-        } ?: stringResource(R.string.today_sleep_no_score),
-        qualifier,
-        needText(sleep) { spokenSleep(it * 60) },
-        stages.map { "${it.first} ${spokenSleep(it.second)}" }
-            .joinToString(", ").takeIf { it.isNotEmpty() },
-        if (showTonight) tonightText(sleep, is24Hour) { spokenSleep(it * 60) } else null,
-    ).joinToString(". ")
+    val stages = sleep.stages
+    val times = bedWakeText(sleep, is24Hour)
+    val verdict = verdictText(sleep, isToday)
+    val line = insight?.let { insightText(it) }
+    val spoken = spokenSentences(
+        spokenParts(stringResource(R.string.today_sleep_title), spokenMinutes(sleep.sleepMinutes)),
+        times,
+        verdict,
+        stages.map { (stage, minutes) -> "${stage.label()} ${spokenMinutes(minutes)}" }
+            .takeIf { it.isNotEmpty() }?.let { spokenList(it) },
+        line,
+        if (showTonight) tonightText(sleep, is24Hour) { spokenMinutes(it) } else null,
+    )
     SaltboardCard(
-        modifier = Modifier.viewTrendClickable(MaterialTheme.shapes.large) {
-            onOpen(DetailMetric.Sleep)
-        },
+        modifier
+            .viewTrendClickable(
+                MaterialTheme.shapes.large,
+                onOpen?.let { open -> { open(DetailMetric.Sleep) } },
+            )
+            // After the click, which it would clear: the card is read once, in words.
+            .clearAndSetSemantics { contentDescription = spoken },
+        tone = tone,
     ) {
         Column(
-            Modifier
-                .fillMaxWidth()
-                // The night sky (docs/ux-art.md §6.4): no inset, so the card keeps its size.
-                .cardDecoration(
-                    sleepDecoration(LocalSurfArt.current),
-                    MaterialTheme.shapes.large,
-                    SaltboardTheme.topics.neutral.container,
-                    SaltboardSpacing.cardPadding,
-                )
-                .padding(SaltboardSpacing.cardPadding)
-                // The click is on the card; this column hands TalkBack one text, read once.
-                .clearAndSetSemantics { contentDescription = description },
-            verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
+            Modifier.padding(horizontal = SaltboardSpacing.m, vertical = SaltboardSpacing.s),
+            verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
         ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    MetricGlyph.Sleep.duo,
-                    contentDescription = null,
-                    tint = base,
-                    modifier = Modifier.size(20.dp),
-                )
-                Spacer(Modifier.width(SaltboardSpacing.xs))
-                Text(
-                    stringResource(R.string.today_sleep_title),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                if (bedWake != null) {
-                    Spacer(Modifier.width(SaltboardSpacing.s))
-                    Text(
-                        bedWake,
-                        style = MaterialTheme.typography.labelMedium.tabularNumbers(),
-                        color = colors.onSurfaceVariant,
-                    )
-                }
-                Spacer(Modifier.weight(1f))
-                TrendChevron()
-            }
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-                Column(
-                    Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
-                ) {
-                    val durationStyle = MaterialTheme.typography.displaySmall.metricNumber()
-                    AutoSizeNumber(
-                        durationText(sleep.sleepSeconds, durationStyle),
-                        style = durationStyle,
-                    )
-                    if (needLine != null) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
-                        ) {
-                            // Met: a check in trendGood. Short: no icon, no warning colour; it states a fact (D5).
-                            if (sleep.needMet == true) {
-                                Icon(
-                                    Icons.Rounded.Check,
-                                    contentDescription = null,
-                                    tint = SaltboardTheme.colors.trendGood,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                            }
-                            Text(
-                                needLine,
-                                style = MaterialTheme.typography.labelMedium.tabularNumbers(),
-                                color = colors.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
-                Column(horizontalAlignment = Alignment.End) {
-                    if (sleep.score != null) {
-                        Text(
-                            Format.integer(sleep.score),
-                            style = MaterialTheme.typography.headlineLarge.metricNumber(),
-                        )
-                        if (qualifier != null) {
-                            Text(
-                                stringResource(R.string.today_sleep_score_qualifier, qualifier),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = colors.onSurfaceVariant,
-                            )
-                        }
-                    } else {
-                        Text(
-                            stringResource(R.string.today_sleep_no_score),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = colors.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
+            SleepHeader(sleep.sleepSeconds, times, verdict)
             if (stages.isNotEmpty()) {
-                SaltboardStackedBar(
-                    stages.map {
-                        SaltboardStackSegment(it.second.toDouble(), it.third)
-                    },
-                )
-                StageLegend(
-                    stages.map { Triple(it.first, stageDurationParts(it.second), it.third) },
-                )
+                SaltboardStackedBar(stageSegments(stages), height = 28.dp)
+                StageLegend(stages)
             }
-            if (tonight != null) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
-                ) {
-                    Icon(
-                        Icons.Rounded.Bedtime,
-                        contentDescription = null,
-                        tint = colors.onSurfaceVariant,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Text(
-                        tonight,
-                        style = MaterialTheme.typography.labelMedium.tabularNumbers(),
-                        color = colors.onSurfaceVariant,
-                    )
-                }
+            if (line != null) StatusLine(line)
+            if (showTonight) {
+                tonightText(sleep, is24Hour) { minutesText(it) }?.let { TonightLine(it) }
             }
         }
     }
 }
 
 /**
- * The Sleep card's decoration: the tonal night sky while Illustrations ("Surf art") is on, a plain
- * card otherwise (docs/ux-art.md §6.4).
+ * The badge with "Sleep 10:57 PM – 6:04 AM" beside it and the time asleep under that, so the night
+ * starts high on the first view of Today. Where the window is narrow for its text size, the time
+ * asleep stands under the header, with the whole width of the card.
  */
-internal fun sleepDecoration(surfArt: Boolean): CardDecoration =
-    if (surfArt) CardDecoration.NightSky else CardDecoration.None
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SleepHeader(sleepSeconds: Int, times: String?, verdict: String) {
+    val tone = SaltboardTheme.topics.of(Topic.Sleep).block
+    val title = stringResource(R.string.today_sleep_title)
+    if (CompactLayout.tileForm(windowWidthDp(), currentFontScale()).ownRow) {
+        WideCardHeader(
+            topic = Topic.Sleep,
+            glyph = MetricGlyph.Sleep,
+            title = title,
+            tone = tone,
+            detail = times?.let { { HeaderDetail(it) } },
+        )
+        TimeAsleep(sleepSeconds, verdict)
+        return
+    }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
+    ) {
+        TopicBadge(Topic.Sleep, MetricGlyph.Sleep, size = TopicBadgeLargeSize)
+        Column(Modifier.weight(1f)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                WholeWordsText(title, MaterialTheme.typography.titleMedium)
+                if (times != null) HeaderDetail(times)
+            }
+            TimeAsleep(sleepSeconds, verdict)
+        }
+        TrendChevron(tint = tone.secondaryContent)
+    }
+}
+
+/** The time asleep with the [verdict] at the end of its line, or under it where both do not fit. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TimeAsleep(sleepSeconds: Int, verdict: String) {
+    FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        val style = MaterialTheme.typography.headlineLarge.metricNumber()
+        AutoSizeNumber(durationText(sleepSeconds, style), style = style)
+        VerdictChip(verdict)
+    }
+}
+
+/**
+ * Garmin's word and score on the page's colour, so it reads as a label and not as a button. One line
+ * at 100 % font is a pill; a longer text takes more lines, clear of the corners ([ChipCorner]).
+ */
+@Composable
+private fun VerdictChip(text: String) {
+    WholeWordsText(
+        text,
+        MaterialTheme.typography.labelLarge.tabularNumbers(),
+        Modifier
+            .clip(SaltboardTheme.corners.shape(ChipCorner))
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(horizontal = SaltboardSpacing.s, vertical = SaltboardSpacing.xxs),
+        color = MaterialTheme.colorScheme.onSurface,
+    )
+}
+
+/** Half the height of a one-line chip. It does not grow with the chip, or it would cut the text. */
+internal val ChipCorner = 14.dp
+
+@Composable
+private fun TonightLine(text: String) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
+    ) {
+        Icon(Icons.Rounded.Bedtime, contentDescription = null, Modifier.size(16.dp))
+        StatusLine(text)
+    }
+}
+
+/** `10:57 PM – 6:04 AM`; null when Garmin sends no times. */
+@Composable
+private fun bedWakeText(sleep: SleepModel, is24Hour: Boolean): String? {
+    val bedtime = sleep.bedtime ?: return null
+    val wake = sleep.wake ?: return null
+    return stringResource(
+        R.string.today_sleep_bed_wake,
+        Format.timeOfDay(bedtime, is24Hour),
+        Format.timeOfDay(wake, is24Hour),
+    )
+}
+
+/** "Last night: Good 87", with what Garmin gives of the word and the score. */
+@Composable
+private fun verdictText(sleep: SleepModel, isToday: Boolean): String {
+    val score = sleep.score?.let { Format.integer(it) }
+        ?: return stringResource(R.string.today_sleep_no_score)
+    val word = sleepQualifier(sleep.qualifier)
+        ?: return stringResource(R.string.today_sleep_score_only, score)
+    return stringResource(
+        if (isToday) R.string.today_sleep_last_night else R.string.today_sleep_that_night,
+        word,
+        score,
+    )
+}
 
 @Composable
 private fun sleepQualifier(key: String?): String? = when (key?.uppercase()) {
@@ -255,86 +240,7 @@ private fun sleepQualifier(key: String?): String? = when (key?.uppercase()) {
     else -> null
 }
 
-/**
- * Today before noon without last night (docs/ux-home.md section 7, docs/ux-empty-states.md section
- * 4): the hint card's sleep variant, which opens Garmin Connect to sync.
- */
-@Composable
-internal fun SleepNotSyncedCard(onOpenGarminConnect: () -> Unit) {
-    SaltboardHintCard(
-        title = stringResource(R.string.hint_sleep_title),
-        body = stringResource(R.string.today_sleep_not_synced),
-        icon = Icons.Rounded.Bedtime,
-    ) { SaltboardOpenGarminConnectButton(onOpenGarminConnect) }
-}
-
-/**
- * A 56 dp sleep card for a day with other data but no night (docs/ux-empty-states.md section 4):
- * moon, "Sleep", "No sleep recorded …" and a chevron to the Sleep detail. [isToday] picks "last
- * night".
- */
-@Composable
-internal fun NoSleepCard(isToday: Boolean, onOpen: (DetailMetric) -> Unit = {}) {
-    SaltboardCard(
-        modifier = Modifier.viewTrendClickable(MaterialTheme.shapes.large) {
-            onOpen(DetailMetric.Sleep)
-        },
-    ) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = 56.dp)
-                .padding(horizontal = SaltboardSpacing.cardPadding, vertical = SaltboardSpacing.xs)
-                .semantics(mergeDescendants = true) {},
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
-        ) {
-            Icon(
-                MetricGlyph.Sleep.mono,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp),
-            )
-            Text(
-                stringResource(R.string.today_sleep_title),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Text(
-                stringResource(
-                    if (isToday) {
-                        R.string.today_sleep_none_last_night
-                    } else {
-                        R.string.today_sleep_none_night
-                    },
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f),
-            )
-            TrendChevron()
-        }
-    }
-}
-
-/**
- * Garmin's sleep need and whether the night met it, with each number of minutes written by
- * [duration] (symbols on screen, words for TalkBack); null without a need.
- */
-@Composable
-private fun needText(sleep: SleepModel, duration: @Composable (Int) -> String): String? {
-    val need = sleep.needMinutes ?: return null
-    return if (sleep.needMet == true) {
-        stringResource(R.string.today_sleep_need_met, duration(need))
-    } else {
-        stringResource(
-            R.string.today_sleep_need_short,
-            duration(need),
-            duration(sleep.needShortMinutes ?: 0),
-        )
-    }
-}
-
-/** Tonight's sleep need and bedtime window, written as [needText]; null without a need. */
+/** Tonight's sleep need and bedtime window, written by [duration]; null without a need. */
 @Composable
 private fun tonightText(
     sleep: SleepModel,
@@ -351,17 +257,90 @@ private fun tonightText(
     )
 }
 
-/** [seconds] in words for TalkBack, rounded as the card shows them ([sleepHoursMinutes]). */
+/** [minutes] in words for TalkBack: "7 hours 16 minutes". */
 @Composable
-private fun spokenSleep(seconds: Int): String {
-    val (hours, minutes) = sleepHoursMinutes(seconds)
-    return spokenDuration((hours * 60 + minutes) * 60.0)
+private fun spokenMinutes(minutes: Int): String = spokenDuration(minutes * 60.0)
+
+/** The sleep card while its parts load, in its size. */
+@Composable
+internal fun SleepSkeleton(modifier: Modifier = Modifier) {
+    CardSkeleton(
+        label = loadingText(stringResource(R.string.today_sleep_title)),
+        tone = SaltboardTheme.topics.of(Topic.Sleep).block,
+        modifier = modifier,
+        lines = 3,
+    ) {
+        SleepCard(UsualNight, onOpen = null)
+    }
 }
 
-/** Plain `7h 20m` for the visible lines. */
-private fun shortDuration(seconds: Int): String {
-    val (hours, minutes) = sleepHoursMinutes(seconds)
-    return Format.hoursMinutesText(hours, minutes)
+/** Usual values, for the size of the loading card. */
+private val UsualNight = SleepModel(
+    score = 80,
+    qualifier = "GOOD",
+    sleepSeconds = 7 * 3_600,
+    deepSeconds = 90 * 60,
+    lightSeconds = 230 * 60,
+    remSeconds = 100 * 60,
+    awakeSeconds = 20 * 60,
+    bedtime = LocalTime.of(23, 0),
+    wake = LocalTime.of(6, 20),
+)
+
+/**
+ * Today before noon without last night (docs/ux-home.md section 7, docs/ux-empty-states.md section
+ * 4): the hint card's sleep variant, which opens Garmin Connect to sync.
+ */
+@Composable
+internal fun SleepNotSyncedCard(onOpenGarminConnect: () -> Unit) {
+    SaltboardHintCard(
+        title = stringResource(R.string.hint_sleep_title),
+        body = stringResource(R.string.today_sleep_not_synced),
+        icon = Icons.Rounded.Bedtime,
+    ) { SaltboardOpenGarminConnectButton(onOpenGarminConnect) }
 }
 
-private fun minutesText(minutes: Int): String = shortDuration(minutes * 60)
+/**
+ * A low neutral card for a day with other data but no night (docs/ux-empty-states.md section 4):
+ * "Sleep", "No sleep recorded …" and a chevron to the Sleep detail. [isToday] picks "last
+ * night".
+ */
+@Composable
+internal fun NoSleepCard(isToday: Boolean, onOpen: (DetailMetric) -> Unit = {}) {
+    val quiet = SaltboardTheme.topics.neutral.secondaryContent
+    SaltboardCard(
+        modifier = Modifier.viewTrendClickable(MaterialTheme.shapes.large) {
+            onOpen(DetailMetric.Sleep)
+        },
+    ) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .padding(horizontal = SaltboardSpacing.cardPadding, vertical = SaltboardSpacing.xs)
+                .semantics(mergeDescendants = true) {},
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
+        ) {
+            TopicBadge(Topic.Sleep, MetricGlyph.Sleep, size = TopicBadgeLargeSize)
+            Column(Modifier.weight(1f)) {
+                WholeWordsText(
+                    stringResource(R.string.today_sleep_title),
+                    MaterialTheme.typography.titleMedium,
+                )
+                WholeWordsText(
+                    stringResource(
+                        if (isToday) {
+                            R.string.today_sleep_none_last_night
+                        } else {
+                            R.string.today_sleep_none_night
+                        },
+                    ),
+                    MaterialTheme.typography.bodyMedium,
+                    color = quiet,
+                )
+            }
+            TrendChevron(tint = quiet)
+        }
+    }
+}

@@ -355,7 +355,9 @@ class TodayViewModel(
         val built = partsOf(date)
         val with = joins
         if (!built.anyArrived) return
-        val model = withContext(compute) { TodayModelBuilder.build(built, clock.zone, with) }
+        val model = withContext(compute) {
+            TodayModelBuilder.build(built, clock.zone, with, clock.nowMillis())
+        }
         if (parts[date] !== built || joins !== with) return
         remember(date, model)
         val updatedAt = built.updatedAtMillis
@@ -431,7 +433,7 @@ class TodayViewModel(
 
     /**
      * Today's activities part arrived: without an activity, the newest one of any day is looked
-     * up for the "Latest activity" row (docs/ux-home.md section 5.5), beside the other parts.
+     * up for the "Latest activity" row (docs/ux-home.md section 5.2), beside the other parts.
      */
     private fun onActivities(date: LocalDate, refresh: Boolean) {
         val activities = partsOf(date).activities?.valueOrNull ?: return

@@ -104,19 +104,13 @@ class TodaySectionsTest {
     }
 
     /** A weigh-in of [day] at [hour]:00 local time (Garmin's `date` is local time as epoch ms). */
-    private fun weighIn(
-        day: LocalDate,
-        kg: Double?,
-        hour: Int = 7,
-        bodyFat: Double? = null,
-        bmi: Double? = null,
-    ) = WeightEntry(
-        calendarDate = "$day",
-        date = day.atTime(hour, 0).toInstant(ZoneOffset.UTC).toEpochMilli(),
-        weight = kg?.times(1_000),
-        bodyFat = bodyFat,
-        bmi = bmi,
-    )
+    private fun weighIn(day: LocalDate, kg: Double?, hour: Int = 7, bodyFat: Double? = null) =
+        WeightEntry(
+            calendarDate = "$day",
+            date = day.atTime(hour, 0).toInstant(ZoneOffset.UTC).toEpochMilli(),
+            weight = kg?.times(1_000),
+            bodyFat = bodyFat,
+        )
 
     private fun weightOf(entries: List<WeightEntry>, previous: WeightEntry? = null) =
         build(snapshot(weighIns = Part.Loaded(WeightHistory(entries, previous)))).weight
@@ -124,14 +118,13 @@ class TodaySectionsTest {
     @Test
     fun weightCardShowsTheLastWeighInAndDropsZeroes() {
         val weighIns = listOf(
-            weighIn(date, 81.0, hour = 6, bodyFat = 20.0, bmi = 24.0),
-            weighIn(date, 80.5, hour = 8, bodyFat = 0.0, bmi = 23.8),
+            weighIn(date, 81.0, hour = 6, bodyFat = 20.0),
+            weighIn(date, 80.5, hour = 8, bodyFat = 0.0),
             weighIn(date, null, hour = 9),
         )
         val card = weightOf(weighIns).valueOrNull!!
         assertEquals(80.5, card.kg, 1e-9)
         assertNull(card.bodyFatPercent)
-        assertEquals(23.8, card.bmi!!, 1e-9)
         assertEquals(date, card.date)
         assertFalse(card.earlier)
         // Two or more weigh-ins that day: the card names the time of the one it shows.
@@ -224,12 +217,12 @@ class TodaySectionsTest {
         val error = GarminException.Network(IOException("synthetic"))
         val model = TodayModelBuilder.unknown(date, error)
         assertEquals(date, model.date)
-        assertNull(model.hero.steps)
-        assertTrue(model.hero.intensityIsWeekly)
+        assertNull(model.steps.count)
+        assertTrue(model.intensity.isWeekly)
         assertTrue(model.vitals.failed)
         assertEquals(Section.Hidden, model.sleep)
         assertEquals(Section.Hidden, model.weight)
-        assertTrue(model.insights.isEmpty())
+        assertEquals(DayInsights(), model.insights)
         assertEquals(error, model.summaryError)
     }
 }
