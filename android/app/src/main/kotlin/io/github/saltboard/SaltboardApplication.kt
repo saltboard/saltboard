@@ -9,6 +9,7 @@ import io.github.saltboard.data.auth.AuthState
 import io.github.saltboard.data.sync.FreshDataWorker
 import io.github.saltboard.di.AppContainer
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class SaltboardApplication : Application() {
@@ -20,6 +21,8 @@ class SaltboardApplication : Application() {
         container = AppContainer(this)
         // Maps reach only OpenFreeMap, with the app's User-Agent (HttpClients.map).
         MapLibreSetup.httpClient = { container.mapHttpClient }
+        // Read beside the start of the activity, whose first frame waits for it (SaltboardRoot).
+        container.appScope.launch { container.look.first { it != null } }
         // The developer options' network log runs from the start when they are on (#224).
         container.developerOptions.start()
         // Bounded cache: leftovers, size budgets, abandoned temp files and old share images. A few

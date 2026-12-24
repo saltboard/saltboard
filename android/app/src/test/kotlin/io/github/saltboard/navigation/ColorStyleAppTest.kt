@@ -29,8 +29,10 @@ import io.github.saltboard.testing.showsLoading
 import java.nio.file.Files
 import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -113,10 +115,37 @@ class ColorStyleAppTest {
         assertTrue(pixels().none { it == card(ColorStyle.Calm, false) })
     }
 
+    /** The app's own state behind the root: read by itself, and new after each write. */
+    @Test
+    fun theLookFollowsTheStoredSettings() = runBlocking {
+        val app = QaContainer(
+            compose.activity,
+            SyntheticGarminRepository(
+                SyntheticAccount(QaDataSet.TypicalDay, QaClock.Test),
+                QaState.Loaded,
+            ),
+            Locale.US,
+            signedIn = true,
+            dir = Files.createTempDirectory("qa-prefs").toFile(),
+            clock = QaClock.Test,
+        )
+        assertEquals(ColorStyle.Calm, app.look.filterNotNull().first().colorStyle)
+        app.preferences.setColorStyle(ColorStyle.Vivid)
+        val changed =
+            withTimeout(WAIT_MILLIS) { app.look.first { it?.colorStyle != ColorStyle.Calm } }
+        assertEquals(ColorStyle.Vivid, changed?.colorStyle)
+    }
+
     /** The window before the first frame has the page colour of the default style. */
     @Test
-    fun theWindowHasThePageColourOfCalm() = assertEquals(
-        LookColors.of(ColorStyle.Calm, dark = false).scheme.background,
+    fun theWindowHasThePageColourOfCalm() = assertWindowIsThePage(dark = false)
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun theWindowHasThePageColourOfCalmInTheDark() = assertWindowIsThePage(dark = true)
+
+    private fun assertWindowIsThePage(dark: Boolean) = assertEquals(
+        LookColors.of(ColorStyle.Calm, dark).scheme.background,
         Color(compose.activity.getColor(R.color.saltboard_window_background)),
     )
 
@@ -144,6 +173,9 @@ class ColorStyleAppTest {
 
     private companion object {
         const val STEPS = 20
+
+        /** Until a write in the settings must have reached the look. */
+        const val WAIT_MILLIS = 10_000L
 
         /** 100 x 100 dp of the card free of text. */
         const val CARD_PIXELS = 10_000
