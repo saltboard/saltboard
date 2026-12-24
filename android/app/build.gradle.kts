@@ -17,8 +17,11 @@ plugins {
 // "….canary.<run>", "….dev.pr<N>.<k>"; docs/glossary.md). Without it (local builds, CI test builds) it is
 // version.txt at the repository root (maintained by release-please) plus a "dev.local" identifier, so a
 // build that is not a published APK never looks like a release and shows the DEV badge (BuildChannel.kt).
-// versionCode: VERSION_CODE from CI (the number of commits, so builds of later commits always install
-// over earlier ones), else the run number, else 1 for local builds.
+// versionCode: VERSION_CODE (the number of commits, so builds of later commits always install over earlier
+// ones). The jobs that build an APK to install set these variables and GIT_SHA, the commit (signed-apk/action.yml,
+// dev-build.yml). In every other build they stay unset and the version code is 1, the commit "local": a value
+// that differs from run to run, such as GITHUB_SHA, would change BuildConfig and with it the key of everything
+// compiled against it, so the build cache would never have a match.
 val versionFile = rootProject.file("../version.txt")
 val appVersionName: String =
     providers.environmentVariable("VERSION_NAME").orNull?.takeIf { it.isNotBlank() }
@@ -26,9 +29,7 @@ val appVersionName: String =
             if ('-' in base) "$base.dev.local" else "$base-dev.local"
         }
 val appVersionCode: Int =
-    providers.environmentVariable("VERSION_CODE").orNull?.toIntOrNull()
-        ?: providers.environmentVariable("GITHUB_RUN_NUMBER").orNull?.toIntOrNull()
-        ?: 1
+    providers.environmentVariable("VERSION_CODE").orNull?.toIntOrNull() ?: 1
 
 // Dev builds (-PprBuild=true, .github/workflows/dev-build.yml, on demand by a "/build" PR comment): an
 // APK with the applicationId suffix ".dev" and launcher label "Saltboard Dev", so it installs next to
@@ -40,7 +41,7 @@ val appVersionCode: Int =
 // (dev-build-sign.yml) signs the APK with the stable dev key, so consecutive dev builds install over
 // each other (docs/release-signing.md "Dev key").
 val prBuild: Boolean = providers.gradleProperty("prBuild").orNull?.toBoolean() ?: false
-val gitSha: String = providers.environmentVariable("GITHUB_SHA").orNull?.take(7) ?: "local"
+val gitSha: String = providers.environmentVariable("GIT_SHA").orNull?.take(7) ?: "local"
 
 // Release signing (docs/release-signing.md): the key lives only in GitHub Actions secrets. CI sets these
 // four environment variables for the release build; no key and no password is ever committed.
@@ -364,6 +365,10 @@ val qaScreenshotInputs = listOf(
     "SETS",
 )
 tasks.withType<Test>().configureEach {
+    // The tests always run: some read files that Gradle does not know as inputs (NOTICE, PRIVACY.md, privacy/,
+    // the QA workflows), so a result from the build cache, or taken as up to date, could hide a failure.
+    outputs.upToDateWhen { false }
+    outputs.doNotCacheIf("the tests read files that are not declared as inputs") { true }
     // The jars are an input: the tests depend on the sync and rerun when a jar changes.
     inputs.files(robolectricJars).withPropertyName("robolectricJars")
     systemProperty("robolectric.dependency.dir", robolectricJarDir.get().asFile.path)

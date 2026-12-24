@@ -65,6 +65,10 @@ jobs:
           # Keeps the .pom and .module files that dependency verification needs (ci.yml, #210).
           cache-cleanup: never
 
+      - name: Empty build cache (main) # as in ci.yml
+        if: github.ref == 'refs/heads/main'
+        run: rm -rf ~/.gradle/caches/build-cache-*
+
       - name: Render share images
         run: gradle --no-daemon --stacktrace :app:testDebugUnitTest --tests '*SharePreviewRenderTest*' -PsharePreviews
 

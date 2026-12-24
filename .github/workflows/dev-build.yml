@@ -100,7 +100,7 @@ jobs:
           task=assembleRelease
           [ "$VARIANT" = release ] || task=assembleDebug
           VERSION_NAME="$version" VERSION_CODE="$(git rev-list --count HEAD)" BUILD_TIME_MILLIS="$(date +%s%3N)" \
-            gradle --no-daemon "$task" -PprBuild=true
+            GIT_SHA="$GITHUB_SHA" gradle --no-daemon "$task" -PprBuild=true
           mkdir -p dist
           cp "app/build/outputs/apk/$VARIANT/app-$VARIANT-unsigned.apk" dist/app-dev-unsigned.apk
 
