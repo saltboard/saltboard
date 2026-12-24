@@ -68,6 +68,22 @@ class TopicColorsTest {
             .forEach { assertContrast(3.0, it, colors.neutral.container, "$name share $it") }
     }
 
+    /** The bars, rings and filled days of the steps of Trends, and the numbers in them. */
+    @Test
+    fun theDaysOfTheStrongCardReadOnIt() = sets.forEach { (name, colors) ->
+        val hero = colors.hero.container
+        assertContrast(3.0, colors.data.heroBar, hero, "$name bar")
+        assertContrast(4.5, colors.data.onHeroBar, colors.data.heroBar, "$name value in a bar")
+        assertContrast(4.5, hero, colors.hero.content, "$name number of a day at the goal")
+    }
+
+    @Test
+    fun textReadsOnTheTilesInsideANeutralCard() = sets.forEach { (name, colors) ->
+        val neutral = colors.neutral
+        assertContrast(7.0, neutral.content, colors.inner, "$name content")
+        assertContrast(4.5, neutral.secondaryContent, colors.inner, "$name secondary")
+    }
+
     /** The values over the curve of Body Battery can stand on its fill. */
     @Test
     fun textReadsOnTheFillOfTheCurve() = sets.forEach { (name, colors) ->
