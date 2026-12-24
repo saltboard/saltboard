@@ -177,7 +177,8 @@ private fun NewestActivity(
         modifier
             .clip(MaterialTheme.shapes.large)
             .then(click)
-            .padding(SaltboardSpacing.s)
+            .padding(vertical = SaltboardSpacing.s)
+            .padding(start = SaltboardSpacing.s, end = SaltboardSpacing.xs)
             // After the click, which it would clear: the activity is read once, in words.
             .clearAndSetSemantics { contentDescription = spoken },
         glyph = {
@@ -222,25 +223,31 @@ private object ActivityTextPolicy : MeasurePolicy {
         val title = measurables[0]
         val facts = measurables[1]
         val value = measurables.drop(2)
-        val wanted = value.maxOfOrNull { it.maxIntrinsicWidth(Constraints.Infinity) } ?: 0
+        // The name of the value may wrap between its words, its number stays whole.
+        val number = value.firstOrNull()?.maxIntrinsicWidth(Constraints.Infinity) ?: 0
+        val word = value.lastOrNull()?.minIntrinsicWidth(Constraints.Infinity) ?: 0
+        val name = value.lastOrNull()?.maxIntrinsicWidth(Constraints.Infinity) ?: 0
         val factsWidth = facts.maxIntrinsicWidth(Constraints.Infinity)
         val titleWidth = title.maxIntrinsicWidth(Constraints.Infinity)
         // A parent that asks for the height without a width gets everything on whole lines.
         val width = if (constraints.hasBoundedWidth) {
             constraints.maxWidth
         } else {
-            maxOf(titleWidth, factsWidth) + gap + wanted
+            maxOf(titleWidth, factsWidth) + gap + maxOf(number, name)
         }
-        val rest = if (value.isEmpty()) width else width - gap - wanted
         val needed = maxOf(
             facts.minIntrinsicWidth(Constraints.Infinity),
             minOf(factsWidth, (width * FACTS_SHARE).toInt()),
         )
+        val valueWidth = maxOf(number, minOf(name, width - gap - needed), word)
+        val rest = if (value.isEmpty()) width else width - gap - valueWidth
         val beside = needed <= rest
         val over = beside && titleWidth > rest
         val first = title.measure(Constraints(maxWidth = if (over || !beside) width else rest))
         val second = facts.measure(Constraints(maxWidth = if (beside) rest else width))
-        val shown = value.map { it.measure(Constraints(maxWidth = width)) }
+        val shown = value.map {
+            it.measure(Constraints(maxWidth = if (beside) valueWidth else width))
+        }
         return if (beside) {
             placeBeside(width, first, second, shown, over)
         } else {
@@ -295,7 +302,7 @@ private object ActivityTextPolicy : MeasurePolicy {
 }
 
 /** The part of the width that the facts keep beside the key value. */
-private const val FACTS_SHARE = 0.45f
+private const val FACTS_SHARE = 0.4f
 
 /** The glyph beside the text; above it with very large text, which then has the whole width. */
 @Composable
@@ -313,7 +320,7 @@ private fun GlyphAndText(
         Row(
             modifier,
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
+            horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
         ) {
             glyph()
             text()

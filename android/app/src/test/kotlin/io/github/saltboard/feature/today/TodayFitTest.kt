@@ -8,6 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.asAndroidPath
@@ -19,7 +20,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.toSize
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.theme.SaltboardCorners
@@ -107,12 +107,18 @@ abstract class TodayFitTest(private val language: String) {
                 useUnmergedTree = true,
             ).fetchSemanticsNodes().single()
             val text = chip.textLayout()
-            val left = (chip.size.width - text.size.width) / 2f
-            val top = (chip.size.height - text.size.height) / 2f
-            val area = Region(0, 0, chip.size.width, chip.size.height)
+            // The node is the text alone; its layout has the padding and the shape around it.
+            val (width, height) = chip.layoutInfo.width to chip.layoutInfo.height
+            val left = (width - text.size.width) / 2f
+            val top = (height - text.size.height) / 2f
+            val area = Region(0, 0, width, height)
             listOf(SaltboardCorners.Circular, SaltboardCorners.Smooth).flatMap { corners ->
                 val outline = corners.shape(corner)
-                    .createOutline(chip.size.toSize(), LayoutDirection.Ltr, compose.density)
+                    .createOutline(
+                        Size(width.toFloat(), height.toFloat()),
+                        LayoutDirection.Ltr,
+                        compose.density,
+                    )
                 val shape = Path().apply { addOutline(outline) }
                 val inside = Region().apply { setPath(shape.asAndroidPath(), area) }
                 (0 until text.lineCount).filterNot { line ->

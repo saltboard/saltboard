@@ -6,6 +6,7 @@ package io.github.saltboard.feature.today
 import androidx.compose.runtime.Composable
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.testing.WindowSize
+import java.time.LocalDateTime
 import java.time.LocalTime
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -30,10 +31,18 @@ class TodayUpperCardsFitTest(language: String) : TodayFitTest(language) {
     @Test
     fun theStepsAndTheActivityAreWhole() {
         assertWhole(stepsAndActivity, stepsLoading)
-        // One row on the most common narrow phone too, with one more line for a long title or time.
+        // One row on the most common narrow phone too, where the time and the duration may take a
+        // line each, and with the longest names and numbers the title two.
         val narrow = WindowSize(360, 1f)
-        assertLow(narrow, 112, "swim", "run", "session")
+        assertLow(narrow, 116, "usual swim", "usual run", "usual surf")
+        assertLow(narrow, 136, "swim", "surf alone")
     }
+
+    private fun usual(type: String, group: ActivityGroup) = TodaySamples.activity(type, group).copy(
+        start = LocalDateTime.of(2026, 11, 29, 7, 30),
+        durationSeconds = 4_292.0,
+        distanceMeters = 1_500.0,
+    )
 
     private val stepsAndActivity = mapOf<String, @Composable () -> Unit>(
         "goal met" to { StepsCard(TodaySamples.steps, onOpen = {}) },
@@ -49,11 +58,18 @@ class TodayUpperCardsFitTest(language: String) : TodayFitTest(language) {
             ActivityCard(listOf(surf, swim, surf), actions, insight = insight)
         },
         "swim" to { ActivityCard(listOf(swim), actions) },
-        "run" to {
-            val run = TodaySamples.activity("running", ActivityGroup.Run)
+        "surf alone" to { ActivityCard(listOf(surf), actions) },
+        "usual swim" to {
+            ActivityCard(listOf(usual("lap_swimming", ActivityGroup.Swim)), actions)
+        },
+        "usual run" to {
+            val run = usual("running", ActivityGroup.Run)
             ActivityCard(listOf(run.copy(averageSpeedMps = 2.8)), actions)
         },
-        "session" to { ActivityCard(listOf(surf), actions) },
+        "usual surf" to {
+            val session = usual("wakesurfing", ActivityGroup.WaterSports)
+            ActivityCard(listOf(session.copy(maxSpeedMps = 6.2)), actions)
+        },
         "joined" to { ActivityCard(listOf(surf.copy(parts = 3), swim), actions) },
         "latest" to { ActivityCard(listOf(swim), actions, latest = true) },
         "steps" to { StepsCard(StepsModel(8_000, 10_000, 6_000.0), onOpen = {}) },
