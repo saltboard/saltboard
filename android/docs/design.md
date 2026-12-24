@@ -890,7 +890,7 @@ The release notes and the API dump disagree on two names; the dump wins:
   `LinearWavyProgressIndicator`, `CircularWavyProgressIndicator`, the `ListItem(onClick, …) { content }` overloads,
   `SegmentedListItem`, `ListItemDefaults.segmentedShapes(index, count)`, `HorizontalCenteredHeroCarousel`,
   `Shapes.largeIncreased`/`extraLargeIncreased`/`extraExtraLarge`, the `Typography.*Emphasized` roles, the
-  `Typography(fontFamily = …)` constructor, `NavigationSuiteScaffold(navigationItems = { NavigationSuiteItem(…) }, …)`,
+  `Typography(fontFamily = …)` constructor, `NavigationSuite(type) { NavigationSuiteItem(…) }`,
   `NavigationSuiteType.ShortNavigationBarCompact`/`ShortNavigationBarMedium`/`WideNavigationRailCollapsed`/
   `WideNavigationRailExpanded`, `DropdownMenuPopup`, `DropdownMenuGroup`, `MenuDefaults.groupShape`/`itemShape`.
   Shared transitions (`SharedTransitionLayout`, `sharedBounds`, `rememberSharedContentState`) are stable in Compose

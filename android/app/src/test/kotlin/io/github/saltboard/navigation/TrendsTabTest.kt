@@ -4,6 +4,7 @@
 package io.github.saltboard.navigation
 
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -33,13 +34,15 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
  * The Trends tab in the whole app: its two lengths are one page that changes in place, so TalkBack
  * keeps its focus on the button that was tapped; the length is kept over a tab change and for the
- * next start; and the tab names of a build with a tab for each length open Trends with it.
+ * next start; the length and the shown period survive a rotation and the end of the process; and
+ * the tab names of a build with a tab for each length open Trends with it.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -115,6 +118,47 @@ class TrendsTabTest {
     }
 
     @Test
+    fun aRotationKeepsTheMonth() = keepsAnOlderMonth { app ->
+        RuntimeEnvironment.setQualifiers("+w891dp-h411dp-land")
+        recreate(app)
+    }
+
+    /** The system ended the process in Recents: only the saved state is left, no ViewModel. */
+    @Test
+    fun theEndOfTheProcessKeepsTheMonth() = keepsAnOlderMonth { app ->
+        compose.runOnUiThread { compose.activity.viewModelStore.clear() }
+        recreate(app)
+    }
+
+    private fun keepsAnOlderMonth(restart: (SyntheticApp) -> Unit) {
+        val app = open { applySettings(QaStart(TrendsPeriod.Week)) }
+        waitFor(R.string.period_this_week)
+        length(R.string.trends_length_month).performClick()
+        waitFor(R.string.period_this_month)
+        repeat(2) {
+            previous().performClick()
+            compose.settle(SETTLE_STEPS)
+        }
+        waitForCards()
+        val month = previousPeriod()
+        restart(app)
+        val restored = hasClickAction() and hasContentDescription(month)
+        compose.settleUntil(SETTLE_STEPS, "the month after \"$month\"") {
+            compose.onAllNodes(restored).fetchSemanticsNodes().isNotEmpty()
+        }
+        waitForCards()
+        length(R.string.trends_length_month).assertIsSelected()
+        tab(R.string.nav_trends).assertIsSelected()
+        assertEquals("another month", month, previousPeriod())
+    }
+
+    /** The system makes the activity again and gives it the state it saved. */
+    private fun recreate(app: SyntheticApp) {
+        compose.activityRule.scenario.recreate()
+        show(app)
+    }
+
+    @Test
     fun theOldMonthTabOpensTrendsWithTheMonth() = opensFrom("Month", R.string.period_this_month)
 
     @Test
@@ -141,8 +185,13 @@ class TrendsTabTest {
         val app = SyntheticApp(compose.activity)
         app.prepare()
         compose.mainClock.autoAdvance = false
-        compose.setContent { SaltboardRoot(app.container) }
+        show(app)
         return app
+    }
+
+    /** As `MainActivity` does, so it can be done again after a recreation. */
+    private fun show(app: SyntheticApp) = compose.runOnUiThread {
+        compose.activity.setContent { SaltboardRoot(app.container) }
     }
 
     /** Waits for the screen with [title] in its bar and all its cards. */

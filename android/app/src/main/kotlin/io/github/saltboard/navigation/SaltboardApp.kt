@@ -100,8 +100,8 @@ fun SaltboardApp(container: AppContainer, launchRoute: Any? = null) {
     val currentTopLevel = backStackEntry?.destination?.topLevel()
     StoreTabEffect(container.preferences, currentTopLevel, trendsLength.value)
     // The tab the bar marks: on a pushed screen the one it was pushed on, for the bar that leaves
-    // and returns.
-    var tabBelow by remember { mutableStateOf(startTab.takeIf { signedIn }) }
+    // and returns; also after a rotation on that screen.
+    var tabBelow by rememberSaveable { mutableStateOf(startTab.takeIf { signedIn }) }
     SideEffect { if (currentTopLevel != null) tabBelow = currentTopLevel }
     val barTab = currentTopLevel ?: tabBelow
     val barShown = backStackEntry?.let { currentTopLevel != null }

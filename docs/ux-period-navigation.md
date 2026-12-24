@@ -105,6 +105,7 @@ The app opens the tab that was open last, always at the current period, and keep
 | **First launch, unknown tab** (a tab renamed or removed in a later build) | Today. | Safe default. |
 | **The tab of a build with a tab for weeks and one for months** (stored as `Week` or `Month`) | Trends with that length. | The names are the lengths' names, so one tolerant read is enough: the first start stores `Trends` and the length. |
 | **Recreation** (rotation, language change, process death while in Recents) | The system restores the back stack exactly; the launch rule is not asked. | Android norm: process death must be invisible. The period lives in each ViewModel, so even then Today shows today. |
+| **A saved state of another build** (an update while the app is in Recents) | A cold start: the state is dropped (`SavedByBuild`). | Android normally drops it itself. Where it does not, a back stack with a screen that no longer exists would crash the app. |
 | **Explicit request** (a future widget, notification, shortcut or deep link) | Wins over the stored tab. | The user asked for that screen. None exist yet; the policy takes the request as an input. |
 | **Back stack root** | The tab the app opened on. Back from another tab returns to it; Back on it leaves the app. After a sign-in: Today. | The tab you launch into acts as home for that session; no hidden Today underneath (it would load data for nothing). |
 | **Sign-out** | Forgets the tab, the length of Trends and the filter. | The filter names the user's own sports; the next account starts clean on Today. |
