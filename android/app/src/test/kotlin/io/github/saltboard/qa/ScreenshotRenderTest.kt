@@ -27,6 +27,7 @@ import io.github.saltboard.navigation.ActivityDetailRoute
 import io.github.saltboard.navigation.DayRoute
 import io.github.saltboard.navigation.DeveloperOptionsRoute
 import io.github.saltboard.navigation.FilteredActivitiesRoute
+import io.github.saltboard.navigation.JoinedRoute
 import io.github.saltboard.navigation.LanguageRoute
 import io.github.saltboard.navigation.LicenseTextRoute
 import io.github.saltboard.navigation.LicensesRoute
@@ -41,8 +42,6 @@ import java.io.File
 import java.nio.file.Files
 import java.time.DayOfWeek
 import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale
 import java.util.concurrent.TimeUnit
@@ -95,10 +94,10 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
         val case = checkNotNull(case)
         val request = case.request
         val locale = QaRequest.systemLocale(case.language)
+        val clock = QaClock.ofToday()
         val account = SyntheticAccount(
             request.dataSet,
-            LocalDateTime.now(),
-            ZoneId.systemDefault(),
+            clock,
             seed = request.seed,
             values = request.values,
         )
@@ -108,6 +107,7 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
             locale,
             signedIn = request.screen.kind != QaScreen.Kind.Login,
             dir = Files.createTempDirectory("qa-prefs").toFile(),
+            clock = clock,
             share = case.share,
         )
         runBlocking { container.applySettings(request.appSettings, startTab(request.screen)) }
@@ -132,14 +132,14 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
         }
     }
 
-    /** `share_parts` on the Share screen: the newest sessions of the data set, joined before. */
+    /** `share_parts` on a screen of the app: the newest sessions of the data set, joined before. */
     private fun joinSessions(
         share: QaShare,
         request: QaRequest,
         account: SyntheticAccount,
         container: QaContainer,
     ) {
-        if (request.screen.kind != QaScreen.Kind.ShareScreen || share.parts == 1) return
+        if (request.screen.kind == QaScreen.Kind.ShareImage || share.parts == 1) return
         val ids = account.activities.take(share.parts).map { it.id }.reversed()
         runBlocking { container.outings.edit { it.join(ids) } }
     }
@@ -339,6 +339,7 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
             QaScreen.Kind.Activities,
             QaScreen.Kind.ActivityDetail,
             QaScreen.Kind.ActivityDetailLap,
+            QaScreen.Kind.JoinedSession,
             QaScreen.Kind.ShareScreen,
             -> TopLevelDestination.Activities
 
@@ -350,6 +351,8 @@ class ScreenshotRenderTest(private val index: Int, private val name: String) {
             // With a lap, the render then steps to it (QaLapSelector).
             QaScreen.Kind.ActivityDetail, QaScreen.Kind.ActivityDetailLap ->
                 ActivityDetailRoute(newestActivity(account))
+
+            QaScreen.Kind.JoinedSession -> JoinedRoute(newestActivity(account))
 
             QaScreen.Kind.ShareScreen -> ShareRoute(newestActivity(account))
 

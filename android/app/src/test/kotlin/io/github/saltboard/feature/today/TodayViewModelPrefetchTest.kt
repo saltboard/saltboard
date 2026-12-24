@@ -15,6 +15,7 @@ import io.github.saltboard.data.repository.PrefetchFocus
 import io.github.saltboard.data.repository.PrefetchItem
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
+import io.github.saltboard.testing.FakeOutings
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -61,6 +62,7 @@ class TodayViewModelPrefetchTest {
         prefetched: Flow<PrefetchItem> = emptyFlow(),
     ) = TodayViewModel(
         repo,
+        FakeOutings(),
         initialDate = day,
         clock = FakeClock({ today }),
         prefetched = prefetched,
@@ -165,6 +167,7 @@ class TodayViewModelPrefetchTest {
     private fun TestScope.viewModel(repo: FakeGarminRepository, prefetcher: Prefetcher) =
         TodayViewModel(
             repo,
+            FakeOutings(),
             initialDate = day,
             clock = FakeClock({ today }),
             prefetcher = prefetcher,
@@ -242,6 +245,7 @@ class TodayViewModelPrefetchTest {
         )
         val vm = TodayViewModel(
             repo,
+            FakeOutings(),
             initialDate = day,
             clock = FakeClock({ today }),
             prefetcher = prefetcher,

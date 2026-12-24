@@ -26,11 +26,11 @@ import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.core.ui.art.CardDecoration
+import io.github.saltboard.core.ui.components.ChoiceLabelFit
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.data.fit.FitRuns
-import io.github.saltboard.feature.metricdetail.ChoiceLabelFit
 import io.github.saltboard.navigation.ShortNavBarLabelsRenderTest
 import io.github.saltboard.qa.QaRequest
 import io.github.saltboard.testing.FakeAppLanguage

@@ -25,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -37,6 +36,10 @@ import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.activityTypeLabel
 import io.github.saltboard.core.ui.art.MetricGlyph
+import io.github.saltboard.core.ui.session.glyph
+import io.github.saltboard.core.ui.session.metricLabel
+import io.github.saltboard.core.ui.session.metricUnit
+import io.github.saltboard.core.ui.session.sessionTitle
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 
 /** The sizes (px) of the text panel: the post, the story, and the story with room to spare. */
@@ -224,43 +227,8 @@ private fun OverlineText(
 @Composable
 internal fun shareTitle(content: ShareContent, showName: Boolean): String {
     val title = content.name?.takeIf { showName } ?: activityTypeLabel(content.typeKey)
-    val parts = content.parts.size
-    if (parts == 0) return title
-    return pluralStringResource(R.plurals.share_title_parts, parts, title, Format.integer(parts))
+    return sessionTitle(title, content.parts.size)
 }
-
-/** The unit after a number: the symbol, or a word for counts ("waves"). */
-@Composable
-fun metricUnit(metric: ShareMetric): String = when (metric.kind) {
-    ShareMetricKind.Waves -> pluralStringResource(
-        R.plurals.share_unit_waves,
-        metric.count,
-        metric.count,
-    )
-
-    else -> metric.unit
-}
-
-@Composable
-fun metricLabel(kind: ShareMetricKind): String = stringResource(
-    when (kind) {
-        ShareMetricKind.Distance -> R.string.act_stat_distance
-        ShareMetricKind.Duration -> R.string.share_metric_time
-        ShareMetricKind.AvgPace -> R.string.act_stat_avg_pace
-        ShareMetricKind.AvgSpeed -> R.string.act_stat_avg_speed
-        ShareMetricKind.AvgHr -> R.string.act_stat_avg_hr
-        ShareMetricKind.MaxHr -> R.string.act_stat_max_hr
-        ShareMetricKind.ElevGain -> R.string.act_stat_elevation_gain
-        ShareMetricKind.Calories -> R.string.act_stat_calories
-        ShareMetricKind.Pace100 -> R.string.share_metric_pace_100
-        ShareMetricKind.Pace500 -> R.string.act_stat_avg_split
-        ShareMetricKind.Intervals -> R.string.act_intervals_title
-        ShareMetricKind.Waves -> R.string.share_metric_waves
-        ShareMetricKind.LongestWave -> R.string.share_metric_longest_wave
-        ShareMetricKind.MaxSpeed -> R.string.act_stat_max_speed
-        ShareMetricKind.OnTheWater -> R.string.share_metric_on_the_water
-    },
-)
 
 /**
  * Frosted pill: the app icon, "Saltboard" and "Data from Garmin [model]" (attribution rule,

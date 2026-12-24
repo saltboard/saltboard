@@ -10,6 +10,7 @@ import io.github.saltboard.core.metric.CompositionMetric
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.HistoryChart
+import io.github.saltboard.core.ui.components.ConnectedChoiceRow
 import java.time.LocalDate
 
 /*

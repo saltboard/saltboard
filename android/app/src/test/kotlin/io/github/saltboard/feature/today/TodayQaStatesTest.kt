@@ -3,11 +3,13 @@
 
 package io.github.saltboard.feature.today
 
+import io.github.saltboard.data.model.Outings
 import io.github.saltboard.qa.QaDataSet
 import io.github.saltboard.qa.QaState
 import io.github.saltboard.qa.SyntheticAccount
 import io.github.saltboard.qa.SyntheticGarminRepository
 import io.github.saltboard.testing.FakeClock
+import io.github.saltboard.testing.FakeOutings
 import io.github.saltboard.testing.HeldDispatcher
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -49,8 +51,10 @@ class TodayQaStatesTest {
         set: QaDataSet = QaDataSet.TypicalDay,
         compute: CoroutineDispatcher = dispatcher,
         showWeight: Flow<Boolean> = flowOf(true),
+        outings: FakeOutings = FakeOutings(),
     ) = TodayViewModel(
         SyntheticGarminRepository(SyntheticAccount(set, now, ZoneId.of("UTC")), state),
+        outings,
         clock = FakeClock({ today }),
         compute = compute,
         showWeight = showWeight,
@@ -81,6 +85,28 @@ class TodayQaStatesTest {
         showWeight.value = true
         runCurrent()
         assertEquals("the build with the weigh-in waits too", 2, builds.waiting)
+        assertNull(vm.state.value.content.data)
+        while (builds.waiting > 0) {
+            builds.runAll()
+            runCurrent()
+        }
+        assertNotNull(vm.state.value.content.data)
+        assertTrue(vm.state.value.content.isRefreshing)
+    }
+
+    /**
+     * The joined sessions are read while the day's first model is still being built: the model
+     * with them replaces it, and still says that the refresh runs.
+     */
+    @Test
+    fun joinsReadDuringTheFirstBuildKeepTheRefreshBar() = runTest(dispatcher) {
+        val builds = HeldDispatcher()
+        val outings = FakeOutings()
+        val vm = viewModel(QaState.ColdStart, compute = builds, outings = outings)
+        runCurrent()
+        assertTrue("the first build waits", builds.waiting > 0)
+        outings.stored = Outings().join(listOf(1, 2))
+        runCurrent()
         assertNull(vm.state.value.content.data)
         while (builds.waiting > 0) {
             builds.runAll()

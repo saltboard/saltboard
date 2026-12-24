@@ -4,6 +4,10 @@
 package io.github.saltboard.feature.share
 
 import androidx.compose.ui.geometry.Offset
+import io.github.saltboard.core.ui.map.spreadNumbers
+import io.github.saltboard.core.ui.session.SessionMetric
+import io.github.saltboard.core.ui.session.SessionMetricKind
+import io.github.saltboard.core.ui.session.waveCount
 import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.fit.FitDevice
@@ -18,7 +22,11 @@ import io.github.saltboard.data.model.ActivityType
 import io.github.saltboard.data.model.FitFileResult
 import io.github.saltboard.data.model.GeoPoint
 import io.github.saltboard.data.model.GeoPolyline
+import io.github.saltboard.data.repository.JoinedSession
 import io.github.saltboard.data.repository.Part
+import io.github.saltboard.data.repository.PartState
+import io.github.saltboard.data.repository.SessionLoad
+import io.github.saltboard.data.repository.isComplete
 import java.io.IOException
 import java.util.Locale
 import org.junit.After
@@ -97,16 +105,16 @@ class ShareJoinedTest {
 
     private fun content(vararg loads: SessionLoad) = joinedShareContent(loads.map(::JoinedSession))
 
-    private fun ShareContent.number(kind: ShareMetricKind) =
+    private fun ShareContent.number(kind: SessionMetricKind) =
         (listOfNotNull(hero) + metrics).first { it.kind == kind }.number
 
     @Test
     fun theTotalsLeadAndThePartsAddUpToThem() {
         val c = content(first, second)
-        assertEquals(ShareMetric(ShareMetricKind.Waves, "17", count = 17), c.hero)
-        assertEquals("42:17", c.number(ShareMetricKind.OnTheWater))
-        assertEquals("410", c.number(ShareMetricKind.LongestWave))
-        assertEquals("22.3", c.number(ShareMetricKind.MaxSpeed))
+        assertEquals(SessionMetric(SessionMetricKind.Waves, "17", count = 17), c.hero)
+        assertEquals("42:17", c.number(SessionMetricKind.OnTheWater))
+        assertEquals("410", c.number(SessionMetricKind.LongestWave))
+        assertEquals("22.3", c.number(SessionMetricKind.MaxSpeed))
         assertEquals(
             listOf(listOf("9", "22:05"), listOf("8", "20:12")),
             c.parts.map { part -> part.metrics.map { it.number } },
@@ -123,8 +131,8 @@ class ShareJoinedTest {
             SessionLoad.Ready(activity(it, type = "running"), null, null)
         }
         val c = content(*runs.toTypedArray())
-        assertEquals(ShareMetric(ShareMetricKind.Distance, "12.00", "km"), c.hero)
-        assertEquals("1:20:00", c.number(ShareMetricKind.Duration))
+        assertEquals(SessionMetric(SessionMetricKind.Distance, "12.00", "km"), c.hero)
+        assertEquals("1:20:00", c.number(SessionMetricKind.Duration))
         assertEquals(listOf("6.00", "40:00"), c.parts.first().metrics.map { it.number })
         assertFalse(c.hasTrack)
     }
@@ -141,9 +149,9 @@ class ShareJoinedTest {
             )
         }
         val yards = content(swim("08:00", LengthUnit.Yards), swim("09:06", LengthUnit.Yards))
-        assertEquals(ShareMetric(ShareMetricKind.Distance, "3,000", "yd"), yards.hero)
+        assertEquals(SessionMetric(SessionMetricKind.Distance, "3,000", "yd"), yards.hero)
         val mixed = content(swim("08:00", LengthUnit.Yards), swim("09:06", LengthUnit.Meters))
-        assertEquals(ShareMetric(ShareMetricKind.Distance, "2,743", "m"), mixed.hero)
+        assertEquals(SessionMetric(SessionMetricKind.Distance, "2,743", "m"), mixed.hero)
         assertEquals(listOf("yd", "m"), mixed.parts.map { it.metrics.first().unit })
     }
 
@@ -201,12 +209,12 @@ class ShareJoinedTest {
         )
         val noFile = second.copy(fit = null, complete = false)
         listOf(
-            JoinedSession(SessionLoad.Loading, listed) to SharePartState.Loading,
-            JoinedSession(SessionLoad.Missing, listed) to SharePartState.Missing,
-            JoinedSession(noFile) to SharePartState.Missing,
+            JoinedSession(SessionLoad.Loading, listed) to PartState.Loading,
+            JoinedSession(SessionLoad.Missing, listed) to PartState.Missing,
+            JoinedSession(noFile) to PartState.Missing,
         ).forEach { (session, state) ->
             val c = joinedShareContent(listOf(JoinedSession(first), session))
-            assertEquals(listOf(SharePartState.Ready, state), c.parts.map { it.state })
+            assertEquals(listOf(PartState.Ready, state), c.parts.map { it.state })
             val numbers = (listOfNotNull(c.hero) + c.metrics).map { it.number }
             assertEquals(setOf("–"), numbers.toSet())
             assertEquals(listOf("9", "22:05"), c.parts[0].metrics.map { it.number })
@@ -220,7 +228,7 @@ class ShareJoinedTest {
         val none = second.copy(fit = ActivityRuns())
         val c = content(first, none)
         assertEquals("9", c.hero?.number)
-        assertEquals("18.0", c.number(ShareMetricKind.MaxSpeed))
+        assertEquals("18.0", c.number(SessionMetricKind.MaxSpeed))
         assertEquals(listOf(waveCount(0)), c.parts[1].metrics)
     }
 
@@ -245,7 +253,7 @@ class ShareJoinedTest {
     @Test
     fun theStripIsTrueToScaleWithinItsLimits() {
         fun part(seconds: Double?, pause: Double? = null) =
-            SharePart(SharePartState.Ready, seconds = seconds, breakSeconds = pause)
+            SharePart(PartState.Ready, seconds = seconds, breakSeconds = pause)
         assertEquals(
             listOf(1f, 0.5f, 0.75f),
             shareStrip(listOf(part(2_000.0, 1_000.0), part(1_500.0))),
@@ -263,13 +271,13 @@ class ShareJoinedTest {
     @Test
     fun numbersAtTheSameSpotMoveAside() {
         val spot = Offset(100f, 50f)
-        val placed = spreadNumbers(listOf(spot, spot, Offset(300f, 50f)), width = 900f)
+        val placed = spreadNumbers(listOf(spot, spot, Offset(300f, 50f)), 900f, step = 52f)
         assertEquals(spot, placed[0])
         assertEquals(Offset(152f, 50f), placed[1])
         assertEquals(Offset(300f, 50f), placed[2])
         // At the edge of the map there is room only on the other side.
         val edge = Offset(880f, 50f)
-        val atEdge = spreadNumbers(listOf(edge, edge), width = 900f)
+        val atEdge = spreadNumbers(listOf(edge, edge), 900f, step = 52f)
         assertTrue(atEdge[1].x < edge.x)
         assertTrue((atEdge[0] - atEdge[1]).getDistance() >= 52f)
     }

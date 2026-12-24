@@ -56,7 +56,9 @@ io.github.saltboard
 │       ├── components/                  SaltboardMainTopBar, SaltboardTopAppBar, DataSourceLine, SaltboardStateView, SaltboardCard, numbers
 │       ├── translucent/                 experimental translucent bars look: backdrop blur, SaltboardScreenContent, policies (translucent-bars.md)
 │       ├── chart/SaltboardCharts               SaltboardLineChart, SaltboardColumnChart, SaltboardRangeBars, SaltboardStackedBar (Compose Canvas)
-│       ├── map/TrackMap                 MapLibre track map, map tile cache, MapLibreSetup (MapLibre start, its HTTP client)
+│       ├── session/                     what the list, Today, the detail, the joined view and Share have in common for
+│       │                                joined sessions: metrics and their glyphs, the offer, the notice with Undo, the picker
+│       ├── map/TrackMap                 MapLibre track map (one track, or one per part), map tile cache, MapLibreSetup (MapLibre start, its HTTP client)
 │       ├── art/                         illustrations: sport art, scenes, metric icons (generated data in app/src/generated/kotlin)
 │       ├── UiState, Format, Browser
 │       ├── AppLocale (formatting locale), AppLanguage (per-app language: the only LocaleManager caller, ADR 0014)
@@ -90,13 +92,16 @@ io.github.saltboard
 │   └── repository/                      GarminRepository (interface), DefaultGarminRepository, DayCalls, PeriodCalls, Part,
 │                                        GarminLimits (days per request, activity page sizes), the interfaces features
 │                                        use for the rest of the data layer: ActivityExtrasRepository (FIT extras),
-│                                        ShareExporter (share image), OutingRepository (joined sessions)
+│                                        ShareExporter (share image), OutingRepository (joined sessions); SessionGroup
+│                                        (the parts of an outing, each loading on its own), SessionEdits (join, keep
+│                                        separate, separate, undo)
 └── feature/                             one package per screen: <Name>Screen.kt + <Name>ViewModel.kt
     ├── login/        key entry and sign-in
     ├── today/        the day: cards, insights, steps sync check
     ├── trends/       Week + Month (TrendsPeriod), aggregation
     ├── activities/   paging list with filters and the activity index
     ├── activitydetail/ map, stats, charts, laps, runs and other FIT extras
+    ├── joined/       joined sessions as one: numbers, map, heart rate and a table of the parts
     ├── metricdetail/ one metric over a day / week / month / year, fitness and weight details
     ├── share/        share image of an activity: the screen renders it, ShareViewModel.export hands it
     │                 to the ShareExporter (progress, success and failure as state)
@@ -186,7 +191,7 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
 - **Time.** Today's date, now and the time zone come only from `core.time.AppClock`: `AppContainer.clock`
   (`SystemAppClock`, the one place that reads the system time) is handed to every class that needs it, and
   composables read `LocalAppClock`. Tests pass a `FakeClock` (`testing/`) and move it, for example past
-  midnight.
+  midnight; tests of the whole app with synthetic data and the QA renders stand still at one time of day (`QaClock`).
 - **Ranges.** `DateRange.chunked(max)` splits any range; limits live in `GarminLimits` (steps/stress 28 d,
   sleep summaries, Body Battery, hydration 31 d, dailysummaries v2 365 d, weight 365 d, HRV/maxmet and wellness
   activities 28 d). Activity sweeps (`activitiesIn`, the activity index) ask for 100 rows a page but only stop at
@@ -481,6 +486,15 @@ Planned structural changes are tracked as GitHub issues.
   with (`loadSession`: summary, details, FIT file; `ActivityRunsStore` locks per activity, so a slow download holds up
   only its own part) and rebuilds the image on each arrival (`buildShareContent`, `joinedShareContent`, both pure over
   `core.metric.SessionNumbers`). Rules: `docs/ux-activity-extras.md` 3.5.
+- **Joined sessions** (`docs/ux-activity-extras.md` 3.6, ADR 0018): `OutingRepository.outings` is one flow. The list,
+  Today, the activity detail, the joined view (`feature/joined`) and Share all follow it, so an edit on one screen shows
+  on every other. `core.metric.sessionRows` turns loaded activities into rows (single, joined, offer) on the compute
+  dispatcher, after paging, filters and totals, which only ever see Garmin's activities: a join changes no count.
+  `SessionGroup` loads the parts for the joined view and for Share, each on its own; `SessionEdits` makes the edits and
+  leaves a notice in the repository, which the screen that comes next shows with "Undo". The sessions an activity can be
+  joined with come from what is on the phone (`cachedActivitiesOn`: the day's list, else the pages of the activity
+  index), so people who join nothing cause no request; only an opened joined view and Share ask for the day's list, by
+  the usual cache rules.
 - **Language** (ADR 0014, `docs/ux-i18n.md` §1.1, §3.1): the platform per-app language is the only store of the
   choice. `AppContainer.appLanguage` (`core/ui/AppLanguage`, `PlatformAppLanguage`) reads and sets it through
   `LocaleManager` on Android 13+ and reads the system locales (`LocaleManager.systemLocales`, `Resources.getSystem()`
@@ -512,12 +526,14 @@ Planned structural changes are tracked as GitHub issues.
 - **Charts:** Compose Canvas only (`core/ui/chart/`): line (area fill, gaps, band, reference lines), column (highlight,
   dashed goal), range bars, stacked bar, diverging bars; ≤ 3 gridlines, right Y axis with clean ticks, tap/drag marker
   with tooltip and haptics; frames measured from the label sizes.
-- **Map** (`core/ui/map/TrackMap.kt`): MapLibre in TextureView mode (clippable), OpenFreeMap styles, cased line, start
+- **Map** (`core/ui/map/TrackMap.kt`, driven by `TrackMapController.kt`): MapLibre in TextureView mode (clippable), OpenFreeMap styles, cased line, start
   dot vs checkered finish, fit to bounds (max zoom 17), a lifecycle observer that pauses and destroys the MapView, a
   plain-background fallback when the basemap fails. Its pure parts (`core/ui/map/TrackGeometry.kt`, JVM-tested):
   `TrackGeometry` drops invalid and (0,0) points, `cameraBounds` picks the track or the selected run,
   `trackSelection` tells a selected run or lap with GPS points from one without any, and `lapMapLook`
   (`LapMapLook.kt`) says what a map with laps draws for it (the track plain or dimmed, the lap, the ends),
+  `PartLines` gives each part of joined sessions its line style and sets numbers at the same spot apart
+  (`TrackMapParts.kt` draws them),
   `fitPadding` keeps the camera padding from eating a small map, `fallbackStyleJson` builds the fallback style.
   Every MapLibre use starts with `MapLibreSetup.ensure`, which routes MapLibre's HTTP through
   `HttpClients.map`: only `tiles.openfreemap.org` (style, sprites, glyphs, relief and vector tiles all come from

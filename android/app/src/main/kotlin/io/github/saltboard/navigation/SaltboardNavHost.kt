@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.IntOffset
 import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -43,6 +44,7 @@ import io.github.saltboard.di.LocalAppContainer
 import io.github.saltboard.feature.activities.ActivitiesScreen
 import io.github.saltboard.feature.activities.ActivityFilter
 import io.github.saltboard.feature.activitydetail.ActivityDetailScreen
+import io.github.saltboard.feature.joined.JoinedScreen
 import io.github.saltboard.feature.login.LoginScreen
 import io.github.saltboard.feature.metricdetail.MetricDetailScreen
 import io.github.saltboard.feature.settings.LanguagePickerScreen
@@ -82,6 +84,7 @@ internal fun SaltboardNavHost(
             ),
         )
     }
+    val openJoined: (Long) -> Unit = { id -> navController.navigate(JoinedRoute(id)) }
     // Motion from the expressive motion scheme: pushed screens slide in a quarter width and fade;
     // switching tabs only fades; an activity row grows into its detail screen (container transform), so
     // those two only cross-fade and leave the movement to the shared bounds.
@@ -93,8 +96,10 @@ internal fun SaltboardNavHost(
     fun AnimatedContentTransitionScope<NavBackStackEntry>.containerTransform(): Boolean {
         val from = initialState.destination
         val to = targetState.destination
-        return (to.hasRoute(ActivityDetailRoute::class) && !from.hasRoute(ShareRoute::class)) ||
-            (from.hasRoute(ActivityDetailRoute::class) && !to.hasRoute(ShareRoute::class))
+        // A part opened from the joined view slides in: there is no row it could grow from.
+        if (from.isActivity() && to.isActivity()) return false
+        return (to.isActivity() && !from.hasRoute(ShareRoute::class)) ||
+            (from.isActivity() && !to.hasRoute(ShareRoute::class))
     }
 
     // Predictive back (design.md §2.4): the NavHost handles the gesture; the controller observes it and the
@@ -187,6 +192,7 @@ internal fun SaltboardNavHost(
                 destination<TodayRoute>(controller) {
                     TodayScreen(
                         onOpenActivity = { id -> navController.navigate(ActivityDetailRoute(id)) },
+                        onOpenJoined = openJoined,
                         onOpenSettings = { navController.navigate(SettingsRoute) },
                         onOpenMetric = openMetric,
                         reselectSignal = reselects[TopLevelDestination.Today] ?: 0,
@@ -222,6 +228,7 @@ internal fun SaltboardNavHost(
                         }
                     TodayScreen(
                         onOpenActivity = { id -> navController.navigate(ActivityDetailRoute(id)) },
+                        onOpenJoined = openJoined,
                         onOpenSettings = { navController.navigate(SettingsRoute) },
                         initialDate = date,
                         onBack = { navController.popBackStack() },
@@ -231,6 +238,7 @@ internal fun SaltboardNavHost(
                 destination<ActivitiesRoute>(controller) {
                     ActivitiesScreen(
                         onOpenActivity = { id -> navController.navigate(ActivityDetailRoute(id)) },
+                        onOpenJoined = openJoined,
                         onOpenSettings = { navController.navigate(SettingsRoute) },
                     )
                 }
@@ -242,7 +250,38 @@ internal fun SaltboardNavHost(
                         ActivityDetailScreen(
                             activityId = route.activityId,
                             onBack = { navController.popBackStack() },
+                            // The joined view takes the place of the part it was joined from; a
+                            // part opened from the joined view leads back to it, not to a second.
+                            onOpenJoined = { id ->
+                                val before = navController.previousBackStackEntry?.destination
+                                if (before?.hasRoute(JoinedRoute::class) == true) {
+                                    navController.popBackStack()
+                                } else {
+                                    navController.navigate(JoinedRoute(id)) {
+                                        popUpTo<ActivityDetailRoute> { inclusive = true }
+                                    }
+                                }
+                            },
                             onShare = { navController.navigate(ShareRoute(route.activityId)) },
+                        )
+                    }
+                }
+                destination<JoinedRoute>(controller) { entry ->
+                    val route = entry.toRoute<JoinedRoute>()
+                    val container = activityContainerKey(route.activityId)
+                    Box(Modifier.fillMaxSize().saltboardSharedContainer(container)) {
+                        JoinedScreen(
+                            activityId = route.activityId,
+                            onBack = { navController.popBackStack() },
+                            onOpenActivity = { id ->
+                                navController.navigate(ActivityDetailRoute(id))
+                            },
+                            onOpenLast = { id ->
+                                navController.navigate(ActivityDetailRoute(id)) {
+                                    popUpTo<JoinedRoute> { inclusive = true }
+                                }
+                            },
+                            onShare = { id -> navController.navigate(ShareRoute(id)) },
                         )
                     }
                 }
@@ -275,6 +314,7 @@ internal fun SaltboardNavHost(
                     }
                     ActivitiesScreen(
                         onOpenActivity = { id -> navController.navigate(ActivityDetailRoute(id)) },
+                        onOpenJoined = openJoined,
                         onOpenSettings = { navController.navigate(SettingsRoute) },
                         filter = ActivityFilter(
                             group = ActivityGroup.entries.firstOrNull { it.name == route.group },
@@ -323,3 +363,7 @@ internal fun SaltboardNavHost(
         }
     }
 }
+
+/** An activity's own screen: its detail, or the view of joined sessions. */
+private fun NavDestination.isActivity(): Boolean =
+    hasRoute(ActivityDetailRoute::class) || hasRoute(JoinedRoute::class)

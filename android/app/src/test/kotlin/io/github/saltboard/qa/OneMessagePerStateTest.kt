@@ -12,16 +12,9 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import io.github.saltboard.R
-import io.github.saltboard.core.ui.AppLocale
-import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.navigation.SaltboardRoot
 import io.github.saltboard.testing.settle
 import io.github.saltboard.testing.settleUntil
-import java.nio.file.Files
-import java.time.LocalDateTime
-import java.time.ZoneId
-import java.util.Locale
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -125,25 +118,10 @@ class OneMessagePerStateTest(private val screen: String, private val state: Stri
     private fun open() {
         val qaScreen = QaScreen.parse(screen)
         val qaState = QaState.parse(state)
-        val account =
-            SyntheticAccount(QaDataSet.TypicalDay, LocalDateTime.now(), ZoneId.systemDefault())
-        val container = QaContainer(
-            compose.activity,
-            SyntheticGarminRepository(account, qaState),
-            Locale.US,
-            signedIn = true,
-            dir = Files.createTempDirectory("qa-prefs").toFile(),
-        )
-        runBlocking {
-            container.applySettings(
-                QaAppSettings.parse(""),
-                ScreenshotRenderTest.startTab(qaScreen),
-            )
-        }
-        AppLocale.load(container.appLanguage)
-        FormatSymbols.load(compose.activity.resources)
+        val app = SyntheticApp(compose.activity, state = qaState)
+        app.applySettings(ScreenshotRenderTest.startTab(qaScreen))
         compose.mainClock.autoAdvance = false
-        compose.setContent { SaltboardRoot(container, null) }
+        compose.setContent { SaltboardRoot(app.container, null) }
         if (qaState.refreshes) {
             // The cached data with its age first, then the refresh that fails over it.
             compose.settleUntil(SETTLE_STEPS, "$screen in $state: the age") {

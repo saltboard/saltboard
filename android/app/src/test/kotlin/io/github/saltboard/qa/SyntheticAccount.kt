@@ -3,7 +3,9 @@
 
 package io.github.saltboard.qa
 
+import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.core.time.localTime
 import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.BodyBatteryDay
@@ -64,7 +66,18 @@ class SyntheticAccount(
     private val seed: Long = 0,
     private val values: QaValues = QaValues.NONE,
 ) {
+    /** The account seen at the time of [clock], the one the app under test reads too. */
+    constructor(
+        dataSet: QaDataSet,
+        clock: AppClock,
+        seed: Long = 0,
+        values: QaValues = QaValues.NONE,
+    ) : this(dataSet, clock.today().atTime(clock.localTime()), clock.zone, seed, values)
+
     val today: LocalDate = now.toLocalDate()
+
+    /** The moment the account is seen at, in epoch milliseconds. */
+    val nowMillis: Long = now.atZone(zone).toInstant().toEpochMilli()
 
     /** The person behind the account: the base values of [seed]. */
     val profile: SyntheticProfile = SyntheticProfile.of(seed)

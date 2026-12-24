@@ -10,6 +10,7 @@ import io.github.saltboard.data.fit.ActivityRunsStore
 import io.github.saltboard.data.model.ActivityDetails
 import io.github.saltboard.data.model.GeoPoint
 import io.github.saltboard.data.model.GeoPolyline
+import io.github.saltboard.testing.FakeOutings
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
@@ -57,6 +58,7 @@ class ActivityDetailViewModelTest {
     private fun TestScope.viewModel(repo: DetailRepository) = ActivityDetailViewModel(
         7L,
         repo,
+        FakeOutings(),
         ActivityRunsStore(repo, dir, SessionFence(), dispatcher, dispatcher),
     )
 

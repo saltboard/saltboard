@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onFirst
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.FormatSymbols
+import io.github.saltboard.core.ui.rowDistance
 import io.github.saltboard.core.units.UnitSymbols
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.ActivityType

@@ -13,6 +13,7 @@ import io.github.saltboard.data.repository.GarminLimits
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
+import io.github.saltboard.testing.FakeOutings
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
@@ -113,8 +114,10 @@ class ActivitiesPagingTest {
         ActivitiesViewModel(
             search,
             ActivityIndexStore(search, File(dir, "index.json"), SessionFence(), dispatcher),
+            FakeOutings(),
             initialFilter = filter,
             clock = FakeClock({ today }, { now }),
+            compute = dispatcher,
         )
 
     private val ActivitiesViewModel.ids get() = state.value.items.map { it.activityId }
@@ -389,8 +392,10 @@ class ActivitiesPagingTest {
         val vm = ActivitiesViewModel(
             search,
             ActivityIndexStore(search, File(dir, "index.json"), SessionFence(), dispatcher),
+            FakeOutings(),
             initialFilter = ActivityFilter(),
             clock = FakeClock({ today }, { now }),
+            compute = dispatcher,
         )
         advanceUntilIdle()
         search.failNext = GarminException.Unauthorized()

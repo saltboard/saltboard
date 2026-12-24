@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- German (de). Translated with AI (rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <plurals name="sessions_offer_apart">
+        <item quantity="one">%1$s: %2$s Session, %3$s Pause</item>
+        <item quantity="other">%1$s: %2$s Sessions, %3$s Pause dazwischen</item>
+    </plurals>
+    <plurals name="sessions_offer_in_a_row">
+        <item quantity="one">%1$s: %2$s Session hintereinander</item>
+        <item quantity="other">%1$s: %2$s Sessions hintereinander</item>
+    </plurals>
+    <string name="sessions_join">Verbinden</string>
+    <string name="sessions_keep_apart">Getrennt lassen</string>
+    <string name="sessions_join_with">Verbinden mit …</string>
+    <plurals name="sessions_joined_only_here">
+        <item quantity="one">%1$s Session verbunden, nur in Saltboard</item>
+        <item quantity="other">%1$s Sessions verbunden, nur in Saltboard</item>
+    </plurals>
+    <string name="sessions_kept_apart">Sessions bleiben getrennt</string>
+    <string name="sessions_not_stored">Das konnte nicht auf dem Handy gespeichert werden</string>
+    <string name="joined_whole">Gesamt</string>
+    <string name="joined_part">Teil %1$s</string>
+    <string name="joined_in_part">in Teil %1$s</string>
+    <string name="joined_whole_value">Gesamt: %1$s</string>
+    <string name="joined_part_value">Teil %1$s: %2$s</string>
+    <string name="joined_recorded">Aufgezeichnet</string>
+    <string name="joined_fastest_wave">Schnellste Welle</string>
+    <string name="joined_longest_wave">Längste Welle</string>
+    <string name="joined_longest_wave_time">Zeit der längsten Welle</string>
+    <string name="joined_start">Beginn</string>
+    <string name="joined_break">Pause</string>
+    <string name="joined_start_to_finish">Vom Beginn bis zum Ende</string>
+    <plurals name="joined_map_description">
+        <item quantity="one">Karte mit der Strecke von %1$s Teil</item>
+        <item quantity="other">Karte mit den Strecken von %1$s Teilen</item>
+    </plurals>
+    <string name="joined_map_part">Karte mit der Strecke von Teil %1$s</string>
+    <string name="joined_part_no_gps">Kein GPS in Teil %1$s</string>
+    <plurals name="joined_hr_description">
+        <item quantity="one">Herzfrequenz von %1$s Teil nach Uhrzeit: Durchschnitt %2$s, höchste %3$s Schläge pro Minute</item>
+        <item quantity="other">Herzfrequenz von %1$s Teilen nach Uhrzeit, mit einer Lücke für jede Pause: Durchschnitt %2$s, höchste %3$s Schläge pro Minute</item>
+    </plurals>
+    <string name="joined_part_missing">Teil %1$s ist noch nicht vollständig auf diesem Handy. Die fehlenden Daten erscheinen, sobald er geladen ist.</string>
+    <string name="joined_part_details">Details zu Teil %1$s</string>
+    <string name="joined_no_value">kein Wert</string>
+    <string name="joined_more">Weitere Optionen</string>
+</resources>

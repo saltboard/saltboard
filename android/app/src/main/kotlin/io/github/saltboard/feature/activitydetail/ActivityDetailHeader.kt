@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.activitydetail
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,6 +13,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
@@ -22,6 +25,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,8 +43,11 @@ import io.github.saltboard.core.ui.art.SportMotif
 import io.github.saltboard.core.ui.components.ActivityGlyph
 import io.github.saltboard.core.ui.components.ChannelBadge
 import io.github.saltboard.core.ui.components.GarminSourceLabel
+import io.github.saltboard.core.ui.components.SaltboardMenuItem
+import io.github.saltboard.core.ui.components.SaltboardOverflowMenu
 import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
 import io.github.saltboard.core.ui.is24HourClock
+import io.github.saltboard.core.ui.session.SessionPickerDialog
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.activityTypeIcon
 
@@ -51,6 +60,7 @@ internal fun DetailTopBar(
     onOpenMap: (() -> Unit)?,
     onOpenInConnect: () -> Unit,
     onShare: (() -> Unit)?,
+    joining: DetailJoining = DetailJoining(),
 ) {
     val container = MaterialTheme.colorScheme.surfaceContainer
     TopAppBar(
@@ -90,15 +100,19 @@ internal fun DetailTopBar(
                 }
             }
             // Companion role: the same activity in Garmin Connect (app if installed, else the website).
-            FilledTonalIconButton(
-                onClick = onOpenInConnect,
-                shapes = saltboardIconButtonShapes(),
-                modifier = Modifier.padding(end = SaltboardSpacing.xxs),
-            ) {
-                Icon(
-                    Icons.AutoMirrored.Filled.OpenInNew,
-                    contentDescription = stringResource(R.string.act_open_in_connect),
-                )
+            if (joining.sessions.addable.isEmpty()) {
+                FilledTonalIconButton(
+                    onClick = onOpenInConnect,
+                    shapes = saltboardIconButtonShapes(),
+                    modifier = Modifier.padding(end = SaltboardSpacing.xxs),
+                ) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.OpenInNew,
+                        contentDescription = stringResource(R.string.act_open_in_connect),
+                    )
+                }
+            } else {
+                DetailMenu(joining, onOpenInConnect)
             }
             if (onOpenMap != null) {
                 FilledTonalIconButton(
@@ -118,6 +132,47 @@ internal fun DetailTopBar(
             scrolledContainerColor = container.copy(alpha = solidness),
         ),
     )
+}
+
+/**
+ * The menu of an activity that can be joined with others of its day: "Join with…", and Garmin
+ * Connect, whose button gives its place to the menu, so a narrow bar keeps room for the title.
+ */
+@Composable
+private fun DetailMenu(joining: DetailJoining, onOpenInConnect: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    Box(Modifier.padding(end = SaltboardSpacing.xxs)) {
+        FilledTonalIconButton(onClick = { open = true }, shapes = saltboardIconButtonShapes()) {
+            Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.joined_more))
+        }
+        SaltboardOverflowMenu(
+            expanded = open,
+            onDismissRequest = { open = false },
+            items = listOf(
+                SaltboardMenuItem(
+                    stringResource(R.string.sessions_join_with),
+                    Icons.Filled.Link,
+                ) { choosing = true },
+                SaltboardMenuItem(
+                    stringResource(R.string.act_open_in_connect),
+                    Icons.AutoMirrored.Filled.OpenInNew,
+                    onOpenInConnect,
+                ),
+            ),
+        )
+    }
+    if (choosing) {
+        SessionPickerDialog(
+            title = stringResource(R.string.sessions_join_with),
+            sessions = joining.sessions.addable,
+            onPick = {
+                choosing = false
+                joining.onJoinWith(it)
+            },
+            onDismiss = { choosing = false },
+        )
+    }
 }
 
 @Composable

@@ -42,6 +42,7 @@ import io.github.saltboard.core.ui.components.activityContainerKey
 import io.github.saltboard.core.ui.components.numberWithUnit
 import io.github.saltboard.core.ui.components.saltboardSharedContainer
 import io.github.saltboard.core.ui.is24HourClock
+import io.github.saltboard.core.ui.session.sessionTitle
 import io.github.saltboard.core.ui.spokenBpm
 import io.github.saltboard.core.ui.spokenDuration
 import io.github.saltboard.core.ui.spokenMeasure
@@ -52,7 +53,8 @@ import io.github.saltboard.core.ui.theme.tabularNumbers
 
 /**
  * The day's activities (docs/ux-home.md section 5.5), newest first, as M3E segmented list items with the shared
- * [ActivityGlyph]; with [subtitle] "Latest activity · Sat, 29 Nov" on today without activities.
+ * [ActivityGlyph], joined sessions as one row; with [subtitle] "Latest activity · Sat, 29 Nov" on
+ * today without activities.
  *
  * @param totals the day's totals, shown as one line under the title (ux-activity-summaries.md);
  *   null for none.
@@ -215,8 +217,9 @@ private fun ActivityRow(
         },
     ) {
         Text(
-            activity.name ?: activityTypeLabel(activity.typeKey),
-            maxLines = 1,
+            sessionTitle(activity.name ?: activityTypeLabel(activity.typeKey), activity.parts),
+            // "2 parts" stands last and must not be cut off by a long name.
+            maxLines = if (activity.parts > 1) 2 else 1,
             overflow = TextOverflow.Ellipsis,
         )
     }

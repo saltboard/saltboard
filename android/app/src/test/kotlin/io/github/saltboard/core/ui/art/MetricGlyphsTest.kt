@@ -5,9 +5,9 @@ package io.github.saltboard.core.ui.art
 
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
+import io.github.saltboard.core.ui.session.SessionMetricKind
+import io.github.saltboard.core.ui.session.glyph
 import io.github.saltboard.feature.activitydetail.statGlyph
-import io.github.saltboard.feature.share.ShareMetricKind
-import io.github.saltboard.feature.share.glyph
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -44,17 +44,17 @@ class MetricGlyphsTest {
 
     @Test
     fun everyShareMetricHasAGlyphMatchingItsStatTile() {
-        ShareMetricKind.entries.forEach { assertNotNull(it.glyph) }
-        assertEquals(statGlyph(R.string.act_stat_avg_hr), ShareMetricKind.AvgHr.glyph)
-        assertEquals(statGlyph(R.string.act_stat_elevation_gain), ShareMetricKind.ElevGain.glyph)
-        assertEquals(statGlyph(R.string.act_stat_calories), ShareMetricKind.Calories.glyph)
+        SessionMetricKind.entries.forEach { assertNotNull(it.glyph) }
+        assertEquals(statGlyph(R.string.act_stat_avg_hr), SessionMetricKind.AvgHr.glyph)
+        assertEquals(statGlyph(R.string.act_stat_elevation_gain), SessionMetricKind.ElevGain.glyph)
+        assertEquals(statGlyph(R.string.act_stat_calories), SessionMetricKind.Calories.glyph)
     }
 
     @Test
     fun everyGlyphIsUsedAndDescribed() {
         val used = DetailMetric.entries.map { it.glyph } +
             statLabels.values.mapNotNull { statGlyph(it) } +
-            ShareMetricKind.entries.map { it.glyph } +
+            SessionMetricKind.entries.map { it.glyph } +
             listOfNotNull(statGlyph(R.string.act_sweat_loss))
         assertEquals(emptySet<MetricGlyph>(), MetricGlyph.entries.toSet() - used.toSet())
         val descriptions = MetricGlyph.entries.map { it.contentDescriptionRes }

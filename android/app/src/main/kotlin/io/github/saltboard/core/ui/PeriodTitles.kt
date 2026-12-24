@@ -150,10 +150,6 @@ object PeriodTitles {
     private const val SAMPLE_YEAR = 2026
     private const val SAMPLE_DAY = 28
 
-    /** A line of its own starts with a capital letter, also where day and month names have none. */
-    private fun startCased(text: String, locale: Locale): String =
-        text.replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
-
     /**
      * A week (or any range of days) through [Format.dateRange]: the year only when an end is not
      * in [today]'s year (then on both ends when they differ).

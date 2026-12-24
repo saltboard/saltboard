@@ -16,13 +16,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import io.github.saltboard.core.ui.Format
 import io.github.saltboard.data.model.GeoPoint
 import kotlin.math.PI
 import kotlin.math.cos
@@ -40,7 +47,8 @@ const val TRACK_MAP_STAND_IN_TAG = "track-map-stand-in"
  * the track drawn on it in plain Compose as [TrackMap] draws it (cased [lineColor] line, green
  * start dot), fitted inside [cameraPadding]. With [laps] it draws the [lapMapLook] of
  * [selectedLap] and fits [cameraBounds], as the map does: the track muted ([transitColor]) under
- * the lap, or alone for a lap without GPS. No basemap, no tiles, no network: the image carries
+ * the lap, or alone for a lap without GPS; with [parts] the tracks of joined sessions and their
+ * numbers, all but [selectedPart] muted. No basemap, no tiles, no network: the image carries
  * no map data. [TrackMap] still draws its map credit over it, so a render shows the credit where
  * and how large the phone shows it. Decorative, like the map: the screen labels it.
  */
@@ -54,8 +62,12 @@ fun TrackMapStandIn(
     laps: List<TrackRun> = emptyList(),
     selectedLap: Int? = null,
     transitColor: Color = MaterialTheme.colorScheme.outline,
+    parts: List<TrackPart> = emptyList(),
+    selectedPart: Int? = null,
 ) {
-    val geometry = remember(track) { TrackGeometry.of(track) }
+    val geometry = remember(track, parts) { geometryOf(track, parts) }
+    val measurer = rememberTextMeasurer()
+    val numberStyle = MaterialTheme.typography.labelMedium
     val look = lapMapLook(geometry, laps, selectedLap)
     val bounds = cameraBounds(geometry, laps, selectedLap)
     val layoutDirection = LocalLayoutDirection.current
@@ -86,12 +98,56 @@ fun TrackMapStandIn(
                 drawPath(it, lineColor, style = line(TrackWidths.LINE.dp.toPx()))
             }
         }
+        val drawn = parts.filter { it.hasLine }.map { it to project(it.points) }
+        drawParts(drawn, selectedPart, casingColor, transitColor) { number, ink ->
+            measurer.measure(Format.integer(number), numberStyle.copy(color = ink))
+        }
         look.ends?.let { (first, _) -> project(listOf(first)).firstOrNull() }?.let { first ->
             drawCircle(Color.White, radius = 9.dp.toPx(), center = first)
             drawCircle(Color(START_GREEN), radius = 7.dp.toPx(), center = first)
         }
     }
 }
+
+/**
+ * The parts in [drawn], with their tracks in pixels, as the map draws them: muted ones first, then
+ * the coloured ones and their numbers, which [number] lays out in an ink.
+ */
+private fun DrawScope.drawParts(
+    drawn: List<Pair<TrackPart, List<Offset>>>,
+    selected: Int?,
+    casing: Color,
+    transit: Color,
+    number: (Int, Color) -> TextLayoutResult,
+) {
+    val (muted, shown) = drawn.partition { (part, _) -> selected != null && selected != part.index }
+    fun draw(part: TrackPart, points: List<Offset>, color: Color, under: Float, over: Float) {
+        val path = path(points) ?: return
+        drawPath(path, casing, style = line(under.dp.toPx()))
+        val width = over.dp.toPx()
+        drawPath(path, color, style = line(width, PartLines.intervals(part.index, width)))
+    }
+    muted.forEach { (part, points) ->
+        draw(part, points, transit, TrackWidths.CONTEXT_CASING, TrackWidths.CONTEXT_LINE)
+    }
+    shown.forEach { (part, points) ->
+        draw(part, points, part.color, TrackWidths.CASING, TrackWidths.LINE)
+    }
+    val starts = shown.map { (_, points) -> points.first() }
+    val centers = spreadNumbers(starts, size.width, PART_NUMBER_STEP_DP.dp.toPx())
+    centers.forEachIndexed { i, center ->
+        val part = shown[i].first
+        drawCircle(Color.White, radius = 11.dp.toPx(), center = center)
+        drawCircle(part.color, radius = 9.dp.toPx(), center = center)
+        val ink = if (part.color.luminance() > LIGHT_LUMINANCE) Color.Black else Color.White
+        val text = number(part.index + 1, ink)
+        val half = Offset(text.size.width / 2f, text.size.height / 2f)
+        drawText(text, topLeft = center - half)
+    }
+}
+
+/** From this luminance on a part's colour takes a dark number ([numberMarkerBitmap]). */
+private const val LIGHT_LUMINANCE = 0.45f
 
 /** A polyline through [points]; null below two points. */
 private fun path(points: List<Offset>): Path? = points.takeIf { it.size >= 2 }?.let {
@@ -101,7 +157,12 @@ private fun path(points: List<Offset>): Path? = points.takeIf { it.size >= 2 }?.
     }
 }
 
-private fun line(width: Float) = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round)
+private fun line(width: Float, dashes: FloatArray? = null) = Stroke(
+    width,
+    cap = StrokeCap.Round,
+    join = StrokeJoin.Round,
+    pathEffect = dashes?.let { PathEffect.dashPathEffect(it) },
+)
 
 /** Pixels the stand-in keeps free on each side of the track, like the map's camera padding. */
 data class StandInInset(val left: Float, val top: Float, val right: Float, val bottom: Float)

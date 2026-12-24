@@ -40,6 +40,13 @@ data object ActivitiesRoute
 @Serializable
 data class ActivityDetailRoute(val activityId: Long)
 
+/**
+ * The joined sessions that hold [activityId] (docs/ux-activity-extras.md 3.6), pushed from their
+ * row and after "Join".
+ */
+@Serializable
+data class JoinedRoute(val activityId: Long)
+
 /** Share image of an activity (docs/ux-activity-extras.md 3), pushed from the activity detail. */
 @Serializable
 data class ShareRoute(val activityId: Long)

@@ -33,7 +33,7 @@
     <string name="share_metric_time">Время</string>
     <string name="share_metric_pace_100">Темп</string>
     <string name="share_metric_waves">Волны</string>
-    <string name="share_metric_longest_wave">Самая длинная волна</string>
+    <string name="share_metric_longest_wave">Самая длинная</string>
     <string name="share_metric_on_the_water">На воде</string>
     <plurals name="share_unit_waves">
         <item quantity="one">волна</item>

@@ -54,7 +54,7 @@ internal fun ShareOptionsList(
         if (showSessionsBand) {
             SessionsBand(state.sessions, parts = content.parts.size, actions = sessionActions)
         }
-        SessionsSection(state.sessions, content, sessionActions)
+        SessionsSection(state.sessions, sessionActions)
         ConnectedChoice(
             labels = formatLabels,
             selected = ShareFormat.entries.indexOf(options.format),
