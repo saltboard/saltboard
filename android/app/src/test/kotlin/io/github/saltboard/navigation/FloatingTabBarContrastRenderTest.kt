@@ -71,10 +71,18 @@ class FloatingTabBarContrastRenderTest {
     @Test
     fun darkFrosted() = check(dark = true, TranslucentQuality.Frosted)
 
-    private fun check(dark: Boolean, quality: TranslucentQuality) {
+    @Test
+    fun lightWithWallpaperColours() =
+        check(dark = false, TranslucentQuality.Blur, dynamicColor = true)
+
+    @Test
+    fun darkWithWallpaperColours() =
+        check(dark = true, TranslucentQuality.Blur, dynamicColor = true)
+
+    private fun check(dark: Boolean, quality: TranslucentQuality, dynamicColor: Boolean = false) {
         var primary = 0
         compose.setContent {
-            SaltboardTheme(dark, dynamicColor = false, look = SaltboardLook.TranslucentBars) {
+            SaltboardTheme(dark, dynamicColor, look = SaltboardLook.TranslucentBars) {
                 primary = MaterialTheme.colorScheme.primary.toArgb()
                 CompositionLocalProvider(
                     LocalTranslucentBackdrop provides remember { TranslucentBackdrop() },

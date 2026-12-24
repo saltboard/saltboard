@@ -12,12 +12,15 @@ import io.github.saltboard.data.model.ColorStyle
  * hands its parts out, so no screen, chart or component asks which style is on.
  *
  * @property scheme the page, bars and buttons, unless they follow the wallpaper.
+ * @property ofWallpaper the page, bars and buttons made from the scheme the system derives from the
+ *   wallpaper.
  */
 @Immutable
 internal data class LookColors(
     val topics: SaltboardTopicColors,
     val extended: SaltboardColors,
     val scheme: ColorScheme,
+    val ofWallpaper: (ColorScheme) -> ColorScheme = { it },
 ) {
     companion object {
         private val VividLight =

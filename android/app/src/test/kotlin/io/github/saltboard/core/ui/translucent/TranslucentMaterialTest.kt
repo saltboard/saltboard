@@ -3,9 +3,17 @@
 
 package io.github.saltboard.core.ui.translucent
 
+import androidx.compose.material3.ColorScheme
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import io.github.saltboard.core.ui.theme.LookColors
+import io.github.saltboard.core.ui.theme.WALLPAPER_HUES
+import io.github.saltboard.core.ui.theme.wallpaperScheme
+import io.github.saltboard.data.model.ColorStyle
 import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 
 /**
@@ -28,25 +36,31 @@ class TranslucentMaterialTest {
         val primary: Int,
         val onPrimary: Int,
     ) {
+        constructor(scheme: ColorScheme) : this(
+            scheme.surface.rgb(),
+            scheme.onSurface.rgb(),
+            scheme.outline.rgb(),
+            scheme.primary.rgb(),
+            scheme.onPrimary.rgb(),
+        )
+
         val dark = TranslucentMaterial.luminance(surface) < 0.5
     }
 
     /**
-     * The app's own colours, the M3 baseline (purple) scheme, and the bare tones dynamic colour
-     * uses for every hue: WCAG luminance depends only on the tone, so greys of those tones stand
-     * for any wallpaper.
+     * Both color styles with the app's own colours and with the wallpaper's in every hue, and the
+     * M3 baseline (purple) scheme.
      */
     private val palettes = listOf(
-        Palette(lightSurface, lightOnSurface, 0x6F7977, 0x006B5F, 0xFFFFFF),
-        Palette(darkSurface, 0xDEE4E2, 0x899390, 0x53DBC9, 0x003731),
-        // Calm (core/ui/theme/CalmColors.kt).
-        Palette(0xF0F3F2, lightOnSurface, 0x6C7574, 0x006459, 0xFFFFFF),
-        Palette(darkSurface, 0xDEE4E2, 0x899390, 0x6CC4B7, 0x00201C),
         Palette(0xFEF7FF, 0x1D1B20, 0x79747E, 0x6750A4, 0xFFFFFF),
         Palette(0x141218, 0xE6E0E9, 0x938F99, 0xD0BCFF, 0x381E72),
-        Palette(t(98), t(10), t(50), t(40), t(100)),
-        Palette(t(6), t(90), t(60), t(80), t(20)),
-    )
+    ) + ColorStyle.entries.flatMap { style ->
+        listOf(false, true).flatMap { dark ->
+            val look = LookColors.of(style, dark)
+            val wallpapers = WALLPAPER_HUES.map { look.ofWallpaper(wallpaperScheme(it, dark)) }
+            (wallpapers + look.scheme).map(::Palette)
+        }
+    }
 
     /** What can lie behind the bar: every grey, and colours from every part of the cube. */
     private val contents: List<Int> = (0..255 step 5).map(::grey) + CHANNEL.flatMap { r ->
@@ -54,13 +68,6 @@ class TranslucentMaterialTest {
     }
 
     private fun grey(v: Int) = (v shl 16) or (v shl 8) or v
-
-    /** A neutral grey of CIE L* [tone] (0..100), as 0xRRGGBB. */
-    private fun t(tone: Int): Int {
-        val y = if (tone > 8) Math.pow((tone + 16) / 116.0, 3.0) else tone / 903.3
-        val c = if (y <= 0.0031308) y * 12.92 else 1.055 * Math.pow(y, 1 / 2.4) - 0.055
-        return grey(Math.round(c * 255).toInt().coerceIn(0, 255))
-    }
 
     /** The bar over [content], as the backdrop's colour matrix and the tint draw it. */
     private fun bar(content: Int, palette: Palette): Int {
@@ -85,12 +92,14 @@ class TranslucentMaterialTest {
         )
 
     /** Runs [check] with the bar in both qualities over every content in every palette. */
-    private fun overEveryContent(check: (where: String, Palette, content: Int, bar: Int) -> Unit) {
+    private fun overEveryContent(
+        check: (where: () -> String, Palette, content: Int, bar: Int) -> Unit,
+    ) {
         for (palette in palettes) {
             for (content in contents) {
-                val where = "content=%06X %s".format(content, palette)
-                check("blur $where", palette, content, bar(content, palette))
-                check("frosted $where", palette, content, frosted(content, palette))
+                val where = { "over %06X %s".format(content, palette) }
+                check(where, palette, content, bar(content, palette))
+                check(where, palette, content, frosted(content, palette))
             }
         }
     }
@@ -207,12 +216,16 @@ class TranslucentMaterialTest {
     private fun apply(matrix: FloatArray, value: Float): Float =
         (matrix[0] + matrix[1] + matrix[2]) * value + matrix[4]
 
-    private fun assertAtLeast(min: Double, actual: Double, where: String = "") =
-        assertTrue("contrast $actual < $min $where", actual >= min)
+    /** [where] is asked only for a failure: there are half a million places. */
+    private fun assertAtLeast(min: Double, actual: Double, where: () -> String = { "" }) {
+        if (actual < min) fail("contrast $actual < $min ${where()}")
+    }
 
     private companion object {
         const val AA_TEXT = 4.5
         const val AA_GRAPHICS = 3.0
         val CHANNEL = 0..255 step 17
+
+        fun Color.rgb(): Int = toArgb() and 0xFFFFFF
     }
 }

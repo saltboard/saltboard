@@ -212,8 +212,11 @@ private val CalmDarkExtendedColors = SaltboardDarkExtendedColors.copy(
 /** One page colour, a step darker than the cards. */
 private val CalmLightPage = Color(0xFFF0F3F2)
 
-/** A step darker than in Vivid, so that white reaches 7:1 on it. */
-private val CalmLightPrimary = Color(0xFF006459)
+/**
+ * Fills the selected tab, buttons and switches, so it is no more saturated than what stands around
+ * them: the hue of Vivid's, and dark enough for white to reach 7:1 on it.
+ */
+private val CalmLightPrimary = Color(0xFF305C55)
 
 private val CalmLightScheme: ColorScheme = SaltboardLightColors.copy(
     primary = CalmLightPrimary,
@@ -234,7 +237,8 @@ private val CalmLightScheme: ColorScheme = SaltboardLightColors.copy(
     surfaceContainerHighest = Color(0xFFD9DCDB),
 )
 
-private val CalmDarkPrimary = Color(0xFF6CC4B7)
+/** As quiet as in the light theme, and light enough to be text on every surface (4.5:1). */
+private val CalmDarkPrimary = Color(0xFF8EBEB6)
 
 private val CalmDarkScheme: ColorScheme = SaltboardDarkColors.copy(
     primary = CalmDarkPrimary,
@@ -242,6 +246,28 @@ private val CalmDarkScheme: ColorScheme = SaltboardDarkColors.copy(
     surfaceTint = CalmDarkPrimary,
 )
 
-internal val CalmLight = LookColors(CalmLightTopicColors, CalmLightExtendedColors, CalmLightScheme)
+/**
+ * The wallpaper's scheme with quiet buttons: they take its secondary pair, which is made from the
+ * same wallpaper in the same tones with less saturation, so every contrast stays. The tint stands
+ * for the primary colour in M3 and goes with it. The other roles are quiet already (page,
+ * containers) or too small and brief to tire the eye (the action of a snackbar, a loading circle).
+ */
+private fun quietButtons(wallpaper: ColorScheme): ColorScheme = wallpaper.copy(
+    primary = wallpaper.secondary,
+    onPrimary = wallpaper.onSecondary,
+    surfaceTint = wallpaper.secondary,
+)
 
-internal val CalmDark = LookColors(CalmDarkTopicColors, CalmDarkExtendedColors, CalmDarkScheme)
+internal val CalmLight = LookColors(
+    CalmLightTopicColors,
+    CalmLightExtendedColors,
+    CalmLightScheme,
+    ofWallpaper = ::quietButtons,
+)
+
+internal val CalmDark = LookColors(
+    CalmDarkTopicColors,
+    CalmDarkExtendedColors,
+    CalmDarkScheme,
+    ofWallpaper = ::quietButtons,
+)

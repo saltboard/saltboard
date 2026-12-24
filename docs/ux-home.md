@@ -202,7 +202,8 @@ of their cards are hidden, and the others none. With every card hidden a day cos
 - **Body Battery** (blue block): the latest level; "now" when it was measured at most 30 minutes ago
   (`FreshnessLabel.OLD_DATA_MINUTES`), else "at 06:40"; "end of day" on a day that is over; no time when Garmin gives none.
   Under it "energy, of 100" and, along the bottom edge, the curve of the day with its highest and lowest value, a dot at
-  the last sample and dots for the hours still to come. The values come from the heart-rate and stress data of the day
+  the last sample and dots for the hours still to come; on a day that is over the dot stands clear of the card's round
+  corner and the fill goes on to its edge. The values come from the heart-rate and stress data of the day
   that is already loaded, never from a request of their own. Garmin sends few Body Battery samples a day and none while the
   level stands still, so the level is dated by the end of the day's synced data (§5.9), not by the last sample.
 - **Intensity** (neutral, green badge): "90 of 150", "active minutes this week" ("that week" on a past day; "on the day"
