@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.components.WholeWordsText
 import io.github.saltboard.core.ui.components.durationFact
 import io.github.saltboard.core.ui.components.startFact
+import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.testing.HAS_LAYOUT
 import io.github.saltboard.testing.ShippedLanguageRule
 import io.github.saltboard.testing.WindowSize
@@ -51,7 +52,7 @@ class UnbrokenRenderTest(private val language: String) {
         val values = listOf(
             startFact(start, dated = false, is24Hour = false),
             durationFact(3_600 + 11 * 60.0),
-            unbroken(Format.distanceMeasure(1_500.0).text),
+            unbroken(Format.distanceMeasure(1_500.0, UnitSystem.Metric).text),
         )
         compose.showInWindows(listOf(WindowSize(411, 1f))) {
             val text = spokenList(values)
