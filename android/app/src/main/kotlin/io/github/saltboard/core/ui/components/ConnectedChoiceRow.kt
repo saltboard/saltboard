@@ -117,7 +117,10 @@ fun <T> ConnectedChoiceRow(
         val inRow = remember(labels, width, style, density, locale, maxLines, wraps) {
             val counts = if (wraps) listOf(labels.size, 2, 1) else listOf(labels.size)
             counts.firstOrNull { count ->
-                val share = with(density) { ChoiceLabelFit.shareWidth(width, count).toPx() }.toInt()
+                // A pixel to spare: a label that is a fraction too wide still measures as one line,
+                // but is drawn with an ellipsis.
+                val share =
+                    with(density) { ChoiceLabelFit.shareWidth(width, count).toPx() }.toInt() - 1
                 val room = Constraints(maxWidth = share.coerceAtLeast(0))
                 share > 0 && labels.all { label ->
                     val layout = measurer.measure(label, style, constraints = room)
