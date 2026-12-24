@@ -28,6 +28,12 @@ class QaClockTest {
         for (clock in listOf(QaClock.Test, QaClock.ofToday())) assertFollows(clock)
     }
 
+    @Test
+    fun theNewestActivityOfTheTestDayIsARun() {
+        val newest = SyntheticAccount(QaDataSet.TypicalDay, QaClock.Test).activities.first()
+        assertEquals(SyntheticActivityKind.Running, newest.type)
+    }
+
     private suspend fun assertFollows(clock: AppClock) {
         val account = SyntheticAccount(QaDataSet.TypicalDay, clock)
         assertEquals(clock.today(), account.today)
