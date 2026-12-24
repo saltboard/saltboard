@@ -172,7 +172,8 @@ sentence. What a valid month is and how months are compared: `health.md` §2.4.
 - **A dot's month:** a tap or a drag anywhere in the plot takes the nearest dot, the arrow keys go a month back or on, and
   the label names the month and its value. The card itself opens nothing: floors have no detail, and a tap belongs to the
   dots.
-- **One height** for every choice: each changing text keeps the room of the longest one.
+- **One height** for every choice: each changing text keeps the room of the longest one. Where the four choices do not fit
+  in one row with whole labels, they stand two in a row, or one with large text; they never scroll out of sight.
 
 ## 7. "Your watch is still getting to know you"
 

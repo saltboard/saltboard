@@ -8,6 +8,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -86,7 +87,8 @@ import kotlinx.coroutines.flow.first
  * range buttons' short "30D" reads "30 days"). [maxLines] is 1 where a label must stay on one line
  * (a number and its unit). [buttonHeight] is the least height of the buttons: 40 dp inside a card
  * (the touch target is 48 dp all the same), more where the group steers a whole screen. [colors] are
- * those of the buttons on a card in a topic's colour.
+ * those of the buttons on a card in a topic's colour. With [wraps] the group never scrolls: where
+ * one row is too narrow, the choices stand two in a row, or one, so all of them are in sight.
  */
 @Composable
 fun <T> ConnectedChoiceRow(
@@ -98,6 +100,7 @@ fun <T> ConnectedChoiceRow(
     maxLines: Int = 2,
     buttonHeight: Dp = ToggleButtonDefaults.MinHeight,
     colors: ToggleButtonColors = ToggleButtonDefaults.colors(),
+    wraps: Boolean = false,
 ) {
     val labels = options.map { label(it) }
     val descriptions = description?.let { describe -> options.map { describe(it) } }
@@ -109,17 +112,30 @@ fun <T> ConnectedChoiceRow(
     val locale = Format.locale()
     val density = LocalDensity.current
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val share = ChoiceLabelFit.shareWidth(maxWidth, choices.size)
-        val sharePx = with(density) { share.toPx() }.toInt()
-        val fits = remember(labels, sharePx, style, density, locale, maxLines) {
-            val width = Constraints(maxWidth = sharePx.coerceAtLeast(0))
-            labels.all { label ->
-                val layout = measurer.measure(label, style, constraints = width)
-                sharePx > 0 && ChoiceLabelFit.fits(layout, maxLines, locale)
-            }
+        val width = maxWidth
+        // How many choices share a row with every label whole; null when not even the fewest do.
+        val inRow = remember(labels, width, style, density, locale, maxLines, wraps) {
+            val counts = if (wraps) listOf(labels.size, 2, 1) else listOf(labels.size)
+            counts.firstOrNull { count ->
+                val share = with(density) { ChoiceLabelFit.shareWidth(width, count).toPx() }.toInt()
+                val room = Constraints(maxWidth = share.coerceAtLeast(0))
+                share > 0 && labels.all { label ->
+                    val layout = measurer.measure(label, style, constraints = room)
+                    ChoiceLabelFit.fits(layout, maxLines, locale)
+                }
+            } ?: 1.takeIf { wraps }
         }
-        if (fits || !constraints.hasBoundedWidth) {
-            SharedRow(choices, style, maxLines, buttonHeight, colors, onSelect)
+        if (inRow != null || !constraints.hasBoundedWidth) {
+            Column(
+                Modifier.selectableGroup(),
+                verticalArrangement = Arrangement.spacedBy(
+                    ButtonGroupDefaults.ConnectedSpaceBetween,
+                ),
+            ) {
+                choices.chunked(inRow ?: choices.size).forEach { row ->
+                    SharedRow(row, style, maxLines, buttonHeight, colors, onSelect)
+                }
+            }
         } else {
             ScrollingRow(choices, style, buttonHeight, colors, onSelect)
         }
@@ -145,7 +161,7 @@ private fun <T> SharedRow(
     onSelect: (T) -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth().height(IntrinsicSize.Min).selectableGroup(),
+        Modifier.fillMaxWidth().height(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
     ) {
         choices.forEachIndexed { i, choice ->

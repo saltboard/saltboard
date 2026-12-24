@@ -345,6 +345,16 @@ class I18nFormatTest {
         assertEquals(false, usesSystemFont(Locale.ENGLISH))
     }
 
+    /** Right-to-left marks where every letter reads that way, an isolate where one does not. */
+    @Test
+    fun aValueInASentenceNeedsNoIsolateWhenItReadsRightToLeft() {
+        val arabic = Locale.forLanguageTag("ar")
+        assertEquals("\u200F٦س ٤٨د\u200F", Bidi.inSentence(Bidi.isolate("٦س ٤٨د", arabic), arabic))
+        assertEquals(Bidi.isolate("٥ km", arabic), Bidi.inSentence("٥ km", arabic))
+        assertEquals(Bidi.isolate("+٥", arabic), Bidi.inSentence("+٥", arabic))
+        assertEquals("6h 48m", Bidi.inSentence("6h 48m", Locale.ENGLISH))
+    }
+
     @Test
     fun isolatingTwiceChangesNothing() {
         val arabic = Locale.forLanguageTag("ar")

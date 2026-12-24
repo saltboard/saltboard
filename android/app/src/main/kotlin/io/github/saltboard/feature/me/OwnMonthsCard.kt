@@ -112,6 +112,7 @@ internal fun OwnMonthsCard(ownMonths: OwnMonths, modifier: Modifier = Modifier) 
                         label = { stringResource(it.nameRes) },
                         onSelect = { choice = it },
                         maxLines = 1,
+                        wraps = true,
                         colors = ToggleButtonDefaults.colors(
                             containerColor = lerp(tone.container, tone.content, CHOICE_STRENGTH),
                             contentColor = tone.content,

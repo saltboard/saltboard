@@ -69,7 +69,8 @@ import kotlin.math.roundToInt
  *
  * @param subtitle null when the title says everything.
  * @param picture stands before the title, [PICTURE_SIZE] high; only without a [period].
- * @param onSettings opens the settings: their one place is Me, with the [ChannelBadge] beside them.
+ * @param onSettings opens the settings: their one place is Me, with the [ChannelBadge] beside them,
+ *   or under the title where large text needs the width.
  * @param menu a button with the screen's menu, in the place of the settings.
  * @param period the period shown and its steps; null on a screen without periods (Activities, Me).
  * @param scroll from [rememberTopBarScroll]; the screen's [SaltboardPullToRefreshBox] gets it too.
@@ -87,7 +88,11 @@ fun SaltboardMainTopBar(
     menu: (@Composable () -> Unit)? = null,
     scroll: TopAppBarScrollBehavior? = null,
 ) {
-    val last = menu ?: onSettings?.let { @Composable { SettingsWithChannel(it) } }
+    val channelBelow = onSettings != null && picture != null &&
+        CompactLayout.oneItemPerLine(windowWidthDp(), currentFontScale())
+    val last = menu ?: onSettings?.let { open ->
+        @Composable { SettingsWithChannel(open, withChannel = !channelBelow) }
+    }
     // Translucent bars: no container of its own, on a translucent band that content scrolls under.
     val page = if (LocalSaltboardLook.current.isTranslucentBars) {
         Color.Transparent
@@ -109,7 +114,7 @@ fun SaltboardMainTopBar(
                 val form = CompactLayout.topBarForm(windowWidthDp(), currentFontScale())
                 // Beside a picture both lines wrap: there are no arrows to make room for.
                 if (form == TopBarForm.OneRow || picture != null) {
-                    OneRowBar(text, period, onBack, last, picture)
+                    OneRowBar(text, period, onBack, last, picture, channelBelow)
                 } else {
                     StackedBar(text, period, onBack, last)
                 }
@@ -168,6 +173,7 @@ private fun OneRowBar(
     onBack: (() -> Unit)?,
     last: (@Composable () -> Unit)?,
     picture: (@Composable () -> Unit)?,
+    channelBelow: Boolean,
 ) {
     BoxWithConstraints(
         Modifier
@@ -189,15 +195,15 @@ private fun OneRowBar(
             if (picture != null) {
                 Box(Modifier.padding(end = SaltboardSpacing.s)) { picture() }
             }
-            BarTitleBlock(
-                text,
-                period,
-                currentAction = !showCurrent,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(vertical = SaltboardSpacing.xs)
-                    .heightIn(min = ButtonSize),
-            )
+            Column(Modifier.weight(1f).padding(vertical = SaltboardSpacing.xs)) {
+                BarTitleBlock(
+                    text,
+                    period,
+                    currentAction = !showCurrent,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = ButtonSize),
+                )
+                if (channelBelow) ChannelBadge()
+            }
             TitleRowButtons(period, showCurrent, last)
         }
     }
@@ -317,11 +323,11 @@ private fun BackButton(onClick: () -> Unit) = BarButton(
     onClick,
 )
 
-/** The settings, and before them what kind of build this is. */
+/** The settings, and before them, [withChannel], what kind of build this is. */
 @Composable
-private fun SettingsWithChannel(onClick: () -> Unit) {
+private fun SettingsWithChannel(onClick: () -> Unit, withChannel: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        ChannelBadge(Modifier.padding(horizontal = SaltboardSpacing.xxs))
+        if (withChannel) ChannelBadge(Modifier.padding(horizontal = SaltboardSpacing.xxs))
         BarButton(Icons.Filled.Settings, stringResource(R.string.settings_title), onClick)
     }
 }

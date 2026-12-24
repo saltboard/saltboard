@@ -203,7 +203,8 @@ private fun ChangeRowItem(row: ChangeRow, onOpen: ((DetailMetric, DetailRange) -
             rowValue(row.metric, row.recent),
             rowValue(row.metric, row.before),
         ),
-        value = if (changed) Bidi.isolate(differenceText(row)) else null,
+        // One isolate around all of it: the sign goes with its number.
+        value = if (changed) Bidi.isolate(Bidi.strip(differenceText(row))) else null,
         spoken = spokenList(
             listOfNotNull(
                 rowTitle(row.metric, spoken = true),
@@ -244,18 +245,24 @@ private fun windowText(metric: DetailMetric, recent: String, before: String): St
             stringResource(R.string.me_changes_days, GuideNumbers.baselineDays(), recent, before)
     }
 
-/** [value] of a row; the unit only where the number alone could be read as another one. */
+/**
+ * [value] of a row; the unit only where the number alone could be read as another one. A line never
+ * ends inside it.
+ */
 @Composable
 private fun rowValue(metric: DetailMetric, value: Double): String = when {
-    metric == DetailMetric.Sleep -> Format.duration(value)
+    metric == DetailMetric.Sleep -> unbroken(Format.duration(value))
 
     metric == DetailMetric.Intensity ->
-        Bidi.isolate("${Format.integer(value)} ${stringResource(R.string.unit_min)}")
+        unbroken("${Format.integer(value)} ${stringResource(R.string.unit_min)}")
 
     metric.isFitnessEstimate -> Format.decimal(value)
 
     else -> Format.integer(value)
 }
+
+/** [value] with its parts held together in a sentence, on one line and in their order. */
+private fun unbroken(value: String): String = Bidi.inSentence(value.replace(' ', '\u00A0'))
 
 /** [rowValue] for TalkBack, without a symbol. */
 @Composable

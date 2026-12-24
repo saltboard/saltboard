@@ -60,10 +60,12 @@ fun saltboardToggleButtonShapes(): ToggleButtonShapes =
 
 /**
  * The shapes of button [index] of a connected button group of [count] (single-select toggle rows):
- * the leading, middle or trailing `ButtonGroupDefaults` shapes in the app's corner style.
+ * the leading, middle or trailing `ButtonGroupDefaults` shapes in the app's corner style. A button
+ * alone in its row is a standalone one.
  */
 @Composable
 fun saltboardConnectedButtonShapes(index: Int, count: Int): ToggleButtonShapes {
+    if (count == 1) return saltboardToggleButtonShapes()
     val base = when (index) {
         0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
         count - 1 -> ButtonGroupDefaults.connectedTrailingButtonShapes()
