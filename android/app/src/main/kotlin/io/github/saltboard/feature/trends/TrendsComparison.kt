@@ -3,37 +3,54 @@
 
 package io.github.saltboard.feature.trends
 
+import io.github.saltboard.core.metric.ChangeRow
+import io.github.saltboard.core.metric.DetailMetric
+import io.github.saltboard.core.metric.MetricChange
+import io.github.saltboard.core.metric.UsualBand
 import io.github.saltboard.core.stats.Change
 import io.github.saltboard.core.stats.ComparableDays
+import io.github.saltboard.core.stats.Direction
 import io.github.saltboard.core.stats.Polarity
 import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.stats.comparableDays
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.model.DailySummaryV2
 import java.time.LocalDate
+import kotlin.math.abs
 
 /*
- * What the change lines of Trends compare (docs/health.md section 2, "Comparisons use
- * completed days"). The big numbers and the charts show every day up to today; a change line
- * reads only the days that [comparableDays] allows. Pure Kotlin, tested in TrendsComparisonTest.
+ * What Trends compares with the period before (docs/health.md section 2, "Comparisons use
+ * completed days"). Pure Kotlin, tested in TrendsComparisonTest.
  */
 
 /**
+ * The days a comparison names: [range] of the shown period, of which [worn] count. A day without a
+ * value in one of the two periods is left out of both.
+ */
+data class ComparedDays(val range: DateRange, val worn: Int = range.dayCount) {
+    val whole: Boolean get() = worn == range.dayCount
+}
+
+/**
  * One metric of the shown period ([current]) and of the period before it ([previous]), both over
- * the comparable days; null where those days have no value. [waiting]: the period before is still
- * loading.
+ * the same comparable days ([days] of the shown period); null where too few of those days have a
+ * value. [waiting]: the period before is still loading.
  */
 data class Compared(
     val current: Double?,
     val previous: Double?,
+    val days: ComparedDays?,
     private val waiting: Boolean = false,
 ) {
     /** A change will show once the period before has loaded: its line keeps its place. */
     val pending: Boolean get() = waiting && current != null
 
-    /** The change against the period before ([TrendMath.change]). */
-    fun change(threshold: Double, polarity: Polarity, percent: Boolean = false): Change? =
-        TrendMath.change(current, previous, threshold, polarity, percent)
+    /** The change of [metric], from the two numbers as they are shown ([MetricChange]). */
+    fun change(metric: DetailMetric): ChangeRow? = MetricChange.of(
+        metric,
+        current?.let { MetricChange.shown(metric, it) },
+        previous?.let { MetricChange.shown(metric, it) },
+    )
 }
 
 /**
@@ -43,12 +60,12 @@ data class Compared(
 class PeriodComparison(
     val range: DateRange,
     private val previous: DateRange,
-    private val today: LocalDate,
+    val today: LocalDate,
 ) {
     /**
-     * A metric that grows or moves during the day (steps, distance, calories, intensity minutes,
-     * resting heart rate, stress, the day's highest Body Battery): completed days only. [summary]
-     * turns the values, one per compared day, into the compared number.
+     * A metric that grows or moves during the day (steps, intensity minutes, resting heart rate,
+     * stress, the day's highest Body Battery): completed days only. [summary] turns the values,
+     * one per compared day, into the compared number.
      */
     fun <T> days(
         shown: Map<LocalDate, T>,
@@ -58,8 +75,8 @@ class PeriodComparison(
     ): Compared = compare(comparableDays(range, previous, today), shown, before, summary, value)
 
     /**
-     * A metric of the night that ends on the day (sleep, HRV, overnight charge): final once the
-     * watch has sent it, so today counts as soon as it has a value.
+     * A metric of the night that ends on the day (sleep, HRV): final once the watch has sent it, so
+     * today counts as soon as it has a value.
      */
     fun <T> nights(
         shown: Map<LocalDate, T>,
@@ -78,16 +95,29 @@ class PeriodComparison(
         summary: (List<Double?>) -> Double?,
         value: (T) -> Double?,
     ): Compared {
-        fun of(range: DateRange?, values: Map<LocalDate, T>?): Double? {
-            if (range == null || values == null) return null
-            return summary(TrendMath.perDay(range.days(), values, value))
+        val waiting = before == null
+        if (days == null) return Compared(null, null, null, waiting)
+        val now = TrendMath.perDay(days.current.days(), shown, value)
+        val then = before?.let { TrendMath.perDay(days.previous.days(), it, value) }
+        val recent = if (then == null) now else now.whereKnown(then)
+        val earlier = then?.whereKnown(now)
+        val named = ComparedDays(days.current, recent.count { it != null })
+        if (!recent.isEnough() || earlier?.isEnough() == false) {
+            return Compared(null, null, named, waiting)
         }
-        return Compared(
-            of(days?.current, shown),
-            of(days?.previous, before),
-            waiting = before == null,
-        )
+        return Compared(summary(recent), earlier?.let(summary), named, waiting)
     }
+
+    /**
+     * These values without the days whose counterpart in [other] has none, so a Monday is not
+     * compared with a whole week. A day without a counterpart, at the end of the longer of two
+     * months, stays.
+     */
+    private fun List<Double?>.whereKnown(other: List<Double?>): List<Double?> =
+        mapIndexed { i, value -> value.takeIf { i > other.lastIndex || other[i] != null } }
+
+    /** At least half of the days, as everywhere two times are compared (docs/health.md section 2). */
+    private fun List<Double?>.isEnough(): Boolean = 2 * count { it != null } >= size
 }
 
 /**
@@ -108,6 +138,21 @@ internal class PeriodDays(
     fun perDay(value: (DailySummaryV2) -> Double?): List<Double?> =
         TrendMath.perDay(days, shown, value)
 
+    /** The values of [perDay] on the completed days. */
+    fun completed(perDay: List<Double?>): List<Double?> =
+        perDay.filterIndexed { i, _ -> days[i].isBefore(comparison.today) }
+
+    /** The value of [perDay] on today; null in a period that is over. */
+    fun today(perDay: List<Double?>): Double? =
+        days.indexOf(comparison.today).takeIf { it >= 0 }?.let { perDay[it] }
+
+    /** The average of [perDay] over the completed days, or today's own number ([Headline]). */
+    fun headline(perDay: List<Double?>): Headline? {
+        val known = completed(perDay).filterNotNull()
+        if (known.isNotEmpty()) return Headline(known.average(), known.size, soFar = false)
+        return today(perDay)?.let { Headline(it, days = 1, soFar = true) }
+    }
+
     /** The person's usual [value]: the baseline's mean, null with too few valid days. */
     fun usual(value: (DailySummaryV2) -> Double?): Double? = TrendMath.baseline(baseline.map(value))
 
@@ -116,8 +161,90 @@ internal class PeriodDays(
         summary: (List<Double?>) -> Double? = TrendMath::mean,
         value: (DailySummaryV2) -> Double?,
     ): Compared = comparison.days(shown, before, summary, value)
+}
 
-    /** [PeriodComparison.nights] of [value]. */
-    fun comparedNights(value: (DailySummaryV2) -> Double?): Compared =
-        comparison.nights(shown, before, value)
+// ---------------------------------------------------------------- "Compared with the week before"
+
+/**
+ * What the comparison card can name, in its order, with the detail a row opens; the activity time
+ * has none and opens the list. Distance and active calories are not here: they move with the steps
+ * and would only say the same again.
+ */
+enum class ComparedKind(val metric: DetailMetric?) {
+    Steps(DetailMetric.Steps),
+    Intensity(DetailMetric.Intensity),
+    ActivityTime(null),
+    Sleep(DetailMetric.Sleep),
+    RestingHr(DetailMetric.HeartRate),
+    Hrv(DetailMetric.Hrv),
+    BodyBattery(DetailMetric.BodyBattery),
+    Stress(DetailMetric.Stress),
+}
+
+/**
+ * One row of the card: [recent] over the [days] of the shown period against [before], the same days
+ * of the period before it, both as they are shown.
+ */
+data class ComparedRow(
+    val kind: ComparedKind,
+    val recent: Double,
+    val before: Double,
+    val change: Change,
+    val days: ComparedDays,
+)
+
+/**
+ * The comparison card: [rows] are the metrics that changed, at most [MAX_ROWS] of them, those that
+ * changed most against their own threshold. Empty when every compared metric is about the same.
+ */
+data class PeriodChanges(val rows: List<ComparedRow>, val days: ComparedDays) {
+    companion object {
+        const val MAX_ROWS = 3
+
+        /** Threshold of the activity time, in percent (docs/health.md section 2). */
+        private const val TIME_THRESHOLD = 10.0
+
+        /**
+         * The card of the [compared] metrics; null without one that has a value in both periods.
+         * [days] are the completed days of the shown period, of which the card names as many as
+         * every metric has.
+         */
+        fun of(compared: Map<ComparedKind, Compared>, days: DateRange): PeriodChanges? {
+            val rows = compared.mapNotNull { (kind, value) -> row(kind, value) }
+            if (rows.isEmpty()) return null
+            val changed = rows.filter { it.change.direction != Direction.Same }
+                .sortedByDescending { strength(it) }
+                .take(MAX_ROWS)
+                .sortedBy { it.kind }
+            val fewest = rows.map { it.days }.filter { it.range == days }.minByOrNull { it.worn }
+            return PeriodChanges(changed, fewest ?: ComparedDays(days))
+        }
+
+        private fun row(kind: ComparedKind, compared: Compared): ComparedRow? {
+            val days = compared.days ?: return null
+            if (kind.metric == null) return timeRow(kind, compared, days)
+            return compared.change(kind.metric)
+                ?.let { ComparedRow(kind, it.recent, it.before, it.change, days) }
+        }
+
+        /** The activity time in full minutes, as it is shown. */
+        private fun timeRow(kind: ComparedKind, time: Compared, days: ComparedDays): ComparedRow? {
+            val recent = time.current?.let(MetricChange::fullMinutes) ?: return null
+            val before = time.previous?.let(MetricChange::fullMinutes) ?: return null
+            return TrendMath
+                .change(recent, before, TIME_THRESHOLD, Polarity.Neutral, percent = true)
+                ?.let { ComparedRow(kind, recent, before, it, days) }
+        }
+
+        /** How many times its threshold a metric has moved, so percent, minutes and bpm compare. */
+        private fun strength(row: ComparedRow): Double {
+            val metric = row.kind.metric
+            val threshold = when {
+                metric == null -> TIME_THRESHOLD
+                metric == DetailMetric.Sleep -> UsualBand.SLEEP_SECONDS
+                else -> metric.threshold
+            }
+            return abs(row.change.delta) / threshold
+        }
+    }
 }

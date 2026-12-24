@@ -26,13 +26,14 @@ import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.components.AutoSizeNumber
 import io.github.saltboard.core.ui.components.ChoiceLabelFit
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.metricNumber
 
 /** A stats tile: [label] over [value]; [spoken] is the value as TalkBack reads it, in words. */
 internal data class StatsTile(val label: String, val value: String, val spoken: String = value)
 
 /**
- * Stats tiles (label over value) on `surfaceContainer`, inside a History card: equal shares of one
+ * Stats tiles (label over value) on the inner grey of the neutral card, inside a History card: equal shares of one
  * row, or below each other at the full width when a share is too narrow for a value with its unit
  * or for a whole word of a label (200 % font on a small phone).
  */
@@ -82,7 +83,7 @@ private fun Tile(tile: StatsTile, modifier: Modifier) {
     Column(
         modifier
             .clip(MaterialTheme.shapes.small)
-            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .background(SaltboardTheme.topics.inner.container)
             .padding(SaltboardSpacing.s)
             // One text with the unit in words; the visible symbol is never read (#285).
             .clearAndSetSemantics { contentDescription = "${tile.label}, ${tile.spoken}" },
@@ -91,7 +92,7 @@ private fun Tile(tile: StatsTile, modifier: Modifier) {
         Text(
             tile.label,
             style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = SaltboardTheme.topics.inner.secondaryContent,
         )
         AutoSizeNumber(
             tile.value,

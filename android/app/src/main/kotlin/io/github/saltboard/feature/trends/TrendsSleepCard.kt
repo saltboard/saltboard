@@ -4,180 +4,188 @@
 package io.github.saltboard.feature.trends
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
-import io.github.saltboard.core.metric.UsualSleepTimes
+import io.github.saltboard.core.metric.MetricChange
 import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.GuideNumbers
-import io.github.saltboard.core.ui.chart.TrendBarChart
+import io.github.saltboard.core.ui.art.MetricGlyph
+import io.github.saltboard.core.ui.chart.PeriodBarColors
+import io.github.saltboard.core.ui.chart.PeriodBarData
+import io.github.saltboard.core.ui.chart.PeriodBarLine
+import io.github.saltboard.core.ui.chart.PeriodBars
+import io.github.saltboard.core.ui.components.AutoSizeNumber
+import io.github.saltboard.core.ui.components.CardChip
+import io.github.saltboard.core.ui.components.CardSkeleton
+import io.github.saltboard.core.ui.components.HeaderDetail
+import io.github.saltboard.core.ui.components.SaltboardCard
+import io.github.saltboard.core.ui.components.StatusLine
+import io.github.saltboard.core.ui.components.WideCardHeader
 import io.github.saltboard.core.ui.components.durationText
-import io.github.saltboard.core.ui.is24HourClock
-import io.github.saltboard.core.ui.signedDuration
+import io.github.saltboard.core.ui.components.unbroken
+import io.github.saltboard.core.ui.components.viewTrendClickable
+import io.github.saltboard.core.ui.loadingText
 import io.github.saltboard.core.ui.spokenDuration
+import io.github.saltboard.core.ui.spokenParts
+import io.github.saltboard.core.ui.spokenSentences
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
-
-// ---------------------------------------------------------------- sleep
-
-@Composable
-internal fun SleepCard(summary: TrendsSummary) {
-    val sleep = summary.sleep
-    if (!sleep.hasData) return
-    // Fixed data-series color, never the dynamic primary.
-    val primary = SaltboardTheme.colors.seriesSteps
-    val colors = sleep.qualifierPerNight.map { q ->
-        // Bars colored by Garmin's score qualifier (product.md "bar per night colored by score").
-        when (q?.uppercase()) {
-            "EXCELLENT" -> primary
-            "GOOD" -> primary.copy(alpha = 0.75f)
-            "FAIR" -> primary.copy(alpha = 0.5f)
-            "POOR" -> primary.copy(alpha = 0.3f)
-            else -> MaterialTheme.colorScheme.outline
-        }
-    }
-    val hours = sleep.durationPerNight.map { it?.div(3600.0) }
-    val metric = stringResource(R.string.trends_sleep_title)
-    TrendCard(
-        title = metric,
-        trailing = pluralText(
-            R.plurals.trends_short_nights,
-            sleep.shortNights,
-            sleep.shortNights,
-            sleep.nights,
-            GuideNumbers.sleepHours(),
-        ),
-        metric = DetailMetric.Sleep,
-    ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.l)) {
-            val meanSeconds = sleep.meanDurationSeconds
-            if (meanSeconds != null) {
-                HeroValue(
-                    durationText(meanSeconds, heroStyle()),
-                    label = withCoverage(
-                        stringResource(R.string.trends_avg_per_night),
-                        summary.coverage(sleep.durationPerNight),
-                        nights = true,
-                    ),
-                )
-            } else {
-                HeroValue(
-                    Format.duration(null),
-                    unit = null,
-                    label = stringResource(R.string.trends_avg_per_night),
-                )
-            }
-            if (sleep.meanScore != null) {
-                HeroValue(
-                    Format.integer(sleep.meanScore),
-                    unit = null,
-                    label = stringResource(R.string.trends_avg_sleep_score),
-                )
-            }
-        }
-        SleepChangeLines(summary)
-        UsualTimesLine(sleep.usualTimes)
-        TrendBarChart(
-            values = hours,
-            xLabels = xLabels(summary.period, summary.days),
-            description = seriesDescription(
-                metric,
-                summary,
-                sleep.durationPerNight,
-                nights = true,
-            ) {
-                Format.duration(it)
-            },
-            tooltip = { i ->
-                sleep.durationPerNight[i]?.let { seconds ->
-                    val score = sleep.scorePerNight[i]?.let { " · ${Format.integer(it)}" }.orEmpty()
-                    "${dayLabel(summary.days[i])} · ${Format.duration(seconds)}$score"
-                }
-            },
-            formatTick = { Format.hours(it) },
-            barColors = colors,
-            futureFrom = summary.futureFrom,
-            goal = TrendMath.SHORT_NIGHT_SECONDS / 3600.0,
-            goalLabel = stringResource(R.string.trends_sleep_7h, GuideNumbers.sleepHours()),
-        )
-        Text(
-            TrendsLegend.Sleep.text(),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
+import io.github.saltboard.core.ui.theme.Topic
+import io.github.saltboard.core.ui.theme.metricNumber
 
 /**
- * The Sleep card's comparison with the previous period: the duration change, the score change
- * when the period has a score, and the hot-season note under them.
+ * The nights on the purple block (docs/ux-trends.md section 5): the average night with the average
+ * score, how many were under seven hours, and a bar per night from zero with the seven-hour line. A night is over once the watch has sent
+ * it, so the last one always counts.
  */
 @Composable
-private fun SleepChangeLines(summary: TrendsSummary) {
+internal fun SleepCard(
+    summary: TrendsSummary,
+    modifier: Modifier = Modifier,
+    clickable: Boolean = true,
+) {
     val sleep = summary.sleep
-    ChangeLine(
-        sleep.durationChange,
-        summary.previousReference(),
-        pending = sleep.changePending,
-        formatDelta = ::signedDuration,
-    )
-    // The score line waits for the comparison period only when the period has a score.
-    if (sleep.scoreChange != null || (sleep.changePending && sleep.meanScore != null)) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
-        ) {
-            Text(
-                stringResource(R.string.metric_sleep_score),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (sleep.scoreChange != null) {
-                ChangeLine(sleep.scoreChange, summary.previousReference())
-            } else {
-                ChangeLinePlaceholder(summary.previousReference(), unchanged = true)
-            }
-        }
+    val topic = SaltboardTheme.topics.of(Topic.Sleep)
+    val tone = topic.block
+    val title = stringResource(R.string.today_sleep_title)
+    val average = stringResource(R.string.trends_avg_per_night)
+    // Whole minutes, so the number, TalkBack and the comparison say the same.
+    val seconds = MetricChange.wholeMinutes(sleep.meanDurationSeconds ?: 0.0)
+    val score = sleep.meanScore?.let {
+        stringResource(R.string.trends_average_score, Format.integer(it))
     }
-    if (summary.hotSeasonNote) HotSeasonNote(R.string.trends_sleep_hot_season)
-}
-
-/**
- * "Usually 23:20–07:05 · varies by about 40 min" (docs/health.md §2, sleep timing), or only
- * "Usually 23:20–07:05" when the variation rounds to 0 min; nothing without [times] (too few
- * nights).
- */
-@Composable
-internal fun UsualTimesLine(times: UsualSleepTimes?) {
-    if (times == null) return
-    val is24Hour = is24HourClock()
-    val window = Format.timeWindow(times.start, times.end, is24Hour)
-    val start = Format.timeOfDay(times.start, is24Hour)
-    val end = Format.timeOfDay(times.end, is24Hour)
-    if (times.variationMinutes == 0) {
-        SummaryLine(
-            stringResource(R.string.trends_sleep_usual_times_steady, window),
-            spoken = stringResource(R.string.trends_sleep_usual_times_steady_spoken, start, end),
+    val shortNights = shortNightsText(sleep)
+    val open = LocalOpenMetric.current?.takeIf { clickable }
+    val none = if (sleep.hasData) null else noNightsText(summary)
+    val spoken = if (none == null) {
+        spokenSentences(
+            spokenParts(title, average, spokenDuration(seconds), score),
+            shortNights,
+            spokenHighLow(summary.days, sleep.durationPerNight) { spokenDuration(it) },
         )
     } else {
-        SummaryLine(
-            stringResource(
-                R.string.trends_sleep_usual_times,
-                window,
-                Format.duration(times.variationMinutes * 60),
-            ),
-            spoken = stringResource(
-                R.string.trends_sleep_usual_times_spoken,
-                start,
-                end,
-                spokenDuration(times.variationMinutes * 60.0),
-            ),
-        )
+        spokenParts(title, none)
+    }
+    SaltboardCard(
+        modifier
+            .viewTrendClickable(
+                MaterialTheme.shapes.large,
+                open?.let { { it(DetailMetric.Sleep) } },
+            )
+            // After the click, which it would clear: the card is read once, in words.
+            .clearAndSetSemantics { contentDescription = spoken },
+        tone = tone,
+    ) {
+        Column(
+            Modifier.padding(horizontal = SaltboardSpacing.m, vertical = SaltboardSpacing.s),
+            verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
+        ) {
+            WideCardHeader(
+                topic = Topic.Sleep,
+                glyph = MetricGlyph.Sleep,
+                title = title,
+                tone = tone,
+                detail = { HeaderDetail(none ?: average) },
+            )
+            if (none == null) {
+                AverageNight(seconds, score)
+                shortNights?.let { StatusLine(it) }
+                NightBars(summary)
+            }
+        }
     }
 }
+
+/** "2 of 3 nights under 7 h"; null for a single night, which the average already says. */
+@Composable
+private fun shortNightsText(sleep: SleepStats): String? = if (sleep.nights < 2) {
+    null
+} else {
+    pluralStringResource(
+        R.plurals.trends_short_nights,
+        sleep.shortNights,
+        sleep.shortNights,
+        sleep.nights,
+        GuideNumbers.sleepHours(),
+    )
+}
+
+/** "per night · no nights synced yet". */
+@Composable
+private fun noNightsText(summary: TrendsSummary): String = stringResource(
+    if (summary.isComplete) {
+        R.string.trends_sleep_per_night_none
+    } else {
+        R.string.trends_sleep_per_night_none_yet
+    },
+)
+
+/** The average time asleep with the average [score] at the end of its line, or under it. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AverageNight(seconds: Double, score: String?) {
+    FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        val style = MaterialTheme.typography.displaySmall.metricNumber()
+        AutoSizeNumber(durationText(seconds, style), style = style)
+        if (score != null) CardChip(score)
+    }
+}
+
+@Composable
+private fun NightBars(summary: TrendsSummary) {
+    val topic = SaltboardTheme.topics.of(Topic.Sleep)
+    val hours = stringResource(R.string.trends_sleep_7h, GuideNumbers.sleepHours())
+    val data = remember(summary) {
+        PeriodBarData(
+            values = summary.sleep.durationPerNight,
+            labels = xLabels(summary.period, summary.days),
+        )
+    }
+    PeriodBars(
+        data,
+        PeriodBarColors(
+            bar = topic.accent,
+            onBar = topic.onAccent,
+            ink = topic.block.content,
+            quiet = topic.block.secondaryContent,
+        ),
+        height = NIGHT_BARS_HEIGHT,
+        line = PeriodBarLine(TrendMath.SHORT_NIGHT_SECONDS.toDouble(), unbroken(hours)),
+    )
+}
+
+/** The card while the nights load, in its size. */
+@Composable
+internal fun SleepCardSkeleton(summary: TrendsSummary, modifier: Modifier = Modifier) {
+    CardSkeleton(
+        label = loadingText(stringResource(R.string.today_sleep_title)),
+        tone = SaltboardTheme.topics.of(Topic.Sleep).block,
+        modifier = modifier,
+        lines = 3,
+    ) {
+        SleepCard(remember(summary) { TrendsUsual.sleep(summary) }, clickable = false)
+    }
+}
+
+private val NIGHT_BARS_HEIGHT = 80.dp

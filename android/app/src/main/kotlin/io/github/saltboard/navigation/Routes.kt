@@ -73,7 +73,7 @@ data class MetricDetailRoute(val metric: String, val date: String, val range: St
 
 /**
  * Activities list filtered to a type group ([group] = `ActivityGroup` name) and a date range (ISO dates),
- * pushed from "Activities by type" on Trends on the current tab's stack. Null = no such filter.
+ * pushed from the sports and the activity time of Trends on the current tab's stack. Null = no such filter.
  */
 @Serializable
 data class FilteredActivitiesRoute(val group: String?, val start: String?, val end: String?)

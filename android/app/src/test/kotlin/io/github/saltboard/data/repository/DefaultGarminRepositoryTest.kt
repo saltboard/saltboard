@@ -428,8 +428,8 @@ class DefaultGarminRepositoryTest : DefaultGarminRepositoryTestBase() {
         }
         val week = DateRange(LocalDate.parse("2026-11-09"), LocalDate.parse("2026-11-15"))
         // Each part of a week is its own request (PeriodCalls), loaded on its own.
-        val parts = PeriodCalls.own.associateWith { call ->
-            loadPart { call.load(repo, week, today) }
+        val parts = (PeriodCalls.compared + PeriodCalls.shownOnly).associateWith { call ->
+            loadPart { call.load(repo, week) }
         }
         assertTrue(parts.getValue(PeriodCalls.sleep).errorOrNull is GarminException.Unauthorized)
         assertEquals(emptyList<Any>(), parts.getValue(PeriodCalls.days).valueOrNull)

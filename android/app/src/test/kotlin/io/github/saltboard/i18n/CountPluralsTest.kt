@@ -21,23 +21,10 @@ class CountPluralsTest {
     private fun plural(id: Int, quantity: Int, vararg args: Any): String =
         RuntimeEnvironment.getApplication().resources.getQuantityString(id, quantity, *args)
 
-    private fun string(id: Int, vararg args: Any): String =
-        RuntimeEnvironment.getApplication().getString(id, *args)
-
     @Test
-    fun daysAtGoalAgreeWithTheDaysWithData() {
+    fun daysAtGoalAgreeWithTheDaysThatCount() {
         assertEquals("0 of 1 day at goal", plural(R.plurals.trends_days_at_goal, 1, 0, 1))
         assertEquals("1 of 7 days at goal", plural(R.plurals.trends_days_at_goal, 7, 1, 7))
-    }
-
-    @Test
-    fun calendarDescriptionCountsEachPartOnItsOwn() {
-        val goal = plural(R.plurals.trends_calendar_desc_goal, 30, 12, 30)
-        val activity = plural(R.plurals.trends_calendar_desc_activity, 1, 1)
-        assertEquals(
-            "Calendar of the month. 12 of 30 days reached the step goal, 1 day with an activity.",
-            string(R.string.trends_calendar_desc, goal, activity),
-        )
     }
 
     @Test
@@ -75,16 +62,20 @@ class CountPluralsTest {
         assertEquals("Cel osiągnięty: 0 z 1 dnia", plural(R.plurals.trends_days_at_goal, 1, 0, 1))
         assertEquals("1 dzień z aktywnością", activityDays(1))
         assertEquals("3 dni z aktywnością", activityDays(3))
-        // The month's average week reads in the form of its own number (#193).
-        fun month(perWeek: Int) =
-            plural(R.plurals.trends_insight_intensity_month, perWeek, perWeek.toString(), "150")
         assertEquals(
-            "W tym miesiącu średnio 152 minuty intensywności tygodniowo, powyżej celu 150.",
-            month(152),
+            "Cel osiągnięty: 1 z 2 pełnych dni",
+            plural(R.plurals.trends_full_days_at_goal, 2, 1, 2),
         )
-        assertEquals(
-            "W tym miesiącu średnio 160 minut intensywności tygodniowo, powyżej celu 150.",
-            month(160),
-        )
+    }
+
+    /** The metric details speak of 7 and 30 days, Me of 28 and 90 (#350). */
+    @Test
+    @Config(qualifiers = "ar")
+    fun arabicDaysFollowTheNumber() {
+        fun text(id: Int, count: Int) = plural(id, count, count.toString(), "x", "y")
+        assertEquals("آخر 7 أيام x، وقبلها y", text(R.plurals.me_changes_days, 7))
+        assertEquals("آخر 30 يومًا x، وقبلها y", text(R.plurals.me_changes_days, 30))
+        assertEquals("آخر 7 ليالٍ x، وقبلها y", text(R.plurals.me_changes_nights, 7))
+        assertEquals("آخر 28 ليلة x، وقبلها y", text(R.plurals.me_changes_nights, 28))
     }
 }

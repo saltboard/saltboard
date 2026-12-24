@@ -48,19 +48,18 @@ class QaScrollRenderTest {
     @Test
     fun weekScrollsToACardBelowTheWindow() {
         render("week")
-        val weight = compose.activity.getString(R.string.trends_weight_title)
+        val weight = compose.activity.getString(R.string.today_weight_title)
         assertTrue("Weight is below the window at first", !onScreen(weight))
         scroller.scrollTo(QaScroll.parse("weight"))
         waitOnScreen("Weight", weight)
     }
 
     @Test
-    fun monthScrollsToACardByItsEnumKey() {
+    fun monthScrollsToARowOfTiles() {
         render("month")
         val bodyBattery = compose.activity.getString(R.string.metric_body_battery)
         assertTrue("Body Battery is below the window at first", !onScreen(bodyBattery))
-        // The card key is the enum name BodyBattery, written body-battery.
-        scroller.scrollTo(QaScroll.parse("body-battery"))
+        scroller.scrollTo(QaScroll.parse("energy"))
         waitOnScreen("Body Battery", bodyBattery)
     }
 
@@ -146,7 +145,7 @@ class QaScrollRenderTest {
 
     /** A text [screen] shows once its content is there. */
     private fun contentOf(screen: String, account: SyntheticAccount): String = when (screen) {
-        "week", "month" -> compose.activity.getString(R.string.trends_totals_title)
+        "week", "month" -> compose.activity.getString(R.string.today_steps_title)
         "day" -> compose.activity.getString(R.string.today_body_battery_title)
         "settings" -> compose.activity.getString(R.string.settings_units_item)
         "activities-filtered" -> account.activities.first().type.title

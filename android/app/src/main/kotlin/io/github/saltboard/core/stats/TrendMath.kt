@@ -35,12 +35,10 @@ object TrendMath {
     const val BASELINE_DAYS = 28
     const val BASELINE_MIN_VALID_DAYS = 14
     const val SHORT_NIGHT_SECONDS = 7 * 3600
-    const val LONG_NIGHT_SECONDS = 9 * 3600
     const val WHO_WEEKLY_INTENSITY_MINUTES = 150
 
     /** Days in Garmin's HRV average, the dashed line next to the nightly values. */
     const val HRV_AVERAGE_DAYS = 7
-    const val DEFAULT_STEP_GOAL = 10_000.0
 
     /** Mean of the non-null values, null when there are none. */
     fun mean(values: List<Double?>): Double? {
@@ -105,22 +103,6 @@ object TrendMath {
         byDate: Map<LocalDate, T>,
         value: (T) -> Double?,
     ): List<Double?> = days.map { day -> byDate[day]?.let(value) }
-
-    /**
-     * Heat-grid level 0..4 of a day by steps vs goal (design.md: 5 alpha steps), null without data.
-     * < 25 %, < 50 %, < 75 %, < 100 %, goal reached.
-     */
-    fun heatLevel(steps: Double?, goal: Double): Int? {
-        if (steps == null || goal <= 0.0) return null
-        val ratio = steps / goal
-        return when {
-            ratio < 0.25 -> 0
-            ratio < 0.5 -> 1
-            ratio < 0.75 -> 2
-            ratio < 1.0 -> 3
-            else -> 4
-        }
-    }
 
     fun parseDate(text: String?): LocalDate? = text?.take(10)?.let {
         runCatching { LocalDate.parse(it) }.getOrNull()

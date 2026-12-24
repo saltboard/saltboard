@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.trends
 
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.compose.material3.Text
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -14,9 +15,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * The days-at-goal line and the month calendar description pass the number their noun agrees
- * with as the plural quantity (#58, docs/ux-i18n.md §4): the days with step data, not the days at
- * goal, and the active days for the activity part.
+ * The days-at-goal line passes the number its noun agrees with as the plural quantity (#58,
+ * docs/ux-i18n.md §4): the days that count, not the days at goal. While today is still open and
+ * below the goal the line says "full days", so nobody misses today in it.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = android.app.Application::class)
@@ -24,36 +25,43 @@ class DaysAtGoalPluralsRenderTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    @Test
-    fun daysAtGoalAgreeWithTheDaysWithData() {
-        compose.setContent { Text(daysAtGoal(daysAtGoal = 0, validDays = 1)) }
-        compose.onNodeWithText("0 of 1 day at goal").assertExists()
+    private fun steps(atGoal: Int, of: Int, todayAtGoal: Boolean = false, goal: Double? = 8_000.0) =
+        StepsStats(
+            perDay = emptyList(),
+            headline = null,
+            total = null,
+            todayInTotal = false,
+            goal = goal,
+            daysAtGoal = atGoal,
+            goalDays = of,
+            todayAtGoal = todayAtGoal,
+            change = null,
+        )
+
+    private fun assertLine(expected: String, steps: StepsStats, isComplete: Boolean = true) {
+        compose.setContent { Text(daysAtGoalText(steps, isComplete) ?: "nothing") }
+        compose.onNodeWithText(expected).assertExists()
     }
 
     @Test
-    fun oneDayAtGoalOfSeveralReadsInThePlural() {
-        compose.setContent { Text(daysAtGoal(daysAtGoal = 1, validDays = 7)) }
-        compose.onNodeWithText("1 of 7 days at goal").assertExists()
-    }
+    fun daysAtGoalAgreeWithTheDaysThatCount() =
+        assertLine("0 of 1 day at goal", steps(atGoal = 0, of = 1))
 
     @Test
-    fun calendarDescriptionCountsEachPartWithItsOwnNumber() {
-        compose.setContent {
-            Text(calendarDescription(daysAtGoal = 1, validDays = 30, activeDays = 1))
-        }
-        compose.onNodeWithText(
-            "Calendar of the month. 1 of 30 days reached the step goal, 1 day with an activity.",
-        ).assertExists()
-    }
+    fun oneDayAtGoalOfSeveralReadsInThePlural() =
+        assertLine("1 of 7 days at goal", steps(atGoal = 1, of = 7))
 
     @Test
-    @Config(qualifiers = "pl")
-    fun polishCalendarDescription() {
-        compose.setContent {
-            Text(calendarDescription(daysAtGoal = 0, validDays = 1, activeDays = 5))
-        }
-        compose.onNodeWithText(
-            "Kalendarz miesiąca. Cel kroków osiągnięty w 0 z 1 dnia, 5 dni z aktywnością.",
-        ).assertExists()
-    }
+    fun aRunningPeriodCountsItsFullDays() =
+        assertLine("1 of 2 full days at goal", steps(atGoal = 1, of = 2), isComplete = false)
+
+    @Test
+    fun todayCountsOnceItIsAtTheGoal() = assertLine(
+        "2 of 3 days at goal",
+        steps(atGoal = 2, of = 3, todayAtGoal = true),
+        isComplete = false,
+    )
+
+    @Test
+    fun noGoalSaysNothing() = assertLine("nothing", steps(atGoal = 0, of = 0, goal = null))
 }

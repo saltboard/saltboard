@@ -9,8 +9,18 @@
     <string name="me_changes_higher">Выше обычного</string>
     <string name="me_changes_lower">Ниже обычного</string>
     <string name="me_changes_steady">Без заметных изменений</string>
-    <string name="me_changes_days">последние %1$s дней %2$s, до этого %3$s</string>
-    <string name="me_changes_nights">последние %1$s ночей %2$s, до этого %3$s</string>
+    <plurals name="me_changes_days">
+        <item quantity="one">последний %1$s день %2$s, до этого %3$s</item>
+        <item quantity="few">последние %1$s дня %2$s, до этого %3$s</item>
+        <item quantity="many">последние %1$s дней %2$s, до этого %3$s</item>
+        <item quantity="other">последние %1$s дня %2$s, до этого %3$s</item>
+    </plurals>
+    <plurals name="me_changes_nights">
+        <item quantity="one">последняя %1$s ночь %2$s, до этого %3$s</item>
+        <item quantity="few">последние %1$s ночи %2$s, до этого %3$s</item>
+        <item quantity="many">последние %1$s ночей %2$s, до этого %3$s</item>
+        <item quantity="other">последние %1$s ночи %2$s, до этого %3$s</item>
+    </plurals>
     <string name="me_changes_weeks">последние %1$s недели %2$s в неделю, до этого %3$s</string>
     <string name="me_reference_title">Ниже рекомендации</string>
     <string name="me_reference_intensity_title">Минуты интенсивности в неделю, последние %1$s недели</string>

@@ -15,6 +15,7 @@ import io.github.saltboard.core.metric.Vo2Estimate
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.metric.WeighInAge
 import io.github.saltboard.core.stats.Change
+import io.github.saltboard.core.stats.Polarity
 import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.DateSkeleton
@@ -30,6 +31,8 @@ import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale
+import kotlin.math.ceil
+import kotlin.math.floor
 
 /*
  * Pure logic of the metric detail screen (docs/ux-metric-detail.md), unit-tested in MetricDetailModelTest:
@@ -40,7 +43,7 @@ import java.util.Locale
 /**
  * The Weight hero's weigh-in ([MetricDetailMath.heroWeighIn]): its own day, [weight] and [muscle]
  * in the shown unit (kg or lb), body fat and body water in percent (null when the scale did not
- * measure them), and whether it is out of date for the selected day ([WeighInAge]: muted, with the
+ * measure them), its [change] against the weigh-in before it, and whether it is out of date for the selected day ([WeighInAge]: muted, with the
  * history icon).
  */
 data class HeroWeighIn(
@@ -50,7 +53,11 @@ data class HeroWeighIn(
     val muscle: Double?,
     val outOfDate: Boolean,
     val bodyWaterPercent: Double? = null,
+    val change: WeighInChange? = null,
 )
+
+/** The [change] of a weigh-in, in the shown unit, against the one before it, of the day [since]. */
+data class WeighInChange(val change: Change, val since: LocalDate)
 
 /**
  * Where the Weight hero's backwards search ([io.github.saltboard.data.repository.WeighInSearch])
@@ -102,9 +109,7 @@ object MetricDetailMath {
      */
     fun fetchWindow(date: LocalDate, range: DetailRange, metric: DetailMetric? = null): DateRange {
         val shown = window(date, range)
-        if (metric ==
-            DetailMetric.Vo2Max
-        ) {
+        if (metric == DetailMetric.Vo2Max) {
             return DateRange(shown.start.minusDays(TrendMath.BASELINE_DAYS.toLong()), date)
         }
         val baselineStart = date.minusDays(TrendMath.BASELINE_DAYS.toLong())
@@ -113,6 +118,25 @@ object MetricDetailMath {
             date,
         )
     }
+
+    /**
+     * The days whose change [RangeFacts] tells: the range, as many days before it, and one more for
+     * a today that does not count yet. Null where nothing is compared. The days before
+     * [fetchWindow] are read after the chart's, for that one line alone.
+     */
+    fun comparedWindow(metric: DetailMetric, date: LocalDate, range: DetailRange): DateRange? =
+        if (RangeFacts.compares(metric, range)) {
+            DateRange.lastDays(date, RangeFacts.WINDOWS * range.days + 1)
+        } else {
+            null
+        }
+
+    /** Whether every day of [comparedWindow] was read, so nothing is compared with unknown days. */
+    fun isComparedRead(state: MetricDetailUiState): Boolean =
+        comparedWindow(state.metric, state.date, state.range)?.let { window ->
+            chunks(window, state.metric.source.chunkDays, state.today)
+                .all { it.start in state.readBlocks }
+        } ?: false
 
     /**
      * The resolved dates of [window] for the History card header (docs/ux-metric-detail.md): `4 Nov – 3 Dec` up
@@ -290,9 +314,9 @@ object MetricDetailMath {
      * line and the band), at least 2 h apart in total, so the axis never repeats a rounded label.
      */
     fun sleepHourTicks(values: List<Double>): List<Double> {
-        val low = kotlin.math.floor(values.minOrNull() ?: SLEEP_GUIDE_HOURS)
-        val high = kotlin.math.ceil(values.maxOrNull() ?: SLEEP_GUIDE_HOURS)
-        val step = kotlin.math.ceil(((high - low) / 2.0).coerceAtLeast(1.0))
+        val low = floor(values.minOrNull() ?: SLEEP_GUIDE_HOURS)
+        val high = ceil(values.maxOrNull() ?: SLEEP_GUIDE_HOURS)
+        val step = ceil(((high - low) / 2.0).coerceAtLeast(1.0))
         return listOf(low, low + step, low + 2 * step)
     }
 
@@ -392,7 +416,23 @@ object MetricDetailMath {
             muscle = reading?.muscleKg?.times(factor),
             outOfDate = WeighInAge.isOutOfDate(day, date),
             bodyWaterPercent = reading?.waterPercent,
+            change = weighInChange(entry, LatestWeighIn.of(weighIns, day.minusDays(1)), factor),
         )
+    }
+
+    /** [entry] against the weigh-in [before] it; null without one. A change below 0.1 kg is none. */
+    private fun weighInChange(
+        entry: WeightEntry,
+        before: WeightEntry?,
+        factor: Double,
+    ): WeighInChange? {
+        val change = TrendMath.change(
+            entry.weightKg,
+            before?.weightKg,
+            DetailMetric.Weight.threshold,
+            Polarity.Neutral,
+        ) ?: return null
+        return WeighInChange(change.copy(delta = change.delta * factor), before!!.localDate!!)
     }
 
     /**

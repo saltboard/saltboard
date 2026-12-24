@@ -3,7 +3,6 @@
 
 package io.github.saltboard.feature.today
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -17,11 +16,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -34,6 +31,7 @@ import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.art.MetricGlyph
 import io.github.saltboard.core.ui.chart.SaltboardStackedBar
 import io.github.saltboard.core.ui.components.AutoSizeNumber
+import io.github.saltboard.core.ui.components.CardChip
 import io.github.saltboard.core.ui.components.CardSkeleton
 import io.github.saltboard.core.ui.components.HeaderDetail
 import io.github.saltboard.core.ui.components.SaltboardCard
@@ -58,7 +56,6 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.Topic
 import io.github.saltboard.core.ui.theme.metricNumber
-import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.windowWidthDp
 import java.time.LocalTime
 
@@ -174,29 +171,9 @@ private fun TimeAsleep(sleepSeconds: Int, verdict: String) {
     ) {
         val style = MaterialTheme.typography.headlineLarge.metricNumber()
         AutoSizeNumber(durationText(sleepSeconds, style), style = style)
-        VerdictChip(verdict)
+        CardChip(verdict)
     }
 }
-
-/**
- * Garmin's word and score on the page's colour, so it reads as a label and not as a button. One line
- * at 100 % font is a pill; a longer text takes more lines, clear of the corners ([ChipCorner]).
- */
-@Composable
-private fun VerdictChip(text: String) {
-    WholeWordsText(
-        text,
-        MaterialTheme.typography.labelLarge.tabularNumbers(),
-        Modifier
-            .clip(SaltboardTheme.corners.shape(ChipCorner))
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(horizontal = SaltboardSpacing.s, vertical = SaltboardSpacing.xxs),
-        color = MaterialTheme.colorScheme.onSurface,
-    )
-}
-
-/** Half the height of a one-line chip. It does not grow with the chip, or it would cut the text. */
-internal val ChipCorner = 14.dp
 
 @Composable
 private fun TonightLine(text: String) {
@@ -313,9 +290,10 @@ internal fun SleepNotSyncedCard(onOpenGarminConnect: () -> Unit) {
 internal fun NoSleepCard(isToday: Boolean, onOpen: (DetailMetric) -> Unit = {}) {
     val quiet = SaltboardTheme.topics.neutral.secondaryContent
     SaltboardCard(
-        modifier = Modifier.viewTrendClickable(MaterialTheme.shapes.large) {
-            onOpen(DetailMetric.Sleep)
-        },
+        modifier = Modifier.viewTrendClickable(
+            MaterialTheme.shapes.large,
+            onClick = { onOpen(DetailMetric.Sleep) },
+        ),
     ) {
         Row(
             Modifier

@@ -54,9 +54,9 @@ import java.time.YearMonth
 /**
  * TRENDS (product.md "Trends", docs/ux-period-navigation.md): one week or one month, with the
  * choice between the two under the attribution line. The top bar (title opens the picker, ‹ ›
- * change the period), a reversed pager (swipe right for older periods), insights, totals, Month
- * heat-grid (a day opens [onOpenDay]), steps, sleep, recovery, stress, activities by type, VO2max,
- * weight. Tapping the selected tab again ([reselectSignal] changes) jumps to the current period, or
+ * change the period), a reversed pager (swipe right for older periods), the steps as the strong card
+ * (a day opens [onOpenDay]), four tiles, the comparison with the period before, the sports, sleep,
+ * recovery and the weight. Tapping the selected tab again ([reselectSignal] changes) jumps to the current period, or
  * scrolls to the top.
  *
  * @param length the length to open with; the screen's own choice counts from then on.
@@ -70,7 +70,7 @@ fun TrendsScreen(
     onOpenDay: (LocalDate) -> Unit = {},
     reselectSignal: Int = 0,
     onOpenMetric: (DetailMetric, LocalDate, DetailRange) -> Unit = { _, _, _ -> },
-    onOpenActivities: (ActivityGroup, DateRange) -> Unit = { _, _ -> },
+    onOpenActivities: (ActivityGroup?, DateRange) -> Unit = { _, _ -> },
 ) {
     val viewModel = saltboardViewModel {
         TrendsViewModel(
@@ -79,7 +79,6 @@ fun TrendsScreen(
             clock = it.clock,
             prefetcher = it.prefetcher,
             compute = it.dispatchers.compute,
-            showWeight = it.preferences.showWeight,
         )
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -204,7 +203,7 @@ private fun TrendsPager(
     scrollMemory: PagedScrollMemory,
     actions: TrendsPageActions,
     onOpenMetric: (DetailMetric, LocalDate, DetailRange) -> Unit,
-    onOpenActivities: (ActivityGroup, DateRange) -> Unit,
+    onOpenActivities: (ActivityGroup?, DateRange) -> Unit,
 ) {
     SaltboardPeriodPager(
         page = state.page,
@@ -223,7 +222,7 @@ private fun TrendsPager(
         if (index == state.page) {
             CompositionLocalProvider(
                 LocalOpenMetric provides { onOpenMetric(it, state.lastDay, state.detailRange(it)) },
-                LocalOpenActivities provides { onOpenActivities(it, state.range) },
+                LocalOpenActivities provides { group -> onOpenActivities(group, state.range) },
             ) {
                 TrendsPage(state, pageListState, actions, scrollMemory)
             }

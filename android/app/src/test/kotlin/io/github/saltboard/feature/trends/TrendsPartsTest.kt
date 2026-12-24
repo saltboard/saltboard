@@ -107,7 +107,7 @@ class TrendsPartsTest {
     @Test
     fun theRequestsAskForTheShownAndTheComparisonWeek() = runTest {
         val repo = FakeGarminRepository()
-        for (request in TrendsRequests.all) request.load(repo, empty, today, refresh = false)
+        for (request in TrendsRequests.all) request.load(repo, empty, refresh = false)
         val previous = empty.previous.range
         assertTrue(repo.network.contains("summaries/$week"))
         assertTrue(repo.network.contains("summaries/$previous"))

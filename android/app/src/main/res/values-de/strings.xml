@@ -46,7 +46,6 @@
     <string name="metric_active_kcal">Aktivkalorien</string>
     <string name="metric_body_battery">Body Battery</string>
     <string name="metric_stress">Stress</string>
-    <string name="metric_resting_hr">Ruheherzfrequenz</string>
     <string name="metric_sleep_score">Schlafwert</string>
 
     <string name="unit_bpm">S/min</string>

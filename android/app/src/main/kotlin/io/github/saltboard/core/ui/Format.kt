@@ -28,6 +28,7 @@ import java.time.format.TextStyle
 import java.time.temporal.TemporalAccessor
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.math.abs
 import kotlin.math.roundToLong
 
 /**
@@ -215,7 +216,7 @@ object Format {
 
     /** Signed minutes -> `−20m`, `+1h 05m`, `0m` (a true minus sign, like Garmin Connect). */
     fun signedMinutes(minutes: Int): String {
-        val total = kotlin.math.abs(minutes).toLong()
+        val total = abs(minutes).toLong()
         val magnitude = hoursMinutesRaw(total / 60, total % 60)
         return Bidi.isolate(
             when {
@@ -473,6 +474,11 @@ object Format {
         fun f(date: LocalDate, pattern: String) = date.format(formatterOf(pattern, locale))
         val full = DateSkeleton.fallback(skeleton)
         val hasDay = 'd' in skeleton
+        if (skeleton ==
+            DateSkeleton.WEEKDAY_SHORT
+        ) {
+            return f(start, full) + RANGE_DASH + f(end, full)
+        }
         val sameYear = start.year == end.year
         val sameMonth = sameYear && start.month == end.month
         if (sameMonth && (!hasDay || start.dayOfMonth == end.dayOfMonth)) return f(end, full)

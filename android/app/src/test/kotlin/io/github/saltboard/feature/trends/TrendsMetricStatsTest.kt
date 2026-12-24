@@ -4,14 +4,11 @@
 package io.github.saltboard.feature.trends
 
 import io.github.saltboard.core.metric.ActivityGroup
-import io.github.saltboard.core.stats.Tone
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.ActivityType
 import io.github.saltboard.data.model.DailySleep
 import io.github.saltboard.data.model.HrvBaseline
 import io.github.saltboard.data.model.HrvSummary
-import io.github.saltboard.data.model.MaxMetDay
-import io.github.saltboard.data.model.MaxMetValue
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.feature.trends.TrendsAggregationFixtures.afterWeek
 import io.github.saltboard.feature.trends.TrendsAggregationFixtures.d
@@ -22,18 +19,17 @@ import io.github.saltboard.feature.trends.TrendsAggregationFixtures.summarize
 import io.github.saltboard.feature.trends.TrendsAggregationFixtures.week
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The per-card statistics of [TrendsAggregator.summarize]: sleep, HRV, Body Battery, activities,
- * VO2 max and weight.
+ * The per-card statistics of [TrendsAggregator.summarize]: sleep, HRV, Body Battery, activities and
+ * weight.
  */
 class TrendsMetricStatsTest {
     private val eps = 1e-9
 
     @Test
-    fun sleepShortNightsAndInsight() {
+    fun shortNightsOfAPastPeriodAreCountedWithoutTheRuleOfTheLastSeven() {
         fun night(date: String, hours: Double, score: Int?) = DailySleep(
             calendarDate = date,
             sleepTimeSeconds = (hours * 3600).toInt(),
@@ -62,11 +58,10 @@ class TrendsMetricStatsTest {
         assertEquals(6.5 * 3600, s.sleep.meanDurationSeconds!!, eps)
         assertEquals(215.0 / 3, s.sleep.meanScore!!, eps)
         assertNull(s.sleep.durationPerNight[4])
-        assertTrue(s.insights.any { it is TrendInsight.ShortNights })
     }
 
     @Test
-    fun hrvUsesLatestStatusAndBand() {
+    fun hrvUsesTheLatestStatusAndBalancedRange() {
         val hrv = listOf(
             HrvSummary(
                 calendarDate = "2026-11-23",
@@ -91,10 +86,9 @@ class TrendsMetricStatsTest {
             afterWeek,
         )
         assertEquals(45.0, s.hrv.mean!!, eps)
-        assertEquals(46, s.hrv.latestWeeklyAverage)
-        assertEquals("UNBALANCED", s.hrv.latestStatus)
-        assertEquals(41.0, s.hrv.bandLow[2]!!, eps)
-        assertNull(s.hrv.bandLow[1])
+        assertEquals(46, s.hrv.weeklyAverage)
+        assertEquals("UNBALANCED", s.hrv.status)
+        assertEquals(41.0..57.0, s.hrv.balanced)
     }
 
     @Test
@@ -111,8 +105,8 @@ class TrendsMetricStatsTest {
             null,
             afterWeek,
         )
-        assertEquals(85.0, s.bodyBattery.meanHigh!!, eps)
-        assertEquals(15.0, s.bodyBattery.meanLow!!, eps)
+        assertEquals(85.0, s.bodyBattery.high.headline!!.value, eps)
+        assertEquals(15.0, s.bodyBattery.low!!.value, eps)
     }
 
     @Test
@@ -146,92 +140,31 @@ class TrendsMetricStatsTest {
         )
         assertEquals(2, s.activities.byType[1].count)
         assertEquals(setOf(d("2026-11-23"), d("2026-11-25")), s.activities.activeDays)
-        assertEquals(100.0, s.activities.timeChange!!.delta, eps)
+        assertEquals(600.0, s.activities.secondsPerDay[0]!!, eps)
+        assertNull(s.activities.secondsPerDay[1])
+        val time = s.changes!!.rows.single { it.kind == ComparedKind.ActivityTime }
+        assertEquals(100.0, time.change.delta, eps)
     }
 
+    /** The row shows a weigh-in of the period itself, never an older one. */
     @Test
-    fun vo2MaxLatestAndChangeVsPreviousPeriod() {
-        fun vo2(date: String, v: Double) =
-            MaxMetDay(generic = MaxMetValue(calendarDate = date, vo2MaxPreciseValue = v))
-        val s = summarize(
+    fun theWeightIsTheLatestWeighInOfThePeriod() {
+        fun weighed(vararg entries: WeightEntry) = summarize(
             TrendsPeriod.Week,
-            snapshot(week, maxMet = listOf(vo2("2026-11-24", 42.3))),
-            snapshot(prevWeek, maxMet = listOf(vo2("2026-11-17", 41.0))),
+            snapshot(week, weights = entries.toList(), before = older),
+            snapshot(prevWeek),
             null,
             afterWeek,
-        )
-        val v = s.vo2max!!
-        assertEquals(42.3, v.latest, eps)
-        assertEquals(1.3, v.change!!.delta, 1e-6)
-        assertEquals(Tone.Good, v.change!!.tone)
-        assertTrue(s.insights.any { it is TrendInsight.Vo2MaxUp })
+        ).weight
+        val tuesday = WeightEntry(calendarDate = "2026-11-24", date = 1L, weight = 80_000.0)
+        val friday = WeightEntry(calendarDate = "2026-11-27", date = 2L, weight = 79_000.0)
+        assertEquals(79.0, weighed(tuesday, friday)!!.kg, eps)
+        assertEquals(d("2026-11-27"), weighed(tuesday, friday)!!.date)
+        assertNull(weighed())
+        // A scale without body fat sends 0, which is no value.
+        assertNull(weighed(friday.copy(bodyFat = 0.0))!!.bodyFatPercent)
+        assertEquals(21.5, weighed(friday.copy(bodyFat = 21.5))!!.bodyFatPercent!!, eps)
     }
 
-    @Test
-    fun weightIsNeutralAndUsesKg() {
-        val weights = listOf(
-            WeightEntry(date = 1L, weight = 80_000.0),
-            WeightEntry(date = 2L, weight = 79_000.0),
-        )
-        val previous = listOf(WeightEntry(calendarDate = "2026-11-10", weight = 80_000.0))
-        val w = TrendsAggregator.weightStats(weights, previous)!!
-        assertEquals(79.0, w.latestKg, eps)
-        assertEquals(79.5, w.meanKg, eps)
-        assertEquals(-1.0, w.change!!.delta, eps)
-        assertEquals(Tone.Neutral, w.change!!.tone)
-        assertEquals(d("2026-11-10"), w.referenceDate)
-        assertNull(TrendsAggregator.weightStats(emptyList(), emptyList()))
-    }
-
-    @Test
-    fun weightBodyFatZeroIsNoValue() {
-        // Regression (weigh-ins): a scale without body fat sends 0, which showed "0%".
-        val noFat = listOf(WeightEntry(date = 1L, weight = 80_000.0, bodyFat = 0.0))
-        assertNull(TrendsAggregator.weightStats(noFat, emptyList())!!.latestBodyFat)
-        val fat = listOf(WeightEntry(date = 1L, weight = 80_000.0, bodyFat = 21.5))
-        assertEquals(21.5, TrendsAggregator.weightStats(fat, emptyList())!!.latestBodyFat!!, eps)
-    }
-
-    @Test
-    fun weightChangeNeverFallsBackToThePeriodsFirstWeighIn() {
-        // Regression (weigh-ins): without a previous weigh-in the line silently compared with the
-        // period's own first weigh-in.
-        val weights = listOf(
-            WeightEntry(date = 1L, weight = 80_000.0),
-            WeightEntry(date = 2L, weight = 79_000.0),
-        )
-        val none = TrendsAggregator.weightStats(weights, emptyList())!!
-        assertNull(none.change)
-        assertNull(none.referenceDate)
-
-        // The previous period is empty: compare with Garmin's previousDateWeight and name its day.
-        val before = WeightEntry(calendarDate = "2026-09-01", date = 0L, weight = 81_000.0)
-        val vsBefore = TrendsAggregator.weightStats(weights, emptyList(), before)!!
-        assertEquals(-2.0, vsBefore.change!!.delta, eps)
-        assertEquals(d("2026-09-01"), vsBefore.referenceDate)
-
-        // The previous period's last weigh-in wins over the older one.
-        val previous = listOf(WeightEntry(calendarDate = "2026-11-20", weight = 79_500.0))
-        val vsPrevious = TrendsAggregator.weightStats(weights, previous, before)!!
-        assertEquals(-0.5, vsPrevious.change!!.delta, eps)
-        assertEquals(d("2026-11-20"), vsPrevious.referenceDate)
-    }
-
-    @Test
-    fun weekUsesTheWeighInBeforeThePeriod() {
-        val weighIn = WeightEntry(calendarDate = "2026-11-25", date = 2L, weight = 79_000.0)
-        val before = WeightEntry(calendarDate = "2026-10-02", date = 1L, weight = 80_000.0)
-        val current = snapshot(week, weights = listOf(weighIn), before = before)
-        val previous = snapshot(prevWeek)
-        val summary = summarize(
-            TrendsPeriod.Week,
-            current,
-            previous,
-            null,
-            afterWeek,
-        )
-        val w = summary.weight!!
-        assertEquals(-1.0, w.change!!.delta, eps)
-        assertEquals(d("2026-10-02"), w.referenceDate)
-    }
+    private val older = WeightEntry(calendarDate = "2026-10-02", date = 0L, weight = 81_000.0)
 }

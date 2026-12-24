@@ -6,6 +6,7 @@ package io.github.saltboard.feature.today
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import io.github.saltboard.R
+import io.github.saltboard.core.metric.ShortNights
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.GuideNumbers
 
@@ -57,7 +58,7 @@ internal fun insightText(insight: Insight): String = when (insight.rule) {
 
     InsightRule.R4 -> stringResource(
         R.string.today_insight_r4,
-        Format.integer(TodayInsights.NIGHTS),
+        Format.integer(ShortNights.NIGHTS),
         Format.integer(insight.shortNights),
         GuideNumbers.sleepHours(),
     )

@@ -72,7 +72,7 @@ class TodayViewModelPrefetchTest {
     /** What the real prefetcher does for [date]: the same calls through the repository. */
     private suspend fun prefetch(repo: FakeGarminRepository, date: LocalDate) {
         val parts =
-            RepositoryPrefetchTarget(repo, FakeClock({ today })).parts(PrefetchItem.Day(date))
+            RepositoryPrefetchTarget(repo).parts(PrefetchItem.Day(date))
         parts.forEach { it.fetch() }
     }
 
@@ -151,7 +151,7 @@ class TodayViewModelPrefetchTest {
         busy: Int = 0,
         rules: PrefetchRules = PrefetchRules.App,
     ) = Prefetcher(
-        target = RepositoryPrefetchTarget(repo, FakeClock({ today })),
+        target = RepositoryPrefetchTarget(repo),
         gate = object : PrefetchGate {
             override val foregroundInFlight = MutableStateFlow(busy)
 
@@ -234,7 +234,7 @@ class TodayViewModelPrefetchTest {
             override fun isCoolingDown() = false
         }
         val prefetcher = Prefetcher(
-            target = RepositoryPrefetchTarget(repo, FakeClock({ today })),
+            target = RepositoryPrefetchTarget(repo),
             gate = gate,
             conditions = PrefetchConditions { PrefetchState(allowed = true, metered = false) },
             scope = backgroundScope,

@@ -4,23 +4,20 @@
 package io.github.saltboard.feature.me
 
 import androidx.compose.runtime.Immutable
+import io.github.saltboard.core.metric.ChangeRow
 import io.github.saltboard.core.metric.DetailMetric
-import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.HrvStatusMath
 import io.github.saltboard.core.metric.HrvStatusShare
-import io.github.saltboard.core.metric.UsualBand
+import io.github.saltboard.core.metric.MetricChange
 import io.github.saltboard.core.metric.Vo2Medians
 import io.github.saltboard.core.metric.Vo2Trend
 import io.github.saltboard.core.metric.WornDays
-import io.github.saltboard.core.stats.Change
 import io.github.saltboard.core.stats.Direction
-import io.github.saltboard.core.stats.Polarity
 import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.Section
 import io.github.saltboard.data.model.DailySummaryV2
 import java.time.LocalDate
-import kotlin.math.floor
 
 /*
  * "Over the last months" and "Below the reference" (docs/ux-me.md section 5, rules: docs/health.md
@@ -40,22 +37,6 @@ enum class ChangeGroup {
 
     /** The change is smaller than the metric's threshold. */
     Steady,
-}
-
-/**
- * One metric over the last weeks ([recent]) and [before], both rounded as they are shown, so the
- * [change] is what a reader gets from the two numbers. Sleep in seconds, intensity minutes a week.
- */
-@Immutable
-data class ChangeRow(
-    val metric: DetailMetric,
-    val recent: Double,
-    val before: Double,
-    val change: Change,
-) {
-    /** The range of the detail that shows the days this row speaks of. */
-    val range: DetailRange
-        get() = if (metric.isFitnessEstimate) DetailRange.D90 else DetailRange.D30
 }
 
 /**
@@ -108,19 +89,11 @@ object ChangeRules {
         before: List<Double?>,
         minRecent: Int = TrendMath.BASELINE_MIN_VALID_DAYS,
         minBefore: Int = BEFORE_MIN_DAYS,
-        shown: (Double) -> Double = ::whole,
+        shown: (Double) -> Double = MetricChange::whole,
     ): ChangeRow? {
         val now = TrendMath.baseline(recent, minRecent)?.let(shown) ?: return null
         val then = TrendMath.baseline(before, minBefore)?.let(shown) ?: return null
-        val threshold =
-            if (metric == DetailMetric.Sleep) UsualBand.SLEEP_SECONDS else metric.threshold
-        val change = if (metric.percentChange) {
-            TrendMath.change(now, then, threshold, Polarity.Neutral, percent = true)
-        } else {
-            // Decimals do not add up in binary: exactly at the threshold must count.
-            TrendMath.change(tenths(now - then), 0.0, threshold, Polarity.Neutral)
-        }
-        return change?.let { ChangeRow(metric, now, then, it) }
+        return MetricChange.of(metric, now, then)
     }
 
     /**
@@ -140,13 +113,6 @@ object ChangeRules {
 
         else -> false
     }
-
-    internal fun whole(value: Double): Double = floor(value + 0.5)
-
-    internal fun tenths(value: Double): Double = whole(value * 10) / 10
-
-    /** Seconds in whole minutes, as a duration shows them. */
-    internal fun wholeMinutes(seconds: Double): Double = whole(seconds / 60) * 60
 }
 
 /** Builds [MeChanges] and the [BelowReference] rows on [today] from what has arrived. */
@@ -242,7 +208,7 @@ internal class MeChangesBuilder(private val parts: MeParts) {
         val recent = half(today) ?: return null
         val before = half(today.minusDays(Vo2Trend.HALF_DAYS.toLong())) ?: return null
         return ChangeRules.compare(DetailMetric.FitnessAge, listOf(recent), listOf(before), 1, 1) {
-            ChangeRules.tenths(it)
+            MetricChange.tenths(it)
         }
     }
 
@@ -265,7 +231,7 @@ internal class MeChangesBuilder(private val parts: MeParts) {
         DetailMetric.Sleep,
         lastNights.days().map { nights[it] },
         before(lastNights).days().map { nights[it] },
-        shown = ChangeRules::wholeMinutes,
+        shown = MetricChange::wholeMinutes,
     )
 
     private fun intensityOf(day: DailySummaryV2): Double? =
@@ -284,7 +250,7 @@ internal class MeChangesBuilder(private val parts: MeParts) {
         ::aWeek,
     )
 
-    private fun aWeek(aDay: Double): Double = ChangeRules.whole(aDay * ChangeRules.DAYS_A_WEEK)
+    private fun aWeek(aDay: Double): Double = MetricChange.whole(aDay * ChangeRules.DAYS_A_WEEK)
 
     private fun everyHalfUp(row: ChangeRow): Boolean = daily(weeks, ::intensityOf)
         .chunked(weeks.dayCount / 2)
@@ -325,7 +291,7 @@ internal class MeChangesBuilder(private val parts: MeParts) {
             ?.let(::aWeek)
             ?.takeIf { it < TrendMath.WHO_WEEKLY_INTENSITY_MINUTES && !improving }
         val sleep = TrendMath.baseline(lastNights.days().map { nights[it] })
-            ?.let(ChangeRules::wholeMinutes)
+            ?.let(MetricChange::wholeMinutes)
             ?.takeIf { it < TrendMath.SHORT_NIGHT_SECONDS }
         return listOfNotNull(
             minutes?.let { BelowReference(DetailMetric.Intensity, it) },

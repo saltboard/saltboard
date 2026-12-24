@@ -7,8 +7,6 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -25,6 +23,8 @@ import io.github.saltboard.core.ui.chart.ChartLabel
 import io.github.saltboard.core.ui.chart.SaltboardColumnChart
 import io.github.saltboard.core.ui.chart.SaltboardLineChart
 import io.github.saltboard.core.ui.chart.SaltboardRangeBarChart
+import io.github.saltboard.core.ui.chart.chartAxisNumber
+import io.github.saltboard.core.ui.chart.roundTicks
 import io.github.saltboard.core.ui.components.ConnectedChoiceRow
 import io.github.saltboard.core.ui.formatValue
 import io.github.saltboard.core.ui.theme.SaltboardSizes
@@ -176,7 +176,7 @@ internal fun HistoryChartOf(
                 highlightIndex = highlight,
                 goal = goal,
                 goalLabel = goalLabel,
-                yFormatter = { v -> io.github.saltboard.core.ui.chart.chartAxisNumber(v) },
+                yFormatter = { v -> chartAxisNumber(v) },
                 tooltip = tooltip,
                 contentDescription = description,
                 onSelect = onSelect,
@@ -206,9 +206,12 @@ internal fun HistoryChartOf(
             } else {
                 emptyList()
             }
+            val drawn = idx.map { values[it]!! } + secondaryIdx.map { points[it].secondary!! } +
+                listOfNotNull(band?.start, band?.endInclusive)
             SaltboardLineChart(
                 x = idx.map { it.toDouble() },
                 y = idx.map { values[it]!! },
+                yTicks = drawn.takeIf { it.isNotEmpty() }?.let { roundTicks(it.min(), it.max()) },
                 height = SaltboardSizes.chartOnDetail,
                 color = seriesColor(metric),
                 xRange = 0.0..(points.size - 1).coerceAtLeast(1).toDouble(),
@@ -230,17 +233,17 @@ internal fun HistoryChartOf(
 }
 
 /**
- * The dashed line of a bar History chart and its label: the steps goal (the day's, else 10,000)
- * up to 90D, the intensity "150 / week" on 1Y, none for the other metrics.
+ * The dashed line of a bar History chart and its label: the steps goal up to 90D (the day's, else
+ * the last one before it, and none for a person without a goal, as on Trends), the intensity
+ * "150 / week" on 1Y, none for the other metrics.
  */
 @Composable
 private fun barGoal(state: MetricDetailUiState): Pair<Double?, String?> {
     val long = state.range.isLong
     return when (state.metric) {
         DetailMetric.Steps -> {
-            val dayGoal = state.history.goal[state.date] ?: TrendMath.DEFAULT_STEP_GOAL
-            val goal = if (long) null else dayGoal
-            goal to stringResource(R.string.trends_goal)
+            val dayGoal = MetricDetailMath.latestOnOrBefore(state.history.goal, state.date)?.second
+            dayGoal?.takeIf { !long } to stringResource(R.string.trends_goal)
         }
 
         DetailMetric.Intensity -> {

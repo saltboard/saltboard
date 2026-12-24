@@ -99,7 +99,9 @@ on accent 5.2:1. **Data shapes** (bars, lines, calendar days, stages) reach at l
 outline that does. On the hero, text has 8.0:1 and quieter text 5.9:1; its badge and bar are drawn in its text colour. On the hero of Me
 it is 8.7:1 and 6.0:1, and its chart is drawn in the text colour, too (`ChartInk`).
 `topics.data` holds the shades of parts of one whole, which no topic has: the sleep stages on the sleep block, the resting
-share of stress and of calories on the neutral card. Shades that lie beside each other also differ by height, stripes or
+share of stress and of calories on the neutral card, and the bars and filled days on the hero (`heroBar`, with
+`onHeroBar` for the numbers in them). `topics.inner` is the tone of a tile inside a neutral card (`#EEF1F4`, dark `#263541`),
+so it never mixes the greenish surface steps with the blue-grey card. Shades that lie beside each other also differ by height, stripes or
 a gap, and by name in the legend (`SaltboardStackedBar`).
 Color-vision check (Machado 2009, full severity, ΔE76): some topics look alike to a color-blind person, above all
 **sleep and energy** (0.5 apart for deutan in light, 3 in dark), so the badge shape and the name are required, not
@@ -108,7 +110,7 @@ by side in the vitals row, stay at least 61 apart.
 
 **Data-series colors.** `SaltboardColors.seriesSteps` / `seriesIntensity` / `seriesBattery` are fixed identity colors for data, like
 the activity colors: they **never** follow dynamic color and never come from `secondary`/`tertiary`, so charts stay vivid
-in dark mode and with a low-chroma wallpaper. Trends and the metric details use one each for steps,
+in dark mode and with a low-chroma wallpaper. The metric details use one each for steps,
 intensity minutes and Body Battery. `seriesSteps` is the brand teal and is also the default chart series color and the
 "today / selected bar" accent. Charts always carry labels, so color is never alone.
 
@@ -309,7 +311,10 @@ never for body text.
 | Curve of a day | `DayCurve`: 24 hours wide, highest and lowest value marked, a dot at the last sample, dots for the hours to come | custom |
 | Quiet row | `QuietRow`: an outlined row on the page's colour with glyph, name, value and small dated text; `QuietLink`: the same row that leads somewhere, with an icon and no value | stable |
 | Dots of a small group | `DotPlot`: one dot per value on an axis, equal ones on each other, one marked by its shape and label; the whole plot is the tap target (the own months of Me) | custom |
-| Small chart of a tile | `SmallLine` (gaps in the data break it, a dot at the end) and `SmallBars`: no axis; the values that matter are written beside them, and TalkBack reads those | custom |
+| Bars of a week or month | `PeriodBars`: from zero, one slot per day, the value in its bar, above it or left to the touch, a dashed line for a goal, today as an outline (steps and nights of Trends) | custom |
+| Calendar of a month | `MonthCalendar`: a filled Sunny shape at the goal, else a ring with a thick arc for the share, a dot, a frame for today; `PeriodLegendItem` explains the marks | custom |
+| Rows of a list card | `RowsCard` with `MetricTextRow` or `MetricListRow`: badge, title, small text and a value at the end, each row a button of its own (Trends, Me) | stable |
+| Small chart of a tile | `SmallLine` (gaps in the data break it, a dot at the end, a band for the usual range) and `SmallBars`: no axis; the values that matter are written beside them, and TalkBack reads those | custom |
 | Status chips (HRV "Balanced") | `AssistChip` (non-clickable → `SuggestionChip`) with trend-color leading icon | stable |
 | Activity type filters | `FilterChip` row | stable |
 | Activity rows | `ListItem` (leading glyph, headline name, supporting date·duration·distance, trailing key metric per type, `rowMetric`) | stable |
@@ -370,11 +375,8 @@ WEEK / MONTH                        ACTIVITIES
 └──────────────────────────┘
 ```
 
-Month adds a **calendar heat-grid** under the totals. It is a 7-column grid of 48 dp cells (`shapes.small`, ripple), tinted `seriesSteps` at 5 alpha steps by
-steps-vs-goal, with a 4 dp dot in `onSurface` on days that have an activity. Today's cell has a 2 dp `seriesSteps` outline.
-Tapping a past day (or today) pushes the **Day** screen (`DayRoute(date)`) on the Month stack: Today's content for that date, a back arrow,
-the date as title and the day arrows, with the nav bar hidden; back returns to the same month and scroll position. Future days are not clickable.
-Each cell is its own TalkBack node ("Wednesday 3 December, 8,412 steps, 84 percent of goal, activity", action "Open day").
+The week and month sketch shows the idea only; the cards, their order and the month calendar are specified in
+`docs/ux-trends.md`.
 
 ```text
 ACTIVITY DETAIL                     SETTINGS
@@ -430,8 +432,8 @@ ACTIVITY DETAIL                     SETTINGS
   distance, floors, active kilocalories, intensity minutes, activity count and time, period totals) shows `0` when
   Garmin answered for the day. An **unknown value** (not synced, no reading, failed, offline with no cache) shows
   `—` in the number's slot, with no unit and a reason line ("not synced", "no reading", "offline", "not loaded"); the
-  cards of Today up to the vitals, the totals, sleep and recovery cards and the metric detail hero keep their
-  frames this way. Cards that have nothing to show at all (heart rate, blood oxygen, weight, VO2max, Insights and
+  cards of Today up to the vitals, the tiles and the sleep card of Trends and the metric detail hero keep their
+  frames this way. Cards that have nothing to show at all (heart rate, blood oxygen, weight, VO2max and
   the like) are hidden. On screens `docs/ux-empty-states.md` does not cover (activity detail), a missing stat or
   chart is hidden, never a `—`.
 
@@ -476,7 +478,7 @@ the main screens' top bar and the attribution line, in every language at 320, 36
   Use **lines** for continuous signals or trends (all-day HR, resting HR, HRV, activity HR). Use **range bars** for Body
   Battery high and low. Use a **stacked horizontal bar** for sleep stages and stress proportions. Never use pie charts.
 - **Gridlines:** at most 3 horizontal gridlines, 1 dp, `outlineVariant` at 50%. No vertical gridlines. No chart border.
-- **Axes:** the Y axis sits on the right with 3 labels, rounded to clean numbers. The X axis shows day initials (Week) or 1/8/15/22/29 (Month), or
+- **Axes:** the Y axis sits on the right with 3 to 5 labels at round steps (`roundTicks`: 1, 1.5, 2, 2.5, 3, 4, 5, 6 or 8 times a power of ten). The X axis shows day initials (Week) or 1/8/15/22/29 (Month), or
   hour marks 0/6/12/18 (24 h). Labels use `labelSmall` with `tnum`.
 - **Color:** data uses the fixed series colors of section 2.1, or its topic's `series` on a card in the new look, at least
   3:1 against the card and never dynamic roles: the default is `seriesSteps`, and non-current
@@ -795,7 +797,7 @@ exported SVGs and the contact sheet: `design/icons/metrics/` (README).
 Not shown in the app yet, planned glyphs when they arrive: hydration (coconut or a water drop), respiration (a breeze),
 floors (dune steps), training readiness/status (the target).
 
-- **Where:** Today and Me (every card, tile and row, in a `TopicBadge`), the list of all metrics, the Fitness card tiles of Trends, the metric detail hero (`duo` in `onSecondaryContainer`
+- **Where:** Today, Trends and Me (every card, tile and row, in a `TopicBadge`), the list of all metrics, the metric detail hero (`duo` in `onSecondaryContainer`
   on a 48 dp `Cookie9Sided` in `secondaryContainer`), the activity stat tiles (18 dp `onSurfaceVariant` before the
   label, top-aligned with its first line; the sweat-loss tile uses the full-colour coconut with Surf art on;
   `docs/ux-activity-extras.md` §1.2.1) and the share image's secondary metrics (32 px in the secondary ink). Not the launcher icon, the tab bar, the

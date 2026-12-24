@@ -29,9 +29,8 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.saltboardSheetShape
 
 /**
- * ⓘ next to "No new estimate since ‹date›" (docs/ux-fitness-metrics.md sections 2.1 and 3), on
- * the Fitness card and the VO2max detail hero: a sheet says which activities update VO2max. It
- * is its own TalkBack button ("Why VO2max is not updating"), never inside a clickable tile.
+ * ⓘ next to "No new estimate since ‹date›" (docs/ux-fitness-metrics.md section 3) in
+ * the VO2max detail hero: a sheet says which activities update VO2max. It is its own TalkBack button ("Why VO2max is not updating"), never inside a clickable tile.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

@@ -203,7 +203,8 @@ class MetricDetailModelTest {
         val hr = HistoryMappers.fromDailySummaries(DetailMetric.HeartRate, days)
         assertEquals(mapOf(LocalDate.parse("2026-12-01") to 52.0), hr.primary)
         val steps = HistoryMappers.fromDailySummaries(DetailMetric.Steps, days)
-        assertEquals(mapOf(LocalDate.parse("2026-12-02") to 8000.0), steps.primary) // 0 steps = not worn
+        // 0 steps: not worn.
+        assertEquals(mapOf(LocalDate.parse("2026-12-02") to 8000.0), steps.primary)
         assertEquals(9000.0, steps.goal[LocalDate.parse("2026-12-02")]!!, eps)
     }
 
@@ -500,5 +501,21 @@ class MetricDetailModelTest {
         val change = MetricDetailMath.compositionChange(history, today, DetailRange.D90)!!
         assertEquals(MassDirection.DOWN, change.fatMass.direction)
         assertEquals(-1.6, change.fatMass.deltaKg, eps)
+    }
+
+    @Test
+    fun aWeighInIsComparedWithTheOneBeforeIt() {
+        fun entry(date: String, kg: Double) = WeightEntry(
+            calendarDate = date,
+            date = LocalDate.parse(date).toEpochDay(),
+            weight = kg * 1_000,
+        )
+        val weighIns = listOf(entry("2026-11-20", 81.0), entry("2026-12-02", 80.6))
+        val change = MetricDetailMath.heroWeighIn(weighIns, today)!!.change!!
+        assertEquals(-0.4, change.change.delta, 1e-6)
+        assertEquals(LocalDate.parse("2026-11-20"), change.since)
+        // The first weigh-in has nothing before it.
+        val first = MetricDetailMath.heroWeighIn(weighIns, LocalDate.parse("2026-11-25"))!!
+        assertNull(first.change)
     }
 }

@@ -56,6 +56,28 @@ class NiceTicksTest {
         }
     }
 
+    /** The heart rate axis: steps a reader counts in, never 50, 130, 210. */
+    @Test
+    fun roundTicksAreMultiplesOfTheirStep() {
+        assertEquals(listOf(40.0, 80.0, 120.0, 160.0), roundTicks(48.0, 150.0))
+        assertEquals(listOf(50.0, 100.0, 150.0, 200.0, 250.0), roundTicks(50.0, 205.0))
+        assertEquals(listOf(50.0, 52.0, 54.0, 56.0), roundTicks(50.0, 56.0))
+        assertEquals(listOf(52.0, 53.0, 54.0), roundTicks(52.0, 52.0))
+        assertEquals(listOf(0.0, 50.0, 100.0), roundTicks(0.0, 100.0))
+        for (low in 0..120 step 7) {
+            for (high in low..260 step 11) {
+                val ticks = roundTicks(low.toDouble(), high.toDouble())
+                val step = ticks[1] - ticks[0]
+                val name = "$low..$high -> $ticks"
+                assertTrue(name, ticks.size in 3..5)
+                assertTrue(name, ticks.first() <= low && ticks.last() >= high)
+                assertTrue(name, ticks.all { it % step == 0.0 })
+            }
+        }
+        assertEquals(3, roundTicks(Double.NaN, 5.0).size)
+        assertEquals(5_000.0, roundTicks(300.0, 4_800.0).last(), 0.0)
+    }
+
     @Test
     fun axisNumbers() {
         assertEquals("6k", chartAxisNumber(6000.0))

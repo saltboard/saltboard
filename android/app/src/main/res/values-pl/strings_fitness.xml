@@ -4,19 +4,14 @@
 <!-- Polish (pl). Translated with AI (rules: docs/ux-i18n.md).
      Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
 <resources>
-    <!-- Fitness card (Today, Trends) -->
+    <!-- Fitness card (Me) -->
     <string name="fitness_card_title">Kondycja</string>
-    <string name="fitness_card_subtitle">Szacunki Garmina</string>
     <string name="fitness_vo2max">VO2max</string>
     <string name="fitness_age">Wiek sprawnościowy</string>
     <string name="fitness_unit_years">lat</string>
-    <string name="fitness_updated">Zaktualizowano %1$s · %2$s</string>
     <string name="fitness_age_updated">Zaktualizowano %1$s</string>
-    <string name="fitness_sport_run">bieg</string>
-    <string name="fitness_sport_ride">jazda</string>
     <string name="fitness_actual_age">Wiek rzeczywisty %1$d</string>
     <string name="fitness_achievable">Osiągalny %1$d</string>
-    <string name="fitness_vo2_a11y">VO2max, %1$s mililitrów na kilogram na minutę. %2$s</string>
     <plurals name="fitness_age_a11y">
         <item quantity="one">Wiek sprawnościowy, %1$d rok. %2$s</item>
         <item quantity="few">Wiek sprawnościowy, %1$d lata. %2$s</item>
@@ -26,8 +21,6 @@
     <!-- Changes: "↑ 1,7 w ciągu 90 dni"; the fitness_period_* words are in the genitive -->
     <string name="fitness_change">%1$s w ciągu %2$s</string>
     <string name="fitness_change_same">Bez zmian w ciągu %1$s</string>
-    <string name="fitness_change_same_short">Bez zmian</string>
-    <string name="fitness_change_this_period">%1$s względem poprzedniego okresu</string>
     <string name="fitness_period_30d">%1$s dni</string>
     <string name="fitness_period_90d">%1$s dni</string>
     <string name="fitness_period_1y">roku</string>

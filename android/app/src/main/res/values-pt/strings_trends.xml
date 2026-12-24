@@ -20,53 +20,23 @@
     <string name="trends_go_to_this_month">Ir para este mês</string>
     <string name="trends_no_days_yet">nenhum dia ainda</string>
     <string name="trends_tile_failed">não carregou</string>
-    <string name="trends_activities_count_title">Atividades</string>
-    <string name="trends_this_week_lower">esta semana</string>
-    <string name="trends_this_month_lower">este mês</string>
-    <string name="trends_today_so_far_steps">Hoje até agora: %1$s passos. Os próximos dias aparecem conforme chegam.</string>
     <string name="trends_sleep_per_night_none_yet">por noite · nenhuma noite sincronizada ainda</string>
     <string name="trends_sleep_per_night_none">por noite · nenhuma noite registrada</string>
     <string name="trends_no_readings_week">sem leituras nesta semana</string>
     <string name="trends_no_readings_month">sem leituras neste mês</string>
-    <string name="trends_steps_zero_tooltip">%1$s · %2$s</string>
-    <string name="trends_label_with_coverage">%1$s · %2$s</string>
     <plurals name="trends_coverage_days">
         <item quantity="one">%1$d de %2$d dia</item>
         <item quantity="many">%1$d de %2$d de dias</item>
         <item quantity="other">%1$d de %2$d dias</item>
     </plurals>
-    <plurals name="trends_coverage_nights">
-        <item quantity="one">%1$d de %2$d noite</item>
-        <item quantity="many">%1$d de %2$d de noites</item>
-        <item quantity="other">%1$d de %2$d noites</item>
-    </plurals>
     <string name="trends_partial">Alguns dados não carregaram. Puxe para baixo para tentar de novo.</string>
     <string name="trends_footer">O Saltboard mostra tendências do seu dispositivo Garmin, não orientação médica. Se não se sentir bem, fale com um médico.</string>
-    <string name="trends_recovery_title">Recuperação</string>
 
-    <string name="trends_ref_last_week">a semana passada</string>
-    <string name="trends_ref_last_month">o mês passado</string>
-    <string name="trends_ref_usual">o seu habitual</string>
-    <string name="trends_ref_before">antes</string>
-    <string name="trends_change_higher">Maior que %1$s</string>
-    <string name="trends_change_lower">Menor que %1$s</string>
-    <string name="trends_change_same">Quase o mesmo que %1$s</string>
     <string name="trends_change_higher_on">Maior que em %1$s</string>
     <string name="trends_change_lower_on">Menor que em %1$s</string>
     <string name="trends_change_same_on">Quase o mesmo que em %1$s</string>
-    <string name="trends_change_higher_week_before">Maior que na semana anterior</string>
-    <string name="trends_change_lower_week_before">Menor que na semana anterior</string>
-    <string name="trends_change_same_week_before">Quase o mesmo que na semana anterior</string>
-    <string name="trends_change_higher_month_before">Maior que no mês anterior</string>
-    <string name="trends_change_lower_month_before">Menor que no mês anterior</string>
-    <string name="trends_change_same_month_before">Quase o mesmo que no mês anterior</string>
-    <string name="trends_usual_28d">Seu habitual (%1$s dias)</string>
 
-    <string name="trends_totals_title">Totais</string>
-    <string name="trends_steps_per_day">Passos / dia</string>
-    <string name="trends_active_kcal_per_day">kcal ativas / dia</string>
     <string name="trends_activity_time">Tempo de atividade</string>
-    <string name="trends_intensity_per_week">Intensidade / semana</string>
     <string name="trends_total_value">Total %1$s</string>
     <string name="trends_per_day_value">%1$s por dia</string>
     <string name="trends_of_goal">Meta %1$s</string>
@@ -76,10 +46,6 @@
         <item quantity="other">%1$d atividades</item>
     </plurals>
 
-    <string name="trends_average">Média</string>
-    <string name="trends_daily_average">Média diária</string>
-    <string name="trends_latest">Mais recente</string>
-    <string name="trends_period_average">Média do período</string>
     <string name="trends_goal">Meta</string>
     <plurals name="trends_days_at_goal">
         <item quantity="one">%1$d de %2$d dia com a meta atingida</item>
@@ -87,16 +53,6 @@
         <item quantity="other">%1$d de %2$d dias com a meta atingida</item>
     </plurals>
 
-    <string name="trends_calendar_title">Calendário</string>
-    <string name="trends_calendar_legend">Dias mais escuros têm mais passos. Um ponto marca um dia com atividade.</string>
-    <string name="trends_calendar_activities_failed">Dias mais escuros têm mais passos. Não foi possível carregar as atividades, então nenhum dia tem ponto.</string>
-    <string name="trends_calendar_desc_activities_failed">Calendário do mês. %1$s. Não foi possível carregar as atividades.</string>
-    <string name="trends_calendar_desc">Calendário do mês. %1$s, %2$s.</string>
-    <plurals name="trends_calendar_desc_goal">
-        <item quantity="one">Meta de passos atingida em %1$d de %2$d dia</item>
-        <item quantity="many">Meta de passos atingida em %1$d de %2$d de dias</item>
-        <item quantity="other">Meta de passos atingida em %1$d de %2$d dias</item>
-    </plurals>
     <plurals name="trends_calendar_desc_activity">
         <item quantity="one">%1$d dia com atividade</item>
         <item quantity="many">%1$d de dias com atividade</item>
@@ -105,9 +61,7 @@
 
     <string name="trends_sleep_title">Sono</string>
     <string name="trends_avg_per_night">Média por noite</string>
-    <string name="trends_avg_sleep_score">Pontuação média</string>
     <string name="trends_sleep_7h">%1$s h</string>
-    <string name="trends_sleep_legend">As barras ficam mais escuras com uma pontuação do sono mais alta. A linha marca %1$s horas.</string>
     <string name="trends_sleep_usual_times">Em geral %1$s · varia cerca de %2$s</string>
     <string name="trends_sleep_usual_times_spoken">Em geral das %1$s às %2$s, varia cerca de %3$s</string>
     <string name="trends_sleep_usual_times_steady">Em geral %1$s</string>
@@ -118,24 +72,17 @@
         <item quantity="other">%1$d de %2$d noites com menos de %3$s h</item>
     </plurals>
 
-    <string name="trends_hrv_title">VFC (noturna)</string>
     <string name="trends_hrv_weekly_avg">Média de %1$s dias</string>
-    <string name="trends_hrv_nightly_mean">Média dos valores noturnos</string>
-    <string name="trends_hrv_band_legend">A faixa sombreada é sua faixa equilibrada segundo a Garmin.</string>
     <string name="trends_hrv_status_share">%1$s em %2$s</string>
     <string name="trends_rhr_hot_season">Meses quentes costumam elevar a frequência cardíaca em repouso.</string>
     <string name="trends_sleep_hot_season">Meses quentes podem encurtar o sono.</string>
 
-    <string name="trends_bb_avg_high">Máxima diária média</string>
-    <string name="trends_bb_avg_low">Mínima diária média</string>
-    <string name="trends_bb_high_desc">Máxima diária da Body Battery</string>
 
     <string name="trends_stress_rest">Repouso</string>
     <string name="trends_stress_low">Baixo</string>
     <string name="trends_stress_medium">Médio</string>
     <string name="trends_stress_high">Alto</string>
 
-    <string name="trends_activities_title">Atividades por tipo</string>
     <string name="trends_group_run">Corrida</string>
     <string name="trends_group_bike">Ciclismo</string>
     <string name="trends_group_swim">Natação</string>
@@ -145,59 +92,53 @@
     <string name="trends_group_other">Outros</string>
 
     <string name="trends_weight_title">Peso</string>
-    <string name="trends_body_fat">Gordura corporal</string>
     <plurals name="trends_weigh_ins">
         <item quantity="one">%1$d pesagem</item>
         <item quantity="many">%1$d de pesagens</item>
         <item quantity="other">%1$d pesagens</item>
     </plurals>
 
-    <string name="trends_insight_positive">Boa notícia</string>
-    <string name="trends_insight_info">Observação</string>
-    <string name="trends_insight_attention">Fique de olho</string>
-    <string name="trends_insight_intensity_reached">Você chegou a %1$s minutos de intensidade nesta semana. Mandou bem.</string>
-    <plurals name="trends_insight_intensity_to_go">
-        <item quantity="one">Falta %1$d minuto de intensidade para chegar a %2$s nesta semana.</item>
-        <item quantity="many">Faltam %1$d de minutos de intensidade para chegar a %2$s nesta semana.</item>
-        <item quantity="other">Faltam %1$d minutos de intensidade para chegar a %2$s nesta semana.</item>
-    </plurals>
-    <plurals name="trends_insight_intensity_month">
-        <item quantity="one">Neste mês, sua média foi de %1$s minutos de intensidade por semana, acima da meta de %2$s.</item>
-        <item quantity="many">Neste mês, sua média foi de %1$s minutos de intensidade por semana, acima da meta de %2$s.</item>
-        <item quantity="other">Neste mês, sua média foi de %1$s minutos de intensidade por semana, acima da meta de %2$s.</item>
-    </plurals>
-    <string name="trends_insight_short_nights">Várias noites curtas neste período. A maioria dos adultos fica melhor com %1$s horas ou mais.</string>
-    <string name="trends_insight_vo2max_up">Sua estimativa de VO2 máximo melhorou em relação ao período anterior.</string>
 
-    <string name="trends_a11y_this_week">esta semana</string>
-    <string name="trends_a11y_this_month">este mês</string>
-    <string name="trends_a11y_in_period">em %1$s</string>
-    <string name="trends_chart_a11y_empty_yet">%1$s %2$s. Nenhum dia com dados ainda.</string>
-    <string name="trends_chart_a11y_empty">%1$s %2$s. Nenhum dia com dados.</string>
-    <plurals name="trends_chart_a11y_days">
-        <item quantity="one">%1$d de %2$d dia com dados</item>
-        <item quantity="many">%1$d de %2$d de dias com dados</item>
-        <item quantity="other">%1$d de %2$d dias com dados</item>
-    </plurals>
-    <plurals name="trends_chart_a11y_nights">
-        <item quantity="one">%1$d de %2$d noite com dados</item>
-        <item quantity="many">%1$d de %2$d de noites com dados</item>
-        <item quantity="other">%1$d de %2$d noites com dados</item>
-    </plurals>
-    <string name="trends_chart_a11y_head">%1$s %2$s, %3$s.</string>
-    <string name="trends_chart_a11y_head_total">%1$s %2$s, %3$s, total %4$s.</string>
-    <string name="trends_chart_a11y_stats">Média %1$s, máximo %2$s em %3$s, mínimo %4$s em %5$s.</string>
     <string name="trends_chart_desc_empty">%1$s: sem dados neste período.</string>
-
-    <!-- Skeletons while a card loads: one TalkBack node each (docs/ux-empty-states.md section 2) -->
-    <string name="trends_loading_insights">Carregando observações</string>
-    <string name="trends_loading_totals">Carregando totais</string>
-    <string name="trends_loading_calendar">Carregando calendário</string>
-    <string name="trends_loading_steps">Carregando passos</string>
-    <string name="trends_loading_sleep">Carregando sono</string>
-    <string name="trends_loading_resting_hr">Carregando FC em repouso</string>
-    <string name="trends_loading_hrv">Carregando VFC</string>
-    <string name="trends_loading_body_battery">Carregando Body Battery</string>
-    <string name="trends_loading_stress">Carregando estresse</string>
-    <string name="trends_bb_avg_charge">Carga noturna média</string>
+    <string name="trends_a_week">por semana</string>
+    <string name="trends_today_so_far">hoje até agora</string>
+    <string name="trends_total_so_far">Total %1$s, com o de hoje até agora</string>
+    <string name="trends_today_included">com o de hoje até agora</string>
+    <plurals name="trends_full_days_at_goal">
+        <item quantity="one">%1$d de %2$d dia completo com a meta atingida</item>
+        <item quantity="many">%1$d de %2$d de dias completos com a meta atingida</item>
+        <item quantity="other">%1$d de %2$d dias completos com a meta atingida</item>
+    </plurals>
+    <string name="trends_less_week_days">%1$s: %2$s a menos que na semana anterior</string>
+    <string name="trends_more_week_days">%1$s: %2$s a mais que na semana anterior</string>
+    <string name="trends_same_week_days">%1$s: parecido com a semana anterior</string>
+    <string name="trends_less_month_days">%1$s: %2$s a menos que no mês anterior</string>
+    <string name="trends_more_month_days">%1$s: %2$s a mais que no mês anterior</string>
+    <string name="trends_same_month_days">%1$s: parecido com o mês anterior</string>
+    <string name="trends_less_week">%1$s a menos que na semana anterior</string>
+    <string name="trends_more_week">%1$s a mais que na semana anterior</string>
+    <string name="trends_same_week">Parecido com a semana anterior</string>
+    <string name="trends_less_month">%1$s a menos que no mês anterior</string>
+    <string name="trends_more_month">%1$s a mais que no mês anterior</string>
+    <string name="trends_same_month">Parecido com o mês anterior</string>
+    <string name="trends_legend_share">parte da meta</string>
+    <string name="trends_legend_activity">uma atividade</string>
+    <string name="trends_legend_no_dots">As atividades não carregaram, por isso nenhum dia tem ponto.</string>
+    <string name="period_cell_steps_no_goal">%1$s, %2$s passos</string>
+    <string name="trends_a11y_high_low">máximo %1$s, %2$s, mínimo %3$s, %4$s</string>
+    <string name="trends_on_foot">A pé</string>
+    <string name="trends_active_kcal">kcal ativas</string>
+    <string name="trends_active_minutes">minutos ativos</string>
+    <string name="trends_active_minutes_so_far">minutos ativos até agora</string>
+    <string name="trends_average_score">Pontuação média %1$s</string>
+    <string name="trends_sports">Esportes</string>
+    <string name="trends_compared_week">Em comparação com a semana anterior</string>
+    <string name="trends_compared_month">Em comparação com o mês anterior</string>
+    <string name="trends_compared_days">%1$s %2$s, antes %3$s</string>
+    <string name="trends_compared_values">%1$s, antes %2$s</string>
+    <string name="trends_higher_than_usual">acima do habitual</string>
+    <string name="trends_lower_than_usual">abaixo do habitual</string>
+    <string name="trends_bb_to">a %1$s</string>
+    <string name="trends_bb_high_low">máximo e mínimo</string>
+    <string name="trends_bb_highs">máximo do dia de %1$s a %2$s</string>
 </resources>

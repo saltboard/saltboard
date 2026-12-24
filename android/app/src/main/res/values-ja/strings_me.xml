@@ -11,7 +11,7 @@
     <string name="me_vo2_estimate">フィットネスの推定値、%1$s</string>
     <string name="me_vo2_dots">点は推定値</string>
     <string name="me_vo2_dots_and_lines">点は推定値、線は年ごとの代表的な値</string>
-    <string name="me_steps_a_day">/日</string>
+    <string name="me_a_day">/日</string>
     <string name="me_course">%2$sの %1$s から %4$sの %3$s へ</string>
     <plurals name="me_average_days">
         <item quantity="other">%1$s 日間の平均</item>

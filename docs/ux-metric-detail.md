@@ -37,10 +37,28 @@ One reusable `MetricDetailRoute(metric, date, range)`. It is pushed on the curre
 
   No other metric has a band (weight never). Sleep and VO2max draw it only on the trend ranges (90D, 1Y), where a
   usual range reads over weeks and months; on 7D/30D a sleep band would sit on the 7 h and sleep-need lines, and a
-  30-day VO2max mean is the line itself. Trends draws the same band on the resting HR card (the 28 days before the
-  period ± 3 bpm, the days of "Your usual") and Garmin's balanced range on the HRV card. The resting HR card and its
-  skeleton keep the band legend's place whenever the baseline is valid or still loading (`restingHrBandFits`), so
-  the card does not grow when the baseline arrives.
+  30-day VO2max mean is the line itself. The small lines of
+  Trends have a band of their own (`ux-trends.md` §6): the usual of the 28 days before the period, by the same thresholds.
+
+## Facts of the range
+
+On 7D and 30D the History card says in words, under Min / Avg / Max, what the range means (`RangeFacts`). One quiet line
+each, without colour; a line that has too little data is left out. The day details hold here what explains a number of Trends.
+
+| Line | Metrics | Rule |
+|---|---|---|
+| "last 7 days 8,622, before 13,064" with "−34%" | all with a history but VO2max, fitness age and weight | the last 7 or 30 full days (nights for sleep, HRV and the overnight charge, the last one included) against as many before them; at least half of both must have a value; intensity minutes as sums, all others as averages. Below the threshold (`health.md` §2) the two values stand without a difference |
+| "Average score 78" with "+6" | Sleep | the same nights; the difference from 5 points on |
+| "Last 7 nights: 3 under 7 hours" | Sleep | `health.md` §4, rule R4, for the seven nights up to the shown day; the sentence of Today |
+| "Balanced on 24 of 30 days" | HRV | `health.md` §2, HRV status share |
+| "Usually 23:20–07:05 · varies by about 40 min" | Sleep | `health.md` §2, sleep timing |
+| The hot-season note | Resting HR, sleep | `health.md` §2, hot-season note |
+
+The change on 30D needs 60 days, one or two 28-day blocks more than the chart. They are read once the chart is there, in a job
+of their own (`MetricDetailMath.comparedWindow`): neither the chart, the hero nor the refresh indicator waits for them, and
+they are quiet reads (a 429 or a running cooldown fails at once). Without them only the line about the change is missing.
+Trends and Me read the same blocks, and settled ones are read once. 7D needs no more than the 28-day usual.
+While the shown days are loading or failed no line shows: unknown is not empty. On 90D and 1Y the chart itself is the trend.
 
 ## Range selector placement
 
@@ -87,7 +105,7 @@ and Apple asks for continuity between a chart and its summary ([HIG, Charting da
 | Stress | stacked bar: rest/low/medium/high durations | daily avg bars | — |
 | SpO2 | 24 hourly bars | avg line, lowest dotted | — (never red) |
 | Sleep | stage bar (primary tones, awake `tertiary`) + bedtime–wake; below it the Garmin Sleep Coach card (`ux-sleep-coach.md`) | 7D/30D: duration bars; 90D/1Y: a line (1Y: weekly means) over the usual band; score line below ([Sleep chart](#sleep-chart)) | dashed "7 h" on every range; dotted "Garmin sleep need" (Garmin's `sleepNeed` of the selected night) on 7D/30D; usual band on 90D/1Y; no label on the chart, a legend under it |
-| Steps | — | bars | dashed goal 10,000 |
+| Steps | — | bars | dashed goal up to 90D: Garmin's goal of the day, else the last one before it; none without a goal |
 | Intensity min | — | bars (1Y: weekly) | "150 / week" in 1Y |
 | Active kcal, distance | — | bars | — |
 | Weight | — | weigh-in dots + solid 14-day average line | — |
@@ -165,7 +183,7 @@ same weigh-in.
 
 | Part | Rule |
 |---|---|
-| Hero | latest weigh-in of any age on or before the selected day (kg/lb), picked by `LatestWeighIn` from the loaded chunks' weigh-ins and the weigh-in Garmin names before each chunk (`weightHistory`) and, when they hold none on or before that day, the backwards search (`WeighInSearch`, below); + **"Last weigh-in ‹date›"** (`Format.shortDate`: year when not this year), never implying it is the selected day's; small line "Body fat 25.1 % · Muscle 41.6 kg · Body water 55.2 %" of that weigh-in when present. **Out of date** (more than 30 days before the selected day, `WeighInAge`): muted value and the decorative history icon before the date line; the "Add a weigh-in in Garmin Connect" hint under the hero only when the selected day is today. TalkBack reads the value with its unit word and the date. |
+| Hero | latest weigh-in of any age on or before the selected day (kg/lb), picked by `LatestWeighIn` from the loaded chunks' weigh-ins and the weigh-in Garmin names before each chunk (`weightHistory`) and, when they hold none on or before that day, the backwards search (`WeighInSearch`, below); + its change against the weigh-in before it, from 0.1 kg on ("−0.4 kg · Lower than on 2 Dec"), never coloured; + **"Last weigh-in ‹date›"** (`Format.shortDate`: year when not this year), never implying it is the selected day's; small line "Body fat 25.1 % · Muscle 41.6 kg · Body water 55.2 %" of that weigh-in when present. **Out of date** (more than 30 days before the selected day, `WeighInAge`): muted value and the decorative history icon before the date line; the "Add a weigh-in in Garmin Connect" hint under the hero only when the selected day is today. TalkBack reads the value with its unit word and the date. |
 | Backwards search | only when the loaded chunks and the weigh-in Garmin names before them hold no weigh-in on or before the selected day, in its own job (the chart, the range's numbers and the refresh indicator never wait for it). `WeighInSearch` reads epoch-aligned blocks of 364 days (13 × 28, inside Garmin's 365-day limit) up to the day before the 28-day bucket that holds the selected day (`WeighInSearch.endBefore`), one request each (`weighInBlock`), **newest first, until they cover 5 full years back from the selected day** (`WeighInSearch.LOOK_BACK_YEARS`, **at most 6**), and stops at the first block with a weigh-in. A block request is always the whole aligned block, cut only at the day before today's 28-day bucket (`WeighInSearch.settledEnd`), never at the search's end, so every search of a day, here or on Me's weight row (`ux-me.md` §2), asks for the same keys and one fills the cache for the other. Every block is cached for good once its last day has settled, never asked again, also not on a pull-to-refresh (on the first day of a 28-day bucket the newest block ends yesterday, so it is read once more after yesterday settles); the newest block's cut moves once per 28 days and its earlier cuts are pruned (`WeighInSearch.leftoverKeys`). A search with the same end and the same look-back start that answered is not run again while the screen is open; an earlier day with the same end looks further back and searches again. The blocks are quiet reads (`GarminRepository.quietly`, `android/docs/architecture.md` §10.2): a 429, or a running cooldown, fails the search at once, without a retry or a sync-status message. No other request than the existing `weight/range` calls |
 | Hero while loading | while the history or the search runs and no weigh-in is known: `—` and, in place of the date line, a `labelLarge` skeleton pill (`SkeletonLine`), as tall as the date line, the "No weigh-ins" line or the "Couldn't load weigh-ins" line it turns into, so the hero does not grow |
 | No weigh-in found | the search found none in its look-back, on today: hero `—` and "No weigh-ins in the last 5 years" (`weight_none_years`, a plural of `WeighInSearch.LOOK_BACK_YEARS`; the look-back is bounded, so never "no weigh-ins at all") plus the "Add a weigh-in in Garmin Connect" hint under the hero. On a past day the hero keeps the usual reason under `—` (`ux-empty-states.md` §6), since "the last 5 years" would not count from that day |
@@ -174,19 +192,14 @@ same weigh-in.
 | Show weight | off: no Weight detail entry point, so nothing of it is shown or requested |
 | Metric switch | M3E connected button group **Weight · Body fat · Muscle · Body water** under the range selector; a choice shows only when the loaded history has a value of it, and the switch only with two or more; a long label wraps to two lines between words, and when a label does not fit whole the switch scrolls (`android/docs/design.md` §4.1); not persisted (opens on Weight). |
 | Chart | one metric at a time (no dual y-axis), day axis for every range (7D/30D/90D/1Y): dots = daily weigh-ins (series colour), a **solid** `onSurfaceVariant` line = 14-day average where ≥ 3 weigh-ins fall in those 14 days. Solid, because a dashed line through a dense cluster of weigh-ins (a few weeks on 1Y) breaks into scattered strokes (#136). Legend under the chart: a dot swatch "Weigh-ins" and a line swatch "14-day average", or "The 14-day average line needs 3 weigh-ins within 14 days." without one. x through `PlotSpan` (RTL mirrors). |
-| Min / Avg / Max | of the selected metric's weigh-ins in the range (%, kg/lb). |
+| Min / Avg / Max | of the selected metric's weigh-ins in the range (%, kg/lb), and under them how many they count ("5 weigh-ins"), not while days are loading or failed. |
 | Empty metric | "No body fat readings in these 30 days" / "Nothing in the last year" + "Body fat, muscle and body water come from a Garmin Index scale. Manual entries have weight only." |
 | Composition change card | ranges 30D, 90D, 1Y: mean of the **first 3** vs the **last 3** weigh-ins with body fat in the range, groups' mean dates **≥ 28 days** apart (else "Needs 6 weigh-ins with body fat, 4 weeks apart"). Rows: Fat mass, Muscle (only when all 6 have muscle), Weight — arrow + signed amount + "lower / higher / about the same" (band **±0.5 kg**), and "‹date› – ‹date›". When weight is about the same, fat mass lower and muscle higher: one more line "Weight about the same, with less fat mass and more muscle". No colour. |
 | About | weight text + "Body fat, muscle and body water are estimates from your scale's bioimpedance. A single reading can be off by a few percent and moves with hydration, meals and exercise. The trend over weeks, weighed under the same conditions (for example in the morning before eating), is more reliable." |
 
-**The latest weigh-in of any age** is shown here, on Me's weight row (`ux-me.md` §2) and on the Week and
-Month Weight card of a period without weigh-ins (#143), each with the same backwards search (`QuietWeighInSearch` on
-Me and Trends: the same blocks and cache keys, so one fills the cache for the others) and the same "Last
-weigh-in ‹date›" line and out-of-date rule. On Trends that card shows the latest weigh-in on or before the
-period's end, muted (`onSurfaceVariant`), with the date line (the history icon when out of date) and its body fat; no
-change line and no average, since it is not the period's. A period with weigh-ins keeps its own card unchanged: its
-latest weigh-in is already the latest on or before its end. The search runs only while "Show weight" is on, in its own
-job, so the page never waits for it; the card appears when it answers and stays hidden when it finds none or fails.
+**The latest weigh-in of any age** is shown here and on Me's weight row (`ux-me.md` §2), each with the same backwards search
+(`QuietWeighInSearch` on Me: the same blocks and cache keys, so one fills the cache for the other) and the same "Last
+weigh-in ‹date›" line and out-of-date rule. Trends shows only a weigh-in of its own period and never searches.
 Shared images show only the weigh-ins of the shared day or period, never the latest of any age (an image of a week
 must not carry a weigh-in from months before).
 

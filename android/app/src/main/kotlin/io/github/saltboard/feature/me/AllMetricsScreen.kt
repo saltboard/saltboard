@@ -31,6 +31,7 @@ import io.github.saltboard.core.ui.art.glyph
 import io.github.saltboard.core.ui.components.AutoSizeNumber
 import io.github.saltboard.core.ui.components.CARD_LIST_GAP
 import io.github.saltboard.core.ui.components.GarminSourceLabel
+import io.github.saltboard.core.ui.components.MetricListRow
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.SaltboardMainTopBar
 import io.github.saltboard.core.ui.components.TopicBadge

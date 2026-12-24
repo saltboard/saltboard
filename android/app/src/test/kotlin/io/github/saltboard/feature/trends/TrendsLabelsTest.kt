@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.trends
 
+import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.signedDecimal
 import io.github.saltboard.core.ui.signedDuration
 import io.github.saltboard.core.ui.signedInt
@@ -40,38 +41,23 @@ class TrendsLabelsTest {
     }
 
     @Test
-    fun weekHeaderShortensTheStartDate() {
-        val sameMonth = periodLabel(
-            TrendsPeriod.Week,
-            LocalDate.of(2026, 12, 7),
-            LocalDate.of(2026, 12, 13),
-        )
-        assertEquals("7 – 13 Dec 2026", sameMonth)
-        val twoMonths = periodLabel(
-            TrendsPeriod.Week,
-            LocalDate.of(2026, 11, 30),
-            LocalDate.of(2026, 12, 6),
-        )
-        assertEquals("30 Nov – 6 Dec 2026", twoMonths)
-        val twoYears = periodLabel(
-            TrendsPeriod.Week,
-            LocalDate.of(2026, 12, 28),
-            LocalDate.of(2027, 1, 3),
-        )
-        assertEquals("28 Dec 2026 – 3 Jan 2027", twoYears)
-        val month = periodLabel(
-            TrendsPeriod.Month,
-            LocalDate.of(2026, 12, 1),
-            LocalDate.of(2026, 12, 31),
-        )
-        assertEquals("December 2026", month)
+    fun dayLabels() {
+        assertEquals("Thursday 3 December", dayLabelLong(LocalDate.of(2026, 12, 3)))
     }
 
+    /** The days a comparison counts, held together on one line. */
     @Test
-    fun dayLabels() {
-        val day = LocalDate.of(2026, 12, 3)
-        assertEquals("Thu 3", dayLabel(day))
-        assertEquals("Thursday 3 December", dayLabelLong(day))
+    fun comparedDaysAreNamedByWeekdayOrDate() {
+        val monday = LocalDate.of(2026, 12, 21)
+        assertEquals("Mon", daysText(DateRange.day(monday), TrendsPeriod.Week))
+        assertEquals(
+            "Mon\u00A0–\u00A0Tue",
+            daysText(DateRange(monday, monday.plusDays(1)), TrendsPeriod.Week),
+        )
+        assertEquals(
+            "1\u00A0–\u00A022\u00A0Dec",
+            daysText(DateRange(LocalDate.of(2026, 12, 1), monday.plusDays(1)), TrendsPeriod.Month),
+        )
     }
 
     @Test
@@ -82,14 +68,5 @@ class TrendsLabelsTest {
         val labels = xLabels(TrendsPeriod.Month, month)
         assertEquals(listOf("1", "8", "15", "22", "29"), labels.filterNotNull())
         assertNull(labels[1])
-        assertEquals(listOf("M", "T", "W", "T", "F", "S", "S"), weekdayInitials())
-    }
-
-    @Test
-    fun ticksAreCompactFromAThousand() {
-        assertEquals("12k", compactTick(12000.0))
-        assertEquals("1.5k", compactTick(1500.0))
-        assertEquals("999", compactTick(999.0))
-        assertEquals("−2k", compactTick(-2000.0).replace("-", "−"))
     }
 }

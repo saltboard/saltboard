@@ -20,6 +20,7 @@ repository root.
 | Doc | Screen or feature |
 |---|---|
 | [ux-home.md](ux-home.md) | Today |
+| [ux-trends.md](ux-trends.md) | Trends: the cards of a week and of a month |
 | [ux-me.md](ux-me.md) | Me: VO2max over the years, the last weeks, the own months, the first weeks, all metrics |
 | [ux-period-navigation.md](ux-period-navigation.md) | Top bar, swipe, pickers, relaunch, weeks and months (Today, Trends) |
 | [ux-empty-states.md](ux-empty-states.md) | Empty, zero and not-synced states |

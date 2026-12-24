@@ -9,16 +9,13 @@ import io.github.saltboard.qa.QaState
 import io.github.saltboard.qa.SyntheticAccount
 import io.github.saltboard.qa.SyntheticGarminRepository
 import io.github.saltboard.testing.FakeClock
-import io.github.saltboard.testing.HeldDispatcher
 import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -61,11 +58,11 @@ class TrendsQaStatesTest {
             advanceUntilIdle()
             val s = vm.state.value.content.data!!
             assertFalse(s.failed.any)
-            assertTrue(s.showsSkeleton(TrendsCardKind.Sleep))
-            assertTrue(s.showsSkeleton(TrendsCardKind.Hrv))
-            assertFalse(s.showsSkeleton(TrendsCardKind.Steps))
-            assertFalse(s.showsSkeleton(TrendsCardKind.Totals))
-            assertNotNull(s.steps.dailyAverage)
+            assertTrue(s.showsSkeleton(TrendsInput.Sleep))
+            assertTrue(s.showsSkeleton(TrendsInput.Hrv))
+            assertFalse(s.showsSkeleton(TrendsInput.Days))
+            assertFalse(s.showsSkeleton(TrendsInput.Activities))
+            assertNotNull(s.steps.headline)
         }
     }
 
@@ -80,45 +77,15 @@ class TrendsQaStatesTest {
             assertEquals(listOf(TrendsInput.Sleep, TrendsInput.Hrv), s.failed.inputs)
             assertTrue(s.failed.error is GarminException.Network)
             assertNull(PeriodHint.of(state))
-            for (kind in listOf(TrendsCardKind.Sleep, TrendsCardKind.Hrv)) {
-                assertTrue(kind.name, s.cardFailed(kind))
-                assertFalse(kind.name, s.showsSkeleton(kind))
-                assertFalse(kind.name, s.leftOut(kind, unreachable = false))
+            assertFalse(s.showsSkeleton(TrendsInput.Sleep))
+            assertFalse(s.showsSkeleton(TrendsInput.Hrv))
+            for (card in listOf(TrendsCard.Sleep, TrendsCard.Heart)) {
+                assertTrue(card.name, s.shows(card, unreachable = false))
             }
-            assertFalse(s.cardFailed(TrendsCardKind.Steps))
-            assertFalse(s.cardFailed(TrendsCardKind.Totals))
-            assertNotNull(s.steps.dailyAverage)
-            // The comparison period's sleep failed too: no change line against it.
-            assertNull(s.sleep.durationChange)
-            assertFalse(s.sleep.changePending)
-        }
-    }
-
-    /** As on Today (`TodayQaStatesTest`): an old weigh-in found during the first build. */
-    @Test
-    fun anOldWeighInFoundDuringTheFirstBuildKeepsTheRefreshBar() = runTest(dispatcher) {
-        for (period in TrendsPeriod.entries) {
-            val builds = HeldDispatcher()
-            val showWeight = MutableStateFlow(false)
-            val account = SyntheticAccount(QaDataSet.WeighInYearsBack, now, ZoneId.of("UTC"))
-            val vm = TrendsViewModel(
-                period,
-                SyntheticGarminRepository(account, QaState.ColdStart),
-                clock = FakeClock({ today }),
-                compute = builds,
-                showWeight = showWeight,
-            )
-            runCurrent()
-            assertEquals("the first build waits", 1, builds.waiting)
-            showWeight.value = true
-            runCurrent()
-            assertEquals("the build with the weigh-in waits too", 2, builds.waiting)
-            while (builds.waiting > 0) {
-                builds.runAll()
-                runCurrent()
-            }
-            assertNotNull(vm.state.value.content.data)
-            assertTrue(vm.state.value.content.isRefreshing)
+            assertNotNull(s.steps.headline)
+            // The nights of the period before failed too: nothing compares with them.
+            assertTrue(s.changes?.rows.orEmpty().none { it.kind == ComparedKind.Sleep })
+            assertFalse(s.changesPending)
         }
     }
 
@@ -132,11 +99,9 @@ class TrendsQaStatesTest {
             assertEquals(TrendsInput.own, s.failed.inputs)
             val hint = PeriodHint.of(state)
             assertEquals(PeriodHint.Failed, hint)
-            for (kind in TrendsCardKind.entries) {
-                assertTrue(kind.name, s.cardFailed(kind))
-                assertTrue(kind.name, s.leftOut(kind, unreachable = hint!!.isError))
+            for (card in TrendsCard.entries) {
+                assertFalse(card.name, s.shows(card, unreachable = hint!!.isError))
             }
-            assertTrue(s.insights.isEmpty())
         }
     }
 }

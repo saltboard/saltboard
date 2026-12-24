@@ -3,10 +3,12 @@
 
 package io.github.saltboard.feature.me
 
+import io.github.saltboard.core.metric.ChangeRow
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.FitnessMath
 import io.github.saltboard.core.metric.HrvStatusShare
+import io.github.saltboard.core.metric.MetricChange
 import io.github.saltboard.core.ui.Section
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.DailySleep
@@ -409,6 +411,6 @@ class MeChangesTest {
         ).model()
         val tile = model.restingHr.valueOrNull!!.mean
         val row = model.changes.valueOrNull!!.row(DetailMetric.HeartRate)
-        assertEquals(ChangeRules.whole(tile), row.recent, 0.0)
+        assertEquals(MetricChange.whole(tile), row.recent, 0.0)
     }
 }

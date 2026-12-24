@@ -9,8 +9,22 @@
     <string name="me_changes_higher">أعلى من المعتاد</string>
     <string name="me_changes_lower">أقل من المعتاد</string>
     <string name="me_changes_steady">دون تغيّر يُذكر</string>
-    <string name="me_changes_days">آخر %1$s يومًا %2$s، وقبلها %3$s</string>
-    <string name="me_changes_nights">آخر %1$s ليلة %2$s، وقبلها %3$s</string>
+    <plurals name="me_changes_days">
+        <item quantity="zero">آخر %1$s يوم %2$s، وقبلها %3$s</item>
+        <item quantity="one">آخر يوم %2$s، وقبلها %3$s</item>
+        <item quantity="two">آخر يومين %2$s، وقبلها %3$s</item>
+        <item quantity="few">آخر %1$s أيام %2$s، وقبلها %3$s</item>
+        <item quantity="many">آخر %1$s يومًا %2$s، وقبلها %3$s</item>
+        <item quantity="other">آخر %1$s يوم %2$s، وقبلها %3$s</item>
+    </plurals>
+    <plurals name="me_changes_nights">
+        <item quantity="zero">آخر %1$s ليلة %2$s، وقبلها %3$s</item>
+        <item quantity="one">آخر ليلة %2$s، وقبلها %3$s</item>
+        <item quantity="two">آخر ليلتين %2$s، وقبلها %3$s</item>
+        <item quantity="few">آخر %1$s ليالٍ %2$s، وقبلها %3$s</item>
+        <item quantity="many">آخر %1$s ليلة %2$s، وقبلها %3$s</item>
+        <item quantity="other">آخر %1$s ليلة %2$s، وقبلها %3$s</item>
+    </plurals>
     <string name="me_changes_weeks">آخر %1$s أسابيع %2$s أسبوعيًا، وقبلها %3$s</string>
     <string name="me_reference_title">أقل من القيمة المرجعية</string>
     <string name="me_reference_intensity_title">دقائق الشدة أسبوعيًا، آخر %1$s أسابيع</string>

@@ -73,6 +73,10 @@ on:
           - one-year
           - fourteen-months
           - changing-months
+          - first-day-of-week
+          - six-row-month
+          - days-without-watch
+          - no-step-goal
           - no-floors
           - no-hrv
           - no-vo2max

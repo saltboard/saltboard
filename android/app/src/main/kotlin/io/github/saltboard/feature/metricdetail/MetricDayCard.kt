@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
@@ -25,6 +23,7 @@ import io.github.saltboard.core.ui.chart.ChartLabel
 import io.github.saltboard.core.ui.chart.SaltboardLineChart
 import io.github.saltboard.core.ui.chart.SaltboardStackSegment
 import io.github.saltboard.core.ui.chart.SaltboardStackedBar
+import io.github.saltboard.core.ui.chart.roundTicks
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.formatValue
 import io.github.saltboard.core.ui.is24HourClock
@@ -34,6 +33,7 @@ import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.titleRes
 import io.github.saltboard.core.ui.unitOf
+import kotlin.math.ceil
 import kotlin.math.floor
 
 /**
@@ -63,7 +63,7 @@ internal fun DayCard(metric: DetailMetric, chart: DayChart) {
             when (chart) {
                 is DayChart.Line -> {
                     val xMin = if (chart.fullDay) 0.0 else floor(chart.hours.first())
-                    val xMax = if (chart.fullDay) 24.0 else kotlin.math.ceil(chart.hours.last())
+                    val xMax = if (chart.fullDay) 24.0 else ceil(chart.hours.last())
                     val step = if (chart.fullDay) 6 else 2
                     val labels = (xMin.toInt()..xMax.toInt() step step).map { h ->
                         ChartLabel(h.toDouble(), Format.axisHour(h, is24Hour))
@@ -80,6 +80,7 @@ internal fun DayCard(metric: DetailMetric, chart: DayChart) {
                         xLabels = labels,
                         unit = unit,
                         gapThreshold = if (metric == DetailMetric.HeartRate) 0.25 else null,
+                        yTicks = roundTicks(chart.values.min(), chart.values.max()),
                         tooltip = { i ->
                             "${formatValue(
                                 metric,

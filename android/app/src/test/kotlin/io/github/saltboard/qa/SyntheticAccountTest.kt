@@ -3,6 +3,7 @@
 
 package io.github.saltboard.qa
 
+import androidx.compose.ui.input.key.type
 import io.github.saltboard.core.metric.outingOf
 import io.github.saltboard.core.time.DateRange
 import java.time.LocalDate
@@ -33,7 +34,9 @@ class SyntheticAccountTest {
             QaDataSet.ThreeWeeks,
             QaDataSet.FiveMonths,
         )
-        QaDataSet.entries.filter { it !in young }.forEach { set ->
+        // Two days a week without the watch have a test of their own.
+        val gaps = QaDataSet.DaysWithoutWatch
+        QaDataSet.entries.filter { it !in young && it != gaps }.forEach { set ->
             val account = account(set)
             val today = account.today
             assertNotNull(set.key, account.dailySummary(today))
@@ -45,6 +48,23 @@ class SyntheticAccountTest {
             assertTrue(set.key, account.activities.isNotEmpty())
             account.activities.forEach { assertNotNull(set.key, account.activity(it.id)) }
         }
+    }
+
+    @Test
+    fun daysWithoutTheWatchHaveNoDataButToday() {
+        val account = account(QaDataSet.DaysWithoutWatch)
+        assertNotNull(account.dailySummary(account.today))
+        val weeks = DateRange(account.today.minusDays(28), account.today.minusDays(1))
+        assertEquals(20, account.dailySummaries(weeks).size)
+        assertEquals(20, account.sleepSummaries(weeks).size)
+    }
+
+    @Test
+    fun aPersonWithoutAStepGoalHasNoneAnywhere() {
+        val account = account(QaDataSet.NoStepGoal)
+        assertNull(account.dailySummary(account.today)!!.dailyStepGoal)
+        assertTrue(account.dailySummaries(year).all { it.movement?.steps?.goal == null })
+        assertTrue(account.steps(year).all { it.stepGoal == null })
     }
 
     @Test

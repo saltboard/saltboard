@@ -6,6 +6,7 @@ package io.github.saltboard.feature.me
 import io.github.saltboard.core.metric.Vo2Blocks
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.ui.Section
+import io.github.saltboard.core.ui.components.WeightModel
 import io.github.saltboard.data.activities.ActivityIndex
 import io.github.saltboard.data.activities.IndexedActivity
 import io.github.saltboard.data.error.GarminException

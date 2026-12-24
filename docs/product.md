@@ -86,28 +86,20 @@ opens its detail (`ux-metric-detail.md`).
 
 ### Trends (priority order)
 
-One week or one month, with a choice between the two under the attribution line; the same cards for both
-(`ux-period-navigation.md` §7).
+Specified in `ux-trends.md`. One week or one month, with a choice between the two under the attribution line; the same
+cards for both (`ux-period-navigation.md` §7).
 
-1. **Totals row:** steps, distance, active kcal, intensity minutes (vs. 150 per week goal), activity time.
-2. **Steps bar chart** per day (Month: per day, with a goal line).
-3. **Sleep:** average score and duration, with a bar per night colored by score; nights under 7 h; when the person
-   usually sleeps and how much it varies (`health.md` §2, sleep timing); the hot-season note (`health.md` §2).
-4. **Recovery trends:** resting HR line with the usual band, HRV line with Garmin's balanced band and the share of days with Garmin's latest
-   status (`health.md` §2), the hot-season note on the resting HR card (`health.md` §2), Body Battery high/low
-   range bars with the average overnight charge and its change against the previous period.
-5. **Activities by type:** count and total time per type, as a horizontal bar sorted by time.
-6. **Stress:** average and a daily bar.
-7. **VO2max:** latest value and change vs. the start of the period. Hidden if there is none.
-8. **Weight:** the latest weigh-in, its change and the period's average. A period without weigh-ins shows the latest
-   earlier one, muted and dated ("Last weigh-in 3 Mar", `ux-metric-detail.md` "Weight"); hidden when there is none
-   in 5 years or "Show weight" is off.
+1. **Steps:** the average of the completed days, days at goal, one sentence against the period before, the total, and the
+   days as bars (week) or as a calendar with the activity days (month).
+2. **Tiles:** distance on foot, active calories, intensity minutes (of 150 a week), activity time.
+3. **Compared with the period before:** at most three metrics that changed.
+4. **Sports:** count and total time per type, the longest first.
+5. **Sleep:** average duration and score, a bar per night, nights under 7 h.
+6. **Recovery:** resting HR, HRV with Garmin's status, Body Battery high and low, stress, each against the usual range.
+7. **Weight:** the latest weigh-in of the period; hidden without one or with "Show weight" off.
 
-Changes against the previous period and "your usual" use completed days only (`health.md` §2, "Comparisons use
-completed days").
-
-Month additionally shows a **calendar heat-grid**, with each day tinted by steps and a dot for activity days.
-Activity totals sit above the activity lists (`ux-activity-summaries.md`).
+Averages, comparisons and "your usual" use completed days only (`health.md` §2, "Averages and comparisons use completed
+days"). Activity totals sit above the activity lists (`ux-activity-summaries.md`).
 
 ### Activities
 
@@ -152,7 +144,7 @@ session of the sport, a menu holds **Join with…** and the link.
   rounded corner drawn with continuous curvature, same radii, except the floating tab bar, which always has circular
   ends; `android/docs/design.md` §2.3). A stored choice is kept.
   - **Show weight** (default on, DataStore `show_weight`), supporting text "Hides weigh-ins everywhere in Saltboard.
-    Your data stays in Garmin Connect." Off hides every weigh-in: the weight on Me and in the list of all metrics, the Weight card of Trends,
+    Your data stays in Garmin Connect." Off hides every weigh-in: the weight on Me and in the list of all metrics, the Weight row of Trends,
     the entry points of the Weight metric detail, weight in shared images, and the body fat and BMI rows of the
     fitness age detail. The fitness age itself is unaffected (it is Garmin's number).
 - **Clear saved data**: empties the cache; joined sessions stay, and the snackbar says so (ADR 0018).

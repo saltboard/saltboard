@@ -3,7 +3,6 @@
 
 package io.github.saltboard.core.metric
 
-import io.github.saltboard.core.stats.Direction
 import io.github.saltboard.core.stats.Tone
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.json.GarminJson
@@ -16,7 +15,6 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -56,44 +54,6 @@ class FitnessMathTest {
         val cycling = FitnessMath.vo2Estimates(days, Vo2Sport.Cycling)
         assertEquals(1, cycling.size)
         assertEquals(46, cycling.single().rounded) // no integer from Garmin: rounded half up
-    }
-
-    @Test
-    fun changeOver90DaysUsesTheLastValueOnOrBefore90DaysAgo() {
-        val estimates = FitnessMath.vo2Estimates(
-            listOf(run("2026-08-20", 40.0), run("2026-09-04", 40.6), run("2026-11-26", 42.3)),
-        )
-        // 90 days before 3 Dec = 4 Sep: that estimate is the reference.
-        val change = FitnessMath.vo2Change(estimates, today)!!
-        assertEquals(1.7, change.delta, 1e-6)
-        assertEquals(Direction.Up, change.direction)
-        assertEquals(Tone.Good, change.tone)
-    }
-
-    @Test
-    fun smallChangeIsAboutTheSameAndNoReferenceMeansNoChange() {
-        val same = FitnessMath.vo2Estimates(
-            listOf(run("2026-08-01", 42.0), run("2026-11-26", 42.6)),
-        )
-        assertEquals(Direction.Same, FitnessMath.vo2Change(same, today)!!.direction)
-        val recentOnly = FitnessMath.vo2Estimates(
-            listOf(run("2026-11-01", 41.0), run("2026-11-26", 42.6)),
-        )
-        assertNull(FitnessMath.vo2Change(recentOnly, today))
-    }
-
-    @Test
-    fun staleTileHasNoChange() {
-        val estimates = FitnessMath.vo2Estimates(
-            listOf(run("2026-06-01", 40.0), run("2026-09-20", 42.0)),
-        )
-        val tile = FitnessMath.vo2Tile(estimates, today)!!
-        assertTrue(tile.stale)
-        assertEquals(LocalDate.parse("2026-09-20"), tile.estimate.date)
-        assertNull(tile.change)
-        val fresh = FitnessMath.vo2Tile(estimates, LocalDate.parse("2026-10-01"))!!
-        assertFalse(fresh.stale)
-        assertNotNull(fresh.change)
     }
 
     @Test
@@ -148,16 +108,15 @@ class FitnessMathTest {
     }
 
     @Test
-    fun cardHidesWhenBothTilesAreMissing() {
-        assertNull(FitnessMath.card(emptyList(), null, today))
-        assertNull(FitnessMath.card(emptyList(), FitnessAge(fitnessAge = 0.0), today))
-        val card = FitnessMath.card(
-            emptyList(),
-            FitnessAge(fitnessAge = 34.5, chronologicalAge = 35, achievableFitnessAge = 30.957),
-            today,
-        )!!
-        assertNull(card.vo2)
-        assertEquals(FitnessAgeTile(age = 35, actualAge = 35, achievable = 31), card.fitnessAge)
+    fun theFitnessAgeTileRoundsItsAgesAndNeedsAnAge() {
+        assertNull(FitnessMath.fitnessAgeTile(null))
+        assertNull(FitnessMath.fitnessAgeTile(FitnessAge(fitnessAge = 0.0)))
+        assertEquals(
+            FitnessAgeTile(age = 35, actualAge = 35, achievable = 31),
+            FitnessMath.fitnessAgeTile(
+                FitnessAge(fitnessAge = 34.5, chronologicalAge = 35, achievableFitnessAge = 30.957),
+            ),
+        )
     }
 
     @Test
@@ -259,29 +218,9 @@ class FitnessMathTest {
      * estimate it keeps its change line, 61 days after it says "No new estimate since".
      */
     @Test
-    fun theTileIsStaleFromDay61() {
-        val estimates = FitnessMath.vo2Estimates(
-            listOf(run("2026-06-01", 40.0), run("2026-09-20", 42.0)),
-        )
-        val sixty = FitnessMath.vo2Tile(estimates, LocalDate.parse("2026-11-19"))!!
-        assertFalse(sixty.stale)
-        assertNotNull(sixty.change)
-        val sixtyOne = FitnessMath.vo2Tile(estimates, LocalDate.parse("2026-11-20"))!!
-        assertTrue(sixtyOne.stale)
-        assertNull(sixtyOne.change)
-    }
-
-    /**
-     * Today shows the card every day: the latest estimate on or before the day, whatever its age,
-     * with the day's fitness age (ux-fitness-metrics.md §2.1).
-     */
-    @Test
-    fun theCardShowsTheLatestEstimateOnAnyDay() {
-        val estimates = FitnessMath.vo2Estimates(listOf(run("2026-11-26", 42.3, 42.0)))
-        val card = FitnessMath.card(estimates, FitnessAge(fitnessAge = 35.4), today)!!
-        assertEquals(LocalDate.parse("2026-11-26"), card.vo2!!.estimate.date)
-        assertEquals(35, card.fitnessAge!!.age)
-        // A day before the estimate has none of it.
-        assertNull(FitnessMath.card(estimates, null, LocalDate.parse("2026-11-25")))
+    fun anEstimateIsStaleFromDay61() {
+        val estimate = LocalDate.parse("2026-09-20")
+        assertFalse(FitnessMath.isStale(estimate, LocalDate.parse("2026-11-19")))
+        assertTrue(FitnessMath.isStale(estimate, LocalDate.parse("2026-11-20")))
     }
 }

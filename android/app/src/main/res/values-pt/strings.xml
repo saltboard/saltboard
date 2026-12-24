@@ -47,7 +47,6 @@
     <string name="metric_active_kcal">Calorias ativas</string>
     <string name="metric_body_battery">Body Battery</string>
     <string name="metric_stress">Estresse</string>
-    <string name="metric_resting_hr">Frequência cardíaca em repouso</string>
     <string name="metric_sleep_score">Pontuação do sono</string>
 
     <string name="unit_bpm">bpm</string>

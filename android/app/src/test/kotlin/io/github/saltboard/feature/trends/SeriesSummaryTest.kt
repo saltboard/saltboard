@@ -14,13 +14,12 @@ class SeriesSummaryTest {
     private val week = (0L..6L).map { monday.plusDays(it) }
 
     @Test
-    fun averageHighestAndLowestSkipMissingDays() {
+    fun highestAndLowestSkipMissingDays() {
         val summary = SeriesSummary.of(
             week,
             listOf(8_000.0, null, 12_000.0, 4_000.0, null, null, null),
         )
-        assertEquals(8_000.0, summary!!.average, 1e-9)
-        assertEquals(12_000.0 to monday.plusDays(2), summary.highest)
+        assertEquals(12_000.0 to monday.plusDays(2), summary!!.highest)
         assertEquals(4_000.0 to monday.plusDays(3), summary.lowest)
     }
 
@@ -32,7 +31,8 @@ class SeriesSummaryTest {
     }
 
     @Test
-    fun noValuesGiveNoSummary() {
+    fun fewerThanTwoDaysGiveNoSummary() {
+        assertNull(SeriesSummary.of(week, listOf(1.0) + List(6) { null }))
         assertNull(SeriesSummary.of(week, List(7) { null }))
         assertNull(SeriesSummary.of(emptyList(), listOf(1.0)))
     }

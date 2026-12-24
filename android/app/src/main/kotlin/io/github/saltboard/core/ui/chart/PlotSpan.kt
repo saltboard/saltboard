@@ -30,10 +30,6 @@ data class PlotSpan(val left: Float, val right: Float, val rtl: Boolean) {
     fun fractionAt(x: Float): Float =
         (if (rtl) (right - x) / width else (x - left) / width).coerceIn(0f, 1f)
 
-    /** The slot (0 until [count]) under the pixel [x], the plot split into [count] equal slots. */
-    fun slotAt(x: Float, count: Int): Int =
-        (fractionAt(x) * count).toInt().coerceIn(0, (count - 1).coerceAtLeast(0))
-
     /**
      * The left x (px) of a value-axis label [labelWidth] wide, [gap] px outside the plot on its end
      * side: right of the plot in LTR, left of it (right-aligned to the plot edge) in RTL.

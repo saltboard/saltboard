@@ -51,20 +51,7 @@ data class Vo2Status(
     val stale: Boolean,
 )
 
-/** The VO2max tile of the Fitness card. */
-data class Vo2Tile(
-    val estimate: Vo2Estimate,
-    /** Change of the precise value over [changeDays]; null when stale or when nothing older exists. */
-    val change: Change?,
-    val changeDays: Int,
-    /**
-     * True when the last estimate is more than [FitnessMath.STALE_DAYS] days before the shown date:
-     * no change line, "No new estimate since ‹date›" instead.
-     */
-    val stale: Boolean,
-)
-
-/** The fitness-age tile of the Fitness card. Ages are rounded half up (ux-fitness-metrics.md section 5). */
+/** The fitness-age tile of Me. Ages are rounded half up (ux-fitness-metrics.md section 5). */
 data class FitnessAgeTile(
     val age: Int,
     val actualAge: Int?,
@@ -76,11 +63,6 @@ data class FitnessAgeTile(
      */
     val from: LocalDate? = null,
 )
-
-/** The shared "Fitness" card; at least one tile is present (the card hides otherwise). */
-data class FitnessCardModel(val vo2: Vo2Tile?, val fitnessAge: FitnessAgeTile?) {
-    val isEmpty: Boolean get() = vo2 == null && fitnessAge == null
-}
 
 /** One row of "What Garmin looks at" (fitness-age detail), ordered by Garmin's priority. */
 data class FitnessAgeFactor(
@@ -108,12 +90,9 @@ object FitnessMath {
     /** health.md: a VO2max or fitness-age change below 1 is "about the same". */
     const val CHANGE_THRESHOLD = 1.0
 
-    /** The Fitness card's VO2max change compares with the value 90 days earlier. */
-    const val CHANGE_DAYS = 90
-
     /**
-     * No new VO2max estimate for longer than this: the card's tile and the detail drop the change
-     * line and say "No new estimate since ‹date›".
+     * No new VO2max estimate for longer than this: the detail drops the change
+     * line and says "No new estimate since ‹date›".
      */
     const val STALE_DAYS = 60
 
@@ -184,38 +163,6 @@ object FitnessMath {
         estimates.lastOrNull { !it.date.isAfter(date) }
 
     /**
-     * Change of the latest estimate on or before [date] against the last estimate on or before [days] earlier
-     * (ux-fitness-metrics.md section 2.1). Null when either is missing or they are the same estimate.
-     */
-    fun vo2Change(estimates: List<Vo2Estimate>, date: LocalDate, days: Int = CHANGE_DAYS): Change? {
-        val latest = latestOnOrBefore(estimates, date) ?: return null
-        val reference = latestOnOrBefore(estimates, date.minusDays(days.toLong()))
-            ?.takeIf { it.date != latest.date } ?: return null
-        return TrendMath.change(
-            latest.precise,
-            reference.precise,
-            CHANGE_THRESHOLD,
-            Polarity.HigherIsBetter,
-        )
-    }
-
-    /** The VO2max tile for [date], or null when Garmin never produced an estimate up to then. */
-    fun vo2Tile(
-        estimates: List<Vo2Estimate>,
-        date: LocalDate,
-        changeDays: Int = CHANGE_DAYS,
-    ): Vo2Tile? {
-        val latest = latestOnOrBefore(estimates, date) ?: return null
-        val stale = isStale(latest.date, date)
-        return Vo2Tile(
-            estimate = latest,
-            change = if (stale) null else vo2Change(estimates, date, changeDays),
-            changeDays = changeDays,
-            stale = stale,
-        )
-    }
-
-    /**
      * The fitness-age tile, or null without a positive fitness age. [from] is the earlier day
      * the value is from ([FitnessAgeTile.from]).
      */
@@ -228,16 +175,6 @@ object FitnessMath {
             from = from,
         )
     }
-
-    /**
-     * The Fitness card for [date] with Garmin's fitness [age] of that day; null when both tiles are
-     * missing (the card hides).
-     */
-    fun card(estimates: List<Vo2Estimate>, age: FitnessAge?, date: LocalDate): FitnessCardModel? =
-        FitnessCardModel(
-            vo2Tile(estimates, date),
-            fitnessAgeTile(age),
-        ).takeUnless { it.isEmpty }
 
     /**
      * Dates of the weekly fitness-age samples of [window], newest first: its last day, then every Sunday back to

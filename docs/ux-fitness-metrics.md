@@ -1,7 +1,7 @@
 # VO2max and fitness age
 
-VO2max and fitness age with history charts. It adds two `DetailMetric`s and one card that Today and Trends share. Read it with `ux-home.md` (where
-the card sits), `ux-metric-detail.md` (the screen these details reuse) and `health.md` §1–3 (wording, no population norms).
+VO2max and fitness age with history charts. They are two `DetailMetric`s. Read it with `ux-me.md` (where
+the two values stand), `ux-metric-detail.md` (the screen these details reuse) and `health.md` §1–3 (wording, no population norms).
 
 ## 1. Data (Personal API)
 
@@ -22,48 +22,26 @@ the card sits), `ux-metric-detail.md` (the screen these details reuse) and `heal
   All = 157), plus the last day of the range. One request at a time, newest first, drawn as they arrive. Past days are cached
   forever, so a range is only ever fetched once. 1Y and All are fetched lazily, and a 429 stops the fill (the chart shows what
   it has + "Some weeks couldn't load · Retry"). This follows the prefetch/budget rules in `AGENTS.md`.
-- Trends needs only the **latest** values: VO2max from the days it already fetches and the fitness age at the period's
-  end. Today reads the VO2max of its day alone, for the row of a new estimate (`ux-home.md` §5.8).
+- Trends shows and asks for neither: a week or a month is too short to move them. Today reads the VO2max of its day alone, for the row of a new estimate (`ux-home.md` §5.8).
 - Me (`ux-me.md`) reads the VO2max of the last 180 days, the rest of the last 12 months only when those hold no
   estimate, and shows the older years that are on the phone; the fitness age of today, else of the days before it, newest
   first and stopping at the first value, at most `FitnessMath.AGE_LOOK_BACK_DAYS` = 7 days back (`fitnessage` answers
   one day per request; a day without a value is cached like one with it, so each costs a request once). The requests:
   `android/docs/architecture.md` §10.1.
 
-## 2. Cards
+## 2. Where they stand
 
-### 2.1 "Fitness" card (Trends)
+Me has the strong card of VO2max over the years and the tile of the fitness age (`ux-me.md` §3, §4) with their change under
+"Over the last months"; Today has a row on the day of a new VO2max estimate (`ux-home.md` §5.8).
 
-```text
-╭ ↗ Fitness   Garmin estimates ───────────────────╮
-│ ╭ VO2max          › ╮  ╭ Fitness age       › ╮  │  two tiles, surfaceContainer, shapes.medium
-│ │ 42 ml/kg/min      │  │ 34 years            │  │  headlineMedium.metricNumber + labelMedium unit
-│ │ ↑ 1.7 in 90 days  │  │ Actual age 35       │  │  labelMedium: trend colour / onSurfaceVariant
-│ │ Updated 26 Nov·run│  │ Achievable 31       │  │  labelSmall, onSurfaceVariant
-│ ╰───────────────────╯  ╰─────────────────────╯  │
-╰─────────────────────────────────────────────────╯
-```
-
-- Title "Fitness" + `Garmin estimates` (`labelMedium`). It is the VO2max card of Trends; Me has a card and a tile of its
-  own for the two values (`ux-me.md` §3, §4).
-- **VO2max tile:** the latest `vo2MaxValue` (integer: Garmin's own rounding, the same number as the watch). The change line
-  compares `vo2MaxPreciseValue` with the last value on or before 90 days ago, one decimal: `↑ 1.7 in 90 days` (`trendGood`),
-  `↓ 1.2 in 90 days` (`trendWarn`), or `About the same over 90 days` (|Δ| < 1, health.md threshold ±1, neutral). Last line:
-  `Updated 26 Nov · run` (`sport` RUNNING → run, CYCLING → ride). The change is "this period vs the previous one", as
-  `TrendsAggregation` does.
-- **Stale VO2max** (no estimate for more than 60 days before the shown date, `FitnessMath.STALE_DAYS`; 60 days is
-  not stale, 61 is): the number in `onSurfaceVariant`, no change line, and `No new estimate since 26 Sep`, the
-  VO2max detail's wording. An ⓘ button ("Why VO2max is not updating", ≥ 48 dp) at the end of the card's title row
-  opens the detail's sheet: "Garmin updates VO2max after outdoor runs or walks with heart rate. Water sports do not
-  update it." It sits in the title row, outside the tappable tile, so it is never a target inside a target. No
-  nagging, no colour.
-- **Fitness age tile:** `fitnessAge` rounded to an integer + `years`. The line `Actual age 35` (`chronologicalAge`) is plain.
-  `Achievable 31` (`achievableFitnessAge`, rounded) is plain too. No colour on the tile: the comparison with actual age is a
-  fact, not a grade. A value of an earlier day (on Me, when Garmin has none for today) is muted and has a last line
-  `Updated 30 Nov` (`fitness_age_updated`), so it never reads as today's.
-- A missing tile is dropped (the other takes the full width), and the card hides when both are missing.
-- Each tile is its own clickable (≥ 48 dp) and opens its detail at the period's range (Week 30D,
-  Month 90D; 7D is not offered for these metrics).
+- The number is Garmin's own rounded `vo2MaxValue`, the same as on the watch.
+- **Stale VO2max:** no estimate for more than 60 days before the shown date (`FitnessMath.STALE_DAYS`; 60 days is not stale,
+  61 is). The number is muted and "No new estimate since 26 Sep" stands in place of the change. The ⓘ of the detail says why:
+  "Garmin updates VO2max after outdoor runs or walks with heart rate. Water sports do not update it." No nagging, no colour.
+- **Fitness age:** `fitnessAge` rounded to years, with the actual age (`chronologicalAge`) and the achievable one
+  (`achievableFitnessAge`). No colour: the comparison with the actual age is a fact, not a grade. A value of an earlier day
+  is muted and says `Updated 30 Nov` (`fitness_age_updated`), so it never reads as today's.
+- Their details open over 30D or longer; 7D is not offered.
 
 ## 3. VO2max detail
 
@@ -157,7 +135,7 @@ Same screen as every metric (`ux-metric-detail.md`), with these differences:
   trend." Sources: [Garmin](https://www.garmin.com/en-AU/blog/?p=2605),
   [Garmin manual](https://www8.garmin.com/manuals/webhelp/vivoactive4_4S/EN-US/GUID-5C6CB6AA-3603-4708-89FB-C819F065A5B0.html).
   Then the health.md §1 footer.
-- **Insight R11** (health.md) stays on Trends. Nothing new on Home.
+- **Insight R11** (health.md) is the change under "Over the last months" on Me.
 
 ## 4. Fitness age detail
 

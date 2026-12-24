@@ -199,35 +199,27 @@ No full-screen "No data for this period". The period's cards keep their frames:
     "Go to this week" / "Go to this month" (the existing `currentLabel` action).
   - offline / failed / rate limited with no cache: the Today copy with "this week" / "this month".
   - new user: the Welcome variant.
-- **Totals card:** counters show `0` (intensity `0` with "Goal 150 min", activities `0`); per-day averages show `—`
-  with "no days yet".
-- **Charts** (steps, sleep, resting HR, stress…): axes, day labels and the goal line stay. Days with data are bars;
-  0-step days are a 2 dp baseline tick; days without a record are empty columns. **Future days** of the current
-  period keep their label at 45% `onSurfaceVariant`, have no bar, and are not counted as missing. Under the chart,
-  one line when useful: "Today so far: 0 steps. Later days fill in as they come."
-- **Measurement cards** (Sleep, Recovery): `—` + "per night · no nights synced yet" / "no readings this week".
-- **Month calendar:** all cells drawn; days without data are plain (no tint); future cells not clickable (as now).
-- Fitness, Weight and Insights cards stay hidden when they have nothing.
-- **Loading** (§2): each card shows its own skeleton, with the lines of the loaded card, until its own parts arrive
-  (TalkBack "Loading sleep"), also on a page of which nothing has arrived yet (the calendar skeleton with the
-  month's week rows, the totals grid, the insights slot), so the page never changes layout. A change line ("vs last
-  week") or "usual" line still waiting for the previous period or the 28-day baseline keeps its height with a grey
-  placeholder and fills in later; a card without a value has no such line, so it gets no placeholder, and neither does
-  a day metric on the first day of a week or month (`health.md` §2, "Comparisons use completed days"). The insights
-  keep their slot at the top with a skeleton ("Loading insights") until their parts arrive; with no insight the slot
-  leaves with a fade while the cards below move up smoothly. Fitness, Weight and activity types (below the fold)
-  appear once loaded. The hint card, the empty totals and calendar frames and the "partial data" note are decided
-  only after the period's parts, the baseline and the previous period's weigh-ins have arrived, so they never
-  flash.
-- A **partly** empty period shows no hint card; empty days simply show as gaps, and averages say "‹3› of 7 days".
+- **Steps:** `—` with "no days yet" (running) or "no readings this week", as high as these words: no empty bars or calendar.
+  With an activity in the period the days stay. In a partly empty period days with 0 steps are a tick at the ground, days
+  without a record are gaps, days to come have no bar, are not counted as missing and cannot be opened.
+- **Tiles** (distance, calories, intensity, recovery): `—` + "no readings this week". The activity time shows `0 min` and
+  "0 activities": no activity is a fact, not a missing reading.
+- **Sleep:** "per night · no nights synced yet" / "per night · no nights recorded".
+- The comparison, the sports and the weight have no empty frame: without something to say they are not there.
+- **Loading** (§2): each card shows its own skeleton in the size of the loaded card, until its own parts arrive (TalkBack
+  "Loading Sleep"), also on a page of which nothing has arrived yet; the calendar's has the rows of its month
+  (`TrendsSkeletonRenderTest`). A comparison sentence still waiting for the period before, and the words about the usual
+  still waiting for the 28 days before the period, keep their height unseen and unread; where there is nothing to compare
+  there is no such place. The weight has no skeleton: most weeks have no weigh-in, and a row that comes is better than one
+  that goes. The hint card and the "partial data" note are decided only after the period's parts and the baseline have
+  arrived, so they never flash.
+- A **partly** empty period shows no hint card; empty days simply show as gaps, and the days at goal and the recovery tiles say
+  how many days count.
 - **Unknown is not empty** (#144): a part that failed with nothing cached is unknown, never 0 or "no readings".
-  - A card that reads it shows "Couldn't load ‹card›" with Retry (`FailedCard`, as on Today) in its slot; the
-    totals, whose daily summaries failed while the activities loaded, keep their frame with `—` and
-    "couldn't load" in the steps and intensity tiles; failed activities alone turn the activity time tile into
-    `—` + "couldn't load", and the calendar's legend says the activities couldn't be loaded (no dot is not "no
-    activity"). Activity types, Fitness and Weight show "Couldn't load" when their own part failed.
-  - No change line compares with a comparison period whose part failed or is still pending (never with 0), and no
-    insight is read from a failed part.
+  - A card that reads it shows "Couldn't load ‹card›" with Retry (`FailedCard`, as on Today) in its place; a tile shows `—` +
+    "couldn't load", and the steps of the card offer Retry for all of them. When the activities failed, the calendar's legend
+    says that no day has a dot because of it (no dot is not "no activity").
+  - Nothing compares with a period before whose part failed or is still pending (never with 0).
   - When the whole period has nothing to show and the hint card says offline / failed / rate limited, the cards
     whose parts failed are left out under it (its Retry covers them); before the parts have settled they show their
     skeleton, so no "Couldn't load" flashes.

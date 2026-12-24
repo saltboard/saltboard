@@ -3,7 +3,6 @@
 
 package io.github.saltboard.feature.trends
 
-import io.github.saltboard.core.stats.Change
 import io.github.saltboard.core.stats.Direction
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.model.BodyBatteryEventV2
@@ -27,7 +26,6 @@ import io.github.saltboard.feature.trends.TrendsAggregationFixtures.week
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -84,29 +82,50 @@ class TrendsComparisonTest {
         )
     }
 
-    private fun dayChanges(s: TrendsSummary): List<Change?> = listOf(
-        s.steps.change,
-        s.distance.change,
-        s.activeKcal.change,
-        s.restingHr.change,
-        s.stress.change,
-        s.bodyBattery.change,
-    )
+    /** The change of [kind], which the card may leave out as about the same or too weak. */
+    private fun TrendsSummary.row(kind: ComparedKind): ComparedRow? =
+        changes?.rows?.firstOrNull { it.kind == kind }
 
     @Test
     fun anUnfinishedTodayIsNotAFall() {
         val s = page(TrendsPeriod.Week, week, wednesday)
-        assertEquals(20.0, s.steps.change!!.delta, eps)
-        dayChanges(s).forEachIndexed { i, change ->
-            assertEquals("change $i", Direction.Up, change!!.direction)
-        }
-        assertEquals(10.0, s.restingHr.change!!.delta, eps)
-        assertEquals(6.0, s.stress.change!!.delta, eps)
-        assertEquals(14.0, s.bodyBattery.change!!.delta, eps)
-        // The totals, the averages and the chart still show today.
+        assertEquals(20.0, s.steps.change!!.change.delta, eps)
+        // Every average is that of Monday and Tuesday.
+        assertEquals(Headline(12_000.0, days = 2, soFar = false), s.steps.headline)
+        assertEquals(9_600.0, s.distance.headline!!.value, eps)
+        assertEquals(600.0, s.activeKcal.headline!!.value, eps)
+        assertEquals(60.0, s.restingHr.headline!!.value, eps)
+        assertEquals(36.0, s.stress.headline!!.value, eps)
+        assertEquals(84.0, s.bodyBattery.high.headline!!.value, eps)
+        // The totals and the days still show today, and say so.
         assertEquals(25_000.0, s.steps.total!!, eps)
-        assertEquals(25_000.0 / 3, s.steps.dailyAverage!!, eps)
+        assertTrue(s.steps.todayInTotal)
         assertEquals(1_000.0, s.steps.perDay[2]!!, eps)
+        assertTrue(s.changes!!.rows.all { it.change.direction == Direction.Up })
+        assertEquals(ComparedDays(DateRange(week.start, d("2026-11-24"))), s.changes!!.days)
+    }
+
+    /** Goal days are the completed days, and today once nothing can take the goal away. */
+    @Test
+    fun todayCountsAsAGoalDayOnlyOnceItHasReachedTheGoal() {
+        fun on(todaySteps: Double) = summarize(
+            TrendsPeriod.Week,
+            snapshot(
+                week,
+                week.days().take(3).map { day(it, if (it == wednesday) todaySteps else 1.2) },
+            ),
+            null,
+            null,
+            wednesday,
+        ).steps
+        on(0.9).let {
+            assertEquals(2 to 2, it.daysAtGoal to it.goalDays)
+            assertFalse(it.todayAtGoal)
+        }
+        on(1.0).let {
+            assertEquals(3 to 3, it.daysAtGoal to it.goalDays)
+            assertTrue(it.todayAtGoal)
+        }
     }
 
     @Test
@@ -120,60 +139,113 @@ class TrendsComparisonTest {
             null,
             wednesday,
         )
-        assertEquals(20.0, s.steps.change!!.delta, eps)
+        assertEquals(20.0, s.steps.change!!.change.delta, eps)
     }
 
     @Test
-    fun theFirstDayHasNoDayComparison() {
+    fun theFirstDayShowsTodaySoFarAndComparesNothing() {
         val usual = (1L..28L).map { day(week.start.minusDays(it), size = 1.0) }
         val monday = page(TrendsPeriod.Week, week, week.start, usual)
         val december = DateRange.month(d("2026-12-01"))
         val first = page(TrendsPeriod.Month, december, december.start, usual)
         for (s in listOf(monday, first)) {
-            dayChanges(s).forEachIndexed { i, change -> assertNull("change $i", change) }
-            assertNull(s.intensity.change)
-            assertNull(s.steps.changeVsBaseline)
-            assertNull(s.restingHr.changeVsBaseline)
-            assertFalse(s.comparesDays)
+            assertNull(s.comparedDays)
+            assertNull(s.changes)
+            assertFalse(s.changesPending)
+            assertNull(s.steps.change)
+            assertNull(s.restingHr.againstUsual)
+            assertEquals(Headline(1_000.0, days = 1, soFar = true), s.steps.headline)
+            assertTrue(s.restingHr.headline!!.soFar)
+            assertEquals(0, s.steps.goalDays)
             // What is there still shows.
             assertEquals(1_000.0, s.steps.total!!, eps)
-            assertEquals(10_000.0, s.steps.baseline!!, eps)
-            // The night that ended today is complete.
-            assertNotNull(s.bodyBattery.chargeChange)
+            assertEquals(50.0, s.restingHr.usual!!, eps)
         }
     }
 
     @Test
-    fun theFirstDayWaitsForNoDayComparison() {
-        val s = TrendsAggregator.summarize(
-            TrendsPeriod.Week,
-            TrendsParts(
-                current = snapshot(week, days(week, week.start, size = 1.0)),
-                previous = PeriodParts(prevWeek),
-            ),
-            week.start,
+    fun aPageWaitsForEveryPartItCompares() {
+        val parts = TrendsParts(
+            current = snapshot(week, days(week, wednesday, size = 1.0)),
+            previous = PeriodParts(prevWeek),
         )
-        assertFalse(s.steps.changePending)
-        assertFalse(s.distance.changePending)
-        assertFalse(s.restingHr.changePending)
-        assertFalse(s.bodyBattery.changePending)
-        assertTrue(s.bodyBattery.chargeChangePending)
-        // The "usual" value itself still loads.
-        assertTrue(s.steps.baselinePending)
-        assertFalse(CardShape.Steps.fitting(s).change)
-        assertTrue(CardShape.Sleep.fitting(s).change)
-        assertTrue(CardShape.Hrv.fitting(s).change)
+        val s = TrendsAggregator.summarize(TrendsPeriod.Week, parts, wednesday)
+        assertTrue(s.steps.changePending)
+        assertTrue(s.changesPending)
+        assertNull(s.changes)
+        // On the first day there is nothing to wait for.
+        val first = TrendsAggregator.summarize(TrendsPeriod.Week, parts, week.start)
+        assertFalse(first.steps.changePending)
+        assertFalse(first.changesPending)
+        assertTrue(s.restingHr.usualPending)
+    }
+
+    /** Three rows at most, those that moved most against their own threshold, in the card's order. */
+    @Test
+    fun theCardNamesTheThreeStrongestChanges() {
+        fun compared(now: Double, then: Double) = Compared(now, then, ComparedDays(week))
+        val changes = PeriodChanges.of(
+            mapOf(
+                ComparedKind.Steps to compared(8_000.0, 10_000.0),
+                ComparedKind.Sleep to compared(6.0 * 3_600, 7.0 * 3_600),
+                ComparedKind.RestingHr to compared(53.0, 50.0),
+                ComparedKind.Hrv to compared(50.0, 49.0),
+                ComparedKind.Stress to compared(40.0, 30.0),
+            ),
+            week,
+        )!!
+        assertEquals(
+            listOf(ComparedKind.Steps, ComparedKind.Sleep, ComparedKind.Stress),
+            changes.rows.map { it.kind },
+        )
+        val quiet = PeriodChanges.of(mapOf(ComparedKind.Hrv to compared(50.0, 49.0)), week)!!
+        assertTrue(quiet.rows.isEmpty())
+        // Without a period before there is no card.
+        val alone = Compared(50.0, null, ComparedDays(week))
+        assertNull(PeriodChanges.of(mapOf(ComparedKind.Hrv to alone), week))
+    }
+
+    /** Only days worn in both weeks are compared, and only when they are at least half (#350). */
+    @Test
+    fun daysWithoutTheWatchAreLeftOutOfBothWeeks() {
+        val thursday = d("2026-11-26")
+        fun on(worn: Set<Int>, wornBefore: Set<Int>) = summarize(
+            TrendsPeriod.Week,
+            // Every day of this week is 20 % above the usual one; the Tuesday before was a race.
+            snapshot(week, worn.map { day(week.start.plusDays(it.toLong()), 1.2) }),
+            snapshot(
+                prevWeek,
+                prevWeek.days().mapIndexedNotNull { i, date ->
+                    if (i in wornBefore) day(date, if (i == 1) 3.0 else 1.0) else null
+                },
+            ),
+            null,
+            thursday,
+        )
+        // Monday alone does not speak for three days.
+        val monday = on(worn = setOf(0), wornBefore = setOf(0, 1, 2))
+        assertNull(monday.steps.change)
+        assertFalse(monday.steps.changePending)
+        assertNull(monday.changes)
+        assertNull(on(worn = setOf(0, 1, 2), wornBefore = setOf(1)).steps.change)
+        // Monday and Wednesday, without the Tuesday before that has no counterpart.
+        val two = on(worn = setOf(0, 2), wornBefore = setOf(0, 1, 2))
+        assertEquals(20.0, two.steps.change!!.change.delta, eps)
+        val named = ComparedDays(DateRange(week.start, wednesday), worn = 2)
+        assertEquals(named, two.steps.changeDays)
+        assertEquals(two.steps.changeDays, two.changes!!.days)
+        assertFalse(two.steps.changeDays!!.whole)
     }
 
     @Test
     fun onTheLastDayTodayIsStillLeftOut() {
         val sunday = page(TrendsPeriod.Week, week, week.endInclusive)
-        assertEquals(20.0, sunday.steps.change!!.delta, eps)
+        assertEquals(20.0, sunday.steps.change!!.change.delta, eps)
         // A running week's total is not compared with a full one.
-        assertNull(sunday.intensity.change)
+        assertNull(sunday.row(ComparedKind.Intensity))
         val november = DateRange.month(d("2026-11-01"))
         val last = page(TrendsPeriod.Month, november, november.endInclusive)
-        assertEquals(20.0, last.steps.change!!.delta, eps)
+        assertEquals(20.0, last.steps.change!!.change.delta, eps)
     }
 
     @Test
@@ -190,36 +262,56 @@ class TrendsComparisonTest {
             d(today),
         )
         val eleventh = on("2026-03-11")
-        assertEquals(20.0, eleventh.steps.change!!.delta, eps)
-        assertEquals(20.0, eleventh.intensity.change!!.delta, eps)
+        assertEquals(20.0, eleventh.steps.change!!.change.delta, eps)
+        assertEquals(20.0, eleventh.row(ComparedKind.Intensity)!!.change.delta, eps)
         // 30 completed days against the 28 that February has.
         val last = on("2026-03-31")
         val februaryMean = (10 * 1.0 + 18 * 2.0) / 28
-        assertEquals((1.2 / februaryMean - 1) * 100, last.steps.change!!.delta, 1e-6)
+        // The change is that of the shown numbers, so to a step.
+        assertEquals((1.2 / februaryMean - 1) * 100, last.steps.change!!.change.delta, 0.01)
+    }
+
+    /** An average week needs seven days: before that the tile shows none, so none is compared. */
+    @Test
+    fun aMonthComparesItsIntensityFromSevenCompletedDaysOn() {
+        val december = DateRange.month(d("2026-12-01"))
+        fun on(today: String) = page(TrendsPeriod.Month, december, d(today))
+        assertNull(on("2026-12-07").row(ComparedKind.Intensity))
+        assertTrue(on("2026-12-07").intensity.perWeek!!.soFar)
+        val eighth = on("2026-12-08")
+        val row = eighth.row(ComparedKind.Intensity)!!
+        assertFalse(eighth.intensity.perWeek!!.soFar)
+        assertEquals(eighth.intensity.perWeek!!.value, row.recent, eps)
     }
 
     @Test
     fun aPastPeriodComparesWholeWithWhole() {
-        val before = prevWeek.days().mapIndexed { i, date -> day(date, if (i < 6) 1.0 else 8.0) }
+        // Steps and intensity alone: the card names only the strongest changes.
+        fun moved(date: LocalDate, size: Double) = day(date, size).copy(
+            heartRate = null,
+            stress = null,
+            bodyBattery = null,
+        )
+        val before = prevWeek.days().mapIndexed { i, date -> moved(date, if (i < 6) 1.0 else 8.0) }
         val after = week.endInclusive.plusDays(1)
         val s = summarize(
             TrendsPeriod.Week,
-            snapshot(week, week.days().map { day(it, size = 1.0) }),
+            snapshot(week, week.days().map { moved(it, 1.0) }),
             snapshot(prevWeek, before),
             null,
             after,
         )
-        assertEquals(-50.0, s.steps.change!!.delta, eps)
-        assertEquals(-50.0, s.intensity.change!!.delta, eps)
+        assertEquals(-50.0, s.steps.change!!.change.delta, eps)
+        assertEquals(-50.0, s.row(ComparedKind.Intensity)!!.change.delta, eps)
     }
 
     @Test
     fun yourUsualIsComparedWithCompletedDaysToo() {
         val usual = (1L..28L).map { day(week.start.minusDays(it), size = 1.0) }
         val s = page(TrendsPeriod.Week, week, wednesday, usual)
-        assertEquals(20.0, s.steps.changeVsBaseline!!.delta, eps)
-        assertEquals(10.0, s.restingHr.changeVsBaseline!!.delta, eps)
-        assertEquals(6.0, s.stress.changeVsBaseline!!.delta, eps)
+        assertEquals(Direction.Up, s.restingHr.againstUsual)
+        assertEquals(Direction.Up, s.stress.againstUsual)
+        assertEquals(Direction.Up, s.bodyBattery.high.againstUsual)
     }
 
     private fun night(date: LocalDate, hours: Double, score: Int?) = DailySleep(
@@ -248,51 +340,12 @@ class TrendsComparisonTest {
         )
         // Mon–Wed: 9 h against (7 + 8 + 9) / 3; 60 ms against (40 + 50 + 60) / 3.
         val withTonight = s(nights = 3)
-        assertEquals(3_600.0, withTonight.sleep.durationChange!!.delta, eps)
-        assertEquals(9.0, withTonight.sleep.scoreChange!!.delta, eps)
-        assertEquals(10.0, withTonight.hrv.change!!.delta, eps)
+        assertEquals(3_600.0, withTonight.row(ComparedKind.Sleep)!!.change.delta, eps)
+        assertEquals(10.0, withTonight.row(ComparedKind.Hrv)!!.change.delta, eps)
+        assertEquals(3, withTonight.row(ComparedKind.Hrv)!!.days.range.dayCount)
         // Not synced yet, Mon–Tue: 9 h against 7.5 h, 60 ms against 45 ms.
         val waiting = s(nights = 2)
-        assertEquals(5_400.0, waiting.sleep.durationChange!!.delta, eps)
-        assertEquals(15.0, waiting.hrv.change!!.delta, eps)
-    }
-
-    @Test
-    fun theOvernightChargeCountsTonightAndTheDaysHighDoesNot() {
-        // A usual night, then a night of 70 after which the day has just begun.
-        val shown = week.days().take(3).mapIndexed { i, date ->
-            day(date, if (i == 2) 0.1 else 1.0, charge = if (i == 2) 70 else 40)
-        }
-        val s = summarize(
-            TrendsPeriod.Week,
-            snapshot(week, shown),
-            snapshot(prevWeek, prevWeek.days().map { day(it, size = 1.0) }),
-            null,
-            wednesday,
-        )
-        assertEquals(10.0, s.bodyBattery.chargeChange!!.delta, eps)
-        assertEquals(0.0, s.bodyBattery.change!!.delta, eps)
-    }
-
-    @Test
-    fun onlyTheRunningPeriodIsComparedWithTheLastOne() {
-        val monday = week.endInclusive.plusDays(1)
-        assertEquals(
-            Reference.LastWeek,
-            page(TrendsPeriod.Week, week, week.endInclusive).previousReference(),
-        )
-        assertEquals(
-            Reference.WeekBefore,
-            page(TrendsPeriod.Week, week, monday).previousReference(),
-        )
-        val november = DateRange.month(d("2026-11-01"))
-        assertEquals(
-            Reference.LastMonth,
-            page(TrendsPeriod.Month, november, november.endInclusive).previousReference(),
-        )
-        assertEquals(
-            Reference.MonthBefore,
-            page(TrendsPeriod.Month, november, d("2026-12-01")).previousReference(),
-        )
+        assertEquals(5_400.0, waiting.row(ComparedKind.Sleep)!!.change.delta, eps)
+        assertEquals(15.0, waiting.row(ComparedKind.Hrv)!!.change.delta, eps)
     }
 }

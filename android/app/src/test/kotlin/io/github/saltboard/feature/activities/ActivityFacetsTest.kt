@@ -146,8 +146,24 @@ class ActivityFacetsTest {
         assertEquals(5000.0, mixed.distanceM!!, 0.0)
         assertEquals(600.0, mixed.waterS, 0.0)
         assertEquals(380.0, mixed.activeKcal!!, 0.0)
-        // While the index is still being built the totals would be wrong: no summary.
-        assertNull(buildFacets(history, complete = false, filter = filter, today = today).summary)
+    }
+
+    /** The index is read newest first, so a period is whole long before the history is (#350). */
+    @Test
+    fun aPeriodHasItsTotalsOnceTheIndexReachesBackToIt() {
+        fun summary(entries: List<IndexedActivity>, period: ActivityPeriod?) =
+            buildFacets(entries, complete = false, ActivityFilter(period = period), today).summary
+        val november = ActivityPeriod.Custom(
+            DateRange(LocalDate.parse("2026-11-01"), LocalDate.parse("2026-11-30")),
+        )
+        assertEquals(7, summary(history, november)!!.count)
+        // October has not been read: the first days of November may be missing.
+        assertNull(summary(history.filter { it.date!! >= "2026-11-01" }, november))
+        // One day before the period is not enough: an activity abroad can start on that day.
+        val dayBefore = entries("running", listOf("2026-10-31"))
+        assertNull(summary(history.filter { it.date!! >= "2026-11-01" } + dayBefore, november))
+        // The whole history is never known before it was read to its end.
+        assertNull(summary(history, period = null))
     }
 
     @Test

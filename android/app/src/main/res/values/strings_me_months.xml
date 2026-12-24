@@ -10,9 +10,15 @@
     <string name="me_changes_higher">Higher than usual</string>
     <string name="me_changes_lower">Lower than usual</string>
     <string name="me_changes_steady">Steady</string>
-    <!-- The value of the last %1$s (28 or 90) days and of the time before them: "last 28 days 10,180, before 8,950" -->
-    <string name="me_changes_days">last %1$s days %2$s, before %3$s</string>
-    <string name="me_changes_nights">last %1$s nights %2$s, before %3$s</string>
+    <!-- The value of the last %1$s (7, 28, 30 or 90) days and of the time before them: "last 28 days 10,180, before 8,950" -->
+    <plurals name="me_changes_days">
+        <item quantity="one">last %1$s day %2$s, before %3$s</item>
+        <item quantity="other">last %1$s days %2$s, before %3$s</item>
+    </plurals>
+    <plurals name="me_changes_nights">
+        <item quantity="one">last %1$s night %2$s, before %3$s</item>
+        <item quantity="other">last %1$s nights %2$s, before %3$s</item>
+    </plurals>
     <!-- %1$s: 4; %2$s and %3$s: minutes with their unit ("355 min") -->
     <string name="me_changes_weeks">last %1$s weeks %2$s a week, before %3$s</string>
     <!-- Facts next to a published reference for adults: no advice, no judgement -->

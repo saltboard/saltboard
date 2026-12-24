@@ -72,8 +72,4 @@ object ScreenRequests {
     /** The baseline of a week or month: the [TrendMath.BASELINE_DAYS] days before it. */
     fun periodBaseline(range: DateRange): DateRange =
         DateRange.lastDays(range.start.minusDays(1), TrendMath.BASELINE_DAYS)
-
-    /** The day whose fitness age Trends shows: the period's last day, or [today] while it runs. */
-    fun periodFitnessDate(range: DateRange, today: LocalDate): LocalDate =
-        if (range.endInclusive.isAfter(today)) today else range.endInclusive
 }

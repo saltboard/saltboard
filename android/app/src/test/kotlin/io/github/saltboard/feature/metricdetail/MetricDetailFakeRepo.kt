@@ -17,6 +17,7 @@ import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.testing.FakeGarminRepository
 import io.github.saltboard.testing.missIfCacheOnly
+import java.io.IOException
 import java.time.Instant
 import java.time.LocalDate
 import kotlinx.coroutines.CompletableDeferred
@@ -35,6 +36,9 @@ internal class MetricDetailFakeRepo(val fake: FakeGarminRepository = FakeGarminR
     var night: DailySleep? = null
     var dayError: GarminException? = null
     var historyError: GarminException? = null
+
+    /** The history of days that all lie before this one cannot be loaded. */
+    var historyStart: LocalDate? = null
     var dayCalls = 0
     val historyCalls = mutableListOf<DateRange>()
     val fitnessAgeCalls = mutableListOf<LocalDate>()
@@ -76,6 +80,9 @@ internal class MetricDetailFakeRepo(val fake: FakeGarminRepository = FakeGarminR
         missIfCacheOnly()
         historyCalls += range
         historyError?.let { throw it }
+        if (historyStart?.isAfter(range.endInclusive) == true) {
+            throw GarminException.Network(IOException("offline"))
+        }
         return listOf(
             decode(DailySummaryV2.serializer(), """{"calendarDate":"${range.endInclusive}"}"""),
         )

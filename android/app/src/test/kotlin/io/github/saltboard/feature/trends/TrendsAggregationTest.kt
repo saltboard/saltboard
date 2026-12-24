@@ -86,15 +86,6 @@ class TrendsAggregationTest {
     }
 
     @Test
-    fun heatLevels() {
-        assertNull(TrendMath.heatLevel(null, 10_000.0))
-        assertEquals(0, TrendMath.heatLevel(1_000.0, 10_000.0))
-        assertEquals(2, TrendMath.heatLevel(6_000.0, 10_000.0))
-        assertEquals(3, TrendMath.heatLevel(9_999.0, 10_000.0))
-        assertEquals(4, TrendMath.heatLevel(12_000.0, 10_000.0))
-    }
-
-    @Test
     fun perWeekAverage() {
         assertEquals(150.0, TrendsAggregator.perWeekAverage(600.0, 28)!!, eps)
         assertNull(TrendsAggregator.perWeekAverage(null, 28))
@@ -124,27 +115,22 @@ class TrendsAggregationTest {
         val s = summarize(TrendsPeriod.Week, current, previous, null, afterWeek)
 
         assertEquals(7, s.days.size)
-        assertEquals(10_000.0, s.steps.dailyAverage!!, eps)
+        assertEquals(Headline(10_000.0, days = 2, soFar = false), s.steps.headline)
         assertEquals(20_000.0, s.steps.total!!, eps)
-        assertEquals(2, s.steps.validDays)
+        assertEquals(2, s.steps.goalDays)
         assertEquals(1, s.steps.daysAtGoal)
         assertNull(s.steps.perDay[1])
-        val change = s.steps.change!!
-        assertEquals(100.0, change.delta, eps)
-        assertEquals(Tone.Good, change.tone)
-        assertNull(s.steps.baseline) // no baseline data
+        // One day worn in both weeks does not speak for seven.
+        assertNull(s.steps.change)
         assertTrue(s.isComplete)
     }
 
     @Test
     fun weekRestingHrMeanChangeAndBaseline() {
-        val current =
-            snapshot(week, days = listOf(day("2026-11-23", rhr = 60), day("2026-11-24", rhr = 62)))
-        val previous =
-            snapshot(
-                prevWeek,
-                days = listOf(day("2026-11-16", rhr = 55), day("2026-11-17", rhr = 57)),
-            )
+        fun four(range: DateRange, first: Int, second: Int) = range.days().take(4)
+            .mapIndexed { i, date -> day("$date", rhr = if (i % 2 == 0) first else second) }
+        val current = snapshot(week, days = four(week, 60, 62))
+        val previous = snapshot(prevWeek, days = four(prevWeek, 55, 57))
         val baseline = (1..20).map { day(week.start.minusDays(it.toLong()).toString(), rhr = 56) }
         val s = summarize(
             TrendsPeriod.Week,
@@ -154,15 +140,16 @@ class TrendsAggregationTest {
             afterWeek,
         )
 
-        assertEquals(61.0, s.restingHr.mean!!, eps)
-        assertEquals(5.0, s.restingHr.change!!.delta, eps)
-        assertEquals(Tone.Attention, s.restingHr.change!!.tone)
-        assertEquals(56.0, s.restingHr.baseline!!, eps)
-        assertEquals(Direction.Up, s.restingHr.changeVsBaseline!!.direction)
+        assertEquals(61.0, s.restingHr.headline!!.value, eps)
+        assertEquals(56.0, s.restingHr.usual!!, eps)
+        assertEquals(Direction.Up, s.restingHr.againstUsual)
+        val row = s.changes!!.rows.single { it.kind == ComparedKind.RestingHr }
+        assertEquals(5.0, row.change.delta, eps)
+        assertEquals(ComparedDays(week, worn = 4), row.days)
     }
 
     @Test
-    fun intensityMinutesCountVigorousDoubleAndWeekReachesGoal() {
+    fun intensityMinutesCountVigorousDouble() {
         val current = snapshot(
             week,
             days = listOf(
@@ -173,49 +160,8 @@ class TrendsAggregationTest {
         val s = summarize(TrendsPeriod.Week, current, null, null, afterWeek)
         assertEquals(110.0, s.intensity.total!!, eps)
         assertEquals(150, s.intensity.weeklyGoal)
-        assertTrue(s.insights.none { it is TrendInsight.IntensityGoalReached })
-
-        val more = snapshot(week, days = listOf(day("2026-11-23", moderate = 100, vigorous = 30)))
-        val s2 = summarize(TrendsPeriod.Week, more, null, null, afterWeek)
-        assertTrue(s2.insights.any { it is TrendInsight.IntensityGoalReached })
-    }
-
-    @Test
-    fun intensityToGoOnlyFromThursdayOfTheCurrentWeek() {
-        val current = snapshot(week, days = listOf(day("2026-11-23", moderate = 20)))
-        val thursday = summarize(
-            TrendsPeriod.Week,
-            current,
-            null,
-            null,
-            d("2026-11-26"),
-        )
-        val toGo = thursday.insights.filterIsInstance<TrendInsight.IntensityToGo>().single()
-        assertEquals(130, toGo.minutesToGo)
-        assertFalse(thursday.isComplete)
-
-        val tuesday = summarize(
-            TrendsPeriod.Week,
-            current,
-            null,
-            null,
-            d("2026-11-24"),
-        )
-        assertTrue(tuesday.insights.none { it is TrendInsight.IntensityToGo })
-    }
-
-    @Test
-    fun runningWeekDoesNotCompareIntensityTotal() {
-        val current = snapshot(week, days = listOf(day("2026-11-23", moderate = 20)))
-        val previous = snapshot(prevWeek, days = listOf(day("2026-11-16", moderate = 200)))
-        val s = summarize(
-            TrendsPeriod.Week,
-            current,
-            previous,
-            null,
-            d("2026-11-24"),
-        )
-        assertNull(s.intensity.change)
+        // A week has no average week.
+        assertNull(s.intensity.perWeek)
     }
 
     @Test
@@ -232,9 +178,10 @@ class TrendsAggregationTest {
     // ------------------------------------------------------------ month
 
     @Test
-    fun monthIntensityIsMeanPerWeekAndInsightsAtMostTwo() {
+    fun monthIntensityIsMeanPerWeek() {
         val month = DateRange.month(d("2026-11-01")) // 30 days
-        val days = month.days().map { day(it.toString(), steps = 9_000.0, moderate = 30) } // 900 min total
+        // 900 minutes in all.
+        val days = month.days().map { day(it.toString(), steps = 9_000.0, moderate = 30) }
         val s = summarize(
             TrendsPeriod.Month,
             snapshot(month, days = days),
@@ -243,26 +190,29 @@ class TrendsAggregationTest {
             afterWeek,
         )
         assertEquals(900.0, s.intensity.total!!, eps)
-        assertEquals(900.0 / (30 / 7.0), s.intensity.perWeekAverage!!, eps)
-        assertTrue(s.insights.any { it is TrendInsight.IntensityMonthAverageReached })
-        assertTrue(s.insights.size <= 2)
-        assertEquals(30, s.steps.validDays)
+        assertEquals(900.0 / (30 / 7.0), s.intensity.perWeek!!.value, eps)
+        assertFalse(s.intensity.perWeek!!.soFar)
+        assertEquals(30, s.steps.headline!!.days)
     }
 
+    /** An average week needs one: the first seven days show the minutes so far. */
     @Test
-    fun runningMonthUsesElapsedWeeksOnly() {
+    fun runningMonthUsesItsCompletedDaysFromTheFirstWeekOn() {
         val month = DateRange.month(d("2026-12-01"))
-        val days = listOf(day("2026-12-01", moderate = 70), day("2026-12-02", moderate = 80))
-        val today = d("2026-12-07") // 7 elapsed days = 1 week
-        val s = summarize(
+        val days = (1..8).map { day("2026-12-0$it", moderate = 20) }
+        fun on(today: String) = summarize(
             TrendsPeriod.Month,
-            snapshot(month, days = days),
+            snapshot(month, days = days.take(d(today).dayOfMonth)),
             null,
             null,
-            today,
+            d(today),
         )
-        assertEquals(150.0, s.intensity.perWeekAverage!!, eps)
-        assertEquals(31, s.days.size)
+        assertEquals(Headline(140.0, days = 6, soFar = true), on("2026-12-07").intensity.perWeek)
+        val eighth = on("2026-12-08")
+        assertEquals(140.0, eighth.intensity.perWeek!!.value, eps)
+        assertFalse(eighth.intensity.perWeek!!.soFar)
+        assertEquals(160.0, eighth.intensity.total!!, eps)
+        assertEquals(31, eighth.days.size)
     }
 
     @Test
@@ -291,29 +241,7 @@ class TrendsAggregationTest {
         assertEquals(listOf(true, false, false, false, false, false, false), s.steps.zeroDays)
         // Left out of the average and the "days with data".
         assertNull(s.steps.perDay[0])
-        assertEquals(1, s.steps.validDays)
-        assertEquals(PeriodCoverage(1, 7), s.coverage(s.steps.perDay))
-    }
-
-    @Test
-    fun futureDaysStartAfterToday() {
-        val current = snapshot(week)
-        val wednesday = summarize(
-            TrendsPeriod.Week,
-            current,
-            null,
-            null,
-            d("2026-11-25"),
-        )
-        assertEquals(3, wednesday.futureFrom)
-        val sunday = summarize(
-            TrendsPeriod.Week,
-            current,
-            null,
-            null,
-            d("2026-11-29"),
-        )
-        assertNull(sunday.futureFrom)
+        assertEquals(1, s.steps.headline!!.days)
     }
 
     @Test

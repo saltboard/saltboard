@@ -11,7 +11,7 @@
     <string name="me_vo2_estimate">estimación de la forma física, %1$s</string>
     <string name="me_vo2_dots">Los puntos son estimaciones</string>
     <string name="me_vo2_dots_and_lines">Los puntos son estimaciones; las líneas, el valor típico por año</string>
-    <string name="me_steps_a_day">al día</string>
+    <string name="me_a_day">al día</string>
     <string name="me_course">de %1$s el %2$s a %3$s el %4$s</string>
     <plurals name="me_average_days">
         <item quantity="one">media de %1$s día</item>

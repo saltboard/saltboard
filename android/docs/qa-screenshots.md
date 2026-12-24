@@ -26,7 +26,7 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
 
 | Input | What | Default |
 |---|---|---|
-| `screen` | The screen: `today`, `week` and `month` (Trends with that length), `day` (yesterday, pushed from the Month calendar), `activities`, `activities-filtered` (the Activities list as "Activities by type" on Trends opens it: the type group of the newest activity in that activity's week, Monday to Sunday), `me` (Me, with the activity index that Activities leaves on the phone), `all-metrics` (the list of all metrics, pushed from Me), `activity-detail` (the newest activity), `activity-detail-lap-<n>` (the same with lap 1 to 4 selected, below), `joined-session` (the newest sessions as one, with `share_parts`; [Joined sessions](#data-sets)), `metric-<metric>` (the metric detail of today, at its default range), `metric-vo2-max-all` (VO2max of all years: the All range), `share-screen` (the Share screen of the newest activity), `share-image` (the share image alone, at its real size; [Share image](#share-image)), `settings`, `language`, `licences`, `licence-text` (the full text of the Apache License 2.0), `login`, `developer-options`, `network-log`, `network-log-entry` (the developer options and their network log with synthetic entries, below) | `today` |
+| `screen` | The screen: `today`, `week` and `month` (Trends with that length), `day` (yesterday, pushed from the Month calendar), `activities`, `activities-filtered` (the Activities list as the sports of Trends open it: the type group of the newest activity in that activity's week, Monday to Sunday), `me` (Me, with the activity index that Activities leaves on the phone), `all-metrics` (the list of all metrics, pushed from Me), `activity-detail` (the newest activity), `activity-detail-lap-<n>` (the same with lap 1 to 4 selected, below), `joined-session` (the newest sessions as one, with `share_parts`; [Joined sessions](#data-sets)), `metric-<metric>` (the metric detail of today, at its default range), `metric-vo2-max-all` (VO2max of all years: the All range), `share-screen` (the Share screen of the newest activity), `share-image` (the share image alone, at its real size; [Share image](#share-image)), `settings`, `language`, `licences`, `licence-text` (the full text of the Apache License 2.0), `login`, `developer-options`, `network-log`, `network-log-entry` (the developer options and their network log with synthetic entries, below) | `today` |
 | `data_set` | A synthetic data set (below) | `typical-day` |
 | `state` | `loaded`, `loading`, `failed`, `offline`, `429`, `cold-start`, `old`, `refresh-failed`, `refresh-429` (below) | `loaded` |
 | `app_settings` | App settings as `key=value`, separated by commas or spaces, e.g. `use_translucent_bars=on, use_smooth_corners=off, units=imperial, clock_format=24h, surf_mode=on, show_weight=off`; on `share-image` and `share-screen` also the `share_*` choices ([Share image](#share-image)); on `today`, `activities` and `joined-session` also `share_parts` ([Joined sessions](#data-sets)) | none (the app's defaults) |
@@ -34,7 +34,7 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
 | `system` | Phone settings as `key=value` items separated by spaces or `;`; a value may be a comma list (below) | `font_scale=1.0 screen=411x914 density=xxhdpi theme=light` |
 | `seed` | Varies the synthetic values: empty (the values the date gives), `random` (the job picks a seed and records it) or a number from `0` to `999999999` (that seed again); [Seed and values](#seed-and-values) | empty |
 | `values` | Explicit values as `key=value` items separated by commas or spaces, e.g. `steps=123456, resting_hr=38, sleep_score=0`; [Seed and values](#seed-and-values) | none |
-| `scroll_to` | Where the screen is scrolled before the capture, a comma list with one screenshot per position: `top`, `end`, an offset in dp (`1800`) or a card key (`weight`, `body-battery`); [Scroll positions](#scroll-positions) | `top` |
+| `scroll_to` | Where the screen is scrolled before the capture, a comma list with one screenshot per position: `top`, `end`, an offset in dp (`1800`) or a card key (`weight`, `sleep`); [Scroll positions](#scroll-positions) | `top` |
 | `sets` | Several sets of the inputs above in one run, as a JSON list; [Several sets in one run](#several-sets-in-one-run) | one set, the inputs above |
 
 **App settings** are checked against the real preference keys of `AppPreferences` (read from the class, so every
@@ -87,7 +87,7 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
 
 All values are computed from the date and the seed, relative to the day of the run, so the screens always show recent
 data; the same day and seed always give the same numbers ([Seed and values](#seed-and-values)). The app shows 15:42 of
-that day, whenever the job runs ([Time](#time)). Nothing comes from a real person: no names, no places, no real GPS tracks (the
+that day (or of the day a data set is about), whenever the job runs ([Time](#time)). Nothing comes from a real person: no names, no places, no real GPS tracks (the
 synthetic FIT files' tracks are made up), and activity ids are small made-up numbers.
 
 | Data set | What it shows |
@@ -100,6 +100,10 @@ synthetic FIT files' tracks are made up), and activity ids are small made-up num
 | `one-year` | One year of typical data |
 | `fourteen-months` | Fourteen months of typical data: 13 own months on Me |
 | `changing-months` | 36 completed months in which the last weeks differ from the time before: on Me every group of "Over the last months" (VO2max and fitness age better, steps higher, intensity minutes and sleep lower, resting heart rate steady, HRV balanced on some days), both rows of "Below the reference" and 36 own months |
+| `first-day-of-week` | Typical data seen on the Monday of the current week: on Trends no completed day of the week yet, so today's own numbers and no comparison |
+| `six-row-month` | Typical data seen on the last day of the latest month whose calendar has six rows |
+| `days-without-watch` | Typical data without a Tuesday and a Wednesday in every week: gaps in every chart |
+| `no-step-goal` | Typical data of a person without a step goal: no goal line, days at goal or legend for them |
 | `no-floors` | Typical data of a watch without a barometer: no "Floors" among the own months |
 | `no-hrv` | Typical data of a watch that does not measure the HRV |
 | `no-vo2max` | Typical data of a watch that does not estimate VO2max |
@@ -209,8 +213,9 @@ what a phone shows. Positions, separated by commas or spaces, at most 10:
 - a card key: that card at the top of the window. Keys are the item keys of the screen's list, in lower case with
   hyphens. Today and Day: `hero`, `hint`, `activities`, `body-battery-intensity`, `calories`, `sleep`, `vitals`,
   `hr`, `bb-stress`, `spo2`, `vo2-max` (the day of a new estimate), `disclaimer`. `me`: `source`, `hero`, `tiles-0`, `tiles-1`, `learning`, `changes`, `reference`, `own-months`, `weight`,
-  `all-metrics`, `disclaimer`; `all-metrics`: `source` and the topics (`activity`, `fitness`, `heart`, `sleep`, `energy`, `body`). `week` and `month`: `length` (the choice between them), `insights`, `totals`, `calendar` (Month), `steps`, `sleep`,
-  `recovery-title`, `resting-hr`, `hrv`, `body-battery`, `stress`, `types`, `fitness`, `weight`, `footer`. A card
+  `all-metrics`, `disclaimer`; `all-metrics`: `source` and the topics (`activity`, `fitness`, `heart`, `sleep`, `energy`, `body`). `week` and `month`: `source`, `length` (the choice between them), `hint`, `steps` (with the bars or the calendar),
+  `on-foot`, `effort` (intensity and activity time), `compared`, `sports`, `sleep`, `heart` (resting HR and HRV), `energy`
+  (Body Battery and stress), `weight` (a period with a weigh-in), `disclaimer`. A card
   that is not on the screen in the chosen data set and state (for example `weight` with `show_weight=off`) fails the
   run; screens without card keys (Settings, an activity detail) take `end` or an offset.
 

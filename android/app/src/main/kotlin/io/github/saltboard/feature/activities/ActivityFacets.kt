@@ -30,7 +30,8 @@ data class YearOption(val year: Int, val count: Int)
  * @property moreTypes rarer types (1–2 activities in the period), shown under "More".
  * @property years years he has data for (newest first), with counts for the selected types.
  * @property summary totals of the whole filtered set (docs/ux-activity-summaries.md); null
- *   while the index is still being built, because the totals would be wrong.
+ *   while the index is still being built and does not reach back to the start of the period yet,
+ *   because the totals would be wrong.
  */
 data class ActivityFacets(
     val groups: List<GroupOption>,
@@ -94,9 +95,18 @@ fun buildFacets(
         .sortedByDescending { it.year }
 
     val matching = inPeriod.filter { filter.matchesType(it.type) }
-    val summary = if (complete) ActivityTotals.of(matching.map { it.toSummaryActivity() }) else null
+    val covered = complete || (range != null && readBackTo(entries, range.start))
+    val summary = if (covered) ActivityTotals.of(matching.map { it.toSummaryActivity() }) else null
     return ActivityFacets(groups, common, rare, years, summary, complete)
 }
+
+/**
+ * Whether an index that is still being built holds every activity from [day] on: it is read newest
+ * first, so it does once an older one is in it. A day in between, as the start of an activity
+ * abroad can lie on the day before.
+ */
+private fun readBackTo(entries: List<IndexedActivity>, day: LocalDate): Boolean =
+    entries.any { it.localDate?.isBefore(day.minusDays(1)) == true }
 
 /** This index entry as a [SummaryActivity]. */
 fun IndexedActivity.toSummaryActivity(): SummaryActivity = SummaryActivity(

@@ -9,8 +9,12 @@
     <string name="me_changes_higher">普段より高い</string>
     <string name="me_changes_lower">普段より低い</string>
     <string name="me_changes_steady">ほぼ横ばい</string>
-    <string name="me_changes_days">直近 %1$s 日間 %2$s、その前 %3$s</string>
-    <string name="me_changes_nights">直近 %1$s 晩 %2$s、その前 %3$s</string>
+    <plurals name="me_changes_days">
+        <item quantity="other">直近 %1$s 日間 %2$s、その前 %3$s</item>
+    </plurals>
+    <plurals name="me_changes_nights">
+        <item quantity="other">直近 %1$s 晩 %2$s、その前 %3$s</item>
+    </plurals>
     <string name="me_changes_weeks">直近 %1$s 週間 週 %2$s、その前 %3$s</string>
     <string name="me_reference_title">目安を下回る項目</string>
     <string name="me_reference_intensity_title">週あたりの強度の高い運動時間、直近 %1$s 週間</string>

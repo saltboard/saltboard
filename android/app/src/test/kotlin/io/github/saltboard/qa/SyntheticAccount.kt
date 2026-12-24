@@ -88,7 +88,8 @@ class SyntheticAccount(
     private val changes = SyntheticChanges(dataSet, today)
 
     /** Whether the account has wellness data on [date]. */
-    fun hasDay(date: LocalDate): Boolean = !date.isBefore(firstDay) && !date.isAfter(today)
+    fun hasDay(date: LocalDate): Boolean =
+        !date.isBefore(firstDay) && !date.isAfter(today) && !dataSet.isGap(date, today)
 
     // ------------------------------------------------------------------ daily values
 
@@ -209,7 +210,7 @@ class SyntheticAccount(
         DailySummary(
             calendarDate = "$date",
             totalSteps = steps(date),
-            dailyStepGoal = STEP_GOAL,
+            dailyStepGoal = dataSet.stepGoal,
             totalDistanceMeters = distance(date),
             activeKilocalories = activeKcal(date),
             bmrKilocalories = BMR * dayShare(date),
@@ -386,7 +387,7 @@ class SyntheticAccount(
             movement = MovementV2(
                 steps = GoalValueV2(
                     value = steps(date).toDouble(),
-                    goal = STEP_GOAL.toDouble(),
+                    goal = dataSet.stepGoal?.toDouble(),
                     distanceInMeters = distance(date).toDouble(),
                 ),
                 floorsAscended = changes.floors(noise(date, 12)),
@@ -431,7 +432,7 @@ class SyntheticAccount(
     }
 
     fun steps(range: DateRange): List<StepsDay> = days(range).map {
-        StepsDay("$it", steps(it), distance(it), STEP_GOAL)
+        StepsDay("$it", steps(it), distance(it), dataSet.stepGoal)
     }
 
     fun stress(range: DateRange): List<StressDay> = days(range).map {
@@ -556,7 +557,6 @@ class SyntheticAccount(
         private const val WEEKEND = 6
         private const val WEEKEND_STEPS = 2_500
         private const val STEP_SPREAD = 6_000
-        private const val STEP_GOAL = 8_000
         private const val STRIDE_M = 0.76
         private const val RHR_SPREAD = 3
         private const val RHR_RISE = 8

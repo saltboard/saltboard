@@ -3,6 +3,7 @@
 
 package io.github.saltboard.qa
 
+import io.github.saltboard.core.time.DateRange
 import java.time.LocalDate
 
 /*
@@ -49,3 +50,32 @@ private const val NINE_DAYS = 9L
 /** Days with today: one night short of the HRV status. */
 private const val THREE_WEEKS = 20L
 private const val HISTORY_YEARS = 3L
+
+/** The day the account is seen on in a render of [today]: the first and the last day of a period. */
+internal fun QaDataSet.seenOn(today: LocalDate): LocalDate = when (this) {
+    QaDataSet.FirstDayOfWeek -> DateRange.isoWeek(today).start
+
+    QaDataSet.SixRowMonth -> generateSequence(DateRange.month(today)) {
+        DateRange.month(it.start.minusDays(1))
+    }.first { month ->
+        // The days of the last week before the month and its own fill more than five weeks.
+        val before = month.start.dayOfWeek.value - 1
+        before + month.dayCount > FIVE_WEEKS && !month.endInclusive.isAfter(today)
+    }.endInclusive
+
+    else -> today
+}
+
+/** Two days in every seven without the watch; never today. */
+internal fun QaDataSet.isGap(date: LocalDate, today: LocalDate): Boolean =
+    this == QaDataSet.DaysWithoutWatch && date != today && date.toEpochDay() % 7 in GAP_DAYS
+
+/** Garmin's step goal; a person can have none. */
+internal val QaDataSet.stepGoal: Int?
+    get() = STEP_GOAL.takeIf { this != QaDataSet.NoStepGoal }
+
+private const val STEP_GOAL = 8_000
+private const val FIVE_WEEKS = 35
+
+/** Epoch day 0 was a Thursday, so these are Tuesday and Wednesday. */
+private val GAP_DAYS = 5L..6L

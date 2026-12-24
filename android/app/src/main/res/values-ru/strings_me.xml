@@ -11,7 +11,7 @@
     <string name="me_vo2_estimate">оценка формы, %1$s</string>
     <string name="me_vo2_dots">Точки — оценки</string>
     <string name="me_vo2_dots_and_lines">Точки — оценки, линии — типичное значение за год</string>
-    <string name="me_steps_a_day">в день</string>
+    <string name="me_a_day">в день</string>
     <string name="me_course">от %1$s, %2$s, до %3$s, %4$s</string>
     <plurals name="me_average_days">
         <item quantity="one">среднее за %1$s день</item>

@@ -24,8 +24,12 @@ object QaClock {
      */
     val Test: AppClock = at(LocalDate.of(2026, 12, 17), ZoneId.of("UTC"))
 
-    /** The clock of QA renders: today's real date, so the images show current dates. */
-    fun ofToday(): AppClock = at(SystemAppClock.today(), SystemAppClock.zone)
+    /**
+     * The clock of QA renders: today's real date, so the images show current dates, or the day near
+     * it that [dataSet] is about ([seenOn]).
+     */
+    fun ofToday(dataSet: QaDataSet): AppClock =
+        at(dataSet.seenOn(SystemAppClock.today()), SystemAppClock.zone)
 
     private fun at(date: LocalDate, zone: ZoneId): AppClock =
         FakeClock(date, date.atTime(TIME).atZone(zone).toInstant().toEpochMilli(), zone)

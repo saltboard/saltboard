@@ -11,7 +11,7 @@
     <string name="me_vo2_estimate">تقدير للياقة، %1$s</string>
     <string name="me_vo2_dots">النقاط هي التقديرات</string>
     <string name="me_vo2_dots_and_lines">النقاط هي التقديرات، والخطوط هي القيمة النموذجية لكل سنة</string>
-    <string name="me_steps_a_day">يوميًا</string>
+    <string name="me_a_day">يوميًا</string>
     <string name="me_course">من %1$s في %2$s إلى %3$s في %4$s</string>
     <plurals name="me_average_days">
         <item quantity="zero">متوسط %1$s يوم</item>

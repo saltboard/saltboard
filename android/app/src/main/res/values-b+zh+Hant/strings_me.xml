@@ -11,7 +11,7 @@
     <string name="me_vo2_estimate">體能估算，%1$s</string>
     <string name="me_vo2_dots">圓點是估算值</string>
     <string name="me_vo2_dots_and_lines">圓點是估算值，橫線是每年典型值</string>
-    <string name="me_steps_a_day">/天</string>
+    <string name="me_a_day">/天</string>
     <string name="me_course">從 %2$s的 %1$s 到 %4$s的 %3$s</string>
     <plurals name="me_average_days">
         <item quantity="other">%1$s 天的平均值</item>

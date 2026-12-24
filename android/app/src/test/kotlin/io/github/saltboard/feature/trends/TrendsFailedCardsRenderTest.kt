@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.trends
 
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,8 +39,8 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * Trends cards whose part failed with nothing cached (#144): each says "Couldn't load ‹card›"
- * with Retry, never 0 or "no readings"; a failed tile of the totals says "couldn't load"; the
- * calendar says when its activity dots are unknown. Also in Arabic (right to left) at 200 % font
+ * with Retry, never 0 or "no readings"; a failed tile says "couldn't load"; the calendar says when
+ * its activity dots are unknown. Also in Arabic (right to left) at 200 % font
  * on a 360 dp phone.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -58,100 +59,88 @@ class TrendsFailedCardsRenderTest {
 
     @Test
     fun aFailedCardSaysSoAndRetries() {
-        val summary = TrendsSamples.summary(TrendsPeriod.Week, week.failing(TrendsInput.Sleep))
         var retried = 0
-        render {
-            TrendsCardSlot(
-                TrendsCardKind.Sleep,
-                summary,
-                isCurrent = false,
-                onOpenDay = {},
-                onRetry = { retried++ },
-            )
-        }
-        compose.onNodeWithText(failedText(TrendsCardKind.Sleep)).assertExists()
-        assertNoText(R.string.trends_sleep_per_night_none)
+        render { Cards(week.failing(TrendsInput.Sleep), TrendsCard.Sleep) { retried++ } }
+        compose.onNodeWithText(failedText(R.string.today_sleep_title)).assertExists()
         compose.onNodeWithText(text(R.string.action_retry)).performClick()
         assertEquals(1, retried)
     }
 
     @Test
     fun failedDailySummariesNeverReadAsZerosOrNoReadings() {
-        val summary = TrendsSamples.summary(TrendsPeriod.Week, week.failing(TrendsInput.Days))
-        val kinds = listOf(
-            TrendsCardKind.Steps,
-            TrendsCardKind.RestingHr,
-            TrendsCardKind.BodyBattery,
-            TrendsCardKind.Stress,
-        )
         render {
-            Column(Modifier.fillMaxWidth()) {
-                TrendsCardSlot(TrendsCardKind.Totals, summary, isCurrent = false, onOpenDay = {})
-                kinds.forEach { TrendsCardSlot(it, summary, isCurrent = false, onOpenDay = {}) }
-            }
+            Cards(
+                week.failing(TrendsInput.Days),
+                TrendsCard.Steps,
+                TrendsCard.OnFoot,
+                TrendsCard.Effort,
+                TrendsCard.Heart,
+                TrendsCard.Energy,
+            )
         }
-        kinds.forEach { compose.onNodeWithText(failedText(it)).assertExists() }
-        // Steps per day and intensity are unknown; the activities loaded and still count.
-        compose.onAllNodes(hasText(text(R.string.trends_tile_failed))).assertCountEquals(2)
-        compose.onAllNodes(hasText(text(R.string.trends_this_week_lower))).assertCountEquals(1)
+        compose.onNodeWithText(failedText(R.string.today_steps_title)).assertExists()
+        // Two tiles on foot, intensity, resting HR, Body Battery and stress; the activity time and
+        // the HRV loaded and still show.
+        compose.onAllNodes(
+            hasContentDescription(text(R.string.trends_tile_failed), substring = true),
+        )
+            .assertCountEquals(FAILED_DAYS_TILES)
         assertNoText(R.string.trends_no_readings_week)
         assertNoText(R.string.trends_no_days_yet)
     }
 
     @Test
-    fun failedDailySummariesAndActivitiesFailTheWholeTotalsCard() {
-        val summary = TrendsSamples.summary(
-            TrendsPeriod.Week,
-            week.failing(TrendsInput.Days, TrendsInput.Activities),
-        )
-        render {
-            TrendsCardSlot(TrendsCardKind.Totals, summary, isCurrent = false, onOpenDay = {})
-        }
-        compose.onNodeWithText(failedText(TrendsCardKind.Totals)).assertExists()
-    }
-
-    @Test
     fun failedActivitiesMarkOnlyTheirTileAndTheCalendarLegend() {
-        val summary = TrendsSamples.summary(
-            TrendsPeriod.Month,
-            month.failing(TrendsInput.Activities),
-        )
         render {
-            Column(Modifier.fillMaxWidth()) {
-                TrendsCardSlot(TrendsCardKind.Totals, summary, isCurrent = false, onOpenDay = {})
-                TrendsCardSlot(TrendsCardKind.Calendar, summary, isCurrent = false, onOpenDay = {})
-            }
+            Cards(
+                month.failing(TrendsInput.Activities),
+                TrendsCard.Steps,
+                TrendsCard.Effort,
+                period = TrendsPeriod.Month,
+            )
         }
-        compose.onAllNodes(hasText(text(R.string.trends_tile_failed))).assertCountEquals(1)
-        compose.onNodeWithText(text(R.string.trends_calendar_activities_failed)).assertExists()
-        assertNoText(R.string.trends_calendar_legend)
+        compose.onAllNodes(
+            hasContentDescription(text(R.string.trends_tile_failed), substring = true),
+        )
+            .assertCountEquals(1)
+        compose.onAllNodes(
+            hasContentDescription(text(R.string.trends_legend_no_dots), substring = true),
+        ).assertCountEquals(1)
+        compose.onNodeWithText(text(R.string.trends_legend_no_dots), useUnmergedTree = true)
+            .assertExists()
     }
 
     @Test
     @Config(qualifiers = "ar-ldrtl-w360dp-h3000dp-mdpi")
     fun inArabicAt200PercentTheFailureStartsAtTheRightAndFits() {
-        val summary = TrendsSamples.summary(TrendsPeriod.Week, week.failing(TrendsInput.Days))
-        render(fontScale = 2f) {
-            Column(Modifier.fillMaxWidth()) {
-                TrendsCardSlot(TrendsCardKind.Totals, summary, isCurrent = false, onOpenDay = {})
-                TrendsCardSlot(TrendsCardKind.Steps, summary, isCurrent = false, onOpenDay = {})
-            }
-        }
+        render(fontScale = 2f) { Cards(week.failing(TrendsInput.Days), TrendsCard.Steps) }
         val width = bounds(ROOT).width
-        val failed = bounds(failedText(TrendsCardKind.Steps))
+        val failed = bounds(failedText(R.string.today_steps_title))
         val retry = bounds(text(R.string.action_retry))
         // Right to left: the text starts at the right, Retry sits at the end (left) of the row.
         assertTrue("retry $retry, text $failed", retry.right <= failed.left + 1f)
         for (node in listOf(failed, retry)) {
             assertTrue("$node outside 0..$width", node.left >= -1f && node.right <= width + 1f)
         }
-        compose.onAllNodes(hasText(text(R.string.trends_tile_failed))).assertCountEquals(2)
+    }
+
+    @Composable
+    private fun Cards(
+        parts: TrendsParts,
+        vararg cards: TrendsCard,
+        period: TrendsPeriod = TrendsPeriod.Week,
+        onRetry: () -> Unit = {},
+    ) {
+        val summary = TrendsSamples.summary(period, parts)
+        Column(Modifier.fillMaxWidth()) {
+            cards.forEach { TrendsCardOf(it, summary, TrendsCardActions({}, onRetry)) }
+        }
     }
 
     private fun text(@StringRes id: Int): String = compose.activity.getString(id)
 
-    private fun failedText(kind: TrendsCardKind): String =
-        compose.activity.getString(R.string.card_failed, text(kind.title))
+    private fun failedText(@StringRes title: Int): String =
+        compose.activity.getString(R.string.card_failed, text(title))
 
     /** No node shows or reads [id] (as text or as a cleared node's description). */
     private fun assertNoText(@StringRes id: Int) {
@@ -183,5 +172,6 @@ class TrendsFailedCardsRenderTest {
 
     private companion object {
         const val ROOT = "root"
+        const val FAILED_DAYS_TILES = 6
     }
 }

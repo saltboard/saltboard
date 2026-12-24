@@ -13,6 +13,9 @@ import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.FitnessAgeTile
 import io.github.saltboard.core.ui.Section
+import io.github.saltboard.core.ui.components.WeightModel
+import io.github.saltboard.core.ui.components.WeightRow
+import io.github.saltboard.core.ui.topic
 import io.github.saltboard.feature.today.TodayFitTest
 import java.time.LocalDate
 import org.junit.Test
