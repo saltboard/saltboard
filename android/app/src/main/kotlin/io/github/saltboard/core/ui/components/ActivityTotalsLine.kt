@@ -21,7 +21,7 @@ import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.theme.tabularNumbers
 
 /**
- * The one-line totals above an activity list (docs/ux-activity-summaries.md), e.g.
+ * The one-line totals above an activity list (docs/ux-activities.md), e.g.
  * "8 activities · 24.6 km · 6h 40m · 2h 10m in the water · 1,240 active kcal". Wraps to at most
  * two lines; TalkBack reads one description with the units spelled out.
  *

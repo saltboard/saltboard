@@ -6,6 +6,7 @@ package io.github.saltboard.core.ui.theme
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.ui.components.SaltboardShape
 
 /** What a card is about; each has its own colours and badge shape ([SaltboardTopicColors]). */

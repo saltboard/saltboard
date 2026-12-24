@@ -99,7 +99,7 @@ cards for both (`ux-period-navigation.md` §7).
 7. **Weight:** the latest weigh-in of the period; hidden without one or with "Show weight" off.
 
 Averages, comparisons and "your usual" use completed days only (`health.md` §2, "Averages and comparisons use completed
-days"). Activity totals sit above the activity lists (`ux-activity-summaries.md`).
+days"). Activity totals sit above the activity lists (`ux-activities.md`).
 
 ### Activities
 

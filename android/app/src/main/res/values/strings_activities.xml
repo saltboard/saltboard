@@ -29,7 +29,7 @@
         <item quantity="one">%1$s activity</item>
         <item quantity="other">%1$s activities</item>
     </plurals>
-    <!-- Summary line above activity lists (docs/ux-activity-summaries.md) -->
+    <!-- Summary line above activity lists (docs/ux-activities.md) -->
     <string name="act_summary_in_water">%1$s in the water</string>
     <string name="act_summary_active_kcal">%1$s active kcal</string>
     <string name="act_summary_cd">Summary: %1$s</string>

@@ -138,7 +138,7 @@ class ActivityFacetsTest {
         assertNull(surf.distanceM)
         assertTrue(surf.allInWater)
         // Wakesurf GPS distance is noise: left out even when the index has one
-        // (ux-activity-summaries.md 3).
+        // (ux-activities.md 5).
         val surfWithGps = listOf(
             IndexedActivity(100, "wakesurfing", "2026-11-02", 600.0, 1500.0, activeKcal = 80.0),
             IndexedActivity(101, "running", "2026-11-02", 1800.0, 5000.0, activeKcal = 300.0),

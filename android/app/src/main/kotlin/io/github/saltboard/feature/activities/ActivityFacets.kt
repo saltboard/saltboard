@@ -45,7 +45,7 @@ data class YearOption(val year: Int, val count: Int)
  * @property moreTypes rarer types (1 or 2 activities in the period), shown under "More".
  * @property years years with data (newest first), with counts for the selected types.
  * @property months the totals of the activities the list shows in a month.
- * @property summary totals of the whole filtered set (docs/ux-activities.md section 3).
+ * @property summary totals of the whole filtered set (docs/ux-activities.md section 5).
  *
  * While the index is still being built, every time and total that needs a day which has not been
  * read yet is left out, because it would be wrong.

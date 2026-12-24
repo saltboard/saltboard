@@ -7,7 +7,7 @@ import io.github.saltboard.data.model.ActivityListItem
 
 /*
  * Totals of a set of activities for the one-line summary above the activity list
- * (docs/ux-activity-summaries.md). Pure and unit-tested in ActivityTotalsTest; formatting happens in
+ * (docs/ux-activities.md). Pure and unit-tested in ActivityTotalsTest; formatting happens in
  * `ActivityTotalsLine`.
  */
 
@@ -69,7 +69,7 @@ data class ActivityTotals(
     }
 
     companion object {
-        /** Sums [activities] by the rules of docs/ux-activity-summaries.md section 3. */
+        /** Sums [activities] by the rules of docs/ux-activities.md section 5. */
         fun of(activities: List<SummaryActivity>): ActivityTotals {
             val water = activities.filter { isInWater(it.typeKey) }
             val kcal = activities.mapNotNull { it.activeKcal?.takeIf { k -> k > 0.0 } }

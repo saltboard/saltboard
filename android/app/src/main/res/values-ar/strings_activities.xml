@@ -36,7 +36,7 @@
         <item quantity="many">&#x200F;%1$s نشاطًا</item>
         <item quantity="other">&#x200F;%1$s نشاط</item>
     </plurals>
-    <!-- Summary line above activity lists (docs/ux-activity-summaries.md) -->
+    <!-- Summary line above activity lists (docs/ux-activities.md) -->
     <string name="act_summary_in_water">&#x200F;%1$s في الماء</string>
     <string name="act_summary_active_kcal">&#x200F;%1$s سعرة نشطة</string>
     <string name="act_summary_cd">الملخص: %1$s</string>
