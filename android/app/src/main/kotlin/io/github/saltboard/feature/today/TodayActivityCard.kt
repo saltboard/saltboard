@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.ActivityGroup
+import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
@@ -77,6 +78,7 @@ import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.windowWidthDp
 import java.time.LocalDateTime
+import kotlin.math.roundToLong
 
 /** What the activity card opens. */
 internal data class ActivityActions(
@@ -151,10 +153,11 @@ private fun NewestActivity(
         activity.averageHr?.toDouble(),
         units,
     )
-    val start = activity.start?.let { startText(it, latest) }
+    val is24Hour = is24HourClock()
+    val start = activity.start?.let { startFact(it, latest, is24Hour) }
     val distance = activity.distanceMeters?.let { Format.distanceMeasure(it, units) }
-    val duration = activity.durationSeconds?.let { Format.clock(it) }
-    // "7:30 AM, 1:11:32" over "1.5 km"; an earlier day's date takes a line of its own.
+    val duration = activity.durationSeconds?.let { durationFact(it) }
+    // "7:30 AM, 1h 11m" over "1.5 km"; an earlier day's date takes a line of its own.
     val facts = if (latest) {
         listOf(listOfNotNull(start), listOfNotNull(duration, distance?.text))
     } else {
@@ -165,7 +168,8 @@ private fun NewestActivity(
         caption,
         name,
         start,
-        activity.durationSeconds?.let { spokenDuration(it, withSeconds = true) },
+        // Read as shown: minutes, no seconds.
+        activity.durationSeconds?.let { spokenDuration(it) },
         distance?.let { spokenMeasure(it) },
         key?.let { "${stringResource(it.label)} ${spokenRowMetric(it)}" },
     )
@@ -333,18 +337,36 @@ private fun GlyphAndText(
     }
 }
 
-/** `12:41 PM`; for an activity of an earlier day its date and time. */
-@Composable
-private fun startText(start: LocalDateTime, latest: Boolean): String {
-    val is24Hour = is24HourClock()
-    if (!latest) return Format.timeOfDay(start.toLocalTime(), is24Hour)
-    return listOf(
-        Format.date(start, DateSkeleton.DAY_TITLE),
-        Format.timeOfDay(start.toLocalTime(), is24Hour),
-    ).joinToString(" · ")
+/**
+ * `12:41 PM`; for the latest activity its date and time (`Wed 23 Dec · 8:50 PM`). The time stays
+ * on one line: the line may break after the date, never inside "8:50 PM".
+ */
+internal fun startFact(start: LocalDateTime, latest: Boolean, is24Hour: Boolean): String {
+    val time = unbroken(Format.timeOfDay(start.toLocalTime(), is24Hour))
+    if (!latest) return time
+    return listOf(Format.date(start, DateSkeleton.DAY_TITLE), time).joinToString(" · ")
 }
 
-/** A line of quieter text: "12:41 PM, 58:12". */
+/**
+ * An activity's duration in hours and minutes (`22m`, `1h 05m`), never `22:26`: beside a start
+ * time, `mm:ss` reads like a 24-hour time of day (#354). Under a minute it is `<1m`, not `0m`.
+ * One line, like the start time.
+ */
+internal fun durationFact(seconds: Double): String {
+    val text = if (seconds.roundToLong() < SECONDS_PER_MINUTE) {
+        Bidi.isolate("<${Bidi.strip(Format.hoursMinutesText(0, 1))}")
+    } else {
+        Format.duration(seconds)
+    }
+    return unbroken(text)
+}
+
+/** [text] with no-break spaces, so a line never ends inside it. */
+private fun unbroken(text: String): String = text.replace(' ', '\u00A0')
+
+private const val SECONDS_PER_MINUTE = 60L
+
+/** A line of quieter text: "12:41 PM, 58m". */
 @Composable
 private fun FactLine(text: String) = WholeWordsText(
     text,
