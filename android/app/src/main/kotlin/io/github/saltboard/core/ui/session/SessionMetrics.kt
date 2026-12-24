@@ -277,9 +277,13 @@ private fun unsuitableKinds(sport: SessionSport, rowing: Boolean): Set<SessionMe
             SessionMetricKind.Pace100,
         )
 
-        // Rowing reads its pace as the split, never per km or mile.
+        // Rowing reads its speed as the split, never per km or mile or per hour.
         SessionSport.Other -> if (rowing) {
-            setOf(SessionMetricKind.Pace100, SessionMetricKind.AvgPace)
+            setOf(
+                SessionMetricKind.Pace100,
+                SessionMetricKind.AvgPace,
+                SessionMetricKind.AvgSpeed,
+            )
         } else {
             // The runs of a day on skis are no waves.
             setOf(

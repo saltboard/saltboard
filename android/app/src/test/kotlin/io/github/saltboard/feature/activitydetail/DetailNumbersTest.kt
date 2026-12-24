@@ -100,6 +100,17 @@ class DetailNumbersTest {
         )
         leads.forEach { (type, kind) -> assertEquals(type, kind, kinds(type).first()) }
         assertEquals(SessionMetricKind.Waves, kinds("wakesurfing", fit = waves).first())
+        // Rowers read their speed as the split.
+        assertEquals(
+            listOf(
+                SessionMetricKind.Distance,
+                SessionMetricKind.Duration,
+                SessionMetricKind.Pace500,
+                SessionMetricKind.AvgHr,
+                SessionMetricKind.MaxHr,
+            ),
+            kinds("indoor_rowing"),
+        )
         // Boats, too, show their top speed; paddle tennis is no water sport.
         assertEquals(SessionMetricKind.MaxSpeed, kinds("kayaking_v2").last())
         assertFalse(SessionMetricKind.MaxSpeed in kinds("platform_paddle_tennis"))
