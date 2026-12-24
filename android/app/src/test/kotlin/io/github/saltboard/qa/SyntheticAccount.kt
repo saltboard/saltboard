@@ -46,6 +46,7 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import kotlin.math.roundToInt
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
@@ -505,11 +506,13 @@ class SyntheticAccount(
 
     /** The activity of [date], if any (every other day); the newest is the data set's own sport. */
     private fun activityOn(date: LocalDate): SyntheticActivity? {
-        val newest = date == newestDay
-        val skipped = date.isAfter(newestDay) || (!newest && date.toEpochDay() % 2 != 0L)
-        if (!hasDay(date) || skipped) return null
-        val kind = newestKind(dataSet).takeIf { newest }
-            ?: SyntheticActivityKind.entries[(date.toEpochDay() / 2 % KINDS).toInt()]
+        val daysAgo = ChronoUnit.DAYS.between(date, newestDay)
+        val newest = daysAgo == 0L
+        val shown = dataSet.shownSports.getOrNull(daysAgo.toInt())
+        val pause = !newest && shown == null && date.toEpochDay() % 2 != 0L
+        if (!hasDay(date) || daysAgo < 0 || pause) return null
+        val turn = KINDS[(date.toEpochDay() / 2 % KINDS.size).toInt()]
+        val kind = shown ?: newestKind(dataSet).takeIf { newest } ?: dataSet.sportOn(daysAgo, turn)
         val duration = 1_800.0 + 3_600 * noise(date, 19)
         // Indoor rowing at 4 m/s: a split of 2:05 /500 m.
         val distance = when (kind) {
@@ -520,7 +523,9 @@ class SyntheticAccount(
         }
         val id = FIRST_ACTIVITY_ID + (date.toEpochDay() - firstDay.toEpochDay())
         val fit = newestFitFixture(dataSet).takeIf { newest } ?: kind.fitFixture
-        return SyntheticActivity(id, kind, date.atTime(ACTIVITY_START), duration, distance, fit)
+        val usual =
+            SyntheticActivity(id, kind, date.atTime(ACTIVITY_START), duration, distance, fit)
+        return dataSet.unusual(daysAgo, usual)
     }
 
     fun activity(id: Long): SyntheticActivity? = activities.firstOrNull { it.id == id }
@@ -552,7 +557,7 @@ class SyntheticAccount(
         /** Activity ids start here: small, obviously made-up numbers. */
         const val FIRST_ACTIVITY_ID = 1_000L
 
-        private val KINDS = SyntheticActivityKind.entries.size
+        private val KINDS = SyntheticActivityKind.ROTATION
         private const val SECONDS_PER_DAY = 86_400.0
         private const val WEEKEND = 6
         private const val WEEKEND_STEPS = 2_500

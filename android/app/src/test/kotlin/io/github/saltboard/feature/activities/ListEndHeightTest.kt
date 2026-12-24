@@ -16,7 +16,7 @@ class ListEndHeightTest {
         first: Int = 0,
         visible: List<Pair<Boolean, Int>>,
         viewport: Int = 2000,
-    ) = listEndMinHeightPx(viewport, 0, 200, total, first, visible)
+    ) = listEndMinHeightPx(viewport, 200, total, first, visible)
 
     @Test
     fun aShortListGivesTheEndItemTheRestOfTheViewport() {

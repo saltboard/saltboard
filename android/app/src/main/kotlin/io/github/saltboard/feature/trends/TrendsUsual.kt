@@ -7,6 +7,7 @@ import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.HrvStatusMath
 import io.github.saltboard.core.metric.MetricChange
+import io.github.saltboard.core.metric.SportTotal
 import io.github.saltboard.core.stats.Change
 import io.github.saltboard.core.stats.Direction
 import io.github.saltboard.core.stats.Tone
@@ -63,8 +64,8 @@ internal object TrendsUsual {
             count = 3,
             totalSeconds = 9_000.0,
             byType = listOf(
-                ActivityTypeTotal(ActivityGroup.Run, 2, 5_400.0),
-                ActivityTypeTotal(ActivityGroup.Swim, 1, 3_600.0),
+                SportTotal(ActivityGroup.Run, 2, 5_400.0),
+                SportTotal(ActivityGroup.Swim, 1, 3_600.0),
             ),
             secondsPerDay = summary.daily(3_600.0),
             activeDays = emptySet(),

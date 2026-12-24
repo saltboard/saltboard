@@ -119,6 +119,10 @@ synthetic FIT files' tracks are made up), and activity ids are small made-up num
 | `rowing-with-laps` | The newest activity is an indoor rowing session with a distance (a split of 2:05 /500 m) whose FIT file has 500 m laps |
 | `walk-with-indoor-laps` | The newest activity is a walk that went indoors, without details, so its track comes from the FIT file: 4 laps, lap 2 without any GPS point, lap 3 with only three drifting fixes |
 | `yard-pool-swim` | The newest activity is a 1,500 yd swim in a 25 yd pool: distances, pace (/100 yd), intervals and stroke distance in yards; the list row stays in meters |
+| `every-sport` | The last seven days have an activity of each of the app's sports: run, ride, pool swim, wakesurf, hike, strength, skiing |
+| `one-sport` | Typical data of somebody who only wakesurfs: a list in one colour |
+| `past-sports` | The last time in the gym was five months ago and the last ride 16 months ago: on `activities` both wait under "More sports", on `me` they stand under "Not recently" |
+| `unusual-activities` | The newest activity has no name and no number, the one before took 25 seconds, the one before that 26 hours and has a long name |
 
 The FIT files are the synthetic ones of `fixtures/fit/make_synthetic_fit.py`.
 
@@ -207,13 +211,13 @@ what a phone shows. Positions, separated by commas or spaces, at most 10:
 
 - `top`: the screen as it opens (the default, and the image without `scroll_to`);
 - `end`: the end of the screen's list or column, a window's height at a time (About and the developer options at the
-  end of Settings);
+  end of Settings); a list longer than 60 windows fails the run, so `activities` needs a shorter data set (`five-months`);
 - an offset in dp, `1` to `20000`, e.g. `1800` (digits are always an offset; `0` or more than `20000` fails): scrolled as far as a finger would move, so a collapsing title bar
   takes its part first, and a shorter screen stops at its end;
 - a card key: that card at the top of the window. Keys are the item keys of the screen's list, in lower case with
   hyphens. Today and Day: `hero`, `hint`, `activities`, `body-battery-intensity`, `calories`, `sleep`, `vitals`,
   `hr`, `bb-stress`, `spo2`, `vo2-max` (the day of a new estimate), `disclaimer`. `me`: `source`, `hero`, `tiles-0`, `tiles-1`, `learning`, `changes`, `reference`, `own-months`, `weight`,
-  `all-metrics`, `disclaimer`; `all-metrics`: `source` and the topics (`activity`, `fitness`, `heart`, `sleep`, `energy`, `body`). `week` and `month`: `source`, `length` (the choice between them), `hint`, `steps` (with the bars or the calendar),
+  `all-metrics`, `not-recently` (`past-sports`), `disclaimer`; `activities`: `summary` (the totals), `month-<yyyy-mm>` (the header of a month on the list) and `end`; `all-metrics`: `source` and the topics (`activity`, `fitness`, `heart`, `sleep`, `energy`, `body`). `week` and `month`: `source`, `length` (the choice between them), `hint`, `steps` (with the bars or the calendar),
   `on-foot`, `effort` (intensity and activity time), `compared`, `sports`, `sleep`, `heart` (resting HR and HRV), `energy`
   (Body Battery and stress), `weight` (a period with a weigh-in), `disclaimer`. A card
   that is not on the screen in the chosen data set and state (for example `weight` with `show_weight=off`) fails the

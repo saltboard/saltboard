@@ -42,6 +42,7 @@ class MeCardsFitTest(language: String) : TodayFitTest(language) {
             "steps" to { StepsHeroCard(MeSamples.average(23_456.0), open) },
             "learning" to { LearningCard(MeSamples.learning) },
             "weight" to { WeightRow(weight(today), today, onOpen = {}) },
+            "earlier sports" to { PastSportsRows(MeSamples.pastSports, onOpen = {}) },
             "changes" to { MeChangesCard(MeSamples.changes, open) },
             "reference" to { BelowReferenceCard(MeSamples.belowReference, open) },
             "old weight" to { WeightRow(weight(LocalDate.of(2025, 9, 28)), today, onOpen = {}) },
@@ -83,7 +84,7 @@ class MeCardsFitTest(language: String) : TodayFitTest(language) {
             sleep = section(sleep),
         )
         LazyColumn(Modifier.heightIn(max = 2_000.dp)) {
-            tiles(model, MeActions(open, allMetrics = {}, refresh = {}))
+            tiles(model, MeActions(open, allMetrics = {}, openSport = {}, refresh = {}))
         }
     }
 

@@ -17,14 +17,17 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.FitnessAgeTile
@@ -120,7 +123,9 @@ class MeCardsTalkBackTest {
             sleep = Section.Hidden,
         )
         val tiles = show {
-            LazyColumn { tiles(model, MeActions(open, allMetrics = {}, refresh = {})) }
+            LazyColumn {
+                tiles(model, MeActions(open, allMetrics = {}, openSport = {}, refresh = {}))
+            }
         }
         val (age, hr) = tiles.map { it.talkBackText() }
         listOf("Fitness age", "35", "41", "32").forEach { assertTrue("$it: $age", it in age) }
@@ -136,6 +141,20 @@ class MeCardsTalkBackTest {
                 it.first
             },
         )
+    }
+
+    /** A heading, then a stop for each sport, which opens the list of that sport. */
+    @Test
+    fun theSportsOfEarlierTimesAreReadWithTheirLastMonth() {
+        val sports = mutableListOf<ActivityGroup>()
+        val rows = show { PastSportsRows(MeSamples.pastSports.take(2), sports::add) }
+        assertEquals(
+            listOf("Run, Last: September 2025", "Bike, Last: August 2025"),
+            rows.map { it.talkBackText() },
+        )
+        rows.forEach { it.click() }
+        assertEquals(listOf(ActivityGroup.Run, ActivityGroup.Bike), sports)
+        compose.onNodeWithText("Not recently").assert(isHeading())
     }
 
     /** Each row says its window, both values and the difference, in words, and opens its detail. */

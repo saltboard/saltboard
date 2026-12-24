@@ -8,7 +8,10 @@
     <string name="act_loading_more">جارٍ تحميل المزيد من الأنشطة</string>
 
     <!-- List: smart filters (Type, Period, clear-all, summary) -->
-    <string name="act_filter_type">النوع</string>
+    <string name="act_sports_all">الكل</string>
+    <string name="act_sports_more">رياضات أخرى</string>
+    <string name="sports_not_recently">ليس مؤخرًا</string>
+    <string name="sports_last">آخر مرة: %1$s</string>
     <string name="act_filter_period">الفترة</string>
     <string name="act_filter_clear_all">مسح</string>
     <string name="act_filter_clear_filters">مسح عوامل التصفية</string>
@@ -33,7 +36,7 @@
         <item quantity="many">&#x200F;%1$s نشاطًا</item>
         <item quantity="other">&#x200F;%1$s نشاط</item>
     </plurals>
-    <!-- Summary line above activity lists (docs/ux-activity-summaries.md) -->
+    <!-- Summary line above activity lists (docs/ux-activities.md) -->
     <string name="act_summary_in_water">&#x200F;%1$s في الماء</string>
     <string name="act_summary_active_kcal">&#x200F;%1$s سعرة نشطة</string>
     <string name="act_summary_cd">الملخص: %1$s</string>

@@ -26,11 +26,17 @@ data class SyntheticActivity(
     val durationSeconds: Double,
     val distanceMeters: Double?,
     val fitFixture: String = type.fitFixture,
+    val name: String? = type.title,
+    /** False: started and stopped without a duration, a speed or a heart rate. */
+    val measured: Boolean = true,
 ) {
     /** The activity as Garmin's activity list answers it, started in [zone]. */
-    fun listItem(zone: ZoneId): ActivityListItem = ActivityListItem(
+    fun listItem(zone: ZoneId): ActivityListItem =
+        if (measured) measuredItem(zone) else measuredItem(zone).bare()
+
+    private fun measuredItem(zone: ZoneId): ActivityListItem = ActivityListItem(
         activityId = id,
-        activityName = type.title,
+        activityName = name,
         activityType = ActivityType(type.typeKey, type.typeId, type.parentTypeId),
         startTimeLocal = start.format(GARMIN_LOCAL),
         startTimeGMT = start.atZone(zone).withZoneSameInstant(ZoneOffset.UTC).format(GARMIN_LOCAL),
@@ -50,6 +56,15 @@ data class SyntheticActivity(
         anaerobicTrainingEffect = 1.2,
         moderateIntensityMinutes = 20,
         vigorousIntensityMinutes = 15,
+    )
+
+    private fun ActivityListItem.bare() = ActivityListItem(
+        activityId = activityId,
+        activityName = activityName,
+        activityType = activityType,
+        startTimeLocal = startTimeLocal,
+        startTimeGMT = startTimeGMT,
+        beginTimestamp = beginTimestamp,
     )
 
     /** The activity as Garmin's activity details answer it, started in [zone]. */
@@ -120,6 +135,23 @@ enum class SyntheticActivityKind(
 
     /** A rowing machine session: indoor, without GPS, with 500 m laps in its FIT file. */
     IndoorRowing("indoor_rowing", 160, "Indoor rowing", "fit_rowing_laps_synthetic.zip"),
+
+    /** Only in the data sets that name it ([shownSports], [sportOn]). */
+    Cycling("road_biking", 10, "Road ride", "fit_run_laps_synthetic.zip"),
+
+    /** A sport outside the app's groups; only in the data sets that name it. */
+    Skiing(
+        "resort_skiing_snowboarding_ws",
+        172,
+        "Skiing",
+        "fit_workout_synthetic.zip",
+    ),
+    ;
+
+    companion object {
+        /** The sports that take turns in every account. */
+        val ROTATION = entries - Cycling - Skiing
+    }
 }
 
 /** The sport a data set gives its newest activity; null keeps the every-other-day rotation. */

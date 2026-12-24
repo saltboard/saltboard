@@ -82,12 +82,12 @@ internal fun SaltboardNavHost(
     val openMetric: (DetailMetric, LocalDate, DetailRange) -> Unit = { metric, date, range ->
         navController.navigate(MetricDetailRoute(metric.name, date.toString(), range.name))
     }
-    val openActivities: (ActivityGroup?, DateRange) -> Unit = { group, range ->
+    val openActivities: (ActivityGroup?, DateRange?) -> Unit = { group, range ->
         navController.navigate(
             FilteredActivitiesRoute(
                 group?.name,
-                range.start.toString(),
-                range.endInclusive.toString(),
+                range?.start?.toString(),
+                range?.endInclusive?.toString(),
             ),
         )
     }
@@ -250,6 +250,7 @@ internal fun SaltboardNavHost(
                         onOpenSettings = { navController.navigate(SettingsRoute) },
                         onOpenAllMetrics = { navController.navigate(AllMetricsRoute) },
                         onOpenMetric = openMetric,
+                        onOpenSport = { sport -> openActivities(sport, null) },
                         reselectSignal = reselects[TopLevelDestination.Me] ?: 0,
                     )
                 }

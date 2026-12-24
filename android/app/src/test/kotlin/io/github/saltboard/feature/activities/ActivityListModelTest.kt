@@ -20,7 +20,9 @@ import java.time.YearMonth
 import java.util.Locale
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -74,6 +76,39 @@ class ActivityListModelTest {
         )
         assertEquals(listOf(4L, 3L), sections[0].rows.map { it.first.activityId })
         assertEquals(emptyList<MonthSection>(), groupByMonth(emptyList()))
+    }
+
+    /** An item without a start time parts a month; the keys of the list stay apart and stable. */
+    @Test
+    fun everyMonthHasAKeyOfItsOwn() {
+        val rows = listOf(
+            item(4, "walking", "2031-03-04 18:06:51"),
+            item(3, "running", null),
+            item(2, "running", "2031-03-01 07:00:00"),
+            item(1, "running", "2031-02-01 07:00:00"),
+        ).map(SessionRow::Single)
+        val keys = groupByMonth(rows).map { it.key }
+        val expected = listOf("month-2031-03", "month-null", "month-2031-03-1", "month-2031-02")
+        assertEquals(expected, keys)
+        val newer = SessionRow.Single(item(5, "walking", "2031-04-01 08:00:00"))
+        val withNewer = groupByMonth(listOf(newer) + rows).map { it.key }
+        assertEquals(listOf("month-2031-04") + expected, withNewer)
+    }
+
+    /** A walk between two wakesurfs parts them: the line of the offer would tie the wrong rows. */
+    @Test
+    fun anOfferIsTiedOnlyToItsOwnSessions() {
+        val newest = item(3, "wakesurfing", "2031-03-04 17:24:00")
+        val walk = SessionRow.Single(item(2, "walking", "2031-03-04 17:00:00"))
+        val first = SessionRow.Single(item(1, "wakesurfing", "2031-03-04 16:10:00"))
+        val offer = SessionRow.Offer(newest, ids = listOf(1, 3), breakSeconds = 1_800.0)
+        val single = SessionRow.Single(newest)
+
+        val tied = listOf(single, offer, first)
+        assertEquals(listOf(false, true, false), tied.indices.map(tied::isOfferBetweenItsRows))
+        val parted = listOf(single, offer, walk, first)
+        assertTrue(parted.indices.none(parted::isOfferBetweenItsRows))
+        assertFalse(listOf(single, offer).isOfferBetweenItsRows(1))
     }
 
     @Test

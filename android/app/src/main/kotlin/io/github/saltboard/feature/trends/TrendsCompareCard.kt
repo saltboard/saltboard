@@ -3,7 +3,6 @@
 
 package io.github.saltboard.feature.trends
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -15,7 +14,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
-import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.ChangeRow
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.stats.Direction
@@ -36,15 +34,16 @@ import io.github.saltboard.core.ui.components.rowTitle
 import io.github.saltboard.core.ui.components.rowValue
 import io.github.saltboard.core.ui.components.spokenDifference
 import io.github.saltboard.core.ui.components.spokenRowValue
-import io.github.saltboard.core.ui.components.unbroken
 import io.github.saltboard.core.ui.loadingText
 import io.github.saltboard.core.ui.signedPercent
 import io.github.saltboard.core.ui.spokenDuration
 import io.github.saltboard.core.ui.spokenList
 import io.github.saltboard.core.ui.spokenParts
+import io.github.saltboard.core.ui.sportName
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.metricNumber
+import io.github.saltboard.core.ui.unbroken
 import kotlin.math.abs
 
 /*
@@ -208,7 +207,7 @@ internal fun SportsCard(
     val longest = activities.byType.maxOfOrNull { it.seconds }?.coerceAtLeast(1.0) ?: 1.0
     val open = LocalOpenActivities.current?.takeIf { clickable }
     activities.byType.forEach { type ->
-        val name = stringResource(groupName(type.group))
+        val name = sportName(type.group)
         val count =
             pluralStringResource(R.plurals.trends_activity_count, type.count, type.count)
         val color = SaltboardTheme.colors.forActivity(type.group)
@@ -258,17 +257,6 @@ internal fun SportsCardSkeleton(summary: TrendsSummary, modifier: Modifier = Mod
     ) {
         SportsCard(TrendsUsual.tiles(summary).activities, clickable = false)
     }
-
-@StringRes
-private fun groupName(group: ActivityGroup): Int = when (group) {
-    ActivityGroup.Run -> R.string.trends_group_run
-    ActivityGroup.Bike -> R.string.trends_group_bike
-    ActivityGroup.Swim -> R.string.trends_group_swim
-    ActivityGroup.WaterSports -> R.string.trends_group_water
-    ActivityGroup.Walk -> R.string.trends_group_walk
-    ActivityGroup.StrengthCardio -> R.string.trends_group_strength
-    ActivityGroup.Other -> R.string.trends_group_other
-}
 
 /** How far the empty part of a bar goes from the card's colour to the sport's. */
 private const val TRACK_STRENGTH = 0.2f

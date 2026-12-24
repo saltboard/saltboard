@@ -28,6 +28,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -134,6 +135,28 @@ class ActivitiesFilterActionsTest {
         advanceUntilIdle()
         assertEquals(ActivityFilter(), vm.state.value.filter)
         assertNull(ActivityFilterMemory.last.period)
+    }
+
+    /** A chip shows its sport alone; the shown one, or "All", brings every sport back. */
+    @Test
+    fun aSportsChipShowsItAloneAndTheShownOneEverySport() = runTest(dispatcher) {
+        val vm = viewModel(TwoSports())
+        advanceUntilIdle()
+        vm.setPeriod(ActivityPeriod.ThisMonth)
+        vm.toggleGroup(ActivityGroup.Run)
+        vm.toggleType("hiking")
+
+        vm.showSport(ActivityGroup.Bike)
+        val filter = vm.state.value.filter
+        assertEquals(setOf(ActivityGroup.Bike), filter.groups)
+        assertTrue(filter.types.isEmpty())
+        assertEquals(ActivityPeriod.ThisMonth, filter.period)
+
+        vm.showSport(ActivityGroup.Bike)
+        assertFalse(vm.state.value.filter.hasTypes)
+        vm.showSport(ActivityGroup.Run)
+        vm.showSport(null)
+        assertEquals(ActivityFilter(period = ActivityPeriod.ThisMonth), vm.state.value.filter)
     }
 
     @Test

@@ -8,7 +8,10 @@
 <resources>
     <string name="act_loading_more">Memuat aktivitas lainnya</string>
 
-    <string name="act_filter_type">Jenis</string>
+    <string name="act_sports_all">Semua</string>
+    <string name="act_sports_more">Olahraga lain</string>
+    <string name="sports_not_recently">Sudah lama</string>
+    <string name="sports_last">Terakhir: %1$s</string>
     <string name="act_filter_period">Periode</string>
     <string name="act_filter_clear_all">Hapus</string>
     <string name="act_filter_clear_filters">Hapus filter</string>

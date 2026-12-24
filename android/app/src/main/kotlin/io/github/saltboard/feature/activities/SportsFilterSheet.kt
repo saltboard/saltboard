@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.activities
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -43,6 +44,7 @@ import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.activityTypeLabel
 import io.github.saltboard.core.ui.components.SaltboardContainedLoadingIndicator
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
+import io.github.saltboard.core.ui.sportName
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.activityTypeIcon
 import io.github.saltboard.core.ui.theme.icon
@@ -51,13 +53,14 @@ import io.github.saltboard.core.ui.theme.tabularNumbers
 import kotlinx.coroutines.launch
 
 /**
- * Type sheet: multi-select `FilterChip`s with counts for the chosen period. Groups that bundle several of his types
- * first, then his types (most frequent first); types with fewer than 3 activities wait under "More".
- * Changes apply at once; "Done" closes.
+ * The sheet "More sports": multi-select `FilterChip`s with counts for the chosen period. The sports
+ * without an activity in the last weeks first, as they have no chip on the screen, then the sports
+ * that bundle several types and the types (most frequent first); types with fewer than 3 activities
+ * wait under "More". Changes apply at once; "Done" closes.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun TypeFilterSheet(
+internal fun SportsFilterSheet(
     filter: ActivityFilter,
     facets: ActivityFacets?,
     onToggleGroup: (ActivityGroup) -> Unit,
@@ -71,12 +74,20 @@ internal fun TypeFilterSheet(
     fun tick(selected: Boolean) = haptics.performHapticFeedback(
         if (selected) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn,
     )
+    fun toggle(group: ActivityGroup) {
+        tick(group in filter.groups)
+        onToggleGroup(group)
+    }
+    fun toggle(type: String) {
+        tick(type in filter.types)
+        onToggleType(type)
+    }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         shape = saltboardSheetShape(),
     ) {
-        SheetColumn(title = stringResource(R.string.act_filter_type)) {
+        SheetColumn(title = stringResource(R.string.act_sports_more)) {
             when {
                 facets == null -> Reading()
 
@@ -88,78 +99,11 @@ internal fun TypeFilterSheet(
                     )
 
                 else -> {
-                    if (facets.groups.isNotEmpty()) {
-                        SectionTitle(R.string.act_filter_groups)
-                        ChipFlow {
-                            facets.groups.forEach { option ->
-                                val selected = option.group in filter.groups
-                                CountChip(
-                                    label = groupLabel(option.group),
-                                    count = option.count,
-                                    icon = option.group.icon(),
-                                    selected = selected,
-                                    onClick = {
-                                        tick(selected)
-                                        onToggleGroup(option.group)
-                                    },
-                                )
-                            }
-                        }
-                    }
-                    if (facets.types.isNotEmpty()) {
-                        SectionTitle(R.string.act_filter_types)
-                        ChipFlow {
-                            facets.types.forEach { option ->
-                                val selected = option.type in filter.types
-                                CountChip(
-                                    activityTypeLabel(
-                                        option.type,
-                                    ),
-                                    option.count,
-                                    activityTypeIcon(option.type),
-                                    selected,
-                                    onClick = {
-                                        tick(selected)
-                                        onToggleType(option.type)
-                                    },
-                                )
-                            }
-                        }
-                    }
-                    if (facets.moreTypes.isNotEmpty()) {
-                        var showMore by rememberSaveable { mutableStateOf(false) }
-                        TextButton(
-                            onClick = { showMore = !showMore },
-                            shapes = saltboardButtonShapes(),
-                        ) {
-                            Text(
-                                if (showMore) {
-                                    stringResource(R.string.act_filter_less)
-                                } else {
-                                    stringResource(R.string.act_filter_more, facets.moreTypes.size)
-                                },
-                            )
-                        }
-                        if (showMore) {
-                            ChipFlow {
-                                facets.moreTypes.forEach { option ->
-                                    val selected = option.type in filter.types
-                                    CountChip(
-                                        activityTypeLabel(
-                                            option.type,
-                                        ),
-                                        option.count,
-                                        activityTypeIcon(option.type),
-                                        selected,
-                                        onClick = {
-                                            tick(selected)
-                                            onToggleType(option.type)
-                                        },
-                                    )
-                                }
-                            }
-                        }
-                    }
+                    Groups(R.string.sports_not_recently, facets.past, filter) { toggle(it) }
+                    Groups(R.string.act_filter_groups, facets.groups, filter) { toggle(it) }
+                    if (facets.types.isNotEmpty()) SectionTitle(R.string.act_filter_types)
+                    Types(facets.types, filter) { toggle(it) }
+                    RareTypes(facets.moreTypes, filter) { toggle(it) }
                     if (!facets.complete) StillReading()
                 }
             }
@@ -178,6 +122,66 @@ internal fun TypeFilterSheet(
             }
         }
     }
+}
+
+/** The chips of [options] under their [title]; nothing without any. */
+@Composable
+private fun Groups(
+    @StringRes title: Int,
+    options: List<GroupOption>,
+    filter: ActivityFilter,
+    onToggle: (ActivityGroup) -> Unit,
+) {
+    if (options.isEmpty()) return
+    SectionTitle(title)
+    ChipFlow {
+        options.forEach { option ->
+            CountChip(
+                label = sportName(option.group),
+                count = option.count,
+                icon = option.group.icon(),
+                selected = option.group in filter.groups,
+                onClick = { onToggle(option.group) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun Types(options: List<TypeOption>, filter: ActivityFilter, onToggle: (String) -> Unit) {
+    if (options.isEmpty()) return
+    ChipFlow {
+        options.forEach { option ->
+            CountChip(
+                label = activityTypeLabel(option.type),
+                count = option.count,
+                icon = activityTypeIcon(option.type),
+                selected = option.type in filter.types,
+                onClick = { onToggle(option.type) },
+            )
+        }
+    }
+}
+
+/** The types with one or two activities, behind "More (5)". */
+@Composable
+private fun RareTypes(
+    options: List<TypeOption>,
+    filter: ActivityFilter,
+    onToggle: (String) -> Unit,
+) {
+    if (options.isEmpty()) return
+    var shown by rememberSaveable { mutableStateOf(false) }
+    TextButton(onClick = { shown = !shown }, shapes = saltboardButtonShapes()) {
+        Text(
+            if (shown) {
+                stringResource(R.string.act_filter_less)
+            } else {
+                stringResource(R.string.act_filter_more, options.size)
+            },
+        )
+    }
+    if (shown) Types(options, filter, onToggle)
 }
 
 @OptIn(ExperimentalLayoutApi::class)

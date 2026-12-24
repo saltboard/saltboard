@@ -34,7 +34,6 @@ targets.
 | Activity with GPS, water sport | card wave or sport band (§6.1, §6.2) | bottom of the stats card; the map is the header |
 | Activity without GPS, water sport | illustrated header card (§6.3) | replaces the plain title block; stats card plain |
 | Activity, snow sport | snow ridge (§8.1) | bottom of the stats card |
-| Activity rows, water sport | row wave (`android/docs/design.md` §10) | inside the row's bottom padding |
 | Empty states (no data, filtered list, first sync) | full "postcard", 300 × 160 dp, `extraLarge` corners | centred above the title, instead of the 96 dp icon |
 | Settings footer | tonal | under the last item and "Made for wakesurf days", 130 dp, to the bottom edge |
 | Activities, end of list | tonal | under "That's every activity since …", 170 dp; on a short list it grows to the bottom of the viewport |
@@ -308,7 +307,7 @@ the same way (`ShareSceneCompositionTest`).
 - **Surf mode twist:** the snow foreground under a tropical sky: a piste running down to a turquoise sea, a palm with
   snow on its fronds and a surfboard stuck upright in the snow. The Share screen offers the switch for every snow sport.
 - **Card decoration:** `SnowRidge` (`CardSnowRidge.kt`): a far ridge in a tonal primary-container colour with snow caps
-  and a near drift with a fine primary edge, as tall as the stats wave; list rows stay plain.
+  and a near drift with a fine primary edge, as tall as the stats wave.
 
 ### 8.2 Board family
 
@@ -317,7 +316,7 @@ Water boards keep the water scenes and palettes; land boards ride a paved promen
 | Sport (Garmin `typeKey`) | Scene |
 |---|---|
 | Surf, wakesurf, wakeboard, kitesurf (`kite_foiling` too), windsurf, wing foil, SUP, waterski | the original water scenes |
-| Foil (`hydrofoil`, `e_foil`, `surf_foiling`, any other `*foil*`) | a rider flying on a short foil board; a water sport (wave, row wave, header card) |
+| Foil (`hydrofoil`, `e_foil`, `surf_foiling`, any other `*foil*`) | a rider flying on a short foil board; a water sport (wave, header card) |
 | Snowboard | the winter scene (§8.1) |
 | Skateboard (`skate_boarding`, `skateboarding`, `longboarding`) | a skater pushing along the promenade |
 | Inline skating (`inline_skating`, `roller_skating`) | a skater stroking along the promenade |

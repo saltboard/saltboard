@@ -6,7 +6,10 @@
      最大摄氧量). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
 <resources>
     <string name="act_loading_more">正在加载更多活动</string>
-    <string name="act_filter_type">类型</string>
+    <string name="act_sports_all">全部</string>
+    <string name="act_sports_more">更多运动</string>
+    <string name="sports_not_recently">近期无记录</string>
+    <string name="sports_last">最近一次：%1$s</string>
     <string name="act_filter_period">时段</string>
     <string name="act_filter_clear_all">清除</string>
     <string name="act_filter_clear_filters">清除筛选</string>

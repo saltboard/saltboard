@@ -19,6 +19,7 @@ import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.ActivityType
 import io.github.saltboard.feature.activities.ActivityRow
+import io.github.saltboard.feature.activities.BADGE_MIDDLE
 import io.github.saltboard.testing.FakeAppLanguage
 import io.github.saltboard.testing.talkBackText
 import org.junit.After
@@ -72,15 +73,16 @@ class SessionOfferTest {
         CompositionLocalProvider(LocalDensity provides density) {
             SaltboardTheme(dynamicColor = false) {
                 Column {
-                    ActivityRow(session(2), index = 0, count = 3, onClick = {}, parts = parts)
-                    SessionOffer(
+                    ActivityRow(session(2), onClick = {}, parts = parts)
+                    ConnectedSessionOffer(
                         "wakesurfing",
                         count,
                         breakSeconds,
                         onJoin = { taps += "join" },
                         onKeepApart = { taps += "apart" },
+                        lineStart = BADGE_MIDDLE,
                     )
-                    ActivityRow(session(1), index = 2, count = 3, onClick = {})
+                    ActivityRow(session(1), onClick = {})
                 }
             }
         }

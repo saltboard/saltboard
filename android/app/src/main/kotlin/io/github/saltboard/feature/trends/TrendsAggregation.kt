@@ -5,9 +5,9 @@ package io.github.saltboard.feature.trends
 
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.MetricChange
+import io.github.saltboard.core.metric.activityTotals
 import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.time.DateRange
-import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.repository.Part
 import java.time.LocalDate
@@ -168,8 +168,11 @@ object TrendsAggregator {
     private fun activityTimeCompared(range: DateRange, parts: TrendsParts): Compared? {
         val shown = parts.current.activities?.valueOrNull ?: return null
         val before = parts.previous.activities?.valueOrNull ?: return null
-        fun seconds(items: List<ActivityListItem>) = items.sumOf { it.duration ?: 0.0 }
-        return Compared(seconds(shown), seconds(before), ComparedDays(range))
+        return Compared(
+            shown.activityTotals().durationS,
+            before.activityTotals().durationS,
+            ComparedDays(range),
+        )
     }
 
     /** The shown period's parts that failed: their cards, the "partial data" note, the hint. */

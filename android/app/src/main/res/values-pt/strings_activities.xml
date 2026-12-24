@@ -9,7 +9,10 @@
 <resources>
     <string name="act_loading_more">Carregando mais atividades</string>
 
-    <string name="act_filter_type">Tipo</string>
+    <string name="act_sports_all">Todas</string>
+    <string name="act_sports_more">Mais esportes</string>
+    <string name="sports_not_recently">Há algum tempo</string>
+    <string name="sports_last">Última vez: %1$s</string>
     <string name="act_filter_period">Período</string>
     <string name="act_filter_clear_all">Limpar</string>
     <string name="act_filter_clear_filters">Limpar filtros</string>

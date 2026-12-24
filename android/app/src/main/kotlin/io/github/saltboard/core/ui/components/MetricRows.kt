@@ -25,7 +25,6 @@ import io.github.saltboard.R
 import io.github.saltboard.core.metric.ChangeRow
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.stats.Direction
-import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.art.MetricGlyph
@@ -45,6 +44,7 @@ import io.github.saltboard.core.ui.theme.Topic
 import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.titleRes
 import io.github.saltboard.core.ui.topic
+import io.github.saltboard.core.ui.unbroken
 import kotlin.math.abs
 
 /*
@@ -130,9 +130,6 @@ fun rowValue(metric: DetailMetric, value: Double): String = when {
 
     else -> Format.integer(value)
 }
-
-/** [value] with its parts held together in a sentence, on one line and in their order. */
-fun unbroken(value: String): String = Bidi.inSentence(value.replace(' ', '\u00A0'))
 
 /** [rowValue] for TalkBack, without a symbol. */
 @Composable

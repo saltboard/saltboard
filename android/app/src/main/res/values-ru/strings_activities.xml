@@ -6,7 +6,10 @@
 <resources>
     <string name="act_loading_more">Загрузка других занятий</string>
 
-    <string name="act_filter_type">Тип</string>
+    <string name="act_sports_all">Все</string>
+    <string name="act_sports_more">Другие виды спорта</string>
+    <string name="sports_not_recently">Раньше</string>
+    <string name="sports_last">Последний раз: %1$s</string>
     <string name="act_filter_period">Период</string>
     <string name="act_filter_clear_all">Сбросить</string>
     <string name="act_filter_clear_filters">Сбросить фильтры</string>

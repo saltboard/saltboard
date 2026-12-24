@@ -428,8 +428,10 @@ A join shows the same everywhere at once: every screen follows the one stored st
 week, month and records keep counting Garmin's activities (a join changes none of them).
 
 **The offer.** Under the newest session of an outing (the rule of 3.5) the Activities list has a quiet row: "2 wakesurf
-sessions, 30 min apart", or "3 wakesurf sessions in a row", with **Keep separate** (a text button) and **Join**. The
-same row stands under the notes of the activity detail.
+sessions, 30 min apart", or "3 wakesurf sessions in a row", with **Keep separate** (a text button) and **Join**. It
+stands on the page itself, between its two rows, tied to both by a dotted line in the sport's color from badge to badge; with an
+activity of another sport between the two it is a card.
+The same offer stands as a card under the notes of the activity detail.
 
 - "Keep separate" is remembered; these sessions are not offered again. A session that arrives later is offered with the
   one it follows. Separating joined sessions counts as keeping them separate.
@@ -441,7 +443,7 @@ same row stands under the notes of the activity detail.
   The menu is there only when the phone knows such a session; no request is made to find one.
 
 **The row.** Joined sessions are one row at the place of the newest: "Wakesurf, 2 parts" with the sums and the best
-values, on the list and on Today. While a part is not known there (on a later page, or deleted) the row counts and adds
+values, on the list (with a double badge) and on Today. While a part is not known there (on a later page, or deleted) the row counts and adds
 up the others, so its number of parts always fits its numbers. A filter that hides one part does not make the row
 smaller.
 

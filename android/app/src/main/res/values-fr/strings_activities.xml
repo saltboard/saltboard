@@ -6,7 +6,10 @@
 <resources>
     <string name="act_loading_more">Chargement d’autres activités</string>
 
-    <string name="act_filter_type">Type</string>
+    <string name="act_sports_all">Toutes</string>
+    <string name="act_sports_more">Autres sports</string>
+    <string name="sports_not_recently">Pas récemment</string>
+    <string name="sports_last">Dernière fois : %1$s</string>
     <string name="act_filter_period">Période</string>
     <string name="act_filter_clear_all">Effacer</string>
     <string name="act_filter_clear_filters">Effacer les filtres</string>

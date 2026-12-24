@@ -6,6 +6,7 @@
      other string. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
 <resources>
     <string name="act_loading_more">A carregar mais atividades</string>
+    <string name="act_sports_more">Mais desportos</string>
     <string name="act_filter_reading">A ler o seu histórico de atividades…</string>
     <string name="act_filter_still_reading">Ainda a ler o seu histórico, as contagens podem aumentar.</string>
     <string name="act_open_map">Abrir o mapa em ecrã inteiro</string>

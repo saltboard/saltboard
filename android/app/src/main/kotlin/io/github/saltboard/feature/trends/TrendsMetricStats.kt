@@ -3,10 +3,12 @@
 
 package io.github.saltboard.feature.trends
 
-import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.HrvStatusMath
 import io.github.saltboard.core.metric.UsualBand
 import io.github.saltboard.core.metric.WeighInAge
+import io.github.saltboard.core.metric.activityTotals
+import io.github.saltboard.core.metric.sportTotals
+import io.github.saltboard.core.metric.toSummaryActivity
 import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.ui.components.WeightModel
 import io.github.saltboard.data.model.ActivityListItem
@@ -97,20 +99,12 @@ fun TrendsAggregator.activityStats(
     val byDay = current.groupBy {
         it.startLocalDateTime?.toLocalDate() ?: TrendMath.parseDate(it.startTimeLocal)
     }
-    fun seconds(items: List<ActivityListItem>) = items.sumOf { it.duration ?: 0.0 }
-    val byType = current
-        .groupBy { ActivityGroup.fromTypeKey(it.typeKey) }
-        .map { (group, items) -> ActivityTypeTotal(group, items.size, seconds(items)) }
-        .sortedWith(
-            compareByDescending<ActivityTypeTotal> {
-                it.seconds
-            }.thenByDescending { it.count },
-        )
+    val whole = current.activityTotals()
     return ActivityStats(
-        count = current.size,
-        totalSeconds = seconds(current),
-        byType = byType,
-        secondsPerDay = days.map { day -> byDay[day]?.let(::seconds) },
+        count = whole.count,
+        totalSeconds = whole.durationS,
+        byType = sportTotals(current.map { it.toSummaryActivity() }),
+        secondsPerDay = days.map { day -> byDay[day]?.activityTotals()?.durationS },
         activeDays = byDay.keys.filterNotNull().toSet(),
     )
 }

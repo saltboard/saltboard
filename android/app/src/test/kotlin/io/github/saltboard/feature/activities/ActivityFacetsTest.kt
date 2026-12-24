@@ -10,6 +10,7 @@ import io.github.saltboard.core.ui.activityTypeNameRes
 import io.github.saltboard.core.ui.humanizedTypeKey
 import io.github.saltboard.data.activities.IndexedActivity
 import java.time.LocalDate
+import java.time.YearMonth
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -78,7 +79,7 @@ class ActivityFacetsTest {
             entries("rowing", listOf("2026-08-01")) +
             entries("wakesurfing", listOf("2026-08-02"))
         val facets = buildFacets(gym, complete = true, filter = ActivityFilter(), today = today)
-        val groups = facets.groups.associate { it.group to it.count }
+        val groups = (facets.groups + facets.past).associate { it.group to it.count }
         assertEquals(4, groups[ActivityGroup.StrengthCardio])
         assertEquals(2, groups[ActivityGroup.WaterSports])
         assertNull(groups[ActivityGroup.Other])
@@ -137,7 +138,7 @@ class ActivityFacetsTest {
         assertNull(surf.distanceM)
         assertTrue(surf.allInWater)
         // Wakesurf GPS distance is noise: left out even when the index has one
-        // (ux-activity-summaries.md 3).
+        // (ux-activities.md 5).
         val surfWithGps = listOf(
             IndexedActivity(100, "wakesurfing", "2026-11-02", 600.0, 1500.0, activeKcal = 80.0),
             IndexedActivity(101, "running", "2026-11-02", 1800.0, 5000.0, activeKcal = 300.0),
@@ -164,6 +165,66 @@ class ActivityFacetsTest {
         assertNull(summary(history.filter { it.date!! >= "2026-11-01" } + dayBefore, november))
         // The whole history is never known before it was read to its end.
         assertNull(summary(history, period = null))
+    }
+
+    /** Those of the last 90 days by their time in them; the wakesurf of last summer waits. */
+    @Test
+    fun theChipsAreTheSportsOfTheLastWeeks() {
+        val facets = buildFacets(history, complete = true, filter = ActivityFilter(), today = today)
+        assertEquals(
+            listOf(
+                SportOption(ActivityGroup.Walk, 11 * 3600.0),
+                SportOption(ActivityGroup.Run, 3 * 3600.0),
+                SportOption(ActivityGroup.Swim, 3600.0),
+            ),
+            facets.sports,
+        )
+        assertEquals(19 * 3600.0, facets.allSeconds!!, 0.0)
+        assertEquals(listOf(GroupOption(ActivityGroup.WaterSports, 4)), facets.past)
+    }
+
+    @Test
+    fun aChosenSportKeepsItsChipWithoutAnActivityInThePeriod() {
+        val filter = ActivityFilter(
+            groups = setOf(ActivityGroup.Swim, ActivityGroup.WaterSports),
+            period = ActivityPeriod.ThisWeek,
+        )
+        val facets = buildFacets(history, complete = true, filter = filter, today = today)
+        assertEquals(listOf(SportOption(ActivityGroup.Swim, 0.0)), facets.sports)
+        assertEquals(listOf(GroupOption(ActivityGroup.WaterSports, 0)), facets.past)
+    }
+
+    /** In a period that was over before the last weeks, "over by now" says nothing. */
+    @Test
+    fun aPastPeriodHasAChipForEverySport() {
+        val filter = ActivityFilter(period = ActivityPeriod.Year(2025))
+        val facets = buildFacets(history, complete = true, filter = filter, today = today)
+        assertEquals(
+            setOf(ActivityGroup.Walk, ActivityGroup.WaterSports),
+            facets.sports.map { it.group }.toSet(),
+        )
+        assertTrue(facets.past.isEmpty())
+    }
+
+    @Test
+    fun aMonthHasTheTotalsOfWhatTheListShowsInIt() {
+        fun months(filter: ActivityFilter) = buildFacets(history, true, filter, today).months
+        val november = months(ActivityFilter()).getValue(YearMonth.of(2026, 11))
+        assertEquals(7, november.count)
+        assertEquals(7 * 3600.0, november.durationS, 0.0)
+        val walks = months(ActivityFilter(groups = setOf(ActivityGroup.Walk)))
+        assertEquals(6, walks.getValue(YearMonth.of(2026, 11)).count)
+        assertNull(walks[YearMonth.of(2026, 10)])
+    }
+
+    /** A month whose first days were not read yet has no totals, and no chip a time. */
+    @Test
+    fun anUnfinishedIndexNamesNoWrongTotal() {
+        val read = history.filter { it.date!! >= "2026-10-01" }
+        val facets = buildFacets(read, complete = false, filter = ActivityFilter(), today = today)
+        assertEquals(setOf(YearMonth.of(2026, 11)), facets.months.keys)
+        assertNull(facets.allSeconds)
+        assertTrue(facets.sports.isNotEmpty() && facets.sports.all { it.seconds == null })
     }
 
     @Test

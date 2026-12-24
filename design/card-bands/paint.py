@@ -120,37 +120,3 @@ SCHEMES = {
     'dark': dict(card='#1A2322', primary='#53DBC9', primaryContainer='#00574D', tertiaryContainer='#2D4961',
                  tertiary='#ADCAE6', surface='#0E1514', tile='#252F2E', on='#DEE4E2', onv='#BEC9C5'),
 }
-
-
-# ---- list-row wave (CardWaveLayout.kt cardWaveRowColors)
-ROW_RATIO, ROW_MIN, ROW_MAX = 0.03, 10.0, 12.0
-ROW_TARGETS_LIGHT, ROW_TARGETS_DARK = [1.10, 1.22], [1.14, 1.30]
-ROW_LAYERS = [WAVE_LAYERS[0], WAVE_LAYERS[2]]
-
-
-def row_height(width):
-    return min(max(width * ROW_RATIO, ROW_MIN), ROW_MAX)
-
-
-def _alpha_for(base, over, ref, target):
-    if contrast(blend(base, over, 1.0), ref) < target:
-        return 1.0
-    lo, hi = 0.0, 1.0
-    for _ in range(30):
-        mid = (lo + hi) / 2
-        if contrast(tuple(round(x + (y - x) * mid) for x, y in zip(base, over)), ref) < target:
-            lo = mid
-        else:
-            hi = mid
-    return hi
-
-
-def row_colors(s, dark):
-    """[(rgb, alpha) back, (rgb, alpha) front] drawn over the row."""
-    c = colors(s, dark)
-    card = rgb(s['card'])
-    t = ROW_TARGETS_DARK if dark else ROW_TARGETS_LIGHT
-    ab = _alpha_for(card, c['Back'], card, t[0])
-    under = tuple(round(x + (y - x) * ab) for x, y in zip(card, c['Back']))
-    af = _alpha_for(under, c['Front'], card, t[1])
-    return [(c['Back'], ab), (c['Front'], af)]

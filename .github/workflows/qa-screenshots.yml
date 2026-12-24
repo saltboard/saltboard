@@ -92,6 +92,10 @@ on:
           - rowing-with-laps
           - walk-with-indoor-laps
           - yard-pool-swim
+          - every-sport
+          - one-sport
+          - past-sports
+          - unusual-activities
       state:
         description: State (what Garmin and the cache answer)
         type: choice

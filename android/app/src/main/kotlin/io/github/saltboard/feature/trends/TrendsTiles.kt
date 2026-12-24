@@ -31,7 +31,6 @@ import io.github.saltboard.core.ui.components.StatusLine
 import io.github.saltboard.core.ui.components.TileRowScope
 import io.github.saltboard.core.ui.components.TopicTile
 import io.github.saltboard.core.ui.components.durationText
-import io.github.saltboard.core.ui.components.unbroken
 import io.github.saltboard.core.ui.loadingText
 import io.github.saltboard.core.ui.spokenDuration
 import io.github.saltboard.core.ui.spokenList
@@ -42,6 +41,7 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.Topic
 import io.github.saltboard.core.ui.theme.metricNumber
+import io.github.saltboard.core.ui.unbroken
 
 /*
  * The four tiles under the steps (docs/ux-trends.md section 3): on foot, active calories, intensity

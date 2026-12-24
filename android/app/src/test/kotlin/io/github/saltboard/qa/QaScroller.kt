@@ -63,6 +63,10 @@ class QaScroller(private val compose: ComposeTestRule, private val settle: (Int)
             list.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, page) }
             settle(PAGE_STEPS)
         }
+        throw QaInputException(
+            "scroll_to=end: this list is longer than $MAX_PAGES windows; choose a shorter data set " +
+                "(five-months).",
+        )
     }
 
     /** The vertical scroller that covers most of the window. */

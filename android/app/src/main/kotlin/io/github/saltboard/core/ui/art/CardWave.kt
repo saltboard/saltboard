@@ -51,12 +51,9 @@ fun Modifier.cardDecoration(
 ): Modifier = when (decoration) {
     CardDecoration.None -> this
 
-    is CardDecoration.Wave -> if (decoration.size == CardWaveSize.Row) {
-        rowWave(shape, containerColor)
-    } else {
+    is CardDecoration.Wave ->
         cardWave(shape, containerColor, waveSize = decoration.size, bandKind = null)
             .cardDecorationInset(decoration, contentBottomPadding)
-    }
 
     is CardDecoration.SportBand ->
         cardWave(shape, containerColor, waveSize = null, bandKind = decoration.kind)
@@ -84,60 +81,6 @@ private fun Modifier.cardDecorationInset(
             .roundToPx()
         val placeable = measurable.measure(constraints.offset(vertical = -inset))
         layout(placeable.width, placeable.height + inset) { placeable.place(0, 0) }
-    }
-}
-
-/**
- * The list-row wave ([CardWaveSize.Row]): two faint translucent layers in the row's bottom strip,
- * drawn over the row's own container (a segmented list item paints its container itself) and
- * clipped to [shape]. Translucent, so the strip stays readable; static (no roll-in: rows recycle
- * while scrolling); paths built once per size.
- */
-@Composable
-private fun Modifier.rowWave(shape: Shape, containerColor: Color): Modifier {
-    val scheme = MaterialTheme.colorScheme
-    val roles = CardWaveRoles(
-        card = containerColor.toArgb(),
-        primary = scheme.primary.toArgb(),
-        primaryContainer = scheme.primaryContainer.toArgb(),
-        tertiaryContainer = scheme.tertiaryContainer.toArgb(),
-    )
-    val dark = containerColor.luminance() < 0.5f
-    val colors = remember(roles, dark) {
-        cardWaveRowColors(roles, dark).map { (argb, alpha) -> Color(argb).copy(alpha = alpha) }
-    }
-    return drawWithCache {
-        val paths = rowWavePaths(size.width, size.height, density)
-        val outline = shape.createOutline(size, layoutDirection, this)
-        val clip = Path().apply { addOutline(outline) }
-        onDrawWithContent {
-            drawContent()
-            clipPath(clip) { paths.forEachIndexed { i, path -> drawPath(path, colors[i]) } }
-        }
-    }
-}
-
-/**
- * The list-row wave's two layers ([CardWaveRowLayers]), back to front, as closed paths filling
- * the bottom strip ([CardWaveSize.Row] band) of an area [w] × [h] px at [dp] px per dp.
- */
-private fun rowWavePaths(w: Float, h: Float, dp: Float): List<Path> {
-    val widthDp = w / dp
-    val band = cardWaveHeightDp(widthDp, CardWaveSize.Row) * dp
-    val top = h - band
-    val step = 3f * dp
-    return CardWaveRowLayers.map { layer ->
-        Path().apply {
-            var x = 0f
-            moveTo(x, top + cardWaveY(layer, x / dp, widthDp) * band)
-            while (x < w) {
-                x = (x + step).coerceAtMost(w)
-                lineTo(x, top + cardWaveY(layer, x / dp, widthDp) * band)
-            }
-            lineTo(w, h)
-            lineTo(0f, h)
-            close()
-        }
     }
 }
 

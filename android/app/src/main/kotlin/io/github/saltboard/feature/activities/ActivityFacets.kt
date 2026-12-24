@@ -5,39 +5,60 @@ package io.github.saltboard.feature.activities
 
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.ActivityTotals
-import io.github.saltboard.core.metric.SummaryActivity
+import io.github.saltboard.core.metric.sportTotals
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.activities.IndexedActivity
+import io.github.saltboard.data.activities.SportsInUse
 import java.time.LocalDate
+import java.time.YearMonth
 
 /*
- * Filter options built from the user's own history (the local activity index), unit-tested on the JVM:
- * only types and years they have activities for, sorted by count, with counts for the chosen period.
+ * The chips, the filter options and the totals of the activity list, built from the user's own
+ * history (the local activity index), unit-tested on the JVM: only sports, types and years they have
+ * activities for, with the numbers of the chosen period.
  */
 
 /** A Garmin type he did, e.g. `wakesurfing` → "Wakesurf · 142" (name: `core.ui.activityTypeLabel`). */
 data class TypeOption(val type: String, val count: Int)
 
-/** A type group, offered when it spans more than one of his types (or is selected, e.g. from Trends). */
+/** A sport of the person's with its activities in the period. */
 data class GroupOption(val group: ActivityGroup, val count: Int)
+
+/** A sport with a chip of its own; [seconds] is its time in the period, null while not known. */
+data class SportOption(val group: ActivityGroup, val seconds: Double?)
 
 data class YearOption(val year: Int, val count: Int)
 
 /**
- * Everything the filter UI shows that depends on the index.
+ * Everything the list and its filters show that depends on the index.
  *
- * @property types types with ≥ [RARE_BELOW] activities in the period (plus selected ones), most frequent first.
- * @property moreTypes rarer types (1–2 activities in the period), shown under "More".
- * @property years years he has data for (newest first), with counts for the selected types.
- * @property summary totals of the whole filtered set (docs/ux-activity-summaries.md); null
- *   while the index is still being built and does not reach back to the start of the period yet,
- *   because the totals would be wrong.
+ * @property sports the chips: the sports with activities in the period, in the order of
+ *   [SportsInUse], without those that are over ([past]). Their time adds up like every other total
+ *   ([sportTotals]).
+ * @property allSeconds the time of every activity of the period; null while not known.
+ * @property past sports that are over ([SportsInUse]) and have activities in the period (or are
+ *   selected); they wait in the sheet behind "More sports".
+ * @property groups sports that bundle several of the person's types (or are selected), as in
+ *   [sports] but with their number.
+ * @property types types with at least [RARE_BELOW] activities in the period (and selected ones),
+ *   most frequent first.
+ * @property moreTypes rarer types (1 or 2 activities in the period), shown under "More".
+ * @property years years with data (newest first), with counts for the selected types.
+ * @property months the totals of the activities the list shows in a month.
+ * @property summary totals of the whole filtered set (docs/ux-activities.md section 5).
+ *
+ * While the index is still being built, every time and total that needs a day which has not been
+ * read yet is left out, because it would be wrong.
  */
 data class ActivityFacets(
+    val sports: List<SportOption>,
+    val allSeconds: Double?,
+    val past: List<GroupOption>,
     val groups: List<GroupOption>,
     val types: List<TypeOption>,
     val moreTypes: List<TypeOption>,
     val years: List<YearOption>,
+    val months: Map<YearMonth, ActivityTotals>,
     val summary: ActivityTotals?,
     val complete: Boolean,
 )
@@ -46,75 +67,133 @@ data class ActivityFacets(
 const val RARE_BELOW = 3
 
 /** Activities of [entries] within [range] (all when null). Entries without a date only count without a period. */
-fun inRange(entries: List<IndexedActivity>, range: DateRange?): List<IndexedActivity> = if (range ==
-    null
-) {
-    entries
-} else {
-    entries.filter { e -> e.localDate?.let { it in range } ?: false }
+fun inRange(entries: List<IndexedActivity>, range: DateRange?): List<IndexedActivity> {
+    if (range == null) return entries
+    return entries.filter { e -> e.localDate?.let { it in range } ?: false }
 }
 
+/** The [ActivityFacets] of [entries], the index as far as it was read, for [filter]. */
 fun buildFacets(
     entries: List<IndexedActivity>,
     complete: Boolean,
     filter: ActivityFilter,
     today: LocalDate,
-): ActivityFacets {
-    val range = filter.range(today)
-    val inPeriod = inRange(entries, range)
+): ActivityFacets = FacetsBuilder(entries, complete, filter, today).build()
 
-    // Types: counts in the period; zero-count types are hidden unless selected.
-    val typeCounts = inPeriod.groupingBy { it.type }.eachCount()
-    val allTypes = (typeCounts.keys + filter.types)
-        .map { TypeOption(it, typeCounts[it] ?: 0) }
-        .filter { it.count > 0 || it.type in filter.types }
-        .sortedWith(compareByDescending<TypeOption> { it.count }.thenBy { it.type })
-    val (common, rare) = allTypes.partition { it.count >= RARE_BELOW || it.type in filter.types }
+private class FacetsBuilder(
+    private val entries: List<IndexedActivity>,
+    private val complete: Boolean,
+    private val filter: ActivityFilter,
+    private val today: LocalDate,
+) {
+    private val range = filter.range(today)
+    private val inPeriod = inRange(entries, range)
+    private val matching = inPeriod.filter { filter.matchesType(it.type) }
+    private val oldestRead = entries.mapNotNull { it.localDate }.minOrNull()
 
-    // Groups: only those that bundle several of his types (a one-type group would duplicate its type chip).
-    val typesPerGroup = entries.map {
-        it.type
-    }.distinct().groupingBy { ActivityGroup.fromTypeKey(it) }.eachCount()
-    val groupCounts = inPeriod.groupingBy { ActivityGroup.fromTypeKey(it.type) }.eachCount()
-    val groups = ActivityGroup.entries
-        .filter { g ->
-            g in filter.groups ||
-                ((groupCounts[g] ?: 0) > 0 && (typesPerGroup[g] ?: 0) > 1)
+    /** The period's totals are true: no activity of it is missing. */
+    private val covered = complete || (range != null && readBackTo(range.start))
+
+    private val totals = sportTotals(inPeriod.map { it.toSummaryActivity() })
+    private val inUse = SportsInUse.of(entries, today)
+
+    /** The sports that are over; a period that ended before then has every sport of its own. */
+    private val over: Set<ActivityGroup> = inUse.past.map { it.group }.toSet()
+        .takeUnless { range != null && range.endInclusive.isBefore(SportsInUse.from(today)) }
+        .orEmpty()
+
+    fun build(): ActivityFacets {
+        val (common, rare) = types().partition {
+            it.count >= RARE_BELOW || it.type in filter.types
         }
-        .map { GroupOption(it, groupCounts[it] ?: 0) }
-        .sortedWith(compareByDescending<GroupOption> { it.count }.thenBy { it.group.ordinal })
+        return ActivityFacets(
+            sports = sports(),
+            allSeconds = secondsOf(inPeriod).takeIf { covered },
+            past = past(),
+            groups = groups(),
+            types = common,
+            moreTypes = rare,
+            years = years(),
+            months = months(),
+            summary = if (covered) totalsOf(matching) else null,
+            complete = complete,
+        )
+    }
 
-    // Years: every year with data, counted for the selected types; zero years hidden unless selected.
-    val selectedYear = (filter.period as? ActivityPeriod.Year)?.year
-    val yearCounts = entries.filter { filter.matchesType(it.type) }
-        .mapNotNull { it.localDate?.year }
-        .groupingBy { it }.eachCount()
-    val years = (entries.mapNotNull { it.localDate?.year }.toSet() + listOfNotNull(selectedYear))
-        .map { YearOption(it, yearCounts[it] ?: 0) }
-        .filter { it.count > 0 || it.year == selectedYear }
-        .sortedByDescending { it.year }
+    private fun sports(): List<SportOption> {
+        val seconds = totals.associate { it.group to it.seconds }
+        val chosen = filter.groups - seconds.keys
+        return (seconds.keys + chosen).filter { it !in over }
+            // Those of the last weeks first; the others keep their order, the longest first.
+            .sortedBy { group ->
+                inUse.now.indexOf(group).takeIf { it >= 0 } ?: Int.MAX_VALUE
+            }
+            .map { SportOption(it, (seconds[it] ?: 0.0).takeIf { covered }) }
+    }
 
-    val matching = inPeriod.filter { filter.matchesType(it.type) }
-    val covered = complete || (range != null && readBackTo(entries, range.start))
-    val summary = if (covered) ActivityTotals.of(matching.map { it.toSummaryActivity() }) else null
-    return ActivityFacets(groups, common, rare, years, summary, complete)
+    /** The latest first; one without an activity in the period is hidden unless selected. */
+    private fun past(): List<GroupOption> {
+        val counts = totals.associate { it.group to it.count }
+        return inUse.past.map { it.group }.filter { it in over }
+            .filter { it in counts || it in filter.groups }
+            .map { GroupOption(it, counts[it] ?: 0) }
+    }
+
+    /** Counts in the period; types without an activity in it are hidden unless selected. */
+    private fun types(): List<TypeOption> {
+        val counts = inPeriod.groupingBy { it.type }.eachCount()
+        return (counts.keys + filter.types).map { TypeOption(it, counts[it] ?: 0) }
+            .sortedWith(compareByDescending<TypeOption> { it.count }.thenBy { it.type })
+    }
+
+    /** Only those that bundle several types: one with a single type would repeat its type chip. */
+    private fun groups(): List<GroupOption> {
+        val typesPerGroup = entries.map { it.type }.distinct()
+            .groupingBy { ActivityGroup.fromTypeKey(it) }.eachCount()
+        val counts = totals.associate { it.group to it.count }
+        return ActivityGroup.entries
+            .filter { it !in over }
+            .filter { group ->
+                group in filter.groups ||
+                    (group in counts && (typesPerGroup[group] ?: 0) > 1)
+            }
+            .map { GroupOption(it, counts[it] ?: 0) }
+            .sortedWith(compareByDescending<GroupOption> { it.count }.thenBy { it.group.ordinal })
+    }
+
+    /** Every year with data, counted for the selected types; zero years hidden unless selected. */
+    private fun years(): List<YearOption> {
+        val selected = (filter.period as? ActivityPeriod.Year)?.year
+        val counts = entries.filter { filter.matchesType(it.type) }
+            .mapNotNull { it.localDate?.year }
+            .groupingBy { it }.eachCount()
+        return (counts.keys + listOfNotNull(selected))
+            .map { YearOption(it, counts[it] ?: 0) }
+            .sortedByDescending { it.year }
+    }
+
+    /** The months of the list; one that the period cuts has the totals of its shown part. */
+    private fun months(): Map<YearMonth, ActivityTotals> = matching
+        .groupBy { entry -> entry.localDate?.let(YearMonth::from) }
+        .mapNotNull { (month, items) -> month?.let { it to totalsOf(items) } }
+        .filter { (month, _) ->
+            val first = month.atDay(1)
+            complete || readBackTo(maxOf(first, range?.start ?: first))
+        }
+        .toMap()
+
+    private fun totalsOf(items: List<IndexedActivity>): ActivityTotals =
+        ActivityTotals.of(items.map { it.toSummaryActivity() })
+
+    private fun secondsOf(items: List<IndexedActivity>): Double = totalsOf(items).durationS
+
+    /**
+     * Whether an index that is still being built holds every activity from [day] on: it is read
+     * newest first, so it does once an older one is in it. A day in between, as the start of an
+     * activity abroad can lie on the day before.
+     */
+    private fun readBackTo(day: LocalDate): Boolean = oldestRead?.isBefore(day.minusDays(1)) == true
 }
-
-/**
- * Whether an index that is still being built holds every activity from [day] on: it is read newest
- * first, so it does once an older one is in it. A day in between, as the start of an activity
- * abroad can lie on the day before.
- */
-private fun readBackTo(entries: List<IndexedActivity>, day: LocalDate): Boolean =
-    entries.any { it.localDate?.isBefore(day.minusDays(1)) == true }
-
-/** This index entry as a [SummaryActivity]. */
-fun IndexedActivity.toSummaryActivity(): SummaryActivity = SummaryActivity(
-    typeKey = type,
-    durationS = durationS,
-    distanceM = distanceM,
-    activeKcal = activeKcal,
-)
 
 /** What to send to the search for a filter: a date range (null = open-ended), or nothing because nothing matches. */
 sealed interface RequestRange {

@@ -11,7 +11,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Summary totals above activity lists (docs/ux-activity-summaries.md section 3). */
+/** Summary totals above activity lists (docs/ux-activities.md section 5). */
 class ActivityTotalsTest {
     private val run = SummaryActivity("running", 1800.0, 5000.0, 300.0)
     private val walk = SummaryActivity("walking", 2400.0, 3000.0, 150.0)

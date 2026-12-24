@@ -28,18 +28,10 @@ sealed interface CardDecoration {
         override fun bottomInsetDp(cardWidthDp: Float, contentBottomPaddingDp: Float): Float = 0f
     }
 
-    /**
-     * The tonal surf wave (card wave) in the given [size]. The list-row wave
-     * ([CardWaveSize.Row]) is a faint translucent strip inside the row's own bottom padding, so
-     * it adds no inset.
-     */
+    /** The tonal surf wave (card wave) in the given [size]. */
     data class Wave(val size: CardWaveSize) : CardDecoration {
         override fun bottomInsetDp(cardWidthDp: Float, contentBottomPaddingDp: Float): Float =
-            if (size == CardWaveSize.Row) {
-                0f
-            } else {
-                cardWaveInsetDp(cardWidthDp, size, contentBottomPaddingDp)
-            }
+            cardWaveInsetDp(cardWidthDp, size, contentBottomPaddingDp)
     }
 
     /**
@@ -85,18 +77,6 @@ object CardDecorationStrategy {
         val band = sportBandFor(motif) ?: return CardDecoration.Wave(CardWaveSize.Stats)
         return CardDecoration.SportBand(band)
     }
-
-    /**
-     * An activity list row (Activities tab, Today and Trends lists): the
-     * faint row wave for a water sport ([SportMotif.isWater]) with "Surf art" on, a plain row
-     * otherwise. Never a figure: a picture would break the list's rhythm.
-     */
-    fun forActivityRow(motif: SportMotif?, surfArt: Boolean): CardDecoration =
-        if (surfArt && motif?.isWater == true) {
-            CardDecoration.Wave(CardWaveSize.Row)
-        } else {
-            CardDecoration.None
-        }
 
     /**
      * The sport band of [motif], or null for the plain wave. Wingfoil keeps the wave: its

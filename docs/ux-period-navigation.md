@@ -120,10 +120,10 @@ The app opens the tab that was open last, always at the current period, and keep
 | Types and groups | yes | A standing preference ("my surf sessions"). |
 | Relative periods: this week, this month, last 30 days, this year | yes | They resolve against today, so they roll over with the calendar (on 1 January "this year" is the new year) and never hide new activities. |
 | A fixed year or a custom range | **no**, app session only | Stored, a past year or range would hide every new activity after the next launch, which reads as "my run did not sync". |
-| A list pushed from the sports or the activity time on Trends | never | It is a view of that period, not the tab's filter. |
+| A list pushed from the sports or the activity time on Trends, or from a sport on Me | never | It is a view of that period or sport, not the tab's filter. |
 
-**Visible "filters on" state:** already there and enough: selected type/period chips, the "Clear" chip, the summary
-line of the filtered set and, when nothing matches, the empty state with "Clear filters". No new text, no banner.
+**Visible "filters on" state:** the selected chips (scrolled into view), the "Clear" chip, the totals of the filtered set
+and, when nothing matches, the empty state with "Clear filters". No text of its own, no banner.
 
 **Tab changes only from tab roots:** Login and pushed screens never change the stored tab.
 

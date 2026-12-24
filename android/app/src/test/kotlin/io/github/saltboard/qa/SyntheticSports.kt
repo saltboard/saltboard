@@ -1,0 +1,67 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.qa
+
+/*
+ * The data sets about the activity list: every sport, sports that are over, and activities that are
+ * hard to show.
+ */
+
+/** The sports of the newest days, one a day, newest first; empty keeps the usual turns. */
+internal val QaDataSet.shownSports: List<SyntheticActivityKind>
+    get() = when (this) {
+        QaDataSet.EverySport -> listOf(
+            SyntheticActivityKind.Running,
+            SyntheticActivityKind.Cycling,
+            SyntheticActivityKind.LapSwimming,
+            SyntheticActivityKind.Wakesurfing,
+            SyntheticActivityKind.Hiking,
+            SyntheticActivityKind.Strength,
+            SyntheticActivityKind.Skiing,
+        )
+
+        QaDataSet.UnusualActivities -> listOf(
+            SyntheticActivityKind.Skiing,
+            SyntheticActivityKind.Running,
+            SyntheticActivityKind.Walking,
+        )
+
+        else -> emptyList()
+    }
+
+/**
+ * The sport of a day [daysAgo] whose turn [usual] has. In [QaDataSet.PastSports] the gym ended five
+ * months ago, and the rides more than a year before that; [QaDataSet.OneSport] has one for all.
+ */
+internal fun QaDataSet.sportOn(daysAgo: Long, usual: SyntheticActivityKind) = when {
+    this == QaDataSet.OneSport -> SyntheticActivityKind.Wakesurfing
+    this != QaDataSet.PastSports -> usual
+    usual in GYM && daysAgo < GYM_ENDED -> SyntheticActivityKind.LapSwimming
+    usual == SyntheticActivityKind.Hiking && daysAgo > RIDES_ENDED -> SyntheticActivityKind.Cycling
+    else -> usual
+}
+
+/** The newest activities of [QaDataSet.UnusualActivities]: nameless and bare, seconds, a day. */
+internal fun QaDataSet.unusual(daysAgo: Long, activity: SyntheticActivity): SyntheticActivity =
+    if (this != QaDataSet.UnusualActivities) {
+        activity
+    } else {
+        when (daysAgo) {
+            0L -> activity.copy(name = null, measured = false)
+
+            1L -> activity.copy(durationSeconds = 25.0, distanceMeters = 60.0)
+
+            2L -> activity.copy(
+                name = "Walk around the whole island in one day and one night",
+                durationSeconds = 26 * 3_600.0 + 14 * 60,
+                distanceMeters = 104_300.0,
+            )
+
+            else -> activity
+        }
+    }
+
+private val GYM = setOf(SyntheticActivityKind.Strength, SyntheticActivityKind.IndoorRowing)
+private const val GYM_ENDED = 150L
+private const val RIDES_ENDED = 480L

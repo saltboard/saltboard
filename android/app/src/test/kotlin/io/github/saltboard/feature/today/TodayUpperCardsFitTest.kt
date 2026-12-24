@@ -32,10 +32,11 @@ class TodayUpperCardsFitTest(language: String) : TodayFitTest(language) {
     fun theStepsAndTheActivityAreWhole() {
         assertWhole(stepsAndActivity, stepsLoading)
         // One row on the most common narrow phone too, where the time and the duration may take a
-        // line each, and with the longest names and numbers the title two.
+        // line each. With the longest names and numbers the title takes two, or start, duration and
+        // distance three, as none of them is ever split.
         val narrow = WindowSize(360, 1f)
         assertLow(narrow, 116, "usual swim", "usual run", "usual surf")
-        assertLow(narrow, 136, "swim", "surf alone")
+        assertLow(narrow, 144, "swim", "surf alone")
     }
 
     private fun usual(type: String, group: ActivityGroup) = TodaySamples.activity(type, group).copy(

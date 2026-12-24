@@ -55,7 +55,6 @@
     <ID>CyclomaticComplexMethod:SurfWave.kt$fun DrawScope.drawSurfWave( style: SurfWaveStyle, phase: Float, boardX: Float, amount: Float, color: Color, trackColor: Color, )</ID>
     <ID>CyclomaticComplexMethod:TodayInsights.kt$TodayInsights$fun allFiring(input: InsightInput): List&lt;Insight&gt;</ID>
     <ID>CyclomaticComplexMethod:TodayModel.kt$TodayModelBuilder$fun build( parts: TodayParts, zone: ZoneId, joins: Outings = Outings(), nowMillis: Long = Long.MAX_VALUE, ): TodayModel</ID>
-    <ID>CyclomaticComplexMethod:TypeFilterSheet.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun TypeFilterSheet( filter: ActivityFilter, facets: ActivityFacets?, onToggleGroup: (ActivityGroup) -&gt; Unit, onToggleType: (String) -&gt; Unit, onClear: () -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
     <ID>CyclomaticComplexMethod:UnitsText.kt$@Composable fun spokenMeasure(measure: Measure): String</ID>
     <ID>DestructuringDeclarationWithTooManyEntries:SemVer.kt$SemVer.Companion$val (major, minor, patch, pre) = match.destructured</ID>
     <ID>DestructuringDeclarationWithTooManyEntries:ShareSceneBoundsRenderTest.kt$ShareSceneBoundsRenderTest$val (l, t, r, b) = place.subjectRect(subject, f.widthPx)</ID>
@@ -79,7 +78,6 @@
     <ID>LongMethod:SportArt.kt$fun DrawScope.drawGlyphAccent(accent: GlyphAccent, color: Color, foam: Color)</ID>
     <ID>LongMethod:TodayModel.kt$TodayModelBuilder$fun build( parts: TodayParts, zone: ZoneId, joins: Outings = Outings(), nowMillis: Long = Long.MAX_VALUE, ): TodayModel</ID>
     <ID>LongMethod:TrendsAggregation.kt$TrendsAggregator$fun summarize(period: TrendsPeriod, parts: TrendsParts, today: LocalDate): TrendsSummary</ID>
-    <ID>LongParameterList:ActivitiesScreen.kt$( viewportPx: Int, beforePaddingPx: Int, afterPaddingPx: Int, totalItems: Int, firstVisibleIndex: Int, visible: List&lt;Pair&lt;Boolean, Int&gt;&gt;, )</ID>
     <ID>LongParameterList:ActivityChartsModel.kt$ActivityCharts$( plan: ChartPlan, streams: ActivityStreams, fromEpoch: Long?, units: UnitSystem, elevationUnreliable: Boolean, laps: List&lt;LapWindow&gt;, zones: HrZonesUi?, )</ID>
     <ID>LongParameterList:ActivityChartsModel.kt$ActivityCharts$( typeKey: String?, streams: ActivityStreams?, zones: HrZones?, laps: List&lt;LapWindow&gt;, units: UnitSystem, elevationUnreliable: Boolean, bandLaps: List&lt;LapWindow&gt; = laps, )</ID>
     <ID>LongParameterList:ActivityScopesModel.kt$( details: ActivityDetails?, yKey: String, startMs: Long, endMs: Long, scale: Double, positiveOnly: Boolean, )</ID>

@@ -9,7 +9,6 @@ import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.sessionRows
 import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.core.time.SystemAppClock
-import io.github.saltboard.data.activities.ActivityIndex
 import io.github.saltboard.data.activities.ActivityIndexStore
 import io.github.saltboard.data.cache.CachePolicy
 import io.github.saltboard.data.error.GarminException
@@ -45,7 +44,7 @@ data class ActivitiesUiState(
     val endReached: Boolean = false,
     val error: GarminException? = null,
     val filter: ActivityFilter = ActivityFilter(),
-    /** Type/year options, counts and the summary line, from the local index; null until it exists. */
+    /** The chips, filter options and totals from the local index; null until it exists. */
     val facets: ActivityFacets? = null,
     /** An automatic refresh (refresh-on-return) runs behind the list: the wavy bar, no spinner. */
     val revalidating: Boolean = false,
@@ -94,7 +93,7 @@ object ActivityFilterMemory {
  * matching rows of each page show as it arrives, with the loading footer below them while the
  * later pages of the load continue ([showPartial]).
  *
- * The local type/year index ([ActivityIndexStore]) feeds the filter options, counts and summary; it is synced
+ * The local type/year index ([ActivityIndexStore]) feeds the chips, the filter options and every total; it is synced
  * incrementally on open, on pull-to-refresh and when the screen comes back after the list's 5-minute freshness.
  *
  * Refresh-on-return ([refreshIfStale]) follows the cache policy like Today: the loaded list
@@ -160,11 +159,7 @@ class ActivitiesViewModel(
                 _state.update { it.copy(offline = status.offline) }
             }
         }
-        viewModelScope.launch {
-            indexStore.index.collect { index ->
-                _state.update { it.copy(facets = facetsOf(index, it.filter)) }
-            }
-        }
+        viewModelScope.launch { followFacets() }
         viewModelScope.launch { followRows() }
         viewModelScope.launch {
             // The cached index first, so a type filter can narrow the very first request.
@@ -172,6 +167,22 @@ class ActivitiesViewModel(
             loadFirstPage(refresh = false)
             syncIndex(refresh = false)
         }
+    }
+
+    /**
+     * Counts and adds up again when the index or the filter changes, on [compute]: a tap on a chip
+     * selects it at once, and its totals follow.
+     */
+    private suspend fun followFacets() {
+        val filters = _state.map { it.filter }.distinctUntilChanged()
+        combine(indexStore.index, filters) { index, filter -> index to filter }
+            .collectLatest { (index, filter) ->
+                val today = clock.today()
+                val facets = index?.let {
+                    withContext(compute) { buildFacets(it.entries, it.complete, filter, today) }
+                }
+                _state.update { it.copy(facets = facets) }
+            }
     }
 
     /** What the rows are made of. */
@@ -241,6 +252,12 @@ class ActivitiesViewModel(
 
     // ---------------------------------------------------------------- filter
 
+    /** [group] alone, or every sport: for null, and for the sport that is shown already. */
+    fun showSport(group: ActivityGroup?) {
+        val all = _state.value.filter.withoutTypes()
+        val alone = all.copy(groups = setOfNotNull(group))
+        setFilter(if (_state.value.filter == alone) all else alone)
+    }
     fun toggleGroup(group: ActivityGroup) = setFilter(_state.value.filter.toggleGroup(group))
     fun toggleType(type: String) = setFilter(_state.value.filter.toggleType(type))
     fun clearTypes() = setFilter(_state.value.filter.withoutTypes())
@@ -259,14 +276,10 @@ class ActivitiesViewModel(
             it.copy(
                 filter = filter,
                 items = filter.apply(raw, today),
-                facets = facetsOf(indexStore.index.value, filter),
             )
         }
         loadFirstPage(refresh = false)
     }
-
-    private fun facetsOf(index: ActivityIndex?, filter: ActivityFilter): ActivityFacets? =
-        index?.let { buildFacets(it.entries, it.complete, filter, clock.today()) }
 
     private fun currentRequest(filter: ActivityFilter): RequestRange {
         val index = indexStore.index.value

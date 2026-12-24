@@ -27,7 +27,7 @@ repository root.
 | [ux-metric-detail.md](ux-metric-detail.md) | Metric detail screen, including the latest weigh-in and body composition |
 | [ux-fitness-metrics.md](ux-fitness-metrics.md) | VO2max and fitness age |
 | [ux-sleep-coach.md](ux-sleep-coach.md) | Garmin Sleep Coach card |
-| [ux-activity-summaries.md](ux-activity-summaries.md) | Totals line above activity lists |
+| [ux-activities.md](ux-activities.md) | The activity list: rows, months, chips, sports that are over, totals |
 | [ux-activity-extras.md](ux-activity-extras.md) | Activity detail: sweat loss, laps, share image, charts, HR zones, calories, wakesurf runs |
 | [ux-art.md](ux-art.md) | Illustrations: background art, card art, Login, local scenes |
 | [ux-units.md](ux-units.md) | Metric / imperial units and 12/24-hour time |

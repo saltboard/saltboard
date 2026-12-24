@@ -83,7 +83,7 @@ week and month, swipe and pickers: `ux-period-navigation.md`; empty, loading and
   minutes so far and calls them that.
 - The words about today stand only while it runs and has a value; a period that is over has none.
 - The activity time counts full minutes, as the activity list does. Its distance, time in the water and calories stand in that
-  list's totals line, a tap away (`ux-activity-summaries.md`).
+  list's totals line, a tap away (`ux-activities.md`).
 - Activities count as Garmin recorded them; sessions joined in Saltboard count one by one, as in the activity list's totals.
 
 ## 4. Compared with the period before, and sports

@@ -10,8 +10,10 @@ import androidx.compose.ui.text.TextLayoutResult
 import io.github.saltboard.testing.HAS_LAYOUT
 import io.github.saltboard.testing.ShippedLanguageRule
 import io.github.saltboard.testing.WindowSize
+import io.github.saltboard.testing.outOfArabicOrder
 import io.github.saltboard.testing.showInWindows
 import io.github.saltboard.testing.textLayout
+import io.github.saltboard.testing.x
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -45,7 +47,7 @@ class MeArabicOrderTest {
         }
         val layouts = compose.onAllNodes(HAS_LAYOUT, useUnmergedTree = true)
             .fetchSemanticsNodes().map { it.textLayout() }
-        assertEquals("problems", emptyList<String>(), layouts.flatMap { it.outOfOrder() })
+        assertEquals("problems", emptyList<String>(), layouts.flatMap { it.outOfArabicOrder() })
         val differences = layouts.filter { MINUS in it.text && it.text.any(Char::isLetter) }
         assertEquals("the sleep in two windows", 2, differences.size)
         differences.forEach {
@@ -56,22 +58,7 @@ class MeArabicOrderTest {
 
     private val TextLayoutResult.text: String get() = layoutInput.text.text
 
-    private fun TextLayoutResult.x(offset: Int): Float = getBoundingBox(offset).center.x
-
-    /** The Arabic words and numbers that do not stand to the left of the one before on their line. */
-    private fun TextLayoutResult.outOfOrder(): List<String> =
-        TOKEN.findAll(text).toList().zipWithNext().filter { (before, next) ->
-            val arabic = listOf(before, next).none { it.value.contains(LATIN) }
-            val sameLine =
-                getLineForOffset(before.range.first) == getLineForOffset(next.range.first)
-            arabic && sameLine && x(next.range.first) >= x(before.range.first)
-        }.map { (before, next) -> "\"${before.value}\" then \"${next.value}\" in \"$text\"" }
-
     private companion object {
         const val MINUS = '\u2212'
-
-        /** A number with its separators, or a word. */
-        val TOKEN = Regex("""\p{Nd}(?:[\p{Nd}٫٬.,،]*\p{Nd})?|\p{L}[\p{L}\p{M}]*""")
-        val LATIN = Regex("""\p{IsLatin}""")
     }
 }
