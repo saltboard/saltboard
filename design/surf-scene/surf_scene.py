@@ -222,6 +222,7 @@ SPECS = {
     'Login': ('full', 0.79, 0.36, 0.80, 130, 0),
     'LoginCompact': ('full', 0.70, 0.36, 0.80, 76, 0),
     'Postcard': ('full', 0.66, 0.68, 0.24, 70, 0),
+    'Hero': ('full', 0.62, 0.30, 0.66, 60, 0),
     'Footer': ('tonal', 0.55, 0.30, 0.72, 70, 0),
     'ListEnd': ('tonal', 0.60, 0.50, 0.20, 80, 0),
 }
@@ -314,7 +315,7 @@ def render_previews():
     import cairosvg
     from PIL import Image
     os.makedirs(WORK, exist_ok=True)
-    sizes = {'Login': (412, 508), 'LoginCompact': (412, 290), 'Postcard': (300, 160),
+    sizes = {'Login': (412, 508), 'LoginCompact': (412, 290), 'Postcard': (300, 160), 'Hero': (112, 120),
              'Footer': (412, 130), 'ListEnd': (412, 170)}
     scale = 2
     sheet_w = 2 * 412 * scale + 3 * 20

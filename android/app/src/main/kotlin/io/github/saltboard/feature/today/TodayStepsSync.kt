@@ -16,7 +16,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * The timed re-fetch of today's summary after a newer activity (docs/ux-home.md section 5.7), by
+ * The timed re-fetch of today's summary after a newer activity (docs/ux-home.md section 5.9), by
  * the rules of [StepsSyncCheck], in the ViewModel's [scope].
  *
  * @param mayFetch whether the screen is visible and shows that day.

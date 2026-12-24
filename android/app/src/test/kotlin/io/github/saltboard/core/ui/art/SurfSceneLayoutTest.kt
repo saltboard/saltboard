@@ -99,8 +99,12 @@ class SurfSceneLayoutTest {
 
     @Test
     fun everyVariantHasItsSpecMode() {
-        val full =
-            setOf(SurfSceneVariant.Login, SurfSceneVariant.LoginCompact, SurfSceneVariant.Postcard)
+        val full = setOf(
+            SurfSceneVariant.Login,
+            SurfSceneVariant.LoginCompact,
+            SurfSceneVariant.Postcard,
+            SurfSceneVariant.Hero,
+        )
         SurfSceneVariant.entries.forEach { v ->
             assertEquals(if (v in full) SurfArtMode.Full else SurfArtMode.Tonal, v.mode)
             assertTrue(v.horizon in 0.5f..0.8f)

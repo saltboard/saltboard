@@ -13,11 +13,12 @@ import androidx.compose.ui.unit.sp
 
 /**
  * What the number above it means, in words ("about usual"). It wraps between words into lines of
- * similar length and is never cut, so it may take more lines in a narrow tile.
+ * similar length and is never cut, so it may take more lines in a narrow tile
+ * ([WholeWordsText]).
  */
 @Composable
 fun StatusLine(text: String, modifier: Modifier = Modifier) {
-    Text(text, modifier, style = statusLineStyle())
+    WholeWordsText(text, statusLineStyle(), modifier)
 }
 
 /**

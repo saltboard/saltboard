@@ -6,7 +6,6 @@ package io.github.saltboard.core.ui.theme
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
 import io.github.saltboard.core.metric.ActivityGroup
 
 /**
@@ -14,7 +13,7 @@ import io.github.saltboard.core.metric.ActivityGroup
  * trend colors, data-series colors and activity identity colors. They do not follow dynamic color.
  * Always pair them with an icon or a word, never color alone.
  *
- * Data series (`series*`): rings and chart series always use these fixed tokens, never the dynamic
+ * Data series (`series*`): chart series always use these fixed tokens, never the dynamic
  * `secondary`/`tertiary` roles, so data never turns grey in dark mode or with a low-chroma wallpaper
  * (design.md §12). Steps is the brand teal and doubles as the chart accent
  * (today's / selected bar). Contrast and CVD checks: design.md 2.1.
@@ -28,8 +27,6 @@ data class SaltboardColors(
     val seriesSteps: Color,
     val seriesIntensity: Color,
     val seriesBattery: Color,
-    /** Calories ("sunset coral", from the app icon's boards): the hero's calories bar (docs/ux-home.md section 8). */
-    val seriesCalories: Color,
     val activityRun: Color,
     val activityBike: Color,
     val activitySwim: Color,
@@ -47,13 +44,6 @@ data class SaltboardColors(
         ActivityGroup.StrengthCardio -> activityStrength
         ActivityGroup.Other -> activityOther
     }
-
-    /**
-     * Track of a ring or an empty bar for [series]: the series hue at 24% over
-     * `surfaceContainerHighest`, so an empty ring still shows its color.
-     */
-    fun seriesTrack(series: Color, surfaceContainerHighest: Color): Color =
-        series.copy(alpha = 0.24f).compositeOver(surfaceContainerHighest)
 }
 
 val SaltboardLightExtendedColors = SaltboardColors(
@@ -64,7 +54,6 @@ val SaltboardLightExtendedColors = SaltboardColors(
     seriesSteps = Color(0xFF00806E),
     seriesIntensity = Color(0xFFA86400),
     seriesBattery = Color(0xFF1F6FD1),
-    seriesCalories = Color(0xFFB83A4B),
     activityRun = Color(0xFFB35900),
     activityBike = Color(0xFF0061A4),
     activitySwim = Color(0xFF00739A),
@@ -82,7 +71,6 @@ val SaltboardDarkExtendedColors = SaltboardColors(
     seriesSteps = Color(0xFF2DE0C4),
     seriesIntensity = Color(0xFFFFB23E),
     seriesBattery = Color(0xFF7AA7FF),
-    seriesCalories = Color(0xFFFF8A80),
     activityRun = Color(0xFFFFB067),
     activityBike = Color(0xFF9ECAFF),
     activitySwim = Color(0xFF7FD0F5),

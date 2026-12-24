@@ -29,8 +29,8 @@ env:
 jobs:
   # Android checks run as two parallel jobs ("Android lint" and "Android tests") behind the "Android" gate job
   # below, which is the required check. Both jobs restore Gradle User Home from the cache that setup-gradle saves
-  # on main, including the local build cache (org.gradle.caching=true in android/gradle.properties), so neither
-  # starts from an empty cache.
+  # on main, including the local build cache (org.gradle.caching=true in android/gradle.properties): a pull request
+  # compiles only what differs from main. On main the build cache starts empty, so it holds one run's entries.
   # The steps of a job share one Gradle daemon, so only the first pays for its start. The runner is thrown away
   # after the job, and with it the daemon.
   lint:
@@ -59,6 +59,12 @@ jobs:
           # setup-gradle's cleanup would delete them and every later job would download them again (#210).
           # Gradle's own cleanup still removes files unused for 30 days.
           cache-cleanup: never
+
+      # On main, which saves the cache, the build starts without the build cache of earlier runs: main saves only its
+      # own entries, instead of all older ones too, which nothing would remove.
+      - name: Empty build cache (main)
+        if: github.ref == 'refs/heads/main'
+        run: rm -rf ~/.gradle/caches/build-cache-*
 
       - name: Kotlin style (Spotless + ktlint)
         run: gradle spotlessCheck
@@ -134,8 +140,28 @@ jobs:
           # Gradle's own cleanup still removes files unused for 30 days.
           cache-cleanup: never
 
+      # On main, which saves the cache, the build starts without the build cache of earlier runs: main saves only its
+      # own entries, instead of all older ones too, which nothing would remove.
+      - name: Empty build cache (main)
+        if: github.ref == 'refs/heads/main'
+        run: rm -rf ~/.gradle/caches/build-cache-*
+
       - name: Unit tests + coverage, debug build
-        run: gradle --stacktrace koverXmlReportDebug koverHtmlReportDebug assembleDebug
+        run: |
+          echo "TESTS_STARTED=$(date -u +%FT%TZ)" >> "$GITHUB_ENV"
+          gradle --stacktrace koverXmlReportDebug koverHtmlReportDebug assembleDebug
+
+      # Test results never come from the build cache (app/build.gradle.kts says why). Restored results keep the time
+      # at which the tests ran.
+      - name: The tests ran in this job
+        run: |
+          oldest=$(grep -ho '<testsuite [^>]*' app/build/test-results/testDebugUnitTest/TEST-*.xml \
+            | sed -E 's/.* timestamp="([^"]*)".*/\1/' | sort | head -n 1)
+          echo "Started: $TESTS_STARTED, oldest result: $oldest"
+          if [[ -z "$TESTS_STARTED" || "$oldest" < "$TESTS_STARTED" ]]; then
+            echo "::error::Test results are missing or come from an earlier run: keep the test task out of the build cache."
+            exit 1
+          fi
 
       # The number of tests, the slowest classes and the line coverage (android/docs/code-quality-tooling.md 2).
       - name: Coverage summary

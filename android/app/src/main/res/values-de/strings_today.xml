@@ -11,34 +11,44 @@
 
     <string name="today_loading">Heute wird geladen</string>
     <string name="today_loading_day">Dieser Tag wird geladen</string>
-    <string name="today_loading_hero">Schritte, Intensität und Body Battery werden geladen</string>
-    <string name="today_loading_sleep">Schlaf wird geladen</string>
     <string name="today_loading_vitals">Ruheherzfrequenz, HFV und Stress werden geladen</string>
-    <string name="today_loading_activities">Aktivitäten werden geladen</string>
     <string name="today_disclaimer">Saltboard zeigt Trends von deinem Garmin-Gerät, keine medizinische Beratung. Wenn du dich unwohl fühlst, sprich mit einer Ärztin oder einem Arzt.</string>
 
-    <string name="today_ring_steps">Schritte</string>
-    <string name="today_ring_body_battery">Body Battery</string>
-    <string name="today_ring_intensity">Intensität</string>
-    <string name="today_ring_of_goal">von %1$s</string>
-    <string name="today_steps_syncing">Sync läuft noch</string>
-    <string name="today_ring_bb_now">jetzt</string>
-    <string name="today_ring_a11y_no_goal">%1$s %2$s</string>
-    <string name="today_hero_distance">Distanz</string>
-    <string name="today_ring_unit_steps">Schritte</string>
-    <string name="today_ring_unit_min">min</string>
-    <string name="today_ring_bb_end_of_day">Tagesende</string>
-    <string name="today_ring_bb_end_of_day_spoken">am Tagesende</string>
-    <string name="today_ring_intensity_sub_week">Woche · von %1$s</string>
-    <string name="today_ring_intensity_sub_day">heute · von %1$s</string>
-    <string name="today_ring_bb_high_low">max. %1$s · min. %2$s</string>
+    <string name="today_steps_title">Schritte</string>
+    <string name="today_body_battery_title">Body Battery</string>
+    <string name="today_intensity_title">Intensität</string>
+    <string name="today_of_goal">von %1$s</string>
+    <string name="today_on_foot">%1$s zu Fuß</string>
+    <string name="today_goal_met">Ziel von %1$s erreicht</string>
+    <string name="today_goal_met_short">Ziel erreicht</string>
+    <string name="today_a11y_of_goal">%1$s von %2$s</string>
+    <string name="today_bb_scale">Energie, von %1$s</string>
+    <string name="today_at_time">um %1$s</string>
+    <string name="today_intensity_of_goal">von %1$s</string>
+    <string name="today_intensity_this_week">aktive Minuten diese Woche</string>
+    <string name="today_intensity_that_week">aktive Minuten in der Woche</string>
+    <string name="today_intensity_day">aktive Minuten am Tag</string>
+    <string name="today_sleep_last_night">Letzte Nacht: %1$s %2$s</string>
+    <string name="today_sleep_that_night">In der Nacht: %1$s %2$s</string>
+    <string name="today_sleep_score_only">Wert %1$s</string>
+    <string name="today_hr_latest">%1$s um %2$s</string>
+    <string name="today_bb_high_at">Max. %1$s um %2$s</string>
+    <string name="today_bb_low_at">Min. %1$s um %2$s</string>
+    <string name="today_bb_change_today">Veränderung heute</string>
+    <string name="today_bb_change_day">Veränderung am Tag</string>
+    <string name="today_stress_so_far">heute bisher</string>
+    <string name="today_stress_day">am Tag</string>
+    <string name="today_stress_not_measured">Nicht gemessen</string>
+    <string name="today_activities_show_day">Alle Aktivitäten des Tages anzeigen</string>
+    <plurals name="today_activities_more">
+        <item quantity="one">+%1$s weitere</item>
+        <item quantity="other">+%1$s weitere</item>
+    </plurals>
+    <string name="today_steps_syncing">Schritte werden noch synchronisiert</string>
+    <string name="today_now">jetzt</string>
+    <string name="today_end_of_day">am Tagesende</string>
+    <string name="today_bb_high_low">max. %1$s · min. %2$s</string>
     <string name="today_bb_high_low_spoken">Höchstwert %1$s, Tiefstwert %2$s</string>
-    <string name="today_ring_a11y_steps">Schritte, %1$s von %2$s</string>
-    <string name="today_ring_a11y_steps_met">Schritte, %1$s von %2$s, Ziel erreicht</string>
-    <string name="today_ring_a11y_intensity_week">Intensitätsminuten diese Woche, %1$s von %2$s</string>
-    <string name="today_ring_a11y_intensity_day">Intensitätsminuten heute, %1$s von %2$s</string>
-    <string name="today_ring_a11y_met">%1$s, Ziel erreicht</string>
-    <string name="today_ring_a11y_bb">Body Battery, %1$s %2$s</string>
 
     <string name="hint_not_synced_title">Noch nicht synchronisiert</string>
     <string name="hint_not_synced_body">Trag deine Uhr – sobald sie mit Garmin Connect synchronisiert, erscheinen deine Daten hier.</string>
@@ -61,17 +71,17 @@
     <string name="hint_rate_limited_body_soon">Zu viele Anfragen. Saltboard versucht es gleich erneut.</string>
     <string name="hint_sleep_title">Schlaf</string>
 
-    <string name="ring_reason_not_synced">nicht synchr.</string>
-    <string name="ring_reason_no_reading">kein Wert</string>
-    <string name="ring_reason_offline">offline</string>
-    <string name="ring_reason_not_loaded">nicht geladen</string>
+    <string name="reason_not_synced">nicht synchr.</string>
+    <string name="reason_no_reading">kein Wert</string>
+    <string name="reason_offline">offline</string>
+    <string name="reason_not_loaded">nicht geladen</string>
     <string name="reason_a11y_not_synced">noch nicht synchronisiert</string>
     <string name="reason_a11y_no_reading">kein Messwert für diesen Tag</string>
     <string name="reason_a11y_offline">offline</string>
     <string name="reason_a11y_not_loaded">nicht geladen</string>
     <string name="reason_sentence_not_synced">Noch nicht synchronisiert.</string>
     <string name="reason_sentence_no_reading">Kein Messwert für diesen Tag.</string>
-    <string name="today_a11y_value_missing">%1$s, %2$s</string>
+    <string name="today_list_join">%1$s, %2$s</string>
     <string name="today_a11y_with_reason">%1$s. %2$s</string>
     <string name="today_calories_caption_after_sync">Aktiv und Ruhe erscheinen nach einer Synchronisierung</string>
     <string name="today_calories_caption_resting_only">Nur Ruhe: Schätzung von Garmin</string>
@@ -86,10 +96,8 @@
     <string name="today_calories_resting">Ruhe</string>
     <string name="today_calories_a11y">%1$s, %2$s Kilokalorien: %3$s aktiv, %4$s in Ruhe</string>
     <string name="today_calories_a11y_total">%1$s, %2$s Kilokalorien</string>
-    <string name="today_distance_a11y">Distanz, %1$s</string>
 
     <string name="today_sleep_title">Schlaf</string>
-    <string name="today_sleep_score">Wert</string>
     <string name="today_sleep_no_score">Dieses Gerät zeichnet keinen Schlafwert auf</string>
     <string name="today_sleep_excellent">Ausgezeichnet</string>
     <string name="today_sleep_good">Gut</string>
@@ -99,20 +107,15 @@
     <string name="today_sleep_stage_light">Leicht</string>
     <string name="today_sleep_stage_rem">REM</string>
     <string name="today_sleep_stage_awake">Wach</string>
-    <string name="today_sleep_score_qualifier">Wert · %1$s</string>
     <string name="today_sleep_bed_wake">%1$s – %2$s</string>
-    <string name="today_sleep_need_met">Garmin-Schlafbedarf %1$s · erreicht</string>
-    <string name="today_sleep_need_short">Garmin-Schlafbedarf %1$s · %2$s zu wenig</string>
     <string name="today_sleep_tonight">Heute Nacht: Garmin-Schlafbedarf %1$s</string>
     <string name="today_sleep_tonight_bedtime">Heute Nacht: Garmin-Schlafbedarf %1$s · Bett %2$s</string>
     <string name="today_sleep_not_synced">Die letzte Nacht ist noch nicht bei Garmin. Öffne Garmin Connect, um deine Uhr zu synchronisieren, und ziehe dann zum Aktualisieren nach unten.</string>
-    <string name="today_sleep_card_a11y">Schlaf, %1$s</string>
 
     <string name="today_stress_rest">Ruhe</string>
     <string name="today_stress_low">Niedrig</string>
     <string name="today_stress_medium">Mittel</string>
     <string name="today_stress_high">Hoch</string>
-    <string name="today_spo2">SpO2-Durchschnitt</string>
 
     <string name="today_vitals_rhr">Ruhe-HF</string>
     <string name="today_vitals_hrv">HFV</string>
@@ -129,11 +132,8 @@
     <string name="today_vitals_of_max_spoken">%1$s von %2$s</string>
 
     <string name="today_bb_stress_title">Body Battery &amp; Stress</string>
-    <string name="today_bb_charged">Geladen</string>
-    <string name="today_bb_drained">Verbraucht</string>
-    <string name="today_bb_high_low">Hoch / niedrig</string>
-    <string name="today_stress_line">Stress: Ruhe %1$s%% · niedrig %2$s%% · mittel %3$s%% · hoch %4$s%%</string>
-    <string name="today_more_vitals_title">Weitere Vitalwerte</string>
+    <string name="today_bb_charged">geladen</string>
+    <string name="today_bb_drained">verbraucht</string>
     <string name="today_spo2_lowest">Tiefstwert %1$s%%</string>
 
     <string name="today_hr_title">Herzfrequenz</string>
@@ -141,23 +141,15 @@
     <string name="today_hr_max">Max.</string>
     <string name="today_hr_a11y">Herzfrequenz über den Tag: niedrigste %1$s, höchste %2$s Schläge pro Minute</string>
 
-    <string name="today_activities_title">Aktivitäten</string>
-    <string name="today_activities_newest_first">Neueste zuerst</string>
     <string name="today_latest_activity">Letzte Aktivität</string>
     <string name="today_weight_title">Gewicht</string>
     <string name="today_weight_body_fat">Körperfett %1$s%%</string>
-    <string name="today_weight_bmi">BMI %1$s</string>
     <string name="today_weight_latest_at">Letzte Wägung um %1$s</string>
 
     <string name="today_insight_r1">Deine Ruheherzfrequenz ist erhöht und die HFV liegt unter deinem üblichen Wert. Dein Körper ist vielleicht belastet – gönn dir einen lockeren Tag.</string>
     <string name="today_insight_r2">Deine Ruheherzfrequenz ist seit ein paar Tagen höher als üblich. Hitze, eine volle Woche oder zu wenig Erholung können eine Rolle spielen.</string>
     <string name="today_insight_r3">Du hast weniger als %1$s Stunden geschlafen. Früher ins Bett zu gehen kann bei der Erholung helfen.</string>
-    <string name="today_insight_r4">Mehrere kurze Nächte diese Woche. Die meisten Erwachsenen brauchen %1$s+ Stunden.</string>
-    <string name="today_insight_r5">%1$s Intensitätsminuten diese Woche geschafft. Stark.</string>
-    <plurals name="today_insight_r6">
-        <item quantity="one">Noch %1$d Intensitätsminute bis %2$s diese Woche.</item>
-        <item quantity="other">Noch %1$d Intensitätsminuten bis %2$s diese Woche.</item>
-    </plurals>
+    <string name="today_insight_r4">Letzte %1$s Nächte: %2$s unter %3$s Stunden</string>
     <string name="today_insight_r7">Deine Erholungswerte sind im Vergleich zu üblich stabil.</string>
     <string name="today_insight_r8">Die Sommerhitze in Dubai erhöht Herzfrequenz und Anstrengung. Früh morgens oder abends trainiert es sich leichter. Trink genug.</string>
     <string name="today_insight_r10">Dein Stresslevel war höher als üblich. Ein Spaziergang oder etwas Ruhe kann helfen.</string>

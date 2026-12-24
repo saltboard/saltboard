@@ -169,9 +169,9 @@ class TodayViewModelPerCardTest {
         val model = vm.shown()
         // Only the sleep card waits; every other card is rendered.
         assertEquals(Section.Loading, model.sleep)
-        assertFalse(model.heroLoading)
-        assertFalse(model.vitalsLoading)
-        assertEquals(1_000, model.hero.steps)
+        assertFalse(DayTile.Steps in model.loading)
+        assertFalse(DayTile.Vitals in model.loading)
+        assertEquals(1_000, model.steps.count)
         assertEquals(40, model.vitals.hrv?.lastNight)
         assertEquals(Section.Hidden, model.activities)
         assertEquals(Section.Hidden, model.weight)
@@ -191,7 +191,7 @@ class TodayViewModelPerCardTest {
         val repo = ScriptedRepository()
         val vm = viewModel(repo, initial = today)
         advanceUntilIdle()
-        assertEquals(1_000, vm.shown().hero.steps)
+        assertEquals(1_000, vm.shown().steps.count)
         assertEquals(40, vm.shown().vitals.hrv?.lastNight)
 
         repo.steps = 5_000
@@ -202,7 +202,7 @@ class TodayViewModelPerCardTest {
         advanceUntilIdle()
         val model = vm.shown()
         // The summary updated, the failed HRV kept its cached value, and nothing is reported.
-        assertEquals(5_000, model.hero.steps)
+        assertEquals(5_000, model.steps.count)
         assertEquals(40, model.vitals.hrv?.lastNight)
         assertFalse(model.vitals.failed)
         assertNull(vm.state.value.content.error)
@@ -221,7 +221,7 @@ class TodayViewModelPerCardTest {
         advanceUntilIdle()
         assertEquals(error, vm.state.value.content.error)
         assertEquals(40, vm.shown().vitals.hrv?.lastNight)
-        assertEquals(2_000, vm.shown().hero.steps)
+        assertEquals(2_000, vm.shown().steps.count)
     }
 
     @Test
@@ -234,8 +234,8 @@ class TodayViewModelPerCardTest {
         runCurrent()
         val model = vm.shown()
         assertEquals(Section.Loading, model.weight)
-        assertFalse(model.heroLoading)
-        assertFalse(model.vitalsLoading)
+        assertFalse(DayTile.Steps in model.loading)
+        assertFalse(DayTile.Vitals in model.loading)
         assertTrue(model.sleep !is Section.Loading)
         assertEquals(prefetched, repo.network.size)
 
@@ -258,9 +258,9 @@ class TodayViewModelPerCardTest {
         val neighbour = vm.state.value.neighbours[previous]
         assertNotNull(neighbour)
         assertEquals(Section.Loading, neighbour!!.sleep)
-        assertFalse(neighbour.vitalsLoading)
-        // The fake day has no watch data: its hero waits for the hint's parts (sleep).
-        assertTrue(neighbour.heroLoading)
+        assertFalse(DayTile.Vitals in neighbour.loading)
+        // The fake day has no watch data: its steps wait for the hint's parts (sleep).
+        assertTrue(DayTile.Steps in neighbour.loading)
 
         val states = record(vm)
         vm.showDate(previous)
@@ -377,7 +377,7 @@ class TodayViewModelPerCardTest {
         advanceUntilIdle()
         assertEquals(Section.Failed(error), vm.state.value.fitness)
         // Only its own card: the day's cards are there.
-        assertEquals(1_000, vm.shown().hero.steps)
+        assertEquals(1_000, vm.shown().steps.count)
     }
 
     @Test
@@ -415,7 +415,7 @@ class TodayViewModelPerCardTest {
         val content = vm.state.value.content
         assertFalse(content.isLoading)
         assertFalse(content.isRefreshing)
-        assertEquals(1_000, vm.shown().hero.steps)
+        assertEquals(1_000, vm.shown().steps.count)
         assertEquals(40, vm.shown().vitals.hrv?.lastNight)
         assertEquals(Section.Loading, vm.state.value.fitness)
 

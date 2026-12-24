@@ -40,13 +40,17 @@ import io.github.saltboard.data.model.StressV2
 import io.github.saltboard.data.model.UserSettings
 import io.github.saltboard.data.model.ValueStatsV2
 import io.github.saltboard.data.model.WeightEntry
+import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
+import kotlin.math.PI
+import kotlin.math.pow
 import kotlin.math.roundToInt
+import kotlin.math.sin
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 
@@ -128,11 +132,50 @@ class SyntheticAccount(
         values.int(QaValue.RestingHr) ?: (profile.baseRestingHr + 1)
 
     /**
-     * The day's highest heart rate: never below the highest awake sample of [heartRate] (the
-     * resting heart rate plus [MAX_AWAKE_RISE]), so a given `resting_hr` keeps the order.
+     * What raises the heart rate most on a day: its activity, else a brisk walk at noon. It climbs
+     * to [peak] in the middle, above every other awake sample whatever `resting_hr` is given.
      */
-    private fun maxHr(date: LocalDate, usual: Int): Int =
-        maxOf(usual, restingHr(date) + MAX_AWAKE_RISE)
+    private inner class Effort(date: LocalDate) {
+        private val activity = activityOn(date)
+        private val start = activity?.start ?: date.atTime(WALK_START)
+        private val samples = ((activity?.durationSeconds ?: WALK_SECONDS) / 60 / SAMPLE_MINUTES)
+            .toInt()
+        private val rest = restingHr(date)
+        val peak = maxOf(
+            if (activity != null) ACTIVITY_MAX_HR else rest + WALK_RISE,
+            rest + MAX_AWAKE_RISE,
+        )
+        val past = !now.isBefore(start.plusMinutes(samples * SAMPLE_MINUTES))
+
+        /** The heart rate at [time], null outside the effort. */
+        fun at(time: LocalDateTime): Int? {
+            val i = Duration.between(start, time).toMinutes() / SAMPLE_MINUTES.toDouble()
+            if (i < 0 || i >= samples) return null
+            val share = sin(PI / 2 * i / (samples / 2)).pow(4)
+            return (rest + (peak - rest) * (EFFORT_BASE + (1 - EFFORT_BASE) * share)).roundToInt()
+        }
+    }
+
+    /** Two-minute samples up to now: lowest just after midnight, highest in the day's [Effort]. */
+    private fun heartRates(date: LocalDate): List<Pair<LocalDateTime, Int>> {
+        val effort = Effort(date)
+        return List((dayShare(date) * SAMPLES_PER_DAY).toInt()) { i ->
+            val time = date.atStartOfDay().plusMinutes(i * SAMPLE_MINUTES)
+            val rise = if (time.hour in 7..22) {
+                AWAKE_RISE + (AWAKE_SPREAD * noise(date, 100 + i)).roundToInt()
+            } else {
+                (time.hour - NIGHT_DIP).coerceAtMost(2)
+            }
+            time to (effort.at(time) ?: (restingHr(date) + rise))
+        }
+    }
+
+    private fun minHr(date: LocalDate): Int = restingHr(date) - NIGHT_DIP
+
+    /** The highest of [heartRates], in every answer that names it. */
+    private fun maxHr(date: LocalDate): Int = Effort(date).let { effort ->
+        if (effort.past) effort.peak else heartRates(date).maxOfOrNull { it.second } ?: minHr(date)
+    }
 
     fun sleepSeconds(date: LocalDate): Int = values.int(QaValue.SleepMinutes)?.let { it * 60 }
         ?: (profile.baseSleepSeconds + SLEEP_SPREAD * noise(date, 3)).roundToInt()
@@ -198,8 +241,8 @@ class SyntheticAccount(
             intensityMinutesGoal = INTENSITY_GOAL,
             restingHeartRate = restingHr(date),
             lastSevenDaysAvgRestingHeartRate = restingHrWeekAverage,
-            minHeartRate = restingHr(date) - 3,
-            maxHeartRate = maxHr(date, 150 + (30 * noise(date, 11)).roundToInt()),
+            minHeartRate = minHr(date),
+            maxHeartRate = maxHr(date),
             bodyBatteryHighestValue = bodyBatteryHigh(date),
             bodyBatteryLowestValue = bodyBatteryLow(date),
             bodyBatteryMostRecentValue = if (date == today) {
@@ -280,28 +323,14 @@ class SyntheticAccount(
         }
 
     fun heartRate(date: LocalDate): HeartRateDay? = date.takeIf(::hasDay)?.let {
-        val samples = (0 until (dayShare(date) * SAMPLES_PER_DAY).toInt()).map { i ->
-            val time = date.atStartOfDay().plusMinutes(i * SAMPLE_MINUTES)
-            val awake = time.hour in 7..22
-            val bpm =
-                restingHr(date) +
-                    if (awake) {
-                        AWAKE_RISE + (
-                            AWAKE_SPREAD * noise(
-                                date,
-                                100 + i,
-                            )
-                            ).roundToInt()
-                    } else {
-                        2
-                    }
+        val samples = heartRates(date).map { (time, bpm) ->
             JsonArray(listOf(JsonPrimitive(epochMillis(time)), JsonPrimitive(bpm)))
         }
         HeartRateDay(
             calendarDate = "$date",
             restingHeartRate = restingHr(date),
-            minHeartRate = restingHr(date) - 3,
-            maxHeartRate = maxHr(date, 150),
+            minHeartRate = minHr(date),
+            maxHeartRate = maxHr(date),
             lastSevenDaysAvgRestingHeartRate = restingHrWeekAverage,
             heartRateValueDescriptors = listOf(
                 IndexedKey(0, "timestamp"),
@@ -362,8 +391,8 @@ class SyntheticAccount(
                 burnedTotal = activeKcal(date) + BMR * dayShare(date),
             ),
             heartRate = HeartRateV2(
-                maxValue = maxHr(date, 160),
-                minValue = restingHr(date) - 3,
+                maxValue = maxHr(date),
+                minValue = minHr(date),
                 restingValue = restingHr(date),
             ),
             intensityMinutes = IntensityMinutesV2(
@@ -576,6 +605,13 @@ class SyntheticAccount(
         private const val AWAKE_RISE = 20
         private const val AWAKE_SPREAD = 25
         private const val MAX_AWAKE_RISE = AWAKE_RISE + AWAKE_SPREAD
+        private const val NIGHT_DIP = 3
+        private const val WALK_RISE = 65
+        private const val WALK_SECONDS = 1_800.0
+        private val WALK_START: LocalTime = LocalTime.of(12, 30)
+
+        /** How far an effort lies over the resting heart rate at its ends; its middle is the peak. */
+        private const val EFFORT_BASE = 0.55
         private const val MAX_LEVEL = 100
 
         /** Today's latest Body Battery, inside the day's lowest and highest. */

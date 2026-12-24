@@ -8,7 +8,9 @@ import io.github.saltboard.core.metric.PaceLength
 import io.github.saltboard.core.metric.SessionRow
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.FormatSymbols
+import io.github.saltboard.core.ui.lengthPace
 import io.github.saltboard.core.ui.rowDistance
+import io.github.saltboard.core.ui.rowMetric
 import io.github.saltboard.core.units.MeasureUnit
 import io.github.saltboard.core.units.UnitSymbols
 import io.github.saltboard.core.units.UnitSystem
@@ -190,13 +192,13 @@ class ActivityListModelTest {
         // Meters in both unit systems, as rowers use them.
         assertEquals(keyMetric(machine), keyMetric(machine, UnitSystem.Imperial))
         assertEquals(keyMetric(water), keyMetric(water, UnitSystem.Imperial))
-        assertEquals(LengthPace(125.0, PaceLength.Rowing500m), lengthPace(machine))
+        assertEquals(LengthPace(125.0, PaceLength.Rowing500m), pace(machine))
         assertEquals(
             LengthPace(100.0 / 0.5, PaceLength.Swim100m),
-            lengthPace(item(3, "lap_swimming", null, 0.5)),
+            pace(item(3, "lap_swimming", null, 0.5)),
         )
-        assertNull(lengthPace(item(4, "running", null, speed = 4.0)))
-        assertNull(lengthPace(item(5, "indoor_rowing", null, speed = 0.0, hr = 141.0)))
+        assertNull(pace(item(4, "running", null, speed = 4.0)))
+        assertNull(pace(item(5, "indoor_rowing", null, speed = 0.0, hr = 141.0)))
     }
 
     /** Whole seconds, rounded: 124.6 s is 2:05, 124.4 s is 2:04, 59.6 s is 1:00, never 0:60. */
@@ -227,6 +229,8 @@ class ActivityListModelTest {
         // One bidi isolate around the whole value, so the time and unit keep their order in RTL.
         assertEquals(Bidi.isolate(Bidi.strip(arabic)), arabic)
     }
+
+    private fun pace(item: ActivityListItem) = lengthPace(item.typeKey, item.averageSpeed)
 
     /** The key metric of [item]'s row as drawn. */
     private fun keyMetric(item: ActivityListItem, units: UnitSystem = UnitSystem.Metric) =

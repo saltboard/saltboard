@@ -85,6 +85,10 @@ internal fun SaltboardNavHost(
         )
     }
     val openJoined: (Long) -> Unit = { id -> navController.navigate(JoinedRoute(id)) }
+    val shareActivity: (Long) -> Unit = { id -> navController.navigate(ShareRoute(id)) }
+    val openDayActivities: (LocalDate) -> Unit = { day ->
+        navController.navigate(FilteredActivitiesRoute(null, "$day", "$day"))
+    }
     // Motion from the expressive motion scheme: pushed screens slide in a quarter width and fade;
     // switching tabs only fades; an activity row grows into its detail screen (container transform), so
     // those two only cross-fade and leave the movement to the shared bounds.
@@ -193,6 +197,8 @@ internal fun SaltboardNavHost(
                     TodayScreen(
                         onOpenActivity = { id -> navController.navigate(ActivityDetailRoute(id)) },
                         onOpenJoined = openJoined,
+                        onShareActivity = shareActivity,
+                        onOpenDayActivities = openDayActivities,
                         onOpenSettings = { navController.navigate(SettingsRoute) },
                         onOpenMetric = openMetric,
                         reselectSignal = reselects[TopLevelDestination.Today] ?: 0,
@@ -229,6 +235,8 @@ internal fun SaltboardNavHost(
                     TodayScreen(
                         onOpenActivity = { id -> navController.navigate(ActivityDetailRoute(id)) },
                         onOpenJoined = openJoined,
+                        onShareActivity = shareActivity,
+                        onOpenDayActivities = openDayActivities,
                         onOpenSettings = { navController.navigate(SettingsRoute) },
                         initialDate = date,
                         onBack = { navController.popBackStack() },

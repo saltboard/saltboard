@@ -41,8 +41,8 @@ the card sits), `ux-metric-detail.md` (the screen these details reuse) and `heal
 ╰─────────────────────────────────────────────────╯
 ```
 
-- Title "Fitness" + `Garmin estimates` (`labelMedium`). It replaces the existing VO2max card on Week/Month (same
-  position) and is item 4 below the fold on Today (`ux-home.md` §5.6).
+- Title "Fitness" + `Garmin estimates` (`labelMedium`). It is the VO2max card of Week/Month; Today shows the same two
+  values as quiet rows at its end (`ux-home.md` §5.8).
 - **Today shows it every day** with the latest values as of the shown day: the latest VO2max estimate on or
   before it (its own date on the last line, so it never reads as that day's estimate) and the latest fitness age on
   or before it. On a past day "latest" means the latest as of that day. Requests (`TodayFitness`): the day's fitness

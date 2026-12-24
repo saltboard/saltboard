@@ -31,7 +31,7 @@ data class TodayUiState(
      * ([TodayFitness]); loaded beside the day's parts, on its own.
      */
     val fitness: Section<FitnessCardModel> = Section.Loading,
-    /** Today without activities: the newest activity of any day (docs/ux-home.md section 5.5). */
+    /** Today without activities: the newest activity of any day (docs/ux-home.md section 5.2). */
     val latestActivity: LatestActivity? = null,
     /**
      * The days next to [date] whose models are already built (shown before, or read from the cache after
@@ -50,7 +50,7 @@ data class TodayUiState(
     val anyActivityEver: Boolean? = null,
     /**
      * The day whose steps lag behind a newly listed activity while it is fetched again
-     * (docs/ux-home.md section 5.7); null = none. The steps ring then says "Steps still syncing".
+     * (docs/ux-home.md section 5.9); null = none. The steps card then says "Steps still syncing".
      */
     val stepsSyncingDate: LocalDate? = null,
 ) {

@@ -33,6 +33,13 @@ class ChoiceLabelFitTest {
         assertTrue(ChoiceLabelFit.breaksBetweenWords("Nacht-Ladung", listOf(6), Locale.GERMAN))
     }
 
+    /** "in 90 days" in Arabic: the direction mark before the number belongs to the space. */
+    @Test
+    fun aBreakBeforeADirectionMarkIsAllowed() {
+        val text = "خلال \u200F٩٠ يومًا"
+        assertTrue(ChoiceLabelFit.breaksBetweenWords(text, listOf(5), Locale.forLanguageTag("ar")))
+    }
+
     /** Where a viewport of 300 px scrolled to [scroll] goes to show a button. */
     private fun target(start: Int, width: Int, scroll: Int): Int? =
         ChoiceLabelFit.scrollTarget(start, width, scroll, viewport = 300)

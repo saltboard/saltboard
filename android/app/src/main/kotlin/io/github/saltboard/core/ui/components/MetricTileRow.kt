@@ -5,6 +5,7 @@ package io.github.saltboard.core.ui.components
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -18,6 +19,7 @@ import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.CompactLayout
@@ -26,8 +28,17 @@ import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.windowWidthDp
 
-/** What the tiles of one [MetricTileRow] share. */
-class TileRowScope internal constructor(internal val form: TileForm) {
+/**
+ * What the tiles of one [MetricTileRow] or [MetricTilePair] share. The tiles of a pair have the room
+ * for a [large] badge and number.
+ */
+class TileRowScope internal constructor(
+    internal val form: TileForm,
+    internal val large: Boolean = false,
+) {
+    /** The text is so large that a line holds one item: a unit then takes a line of its own. */
+    val oneItemPerLine: Boolean get() = form == TileForm.OwnRowOnePerLine
+
     /** Height (px) of the row's tallest label. */
     private var labelHeight by mutableIntStateOf(0)
 
@@ -58,12 +69,42 @@ fun MetricTileRow(modifier: Modifier = Modifier, content: @Composable TileRowSco
     val scope = remember(width, fontScale) {
         TileRowScope(CompactLayout.tileForm(width, fontScale))
     }
-    Layout(
-        content = { scope.content() },
-        modifier = modifier.fillMaxWidth(),
-        measurePolicy = TileRowPolicy(scope.form.ownRow),
-    )
+    TileLayout(scope, modifier, content)
 }
+
+/**
+ * [MetricTileRow] for two tiles, each half as wide as the screen. The labels stand beside the badges
+ * while the widest of [labels] fits there on one line, else both go under them ([CompactLayout.pairForm]),
+ * so the numbers of the two always line up and no metric name is ever cut or broken.
+ */
+@Composable
+fun MetricTilePair(
+    labels: List<String>,
+    modifier: Modifier = Modifier,
+    content: @Composable TileRowScope.() -> Unit,
+) {
+    val width = windowWidthDp()
+    val fontScale = currentFontScale()
+    val density = LocalDensity.current.density
+    val style = MaterialTheme.typography.titleSmall
+    val measurer = rememberTextMeasurer()
+    val scope = remember(labels, style, measurer, width, fontScale, density) {
+        val widest = labels.maxOf { measurer.measure(it, style, maxLines = 1).size.width }
+        TileRowScope(CompactLayout.pairForm(width, fontScale, widest / density), large = true)
+    }
+    TileLayout(scope, modifier, content)
+}
+
+@Composable
+private fun TileLayout(
+    scope: TileRowScope,
+    modifier: Modifier,
+    content: @Composable TileRowScope.() -> Unit,
+) = Layout(
+    content = { scope.content() },
+    modifier = modifier.fillMaxWidth(),
+    measurePolicy = TileRowPolicy(scope.form.ownRow),
+)
 
 /** Lays out one or more tiles by the rule of [MetricTileRow]; [ownRow] always stacks them. */
 private data class TileRowPolicy(private val ownRow: Boolean) : MeasurePolicy {

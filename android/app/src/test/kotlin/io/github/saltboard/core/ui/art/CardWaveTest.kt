@@ -193,14 +193,10 @@ class CardWaveTest {
 
     @Test
     fun bandHeightScalesWithTheCardWidthWithinItsRange() {
-        assertEquals(24f, cardWaveHeightDp(300f, CardWaveSize.Hero), 0f)
-        assertEquals(28.5f, cardWaveHeightDp(380f, CardWaveSize.Hero), 0.01f)
-        assertEquals(32f, cardWaveHeightDp(800f, CardWaveSize.Hero), 0f)
-        assertEquals(32f, cardWaveHeightDp(Float.POSITIVE_INFINITY, CardWaveSize.Hero), 0f)
         assertEquals(20f, cardWaveHeightDp(300f, CardWaveSize.Stats), 0f)
+        assertEquals(22.8f, cardWaveHeightDp(380f, CardWaveSize.Stats), 0.01f)
         assertEquals(26f, cardWaveHeightDp(800f, CardWaveSize.Stats), 0f)
-        val stats = cardWaveHeightDp(380f, CardWaveSize.Stats)
-        assertTrue(stats < cardWaveHeightDp(380f, CardWaveSize.Hero))
+        assertEquals(26f, cardWaveHeightDp(Float.POSITIVE_INFINITY, CardWaveSize.Stats), 0f)
     }
 
     @Test
@@ -220,29 +216,22 @@ class CardWaveTest {
 
     @Test
     fun contentNeverOverlapsTheWaveBand() {
-        // The hero's content padding is 16 dp, the stats card's 8 dp (the legend / last row sits
-        // right above it). Content bottom + clearance must be at or above the highest crest.
-        listOf(CardWaveSize.Hero to 16f, CardWaveSize.Stats to 8f).forEach { (size, padding) ->
-            var width = 280f
-            while (width <= 900f) {
-                val band = cardWaveHeightDp(width, size)
-                val crestFromBottom = band * (1f - cardWaveHighestCrest())
-                val contentBottom = padding + cardWaveInsetDp(width, size, padding)
-                assertTrue(
-                    "$size at $width dp: content $contentBottom vs crest $crestFromBottom",
-                    contentBottom >= crestFromBottom + CARD_WAVE_CLEARANCE_DP - 0.001f,
-                )
-                width += 4f
-            }
+        // The stats card's content padding is 8 dp (the last row sits right above it). Content
+        // bottom + clearance must be at or above the highest crest.
+        val padding = 8f
+        var width = 280f
+        while (width <= 900f) {
+            val band = cardWaveHeightDp(width, CardWaveSize.Stats)
+            val crestFromBottom = band * (1f - cardWaveHighestCrest())
+            val contentBottom = padding + cardWaveInsetDp(width, CardWaveSize.Stats, padding)
+            assertTrue(
+                "at $width dp: content $contentBottom vs crest $crestFromBottom",
+                contentBottom >= crestFromBottom + CARD_WAVE_CLEARANCE_DP - 0.001f,
+            )
+            width += 4f
         }
-    }
-
-    @Test
-    fun heroInsetOnAPhoneCard() {
-        // 412 dp phone, 16 dp gutters: a 380 dp hero with a 28.5 dp band.
-        val inset = cardWaveInsetDp(380f, CardWaveSize.Hero, 16f)
-        assertTrue("inset $inset", inset in 14f..20f)
-        assertEquals(0f, cardWaveInsetDp(380f, CardWaveSize.Hero, 60f), 0f)
+        // Enough padding of its own needs no inset.
+        assertEquals(0f, cardWaveInsetDp(380f, CardWaveSize.Stats, 60f), 0f)
     }
 
     @Test

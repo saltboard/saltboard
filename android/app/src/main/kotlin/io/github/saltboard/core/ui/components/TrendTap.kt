@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 
 /*
- * Tappable affordance of cards, rings and tiles that open a metric's trend (docs/ux-metric-detail.md):
+ * Tappable affordance of cards, tiles and rows that open a metric's trend (docs/ux-metric-detail.md):
  * ripple clipped to the element's shape, one merged TalkBack node with the click label "View trend",
  * and a chevron after the title or label.
  */
@@ -35,7 +35,7 @@ fun Modifier.viewTrendClickable(shape: Shape, onClick: (() -> Unit)?): Modifier 
 }
 
 /**
- * Chevron after a card title (20 dp) or a ring/tile label (16 dp), in the card's quieter text colour
+ * Chevron after a card title (20 dp) or a line of text (16 dp), in the card's quieter text colour
  * [tint].
  */
 @Composable

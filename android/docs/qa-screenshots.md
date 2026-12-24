@@ -197,8 +197,8 @@ what a phone shows. Positions, separated by commas or spaces, at most 10:
 - an offset in dp, `1` to `20000`, e.g. `1800` (digits are always an offset; `0` or more than `20000` fails): scrolled as far as a finger would move, so a collapsing title bar
   takes its part first, and a shorter screen stops at its end;
 - a card key: that card at the top of the window. Keys are the item keys of the screen's list, in lower case with
-  hyphens. Today and Day: `hero`, `sleep`, `vitals`, `activities`, `insights`, `hr`, `bb-stress`, `fitness`,
-  `more-vitals`, `weight`, `disclaimer`. Week and Month: `insights`, `totals`, `calendar` (Month), `steps`, `sleep`,
+  hyphens. Today and Day: `hero`, `hint`, `activities`, `body-battery-intensity`, `calories`, `sleep`, `vitals`,
+  `hr`, `bb-stress`, `spo2`, `weight`, `fitness`, `disclaimer`. Week and Month: `insights`, `totals`, `calendar` (Month), `steps`, `sleep`,
   `recovery-title`, `resting-hr`, `hrv`, `body-battery`, `stress`, `types`, `fitness`, `weight`, `footer`. A card
   that is not on the screen in the chosen data set and state (for example `weight` with `show_weight=off`) fails the
   run; screens without card keys (Settings, an activity detail) take `end` or an offset.
@@ -421,6 +421,13 @@ and runs with `-PqaScreenshots`. Gradle passes the settings from the `QA_SCREENS
    start reads) with a detail screen pushed on top (`SaltboardApp`'s `launchRoute`); for `share-image`, only the app's `ShareCard` in
    the app's theme, from the model of the share previews (`previewModel`);
 5. lets it load on the test's clock and saves the window as a PNG; `qa-render.yml` then strips its metadata chunks.
+
+An image waits about three seconds for its screen to settle, so the images are dealt out to four subclasses
+(`ScreenshotRenderTestPart1` to `…Part4`, every fourth image each), and Gradle runs each class in a process of its own
+(on a machine with fewer than four cores, some classes share one). The processes share only the output folder: every
+image is a file of its own, and a render that fails adds its line to `error.txt`. `ScreenshotPartsTest` checks that
+every image is in exactly one part, and a process that dies, for example because the machine is out of memory, fails
+the run, so no image goes missing unnoticed.
 
 So a screenshot is the real app: the real ViewModels, per-card loading, prefetch, theme and navigation.
 

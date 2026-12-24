@@ -41,7 +41,7 @@ data class SyntheticActivity(
         distance = distanceMeters,
         calories = durationSeconds / 6,
         averageHR = 138.0,
-        maxHR = 171.0,
+        maxHR = ACTIVITY_MAX_HR.toDouble(),
         averageSpeed = distanceMeters?.let { it / durationSeconds },
         maxSpeed = distanceMeters?.let { 1.6 * it / durationSeconds },
         elevationGain = distanceMeters?.let { 40.0 },
@@ -200,3 +200,6 @@ val SYNTHETIC_HEART_RATE_ZONES: List<HeartRateZones> = listOf(
         zone5Floor = 167,
     ),
 )
+
+/** The highest heart rate of every activity, and so of its day. */
+internal const val ACTIVITY_MAX_HR = 171

@@ -52,7 +52,6 @@ fun TodayModelBuilder.weightModel(history: WeightHistory, date: LocalDate): Weig
     return WeightModel(
         kg = checkNotNull(latest.weightKg),
         bodyFatPercent = latest.bodyFat?.takeIf { it > 0 },
-        bmi = latest.bmi?.takeIf { it > 0 },
         date = day,
         time = time?.takeIf { day == date && onDay >= 2 },
         earlier = day.isBefore(date),

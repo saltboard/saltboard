@@ -38,7 +38,7 @@ HARMLESS = re.compile(r"tasks\s*\.")
 KNOWN = set(
     """
     tasks withType Test configureEach register doLast doFirst group description println
-    inputs files robolectricJars withPropertyName systemProperty robolectricJarDir
+    inputs outputs upToDateWhen doNotCacheIf files robolectricJars withPropertyName systemProperty robolectricJarDir
     testLogging events exceptionFormat showStandardStreams org gradle api testing logging TestExceptionFormat FULL
     include exclude maxHeapSize maxParallelForks forkEvery
     Runtime getRuntime availableProcessors coerceIn coerceAtLeast coerceAtMost

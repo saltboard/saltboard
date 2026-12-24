@@ -62,7 +62,7 @@ data class DailySummary(
     /**
      * Where the day's wellness data ends, UTC (`2026-12-04T05:25:00.0`): midnight for a whole day,
      * the last watch sync Garmin has processed for today. Tells whether the summary already includes
-     * a newly listed activity (StepsSyncCheck, docs/ux-home.md section 5.7).
+     * a newly listed activity (StepsSyncCheck, docs/ux-home.md section 5.9).
      */
     val wellnessEndTimeGmt: String? = null,
     /** Last watch sync (UTC); filled by Garmin's own app API, `null` in the Personal API. */

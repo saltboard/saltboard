@@ -64,31 +64,28 @@ fun Modifier.cardDecoration(
 
     CardDecoration.SnowRidge ->
         snowRidge(shape, containerColor).cardDecorationInset(decoration, contentBottomPadding)
-
-    CardDecoration.NightSky -> nightSky(shape, containerColor)
 }
 
-/**
- * Only the bottom inset of [decoration], nothing drawn: for skeletons, so the loaded card and
- * its placeholder have the same height.
- */
-fun Modifier.cardDecorationInset(decoration: CardDecoration, contentBottomPadding: Dp): Modifier =
-    if (decoration == CardDecoration.None) {
-        this
-    } else {
-        layout { measurable, constraints ->
-            // Unbounded width (never in a card, which fills its width): the largest band.
-            val widthDp = if (constraints.hasBoundedWidth) {
-                constraints.maxWidth.toDp().value
-            } else {
-                Float.POSITIVE_INFINITY
-            }
-            val inset = decoration.bottomInsetDp(widthDp, contentBottomPadding.value).dp
-                .roundToPx()
-            val placeable = measurable.measure(constraints.offset(vertical = -inset))
-            layout(placeable.width, placeable.height + inset) { placeable.place(0, 0) }
+/** Room for [decoration] under the content, so nothing of the card stands on it. */
+private fun Modifier.cardDecorationInset(
+    decoration: CardDecoration,
+    contentBottomPadding: Dp,
+): Modifier = if (decoration == CardDecoration.None) {
+    this
+} else {
+    layout { measurable, constraints ->
+        // Unbounded width (never in a card, which fills its width): the largest band.
+        val widthDp = if (constraints.hasBoundedWidth) {
+            constraints.maxWidth.toDp().value
+        } else {
+            Float.POSITIVE_INFINITY
         }
+        val inset = decoration.bottomInsetDp(widthDp, contentBottomPadding.value).dp
+            .roundToPx()
+        val placeable = measurable.measure(constraints.offset(vertical = -inset))
+        layout(placeable.width, placeable.height + inset) { placeable.place(0, 0) }
     }
+}
 
 /**
  * The list-row wave ([CardWaveSize.Row]): two faint translucent layers in the row's bottom strip,
@@ -122,10 +119,9 @@ private fun Modifier.rowWave(shape: Shape, containerColor: Color): Modifier {
 
 /**
  * The list-row wave's two layers ([CardWaveRowLayers]), back to front, as closed paths filling
- * the bottom strip ([CardWaveSize.Row] band) of an area [w] × [h] px at [dp] px per dp. Shared by
- * the list-row wave and the night sky's swell (`CardNightSky.kt`), so both have one geometry.
+ * the bottom strip ([CardWaveSize.Row] band) of an area [w] × [h] px at [dp] px per dp.
  */
-internal fun rowWavePaths(w: Float, h: Float, dp: Float): List<Path> {
+private fun rowWavePaths(w: Float, h: Float, dp: Float): List<Path> {
     val widthDp = w / dp
     val band = cardWaveHeightDp(widthDp, CardWaveSize.Row) * dp
     val top = h - band

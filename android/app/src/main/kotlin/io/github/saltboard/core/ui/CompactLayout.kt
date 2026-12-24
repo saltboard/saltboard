@@ -17,9 +17,6 @@ object CompactLayout {
     /** Below this window width (dp) a phone counts as narrow: Material's smallest typical phone. */
     const val NARROW_WIDTH_DP = 360f
 
-    /** Font scale from which grids drop to two columns (the Today rings' large-font layout). */
-    const val LARGE_FONT_SCALE = 1.3f
-
     /**
      * Side inset (dp) of the floating tab bar from the screen edges: the gutter of the screen, so
      * the bar lines up with the cards.
@@ -68,6 +65,48 @@ object CompactLayout {
         }
     }
 
+    /**
+     * True when the text is so large for the window ([widthDp], [fontScale]) that a card holds one
+     * item per line.
+     */
+    fun oneItemPerLine(widthDp: Float, fontScale: Float): Boolean =
+        effectiveWidthDp(widthDp, fontScale) < SIDE_BY_SIDE_FROM_DP
+
+    /**
+     * Whether the steps card of Today has room for its scene beside the number: the first thing to
+     * go when the window is narrow for its text size, before any word gets smaller.
+     */
+    fun heroHasScene(widthDp: Float, fontScale: Float): Boolean =
+        effectiveWidthDp(widthDp, fontScale) >= SHARED_ROW_FROM_DP
+
+    /**
+     * How two tiles side by side are laid out in a window [widthDp] wide at [fontScale], when their
+     * wider label takes [labelDp] on one line: the label beside the badge as long as it fits there,
+     * and a chevron only where it leaves room for one.
+     */
+    fun pairForm(widthDp: Float, fontScale: Float, labelDp: Float): TileForm {
+        val shared = tileForm(widthDp, fontScale)
+        if (shared.ownRow) return shared
+        val room = (widthDp - PAIR_AROUND_DP) / 2 - PAIR_BEFORE_LABEL_DP
+        return when {
+            labelDp + PAIR_CHEVRON_DP <= room -> TileForm.SharedBesideWithChevron
+            labelDp <= room -> TileForm.SharedBeside
+            else -> TileForm.SharedWithChevron
+        }
+    }
+
+    /** What is not tile in a row of two: the gutters of the screen (16 dp each) and the gap (8). */
+    private const val PAIR_AROUND_DP = 40f
+
+    /**
+     * What is not label in a tile of two: its padding (12 dp a side), the badge (40), a gap (8) and
+     * 1 dp for rounding to whole pixels.
+     */
+    private const val PAIR_BEFORE_LABEL_DP = 73f
+
+    /** A chevron (20 dp) and the gap before it. */
+    private const val PAIR_CHEVRON_DP = 28f
+
     /** How the top bar of the main screens is laid out in a window [widthDp] wide. */
     fun topBarForm(widthDp: Float, fontScale: Float): TopBarForm {
         val width = effectiveWidthDp(widthDp, fontScale)
@@ -84,24 +123,10 @@ object CompactLayout {
      */
     fun topBarHasSpareRoom(widthDp: Float, fontScale: Float): Boolean =
         effectiveWidthDp(widthDp, fontScale) >= TILE_CHEVRON_FROM_DP
-
-    /**
-     * Columns of an equal-width tile grid that wants [preferred] columns: two at a large font
-     * ([LARGE_FONT_SCALE]); on a narrow phone a row of four or more becomes two (2 × 2 rather than
-     * 3 + 1); otherwise [preferred]. Never more than [preferred], never below one.
-     */
-    fun gridColumns(preferred: Int, widthDp: Float, fontScale: Float): Int {
-        val wanted = preferred.coerceAtLeast(1)
-        return when {
-            fontScale >= LARGE_FONT_SCALE -> minOf(wanted, 2)
-            isNarrow(widthDp) && wanted >= 4 -> 2
-            else -> wanted
-        }
-    }
 }
 
 /**
- * The form of a tile in a row of three ([CompactLayout.tileForm]).
+ * The form of a tile in a row of three ([CompactLayout.tileForm]) or two ([CompactLayout.pairForm]).
  *
  * @param ownRow the tile takes the full width; the tiles stand one under the other.
  * @param titleBelow the label is under the badge, not next to it.
@@ -110,6 +135,8 @@ object CompactLayout {
 enum class TileForm(val ownRow: Boolean, val titleBelow: Boolean, val chevron: Boolean) {
     SharedWithChevron(ownRow = false, titleBelow = true, chevron = true),
     Shared(ownRow = false, titleBelow = true, chevron = false),
+    SharedBesideWithChevron(ownRow = false, titleBelow = false, chevron = true),
+    SharedBeside(ownRow = false, titleBelow = false, chevron = false),
     OwnRow(ownRow = true, titleBelow = false, chevron = true),
     OwnRowOnePerLine(ownRow = true, titleBelow = true, chevron = true),
 }

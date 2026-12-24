@@ -5,6 +5,7 @@ package io.github.saltboard.core.ui.theme
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.colorspace.ColorSpaces
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.ui.art.contrastRatio
@@ -28,7 +29,7 @@ class TopicColorsTest {
     @Test
     fun textReachesItsContrastOnEveryCard() = sets.forEach { (name, colors) ->
         val tones = Topic.entries.associate { it.name to colors.of(it).block } +
-            ("neutral" to colors.neutral)
+            ("neutral" to colors.neutral) + ("hero" to colors.hero)
         tones.forEach { (tone, card) ->
             assertContrast(7.0, card.content, card.container, "$name $tone content")
             assertContrast(4.5, card.secondaryContent, card.container, "$name $tone secondary")
@@ -45,6 +46,31 @@ class TopicColorsTest {
             }
             assertContrast(4.5, tokens.onAccent, tokens.accent, "$name $topic glyph")
         }
+    }
+
+    /** The badge and the bar of the hero card take its text colour; the bar's empty part shows. */
+    @Test
+    fun theHerosShapesReadOnIt() = sets.forEach { (name, colors) ->
+        val track = lerp(colors.hero.container, colors.hero.content, 0.24f)
+        assertContrast(3.0, colors.hero.content, track, "$name filled part")
+        assertContrast(4.5, colors.hero.container, colors.hero.content, "$name glyph")
+    }
+
+    @Test
+    fun dataTonesReachThreeToOneOnTheirCard() = sets.forEach { (name, colors) ->
+        val night = colors.of(Topic.Sleep).block.container
+        colors.data.run { listOf(sleepDeep, sleepLight, sleepRem, sleepAwake) }
+            .forEach { assertContrast(3.0, it, night, "$name stage $it") }
+        colors.data.run { listOf(stressRest, caloriesResting) }
+            .forEach { assertContrast(3.0, it, colors.neutral.container, "$name share $it") }
+    }
+
+    /** The values over the curve of Body Battery can stand on its fill. */
+    @Test
+    fun textReadsOnTheFillOfTheCurve() = sets.forEach { (name, colors) ->
+        val energy = colors.of(Topic.Energy)
+        val fill = lerp(energy.block.container, energy.accent, 0.36f)
+        assertContrast(4.5, energy.block.content, fill, "$name value on the curve")
     }
 
     /** Every card of the app is the neutral one, so its other colours are drawn on it too. */
@@ -65,7 +91,7 @@ class TopicColorsTest {
                 extended.trendBad,
             ).forEach { assertContrast(4.5, it, card, "text $it") }
             val series = extended.run {
-                listOf(seriesSteps, seriesIntensity, seriesBattery, seriesCalories)
+                listOf(seriesSteps, seriesIntensity, seriesBattery)
             }
             val activities = ActivityGroup.entries.map { extended.forActivity(it) }
             (series + activities).forEach { assertContrast(3.0, it, card, "graphic $it") }

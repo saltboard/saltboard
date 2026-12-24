@@ -3,10 +3,10 @@
 
 package io.github.saltboard.feature.today
 
+import androidx.compose.runtime.Immutable
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.SessionRow
 import io.github.saltboard.core.metric.sessionRows
-import io.github.saltboard.core.ui.Format
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.Outings
 import io.github.saltboard.data.repository.GarminRepository
@@ -14,6 +14,7 @@ import io.github.saltboard.data.repository.cachedActivitiesOn
 import java.time.LocalDateTime
 
 /** One row of the day's activities: an activity, or joined sessions; [id] is the newest one. */
+@Immutable
 data class ActivityRowModel(
     val id: Long,
     val name: String?,
@@ -23,20 +24,11 @@ data class ActivityRowModel(
     val durationSeconds: Double?,
     val distanceMeters: Double?,
     val averageHr: Int?,
+    val averageSpeedMps: Double? = null,
+    val maxSpeedMps: Double? = null,
     /** How many joined sessions the row stands for; its numbers are then their totals. */
     val parts: Int = 1,
 )
-
-/**
- * The start of an activity row: `07:12` / `7:12 AM`, with the weekday (`Sun 7:12 AM`) when the
- * list spans several days ([showDay]); [is24Hour] comes from `is24HourClock()`.
- */
-internal fun activityRowTime(start: LocalDateTime, showDay: Boolean, is24Hour: Boolean): String =
-    if (showDay) {
-        Format.weekdayTime(start, is24Hour)
-    } else {
-        Format.timeOfDay(start.toLocalTime(), is24Hour)
-    }
 
 /**
  * The rows of a day's [items], newest first like the Activities list (without a time last), with
@@ -78,4 +70,6 @@ internal fun activityRow(item: ActivityListItem) = ActivityRowModel(
     durationSeconds = item.duration,
     distanceMeters = item.distance?.takeIf { it > 0.0 },
     averageHr = item.averageHR?.toInt()?.takeIf { it > 0 },
+    averageSpeedMps = item.averageSpeed,
+    maxSpeedMps = item.maxSpeed,
 )

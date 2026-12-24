@@ -27,7 +27,7 @@ sealed interface WeighInLookup {
 
 /**
  * The backwards search for the latest weigh-in of any age (docs/ux-metric-detail.md "Weight",
- * #46): the Weight detail hero's and Today's Weight card's (docs/ux-home.md §5.6). Garmin's
+ * #46): the Weight detail hero's and Today's weight row's (docs/ux-home.md §5.8). Garmin's
  * `previousDateWeight` looks back only about 31 days, so a weigh-in older than the loaded days
  * plus those 31 days is found here: epoch-aligned blocks of [BLOCK_DAYS] days (one request each,
  * [GarminRepository.weighInBlock]), newest first, until they cover [LOOK_BACK_YEARS] full years

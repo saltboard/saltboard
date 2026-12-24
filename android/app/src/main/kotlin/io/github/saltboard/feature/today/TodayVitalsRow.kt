@@ -3,6 +3,9 @@
 
 package io.github.saltboard.feature.today
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -19,14 +22,17 @@ import io.github.saltboard.core.ui.components.TileRowScope
 import io.github.saltboard.core.ui.components.hrvStatusWord
 import io.github.saltboard.core.ui.spokenBpm
 import io.github.saltboard.core.ui.spokenWhole
+import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.Topic
 import kotlin.math.abs
 
 /**
- * Vitals row (docs/ux-home.md section 5.4): resting HR, HRV and stress as equal tiles, each its own
+ * Vitals row (docs/ux-home.md section 5.6): resting HR, HRV and stress as equal tiles, each its own
  * tap target with a verdict in words under the number. All three tiles always stay
  * (docs/ux-empty-states.md section 4): a missing value shows "—" with the [missing] reason, and
  * still opens its metric. [isToday] false names an earlier night "that night".
+ *
+ * @param insight what the three together say (docs/health.md section 4), in words under the row.
  */
 @Composable
 internal fun VitalsRow(
@@ -34,35 +40,44 @@ internal fun VitalsRow(
     onOpen: (DetailMetric) -> Unit = {},
     missing: MissingReason = MissingReason.NoReading,
     isToday: Boolean = true,
+    insight: Insight? = null,
 ) {
     // A part that failed reads "Not loaded" (or "Offline") instead of the day's reason.
     val failedReason = if (missing == MissingReason.Offline) missing else MissingReason.NotLoaded
     val reason = if (vitals.failed) failedReason else missing
-    MetricTileRow {
-        VitalTile(
-            topic = Topic.Heart,
-            glyph = MetricGlyph.HeartRate,
-            label = stringResource(R.string.today_vitals_rhr),
-            reading = vitals.restingHr?.let { restingHrReading(it, vitals.restingHrTrend) },
-            missing = reason,
-            onClick = { onOpen(DetailMetric.HeartRate) },
-        )
-        VitalTile(
-            topic = Topic.Heart,
-            glyph = MetricGlyph.Hrv,
-            label = stringResource(R.string.today_vitals_hrv),
-            reading = vitals.hrv?.let { hrvReading(it, isToday) },
-            missing = reason,
-            onClick = { onOpen(DetailMetric.Hrv) },
-        )
-        VitalTile(
-            topic = Topic.Energy,
-            glyph = MetricGlyph.Stress,
-            label = stringResource(R.string.today_vitals_stress),
-            reading = vitals.stress?.let { stressReading(it) },
-            missing = reason,
-            onClick = { onOpen(DetailMetric.Stress) },
-        )
+    Column(verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs)) {
+        MetricTileRow {
+            VitalTile(
+                topic = Topic.Heart,
+                glyph = MetricGlyph.HeartRate,
+                label = stringResource(R.string.today_vitals_rhr),
+                reading = vitals.restingHr?.let { restingHrReading(it, vitals.restingHrTrend) },
+                missing = reason,
+                onClick = { onOpen(DetailMetric.HeartRate) },
+            )
+            VitalTile(
+                topic = Topic.Heart,
+                glyph = MetricGlyph.Hrv,
+                label = stringResource(R.string.today_vitals_hrv),
+                reading = vitals.hrv?.let { hrvReading(it, isToday) },
+                missing = reason,
+                onClick = { onOpen(DetailMetric.Hrv) },
+            )
+            VitalTile(
+                topic = Topic.Energy,
+                glyph = MetricGlyph.Stress,
+                label = stringResource(R.string.today_vitals_stress),
+                reading = vitals.stress?.let { stressReading(it) },
+                missing = reason,
+                onClick = { onOpen(DetailMetric.Stress) },
+            )
+        }
+        if (insight != null) {
+            StatusLine(
+                insightText(insight),
+                Modifier.padding(horizontal = SaltboardSpacing.m),
+            )
+        }
     }
 }
 
@@ -130,7 +145,7 @@ private fun TileRowScope.VitalTile(
         value = reading?.number ?: stringResource(R.string.today_value_missing),
         unit = reading?.unit,
         spoken = read.fold(label) { spoken, next ->
-            stringResource(R.string.today_a11y_value_missing, spoken, next)
+            stringResource(R.string.today_list_join, spoken, next)
         },
         onClick = onClick,
         muted = reading == null,
