@@ -163,10 +163,8 @@ class AppPreferencesTest {
         val store = store()
         val preferences = AppPreferences(store) { "PL" }
         preferences.editTodayArrangement { it.withCard(TodayCard.Spo2, shown = false) }
-        assertEquals(
-            mapOf(AppPreferences.KEY_TODAY_HIDDEN to "spo2"),
-            store.data.first().asMap(),
-        )
+        val stored = store.data.first().asMap()
+        assertEquals(mapOf("today_hidden" to "spo2"), stored.mapKeys { it.key.name })
         preferences.editTodayArrangement { TodayArrangement.Default }
         assertTrue(store.data.first().asMap().isEmpty())
     }
