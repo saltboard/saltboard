@@ -465,6 +465,7 @@ fun ChangeIndicator(
     }
     Row(
         modifier = modifier.semantics(mergeDescendants = true) {},
+        verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
     ) {
         Box(Modifier.height(line), contentAlignment = Alignment.Center) {

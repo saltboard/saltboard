@@ -101,7 +101,7 @@ internal fun HeartRateCard(
                 xRange = 0.0..24.0,
                 // Garmin takes the extremes from finer data than these samples, so they can lie
                 // outside the curve: the axis holds every number the card names.
-                yTicks = curveTicks(extremes.min(), extremes.max(), CurveSpan.HeartRate),
+                yTicks = io.github.saltboard.core.ui.chart.niceTicks(extremes.min(), extremes.max(), includeZero = false),
                 xLabels = listOf(0, 6, 12, 18).map {
                     ChartLabel(it.toDouble(), Format.axisHour(it, is24Hour))
                 },

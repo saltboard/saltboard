@@ -25,7 +25,7 @@
     <string name="today_goal_met_short">Meta atingida</string>
     <string name="today_a11y_of_goal">%1$s de %2$s</string>
     <string name="today_bb_scale">energia, de %1$s</string>
-    <string name="today_at_time">medição: %1$s</string>
+    <string name="today_at_time">às %1$s</string>
     <string name="today_intensity_of_goal">de %1$s</string>
     <string name="today_intensity_this_week">minutos ativos nesta semana</string>
     <string name="today_intensity_that_week">minutos ativos naquela semana</string>
@@ -33,9 +33,9 @@
     <string name="today_sleep_last_night">Última noite: %1$s %2$s</string>
     <string name="today_sleep_that_night">Nessa noite: %1$s %2$s</string>
     <string name="today_sleep_score_only">Pontuação %1$s</string>
-    <string name="today_hr_latest">%1$s (%2$s)</string>
-    <string name="today_bb_high_at">Máx. %1$s (%2$s)</string>
-    <string name="today_bb_low_at">Mín. %1$s (%2$s)</string>
+    <string name="today_hr_latest">%1$s às %2$s</string>
+    <string name="today_bb_high_at">Máx. %1$s às %2$s</string>
+    <string name="today_bb_low_at">Mín. %1$s às %2$s</string>
     <string name="today_bb_change_today">variação de hoje</string>
     <string name="today_bb_change_day">variação no dia</string>
     <string name="today_stress_so_far">hoje até agora</string>
@@ -71,7 +71,7 @@
     <string name="hint_failed_title">Não foi possível acessar a Garmin</string>
     <string name="hint_failed_body">A Garmin não respondeu. Seus dados estão seguros lá — tente de novo em instantes.</string>
     <string name="hint_rate_limited_title">A Garmin precisa de uma pausa</string>
-    <string name="hint_rate_limited_body">Muitas solicitações por enquanto. Próxima tentativa do Saltboard: %1$s.</string>
+    <string name="hint_rate_limited_body">Muitas solicitações por enquanto. O Saltboard tenta de novo às %1$s.</string>
     <string name="hint_rate_limited_body_soon">Muitas solicitações por enquanto. O Saltboard tenta de novo em instantes.</string>
     <string name="hint_sleep_title">Sono</string>
 

@@ -369,7 +369,7 @@ private fun directionWordX(
     fun isFree(x: Float) = labels.none { it.inflate(gap).overlaps(Rect(Offset(x, top), size)) }
     val start = span.startLabelX(size.width)
     val end = if (span.rtl) span.left + gap else span.right - gap - size.width
-    return start.takeIf(::isFree)
+    return start.takeIf { true }
         ?: end.takeIf { it >= span.left && it + size.width <= span.right && isFree(it) }
 }
 

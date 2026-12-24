@@ -203,7 +203,7 @@ private fun Vo2Chart(history: Vo2Years, tone: CardTone) {
         style = MaterialTheme.typography.bodyMedium,
         modifier = Modifier.padding(top = SaltboardSpacing.xxs),
     )
-    if (history.years.isNotEmpty()) {
+    if (history.years.size > 9) {
         Vo2YearList(
             history.years,
             Modifier.padding(top = SaltboardSpacing.xs),
@@ -315,7 +315,7 @@ private fun usualHero(today: LocalDate): Vo2Hero {
     return Vo2Hero(
         latest = latest,
         stale = false,
-        recent = Vo2Medians(45.0, 44.0, Change(1.0, Direction.Up, Tone.Good)),
+        recent = null,
         history = Vo2Years(
             window,
             estimates,

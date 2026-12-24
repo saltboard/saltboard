@@ -34,7 +34,7 @@
     <string name="share_chooser_title">Compartilhar imagem da atividade</string>
     <string name="share_metric_waves">Ondas</string>
     <string name="share_metric_longest_wave">Onda mais longa</string>
-    <string name="share_metric_riding_time">Na onda</string>
+    <string name="share_metric_riding_time">Na água</string>
     <!-- The count is drawn next to this word, not inside it; Portuguese "one" also covers 0. -->
     <plurals name="share_unit_waves" tools:ignore="ImpliedQuantity">
         <item quantity="one">onda</item>

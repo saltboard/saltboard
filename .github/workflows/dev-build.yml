@@ -98,14 +98,13 @@ jobs:
           PR: ${{ inputs.pr }}
           K: ${{ inputs.k }}
           VARIANT: ${{ inputs.variant }}
-          GIT_SHA: ${{ inputs.sha }} # Settings → About; GITHUB_SHA is the commit of main the workflow runs on
         run: |
           version=$(../tools/next-version.sh --build "dev.pr${PR}.${K}")
           task=assembleRelease
           [ "$VARIANT" = release ] || task=assembleDebug
           code=$(git rev-list --count HEAD) # on its own line, so that a failure stops the build
           VERSION_NAME="$version" VERSION_CODE="$code" BUILD_TIME_MILLIS="$(date +%s%3N)" \
-            gradle --no-daemon "$task" -PprBuild=true
+            GIT_SHA="$GITHUB_SHA" gradle --no-daemon "$task" -PprBuild=true
           mkdir -p dist
           cp "app/build/outputs/apk/$VARIANT/app-$VARIANT-unsigned.apk" dist/app-dev-unsigned.apk
 

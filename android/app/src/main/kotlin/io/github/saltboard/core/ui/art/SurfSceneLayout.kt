@@ -69,8 +69,8 @@ enum class SurfSceneVariant(internal val spec: SurfSceneSpec) {
         SurfSceneSpec(
             SurfArtMode.Full,
             horizon = 0.62f,
-            sunX = 0.24f,
-            islandX = 0.48f,
+            sunX = 0.30f,
+            islandX = 0.66f,
             palmDp = 60f,
         ),
     ),
