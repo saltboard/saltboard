@@ -42,7 +42,7 @@ internal object TrendsUsual {
                 goalDays = days,
                 todayAtGoal = false,
                 change = compared?.let {
-                    MetricChange.of(DetailMetric.Steps, STEPS, STEPS * 2)
+                    MetricChange.of(DetailMetric.Steps, STEPS, STEPS / 1.34)
                 },
             ),
             failed = FailedParts(emptyList()),

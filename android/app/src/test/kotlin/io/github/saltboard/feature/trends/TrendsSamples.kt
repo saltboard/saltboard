@@ -126,7 +126,7 @@ object TrendsSamples {
         val days = range.days().filter { !it.isAfter(today) }
         return PeriodParts(
             range = range,
-            days = Part.Loaded(days.map { day(it, shift) }),
+            days = Part.Loaded(days.map { day(it, shift, soFar = it == today) }),
             sleep = Part.Loaded(days.map { night(it, shift) }),
             hrv = Part.Loaded(days.map { hrv(it, shift) }),
             activities = Part.Loaded(days.take(3).mapIndexed { i, d -> activity(d, i, shift) }),
@@ -137,11 +137,12 @@ object TrendsSamples {
     private fun weighIn(date: LocalDate, shift: Int) =
         WeightEntry(calendarDate = "$date", date = 1L, weight = 80_000.0 + shift * 500)
 
-    private fun day(date: LocalDate, shift: Int) = DailySummaryV2(
+    /** A day of 9,000 steps in the shown period; a day not over yet ([soFar]) has a few. */
+    private fun day(date: LocalDate, shift: Int, soFar: Boolean = false) = DailySummaryV2(
         calendarDate = "$date",
         movement = MovementV2(
             steps = GoalValueV2(
-                value = 9_000.0 - shift * 1_500,
+                value = if (soFar) 3_000.0 else 9_000.0 - shift * 1_500,
                 goal = 8_000.0,
                 distanceInMeters = 7_000.0 - shift * 1_000,
             ),

@@ -189,7 +189,7 @@ private fun HeroNumber(number: String?, unit: String?) {
 @Composable
 private fun SentencePlaceholder(summary: TrendsSummary, style: TextStyle) {
     val days = summary.comparedDays ?: return
-    val sample = Change(-SAMPLE_PERCENT, Direction.Down, Tone.Neutral, isPercent = true)
+    val sample = Change(SAMPLE_PERCENT, Direction.Up, Tone.Neutral, isPercent = true)
     WholeWordsText(comparisonSentence(sample, days, summary), style, color = Color.Transparent)
 }
 

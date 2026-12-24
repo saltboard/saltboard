@@ -107,7 +107,9 @@ object TrendsAggregator {
             put(ComparedKind.BodyBattery, periodDays.compared { it.bbHighOrNull() })
             put(ComparedKind.Stress, periodDays.compared { it.stressOrNull() })
         }
-        return summary.copy(changes = PeriodChanges.of(compared, completed))
+        // An empty period has its hint card; "0 min of activity" would say nothing more.
+        val changes = PeriodChanges.of(compared, completed).takeUnless { summary.isEmpty }
+        return summary.copy(changes = changes)
     }
 
     /**

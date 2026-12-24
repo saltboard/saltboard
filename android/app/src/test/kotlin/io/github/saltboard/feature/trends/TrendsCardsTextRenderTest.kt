@@ -91,7 +91,7 @@ class TrendsCardsTextRenderTest {
         show(TrendsCard.Steps, summary())
         assertSpoken("a day")
         assertSpoken("than the week before")
-        assertShown("4 of 4 days at goal")
+        assertShown("3 of 3 full days at goal")
         assertShown("today included so far")
         // The goal is a line with a legend, not a colour alone.
         assertShown("Goal ")

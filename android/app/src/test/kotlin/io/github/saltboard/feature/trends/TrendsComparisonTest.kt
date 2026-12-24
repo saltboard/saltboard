@@ -234,16 +234,23 @@ class TrendsComparisonTest {
         // 30 completed days against the 28 that February has.
         val last = on("2026-03-31")
         val februaryMean = (10 * 1.0 + 18 * 2.0) / 28
-        assertEquals((1.2 / februaryMean - 1) * 100, last.steps.change!!.change.delta, 1e-6)
+        // The change is that of the shown numbers, so to a step.
+        assertEquals((1.2 / februaryMean - 1) * 100, last.steps.change!!.change.delta, 0.01)
     }
 
     @Test
     fun aPastPeriodComparesWholeWithWhole() {
-        val before = prevWeek.days().mapIndexed { i, date -> day(date, if (i < 6) 1.0 else 8.0) }
+        // Steps and intensity alone: the card names only the strongest changes.
+        fun moved(date: LocalDate, size: Double) = day(date, size).copy(
+            heartRate = null,
+            stress = null,
+            bodyBattery = null,
+        )
+        val before = prevWeek.days().mapIndexed { i, date -> moved(date, if (i < 6) 1.0 else 8.0) }
         val after = week.endInclusive.plusDays(1)
         val s = summarize(
             TrendsPeriod.Week,
-            snapshot(week, week.days().map { day(it, size = 1.0) }),
+            snapshot(week, week.days().map { moved(it, 1.0) }),
             snapshot(prevWeek, before),
             null,
             after,
