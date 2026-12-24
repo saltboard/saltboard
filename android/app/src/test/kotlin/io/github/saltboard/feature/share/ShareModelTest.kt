@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.share
 
+import io.github.saltboard.core.metric.SessionSport
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -117,11 +118,11 @@ class ShareModelTest {
 
     @Test
     fun sportFamilies() {
-        assertEquals(ShareSport.WaterSport, ShareSport.of("wakesurfing"))
-        assertEquals(ShareSport.PoolSwim, ShareSport.of("lap_swimming"))
-        assertEquals(ShareSport.OpenWater, ShareSport.of("open_water_swimming"))
-        assertEquals(ShareSport.Hike, ShareSport.of("hiking"))
-        assertEquals(ShareSport.Ride, ShareSport.of("road_biking"))
-        assertEquals(ShareSport.Other, ShareSport.of("strength_training"))
+        assertEquals(SessionSport.WaterSport, SessionSport.of("wakesurfing"))
+        assertEquals(SessionSport.PoolSwim, SessionSport.of("lap_swimming"))
+        assertEquals(SessionSport.OpenWater, SessionSport.of("open_water_swimming"))
+        assertEquals(SessionSport.Hike, SessionSport.of("hiking"))
+        assertEquals(SessionSport.Ride, SessionSport.of("road_biking"))
+        assertEquals(SessionSport.Other, SessionSport.of("strength_training"))
     }
 }

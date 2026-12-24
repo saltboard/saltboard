@@ -5,6 +5,7 @@ package io.github.saltboard.feature.share
 
 import android.graphics.Bitmap
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.core.ui.session.SessionMetricKind
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivityDetails
@@ -15,8 +16,10 @@ import io.github.saltboard.data.model.ActivitySummary
 import io.github.saltboard.data.model.ActivityType
 import io.github.saltboard.data.model.FitFileResult
 import io.github.saltboard.data.model.Outings
+import io.github.saltboard.data.model.OutingsEdit
 import io.github.saltboard.data.prefs.ShareOptionsStore
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.PartState
 import io.github.saltboard.testing.FakeActivityExtras
 import io.github.saltboard.testing.FakeGarminRepository
 import io.github.saltboard.testing.FakeOutings
@@ -153,7 +156,7 @@ class ShareSessionsViewModelTest {
         assertEquals(3, vm.state.value.content?.parts?.size)
         assertEquals(0, vm.sessions.offer)
         assertEquals(listOf(4L), vm.sessions.addable.map { it.activityId })
-        assertEquals(SessionsChange.Joined, vm.sessions.changed)
+        assertEquals(OutingsEdit.Joined, vm.sessions.changed)
         assertFalse(vm.sessions.waiting)
         assertEquals(setOf(1L, 2L, 3L), outings.stored.partsOf(1).toSet())
 
@@ -192,8 +195,8 @@ class ShareSessionsViewModelTest {
         vm.separate()
         advanceUntilIdle()
         assertEquals("4", vm.waves)
-        assertEquals(SessionsChange.Separated, vm.sessions.changed)
-        assertEquals(Outings(), outings.stored)
+        assertEquals(OutingsEdit.Separated, vm.sessions.changed)
+        assertEquals(emptyList<Long>(), outings.stored.partsOf(4))
 
         vm.undo()
         advanceUntilIdle()
@@ -224,7 +227,7 @@ class ShareSessionsViewModelTest {
         }
         val vm = open()
         val parts = vm.state.value.content?.parts.orEmpty()
-        assertEquals(listOf(SharePartState.Ready, SharePartState.Loading), parts.map { it.state })
+        assertEquals(listOf(PartState.Ready, PartState.Loading), parts.map { it.state })
         assertEquals("–", vm.waves)
         assertTrue(vm.sessions.waiting)
         assertNull(vm.sessions.missingPart)
@@ -262,7 +265,7 @@ class ShareSessionsViewModelTest {
     fun aSingleActivityWithoutItsFileCanBeShared() = runTest(dispatcher) {
         extras.result = { throw offline }
         val vm = open()
-        assertEquals(ShareMetricKind.Duration, vm.state.value.content?.hero?.kind)
+        assertEquals(SessionMetricKind.Duration, vm.state.value.content?.hero?.kind)
         assertFalse(vm.sessions.waiting)
         assertNull(vm.sessions.missingPart)
     }
@@ -342,5 +345,51 @@ class ShareSessionsViewModelTest {
         assertEquals(0, vm.sessions.offer)
         assertTrue(vm.sessions.addable.isEmpty())
         assertEquals(emptyList<Long>(), repo.refreshed)
+    }
+
+    /** "Undo" takes back the join made here and leaves the one made meanwhile elsewhere. */
+    @Test
+    fun undoLeavesAJoinOfAnotherScreenAlone() = runTest(dispatcher) {
+        val vm = open()
+        vm.join()
+        advanceUntilIdle()
+        outings.stored = outings.stored.join(listOf(21, 22))
+        advanceUntilIdle()
+        assertEquals(OutingsEdit.Joined, vm.sessions.changed)
+        vm.undo()
+        advanceUntilIdle()
+        assertEquals(Outings().join(listOf(21, 22)), outings.stored)
+        assertEquals("1", vm.waves)
+    }
+
+    /** Joined or separated in the list or the joined view, the open Share screen follows. */
+    @Test
+    fun theImageFollowsAnEditOnAnotherScreen() = runTest(dispatcher) {
+        val vm = open()
+        outings.stored = Outings().join(listOf(1, 2))
+        advanceUntilIdle()
+        assertEquals("3", vm.waves)
+        assertTrue(vm.sessions.joined)
+        assertNull("nothing to undo here", vm.sessions.changed)
+        outings.stored = outings.stored.separate(1)
+        advanceUntilIdle()
+        assertEquals("1", vm.waves)
+        assertFalse(vm.sessions.joined)
+        assertEquals("kept apart", 0, vm.sessions.offer)
+    }
+
+    /** What was joined here and separated elsewhere has nothing left to undo. */
+    @Test
+    fun undoGoesOnceItsChangeIsNoLongerThere() = runTest(dispatcher) {
+        val vm = open()
+        vm.join()
+        advanceUntilIdle()
+        val separated = outings.stored.separate(1)
+        outings.stored = separated
+        advanceUntilIdle()
+        assertNull(vm.sessions.changed)
+        vm.undo()
+        advanceUntilIdle()
+        assertEquals(separated, outings.stored)
     }
 }

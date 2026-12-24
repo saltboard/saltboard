@@ -290,7 +290,7 @@ never for body text.
 |---|---|---|
 | Theme | `MaterialExpressiveTheme`, `dynamicLight/DarkColorScheme` | stable |
 | App nav (Today · Week · Month · Activities) | `NavigationSuiteScaffold` + `NavigationSuiteItem`: short navigation bar on phone, wide navigation rail ≥ 600 dp; filled icon when selected, outlined otherwise | stable |
-| Top bar (Today, Week, Month, Activities; Day and metric details with a back arrow) | `SaltboardMainTopBar`: title with `arrow_drop_down` and the whole date under it, one button that opens the picker; then `‹` `›` and `⚙` with `saltboardIconButtonShapes()` (morph on press), and `⟲` off the current period where there is room. On the page's colour, no divider, no change of colour on scroll. Laid out in the app, not with M3's `TopAppBar`: its fixed height cuts large text, and it has no place for the arrows under the date. Three forms by effective width (§4.1). Title and date slide on a change of period (`fastSpatialSpec`, `defaultEffectsSpec`). Spec: `docs/ux-period-navigation.md` §1 | custom |
+| Top bar (Today, Week, Month, Activities; Day, metric details and joined sessions with a back arrow, the last with a menu for `⚙`) | `SaltboardMainTopBar`: title with `arrow_drop_down` and the whole date under it, one button that opens the picker; then `‹` `›` and `⚙` with `saltboardIconButtonShapes()` (morph on press), and `⟲` off the current period where there is room. On the page's colour, no divider, no change of colour on scroll. Laid out in the app, not with M3's `TopAppBar`: its fixed height cuts large text, and it has no place for the arrows under the date. Three forms by effective width (§4.1). Title and date slide on a change of period (`fastSpatialSpec`, `defaultEffectsSpec`). Spec: `docs/ux-period-navigation.md` §1 | custom |
 | Top bar (Settings and its screens) | `SaltboardTopAppBar`: `MediumFlexibleTopAppBar` with `exitUntilCollapsedScrollBehavior` (large title collapsing on scroll), subtitle + channel badge (`ChannelBadge`); small `TopAppBar` without a scroll behavior | stable |
 | Top bar (detail) | `TopAppBar` transparent over map → `surfaceContainer` after collapse | stable |
 | Period pickers | Day and Week: `DatePickerDialog` (+ "Today" / "This week"); Month: `SaltboardMonthPicker` (`AlertDialog`, year row + 3×4 grid of `ToggleButton`s; the selected month is checked and morphs). No in-content stepper | stable |
@@ -745,8 +745,8 @@ exported SVGs and the contact sheet: `design/icons/metrics/` (README).
   supporting detail.
 - **Decorative** next to a label (`contentDescription = null`); each glyph has a description string
   (`strings_metric_icons.xml`, `MetricGlyph.contentDescriptionRes`) for a place where it stands alone.
-- **Mapping** (`MetricGlyphs.kt` for detail metrics, `StatGlyphs.kt` for activity stat labels, `ShareMetricGlyphs.kt`
-  for share metrics; `MetricGlyphsTest` checks that every metric has a glyph and every glyph is used):
+- **Mapping** (`MetricGlyphs.kt` for detail metrics, `StatGlyphs.kt` for activity stat labels, `SessionMetricGlyphs.kt`
+  for the metrics of the share image and the joined view; `MetricGlyphsTest` checks that every metric has a glyph and every glyph is used):
 
 | Glyph | Shows | Metrics |
 |---|---|---|

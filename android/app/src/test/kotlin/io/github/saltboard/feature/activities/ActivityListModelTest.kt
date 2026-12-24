@@ -5,9 +5,11 @@ package io.github.saltboard.feature.activities
 
 import io.github.saltboard.core.metric.LengthPace
 import io.github.saltboard.core.metric.PaceLength
+import io.github.saltboard.core.metric.SessionRow
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.core.ui.lengthPace
+import io.github.saltboard.core.ui.rowDistance
 import io.github.saltboard.core.ui.rowMetric
 import io.github.saltboard.core.units.MeasureUnit
 import io.github.saltboard.core.units.UnitSymbols
@@ -62,7 +64,7 @@ class ActivityListModelTest {
                 item(3, "running", "2031-03-01 07:00:00"),
                 item(2, "wakesurfing", "2031-02-26 16:27:09"),
                 item(1, "running", "2031-01-31 07:00:00"),
-            ),
+            ).map(SessionRow::Single),
         )
         assertEquals(
             listOf(YearMonth.of(2031, 3), YearMonth.of(2031, 2), YearMonth.of(2031, 1)),
@@ -70,7 +72,7 @@ class ActivityListModelTest {
                 it.month
             },
         )
-        assertEquals(listOf(4L, 3L), sections[0].items.map { it.activityId })
+        assertEquals(listOf(4L, 3L), sections[0].rows.map { it.first.activityId })
         assertEquals(emptyList<MonthSection>(), groupByMonth(emptyList()))
     }
 

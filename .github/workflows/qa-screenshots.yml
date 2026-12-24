@@ -33,6 +33,7 @@ on:
           - activity-detail-lap-2
           - activity-detail-lap-3
           - activity-detail-lap-4
+          - joined-session
           - metric-heart-rate
           - metric-hrv
           - metric-body-battery

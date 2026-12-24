@@ -119,6 +119,9 @@ Verified against live Personal API responses; the synthetic fixtures in `fixture
 - The newest activity of the day: glyph, name (its type when it has none), start · duration · distance, the key value
   of its sport (pace, speed or heart rate, the one its row in Activities shows: `RowMetric`), and a 48 dp share button that
   opens the share image (`ux-activity-extras.md`).
+- **Joined sessions** are one row with their totals ("Wakesurf, 2 parts"): it opens the joined view
+  (`ux-activity-extras.md` §3.6), and its share button shares them together. Offers to join stay on the list and in the
+  activity detail.
 - "+2 more" under it opens the Activities list filtered to that day, where the day's totals are (`ux-activity-summaries.md`).
 - **Today without an activity**: the newest one of an earlier day with "Latest activity" and its date, from the
   Activities cache (without a cache, one `activities/search` call with `limit=1`). A new user sees "No activities yet. Time to

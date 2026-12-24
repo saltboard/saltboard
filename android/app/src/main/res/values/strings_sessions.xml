@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Joined sessions in the list, on Today and in their own view (docs/ux-activity-extras.md 3.6). -->
+<resources>
+    <!-- %1$s = the sport ("wakesurf"), %2$s = 2, %3$s = the break: "2 wakesurf sessions, 30 min apart". Where the sport
+         stands first it gets a capital letter. -->
+    <plurals name="sessions_offer_apart">
+        <item quantity="one">%2$s %1$s session, %3$s apart</item>
+        <item quantity="other">%2$s %1$s sessions, %3$s apart</item>
+    </plurals>
+    <!-- Three sessions or more: "3 wakesurf sessions in a row" -->
+    <plurals name="sessions_offer_in_a_row">
+        <item quantity="one">%2$s %1$s session in a row</item>
+        <item quantity="other">%2$s %1$s sessions in a row</item>
+    </plurals>
+    <string name="sessions_join">Join</string>
+    <string name="sessions_keep_apart">Keep separate</string>
+    <!-- Menu item; the next step lists the other sessions of the day -->
+    <string name="sessions_join_with">Join with…</string>
+    <plurals name="sessions_joined_only_here">
+        <item quantity="one">%1$s session joined, only in Saltboard</item>
+        <item quantity="other">%1$s sessions joined, only in Saltboard</item>
+    </plurals>
+    <string name="sessions_kept_apart">Sessions kept separate</string>
+    <string name="sessions_not_stored">Couldn\'t save this on your phone</string>
+    <!-- The buttons "Whole", "Part 1", "Part 2" and the columns of the table -->
+    <string name="joined_whole">Whole</string>
+    <string name="joined_part">Part %1$s</string>
+    <!-- Small, under a maximum such as the top speed: "in part 2" -->
+    <string name="joined_in_part">in part %1$s</string>
+    <!-- Read by TalkBack for a row of the table -->
+    <string name="joined_whole_value">Whole: %1$s</string>
+    <string name="joined_part_value">Part %1$s: %2$s</string>
+    <!-- The sum of the recordings, without the breaks -->
+    <string name="joined_recorded">Recorded</string>
+    <!-- The top speed on a wave; Garmin's "Max speed" can be the boat's -->
+    <string name="joined_fastest_wave">Fastest wave</string>
+    <string name="joined_longest_wave">Longest wave</string>
+    <string name="joined_longest_wave_time">Time of longest wave</string>
+    <string name="joined_start">Start</string>
+    <string name="joined_break">Break</string>
+    <string name="joined_start_to_finish">From start to finish</string>
+    <plurals name="joined_map_description">
+        <item quantity="one">Map with the track of %1$s part</item>
+        <item quantity="other">Map with the tracks of %1$s parts</item>
+    </plurals>
+    <string name="joined_map_part">Map with the track of part %1$s</string>
+    <string name="joined_part_no_gps">No GPS in part %1$s</string>
+    <plurals name="joined_hr_description">
+        <item quantity="one">Heart rate of %1$s part over the time of day: average %2$s, highest %3$s beats per minute</item>
+        <item quantity="other">Heart rate of %1$s parts over the time of day, with a gap for each break: average %2$s, highest %3$s beats per minute</item>
+    </plurals>
+    <string name="joined_part_missing">Part %1$s isn\'t completely on this phone yet. The missing details follow once it\'s loaded.</string>
+    <string name="joined_part_details">Details of part %1$s</string>
+    <!-- Read by TalkBack for a dash in the table -->
+    <string name="joined_no_value">no value</string>
+    <string name="joined_more">More options</string>
+</resources>

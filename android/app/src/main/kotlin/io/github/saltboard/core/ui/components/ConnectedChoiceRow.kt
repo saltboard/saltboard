@@ -67,7 +67,8 @@ import kotlinx.coroutines.flow.first
 /**
  * A single-select M3E connected button group (android/docs/design.md §12): the History card's range
  * selector (7D · 30D · 90D · 1Y) and its switch between what one chart shows (Weight · Body fat ·
- * Muscle · Body water; Body Battery's Daily range · Overnight charge). TalkBack reads the choices
+ * Muscle · Body water; Body Battery's Daily range · Overnight charge), and the parts of joined
+ * sessions (Whole · Part 1 · Part 2). TalkBack reads the choices
  * as radio buttons; a change plays a `SegmentTick`.
  *
  * Every label is shown whole (docs/ux-i18n.md §2.1, §2.8): when each label fits its equal share of

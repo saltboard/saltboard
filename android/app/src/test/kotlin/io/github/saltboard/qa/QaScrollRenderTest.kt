@@ -11,18 +11,11 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import io.github.saltboard.R
 import io.github.saltboard.core.legal.OssLicense
-import io.github.saltboard.core.ui.AppLocale
-import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.navigation.SaltboardRoot
 import io.github.saltboard.testing.settle
 import io.github.saltboard.testing.settleUntil
 import io.github.saltboard.testing.shows
 import io.github.saltboard.testing.showsLoading
-import java.nio.file.Files
-import java.time.LocalDateTime
-import java.time.ZoneId
-import java.util.Locale
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -139,31 +132,16 @@ class QaScrollRenderTest {
     /** Draws [screen] with the typical day, loaded, as the job does; returns its account. */
     private fun render(screen: String): SyntheticAccount {
         val qaScreen = QaScreen.parse(screen)
-        val account =
-            SyntheticAccount(QaDataSet.TypicalDay, LocalDateTime.now(), ZoneId.systemDefault())
-        val container = QaContainer(
-            compose.activity,
-            SyntheticGarminRepository(account, QaState.Loaded),
-            Locale.US,
-            signedIn = true,
-            dir = Files.createTempDirectory("qa-prefs").toFile(),
-        )
-        runBlocking {
-            container.applySettings(
-                QaAppSettings.parse(""),
-                ScreenshotRenderTest.startTab(qaScreen),
-            )
-        }
-        val route = ScreenshotRenderTest.launchRoute(qaScreen, account)
-        AppLocale.load(container.appLanguage)
-        FormatSymbols.load(compose.activity.resources)
+        val app = SyntheticApp(compose.activity)
+        app.applySettings(ScreenshotRenderTest.startTab(qaScreen))
+        val route = ScreenshotRenderTest.launchRoute(qaScreen, app.account)
         compose.mainClock.autoAdvance = false
-        compose.setContent { SaltboardRoot(container, route) }
-        val content = contentOf(screen, account)
+        compose.setContent { SaltboardRoot(app.container, route) }
+        val content = contentOf(screen, app.account)
         compose.settleUntil(SETTLE_STEPS, "$screen, loaded, with \"$content\"") {
             compose.shows(content, substring = true) && !compose.showsLoading()
         }
-        return account
+        return app.account
     }
 
     /** A text [screen] shows once its content is there. */

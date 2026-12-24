@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Japanese (ja). Translated with AI (rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Garmin Connect Japan terms (Body Battery, 強度の高い運動時間, 安静時心拍数, VO2 Max);
+     unit symbols stay Latin (km, kg). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
+<resources>
+    <plurals name="sessions_offer_apart">
+        <item quantity="other">%1$s：%2$s 件のセッション、間隔 %3$s</item>
+    </plurals>
+    <plurals name="sessions_offer_in_a_row">
+        <item quantity="other">%1$s：続けて %2$s 件のセッション</item>
+    </plurals>
+    <string name="sessions_join">結合</string>
+    <string name="sessions_keep_apart">別々のままにする</string>
+    <string name="sessions_join_with">結合する相手を選ぶ…</string>
+    <plurals name="sessions_joined_only_here">
+        <item quantity="other">%1$s 件のセッションを結合しました（Saltboard 内のみ）</item>
+    </plurals>
+    <string name="sessions_kept_apart">セッションを別々のままにしました</string>
+    <string name="sessions_not_stored">スマートフォンに保存できませんでした</string>
+    <string name="joined_whole">全体</string>
+    <string name="joined_part">パート %1$s</string>
+    <string name="joined_in_part">パート %1$s で記録</string>
+    <string name="joined_whole_value">全体：%1$s</string>
+    <string name="joined_part_value">パート %1$s：%2$s</string>
+    <string name="joined_recorded">記録時間</string>
+    <string name="joined_fastest_wave">最速の波</string>
+    <string name="joined_longest_wave">最長の波</string>
+    <string name="joined_longest_wave_time">最長の波のタイム</string>
+    <string name="joined_start">開始</string>
+    <string name="joined_break">休憩</string>
+    <string name="joined_start_to_finish">開始から終了まで</string>
+    <plurals name="joined_map_description">
+        <item quantity="other">%1$s パートの軌跡を示す地図</item>
+    </plurals>
+    <string name="joined_map_part">パート %1$s の軌跡を示す地図</string>
+    <string name="joined_part_no_gps">パート %1$s には GPS がありません</string>
+    <plurals name="joined_hr_description">
+        <item quantity="other">%1$s パートの時刻ごとの心拍数（休憩は空白）：平均 %2$s、最高 %3$s 拍/分</item>
+    </plurals>
+    <string name="joined_part_missing">パート %1$s はまだ一部がこのスマートフォンにありません。足りないデータは読み込み後に表示されます。</string>
+    <string name="joined_part_details">パート %1$s の詳細</string>
+    <string name="joined_no_value">値なし</string>
+    <string name="joined_more">その他のオプション</string>
+</resources>

@@ -22,12 +22,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.DropdownMenuGroup
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.MenuGroupShapes
+import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.Typography
 import androidx.compose.material3.contentColorFor
@@ -357,6 +363,46 @@ fun SaltboardStateIcon(icon: ImageVector, modifier: Modifier = Modifier) {
             tint = MaterialTheme.colorScheme.onSecondaryContainer,
             modifier = Modifier.size(56.dp),
         )
+    }
+}
+
+// ---------------------------------------------------------------- menus
+
+/** One entry of [SaltboardOverflowMenu]: [label] with a leading [icon]; the menu closes before [onClick] runs. */
+data class SaltboardMenuItem(val label: String, val icon: ImageVector, val onClick: () -> Unit)
+
+/**
+ * Overflow menu in the M3E style: the expressive menu popup with one rounded group
+ * (`MenuDefaults.groupShape`) whose items take the segmented item shapes (`MenuDefaults.itemShape`), so
+ * the first and last items follow the group's large corners. Anchor it next to the button that opens it.
+ */
+@Composable
+fun SaltboardOverflowMenu(
+    expanded: Boolean,
+    onDismissRequest: () -> Unit,
+    items: List<SaltboardMenuItem>,
+) {
+    DropdownMenuPopup(expanded = expanded, onDismissRequest = onDismissRequest) {
+        val corners = SaltboardTheme.corners
+        val group = MenuDefaults.groupShape(0, 1)
+        DropdownMenuGroup(
+            shapes = MenuGroupShapes(
+                shape = corners.follow(group.shape),
+                inactiveShape = corners.follow(group.inactiveShape),
+            ),
+        ) {
+            items.forEachIndexed { index, item ->
+                DropdownMenuItem(
+                    onClick = {
+                        onDismissRequest()
+                        item.onClick()
+                    },
+                    text = { Text(item.label) },
+                    shape = corners.follow(MenuDefaults.itemShape(index, items.size).shape),
+                    leadingIcon = { Icon(item.icon, contentDescription = null) },
+                )
+            }
+        }
     }
 }
 

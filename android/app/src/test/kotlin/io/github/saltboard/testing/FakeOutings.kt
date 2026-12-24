@@ -4,16 +4,32 @@
 package io.github.saltboard.testing
 
 import io.github.saltboard.data.model.Outings
+import io.github.saltboard.data.model.OutingsChange
+import io.github.saltboard.data.model.OutingsNotice
 import io.github.saltboard.data.repository.OutingRepository
+import kotlinx.coroutines.flow.MutableStateFlow
 
 /** [OutingRepository] in memory; [failure] is thrown by every edit, as by a full disk. */
-class FakeOutings(var stored: Outings = Outings()) : OutingRepository {
+class FakeOutings(start: Outings = Outings()) : OutingRepository {
+    override val outings = MutableStateFlow(start)
+    override val notice = MutableStateFlow<OutingsNotice?>(null)
     var failure: Exception? = null
 
-    override suspend fun outings(): Outings = stored
+    /** What the phone holds; setting it is an edit on another screen. */
+    var stored: Outings
+        get() = outings.value
+        set(value) {
+            outings.value = value
+        }
 
-    override suspend fun edit(change: (Outings) -> Outings): Outings {
+    override suspend fun edit(change: (Outings) -> Outings): OutingsChange {
         failure?.let { throw it }
-        return stored.also { stored = change(it) }
+        val before = stored
+        stored = change(before)
+        return OutingsChange(before, stored)
+    }
+
+    override fun setNotice(notice: OutingsNotice?) {
+        this.notice.value = notice
     }
 }

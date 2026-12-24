@@ -67,6 +67,7 @@ import kotlin.math.roundToInt
  * ([CompactLayout.topBarForm]); heights are minimums, so the bar grows with its text.
  *
  * @param subtitle null when the title says everything.
+ * @param menu a button with the screen's menu, in the place of the settings.
  * @param period the period shown and its steps; null on a screen without periods (Activities).
  * @param scroll from [rememberTopBarScroll]; the screen's [SaltboardPullToRefreshBox] gets it too.
  */
@@ -79,8 +80,10 @@ fun SaltboardMainTopBar(
     period: BarPeriod? = null,
     onBack: (() -> Unit)? = null,
     onSettings: (() -> Unit)? = null,
+    menu: (@Composable () -> Unit)? = null,
     scroll: TopAppBarScrollBehavior? = null,
 ) {
+    val last = menu ?: onSettings?.let { @Composable { SettingsButton(it) } }
     // Translucent bars: no container of its own, on a translucent band that content scrolls under.
     val page = if (LocalSaltboardLook.current.isTranslucentBars) {
         Color.Transparent
@@ -100,10 +103,10 @@ fun SaltboardMainTopBar(
                     .then(if (scroll != null) Modifier.leavesWith(scroll) else Modifier),
             ) {
                 when (CompactLayout.topBarForm(windowWidthDp(), currentFontScale())) {
-                    TopBarForm.OneRow -> OneRowBar(text, period, onBack, onSettings)
+                    TopBarForm.OneRow -> OneRowBar(text, period, onBack, last)
 
                     TopBarForm.DateBelow, TopBarForm.ScrollsAway ->
-                        StackedBar(text, period, onBack, onSettings)
+                        StackedBar(text, period, onBack, last)
                 }
             }
         }
@@ -158,7 +161,7 @@ private fun OneRowBar(
     text: BarText,
     period: BarPeriod?,
     onBack: (() -> Unit)?,
-    onSettings: (() -> Unit)?,
+    last: (@Composable () -> Unit)?,
 ) {
     BoxWithConstraints(
         Modifier
@@ -166,11 +169,11 @@ private fun OneRowBar(
             .padding(start = startInset(onBack), end = SaltboardSpacing.xxs),
     ) {
         val back = if (onBack != null) ButtonSize else 0.dp
-        val settings = if (onSettings != null) ButtonSize else 0.dp
+        val end = if (last != null) ButtonSize else 0.dp
         // Without room for it, the way back to the current period is in the picker, a tap on the
         // selected tab and a TalkBack action of the title.
         val hasRoom = CompactLayout.topBarHasSpareRoom(windowWidthDp(), currentFontScale()) ||
-            wholeTextWidth(text) <= maxWidth - back - ButtonSize - StepsWidth - settings
+            wholeTextWidth(text) <= maxWidth - back - ButtonSize - StepsWidth - end
         val showCurrent = period?.isCurrent == false && hasRoom
         Row(
             Modifier.fillMaxWidth().heightIn(min = BAR_HEIGHT),
@@ -186,7 +189,7 @@ private fun OneRowBar(
                     .padding(vertical = SaltboardSpacing.xs)
                     .heightIn(min = ButtonSize),
             )
-            TitleRowButtons(period, showCurrent, onSettings)
+            TitleRowButtons(period, showCurrent, last)
         }
     }
 }
@@ -201,7 +204,7 @@ private fun StackedBar(
     text: BarText,
     period: BarPeriod?,
     onBack: (() -> Unit)?,
-    onSettings: (() -> Unit)?,
+    last: (@Composable () -> Unit)?,
 ) {
     BoxWithConstraints(
         Modifier
@@ -210,8 +213,8 @@ private fun StackedBar(
             .padding(vertical = SaltboardSpacing.xxs),
     ) {
         val back = if (onBack != null) ButtonSize else 0.dp
-        val settings = if (onSettings != null) ButtonSize else 0.dp
-        val besideSteps = maxWidth - back - StepsWidth - settings
+        val end = if (last != null) ButtonSize else 0.dp
+        val besideSteps = maxWidth - back - StepsWidth - end
         val stepsInRow = period != null && stepsFitBesideTitle(text.title, period, besideSteps)
         // Beside the title only where this title leaves room at its full size.
         val showCurrent = period?.isCurrent == false &&
@@ -226,7 +229,7 @@ private fun StackedBar(
                     period,
                     currentAction = !showCurrent,
                     // The buttons lie over the end of the title's row; the date runs under them.
-                    titleEnd = current + steps + settings,
+                    titleEnd = current + steps + end,
                     titleMinHeight = ButtonSize,
                     modifier = Modifier.weight(1f),
                 )
@@ -241,18 +244,18 @@ private fun StackedBar(
         TitleRowButtons(
             period.takeIf { stepsInRow },
             showCurrent,
-            onSettings,
+            last,
             Modifier.align(Alignment.TopEnd).height(ButtonSize),
         )
     }
 }
 
-/** The buttons at the end of the title's row: those of [period], if any, then the settings. */
+/** The buttons at the end of the title's row: those of [period], if any, then the [last] one. */
 @Composable
 private fun TitleRowButtons(
     period: BarPeriod?,
     showCurrent: Boolean,
-    onSettings: (() -> Unit)?,
+    last: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
@@ -260,7 +263,7 @@ private fun TitleRowButtons(
             if (showCurrent) CurrentButton(period)
             StepButtons(period)
         }
-        if (onSettings != null) SettingsButton(onSettings)
+        last?.invoke()
     }
 }
 

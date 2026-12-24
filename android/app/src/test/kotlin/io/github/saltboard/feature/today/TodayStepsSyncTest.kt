@@ -10,6 +10,7 @@ import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.SyncStatus
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
+import io.github.saltboard.testing.FakeOutings
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -71,6 +72,7 @@ class TodayStepsSyncTest {
 
     private fun TestScope.viewModel(repo: SyncRepository) = TodayViewModel(
         repo,
+        FakeOutings(),
         clock = FakeClock({ today }),
         compute = dispatcher,
     )

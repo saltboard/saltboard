@@ -15,6 +15,7 @@ import io.github.saltboard.data.model.ActivitySummary
 import io.github.saltboard.data.model.ActivityType
 import io.github.saltboard.data.model.FitFileResult
 import io.github.saltboard.testing.FakeActivityExtras
+import io.github.saltboard.testing.FakeOutings
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
@@ -66,6 +67,7 @@ class ActivityDetailFitAndReturnTest {
     private fun TestScope.viewModel(repo: DetailRepository) = ActivityDetailViewModel(
         7L,
         repo,
+        FakeOutings(),
         ActivityRunsStore(repo, dir, SessionFence(), dispatcher, dispatcher),
     )
 
@@ -103,7 +105,7 @@ class ActivityDetailFitAndReturnTest {
             activityTypeDTO = ActivityType(typeKey = "lap_swimming"),
             summaryDTO = ActivitySummary(distance = 274.32, duration = 360.0),
         )
-        return ActivityDetailViewModel(7L, repo, extras)
+        return ActivityDetailViewModel(7L, repo, FakeOutings(), extras)
     }
 
     private fun yardPool(): ActivityRuns = FitRuns.fromFit(
@@ -239,6 +241,7 @@ class ActivityDetailFitAndReturnTest {
         val vm = ActivityDetailViewModel(
             7L,
             repo,
+            FakeOutings(),
             ActivityRunsStore(repo, dir, SessionFence(), dispatcher, dispatcher),
             unitSystem = units,
         )
@@ -267,7 +270,7 @@ class ActivityDetailFitAndReturnTest {
     @Test
     fun surfModeFollowsTheSetting() = runTest(dispatcher) {
         val setting = MutableStateFlow(false)
-        val vm = ActivityDetailViewModel(7L, DetailRepository(), surfMode = setting)
+        val vm = ActivityDetailViewModel(7L, DetailRepository(), FakeOutings(), surfMode = setting)
         val seen = mutableListOf<Boolean>()
         val job = launch { vm.surfMode.collect { seen += it } }
         setting.value = true
@@ -281,7 +284,7 @@ class ActivityDetailFitAndReturnTest {
         val repo = DetailRepository()
         val runs = ActivityRuns(activeSeconds = 600.0)
         val extras = FakeActivityExtras { FitFileResult.Loaded(runs) }
-        val vm = ActivityDetailViewModel(7L, repo, extras)
+        val vm = ActivityDetailViewModel(7L, repo, FakeOutings(), extras)
         val data = vm.awaitFit { it == FitExtrasState.Loaded }
         assertEquals(runs, data.runs)
         assertEquals(listOf(7L to false), extras.loads)

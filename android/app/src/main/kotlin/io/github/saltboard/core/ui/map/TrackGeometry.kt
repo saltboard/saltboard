@@ -4,6 +4,7 @@
 package io.github.saltboard.core.ui.map
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Color
 import io.github.saltboard.data.model.GeoPoint
 import kotlin.math.max
 
@@ -85,6 +86,23 @@ data class TrackRun(
 }
 
 /**
+ * The track of one of several joined sessions: the part at [index] (from 0), which gives its
+ * number and line style ([PartLines]), with its valid [points] and its [color]. A part without GPS
+ * has no points.
+ */
+data class TrackPart(val index: Int, val points: List<Pair<Double, Double>>, val color: Color) {
+    val hasLine: Boolean get() = points.size >= 2
+}
+
+/** What a map frames and draws: [track], or with [parts] only the bounds of them together. */
+internal fun geometryOf(track: List<GeoPoint>, parts: List<TrackPart>): TrackGeometry =
+    if (parts.isEmpty()) {
+        TrackGeometry.of(track)
+    } else {
+        TrackGeometry(emptyList(), TrackGeometry.boundsOf(parts.flatMap { it.points }))
+    }
+
+/**
  * What the camera fits: the [selected] run or lap when it has GPS points, however few (a single
  * fix is widened to [TrackGeometry.MIN_SPAN_DEGREES]), otherwise the whole track ([geometry]), as
  * for the whole activity; null when there is nothing to fit.
@@ -133,14 +151,15 @@ internal data class TrackSpec(
     val casingArgb: Int,
     val fallbackArgb: Int,
     val paddingPx: IntArray,
+    val parts: List<TrackPart> = emptyList(),
 ) {
     override fun equals(other: Any?): Boolean = other is TrackSpec &&
         geometry == other.geometry && runs == other.runs && runsAreLaps == other.runsAreLaps &&
         runArgb == other.runArgb && accentArgb == other.accentArgb &&
         transitArgb == other.transitArgb && dark == other.dark && lineArgb == other.lineArgb &&
         casingArgb == other.casingArgb && fallbackArgb == other.fallbackArgb &&
-        paddingPx.contentEquals(other.paddingPx)
+        parts == other.parts && paddingPx.contentEquals(other.paddingPx)
 
     override fun hashCode(): Int =
-        listOf(geometry, runs, runsAreLaps, runArgb, accentArgb, transitArgb, dark, lineArgb, casingArgb, fallbackArgb, paddingPx.contentHashCode()).hashCode()
+        listOf(geometry, runs, runsAreLaps, runArgb, accentArgb, transitArgb, dark, lineArgb, casingArgb, fallbackArgb, paddingPx.contentHashCode(), parts).hashCode()
 }

@@ -10,6 +10,7 @@ import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.DailySleep
 import io.github.saltboard.data.model.DailySummaryV2
+import io.github.saltboard.data.model.Outings
 import io.github.saltboard.data.repository.Part
 import java.time.Instant
 import java.time.LocalDate
@@ -85,11 +86,17 @@ object TodayModelBuilder {
      * [loadingTiles] says; sleep = sleep, context; heart rate = heart rate, summary; Body Battery
      * change & stress = summary, Body Battery; blood oxygen = summary; activities = its own part;
      * weight = its own part and, without a weigh-in in it, the backwards search ([weight]). The
-     * insight lines read the same parts as their cards.
+     * insight lines read the same parts as their cards. [joins] make one row of joined sessions and
+     * change nothing else.
      *
      * @param nowMillis the time now: no measurement is dated later.
      */
-    fun build(parts: TodayParts, zone: ZoneId, nowMillis: Long = Long.MAX_VALUE): TodayModel {
+    fun build(
+        parts: TodayParts,
+        zone: ZoneId,
+        joins: Outings = Outings(),
+        nowMillis: Long = Long.MAX_VALUE,
+    ): TodayModel {
         val date = parts.date
         val summaryPart = parts.summary
         val summary = summaryPart?.valueOrNull
@@ -268,11 +275,7 @@ object TodayModelBuilder {
             is Part.Loaded -> if (activityItems.isEmpty()) {
                 Section.Hidden
             } else {
-                Section.Shown(
-                    activityItems.sortedByDescending {
-                        it.beginTimestamp ?: Long.MIN_VALUE
-                    }.map { activityRow(it) },
-                )
+                Section.Shown(activityRows(activityItems, joins))
             }
         }
 
@@ -399,20 +402,6 @@ object TodayModelBuilder {
         millis?.let { Instant.ofEpochMilli(it).atOffset(ZoneOffset.UTC).toLocalTime() }
 
     private const val TONIGHT_FROM_HOUR = 18
-
-    /** One activities row (shared by the day's list and the "Latest activity" fallback). */
-    fun activityRow(item: ActivityListItem) = ActivityRowModel(
-        id = item.activityId,
-        name = item.activityName?.takeIf { n -> n.isNotBlank() },
-        typeKey = item.typeKey,
-        group = ActivityGroup.fromTypeKey(item.typeKey),
-        start = item.startLocalDateTime,
-        durationSeconds = item.duration,
-        distanceMeters = item.distance?.takeIf { d -> d > 0.0 },
-        averageHr = item.averageHR?.toInt()?.positiveOrNull(),
-        averageSpeedMps = item.averageSpeed,
-        maxSpeedMps = item.maxSpeed,
-    )
 
     /** health.md bands: 0–25 rest, 26–50 low, 51–75 medium, 76–100 high. */
     fun stressBand(level: Int): StressBand = when {

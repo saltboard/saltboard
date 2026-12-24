@@ -11,6 +11,8 @@ import io.github.saltboard.data.model.ActivitySummary
 import io.github.saltboard.data.model.ActivityType
 import io.github.saltboard.data.model.GeoPoint
 import io.github.saltboard.data.model.GeoPolyline
+import io.github.saltboard.data.repository.JoinedSession
+import io.github.saltboard.data.repository.SessionLoad
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import kotlin.math.sin

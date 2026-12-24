@@ -6,6 +6,7 @@ package io.github.saltboard.feature.activities
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.saltboard.core.metric.ActivityGroup
+import io.github.saltboard.core.metric.sessionRows
 import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.core.time.SystemAppClock
 import io.github.saltboard.data.activities.ActivityIndex
@@ -16,17 +17,28 @@ import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.repository.Fetched
 import io.github.saltboard.data.repository.GarminLimits
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.OutingRepository
+import io.github.saltboard.data.repository.SessionEdits
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class ActivitiesUiState(
-    /** Rows shown: the loaded activities that match [filter]. */
+    /** The loaded activities that match [filter], as Garmin has them. */
     val items: List<ActivityListItem> = emptyList(),
+    /** [items] as rows by month, joined sessions as one; a moment behind them. */
+    val sections: List<MonthSection> = emptyList(),
     val isLoading: Boolean = true,
     val isRefreshing: Boolean = false,
     val isLoadingMore: Boolean = false,
@@ -90,6 +102,10 @@ object ActivityFilterMemory {
  * is checked again after 5 minutes, yesterday's after 30 minutes until noon, and a list of settled
  * days never.
  *
+ * Joined sessions are one row, and sessions with a short break are offered to be joined
+ * ([sessionRows]); the rows are built from the loaded activities on [compute], follow [outings],
+ * and change neither the paging nor the counts.
+ *
  * @param initialFilter the filter of a list pushed from Week/Month; null for the Activities tab, which starts
  *   with (and remembers) the last filter of the session.
  * @param storeFilter stores the tab's filter for the next launch; called for the tab only,
@@ -98,11 +114,17 @@ object ActivityFilterMemory {
 class ActivitiesViewModel(
     private val repository: GarminRepository,
     private val indexStore: ActivityIndexStore,
+    private val outings: OutingRepository,
     initialFilter: ActivityFilter? = null,
     private val storeFilter: suspend (ActivityFilter) -> Unit = {},
     /** Today's date and now (a fake clock in tests). */
     private val clock: AppClock = SystemAppClock,
+    /** Where the rows are built (the test dispatcher in tests). */
+    private val compute: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
+    /** Joining, keeping separate and undoing, with the message about it. */
+    val sessionEdits = SessionEdits(outings, viewModelScope)
+
     private val remembers = initialFilter == null
     private val _state = MutableStateFlow(
         ActivitiesUiState(
@@ -143,12 +165,32 @@ class ActivitiesViewModel(
                 _state.update { it.copy(facets = facetsOf(index, it.filter)) }
             }
         }
+        viewModelScope.launch { followRows() }
         viewModelScope.launch {
             // The cached index first, so a type filter can narrow the very first request.
             indexStore.load()
             loadFirstPage(refresh = false)
             syncIndex(refresh = false)
         }
+    }
+
+    /** What the rows are made of. */
+    private data class RowInput(
+        val items: List<ActivityListItem>,
+        val known: List<ActivityListItem>,
+        val complete: Boolean,
+    )
+
+    /** Builds the rows again when the loaded activities, the filter or the joins change. */
+    private suspend fun followRows() {
+        val inputs = _state.map { RowInput(it.items, raw, it.endReached) }.distinctUntilChanged()
+        combine(inputs, outings.outings) { input, joins -> input to joins }
+            .collectLatest { (input, joins) ->
+                val sections = withContext(compute) {
+                    groupByMonth(sessionRows(input.items, input.known, joins, input.complete))
+                }
+                _state.update { it.copy(sections = sections) }
+            }
     }
 
     /** Pull-to-refresh: the list and the index, bypassing the cache. */

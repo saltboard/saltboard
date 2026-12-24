@@ -41,6 +41,7 @@ class TodayUpperCardsFitTest(language: String) : TodayFitTest(language) {
                 val insight = Insight(InsightRule.R8)
                 ActivityCard(listOf(surf, swim, surf), actions, insight = insight)
             },
+            "joined" to { ActivityCard(listOf(surf.copy(parts = 3), swim), actions) },
             "latest" to { ActivityCard(listOf(swim), actions, latest = true) },
             "steps" to { StepsCard(StepsModel(8_000, 10_000, 6_000.0), onOpen = {}) },
         ),

@@ -56,6 +56,30 @@ class QaSetsTest {
         assertEquals("set2_today_typical-day_loaded_ar_fs100_411x914_dark.png", names.last())
     }
 
+    /** The number of joined sessions is an app setting: only the set tells the images apart. */
+    @Test
+    fun eachSetJoinsItsOwnNumberOfSessions() {
+        val requests = parse(
+            """[{"screen":"activities"},
+                {"screen":"activities","app_settings":"share_parts=2"},
+                {"screen":"today","app_settings":"share_parts=3"},
+                {"screen":"joined-session","app_settings":"share_parts=3","scroll_to":"end"}]""",
+            mapOf("languages" to "en", "data_set" to "three-wakesurf-sessions"),
+        )
+        val cases = requests.map { it.cases().single() }
+        assertEquals(listOf(null, 2, 3, 3), cases.map { it.share?.parts })
+        val rest = "three-wakesurf-sessions_loaded_en_fs100_411x914_light"
+        assertEquals(
+            listOf(
+                "set1_activities_$rest.png",
+                "set2_activities_$rest.png",
+                "set3_today_$rest.png",
+                "set4_joined-session_${rest}_at-end.png",
+            ),
+            cases.map { it.fileName },
+        )
+    }
+
     @Test
     fun aSingleSetHasTheNamesOfARunWithoutSets() {
         val request = parse("""[{"screen":"week","languages":"en"}]""").single()

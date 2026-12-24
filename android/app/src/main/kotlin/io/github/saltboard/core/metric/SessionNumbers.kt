@@ -3,6 +3,11 @@
 
 package io.github.saltboard.core.metric
 
+import io.github.saltboard.data.model.Activity
+import io.github.saltboard.data.model.ActivityListItem
+import io.github.saltboard.data.model.ActivityRuns
+import io.github.saltboard.data.model.ActivitySummary
+
 /**
  * The numbers of one session, or of an outing's sessions together ([outingTotals]). Units: seconds,
  * meters, m/s, bpm, kcal. Null means Garmin gave no value, which is not the same as zero.
@@ -20,9 +25,49 @@ data class SessionNumbers(
     /** Waves (runs) in the FIT file; 0 when it holds none, null without a file. */
     val waves: Int? = null,
     val longestWaveMeters: Double? = null,
+    /** How long the longest wave took. */
+    val longestWaveSeconds: Double? = null,
     /** Time on the wave: the active seconds of the FIT file. */
     val activeSeconds: Double? = null,
 )
+
+/**
+ * The numbers of [activity]; [fit] adds the waves. Never an elevation the watch recorded wrongly
+ * ([ActivitySummary.elevationUnreliable]).
+ */
+fun sessionNumbers(activity: Activity, fit: ActivityRuns?): SessionNumbers {
+    val s = activity.summaryDTO ?: ActivitySummary()
+    val waves = fit?.runs?.size
+    // With waves the speed is the best one on a wave, not of the boat ride between them.
+    val waveSpeed = fit?.maxSpeed?.takeIf { it > 0.0 && (waves ?: 0) > 0 }
+    return SessionNumbers(
+        durationSeconds = s.duration,
+        distanceMeters = s.distance,
+        averageSpeedMps = s.averageMovingSpeed?.takeIf { it > 0.0 }
+            ?: s.averageSpeed?.takeIf { it > 0.0 },
+        maxSpeedMps = waveSpeed ?: s.maxSpeed,
+        averageHr = s.averageHR,
+        maxHr = s.maxHR,
+        elevationGainMeters = s.elevationGain?.takeIf { !s.elevationUnreliable },
+        calories = s.calories,
+        waves = waves,
+        longestWaveMeters = fit?.longest?.distanceMeters,
+        longestWaveSeconds = fit?.longest?.durationSeconds,
+        activeSeconds = fit?.activeSeconds,
+    )
+}
+
+/** The numbers a list knows of an activity: no waves, and the speed of the whole recording. */
+val ActivityListItem.numbers: SessionNumbers
+    get() = SessionNumbers(
+        durationSeconds = duration,
+        distanceMeters = distance,
+        averageSpeedMps = averageSpeed?.takeIf { it > 0.0 },
+        maxSpeedMps = maxSpeed,
+        averageHr = averageHR,
+        maxHr = maxHR,
+        calories = calories,
+    )
 
 /**
  * The totals of an outing recorded as [parts]. A sum exists only when every part has the value, so
@@ -32,8 +77,9 @@ data class SessionNumbers(
  * a part without any holds only the ride in the boat.
  */
 fun outingTotals(parts: List<SessionNumbers>): SessionNumbers {
-    val waves = parts.sumOrNull { it.waves?.toDouble() }?.toInt()
-    val riding = if ((waves ?: 0) > 0) parts.filter { (it.waves ?: 0) > 0 } else parts
+    val waves = waveTotal(parts)
+    val riding = parts.filter { rides(it, waves) }
+    val longest = parts.maxByOrNull { it.longestWaveMeters ?: 0.0 }
     return SessionNumbers(
         durationSeconds = parts.sumOrNull { it.durationSeconds },
         distanceMeters = parts.sumOrNull { it.distanceMeters },
@@ -44,10 +90,33 @@ fun outingTotals(parts: List<SessionNumbers>): SessionNumbers {
         elevationGainMeters = parts.sumOrNull { it.elevationGainMeters },
         calories = parts.sumOrNull { it.calories },
         waves = waves,
-        longestWaveMeters = parts.mapNotNull { it.longestWaveMeters }.maxOrNull(),
+        longestWaveMeters = longest?.longestWaveMeters,
+        longestWaveSeconds = longest?.takeIf { it.longestWaveMeters != null }?.longestWaveSeconds,
         activeSeconds = riding.sumOrNull { it.activeSeconds },
     )
 }
+
+/** The parts (by index) that the best values of [outingTotals] come from; null without a value. */
+data class OutingBests(val maxSpeed: Int?, val maxHr: Int?, val longestWave: Int?)
+
+/** Where the maxima of [outingTotals] come from; the first of several parts with the same value. */
+fun outingBests(parts: List<SessionNumbers>): OutingBests {
+    val waves = waveTotal(parts)
+    fun best(value: (SessionNumbers) -> Double?): Int? =
+        parts.indices.filter { value(parts[it]) != null }.maxByOrNull { value(parts[it]) ?: 0.0 }
+    return OutingBests(
+        maxSpeed = best { part -> part.maxSpeedMps.takeIf { rides(part, waves) } },
+        maxHr = best { it.maxHr },
+        longestWave = best { it.longestWaveMeters },
+    )
+}
+
+private fun waveTotal(parts: List<SessionNumbers>): Int? =
+    parts.sumOrNull { it.waves?.toDouble() }?.toInt()
+
+/** Whether [part] counts for the speed of an outing with [waves]: with waves, only one with some. */
+private fun rides(part: SessionNumbers, waves: Int?): Boolean =
+    (waves ?: 0) == 0 || (part.waves ?: 0) > 0
 
 /** The sum of [value] over every element; null when one has none, or without elements. */
 private fun List<SessionNumbers>.sumOrNull(value: (SessionNumbers) -> Double?): Double? {

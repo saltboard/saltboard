@@ -4,14 +4,12 @@
 package io.github.saltboard.feature.today
 
 import androidx.compose.runtime.Immutable
-import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.ClockWindow
 import io.github.saltboard.core.metric.WeighInAge
 import io.github.saltboard.core.ui.chart.DayPoint
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.repository.LatestWeighIn
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.time.LocalTime
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -195,20 +193,6 @@ data class HeartRateModel(
     val min: Int?,
     val max: Int?,
     val resting: Int?,
-)
-
-@Immutable
-data class ActivityRowModel(
-    val id: Long,
-    val name: String?,
-    val typeKey: String,
-    val group: ActivityGroup,
-    val start: LocalDateTime?,
-    val durationSeconds: Double?,
-    val distanceMeters: Double?,
-    val averageHr: Int?,
-    val averageSpeedMps: Double? = null,
-    val maxSpeedMps: Double? = null,
 )
 
 internal fun LocalTime.minuteOnly(): LocalTime = withSecond(0).withNano(0)

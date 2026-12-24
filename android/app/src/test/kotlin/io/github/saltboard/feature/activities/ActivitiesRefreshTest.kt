@@ -12,6 +12,7 @@ import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.SyncStatus
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
+import io.github.saltboard.testing.FakeOutings
 import java.io.File
 import java.nio.file.Files
 import java.time.LocalDate
@@ -80,8 +81,10 @@ class ActivitiesRefreshTest {
         ActivitiesViewModel(
             repo,
             ActivityIndexStore(repo, File(dir, "index.json"), SessionFence(), dispatcher),
+            FakeOutings(),
             initialFilter = filter,
             clock = FakeClock({ today }, { now }),
+            compute = dispatcher,
         )
 
     @Test

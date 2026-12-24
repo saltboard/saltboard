@@ -19,23 +19,11 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import io.github.saltboard.core.metric.DetailMetric
-import io.github.saltboard.core.ui.AppLocale
-import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.core.ui.components.LingeringStretchFactory
-import io.github.saltboard.qa.QaAppSettings
-import io.github.saltboard.qa.QaContainer
-import io.github.saltboard.qa.QaDataSet
-import io.github.saltboard.qa.QaState
-import io.github.saltboard.qa.SyntheticAccount
-import io.github.saltboard.qa.SyntheticGarminRepository
+import io.github.saltboard.qa.SyntheticApp
 import io.github.saltboard.testing.settle
 import io.github.saltboard.testing.settleUntil
 import io.github.saltboard.testing.showsLoading
-import java.nio.file.Files
-import java.time.LocalDateTime
-import java.time.ZoneId
-import java.util.Locale
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -72,21 +60,11 @@ class SwipeScreensScrollLockTest {
 
     /** Opens the app on [tab], with [metric]'s detail pushed on it when given. */
     private fun open(tab: TopLevelDestination, metric: DetailMetric? = null) {
-        val account =
-            SyntheticAccount(QaDataSet.TypicalDay, LocalDateTime.now(), ZoneId.systemDefault())
-        val container = QaContainer(
-            compose.activity,
-            SyntheticGarminRepository(account, QaState.Loaded),
-            Locale.US,
-            signedIn = true,
-            dir = Files.createTempDirectory("wiggle-prefs").toFile(),
-        )
-        runBlocking { container.applySettings(QaAppSettings.parse(""), tab.name) }
-        AppLocale.load(container.appLanguage)
-        FormatSymbols.load(compose.activity.resources)
+        val app = SyntheticApp(compose.activity)
+        app.applySettings(tab.name)
         compose.mainClock.autoAdvance = false
         val route = metric?.let {
-            MetricDetailRoute(it.name, "${account.today}", it.defaultRange.name)
+            MetricDetailRoute(it.name, "${app.account.today}", it.defaultRange.name)
         }
         compose.setContent {
             val platform = checkNotNull(LocalOverscrollFactory.current)
@@ -94,7 +72,7 @@ class SwipeScreensScrollLockTest {
                 LocalOverscrollFactory provides LingeringStretchFactory(platform),
                 LocalHapticFeedback provides haptics,
             ) {
-                SaltboardRoot(container, launchRoute = route)
+                SaltboardRoot(app.container, launchRoute = route)
             }
         }
         settleOnCards(LOAD_STEPS)

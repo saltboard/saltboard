@@ -73,6 +73,8 @@ import io.github.saltboard.core.ui.map.TrackMap
 import io.github.saltboard.core.ui.map.TrackMapDefaults
 import io.github.saltboard.core.ui.messageRes
 import io.github.saltboard.core.ui.openActivityInGarminConnect
+import io.github.saltboard.core.ui.session.SessionNotices
+import io.github.saltboard.core.ui.session.SessionOffer
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.di.saltboardViewModel
@@ -85,12 +87,18 @@ import kotlinx.coroutines.launch
  * again ([AutoRefreshEffect]).
  */
 @Composable
-fun ActivityDetailScreen(activityId: Long, onBack: () -> Unit, onShare: (() -> Unit)? = null) {
+fun ActivityDetailScreen(
+    activityId: Long,
+    onBack: () -> Unit,
+    onOpenJoined: (Long) -> Unit,
+    onShare: (() -> Unit)? = null,
+) {
     val context = LocalContext.current
     val viewModel = saltboardViewModel(key = "activity-$activityId") {
         ActivityDetailViewModel(
             activityId,
             it.repository,
+            it.outings,
             it.activityRuns,
             clock = it.clock,
             unitSystem = it.preferences.unitSystem,
@@ -102,8 +110,20 @@ fun ActivityDetailScreen(activityId: Long, onBack: () -> Unit, onShare: (() -> U
     val surfMode by viewModel.surfMode.collectAsStateWithLifecycle()
     // Back on screen: retry what failed and reload a live (today's) activity once it is stale.
     AutoRefreshEffect(onRefreshIfStale = viewModel::refreshIfStale)
+    val snackbar = remember { SnackbarHostState() }
+    val sessions by viewModel.sessions.collectAsStateWithLifecycle()
+    val edits = viewModel.sessionEdits
+    val notice by edits.notice.collectAsStateWithLifecycle()
+    SessionNotices(notice, snackbar, edits::undo, edits::noticeShown, onOpenJoined)
     ActivityDetailScreenContent(
         state = state,
+        snackbar = snackbar,
+        joining = DetailJoining(
+            sessions,
+            onJoin = { edits.join(sessions.offer) },
+            onKeepApart = { edits.keepApart(sessions.offer) },
+            onJoinWith = { edits.join(sessions.joined + activityId + it) },
+        ),
         revalidating = revalidating,
         surfMode = surfMode,
         onBack = onBack,
@@ -121,6 +141,7 @@ fun ActivityDetailScreen(activityId: Long, onBack: () -> Unit, onShare: (() -> U
  * track, or a type banner without GPS; per-type stats grid; HR and speed charts; full-screen map on
  * tap. [revalidating] = an automatic refresh runs behind the content; [surfMode] keeps the tropical
  * scene wherever the activity was (docs/ux-art.md §4); "Surf art" comes from [LocalSurfArt].
+ * [joining] offers to join the activity with other sessions of its day.
  */
 @Composable
 fun ActivityDetailScreenContent(
@@ -133,11 +154,12 @@ fun ActivityDetailScreenContent(
     onRefresh: () -> Unit,
     onRetryDetails: () -> Unit,
     onRetryFit: () -> Unit,
+    snackbar: SnackbarHostState = remember { SnackbarHostState() },
+    joining: DetailJoining = DetailJoining(),
 ) {
     // "Surf art" (docs/ux-art.md §4): playful comparisons on or off; the numbers always stay.
     val surfArt = LocalSurfArt.current
     val data = state.data
-    val snackbar = remember { SnackbarHostState() }
     val errorText = state.error?.let { stringResource(it.messageRes()) }
     val retry = stringResource(R.string.action_retry)
     LaunchedEffect(state.error) {
@@ -210,6 +232,7 @@ fun ActivityDetailScreenContent(
                     onShare = onShare,
                     surfArt = surfArt,
                     surfMode = surfMode,
+                    joining = joining,
                 )
             }
         }
@@ -238,6 +261,7 @@ private fun DetailContent(
     onShare: (() -> Unit)?,
     surfArt: Boolean,
     surfMode: Boolean,
+    joining: DetailJoining,
 ) {
     val density = LocalDensity.current
     val scroll = rememberScrollState()
@@ -408,6 +432,15 @@ private fun DetailContent(
                         DetailHeader(ui, title, activityColor, motif)
                     }
                     Notes(ui)
+                    if (joining.sessions.offer.isNotEmpty()) {
+                        SessionOffer(
+                            typeKey = ui.typeKey,
+                            count = joining.sessions.offer.size,
+                            breakSeconds = joining.sessions.breakSeconds,
+                            onJoin = joining.onJoin,
+                            onKeepApart = joining.onKeepApart,
+                        )
+                    }
                     // In the sport's own noun: "No GPS for this lap" on a walk, not "run".
                     if (runScope != null && !runScope.hasGps && ui.hasTrack) {
                         NoteRow(stringResource(scopeNoun.noGps))
@@ -488,6 +521,7 @@ private fun DetailContent(
             onOpenMap = if (ui.hasTrack) ({ fullScreenMap = true }) else null,
             onOpenInConnect = onOpenInConnect,
             onShare = onShare,
+            joining = joining,
         )
         // Automatic refresh behind the content: the wavy bar under the top bar, never a spinner
         // over it.

@@ -68,6 +68,7 @@ fun SaltboardTheme(
     CompositionLocalProvider(
         LocalSaltboardColors provides extended,
         LocalSaltboardTopicColors provides topics,
+        LocalPartColors provides if (darkTheme) PartColors.Dark else PartColors.Light,
         LocalSaltboardLook provides look,
         LocalSaltboardCorners provides cornerSource,
     ) {
@@ -89,6 +90,10 @@ object SaltboardTheme {
     /** Shortcut: `SaltboardTheme.topics.of(Topic.Heart)` and the neutral card's colors. */
     val topics: SaltboardTopicColors
         @Composable get() = LocalSaltboardTopicColors.current
+
+    /** Shortcut: `SaltboardTheme.parts.of(0)`, the colours of the parts of joined sessions. */
+    val parts: PartColors
+        @Composable get() = LocalPartColors.current
 
     /** Shortcut: `SaltboardTheme.corners.capsule`, the one source of rounded shapes. */
     val corners: SaltboardCorners

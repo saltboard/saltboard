@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Polish (pl). Translated with AI (rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <plurals name="sessions_offer_apart">
+        <item quantity="one">%1$s: %2$s sesja, przerwa %3$s</item>
+        <item quantity="few">%1$s: %2$s sesje, przerwa %3$s</item>
+        <item quantity="many">%1$s: %2$s sesji, przerwa %3$s</item>
+        <item quantity="other">%1$s: %2$s sesji, przerwa %3$s</item>
+    </plurals>
+    <plurals name="sessions_offer_in_a_row">
+        <item quantity="one">%1$s: %2$s sesja z rzędu</item>
+        <item quantity="few">%1$s: %2$s sesje z rzędu</item>
+        <item quantity="many">%1$s: %2$s sesji z rzędu</item>
+        <item quantity="other">%1$s: %2$s sesji z rzędu</item>
+    </plurals>
+    <string name="sessions_join">Połącz</string>
+    <string name="sessions_keep_apart">Zostaw osobno</string>
+    <string name="sessions_join_with">Połącz z…</string>
+    <plurals name="sessions_joined_only_here">
+        <item quantity="one">Połączono %1$s sesję, tylko w Saltboard</item>
+        <item quantity="few">Połączono %1$s sesje, tylko w Saltboard</item>
+        <item quantity="many">Połączono %1$s sesji, tylko w Saltboard</item>
+        <item quantity="other">Połączono %1$s sesji, tylko w Saltboard</item>
+    </plurals>
+    <string name="sessions_kept_apart">Sesje zostają osobno</string>
+    <string name="sessions_not_stored">Nie udało się zapisać tego w telefonie</string>
+    <string name="joined_whole">Całość</string>
+    <string name="joined_part">Część %1$s</string>
+    <string name="joined_in_part">w części %1$s</string>
+    <string name="joined_whole_value">Całość: %1$s</string>
+    <string name="joined_part_value">Część %1$s: %2$s</string>
+    <string name="joined_recorded">Czas nagrania</string>
+    <string name="joined_fastest_wave">Najszybsza fala</string>
+    <string name="joined_longest_wave">Najdłuższa fala</string>
+    <string name="joined_longest_wave_time">Czas najdłuższej fali</string>
+    <string name="joined_start">Początek</string>
+    <string name="joined_break">Przerwa</string>
+    <string name="joined_start_to_finish">Od początku do końca</string>
+    <plurals name="joined_map_description">
+        <item quantity="one">Mapa ze śladem %1$s części</item>
+        <item quantity="few">Mapa ze śladami %1$s części</item>
+        <item quantity="many">Mapa ze śladami %1$s części</item>
+        <item quantity="other">Mapa ze śladami %1$s części</item>
+    </plurals>
+    <string name="joined_map_part">Mapa ze śladem części %1$s</string>
+    <string name="joined_part_no_gps">Brak GPS w części %1$s</string>
+    <plurals name="joined_hr_description">
+        <item quantity="one">Tętno w %1$s części według godziny: średnio %2$s, najwyżej %3$s uderzeń na minutę</item>
+        <item quantity="few">Tętno w %1$s częściach według godziny, z luką na każdą przerwę: średnio %2$s, najwyżej %3$s uderzeń na minutę</item>
+        <item quantity="many">Tętno w %1$s częściach według godziny, z luką na każdą przerwę: średnio %2$s, najwyżej %3$s uderzeń na minutę</item>
+        <item quantity="other">Tętno w %1$s częściach według godziny, z luką na każdą przerwę: średnio %2$s, najwyżej %3$s uderzeń na minutę</item>
+    </plurals>
+    <string name="joined_part_missing">Części %1$s nie ma jeszcze w całości w telefonie. Brakujące dane pojawią się po jej wczytaniu.</string>
+    <string name="joined_part_details">Szczegóły części %1$s</string>
+    <string name="joined_no_value">brak wartości</string>
+    <string name="joined_more">Więcej opcji</string>
+</resources>

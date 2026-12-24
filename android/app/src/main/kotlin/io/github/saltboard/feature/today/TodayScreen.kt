@@ -57,6 +57,7 @@ import io.github.saltboard.core.ui.components.showBar
 import io.github.saltboard.core.ui.rememberPageListState
 import io.github.saltboard.core.ui.rememberPagedScrollMemory
 import io.github.saltboard.core.ui.rememberSourceStatus
+import io.github.saltboard.core.ui.session.SessionNotices
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
 import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
@@ -85,6 +86,7 @@ private const val VISIBLE_REFRESH_MILLIS = 10 * 60_000L
 @Composable
 fun TodayScreen(
     onOpenActivity: (Long) -> Unit,
+    onOpenJoined: (Long) -> Unit,
     onShareActivity: (Long) -> Unit,
     onOpenDayActivities: (LocalDate) -> Unit,
     onOpenSettings: () -> Unit,
@@ -97,6 +99,7 @@ fun TodayScreen(
     val viewModel = saltboardViewModel(key = initialDate?.let { "day-$it" }) {
         TodayViewModel(
             it.repository,
+            it.outings,
             initialDate = initialDate,
             clock = it.clock,
             prefetcher = it.prefetcher,
@@ -113,6 +116,9 @@ fun TodayScreen(
     // Prefetch the neighbouring days only while this screen is visible.
     VisibilityEffect(onVisible = viewModel::onVisible, onHidden = viewModel::onHidden)
     val snackbar = remember { SnackbarHostState() }
+    val edits = viewModel.sessionEdits
+    val notice by edits.notice.collectAsStateWithLifecycle()
+    SessionNotices(notice, snackbar, edits::undo, edits::noticeShown, onOpenJoined)
     val unreachable = state.dayState(LocalAppClock.current.localTime()).isUnreachable
     RefreshMessages(
         error = state.content.error,
@@ -184,7 +190,9 @@ fun TodayScreen(
                         )
                     },
                     activity = ActivityActions(
-                        open = onOpenActivity,
+                        open = { id ->
+                            if (state.isJoined(id)) onOpenJoined(id) else onOpenActivity(id)
+                        },
                         share = onShareActivity,
                         openDay = { onOpenDayActivities(state.date) },
                     ),

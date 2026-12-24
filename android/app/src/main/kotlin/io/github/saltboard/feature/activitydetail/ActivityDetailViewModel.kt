@@ -13,12 +13,16 @@ import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivityDetails
+import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.ActivityRuns
 import io.github.saltboard.data.model.FitFileResult
 import io.github.saltboard.data.repository.ActivityExtrasRepository
 import io.github.saltboard.data.repository.Fetched
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.OutingRepository
 import io.github.saltboard.data.repository.Part
+import io.github.saltboard.data.repository.SessionEdits
+import io.github.saltboard.data.repository.cachedActivitiesOn
 import io.github.saltboard.data.repository.loadPart
 import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
@@ -29,6 +33,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -91,6 +96,7 @@ data class ActivityDetailData(
 class ActivityDetailViewModel(
     private val activityId: Long,
     private val repository: GarminRepository,
+    outings: OutingRepository,
     private val runsStore: ActivityExtrasRepository? = null,
     /** Now, for the age of what is shown (a fake clock in tests). */
     private val clock: AppClock = SystemAppClock,
@@ -113,6 +119,17 @@ class ActivityDetailViewModel(
      * spinner).
      */
     val revalidating: StateFlow<Boolean> = _revalidating.asStateFlow()
+
+    /** Joining the activity with others, with the message about it. */
+    val sessionEdits = SessionEdits(outings, viewModelScope)
+
+    /** The activities of that day, as far as they are on the phone. */
+    private val sameDay = MutableStateFlow<List<ActivityListItem>>(emptyList())
+
+    /** What the activity can be joined with; follows the joins, as every screen does. */
+    val sessions: StateFlow<DetailSessions> =
+        combine(sameDay, outings.outings) { day, joins -> detailSessions(activityId, day, joins) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DetailSessions())
 
     /**
      * The summary and the details of one load; active until both are published, so a details
@@ -412,12 +429,18 @@ class ActivityDetailViewModel(
         }
     }
 
-    /** Wakesurf sessions are separate activities: count that day's activities of the same type. */
+    /**
+     * That day's activities, for the sessions this one can be joined with: only from the phone, so
+     * nobody pays a request for an offer. Wakesurf sessions are also counted ("Session 2 of 3"),
+     * which asks for the day's list.
+     */
     private suspend fun loadSessions(data: ActivityDetailData, refresh: Boolean) {
-        if (data.ui.kind != DetailKind.Wakesurf) return
         val day = data.ui.start?.toLocalDate() ?: return
-        val sameDay = loadPart { repository.activitiesIn(DateRange.day(day), refresh) }
-        val list = sameDay.valueOrNull ?: return
+        sameDay.value = repository.cachedActivitiesOn(day)
+        if (data.ui.kind != DetailKind.Wakesurf) return
+        val list = loadPart { repository.activitiesIn(DateRange.day(day), refresh) }.valueOrNull
+            ?: return
+        sameDay.value = list
         val sessions = sessionsOnDay(list, activityId, data.activity.typeKey, day)
         _state.update { state -> state.copy(data = state.data?.copy(sessions = sessions)) }
     }

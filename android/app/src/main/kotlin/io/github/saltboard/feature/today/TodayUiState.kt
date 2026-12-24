@@ -63,6 +63,12 @@ data class TodayUiState(
     /** The fetch time behind "as of 14:05": only on today, the live day. */
     val shownUpdatedAtMillis: Long? get() = updatedAtMillis.takeIf { isToday }
 
+    /** Whether the row of the activity [id] stands for joined sessions, which have their own view. */
+    fun isJoined(id: Long): Boolean {
+        val rows = (content.data?.activities as? Section.Shown)?.value.orEmpty()
+        return (rows + listOfNotNull(latestActivity?.row)).any { it.id == id && it.parts > 1 }
+    }
+
     /**
      * The data state of the shown day at the wall-clock time [now] (docs/ux-empty-states.md section
      * 3): picks the hint card and the reason lines of missing values.

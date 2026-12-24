@@ -19,6 +19,7 @@ import io.github.saltboard.data.repository.PrefetchItem
 import io.github.saltboard.data.repository.ScreenRequests
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
+import io.github.saltboard.testing.FakeOutings
 import java.time.LocalDate
 import java.time.LocalTime
 import kotlinx.coroutines.CompletableDeferred
@@ -132,6 +133,7 @@ class TodayViewModelPerCardTest {
 
     private fun viewModel(repo: GarminRepository, initial: LocalDate = day) = TodayViewModel(
         repo,
+        FakeOutings(),
         initialDate = initial,
         clock = FakeClock({ today }),
         compute = dispatcher,

@@ -370,6 +370,20 @@ class TodayCardsTalkBackTest {
         assertEquals(listOf("open 1", "share 1", "day"), did)
     }
 
+    /** Joined sessions are one stop that says how many they are, and open and share as one. */
+    @Test
+    fun joinedSessionsAreReadAsOneRow() {
+        val joined = TodaySamples.activity("wakesurfing", ActivityGroup.WaterSports, id = 7)
+        val did = mutableListOf<String>()
+        val actions = ActivityActions({ did += "open $it" }, { did += "share $it" }, openDay = {})
+        val nodes = show { ActivityCard(listOf(joined.copy(parts = 2)), actions) }
+        val spoken = nodes.first().talkBackText()
+        assertTrue(spoken, spoken.startsWith("Wakesurf, 2 parts, 12:41"))
+        assertEquals(listOf("Share"), nodes.drop(1).map { it.talkBackText() })
+        nodes.forEach { it.click() }
+        assertEquals(listOf("open 7", "share 7"), did)
+    }
+
     /** An earlier weigh-in is dated, with the month spelled out for TalkBack (#107). */
     @Test
     fun theQuietRowsSayWhenTheirValueIsFrom() {
