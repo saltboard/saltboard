@@ -44,8 +44,8 @@ data class IndexedActivity(
  * pages are fetched until a known activity shows up ([ActivityIndexSync]).
  *
  * @property complete the whole history has been read once (the oldest page was reached).
- * @property readOn the day (`YYYY-MM-DD`) of the last refresh that ended without an error; null in an
- *   index written before this was kept.
+ * @property readOn the day (`YYYY-MM-DD`) on which Garmin gave the pages of the last refresh that
+ *   ended without an error; null in an index written before this was kept.
  */
 @Serializable
 data class ActivityIndex(

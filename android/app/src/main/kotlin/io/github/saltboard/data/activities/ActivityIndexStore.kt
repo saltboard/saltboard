@@ -10,6 +10,7 @@ import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.data.json.GarminJson
 import io.github.saltboard.data.repository.GarminRepository
 import java.io.File
+import java.time.Instant
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -61,17 +62,23 @@ class ActivityIndexStore(
             val start = loadLocked() ?: ActivityIndex()
             var latest = start
             try {
-                latest = ActivityIndexSync.sync(
-                    index = start,
-                    fetch = { offset ->
-                        repository.activities(offset, ActivityIndexSync.PAGE, refresh = refresh)
-                    },
-                    onProgress = { progress ->
-                        latest = progress
-                        if (fence.isCurrent(session)) _index.value = progress
-                    },
-                )
-                latest = latest.copy(readOn = clock.today().toString())
+                val synced = repository.withDataAge {
+                    ActivityIndexSync.sync(
+                        index = start,
+                        fetch = { offset ->
+                            repository.activities(offset, ActivityIndexSync.PAGE, refresh = refresh)
+                        },
+                        onProgress = { progress ->
+                            latest = progress
+                            if (fence.isCurrent(session)) _index.value = progress
+                        },
+                    )
+                }
+                // Without a connection the cache answers with a page of an earlier day.
+                val answered = synced.updatedAtMillis
+                    ?.let { Instant.ofEpochMilli(it).atZone(clock.zone).toLocalDate() }
+                    ?: clock.today()
+                latest = synced.value.copy(readOn = maxOf("$answered", start.readOn.orEmpty()))
                 if (fence.isCurrent(session)) _index.value = latest
             } finally {
                 // Keep the pages read so far, also when the screen was closed mid-build; never
