@@ -57,6 +57,7 @@ import io.github.saltboard.core.ui.components.SaltboardPullToRefreshBox
 import io.github.saltboard.core.ui.components.SaltboardRateLimitedHintCard
 import io.github.saltboard.core.ui.components.SaltboardRefreshBar
 import io.github.saltboard.core.ui.components.SaltboardRetryIcon
+import io.github.saltboard.core.ui.components.WeightRow
 import io.github.saltboard.core.ui.components.cardListPadding
 import io.github.saltboard.core.ui.components.cardSection
 import io.github.saltboard.core.ui.components.moving

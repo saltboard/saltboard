@@ -290,9 +290,10 @@ internal fun SleepNotSyncedCard(onOpenGarminConnect: () -> Unit) {
 internal fun NoSleepCard(isToday: Boolean, onOpen: (DetailMetric) -> Unit = {}) {
     val quiet = SaltboardTheme.topics.neutral.secondaryContent
     SaltboardCard(
-        modifier = Modifier.viewTrendClickable(MaterialTheme.shapes.large) {
-            onOpen(DetailMetric.Sleep)
-        },
+        modifier = Modifier.viewTrendClickable(
+            MaterialTheme.shapes.large,
+            onClick = { onOpen(DetailMetric.Sleep) },
+        ),
     ) {
         Row(
             Modifier
