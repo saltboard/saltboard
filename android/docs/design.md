@@ -168,8 +168,8 @@ share of stress and of calories on the neutral card; and what is drawn on the he
 
 | Token on the hero | For | Calm: light, dark | Vivid: light, dark |
 |---|---|---|---|
-| `heroBar` / `onHeroBar` | the bars of a week and the numbers in them | `#95521F` / `#FFFFFF`, `#F0A838` / `#301C00` | `#A05000` / `#FFFFFF`, `#7A3E00` / `#FFFFFF` |
-| `heroDay` / `onHeroDay` | the days at the goal of a month with their numbers, dots and legend; the filled part of the steps bar | `#402800` / `#F9D395`, `#F0A838` / `#301C00` | `#402800` / `#FFC048`, `#301C00` / `#F0A838` |
+| `heroBar` / `onHeroBar` | the bars of a week and the numbers in them | `#95521F` / `#FFFFFF`, `#E8AA59` / `#301C00` | `#A05000` / `#FFFFFF`, `#7A3E00` / `#FFFFFF` |
+| `heroDay` / `onHeroDay` | the days at the goal of a month with their numbers, dots and legend; the filled part of the steps bar | `#402800` / `#F9D395`, `#E8AA59` / `#301C00` | `#402800` / `#FFC048`, `#301C00` / `#F0A838` |
 | `heroTrackStrength` | how far the empty part of the steps bar (`topics.heroTrack`) goes from the card to its text | 0.24, 0.15 | 0.24, 0.24 |
 
 | Shade | Calm: light, dark | Vivid: light, dark |
@@ -190,6 +190,8 @@ Color-vision check (Machado 2009, full severity, ΔE76, a pair under 10 looks al
 two sport badges look alike** (the closest are 10.2 and 11.1 apart), because their lightness differs in steps; the pale cards
 under them still do. In **Vivid** some do, above all **sleep and energy** (0.5 apart for deutan in light, 3 in dark). So in
 both styles the badge shape and the name are required, not decoration, and no chart tells two topics apart by color alone.
+The badges of Calm are no quieter than this, because less saturated ones look alike again to a color-blind person and pale ones
+lose their shape on tiles and rows.
 The test lists every such pair per style; heart and energy, side by side in the vitals row, stay at least 52 apart (Vivid 61).
 
 **Data-series colors.** `SaltboardColors.seriesSteps` / `seriesIntensity` / `seriesBattery` are fixed identity colors for data, like
