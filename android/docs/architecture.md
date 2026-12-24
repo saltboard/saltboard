@@ -191,7 +191,7 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
 - **Time.** Today's date, now and the time zone come only from `core.time.AppClock`: `AppContainer.clock`
   (`SystemAppClock`, the one place that reads the system time) is handed to every class that needs it, and
   composables read `LocalAppClock`. Tests pass a `FakeClock` (`testing/`) and move it, for example past
-  midnight.
+  midnight; tests of the whole app with synthetic data and the QA renders stand still at one time of day (`QaClock`).
 - **Ranges.** `DateRange.chunked(max)` splits any range; limits live in `GarminLimits` (steps/stress 28 d,
   sleep summaries, Body Battery, hydration 31 d, dailysummaries v2 365 d, weight 365 d, HRV/maxmet and wellness
   activities 28 d). Activity sweeps (`activitiesIn`, the activity index) ask for 100 rows a page but only stop at

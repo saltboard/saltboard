@@ -85,12 +85,13 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
 ### Data sets
 
 All values are computed from the date and the seed, relative to the day of the run, so the screens always show recent
-data; the same day and seed always give the same numbers ([Seed and values](#seed-and-values)). Nothing comes from a real person: no names, no places, no real GPS tracks (the
+data; the same day and seed always give the same numbers ([Seed and values](#seed-and-values)). The app shows 15:42 of
+that day, whenever the job runs ([Time](#time)). Nothing comes from a real person: no names, no places, no real GPS tracks (the
 synthetic FIT files' tracks are made up), and activity ids are small made-up numbers.
 
 | Data set | What it shows |
 |---|---|
-| `typical-day` | Three years of everyday data; an activity every other day (run, walk, wakesurf, pool swim, strength, hike, indoor rowing), today's once the morning is over |
+| `typical-day` | Three years of everyday data; an activity every other day (run, walk, wakesurf, pool swim, strength, hike, indoor rowing), today's included |
 | `empty-account` | A signed-in account without any data |
 | `partly-loaded-period` | Typical data, but the sleep and HRV requests are not cached and never answer: those cards keep loading while the others show. With `offline` they fail with no connection, so those cards show their own "Couldn't load" while the others show the cached data |
 | `vo2max-older-than-60-days` | The last VO2max estimate is 75 days old |
@@ -125,11 +126,17 @@ basic entries with every status (2xx, 404, 429, 5xx, a network error, cache deci
 extended ones, the newest an activity details 404 with a short made-up body, which `network-log-entry` opens. The
 data set and state do not change these screens.
 
+### Time
+
+The screens show today's real date (UTC, the runner's time zone) at a fixed time, **15:42**: today has data for every card
+and its activity is over, and two renders of one day with the same settings show the same values, whatever the hour.
+The synthetic account, the app's own clock and the ages in the attribution line ("as of …") all follow it (`QaClock`).
+
 ### Seed and values
 
 **`seed`** varies the values of the chosen data set. Empty (or `0`) keeps the values the date gives. Any other number
 gives another made-up person, with base values inside the plausible ranges below, and other day-to-day values; the same
-number and inputs always render the same images. `random` is picked by the render workflow before the render, so every
+number and inputs render the same images on the same day. `random` is picked by the render workflow before the render, so every
 image of a run has the same seed; the run summary records it, and so does the media repository's subfolder `README.md`
 (its workflow picks the number itself). The data set's own trait stays (for example the raised resting heart rate of
 `resting-hr-insight`).
@@ -407,7 +414,8 @@ and runs with `-PqaScreenshots`. Gradle passes the settings from the `QA_SCREENS
    transparency before the activity starts;
 3. builds the app's own `AppContainer` with only what reaches outside the app replaced (`QaContainer`): Garmin by
    `SyntheticGarminRepository` over a `SyntheticAccount`, the key by an in-memory one, the settings by a DataStore of
-   their own with the chosen settings written under their real keys, the update checks by ones without network, the
+   their own with the chosen settings written under their real keys, the app's clock by one that stands still at 15:42
+   ([Time](#time)), the update checks by ones without network, the
    map by its stand-in (Known limits), the Share screen's remembered choices by the `share_*` ones;
 4. draws the whole app as `MainActivity` does (`SaltboardRoot`), on the screen's tab (the `last_tab` setting a cold
    start reads) with a detail screen pushed on top (`SaltboardApp`'s `launchRoute`); for `share-image`, only the app's `ShareCard` in
@@ -449,7 +457,8 @@ accepted on its own) and synthetic data for it (`SyntheticAccount`, a data set o
 - **Channel badge**: the screens show the DEV badge, as every build that is not a published APK does.
 - **One window**: the screenshot is what fits in the window; `scroll_to` shows the parts below it
   ([Scroll positions](#scroll-positions)).
-- **Today** is the day of the run, so dates and the parts of today depend on when the job runs (UTC).
+- **Today** is the day of the run (UTC), so the dates and the values of today change from day to day; the time is
+  always 15:42 ([Time](#time)), so an early morning or a late evening is not shown.
 - The update channel lives in a store of its own and is not an app setting here.
 - Haptics, scrolling feel, real TalkBack and performance stay manual checks on a phone.
 

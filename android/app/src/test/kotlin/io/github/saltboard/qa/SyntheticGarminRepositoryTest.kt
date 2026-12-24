@@ -14,6 +14,7 @@ import io.github.saltboard.data.repository.loadSession
 import io.github.saltboard.feature.joined.joinedUi
 import java.io.File
 import java.nio.file.Files
+import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -29,10 +30,10 @@ import org.junit.Test
 /** Each [QaState] answers, fails or holds the requests the way the screens expect. */
 class SyntheticGarminRepositoryTest {
     private val now = LocalDateTime.parse("2031-03-11T12:00:00")
-    private val nowMillis = 1_900_000_000_000L
+    private val nowMillis = Instant.parse("2031-03-11T12:00:00Z").toEpochMilli()
 
     private fun repository(state: QaState, set: QaDataSet = QaDataSet.TypicalDay) =
-        SyntheticGarminRepository(SyntheticAccount(set, now, ZoneId.of("UTC")), state) { nowMillis }
+        SyntheticGarminRepository(SyntheticAccount(set, now, ZoneId.of("UTC")), state)
 
     private val today = now.toLocalDate()
 
