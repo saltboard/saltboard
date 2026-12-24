@@ -421,7 +421,7 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
         )
 
         /**
-         * The Activities list as "Activities by type" on Trends pushes it: the type group of the
+         * The Activities list as the sports of Trends push it: the type group of the
          * newest activity (running without any) in the week (Monday to Sunday) of that activity,
          * or of today, so the list shows rows.
          */

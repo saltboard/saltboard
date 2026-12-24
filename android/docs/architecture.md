@@ -508,26 +508,23 @@ Planned structural changes are tracked as GitHub issues.
   `TrendsPeriod` and range, and its memory the pages of weeks and months side by side, so `showLength` is a move to
   another range like a swipe (`TrendsPeriod.counterpart` says to which). The length the tab opens with comes from
   `AppPreferences.trendsLength` through `SaltboardApp`. The ViewModel launches each part of the page (`TrendsRequests` over
-  `PeriodCalls`: the period's own parts, the comparison period's, the 28-day baseline and the fitness age) on its own
+  `PeriodCalls`: the period's own five parts, the comparison period's four and the 28-day baseline: ten requests) on its own
   and merges each arrival into one `TrendsParts` per period in memory, by the same rules as Today (a failure keeps the
   cached value; a cache peek only fills gaps; a part that failed with nothing cached is retried by the next automatic
   refresh). A conflated builder runs `TrendsAggregator`/`TrendMath` (pure, per `docs/health.md`) on the compute
   dispatcher: a pending part counts as no data and is listed in `TrendsSummary.pending`, so a card whose own parts are
-  pending shows its own skeleton; a change or "usual" line waiting for the comparison period or the baseline keeps its
-  place with a placeholder (`changePending`, `baselinePending`, only where a value is known); change lines read only
-  completed days (`PeriodComparison` over `core.stats.comparableDays`, `docs/health.md` §2); insights, Fitness and
-  Weight are built once their parts have settled (the insights slot keeps its place with a skeleton meanwhile,
-  `insightsPending`). The hint card, the empty totals and calendar frames and the "partial data" note wait for the
-  parts that decide emptiness: the period's own parts, the baseline and the comparison period's weigh-ins
-  (`hintReady`). The Weight card of a period without weigh-ins runs the same `QuietWeighInSearch` as Me, for the
-  period's first day, in its own job and only while "Show weight" is on (from the cache during the cache peek, then
-  as quiet reads once the period's weight part has arrived); its answer is kept with the period's parts
-  (`TrendsParts.weighInSearch`, not a `TrendsInput`, so nothing waits for it). Each skeleton has the lines of its loaded card (`TrendsSkeletonRenderTest`); a page of which
-  nothing has arrived is built from `TrendsAggregator.loading` (every part pending), so it shows the same
-  per-card skeletons. A part that failed with nothing cached is unknown, not empty (`FailedParts`): its cards
-  show their own failure with Retry (`TrendsCardSlot`, `FailedCard`), no change line is built against a failed
-  comparison part and no insight from a failed part; under an offline / failed / rate-limited hint card the failed
-  cards are left out (docs/ux-empty-states.md §5).
+  pending shows its own skeleton; the comparison sentence of the steps and the words about the usual keep their place unseen
+  while they wait (`changePending`, `usualPending`, only where a value is known). Every average reads only completed days
+  (`PeriodDays.headline`), as do the comparisons (`PeriodComparison` over `core.stats.comparableDays`, `docs/health.md` §2);
+  the comparison card is built once all parts it reads have settled (`changesPending`). The hint card, the empty frames and
+  the "partial data" note wait for the parts that decide emptiness: the period's own and the baseline (`hintReady`). The cards
+  are the items of a lazy list (`TrendsCard`, `docs/ux-trends.md`), so only those in view are composed, and what is derived
+  from the summary is remembered. Each skeleton is its card with usual values, unseen and unread, so it has the size of the
+  loaded card (`TrendsUsual`, `TrendsSkeletonRenderTest`); a page of which nothing has arrived is built from
+  `TrendsAggregator.loading` (every part pending), so it shows the same per-card skeletons. A part that failed with nothing
+  cached is unknown, not empty (`FailedParts`): its cards show their own failure with Retry (`TrendsCardOf`, `FailedCard`) and
+  nothing compares with a failed comparison part; under an offline / failed / rate-limited hint card the failed cards are left
+  out (docs/ux-empty-states.md §5).
 - **Charts:** Compose Canvas only (`core/ui/chart/`): line (area fill, gaps, band, reference lines), column (highlight,
   dashed goal), range bars, stacked bar, diverging bars; ≤ 3 gridlines, right Y axis with clean ticks, tap/drag marker
   with tooltip and haptics; frames measured from the label sizes.
@@ -600,7 +597,7 @@ the prefetch/caching policy has a unit test. The `pr-review` skill checks this
 | Focus (what the user looks at) | Prefetch, in this order | Requests per item (cache misses only) |
 |---|---|---|
 | Day `D` (Today pager) | `D−1`, `D+1`, `D−2`, `D+2`, `D−3`, `D+3` — nearest first, the past before the future at equal distance, **never after today** | the parts of `DayCalls`: summary, sleep, HRV, HR, Body Battery, activities, VO2max (≤ 7), plus the 28-day context (daily + sleep summaries, shared buckets, usually cached) |
-| Day `D`, after the days: **warm-up** | the current ISO week, the previous week, the current month, the previous month (each with its comparison period), so Trends opens from the cache in both lengths and one swipe back is ready | per period: the `PeriodCalls` parts of the period and its previous period + the 28-day baseline + the fitness age at the period's end; most 28-day buckets are shared, so a few requests each, and settled periods only once |
+| Day `D`, after the days: **warm-up** | the current ISO week, the previous week, the current month, the previous month (each with its comparison period), so Trends opens from the cache in both lengths and one swipe back is ready | per period: the `PeriodCalls` parts of the period and its previous period + the 28-day baseline; most 28-day buckets are shared, so a few requests each, and settled periods only once |
 | Week `W` / Month `M` (Trends) | `W−1` (+ its comparison `W−2`), then `W+1` (if it has started), then the month a tap on "Month" opens (+ its comparison month); months alike, with their week last. Which one that is: `docs/ux-period-navigation.md` §7 | as for the warm-up; a month spans 2 buckets per endpoint |
 | Day `D` of a metric detail (`MetricDay`) | `D−1`, `D+1` — the past first, **never after today**; no warm-up | one: the request the page needs beyond its history (`MetricDetailViewModel.dayCall`): the Day card's (HR, HRV, Body Battery, the summary for stress, sleep) or the fitness age of the day; none for metrics drawn from their history alone. The history chunks are loaded by the screen and shared by the neighbouring days; their missing chunks are read from the cache only |
 | Me, once a VO2max estimate is known (`Vo2Years`) | the 28-day blocks of VO2max between those Me has read and the start of the usual three years, newest first, a year (13 blocks) per item. Me asks for the next year when one is done, and stops once a year without an estimate lies before the first one; the chart grows once, when all are there | one per block, **once**: 13 for an account of a few months, 26 for one of about a year, about 33 for more; settled blocks are final. Never on a metered network |

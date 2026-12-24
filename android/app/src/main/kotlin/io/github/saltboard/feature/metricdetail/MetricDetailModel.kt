@@ -110,21 +110,11 @@ object MetricDetailMath {
      */
     fun fetchWindow(date: LocalDate, range: DetailRange, metric: DetailMetric? = null): DateRange {
         val shown = window(date, range)
-        if (metric ==
-            DetailMetric.Vo2Max
-        ) {
+        if (metric == DetailMetric.Vo2Max) {
             return DateRange(shown.start.minusDays(TrendMath.BASELINE_DAYS.toLong()), date)
         }
-        val before =
-            if (RangeFacts.shownFor(
-                    range,
-                )
-            ) {
-                RangeFacts.WINDOWS * range.days
-            } else {
-                TrendMath.BASELINE_DAYS
-            }
-        val baselineStart = date.minusDays(maxOf(before, TrendMath.BASELINE_DAYS).toLong())
+        val compared = if (RangeFacts.shownFor(range)) RangeFacts.WINDOWS * range.days else 0
+        val baselineStart = date.minusDays(maxOf(compared, TrendMath.BASELINE_DAYS).toLong())
         return DateRange(
             if (baselineStart.isBefore(shown.start)) baselineStart else shown.start,
             date,

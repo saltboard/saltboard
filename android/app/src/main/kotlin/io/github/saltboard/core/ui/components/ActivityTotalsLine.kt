@@ -26,11 +26,10 @@ import io.github.saltboard.core.ui.theme.tabularNumbers
  * two lines; TalkBack reads one description with the units spelled out.
  *
  * @param totals the set's totals; nothing is drawn when it has no part to show.
- * @param withCount false where the count is already on screen ([ActivityTotals.parts]).
  */
 @Composable
-fun ActivityTotalsLine(totals: ActivityTotals, withCount: Boolean, modifier: Modifier = Modifier) {
-    val parts = totals.parts(withCount)
+fun ActivityTotalsLine(totals: ActivityTotals, modifier: Modifier = Modifier) {
+    val parts = totals.parts()
     if (parts.isEmpty()) return
     val text = parts.map { shownText(it) }.joinToString(" · ")
     val spoken = stringResource(

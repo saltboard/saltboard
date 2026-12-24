@@ -162,13 +162,8 @@ object TrendsAggregator {
     private fun activityTimeCompared(range: DateRange, parts: TrendsParts): Compared? {
         val shown = parts.current.activities?.valueOrNull ?: return null
         val before = parts.previous.activities?.valueOrNull ?: return null
-        return Compared(
-            shown.sumOf {
-                it.duration ?: 0.0
-            },
-            before.sumOf { it.duration ?: 0.0 },
-            range,
-        )
+        fun seconds(items: List<ActivityListItem>) = items.sumOf { it.duration ?: 0.0 }
+        return Compared(seconds(shown), seconds(before), range)
     }
 
     /** The shown period's parts that failed: their cards, the "partial data" note, the hint. */

@@ -23,11 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.Badge
@@ -484,7 +480,7 @@ enum class ChangeDirection { Up, Down, Same }
 
 /**
  * Arrow icon + "signed number · Word", in one color (health.md 6: never color alone). The single change
- * indicator for Today and Trends, so the same delta looks and reads the same on every tab.
+ * indicator of the app, so the same delta looks and reads the same everywhere.
  */
 @Composable
 fun ChangeIndicator(
@@ -508,40 +504,17 @@ fun ChangeIndicator(
     }
 }
 
-/** Garmin HRV status: icon + labelLarge text in the trend color. Same on Today and Trends; not clickable. */
-@Composable
-fun HrvStatus(status: String?, modifier: Modifier = Modifier) {
-    val colors = SaltboardTheme.colors
-    val kind = HrvStatusKind.of(status)
-    val tint = when (kind) {
-        HrvStatusKind.Balanced -> colors.trendGood
-        HrvStatusKind.Building -> colors.trendNeutral
-        else -> colors.trendWarn
-    }
-    Row(
-        modifier.semantics(mergeDescendants = true) {},
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs),
-    ) {
-        Icon(kind.icon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
-        Text(stringResource(kind.word), style = MaterialTheme.typography.labelLarge, color = tint)
-    }
-}
-
 /** Garmin's HRV status code as a translated word, never the raw code; "Building" without one. */
 @Composable
 fun hrvStatusWord(status: String?): String = stringResource(HrvStatusKind.of(status).word)
 
-/**
- * Garmin's HRV status codes (health.md §2: BALANCED is good, UNBALANCED, LOW and POOR call for
- * attention), each with its translated [word] and [icon]; anything else is [Building].
- */
-private enum class HrvStatusKind(@StringRes val word: Int, val icon: ImageVector) {
-    Balanced(R.string.hrv_balanced, Icons.Filled.CheckCircle),
-    Unbalanced(R.string.hrv_unbalanced, Icons.Filled.Warning),
-    Low(R.string.hrv_low, Icons.Filled.Warning),
-    Poor(R.string.hrv_poor, Icons.Filled.Warning),
-    Building(R.string.hrv_building, Icons.Filled.Info),
+/** Garmin's HRV status codes, each with its translated [word]; anything else is [Building]. */
+private enum class HrvStatusKind(@StringRes val word: Int) {
+    Balanced(R.string.hrv_balanced),
+    Unbalanced(R.string.hrv_unbalanced),
+    Low(R.string.hrv_low),
+    Poor(R.string.hrv_poor),
+    Building(R.string.hrv_building),
     ;
 
     companion object {

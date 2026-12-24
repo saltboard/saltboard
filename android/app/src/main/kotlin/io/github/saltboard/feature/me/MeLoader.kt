@@ -204,10 +204,9 @@ class MeLoader(
     suspend fun weighIn(today: LocalDate, refresh: Boolean): WeightEntry? {
         val near = DayCalls.weighIns.load(repository, today, refresh)
         LatestWeighIn.of(near, today)?.let { return it }
-        return when (val found = weighIns.search(today, network = true)) {
+        return when (val found = weighIns.search(today)) {
             is Part.Failed -> throw found.error
             is Part.Loaded -> found.value
-            null -> null
         }
     }
 }

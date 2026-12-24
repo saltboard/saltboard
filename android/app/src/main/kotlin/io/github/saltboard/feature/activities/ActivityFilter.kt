@@ -54,7 +54,7 @@ sealed interface ActivityPeriod {
  * or its type is selected) and a [period]. The period's date range goes to the search endpoint
  * (`startDate`/`endDate`); types are matched on the client, because one group spans several Garmin type keys.
  *
- * Trends "Activities by type" opens the list with `ActivityFilter(group = …, range = …)`.
+ * Trends opens the list of its period, of one group or of all.
  */
 data class ActivityFilter(
     val groups: Set<ActivityGroup> = emptySet(),
@@ -77,7 +77,8 @@ data class ActivityFilter(
     fun matches(item: ActivityListItem, today: LocalDate): Boolean {
         if (!matchesType(item.typeKey)) return false
         val range = range(today) ?: return true
-        val day = item.startLocalDateTime?.toLocalDate() ?: return true // the server already filtered by date
+        // The server has already filtered by date.
+        val day = item.startLocalDateTime?.toLocalDate() ?: return true
         return day in range
     }
 
@@ -85,10 +86,7 @@ data class ActivityFilter(
      * The rows of [items] to show. Rows without an id (Garmin sent none) are
      * never shown: they cannot be opened.
      */
-    fun apply(
-        items: List<ActivityListItem>,
-        today: LocalDate,
-    ): List<ActivityListItem> =
+    fun apply(items: List<ActivityListItem>, today: LocalDate): List<ActivityListItem> =
         items.filter { it.activityId > 0 && (isEmpty || matches(it, today)) }
 
     fun toggleGroup(group: ActivityGroup) = copy(

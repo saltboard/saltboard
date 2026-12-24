@@ -39,13 +39,15 @@ and the website.
 
 Notes:
 
-- Comparisons use completed days (Trends, "last week" and "your usual" alike): a day that is not over would read
-  as a fall. Totals, averages and charts still show today; only the change lines leave it out (`comparableDays`).
+- Averages and comparisons use completed days (Trends, the period before and "your usual" alike): a day that is not over
+  would read as a fall. Totals and charts still show today, and a total says so; every average and every comparison
+  leaves it out (`comparableDays`, `PeriodDays.headline`). Before the first completed day today's own number stands there and is named "today so far".
   - The running week compares its completed days with the same weekdays of the week before, the running month with the
     same first days of the month before (with all of it when it is shorter: on 31 March, 30 days against February's 28).
-    On the first day of a week or month no day is completed, so these metrics have no change line.
-  - A past week or month compares whole with whole, and the text says "the week before" / "the month before"; "last
-    week" / "last month" is only for the running one.
+    On the first day of a week or month no day is completed, so nothing is compared.
+  - A past week or month compares whole with whole. The text always says "the week before" / "the month before", and in a
+    running period it names the days that count ("Mon – Tue").
+  - **Days at goal** count the completed days with steps, and today once it has reached the goal (`ux-trends.md` §2).
   - **Completed at midnight**, because the value grows or moves during the day: steps, distance, active calories,
     intensity minutes (Month), resting HR, stress and the Body Battery high.
   - **Final once the watch has sent them**: the metrics of the night that ends on the day, sleep duration, sleep
@@ -54,23 +56,22 @@ Notes:
     weight compare single readings, not days.
 - Intensity minutes: Garmin counts **moderate + 2 × vigorous**, in bouts of at least 10 continuous minutes on older firmware ([Garmin manual](https://www8.garmin.com/manuals/webhelp/fenix5/EN-US/GUID-63522E07-AD5E-4D2D-B680-3129A2300238.html)). Compute `moderate + 2*vigorous` from the daily summary. Do not add activity intensity minutes again, because they are already included.
 - HRV: no population ranges. If `status` is null, show the nightly value labeled "building baseline" or "not available on this device".
-- HRV status share (Trends): "Balanced on 24 of 30 days", the days of the period up to today with the
-  latest Garmin status; Garmin's word, no judgement of ours. Trends shows it with at least 4 (week) / 15 (month)
+- HRV status share (HRV detail, 7D and 30D): "Balanced on 24 of 30 days", the days of the range with the
+  latest Garmin status; Garmin's word, no judgement of ours. It shows with at least 4 (7D) / 15 (30D)
   days that have a status, otherwise the line is left out (`HrvStatusMath`).
-- Sleep timing (Trends): "Usually 23:20–07:05 · varies by about 40 min", the circular medians of the
+- Sleep timing (sleep detail, 7D and 30D): "Usually 23:20–07:05 · varies by about 40 min", the circular medians of the
   local start and end times (across midnight) and the standard deviation of the sleep midpoint, rounded to 5 min.
-  It needs at least 5 nights with both times in a week and 15 in a month, otherwise the line is left out (missing
+  It needs at least 5 nights with both times in 7 days and 15 in 30 days, otherwise the line is left out (missing
   is not zero). No direction, no judgement, no colour (`SleepRegularity`). TalkBack
   reads the times and the variation as words: "Usually 23:20 to 07:05, varies by about 40 minutes". When the
-  variation rounds to 0 min, Trends shows only the times ("Usually 23:20–07:05").
-- Nights of 7 h or more: Trends counts the nights **under** 7 h in the Sleep card's header ("8 of 25 nights under
+  variation rounds to 0 min, the line shows only the times ("Usually 23:20–07:05").
+- Nights of 7 h or more: Trends counts the nights **under** 7 h in the Sleep card ("8 of 25 nights under
   7 h"); a night of exactly 7 h is not short.
-- Hot-season note (Trends): "Hot months often raise resting heart rate." on the resting HR card and
-  "Hot months can shorten sleep." on the Sleep card, `labelSmall`, no colour, under the change lines. It shows when
+- Hot-season note (resting HR and sleep detail, 7D and 30D): "Hot months often raise resting heart rate." and
+  "Hot months can shorten sleep.", no colour, under the comparison. It shows when
   the shares of May–Sep days (the R8 months) in the shown days and in the days they are compared with differ by
-  50 points or more, exactly 50 included: Trends compares the period's days up to today with the same days of the
-  previous period (as the Sleep card's change lines do); on the first day the resting HR card has no change line and
-  no note. Dates only, no weather (`HotSeason`).
+  50 points or more, exactly 50 included: the detail compares the last 7 or 30
+  full days or nights with as many before them; without a comparison there is no note. Dates only, no weather (`HotSeason`).
 
 - Averages on Me: the resting heart rate over the last 28 full days, the sleep over the last 28 nights, the steps over the
   last 14 full days. Days without a value are left out and the text says how many counted. They are the person's level,
@@ -84,7 +85,7 @@ The person's own usual, drawn as the baseline band behind a chart (`UsualBand`; 
 | Rule | Value |
 |---|---|
 | Band | the usual ± a fixed threshold; HRV uses Garmin's own balanced range, no band of ours |
-| Thresholds (exactly at the threshold counts) | resting HR ±3 bpm, sleep ±20 min, VO2max ±1; changes of these metrics below them are "about the same" everywhere (detail, Trends, Me) |
+| Thresholds (exactly at the threshold counts) | resting HR ±3 bpm, sleep ±20 min, Body Battery high ±10, stress ±5, VO2max ±1; changes of these metrics below them are "about the same" everywhere (detail, Trends, Me) |
 | Never | population ranges, notifications, badges, streaks, goals, scores, a thresholded "see a doctor" |
 
 ### 2.2 Body composition (`ux-metric-detail.md` "Weight")
@@ -177,22 +178,23 @@ Do not show a reference range for HRV, SpO2, respiration, stress, Body Battery, 
 
 ## 4. Local insight rules
 
-Evaluate daily after sync. Trends shows **at most 2**, highest severity first; Today says at most one per card, in
-the card it is about (`ux-home.md` §5.10). Severity: `info` (ℹ), `positive` (✓), `attention` (⚠, never red). Baseline = 28-day mean excluding today.
+Evaluate daily after sync. A rule speaks in the card it is about, never in a card of its own: on Today at most one per
+card (`ux-home.md` §5.10), on Trends R4 in the sleep card and R5 in the intensity tile (`ux-trends.md`). R6 is said by the tile's
+"123 of 150", on Trends and on Today; R11 is the change of VO2max on Me and in its detail. Severity: `info` (ℹ), `positive` (✓), `attention` (⚠, never red). Baseline = 28-day mean excluding today.
 
 | # | Condition | Message | Severity |
 |---|---|---|---|
 | R1 | RHR ≥ baseline + 5 bpm **and** (HRV status ∈ {UNBALANCED, LOW, POOR} **or** last-night HRV < `balancedLow`) | "Your resting heart rate is up and HRV is below your usual. Your body may be under strain, so consider an easy day." | attention |
 | R2 | RHR ≥ baseline + 5 bpm for 3 days in a row (HRV not low) | "Your resting heart rate has been higher than usual for a few days. Too little rest, heat or a busy week can all play a part." | info |
 | R3 | Sleep < 6 h last night | "You slept under 6 hours. An earlier night could help you recover." | attention |
-| R4 | ≥ 3 of the last 7 nights < 7 h | Today: "Last 7 nights: {n} under 7 hours"; Week: "Several short nights this week. Most adults do best with 7+ hours." | info |
-| R5 | Weekly intensity minutes ≥ 150 | "You've hit 150 intensity minutes this week. Nice work!" | positive |
-| R6 | It is Thursday or later, the week is < 75 min, and 150 is still reachable | "{n} intensity minutes to go to reach 150 this week." | info |
+| R4 | ≥ 3 of the last 7 nights < 7 h | "Last 7 nights: {n} under 7 hours", on Today and in the sleep card of the running week or month | info |
+| R5 | Weekly intensity minutes ≥ 150 | "Goal met" in the intensity tile; month: "Goal of 150 met" when the average week reaches it | positive |
+| R6 | It is Thursday or later, the week is < 75 min, and 150 is still reachable | the tile's "{n} of 150" | info |
 | R7 | HRV status BALANCED and RHR ≤ baseline for 3+ days | "Your recovery signals look steady compared with your usual." | positive |
 | R8 | Run, walk or cycle logged in May–Sept and start time between 10:00 and 17:00 local | "Dubai summer heat raises heart rate and effort. Early morning or evening sessions are easier. Drink well." | info |
 | R9 | Run in May–Sept, any time | Add this footnote on the activity: "Hot-season run. Pace and HR aren't directly comparable with cooler months." | info |
 | R10 | Stress average ≥ baseline + 10 for 3 days | "Your stress level has been higher than usual. A walk or some quiet time might help." | info |
-| R11 | VO2max up ≥ 1 over 90 days | "Your VO2max estimate has improved over the last 3 months." | positive |
+| R11 | VO2max up ≥ 1 over 90 days | the change on Me ("↑ 1.2 vs the 90 days before") and "Improving" | positive |
 
 Weather is not available in the Personal API. The heat rules use the month only (May–September = hot season in Dubai). Water sports are excluded from R8.
 

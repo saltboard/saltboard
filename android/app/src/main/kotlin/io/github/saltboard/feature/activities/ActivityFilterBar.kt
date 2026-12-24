@@ -167,7 +167,6 @@ internal fun ActivityFilterBar(
         facets?.summary?.let { summary ->
             ActivityTotalsLine(
                 summary,
-                withCount = true,
                 modifier = Modifier.padding(
                     start = SaltboardSpacing.gutter,
                     end = SaltboardSpacing.gutter,

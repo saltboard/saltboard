@@ -93,7 +93,7 @@ fun ActivitiesScreen(
     filter: ActivityFilter? = null,
     onBack: (() -> Unit)? = null,
 ) {
-    // A filtered list (from Trends "Activities by type") is pushed with a back arrow and its own ViewModel;
+    // A filtered list (from Trends) is pushed with a back arrow and its own ViewModel;
     // the tab (filter == null) starts with the last filter of the session, seeded from the stored
     // one (docs/ux-period-navigation.md 6).
     val viewModel = saltboardViewModel(key = filter?.let { "activities-$it" }) {
@@ -219,7 +219,8 @@ fun ActivitiesScreen(
                             }
                         }
                         when {
-                            state.isLoading && state.items.isEmpty() && state.error == null -> ListSkeleton()
+                            state.isLoading && state.items.isEmpty() && state.error == null ->
+                                ListSkeleton()
 
                             // The rows are built a moment after the first activities arrive.
                             state.items.isNotEmpty() && sections.isEmpty() -> ListSkeleton()

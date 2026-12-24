@@ -178,13 +178,6 @@ data class TrendsSummary(
      */
     val hintReady: Boolean = true,
 ) {
-    /**
-     * Index of the first day after today, or null when the whole period has happened. Days from
-     * here on are never counted as missing.
-     */
-    val futureFrom: Int?
-        get() = days.indexOfFirst { it.isAfter(today) }.takeIf { it >= 0 }
-
     /** The completed days of the period that are compared; null on its first day. */
     val comparedDays: DateRange?
         get() = comparableDays(range, period.previous(range), today)?.current

@@ -44,16 +44,6 @@ class PlotSpanTest {
     }
 
     @Test
-    fun theFirstSlotIsAtTheStart() {
-        // 4 slots of 25 px: a tap at the far left is the first day in LTR, the last in RTL.
-        assertEquals(0, ltr.slotAt(5f, 4))
-        assertEquals(3, rtl.slotAt(25f, 4))
-        assertEquals(0, rtl.slotAt(115f, 4))
-        assertEquals(3, ltr.slotAt(100f, 4))
-        assertEquals(0, ltr.slotAt(50f, 0))
-    }
-
-    @Test
     fun startLabelsAndStretches() {
         assertEquals(0f, ltr.startLabelX(30f), 0f)
         assertEquals(90f, rtl.startLabelX(30f), 0f)

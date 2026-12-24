@@ -17,12 +17,10 @@ never ellipsizes). Parts are joined with " · " and a part without data is left 
 
 | Place | Set summed | Parts | Shown when |
 |---|---|---|---|
-| Activities tab, under the filter chips | every activity matching the current Type + Period filter (no filter = the whole history), from the local activity index | count · distance · time · water time · active kcal | the index is complete (a half-built index would show wrong totals) |
-| Today / Day, "Activities" section, under its title | the day's activities | distance · time · water time · active kcal | 2 or more activities (one row already says it all) |
-| Trends, "Activities by type" card, above the type rows | the period's activities | time · distance · water time · active kcal | the card shows (1+ activity); the count stays in the card's header |
+| Activities tab and a list pushed from Trends, under the filter chips | every activity matching the current Type + Period filter (no filter = the whole history), from the local activity index | count · distance · time · water time · active kcal | the index is complete (a half-built index would show wrong totals) |
 
-Not shown on the "Latest activity" fallback of Today (it is one old activity, not a set) or on the activity
-detail (it has its own stats). Other lists were checked: the Runs list of a wakesurf session has its own summary
+Not shown on Today, whose rows say it all, in the sports of Trends, which have a row each, or on the activity detail (it
+has its own stats). Other lists were checked: the Runs list of a wakesurf session has its own summary
 tiles already, so nothing else gets one for now.
 
 ## 3. Which numbers

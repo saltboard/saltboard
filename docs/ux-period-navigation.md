@@ -94,8 +94,9 @@ Trends and the metric details (`ux-metric-detail.md`) get Today's reversed pager
 - `DayRoute` renders the Today content for that date. Its top bar (section 1) has a back arrow ("Back") and no settings. The nav bar is hidden, as on Activity detail.
 - Back, including predictive back with a preview, returns to the same month and scroll position.
 - Not the Today tab: back would exit the app, and that tab would be moved off today.
-- **Cells:** 48 dp tall, `shapes.small`, ripple. Future days are not clickable. Days without data still open and show the empty state.
-- **Semantics:** each cell is its own node, e.g. "Wednesday 3 December, 8,412 steps, 84 percent of goal, activity", with `onClickLabel` "Open day". A summary heading stays before the grid.
+- The bars of a week open their day in the same way.
+- **Cells:** 48 dp tall and a seventh of the card wide, ripple. Future days are not clickable. Days without data still open and show the empty state.
+- **Semantics:** each cell is its own node, e.g. "Wednesday 3 December, 8,412 steps, 84 percent of goal, activity", with `onClickLabel` "Open day". The card's own sentence comes before the days (`ux-trends.md` §2).
 
 ## 6. Relaunch: last tab and Activities filters
 
@@ -119,7 +120,7 @@ The app opens the tab that was open last, always at the current period, and keep
 | Types and groups | yes | A standing preference ("my surf sessions"). |
 | Relative periods: this week, this month, last 30 days, this year | yes | They resolve against today, so they roll over with the calendar (on 1 January "this year" is the new year) and never hide new activities. |
 | A fixed year or a custom range | **no**, app session only | Stored, a past year or range would hide every new activity after the next launch, which reads as "my run did not sync". |
-| A list pushed from "Activities by type" on Trends | never | It is a view of that period, not the tab's filter. |
+| A list pushed from the sports or the activity time on Trends | never | It is a view of that period, not the tab's filter. |
 
 **Visible "filters on" state:** already there and enough: selected type/period chips, the "Clear" chip, the summary
 line of the filtered set and, when nothing matches, the empty state with "Clear filters". No new text, no banner.
@@ -136,8 +137,7 @@ whole width of the cards, and part of the list, so it scrolls away with it. It i
 cards load and over the hint card of an empty period.
 
 - **One page that changes in place.** The other length takes the place of the shown page in the same frame: no swipe, no
-  slide, no pages passed over. The list keeps its first card where both lengths have it (the calendar is only in the
-  month). What is not cached yet shows its skeletons, card by card.
+  slide, no pages passed over. Both lengths have the same cards in the same order, so the list keeps its place. What is not cached yet shows its skeletons, card by card.
 - **The period follows** (`TrendsPeriod.counterpart`):
 
   | From | To |

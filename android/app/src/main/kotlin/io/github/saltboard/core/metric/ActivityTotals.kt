@@ -6,9 +6,8 @@ package io.github.saltboard.core.metric
 import io.github.saltboard.data.model.ActivityListItem
 
 /*
- * Totals of a set of activities for the one-line summaries above activity lists
- * (docs/ux-activity-summaries.md): the Activities tab, Today's activities and Trends
- * "Activities by type". Pure and unit-tested in ActivityTotalsTest; formatting happens in
+ * Totals of a set of activities for the one-line summary above the activity list
+ * (docs/ux-activity-summaries.md). Pure and unit-tested in ActivityTotalsTest; formatting happens in
  * `ActivityTotalsLine`.
  */
 
@@ -53,12 +52,9 @@ data class ActivityTotals(
     /**
      * The parts of the summary line in their order (count, distance, time, water time, active
      * kcal); parts without data are left out, never shown as 0.
-     *
-     * @param withCount false where the count is already on screen (Today's rows, the Trends
-     *   card header).
      */
-    fun parts(withCount: Boolean): List<SummaryPart> = buildList {
-        if (withCount && count > 0) add(SummaryPart.Count(count))
+    fun parts(): List<SummaryPart> = buildList {
+        if (count > 0) add(SummaryPart.Count(count))
         distanceM?.let { add(SummaryPart.Distance(it)) }
         when {
             // All in the water: one part, a separate total would repeat the same number.

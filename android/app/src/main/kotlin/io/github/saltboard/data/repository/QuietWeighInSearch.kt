@@ -8,8 +8,8 @@ import io.github.saltboard.data.model.WeightEntry
 import java.time.LocalDate
 
 /**
- * The backwards search for the latest weigh-in as a card's own part: Me's weight row
- * (docs/ux-me.md section 2) and the Trends Weight card (#143). It is the Weight detail's
+ * The backwards search for the latest weigh-in as a part of its own: Me's weight row
+ * (docs/ux-me.md section 2). It is the Weight detail's
  * [WeighInSearch], up to [WeighInSearch.LOOK_BACK_YEARS] years back, with the same blocks and
  * cache keys, so opening one screen after another costs no new request. The callers run it in
  * its own job, so nothing else waits for it.
@@ -19,17 +19,12 @@ class QuietWeighInSearch(private val repository: GarminRepository, private val c
      * The latest weigh-in before the 28-day bucket that holds [day] ([WeighInSearch.endBefore]:
      * the request of [day] or of a period starting on [day] covers the days after it, with
      * Garmin's `previousDateWeight`): the weigh-in it found, a loaded null when there is none in
-     * its look-back, or its failure. With [network], the blocks the cache does not hold are quiet
-     * reads ([GarminRepository.quietly]): a 429, or a running cooldown, fails at once without a
-     * retry or a sync-status message. Without, only the cache answers, and null means it cannot.
+     * its look-back, or its failure. The blocks the cache does not hold are quiet reads
+     * ([GarminRepository.quietly]): a 429, or a running cooldown, fails at once without a retry or
+     * a sync-status message.
      */
-    suspend fun search(day: LocalDate, network: Boolean): Part<WeightEntry?>? = if (network) {
+    suspend fun search(day: LocalDate): Part<WeightEntry?> =
         part(repository.quietly { lookup(day) })
-    } else {
-        repository.cachedOnly { lookup(day) }
-            ?.takeIf { it !is WeighInLookup.Failed }
-            ?.let { part(it) }
-    }
 
     private suspend fun lookup(day: LocalDate): WeighInLookup =
         WeighInSearch(repository).latestUpTo(

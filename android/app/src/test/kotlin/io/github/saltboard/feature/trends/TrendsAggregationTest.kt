@@ -246,27 +246,6 @@ class TrendsAggregationTest {
     }
 
     @Test
-    fun futureDaysStartAfterToday() {
-        val current = snapshot(week)
-        val wednesday = summarize(
-            TrendsPeriod.Week,
-            current,
-            null,
-            null,
-            d("2026-11-25"),
-        )
-        assertEquals(3, wednesday.futureFrom)
-        val sunday = summarize(
-            TrendsPeriod.Week,
-            current,
-            null,
-            null,
-            d("2026-11-29"),
-        )
-        assertNull(sunday.futureFrom)
-    }
-
-    @Test
     fun theBaselineTellsWhetherTheWatchSentAnythingBefore() {
         val current = snapshot(week)
         val none = summarize(

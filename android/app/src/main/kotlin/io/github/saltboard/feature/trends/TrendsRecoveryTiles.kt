@@ -154,14 +154,8 @@ private fun TileRowScope.RecoveryTileOf(
     val failed = summary.failed.any(tile.input)
     val reading = if (failed) null else reading(tile, summary)
     if (reading == null) {
-        val reason =
-            if (failed) {
-                stringResource(
-                    R.string.trends_tile_failed,
-                )
-            } else {
-                noReadingsText(summary.period)
-            }
+        val none = noReadingsText(summary.period)
+        val reason = if (failed) stringResource(R.string.trends_tile_failed) else none
         MetricTile(
             topic = tile.topic,
             glyph = tile.glyph,

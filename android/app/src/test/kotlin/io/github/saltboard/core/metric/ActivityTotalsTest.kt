@@ -38,7 +38,7 @@ class ActivityTotalsTest {
                 SummaryPart.WaterTime(1800.0, share = true),
                 SummaryPart.ActiveKcal(780.0),
             ),
-            totals.parts(withCount = true),
+            totals.parts(),
         )
     }
 
@@ -50,14 +50,18 @@ class ActivityTotalsTest {
         assertNull(totals.distanceM)
         // No separate total: it would repeat the water time.
         assertEquals(
-            listOf(SummaryPart.WaterTime(1800.0), SummaryPart.ActiveKcal(120.0)),
-            totals.parts(withCount = false),
+            listOf(
+                SummaryPart.Count(3),
+                SummaryPart.WaterTime(1800.0),
+                SummaryPart.ActiveKcal(120.0),
+            ),
+            totals.parts(),
         )
     }
 
     @Test
     fun dryOnlySetHasNoWaterPart() {
-        val parts = ActivityTotals.of(listOf(run)).parts(withCount = true)
+        val parts = ActivityTotals.of(listOf(run)).parts()
         assertEquals(
             listOf(
                 SummaryPart.Count(1),
@@ -76,8 +80,7 @@ class ActivityTotalsTest {
         assertEquals(0.0, totals.durationS, 0.0)
         assertNull(totals.distanceM)
         assertNull(totals.activeKcal)
-        assertEquals(listOf(SummaryPart.Count(2)), totals.parts(withCount = true))
-        assertTrue(totals.parts(withCount = false).isEmpty())
+        assertEquals(listOf(SummaryPart.Count(2)), totals.parts())
         // Active kcal of the activities that have it; the others do not count as 0.
         val partial = ActivityTotals.of(listOf(run, run.copy(activeKcal = null)))
         assertEquals(300.0, partial.activeKcal!!, 0.0)
@@ -88,7 +91,7 @@ class ActivityTotalsTest {
         val totals = ActivityTotals.of(emptyList())
         assertEquals(0, totals.count)
         assertFalse(totals.allInWater)
-        assertTrue(totals.parts(withCount = true).isEmpty())
+        assertTrue(totals.parts().isEmpty())
     }
 
     @Test
