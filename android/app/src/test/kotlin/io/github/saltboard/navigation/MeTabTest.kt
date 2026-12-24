@@ -55,7 +55,8 @@ class MeTabTest {
         waitFor("VO2max, running")
         assertShown("Dots are estimates, lines the typical value per year", "Show earlier")
         assertShown("Fitness age", "Resting HR", "Weight", "All metrics")
-        assertMissing("Sleep", LEARNING)
+        // The sleep has a row among the changes, but no tile.
+        assertMissing("average of 28 nights", LEARNING)
     }
 
     @Test
