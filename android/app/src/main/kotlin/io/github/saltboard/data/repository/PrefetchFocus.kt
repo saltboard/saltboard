@@ -18,8 +18,15 @@ sealed interface PrefetchFocus {
     /** The Today pager shows [date]. */
     data class Day(val date: LocalDate) : PrefetchFocus
 
-    /** Week or Month shows [range]; [kind] says how to step to the neighbours. */
-    data class Period(val range: DateRange, val kind: PeriodKind) : PrefetchFocus
+    /**
+     * Trends shows the week or month [range]; [kind] says how to step to the neighbours.
+     * [otherLength] is the month or week a tap on the other length opens.
+     */
+    data class Period(
+        val range: DateRange,
+        val kind: PeriodKind,
+        val otherLength: DateRange? = null,
+    ) : PrefetchFocus
 
     /**
      * A metric detail shows [date]; [call] is the request of that day its page needs beyond the
@@ -28,7 +35,14 @@ sealed interface PrefetchFocus {
     data class MetricDay(val date: LocalDate, val call: DayCall<*>) : PrefetchFocus
 }
 
-enum class PeriodKind { Week, Month }
+enum class PeriodKind {
+    Week,
+    Month,
+    ;
+
+    /** The other length Trends can show. */
+    val other: PeriodKind get() = if (this == Week) Month else Week
+}
 
 /** One unit of prefetch work; its parts are the repository calls a screen makes for it. */
 sealed interface PrefetchItem {
@@ -39,7 +53,7 @@ sealed interface PrefetchItem {
 
     /**
      * The `PeriodCalls` parts of [range] and of its comparison period [previous], plus the
-     * baseline and the fitness age of [range] (Week/Month load all of them).
+     * baseline and the fitness age of [range] (Trends loads all of them).
      */
     data class Period(val range: DateRange, val previous: DateRange) : PrefetchItem
 

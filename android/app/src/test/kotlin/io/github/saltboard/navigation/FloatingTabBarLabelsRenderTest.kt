@@ -74,7 +74,6 @@ class FloatingTabBarLabelsRenderTest(private val language: String) {
     private fun assertHeight(where: String, layout: FloatingTabBarLayout, tabs: List<Rect>) {
         val inner = layout.height - FloatingTabBarDefaults.InnerPadding * 2
         tabs.forEach { assertEquals("$where: height", inner.value * DENSITY, it.height, 1.5f) }
-        assertTrue("$where: clearance", layout.clearance > layout.height)
     }
 
     companion object {

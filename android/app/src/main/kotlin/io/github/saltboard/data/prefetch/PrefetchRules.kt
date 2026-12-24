@@ -12,11 +12,11 @@ import io.github.saltboard.data.repository.PeriodKind
  *
  * The goal: when the app opens, everything near what the user will look at is
  * loaded before they swipe. Today warms, in order: the neighbouring days, the current and previous
- * week, the current and previous month; Week/Month prefetch their neighbours; a metric detail
- * prefetches the one request of its neighbouring days. There is no request
- * budget by default: the key is the user's own, Garmin publishes no limits, settled data is cached
- * for good (the warm-up costs its requests once), and any HTTP 429 stops all prefetch until the
- * shared cooldown ends.
+ * week, the current and previous month; Trends prefetches the neighbours of the shown period and the
+ * period of its other length; a metric detail prefetches the one request of its neighbouring days.
+ * There is no request budget by default: the key is the user's own, Garmin publishes no limits,
+ * settled data is cached for good (the warm-up costs its requests once), and any HTTP 429 stops all
+ * prefetch until the shared cooldown ends.
  *
  * To change the scope, edit the defaults here and the table in architecture.md section 10.1
  * together (both platforms follow the same rules), then adjust `PrefetchPlannerTest`.
@@ -39,21 +39,21 @@ data class PrefetchRules(
     /**
      * Periods warmed while Today is shown, after its day neighbours, in [PeriodKind] order (weeks,
      * then months): for each, the period containing today and then [warmPreviousPeriods] periods
-     * before it. A warmed period includes everything its tab needs to draw it from the cache (its
-     * comparison period, the baseline and the fitness age), so opening Week or Month, and swiping
-     * one back, shows data at once.
+     * before it. A warmed period includes everything Trends needs to draw it from the cache (its
+     * comparison period, the baseline and the fitness age), so opening Trends in either length, and
+     * swiping one back, shows data at once.
      */
     val warmPeriods: Set<PeriodKind> = setOf(PeriodKind.Week, PeriodKind.Month),
     /**
      * Periods before the current one warmed for each of [warmPeriods] (0 = the current one only).
      */
     val warmPreviousPeriods: Int = 1,
-    /** [warmPeriods] on a metered network: the current week and month, so the tabs open at once. */
+    /** [warmPeriods] on a metered network: the current week and month, so Trends opens at once. */
     val meteredWarmPeriods: Set<PeriodKind> = setOf(PeriodKind.Week, PeriodKind.Month),
     /** [warmPreviousPeriods] on a metered network: none, swiping back loads normally. */
     val meteredWarmPreviousPeriods: Int = 0,
     /**
-     * Week/Month screens that prefetch the periods next to the shown one: the previous one (with
+     * Lengths of Trends that prefetch the periods next to the shown one: the previous one (with
      * its own comparison period), then the next one if it has started.
      */
     val periodNeighbours: Set<PeriodKind> = setOf(PeriodKind.Week, PeriodKind.Month),
@@ -62,6 +62,16 @@ data class PrefetchRules(
      * is settled: a one-time cost, cached for good).
      */
     val meteredPeriodNeighbours: Set<PeriodKind> = setOf(PeriodKind.Week, PeriodKind.Month),
+    /**
+     * Whether Trends prefetches the period that a tap on the other length opens (the month of the
+     * shown week, or the week of the shown month), after the neighbours of the shown one.
+     */
+    val otherLength: Boolean = true,
+    /**
+     * [otherLength] on a metered network: no, a month costs more than a neighbouring week. The
+     * current week and month are warmed there as well ([meteredWarmPeriods]).
+     */
+    val meteredOtherLength: Boolean = false,
     /**
      * Prefetch requests per session and budget kind (days; weeks/months), or null for no cap (the
      * default: a 429 is the throttle). Cache hits never count.

@@ -522,7 +522,10 @@ private fun MonthHeader(month: YearMonth?) {
 /** Centered state view inside a scrollable container, so pull-to-refresh still works. */
 @Composable
 private fun ScrollableState(content: @Composable () -> Unit) {
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(0.dp).withTranslucentChrome(),
+    ) {
         item {
             Box(Modifier.fillParentMaxSize(), contentAlignment = Alignment.Center) { content() }
         }

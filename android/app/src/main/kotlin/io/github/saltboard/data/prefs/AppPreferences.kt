@@ -129,7 +129,7 @@ class AppPreferences internal constructor(
 
     /**
      * "Show weight" (docs/product.md §3 Settings): off hides every weigh-in in the app (Today,
-     * Week/Month, the Weight detail entry points, shared images). On by default.
+     * Trends, the Weight detail entry points, shared images). On by default.
      */
     val showWeight: Flow<Boolean> = store.data.map { it[KEY_SHOW_WEIGHT] ?: true }
 
@@ -159,6 +159,16 @@ class AppPreferences internal constructor(
     }
 
     /**
+     * The length Trends showed last (a `TrendsPeriod` name), shown again on the next cold start
+     * (docs/ux-period-navigation.md 6). Null until Trends has been shown.
+     */
+    val trendsLength: Flow<String?> = store.data.map { it[KEY_TRENDS_LENGTH] }
+
+    suspend fun setTrendsLength(name: String) {
+        store.edit { it[KEY_TRENDS_LENGTH] = name }
+    }
+
+    /**
      * The Activities tab's filter in its stored form (docs/ux-period-navigation.md 6): types and
      * relative periods only, encoded by the Activities feature. Null when no filter is set.
      */
@@ -176,12 +186,13 @@ class AppPreferences internal constructor(
     }
 
     /**
-     * Forgets the last tab and the Activities filter on sign-out: the filter names the user's
-     * own activity types, and the next account starts on Today with no filter.
+     * Forgets the last tab, the length of Trends and the Activities filter on sign-out: the filter
+     * names the user's own activity types, and the next account starts on Today with no filter.
      */
     suspend fun clearNavigationState() {
         store.edit {
             it.remove(KEY_LAST_TAB)
+            it.remove(KEY_TRENDS_LENGTH)
             it.remove(KEY_ACTIVITIES_FILTER)
         }
     }
@@ -225,6 +236,7 @@ class AppPreferences internal constructor(
         val KEY_UNITS = stringPreferencesKey("units")
         val KEY_CLOCK_FORMAT = stringPreferencesKey("clock_format")
         val KEY_LAST_TAB = stringPreferencesKey("last_tab")
+        val KEY_TRENDS_LENGTH = stringPreferencesKey("trends_length")
         val KEY_ACTIVITIES_FILTER = stringPreferencesKey("activities_filter")
         val KEY_VO2_HISTORY_FROM = stringPreferencesKey("vo2_history_from")
         val KEY_SHOW_WEIGHT = booleanPreferencesKey("show_weight")

@@ -73,14 +73,11 @@ internal object FloatingTabBarDefaults {
     val LabelInset = 5.dp
 
     /** Room between the bar and the end of the content above it. */
-    private val TopGap = 8.dp
+    val TopGap = 8.dp
 
     /** The bar's height with labels [labelHeight] high. */
     fun height(labelHeight: Dp): Dp =
         maxOf(MinHeight, InnerPadding * 2 + PillPadding * 2 + IconSize + labelHeight)
-
-    /** Room screens keep free above the navigation bar for a bar [height] high, gaps included. */
-    fun clearance(height: Dp): Dp = height + BottomGap + TopGap
 
     /**
      * The wide, soft part of the capsule's shadow (#43): visible all around the capsule (its blur
@@ -147,10 +144,9 @@ internal object FloatingTabBarDefaults {
 }
 
 /**
- * What the floating tab bar takes in the current window and font: worked out by the shell, so the
- * screens leave exactly the room the bar is drawn in.
+ * What the floating tab bar takes in the current window and font.
  *
- * @property labelStyle the style of all four labels ([rememberTabLabelStyle]).
+ * @property labelStyle the style of all labels ([rememberTabLabelStyle]).
  * @property height the bar's height, with a whole label under each icon.
  * @property sideInset the bar's distance from the sides of the window.
  */
@@ -159,10 +155,7 @@ internal data class FloatingTabBarLayout(
     val labelStyle: TextStyle,
     val height: Dp,
     val sideInset: Dp,
-) {
-    /** Room screens keep free above the navigation bar. */
-    val clearance: Dp get() = FloatingTabBarDefaults.clearance(height)
-}
+)
 
 /** The [FloatingTabBarLayout] for the current window, font and language. */
 @Composable

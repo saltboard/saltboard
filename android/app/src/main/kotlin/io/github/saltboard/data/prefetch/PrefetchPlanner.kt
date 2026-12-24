@@ -11,7 +11,7 @@ import java.time.LocalDate
 
 /*
  * Prefetch (android/docs/architecture.md section 10): what to load around what the user looks at, so swiping to
- * the next day, or opening the Week tab, shows data at once. Pure planning here, by PrefetchRules (unit-tested
+ * the next day, or opening Trends, shows data at once. Pure planning here, by PrefetchRules (unit-tested
  * in PrefetchPlannerTest); the queue, budget and gates live in Prefetcher.
  */
 
@@ -23,11 +23,13 @@ object PrefetchPlanner {
      * when [metered]): nearest first, the past before the future at equal distance, never after
      * [today] or before the history limit; then the warm-up of [PrefetchRules.warmPeriods] (weeks,
      * then months): the period containing [today], then [PrefetchRules.warmPreviousPeriods] periods
-     * before it (the metered knobs when [metered]), so the Week and Month tabs open from the cache.
+     * before it (the metered knobs when [metered]), so Trends opens from the cache in both lengths.
      *
-     * Week/Month, for the kinds in [PrefetchRules.periodNeighbours]: the previous period (with its
+     * Trends, for the kinds in [PrefetchRules.periodNeighbours]: the previous period (with its
      * own comparison period), then the next one if it has started; on a [metered] network only the
-     * previous one, and only for the kinds in [PrefetchRules.meteredPeriodNeighbours].
+     * previous one, and only for the kinds in [PrefetchRules.meteredPeriodNeighbours]. Then the
+     * period a change of the length opens ([PrefetchRules.otherLength],
+     * [PrefetchRules.meteredOtherLength]), with its comparison period.
      *
      * Metric detail: the focus's request of D−1, D+1, … up to [PrefetchRules.metricDayRadius]
      * ([PrefetchRules.meteredMetricDayRadius] when [metered]), in the Day order and limits, and no
@@ -42,7 +44,8 @@ object PrefetchPlanner {
         is PrefetchFocus.Day -> days(focus.date, today, metered, rules) +
             warm(today, metered, rules)
 
-        is PrefetchFocus.Period -> neighbours(focus, today, metered, rules)
+        is PrefetchFocus.Period -> neighbours(focus, today, metered, rules) +
+            otherLength(focus, metered, rules)
 
         is PrefetchFocus.MetricDay -> {
             val radius = if (metered) rules.meteredMetricDayRadius else rules.metricDayRadius
@@ -77,8 +80,8 @@ object PrefetchPlanner {
     }
 
     /**
-     * The periods the Week/Month tabs open on (containing [today]) and the ones before them, weeks
-     * first, each with its comparison period.
+     * The periods Trends opens on (containing [today]) and the ones before them, weeks first, each
+     * with its comparison period.
      */
     private fun warm(today: LocalDate, metered: Boolean, rules: PrefetchRules): List<PrefetchItem> {
         val kinds = if (metered) rules.meteredWarmPeriods else rules.warmPeriods
@@ -109,7 +112,17 @@ object PrefetchPlanner {
         }
     }
 
-    /** The week or month containing [date] (ISO week, calendar month), as Week/Month show it. */
+    private fun otherLength(
+        focus: PrefetchFocus.Period,
+        metered: Boolean,
+        rules: PrefetchRules,
+    ): List<PrefetchItem> {
+        val wanted = if (metered) rules.meteredOtherLength else rules.otherLength
+        val other = focus.otherLength?.takeIf { wanted } ?: return emptyList()
+        return listOf(PrefetchItem.Period(other, shift(other, focus.kind.other, -1)))
+    }
+
+    /** The week or month containing [date] (ISO week, calendar month), as Trends shows it. */
     fun current(kind: PeriodKind, date: LocalDate): DateRange = when (kind) {
         PeriodKind.Week -> DateRange.isoWeek(date)
         PeriodKind.Month -> DateRange.month(date)

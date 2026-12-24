@@ -7,6 +7,8 @@
      exactly as in values/. trends_ref_* carry their article ("a semana passada") because trends_change_*
      put them after "que". -->
 <resources>
+    <string name="trends_length_week">Semana</string>
+    <string name="trends_length_month">Mês</string>
     <string name="trends_hint_week_not_synced_title">Nada sincronizado nesta semana ainda</string>
     <string name="trends_hint_month_not_synced_title">Nada sincronizado neste mês ainda</string>
     <string name="trends_hint_week_not_synced_body">Use o relógio — assim que ele sincronizar com o Garmin Connect, sua semana aparece aqui.</string>

@@ -5,8 +5,7 @@
      Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
 <resources>
     <string name="nav_today">Aujourd’hui</string>
-    <string name="nav_week">Semaine</string>
-    <string name="nav_month">Mois</string>
+    <string name="nav_trends">Tendances</string>
     <string name="nav_activities">Activités</string>
     <string name="activities_title">Activités</string>
 

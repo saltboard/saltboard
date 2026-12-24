@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.trends
 
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.prefetch.PrefetchConditions
 import io.github.saltboard.data.prefetch.PrefetchGate
 import io.github.saltboard.data.prefetch.PrefetchPlanner
@@ -64,11 +65,12 @@ class TrendsViewModelPrefetchTest {
             compute = dispatcher,
         )
 
-    /** No foreground request in flight (or [busy] ones), never cooling down. */
-    private class FakeGate(busy: Int = 0) : PrefetchGate {
+    /** No foreground request in flight (or [busy] ones). */
+    private class FakeGate(busy: Int = 0, private val coolingDown: Boolean = false) :
+        PrefetchGate {
         override val foregroundInFlight = MutableStateFlow(busy)
 
-        override fun isCoolingDown() = false
+        override fun isCoolingDown() = coolingDown
     }
 
     /** The real prefetcher over [repo], on Wi-Fi, in virtual time. */
@@ -85,6 +87,14 @@ class TrendsViewModelPrefetchTest {
         clock = FakeClock({ today }, { testScheduler.currentTime }),
         rules = rules,
     )
+
+    /**
+     * Garmin names a weigh-in before every range, so the Weight card needs no backwards search
+     * (#143, TrendsWeighInSearchTest) and only the periods' own requests count.
+     */
+    private fun repositoryWithWeighIn() = FakeGarminRepository().apply {
+        weightPrevious = WeightEntry(calendarDate = "2026-06-01", date = 1L, weight = 80_000.0)
+    }
 
     /** Lets the prefetch worker (backgroundScope, ignored by advanceUntilIdle) run for a while. */
     private fun TestScope.settle() {
@@ -138,12 +148,12 @@ class TrendsViewModelPrefetchTest {
     }
 
     /**
-     * When the app opens, everything is loaded before the first swipe: after Today's warm-up the
-     * Week and Month tabs open from the cache, with the previous period ready for the swipe, and send no
-     * request for any of it.
+     * When the app opens, everything is loaded before the first swipe: after Today's warm-up Trends
+     * opens from the cache in both lengths, with the previous period ready for the swipe, and sends
+     * no request for any of it.
      */
     @Test
-    fun weekAndMonthOpenFromTheCacheAfterToday() = runTest(dispatcher) {
+    fun bothLengthsOpenFromTheCacheAfterToday() = runTest(dispatcher) {
         val repo = FakeGarminRepository()
         val prefetcher = prefetcher(repo)
         prefetcher.focus(PrefetchFocus.Day(today))
@@ -157,7 +167,7 @@ class TrendsViewModelPrefetchTest {
             compute = dispatcher,
         )
         runCurrent()
-        // Read from the cache before any request: the tabs show their period, not the skeleton.
+        // Read from the cache before any request: the period, not the skeleton.
         assertNotNull(week.state.value.content.data)
         assertNotNull(month.state.value.content.data)
         assertEquals(thisWeek, week.state.value.range)
@@ -232,6 +242,109 @@ class TrendsViewModelPrefetchTest {
                 assertTrue("$period page $page", repo.network.any { range in it })
             }
         }
+    }
+
+    /** After Today's warm-up a change of the length, both ways, shows data at once for free. */
+    @Test
+    fun changingTheLengthAfterTodayCostsNothing() = runTest(dispatcher) {
+        val repo = repositoryWithWeighIn()
+        val prefetcher = prefetcher(repo)
+        prefetcher.focus(PrefetchFocus.Day(today))
+        settle()
+        val vm = viewModel(repo, prefetcher)
+        settle()
+        val networkBefore = repo.network.size
+        val states = record(vm)
+        for (length in listOf(TrendsPeriod.Month, TrendsPeriod.Week, TrendsPeriod.Month)) {
+            vm.showLength(length)
+            assertEquals(length.rangeContaining(today), vm.state.value.range)
+            assertEquals(length, vm.state.value.period)
+            assertNotNull(vm.state.value.content.data)
+            settle()
+        }
+        assertTrue(states.none { it.content.isLoading })
+        assertEquals(emptyList<String>(), repo.network.drop(networkBefore))
+    }
+
+    /**
+     * The month of an older week is prefetched after the week's neighbours, so the change shows it
+     * at once and asks for none of it again; back again is the week that was shown.
+     */
+    @Test
+    fun theOtherLengthOfAnOlderWeekIsPrefetchedLast() = runTest(dispatcher) {
+        val repo = repositoryWithWeighIn()
+        val vm = viewModel(repo, prefetcher(repo))
+        settle()
+        val before = repo.network.size
+        val week = DateRange.isoWeek(LocalDate.parse("2026-08-12"))
+        val month = DateRange.month(LocalDate.parse("2026-08-12"))
+        vm.showContaining(week.start)
+        settle()
+        val asked = repo.network.drop(before)
+        val firstOfMonth = asked.indexOfFirst { "$month" in it }
+        val next = PrefetchPlanner.shift(week, PeriodKind.Week, 1)
+        assertTrue("$asked", firstOfMonth > asked.indexOfFirst { "$next" in it })
+        val networkBefore = repo.network.size
+        vm.showLength(TrendsPeriod.Month)
+        assertEquals(month, vm.state.value.range)
+        assertNotNull(vm.state.value.content.data)
+        settle()
+        assertTrue(repo.network.drop(networkBefore).none { "$month" in it })
+        vm.showLength(TrendsPeriod.Week)
+        assertEquals(week, vm.state.value.range)
+        assertNotNull(vm.state.value.content.data)
+    }
+
+    /** During a 429 cool-down the other length is not prefetched either. */
+    @Test
+    fun theOtherLengthRespectsTheCooldown() = runTest(dispatcher) {
+        val repo = FakeGarminRepository()
+        val vm = viewModel(repo, prefetcher(repo, FakeGate(coolingDown = true)))
+        settle()
+        val month = DateRange.month(today)
+        assertTrue("${repo.network}", repo.network.none { "$month" in it })
+        assertEquals(TrendsPeriod.Week, vm.state.value.period)
+    }
+
+    /**
+     * A length that is not in the cache keeps the rules of a swipe: its skeletons at once, no
+     * request before it has stayed, and none at all for one passed over.
+     */
+    @Test
+    fun anUncachedLengthLoadsOnceItStays() = runTest(dispatcher) {
+        val repo = repositoryWithWeighIn()
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        val before = repo.network.size
+        vm.showLength(TrendsPeriod.Month)
+        assertTrue(vm.state.value.content.isLoading)
+        testScheduler.advanceTimeBy(100)
+        vm.showLength(TrendsPeriod.Week)
+        assertNotNull(vm.state.value.content.data)
+        advanceUntilIdle()
+        assertEquals(emptyList<String>(), repo.network.drop(before))
+        vm.showLength(TrendsPeriod.Month)
+        advanceUntilIdle()
+        assertNotNull(vm.state.value.content.data)
+        assertTrue(repo.network.drop(before).any { "${DateRange.month(today)}" in it })
+    }
+
+    /** The arrows, the pager and "Go to this month" act on the chosen length. */
+    @Test
+    fun steppingFollowsTheChosenLength() = runTest(dispatcher) {
+        val vm = viewModel(FakeGarminRepository())
+        vm.showLength(TrendsPeriod.Month)
+        vm.previous()
+        assertEquals(DateRange.month(LocalDate.parse("2026-11-01")), vm.state.value.range)
+        vm.showPage(4)
+        assertEquals(DateRange.month(LocalDate.parse("2026-08-01")), vm.state.value.range)
+        vm.next()
+        assertEquals(DateRange.month(LocalDate.parse("2026-09-01")), vm.state.value.range)
+        assertEquals(TrendsPeriod.Month.maxPage(today), vm.state.value.maxPage)
+        vm.showToday()
+        assertEquals(DateRange.month(today), vm.state.value.range)
+        vm.showLength(TrendsPeriod.Week)
+        assertEquals(thisWeek, vm.state.value.range)
     }
 
     /** A swipe drops the prefetch queue around the period being left at once. */

@@ -30,7 +30,7 @@ internal class TabLabelChecks(
         compose.onAllNodes(IS_TAB and hasAnyAncestor(hasTestTag(tag))).fetchSemanticsNodes()
 
     /**
-     * Four tabs of at least 48 × 48 dp that do not overlap; each shows its whole label on one line
+     * The tabs, of at least 48 × 48 dp, do not overlap; each shows its whole label on one line
      * inside itself and at least [gap] dp from its sides, all in one size of at least
      * [SMALLEST] dp, and is named by it.
      */

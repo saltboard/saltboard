@@ -70,7 +70,7 @@ class AttributionStatesRenderTest(
     private fun render(set: QaDataSet, qaState: QaState): Rect {
         val qaScreen = QaScreen.parse(screen)
         val app = SyntheticApp(compose.activity, set, qaState)
-        app.applySettings(ScreenshotRenderTest.startTab(qaScreen))
+        app.applySettings(ScreenshotRenderTest.start(qaScreen))
         val route = ScreenshotRenderTest.launchRoute(qaScreen, app.account)
         if (content == null) {
             content = app.container to route

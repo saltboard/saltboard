@@ -20,6 +20,8 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.ui.components.LingeringStretchFactory
+import io.github.saltboard.feature.trends.TrendsPeriod
+import io.github.saltboard.qa.QaStart
 import io.github.saltboard.qa.SyntheticApp
 import io.github.saltboard.testing.settle
 import io.github.saltboard.testing.settleUntil
@@ -33,7 +35,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The whole app on Today, Week, Month and a metric detail with a synthetic account (as the QA screenshots job
+ * The whole app on Today, Trends in both lengths and a metric detail with a synthetic account (as the QA screenshots job
  * renders it): after a sideways wiggle on the screen's first page, which pulls past its end, the
  * page's cards still scroll up and down, and so do those of an older page (#147).
  *
@@ -58,10 +60,10 @@ class SwipeScreensScrollLockTest {
     private val pulledPastTheEnd: Boolean
         get() = HapticFeedbackType.Reject in haptics.played
 
-    /** Opens the app on [tab], with [metric]'s detail pushed on it when given. */
-    private fun open(tab: TopLevelDestination, metric: DetailMetric? = null) {
+    /** Opens the app on [start], with [metric]'s detail pushed on it when given. */
+    private fun open(start: QaStart, metric: DetailMetric? = null) {
         val app = SyntheticApp(compose.activity)
-        app.applySettings(tab.name)
+        app.applySettings(start)
         compose.mainClock.autoAdvance = false
         val route = metric?.let {
             MetricDetailRoute(it.name, "${app.account.today}", it.defaultRange.name)
@@ -167,9 +169,9 @@ class SwipeScreensScrollLockTest {
         settleOnCards(steps = 0)
     }
 
-    private fun checkScreen(tab: TopLevelDestination, metric: DetailMetric? = null) {
-        open(tab, metric)
-        val name = metric?.name ?: tab.name
+    private fun checkScreen(start: QaStart, metric: DetailMetric? = null) {
+        open(start, metric)
+        val name = metric?.name ?: "$start"
         wiggle()
         assertTrue("$name: the wiggle did not pull past the first page", pulledPastTheEnd)
         assertScrollsVertically("$name, the first page")
@@ -178,21 +180,20 @@ class SwipeScreensScrollLockTest {
     }
 
     @Test
-    fun todayScrollsAfterAWiggle() = checkScreen(TopLevelDestination.Today)
+    fun todayScrollsAfterAWiggle() = checkScreen(QaStart())
 
     @Test
-    fun weekScrollsAfterAWiggle() = checkScreen(TopLevelDestination.Week)
+    fun weekScrollsAfterAWiggle() = checkScreen(QaStart(TrendsPeriod.Week))
 
     @Test
-    fun monthScrollsAfterAWiggle() = checkScreen(TopLevelDestination.Month)
+    fun monthScrollsAfterAWiggle() = checkScreen(QaStart(TrendsPeriod.Month))
 
     /**
      * A metric detail pages through the same pager (#142). Sleep's page (the night, the Sleep
      * coach, the History card) is taller than the window, and its stage bar takes no drag.
      */
     @Test
-    fun metricDetailScrollsAfterAWiggle() =
-        checkScreen(TopLevelDestination.Today, DetailMetric.Sleep)
+    fun metricDetailScrollsAfterAWiggle() = checkScreen(QaStart(), DetailMetric.Sleep)
 
     /** Records the feedback the app plays. */
     private class RecordingHaptics : HapticFeedback {

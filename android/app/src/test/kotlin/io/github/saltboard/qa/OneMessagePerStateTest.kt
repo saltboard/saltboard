@@ -119,7 +119,7 @@ class OneMessagePerStateTest(private val screen: String, private val state: Stri
         val qaScreen = QaScreen.parse(screen)
         val qaState = QaState.parse(state)
         val app = SyntheticApp(compose.activity, state = qaState)
-        app.applySettings(ScreenshotRenderTest.startTab(qaScreen))
+        app.applySettings(ScreenshotRenderTest.start(qaScreen))
         compose.mainClock.autoAdvance = false
         compose.setContent { SaltboardRoot(app.container, null) }
         if (qaState.refreshes) {

@@ -2,10 +2,12 @@
 <!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Arabic (ar). Translated with AI (rules: docs/ux-i18n.md).
-     Week and Month screens. Counts with two numbers ("3 of 7 days") use a neutral "noun: x of y" form, which is
+     Trends screen. Counts with two numbers ("3 of 7 days") use a neutral "noun: x of y" form, which is
      correct for every plural category. Keep placeholders exactly as in values/. -->
 <resources>
     <!-- Header and states -->
+    <string name="trends_length_week">الأسبوع</string>
+    <string name="trends_length_month">الشهر</string>
     <!-- Empty periods (docs/ux-empty-states.md section 5) -->
     <string name="trends_hint_week_not_synced_title">لم تتم مزامنة شيء هذا الأسبوع بعد</string>
     <string name="trends_hint_month_not_synced_title">لم تتم مزامنة شيء هذا الشهر بعد</string>

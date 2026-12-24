@@ -3,6 +3,7 @@
 
 package io.github.saltboard.navigation
 
+import io.github.saltboard.feature.trends.TrendsPeriod
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -17,9 +18,9 @@ class LaunchPolicyTest {
     }
 
     @Test
-    fun fourTabs() {
+    fun theStoredNamesOfTheTabs() {
         assertEquals(
-            listOf("Today", "Week", "Month", "Activities"),
+            listOf("Today", "Trends", "Activities"),
             TopLevelDestination.entries.map { it.name },
         )
     }
@@ -35,8 +36,30 @@ class LaunchPolicyTest {
         assertEquals(TopLevelDestination.Today, LaunchPolicy.startTab(null))
         assertEquals(TopLevelDestination.Today, LaunchPolicy.startTab(""))
         // A tab renamed or removed in a later build.
-        assertEquals(TopLevelDestination.Today, LaunchPolicy.startTab("Trends"))
         assertEquals(TopLevelDestination.Today, LaunchPolicy.startTab("month"))
+    }
+
+    /** A build with a tab for weeks and one for months stores their names. */
+    @Test
+    fun aStoredWeekOrMonthTabOpensTrendsWithThatLength() {
+        TrendsPeriod.entries.forEach { length ->
+            assertEquals(TopLevelDestination.Trends, LaunchPolicy.startTab(length.name))
+            assertEquals(length, LaunchPolicy.trendsLength(stored = null, lastTab = length.name))
+            // The tab was written by the build that ran last, so it is newer than a stored length.
+            val stored = length.other.name
+            assertEquals(length, LaunchPolicy.trendsLength(stored, lastTab = length.name))
+        }
+        assertEquals(listOf("Week", "Month"), TrendsPeriod.entries.map { it.name })
+    }
+
+    @Test
+    fun trendsOpensWithTheLengthShownLastWhicheverTabWas() {
+        listOf("Trends", "Today", "Activities", null).forEach { lastTab ->
+            assertEquals(TrendsPeriod.Month, LaunchPolicy.trendsLength("Month", lastTab))
+            assertEquals(TrendsPeriod.Week, LaunchPolicy.trendsLength("Week", lastTab))
+            assertEquals(TrendsPeriod.Week, LaunchPolicy.trendsLength(null, lastTab))
+            assertEquals(TrendsPeriod.Week, LaunchPolicy.trendsLength("Year", lastTab))
+        }
     }
 
     @Test
@@ -46,8 +69,8 @@ class LaunchPolicyTest {
             LaunchPolicy.startTab("Activities", requested = TopLevelDestination.Today),
         )
         assertEquals(
-            TopLevelDestination.Week,
-            LaunchPolicy.startTab(null, requested = TopLevelDestination.Week),
+            TopLevelDestination.Trends,
+            LaunchPolicy.startTab(null, requested = TopLevelDestination.Trends),
         )
     }
 

@@ -14,11 +14,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.add
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.union
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.runtime.Composable
@@ -137,16 +139,16 @@ val LocalTranslucentBackdrop = staticCompositionLocalOf<TranslucentBackdrop?> { 
 val LocalTranslucentQuality = compositionLocalOf { TranslucentQuality.Frosted }
 
 /**
- * Extra bottom space the floating tab bar needs above the navigation bar (0 when no tab bar is
- * shown). The translucent bars shell provides it; [saltboardScaffoldInsets] adds it to each
- * screen's insets so lists end above the bar and snackbars float over it.
+ * The place the app's tab bar takes on a tab, whether or not it is drawn there right now; null on
+ * pushed screens and outside the app's shell, which provides it in both looks. Through
+ * [saltboardScaffoldInsets] lists end above the bar and snackbars float over it.
  */
-val LocalTranslucentBottomBarClearance = compositionLocalOf { 0.dp }
+val LocalTabBarInsets = compositionLocalOf<WindowInsets?> { null }
 
 /**
  * Space taken by chrome that content scrolls under: the top bar and the system/tab bars at the
- * bottom. Lists add it to their content padding ([withTranslucentChrome]); it is zero with the
- * Expressive look.
+ * bottom. Lists add it to their content padding ([withTranslucentChrome]). With the Expressive look
+ * that is only the tab bar.
  */
 @Immutable
 data class TranslucentChrome(val top: Dp = 0.dp, val bottom: Dp = 0.dp)
@@ -277,8 +279,10 @@ private fun translucentRenderEffect(blurPx: Float, matrix: FloatArray): RenderEf
 }
 
 /**
- * The content area of a screen's Scaffold. Expressive look: exactly
- * `Box(Modifier.fillMaxSize().padding(padding))`. Translucent bars: content fills the whole window
+ * The content area of a screen's Scaffold. Expressive look:
+ * `Box(Modifier.fillMaxSize().padding(padding))`, but on a tab the content runs on behind the tab
+ * bar, so nothing under a detail that opens or closes changes its size while the bar leaves or
+ * returns; the lists get the bar's place as [LocalTranslucentChrome]. Translucent bars: content fills the whole window
  * so it scrolls under the top bar and the floating tab bar, is recorded as a backdrop source, and the
  * top/bottom [padding] is handed to the lists as [LocalTranslucentChrome].
  */
@@ -289,7 +293,7 @@ fun SaltboardScreenContent(
     content: @Composable BoxScope.() -> Unit,
 ) {
     if (!LocalSaltboardLook.current.isTranslucentBars) {
-        Box(modifier.fillMaxSize().padding(padding), content = content)
+        ExpressiveContent(padding, modifier, content)
         return
     }
     val backdrop = LocalTranslucentBackdrop.current
@@ -323,9 +327,33 @@ fun SaltboardScreenContent(
     }
 }
 
+@Composable
+private fun ExpressiveContent(
+    padding: PaddingValues,
+    modifier: Modifier,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    if (LocalTabBarInsets.current == null) {
+        Box(modifier.fillMaxSize().padding(padding), content = content)
+        return
+    }
+    val layoutDirection = LocalLayoutDirection.current
+    val around = PaddingValues(
+        start = padding.calculateStartPadding(layoutDirection),
+        top = padding.calculateTopPadding(),
+        end = padding.calculateEndPadding(layoutDirection),
+    )
+    Box(modifier.fillMaxSize().padding(around)) {
+        CompositionLocalProvider(
+            LocalTranslucentChrome provides
+                TranslucentChrome(bottom = padding.calculateBottomPadding()),
+        ) { content() }
+    }
+}
+
 /**
  * These padding values plus the chrome that content scrolls under ([LocalTranslucentChrome]);
- * unchanged with M3E.
+ * unchanged on a pushed screen with M3E.
  */
 @Composable
 fun PaddingValues.withTranslucentChrome(): PaddingValues {
@@ -341,15 +369,14 @@ fun PaddingValues.withTranslucentChrome(): PaddingValues {
 }
 
 /**
- * Scaffold `contentWindowInsets` for screens: the default, plus room for the floating tab bar
- * when it is shown ([LocalTranslucentBottomBarClearance]). With M3E this is exactly
- * `ScaffoldDefaults.contentWindowInsets`.
+ * Scaffold `contentWindowInsets` for screens: the default and, on a tab, the place of the bar under
+ * it ([LocalTabBarInsets]; a rail stands beside the whole page).
  */
 @Composable
 fun saltboardScaffoldInsets(): WindowInsets {
     val base = ScaffoldDefaults.contentWindowInsets
-    val clearance = LocalTranslucentBottomBarClearance.current
-    return if (clearance > 0.dp) base.add(WindowInsets(bottom = clearance)) else base
+    val tabBar = LocalTabBarInsets.current ?: return base
+    return base.union(tabBar.only(WindowInsetsSides.Bottom))
 }
 
 /**

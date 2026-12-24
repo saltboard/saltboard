@@ -5,6 +5,8 @@
      Missing keys fall back to English. Garmin Connect Japan terms (Body Battery, 強度の高い運動時間, 安静時心拍数, VO2 Max);
      unit symbols stay Latin (km, kg). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
 <resources>
+    <string name="trends_length_week">週</string>
+    <string name="trends_length_month">月</string>
     <string name="trends_hint_week_not_synced_title">今週はまだ何も同期されていません</string>
     <string name="trends_hint_month_not_synced_title">今月はまだ何も同期されていません</string>
     <string name="trends_hint_week_not_synced_body">ウォッチを着けてください。Garmin Connect と同期すると、ここに今週のデータが表示されます。</string>

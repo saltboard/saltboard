@@ -274,12 +274,12 @@ private fun TitleRowButtons(
  */
 @Composable
 private fun stepsFitBesideTitle(title: String, period: BarPeriod, room: Dp): Boolean {
-    val kind = period.kind
-    val titles = if (kind == null) {
+    val kinds = period.kinds
+    val titles = if (kinds.isEmpty()) {
         listOf(title)
     } else {
-        remember(kind, Format.locale()) { PeriodTitles.sampleTitles(kind) } +
-            kind.words.map { stringResource(it.word) }
+        remember(kinds, Format.locale()) { kinds.flatMap { PeriodTitles.sampleTitles(it) } } +
+            kinds.flatMap { it.words }.map { stringResource(it.word) }
     }
     val width = with(LocalDensity.current) { widestSmallTitle(titles).toDp() }
     return width + PICKER_ICON_SIZE + ROUNDING <= room
@@ -373,7 +373,7 @@ private fun MainTopBarPreviews() {
         subtitle = subtitle,
         period = BarPeriod(
             order = if (current) 1 else 0,
-            kind = PeriodKind.Day,
+            kinds = listOf(PeriodKind.Day),
             isCurrent = current,
             canGoBack = true,
             canGoForward = !current,

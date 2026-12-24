@@ -4,7 +4,6 @@
 package io.github.saltboard.qa
 
 import io.github.saltboard.navigation.LoginRoute
-import io.github.saltboard.navigation.TopLevelDestination
 import java.io.File
 import java.time.LocalDateTime
 import java.time.ZoneOffset
@@ -47,7 +46,7 @@ class QaJobInStepTest {
                 LoginRoute::class
             } else {
                 val route = ScreenshotRenderTest.launchRoute(screen, account)
-                    ?: TopLevelDestination.valueOf(ScreenshotRenderTest.startTab(screen)).route
+                    ?: ScreenshotRenderTest.start(screen).tab.route
                 route::class
             }
         }.map { checkNotNull(it.simpleName) }.toSet()

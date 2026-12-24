@@ -155,7 +155,7 @@ fun TodayScreen(
                 subtitle = title.detail,
                 period = BarPeriod(
                     order = state.date.toEpochDay(),
-                    kind = PeriodKind.Day,
+                    kinds = listOf(PeriodKind.Day),
                     isCurrent = state.isToday,
                     canGoBack = state.date.isAfter(oldest),
                     canGoForward = state.canGoForward,

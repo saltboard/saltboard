@@ -23,6 +23,7 @@ import io.github.saltboard.core.ui.theme.CornerStyle
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.feature.share.ShareCard
 import io.github.saltboard.feature.share.previewModel
+import io.github.saltboard.feature.trends.TrendsPeriod
 import io.github.saltboard.navigation.ActivityDetailRoute
 import io.github.saltboard.navigation.DayRoute
 import io.github.saltboard.navigation.DeveloperOptionsRoute
@@ -114,7 +115,7 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
             clock = clock,
             share = case.share,
         )
-        runBlocking { container.applySettings(request.appSettings, startTab(request.screen)) }
+        runBlocking { container.applySettings(request.appSettings, start(request.screen)) }
         if (request.screen.kind in DEVELOPER_SCREENS) {
             runBlocking {
                 SyntheticNetworkLog.prepare(container.developerOptions, request.screen.kind)
@@ -340,23 +341,26 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
             return "$locale-$direction-$window-$theme-$density"
         }
 
-        /** The tab a cold start opens on: the screen's own tab, or the one it is pushed on. */
-        fun startTab(screen: QaScreen): String = when (screen.kind) {
-            QaScreen.Kind.Week, QaScreen.Kind.ActivitiesFiltered -> TopLevelDestination.Week
+        /**
+         * Where a cold start opens: the screen's own tab, or the one it is pushed on. `week` and
+         * `month` are the two lengths of Trends.
+         */
+        fun start(screen: QaScreen): QaStart = when (screen.kind) {
+            QaScreen.Kind.Week, QaScreen.Kind.ActivitiesFiltered -> QaStart(TrendsPeriod.Week)
 
-            QaScreen.Kind.Month, QaScreen.Kind.Day -> TopLevelDestination.Month
+            QaScreen.Kind.Month, QaScreen.Kind.Day -> QaStart(TrendsPeriod.Month)
 
             QaScreen.Kind.Activities,
             QaScreen.Kind.ActivityDetail,
             QaScreen.Kind.ActivityDetailLap,
             QaScreen.Kind.JoinedSession,
             QaScreen.Kind.ShareScreen,
-            -> TopLevelDestination.Activities
+            -> QaStart(TopLevelDestination.Activities)
 
-            else -> TopLevelDestination.Today
-        }.name
+            else -> QaStart()
+        }
 
-        /** The screen pushed on top of [startTab], if the screen is not a tab itself. */
+        /** The screen pushed on top of [start], if the screen is not a tab itself. */
         fun launchRoute(screen: QaScreen, account: SyntheticAccount): Any? = when (screen.kind) {
             // With a lap, the render then steps to it (QaLapSelector).
             QaScreen.Kind.ActivityDetail, QaScreen.Kind.ActivityDetailLap ->
@@ -403,7 +407,7 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
         )
 
         /**
-         * The Activities list as Week's "Activities by type" pushes it: the type group of the
+         * The Activities list as "Activities by type" on Trends pushes it: the type group of the
          * newest activity (running without any) in the week (Monday to Sunday) of that activity,
          * or of today, so the list shows rows.
          */

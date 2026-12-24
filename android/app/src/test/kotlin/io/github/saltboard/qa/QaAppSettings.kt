@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.Preferences
 import io.github.saltboard.core.units.ClockFormat
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.prefs.AppPreferences
+import io.github.saltboard.feature.trends.TrendsPeriod
 import io.github.saltboard.navigation.TopLevelDestination
 import java.lang.reflect.Modifier
 import java.lang.reflect.ParameterizedType
@@ -81,6 +82,7 @@ class QaAppSettings private constructor(val values: Map<PreferenceSchema.Entry, 
             "units" to UnitSystem.entries.map { it.key },
             "clock_format" to ClockFormat.entries.map { it.key },
             "last_tab" to TopLevelDestination.entries.map { it.name },
+            "trends_length" to TrendsPeriod.entries.map { it.name },
         )
 
         private val BOOLEANS = mapOf("on" to true, "true" to true, "off" to false, "false" to false)

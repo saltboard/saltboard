@@ -143,7 +143,7 @@ class ActivityDetailMapRenderTest {
     /** Draws the detail of [dataSet]'s newest activity as the QA job does, and lets it load. */
     private fun open(dataSet: QaDataSet) {
         val app = SyntheticApp(compose.activity, dataSet)
-        app.applySettings(TopLevelDestination.Activities.name)
+        app.applySettings(QaStart(TopLevelDestination.Activities))
         val route = ActivityDetailRoute(app.account.activities.first().id)
         compose.mainClock.autoAdvance = false
         compose.setContent { SaltboardRoot(app.container, route) }
