@@ -287,6 +287,7 @@ class SyntheticAccountTest {
             sports(QaDataSet.PastSports).past.map { it.group },
         )
         assertTrue(sports(QaDataSet.TypicalDay).past.isEmpty())
+        assertEquals(listOf(ActivityGroup.WaterSports), sports(QaDataSet.OneSport).now)
     }
 
     @Test

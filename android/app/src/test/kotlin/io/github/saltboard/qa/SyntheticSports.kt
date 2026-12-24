@@ -32,9 +32,10 @@ internal val QaDataSet.shownSports: List<SyntheticActivityKind>
 
 /**
  * The sport of a day [daysAgo] whose turn [usual] has. In [QaDataSet.PastSports] the gym ended five
- * months ago, and the rides more than a year before that.
+ * months ago, and the rides more than a year before that; [QaDataSet.OneSport] has one for all.
  */
 internal fun QaDataSet.sportOn(daysAgo: Long, usual: SyntheticActivityKind) = when {
+    this == QaDataSet.OneSport -> SyntheticActivityKind.Wakesurfing
     this != QaDataSet.PastSports -> usual
     usual in GYM && daysAgo < GYM_ENDED -> SyntheticActivityKind.LapSwimming
     usual == SyntheticActivityKind.Hiking && daysAgo > RIDES_ENDED -> SyntheticActivityKind.Cycling

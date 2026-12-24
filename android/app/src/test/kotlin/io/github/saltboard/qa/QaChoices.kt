@@ -201,6 +201,9 @@ enum class QaDataSet(val key: String) {
     /** Typical data; the last seven days have an activity of each of the app's sports. */
     EverySport("every-sport"),
 
+    /** Typical data of somebody who only wakesurfs: a list in one colour. */
+    OneSport("one-sport"),
+
     /**
      * Typical data, but the last time in the gym was five months ago and the last ride 16 months ago:
      * both wait under "More sports" and stand under "Not recently" on Me.

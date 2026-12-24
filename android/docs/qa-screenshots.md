@@ -120,6 +120,7 @@ synthetic FIT files' tracks are made up), and activity ids are small made-up num
 | `walk-with-indoor-laps` | The newest activity is a walk that went indoors, without details, so its track comes from the FIT file: 4 laps, lap 2 without any GPS point, lap 3 with only three drifting fixes |
 | `yard-pool-swim` | The newest activity is a 1,500 yd swim in a 25 yd pool: distances, pace (/100 yd), intervals and stroke distance in yards; the list row stays in meters |
 | `every-sport` | The last seven days have an activity of each of the app's sports: run, ride, pool swim, wakesurf, hike, strength, skiing |
+| `one-sport` | Typical data of somebody who only wakesurfs: a list in one colour |
 | `past-sports` | The last time in the gym was five months ago and the last ride 16 months ago: on `activities` both wait under "More sports", on `me` they stand under "Not recently" |
 | `unusual-activities` | The newest activity has no name and no number, the one before took 25 seconds, the one before that 26 hours and has a long name |
 
