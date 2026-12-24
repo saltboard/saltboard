@@ -40,6 +40,22 @@ class NiceTicksTest {
         }
     }
 
+    /** A level that moves by less than 1 is no storm: whole numbers, at least the smallest span. */
+    @Test
+    fun aLevelHasASmallestSpanAroundItsMiddle() {
+        assertEquals(listOf(46.0, 48.0, 50.0), levelTicks(listOf(47.1, 47.9, 47.6), 4))
+        assertEquals(listOf(45.0, 47.0, 49.0), levelTicks(listOf(47.0), 4))
+        assertEquals(listOf(42.0, 46.0, 50.0), levelTicks(listOf(42.6, 48.7), 4))
+        assertEquals(null, levelTicks(emptyList(), 4))
+        for (tenths in 0..40) {
+            val values = listOf(47.0 + tenths / 10.0, 47.0)
+            val ticks = levelTicks(values, 4)!!
+            assertTrue("$values: $ticks", ticks.first() <= values.min())
+            assertTrue("$values: $ticks", ticks.last() >= values.max())
+            assertTrue("$values: $ticks", ticks.last() - ticks.first() >= 4)
+        }
+    }
+
     @Test
     fun axisNumbers() {
         assertEquals("6k", chartAxisNumber(6000.0))

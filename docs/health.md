@@ -115,6 +115,8 @@ estimate with another:
 | Least data | 3 estimates in each half or year, and every day of it read (a year from 1 January on): no median of a part |
 | Threshold | ±1 ml/kg/min on the shown medians; below it "about the same" |
 | A sport that is over | no estimate in the last 12 months: no Running / Cycling switch; the two are never merged |
+| The number itself | Garmin's own whole number of the latest estimate (`vo2MaxValue`, the one on the watch; the precise value rounded half up only where Garmin sends none), on Me, in the detail, in the list of all metrics and in Today's row alike. It can lie beside a typical value of the last 90 days that is almost 1 higher or lower: one is the latest estimate, the other a median with one decimal |
+| Axis of the charts | whole numbers around the middle of the values, at least 4 ml/kg/min from end to end (`Vo2Trend.AXIS_SPAN`), on Me and in the detail: changes within the threshold must look small |
 | Where | the detail and Me (`ux-me.md` §3), by the same rules; Me shows both changes in the text colour of its card |
 | Wording | "typical value", never "median", in the app |
 | Not said | why it changed, a category, a comparison with other people |

@@ -74,7 +74,7 @@ in the last 12 months.
   words in the card's own text colour: no green for up, no red for down.
 - **The chart**: one dot per estimate and the typical value of each year as a line with its number. It starts at the
   first estimate that is on the phone and needs more than 90 days of estimates. Up to 13 months the axis names months, above
-  that years. It is a picture: values are read off in the detail.
+  that years. Its axis spans at least 4 ml/kg/min (`health.md` §2.3). It is a picture: values are read off in the detail.
 - **"Show earlier"** opens the detail, whose button of the same name loads a year at a time
   (`ux-fitness-metrics.md` §3). It is there while there can be earlier estimates: not once the search has reached the
   first one or its end in 2012. What the detail has loaded shows here afterwards.
@@ -115,7 +115,9 @@ In the first weeks a card says what is missing and why, so an empty place does n
 
 A pushed screen with every metric that has a detail (`DetailMetric`), grouped by topic: activity, fitness, heart, sleep,
 energy, body. Each row has its badge, its name and, where the phone has one, the latest value with its day ("Yesterday",
-"Dec 20", with the year when it is not this one). A tap opens the detail of today at its default range.
+"Dec 20", with the year when it is not this one). It is the day's value: for today the number that Today shows (Body
+Battery now, not the day's highest), except the intensity minutes, which Today adds up over the week. A tap opens the
+detail of today at its default range.
 
 The list **asks Garmin for nothing**: it reads the cache, also when it is old, and each detail loads its own data. A
 metric without a value on the phone has only its name. With "Show weight" off the weight is not listed.

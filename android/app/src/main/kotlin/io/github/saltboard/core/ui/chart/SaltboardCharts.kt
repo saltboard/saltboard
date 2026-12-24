@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.takeOrElse
@@ -333,7 +334,8 @@ private fun DrawScope.drawLevelLabel(
     val top = if (below + label.size.height <= floor) below else y - gap - label.size.height
     val at = Offset((left + right - label.size.width) / 2, top)
     drawText(label, edge, at, drawStyle = Stroke(4.dp.toPx(), join = StrokeJoin.Round))
-    drawText(label, topLeft = at)
+    // Named, as the paint of a measured text keeps the last style: the digits would be outlined, too.
+    drawText(label, topLeft = at, drawStyle = Fill)
 }
 
 /** One [ChartLevel] from [left] to [right] at [y]: a line in [color] with an [edge] around it. */

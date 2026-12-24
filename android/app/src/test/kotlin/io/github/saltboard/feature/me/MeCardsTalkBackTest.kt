@@ -163,7 +163,7 @@ class MeCardsTalkBackTest {
         assertEquals(DetailMetric.entries.size, rows.size)
         val spoken = rows.map { it.talkBackText() }
         assertEquals(
-            "Heart rate, 52 beats per minute, Resting heart rate, Yesterday",
+            "Heart rate, 52 beats per minute, Resting heart rate, yesterday",
             spoken[metrics.indexOf(DetailMetric.HeartRate)],
         )
         assertEquals(

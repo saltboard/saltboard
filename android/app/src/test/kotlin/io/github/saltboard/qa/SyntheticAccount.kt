@@ -195,6 +195,11 @@ class SyntheticAccount(
 
     private fun distance(date: LocalDate): Int = (steps(date) * STRIDE_M).roundToInt()
 
+    /** The level now, or at the end of a past day. */
+    private fun bodyBatteryLatest(date: LocalDate): Int = bodyBatteryLow(date).let {
+        if (date == today) BB_NOW.coerceIn(it, bodyBatteryHigh(date)) else it
+    }
+
     // ------------------------------------------------------------------ one day
 
     fun dailySummary(date: LocalDate): DailySummary? = date.takeIf(::hasDay)?.let {
@@ -215,11 +220,7 @@ class SyntheticAccount(
             maxHeartRate = maxHr(date),
             bodyBatteryHighestValue = bodyBatteryHigh(date),
             bodyBatteryLowestValue = bodyBatteryLow(date),
-            bodyBatteryMostRecentValue = if (date == today) {
-                BB_NOW.coerceIn(bodyBatteryLow(date), bodyBatteryHigh(date))
-            } else {
-                bodyBatteryLow(date)
-            },
+            bodyBatteryMostRecentValue = bodyBatteryLatest(date),
             bodyBatteryChargedValue = 60,
             bodyBatteryDrainedValue = 65,
             bodyBatteryAtWakeTime = bodyBatteryHigh(date),
@@ -351,7 +352,7 @@ class SyntheticAccount(
             bodyBattery = BodyBatteryV2(
                 maxValue = bodyBatteryHigh(date),
                 minValue = bodyBatteryLow(date),
-                latestValue = bodyBatteryLow(date),
+                latestValue = bodyBatteryLatest(date),
                 chargedValue = 60,
                 drainedValue = 65,
                 // The night ending on the day: its charge, and a nap that never counts as one.

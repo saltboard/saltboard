@@ -9,6 +9,7 @@ import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.ui.theme.Topic
 import io.github.saltboard.core.ui.topic
+import io.github.saltboard.data.model.DailySummary
 import io.github.saltboard.data.model.DailySummaryV2
 import java.time.LocalDate
 
@@ -37,10 +38,42 @@ object AllMetrics {
             .filter { (_, metrics) -> metrics.isNotEmpty() }
     }
 
-    /** The latest reading of each metric that [parts] have one of. */
-    fun readings(parts: MeParts): Map<DetailMetric, MetricReading> =
-        DetailMetric.entries.mapNotNull { metric -> reading(metric, parts)?.let { metric to it } }
-            .toMap()
+    /**
+     * The latest reading of each metric that [parts] have one of. Today's are those of Today's own
+     * [summary] where the phone has it: the days of [parts] can be fetched earlier, and the two
+     * screens must not show two numbers.
+     */
+    fun readings(parts: MeParts, summary: DailySummary? = null): Map<DetailMetric, MetricReading> =
+        DetailMetric.entries.mapNotNull { metric ->
+            val today = summary?.takeIf { it.includesWellnessData != false }
+                ?.let { ofToday(metric, it) }?.let { MetricReading(it, parts.today) }
+            (today ?: reading(metric, parts))?.let { metric to it }
+        }.toMap()
+
+    private fun ofToday(metric: DetailMetric, day: DailySummary): Double? = when (metric) {
+        DetailMetric.HeartRate -> day.restingHeartRate?.takeIf { it > 0 }?.toDouble()
+
+        DetailMetric.BodyBattery -> day.bodyBatteryMostRecentValue?.takeIf { it >= 0 }?.toDouble()
+
+        DetailMetric.Stress -> day.averageStressLevel?.takeIf { it >= 0 }?.toDouble()
+
+        DetailMetric.Spo2 -> day.averageSpo2?.takeIf { it > 0 }
+
+        DetailMetric.Steps -> day.totalSteps?.toDouble()
+
+        DetailMetric.Intensity -> day.intensityMinutes?.toDouble()
+
+        DetailMetric.ActiveKcal -> day.activeKilocalories
+
+        DetailMetric.Distance -> day.totalDistanceMeters?.toDouble()
+
+        DetailMetric.Sleep,
+        DetailMetric.Hrv,
+        DetailMetric.Vo2Max,
+        DetailMetric.FitnessAge,
+        DetailMetric.Weight,
+        -> null
+    }
 
     private fun reading(metric: DetailMetric, parts: MeParts): MetricReading? = when (metric) {
         DetailMetric.Sleep -> parts.nights?.valueOrNull.orEmpty().latest({ it.calendarDate }) {

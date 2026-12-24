@@ -51,6 +51,7 @@ import io.github.saltboard.core.ui.components.rememberTopBarScroll
 import io.github.saltboard.core.ui.components.scrollsTopBar
 import io.github.saltboard.core.ui.components.viewTrendClickable
 import io.github.saltboard.core.ui.formatValue
+import io.github.saltboard.core.ui.session.insideSentence
 import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.spokenMetricNumber
 import io.github.saltboard.core.ui.spokenMetricValue
@@ -243,7 +244,10 @@ private fun shownValue(metric: DetailMetric, value: Double): ShownValue {
 /** Under 200 % font a long unit still fits a 320 dp phone, larger than all of it is at 100 %. */
 private val NUMBER_MIN_SIZE = 10.sp
 
-/** The day of a reading: "Today", "Yesterday", "Dec 20"; the heart rate says which one it is. */
+/**
+ * The day of a reading: "Today", "Yesterday", "Dec 20". The heart rate says which one it is:
+ * "Resting heart rate, today".
+ */
 @Composable
 private fun readingDate(
     metric: DetailMetric,
@@ -251,15 +255,17 @@ private fun readingDate(
     today: LocalDate,
     long: Boolean = false,
 ): String {
-    val day = when (date) {
+    val word = when (date) {
         today -> stringResource(R.string.period_today)
         today.minusDays(1) -> stringResource(R.string.period_yesterday)
-        else -> Format.shortDate(date, today, long = long)
+        else -> null
     }
+    val day = Format.shortDate(date, today, long = long)
     return if (metric == DetailMetric.HeartRate) {
-        spokenParts(stringResource(R.string.fitness_factor_rhr), day)
+        val inText = word?.let { insideSentence(it) } ?: day
+        spokenParts(stringResource(R.string.fitness_factor_rhr), inText)
     } else {
-        day
+        word ?: day
     }
 }
 

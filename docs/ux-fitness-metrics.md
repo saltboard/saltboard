@@ -117,7 +117,7 @@ Same screen as every metric (`ux-metric-detail.md`), with these differences:
 - **Ranges:** 30D, 90D (default), 1Y, All (3 years, and the earlier years read on request). 7D is hidden: there would
   usually be 0–2 points.
 - **All years** (All): one dot per estimate without a line between them, and the median of each calendar year as a solid
-  `onSurface` line with a `surface` edge over the dots of that year (`ChartLevel`), on a labelled axis fitted to the data, without a filled area.
+  `onSurface` line with an edge in the colour of the card over the dots of that year (`ChartLevel`), on a labelled axis fitted to the data, without a filled area.
   Dots that would crowd (more than one per 4 dp) are 3 dp at 80 % instead of 4 dp. Each year's label stands in the middle
   of its year; where they do not fit, every second or third stays, and a year with a few weeks has none.
   The medians are also written under the chart (`2024 41.2`), one TalkBack stop. A year has a median only with at least
@@ -137,8 +137,8 @@ Same screen as every metric (`ux-metric-detail.md`), with these differences:
 - **Chart (`HistoryChart.Points`):** a point (4 dp, `seriesSteps`) on each estimate day using `vo2MaxPreciseValue`, joined by a
   2 dp line (no gaps: the value is defined between estimates; All has dots only, above). From the last estimate to the range end, a **dashed**
   2 dp segment at the same level ("no new estimate since"). The selected date's point is 6 dp with a 2 dp surface ring.
-  The Y axis is tight (floor(min) − 0.5 … ceil(max) + 0.5, 3 labels): a level chart, not a quantity, so it does not need
-  to start at 0. No population categories (health.md §3). On 90D and 1Y the person's own **usual band**: the mean of
+  The Y axis has 3 whole numbers around the middle of the values and spans at least 4 ml/kg/min (`health.md` §2.3): a level
+  chart, not a quantity, so it does not need to start at 0. No population categories (health.md §3). On 90D and 1Y the person's own **usual band**: the mean of
   the estimates in the range ± 1 (≥ 2 estimates), drawn as the baseline band (`ux-metric-detail.md` "Usual band"),
   with the legend "The shaded band is your usual VO2max (average of this range ± 1)." On 1Y that is the 12-month
   mean. On 90D a 12-month mean would need requests the range does not make, so the band is the range's own average,

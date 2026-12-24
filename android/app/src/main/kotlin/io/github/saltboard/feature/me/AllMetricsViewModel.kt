@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.data.prefs.Vo2HistoryDepth
+import io.github.saltboard.data.repository.DayCalls
 import io.github.saltboard.data.repository.GarminRepository
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineDispatcher
@@ -53,7 +54,10 @@ class AllMetricsViewModel(
             for (request in MeRequests.always + MeRequests.weighIn) {
                 request.peek(repository, loader, today)?.let { parts = it.into(parts) }
             }
-            val readings = withContext(compute) { AllMetrics.readings(parts) }
+            val summary = repository.cachedOnly {
+                DayCalls.summary.load(repository, today, refresh = false)
+            }
+            val readings = withContext(compute) { AllMetrics.readings(parts, summary) }
             _state.update { AllMetricsUiState(today, readings) }
         }
     }

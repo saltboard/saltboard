@@ -5,8 +5,10 @@ package io.github.saltboard.feature.me
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +38,7 @@ import io.github.saltboard.core.ui.chart.ChartInk
 import io.github.saltboard.core.ui.chart.SaltboardLineChart
 import io.github.saltboard.core.ui.chart.SmallBars
 import io.github.saltboard.core.ui.chart.dayX
+import io.github.saltboard.core.ui.chart.levelTicks
 import io.github.saltboard.core.ui.chart.monthStartLabels
 import io.github.saltboard.core.ui.chart.yearLabels
 import io.github.saltboard.core.ui.chart.yearLevels
@@ -121,8 +124,11 @@ internal fun Vo2Card(
             TextButton(
                 onClick = { open?.invoke() },
                 shapes = saltboardButtonShapes(),
+                contentPadding = PaddingValues(horizontal = TEXT_BUTTON_PADDING),
                 colors = ButtonDefaults.textButtonColors(contentColor = tone.content),
-                modifier = Modifier.heightIn(min = SaltboardSizes.minTouchTarget),
+                // Its text starts where the texts above it do; the touch area reaches further out.
+                modifier = Modifier.offset(x = -TEXT_BUTTON_PADDING)
+                    .heightIn(min = SaltboardSizes.minTouchTarget),
             ) {
                 Text(stringResource(R.string.fitness_vo2_show_earlier))
             }
@@ -162,6 +168,10 @@ private fun Vo2Chart(history: Vo2Years, tone: CardTone) {
     val labels = remember(window, Format.locale()) {
         if (window.dayCount > MONTHS_UP_TO_DAYS) yearLabels(window) else monthStartLabels(window)
     }
+    val ticks = remember(history) {
+        val values = history.estimates.map { it.precise } + history.years.map { it.median }
+        levelTicks(values, Vo2Trend.AXIS_SPAN)
+    }
     SaltboardLineChart(
         x = history.estimates.map { dayX(window, it.date) },
         y = history.estimates.map { it.precise },
@@ -173,6 +183,7 @@ private fun Vo2Chart(history: Vo2Years, tone: CardTone) {
         // Any distance between two dots breaks the line: dots only.
         gapThreshold = 0.0,
         showPoints = true,
+        yTicks = ticks,
         levels = yearLevels(history.years, window, labelled = true),
         ink = ChartInk.on(tone),
         scrub = false,
@@ -299,6 +310,9 @@ private fun usualHero(today: LocalDate): Vo2Hero {
 
 /** Up to so many days (13 months) the axis names months, above that years. */
 private const val MONTHS_UP_TO_DAYS = 396
+
+/** Beside the text of "Show earlier"; less than the padding of the card. */
+private val TEXT_BUTTON_PADDING = 12.dp
 
 /** The height of the bars of the steps. */
 private val BARS_HEIGHT = 72.dp

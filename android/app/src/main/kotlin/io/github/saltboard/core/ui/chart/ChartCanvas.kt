@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -322,13 +321,12 @@ data class ChartInk(val label: Color, val grid: Color, val level: Color, val car
 
 /** [ChartInk] of the current theme, for a neutral card. */
 @Composable
-@ReadOnlyComposable
 fun chartInk(): ChartInk = MaterialTheme.colorScheme.let {
     ChartInk(
         label = it.onSurfaceVariant,
         grid = it.outlineVariant.copy(alpha = 0.5f),
         level = it.onSurface,
-        card = it.surface,
+        card = SaltboardTheme.topics.neutral.container,
     )
 }
 
