@@ -63,6 +63,7 @@ import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.activityTypeIcon
 import io.github.saltboard.core.ui.theme.icon
 import io.github.saltboard.core.ui.theme.tabularNumbers
+import io.github.saltboard.core.ui.translucent.SidewaysScroll
 import java.time.YearMonth
 
 /*
@@ -109,39 +110,41 @@ internal fun ActivityFilterBar(
     // pager's stretch and spring-back (§2.4).
     val edgeHaptics = rememberScrollHaptics(chipScroll.interactionSource)
     val edge = rememberEdgeSpring(chipScroll.interactionSource)
-    Row(
-        modifier
-            .fillMaxWidth()
-            .edgeSpring(edge, edgeHaptics)
-            .horizontalScroll(chipScroll, overscrollEffect = null)
-            .padding(horizontal = SaltboardSpacing.gutter),
-        horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        PeriodChip(filter) { actions.open(FilterSheet.Period) }
-        SportChip(
-            name = stringResource(R.string.act_sports_all),
-            seconds = facets?.allSeconds,
-            selected = !filter.hasTypes,
-            onClick = { actions.showSport(null) },
-        )
-        sports.forEach { sport ->
-            val selected = sport.group in filter.groups
+    SidewaysScroll {
+        Row(
+            modifier
+                .fillMaxWidth()
+                .edgeSpring(edge, edgeHaptics)
+                .horizontalScroll(chipScroll, overscrollEffect = null)
+                .padding(horizontal = SaltboardSpacing.gutter),
+            horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            PeriodChip(filter) { actions.open(FilterSheet.Period) }
             SportChip(
-                name = sportName(sport.group),
-                seconds = sport.seconds,
-                selected = selected,
-                onClick = { actions.showSport(sport.group) },
-                modifier = if (selected) Modifier.bringIntoViewRequester(chosen) else Modifier,
-                group = sport.group,
+                name = stringResource(R.string.act_sports_all),
+                seconds = facets?.allSeconds,
+                selected = !filter.hasTypes,
+                onClick = { actions.showSport(null) },
             )
+            sports.forEach { sport ->
+                val selected = sport.group in filter.groups
+                SportChip(
+                    name = sportName(sport.group),
+                    seconds = sport.seconds,
+                    selected = selected,
+                    onClick = { actions.showSport(sport.group) },
+                    modifier = if (selected) Modifier.bringIntoViewRequester(chosen) else Modifier,
+                    group = sport.group,
+                )
+            }
+            MoreSportsChip(
+                rest,
+                onClick = { actions.open(FilterSheet.Sports) },
+                if (rest.hasTypes) Modifier.bringIntoViewRequester(chosen) else Modifier,
+            )
+            if (!filter.isEmpty) ClearChip(actions.clearAll)
         }
-        MoreSportsChip(
-            rest,
-            onClick = { actions.open(FilterSheet.Sports) },
-            if (rest.hasTypes) Modifier.bringIntoViewRequester(chosen) else Modifier,
-        )
-        if (!filter.isEmpty) ClearChip(actions.clearAll)
     }
 }
 

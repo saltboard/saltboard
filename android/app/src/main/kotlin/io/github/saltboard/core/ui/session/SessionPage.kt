@@ -186,6 +186,7 @@ class SessionPageScope internal constructor(column: ColumnScope, private val pag
     @Composable
     fun Sticky(content: @Composable () -> Unit) {
         val scroll = page.scroll
+        val place = page
         DisposableEffect(page) {
             onDispose {
                 page.height = 0
@@ -201,16 +202,16 @@ class SessionPageScope internal constructor(column: ColumnScope, private val pag
                 .onSizeChanged { page.height = it.height }
                 .zIndex(1f)
                 .pagePart("chips")
-                .onPlaced { place ->
+                .onPlaced { sticky ->
                     val column = page.content?.takeIf { it.isAttached } ?: return@onPlaced
-                    page.home = column.localPositionOf(place, Offset.Zero).y.roundToInt()
+                    page.home = column.localPositionOf(sticky, Offset.Zero).y.roundToInt()
                 },
         ) {
             Box(
                 Modifier
                     .fillMaxWidth()
                     .offset {
-                        IntOffset(0, (scroll.value + chrome - page.home).coerceAtLeast(0))
+                        IntOffset(0, (scroll.value + chrome - place.home).coerceAtLeast(0))
                     }
                     .background(MaterialTheme.colorScheme.background),
             ) { content() }
