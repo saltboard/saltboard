@@ -33,7 +33,7 @@ December 2026                                  13 activities, 13h 21m
   for the others and wherever the first is missing (`RowMetric`). A value that Garmin did not send is left out, never "–".
 - **The duration is in hours and minutes** ("22m", "1h 05m", "<1m"), as on Today: "22:26" beside a start time reads like
   a time of day. The seconds stand in the detail. A date, a start time, a duration and a distance never break across two lines, in
-  Japanese and Chinese either (`unbroken`).
+  Japanese, Chinese and Korean either (`unbroken`).
 - **Laid out by the width that text really has** (window ÷ font scale): under 340 dp the chevron goes and the value stands under the
   facts where it does not fit beside them; under 240 dp the badge stands above the name and nothing stands beside anything:
   date and time, duration and distance, the value, its name, each across the whole card. The facts go first: the name of the

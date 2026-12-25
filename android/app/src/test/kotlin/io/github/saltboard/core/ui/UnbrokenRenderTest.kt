@@ -36,7 +36,7 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * The values of an activity in lines of every width, in the real fonts: no line ends inside a
  * start time, a duration or a distance, also where a line may end between any two characters
- * (Japanese and Chinese), and Arabic values are drawn from right to left.
+ * (Japanese, Chinese and Korean), and Arabic values are drawn from right to left.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -116,6 +116,6 @@ class UnbrokenRenderTest(private val language: String) {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
         fun languages(): List<Array<Any>> =
-            listOf("ja", "zh-Hans", "zh-Hant", "ar", "pl").map { arrayOf(it) }
+            listOf("ja", "ko", "zh-Hans", "zh-Hant", "ar", "pl").map { arrayOf(it) }
     }
 }

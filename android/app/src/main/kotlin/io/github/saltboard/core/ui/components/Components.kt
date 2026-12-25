@@ -79,6 +79,7 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.translucent.TranslucentTopBarContainer
+import io.github.saltboard.core.ui.unitGap
 import io.github.saltboard.data.error.GarminException
 
 /**
@@ -344,7 +345,7 @@ fun numberWithUnit(
     return buildAnnotatedString {
         withStyle(numberSpan(numberStyle)) { append(number) }
         if (!unit.isNullOrEmpty()) {
-            withStyle(unitSpan) { append(if (unit == "%") unit else " $unit") }
+            withStyle(unitSpan) { append(if (unit == "%") unit else unitGap(unit) + unit) }
         }
     }
 }

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Korean (ko). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="composition_body_fat">체지방률</string>
+    <string name="composition_muscle">근육량</string>
+    <string name="composition_muscle_value">근육량 %1$s</string>
+    <string name="composition_last_weigh_in">마지막 체중 측정 %1$s</string>
+    <string name="composition_percent_value">%1$s%%</string>
+    <string name="composition_legend_no_trend">%1$s일 평균선은 %1$s일 안에 체중을 %2$s번 이상 측정해야 표시돼요.</string>
+    <string name="composition_empty_hint">체지방률, 근육량, 체수분은 Garmin Index 체중계에서 가져와요. 직접 입력한 기록에는 체중만 있어요.</string>
+    <string name="composition_change_title">체성분 변화</string>
+    <string name="composition_fat_mass">체지방량</string>
+    <string name="change_lower">%1$s 감소</string>
+    <string name="change_higher">%1$s 증가</string>
+    <string name="composition_change_lower">%1$s 감소</string>
+    <string name="composition_change_higher">%1$s 증가</string>
+    <string name="composition_change_same">거의 같음</string>
+    <string name="composition_change_needs">체지방률이 포함된 체중 측정이 %1$s번 필요하고, 간격이 %2$s주 이상이어야 해요.</string>
+    <string name="composition_change_caption">%1$s · 체지방률이 포함된 처음 %2$s번과 마지막 %2$s번 측정의 평균</string>
+    <string name="composition_recomposition">체중은 거의 같고 체지방량은 줄고 근육량은 늘었어요.</string>
+    <string name="composition_about">체지방률, 근육량, 체수분은 체중계의 생체 전기 저항 측정으로 얻은 추정값이에요. 한 번의 측정값은 몇 퍼센트 정도 차이가 날 수 있고 수분 상태, 식사, 운동에 따라 달라져요. 같은 조건(예: 아침 식사 전)에서 측정한 몇 주간의 추세가 더 믿을 만해요.</string>
+    <plurals name="weight_none_years">
+        <item quantity="other">최근 %1$d년 동안 체중 측정 기록이 없어요</item>
+    </plurals>
+    <string name="weight_load_failed">체중 측정 기록을 불러오지 못했어요</string>
+    <string name="weight_add_hint_button">Garmin Connect에서 체중 추가</string>
+    <string name="weight_add_hint_text">Garmin Connect에서: 건강 통계 › 체중.</string>
+    <string name="composition_body_water">체수분</string>
+    <string name="composition_body_water_value">체수분 %1$s%%</string>
+    <string name="composition_legend_weigh_ins">체중 측정</string>
+    <string name="composition_legend_average">%1$s일 평균</string>
+</resources>

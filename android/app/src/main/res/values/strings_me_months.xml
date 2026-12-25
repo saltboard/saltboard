@@ -38,12 +38,18 @@
     <!-- Under the dots: a filled dot is a month with a lower value than the marked one, a ring one with a higher or equal value -->
     <string name="me_months_dots">One dot per month, filled where it was lower</string>
     <!-- The marked or chosen month over its dot. %1$s: "November" or "March 2025", %2$s: its value -->
-    <!-- What the axis under the dots counts; also read after a number: "9,803 steps a day" -->
+    <!-- What the axis under the dots counts -->
     <string name="me_months_unit_steps">steps a day</string>
     <string name="me_months_unit_floors">floors a day</string>
-    <!-- %1$s: "km" or "mi", or for TalkBack the whole distance: "42.5 kilometers a month" -->
+    <!-- %1$s: "km" or "mi" -->
     <string name="me_months_unit_distance">%1$s a month</string>
     <string name="me_months_unit_intensity">minutes a week</string>
+    <!-- TalkBack: the value of the marked or chosen month as a phrase. %1$s: the number, or the distance with its unit
+         in words ("42.5 kilometers a month") -->
+    <string name="me_months_spoken_steps">%1$s steps a day</string>
+    <string name="me_months_spoken_floors">%1$s floors a day</string>
+    <string name="me_months_spoken_distance">%1$s a month</string>
+    <string name="me_months_spoken_intensity">%1$s minutes a week</string>
     <!-- TalkBack: the actions that step through the dots -->
     <string name="me_months_previous">Previous month</string>
     <string name="me_months_next">Next month</string>

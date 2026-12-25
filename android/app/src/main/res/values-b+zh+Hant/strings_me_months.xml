@@ -28,6 +28,10 @@
     <string name="me_months_unit_floors">層/天</string>
     <string name="me_months_unit_distance">%1$s/月</string>
     <string name="me_months_unit_intensity">分鐘/週</string>
+    <string name="me_months_spoken_steps">每天 %1$s 步</string>
+    <string name="me_months_spoken_floors">每天 %1$s 層</string>
+    <string name="me_months_spoken_distance">每月 %1$s</string>
+    <string name="me_months_spoken_intensity">每週 %1$s 分鐘</string>
     <string name="me_months_previous">上個月</string>
     <string name="me_months_next">下個月</string>
     <plurals name="me_months_steps_highest">

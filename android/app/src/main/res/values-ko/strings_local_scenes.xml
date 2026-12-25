@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Korean (ko). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="surf_mode">서핑 모드</string>
+    <string name="share_surf_mode_hint_off">장면이 활동한 곳에 맞춰져요: %1$s. 켜면 지금과 이후 공유에 열대 서핑 장면을 사용해요.</string>
+    <string name="share_surf_mode_hint_on">어디에 있었든 열대 서핑 장면을 사용해요. 이후 공유에도 적용돼요.</string>
+    <string name="settings_surf_mode_hint">공유 이미지에 항상 열대 서핑 장면을 사용해요. 끄면 활동을 시작한 곳에 맞는 장면을 이 휴대전화에서 골라요.</string>
+    <string name="scene_setting_tropical">열대 해안</string>
+    <string name="scene_setting_coast">서늘한 해안</string>
+    <string name="scene_setting_countryside">시골</string>
+    <string name="scene_setting_winter">눈</string>
+    <string name="scene_setting_mountains">산</string>
+    <string name="scene_setting_desert">사막</string>
+</resources>

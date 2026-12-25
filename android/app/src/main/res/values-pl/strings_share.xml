@@ -21,7 +21,7 @@
     <string name="share_map_none">Brak</string>
     <string name="share_map_offline">Nie udało się wczytać mapy (brak sieci?), więc trasa jest pokazana bez niej.</string>
     <string name="share_hide_ends">Ukryj start i metę</string>
-    <string name="share_hide_ends_hint">%1$s m wokół obu końców jest obcinane</string>
+    <string name="share_hide_ends_hint">%1$s m wokół obu końców jest obcinane</string>
     <string name="share_show_place">Pokaż nazwę miejsca</string>
     <string name="share_show_place_hint">„%1$s” pod datą</string>
     <string name="share_privacy_note">Obraz powstaje na tym telefonie i trafia tylko tam, gdzie go wyślesz lub zapiszesz. Pokazuje datę, nie godzinę startu, i nie zawiera ukrytych danych o lokalizacji, ale trasa może zdradzić, gdzie odbyła się aktywność, a po włączeniu także nazwa miejsca i nazwa aktywności. Dotknij wartości na podglądzie, aby ją zamienić.</string>

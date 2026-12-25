@@ -39,7 +39,8 @@
     <!-- Totals -->
     <string name="trends_activity_time">Activity time</string>
     <string name="trends_total_value">Total %1$s</string>
-    <string name="trends_per_day_value">%1$s per day</string>
+    <!-- An average a day as a phrase: "7.1 km a day", and for TalkBack "9,000 a day" -->
+    <string name="trends_per_day_value">%1$s a day</string>
     <string name="trends_of_goal">Goal %1$s</string>
     <plurals name="trends_activity_count">
         <item quantity="one">%1$d activity</item>

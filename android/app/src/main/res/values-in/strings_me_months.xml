@@ -28,6 +28,10 @@
     <string name="me_months_unit_floors">lantai per hari</string>
     <string name="me_months_unit_distance">%1$s per bulan</string>
     <string name="me_months_unit_intensity">menit per minggu</string>
+    <string name="me_months_spoken_steps">%1$s langkah per hari</string>
+    <string name="me_months_spoken_floors">%1$s lantai per hari</string>
+    <string name="me_months_spoken_distance">%1$s per bulan</string>
+    <string name="me_months_spoken_intensity">%1$s menit per minggu</string>
     <string name="me_months_previous">Bulan sebelumnya</string>
     <string name="me_months_next">Bulan berikutnya</string>
     <plurals name="me_months_steps_highest">

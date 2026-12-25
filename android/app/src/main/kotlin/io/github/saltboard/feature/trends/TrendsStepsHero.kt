@@ -148,6 +148,7 @@ private fun HeroDays(summary: TrendsSummary, onOpenDay: ((LocalDate) -> Unit)?) 
  *
  * @property number null = no day has steps; [sentence] then says so.
  * @property unit "a day", or "today so far" for today's own number.
+ * @property spokenNumber the number with its unit as a phrase, as the language says it.
  */
 private class HeroText(
     val number: String?,
@@ -155,20 +156,21 @@ private class HeroText(
     val goal: String?,
     val sentence: String?,
     val total: String?,
-) {
-    val spokenNumber: String? get() = number?.let { "$it $unit" }
-}
+    val spokenNumber: String?,
+)
 
 @Composable
 private fun heroText(summary: TrendsSummary): HeroText {
     val steps = summary.steps
     val headline = steps.headline
-        ?: return HeroText(null, null, null, sentence = emptyText(summary), total = null)
+        ?: return HeroText(null, null, null, emptyText(summary), total = null, spokenNumber = null)
+    val number = Format.integer(headline.value)
+    val unit = stringResource(
+        if (headline.soFar) R.string.trends_today_so_far else R.string.me_a_day,
+    )
     return HeroText(
-        number = Format.integer(headline.value),
-        unit = stringResource(
-            if (headline.soFar) R.string.trends_today_so_far else R.string.me_a_day,
-        ),
+        number = number,
+        unit = unit,
         goal = daysAtGoalText(steps, summary.isComplete),
         sentence = if (steps.changeDays != null && steps.change != null) {
             comparisonSentence(steps.change.change, steps.changeDays, summary)
@@ -176,6 +178,11 @@ private fun heroText(summary: TrendsSummary): HeroText {
             null
         },
         total = totalText(summary),
+        spokenNumber = if (headline.soFar) {
+            "$number $unit"
+        } else {
+            stringResource(R.string.trends_per_day_value, number)
+        },
     )
 }
 

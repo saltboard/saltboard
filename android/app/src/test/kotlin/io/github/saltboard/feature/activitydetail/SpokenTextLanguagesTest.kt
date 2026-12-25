@@ -147,6 +147,17 @@ class SpokenTextLanguagesTest {
         kcal(525, "525 actieve kilocalorieën"),
     )
 
+    /** The unit stands before the number, a counter right behind it. */
+    @Test
+    @Config(qualifiers = "ko-rKR")
+    fun koreanUnitsStandAsTheLanguageHasThem() = assertReads(
+        "ko-KR",
+        spoken("3개 중 랩 1, 가장 빠름. 선택한 구간의 통계만 표시돼요") { entry(ScopeNoun.Lap, 1) },
+        spoken("2시간 5분 1초") { spokenActivityDuration(7_501.0, withSeconds = true) },
+        rpm(90, "분당 90회전"),
+        kcal(525, "활동 칼로리 525킬로칼로리"),
+    )
+
     /** What a composable writes, and what it should. */
     private class Spoken(val expected: String, val text: @Composable () -> String)
 

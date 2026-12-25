@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Korean (ko). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <plurals name="sessions_offer_apart">
+        <item quantity="other">%1$s 세션 %2$s개, 간격 %3$s</item>
+    </plurals>
+    <plurals name="sessions_offer_in_a_row">
+        <item quantity="other">연속된 %1$s 세션 %2$s개</item>
+    </plurals>
+    <string name="sessions_join">합치기</string>
+    <string name="sessions_keep_apart">따로 두기</string>
+    <string name="sessions_join_with">다른 세션과 합치기…</string>
+    <plurals name="sessions_joined_only_here">
+        <item quantity="other">세션 %1$s개를 합쳤어요(Saltboard에서만)</item>
+    </plurals>
+    <string name="sessions_kept_apart">세션을 따로 두었어요</string>
+    <string name="sessions_not_stored">휴대전화에 저장하지 못했어요</string>
+    <string name="joined_whole">전체</string>
+    <string name="joined_part">파트 %1$s</string>
+    <string name="joined_in_part">파트 %1$s에서</string>
+    <string name="joined_whole_value">전체: %1$s</string>
+    <string name="joined_part_value">파트 %1$s: %2$s</string>
+    <string name="joined_recorded">기록 시간</string>
+    <string name="joined_fastest_wave">가장 빠른 파도</string>
+    <string name="joined_longest_wave">가장 긴 파도</string>
+    <string name="joined_longest_wave_time">가장 긴 파도의 시간</string>
+    <string name="joined_start">시작</string>
+    <string name="joined_break">휴식</string>
+    <string name="joined_start_to_finish">시작부터 끝까지</string>
+    <plurals name="joined_map_description">
+        <item quantity="other">파트 %1$s개의 경로가 있는 지도</item>
+    </plurals>
+    <string name="joined_map_part">파트 %1$s 경로가 있는 지도</string>
+    <string name="joined_part_no_gps">파트 %1$s에는 GPS 기록이 없어요</string>
+    <plurals name="joined_hr_description">
+        <item quantity="other">파트 %1$s개의 시간대별 심박수, 휴식 구간은 비어 있음: 평균 분당 %2$s회, 최고 분당 %3$s회</item>
+    </plurals>
+    <string name="joined_part_missing">파트 %1$s 데이터가 아직 이 휴대전화에 모두 있지 않아요. 불러오면 빠진 세부정보가 표시돼요.</string>
+    <string name="joined_part_details">파트 %1$s 세부정보</string>
+    <string name="joined_no_value">값 없음</string>
+    <string name="joined_more">옵션 더보기</string>
+</resources>

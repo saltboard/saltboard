@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Korean (ko). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="dev_options_title">개발자 옵션</string>
+    <string name="dev_options_hint">문제 해결을 위한 네트워크 로그</string>
+    <string name="dev_options_turned_on">개발자 옵션을 켰어요</string>
+    <string name="dev_options_already_on">개발자 옵션이 이미 켜져 있어요</string>
+    <string name="dev_options_switch">개발자 옵션 사용</string>
+    <string name="dev_options_switch_hint">끄면 다시 숨겨지고 네트워크 로그가 비워져요.</string>
+    <string name="dev_log_title">네트워크 로그</string>
+    <string name="dev_log_open_hint">Garmin에 보낸 요청, 최신순</string>
+    <string name="dev_log_extended">확장 로그</string>
+    <string name="dev_log_extended_hint">각 요청의 전체 주소와 Garmin의 응답 전체도 보관해요. 키와 토큰은 항상 가려져요.</string>
+    <string name="dev_log_extended_warning">확장 로그에는 개인 건강 데이터가 들어 있어요. 직접 문제를 해결할 때만 사용하고, 복사한 내용을 공유하기 전에 확인하세요.</string>
+    <string name="dev_log_privacy_note">로그는 이 휴대전화의 메모리에만 보관되며, 로그를 지우거나 확장 로그 또는 개발자 옵션을 끄거나 로그아웃하거나 Android가 앱을 종료하면 사라져요. 복사한 내용은 Android 클립보드에 들어가고, 키보드나 클립보드 동기화 기능이 이를 보관하거나 동기화할 수 있어요. 로그아웃하거나 확장 로그 또는 개발자 옵션을 끄면 Saltboard가 복사한 내용을 지워요.</string>
+    <string name="dev_log_copy_all">모두 복사</string>
+    <string name="dev_log_clear">지우기</string>
+    <string name="dev_log_empty">아직 기록이 없어요. 앱을 사용한 뒤 다시 확인하세요.</string>
+    <string name="dev_log_copied">복사했어요</string>
+    <string name="dev_log_cleared">로그를 지웠어요</string>
+    <string name="dev_log_status_success">성공</string>
+    <string name="dev_log_status_warning">경고</string>
+    <string name="dev_log_status_error">오류</string>
+    <string name="dev_log_status_cache">캐시</string>
+    <string name="dev_log_no_answer">응답 없음</string>
+    <string name="dev_log_cache_fresh">최신 캐시 데이터 사용</string>
+    <string name="dev_log_cache_shared">같은 요청의 응답 재사용</string>
+    <string name="dev_log_cache_stale">Garmin에 연결할 수 없음: 이전 캐시 데이터 사용</string>
+    <string name="dev_log_load_failed">불러오기 실패</string>
+    <string name="dev_log_entry_title">로그 항목</string>
+    <string name="dev_log_copy">복사</string>
+    <string name="dev_log_response">응답</string>
+    <string name="dev_log_body_truncated">줄임: 앞부분만 보관돼요.</string>
+    <string name="dev_log_body_hidden">보관 안 함: 토큰이 들어 있어요.</string>
+    <string name="dev_log_body_binary">텍스트가 아니어서 보관하지 않았어요.</string>
+    <string name="dev_log_body_empty">빈 응답이에요.</string>
+    <string name="dev_log_body_basic">기본 로그는 응답을 보관하지 않아요. 응답을 보려면 확장 로그를 켜세요.</string>
+</resources>

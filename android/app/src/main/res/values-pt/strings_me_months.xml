@@ -32,6 +32,10 @@
     <string name="me_months_unit_floors">andares por dia</string>
     <string name="me_months_unit_distance">%1$s por mês</string>
     <string name="me_months_unit_intensity">minutos por semana</string>
+    <string name="me_months_spoken_steps">%1$s passos por dia</string>
+    <string name="me_months_spoken_floors">%1$s andares por dia</string>
+    <string name="me_months_spoken_distance">%1$s por mês</string>
+    <string name="me_months_spoken_intensity">%1$s minutos por semana</string>
     <string name="me_months_previous">Mês anterior</string>
     <string name="me_months_next">Próximo mês</string>
     <plurals name="me_months_steps_highest">

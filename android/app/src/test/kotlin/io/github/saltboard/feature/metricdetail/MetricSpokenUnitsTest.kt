@@ -120,6 +120,16 @@ class MetricSpokenUnitsTest {
         Spoken(DetailMetric.Distance, 6.4, "6,4 kilometer"),
     )
 
+    @Test
+    @Config(qualifiers = "ko-rKR-h4000dp")
+    fun koreanHasOneFormForEveryNumber() = assertHeroesRead(
+        "ko-KR",
+        Spoken(DetailMetric.Hrv, 1.0, "1밀리초"),
+        Spoken(DetailMetric.HeartRate, 52.0, "분당 52회"),
+        Spoken(DetailMetric.Distance, 6.4, "6.4킬로미터"),
+        Spoken(DetailMetric.FitnessAge, 38.4, "38세"),
+    )
+
     /** Without a sign, and the difference in the form it has after a number alone. */
     @Test
     @Config(qualifiers = "pl-rPL-h4000dp")

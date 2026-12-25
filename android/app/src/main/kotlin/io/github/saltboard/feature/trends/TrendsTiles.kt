@@ -244,17 +244,15 @@ private fun TileRowScope.ActiveKcalTile(summary: TrendsSummary, clickable: Boole
         return
     }
     val number = Format.integer(headline.value)
-    val unit = stringResource(
-        if (headline.soFar) R.string.trends_today_so_far else R.string.me_a_day,
-    )
+    val soFar = stringResource(R.string.trends_today_so_far)
     ValueTile(
         SumTile.ActiveKcal,
         TileText(
             value = number,
-            unit = unit.takeIf { !headline.soFar },
+            unit = if (headline.soFar) null else stringResource(R.string.me_a_day),
             lines = listOf(
                 if (headline.soFar) {
-                    unit
+                    soFar
                 } else {
                     stringResource(
                         if (includesToday(summary, kcal)) {
@@ -266,7 +264,11 @@ private fun TileRowScope.ActiveKcalTile(summary: TrendsSummary, clickable: Boole
                     )
                 },
             ),
-            spokenValue = if (headline.soFar) number else "$number $unit",
+            spokenValue = if (headline.soFar) {
+                number
+            } else {
+                stringResource(R.string.trends_per_day_value, number)
+            },
             spokenHighLow = spokenHighLow(summary.days, kcal.perDay) { Format.integer(it) },
         ),
         bars = slots(summary, kcal.perDay, averaged = true),

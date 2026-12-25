@@ -1,6 +1,6 @@
 # Saltboard — あなたの Garmin データを、美しく、Android で
 
-[Bahasa Indonesia](README.id.md) · [Deutsch](README.de.md) · [English](../../README.md) · [Español](README.es.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Русский](README.ru.md) · [العربية](README.ar.md) · **日本語** · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
+[Bahasa Indonesia](README.id.md) · [Deutsch](README.de.md) · [English](../../README.md) · [Español](README.es.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Русский](README.ru.md) · [العربية](README.ar.md) · **日本語** · [한국어](README.ko.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
 
 Saltboard は、**あなた自身の** Garmin Connect のデータを、より落ち着いた親しみやすい形で表示する、無料でオープンソースの Android アプリです。趣味で開発している非公式のプロジェクトで、Garmin とは提携していません。
 
@@ -12,7 +12,7 @@ Saltboard は、**あなた自身の** Garmin Connect のデータを、より�
 - **プライバシーを第一に設計**：アカウントも、Saltboard のサーバーも、分析も、広告もありません。データはあなたのスマートフォンにのみ保存されます。
 - **あなた専用のキー**：Saltboard は、あなただけが持つキーを使って、Garmin 公式の [Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api) から直接データを読み取ります。
 - **Garmin Connect のコンパニオンアプリ**：データを読み取るだけで、Garmin アカウントに書き込むことはありません。
-- **15 の言語**：アラビア語、イタリア語、インドネシア語、英語、オランダ語、スペイン語、中国語（簡体字と繁体字）、ドイツ語、日本語、フランス語、ポーランド語、ポルトガル語（ブラジルとポルトガル）、ロシア語。
+- **16 の言語**：アラビア語、イタリア語、インドネシア語、英語、オランダ語、韓国語、スペイン語、中国語（簡体字と繁体字）、ドイツ語、日本語、フランス語、ポーランド語、ポルトガル語（ブラジルとポルトガル）、ロシア語。
 
 ## スクリーンショット
 

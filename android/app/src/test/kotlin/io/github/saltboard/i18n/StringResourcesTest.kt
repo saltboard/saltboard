@@ -40,6 +40,8 @@ import org.w3c.dom.Element
  *   takes the singular ("a la 1:10", "à 1:10") and every other hour the plural (#338);
  * - no Italian text puts one before a number that changes: it depends on the hour ("all’1:10",
  *   "alle 2:10"), the day ("l’8 dicembre", "il 7 dicembre") and the count ("gli 11", "i 12 mesi");
+ * - no Korean text puts a particle with two forms (은/는, 이/가, 을/를, 와/과, 로/으로) behind a
+ *   placeholder: the form depends on the last sound of the value ("3이", "2가");
  * - the time on the waves and the time in the water have different words;
  * - no text contains an emoji: TalkBack reads its name aloud.
  */
@@ -151,6 +153,31 @@ class StringResourcesTest {
         listOf("alle ore %1\$s", "da %1\$s a %2\$s", "la parte %1\$s").forEach {
             assertFalse(it, ITALIAN_ARTICLE.containsMatchIn(it))
         }
+    }
+
+    @Test
+    fun noKoreanParticleWithTwoFormsStandsBehindAPlaceholder() {
+        val found = entries("values-ko")
+            .filter { entry -> entry.items.values.any(KOREAN_PARTICLE::containsMatchIn) }
+            .map { "${it.file}: ${it.name}" }
+        assertEquals("a particle behind a placeholder", emptyList<String>(), found)
+        listOf(
+            "%1\$s을 불러오지 못했어요",
+            "%1\$s는 없어요",
+            "“%1\$s”로 표시",
+            "%1\$s%%가",
+            "파트 %1\$d와 비교",
+            "약 %1\$s이에요.",
+            "(%1\$s)이라면",
+        ).forEach { assertTrue(it, KOREAN_PARTICLE.containsMatchIn(it)) }
+        listOf(
+            "%1\$s에서 %2\$s까지",
+            "%1\$s보다 높음",
+            "%1\$s의 데이터",
+            "%1\$s 이상",
+            "%1\$s일 평균",
+            "%1\$s개를 합쳤어요",
+        ).forEach { assertFalse(it, KOREAN_PARTICLE.containsMatchIn(it)) }
     }
 
     @Test
@@ -426,6 +453,12 @@ class StringResourcesTest {
             RegexOption.IGNORE_CASE,
         )
 
+        /** "%1$s을", "“%1$s”로", "%1$s이에요": a particle or copula that depends on the last sound. */
+        val KOREAN_PARTICLE = Regex(
+            """%(\d+\$)?[sd](%%)?\s?["”’)]*(은|는|이|가|을|를|과|와|으로|로|이?랑|이?나|이?라면?""" +
+                """|이?라[고는]|이?에요|예요|이?며|이?고|입니다)(?!\p{IsHangul})""",
+        )
+
         val QUOTED = Regex("\"([^\"]+)\"")
 
         /** Names written with a digit in every language: `VO2max`, `VO2 max`, `SpO2`. */
@@ -467,6 +500,7 @@ class StringResourcesTest {
             "in" to setOf("other"),
             "it" to setOf("one", "many", "other"),
             "ja" to setOf("other"),
+            "ko" to setOf("other"),
             "nl" to setOf("one", "other"),
             "pt" to setOf("one", "many", "other"),
             "zh" to setOf("other"),

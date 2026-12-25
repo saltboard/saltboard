@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Korean (ko). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="arrange_title">‘오늘’ 화면 정리</string>
+    <string name="arrange_settings_hint">카드를 옮기거나 숨겨요</string>
+    <string name="arrange_hint">카드를 원하는 순서로 끌어서 옮기고, 숨길 카드는 끄세요. 모든 날에 똑같이 적용돼요. 값은 ‘추세’와 ‘나’에서 계속 볼 수 있어요.</string>
+    <string name="arrange_always_on_top">항상 맨 위</string>
+    <string name="arrange_activity">이날의 활동</string>
+    <string name="arrange_vitals">안정 시 심박수, HRV, 스트레스</string>
+    <string name="arrange_no_data">아직 워치 데이터가 없어요</string>
+    <string name="arrange_estimate_day">새 추정값이 나온 날에만</string>
+    <string name="arrange_position">%1$s, %3$s개 중 %2$s번째</string>
+    <string name="arrange_move">이동: %1$s</string>
+    <string name="arrange_move_up">위로 이동</string>
+    <string name="arrange_move_down">아래로 이동</string>
+    <string name="arrange_restore">기본 순서로 되돌리기</string>
+    <string name="arrange_restored">기본 순서로 되돌리고 모든 카드를 표시했어요</string>
+</resources>

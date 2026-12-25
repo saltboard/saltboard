@@ -30,6 +30,10 @@
     <string name="me_months_unit_floors">Etagen pro Tag</string>
     <string name="me_months_unit_distance">%1$s pro Monat</string>
     <string name="me_months_unit_intensity">Minuten pro Woche</string>
+    <string name="me_months_spoken_steps">%1$s Schritte pro Tag</string>
+    <string name="me_months_spoken_floors">%1$s Etagen pro Tag</string>
+    <string name="me_months_spoken_distance">%1$s pro Monat</string>
+    <string name="me_months_spoken_intensity">%1$s Minuten pro Woche</string>
     <string name="me_months_previous">Vorheriger Monat</string>
     <string name="me_months_next">Nächster Monat</string>
     <plurals name="me_months_steps_highest">

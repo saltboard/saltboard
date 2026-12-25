@@ -26,7 +26,7 @@ class StringsTagTest {
 
     @Test
     fun anUnshippedLanguageFallsBackToEnglish() {
-        assertEquals("en", tag("ko-KR"))
+        assertEquals("en", tag("da-DK"))
         assertEquals("en", tag("da-DK", "fi-FI"))
         assertEquals("en", tag())
     }
@@ -47,6 +47,7 @@ class StringsTagTest {
         assertEquals("it", tag("it-CH"))
         assertEquals("nl", tag("nl-BE"))
         assertEquals("ja", tag("ja-JP"))
+        assertEquals("ko", tag("ko-KR"))
     }
 
     @Test

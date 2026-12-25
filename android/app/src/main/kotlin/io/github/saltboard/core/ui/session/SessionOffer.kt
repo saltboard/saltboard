@@ -47,6 +47,7 @@ import io.github.saltboard.core.ui.spokenMinuteCount
 import io.github.saltboard.core.ui.startCased
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.core.ui.unitGap
 import io.github.saltboard.core.ui.windowWidthDp
 import kotlin.math.ceil
 
@@ -211,7 +212,7 @@ private fun offerText(
         val pause = if (spoken) {
             spokenMinuteCount(minutes)
         } else {
-            Bidi.inSentence("$minutes ${Format.minutesSymbol()}")
+            Format.minutesSymbol().let { Bidi.inSentence(minutes + unitGap(it) + it) }
         }
         pluralStringResource(R.plurals.sessions_offer_apart, count, sport, number, pause)
     }

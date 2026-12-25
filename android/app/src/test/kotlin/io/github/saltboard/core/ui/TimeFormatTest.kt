@@ -16,8 +16,8 @@ import org.junit.Test
  * [Format.timeWindow], [Format.axisHour], [Format.hourOfDay], date-times), and signed minutes.
  *
  * The JDK (CLDR 42+) and recent Android put a narrow no-break space before "AM"; [plain] turns it
- * into a space so the expectations stay readable. German, Finnish and Korean are not shipped yet:
- * the tests count them as shipped ([AppLocale.shipped]) to check those languages' own patterns.
+ * into a space so the expectations stay readable. Finnish is not shipped: the
+ * tests count it as shipped ([AppLocale.shipped]) to check its own patterns.
  */
 class TimeFormatTest {
     private lateinit var saved: Locale
@@ -26,7 +26,7 @@ class TimeFormatTest {
     fun setUp() {
         saved = Locale.getDefault()
         Locale.setDefault(Locale.US)
-        AppLocale.shipped = AppLocale.SHIPPED.toSet() + setOf("de", "fi", "ko")
+        AppLocale.shipped = AppLocale.SHIPPED.toSet() + "fi"
     }
 
     @After

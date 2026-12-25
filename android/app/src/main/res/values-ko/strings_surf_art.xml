@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Korean (ko). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="login_sheet_title">Garmin Personal API 키로 로그인</string>
+    <string name="login_clipboard_note">로그인하면 Saltboard가 붙여넣은 키를 클립보드에서 지워요. 키보드의 클립보드 기록에는 사본이 남아 있을 수 있어요.</string>
+    <string name="login_clipboard_cleared">클립보드에서 키를 지웠어요</string>
+    <string name="activities_end">모든 활동을 봤어요</string>
+    <string name="activities_end_since">%1$s부터의 모든 활동이에요</string>
+    <string name="activities_end_filtered_since">%1$s부터 필터에 맞는 모든 활동이에요</string>
+    <string name="settings_footer">웨이크서핑하는 날을 위해 만들었어요</string>
+</resources>

@@ -21,7 +21,7 @@
     <string name="share_map_none">بلا</string>
     <string name="share_map_offline">تعذّر تحميل الخريطة (غير متصل؟)، لذا يُعرض المسار بدونها.</string>
     <string name="share_hide_ends">إخفاء البداية والنهاية</string>
-    <string name="share_hide_ends_hint">يُقتطع %1$s م حول كل من الطرفين</string>
+    <string name="share_hide_ends_hint">يُقتطع %1$s م حول كل من الطرفين</string>
     <string name="share_show_place">إظهار اسم المكان</string>
     <!-- %1$s = the place, e.g. "Dubai" -->
     <string name="share_show_place_hint">&#x200F;«%1$s» تحت التاريخ</string>

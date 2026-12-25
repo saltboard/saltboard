@@ -84,8 +84,9 @@ class TrendsCardsTextRenderTest {
         compose.waitForIdle()
     }
 
-    private fun assertSpoken(text: String) =
-        compose.onAllNodes(hasContentDescription(text, substring = true)).assertCountEquals(1)
+    private fun assertSpoken(text: String, times: Int = 1) =
+        compose.onAllNodes(hasContentDescription(text, substring = true))
+            .assertCountEquals(times)
 
     private fun assertShown(text: String, times: Int = 1) =
         compose.onAllNodes(hasText(text, substring = true), useUnmergedTree = true)
@@ -144,7 +145,7 @@ class TrendsCardsTextRenderTest {
     fun theTotalsOfARunningPeriodSayThatTodayIsIn() {
         show(TrendsCard.OnFoot, summary())
         assertShown("today included so far", times = 2)
-        assertShown("per day")
+        assertShown("km a day")
     }
 
     @Test
@@ -168,6 +169,23 @@ class TrendsCardsTextRenderTest {
         val days = ComparedDays(month.comparedDays!!)
         val row = ComparedRow(ComparedKind.Intensity, 180.0, 150.0, change, days)
         show(TrendsCard.Compared, month.copy(changes = PeriodChanges(listOf(row), days)))
+    }
+
+    /** Not the number with the "/天" that stands behind it. */
+    @Test
+    @Config(qualifiers = "b+zh+Hans+CN-w411dp-h3000dp-mdpi")
+    fun anAverageDayIsReadAsChineseSaysIt() {
+        show(TrendsCard.Steps, summary())
+        assertSpoken("每天 9,000")
+        assertSpoken("/天", times = 0)
+    }
+
+    @Test
+    @Config(qualifiers = "ja-rJP-w411dp-h3000dp-mdpi")
+    fun theDayOfTheCaloriesTileIsReadAsJapaneseSaysIt() {
+        show(TrendsCard.OnFoot, summary())
+        assertSpoken("一日あたり 600")
+        assertSpoken("/日", times = 0)
     }
 
     /** 40 minutes on each of the 19 full days. */

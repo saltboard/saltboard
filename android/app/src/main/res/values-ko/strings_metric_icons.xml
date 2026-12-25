@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Korean (ko). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="metric_icon_steps">모래 위의 발자국</string>
+    <string name="metric_icon_distance">지도 핀까지 이어진 경로</string>
+    <string name="metric_icon_calories">불꽃</string>
+    <string name="metric_icon_intensity">파도 위의 번개</string>
+    <string name="metric_icon_body_battery">배터리</string>
+    <string name="metric_icon_sleep">바다 위의 달</string>
+    <string name="metric_icon_heart_rate">하트</string>
+    <string name="metric_icon_hrv">박동선이 있는 하트</string>
+    <string name="metric_icon_stress">거친 물결 위의 계기</string>
+    <string name="metric_icon_spo2">산소 방울이 있는 핏방울</string>
+    <string name="metric_icon_weight">체중계</string>
+    <string name="metric_icon_vo2max">폐</string>
+    <string name="metric_icon_fitness_age">모래시계</string>
+    <string name="metric_icon_duration">스톱워치</string>
+    <string name="metric_icon_speed">속도선이 있는 서프보드</string>
+    <string name="metric_icon_elevation">위쪽 화살표가 있는 너울</string>
+    <string name="metric_icon_power">번개</string>
+    <string name="metric_icon_training">과녁</string>
+    <string name="metric_icon_swim">수영하는 사람</string>
+    <string name="metric_icon_water_temp">바닷속 온도계</string>
+    <string name="metric_icon_waves">부서지는 파도</string>
+    <string name="metric_icon_sweat_loss">빨대를 꽂은 코코넛</string>
+</resources>

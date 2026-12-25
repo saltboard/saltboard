@@ -43,6 +43,7 @@ internal object LanguageNames {
         "ru" to R.string.language_name_ru,
         "ar" to R.string.language_name_ar,
         "ja" to R.string.language_name_ja,
+        "ko" to R.string.language_name_ko,
         "zh-Hans" to R.string.language_name_zh_hans,
         "zh-Hant" to R.string.language_name_zh_hant,
     )
@@ -85,7 +86,7 @@ internal fun languageName(tag: String): AnnotatedString {
 
 /**
  * "Automatic (X)", X being the language Automatic gives from the phone's own language list
- * ([AppLocale.automaticTag]: `[ko-KR]` → English, `[de-AT, en]` → Deutsch), in its own language.
+ * ([AppLocale.automaticTag]: `[da-DK]` → English, `[de-AT, en]` → Deutsch), in its own language.
  */
 @Composable
 internal fun automaticLanguageLabel(language: AppLanguage): AnnotatedString {

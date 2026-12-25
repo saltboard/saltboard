@@ -86,6 +86,7 @@ class LanguagePickerTest {
             "Русский",
             "العربية",
             "日本語",
+            "한국어",
             "简体中文",
             "繁體中文",
         )
@@ -123,7 +124,7 @@ class LanguagePickerTest {
 
     @Test
     fun aStaleChoiceShowsAutomaticAndTappingItClearsTheChoice() {
-        val language = FakeAppLanguage(chosen = "ko")
+        val language = FakeAppLanguage(chosen = "da")
         show(language)
         val automatic = compose.onNode(radio and hasText("Automatic", substring = true))
         automatic.assertIsSelected()

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Korean (ko). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="period_today">오늘</string>
+    <string name="period_yesterday">어제</string>
+    <string name="period_this_week">이번 주</string>
+    <string name="period_this_month">이번 달</string>
+    <string name="period_last_week">지난주</string>
+    <string name="period_last_month">지난달</string>
+    <string name="period_go_to_today">오늘로 이동</string>
+    <string name="period_go_to_this_week">이번 주로 이동</string>
+    <string name="period_go_to_this_month">이번 달로 이동</string>
+    <string name="period_previous_day">이전 날, %1$s</string>
+    <string name="period_next_day">다음 날, %1$s</string>
+    <string name="period_previous_week">이전 주, %1$s</string>
+    <string name="period_next_week">다음 주, %1$s</string>
+    <string name="period_previous_month">이전 달, %1$s</string>
+    <string name="period_next_month">다음 달, %1$s</string>
+    <string name="period_choose_day">날짜 선택</string>
+    <string name="period_choose_week">주 선택</string>
+    <string name="period_choose_month">월 선택</string>
+    <string name="period_previous_year">이전 연도</string>
+    <string name="period_next_year">다음 연도</string>
+    <string name="period_ok">확인</string>
+    <string name="period_open_day">이날 열기</string>
+    <string name="period_cell_steps">%1$s, %2$s걸음, 목표의 %3$d퍼센트</string>
+    <string name="period_cell_no_data">%1$s, 데이터 없음</string>
+    <string name="period_cell_activity">, 활동 있음</string>
+    <string name="activities_newest_first">최신순</string>
+    <string name="activities_show">활동 보기</string>
+    <string name="activities_filter_empty">이 필터에 맞는 활동이 없어요</string>
+    <string name="freshness_as_of">%1$s 기준</string>
+    <string name="freshness_offline">오프라인 · %1$s 저장</string>
+    <string name="freshness_online">다시 연결됨</string>
+    <string name="freshness_refresh">새로 고침</string>
+</resources>

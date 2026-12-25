@@ -38,6 +38,10 @@
     <string name="me_months_unit_floors">طابق يوميًا</string>
     <string name="me_months_unit_distance">&#x200F;%1$s شهريًا</string>
     <string name="me_months_unit_intensity">دقيقة أسبوعيًا</string>
+    <string name="me_months_spoken_steps">&#x200F;%1$s خطوة يوميًا</string>
+    <string name="me_months_spoken_floors">&#x200F;%1$s طابق يوميًا</string>
+    <string name="me_months_spoken_distance">&#x200F;%1$s شهريًا</string>
+    <string name="me_months_spoken_intensity">&#x200F;%1$s دقيقة أسبوعيًا</string>
     <string name="me_months_previous">الشهر السابق</string>
     <string name="me_months_next">الشهر التالي</string>
     <plurals name="me_months_steps_highest">

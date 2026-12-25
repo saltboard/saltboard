@@ -76,14 +76,15 @@ class AppLocaleChoiceTest {
     @Test
     fun automaticIsThePhoneList() {
         assertEquals("de-AT", resolve(null, "de-AT", "en"))
-        assertEquals("en-KR", resolve(null, "ko-KR"))
+        assertEquals("ko-KR", resolve(null, "ko-KR"))
+        assertEquals("en-DK", resolve(null, "da-DK"))
         assertEquals("zh-TW", resolve(null, "zh-TW"))
     }
 
     @Test
     fun anUnshippedOrStaleChoiceIsAutomatic() {
-        assertEquals("de-AT", resolve("ko", "de-AT", "en"))
-        assertEquals("en-KR", resolve("fi", "ko-KR"))
+        assertEquals("de-AT", resolve("da", "de-AT", "en"))
+        assertEquals("en-DK", resolve("fi", "da-DK"))
         assertEquals("de-AT", resolve("", "de-AT"))
     }
 
@@ -97,17 +98,19 @@ class AppLocaleChoiceTest {
         assertEquals("pt-BR", AppLocale.shippedTag(Locale.forLanguageTag("pt")))
         assertEquals("in", AppLocale.shippedTag(Locale.forLanguageTag("id-ID")))
         assertEquals("in", AppLocale.shippedTag(Locale.forLanguageTag("in")))
-        assertNull(AppLocale.shippedTag(Locale.forLanguageTag("ko-KR")))
+        assertEquals("ko", AppLocale.shippedTag(Locale.forLanguageTag("ko-Kore-KR")))
+        assertNull(AppLocale.shippedTag(Locale.forLanguageTag("da-DK")))
     }
 
     @Test
     fun automaticNamesTheLanguageThePhoneListGives() {
         fun automatic(vararg system: String) =
             AppLocale.automaticTag(system.map(Locale::forLanguageTag))
-        assertEquals("en", automatic("ko-KR"))
+        assertEquals("en", automatic("da-DK"))
+        assertEquals("ko", automatic("ko-KR", "ja-JP"))
         assertEquals("de", automatic("de-AT", "en"))
         assertEquals("zh-Hant", automatic("zh-TW"))
-        assertEquals("ja", automatic("ko-KR", "ja-JP"))
+        assertEquals("ja", automatic("da-DK", "ja-JP"))
         assertEquals("en", automatic())
     }
 

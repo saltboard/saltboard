@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Korean (ko). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="trends_length_week">주</string>
+    <string name="trends_length_month">월</string>
+    <string name="trends_hint_week_not_synced_title">이번 주에는 아직 동기화된 데이터가 없어요</string>
+    <string name="trends_hint_month_not_synced_title">이번 달에는 아직 동기화된 데이터가 없어요</string>
+    <string name="trends_hint_week_not_synced_body">워치를 착용하세요. Garmin Connect와 동기화되면 이번 주 데이터가 여기에 채워져요.</string>
+    <string name="trends_hint_month_not_synced_body">워치를 착용하세요. Garmin Connect와 동기화되면 이번 달 데이터가 여기에 채워져요.</string>
+    <string name="trends_hint_week_no_data_title">이 주에는 워치 데이터가 없어요</string>
+    <string name="trends_hint_month_no_data_title">이 달에는 워치 데이터가 없어요</string>
+    <string name="trends_hint_no_data_body">%1$s에는 워치에서 받은 데이터가 없어요.</string>
+    <string name="trends_go_to_this_week">이번 주로 이동</string>
+    <string name="trends_go_to_this_month">이번 달로 이동</string>
+    <string name="trends_no_days_yet">아직 데이터가 없어요</string>
+    <string name="trends_tile_failed">불러오지 못함</string>
+    <string name="trends_sleep_per_night_none_yet">하룻밤 기준 · 아직 동기화된 밤 없음</string>
+    <string name="trends_sleep_per_night_none">하룻밤 기준 · 기록된 밤 없음</string>
+    <string name="trends_no_readings_week">이 주 측정값 없음</string>
+    <string name="trends_no_readings_month">이 달 측정값 없음</string>
+    <plurals name="trends_coverage_days">
+        <item quantity="other">%2$d일 중 %1$d일</item>
+    </plurals>
+    <string name="trends_partial">일부 데이터를 불러오지 못했어요. 아래로 당겨 다시 시도하세요.</string>
+    <string name="trends_footer">Saltboard는 Garmin 기기의 추세를 보여 주며 의학적 조언이 아니에요. 몸이 좋지 않으면 의사와 상담하세요.</string>
+    <string name="trends_change_higher_on">%1$s보다 높음</string>
+    <string name="trends_change_lower_on">%1$s보다 낮음</string>
+    <string name="trends_change_same_on">%1$s 측정과 거의 같음</string>
+    <string name="trends_activity_time">활동 시간</string>
+    <string name="trends_total_value">합계 %1$s</string>
+    <string name="trends_per_day_value">하루 %1$s</string>
+    <string name="trends_of_goal">목표 %1$s</string>
+    <plurals name="trends_activity_count">
+        <item quantity="other">활동 %1$d개</item>
+    </plurals>
+    <string name="trends_goal">목표</string>
+    <plurals name="trends_days_at_goal">
+        <item quantity="other">%2$d일 중 %1$d일 목표 달성</item>
+    </plurals>
+    <plurals name="trends_calendar_desc_activity">
+        <item quantity="other">활동이 있는 날 %1$d일</item>
+    </plurals>
+    <string name="trends_sleep_title">수면</string>
+    <string name="trends_avg_per_night">하룻밤 평균</string>
+    <string name="trends_sleep_7h">%1$s시간</string>
+    <string name="trends_sleep_usual_times">보통 %1$s · 변동 폭 약 %2$s</string>
+    <string name="trends_sleep_usual_times_spoken">보통 %1$s부터 %2$s까지, 변동 폭 약 %3$s</string>
+    <string name="trends_sleep_usual_times_steady">보통 %1$s</string>
+    <string name="trends_sleep_usual_times_steady_spoken">보통 %1$s부터 %2$s까지</string>
+    <plurals name="trends_short_nights">
+        <item quantity="other">%3$s시간 미만인 밤: %2$d일 중 %1$d일</item>
+    </plurals>
+    <string name="trends_hrv_weekly_avg">%1$s일 평균</string>
+    <string name="trends_hrv_status_share">%1$s: %2$s</string>
+    <string name="trends_rhr_hot_season">더운 달에는 안정 시 심박수가 올라가는 경우가 많아요.</string>
+    <string name="trends_sleep_hot_season">더운 달에는 수면이 짧아질 수 있어요.</string>
+    <string name="trends_stress_rest">휴식</string>
+    <string name="trends_stress_low">낮음</string>
+    <string name="trends_stress_medium">중간</string>
+    <string name="trends_stress_high">높음</string>
+    <string name="trends_group_run">러닝</string>
+    <string name="trends_group_bike">사이클링</string>
+    <string name="trends_group_swim">수영</string>
+    <string name="trends_group_water">수상 스포츠</string>
+    <string name="trends_group_walk">걷기 및 하이킹</string>
+    <string name="trends_group_strength">근력 및 유산소</string>
+    <string name="trends_group_other">기타</string>
+    <string name="trends_weight_title">체중</string>
+    <plurals name="trends_weigh_ins">
+        <item quantity="other">측정 %1$d회</item>
+    </plurals>
+    <string name="trends_chart_desc_empty">%1$s: 이 기간에는 데이터가 없어요.</string>
+    <string name="trends_a_week">/주</string>
+    <string name="trends_per_week_value">일주일에 %1$s</string>
+    <string name="trends_today_so_far">오늘 지금까지</string>
+    <string name="trends_total_so_far">합계 %1$s, 오늘 지금까지 포함</string>
+    <string name="trends_today_included">오늘 지금까지 포함</string>
+    <plurals name="trends_full_days_at_goal">
+        <item quantity="other">완료된 %2$d일 중 %1$d일 목표 달성</item>
+    </plurals>
+    <string name="trends_less_week_days">%1$s: 이전 주보다 %2$s 적어요</string>
+    <string name="trends_more_week_days">%1$s: 이전 주보다 %2$s 많아요</string>
+    <string name="trends_same_week_days">%1$s: 이전 주와 비슷해요</string>
+    <string name="trends_less_month_days">%1$s: 이전 달보다 %2$s 적어요</string>
+    <string name="trends_more_month_days">%1$s: 이전 달보다 %2$s 많아요</string>
+    <string name="trends_same_month_days">%1$s: 이전 달과 비슷해요</string>
+    <string name="trends_less_week">이전 주보다 %1$s 적어요</string>
+    <string name="trends_more_week">이전 주보다 %1$s 많아요</string>
+    <string name="trends_same_week">이전 주와 비슷해요</string>
+    <string name="trends_less_month">이전 달보다 %1$s 적어요</string>
+    <string name="trends_more_month">이전 달보다 %1$s 많아요</string>
+    <string name="trends_same_month">이전 달과 비슷해요</string>
+    <string name="trends_legend_share">목표 대비 비율</string>
+    <string name="trends_legend_activity">활동 있음</string>
+    <string name="trends_legend_no_dots">활동을 불러오지 못해서 점이 표시된 날이 없어요.</string>
+    <string name="period_cell_steps_no_goal">%1$s, %2$s걸음</string>
+    <string name="trends_a11y_high_low">최고 %1$s(%2$s), 최저 %3$s(%4$s)</string>
+    <string name="trends_on_foot">도보</string>
+    <string name="trends_active_kcal">활동 kcal</string>
+    <string name="trends_active_minutes">강도 운동(분)</string>
+    <string name="trends_active_minutes_so_far">지금까지 강도 운동(분)</string>
+    <string name="trends_average_score">평균 점수 %1$s</string>
+    <string name="trends_sports">스포츠</string>
+    <string name="trends_compared_week">이전 주와 비교</string>
+    <string name="trends_compared_month">이전 달과 비교</string>
+    <string name="trends_compared_days">%1$s %2$s, 이전 %3$s</string>
+    <string name="trends_compared_values">%1$s, 이전 %2$s</string>
+    <string name="trends_higher_than_usual">평소보다 높음</string>
+    <string name="trends_lower_than_usual">평소보다 낮음</string>
+    <string name="trends_bb_to">최저 %1$s</string>
+    <string name="trends_bb_high_low">최고 및 최저</string>
+    <string name="trends_bb_highs">하루 최고 %1$s~%2$s</string>
+</resources>

@@ -34,6 +34,10 @@
     <string name="me_months_unit_floors">pięter dziennie</string>
     <string name="me_months_unit_distance">%1$s miesięcznie</string>
     <string name="me_months_unit_intensity">minut tygodniowo</string>
+    <string name="me_months_spoken_steps">%1$s kroków dziennie</string>
+    <string name="me_months_spoken_floors">%1$s pięter dziennie</string>
+    <string name="me_months_spoken_distance">%1$s miesięcznie</string>
+    <string name="me_months_spoken_intensity">%1$s minut tygodniowo</string>
     <string name="me_months_previous">Poprzedni miesiąc</string>
     <string name="me_months_next">Następny miesiąc</string>
     <plurals name="me_months_steps_highest">

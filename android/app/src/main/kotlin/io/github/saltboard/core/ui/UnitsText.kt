@@ -160,7 +160,7 @@ fun spokenValue(number: String, symbol: String): String {
         Format.kcalSymbol() -> spokenWhole(R.plurals.unit_spoken_kcal, number)
         Format.minutesSymbol() -> spokenMinuteCount(number)
         WATT_SYMBOL -> spokenWhole(R.plurals.unit_spoken_watts, number)
-        else -> "$number $symbol".trim()
+        else -> (number + unitGap(symbol) + symbol).trim()
     }
 }
 

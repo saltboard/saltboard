@@ -35,6 +35,7 @@ import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.session.SessionMetric
 import io.github.saltboard.core.ui.session.metricUnit
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.core.ui.unitGap
 import io.github.saltboard.data.repository.PartState
 
 /** Parts side by side under the strip; more continue on the next row. */
@@ -158,5 +159,5 @@ internal fun partNumberStyle(palette: SharePalette) =
     TextStyle(fontSize = 28.sp, fontWeight = FontWeight.Bold, color = palette.parts.ink)
 
 @Composable
-private fun valueText(metric: SessionMetric): String =
-    listOf(metric.number, metricUnit(metric)).filter { it.isNotEmpty() }.joinToString(" ")
+internal fun valueText(metric: SessionMetric): String =
+    metricUnit(metric).let { (metric.number + unitGap(it) + it).trim() }

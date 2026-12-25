@@ -224,10 +224,10 @@ internal fun StepsHeroCard(
     val tone = SaltboardTheme.topics.hero
     val title = stringResource(R.string.today_steps_title)
     val number = Format.integer(steps.mean)
-    val unit = stringResource(R.string.me_a_day)
     val days = averageOfFullDays(steps.count)
     val open = onOpen?.let { show -> { show(DetailMetric.Steps, DetailRange.D30) } }
-    HeroCard(tone, spokenList(listOf(title, "$number $unit", days)), open, modifier) {
+    val spokenNumber = stringResource(R.string.trends_per_day_value, number)
+    HeroCard(tone, spokenList(listOf(title, spokenNumber, days)), open, modifier) {
         Column(Modifier.clearAndSetSemantics {}) {
             WideCardHeader(
                 topic = Topic.Activity,
@@ -237,7 +237,7 @@ internal fun StepsHeroCard(
                 detail = { HeaderDetail(days) },
                 hero = true,
             )
-            HeroNumber(number, unit, tone)
+            HeroNumber(number, stringResource(R.string.me_a_day), tone)
             SmallBars(
                 steps.values,
                 tone.content,

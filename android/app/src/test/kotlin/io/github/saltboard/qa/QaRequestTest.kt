@@ -84,7 +84,7 @@ class QaRequestTest {
         assertTrue(failure("screen" to "home").contains("activity-detail"))
         assertTrue(failure("data_set" to "real").contains("typical-day"))
         assertTrue(failure("state" to "broken").contains("cold-start"))
-        assertTrue(failure("languages" to "en, ko").contains("Unknown language 'ko'"))
+        assertTrue(failure("languages" to "en, da").contains("Unknown language 'da'"))
     }
 
     @Test

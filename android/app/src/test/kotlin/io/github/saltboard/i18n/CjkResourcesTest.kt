@@ -17,7 +17,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * Chinese and Japanese resources and date ranges on Robolectric (the debug variant's resources,
+ * Chinese, Japanese and Korean resources and date ranges on Robolectric (the debug variant's resources,
  * after `localeFilters`). Android picks `values-b+zh+Hant` for Taiwan, Hong Kong and Macau and
  * `values-b+zh+Hans` for mainland China, Singapore and plain `zh` by the script it infers from the
  * region; this checks that the folders, that inference and the `b+zh+Hans`/`b+zh+Hant` locale
@@ -58,6 +58,16 @@ class CjkResourcesTest {
     fun japaneseRanges() {
         assertEquals("12月1日～7日", range(dec1, dec7, DateSkeleton.DAY_MONTH, "ja-JP"))
         assertEquals("11月30日～12月6日", range(nov30, dec6, DateSkeleton.DAY_MONTH, "ja-JP"))
+    }
+
+    @Test
+    fun koreanRangesAndDates() {
+        assertEquals("12월 1일~7일", range(dec1, dec7, DateSkeleton.DAY_MONTH, "ko-KR"))
+        assertEquals("11월 30일 ~ 12월 6일", range(nov30, dec6, DateSkeleton.DAY_MONTH, "ko-KR"))
+        val ko = Locale.KOREA
+        assertEquals("12월 6일", Format.date(dec6, DateSkeleton.DAY_MONTH, ko))
+        assertEquals("2026년 12월 6일", Format.date(dec6, DateSkeleton.DAY_MONTH_YEAR, ko))
+        assertEquals("12월", PeriodTitles.month(java.time.YearMonth.of(2026, 12), dec6, ko))
     }
 
     @Test
@@ -117,6 +127,10 @@ class CjkResourcesTest {
 
     @Test
     @Config(qualifiers = "ko-rKR")
+    fun koreaGetsKorean() = assertEquals("붙여넣기", paste())
+
+    @Test
+    @Config(qualifiers = "da-rDK")
     fun anUnshippedLanguageGetsEnglish() = assertEquals("Paste", paste())
 
     private companion object {

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Korean (ko). Translated with AI (rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other".
+     Style: sentences in 해요체 ("불러오지 못했어요"), instructions with "-세요"; labels, states and TalkBack values are
+     nouns ("걸음 수", "평소보다 높음"). No word for "you": "내" where one is needed.
+     Terms, after Garmin Connect where it has one: activity 활동, Body Battery (a trademark, in Latin letters),
+     fitness age 피트니스 연령, HRV HRV, HRV status 균형/불균형/낮음/나쁨, intensity minutes 강도 운동 시간, interval 인터벌,
+     lap 랩, pace 페이스, pool length 편도, resting heart rate 안정 시 심박수, run of a snow sport 활강, session 세션,
+     sleep coach 수면 코치, sleep need 필요 수면 시간, split 스플릿, "usual" 평소, VO2max VO2 Max, watch 워치, wave 파도,
+     weigh-in 체중 측정.
+     No particle with two forms (은/는, 이/가, 을/를, 과/와, 으로/로, 이에요/예요) stands right after a placeholder, because the
+     form depends on the last sound of the value: use one with a single form (에, 의, 보다, 부터, 까지, 에서), a noun in
+     between ("%1$s 값이"), a colon or brackets. A counter follows its number without a space: %1$s일, %1$s개, %1$s회. -->
+<resources>
+    <string name="nav_today">오늘</string>
+    <string name="nav_trends">추세</string>
+    <string name="nav_activities">활동</string>
+    <string name="nav_me">나</string>
+    <string name="action_back">뒤로</string>
+    <string name="action_cancel">취소</string>
+    <string name="action_retry">다시 시도</string>
+    <string name="card_failed">불러오지 못했어요: %1$s</string>
+    <string name="label_value">%1$s: %2$s</string>
+    <string name="list_join">%1$s, %2$s</string>
+    <string name="sentence_join">%1$s. %2$s</string>
+    <string name="error_offline">오프라인 · 저장된 데이터 표시 중</string>
+    <string name="error_offline_no_data">오프라인 상태예요. 인터넷에 연결한 뒤 다시 시도하세요.</string>
+    <string name="error_rate_limited">Garmin 서버가 바빠요. 잠시 후 다시 시도하세요.</string>
+    <string name="error_key_rejected">키가 거부되었거나 만료되었어요</string>
+    <string name="error_not_available">이 계정에서는 사용할 수 없어요</string>
+    <string name="error_unexpected_response">Garmin에서 Saltboard가 아직 이해하지 못하는 데이터를 보냈어요</string>
+    <string name="error_refresh_failed">새로 고치지 못했어요</string>
+    <string name="login_tagline">내 Garmin 데이터를 아름답게.</string>
+    <string name="login_key_label">Personal API 키</string>
+    <string name="login_paste">붙여넣기</string>
+    <string name="login_show_key">키 표시</string>
+    <string name="login_hide_key">키 숨기기</string>
+    <string name="login_sign_in">로그인</string>
+    <string name="login_create_key">키 만들기</string>
+    <string name="login_note">키는 이 휴대전화에만 저장돼요. 키는 만들 때 선택한 기간(최대 일 년)이 지나면 만료돼요.</string>
+    <string name="login_error_empty">Personal API 키를 붙여넣으세요</string>
+    <string name="login_error_rejected">Garmin이 이 키를 거부했어요. 키를 확인하거나 새로 만드세요.</string>
+    <string name="login_error_other">로그인하지 못했어요. 다시 시도하세요.</string>
+    <string name="login_error_session_expired">키가 거부되었거나 만료되었어요. 다시 로그인하세요.</string>
+    <string name="activities_empty">아직 활동이 없어요. 파도 타러 갈까요?</string>
+    <string name="activity_title">활동</string>
+    <string name="metric_steps">걸음 수</string>
+    <string name="metric_distance">거리</string>
+    <string name="metric_intensity_minutes">강도 운동 시간</string>
+    <string name="metric_active_kcal">활동 칼로리</string>
+    <string name="metric_body_battery">Body Battery</string>
+    <string name="metric_stress">스트레스</string>
+    <string name="metric_sleep_score">수면 점수</string>
+    <string name="unit_bpm">bpm</string>
+    <string name="unit_ms">ms</string>
+    <string name="unit_kcal">kcal</string>
+    <string name="unit_min">분</string>
+    <string name="unit_h">시간</string>
+    <string name="unit_m">분</string>
+    <string name="unit_vo2max">ml/kg/분</string>
+    <string name="hrv_balanced">균형</string>
+    <string name="hrv_unbalanced">불균형</string>
+    <string name="hrv_low">낮음</string>
+    <string name="hrv_poor">나쁨</string>
+    <string name="hrv_building">기준값 설정 중</string>
+    <string name="settings_title">설정</string>
+    <string name="settings_section_key">API 키</string>
+    <string name="settings_key_note">Personal API 키는 만들 때 선택한 기간(최대 일 년)이 지나면 만료돼요. 만료되기 전에 새 키를 만드세요.</string>
+    <string name="settings_replace_key">키 교체</string>
+    <string name="settings_replace_key_hint">현재 키를 삭제하고 로그인 화면을 열어요</string>
+    <string name="settings_profile_picture">내 Garmin 프로필 사진 표시</string>
+    <string name="settings_profile_picture_hint">Garmin이 지정한 서버(현재 Amazon 서버)에서 사진을 불러오며, 이 서버는 내 IP 주소와 사진의 주소를 볼 수 있어요.</string>
+    <string name="settings_section_appearance">화면 스타일</string>
+    <string name="settings_color_style">색상</string>
+    <string name="settings_color_style_hint">카드와 차트 색의 강도예요. 공유 이미지는 그대로예요.</string>
+    <string name="color_style_calm">차분함</string>
+    <string name="color_style_vivid">선명함</string>
+    <string name="settings_dynamic_color">배경화면 색상 사용</string>
+    <string name="settings_dynamic_color_hint">화면 배경, 바, 버튼에 적용돼요. 카드는 고유한 색을 유지해요.</string>
+    <string name="settings_translucent_bars">반투명 바(실험용)</string>
+    <string name="settings_translucent_bars_hint">내비게이션 바와 상단 바가 반투명하고 흐릿하게 콘텐츠 위에 떠 있어요. 절전 모드나 투명도 줄이기가 켜져 있으면 덜 비쳐요.</string>
+    <string name="settings_smooth_corners">부드러운 모서리(실험용)</string>
+    <string name="settings_smooth_corners_hint">둥근 모서리가 원호를 따르지 않고 직선으로 서서히 이어져요.</string>
+    <string name="settings_show_weight">체중 표시</string>
+    <string name="settings_show_weight_hint">끄면 Saltboard 전체에서 체중 기록을 숨겨요. 데이터는 Garmin Connect에 그대로 남아요.</string>
+    <string name="settings_section_about">정보</string>
+    <string name="settings_version">Saltboard %1$s(빌드 %2$d)</string>
+    <string name="channel_beta_description">베타 버전</string>
+    <string name="channel_nightly_description">나이틀리 빌드</string>
+    <string name="channel_canary_description">카나리아 빌드</string>
+    <string name="channel_dev_description">개발 빌드</string>
+    <string name="settings_build">빌드 날짜 %1$s · %2$s</string>
+    <string name="settings_releases">GitHub 릴리스</string>
+    <string name="settings_made_by">만든 사람: %1$s</string>
+    <string name="settings_contributors">기여자</string>
+    <string name="settings_contact">문의 및 의견</string>
+    <string name="settings_email">관리자에게 이메일 보내기</string>
+    <string name="settings_clear_cache">저장된 데이터 지우기</string>
+    <string name="settings_cache_cleared">저장된 데이터를 지웠어요. 합친 세션은 그대로 유지돼요.</string>
+    <string name="settings_log_out">로그아웃</string>
+    <string name="settings_log_out_title">로그아웃할까요?</string>
+    <string name="settings_log_out_text">이 휴대전화에서 API 키, 저장된 모든 데이터, 합친 세션 정보가 삭제돼요. 활동은 Garmin Connect에 그대로 남아요.</string>
+    <string name="hint_open_garmin_connect">Garmin Connect 열기</string>
+    <string name="hint_open_garmin_connect_a11y">Garmin Connect 열기, 다른 앱이 열려요</string>
+    <string name="settings_section_language">언어</string>
+    <string name="settings_ai_note">AI로 번역했어요</string>
+    <string name="settings_ai_note_hint">AI는 실수할 수 있어서 틀린 표현이 있을 수 있어요.</string>
+    <string name="settings_report_mistake">번역 오류 신고</string>
+    <string name="settings_report_mistake_hint">GitHub가 열리며, 무료 계정이 필요해요.</string>
+    <string name="settings_app_language">앱 언어</string>
+    <string name="settings_language_automatic">자동(%1$s)</string>
+    <string name="settings_language_automatic_hint">휴대전화의 언어를 사용해요. Saltboard에서 지원하지 않는 언어이면 영어로 표시돼요.</string>
+    <string name="settings_language_needs_android">언어를 선택하려면 Android %1$d 이상이 필요해요.</string>
+</resources>

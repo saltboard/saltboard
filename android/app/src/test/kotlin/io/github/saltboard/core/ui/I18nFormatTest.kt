@@ -61,8 +61,8 @@ class I18nFormatTest {
         // English words (the strings fall back to English) with the Danish decimal comma.
         val danish = Locale.forLanguageTag("da-DK")
         assertEquals("en-DK", AppLocale.resolve(listOf(danish)).toLanguageTag())
-        val korea = Locale.forLanguageTag("ko-Kore-KR")
-        assertEquals("en-KR", AppLocale.resolve(listOf(korea)).toLanguageTag())
+        val uzbek = Locale.forLanguageTag("uz-Latn-UZ")
+        assertEquals("en-UZ", AppLocale.resolve(listOf(uzbek)).toLanguageTag())
         assertEquals(Locale.ENGLISH, AppLocale.resolve(emptyList()))
     }
 
@@ -291,6 +291,21 @@ class I18nFormatTest {
         assertEquals("13:05", Format.timeOfDay(LocalTime.of(13, 5), is24Hour = true))
         FormatSymbols.use(FormatSymbols(hour = "u", minute = "min"))
         assertEquals("7u 05min", Format.duration(7 * 3600 + 5 * 60))
+    }
+
+    // ------------------------------------------------------------ Korean
+
+    @Test
+    fun koreanNumbersTimesAndCompactUnits() {
+        use("ko-KR")
+        assertEquals("ko-KR", AppLocale.current().toLanguageTag())
+        assertEquals("6.4", Format.decimal(6.4))
+        assertEquals("12,345", Format.integer(12345))
+        assertEquals("13:05", Format.timeOfDay(LocalTime.of(13, 5), is24Hour = true))
+        assertEquals("오후 1:05", Format.timeOfDay(LocalTime.of(13, 5), is24Hour = false))
+        FormatSymbols.use(FormatSymbols(hour = "시간", minute = "분"))
+        assertEquals("7시간 05분", Format.duration(7 * 3600 + 5 * 60))
+        assertEquals("42분", Format.duration(42 * 60))
     }
 
     // ------------------------------------------------------------ digits

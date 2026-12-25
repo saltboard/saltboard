@@ -50,7 +50,7 @@ val SaltboardTypography: Typography = Typography(fontFamily = SaltboardFontFamil
 
 /**
  * The same type scale in the system font, for languages Roboto Flex has no glyphs for (Arabic,
- * Chinese, Japanese): a whole line in one family (Noto Naskh/Sans Arabic, Noto Sans CJK) instead
+ * Chinese, Japanese, Korean): a whole line in one family (Noto Naskh/Sans Arabic, Noto Sans CJK) instead
  * of the letters falling back next to Roboto Flex digits and Latin names (ux-i18n.md 2.2, 2.3).
  */
 val SaltboardSystemTypography: Typography = Typography(fontFamily = FontFamily.Default)
@@ -58,7 +58,7 @@ val SaltboardSystemTypography: Typography = Typography(fontFamily = FontFamily.D
 /** Languages whose text is set in the system font (ISO 639). */
 private val SYSTEM_FONT_LANGUAGES = setOf("ar", "fa", "he", "iw", "ur", "zh", "ja", "ko")
 
-/** Chinese, Japanese and Korean: text without spaces between words ([cjkTypography]). */
+/** Chinese, Japanese and Korean: text whose lines may end between any two characters ([cjkTypography]). */
 private val CJK_LANGUAGES = setOf("zh", "ja", "ko")
 
 /** Languages whose line breaker can keep phrases together (Android 13+: Japanese; 15+: Korean). */
@@ -81,25 +81,28 @@ fun typographyFor(locale: Locale): Typography = when {
 private val CJK_TYPOGRAPHY = ConcurrentHashMap<String, Typography>()
 
 /**
- * The system-font type scale for Chinese or Japanese text (ux-i18n.md 2.3):
+ * The system-font type scale for Chinese, Japanese or Korean text (ux-i18n.md 2.3):
  * - every role carries the [locale] with its script ([cjkTextLocale]), so the shared Han
  *   characters are drawn with the right glyphs (Simplified, Traditional or Japanese forms of the
  *   same code point; Han unification) even when the phone's own first language is another one;
  * - strict line breaking (no line starts with `。`, `、`, `）` or a small kana), balanced lines for
  *   headings and titles, and in Japanese phrase-based breaks for headings and labels, so a short
- *   label never splits inside a word.
+ *   label never splits inside a word;
+ * - Korean has spaces, so phrase-based breaks, which end a line only there, hold for all of its text
+ *   (Android 15+; an older version may end a line between two syllables).
  */
 internal fun cjkTypography(locale: Locale): Typography {
     val textLocale = LocaleList(cjkTextLocale(locale).toLanguageTag())
     val phrase = locale.language in PHRASE_LANGUAGES
     val wordBreak = if (phrase) LineBreak.WordBreak.Phrase else LineBreak.WordBreak.Default
+    val bodyBreak = if (locale.language == "ko") wordBreak else LineBreak.WordBreak.Default
     fun TextStyle.cjk(strategy: LineBreak.Strategy, words: LineBreak.WordBreak) = copy(
         localeList = textLocale,
         lineBreak = LineBreak(strategy, LineBreak.Strictness.Strict, words),
     )
     return SaltboardSystemTypography.mapRoles(
         heading = { it.cjk(LineBreak.Strategy.Balanced, wordBreak) },
-        body = { it.cjk(LineBreak.Strategy.HighQuality, LineBreak.WordBreak.Default) },
+        body = { it.cjk(LineBreak.Strategy.HighQuality, bodyBreak) },
         label = { it.cjk(LineBreak.Strategy.Simple, wordBreak) },
     )
 }

@@ -30,6 +30,10 @@
     <string name="me_months_unit_floors">etages per dag</string>
     <string name="me_months_unit_distance">%1$s per maand</string>
     <string name="me_months_unit_intensity">minuten per week</string>
+    <string name="me_months_spoken_steps">%1$s stappen per dag</string>
+    <string name="me_months_spoken_floors">%1$s etages per dag</string>
+    <string name="me_months_spoken_distance">%1$s per maand</string>
+    <string name="me_months_spoken_intensity">%1$s minuten per week</string>
     <string name="me_months_previous">Vorige maand</string>
     <string name="me_months_next">Volgende maand</string>
     <plurals name="me_months_steps_highest">

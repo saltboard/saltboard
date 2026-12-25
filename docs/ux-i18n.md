@@ -3,7 +3,7 @@
 Platform-neutral spec. Saltboard follows the phone's language, or the language chosen for the app (§1.1), and
 falls back to **English** for anything a translation leaves out. Shipped: Polish, Arabic (RTL), Russian, German,
 Spanish, French, Chinese Simplified (zh-Hans), Chinese Traditional (zh-Hant, Taiwan usage), Japanese,
-Portuguese (Brazil, pt-BR, and Portugal, pt-PT), Indonesian (`in`), Italian and Dutch.
+Portuguese (Brazil, pt-BR, and Portugal, pt-PT), Indonesian (`in`), Italian, Dutch and Korean.
 Every rule below is written so the next language only needs strings and the §7 checklist.
 
 ## 1. Decisions
@@ -29,10 +29,10 @@ choice as supporting text: "Automatic (English)", "Automatic (Deutsch)", or the 
 ("Polski"). The AI note and the report row (§1) follow it in every language.
 
 - **Picker**: a full-screen pushed screen titled "App language". First **Automatic (X)**, X being the language
-  Automatic gives from the phone's own language list (`[ko-KR]` → English, `[de-AT, en]` → Deutsch, `[zh-TW]` →
+  Automatic gives from the phone's own language list (`[da-DK]` → English, `[de-AT, en]` → Deutsch, `[zh-TW]` →
   繁體中文), with the hint "Uses your phone's language, or English if Saltboard isn't available in it". Then every
   shipped language in a fixed order, Latin, Cyrillic, Arabic, CJK: Bahasa Indonesia, Deutsch, English, Español,
-  Français, Italiano, Nederlands, Polski, Português (Brasil), Português (Portugal), Русский, العربية, 日本語, 简体中文, 繁體中文.
+  Français, Italiano, Nederlands, Polski, Português (Brasil), Português (Portugal), Русский, العربية, 日本語, 한국어, 简体中文, 繁體中文.
 - **Names**: each language in its own language, from `translatable="false"` resources (not
   `Locale.getDisplayName`, which differs between Android versions). Each name is a bidi isolate (FSI … PDI), so
   "العربية" in an English list and "English" in an Arabic list align with the other rows, and carries its own locale
@@ -127,7 +127,7 @@ Português (Portugal) as equal choices. Numbers and dates come from CLDR through
   stays an isolate. `Format` itself does not do it: its values also stand alone and are compared, and `Bidi.strip` does not
   take the marks off. Texts only for TalkBack take the value as it is.
 - A value that must not break across lines goes through `unbroken`: no-break spaces, `Bidi.inSentence`, and, because a
-  Chinese or Japanese line may end between any two characters ("1時 / 間11分"), a joiner without a width (U+FEFF) between all of
+  Chinese, Japanese or Korean line may end between any two characters ("1時 / 間11分"), a joiner without a width (U+FEFF) between all of
   its characters there. TalkBack gets the plain value.
 - RTL strings: a translation whose first strong character is Latin or a placeholder (`Garmin …`, `%1$s …`)
   starts with `&#x200F;` (RIGHT-TO-LEFT MARK), so the paragraph still resolves right to left.
@@ -136,7 +136,7 @@ Português (Portugal) as equal choices. Numbers and dates come from CLDR through
   mixing it with fallback glyphs looks uneven. Line height grows (tall marks): no fixed-height text
   containers; test with `ar-XB` first (§6).
 
-### 2.3 Chinese and Japanese (CJK)
+### 2.3 Chinese, Japanese and Korean (CJK)
 
 - Fonts: Roboto Flex has no CJK glyphs; Android falls back per glyph to Noto Sans CJK. Mixed Latin/CJK lines
   look uneven, so the CJK locales set the whole type scale, numbers included, in the system font
@@ -145,7 +145,7 @@ Português (Portugal) as equal choices. Numbers and dates come from CLDR through
   (`骨`, `直`, `今`). Every role of the CJK type scale carries the formatting locale as its `localeList`, with the
   Chinese script written out (`zh-TW` → `zh-Hant-TW`, `cjkTextLocale`), so the font picks the right glyph forms
   even when the phone's first language is another one (Korean phone showing Japanese strings).
-- Line breaking: no spaces between words. Every CJK role uses `LineBreak.Strictness.Strict` (no line starts
+- Line breaking: no spaces between words in Chinese and Japanese. Every CJK role uses `LineBreak.Strictness.Strict` (no line starts
   with `。`, `、`, `）` or a small kana); headings and titles break `Balanced`, body text `HighQuality`, labels
   `Simple`; Japanese headings and labels add `WordBreak.Phrase` (Android 13+: a short label never splits inside
   a phrase). **Never** split strings on spaces in code (`split(' ')`, `substringBefore(' ')`) to shorten or
@@ -161,7 +161,14 @@ Português (Portugal) as equal choices. Numbers and dates come from CLDR through
   (Compose, Material, AndroidX) write Chinese only in `values-zh-rCN`, `-rTW` and `-rHK`, which a scripted filter
   does not keep, so `localeFilters` also lists `zh-rCN`, `zh-rTW` and `zh-rHK` (they hold only library strings,
   about 370 short strings per region).
-- Digits: Chinese and Japanese use Latin digits (CLDR default numbering). Their strings still take every number
+- Korean has spaces between its words, but Android ends a line between any two syllables unless told otherwise. All its
+  text, body text too, therefore has `WordBreak.Phrase`, which breaks Korean only at spaces from Android 15 on; older
+  versions break inside words. `ChoiceLabelFit` counts a break inside a Korean word as one that does not fit, so
+  `WholeWordsText` and the button groups keep Korean words whole like German ones, where the platform can.
+- Behind a number stands a unit with a slash (`/天`, `/日`, `/일`); TalkBack reads a phrase instead
+  (`trends_per_day_value`, `trends_per_week_value`, `me_months_spoken_*`: `每天 9,000`, `一日あたり 9,000`,
+  `하루 9,000`).
+- Digits: Chinese, Japanese and Korean use Latin digits (CLDR default numbering). Their strings still take every number
   as a placeholder (`%1$s 小時`, `%1$s 分`), as every language does (§3.4).
 - Date formats are where fixed patterns fail most: `d MMM` gives `6 12月`; only CLDR skeletons (§3.3) and
   `DateIntervalFormat` for ranges give `12月6日` and `12月1日～7日`.
@@ -177,7 +184,7 @@ The rules of 2.2 and 2.3 already cover them.
 CLDR categories differ: English one/other; Polish and Russian one/few/many/other (`1 aktywność`,
 `2 aktywności`, `5 aktywności`, `1,5 kilometra`); Arabic zero/one/two/few/many/other (`نشاط واحد`, `نشاطان`,
 `٣ أنشطة`, `١١ نشاطًا`, `١٠٠ نشاط`; one and two are written as words without the number); Chinese and
-Japanese other only; Dutch one/other; Spanish, French, Italian and Portuguese one/many/other (`many` only for millions:
+Japanese other only, like Korean; Dutch one/other; Spanish, French, Italian and Portuguese one/many/other (`many` only for millions:
 `1 milhão de passos`); Indonesian other only (a noun does not change after a number: `1 aktivitas`,
 `5 aktivitas`). §4 has the rules. Where a string carries two counts (`3 of 7 days`), Arabic uses a
 neutral "noun: x of y" form (`الأيام: ٣ من ٧`) that is right for every category.
@@ -225,7 +232,7 @@ would show `So., 6. Dez.` inside an English screen. `Format.locale()` is the onl
 ### 3.2 Unit symbols and compact units
 
 `unit_symbol_*` strings (km, mi, m, ft, yd, km/h, mph, /km, /mi, kg, lb, ml, fl oz, °C, °F), `unit_h`/`unit_m`
-(compact durations `7h 05m`; Polish `7h 05min`, Dutch `7u 05min`), `unit_bpm`, `unit_kcal`, `unit_min` and `format_thousands`
+(compact durations `7h 05m`; Polish `7h 05min`, Dutch `7u 05min`, Korean `7시간 05분`), `unit_bpm`, `unit_kcal`, `unit_min` and `format_thousands`
 (`12k`; Polish `12 tys.`, Italian `12 mila`) are string resources. `Format` reads them through `FormatSymbols`, which
 `MainActivity` loads on every start (an activity restarts on a language change); `MeasureUnit.symbol` reads
 `UnitSymbols`. Screens never append a unit symbol literal.
@@ -243,7 +250,7 @@ the skeleton (`MMMd` → `6 Dec` en-GB, `Dec 6` en-US, `6 gru` pl, `12月6日` j
 Weekday and month names come from `Format.weekday` / `Format.monthName`.
 Ranges go through `Format.dateRange(start, end, skeleton)` on ICU's `DateIntervalFormat`, which writes the
 fields both ends share once, in the locale's order and with its separator: `1–7 Dec` en-GB, `Dec 1 – 7` en-US,
-`1–7 gru` pl, `12月1日～7日` ja, `12月1日至7日` zh. A day has a leading zero only where a date alone has one:
+`1–7 gru` pl, `12月1日～7日` ja, `12月1日至7日` zh, `12월 1일~7일` ko. A day has a leading zero only where a date alone has one:
 CLDR's Italian ranges would give `01–24 dic` (`DateRangeDaysTest`). Used by the Week title and the Activities filter
 (`PeriodTitles.week`), the Trends header and the metric range. The caller picks a skeleton with the year
 (`yMMMd`) when the year must show. On the JVM `Format.fallbackRange` joins fixed patterns (`1 – 7 Dec`);
@@ -289,6 +296,11 @@ needs. Only names keep their digit (`VO2max`, `SpO2`).
   past tense (`Sen trwał krócej…`, not `Spałeś…`): the app does not know the user's gender.
 - Dutch measures stay singular after any number (`6,4 kilometer`, `2 uur`, `25 jaar`), while `minuut`, `seconde` and
   counted things do not (`5 minuten`, `3 golven`), so several of its plurals have the same text twice.
+- Korean particles depend on the last sound of the word before them (`3이`, `2가`; `7킬로미터를`, `5분을`), so none with
+  two forms (은/는, 이/가, 을/를, 과/와, 으로/로, 이에요/예요) stands behind a placeholder: the string takes a particle with
+  one form (에, 의, 보다, 부터, 까지), a noun in between (`%1$s 값이 없는 이유`), a colon or brackets (`StringResourcesTest`).
+  A counter follows its number without a space: `28일`, `활동 5개`, `9,000걸음`; so does a unit that is a
+  counter (`100분`, `38세`; `unitGap`).
 - Agreement with a time or a duration: Spanish and Portuguese say `a las 2:10` but `a la 1:10`, so no article stands
   before a placeholder for a time; the string uses a colon or brackets (`medición: %1$s`, `Máx. %1$s (%2$s)`;
   `StringResourcesTest`). In Italian the article depends on every number (`alle 2:10`, `all’1:10`; `il 7`, `l’8 dicembre`; `i 12`, `gli 11 mesi`),
@@ -354,9 +366,9 @@ needs. Only names keep their digit (`VO2max`, `SpO2`).
   **`LanguagePickerTest`** (Robolectric): names, order, radio semantics, locale-tagged names and the Arabic RTL
   layout. **`LanguageNamesTest`** (JVM): every shipped language has a name and a place in the picker order.
 - **`CjkFormatTest`** (JVM): Chinese script matching, the range fallback, the CJK type scale (text locale,
-  strict line breaks, phrase breaks in Japanese), locale digits in the swim pace unit.
-- **`CjkResourcesTest`** (Robolectric, in the normal run): Chinese/Japanese string resolution per region after
-  `localeFilters`, and ICU date ranges in en, pl, ja and zh.
+  strict line breaks, phrase breaks in Japanese and Korean), locale digits in the swim pace unit.
+- **`CjkResourcesTest`** (Robolectric, in the normal run): Chinese/Japanese/Korean string resolution per region after
+  `localeFilters`, and ICU date ranges in en, pl, ja, ko and zh.
 - **`PackagedLanguagesTest`** (Robolectric, in the normal run): every tag of `AppLocale.SHIPPED` shows its own
   folder's strings after `localeFilters`, and the libraries' strings (Compose, Material) in its language, Chinese
   in its own script; a `pt-PT` phone shows an override and falls back to the base for the rest, a `pt-BR` or bare

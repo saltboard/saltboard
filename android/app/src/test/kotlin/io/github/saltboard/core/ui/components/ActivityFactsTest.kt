@@ -86,7 +86,7 @@ class ActivityFactsTest {
     /** TalkBack gets the text without the marks and joiners that only the line breaking needs. */
     @Test
     fun theSpokenStartIsPlain() {
-        for (tag in listOf("ja", "zh-Hans", "ar", "pl")) {
+        for (tag in listOf("ja", "ko", "zh-Hans", "ar", "pl")) {
             Locale.setDefault(Locale.forLanguageTag(tag))
             val spoken = startFacts(evening, dated = true, is24Hour = false, spoken = true)
             assertFalse("$tag $spoken", spoken.any { text -> text.any { it in "\uFEFF\u00A0" } })

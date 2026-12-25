@@ -116,7 +116,7 @@ class AboutLinksTest {
     @Test
     fun translationMistakeRejectsAFullLocale() {
         // Region and extensions would tell GitHub the user's country: only shipped tags go in.
-        for (tag in listOf("pl-PL", "zh-Hant-TW", "ar-EG-u-nu-arab", "ko", "")) {
+        for (tag in listOf("pl-PL", "zh-Hant-TW", "ar-EG-u-nu-arab", "da", "")) {
             assertThrows(IllegalArgumentException::class.java) {
                 AboutLinks.translationMistakeUrl(tag, "1.0.0", 1)
             }

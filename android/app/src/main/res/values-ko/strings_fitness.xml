@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Korean (ko). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="fitness_card_title">피트니스</string>
+    <string name="fitness_vo2max">VO2 Max</string>
+    <string name="fitness_age">피트니스 연령</string>
+    <string name="fitness_unit_years">세</string>
+    <string name="fitness_age_updated">%1$s 업데이트</string>
+    <string name="fitness_actual_age">실제 나이 %1$d세</string>
+    <string name="fitness_achievable">달성 가능 %1$d세</string>
+    <plurals name="fitness_age_a11y">
+        <item quantity="other">피트니스 연령 %1$d세</item>
+    </plurals>
+    <string name="fitness_change">%2$s 동안 %1$s</string>
+    <string name="fitness_change_same">%1$s 동안 거의 같음</string>
+    <string name="fitness_period_30d">%1$s일</string>
+    <string name="fitness_period_90d">%1$s일</string>
+    <string name="fitness_period_1y">일 년</string>
+    <string name="fitness_period_all">%1$s년</string>
+    <string name="fitness_vo2_running_estimate">러닝 추정값 · 마지막 업데이트 %1$s</string>
+    <string name="fitness_vo2_cycling_estimate">사이클링 추정값 · 마지막 업데이트 %1$s</string>
+    <string name="fitness_vo2_none">아직 VO2 Max 추정값이 없어요. Garmin은 심박수를 측정한 야외 러닝이나 걷기 후에 추정해요.</string>
+    <string name="fitness_vo2_legend">점 = Garmin이 추정값을 업데이트한 날. 점선 = 그 후 새 추정값 없음.</string>
+    <string name="fitness_vo2_band_legend">음영은 평소 VO2 Max 범위예요(이 기간의 평균 ± %1$s).</string>
+    <string name="fitness_vo2_no_new">이 기간에는 새 추정값이 없어요</string>
+    <string name="fitness_vo2_changed">%3$s에 바뀜: 이전 %1$s, 이후 %2$s</string>
+    <string name="fitness_vo2_no_change_since">%1$s부터 변화 없음</string>
+    <string name="fitness_vo2_stale">%1$s 이후 새 추정값 없음</string>
+    <string name="fitness_vo2_info">Garmin은 심박수를 측정한 야외 러닝이나 걷기 후에 VO2 Max를 업데이트해요. 수상 스포츠로는 업데이트되지 않아요.</string>
+    <string name="fitness_vo2_stale_why">VO2 Max가 업데이트되지 않는 이유</string>
+    <string name="fitness_vo2_tooltip_running">%1$s · %2$s(러닝)</string>
+    <string name="fitness_vo2_tooltip_cycling">%1$s · %2$s(사이클링)</string>
+    <string name="fitness_running">러닝</string>
+    <string name="fitness_cycling">사이클링</string>
+    <string name="fitness_lowest">최저</string>
+    <string name="fitness_highest">최고</string>
+    <string name="fitness_updates">업데이트</string>
+    <plurals name="fitness_vo2_chart_desc">
+        <item quantity="other">%1$s 동안의 VO2 Max: 추정값 %2$d개, %3$s에서 %4$s까지, 최근 값 %5$s(%6$s).</item>
+    </plurals>
+    <string name="fitness_vo2_history_running">러닝 · %1$s</string>
+    <string name="fitness_vo2_history_cycling">사이클링 · %1$s</string>
+    <string name="fitness_vo2_change_before">그 전 %2$s일보다 %1$s</string>
+    <string name="fitness_vo2_change_before_same">그 전 %1$s일과 거의 같음</string>
+    <string name="fitness_vo2_medians">최근 %1$s일의 대표 값 %2$s, 이전 %3$s</string>
+    <string name="fitness_vo2_change_years">%2$s년부터 %3$s년까지 %1$s(연도별 대표 값)</string>
+    <string name="fitness_vo2_change_years_same">%1$s년부터 %2$s년까지 거의 같음(연도별 대표 값)</string>
+    <string name="fitness_vo2_estimates">추정값</string>
+    <string name="fitness_vo2_year_median">연도별 대표 값</string>
+    <string name="fitness_vo2_show_earlier">이전 기록 보기</string>
+    <string name="fitness_vo2_loading_earlier">이전 연도 불러오는 중</string>
+    <string name="fitness_vo2_first_estimate">찾은 첫 추정값: %1$s. %2$s까지 거슬러 찾았어요.</string>
+    <string name="fitness_vo2_none_found">추정값을 찾지 못했어요. %1$s까지 거슬러 찾았어요.</string>
+    <string name="fitness_vo2_show_running">러닝 추정값 표시</string>
+    <string name="fitness_vo2_show_cycling">사이클링 추정값 표시</string>
+    <plurals name="fitness_vo2_all_desc">
+        <item quantity="other">VO2 Max, %1$s: 추정값 %2$d개, %3$s에서 %4$s까지, 최근 값 %5$s(%6$s).</item>
+    </plurals>
+    <string name="fitness_about_vo2">최대로 운동할 때 몸이 분당, 체중 킬로그램당 사용할 수 있는 최대 산소량을 Garmin이 추정한 값이에요. 워치는 야외 러닝과 걷기(또는 파워 미터를 사용한 라이딩) 중의 심박수와 페이스로 추정해요. 웨이크서핑과 수영 세션으로는 업데이트되지 않아요. 일반적으로 높을수록 체력이 좋다는 뜻이며, 자신의 추세와 비교해 보세요.</string>
+    <string name="fitness_age_line">실제 나이 %1$d세 · 달성 가능 %2$d세 · Garmin 추정값</string>
+    <string name="fitness_age_line_no_achievable">실제 나이 %1$d세 · Garmin 추정값</string>
+    <string name="fitness_age_line_estimate">Garmin 추정값</string>
+    <string name="fitness_age_none">이 기간에는 Garmin의 피트니스 연령이 없어요.</string>
+    <string name="fitness_weekly">주간 · %1$s</string>
+    <string name="fitness_partial">일부 주를 불러오지 못했어요</string>
+    <string name="fitness_age_tooltip">%1$s · %2$s세</string>
+    <string name="fitness_ref_actual">실제 나이 %1$d세</string>
+    <string name="fitness_ref_achievable">달성 가능 %1$d세</string>
+    <plurals name="fitness_age_chart_desc">
+        <item quantity="other">%1$s 동안의 피트니스 연령: 주간 값 %2$d개, %3$s세에서 %4$s세까지.</item>
+    </plurals>
+    <string name="fitness_factors_title">Garmin이 고려하는 요소</string>
+    <string name="fitness_factor_vigorous_minutes">고강도 운동 시간(분) / 주</string>
+    <string name="fitness_factor_vigorous_days">고강도 운동 일수 / 주</string>
+    <string name="fitness_factor_rhr">안정 시 심박수</string>
+    <string name="fitness_factor_body_fat">체지방률</string>
+    <string name="fitness_factor_bmi">BMI</string>
+    <string name="fitness_factor_average_target">%1$d주 평균 · Garmin 목표 %2$s</string>
+    <string name="fitness_factor_target">Garmin 목표 %1$s</string>
+    <string name="fitness_factor_reading">%1$s 측정값</string>
+    <string name="fitness_factor_older">이전 측정값</string>
+    <string name="fitness_about_age">내 체력을 여러 연령대의 사람들과 비교해 Garmin이 추정한 값이에요. 최신 워치에서는 VO2 Max를 안정 시 심박수, 고강도 활동, 체지방률 또는 BMI와 함께 계산해요. Garmin은 계산식을 공개하지 않으므로 측정값이 아니라 추세로 봐 주세요.</string>
+    <string name="metric_range_all">전체</string>
+    <string name="metric_range_all_long">최근 %1$s년, 주간</string>
+</resources>
