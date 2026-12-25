@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -301,13 +302,11 @@ class ActivitiesViewModel(
                 // executor.
                 return@launch
             }
-            // A newly complete or updated index can narrow the request (or prove that nothing matches).
-            val current = _state.value
-            if (!current.isLoading &&
-                currentRequest(current.filter) != loadedRange
-            ) {
-                loadFirstPage(refresh = false)
-            }
+            // A newly complete or updated index can narrow the request, prove that nothing matches,
+            // or hold a new activity of a sport that was over. A first load under way took its range
+            // from the index as it was, so it is compared once that load shows something.
+            val current = _state.first { !it.isLoading }
+            if (currentRequest(current.filter) != loadedRange) loadFirstPage(refresh = false)
         }
     }
 
