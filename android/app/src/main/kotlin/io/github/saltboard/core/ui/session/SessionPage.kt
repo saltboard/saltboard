@@ -186,6 +186,7 @@ class SessionPageScope internal constructor(column: ColumnScope, private val pag
     @Composable
     fun Sticky(content: @Composable () -> Unit) {
         val scroll = page.scroll
+        val place = page
         DisposableEffect(page) {
             onDispose {
                 page.height = 0
@@ -210,7 +211,7 @@ class SessionPageScope internal constructor(column: ColumnScope, private val pag
                 Modifier
                     .fillMaxWidth()
                     .offset {
-                        IntOffset(0, (scroll.value + chrome - page.home).coerceAtLeast(0))
+                        IntOffset(0, (scroll.value + chrome - place.home).coerceAtLeast(0))
                     }
                     .background(MaterialTheme.colorScheme.background),
             ) { content() }
