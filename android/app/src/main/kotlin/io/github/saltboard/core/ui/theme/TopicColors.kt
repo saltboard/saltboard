@@ -13,9 +13,20 @@ import io.github.saltboard.core.ui.components.SaltboardShape
 /** What a card is about; each has its own colours and badge shape ([SaltboardTopicColors]). */
 enum class Topic { Activity, Sleep, Heart, Energy, Fitness, Body, Water }
 
-/** The colours of one card: its [container], the text on it and the quieter text on it. */
+/**
+ * The colours of one card: its [container], the text on it, the quieter text on it, and the many
+ * marks of a chart that a line in the text colour stands out from ([quietMark]).
+ */
 @Immutable
-data class CardTone(val container: Color, val content: Color, val secondaryContent: Color)
+data class CardTone(
+    val container: Color,
+    val content: Color,
+    val secondaryContent: Color,
+    val quietMark: Color = secondaryContent,
+) {
+    /** All its text in one ink; the [quietMark]s stay as they are. */
+    internal fun withMoreContrast(): CardTone = copy(secondaryContent = content)
+}
 
 /**
  * One topic's tokens. A colour never stands alone: the name and the [badgeShape] come with it, as
@@ -98,6 +109,17 @@ data class SaltboardTopicColors(
 
     /** The strong card of the screen of one activity of [sport], or of joined ones. */
     fun heroOf(sport: ActivityGroup): CardTone = sportHeroes.getValue(sport)
+
+    /** Every card with its quieter text as strong as the other. */
+    internal fun withMoreContrast(): SaltboardTopicColors = copy(
+        neutral = neutral.withMoreContrast(),
+        inner = inner.withMoreContrast(),
+        hero = hero.withMoreContrast(),
+        fitnessHero = fitnessHero.withMoreContrast(),
+        topics = topics.mapValues { (_, it) -> it.copy(block = it.block.withMoreContrast()) },
+        sports = sports.mapValues { (_, it) -> it.withMoreContrast() },
+        sportHeroes = sportHeroes.mapValues { (_, it) -> it.withMoreContrast() },
+    )
 }
 
 /*

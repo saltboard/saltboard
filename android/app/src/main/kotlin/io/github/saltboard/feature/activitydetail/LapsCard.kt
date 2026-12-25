@@ -27,7 +27,7 @@ import io.github.saltboard.core.ui.chart.DivergingBarStyle
 import io.github.saltboard.core.ui.chart.SaltboardDivergingBarChart
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.WholeWordsText
-import io.github.saltboard.core.ui.spokenDuration
+import io.github.saltboard.core.ui.spokenActivityDuration
 import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.spokenValue
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -345,7 +345,7 @@ internal fun vsSpoken(axis: LapAxis, delta: Double?, units: UnitSystem): String 
         spokenMeasure(Measure(axisText(axis, abs(delta)), units.speedUnit))
     } else {
         // Whole seconds first, as the row rounds them: 59.6 s is a minute.
-        spokenDuration(abs(delta).roundToLong().toDouble(), withSeconds = true)
+        spokenActivityDuration(abs(delta).roundToLong().toDouble(), withSeconds = true)
     }
     return stringResource(
         if (faster) R.string.act_lap_faster_by else R.string.act_lap_slower_by,

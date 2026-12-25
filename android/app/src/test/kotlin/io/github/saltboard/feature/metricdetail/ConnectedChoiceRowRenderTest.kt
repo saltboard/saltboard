@@ -41,7 +41,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The History card's connected button groups on a 360 dp phone (the card between the screen's
- * gutters) in German and French, at 100 % and 200 % font: every label of the range buttons, the
+ * gutters) in German and French, at 100 % and 200 % font, and in Arabic at 200 %: every label of the range buttons, the
  * Weight metric switch and Body Battery's switch is laid out whole, with no ellipsis and no line
  * that ends inside a word. The font scale is linear here (28 sp labels at 200 %), larger than
  * Android 14's non-linear scale, so a pass here holds on a phone too. Synthetic values.
@@ -72,6 +72,17 @@ class ConnectedChoiceRowRenderTest {
     @Test
     @Config(qualifiers = "fr-w360dp-h2000dp-mdpi")
     fun frenchLabelsAreWholeAt200PercentFont() = assertLabelsWhole(fontScale = 2f)
+
+    /** Arabic has a word of its own for one year, without the number: the 1Y button is "سنة". */
+    @Test
+    @Config(qualifiers = "ar-ldrtl-w360dp-h2000dp-mdpi")
+    fun arabicRangesAreWholeAt200PercentFont() {
+        assertLabelsWhole(fontScale = 2f)
+        assertEquals(
+            "سنة",
+            buttonNodes("سنة").first().config[SemanticsProperties.Text].single().text,
+        )
+    }
 
     @Test
     @Config(qualifiers = "de-w360dp-h2000dp-mdpi")
@@ -138,7 +149,13 @@ class ConnectedChoiceRowRenderTest {
         // eye sees is checked instead: the text's height and every line's ink width fit the node.
         assertFalse("$label is taller than its button", layout.didOverflowHeight)
         (0 until layout.lineCount).forEach { line ->
-            val ink = layout.getLineRight(line) - layout.getLineLeft(line)
+            // A button of the scrolling row has no width to wrap in, and a right-to-left line lies
+            // so far out there that its ends are rounded: its own width counts.
+            val ink = if (layout.layoutInput.softWrap) {
+                layout.getLineRight(line) - layout.getLineLeft(line)
+            } else {
+                layout.multiParagraph.maxIntrinsicWidth
+            }
             assertTrue(
                 "$label line $line is $ink px wide in ${layout.size.width} px",
                 ink <= layout.size.width + INK_SLACK_PX,

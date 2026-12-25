@@ -86,4 +86,63 @@ class ZeroSpokenCountsRenderTest {
             "1 mètre",
         )
     }
+
+    @Test
+    @Config(qualifiers = "pl")
+    fun polishSaysAnEmptyZoneInWords() {
+        assertSpoken(
+            "zero minut",
+            "poniżej minuty",
+            "10 minut",
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "ru")
+    fun russianSaysAnEmptyZoneInWords() {
+        assertSpoken(
+            "ноль минут",
+            "меньше минуты",
+            "10 минут",
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "ar")
+    fun arabicSaysAnEmptyZoneInWords() {
+        assertSpoken(
+            "صفر دقيقة",
+            "أقل من دقيقة",
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "b+zh+Hans")
+    fun simplifiedChineseSaysAnEmptyZoneInWords() {
+        assertSpoken(
+            "零分钟",
+            "不到一分钟",
+            "10 分钟",
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "ja")
+    fun japaneseSaysAnEmptyZoneInWords() {
+        assertSpoken(
+            "なし",
+            "一分未満",
+            "10 分",
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "in")
+    fun indonesianSaysAnEmptyZoneInWords() {
+        assertSpoken(
+            "nol menit",
+            "kurang dari satu menit",
+            "10 menit",
+        )
+    }
 }

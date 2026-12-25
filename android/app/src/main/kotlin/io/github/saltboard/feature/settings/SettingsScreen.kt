@@ -3,7 +3,6 @@
 
 package io.github.saltboard.feature.settings
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -26,7 +25,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -55,8 +53,8 @@ import io.github.saltboard.core.ui.art.SurfScene
 import io.github.saltboard.core.ui.art.SurfSceneVariant
 import io.github.saltboard.core.ui.art.bleedHorizontally
 import io.github.saltboard.core.ui.components.SaltboardTopAppBar
+import io.github.saltboard.core.ui.components.SwitchListItem
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
-import io.github.saltboard.core.ui.haptics.switching
 import io.github.saltboard.core.ui.linkOut
 import io.github.saltboard.core.ui.openGarminConnectApp
 import io.github.saltboard.core.ui.openInBrowser
@@ -191,7 +189,7 @@ fun SettingsScreen(
                         index = 0,
                         count = appearanceItems,
                     )
-                    SwitchRow(
+                    SwitchListItem(
                         title = R.string.settings_dynamic_color,
                         hint = R.string.settings_dynamic_color_hint,
                         checked = state.useDynamicColor,
@@ -199,7 +197,7 @@ fun SettingsScreen(
                         index = 1,
                         count = appearanceItems,
                     )
-                    SwitchRow(
+                    SwitchListItem(
                         title = R.string.settings_translucent_bars,
                         hint = R.string.settings_translucent_bars_hint,
                         checked = state.useTranslucentBars,
@@ -207,7 +205,7 @@ fun SettingsScreen(
                         index = 2,
                         count = appearanceItems,
                     )
-                    SwitchRow(
+                    SwitchListItem(
                         title = R.string.settings_smooth_corners,
                         hint = R.string.settings_smooth_corners_hint,
                         checked = state.useSmoothCorners,
@@ -216,7 +214,7 @@ fun SettingsScreen(
                         count = appearanceItems,
                     )
                     // Background scenes and playful comparisons (docs/ux-art.md §4); the numbers always stay.
-                    SwitchRow(
+                    SwitchListItem(
                         title = R.string.settings_surf_art,
                         hint = R.string.settings_surf_art_hint,
                         checked = surfArt,
@@ -226,7 +224,7 @@ fun SettingsScreen(
                     )
                     // "Surf mode" (docs/ux-art.md §4), only with Surf art on.
                     if (surfArt) {
-                        SwitchRow(
+                        SwitchListItem(
                             title = R.string.surf_mode,
                             hint = R.string.settings_surf_mode_hint,
                             checked = state.surfMode,
@@ -252,7 +250,7 @@ fun SettingsScreen(
                         },
                     ) { Text(stringResource(R.string.arrange_title)) }
                     // "Show weight" (product.md §3 Settings): off hides every weigh-in in the app.
-                    SwitchRow(
+                    SwitchListItem(
                         title = R.string.settings_show_weight,
                         hint = R.string.settings_show_weight_hint,
                         checked = state.showWeight,
@@ -354,29 +352,6 @@ fun SettingsScreen(
             },
         )
     }
-}
-
-/**
- * A setting with a switch: the [title] string, the [hint] below it, item [index] of a segmented
- * group of [count]; it applies at once, without a restart. The whole row toggles, and TalkBack reads
- * label, hint and state as one switch.
- */
-@Composable
-internal fun SwitchRow(
-    @StringRes title: Int,
-    @StringRes hint: Int,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    index: Int,
-    count: Int,
-) {
-    SegmentedListItem(
-        checked = checked,
-        onCheckedChange = switching(onCheckedChange),
-        shapes = ListItemDefaults.segmentedShapes(index, count),
-        supportingContent = { Text(stringResource(hint)) },
-        trailingContent = { Switch(checked = checked, onCheckedChange = null) },
-    ) { Text(stringResource(title)) }
 }
 
 /** One segmented list group: items 2 dp apart (M3 Expressive spacing between segments). */

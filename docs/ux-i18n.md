@@ -230,6 +230,11 @@ would show `So., 6. Dez.` inside an English screen. `Format.locale()` is the onl
 `MainActivity` loads on every start (an activity restarts on a language change); `MeasureUnit.symbol` reads
 `UnitSymbols`. Screens never append a unit symbol literal.
 
+**Hours and minutes** have one rule, in `Format`, for large numbers, lines, stages and what a screen reader says. A
+sleep time, a stage or an average goes to the nearest minute (`Format.duration`, `spokenDuration`), so a night of
+6:46:40 is `6h 47m` on every screen, and its stages add up to it (`NightMinutes`). The time of an activity drops its
+seconds (`Format.activityDuration`, `spokenActivityDuration`), so that `1h 19m` agrees with its clock, `1:19:48`.
+
 ### 3.3 Dates: CLDR skeletons
 
 Dates use `Format.date(value, DateSkeleton.X)`: ICU's `DateTimePatternGenerator` picks the locale's pattern for

@@ -78,8 +78,8 @@ class UnbrokenRenderTest(private val language: String) {
         assertUnbroken(
             listOf(
                 Format.distance(TOTALS.distanceM, UnitSystem.Metric),
-                Format.duration(TOTALS.durationS),
-                Format.duration(TOTALS.waterS),
+                Format.activityDuration(TOTALS.durationS),
+                Format.activityDuration(TOTALS.waterS),
             ).map(::unbroken),
         )
     }

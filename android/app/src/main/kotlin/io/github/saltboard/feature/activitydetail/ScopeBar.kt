@@ -21,7 +21,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -39,12 +38,7 @@ import io.github.saltboard.core.ui.motion.edgeSpring
 import io.github.saltboard.core.ui.motion.rememberEdgeSpring
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
-
-/**
- * Accent of the longest wave on the map and in the list: amber, distinct from every activity color and
- * visible on both the light and the dark basemap (always paired with the "Longest" label).
- */
-internal val LONGEST_RUN_ACCENT = Color(0xFFE38A00)
+import io.github.saltboard.core.ui.translucent.SidewaysScroll
 
 /** Words of a [ScopeSet]: its noun in both cases, the whole and its chip, the star's word, the count. */
 private data class ScopeWords(
@@ -184,37 +178,39 @@ internal fun ScopeBar(scopes: ScopeSet, selected: Int?, onSelect: (Int?) -> Unit
         }
         if (!fullyVisible) chipState.animateScrollToItem((selectedIndex - 1).coerceAtLeast(0))
     }
-    LazyRow(
-        modifier = Modifier.edgeSpring(edge, edgeHaptics).testTag(SCOPE_CHIPS_TAG),
-        state = chipState,
-        contentPadding = PaddingValues(horizontal = SaltboardSpacing.gutter),
-        horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
-        overscrollEffect = null,
-    ) {
-        item(key = "whole") {
-            ChoiceChip(
-                selected = selected == null,
-                onClick = { onSelect(null) },
-                canUndo = false,
-                // The label is read by the full name alone, never "Whole session, Session".
-                label = {
-                    Text(
-                        words.wholeChip,
-                        modifier = Modifier.clearAndSetSemantics {
-                            contentDescription = words.wholeName
-                        },
-                    )
-                },
-            )
-        }
-        itemsIndexed(scopes.entries, key = { _, entry -> entry.number }) { i, entry ->
-            EntryChip(
-                entry,
-                words,
-                chosen = selected == entry.number,
-                onSelect = onSelect,
-                modifier = Modifier.testTag("$SCOPE_CHIPS_TAG${i + 1}"),
-            )
+    SidewaysScroll {
+        LazyRow(
+            modifier = Modifier.edgeSpring(edge, edgeHaptics).testTag(SCOPE_CHIPS_TAG),
+            state = chipState,
+            contentPadding = PaddingValues(horizontal = SaltboardSpacing.gutter),
+            horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
+            overscrollEffect = null,
+        ) {
+            item(key = "whole") {
+                ChoiceChip(
+                    selected = selected == null,
+                    onClick = { onSelect(null) },
+                    canUndo = false,
+                    // The label is read by the full name alone, never "Whole session, Session".
+                    label = {
+                        Text(
+                            words.wholeChip,
+                            modifier = Modifier.clearAndSetSemantics {
+                                contentDescription = words.wholeName
+                            },
+                        )
+                    },
+                )
+            }
+            itemsIndexed(scopes.entries, key = { _, entry -> entry.number }) { i, entry ->
+                EntryChip(
+                    entry,
+                    words,
+                    chosen = selected == entry.number,
+                    onSelect = onSelect,
+                    modifier = Modifier.testTag("$SCOPE_CHIPS_TAG${i + 1}"),
+                )
+            }
         }
     }
 }

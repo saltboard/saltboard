@@ -5,6 +5,7 @@ package io.github.saltboard.feature.metricdetail
 
 import io.github.saltboard.core.metric.BodyBatteryLevel
 import io.github.saltboard.core.metric.DetailMetric
+import io.github.saltboard.core.metric.NightMinutes
 import io.github.saltboard.core.metric.SleepCoachMath
 import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.data.repository.DayCalls
@@ -50,10 +51,13 @@ internal class DayCardLoader(
         fun wallClock(ms: Long?) =
             ms?.let { Instant.ofEpochMilli(it).atOffset(ZoneOffset.UTC).toLocalTime() }
         val chart = DayChart.SleepNight(
-            deep = data.deepSleepSeconds ?: 0,
-            light = data.lightSleepSeconds ?: 0,
-            rem = data.remSleepSeconds ?: 0,
-            awake = data.awakeSleepSeconds ?: 0,
+            minutes = NightMinutes.of(
+                asleep = data.sleepTimeSeconds ?: 0,
+                deep = data.deepSleepSeconds ?: 0,
+                light = data.lightSleepSeconds ?: 0,
+                rem = data.remSleepSeconds ?: 0,
+                awake = data.awakeSleepSeconds ?: 0,
+            ),
             bedtime = wallClock(data.sleepStartTimestampLocal),
             wake = wallClock(data.sleepEndTimestampLocal),
             needMinutes = data.sleepNeed?.actual?.takeIf { it > 0 },

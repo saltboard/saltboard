@@ -51,6 +51,7 @@ import io.github.saltboard.core.ui.linkOut
 import io.github.saltboard.core.ui.openInBrowser
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
+import io.github.saltboard.core.ui.translucent.SidewaysScroll
 import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
 import io.github.saltboard.core.ui.translucent.withTranslucentChrome
 import kotlinx.coroutines.Dispatchers
@@ -218,17 +219,19 @@ internal const val LICENSE_BODY_TAG = "license-body"
 @Composable
 internal fun LicenseBody(text: String, modifier: Modifier = Modifier) {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Text(
-            text,
-            style = MaterialTheme.typography.bodySmall.copy(
-                fontFamily = FontFamily.Monospace,
-                textDirection = TextDirection.Ltr,
-                textAlign = TextAlign.Start,
-            ),
-            modifier = modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
-                .testTag(LICENSE_BODY_TAG),
-        )
+        SidewaysScroll {
+            Text(
+                text,
+                style = MaterialTheme.typography.bodySmall.copy(
+                    fontFamily = FontFamily.Monospace,
+                    textDirection = TextDirection.Ltr,
+                    textAlign = TextAlign.Start,
+                ),
+                modifier = modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .testTag(LICENSE_BODY_TAG),
+            )
+        }
     }
 }

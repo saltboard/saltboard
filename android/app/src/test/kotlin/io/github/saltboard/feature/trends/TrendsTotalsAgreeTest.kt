@@ -67,7 +67,7 @@ class TrendsTotalsAgreeTest {
             mapOf(ComparedKind.ActivityTime to Compared(seconds, 3_600.0, ComparedDays(week))),
             week,
         )!!.rows.single()
-        assertEquals(Format.duration(seconds), Format.duration(row.recent))
+        assertEquals(Format.activityDuration(seconds), Format.activityDuration(row.recent))
     }
 
     /** The bars, the total and the days at goal come from the same days. */

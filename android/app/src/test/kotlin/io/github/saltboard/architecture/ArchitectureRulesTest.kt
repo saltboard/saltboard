@@ -138,6 +138,16 @@ class ArchitectureRulesTest {
         )
     }
 
+    /** A row that scrolls would take the page's rule for the bars above and below it. */
+    @Test
+    fun rowsThatScrollKeepThePlatformsFocusRule() {
+        val found = root.walkTopDown().filter { it.extension == "kt" }
+            .filter { SIDEWAYS.containsMatchIn(it.readText()) }
+            .filterNot { "SidewaysScroll {" in it.readText() }
+            .map { it.relativeTo(root).invariantSeparatorsPath }.toList()
+        assertEquals("Wrap the row in SidewaysScroll (ClearOfBars.kt)", emptyList<String>(), found)
+    }
+
     @Test
     fun roundedCornersComeFromTheCornerSource() {
         val found = root.walkTopDown().filter { it.extension == "kt" }.flatMap { file ->
@@ -403,6 +413,7 @@ class ArchitectureRulesTest {
             "navigation/FloatingTabBar.kt",
             "feature/arrange/ArrangeTodayScreen.kt",
         )
+        val SIDEWAYS = Regex("""\b(LazyRow|horizontalScroll|HorizontalPager)\(""")
         val RAW_PAGER = Regex("""(?<![\w.])HorizontalPager\s*\(|pager\.HorizontalPager\b""")
         val DRAG_GESTURE = Regex(
             """\b(?:detectHorizontalDragGestures|detectDragGestures|horizontalDrag|draggable|""" +

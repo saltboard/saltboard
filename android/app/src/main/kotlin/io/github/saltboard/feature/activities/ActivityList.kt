@@ -49,13 +49,14 @@ import io.github.saltboard.core.ui.components.loadingCard
 import io.github.saltboard.core.ui.loadingText
 import io.github.saltboard.core.ui.session.ConnectedSessionOffer
 import io.github.saltboard.core.ui.session.SessionOffer
-import io.github.saltboard.core.ui.spokenDuration
+import io.github.saltboard.core.ui.spokenActivityDuration
 import io.github.saltboard.core.ui.spokenList
 import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.startCased
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
+import io.github.saltboard.core.ui.translucent.ClearOfBars
 import io.github.saltboard.core.ui.unbroken
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.ActivityType
@@ -94,25 +95,33 @@ internal fun ActivityList(
             )
         }
     }
-    LazyColumn(
-        state = listState,
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = padding,
+    // Scrolling up, a focused row must not end under the header of its month, which stays on top.
+    ClearOfBars(
+        stuck = {
+            listState.layoutInfo.visibleItemsInfo.filter { it.contentType == MONTH_HEADER }
+                .maxOfOrNull { it.size } ?: 0
+        },
     ) {
-        item(key = "summary", contentType = "summary") { Summary(state.facets?.summary) }
-        state.sections.forEach { month(it, state.facets?.months?.get(it.month), actions) }
-        if (state.isLoadingMore) {
-            item(key = "loading-more", contentType = "footer") { LoadingMore() }
-        }
-        // After the last page: the end line and the tonal "end of the beach" (docs/ux-art.md §2).
-        if (state.endReached && !state.isLoadingMore) {
-            item(key = END_KEY, contentType = "end") {
-                ListEnd(
-                    oldest = state.sections.lastOrNull()?.month,
-                    filtered = !state.filter.isEmpty,
-                    minHeightPx = endMinHeightPx,
-                    bleedBottom = padding.calculateBottomPadding(),
-                )
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = padding,
+        ) {
+            item(key = "summary", contentType = "summary") { Summary(state.facets?.summary) }
+            state.sections.forEach { month(it, state.facets?.months?.get(it.month), actions) }
+            if (state.isLoadingMore) {
+                item(key = "loading-more", contentType = "footer") { LoadingMore() }
+            }
+            // After the last page: the end line and the tonal "end of the beach" (docs/ux-art.md §2).
+            if (state.endReached && !state.isLoadingMore) {
+                item(key = END_KEY, contentType = "end") {
+                    ListEnd(
+                        oldest = state.sections.lastOrNull()?.month,
+                        filtered = !state.filter.isEmpty,
+                        minHeightPx = endMinHeightPx,
+                        bleedBottom = padding.calculateBottomPadding(),
+                    )
+                }
             }
         }
     }
@@ -127,7 +136,7 @@ private fun LazyListScope.month(
     totals: ActivityTotals?,
     actions: ListActions,
 ) {
-    stickyHeader(key = section.key, contentType = "header") { _ ->
+    stickyHeader(key = section.key, contentType = MONTH_HEADER) { _ ->
         MonthHeader(section.month, totals)
     }
     val rows = section.rows
@@ -236,8 +245,8 @@ internal fun MonthHeader(month: YearMonth?, totals: ActivityTotals?) {
         )
     }
     val seconds = totals?.durationS?.takeIf { it > 0.0 }
-    val shown = listOfNotNull(count, seconds?.let { unbroken(Format.duration(it)) })
-    val spoken = spokenParts(title, count, seconds?.let { spokenDuration(it) })
+    val shown = listOfNotNull(count, seconds?.let { unbroken(Format.activityDuration(it)) })
+    val spoken = spokenParts(title, count, seconds?.let { spokenActivityDuration(it) })
     BesideOrBelow(
         wide = WidePart.Main,
         gap = SaltboardSpacing.xs,
@@ -302,6 +311,8 @@ internal fun ActivityListSkeleton() {
     }
 }
 
+/** The content type of the month headers, which stay on top of the list. */
+private const val MONTH_HEADER = "header"
 private const val SKELETON_ROWS = 7
 
 /** Usual values, for the size of a loading row. */

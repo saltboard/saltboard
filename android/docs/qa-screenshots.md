@@ -65,6 +65,7 @@ glyph stands there. Nothing is loaded in either case.
 | `theme` | `light`, `dark`, or both |
 | `battery_saver` | `on`/`off`: Battery Saver, which the translucent bars look reads (no blur) |
 | `reduce_transparency` | `on`/`off`: the "Reduce transparency" accessibility setting, also read by the translucent bars look |
+| `contrast` | `standard`, `medium` or `high` (one): the system's contrast. From `medium` on the app gives cards a border and stronger quiet text and grid lines ([`design.md`](design.md) §2.1). It is not in the file name, so both looks of a screen are [two sets](#several-sets-in-one-run) |
 
 Every combination of language × font scale × window × theme × share choice × scroll position is one screenshot; a run
 makes at most 200 (Publish evidence takes at most 70).
@@ -456,8 +457,8 @@ and runs with `-PqaScreenshots`. Gradle passes the settings from the `QA_SCREENS
 
 1. parses and checks the inputs (`QaSets`, `QaRequest`, `QaAppSettings`, `QaShare`, `QaSystemSettings`); a bad input fails
    before anything is rendered;
-2. sets the phone's language, layout direction, window, density, theme, font scale, Battery Saver and Reduce
-   transparency before the activity starts;
+2. sets the phone's language, layout direction, window, density, theme, font scale, Battery Saver, Reduce
+   transparency and contrast before the activity starts;
 3. builds the app's own `AppContainer` with only what reaches outside the app replaced (`QaContainer`): Garmin by
    `SyntheticGarminRepository` over a `SyntheticAccount`, the key by an in-memory one, the settings by a DataStore of
    their own with the chosen settings written under their real keys, the app's clock by one that stands still at 15:42

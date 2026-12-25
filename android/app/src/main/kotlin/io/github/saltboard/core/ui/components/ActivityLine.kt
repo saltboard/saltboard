@@ -224,7 +224,7 @@ internal fun durationFact(seconds: Double): String {
     val text = if (seconds.roundToLong() < SECONDS_PER_MINUTE) {
         "<${Bidi.strip(Format.hoursMinutesText(0, 1))}"
     } else {
-        Format.duration(seconds)
+        Format.activityDuration(seconds)
     }
     return unbroken(text)
 }

@@ -36,7 +36,7 @@ import io.github.saltboard.core.ui.components.spokenDifference
 import io.github.saltboard.core.ui.components.spokenRowValue
 import io.github.saltboard.core.ui.loadingText
 import io.github.saltboard.core.ui.signedPercent
-import io.github.saltboard.core.ui.spokenDuration
+import io.github.saltboard.core.ui.spokenActivityDuration
 import io.github.saltboard.core.ui.spokenList
 import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.sportName
@@ -149,14 +149,14 @@ private fun timeText(row: ComparedRow): RowText {
     return RowText(
         shown = RowWords(
             title,
-            unbroken(Format.duration(row.recent)),
-            unbroken(Format.duration(row.before)),
+            unbroken(Format.activityDuration(row.recent)),
+            unbroken(Format.activityDuration(row.before)),
             signedPercent(row.change.delta),
         ),
         spoken = RowWords(
             title,
-            spokenDuration(row.recent),
-            spokenDuration(row.before),
+            spokenActivityDuration(row.recent),
+            spokenActivityDuration(row.before),
             stringResource(
                 if (higher) R.string.change_higher else R.string.change_lower,
                 Format.integer(abs(row.change.delta)) + "%",
@@ -212,7 +212,7 @@ internal fun SportsCard(
             pluralStringResource(R.plurals.trends_activity_count, type.count, type.count)
         val color = SaltboardTheme.colors.forActivity(type.group)
         MetricListRow(
-            spoken = spokenParts(name, spokenDuration(type.seconds), count),
+            spoken = spokenParts(name, spokenActivityDuration(type.seconds), count),
             onOpen = open?.let { { it(type.group) } },
             clickLabel = R.string.activities_show,
             leading = { ActivityGlyph(type.group, size = TopicBadgeLargeSize) },
@@ -237,7 +237,7 @@ internal fun SportsCard(
             },
             aside = {
                 Text(
-                    unbroken(Format.duration(type.seconds)),
+                    unbroken(Format.activityDuration(type.seconds)),
                     style = MaterialTheme.typography.titleSmall.metricNumber(),
                     softWrap = false,
                 )

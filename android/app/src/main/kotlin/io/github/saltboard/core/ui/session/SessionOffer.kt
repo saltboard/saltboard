@@ -70,6 +70,7 @@ fun SessionOffer(
     modifier = modifier.fillMaxWidth(),
     shape = MaterialTheme.shapes.large,
     color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    border = SaltboardTheme.cardBorder,
 ) {
     OfferContent(
         offerText(typeKey, count, breakSeconds, spoken = false),

@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.trends
 
 import io.github.saltboard.core.metric.HrvStatusMath
+import io.github.saltboard.core.metric.ShortNights
 import io.github.saltboard.core.metric.UsualBand
 import io.github.saltboard.core.metric.WeighInAge
 import io.github.saltboard.core.metric.activityTotals
@@ -51,7 +52,7 @@ fun TrendsAggregator.sleepStats(
         durationPerNight = duration,
         meanDurationSeconds = TrendMath.mean(duration),
         meanScore = TrendMath.mean(TrendMath.perDay(days, nights) { it.score?.toDouble() }),
-        shortNights = duration.count { it != null && it < TrendMath.SHORT_NIGHT_SECONDS },
+        shortNights = duration.count { it != null && ShortNights.isShort(it) },
         nights = duration.count { it != null },
     )
 }

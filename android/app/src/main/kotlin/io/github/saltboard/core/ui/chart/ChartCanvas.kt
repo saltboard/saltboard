@@ -309,14 +309,13 @@ internal fun ChartCanvas(
 data class ChartInk(val label: Color, val grid: Color, val level: Color, val card: Color) {
     companion object {
         /** On a card of [tone]. */
+        @Composable
         fun on(tone: CardTone): ChartInk = ChartInk(
             label = tone.content,
-            grid = tone.content.copy(alpha = GRID_ON_TONE_ALPHA),
+            grid = tone.content.copy(alpha = SaltboardTheme.lines.gridOnTone),
             level = tone.content,
             card = tone.container,
         )
-
-        private const val GRID_ON_TONE_ALPHA = 0.28f
     }
 }
 
@@ -325,7 +324,7 @@ data class ChartInk(val label: Color, val grid: Color, val level: Color, val car
 fun chartInk(): ChartInk = MaterialTheme.colorScheme.let {
     ChartInk(
         label = it.onSurfaceVariant,
-        grid = it.outlineVariant.copy(alpha = 0.5f),
+        grid = it.outlineVariant.copy(alpha = SaltboardTheme.lines.grid),
         level = it.onSurface,
         card = SaltboardTheme.topics.neutral.container,
     )

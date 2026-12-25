@@ -32,6 +32,7 @@ import io.github.saltboard.core.ui.theme.CardTone
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.core.ui.theme.cardBorder
 
 /*
  * The pieces of a card skeleton (docs/ux-empty-states.md section 2): grey blocks in the final
@@ -125,7 +126,10 @@ fun CardSkeleton(
 ) {
     val block = tone.content.copy(alpha = SKELETON_ALPHA)
     Box(
-        modifier.clip(shape).background(tone.container).loadingCard(label),
+        modifier.clip(shape)
+            .background(tone.container)
+            .cardBorder(SaltboardTheme.cardBorder, shape)
+            .loadingCard(label),
         propagateMinConstraints = true,
     ) {
         Box(Modifier.drawWithContent {}, propagateMinConstraints = true) { card() }

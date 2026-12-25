@@ -80,7 +80,6 @@ import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.translucent.TranslucentTopBarContainer
 import io.github.saltboard.data.error.GarminException
-import kotlin.math.roundToInt
 
 /**
  * The build-channel tag shown in the top app bars, on the main screens on Me alone
@@ -245,7 +244,8 @@ fun translucentTopAppBarColors(): TopAppBarColors = TopAppBarDefaults.topAppBarC
 /**
  * The one card surface of the app (design.md §2.1, §2.3: filled Card, the neutral card's colours,
  * large shape). Every screen uses this so Today, Trends, detail and Settings look the same.
- * [tone] fills it with a topic's block or the hero's colour, within the colour budget (§1).
+ * [tone] fills it with a topic's block or the hero's colour, within the colour budget (§1). It has a
+ * border with the system's high contrast settings, as every card drawn elsewhere has.
  */
 @Composable
 fun SaltboardCard(
@@ -261,6 +261,7 @@ fun SaltboardCard(
             containerColor = tone.container,
             contentColor = tone.content,
         ),
+        border = SaltboardTheme.cardBorder,
         content = content,
     )
 }
@@ -348,26 +349,24 @@ fun numberWithUnit(
     }
 }
 
-/** `7h 32m` with the h/m units set smaller (same rules as [numberWithUnit]). */
+/** [Format.duration] with the h/m units set smaller (same rules as [numberWithUnit]). */
 @Composable
 fun durationText(
     seconds: Number,
     numberStyle: TextStyle,
     unitStyle: TextStyle = MaterialTheme.typography.titleMedium,
 ): AnnotatedString {
-    val totalMinutes = (seconds.toDouble() / 60.0).roundToInt()
-    val h = totalMinutes / 60
-    val m = totalMinutes % 60
+    val (h, m) = Format.hoursMinutes(seconds.toDouble())
     val unitSpan = unitSpan(numberStyle, unitStyle)
     val number = numberSpan(numberStyle)
     val hUnit = stringResource(R.string.unit_h)
     val mUnit = stringResource(R.string.unit_m)
     return buildAnnotatedString {
         if (h > 0) {
-            withStyle(number) { append(Format.digits(h.toLong())) }
+            withStyle(number) { append(Format.digits(h)) }
             withStyle(unitSpan) { append("$hUnit ") }
         }
-        withStyle(number) { append(Format.digits(m.toLong(), if (h > 0) 2 else 1)) }
+        withStyle(number) { append(Format.digits(m, if (h > 0) 2 else 1)) }
         withStyle(unitSpan) { append(mUnit) }
     }
 }

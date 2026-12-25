@@ -6,6 +6,7 @@ package io.github.saltboard.core.ui
 import android.icu.text.DateIntervalFormat
 import android.icu.text.DateTimePatternGenerator
 import android.icu.util.DateInterval
+import io.github.saltboard.core.metric.MetricChange
 import io.github.saltboard.core.metric.PaceLength
 import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.core.units.MeasureUnit
@@ -64,13 +65,22 @@ object Format {
     } ?: "–"
 
     /**
-     * Seconds -> `7h 32m`, `42m`, `1h 05m` (Polish `7h 32min`): the symbols of
-     * [FormatSymbols], the digits of the locale.
+     * Seconds -> `7h 32m`, `42m`, `1h 05m` (Polish `7h 32min`): the symbols of [FormatSymbols], the
+     * digits of the locale. To the nearest minute, as every sleep time, stage and average is shown
+     * and spoken ([hoursMinutes]); the time of an activity is [activityDuration].
      */
-    fun duration(seconds: Number?): String {
-        val total = seconds?.toDouble()?.roundToLong() ?: return "–"
-        return hoursMinutesText(total / 3600, (total % 3600) / 60)
-    }
+    fun duration(seconds: Number?): String =
+        seconds?.let { hoursMinutesText(hoursMinutes(it.toDouble())) } ?: "–"
+
+    /**
+     * The time of an activity, or of several, as [duration] writes it but in full minutes: beside
+     * its clock 1:19:48 it is `1h 19m`, never `1h 20m` ([activityHoursMinutes]).
+     */
+    fun activityDuration(seconds: Number?): String =
+        seconds?.let { hoursMinutesText(activityHoursMinutes(it.toDouble())) } ?: "–"
+
+    private fun hoursMinutesText(parts: Pair<Long, Long>): String =
+        hoursMinutesText(parts.first, parts.second)
 
     /**
      * Whole [hours] and [minutes] -> `7h 05m` / `42m` (minutes padded after hours); one bidi
@@ -309,12 +319,19 @@ object Format {
         Measure(decimal(units.short(meters), digits), units.shortUnit)
 
     /**
-     * Seconds -> whole hours and the remaining minutes, rounded like [duration]: the parts of a
-     * spoken duration ("6 hours 40 minutes").
+     * Seconds -> whole hours and the remaining minutes, to the nearest minute: the parts of
+     * [duration], of the large numbers and of a spoken duration ("6 hours 40 minutes").
      */
-    fun hoursMinutes(seconds: Double): Pair<Long, Long> {
-        val total = seconds.roundToLong()
-        return total / 3600 to (total % 3600) / 60
+    fun hoursMinutes(seconds: Double): Pair<Long, Long> =
+        splitHours(MetricChange.wholeMinutes(seconds))
+
+    /** [hoursMinutes] of the time of an activity: its full minutes, the seconds dropped. */
+    fun activityHoursMinutes(seconds: Double): Pair<Long, Long> =
+        splitHours(MetricChange.fullMinutes(seconds))
+
+    private fun splitHours(wholeMinutes: Double): Pair<Long, Long> {
+        val minutes = (wholeMinutes / 60).roundToLong()
+        return minutes / 60 to minutes % 60
     }
 
     /**

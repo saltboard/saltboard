@@ -57,6 +57,7 @@ import io.github.saltboard.core.ui.openInBrowser
 import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.data.update.UpdateChecker
 import io.github.saltboard.data.update.UpdateNotice
 
@@ -217,6 +218,7 @@ fun UpdateBanner(notice: UpdateNotice, onDismiss: () -> Unit, modifier: Modifier
             containerColor = colors.secondaryContainer,
             contentColor = colors.onSecondaryContainer,
         ),
+        border = SaltboardTheme.cardBorder,
     ) {
         Column(
             Modifier.padding(SaltboardSpacing.cardPadding),

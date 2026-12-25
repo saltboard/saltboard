@@ -138,6 +138,14 @@ class LanguagePickerTest {
             .assertExists()
     }
 
+    /** A phone in European Portuguese: its own variant, not the Brazilian one. */
+    @Test
+    fun automaticNamesEuropeanPortuguese() {
+        show(FakeAppLanguage(system = listOf("pt-PT")))
+        val name = LanguageNames.isolated("Português (Portugal)")
+        compose.onNode(radio and hasText("Automatic ($name)")).assertIsSelected()
+    }
+
     @Test
     fun everyNameCarriesItsLocale() {
         show()

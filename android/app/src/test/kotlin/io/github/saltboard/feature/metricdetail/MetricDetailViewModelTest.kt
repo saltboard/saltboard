@@ -5,6 +5,7 @@ package io.github.saltboard.feature.metricdetail
 
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
+import io.github.saltboard.core.metric.NightMinutes
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.BodyBatteryDay
 import io.github.saltboard.data.model.DailySleep
@@ -192,8 +193,8 @@ class MetricDetailViewModelTest {
         advanceUntilIdle()
         val chart = vm.state.value.dayChart as DayChart.SleepNight
         assertEquals(
-            listOf(5400, 14400, 7200, 900),
-            listOf(chart.deep, chart.light, chart.rem, chart.awake),
+            NightMinutes(450, deep = 90, light = 240, rem = 120, awake = 15),
+            chart.minutes,
         )
         // The "Local" timestamps are wall-clock times already: no zone shift.
         assertEquals(LocalTime.of(23, 15), chart.bedtime)

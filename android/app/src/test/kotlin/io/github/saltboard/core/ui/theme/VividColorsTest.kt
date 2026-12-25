@@ -48,6 +48,7 @@ class VividColorsTest {
             trend 1A6B3C 5A6461 8A5000 B3261E
             series 00806E A86400 1F6FD1
             badges B35900 0061A4 00739A 007A5E 6750A4 A03B7A 5A6461
+            longest C98000
             primary 006B5F FFFFFF 74F8E5 00201C 53DBC9 006B5F
             secondary 4A635F FFFFFF CCE8E2 05201C
             tertiary 456179 FFFFFF CCE5FF 001E31
@@ -94,6 +95,7 @@ class VividColorsTest {
             trend 7DDB9B BEC9C5 FFB870 FFB4AB
             series 2DE0C4 FFB23E 7AA7FF
             badges FFB067 9ECAFF 7FD0F5 5FE0B4 CFBCFF FFAEDA BEC9C5
+            longest D08A00
             primary 53DBC9 003731 00574D 74F8E5 006B5F 53DBC9
             secondary B1CCC6 1C3531 334B47 CCE8E2
             tertiary ADCAE6 153349 2D4961 CCE5FF
@@ -131,6 +133,7 @@ class VividColorsTest {
             lines += "trend " + listOf(trendGood, trendNeutral, trendWarn, trendBad).hex()
             lines += "series " + listOf(seriesSteps, seriesIntensity, seriesBattery).hex()
             lines += "badges " + ActivityGroup.entries.map { forActivity(it) }.hex()
+            lines += "longest ${longest.hex()}"
         }
         scheme.run {
             lines += "primary " + listOf(

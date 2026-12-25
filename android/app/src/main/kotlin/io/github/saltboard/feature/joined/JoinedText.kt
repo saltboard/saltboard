@@ -9,7 +9,7 @@ import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.session.spokenMetric
-import io.github.saltboard.core.ui.spokenDuration
+import io.github.saltboard.core.ui.spokenActivityDuration
 import io.github.saltboard.core.ui.unbroken
 import java.time.LocalDateTime
 
@@ -22,7 +22,7 @@ internal fun spokenValue(value: JoinedValue): String =
 @Composable
 internal fun spokenCell(cell: JoinedCell): String = when (cell) {
     is JoinedCell.Value -> spokenValue(cell.value)
-    is JoinedCell.Time -> spokenDuration(cell.seconds, withSeconds = true)
+    is JoinedCell.Time -> spokenActivityDuration(cell.seconds, withSeconds = true)
     is JoinedCell.Clock -> timeText(cell.time)
     JoinedCell.None -> notKnown()
 }

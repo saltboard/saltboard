@@ -17,6 +17,14 @@ class ShortNightsTest {
         assertNull(ShortNights.ofLastNights(hours(6.0, 8.0, 7.0, 8.0, 8.0, 8.0, 5.0)))
     }
 
+    /** 6:59:40 is shown as "7h 00m", 6:59:20 as "6h 59m". */
+    @Test
+    fun aNightCountsInTheMinutesItIsShownIn() {
+        val (sevenHours, less) = 25_180 to 25_160
+        assertNull(ShortNights.ofLastNights(listOf(less, less, sevenHours)))
+        assertEquals(3, ShortNights.ofLastNights(listOf(less, less, less)))
+    }
+
     @Test
     fun olderNightsAndNightsWithoutDataDoNotCount() {
         assertNull(ShortNights.ofLastNights(hours(6.0, 6.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 6.0)))

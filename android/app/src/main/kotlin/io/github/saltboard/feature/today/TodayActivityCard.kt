@@ -52,7 +52,7 @@ import io.github.saltboard.core.ui.loadingText
 import io.github.saltboard.core.ui.rowDistance
 import io.github.saltboard.core.ui.rowMetric
 import io.github.saltboard.core.ui.session.sessionTitle
-import io.github.saltboard.core.ui.spokenDuration
+import io.github.saltboard.core.ui.spokenActivityDuration
 import io.github.saltboard.core.ui.spokenList
 import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.spokenParts
@@ -153,7 +153,7 @@ private fun NewestActivity(
         name,
         activity.start?.let { spokenList(startFacts(it, latest, is24Hour, spoken = true)) },
         // Read as shown: minutes, no seconds.
-        activity.durationSeconds?.let { spokenDuration(it) },
+        activity.durationSeconds?.let { spokenActivityDuration(it) },
         distance?.let { spokenMeasure(it) },
         key?.let { "${stringResource(it.label)} ${spokenRowMetric(it)}" },
     )

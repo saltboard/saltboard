@@ -60,6 +60,15 @@ class TrendsMetricStatsTest {
         assertNull(s.sleep.durationPerNight[4])
     }
 
+    /** 6:59:40 is shown as "7h 00m", so it is not counted as under seven hours; 6:59:20 is. */
+    @Test
+    fun aShortNightIsShortInTheMinutesItIsShownIn() {
+        val nights = listOf("2026-11-23" to 25_180, "2026-11-24" to 25_160)
+            .map { (date, seconds) -> DailySleep(calendarDate = date, sleepTimeSeconds = seconds) }
+        val s = summarize(TrendsPeriod.Week, snapshot(week, sleep = nights), null, null, afterWeek)
+        assertEquals(1, s.sleep.shortNights)
+    }
+
     @Test
     fun hrvUsesTheLatestStatusAndBalancedRange() {
         val hrv = listOf(

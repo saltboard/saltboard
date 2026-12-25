@@ -111,6 +111,7 @@ private val CalmLightExtendedColors = SaltboardLightExtendedColors.copy(
     activityWalk = Color(0xFF604F91),
     activityStrength = Color(0xFF8C3D6D),
     activityOther = Color(0xFF6C7472),
+    longest = Color(0xFFC97C0A),
 )
 
 private val CalmDarkSportTones: Map<ActivityGroup, CardTone> = mapOf(
@@ -207,6 +208,7 @@ private val CalmDarkExtendedColors = SaltboardDarkExtendedColors.copy(
     activityWalk = Color(0xFFBCAEE2),
     activityStrength = Color(0xFFF4B3D6),
     activityOther = Color(0xFF909895),
+    longest = Color(0xFFDB7C00),
 )
 
 /** One page colour, a step darker than the cards. */

@@ -71,6 +71,19 @@ applied at once).
   shows a look the person has not chosen. The window background is Calm's page, so with Vivid the light page changes by one
   small step.
 
+**High contrast.** With the system's "High contrast text" on, or its contrast at least "Medium" (Android 14 and later),
+three things change in both styles, both themes and with wallpaper colors; without them nothing does:
+
+- every card has a 1 dp border in `outline`: `SaltboardTheme.cardBorder`, on `SaltboardCard` and on every card drawn elsewhere
+  (`Modifier.cardBorder`, or the `border` of a `Surface` or `Card`);
+- quieter text has the text color of its card (`secondaryContent`, `onSurfaceVariant`); marks in a chart that a line must
+  stand out from keep theirs (`CardTone.quietMark`);
+- grid lines reach 3:1 (`SaltboardTheme.lines`), and so do the other quiet lines, as `outlineVariant` becomes `outline`.
+
+`rememberMoreContrast` follows both settings while the app is open, without a permission; `LookColors.withMoreContrast` is
+the one place that changes the bundle, so no screen asks for it. The rows of Settings are list items, not cards, and
+have no border. `TopicColorsTest` holds the limits and `MoreContrastTest` the switch.
+
 Dynamic color is **off by default** (Settings toggle "Use wallpaper colors", `AppPreferences.DEFAULT_DYNAMIC_COLOR`; a
 stored choice is kept) and changes the page, bars and buttons in either style, not the cards. Vivid takes the system's scheme as it is.
 In Calm `primary` / `onPrimary` (and `surfaceTint`) are the wallpaper's `secondary` / `onSecondary`: the same family in the same tones
@@ -185,6 +198,9 @@ share of stress and of calories on the neutral card; and what is drawn on the he
 `topics.inner` is the tone of a tile inside a neutral card (Calm `#EDF0F2`, dark `#263541`; Vivid `#EEF1F4`, dark `#263541`),
 so it never mixes the greenish surface steps with the blue-grey card. Shades that lie beside each other also differ by height, stripes or
 a gap, and by name in the legend (`SaltboardStackedBar`).
+**Longest run, fastest lap.** `SaltboardColors.longest` is the amber of their number disc and of their line on the map: Calm
+`#C97C0A`, dark `#DB7C00`; Vivid `#C98000`, dark `#D08A00`. At least 3:1 on the neutral card, and no topic or sport looks
+like it to a color-blind person (at least 10 apart, `TopicColorsTest`). The share image has Vivid's.
 A **number on a disc** of any color (laps, runs, parts) is black or white, whichever contrasts more (`discInk`), at least 4.5:1.
 
 Color-vision check (Machado 2009, full severity, ΔE76, a pair under 10 looks alike): in **Calm no two topic badges and no
@@ -612,6 +628,7 @@ functions, `CompactLayoutTest`); screens read the window width with `windowWidth
 | Floating tab bar | Side inset 8 dp instead of 16 dp below 360 dp. |
 | Metric tile rows (`MetricTileRow`; every row that moves to the new look) | By **effective width** = window width ÷ font scale (`CompactLayout.effectiveWidthDp`, `tileForm`), one number for narrow windows and large text. From 400 dp three tiles share the row and show a chevron; from 340 dp they share it without one; below 340 dp each has its own row; below 240 dp a card also holds one item per line (the label goes under the badge). Texts in a shared row are worded to fit it: a label on one line, at most two lines under the number. A word that is still wider than its tile's share (bold text of the system) sends the tiles into rows of their own too: never a cut or a break inside a word. Heights are minimums: tiles side by side are as tall as the tallest needs. |
 | A tile of a pair that stands alone (`MetricTilePair` with one label) | A wide card at every width: the label beside the badge and a chevron (`CompactLayout.aloneForm`); below 240 dp of effective width the label under the badge. |
+| A setting with a switch (`SwitchListItem`) | The switch beside title and hint; below 240 dp of effective width (`CompactLayout.oneItemPerLine`) under the hint, so the title has the whole row and no word of any language breaks inside at 200 % on 360 dp |
 | Legends and other small entries | `EvenColumns`: as many equal columns as the widest entry allows, down to one. `BesideOrBelow`: two parts side by side while both fit, else one under the other. |
 | Chip rows | Scroll horizontally (Activities filter bar) or wrap (`FlowRow`, Share options); never squeeze. |
 | Connected button groups (History range buttons, metric switches, Week and Month of Trends) | `ConnectedChoiceRow`: the buttons share the row while every label fits its share whole (at most two lines, range labels one, broken only between words, `ChoiceLabelFit`); otherwise the group scrolls horizontally at the labels' natural one-line width, with the edge spring and edge haptics, and the selected choice is scrolled into view. A switch that must show all its choices (`wraps`: the own months of Me; units and time format in Settings and on Login; colors in Settings) puts them two in a row, or one, instead. Never an ellipsis, never a word cut in the middle. |
@@ -631,7 +648,7 @@ the main screens' top bar and the attribution line, in every language at 320, 36
 - **Form:** use **bars** for discrete daily totals (steps, sleep per night, stress per day, intensity minutes).
   Use **lines** for continuous signals or trends (all-day HR, resting HR, HRV, activity HR). Use **range bars** for Body
   Battery high and low. Use a **stacked horizontal bar** for sleep stages and stress proportions. Never use pie charts.
-- **Gridlines:** at most 3 horizontal gridlines, 1 dp, `outlineVariant` at 50%. No vertical gridlines. No chart border.
+- **Gridlines:** at most 3 horizontal gridlines, 1 dp, `outlineVariant` at 50% (3:1 with high contrast, §2.1). No vertical gridlines. No chart border.
 - **Axes:** the Y axis sits on the right with 3 to 5 labels at round steps (`roundTicks`: 1, 2, 5, 10, 20, 25, 30, 40, 50 or 60, times a power of ten). The X axis shows day initials (Week) or 1/8/15/22/29 (Month), or
   hour marks 0/6/12/18 (24 h). Labels use `labelSmall` with `tnum`.
 - **Smallest span:** a curve that hardly moves looks calm. The value axis of an activity's curve spans at least 20 bpm
@@ -724,6 +741,12 @@ Plain `pathData` and `fillColor` only (no fonts, `<group>` transforms, arcs or g
     It also has `customActions` "Next day" and "Previous day" that announce each bar's value.
   - Units are spelled out in descriptions ("beats per minute", not "bpm").
   - Every top app bar title is a heading (`SaltboardTopAppBar`), so heading navigation reaches each screen's title.
+- **Keyboard:** the Tab key goes through the top bar, the page and the tab bar; on a wide window the rail comes first, as it
+  stands at the start (`TabBarShell` places them in this order). It stays on the shown day, week or month: the other
+  pages have the arrows of the top bar. A focused item scrolls clear of everything the page runs on behind: both tab
+  bars, the translucent top bar, the chips of an activity and the header of a month (`ClearOfBars`, WCAG 2.4.11). Rows that
+  scroll sideways, the pager included, keep the platform's rule (`SidewaysScroll`, `ArchitectureRulesTest`). A tap gives
+  no focus, so it never moves the page. `KeyboardFocusTest` walks through the whole app.
 - **Font scale up to 200%:** use no fixed heights on text containers. The totals row wraps into a 2×2 grid when
   `fontScale > 1.3`. The 3-column stats grid becomes 2 columns. Hero numbers are capped at `fontScale` 1.5 with
   `TextAutoSize` and a minimum of `headlineLarge`, so they never truncate.

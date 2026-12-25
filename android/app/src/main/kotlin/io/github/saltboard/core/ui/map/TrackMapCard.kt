@@ -28,6 +28,7 @@ import io.github.saltboard.R
 import io.github.saltboard.core.ui.haptics.opening
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.core.ui.theme.cardBorder
 
 /** Height of the map on a page: the track is readable and the numbers above it stay in sight. */
 private val MAP_HEIGHT = 260.dp
@@ -58,7 +59,8 @@ fun TrackMapCard(
         modifier
             .fillMaxWidth()
             .height(MAP_HEIGHT)
-            .clip(MaterialTheme.shapes.large),
+            .clip(MaterialTheme.shapes.large)
+            .cardBorder(SaltboardTheme.cardBorder, MaterialTheme.shapes.large),
     ) {
         if (map != null) {
             map(Modifier.matchParentSize())

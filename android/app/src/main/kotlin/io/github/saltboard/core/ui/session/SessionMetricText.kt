@@ -11,7 +11,7 @@ import io.github.saltboard.R
 import io.github.saltboard.core.metric.PaceLength
 import io.github.saltboard.core.metric.SessionNumbers
 import io.github.saltboard.core.ui.Format
-import io.github.saltboard.core.ui.spokenDuration
+import io.github.saltboard.core.ui.spokenActivityDuration
 import io.github.saltboard.core.ui.spokenPacePerLength
 import io.github.saltboard.core.ui.spokenValue
 
@@ -76,7 +76,7 @@ fun spokenMetric(metric: SessionMetric, numbers: SessionNumbers): String {
         SessionMetricKind.RidingTime -> numbers.activeSeconds
         else -> null
     }
-    if (seconds != null) return spokenDuration(seconds, withSeconds = true)
+    if (seconds != null) return spokenActivityDuration(seconds, withSeconds = true)
     val length = PaceLength.entries.firstOrNull { Format.paceLengthSymbol(it) == metric.unit }
     if (length != null) return spokenPacePerLength(metric.number, length)
     return spokenValue(metric.number, metricUnit(metric))

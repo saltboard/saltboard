@@ -262,7 +262,7 @@ private fun SessionPageScope.DetailCards(
     val table = Modifier.pagePart("laps")
     ui.runs?.let { RunsCard(it, color, scope?.number, table) }
     ui.laps?.takeIf { ui.runs == null }?.let {
-        LapsCard(it, color, LONGEST_RUN_ACCENT, scope?.number, table)
+        LapsCard(it, color, SaltboardTheme.colors.longest, scope?.number, table)
     }
     Crossfade(
         targetState = scope,

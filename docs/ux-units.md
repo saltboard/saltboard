@@ -75,7 +75,7 @@ survives sign-out.
   conversions, `core/ui/Format` for numbers and symbols, `core/ui/UnitsText.kt` for spoken units). Screens,
   models and charts never multiply by 3.6 or 1,000 or append unit symbols themselves.
 - **Screen readers** never get symbols: "6.4 kilometers", "1 mile", "5:32 per mile", "77.2 fluid ounces",
-  "82 degrees Fahrenheit", "154 beats per minute" (`spokenBpm`), "8 minutes 32 seconds" (`spokenDuration`; stats tiles,
+  "82 degrees Fahrenheit", "154 beats per minute" (`spokenBpm`), "8 minutes 32 seconds" (`spokenActivityDuration`; stats tiles,
   Today's distance and weight, totals lines, activity rows, lap and run rows, chart
   descriptions, metric detail, vitals tiles).
 - **Charts**: the values are converted before drawing, so axes, tooltips, min/avg/max and reference lines are in

@@ -6,6 +6,7 @@ package io.github.saltboard.feature.metricdetail
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.HISTORY_YEARS
+import io.github.saltboard.core.metric.NightMinutes
 import io.github.saltboard.core.metric.SleepCoach
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.metric.Vo2Trend
@@ -37,12 +38,9 @@ sealed interface DayChart {
         val high: Double,
     ) : DayChart
 
-    /** Sleep: stage durations (seconds) and bedtime / wake time. */
+    /** Sleep: the night's stages and bedtime / wake time. */
     data class SleepNight(
-        val deep: Int,
-        val light: Int,
-        val rem: Int,
-        val awake: Int,
+        val minutes: NightMinutes,
         val bedtime: LocalTime?,
         val wake: LocalTime?,
         /** Garmin's sleep need for the night (minutes). */

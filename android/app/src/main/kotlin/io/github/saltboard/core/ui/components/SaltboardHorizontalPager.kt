@@ -8,6 +8,7 @@ import androidx.compose.animation.core.animate
 import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.gestures.TargetedFlingBehavior
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerScope
 import androidx.compose.foundation.pager.PagerState
@@ -17,6 +18,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -26,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.art.rememberAnimatorDurationScale
@@ -34,6 +38,8 @@ import io.github.saltboard.core.ui.motion.PAGE_EPSILON
 import io.github.saltboard.core.ui.motion.edgeSpring
 import io.github.saltboard.core.ui.motion.rememberEdgeSpring
 import io.github.saltboard.core.ui.motion.softOvershoot
+import io.github.saltboard.core.ui.translucent.ClearOfBars
+import io.github.saltboard.core.ui.translucent.SidewaysScroll
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -94,16 +100,40 @@ fun SaltboardHorizontalPager(
         haptics.onProgrammaticMove()
         state.springToPage(page, motion)
     }
-    HorizontalPager(
-        state = state,
-        modifier = modifier.edgeSpring(edge, haptics),
-        reverseLayout = reverseLayout,
-        flingBehavior = fling,
-        overscrollEffect = null,
-        key = key,
-        pageContent = pageContent,
-    )
+    SidewaysScroll {
+        HorizontalPager(
+            state = state,
+            modifier = modifier.edgeSpring(edge, haptics),
+            reverseLayout = reverseLayout,
+            flingBehavior = fling,
+            overscrollEffect = null,
+            key = key,
+        ) { index ->
+            val inSight = remember(state, index) {
+                derivedStateOf {
+                    abs(index - state.currentPage - state.currentPageOffsetFraction) < 1f
+                }
+            }
+            ClearOfBars {
+                Box(Modifier.placedWhile(inSight), propagateMinConstraints = true) {
+                    pageContent(index)
+                }
+            }
+        }
+    }
 }
+
+/**
+ * Leaves a page out of the layout while none of it is [inSight], which keeps the keyboard's focus on
+ * the shown page: a pager lays out its next page when the focus is on the last item, so the Tab key
+ * would go on to the day before and never reach the tab bar. The other pages have the arrows of the
+ * top bar.
+ */
+private fun Modifier.placedWhile(inSight: State<Boolean>): Modifier =
+    layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        layout(placeable.width, placeable.height) { if (inSight.value) placeable.place(0, 0) }
+    }
 
 /**
  * The period pager of a screen that steps through days, weeks or months (Today and the pushed Day,
