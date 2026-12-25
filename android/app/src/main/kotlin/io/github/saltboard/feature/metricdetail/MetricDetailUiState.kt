@@ -81,6 +81,8 @@ data class MetricDetailUiState(
      * `dailySleep` response as the Day chart (no extra request); null = no card.
      */
     val sleepCoach: SleepCoach? = null,
+    /** Body Battery: the level of today that Today shows; null while there is none on the phone. */
+    val batteryNow: BatteryNow? = null,
     /** Fitness age: Garmin's full response per sampled date (components, actual and achievable age). */
     val fitnessAges: Map<LocalDate, FitnessAge> = emptyMap(),
     /** VO2max: the sport the user picked; null until then. The screen shows [vo2Sport]. */

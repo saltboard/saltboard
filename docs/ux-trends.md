@@ -46,8 +46,12 @@ week and month, swipe and pickers: `ux-period-navigation.md`; empty, loading and
   "4,026 today so far", without a comparison and without a total, which would be the same number.
 - **Days at goal** count the completed days with steps, plus today once it has reached the goal: nothing can take that
   back, and until then today is not missed. While today is open and below the goal the line says "1 of 2 **full** days at
-  goal", else "2 of 3 days at goal". The filled days of the bars and of the calendar are the same days. The goal is the
-  last one Garmin sent for the period. Without a step goal there is no line, no legend for it and no such count.
+  goal", else "2 of 3 days at goal". The filled days of the bars and of the calendar are the same days. Without a step
+  goal there is no line, no legend for it and no such count.
+- **Each day has its own goal**, as on Today: Garmin's automatic goal changes from day to day. A day without one takes the
+  latest earlier one, up to 28 days before the period; a day without either has no share and is not counted. This holds for
+  the count, the line, the calendar and what TalkBack reads. The goals come with the daily summaries, so they cost no
+  request. The steps detail (`ux-metric-detail.md`) draws one line, at the goal of the selected day.
 - **The sentence** compares the completed days with the same days of the period before: "Mon – Tue: 34% less than the week
   before", "Dec 1 – 22: much like the month before". A period that is over is compared whole and names no days. Each case
   is one string per language. With days that were not worn in one of the two periods it says how many count, "Mon – Wed
@@ -56,11 +60,14 @@ week and month, swipe and pickers: `ux-period-navigation.md`; empty, loading and
 - **Week, bars** (`PeriodBars`): from zero. Every bar has its value inside, or on top when the bar is too low, and the bars grow
   for it down to a narrow gap; where the widest value does not fit (320 dp, large text) none has one, and the touch and TalkBack
   say it. The goal line never crosses a value: the value moves under it, or the line stops for it. Today is
-  an outline, a day with 0 steps a tick at the ground, a day without a record a gap. The goal is a dashed line, named in the
-  legend. Every day up to today is a button that opens the day.
+  an outline, a day with 0 steps a tick at the ground, a day without a record a gap. The goal is a dashed line over the width
+  of its day, so equal goals make one line and a changed one a step. Each stretch starts and ends with a whole dash, with a
+  small gap at a step. Days to come have the latest known goal. The legend names it, "Goal 8,000", or only "Goal" when the
+  days have different ones. Every day up to today is a button that opens the day.
 - **Month, calendar** (`MonthCalendar`): a day at goal is a filled shape (`heroDay`) with its number in it; another day has a ring
   whose thick part is its share of the goal; a dot marks an activity; today has a frame. So nothing is told by colour alone,
-  and every shape has a contrast of at least 3:1 to the card (`TopicColorsTest`). Without a goal all rings are plain. A cell
+  and every shape has a contrast of at least 3:1 to the card (`TopicColorsTest`). The legend says "Goal of 8,000 met", or
+  "Goal met" when the days have different goals. Without a goal all rings are plain. A cell
   is 48 dp high and a seventh of the card wide. A month has its own four, five or six rows, and its loading card has the
   same, so nothing jumps when it arrives.
 - **No steps and no activity:** the card is as high as its words, without empty bars or an empty calendar.

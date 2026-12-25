@@ -117,7 +117,7 @@
     <string name="sleep_coach_info_bedtime">Garmin sugiere una franja para acostarte que deja espacio a tu necesidad de sueño. Saltboard la muestra tal como la envía Garmin; no es consejo médico.</string>
     <string name="sleep_coach_info_baseline">Tu referencia es la necesidad de sueño habitual que Garmin calcula para ti. Garmin sube o baja la necesidad de esta noche según el sueño reciente, las siestas, la VFC y el entrenamiento.</string>
     <string name="sleep_coach_info_window">Ventana de sueño óptima de Garmin: %1$s</string>
-    <string name="sleep_coach_info_midpoints">Mitad de tu último sueño: %1$s. Mitad de la ventana de Garmin: %2$s.</string>
+    <string name="sleep_coach_info_midpoints">Mitad de tu último sueño: %1$s · mitad de la ventana de Garmin: %2$s</string>
     <string name="sleep_coach_info_alignment">Garmin compara el horario de tu último sueño con esta ventana, que basa en tu sueño habitual.</string>
     <string name="metric_sleep_lines_desc">%1$s Línea discontinua en %2$s.</string>
     <string name="metric_sleep_lines_need_desc">%1$s Línea discontinua en %2$s. Línea de puntos: necesidad de sueño de Garmin, %3$s.</string>

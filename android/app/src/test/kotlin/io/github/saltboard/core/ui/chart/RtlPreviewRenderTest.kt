@@ -154,7 +154,7 @@ class RtlPreviewRenderTest {
                     ),
                     PeriodBarColors(RED, Color.White, Color.Black, Color.Gray),
                     height = 80.dp,
-                    line = PeriodBarLine(6.0, "Goal"),
+                    line = PeriodBarLine(List(7) { 6.0 }, "Goal"),
                     modifier = Modifier.testTag("period-$direction"),
                 )
                 SmallLine(

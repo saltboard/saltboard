@@ -18,7 +18,7 @@
     <string name="hint_welcome_title">Há ondas a caminho! A primeira está a chegar</string>
     <string name="hint_recent_day_title">Ainda nada do seu relógio</string>
     <string name="hint_recent_day_body">Se usou o relógio em %1$s, sincronize com o Garmin Connect e puxe para baixo para atualizar.</string>
-    <string name="hint_old_day_body">O seu relógio não enviou nada em %1$s. Um dia longe da água?</string>
+    <string name="hint_old_day_body">Em %1$s, o seu relógio não enviou nada. Um dia longe da água?</string>
     <string name="hint_offline_title">Está sem ligação</string>
     <string name="hint_offline_body_today">Os números de hoje carregam quando a ligação voltar. Ainda não há nada neste telemóvel.</string>
     <string name="hint_offline_body_day">Os números deste dia carregam quando a ligação voltar. Ainda não há nada neste telemóvel.</string>
@@ -27,7 +27,7 @@
     <string name="hint_offline_body_me">Os seus números carregam quando a ligação voltar.</string>
     <string name="hint_failed_title">Não foi possível aceder à Garmin</string>
     <string name="hint_failed_body">A Garmin não respondeu. Os seus dados estão seguros lá: tente novamente daqui a pouco.</string>
-    <string name="hint_rate_limited_body">Demasiados pedidos por agora. Próxima tentativa do Saltboard: %1$s.</string>
+    <string name="hint_rate_limited_body">Demasiados pedidos por agora. O Saltboard volta a tentar mais tarde (%1$s).</string>
     <string name="hint_rate_limited_body_soon">Demasiados pedidos por agora. O Saltboard tenta novamente daqui a pouco.</string>
     <string name="reason_offline">sem ligação</string>
     <string name="reason_a11y_offline">sem ligação</string>

@@ -12,15 +12,15 @@ import kotlinx.coroutines.runBlocking
 
 /**
  * The whole app with synthetic data for a test that draws it as the QA job does: signed in, in
- * English (US), at the fixed time of [QaClock.Test]. A test draws `SaltboardRoot` over
- * [container] and reads from [account] what the screens show.
+ * English (US), at the fixed time of [QaClock.Test], or of the [state] on that day. A test draws
+ * `SaltboardRoot` over [container] and reads from [account] what the screens show.
  */
 class SyntheticApp(
     context: Context,
     dataSet: QaDataSet = QaDataSet.TypicalDay,
     state: QaState = QaState.Loaded,
 ) {
-    val account = SyntheticAccount(dataSet, QaClock.Test)
+    val account = SyntheticAccount(dataSet, QaClock.ofData(QaClock.Test, state))
 
     val container = QaContainer(
         context,
@@ -28,7 +28,7 @@ class SyntheticApp(
         Locale.US,
         signedIn = true,
         dir = Files.createTempDirectory("qa-prefs").toFile(),
-        clock = QaClock.Test,
+        clock = QaClock.inState(QaClock.Test, state),
     )
 
     init {

@@ -35,6 +35,8 @@ data class HistoryData(
      * points; a night without one is missing (#48).
      */
     val charge: Map<LocalDate, Double> = emptyMap(),
+    /** Body Battery: the latest level of the day, which on a day that is over is its last. */
+    val latest: Map<LocalDate, Double> = emptyMap(),
     /** Sleep: Garmin's nights, for when the person usually sleeps. */
     val nights: Map<LocalDate, DailySleep> = emptyMap(),
 ) {
@@ -51,6 +53,7 @@ data class HistoryData(
         muscle + other.muscle,
         bodyWater + other.bodyWater,
         charge + other.charge,
+        latest + other.latest,
         nights + other.nights,
     )
 }

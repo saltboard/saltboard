@@ -5,6 +5,7 @@ package io.github.saltboard.core.ui.theme
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.colorspace.ColorSpaces
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import io.github.saltboard.core.metric.ActivityGroup
@@ -123,6 +124,24 @@ class TopicColorsTest {
         assertContrast(4.5, colors.data.onHeroBar, colors.data.heroBar, "$name value in a bar")
         assertContrast(3.0, colors.data.heroDay, hero, "$name day at the goal")
         assertContrast(4.5, colors.data.onHeroDay, colors.data.heroDay, "$name number in it")
+    }
+
+    /** The dashed goal of each day in a week: on the card and where it crosses a day's bar. */
+    @Test
+    fun theGoalsOfTheDaysReadOnTheStrongCard() = sets.forEach { (name, colors) ->
+        assertContrast(3.0, colors.hero.content, colors.hero.container, "$name goal on the card")
+        assertContrast(3.0, colors.data.onHeroBar, colors.data.heroBar, "$name goal on a bar")
+    }
+
+    /** The estimates of VO2max: hundreds of dots are drawn at 80 % of their colour. */
+    @Test
+    fun theDotsOfTheFitnessCardAreQuietAndStillRead() = sets.forEach { (name, colors) ->
+        val card = colors.fitnessHero
+        val dots = card.secondaryContent.copy(alpha = 0.8f).compositeOver(card.container)
+        assertContrast(3.0, dots, card.container, "$name dots")
+        val line = contrastRatio(card.content.toArgb(), card.container.toArgb())
+        val dot = contrastRatio(dots.toArgb(), card.container.toArgb())
+        assertTrue("$name: the line stands out from them", line > 1.3 * dot)
     }
 
     /** The values over the curve of Body Battery can stand on its fill. */

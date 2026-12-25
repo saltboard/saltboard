@@ -121,7 +121,7 @@ class MetricDetailFormatTest {
         val days = listOf(
             DailySummaryV2(
                 calendarDate = "2026-12-01",
-                bodyBattery = BodyBatteryV2(maxValue = 88, minValue = 12),
+                bodyBattery = BodyBatteryV2(maxValue = 88, minValue = 12, latestValue = 55),
                 stress = StressV2(avgLevel = 31),
                 pulseOx = ValueStatsV2(avgValue = 96.0, minValue = 89.0),
                 intensityMinutes = IntensityMinutesV2(moderate = 10, vigorous = 5),
@@ -138,6 +138,7 @@ class MetricDetailFormatTest {
 
         val bb = of(DetailMetric.BodyBattery)
         assertEquals(88.0, bb.primary[day]!!, eps)
+        assertEquals(55.0, bb.latest[day]!!, eps)
         assertEquals(12.0, bb.secondary[day]!!, eps)
         assertEquals(mapOf(day to 31.0), of(DetailMetric.Stress).primary)
         val spo2 = of(DetailMetric.Spo2)

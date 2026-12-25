@@ -60,7 +60,7 @@
     <string name="hint_recent_day_title">С часов пока ничего нет</string>
     <string name="hint_recent_day_body">Если вы носили их %1$s, синхронизируйте с Garmin Connect и потяните вниз, чтобы обновить.</string>
     <string name="hint_old_day_title">Нет данных с часов за этот день</string>
-    <string name="hint_old_day_body">Часы ничего не прислали за %1$s. День без воды?</string>
+    <string name="hint_old_day_body">За %1$s часы ничего не прислали. День без воды?</string>
     <string name="hint_offline_title">Нет подключения</string>
     <string name="hint_offline_body_today">Данные за сегодня загрузятся, когда появится сеть. На телефоне их пока нет.</string>
     <string name="hint_offline_body_day">Данные за этот день загрузятся, когда появится сеть. На телефоне их пока нет.</string>

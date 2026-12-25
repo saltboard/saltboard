@@ -47,6 +47,7 @@ import io.github.saltboard.data.prefs.LookSettings
 import io.github.saltboard.data.prefs.ShareOptionsStore
 import io.github.saltboard.data.prefs.StoredVo2HistoryDepth
 import io.github.saltboard.data.prefs.Vo2HistoryDepth
+import io.github.saltboard.data.repository.CacheCuts
 import io.github.saltboard.data.repository.DefaultGarminRepository
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.ProfilePicture
@@ -288,7 +289,7 @@ open class AppContainer(context: Context) {
             cache = cache,
             responses = diskCache,
             fitExtrasDir = fitExtrasDir,
-            leftoverKeys = { defaultRepository.leftoverKeys() },
+            leftovers = { CacheCuts.leftovers(clock.today()) },
             // Share images are handed over once; never keep them (docs/ux-activity-extras.md 3.4).
             emptyDirs = listOf(ShareFiles.directory(appContext.cacheDir)),
             clock = clock,

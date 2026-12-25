@@ -39,12 +39,12 @@ class StepsSyncCheckTest {
     fun liveSummaryEndsAtTheLastProcessedSync() {
         assertEquals(
             Instant.parse("2031-03-11T20:45:00Z"),
-            StepsSyncCheck.coveredUntil(earlyMorning),
+            earlyMorning.coveredUntil,
         )
         // A whole day ends at midnight (UTC+4 in this fixture).
         assertEquals(
             Instant.parse("2031-03-11T20:00:00Z"),
-            StepsSyncCheck.coveredUntil(summary("usersummary_daily.json")),
+            summary("usersummary_daily.json").coveredUntil,
         )
     }
 

@@ -16,7 +16,8 @@ import io.github.saltboard.data.repository.JoinedSession
  * The screens the "QA screenshots" workflow can render (android/docs/qa-screenshots.md). Its
  * `screen` input lists every [key]; `QaWorkflowTest` keeps the two in step. [lap] is the entry
  * of the activity detail's scope bar the render steps to ([QaLapSelector]), [range] the range a
- * metric detail opens on (null: its default). `share-image` is no screen of the app but the image
+ * metric detail opens on (null: its default) and [yesterday] that it opens on a day that is over
+ * instead of today. `share-image` is no screen of the app but the image
  * it shares, drawn alone at its real size ([QaShare]).
  */
 data class QaScreen(
@@ -24,6 +25,7 @@ data class QaScreen(
     val metric: DetailMetric? = null,
     val lap: Int? = null,
     val range: DetailRange? = null,
+    val yesterday: Boolean = false,
 ) {
     enum class Kind(val key: String) {
         Today("today"),
@@ -53,13 +55,18 @@ data class QaScreen(
 
     /**
      * The workflow's name for the screen: the kind, `metric-<metric>` for a metric detail (with
-     * `-<range>` when it opens on another range than its default) or `activity-detail-lap-<n>`
+     * `-<range>` when it opens on another range than its default, `-yesterday` when it opens on
+     * that day) or `activity-detail-lap-<n>`
      * for the activity detail with its lap n selected.
      */
     val key: String
         get() = metric?.let {
-            listOfNotNull("metric", kebab(it.name), range?.let { r -> kebab(r.name) })
-                .joinToString("-")
+            listOfNotNull(
+                "metric",
+                kebab(it.name),
+                range?.let { r -> kebab(r.name) },
+                "yesterday".takeIf { yesterday },
+            ).joinToString("-")
         } ?: lap?.let { "${kind.key}-$it" }
             ?: kind.key
 
@@ -69,13 +76,14 @@ data class QaScreen(
 
         /**
          * Every screen: each kind once, the metric detail once per [DetailMetric] and once more
-         * for VO2max over all years, the activity detail with a lap selected once per lap up to
-         * [MAX_LAP].
+         * for VO2max over all years and for Body Battery of yesterday, the activity detail with a
+         * lap selected once per lap up to [MAX_LAP].
          */
         val ALL: List<QaScreen> = Kind.entries.flatMap { kind ->
             when (kind) {
                 Kind.Metric -> DetailMetric.entries.map { QaScreen(kind, it) } +
-                    QaScreen(kind, DetailMetric.Vo2Max, range = DetailRange.All)
+                    QaScreen(kind, DetailMetric.Vo2Max, range = DetailRange.All) +
+                    QaScreen(kind, DetailMetric.BodyBattery, yesterday = true)
 
                 Kind.ActivityDetailLap -> (1..MAX_LAP).map { QaScreen(kind, lap = it) }
 
@@ -134,6 +142,9 @@ enum class QaDataSet(val key: String) {
 
     /** Typical data of a person without a step goal. */
     NoStepGoal("no-step-goal"),
+
+    /** Typical data with Garmin's automatic step goal: another one every day. */
+    ChangingStepGoals("changing-step-goals"),
 
     /** Typical data of a watch without a barometer: no floors. */
     NoFloors("no-floors"),
@@ -291,6 +302,13 @@ enum class QaState(val key: String) {
      */
     ColdStart("cold-start"),
 
+    /**
+     * Ten minutes past midnight without a connection: the phone has what it read at 22:40 the
+     * evening before ([QaClock.inState]), and nothing under the new date. Only on Me and the list
+     * of all metrics, which show the last day that is there ([AFTER_MIDNIGHT_SCREENS]).
+     */
+    AfterMidnight("after-midnight"),
+
     /** Cached data from two days ago and nothing in flight: its age names the day. */
     Old("old"),
 
@@ -308,6 +326,9 @@ enum class QaState(val key: String) {
     val refreshes: Boolean get() = this == RefreshFailed || this == RefreshRateLimited
 
     companion object {
+        /** The screens [AfterMidnight] is about. */
+        val AFTER_MIDNIGHT_SCREENS = setOf(QaScreen.Kind.Me, QaScreen.Kind.AllMetrics)
+
         fun parse(key: String): QaState = entries.firstOrNull { it.key == key.trim() }
             ?: throw QaInputException(
                 "Unknown state '$key'. States: ${entries.joinToString { it.key }}",

@@ -183,7 +183,7 @@ The vitals row always keeps its three tiles.
 | Old day, no data | No watch data for this day | Your watch sent nothing for ‹Tue, 3 Nov›. A day off the water? | Go to today | — |
 | Offline, no cache | You're offline | Today's numbers load when you're back online. Nothing on this phone yet. | Retry | — |
 | Failed, no cache | Couldn't reach Garmin | Garmin didn't answer. Your data is safe there — try again in a moment. | Retry | — |
-| Rate limited, no cache | Garmin needs a pause | Too many requests for now. Saltboard tries again at ‹14:05›. | (none; Retry is disabled until then) | — |
+| Rate limited, no cache | Garmin needs a pause | Too many requests for now. Saltboard tries again later (‹14:05›). | (none; Retry is disabled until then) | — |
 
 Reason lines of cards and tiles: "not synced", "no reading", "offline", "not loaded" (failed). Calories captions: "Active and resting appear after a sync", "Resting only: Garmin's estimate".
 Trends and detail copy is in §6–7.

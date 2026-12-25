@@ -5,9 +5,8 @@ package io.github.saltboard.feature.today
 
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.DailySummary
-import io.github.saltboard.data.model.parseGarminLocalDateTime
+import io.github.saltboard.data.model.parseGarminUtc
 import java.time.Instant
-import java.time.ZoneOffset
 
 /**
  * Whether today's daily summary already counts the newest listed activity (docs/ux-home.md
@@ -49,16 +48,10 @@ object StepsSyncCheck {
      */
     val REFETCH_AFTER_MINUTES: List<Long> = listOf(1L, 3L, 10L)
 
-    /** How far the summary's data reaches (UTC); null when Garmin does not say. */
-    fun coveredUntil(summary: DailySummary): Instant? = listOfNotNull(
-        utc(summary.wellnessEndTimeGmt),
-        utc(summary.lastSyncTimestampGMT),
-    ).maxOrNull()
-
     /** When [item] ended (start + elapsed time, UTC); null without a start time. */
     fun activityEnd(item: ActivityListItem): Instant? {
         val start = item.beginTimestamp?.let { Instant.ofEpochMilli(it) }
-            ?: utc(item.startTimeGMT)
+            ?: parseGarminUtc(item.startTimeGMT)
             ?: return null
         val seconds = item.elapsedDuration ?: item.duration ?: 0.0
         return start.plusMillis((seconds * 1000).toLong())
@@ -72,7 +65,7 @@ object StepsSyncCheck {
     fun check(summary: DailySummary?, activities: List<ActivityListItem>): StepsSync {
         val end = newestActivity(activities)?.let(::activityEnd) ?: return StepsSync.CaughtUp
         if (summary == null || summary.includesWellnessData == false) return StepsSync.Unknown
-        val covered = coveredUntil(summary) ?: return StepsSync.Unknown
+        val covered = summary.coveredUntil ?: return StepsSync.Unknown
         return if (end.isAfter(covered.plusSeconds(TOLERANCE_SECONDS))) {
             StepsSync.Behind
         } else {
@@ -97,8 +90,4 @@ object StepsSyncCheck {
         sync == StepsSync.Unknown -> previousIds != null && newestId !in previousIds
         else -> false
     }
-
-    /** Garmin's UTC text ("2026-12-04T05:25:00.0", "2026-12-04 05:25:00") as an instant. */
-    private fun utc(text: String?): Instant? =
-        parseGarminLocalDateTime(text)?.toInstant(ZoneOffset.UTC)
 }

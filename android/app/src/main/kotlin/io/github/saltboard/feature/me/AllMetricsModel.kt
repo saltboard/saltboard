@@ -19,6 +19,9 @@ import java.time.LocalDate
  */
 data class MetricReading(val value: Double, val date: LocalDate)
 
+/** Today's own [summary] of [date], which can be the last day that was read. */
+data class DatedSummary(val summary: DailySummary, val date: LocalDate)
+
 /** The list of all metrics (docs/ux-me.md section 8). Pure Kotlin; unit-tested in AllMetricsTest. */
 object AllMetrics {
     /** The topics in the order of the list. */
@@ -39,18 +42,19 @@ object AllMetrics {
     }
 
     /**
-     * The latest reading of each metric that [parts] have one of. Today's are those of Today's own
-     * [summary] where the phone has it: the days of [parts] can be fetched earlier, and the two
+     * The latest reading of each metric that [parts] have one of. Those of the day of [summary] are
+     * its own, the number that Today shows: the days of [parts] can be fetched earlier, and the two
      * screens must not show two numbers.
      */
-    fun readings(parts: MeParts, summary: DailySummary? = null): Map<DetailMetric, MetricReading> =
+    fun readings(parts: MeParts, summary: DatedSummary? = null): Map<DetailMetric, MetricReading> =
         DetailMetric.entries.mapNotNull { metric ->
-            val today = summary?.takeIf { it.includesWellnessData != false }
-                ?.let { ofToday(metric, it) }?.let { MetricReading(it, parts.today) }
-            (today ?: reading(metric, parts))?.let { metric to it }
+            val own = summary?.takeIf { it.summary.includesWellnessData != false }?.let { day ->
+                ofSummary(metric, day.summary)?.let { MetricReading(it, day.date) }
+            }
+            listOfNotNull(own, reading(metric, parts)).maxByOrNull { it.date }?.let { metric to it }
         }.toMap()
 
-    private fun ofToday(metric: DetailMetric, day: DailySummary): Double? = when (metric) {
+    private fun ofSummary(metric: DetailMetric, day: DailySummary): Double? = when (metric) {
         DetailMetric.HeartRate -> day.restingHeartRate?.takeIf { it > 0 }?.toDouble()
 
         DetailMetric.BodyBattery -> day.bodyBatteryMostRecentValue?.takeIf { it >= 0 }?.toDouble()

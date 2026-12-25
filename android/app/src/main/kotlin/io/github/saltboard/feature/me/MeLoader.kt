@@ -8,7 +8,6 @@ import io.github.saltboard.core.metric.Vo2Blocks
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.metric.Vo2Trend
 import io.github.saltboard.core.stats.TrendMath
-import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.model.DailySleep
 import io.github.saltboard.data.model.DailySummaryV2
@@ -73,12 +72,8 @@ data class DatedAge(val age: FitnessAge?, val date: LocalDate, val actualAge: In
  * number that was shown anywhere costs nothing here. A pull ([refresh][days]) reads only yesterday
  * and today from Garmin again; settled days are final.
  */
-class MeLoader(
-    private val repository: GarminRepository,
-    private val vo2Depth: Vo2HistoryDepth,
-    clock: AppClock,
-) {
-    private val weighIns = QuietWeighInSearch(repository, clock)
+class MeLoader(private val repository: GarminRepository, private val vo2Depth: Vo2HistoryDepth) {
+    private val weighIns = QuietWeighInSearch(repository)
 
     /** The 28 days before [today] and today: Today's context. */
     suspend fun days(today: LocalDate, refresh: Boolean): List<DailySummaryV2> {

@@ -80,7 +80,9 @@ class TrendsTotalsAgreeTest {
             val completed = summary.days.zip(steps.perDay)
                 .mapNotNull { (day, value) -> value.takeIf { day.isBefore(account.today) } }
             assertEquals("$range", completed.average(), steps.headline!!.value, EPS)
-            val atGoal = steps.perDay.count { it != null && it >= steps.goal!! }
+            val atGoal = steps.perDay.zip(steps.goals).count { (value, goal) ->
+                value != null && value >= goal!!
+            }
             assertEquals("$range", atGoal, steps.daysAtGoal)
         }
     }

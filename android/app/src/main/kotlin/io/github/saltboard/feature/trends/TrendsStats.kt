@@ -23,9 +23,11 @@ data class Headline(val value: Double, val days: Int, val soFar: Boolean)
 
 /**
  * @property total every step up to now; [todayInTotal] when it holds an unfinished day.
- * @property goal Garmin's step goal; null when the person has none.
- * @property daysAtGoal of [goalDays]: the completed days with steps, and today only once it has
- *   reached the goal ([todayAtGoal]): nothing can take it back, and until then it is not missed.
+ * @property goals Garmin's step goal of each day, which can change from day to day: the day's own,
+ *   else the latest earlier one, also for days to come; null where none is known.
+ * @property daysAtGoal of [goalDays]: the completed days with steps and a goal, and today only once
+ *   it has reached its goal ([todayAtGoal]): nothing can take it back, and until then it is not
+ *   missed.
  * @property change the completed days against the same days of the period before, and the days it
  *   counts ([changeDays]).
  * @property zeroDays Garmin has a record with exactly 0 steps: not a worn day, so it is left out of
@@ -36,7 +38,7 @@ data class StepsStats(
     val headline: Headline?,
     val total: Double?,
     val todayInTotal: Boolean,
-    val goal: Double?,
+    val goals: List<Double?>,
     val daysAtGoal: Int,
     val goalDays: Int,
     val todayAtGoal: Boolean,
@@ -47,6 +49,20 @@ data class StepsStats(
     val zeroDays: List<Boolean> = emptyList(),
 ) {
     val hasData: Boolean get() = total != null
+
+    /** The goal of every day of the period that has one; null when it changes, or without any. */
+    val sharedGoal: Double? = goals.filterNotNull().distinct().singleOrNull()
+
+    val hasGoal: Boolean get() = goals.any { it != null }
+
+    /**
+     * How much of its goal the day at [index] reached, 1 = all of it; null without steps or goal.
+     */
+    fun shareOfGoal(index: Int): Double? {
+        val steps = perDay[index]
+        val goal = goals[index]
+        return if (steps == null || goal == null) null else steps / goal
+    }
 }
 
 /** Distance or active calories: the [total] up to now and the [headline] a day. */

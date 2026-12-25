@@ -125,6 +125,57 @@ class TrendsAggregationTest {
         assertTrue(s.isComplete)
     }
 
+    /** Garmin's automatic goal changes from day to day: each day counts against its own. */
+    @Test
+    fun everyDayCountsAgainstItsOwnGoal() {
+        val current = snapshot(
+            week,
+            days = listOf(
+                day("2026-11-23", steps = 7_600.0, goal = 7_500.0),
+                day("2026-11-24", steps = 7_900.0, goal = 8_000.0),
+                day("2026-11-25", steps = 8_100.0, goal = 8_000.0),
+                day("2026-11-26", steps = 8_100.0, goal = 9_000.0),
+            ),
+        )
+        val s = summarize(TrendsPeriod.Week, current, null, null, afterWeek).steps
+        assertEquals(2, s.daysAtGoal)
+        assertEquals(4, s.goalDays)
+        val met = (0..3).map { s.shareOfGoal(it)!! >= 1 }
+        assertEquals(listOf(true, false, true, false), met)
+        assertNull("no one number for the legend", s.sharedGoal)
+        assertTrue(s.hasGoal)
+    }
+
+    /** A day without a goal takes the latest earlier one; days to come the latest of all. */
+    @Test
+    fun aGoalHoldsUntilTheNextOne() {
+        val days = listOf(
+            day("2026-11-23", steps = 7_000.0, goal = null),
+            day("2026-11-24", steps = 7_000.0, goal = 0.0),
+            day("2026-11-25", steps = 7_000.0, goal = 8_000.0),
+            day("2026-11-26", steps = 7_000.0, goal = null),
+        )
+        val before = listOf(
+            day("2026-11-20", goal = 6_000.0),
+            day("2026-11-10", goal = 9_000.0),
+        )
+        val thursday = d("2026-11-26")
+        val current = snapshot(week, days = days)
+        val known = summarize(TrendsPeriod.Week, current, null, before, thursday).steps
+        val goals = listOf(6_000.0, 6_000.0) + List(5) { 8_000.0 }
+        assertEquals(goals, known.goals)
+        assertEquals(2, known.daysAtGoal)
+        assertEquals("today is not missed yet", 3, known.goalDays)
+
+        // Nothing is known of the first two days: they have no share and are not counted.
+        val unknown = summarize(TrendsPeriod.Week, current, null, null, thursday).steps
+        assertEquals(listOf<Double?>(null, null) + List(5) { 8_000.0 }, unknown.goals)
+        assertNull(unknown.shareOfGoal(0))
+        assertEquals(0, unknown.daysAtGoal)
+        assertEquals(1, unknown.goalDays)
+        assertEquals(8_000.0, unknown.sharedGoal!!, eps)
+    }
+
     @Test
     fun weekRestingHrMeanChangeAndBaseline() {
         fun four(range: DateRange, first: Int, second: Int) = range.days().take(4)

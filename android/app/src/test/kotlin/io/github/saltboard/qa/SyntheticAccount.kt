@@ -211,7 +211,7 @@ class SyntheticAccount(
         DailySummary(
             calendarDate = "$date",
             totalSteps = steps(date),
-            dailyStepGoal = dataSet.stepGoal,
+            dailyStepGoal = dataSet.stepGoal(date),
             totalDistanceMeters = distance(date),
             activeKilocalories = activeKcal(date),
             bmrKilocalories = BMR * dayShare(date),
@@ -388,7 +388,7 @@ class SyntheticAccount(
             movement = MovementV2(
                 steps = GoalValueV2(
                     value = steps(date).toDouble(),
-                    goal = dataSet.stepGoal?.toDouble(),
+                    goal = dataSet.stepGoal(date)?.toDouble(),
                     distanceInMeters = distance(date).toDouble(),
                 ),
                 floorsAscended = changes.floors(noise(date, 12)),
@@ -433,7 +433,7 @@ class SyntheticAccount(
     }
 
     fun steps(range: DateRange): List<StepsDay> = days(range).map {
-        StepsDay("$it", steps(it), distance(it), dataSet.stepGoal)
+        StepsDay("$it", steps(it), distance(it), dataSet.stepGoal(it))
     }
 
     fun stress(range: DateRange): List<StressDay> = days(range).map {

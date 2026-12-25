@@ -71,7 +71,7 @@ class OneMessagePerStateTest(private val screen: String, private val state: Stri
             // The list refreshes only when the app comes back to it.
             QaState.ColdStart -> listOfNotNull(Message.Age, Message.Refreshing.takeUnless { list })
 
-            QaState.Offline -> listOf(Message.Offline)
+            QaState.Offline, QaState.AfterMidnight -> listOf(Message.Offline)
 
             QaState.RefreshFailed -> listOf(Message.Age, Message.Failed)
 
@@ -141,7 +141,12 @@ class OneMessagePerStateTest(private val screen: String, private val state: Stri
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}_{1}")
         fun cases(): List<Array<Any>> =
             listOf("today", "week", "month", "activities", "me").flatMap { screen ->
-                (QaState.entries - QaState.Loading).map { arrayOf<Any>(screen, it.key) }
+                val kind = QaScreen.parse(screen).kind
+                (QaState.entries - QaState.Loading)
+                    .filter {
+                        it != QaState.AfterMidnight || kind in QaState.AFTER_MIDNIGHT_SCREENS
+                    }
+                    .map { arrayOf<Any>(screen, it.key) }
             }
     }
 }

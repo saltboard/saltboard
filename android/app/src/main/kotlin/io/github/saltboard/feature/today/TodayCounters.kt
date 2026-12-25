@@ -3,13 +3,12 @@
 
 package io.github.saltboard.feature.today
 
+import io.github.saltboard.core.metric.BodyBatteryLevel
 import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.ui.chart.DayPoint
 import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.repository.Part
 import java.time.DayOfWeek
-import java.time.Duration
-import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
@@ -87,12 +86,7 @@ internal fun TodayModelBuilder.intensity(
     )
 }
 
-/**
- * Body Battery of the day. Garmin's list of the day holds only a few points (its turns), and the
- * last can be hours older than the level itself, so the level is dated by how far the summary's data
- * reaches ([StepsSyncCheck.coveredUntil]), and the curve ends there. An end after [nowMillis] is not
- * a time of a measurement and is ignored.
- */
+/** Body Battery of the day; the curve ends with the latest level ([BodyBatteryLevel]). */
 internal fun TodayModelBuilder.bodyBattery(
     parts: TodayParts,
     zone: ZoneId,
@@ -100,19 +94,10 @@ internal fun TodayModelBuilder.bodyBattery(
 ): BodyBatteryModel {
     val summary = parts.summary?.valueOrNull
     val day = parts.bodyBattery?.valueOrNull
-    val midnight = parts.date.atStartOfDay(zone).toInstant()
-    fun hours(at: Instant): Double = Duration.between(midnight, at).toMillis() / MILLIS_PER_HOUR
-    val samples = day?.samples().orEmpty()
-        .map { DayPoint(hours(Instant.ofEpochMilli(it.timestampMs)), it.value) }
-        .filter { it.hours in 0.0..HOURS_PER_DAY && it.level >= 0 }
-        .sortedBy { it.hours }
-    val level = summary?.bodyBatteryMostRecentValue?.takeIf { it >= 0 }
-    val covered = summary?.let(StepsSyncCheck::coveredUntil)
-        ?.takeIf { it.toEpochMilli() <= nowMillis }
-        ?.let { hours(it).coerceAtMost(HOURS_PER_DAY) }
-        ?.takeIf { it >= 0 }
-    val levelAt = listOfNotNull(covered, samples.lastOrNull()?.hours).maxOrNull()
-    val latest = if (level != null && levelAt != null) DayPoint(levelAt, level.toDouble()) else null
+    val samples = BodyBatteryLevel.samples(day, parts.date, zone)
+        .map { (hours, level) -> DayPoint(hours, level) }
+    val now = summary?.let { BodyBatteryLevel.of(it, day, parts.date, zone, nowMillis) }
+    val latest = now?.let { level -> level.atHours?.let { DayPoint(it, level.level.toDouble()) } }
     val curve = samples.filter { latest == null || it.hours < latest.hours } + listOfNotNull(latest)
     val high = summary?.bodyBatteryHighestValue?.takeIf { it >= 0 } ?: day?.highest
     val low = summary?.bodyBatteryLowestValue?.takeIf { it >= 0 } ?: day?.lowest
@@ -123,8 +108,8 @@ internal fun TodayModelBuilder.bodyBattery(
             .minByOrNull { point -> abs(point.level - it) }?.hours
     }
     return BodyBatteryModel(
-        level = level,
-        levelAt = levelAt.takeIf { level != null },
+        level = now?.level,
+        levelAt = now?.atHours,
         high = high,
         highAt = timeOf(high),
         low = low,
@@ -134,6 +119,3 @@ internal fun TodayModelBuilder.bodyBattery(
         curve = curve.takeIf { samples.isNotEmpty() && it.size >= 2 }.orEmpty(),
     )
 }
-
-private const val MILLIS_PER_HOUR = 3_600_000.0
-private const val HOURS_PER_DAY = 24.0

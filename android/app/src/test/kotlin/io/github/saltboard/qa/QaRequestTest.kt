@@ -54,7 +54,8 @@ class QaRequestTest {
 
     @Test
     fun metricScreensCoverEveryMetric() {
-        val metrics = QaScreen.ALL.filter { it.range == null }.mapNotNull { it.metric }
+        val metrics = QaScreen.ALL.filter { it.range == null && !it.yesterday }
+            .mapNotNull { it.metric }
         assertEquals(DetailMetric.entries, metrics)
         assertEquals(
             "metric-heart-rate",
@@ -62,6 +63,19 @@ class QaRequestTest {
         )
         assertEquals("metric-active-kcal", QaScreen.parse("metric-active-kcal").key)
         assertEquals(QaScreen.ALL.size, QaScreen.ALL.map { it.key }.toSet().size)
+        assertTrue(QaScreen.parse("metric-body-battery-yesterday").yesterday)
+        assertFalse(QaScreen.parse("metric-body-battery").yesterday)
+    }
+
+    /** The other screens ask for a day, which has nothing yet: that is no state worth an image. */
+    @Test
+    fun afterMidnightIsOnlyForTheScreensThatShowTheDayBefore() {
+        for (screen in listOf("me", "all-metrics")) {
+            val request = parse("screen" to screen, "state" to "after-midnight")
+            assertEquals(QaState.AfterMidnight, request.state)
+        }
+        val message = failure("screen" to "today", "state" to "after-midnight")
+        assertTrue(message, message.contains("me, all-metrics"))
     }
 
     @Test

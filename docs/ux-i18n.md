@@ -323,6 +323,9 @@ needs. Only names keep their digit (`VO2max`, `SpO2`).
   Polish ("1 intensity minute", "0 of 1 day at goal", "22 lata"), including plurals that agree with a later
   argument (§4), whose call sites pass that argument as the quantity. Android Lint's `PluralsCandidate`
   check flags a new English `<string>` that puts `%d` before a word.
+- **`ValueSentencesTest`** (Robolectric): a sentence with a time or a date never ends in two full stops. The 12-hour
+  marker has its own in some languages and regions ("3:42 p. m."), and so have short months ("5 déc.") and the Russian
+  year ("2026 г."), so a text puts the value in brackets or before other words, or ends without a full stop.
 - **`StringsTagTest`** (JVM) and **`LanguageGroupTest`** (Robolectric): which language Settings →
   Language reports (`en` for English, `en-DE`, unshipped languages and pseudo-locales), the App language row and
   the note and report rows in English and in a translation.

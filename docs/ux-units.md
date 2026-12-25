@@ -105,7 +105,7 @@ the share image agree (`SwimDistanceTest`).
 
 Every time of day in the app (Home's sleep header and Tonight window, the Sleep detail's "Bedtime · Wake" line and
 Sleep Coach card, Day-chart axes, tooltips and events, activity start times in Today's rows, the Activities list
-and the activity header, the time of a lap or wave on the strong card, "updated at" and "tries again at" notes, the build
+and the activity header, the time of a lap or wave on the strong card, "updated at" and "tries again later" notes, the build
 time in Settings) follows one setting:
 
 - **Time format: System | 12-hour | 24-hour**, default **System** = the phone's own 12/24-hour setting, re-read

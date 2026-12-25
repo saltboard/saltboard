@@ -101,10 +101,11 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
         val case = checkNotNull(case)
         val request = case.request
         val locale = QaRequest.systemLocale(case.language)
-        val clock = QaClock.ofToday(request.dataSet)
+        val usual = QaClock.ofToday(request.dataSet)
+        val clock = QaClock.inState(usual, request.state)
         val account = SyntheticAccount(
             request.dataSet,
-            clock,
+            QaClock.ofData(usual, request.state),
             seed = request.seed,
             values = request.values,
         )
@@ -394,7 +395,7 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
             QaScreen.Kind.Metric -> checkNotNull(screen.metric).let {
                 MetricDetailRoute(
                     it.name,
-                    "${account.today}",
+                    "${account.today.minusDays(if (screen.yesterday) 1 else 0)}",
                     (screen.range ?: it.defaultRange).name,
                 )
             }

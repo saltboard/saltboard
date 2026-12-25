@@ -48,7 +48,10 @@ class PeriodBarsFitTest {
     )
 
     /** The plots of a week in the steps card of a window, by the width of the window in dp. */
-    private fun plots(fontScale: Float = 1f): Map<Pair<Int, String>, BarPlot> {
+    private fun plots(
+        fontScale: Float = 1f,
+        goals: List<Double?> = steps.map { 8_000.0 },
+    ): Map<Pair<Int, String>, BarPlot> {
         val plots = mutableMapOf<Pair<Int, String>, BarPlot>()
         compose.setContent {
             CompositionLocalProvider(LocalDensity provides Density(3f, fontScale)) {
@@ -59,7 +62,7 @@ class PeriodBarsFitTest {
                     for (window in WINDOWS) {
                         for (separator in separators) {
                             val data = data(separator)
-                            val line = PeriodBarLine(8_000.0)
+                            val line = PeriodBarLine(goals)
                             val texts = BarTexts.measure(data, line, style, measurer)
                             plots[window to separator] = with(density) {
                                 val card = (window - CARD_MARGINS).dp.toPx()
@@ -79,9 +82,9 @@ class PeriodBarsFitTest {
         val shown = spots.count { it != null }
         assertEquals(name, if (plot.showsValues) steps.count { it != null } else 0, shown)
         spots.filterNotNull().zipWithNext { a, b -> assertTrue(name, a.right <= b.left) }
-        val y = plot.lineY!!
-        spots.filterNotNull().filter { y in it.top..it.bottom }.forEach { spot ->
-            assertTrue(name, plot.linePieces().none { it.from < spot.right && it.to > spot.left })
+        spots.filterNotNull().forEach { spot ->
+            val struck = plot.linePieces(GAP).filter { it.run.y in spot.top..spot.bottom }
+            assertTrue(name, struck.none { it.from < spot.right && it.to > spot.left })
         }
         spots.forEachIndexed { i, spot ->
             if (spot != null) {
@@ -102,6 +105,13 @@ class PeriodBarsFitTest {
         }
     }
 
+    /** Goals that change every day, a step up or down beside each number. */
+    @Test
+    fun changingGoalsLeaveTheNumbersClear() {
+        val goals = listOf(10_500.0, 8_100.0, 8_400.0, 2_000.0, 1_500.0, 3_900.0, 3_900.0)
+        for ((key, plot) in plots(goals = goals)) assertClear("$key", plot)
+    }
+
     /** No room for five digits: no bar has a number, instead of all but the highest. */
     @Test
     fun largeTextLeavesAllOfThemOut() {
@@ -112,6 +122,9 @@ class PeriodBarsFitTest {
     }
 
     private companion object {
+        /** Between two heights of the line, in px. */
+        const val GAP = 4f
+
         val WINDOWS = listOf(320, 360, 411)
 
         /** The margins of the page and the padding of the card, at both sides. */

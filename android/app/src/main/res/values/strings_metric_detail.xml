@@ -137,7 +137,7 @@
     <string name="sleep_coach_info_bedtime">Garmin suggests a bedtime window that leaves room for your sleep need. Saltboard shows it as Garmin sends it; it is not medical advice.</string>
     <string name="sleep_coach_info_baseline">Your baseline is Garmin\'s usual sleep need for you. Garmin raises or lowers tonight\'s need after recent sleep, naps, HRV and training.</string>
     <string name="sleep_coach_info_window">Garmin\'s optimal sleep window: %1$s</string>
-    <string name="sleep_coach_info_midpoints">Middle of your last sleep: %1$s. Middle of Garmin\'s window: %2$s.</string>
+    <string name="sleep_coach_info_midpoints">Middle of your last sleep: %1$s · middle of Garmin\'s window: %2$s</string>
     <string name="sleep_coach_info_alignment">Garmin compares the timing of your last sleep with this window, which it bases on your usual sleep.</string>
     <string name="metric_sleep_lines_desc">%1$s Dashed line at %2$s.</string>
     <string name="metric_sleep_lines_need_desc">%1$s Dashed line at %2$s. Dotted line: Garmin sleep need, %3$s.</string>

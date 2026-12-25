@@ -9,6 +9,7 @@ import io.github.saltboard.core.metric.Vo2Blocks
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.Section
 import io.github.saltboard.data.error.GarminException
+import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.model.FitnessAge
 import io.github.saltboard.data.prefs.Vo2HistoryDepth
 import io.github.saltboard.data.repository.GarminRepository
@@ -79,14 +80,15 @@ class MeViewModelTest {
     }
 
     private fun viewModel(
-        repository: MeRepository,
+        repository: GarminRepository,
         prefetch: PrefetchFocusSink? = null,
         depth: Vo2HistoryDepth = FixedDepth(),
         showWeight: Flow<Boolean> = flowOf(false),
+        day: LocalDate = today,
     ) = MeViewModel(
         repository,
         MePast(depth, activities = { null }),
-        clock = FakeClock({ today }),
+        clock = FakeClock({ day }),
         prefetcher = prefetch,
         compute = dispatcher,
         showWeight = showWeight,
@@ -125,6 +127,35 @@ class MeViewModelTest {
         assertEquals(first.model, again.model)
         advanceUntilIdle()
         assertEquals(asked, repository.fake.network.size)
+    }
+
+    /** The first opening of a day has nothing under its date: the day before stands in at once. */
+    @Test
+    fun afterMidnightTheDayBeforeShowsAtOnceAndCostsNoRequest() = runTest(dispatcher) {
+        val tomorrow = today.plusDays(1)
+        val shown = flowOf(true)
+        val repository = repository()
+        val latest = viewModel(repository, showWeight = shown).let { yesterday ->
+            advanceUntilIdle()
+            yesterday.vo2.latest
+        }
+        val asked = repository.fake.network.toList()
+
+        repository.vo2Gate = CompletableDeferred()
+        val vm = viewModel(repository, showWeight = shown, day = tomorrow)
+        advanceUntilIdle()
+        assertEquals(tomorrow, vm.state.value.today)
+        assertEquals("while Garmin has not answered", latest, vm.vo2.latest)
+        repository.vo2Gate!!.complete(Unit)
+        advanceUntilIdle()
+
+        // The same requests as with an empty phone, without the settled ones it already has.
+        val usual = repository()
+        viewModel(usual, showWeight = shown, day = tomorrow)
+        advanceUntilIdle()
+        val expected = usual.fake.network - asked.toSet()
+        assertTrue("summaries/${ScreenRequests.dayContext(tomorrow)}" in expected)
+        assertEquals(expected.sorted(), repository.fake.network.drop(asked.size).sorted())
     }
 
     @Test
@@ -364,7 +395,7 @@ class MeViewModelTest {
             override suspend fun fitnessAge(date: LocalDate, refresh: Boolean) =
                 FitnessAge(chronologicalAge = 16)
         }
-        val read = MeLoader(repository, FixedDepth(), FakeClock({ today })).fitnessAge(today, false)
+        val read = MeLoader(repository, FixedDepth()).fitnessAge(today, false)
         assertEquals(DatedAge(null, today, actualAge = 16), read)
     }
 
@@ -413,6 +444,30 @@ class MeViewModelTest {
         assertEquals(1, repository.requests("sleeps/$before").size)
     }
 
+    /** The pages are large, so those on the phone are read once, and again only when stale. */
+    @Test
+    fun monthsOnThePhoneAreReadOnce() = runTest(dispatcher) {
+        val phone = repository()
+        viewModel(phone).onNear(MeCard.OwnMonths)
+        advanceUntilIdle()
+        for (stale in listOf(false, true)) {
+            phone.fake.stale = stale
+            val read = mutableListOf<String>()
+            val counting = object : GarminRepository by phone {
+                override suspend fun dailySummaryPage(page: DateRange): List<DailySummaryV2> {
+                    read += "page/$page"
+                    return phone.dailySummaryPage(page)
+                }
+            }
+            val vm = viewModel(counting)
+            advanceUntilIdle()
+            vm.onNear(MeCard.OwnMonths)
+            advanceUntilIdle()
+            assertTrue(vm.model.ownMonths is Section.Shown)
+            assertEquals("stale: $stale", if (stale) pages + pages else pages, read)
+        }
+    }
+
     @Test
     fun theMonthsStopAtAnEmptyPageAndAYoungAccountAsksForNone() = runTest(dispatcher) {
         val two = MeRepository(today.minusDays(500))
@@ -442,7 +497,7 @@ class MeViewModelTest {
                 MeFixtures.activeDay(date).copy(includesWellnessData = date !in short)
             }
         }
-        val read = MeLoader(repository, FixedDepth(), FakeClock({ shortDay })).months(shortDay)
+        val read = MeLoader(repository, FixedDepth()).months(shortDay)
         assertTrue("${read.months.size}", read.months.size >= OwnMonthsBuilder.MIN_MONTHS)
     }
 

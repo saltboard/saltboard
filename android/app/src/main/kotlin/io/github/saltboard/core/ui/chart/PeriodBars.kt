@@ -37,6 +37,7 @@ import io.github.saltboard.core.ui.theme.RectRadii
 import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
+import kotlin.math.roundToInt
 
 /** The colours of [PeriodBars] on one card. */
 @Immutable
@@ -50,9 +51,13 @@ data class PeriodBarColors(
     val quiet: Color,
 )
 
-/** The dashed line of [PeriodBars] at [value]; [label] stands at its end, outside the bars. */
+/**
+ * The dashed line of [PeriodBars], with a value of its own on every day, so days that share one
+ * have one line through them. It leaves out a day without a value. [label] stands at the end of the
+ * line, outside the bars.
+ */
 @Immutable
-data class PeriodBarLine(val value: Double, val label: String? = null)
+data class PeriodBarLine(val values: List<Double?>, val label: String? = null)
 
 /**
  * What [PeriodBars] draws, one entry per day.
@@ -154,7 +159,7 @@ internal fun Density.plotOf(
     span: PlotSpan,
 ): BarPlot = BarPlot(
     values = data.values,
-    line = line?.value,
+    lines = line?.values.orEmpty(),
     span = span,
     ground = height.toPx(),
     stub = STUB.toPx(),
@@ -178,19 +183,18 @@ internal data class ValueRoom(
 )
 
 /**
- * Where the bars stand, in px: [ground] is the zero line, and the highest value or the line reaches
- * the top. A small value is never lower than [stub].
+ * Where the bars stand, in px: [ground] is the zero line, and the highest value or the highest of
+ * the [lines], one per day, reaches the top. A small value is never lower than [stub].
  */
 internal class BarPlot(
     private val values: List<Double?>,
-    line: Double?,
+    private val lines: List<Double?>,
     val span: PlotSpan,
     val ground: Float,
     private val stub: Float,
     private val texts: ValueRoom,
 ) {
-    private val top = (values.filterNotNull() + listOfNotNull(line)).maxOrNull()?.takeIf { it > 0 }
-        ?: 1.0
+    private val top = (values + lines).filterNotNull().maxOrNull()?.takeIf { it > 0 } ?: 1.0
 
     val slot: Float = span.width / values.size.coerceAtLeast(1)
 
@@ -207,7 +211,8 @@ internal class BarPlot(
 
     private fun heightOf(value: Double): Float = (value / top).toFloat() * ground
 
-    val lineY: Float? = line?.let { ground - heightOf(it) }
+    /** Where the line lies on the day at [index]; null without one. */
+    fun lineY(index: Int): Float? = lines.getOrNull(index)?.let { ground - heightOf(it) }
 
     fun middle(index: Int): Float = span.xAt((index + 0.5f) / values.size)
 
@@ -226,12 +231,12 @@ internal class BarPlot(
         val bar = bar(index)
         val size = texts.sizes.getOrNull(index)
         if (bar == null || size == null || !showsValues) return null
-        val y = topOfText(bar, size.height)
+        val y = topOfText(bar, size.height, lineY(index))
         val left = bar.center.x - size.width / 2
         return Rect(left, y, left + size.width, y + size.height)
     }
 
-    private fun topOfText(bar: Rect, height: Float): Float {
+    private fun topOfText(bar: Rect, height: Float, lineY: Float?): Float {
         val room = height + 2 * texts.pad
         if (room > bar.height) return bar.top - texts.pad - height
         val underLine = lineY?.takeIf { it in bar.top..bar.top + room }?.plus(texts.pad)
@@ -240,33 +245,93 @@ internal class BarPlot(
     }
 
     /**
-     * The line from end to end. Over a bar it takes the colour of the bar's text, so it is seen
-     * there too, and it leaves out a value that stands in its way.
+     * The stretches of days at the same height, from left to right. Between two of them on
+     * neighbouring days the line has a [gap], in px, so a step reads as one.
      */
-    fun linePieces(): List<LinePiece> {
-        val y = lineY ?: return emptyList()
+    private fun lineRuns(gap: Float): List<Pair<LineRun, List<Int>>> {
+        val days = values.indices.sortedBy(::middle)
+        val starts = days.indices.filter { it == 0 || lineY(days[it]) != lineY(days[it - 1]) }
+        return starts.mapIndexedNotNull { n, first ->
+            val end = starts.getOrElse(n + 1) { days.size }
+            val y = lineY(days[first]) ?: return@mapIndexedNotNull null
+            val stepBefore = first > 0 && lineY(days[first - 1]) != null
+            val stepAfter = end < days.size && lineY(days[end]) != null
+            val run = LineRun(
+                from = span.left + first * slot + if (stepBefore) gap / 2 else 0f,
+                to = span.left + end * slot - if (stepAfter) gap / 2 else 0f,
+                y = y,
+            )
+            run to days.subList(first, end)
+        }
+    }
+
+    /**
+     * The line in the parts it is drawn in. Over a bar it takes the colour of the bar's text, so it
+     * is seen there too, and it leaves out a value that stands in its way. A step has a [gap] in px.
+     */
+    fun linePieces(gap: Float): List<LinePiece> = lineRuns(gap).flatMap { (run, days) ->
         val pieces = mutableListOf<LinePiece>()
-        var x = span.left
-        values.indices.sortedBy(::middle).forEach { i ->
-            val crossed = bar(i)?.takeIf { it.top < y }
-            val spot = textSpot(i)?.takeIf { y in it.top..it.bottom }
-            if (crossed != null) {
-                pieces += LinePiece(x, crossed.left)
-                pieces += LinePiece(crossed.left, spot?.left ?: crossed.right, i)
-                if (spot != null) pieces += LinePiece(spot.right, crossed.right, i)
-                x = crossed.right
-            } else if (spot != null) {
-                pieces += LinePiece(x, spot.left)
-                x = spot.right
+        for (piece in days.flatMap { piecesOf(it, run) }) {
+            val last = pieces.lastOrNull()
+            if (last != null && last.isContinuedBy(piece)) {
+                pieces[pieces.lastIndex] = last.copy(to = piece.to)
+            } else {
+                pieces += piece
             }
         }
-        pieces += LinePiece(x, span.right)
+        pieces
+    }
+
+    /** The part of the [run] on the day at [index]. */
+    private fun piecesOf(index: Int, run: LineRun): List<LinePiece> {
+        val from = maxOf(middle(index) - slot / 2, run.from)
+        val to = minOf(middle(index) + slot / 2, run.to)
+        val crossed = bar(index)?.takeIf { it.top < run.y }
+        val spot = textSpot(index)?.takeIf { run.y in it.top..it.bottom }
+        fun piece(left: Float, right: Float, bar: Int? = null) =
+            LinePiece(maxOf(left, from), minOf(right, to), run, bar)
+        val pieces = when {
+            crossed != null -> listOf(
+                piece(from, crossed.left),
+                piece(crossed.left, spot?.left ?: crossed.right, index),
+                piece(spot?.right ?: crossed.right, crossed.right, index),
+                piece(crossed.right, to),
+            )
+
+            spot != null -> listOf(piece(from, spot.left), piece(spot.right, to))
+
+            else -> listOf(piece(from, to))
+        }
         return pieces.filter { it.to > it.from }
     }
 }
 
-/** A part of the line of [PeriodBars]; [bar] is the day whose bar it crosses, null on the card. */
-internal data class LinePiece(val from: Float, val to: Float, val bar: Int? = null)
+/** A stretch of the line of [PeriodBars] at the height [y], over days that share it. */
+internal data class LineRun(val from: Float, val to: Float, val y: Float) {
+    /**
+     * The length of its dashes and of the spaces between them: about [usual], and so that it starts
+     * and ends with a whole dash.
+     */
+    fun dash(usual: Float): Float {
+        val dashes = (((to - from) / usual + 1) / 2).roundToInt().coerceAtLeast(1)
+        return (to - from) / (2 * dashes - 1)
+    }
+}
+
+/** A part of a [run]; [bar] is the day whose bar it crosses, null on the card. */
+internal data class LinePiece(
+    val from: Float,
+    val to: Float,
+    val run: LineRun,
+    val bar: Int? = null,
+) {
+    /** [next], of the same run, starts where this one ends (up to rounding) and looks the same. */
+    fun isContinuedBy(next: LinePiece): Boolean =
+        bar == null && next.bar == null && next.from - to < SAME_PLACE_PX
+}
+
+/** Two edges closer than this, in px, are the same one. */
+private const val SAME_PLACE_PX = 0.01f
 
 /** The bars, today's outline, the marks of days without one, the values and the labels. */
 private fun DrawScope.drawDays(
@@ -346,24 +411,26 @@ private fun DrawScope.drawLine(
     texts: BarTexts,
     colors: PeriodBarColors,
 ) {
-    val y = plot.lineY ?: return
-    val step = 4.dp.toPx()
-    plot.linePieces().forEach { piece ->
-        // One rhythm of dashes along the whole line.
-        val phase = (piece.from - plot.span.left) % (2 * step)
-        val effect = PathEffect.dashPathEffect(floatArrayOf(step, step), phase)
+    val usual = DASH.toPx()
+    plot.linePieces(gap = usual).forEach { piece ->
+        // One rhythm of dashes along each run.
+        val dash = piece.run.dash(usual)
+        val phase = (piece.from - piece.run.from) % (2 * dash)
+        val effect = PathEffect.dashPathEffect(floatArrayOf(dash, dash), phase)
         val onBar = piece.bar != null && piece.bar != data.today
         drawLine(
             if (onBar) colors.onBar else colors.ink,
-            Offset(piece.from, y),
-            Offset(piece.to, y),
+            Offset(piece.from, piece.run.y),
+            Offset(piece.to, piece.run.y),
             1.5.dp.toPx(),
             pathEffect = effect,
         )
     }
-    texts.line?.let { label ->
+    val end = plot.lineY(data.values.lastIndex)
+    if (texts.line != null && end != null) {
+        val label = texts.line
         val left = plot.span.axisLabelX(label.size.width.toFloat(), LINE_GAP.toPx())
-        drawText(label, colors.ink, Offset(left, (y - label.size.height / 2f).coerceAtLeast(0f)))
+        drawText(label, colors.ink, Offset(left, (end - label.size.height / 2f).coerceAtLeast(0f)))
     }
 }
 
@@ -379,6 +446,9 @@ private val TEXT_SIDE = 1.dp
 
 /** Between two bars that have grown for their values. */
 private val BAR_GAP = 2.dp
+
+/** A dash of the line; also the space between two, and between two runs at different heights. */
+private val DASH = 4.dp
 
 /** Between the bars and the label of the line. */
 private val LINE_GAP = 8.dp

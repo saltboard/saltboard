@@ -30,6 +30,7 @@ object HistoryMappers {
         val secondary = mutableMapOf<LocalDate, Double>()
         val goal = mutableMapOf<LocalDate, Double>()
         val charge = mutableMapOf<LocalDate, Double>()
+        val latest = mutableMapOf<LocalDate, Double>()
         days.forEach { d ->
             val day = date(d.calendarDate) ?: return@forEach
             val value: Double? = when (metric) {
@@ -64,6 +65,7 @@ object HistoryMappers {
             if (second != null) secondary[day] = second
             if (metric == DetailMetric.BodyBattery) {
                 d.bodyBattery?.overnightCharge?.let { charge[day] = it.toDouble() }
+                d.bodyBattery?.latestValue?.takeIf { it >= 0 }?.let { latest[day] = it.toDouble() }
             }
             if (metric ==
                 DetailMetric.Steps
@@ -74,7 +76,13 @@ object HistoryMappers {
                 }
             }
         }
-        return HistoryData(primary = primary, secondary = secondary, goal = goal, charge = charge)
+        return HistoryData(
+            primary = primary,
+            secondary = secondary,
+            goal = goal,
+            charge = charge,
+            latest = latest,
+        )
     }
 
     fun fromHrv(summaries: List<HrvSummary>): HistoryData {

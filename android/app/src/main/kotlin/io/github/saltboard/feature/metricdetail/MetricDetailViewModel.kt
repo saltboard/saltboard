@@ -122,6 +122,7 @@ class MetricDetailViewModel(
     private val focus = PrefetchFocusReporter(prefetcher)
 
     init {
+        readBatteryNow()
         loadDay(refresh = false)
         history.loadHistory(refresh = false)
         vo2Earlier.restore()
@@ -206,6 +207,7 @@ class MetricDetailViewModel(
     /** The screen is visible again: prefetch around the shown day if its own part has loaded. */
     fun onVisible() {
         focus.onVisible()
+        readBatteryNow()
         vo2Earlier.onVisible()
         val s = _state.value
         if (!s.dayLoading && !s.historyLoading) reportFocus(s.date)
@@ -230,6 +232,8 @@ class MetricDetailViewModel(
     fun refresh() {
         loadDay(refresh = true, keepShown = true)
         history.loadHistory(refresh = true)
+        // The large number of a running day must not stay behind the charts that a pull renews.
+        if (_state.value.date == clock.today()) readBatteryNow(refresh = true)
     }
 
     /** Retries only the chunks that failed (loaded ones are kept). */
@@ -312,10 +316,23 @@ class MetricDetailViewModel(
         if (behind) setQuiet(day = true)
         try {
             val day = fetchDayOrKeep(date, refresh, keep, report)
+            readBatteryNow()
             if (day != null) showDay(date, Fetched(day, dayAge))
             if (_state.value.date == date) onDayLoaded(date)
         } finally {
             if (behind) setQuiet(day = false)
+        }
+    }
+
+    /**
+     * Body Battery: reads again what Today has left in the cache for the hero of a running day.
+     * Asks Garmin only on a pull ([refresh]), for the summary that Today reads too.
+     */
+    private fun readBatteryNow(refresh: Boolean = false) {
+        if (metric != DetailMetric.BodyBattery) return
+        viewModelScope.launch {
+            val now = dayCards.batteryNow(refresh)
+            _state.update { it.copy(batteryNow = now) }
         }
     }
 

@@ -105,10 +105,14 @@ class MeRequest<T>(
         }
     }
 
-    /** The part from the cache alone, stale or not; null when it is not there. */
+    /**
+     * The part from the cache alone, stale or not: that of [today], else the newest that one of the
+     * last days left there, with its age ([GarminRepository.newestCached]); null without any.
+     */
     suspend fun peek(repository: GarminRepository, loader: MeLoader, today: LocalDate): Arrived? =
-        repository.cachedOnly { load(repository, loader, today, refresh = false) }
-            ?.takeIf { it.error == null }
+        repository.newestCached(today) { day ->
+            load(repository, loader, day, refresh = false).takeIf { it.error == null }
+        }
 
     /** Whether [parts] have the value of this part. */
     fun isIn(parts: MeParts): Boolean = parts.read() is Part.Loaded

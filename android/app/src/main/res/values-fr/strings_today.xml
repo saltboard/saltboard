@@ -59,7 +59,7 @@
     <string name="hint_recent_day_title">Rien de votre montre pour l’instant</string>
     <string name="hint_recent_day_body">Si vous l’avez portée le %1$s, synchronisez-la avec Garmin Connect et tirez vers le bas pour actualiser.</string>
     <string name="hint_old_day_title">Aucune donnée de la montre pour ce jour</string>
-    <string name="hint_old_day_body">Votre montre n’a rien envoyé pour le %1$s. Un jour sans eau ?</string>
+    <string name="hint_old_day_body">Le %1$s, votre montre n’a rien envoyé. Un jour sans eau ?</string>
     <string name="hint_offline_title">Vous êtes hors ligne</string>
     <string name="hint_offline_body_today">Les chiffres du jour se chargeront dès que vous serez en ligne. Rien sur ce téléphone pour l’instant.</string>
     <string name="hint_offline_body_day">Les chiffres de ce jour se chargeront dès que vous serez en ligne. Rien sur ce téléphone pour l’instant.</string>
@@ -69,7 +69,7 @@
     <string name="hint_failed_title">Impossible de joindre Garmin</string>
     <string name="hint_failed_body">Garmin n’a pas répondu. Vos données y sont en sécurité ; réessayez dans un instant.</string>
     <string name="hint_rate_limited_title">Garmin a besoin d’une pause</string>
-    <string name="hint_rate_limited_body">Trop de requêtes pour le moment. Saltboard réessaiera à %1$s.</string>
+    <string name="hint_rate_limited_body">Trop de requêtes pour le moment. Saltboard réessaiera plus tard (%1$s).</string>
     <string name="hint_rate_limited_body_soon">Trop de requêtes pour le moment. Saltboard réessaiera dans un instant.</string>
     <string name="hint_sleep_title">Sommeil</string>
 

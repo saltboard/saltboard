@@ -162,7 +162,8 @@ The glyph on the accent is `#FFFFFF` in light and `#101818` in dark. Lowest cont
 | Hero of Me: text / quieter text | 8.7 / 6.1 | 8.7 / 6.1 | 7, in Calm 8 / 4.5 |
 
 **Data shapes** (bars, lines, calendar days, stages) reach at least 3:1 against their card, or have an
-outline that does. The badge of a hero is drawn in its text colour, and so is the chart on the hero of Me (`ChartInk`).
+outline that does. The badge of a hero is drawn in its text colour, and so is the chart on the hero of Me (`ChartInk`);
+its dots, which can be hundreds, have the quieter text colour, at 80 % when they crowd.
 `topics.data` holds the shades of parts of one whole, which no topic has: the sleep stages on the sleep block and the resting
 share of stress and of calories on the neutral card; and what is drawn on the hero:
 
