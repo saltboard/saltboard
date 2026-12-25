@@ -19,7 +19,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
@@ -33,6 +32,7 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.testing.RecordingHaptics
 import kotlin.math.max
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -253,15 +253,6 @@ class SaltboardHorizontalPagerTest {
         compose.waitForIdle()
         assertEquals(2f, position(), 0.001f)
         assertEquals(emptyList<HapticFeedbackType>(), haptics.played)
-    }
-
-    /** Records the feedback the pager plays. */
-    private class RecordingHaptics : HapticFeedback {
-        val played = mutableListOf<HapticFeedbackType>()
-
-        override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {
-            played += hapticFeedbackType
-        }
     }
 
     private companion object {

@@ -14,7 +14,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -23,6 +22,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.testing.RecordingHaptics
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -105,15 +105,6 @@ class FloatingTabBarDragTest {
             haptics.played,
         )
         assertEquals(TopLevelDestination.entries[2], selected)
-    }
-
-    /** Records the feedback the bar plays. */
-    private class RecordingHaptics : HapticFeedback {
-        val played = mutableListOf<HapticFeedbackType>()
-
-        override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {
-            played += hapticFeedbackType
-        }
     }
 
     private companion object {

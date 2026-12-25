@@ -7,7 +7,6 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.ScrollAxisRange
@@ -23,6 +22,7 @@ import io.github.saltboard.core.ui.components.LingeringStretchFactory
 import io.github.saltboard.feature.trends.TrendsPeriod
 import io.github.saltboard.qa.QaStart
 import io.github.saltboard.qa.SyntheticApp
+import io.github.saltboard.testing.RecordingHaptics
 import io.github.saltboard.testing.settle
 import io.github.saltboard.testing.settleUntil
 import io.github.saltboard.testing.showsLoading
@@ -194,15 +194,6 @@ class SwipeScreensScrollLockTest {
      */
     @Test
     fun metricDetailScrollsAfterAWiggle() = checkScreen(QaStart(), DetailMetric.Sleep)
-
-    /** Records the feedback the app plays. */
-    private class RecordingHaptics : HapticFeedback {
-        val played = mutableListOf<HapticFeedbackType>()
-
-        override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {
-            played += hapticFeedbackType
-        }
-    }
 
     private companion object {
         const val LOAD_STEPS = 60

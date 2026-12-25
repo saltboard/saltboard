@@ -8,12 +8,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -25,6 +29,7 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.testing.RecordingHaptics
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -37,8 +42,9 @@ import org.robolectric.annotation.Config
  * [SaltboardPeriodPager], the one host of the period screens (Today, Trends, the metric
  * details): page 0 is at the end, so a swipe to the right shows the older page and reports it; a
  * page the screen sets (arrows, picker) is reached on the pager's own spring and reported once; a
- * swipe past the current period stays on it. With a new series of pages the shown one changes in
- * place.
+ * swipe past the current period stays on it. A page the screen sets while the pages still move is
+ * reached, too, and without a click of the pager's own: the tap has had it. With a new series of
+ * pages the shown one changes in place.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(
@@ -54,6 +60,7 @@ class SaltboardPeriodPagerTest {
     private var pages by mutableIntStateOf(PAGES)
     private var series by mutableStateOf("weeks")
     private val settled = mutableListOf<Int>()
+    private val haptics = RecordingHaptics()
 
     /** Every page composed, by its series and index. */
     private val drawn = mutableListOf<String>()
@@ -61,17 +68,19 @@ class SaltboardPeriodPagerTest {
     private fun setPager() {
         compose.setContent {
             SaltboardTheme(darkTheme = false, dynamicColor = false) {
-                SaltboardPeriodPager(
-                    page = page,
-                    pageCount = pages,
-                    onSettle = { settled += it },
-                    modifier = Modifier.size(400.dp, 200.dp).testTag(TAG),
-                    series = series,
-                ) { index ->
-                    // What the page keeps while it is composed: which page it was made as.
-                    val madeAs = remember { "$series-$index" }
-                    drawn += "$series-$index"
-                    Box(Modifier.fillMaxSize().testTag("page-$index")) { BasicText(madeAs) }
+                CompositionLocalProvider(LocalHapticFeedback provides haptics) {
+                    SaltboardPeriodPager(
+                        page = page,
+                        pageCount = pages,
+                        onSettle = { settled += it },
+                        modifier = Modifier.size(400.dp, 200.dp).testTag(TAG),
+                        series = series,
+                    ) { index ->
+                        // What the page keeps while it is composed: which page it was made as.
+                        val madeAs = remember { "$series-$index" }
+                        drawn += "$series-$index"
+                        Box(Modifier.fillMaxSize().testTag("page-$index")) { BasicText(madeAs) }
+                    }
                 }
             }
         }
@@ -79,7 +88,10 @@ class SaltboardPeriodPagerTest {
     }
 
     /** The page the pager shows: the one whose start is at the pager's start. */
-    private fun shownPage(pages: Int = PAGES): Int = (0 until pages).single { index ->
+    private fun shownPage(pages: Int = PAGES): Int = restingPages(pages).single()
+
+    /** The page at the pager's start, if any: while the pages move, none is. */
+    private fun restingPages(pages: Int): List<Int> = (0 until pages).filter { index ->
         compose.onAllNodesWithTag("page-$index").fetchSemanticsNodes().any { node ->
             // A page the pager composes ahead of a swipe is not placed yet.
             node.layoutInfo.isPlaced && abs(node.boundsInRoot.left) < 1f
@@ -118,6 +130,65 @@ class SaltboardPeriodPagerTest {
         assertEquals(PAGES - 1, shownPage())
         assertEquals(listOf(0, 2, PAGES - 1), settled)
     }
+
+    /** The arrow to the newer period, tapped while a swipe to the older one settles. */
+    @Test
+    fun anArrowDuringASettlingSwipeLeadsToItsPageWithoutAnotherClick() {
+        page = 2
+        setPager()
+        swipeAndTap(dragPx = 160f, page = 1)
+        assertEquals(1, shownPage())
+        assertEquals(listOf(2, 1), settled)
+        assertEquals("after the tap", emptyList<HapticFeedbackType>(), haptics.played)
+    }
+
+    /** The same while the pages spring back from a drag too short to change them. */
+    @Test
+    fun anArrowDuringASnapBackLeadsToItsPageWithoutAClick() {
+        setPager()
+        swipeAndTap(dragPx = 60f, page = 1, hold = true)
+        assertEquals(1, shownPage())
+        assertEquals(listOf(0, 1), settled)
+        assertEquals("after the tap", emptyList<HapticFeedbackType>(), haptics.played)
+    }
+
+    /** ‹ and at once ›: the pages turn round and end on the first one again. */
+    @Test
+    fun twoArrowsInARowEndOnTheLastOnesPage() {
+        setPager()
+        compose.mainClock.autoAdvance = false
+        tapArrow(page = 1)
+        repeat(SETTLING_FRAMES) { compose.mainClock.advanceTimeByFrame() }
+        tapArrow(page = 0)
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        assertEquals(0, shownPage())
+        assertEquals(listOf(0), settled)
+        assertEquals(emptyList<HapticFeedbackType>(), haptics.played)
+    }
+
+    /**
+     * Drags the pages by [dragPx] towards the older one, resting at the end with [hold], lets go
+     * and has the screen set [page] while they still move. [haptics] then holds what the pager
+     * played after that.
+     */
+    private fun swipeAndTap(dragPx: Float, page: Int, hold: Boolean = false) {
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithTag(TAG).performTouchInput {
+            down(Offset(width * 0.2f, centerY))
+            repeat(DRAG_FRAMES) { moveBy(Offset(dragPx / DRAG_FRAMES, 0f)) }
+            if (hold) repeat(HOLD_FRAMES) { moveBy(Offset.Zero) }
+            up()
+        }
+        repeat(SETTLING_FRAMES) { compose.mainClock.advanceTimeByFrame() }
+        assertEquals("a page rests already", emptyList<Int>(), restingPages(PAGES))
+        haptics.take()
+        tapArrow(page)
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+    }
+
+    private fun tapArrow(page: Int) = compose.runOnUiThread { this.page = page }
 
     /**
      * Weeks to months and back: the pager stands on the new page in the same frame, without passing
@@ -190,5 +261,10 @@ class SaltboardPeriodPagerTest {
     private companion object {
         const val PAGES = 10
         const val TAG = "pager"
+        const val DRAG_FRAMES = 8
+        const val HOLD_FRAMES = 10
+
+        /** Few enough that the pages still move after them. */
+        const val SETTLING_FRAMES = 3
     }
 }
