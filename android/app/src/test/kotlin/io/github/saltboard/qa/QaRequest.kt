@@ -17,6 +17,8 @@ import java.util.Locale
  * @property darkThemes false = light, true = dark.
  * @property batterySaver Battery Saver on (the translucent bars look then drops its blur).
  * @property reduceTransparency the "Reduce transparency" accessibility setting (the same).
+ * @property contrast the system's contrast ([CONTRASTS]): from medium on the app has borders on cards
+ *   and stronger quiet text and grid lines.
  */
 data class QaSystemSettings(
     val fontScales: List<Float> = listOf(1f),
@@ -25,6 +27,7 @@ data class QaSystemSettings(
     val darkThemes: List<Boolean> = listOf(false),
     val batterySaver: Boolean = false,
     val reduceTransparency: Boolean = false,
+    val contrast: Float = 0f,
 ) {
     companion object {
         val DENSITIES = mapOf(
@@ -34,13 +37,16 @@ data class QaSystemSettings(
             "xxhdpi" to 3f,
             "xxxhdpi" to 4f,
         )
+
+        /** Android 14's steps of "Contrast" and what `UiModeManager` gives for them. */
+        val CONTRASTS = mapOf("standard" to 0f, "medium" to 0.5f, "high" to 1f)
         private const val MIN_FONT = 0.85f
         private const val MAX_FONT = 2f
         private val SWITCH = mapOf("on" to true, "off" to false)
         private val THEMES = mapOf("light" to false, "dark" to true)
         private const val KEYS =
             "font_scale, screen (WIDTHxHEIGHT in dp), density, theme, battery_saver, " +
-                "reduce_transparency"
+                "reduce_transparency, contrast"
 
         fun parse(text: String): QaSystemSettings {
             var settings = QaSystemSettings()
@@ -73,6 +79,8 @@ data class QaSystemSettings(
             "reduce_transparency" ->
                 copy(reduceTransparency = SWITCH[values.single()] ?: bad(key, values))
 
+            "contrast" -> copy(contrast = CONTRASTS[values.single()] ?: bad(key, values))
+
             else -> throw QaInputException("Unknown system setting '$key'. Keys: $KEYS")
         }
 
@@ -84,6 +92,7 @@ data class QaSystemSettings(
             val allowed = when (key) {
                 "density" -> DENSITIES.keys.joinToString()
                 "theme" -> "light, dark"
+                "contrast" -> CONTRASTS.keys.joinToString() + " (one value)"
                 else -> "on or off (one value)"
             }
             throw QaInputException("$key=${values.joinToString(",")}: expected $allowed.")

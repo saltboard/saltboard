@@ -3,6 +3,7 @@
 
 package io.github.saltboard.qa
 
+import android.app.UiModeManager
 import android.graphics.Bitmap
 import android.os.PowerManager
 import android.provider.Settings
@@ -264,6 +265,7 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
             REDUCE_TRANSPARENCY,
             if (system.reduceTransparency) 1 else 0,
         )
+        shadowOf(app.getSystemService(UiModeManager::class.java)).setContrast(system.contrast)
     }
 
     companion object {

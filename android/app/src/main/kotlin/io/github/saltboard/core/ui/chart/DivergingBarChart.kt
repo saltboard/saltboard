@@ -115,6 +115,7 @@ fun SaltboardDivergingBarChart(
     val label = MaterialTheme.typography.labelSmall.tabularNumbers()
     val onVariant = MaterialTheme.colorScheme.onSurfaceVariant
     val outlineVariant = MaterialTheme.colorScheme.outlineVariant
+    val grid = outlineVariant.copy(alpha = SaltboardTheme.lines.grid)
     val onSurface = MaterialTheme.colorScheme.onSurface
     val inverseSurface = MaterialTheme.colorScheme.inverseSurface
     val inverseOn = MaterialTheme.colorScheme.inverseOnSurface
@@ -195,7 +196,6 @@ fun SaltboardDivergingBarChart(
         }
 
         // Gridlines: +span and -span faint, the average dashed.
-        val grid = outlineVariant.copy(alpha = 0.5f)
         drawLine(
             grid,
             Offset(plot.left, plot.top),

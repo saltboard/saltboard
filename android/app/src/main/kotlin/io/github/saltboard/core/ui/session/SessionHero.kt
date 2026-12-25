@@ -101,6 +101,7 @@ fun SessionHero(
         shape = MaterialTheme.shapes.extraLarge,
         color = tone.container,
         contentColor = tone.content,
+        border = SaltboardTheme.cardBorder,
     ) {
         Column(
             Modifier.padding(SaltboardSpacing.m),

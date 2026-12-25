@@ -187,7 +187,7 @@ private fun Vo2Chart(history: Vo2Years, tone: CardTone) {
         y = history.estimates.map { it.precise },
         modifier = Modifier.padding(top = SaltboardSpacing.s),
         height = VO2_CHART_HEIGHT,
-        color = tone.secondaryContent,
+        color = tone.quietMark,
         xRange = 0.0..dayX(window, window.endInclusive),
         xLabels = labels,
         // Any distance between two dots breaks the line: dots only.

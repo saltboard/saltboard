@@ -244,7 +244,8 @@ fun translucentTopAppBarColors(): TopAppBarColors = TopAppBarDefaults.topAppBarC
 /**
  * The one card surface of the app (design.md §2.1, §2.3: filled Card, the neutral card's colours,
  * large shape). Every screen uses this so Today, Trends, detail and Settings look the same.
- * [tone] fills it with a topic's block or the hero's colour, within the colour budget (§1).
+ * [tone] fills it with a topic's block or the hero's colour, within the colour budget (§1). It has a
+ * border with the system's high contrast settings, as every card drawn elsewhere has.
  */
 @Composable
 fun SaltboardCard(
@@ -260,6 +261,7 @@ fun SaltboardCard(
             containerColor = tone.container,
             contentColor = tone.content,
         ),
+        border = SaltboardTheme.cardBorder,
         content = content,
     )
 }

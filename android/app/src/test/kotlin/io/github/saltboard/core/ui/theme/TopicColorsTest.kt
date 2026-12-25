@@ -24,11 +24,18 @@ import org.junit.Test
  */
 class TopicColorsTest {
     /** "Calm light" and so on. */
-    private val looks: Map<String, LookColors> = ColorStyle.entries.flatMap { style ->
+    private val standard: Map<String, LookColors> = ColorStyle.entries.flatMap { style ->
         listOf("light" to false, "dark" to true).map { (theme, dark) ->
             "$style $theme" to LookColors.of(style, dark)
         }
     }.toMap()
+
+    /** The same with the system's high contrast settings. */
+    private val strong = standard.entries.associate { (name, look) ->
+        "$name, more contrast" to look.withMoreContrast()
+    }
+
+    private val looks = standard + strong
 
     private val sets = looks.mapValues { it.value.topics }
 
@@ -137,7 +144,7 @@ class TopicColorsTest {
     @Test
     fun theDotsOfTheFitnessCardAreQuietAndStillRead() = sets.forEach { (name, colors) ->
         val card = colors.fitnessHero
-        val dots = card.secondaryContent.copy(alpha = 0.8f).compositeOver(card.container)
+        val dots = card.quietMark.copy(alpha = 0.8f).compositeOver(card.container)
         assertContrast(3.0, dots, card.container, "$name dots")
         val line = contrastRatio(card.content.toArgb(), card.container.toArgb())
         val dot = contrastRatio(dots.toArgb(), card.container.toArgb())
@@ -202,6 +209,80 @@ class TopicColorsTest {
             assertContrast(4.5, onSecondaryContainer, secondaryContainer, "$name selected text")
             assertContrast(4.5, primary, surfaceContainerHigh, "$name text button")
         }
+    }
+
+    /** High contrast: every card has an edge that shows on the page, and one ink for its text. */
+    @Test
+    fun moreContrastGivesEveryCardAnEdgeAndOneInk() = strong.forEach { (name, look) ->
+        assertEquals(name, SaltboardLines.Strong, look.lines)
+        look.scheme.run {
+            assertContrast(3.0, outline, surface, "$name edge on the page")
+            assertEquals(name, onSurface, onSurfaceVariant)
+        }
+        cards(look).forEach { (card, tone) ->
+            assertEquals("$name $card", tone.content, tone.secondaryContent)
+        }
+    }
+
+    /** The grid lines of a chart on the neutral card and on one of any tone. */
+    @Test
+    fun moreContrastBringsGridLinesToThreeToOne() = strong.forEach { (name, look) ->
+        fun grid(line: Color, strength: Float, card: Color) =
+            line.copy(alpha = strength).compositeOver(card)
+        val neutral = look.topics.neutral.container
+        val onNeutral = grid(look.scheme.outlineVariant, look.lines.grid, neutral)
+        assertContrast(3.0, onNeutral, neutral, "$name grid on the neutral card")
+        cards(look).forEach { (card, tone) ->
+            val line = grid(tone.content, look.lines.gridOnTone, tone.container)
+            assertContrast(3.0, line, tone.container, "$name grid on $card")
+        }
+    }
+
+    /** Wallpaper colours have the same edges and lines, from the wallpaper's own outline. */
+    @Test
+    fun moreContrastWorksWithEveryWallpaper() = strong.forEach { (name, look) ->
+        WALLPAPER_HUES.forEach { hue ->
+            val scheme = look.ofWallpaper(wallpaperScheme(hue, dark = " dark" in name))
+            val card = look.topics.neutral.container
+            assertContrast(3.0, scheme.outline, scheme.surface, "$name $hue edge")
+            assertContrast(3.0, scheme.outlineVariant, card, "$name $hue grid")
+            assertContrast(7.0, scheme.onSurfaceVariant, card, "$name $hue quiet text")
+        }
+    }
+
+    /** Only the quieter text and the lines change: no card, badge, bar or button. */
+    @Test
+    fun moreContrastKeepsEveryOtherColour() = standard.forEach { (name, look) ->
+        assertEquals(name, SaltboardLines.Quiet, look.lines)
+        val more = look.withMoreContrast()
+        assertEquals(name, look.extended, more.extended)
+        assertEquals(name, look.topics.data, more.topics.data)
+        assertEquals(
+            name,
+            cards(look).mapValues { it.value.container to it.value.content },
+            cards(more).mapValues { it.value.container to it.value.content },
+        )
+        Topic.entries.forEach {
+            assertEquals("$name $it", look.topics.of(it).accent, more.topics.of(it).accent)
+        }
+        val scheme = more.scheme.copy(
+            onSurfaceVariant = look.scheme.onSurfaceVariant,
+            outlineVariant = look.scheme.outlineVariant,
+        )
+        assertEquals(name, look.scheme.toString(), scheme.toString())
+    }
+
+    /** Every card of [look] by its name. */
+    private fun cards(look: LookColors): Map<String, CardTone> = look.topics.run {
+        Topic.entries.associate { it.name to of(it).block } +
+            ActivityGroup.entries.associate { "row $it" to of(it) } +
+            ActivityGroup.entries.associate { "hero $it" to heroOf(it) } +
+            mapOf(
+                "neutral" to neutral,
+                "inner" to inner,
+                "hero" to hero,
+                "fitness hero" to fitnessHero,
+            )
     }
 
     @Test

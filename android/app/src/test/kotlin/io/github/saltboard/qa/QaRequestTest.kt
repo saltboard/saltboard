@@ -108,6 +108,14 @@ class QaRequestTest {
     }
 
     @Test
+    fun theContrastIsOneOfTheSystemsSteps() {
+        assertEquals(0f, parse().system.contrast)
+        assertEquals(0.5f, parse("system" to "contrast=medium").system.contrast)
+        assertEquals(1f, parse("system" to "contrast=high").system.contrast)
+        assertTrue(failure("system" to "contrast=on").contains("standard, medium, high"))
+    }
+
+    @Test
     fun tooManyScreenshotsFail() {
         val message = failure(
             "system" to "font_scale=1.0,1.1,1.2,1.3,1.5,2.0 screen=320x640,360x800,411x914 " +

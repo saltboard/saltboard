@@ -3,13 +3,11 @@
 
 package io.github.saltboard.core.ui.translucent
 
-import android.content.Context
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.RenderEffect as PlatformRenderEffect
 import android.graphics.Shader
 import android.os.PowerManager
-import android.provider.Settings
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -62,6 +60,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import io.github.saltboard.core.ui.theme.LocalSaltboardLook
+import io.github.saltboard.core.ui.theme.accessibilityFlag
+import io.github.saltboard.core.ui.theme.rememberHighContrastText
 
 /*
  * Translucent bars (experimental look, docs/translucent-bars.md). A backdrop blur without a
@@ -407,21 +407,15 @@ fun TranslucentTopBarContainer(content: @Composable () -> Unit) {
 fun rememberTranslucentQuality(): TranslucentQuality {
     val context = LocalContext.current
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-    return remember(lifecycleState) {
+    val highContrastText = rememberHighContrastText()
+    return remember(lifecycleState, highContrastText) {
         translucentQuality(
             powerSave = context.getSystemService(PowerManager::class.java)?.isPowerSaveMode == true,
-            reduceTransparency = context.secureOrSystemFlag(REDUCE_TRANSPARENCY_KEY),
-            highContrastText = context.secureOrSystemFlag(HIGH_CONTRAST_TEXT_KEY),
+            reduceTransparency = context.accessibilityFlag(REDUCE_TRANSPARENCY_KEY),
+            highContrastText = highContrastText,
         )
     }
 }
 
 /** Samsung One UI "Reduce transparency and blur"; absent (0) elsewhere. */
 private const val REDUCE_TRANSPARENCY_KEY = "accessibility_reduce_transparency"
-
-/** AOSP "High contrast text" (Settings.Secure, hidden constant name). */
-private const val HIGH_CONTRAST_TEXT_KEY = "high_text_contrast_enabled"
-
-private fun Context.secureOrSystemFlag(key: String): Boolean =
-    runCatching { Settings.Secure.getInt(contentResolver, key, 0) == 1 }.getOrDefault(false) ||
-        runCatching { Settings.System.getInt(contentResolver, key, 0) == 1 }.getOrDefault(false)
