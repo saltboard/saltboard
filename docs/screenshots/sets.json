@@ -1,0 +1,19 @@
+{
+  "inputs": {
+    "languages": "en",
+    "system": "screen=411x891 theme=light,dark",
+    "app_settings": "units=metric, clock_format=24h"
+  },
+  "sets": {
+    "today": { "screen": "today", "data_set": "every-sport" },
+    "trends": { "screen": "month" },
+    "activities": { "screen": "activities", "data_set": "every-sport" },
+    "activity": { "screen": "activity-detail", "data_set": "wakesurf-session" },
+    "me": { "screen": "me", "data_set": "vo2max-six-years" },
+    "share-image": {
+      "screen": "share-image",
+      "system": "theme=light",
+      "app_settings": "share_sport=run, share_style=sunset, share_format=story, share_background=map"
+    }
+  }
+}

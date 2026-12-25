@@ -508,7 +508,8 @@ accepted on its own) and synthetic data for it (`SyntheticAccount`, a data set o
   **Share previews** workflow renders contact sheets of every sport (`design/share-previews/README.md`).
 - **Dynamic colour** ("Use wallpaper colors", off by default): the renders show the app's own colours, in the style of `color_style`;
   `use_dynamic_color=on` uses Robolectric's default system palette.
-- **Channel badge**: Me and the screens with a top bar of their own show the DEV badge, as every build that is not a published APK does.
+- **Channel badge**: Me and the screens with a top bar of their own show the badge of the version in `version.txt` (BETA before
+  1.0.0), as the released app does, not the DEV badge of other local and CI builds.
 - **One window**: the screenshot is what fits in the window; `scroll_to` shows the parts below it
   ([Scroll positions](#scroll-positions)).
 - **Today** is the day of the run (UTC), so the dates and the values of today change from day to day; the time is
