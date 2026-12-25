@@ -1,0 +1,45 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.feature.share
+
+import io.github.saltboard.core.ui.art.SceneSetting
+
+/**
+ * One share image with synthetic data ([previewModel]), for the tests of the image and the QA
+ * screenshots: [sport] in [format] and [style], with the map card, the route alone or neither.
+ */
+data class PreviewCase(
+    val sport: PreviewSport,
+    val format: ShareFormat,
+    val mapMode: ShareMapMode,
+    val style: ShareStyle,
+    /** Surf mode on: the tropical scene (the snow sports' twist) whatever the auto setting. */
+    val surfMode: Boolean = false,
+    /** The phone's dark mode, which "Match theme" follows. */
+    val darkTheme: Boolean = false,
+    /** Where the activity was; null is the setting without a position (the sport's own). */
+    val scene: SceneSetting? = null,
+    /** "Surf art": the sport's scene; the generic backdrop without it. */
+    val surfArt: Boolean = true,
+    /** "Show Saltboard". */
+    val showBrand: Boolean = true,
+    val deviceModel: String? = "fenix 8",
+    /** Joined sessions on the image; 1 is a single activity. */
+    val parts: Int = 1,
+    /** "Show activity name". */
+    val showName: Boolean = false,
+) {
+    /** What the case shows, for the messages of the tests. */
+    val label: String
+        get() = "%s-%s-%s-%s".format(
+            if (surfMode) "surfmode" else style.name.lowercase(),
+            format.name.lowercase(),
+            when (mapMode) {
+                ShareMapMode.Map -> "map"
+                ShareMapMode.RouteOnly -> "route"
+                ShareMapMode.None -> "nomap"
+            },
+            sport.key,
+        )
+}

@@ -43,7 +43,7 @@ class ShareColorStyleTest {
         val cases = listOf(ShareStyle.Sunset to 1, ShareStyle.Night to 1, ShareStyle.Sunset to 2)
         val models = cases.map { (style, parts) ->
             previewModel(
-                SharePreviewRenderTest.PreviewCase(
+                PreviewCase(
                     PreviewSport.Wakesurf,
                     ShareFormat.Post,
                     ShareMapMode.Map,

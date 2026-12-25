@@ -21,11 +21,11 @@ import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
+import io.github.saltboard.feature.share.PreviewCase
 import io.github.saltboard.feature.share.PreviewSport
 import io.github.saltboard.feature.share.ShareCard
 import io.github.saltboard.feature.share.ShareFormat
 import io.github.saltboard.feature.share.ShareMapMode
-import io.github.saltboard.feature.share.SharePreviewRenderTest
 import io.github.saltboard.feature.share.ShareStyle
 import io.github.saltboard.feature.share.previewModel
 import io.github.saltboard.feature.trends.TrendsPeriod
@@ -158,7 +158,7 @@ class ArabicSentencesTest(region: String, private val page: Page) {
     private fun showShareImage() {
         val format = ShareFormat.Story
         val model = previewModel(
-            SharePreviewRenderTest.PreviewCase(
+            PreviewCase(
                 sport = PreviewSport.Wakesurf,
                 format = format,
                 mapMode = ShareMapMode.None,

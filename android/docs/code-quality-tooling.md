@@ -73,19 +73,19 @@ Coverage is a review aid, not a goal: the rule "new features need tests" is chec
 only stop the total from falling. Targets for the logic layers (models, aggregation, `CachePolicy`, executor,
 prefetch planner): ≥ 80 % lines; composables are excluded.
 
-## 3. Share-image previews (Robolectric)
+## 3. Rendering the app in tests (Robolectric)
 
-`SharePreviewRenderTest` renders the real share image (`ShareCard`) on the JVM with Robolectric's native graphics
-and Compose's `captureToImage`, for every sport × Story/Post × map/no map (`design/share-previews/README.md`). It
-needs `org.robolectric:robolectric` and `androidx.compose.ui:ui-test-junit4` on the **test classpath** and
-`ui-test-manifest` in **debug** builds (it declares the `ComponentActivity` the test hosts the card in; release
-builds, the nightly APK, do not contain it). Nothing ships, so no `NOTICE` or licences-screen entry. Roborazzi and
-Paparazzi were considered: Roborazzi is built on exactly this Robolectric path and adds image diffing, which the
-previews do not need (they are for people to look at, not a regression gate); Paparazzi needs its own Gradle plugin
-and layoutlib. The test is excluded from the normal `testDebugUnitTest` run and runs with `-PsharePreviews` in the
-**Share previews** workflow.
-The **QA screenshots** workflow uses the same rendering for whole screens of the app with synthetic data
-(`ScreenshotRenderTest`, run with `-PqaScreenshots`): [qa-screenshots.md](qa-screenshots.md).
+Tests render the app's own composables on the JVM with Robolectric's native graphics and Compose's `captureToImage`:
+the charts, whole screens and the share image (`ShareCard`). This needs `org.robolectric:robolectric` and
+`androidx.compose.ui:ui-test-junit4` on the **test classpath** and `ui-test-manifest` in **debug** builds (it declares
+the `ComponentActivity` that hosts the composable; release builds, the nightly APK, do not contain it). Nothing ships,
+so no `NOTICE` or licences-screen entry. Roborazzi and Paparazzi were considered: Roborazzi is built on exactly this
+Robolectric path and adds image diffing, which images for people to look at do not need; Paparazzi needs its own Gradle
+plugin and layoutlib. Two tests make images only on request and are excluded from the normal `testDebugUnitTest` run:
+
+- `ScreenshotRenderTest` (`-PqaScreenshots`, the **QA screenshots** workflow): whole screens and the share image with
+  synthetic data ([qa-screenshots.md](qa-screenshots.md)).
+- `RtlPreviewRenderTest` (`-PrtlPreviews`, the **RTL previews** workflow): every chart in the `ar-XB` pseudo-locale.
 
 **Android framework jars.** Robolectric runs the tests on its instrumented Android framework jars
 (`org.robolectric:android-all-instrumented`, one per SDK level in `@Config(sdk = …)`: 31, 33 and 35). Gradle

@@ -295,8 +295,8 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
-    // Share-image previews (SharePreviewRenderTest): the real ShareCard rendered on the JVM with
-    // Robolectric's native graphics. Test classpath only, nothing ships (code-quality-tooling.md 6).
+    // The app's composables rendered on the JVM with Robolectric's native graphics. Test classpath only, nothing
+    // ships (code-quality-tooling.md section 3).
     testImplementation(libs.robolectric)
     testImplementation(platform(libs.compose.bom))
     testImplementation(libs.compose.ui.test.junit4)
@@ -355,13 +355,12 @@ kover {
 }
 
 // Unit tests. Builds run only in CI: print why a test failed (message and stack trace) in the job log.
-// The share-image previews render 85 full-size PNGs, and the RTL previews render every chart in the
-// ar-XB pseudo-locale: only on request (`gradle :app:testDebugUnitTest --tests '*SharePreviewRenderTest*'
-// -PsharePreviews`, the "Share previews" and "RTL previews" workflows), never in the normal unit-test run.
+// The RTL previews render every chart in the ar-XB pseudo-locale only on request (`gradle :app:testDebugUnitTest
+// --tests '*RtlPreviewRenderTest*' -PrtlPreviews`, the "RTL previews" workflow), never in the normal unit-test run.
 // The QA screenshots (ScreenshotRenderTest, android/docs/qa-screenshots.md) render a chosen screen with synthetic
 // data only with -PqaScreenshots, from the "QA screenshots" workflow; their choices come from the
 // QA_SCREENSHOT_* environment variables (the workflow inputs) and are passed on as system properties.
-val sharePreviews = project.hasProperty("sharePreviews")
+val rtlPreviews = project.hasProperty("rtlPreviews")
 // Screenshots show exactly what a public build shows: the channel badge of version.txt (appVersionName) and "Data
 // from Garmin" without a watch model (docs/adr/0003-fit-product-names-at-build-time.md), so they never combine with
 // fitProductNames.
@@ -392,13 +391,13 @@ tasks.withType<Test>().configureEach {
         events("failed")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
     }
-    if (sharePreviews) {
+    if (rtlPreviews) {
         systemProperty(
-            "sharePreviews.out",
-            layout.buildDirectory.dir("share-previews").get().asFile.path,
+            "rtlPreviews.out",
+            layout.buildDirectory.dir("rtl-previews").get().asFile.path,
         )
     } else {
-        exclude("**/SharePreviewRenderTest*", "**/RtlPreviewRenderTest*")
+        exclude("**/RtlPreviewRenderTest*")
     }
     if (qaScreenshots) {
         systemProperty(
@@ -412,7 +411,7 @@ tasks.withType<Test>().configureEach {
     } else {
         exclude("**/ScreenshotRenderTest*")
     }
-    if (sharePreviews || qaScreenshots) {
+    if (rtlPreviews || qaScreenshots) {
         systemProperty("robolectric.graphicsMode", "NATIVE")
         systemProperty("robolectric.pixelCopyRenderMode", "hardware")
         // The QA screenshots are split into four classes (ScreenshotRenderTest.PARTS), one process each; a

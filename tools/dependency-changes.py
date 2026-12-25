@@ -42,7 +42,7 @@ KNOWN = set(
     testLogging events exceptionFormat showStandardStreams org gradle api testing logging TestExceptionFormat FULL
     include exclude maxHeapSize maxParallelForks forkEvery
     Runtime getRuntime availableProcessors coerceIn coerceAtLeast coerceAtMost
-    sharePreviews qaScreenshots qaScreenshotInputs forEach name value lowercase
+    rtlPreviews qaScreenshots qaScreenshotInputs forEach name value lowercase
     layout buildDirectory dir file get asFile path providers environmentVariable gradleProperty orNull orEmpty
     val if else true false null
     """.split()

@@ -43,7 +43,7 @@ class ShareSceneBoundsRenderTest {
         val cases = PreviewSport.entries.flatMap { sport ->
             ShareFormat.entries.flatMap { format ->
                 listOf(ShareMapMode.Map, ShareMapMode.None).map { map ->
-                    SharePreviewRenderTest.PreviewCase(sport, format, map, ShareStyle.Sunset)
+                    PreviewCase(sport, format, map, ShareStyle.Sunset)
                 }
             }
         }
@@ -58,12 +58,12 @@ class ShareSceneBoundsRenderTest {
             val f = case.format
             val mapShown = case.mapMode != ShareMapMode.None
             val scene = model.scene
-            assertNotNull(case.fileName, scene)
+            assertNotNull(case.label, scene)
             val band = shareFreeBand(f, mapShown, panel.top - card.top, pill.bottom - card.top)
             val subject = sportSubject(scene!!)
             val place = shareScenePlacement(f, mapShown, subject, band)
             val (l, t, r, b) = place.subjectRect(subject, f.widthPx)
-            val what = "${case.fileName}: subject $l,$t..$r,$b, band ${band.top}..${band.bottom}"
+            val what = "${case.label}: subject $l,$t..$r,$b, band ${band.top}..${band.bottom}"
             assertTrue(what, l >= 0f && r <= f.widthPx && t >= 0f && b <= f.heightPx)
             assertTrue(what, t >= band.top - 0.5f && b <= band.bottom + 0.5f)
         }

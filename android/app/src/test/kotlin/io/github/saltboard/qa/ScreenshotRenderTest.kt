@@ -72,7 +72,7 @@ import org.robolectric.shadows.ShadowLooper
  * combination of language, font scale, window, theme and scroll position ([QaRequest.cases]) of
  * every set of settings ([QaSets]),
  * or the share image alone ([showShareImage]), one PNG each in `app/build/qa-screenshots/`. On
- * the JVM with Robolectric's native graphics, like the share previews. Run on request only, with
+ * the JVM with Robolectric's native graphics. Run on request only, with
  * the inputs in `QA_SCREENSHOT_*` environment variables:
  * `gradle :app:testDebugUnitTest --tests '*ScreenshotRenderTest*' -PqaScreenshots`.
  *
@@ -191,7 +191,7 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
 
     /**
      * Draws the case's share image alone, one pixel per image pixel: the app's own [ShareCard] in
-     * the app's theme, from the model of the share previews ([previewModel]).
+     * the app's theme, from the synthetic [previewModel].
      */
     private fun showShareImage(case: QaCase, container: QaContainer): SemanticsNodeInteraction {
         val share = checkNotNull(case.share)

@@ -70,13 +70,13 @@ jobs:
         run: rm -rf ~/.gradle/caches/build-cache-*
 
       - name: Render and check RTL charts
-        run: gradle --no-daemon --stacktrace :app:testDebugUnitTest --tests '*RtlPreviewRenderTest*' -PsharePreviews
+        run: gradle --no-daemon --stacktrace :app:testDebugUnitTest --tests '*RtlPreviewRenderTest*' -PrtlPreviews
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: rtl-previews
           path: |
-            android/app/build/share-previews/rtl
+            android/app/build/rtl-previews
             android/app/build/reports/tests
           retention-days: 14

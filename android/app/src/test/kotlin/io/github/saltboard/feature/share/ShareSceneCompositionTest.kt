@@ -12,8 +12,8 @@ import org.junit.Test
 /**
  * The sport scene's subject group in the share image: the data panel never covers a sail, and
  * the boat is centred with the rider. Rows of the panel and the pill are the
- * ones the real ShareCard renders (SharePreviewRenderTest, layout.csv), checked over
- * a range around them.
+ * ones the real ShareCard renders ([ShareSceneBoundsRenderTest] checks the subjects against the
+ * card itself), checked over a range around them.
  */
 class ShareSceneCompositionTest {
     /** Column top, map height, column spacing, pill height (px) per format: ShareCard's layout. */
@@ -38,7 +38,7 @@ class ShareSceneCompositionTest {
 
     @Test
     fun theFreeBandMatchesTheMeasuredLayout() {
-        // layout.csv: story map 840 / 1462, story no map 760, post map 594 / 1176, post no map 474.
+        // The card draws: story map 840 / 1462, story no map 760, post map 594 / 1176, post no map 474.
         assertEquals(ShareFreeBand(1462f, 1760f), free(ShareFormat.Story, true, 484f))
         assertEquals(ShareFreeBand(270f, 760f), free(ShareFormat.Story, false, 484f))
         assertEquals(ShareFreeBand(1176f, 1350f), free(ShareFormat.Post, true, 448f))

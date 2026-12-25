@@ -393,10 +393,11 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   when the subject is taller than the band: the sail, the kite and the wing in the post with a map. The group is
   centred across the image (within 8 %, unit-tested). Wakesurf is the reference: its group fits every band at the
   default scale, so it is only moved, never shrunk. `ShareSceneCompositionTest` checks every sport × Story/Post ×
-  map/no map against the panel and pill rows the real card renders.
-- **Previews:** `design/share-previews/` holds contact sheets of the real share image (the app's `ShareCard`
-  rendered on the JVM with synthetic data by `SharePreviewRenderTest`): every sport with a scene in Story and Post,
-  with and without the map, Sunset, plus a Night sheet. The **Share previews** workflow re-renders them.
+  map/no map against the panel and pill rows of the real card, and `ShareSceneBoundsRenderTest` against the rows it measures
+  on the rendered card.
+- **Renders:** the QA screenshots job draws the real share image (the app's `ShareCard`) with synthetic data in any sport,
+  format, style, background and scene (`share-image`, `android/docs/qa-screenshots.md` "Share image"). No renders are
+  kept in the repository, because they would show an older image after the next change of the scenes.
 
 ### 3.3 Privacy
 

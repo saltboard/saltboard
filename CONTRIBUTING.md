@@ -308,7 +308,7 @@ gh workflow run focused-tests.yml --ref <branch> -f classes="LoginViewModelTest 
 ```
 
 It needs write access; on a fork, run it in the fork's Actions. It is not a required check: push the fix as usual, and
-CI, which runs every test, stays the judge. The render tests (share previews, RTL previews, QA screenshots) run only
+CI, which runs every test, stays the judge. The render tests (RTL previews, QA screenshots) run only
 in their own workflows. Locally: `TEST_CLASSES="LoginViewModelTest" tools/run-focused-tests.py`.
 
 ## Dependency verification

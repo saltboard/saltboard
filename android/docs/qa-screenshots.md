@@ -265,7 +265,7 @@ and every combination is one image:
 
 | Key | Values | Default |
 |---|---|---|
-| `share_sport` | a sport of the share previews (`PreviewSport` in `SharePreviewSports.kt`, hyphens for underscores): `run` (road), `trail`, `track`, `treadmill`, `walk`, `hike`, `bike` (road), `mtb`, `gravel`, `indoor-bike`, `rowing` (indoor), `pool`, `open-water`, `wakesurf`, `strength`, …; a wrong name lists them all | `run` |
+| `share_sport` | a synthetic sport (`PreviewSport` in `SharePreviewSports.kt`, hyphens for underscores): `run` (road), `trail`, `track`, `treadmill`, `walk`, `hike`, `bike` (road), `mtb`, `gravel`, `indoor-bike`, `rowing` (indoor), `pool`, `open-water`, `wakesurf`, `strength`, …; a wrong name lists them all | `run` |
 | `share_style` | `sunset`, `night`, `lagoon`, `match-theme` (Night with `theme=dark` in `system`, else Sunset) | `sunset` |
 | `share_format` | `story`, `post` | `story` |
 | `share_background` | `map` (a stand-in, below), `route-only`, `none` | `map` |
@@ -279,6 +279,15 @@ and every combination is one image:
 gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/dispatches \
   -f ref=main -f 'inputs[screen]=share-image' -f 'inputs[languages]=en' \
   -f 'inputs[app_settings]=share_sport=run, share_style=sunset.night.lagoon, share_format=all'
+```
+
+This one shows every sport in one format, to judge how each scene sits next to the text panel and the attribution (40
+images; `share_background=map` for the images with a map, `share_format=story` for the stories):
+
+```sh
+gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/dispatches \
+  -f ref=main -f 'inputs[screen]=share-image' -f 'inputs[languages]=en' \
+  -f 'inputs[app_settings]=share_sport=all, share_format=post, share_background=none'
 ```
 
 - **An activity without GPS** has `share_background=none`, as the app offers no map there: rowing, the pool, strength, or
@@ -451,7 +460,7 @@ and POMs are refused. So the trust in the index comes from the run that made the
 ## How it works
 
 `ScreenshotRenderTest` (`app/src/test/kotlin/io/github/saltboard/qa/`) is a JVM test with Robolectric's native
-graphics, like the share previews (`code-quality-tooling.md` section 3); it is excluded from the normal unit-test run
+graphics (`code-quality-tooling.md` section 3); it is excluded from the normal unit-test run
 and runs with `-PqaScreenshots`. Gradle passes the settings from the `QA_SCREENSHOT_*` environment variables
 (`qa-render.yml` sets them) to the test as system properties. The test:
 
@@ -466,7 +475,7 @@ and runs with `-PqaScreenshots`. Gradle passes the settings from the `QA_SCREENS
    map by its stand-in (Known limits), the Share screen's remembered choices by the `share_*` ones;
 4. draws the whole app as `MainActivity` does (`SaltboardRoot`), on the screen's tab (the `last_tab` and `trends_length`
    settings a cold start reads) with a detail screen pushed on top (`SaltboardApp`'s `launchRoute`); for `share-image`, only the app's `ShareCard` in
-   the app's theme, from the model of the share previews (`previewModel`);
+   the app's theme, from the synthetic `previewModel`;
 5. lets it load on the test's clock and saves the window as a PNG; `qa-render.yml` then strips its metadata chunks.
 
 An image waits about three seconds for its screen to settle, so the images are dealt out to four subclasses
@@ -504,8 +513,7 @@ accepted on its own) and synthetic data for it (`SyntheticAccount`, a data set o
   scale and in right to left show in the images. With a lap selected the stand-in draws what the map draws for it
   (`lapMapLook`): the route dimmed under the lap, or dimmed alone for a lap without GPS, fitted as the map's camera.
   `ActivityDetailMapRenderTest` renders it in every CI run, a lap without GPS included.
-- **Share image**: its map is a stand-in too ([Share image](#share-image)); the real basemap is a check on a phone. The
-  **Share previews** workflow renders contact sheets of every sport (`design/share-previews/README.md`).
+- **Share image**: its map is a stand-in too ([Share image](#share-image)); the real basemap is a check on a phone.
 - **Dynamic colour** ("Use wallpaper colors", off by default): the renders show the app's own colours, in the style of `color_style`;
   `use_dynamic_color=on` uses Robolectric's default system palette.
 - **Channel badge**: Me and the screens with a top bar of their own show the badge of the version in `version.txt` (BETA before
