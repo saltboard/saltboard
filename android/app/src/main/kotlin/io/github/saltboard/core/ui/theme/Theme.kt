@@ -28,8 +28,8 @@ import io.github.saltboard.data.model.ColorStyle
  * bars and buttons follow the wallpaper in either style, in Calm with less saturated buttons
  * ([LookColors.ofWallpaper]).
  *
- * With [moreContrast], by default the system's own settings, cards get borders and quiet text and
- * grid lines get stronger ([LookColors.withMoreContrast]).
+ * With the system's high contrast settings ([rememberMoreContrast]) cards get borders, and quiet text
+ * and grid lines get stronger ([LookColors.withMoreContrast]).
  *
  * This is the single theme entry point. [look] is the look of the bars (docs/translucent-bars.md),
  * published as [LocalSaltboardLook]; colors, shapes, type and motion are the same in both.
@@ -48,10 +48,10 @@ fun SaltboardTheme(
     colorStyle: ColorStyle = ColorStyle.Calm,
     look: SaltboardLook = SaltboardLook.Expressive,
     corners: CornerStyle = CornerStyle.Smooth,
-    moreContrast: Boolean = rememberMoreContrast(),
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
+    val moreContrast = rememberMoreContrast()
     val colors = remember(colorStyle, darkTheme, moreContrast) {
         LookColors.of(colorStyle, darkTheme)
             .let { if (moreContrast) it.withMoreContrast() else it }
