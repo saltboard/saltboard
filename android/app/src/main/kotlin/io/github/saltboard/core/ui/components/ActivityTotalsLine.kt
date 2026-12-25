@@ -16,7 +16,7 @@ import io.github.saltboard.core.metric.ActivityTotals
 import io.github.saltboard.core.metric.SummaryPart
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalUnitSystem
-import io.github.saltboard.core.ui.spokenDuration
+import io.github.saltboard.core.ui.spokenActivityDuration
 import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.unbroken
@@ -61,11 +61,11 @@ private fun shownText(part: SummaryPart): String = when (part) {
     is SummaryPart.Distance ->
         unbroken(Format.distance(part.meters, LocalUnitSystem.current))
 
-    is SummaryPart.Time -> unbroken(Format.duration(part.seconds))
+    is SummaryPart.Time -> unbroken(Format.activityDuration(part.seconds))
 
     is SummaryPart.WaterTime -> stringResource(
         R.string.act_summary_in_water,
-        unbroken(Format.duration(part.seconds)),
+        unbroken(Format.activityDuration(part.seconds)),
     )
 
     is SummaryPart.ActiveKcal -> stringResource(
@@ -85,7 +85,7 @@ private fun spokenText(part: SummaryPart): String = when (part) {
     is SummaryPart.Distance ->
         spokenMeasure(Format.distanceMeasure(part.meters, LocalUnitSystem.current))
 
-    is SummaryPart.Time -> spokenDuration(part.seconds)
+    is SummaryPart.Time -> spokenActivityDuration(part.seconds)
 
     is SummaryPart.WaterTime -> stringResource(
         if (part.share) {
@@ -93,7 +93,7 @@ private fun spokenText(part: SummaryPart): String = when (part) {
         } else {
             R.string.act_summary_in_water_spoken
         },
-        spokenDuration(part.seconds),
+        spokenActivityDuration(part.seconds),
     )
 
     is SummaryPart.ActiveKcal -> stringResource(

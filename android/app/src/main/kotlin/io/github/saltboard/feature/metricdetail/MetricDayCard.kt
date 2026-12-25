@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
@@ -28,6 +29,8 @@ import io.github.saltboard.core.ui.chart.roundTicks
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.formatValue
 import io.github.saltboard.core.ui.is24HourClock
+import io.github.saltboard.core.ui.spokenDuration
+import io.github.saltboard.core.ui.spokenList
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -145,41 +148,43 @@ internal fun DayCard(metric: DetailMetric, chart: DayChart) {
                     val segments = listOf(
                         Triple(
                             R.string.metric_stage_deep,
-                            chart.deep,
+                            chart.minutes.deep,
                             SaltboardTheme.colors.seriesSteps,
                         ),
                         Triple(
                             R.string.metric_stage_light,
-                            chart.light,
+                            chart.minutes.light,
                             lerp(SaltboardTheme.colors.seriesSteps, c.surface, 0.6f),
                         ),
                         Triple(
                             R.string.metric_stage_rem,
-                            chart.rem,
+                            chart.minutes.rem,
                             lerp(SaltboardTheme.colors.seriesSteps, c.surface, 0.35f),
                         ),
                         Triple(
                             R.string.metric_stage_awake,
-                            chart.awake,
+                            chart.minutes.awake,
                             SaltboardTheme.colors.seriesBattery,
                         ),
                     )
-                    val stages = segments.map { (name, seconds, _) ->
-                        stringResource(name) to Format.duration(seconds)
+                    val stages = segments.map { (name, minutes, _) ->
+                        stringResource(name) to minutes * SECONDS_PER_MINUTE
                     }
+                    // In words, once: the bar says nothing that the line under it does not.
+                    val spoken = spokenList(
+                        stages.map { (name, seconds) -> "$name ${spokenDuration(seconds)}" },
+                    )
                     SaltboardStackedBar(
                         segments.map {
                             SaltboardStackSegment(it.second.toDouble(), it.third)
                         },
                         height = 16.dp,
-                        contentDescription = stages.joinToString(" · ") { (name, duration) ->
-                            "$name $duration"
-                        },
                     )
                     Text(
-                        stages.joinToString(" · ") { (name, duration) ->
-                            "$name ${Bidi.inSentence(duration)}"
+                        stages.joinToString(" · ") { (name, seconds) ->
+                            "$name ${Bidi.inSentence(Format.duration(seconds))}"
                         },
+                        Modifier.clearAndSetSemantics { contentDescription = spoken },
                         style = MaterialTheme.typography.bodySmall.tabularNumbers(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -207,5 +212,7 @@ private fun eventName(type: String): String = when (type.uppercase()) {
     "NAP" -> stringResource(R.string.metric_event_nap)
     else -> stringResource(R.string.metric_event_other)
 }
+
+private const val SECONDS_PER_MINUTE = 60.0
 
 // ---------------------------------------------------------------- range + history

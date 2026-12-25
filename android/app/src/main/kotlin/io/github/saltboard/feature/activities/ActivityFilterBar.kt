@@ -55,7 +55,7 @@ import io.github.saltboard.core.ui.haptics.choosing
 import io.github.saltboard.core.ui.haptics.rememberScrollHaptics
 import io.github.saltboard.core.ui.motion.edgeSpring
 import io.github.saltboard.core.ui.motion.rememberEdgeSpring
-import io.github.saltboard.core.ui.spokenDuration
+import io.github.saltboard.core.ui.spokenActivityDuration
 import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.sportName
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -156,7 +156,7 @@ private fun SportChip(
     group: ActivityGroup? = null,
 ) {
     val time = seconds?.takeIf { it > 0.0 }
-    val spoken = spokenParts(name, time?.let { spokenDuration(it) })
+    val spoken = spokenParts(name, time?.let { spokenActivityDuration(it) })
     ChoiceChip(
         selected = selected,
         onClick = onClick,
@@ -172,7 +172,7 @@ private fun SportChip(
                 Text(name, maxLines = 1)
                 if (time != null) {
                     Text(
-                        Format.duration(time),
+                        Format.activityDuration(time),
                         style = LocalTextStyle.current.tabularNumbers(),
                         fontWeight = FontWeight.Normal,
                         maxLines = 1,

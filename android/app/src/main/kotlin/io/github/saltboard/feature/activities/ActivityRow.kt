@@ -39,7 +39,7 @@ import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.rowDistance
 import io.github.saltboard.core.ui.rowMetric
 import io.github.saltboard.core.ui.session.sessionTitle
-import io.github.saltboard.core.ui.spokenDuration
+import io.github.saltboard.core.ui.spokenActivityDuration
 import io.github.saltboard.core.ui.spokenList
 import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.spokenParts
@@ -87,7 +87,7 @@ internal fun ActivityRow(
         type.takeUnless { name.contains(it, ignoreCase = true) },
         start?.let { spokenList(startFacts(it, dated = true, is24Hour, spoken = true)) },
         // Read as shown: minutes, no seconds.
-        duration?.let { spokenDuration(it) },
+        duration?.let { spokenActivityDuration(it) },
         distance?.let { spokenMeasure(it) },
         key?.let { "${stringResource(it.label)} ${spokenRowMetric(it)}" },
     )

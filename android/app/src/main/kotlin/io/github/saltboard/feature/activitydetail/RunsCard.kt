@@ -31,7 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.components.SaltboardCard
-import io.github.saltboard.core.ui.spokenDuration
+import io.github.saltboard.core.ui.spokenActivityDuration
 import io.github.saltboard.core.ui.spokenValue
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -91,7 +91,7 @@ private fun runDescription(row: RunRow, words: RowWords): String = listOfNotNull
     stringResource(words.number, row.number),
     if (row.isLongest) stringResource(words.longest).lowercase() else null,
     row.distance?.let { spokenValue(it.number, it.unit) },
-    row.durationSeconds?.let { spokenDuration(it, withSeconds = true) },
+    row.durationSeconds?.let { spokenActivityDuration(it, withSeconds = true) },
     row.avgSpeed?.let {
         stringResource(R.string.act_run_avg, spokenValue(it.number, it.unit))
     },
@@ -117,7 +117,7 @@ private fun RunRowItem(row: RunRow, words: RowWords, color: Color, isSelected: B
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
     ) {
-        NumberDisc(row.number, if (row.isLongest) LONGEST_RUN_ACCENT else color)
+        NumberDisc(row.number, if (row.isLongest) SaltboardTheme.colors.longest else color)
         Column(Modifier.weight(1f)) {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),

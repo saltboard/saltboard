@@ -49,7 +49,7 @@ import io.github.saltboard.core.ui.components.loadingCard
 import io.github.saltboard.core.ui.loadingText
 import io.github.saltboard.core.ui.session.ConnectedSessionOffer
 import io.github.saltboard.core.ui.session.SessionOffer
-import io.github.saltboard.core.ui.spokenDuration
+import io.github.saltboard.core.ui.spokenActivityDuration
 import io.github.saltboard.core.ui.spokenList
 import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.startCased
@@ -236,8 +236,8 @@ internal fun MonthHeader(month: YearMonth?, totals: ActivityTotals?) {
         )
     }
     val seconds = totals?.durationS?.takeIf { it > 0.0 }
-    val shown = listOfNotNull(count, seconds?.let { unbroken(Format.duration(it)) })
-    val spoken = spokenParts(title, count, seconds?.let { spokenDuration(it) })
+    val shown = listOfNotNull(count, seconds?.let { unbroken(Format.activityDuration(it)) })
+    val spoken = spokenParts(title, count, seconds?.let { spokenActivityDuration(it) })
     BesideOrBelow(
         wide = WidePart.Main,
         gap = SaltboardSpacing.xs,

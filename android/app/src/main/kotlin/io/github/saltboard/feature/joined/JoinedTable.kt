@@ -29,7 +29,7 @@ import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.session.PartLabel
 import io.github.saltboard.core.ui.session.PartSwatch
 import io.github.saltboard.core.ui.session.partName
-import io.github.saltboard.core.ui.spokenDuration
+import io.github.saltboard.core.ui.spokenActivityDuration
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
@@ -197,7 +197,7 @@ internal fun BreakCard(ui: JoinedUi, modifier: Modifier = Modifier) {
 @Composable
 private fun TimeLine(label: Int, seconds: Double, window: String?) {
     val name = stringResource(label)
-    val spoken = listOfNotNull(name, spokenDuration(seconds, withSeconds = true), window)
+    val spoken = listOfNotNull(name, spokenActivityDuration(seconds, withSeconds = true), window)
         .joinToString(", ")
     Row(
         Modifier

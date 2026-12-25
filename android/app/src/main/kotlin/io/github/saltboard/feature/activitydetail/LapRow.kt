@@ -39,8 +39,8 @@ import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.Measure
 import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
+import io.github.saltboard.core.ui.spokenActivityDuration
 import io.github.saltboard.core.ui.spokenBpm
-import io.github.saltboard.core.ui.spokenDuration
 import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.spokenPacePerLength
 import io.github.saltboard.core.ui.spokenWatts
@@ -233,7 +233,7 @@ private fun rowDescription(model: LapsModel, seg: LapSegment): String {
         if (seg.isFastest) stringResource(R.string.act_laps_fastest).lowercase() else null,
         seg.distanceMeters?.let { model.spokenDistance(it) },
         seg.seconds?.takeIf { model.columns != LapColumns.UniformPace }
-            ?.let { spokenDuration(it, withSeconds = true) },
+            ?.let { spokenActivityDuration(it, withSeconds = true) },
         pace,
         if (seg.vsAverage != null) vsSpoken(axis, seg.vsAverage, model.units) else null,
         seg.avgHr?.let { stringResource(R.string.act_lap_hr_spoken, spokenBpm(it)) },
@@ -279,7 +279,7 @@ private fun columnFact(model: LapsModel, seg: LapSegment): String? = when (model
 internal fun RestDivider(seg: LapSegment) {
     val spoken = stringResource(
         R.string.act_lap_rest,
-        seg.seconds?.let { spokenDuration(it, withSeconds = true) } ?: MISSING,
+        seg.seconds?.let { spokenActivityDuration(it, withSeconds = true) } ?: MISSING,
     )
     Row(
         Modifier.fillMaxWidth().heightIn(
@@ -308,7 +308,7 @@ internal fun LengthRowItem(length: LengthRow, head: List<Cell>, large: Boolean) 
     val swolfLabel = stringResource(R.string.act_col_swolf)
     val spoken = listOfNotNull(
         stringResource(R.string.act_lap_length, length.number),
-        length.seconds?.let { spokenDuration(it, withSeconds = true) },
+        length.seconds?.let { spokenActivityDuration(it, withSeconds = true) },
         length.swolf?.let { "$swolfLabel ${Format.integer(it)}" },
     ).joinToString(", ")
     TableRow(

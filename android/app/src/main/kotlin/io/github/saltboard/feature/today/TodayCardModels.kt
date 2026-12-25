@@ -5,11 +5,11 @@ package io.github.saltboard.feature.today
 
 import androidx.compose.runtime.Immutable
 import io.github.saltboard.core.metric.ClockWindow
+import io.github.saltboard.core.metric.NightMinutes
 import io.github.saltboard.core.metric.Vo2Sport
+import io.github.saltboard.core.metric.wholeParts
 import io.github.saltboard.core.ui.chart.DayPoint
 import java.time.LocalTime
-import kotlin.math.abs
-import kotlin.math.roundToInt
 
 /**
  * Calories of the day (docs/ux-home.md section 5.4). [total] is what the card shows;
@@ -91,19 +91,19 @@ data class SleepModel(
     /** Garmin's suggested bedtime for the coming night (`nextSleepNeed`), on the "Tonight" line. */
     val tonightBedtime: ClockWindow? = null,
 ) {
-    /** Minutes asleep, rounded like the duration shown. */
-    val sleepMinutes: Int get() = (sleepSeconds / 60.0).roundToInt()
+    /** The night in the whole minutes that every screen shows. */
+    private val night: NightMinutes
+        get() =
+            NightMinutes.of(sleepSeconds, deepSeconds, lightSeconds, remSeconds, awakeSeconds)
 
-    /**
-     * The stages with any time in them, deep first. The three of sleep are rounded so that they add
-     * up to [sleepMinutes] ([wholeParts]); awake time is not part of it.
-     */
+    /** Minutes asleep, as the duration shown. */
+    val sleepMinutes: Int get() = night.asleep
+
+    /** The stages with any time in them, deep first. */
     val stages: List<StageMinutes>
-        get() {
-            val asleep = listOf(deepSeconds, lightSeconds, remSeconds).map { it / 60.0 }
-            val minutes = wholeParts(asleep, sleepMinutes) + (awakeSeconds / 60.0).roundToInt()
-            return SleepStage.entries.zip(minutes, ::StageMinutes).filter { it.minutes > 0 }
-        }
+        get() = night.run { listOf(deep, light, rem, awake) }
+            .let { SleepStage.entries.zip(it, ::StageMinutes) }
+            .filter { it.minutes > 0 }
 }
 
 data class HrvTile(
@@ -135,19 +135,6 @@ data class StressTile(
             val known = listOf(rest, lowPercent ?: 0.0, mediumPercent ?: 0.0, highPercent ?: 0.0)
             return wholeParts(known + (100.0 - known.sum()).coerceAtLeast(0.0), 100)
         }
-}
-
-/**
- * [parts] rounded to whole numbers that add up to [total], so what a card shows can be summed: each
- * is rounded down, then the largest remainders get what is missing. Parts that do not make [total]
- * anyway are only rounded.
- */
-internal fun wholeParts(parts: List<Double>, total: Int): List<Int> {
-    if (abs(parts.sum() - total) >= 1) return parts.map { it.roundToInt() }
-    val floors = parts.map { it.toInt() }
-    val missing = (total - floors.sum()).coerceAtLeast(0)
-    val raised = parts.indices.sortedByDescending { parts[it] - floors[it] }.take(missing).toSet()
-    return floors.mapIndexed { i, floor -> if (i in raised) floor + 1 else floor }
 }
 
 /** The vitals row above the fold: resting HR, HRV and stress tiles (docs/ux-home.md section 5.6). */

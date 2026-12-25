@@ -32,7 +32,7 @@ import io.github.saltboard.core.ui.components.TileRowScope
 import io.github.saltboard.core.ui.components.TopicTile
 import io.github.saltboard.core.ui.components.durationText
 import io.github.saltboard.core.ui.loadingText
-import io.github.saltboard.core.ui.spokenDuration
+import io.github.saltboard.core.ui.spokenActivityDuration
 import io.github.saltboard.core.ui.spokenList
 import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.spokenParts
@@ -357,9 +357,9 @@ private fun TileRowScope.ActivityTimeTile(summary: TrendsSummary, clickable: Boo
         spoken = spokenList(
             listOfNotNull(
                 label,
-                spokenDuration(stats.totalSeconds),
+                spokenActivityDuration(stats.totalSeconds),
                 count,
-                spokenHighLow(summary.days, stats.secondsPerDay) { spokenDuration(it) },
+                spokenHighLow(summary.days, stats.secondsPerDay) { spokenActivityDuration(it) },
             ),
         ),
         onClick = tile.opens(clickable),

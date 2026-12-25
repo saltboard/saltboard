@@ -140,14 +140,6 @@ class TodayCountersTest {
     }
 
     @Test
-    fun wholePartsAddUpWhenThePartsDo() {
-        assertEquals(listOf(34, 33, 33), wholeParts(listOf(100 / 3.0, 100 / 3.0, 100 / 3.0), 100))
-        assertEquals(listOf(45, 30, 15, 5, 5), wholeParts(listOf(45.0, 30.0, 15.0, 5.0, 5.0), 100))
-        // Parts that never made the total are only rounded: nothing is invented.
-        assertEquals(listOf(11, 20), wholeParts(listOf(10.6, 20.2), 60))
-    }
-
-    @Test
     fun theStressSplitNamesWhatWasNotMeasured() {
         val tile = StressTile(28, StressBand.Low, 39.58, 21.36, 12.41, 0.75)
         assertEquals(100, tile.split!!.sum())

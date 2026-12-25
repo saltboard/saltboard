@@ -234,18 +234,35 @@ private fun spokenQuantity(number: String): Int {
 private const val PLURAL_QUANTITY = 2
 
 /**
- * [seconds] for screen readers, in whole hours and minutes as words: "6 hours 40 minutes",
- * "40 minutes", "2 hours" (TalkBack reads "40m" or "40 min" differently per engine). With
- * [withSeconds] the seconds follow, for times drawn as a clock: `8:32` is "8 minutes 32 seconds",
- * not a time of day. Zero parts are left out; a time without any reads as [spokenNoMinutes].
+ * [Format.duration] for screen readers, in whole hours and minutes as words: "6 hours 40 minutes",
+ * "40 minutes", "2 hours" (TalkBack reads "40m" or "40 min" differently per engine). Zero parts are
+ * left out; a time without any reads as [spokenNoMinutes].
  */
 @Composable
-fun spokenDuration(seconds: Double, withSeconds: Boolean = false): String {
-    val (hours, minutes) = Format.hoursMinutes(seconds)
-    val rest = if (withSeconds) seconds.roundToLong() % SECONDS_PER_MINUTE else 0L
+fun spokenDuration(seconds: Double): String =
+    spokenHoursMinutes(seconds, Format.hoursMinutes(seconds))
+
+/**
+ * [spokenDuration] of the time of an activity ([Format.activityDuration]). With [withSeconds] the
+ * seconds follow, for times drawn as a clock: `8:32` is "8 minutes 32 seconds", not a time of day.
+ */
+@Composable
+fun spokenActivityDuration(seconds: Double, withSeconds: Boolean = false): String =
+    spokenHoursMinutes(
+        seconds,
+        Format.activityHoursMinutes(seconds),
+        rest = if (withSeconds) seconds.roundToLong() % SECONDS_PER_MINUTE else 0L,
+    )
+
+@Composable
+private fun spokenHoursMinutes(
+    seconds: Double,
+    hoursMinutes: Pair<Long, Long>,
+    rest: Long = 0L,
+): String {
     val parts = listOfNotNull(
-        spokenPart(R.plurals.unit_spoken_hours, hours),
-        spokenPart(R.plurals.unit_spoken_minutes, minutes),
+        spokenPart(R.plurals.unit_spoken_hours, hoursMinutes.first),
+        spokenPart(R.plurals.unit_spoken_minutes, hoursMinutes.second),
         spokenPart(R.plurals.unit_spoken_seconds, rest),
     )
     return if (parts.isEmpty()) spokenNoMinutes(seconds) else parts.joinToString(" ")
