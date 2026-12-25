@@ -198,8 +198,9 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   (a power loss during a write) with an empty one, so the app starts with its defaults instead of failing on every start:
   the settings, Share's choices and the update check. A damaged `saltboard_secure` becomes a key that does not decrypt: the
   first request ends the session (`NoApiKey`) with the full sign-out, which wipes the person's data, and Login asks for the
-  key. Nothing of a damaged file is kept or logged. The files outside DataStore read a damaged one as missing: the response
-  cache, the activity index, the joined sessions, the FIT extras and the profile picture (`DamagedStoresTest`).
+  key. Nothing of a damaged file is kept or logged. The files outside DataStore need no handler: a damaged activity index,
+  joined sessions, FIT extras or profile picture reads as missing, and a damaged cached response is an error of its own
+  card until a pull asks Garmin again (`DamagedStoresTest`).
 - **No data.** HTTP 204, an empty body or `null` → `null`/empty list. Sleep nights with no sleep time are dropped.
   Where Garmin answers 404 for "nothing here" (a day without a fitness age, an empty weigh-in search block) the
   404 is cached like a 204 (`GarminApiExecutor.getOrEmpty`), under the same data-age rules: a settled day is

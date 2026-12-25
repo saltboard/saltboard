@@ -88,7 +88,8 @@ fun SaltboardHorizontalPager(
         val away = heading.follow()
         // Pages dragged past their middle count as settled when the finger lifts: the screen then
         // names that page while the fling still moves, and the fling must keep its way.
-        if (page == null || dragged || (page == reached && !away)) return@LaunchedEffect
+        val there = page == reached && !away
+        if (page == null || dragged || there) return@LaunchedEffect
         reached = null
         haptics.onProgrammaticMove()
         state.springToPage(page, motion)
