@@ -83,15 +83,11 @@ class KeyboardFocusTest {
         val down = round()
         assertOrder(down, Zone.TopBar, Zone.Page, Zone.Tabs)
         assertClear(down)
-        // Back to the top bar, and from there through the tab bar and up the whole page.
-        assertClear(
-            generateSequence { focused()?.takeIf { it.zone != Zone.TopBar } }
-                .onEach { press(back = true) }.take(MAX_STOPS).toList(),
-        )
-        val up = round(back = true)
-        assertOrder(up.reversed(), Zone.TopBar, Zone.Page, Zone.Tabs)
+        // To the end once more, so the whole page is above, and back up to the top bar.
+        until(Zone.Tabs)
+        val up = until(Zone.TopBar, back = true)
         assertClear(up)
-        assertEquals("the same stops both ways", names(down), names(up))
+        assertEquals("the same stops both ways", page(down), page(up).reversed())
     }
 
     /** The other days are beside the shown one, and the focus never goes there. */
@@ -195,6 +191,16 @@ class KeyboardFocusTest {
         }
     }
 
+    /** The items up to the first one of [zone]. */
+    private fun until(zone: Zone, back: Boolean = false): List<Stop> {
+        val stops = mutableListOf<Stop>()
+        while (stops.lastOrNull()?.zone != zone) {
+            stops += press(back)
+            assertTrue("never there: ${stops.report()}", stops.size < MAX_STOPS)
+        }
+        return stops
+    }
+
     /** The items the next [presses] of the Tab key go to. */
     private fun walk(presses: Int, back: Boolean = false): List<Stop> =
         List(presses) { press(back) }
@@ -258,7 +264,7 @@ class KeyboardFocusTest {
 
     // ------------------------------------------------------------------ the rules
 
-    private fun names(stops: List<Stop>) = stops.map { it.name }.sorted()
+    private fun page(stops: List<Stop>) = stops.filter { it.zone == Zone.Page }.map { it.name }
 
     /** The round of [stops], from the first of [zones] on, goes through each of them once. */
     private fun assertOrder(stops: List<Stop>, vararg zones: Zone) {
@@ -295,7 +301,7 @@ class KeyboardFocusTest {
         const val SETTLE_STEPS = 40
 
         /** Long enough for a page to scroll to the next item. */
-        const val SCROLL_STEPS = 16
+        const val SCROLL_STEPS = 10
         const val MAX_STOPS = 60
         const val LIST_STOPS = 28
         const val NAME_CHARS = 40
