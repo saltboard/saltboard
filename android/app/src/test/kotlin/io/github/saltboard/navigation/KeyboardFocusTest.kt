@@ -92,11 +92,17 @@ class KeyboardFocusTest {
 
     /** The other days are beside the shown one, and the focus never goes there. */
     @Test
-    fun aPageOfDaysLeadsToTheTabBar() {
-        open(TopLevelDestination.Today) { shows(string(R.string.today_steps_title)) }
+    fun aPageOfDaysLeadsToTheTabBar() = walkToday(settings = "")
+
+    @Test
+    fun aPageOfDaysLeadsToTheTranslucentTabBar() = walkToday("use_translucent_bars=on")
+
+    private fun walkToday(settings: String) {
+        open(TopLevelDestination.Today, settings) { shows(string(R.string.today_steps_title)) }
         val stops = round()
         assertOrder(stops, Zone.TopBar, Zone.Page, Zone.Tabs)
         assertClear(stops)
+        assertClear(round(back = true))
     }
 
     @Test
@@ -107,8 +113,13 @@ class KeyboardFocusTest {
     }
 
     @Test
-    fun aRowOfTheListStaysClearOfTheMonthsHeader() {
-        open(TopLevelDestination.Activities) { shows(string(R.string.nav_activities)) }
+    fun aRowOfTheListStaysClearOfTheMonthsHeader() = walkActivities(settings = "")
+
+    @Test
+    fun aRowOfTheListStaysClearOfTheTranslucentBars() = walkActivities("use_translucent_bars=on")
+
+    private fun walkActivities(settings: String) {
+        open(TopLevelDestination.Activities, settings) { shows(string(R.string.nav_activities)) }
         assertClear(walk(presses = LIST_STOPS))
         assertClear(walk(presses = LIST_STOPS, back = true))
     }

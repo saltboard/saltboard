@@ -16,6 +16,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.feature.trends.TrendsPeriod
 import io.github.saltboard.qa.QaStart
@@ -24,7 +25,9 @@ import io.github.saltboard.testing.RecordingHaptics
 import io.github.saltboard.testing.settle
 import io.github.saltboard.testing.settleUntil
 import io.github.saltboard.testing.showsLoading
+import java.util.Locale
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -35,7 +38,8 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * An arrow tapped while a flick still moves the pages goes one period on from the page the flick is
  * heading for (#378), on every screen with periods, and the tap clicks once. The ‹ of the bar names
- * the period before the shown one, so its name says which period the screen shows.
+ * the period before the shown one, so its name says which period the screen shows. In Arabic the
+ * older periods are on the right, so a flick goes the other way.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -50,6 +54,9 @@ class ArrowAfterSwipeTest {
 
     private val haptics = RecordingHaptics()
 
+    /** How the name of the ‹ begins. */
+    private var previous = PREVIOUS
+
     @Test
     fun onToday() = check(QaStart())
 
@@ -61,6 +68,36 @@ class ArrowAfterSwipeTest {
 
     @Test
     fun onAMetricDetail() = check(QaStart(), DetailMetric.Steps)
+
+    @Test
+    @Config(qualifiers = ARABIC)
+    fun inArabicOnToday() = checkMirrored(R.string.period_previous_day, QaStart())
+
+    @Test
+    @Config(qualifiers = ARABIC)
+    fun inArabicOnTheWeeksOfTrends() =
+        checkMirrored(R.string.period_previous_week, QaStart(TrendsPeriod.Week))
+
+    @Test
+    @Config(qualifiers = ARABIC)
+    fun inArabicOnAMetricDetail() =
+        checkMirrored(R.string.period_previous_day, QaStart(), DetailMetric.Steps)
+
+    /** A flick to the left leads to the period before, and one to the right back. */
+    private fun checkMirrored(before: Int, start: QaStart, metric: DetailMetric? = null) {
+        previous = compose.activity.getString(before, "").trimEnd(' ', '،')
+        open(start, metric, Locale.forLanguageTag("ar-AE"))
+        val newest = shown()
+        flick(fingerToTheRight = true)
+        compose.settle(STEPS)
+        assertEquals("nothing is newer", newest, shown())
+        flick(fingerToTheRight = false)
+        compose.settle(STEPS)
+        assertNotEquals("a flick to the left", newest, shown())
+        flick(fingerToTheRight = true)
+        compose.settle(STEPS)
+        assertEquals("a flick to the right", newest, shown())
+    }
 
     private fun check(start: QaStart, metric: DetailMetric? = null) {
         open(start, metric)
@@ -91,8 +128,8 @@ class ArrowAfterSwipeTest {
         assertEquals("a flick back from the current period, then ›", periods[0], shown())
     }
 
-    private fun open(start: QaStart, metric: DetailMetric?) {
-        val app = SyntheticApp(compose.activity)
+    private fun open(start: QaStart, metric: DetailMetric?, phone: Locale = Locale.US) {
+        val app = SyntheticApp(compose.activity, phone = phone)
         app.applySettings(start)
         val route = metric?.let {
             MetricDetailRoute(it.name, "${app.account.today}", it.defaultRange.name)
@@ -105,20 +142,25 @@ class ArrowAfterSwipeTest {
         }
         compose.settleUntil(STEPS, "the loaded page") {
             !compose.showsLoading() &&
-                compose.onAllNodes(arrowNamed(PREVIOUS)).fetchSemanticsNodes().isNotEmpty()
+                compose.onAllNodes(arrowNamed(previous)).fetchSemanticsNodes().isNotEmpty()
         }
     }
 
-    /** Flicks the pages from the side gutter, beside the charts, and taps [arrow] at once. */
-    private fun flickAndTap(older: Boolean, arrow: String) {
-        val before = shown()
+    /** Flicks the pages from the side gutter, beside the charts. */
+    private fun flick(fingerToTheRight: Boolean) {
         compose.onRoot().performTouchInput {
             val gutter = GUTTER_DP * density
             val step = width * 0.3f / FLICK_FRAMES
-            down(Offset(if (older) gutter else width - gutter, height / 3f))
-            repeat(FLICK_FRAMES) { moveBy(Offset(if (older) step else -step, 0f)) }
+            down(Offset(if (fingerToTheRight) gutter else width - gutter, height / 3f))
+            repeat(FLICK_FRAMES) { moveBy(Offset(if (fingerToTheRight) step else -step, 0f)) }
             up()
         }
+    }
+
+    /** Flicks the pages and taps [arrow] at once. */
+    private fun flickAndTap(older: Boolean, arrow: String) {
+        val before = shown()
+        flick(fingerToTheRight = older)
         repeat(MOVING_FRAMES) { compose.mainClock.advanceTimeByFrame() }
         assertEquals("the flick rests already", before, shown())
         haptics.take()
@@ -132,12 +174,13 @@ class ArrowAfterSwipeTest {
     private fun arrowNamed(name: String) =
         hasClickAction() and hasContentDescription(name, substring = true)
 
-    private fun shown(): String = arrow(PREVIOUS).fetchSemanticsNode()
+    private fun shown(): String = arrow(previous).fetchSemanticsNode()
         .config[SemanticsProperties.ContentDescription].single()
 
     private companion object {
         const val PREVIOUS = "Previous "
         const val NEXT = "Next "
+        const val ARABIC = "ar-rAE-ldrtl-w411dp-h914dp-mdpi"
         const val STEPS = 20
         const val GUTTER_DP = 8f
         const val FLICK_FRAMES = 5

@@ -227,7 +227,7 @@ enum class QaDataSet(val key: String) {
 
     /**
      * Typical data; the newest activity has no name and no number, the one before took 25 seconds,
-     * and the one before that 26 hours, with a long name.
+     * and the one before that 26 hours, with a long name that ends in an emoji.
      */
     UnusualActivities("unusual-activities"),
 
@@ -252,7 +252,7 @@ enum class QaDataSet(val key: String) {
     /** Typical data; the newest activity took 25 seconds. */
     ShortActivity("short-activity"),
 
-    /** Typical data; the newest activity is a walk of 26 hours with a long name. */
+    /** Typical data; the newest activity is a walk of 26 hours, its long name ends in an emoji. */
     LongActivity("long-activity"),
 
     /**

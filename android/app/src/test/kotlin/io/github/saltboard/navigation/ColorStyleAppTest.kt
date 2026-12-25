@@ -5,6 +5,7 @@ package io.github.saltboard.navigation
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -28,6 +29,7 @@ import io.github.saltboard.testing.settleUntil
 import io.github.saltboard.testing.showsLoading
 import java.nio.file.Files
 import java.util.Locale
+import kotlin.math.abs
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -45,7 +47,8 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * The colour style in the whole app: a cold start draws no frame in a style that is not the stored
  * one, however late the look settings are read, and a change in Settings applies at once. The
- * strong card of Today, by its colour, tells the style.
+ * strong card of Today, by its colour, tells the style. "Translucent bars" changes at once, too, and
+ * only the bars.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -115,6 +118,42 @@ class ColorStyleAppTest {
         assertTrue(pixels().none { it == card(ColorStyle.Calm, false) })
     }
 
+    /** The cards between the bars keep their place, their colours and their corners. */
+    @Test
+    fun translucentBarsChangeOnlyTheBars() {
+        val app = open("")
+        runBlocking { app.readLook() }
+        compose.settleUntil(STEPS, "the steps") { shows(card(ColorStyle.Calm, false)) }
+        compose.settle(STEPS)
+        val width = compose.onRoot().fetchSemanticsNode().size.width
+        val standard = pixels().toList().chunked(width)
+        val tabs = tabTop()
+        runBlocking {
+            app.preferences.setUseTranslucentBars(true)
+            app.readLook()
+        }
+        compose.settle(2)
+        val floating = pixels().toList().chunked(width)
+        val changed = standard.indices.filter { standard[it] != floating[it] }
+        val pageEnd = (minOf(tabs, tabTop()) - BAR_SHADOW).toInt()
+        assertTrue("the tab bar is as it was", changed.any { it >= pageEnd })
+        val between = changed.filter { it in TOP_BAR until pageEnd }
+        assertTrue("rows that changed between the bars: $between", between.isEmpty())
+        compose.settle(STEPS)
+        assertEquals("not at once", floating, pixels().toList().chunked(width))
+
+        // In the gutter there is only the page: a line under the bar would stand out.
+        val gutter = (TOP_BAR - 8..TOP_BAR + 8).map { Color(floating[it][4]) }
+        gutter.zipWithNext { above, below ->
+            val step = abs(above.luminance() - below.luminance())
+            assertTrue("a line under the top bar: $gutter", step < LINE_LUMINANCE)
+        }
+    }
+
+    /** Where the tabs begin, px from the top. */
+    private fun tabTop(): Float = compose.onAllNodes(TabLabelChecks.IS_TAB).fetchSemanticsNodes()
+        .minOf { it.boundsInRoot.top }
+
     /** The app's own state behind the root: read by itself, and new after each write. */
     @Test
     fun theLookFollowsTheStoredSettings() = runBlocking {
@@ -179,5 +218,14 @@ class ColorStyleAppTest {
 
         /** 100 x 100 dp of the card free of text. */
         const val CARD_PIXELS = 10_000
+
+        /** The height of the top bar, dp = px. */
+        const val TOP_BAR = 64
+
+        /** Over the tabs: the edge of either bar and the shadow of the floating one. */
+        const val BAR_SHADOW = 40f
+
+        /** Far less than a divider differs from the page. */
+        const val LINE_LUMINANCE = 0.03f
     }
 }
