@@ -444,8 +444,9 @@ object Format {
      * ICU's `DateIntervalFormat`: the fields both ends share are written once, in the locale's
      * order and with its range separator: [DateSkeleton.DAY_MONTH] gives `1–7 Dec` (en-GB),
      * `Dec 1 – 7` (en-US), `1–7 gru` (pl), `12月1日～7日` (ja) and `12月1日至7日` (zh), each day as
-     * [date] writes it ([icuDateRange]). Two dates joined in code would give `1 – 7 12月`. The caller picks a skeleton with the year when the
-     * year must show. On the JVM (ICU is a stub) [fallbackRange].
+     * [date] writes it ([icuDateRange]). Two dates joined in code would give `1 – 7 12月`. The
+     * caller picks a skeleton with the year when the year must show. On the JVM (ICU is a stub)
+     * [fallbackRange].
      */
     fun dateRange(
         start: LocalDate,
