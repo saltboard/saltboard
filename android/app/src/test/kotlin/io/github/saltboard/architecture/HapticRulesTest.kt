@@ -24,10 +24,9 @@ class HapticRulesTest {
             code(file).filter { path !in except && match.containsMatchIn(it) }.map { "$path: $it" }
         }.sorted().toList()
 
-    /** The trimmed lines of [file] without imports, comments and declarations of functions. */
+    /** The trimmed lines of [file] without imports and comments. */
     private fun code(file: File): List<String> = file.readLines().map { it.trim() }
         .filterNot { it.startsWith("import ") || it.startsWith("*") || it.startsWith("/") }
-        .filterNot { it.startsWith("fun ") }
 
     @Test
     fun pagesOpenThroughTheTapNavigator() = assertEquals(
@@ -45,7 +44,8 @@ class HapticRulesTest {
 
     @Test
     fun linksOutClick() {
-        val raw = root.resolve("feature").walkTopDown().filter { it.extension == "kt" }
+        // Browser.kt declares the links and falls back from one to the other.
+        val raw = root.walkTopDown().filter { it.extension == "kt" && it.name != "Browser.kt" }
             .flatMap { file ->
                 // The call is on the line of its linkOut or on the next one.
                 (listOf("") + code(file)).zipWithNext()
@@ -57,11 +57,11 @@ class HapticRulesTest {
     }
 
     private companion object {
-        val NAVIGATE = Regex("""\bnavigate\(""")
+        val NAVIGATE = Regex("""\bnavigate\b""")
         val FEEDBACK_TYPE = Regex("""\bHapticFeedbackType\b|\bperformHapticFeedback\b""")
         val LINK = Regex(
             """\b(?:openInBrowser|openInGarminConnect|openActivityInGarminConnect|""" +
-                """openGarminConnectApp|openEmail)\(""",
+                """openGarminConnectApp|openEmail)\b""",
         )
 
         /**

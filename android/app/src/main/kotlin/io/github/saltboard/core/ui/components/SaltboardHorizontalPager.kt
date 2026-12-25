@@ -78,10 +78,15 @@ fun SaltboardHorizontalPager(
         }.collect { (position, scrolling) -> haptics.onPosition(position, scrolling) }
     }
     val dragged by state.interactionSource.collectIsDraggedAsState()
+    // The page the user's own move led to last, null once the app has moved the pages itself.
+    var reached by remember(state) { mutableStateOf<Int?>(null) }
+    LaunchedEffect(state) { snapshotFlow { state.settledPage }.collect { reached = it } }
     LaunchedEffect(page) {
-        if (page == null || dragged) return@LaunchedEffect
-        // A page that a swipe has settled on is the user's move, not the app's.
-        if (page != state.settledPage) haptics.onProgrammaticMove()
+        // Pages dragged past their middle count as settled when the finger lifts: the screen then
+        // names that page while the fling still moves, and the fling must keep its way.
+        if (page == null || page == reached || dragged) return@LaunchedEffect
+        reached = null
+        haptics.onProgrammaticMove()
         state.springToPage(page, motion)
     }
     HorizontalPager(
