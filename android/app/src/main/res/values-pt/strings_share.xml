@@ -23,7 +23,7 @@
     <string name="share_map_none">Nenhum</string>
     <string name="share_map_offline">Não foi possível carregar o mapa (sem conexão?), então a rota aparece sem ele.</string>
     <string name="share_hide_ends">Ocultar início e fim</string>
-    <string name="share_hide_ends_hint">%1$s\u00A0m são cortados nas duas pontas</string>
+    <string name="share_hide_ends_hint">%1$s m são cortados nas duas pontas</string>
     <string name="share_show_place">Mostrar nome do local</string>
     <string name="share_show_place_hint">“%1$s” abaixo da data</string>
     <string name="share_privacy_note">A imagem é criada neste celular e só vai para onde você a enviar ou salvar. Ela mostra a data, não o horário de início, e não leva dados de localização ocultos, mas a rota pode mostrar onde você esteve, assim como o nome do local e o da atividade, se você os ativar. Toque em uma métrica na prévia para trocá-la.</string>

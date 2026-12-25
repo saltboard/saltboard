@@ -8,7 +8,7 @@
     <string name="share_action">Partilhar</string>
     <string name="share_title">Partilhar atividade</string>
     <string name="share_map_offline">Não foi possível carregar o mapa (sem ligação?), por isso a rota aparece sem ele.</string>
-    <string name="share_hide_ends_hint">%1$s\u00A0m são cortados nas duas extremidades</string>
+    <string name="share_hide_ends_hint">%1$s m são cortados nas duas extremidades</string>
     <string name="share_privacy_note">A imagem é criada neste telemóvel e só vai para onde a enviar ou guardar. Mostra a data, não a hora de início, e não leva dados de localização ocultos, mas a rota pode mostrar onde esteve, tal como o nome do local e o da atividade, se os ativar. Toque numa métrica na pré-visualização para a trocar.</string>
     <string name="share_save">Guardar imagem</string>
     <string name="share_share">Partilhar…</string>

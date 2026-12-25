@@ -21,7 +21,7 @@
     <string name="share_map_none">Geen</string>
     <string name="share_map_offline">De kaart kon niet worden geladen (offline?), dus de route staat er zonder kaart.</string>
     <string name="share_hide_ends">Start en finish verbergen</string>
-    <string name="share_hide_ends_hint">%1$s\u00A0m rond beide uiteinden wordt weggelaten</string>
+    <string name="share_hide_ends_hint">%1$s m rond beide uiteinden wordt weggelaten</string>
     <string name="share_show_place">Plaatsnaam tonen</string>
     <string name="share_show_place_hint">“%1$s” onder de datum</string>
     <string name="share_privacy_note">De afbeelding wordt op deze telefoon gemaakt en gaat alleen naar plekken waar jij die naartoe stuurt of opslaat. Op de afbeelding staat de datum, niet de starttijd, en er zitten geen verborgen locatiegegevens in, maar de route kan laten zien waar je was, net als de plaatsnaam en de naam van de activiteit als je die aanzet. Tik op een waarde in het voorbeeld om die te wisselen.</string>
