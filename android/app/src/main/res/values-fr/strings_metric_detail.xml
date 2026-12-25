@@ -117,7 +117,7 @@
     <string name="sleep_coach_info_bedtime">Garmin suggère une plage de coucher qui laisse la place à votre besoin de sommeil. Saltboard l’affiche telle que Garmin l’envoie ; ce n’est pas un avis médical.</string>
     <string name="sleep_coach_info_baseline">Votre référence est le besoin de sommeil habituel que Garmin calcule pour vous. Garmin augmente ou diminue le besoin de cette nuit selon le sommeil, les siestes, la VFC et l’entraînement récents.</string>
     <string name="sleep_coach_info_window">Fenêtre de sommeil optimale de Garmin : %1$s</string>
-    <string name="sleep_coach_info_midpoints">Milieu de votre dernier sommeil : %1$s · milieu de la fenêtre de Garmin : %2$s</string>
+    <string name="sleep_coach_info_midpoints">Milieu de votre dernier sommeil : %1$s · milieu de la fenêtre de Garmin : %2$s</string>
     <string name="sleep_coach_info_alignment">Garmin compare l’horaire de votre dernier sommeil à cette fenêtre, qu’il établit d’après votre sommeil habituel.</string>
     <string name="metric_sleep_lines_desc">%1$s Ligne en tirets à %2$s.</string>
     <string name="metric_sleep_lines_need_desc">%1$s Ligne en tirets à %2$s. Ligne pointillée : besoin de sommeil Garmin, %3$s.</string>
