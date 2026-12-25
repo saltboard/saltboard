@@ -56,11 +56,9 @@ internal fun ShareOptionsList(
             SessionsBand(state.sessions, parts = content.parts.size, actions = sessionActions)
         }
         SessionsSection(state.sessions, sessionActions)
-        ConnectedChoice(
-            labels = formatLabels,
-            selected = ShareFormat.entries.indexOf(options.format),
-            onSelect = { i -> onOptions { it.copy(format = ShareFormat.entries[i]) } },
-        )
+        FormatChoice(formatLabels, options.format) { format ->
+            onOptions { it.copy(format = format) }
+        }
         SectionLabel(stringResource(R.string.share_style))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs)) {
             ShareStyle.entries.forEach { s ->
@@ -98,17 +96,7 @@ internal fun ShareOptionsList(
         }
         if (content.hasTrack) {
             SectionLabel(stringResource(R.string.share_map))
-            ConnectedChoice(
-                labels = listOf(
-                    stringResource(R.string.share_map_map),
-                    stringResource(R.string.share_map_route),
-                    stringResource(R.string.share_map_none),
-                ),
-                selected = ShareMapMode.entries.indexOf(options.mapMode),
-                onSelect = { i ->
-                    onOptions { it.copy(mapMode = ShareMapMode.entries[i]) }
-                },
-            )
+            MapChoice(options.mapMode) { mode -> onOptions { it.copy(mapMode = mode) } }
             if (mapFailed && options.mapMode == ShareMapMode.Map) {
                 Text(
                     stringResource(R.string.share_map_offline),

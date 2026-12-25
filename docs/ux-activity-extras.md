@@ -312,7 +312,8 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
    - **Privacy** `Switch` rows: "Hide start and end" (**on** by default, with the subtitle "200 m around both ends are cut off") and
      "Show activity name" and "Show place name" (both off by default).
    - **Metrics:** tap a metric on the preview to swap it from a short list of the ones this activity has.
-   - Pinned bottom bar: `OutlinedButton` "Save image" + `Button` "Share…" (`ButtonDefaults.shapes()`).
+   - Pinned bottom bar: `OutlinedButton` "Save image" + `Button` "Share…" (`ButtonDefaults.shapes()`), one
+     under the other where a long word at a large font does not fit its button.
 3. "Share…" renders the PNG and opens the **Android share sheet** (`Intent.createChooser`). The app hands over a file, nothing else
    (`share-flow.png`, right).
 4. Each choice (format, style, map mode, switches) is remembered per sport type for next time.
