@@ -57,6 +57,7 @@ import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.titleRes
+import io.github.saltboard.core.ui.unitGap
 import io.github.saltboard.core.ui.unitOf
 import io.github.saltboard.core.ui.usualBandLegend
 import java.time.LocalDate
@@ -84,7 +85,7 @@ internal fun HistoryCard(
     val labels = pointLabels(points, state.range)
     val highlight = MetricDetailMath.indexOf(points, state.date)
     fun valueText(v: Double?) =
-        v?.let { Bidi.inSentence("${formatValue(metric, it)} $unit".trim()) } ?: "–"
+        v?.let { Bidi.inSentence((formatValue(metric, it) + unitGap(unit) + unit).trim()) } ?: "–"
     val tooltip: (
         Int,
     ) -> String = { i -> "${pointTitle(points[i])} · ${valueText(points[i].value)}" }

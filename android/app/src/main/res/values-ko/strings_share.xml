@@ -21,7 +21,7 @@
     <string name="share_map_none">없음</string>
     <string name="share_map_offline">지도를 불러오지 못해(오프라인일 수 있음) 경로만 표시돼요.</string>
     <string name="share_hide_ends">시작과 끝 숨기기</string>
-    <string name="share_hide_ends_hint">시작과 끝 지점 주변 %1$s m 구간을 잘라내요</string>
+    <string name="share_hide_ends_hint">시작과 끝 지점 주변 %1$s\u00A0m 구간을 잘라내요</string>
     <string name="share_show_place">장소 이름 표시</string>
     <string name="share_show_place_hint">날짜 아래에 “%1$s” 표시</string>
     <string name="share_privacy_note">이미지는 이 휴대전화에서 만들어지고, 직접 보내거나 저장하는 곳으로만 가요. 날짜는 표시되지만 시작 시각은 표시되지 않고 숨은 위치 데이터도 없어요. 하지만 경로를 보면 어디에 있었는지 알 수 있고, 장소 이름과 활동 이름도 켜면 마찬가지예요. 미리보기에서 지표를 탭하면 바꿀 수 있어요.</string>

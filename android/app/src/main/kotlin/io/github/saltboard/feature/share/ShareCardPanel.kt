@@ -44,6 +44,7 @@ import io.github.saltboard.core.ui.session.labelWith
 import io.github.saltboard.core.ui.session.metricUnit
 import io.github.saltboard.core.ui.session.sessionTitle
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.core.ui.unitGap
 
 /** The sizes (px) of the text panel: the post, the story, and the story with room to spare. */
 internal enum class SharePanelSize(val heroPx: Int, val gapPx: Int, val verticalPaddingPx: Int) {
@@ -88,7 +89,7 @@ internal fun TextPanel(
                     maxLines = 1,
                 )
                 Text(
-                    " " + metricUnit(hero),
+                    metricUnit(hero).let { unitGap(it) + it },
                     style = TextStyle(fontSize = 48.sp, color = p.ink),
                     modifier = Modifier.alignByBaseline(),
                     maxLines = 1,
@@ -145,7 +146,7 @@ internal fun TextPanel(
                         val unit = metricUnit(metric)
                         if (unit.isNotEmpty()) {
                             Text(
-                                " $unit",
+                                unitGap(unit) + unit,
                                 style = TextStyle(fontSize = 26.sp, color = p.inkSecondary),
                                 modifier = Modifier.alignByBaseline(),
                                 maxLines = 1,

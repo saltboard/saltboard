@@ -22,7 +22,7 @@
     <string name="share_map_none">無</string>
     <string name="share_map_offline">無法載入地圖（是否離線？），因此只顯示路線。</string>
     <string name="share_hide_ends">隱藏起點和終點</string>
-    <string name="share_hide_ends_hint">兩端各截去 %1$s 公尺</string>
+    <string name="share_hide_ends_hint">兩端各截去 %1$s\u00A0公尺</string>
     <string name="share_show_place">顯示地名</string>
     <string name="share_show_place_hint">日期下方顯示“%1$s”</string>
     <string name="share_privacy_note">圖片在這部手機上生成，只會傳送或儲存到你選擇的地方。圖片顯示日期而非開始時間，不含隱藏的位置資料，但路線可能會顯示你去過哪裡；如果開啟地名或活動名稱，它們也可能會。輕觸預覽中的指標即可更換。</string>

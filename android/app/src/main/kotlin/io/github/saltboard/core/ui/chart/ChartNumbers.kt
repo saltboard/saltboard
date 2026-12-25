@@ -5,6 +5,7 @@ package io.github.saltboard.core.ui.chart
 
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.unitGap
 import java.text.NumberFormat
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -94,7 +95,7 @@ private fun cleanDouble(v: Double): Double = (v * 1e6).roundToLong() / 1e6
 
 /** [value] with its [unit] as a chart's marker writes it, beside the label of its place. */
 internal fun withUnit(value: String, unit: String): String =
-    if (unit.isEmpty()) value else Bidi.inSentence("$value $unit")
+    if (unit.isEmpty()) value else Bidi.inSentence(value + unitGap(unit) + unit)
 
 /**
  * Three to five whole axis values covering [min]..[max] in steps a reader counts in ([ROUND_STEPS])

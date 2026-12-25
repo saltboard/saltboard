@@ -61,7 +61,6 @@ import io.github.saltboard.core.ui.haptics.perform
 import io.github.saltboard.core.ui.map.LocalMapEngine
 import io.github.saltboard.core.ui.map.MapEngine
 import io.github.saltboard.core.ui.session.SessionMetricKind
-import io.github.saltboard.core.ui.session.metricUnit
 import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.di.saltboardViewModel
@@ -396,7 +395,7 @@ internal fun shareSummary(content: ShareContent, showName: Boolean): String {
     val date = content.date?.format(
         DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(Format.locale()),
     )
-    val hero = content.hero?.let { "${it.number} ${metricUnit(it)}".trim() }
+    val hero = content.hero?.let { valueText(it) }
     val duration = content.metrics.firstOrNull { it.kind == SessionMetricKind.Duration }?.number
         ?.takeIf { content.hero?.kind != SessionMetricKind.Duration }
     return spokenParts(shareTitle(content, showName), hero, duration, date)

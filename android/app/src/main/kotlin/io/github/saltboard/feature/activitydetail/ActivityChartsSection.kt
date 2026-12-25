@@ -60,6 +60,7 @@ import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.unbroken
+import io.github.saltboard.core.ui.unitGap
 import io.github.saltboard.core.ui.withSentence
 import io.github.saltboard.data.model.HrZoneSource
 import kotlin.math.ceil
@@ -321,7 +322,8 @@ private fun hourLabels(minutes: Double, unit: String): List<ChartLabel> {
     val count = (hours / step).toInt()
     return (0..count).map {
         val number = chartAxisNumber((it * step).toDouble())
-        ChartLabel(it * step * MINUTES_PER_HOUR, if (it == count) "$number $unit" else number)
+        val end = if (it == count) unitGap(unit) + unit else ""
+        ChartLabel(it * step * MINUTES_PER_HOUR, number + end)
     }
 }
 
@@ -340,7 +342,8 @@ internal fun xAxisLabels(xMax: Double, unit: String): List<ChartLabel> {
     val ticks = niceTicks(0.0, xMax, count = 4, includeZero = true).filter { it <= xMax + 1e-9 }
     return ticks.mapIndexed { i, v ->
         val number = chartAxisNumber(v)
-        ChartLabel(v, if (i == ticks.lastIndex && i > 0) "$number $unit" else number)
+        val end = if (i == ticks.lastIndex && i > 0) unitGap(unit) + unit else ""
+        ChartLabel(v, number + end)
     }
 }
 

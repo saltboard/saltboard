@@ -20,7 +20,7 @@
     <string name="share_map_none">None</string>
     <string name="share_map_offline">The map couldn\'t be loaded (offline?), so the route is shown without it.</string>
     <string name="share_hide_ends">Hide start and end</string>
-    <string name="share_hide_ends_hint">%1$s m around both ends are cut off</string>
+    <string name="share_hide_ends_hint">%1$s\u00A0m around both ends are cut off</string>
     <string name="share_show_place">Show place name</string>
     <!-- %1$s = the place, e.g. "Dubai" -->
     <string name="share_show_place_hint">“%1$s” under the date</string>

@@ -45,6 +45,7 @@ import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.titleRes
 import io.github.saltboard.core.ui.topic
 import io.github.saltboard.core.ui.unbroken
+import io.github.saltboard.core.ui.unitGap
 import kotlin.math.abs
 
 /*
@@ -120,8 +121,10 @@ fun MetricListRow(
 fun rowValue(metric: DetailMetric, value: Double): String = when {
     metric == DetailMetric.Sleep -> unbroken(Format.duration(value))
 
-    metric == DetailMetric.Intensity ->
-        unbroken("${Format.integer(value)} ${stringResource(R.string.unit_min)}")
+    metric == DetailMetric.Intensity -> {
+        val unit = stringResource(R.string.unit_min)
+        unbroken(Format.integer(value) + unitGap(unit) + unit)
+    }
 
     metric == DetailMetric.Distance ->
         unbroken("${Format.decimal(value)} ${LocalUnitSystem.current.distanceUnit.symbol}")

@@ -21,7 +21,7 @@
     <string name="share_map_none">Nessuna</string>
     <string name="share_map_offline">La mappa non è stata caricata (sei offline?), quindi il percorso è mostrato senza mappa.</string>
     <string name="share_hide_ends">Nascondi partenza e arrivo</string>
-    <string name="share_hide_ends_hint">%1$s m intorno ai due estremi vengono tagliati</string>
+    <string name="share_hide_ends_hint">%1$s\u00A0m intorno ai due estremi vengono tagliati</string>
     <string name="share_show_place">Mostra il nome del luogo</string>
     <string name="share_show_place_hint">“%1$s” sotto la data</string>
     <string name="share_privacy_note">L’immagine viene creata su questo telefono e va solo dove la invii o la salvi. Mostra la data, non l’ora di inizio, e non contiene dati di posizione nascosti, ma il percorso può rivelare dove eri, e così il nome del luogo e quello dell’attività, se li attivi. Tocca un valore nell’anteprima per cambiarlo.</string>

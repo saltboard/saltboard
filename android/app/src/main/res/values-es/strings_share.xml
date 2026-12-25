@@ -21,7 +21,7 @@
     <string name="share_map_none">Ninguno</string>
     <string name="share_map_offline">No se pudo cargar el mapa (¿sin conexión?), así que la ruta se muestra sin él.</string>
     <string name="share_hide_ends">Ocultar inicio y final</string>
-    <string name="share_hide_ends_hint">Se recortan %1$s m en ambos extremos</string>
+    <string name="share_hide_ends_hint">Se recortan %1$s\u00A0m en ambos extremos</string>
     <string name="share_show_place">Mostrar el lugar</string>
     <string name="share_show_place_hint">«%1$s» debajo de la fecha</string>
     <string name="share_privacy_note">La imagen se crea en este teléfono y solo va adonde tú la envíes o la guardes. Muestra la fecha, no la hora de inicio, y no lleva datos de ubicación ocultos, pero la ruta puede mostrar dónde estuviste, igual que el nombre del lugar y el de la actividad si los activas. Toca un dato en la vista previa para cambiarlo.</string>

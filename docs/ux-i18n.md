@@ -299,7 +299,8 @@ needs. Only names keep their digit (`VO2max`, `SpO2`).
 - Korean particles depend on the last sound of the word before them (`3이`, `2가`; `7킬로미터를`, `5분을`), so none with
   two forms (은/는, 이/가, 을/를, 과/와, 으로/로, 이에요/예요) stands behind a placeholder: the string takes a particle with
   one form (에, 의, 보다, 부터, 까지), a noun in between (`%1$s 값이 없는 이유`), a colon or brackets (`StringResourcesTest`).
-  A counter follows its number without a space: `28일`, `활동 5개`, `9,000걸음`.
+  A counter follows its number without a space: `28일`, `활동 5개`, `9,000걸음`; so does a unit that is a
+  counter (`100분`, `38세`; `unitGap`).
 - Agreement with a time or a duration: Spanish and Portuguese say `a las 2:10` but `a la 1:10`, so no article stands
   before a placeholder for a time; the string uses a colon or brackets (`medición: %1$s`, `Máx. %1$s (%2$s)`;
   `StringResourcesTest`). In Italian the article depends on every number (`alle 2:10`, `all’1:10`; `il 7`, `l’8 dicembre`; `i 12`, `gli 11 mesi`),

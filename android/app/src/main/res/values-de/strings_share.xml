@@ -21,7 +21,7 @@
     <string name="share_map_none">Keine</string>
     <string name="share_map_offline">Die Karte konnte nicht geladen werden (offline?), daher wird die Route ohne sie gezeigt.</string>
     <string name="share_hide_ends">Start und Ziel ausblenden</string>
-    <string name="share_hide_ends_hint">%1$s m an beiden Enden werden abgeschnitten</string>
+    <string name="share_hide_ends_hint">%1$s\u00A0m an beiden Enden werden abgeschnitten</string>
     <string name="share_show_place">Ortsnamen zeigen</string>
     <string name="share_show_place_hint">„%1$s“ unter dem Datum</string>
     <string name="share_privacy_note">Das Bild entsteht auf diesem Telefon und geht nur dorthin, wohin du es sendest oder wo du es speicherst. Es zeigt das Datum, nicht die Startzeit, und enthält keine versteckten Standortdaten, aber die Route kann zeigen, wo du warst, ebenso der Ortsname und der Name der Aktivität, wenn du sie einschaltest. Tippe auf einen Wert in der Vorschau, um ihn zu tauschen.</string>
