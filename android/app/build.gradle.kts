@@ -17,22 +17,17 @@ plugins {
 // "….canary.<run>", "….dev.pr<N>.<k>"; docs/glossary.md). Without it (local builds, CI test builds) it is
 // version.txt at the repository root (maintained by release-please) plus a "dev.local" identifier, so a
 // build that is not a published APK never looks like a release and shows the DEV badge (BuildChannel.kt). The QA
-// screenshots (-PqaScreenshots) make no APK and show what a public build shows, so they have version.txt as it is.
+// screenshots job makes no APK and shows what a public build shows, so it sets version.txt itself (qa-render.yml).
 // versionCode: VERSION_CODE (the number of commits, so builds of later commits always install over earlier
 // ones). The jobs that build an APK to install set these variables and GIT_SHA, the commit (signed-apk/action.yml,
 // dev-build.yml). In every other build they stay unset and the version code is 1, the commit "local": a value
 // that differs from run to run, such as GITHUB_SHA, would change BuildConfig and with it the key of everything
 // compiled against it, so the build cache would never have a match.
-val qaScreenshots = project.hasProperty("qaScreenshots")
 val versionFile = rootProject.file("../version.txt")
 val appVersionName: String =
     providers.environmentVariable("VERSION_NAME").orNull?.takeIf { it.isNotBlank() }
         ?: (versionFile.takeIf { it.exists() }?.readText()?.trim() ?: "0.0.0").let { base ->
-            when {
-                qaScreenshots -> base
-                '-' in base -> "$base.dev.local"
-                else -> "$base-dev.local"
-            }
+            if ('-' in base) "$base.dev.local" else "$base-dev.local"
         }
 val appVersionCode: Int =
     providers.environmentVariable("VERSION_CODE").orNull?.toIntOrNull() ?: 1
@@ -317,7 +312,7 @@ val robolectricAndroidAll: List<Configuration> =
         33 to libs.android.all.instrumented.sdk33,
         35 to libs.android.all.instrumented.sdk35,
     ).filterKeys {
-        it == qaScreenshotsSdk || !qaScreenshots
+        it == qaScreenshotsSdk || !project.hasProperty("qaScreenshots")
     }.map { (sdk, jar) ->
         configurations.create("robolectricAndroidAll$sdk") { isTransitive = false }.also {
             dependencies.add(it.name, jar)
@@ -361,9 +356,9 @@ kover {
 // data only with -PqaScreenshots, from the "QA screenshots" workflow; their choices come from the
 // QA_SCREENSHOT_* environment variables (the workflow inputs) and are passed on as system properties.
 val rtlPreviews = project.hasProperty("rtlPreviews")
-// Screenshots show exactly what a public build shows: the channel badge of version.txt (appVersionName) and "Data
-// from Garmin" without a watch model (docs/adr/0003-fit-product-names-at-build-time.md), so they never combine with
-// fitProductNames.
+val qaScreenshots = project.hasProperty("qaScreenshots")
+// Screenshots show exactly what a public build shows: "Data from Garmin" without a watch model
+// (docs/adr/0003-fit-product-names-at-build-time.md), so they never combine with fitProductNames.
 check(!qaScreenshots || providers.gradleProperty("fitProductNames").orNull?.toBoolean() != true) {
     "-PqaScreenshots never runs with -PfitProductNames=true (ADR 0003): screenshots are public"
 }

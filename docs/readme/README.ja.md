@@ -48,7 +48,7 @@ Saltboard は、**あなた自身の** Garmin Connect のデータを、より�
 | チャンネル | 内容 | ダウンロード | リリースページ |
 |---|---|---|---|
 | **安定版** | 最新のリリース（1.0.0 までは 0.x のベータ版）。まずはこちらをどうぞ。 | [Saltboard.apk](https://github.com/saltboard/saltboard/releases/latest/download/Saltboard.apk) | [最新のリリース](https://github.com/saltboard/saltboard/releases/latest) |
-| **ナイトリー** | 変更があった日に、夜に一度ビルドされます。正しく動かないことがあります。 | [Saltboard-nightly.apk](https://github.com/saltboard/saltboard/releases/download/nightly-latest/Saltboard-nightly.apk) | [最新のナイトリー](https://github.com/saltboard/saltboard/releases/tag/nightly-latest) |
+| **ナイトリー** | 変更があった日は、夜に一度ビルドされます。正しく動かないことがあります。 | [Saltboard-nightly.apk](https://github.com/saltboard/saltboard/releases/download/nightly-latest/Saltboard-nightly.apk) | [最新のナイトリー](https://github.com/saltboard/saltboard/releases/tag/nightly-latest) |
 | **カナリア** | 変更のたびにビルドされます。不具合が最も起こりやすい版です。 | [Saltboard-canary.apk](https://github.com/saltboard/saltboard/releases/download/canary/Saltboard-canary.apk) | [カナリア](https://github.com/saltboard/saltboard/releases/tag/canary) |
 
 - **動作環境**：64 ビット ARM プロセッサを搭載した、Android 12 以降のスマートフォン。Saltboard は Google Play では公開していません。
@@ -78,7 +78,7 @@ Garmin の Personal API の利用規約とよくある質問に基づくルー�
 
 ## プライバシー
 
-キーとデータはあなたのスマートフォンにのみ保存されます。Saltboard のサーバーや分析はなく、データが共有、販売されたり、AI モデルの学習に使われたりすることはありません。アプリが通信するのは、Garmin（あなたのデータ）、OpenFreeMap（地図）、GitHub（一日一回、必須アップデートの有無の確認）だけです。Garmin のプロフィール写真をオンにすると、写真は Garmin が指定するサーバーから読み込まれます。詳しくは[プライバシーポリシー](../../PRIVACY.md)（英語）をご覧ください。
+キーとデータはあなたのスマートフォンにのみ保存されます。Saltboard のサーバーや分析はなく、データが共有、販売されたり、AI モデルの学習に使われたりすることはありません。アプリが通信するのは、Garmin（あなたのデータ）、OpenFreeMap（地図）、GitHub（多くても一日一回、必須アップデートの有無と、アップデートの確認をオンにした場合は新しいバージョンの有無の確認）だけです。Garmin のプロフィール写真をオンにすると、写真は Garmin が指定するサーバーから読み込まれます。詳しくは[プライバシーポリシー](../../PRIVACY.md)（英語）をご覧ください。
 
 ## AI を使った開発
 
@@ -87,6 +87,10 @@ Saltboard は AI を使って開発されています。文章もすべて AI �
 - **言葉の誤り**：アプリ（「**設定 → 言語 → 翻訳の誤りを報告**」）または[翻訳の誤り](https://github.com/saltboard/saltboard/issues/new?template=translation_mistake.yml)のフォームで報告してください。
 - **そのほかにおかしいと思ったこと**：[不具合の報告](https://github.com/saltboard/saltboard/issues/new?template=bug_report.yml)のフォームをお使いください。キーや健康データは絶対に添付しないでください。
 
+## 医学的なアドバイスではありません
+
+Saltboard は Garmin デバイスからの傾向を表示するもので、医学的なアドバイスではありません。日々の健康づくりの参考にするためのアプリであり、医療機器ではなく、病気の診断、治療、予防を目的としていません。体調が優れないときは医師に相談してください。
+
 ---
 
-Saltboard が医学的な助言を行わないことの説明など、そのほかの内容はすべて[英語版の README](../../README.md) にあります。
+そのほかの内容はすべて[英語版の README](../../README.md) にあります。

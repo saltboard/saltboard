@@ -9,7 +9,7 @@ Saltboard es una app para Android gratuita y de código abierto que muestra **tu
 ## Por qué Saltboard
 
 - **Tus datos de un vistazo**: **Hoy** muestra tu día (pasos, sueño, frecuencia cardiaca, VFC, Body Battery, estrés); **Tendencias**, una semana o un mes; **Actividades**, tus deportes con mapas, gráficos y vueltas; y **Yo**, cómo te va a lo largo de los meses y los años, por ejemplo el VO2 máx. y la frecuencia cardiaca en reposo comparados con tus valores habituales.
-- **Privada por diseño**: sin cuenta, sin servidor de Saltboard, sin analíticas, sin anuncios. Tus datos se quedan en tu teléfono.
+- **Privacidad desde el diseño**: sin cuenta, sin servidor de Saltboard, sin analíticas, sin anuncios. Tus datos se quedan en tu teléfono.
 - **Tu propia clave**: Saltboard lee tus datos directamente de la [Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api) oficial de Garmin con una clave que solo tienes tú.
 - **Un complemento de Garmin Connect**: solo lee y nunca escribe en tu cuenta de Garmin.
 - **Trece idiomas**: alemán, árabe, chino (simplificado y tradicional), español, francés, indonesio, inglés, japonés, polaco, portugués (Brasil y Portugal) y ruso.
@@ -78,7 +78,7 @@ Sigues necesitando la app **Garmin Connect**. Es la que sincroniza tu reloj y do
 
 ## Privacidad
 
-Tu clave y tus datos se quedan en tu teléfono. No hay servidor de Saltboard ni analíticas, y tus datos nunca se comparten, se venden ni se usan para entrenar modelos de IA. La app solo se conecta con Garmin (tus datos), OpenFreeMap (mapas) y GitHub (una vez al día, para saber si hay una actualización obligatoria). Si activas tu foto de perfil de Garmin, se carga desde el servidor que indica Garmin. Los detalles están en la [política de privacidad](../../PRIVACY.md) (en inglés).
+Tu clave y tus datos se quedan en tu teléfono. No hay servidor de Saltboard ni analíticas, y tus datos nunca se comparten, se venden ni se usan para entrenar modelos de IA. La app solo se conecta con Garmin (tus datos), OpenFreeMap (mapas) y GitHub (como máximo una vez al día: para saber si hay una actualización obligatoria y, si activas la comprobación de actualizaciones, si hay una versión más reciente). Si activas tu foto de perfil de Garmin, se carga desde el servidor que indica Garmin. Los detalles están en la [política de privacidad](../../PRIVACY.md) (en inglés).
 
 ## Creado con IA
 
@@ -87,6 +87,10 @@ Saltboard se crea con IA. Todos los textos también son obra de la IA: el inglé
 - **Una palabra incorrecta**: avisa desde la app (**Ajustes → Idioma → Informar de un error de traducción**) o con el formulario de [errores de traducción](https://github.com/saltboard/saltboard/issues/new?template=translation_mistake.yml).
 - **Cualquier otra cosa que parezca estar mal**: usa el formulario de [informe de errores](https://github.com/saltboard/saltboard/issues/new?template=bug_report.yml). No adjuntes nunca tu clave ni tus datos de salud.
 
+## No es consejo médico
+
+Saltboard muestra tendencias de tu dispositivo Garmin, no consejo médico. Está pensada para el bienestar general, no es un dispositivo médico y no sirve para diagnosticar, tratar ni prevenir ninguna enfermedad. Si no te encuentras bien, consulta a un médico.
+
 ---
 
-Todo lo demás, incluido el aviso de que Saltboard no ofrece consejo médico, está en el [README en inglés](../../README.md).
+Todo lo demás está en el [README en inglés](../../README.md).

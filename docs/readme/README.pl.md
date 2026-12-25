@@ -48,7 +48,7 @@ Dane są zmyślone i nie należą do żadnej prawdziwej osoby. Zrzuty pokazują 
 | Kanał | Co to jest | Pobierz | Strona wydania |
 |---|---|---|---|
 | **Stabilny** | Najnowsze wydanie (do wersji 1.0.0 jest to beta 0.x). Zacznij od niego. | [Saltboard.apk](https://github.com/saltboard/saltboard/releases/latest/download/Saltboard.apk) | [najnowsze wydanie](https://github.com/saltboard/saltboard/releases/latest) |
-| **Nocny** | Budowany raz w nocy, gdy coś się zmieniło. Może nie działać poprawnie. | [Saltboard-nightly.apk](https://github.com/saltboard/saltboard/releases/download/nightly-latest/Saltboard-nightly.apk) | [najnowsza wersja nocna](https://github.com/saltboard/saltboard/releases/tag/nightly-latest) |
+| **Nightly** | Budowany raz w nocy, gdy coś się zmieniło. Może nie działać poprawnie. | [Saltboard-nightly.apk](https://github.com/saltboard/saltboard/releases/download/nightly-latest/Saltboard-nightly.apk) | [najnowsza wersja nocna](https://github.com/saltboard/saltboard/releases/tag/nightly-latest) |
 | **Canary** | Budowany po każdej zmianie. Tu o błędy najłatwiej. | [Saltboard-canary.apk](https://github.com/saltboard/saltboard/releases/download/canary/Saltboard-canary.apk) | [canary](https://github.com/saltboard/saltboard/releases/tag/canary) |
 
 - **Wymagania**: telefon z 64-bitowym procesorem ARM i Androidem 12 lub nowszym. Aplikacji Saltboard nie ma w Google Play.
@@ -78,7 +78,7 @@ Nadal potrzebujesz aplikacji **Garmin Connect**. To ona synchronizuje zegarek i 
 
 ## Prywatność
 
-Klucz i dane zostają na Twoim telefonie. Nie ma serwera Saltboard ani analityki, a Twoje dane nigdy nie są udostępniane, sprzedawane ani używane do trenowania modeli AI. Aplikacja łączy się tylko z Garminem (Twoje dane), OpenFreeMap (mapy) i GitHubem (raz dziennie sprawdza, czy wymagana jest aktualizacja). Jeśli włączysz swoje zdjęcie profilowe z Garmina, jest ono pobierane z serwera, który wskazuje Garmin. Szczegóły są w [polityce prywatności](../../PRIVACY.md) (po angielsku).
+Klucz i dane zostają na Twoim telefonie. Nie ma serwera Saltboard ani analityki, a Twoje dane nigdy nie są udostępniane, sprzedawane ani używane do trenowania modeli AI. Aplikacja łączy się tylko z Garminem (Twoje dane), OpenFreeMap (mapy) i GitHubem (najwyżej raz dziennie: czy wymagana jest aktualizacja, a jeśli włączysz sprawdzanie aktualizacji, to także czy jest nowsza wersja). Jeśli włączysz swoje zdjęcie profilowe z Garmina, jest ono pobierane z serwera, który wskazuje Garmin. Szczegóły są w [polityce prywatności](../../PRIVACY.md) (po angielsku).
 
 ## Stworzone z pomocą AI
 
@@ -87,6 +87,10 @@ Saltboard powstaje z pomocą AI. Wszystkie teksty też tworzy AI: angielskie są
 - **Błędne słowo**: zgłoś je w aplikacji (**Ustawienia → Język → Zgłoś błąd w tłumaczeniu**) albo przez formularz [błędu w tłumaczeniu](https://github.com/saltboard/saltboard/issues/new?template=translation_mistake.yml).
 - **Coś innego wygląda źle**: użyj formularza [zgłoszenia błędu](https://github.com/saltboard/saltboard/issues/new?template=bug_report.yml). Nigdy nie dołączaj swojego klucza ani danych o zdrowiu.
 
+## To nie są porady medyczne
+
+Saltboard pokazuje trendy z urządzenia Garmin, nie porady medyczne. Pomaga dbać o ogólne samopoczucie, nie jest wyrobem medycznym i nie służy do diagnozowania, leczenia ani zapobiegania chorobom. Jeśli źle się czujesz, porozmawiaj z lekarzem.
+
 ---
 
-Wszystko inne, w tym informacja, że Saltboard nie udziela porad medycznych, jest w [angielskim README](../../README.md).
+Wszystko inne jest w [angielskim README](../../README.md).

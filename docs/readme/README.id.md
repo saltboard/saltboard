@@ -67,7 +67,7 @@ Aturan ini berasal dari ketentuan dan tanya jawab Personal API Garmin:
 
 - **Hanya untuk Anda**: setiap pengguna memerlukan kuncinya sendiri, untuk akses pribadi dan nonkomersial ke datanya sendiri. Saltboard tidak pernah menyertakan kunci.
 - **Jangan pernah membagikannya**: jangan kepada teman, jangan di laporan masalah, jangan di tangkapan layar.
-- **Kunci bisa kedaluwarsa**: setelah jangka waktu yang Anda pilih saat membuatnya (30 hari hingga satu tahun). Buat kunci baru, lalu gunakan **Setelan → Ganti kunci**. Jangka waktu yang lebih pendek membatasi kerugian jika suatu saat ponsel Anda disusupi.
+- **Kunci akan kedaluwarsa**: setelah jangka waktu yang Anda pilih saat membuatnya (30 hari hingga satu tahun). Buat kunci baru, lalu gunakan **Setelan → Ganti kunci**. Jangka waktu yang lebih pendek membatasi kerugian jika suatu saat ponsel Anda disusupi.
 - **Akses bisa dibatasi**: Garmin dapat membatasi atau menangguhkan akses. Karena itu, Saltboard menyimpan data di ponsel dan tidak pernah memuat ulang hari yang sudah berakhir.
 
 ## Pendamping Garmin Connect, bukan pengganti
@@ -78,7 +78,7 @@ Anda tetap memerlukan aplikasi **Garmin Connect**. Aplikasi itulah yang menyinkr
 
 ## Privasi
 
-Kunci dan data Anda tetap berada di ponsel Anda. Tidak ada server Saltboard dan tidak ada pelacakan penggunaan, dan data Anda tidak pernah dibagikan, dijual, atau digunakan untuk melatih model AI. Aplikasi ini hanya terhubung ke Garmin (data Anda), OpenFreeMap (peta), dan GitHub (sekali sehari, untuk mengetahui apakah pembaruan diwajibkan). Jika Anda mengaktifkan foto profil Garmin, foto itu dimuat dari server yang ditentukan Garmin. Rinciannya ada di [kebijakan privasi](../../PRIVACY.md) (dalam bahasa Inggris).
+Kunci dan data Anda tetap berada di ponsel Anda. Tidak ada server Saltboard dan tidak ada pelacakan penggunaan, dan data Anda tidak pernah dibagikan, dijual, atau digunakan untuk melatih model AI. Aplikasi ini hanya terhubung ke Garmin (data Anda), OpenFreeMap (peta), dan GitHub (paling banyak sekali sehari: untuk mengetahui apakah pembaruan diwajibkan dan, jika Anda mengaktifkan pemeriksaan pembaruan, apakah ada versi yang lebih baru). Jika Anda mengaktifkan foto profil Garmin, foto itu dimuat dari server yang ditentukan Garmin. Rinciannya ada di [kebijakan privasi](../../PRIVACY.md) (dalam bahasa Inggris).
 
 ## Dibuat dengan AI
 
@@ -87,6 +87,10 @@ Saltboard dibuat dengan AI. Semua teksnya juga dibuat oleh AI: teks bahasa Inggr
 - **Kata yang salah**: laporkan di aplikasi (**Setelan → Bahasa → Laporkan kesalahan terjemahan**) atau lewat formulir [kesalahan terjemahan](https://github.com/saltboard/saltboard/issues/new?template=translation_mistake.yml).
 - **Hal lain yang tampak salah**: gunakan formulir [laporan bug](https://github.com/saltboard/saltboard/issues/new?template=bug_report.yml). Jangan pernah melampirkan kunci atau data kesehatan Anda.
 
+## Bukan saran medis
+
+Saltboard menampilkan tren dari perangkat Garmin Anda, bukan saran medis. Aplikasi ini ditujukan untuk kebugaran umum, bukan alat kesehatan, dan tidak dimaksudkan untuk mendiagnosis, mengobati, atau mencegah penyakit apa pun. Jika Anda merasa tidak sehat, konsultasikan dengan dokter.
+
 ---
 
-Hal lainnya, termasuk keterangan bahwa Saltboard tidak memberikan saran medis, ada di [README berbahasa Inggris](../../README.md).
+Hal lainnya ada di [README berbahasa Inggris](../../README.md).

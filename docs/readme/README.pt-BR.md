@@ -27,7 +27,7 @@ Os dados são inventados e não pertencem a nenhuma pessoa real. As capturas mos
 <picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/trends-dark.webp"><img alt="Tendências, um mês: a média de passos por dia e um calendário que marca os dias em que a meta foi atingida" src="../screenshots/trends-light.webp"></picture>
 </td>
 <td align="center" valign="top" width="33%"><b>Atividades</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activities-dark.webp"><img alt="Atividades: uma lista com uma corrida, um pedal, uma natação e outros esportes, cada um com a sua cor" src="../screenshots/activities-light.webp"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activities-dark.webp"><img alt="Atividades: uma lista com uma corrida, um pedal, um treino de natação e outros esportes, cada um com a sua cor" src="../screenshots/activities-light.webp"></picture>
 </td>
 </tr>
 <tr>
@@ -78,7 +78,7 @@ Você ainda precisa do app **Garmin Connect**. É ele que sincroniza o relógio,
 
 ## Privacidade
 
-Sua chave e seus dados ficam no seu celular. Não há servidor do Saltboard nem rastreamento de uso, e seus dados nunca são compartilhados, vendidos nem usados para treinar modelos de IA. O app só se conecta à Garmin (seus dados), ao OpenFreeMap (mapas) e ao GitHub (uma vez por dia, para saber se uma atualização é obrigatória). Se você ativar sua foto de perfil do Garmin, ela é carregada do servidor indicado pela Garmin. Os detalhes estão na [política de privacidade](../../PRIVACY.md) (em inglês).
+Sua chave e seus dados ficam no seu celular. Não há servidor do Saltboard nem rastreamento de uso, e seus dados nunca são compartilhados, vendidos nem usados para treinar modelos de IA. O app só se conecta à Garmin (seus dados), ao OpenFreeMap (mapas) e ao GitHub (no máximo uma vez por dia: para saber se uma atualização é obrigatória e, se você ativar a verificação de atualizações, se há uma versão mais recente). Se você ativar sua foto de perfil do Garmin, ela é carregada do servidor indicado pela Garmin. Os detalhes estão na [política de privacidade](../../PRIVACY.md) (em inglês).
 
 ## Feito com IA
 
@@ -87,6 +87,10 @@ O Saltboard é feito com IA. Todos os textos também são feitos por IA: o ingl�
 - **Uma palavra errada**: informe no app (**Configurações → Idioma → Informar um erro de tradução**) ou pelo formulário de [erro de tradução](https://github.com/saltboard/saltboard/issues/new?template=translation_mistake.yml).
 - **Qualquer outra coisa que pareça errada**: use o formulário de [relato de bug](https://github.com/saltboard/saltboard/issues/new?template=bug_report.yml). Nunca anexe sua chave nem seus dados de saúde.
 
+## Não é orientação médica
+
+O Saltboard mostra tendências do seu dispositivo Garmin, não orientação médica. Ele é voltado para o bem-estar geral, não é um dispositivo médico e não serve para diagnosticar, tratar nem prevenir nenhuma doença. Se não se sentir bem, fale com um médico.
+
 ---
 
-Todo o resto, inclusive o aviso de que o Saltboard não oferece orientação médica, está no [README em inglês](../../README.md).
+Todo o resto está no [README em inglês](../../README.md).

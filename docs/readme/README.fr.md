@@ -4,12 +4,12 @@
 
 Saltboard est une app Android gratuite et open source qui affiche **vos propres** données Garmin Connect de façon plus calme et plus agréable. C’est un projet personnel, non officiel et non affilié à Garmin.
 
-> **Début du développement.** Tant que la version commence par 0 (0.x), Saltboard peut beaucoup changer d’une version à l’autre : des fonctions, des écrans et des réglages peuvent être déplacés, modifiés ou supprimés. La version 1.0.0 sortira quand les retours de la communauté montreront que l’app est prête. Une version avec le suffixe `-beta` (par exemple `0.2.0-beta.1`) est un aperçu de la version portant ce numéro.
+> **Début du développement.** Tant que la version commence par 0 (0.x), Saltboard peut beaucoup changer d’une version à l’autre : des fonctionnalités, des écrans et des réglages peuvent être déplacés, modifiés ou supprimés. La version 1.0.0 sortira quand les retours de la communauté montreront que l’app est prête. Une version avec le suffixe `-beta` (par exemple `0.2.0-beta.1`) est un aperçu de la version portant ce numéro.
 
 ## Pourquoi Saltboard
 
-- **Vos données en un coup d’œil** : **Aujourd’hui** montre votre journée (pas, sommeil, fréquence cardiaque, VFC, Body Battery, stress), **Tendances** une semaine ou un mois, **Activités** vos sports avec cartes, graphiques et circuits, et **Moi** votre évolution au fil des mois et des années, par exemple le VO2 max. et la fréquence cardiaque au repos comparés à vos valeurs habituelles.
-- **Privée par conception** : pas de compte, pas de serveur Saltboard, pas d’analyses, pas de publicité. Vos données restent sur votre téléphone.
+- **Vos données en un coup d’œil** : **Aujourd’hui** montre votre journée (pas, sommeil, fréquence cardiaque, VFC, Body Battery, stress), **Tendances** une semaine ou un mois, **Activités** vos sports avec cartes, graphiques et circuits, et **Moi** votre évolution au fil des mois et des années, par exemple la VO2 max. et la fréquence cardiaque au repos comparées à vos valeurs habituelles.
+- **Confidentialité dès la conception** : pas de compte, pas de serveur Saltboard, pas d’analyses, pas de publicité. Vos données restent sur votre téléphone.
 - **Votre propre clé** : Saltboard lit vos données directement depuis la [Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api) officielle de Garmin, avec une clé que personne d’autre ne possède.
 - **Un compagnon de Garmin Connect** : l’app ne fait que lire et n’écrit jamais dans votre compte Garmin.
 - **Treize langues** : allemand, anglais, arabe, chinois (simplifié et traditionnel), espagnol, français, indonésien, japonais, polonais, portugais (Brésil et Portugal) et russe.
@@ -35,7 +35,7 @@ Les données sont inventées et n’appartiennent à aucune personne réelle. Le
 <picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activity-dark.webp"><img alt="Une activité : une session de wakesurf avec ses vagues, le temps sur la vague, la distance et le tracé sur une carte" src="../screenshots/activity-light.webp"></picture>
 </td>
 <td align="center" valign="top" width="33%"><b>Moi</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="Moi : le VO2 max. au fil des années, l’âge physique et la fréquence cardiaque au repos" src="../screenshots/me-light.webp"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="Moi : la VO2 max. au fil des années, l’âge physique et la fréquence cardiaque au repos" src="../screenshots/me-light.webp"></picture>
 </td>
 <td align="center" valign="top" width="33%"><b>Image à partager</b><br>
 <img alt="Image à partager : une course avec son tracé, sa distance, sa durée et son allure, au-dessus du dessin d’une personne qui court sur une plage au coucher du soleil" src="../screenshots/share-image.webp">
@@ -78,7 +78,7 @@ Vous avez toujours besoin de l’app **Garmin Connect**. C’est elle qui synchr
 
 ## Confidentialité
 
-Votre clé et vos données restent sur votre téléphone. Il n’y a ni serveur Saltboard ni analyses, et vos données ne sont jamais partagées, vendues ni utilisées pour entraîner des modèles d’IA. L’app ne communique qu’avec Garmin (vos données), OpenFreeMap (les cartes) et GitHub (une fois par jour, pour savoir si une mise à jour est requise). Si vous activez votre photo de profil Garmin, elle est chargée depuis le serveur indiqué par Garmin. Les détails se trouvent dans la [politique de confidentialité](../../PRIVACY.md) (en anglais).
+Votre clé et vos données restent sur votre téléphone. Il n’y a ni serveur Saltboard ni analyses, et vos données ne sont jamais partagées, vendues ni utilisées pour entraîner des modèles d’IA. L’app ne communique qu’avec Garmin (vos données), OpenFreeMap (les cartes) et GitHub (au plus une fois par jour : pour savoir si une mise à jour est requise et, si vous activez la vérification des mises à jour, si une version plus récente est disponible). Si vous activez votre photo de profil Garmin, elle est chargée depuis le serveur indiqué par Garmin. Les détails se trouvent dans la [politique de confidentialité](../../PRIVACY.md) (en anglais).
 
 ## Conçu avec l’IA
 
@@ -87,6 +87,10 @@ Saltboard est conçu avec l’IA. Tous les textes viennent aussi de l’IA : l�
 - **Un mot incorrect** : signalez-le dans l’app (**Paramètres → Langue → Signaler une erreur de traduction**) ou avec le formulaire d’[erreur de traduction](https://github.com/saltboard/saltboard/issues/new?template=translation_mistake.yml).
 - **Autre chose vous semble faux** : utilisez le formulaire de [signalement de bug](https://github.com/saltboard/saltboard/issues/new?template=bug_report.yml). Ne joignez jamais votre clé ni vos données de santé.
 
+## Pas un avis médical
+
+Saltboard affiche les tendances de votre appareil Garmin, pas un avis médical. L’app est destinée au bien-être général ; ce n’est pas un dispositif médical et elle ne sert ni à diagnostiquer, ni à traiter, ni à prévenir une maladie. Si vous ne vous sentez pas bien, consultez un médecin.
+
 ---
 
-Tout le reste, y compris le rappel que Saltboard ne donne pas de conseils médicaux, se trouve dans le [README en anglais](../../README.md).
+Tout le reste se trouve dans le [README en anglais](../../README.md).

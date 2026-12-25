@@ -10,7 +10,7 @@ O Saltboard é uma app Android gratuita e de código aberto que mostra os **seus
 
 - **Os seus dados num relance**: **Hoje** mostra o seu dia (passos, sono, frequência cardíaca, VFC, Body Battery, stress), **Tendências** mostra uma semana ou um mês, **Atividades** mostra os seus desportos com mapas, gráficos e voltas, e **Eu** mostra a sua evolução ao longo dos meses e dos anos, por exemplo o VO2 máximo e a frequência cardíaca em repouso comparados com os seus valores habituais.
 - **Privacidade desde a conceção**: sem conta, sem servidor do Saltboard, sem monitorização da utilização, sem anúncios. Os seus dados ficam no seu telemóvel.
-- **A sua própria chave**: o Saltboard lê os seus dados diretamente da [Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api) oficial da Garmin, com uma chave que só o utilizador tem.
+- **A sua própria chave**: o Saltboard lê os seus dados diretamente da [Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api) oficial da Garmin, com uma chave que mais ninguém tem.
 - **Um complemento do Garmin Connect**: a app só lê e nunca escreve nada na sua conta Garmin.
 - **Treze idiomas**: alemão, árabe, chinês (simplificado e tradicional), espanhol, francês, indonésio, inglês, japonês, polaco, português (Brasil e Portugal) e russo.
 
@@ -78,7 +78,7 @@ Continua a precisar da app **Garmin Connect**. É ela que sincroniza o relógio 
 
 ## Privacidade
 
-A sua chave e os seus dados ficam no seu telemóvel. Não há servidor do Saltboard nem monitorização da utilização, e os seus dados nunca são partilhados, vendidos nem usados para treinar modelos de IA. A app só comunica com a Garmin (os seus dados), o OpenFreeMap (mapas) e o GitHub (uma vez por dia, para saber se uma atualização é obrigatória). Se ativar a sua foto de perfil do Garmin, esta é carregada a partir do servidor indicado pela Garmin. Os detalhes estão na [política de privacidade](../../PRIVACY.md) (em inglês).
+A sua chave e os seus dados ficam no seu telemóvel. Não há servidor do Saltboard nem monitorização da utilização, e os seus dados nunca são partilhados, vendidos nem usados para treinar modelos de IA. A app só comunica com a Garmin (os seus dados), o OpenFreeMap (mapas) e o GitHub (no máximo uma vez por dia: para saber se uma atualização é obrigatória e, se ativar a verificação de atualizações, se há uma versão mais recente). Se ativar a sua foto de perfil do Garmin, esta é carregada a partir do servidor indicado pela Garmin. Os detalhes estão na [política de privacidade](../../PRIVACY.md) (em inglês).
 
 ## Feito com IA
 
@@ -87,6 +87,10 @@ O Saltboard é feito com IA. Todos os textos são também feitos por IA: o ingl�
 - **Uma palavra errada**: comunique-a na app (**Definições → Idioma → Comunicar um erro de tradução**) ou através do formulário de [erro de tradução](https://github.com/saltboard/saltboard/issues/new?template=translation_mistake.yml).
 - **Qualquer outra coisa que pareça errada**: use o formulário de [comunicação de erros](https://github.com/saltboard/saltboard/issues/new?template=bug_report.yml). Nunca anexe a sua chave nem os seus dados de saúde.
 
+## Não é aconselhamento médico
+
+O Saltboard mostra tendências do seu dispositivo Garmin, não aconselhamento médico. Destina-se ao bem-estar geral, não é um dispositivo médico e não serve para diagnosticar, tratar ou prevenir qualquer doença. Se não se sentir bem, fale com um médico.
+
 ---
 
-Tudo o resto, incluindo o aviso de que o Saltboard não presta aconselhamento médico, está no [README em inglês](../../README.md).
+Tudo o resto está no [README em inglês](../../README.md).

@@ -78,7 +78,7 @@ Saltboard 是一款免费的开源 Android 应用，以更平静、更亲切的�
 
 ## 隐私
 
-你的密钥和数据只保存在你的手机上。没有 Saltboard 服务器，也没有分析；你的数据绝不会被分享、出售或用于训练 AI 模型。应用只连接 Garmin（你的数据）、OpenFreeMap（地图）和 GitHub（每天查询一次是否有必要更新）。如果你开启 Garmin 个人资料照片，照片会从 Garmin 指定的服务器加载。详情请参阅[隐私政策](../../PRIVACY.md)（英文）。
+你的密钥和数据只保存在你的手机上。没有 Saltboard 服务器，也没有分析；你的数据绝不会被分享、出售或用于训练 AI 模型。应用只连接 Garmin（你的数据）、OpenFreeMap（地图）和 GitHub（每天最多查询一次是否有必要更新；如果你开启更新检查，还会查询是否有新版本）。如果你开启 Garmin 个人资料照片，照片会从 Garmin 指定的服务器加载。详情请参阅[隐私政策](../../PRIVACY.md)（英文）。
 
 ## 借助 AI 开发
 
@@ -87,6 +87,10 @@ Saltboard 借助 AI 开发。所有文字也都由 AI 完成：英文由 AI 撰�
 - **用词有误**：在应用中报告（“**设置 → 语言 → 报告翻译错误**”），或使用[翻译错误](https://github.com/saltboard/saltboard/issues/new?template=translation_mistake.yml)表单。
 - **其他看起来不对的地方**：使用[错误报告](https://github.com/saltboard/saltboard/issues/new?template=bug_report.yml)表单。切勿附上你的密钥或健康数据。
 
+## 并非医疗建议
+
+Saltboard 显示的是来自你的 Garmin 设备的趋势，并非医疗建议。它仅供日常健康参考，不是医疗器械，也不用于诊断、治疗或预防任何疾病。如感到不适，请咨询医生。
+
 ---
 
-其他所有内容（包括 Saltboard 不提供医疗建议的说明）请参阅[英文版 README](../../README.md)。
+其他所有内容请参阅[英文版 README](../../README.md)。

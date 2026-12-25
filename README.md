@@ -103,9 +103,10 @@ subsidiaries; Saltboard uses these names only to say where your data comes from 
 ## Privacy
 
 Your key and your data stay on your phone. There is no Saltboard server and no analytics, and your data is never shared,
-sold or used to train AI models. The app talks only to Garmin (your data), OpenFreeMap (maps) and GitHub (once a day,
-whether an update is required). If you turn on your Garmin profile picture, it is loaded from the server Garmin names
-for it. The details are in the [privacy policy](PRIVACY.md).
+sold or used to train AI models. The app talks only to Garmin (your data), OpenFreeMap (maps) and GitHub (at most once
+a day: whether an update is required and, if you turn on the update check, whether a newer version is out). If you turn on
+your Garmin profile picture, it is loaded from the server Garmin names for it. The details are in the
+[privacy policy](PRIVACY.md).
 
 ## Built with AI
 
@@ -119,12 +120,12 @@ the wording.
   [bug report](https://github.com/saltboard/saltboard/issues/new?template=bug_report.yml) form. Never attach your key or
   your health data.
 
-<!-- The end of the part that every translation in docs/readme/ has too (tools/check-readmes.py). -->
-
 ## Not medical advice
 
-Saltboard shows Garmin's estimates and your own trends for general wellness. It is not a medical device and does
-not diagnose, treat or prevent any condition. If you feel unwell, talk to a doctor.
+Saltboard shows trends from your Garmin device, not medical advice. It is for general wellness, is not a medical
+device and does not diagnose, treat or prevent any condition. If you feel unwell, talk to a doctor.
+
+<!-- The end of the part that every translation in docs/readme/ has too (tools/check-readmes.py). -->
 
 ## Is this allowed?
 

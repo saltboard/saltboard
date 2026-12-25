@@ -78,7 +78,7 @@ Du brauchst weiterhin die App **Garmin Connect**. Sie synchronisiert deine Uhr, 
 
 ## Datenschutz
 
-Dein Schlüssel und deine Daten bleiben auf deinem Telefon. Es gibt keinen Saltboard-Server und keine Analyse, und deine Daten werden nie weitergegeben, verkauft oder zum Trainieren von KI-Modellen verwendet. Die App verbindet sich nur mit Garmin (deine Daten), OpenFreeMap (Karten) und GitHub (einmal täglich, ob ein Update erforderlich ist). Wenn du dein Garmin-Profilbild einschaltest, wird es von dem Server geladen, den Garmin dafür nennt. Die Einzelheiten stehen in der [Datenschutzerklärung](../../PRIVACY.md) (auf Englisch).
+Dein Schlüssel und deine Daten bleiben auf deinem Telefon. Es gibt keinen Saltboard-Server und keine Analyse, und deine Daten werden nie weitergegeben, verkauft oder zum Trainieren von KI-Modellen verwendet. Die App verbindet sich nur mit Garmin (deine Daten), OpenFreeMap (Karten) und GitHub (höchstens einmal täglich: ob ein Update erforderlich ist und, wenn du die Update-Prüfung einschaltest, ob es eine neuere Version gibt). Wenn du dein Garmin-Profilbild einschaltest, wird es von dem Server geladen, den Garmin dafür nennt. Die Einzelheiten stehen in der [Datenschutzerklärung](../../PRIVACY.md) (auf Englisch).
 
 ## Mit KI entwickelt
 
@@ -87,6 +87,10 @@ Saltboard wird mit KI entwickelt. Auch alle Texte stammen von KI: Das Englische 
 - **Ein falsches Wort**: Melde es in der App (**Einstellungen → Sprache → Übersetzungsfehler melden**) oder über das Formular für [Übersetzungsfehler](https://github.com/saltboard/saltboard/issues/new?template=translation_mistake.yml).
 - **Etwas anderes sieht falsch aus**: Nutze das Formular für [Fehlerberichte](https://github.com/saltboard/saltboard/issues/new?template=bug_report.yml). Hänge nie deinen Schlüssel oder deine Gesundheitsdaten an.
 
+## Keine medizinische Beratung
+
+Saltboard zeigt Trends von deinem Garmin-Gerät, keine medizinische Beratung. Die App dient dem allgemeinen Wohlbefinden, ist kein Medizinprodukt und ist nicht dafür gedacht, Krankheiten zu diagnostizieren, zu behandeln oder ihnen vorzubeugen. Wenn du dich unwohl fühlst, sprich mit einer Ärztin oder einem Arzt.
+
 ---
 
-Alles Weitere, auch der Hinweis, dass Saltboard keine medizinische Beratung bietet, steht im [englischen README](../../README.md).
+Alles Weitere steht im [englischen README](../../README.md).

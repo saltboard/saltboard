@@ -418,6 +418,9 @@ jobs:
           if [ -n "$RANDOM_SEED" ]; then
             export QA_SCREENSHOT_SEED="$RANDOM_SEED"
           fi
+          # The version of the released app, so the images show its channel badge instead of DEV. No APK is built here.
+          VERSION_NAME="$(cat ../version.txt)"
+          export VERSION_NAME
           gradle --no-daemon --stacktrace :app:testDebugUnitTest --tests '*ScreenshotRenderTest*' -PqaScreenshots
 
       - name: Prepare the dependency store
