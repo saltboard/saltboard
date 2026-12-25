@@ -15,8 +15,8 @@
     <string name="update_available_title">버전 %1$s 사용 가능</string>
     <string name="update_available_body">GitHub에 Saltboard의 새 릴리스가 있어요.</string>
     <string name="settings_section_updates">업데이트</string>
-    <string name="settings_updates_off">끄기</string>
-    <string name="settings_updates_off_hint">GitHub에 새 릴리스를 확인하지 않아요.</string>
+    <string name="settings_updates_off">사용 안 함</string>
+    <string name="settings_updates_off_hint">GitHub에서 새 릴리스를 확인하지 않아요.</string>
     <string name="settings_updates_stable">안정 버전</string>
     <string name="settings_updates_stable_hint">하루에 한 번 새 안정 릴리스를 확인해요.</string>
     <string name="settings_updates_nightly">나이틀리</string>

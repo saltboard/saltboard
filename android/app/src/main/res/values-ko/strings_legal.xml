@@ -15,7 +15,7 @@
     <string name="settings_source_title">데이터 출처</string>
     <string name="settings_source_text">내 키로 접속하는 Garmin의 공식 Personal API예요. Saltboard는 데이터를 보여 주기만 해요. 워치를 동기화하고 기기, 설정, 목표를 관리하려면 Garmin Connect 앱을 계속 사용하세요.</string>
     <string name="settings_privacy_title">개인정보 보호</string>
-    <string name="settings_privacy_text">내 키와 데이터는 이 휴대전화에만 있어요. Saltboard 서버도, 사용 분석도, 광고도 없어요. 내 데이터를 공유하거나 판매하거나 AI 모델 학습에 사용하지 않아요. 지도는 OpenFreeMap에서 불러오며, OpenFreeMap은 내가 보는 지도 영역과 IP 주소를 볼 수 있어요. 앱은 하루에 한 번 업데이트가 필수인지 GitHub에 확인하고, GitHub는 내 IP 주소, 시각, 앱 버전을 볼 수 있어요. Garmin 프로필 사진을 켜면 Garmin이 지정한 서버(현재 Amazon 서버)에서 사진을 불러오며, 이 서버는 내 IP 주소와 사진의 주소를 볼 수 있어요. 활동 장소에 어울리는 장면 그림은 이 휴대전화에서 정해지고, 위치는 어디에도 전송되지 않아요.</string>
+    <string name="settings_privacy_text">내 키와 데이터는 이 휴대전화에만 있어요. Saltboard 서버도, 사용 분석도, 광고도 없어요. 내 데이터를 공유하거나 판매하거나 AI 모델 학습에 사용하지 않아요. 지도는 OpenFreeMap에서 불러오며, OpenFreeMap은 내가 보는 지도 영역과 IP 주소를 볼 수 있어요. 앱은 필수 업데이트가 있는지 하루에 한 번 GitHub에 확인하며, 이때 GitHub는 내 IP 주소, 시각, 앱 버전을 볼 수 있어요. Garmin 프로필 사진을 켜면 Garmin이 지정한 서버(현재 Amazon 서버)에서 사진을 불러오며, 이 서버는 내 IP 주소와 사진의 주소를 볼 수 있어요. 활동 장소에 어울리는 장면 그림은 이 휴대전화에서 정해지고, 위치는 어디에도 전송되지 않아요.</string>
     <string name="settings_privacy_policy">개인정보처리방침 전문</string>
     <string name="settings_privacy_policy_hint">자세한 내용과 마지막 변경 날짜를 볼 수 있어요. GitHub가 열려요.</string>
     <string name="settings_trademarks_title">상표</string>

@@ -51,7 +51,7 @@
     <string name="trends_sleep_usual_times_steady">보통 %1$s</string>
     <string name="trends_sleep_usual_times_steady_spoken">보통 %1$s부터 %2$s까지</string>
     <plurals name="trends_short_nights">
-        <item quantity="other">%2$d일 밤 중 %1$d일 %3$s시간 미만</item>
+        <item quantity="other">%3$s시간 미만인 밤: %2$d일 중 %1$d일</item>
     </plurals>
     <string name="trends_hrv_weekly_avg">%1$s일 평균</string>
     <string name="trends_hrv_status_share">%1$s: %2$s</string>

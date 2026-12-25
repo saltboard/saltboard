@@ -72,7 +72,7 @@
     <string name="settings_replace_key_hint">현재 키를 삭제하고 로그인 화면을 열어요</string>
     <string name="settings_profile_picture">내 Garmin 프로필 사진 표시</string>
     <string name="settings_profile_picture_hint">Garmin이 지정한 서버(현재 Amazon 서버)에서 사진을 불러오며, 이 서버는 내 IP 주소와 사진의 주소를 볼 수 있어요.</string>
-    <string name="settings_section_appearance">화면</string>
+    <string name="settings_section_appearance">화면 스타일</string>
     <string name="settings_color_style">색상</string>
     <string name="settings_color_style_hint">카드와 차트 색의 강도예요. 공유 이미지는 그대로예요.</string>
     <string name="color_style_calm">차분함</string>
