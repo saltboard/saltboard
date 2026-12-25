@@ -149,20 +149,15 @@ class ConnectedChoiceRowRenderTest {
         // eye sees is checked instead: the text's height and every line's ink width fit the node.
         assertFalse("$label is taller than its button", layout.didOverflowHeight)
         (0 until layout.lineCount).forEach { line ->
-            val ink = layout.getLineRight(line) - layout.getLineLeft(line)
+            // A button of the scrolling row has no width to wrap in, and a right-to-left line lies
+            // so far out there that its ends are rounded: its own width counts.
+            val ink = if (layout.layoutInput.softWrap) {
+                layout.getLineRight(line) - layout.getLineLeft(line)
+            } else {
+                layout.multiParagraph.maxIntrinsicWidth
+            }
             assertTrue(
-                "$label line $line is $ink px wide in ${layout.size.width} px DBG" +
-                    (0 until layout.lineCount).map {
-                        listOf(
-                            layout.getLineStart(it),
-                            layout.getLineEnd(it),
-                            layout.getLineLeft(it),
-                            layout.getLineRight(it),
-                        )
-                    } +
-                    layout.layoutInput.constraints +
-                    layout.layoutInput.softWrap +
-                    layout.layoutInput.maxLines,
+                "$label line $line is $ink px wide in ${layout.size.width} px",
                 ink <= layout.size.width + INK_SLACK_PX,
             )
         }

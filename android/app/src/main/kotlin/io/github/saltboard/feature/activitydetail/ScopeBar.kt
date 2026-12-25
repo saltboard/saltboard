@@ -38,6 +38,7 @@ import io.github.saltboard.core.ui.motion.edgeSpring
 import io.github.saltboard.core.ui.motion.rememberEdgeSpring
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
+import io.github.saltboard.core.ui.translucent.SidewaysScroll
 
 /** Words of a [ScopeSet]: its noun in both cases, the whole and its chip, the star's word, the count. */
 private data class ScopeWords(
@@ -177,37 +178,39 @@ internal fun ScopeBar(scopes: ScopeSet, selected: Int?, onSelect: (Int?) -> Unit
         }
         if (!fullyVisible) chipState.animateScrollToItem((selectedIndex - 1).coerceAtLeast(0))
     }
-    LazyRow(
-        modifier = Modifier.edgeSpring(edge, edgeHaptics).testTag(SCOPE_CHIPS_TAG),
-        state = chipState,
-        contentPadding = PaddingValues(horizontal = SaltboardSpacing.gutter),
-        horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
-        overscrollEffect = null,
-    ) {
-        item(key = "whole") {
-            ChoiceChip(
-                selected = selected == null,
-                onClick = { onSelect(null) },
-                canUndo = false,
-                // The label is read by the full name alone, never "Whole session, Session".
-                label = {
-                    Text(
-                        words.wholeChip,
-                        modifier = Modifier.clearAndSetSemantics {
-                            contentDescription = words.wholeName
-                        },
-                    )
-                },
-            )
-        }
-        itemsIndexed(scopes.entries, key = { _, entry -> entry.number }) { i, entry ->
-            EntryChip(
-                entry,
-                words,
-                chosen = selected == entry.number,
-                onSelect = onSelect,
-                modifier = Modifier.testTag("$SCOPE_CHIPS_TAG${i + 1}"),
-            )
+    SidewaysScroll {
+        LazyRow(
+            modifier = Modifier.edgeSpring(edge, edgeHaptics).testTag(SCOPE_CHIPS_TAG),
+            state = chipState,
+            contentPadding = PaddingValues(horizontal = SaltboardSpacing.gutter),
+            horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
+            overscrollEffect = null,
+        ) {
+            item(key = "whole") {
+                ChoiceChip(
+                    selected = selected == null,
+                    onClick = { onSelect(null) },
+                    canUndo = false,
+                    // The label is read by the full name alone, never "Whole session, Session".
+                    label = {
+                        Text(
+                            words.wholeChip,
+                            modifier = Modifier.clearAndSetSemantics {
+                                contentDescription = words.wholeName
+                            },
+                        )
+                    },
+                )
+            }
+            itemsIndexed(scopes.entries, key = { _, entry -> entry.number }) { i, entry ->
+                EntryChip(
+                    entry,
+                    words,
+                    chosen = selected == entry.number,
+                    onSelect = onSelect,
+                    modifier = Modifier.testTag("$SCOPE_CHIPS_TAG${i + 1}"),
+                )
+            }
         }
     }
 }

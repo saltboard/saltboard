@@ -5,16 +5,19 @@ package io.github.saltboard.navigation
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -61,6 +64,7 @@ class KeyboardFocusTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private lateinit var inputMode: InputModeManager
+    private lateinit var focus: FocusManager
 
     @Test
     fun nothingHidesUnderTheStandardBar() = walkMe(settings = "")
@@ -78,7 +82,7 @@ class KeyboardFocusTest {
 
     /** Me from its first stop to the tab bar and back. */
     private fun walkMe(settings: String) {
-        open(TopLevelDestination.Me, settings) { shows(string(R.string.today_vitals_rhr)) }
+        open(TopLevelDestination.Me, settings) { shows(string(EARLIER)) }
         val down = walk(Key.Tab, until = { it.zone == Zone.Tabs })
         assertOrder(down, Zone.TopBar, Zone.Page, Zone.Tabs)
         assertClear(down)
@@ -100,7 +104,7 @@ class KeyboardFocusTest {
     @Test
     @Config(qualifiers = "en-rUS-w900dp-h1200dp-mdpi")
     fun aRailComesFirst() {
-        open(TopLevelDestination.Me) { shows(string(R.string.today_vitals_rhr)) }
+        open(TopLevelDestination.Me) { shows(string(EARLIER)) }
         val stops = walk(Key.Tab, until = { it.zone == Zone.Page })
         assertOrder(stops, Zone.Tabs, Zone.TopBar, Zone.Page)
     }
@@ -149,12 +153,16 @@ class KeyboardFocusTest {
         compose.mainClock.autoAdvance = false
         compose.setContent {
             inputMode = LocalInputModeManager.current
+            focus = LocalFocusManager.current
             SaltboardRoot(app.container, route)
         }
         compose.settleUntil(SETTLE_STEPS, "the screen, loaded") {
             loaded() && !compose.showsLoading()
         }
         compose.runOnUiThread { inputMode.requestInputMode(InputMode.Keyboard) }
+        compose.settle(1)
+        // The system gives the focus to the item at the top; every walk starts without one.
+        compose.runOnUiThread { focus.clearFocus(force = true) }
         compose.settle(1)
     }
 
@@ -185,8 +193,6 @@ class KeyboardFocusTest {
         until: (Stop) -> Boolean,
     ): List<Stop> {
         val stops = mutableListOf<Stop>()
-        // Without a focus the first press takes the first item; the system may have chosen it.
-        if (!back) focused()?.let { stops += it }
         var left = more
         while (stops.lastOrNull()?.let(until) != true || left-- > 0) {
             assertTrue("never there: ${stops.report()}", stops.size < MAX_STOPS)
@@ -213,7 +219,7 @@ class KeyboardFocusTest {
 
     private fun SemanticsNode.scrollsDown() = SemanticsProperties.VerticalScrollAxisRange in config
 
-    /** The tab bar, the sticky chips and the headers of the months, unless [node] is on them. */
+    /** The bars, the sticky chips and the headers of the months, unless [node] is on them. */
     private fun covers(node: SemanticsNode): Map<String, Rect> {
         val tabs = nodes(TabLabelChecks.IS_TAB)
         val chips = nodes(
@@ -222,7 +228,12 @@ class KeyboardFocusTest {
         val months = nodes(isHeading()).filter { heading ->
             generateSequence(heading) { it.parent }.any { it.scrollsDown() } && isMonth(heading)
         }
-        return (tabs + chips + months)
+        val share = nodes(hasText(string(R.string.share_action))).filter { button ->
+            generateSequence(button) { it.parent }.none { it.scrollsDown() }
+        }
+        return (tabs + chips + months + share)
+            // A bar that is not there is measured, but not placed.
+            .filter { it.layoutInfo.isPlaced }
             .filter { cover -> generateSequence(node) { it.parent }.none { it.id == cover.id } }
             .associate { "${it.name()} ${it.id}" to it.wholeBounds }
     }
@@ -256,12 +267,13 @@ class KeyboardFocusTest {
      */
     private fun assertClear(stops: List<Stop>) {
         val window = compose.onRoot().fetchSemanticsNode().boundsInRoot
-        val topBar = stops.filter { it.zone == Zone.TopBar }.maxOfOrNull { it.bounds.bottom } ?: 0f
+        val topBar = stops.filter { it.zone == Zone.TopBar && it.bounds.bottom < window.center.y }
+            .maxOfOrNull { it.bounds.bottom } ?: 0f
         stops.filter { it.zone == Zone.Page }.forEach { stop ->
             val covers = stop.covers.values
             val bottom = covers.filter { it.top > window.center.y }.minOfOrNull { it.top }
                 ?: window.bottom
-            val top = covers.filter { it.bottom < window.center.y && it.top < stop.bounds.top }
+            val top = covers.filter { it.bottom < window.center.y && it.isStuckOver(stop) }
                 .maxOfOrNull { it.bottom }?.coerceAtLeast(topBar) ?: topBar
             val hidden = stop.bounds.top < top - SLACK || stop.bounds.bottom > bottom + SLACK
             val fits = stop.bounds.height <= bottom - top
@@ -278,6 +290,9 @@ class KeyboardFocusTest {
         }
     }
 
+    /** Whether [stop] is under or behind these chips or this header, not above them. */
+    private fun Rect.isStuckOver(stop: Stop) = stop.bounds.bottom > top + SLACK
+
     private fun List<Stop>.report() = joinToString("\n", prefix = "\n") {
         "${it.zone} ${it.name.take(NAME_CHARS)} ${it.bounds.top}..${it.bounds.bottom} ${it.covers}"
     }
@@ -290,6 +305,9 @@ class KeyboardFocusTest {
         const val MAX_STOPS = 80
         const val LIST_STOPS = 20
         const val NAME_CHARS = 40
+
+        /** The button of the first card of Me, there once its data is. */
+        val EARLIER = R.string.fitness_vo2_show_earlier
 
         /** Rounding to whole pixels. */
         const val SLACK = 1.5f

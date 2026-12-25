@@ -33,6 +33,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -40,10 +41,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -57,6 +60,7 @@ import io.github.saltboard.core.ui.components.SaltboardRefreshBar
 import io.github.saltboard.core.ui.components.rememberTopBarScroll
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import io.github.saltboard.core.ui.translucent.ClearOfBars
 import io.github.saltboard.core.ui.translucent.LocalTranslucentChrome
 import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
 import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
@@ -120,26 +124,30 @@ fun SessionPage(
                 topBarScroll = topBarScroll,
             ) {
                 val page = remember(scroll) { PagePlace(scroll) }
-                Column(
-                    Modifier
-                        .fillMaxSize()
-                        .verticalScroll(scroll)
-                        .onPlaced { page.content = it }
-                        .padding(
-                            PaddingValues(
-                                start = SaltboardSpacing.gutter,
-                                top = SaltboardSpacing.xxs,
-                                end = SaltboardSpacing.gutter,
-                                bottom = SaltboardSpacing.m,
-                            ).withTranslucentChrome(),
-                        ),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
+                val chrome = LocalTranslucentChrome.current.top
+                val density = LocalDensity.current
+                ClearOfBars(stuck = { page.stuck(with(density) { chrome.roundToPx() }) }) {
                     Column(
-                        Modifier.widthIn(max = SESSION_PAGE_WIDTH).fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.cardGap),
+                        Modifier
+                            .fillMaxSize()
+                            .verticalScroll(scroll)
+                            .onPlaced { page.content = it }
+                            .padding(
+                                PaddingValues(
+                                    start = SaltboardSpacing.gutter,
+                                    top = SaltboardSpacing.xxs,
+                                    end = SaltboardSpacing.gutter,
+                                    bottom = SaltboardSpacing.m,
+                                ).withTranslucentChrome(),
+                            ),
+                        horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        remember(page) { SessionPageScope(this, page) }.content()
+                        Column(
+                            Modifier.widthIn(max = SESSION_PAGE_WIDTH).fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.cardGap),
+                        ) {
+                            remember(page) { SessionPageScope(this, page) }.content()
+                        }
                     }
                 }
                 SaltboardRefreshBar(
@@ -151,9 +159,19 @@ fun SessionPage(
     }
 }
 
-/** The scrolled column of a page, for what stays in sight on it. */
+/** The scrolled column of a page, and what stays in sight on it ([SessionPageScope.Sticky]). */
 internal class PagePlace(val scroll: ScrollState) {
     var content: LayoutCoordinates? by mutableStateOf(null)
+
+    /** Where the sticky part stands in the column, and its height (px); 0 without one. */
+    var home by mutableIntStateOf(0)
+    var height by mutableIntStateOf(0)
+
+    /** The focus is on the sticky part, which cannot cover itself. */
+    var hasFocus by mutableStateOf(false)
+
+    /** How far (px) the sticky part covers the cards under a top bar of [chrome] px. */
+    fun stuck(chrome: Int): Int = if (hasFocus || scroll.value + chrome <= home) 0 else height
 }
 
 /** The cards of a [SessionPage]. */
@@ -167,25 +185,32 @@ class SessionPageScope internal constructor(column: ColumnScope, private val pag
      */
     @Composable
     fun Sticky(content: @Composable () -> Unit) {
-        var home by remember { mutableIntStateOf(0) }
         val scroll = page.scroll
+        DisposableEffect(page) {
+            onDispose {
+                page.height = 0
+                page.hasFocus = false
+            }
+        }
         val density = LocalDensity.current
         val chrome = with(density) { LocalTranslucentChrome.current.top.roundToPx() }
         Box(
             Modifier
                 .overGutters()
+                .onFocusChanged { page.hasFocus = it.hasFocus }
+                .onSizeChanged { page.height = it.height }
                 .zIndex(1f)
                 .pagePart("chips")
                 .onPlaced { place ->
                     val column = page.content?.takeIf { it.isAttached } ?: return@onPlaced
-                    home = column.localPositionOf(place, Offset.Zero).y.roundToInt()
+                    page.home = column.localPositionOf(place, Offset.Zero).y.roundToInt()
                 },
         ) {
             Box(
                 Modifier
                     .fillMaxWidth()
                     .offset {
-                        IntOffset(0, (scroll.value + chrome - home).coerceAtLeast(0))
+                        IntOffset(0, (scroll.value + chrome - page.home).coerceAtLeast(0))
                     }
                     .background(MaterialTheme.colorScheme.background),
             ) { content() }

@@ -65,7 +65,8 @@ internal class TabBarInsets : WindowInsets {
 }
 
 /**
- * Draws [content] over the whole window and [bar] over it.
+ * Draws [content] over the whole window and [bar] over it. With a keyboard the focus goes through a rail
+ * first and through a bar at the bottom last.
  *
  * @param shown whether the bar is there: on the tabs, not on pushed screens; null until the first
  *   screen is known, so an app that opens on a tab does not animate its bar in. A bar that is not
@@ -108,14 +109,20 @@ internal fun TabBarShell(
         }
         val page = pages.single().measure(constraints)
         layout(constraints.maxWidth, constraints.maxHeight) {
-            page.place(0, 0)
-            if (gone) return@layout
+            if (gone) {
+                page.place(0, 0)
+                return@layout
+            }
             // Half its own depth away while it fades, towards the edge it stands on.
             val shift = (1f - arrival) / 2f
+            // The Tab key goes from one to the next in the order they are placed: the rail before the
+            // page, as it stands at its start, the bar at the bottom after it. Drawn over it both.
             if (asRail) {
                 val x = -(barPlaceable.width * shift).roundToInt()
-                barPlaceable.placeRelativeWithLayer(x, 0) { alpha = opacity }
+                barPlaceable.placeRelativeWithLayer(x, 0, zIndex = 1f) { alpha = opacity }
+                page.place(0, 0)
             } else {
+                page.place(0, 0)
                 val y = constraints.maxHeight - barPlaceable.height
                 val down = (barPlaceable.height * shift).roundToInt()
                 barPlaceable.placeRelativeWithLayer(0, y + down) { alpha = opacity }

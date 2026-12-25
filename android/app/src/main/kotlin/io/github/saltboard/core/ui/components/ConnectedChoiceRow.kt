@@ -61,6 +61,7 @@ import io.github.saltboard.core.ui.haptics.rememberScrollHaptics
 import io.github.saltboard.core.ui.motion.edgeSpring
 import io.github.saltboard.core.ui.motion.rememberEdgeSpring
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import io.github.saltboard.core.ui.translucent.SidewaysScroll
 import java.text.BreakIterator
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -139,7 +140,7 @@ fun <T> ConnectedChoiceRow(
                 }
             }
         } else {
-            ScrollingRow(choices, style, buttonHeight, colors, onSelect)
+            SidewaysScroll { ScrollingRow(choices, style, buttonHeight, colors, onSelect) }
         }
     }
 }

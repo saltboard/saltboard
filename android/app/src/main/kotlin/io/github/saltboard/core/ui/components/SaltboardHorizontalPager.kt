@@ -8,6 +8,7 @@ import androidx.compose.animation.core.animate
 import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.gestures.TargetedFlingBehavior
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerScope
 import androidx.compose.foundation.pager.PagerState
@@ -26,6 +27,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.BeyondBoundsLayout
+import androidx.compose.ui.layout.BeyondBoundsLayoutProviderModifierNode
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.art.rememberAnimatorDurationScale
@@ -34,6 +39,8 @@ import io.github.saltboard.core.ui.motion.PAGE_EPSILON
 import io.github.saltboard.core.ui.motion.edgeSpring
 import io.github.saltboard.core.ui.motion.rememberEdgeSpring
 import io.github.saltboard.core.ui.motion.softOvershoot
+import io.github.saltboard.core.ui.translucent.ClearOfBars
+import io.github.saltboard.core.ui.translucent.SidewaysScroll
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -94,15 +101,52 @@ fun SaltboardHorizontalPager(
         haptics.onProgrammaticMove()
         state.springToPage(page, motion)
     }
-    HorizontalPager(
-        state = state,
-        modifier = modifier.edgeSpring(edge, haptics),
-        reverseLayout = reverseLayout,
-        flingBehavior = fling,
-        overscrollEffect = null,
-        key = key,
-        pageContent = pageContent,
-    )
+    SidewaysScroll {
+        HorizontalPager(
+            state = state,
+            modifier = modifier.edgeSpring(edge, haptics),
+            reverseLayout = reverseLayout,
+            flingBehavior = fling,
+            overscrollEffect = null,
+            key = key,
+        ) { index ->
+            ClearOfBars {
+                Box(OnePageForTheFocus, propagateMinConstraints = true) { pageContent(index) }
+            }
+        }
+    }
+}
+
+/**
+ * Keeps the keyboard's focus on the shown page. A pager lays out its next page when the focus is on
+ * the last item, so the Tab key would go on to the day before and never reach the tab bar; the
+ * other pages have the arrows of the top bar.
+ */
+private object OnePageForTheFocus : ModifierNodeElement<OnePageForTheFocus.Node>() {
+    override fun create(): Node = Node()
+
+    override fun update(node: Node) = Unit
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "onePageForTheFocus"
+    }
+
+    override fun hashCode(): Int = System.identityHashCode(this)
+
+    override fun equals(other: Any?): Boolean = this === other
+
+    class Node :
+        Modifier.Node(),
+        BeyondBoundsLayoutProviderModifierNode,
+        BeyondBoundsLayout {
+        override val beyondBoundsLayout: BeyondBoundsLayout get() = this
+
+        /** Nothing lies beyond the page. */
+        override fun <T> layout(
+            direction: BeyondBoundsLayout.LayoutDirection,
+            block: BeyondBoundsLayout.BeyondBoundsScope.() -> T?,
+        ): T? = null
+    }
 }
 
 /**

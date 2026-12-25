@@ -284,7 +284,8 @@ private fun translucentRenderEffect(blurPx: Float, matrix: FloatArray): RenderEf
  * bar, so nothing under a detail that opens or closes changes its size while the bar leaves or
  * returns; the lists get the bar's place as [LocalTranslucentChrome]. Translucent bars: content fills the whole window
  * so it scrolls under the top bar and the floating tab bar, is recorded as a backdrop source, and the
- * top/bottom [padding] is handed to the lists as [LocalTranslucentChrome].
+ * top/bottom [padding] is handed to the lists as [LocalTranslucentChrome]. In both looks a focused item
+ * stays clear of what the content runs on behind ([ClearOfBars]).
  */
 @Composable
 fun SaltboardScreenContent(
@@ -323,7 +324,9 @@ fun SaltboardScreenContent(
                 drawLayer(layer)
             },
     ) {
-        CompositionLocalProvider(LocalTranslucentChrome provides chrome) { content() }
+        CompositionLocalProvider(LocalTranslucentChrome provides chrome) {
+            ClearOfBars { content() }
+        }
     }
 }
 
@@ -347,7 +350,7 @@ private fun ExpressiveContent(
         CompositionLocalProvider(
             LocalTranslucentChrome provides
                 TranslucentChrome(bottom = padding.calculateBottomPadding()),
-        ) { content() }
+        ) { ClearOfBars { content() } }
     }
 }
 
