@@ -38,8 +38,8 @@ private fun SemanticsNode.accessibilityChildren(): List<SemanticsNode> =
     if (config.isClearingSemantics) emptyList() else children
 
 /**
- * The nodes under this one that TalkBack would stop on by themselves although this one is a stop: each
- * merges its descendants and so is not part of this node. Empty for a card with one stop.
+ * The nodes under this one that TalkBack would stop on by themselves although this one is a stop:
+ * each merges its descendants and so is not part of this node. Empty for a card with one stop.
  */
 fun SemanticsNode.stopsInside(): List<SemanticsNode> = accessibilityChildren().flatMap {
     if (it.config.isMergingSemanticsOfDescendants) listOf(it) else it.stopsInside()

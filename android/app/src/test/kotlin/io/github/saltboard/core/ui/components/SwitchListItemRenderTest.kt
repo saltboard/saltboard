@@ -35,9 +35,9 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * Every row with a switch, in Settings, in the developer options and on the Share screen, in every
- * shipped language on phones from 360 dp and at up to 200 % font: titles and hints are whole, inside their row and
- * broken only between words, also beside the switch. In a window of 320 dp "Entwickleroptionen" is
- * wider than the whole row at 200 %.
+ * shipped language on phones from 360 dp and at up to 200 % font: titles and hints are whole,
+ * inside their row and broken only between words, also beside the switch. In a window of 320 dp
+ * "Entwickleroptionen" is wider than the whole row at 200 %.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

@@ -24,10 +24,10 @@ import org.robolectric.annotation.Config
 /**
  * A test that draws the whole app has work on real threads, whose results reach the composition as
  * state. What an emission resumes in the composition may run only on the test's thread. The first
- * compose rule resumes it on the emitting thread: the recomposer then asks for its frame there, and
- * when the test moves the clock past that frame before the coroutine is suspended, the emitting
- * thread draws the frame itself, into the one the test draws ("performMeasureAndLayout called during
- * measure layout"). The v2 rule queues it until [settle] moves the clock.
+ * compose rule resumes it on the emitting thread: the recomposer then asks for its frame there,
+ * and when the test moves the clock past that frame before the coroutine is suspended, the
+ * emitting thread draws the frame itself, into the one the test draws ("performMeasureAndLayout
+ * called during measure layout"). The v2 rule queues it until [settle] moves the clock.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = android.app.Application::class)

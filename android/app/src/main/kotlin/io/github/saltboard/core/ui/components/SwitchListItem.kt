@@ -52,11 +52,11 @@ fun SwitchListItem(
 )
 
 /**
- * A row with a switch: [title], the [hint] below it and an optional decorative [icon] before them. It
- * is part of a segmented group with [groupShapes], or stands alone on the page without them. The whole
- * row toggles, and TalkBack reads title, hint and state as one switch. Where the window is narrow for
- * its text size the switch stands under the hint, with the icon on its line, so long words have the
- * whole row ("(eksperymentalne)", "compartilhamentos").
+ * A row with a switch: [title], the [hint] below it and an optional decorative [icon] before them.
+ * It is part of a segmented group with [groupShapes], or stands alone on the page without them.
+ * The whole row toggles, and TalkBack reads title, hint and state as one switch. Where the window
+ * is narrow for its text size the switch stands under the hint, with the icon on its line, so long
+ * words have the whole row ("(eksperymentalne)", "compartilhamentos").
  */
 @Composable
 fun SwitchListItem(
