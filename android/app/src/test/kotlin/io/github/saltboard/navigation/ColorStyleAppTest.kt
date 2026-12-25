@@ -146,7 +146,7 @@ class ColorStyleAppTest {
 
         // In the gutter there is only the page: a line under the bar would stand out.
         val gutter = (TOP_BAR - 8..TOP_BAR + 8).map { Color(floating[it][4]) }
-        gutter.zipWithNext { above, below ->
+        gutter.zipWithNext().forEach { (above, below) ->
             val step = abs(above.luminance() - below.luminance())
             assertTrue("a line under the top bar: $gutter", step < LINE_LUMINANCE)
         }

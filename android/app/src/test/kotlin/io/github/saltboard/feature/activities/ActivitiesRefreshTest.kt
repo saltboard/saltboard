@@ -7,6 +7,7 @@ import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.activities.ActivityIndexStore
 import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.data.model.ActivityListItem
+import io.github.saltboard.data.model.ActivityType
 import io.github.saltboard.data.repository.GarminLimits
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.SyncStatus
@@ -16,6 +17,7 @@ import io.github.saltboard.testing.FakeOutings
 import java.io.File
 import java.nio.file.Files
 import java.time.LocalDate
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.toList
@@ -37,7 +39,7 @@ import org.junit.Test
 /**
  * Activities refresh-on-return (leave the app for an hour, come back, the new activity
  * is there): by the cache policy, quietly at the top of the list, and never for a list of settled
- * days.
+ * days. The list of a sport that is over ends at its last activity, and still gets the next one.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ActivitiesRefreshTest {
@@ -155,7 +157,100 @@ class ActivitiesRefreshTest {
         assertTrue(open.state.value.offline)
     }
 
+    /** The activity search over [all] (newest first) for the list and the index. */
+    private class Search(var all: List<ActivityListItem>) :
+        GarminRepository by FakeGarminRepository() {
+        /** The ranges the list asked for. */
+        val ranges = mutableListOf<DateRange?>()
+
+        /** While set, the list's requests wait for it. */
+        var listAnswers: CompletableDeferred<Unit>? = null
+
+        override suspend fun activities(
+            start: Int,
+            limit: Int,
+            range: DateRange?,
+            activityType: String?,
+            refresh: Boolean,
+        ): List<ActivityListItem> {
+            if (limit == GarminLimits.ACTIVITY_PAGE) {
+                ranges += range
+                listAnswers?.await()
+            }
+            return all.filter { range == null || it.startLocalDateTime!!.toLocalDate() in range }
+                .drop(start).take(limit)
+        }
+    }
+
+    /** Somebody whose last wakesurf was in 2025, as the index knows it. */
+    private suspend fun afterTheLastSurf(): Pair<Search, ActivityIndexStore> {
+        val search = Search(listOf(walk(2, "2026-12-04"), surf(1, "$LAST_SURF")))
+        val index = ActivityIndexStore(search, File(dir, "surf.json"), SessionFence(), dispatcher)
+        index.sync()
+        return search to index
+    }
+
+    private fun surfs(search: Search, index: ActivityIndexStore) = ActivitiesViewModel(
+        search,
+        index,
+        FakeOutings(),
+        initialFilter = ActivityFilter(types = setOf(SURF)),
+        clock = FakeClock({ today }, { now }),
+        compute = dispatcher,
+    )
+
+    private val ActivitiesViewModel.ids get() = state.value.items.map { it.activityId }
+
+    @Test
+    fun aSportDoneAgainIsInTheListWhenTheIndexLearnsOfItDuringTheFirstLoad() = runTest(dispatcher) {
+        val (search, index) = afterTheLastSurf()
+        search.all = listOf(surf(3, "$today")) + search.all
+        val answers = CompletableDeferred<Unit>()
+        search.listAnswers = answers
+        val vm = surfs(search, index)
+        advanceUntilIdle()
+        assertEquals(listOf(LAST_SURF), search.ranges.map { it?.endInclusive })
+        answers.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(listOf(3L, 1L), vm.ids)
+        assertEquals("one more request", 2, search.ranges.size)
+    }
+
+    @Test
+    fun aPullShowsTheNextActivityOfASportThatWasOver() = checkNextSurf { vm -> vm.refresh() }
+
+    @Test
+    fun aReturnAfterFiveMinutesShowsTheNextActivityOfASportThatWasOver() = checkNextSurf { vm ->
+        now = 6 * 60_000L
+        vm.refreshIfStale()
+    }
+
+    private fun checkNextSurf(look: (ActivitiesViewModel) -> Unit) = runTest(dispatcher) {
+        val (search, index) = afterTheLastSurf()
+        val vm = surfs(search, index)
+        advanceUntilIdle()
+        assertEquals(listOf(1L), vm.ids)
+        assertEquals("one request", listOf(LAST_SURF), search.ranges.map { it?.endInclusive })
+        search.all = listOf(surf(3, "$today")) + search.all
+        look(vm)
+        advanceUntilIdle()
+        assertEquals(listOf(3L, 1L), vm.ids)
+    }
+
     private companion object {
+        const val SURF = "wakesurfing"
+        val LAST_SURF: LocalDate = LocalDate.parse("2025-08-01")
+
+        fun surf(id: Long, day: String) = activity(id, day, SURF)
+
+        fun walk(id: Long, day: String) = activity(id, day, "walking")
+
+        private fun activity(id: Long, day: String, type: String) = ActivityListItem(
+            activityId = id,
+            startTimeLocal = "$day 08:00:00",
+            activityType = ActivityType(typeKey = type),
+        )
+
         fun item(id: Long) =
             ActivityListItem(activityId = id, startTimeLocal = "2026-12-0$id 08:00:00")
     }

@@ -36,8 +36,8 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The Me tab in the whole app, with accounts of every age: what each shows, the way to the settings
- * that only this tab has and that name the commit of the build, the list of all metrics and the way back, and "Show weight" off. The
- * window is tall, so every card is composed.
+ * that only this tab has and that name the commit of the build, the list of all metrics and the way
+ * back, and "Show weight" off. The window is tall, so every card is composed.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

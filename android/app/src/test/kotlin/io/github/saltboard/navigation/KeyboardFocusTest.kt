@@ -111,7 +111,9 @@ class KeyboardFocusTest {
     @Config(qualifiers = "en-rUS-w900dp-h1200dp-mdpi")
     fun aRailComesBeforeTheTopBar() {
         open(TopLevelDestination.Today) { shows(string(R.string.today_steps_title)) }
-        assertOrder(round(), Zone.Tabs, Zone.TopBar, Zone.Page)
+        val stops = round()
+        assertEquals("the keyboard starts on the rail", Zone.Tabs, stops.first().zone)
+        assertOrder(stops, Zone.Tabs, Zone.TopBar, Zone.Page)
     }
 
     @Test
