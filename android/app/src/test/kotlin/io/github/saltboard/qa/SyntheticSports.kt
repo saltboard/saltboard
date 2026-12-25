@@ -44,7 +44,8 @@ internal fun QaDataSet.sportOn(daysAgo: Long, usual: SyntheticActivityKind) = wh
 
 /**
  * [activity], of a day [daysAgo], with what is unusual about it in this data set. In
- * [QaDataSet.UnusualActivities] the newest three are nameless and bare, seconds, and a day long.
+ * [QaDataSet.UnusualActivities] the newest three are nameless and bare, seconds, and a day long,
+ * the last one with a long name that ends in an emoji.
  */
 internal fun QaDataSet.unusual(daysAgo: Long, activity: SyntheticActivity): SyntheticActivity {
     // The data set of which this activity is the newest one.
@@ -63,7 +64,7 @@ internal fun QaDataSet.unusual(daysAgo: Long, activity: SyntheticActivity): Synt
             activity.copy(durationSeconds = 25.0, distanceMeters = 60.0, fitFixture = NO_FILE)
 
         QaDataSet.LongActivity -> activity.copy(
-            name = "Walk around the whole island in one day and one night",
+            name = "Walk around the whole island in one day and one night \uD83C\uDF05",
             durationSeconds = 26 * 3_600.0 + 14 * 60,
             distanceMeters = 104_300.0,
         )

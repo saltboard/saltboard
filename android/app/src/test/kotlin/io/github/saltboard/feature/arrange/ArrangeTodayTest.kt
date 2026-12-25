@@ -11,11 +11,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.assertIsEnabled
@@ -30,8 +32,10 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -183,6 +187,29 @@ class ArrangeTodayTest {
         repeat(3) { assertTrue(act("Calories", "Move down")) }
         assertEquals(5, arrangement.order.indexOf(TodayCard.Calories))
         handle("Calories").assertIsFocused()
+    }
+
+    /** With the keys alone. The menu is a window of its own, which gets the keys while it is open. */
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun theKeysOpenTheMenuAndMoveTheRow() {
+        show()
+        handle("Sleep").requestFocus()
+        handle("Sleep").performKeyInput { pressKey(Key.Enter) }
+        compose.waitForIdle()
+        val down = button("Move down")
+        // Past "Move up", the first of the two.
+        var presses = 0
+        while (down.fetchSemanticsNode().config[SemanticsProperties.Focused].not()) {
+            down.performKeyInput { pressKey(Key.Tab) }
+            compose.waitForIdle()
+            assertTrue("the keys do not reach it", ++presses < 4)
+        }
+        down.performKeyInput { pressKey(Key.Enter) }
+        compose.waitForIdle()
+        assertEquals(4, arrangement.order.indexOf(TodayCard.Sleep))
+        down.assertDoesNotExist()
+        handle("Sleep").assertIsFocused()
     }
 
     @Test

@@ -228,18 +228,30 @@ class ActivityFacetsTest {
     }
 
     @Test
-    fun requestRangeNarrowsToTheOldestMatchingActivity() {
-        val surf = ActivityFilter(types = setOf("wakesurfing"))
+    fun requestRangeNarrowsToTheMatchingActivities() {
+        // Still done: the end stays open for the next one.
+        val swim = ActivityFilter(types = setOf("lap_swimming"))
         assertEquals(
-            RequestRange.Range(DateRange(LocalDate.parse("2024-07-20"), today.plusDays(1))),
+            RequestRange.Range(DateRange(LocalDate.parse("2026-11-20"), today.plusDays(1))),
+            requestRange(swim, history, complete = true, today = today),
+        )
+        // Over: nothing after the last one is read.
+        val surf = ActivityFilter(types = setOf("wakesurfing"))
+        val lastSurf = LocalDate.parse("2025-08-01")
+        assertEquals(
+            RequestRange.Range(DateRange(LocalDate.parse("2024-07-20"), lastSurf)),
             requestRange(surf, history, complete = true, today = today),
         )
         val surf2025 = surf.withPeriod(ActivityPeriod.Year(2025))
         assertEquals(
-            RequestRange.Range(
-                DateRange(LocalDate.parse("2025-07-01"), LocalDate.parse("2025-12-31")),
-            ),
+            RequestRange.Range(DateRange(LocalDate.parse("2025-07-01"), lastSurf)),
             requestRange(surf2025, history, complete = true, today = today),
+        )
+        // Also the oldest activity of all.
+        val hike = LocalDate.parse("2023-09-09")
+        assertEquals(
+            RequestRange.Range(DateRange(hike, hike)),
+            requestRange(ActivityFilter(types = setOf("hiking")), history, true, today),
         )
         // Nothing matches: no request at all.
         assertEquals(

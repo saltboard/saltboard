@@ -92,8 +92,16 @@ class KeyboardFocusTest {
 
     /** The other days are beside the shown one, and the focus never goes there. */
     @Test
-    fun aPageOfDaysLeadsToTheTabBar() {
-        open(TopLevelDestination.Today) { shows(string(R.string.today_steps_title)) }
+    fun aPageOfDaysLeadsToTheTabBar() = walkToday(settings = "")
+
+    @Test
+    fun aPageOfDaysLeadsToTheTranslucentTabBar() {
+        walkToday("use_translucent_bars=on")
+        assertClear(round(back = true))
+    }
+
+    private fun walkToday(settings: String) {
+        open(TopLevelDestination.Today, settings) { shows(string(R.string.today_steps_title)) }
         val stops = round()
         assertOrder(stops, Zone.TopBar, Zone.Page, Zone.Tabs)
         assertClear(stops)
@@ -103,14 +111,22 @@ class KeyboardFocusTest {
     @Config(qualifiers = "en-rUS-w900dp-h1200dp-mdpi")
     fun aRailComesBeforeTheTopBar() {
         open(TopLevelDestination.Today) { shows(string(R.string.today_steps_title)) }
-        assertOrder(round(), Zone.Tabs, Zone.TopBar, Zone.Page)
+        val stops = round()
+        assertEquals("the keyboard starts on the rail", Zone.Tabs, stops.first().zone)
+        assertOrder(stops, Zone.Tabs, Zone.TopBar, Zone.Page)
     }
 
     @Test
-    fun aRowOfTheListStaysClearOfTheMonthsHeader() {
-        open(TopLevelDestination.Activities) { shows(string(R.string.nav_activities)) }
-        assertClear(walk(presses = LIST_STOPS))
-        assertClear(walk(presses = LIST_STOPS, back = true))
+    fun aRowOfTheListStaysClearOfTheMonthsHeader() = walkActivities("", LIST_STOPS)
+
+    @Test
+    fun aRowOfTheListStaysClearOfTheTranslucentBars() =
+        walkActivities("use_translucent_bars=on", LIST_STOPS / 2)
+
+    private fun walkActivities(settings: String, presses: Int) {
+        open(TopLevelDestination.Activities, settings) { shows(string(R.string.nav_activities)) }
+        assertClear(walk(presses))
+        assertClear(walk(presses, back = true))
     }
 
     @Test

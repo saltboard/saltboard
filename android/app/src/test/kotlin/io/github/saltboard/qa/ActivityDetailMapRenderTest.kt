@@ -149,6 +149,7 @@ class ActivityDetailMapRenderTest {
 
         QaLapSelector(compose, compose::settle).select(3)
         val lap3 = announcement(3)
+        assertTrue(lap3, lap3.startsWith("Lap 3 of 4. Stats show this selection only"))
         assertFalse(lap3, noGps in lap3)
     }
 

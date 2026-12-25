@@ -10,6 +10,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
+import io.github.saltboard.BuildConfig
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.ui.titleRes
@@ -35,8 +36,8 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The Me tab in the whole app, with accounts of every age: what each shows, the way to the settings
- * that only this tab has, the list of all metrics and the way back, and "Show weight" off. The
- * window is tall, so every card is composed.
+ * that only this tab has and that name the commit of the build, the list of all metrics and the way
+ * back, and "Show weight" off. The window is tall, so every card is composed.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -142,6 +143,10 @@ class MeTabTest {
         gear().assertCountEquals(1)
         gear()[0].performClick()
         waitFor(string(R.string.settings_contributors))
+        // The commit the build comes from, after the time of the build.
+        val commit = string(R.string.settings_build).substringAfter("%1\$s")
+            .replace("%2\$s", BuildConfig.GIT_SHA)
+        assertTrue(commit, compose.shows(commit, substring = true))
         back()
         waitFor("VO2max, running")
         tab(TopLevelDestination.Me).assertIsSelected()

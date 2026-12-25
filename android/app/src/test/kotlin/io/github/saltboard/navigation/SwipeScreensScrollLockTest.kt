@@ -26,6 +26,8 @@ import io.github.saltboard.testing.RecordingHaptics
 import io.github.saltboard.testing.settle
 import io.github.saltboard.testing.settleUntil
 import io.github.saltboard.testing.showsLoading
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -41,7 +43,8 @@ import org.robolectric.annotation.GraphicsMode
  *
  * [LingeringStretchFactory] stands in for a phone's stretch that does not settle, which
  * Robolectric cannot show, and which the pager never takes (`PagerWiggleScrollLockTest` has the
- * details); the edge double click shows that the wiggle pulled past the end.
+ * details); the edge double click shows that the wiggle pulled past the end. The preview of Share
+ * pages through the same pager, over options that scroll in the place of its cards.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -61,13 +64,15 @@ class SwipeScreensScrollLockTest {
         get() = HapticFeedbackType.Reject in haptics.played
 
     /** Opens the app on [start], with [metric]'s detail pushed on it when given. */
-    private fun open(start: QaStart, metric: DetailMetric? = null) {
+    private fun open(start: QaStart, metric: DetailMetric? = null) = open(start) { app ->
+        metric?.let { MetricDetailRoute(it.name, "${app.account.today}", it.defaultRange.name) }
+    }
+
+    private fun open(start: QaStart, routeIn: (SyntheticApp) -> Any?) {
         val app = SyntheticApp(compose.activity)
         app.applySettings(start)
         compose.mainClock.autoAdvance = false
-        val route = metric?.let {
-            MetricDetailRoute(it.name, "${app.account.today}", it.defaultRange.name)
-        }
+        val route = routeIn(app)
         compose.setContent {
             val platform = checkNotNull(LocalOverscrollFactory.current)
             CompositionLocalProvider(
@@ -195,6 +200,42 @@ class SwipeScreensScrollLockTest {
     @Test
     fun metricDetailScrollsAfterAWiggle() = checkScreen(QaStart(), DetailMetric.Sleep)
 
+    /** On the first and on the last page, the Story and the Post (#195). */
+    @Test
+    fun shareOptionsScrollAfterADragOfThePreviewSpringsBack() {
+        open(QaStart()) { app -> ShareRoute(app.account.activities.first().id) }
+        assertScrollsAfterSpringBacks("the Story")
+        val story = pagerOffsets()
+        dragPreview(-WIGGLE_STEP_DP * 2, WIGGLE_FRAMES * 2)
+        assertNotEquals("the Post", story, pagerOffsets())
+        assertScrollsAfterSpringBacks("the Post")
+    }
+
+    /** Short drags to both sides, let go while they move and held still, each with a scroll. */
+    private fun assertScrollsAfterSpringBacks(page: String) {
+        val before = pagerOffsets()
+        for ((step, hold) in listOf(-SHORT_STEP_DP to 0, SHORT_STEP_DP to HOLD_LONG_FRAMES)) {
+            dragPreview(step, SHORT_FRAMES, hold)
+            assertEquals("$page: a drag by $step dp springs back", before, pagerOffsets())
+            assertScrollsVertically("$page, after a drag by $step dp a frame")
+            touch {
+                down(Offset(centerX, height * 0.6f))
+                repeat(DRAG_FRAMES) { moveBy(Offset(0f, height / 3f / DRAG_FRAMES)) }
+                repeat(HOLD_FRAMES) { moveBy(Offset.Zero) }
+                up()
+            }
+            assertEquals("$page: back at the top", 0f, listOffsets().max(), 0f)
+        }
+    }
+
+    /** Moves the finger on the preview sideways by [stepDp] a frame, then holds it for [hold]. */
+    private fun dragPreview(stepDp: Float, frames: Int, hold: Int = 0) = touch {
+        down(Offset(centerX, height / 4f))
+        repeat(frames) { moveBy(Offset(stepDp * density, 0f)) }
+        repeat(hold) { moveBy(Offset.Zero) }
+        up()
+    }
+
     private companion object {
         const val LOAD_STEPS = 60
         const val GESTURE_STEPS = 30
@@ -204,6 +245,11 @@ class SwipeScreensScrollLockTest {
         const val DRAG_FRAMES = 20
         const val HOLD_FRAMES = 3
         const val SWIPE_FRAMES = 10
+
+        /** 60 dp in all, at 250 dp a second: too short and too slow for the next page. */
+        const val SHORT_STEP_DP = 4f
+        const val SHORT_FRAMES = 15
+        const val HOLD_LONG_FRAMES = 13
 
         /** Inside the 16 dp side gutter of a page, left of its cards. */
         const val GUTTER_DP = 8f
