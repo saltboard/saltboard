@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -63,12 +64,18 @@ class SaltboardPeriodPagerTest {
     private val settled = mutableListOf<Int>()
     private val haptics = RecordingHaptics()
 
+    /** Whether the screen's › can be tapped, each time that changes. */
+    private val forward = mutableListOf<Boolean>()
+
     /** Every page composed, by its series and index. */
     private val drawn = mutableListOf<String>()
 
     private fun setPager() {
         compose.setContent {
             SaltboardTheme(darkTheme = false, dynamicColor = false) {
+                val heading = rememberPagerHeading()
+                val canGoForward = heading.canGoForward(page > 0)
+                SideEffect { if (forward.lastOrNull() != canGoForward) forward += canGoForward }
                 CompositionLocalProvider(LocalHapticFeedback provides haptics) {
                     SaltboardPeriodPager(
                         page = page,
@@ -79,6 +86,7 @@ class SaltboardPeriodPagerTest {
                             page = it
                         },
                         modifier = Modifier.size(400.dp, 200.dp).testTag(TAG),
+                        heading = heading,
                         series = series,
                     ) { index ->
                         // What the page keeps while it is composed: which page it was made as.
@@ -191,6 +199,31 @@ class SaltboardPeriodPagerTest {
         assertEquals(0, shownPage())
         assertEquals(listOf(0), settled)
         assertEquals(emptyList<HapticFeedbackType>(), haptics.played)
+    }
+
+    /** A flick lights › when the finger lifts, and it stays lit when the pages come to rest. */
+    @Test
+    fun theArrowOnLightsOnceForAFlick() {
+        setPager()
+        compose.onNodeWithTag(TAG).performTouchInput { swipeRight() }
+        compose.waitForIdle()
+        assertEquals(1, page)
+        assertEquals(listOf(false, true), forward)
+    }
+
+    /** Pages that spring back from a short drag never light › on the current period. */
+    @Test
+    fun theArrowOnStaysOffWhenThePagesSpringBack() {
+        setPager()
+        compose.onNodeWithTag(TAG).performTouchInput {
+            down(Offset(width * 0.1f, centerY))
+            repeat(DRAG_FRAMES) { moveBy(Offset(width * 0.3f / DRAG_FRAMES, 0f)) }
+            repeat(HOLD_FRAMES) { moveBy(Offset.Zero) }
+            up()
+        }
+        compose.waitForIdle()
+        assertEquals(0, page)
+        assertEquals(listOf(false), forward)
     }
 
     /**
