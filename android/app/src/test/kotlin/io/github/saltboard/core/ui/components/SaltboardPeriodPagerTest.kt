@@ -93,8 +93,9 @@ class SaltboardPeriodPagerTest {
     /** The page at the pager's start, if any: while the pages move, none is. */
     private fun restingPages(pages: Int): List<Int> = (0 until pages).filter { index ->
         compose.onAllNodesWithTag("page-$index").fetchSemanticsNodes().any { node ->
-            // A page the pager composes ahead of a swipe is not placed yet.
-            node.layoutInfo.isPlaced && abs(node.boundsInRoot.left) < 1f
+            // A page the pager composes ahead of a swipe is not placed yet. Its bounds would not do:
+            // they are cut at the window, so a page that is still coming in begins there, too.
+            node.layoutInfo.isPlaced && abs(node.positionInRoot.x) < 1f
         }
     }
 
