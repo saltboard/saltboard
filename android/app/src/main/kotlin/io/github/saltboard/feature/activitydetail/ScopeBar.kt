@@ -209,7 +209,10 @@ internal fun ScopeBar(scopes: ScopeSet, selected: Int?, onSelect: (Int?) -> Unit
     }
 }
 
-/** The chip of one [entry], read as [description]; while it is [chosen] a tap goes back to the whole activity. */
+/**
+ * The chip of one [entry], read as [description]; while it is [chosen] a tap goes back to the whole
+ * activity.
+ */
 @Composable
 private fun EntryChip(
     entry: RunScope,
