@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Sinhala (si). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="me_changes_title">පසුගිය මාස කිහිපය තුළ</string>
+    <string name="me_changes_improving">වැඩිදියුණු වෙමින්</string>
+    <string name="me_changes_higher">වෙනදාට වඩා ඉහළයි</string>
+    <string name="me_changes_lower">වෙනදාට වඩා පහළයි</string>
+    <string name="me_changes_steady">ස්ථාවරයි</string>
+    <plurals name="me_changes_days">
+        <item quantity="one">පසුගිය දින %1$s: %2$s, ඊට පෙර: %3$s</item>
+        <item quantity="other">පසුගිය දින %1$s: %2$s, ඊට පෙර: %3$s</item>
+    </plurals>
+    <plurals name="me_changes_nights">
+        <item quantity="one">පසුගිය රාත්‍රී %1$s: %2$s, ඊට පෙර: %3$s</item>
+        <item quantity="other">පසුගිය රාත්‍රී %1$s: %2$s, ඊට පෙර: %3$s</item>
+    </plurals>
+    <string name="me_changes_weeks">පසුගිය සති %1$s: සතියකට %2$s, ඊට පෙර: %3$s</string>
+    <string name="me_reference_title">යොමු අගයට පහළින්</string>
+    <string name="me_reference_intensity_title">සතියකට තීව්‍ර මිනිත්තු, පසුගිය සති %1$s</string>
+    <string name="me_reference_intensity">වැඩිහිටියන් සඳහා යොමු අගය: මිනිත්තු %1$s හෝ ඊට වැඩි (WHO)</string>
+    <string name="me_reference_sleep_title">නින්ද, පසුගිය රාත්‍රී %1$s</string>
+    <string name="me_reference_sleep">වැඩිහිටියන් සඳහා යොමු අගය: පැය %1$s හෝ ඊට වැඩි (AASM සහ SRS)</string>
+    <string name="me_months_title">ඔබේම මාස අතර ඔබ</string>
+    <string name="me_months_floors">තට්ටු</string>
+    <string name="me_months_dots">මාසයකට එක තිතකි, අගය අඩු වූ මාස පුරවා ඇත</string>
+    <string name="me_months_unit_steps">දිනකට පියවර</string>
+    <string name="me_months_unit_floors">දිනකට තට්ටු</string>
+    <string name="me_months_unit_distance">මසකට %1$s</string>
+    <string name="me_months_unit_intensity">සතියකට මිනිත්තු</string>
+    <string name="me_months_spoken_steps">දිනකට පියවර %1$s</string>
+    <string name="me_months_spoken_floors">දිනකට තට්ටු %1$s</string>
+    <string name="me_months_spoken_distance">මසකට %1$s</string>
+    <string name="me_months_spoken_intensity">සතියකට මිනිත්තු %1$s</string>
+    <string name="me_months_previous">පෙර මාසය</string>
+    <string name="me_months_next">ඊළඟ මාසය</string>
+    <plurals name="me_months_steps_highest">
+        <item quantity="one">%1$s: ඊට පෙර මාස %2$s අතරින් ඕනෑම මාසයකට වඩා වැඩි පියවර</item>
+        <item quantity="other">%1$s: ඊට පෙර මාස %2$s අතරින් ඕනෑම මාසයකට වඩා වැඩි පියවර</item>
+    </plurals>
+    <plurals name="me_months_steps_lowest">
+        <item quantity="one">%1$s: ඊට පෙර මාස %2$s අතරින් ඕනෑම මාසයකට වඩා අඩු පියවර</item>
+        <item quantity="other">%1$s: ඊට පෙර මාස %2$s අතරින් ඕනෑම මාසයකට වඩා අඩු පියවර</item>
+    </plurals>
+    <plurals name="me_months_steps_higher">
+        <item quantity="one">%1$s: ඊට පෙර මාස %3$s අතරින් %2$sකට වඩා වැඩි පියවර</item>
+        <item quantity="other">%1$s: ඊට පෙර මාස %3$s අතරින් %2$sකට වඩා වැඩි පියවර</item>
+    </plurals>
+    <plurals name="me_months_steps_lower">
+        <item quantity="one">%1$s: ඊට පෙර මාස %3$s අතරින් %2$sකට වඩා අඩු පියවර</item>
+        <item quantity="other">%1$s: ඊට පෙර මාස %3$s අතරින් %2$sකට වඩා අඩු පියවර</item>
+    </plurals>
+    <plurals name="me_months_floors_highest">
+        <item quantity="one">%1$s: ඊට පෙර මාස %2$s අතරින් ඕනෑම මාසයකට වඩා වැඩි තට්ටු</item>
+        <item quantity="other">%1$s: ඊට පෙර මාස %2$s අතරින් ඕනෑම මාසයකට වඩා වැඩි තට්ටු</item>
+    </plurals>
+    <plurals name="me_months_floors_lowest">
+        <item quantity="one">%1$s: ඊට පෙර මාස %2$s අතරින් ඕනෑම මාසයකට වඩා අඩු තට්ටු</item>
+        <item quantity="other">%1$s: ඊට පෙර මාස %2$s අතරින් ඕනෑම මාසයකට වඩා අඩු තට්ටු</item>
+    </plurals>
+    <plurals name="me_months_floors_higher">
+        <item quantity="one">%1$s: ඊට පෙර මාස %3$s අතරින් %2$sකට වඩා වැඩි තට්ටු</item>
+        <item quantity="other">%1$s: ඊට පෙර මාස %3$s අතරින් %2$sකට වඩා වැඩි තට්ටු</item>
+    </plurals>
+    <plurals name="me_months_floors_lower">
+        <item quantity="one">%1$s: ඊට පෙර මාස %3$s අතරින් %2$sකට වඩා අඩු තට්ටු</item>
+        <item quantity="other">%1$s: ඊට පෙර මාස %3$s අතරින් %2$sකට වඩා අඩු තට්ටු</item>
+    </plurals>
+    <plurals name="me_months_running_highest">
+        <item quantity="one">%1$s: ඊට පෙර මාස %2$s අතරින් ඕනෑම මාසයකට වඩා වැඩියෙන් දිවීම</item>
+        <item quantity="other">%1$s: ඊට පෙර මාස %2$s අතරින් ඕනෑම මාසයකට වඩා වැඩියෙන් දිවීම</item>
+    </plurals>
+    <plurals name="me_months_running_lowest">
+        <item quantity="one">%1$s: ඊට පෙර මාස %2$s අතරින් ඕනෑම මාසයකට වඩා අඩුවෙන් දිවීම</item>
+        <item quantity="other">%1$s: ඊට පෙර මාස %2$s අතරින් ඕනෑම මාසයකට වඩා අඩුවෙන් දිවීම</item>
+    </plurals>
+    <plurals name="me_months_running_higher">
+        <item quantity="one">%1$s: ඊට පෙර මාස %3$s අතරින් %2$sකට වඩා වැඩියෙන් දිවීම</item>
+        <item quantity="other">%1$s: ඊට පෙර මාස %3$s අතරින් %2$sකට වඩා වැඩියෙන් දිවීම</item>
+    </plurals>
+    <plurals name="me_months_running_lower">
+        <item quantity="one">%1$s: ඊට පෙර මාස %3$s අතරින් %2$sකට වඩා අඩුවෙන් දිවීම</item>
+        <item quantity="other">%1$s: ඊට පෙර මාස %3$s අතරින් %2$sකට වඩා අඩුවෙන් දිවීම</item>
+    </plurals>
+    <plurals name="me_months_intensity_highest">
+        <item quantity="one">%1$s: ඊට පෙර මාස %2$s අතරින් ඕනෑම මාසයකට වඩා වැඩි තීව්‍ර මිනිත්තු</item>
+        <item quantity="other">%1$s: ඊට පෙර මාස %2$s අතරින් ඕනෑම මාසයකට වඩා වැඩි තීව්‍ර මිනිත්තු</item>
+    </plurals>
+    <plurals name="me_months_intensity_lowest">
+        <item quantity="one">%1$s: ඊට පෙර මාස %2$s අතරින් ඕනෑම මාසයකට වඩා අඩු තීව්‍ර මිනිත්තු</item>
+        <item quantity="other">%1$s: ඊට පෙර මාස %2$s අතරින් ඕනෑම මාසයකට වඩා අඩු තීව්‍ර මිනිත්තු</item>
+    </plurals>
+    <plurals name="me_months_intensity_higher">
+        <item quantity="one">%1$s: ඊට පෙර මාස %3$s අතරින් %2$sකට වඩා වැඩි තීව්‍ර මිනිත්තු</item>
+        <item quantity="other">%1$s: ඊට පෙර මාස %3$s අතරින් %2$sකට වඩා වැඩි තීව්‍ර මිනිත්තු</item>
+    </plurals>
+    <plurals name="me_months_intensity_lower">
+        <item quantity="one">%1$s: ඊට පෙර මාස %3$s අතරින් %2$sකට වඩා අඩු තීව්‍ර මිනිත්තු</item>
+        <item quantity="other">%1$s: ඊට පෙර මාස %3$s අතරින් %2$sකට වඩා අඩු තීව්‍ර මිනිත්තු</item>
+    </plurals>
+    <plurals name="me_months_equal">
+        <item quantity="one">%1$s: ඊට පෙර මාස %2$s හා සමානයි</item>
+        <item quantity="other">%1$s: ඊට පෙර මාස %2$s හා සමානයි</item>
+    </plurals>
+</resources>

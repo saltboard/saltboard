@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Tamil (ta). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="settings_surf_art">ஓவியங்கள்</string>
+    <string name="settings_surf_art_hint">விளையாட்டுக் காட்சிகளும் வேடிக்கையான ஒப்பீடுகளும்</string>
+    <string name="act_sweat_loss">வியர்வை இழப்பு</string>
+    <string name="act_sweat_garmin_estimate">Garmin மதிப்பீடு</string>
+    <string name="act_sweat_info_text">வியர்வை இழப்பு என்பது இந்தப் பயிற்சியின்போது உங்கள் உடல் இழந்த திரவத்தின் அளவு பற்றிய Garmin மதிப்பீடு. அது எப்படிக் கணக்கிடப்படுகிறது என்பதை Garmin வெளியிடுவதில்லை, எனவே தோராயமான அளவாக மட்டுமே கருதவும். இது எவ்வளவு குடிக்க வேண்டும் என்பதற்கான பரிந்துரை அல்ல.</string>
+    <plurals name="cmp_palms">
+        <item quantity="one">≈ %1$s தென்னை மரம்</item>
+        <item quantity="other">≈ %1$s தென்னை மரங்கள்</item>
+    </plurals>
+    <plurals name="cmp_pool_lengths">
+        <item quantity="one">≈ %1$s நீச்சல் குள நீளம்</item>
+        <item quantity="other">≈ %1$s நீச்சல் குள நீளங்கள்</item>
+    </plurals>
+    <string name="cmp_palm_info">ஒப்பிட்டுப் பார்க்க: உயரமான தென்னை மரம் சுமார் %1$s இருக்கும்.</string>
+    <string name="cmp_pool_info">ஒப்பிட்டுப் பார்க்க: ஒலிம்பிக் நீச்சல் குளத்தின் நீளம் %1$s ஆகும்.</string>
+    <string name="act_stat_info_action">விவரங்களைக் காட்டு</string>
+    <string name="act_laps_title">சுற்றுகள்</string>
+    <string name="act_splits_title">ஸ்ப்ளிட்கள்</string>
+    <string name="act_intervals_title">இன்டர்வல்கள்</string>
+    <string name="act_splits_per_km">ஒரு km-க்கு</string>
+    <string name="act_intervals_repeat">%1$d × %2$s</string>
+    <string name="act_laps_auto">தானியங்குச் சுற்று: ஒவ்வொரு %1$s</string>
+    <string name="act_laps_button">சுற்று பட்டன்</string>
+    <string name="act_splits_computed">GPS மூலம் கணக்கிடப்பட்டது (சுற்றுகள் பதிவாகவில்லை)</string>
+    <string name="act_laps_workout">வாட்ச்சில் உள்ள பயிற்சிப் படிகள்</string>
+    <string name="act_laps_pool">குளம் %1$s</string>
+    <string name="act_laps_faster">வேகம்</string>
+    <string name="act_laps_slower">மெதுவு</string>
+    <string name="act_laps_elevation_note">நிழல் = உயர விவரம்</string>
+    <string name="act_laps_grey_note">சாம்பல் = வார்ம்-அப், மீட்சி, கூல்-டவுன்</string>
+    <string name="act_laps_rest_note">சாம்பல் = ஓய்வு</string>
+    <string name="act_laps_fastest">மிக வேகம்</string>
+    <string name="act_col_lap">சுற்று</string>
+    <string name="act_col_km">km</string>
+    <string name="act_col_interval">இன்டர்வல்</string>
+    <string name="act_col_step">படி</string>
+    <string name="act_col_pace_km">பேஸ் /km</string>
+    <string name="act_col_pace_per_meters">பேஸ் /%1$s m</string>
+    <string name="act_col_pace_per_yards">பேஸ் /%1$s yd</string>
+    <string name="act_col_split_per_meters">ஸ்ப்ளிட் /%1$s m</string>
+    <string name="act_col_pace">பேஸ்</string>
+    <string name="act_col_vs_avg">சராசரிக்கு</string>
+    <string name="act_col_avg_hr">சராசரி HR</string>
+    <string name="act_col_dist">தூரம்</string>
+    <string name="act_col_time">நேரம்</string>
+    <string name="act_col_kmh">km/h</string>
+    <string name="act_col_avg_w">சராசரி W</string>
+    <string name="act_col_elev">உயரம் ↑ / ↓</string>
+    <string name="act_col_swolf">SWOLF</string>
+    <string name="act_lap_rest">ஓய்வு %1$s</string>
+    <string name="act_lap_length">நீளம் %1$d</string>
+    <string name="act_step_warmup">வார்ம்-அப்</string>
+    <string name="act_step_cooldown">கூல்-டவுன்</string>
+    <string name="act_step_recovery">மீட்சி</string>
+    <string name="act_step_rest">ஓய்வு</string>
+    <string name="act_step_work">உழைப்பு</string>
+    <string name="act_step_numbered">%1$d · %2$s</string>
+    <string name="act_laps_show_all">அனைத்தையும் காட்டு (%1$d)</string>
+    <string name="act_laps_show_lengths">நீளங்களைக் காட்டு: %1$s</string>
+    <string name="act_laps_hide_lengths">நீளங்களை மறை: %1$s</string>
+    <string name="act_lap_faster_by">சராசரியை விட வேகம், வித்தியாசம்: %1$s</string>
+    <string name="act_lap_slower_by">சராசரியை விட மெதுவு, வித்தியாசம்: %1$s</string>
+    <string name="act_lap_same_as_avg">சராசரிக்குச் சமம்</string>
+    <string name="act_lap_hr_spoken">இதயத் துடிப்பு %1$s</string>
+    <string name="act_lap_power_spoken">சராசரி பவர் %1$s</string>
+    <string name="act_lap_climb_spoken">ஏற்றம் %1$s, இறக்கம் %2$s</string>
+    <string name="act_lap_show_whole">முழுப் பயிற்சியையும் காட்டு</string>
+    <string name="act_laps_chart_description">%1$s, %2$s என்ற சராசரியுடன் ஒப்பிடப்படுகிறது.</string>
+    <string name="act_laps_chart_fastest">மிக வேகம்: %1$s, %2$s, %3$s.</string>
+    <string name="act_laps_chart_slowest">மிக மெதுவு: %1$s, %2$s.</string>
+    <string name="act_stat_lap_calories">கலோரிகள் · சுற்றின் மொத்தம்</string>
+    <string name="act_lap_number">சுற்று %1$d</string>
+    <string name="act_split_number">ஸ்ப்ளிட் %1$d</string>
+    <string name="act_interval_number">இன்டர்வல் %1$d</string>
+    <string name="act_lap_no_gps">இந்தச் சுற்றுக்கு GPS இல்லை</string>
+    <string name="act_split_no_gps">இந்த ஸ்ப்ளிட்டுக்கு GPS இல்லை</string>
+    <string name="act_interval_no_gps">இந்த இன்டர்வலுக்கு GPS இல்லை</string>
+    <string name="act_map_of_lap">சுற்று %1$d: வரைபடம்</string>
+    <string name="act_map_of_split">ஸ்ப்ளிட் %1$d: வரைபடம்</string>
+    <string name="act_map_of_interval">இன்டர்வல் %1$d: வரைபடம்</string>
+    <string name="act_map_no_route_wave">அலை %1$d: வரைபடத்தில் பாதை இல்லை</string>
+    <string name="act_map_no_route_run">சறுக்கு %1$d: வரைபடத்தில் பாதை இல்லை</string>
+    <string name="act_map_no_route_lap">சுற்று %1$d: வரைபடத்தில் பாதை இல்லை</string>
+    <string name="act_map_no_route_split">ஸ்ப்ளிட் %1$d: வரைபடத்தில் பாதை இல்லை</string>
+    <string name="act_map_no_route_interval">இன்டர்வல் %1$d: வரைபடத்தில் பாதை இல்லை</string>
+    <string name="act_map_of_whole_session">முழு அமர்வின் வரைபடம்</string>
+    <string name="act_map_of_whole_run">முழு ஓட்டத்தின் வரைபடம்</string>
+    <string name="act_map_of_whole_walk">முழு நடையின் வரைபடம்</string>
+    <string name="act_map_of_whole_hike">முழு ஹைக்கிங்கின் வரைபடம்</string>
+    <string name="act_map_of_whole_ride">முழு சைக்கிள் பயணத்தின் வரைபடம்</string>
+    <string name="act_map_of_whole_swim">முழு நீச்சலின் வரைபடம்</string>
+    <string name="act_map_of_whole_activity">முழுப் பயிற்சியின் வரைபடம்</string>
+    <string name="act_whole_session">அமர்வு</string>
+    <string name="act_whole_run">முழு ஓட்டம்</string>
+    <string name="act_whole_walk">முழு நடை</string>
+    <string name="act_whole_hike">முழு ஹைக்கிங்</string>
+    <string name="act_whole_ride">முழு சைக்கிள் பயணம்</string>
+    <string name="act_whole_swim">முழு நீச்சல்</string>
+    <string name="act_whole_activity">முழுப் பயிற்சி</string>
+    <plurals name="act_count_waves">
+        <item quantity="one">%1$d அலை</item>
+        <item quantity="other">%1$d அலைகள்</item>
+    </plurals>
+    <plurals name="act_count_runs">
+        <item quantity="one">%1$d சறுக்கு</item>
+        <item quantity="other">%1$d சறுக்குகள்</item>
+    </plurals>
+    <plurals name="act_count_laps">
+        <item quantity="one">%1$d சுற்று</item>
+        <item quantity="other">%1$d சுற்றுகள்</item>
+    </plurals>
+    <plurals name="act_count_splits">
+        <item quantity="one">%1$d ஸ்ப்ளிட்</item>
+        <item quantity="other">%1$d ஸ்ப்ளிட்கள்</item>
+    </plurals>
+    <plurals name="act_count_intervals">
+        <item quantity="one">%1$d இன்டர்வல்</item>
+        <item quantity="other">%1$d இன்டர்வல்கள்</item>
+    </plurals>
+    <string name="act_scope_entry_of">%1$s, மொத்தம் %2$d</string>
+    <string name="act_scope_stats_entry">புள்ளிவிவரங்கள் இந்தத் தேர்வுக்கு மட்டும்</string>
+    <string name="act_scope_announce_whole">%1$s, %2$s. புள்ளிவிவரங்கள் முழுமைக்கும் உரியவை.</string>
+    <string name="act_fit_title_waves">அலைகள் ஏற்றப்படவில்லை</string>
+    <string name="act_fit_title_laps">சுற்றுகள் ஏற்றப்படவில்லை</string>
+    <string name="act_fit_title_details">சில விவரங்கள் ஏற்றப்படவில்லை</string>
+    <string name="act_fit_offline">ஆஃப்லைனில் உள்ளீர்கள். அலைகள், சறுக்குகள், சுற்றுகள், வாட்ச் மாடல் ஆகியவை பயிற்சிக் கோப்பிலிருந்து வருகின்றன; Saltboard அதை Garmin-இலிருந்து ஒருமுறை பதிவிறக்கும். மீண்டும் ஆன்லைனில் வந்ததும் அது மறுபடி முயலும்.</string>
+    <string name="act_fit_rate_limited">Garmin தற்போது பிஸியாக உள்ளதால், அலைகள், சறுக்குகள், சுற்றுகள், வாட்ச் மாடல் உள்ள பயிற்சிக் கோப்பைப் பதிவிறக்க முடியவில்லை. ஒரு நிமிடத்தில் மீண்டும் முயலவும்.</string>
+    <string name="act_fit_failed">அலைகள், சறுக்குகள், சுற்றுகள், வாட்ச் மாடல் உள்ள பயிற்சிக் கோப்பை Garmin-இலிருந்து பதிவிறக்க முடியவில்லை.</string>
+    <string name="act_fit_no_file">இந்தப் பயிற்சிக்கு வாட்ச்சிலிருந்து வந்த கோப்பு எதுவும் Garmin-இடம் இல்லை. எனவே அலைகள், சறுக்குகள், சுற்றுகள், வாட்ச் மாடல் காட்டப்படவில்லை.</string>
+    <string name="act_fit_unreadable">இந்தப் பயிற்சிக்கு வாட்ச்சிலிருந்து வந்த கோப்பை Saltboard படிக்க முடியவில்லை. எனவே அலைகள், சறுக்குகள், சுற்றுகள், வாட்ச் மாடல் காட்டப்படவில்லை.</string>
+    <string name="act_loading_map">வரைபடம் ஏற்றப்படுகிறது</string>
+    <string name="act_loading_heart_rate_chart">இதயத் துடிப்பு விளக்கப்படம் ஏற்றப்படுகிறது</string>
+    <string name="act_loading_speed_chart">வேக விளக்கப்படம் ஏற்றப்படுகிறது</string>
+    <string name="act_details_title">வரைபடமும் விளக்கப்படங்களும் ஏற்றப்படவில்லை</string>
+    <string name="act_details_offline">ஆஃப்லைனில் உள்ளீர்கள். மீண்டும் ஆன்லைனில் வந்ததும் வரைபடமும் விளக்கப்படங்களும் ஏற்றப்படும்.</string>
+    <string name="act_details_failed">வரைபடத்தையும் விளக்கப்படங்களையும் Garmin அனுப்பவில்லை. சிறிது நேரத்தில் மீண்டும் முயலவும்.</string>
+    <string name="act_details_title_charts">விளக்கப்படங்கள் ஏற்றப்படவில்லை</string>
+    <string name="act_details_offline_charts">ஆஃப்லைனில் உள்ளீர்கள். மீண்டும் ஆன்லைனில் வந்ததும் விளக்கப்படங்கள் ஏற்றப்படும்.</string>
+    <string name="act_details_failed_charts">விளக்கப்படங்களை Garmin அனுப்பவில்லை. சிறிது நேரத்தில் மீண்டும் முயலவும்.</string>
+    <string name="act_details_title_map">வரைபடம் ஏற்றப்படவில்லை</string>
+    <string name="act_details_offline_map">ஆஃப்லைனில் உள்ளீர்கள். மீண்டும் ஆன்லைனில் வந்ததும் வரைபடம் ஏற்றப்படும்.</string>
+    <string name="act_details_failed_map">வரைபடத்தை Garmin அனுப்பவில்லை. சிறிது நேரத்தில் மீண்டும் முயலவும்.</string>
+</resources>

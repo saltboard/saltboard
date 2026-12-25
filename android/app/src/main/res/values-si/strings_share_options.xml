@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Sinhala (si). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="share_show_brand">Saltboard පෙන්වන්න</string>
+    <string name="share_show_brand_hint">රූපයේ යෙදුමේ අයිකනය සහ නම. Garmin මූලාශ්‍ර සටහන සැමවිටම පවතී.</string>
+    <string name="share_preview_expand">සම්පූර්ණ පෙරදසුන පෙන්වන්න</string>
+    <string name="share_show_name">ව්‍යායාමයේ නම පෙන්වන්න</string>
+    <string name="share_show_name_hint">ක්‍රීඩාව වෙනුවට “%1$s”, රූපය සමඟ යවන පෙළේද එසේමය</string>
+</resources>

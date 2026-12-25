@@ -48,6 +48,8 @@ class StringsTagTest {
         assertEquals("nl", tag("nl-BE"))
         assertEquals("ja", tag("ja-JP"))
         assertEquals("ko", tag("ko-KR"))
+        assertEquals("si", tag("si-LK"))
+        assertEquals("ta", tag("ta-LK"))
     }
 
     @Test

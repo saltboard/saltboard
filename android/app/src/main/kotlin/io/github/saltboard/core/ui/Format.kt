@@ -95,17 +95,22 @@ object Format {
         hoursMinutesRawParts(hours, minutes).map { Bidi.isolate(it) }
 
     /** [hoursMinutesText] without the isolate, for values that wrap it in a larger run. */
-    private fun hoursMinutesRaw(hours: Long, minutes: Long): String =
-        hoursMinutesRawParts(hours, minutes).joinToString(" ")
+    private fun hoursMinutesRaw(hours: Long, minutes: Long, sign: String = ""): String =
+        hoursMinutesRawParts(hours, minutes, sign).joinToString(" ")
 
-    private fun hoursMinutesRawParts(hours: Long, minutes: Long): List<String> {
+    /** The parts, with [sign] before the first number: `+1h`, `05m`. */
+    private fun hoursMinutesRawParts(hours: Long, minutes: Long, sign: String = ""): List<String> {
         val sym = symbols()
         return if (hours > 0) {
-            listOf("${digits(hours)}${sym.hour}", "${digits(minutes, 2)}${sym.minute}")
+            listOf(compact(sign + digits(hours), sym.hour), compact(digits(minutes, 2), sym.minute))
         } else {
-            listOf("${digits(minutes)}${sym.minute}")
+            listOf(compact(sign + digits(minutes), sym.minute))
         }
     }
+
+    /** `7h`, the unit right behind its [number], or `පැය 7` where it stands first ([unitStandsFirst]). */
+    private fun compact(number: String, unit: String): String =
+        if (unitStandsFirst(unit)) "$unit $number" else number + unit
 
     /** Seconds -> `1:12:04` / `42:10` (activity durations). */
     fun clock(seconds: Number?): String {
@@ -200,10 +205,14 @@ object Format {
 
     /**
      * Rewrites the hour fields of a date/time [pattern] (quoted literals untouched) to 24-hour
-     * `HH` without a day-period marker, or to 12-hour `h` with one (appended when missing). A
-     * pattern already in the wanted cycle is returned as is.
+     * `HH` without a day-period marker, or to 12-hour `h` with one (when missing, appended, or set
+     * before the hour with [markerFirst]). A pattern already in the wanted cycle is returned as is.
      */
-    internal fun withHourCycle(pattern: String, is24Hour: Boolean): String {
+    internal fun withHourCycle(
+        pattern: String,
+        is24Hour: Boolean,
+        markerFirst: Boolean = locale().language in MARKER_FIRST_LANGUAGES,
+    ): String {
         val fields = unquoted(pattern)
         val has12 = fields.any { it == 'h' || it == 'K' }
         val has24 = fields.any { it == 'H' || it == 'k' }
@@ -212,26 +221,31 @@ object Format {
 
             !is24Hour && has24 -> {
                 val twelve = mapFields(pattern, ::toTwelveHour)
-                if (markerIndex(twelve) >= 0) twelve else "$twelve a"
+                when {
+                    markerIndex(twelve) >= 0 -> twelve
+                    markerFirst -> twelve.replaceFirst("h", "a h")
+                    else -> "$twelve a"
+                }
             }
 
             else -> pattern
         }
     }
 
+    /** Languages that write the day period before the hour (`ප.ව. 1.05`) but have 24-hour patterns. */
+    private val MARKER_FIRST_LANGUAGES = setOf("si", "ta")
+
     private const val MINUTES_PER_DAY = 24L * 60
 
     /** Signed minutes -> `−20m`, `+1h 05m`, `0m` (a true minus sign, like Garmin Connect). */
     fun signedMinutes(minutes: Int): String {
         val total = abs(minutes).toLong()
-        val magnitude = hoursMinutesRaw(total / 60, total % 60)
-        return Bidi.isolate(
-            when {
-                minutes > 0 -> "+$magnitude"
-                minutes < 0 -> "\u2212$magnitude"
-                else -> magnitude
-            },
-        )
+        val sign = when {
+            minutes > 0 -> "+"
+            minutes < 0 -> "\u2212"
+            else -> ""
+        }
+        return Bidi.isolate(hoursMinutesRaw(total / 60, total % 60, sign))
     }
 
     /** Meters -> `6.4 km` / `4.0 mi` (or `850 m` / `300 ft` for short distances). */
@@ -371,7 +385,7 @@ object Format {
     fun kcalSymbol(): String = symbols().kcal
 
     /** Whole hours for chart axes: `8h` (the [FormatSymbols.hour] symbol). */
-    fun hours(value: Number): String = "${integer(value)}${symbols().hour}"
+    fun hours(value: Number): String = compact(integer(value), symbols().hour)
 
     /** The unit of a count of minutes alone ("min"). */
     fun minutesSymbol(): String = symbols().minutes

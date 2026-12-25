@@ -3,7 +3,7 @@
 Platform-neutral spec. Saltboard follows the phone's language, or the language chosen for the app (§1.1), and
 falls back to **English** for anything a translation leaves out. Shipped: Polish, Arabic (RTL), Russian, German,
 Spanish, French, Chinese Simplified (zh-Hans), Chinese Traditional (zh-Hant, Taiwan usage), Japanese,
-Portuguese (Brazil, pt-BR, and Portugal, pt-PT), Indonesian (`in`), Italian, Dutch and Korean.
+Portuguese (Brazil, pt-BR, and Portugal, pt-PT), Indonesian (`in`), Italian, Dutch, Korean, Sinhala and Tamil.
 Every rule below is written so the next language only needs strings and the §7 checklist.
 
 ## 1. Decisions
@@ -18,7 +18,7 @@ Every rule below is written so the next language only needs strings and the §7 
 | Digits | **The locale's own digits** (Arabic-Indic `١٢٣` in `ar-EG`, Latin in `ar-AE` or when the user picks Latin digits in the phone's regional settings, `-u-nu-latn`). Never mixed on one screen: every number, time and date goes through one formatter that writes the locale's digits (§3.4). |
 | Chart time axes in RTL | **Mirror**: time runs right → left, older at the right, like the text. The day/week/month pagers mirror the same way (Compose does it for `HorizontalPager`, which `SaltboardHorizontalPager` wraps), so swiping towards "earlier" and reading a chart towards "earlier" go the same direction. |
 | Numbers, units, clock times in RTL | Stay **LTR** inside the RTL line: `5:32 /km`, `7h 05m`, `13:05`, `2026`. Unit symbols are translated where the language writes them differently (`كم`, `км`, `公里`). |
-| Thai and Hindi | **Not shipped and not used as stress languages now.** Their failure classes are covered by the shipped list: line breaking without spaces (Chinese, Japanese), tall marks and complex shaping (Arabic), long words (German). Revisit only with a market reason (an issue labelled `idea`). |
+| Thai and Hindi | **Not shipped and not used as stress languages now.** Their failure classes are covered by the shipped list: line breaking without spaces (Chinese, Japanese), tall marks and complex shaping (Arabic, Sinhala, Tamil), long words (German). Revisit only with a market reason (an issue labelled `idea`). |
 | Text from Garmin | Codes are translated by the app from its own strings with English for unknown codes; free text (activity names, places, device models) is shown as Garmin sends it. The Personal API ignores `Accept-Language` (§8). |
 | Translations | **All text is made by AI**: the English strings are written with AI, and every translation is made by AI from them; both ship as they are, and mistakes are corrected when someone reports or fixes them. Every translated string file says so in its header comment (§5), and so does the app in every language: Settings → **Language** has the AI note and the report row, worded for the strings on screen: "Written with AI" and **Report a text mistake** in English, "Translated with AI" and **Report a translation mistake** in a translation, each with the hint "AI can make mistakes, so some words may be wrong." in its language. The report row opens the `translation_mistake.yml` issue form with only the shipped tag of the strings on screen (`AppLocale.stringsTag`: `pl`, `zh-Hant`, never the full locale; `en` for English, an unshipped language or a pseudo-locale) and the app version filled in. How to report or correct a mistake: `CONTRIBUTING.md` "Correcting a translation". |
 
@@ -31,8 +31,8 @@ choice as supporting text: "Automatic (English)", "Automatic (Deutsch)", or the 
 - **Picker**: a full-screen pushed screen titled "App language". First **Automatic (X)**, X being the language
   Automatic gives from the phone's own language list (`[da-DK]` → English, `[de-AT, en]` → Deutsch, `[zh-TW]` →
   繁體中文), with the hint "Uses your phone's language, or English if Saltboard isn't available in it". Then every
-  shipped language in a fixed order, Latin, Cyrillic, Arabic, CJK: Bahasa Indonesia, Deutsch, English, Español,
-  Français, Italiano, Nederlands, Polski, Português (Brasil), Português (Portugal), Русский, العربية, 日本語, 한국어, 简体中文, 繁體中文.
+  shipped language in a fixed order, Latin, Cyrillic, Arabic, Sinhala, Tamil, CJK: Bahasa Indonesia, Deutsch, English, Español,
+  Français, Italiano, Nederlands, Polski, Português (Brasil), Português (Portugal), Русский, العربية, සිංහල, தமிழ், 日本語, 한국어, 简体中文, 繁體中文.
 - **Names**: each language in its own language, from `translatable="false"` resources (not
   `Locale.getDisplayName`, which differs between Android versions). Each name is a bidi isolate (FSI … PDI), so
   "العربية" in an English list and "English" in an Arabic list align with the other rows, and carries its own locale
@@ -173,29 +173,46 @@ Português (Portugal) as equal choices. Numbers and dates come from CLDR through
 - Date formats are where fixed patterns fail most: `d MMM` gives `6 12月`; only CLDR skeletons (§3.3) and
   `DateIntervalFormat` for ranges give `12月6日` and `12月1日～7日`.
 
-### 2.4 Thai and Hindi (not shipped; for reference)
+### 2.4 Sinhala and Tamil
+
+- **Tall letters**: vowel signs stand far above and below the letters ("ක්‍රි", "ණූ", "ழு"). In Noto Sans Sinhala and Tamil they
+  reach from 0.98 of the font size above the baseline to 0.32 below it, more than the lines of M3's largest styles
+  (1.12). Both languages use the system font, and no line is lower than 1.4 times its letters
+  (`SaltboardTallTypography`; `TallScriptTextTest` measures the strings). Text on the share image has the font's own lines.
+- **Wide letters**: a Tamil word takes up to half as much room again as its German one. The short labels therefore have
+  short words: `பயிற்சி` and `ව්‍යායාම` for an activity, `HR` for the heart rate on tiles and in tables.
+- **Joined letters**: Sinhala writes `ක්‍ර`, `ප්‍ර` and `ව්‍ය` with a zero-width joiner (U+200D) after the hal kirima;
+  without it the font draws them apart (`StringResourcesTest`).
+- **Unit first**: a Sinhala noun stands before its number, so hours, minutes, years and waves do too
+  (`පැය 7 මිනි 05`, `රැලි 17`; `unitStandsFirst`), with a sign right at the number (`මිනි +20`). Symbols stay behind it
+  (`6.4 km`). Tamil has the number first (`7மணி 05நிமி`).
+- **Clock**: both write the day period before the hour (`ප.ව. 1.05`, `பிற்பகல் 1:05`), also where the region's own pattern has
+  24 hours (`Format.withHourCycle`). Sinhala parts hours and minutes with a full stop.
+- **Digits**: Latin in both (CLDR default numbering). Tamil groups by lakh from 100,000 on: `1,23,456`.
+
+### 2.5 Thai and Hindi (not shipped; for reference)
 
 Thai has no spaces between words (dictionary line breaking) and stacked vowel/tone marks above and below the
 line; Devanagari has conjunct shaping and a head line. Both need generous line height and the system font.
 The rules of 2.2 and 2.3 already cover them.
 
-### 2.5 Plurals
+### 2.6 Plurals
 
 CLDR categories differ: English one/other; Polish and Russian one/few/many/other (`1 aktywność`,
 `2 aktywności`, `5 aktywności`, `1,5 kilometra`); Arabic zero/one/two/few/many/other (`نشاط واحد`, `نشاطان`,
 `٣ أنشطة`, `١١ نشاطًا`, `١٠٠ نشاط`; one and two are written as words without the number); Chinese and
-Japanese other only, like Korean; Dutch one/other; Spanish, French, Italian and Portuguese one/many/other (`many` only for millions:
+Japanese other only, like Korean; Dutch, Sinhala and Tamil one/other (Sinhala "one" is 0 and 1); Spanish, French, Italian and Portuguese one/many/other (`many` only for millions:
 `1 milhão de passos`); Indonesian other only (a noun does not change after a number: `1 aktivitas`,
 `5 aktivitas`). §4 has the rules. Where a string carries two counts (`3 of 7 days`), Arabic uses a
 neutral "noun: x of y" form (`الأيام: ٣ من ٧`) that is right for every category.
 
-### 2.6 Numbers, dates and units per locale
+### 2.7 Numbers, dates and units per locale
 
 Decimal comma (`6,4 km` in Polish, German, French, Italian, Dutch, Russian), grouping with a no-break space (`12 345`), the
 24-hour clock and the day-month order (`6 gru`, `Dec 6` in US English), week start (Monday in Poland), Arabic-
 Indic digits. All of it comes from the locale through `Format` (§3); nothing is hard-coded.
 
-### 2.7 Text on share images
+### 2.8 Text on share images
 
 The share image is rendered on the phone in the app's language: title (the activity name as Garmin has it),
 the date (§3.3 skeleton, upper-cased with the locale's rules: `Format.locale()`), metric labels and the
@@ -204,7 +221,7 @@ fixed pixel size means **auto-size down to 85 %, then ellipsize** (never clip); 
 the right and the route map does not mirror. Every new language gets a render of the share image
 (`share-image` in the QA screenshots job) before it ships (§7).
 
-### 2.8 Font size 200 %
+### 2.9 Font size 200 %
 
 Android 14+ scales non-linearly up to 200 %. With +40 % German text at 200 % font, every fixed-height
 container breaks first. Rules: heights wrap content; cards put side by side only what fits and the
@@ -232,7 +249,7 @@ would show `So., 6. Dez.` inside an English screen. `Format.locale()` is the onl
 ### 3.2 Unit symbols and compact units
 
 `unit_symbol_*` strings (km, mi, m, ft, yd, km/h, mph, /km, /mi, kg, lb, ml, fl oz, °C, °F), `unit_h`/`unit_m`
-(compact durations `7h 05m`; Polish `7h 05min`, Dutch `7u 05min`, Korean `7시간 05분`), `unit_bpm`, `unit_kcal`, `unit_min` and `format_thousands`
+(compact durations `7h 05m`; Polish `7h 05min`, Dutch `7u 05min`, Korean `7시간 05분`, Sinhala `පැය 7 මිනි 05`), `unit_bpm`, `unit_kcal`, `unit_min` and `format_thousands`
 (`12k`; Polish `12 tys.`, Italian `12 mila`) are string resources. `Format` reads them through `FormatSymbols`, which
 `MainActivity` loads on every start (an activity restarts on a language change); `MeasureUnit.symbol` reads
 `UnitSymbols`. Screens never append a unit symbol literal.
@@ -301,6 +318,11 @@ needs. Only names keep their digit (`VO2max`, `SpO2`).
   one form (에, 의, 보다, 부터, 까지), a noun in between (`%1$s 값이 없는 이유`), a colon or brackets (`StringResourcesTest`).
   A counter follows its number without a space: `28일`, `활동 5개`, `9,000걸음`; so does a unit that is a
   counter (`100분`, `38세`; `unitGap`).
+- Sinhala has one form of a noun for every number, so "one" and "other" have the same text, with the number in both
+  ("one" covers 0 too). The endings behind a number are ones that any number takes: `දින 7ක`, `100න්`.
+- A Tamil case ending depends on the last sound of its word (`3-இல்`, `5-இல்`, but `மூன்றில்`, `ஐந்தில்` when read), so none
+  stands behind a placeholder: the string takes a word that follows any value (`%1$s முதல் %2$s வரை`, `%1$s அன்று`,
+  `%1$s மணிக்கு`), a colon or brackets. The exceptions are 100 and zone 1 (`StringResourcesTest`).
 - Agreement with a time or a duration: Spanish and Portuguese say `a las 2:10` but `a la 1:10`, so no article stands
   before a placeholder for a time; the string uses a colon or brackets (`medición: %1$s`, `Máx. %1$s (%2$s)`;
   `StringResourcesTest`). In Italian the article depends on every number (`alle 2:10`, `all’1:10`; `il 7`, `l’8 dicembre`; `i 12`, `gli 11 mesi`),
@@ -373,6 +395,8 @@ needs. Only names keep their digit (`VO2max`, `SpO2`).
   folder's strings after `localeFilters`, and the libraries' strings (Compose, Material) in its language, Chinese
   in its own script; a `pt-PT` phone shows an override and falls back to the base for the rest, a `pt-BR` or bare
   `pt` phone shows the base, and pinned Brazilian strings stay as they are.
+- **`TallScriptTextTest`** (Robolectric): every letter of the Sinhala and Tamil strings has a glyph in the system fonts,
+  and the lines of every text style have room for their vowel signs (§2.4).
 - **`I18nFormatTest`**: the formatting locale, Polish numbers/dates/compact units, Arabic-Indic and Latin digits,
   `pluralQuantity`, bidi isolates (Arabic only), RTL locales, the system font for Arabic. On the JVM ICU is a
   stub, so date skeletons use their fallback patterns there.
@@ -410,7 +434,8 @@ needs. Only names keep their digit (`VO2max`, `SpO2`).
    forms in `StringResourcesTest.PLURAL_FORMS` if the language is new there; its own name (`language_name_*`) and
    its place in the picker order (`LanguageNames`, §1.1).
 3. Unit symbols (§3.2) and compact durations in the language's convention; `format_thousands`.
-4. Font: Latin/Cyrillic/Greek keep Roboto Flex; Arabic, CJK use `FontFamily.Default` for text (§2.2, §2.3).
+4. Font: Latin/Cyrillic/Greek keep Roboto Flex; Arabic, CJK, Sinhala and Tamil use `FontFamily.Default` for text (§2.2
+   to §2.4), the last two with higher lines.
 5. Dates: no fixed pattern left for the screens it uses; ranges via `DateIntervalFormat` (CJK).
 6. RTL only: charts mirror their x axis, mixed numeric runs are isolated, `ar-XB` pass on every screen.
 7. Run: unit tests, `en-XA` and the language itself at 100 % and 200 % font on Today, Trends (both lengths), metric

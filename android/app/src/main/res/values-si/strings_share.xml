@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Sinhala (si). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="share_action">බෙදාගන්න</string>
+    <string name="share_title">ව්‍යායාමය බෙදාගන්න</string>
+    <string name="share_close">වසන්න</string>
+    <string name="share_failed_to_load">මෙම ව්‍යායාමය පූරණය කළ නොහැකි විය.</string>
+    <string name="share_format_story">ස්ටෝරි %1$s</string>
+    <string name="share_format_post">පෝස්ට් %1$s</string>
+    <string name="share_style">මෝස්තරය</string>
+    <string name="share_style_sunset">හිරු බැසීම</string>
+    <string name="share_style_night">රාත්‍රිය</string>
+    <string name="share_style_lagoon">කලපුව</string>
+    <string name="share_style_match">තේමාව අනුව</string>
+    <string name="share_map">සිතියම</string>
+    <string name="share_map_map">සිතියම</string>
+    <string name="share_map_route">මාර්ගය පමණි</string>
+    <string name="share_map_none">නැත</string>
+    <string name="share_map_offline">සිතියම පූරණය කළ නොහැකි විය (නොබැඳිද?), එබැවින් මාර්ගය පමණක් පෙන්වයි.</string>
+    <string name="share_hide_ends">ආරම්භය සහ අවසානය සඟවන්න</string>
+    <string name="share_hide_ends_hint">දෙකෙළවරේම %1$s m බැගින් කපා හරී</string>
+    <string name="share_show_place">ස්ථානයේ නම පෙන්වන්න</string>
+    <string name="share_show_place_hint">දිනයට පහළින් “%1$s”</string>
+    <string name="share_privacy_note">රූපය සාදන්නේ මෙම දුරකථනයේදීම වන අතර එය යන්නේ ඔබ යවන හෝ සුරකින තැනට පමණි. එහි දිනය පෙන්වයි, ආරම්භක වේලාව නොපෙන්වයි. සැඟවුණු ස්ථාන දත්ත එහි නැත. එහෙත් මාර්ගයෙන් ඔබ සිටි තැන හෙළි විය හැක; ඔබ ක්‍රියාත්මක කළහොත් ස්ථානයේ නමින් සහ ව්‍යායාමයේ නමින්ද එසේ විය හැක. මිනුමක් මාරු කිරීමට පෙරදසුනේ එය තට්ටු කරන්න.</string>
+    <string name="share_save">රූපය සුරකින්න</string>
+    <string name="share_share">බෙදාගන්න…</string>
+    <string name="share_saved">Photos වෙත සුරැකුවා</string>
+    <string name="share_failed">රූපය සෑදිය නොහැකි විය</string>
+    <string name="share_chooser_title">ව්‍යායාම රූපය බෙදාගන්න</string>
+    <string name="share_metric_waves">රැලි</string>
+    <string name="share_metric_longest_wave">දිගම රැල්ල</string>
+    <string name="share_metric_riding_time">රැලි මත කාලය</string>
+    <plurals name="share_unit_waves">
+        <item quantity="one">රැලි</item>
+        <item quantity="other">රැලි</item>
+    </plurals>
+    <string name="share_sweat_line">දහඩිය %1$s</string>
+</resources>

@@ -77,7 +77,7 @@ import kotlinx.coroutines.flow.first
  * VO2max, and the choices of Settings, Login and the Share screen.
  * TalkBack reads the choices as radio buttons; a change plays a `SegmentTick`.
  *
- * Every label is shown whole (docs/ux-i18n.md §2.1, §2.8): when each label fits its equal share of
+ * Every label is shown whole (docs/ux-i18n.md §2.1, §2.9): when each label fits its equal share of
  * the row in at most [maxLines] lines, broken only between words, the buttons share the row and
  * keep one height. Otherwise (German, French, 200 % font) the group becomes a horizontally
  * scrolling row of buttons at their natural one-line width, with the edge stretch and edge haptics

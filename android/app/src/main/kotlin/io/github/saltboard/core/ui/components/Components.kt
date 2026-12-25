@@ -80,6 +80,7 @@ import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.translucent.TranslucentTopBarContainer
 import io.github.saltboard.core.ui.unitGap
+import io.github.saltboard.core.ui.unitStandsFirst
 import io.github.saltboard.data.error.GarminException
 
 /**
@@ -342,9 +343,11 @@ fun numberWithUnit(
     unitColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ): AnnotatedString {
     val unitSpan = unitSpan(numberStyle, unitStyle).copy(color = unitColor)
+    val first = unit != null && unitStandsFirst(unit)
     return buildAnnotatedString {
+        if (first) withStyle(unitSpan) { append("$unit ") }
         withStyle(numberSpan(numberStyle)) { append(number) }
-        if (!unit.isNullOrEmpty()) {
+        if (!first && !unit.isNullOrEmpty()) {
             withStyle(unitSpan) { append(if (unit == "%") unit else unitGap(unit) + unit) }
         }
     }
@@ -363,12 +366,17 @@ fun durationText(
     val hUnit = stringResource(R.string.unit_h)
     val mUnit = stringResource(R.string.unit_m)
     return buildAnnotatedString {
-        if (h > 0) {
-            withStyle(number) { append(Format.digits(h)) }
-            withStyle(unitSpan) { append("$hUnit ") }
+        fun part(value: String, unit: String) {
+            val first = unitStandsFirst(unit)
+            if (first) withStyle(unitSpan) { append("$unit ") }
+            withStyle(number) { append(value) }
+            if (!first) withStyle(unitSpan) { append(unit) }
         }
-        withStyle(number) { append(Format.digits(m, if (h > 0) 2 else 1)) }
-        withStyle(unitSpan) { append(mUnit) }
+        if (h > 0) {
+            part(Format.digits(h), hUnit)
+            withStyle(unitSpan) { append(" ") }
+        }
+        part(Format.digits(m, if (h > 0) 2 else 1), mUnit)
     }
 }
 

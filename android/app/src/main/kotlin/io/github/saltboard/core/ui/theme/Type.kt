@@ -14,6 +14,7 @@ import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.unit.sp
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.components.mapRoles
@@ -50,13 +51,38 @@ val SaltboardTypography: Typography = Typography(fontFamily = SaltboardFontFamil
 
 /**
  * The same type scale in the system font, for languages Roboto Flex has no glyphs for (Arabic,
- * Chinese, Japanese, Korean): a whole line in one family (Noto Naskh/Sans Arabic, Noto Sans CJK) instead
- * of the letters falling back next to Roboto Flex digits and Latin names (ux-i18n.md 2.2, 2.3).
+ * Chinese, Japanese, Korean, Sinhala, Tamil): a whole line in one family (Noto Naskh/Sans Arabic, Noto
+ * Sans CJK, …) instead of the letters falling back next to Roboto Flex digits and Latin names
+ * (ux-i18n.md 2.2, 2.3, 2.4).
  */
 val SaltboardSystemTypography: Typography = Typography(fontFamily = FontFamily.Default)
 
+/**
+ * [SaltboardSystemTypography] for Sinhala and Tamil, whose vowel signs stand far above and below the
+ * letters ("ක්‍රි", "ணூ"): no line is lower than [TALL_LINE] of its letters, so the signs of two
+ * lines never touch, in the largest sizes either (ux-i18n.md 2.4).
+ */
+val SaltboardTallTypography: Typography = SaltboardSystemTypography.mapRoles(
+    heading = TextStyle::withTallLine,
+    body = TextStyle::withTallLine,
+    label = TextStyle::withTallLine,
+)
+
+/**
+ * The lowest line of a tall script, in parts of the font size. The signs of Noto Sans Sinhala and
+ * Tamil reach from 0.98 above to 0.32 below the baseline; M3's largest styles have lines of 1.12.
+ */
+private const val TALL_LINE = 1.4f
+
+private fun TextStyle.withTallLine(): TextStyle =
+    copy(lineHeight = maxOf(lineHeight.value, fontSize.value * TALL_LINE).sp)
+
 /** Languages whose text is set in the system font (ISO 639). */
-private val SYSTEM_FONT_LANGUAGES = setOf("ar", "fa", "he", "iw", "ur", "zh", "ja", "ko")
+private val SYSTEM_FONT_LANGUAGES =
+    setOf("ar", "fa", "he", "iw", "ur", "zh", "ja", "ko", "si", "ta")
+
+/** Languages with vowel signs far above and below the letters ([SaltboardTallTypography]). */
+private val TALL_LANGUAGES = setOf("si", "ta")
 
 /** Chinese, Japanese and Korean: text whose lines may end between any two characters ([cjkTypography]). */
 private val CJK_LANGUAGES = setOf("zh", "ja", "ko")
@@ -67,11 +93,13 @@ private val PHRASE_LANGUAGES = setOf("ja", "ko")
 /** Whether text in [locale] uses [SaltboardSystemTypography] rather than Roboto Flex. */
 fun usesSystemFont(locale: Locale): Boolean = locale.language in SYSTEM_FONT_LANGUAGES
 
-/** The type scale for text in [locale]: Roboto Flex, the system font, or [cjkTypography]. */
+/** The type scale for text in [locale]: Roboto Flex, the system font, a tall or [cjkTypography]. */
 fun typographyFor(locale: Locale): Typography = when {
     locale.language in CJK_LANGUAGES -> CJK_TYPOGRAPHY.getOrPut(locale.toLanguageTag()) {
         cjkTypography(locale)
     }
+
+    locale.language in TALL_LANGUAGES -> SaltboardTallTypography
 
     usesSystemFont(locale) -> SaltboardSystemTypography
 
@@ -119,7 +147,10 @@ internal fun cjkTextLocale(locale: Locale): Locale {
     }.getOrDefault(locale)
 }
 
-/** Baseline role → its emphasized counterpart, matched by size (used by [metricNumber]). */
+/**
+ * Baseline role → its emphasized counterpart, matched by the font size, as the line height differs
+ * by script (used by [metricNumber]).
+ */
 private val emphasizedRoles: List<Pair<TextStyle, TextStyle>> by lazy {
     with(SaltboardTypography) {
         listOf(
@@ -149,10 +180,7 @@ fun TextStyle.tabularNumbers(): TextStyle = copy(fontFeatureSettings = "tnum")
  * A style that matches no role (e.g. already customised) keeps its own metrics and only gets `tnum` + 600.
  */
 fun TextStyle.metricNumber(): TextStyle {
-    val emphasized = emphasizedRoles.firstOrNull { (base, _) ->
-        base.fontSize == fontSize &&
-            base.lineHeight == lineHeight
-    }?.second
+    val emphasized = emphasizedRoles.firstOrNull { (base, _) -> base.fontSize == fontSize }?.second
     val withRole = if (emphasized != null) copy(letterSpacing = emphasized.letterSpacing) else this
     return withRole.copy(fontFeatureSettings = "tnum", fontWeight = FontWeight.SemiBold)
 }

@@ -130,6 +130,26 @@ class MetricSpokenUnitsTest {
         Spoken(DetailMetric.FitnessAge, 38.4, "38세"),
     )
 
+    @Test
+    @Config(qualifiers = "si-rLK-h4000dp")
+    fun sinhalaUnitsStandBeforeTheirNumber() = assertHeroesRead(
+        "si-LK",
+        Spoken(DetailMetric.Hrv, 1.0, "මිලිතත්පර 1"),
+        Spoken(DetailMetric.HeartRate, 52.0, "මිනිත්තුවට ස්පන්දන 52"),
+        Spoken(DetailMetric.Distance, 6.4, "කිලෝමීටර 6.4"),
+        Spoken(DetailMetric.FitnessAge, 38.4, "වසර 38"),
+    )
+
+    @Test
+    @Config(qualifiers = "ta-rIN-h4000dp")
+    fun tamilMeasuresKeepOneForm() = assertHeroesRead(
+        "ta-IN",
+        Spoken(DetailMetric.Hrv, 1.0, "1 மில்லிவிநாடி"),
+        Spoken(DetailMetric.HeartRate, 52.0, "நிமிடத்துக்கு 52 துடிப்புகள்"),
+        Spoken(DetailMetric.Distance, 6.4, "6.4 கிலோமீட்டர்"),
+        Spoken(DetailMetric.FitnessAge, 38.4, "வயது 38"),
+    )
+
     /** Without a sign, and the difference in the form it has after a number alone. */
     @Test
     @Config(qualifiers = "pl-rPL-h4000dp")

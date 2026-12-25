@@ -33,6 +33,8 @@ class MonthYearInTextTest {
         assertEquals("mei 2022", text("nl"))
         assertEquals("2022年5月", text("ja"))
         assertEquals("2022년 5월", text("ko"))
+        assertEquals("2022 මැයි", text("si"))
+        assertEquals("மே 2022", text("ta"))
     }
 
     @Test

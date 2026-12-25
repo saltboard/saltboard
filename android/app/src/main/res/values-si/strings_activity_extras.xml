@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Sinhala (si). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="settings_surf_art">චිත්‍ර</string>
+    <string name="settings_surf_art_hint">ක්‍රීඩා දර්ශන සහ විනෝද සැසඳීම්</string>
+    <string name="act_sweat_loss">දහඩිය පිටවීම</string>
+    <string name="act_sweat_garmin_estimate">Garmin ඇස්තමේන්තුව</string>
+    <string name="act_sweat_info_text">දහඩිය පිටවීම යනු මෙම ව්‍යායාමයේදී ඔබෙන් පිට වූ දියර ප්‍රමාණය ගැන Garmin හි ඇස්තමේන්තුවයි. එය ගණනය කරන ආකාරය Garmin ප්‍රසිද්ධ නොකරන බැවින් දළ අදහසක් ලෙස පමණක් සලකන්න. මෙය පානය කළ යුතු ප්‍රමාණය ගැන නිර්දේශයක් නොවේ.</string>
+    <plurals name="cmp_palms">
+        <item quantity="one">≈ පොල් ගස් %1$s</item>
+        <item quantity="other">≈ පොල් ගස් %1$s</item>
+    </plurals>
+    <plurals name="cmp_pool_lengths">
+        <item quantity="one">≈ තටාක දිග %1$s</item>
+        <item quantity="other">≈ තටාක දිග %1$s</item>
+    </plurals>
+    <string name="cmp_palm_info">සැසඳීමට: උස පොල් ගසක් %1$s පමණ වේ.</string>
+    <string name="cmp_pool_info">සැසඳීමට: ඔලිම්පික් තටාකයක දිග %1$s වේ.</string>
+    <string name="act_stat_info_action">විස්තර පෙන්වන්න</string>
+    <string name="act_laps_title">වට</string>
+    <string name="act_splits_title">ස්ප්ලිට්</string>
+    <string name="act_intervals_title">අන්තරාල</string>
+    <string name="act_splits_per_km">km එකකට</string>
+    <string name="act_intervals_repeat">%1$d × %2$s</string>
+    <string name="act_laps_auto">ස්වයංක්‍රීය වටය: සෑම %1$s කටම</string>
+    <string name="act_laps_button">වට බොත්තම</string>
+    <string name="act_splits_computed">GPS මගින් ගණනය කර ඇත (වට සටහන් වී නැත)</string>
+    <string name="act_laps_workout">ඔරලෝසුවේ පුහුණු පියවර</string>
+    <string name="act_laps_pool">තටාකය %1$s</string>
+    <string name="act_laps_faster">වේගවත්</string>
+    <string name="act_laps_slower">මන්දගාමී</string>
+    <string name="act_laps_elevation_note">අඳුරු කළ = උන්නතාංශ රටාව</string>
+    <string name="act_laps_grey_note">අළු = උණුසුම් වීම, යථා වීම, සිසිල් වීම</string>
+    <string name="act_laps_rest_note">අළු = විවේකය</string>
+    <string name="act_laps_fastest">වේගවත්ම</string>
+    <string name="act_col_lap">වටය</string>
+    <string name="act_col_km">km</string>
+    <string name="act_col_interval">අන්තරාලය</string>
+    <string name="act_col_step">පියවර</string>
+    <string name="act_col_pace_km">පේස් /km</string>
+    <string name="act_col_pace_per_meters">පේස් /%1$s m</string>
+    <string name="act_col_pace_per_yards">පේස් /%1$s yd</string>
+    <string name="act_col_split_per_meters">ස්ප්ලිට් /%1$s m</string>
+    <string name="act_col_pace">පේස්</string>
+    <string name="act_col_vs_avg">සාමාන්‍යයට</string>
+    <string name="act_col_avg_hr">සාමාන්‍ය HR</string>
+    <string name="act_col_dist">දුර</string>
+    <string name="act_col_time">කාලය</string>
+    <string name="act_col_kmh">km/h</string>
+    <string name="act_col_avg_w">සාමාන්‍ය W</string>
+    <string name="act_col_elev">උස ↑ / ↓</string>
+    <string name="act_col_swolf">SWOLF</string>
+    <string name="act_lap_rest">විවේකය %1$s</string>
+    <string name="act_lap_length">දිග %1$d</string>
+    <string name="act_step_warmup">උණුසුම් වීම</string>
+    <string name="act_step_cooldown">සිසිල් වීම</string>
+    <string name="act_step_recovery">යථා වීම</string>
+    <string name="act_step_rest">විවේකය</string>
+    <string name="act_step_work">වැඩ</string>
+    <string name="act_step_numbered">%1$d · %2$s</string>
+    <string name="act_laps_show_all">සියල්ල පෙන්වන්න (%1$d)</string>
+    <string name="act_laps_show_lengths">දිග පෙන්වන්න: %1$s</string>
+    <string name="act_laps_hide_lengths">දිග සඟවන්න: %1$s</string>
+    <string name="act_lap_faster_by">සාමාන්‍යයට වඩා වේගවත්, වෙනස: %1$s</string>
+    <string name="act_lap_slower_by">සාමාන්‍යයට වඩා මන්දගාමී, වෙනස: %1$s</string>
+    <string name="act_lap_same_as_avg">සාමාන්‍යයට සමානයි</string>
+    <string name="act_lap_hr_spoken">හෘද ස්පන්දනය %1$s</string>
+    <string name="act_lap_power_spoken">සාමාන්‍ය බලය %1$s</string>
+    <string name="act_lap_climb_spoken">නැග්ම %1$s, බැස්ම %2$s</string>
+    <string name="act_lap_show_whole">මුළු ව්‍යායාමයම පෙන්වන්න</string>
+    <string name="act_laps_chart_description">%1$s, සාමාන්‍යය වන %2$s සමඟ සසඳා ඇත.</string>
+    <string name="act_laps_chart_fastest">වේගවත්ම: %1$s, %2$s, %3$s.</string>
+    <string name="act_laps_chart_slowest">මන්දගාමීම: %1$s, %2$s.</string>
+    <string name="act_stat_lap_calories">කැලරි · වටයේ එකතුව</string>
+    <string name="act_lap_number">වටය %1$d</string>
+    <string name="act_split_number">ස්ප්ලිට් %1$d</string>
+    <string name="act_interval_number">අන්තරාලය %1$d</string>
+    <string name="act_lap_no_gps">මෙම වටයට GPS නැත</string>
+    <string name="act_split_no_gps">මෙම ස්ප්ලිට් එකට GPS නැත</string>
+    <string name="act_interval_no_gps">මෙම අන්තරාලයට GPS නැත</string>
+    <string name="act_map_of_lap">%1$d වන වටයේ සිතියම</string>
+    <string name="act_map_of_split">%1$d වන ස්ප්ලිට් එකේ සිතියම</string>
+    <string name="act_map_of_interval">%1$d වන අන්තරාලයේ සිතියම</string>
+    <string name="act_map_no_route_wave">%1$d වන රැල්ලට සිතියමේ මාර්ගයක් නැත</string>
+    <string name="act_map_no_route_run">%1$d වන බැසීමට සිතියමේ මාර්ගයක් නැත</string>
+    <string name="act_map_no_route_lap">%1$d වන වටයට සිතියමේ මාර්ගයක් නැත</string>
+    <string name="act_map_no_route_split">%1$d වන ස්ප්ලිට් එකට සිතියමේ මාර්ගයක් නැත</string>
+    <string name="act_map_no_route_interval">%1$d වන අන්තරාලයට සිතියමේ මාර්ගයක් නැත</string>
+    <string name="act_map_of_whole_session">මුළු සැසියේ සිතියම</string>
+    <string name="act_map_of_whole_run">මුළු දිවීමේ සිතියම</string>
+    <string name="act_map_of_whole_walk">මුළු ඇවිදීමේ සිතියම</string>
+    <string name="act_map_of_whole_hike">මුළු හයික් එකේ සිතියම</string>
+    <string name="act_map_of_whole_ride">මුළු පාපැදි ගමනේ සිතියම</string>
+    <string name="act_map_of_whole_swim">මුළු පිහිනීමේ සිතියම</string>
+    <string name="act_map_of_whole_activity">මුළු ව්‍යායාමයේ සිතියම</string>
+    <string name="act_whole_session">සැසිය</string>
+    <string name="act_whole_run">මුළු දිවීම</string>
+    <string name="act_whole_walk">මුළු ඇවිදීම</string>
+    <string name="act_whole_hike">මුළු හයික් එක</string>
+    <string name="act_whole_ride">මුළු පාපැදි ගමන</string>
+    <string name="act_whole_swim">මුළු පිහිනීම</string>
+    <string name="act_whole_activity">මුළු ව්‍යායාමය</string>
+    <plurals name="act_count_waves">
+        <item quantity="one">රැලි %1$d</item>
+        <item quantity="other">රැලි %1$d</item>
+    </plurals>
+    <plurals name="act_count_runs">
+        <item quantity="one">බැසීම් %1$d</item>
+        <item quantity="other">බැසීම් %1$d</item>
+    </plurals>
+    <plurals name="act_count_laps">
+        <item quantity="one">වට %1$d</item>
+        <item quantity="other">වට %1$d</item>
+    </plurals>
+    <plurals name="act_count_splits">
+        <item quantity="one">ස්ප්ලිට් %1$d</item>
+        <item quantity="other">ස්ප්ලිට් %1$d</item>
+    </plurals>
+    <plurals name="act_count_intervals">
+        <item quantity="one">අන්තරාල %1$d</item>
+        <item quantity="other">අන්තරාල %1$d</item>
+    </plurals>
+    <string name="act_scope_entry_of">%2$d අතරින් %1$s</string>
+    <string name="act_scope_stats_entry">සංඛ්‍යාලේඛන මෙම තේරීමට පමණයි</string>
+    <string name="act_scope_announce_whole">%1$s, %2$s. සංඛ්‍යාලේඛන සියල්ලටම අදාළයි.</string>
+    <string name="act_fit_title_waves">රැලි පූරණය නොවීය</string>
+    <string name="act_fit_title_laps">වට පූරණය නොවීය</string>
+    <string name="act_fit_title_details">සමහර විස්තර පූරණය නොවීය</string>
+    <string name="act_fit_offline">ඔබ නොබැඳිව සිටී. රැලි, බැසීම්, වට සහ ඔරලෝසු මාදිලිය ලැබෙන්නේ ව්‍යායාම ගොනුවෙන් වන අතර Saltboard එය Garmin වෙතින් එක් වරක් බාගත කරයි. ඔබ නැවත සබැඳි වූ විට යළි උත්සාහ කරයි.</string>
+    <string name="act_fit_rate_limited">Garmin දැන් කාර්යබහුල බැවින් රැලි, බැසීම්, වට සහ ඔරලෝසු මාදිලිය ඇති ව්‍යායාම ගොනුව බාගත කළ නොහැකි විය. මිනිත්තුවකින් නැවත උත්සාහ කරන්න.</string>
+    <string name="act_fit_failed">රැලි, බැසීම්, වට සහ ඔරලෝසු මාදිලිය ඇති ව්‍යායාම ගොනුව Garmin වෙතින් බාගත කළ නොහැකි විය.</string>
+    <string name="act_fit_no_file">මෙම ව්‍යායාමය සඳහා ඔරලෝසුවෙන් ලැබුණු ගොනුවක් Garmin සතුව නැත. එබැවින් රැලි, බැසීම්, වට සහ ඔරලෝසු මාදිලිය නොපෙන්වයි.</string>
+    <string name="act_fit_unreadable">මෙම ව්‍යායාමය සඳහා ඔරලෝසුවෙන් ලැබුණු ගොනුව Saltboard වෙත කියවිය නොහැකි විය. එබැවින් රැලි, බැසීම්, වට සහ ඔරලෝසු මාදිලිය නොපෙන්වයි.</string>
+    <string name="act_loading_map">සිතියම පූරණය වෙමින්</string>
+    <string name="act_loading_heart_rate_chart">හෘද ස්පන්දන ප්‍රස්තාරය පූරණය වෙමින්</string>
+    <string name="act_loading_speed_chart">වේග ප්‍රස්තාරය පූරණය වෙමින්</string>
+    <string name="act_details_title">සිතියම සහ ප්‍රස්තාර පූරණය නොවීය</string>
+    <string name="act_details_offline">ඔබ නොබැඳිව සිටී. ඔබ නැවත සබැඳි වූ විට සිතියම සහ ප්‍රස්තාර පූරණය වේ.</string>
+    <string name="act_details_failed">Garmin සිතියම සහ ප්‍රස්තාර එව්වේ නැත. මොහොතකින් නැවත උත්සාහ කරන්න.</string>
+    <string name="act_details_title_charts">ප්‍රස්තාර පූරණය නොවීය</string>
+    <string name="act_details_offline_charts">ඔබ නොබැඳිව සිටී. ඔබ නැවත සබැඳි වූ විට ප්‍රස්තාර පූරණය වේ.</string>
+    <string name="act_details_failed_charts">Garmin ප්‍රස්තාර එව්වේ නැත. මොහොතකින් නැවත උත්සාහ කරන්න.</string>
+    <string name="act_details_title_map">සිතියම පූරණය නොවීය</string>
+    <string name="act_details_offline_map">ඔබ නොබැඳිව සිටී. ඔබ නැවත සබැඳි වූ විට සිතියම පූරණය වේ.</string>
+    <string name="act_details_failed_map">Garmin සිතියම එව්වේ නැත. මොහොතකින් නැවත උත්සාහ කරන්න.</string>
+</resources>

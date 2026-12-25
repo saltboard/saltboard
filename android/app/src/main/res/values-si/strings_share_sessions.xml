@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Sinhala (si). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <plurals name="share_title_parts">
+        <item quantity="one">%1$s, කොටස් %2$s</item>
+        <item quantity="other">%1$s, කොටස් %2$s</item>
+    </plurals>
+    <string name="share_sessions">සැසි</string>
+    <string name="share_sessions_offer">පැයක් ඇතුළත නැවත එම ක්‍රීඩාවම</string>
+    <plurals name="share_sessions_join">
+        <item quantity="one">සැසි %1$s එක් කරන්න</item>
+        <item quantity="other">සැසි %1$s එක් කරන්න</item>
+    </plurals>
+    <plurals name="share_sessions_joined">
+        <item quantity="one">සැසි %1$s එක් කළා</item>
+        <item quantity="other">සැසි %1$s එක් කළා</item>
+    </plurals>
+    <string name="share_sessions_separated">සැසි වෙන් කළා</string>
+    <string name="share_sessions_undo">අහෝසි කරන්න</string>
+    <string name="share_sessions_add">සැසියක් එක් කරන්න</string>
+    <string name="share_sessions_separate">සැසි වෙන් කරන්න</string>
+    <string name="share_part_missing">%1$s වන කොටස පූරණය කළ නොහැකි විය. සියලු කොටස් ලැබුණු පසු ඔබට රූපය සුරැකීමට හෝ බෙදාගැනීමට හැක.</string>
+    <string name="share_part_not_loaded">පූරණය වී නැත</string>
+</resources>

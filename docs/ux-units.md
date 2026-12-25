@@ -118,7 +118,7 @@ time in Settings) follows one setting:
   read with an example in that format ("12-hour, for example 1:05 PM"; System gives the phone's current form).
 - **Locale-aware:** the formatting locale (`ux-i18n.md` §3.1: the shown language with the phone's region) decides
   separators, padding and where the AM/PM marker
-  goes (`13.05` in Finnish, `1:05 pm` in British English, `오후 1:05` in Korean); the setting only switches
+  goes (`13.05` in Finnish, `1:05 pm` in British English, `오후 1:05` in Korean, `ප.ව. 1.05` in Sinhala); the setting only switches
   the hour cycle (as Android's `DateFormat.getTimeFormat` does).
 - **Windows** share one marker when both ends are in the same half of the day (`1:00–1:20 AM`), on the side
   where the locale writes it (`오전 1:00–1:20`); otherwise both ends carry it (`11:40 PM–12:20 AM`).

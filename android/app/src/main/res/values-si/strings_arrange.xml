@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Sinhala (si). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="arrange_title">අද පිටුව සකසන්න</string>
+    <string name="arrange_settings_hint">එහි කාඩ්පත් ගෙන යන්න හෝ සඟවන්න</string>
+    <string name="arrange_hint">ඔබ කැමති පිළිවෙළට කාඩ්පත් ඇද දමා, සැඟවිය යුතු ඒවා අක්‍රිය කරන්න. මෙය සෑම දිනකටම අදාළයි. ඒවායේ අගයන් ප්‍රවණතා සහ මම පිටුවල දිගටම පවතී.</string>
+    <string name="arrange_always_on_top">සැමවිටම ඉහළින්ම</string>
+    <string name="arrange_activity">දවසේ ව්‍යායාමය</string>
+    <string name="arrange_vitals">විවේක HR, HRV සහ ආතතිය</string>
+    <string name="arrange_no_data">තවම ඔබේ ඔරලෝසුවෙන් දත්ත නැත</string>
+    <string name="arrange_estimate_day">අලුත් ඇස්තමේන්තුවක් ලැබෙන දිනයේ පමණි</string>
+    <string name="arrange_position">%1$s, %3$s අතරින් %2$s</string>
+    <string name="arrange_move">%1$s ගෙන යන්න</string>
+    <string name="arrange_move_up">ඉහළට ගෙන යන්න</string>
+    <string name="arrange_move_down">පහළට ගෙන යන්න</string>
+    <string name="arrange_restore">පෙරනිමි පිළිවෙළ යළි පිහිටුවන්න</string>
+    <string name="arrange_restored">පෙරනිමි පිළිවෙළ යළි පිහිටුවා ඇත, සියලු කාඩ්පත් පෙන්වයි</string>
+</resources>

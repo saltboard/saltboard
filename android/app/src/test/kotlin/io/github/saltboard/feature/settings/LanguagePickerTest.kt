@@ -85,6 +85,8 @@ class LanguagePickerTest {
             "Português (Portugal)",
             "Русский",
             "العربية",
+            "සිංහල",
+            "தமிழ்",
             "日本語",
             "한국어",
             "简体中文",

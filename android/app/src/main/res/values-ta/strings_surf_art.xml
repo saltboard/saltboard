@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Tamil (ta). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="login_sheet_title">உங்கள் Garmin Personal API விசையுடன் உள்நுழையவும்</string>
+    <string name="login_clipboard_note">நீங்கள் உள்நுழைந்ததும், ஒட்டிய விசையை Saltboard கிளிப்போர்டிலிருந்து அகற்றும். உங்கள் கீபோர்டின் கிளிப்போர்டு வரலாற்றில் ஒரு நகல் இன்னும் இருக்கலாம்.</string>
+    <string name="login_clipboard_cleared">விசை கிளிப்போர்டிலிருந்து அகற்றப்பட்டது</string>
+    <string name="activities_end">எல்லாப் பயிற்சிகளும் இவ்வளவுதான்</string>
+    <string name="activities_end_since">%1$s முதல் எல்லாப் பயிற்சிகளும் இவ்வளவுதான்</string>
+    <string name="activities_end_filtered_since">%1$s முதல் பொருந்தும் எல்லாப் பயிற்சிகளும் இவ்வளவுதான்</string>
+    <string name="settings_footer">வேக்சர்ஃப் நாட்களுக்காக உருவாக்கப்பட்டது</string>
+</resources>

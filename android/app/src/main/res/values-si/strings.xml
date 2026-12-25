@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Sinhala (si). Translated with AI (rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/.
+     Style: requests end in "-න්න" ("නැවත උත්සාහ කරන්න"), notices are short written sentences; "ඔබ" where a word for
+     "you" is needed. Labels and states are nouns or adjectives without a verb.
+     Terms: activity ව්‍යායාමය (not ක්‍රියාකාරකම, too long for the tab), average සාමාන්‍යය, baseline මූලික මට්ටම,
+     Body Battery (a trademark, in Latin letters), break විරාමය, cadence කේඩන්ස්, fitness age ෆිට්නස් වයස, goal ඉලක්කය,
+     heart rate හෘද ස්පන්දනය, on tiles and in tables HR; HRV HRV, HRV status සමබර/අසමබර/අඩු/දුර්වල,
+     intensity minutes තීව්‍ර මිනිත්තු, interval අන්තරාලය, lap වටය, pace පේස්, part කොටස, rest විවේකය,
+     run of a snow sport බැසීම, session සැසිය, sleep coach නින්ද පුහුණුකරු, sleep need අවශ්‍ය නින්ද, split ස්ප්ලිට්,
+     steps පියවර, stress ආතතිය, "usual" වෙනදා in a comparison and සුපුරුදු before a noun, watch ඔරලෝසුව, wave රැල්ල/රැලි,
+     weigh-in බර කිරීම.
+     A counted noun stands before its number, in the plural for every number: "පියවර %1$s", "දින %1$s". So the forms
+     "one" (0 and 1) and "other" have the same text, always with the number. Endings that stand right after a number are
+     the ones any number takes: "ක" ("දින 7ක"), "ට", "න්". Hours, minutes, years and waves stand before their number in
+     values too (unitStandsFirst); Latin symbols (km, bpm) stay behind it.
+     The joined letters ක්‍ර, ප්‍ර, ව්‍ය… need U+200D after the hal kirima (්). -->
+<resources>
+    <string name="nav_today">අද</string>
+    <string name="nav_trends">ප්‍රවණතා</string>
+    <string name="nav_activities">ව්‍යායාම</string>
+    <string name="nav_me">මම</string>
+    <string name="action_back">ආපසු</string>
+    <string name="action_cancel">අවලංගු කරන්න</string>
+    <string name="action_retry">නැවත උත්සාහ කරන්න</string>
+    <string name="card_failed">%1$s පූරණය කළ නොහැකි විය</string>
+    <string name="label_value">%1$s: %2$s</string>
+    <string name="list_join">%1$s, %2$s</string>
+    <string name="sentence_join">%1$s. %2$s</string>
+    <string name="error_offline">නොබැඳියි · සුරැකි දත්ත පෙන්වයි</string>
+    <string name="error_offline_no_data">ඔබ නොබැඳිව සිටී. අන්තර්ජාලයට සම්බන්ධ වී නැවත උත්සාහ කරන්න.</string>
+    <string name="error_rate_limited">Garmin කාර්යබහුලයි. මිනිත්තුවකින් නැවත උත්සාහ කරන්න.</string>
+    <string name="error_key_rejected">ඔබේ යතුර ප්‍රතික්ෂේප වී හෝ කල් ඉකුත් වී ඇත</string>
+    <string name="error_not_available">මෙම ගිණුම සඳහා ලබා ගත නොහැක</string>
+    <string name="error_unexpected_response">Garmin එවූ දත්ත Saltboard වෙත තවම තේරුම් ගත නොහැක</string>
+    <string name="error_refresh_failed">නැවුම් කළ නොහැකි විය</string>
+    <string name="login_tagline">ඔබේ Garmin දත්ත, ලස්සනට.</string>
+    <string name="login_key_label">Personal API යතුර</string>
+    <string name="login_paste">අලවන්න</string>
+    <string name="login_show_key">යතුර පෙන්වන්න</string>
+    <string name="login_hide_key">යතුර සඟවන්න</string>
+    <string name="login_sign_in">පුරනය වන්න</string>
+    <string name="login_create_key">යතුරක් සාදන්න</string>
+    <string name="login_note">යතුර මෙම දුරකථනයේම පවතී. යතුරක් සාදන විට ඔබ තෝරාගත් කාලයෙන් පසු (උපරිම වසරක්) එය කල් ඉකුත් වේ.</string>
+    <string name="login_error_empty">ඔබේ Personal API යතුර අලවන්න</string>
+    <string name="login_error_rejected">Garmin මෙම යතුර ප්‍රතික්ෂේප කළේය. එය පරීක්ෂා කරන්න, නැතහොත් අලුත් යතුරක් සාදන්න.</string>
+    <string name="login_error_other">පුරනය විය නොහැකි විය. නැවත උත්සාහ කරන්න.</string>
+    <string name="login_error_session_expired">ඔබේ යතුර ප්‍රතික්ෂේප වී හෝ කල් ඉකුත් වී ඇත. නැවත පුරනය වන්න.</string>
+    <string name="activities_empty">තවම ව්‍යායාම නැත. රැල්ලක් අල්ලන්න වෙලාව හරිද?</string>
+    <string name="activity_title">ව්‍යායාමය</string>
+    <string name="metric_steps">පියවර</string>
+    <string name="metric_distance">දුර</string>
+    <string name="metric_intensity_minutes">තීව්‍ර මිනිත්තු</string>
+    <string name="metric_active_kcal">සක්‍රිය කැලරි</string>
+    <string name="metric_body_battery">Body Battery</string>
+    <string name="metric_stress">ආතතිය</string>
+    <string name="metric_sleep_score">නින්දේ ලකුණු</string>
+    <string name="unit_bpm">bpm</string>
+    <string name="unit_ms">ms</string>
+    <string name="unit_kcal">kcal</string>
+    <string name="unit_min">මිනි</string>
+    <string name="unit_h">පැය</string>
+    <string name="unit_m">මිනි</string>
+    <string name="unit_vo2max">ml/kg/min</string>
+    <string name="hrv_balanced">සමබර</string>
+    <string name="hrv_unbalanced">අසමබර</string>
+    <string name="hrv_low">අඩු</string>
+    <string name="hrv_poor">දුර්වල</string>
+    <string name="hrv_building">මූලික මට්ටම සකසමින්</string>
+    <string name="settings_title">සැකසීම්</string>
+    <string name="settings_section_key">API යතුර</string>
+    <string name="settings_key_note">Personal API යතුරක් සාදන විට ඔබ තෝරාගත් කාලයෙන් පසු (උපරිම වසරක්) එය කල් ඉකුත් වේ. ඔබේ යතුර කල් ඉකුත් වීමට පෙර අලුත් එකක් සාදන්න.</string>
+    <string name="settings_replace_key">යතුර මාරු කරන්න</string>
+    <string name="settings_replace_key_hint">දැන් ඇති යතුර ඉවත් කර පුරනය වීමේ තිරය විවෘත කරයි</string>
+    <string name="settings_profile_picture">මගේ Garmin පැතිකඩ පින්තූරය පෙන්වන්න</string>
+    <string name="settings_profile_picture_hint">Garmin එය සඳහා දක්වන සේවාදායකයෙන් (දැනට Amazon හි) පින්තූරය ලබා ගනී. එම සේවාදායකයට ඔබේ IP ලිපිනය සහ පින්තූරයේ ලිපිනය පෙනේ.</string>
+    <string name="settings_section_appearance">පෙනුම</string>
+    <string name="settings_color_style">වර්ණ</string>
+    <string name="settings_color_style_hint">කාඩ්පත් සහ ප්‍රස්තාරවල වර්ණ කොතරම් තදද යන්න. බෙදාගන්නා රූප වෙනස් නොවේ.</string>
+    <string name="color_style_calm">සන්සුන්</string>
+    <string name="color_style_vivid">දීප්තිමත්</string>
+    <string name="settings_dynamic_color">බිතුපතේ වර්ණ භාවිත කරන්න</string>
+    <string name="settings_dynamic_color_hint">පිටුව, තීරු සහ බොත්තම්. කාඩ්පත් ඒවායේම වර්ණ තබා ගනී.</string>
+    <string name="settings_translucent_bars">විනිවිද පෙනෙන තීරු (පරීක්ෂණාත්මක)</string>
+    <string name="settings_translucent_bars_hint">සංචාලන තීරුව සහ ඉහළ තීරුව අන්තර්ගතයට උඩින්, අඩක් විනිවිද පෙනෙන සේ බොඳව පාවේ. බැටරි සුරැකුම හෝ අඩු විනිවිදභාවය ක්‍රියාත්මක විට විනිවිද පෙනීම අඩුය.</string>
+    <string name="settings_smooth_corners">සුමට කොන් (පරීක්ෂණාත්මක)</string>
+    <string name="settings_smooth_corners_hint">වටකුරු කොන් වෘත්ත චාපයක් මෙන් නොව, සෘජු දාරවලට ක්‍රමයෙන් නැමේ.</string>
+    <string name="settings_show_weight">බර පෙන්වන්න</string>
+    <string name="settings_show_weight_hint">අක්‍රිය කළ විට Saltboard හි සෑම තැනකම බර කිරීම් සඟවයි. ඔබේ දත්ත Garmin Connect හි පවතී.</string>
+    <string name="settings_section_about">මේ ගැන</string>
+    <string name="settings_version">Saltboard %1$s (build %2$d)</string>
+    <string name="channel_beta_description">බීටා අනුවාදය</string>
+    <string name="channel_nightly_description">රාත්‍රී අනුවාදය</string>
+    <string name="channel_canary_description">කැනරි අනුවාදය</string>
+    <string name="channel_dev_description">සංවර්ධන අනුවාදය</string>
+    <string name="settings_build">නිපදවූයේ: %1$s · %2$s</string>
+    <string name="settings_releases">GitHub හි නිකුතු</string>
+    <string name="settings_made_by">නිර්මාණය: %1$s</string>
+    <string name="settings_contributors">දායකයෝ</string>
+    <string name="settings_contact">සම්බන්ධ වීම සහ අදහස්</string>
+    <string name="settings_email">නඩත්තු කරන්නාට ඊමේල් යවන්න</string>
+    <string name="settings_clear_cache">සුරැකි දත්ත මකන්න</string>
+    <string name="settings_cache_cleared">සුරැකි දත්ත මකා දමන ලදී. එක් කළ සැසි එලෙසම පවතී.</string>
+    <string name="settings_log_out">ඉවත් වන්න</string>
+    <string name="settings_log_out_title">ගිණුමෙන් ඉවත් වන්නද?</string>
+    <string name="settings_log_out_text">මෙය ඔබේ API යතුර, සුරැකි සියලු දත්ත සහ ඔබ එක් කළ සැසි මෙම දුරකථනයෙන් මකා දමයි. ඔබේ ව්‍යායාම Garmin Connect හි පවතී.</string>
+    <string name="hint_open_garmin_connect">Garmin Connect විවෘත කරන්න</string>
+    <string name="hint_open_garmin_connect_a11y">Garmin Connect විවෘත කරන්න, වෙනත් යෙදුමක් විවෘත වේ</string>
+    <string name="settings_section_language">භාෂාව</string>
+    <string name="settings_ai_note">AI මගින් පරිවර්තනය කර ඇත</string>
+    <string name="settings_ai_note_hint">AI අතින් වැරදි සිදු විය හැකි බැවින් සමහර වචන වැරදි විය හැක.</string>
+    <string name="settings_report_mistake">පරිවර්තන දෝෂයක් වාර්තා කරන්න</string>
+    <string name="settings_report_mistake_hint">GitHub විවෘත වේ; නොමිලේ ලැබෙන ගිණුමක් අවශ්‍යයි.</string>
+    <string name="settings_app_language">යෙදුමේ භාෂාව</string>
+    <string name="settings_language_automatic">ස්වයංක්‍රීය (%1$s)</string>
+    <string name="settings_language_automatic_hint">ඔබේ දුරකථනයේ භාෂාව භාවිත කරයි. Saltboard එම භාෂාවෙන් නැත්නම් ඉංග්‍රීසි භාවිත කරයි.</string>
+    <string name="settings_language_needs_android">භාෂාවක් තේරීමට Android %1$d හෝ ඊට අලුත් අනුවාදයක් අවශ්‍යයි.</string>
+</resources>

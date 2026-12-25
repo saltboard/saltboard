@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Tamil (ta). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="units_title">அலகுகள்</string>
+    <string name="units_metric">மெட்ரிக்</string>
+    <string name="units_imperial">இம்பீரியல்</string>
+    <string name="units_metric_hint">km, kg, ml, °C</string>
+    <string name="units_imperial_hint">mi, lb, fl oz, °F</string>
+    <string name="settings_units_item">அளவீட்டு முறை</string>
+    <string name="settings_units_hint">தூரம், பேஸ், வேகம், எடை, கொள்ளளவு, வெப்பநிலை, உயரம்</string>
+    <string name="login_units_label">அலகுகள்</string>
+    <string name="clock_format_system">சிஸ்டம்</string>
+    <string name="clock_format_12h">%1$s மணி</string>
+    <string name="clock_format_24h">%1$s மணி</string>
+    <string name="settings_clock_format_item">நேர வடிவம்</string>
+    <string name="settings_clock_format_hint">படுக்கை, விழிப்பு, தொடக்க நேரங்கள். சிஸ்டம் என்பது மொபைலின் அமைப்பைப் பின்பற்றும்.</string>
+    <string name="login_clock_format_label">நேரம்</string>
+    <string name="clock_format_option_a11y">%1$s, எடுத்துக்காட்டு: %2$s</string>
+    <string name="unit_symbol_km">km</string>
+    <string name="unit_symbol_mi">mi</string>
+    <string name="unit_symbol_m">m</string>
+    <string name="unit_symbol_ft">ft</string>
+    <string name="unit_symbol_yd">yd</string>
+    <string name="unit_symbol_kmh">km/h</string>
+    <string name="unit_symbol_mph">mph</string>
+    <string name="unit_symbol_per_km">/km</string>
+    <string name="unit_symbol_per_mi">/mi</string>
+    <string name="unit_symbol_per_meters">/%1$s m</string>
+    <string name="unit_symbol_per_yards">/%1$s yd</string>
+    <string name="unit_symbol_kg">kg</string>
+    <string name="unit_symbol_lb">lb</string>
+    <string name="unit_symbol_ml">ml</string>
+    <string name="unit_symbol_floz">fl oz</string>
+    <string name="unit_symbol_celsius">°C</string>
+    <string name="unit_symbol_fahrenheit">°F</string>
+    <string name="format_thousands">%1$sk</string>
+    <string name="unit_spoken_km_fraction">%1$s கிலோமீட்டர்</string>
+    <string name="unit_spoken_mi_fraction">%1$s மைல்</string>
+    <string name="unit_spoken_m_fraction">%1$s மீட்டர்</string>
+    <string name="unit_spoken_ft_fraction">%1$s அடி</string>
+    <string name="unit_spoken_yd_fraction">%1$s கெஜம்</string>
+    <string name="unit_spoken_kmh_fraction">மணிக்கு %1$s கிலோமீட்டர்</string>
+    <string name="unit_spoken_mph_fraction">மணிக்கு %1$s மைல்</string>
+    <string name="unit_spoken_kg_fraction">%1$s கிலோகிராம்</string>
+    <string name="unit_spoken_lb_fraction">%1$s பவுண்டு</string>
+    <string name="unit_spoken_ml_fraction">%1$s மில்லிலிட்டர்</string>
+    <string name="unit_spoken_floz_fraction">%1$s திரவ அவுன்ஸ்</string>
+    <string name="unit_spoken_celsius_fraction">%1$s டிகிரி செல்சியஸ்</string>
+    <string name="unit_spoken_fahrenheit_fraction">%1$s டிகிரி ஃபாரன்ஹீட்</string>
+    <plurals name="unit_spoken_km">
+        <item quantity="one">%1$s கிலோமீட்டர்</item>
+        <item quantity="other">%1$s கிலோமீட்டர்</item>
+    </plurals>
+    <plurals name="unit_spoken_mi">
+        <item quantity="one">%1$s மைல்</item>
+        <item quantity="other">%1$s மைல்</item>
+    </plurals>
+    <plurals name="unit_spoken_m">
+        <item quantity="one">%1$s மீட்டர்</item>
+        <item quantity="other">%1$s மீட்டர்</item>
+    </plurals>
+    <plurals name="unit_spoken_ft">
+        <item quantity="one">%1$s அடி</item>
+        <item quantity="other">%1$s அடி</item>
+    </plurals>
+    <plurals name="unit_spoken_yd">
+        <item quantity="one">%1$s கெஜம்</item>
+        <item quantity="other">%1$s கெஜம்</item>
+    </plurals>
+    <plurals name="unit_spoken_kmh">
+        <item quantity="one">மணிக்கு %1$s கிலோமீட்டர்</item>
+        <item quantity="other">மணிக்கு %1$s கிலோமீட்டர்</item>
+    </plurals>
+    <plurals name="unit_spoken_mph">
+        <item quantity="one">மணிக்கு %1$s மைல்</item>
+        <item quantity="other">மணிக்கு %1$s மைல்</item>
+    </plurals>
+    <string name="unit_spoken_per_km">கிலோமீட்டருக்கு %1$s</string>
+    <string name="unit_spoken_per_mi">மைலுக்கு %1$s</string>
+    <string name="unit_spoken_per_meters">%2$s மீட்டருக்கு %1$s</string>
+    <string name="unit_spoken_per_yards">%2$s கெஜத்துக்கு %1$s</string>
+    <plurals name="unit_spoken_kg">
+        <item quantity="one">%1$s கிலோகிராம்</item>
+        <item quantity="other">%1$s கிலோகிராம்</item>
+    </plurals>
+    <plurals name="unit_spoken_lb">
+        <item quantity="one">%1$s பவுண்டு</item>
+        <item quantity="other">%1$s பவுண்டு</item>
+    </plurals>
+    <plurals name="unit_spoken_ml">
+        <item quantity="one">%1$s மில்லிலிட்டர்</item>
+        <item quantity="other">%1$s மில்லிலிட்டர்</item>
+    </plurals>
+    <plurals name="unit_spoken_floz">
+        <item quantity="one">%1$s திரவ அவுன்ஸ்</item>
+        <item quantity="other">%1$s திரவ அவுன்ஸ்</item>
+    </plurals>
+    <plurals name="unit_spoken_celsius">
+        <item quantity="one">%1$s டிகிரி செல்சியஸ்</item>
+        <item quantity="other">%1$s டிகிரி செல்சியஸ்</item>
+    </plurals>
+    <plurals name="unit_spoken_fahrenheit">
+        <item quantity="one">%1$s டிகிரி ஃபாரன்ஹீட்</item>
+        <item quantity="other">%1$s டிகிரி ஃபாரன்ஹீட்</item>
+    </plurals>
+    <string name="act_splits_per_mi">ஒரு மைலுக்கு</string>
+    <string name="act_col_mi">mi</string>
+    <string name="act_col_pace_mi">பேஸ் /mi</string>
+    <string name="act_col_mph">mph</string>
+    <plurals name="unit_spoken_bpm">
+        <item quantity="one">நிமிடத்துக்கு %1$s துடிப்பு</item>
+        <item quantity="other">நிமிடத்துக்கு %1$s துடிப்புகள்</item>
+    </plurals>
+    <plurals name="unit_spoken_watts">
+        <item quantity="one">%1$s வாட்</item>
+        <item quantity="other">%1$s வாட்</item>
+    </plurals>
+    <plurals name="unit_spoken_steps_per_minute">
+        <item quantity="one">நிமிடத்துக்கு %1$s காலடி</item>
+        <item quantity="other">நிமிடத்துக்கு %1$s காலடிகள்</item>
+    </plurals>
+    <plurals name="unit_spoken_rpm">
+        <item quantity="one">நிமிடத்துக்கு %1$s சுழற்சி</item>
+        <item quantity="other">நிமிடத்துக்கு %1$s சுழற்சிகள்</item>
+    </plurals>
+    <plurals name="unit_spoken_strokes_per_minute">
+        <item quantity="one">நிமிடத்துக்கு %1$s வீச்சு</item>
+        <item quantity="other">நிமிடத்துக்கு %1$s வீச்சுகள்</item>
+    </plurals>
+    <plurals name="unit_spoken_hours">
+        <item quantity="one">%d மணிநேரம்</item>
+        <item quantity="other">%d மணிநேரம்</item>
+    </plurals>
+    <plurals name="unit_spoken_minutes">
+        <item quantity="one">%d நிமிடம்</item>
+        <item quantity="other">%d நிமிடங்கள்</item>
+    </plurals>
+    <plurals name="unit_spoken_seconds">
+        <item quantity="one">%d விநாடி</item>
+        <item quantity="other">%d விநாடிகள்</item>
+    </plurals>
+    <string name="unit_spoken_duration_join">%1$s %2$s</string>
+    <string name="unit_spoken_no_time">பூஜ்ய நிமிடங்கள்</string>
+    <string name="unit_spoken_under_a_minute">ஒரு நிமிடத்துக்கும் குறைவு</string>
+    <plurals name="unit_spoken_ms">
+        <item quantity="one">%1$s மில்லிவிநாடி</item>
+        <item quantity="other">%1$s மில்லிவிநாடிகள்</item>
+    </plurals>
+    <plurals name="unit_spoken_percent">
+        <item quantity="one">%1$s சதவீதம்</item>
+        <item quantity="other">%1$s சதவீதம்</item>
+    </plurals>
+    <plurals name="unit_spoken_kcal">
+        <item quantity="one">%1$s கிலோகலோரி</item>
+        <item quantity="other">%1$s கிலோகலோரிகள்</item>
+    </plurals>
+    <plurals name="unit_spoken_vo2max">
+        <item quantity="one">நிமிடத்துக்குக் கிலோகிராமுக்கு %1$s மில்லிலிட்டர்</item>
+        <item quantity="other">நிமிடத்துக்குக் கிலோகிராமுக்கு %1$s மில்லிலிட்டர்</item>
+    </plurals>
+    <string name="unit_spoken_vo2max_fraction">நிமிடத்துக்குக் கிலோகிராமுக்கு %1$s மில்லிலிட்டர்</string>
+    <plurals name="unit_spoken_years">
+        <item quantity="one">வயது %1$s</item>
+        <item quantity="other">வயது %1$s</item>
+    </plurals>
+</resources>

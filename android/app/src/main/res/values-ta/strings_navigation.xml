@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Tamil (ta). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="period_today">இன்று</string>
+    <string name="period_yesterday">நேற்று</string>
+    <string name="period_this_week">இந்த வாரம்</string>
+    <string name="period_this_month">இந்த மாதம்</string>
+    <string name="period_last_week">கடந்த வாரம்</string>
+    <string name="period_last_month">கடந்த மாதம்</string>
+    <string name="period_go_to_today">இன்றைக்குச் செல்</string>
+    <string name="period_go_to_this_week">இந்த வாரத்துக்குச் செல்</string>
+    <string name="period_go_to_this_month">இந்த மாதத்துக்குச் செல்</string>
+    <string name="period_previous_day">முந்தைய நாள், %1$s</string>
+    <string name="period_next_day">அடுத்த நாள், %1$s</string>
+    <string name="period_previous_week">முந்தைய வாரம், %1$s</string>
+    <string name="period_next_week">அடுத்த வாரம், %1$s</string>
+    <string name="period_previous_month">முந்தைய மாதம், %1$s</string>
+    <string name="period_next_month">அடுத்த மாதம், %1$s</string>
+    <string name="period_choose_day">நாளைத் தேர்ந்தெடு</string>
+    <string name="period_choose_week">வாரத்தைத் தேர்ந்தெடு</string>
+    <string name="period_choose_month">மாதத்தைத் தேர்ந்தெடு</string>
+    <string name="period_previous_year">முந்தைய ஆண்டு</string>
+    <string name="period_next_year">அடுத்த ஆண்டு</string>
+    <string name="period_ok">சரி</string>
+    <string name="period_open_day">நாளைத் திற</string>
+    <string name="period_cell_steps">%1$s, %2$s காலடிகள், இலக்கில் %3$d சதவீதம்</string>
+    <string name="period_cell_no_data">%1$s, தரவு இல்லை</string>
+    <string name="period_cell_activity">, பயிற்சி உள்ளது</string>
+    <string name="activities_newest_first">புதியவை முதலில்</string>
+    <string name="activities_show">பயிற்சிகளைக் காட்டு</string>
+    <string name="activities_filter_empty">இந்த வடிகட்டிக்குப் பொருந்தும் பயிற்சிகள் இல்லை</string>
+    <string name="freshness_as_of">%1$s நிலவரம்</string>
+    <string name="freshness_offline">ஆஃப்லைன் · சேமித்தது %1$s</string>
+    <string name="freshness_online">மீண்டும் ஆன்லைன்</string>
+    <string name="freshness_refresh">புதுப்பி</string>
+</resources>

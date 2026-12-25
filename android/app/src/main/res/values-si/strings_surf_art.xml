@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Sinhala (si). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="login_sheet_title">ඔබේ Garmin Personal API යතුරෙන් පුරනය වන්න</string>
+    <string name="login_clipboard_note">ඔබ පුරනය වූ පසු Saltboard අලවන ලද යතුර පසුරු පුවරුවෙන් ඉවත් කරයි. ඔබේ යතුරුපුවරුවේ පසුරු ඉතිහාසයේ තවමත් පිටපතක් තිබිය හැක.</string>
+    <string name="login_clipboard_cleared">යතුර පසුරු පුවරුවෙන් ඉවත් කළා</string>
+    <string name="activities_end">ඔබේ සියලු ව්‍යායාම මෙපමණයි</string>
+    <string name="activities_end_since">%1$s සිට සියලු ව්‍යායාම මෙපමණයි</string>
+    <string name="activities_end_filtered_since">%1$s සිට ගැළපෙන සියලු ව්‍යායාම මෙපමණයි</string>
+    <string name="settings_footer">වේක්සර්ෆ් දින වෙනුවෙන් නිර්මාණය කළා</string>
+</resources>

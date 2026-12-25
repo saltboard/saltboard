@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Sinhala (si). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="me_since_month">%1$s සිට</string>
+    <string name="me_since_day">%1$s සිට</string>
+    <string name="me_vo2_running">VO2max, දිවීම</string>
+    <string name="me_vo2_cycling">VO2max, පාපැදි පැදීම</string>
+    <string name="me_vo2_estimate">ෆිට්නස් ඇස්තමේන්තුව, %1$s</string>
+    <string name="me_vo2_dots">තිත් ඇස්තමේන්තු වේ</string>
+    <string name="me_vo2_dots_and_lines">තිත් ඇස්තමේන්තු වේ, ඉරි වසරකට දර්ශීය අගය වේ</string>
+    <string name="me_a_day">දිනකට</string>
+    <string name="me_course">%2$s දින %1$s සිට %4$s දින %3$s දක්වා</string>
+    <plurals name="me_average_days">
+        <item quantity="one">දින %1$sක සාමාන්‍යය</item>
+        <item quantity="other">දින %1$sක සාමාන්‍යය</item>
+    </plurals>
+    <plurals name="me_average_full_days">
+        <item quantity="one">සම්පූර්ණ දින %1$sක සාමාන්‍යය</item>
+        <item quantity="other">සම්පූර්ණ දින %1$sක සාමාන්‍යය</item>
+    </plurals>
+    <plurals name="me_average_nights">
+        <item quantity="one">රාත්‍රී %1$sක සාමාන්‍යය</item>
+        <item quantity="other">රාත්‍රී %1$sක සාමාන්‍යය</item>
+    </plurals>
+    <string name="me_learning_title">ඔබේ ඔරලෝසුව තවමත් ඔබව හඳුනා ගනිමින් සිටී</string>
+    <string name="me_learning_usual">ඔබේ වෙනදාට වඩා ඉහළ හෝ පහළ</string>
+    <string name="me_learning_usual_days">ඔබේ සුපුරුදු මට්ටම ඉගෙන ගනිමින්, දින %2$s අතරින් %1$s</string>
+    <string name="me_learning_hrv">HRV තත්ත්වය</string>
+    <string name="me_learning_hrv_nights">සති තුනක පමණ රාත්‍රීවලින් පසු, මේ දක්වා %2$s අතරින් %1$s</string>
+    <string name="me_learning_vo2_text">හෘද ස්පන්දනය සමඟ එළිමහනේ දිවීම් හෝ වේගවත් ඇවිදීම් කිහිපයකින් පසු, ඔබේ ඔරලෝසුව එයට සහය දක්වන්නේ නම්</string>
+    <string name="me_learning_age_text">Garmin සතුව ඔබේ සති ප්‍රමාණවත් තරම් ඇති විට, ඔබේ ඔරලෝසුව එයට සහය දක්වන්නේ නම්</string>
+    <string name="me_all_metrics">සියලු මිනුම්</string>
+    <string name="me_all_metrics_detail">සෑම අගයක්ම, එහි ඉතිහාසය සමඟ</string>
+    <string name="topic_activity">චලනය</string>
+    <string name="topic_heart">හෘදය</string>
+    <string name="topic_energy">ශක්තිය</string>
+    <string name="topic_body">සිරුර</string>
+</resources>

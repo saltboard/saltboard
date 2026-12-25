@@ -41,13 +41,13 @@ import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.activityTypeLabel
+import io.github.saltboard.core.ui.besideUnit
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.spokenMinuteCount
 import io.github.saltboard.core.ui.startCased
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
-import io.github.saltboard.core.ui.unitGap
 import io.github.saltboard.core.ui.windowWidthDp
 import kotlin.math.ceil
 
@@ -212,7 +212,7 @@ private fun offerText(
         val pause = if (spoken) {
             spokenMinuteCount(minutes)
         } else {
-            Format.minutesSymbol().let { Bidi.inSentence(minutes + unitGap(it) + it) }
+            Bidi.inSentence(besideUnit(minutes, Format.minutesSymbol()))
         }
         pluralStringResource(R.plurals.sessions_offer_apart, count, sport, number, pause)
     }

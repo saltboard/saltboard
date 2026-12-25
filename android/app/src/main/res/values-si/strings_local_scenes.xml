@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Sinhala (si). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="surf_mode">සර්ෆ් ප්‍රකාරය</string>
+    <string name="share_surf_mode_hint_off">දර්ශනය ඔබ සිටි තැනට ගැළපේ: %1$s. දැන් සහ ඉදිරියට බෙදාගැනීම් සඳහා නිවර්තන සර්ෆ් දර්ශනය යොදා ගැනීමට ක්‍රියාත්මක කරන්න.</string>
+    <string name="share_surf_mode_hint_on">ඔබ කොහේ සිටියත් නිවර්තන සර්ෆ් දර්ශනයකි. ඉදිරි බෙදාගැනීම් සඳහාද යොදා ගනී.</string>
+    <string name="settings_surf_mode_hint">බෙදාගන්නා රූපවල සැමවිටම නිවර්තන සර්ෆ් දර්ශන. අක්‍රිය විට: දර්ශනය ව්‍යායාමය ඇරඹූ තැනට ගැළපේ, එය තීරණය කරන්නේ මෙම දුරකථනයේදීය.</string>
+    <string name="scene_setting_tropical">නිවර්තන වෙරළක්</string>
+    <string name="scene_setting_coast">සිසිල් වෙරළක්</string>
+    <string name="scene_setting_countryside">ගම්බද පෙදෙස</string>
+    <string name="scene_setting_winter">හිම</string>
+    <string name="scene_setting_mountains">කඳුකරය</string>
+    <string name="scene_setting_desert">කාන්තාරය</string>
+</resources>

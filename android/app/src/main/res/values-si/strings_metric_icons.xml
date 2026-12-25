@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Sinhala (si). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="metric_icon_steps">වැල්ලේ පා සටහන්</string>
+    <string name="metric_icon_distance">සිතියම් සලකුණකට මාර්ගයක්</string>
+    <string name="metric_icon_calories">ගිනි දැල්ල</string>
+    <string name="metric_icon_intensity">රැල්ලක් උඩ අකුණක්</string>
+    <string name="metric_icon_body_battery">බැටරිය</string>
+    <string name="metric_icon_sleep">මුහුද උඩ සඳ</string>
+    <string name="metric_icon_heart_rate">හදවත</string>
+    <string name="metric_icon_hrv">ස්පන්දන රේඛාවක් සහිත හදවත</string>
+    <string name="metric_icon_stress">රළු ජලය උඩ මානයක්</string>
+    <string name="metric_icon_spo2">ඔක්සිජන් බුබුළු සහිත ලේ බිංදුවක්</string>
+    <string name="metric_icon_weight">තරාදිය</string>
+    <string name="metric_icon_vo2max">පෙනහළු</string>
+    <string name="metric_icon_fitness_age">වැලි ඔරලෝසුව</string>
+    <string name="metric_icon_duration">විරාම ඔරලෝසුව</string>
+    <string name="metric_icon_speed">වේග රේඛා සහිත සර්ෆ් පුවරුව</string>
+    <string name="metric_icon_elevation">ඉහළට ඊතලයක් සහිත රැල්ලක්</string>
+    <string name="metric_icon_power">අකුණ</string>
+    <string name="metric_icon_training">ඉලක්කය</string>
+    <string name="metric_icon_swim">පිහිනන්නා</string>
+    <string name="metric_icon_water_temp">මුහුදේ උෂ්ණත්වමානයක්</string>
+    <string name="metric_icon_waves">බිඳෙන රැල්ල</string>
+    <string name="metric_icon_sweat_loss">බටයක් සහිත තැඹිලි ගෙඩියක්</string>
+</resources>

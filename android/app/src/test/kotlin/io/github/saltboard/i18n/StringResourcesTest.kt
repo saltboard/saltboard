@@ -42,6 +42,9 @@ import org.w3c.dom.Element
  *   "alle 2:10"), the day ("l’8 dicembre", "il 7 dicembre") and the count ("gli 11", "i 12 mesi");
  * - no Korean text puts a particle with two forms (은/는, 이/가, 을/를, 와/과, 로/으로) behind a
  *   placeholder: the form depends on the last sound of the value ("3이", "2가");
+ * - Sinhala writes its joined letters (ක්‍ර, ව්‍ය) with a zero-width joiner, without which the font
+ *   draws them apart, and no Tamil text puts a case ending behind a placeholder: it depends on the
+ *   last sound of the value;
  * - the time on the waves and the time in the water have different words;
  * - no text contains an emoji: TalkBack reads its name aloud.
  */
@@ -178,6 +181,32 @@ class StringResourcesTest {
             "%1\$s일 평균",
             "%1\$s개를 합쳤어요",
         ).forEach { assertFalse(it, KOREAN_PARTICLE.containsMatchIn(it)) }
+    }
+
+    @Test
+    fun sinhalaJoinsItsLetters() {
+        val apart = entries("values-si")
+            .filter { entry -> entry.items.values.any(SINHALA_APART::containsMatchIn) }
+            .map { "${it.file}: ${it.name}" }
+        assertEquals("a hal kirima without U+200D", emptyList<String>(), apart)
+        assertTrue(SINHALA_APART.containsMatchIn("ව\u0DCAයායාම"))
+        assertFalse(SINHALA_APART.containsMatchIn("ව\u0DCA\u200Dයායාම, කාර\u0DCAය"))
+    }
+
+    @Test
+    fun noTamilCaseEndingStandsBehindAPlaceholder() {
+        val found = entries("values-ta")
+            .filter { entry -> entry.items.values.any(TAMIL_ENDING::containsMatchIn) }
+            .map { it.name }.toSet()
+        // 100, the top of a scale, and zone 1 never change.
+        val fixed = setOf("act_zones_below", "today_vitals_of_max")
+        assertEquals("a case ending behind a placeholder", fixed, found)
+        listOf("%1\$s-க்கு", "%1\$s இல்", "%1\$sஐ", "“%1\$s”-இன்").forEach {
+            assertTrue(it, TAMIL_ENDING.containsMatchIn(it))
+        }
+        listOf("%1\$s முதல்", "%1\$s இலக்கு", "%1\$s மணிக்கு", "%1\$s இரவு").forEach {
+            assertFalse(it, TAMIL_ENDING.containsMatchIn(it))
+        }
     }
 
     @Test
@@ -459,6 +488,14 @@ class StringResourcesTest {
                 """|이?라[고는]|이?에요|예요|이?며|이?고|입니다)(?!\p{IsHangul})""",
         )
 
+        /** "්" before "ය" or "ර" without U+200D, except after "ර" ("කාර්ය"). */
+        val SINHALA_APART = Regex("(?<!\u0DBB)\u0DCA(?=[\u0DBA\u0DBB])")
+
+        /** "%1$s-க்கு", "%1$s இல்": a case ending on a value whose last sound is unknown. */
+        val TAMIL_ENDING = Regex(
+            """%(\d+\$)?[sd](%%)?["”’)]*[\s-]?(ஐ|ஐத்|க்கு|க்குக்|இல்|இன்|ஆல்|உடன்|இடம்|இலிருந்து)(?!\p{IsTamil})""",
+        )
+
         val QUOTED = Regex("\"([^\"]+)\"")
 
         /** Names written with a digit in every language: `VO2max`, `VO2 max`, `SpO2`. */
@@ -493,6 +530,8 @@ class StringResourcesTest {
             "en" to setOf("one", "other"),
             "pl" to setOf("one", "few", "many", "other"),
             "ru" to setOf("one", "few", "many", "other"),
+            "si" to setOf("one", "other"),
+            "ta" to setOf("one", "other"),
             "ar" to setOf("zero", "one", "two", "few", "many", "other"),
             "de" to setOf("one", "other"),
             "es" to setOf("one", "many", "other"),

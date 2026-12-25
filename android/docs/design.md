@@ -618,7 +618,7 @@ frame with both bars and the rail.
 ### 4.1 Small screens
 
 Saltboard supports windows down to **320 dp** wide (a small phone, or display size "Largest") and fonts up to
-**200 %** (docs/ux-i18n.md §2.8). Every width and font threshold lives in `core/ui/CompactLayout.kt` (pure
+**200 %** (docs/ux-i18n.md §2.9). Every width and font threshold lives in `core/ui/CompactLayout.kt` (pure
 functions, `CompactLayoutTest`); screens read the window width with `windowWidthDp()`
 (`LocalWindowInfo.containerSize`) and the font scale with `currentFontScale()`, never `Configuration.screenWidthDp`.
 

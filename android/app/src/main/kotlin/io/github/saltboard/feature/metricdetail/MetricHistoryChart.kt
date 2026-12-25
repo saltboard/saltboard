@@ -20,6 +20,7 @@ import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.GuideNumbers
+import io.github.saltboard.core.ui.besideUnit
 import io.github.saltboard.core.ui.chart.ChartLabel
 import io.github.saltboard.core.ui.chart.SaltboardColumnChart
 import io.github.saltboard.core.ui.chart.SaltboardLineChart
@@ -30,7 +31,6 @@ import io.github.saltboard.core.ui.components.ConnectedChoiceRow
 import io.github.saltboard.core.ui.formatValue
 import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.theme.SaltboardSizes
-import io.github.saltboard.core.ui.unitGap
 import io.github.saltboard.core.ui.unitOf
 import java.time.format.TextStyle
 
@@ -158,7 +158,7 @@ internal fun HistoryChartOf(
     val values = points.map { it.value }
     val unit = unitOf(metric).orEmpty()
     fun valueText(v: Double?) =
-        v?.let { Bidi.inSentence((formatValue(metric, it) + unitGap(unit) + unit).trim()) } ?: "–"
+        v?.let { Bidi.inSentence(besideUnit(formatValue(metric, it), unit)) } ?: "–"
     if (metric == DetailMetric.Sleep) {
         SleepHistoryChart(
             state = state,

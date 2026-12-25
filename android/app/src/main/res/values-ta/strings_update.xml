@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Tamil (ta). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="update_required_title">புதுப்பிப்பு கட்டாயம்</string>
+    <string name="update_required_body">Saltboard-இன் இந்தப் பதிப்புக்கு (%1$s) இனி ஆதரவு இல்லை. தொடர, பதிப்பு %2$s அல்லது அதற்குப் பிந்தையதை நிறுவவும்.</string>
+    <string name="update_required_why">ஏன்?</string>
+    <string name="update_message_label">டெவெலப்பர்களின் குறிப்பு (ஆங்கிலத்தில்)</string>
+    <string name="update_action_update">புதுப்பி</string>
+    <string name="update_action_not_now">இப்போது வேண்டாம்</string>
+    <string name="update_recommended_title">புதுப்பிப்பு பரிந்துரைக்கப்படுகிறது</string>
+    <string name="update_recommended_body">Saltboard %1$s அல்லது அதற்குப் பிந்தைய பதிப்பு பரிந்துரைக்கப்படுகிறது. முடியும்போது புதுப்பிக்கவும்.</string>
+    <string name="update_available_title">பதிப்பு %1$s கிடைக்கிறது</string>
+    <string name="update_available_body">புதிய Saltboard வெளியீடு GitHub-இல் உள்ளது.</string>
+    <string name="settings_section_updates">புதுப்பிப்புகள்</string>
+    <string name="settings_updates_off">ஆஃப்</string>
+    <string name="settings_updates_off_hint">புதிய வெளியீடுகள் பற்றி GitHub-இடம் ஒருபோதும் கேட்காது.</string>
+    <string name="settings_updates_stable">நிலையானது</string>
+    <string name="settings_updates_stable_hint">ஒரு நாளைக்கு ஒருமுறை புதிய நிலையான வெளியீட்டைத் தேடும்.</string>
+    <string name="settings_updates_nightly">இரவுப் பதிப்பு</string>
+    <string name="settings_updates_nightly_hint">ஒரு நாளைக்கு ஒருமுறை புதிய நிலையான வெளியீடுகளையும் இரவுப் பதிப்பையும் தேடும்: சமீபத்திய மாற்றங்களிலிருந்து ஒவ்வோர் இரவும் உருவாக்கப்படுகிறது, சரியாக இயங்காமல் போகலாம்.</string>
+    <string name="settings_updates_canary">கேனரி</string>
+    <string name="settings_updates_canary_hint">ஒரு நாளைக்கு ஒருமுறை புதிய நிலையான வெளியீடுகளையும் கேனரி பதிப்பையும் தேடும்: ஒவ்வொரு மாற்றத்துக்குப் பிறகும் உருவாக்கப்படுகிறது, சரியாக இயங்காமல் போகும் வாய்ப்பு இதற்கே அதிகம்.</string>
+    <string name="settings_updates_privacy_title">GitHub பார்ப்பது</string>
+    <string name="settings_updates_privacy">புதுப்பிப்புச் சரிபார்ப்பு ஒரு நாளைக்கு அதிகபட்சம் ஒருமுறை GitHub-இடம் கேட்கும்; கணக்கையோ சாதன ஐடியையோ அனுப்பாது. உங்கள் IP முகவரி, நேரம், ஆப்ஸ் பதிப்பு ஆகியவற்றை GitHub பார்க்கும். கட்டாயப் புதுப்பிப்புச் சரிபார்ப்பு (ஒரு நாளைக்கு ஒருமுறை) எப்போதும் இயக்கத்தில் இருக்கும்.</string>
+</resources>

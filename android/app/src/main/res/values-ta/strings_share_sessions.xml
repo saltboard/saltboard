@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Tamil (ta). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <plurals name="share_title_parts">
+        <item quantity="one">%1$s, %2$s பகுதி</item>
+        <item quantity="other">%1$s, %2$s பகுதிகள்</item>
+    </plurals>
+    <string name="share_sessions">அமர்வுகள்</string>
+    <string name="share_sessions_offer">ஒரு மணிநேரத்துக்குள் மீண்டும் அதே விளையாட்டு</string>
+    <plurals name="share_sessions_join">
+        <item quantity="one">%1$s அமர்வை இணை</item>
+        <item quantity="other">%1$s அமர்வுகளை இணை</item>
+    </plurals>
+    <plurals name="share_sessions_joined">
+        <item quantity="one">%1$s அமர்வு இணைக்கப்பட்டது</item>
+        <item quantity="other">%1$s அமர்வுகள் இணைக்கப்பட்டன</item>
+    </plurals>
+    <string name="share_sessions_separated">அமர்வுகள் பிரிக்கப்பட்டன</string>
+    <string name="share_sessions_undo">செயல்தவிர்</string>
+    <string name="share_sessions_add">அமர்வைச் சேர்</string>
+    <string name="share_sessions_separate">அமர்வுகளைப் பிரி</string>
+    <string name="share_part_missing">பகுதி %1$s: ஏற்ற முடியவில்லை. எல்லாப் பகுதிகளும் வந்ததும் படத்தைச் சேமிக்கலாம் அல்லது பகிரலாம்.</string>
+    <string name="share_part_not_loaded">ஏற்றப்படவில்லை</string>
+</resources>

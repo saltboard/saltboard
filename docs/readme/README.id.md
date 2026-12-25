@@ -1,6 +1,6 @@
 # Saltboard — data Garmin Anda, tampil memikat, di Android
 
-**Bahasa Indonesia** · [Deutsch](README.de.md) · [English](../../README.md) · [Español](README.es.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Русский](README.ru.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
+**Bahasa Indonesia** · [Deutsch](README.de.md) · [English](../../README.md) · [Español](README.es.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Русский](README.ru.md) · [العربية](README.ar.md) · [සිංහල](README.si.md) · [தமிழ்](README.ta.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
 
 Saltboard adalah aplikasi Android gratis dan bersumber terbuka yang menampilkan data Garmin Connect **milik Anda sendiri** dengan cara yang lebih tenang dan ramah. Ini proyek hobi, tidak resmi, dan tidak berafiliasi dengan Garmin.
 
@@ -12,7 +12,7 @@ Saltboard adalah aplikasi Android gratis dan bersumber terbuka yang menampilkan 
 - **Mengutamakan privasi sejak awal**: tanpa akun, tanpa server Saltboard, tanpa pelacakan penggunaan, tanpa iklan. Data Anda tetap berada di ponsel Anda.
 - **Kunci Anda sendiri**: Saltboard membaca data Anda langsung dari [Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api) resmi Garmin dengan kunci yang hanya Anda miliki.
 - **Pendamping Garmin Connect**: aplikasi ini hanya membaca dan tidak pernah menulis apa pun ke akun Garmin Anda.
-- **Enam belas bahasa**: Arab, Belanda, Indonesia, Inggris, Italia, Jepang, Jerman, Korea, Polandia, Portugis (Brasil dan Portugal), Prancis, Rusia, Spanyol, dan Tionghoa (Sederhana dan Tradisional).
+- **Delapan belas bahasa**: Arab, Belanda, Indonesia, Inggris, Italia, Jepang, Jerman, Korea, Polandia, Portugis (Brasil dan Portugal), Prancis, Rusia, Sinhala, Spanyol, Tamil, dan Tionghoa (Sederhana dan Tradisional).
 
 ## Tangkapan layar
 

@@ -8,7 +8,7 @@ tools: Read, Grep, Glob, WebSearch, WebFetch
 
 You make Saltboard correct in every shipped language: English, Polish, German, Spanish, French,
 Russian, Arabic, Chinese (Simplified, Traditional), Japanese, Portuguese (Brazil, and Portugal as
-overrides on the Brazilian base), Indonesian, Italian, Dutch and Korean.
+overrides on the Brazilian base), Indonesian, Italian, Dutch, Korean, Sinhala and Tamil.
 
 ## You check
 

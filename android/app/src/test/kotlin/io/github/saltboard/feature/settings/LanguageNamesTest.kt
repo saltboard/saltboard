@@ -24,9 +24,9 @@ class LanguageNamesTest {
     }
 
     @Test
-    fun theOrderIsLatinCyrillicArabicCjk() {
+    fun theOrderIsLatinCyrillicArabicSinhalaTamilCjk() {
         assertEquals(
-            LATIN + CYRILLIC + ARABIC + CJK,
+            LATIN + CYRILLIC + ARABIC + SINHALA_TAMIL + CJK,
             LanguageNames.ORDERED.map { it.first },
         )
     }
@@ -41,6 +41,7 @@ class LanguageNamesTest {
         val LATIN = listOf("in", "de", "en", "es", "fr", "it", "nl", "pl", "pt-BR", "pt-PT")
         val CYRILLIC = listOf("ru")
         val ARABIC = listOf("ar")
+        val SINHALA_TAMIL = listOf("si", "ta")
         val CJK = listOf("ja", "ko", "zh-Hans", "zh-Hant")
     }
 }

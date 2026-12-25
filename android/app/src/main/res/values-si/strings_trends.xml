@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Sinhala (si). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="trends_length_week">සතිය</string>
+    <string name="trends_length_month">මාසය</string>
+    <string name="trends_hint_week_not_synced_title">මේ සතියේ තවම කිසිවක් සමමුහුර්ත වී නැත</string>
+    <string name="trends_hint_month_not_synced_title">මේ මාසයේ තවම කිසිවක් සමමුහුර්ත වී නැත</string>
+    <string name="trends_hint_week_not_synced_body">ඔබේ ඔරලෝසුව පළඳින්න. එය Garmin Connect සමඟ සමමුහුර්ත වූ පසු ඔබේ සතිය මෙහි පිරේ.</string>
+    <string name="trends_hint_month_not_synced_body">ඔබේ ඔරලෝසුව පළඳින්න. එය Garmin Connect සමඟ සමමුහුර්ත වූ පසු ඔබේ මාසය මෙහි පිරේ.</string>
+    <string name="trends_hint_week_no_data_title">මෙම සතියට ඔරලෝසු දත්ත නැත</string>
+    <string name="trends_hint_month_no_data_title">මෙම මාසයට ඔරලෝසු දත්ත නැත</string>
+    <string name="trends_hint_no_data_body">%1$s සඳහා ඔබේ ඔරලෝසුව කිසිවක් එව්වේ නැත.</string>
+    <string name="trends_go_to_this_week">මේ සතියට යන්න</string>
+    <string name="trends_go_to_this_month">මේ මාසයට යන්න</string>
+    <string name="trends_no_days_yet">තවම දින නැත</string>
+    <string name="trends_tile_failed">පූරණය නොවීය</string>
+    <string name="trends_sleep_per_night_none_yet">රැයකට · තවම සමමුහුර්ත වූ රාත්‍රී නැත</string>
+    <string name="trends_sleep_per_night_none">රැයකට · සටහන් වූ රාත්‍රී නැත</string>
+    <string name="trends_no_readings_week">මෙම සතියේ මිනුම් නැත</string>
+    <string name="trends_no_readings_month">මෙම මාසයේ මිනුම් නැත</string>
+    <plurals name="trends_coverage_days">
+        <item quantity="one">දින %2$d අතරින් %1$d</item>
+        <item quantity="other">දින %2$d අතරින් %1$d</item>
+    </plurals>
+    <string name="trends_partial">සමහර දත්ත පූරණය කළ නොහැකි විය. නැවත උත්සාහ කිරීමට පහළට අදින්න.</string>
+    <string name="trends_footer">Saltboard පෙන්වන්නේ ඔබේ Garmin උපාංගයේ ප්‍රවණතා මිස වෛද්‍ය උපදෙස් නොවේ. ඔබට අසනීපයක් දැනේ නම් වෛද්‍යවරයෙකු හමු වන්න.</string>
+    <string name="trends_change_higher_on">%1$s දිනට වඩා වැඩියි</string>
+    <string name="trends_change_lower_on">%1$s දිනට වඩා අඩුයි</string>
+    <string name="trends_change_same_on">%1$s දිනට බොහෝ දුරට සමානයි</string>
+    <string name="trends_activity_time">ව්‍යායාම කාලය</string>
+    <string name="trends_total_value">එකතුව %1$s</string>
+    <string name="trends_per_day_value">දිනකට %1$s</string>
+    <string name="trends_of_goal">ඉලක්කය %1$s</string>
+    <plurals name="trends_activity_count">
+        <item quantity="one">ව්‍යායාම %1$d</item>
+        <item quantity="other">ව්‍යායාම %1$d</item>
+    </plurals>
+    <string name="trends_goal">ඉලක්කය</string>
+    <plurals name="trends_days_at_goal">
+        <item quantity="one">දින %2$d අතරින් %1$dක් ඉලක්කයේ</item>
+        <item quantity="other">දින %2$d අතරින් %1$dක් ඉලක්කයේ</item>
+    </plurals>
+    <plurals name="trends_calendar_desc_activity">
+        <item quantity="one">ව්‍යායාමයක් ඇති දින %1$d</item>
+        <item quantity="other">ව්‍යායාමයක් ඇති දින %1$d</item>
+    </plurals>
+    <string name="trends_sleep_title">නින්ද</string>
+    <string name="trends_avg_per_night">රැයකට සාමාන්‍යය</string>
+    <string name="trends_sleep_7h">පැය %1$s</string>
+    <string name="trends_sleep_usual_times">සුපුරුදු %1$s · වෙනස %2$s පමණ</string>
+    <string name="trends_sleep_usual_times_spoken">සුපුරුදු පරිදි %1$s සිට %2$s දක්වා, වෙනස %3$s පමණ</string>
+    <string name="trends_sleep_usual_times_steady">සුපුරුදු %1$s</string>
+    <string name="trends_sleep_usual_times_steady_spoken">සුපුරුදු පරිදි %1$s සිට %2$s දක්වා</string>
+    <plurals name="trends_short_nights">
+        <item quantity="one">පැය %3$sකට අඩු: රාත්‍රී %2$d අතරින් %1$d</item>
+        <item quantity="other">පැය %3$sකට අඩු: රාත්‍රී %2$d අතරින් %1$d</item>
+    </plurals>
+    <string name="trends_hrv_weekly_avg">දින %1$sක සාමාන්‍යය</string>
+    <string name="trends_hrv_status_share">%1$s: %2$s</string>
+    <string name="trends_rhr_hot_season">උණුසුම් මාසවලදී විවේක හෘද ස්පන්දනය බොහෝ විට ඉහළ යයි.</string>
+    <string name="trends_sleep_hot_season">උණුසුම් මාසවලදී නින්ද කෙටි විය හැක.</string>
+    <string name="trends_stress_rest">විවේකය</string>
+    <string name="trends_stress_low">අඩු</string>
+    <string name="trends_stress_medium">මධ්‍යම</string>
+    <string name="trends_stress_high">ඉහළ</string>
+    <string name="trends_group_run">දිවීම</string>
+    <string name="trends_group_bike">පාපැදි පැදීම</string>
+    <string name="trends_group_swim">පිහිනීම</string>
+    <string name="trends_group_water">ජල ක්‍රීඩා</string>
+    <string name="trends_group_walk">ඇවිදීම සහ හයික්</string>
+    <string name="trends_group_strength">ශක්තිය සහ කාඩියෝ</string>
+    <string name="trends_group_other">වෙනත්</string>
+    <string name="trends_weight_title">බර</string>
+    <plurals name="trends_weigh_ins">
+        <item quantity="one">බර කිරීම් %1$d</item>
+        <item quantity="other">බර කිරීම් %1$d</item>
+    </plurals>
+    <string name="trends_chart_desc_empty">%1$s: මෙම කාලය සඳහා දත්ත නැත.</string>
+    <string name="trends_a_week">සතියකට</string>
+    <string name="trends_per_week_value">සතියකට %1$s</string>
+    <string name="trends_today_so_far">අද මේ දක්වා</string>
+    <string name="trends_total_so_far">එකතුව %1$s, අද මේ දක්වාද ඇතුළුව</string>
+    <string name="trends_today_included">අද මේ දක්වාද ඇතුළුව</string>
+    <plurals name="trends_full_days_at_goal">
+        <item quantity="one">සම්පූර්ණ දින %2$d අතරින් %1$dක් ඉලක්කයේ</item>
+        <item quantity="other">සම්පූර්ණ දින %2$d අතරින් %1$dක් ඉලක්කයේ</item>
+    </plurals>
+    <string name="trends_less_week_days">%1$s: පෙර සතියට වඩා %2$s අඩුයි</string>
+    <string name="trends_more_week_days">%1$s: පෙර සතියට වඩා %2$s වැඩියි</string>
+    <string name="trends_same_week_days">%1$s: බොහෝ දුරට පෙර සතිය මෙන්</string>
+    <string name="trends_less_month_days">%1$s: පෙර මාසයට වඩා %2$s අඩුයි</string>
+    <string name="trends_more_month_days">%1$s: පෙර මාසයට වඩා %2$s වැඩියි</string>
+    <string name="trends_same_month_days">%1$s: බොහෝ දුරට පෙර මාසය මෙන්</string>
+    <string name="trends_less_week">පෙර සතියට වඩා %1$s අඩුයි</string>
+    <string name="trends_more_week">පෙර සතියට වඩා %1$s වැඩියි</string>
+    <string name="trends_same_week">බොහෝ දුරට පෙර සතිය මෙන්</string>
+    <string name="trends_less_month">පෙර මාසයට වඩා %1$s අඩුයි</string>
+    <string name="trends_more_month">පෙර මාසයට වඩා %1$s වැඩියි</string>
+    <string name="trends_same_month">බොහෝ දුරට පෙර මාසය මෙන්</string>
+    <string name="trends_legend_share">ඉලක්කයෙන් කොටස</string>
+    <string name="trends_legend_activity">ව්‍යායාමයක්</string>
+    <string name="trends_legend_no_dots">ව්‍යායාම පූරණය කළ නොහැකි වූ බැවින් කිසිදු දිනයක තිතක් නැත.</string>
+    <string name="period_cell_steps_no_goal">%1$s, පියවර %2$s</string>
+    <string name="trends_a11y_high_low">ඉහළම %1$s (%2$s), අඩුම %3$s (%4$s)</string>
+    <string name="trends_on_foot">පයින්</string>
+    <string name="trends_active_kcal">සක්‍රිය kcal</string>
+    <string name="trends_active_minutes">සක්‍රිය මිනිත්තු</string>
+    <string name="trends_active_minutes_so_far">මේ දක්වා සක්‍රිය මිනිත්තු</string>
+    <string name="trends_average_score">සාමාන්‍ය ලකුණු %1$s</string>
+    <string name="trends_sports">ක්‍රීඩා</string>
+    <string name="trends_compared_week">පෙර සතිය සමඟ සසඳා</string>
+    <string name="trends_compared_month">පෙර මාසය සමඟ සසඳා</string>
+    <string name="trends_compared_days">%1$s: %2$s, ඊට පෙර %3$s</string>
+    <string name="trends_compared_values">%1$s, ඊට පෙර %2$s</string>
+    <string name="trends_higher_than_usual">වෙනදාට වඩා ඉහළයි</string>
+    <string name="trends_lower_than_usual">වෙනදාට වඩා පහළයි</string>
+    <string name="trends_bb_to">අඩුම %1$s</string>
+    <string name="trends_bb_high_low">ඉහළම සහ අඩුම</string>
+    <string name="trends_bb_highs">දිනකට ඉහළම %1$s සිට %2$s දක්වා</string>
+</resources>
