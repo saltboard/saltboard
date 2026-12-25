@@ -33,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
+import io.github.saltboard.core.ui.haptics.opening
 import io.github.saltboard.core.ui.map.TrackMap
 import io.github.saltboard.core.ui.map.TrackMapCard
 import io.github.saltboard.core.ui.map.TrackMapDefaults
@@ -149,7 +150,7 @@ internal fun FullScreenMap(
             runsAreLaps = look.runsAreLaps,
         )
         FilledTonalIconButton(
-            onClick = onClose,
+            onClick = opening(onClose),
             shapes = saltboardIconButtonShapes(),
             modifier = Modifier
                 .align(Alignment.TopStart)

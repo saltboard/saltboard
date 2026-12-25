@@ -25,7 +25,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
@@ -36,6 +35,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
+import io.github.saltboard.core.ui.haptics.SaltboardHaptic
+import io.github.saltboard.core.ui.haptics.perform
 import io.github.saltboard.core.ui.theme.RectRadii
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
@@ -91,7 +92,7 @@ data class ChartBackdrop(val x: List<Float>, val y: List<Float>)
  * [downLabel] at the top and bottom start corners, clear of the direct labels ([directionWordX]), [topAxis]/[zeroAxis]/[bottomAxis] at the end edge; in RTL
  * the bars run right → left ([PlotSpan]).
  *
- * A tap shows a bar's tooltip for a moment; a horizontal drag scrubs with it and a SegmentTick haptic per bar.
+ * A tap shows a bar's tooltip for a moment, a horizontal drag scrubs with it; each newly marked bar ticks.
  * [description] is the TalkBack summary.
  */
 @Composable
@@ -129,6 +130,11 @@ fun SaltboardDivergingBarChart(
             currentBars[it].style != DivergingBarStyle.Tick
     }
 
+    fun mark(index: Int?) {
+        if (index != null && index != scrub) haptics.perform(SaltboardHaptic.Choice)
+        scrub = index
+    }
+
     Canvas(
         modifier
             .fillMaxWidth()
@@ -136,7 +142,7 @@ fun SaltboardDivergingBarChart(
             .semantics { contentDescription = description }
             .pointerInput(Unit) {
                 detectTapGestures { offset ->
-                    scrub = hit(offset.x)
+                    mark(hit(offset.x))
                     hide?.cancel()
                     hide = scope.launch {
                         delay(TAP_TOOLTIP_MILLIS)
@@ -148,18 +154,12 @@ fun SaltboardDivergingBarChart(
                 detectHorizontalDragGestures(
                     onDragStart = {
                         hide?.cancel()
-                        scrub = hit(it.x)
+                        mark(hit(it.x))
                     },
                     onDragEnd = { scrub = null },
                     onDragCancel = { scrub = null },
                 ) { change, _ ->
-                    val index = hit(change.position.x)
-                    if (index != null &&
-                        index != scrub
-                    ) {
-                        haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                    }
-                    if (index != null) scrub = index
+                    hit(change.position.x)?.let(::mark)
                 }
             },
     ) {

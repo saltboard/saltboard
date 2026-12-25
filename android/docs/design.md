@@ -455,7 +455,7 @@ never for body text.
 | Top bar (Settings and its screens) | `SaltboardTopAppBar`: `MediumFlexibleTopAppBar` with `exitUntilCollapsedScrollBehavior` (large title collapsing on scroll), subtitle + channel badge (`ChannelBadge`); small `TopAppBar` without a scroll behavior | stable |
 | Period pickers | Day and Week: `DatePickerDialog` (+ "Today" / "This week"); Month: `SaltboardMonthPicker` (`AlertDialog`, year row + 3×4 grid of `ToggleButton`s; the selected month is checked and morphs). No in-content stepper | stable |
 | Period swipe | `SaltboardPeriodPager` on `SaltboardHorizontalPager` (reverse, current page = latest) on Today, Trends and the metric details (§2.4); arrows, picker and `⟲` spring the pager there (`springToPage`); title animates with `AnimatedContent` (`fastSpatialSpec` slide + `defaultEffectsSpec` fade). The new page, and the preview during the swipe, opens at the reader's place (same first card and offset, `PagedScrollMemory`); only a tab reselect goes back to the top | stable |
-| Metric tile | `MetricTile` in a `MetricTileRow` (`core/ui/components`): neutral card, `CardHeader` with a `TopicBadge`, number, `StatusLine`s; one height, labels and numbers aligned (§4.1), one TalkBack stop, `CardTap` haptic. Used by the vitals row; elsewhere `Card` (filled) for most; tonal hero (`surfaceContainer`, `extraLarge`); `OutlinedCard` for empty/locked cards | stable |
+| Metric tile | `MetricTile` in a `MetricTileRow` (`core/ui/components`): neutral card, `CardHeader` with a `TopicBadge`, number, `StatusLine`s; one height, labels and numbers aligned (§4.1), one TalkBack stop. Used by the vitals row; elsewhere `Card` (filled) for most; tonal hero (`surfaceContainer`, `extraLarge`); `OutlinedCard` for empty/locked cards | stable |
 | Two tiles side by side | `MetricTilePair`: `MetricTile` or `TopicTile` (a tile with content of its own); the label stands beside the badge while every label of the pair fits there (`CompactLayout.pairForm`) | stable |
 | Goal bar | `GoalBar` (straight) and `WavyGoalBar` (`LinearWavyProgressIndicator`, still) on a track of the same hue | stable / [exp] |
 | Parts of one whole | `SaltboardStackedBar`: 2 dp gaps, each part with its colour, height and fill (plain or striped); `SegmentSwatch` in the legend | custom |
@@ -467,7 +467,7 @@ never for body text.
 | Rows of a list card | `RowsCard` with `MetricTextRow` or `MetricListRow`: badge, title, small text and a value at the end, each row a button of its own (Trends, Me) | stable |
 | Small chart of a tile | `SmallLine` (gaps in the data break it, a dot at the end, a band for the usual range) and `SmallBars`: no axis; the values that matter are written beside them, and TalkBack reads those | custom |
 | Status chips (HRV "Balanced") | `AssistChip` (non-clickable → `SuggestionChip`) with trend-color leading icon | stable |
-| Activity filters | `FilterChip` row: the period, every sport, a chip per sport with its time, "More sports" with a sheet (`docs/ux-activities.md` §3) | stable |
+| Activity filters | `ChoiceChip` row: the period, every sport, a chip per sport with its time, "More sports" with a sheet (`docs/ux-activities.md` §3) | stable |
 | Activity rows | `ActivityRow`: `SaltboardCard` in the sport's tone (§2.1) with `ActivityLine` (glyph, name, date and time, duration and distance, key value with its name, `rowMetric`) and a chevron; the card of Today uses the same line | custom |
 | Month group headers | sticky `stickyHeader` with `titleLarge` and the month's number and time at the end (`BesideOrBelow`) | stable |
 | Metric explanation | `ModalBottomSheet` opened by tapping the card's `ⓘ` | stable |
@@ -654,7 +654,7 @@ the main screens' top bar and the attribution line, in every language at 320, 36
 - **Line:** 2 dp stroke, round joins, no points, area fill gradient from 20% to 0% only for HR.
 - **Bars:** 60% of slot width with 4 dp top corner radius.
 - **Interaction:** tap or drag shows a **marker**: a 1 dp vertical guide and an `extraSmall` tooltip (`inverseSurface`) with the value
-  and unit. A haptic `SegmentTick` fires per step. The tooltip hides on release after 2 s. Charts do not zoom.
+  and unit. A haptic `SegmentTick` marks each new value, by tap or drag. The tooltip hides on release after 2 s. Charts do not zoom.
 - **Height:** 160 dp in cards, 200 dp on detail.
 
 ## 6. Map (MapLibre)
@@ -729,24 +729,49 @@ Plain `pathData` and `fillColor` only (no fonts, `<group>` transforms, arcs or g
 - Predictive back and "Remove animations" are respected. Edge-to-edge content uses `WindowInsets.safeDrawing`, and nothing interactive sits
   under the gesture bar.
 
-**Haptics** (Android 16 / M3E): chart scrubbing per step `SegmentTick`; toggles `ToggleOn` / `ToggleOff`; connected button
-group change `SegmentTick`; pull-to-refresh threshold `GestureThresholdActivate`; goal-met badge `Confirm`; login error `Reject`.
-Paging (`SaltboardHorizontalPager`, `ScrollHapticPolicy`): one `VirtualKey` (a full click) per user page change, played
-when the position first reaches the new page (before the overshoot), none when a swipe snaps back, never two within
-60 ms; one `Reject` (a double click, a different pattern, so the end never reads as another page) per gesture when a
-drag pulls past the first or last page (today / the oldest day) or the end of a scrolling chip row (activity detail,
-Activities filters) or of a connected button group that scrolls (§4.1). Only drags play them. A TalkBack
-two-finger swipe reaches the app as a drag, so it gives the same one click per page change as a one-finger swipe:
-the same feedback with and without TalkBack, one tick per page (not per scroll step), on the
-vibration channel next to TalkBack's spoken announcement of the new period (#160).
-Accessibility scroll actions (TalkBack's scroll actions, Switch Access, Voice Access) and arrows, pickers and "Today"
-jumps are silent: nothing is under a finger, and TalkBack or the button gives its own feedback. "Remove animations"
-keeps both. `LongPress` is not used: a heavy click is too much for fast swiping. No other haptics on scrolling.
-A tap on a metric tile plays one `VirtualKey` (`SaltboardHaptic.CardTap`, in `MetricTile` only).
-Arrange Today: `GestureThresholdActivate` when a row is lifted, one `VirtualKey` per row it passes, as for the tabs, and a
-`SegmentTick` when it is let go; its menu and TalkBack's actions are silent.
-Floating tab bar drag: one `VirtualKey` per tab the finger crosses (a step above `SegmentTick`, as a page change) and a
-`SegmentTick` on release (§11).
+**Haptics: every tap that takes you somewhere clicks, every choice ticks, everything else is silent.** What the tap does
+decides, never which control it is:
+
+| Action | Feedback |
+|---|---|
+| Card, tile, row, day bar, calendar day, gear, button or link that opens a page; full-screen map | `VirtualKey` |
+| Back or close button of a page or the full-screen map | `VirtualKey` |
+| Link to the browser, Garmin Connect or email | `VirtualKey` |
+| Another tab tapped | `VirtualKey` |
+| Arrow, "Today", picker, "Show day", tapped tab again: the period changes | `VirtualKey`, once |
+| The same, but the period stays; a tapped tab that only scrolls up | silent |
+| Chip, filter, lap, language, share style, connected button: the choice changes | `SegmentTick` |
+| Chart tap or scrub that marks another value, all charts | `SegmentTick` |
+| Switch | `ToggleOn` / `ToggleOff` |
+| Info sheet, menu, dialog, retry, system share sheet | silent |
+| Disabled control; bar that opens nothing | silent |
+| System back gesture; page changes without a tap (sign-in, sign-out) | silent |
+
+A day without data opens too, so it clicks. A tap clicks like a swipe to the same day: one meaning, one feedback, felt
+before the page is read. A TalkBack double tap acts like a touch tap; scroll and custom accessibility actions are silent.
+
+- **One place each** (`core/ui/haptics`, types only from `SaltboardHaptic`): pages open through `TapNavigator.open` in
+  `navigation/`, links out through `linkOut`, so a card adds nothing of its own; back and close buttons and the arrows use
+  `opening`, a picker and the tapped tab `periodTap`, which clicks only when the period is another one; chips are
+  `ChoiceChip`, other choices use `choosing`, switches `switching`. `HapticRulesTest` fails on navigation, a link or a
+  feedback type outside these.
+- **Paging** (`SaltboardHorizontalPager`, `ScrollHapticPolicy`): one `VirtualKey` (a full click) per user page change, played
+  when the position first reaches the new page (before the overshoot), none when a swipe snaps back, never two within
+  60 ms; one `Reject` (a double click, a different pattern, so the end never reads as another page) per gesture when a
+  drag pulls past the first or last page (today / the oldest day) or the end of a scrolling chip row (activity detail,
+  Activities filters) or of a connected button group that scrolls (§4.1). Only drags play them; the page movement that
+  an arrow, a picker or "Today" causes is silent, because the tap has clicked, also when it interrupts a swipe that
+  still settles. A TalkBack two-finger swipe reaches the app as a drag, so it gives the same one click per page change
+  as a one-finger swipe, on the vibration channel next to TalkBack's spoken announcement of the new period (#160).
+  Accessibility scroll actions (TalkBack's scroll actions, Switch Access, Voice Access) are silent: nothing is under a
+  finger. "Remove animations" keeps both. `LongPress` is not used: a heavy click is too much for fast swiping. No other
+  haptics on scrolling.
+- **Pull to refresh:** `GestureThresholdActivate` at the threshold. **Login error:** `Reject`.
+- **Arrange Today:** `GestureThresholdActivate` when a row is lifted, one `VirtualKey` per row it passes, as for the
+  tabs, and a `SegmentTick` when it is let go; its menu and TalkBack's actions are silent.
+- **Floating tab bar drag:** one `VirtualKey` per tab the finger crosses (a step above `SegmentTick`, as a page change)
+  and a `SegmentTick` on release (§11), which is then the feedback of the new tab.
+- Android's touch feedback setting turns all of it off; the app has no setting of its own and no `VIBRATE` permission.
 
 ## 9. Design-review checklist
 
@@ -970,7 +995,7 @@ Mapping, values and contrast numbers: `translucent-bars.md`.
   edge on `defaultSpatialSpec` (no delay), so it stretches by at most +24 % of its width (≤ 24 dp) on a jump to the
   next tab and +16 % (≤ 16 dp) on a longer one (never below 90 %, no height change), and overshoots through a soft
   limit of `cap × tanh(excess / cap)`, the cap being the room between a tab's end and its label (5 dp) and
-  4 dp past the first or last tab. Drag: 1:1 with a `VirtualKey` click per tab crossed; the release springs with the finger's velocity, at
+  4 dp past the first or last tab. A tap on another tab clicks (`VirtualKey`). Drag: 1:1 with a `VirtualKey` click per tab crossed; the release ticks (`SegmentTick`) and springs with the finger's velocity, at
   least 400 dp/s towards the tab, so the settle always shows a bounce. "Remove animations" snaps.
 - **Shadow.** The floating capsule casts a soft drop shadow all around it, as M3's floating elements (floating
   toolbar, FAB: elevation level 3) pair a wide ambient and a tight key shadow: ambient blur 24 dp, 4 dp down, black at
@@ -1048,9 +1073,10 @@ The release notes and the API dump disagree on two names; the dump wins:
    dynamic `secondary`/`tertiary`, so dark mode looks as colourful as light mode. Hierarchy comes from tonal surfaces
    and corner size, not elevation. Cards take topic colours from `SaltboardTheme.topics` within the colour budget
    (§1, §2.1).
-5. **Haptics:** one `VirtualKey` per user page change (also from a TalkBack two-finger swipe) and one `Reject` per
-   gesture at an end (§8),
-   through `core/ui/haptics` (`LocalHapticFeedback`, which follows the system setting; no `VIBRATE` permission).
+5. **Haptics:** a tap that leads elsewhere clicks (`VirtualKey`), a tap that changes a choice ticks (`SegmentTick`), a
+   switch plays `ToggleOn` / `ToggleOff`, everything else is silent (table in §8). One `VirtualKey` per user page change
+   (also from a TalkBack two-finger swipe) and one `Reject` per gesture at an end. One feedback per tap, through
+   `core/ui/haptics` (`LocalHapticFeedback`, which follows the system setting; no `VIBRATE` permission).
    Never on plain scrolling.
 6. **Edge-to-edge and predictive back:** never intercept system back. The NavHost handles screen-to-screen predictive
    back; `navigation/PredictiveBackFrame.kt` only observes the gesture to draw the card. `PredictiveBackHandler` only

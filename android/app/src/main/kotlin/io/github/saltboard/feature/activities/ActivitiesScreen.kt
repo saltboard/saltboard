@@ -45,6 +45,7 @@ import io.github.saltboard.core.ui.components.SaltboardStateView
 import io.github.saltboard.core.ui.components.rememberTopBarScroll
 import io.github.saltboard.core.ui.components.stateIcon
 import io.github.saltboard.core.ui.fullScreenMessageRes
+import io.github.saltboard.core.ui.haptics.choosing
 import io.github.saltboard.core.ui.rememberSourceStatus
 import io.github.saltboard.core.ui.session.SessionNotices
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -223,7 +224,7 @@ fun ActivitiesScreen(
                                         actionLabel = stringResource(
                                             R.string.act_filter_clear_filters,
                                         ),
-                                        onAction = viewModel::clearAll,
+                                        onAction = choosing(action = viewModel::clearAll),
                                         postcard = true,
                                     )
                                 }

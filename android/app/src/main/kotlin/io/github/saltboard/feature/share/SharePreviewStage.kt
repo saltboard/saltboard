@@ -51,8 +51,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.components.SaltboardHorizontalPager
-import io.github.saltboard.core.ui.components.rememberPagerMotion
-import io.github.saltboard.core.ui.components.springToPage
 import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 
@@ -82,20 +80,12 @@ internal fun PreviewStage(
     val expandLabel = stringResource(R.string.share_preview_expand)
     val formats = ShareFormat.entries
     val pagerState = rememberPagerState(initialPage = formats.indexOf(f)) { formats.size }
-    val pagerMotion = rememberPagerMotion()
     val currentOnFormat by rememberUpdatedState(onFormat)
     val currentFormat by rememberUpdatedState(f)
-    // Swipe -> format.
+    // Swipe -> format; a format chosen in the options -> page is the pager's part.
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.settledPage }.collect { page ->
             if (formats[page] != currentFormat) currentOnFormat(formats[page])
-        }
-    }
-    // Format chosen in the options -> page, on the same spring as a swipe.
-    LaunchedEffect(f) {
-        val target = formats.indexOf(f)
-        if (pagerState.currentPage != target && !pagerState.isScrollInProgress) {
-            pagerState.springToPage(target, pagerMotion)
         }
     }
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -120,6 +110,7 @@ internal fun PreviewStage(
             SaltboardHorizontalPager(
                 state = pagerState,
                 modifier = Modifier.fillMaxSize(),
+                page = formats.indexOf(f),
             ) { page ->
                 val format = formats[page]
                 val chosen = format == f

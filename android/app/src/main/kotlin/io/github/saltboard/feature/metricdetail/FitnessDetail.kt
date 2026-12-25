@@ -21,8 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -49,6 +47,7 @@ import io.github.saltboard.core.ui.chart.yearLevels
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.fitnessPeriodText
 import io.github.saltboard.core.ui.components.saltboardConnectedButtonShapes
+import io.github.saltboard.core.ui.haptics.choosing
 import io.github.saltboard.core.ui.spokenMetricValue
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -325,21 +324,16 @@ private fun Legend(text: String) {
 /** Connected Running | Cycling toggle (same M3E button group as the range selector). */
 @Composable
 private fun SportToggle(selected: Vo2Sport, onSelect: (Vo2Sport) -> Unit) {
-    val haptics = LocalHapticFeedback.current
     Row(
         Modifier.fillMaxWidth().selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
     ) {
         Vo2Sport.entries.forEachIndexed { i, sport ->
             val checked = sport == selected
+            val select = choosing { onSelect(sport) }
             ToggleButton(
                 checked = checked,
-                onCheckedChange = {
-                    if (!checked) {
-                        haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                        onSelect(sport)
-                    }
-                },
+                onCheckedChange = { if (!checked) select() },
                 shapes = saltboardConnectedButtonShapes(i, Vo2Sport.entries.size),
                 modifier = Modifier.weight(1f).semantics {
                     role = Role.RadioButton

@@ -54,7 +54,6 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -73,6 +72,8 @@ import io.github.saltboard.core.ui.art.SurfWave
 import io.github.saltboard.core.ui.art.SurfWaveStyle
 import io.github.saltboard.core.ui.art.drawGlyphAccent
 import io.github.saltboard.core.ui.art.typeIcon
+import io.github.saltboard.core.ui.haptics.SaltboardHaptic
+import io.github.saltboard.core.ui.haptics.perform
 import io.github.saltboard.core.ui.theme.CardTone
 import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -142,11 +143,7 @@ fun SaltboardPullToRefreshBox(
     val refreshing by rememberUpdatedState(isRefreshing)
     val pastThreshold by remember(state) { derivedStateOf { state.distanceFraction >= 1f } }
     LaunchedEffect(pastThreshold) {
-        if (pastThreshold &&
-            !refreshing
-        ) {
-            haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
-        }
+        if (pastThreshold && !refreshing) haptics.perform(SaltboardHaptic.PullThreshold)
     }
     PullToRefreshBox(
         isRefreshing = isRefreshing,

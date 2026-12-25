@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,6 +19,7 @@ import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.art.SurferFilledIcon
 import io.github.saltboard.core.ui.art.SurferOutlinedIcon
+import io.github.saltboard.core.ui.components.ChoiceChip
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 
 /**
@@ -63,10 +63,11 @@ internal fun ShareOptionsList(
         SectionLabel(stringResource(R.string.share_style))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs)) {
             ShareStyle.entries.forEach { s ->
-                FilterChip(
+                ChoiceChip(
                     selected = options.style == s,
                     onClick = { onOptions { it.copy(style = s) } },
                     label = { Text(styleLabel(s)) },
+                    canUndo = false,
                 )
             }
         }

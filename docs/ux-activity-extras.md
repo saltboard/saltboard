@@ -183,7 +183,7 @@ row, but see the stub rule in §2.4.
 
 ### 2.3 The chips: one selector for laps, splits, intervals and waves
 
-A `LazyRow` of single-select `FilterChip`s ("Whole run" / "Whole ride" / "Whole swim", then "1" … "n"), under the strong
+A `LazyRow` of single-select `ChoiceChip`s ("Whole run" / "Whole ride" / "Whole swim", then "1" … "n"), under the strong
 card. It is the only selector: the rows of the table and the bars of the chart are read, not tapped, and there is no
 second bar for the choice.
 
@@ -241,7 +241,7 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   the word is left out. Lap numbers sit under
   each bar when it is at least 12 dp wide.
 - **Interaction:** a tap on a bar shows its tooltip for two seconds, a drag scrubs through the bars with the
-  `android/docs/design.md` §5 tooltip and a `SegmentTick` haptic per bar. The bar of the chosen lap is marked.
+  `android/docs/design.md` §5 tooltip; each newly marked bar gives a `SegmentTick` haptic. The bar of the chosen lap is marked.
 - **Elevation context** (hike, trail run): the elevation profile is drawn behind the bars as an `onSurfaceVariant` area at 10%,
   noted under the chart as "Shaded = elevation profile".
 - Height 170 dp. TalkBack summary: "Pace compared with the 8:24 average. Fastest lap 8, 7:41, 43 seconds faster than average. Slowest
@@ -302,7 +302,7 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
    - **Sessions** (only when the sport was recorded more than once that day): "Add session" and "Separate sessions"
      (3.5). The offer "Join 2 sessions" stands above the preview.
    - **Format:** a connected `ButtonGroup` of `ToggleButton`s, "Story 9:16" | "Post 4:5". Swiping the preview switches it too.
-   - **Style:** `FilterChip`s "Sunset" (default), "Night", "Lagoon" and "Match theme" (Sunset in light, Night in dark).
+   - **Style:** `ChoiceChip`s "Sunset" (default), "Night", "Lagoon" and "Match theme" (Sunset in light, Night in dark).
    - **Map:** a `ButtonGroup` with "Map" | "Route only" | "None". Only activities with GPS have it; without GPS, the sport scene is used.
    - **Show Saltboard** `Switch` row (on by default, remembered in the app settings for every sport): the app icon and name
      in the attribution pill. Off leaves a compact frosted label with only "Data from Garmin fenix 8 Solar": the Garmin

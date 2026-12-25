@@ -43,6 +43,7 @@ import io.github.saltboard.core.ui.components.SaltboardPullToRefreshBox
 import io.github.saltboard.core.ui.components.SaltboardRefreshBar
 import io.github.saltboard.core.ui.components.rememberTopBarScroll
 import io.github.saltboard.core.ui.components.showBar
+import io.github.saltboard.core.ui.haptics.periodTap
 import io.github.saltboard.core.ui.rememberPageListState
 import io.github.saltboard.core.ui.rememberPagedScrollMemory
 import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
@@ -90,7 +91,9 @@ fun TrendsScreen(
     // Swiping or stepping to another period keeps the reader's place; only the tab bar resets it.
     val scrollMemory = rememberPagedScrollMemory()
     val topBarScroll = rememberTopBarScroll()
-    ReselectEffect(reselectSignal, viewModel, scrollMemory, topBarScroll)
+    val tapPeriod = periodTap { viewModel.state.value.range }
+    val tapCurrent = { tapPeriod(viewModel::showToday) }
+    ReselectEffect(reselectSignal, viewModel, tapCurrent, scrollMemory, topBarScroll)
     var showPicker by rememberSaveable { mutableStateOf(false) }
     // A user pull (a tap on the attribution line, a Retry) shows the pull-to-refresh indicator only;
     // an automatic refresh (cache shown, network in flight) shows the wavy bar under the top bar.
@@ -110,7 +113,7 @@ fun TrendsScreen(
     )
     val actions = TrendsPageActions(
         onRefresh = userRefresh,
-        onCurrent = viewModel::showToday,
+        onCurrent = tapCurrent,
         onLength = {
             viewModel.showLength(it)
             onLength(it)
@@ -164,8 +167,8 @@ fun TrendsScreen(
     if (showPicker) {
         TrendsPicker(
             state,
-            onPick = viewModel::showContaining,
-            onCurrent = viewModel::showToday,
+            onPick = { tapPeriod { viewModel.showContaining(it) } },
+            onCurrent = tapCurrent,
             onDismiss = { showPicker = false },
         )
     }
@@ -177,6 +180,7 @@ fun TrendsScreen(
 private fun ReselectEffect(
     signal: Int,
     viewModel: TrendsViewModel,
+    onCurrent: () -> Unit,
     scrollMemory: PagedScrollMemory,
     topBarScroll: TopAppBarScrollBehavior?,
 ) {
@@ -190,7 +194,7 @@ private fun ReselectEffect(
         if (viewModel.state.value.isCurrent) {
             scrollMemory.current?.animateScrollToItem(0)
         } else {
-            viewModel.showToday()
+            onCurrent()
         }
     }
 }

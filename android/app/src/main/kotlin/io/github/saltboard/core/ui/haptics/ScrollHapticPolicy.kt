@@ -21,7 +21,8 @@ import kotlin.math.roundToInt
  * - nothing for programmatic scrolling (arrows, date picker) and accessibility scroll actions
  *   (TalkBack's scroll actions, Switch Access, Voice Access): a gesture starts only with a user
  *   drag ([onDragStart]) and ends when the scroll comes to rest on a page. A TalkBack two-finger
- *   swipe is a drag for the app and plays like a one-finger swipe.
+ *   swipe is a drag for the app and plays like a one-finger swipe;
+ * - nothing for the rest of a swipe that a tap interrupts ([onProgrammaticMove]).
  *
  * Positions are in pages (`currentPage + currentPageOffsetFraction`).
  */
@@ -36,6 +37,14 @@ class ScrollHapticPolicy(private val debounceMillis: Long = DEBOUNCE_MILLIS) {
     fun onDragStart() {
         userGesture = true
         edgePlayed = false
+    }
+
+    /**
+     * The app moves the pages itself, also while a swipe still settles: the tap behind it has had
+     * its feedback, so the user's gesture ends here.
+     */
+    fun onProgrammaticMove() {
+        userGesture = false
     }
 
     /**

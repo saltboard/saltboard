@@ -55,6 +55,7 @@ import io.github.saltboard.core.ui.components.dayBarLabels
 import io.github.saltboard.core.ui.components.loadingCard
 import io.github.saltboard.core.ui.components.rememberTopBarScroll
 import io.github.saltboard.core.ui.components.showBar
+import io.github.saltboard.core.ui.haptics.periodTap
 import io.github.saltboard.core.ui.rememberPageListState
 import io.github.saltboard.core.ui.rememberPagedScrollMemory
 import io.github.saltboard.core.ui.rememberSourceStatus
@@ -127,6 +128,8 @@ fun TodayScreen(
         snackbar = snackbar,
         onRetry = viewModel::refresh,
     )
+    val tapDay = periodTap { viewModel.state.value.date }
+    val tapToday = { tapDay(viewModel::goToToday) }
     // Swiping or stepping to another day keeps the reader's place; only the tab bar resets it.
     val scrollMemory = rememberPagedScrollMemory()
     // Only react to taps made while this screen is shown (the counter survives tab switches).
@@ -140,7 +143,7 @@ fun TodayScreen(
         if (viewModel.state.value.isToday) {
             scrollMemory.current?.animateScrollToItem(0)
         } else {
-            viewModel.goToToday()
+            tapToday()
         }
     }
     var showPicker by rememberSaveable { mutableStateOf(false) }
@@ -196,7 +199,7 @@ fun TodayScreen(
                         openDay = { onOpenDayActivities(state.date) },
                     ),
                     refresh = viewModel::refresh,
-                    today = viewModel::goToToday,
+                    today = tapToday,
                     arrange = onArrange,
                 ),
                 onShowDate = viewModel::showDate,
@@ -220,11 +223,11 @@ fun TodayScreen(
             currentLabel = stringResource(R.string.period_today),
             onPick = {
                 showPicker = false
-                viewModel.showDate(it)
+                tapDay { viewModel.showDate(it) }
             },
             onCurrent = {
                 showPicker = false
-                viewModel.goToToday()
+                tapToday()
             },
             onDismiss = { showPicker = false },
         )

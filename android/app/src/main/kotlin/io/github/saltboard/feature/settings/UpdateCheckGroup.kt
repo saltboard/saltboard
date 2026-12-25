@@ -13,14 +13,13 @@ import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.haptics.choosing
 import io.github.saltboard.data.update.UpdateCheckMode
 
 /**
@@ -30,7 +29,6 @@ import io.github.saltboard.data.update.UpdateCheckMode
  */
 @Composable
 internal fun UpdateCheckGroup(selected: UpdateCheckMode, onSelect: (UpdateCheckMode) -> Unit) {
-    val haptics = LocalHapticFeedback.current
     val modes = UpdateCheckMode.entries
     val count = modes.size + 1
     Column(
@@ -39,13 +37,9 @@ internal fun UpdateCheckGroup(selected: UpdateCheckMode, onSelect: (UpdateCheckM
     ) {
         modes.forEachIndexed { index, mode ->
             val checked = mode == selected
+            val select = choosing { onSelect(mode) }
             SegmentedListItem(
-                onClick = {
-                    if (!checked) {
-                        haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                        onSelect(mode)
-                    }
-                },
+                onClick = { if (!checked) select() },
                 shapes = ListItemDefaults.segmentedShapes(index, count),
                 modifier = Modifier.semantics {
                     role = Role.RadioButton

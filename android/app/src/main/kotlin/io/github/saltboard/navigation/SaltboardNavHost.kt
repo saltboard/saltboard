@@ -80,11 +80,12 @@ internal fun SaltboardNavHost(
     reselects: Map<TopLevelDestination, Int>,
     trendsLength: MutableState<TrendsPeriod>,
 ) {
+    val taps = rememberTapNavigator(navController)
     val openMetric: (DetailMetric, LocalDate, DetailRange) -> Unit = { metric, date, range ->
-        navController.navigate(MetricDetailRoute(metric.name, date.toString(), range.name))
+        taps.open(MetricDetailRoute(metric.name, date.toString(), range.name))
     }
     val openActivities: (ActivityGroup?, DateRange?) -> Unit = { group, range ->
-        navController.navigate(
+        taps.open(
             FilteredActivitiesRoute(
                 group?.name,
                 range?.start?.toString(),
@@ -92,11 +93,11 @@ internal fun SaltboardNavHost(
             ),
         )
     }
-    val openJoined: (Long) -> Unit = { id -> navController.navigate(JoinedRoute(id)) }
-    val arrangeToday: () -> Unit = { navController.navigate(ArrangeTodayRoute) }
-    val shareActivity: (Long) -> Unit = { id -> navController.navigate(ShareRoute(id)) }
+    val openJoined: (Long) -> Unit = { id -> taps.open(JoinedRoute(id)) }
+    val arrangeToday: () -> Unit = { taps.open(ArrangeTodayRoute) }
+    val shareActivity: (Long) -> Unit = { id -> taps.open(ShareRoute(id)) }
     val openDayActivities: (LocalDate) -> Unit = { day ->
-        navController.navigate(FilteredActivitiesRoute(null, "$day", "$day"))
+        taps.open(FilteredActivitiesRoute(null, "$day", "$day"))
     }
     // Motion from the expressive motion scheme: pushed screens slide in a quarter width and fade;
     // switching tabs only fades; an activity row grows into its detail screen (container transform), so
@@ -204,7 +205,7 @@ internal fun SaltboardNavHost(
                 }
                 destination<TodayRoute>(controller) {
                     TodayScreen(
-                        onOpenActivity = { id -> navController.navigate(ActivityDetailRoute(id)) },
+                        onOpenActivity = { id -> taps.open(ActivityDetailRoute(id)) },
                         onOpenJoined = openJoined,
                         onShareActivity = shareActivity,
                         onOpenDayActivities = openDayActivities,
@@ -218,7 +219,7 @@ internal fun SaltboardNavHost(
                     TrendsScreen(
                         length = trendsLength.value,
                         onLength = { trendsLength.value = it },
-                        onOpenDay = { date -> navController.navigate(DayRoute(date.toString())) },
+                        onOpenDay = { date -> taps.open(DayRoute(date.toString())) },
                         onOpenMetric = openMetric,
                         onOpenActivities = openActivities,
                         reselectSignal = reselects[TopLevelDestination.Trends] ?: 0,
@@ -233,7 +234,7 @@ internal fun SaltboardNavHost(
                                 ?: clock.today()
                         }
                     TodayScreen(
-                        onOpenActivity = { id -> navController.navigate(ActivityDetailRoute(id)) },
+                        onOpenActivity = { id -> taps.open(ActivityDetailRoute(id)) },
                         onOpenJoined = openJoined,
                         onShareActivity = shareActivity,
                         onOpenDayActivities = openDayActivities,
@@ -245,14 +246,14 @@ internal fun SaltboardNavHost(
                 }
                 destination<ActivitiesRoute>(controller) {
                     ActivitiesScreen(
-                        onOpenActivity = { id -> navController.navigate(ActivityDetailRoute(id)) },
+                        onOpenActivity = { id -> taps.open(ActivityDetailRoute(id)) },
                         onOpenJoined = openJoined,
                     )
                 }
                 destination<MeRoute>(controller) {
                     MeScreen(
-                        onOpenSettings = { navController.navigate(SettingsRoute) },
-                        onOpenAllMetrics = { navController.navigate(AllMetricsRoute) },
+                        onOpenSettings = { taps.open(SettingsRoute) },
+                        onOpenAllMetrics = { taps.open(AllMetricsRoute) },
                         onOpenMetric = openMetric,
                         onOpenSport = { sport -> openActivities(sport, null) },
                         reselectSignal = reselects[TopLevelDestination.Me] ?: 0,
@@ -279,14 +280,14 @@ internal fun SaltboardNavHost(
                             onOpenJoined = { id ->
                                 val before = navController.previousBackStackEntry?.destination
                                 if (before?.hasRoute(JoinedRoute::class) == true) {
-                                    navController.popBackStack()
+                                    taps.openBelow()
                                 } else {
-                                    navController.navigate(JoinedRoute(id)) {
+                                    taps.open(JoinedRoute(id)) {
                                         popUpTo<ActivityDetailRoute> { inclusive = true }
                                     }
                                 }
                             },
-                            onShare = { navController.navigate(ShareRoute(route.activityId)) },
+                            onShare = { taps.open(ShareRoute(route.activityId)) },
                         )
                     }
                 }
@@ -298,14 +299,14 @@ internal fun SaltboardNavHost(
                             activityId = route.activityId,
                             onBack = { navController.popBackStack() },
                             onOpenActivity = { id ->
-                                navController.navigate(ActivityDetailRoute(id))
+                                taps.open(ActivityDetailRoute(id))
                             },
                             onOpenLast = { id ->
                                 navController.navigate(ActivityDetailRoute(id)) {
                                     popUpTo<JoinedRoute> { inclusive = true }
                                 }
                             },
-                            onShare = { id -> navController.navigate(ShareRoute(id)) },
+                            onShare = { id -> taps.open(ShareRoute(id)) },
                         )
                     }
                 }
@@ -337,7 +338,7 @@ internal fun SaltboardNavHost(
                         null
                     }
                     ActivitiesScreen(
-                        onOpenActivity = { id -> navController.navigate(ActivityDetailRoute(id)) },
+                        onOpenActivity = { id -> taps.open(ActivityDetailRoute(id)) },
                         onOpenJoined = openJoined,
                         filter = ActivityFilter(
                             group = ActivityGroup.entries.firstOrNull { it.name == route.group },
@@ -349,10 +350,10 @@ internal fun SaltboardNavHost(
                 destination<SettingsRoute>(controller) {
                     SettingsScreen(
                         onBack = { navController.popBackStack() },
-                        onOpenLicenses = { navController.navigate(LicensesRoute) },
-                        onOpenLanguage = { navController.navigate(LanguageRoute) },
+                        onOpenLicenses = { taps.open(LicensesRoute) },
+                        onOpenLanguage = { taps.open(LanguageRoute) },
                         onArrangeToday = arrangeToday,
-                        onOpenDeveloperOptions = { navController.navigate(DeveloperOptionsRoute) },
+                        onOpenDeveloperOptions = { taps.open(DeveloperOptionsRoute) },
                         appLanguage = LocalAppContainer.current.appLanguage,
                     )
                 }
@@ -369,7 +370,7 @@ internal fun SaltboardNavHost(
                     LicensesScreen(
                         onBack = { navController.popBackStack() },
                         onOpenLicense = { license ->
-                            navController.navigate(LicenseTextRoute(license.name))
+                            taps.open(LicenseTextRoute(license.name))
                         },
                     )
                 }
@@ -385,7 +386,7 @@ internal fun SaltboardNavHost(
                         )
                     }
                 }
-                developerOptionsDestinations(controller, navController)
+                developerOptionsDestinations(controller, navController, taps)
             }
         }
     }

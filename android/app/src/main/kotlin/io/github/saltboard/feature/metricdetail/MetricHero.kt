@@ -22,7 +22,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -45,6 +44,7 @@ import io.github.saltboard.core.ui.components.SaltboardOpenGarminConnectButton
 import io.github.saltboard.core.ui.components.SaltboardShape
 import io.github.saltboard.core.ui.components.saltboardShape
 import io.github.saltboard.core.ui.formatValue
+import io.github.saltboard.core.ui.linkOut
 import io.github.saltboard.core.ui.openGarminConnectApp
 import io.github.saltboard.core.ui.signed
 import io.github.saltboard.core.ui.spokenDuration
@@ -63,13 +63,12 @@ import kotlin.math.abs
 @Composable
 internal fun WhyEmptyCard(metric: DetailMetric) {
     val body = whyEmptyRes(metric) ?: return
-    val context = LocalContext.current
     SaltboardHintCard(
         title = stringResource(R.string.metric_why_empty_title, stringResource(metric.titleRes())),
         body = stringResource(body),
         icon = Icons.Outlined.Info,
         tone = SaltboardHintTone.Neutral,
-    ) { SaltboardOpenGarminConnectButton({ openGarminConnectApp(context) }) }
+    ) { SaltboardOpenGarminConnectButton(linkOut { openGarminConnectApp(it) }) }
 }
 
 /** The body of the "why" card, or null for metrics every Garmin watch records. */

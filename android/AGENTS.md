@@ -50,6 +50,9 @@ repository root, except `app/…` and `gradle/…`, which are inside this folder
   topic's name and badge shape; built from `TopicBadge`, `CardHeader`, `MetricTileRow`/`MetricTile` and `StatusLine`,
   never a tile of your own; laid out by effective width (`CompactLayout.tileForm`), heights only as minimums
   (`android/docs/design.md` §1, §2.1, §4.1).
+- Haptics: a tap that leads elsewhere clicks, a choice ticks, everything else is silent (`android/docs/design.md` §8).
+  Open a page with `TapNavigator.open` and a link with `linkOut`, use `ChoiceChip`, `choosing`, `switching`, `opening` and
+  `periodTap`; a card never plays its own. `HapticRulesTest` checks pages, links and feedback types.
 - Colours from `MaterialTheme.colorScheme` / `SaltboardTheme.colors`, spacing from `SaltboardSpacing`, charts only through
   `core/ui/chart`, maps only through `core/ui/map`. Light and dark, dynamic colour on and off.
   The colour styles Calm and Vivid differ only in the bundle the theme picks (`LookColors`): never ask which one is on,

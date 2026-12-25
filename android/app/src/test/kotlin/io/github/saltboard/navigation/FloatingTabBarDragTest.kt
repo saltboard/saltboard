@@ -14,15 +14,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.testing.RecordingHaptics
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -107,13 +108,15 @@ class FloatingTabBarDragTest {
         assertEquals(TopLevelDestination.entries[2], selected)
     }
 
-    /** Records the feedback the bar plays. */
-    private class RecordingHaptics : HapticFeedback {
-        val played = mutableListOf<HapticFeedbackType>()
-
-        override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {
-            played += hapticFeedbackType
+    @Test
+    fun aTapOnAnotherTabClicksOnceAndOnTheShownOneIsSilent() {
+        setBar()
+        repeat(2) {
+            compose.onRoot().performTouchInput { click(tabCenter(1, height.toFloat())) }
+            compose.waitForIdle()
         }
+        assertEquals(TopLevelDestination.entries[1], selected)
+        assertEquals(listOf(HapticFeedbackType.VirtualKey), haptics.played)
     }
 
     private companion object {

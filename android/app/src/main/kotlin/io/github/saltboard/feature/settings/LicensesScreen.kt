@@ -47,6 +47,7 @@ import io.github.saltboard.core.legal.OssComponent
 import io.github.saltboard.core.legal.OssLicense
 import io.github.saltboard.core.ui.components.SaltboardTopAppBar
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
+import io.github.saltboard.core.ui.linkOut
 import io.github.saltboard.core.ui.openInBrowser
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
@@ -62,17 +63,7 @@ import kotlinx.coroutines.withContext
  */
 @Composable
 fun LicensesScreen(onBack: () -> Unit, onOpenLicense: (OssLicense) -> Unit) {
-    val context = LocalContext.current
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    val open: (OssComponent) -> Unit = { component ->
-        if (component.license.asset !=
-            null
-        ) {
-            onOpenLicense(component.license)
-        } else {
-            openInBrowser(context, component.license.url)
-        }
-    }
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = saltboardScaffoldInsets(),
@@ -100,17 +91,17 @@ fun LicensesScreen(onBack: () -> Unit, onOpenLicense: (OssLicense) -> Unit) {
                 LicenseSection(
                     stringResource(R.string.licenses_libraries),
                     OpenSourceNotices.libraries,
-                    open,
+                    onOpenLicense,
                 )
                 LicenseSection(
                     stringResource(R.string.licenses_map_data),
                     OpenSourceNotices.mapData,
-                    open,
+                    onOpenLicense,
                 )
                 LicenseSection(
                     stringResource(R.string.licenses_data_tables),
                     OpenSourceNotices.dataTables,
-                    open,
+                    onOpenLicense,
                 )
             }
         }
@@ -121,7 +112,7 @@ fun LicensesScreen(onBack: () -> Unit, onOpenLicense: (OssLicense) -> Unit) {
 private fun LicenseSection(
     title: String,
     components: List<OssComponent>,
-    onOpen: (OssComponent) -> Unit,
+    onOpen: (OssLicense) -> Unit,
 ) {
     Text(
         title,
@@ -131,15 +122,20 @@ private fun LicenseSection(
     )
     LicenseGroup {
         components.forEachIndexed { index, component ->
+            val license = component.license
             SegmentedListItem(
-                onClick = { onOpen(component) },
+                onClick = if (license.asset != null) {
+                    { onOpen(license) }
+                } else {
+                    linkOut { openInBrowser(it, license.url) }
+                },
                 shapes = ListItemDefaults.segmentedShapes(index, components.size),
                 supportingContent = {
-                    Text("${component.description}\n${component.license.title}")
+                    Text("${component.description}\n${license.title}")
                 },
                 trailingContent = {
                     Icon(
-                        if (component.license.asset != null) {
+                        if (license.asset != null) {
                             Icons.AutoMirrored.Filled.KeyboardArrowRight
                         } else {
                             Icons.AutoMirrored.Filled.OpenInNew
@@ -195,7 +191,7 @@ fun LicenseTextScreen(license: OssLicense, onBack: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.cardGap),
             ) {
                 OutlinedButton(
-                    onClick = { openInBrowser(context, license.url) },
+                    onClick = linkOut { openInBrowser(it, license.url) },
                     shapes = saltboardButtonShapes(),
                 ) {
                     Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null)

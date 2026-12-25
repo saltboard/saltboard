@@ -72,6 +72,7 @@ import io.github.saltboard.core.platform.BuildChannel
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.art.LocalSurfArt
 import io.github.saltboard.core.ui.art.SurfPostcard
+import io.github.saltboard.core.ui.haptics.opening
 import io.github.saltboard.core.ui.theme.CardTone
 import io.github.saltboard.core.ui.theme.LocalSaltboardLook
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -161,7 +162,7 @@ fun SaltboardTopAppBar(
 ) {
     val navigationIcon: @Composable () -> Unit = {
         if (onBack != null) {
-            IconButton(onClick = onBack, shapes = saltboardIconButtonShapes()) {
+            IconButton(onClick = opening(onBack), shapes = saltboardIconButtonShapes()) {
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = stringResource(R.string.action_back),

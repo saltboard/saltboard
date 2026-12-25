@@ -67,11 +67,12 @@ wraps.
 `ux-empty-states.md` §1.1).
 
 - **Reselect:** tapping the active nav tab jumps to the current period. If already there, it scrolls to the top.
+- **Haptics:** a tap that changes the period clicks once, one that leaves it as it is stays silent (`android/docs/design.md` §8).
 
 ## 2. Swipe
 
 Trends and the metric details (`ux-metric-detail.md`) get Today's reversed pager through one host,
-`SaltboardPeriodPager` (on `SaltboardHorizontalPager`), with older periods on the left. A swipe settles on the motion scheme's spatial spring with a small overshoot; the arrows, picker and ⟲ call `springToPage` on the same spring, so content and title move together and every way of changing period feels the same. Haptics as in `android/docs/design.md` §8. Charts consume their own horizontal drag for scrubbing.
+`SaltboardPeriodPager` (on `SaltboardHorizontalPager`), with older periods on the left. A swipe settles on the motion scheme's spatial spring with a small overshoot; the arrows, picker and ⟲ call `springToPage` on the same spring, so content and title move together and every way of changing period feels the same, also when an arrow is tapped while a swipe still settles: the pager turns to the arrow's period. Haptics as in `android/docs/design.md` §8. Charts consume their own horizontal drag for scrubbing.
 
 ## 3. Pickers
 

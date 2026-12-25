@@ -329,8 +329,8 @@ One line in the card an insight is about, at most one per card; the rules are in
   or jumps to today. Swipes, arrows and the picker keep the reader's place: the next day opens at the same card and
   offset (also on Trends); only the tab reselect goes back to the top.
 - **No long-press or edit mode** (D9): the cards are arranged on a page of its own (§4.1).
-- **Haptics:** one `VirtualKey` click on a tap on a tile, the pull-to-refresh threshold, one `VirtualKey` click when a swipe
-  lands on another day and one `Reject` double click when a swipe pulls past today or the oldest day (design.md §8).
+- **Haptics** (design.md §8): one `VirtualKey` click on every tap that opens a page or changes the day, and when a swipe lands
+  on another day; the pull-to-refresh threshold; one `Reject` double click when a swipe pulls past today or the oldest day.
 
 ## 7. Loading, empty and error states
 

@@ -15,7 +15,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import io.github.saltboard.R
@@ -29,6 +28,7 @@ import io.github.saltboard.core.ui.components.cardSection
 import io.github.saltboard.core.ui.components.loadingCard
 import io.github.saltboard.core.ui.components.moving
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
+import io.github.saltboard.core.ui.linkOut
 import io.github.saltboard.core.ui.openGarminConnectApp
 import io.github.saltboard.data.model.TodayArrangement
 import io.github.saltboard.data.model.TodayCard
@@ -125,13 +125,12 @@ private fun LazyListScope.steps(day: DayView) = item(key = "hero") {
 private fun LazyListScope.hint(day: DayView) {
     val hint = day.dayState.hint ?: return
     item(key = "hint") {
-        val context = LocalContext.current
         DayHintCard(
             hint = hint,
             date = day.state.date,
             rateLimitedUntilMillis =
                 (day.dayState as? DayDataState.RateLimitedNoCache)?.retryAtMillis,
-            onOpenGarminConnect = { openGarminConnectApp(context) },
+            onOpenGarminConnect = linkOut { openGarminConnectApp(it) },
             onRetry = day.actions.refresh,
             onToday = day.actions.today,
             // It leaves with a fade when a refresh brings the data (ux-empty-states.md section 3).
@@ -253,8 +252,9 @@ private fun LazyListScope.sleep(day: DayView) {
         SleepSlot.Hint -> Unit
 
         SleepSlot.MorningCard -> item(key = TodayCard.Sleep.id) {
-            val context = LocalContext.current
-            Box(Modifier.moving(this)) { SleepNotSyncedCard { openGarminConnectApp(context) } }
+            Box(Modifier.moving(this)) {
+                SleepNotSyncedCard(onOpenGarminConnect = linkOut { openGarminConnectApp(it) })
+            }
         }
 
         SleepSlot.Skeleton -> item(key = TodayCard.Sleep.id) {

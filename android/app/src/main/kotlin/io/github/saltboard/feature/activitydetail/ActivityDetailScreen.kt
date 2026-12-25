@@ -16,7 +16,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.R
@@ -29,6 +28,7 @@ import io.github.saltboard.core.ui.components.SaltboardStateView
 import io.github.saltboard.core.ui.components.SkeletonCards
 import io.github.saltboard.core.ui.components.stateIcon
 import io.github.saltboard.core.ui.fullScreenMessageRes
+import io.github.saltboard.core.ui.linkOut
 import io.github.saltboard.core.ui.messageRes
 import io.github.saltboard.core.ui.openActivityInGarminConnect
 import io.github.saltboard.core.ui.session.SessionNotices
@@ -53,7 +53,6 @@ fun ActivityDetailScreen(
     onOpenJoined: (Long) -> Unit,
     onShare: (() -> Unit)? = null,
 ) {
-    val context = LocalContext.current
     val viewModel = saltboardViewModel(key = "activity-$activityId") {
         ActivityDetailViewModel(
             activityId,
@@ -86,7 +85,7 @@ fun ActivityDetailScreen(
         revalidating = revalidating,
         onBack = onBack,
         onShare = onShare,
-        onOpenInConnect = { openActivityInGarminConnect(context, activityId) },
+        onOpenInConnect = linkOut { openActivityInGarminConnect(it, activityId) },
         onRefresh = viewModel::refresh,
         onRetryDetails = viewModel::retryDetails,
         onRetryFit = viewModel::retryFit,

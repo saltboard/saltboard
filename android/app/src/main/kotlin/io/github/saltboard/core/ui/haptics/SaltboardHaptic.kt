@@ -38,8 +38,26 @@ enum class SaltboardHaptic(
     /** The drag along the floating tab bar ends and selects a tab: a light tick. */
     TabRelease(HapticFeedbackType.SegmentTick),
 
-    /** A tap on a metric tile opens its detail: the platform's click of a key. */
-    CardTap(HapticFeedbackType.VirtualKey),
+    /**
+     * A tap leads to another page, tab, period or app, or back: the same full click as a swipe to
+     * another day ([PageChange]).
+     */
+    Open(HapticFeedbackType.VirtualKey),
+
+    /** A tap or a scrub changes a choice (a chip, a filter, the marked value of a chart). */
+    Choice(HapticFeedbackType.SegmentTick),
+
+    /** A switch goes on. */
+    SwitchOn(HapticFeedbackType.ToggleOn),
+
+    /** A switch goes off. */
+    SwitchOff(HapticFeedbackType.ToggleOff),
+
+    /** Pull to refresh is far enough: letting go refreshes. */
+    PullThreshold(HapticFeedbackType.GestureThresholdActivate),
+
+    /** What the person entered is refused (the key at sign-in). */
+    Error(HapticFeedbackType.Reject),
 
     /** A row of "Arrange Today" is lifted and follows the finger, after a long press too. */
     RowLifted(HapticFeedbackType.GestureThresholdActivate),

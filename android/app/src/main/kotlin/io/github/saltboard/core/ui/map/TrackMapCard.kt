@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.haptics.opening
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 
@@ -88,7 +89,7 @@ fun TrackMapCard(
                     .clickable(
                         onClickLabel = stringResource(R.string.act_open_map),
                         role = Role.Button,
-                        onClick = onOpen,
+                        onClick = opening(onOpen),
                     )
                     .then(described),
             ) { FullScreenSign(Modifier.align(Alignment.TopEnd)) }

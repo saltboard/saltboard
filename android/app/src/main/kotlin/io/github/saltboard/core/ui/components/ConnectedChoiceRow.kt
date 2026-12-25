@@ -32,14 +32,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -58,6 +56,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.haptics.choosing
 import io.github.saltboard.core.ui.haptics.rememberScrollHaptics
 import io.github.saltboard.core.ui.motion.edgeSpring
 import io.github.saltboard.core.ui.motion.rememberEdgeSpring
@@ -257,15 +256,10 @@ private fun <T> ChoiceButton(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    val haptics = LocalHapticFeedback.current
+    val select = choosing { onSelect(choice.option) }
     ToggleButton(
         checked = choice.checked,
-        onCheckedChange = {
-            if (!choice.checked) {
-                haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                onSelect(choice.option)
-            }
-        },
+        onCheckedChange = { if (!choice.checked) select() },
         shapes = shapes,
         colors = colors,
         modifier = modifier.semantics {

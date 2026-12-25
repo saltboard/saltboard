@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
@@ -59,6 +60,9 @@ import io.github.saltboard.core.ui.art.effectiveSceneSetting
 import io.github.saltboard.core.ui.components.SaltboardContainedLoadingIndicator
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
+import io.github.saltboard.core.ui.haptics.SaltboardHaptic
+import io.github.saltboard.core.ui.haptics.opening
+import io.github.saltboard.core.ui.haptics.perform
 import io.github.saltboard.core.ui.map.LocalMapEngine
 import io.github.saltboard.core.ui.map.MapEngine
 import io.github.saltboard.core.ui.session.SessionMetricKind
@@ -141,7 +145,7 @@ fun ShareScreenContent(
             TopAppBar(
                 title = { Text(stringResource(R.string.share_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onClose, shapes = saltboardIconButtonShapes()) {
+                    IconButton(onClick = opening(onClose), shapes = saltboardIconButtonShapes()) {
                         Icon(
                             Icons.Filled.Close,
                             contentDescription = stringResource(R.string.share_close),
@@ -197,6 +201,7 @@ private fun ShareBody(
     sessionActions: ShareSessionActions,
 ) {
     val context = LocalContext.current
+    val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     val options = state.options
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
@@ -349,7 +354,13 @@ private fun ShareBody(
                     onExpand = { scope.launch { collapse.expand(expandSpec) } },
                     modifier = Modifier.padding(horizontal = SaltboardSpacing.gutter),
                     formatLabels = formatLabels,
-                    onSwapMetric = onSwapMetric,
+                    onSwapMetric = { slot ->
+                        // Without a metric to spare the tap changes nothing.
+                        if (content.metrics.size > state.metricOrder.size) {
+                            haptics.perform(SaltboardHaptic.Choice)
+                        }
+                        onSwapMetric(slot)
+                    },
                     onFormat = { format -> onOptions { it.copy(format = format) } },
                 )
                 ShareOptionsList(

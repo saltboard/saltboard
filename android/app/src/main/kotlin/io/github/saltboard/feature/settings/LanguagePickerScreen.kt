@@ -25,11 +25,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.AppLanguage
 import io.github.saltboard.core.ui.chosenTag
 import io.github.saltboard.core.ui.components.SaltboardTopAppBar
+import io.github.saltboard.core.ui.haptics.SaltboardHaptic
+import io.github.saltboard.core.ui.haptics.perform
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
 import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
@@ -46,9 +49,11 @@ import io.github.saltboard.core.ui.translucent.withTranslucentChrome
 fun LanguagePickerScreen(language: AppLanguage, onBack: () -> Unit) {
     // Null = Automatic, also for a language the app no longer ships.
     var selected by remember(language) { mutableStateOf(language.chosenTag()) }
+    val haptics = LocalHapticFeedback.current
     val select: (String?) -> Unit = { tag ->
         // Automatic over a stale per-app language (shown as Automatic) still clears it.
         if (tag != selected || (tag == null && language.choice() != null)) {
+            haptics.perform(SaltboardHaptic.Choice)
             selected = tag
             language.set(tag)
         }
