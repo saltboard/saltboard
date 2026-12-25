@@ -110,7 +110,6 @@ fun ActivitiesScreen(
     LaunchedEffect(state.filter) {
         if (shownFilter != state.filter) {
             shownFilter = state.filter
-            listState.scrollToItem(0)
         }
     }
 

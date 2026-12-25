@@ -186,7 +186,7 @@ private fun Tabs(
             .lensDrag(drag, lens, itemPx, selectedIndex) { onSelect(entries[it]) }
             .drawBehind {
                 if (target == null) return@drawBehind
-                val drawn = SelectionLens.toPhysical(lens.drawn(), size.width, rtl)
+                val drawn = SelectionLens.toPhysical(lens.drawn(), size.width, false)
                 drawLens(drawn.start, drawn.width, lensFill)
             },
     ) {
