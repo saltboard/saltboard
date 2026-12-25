@@ -13,13 +13,13 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.Hyphens
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.components.PersonPicture
 import io.github.saltboard.core.ui.currentFontScale
+import io.github.saltboard.core.ui.linkOut
 import io.github.saltboard.core.ui.openInBrowser
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.windowWidthDp
@@ -38,11 +38,10 @@ internal fun AccountGroup(
     onShowPicture: (Boolean) -> Unit,
     onReplaceKey: () -> Unit,
 ) {
-    val context = LocalContext.current
     SegmentedGroup {
         KeyNote()
         SegmentedListItem(
-            onClick = { openInBrowser(context, SessionManager.CREATE_KEY_URL) },
+            onClick = linkOut { openInBrowser(it, SessionManager.CREATE_KEY_URL) },
             shapes = ListItemDefaults.segmentedShapes(1, ACCOUNT_ROWS),
             trailingContent = {
                 Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null)

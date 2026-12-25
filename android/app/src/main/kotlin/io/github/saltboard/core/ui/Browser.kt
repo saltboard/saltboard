@@ -8,6 +8,19 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.browser.customtabs.CustomTabsIntent
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
+import io.github.saltboard.core.ui.haptics.opening
+
+/**
+ * A tap that leaves the app: [open] starts the browser, Garmin Connect or the email app, with the
+ * click of a tap that leads elsewhere (android/docs/design.md §8).
+ */
+@Composable
+fun linkOut(open: (Context) -> Unit): () -> Unit {
+    val context = LocalContext.current
+    return opening { open(context) }
+}
 
 /** Opens [url] in a Custom Tab, falling back to any browser. */
 fun openInBrowser(context: Context, url: String) {

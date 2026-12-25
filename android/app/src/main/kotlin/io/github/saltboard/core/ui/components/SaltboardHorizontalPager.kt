@@ -7,6 +7,7 @@ import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.animate
 import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.gestures.TargetedFlingBehavior
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerScope
 import androidx.compose.foundation.pager.PagerState
@@ -54,6 +55,9 @@ import kotlin.math.sign
  *
  * @param key a stable key of a page (its index without one).
  * @param reverseLayout page 0 at the end (Today, Trends: the newest page on the right in LTR).
+ * @param page the page the screen's state names, if it has one. When it changes (an arrow, a
+ *   picker), the pager springs there, also out of a swipe that still settles; only pages that a
+ *   finger holds stay with it.
  */
 @Composable
 fun SaltboardHorizontalPager(
@@ -61,6 +65,7 @@ fun SaltboardHorizontalPager(
     modifier: Modifier = Modifier,
     reverseLayout: Boolean = false,
     key: ((page: Int) -> Any)? = null,
+    page: Int? = null,
     pageContent: @Composable PagerScope.(page: Int) -> Unit,
 ) {
     val motion = rememberPagerMotion()
@@ -71,6 +76,13 @@ fun SaltboardHorizontalPager(
         snapshotFlow {
             state.currentPage + state.currentPageOffsetFraction to state.isScrollInProgress
         }.collect { (position, scrolling) -> haptics.onPosition(position, scrolling) }
+    }
+    val dragged by state.interactionSource.collectIsDraggedAsState()
+    LaunchedEffect(page) {
+        if (page == null || dragged) return@LaunchedEffect
+        // A page that a swipe has settled on is the user's move, not the app's.
+        if (page != state.settledPage) haptics.onProgrammaticMove()
+        state.springToPage(page, motion)
     }
     HorizontalPager(
         state = state,
@@ -89,7 +101,7 @@ fun SaltboardHorizontalPager(
  * at the end and older periods towards the start (`reverseLayout`; RTL mirrors it). The screen's
  * state owns the shown period: a swipe reports the page it settles on through [onSettle], and when
  * [page] changes (arrows, picker, `⟲`, a "Show day" action) the pager springs there on the swipe's
- * spring ([springToPage]) unless a gesture is moving it. One host for every period screen, so the
+ * spring ([springToPage]) unless a finger holds the pages. One host for every period screen, so the
  * settle, the edge spring, the haptics and the TalkBack rules are the same everywhere.
  *
  * @param page the page of the period the screen shows.
@@ -121,17 +133,12 @@ fun SaltboardPeriodPager(
     LaunchedEffect(state) {
         snapshotFlow { state.settledPage }.collect { settled(it) }
     }
-    val motion = rememberPagerMotion()
-    LaunchedEffect(page) {
-        if (state.currentPage != page && !state.isScrollInProgress) {
-            state.springToPage(page, motion)
-        }
-    }
     SaltboardHorizontalPager(
         state = state,
         modifier = modifier,
         reverseLayout = true,
         key = keys.key,
+        page = page,
         pageContent = pageContent,
     )
 }

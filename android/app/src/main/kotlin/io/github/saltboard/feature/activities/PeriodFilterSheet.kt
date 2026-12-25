@@ -24,7 +24,6 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -37,6 +36,9 @@ import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalAppClock
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.components.saltboardToggleButtonShapes
+import io.github.saltboard.core.ui.haptics.SaltboardHaptic
+import io.github.saltboard.core.ui.haptics.choosing
+import io.github.saltboard.core.ui.haptics.perform
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.saltboardSheetShape
 import io.github.saltboard.core.ui.theme.tabularNumbers
@@ -59,10 +61,8 @@ internal fun PeriodFilterSheet(
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     fun pick(period: ActivityPeriod?) {
-        haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
         onPick(period)
         scope.launch {
             sheetState.hide()
@@ -150,6 +150,7 @@ internal fun CustomRangeDialog(
     onPick: (DateRange) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val haptics = LocalHapticFeedback.current
     val today = LocalAppClock.current.today()
     fun millis(date: LocalDate) = date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
     fun date(millis: Long) = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
@@ -175,7 +176,9 @@ internal fun CustomRangeDialog(
                     ) {
                         onDismiss()
                     } else {
-                        onPick(DateRange(date(start), date(maxOf(start, end))))
+                        val range = DateRange(date(start), date(maxOf(start, end)))
+                        if (range != current) haptics.perform(SaltboardHaptic.Choice)
+                        onPick(range)
                     }
                 },
                 enabled = state.selectedStartDateMillis != null,
@@ -209,9 +212,10 @@ private fun PeriodToggle(
     description: String? = null,
     onClick: () -> Unit,
 ) {
+    val pick = choosing(changes = !checked, onClick)
     ToggleButton(
         checked = checked,
-        onCheckedChange = { onClick() },
+        onCheckedChange = { pick() },
         shapes = saltboardToggleButtonShapes(),
     ) {
         Text(

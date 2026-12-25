@@ -38,11 +38,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -59,6 +56,8 @@ import io.github.saltboard.core.ui.art.SurfSceneVariant
 import io.github.saltboard.core.ui.art.bleedHorizontally
 import io.github.saltboard.core.ui.components.SaltboardTopAppBar
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
+import io.github.saltboard.core.ui.haptics.switching
+import io.github.saltboard.core.ui.linkOut
 import io.github.saltboard.core.ui.openGarminConnectApp
 import io.github.saltboard.core.ui.openInBrowser
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -103,8 +102,6 @@ fun SettingsScreen(
             )
         }
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-    val haptics = LocalHapticFeedback.current
     var confirmSignOut by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -173,9 +170,9 @@ fun SettingsScreen(
                     current = currentLanguageLabel(language),
                     canChoose = language.canChoose,
                     onOpenLanguage = onOpenLanguage,
-                    onReport = {
+                    onReport = linkOut {
                         openInBrowser(
-                            context,
+                            it,
                             AboutLinks.translationMistakeUrl(
                                 stringsTag,
                                 BuildConfig.VERSION_NAME,
@@ -219,41 +216,24 @@ fun SettingsScreen(
                         count = appearanceItems,
                     )
                     // Background scenes and playful comparisons (docs/ux-art.md §4); the numbers always stay.
-                    SegmentedListItem(
+                    SwitchRow(
+                        title = R.string.settings_surf_art,
+                        hint = R.string.settings_surf_art_hint,
                         checked = surfArt,
-                        onCheckedChange = { checked ->
-                            haptics.performHapticFeedback(
-                                if (checked) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff,
-                            )
-                            viewModel.setSurfArt(checked)
-                        },
-                        shapes = ListItemDefaults.segmentedShapes(4, appearanceItems),
-                        supportingContent = {
-                            Text(stringResource(R.string.settings_surf_art_hint))
-                        },
-                        trailingContent = { Switch(checked = surfArt, onCheckedChange = null) },
-                    ) { Text(stringResource(R.string.settings_surf_art)) }
+                        onCheckedChange = viewModel::setSurfArt,
+                        index = 4,
+                        count = appearanceItems,
+                    )
                     // "Surf mode" (docs/ux-art.md §4), only with Surf art on.
                     if (surfArt) {
-                        SegmentedListItem(
+                        SwitchRow(
+                            title = R.string.surf_mode,
+                            hint = R.string.settings_surf_mode_hint,
                             checked = state.surfMode,
-                            onCheckedChange = { checked ->
-                                val feedback = if (checked) {
-                                    HapticFeedbackType.ToggleOn
-                                } else {
-                                    HapticFeedbackType.ToggleOff
-                                }
-                                haptics.performHapticFeedback(feedback)
-                                viewModel.setSurfMode(checked)
-                            },
-                            shapes = ListItemDefaults.segmentedShapes(5, appearanceItems),
-                            supportingContent = {
-                                Text(stringResource(R.string.settings_surf_mode_hint))
-                            },
-                            trailingContent = {
-                                Switch(checked = state.surfMode, onCheckedChange = null)
-                            },
-                        ) { Text(stringResource(R.string.surf_mode)) }
+                            onCheckedChange = viewModel::setSurfMode,
+                            index = 5,
+                            count = appearanceItems,
+                        )
                     }
                     SegmentedListItem(
                         onClick = onArrangeToday,
@@ -272,28 +252,14 @@ fun SettingsScreen(
                         },
                     ) { Text(stringResource(R.string.arrange_title)) }
                     // "Show weight" (product.md §3 Settings): off hides every weigh-in in the app.
-                    SegmentedListItem(
+                    SwitchRow(
+                        title = R.string.settings_show_weight,
+                        hint = R.string.settings_show_weight_hint,
                         checked = state.showWeight,
-                        onCheckedChange = { checked ->
-                            val feedback = if (checked) {
-                                HapticFeedbackType.ToggleOn
-                            } else {
-                                HapticFeedbackType.ToggleOff
-                            }
-                            haptics.performHapticFeedback(feedback)
-                            viewModel.setShowWeight(checked)
-                        },
-                        shapes = ListItemDefaults.segmentedShapes(
-                            appearanceItems - 1,
-                            appearanceItems,
-                        ),
-                        supportingContent = {
-                            Text(stringResource(R.string.settings_show_weight_hint))
-                        },
-                        trailingContent = {
-                            Switch(checked = state.showWeight, onCheckedChange = null)
-                        },
-                    ) { Text(stringResource(R.string.settings_show_weight)) }
+                        onCheckedChange = viewModel::setShowWeight,
+                        index = appearanceItems - 1,
+                        count = appearanceItems,
+                    )
                 }
 
                 // Optional update check (ADR 0011, 0012), only on builds distributed through
@@ -306,7 +272,7 @@ fun SettingsScreen(
                 SectionTitle(stringResource(R.string.settings_section_legal))
                 LegalGroup(
                     // The Garmin Connect app when installed, otherwise the website.
-                    onOpenConnect = { openGarminConnectApp(context, preferStore = false) },
+                    onOpenConnect = linkOut { openGarminConnectApp(it, preferStore = false) },
                     onOpenLicenses = onOpenLicenses,
                 )
 
@@ -404,15 +370,9 @@ internal fun SwitchRow(
     index: Int,
     count: Int,
 ) {
-    val haptics = LocalHapticFeedback.current
     SegmentedListItem(
         checked = checked,
-        onCheckedChange = { on ->
-            haptics.performHapticFeedback(
-                if (on) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff,
-            )
-            onCheckedChange(on)
-        },
+        onCheckedChange = switching(onCheckedChange),
         shapes = ListItemDefaults.segmentedShapes(index, count),
         supportingContent = { Text(stringResource(hint)) },
         trailingContent = { Switch(checked = checked, onCheckedChange = null) },

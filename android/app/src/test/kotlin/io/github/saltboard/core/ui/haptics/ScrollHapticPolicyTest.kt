@@ -66,6 +66,16 @@ class ScrollHapticPolicyTest {
         assertEquals(emptyList<SaltboardHaptic>(), scroll(4.5f, 5f))
     }
 
+    /** An arrow tapped while a swipe settles: the tap has clicked, the pages it turns are silent. */
+    @Test
+    fun aProgrammaticMoveEndsTheSwipesGesture() {
+        start()
+        policy.onDragStart()
+        assertEquals(emptyList<SaltboardHaptic>(), scroll(0.4f, 0.7f, rest = false))
+        policy.onProgrammaticMove()
+        assertEquals(emptyList<SaltboardHaptic>(), scroll(1f, 2f))
+    }
+
     @Test
     fun theEdgePlaysOncePerGesture() {
         start()
@@ -100,7 +110,11 @@ class ScrollHapticPolicyTest {
         // The tab bar drag: a full click per tab, a step above the release tick (#115).
         assertEquals(HapticFeedbackType.VirtualKey, SaltboardHaptic.TabCrossing.type)
         assertEquals(HapticFeedbackType.SegmentTick, SaltboardHaptic.TabRelease.type)
-        assertEquals(HapticFeedbackType.VirtualKey, SaltboardHaptic.CardTap.type)
+        // A tap that opens a day feels as the swipe to it (#375).
+        assertEquals(SaltboardHaptic.PageChange.type, SaltboardHaptic.Open.type)
+        assertEquals(HapticFeedbackType.SegmentTick, SaltboardHaptic.Choice.type)
+        assertEquals(HapticFeedbackType.ToggleOn, SaltboardHaptic.SwitchOn.type)
+        assertEquals(HapticFeedbackType.ToggleOff, SaltboardHaptic.SwitchOff.type)
     }
 
     private companion object {

@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
@@ -105,6 +106,17 @@ class FloatingTabBarDragTest {
             haptics.played,
         )
         assertEquals(TopLevelDestination.entries[2], selected)
+    }
+
+    @Test
+    fun aTapOnAnotherTabClicksOnceAndOnTheShownOneIsSilent() {
+        setBar()
+        repeat(2) {
+            compose.onRoot().performTouchInput { click(tabCenter(1, height.toFloat())) }
+            compose.waitForIdle()
+        }
+        assertEquals(TopLevelDestination.entries[1], selected)
+        assertEquals(listOf(HapticFeedbackType.VirtualKey), haptics.played)
     }
 
     private companion object {

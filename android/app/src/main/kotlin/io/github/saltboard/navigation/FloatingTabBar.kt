@@ -150,6 +150,7 @@ private fun Tabs(
     val scope = rememberCoroutineScope()
     val reduceMotion = rememberAnimatorDurationScale() == 0f
     val entries = TopLevelDestination.entries
+    val tapTab = tabTap(current, onSelect)
     val selectedIndex = entries.indexOf(current)
     // Lens geometry in px, from the start of the first tab.
     val limits = lensLimits(itemWidth, entries.size)
@@ -195,7 +196,7 @@ private fun Tabs(
                 selected = destination == current,
                 underLens = index == highlighted,
                 labelStyle = labelStyle,
-                onClick = { onSelect(destination) },
+                onClick = { tapTab(destination) },
                 modifier = Modifier.width(itemWidth).fillMaxHeight(),
             )
         }

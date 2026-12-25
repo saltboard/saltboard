@@ -21,8 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -35,26 +33,23 @@ import androidx.compose.ui.text.style.TextOverflow
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.components.saltboardConnectedButtonShapes
+import io.github.saltboard.core.ui.haptics.choosing
+import io.github.saltboard.core.ui.haptics.switching
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 
 /** M3E connected single-select group (design.md §12). */
 @Composable
 internal fun ConnectedChoice(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
-    val haptics = LocalHapticFeedback.current
     Row(
         Modifier.fillMaxWidth().selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
     ) {
         labels.forEachIndexed { i, label ->
             val isChecked = i == selected
+            val select = choosing { onSelect(i) }
             ToggleButton(
                 checked = isChecked,
-                onCheckedChange = {
-                    if (!isChecked) {
-                        haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                        onSelect(i)
-                    }
-                },
+                onCheckedChange = { if (!isChecked) select() },
                 shapes = saltboardConnectedButtonShapes(i, labels.size),
                 modifier = Modifier.weight(1f).semantics {
                     role = Role.RadioButton
@@ -92,7 +87,6 @@ internal fun SwitchRow(
     onChange: (Boolean) -> Unit,
     icon: ImageVector? = null,
 ) {
-    val haptics = LocalHapticFeedback.current
     ListItem(
         headlineContent = { Text(title) },
         supportingContent = { Text(subtitle) },
@@ -103,17 +97,13 @@ internal fun SwitchRow(
         ),
         modifier = Modifier
             .clip(MaterialTheme.shapes.large)
-            .toggleableRow(checked) {
-                haptics.performHapticFeedback(
-                    if (!checked) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff,
-                )
-                onChange(!checked)
-            },
+            .toggleable(
+                value = checked,
+                role = Role.Switch,
+                onValueChange = switching(onChange),
+            ),
     )
 }
-
-private fun Modifier.toggleableRow(checked: Boolean, onToggle: () -> Unit): Modifier =
-    this.toggleable(value = checked, role = Role.Switch, onValueChange = { onToggle() })
 
 /** Where a scene is set, as a phrase for the Surf mode hint ("snow", "the mountains"). */
 internal fun sceneSettingLabel(setting: SceneSetting): Int = when (setting) {

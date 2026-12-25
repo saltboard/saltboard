@@ -28,14 +28,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.components.SaltboardTopAppBar
+import io.github.saltboard.core.ui.haptics.switching
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
 import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
@@ -142,15 +141,9 @@ private fun OptionSwitch(
     onCheckedChange: (Boolean) -> Unit,
     index: Int,
 ) {
-    val haptics = LocalHapticFeedback.current
     SegmentedListItem(
         checked = checked,
-        onCheckedChange = { on ->
-            haptics.performHapticFeedback(
-                if (on) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff,
-            )
-            onCheckedChange(on)
-        },
+        onCheckedChange = switching(onCheckedChange),
         shapes = ListItemDefaults.segmentedShapes(index, OPTION_ROWS),
         supportingContent = { Text(stringResource(hint)) },
         trailingContent = { Switch(checked = checked, onCheckedChange = null) },

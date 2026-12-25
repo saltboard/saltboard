@@ -31,8 +31,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -55,6 +53,7 @@ import io.github.saltboard.core.ui.components.WholeWordsText
 import io.github.saltboard.core.ui.components.quietRowDetailStyle
 import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
 import io.github.saltboard.core.ui.currentFontScale
+import io.github.saltboard.core.ui.haptics.switching
 import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -131,7 +130,6 @@ internal fun ArrangeRow(
     rowDrag: Modifier = Modifier,
     handleDrag: Modifier = Modifier,
 ) {
-    val haptics = LocalHapticFeedback.current
     val name = stringResource(card.label.name)
     val spoken = spokenParts(spokenPlace(card, place), note)
     val moves = stepsFrom(place, onStep)
@@ -152,12 +150,11 @@ internal fun ArrangeRow(
                 },
                 modifier = Modifier
                     .weight(1f)
-                    .toggleable(value = shown, role = Role.Switch) { on ->
-                        haptics.performHapticFeedback(
-                            if (on) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff,
-                        )
-                        onShow(on)
-                    }
+                    .toggleable(
+                        value = shown,
+                        role = Role.Switch,
+                        onValueChange = switching(onShow),
+                    )
                     // Inside the switch, so letting go of the lifted row does not turn it over.
                     .then(rowDrag)
                     // After the switch, which it would clear: the row is read once, in words.

@@ -26,7 +26,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -47,6 +46,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.haptics.SaltboardHaptic
+import io.github.saltboard.core.ui.haptics.perform
 import io.github.saltboard.core.ui.theme.CardTone
 import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -138,7 +139,7 @@ internal fun ChartCanvas(
         hideJob?.cancel()
         if (index != selected) {
             selected = index
-            haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+            haptics.perform(SaltboardHaptic.Choice)
             currentOnSelect?.invoke(index)
         }
     }

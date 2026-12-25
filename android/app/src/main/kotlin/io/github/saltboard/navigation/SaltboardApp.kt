@@ -204,13 +204,14 @@ internal fun SaltboardNavigationItems(
     onTab: (TopLevelDestination) -> Unit,
 ) {
     val tabs = TopLevelDestination.entries
+    val tapTab = tabTap(current, onTab)
     val labelStyle =
         rememberTabLabelStyle(TabLabels.room(navigationType, windowWidthDp().dp, tabs.size))
     tabs.forEach { destination ->
         val selected = destination == current
         NavigationSuiteItem(
             selected = selected,
-            onClick = { onTab(destination) },
+            onClick = { tapTab(destination) },
             icon = { TabIcon(destination, selected) },
             label = { TabLabel(stringResource(destination.label), labelStyle) },
             navigationSuiteType = navigationType,

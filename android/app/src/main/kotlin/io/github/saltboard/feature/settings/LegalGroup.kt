@@ -18,11 +18,11 @@ import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.linkOut
 import io.github.saltboard.core.ui.openInBrowser
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -51,7 +51,6 @@ private enum class LegalRow {
  */
 @Composable
 internal fun LegalGroup(onOpenConnect: () -> Unit, onOpenLicenses: () -> Unit) {
-    val context = LocalContext.current
     val rows = LegalRow.entries
     // Headline and text of a text row are one statement: read them together.
     val textRow = Modifier.semantics(mergeDescendants = true) {}
@@ -84,7 +83,7 @@ internal fun LegalGroup(onOpenConnect: () -> Unit, onOpenLicenses: () -> Unit) {
                 ) { Text(stringResource(R.string.settings_privacy_title)) }
 
                 LegalRow.PrivacyPolicy -> SegmentedListItem(
-                    onClick = { openInBrowser(context, AboutLinks.PRIVACY_POLICY_URL) },
+                    onClick = linkOut { openInBrowser(it, AboutLinks.PRIVACY_POLICY_URL) },
                     shapes = shapes,
                     supportingContent = {
                         Text(stringResource(R.string.settings_privacy_policy_hint))

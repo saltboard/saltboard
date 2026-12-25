@@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +32,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.components.ChoiceChip
 import io.github.saltboard.core.ui.haptics.rememberScrollHaptics
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.motion.edgeSpring
@@ -192,9 +192,10 @@ internal fun ScopeBar(scopes: ScopeSet, selected: Int?, onSelect: (Int?) -> Unit
         overscrollEffect = null,
     ) {
         item(key = "whole") {
-            FilterChip(
+            ChoiceChip(
                 selected = selected == null,
                 onClick = { onSelect(null) },
+                canUndo = false,
                 // The label is read by the full name alone, never "Whole session, Session".
                 label = {
                     Text(
@@ -238,7 +239,7 @@ private fun EntryChip(
         stringResource(R.string.act_scope_entry, words.nounTitle, entry.number)
     }
     val showWhole = stringResource(R.string.act_lap_show_whole)
-    FilterChip(
+    ChoiceChip(
         selected = chosen,
         onClick = { onSelect(entry.number.takeUnless { chosen }) },
         label = {

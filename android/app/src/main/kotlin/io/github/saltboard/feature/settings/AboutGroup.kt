@@ -11,13 +11,13 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import io.github.saltboard.BuildConfig
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalAppClock
 import io.github.saltboard.core.ui.is24HourClock
+import io.github.saltboard.core.ui.linkOut
 import io.github.saltboard.core.ui.openEmail
 import io.github.saltboard.core.ui.openInBrowser
 import java.time.Instant
@@ -34,7 +34,6 @@ private const val ABOUT_ROWS = 7
  */
 @Composable
 internal fun AboutGroup(onVersionTap: () -> Unit, onClearCache: () -> Unit) {
-    val context = LocalContext.current
     val openIcon: @Composable () -> Unit = {
         Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null)
     }
@@ -62,22 +61,22 @@ internal fun AboutGroup(onVersionTap: () -> Unit, onClearCache: () -> Unit) {
             shapes = ListItemDefaults.segmentedShapes(1, ABOUT_ROWS),
         ) { Text(stringResource(R.string.settings_made_by, AboutLinks.AUTHOR_NAME)) }
         SegmentedListItem(
-            onClick = { openInBrowser(context, AboutLinks.CONTRIBUTORS_URL) },
+            onClick = linkOut { openInBrowser(it, AboutLinks.CONTRIBUTORS_URL) },
             shapes = ListItemDefaults.segmentedShapes(2, ABOUT_ROWS),
             trailingContent = openIcon,
         ) { Text(stringResource(R.string.settings_contributors)) }
         SegmentedListItem(
-            onClick = { openInBrowser(context, AboutLinks.CONTACT_URL) },
+            onClick = linkOut { openInBrowser(it, AboutLinks.CONTACT_URL) },
             shapes = ListItemDefaults.segmentedShapes(3, ABOUT_ROWS),
             trailingContent = openIcon,
         ) { Text(stringResource(R.string.settings_contact)) }
         SegmentedListItem(
-            onClick = { openEmail(context, AboutLinks.CONTACT_EMAIL) },
+            onClick = linkOut { openEmail(it, AboutLinks.CONTACT_EMAIL) },
             shapes = ListItemDefaults.segmentedShapes(4, ABOUT_ROWS),
             trailingContent = openIcon,
         ) { Text(stringResource(R.string.settings_email)) }
         SegmentedListItem(
-            onClick = { openInBrowser(context, RELEASES_URL) },
+            onClick = linkOut { openInBrowser(it, RELEASES_URL) },
             shapes = ListItemDefaults.segmentedShapes(5, ABOUT_ROWS),
             trailingContent = openIcon,
         ) { Text(stringResource(R.string.settings_releases)) }

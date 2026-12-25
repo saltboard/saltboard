@@ -27,7 +27,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -57,6 +56,8 @@ import io.github.saltboard.core.ui.components.SkeletonCards
 import io.github.saltboard.core.ui.components.dayBarLabels
 import io.github.saltboard.core.ui.components.rememberTopBarScroll
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
+import io.github.saltboard.core.ui.haptics.periodTap
+import io.github.saltboard.core.ui.linkOut
 import io.github.saltboard.core.ui.openGarminConnectApp
 import io.github.saltboard.core.ui.rememberPageListState
 import io.github.saltboard.core.ui.rememberPagedScrollMemory
@@ -118,6 +119,7 @@ fun MetricDetailScreen(
         onBodyBattery = { batteryView = it },
     )
     var showPicker by rememberSaveable { mutableStateOf(false) }
+    val tapDay = periodTap { viewModel.state.value.date }
     val topBarScroll = rememberTopBarScroll()
     // A failed pull of the Day card: the card stays, the snackbar says why (architecture.md §3).
     val snackbar = remember { SnackbarHostState() }
@@ -190,11 +192,11 @@ fun MetricDetailScreen(
             currentLabel = stringResource(R.string.period_today),
             onPick = {
                 showPicker = false
-                viewModel.showDate(it)
+                tapDay { viewModel.showDate(it) }
             },
             onCurrent = {
                 showPicker = false
-                viewModel.goToToday()
+                tapDay(viewModel::goToToday)
             },
             onDismiss = { showPicker = false },
         )
@@ -372,7 +374,6 @@ private fun LazyListScope.historyItems(
 private fun LazyListScope.addWeighInHint(state: MetricDetailUiState) {
     if (!showsAddWeighInHint(state)) return
     item(key = "add-weigh-in") {
-        val context = LocalContext.current
-        AddWeighInHint(onClick = { openGarminConnectApp(context) })
+        AddWeighInHint(onClick = linkOut { openGarminConnectApp(it) })
     }
 }

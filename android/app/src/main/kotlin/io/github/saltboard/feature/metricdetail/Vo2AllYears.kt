@@ -39,6 +39,7 @@ import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.components.vo2RecentChange
 import io.github.saltboard.core.ui.components.vo2YearsChange
 import io.github.saltboard.core.ui.components.vo2YearsText
+import io.github.saltboard.core.ui.haptics.choosing
 import io.github.saltboard.core.ui.messageRes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -142,7 +143,7 @@ internal fun Vo2AllYearsFooter(
     }
     Vo2History.otherSport(state)?.let { other ->
         TextButton(
-            onClick = { onSport(other) },
+            onClick = choosing { onSport(other) },
             shapes = saltboardButtonShapes(),
             modifier = Modifier.heightIn(min = 48.dp),
         ) {

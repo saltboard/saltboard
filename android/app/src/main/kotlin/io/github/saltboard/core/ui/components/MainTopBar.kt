@@ -49,6 +49,7 @@ import io.github.saltboard.core.ui.PeriodKind
 import io.github.saltboard.core.ui.PeriodTitles
 import io.github.saltboard.core.ui.TopBarForm
 import io.github.saltboard.core.ui.currentFontScale
+import io.github.saltboard.core.ui.haptics.opening
 import io.github.saltboard.core.ui.theme.LocalSaltboardLook
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -320,7 +321,7 @@ private fun startInset(onBack: (() -> Unit)?): Dp =
 private fun BackButton(onClick: () -> Unit) = BarButton(
     Icons.AutoMirrored.Filled.ArrowBack,
     stringResource(R.string.action_back),
-    onClick,
+    opening(onClick),
 )
 
 /** The settings, and before them, [withChannel], what kind of build this is. */
@@ -334,7 +335,7 @@ private fun SettingsWithChannel(onClick: () -> Unit, withChannel: Boolean) {
 
 @Composable
 private fun CurrentButton(period: BarPeriod) =
-    BarButton(Icons.Filled.Today, period.labels.goToCurrent, period.actions.onGoToCurrent)
+    BarButton(Icons.Filled.Today, period.labels.goToCurrent, opening(period.actions.onGoToCurrent))
 
 /** ‹ and ›: close together, so they read as one control. */
 @Composable
@@ -343,13 +344,13 @@ private fun StepButtons(period: BarPeriod) {
         BarButton(
             Icons.AutoMirrored.Filled.KeyboardArrowLeft,
             period.labels.previous,
-            period.actions.onPrevious,
+            opening(period.actions.onPrevious),
             enabled = period.canGoBack,
         )
         BarButton(
             Icons.AutoMirrored.Filled.KeyboardArrowRight,
             period.labels.next,
-            period.actions.onNext,
+            opening(period.actions.onNext),
             enabled = period.canGoForward,
         )
     }

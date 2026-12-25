@@ -14,7 +14,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.LocalShowWeight
@@ -26,6 +25,7 @@ import io.github.saltboard.core.ui.components.DataSourceLine
 import io.github.saltboard.core.ui.components.DisclaimerLine
 import io.github.saltboard.core.ui.components.cardListPadding
 import io.github.saltboard.core.ui.components.moving
+import io.github.saltboard.core.ui.linkOut
 import io.github.saltboard.core.ui.openGarminConnectApp
 import io.github.saltboard.core.ui.rememberSourceStatus
 import java.time.LocalDate
@@ -57,7 +57,6 @@ internal fun TrendsPage(
     scrollMemory: PagedScrollMemory? = null,
 ) {
     val summary = state.content.data
-    val context = LocalContext.current
     // Never an empty screen (docs/ux-empty-states.md section 5): a period without data keeps its
     // cards' frames with one hint card on top.
     val hint = PeriodHint.of(state)
@@ -69,7 +68,7 @@ internal fun TrendsPage(
                 range = state.range,
                 today = state.today,
                 rateLimitedUntilMillis = state.rateLimitedUntilMillis.takeIf { t -> t > 0 },
-                onOpenGarminConnect = { openGarminConnectApp(context) },
+                onOpenGarminConnect = linkOut { openGarminConnectApp(it) },
                 onRetry = actions.onRefresh,
                 onCurrent = actions.onCurrent,
             )

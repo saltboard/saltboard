@@ -28,17 +28,18 @@ internal inline fun <reified T : Any> NavGraphBuilder.destination(
 internal fun NavGraphBuilder.developerOptionsDestinations(
     controller: PredictiveBackController,
     navController: NavHostController,
+    taps: TapNavigator,
 ) {
     destination<DeveloperOptionsRoute>(controller) {
         DeveloperOptionsScreen(
             onBack = { navController.popBackStack() },
-            onOpenLog = { navController.navigate(NetworkLogRoute) },
+            onOpenLog = { taps.open(NetworkLogRoute) },
         )
     }
     destination<NetworkLogRoute>(controller) {
         NetworkLogScreen(
             onBack = { navController.popBackStack() },
-            onOpenEntry = { id -> navController.navigate(NetworkLogEntryRoute(id)) },
+            onOpenEntry = { id -> taps.open(NetworkLogEntryRoute(id)) },
         )
     }
     destination<NetworkLogEntryRoute>(controller) { entry ->

@@ -27,7 +27,6 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -46,6 +45,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.components.SaltboardShape
 import io.github.saltboard.core.ui.components.saltboardShape
+import io.github.saltboard.core.ui.haptics.SaltboardHaptic
+import io.github.saltboard.core.ui.haptics.perform
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import kotlin.math.floor
 import kotlin.math.roundToInt
@@ -114,7 +115,7 @@ fun DotPlot(
         fun selectAt(at: Offset) {
             val index = dots.nearest(at - Offset(0f, plotTop)) ?: return
             if (index == current) return
-            haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+            haptics.perform(SaltboardHaptic.Choice)
             select(index)
         }
         Canvas(

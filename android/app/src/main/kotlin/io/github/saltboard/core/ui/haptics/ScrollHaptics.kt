@@ -32,6 +32,9 @@ class ScrollHaptics internal constructor(
 ) : NestedScrollConnection {
     internal fun onDragStart() = policy.onDragStart()
 
+    /** The app moves the pages itself: silent, whatever moved them before. */
+    internal fun onProgrammaticMove() = policy.onProgrammaticMove()
+
     /** The pager's position is now [position] pages, [scrolling] or not. */
     fun onPosition(position: Float, scrolling: Boolean) {
         policy.onPosition(position, scrolling, SystemClock.uptimeMillis())?.let(feedback::perform)

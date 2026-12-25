@@ -21,14 +21,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.art.MetricGlyph
-import io.github.saltboard.core.ui.haptics.SaltboardHaptic
-import io.github.saltboard.core.ui.haptics.perform
 import io.github.saltboard.core.ui.theme.CardTone
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -36,8 +33,8 @@ import io.github.saltboard.core.ui.theme.Topic
 import io.github.saltboard.core.ui.theme.metricNumber
 
 /**
- * One value on a card: badge, label, number and what it means in words. A tap clicks and opens the
- * metric. TalkBack stops on the tile once and reads [spoken].
+ * One value on a card: badge, label, number and what it means in words. A tap opens the metric.
+ * TalkBack stops on the tile once and reads [spoken].
  *
  * @param spoken everything the tile shows, units in words.
  * @param onClick null = not tappable (the shape of a loading tile).
@@ -88,16 +85,9 @@ fun TileRowScope.TopicTile(
     @StringRes clickLabel: Int = R.string.metric_view_trend,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val haptics = LocalHapticFeedback.current
-    val click = onClick?.let { open ->
-        {
-            haptics.perform(SaltboardHaptic.CardTap)
-            open()
-        }
-    }
     TileCard(
         modifier
-            .viewTrendClickable(MaterialTheme.shapes.large, click, clickLabel)
+            .viewTrendClickable(MaterialTheme.shapes.large, onClick, clickLabel)
             // After the click, which it would clear: the tile is read once, in words.
             .clearAndSetSemantics { contentDescription = spoken },
         tone,

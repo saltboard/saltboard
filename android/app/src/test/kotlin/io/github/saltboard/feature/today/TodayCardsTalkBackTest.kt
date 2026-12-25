@@ -6,10 +6,6 @@ package io.github.saltboard.feature.today
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.hapticfeedback.HapticFeedback
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -20,7 +16,6 @@ import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.ui.AppLocale
-import io.github.saltboard.core.ui.haptics.SaltboardHaptic
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.testing.FakeAppLanguage
 import io.github.saltboard.testing.assertReadsOnly
@@ -54,13 +49,6 @@ class TodayCardsTalkBackTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val opened = mutableListOf<DetailMetric>()
-
-    private val played = mutableListOf<HapticFeedbackType>()
-    private val haptics = object : HapticFeedback {
-        override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {
-            played += hapticFeedbackType
-        }
-    }
 
     @Before
     fun setUp() {
@@ -258,12 +246,10 @@ class TodayCardsTalkBackTest {
     }
 
     @Test
-    fun aTapOnAVitalsTileClicks() {
+    fun aTapOnAVitalsTileOpensItsMetric() {
         val vitals = VitalsModel(52, null, 53, null, null)
         val tile = show { VitalsRow(vitals, onOpen = { opened += it }) }.first()
-        assertEquals(emptyList<HapticFeedbackType>(), played)
         tile.click()
-        assertEquals(listOf(SaltboardHaptic.CardTap.type), played)
         assertEquals(listOf(DetailMetric.HeartRate), opened)
     }
 
@@ -408,9 +394,7 @@ class TodayCardsTalkBackTest {
     /** Shows [content] and returns its tap targets, top to bottom. */
     private fun show(content: @Composable () -> Unit): List<SemanticsNode> {
         compose.setContent {
-            CompositionLocalProvider(LocalHapticFeedback provides haptics) {
-                SaltboardTheme(darkTheme = false, dynamicColor = false) { content() }
-            }
+            SaltboardTheme(darkTheme = false, dynamicColor = false) { content() }
         }
         return compose.onAllNodes(hasClickAction(), useUnmergedTree = true).fetchSemanticsNodes()
     }

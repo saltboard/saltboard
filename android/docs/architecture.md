@@ -358,7 +358,8 @@ Activity series are looked up **by key** (`ActivityDetails.KEY_*`), never by pos
 ## 5. How a feature plugs in
 
 1. Route: add a `@Serializable` route in `navigation/Routes.kt` and a `composable<Route>` in `SaltboardNavHost`
-   (`navigation/SaltboardNavHost.kt`). Top-level tabs go into `TopLevelDestination`.
+   (`navigation/SaltboardNavHost.kt`). Top-level tabs go into `TopLevelDestination`. A tap opens the route with
+   `TapNavigator.open`, which plays its haptic (`design.md` §8).
 2. ViewModel: `class XViewModel(repository, …) : ViewModel()` exposing `StateFlow<XUiState>`;
    load in `init`, `refresh()` for pull-to-refresh, cancel the previous load job when inputs change.
    Load, refresh and fail per card: each part is launched on its own and published when it returns (§3

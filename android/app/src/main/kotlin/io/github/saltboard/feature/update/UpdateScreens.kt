@@ -39,7 +39,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -53,6 +52,7 @@ import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.components.SaltboardHintActionButton
 import io.github.saltboard.core.ui.components.SaltboardStateIcon
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
+import io.github.saltboard.core.ui.linkOut
 import io.github.saltboard.core.ui.openInBrowser
 import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardSizes
@@ -106,7 +106,6 @@ fun updateBannerSlot(updates: UpdateChecker): (@Composable () -> Unit)? {
  */
 @Composable
 fun UpdateRequiredScreen(notice: UpdateNotice.Required, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
     Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         Box(
             Modifier
@@ -142,7 +141,7 @@ fun UpdateRequiredScreen(notice: UpdateNotice.Required, modifier: Modifier = Mod
                 )
                 notice.message?.let { DeveloperMessage(it) }
                 Button(
-                    onClick = { openInBrowser(context, notice.url) },
+                    onClick = linkOut { openInBrowser(it, notice.url) },
                     shapes = saltboardButtonShapes(),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -157,7 +156,7 @@ fun UpdateRequiredScreen(notice: UpdateNotice.Required, modifier: Modifier = Mod
                     Text(stringResource(R.string.update_action_update))
                 }
                 TextButton(
-                    onClick = { openInBrowser(context, notice.notesUrl) },
+                    onClick = linkOut { openInBrowser(it, notice.notesUrl) },
                     shapes = saltboardButtonShapes(),
                     modifier = Modifier.heightIn(min = SaltboardSizes.minTouchTarget),
                 ) { Text(stringResource(R.string.update_required_why)) }
@@ -198,7 +197,6 @@ private fun DeveloperMessage(message: String) {
  */
 @Composable
 fun UpdateBanner(notice: UpdateNotice, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
     val colors = MaterialTheme.colorScheme
     val (title, body) = when (notice) {
         is UpdateNotice.Recommended ->
@@ -268,7 +266,7 @@ fun UpdateBanner(notice: UpdateNotice, onDismiss: () -> Unit, modifier: Modifier
                 ) { Text(stringResource(R.string.update_action_not_now)) }
                 SaltboardHintActionButton(
                     label = stringResource(R.string.update_action_update),
-                    onClick = { openInBrowser(context, notice.url) },
+                    onClick = linkOut { openInBrowser(it, notice.url) },
                     icon = Icons.AutoMirrored.Rounded.OpenInNew,
                 )
             }

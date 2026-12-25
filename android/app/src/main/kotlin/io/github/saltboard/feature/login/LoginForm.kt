@@ -43,9 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.InterceptPlatformTextInput
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.PlatformTextInputMethodRequest
 import androidx.compose.ui.res.stringResource
@@ -66,6 +64,9 @@ import io.github.saltboard.core.ui.components.UnitSystemToggle
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
 import io.github.saltboard.core.ui.currentFontScale
+import io.github.saltboard.core.ui.haptics.SaltboardHaptic
+import io.github.saltboard.core.ui.haptics.perform
+import io.github.saltboard.core.ui.linkOut
 import io.github.saltboard.core.ui.openInBrowser
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.windowWidthDp
@@ -89,7 +90,6 @@ internal fun ColumnScope.LoginForm(
     onUnitSystem: (UnitSystem) -> Unit,
     onClockFormat: (ClockFormat) -> Unit,
 ) {
-    val context = LocalContext.current
     var keyVisible by rememberSaveable { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
     val motion = MaterialTheme.motionScheme
@@ -97,7 +97,7 @@ internal fun ColumnScope.LoginForm(
     val fieldError = state.error?.takeIf { it != LoginError.SessionExpired }
     LaunchedEffect(fieldError) {
         if (fieldError != null) {
-            haptics.performHapticFeedback(HapticFeedbackType.Reject)
+            haptics.perform(SaltboardHaptic.Error)
             for (offset in SHAKE_OFFSETS_DP) shake.animateTo(offset, motion.fastSpatialSpec())
         }
     }
@@ -166,7 +166,7 @@ internal fun ColumnScope.LoginForm(
         Text(stringResource(R.string.login_sign_in))
     }
     OutlinedButton(
-        onClick = { openInBrowser(context, SessionManager.CREATE_KEY_URL) },
+        onClick = linkOut { openInBrowser(it, SessionManager.CREATE_KEY_URL) },
         shapes = saltboardButtonShapes(),
         modifier = Modifier.fillMaxWidth(),
     ) {

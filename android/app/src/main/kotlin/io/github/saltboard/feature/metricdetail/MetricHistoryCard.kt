@@ -49,6 +49,7 @@ import io.github.saltboard.core.ui.components.ChartSkeleton
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.formatValue
+import io.github.saltboard.core.ui.haptics.opening
 import io.github.saltboard.core.ui.spokenMetricValue
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -290,7 +291,7 @@ internal fun SelectedPointRow(
         )
         if (canShowDay && day != shownDate) {
             TextButton(
-                onClick = { onShowDay(day) },
+                onClick = opening { onShowDay(day) },
                 shapes = saltboardButtonShapes(),
                 modifier = Modifier.heightIn(min = 48.dp),
             ) {

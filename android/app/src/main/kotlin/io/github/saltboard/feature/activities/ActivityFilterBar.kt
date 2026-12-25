@@ -50,6 +50,8 @@ import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalAppClock
 import io.github.saltboard.core.ui.PeriodTitles
 import io.github.saltboard.core.ui.activityTypeLabel
+import io.github.saltboard.core.ui.components.ChoiceChip
+import io.github.saltboard.core.ui.haptics.choosing
 import io.github.saltboard.core.ui.haptics.rememberScrollHaptics
 import io.github.saltboard.core.ui.motion.edgeSpring
 import io.github.saltboard.core.ui.motion.rememberEdgeSpring
@@ -155,10 +157,12 @@ private fun SportChip(
 ) {
     val time = seconds?.takeIf { it > 0.0 }
     val spoken = spokenParts(name, time?.let { spokenDuration(it) })
-    FilterChip(
+    ChoiceChip(
         selected = selected,
         onClick = onClick,
         modifier = modifier,
+        // "All" stays chosen; a tap on the shown sport shows every sport again.
+        canUndo = group != null,
         label = {
             Row(
                 // On the label, not the chip: TalkBack would read both.
@@ -244,7 +248,7 @@ private fun SheetChip(
 
 @Composable
 private fun ClearChip(onClick: () -> Unit) = AssistChip(
-    onClick = onClick,
+    onClick = choosing(action = onClick),
     label = { Text(stringResource(R.string.act_filter_clear_all)) },
     leadingIcon = { ChipIcon(Icons.Filled.Close) },
 )

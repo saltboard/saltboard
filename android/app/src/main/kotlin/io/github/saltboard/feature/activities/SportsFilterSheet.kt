@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -31,8 +30,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -42,8 +39,10 @@ import io.github.saltboard.R
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.activityTypeLabel
+import io.github.saltboard.core.ui.components.ChoiceChip
 import io.github.saltboard.core.ui.components.SaltboardContainedLoadingIndicator
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
+import io.github.saltboard.core.ui.haptics.choosing
 import io.github.saltboard.core.ui.sportName
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.activityTypeIcon
@@ -70,18 +69,6 @@ internal fun SportsFilterSheet(
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val hide = rememberHide(sheetState, onDismiss)
-    val haptics = LocalHapticFeedback.current
-    fun tick(selected: Boolean) = haptics.performHapticFeedback(
-        if (selected) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn,
-    )
-    fun toggle(group: ActivityGroup) {
-        tick(group in filter.groups)
-        onToggleGroup(group)
-    }
-    fun toggle(type: String) {
-        tick(type in filter.types)
-        onToggleType(type)
-    }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
@@ -99,11 +86,11 @@ internal fun SportsFilterSheet(
                     )
 
                 else -> {
-                    Groups(R.string.sports_not_recently, facets.past, filter) { toggle(it) }
-                    Groups(R.string.act_filter_groups, facets.groups, filter) { toggle(it) }
+                    Groups(R.string.sports_not_recently, facets.past, filter, onToggleGroup)
+                    Groups(R.string.act_filter_groups, facets.groups, filter, onToggleGroup)
                     if (facets.types.isNotEmpty()) SectionTitle(R.string.act_filter_types)
-                    Types(facets.types, filter) { toggle(it) }
-                    RareTypes(facets.moreTypes, filter) { toggle(it) }
+                    Types(facets.types, filter, onToggleType)
+                    RareTypes(facets.moreTypes, filter, onToggleType)
                     if (!facets.complete) StillReading()
                 }
             }
@@ -112,7 +99,10 @@ internal fun SportsFilterSheet(
                 horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs, Alignment.End),
             ) {
                 if (filter.hasTypes) {
-                    TextButton(onClick = onClear, shapes = saltboardButtonShapes()) {
+                    TextButton(
+                        onClick = choosing(action = onClear),
+                        shapes = saltboardButtonShapes(),
+                    ) {
                         Text(stringResource(R.string.act_filter_clear_all))
                     }
                 }
@@ -210,7 +200,7 @@ private fun CountChip(
 ) {
     val text = stringResource(R.string.act_filter_option, label, Format.integer(count))
     val cd = pluralStringResource(R.plurals.act_filter_option_cd, count, label, count)
-    FilterChip(
+    ChoiceChip(
         selected = selected,
         onClick = onClick,
         label = {
