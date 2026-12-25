@@ -8,13 +8,15 @@ package io.github.saltboard.core.ui
  * line and in their order ([Bidi.inSentence]). No-break spaces do that where words are parted by
  * spaces; Chinese, Japanese and Korean lines may end between any two characters ("1時 / 間11分"), so there
  * a joiner without a width stands between all of them. One stands after a slash, too,
- * where a line may end in any language ("km/ / h"). For the eye only: TalkBack reads the plain value.
+ * where a line may end in any language ("km/ / h"), and with a plain space behind a Sinhala letter,
+ * as the no-break space of Noto Sans Sinhala is far wider ("පැ 1 මිනි 19"). For the eye only: TalkBack
+ * reads the plain value.
  */
 fun unbroken(value: String): String {
     val spaced = value.replace(' ', NO_BREAK_SPACE)
     val joined = spaced.any(::endsLinesAnywhere)
     val held = if (joined) spaced.toList().joinToString(JOINER) else spaced.replace("/", "/$JOINER")
-    return Bidi.inSentence(held)
+    return Bidi.inSentence(held.replace(SINHALA_NO_BREAK_SPACE, " $JOINER"))
 }
 
 /**
@@ -44,6 +46,9 @@ private val SCRIPTS_THAT_END_LINES = setOf(
 )
 
 private const val NO_BREAK_SPACE = '\u00A0'
+
+/** A no-break space behind a Sinhala letter or sign, which is drawn in the font of that letter. */
+private val SINHALA_NO_BREAK_SPACE = Regex("(?<=[\u0D80-\u0DFF])\u00A0")
 
 /**
  * U+FEFF, in the line breaking class of the word joiner (U+2060). Unlike that one it is also known
