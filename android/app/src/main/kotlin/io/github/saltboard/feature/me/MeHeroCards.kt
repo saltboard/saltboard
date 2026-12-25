@@ -35,6 +35,7 @@ import io.github.saltboard.core.stats.Change
 import io.github.saltboard.core.stats.Direction
 import io.github.saltboard.core.stats.Tone
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalAppClock
 import io.github.saltboard.core.ui.art.MetricGlyph
@@ -147,7 +148,7 @@ private fun estimateLine(hero: Vo2Hero, today: LocalDate, long: Boolean = false)
     val day = Format.shortDate(hero.latest.date, today, long = long)
     return stringResource(
         if (hero.stale) R.string.fitness_vo2_stale else R.string.me_vo2_estimate,
-        day,
+        if (long) day else Bidi.inSentence(day),
     )
 }
 

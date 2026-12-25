@@ -28,6 +28,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.art.Comparison
 import io.github.saltboard.core.ui.art.ComparisonIcons
@@ -168,7 +169,7 @@ private fun ComparisonBlock(c: Comparison) {
         Text(comparisonText(c), style = MaterialTheme.typography.titleMedium)
     }
     Text(
-        stringResource(scale, size.text),
+        stringResource(scale, Bidi.inSentence(size.text)),
         style = MaterialTheme.typography.bodyLarge,
         modifier = Modifier.semantics { contentDescription = spokenScale },
     )

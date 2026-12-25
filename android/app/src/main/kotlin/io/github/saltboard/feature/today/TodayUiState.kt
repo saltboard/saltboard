@@ -9,6 +9,9 @@ import io.github.saltboard.data.model.TodayArrangement
 import java.time.LocalDate
 import java.time.LocalTime
 
+/** How far back Today goes (product.md: 3 years). */
+internal const val MAX_DAYS_BACK = 3 * 366
+
 /**
  * Today screen state: the selected [date] and its [TodayModel].
  * [today] is read from the app clock when the state is created and on every load (the app may stay
@@ -58,6 +61,9 @@ data class TodayUiState(
     /** The shown day's steps do not count its newest activity yet. */
     val stepsSyncing: Boolean get() = stepsSyncingDate != null && stepsSyncingDate == date
 
+    /** The oldest day the arrows, the pager and the picker go back to. */
+    val oldest: LocalDate get() = today.minusDays(MAX_DAYS_BACK.toLong())
+    val canGoBack: Boolean get() = date.isAfter(oldest)
     val canGoForward: Boolean get() = date.isBefore(today)
     val isToday: Boolean get() = date == today
 

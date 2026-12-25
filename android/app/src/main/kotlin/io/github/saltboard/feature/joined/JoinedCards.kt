@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.ActivityGroup
+import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.chart.ChartLabel
 import io.github.saltboard.core.ui.chart.ChartPart
@@ -159,7 +160,7 @@ private fun HeartRateChart(ui: JoinedUi, chart: JoinedHeartRate, selected: Int?)
         tooltip = { part, point ->
             listOfNotNull(
                 time(part, part.x[point])?.let { Format.timeOfDay(it, is24Hour) },
-                Format.bpm(part.y[point]),
+                Bidi.inSentence(Format.bpm(part.y[point])),
             ).joinToString(" · ")
         },
         contentDescription = description,

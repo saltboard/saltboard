@@ -34,6 +34,7 @@ import io.github.saltboard.core.ui.PeriodKind
 import io.github.saltboard.core.ui.VisibilityEffect
 import io.github.saltboard.core.ui.components.BarPeriod
 import io.github.saltboard.core.ui.components.BarPeriodActions
+import io.github.saltboard.core.ui.components.PagerHeading
 import io.github.saltboard.core.ui.components.RefreshMessages
 import io.github.saltboard.core.ui.components.SaltboardDatePickerDialog
 import io.github.saltboard.core.ui.components.SaltboardMainTopBar
@@ -41,6 +42,7 @@ import io.github.saltboard.core.ui.components.SaltboardMonthPicker
 import io.github.saltboard.core.ui.components.SaltboardPeriodPager
 import io.github.saltboard.core.ui.components.SaltboardPullToRefreshBox
 import io.github.saltboard.core.ui.components.SaltboardRefreshBar
+import io.github.saltboard.core.ui.components.rememberPagerHeading
 import io.github.saltboard.core.ui.components.rememberTopBarScroll
 import io.github.saltboard.core.ui.components.showBar
 import io.github.saltboard.core.ui.haptics.periodTap
@@ -91,6 +93,7 @@ fun TrendsScreen(
     // Swiping or stepping to another period keeps the reader's place; only the tab bar resets it.
     val scrollMemory = rememberPagedScrollMemory()
     val topBarScroll = rememberTopBarScroll()
+    val heading = rememberPagerHeading()
     val tapPeriod = periodTap { viewModel.state.value.range }
     val tapCurrent = { tapPeriod(viewModel::showToday) }
     ReselectEffect(reselectSignal, viewModel, tapCurrent, scrollMemory, topBarScroll)
@@ -133,13 +136,13 @@ fun TrendsScreen(
                     // Both, so the arrows stay where they are when the length changes.
                     kinds = listOf(PeriodKind.Week, PeriodKind.Month),
                     isCurrent = state.isCurrent,
-                    canGoBack = state.canGoBack,
-                    canGoForward = state.canGoForward,
+                    canGoBack = heading.canGoBack(state.maxPage, state.canGoBack),
+                    canGoForward = heading.canGoForward(state.canGoForward),
                     labels = barLabels(state),
                     actions = BarPeriodActions(
                         onOpenPicker = { showPicker = true },
-                        onPrevious = viewModel::previous,
-                        onNext = viewModel::next,
+                        onPrevious = heading.arrow(viewModel::showPage, viewModel::previous),
+                        onNext = heading.arrow(viewModel::showPage, viewModel::next),
                         onGoToCurrent = viewModel::showToday,
                     ),
                 ),
@@ -155,7 +158,15 @@ fun TrendsScreen(
                 modifier = Modifier.fillMaxSize(),
                 topBarScroll = topBarScroll,
             ) {
-                TrendsPager(state, viewModel, scrollMemory, actions, onOpenMetric, onOpenActivities)
+                TrendsPager(
+                    state,
+                    viewModel,
+                    heading,
+                    scrollMemory,
+                    actions,
+                    onOpenMetric,
+                    onOpenActivities,
+                )
                 SaltboardRefreshBar(
                     visible = refreshing && !userPull && state.content.data != null,
                     modifier = Modifier.align(Alignment.TopCenter),
@@ -204,6 +215,7 @@ private fun ReselectEffect(
 private fun TrendsPager(
     state: TrendsUiState,
     viewModel: TrendsViewModel,
+    heading: PagerHeading,
     scrollMemory: PagedScrollMemory,
     actions: TrendsPageActions,
     onOpenMetric: (DetailMetric, LocalDate, DetailRange) -> Unit,
@@ -217,6 +229,7 @@ private fun TrendsPager(
             if (viewModel.state.value.period == state.period) viewModel.showPage(page)
         },
         modifier = Modifier.fillMaxSize(),
+        heading = heading,
         series = state.period,
     ) { index ->
         // Every page, the previews included, opens at the reader's place. The place belongs to the

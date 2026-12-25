@@ -10,7 +10,6 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
 import io.github.saltboard.core.units.ClockFormat
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.model.ColorStyle
@@ -21,7 +20,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
-private val Context.appPrefsDataStore: DataStore<Preferences> by preferencesDataStore(
+private val Context.appPrefsDataStore: DataStore<Preferences> by appDataStore(
     name = "saltboard_prefs",
 )
 

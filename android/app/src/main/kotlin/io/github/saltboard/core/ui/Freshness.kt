@@ -112,7 +112,7 @@ private fun momentText(moment: LocalDateTime, sameDay: Boolean): String {
     return if (sameDay) {
         Format.timeOfDay(moment.toLocalTime(), is24Hour)
     } else {
-        Format.dayMonthTime(moment, is24Hour)
+        Bidi.inSentence(Format.dayMonthTime(moment, is24Hour))
     }
 }
 

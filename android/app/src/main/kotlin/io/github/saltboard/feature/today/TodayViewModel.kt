@@ -237,7 +237,14 @@ class TodayViewModel(
         load(refresh = false)
     }
 
-    fun previousDay() = showDate(_state.value.date.minusDays(1))
+    fun previousDay() {
+        val shown = _state.value
+        if (shown.canGoBack) showDate(shown.date.minusDays(1))
+    }
+
+    /** Pager page -> day (0 = the state's today). */
+    fun showPage(page: Int) = showDate(_state.value.today.minusDays(page.toLong()))
+
     fun nextDay() = showDate(_state.value.date.plusDays(1))
     fun goToToday() = showDate(clock.today())
 

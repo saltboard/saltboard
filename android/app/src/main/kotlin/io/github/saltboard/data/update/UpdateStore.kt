@@ -11,7 +11,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
+import io.github.saltboard.data.prefs.appDataStore
 import java.io.IOException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -50,7 +50,7 @@ interface UpdateStore {
     suspend fun setMode(mode: UpdateCheckMode)
 }
 
-private val Context.updatesDataStore: DataStore<Preferences> by preferencesDataStore(
+private val Context.updatesDataStore: DataStore<Preferences> by appDataStore(
     name = "saltboard_updates",
 )
 

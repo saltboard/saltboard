@@ -14,6 +14,7 @@ import io.github.saltboard.data.model.FitnessAge
 import io.github.saltboard.data.model.WeightEntry
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.temporal.ChronoUnit
 
 /** Intraday chart of the selected day ("Day" card). Hours are local hours since the day's midnight. */
 sealed interface DayChart {
@@ -125,6 +126,9 @@ data class MetricDetailUiState(
 
     /** The oldest day the screen goes back to (3 years, as Today). */
     val oldest: LocalDate get() = today.minusYears(HISTORY_YEARS.toLong())
+
+    /** The pager's page of [oldest]; today is page 0. */
+    val maxPage: Int get() = ChronoUnit.DAYS.between(oldest, today).toInt()
 
     /**
      * The page of [day] in the day pager: this state on the shown day; on another day the same

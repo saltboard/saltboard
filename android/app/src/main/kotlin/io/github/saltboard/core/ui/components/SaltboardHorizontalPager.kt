@@ -58,6 +58,7 @@ import kotlin.math.sign
  * @param page the page the screen's state names, if it has one. When it changes (an arrow, a
  *   picker), the pager springs there, also out of a swipe that still settles; only pages that a
  *   finger holds stay with it.
+ * @param heading learns where a swipe is heading.
  */
 @Composable
 fun SaltboardHorizontalPager(
@@ -66,10 +67,11 @@ fun SaltboardHorizontalPager(
     reverseLayout: Boolean = false,
     key: ((page: Int) -> Any)? = null,
     page: Int? = null,
+    heading: PagerHeading = rememberPagerHeading(),
     pageContent: @Composable PagerScope.(page: Int) -> Unit,
 ) {
     val motion = rememberPagerMotion()
-    val fling = remember(state, motion) { pagerFlingBehavior(state, motion) }
+    val fling = remember(state, motion, heading) { pagerFlingBehavior(state, motion, heading) }
     val haptics = rememberScrollHaptics(state.interactionSource)
     val edge = rememberEdgeSpring(state.interactionSource)
     LaunchedEffect(state, haptics) {
@@ -104,7 +106,8 @@ fun SaltboardHorizontalPager(
  * The period pager of a screen that steps through days, weeks or months (Today and the pushed Day,
  * Trends, the metric details): a [SaltboardHorizontalPager] with page 0, the current period,
  * at the end and older periods towards the start (`reverseLayout`; RTL mirrors it). The screen's
- * state owns the shown period: a swipe reports the page it settles on through [onSettle], and when
+ * state owns the shown period: a swipe reports the page it settles on through [onSettle], also when
+ * it brings back pages that were springing to another [page], and when
  * [page] changes (arrows, picker, `⟲`, a "Show day" action) the pager springs there on the swipe's
  * spring ([springToPage]) unless a finger holds the pages. One host for every period screen, so the
  * settle, the edge spring, the haptics and the TalkBack rules are the same everywhere.
@@ -112,6 +115,7 @@ fun SaltboardHorizontalPager(
  * @param page the page of the period the screen shows.
  * @param pageCount the current period and the older ones the screen can go back to.
  * @param onSettle called with the page a swipe settled on (also once with [page] at the start).
+ * @param heading where a swipe is heading before it settles, for the screen's arrows.
  * @param series what the pages are, for a screen that can change it (weeks or months). With a new
  *   series the pager stands on its [page] at once, without a movement, and the composition of the
  *   shown page stays: its scroll place, and the button TalkBack is on.
@@ -122,6 +126,7 @@ fun SaltboardPeriodPager(
     pageCount: Int,
     onSettle: (page: Int) -> Unit,
     modifier: Modifier = Modifier,
+    heading: PagerHeading = rememberPagerHeading(),
     series: Any = Unit,
     pageContent: @Composable PagerScope.(page: Int) -> Unit,
 ) {
@@ -135,8 +140,16 @@ fun SaltboardPeriodPager(
         }
     }
     val settled by rememberUpdatedState(onSettle)
-    LaunchedEffect(state) {
-        snapshotFlow { state.settledPage }.collect { settled(it) }
+    val shown by rememberUpdatedState(page)
+    LaunchedEffect(state, heading) {
+        var reported: Int? = null
+        // The settled page stays the same when a finger drags springing pages back to it, so the
+        // end of every swipe counts, too: the screen must name the page that rests.
+        snapshotFlow { state.settledPage to heading.rests }.collect { (rested, _) ->
+            if (rested == reported && rested == shown) return@collect
+            reported = rested
+            settled(rested)
+        }
     }
     SaltboardHorizontalPager(
         state = state,
@@ -144,6 +157,7 @@ fun SaltboardPeriodPager(
         reverseLayout = true,
         key = keys.key,
         page = page,
+        heading = heading,
         pageContent = pageContent,
     )
 }
@@ -237,25 +251,30 @@ suspend fun PagerState.springToPage(page: Int, motion: PagerMotion) {
  * page, so an underdamped spring would arrive and stop hard (checked by
  * `SaltboardHorizontalPagerTest`); this one picks the target page as foundation does
  * ([PagerSettle.targetPage]) and settles there on [PagerMotion.spec] with the release velocity,
- * through [softOvershoot].
+ * through [softOvershoot]. [heading] learns the page.
  */
-internal fun pagerFlingBehavior(state: PagerState, motion: PagerMotion): TargetedFlingBehavior =
-    object : TargetedFlingBehavior {
-        override suspend fun ScrollScope.performFling(
-            initialVelocity: Float,
-            onRemainingDistanceUpdated: (Float) -> Unit,
-        ): Float {
-            val position = state.currentPage + state.currentPageOffsetFraction
-            val page = PagerSettle.targetPage(
-                position,
-                initialVelocity,
-                motion.flingThresholdPx,
-                state.pageCount,
-            )
+internal fun pagerFlingBehavior(
+    state: PagerState,
+    motion: PagerMotion,
+    heading: PagerHeading = PagerHeading(),
+): TargetedFlingBehavior = object : TargetedFlingBehavior {
+    override suspend fun ScrollScope.performFling(
+        initialVelocity: Float,
+        onRemainingDistanceUpdated: (Float) -> Unit,
+    ): Float {
+        val position = state.currentPage + state.currentPageOffsetFraction
+        val page = PagerSettle.targetPage(
+            position,
+            initialVelocity,
+            motion.flingThresholdPx,
+            state.pageCount,
+        )
+        heading.settling(page) {
             settle(state, page, initialVelocity, motion, onRemainingDistanceUpdated)
-            return 0f
         }
+        return 0f
     }
+}
 
 /**
  * Scrolls [state] to [page] on [motion]'s spring from [velocity] (px/s), drawing the overshoot past

@@ -8,12 +8,11 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
 import io.github.saltboard.data.auth.LocalDataWiper
 import io.github.saltboard.data.auth.SessionFence
 import kotlinx.coroutines.flow.first
 
-private val Context.shareOptionsDataStore: DataStore<Preferences> by preferencesDataStore(
+private val Context.shareOptionsDataStore: DataStore<Preferences> by appDataStore(
     name = "share_options",
 )
 

@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
@@ -331,8 +332,11 @@ private val MonthMetric.unitRes: Int
 @Composable
 private fun monthNumber(metric: MonthMetric, value: Double): String = when (metric) {
     MonthMetric.Steps, MonthMetric.Intensity -> Format.integer(value)
+
     MonthMetric.Floors -> Format.decimal(value)
-    MonthMetric.Running -> Format.longDistanceMeasure(value, LocalUnitSystem.current).text
+
+    MonthMetric.Running ->
+        Bidi.inSentence(Format.longDistanceMeasure(value, LocalUnitSystem.current).text)
 }
 
 /** "9,803 steps a day" for TalkBack; the distance with its unit as a word. */

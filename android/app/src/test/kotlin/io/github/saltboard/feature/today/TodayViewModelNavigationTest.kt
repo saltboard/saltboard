@@ -89,6 +89,37 @@ class TodayViewModelNavigationTest {
         assertEquals(today, vm.state.value.date)
     }
 
+    /** ‹ on the oldest day of the pager stays there, however it is reached. */
+    @Test
+    fun theArrowsEndAtTheOldestDay() = runTest(dispatcher) {
+        val vm = viewModel(FakeGarminRepository())
+        vm.showPage(MAX_DAYS_BACK - 1)
+        assertTrue(vm.state.value.canGoBack)
+        vm.previousDay()
+        val oldest = today.minusDays(MAX_DAYS_BACK.toLong())
+        assertEquals(oldest, vm.state.value.date)
+        assertEquals(oldest, vm.state.value.oldest)
+        assertFalse(vm.state.value.canGoBack)
+        vm.previousDay()
+        assertEquals(oldest, vm.state.value.date)
+    }
+
+    /** An arrow after a swipe takes the swiped-to day over and leaves it: nothing is asked for it. */
+    @Test
+    fun aDayTakenOverAndLeftAtOnceCostsNoRequests() = runTest(dispatcher) {
+        val repo = FakeGarminRepository()
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        repo.network.clear()
+        vm.showPage(1)
+        vm.previousDay()
+        advanceUntilIdle()
+        assertEquals(today.minusDays(2), vm.state.value.date)
+        val passed = repo.network.filter { "${today.minusDays(1)}" in it }
+        assertEquals("the day passed over", emptyList<String>(), passed)
+        assertTrue("the day it leads to", repo.network.any { "${today.minusDays(2)}" in it })
+    }
+
     @Test
     fun aFutureDayOpensToday() = runTest(dispatcher) {
         val vm = viewModel(FakeGarminRepository(), initial = today.plusDays(3))

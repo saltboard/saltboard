@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import java.time.LocalDate
@@ -32,11 +33,13 @@ import java.time.LocalDate
  * [today]'s), never the shown day. [long] spells the month out for TalkBack ("14 January").
  */
 @Composable
-fun lastWeighInText(weighIn: LocalDate, today: LocalDate, long: Boolean = false): String =
-    stringResource(
+fun lastWeighInText(weighIn: LocalDate, today: LocalDate, long: Boolean = false): String {
+    val day = Format.shortDate(weighIn, today, long = long)
+    return stringResource(
         R.string.composition_last_weigh_in,
-        Format.shortDate(weighIn, today, long = long),
+        if (long) day else Bidi.inSentence(day),
     )
+}
 
 /**
  * [text] (a [lastWeighInText]) in [style] and `onSurfaceVariant`. An [outOfDate] weigh-in

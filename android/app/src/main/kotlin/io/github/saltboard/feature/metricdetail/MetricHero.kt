@@ -32,6 +32,7 @@ import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.stats.Change
 import io.github.saltboard.core.stats.Direction
+import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.art.MetricIcon
@@ -256,11 +257,11 @@ internal fun usualLine(state: MetricDetailUiState, value: Double): UsualLine? {
     val baseline = MetricDetailMath.baseline(state.history.primary, state.date)
     val change = MetricDetailMath.changeVsUsual(metric, value, baseline)
     if (change != null && baseline != null) {
-        val text = changeVsUsualText(change, baseline.mean) { formatValue(metric, it) }
-        val spoken = if (metric == DetailMetric.Sleep) {
-            changeVsUsualText(change, baseline.mean) { spokenDuration(it * 3600) }
-        } else {
-            text
+        val text = changeVsUsualText(change, baseline.mean, place = { Bidi.inSentence(it) }) {
+            formatValue(metric, it)
+        }
+        val spoken = changeVsUsualText(change, baseline.mean, place = { it }) {
+            if (metric == DetailMetric.Sleep) spokenDuration(it * 3600) else formatValue(metric, it)
         }
         return UsualLine(text, spoken, change)
     }
@@ -355,15 +356,16 @@ private fun qualifierText(state: MetricDetailUiState, value: Double?): String? =
 
 /**
  * "+8 · higher than your usual (50)", or only the words when it is the same as usual; [write]
- * writes a value of the metric.
+ * writes a value of the metric, and [place] fits a written one into the sentence.
  */
 @Composable
 private fun changeVsUsualText(
     change: Change,
     usual: Double,
+    place: (String) -> String,
     write: @Composable (Double) -> String,
 ): String {
-    val usualText = write(usual)
+    val usualText = place(write(usual))
     val word = when (change.direction) {
         Direction.Up -> stringResource(R.string.metric_above_usual, usualText)
         Direction.Down -> stringResource(R.string.metric_below_usual, usualText)
@@ -377,5 +379,5 @@ private fun changeVsUsualText(
     } else {
         signed(change.delta, write(abs(change.delta)))
     }
-    return if (change.direction == Direction.Same) word else "$number · $word"
+    return if (change.direction == Direction.Same) word else "${place(number)} · $word"
 }

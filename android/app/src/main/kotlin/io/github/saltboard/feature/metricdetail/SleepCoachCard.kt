@@ -44,6 +44,7 @@ import io.github.saltboard.core.metric.SleepAlignmentStatus
 import io.github.saltboard.core.metric.SleepCoach
 import io.github.saltboard.core.metric.SleepNeedNote
 import io.github.saltboard.core.metric.SleepTiming
+import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.SaltboardShape
@@ -76,14 +77,12 @@ internal fun SleepCoachCard(coach: SleepCoach, date: LocalDate) {
     val needText = Format.duration(coach.needMinutes * 60)
     val baselineLine = baselineText(
         coach,
-        duration = { Format.duration(it * 60) },
-        signed = { Format.signedMinutes(it) },
+        duration = { Bidi.inSentence(Format.duration(it * 60)) },
+        signed = { Bidi.inSentence(Format.signedMinutes(it)) },
     )
-    val bedtimeLine = coach.bedtime?.let {
-        stringResource(
-            R.string.sleep_coach_bedtime,
-            Format.timeWindow(it.start, it.end, is24Hour),
-        )
+    val bedtime = coach.bedtime?.let { Format.timeWindow(it.start, it.end, is24Hour) }
+    val bedtimeLine = bedtime?.let {
+        stringResource(R.string.sleep_coach_bedtime, Bidi.inSentence(it))
     }
     val timingLine = coach.timing?.let { stringResource(it.status.textRes()) }
     val nightLabel = when (coach.night) {
@@ -103,7 +102,7 @@ internal fun SleepCoachCard(coach: SleepCoach, date: LocalDate) {
         nightLabel,
         "$needLabel ${spokenDuration(coach.needMinutes * 60.0)}",
         spokenBaseline,
-        bedtimeLine,
+        bedtime?.let { stringResource(R.string.sleep_coach_bedtime, it) },
         reasons.joinToString(". ").takeIf { it.isNotEmpty() },
         timingLine,
     ).joinToString(". ")
@@ -279,7 +278,7 @@ private fun SleepCoachInfoSheet(timing: SleepTiming?, is24Hour: Boolean, onDismi
                     Text(
                         stringResource(
                             R.string.sleep_coach_info_window,
-                            Format.timeWindow(it.start, it.end, is24Hour),
+                            Bidi.inSentence(Format.timeWindow(it.start, it.end, is24Hour)),
                         ),
                         style = body.tabularNumbers(),
                     )
