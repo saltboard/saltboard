@@ -183,7 +183,7 @@ class TrendsCardsTextRenderTest {
     @Test
     @Config(qualifiers = "ja-rJP-w411dp-h3000dp-mdpi")
     fun theDayOfTheCaloriesTileIsReadAsJapaneseSaysIt() {
-        show(TrendsCard.Effort, summary())
+        show(TrendsCard.OnFoot, summary())
         assertSpoken("一日あたり 600")
         assertSpoken("/日", times = 0)
     }

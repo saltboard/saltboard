@@ -63,7 +63,7 @@ class CjkResourcesTest {
     @Test
     fun koreanRangesAndDates() {
         assertEquals("12월 1일~7일", range(dec1, dec7, DateSkeleton.DAY_MONTH, "ko-KR"))
-        assertEquals("11월 30일~12월 6일", range(nov30, dec6, DateSkeleton.DAY_MONTH, "ko-KR"))
+        assertEquals("11월 30일 ~ 12월 6일", range(nov30, dec6, DateSkeleton.DAY_MONTH, "ko-KR"))
         val ko = Locale.KOREA
         assertEquals("12월 6일", Format.date(dec6, DateSkeleton.DAY_MONTH, ko))
         assertEquals("2026년 12월 6일", Format.date(dec6, DateSkeleton.DAY_MONTH_YEAR, ko))
