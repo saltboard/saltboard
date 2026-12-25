@@ -4,6 +4,9 @@
 package io.github.saltboard.qa
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -14,6 +17,7 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.font.createFontFamilyResolver
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
@@ -152,15 +156,18 @@ class ArabicSentencesTest(region: String, private val page: Page) {
     }
 
     private fun showShareImage() {
+        val format = ShareFormat.Story
         val model = previewModel(
             SharePreviewRenderTest.PreviewCase(
                 sport = PreviewSport.Wakesurf,
-                format = ShareFormat.Story,
+                format = format,
                 mapMode = ShareMapMode.None,
                 style = ShareStyle.MatchTheme,
             ),
         )
-        compose.setContent { ShareCard(model) }
+        // One px per dp, as the image is drawn; the phone's window would cut its lines.
+        val size = Modifier.requiredSize(format.widthPx.dp, format.heightPx.dp)
+        compose.setContent { Box(size) { ShareCard(model) } }
         compose.settle(steps = 5)
     }
 

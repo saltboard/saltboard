@@ -201,6 +201,7 @@ class SaltboardPeriodPagerTest {
         setPager()
         compose.mainClock.autoAdvance = false
         tapArrow(page = 1)
+        compose.waitForIdle()
         repeat(CAUGHT_AFTER_FRAMES) { compose.mainClock.advanceTimeByFrame() }
         assertEquals("a page rests already", emptyList<Int>(), restingPages(PAGES))
         compose.onNodeWithTag(TAG).performTouchInput {
