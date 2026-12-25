@@ -78,7 +78,7 @@ week and month, swipe and pickers: `ux-period-navigation.md`; empty, loading and
 
 | Tile | Week | Month | Small bars |
 |---|---|---|---|
-| On foot | total distance, "today included so far", "7.1 km per day" | the same | average a day |
+| On foot | total distance, "today included so far", "7.1 km a day" | the same | average a day |
 | Active kcal | average a day, "Total 3,412, today included so far" | the same | average a day |
 | Intensity | "123 of 150", "active minutes" or "Goal met" | average a week, "Goal of 150 met" or "Goal 150" | sum |
 | Activity time | recorded time, number of recorded activities | the same | sum |

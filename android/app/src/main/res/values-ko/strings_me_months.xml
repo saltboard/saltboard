@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Korean (ko). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="me_changes_title">지난 몇 달 동안</string>
+    <string name="me_changes_improving">좋아지고 있음</string>
+    <string name="me_changes_higher">평소보다 높음</string>
+    <string name="me_changes_lower">평소보다 낮음</string>
+    <string name="me_changes_steady">비슷하게 유지</string>
+    <plurals name="me_changes_days">
+        <item quantity="other">최근 %1$s일 %2$s, 이전 %3$s</item>
+    </plurals>
+    <plurals name="me_changes_nights">
+        <item quantity="other">최근 %1$s일 밤 %2$s, 이전 %3$s</item>
+    </plurals>
+    <string name="me_changes_weeks">최근 %1$s주 주당 %2$s, 이전 %3$s</string>
+    <string name="me_reference_title">참고 기준보다 낮음</string>
+    <string name="me_reference_intensity_title">주당 강도 운동 시간, 최근 %1$s주</string>
+    <string name="me_reference_intensity">성인 참고 기준: %1$s분 이상(WHO)</string>
+    <string name="me_reference_sleep_title">수면, 최근 %1$s일 밤</string>
+    <string name="me_reference_sleep">성인 참고 기준: %1$s시간 이상(AASM 및 SRS)</string>
+    <string name="me_months_title">내 기록 월별 비교</string>
+    <string name="me_months_floors">오른 층수</string>
+    <string name="me_months_dots">점 하나가 한 달이에요. 채워진 점은 더 낮았던 달이에요.</string>
+    <string name="me_months_unit_steps">걸음(하루)</string>
+    <string name="me_months_unit_floors">층(하루)</string>
+    <string name="me_months_unit_distance">%1$s(한 달)</string>
+    <string name="me_months_unit_intensity">분(일주일)</string>
+    <string name="me_months_previous">이전 달</string>
+    <string name="me_months_next">다음 달</string>
+    <plurals name="me_months_steps_highest">
+        <item quantity="other">%1$s: 이전 %2$s개월의 어느 달보다 걸음 수가 많아요</item>
+    </plurals>
+    <plurals name="me_months_steps_lowest">
+        <item quantity="other">%1$s: 이전 %2$s개월의 어느 달보다 걸음 수가 적어요</item>
+    </plurals>
+    <plurals name="me_months_steps_higher">
+        <item quantity="other">%1$s: 이전 %3$s개월 중 %2$s개월보다 걸음 수가 많아요</item>
+    </plurals>
+    <plurals name="me_months_steps_lower">
+        <item quantity="other">%1$s: 이전 %3$s개월 중 %2$s개월보다 걸음 수가 적어요</item>
+    </plurals>
+    <plurals name="me_months_floors_highest">
+        <item quantity="other">%1$s: 이전 %2$s개월의 어느 달보다 오른 층수가 많아요</item>
+    </plurals>
+    <plurals name="me_months_floors_lowest">
+        <item quantity="other">%1$s: 이전 %2$s개월의 어느 달보다 오른 층수가 적어요</item>
+    </plurals>
+    <plurals name="me_months_floors_higher">
+        <item quantity="other">%1$s: 이전 %3$s개월 중 %2$s개월보다 오른 층수가 많아요</item>
+    </plurals>
+    <plurals name="me_months_floors_lower">
+        <item quantity="other">%1$s: 이전 %3$s개월 중 %2$s개월보다 오른 층수가 적어요</item>
+    </plurals>
+    <plurals name="me_months_running_highest">
+        <item quantity="other">%1$s: 이전 %2$s개월의 어느 달보다 러닝 거리가 길어요</item>
+    </plurals>
+    <plurals name="me_months_running_lowest">
+        <item quantity="other">%1$s: 이전 %2$s개월의 어느 달보다 러닝 거리가 짧아요</item>
+    </plurals>
+    <plurals name="me_months_running_higher">
+        <item quantity="other">%1$s: 이전 %3$s개월 중 %2$s개월보다 러닝 거리가 길어요</item>
+    </plurals>
+    <plurals name="me_months_running_lower">
+        <item quantity="other">%1$s: 이전 %3$s개월 중 %2$s개월보다 러닝 거리가 짧아요</item>
+    </plurals>
+    <plurals name="me_months_intensity_highest">
+        <item quantity="other">%1$s: 이전 %2$s개월의 어느 달보다 강도 운동 시간이 길어요</item>
+    </plurals>
+    <plurals name="me_months_intensity_lowest">
+        <item quantity="other">%1$s: 이전 %2$s개월의 어느 달보다 강도 운동 시간이 짧아요</item>
+    </plurals>
+    <plurals name="me_months_intensity_higher">
+        <item quantity="other">%1$s: 이전 %3$s개월 중 %2$s개월보다 강도 운동 시간이 길어요</item>
+    </plurals>
+    <plurals name="me_months_intensity_lower">
+        <item quantity="other">%1$s: 이전 %3$s개월 중 %2$s개월보다 강도 운동 시간이 짧아요</item>
+    </plurals>
+    <plurals name="me_months_equal">
+        <item quantity="other">%1$s: 이전 %2$s개월과 모두 같아요</item>
+    </plurals>
+</resources>

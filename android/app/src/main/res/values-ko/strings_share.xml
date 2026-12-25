@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Korean (ko). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="share_action">공유</string>
+    <string name="share_title">활동 공유</string>
+    <string name="share_close">닫기</string>
+    <string name="share_failed_to_load">이 활동을 불러오지 못했어요.</string>
+    <string name="share_format_story">스토리 %1$s</string>
+    <string name="share_format_post">게시물 %1$s</string>
+    <string name="share_style">스타일</string>
+    <string name="share_style_sunset">노을</string>
+    <string name="share_style_night">밤</string>
+    <string name="share_style_lagoon">라군</string>
+    <string name="share_style_match">테마에 맞춤</string>
+    <string name="share_map">지도</string>
+    <string name="share_map_map">지도</string>
+    <string name="share_map_route">경로만</string>
+    <string name="share_map_none">없음</string>
+    <string name="share_map_offline">지도를 불러오지 못해(오프라인일 수 있음) 경로만 표시돼요.</string>
+    <string name="share_hide_ends">시작과 끝 숨기기</string>
+    <string name="share_hide_ends_hint">시작과 끝 지점 주변 %1$s m 구간을 잘라내요</string>
+    <string name="share_show_place">장소 이름 표시</string>
+    <string name="share_show_place_hint">날짜 아래에 “%1$s” 표시</string>
+    <string name="share_privacy_note">이미지는 이 휴대전화에서 만들어지고, 직접 보내거나 저장하는 곳으로만 가요. 날짜는 표시되지만 시작 시각은 표시되지 않고 숨은 위치 데이터도 없어요. 하지만 경로를 보면 어디에 있었는지 알 수 있고, 장소 이름과 활동 이름도 켜면 마찬가지예요. 미리보기에서 지표를 탭하면 바꿀 수 있어요.</string>
+    <string name="share_save">이미지 저장</string>
+    <string name="share_share">공유…</string>
+    <string name="share_saved">사진에 저장했어요</string>
+    <string name="share_failed">이미지를 만들지 못했어요</string>
+    <string name="share_chooser_title">활동 이미지 공유</string>
+    <string name="share_metric_waves">파도</string>
+    <string name="share_metric_longest_wave">가장 긴 파도</string>
+    <string name="share_metric_riding_time">파도 탄 시간</string>
+    <plurals name="share_unit_waves">
+        <item quantity="other">개의 파도</item>
+    </plurals>
+    <string name="share_sweat_line">땀 %1$s</string>
+</resources>

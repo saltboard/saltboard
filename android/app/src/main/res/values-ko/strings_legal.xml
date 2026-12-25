@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Korean (ko). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="source_garmin">데이터 출처: Garmin</string>
+    <string name="source_garmin_device">데이터 출처: Garmin %1$s</string>
+    <string name="source_garmin_connect">Garmin Connect를 통해 받은 데이터</string>
+    <string name="login_unofficial">Garmin Connect 앱과 함께 쓰는 비공식 앱이에요. 워치 동기화는 계속 Garmin Connect에서 해요. Garmin과 제휴하지 않았고 Garmin의 보증을 받지 않았어요.</string>
+    <string name="login_ai_note">AI로 만들었어요. AI는 실수할 수 있어요.</string>
+    <string name="settings_section_legal">데이터 및 개인정보 보호</string>
+    <string name="settings_unofficial_title">비공식 앱</string>
+    <string name="settings_unofficial_text">Saltboard는 Garmin Connect와 함께 쓰는 독립적인 비공식 앱이에요. Garmin과 제휴하지 않았고 Garmin의 보증이나 후원을 받지 않았어요.</string>
+    <string name="settings_source_title">데이터 출처</string>
+    <string name="settings_source_text">내 키로 접속하는 Garmin의 공식 Personal API예요. Saltboard는 데이터를 보여 주기만 해요. 워치를 동기화하고 기기, 설정, 목표를 관리하려면 Garmin Connect 앱을 계속 사용하세요.</string>
+    <string name="settings_privacy_title">개인정보 보호</string>
+    <string name="settings_privacy_text">내 키와 데이터는 이 휴대전화에만 있어요. Saltboard 서버도, 사용 분석도, 광고도 없어요. 내 데이터를 공유하거나 판매하거나 AI 모델 학습에 사용하지 않아요. 지도는 OpenFreeMap에서 불러오며, OpenFreeMap은 내가 보는 지도 영역과 IP 주소를 볼 수 있어요. 앱은 하루에 한 번 업데이트가 필수인지 GitHub에 확인하고, GitHub는 내 IP 주소, 시각, 앱 버전을 볼 수 있어요. Garmin 프로필 사진을 켜면 Garmin이 지정한 서버(현재 Amazon 서버)에서 사진을 불러오며, 이 서버는 내 IP 주소와 사진의 주소를 볼 수 있어요. 활동 장소에 어울리는 장면 그림은 이 휴대전화에서 정해지고, 위치는 어디에도 전송되지 않아요.</string>
+    <string name="settings_privacy_policy">개인정보처리방침 전문</string>
+    <string name="settings_privacy_policy_hint">자세한 내용과 마지막 변경 날짜를 볼 수 있어요. GitHub가 열려요.</string>
+    <string name="settings_trademarks_title">상표</string>
+    <string name="settings_trademarks_text">Garmin, Garmin Connect, Body Battery 및 기타 Garmin 표시는 Garmin Ltd. 또는 그 자회사의 상표예요. Saltboard는 데이터의 출처를 알리기 위해서만 이 표시를 사용해요.</string>
+    <string name="settings_open_connect">Garmin Connect 열기</string>
+    <string name="settings_licenses">오픈소스 라이선스</string>
+    <string name="settings_licenses_hint">Saltboard에서 사용하는 라이브러리, 글꼴, 지도 데이터, 데이터 표</string>
+    <string name="act_open_in_connect">Garmin Connect에서 열기</string>
+    <string name="licenses_title">오픈소스 라이선스</string>
+    <string name="licenses_intro">Saltboard는 다음 타사 구성요소로 만들어졌어요. 탭하면 라이선스를 볼 수 있어요.</string>
+    <string name="licenses_map_data">지도 데이터 및 지도 스타일</string>
+    <string name="licenses_data_tables">내장 데이터</string>
+    <string name="licenses_libraries">라이브러리 및 글꼴</string>
+    <string name="licenses_open_website">웹사이트 열기</string>
+</resources>

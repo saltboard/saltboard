@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Korean (ko). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="units_title">단위</string>
+    <string name="units_metric">미터법</string>
+    <string name="units_imperial">야드파운드법</string>
+    <string name="units_metric_hint">km, kg, ml, °C</string>
+    <string name="units_imperial_hint">mi, lb, fl oz, °F</string>
+    <string name="settings_units_item">측정 단위계</string>
+    <string name="settings_units_hint">거리, 페이스, 속도, 체중, 부피, 온도, 고도</string>
+    <string name="login_units_label">단위</string>
+    <string name="clock_format_system">시스템</string>
+    <string name="clock_format_12h">%1$s시간제</string>
+    <string name="clock_format_24h">%1$s시간제</string>
+    <string name="settings_clock_format_item">시간 형식</string>
+    <string name="settings_clock_format_hint">취침, 기상, 시작 시각에 적용돼요. ‘시스템’은 휴대전화 설정을 따라요.</string>
+    <string name="login_clock_format_label">시간</string>
+    <string name="clock_format_option_a11y">%1$s, 예: %2$s</string>
+    <string name="unit_symbol_km">km</string>
+    <string name="unit_symbol_mi">mi</string>
+    <string name="unit_symbol_m">m</string>
+    <string name="unit_symbol_ft">ft</string>
+    <string name="unit_symbol_yd">yd</string>
+    <string name="unit_symbol_kmh">km/h</string>
+    <string name="unit_symbol_mph">mph</string>
+    <string name="unit_symbol_per_km">/km</string>
+    <string name="unit_symbol_per_mi">/mi</string>
+    <string name="unit_symbol_per_meters">/%1$s m</string>
+    <string name="unit_symbol_per_yards">/%1$s yd</string>
+    <string name="unit_symbol_kg">kg</string>
+    <string name="unit_symbol_lb">lb</string>
+    <string name="unit_symbol_ml">ml</string>
+    <string name="unit_symbol_floz">fl oz</string>
+    <string name="unit_symbol_celsius">°C</string>
+    <string name="unit_symbol_fahrenheit">°F</string>
+    <string name="format_thousands">%1$sk</string>
+    <string name="unit_spoken_km_fraction">%1$s킬로미터</string>
+    <string name="unit_spoken_mi_fraction">%1$s마일</string>
+    <string name="unit_spoken_m_fraction">%1$s미터</string>
+    <string name="unit_spoken_ft_fraction">%1$s피트</string>
+    <string name="unit_spoken_yd_fraction">%1$s야드</string>
+    <string name="unit_spoken_kmh_fraction">시속 %1$s킬로미터</string>
+    <string name="unit_spoken_mph_fraction">시속 %1$s마일</string>
+    <string name="unit_spoken_kg_fraction">%1$s킬로그램</string>
+    <string name="unit_spoken_lb_fraction">%1$s파운드</string>
+    <string name="unit_spoken_ml_fraction">%1$s밀리리터</string>
+    <string name="unit_spoken_floz_fraction">%1$s액량 온스</string>
+    <string name="unit_spoken_celsius_fraction">섭씨 %1$s도</string>
+    <string name="unit_spoken_fahrenheit_fraction">화씨 %1$s도</string>
+    <plurals name="unit_spoken_km">
+        <item quantity="other">%1$s킬로미터</item>
+    </plurals>
+    <plurals name="unit_spoken_mi">
+        <item quantity="other">%1$s마일</item>
+    </plurals>
+    <plurals name="unit_spoken_m">
+        <item quantity="other">%1$s미터</item>
+    </plurals>
+    <plurals name="unit_spoken_ft">
+        <item quantity="other">%1$s피트</item>
+    </plurals>
+    <plurals name="unit_spoken_yd">
+        <item quantity="other">%1$s야드</item>
+    </plurals>
+    <plurals name="unit_spoken_kmh">
+        <item quantity="other">시속 %1$s킬로미터</item>
+    </plurals>
+    <plurals name="unit_spoken_mph">
+        <item quantity="other">시속 %1$s마일</item>
+    </plurals>
+    <string name="unit_spoken_per_km">킬로미터당 %1$s</string>
+    <string name="unit_spoken_per_mi">마일당 %1$s</string>
+    <string name="unit_spoken_per_meters">%2$s미터당 %1$s</string>
+    <string name="unit_spoken_per_yards">%2$s야드당 %1$s</string>
+    <plurals name="unit_spoken_kg">
+        <item quantity="other">%1$s킬로그램</item>
+    </plurals>
+    <plurals name="unit_spoken_lb">
+        <item quantity="other">%1$s파운드</item>
+    </plurals>
+    <plurals name="unit_spoken_ml">
+        <item quantity="other">%1$s밀리리터</item>
+    </plurals>
+    <plurals name="unit_spoken_floz">
+        <item quantity="other">%1$s액량 온스</item>
+    </plurals>
+    <plurals name="unit_spoken_celsius">
+        <item quantity="other">섭씨 %1$s도</item>
+    </plurals>
+    <plurals name="unit_spoken_fahrenheit">
+        <item quantity="other">화씨 %1$s도</item>
+    </plurals>
+    <string name="act_splits_per_mi">마일마다</string>
+    <string name="act_col_mi">mi</string>
+    <string name="act_col_pace_mi">페이스 /mi</string>
+    <string name="act_col_mph">mph</string>
+    <plurals name="unit_spoken_bpm">
+        <item quantity="other">분당 %1$s회</item>
+    </plurals>
+    <plurals name="unit_spoken_watts">
+        <item quantity="other">%1$s와트</item>
+    </plurals>
+    <plurals name="unit_spoken_steps_per_minute">
+        <item quantity="other">분당 %1$s걸음</item>
+    </plurals>
+    <plurals name="unit_spoken_rpm">
+        <item quantity="other">분당 %1$s회전</item>
+    </plurals>
+    <plurals name="unit_spoken_strokes_per_minute">
+        <item quantity="other">분당 스트로크 %1$s회</item>
+    </plurals>
+    <plurals name="unit_spoken_hours">
+        <item quantity="other">%d시간</item>
+    </plurals>
+    <plurals name="unit_spoken_minutes">
+        <item quantity="other">%d분</item>
+    </plurals>
+    <plurals name="unit_spoken_seconds">
+        <item quantity="other">%d초</item>
+    </plurals>
+    <string name="unit_spoken_duration_join">%1$s %2$s</string>
+    <string name="unit_spoken_no_time">영 분</string>
+    <string name="unit_spoken_under_a_minute">일 분 미만</string>
+    <plurals name="unit_spoken_ms">
+        <item quantity="other">%1$s밀리초</item>
+    </plurals>
+    <plurals name="unit_spoken_percent">
+        <item quantity="other">%1$s퍼센트</item>
+    </plurals>
+    <plurals name="unit_spoken_kcal">
+        <item quantity="other">%1$s킬로칼로리</item>
+    </plurals>
+    <plurals name="unit_spoken_vo2max">
+        <item quantity="other">분당 킬로그램당 %1$s밀리리터</item>
+    </plurals>
+    <string name="unit_spoken_vo2max_fraction">분당 킬로그램당 %1$s밀리리터</string>
+    <plurals name="unit_spoken_years">
+        <item quantity="other">%1$s세</item>
+    </plurals>
+</resources>

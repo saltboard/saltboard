@@ -43,12 +43,12 @@ object AppLocale {
      */
     val SHIPPED: List<String> = listOf(
         "en", "pl", "ar", "ru", "de", "es", "fr", "zh-Hans", "zh-Hant", "ja", "pt-BR", "pt-PT",
-        "in", "it", "nl",
+        "in", "it", "nl", "ko",
     )
 
     /**
      * The languages [current] treats as translated. Tests widen it to check how a language's own
-     * formats would look once it ships (Finnish separators, the Korean AM/PM marker).
+     * formats would look once it ships (Finnish separators).
      */
     @Volatile
     internal var shipped: Set<String> = SHIPPED.toSet()
@@ -94,7 +94,7 @@ object AppLocale {
      * phone has none or its region would show the other variant (`pt-PT` on `en-US` → `pt-PT`,
      * since `pt-US` reads Brazilian; `pt-BR` on `en-US` → `pt-US`). An unshipped or stale
      * choice means Automatic: the first of [system] that a shipped tag matches, else English with
-     * the first entry's region and extensions (script dropped: `ko-Kore-KR` → `en-KR`).
+     * the first entry's region and extensions (script dropped: `uz-Latn-UZ` → `en-UZ`).
      */
     fun resolve(
         system: List<Locale>,
@@ -135,7 +135,7 @@ object AppLocale {
 
     /**
      * The shipped tag Automatic shows for the phone's language list [system]: the first entry's
-     * match, else English (`[ko-KR]` → `en`, `[de-AT, en]` → `de`, `[zh-TW]` → `zh-Hant`). Names
+     * match, else English (`[da-DK]` → `en`, `[de-AT, en]` → `de`, `[zh-TW]` → `zh-Hant`). Names
      * the Automatic row of the language picker.
      */
     fun automaticTag(system: List<Locale>): String =

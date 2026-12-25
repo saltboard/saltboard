@@ -3,6 +3,7 @@
 
 package io.github.saltboard.core.ui.components
 
+import android.os.Build
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -328,7 +329,8 @@ internal object ChoiceLabelFit {
 
     /**
      * Whether a label's [layout] takes at most [maxLines] lines broken only where [locale]'s line
-     * breaking allows (between words; between characters in Chinese and Japanese).
+     * breaking allows (between words; between characters in Chinese and Japanese, and in Korean
+     * before Android 15, [KEEPS_KOREAN_WORDS]).
      */
     fun fits(layout: TextLayoutResult, maxLines: Int, locale: Locale): Boolean {
         if (layout.lineCount > maxLines) return false
@@ -340,15 +342,36 @@ internal object ChoiceLabelFit {
      * Whether every line of [text] that starts at one of [lineStarts] starts at a line break
      * opportunity of [locale] (after a space or a hyphen; anywhere between CJK characters), so no
      * word is split without a hyphen. After a space it always does, also where a direction mark
-     * starts the next word, which the iterator takes as part of the space.
+     * starts the next word, which the iterator takes as part of the space. With [koreanWords] a
+     * Korean word stays whole too, which the iterator would end at any syllable.
      */
-    fun breaksBetweenWords(text: String, lineStarts: List<Int>, locale: Locale): Boolean {
+    fun breaksBetweenWords(
+        text: String,
+        lineStarts: List<Int>,
+        locale: Locale,
+        koreanWords: Boolean = KEEPS_KOREAN_WORDS,
+    ): Boolean {
         if (lineStarts.isEmpty()) return true
         val breaks = BreakIterator.getLineInstance(locale).apply { setText(text) }
         return lineStarts.all {
-            it <= 0 || it >= text.length || text[it - 1].isWhitespace() || breaks.isBoundary(it)
+            it <= 0 || it >= text.length || text[it - 1].isWhitespace() ||
+                (breaks.isBoundary(it) && !(koreanWords && splitsHangul(text, it)))
         }
     }
+
+    /**
+     * Whether a line of [text] that starts at [index] splits a Korean word: between two letters or
+     * digits, one of them Hangul ("평소보 / 다", "Garmin / 에서").
+     */
+    private fun splitsHangul(text: String, index: Int): Boolean {
+        val before = text.getOrNull(index - 1) ?: return false
+        val after = text.getOrNull(index) ?: return false
+        return before.isLetterOrDigit() && after.isLetterOrDigit() &&
+            (isHangul(before) || isHangul(after))
+    }
+
+    private fun isHangul(char: Char): Boolean =
+        Character.UnicodeScript.of(char.code) == Character.UnicodeScript.HANGUL
 
     /**
      * The scroll position (px) that shows a button starting [start] px from the row's start and
@@ -361,6 +384,12 @@ internal object ChoiceLabelFit {
         else -> null
     }
 }
+
+/**
+ * Whether the platform can end the lines of Korean only between words (`WordBreak.Phrase` of the
+ * type scale). Where it cannot, no smaller text would help, so its breaks are taken as they come.
+ */
+private val KEEPS_KOREAN_WORDS = Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM
 
 /** Side padding of a button that shares the row: every dp goes to its label. */
 private val SHARED_PADDING_H = SaltboardSpacing.xxs

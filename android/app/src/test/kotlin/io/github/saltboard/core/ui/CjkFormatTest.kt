@@ -17,7 +17,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Chinese and Japanese on the JVM (docs/ux-i18n.md 2.3, 3.1, 3.3): which script a Chinese locale
+ * Chinese, Japanese and Korean on the JVM (docs/ux-i18n.md 2.3, 3.1, 3.3): which script a Chinese locale
  * is shown in, the range fallback, and the CJK type scale. ICU's own range output is checked on
  * Robolectric's real ICU by `CjkResourcesTest`.
  */
@@ -130,6 +130,17 @@ class CjkFormatTest {
         assertEquals("zh-Hant-TW", tw.titleMedium.localeList?.first()?.toLanguageTag())
         assertEquals("zh-Hant-TW", tw.displayMediumEmphasized.localeList?.first()?.toLanguageTag())
         assertEquals(LineBreak.WordBreak.Default, tw.titleLarge.lineBreak.wordBreak)
+    }
+
+    /** Korean has spaces, so all of its text, long texts too, ends its lines only between words. */
+    @Test
+    fun koreanTextKeepsItsWordsWhole() {
+        assertTrue(usesSystemFont(l("ko-KR")))
+        val ko = typographyFor(l("ko-KR"))
+        assertEquals("ko-KR", ko.bodyLarge.localeList?.first()?.toLanguageTag())
+        listOf(ko.titleLarge, ko.bodyMedium, ko.bodyLargeEmphasized, ko.labelSmall).forEach {
+            assertEquals(LineBreak.WordBreak.Phrase, it.lineBreak.wordBreak)
+        }
     }
 
     @Test

@@ -28,6 +28,18 @@ class ChoiceLabelFitTest {
         assertFalse(ChoiceLabelFit.breaksBetweenWords("Masse grasse", listOf(4), Locale.FRENCH))
     }
 
+    /** Korean has spaces between its words; a line may end only there, where the platform can. */
+    @Test
+    fun aKoreanWordStaysWhole() {
+        fun whole(text: String, start: Int, koreanWords: Boolean = true) =
+            ChoiceLabelFit.breaksBetweenWords(text, listOf(start), Locale.KOREAN, koreanWords)
+        assertTrue(whole("평소보다 높음", 5))
+        assertFalse(whole("평소보다 높음", 3))
+        assertFalse("a number and its counter", whole("최근 28일", 5))
+        assertFalse("a name and its particle", whole("Garmin에서", 6))
+        assertTrue("where words cannot be kept", whole("평소보다 높음", 3, koreanWords = false))
+    }
+
     @Test
     fun aBreakAfterAHyphenIsAllowed() {
         assertTrue(ChoiceLabelFit.breaksBetweenWords("Nacht-Ladung", listOf(6), Locale.GERMAN))

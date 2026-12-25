@@ -33,7 +33,7 @@ class LanguageNamesTest {
 
     @Test
     fun anUnknownTagIsNamedInEnglish() {
-        assertEquals(R.string.language_name_en, LanguageNames.nameRes("ko"))
+        assertEquals(R.string.language_name_en, LanguageNames.nameRes("da"))
         assertEquals(R.string.language_name_ja, LanguageNames.nameRes("ja"))
     }
 
@@ -41,6 +41,6 @@ class LanguageNamesTest {
         val LATIN = listOf("in", "de", "en", "es", "fr", "it", "nl", "pl", "pt-BR", "pt-PT")
         val CYRILLIC = listOf("ru")
         val ARABIC = listOf("ar")
-        val CJK = listOf("ja", "zh-Hans", "zh-Hant")
+        val CJK = listOf("ja", "ko", "zh-Hans", "zh-Hant")
     }
 }

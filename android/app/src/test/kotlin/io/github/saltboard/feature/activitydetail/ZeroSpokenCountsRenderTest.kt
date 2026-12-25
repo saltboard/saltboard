@@ -137,6 +137,18 @@ class ZeroSpokenCountsRenderTest {
     }
 
     @Test
+    @Config(qualifiers = "ko")
+    fun koreanSaysAnEmptyZoneInWords() {
+        assertSpoken(
+            "영 분",
+            "일 분 미만",
+            "10분",
+            "0미터",
+            "섭씨 0도",
+        )
+    }
+
+    @Test
     @Config(qualifiers = "in")
     fun indonesianSaysAnEmptyZoneInWords() {
         assertSpoken(

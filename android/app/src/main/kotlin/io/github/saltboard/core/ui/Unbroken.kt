@@ -6,7 +6,7 @@ package io.github.saltboard.core.ui
 /**
  * [value], a formatted number with its unit, with its parts held together in a sentence: on one
  * line and in their order ([Bidi.inSentence]). No-break spaces do that where words are parted by
- * spaces; Chinese and Japanese lines may end between any two characters ("1時 / 間11分"), so there
+ * spaces; Chinese, Japanese and Korean lines may end between any two characters ("1時 / 間11分"), so there
  * a joiner without a width stands between all of them. One stands after a slash, too,
  * where a line may end in any language ("km/ / h"). For the eye only: TalkBack reads the plain value.
  */
@@ -32,14 +32,15 @@ fun unbrokenUnit(label: String): String {
     return label.substring(0, unit) + before + held
 }
 
-/** Whether a line may end before and after [char], as in Chinese and Japanese. */
+/** Whether a line may end before and after [char], as in Chinese, Japanese and Korean. */
 private fun endsLinesAnywhere(char: Char): Boolean =
-    Character.UnicodeScript.of(char.code) in SCRIPTS_WITHOUT_SPACES
+    Character.UnicodeScript.of(char.code) in SCRIPTS_THAT_END_LINES
 
-private val SCRIPTS_WITHOUT_SPACES = setOf(
+private val SCRIPTS_THAT_END_LINES = setOf(
     Character.UnicodeScript.HAN,
     Character.UnicodeScript.HIRAGANA,
     Character.UnicodeScript.KATAKANA,
+    Character.UnicodeScript.HANGUL,
 )
 
 private const val NO_BREAK_SPACE = '\u00A0'

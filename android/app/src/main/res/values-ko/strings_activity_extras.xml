@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Korean (ko). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="settings_surf_art">일러스트</string>
+    <string name="settings_surf_art_hint">스포츠 장면과 재미있는 비교</string>
+    <string name="act_sweat_loss">땀 손실량</string>
+    <string name="act_sweat_garmin_estimate">Garmin 추정값</string>
+    <string name="act_sweat_info_text">땀 손실량은 이 활동 중에 잃은 수분을 Garmin이 추정한 값이에요. Garmin은 계산 방법을 공개하지 않으므로 대략적인 참고로만 봐 주세요. 수분 섭취 권장량이 아니에요.</string>
+    <plurals name="cmp_palms">
+        <item quantity="other">≈ 야자수 %1$s그루</item>
+    </plurals>
+    <plurals name="cmp_pool_lengths">
+        <item quantity="other">≈ 수영장 길이 %1$s배</item>
+    </plurals>
+    <string name="cmp_palm_info">참고: 키 큰 코코넛 야자수의 높이는 %1$s 정도예요.</string>
+    <string name="cmp_pool_info">참고: 올림픽 규격 수영장의 길이 = %1$s.</string>
+    <string name="act_stat_info_action">자세히 보기</string>
+    <string name="act_laps_title">랩</string>
+    <string name="act_splits_title">스플릿</string>
+    <string name="act_intervals_title">인터벌</string>
+    <string name="act_splits_per_km">킬로미터마다</string>
+    <string name="act_intervals_repeat">%1$d × %2$s</string>
+    <string name="act_laps_auto">자동 랩 간격 %1$s</string>
+    <string name="act_laps_button">랩 버튼</string>
+    <string name="act_splits_computed">GPS로 계산(기록된 랩 없음)</string>
+    <string name="act_laps_workout">워치의 운동 단계</string>
+    <string name="act_laps_pool">수영장 %1$s</string>
+    <string name="act_laps_faster">빠름</string>
+    <string name="act_laps_slower">느림</string>
+    <string name="act_laps_elevation_note">음영 = 고도 프로필</string>
+    <string name="act_laps_grey_note">회색 = 준비 운동, 회복, 정리 운동</string>
+    <string name="act_laps_rest_note">회색 = 휴식</string>
+    <string name="act_laps_fastest">가장 빠름</string>
+    <string name="act_col_lap">랩</string>
+    <string name="act_col_km">km</string>
+    <string name="act_col_interval">인터벌</string>
+    <string name="act_col_step">단계</string>
+    <string name="act_col_pace_km">페이스 /km</string>
+    <string name="act_col_pace_per_meters">페이스 /%1$s m</string>
+    <string name="act_col_pace_per_yards">페이스 /%1$s yd</string>
+    <string name="act_col_split_per_meters">스플릿 /%1$s m</string>
+    <string name="act_col_pace">페이스</string>
+    <string name="act_col_vs_avg">평균 대비</string>
+    <string name="act_col_avg_hr">평균 심박</string>
+    <string name="act_col_dist">거리</string>
+    <string name="act_col_time">시간</string>
+    <string name="act_col_kmh">km/h</string>
+    <string name="act_col_avg_w">평균 W</string>
+    <string name="act_col_elev">고도 ↑ / ↓</string>
+    <string name="act_col_swolf">SWOLF</string>
+    <string name="act_lap_rest">휴식 %1$s</string>
+    <string name="act_lap_length">편도 %1$d</string>
+    <string name="act_step_warmup">준비 운동</string>
+    <string name="act_step_cooldown">정리 운동</string>
+    <string name="act_step_recovery">회복</string>
+    <string name="act_step_rest">휴식</string>
+    <string name="act_step_work">운동</string>
+    <string name="act_step_numbered">%1$d · %2$s</string>
+    <string name="act_laps_show_all">모두 보기(%1$d)</string>
+    <string name="act_laps_show_lengths">편도별 기록 표시: %1$s</string>
+    <string name="act_laps_hide_lengths">편도별 기록 숨기기: %1$s</string>
+    <string name="act_lap_faster_by">평균보다 %1$s 빠름</string>
+    <string name="act_lap_slower_by">평균보다 %1$s 느림</string>
+    <string name="act_lap_same_as_avg">평균과 같음</string>
+    <string name="act_lap_hr_spoken">심박수 %1$s</string>
+    <string name="act_lap_power_spoken">평균 파워 %1$s</string>
+    <string name="act_lap_climb_spoken">상승 %1$s, 하강 %2$s</string>
+    <string name="act_lap_show_whole">활동 전체 보기</string>
+    <string name="act_laps_chart_description">%1$s: 평균 %2$s 기준 비교.</string>
+    <string name="act_laps_chart_fastest">가장 빠름: %1$s, %2$s, %3$s.</string>
+    <string name="act_laps_chart_slowest">가장 느림: %1$s, %2$s.</string>
+    <string name="act_stat_lap_calories">칼로리 · 랩 합계</string>
+    <string name="act_lap_number">랩 %1$d</string>
+    <string name="act_split_number">스플릿 %1$d</string>
+    <string name="act_interval_number">인터벌 %1$d</string>
+    <string name="act_lap_no_gps">이 랩에는 GPS 기록이 없어요</string>
+    <string name="act_split_no_gps">이 스플릿에는 GPS 기록이 없어요</string>
+    <string name="act_interval_no_gps">이 인터벌에는 GPS 기록이 없어요</string>
+    <string name="act_map_of_lap">랩 %1$d 지도</string>
+    <string name="act_map_of_split">스플릿 %1$d 지도</string>
+    <string name="act_map_of_interval">인터벌 %1$d 지도</string>
+    <string name="act_map_no_route_wave">파도 %1$d: 지도에 경로 없음</string>
+    <string name="act_map_no_route_run">활강 %1$d: 지도에 경로 없음</string>
+    <string name="act_map_no_route_lap">랩 %1$d: 지도에 경로 없음</string>
+    <string name="act_map_no_route_split">스플릿 %1$d: 지도에 경로 없음</string>
+    <string name="act_map_no_route_interval">인터벌 %1$d: 지도에 경로 없음</string>
+    <string name="act_map_of_whole_session">세션 전체 지도</string>
+    <string name="act_map_of_whole_run">러닝 전체 지도</string>
+    <string name="act_map_of_whole_walk">걷기 전체 지도</string>
+    <string name="act_map_of_whole_hike">하이킹 전체 지도</string>
+    <string name="act_map_of_whole_ride">라이딩 전체 지도</string>
+    <string name="act_map_of_whole_swim">수영 전체 지도</string>
+    <string name="act_map_of_whole_activity">활동 전체 지도</string>
+    <string name="act_whole_session">세션</string>
+    <string name="act_whole_run">러닝 전체</string>
+    <string name="act_whole_walk">걷기 전체</string>
+    <string name="act_whole_hike">하이킹 전체</string>
+    <string name="act_whole_ride">라이딩 전체</string>
+    <string name="act_whole_swim">수영 전체</string>
+    <string name="act_whole_activity">활동 전체</string>
+    <plurals name="act_count_waves">
+        <item quantity="other">파도 %1$d개</item>
+    </plurals>
+    <plurals name="act_count_runs">
+        <item quantity="other">활강 %1$d회</item>
+    </plurals>
+    <plurals name="act_count_laps">
+        <item quantity="other">랩 %1$d개</item>
+    </plurals>
+    <plurals name="act_count_splits">
+        <item quantity="other">스플릿 %1$d개</item>
+    </plurals>
+    <plurals name="act_count_intervals">
+        <item quantity="other">인터벌 %1$d개</item>
+    </plurals>
+    <string name="act_scope_entry_of">%2$d개 중 %1$s</string>
+    <string name="act_scope_stats_entry">선택한 구간의 통계만 표시돼요</string>
+    <string name="act_scope_announce_whole">%1$s, %2$s. 전체 통계가 표시돼요.</string>
+    <string name="act_fit_title_waves">파도를 불러오지 못했어요</string>
+    <string name="act_fit_title_laps">랩을 불러오지 못했어요</string>
+    <string name="act_fit_title_details">일부 세부정보를 불러오지 못했어요</string>
+    <string name="act_fit_offline">오프라인 상태예요. 파도, 활강, 랩, 워치 모델은 Saltboard가 Garmin에서 한 번 다운로드하는 활동 파일에서 가져와요. 다시 연결되면 재시도해요.</string>
+    <string name="act_fit_rate_limited">지금은 Garmin 서버가 바빠서 파도, 활강, 랩, 워치 모델이 담긴 활동 파일을 다운로드하지 못했어요. 잠시 후 다시 시도하세요.</string>
+    <string name="act_fit_failed">파도, 활강, 랩, 워치 모델이 담긴 활동 파일을 Garmin에서 다운로드하지 못했어요.</string>
+    <string name="act_fit_no_file">Garmin에 이 활동의 워치 파일이 없어서 파도, 활강, 랩, 워치 모델이 표시되지 않아요.</string>
+    <string name="act_fit_unreadable">Saltboard가 이 활동의 워치 파일을 읽지 못해서 파도, 활강, 랩, 워치 모델이 표시되지 않아요.</string>
+    <string name="act_loading_map">지도 불러오는 중</string>
+    <string name="act_loading_heart_rate_chart">심박수 차트 불러오는 중</string>
+    <string name="act_loading_speed_chart">속도 차트 불러오는 중</string>
+    <string name="act_details_title">지도와 차트를 불러오지 못했어요</string>
+    <string name="act_details_offline">오프라인 상태예요. 다시 연결되면 지도와 차트를 불러와요.</string>
+    <string name="act_details_failed">Garmin에서 지도와 차트를 보내지 않았어요. 잠시 후 다시 시도하세요.</string>
+    <string name="act_details_title_charts">차트를 불러오지 못했어요</string>
+    <string name="act_details_offline_charts">오프라인 상태예요. 다시 연결되면 차트를 불러와요.</string>
+    <string name="act_details_failed_charts">Garmin에서 차트를 보내지 않았어요. 잠시 후 다시 시도하세요.</string>
+    <string name="act_details_title_map">지도를 불러오지 못했어요</string>
+    <string name="act_details_offline_map">오프라인 상태예요. 다시 연결되면 지도를 불러와요.</string>
+    <string name="act_details_failed_map">Garmin에서 지도를 보내지 않았어요. 잠시 후 다시 시도하세요.</string>
+</resources>

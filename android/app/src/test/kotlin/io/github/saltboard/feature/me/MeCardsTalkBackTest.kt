@@ -269,6 +269,15 @@ class MeCardsTalkBackTest {
         assertEquals(listOf(DetailMetric.Steps to DetailRange.D30), opened)
     }
 
+    /** The average is a phrase of the language, not the number with the "/日" behind it. */
+    @Test
+    @Config(qualifiers = "ja-rJP-w411dp-h2400dp-mdpi")
+    fun theStepsOfTheFirstWeeksAreReadAsJapaneseSaysIt() {
+        val card = show { StepsHeroCard(MeSamples.average(6_421.0), open) }.single()
+        val spoken = card.talkBackText()
+        assertTrue(spoken, spoken.startsWith("歩数、一日あたり 6,421、"))
+    }
+
     @Test
     fun theWeightIsReadWithItsDay() {
         val weight = WeightModel(78.3, 18.2, LocalDate.of(2026, 11, 30), outOfDate = false)
