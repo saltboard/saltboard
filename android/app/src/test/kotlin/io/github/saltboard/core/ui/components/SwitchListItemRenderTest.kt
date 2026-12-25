@@ -71,7 +71,10 @@ class SwitchListItemRenderTest(private val language: String) {
         compose.onAllNodes(matcher, useUnmergedTree = true).fetchSemanticsNodes()
             .sortedBy { it.positionInRoot.y }
 
-    /** The switch stands beside the text while there is room, and the title keeps its line. */
+    /**
+     * The switch stands beside the text while there is room, and the title keeps its line. Either way
+     * the row is one stop for TalkBack, high enough to tap.
+     */
     @Test
     fun theSwitchLeavesTheSideOnlyForLargeText() {
         val sizes = listOf(WindowSize(360, 1f), WindowSize(360, 2f))
@@ -81,6 +84,9 @@ class SwitchListItemRenderTest(private val language: String) {
         val (beside, below) = sizes.map { size ->
             val row = nodes(SWITCH and size.holds()).single()
             val hint = nodes(HAS_LAYOUT and size.holds()).last()
+            val stop = compose.onAllNodes(SWITCH and size.holds()).fetchSemanticsNodes().single()
+            assertEquals("read with the switch", 2, stop.config[SemanticsProperties.Text].size)
+            assertTrue("$size: ${stop.size}", stop.size.height >= TOUCH_TARGET_DP)
             // What is left of the row beside the hint, and under it.
             (row.size.width - hint.size.width) to
                 (row.positionInRoot.y + row.size.height - hint.positionInRoot.y - hint.size.height)
@@ -95,6 +101,7 @@ class SwitchListItemRenderTest(private val language: String) {
         private val SIZES = WindowSize.PHONES.filter { it.widthDp >= 360 }
         private const val SWITCH_WIDTH_DP = 52
         private const val SWITCH_HEIGHT_DP = 32
+        private const val TOUCH_TARGET_DP = 48
 
         /** Title and hint of each setting that is a switch. */
         private val SETTINGS = listOf(

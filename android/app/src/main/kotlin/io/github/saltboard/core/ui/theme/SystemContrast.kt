@@ -50,8 +50,11 @@ internal fun rememberHighContrastText(): Boolean {
                 on = context.accessibilityFlag(HIGH_CONTRAST_TEXT)
             }
         }
-        val setting = Settings.Secure.getUriFor(HIGH_CONTRAST_TEXT)
-        context.contentResolver.registerContentObserver(setting, false, observer)
+        // Both tables that accessibilityFlag reads.
+        listOf(
+            Settings.Secure.getUriFor(HIGH_CONTRAST_TEXT),
+            Settings.System.getUriFor(HIGH_CONTRAST_TEXT),
+        ).forEach { context.contentResolver.registerContentObserver(it, false, observer) }
         onDispose { context.contentResolver.unregisterContentObserver(observer) }
     }
     return on

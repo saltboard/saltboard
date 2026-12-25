@@ -59,6 +59,9 @@ class TodayInsightsTest {
     fun sleepRules() {
         assertTrue(InsightRule.R3 in rules(input(sleep = 5 * 3600 + 59 * 60)))
         assertFalse(InsightRule.R3 in rules(input(sleep = 6 * 3600)))
+        // 5:59:40 is shown as "6h 00m", 5:59:20 as "5h 59m".
+        assertFalse(InsightRule.R3 in rules(input(sleep = 6 * 3600 - 20)))
+        assertTrue(InsightRule.R3 in rules(input(sleep = 6 * 3600 - 40)))
         assertFalse(InsightRule.R3 in rules(input(sleep = null)))
         val short = 6 * 3600 + 30 * 60
         assertTrue(InsightRule.R4 in rules(input(sleep7 = listOf(short, short, short, 8 * 3600))))

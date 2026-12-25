@@ -124,6 +124,17 @@ class MoreContrastTest {
         assertPlain()
     }
 
+    /** Some makers keep the setting in the other table of the system. */
+    @Test
+    fun highContrastTextInTheSystemTableIsFollowed() {
+        show()
+        val resolver = compose.activity.contentResolver
+        Settings.System.putInt(resolver, HIGH_CONTRAST_TEXT, 1)
+        resolver.notifyChange(Settings.System.getUriFor(HIGH_CONTRAST_TEXT), null)
+        settle()
+        assertStrong()
+    }
+
     /** Android 12 and 13 have no contrast setting, only the high contrast text. */
     @Test
     @Config(sdk = [33])

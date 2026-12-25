@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.today
 
 import io.github.saltboard.core.metric.ActivityGroup
+import io.github.saltboard.core.metric.MetricChange
 import io.github.saltboard.core.metric.ShortNights
 import java.time.LocalDateTime
 import java.time.Month
@@ -100,10 +101,10 @@ object TodayInsights {
             add(Insight(InsightRule.R2))
         }
 
-        // R3: under 6 h last night.
+        // R3: under 6 h last night, in the whole minutes the card shows.
         val sleep = input.sleepSecondsLastNight
         if (sleep != null && sleep > 0 &&
-            sleep < SHORT_SLEEP_HOURS * 3600
+            MetricChange.wholeMinutes(sleep.toDouble()) < SHORT_SLEEP_HOURS * 3600
         ) {
             add(Insight(InsightRule.R3))
         }

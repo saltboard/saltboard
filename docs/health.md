@@ -69,7 +69,8 @@ Notes:
   reads the times and the variation as words: "Usually 23:20 to 07:05, varies by about 40 minutes". When the
   variation rounds to 0 min, the line shows only the times ("Usually 23:20–07:05").
 - Nights of 7 h or more: Trends counts the nights **under** 7 h in the Sleep card ("8 of 25 nights under
-  7 h"); a night of exactly 7 h is not short.
+  7 h"); a night of exactly 7 h is not short. This count, R3 and R4 take a night in the whole minutes it is shown
+  in: 6:59:40 is "7h 00m" and not short (`ShortNights.isShort`).
 - Hot-season note (resting HR and sleep detail, 7D and 30D): "Hot months often raise resting heart rate." and
   "Hot months can shorten sleep.", no colour, under the comparison. It shows when
   the shares of May–Sep days (the R8 months) in the shown days and in the days they are compared with differ by
