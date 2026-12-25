@@ -333,6 +333,16 @@ jobs:
       - name: Allowlist script (tests)
         run: tools/test-check-allowlist.sh
 
+      # CONTRIBUTING.md "README and its translations".
+      - name: README translations
+        run: tools/check-readmes.py
+
+      - name: README translations check (tests)
+        run: tools/test-check-readmes.py
+
+      - name: README screenshots script (tests)
+        run: python3 docs/screenshots/test_update.py
+
       - name: Next-version script (tests)
         run: tools/test-next-version.sh
 

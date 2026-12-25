@@ -6,12 +6,12 @@ package io.github.saltboard.qa
 import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.data.prefs.AppPreferences
 import io.github.saltboard.data.prefs.ShareOptionsStore
+import io.github.saltboard.feature.share.PreviewCase
 import io.github.saltboard.feature.share.PreviewSport
 import io.github.saltboard.feature.share.ShareFormat
 import io.github.saltboard.feature.share.ShareMapMode
 import io.github.saltboard.feature.share.ShareOptions
 import io.github.saltboard.feature.share.ShareOptionsPolicy
-import io.github.saltboard.feature.share.SharePreviewRenderTest
 import io.github.saltboard.feature.share.ShareStyle
 import kotlinx.coroutines.flow.first
 
@@ -56,10 +56,7 @@ data class QaShare(
      * The preview case the image is drawn from, with the app settings that change it. No watch
      * model: screenshots show what a public build shows (ADR 0003).
      */
-    suspend fun previewCase(
-        preferences: AppPreferences,
-        dark: Boolean,
-    ): SharePreviewRenderTest.PreviewCase = SharePreviewRenderTest.PreviewCase(
+    suspend fun previewCase(preferences: AppPreferences, dark: Boolean): PreviewCase = PreviewCase(
         sport = checkNotNull(sport),
         format = format,
         mapMode = background,

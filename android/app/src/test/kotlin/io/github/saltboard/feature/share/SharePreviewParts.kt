@@ -40,8 +40,8 @@ private val SESSIONS = listOf(
     PreviewSession(41, 0, 4, 1_265.0, 5.81, 466.0),
 )
 
-/** The first [SharePreviewRenderTest.PreviewCase.parts] sessions of the case's sport, joined. */
-internal fun joinedContent(case: SharePreviewRenderTest.PreviewCase): ShareContent {
+/** The first [PreviewCase.parts] sessions of the case's sport, joined. */
+internal fun joinedContent(case: PreviewCase): ShareContent {
     var start = LocalDateTime.of(2026, 12, 5, 7, 30)
     val sessions = SESSIONS.take(case.parts).mapIndexed { i, session ->
         val activity = previewActivity(case.sport, session, start)

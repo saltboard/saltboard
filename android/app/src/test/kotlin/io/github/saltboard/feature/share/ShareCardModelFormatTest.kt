@@ -20,7 +20,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [31], application = android.app.Application::class)
 class ShareCardModelFormatTest {
     private val story = previewModel(
-        SharePreviewRenderTest.PreviewCase(
+        PreviewCase(
             PreviewSport.entries.first(),
             ShareFormat.Story,
             mapMode = ShareMapMode.Map,

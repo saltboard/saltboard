@@ -889,7 +889,7 @@ of clarity. Palette: the app palette (section 7): deep blue → aqua water, whit
   The scene is placed by its subject group (`sportSubject`: figure and gear, plus the palms or local side props and
   the walk and run scenes' sun, unioned over every local setting): whole in the free band next to the text panel and the
   pill, centred across the image, scaled down only when it would not fit (`shareScenePlacement`,
-  `docs/ux-activity-extras.md` §3.2; real-render previews in `design/share-previews/`). The card clips to its
+  `docs/ux-activity-extras.md` §3.2). The card clips to its
   bounds, so the Share preview shows exactly what the exported PNG holds.
   Below the scene the image repeats the scene's bottom row (`SportArtBackdrop`), so no shape touches that row unless
   it spans the whole width (a road, path or trail stays above it); otherwise it would continue below the scene as a

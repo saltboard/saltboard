@@ -55,9 +55,9 @@ import org.robolectric.annotation.GraphicsMode
  * same chart forced left to right, and checks that the time axis mirrors (docs/ux-i18n.md 2.2, 6):
  * each chart gets one strong red mark at the *start* of its time axis, which must sit in the left
  * half in LTR and in the right half in RTL. Also renders directional icons and an isolated
- * duration for a visual check. Run on request only, like the share previews
- * (`gradle :app:testDebugUnitTest --tests '*RtlPreviewRenderTest*' -PsharePreviews`, the
- * "RTL previews" workflow); the PNGs land in `app/build/share-previews/rtl/`.
+ * duration for a visual check. Run on request only
+ * (`gradle :app:testDebugUnitTest --tests '*RtlPreviewRenderTest*' -PrtlPreviews`, the
+ * "RTL previews" workflow); the PNGs land in `app/build/rtl-previews/`.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -72,8 +72,8 @@ class RtlPreviewRenderTest {
 
     @Test
     fun chartsMirrorTheirTimeAxisInRtl() {
-        val out = System.getProperty("sharePreviews.out")
-        assumeTrue("run with -PsharePreviews", out != null)
+        val out = System.getProperty("rtlPreviews.out")
+        assumeTrue("run with -PrtlPreviews", out != null)
         FormatSymbols.load(compose.activity.resources)
         compose.setContent {
             SaltboardTheme(darkTheme = false, dynamicColor = false) {
@@ -91,7 +91,7 @@ class RtlPreviewRenderTest {
         }
         compose.waitForIdle()
 
-        val dir = File(out!!, "rtl").apply { mkdirs() }
+        val dir = File(out!!).apply { mkdirs() }
         val sheet = compose.onNodeWithTag(ROOT).captureToImage().asAndroidBitmap()
         save(sheet, File(dir, "ar-XB-charts.png"))
 

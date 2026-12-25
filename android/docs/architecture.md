@@ -431,8 +431,8 @@ Planned structural changes are tracked as GitHub issues.
 - ViewModels take the `GarminRepository` interface and the other `data.repository` interfaces, so they can be
   tested with fakes (`testing/FakeGarminRepository`, `FakeActivityExtras`, `FakeShareExporter`, `FakeSession`)
   and a `FakeClock`.
-- A few Robolectric tests render Compose (compact navigation, CJK text) and, only on request, the share-image and
-  RTL previews (`-PsharePreviews`, `docs/code-quality-tooling.md`).
+- A few Robolectric tests render Compose (compact navigation, CJK text) and, only on request, the RTL
+  previews (`-PrtlPreviews`) and the QA screenshots (`-PqaScreenshots`; `docs/code-quality-tooling.md`).
 - No instrumented tests yet (no emulator in CI).
 
 ## 7. Build and release

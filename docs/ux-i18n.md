@@ -194,8 +194,8 @@ The share image is rendered on the phone in the app's language: title (the activ
 the date (§3.3 skeleton, upper-cased with the locale's rules: `Format.locale()`), metric labels and the
 attribution "Data from Garmin <model>". Rules: labels get the same two-line budget as on screen; the image's
 fixed pixel size means **auto-size down to 85 %, then ellipsize** (never clip); in RTL the text block aligns to
-the right and the route map does not mirror. Every new language gets a share preview run (the "Share
-previews" workflow) before it ships (§7).
+the right and the route map does not mirror. Every new language gets a render of the share image
+(`share-image` in the QA screenshots job) before it ships (§7).
 
 ### 2.8 Font size 200 %
 
@@ -370,9 +370,9 @@ needs. Only names keep their digit (`VO2max`, `SpO2`).
   left/right layout APIs, custom vector art not auto-mirrored, every chart file maps x through the layout
   direction, RTL strings that start with Latin or a placeholder carry the RLM, RTL unit symbols are distinct.
 - **`RtlPreviewRenderTest`** (Robolectric, on request: the "RTL previews" workflow): renders every chart in
-  `ar-XB` next to the same chart forced LTR, saves the sheet (`app/build/share-previews/rtl/`) and fails when a
+  `ar-XB` next to the same chart forced LTR, saves the sheet (`app/build/rtl-previews/`) and fails when a
   chart's time axis does not start at the start edge.
-- **Share previews** workflow for every new language (§7).
+- The **QA screenshots** job, `share-image` included, for every new language (§7).
 
 ## 7. Checklist for a new language
 
@@ -391,7 +391,7 @@ needs. Only names keep their digit (`VO2max`, `SpO2`).
 6. RTL only: charts mirror their x axis, mixed numeric runs are isolated, `ar-XB` pass on every screen.
 7. Run: unit tests, `en-XA` and the language itself at 100 % and 200 % font on Today, Trends (both lengths), metric
    detail, Activities (filters), activity detail (stats, laps, charts, zones), Share (all formats), Settings,
-   Login; share previews.
+   Login; the share image (`share-image` in the QA screenshots job); a translated README (`docs/readme/`, CONTRIBUTING.md "README and its translations").
 8. The pull request that adds the language lists it in its "Owner check" section; the owner checks the language
    on a phone.
 

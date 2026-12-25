@@ -492,7 +492,7 @@ private fun syntheticMap(widthPx: Int, heightPx: Int, dark: Boolean): Bitmap {
 }
 
 /** The synthetic activity of [case]'s sport, with the numbers of [PreviewSport]. */
-private fun singleContent(case: SharePreviewRenderTest.PreviewCase): ShareContent {
+private fun singleContent(case: PreviewCase): ShareContent {
     val sport = case.sport
     return ShareContent(
         name = sport.title,
@@ -511,7 +511,7 @@ private fun singleContent(case: SharePreviewRenderTest.PreviewCase): ShareConten
 }
 
 /** The [ShareCardModel] of a preview case, as the Share screen would build it. */
-fun previewModel(case: SharePreviewRenderTest.PreviewCase): ShareCardModel {
+fun previewModel(case: PreviewCase): ShareCardModel {
     val sport = case.sport
     val content = if (case.parts > 1) joinedContent(case) else singleContent(case)
     val points = content.tracks.flatten()

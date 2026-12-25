@@ -41,7 +41,7 @@ repository root.
 | [architecture.md](../android/docs/architecture.md) | Stack, packages, data flow, cache, prefetch and data loading |
 | [design.md](../android/docs/design.md) | Design system: Material 3 Expressive tokens, components, verified M3E APIs |
 | [translucent-bars.md](../android/docs/translucent-bars.md) | The experimental translucent bars look |
-| [code-quality-tooling.md](../android/docs/code-quality-tooling.md) | ktlint, Kover, share-image previews |
+| [code-quality-tooling.md](../android/docs/code-quality-tooling.md) | ktlint, Kover, rendering the app in tests |
 | [qa-screenshots.md](../android/docs/qa-screenshots.md) | The QA screenshots workflow: any screen with synthetic data, state and settings; its callable render and destinations |
 | [release-signing.md](../android/docs/release-signing.md) | Release key, secrets, rotation |
 
@@ -52,6 +52,8 @@ repository root.
 | [repo-structure.md](repo-structure.md) | Layout of the repository |
 | [public-repo-setup.md](public-repo-setup.md) | One-time setup of the public repository (maintainers) |
 | [../PRIVACY.md](../PRIVACY.md), [../SECURITY.md](../SECURITY.md) | Privacy and security model, vulnerability reports |
+| [readme/](readme) | The README's part for people who use the app, in every shipped language ([rule](../CONTRIBUTING.md#readme-and-its-translations)) |
+| [screenshots/](screenshots/README.md) | The README's screenshots and how to make them again |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | How to contribute, checks, versioning |
 | [../audits/](../audits/README.md) | Dated archive of AI audit reports (security, licences, legal, architecture) |
 

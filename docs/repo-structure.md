@@ -21,6 +21,8 @@ saltboard/
 ├── privacy/                        allowed network hosts, links, dependencies, permissions and manifest components, denied SDKs
 ├── docs/                           shared specs (platform-neutral): index in docs/README.md; product.md,
 │                                   health.md, ux-*.md, setup guides, this file
+│   ├── readme/                     the README in the app's other languages
+│   ├── screenshots/                the README's screenshots, their render sets and script
 │   └── adr/                        architecture decision records (NNNN-title.md)
 ├── fixtures/                       synthetic Personal API responses + FIT generator
 ├── design/                         icon sources, art generators

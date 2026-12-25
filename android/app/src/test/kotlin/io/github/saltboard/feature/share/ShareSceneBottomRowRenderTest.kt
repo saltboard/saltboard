@@ -133,7 +133,7 @@ class ShareSceneBottomRowRenderTest {
     /** The preview model of [case] with its scene setting and light or dark paints. */
     private fun model(case: Case): ShareCardModel {
         val base = previewModel(
-            SharePreviewRenderTest.PreviewCase(
+            PreviewCase(
                 case.sport,
                 case.format,
                 if (case.map) ShareMapMode.Map else ShareMapMode.None,

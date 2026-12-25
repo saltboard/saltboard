@@ -112,10 +112,16 @@ class QaWorkflowTest {
         assertEquals(listOf(sdk), config?.sdk?.toList())
     }
 
+    /** The images show the badge of the released app, not DEV; only this job, never a Gradle property, sets it. */
+    @Test
+    fun theRenderHasTheVersionOfTheReleasedApp() {
+        assertTrue(render.any { it.trim() == "VERSION_NAME=\"\$(cat ../version.txt)\"" })
+    }
+
     /** Images leave a run only as its artifact: no workflow that renders them can write (#184). */
     @Test
     fun theRenderWorkflowsCannotWriteToTheRepository() {
-        listOf("qa-screenshots.yml", "qa-render.yml", "share-previews.yml").forEach { name ->
+        listOf("qa-screenshots.yml", "qa-render.yml").forEach { name ->
             val lines = File("../../.github/workflows/$name").readLines()
             assertTrue(name, lines.contains("permissions:") && lines.contains("  contents: read"))
             val writes = lines.filter { WRITE.containsMatchIn(it.substringBefore('#')) }
