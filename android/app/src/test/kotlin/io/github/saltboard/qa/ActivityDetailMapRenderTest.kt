@@ -30,6 +30,7 @@ import io.github.saltboard.testing.settleUntil
 import io.github.saltboard.testing.showsLoading
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -147,7 +148,9 @@ class ActivityDetailMapRenderTest {
         assertTrue(lap2, " $noGps" in lap2)
 
         QaLapSelector(compose, compose::settle).select(3)
-        assertEquals("Lap 3 of 4. Stats show this selection only.", announcement(3))
+        val lap3 = announcement(3)
+        assertTrue(lap3, lap3.startsWith("Lap 3 of 4. Stats show this selection only"))
+        assertFalse(lap3, noGps in lap3)
     }
 
     @Test

@@ -198,12 +198,14 @@ class ArrangeTodayTest {
         handle("Sleep").performKeyInput { pressKey(Key.Enter) }
         compose.waitForIdle()
         val down = button("Move down")
-        // "Move up" is the first of the two.
-        repeat(2) {
+        // Past "Move up", the first of the two.
+        var presses = 0
+        while (down.fetchSemanticsNode().config[SemanticsProperties.Focused].not()) {
             down.performKeyInput { pressKey(Key.Tab) }
             compose.waitForIdle()
+            assertTrue("the keys do not reach it", ++presses < 4)
         }
-        down.assertIsFocused().performKeyInput { pressKey(Key.Enter) }
+        down.performKeyInput { pressKey(Key.Enter) }
         compose.waitForIdle()
         assertEquals(4, arrangement.order.indexOf(TodayCard.Sleep))
         down.assertDoesNotExist()

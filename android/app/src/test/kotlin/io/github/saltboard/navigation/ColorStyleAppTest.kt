@@ -133,14 +133,16 @@ class ColorStyleAppTest {
             app.readLook()
         }
         compose.settle(2)
-        val floating = pixels().toList().chunked(width)
-        val changed = standard.indices.filter { standard[it] != floating[it] }
-        val pageEnd = (minOf(tabs, tabTop()) - BAR_SHADOW).toInt()
-        assertTrue("the tab bar is as it was", changed.any { it >= pageEnd })
-        val between = changed.filter { it in TOP_BAR until pageEnd }
-        assertTrue("rows that changed between the bars: $between", between.isEmpty())
+        val atOnce = pixels().toList().chunked(width)
         compose.settle(STEPS)
-        assertEquals("not at once", floating, pixels().toList().chunked(width))
+        val floating = pixels().toList().chunked(width)
+        val pageEnd = (minOf(tabs, tabTop()) - BAR_SHADOW).toInt()
+        val (page, bars) = standard.indices.partition { it in TOP_BAR until pageEnd }
+        assertTrue("the tab bar is as it was", bars.any { standard[it] != floating[it] })
+        val late = bars.filter { atOnce[it] != floating[it] }
+        assertTrue("rows of the bars that changed later: $late", late.isEmpty())
+        val changed = page.filter { standard[it] != floating[it] }
+        assertTrue("rows that changed between the bars: $changed", changed.isEmpty())
 
         // In the gutter there is only the page: a line under the bar would stand out.
         val gutter = (TOP_BAR - 8..TOP_BAR + 8).map { Color(floating[it][4]) }

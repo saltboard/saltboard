@@ -161,7 +161,14 @@ class ActivitiesAppTest {
     }
 
     private fun waitForRows(what: String, hold: (List<String>) -> Boolean) {
-        compose.settleUntil(STEPS, what) { rows().let { it.isNotEmpty() && hold(it) } }
+        var seen = emptyList<String>()
+        val wait = runCatching {
+            compose.settleUntil(STEPS, what) {
+                seen = rows()
+                seen.isNotEmpty() && hold(seen)
+            }
+        }
+        if (wait.isFailure) throw AssertionError("not $what: $seen", wait.exceptionOrNull())
         compose.settle(STEPS)
     }
 

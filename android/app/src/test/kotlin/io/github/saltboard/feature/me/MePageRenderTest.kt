@@ -132,11 +132,11 @@ class MePageRenderTest {
         assertNotEquals("a tap at the low end", newest, lowest)
         onTheDots { start ->
             down(start)
-            repeat(DRAG_FRAMES) { moveBy(Offset(width * 0.8f / DRAG_FRAMES, 0f)) }
+            repeat(DRAG_FRAMES) { moveBy(Offset(width * 0.4f / DRAG_FRAMES, 0f)) }
             up()
         }
-        val highest = month()
-        assertTrue("$highest after $lowest", highest !in listOf(lowest, newest))
+        val middle = month()
+        assertTrue("$middle after $lowest", middle !in listOf(lowest, newest))
         assertEquals("the page stayed", place, scrolled(), 0f)
 
         onTheDots { start ->
@@ -146,7 +146,7 @@ class MePageRenderTest {
             up()
         }
         assertTrue("$place, then ${scrolled()}", scrolled() < place)
-        assertEquals("a scroll names no other month", highest, month())
+        assertEquals("a scroll names no other month", middle, month())
     }
 
     /** What the card of the own months says of the named month: "November, 9,803 steps a day". */

@@ -132,7 +132,9 @@ class AnimatorDurationScaleTest {
             frames(FEW)
             val pill = pillOn(tab)
             compose.settle(STEPS)
-            assertEquals("the pill moves to $tab", expected, pill != pillOn(tab))
+            val rest = pillOn(tab)
+            assertTrue("no pill on $tab", rest > 0)
+            assertEquals("the pill moves to $tab, $pill then $rest", expected, pill != rest)
         }
     }
 

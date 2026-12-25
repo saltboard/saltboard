@@ -9,9 +9,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -172,7 +173,10 @@ class ArrowAfterSwipeTest {
     private fun arrow(name: String): SemanticsNodeInteraction = compose.onNode(arrowNamed(name))
 
     private fun arrowNamed(name: String) =
-        hasClickAction() and hasContentDescription(name, substring = true)
+        hasClickAction() and SemanticsMatcher("begins with $name") { node ->
+            node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
+                .any { it.startsWith(name) }
+        }
 
     private fun shown(): String = arrow(previous).fetchSemanticsNode()
         .config[SemanticsProperties.ContentDescription].single()
