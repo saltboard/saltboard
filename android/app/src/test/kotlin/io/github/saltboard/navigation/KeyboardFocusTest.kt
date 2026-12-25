@@ -83,6 +83,8 @@ class KeyboardFocusTest {
         val down = round()
         assertOrder(down, Zone.TopBar, Zone.Page, Zone.Tabs)
         assertClear(down)
+        // Back to the top bar, and from there through the tab bar and up the whole page.
+        assertEquals(Zone.TopBar, press(back = true).zone)
         val up = round(back = true)
         assertOrder(up.reversed(), Zone.TopBar, Zone.Page, Zone.Tabs)
         assertClear(up)
@@ -175,13 +177,16 @@ class KeyboardFocusTest {
         val bottom: Float,
     )
 
-    /** From the item with the focus with every press of the Tab key until it is back there. */
+    /**
+     * From the item with the focus with every press of the Tab key until it is back on the same bar
+     * or on the page, where a long list goes on from the items it shows.
+     */
     private fun round(back: Boolean = false): List<Stop> {
-        val start = checkNotNull(focused()) { "nothing has the focus" }
-        val stops = mutableListOf(start)
+        val stops = mutableListOf(checkNotNull(focused()) { "nothing has the focus" })
         while (true) {
             val next = press(back)
-            if (next.name == start.name && next.zone == start.zone) return stops
+            val home = stops.first().zone
+            if (next.zone == home && stops.last().zone != home) return stops
             stops += next
             assertTrue("never back: ${stops.report()}", stops.size < MAX_STOPS)
         }
