@@ -4,6 +4,7 @@
 package io.github.saltboard.i18n
 
 import io.github.saltboard.core.ui.AppLocale
+import io.github.saltboard.core.ui.unitStandsFirst
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 import org.junit.Assert.assertEquals
@@ -191,6 +192,23 @@ class StringResourcesTest {
         assertEquals("a hal kirima without U+200D", emptyList<String>(), apart)
         assertTrue(SINHALA_APART.containsMatchIn("ව\u0DCAයායාම"))
         assertFalse(SINHALA_APART.containsMatchIn("ව\u0DCA\u200Dයායාම, කාර\u0DCAය"))
+    }
+
+    /** The code knows a Sinhala unit by its text: another word would move behind its number. */
+    @Test
+    fun theSinhalaUnitsAreTheOnesThatStandFirst() {
+        val units = setOf(
+            "unit_h",
+            "unit_m",
+            "unit_min",
+            "act_chart_time_axis",
+            "fitness_unit_years",
+            "share_unit_waves",
+        )
+        val found = entries("values-si").filter { it.name in units }
+        assertEquals(units, found.map { it.name }.toSet())
+        val behind = found.filterNot { it.items.values.all(::unitStandsFirst) }.map { it.name }
+        assertEquals(emptyList<String>(), behind)
     }
 
     @Test

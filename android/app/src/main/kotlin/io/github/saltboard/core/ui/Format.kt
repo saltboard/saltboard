@@ -205,14 +205,10 @@ object Format {
 
     /**
      * Rewrites the hour fields of a date/time [pattern] (quoted literals untouched) to 24-hour
-     * `HH` without a day-period marker, or to 12-hour `h` with one (when missing, appended, or set
-     * before the hour with [markerFirst]). A pattern already in the wanted cycle is returned as is.
+     * `HH` without a day-period marker, or to 12-hour `h` with one (when missing, appended, or where
+     * the language has it: [LEADING_PERIOD]). A pattern already in the wanted cycle is returned as is.
      */
-    internal fun withHourCycle(
-        pattern: String,
-        is24Hour: Boolean,
-        markerFirst: Boolean = locale().language in MARKER_FIRST_LANGUAGES,
-    ): String {
+    internal fun withHourCycle(pattern: String, is24Hour: Boolean): String {
         val fields = unquoted(pattern)
         val has12 = fields.any { it == 'h' || it == 'K' }
         val has24 = fields.any { it == 'H' || it == 'k' }
@@ -221,9 +217,10 @@ object Format {
 
             !is24Hour && has24 -> {
                 val twelve = mapFields(pattern, ::toTwelveHour)
+                val leading = LEADING_PERIOD[locale().language]
                 when {
                     markerIndex(twelve) >= 0 -> twelve
-                    markerFirst -> twelve.replaceFirst("h", "a h")
+                    leading != null -> twelve.replaceFirst("h", leading)
                     else -> "$twelve a"
                 }
             }
@@ -232,8 +229,11 @@ object Format {
         }
     }
 
-    /** Languages that write the day period before the hour (`ප.ව. 1.05`) but have 24-hour patterns. */
-    private val MARKER_FIRST_LANGUAGES = setOf("si", "ta")
+    /**
+     * The 12-hour field of the languages that write the day period before the hour but have 24-hour
+     * patterns: `ප.ව. 1.05`, `下午1:05`, and in Japanese `午後1:05` with noon as hour 0 (`午後0:05`).
+     */
+    private val LEADING_PERIOD = mapOf("si" to "a h", "ta" to "a h", "zh" to "ah", "ja" to "aK")
 
     private const val MINUTES_PER_DAY = 24L * 60
 

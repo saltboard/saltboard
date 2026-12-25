@@ -22,6 +22,6 @@
     <string name="share_sessions_undo">අහෝසි කරන්න</string>
     <string name="share_sessions_add">සැසියක් එක් කරන්න</string>
     <string name="share_sessions_separate">සැසි වෙන් කරන්න</string>
-    <string name="share_part_missing">%1$s වන කොටස පූරණය කළ නොහැකි විය. සියලු කොටස් ලැබුණු පසු ඔබට රූපය සුරැකීමට හෝ බෙදාගැනීමට හැක.</string>
+    <string name="share_part_missing">%1$s වන කොටස පූරණය කළ නොහැකි විය. සියලු කොටස් ලැබුණු පසු ඔබට රූපය සුරැකීමට හෝ බෙදාගැනීමට හැකිය.</string>
     <string name="share_part_not_loaded">පූරණය වී නැත</string>
 </resources>

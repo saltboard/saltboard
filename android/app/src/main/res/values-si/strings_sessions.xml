@@ -5,12 +5,12 @@
      Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
 <resources>
     <plurals name="sessions_offer_apart">
-        <item quantity="one">%1$s සැසි %2$s, පරතරය %3$s</item>
-        <item quantity="other">%1$s සැසි %2$s, පරතරය %3$s</item>
+        <item quantity="one">%1$s: සැසි %2$s, පරතරය %3$s</item>
+        <item quantity="other">%1$s: සැසි %2$s, පරතරය %3$s</item>
     </plurals>
     <plurals name="sessions_offer_in_a_row">
-        <item quantity="one">එක දිගට %1$s සැසි %2$s</item>
-        <item quantity="other">එක දිගට %1$s සැසි %2$s</item>
+        <item quantity="one">%1$s: එක දිගට සැසි %2$s</item>
+        <item quantity="other">%1$s: එක දිගට සැසි %2$s</item>
     </plurals>
     <string name="sessions_join">එක් කරන්න</string>
     <string name="sessions_keep_apart">වෙන්ව තබන්න</string>

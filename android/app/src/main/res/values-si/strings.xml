@@ -34,7 +34,7 @@
     <string name="error_rate_limited">Garmin කාර්යබහුලයි. මිනිත්තුවකින් නැවත උත්සාහ කරන්න.</string>
     <string name="error_key_rejected">ඔබේ යතුර ප්‍රතික්ෂේප වී හෝ කල් ඉකුත් වී ඇත</string>
     <string name="error_not_available">මෙම ගිණුම සඳහා ලබා ගත නොහැක</string>
-    <string name="error_unexpected_response">Garmin එවූ දත්ත Saltboard වෙත තවම තේරුම් ගත නොහැක</string>
+    <string name="error_unexpected_response">Garmin එවූ දත්ත Saltboard තවම තේරුම් නොගනී</string>
     <string name="error_refresh_failed">නැවුම් කළ නොහැකි විය</string>
     <string name="login_tagline">ඔබේ Garmin දත්ත, ලස්සනට.</string>
     <string name="login_key_label">Personal API යතුර</string>

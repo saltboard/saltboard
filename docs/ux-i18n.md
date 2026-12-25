@@ -172,6 +172,8 @@ Português (Portugal) as equal choices. Numbers and dates come from CLDR through
   as a placeholder (`%1$s 小時`, `%1$s 分`), as every language does (§3.4).
 - Date formats are where fixed patterns fail most: `d MMM` gives `6 12月`; only CLDR skeletons (§3.3) and
   `DateIntervalFormat` for ranges give `12月6日` and `12月1日～7日`.
+- The 12-hour clock has the day period before the hour, also where the region's own pattern has 24 hours
+  (`Format.withHourCycle`): `下午1:05`, `오후 1:05`, and in Japanese `午後1:05` with noon as hour 0 (`午後0:05`).
 
 ### 2.4 Sinhala and Tamil
 

@@ -133,7 +133,7 @@
     <string name="act_fit_rate_limited">Garmin දැන් කාර්යබහුල බැවින් රැලි, බැසීම්, වට සහ ඔරලෝසු මාදිලිය ඇති ව්‍යායාම ගොනුව බාගත කළ නොහැකි විය. මිනිත්තුවකින් නැවත උත්සාහ කරන්න.</string>
     <string name="act_fit_failed">රැලි, බැසීම්, වට සහ ඔරලෝසු මාදිලිය ඇති ව්‍යායාම ගොනුව Garmin වෙතින් බාගත කළ නොහැකි විය.</string>
     <string name="act_fit_no_file">මෙම ව්‍යායාමය සඳහා ඔරලෝසුවෙන් ලැබුණු ගොනුවක් Garmin සතුව නැත. එබැවින් රැලි, බැසීම්, වට සහ ඔරලෝසු මාදිලිය නොපෙන්වයි.</string>
-    <string name="act_fit_unreadable">මෙම ව්‍යායාමය සඳහා ඔරලෝසුවෙන් ලැබුණු ගොනුව Saltboard වෙත කියවිය නොහැකි විය. එබැවින් රැලි, බැසීම්, වට සහ ඔරලෝසු මාදිලිය නොපෙන්වයි.</string>
+    <string name="act_fit_unreadable">මෙම ව්‍යායාමය සඳහා ඔරලෝසුවෙන් ලැබුණු ගොනුව කියවීමට Saltboard අසමත් විය. එබැවින් රැලි, බැසීම්, වට සහ ඔරලෝසු මාදිලිය නොපෙන්වයි.</string>
     <string name="act_loading_map">සිතියම පූරණය වෙමින්</string>
     <string name="act_loading_heart_rate_chart">හෘද ස්පන්දන ප්‍රස්තාරය පූරණය වෙමින්</string>
     <string name="act_loading_speed_chart">වේග ප්‍රස්තාරය පූරණය වෙමින්</string>

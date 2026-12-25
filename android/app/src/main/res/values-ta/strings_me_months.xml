@@ -7,7 +7,7 @@
     <string name="me_changes_title">கடந்த சில மாதங்களில்</string>
     <string name="me_changes_improving">மேம்படுகிறது</string>
     <string name="me_changes_higher">வழமையை விட அதிகம்</string>
-    <string name="me_changes_lower">வழமையை விட குறைவு</string>
+    <string name="me_changes_lower">வழமையை விடக் குறைவு</string>
     <string name="me_changes_steady">நிலையாக உள்ளது</string>
     <plurals name="me_changes_days">
         <item quantity="one">கடந்த %1$s நாள்: %2$s, அதற்கு முன்: %3$s</item>
@@ -41,64 +41,64 @@
         <item quantity="other">%1$s: முந்தைய %2$s மாதங்களில் எதையும் விட அதிக காலடிகள்</item>
     </plurals>
     <plurals name="me_months_steps_lowest">
-        <item quantity="one">%1$s: முந்தைய %2$s மாதத்தை விட குறைந்த காலடிகள்</item>
-        <item quantity="other">%1$s: முந்தைய %2$s மாதங்களில் எதையும் விட குறைந்த காலடிகள்</item>
+        <item quantity="one">%1$s: முந்தைய %2$s மாதத்தை விடக் குறைந்த காலடிகள்</item>
+        <item quantity="other">%1$s: முந்தைய %2$s மாதங்களில் எதையும் விடக் குறைந்த காலடிகள்</item>
     </plurals>
     <plurals name="me_months_steps_higher">
         <item quantity="one">%1$s: முந்தைய %3$s மாதத்தில் %2$s மாதத்தை விட அதிக காலடிகள்</item>
         <item quantity="other">%1$s: முந்தைய %3$s மாதங்களில் %2$s மாதங்களை விட அதிக காலடிகள்</item>
     </plurals>
     <plurals name="me_months_steps_lower">
-        <item quantity="one">%1$s: முந்தைய %3$s மாதத்தில் %2$s மாதத்தை விட குறைந்த காலடிகள்</item>
-        <item quantity="other">%1$s: முந்தைய %3$s மாதங்களில் %2$s மாதங்களை விட குறைந்த காலடிகள்</item>
+        <item quantity="one">%1$s: முந்தைய %3$s மாதத்தில் %2$s மாதத்தை விடக் குறைந்த காலடிகள்</item>
+        <item quantity="other">%1$s: முந்தைய %3$s மாதங்களில் %2$s மாதங்களை விடக் குறைந்த காலடிகள்</item>
     </plurals>
     <plurals name="me_months_floors_highest">
         <item quantity="one">%1$s: முந்தைய %2$s மாதத்தை விட அதிக மாடிகள்</item>
         <item quantity="other">%1$s: முந்தைய %2$s மாதங்களில் எதையும் விட அதிக மாடிகள்</item>
     </plurals>
     <plurals name="me_months_floors_lowest">
-        <item quantity="one">%1$s: முந்தைய %2$s மாதத்தை விட குறைந்த மாடிகள்</item>
-        <item quantity="other">%1$s: முந்தைய %2$s மாதங்களில் எதையும் விட குறைந்த மாடிகள்</item>
+        <item quantity="one">%1$s: முந்தைய %2$s மாதத்தை விடக் குறைந்த மாடிகள்</item>
+        <item quantity="other">%1$s: முந்தைய %2$s மாதங்களில் எதையும் விடக் குறைந்த மாடிகள்</item>
     </plurals>
     <plurals name="me_months_floors_higher">
         <item quantity="one">%1$s: முந்தைய %3$s மாதத்தில் %2$s மாதத்தை விட அதிக மாடிகள்</item>
         <item quantity="other">%1$s: முந்தைய %3$s மாதங்களில் %2$s மாதங்களை விட அதிக மாடிகள்</item>
     </plurals>
     <plurals name="me_months_floors_lower">
-        <item quantity="one">%1$s: முந்தைய %3$s மாதத்தில் %2$s மாதத்தை விட குறைந்த மாடிகள்</item>
-        <item quantity="other">%1$s: முந்தைய %3$s மாதங்களில் %2$s மாதங்களை விட குறைந்த மாடிகள்</item>
+        <item quantity="one">%1$s: முந்தைய %3$s மாதத்தில் %2$s மாதத்தை விடக் குறைந்த மாடிகள்</item>
+        <item quantity="other">%1$s: முந்தைய %3$s மாதங்களில் %2$s மாதங்களை விடக் குறைந்த மாடிகள்</item>
     </plurals>
     <plurals name="me_months_running_highest">
         <item quantity="one">%1$s: முந்தைய %2$s மாதத்தை விட அதிக ஓட்டம்</item>
         <item quantity="other">%1$s: முந்தைய %2$s மாதங்களில் எதையும் விட அதிக ஓட்டம்</item>
     </plurals>
     <plurals name="me_months_running_lowest">
-        <item quantity="one">%1$s: முந்தைய %2$s மாதத்தை விட குறைந்த ஓட்டம்</item>
-        <item quantity="other">%1$s: முந்தைய %2$s மாதங்களில் எதையும் விட குறைந்த ஓட்டம்</item>
+        <item quantity="one">%1$s: முந்தைய %2$s மாதத்தை விடக் குறைந்த ஓட்டம்</item>
+        <item quantity="other">%1$s: முந்தைய %2$s மாதங்களில் எதையும் விடக் குறைந்த ஓட்டம்</item>
     </plurals>
     <plurals name="me_months_running_higher">
         <item quantity="one">%1$s: முந்தைய %3$s மாதத்தில் %2$s மாதத்தை விட அதிக ஓட்டம்</item>
         <item quantity="other">%1$s: முந்தைய %3$s மாதங்களில் %2$s மாதங்களை விட அதிக ஓட்டம்</item>
     </plurals>
     <plurals name="me_months_running_lower">
-        <item quantity="one">%1$s: முந்தைய %3$s மாதத்தில் %2$s மாதத்தை விட குறைந்த ஓட்டம்</item>
-        <item quantity="other">%1$s: முந்தைய %3$s மாதங்களில் %2$s மாதங்களை விட குறைந்த ஓட்டம்</item>
+        <item quantity="one">%1$s: முந்தைய %3$s மாதத்தில் %2$s மாதத்தை விடக் குறைந்த ஓட்டம்</item>
+        <item quantity="other">%1$s: முந்தைய %3$s மாதங்களில் %2$s மாதங்களை விடக் குறைந்த ஓட்டம்</item>
     </plurals>
     <plurals name="me_months_intensity_highest">
         <item quantity="one">%1$s: முந்தைய %2$s மாதத்தை விட அதிக தீவிர நிமிடங்கள்</item>
         <item quantity="other">%1$s: முந்தைய %2$s மாதங்களில் எதையும் விட அதிக தீவிர நிமிடங்கள்</item>
     </plurals>
     <plurals name="me_months_intensity_lowest">
-        <item quantity="one">%1$s: முந்தைய %2$s மாதத்தை விட குறைந்த தீவிர நிமிடங்கள்</item>
-        <item quantity="other">%1$s: முந்தைய %2$s மாதங்களில் எதையும் விட குறைந்த தீவிர நிமிடங்கள்</item>
+        <item quantity="one">%1$s: முந்தைய %2$s மாதத்தை விடக் குறைந்த தீவிர நிமிடங்கள்</item>
+        <item quantity="other">%1$s: முந்தைய %2$s மாதங்களில் எதையும் விடக் குறைந்த தீவிர நிமிடங்கள்</item>
     </plurals>
     <plurals name="me_months_intensity_higher">
         <item quantity="one">%1$s: முந்தைய %3$s மாதத்தில் %2$s மாதத்தை விட அதிக தீவிர நிமிடங்கள்</item>
         <item quantity="other">%1$s: முந்தைய %3$s மாதங்களில் %2$s மாதங்களை விட அதிக தீவிர நிமிடங்கள்</item>
     </plurals>
     <plurals name="me_months_intensity_lower">
-        <item quantity="one">%1$s: முந்தைய %3$s மாதத்தில் %2$s மாதத்தை விட குறைந்த தீவிர நிமிடங்கள்</item>
-        <item quantity="other">%1$s: முந்தைய %3$s மாதங்களில் %2$s மாதங்களை விட குறைந்த தீவிர நிமிடங்கள்</item>
+        <item quantity="one">%1$s: முந்தைய %3$s மாதத்தில் %2$s மாதத்தை விடக் குறைந்த தீவிர நிமிடங்கள்</item>
+        <item quantity="other">%1$s: முந்தைய %3$s மாதங்களில் %2$s மாதங்களை விடக் குறைந்த தீவிர நிமிடங்கள்</item>
     </plurals>
     <plurals name="me_months_equal">
         <item quantity="one">%1$s: முந்தைய %2$s மாதத்தைப் போலவே</item>

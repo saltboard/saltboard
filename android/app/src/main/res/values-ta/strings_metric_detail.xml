@@ -27,7 +27,7 @@
     <string name="metric_why_empty_vo2max">இதயத் துடிப்புடன் வெளியில் ஓடிய அல்லது சைக்கிள் ஓட்டிய பிறகு Garmin VO2max-ஐ மதிப்பிடும்.</string>
     <string name="metric_why_empty_fitness_age">உங்கள் சுயவிவரம், இயக்கம், VO2max ஆகியவற்றிலிருந்து Garmin ஃபிட்னஸ் வயதைக் கணக்கிடுகிறது.</string>
     <string name="metric_above_usual">உங்கள் வழமையை விட அதிகம் (%1$s)</string>
-    <string name="metric_below_usual">உங்கள் வழமையை விட குறைவு (%1$s)</string>
+    <string name="metric_below_usual">உங்கள் வழமையை விடக் குறைவு (%1$s)</string>
     <string name="metric_same_as_usual">கிட்டத்தட்ட உங்கள் வழமை போல (%1$s)</string>
     <string name="metric_building_baseline">உங்கள் அடிப்படை அளவு உருவாகிறது</string>
     <string name="metric_sleep_excellent">சிறப்பு</string>
@@ -78,7 +78,7 @@
     <string name="metric_about_hrv">நீங்கள் தூங்கும்போது இதயத் துடிப்புகளுக்கு இடையேயான மாறுபாடு. உங்கள் வழமையை விட அதிகமாக இருந்தால், பொதுவாக நீங்கள் நன்றாக மீண்டுள்ளீர்கள் என்று பொருள்.</string>
     <string name="metric_about_body_battery">உங்கள் ஆற்றல் இருப்பு பற்றிய Garmin-இன் %1$s–%2$s மதிப்பீடு, மருத்துவ அளவீடு அல்ல. தூங்கும் நேரம், மது, உடல்நலக் குறைவு, வெப்பம், பயணம் ஆகியவை இதை மாற்றலாம். புதிய வாட்ச் அல்லது ஃபர்ம்வேர் புதுப்பிப்பால் அளவுகள் மாறலாம்.</string>
     <string name="metric_about_stress">இதயத் துடிப்பு மாறுபாட்டின் அடிப்படையில், உங்கள் உடல் எவ்வளவு கடினமாக உழைக்கிறது என்பது பற்றிய Garmin-இன் %1$s–%2$s மதிப்பீடு. %1$s–%3$s ஓய்வு, %4$s–%5$s குறைவு, %6$s–%7$s நடுத்தரம், %8$s–%2$s அதிகம்.</string>
-    <string name="metric_about_spo2">மணிக்கட்டு சென்சார் தரும் சராசரி இரத்த ஆக்சிஜன் மதிப்பீடு. மணிக்கட்டில் எடுக்கும் அளவீடுகள் மாறுபடும், எனவே தனி அளவுகளை விட போக்கைப் பார்க்கவும்.</string>
+    <string name="metric_about_spo2">மணிக்கட்டு சென்சார் தரும் சராசரி இரத்த ஆக்சிஜன் மதிப்பீடு. மணிக்கட்டில் எடுக்கும் அளவீடுகள் மாறுபடும், எனவே தனி அளவுகளை விடப் போக்கைப் பார்க்கவும்.</string>
     <string name="metric_about_sleep">விழித்திருந்த நேரம் நீங்கலாக, ஒவ்வோர் இரவும் தூங்கிய மொத்த நேரம். பெரும்பாலான பெரியவர்களுக்கு %1$s மணிநேரம் அல்லது அதற்கு மேற்பட்ட தூக்கம் ஏற்றது.</string>
     <string name="metric_about_steps">உங்கள் வாட்ச் ஒவ்வொரு நாளும் எண்ணிய காலடிகள்.</string>
     <string name="metric_about_intensity">மிதமான முயற்சி நிமிடங்களும், இரு மடங்காகக் கணக்கிடப்படும் கடும் முயற்சி நிமிடங்களும் சேர்ந்தது. வாரத்துக்குக் குறைந்தது %1$s நிமிடங்களை WHO பரிந்துரைக்கிறது.</string>
@@ -88,7 +88,7 @@
     <string name="metric_sleep_need_lower_good_sleep">சமீபத்திய நல்ல தூக்கத்துக்குப் பிறகு குறைவு</string>
     <string name="metric_sleep_need_higher_short_sleep">சமீபத்திய குறைந்த தூக்கத்துக்குப் பிறகு அதிகம்</string>
     <string name="metric_sleep_need_higher_hrv">உங்கள் சமீபத்திய HRV காரணமாக அதிகம்</string>
-    <string name="metric_sleep_need_lower_hrv">உங்கள் சமீபத்திய HRV காரணமாக குறைவு</string>
+    <string name="metric_sleep_need_lower_hrv">உங்கள் சமீபத்திய HRV காரணமாகக் குறைவு</string>
     <string name="metric_sleep_need_lower_nap">குட்டித் தூக்கத்துக்குப் பிறகு குறைவு</string>
     <string name="metric_sleep_need_higher_training">சமீபத்திய பயிற்சிக்குப் பிறகு அதிகம்</string>
     <string name="metric_sleep_need_lower_training">லேசான பயிற்சிக்குப் பிறகு குறைவு</string>

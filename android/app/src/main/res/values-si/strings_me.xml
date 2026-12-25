@@ -30,8 +30,8 @@
     <string name="me_learning_usual_days">ඔබේ සුපුරුදු මට්ටම ඉගෙන ගනිමින්, දින %2$s අතරින් %1$s</string>
     <string name="me_learning_hrv">HRV තත්ත්වය</string>
     <string name="me_learning_hrv_nights">සති තුනක පමණ රාත්‍රීවලින් පසු, මේ දක්වා %2$s අතරින් %1$s</string>
-    <string name="me_learning_vo2_text">හෘද ස්පන්දනය සමඟ එළිමහනේ දිවීම් හෝ වේගවත් ඇවිදීම් කිහිපයකින් පසු, ඔබේ ඔරලෝසුව එයට සහය දක්වන්නේ නම්</string>
-    <string name="me_learning_age_text">Garmin සතුව ඔබේ සති ප්‍රමාණවත් තරම් ඇති විට, ඔබේ ඔරලෝසුව එයට සහය දක්වන්නේ නම්</string>
+    <string name="me_learning_vo2_text">හෘද ස්පන්දනය සමඟ එළිමහනේ දිවීම් හෝ වේගවත් ඇවිදීම් කිහිපයකින් පසු, ඔබේ ඔරලෝසුව එයට සහාය දක්වන්නේ නම්</string>
+    <string name="me_learning_age_text">Garmin සතුව ඔබේ සති ප්‍රමාණවත් තරම් ඇති විට, ඔබේ ඔරලෝසුව එයට සහාය දක්වන්නේ නම්</string>
     <string name="me_all_metrics">සියලු මිනුම්</string>
     <string name="me_all_metrics_detail">සෑම අගයක්ම, එහි ඉතිහාසය සමඟ</string>
     <string name="topic_activity">චලනය</string>

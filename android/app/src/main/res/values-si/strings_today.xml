@@ -63,7 +63,7 @@
     <string name="hint_offline_body_me">ඔබ නැවත සබැඳි වූ විට ඔබේ අගයන් පූරණය වේ.</string>
     <string name="hint_failed_title">Garmin වෙත ළඟා විය නොහැකි විය</string>
     <string name="hint_failed_body">Garmin පිළිතුරු දුන්නේ නැත. ඔබේ දත්ත එහි සුරක්ෂිතයි. මොහොතකින් නැවත උත්සාහ කරන්න.</string>
-    <string name="hint_rate_limited_title">Garmin වෙත විරාමයක් අවශ්‍යයි</string>
+    <string name="hint_rate_limited_title">Garmin සඳහා විරාමයක් අවශ්‍යයි</string>
     <string name="hint_rate_limited_body">දැනට ඉල්ලීම් වැඩියි. Saltboard පසුව (%1$s) නැවත උත්සාහ කරයි.</string>
     <string name="hint_rate_limited_body_soon">දැනට ඉල්ලීම් වැඩියි. Saltboard මොහොතකින් නැවත උත්සාහ කරයි.</string>
     <string name="hint_sleep_title">නින්ද</string>
@@ -99,8 +99,8 @@
     <string name="today_sleep_stage_rem">REM</string>
     <string name="today_sleep_stage_awake">අවදියෙන්</string>
     <string name="today_sleep_bed_wake">%1$s – %2$s</string>
-    <string name="today_sleep_tonight">අද රෑ: Garmin අවශ්‍ය නින්ද %1$s</string>
-    <string name="today_sleep_tonight_bedtime">අද රෑ: Garmin අවශ්‍ය නින්ද %1$s · නින්දට %2$s</string>
+    <string name="today_sleep_tonight">අද රෑ අවශ්‍ය නින්ද (Garmin): %1$s</string>
+    <string name="today_sleep_tonight_bedtime">අද රෑ අවශ්‍ය නින්ද (Garmin): %1$s · නින්දට %2$s</string>
     <string name="today_sleep_not_synced">ඊයේ රෑ දත්ත තවම Garmin හි නැත. ඔබේ ඔරලෝසුව සමමුහුර්ත කිරීමට Garmin Connect විවෘත කර, ඉන්පසු නැවුම් කිරීමට පහළට අදින්න.</string>
     <string name="today_stress_rest">විවේකය</string>
     <string name="today_stress_low">අඩු</string>

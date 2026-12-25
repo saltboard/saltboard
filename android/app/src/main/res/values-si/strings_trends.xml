@@ -119,5 +119,5 @@
     <string name="trends_lower_than_usual">වෙනදාට වඩා පහළයි</string>
     <string name="trends_bb_to">අඩුම %1$s</string>
     <string name="trends_bb_high_low">ඉහළම සහ අඩුම</string>
-    <string name="trends_bb_highs">දිනකට ඉහළම %1$s සිට %2$s දක්වා</string>
+    <string name="trends_bb_highs">දිනපතා ඉහළම අගය %1$s සිට %2$s දක්වා</string>
 </resources>
