@@ -23,6 +23,8 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import io.github.saltboard.feature.activities.ActivityFilter
+import io.github.saltboard.feature.activities.ActivityFilterMemory
 import io.github.saltboard.qa.QaDataSet
 import io.github.saltboard.qa.QaScroll
 import io.github.saltboard.qa.QaScroller
@@ -35,6 +37,7 @@ import io.github.saltboard.testing.shows
 import io.github.saltboard.testing.showsLoading
 import io.github.saltboard.testing.textProblems
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -59,6 +62,12 @@ import org.robolectric.annotation.GraphicsMode
 class ActivitiesAppTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
+
+    /** The process remembers the filter of the tab. */
+    @After
+    fun tearDown() {
+        ActivityFilterMemory.last = ActivityFilter()
+    }
 
     @Test
     fun aChipShowsItsSportFromTheTopAndTheShownOneEverySport() {
