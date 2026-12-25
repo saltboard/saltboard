@@ -109,8 +109,8 @@
     <string name="today_vitals_rhr">ஓய்வு HR</string>
     <string name="today_vitals_hrv">HRV</string>
     <string name="today_vitals_stress">ஸ்ட்ரெஸ்</string>
-    <string name="today_vitals_below_usual">வழமைக்குக் கீழ் %1$s</string>
-    <string name="today_vitals_above_usual">வழமைக்கு மேல் %1$s</string>
+    <string name="today_vitals_below_usual">வழமைக்கு %1$s குறைவு</string>
+    <string name="today_vitals_above_usual">வழமைக்கு %1$s அதிகம்</string>
     <string name="today_vitals_about_usual">வழமை போல</string>
     <string name="today_vitals_last_night">நேற்றிரவு</string>
     <string name="today_vitals_that_night">அன்றிரவு</string>
