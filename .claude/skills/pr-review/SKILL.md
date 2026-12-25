@@ -123,6 +123,9 @@ Paths below starting with `…/` are under `android/app/src/main/kotlin/io/githu
   `privacy/README.md`; reviewers check what that file lists; nothing is removed from the denylist.
 - **Docs**: specs and `PRIVACY.md` updated in the same PR when behaviour, data or hosts change, with its
   `Last updated:` date set to the merge day (UTC); `CHANGELOG.md` untouched (release-please owns it).
+- **README**: a change of the README's user part (before its end marker) says the same in every `docs/readme/` file, in
+  the app's terms of that language; CI compares only structure, links and images (`tools/check-readmes.py`). New
+  screenshots come from the QA job and show synthetic data (`docs/screenshots/README.md`).
 - **Licences**: the result of the licence audit (section 3) and its level; new third-party components in
   `NOTICE` and `OpenSourceNotices.kt`.
 

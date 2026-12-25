@@ -92,6 +92,17 @@ and the app says so in Settings → Language in every language ("Written with AI
   MARK at the start of Arabic strings that have one, and respect the length notes in the translator comments (rings,
   chips, tab labels). The file's "Translated with AI" header comment stays (`StringResourcesTest` checks it).
 
+## README and its translations
+
+The first part of [README.md](README.md), up to the marker comment, is for people who use the app. Every shipped language
+has the same part in `docs/readme/README.<tag>.md` (BCP 47 tag, so Indonesian is `id`), followed by a link to the English
+README for everything else. A pull request that changes this part changes every translation too: the same headings,
+paragraphs, list items, table rows, links and images, with the terms of the app in that language
+(`android/app/src/main/res/values-<lang>/`). `tools/check-readmes.py` compares them and checks the language line of every
+file; whether a text says the same is for the review. A translation has one line per paragraph, because Chinese and
+Japanese would show a line break as a space. The screenshots, the same in every language, are described in
+[docs/screenshots/README.md](docs/screenshots/README.md).
+
 ## Versioning
 
 Saltboard follows [Semantic Versioning](https://semver.org/). Every release before 1.0.0 is a **beta**: it may change
@@ -269,6 +280,8 @@ Studio) and JDK 21.
 | Workflow caches | repo root: `tools/check-workflow-caches.py` (tests: `tools/test-check-workflow-caches.py`; both need PyYAML, which comes with yamllint) | a workflow with an environment or a secret: `cache-mode: none` for every job and no cache in any step ([rules](android/docs/release-signing.md#3-rules)); a job that checks out another commit: `cache-mode: read` or `none` |
 | ADR dates | repo root: `grep -LE '^\*\*Date:\*\* [0-9]{4}-[0-9]{2}-[0-9]{2}$' docs/adr/[0-9]*.md` (lists ADRs without a date) | add the date line ([template](docs/adr/README.md)) |
 | Markdown (markdownlint) | repo root: `npx markdownlint-cli2 "**/*.md"` (config `.markdownlint-cli2.yaml`) | `--fix` |
+| README translations | repo root: `tools/check-readmes.py` (tests: `tools/test-check-readmes.py`) | change every file in `docs/readme/` with README.md ([README and its translations](#readme-and-its-translations)) |
+| README screenshots script | repo root: `python3 docs/screenshots/test_update.py` | |
 | Next-version script | repo root: `tools/test-next-version.sh` | |
 | Release-notes changes script | repo root: `tools/test-build-changes.sh` | |
 | QA render commit check | repo root: `tools/test-qa-render-commit-check.sh` | |

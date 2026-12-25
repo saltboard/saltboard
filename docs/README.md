@@ -52,6 +52,8 @@ repository root.
 | [repo-structure.md](repo-structure.md) | Layout of the repository |
 | [public-repo-setup.md](public-repo-setup.md) | One-time setup of the public repository (maintainers) |
 | [../PRIVACY.md](../PRIVACY.md), [../SECURITY.md](../SECURITY.md) | Privacy and security model, vulnerability reports |
+| [readme/](readme) | The README's part for people who use the app, in every shipped language ([rule](../CONTRIBUTING.md#readme-and-its-translations)) |
+| [screenshots/](screenshots/README.md) | The README's screenshots and how to make them again |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | How to contribute, checks, versioning |
 | [../audits/](../audits/README.md) | Dated archive of AI audit reports (security, licences, legal, architecture) |
 

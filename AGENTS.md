@@ -71,6 +71,9 @@ Everything is written in **English** (code, docs, commits, issues, PRs, labels).
 - **i18n**: all UI text in resources, every shipped language updated in the same PR, numbers/dates/units
   through the formatter (`docs/ux-i18n.md`), RTL works. **Accessibility**: TalkBack, 200 % font,
   contrast.
+- **README in every language**: a change of the README's user part (up to the end marker) updates every translation in
+  `docs/readme/` in the same PR (`tools/check-readmes.py`; CONTRIBUTING.md "README and its translations"). Its
+  screenshots come from the QA screenshots job (`docs/screenshots/README.md`), never from a phone.
 - New third-party components go into `NOTICE` and the in-app licence screen (licence-audit skill).
 - Every new file gets the SPDX licence header or, if it cannot hold a comment, an annotation in `REUSE.toml`;
   generated files get it from their generator. The year is the year the file is created (the current year for
