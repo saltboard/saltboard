@@ -43,7 +43,7 @@
         <item quantity="one">දවසේ වේලාව අනුව කොටස් %1$sක හෘද ස්පන්දනය, විරාම හිස්ව පෙන්වයි: සාමාන්‍ය %2$s, ඉහළම මිනිත්තුවට ස්පන්දන %3$s</item>
         <item quantity="other">දවසේ වේලාව අනුව කොටස් %1$sක හෘද ස්පන්දනය, විරාම හිස්ව පෙන්වයි: සාමාන්‍ය %2$s, ඉහළම මිනිත්තුවට ස්පන්දන %3$s</item>
     </plurals>
-    <string name="joined_part_missing">%1$s වන කොටස තවම සම්පූර්ණයෙන් මෙම දුරකථනයේ නැත. එය පූරණය වූ පසු අඩු විස්තර දිස් වේ.</string>
+    <string name="joined_part_missing">%1$s වන කොටස තවම සම්පූර්ණයෙන් මෙම දුරකථනයේ නැත. එය පූරණය වූ පසු ඉතිරි විස්තර දිස් වේ.</string>
     <string name="joined_part_details">%1$s වන කොටසේ විස්තර</string>
     <string name="joined_no_value">අගයක් නැත</string>
     <string name="joined_more">තවත් විකල්ප</string>

@@ -25,7 +25,7 @@
     <string name="act_intervals_title">අන්තරාල</string>
     <string name="act_splits_per_km">km එකකට</string>
     <string name="act_intervals_repeat">%1$d × %2$s</string>
-    <string name="act_laps_auto">ස්වයංක්‍රීය වටය: සෑම %1$s කටම</string>
+    <string name="act_laps_auto">ස්වයංක්‍රීය වටය: සෑම %1$s කට වරක්</string>
     <string name="act_laps_button">වට බොත්තම</string>
     <string name="act_splits_computed">GPS මගින් ගණනය කර ඇත (වට සටහන් වී නැත)</string>
     <string name="act_laps_workout">ඔරලෝසුවේ පුහුණු පියවර</string>

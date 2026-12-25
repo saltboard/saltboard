@@ -6,7 +6,7 @@
 <resources>
     <string name="arrange_title">අද පිටුව සකසන්න</string>
     <string name="arrange_settings_hint">එහි කාඩ්පත් ගෙන යන්න හෝ සඟවන්න</string>
-    <string name="arrange_hint">ඔබ කැමති පිළිවෙළට කාඩ්පත් ඇද දමා, සැඟවිය යුතු ඒවා අක්‍රිය කරන්න. මෙය සෑම දිනකටම අදාළයි. ඒවායේ අගයන් ප්‍රවණතා සහ මම පිටුවල දිගටම පවතී.</string>
+    <string name="arrange_hint">ඔබ කැමති පිළිවෙළට කාඩ්පත් ඇද දමා, සැඟවීමට කැමති ඒවා අක්‍රිය කරන්න. මෙය සෑම දිනකටම අදාළයි. ඒවායේ අගයන් ප්‍රවණතා සහ මම පිටුවල දිගටම පවතී.</string>
     <string name="arrange_always_on_top">සැමවිටම ඉහළින්ම</string>
     <string name="arrange_activity">දවසේ ව්‍යායාමය</string>
     <string name="arrange_vitals">විවේක HR, HRV සහ ආතතිය</string>

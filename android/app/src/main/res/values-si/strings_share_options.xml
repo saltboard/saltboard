@@ -8,5 +8,5 @@
     <string name="share_show_brand_hint">රූපයේ යෙදුමේ අයිකනය සහ නම. Garmin මූලාශ්‍ර සටහන සැමවිටම පවතී.</string>
     <string name="share_preview_expand">සම්පූර්ණ පෙරදසුන පෙන්වන්න</string>
     <string name="share_show_name">ව්‍යායාමයේ නම පෙන්වන්න</string>
-    <string name="share_show_name_hint">ක්‍රීඩාව වෙනුවට “%1$s”, රූපය සමඟ යවන පෙළේද එසේමය</string>
+    <string name="share_show_name_hint">ක්‍රීඩාව වෙනුවට “%1$s”, රූපය සමඟ යවන පෙළේද</string>
 </resources>

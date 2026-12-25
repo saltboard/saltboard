@@ -13,8 +13,8 @@
     <string name="settings_units_hint">தூரம், பேஸ், வேகம், எடை, கொள்ளளவு, வெப்பநிலை, உயரம்</string>
     <string name="login_units_label">அலகுகள்</string>
     <string name="clock_format_system">சிஸ்டம்</string>
-    <string name="clock_format_12h">%1$s மணி</string>
-    <string name="clock_format_24h">%1$s மணி</string>
+    <string name="clock_format_12h">%1$s மணிநேரம்</string>
+    <string name="clock_format_24h">%1$s மணிநேரம்</string>
     <string name="settings_clock_format_item">நேர வடிவம்</string>
     <string name="settings_clock_format_hint">படுக்கை, விழிப்பு, தொடக்க நேரங்கள். சிஸ்டம் என்பது மொபைலின் அமைப்பைப் பின்பற்றும்.</string>
     <string name="login_clock_format_label">நேரம்</string>

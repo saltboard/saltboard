@@ -67,7 +67,7 @@
     <string name="metric_sleep_need">Garmin අවශ්‍ය නින්ද</string>
     <string name="metric_legend_usual_band">අඳුරු කළ තීරුව ඔබේ සුපුරුදු විවේක හෘද ස්පන්දනයයි (දින %1$sක සාමාන්‍යය ± %2$s bpm).</string>
     <string name="metric_legend_hrv">අඳුරු කළ තීරුව Garmin දක්වන ඔබේ සමබර පරාසයයි. කඩ ඉර දින %1$sක සාමාන්‍යයයි.</string>
-    <string name="metric_legend_spo2">තනි ඉර දිනකට සාමාන්‍යයයි, කඩ ඉර අඩුම මිනුමයි.</string>
+    <string name="metric_legend_spo2">නොකැඩුණු ඉර දිනකට සාමාන්‍යයයි, කඩ ඉර අඩුම මිනුමයි.</string>
     <string name="metric_partial">සමහර දින පූරණය කළ නොහැකි විය</string>
     <string name="metric_empty_range">මෙම කාලය සඳහා දත්ත නැත</string>
     <string name="metric_min">අවම</string>
@@ -89,7 +89,7 @@
     <string name="metric_sleep_need_higher_short_sleep">මෑත කෙටි නින්දෙන් පසු වැඩියි</string>
     <string name="metric_sleep_need_higher_hrv">ඔබේ මෑත HRV නිසා වැඩියි</string>
     <string name="metric_sleep_need_lower_hrv">ඔබේ මෑත HRV නිසා අඩුයි</string>
-    <string name="metric_sleep_need_lower_nap">දවල් කෙටි නින්දකින් පසු අඩුයි</string>
+    <string name="metric_sleep_need_lower_nap">කෙටි නින්දකින් පසු අඩුයි</string>
     <string name="metric_sleep_need_higher_training">මෑත පුහුණුවෙන් පසු වැඩියි</string>
     <string name="metric_sleep_need_lower_training">සැහැල්ලු පුහුණුවෙන් පසු අඩුයි</string>
     <string name="metric_about_weight">ඔබේ බර කිරීම්. බර දිනෙන් දින ස්වාභාවිකව වෙනස් වේ.</string>

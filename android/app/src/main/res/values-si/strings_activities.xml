@@ -7,7 +7,7 @@
     <string name="act_loading_more">තවත් ව්‍යායාම පූරණය වෙමින්</string>
     <string name="act_sports_all">සියල්ල</string>
     <string name="act_sports_more">තවත් ක්‍රීඩා</string>
-    <string name="sports_not_recently">මෑතක නැති</string>
+    <string name="sports_not_recently">මෑතකදී නැත</string>
     <string name="sports_last">අවසන් වරට: %1$s</string>
     <string name="act_filter_period">කාලය</string>
     <string name="act_filter_clear_all">හිස් කරන්න</string>

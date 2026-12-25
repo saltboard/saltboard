@@ -56,7 +56,7 @@
     <string name="act_hr_avg_max_sheet">சராசரி HR என்பது நீங்கள் பார்க்கும் பயிற்சி, அலை அல்லது சுற்றின் சராசரி இதயத் துடிப்பு; அதிகபட்ச HR என்பது அதன் மிக உயர்ந்த அளவீடு.</string>
     <string name="act_hr_not_recorded">இதயத் துடிப்பு: இந்தச் சாதனம் பதிவுசெய்யவில்லை</string>
     <string name="act_hot_season_note">வெப்பக் கால ஓட்டம். பேஸ், இதயத் துடிப்பு இரண்டையும் குளிர்ந்த மாதங்களுடன் நேரடியாக ஒப்பிட முடியாது.</string>
-    <string name="act_gps_approx_note">நீரில் GPS-இடம் சற்று விலகும், எனவே தூரம் தோராயமானது.</string>
+    <string name="act_gps_approx_note">நீரில் GPS காட்டும் இடம் சற்று விலகும், எனவே தூரம் தோராயமானது.</string>
     <string name="act_elevation_unreliable_note">வாட்ச் தவறான உயர அளவுகளைப் பதிவுசெய்ததால், ஏற்றத்தின் அளவை நம்ப முடியாது.</string>
     <string name="act_hr_chart_description">பயிற்சியின்போது இதயத் துடிப்பு: சராசரி %1$s, அதிகபட்சம் %2$s</string>
     <string name="act_speed_chart_description">பயிற்சியின்போது வேகம்: அதிகபட்சம் %1$s</string>
