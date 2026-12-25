@@ -26,9 +26,11 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Every Arabic text that takes a value with letters, drawn on one line after a bare number, with
- * Arabic-Indic and with Latin digits: with [Bidi.inSentence] it keeps its reading order, and with
- * the isolate a formatted value has on its own it does not, so the marks are what holds it.
+ * Every Arabic text that takes a value with letters, drawn on one line, alone and after other
+ * numbers, with Arabic-Indic and with Latin digits: with [Bidi.inSentence] it always keeps its
+ * reading order, and with the isolate a formatted value has on its own it does not, so the marks are
+ * what holds it. Which numbers stand before the value decides whether Android draws an isolate
+ * wrongly, hence the different starts.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -121,14 +123,19 @@ class ArabicValuesInStringsTest(region: String) {
             Density(context),
             LayoutDirection.Rtl,
         )
-        return measurer.measure("${Format.integer(QUANTITY)} · $line", softWrap = false)
-            .outOfArabicOrder()
+        return STARTS.flatMap { numbers ->
+            val start = "${Format.integer(QUANTITY)} · ".repeat(numbers)
+            measurer.measure(start + line, softWrap = false).outOfArabicOrder()
+        }
     }
 
     private class Text(val id: Int, vararg val values: String, val plural: Boolean = false)
 
     companion object {
         private const val QUANTITY = 28
+
+        /** How many numbers stand before a text. */
+        private val STARTS = 0..2
         private val DAY = LocalDate.of(2025, 12, 13)
 
         @JvmStatic

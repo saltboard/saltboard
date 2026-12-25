@@ -28,6 +28,19 @@ class PagerHeading {
     internal var rests by mutableIntStateOf(0)
         private set
 
+    /** How many arrows took over the page of a swipe: the pages turn away from it for each one. */
+    internal var turns by mutableIntStateOf(0)
+        private set
+
+    /** The [turns] the pages have followed. */
+    private var followed = 0
+
+    /** Whether an arrow has taken a swipe over that the pages still follow. */
+    internal val isTurning: Boolean get() = turns != followed
+
+    /** The pages turn to the screen's page now; whether an arrow sends them away from a swipe. */
+    internal fun follow(): Boolean = isTurning.also { followed = turns }
+
     /** Runs [settle], which brings the pages to [page] unless a finger or the app takes over. */
     internal suspend fun settling(page: Int, settle: suspend () -> Unit) {
         this.page = page
@@ -52,6 +65,7 @@ class PagerHeading {
     fun arrow(show: (page: Int) -> Unit, step: () -> Unit): () -> Unit = {
         page?.let {
             page = null
+            turns++
             show(it)
         }
         step()
