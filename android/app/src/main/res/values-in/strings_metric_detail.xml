@@ -108,6 +108,8 @@
     <string name="sleep_coach_night_to">Malam menjelang %1$s</string>
     <string name="sleep_coach_need_label">Kebutuhan tidur Garmin</string>
     <string name="sleep_coach_vs_baseline">%1$s vs nilai dasar Anda %2$s</string>
+    <string name="sleep_coach_above_baseline_spoken">%1$s lebih banyak dari nilai dasar Anda, %2$s</string>
+    <string name="sleep_coach_below_baseline_spoken">%1$s lebih sedikit dari nilai dasar Anda, %2$s</string>
     <string name="sleep_coach_same_as_baseline">Sama dengan nilai dasar Anda %1$s</string>
     <string name="sleep_coach_bedtime">Saran waktu tidur dari Garmin: %1$s</string>
     <string name="sleep_coach_timing_aligned">Waktu tidur terakhir: sesuai dengan jendela waktu tidur Garmin</string>

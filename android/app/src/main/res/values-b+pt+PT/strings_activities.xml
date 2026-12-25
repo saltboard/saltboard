@@ -26,4 +26,5 @@
     <string name="act_type_strength_training">Treino de força</string>
     <string name="act_type_indoor_cardio">Cardio em interior</string>
     <string name="act_type_multi_sport">Multidesporto</string>
+    <string name="act_stat_avg_split">Parcial médio</string>
 </resources>

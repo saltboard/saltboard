@@ -247,5 +247,5 @@ healthy range), as a chart choice and in the hero's composition line; it has no 
 - **Cards:** one merged node with `onClickLabel` "View trend", e.g. "Resting heart rate, 52 beats per minute, 3 below usual. Double-tap to view trend".
 - **Range buttons:** "Last 30 days, selected".
 - **Charts:** a summary per health.md §6, plus `customActions` "Previous point" and "Next point".
-- **Hero:** one text with everything it shows, units in words ("Resting heart rate, 58 beats per minute, +8 · higher than
+- **Hero:** one text with everything it shows, units in words ("Resting heart rate, 58 beats per minute, 8, higher than
   your usual (50)"), and `liveRegion = Polite`, so date changes are announced.

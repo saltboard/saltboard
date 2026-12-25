@@ -5,12 +5,10 @@ package io.github.saltboard.feature.share
 
 import android.content.ActivityNotFoundException
 import android.graphics.Bitmap
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,12 +16,10 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -58,7 +54,6 @@ import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.art.LocalSurfArt
 import io.github.saltboard.core.ui.art.effectiveSceneSetting
 import io.github.saltboard.core.ui.components.SaltboardContainedLoadingIndicator
-import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
 import io.github.saltboard.core.ui.haptics.SaltboardHaptic
 import io.github.saltboard.core.ui.haptics.opening
@@ -67,6 +62,7 @@ import io.github.saltboard.core.ui.map.LocalMapEngine
 import io.github.saltboard.core.ui.map.MapEngine
 import io.github.saltboard.core.ui.session.SessionMetricKind
 import io.github.saltboard.core.ui.session.metricUnit
+import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.di.saltboardViewModel
 import java.time.format.DateTimeFormatter
@@ -380,25 +376,13 @@ private fun ShareBody(
         }
         // Pinned bottom bar.
         Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
-            Row(
-                Modifier.fillMaxWidth().navigationBarsPadding().padding(SaltboardSpacing.m),
-                horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
-            ) {
+            ExportButtons(
                 // Never an image with a part silently left out.
-                val ready = !state.sessions.waiting
-                OutlinedButton(
-                    onClick = { export(ShareTarget.Pictures) },
-                    enabled = ready,
-                    shapes = saltboardButtonShapes(),
-                    modifier = Modifier.weight(1f),
-                ) { Text(stringResource(R.string.share_save)) }
-                Button(
-                    onClick = { export(ShareTarget.Sheet(summary, chooserTitle)) },
-                    enabled = ready,
-                    shapes = saltboardButtonShapes(),
-                    modifier = Modifier.weight(1.4f),
-                ) { Text(stringResource(R.string.share_share)) }
-            }
+                enabled = !state.sessions.waiting,
+                onSave = { export(ShareTarget.Pictures) },
+                onShare = { export(ShareTarget.Sheet(summary, chooserTitle)) },
+                modifier = Modifier.navigationBarsPadding().padding(SaltboardSpacing.m),
+            )
         }
     }
 }
@@ -415,7 +399,7 @@ internal fun shareSummary(content: ShareContent, showName: Boolean): String {
     val hero = content.hero?.let { "${it.number} ${metricUnit(it)}".trim() }
     val duration = content.metrics.firstOrNull { it.kind == SessionMetricKind.Duration }?.number
         ?.takeIf { content.hero?.kind != SessionMetricKind.Duration }
-    return listOfNotNull(shareTitle(content, showName), hero, duration, date).joinToString(", ")
+    return spokenParts(shareTitle(content, showName), hero, duration, date)
 }
 
 /** An aspect ratio, `9:16`, in the locale's digits (`٩:١٦`). */

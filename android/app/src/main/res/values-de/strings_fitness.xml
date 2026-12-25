@@ -12,8 +12,8 @@
     <string name="fitness_actual_age">Tatsächlich %1$d</string>
     <string name="fitness_achievable">Erreichbar %1$d</string>
     <plurals name="fitness_age_a11y">
-        <item quantity="one">Fitnessalter, %1$d Jahr. %2$s</item>
-        <item quantity="other">Fitnessalter, %1$d Jahre. %2$s</item>
+        <item quantity="one">Fitnessalter, %1$d Jahr</item>
+        <item quantity="other">Fitnessalter, %1$d Jahre</item>
     </plurals>
 
     <string name="fitness_change">%1$s in %2$s</string>

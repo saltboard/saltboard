@@ -17,7 +17,9 @@ import io.github.saltboard.core.metric.SummaryPart
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.spokenActivityDuration
+import io.github.saltboard.core.ui.spokenList
 import io.github.saltboard.core.ui.spokenMeasure
+import io.github.saltboard.core.ui.spokenWhole
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.unbroken
 
@@ -36,7 +38,7 @@ fun ActivityTotalsLine(totals: ActivityTotals, modifier: Modifier = Modifier) {
     val text = parts.map { shownText(it) }.joinToString(SEPARATOR)
     val spoken = stringResource(
         R.string.act_summary_cd,
-        parts.map { spokenText(it) }.joinToString(", "),
+        spokenList(parts.map { spokenText(it) }),
     )
     Box(modifier.clearAndSetSemantics { contentDescription = spoken }) {
         WholeWordsText(
@@ -96,8 +98,6 @@ private fun spokenText(part: SummaryPart): String = when (part) {
         spokenActivityDuration(part.seconds),
     )
 
-    is SummaryPart.ActiveKcal -> stringResource(
-        R.string.act_summary_active_kcal_spoken,
-        Format.integer(part.kcal),
-    )
+    is SummaryPart.ActiveKcal ->
+        spokenWhole(R.plurals.act_summary_active_kcal_spoken, Format.integer(part.kcal))
 }

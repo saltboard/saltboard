@@ -144,6 +144,11 @@
         <item quantity="many">%1$s de passos por minuto</item>
         <item quantity="other">%1$s passos por minuto</item>
     </plurals>
+    <plurals name="unit_spoken_rpm">
+        <item quantity="one">%1$s rotação por minuto</item>
+        <item quantity="many">%1$s de rotações por minuto</item>
+        <item quantity="other">%1$s rotações por minuto</item>
+    </plurals>
     <plurals name="unit_spoken_strokes_per_minute">
         <item quantity="one">%1$s braçada por minuto</item>
         <item quantity="many">%1$s de braçadas por minuto</item>
@@ -164,6 +169,7 @@
         <item quantity="many">%d de segundos</item>
         <item quantity="other">%d segundos</item>
     </plurals>
+    <string name="unit_spoken_duration_join">%1$s %2$s</string>
     <string name="unit_spoken_no_time">nenhum minuto</string>
     <string name="unit_spoken_under_a_minute">menos de um minuto</string>
     <!-- Portuguese says 0 in the plural ("0 metros"), though CLDR "one" covers 0. -->

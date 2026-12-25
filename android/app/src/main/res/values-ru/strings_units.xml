@@ -159,6 +159,12 @@
         <item quantity="many">%1$s шагов в минуту</item>
         <item quantity="other">%1$s шага в минуту</item>
     </plurals>
+    <plurals name="unit_spoken_rpm">
+        <item quantity="one">%1$s оборот в минуту</item>
+        <item quantity="few">%1$s оборота в минуту</item>
+        <item quantity="many">%1$s оборотов в минуту</item>
+        <item quantity="other">%1$s оборота в минуту</item>
+    </plurals>
     <plurals name="unit_spoken_strokes_per_minute">
         <item quantity="one">%1$s гребок в минуту</item>
         <item quantity="few">%1$s гребка в минуту</item>
@@ -183,6 +189,7 @@
         <item quantity="many">%d секунд</item>
         <item quantity="other">%d секунды</item>
     </plurals>
+    <string name="unit_spoken_duration_join">%1$s %2$s</string>
     <string name="unit_spoken_no_time">ноль минут</string>
     <string name="unit_spoken_under_a_minute">меньше минуты</string>
     <plurals name="unit_spoken_ms">

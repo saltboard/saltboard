@@ -97,7 +97,8 @@ repository root, except `app/…` and `gradle/…`, which are inside this folder
   synthetic (`fixtures/`, copied into `app/src/test/resources/fixtures/`). Test classes run in up to four parallel
   processes (`app/build.gradle.kts`): no fixed ports or shared files, and a class that takes over half a minute
   holds up the whole run. A test that draws the whole app waits with `testing/Settle.kt` for what it expects to
-  see, never with a `Thread.sleep` long enough to be safe. Line coverage is measured by
+  see, never with a `Thread.sleep` long enough to be safe, and takes the compose rule of `junit4.v2`, which draws
+  only on the test's thread (`SettleTest`). Line coverage is measured by
   Kover (CI job summary + the `reports` artifact); no gate yet (`android/docs/code-quality-tooling.md`).
 - UI text only in `res/values/strings*.xml` (+ the same key in every shipped `values-<lang>/`, today
   `pl`, `ar`, `ru`, `de`, `es`, `fr`, `b+zh+Hans`, `b+zh+Hant`, `ja`, `pt`, `in`; `b+pt+PT` holds only the

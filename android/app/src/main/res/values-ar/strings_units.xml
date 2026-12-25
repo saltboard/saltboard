@@ -202,6 +202,14 @@
         <item quantity="many">&#x200F;%1$s خطوة في الدقيقة</item>
         <item quantity="other">&#x200F;%1$s خطوة في الدقيقة</item>
     </plurals>
+    <plurals name="unit_spoken_rpm">
+        <item quantity="zero">&#x200F;%1$s دورة في الدقيقة</item>
+        <item quantity="one">دورة واحدة في الدقيقة</item>
+        <item quantity="two">دورتان في الدقيقة</item>
+        <item quantity="few">&#x200F;%1$s دورات في الدقيقة</item>
+        <item quantity="many">&#x200F;%1$s دورة في الدقيقة</item>
+        <item quantity="other">&#x200F;%1$s دورة في الدقيقة</item>
+    </plurals>
     <plurals name="unit_spoken_strokes_per_minute">
         <item quantity="zero">&#x200F;%1$s ضربة في الدقيقة</item>
         <item quantity="one">ضربة واحدة في الدقيقة</item>
@@ -234,6 +242,7 @@
         <item quantity="many">&#x200F;%d ثانية</item>
         <item quantity="other">&#x200F;%d ثانية</item>
     </plurals>
+    <string name="unit_spoken_duration_join">&#x200F;%1$s و%2$s</string>
     <string name="unit_spoken_no_time">صفر دقيقة</string>
     <string name="unit_spoken_under_a_minute">أقل من دقيقة</string>
     <plurals name="unit_spoken_ms">

@@ -31,7 +31,9 @@
     <string name="act_summary_cd">Ringkasan: %1$s</string>
     <string name="act_summary_in_water_spoken">%1$s di air</string>
     <string name="act_summary_of_which_in_water_spoken">termasuk %1$s di air</string>
-    <string name="act_summary_active_kcal_spoken">%1$s kilokalori aktif</string>
+    <plurals name="act_summary_active_kcal_spoken">
+        <item quantity="other">%1$s kilokalori aktif</item>
+    </plurals>
     <string name="act_filter_groups">Kelompok</string>
     <string name="act_filter_types">Jenis</string>
     <string name="act_filter_more">Lainnya (%1$d)</string>
@@ -57,7 +59,7 @@
     <string name="act_hot_season_note">Lari di musim panas. Pace dan HR tidak bisa langsung dibandingkan dengan bulan-bulan yang lebih sejuk.</string>
     <string name="act_gps_approx_note">GPS bergeser di dalam air, jadi jaraknya hanya perkiraan.</string>
     <string name="act_elevation_unreliable_note">Jam tangan merekam ketinggian yang tidak valid, jadi total pendakian tidak dapat diandalkan.</string>
-    <string name="act_hr_chart_description">Denyut jantung selama aktivitas: rata-rata %1$s, tertinggi %2$s denyut per menit</string>
+    <string name="act_hr_chart_description">Denyut jantung selama aktivitas: rata-rata %1$s, tertinggi %2$s</string>
     <string name="act_speed_chart_description">Kecepatan selama aktivitas: tertinggi %1$s</string>
     <string name="act_chart_waves_legend">Area berarsir adalah ombak</string>
     <string name="act_chart_runs_legend">Area berarsir adalah putaran</string>
@@ -87,10 +89,9 @@
     <string name="act_stat_calories">Kalori</string>
     <string name="act_calories_active">aktif</string>
     <string name="act_calories_resting">istirahat</string>
-    <string name="act_calories_description">Kalori, total %1$s kilokalori: %2$s aktif, %3$s istirahat</string>
     <string name="act_stat_steps">Langkah</string>
     <string name="act_stat_intensity_minutes">Intensitas</string>
-    <string name="act_stat_swolf">Swolf</string>
+    <string name="act_stat_swolf">SWOLF</string>
     <string name="act_stat_strokes">Stroke</string>
     <string name="act_stat_stroke_rate">Tingkat stroke</string>
     <string name="act_stat_stroke_distance">Jarak per stroke</string>

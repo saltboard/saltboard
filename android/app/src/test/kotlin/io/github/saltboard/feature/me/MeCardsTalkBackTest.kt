@@ -99,7 +99,7 @@ class MeCardsTalkBackTest {
             "1.2 higher vs the 90 days before",
             "Typical value of the last 90 days 47.4, before 46.2",
             "3.7 higher from 2022 to 2026",
-            "Typical value per year: 2022, 44.3",
+            "Typical value per year, 2022: 44.3",
         ).forEach { assertEquals("$it: $spoken", 1, spoken.split(it).size - 1) }
         assertEquals("only the button's own text", listOf("Show earlier"), card.exposedTexts())
         // The values of the years are written under the chart, and read with the card only.

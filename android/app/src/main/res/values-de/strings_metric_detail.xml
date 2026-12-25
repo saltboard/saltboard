@@ -107,6 +107,8 @@
     <string name="sleep_coach_night_to">Nacht zum %1$s</string>
     <string name="sleep_coach_need_label">Garmin-Schlafbedarf</string>
     <string name="sleep_coach_vs_baseline">%1$s ggü. deinem Basiswert %2$s</string>
+    <string name="sleep_coach_above_baseline_spoken">%1$s mehr als dein Basiswert von %2$s</string>
+    <string name="sleep_coach_below_baseline_spoken">%1$s weniger als dein Basiswert von %2$s</string>
     <string name="sleep_coach_same_as_baseline">Wie dein Basiswert %1$s</string>
     <string name="sleep_coach_bedtime">Garmin empfiehlt Bett um %1$s</string>
     <string name="sleep_coach_timing_aligned">Letzter Schlaf: im Zeitfenster von Garmin</string>

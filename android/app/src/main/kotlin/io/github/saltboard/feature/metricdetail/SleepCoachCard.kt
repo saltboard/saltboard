@@ -51,8 +51,8 @@ import io.github.saltboard.core.ui.components.SaltboardShape
 import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
 import io.github.saltboard.core.ui.components.saltboardShape
 import io.github.saltboard.core.ui.is24HourClock
-import io.github.saltboard.core.ui.signed
 import io.github.saltboard.core.ui.spokenDuration
+import io.github.saltboard.core.ui.spokenSentences
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.metricNumber
@@ -75,11 +75,7 @@ internal fun SleepCoachCard(coach: SleepCoach, date: LocalDate) {
     val is24Hour = is24HourClock()
     var showInfo by rememberSaveable { mutableStateOf(false) }
     val needText = Format.duration(coach.needMinutes * 60)
-    val baselineLine = baselineText(
-        coach,
-        duration = { Bidi.inSentence(Format.duration(it * 60)) },
-        signed = { Bidi.inSentence(Format.signedMinutes(it)) },
-    )
+    val baselineLine = baselineText(coach)
     val bedtime = coach.bedtime?.let { Format.timeWindow(it.start, it.end, is24Hour) }
     val bedtimeLine = bedtime?.let {
         stringResource(R.string.sleep_coach_bedtime, Bidi.inSentence(it))
@@ -93,19 +89,14 @@ internal fun SleepCoachCard(coach: SleepCoach, date: LocalDate) {
     val reasons = coach.reasons.map { stringResource(it.textRes()) }
     val needLabel = stringResource(R.string.sleep_coach_need_label)
     // Garmin's times in words: TalkBack reads only this for the figures below the title.
-    val spokenBaseline = baselineText(
-        coach,
-        duration = { spokenDuration(it * 60.0) },
-        signed = { signed(it.toDouble(), spokenDuration(abs(it) * 60.0)) },
+    val spoken = spokenSentences(
+        listOfNotNull(
+            nightLabel,
+            "$needLabel ${spokenDuration(coach.needMinutes * 60.0)}",
+            spokenBaselineText(coach),
+            bedtime?.let { stringResource(R.string.sleep_coach_bedtime, it) },
+        ) + reasons + listOfNotNull(timingLine),
     )
-    val spoken = listOfNotNull(
-        nightLabel,
-        "$needLabel ${spokenDuration(coach.needMinutes * 60.0)}",
-        spokenBaseline,
-        bedtime?.let { stringResource(R.string.sleep_coach_bedtime, it) },
-        reasons.joinToString(". ").takeIf { it.isNotEmpty() },
-        timingLine,
-    ).joinToString(". ")
     SaltboardCard {
         Column(
             Modifier.padding(SaltboardSpacing.cardPadding),
@@ -168,22 +159,33 @@ internal fun SleepCoachCard(coach: SleepCoach, date: LocalDate) {
 
 /**
  * The need against the baseline ("−20m vs your baseline 8h 00m"), or that they are the same;
- * null without a baseline. [duration] writes minutes and [signed] the signed difference, in
- * symbols for the screen and in words for TalkBack.
+ * null without a baseline.
  */
 @Composable
-private fun baselineText(
-    coach: SleepCoach,
-    duration: @Composable (Int) -> String,
-    signed: @Composable (Int) -> String,
-): String? {
-    val baseline = coach.baselineMinutes ?: return null
+private fun baselineText(coach: SleepCoach): String? {
+    val baseline = coach.baselineMinutes?.let { Bidi.inSentence(Format.duration(it * 60)) }
+        ?: return null
     val delta = coach.deltaMinutes ?: 0
-    return if (delta == 0) {
-        stringResource(R.string.sleep_coach_same_as_baseline, duration(baseline))
-    } else {
-        stringResource(R.string.sleep_coach_vs_baseline, signed(delta), duration(baseline))
-    }
+    if (delta == 0) return stringResource(R.string.sleep_coach_same_as_baseline, baseline)
+    val signed = Bidi.inSentence(Format.signedMinutes(delta))
+    return stringResource(R.string.sleep_coach_vs_baseline, signed, baseline)
+}
+
+/** [baselineText] for TalkBack: "20 minutes less than your baseline of 8 hours", without a sign. */
+@Composable
+private fun spokenBaselineText(coach: SleepCoach): String? {
+    val baseline = coach.baselineMinutes?.let { spokenDuration(it * 60.0) } ?: return null
+    val delta = coach.deltaMinutes ?: 0
+    if (delta == 0) return stringResource(R.string.sleep_coach_same_as_baseline, baseline)
+    return stringResource(
+        if (delta > 0) {
+            R.string.sleep_coach_above_baseline_spoken
+        } else {
+            R.string.sleep_coach_below_baseline_spoken
+        },
+        spokenDuration(abs(delta) * 60.0),
+        baseline,
+    )
 }
 
 /** The moon in a 16 % tint of the sleep series colour, clipped to the M3E `Cookie9Sided`. */

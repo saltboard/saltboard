@@ -45,6 +45,7 @@ import io.github.saltboard.core.ui.components.numberWithUnit
 import io.github.saltboard.core.ui.components.viewTrendClickable
 import io.github.saltboard.core.ui.loadingText
 import io.github.saltboard.core.ui.spokenParts
+import io.github.saltboard.core.ui.spokenWhole
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.Topic
@@ -75,7 +76,7 @@ internal fun CaloriesCard(
         null -> null
     }
     val spoken = spokenCalories(calories, isToday, missing)
-        .withSentence(captionText?.let { "$it." })
+        .withSentence(captionText)
     val reason = reasonText(missing)
     val parts = calories?.takeIf { it.hasBar }
     SaltboardCard(
@@ -122,23 +123,16 @@ private fun spokenCalories(
 ): String {
     val label =
         stringResource(if (isToday) R.string.today_calories_so_far else R.string.today_calories)
-    return when {
-        calories == null -> spokenParts(label, spokenReasonText(missing))
-
-        calories.hasBar -> stringResource(
-            R.string.today_calories_a11y,
-            label,
-            Format.integer(calories.total),
-            Format.integer(calories.active),
-            Format.integer(calories.resting),
-        )
-
-        else -> stringResource(
-            R.string.today_calories_a11y_total,
-            label,
-            Format.integer(calories.total),
-        )
-    }
+    if (calories == null) return spokenParts(label, spokenReasonText(missing))
+    val total = spokenWhole(R.plurals.unit_spoken_kcal, Format.integer(calories.total))
+    if (!calories.hasBar) return spokenParts(label, total)
+    return stringResource(
+        R.string.calories_a11y,
+        label,
+        total,
+        Format.integer(calories.active),
+        Format.integer(calories.resting),
+    )
 }
 
 /** The badge, "Calories" and the [total]; null = unknown. */

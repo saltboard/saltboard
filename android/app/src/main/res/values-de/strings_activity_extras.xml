@@ -38,7 +38,7 @@
     <string name="act_laps_elevation_note">Schattiert = Höhenprofil</string>
     <string name="act_laps_grey_note">Grau = Aufwärmen, Erholung, Abwärmen</string>
     <string name="act_laps_rest_note">Grau = Pause</string>
-    <string name="act_laps_fastest">Schnellste</string>
+    <string name="act_laps_fastest">Am schnellsten</string>
     <string name="act_col_lap">Runde</string>
     <string name="act_col_km">km</string>
     <string name="act_col_interval">Intervall</string>
@@ -75,20 +75,13 @@
     <string name="act_lap_climb_spoken">Anstieg %1$s, Abstieg %2$s</string>
     <string name="act_lap_show_whole">Ganze Aktivität zeigen</string>
     <string name="act_laps_chart_description">%1$s im Vergleich zum Durchschnitt von %2$s.</string>
-    <string name="act_laps_chart_fastest">Schnellste: %1$s %2$d, %3$s, %4$s.</string>
-    <string name="act_laps_chart_slowest">Langsamste: %1$s %2$d, %3$s.</string>
+    <string name="act_laps_chart_fastest">Am schnellsten: %1$s, %2$s, %3$s.</string>
+    <string name="act_laps_chart_slowest">Am langsamsten: %1$s, %2$s.</string>
     <string name="act_stat_lap_calories">Kalorien · Runde gesamt</string>
 
-    <string name="act_noun_wave">Welle</string>
-    <string name="act_noun_run">Abfahrt</string>
-    <string name="act_noun_lap">Runde</string>
-    <string name="act_noun_split">Split</string>
-    <string name="act_noun_interval">Intervall</string>
-    <string name="act_noun_wave_title">Welle</string>
-    <string name="act_noun_run_title">Abfahrt</string>
-    <string name="act_noun_lap_title">Runde</string>
-    <string name="act_noun_split_title">Split</string>
-    <string name="act_noun_interval_title">Intervall</string>
+    <string name="act_lap_number">Runde %1$d</string>
+    <string name="act_split_number">Split %1$d</string>
+    <string name="act_interval_number">Intervall %1$d</string>
     <string name="act_lap_no_gps">Kein GPS für diese Runde</string>
     <string name="act_split_no_gps">Kein GPS für diesen Split</string>
     <string name="act_interval_no_gps">Kein GPS für dieses Intervall</string>
@@ -134,10 +127,8 @@
         <item quantity="one">%1$d Intervall</item>
         <item quantity="other">%1$d Intervalle</item>
     </plurals>
-    <string name="act_scope_entry_of">%1$s %2$d von %3$d</string>
-    <string name="act_scope_entry">%1$s %2$d</string>
-    <string name="act_scope_entry_starred">%1$s %2$d, %3$s</string>
-    <string name="act_scope_announce_entry">%1$s %2$d von %3$d%4$s. Werte nur für diese Auswahl (%5$s).%6$s</string>
+    <string name="act_scope_entry_of">%1$s von %2$d</string>
+    <string name="act_scope_stats_entry">Werte nur für diese Auswahl</string>
     <string name="act_scope_announce_whole">%1$s, %2$s. Werte für alles.</string>
 
     <string name="act_fit_title_waves">Wellen nicht geladen</string>

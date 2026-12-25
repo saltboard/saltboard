@@ -49,7 +49,9 @@ import io.github.saltboard.core.ui.linkOut
 import io.github.saltboard.core.ui.openGarminConnectApp
 import io.github.saltboard.core.ui.signed
 import io.github.saltboard.core.ui.spokenDuration
+import io.github.saltboard.core.ui.spokenList
 import io.github.saltboard.core.ui.spokenMetricValue
+import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.titleRes
@@ -168,13 +170,10 @@ private fun Hero(state: MetricDetailUiState) {
     } else {
         emptyList()
     }
-    val description = buildList {
-        add(stringResource(metric.titleRes()))
-        add(spokenValue)
-        addAll(spokenWeightLines)
-        qualifier?.let { add(it) }
-        usual?.let { add(it.spoken) }
-    }.joinToString(", ")
+    val description = spokenList(
+        listOf(stringResource(metric.titleRes()), spokenValue) + spokenWeightLines +
+            listOfNotNull(qualifier, usual?.spoken),
+    )
     Column(
         // One text with everything the hero shows: its children's symbols are never read (#278).
         modifier = Modifier.fillMaxWidth().clearAndSetSemantics {
@@ -257,10 +256,8 @@ internal fun usualLine(state: MetricDetailUiState, value: Double): UsualLine? {
     val baseline = MetricDetailMath.baseline(state.history.primary, state.date)
     val change = MetricDetailMath.changeVsUsual(metric, value, baseline)
     if (change != null && baseline != null) {
-        val text = changeVsUsualText(change, baseline.mean, place = { Bidi.inSentence(it) }) {
-            formatValue(metric, it)
-        }
-        val spoken = changeVsUsualText(change, baseline.mean, place = { it }) {
+        val text = changeVsUsualText(change, baseline.mean) { formatValue(metric, it) }
+        val spoken = changeVsUsualText(change, baseline.mean, spoken = true) {
             if (metric == DetailMetric.Sleep) spokenDuration(it * 3600) else formatValue(metric, it)
         }
         return UsualLine(text, spoken, change)
@@ -356,28 +353,27 @@ private fun qualifierText(state: MetricDetailUiState, value: Double?): String? =
 
 /**
  * "+8 · higher than your usual (50)", or only the words when it is the same as usual; [write]
- * writes a value of the metric, and [place] fits a written one into the sentence.
+ * writes a value of the metric. [spoken] writes it for TalkBack: "8, higher than your usual (50)",
+ * without the sign, which the words say.
  */
 @Composable
 private fun changeVsUsualText(
     change: Change,
     usual: Double,
-    place: (String) -> String,
+    spoken: Boolean = false,
     write: @Composable (Double) -> String,
 ): String {
-    val usualText = place(write(usual))
+    val usualText = write(usual).let { if (spoken) it else Bidi.inSentence(it) }
     val word = when (change.direction) {
         Direction.Up -> stringResource(R.string.metric_above_usual, usualText)
         Direction.Down -> stringResource(R.string.metric_below_usual, usualText)
         Direction.Same -> stringResource(R.string.metric_same_as_usual, usualText)
     }
-    val number = if (change.isPercent) {
-        signed(
-            change.delta,
-            Format.integer(abs(change.delta)) + "%",
-        )
-    } else {
-        signed(change.delta, write(abs(change.delta)))
+    val size = abs(change.delta)
+    val number = if (change.isPercent) Format.integer(size) + "%" else write(size)
+    return when {
+        change.direction == Direction.Same -> word
+        spoken -> spokenParts(number, word)
+        else -> "${Bidi.inSentence(signed(change.delta, number))} · $word"
     }
-    return if (change.direction == Direction.Same) word else "${place(number)} · $word"
 }

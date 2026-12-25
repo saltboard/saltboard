@@ -36,14 +36,14 @@ import io.github.saltboard.core.ui.haptics.rememberScrollHaptics
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.motion.edgeSpring
 import io.github.saltboard.core.ui.motion.rememberEdgeSpring
+import io.github.saltboard.core.ui.spokenParts
+import io.github.saltboard.core.ui.spokenSentences
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.translucent.SidewaysScroll
 
-/** Words of a [ScopeSet]: its noun in both cases, the whole and its chip, the star's word, the count. */
+/** Words of a [ScopeSet]: the whole and its chip, the star's word, the count. */
 private data class ScopeWords(
-    val noun: String,
-    val nounTitle: String,
     val wholeChip: String,
     val wholeName: String,
     val star: String,
@@ -52,22 +52,6 @@ private data class ScopeWords(
 
 @Composable
 private fun scopeWords(set: ScopeSet): ScopeWords {
-    val (noun, title) = when (set.noun) {
-        ScopeNoun.Wave -> stringResource(R.string.act_noun_wave) to
-            stringResource(R.string.act_noun_wave_title)
-
-        ScopeNoun.Run -> stringResource(R.string.act_noun_run) to
-            stringResource(R.string.act_noun_run_title)
-
-        ScopeNoun.Lap -> stringResource(R.string.act_noun_lap) to
-            stringResource(R.string.act_noun_lap_title)
-
-        ScopeNoun.Split -> stringResource(R.string.act_noun_split) to
-            stringResource(R.string.act_noun_split_title)
-
-        ScopeNoun.Interval -> stringResource(R.string.act_noun_interval) to
-            stringResource(R.string.act_noun_interval_title)
-    }
     val wholeName = when (set.whole) {
         WholeNoun.Session -> stringResource(R.string.act_scope_session_cd)
         WholeNoun.Run -> stringResource(R.string.act_whole_run)
@@ -93,8 +77,6 @@ private fun scopeWords(set: ScopeSet): ScopeWords {
         )
     }
     return ScopeWords(
-        noun = noun,
-        nounTitle = title,
         wholeChip = if (set.whole ==
             WholeNoun.Session
         ) {
@@ -113,6 +95,19 @@ private fun scopeWords(set: ScopeSet): ScopeWords {
         count = count,
     )
 }
+
+/** "Lap 3", "Wave 5": the entry [number] of a set of [this] noun. */
+@Composable
+private fun ScopeNoun.entry(number: Int): String = stringResource(
+    when (this) {
+        ScopeNoun.Wave -> R.string.act_wave_number
+        ScopeNoun.Run -> R.string.act_run_number
+        ScopeNoun.Lap -> R.string.act_lap_number
+        ScopeNoun.Split -> R.string.act_split_number
+        ScopeNoun.Interval -> R.string.act_interval_number
+    },
+    number,
+)
 
 /** What the strong card says about its scope: two lines, and one text for TalkBack. */
 internal data class ScopeText(val title: String, val detail: String?, val spoken: String)
@@ -134,19 +129,15 @@ internal fun scopeText(scopes: ScopeSet, selected: RunScope?): ScopeText {
     }
     val place = scopes.entries.indexOf(selected) + 1
     val entry =
-        stringResource(R.string.act_scope_entry_of, words.nounTitle, place, scopes.count)
+        stringResource(R.string.act_scope_entry_of, scopes.noun.entry(place), scopes.count)
     return ScopeText(
         title = if (selected.isLongest) "$entry · ${words.star}" else entry,
         detail = selected.clockText(is24HourClock()),
-        spoken = stringResource(
-            R.string.act_scope_announce_entry,
-            words.nounTitle,
-            place,
-            scopes.count,
-            if (selected.isLongest) ", " + words.star.lowercase() else "",
-            words.noun,
+        spoken = spokenSentences(
+            spokenParts(entry, words.star.takeIf { selected.isLongest }),
+            stringResource(R.string.act_scope_stats_entry),
             // An entry without GPS says so, as its note does: the map draws no route for it.
-            if (selected.hasGps) "" else " " + stringResource(scopes.noun.noGps),
+            if (selected.hasGps) null else stringResource(scopes.noun.noGps),
         ),
     )
 }
@@ -205,7 +196,10 @@ internal fun ScopeBar(scopes: ScopeSet, selected: Int?, onSelect: (Int?) -> Unit
             itemsIndexed(scopes.entries, key = { _, entry -> entry.number }) { i, entry ->
                 EntryChip(
                     entry,
-                    words,
+                    description = spokenParts(
+                        scopes.noun.entry(entry.number),
+                        words.star.takeIf { entry.isLongest },
+                    ),
                     chosen = selected == entry.number,
                     onSelect = onSelect,
                     modifier = Modifier.testTag("$SCOPE_CHIPS_TAG${i + 1}"),
@@ -215,25 +209,18 @@ internal fun ScopeBar(scopes: ScopeSet, selected: Int?, onSelect: (Int?) -> Unit
     }
 }
 
-/** The chip of one [entry]; while it is [chosen] a tap goes back to the whole activity. */
+/**
+ * The chip of one [entry], read as [description]; while it is [chosen] a tap goes back to the whole
+ * activity.
+ */
 @Composable
 private fun EntryChip(
     entry: RunScope,
-    words: ScopeWords,
+    description: String,
     chosen: Boolean,
     onSelect: (Int?) -> Unit,
     modifier: Modifier,
 ) {
-    val description = if (entry.isLongest) {
-        stringResource(
-            R.string.act_scope_entry_starred,
-            words.nounTitle,
-            entry.number,
-            words.star.lowercase(),
-        )
-    } else {
-        stringResource(R.string.act_scope_entry, words.nounTitle, entry.number)
-    }
     val showWhole = stringResource(R.string.act_lap_show_whole)
     ChoiceChip(
         selected = chosen,

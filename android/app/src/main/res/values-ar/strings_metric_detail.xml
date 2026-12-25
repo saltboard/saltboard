@@ -125,6 +125,8 @@
     <string name="sleep_coach_night_to">الليلة حتى %1$s</string>
     <string name="sleep_coach_need_label">احتياج النوم من Garmin</string>
     <string name="sleep_coach_vs_baseline">&#x200F;%1$s مقارنة بخط الأساس %2$s</string>
+    <string name="sleep_coach_above_baseline_spoken">أكثر من خط الأساس لديك (%2$s)، الفارق: %1$s</string>
+    <string name="sleep_coach_below_baseline_spoken">أقل من خط الأساس لديك (%2$s)، الفارق: %1$s</string>
     <string name="sleep_coach_same_as_baseline">مثل خط الأساس لديك %1$s</string>
     <string name="sleep_coach_bedtime">تقترح Garmin النوم %1$s</string>
     <string name="sleep_coach_timing_aligned">توقيت آخر نوم: متوافق مع نافذة Garmin</string>

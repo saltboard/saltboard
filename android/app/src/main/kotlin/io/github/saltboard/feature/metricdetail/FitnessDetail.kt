@@ -8,12 +8,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,11 +20,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
@@ -44,10 +38,9 @@ import io.github.saltboard.core.ui.chart.SaltboardLineChart
 import io.github.saltboard.core.ui.chart.describeUsualRange
 import io.github.saltboard.core.ui.chart.levelTicks
 import io.github.saltboard.core.ui.chart.yearLevels
+import io.github.saltboard.core.ui.components.ConnectedChoiceRow
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.fitnessPeriodText
-import io.github.saltboard.core.ui.components.saltboardConnectedButtonShapes
-import io.github.saltboard.core.ui.haptics.choosing
 import io.github.saltboard.core.ui.spokenMetricValue
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -321,41 +314,23 @@ private fun Legend(text: String) {
     )
 }
 
-/** Connected Running | Cycling toggle (same M3E button group as the range selector). */
+/** "Running | Cycling": the sport whose VO2max the history shows. */
 @Composable
-private fun SportToggle(selected: Vo2Sport, onSelect: (Vo2Sport) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-    ) {
-        Vo2Sport.entries.forEachIndexed { i, sport ->
-            val checked = sport == selected
-            val select = choosing { onSelect(sport) }
-            ToggleButton(
-                checked = checked,
-                onCheckedChange = { if (!checked) select() },
-                shapes = saltboardConnectedButtonShapes(i, Vo2Sport.entries.size),
-                modifier = Modifier.weight(1f).semantics {
-                    role = Role.RadioButton
-                    this.selected = checked
-                },
-            ) {
-                Text(
-                    stringResource(
-                        if (sport ==
-                            Vo2Sport.Running
-                        ) {
-                            R.string.fitness_running
-                        } else {
-                            R.string.fitness_cycling
-                        },
-                    ),
-                    maxLines = 1,
-                )
-            }
-        }
-    }
-}
+internal fun SportToggle(selected: Vo2Sport, onSelect: (Vo2Sport) -> Unit) = ConnectedChoiceRow(
+    options = Vo2Sport.entries,
+    selected = selected,
+    label = {
+        stringResource(
+            when (it) {
+                Vo2Sport.Running -> R.string.fitness_running
+                Vo2Sport.Cycling -> R.string.fitness_cycling
+            },
+        )
+    },
+    onSelect = onSelect,
+    maxLines = 1,
+    wraps = true,
+)
 
 /** "What Garmin looks at": Garmin's fitness-age inputs by priority, values only, no colour (section 4). */
 @Composable

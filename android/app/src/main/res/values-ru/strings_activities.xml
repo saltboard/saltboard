@@ -35,7 +35,12 @@
     <string name="act_summary_cd">Итого: %1$s</string>
     <string name="act_summary_in_water_spoken">%1$s в воде</string>
     <string name="act_summary_of_which_in_water_spoken">из них %1$s в воде</string>
-    <string name="act_summary_active_kcal_spoken">%1$s активных килокалорий</string>
+    <plurals name="act_summary_active_kcal_spoken">
+        <item quantity="one">%1$s активная килокалория</item>
+        <item quantity="few">%1$s активные килокалории</item>
+        <item quantity="many">%1$s активных килокалорий</item>
+        <item quantity="other">%1$s активной килокалории</item>
+    </plurals>
     <string name="act_filter_groups">Группы</string>
     <string name="act_filter_types">Типы</string>
     <string name="act_filter_more">Ещё (%1$d)</string>
@@ -61,7 +66,7 @@
     <string name="act_hot_season_note">Пробежка в жаркий сезон. Темп и пульс нельзя напрямую сравнивать с более прохладными месяцами.</string>
     <string name="act_gps_approx_note">В воде GPS дрейфует, поэтому расстояние приблизительное.</string>
     <string name="act_elevation_unreliable_note">Часы записали неверную высоту, поэтому набор высоты недостоверен.</string>
-    <string name="act_hr_chart_description">Пульс во время занятия: средний %1$s, максимальный %2$s ударов в минуту</string>
+    <string name="act_hr_chart_description">Пульс во время занятия: средний %1$s, максимальный %2$s</string>
     <string name="act_speed_chart_description">Скорость во время занятия: максимальная %1$s</string>
     <string name="act_chart_waves_legend">Затенённые области — волны</string>
     <string name="act_chart_runs_legend">Затенённые области — спуски</string>
@@ -97,7 +102,6 @@
     <string name="act_stat_calories">Калории</string>
     <string name="act_calories_active">активные</string>
     <string name="act_calories_resting">в покое</string>
-    <string name="act_calories_description">Калории, всего %1$s килокалорий: %2$s активных, %3$s в покое</string>
     <string name="act_stat_steps">Шаги</string>
     <string name="act_stat_intensity_minutes">Интенсивность</string>
     <string name="act_stat_swolf">SWOLF</string>

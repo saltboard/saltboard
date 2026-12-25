@@ -13,7 +13,7 @@
     <string name="fitness_actual_age">实际年龄 %1$d</string>
     <string name="fitness_achievable">可达到 %1$d</string>
     <plurals name="fitness_age_a11y">
-        <item quantity="other">体能年龄，%1$d 岁。%2$s</item>
+        <item quantity="other">体能年龄，%1$d 岁</item>
     </plurals>
     <string name="fitness_change">%2$s内 %1$s</string>
     <string name="fitness_change_same">%1$s内基本不变</string>

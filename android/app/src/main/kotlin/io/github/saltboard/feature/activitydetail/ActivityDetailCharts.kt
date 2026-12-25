@@ -33,9 +33,11 @@ import io.github.saltboard.core.ui.components.ChartSkeleton
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.SkeletonText
 import io.github.saltboard.core.ui.components.loadingCard
+import io.github.saltboard.core.ui.spokenBpm
 import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import io.github.saltboard.core.ui.withSentence
 
 /**
  * The charts of one scope ([current] run or lap, null = the whole activity): the details'
@@ -190,16 +192,13 @@ private fun speedNote(runBands: RunBands): String? =
 private fun withRunBands(description: String, runBands: RunBands): String = if (runBands.isEmpty) {
     description
 } else {
-    description + ". " +
-        pluralStringResource(
-            if (runBands.noun == ScopeNoun.Run) {
-                R.plurals.act_chart_runs_description
-            } else {
-                R.plurals.act_chart_waves_description
-            },
-            runBands.ranges.size,
-            runBands.ranges.size,
-        )
+    val noun = if (runBands.noun == ScopeNoun.Run) {
+        R.plurals.act_chart_runs_description
+    } else {
+        R.plurals.act_chart_waves_description
+    }
+    val count = runBands.ranges.size
+    description.withSentence(pluralStringResource(noun, count, count))
 }
 
 @Composable
@@ -213,7 +212,7 @@ private fun HeartRateCard(
         stringResource(
             R.string.act_hr_chart_description,
             Format.integer(series.average),
-            Format.integer(series.max),
+            spokenBpm(series.max),
         ),
         runBands,
     )

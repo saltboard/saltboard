@@ -52,6 +52,7 @@ import io.github.saltboard.core.ui.chart.chartAxisNumber
 import io.github.saltboard.core.ui.chart.niceTicks
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.session.pagePart
+import io.github.saltboard.core.ui.spokenBpm
 import io.github.saltboard.core.ui.spokenNoMinutes
 import io.github.saltboard.core.ui.spokenValue
 import io.github.saltboard.core.ui.spokenWhole
@@ -147,13 +148,12 @@ private fun spokenChartValue(
 ): String {
     val number = valueText(metric, value)
     return when (metric) {
-        ChartMetric.HeartRate -> "$number ${stringResource(R.string.unit_bpm_spoken)}"
+        ChartMetric.HeartRate -> spokenBpm(value)
 
-        ChartMetric.Cadence -> if (footCadence) {
-            spokenWhole(R.plurals.unit_spoken_steps_per_minute, number)
-        } else {
-            "$number ${stringResource(R.string.unit_rpm_spoken)}"
-        }
+        ChartMetric.Cadence -> spokenWhole(
+            if (footCadence) R.plurals.unit_spoken_steps_per_minute else R.plurals.unit_spoken_rpm,
+            number,
+        )
 
         else -> spokenValue(number, symbol)
     }
@@ -422,7 +422,7 @@ private fun ZoneRow(row: HrZoneRow) {
         ?: stringResource(R.string.act_zone_range_open, row.lowBpm)
     val spokenRange =
         row.highBpm?.let { stringResource(R.string.act_zone_range_spoken, row.lowBpm, it) }
-            ?: stringResource(R.string.act_zone_range_open_spoken, row.lowBpm)
+            ?: stringResource(R.string.act_zone_range_open_spoken, spokenBpm(row.lowBpm))
     val spoken = stringResource(
         R.string.act_zone_row_spoken,
         row.zone,

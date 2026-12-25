@@ -16,7 +16,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.ui.Bidi
@@ -65,8 +64,11 @@ internal fun HeartRateCard(
     } else {
         null
     }
-    val range =
-        stringResource(R.string.today_hr_a11y, Format.integer(hr.min), Format.integer(hr.max))
+    val range = stringResource(
+        R.string.today_hr_a11y,
+        Format.integer(hr.min),
+        hr.max?.let { spokenBpm(it) } ?: Format.integer(null),
+    )
     val spoken = spokenParts(
         range,
         latest?.let { stringResource(R.string.today_hr_latest, spokenBpm(last), time) },
@@ -81,7 +83,7 @@ internal fun HeartRateCard(
         ),
     ) {
         Column(
-            Modifier.padding(SaltboardSpacing.cardPadding).semantics(mergeDescendants = true) {},
+            Modifier.padding(SaltboardSpacing.cardPadding),
             verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
         ) {
             WideCardHeader(

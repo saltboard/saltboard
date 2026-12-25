@@ -52,6 +52,7 @@ import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.formatValue
 import io.github.saltboard.core.ui.haptics.opening
 import io.github.saltboard.core.ui.spokenMetricValue
+import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
@@ -183,10 +184,11 @@ internal fun HistoryCard(
 @Composable
 internal fun HistoryHeader(rangeText: String) {
     val title = stringResource(R.string.metric_history_title)
+    val spoken = spokenParts(title, rangeText)
     FlowRow(
         Modifier.fillMaxWidth().clearAndSetSemantics {
             heading()
-            contentDescription = "$title, $rangeText"
+            contentDescription = spoken
         },
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {

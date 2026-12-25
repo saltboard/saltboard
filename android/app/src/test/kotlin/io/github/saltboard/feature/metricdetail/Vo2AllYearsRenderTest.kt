@@ -118,7 +118,7 @@ class Vo2AllYearsRenderTest {
         show()
         compose.onNodeWithContentDescription("History, running · ", substring = true)
             .assertExists()
-        val medians = "Typical value per year: 2024, 40.0; 2025, 41.5; 2026, 43.0"
+        val medians = "Typical value per year, 2024: 40.0, 2025: 41.5, 2026: 43.0"
         compose.onNode(hasContentDescription(medians), useUnmergedTree = true)
             .fetchSemanticsNode()
             .assertReadsOnly(medians)

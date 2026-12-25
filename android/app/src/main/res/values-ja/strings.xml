@@ -2,18 +2,20 @@
 <!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Japanese (ja). Translated with AI (rules: docs/ux-i18n.md).
-     Missing keys fall back to English. Garmin Connect Japan terms (Body Battery, 強度の高い運動時間, 安静時心拍数, VO2 Max);
+     Missing keys fall back to English. Garmin Connect Japan terms (Body Battery, 運動量, 安静時心拍数, VO2 Max);
      unit symbols stay Latin (km, kg). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
 <resources>
     <string name="nav_today">今日</string>
     <string name="nav_trends">傾向</string>
     <string name="nav_activities">運動</string>
     <string name="nav_me">自分</string>
-    <string name="activities_title">アクティビティ</string>
     <string name="action_back">戻る</string>
     <string name="action_cancel">キャンセル</string>
     <string name="action_retry">再試行</string>
     <string name="card_failed">%1$sを読み込めませんでした</string>
+    <string name="label_value">%1$s：%2$s</string>
+    <string name="list_join">%1$s、%2$s</string>
+    <string name="sentence_join">%1$s。%2$s</string>
     <string name="error_offline">オフライン · 保存済みのデータを表示中</string>
     <string name="error_offline_no_data">オフラインです。インターネットに接続して、もう一度お試しください。</string>
     <string name="error_rate_limited">Garmin が混み合っています。少し時間をおいてもう一度お試しください。</string>
@@ -37,7 +39,7 @@
     <string name="activity_title">アクティビティ</string>
     <string name="metric_steps">歩数</string>
     <string name="metric_distance">距離</string>
-    <string name="metric_intensity_minutes">強度の高い運動時間</string>
+    <string name="metric_intensity_minutes">運動量</string>
     <string name="metric_active_kcal">アクティブカロリー</string>
     <string name="metric_body_battery">Body Battery</string>
     <string name="metric_stress">ストレス</string>

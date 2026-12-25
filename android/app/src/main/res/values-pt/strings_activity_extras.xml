@@ -4,8 +4,8 @@
 <!-- Portuguese (Brazil) (pt-BR), the base of all Portuguese: values-b+pt+PT overrides what Portugal
      says differently. Translated with AI (rules: docs/ux-i18n.md).
      Missing keys fall back to English. Keep placeholders (%1$s, %2$d…)
-     exactly as in values/. Strings that combine an act_noun_* (onda, descida, volta, intervalo: mixed genders)
-     use gender-neutral words (veloz) or a colon form. -->
+     exactly as in values/. The nouns of a set have mixed genders (volta, parcial, intervalo), so a word that stands
+     with any of them is gender-neutral (veloz). A split is "a parcial" in Brazil, "o parcial" in Portugal. -->
 <resources>
     <string name="settings_surf_art">Ilustrações</string>
     <string name="settings_surf_art_hint">Cenas de esporte e comparações divertidas</string>
@@ -80,20 +80,13 @@
     <string name="act_lap_climb_spoken">subida %1$s, descida %2$s</string>
     <string name="act_lap_show_whole">Mostrar a atividade inteira</string>
     <string name="act_laps_chart_description">%1$s em comparação com a média de %2$s.</string>
-    <string name="act_laps_chart_fastest">Mais veloz: %1$s %2$d, %3$s, %4$s.</string>
-    <string name="act_laps_chart_slowest">Menos veloz: %1$s %2$d, %3$s.</string>
+    <string name="act_laps_chart_fastest">Mais veloz: %1$s, %2$s, %3$s.</string>
+    <string name="act_laps_chart_slowest">Menos veloz: %1$s, %2$s.</string>
     <string name="act_stat_lap_calories">Calorias · total da volta</string>
 
-    <string name="act_noun_wave">onda</string>
-    <string name="act_noun_run">descida</string>
-    <string name="act_noun_lap">volta</string>
-    <string name="act_noun_split">parcial</string>
-    <string name="act_noun_interval">intervalo</string>
-    <string name="act_noun_wave_title">Onda</string>
-    <string name="act_noun_run_title">Descida</string>
-    <string name="act_noun_lap_title">Volta</string>
-    <string name="act_noun_split_title">Parcial</string>
-    <string name="act_noun_interval_title">Intervalo</string>
+    <string name="act_lap_number">Volta %1$d</string>
+    <string name="act_split_number">Parcial %1$d</string>
+    <string name="act_interval_number">Intervalo %1$d</string>
     <string name="act_lap_no_gps">Sem GPS para esta volta</string>
     <string name="act_split_no_gps">Sem GPS para esta parcial</string>
     <string name="act_interval_no_gps">Sem GPS para este intervalo</string>
@@ -144,10 +137,8 @@
         <item quantity="many">%1$d de intervalos</item>
         <item quantity="other">%1$d intervalos</item>
     </plurals>
-    <string name="act_scope_entry_of">%1$s %2$d de %3$d</string>
-    <string name="act_scope_entry">%1$s %2$d</string>
-    <string name="act_scope_entry_starred">%1$s %2$d, %3$s</string>
-    <string name="act_scope_announce_entry">%1$s %2$d de %3$d%4$s. Estatísticas somente de: %5$s %2$d.%6$s</string>
+    <string name="act_scope_entry_of">%1$s de %2$d</string>
+    <string name="act_scope_stats_entry">Estatísticas somente desta seleção</string>
     <string name="act_scope_announce_whole">%1$s, %2$s. Mostrando todas as estatísticas.</string>
 
     <string name="act_fit_title_waves">As ondas não carregaram</string>

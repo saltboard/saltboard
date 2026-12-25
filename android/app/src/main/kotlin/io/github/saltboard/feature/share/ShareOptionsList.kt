@@ -20,6 +20,7 @@ import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.art.SurferFilledIcon
 import io.github.saltboard.core.ui.art.SurferOutlinedIcon
 import io.github.saltboard.core.ui.components.ChoiceChip
+import io.github.saltboard.core.ui.components.SwitchListItem
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 
 /**
@@ -55,11 +56,9 @@ internal fun ShareOptionsList(
             SessionsBand(state.sessions, parts = content.parts.size, actions = sessionActions)
         }
         SessionsSection(state.sessions, sessionActions)
-        ConnectedChoice(
-            labels = formatLabels,
-            selected = ShareFormat.entries.indexOf(options.format),
-            onSelect = { i -> onOptions { it.copy(format = ShareFormat.entries[i]) } },
-        )
+        FormatChoice(formatLabels, options.format) { format ->
+            onOptions { it.copy(format = format) }
+        }
         SectionLabel(stringResource(R.string.share_style))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs)) {
             ShareStyle.entries.forEach { s ->
@@ -72,17 +71,17 @@ internal fun ShareOptionsList(
             }
         }
         // The Garmin line always stays (attribution rule); only icon and name go.
-        SwitchRow(
+        SwitchListItem(
             title = stringResource(R.string.share_show_brand),
-            subtitle = stringResource(R.string.share_show_brand_hint),
+            hint = stringResource(R.string.share_show_brand_hint),
             checked = state.showBrand,
-            onChange = onShowBrand,
+            onCheckedChange = onShowBrand,
         )
         // Local scenes (docs/ux-art.md §4): only for a non-surf scene.
         if (sceneChanges) {
-            SwitchRow(
+            SwitchListItem(
                 title = stringResource(R.string.surf_mode),
-                subtitle = if (state.surfMode) {
+                hint = if (state.surfMode) {
                     stringResource(R.string.share_surf_mode_hint_on)
                 } else {
                     stringResource(
@@ -91,23 +90,13 @@ internal fun ShareOptionsList(
                     )
                 },
                 checked = state.surfMode,
-                onChange = onSurfMode,
+                onCheckedChange = onSurfMode,
                 icon = if (state.surfMode) SurferFilledIcon else SurferOutlinedIcon,
             )
         }
         if (content.hasTrack) {
             SectionLabel(stringResource(R.string.share_map))
-            ConnectedChoice(
-                labels = listOf(
-                    stringResource(R.string.share_map_map),
-                    stringResource(R.string.share_map_route),
-                    stringResource(R.string.share_map_none),
-                ),
-                selected = ShareMapMode.entries.indexOf(options.mapMode),
-                onSelect = { i ->
-                    onOptions { it.copy(mapMode = ShareMapMode.entries[i]) }
-                },
-            )
+            MapChoice(options.mapMode) { mode -> onOptions { it.copy(mapMode = mode) } }
             if (mapFailed && options.mapMode == ShareMapMode.Map) {
                 Text(
                     stringResource(R.string.share_map_offline),
@@ -115,30 +104,30 @@ internal fun ShareOptionsList(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            SwitchRow(
+            SwitchListItem(
                 title = stringResource(R.string.share_hide_ends),
-                subtitle = stringResource(
+                hint = stringResource(
                     R.string.share_hide_ends_hint,
                     Format.integer(200),
                 ),
                 checked = options.hideEnds,
-                onChange = { v -> onOptions { it.copy(hideEnds = v) } },
+                onCheckedChange = { v -> onOptions { it.copy(hideEnds = v) } },
             )
         }
         content.name?.let { name ->
-            SwitchRow(
+            SwitchListItem(
                 title = stringResource(R.string.share_show_name),
-                subtitle = stringResource(R.string.share_show_name_hint, name),
+                hint = stringResource(R.string.share_show_name_hint, name),
                 checked = options.showName,
-                onChange = { v -> onOptions { it.copy(showName = v) } },
+                onCheckedChange = { v -> onOptions { it.copy(showName = v) } },
             )
         }
         content.place?.let { place ->
-            SwitchRow(
+            SwitchListItem(
                 title = stringResource(R.string.share_show_place),
-                subtitle = stringResource(R.string.share_show_place_hint, place),
+                hint = stringResource(R.string.share_show_place_hint, place),
                 checked = options.showPlace,
-                onChange = { v -> onOptions { it.copy(showPlace = v) } },
+                onCheckedChange = { v -> onOptions { it.copy(showPlace = v) } },
             )
         }
         Text(

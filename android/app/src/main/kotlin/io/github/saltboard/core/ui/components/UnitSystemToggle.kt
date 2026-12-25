@@ -6,6 +6,7 @@ package io.github.saltboard.core.ui.components
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.units.UnitSystem
 
 /**
@@ -20,7 +21,7 @@ fun UnitSystemToggle(selected: UnitSystem, onSelect: (UnitSystem) -> Unit) = Con
     selected = selected,
     label = { stringResource(it.labelRes()) },
     onSelect = onSelect,
-    description = { "${stringResource(it.labelRes())}, ${stringResource(it.hintRes())}" },
+    description = { spokenParts(stringResource(it.labelRes()), stringResource(it.hintRes())) },
     maxLines = 1,
     wraps = true,
 )

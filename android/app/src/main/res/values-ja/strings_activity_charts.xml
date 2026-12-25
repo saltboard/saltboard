@@ -2,7 +2,7 @@
 <!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Japanese (ja). Translated with AI (rules: docs/ux-i18n.md).
-     Missing keys fall back to English. Garmin Connect Japan terms (Body Battery, 強度の高い運動時間, 安静時心拍数, VO2 Max);
+     Missing keys fall back to English. Garmin Connect Japan terms (Body Battery, 運動量, 安静時心拍数, VO2 Max);
      unit symbols stay Latin (km, kg). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
 <resources>
     <string name="act_chart_pace">ペース</string>
@@ -10,8 +10,6 @@
     <string name="act_chart_cadence">ピッチ</string>
     <string name="unit_spm">spm</string>
     <string name="unit_rpm">rpm</string>
-    <string name="unit_rpm_spoken">回転/分</string>
-    <string name="unit_bpm_spoken">拍/分</string>
     <string name="act_chart_summary">平均 %1$s · 最低 %2$s · 最高 %3$s</string>
     <string name="act_chart_summary_pace">平均 %1$s · 最速 %2$s · 最遅 %3$s</string>
     <string name="act_chart_description">%1$s（%2$s）。平均 %3$s、最低 %4$s、最高 %5$s。</string>
@@ -38,7 +36,7 @@
     <string name="act_zone_percent">%1$d%%</string>
     <string name="act_zone_row_spoken">ゾーン %1$d、%2$s、%3$s、%4$d パーセント</string>
     <string name="act_zone_range_spoken">毎分 %1$d から %2$d 拍</string>
-    <string name="act_zone_range_open_spoken">毎分 %1$d 拍以上</string>
+    <string name="act_zone_range_open_spoken">%1$s以上</string>
     <string name="act_zones_chart_description">各心拍ゾーンの時間（分）。最も長いのはゾーン %1$d で %2$s。</string>
     <string name="act_zone_tooltip">ゾーン %1$d · %2$s · %3$d%%</string>
 </resources>

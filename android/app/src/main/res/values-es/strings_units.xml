@@ -143,6 +143,11 @@
         <item quantity="many">%1$s de pasos por minuto</item>
         <item quantity="other">%1$s pasos por minuto</item>
     </plurals>
+    <plurals name="unit_spoken_rpm">
+        <item quantity="one">%1$s revolución por minuto</item>
+        <item quantity="many">%1$s de revoluciones por minuto</item>
+        <item quantity="other">%1$s revoluciones por minuto</item>
+    </plurals>
     <plurals name="unit_spoken_strokes_per_minute">
         <item quantity="one">%1$s brazada por minuto</item>
         <item quantity="many">%1$s de brazadas por minuto</item>
@@ -163,6 +168,7 @@
         <item quantity="many">%d de segundos</item>
         <item quantity="other">%d segundos</item>
     </plurals>
+    <string name="unit_spoken_duration_join">%1$s %2$s</string>
     <string name="unit_spoken_no_time">ningún minuto</string>
     <string name="unit_spoken_under_a_minute">menos de un minuto</string>
     <plurals name="unit_spoken_ms">

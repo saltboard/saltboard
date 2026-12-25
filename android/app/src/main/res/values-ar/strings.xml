@@ -10,13 +10,15 @@
     <string name="nav_trends">الاتجاهات</string>
     <string name="nav_activities">الأنشطة</string>
     <string name="nav_me">أنا</string>
-    <string name="activities_title">الأنشطة</string>
 
     <!-- Common actions -->
     <string name="action_back">رجوع</string>
     <string name="action_cancel">إلغاء</string>
     <string name="action_retry">إعادة المحاولة</string>
     <string name="card_failed">تعذّر تحميل %1$s</string>
+    <string name="label_value">&#x200F;%1$s: %2$s</string>
+    <string name="list_join">&#x200F;%1$s، %2$s</string>
+    <string name="sentence_join">%1$s. %2$s</string>
 
     <!-- Errors -->
     <string name="error_offline">غير متصل · تُعرض البيانات المحفوظة</string>

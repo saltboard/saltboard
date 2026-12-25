@@ -38,7 +38,11 @@
     <string name="act_summary_cd">Resumo: %1$s</string>
     <string name="act_summary_in_water_spoken">%1$s na água</string>
     <string name="act_summary_of_which_in_water_spoken">sendo %1$s na água</string>
-    <string name="act_summary_active_kcal_spoken">%1$s quilocalorias ativas</string>
+    <plurals name="act_summary_active_kcal_spoken">
+        <item quantity="one">%1$s quilocaloria ativa</item>
+        <item quantity="many">%1$s de quilocalorias ativas</item>
+        <item quantity="other">%1$s quilocalorias ativas</item>
+    </plurals>
     <string name="act_filter_groups">Grupos</string>
     <string name="act_filter_types">Tipos</string>
     <string name="act_filter_more">Mais (%1$d)</string>
@@ -64,7 +68,7 @@
     <string name="act_hot_season_note">Corrida em época de calor. Ritmo e FC não são diretamente comparáveis com meses mais frescos.</string>
     <string name="act_gps_approx_note">O GPS se desvia na água, então a distância é aproximada.</string>
     <string name="act_elevation_unreliable_note">O relógio registrou uma altitude inválida, então o ganho de elevação não é confiável.</string>
-    <string name="act_hr_chart_description">Frequência cardíaca durante a atividade: média de %1$s, máxima de %2$s batimentos por minuto</string>
+    <string name="act_hr_chart_description">Frequência cardíaca durante a atividade: média de %1$s, máxima de %2$s</string>
     <string name="act_speed_chart_description">Velocidade durante a atividade: máxima de %1$s</string>
     <string name="act_chart_waves_legend">As áreas sombreadas são ondas</string>
     <string name="act_chart_runs_legend">As áreas sombreadas são descidas</string>
@@ -85,7 +89,7 @@
     <string name="act_stat_distance">Distância</string>
     <string name="act_stat_distance_approx">Distância (aprox.)</string>
     <string name="act_stat_avg_pace">Ritmo médio</string>
-    <string name="act_stat_avg_split">Parcial médio</string>
+    <string name="act_stat_avg_split">Parcial média</string>
     <string name="act_stat_avg_speed">Velocidade média</string>
     <string name="act_stat_max_speed">Velocidade máx.</string>
     <string name="act_stat_avg_hr">FC média</string>
@@ -98,7 +102,6 @@
     <string name="act_stat_calories">Calorias</string>
     <string name="act_calories_active">ativas</string>
     <string name="act_calories_resting">em repouso</string>
-    <string name="act_calories_description">Calorias, %1$s quilocalorias no total: %2$s ativas, %3$s em repouso</string>
     <string name="act_stat_steps">Passos</string>
     <string name="act_stat_intensity_minutes">Intensidade</string>
     <string name="act_stat_swolf">SWOLF</string>

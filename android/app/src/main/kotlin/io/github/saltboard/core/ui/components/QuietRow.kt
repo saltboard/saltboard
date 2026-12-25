@@ -96,7 +96,7 @@ fun QuietLink(
 ) {
     val quiet = MaterialTheme.colorScheme.onSurfaceVariant
     OutlinedRow(
-        spoken = stringResource(R.string.today_list_join, title, detail),
+        spoken = stringResource(R.string.list_join, title, detail),
         onClick = onClick,
         clickLabel = null,
         modifier = modifier,

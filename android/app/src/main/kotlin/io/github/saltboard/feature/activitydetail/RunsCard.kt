@@ -32,6 +32,7 @@ import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.spokenActivityDuration
+import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.spokenValue
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -85,11 +86,11 @@ private enum class RowWords(
     }
 }
 
-/** "Wave 1, longest, 1.20 kilometers, 2 minutes 32 seconds, avg 28.1 kilometers per hour, …". */
+/** "Wave 1, Longest, 1.20 kilometers, 2 minutes 32 seconds, avg 28.1 kilometers per hour, …". */
 @Composable
-private fun runDescription(row: RunRow, words: RowWords): String = listOfNotNull(
+private fun runDescription(row: RunRow, words: RowWords): String = spokenParts(
     stringResource(words.number, row.number),
-    if (row.isLongest) stringResource(words.longest).lowercase() else null,
+    if (row.isLongest) stringResource(words.longest) else null,
     row.distance?.let { spokenValue(it.number, it.unit) },
     row.durationSeconds?.let { spokenActivityDuration(it, withSeconds = true) },
     row.avgSpeed?.let {
@@ -98,7 +99,7 @@ private fun runDescription(row: RunRow, words: RowWords): String = listOfNotNull
     row.maxSpeed?.let {
         stringResource(R.string.act_run_max, spokenValue(it.number, it.unit))
     },
-).joinToString(", ")
+)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

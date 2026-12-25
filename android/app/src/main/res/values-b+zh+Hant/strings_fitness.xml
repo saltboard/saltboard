@@ -13,7 +13,7 @@
     <string name="fitness_actual_age">實際年齡 %1$d</string>
     <string name="fitness_achievable">可達到 %1$d</string>
     <plurals name="fitness_age_a11y">
-        <item quantity="other">體能年齡，%1$d 歲。%2$s</item>
+        <item quantity="other">體能年齡，%1$d 歲</item>
     </plurals>
     <string name="fitness_change">%2$s內 %1$s</string>
     <string name="fitness_change_same">%1$s內基本不變</string>
@@ -60,7 +60,7 @@
     <plurals name="fitness_vo2_all_desc">
         <item quantity="other">最大攝氧量，%1$s：%2$d 次估算，從 %3$s 到 %4$s，最新為 %6$s 的 %5$s。</item>
     </plurals>
-    <string name="fitness_about_vo2">Garmin 對你全力運動時身體每分鐘每千克體重所能利用的最大氧氣量的估算。手錶會在戶外跑步和步行（或使用功率計騎乘）時根據心率和配速進行估算。尾流衝浪和游泳不會更新它。數值越高通常代表體能越好；請與你自己的趨勢比較。</string>
+    <string name="fitness_about_vo2">Garmin 對你全力運動時身體每分鐘每公斤體重所能利用的最大氧氣量的估算。手錶會在戶外跑步和步行（或使用功率計騎乘）時根據心率和配速進行估算。尾流衝浪和游泳不會更新它。數值越高通常代表體能越好；請與你自己的趨勢比較。</string>
     <string name="fitness_age_line">實際年齡 %1$d · 可達到 %2$d · Garmin 的估算</string>
     <string name="fitness_age_line_no_achievable">實際年齡 %1$d · Garmin 的估算</string>
     <string name="fitness_age_line_estimate">Garmin 的估算</string>

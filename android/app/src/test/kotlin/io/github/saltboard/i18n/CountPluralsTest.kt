@@ -55,10 +55,10 @@ class CountPluralsTest {
     @Test
     @Config(qualifiers = "pl")
     fun polishFormsFollowTheNumber() {
-        fun age(years: Int) = plural(R.plurals.fitness_age_a11y, years, years, "")
+        fun age(years: Int) = plural(R.plurals.fitness_age_a11y, years, years)
         fun activityDays(days: Int) = plural(R.plurals.trends_calendar_desc_activity, days, days)
-        assertEquals("Wiek sprawnościowy, 22 lata. ", age(22))
-        assertEquals("Wiek sprawnościowy, 25 lat. ", age(25))
+        assertEquals("Wiek sprawnościowy, 22 lata", age(22))
+        assertEquals("Wiek sprawnościowy, 25 lat", age(25))
         assertEquals("Cel osiągnięty: 0 z 1 dnia", plural(R.plurals.trends_days_at_goal, 1, 0, 1))
         assertEquals("1 dzień z aktywnością", activityDays(1))
         assertEquals("3 dni z aktywnością", activityDays(3))

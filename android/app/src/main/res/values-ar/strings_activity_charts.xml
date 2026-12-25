@@ -10,8 +10,6 @@
     <!-- Cadence units: steps per minute on foot, revolutions per minute on a bike. -->
     <string name="unit_spm">خ/د</string>
     <string name="unit_rpm">د/د</string>
-    <string name="unit_rpm_spoken">دورة في الدقيقة</string>
-    <string name="unit_bpm_spoken">نبضة في الدقيقة</string>
     <!-- Summary under a chart title: average, lowest and highest value with their unit. -->
     <string name="act_chart_summary">المتوسط %1$s · الأدنى %2$s · الأعلى %3$s</string>
     <string name="act_chart_summary_pace">المتوسط %1$s · الأسرع %2$s · الأبطأ %3$s</string>
@@ -41,8 +39,8 @@
     <string name="act_zone_percent">%1$d%%</string>
     <!-- TalkBack: one zone row; 1 = zone, 2 = range, 3 = time, 4 = percent. -->
     <string name="act_zone_row_spoken">النطاق %1$d، %2$s، %3$s، %4$d بالمئة</string>
-    <string name="act_zone_range_spoken">من %1$d إلى %2$d نبضة في الدقيقة</string>
-    <string name="act_zone_range_open_spoken">&#x200F;%1$d نبضة في الدقيقة فأكثر</string>
+    <string name="act_zone_range_spoken">نبضات في الدقيقة: من %1$d إلى %2$d</string>
+    <string name="act_zone_range_open_spoken">&#x200F;%1$s فأكثر</string>
     <string name="act_zones_chart_description">الدقائق في كل نطاق لنبض القلب. أطول وقت في النطاق %1$d، %2$s.</string>
     <string name="act_zone_tooltip">النطاق %1$d · %2$s · %3$d%%</string>
 </resources>

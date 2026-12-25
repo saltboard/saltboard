@@ -34,7 +34,6 @@
     <string name="me_months_title">أنت بين أشهرك</string>
     <string name="me_months_floors">الطوابق</string>
     <string name="me_months_dots">كل نقطة شهر، والممتلئة لشهر كانت قيمته أقل</string>
-    <string name="me_months_label">&#x200F;%1$s: %2$s</string>
     <string name="me_months_unit_steps">خطوة يوميًا</string>
     <string name="me_months_unit_floors">طابق يوميًا</string>
     <string name="me_months_unit_distance">&#x200F;%1$s شهريًا</string>

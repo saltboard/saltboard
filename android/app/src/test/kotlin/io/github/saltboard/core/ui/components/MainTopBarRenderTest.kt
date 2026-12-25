@@ -97,7 +97,7 @@ class MainTopBarRenderTest(private val language: String) {
                         }
                         Box(Modifier.testTag(ACTIVITIES)) {
                             SaltboardMainTopBar(
-                                stringResource(R.string.activities_title),
+                                stringResource(R.string.nav_activities),
                                 stringResource(R.string.activities_newest_first),
                             )
                         }

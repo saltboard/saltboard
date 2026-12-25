@@ -14,20 +14,24 @@
     <string name="channel_dev" translatable="false">DEV</string>
 
     <!-- Navigation: the tabs' labels. One short word, at most about 11 letters: they are always shown
-         whole, and the longest one decides the size of all at a large font. -->
+         whole, and the longest one decides the size of all at a large font. "Activities" is also the title of
+         its screen and of the day's activities on Today. -->
     <string name="nav_today">Today</string>
     <string name="nav_trends">Trends</string>
     <string name="nav_activities">Activities</string>
     <string name="nav_me">Me</string>
-    <!-- Activities as a title, on their screen and on Today: the full word where the tab needs a
-         shorter one (ja). -->
-    <string name="activities_title">Activities</string>
 
     <!-- Common actions -->
     <string name="action_back">Back</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_retry">Retry</string>
     <string name="card_failed">Couldn\'t load %1$s</string>
+    <!-- A label with its value: "November: 48", "2025: 45.9" -->
+    <string name="label_value">%1$s: %2$s</string>
+    <!-- Joins two parts of a list, on a card or for TalkBack: "7:30 AM, 1:11:32" -->
+    <string name="list_join">%1$s, %2$s</string>
+    <!-- Joins two sentences for TalkBack: "Steps, 0 of 10,000. Not synced yet." -->
+    <string name="sentence_join">%1$s. %2$s</string>
 
     <!-- Errors -->
     <string name="error_offline">Offline · showing saved data</string>

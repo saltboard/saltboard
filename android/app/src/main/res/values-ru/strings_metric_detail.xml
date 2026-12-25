@@ -111,6 +111,8 @@
     <string name="sleep_coach_night_to">Ночь на %1$s</string>
     <string name="sleep_coach_need_label">Потребность во сне по Garmin</string>
     <string name="sleep_coach_vs_baseline">%1$s к вашему базовому уровню %2$s</string>
+    <string name="sleep_coach_above_baseline_spoken">больше вашего базового уровня (%2$s), разница: %1$s</string>
+    <string name="sleep_coach_below_baseline_spoken">меньше вашего базового уровня (%2$s), разница: %1$s</string>
     <string name="sleep_coach_same_as_baseline">Как ваш базовый уровень %1$s</string>
     <string name="sleep_coach_bedtime">Garmin советует лечь в %1$s</string>
     <string name="sleep_coach_timing_aligned">Время последнего сна: в окне Garmin</string>

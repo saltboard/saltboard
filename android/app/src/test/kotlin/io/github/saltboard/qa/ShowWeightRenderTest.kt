@@ -6,7 +6,7 @@ package io.github.saltboard.qa
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import io.github.saltboard.R
 import io.github.saltboard.navigation.SaltboardRoot
 import io.github.saltboard.testing.settleUntil

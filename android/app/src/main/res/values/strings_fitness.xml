@@ -12,8 +12,8 @@
     <string name="fitness_actual_age">Actual age %1$d</string>
     <string name="fitness_achievable">Achievable %1$d</string>
     <plurals name="fitness_age_a11y">
-        <item quantity="one">Fitness age, %1$d year. %2$s</item>
-        <item quantity="other">Fitness age, %1$d years. %2$s</item>
+        <item quantity="one">Fitness age, %1$d year</item>
+        <item quantity="other">Fitness age, %1$d years</item>
     </plurals>
 
     <!-- Changes: "↑ 1.7 in 90 days" (arrow drawn separately) -->

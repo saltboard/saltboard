@@ -42,7 +42,14 @@
     <string name="act_summary_cd">الملخص: %1$s</string>
     <string name="act_summary_in_water_spoken">&#x200F;%1$s في الماء</string>
     <string name="act_summary_of_which_in_water_spoken">منها %1$s في الماء</string>
-    <string name="act_summary_active_kcal_spoken">&#x200F;%1$s سعرة حرارية نشطة</string>
+    <plurals name="act_summary_active_kcal_spoken">
+        <item quantity="zero">&#x200F;%1$s سعرة حرارية نشطة</item>
+        <item quantity="one">سعرة حرارية نشطة واحدة</item>
+        <item quantity="two">سعرتان حراريتان نشطتان</item>
+        <item quantity="few">&#x200F;%1$s سعرات حرارية نشطة</item>
+        <item quantity="many">&#x200F;%1$s سعرة حرارية نشطة</item>
+        <item quantity="other">&#x200F;%1$s سعرة حرارية نشطة</item>
+    </plurals>
     <string name="act_filter_groups">المجموعات</string>
     <string name="act_filter_types">الأنواع</string>
     <string name="act_filter_more">المزيد (%1$d)</string>
@@ -70,7 +77,7 @@
     <string name="act_hot_season_note">جري في موسم حار. لا تمكن مقارنة الوتيرة والنبض مباشرة بالأشهر الأبرد.</string>
     <string name="act_gps_approx_note">ينحرف GPS في الماء، لذا فالمسافة تقريبية.</string>
     <string name="act_elevation_unreliable_note">سجّلت الساعة ارتفاعًا غير صالح، لذا فإن الصعود الإجمالي غير موثوق.</string>
-    <string name="act_hr_chart_description">نبض القلب خلال النشاط: المتوسط %1$s، والأعلى %2$s نبضة في الدقيقة</string>
+    <string name="act_hr_chart_description">نبض القلب خلال النشاط: المتوسط %1$s، والأعلى %2$s</string>
     <string name="act_speed_chart_description">السرعة خلال النشاط: الأعلى %1$s</string>
     <string name="act_chart_waves_legend">المناطق المظللة هي الأمواج</string>
     <string name="act_chart_runs_legend">المناطق المظللة هي الجولات</string>
@@ -111,7 +118,6 @@
     <string name="act_stat_calories">السعرات</string>
     <string name="act_calories_active">نشطة</string>
     <string name="act_calories_resting">أثناء الراحة</string>
-    <string name="act_calories_description">السعرات، %1$s سعرة حرارية إجمالًا: %2$s نشطة، %3$s أثناء الراحة</string>
     <string name="act_stat_steps">الخطوات</string>
     <string name="act_stat_intensity_minutes">الشدة</string>
     <string name="act_stat_swolf">SWOLF</string>

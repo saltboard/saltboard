@@ -14,9 +14,9 @@
     <string name="fitness_actual_age">Idade real %1$d</string>
     <string name="fitness_achievable">Possível %1$d</string>
     <plurals name="fitness_age_a11y">
-        <item quantity="one">Idade de condicionamento físico, %1$d ano. %2$s</item>
-        <item quantity="many">Idade de condicionamento físico, %1$d de anos. %2$s</item>
-        <item quantity="other">Idade de condicionamento físico, %1$d anos. %2$s</item>
+        <item quantity="one">Idade de condicionamento físico, %1$d ano</item>
+        <item quantity="many">Idade de condicionamento físico, %1$d de anos</item>
+        <item quantity="other">Idade de condicionamento físico, %1$d anos</item>
     </plurals>
 
     <string name="fitness_change">%1$s em %2$s</string>

@@ -2,7 +2,7 @@
 <!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Japanese (ja). Translated with AI (rules: docs/ux-i18n.md).
-     Missing keys fall back to English. Garmin Connect Japan terms (Body Battery, 強度の高い運動時間, 安静時心拍数, VO2 Max);
+     Missing keys fall back to English. Garmin Connect Japan terms (Body Battery, 運動量, 安静時心拍数, VO2 Max);
      unit symbols stay Latin (km, kg). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
 <resources>
     <string name="chart_goal">目標</string>
@@ -14,7 +14,7 @@
     <string name="today_disclaimer">Saltboard は Garmin デバイスからの傾向を表示するもので、医学的なアドバイスではありません。体調が優れないときは医師に相談してください。</string>
     <string name="today_steps_title">歩数</string>
     <string name="today_body_battery_title">Body Battery</string>
-    <string name="today_intensity_title">運動強度</string>
+    <string name="today_intensity_title">運動量</string>
     <string name="today_of_goal">目標 %1$s</string>
     <string name="today_on_foot">徒歩 %1$s</string>
     <string name="today_goal_met">目標 %1$s 達成</string>
@@ -77,8 +77,6 @@
     <string name="reason_a11y_not_loaded">読み込まれていません</string>
     <string name="reason_sentence_not_synced">まだ同期されていません。</string>
     <string name="reason_sentence_no_reading">この日の計測はありません。</string>
-    <string name="today_list_join">%1$s、%2$s</string>
-    <string name="today_a11y_with_reason">%1$s。%2$s</string>
     <string name="today_calories_caption_after_sync">アクティブと安静時は同期後に表示されます</string>
     <string name="today_calories_caption_resting_only">安静時のみ：Garmin の推定値</string>
     <string name="today_sleep_none_last_night">昨夜の睡眠は記録されていません</string>
@@ -89,8 +87,7 @@
     <string name="today_calories">カロリー</string>
     <string name="today_calories_active">アクティブ</string>
     <string name="today_calories_resting">安静時</string>
-    <string name="today_calories_a11y">%1$s、%2$s キロカロリー：アクティブ %3$s、安静時 %4$s</string>
-    <string name="today_calories_a11y_total">%1$s、%2$s キロカロリー</string>
+    <string name="calories_a11y">%1$s、%2$s：アクティブ %3$s、安静時 %4$s</string>
     <string name="today_sleep_title">睡眠</string>
     <string name="today_sleep_no_score">このデバイスではスコアが記録されていません</string>
     <string name="today_sleep_excellent">非常に良い</string>
@@ -129,7 +126,7 @@
     <string name="today_hr_title">心拍数</string>
     <string name="today_hr_min">最低</string>
     <string name="today_hr_max">最高</string>
-    <string name="today_hr_a11y">一日の心拍数：最低 %1$s、最高 %2$s 拍/分</string>
+    <string name="today_hr_a11y">一日の心拍数：最低 %1$s、最高 %2$s</string>
     <string name="today_latest_activity">最新のアクティビティ</string>
     <string name="today_weight_title">体重</string>
     <string name="today_weight_body_fat">体脂肪率 %1$s%%</string>

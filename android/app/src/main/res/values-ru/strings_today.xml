@@ -84,8 +84,6 @@
     <string name="reason_a11y_not_loaded">не загружено</string>
     <string name="reason_sentence_not_synced">Ещё не синхронизировано.</string>
     <string name="reason_sentence_no_reading">Нет измерений за этот день.</string>
-    <string name="today_list_join">%1$s, %2$s</string>
-    <string name="today_a11y_with_reason">%1$s. %2$s</string>
     <string name="today_calories_caption_after_sync">Активные и в покое появятся после синхронизации</string>
     <string name="today_calories_caption_resting_only">Только в покое: оценка Garmin</string>
     <string name="today_sleep_none_last_night">Сон прошлой ночью не записан</string>
@@ -97,8 +95,7 @@
     <string name="today_calories">Калории</string>
     <string name="today_calories_active">активные</string>
     <string name="today_calories_resting">в покое</string>
-    <string name="today_calories_a11y">%1$s, %2$s килокалорий: %3$s активных, %4$s в покое</string>
-    <string name="today_calories_a11y_total">%1$s, %2$s килокалорий</string>
+    <string name="calories_a11y">%1$s, %2$s: активных %3$s, в покое %4$s</string>
 
     <string name="today_sleep_title">Сон</string>
     <string name="today_sleep_no_score">Устройство не записывает оценку сна</string>
@@ -142,7 +139,7 @@
     <string name="today_hr_title">Пульс</string>
     <string name="today_hr_min">Мин.</string>
     <string name="today_hr_max">Макс.</string>
-    <string name="today_hr_a11y">Пульс за день: минимум %1$s, максимум %2$s ударов в минуту</string>
+    <string name="today_hr_a11y">Пульс за день: минимум %1$s, максимум %2$s</string>
 
     <string name="today_latest_activity">Последнее занятие</string>
     <string name="today_weight_title">Вес</string>

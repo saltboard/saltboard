@@ -11,10 +11,10 @@
     <string name="today_loading">正在載入今天的資料</string>
     <string name="today_loading_day">正在載入這一天的資料</string>
     <string name="today_loading_vitals">正在載入靜止心率、HRV 和壓力</string>
-    <string name="today_disclaimer">Saltboard 顯示的是來自你的 Garmin 裝置的趨勢，並非醫療建議。如感到不適，請咨詢醫生。</string>
+    <string name="today_disclaimer">Saltboard 顯示的是來自你的 Garmin 裝置的趨勢，並非醫療建議。如感到不適，請諮詢醫生。</string>
     <string name="today_steps_title">步數</string>
     <string name="today_body_battery_title">身體能量指數</string>
-    <string name="today_intensity_title">強度</string>
+    <string name="today_intensity_title">熱血時間</string>
     <string name="today_of_goal">目標 %1$s</string>
     <string name="today_on_foot">步行 %1$s</string>
     <string name="today_goal_met">已達成目標 %1$s</string>
@@ -77,8 +77,6 @@
     <string name="reason_a11y_not_loaded">未載入</string>
     <string name="reason_sentence_not_synced">尚未同步。</string>
     <string name="reason_sentence_no_reading">這一天沒有讀數。</string>
-    <string name="today_list_join">%1$s，%2$s</string>
-    <string name="today_a11y_with_reason">%1$s。%2$s</string>
     <string name="today_calories_caption_after_sync">同步後顯示活動和靜止卡路里</string>
     <string name="today_calories_caption_resting_only">僅靜止：Garmin 的估算</string>
     <string name="today_sleep_none_last_night">昨晚沒有睡眠記錄</string>
@@ -89,8 +87,7 @@
     <string name="today_calories">卡路里</string>
     <string name="today_calories_active">活動</string>
     <string name="today_calories_resting">靜止</string>
-    <string name="today_calories_a11y">%1$s，%2$s 大卡：活動 %3$s，靜止 %4$s</string>
-    <string name="today_calories_a11y_total">%1$s，%2$s 大卡</string>
+    <string name="calories_a11y">%1$s，%2$s：活動 %3$s，靜止 %4$s</string>
     <string name="today_sleep_title">睡眠</string>
     <string name="today_sleep_no_score">此裝置未記錄分數</string>
     <string name="today_sleep_excellent">優秀</string>
@@ -129,7 +126,7 @@
     <string name="today_hr_title">心率</string>
     <string name="today_hr_min">最低</string>
     <string name="today_hr_max">最高</string>
-    <string name="today_hr_a11y">全天心率：最低 %1$s，最高 %2$s 次/分鐘</string>
+    <string name="today_hr_a11y">全天心率：最低 %1$s，最高 %2$s</string>
     <string name="today_latest_activity">最近活動</string>
     <string name="today_weight_title">體重</string>
     <string name="today_weight_body_fat">體脂率 %1$s%%</string>

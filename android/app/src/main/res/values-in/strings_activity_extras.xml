@@ -3,8 +3,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Indonesian (id; Android's resource folder uses the legacy code "in"). Translated with AI (rules: docs/ux-i18n.md).
      Missing keys fall back to English. Keep placeholders
-     (%1$s, %2$d…) exactly as in values/. Scope nouns: ombak (wave), putaran (run), lap, split, interval;
-     Indonesian puts the modifier after the noun ("lap ini") with no agreement, so any noun fits. A pool length is "panjang",
+     (%1$s, %2$d…) exactly as in values/. Nouns: ombak (wave), putaran (run), lap, split, interval. A pool length is "panjang",
      as in Garmin's Indonesian swim terminology. -->
 <resources>
     <string name="settings_surf_art">Ilustrasi</string>
@@ -56,7 +55,7 @@
     <string name="act_col_kmh">km/jam</string>
     <string name="act_col_avg_w">W rerata</string>
     <string name="act_col_elev">Elev. ↑ / ↓</string>
-    <string name="act_col_swolf">Swolf</string>
+    <string name="act_col_swolf">SWOLF</string>
     <string name="act_lap_rest">Istirahat %1$s</string>
     <string name="act_lap_length">Panjang %1$d</string>
     <string name="act_step_warmup">Pemanasan</string>
@@ -76,20 +75,13 @@
     <string name="act_lap_climb_spoken">naik %1$s, turun %2$s</string>
     <string name="act_lap_show_whole">Tampilkan seluruh aktivitas</string>
     <string name="act_laps_chart_description">%1$s dibandingkan dengan rata-rata %2$s.</string>
-    <string name="act_laps_chart_fastest">Tercepat: %1$s %2$d, %3$s, %4$s.</string>
-    <string name="act_laps_chart_slowest">Paling lambat: %1$s %2$d, %3$s.</string>
+    <string name="act_laps_chart_fastest">Tercepat: %1$s, %2$s, %3$s.</string>
+    <string name="act_laps_chart_slowest">Paling lambat: %1$s, %2$s.</string>
     <string name="act_stat_lap_calories">Kalori · total lap</string>
 
-    <string name="act_noun_wave">ombak</string>
-    <string name="act_noun_run">putaran</string>
-    <string name="act_noun_lap">lap</string>
-    <string name="act_noun_split">split</string>
-    <string name="act_noun_interval">interval</string>
-    <string name="act_noun_wave_title">Ombak</string>
-    <string name="act_noun_run_title">Putaran</string>
-    <string name="act_noun_lap_title">Lap</string>
-    <string name="act_noun_split_title">Split</string>
-    <string name="act_noun_interval_title">Interval</string>
+    <string name="act_lap_number">Lap %1$d</string>
+    <string name="act_split_number">Split %1$d</string>
+    <string name="act_interval_number">Interval %1$d</string>
     <string name="act_lap_no_gps">Tidak ada GPS untuk lap ini</string>
     <string name="act_split_no_gps">Tidak ada GPS untuk split ini</string>
     <string name="act_interval_no_gps">Tidak ada GPS untuk interval ini</string>
@@ -130,10 +122,8 @@
     <plurals name="act_count_intervals">
         <item quantity="other">%1$d interval</item>
     </plurals>
-    <string name="act_scope_entry_of">%1$s %2$d dari %3$d</string>
-    <string name="act_scope_entry">%1$s %2$d</string>
-    <string name="act_scope_entry_starred">%1$s %2$d, %3$s</string>
-    <string name="act_scope_announce_entry">%1$s %2$d dari %3$d%4$s. Statistik hanya menampilkan %5$s ini.%6$s</string>
+    <string name="act_scope_entry_of">%1$s dari %2$d</string>
+    <string name="act_scope_stats_entry">Statistik hanya menampilkan pilihan ini</string>
     <string name="act_scope_announce_whole">%1$s, %2$s. Statistik menampilkan semuanya.</string>
 
     <string name="act_fit_title_waves">Ombak tidak dapat dimuat</string>

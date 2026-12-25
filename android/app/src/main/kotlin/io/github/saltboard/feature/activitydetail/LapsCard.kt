@@ -38,13 +38,16 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
-/** One-word noun for a lap of [model] ("lap", "split", "interval"). */
+/** "Lap 8", "Split 3" or "Interval 2": the entry with [number] of [model]. */
 @Composable
-private fun lapNoun(model: LapsModel): String = when (model.kind) {
-    LapCardKind.Laps -> stringResource(R.string.act_noun_lap)
-    LapCardKind.Splits -> stringResource(R.string.act_noun_split)
-    LapCardKind.Intervals -> stringResource(R.string.act_noun_interval)
-}
+internal fun lapName(model: LapsModel, number: Int): String = stringResource(
+    when (model.kind) {
+        LapCardKind.Laps -> R.string.act_lap_number
+        LapCardKind.Splits -> R.string.act_split_number
+        LapCardKind.Intervals -> R.string.act_interval_number
+    },
+    number,
+)
 
 /** The string resource for the card's units: [metric] or [imperial]. */
 internal fun LapsModel.imperial(metric: Int, imperial: Int): Int = if (units ==
@@ -291,11 +294,13 @@ private fun lapBars(model: LapsModel, chart: LapChartModel, selected: Int?): Lis
     }
 }
 
-/** "Pace compared with the 8:24 average. Fastest lap 8, 7:41, …. Slowest lap 6, 8:44." */
+/**
+ * "Pace compared with the average of 8:24 per kilometer. Fastest: Lap 8, 7:41 per kilometer, 43
+ * seconds faster than average. Slowest: Lap 6, 8:44 per kilometer."
+ */
 @Composable
 private fun lapChartDescription(model: LapsModel, chart: LapChartModel): String {
     val axis = model.axis
-    val noun = lapNoun(model)
     val fastest = model.fastest
     val slowest = model.segments.filter {
         it.role.isWork && !it.isStub && it.speed != null
@@ -312,21 +317,24 @@ private fun lapChartDescription(model: LapsModel, chart: LapChartModel): String 
                     R.string.act_chart_pace
                 },
             ),
-            axisText(axis, chart.average),
+            spokenPace(model, chart.average),
         ),
         fastest?.let { f ->
             val v = axis.of(f.speed, model.units) ?: return@let null
             stringResource(
                 R.string.act_laps_chart_fastest,
-                noun,
-                f.number ?: 0,
-                axisText(axis, v),
+                rowName(model, f),
+                spokenPace(model, v),
                 vsSpoken(axis, f.vsAverage, model.units),
             )
         },
         slowest?.takeIf { fastest != null && it != fastest }?.let { s ->
             val v = axis.of(s.speed, model.units) ?: return@let null
-            stringResource(R.string.act_laps_chart_slowest, noun, s.number ?: 0, axisText(axis, v))
+            stringResource(
+                R.string.act_laps_chart_slowest,
+                rowName(model, s),
+                spokenPace(model, v),
+            )
         },
     ).joinToString(" ")
 }

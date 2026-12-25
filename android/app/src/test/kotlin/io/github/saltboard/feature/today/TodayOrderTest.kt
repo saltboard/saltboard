@@ -163,7 +163,7 @@ class TodayOrderTest {
         assertCards(
             listOf(
                 "Steps",
-                "You're offline Today's numbers load when you're back online",
+                "You're offline",
             ) + always +
                 tiles,
             state,
@@ -230,7 +230,7 @@ class TodayOrderTest {
         /** The cards this test looks for; other texts of the page are left out. */
         val KNOWN = setOf(
             "Steps",
-            "You're offline Today's numbers load when you're back online",
+            "You're offline",
             "Wakesurf",
             "Share",
             "Body Battery",

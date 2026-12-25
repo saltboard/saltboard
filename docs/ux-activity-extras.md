@@ -26,7 +26,7 @@ time of day. Both take two lines, so a choice moves nothing.
   boat's, and "Session", the length of the recording, stay below.
 - **Explanations:** a number with a sheet (§1.2.1) opens it from here as well, with an ⓘ after its label.
 - **TalkBack** stops once on the card, or on the first lines and on each number when one of them opens a sheet. A choice
-  is announced from here ("Lap 3 of 9, fastest. Stats show this lap only.").
+  is announced from here ("Lap 3 of 9, Fastest. Stats show this selection only.").
 - The detail writes exact times ("1:11:32"): none of them stands beside a time of day.
 
 ### 1.1 Data
@@ -244,8 +244,8 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   `android/docs/design.md` §5 tooltip; each newly marked bar gives a `SegmentTick` haptic. The bar of the chosen lap is marked.
 - **Elevation context** (hike, trail run): the elevation profile is drawn behind the bars as an `onSurfaceVariant` area at 10%,
   noted under the chart as "Shaded = elevation profile".
-- Height 170 dp. TalkBack summary: "Pace compared with the 8:24 average. Fastest lap 8, 7:41, 43 seconds faster than average. Slowest
-  lap 6, 8:44." The rows of the table give every lap.
+- Height 170 dp. TalkBack summary: "Pace compared with the average of 8:24 per kilometer. Fastest: Lap 8, 7:41 per kilometer, 43
+  seconds faster than average. Slowest: Lap 6, 8:44 per kilometer." The rows of the table give every lap.
 
 ### 2.5 Table
 
@@ -276,7 +276,7 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   The header row then names the first two columns, and each wrapped value carries its own column label
   ("vs avg −0:29 · Avg HR 147"), so no number stands without its meaning. A line breaks only between the values, never
   inside a label, and the number's disc grows with the font.
-- TalkBack per row: "Lap 8, fastest, 1 kilometer, 7:41 per kilometer, 29 seconds faster than average, heart rate 147 beats per
+- TalkBack per row: "Lap 8, Fastest, 1 kilometer, 7:41 per kilometer, 29 seconds faster than average, heart rate 147 beats per
   minute"; a lap's time is a duration ("8 minutes 32 seconds"), and so are a pool rest and a length ("Length 1, 27
   seconds, SWOLF 38"). The value only one table has is read too: a ride's "average power 162 watts", a hike's "ascent 50
   meters, descent 0 meters", a pool interval's "SWOLF 38". A workout step is "Interval 1, Run". A pace per
@@ -312,7 +312,8 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
    - **Privacy** `Switch` rows: "Hide start and end" (**on** by default, with the subtitle "200 m around both ends are cut off") and
      "Show activity name" and "Show place name" (both off by default).
    - **Metrics:** tap a metric on the preview to swap it from a short list of the ones this activity has.
-   - Pinned bottom bar: `OutlinedButton` "Save image" + `Button` "Share…" (`ButtonDefaults.shapes()`).
+   - Pinned bottom bar: `OutlinedButton` "Save image" + `Button` "Share…" (`ButtonDefaults.shapes()`), one
+     under the other where a long word at a large font does not fit its button.
 3. "Share…" renders the PNG and opens the **Android share sheet** (`Intent.createChooser`). The app hands over a file, nothing else
    (`share-flow.png`, right).
 4. Each choice (format, style, map mode, switches) is remembered per sport type for next time.
@@ -658,7 +659,7 @@ One tile **spans the last row** of the stats grid (3 columns, or 2 at `fontScale
   - Resting: `outlineVariant`. Not `outline`, which is almost the same as the "Other" color `#5A6461`.
 - **Legend:** `labelMedium`. Numbers are `onSurface` with `tnum`, and words are `onSurfaceVariant`. Each entry starts with an 8 dp swatch (2 dp corners) in its segment color. Active sits at the start and resting at the end, under its segment. A `FlowRow` with 16 dp spacing wraps it at 200%. Words carry the meaning, not color.
 - **Copy:** label "Calories". Legend "487 active", "36 resting", with no unit.
-- **TalkBack:** one merged node, with the bar excluded (`clearAndSetSemantics`). It reads "Calories, 523 kilocalories total: 487 active, 36 resting".
+- **TalkBack:** one merged node, with the bar excluded (`clearAndSetSemantics`). It reads "Calories, 523 kilocalories: 487 active, 36 resting".
 - **Arithmetic:** active = round(total) − round(resting), so the parts always add up to the displayed total.
 
 ### 6.1 Edge cases
@@ -710,6 +711,6 @@ The rows are read, not tapped. The count, the longest and the fastest wave stand
 
 ### 7.4 TalkBack
 
-Chips read "Whole session" / "Wave 3, longest" with the "Selected" state. The strong card announces a choice
-(`liveRegion = Polite`: "Wave 3 of 5, longest. Stats show this wave only."). Map: "Map of the whole session" / "Map of
+Chips read "Whole session" / "Wave 3, Longest" with the "Selected" state. The strong card announces a choice
+(`liveRegion = Polite`: "Wave 3 of 5, Longest. Stats show this selection only."). Map: "Map of the whole session" / "Map of
 wave 3".

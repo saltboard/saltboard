@@ -13,7 +13,7 @@
     <string name="fitness_actual_age">Usia sebenarnya %1$d</string>
     <string name="fitness_achievable">Dapat dicapai %1$d</string>
     <plurals name="fitness_age_a11y">
-        <item quantity="other">Usia kebugaran, %1$d tahun. %2$s</item>
+        <item quantity="other">Usia kebugaran, %1$d tahun</item>
     </plurals>
 
     <string name="fitness_change">%1$s dalam %2$s</string>

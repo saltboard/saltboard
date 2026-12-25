@@ -4,7 +4,7 @@
 package io.github.saltboard.qa
 
 import androidx.activity.ComponentActivity
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import io.github.saltboard.core.ui.session.PAGE_PART_TAG
 import io.github.saltboard.navigation.ActivityDetailRoute

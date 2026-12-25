@@ -49,6 +49,7 @@ import io.github.saltboard.core.ui.art.LocalSurfArt
 import io.github.saltboard.core.ui.art.SurfScene
 import io.github.saltboard.core.ui.art.SurfSceneVariant
 import io.github.saltboard.core.ui.is24HourClock
+import io.github.saltboard.core.ui.spokenSentences
 import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import java.time.Instant
@@ -77,7 +78,8 @@ private const val FULL_WIDTH_BUTTON_FONT_SCALE = 1.5f
  * outlined card with a leading icon in a 40 dp circle, a title, a body, one [action] and an
  * optional [caption] under it. It is never dismissible: it goes away when its state ends.
  *
- * TalkBack reads title, body and caption as one heading node; the action stays its own node.
+ * TalkBack reads title, body and caption as one heading node, with a pause after each; the action
+ * stays its own node.
  *
  * @param tone [SaltboardHintTone.Info] (secondaryContainer circle) or [SaltboardHintTone.Neutral] (neutral
  *   circle).
@@ -108,7 +110,7 @@ fun SaltboardHintCard(
                 Modifier.fillMaxWidth().height(POSTCARD_BAND_HEIGHT),
             )
         }
-        val spoken = listOfNotNull(title, body, caption).joinToString(" ")
+        val spoken = spokenSentences(title, body, caption)
         Column(
             Modifier.padding(SaltboardSpacing.cardPadding + SaltboardSpacing.xxs),
             verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),

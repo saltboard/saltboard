@@ -2,7 +2,7 @@
 <!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Japanese (ja). Translated with AI (rules: docs/ux-i18n.md).
-     Missing keys fall back to English. Garmin Connect Japan terms (Body Battery, 強度の高い運動時間, 安静時心拍数, VO2 Max);
+     Missing keys fall back to English. Garmin Connect Japan terms (Body Battery, 運動量, 安静時心拍数, VO2 Max);
      unit symbols stay Latin (km, kg). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
 <resources>
     <string name="fitness_card_title">フィットネス</string>
@@ -13,7 +13,7 @@
     <string name="fitness_actual_age">実年齢 %1$d</string>
     <string name="fitness_achievable">達成可能 %1$d</string>
     <plurals name="fitness_age_a11y">
-        <item quantity="other">フィットネス年齢、%1$d 歳。%2$s</item>
+        <item quantity="other">フィットネス年齢、%1$d 歳</item>
     </plurals>
     <string name="fitness_change">%2$sで %1$s</string>
     <string name="fitness_change_same">%1$sでほぼ横ばい</string>

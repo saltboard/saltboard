@@ -95,23 +95,14 @@
     <string name="act_lap_power_spoken">متوسط القدرة %1$s</string>
     <string name="act_lap_climb_spoken">صعود %1$s، نزول %2$s</string>
     <string name="act_lap_show_whole">عرض النشاط كاملًا</string>
-    <!-- "Lap pace compared with the 8:24 average. Fastest lap 8, 7:41, 43 seconds faster. Slowest lap 6, 8:44." -->
     <string name="act_laps_chart_description">&#x200F;%1$s مقارنة بالمتوسط %2$s.</string>
-    <string name="act_laps_chart_fastest">الأسرع: %1$s %2$d، %3$s، %4$s.</string>
-    <string name="act_laps_chart_slowest">الأبطأ: %1$s %2$d، %3$s.</string>
+    <string name="act_laps_chart_fastest">الأسرع: %1$s، %2$s، %3$s.</string>
+    <string name="act_laps_chart_slowest">الأبطأ: %1$s، %2$s.</string>
     <string name="act_stat_lap_calories">السعرات · مجموع اللفة</string>
 
-    <!-- Scope bar nouns (docs/ux-activity-extras.md 2.3, ux-activity-extras.md §7) -->
-    <string name="act_noun_wave">موجة</string>
-    <string name="act_noun_run">جولة</string>
-    <string name="act_noun_lap">لفة</string>
-    <string name="act_noun_split">جزء</string>
-    <string name="act_noun_interval">فترة</string>
-    <string name="act_noun_wave_title">الموجة</string>
-    <string name="act_noun_run_title">الجولة</string>
-    <string name="act_noun_lap_title">اللفة</string>
-    <string name="act_noun_split_title">الجزء</string>
-    <string name="act_noun_interval_title">الفترة</string>
+    <string name="act_lap_number">اللفة %1$d</string>
+    <string name="act_split_number">الجزء %1$d</string>
+    <string name="act_interval_number">الفترة %1$d</string>
     <string name="act_lap_no_gps">لا يوجد GPS لهذه اللفة</string>
     <string name="act_split_no_gps">لا يوجد GPS لهذا الجزء</string>
     <string name="act_interval_no_gps">لا يوجد GPS لهذه الفترة</string>
@@ -178,12 +169,8 @@
         <item quantity="other">&#x200F;%1$d فترة</item>
     </plurals>
     <!-- "Lap 8 of 9" -->
-    <string name="act_scope_entry_of">&#x200F;%1$s %2$d من %3$d</string>
-    <!-- Chip content description: "Lap 3" / "Lap 3, fastest" -->
-    <string name="act_scope_entry">%1$s %2$d</string>
-    <string name="act_scope_entry_starred">&#x200F;%1$s %2$d، %3$s</string>
-    <!-- Announcements: "Lap 3 of 9. Stats show this lap only." -->
-    <string name="act_scope_announce_entry">&#x200F;%1$s %2$d من %3$d%4$s. تعرض الإحصاءات هذا الاختيار فقط (%5$s).%6$s</string>
+    <string name="act_scope_entry_of">&#x200F;%1$s من %2$d</string>
+    <string name="act_scope_stats_entry">تعرض الإحصاءات هذا الاختيار فقط</string>
     <string name="act_scope_announce_whole">&#x200F;%1$s، %2$s. تعرض الإحصاءات الكل.</string>
 
     <!-- Activity file (FIT) notice (docs/ux-activity-extras.md §2.1): waves, runs, laps and the watch model -->

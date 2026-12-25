@@ -310,7 +310,7 @@ private fun monthTexts(series: MonthSeries): MonthTexts {
     return MonthTexts(
         sentence = monthSentence(series),
         labels = series.dots.zip(names) { dot, name ->
-            stringResource(R.string.me_months_label, name, monthNumber(metric, dot.value))
+            stringResource(R.string.label_value, name, monthNumber(metric, dot.value))
         },
         spoken = series.dots.zip(names) { dot, name ->
             spokenList(listOf(name, spokenMonthValue(metric, dot.value)))

@@ -139,7 +139,7 @@ class BodyBatteryHeroTest {
         show(past)
         val spoken = hero("Body Battery").talkBackText()
         assertEquals(
-            "Body Battery, 92, highest 92, lowest 31, +12 · higher than your usual (80)",
+            "Body Battery, 92, highest 92, lowest 31, 12, higher than your usual (80)",
             spoken,
         )
         assertTrue(compose.shows("high 92 · low 31"))

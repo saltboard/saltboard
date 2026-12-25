@@ -10,8 +10,6 @@
     <string name="act_chart_cadence">Cadence</string>
     <string name="unit_spm">spm</string>
     <string name="unit_rpm">rpm</string>
-    <string name="unit_rpm_spoken">putaran per menit</string>
-    <string name="unit_bpm_spoken">denyut per menit</string>
     <string name="act_chart_summary">Rata-rata %1$s · terendah %2$s · tertinggi %3$s</string>
     <string name="act_chart_summary_pace">Rata-rata %1$s · tercepat %2$s · paling lambat %3$s</string>
     <string name="act_chart_description">%1$s %2$s. Rata-rata %3$s, terendah %4$s, tertinggi %5$s.</string>
@@ -38,7 +36,7 @@
     <string name="act_zone_percent">%1$d%%</string>
     <string name="act_zone_row_spoken">Zona %1$d, %2$s, %3$s, %4$d persen</string>
     <string name="act_zone_range_spoken">%1$d sampai %2$d denyut per menit</string>
-    <string name="act_zone_range_open_spoken">%1$d denyut per menit atau lebih</string>
+    <string name="act_zone_range_open_spoken">%1$s atau lebih</string>
     <string name="act_zones_chart_description">Menit di setiap zona denyut jantung. Waktu terbanyak di zona %1$d, %2$s.</string>
     <string name="act_zone_tooltip">Zona %1$d · %2$s · %3$d%%</string>
 </resources>

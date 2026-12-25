@@ -29,7 +29,9 @@
     <string name="act_summary_cd">摘要：%1$s</string>
     <string name="act_summary_in_water_spoken">在水中 %1$s</string>
     <string name="act_summary_of_which_in_water_spoken">其中在水中 %1$s</string>
-    <string name="act_summary_active_kcal_spoken">活动消耗 %1$s 千卡</string>
+    <plurals name="act_summary_active_kcal_spoken">
+        <item quantity="other">活动消耗 %1$s 千卡</item>
+    </plurals>
     <string name="act_filter_groups">分组</string>
     <string name="act_filter_types">类型</string>
     <string name="act_filter_more">更多（%1$d）</string>
@@ -54,7 +56,7 @@
     <string name="act_hot_season_note">炎热季节的跑步。配速和心率无法与较凉爽的月份直接比较。</string>
     <string name="act_gps_approx_note">GPS 在水中会漂移，因此距离为近似值。</string>
     <string name="act_elevation_unreliable_note">手表记录的海拔无效，因此爬升数据不可靠。</string>
-    <string name="act_hr_chart_description">活动期间的心率：平均 %1$s，最高 %2$s 次/分钟</string>
+    <string name="act_hr_chart_description">活动期间的心率：平均 %1$s，最高 %2$s</string>
     <string name="act_speed_chart_description">活动期间的速度：最高 %1$s</string>
     <string name="act_chart_waves_legend">阴影区域为各道浪</string>
     <string name="act_chart_runs_legend">阴影区域为各趟</string>
@@ -83,7 +85,6 @@
     <string name="act_stat_calories">卡路里</string>
     <string name="act_calories_active">活动</string>
     <string name="act_calories_resting">静息</string>
-    <string name="act_calories_description">卡路里，共 %1$s 千卡：活动 %2$s，静息 %3$s</string>
     <string name="act_stat_steps">步数</string>
     <string name="act_stat_intensity_minutes">强度</string>
     <string name="act_stat_swolf">SWOLF</string>

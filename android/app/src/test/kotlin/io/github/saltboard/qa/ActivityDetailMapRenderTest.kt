@@ -10,7 +10,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -186,8 +186,7 @@ class ActivityDetailMapRenderTest {
     private fun announcement(lap: Int): String {
         val entry = compose.activity.getString(
             R.string.act_scope_entry_of,
-            compose.activity.getString(R.string.act_noun_lap_title),
-            lap,
+            compose.activity.getString(R.string.act_lap_number, lap),
             4,
         )
         return compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))

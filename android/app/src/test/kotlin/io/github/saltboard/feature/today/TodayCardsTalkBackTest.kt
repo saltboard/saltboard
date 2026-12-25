@@ -11,15 +11,19 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.ui.AppLocale
+import io.github.saltboard.core.ui.components.SaltboardHintCard
+import io.github.saltboard.core.ui.components.SaltboardRetryIcon
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.testing.FakeAppLanguage
 import io.github.saltboard.testing.assertReadsOnly
 import io.github.saltboard.testing.exposedTexts
+import io.github.saltboard.testing.stopsInside
 import io.github.saltboard.testing.talkBackText
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -311,7 +315,8 @@ class TodayCardsTalkBackTest {
     @Test
     fun theHeartRateIsReadInWords() {
         val hr = HeartRateModel(listOf(0.0, 14.0), listOf(55.0, 82.0), 50, 150, resting = 52)
-        val card = show { HeartRateCard(hr, isToday = true, { opened += it }) }.first()
+        val card = show { HeartRateCard(hr, isToday = true, { opened += it }) }.single()
+        assertEquals("one stop", emptyList<SemanticsNode>(), card.stopsInside())
         val spoken = card.talkBackText()
         listOf(
             "lowest 50, highest 150 beats per minute",
@@ -321,6 +326,15 @@ class TodayCardsTalkBackTest {
         assertTrue("$texts", texts.none { "bpm" in it })
         card.click()
         assertEquals(listOf(DetailMetric.HeartRate), opened)
+    }
+
+    @Test
+    fun aDayWithoutANightIsOneStop() {
+        val card = show { NoSleepCard(isToday = true, { opened += it }) }.single()
+        assertEquals("one stop", emptyList<SemanticsNode>(), card.stopsInside())
+        assertEquals("Sleep, No sleep recorded last night", card.talkBackText())
+        card.click()
+        assertEquals(listOf(DetailMetric.Sleep), opened)
     }
 
     @Test
@@ -389,6 +403,25 @@ class TodayCardsTalkBackTest {
         )
         rows.forEach { it.click() }
         assertEquals(listOf(DetailMetric.Spo2, DetailMetric.Vo2Max), opened)
+    }
+
+    /** A title gets a pause before the body; a question keeps its own mark. */
+    @Test
+    fun aHintIsReadAsSentences() {
+        show {
+            Column {
+                SaltboardHintCard(
+                    "No data yet",
+                    "Wear it.",
+                    SaltboardRetryIcon,
+                    caption = "Refresh.",
+                )
+                SaltboardHintCard("Why is Sleep empty?", "Nothing came.", SaltboardRetryIcon)
+            }
+        }
+        listOf("No data yet. Wear it. Refresh.", "Why is Sleep empty? Nothing came.").forEach {
+            compose.onNode(hasContentDescription(it), useUnmergedTree = true).assertExists()
+        }
     }
 
     /** Shows [content] and returns its tap targets, top to bottom. */

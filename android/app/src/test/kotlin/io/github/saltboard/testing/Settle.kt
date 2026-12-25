@@ -28,7 +28,8 @@ private const val TIMEOUT_SECONDS = 20L
  * step, which only moves here (`mainClock.autoAdvance` is off), so endless animations (skeletons,
  * the refresh bar) never keep the test busy. Work on real threads (DataStore, the ViewModels'
  * models) gets a moment of real time a step, which promises nothing: a test that needs its result
- * waits for it with [settleUntil].
+ * waits for it with [settleUntil]. The compose rule is the one of `junit4.v2`, so what that work
+ * emits is drawn on the test's thread ([SettleTest]).
  */
 fun ComposeTestRule.settle(steps: Int) = repeat(steps) {
     Thread.sleep(REAL_STEP_MILLIS)

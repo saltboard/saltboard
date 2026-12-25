@@ -82,8 +82,6 @@
     <string name="reason_a11y_not_loaded">tidak dimuat</string>
     <string name="reason_sentence_not_synced">Belum disinkronkan.</string>
     <string name="reason_sentence_no_reading">Tidak ada pembacaan untuk hari tersebut.</string>
-    <string name="today_list_join">%1$s, %2$s</string>
-    <string name="today_a11y_with_reason">%1$s. %2$s</string>
     <string name="today_calories_caption_after_sync">Aktif dan istirahat muncul setelah sinkronisasi</string>
     <string name="today_calories_caption_resting_only">Hanya istirahat: perkiraan Garmin</string>
     <string name="today_sleep_none_last_night">Tidak ada tidur yang direkam tadi malam</string>
@@ -95,8 +93,7 @@
     <string name="today_calories">Kalori</string>
     <string name="today_calories_active">aktif</string>
     <string name="today_calories_resting">istirahat</string>
-    <string name="today_calories_a11y">%1$s, %2$s kilokalori: %3$s aktif, %4$s istirahat</string>
-    <string name="today_calories_a11y_total">%1$s, %2$s kilokalori</string>
+    <string name="calories_a11y">%1$s, %2$s: %3$s aktif, %4$s istirahat</string>
 
     <string name="today_sleep_title">Tidur</string>
     <string name="today_sleep_no_score">Skor tidak direkam oleh perangkat ini</string>
@@ -140,7 +137,7 @@
     <string name="today_hr_title">Denyut jantung</string>
     <string name="today_hr_min">Min.</string>
     <string name="today_hr_max">Maks.</string>
-    <string name="today_hr_a11y">Denyut jantung sepanjang hari: terendah %1$s, tertinggi %2$s denyut per menit</string>
+    <string name="today_hr_a11y">Denyut jantung sepanjang hari: terendah %1$s, tertinggi %2$s</string>
 
     <string name="today_latest_activity">Aktivitas terakhir</string>
     <string name="today_weight_title">Berat badan</string>

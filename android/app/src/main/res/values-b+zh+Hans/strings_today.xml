@@ -77,8 +77,6 @@
     <string name="reason_a11y_not_loaded">未加载</string>
     <string name="reason_sentence_not_synced">尚未同步。</string>
     <string name="reason_sentence_no_reading">这一天没有读数。</string>
-    <string name="today_list_join">%1$s，%2$s</string>
-    <string name="today_a11y_with_reason">%1$s。%2$s</string>
     <string name="today_calories_caption_after_sync">同步后显示活动和静息卡路里</string>
     <string name="today_calories_caption_resting_only">仅静息：Garmin 的估算</string>
     <string name="today_sleep_none_last_night">昨晚没有睡眠记录</string>
@@ -89,8 +87,7 @@
     <string name="today_calories">卡路里</string>
     <string name="today_calories_active">活动</string>
     <string name="today_calories_resting">静息</string>
-    <string name="today_calories_a11y">%1$s，%2$s 千卡：活动 %3$s，静息 %4$s</string>
-    <string name="today_calories_a11y_total">%1$s，%2$s 千卡</string>
+    <string name="calories_a11y">%1$s，%2$s：活动 %3$s，静息 %4$s</string>
     <string name="today_sleep_title">睡眠</string>
     <string name="today_sleep_no_score">此设备未记录分数</string>
     <string name="today_sleep_excellent">优秀</string>
@@ -129,7 +126,7 @@
     <string name="today_hr_title">心率</string>
     <string name="today_hr_min">最低</string>
     <string name="today_hr_max">最高</string>
-    <string name="today_hr_a11y">全天心率：最低 %1$s，最高 %2$s 次/分钟</string>
+    <string name="today_hr_a11y">全天心率：最低 %1$s，最高 %2$s</string>
     <string name="today_latest_activity">最近活动</string>
     <string name="today_weight_title">体重</string>
     <string name="today_weight_body_fat">体脂率 %1$s%%</string>

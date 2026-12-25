@@ -13,12 +13,12 @@
     <string name="fitness_actual_age">العمر الفعلي %1$d</string>
     <string name="fitness_achievable">القابل للتحقيق %1$d</string>
     <plurals name="fitness_age_a11y">
-        <item quantity="zero">العمر اللياقي، %1$d سنة. %2$s</item>
-        <item quantity="one">العمر اللياقي، سنة واحدة. %2$s</item>
-        <item quantity="two">العمر اللياقي، سنتان. %2$s</item>
-        <item quantity="few">العمر اللياقي، %1$d سنوات. %2$s</item>
-        <item quantity="many">العمر اللياقي، %1$d سنة. %2$s</item>
-        <item quantity="other">العمر اللياقي، %1$d سنة. %2$s</item>
+        <item quantity="zero">العمر اللياقي، %1$d سنة</item>
+        <item quantity="one">العمر اللياقي، سنة واحدة</item>
+        <item quantity="two">العمر اللياقي، سنتان</item>
+        <item quantity="few">العمر اللياقي، %1$d سنوات</item>
+        <item quantity="many">العمر اللياقي، %1$d سنة</item>
+        <item quantity="other">العمر اللياقي، %1$d سنة</item>
     </plurals>
 
     <!-- Changes: "↑ 1.7 in 90 days" (arrow drawn separately) -->

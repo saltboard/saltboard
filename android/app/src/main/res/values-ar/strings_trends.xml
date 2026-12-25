@@ -76,7 +76,7 @@
     <string name="trends_avg_per_night">المتوسط لكل ليلة</string>
     <string name="trends_sleep_7h">&#x200F;%1$s س</string>
     <string name="trends_sleep_usual_times">عادةً %1$s · يتفاوت بنحو %2$s</string>
-    <string name="trends_sleep_usual_times_spoken">عادةً من %1$s إلى %2$s، يتفاوت بنحو %3$s</string>
+    <string name="trends_sleep_usual_times_spoken">عادةً من %1$s إلى %2$s، التفاوت التقريبي: %3$s</string>
     <string name="trends_sleep_usual_times_steady">عادةً %1$s</string>
     <string name="trends_sleep_usual_times_steady_spoken">عادةً من %1$s إلى %2$s</string>
     <plurals name="trends_short_nights">

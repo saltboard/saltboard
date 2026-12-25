@@ -21,7 +21,7 @@ Saltboard は、**あなた自身の** Garmin Connect のデータを、より�
 <table>
 <tr>
 <td align="center" valign="top" width="33%"><b>今日</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/today-dark.webp"><img alt="今日：目標に対する歩数、その日のアクティビティ、Body Battery、強度の高い運動時間、カロリー、睡眠" src="../screenshots/today-light.webp"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/today-dark.webp"><img alt="今日：目標に対する歩数、その日のアクティビティ、Body Battery、運動量、カロリー、睡眠" src="../screenshots/today-light.webp"></picture>
 </td>
 <td align="center" valign="top" width="33%"><b>傾向</b><br>
 <picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/trends-dark.webp"><img alt="傾向（1 か月）：一日の平均歩数と、目標を達成した日に印が付いたカレンダー" src="../screenshots/trends-light.webp"></picture>

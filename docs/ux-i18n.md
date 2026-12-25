@@ -273,7 +273,12 @@ needs. Only names keep their digit (`VO2max`, `SpO2`).
 - Never build a plural in code (`if (n == 1)`), never pass a fixed quantity. The one exception is
   `core/ui/UnitsText.kt`, which picks the form of zero and of decimals by the two `unit_spoken_…` flags.
 - A spoken unit is written in the form that stands after a number alone (Polish `1 sekunda`). A sentence that would
-  need another case puts it after a colon (`szybciej niż średnio, różnica: %1$s`).
+  need another case puts it after a colon (`szybciej niż średnio, różnica: %1$s`) or in brackets.
+- Parts are joined by a string resource, never by `", "` or a space in the code: lists and sentences for TalkBack
+  through `core/ui/SpokenText.kt` (`spokenParts`, `spokenSentences`; Chinese `，`, Arabic `،`), the parts of a time by
+  `unit_spoken_duration_join` (Arabic `ساعتان و5 دقائق`). A noun with its number is one string per noun
+  (`act_lap_number`: Chinese `第 3 圈`, but `第 3 个间歇`). A difference is said as "more" or "less", never with a sign,
+  which a screen reader may skip.
 - Zero: in Portuguese and French CLDR "one" covers 0, so a plural reads 0 in the singular ("0 minuto"). Code
   handles 0 where it is spoken: a time that rounds to 0 minutes reads "under a minute" or "no time"
   (`spokenNoMinutes`), and spoken units read 0 with their `_fraction` text where `unit_spoken_zero_plural` is
@@ -358,6 +363,8 @@ needs. Only names keep their digit (`VO2max`, `SpO2`).
   through `Format`: no `String.format`, no number pattern `.format(...)` without `Format.locale()`, no
   `DecimalFormat` or `NumberFormat` without a locale, no `toString()` on rounded or counted numbers and no `abs(…)`
   in a string template (§3.4).
+- **`SpokenTextLanguagesTest`** and **`MetricSpokenUnitsTest`** (Robolectric): what TalkBack reads joins its parts as
+  Chinese and Arabic do, and a unit has the form of its number in Polish, Russian, Arabic, French and Portuguese.
 - **`ActivityRowLocaleTest`** (Robolectric): an Activities row's distances in German, Polish, French, English and
   Arabic (`1,7 km`, `1.500 m`; Arabic-Indic digits and unit symbols in Arabic), with the formatting locale and unit
   symbols loaded as `MainActivity` loads them.

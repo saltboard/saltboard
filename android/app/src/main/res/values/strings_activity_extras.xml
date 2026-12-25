@@ -77,7 +77,7 @@
     <!-- "1 · Run" -->
     <string name="act_step_numbered">%1$d · %2$s</string>
     <string name="act_laps_show_all">Show all (%1$d)</string>
-    <!-- TalkBack: %1$s = the interval of the row, "Interval 3" (act_scope_entry) -->
+    <!-- TalkBack: %1$s = the interval of the row, "Interval 3" (act_interval_number) -->
     <string name="act_laps_show_lengths">Show lengths: %1$s</string>
     <string name="act_laps_hide_lengths">Hide lengths: %1$s</string>
     <!-- TalkBack -->
@@ -93,23 +93,20 @@
     <string name="act_lap_climb_spoken">ascent %1$s, descent %2$s</string>
     <!-- TalkBack: what a tap on the chosen lap's or wave's chip does. -->
     <string name="act_lap_show_whole">Show the whole activity</string>
-    <!-- "Lap pace compared with the 8:24 average. Fastest lap 8, 7:41, 43 seconds faster. Slowest lap 6, 8:44." -->
-    <string name="act_laps_chart_description">%1$s compared with the %2$s average.</string>
-    <string name="act_laps_chart_fastest">Fastest %1$s %2$d, %3$s, %4$s.</string>
-    <string name="act_laps_chart_slowest">Slowest %1$s %2$d, %3$s.</string>
+    <!-- TalkBack: "Pace compared with the average of 8:24 per kilometer. Fastest: Lap 8, 7:41 per kilometer,
+         43 seconds faster than average. Slowest: Lap 6, 8:44 per kilometer." The entry (%1$s) is named as its
+         row: act_lap_number, act_split_number or act_interval_number, or the step of a workout. -->
+    <string name="act_laps_chart_description">%1$s compared with the average of %2$s.</string>
+    <string name="act_laps_chart_fastest">Fastest: %1$s, %2$s, %3$s.</string>
+    <string name="act_laps_chart_slowest">Slowest: %1$s, %2$s.</string>
     <string name="act_stat_lap_calories">Calories · lap total</string>
 
-    <!-- Scope bar nouns (docs/ux-activity-extras.md 2.3, ux-activity-extras.md §7) -->
-    <string name="act_noun_wave">wave</string>
-    <string name="act_noun_run">run</string>
-    <string name="act_noun_lap">lap</string>
-    <string name="act_noun_split">split</string>
-    <string name="act_noun_interval">interval</string>
-    <string name="act_noun_wave_title">Wave</string>
-    <string name="act_noun_run_title">Run</string>
-    <string name="act_noun_lap_title">Lap</string>
-    <string name="act_noun_split_title">Split</string>
-    <string name="act_noun_interval_title">Interval</string>
+    <!-- One entry of a set, as a chip and a row of the table are read (docs/ux-activity-extras.md 2.3): each noun has
+         its own text, since a language may need more than the noun and the number ("第 3 个间歇"). Waves and runs have
+         act_wave_number and act_run_number. -->
+    <string name="act_lap_number">Lap %1$d</string>
+    <string name="act_split_number">Split %1$d</string>
+    <string name="act_interval_number">Interval %1$d</string>
     <string name="act_lap_no_gps">No GPS for this lap</string>
     <string name="act_split_no_gps">No GPS for this split</string>
     <string name="act_interval_no_gps">No GPS for this interval</string>
@@ -157,13 +154,10 @@
         <item quantity="one">%1$d interval</item>
         <item quantity="other">%1$d intervals</item>
     </plurals>
-    <!-- "Lap 8 of 9" -->
-    <string name="act_scope_entry_of">%1$s %2$d of %3$d</string>
-    <!-- Chip content description: "Lap 3" / "Lap 3, fastest" -->
-    <string name="act_scope_entry">%1$s %2$d</string>
-    <string name="act_scope_entry_starred">%1$s %2$d, %3$s</string>
-    <!-- Announcements: "Lap 3 of 9. Stats show this lap only." %6$s is empty or " No GPS for this lap" (act_lap_no_gps). -->
-    <string name="act_scope_announce_entry">%1$s %2$d of %3$d%4$s. Stats show this %5$s only.%6$s</string>
+    <!-- %1$s = the entry, "Lap 8" (act_lap_number): "Lap 8 of 9" -->
+    <string name="act_scope_entry_of">%1$s of %2$d</string>
+    <!-- TalkBack, a sentence after the chosen entry: "Lap 3 of 9, Fastest. Stats show this selection only." -->
+    <string name="act_scope_stats_entry">Stats show this selection only</string>
     <string name="act_scope_announce_whole">%1$s, %2$s. Stats show all of it.</string>
 
     <!-- Activity file (FIT) notice (docs/ux-activity-extras.md §2.1): waves, runs, laps and the watch model -->

@@ -127,6 +127,10 @@
         <item quantity="one">%1$s Schritt pro Minute</item>
         <item quantity="other">%1$s Schritte pro Minute</item>
     </plurals>
+    <plurals name="unit_spoken_rpm">
+        <item quantity="one">%1$s Umdrehung pro Minute</item>
+        <item quantity="other">%1$s Umdrehungen pro Minute</item>
+    </plurals>
     <plurals name="unit_spoken_strokes_per_minute">
         <item quantity="one">%1$s Zug pro Minute</item>
         <item quantity="other">%1$s Züge pro Minute</item>
@@ -143,6 +147,7 @@
         <item quantity="one">%d Sekunde</item>
         <item quantity="other">%d Sekunden</item>
     </plurals>
+    <string name="unit_spoken_duration_join">%1$s %2$s</string>
     <string name="unit_spoken_no_time">keine Minute</string>
     <string name="unit_spoken_under_a_minute">unter einer Minute</string>
     <plurals name="unit_spoken_ms">

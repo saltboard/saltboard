@@ -231,7 +231,7 @@ internal fun NoActivitiesYetCard() {
 @Composable
 internal fun ActivitySkeleton(modifier: Modifier = Modifier) {
     CardSkeleton(
-        label = loadingText(stringResource(R.string.activities_title)),
+        label = loadingText(stringResource(R.string.nav_activities)),
         tone = SaltboardTheme.topics.neutral,
         modifier = modifier,
         lines = 0,

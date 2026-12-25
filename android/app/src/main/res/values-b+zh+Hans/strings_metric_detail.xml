@@ -98,6 +98,8 @@
     <string name="sleep_coach_night_to">到 %1$s 的夜晚</string>
     <string name="sleep_coach_need_label">Garmin 睡眠需求</string>
     <string name="sleep_coach_vs_baseline">%1$s，基线 %2$s</string>
+    <string name="sleep_coach_above_baseline_spoken">比你的基线 %2$s 多 %1$s</string>
+    <string name="sleep_coach_below_baseline_spoken">比你的基线 %2$s 少 %1$s</string>
     <string name="sleep_coach_same_as_baseline">与你的基线 %1$s 相同</string>
     <string name="sleep_coach_bedtime">Garmin 建议 %1$s 就寝</string>
     <string name="sleep_coach_timing_aligned">上次睡眠时间：符合 Garmin 的时段</string>

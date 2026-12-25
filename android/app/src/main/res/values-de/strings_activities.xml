@@ -31,7 +31,10 @@
     <string name="act_summary_cd">Zusammenfassung: %1$s</string>
     <string name="act_summary_in_water_spoken">%1$s im Wasser</string>
     <string name="act_summary_of_which_in_water_spoken">davon %1$s im Wasser</string>
-    <string name="act_summary_active_kcal_spoken">%1$s aktive Kilokalorien</string>
+    <plurals name="act_summary_active_kcal_spoken">
+        <item quantity="one">%1$s aktive Kilokalorie</item>
+        <item quantity="other">%1$s aktive Kilokalorien</item>
+    </plurals>
     <string name="act_filter_groups">Gruppen</string>
     <string name="act_filter_types">Typen</string>
     <string name="act_filter_more">Mehr (%1$d)</string>
@@ -57,7 +60,7 @@
     <string name="act_hot_season_note">Lauf in der heißen Jahreszeit. Pace und HF sind nicht direkt mit kühleren Monaten vergleichbar.</string>
     <string name="act_gps_approx_note">GPS driftet im Wasser, daher ist die Distanz nur ungefähr.</string>
     <string name="act_elevation_unreliable_note">Die Uhr hat ungültige Höhenwerte aufgezeichnet, daher ist der Anstieg unzuverlässig.</string>
-    <string name="act_hr_chart_description">Herzfrequenz während der Aktivität: Durchschnitt %1$s, höchste %2$s Schläge pro Minute</string>
+    <string name="act_hr_chart_description">Herzfrequenz während der Aktivität: Durchschnitt %1$s, höchste %2$s</string>
     <string name="act_speed_chart_description">Geschwindigkeit während der Aktivität: höchste %1$s</string>
     <string name="act_chart_waves_legend">Schattierte Bereiche sind Wellen</string>
     <string name="act_chart_runs_legend">Schattierte Bereiche sind Abfahrten</string>
@@ -89,7 +92,6 @@
     <string name="act_stat_calories">Kalorien</string>
     <string name="act_calories_active">aktiv</string>
     <string name="act_calories_resting">Ruhe</string>
-    <string name="act_calories_description">Kalorien, insgesamt %1$s Kilokalorien: %2$s aktiv, %3$s in Ruhe</string>
     <string name="act_stat_steps">Schritte</string>
     <string name="act_stat_intensity_minutes">Intensität</string>
     <string name="act_stat_swolf">SWOLF</string>
