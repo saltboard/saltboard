@@ -9,6 +9,7 @@ import io.github.saltboard.core.metric.SleepCoachMath
 import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.data.repository.DayCalls
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.loadPart
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -114,10 +115,12 @@ internal class DayCardLoader(
 
     /**
      * Body Battery of today, as Today shows it: from the two answers Today reads, and from the
-     * cache alone. Null when the phone has no level of today.
+     * cache alone, unless [refresh] asks Garmin for the summary first; when that fails, the cached
+     * one stays. Null when the phone has no level of today.
      */
-    suspend fun batteryNow(): BatteryNow? {
+    suspend fun batteryNow(refresh: Boolean): BatteryNow? {
         val today = clock.today()
+        if (refresh) loadPart { DayCalls.summary.load(repository, today, refresh = true) }
         val summary = repository.cachedOnly { DayCalls.summary.load(repository, today) }
         val day = repository.cachedOnly { DayCalls.bodyBattery.load(repository, today) }
         val level = summary

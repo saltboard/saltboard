@@ -59,7 +59,7 @@
     <string name="hint_recent_day_title">Aún nada de tu reloj</string>
     <string name="hint_recent_day_body">Si lo llevaste el %1$s, sincronízalo con Garmin Connect y desliza hacia abajo para actualizar.</string>
     <string name="hint_old_day_title">No hay datos del reloj para este día</string>
-    <string name="hint_old_day_body">Tu reloj no envió nada del %1$s. ¿Un día fuera del agua?</string>
+    <string name="hint_old_day_body">El %1$s, tu reloj no envió nada. ¿Un día fuera del agua?</string>
     <string name="hint_offline_title">No tienes conexión</string>
     <string name="hint_offline_body_today">Los datos de hoy se cargarán cuando vuelvas a tener conexión. Aún no hay nada en este teléfono.</string>
     <string name="hint_offline_body_day">Los datos de este día se cargarán cuando vuelvas a tener conexión. Aún no hay nada en este teléfono.</string>

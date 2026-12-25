@@ -158,7 +158,8 @@ Dotted line: Garmin sleep need, 7h 15m." when the need line shows.
 **The hero of a running day** is the level Today shows, large, with "now" or its time (`ux-home.md` §5.3): a tap on "55 now"
 opens 55. Under it stands the day so far, "high 88 · low 31". There is no comparison, because the usual is a mean of daily
 highs and says nothing about the level of a moment. Level, time, high and low come from the day's summary that Today has
-left in the cache, never from a request of their own; without it from the history, which gives no time. **On a day that is
+left in the cache; without it from the history, which gives no time. Only a pull asks Garmin for that summary, one request, so
+the number does not stay behind the charts that the pull renews. **On a day that is
 over** the highest value is large, with the same line under it and the comparison with the usual high. TalkBack reads
 "Body Battery, 55, now, highest 88, lowest 31".
 

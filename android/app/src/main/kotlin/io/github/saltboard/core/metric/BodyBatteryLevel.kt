@@ -23,10 +23,11 @@ data class BodyBatteryLevel(val level: Int, val atHours: Double?) {
         private const val HOURS_PER_DAY = 24.0
 
         /**
-         * The level of [date] in its [summary], null without one. Garmin's list of the [day] holds
-         * only a few points (its turns), and the last can be hours older than the level itself, so
-         * the level is dated by how far the summary's data reaches. An end after [nowMillis] is not
-         * a time of a measurement and is ignored.
+         * The level of [date] in its [summary], null without one. It is dated by how far the
+         * summary's data reaches: Garmin's list of the [day] holds only a few points (its turns),
+         * and is an answer of its own, so its last point can be hours older than the level or,
+         * read later, newer. That point counts only where the summary names no end. An end after
+         * [nowMillis] is not a time of a measurement and is ignored.
          */
         fun of(
             summary: DailySummary,
@@ -40,8 +41,8 @@ data class BodyBatteryLevel(val level: Int, val atHours: Double?) {
                 ?.takeIf { it.toEpochMilli() <= nowMillis }
                 ?.let { hoursSinceMidnight(it, date, zone).coerceAtMost(HOURS_PER_DAY) }
                 ?.takeIf { it >= 0 }
-            val last = samples(day, date, zone).lastOrNull()?.first
-            return BodyBatteryLevel(level, listOfNotNull(covered, last).maxOrNull())
+            val at = covered ?: samples(day, date, zone).lastOrNull()?.first
+            return BodyBatteryLevel(level, at)
         }
 
         /** The points of the [day] of [date] as local hours since midnight and level, ascending. */

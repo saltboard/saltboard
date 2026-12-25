@@ -148,7 +148,8 @@ class MeViewModel(
             coroutineScope { MeRequests.compared.forEach { launch { it.fetch(today, false) } } }
             if (card == MeCard.OwnMonths && !parts.hasMonths && OwnMonthsBuilder.mayExist(parts)) {
                 peek(listOf(MeRequests.months), today)
-                MeRequests.months.fetch(today, false)
+                // The pages are large: what the cache has answered is not read a second time.
+                if (!parts.hasMonths || parts.areMonthsStale) MeRequests.months.fetch(today, false)
             }
         }
     }
@@ -156,6 +157,13 @@ class MeViewModel(
     /** The own months are on hand, up to the last completed one. */
     private val MeParts.hasMonths: Boolean
         get() = months?.valueOrNull?.upTo == SummaryPages.months(today).endInclusive
+
+    /** The last month was read before Garmin was done with it. */
+    private val MeParts.areMonthsStale: Boolean
+        get() = repository.isStale(
+            fetchedAt[MePart.Months],
+            SummaryPages.months(today).endInclusive,
+        )
 
     /** The tab is shown again: reads what is stale, failed, or of an earlier day. */
     fun refreshIfStale() {

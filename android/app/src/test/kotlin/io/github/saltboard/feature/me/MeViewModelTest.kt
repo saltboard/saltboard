@@ -9,6 +9,7 @@ import io.github.saltboard.core.metric.Vo2Blocks
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.Section
 import io.github.saltboard.data.error.GarminException
+import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.model.FitnessAge
 import io.github.saltboard.data.prefs.Vo2HistoryDepth
 import io.github.saltboard.data.repository.GarminRepository
@@ -79,7 +80,7 @@ class MeViewModelTest {
     }
 
     private fun viewModel(
-        repository: MeRepository,
+        repository: GarminRepository,
         prefetch: PrefetchFocusSink? = null,
         depth: Vo2HistoryDepth = FixedDepth(),
         showWeight: Flow<Boolean> = flowOf(false),
@@ -441,6 +442,30 @@ class MeViewModelTest {
         advanceUntilIdle()
         assertEquals(pages, repository.pages)
         assertEquals(1, repository.requests("sleeps/$before").size)
+    }
+
+    /** The pages are large, so those on the phone are read once, and again only when stale. */
+    @Test
+    fun monthsOnThePhoneAreReadOnce() = runTest(dispatcher) {
+        val phone = repository()
+        viewModel(phone).onNear(MeCard.OwnMonths)
+        advanceUntilIdle()
+        for (stale in listOf(false, true)) {
+            phone.fake.stale = stale
+            val read = mutableListOf<String>()
+            val counting = object : GarminRepository by phone {
+                override suspend fun dailySummaryPage(page: DateRange): List<DailySummaryV2> {
+                    read += "page/$page"
+                    return phone.dailySummaryPage(page)
+                }
+            }
+            val vm = viewModel(counting)
+            advanceUntilIdle()
+            vm.onNear(MeCard.OwnMonths)
+            advanceUntilIdle()
+            assertTrue(vm.model.ownMonths is Section.Shown)
+            assertEquals("stale: $stale", if (stale) pages + pages else pages, read)
+        }
     }
 
     @Test

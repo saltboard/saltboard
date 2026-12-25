@@ -12,7 +12,7 @@
     <string name="trends_hint_month_not_synced_body">Наденьте часы — как только они синхронизируются с Garmin Connect, месяц заполнится здесь.</string>
     <string name="trends_hint_week_no_data_title">Нет данных с часов за эту неделю</string>
     <string name="trends_hint_month_no_data_title">Нет данных с часов за этот месяц</string>
-    <string name="trends_hint_no_data_body">Часы ничего не прислали за %1$s.</string>
+    <string name="trends_hint_no_data_body">За %1$s часы ничего не прислали.</string>
     <string name="trends_go_to_this_week">К этой неделе</string>
     <string name="trends_go_to_this_month">К этому месяцу</string>
     <string name="trends_no_days_yet">дней пока нет</string>

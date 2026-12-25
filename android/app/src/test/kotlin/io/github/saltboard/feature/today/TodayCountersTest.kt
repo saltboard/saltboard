@@ -63,6 +63,15 @@ class TodayCountersTest {
         assertEquals(11.5, model.lowAt!!, 1e-9)
     }
 
+    /** The points are an answer of their own: read later, they say nothing about an older level. */
+    @Test
+    fun aNewerPointDoesNotMakeAnOlderLevelThePresentOne() {
+        val day = samples(6.0 to 80, 11.5 to 60, 15.5 to 40)
+        val model = build(summary(55, date.atTime(14, 10)), day, now = 15.7)
+        assertEquals(55, model.level)
+        assertEquals(14 + 10 / 60.0, model.levelAt!!, 1e-9)
+    }
+
     @Test
     fun anEndInTheFutureIsNoTimeOfAMeasurement() {
         val end = date.plusDays(1).atStartOfDay()

@@ -9,7 +9,7 @@
     <string name="trends_hint_month_not_synced_title">Ainda nada sincronizado este mês</string>
     <string name="trends_hint_week_not_synced_body">Use o relógio: assim que sincronizar com o Garmin Connect, a sua semana aparece aqui.</string>
     <string name="trends_hint_month_not_synced_body">Use o relógio: assim que sincronizar com o Garmin Connect, o seu mês aparece aqui.</string>
-    <string name="trends_hint_no_data_body">O seu relógio não enviou nada em %1$s.</string>
+    <string name="trends_hint_no_data_body">Em %1$s, o seu relógio não enviou nada.</string>
     <string name="trends_sleep_per_night_none">por noite · nenhuma noite registada</string>
     <string name="trends_partial">Alguns dados não carregaram. Puxe para baixo para tentar novamente.</string>
     <string name="trends_footer">O Saltboard mostra tendências do seu dispositivo Garmin, não aconselhamento médico. Se não se sentir bem, fale com um médico.</string>

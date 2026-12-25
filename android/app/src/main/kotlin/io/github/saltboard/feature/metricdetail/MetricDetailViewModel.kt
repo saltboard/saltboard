@@ -232,6 +232,8 @@ class MetricDetailViewModel(
     fun refresh() {
         loadDay(refresh = true, keepShown = true)
         history.loadHistory(refresh = true)
+        // The large number of a running day must not stay behind the charts that a pull renews.
+        if (_state.value.date == clock.today()) readBatteryNow(refresh = true)
     }
 
     /** Retries only the chunks that failed (loaded ones are kept). */
@@ -324,12 +326,12 @@ class MetricDetailViewModel(
 
     /**
      * Body Battery: reads again what Today has left in the cache for the hero of a running day.
-     * Never asks Garmin.
+     * Asks Garmin only on a pull ([refresh]), for the summary that Today reads too.
      */
-    private fun readBatteryNow() {
+    private fun readBatteryNow(refresh: Boolean = false) {
         if (metric != DetailMetric.BodyBattery) return
         viewModelScope.launch {
-            val now = dayCards.batteryNow()
+            val now = dayCards.batteryNow(refresh)
             _state.update { it.copy(batteryNow = now) }
         }
     }

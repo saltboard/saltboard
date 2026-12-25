@@ -12,7 +12,7 @@
     <string name="trends_hint_month_not_synced_body">Portez votre montre : dès qu’elle se synchronise avec Garmin Connect, votre mois se remplit ici.</string>
     <string name="trends_hint_week_no_data_title">Aucune donnée de la montre cette semaine</string>
     <string name="trends_hint_month_no_data_title">Aucune donnée de la montre ce mois-ci</string>
-    <string name="trends_hint_no_data_body">Votre montre n’a rien envoyé pour %1$s.</string>
+    <string name="trends_hint_no_data_body">Pour %1$s, votre montre n’a rien envoyé.</string>
     <string name="trends_go_to_this_week">Aller à cette semaine</string>
     <string name="trends_go_to_this_month">Aller à ce mois-ci</string>
     <string name="trends_no_days_yet">aucun jour pour l’instant</string>
