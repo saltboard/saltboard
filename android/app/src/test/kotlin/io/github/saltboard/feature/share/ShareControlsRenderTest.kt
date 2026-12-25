@@ -69,7 +69,9 @@ class ShareControlsRenderTest(private val language: String) {
     fun noExportButtonIsCut() {
         assertWhole(count = 2) { ExportButtons(enabled = true, onSave = {}, onShare = {}) }
         val (save, share) = buttons(WindowSize(widthDp = 411, fontScale = 1f))
-        assertEquals("side by side", save.positionInRoot.y, share.positionInRoot.y, 0f)
+        // A label of two lines makes its button higher than the one beside it.
+        val bottom = save.positionInRoot.y + save.size.height
+        assertTrue("side by side", share.positionInRoot.y < bottom)
         assertTrue("${share.size} is the wider one", share.size.width > save.size.width)
         if (language == "de" || language == "pt-BR") {
             val (first, second) = buttons(WindowSize(widthDp = 360, fontScale = 2f))
