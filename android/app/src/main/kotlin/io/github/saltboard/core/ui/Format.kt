@@ -48,7 +48,7 @@ object Format {
      * Arabic phone that uses Arabic-Indic digits (docs/ux-i18n.md 3.4).
      */
     private fun formatterOf(pattern: String, locale: Locale = locale()): DateTimeFormatter =
-        DateTimeFormatter.ofPattern(pattern, locale).withDecimalStyle(DecimalStyle.of(locale))
+        patternFormatter(pattern, locale).withDecimalStyle(DecimalStyle.of(locale))
 
     fun integer(value: Number?): String =
         value?.let { NumberFormat.getIntegerInstance(locale()).format(it.toDouble().roundToLong()) }
@@ -108,7 +108,7 @@ object Format {
         }
     }
 
-    /** `7h`, the unit right behind its [number], or `පැය 7` where it stands first ([unitStandsFirst]). */
+    /** `7h`, the unit right behind its [number], or `පැ 7` where it stands first ([unitStandsFirst]). */
     private fun compact(number: String, unit: String): String =
         if (unitStandsFirst(unit)) "$unit $number" else number + unit
 

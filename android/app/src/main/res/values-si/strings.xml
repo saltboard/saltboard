@@ -14,7 +14,7 @@
      weigh-in බර කිරීම.
      A counted noun stands before its number, in the plural for every number: "පියවර %1$s", "දින %1$s". So the forms
      "one" (0 and 1) and "other" have the same text, always with the number. Endings that stand right after a number are
-     the ones any number takes: "ක" ("දින 7ක"), "ට", "න්". Hours, minutes, years and waves stand before their number in
+     the ones any number takes: "ක" ("දින 7ක"), "ට", "න්". Hours (පැ), minutes (මිනි), years and waves stand before their number in
      values too (unitStandsFirst); Latin symbols (km, bpm) stay behind it.
      The joined letters ක්‍ර, ප්‍ර, ව්‍ය… need U+200D after the hal kirima (්). -->
 <resources>
@@ -61,7 +61,7 @@
     <string name="unit_ms">ms</string>
     <string name="unit_kcal">kcal</string>
     <string name="unit_min">මිනි</string>
-    <string name="unit_h">පැය</string>
+    <string name="unit_h">පැ</string>
     <string name="unit_m">මිනි</string>
     <string name="unit_vo2max">ml/kg/min</string>
     <string name="hrv_balanced">සමබර</string>
@@ -103,7 +103,7 @@
     <string name="settings_email">නඩත්තු කරන්නාට ඊමේල් යවන්න</string>
     <string name="settings_clear_cache">සුරැකි දත්ත මකන්න</string>
     <string name="settings_cache_cleared">සුරැකි දත්ත මකා දමන ලදී. එක් කළ සැසි එලෙසම පවතී.</string>
-    <string name="settings_log_out">ඉවත් වන්න</string>
+    <string name="settings_log_out">ගිණුමෙන් ඉවත් වන්න</string>
     <string name="settings_log_out_title">ගිණුමෙන් ඉවත් වන්නද?</string>
     <string name="settings_log_out_text">මෙය ඔබේ API යතුර, සුරැකි සියලු දත්ත සහ ඔබ එක් කළ සැසි මෙම දුරකථනයෙන් මකා දමයි. ඔබේ ව්‍යායාම Garmin Connect හි පවතී.</string>
     <string name="hint_open_garmin_connect">Garmin Connect විවෘත කරන්න</string>

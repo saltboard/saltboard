@@ -3,6 +3,12 @@
 
 package io.github.saltboard.core.ui
 
+import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeFormatterBuilder
+import java.time.format.TextStyle
+import java.time.temporal.ChronoField
+import java.util.Locale
+
 /*
  * Rewrites of date/time patterns behind [Format.withHourCycle] and the hour axis labels: pattern
  * letters outside quoted literals, hour fields and the day-period and minutes fields.
@@ -83,6 +89,22 @@ internal fun withoutMinutes(pattern: String): String {
         start--
     }
     return pattern.removeRange(start, end)
+}
+
+/**
+ * The formatter of [pattern] in [locale], in Tamil with the narrow day period (`மு.ப 7:30`): the usual
+ * one (`முற்பகல்`) is wider than a time, and a pattern has no letter for the narrow one.
+ */
+internal fun patternFormatter(pattern: String, locale: Locale): DateTimeFormatter {
+    val at = markerIndex(pattern)
+    if (locale.language != "ta" || at < 0 || pattern[at] != 'a') {
+        return DateTimeFormatter.ofPattern(pattern, locale)
+    }
+    return DateTimeFormatterBuilder()
+        .appendPattern(pattern.substring(0, at))
+        .appendText(ChronoField.AMPM_OF_DAY, TextStyle.NARROW)
+        .appendPattern(pattern.substring(at + 1))
+        .toFormatter(locale)
 }
 
 private const val DAY_PERIOD = "abB"

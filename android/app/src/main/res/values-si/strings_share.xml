@@ -3,7 +3,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Sinhala (si). Translated with AI (rules: docs/ux-i18n.md).
      Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="share_action">බෙදාගන්න</string>
     <string name="share_title">ව්‍යායාමය බෙදාගන්න</string>
     <string name="share_close">වසන්න</string>
@@ -33,7 +33,8 @@
     <string name="share_metric_waves">රැලි</string>
     <string name="share_metric_longest_wave">දිගම රැල්ල</string>
     <string name="share_metric_riding_time">රැලි මත කාලය</string>
-    <plurals name="share_unit_waves">
+    <!-- The count is drawn next to this word, not inside it; Sinhala "one" also covers 0. -->
+    <plurals name="share_unit_waves" tools:ignore="ImpliedQuantity">
         <item quantity="one">රැලි</item>
         <item quantity="other">රැලි</item>
     </plurals>

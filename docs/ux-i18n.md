@@ -184,10 +184,10 @@ Português (Portugal) as equal choices. Numbers and dates come from CLDR through
 - **Joined letters**: Sinhala writes `ක්‍ර`, `ප්‍ර` and `ව්‍ය` with a zero-width joiner (U+200D) after the hal kirima;
   without it the font draws them apart (`StringResourcesTest`).
 - **Unit first**: a Sinhala noun stands before its number, so hours, minutes, years and waves do too
-  (`පැය 7 මිනි 05`, `රැලි 17`; `unitStandsFirst`), with a sign right at the number (`මිනි +20`). Symbols stay behind it
-  (`6.4 km`). Tamil has the number first (`7மணி 05நிமி`).
-- **Clock**: both write the day period before the hour (`ප.ව. 1.05`, `பிற்பகல் 1:05`), also where the region's own pattern has
-  24 hours (`Format.withHourCycle`). Sinhala parts hours and minutes with a full stop.
+  (`පැ 7 මිනි 05`, `රැලි 17`; `unitStandsFirst`), with a sign right at the number (`මිනි +20`). Symbols stay behind it
+  (`6.4 km`). Tamil has the number first (`7மணி 05நி`).
+- **Clock**: both write the day period before the hour (`ප.ව. 1.05`, `பி.ப 1:05`), also where the region's own pattern has
+  24 hours (`Format.withHourCycle`). Tamil takes the narrow one: `பிற்பகல்` is wider than the time (`patternFormatter`). Sinhala parts hours and minutes with a full stop.
 - **Digits**: Latin in both (CLDR default numbering). Tamil groups by lakh from 100,000 on: `1,23,456`.
 
 ### 2.5 Thai and Hindi (not shipped; for reference)
@@ -249,7 +249,7 @@ would show `So., 6. Dez.` inside an English screen. `Format.locale()` is the onl
 ### 3.2 Unit symbols and compact units
 
 `unit_symbol_*` strings (km, mi, m, ft, yd, km/h, mph, /km, /mi, kg, lb, ml, fl oz, °C, °F), `unit_h`/`unit_m`
-(compact durations `7h 05m`; Polish `7h 05min`, Dutch `7u 05min`, Korean `7시간 05분`, Sinhala `පැය 7 මිනි 05`), `unit_bpm`, `unit_kcal`, `unit_min` and `format_thousands`
+(compact durations `7h 05m`; Polish `7h 05min`, Dutch `7u 05min`, Korean `7시간 05분`, Sinhala `පැ 7 මිනි 05`, Tamil `7மணி 05நி`), `unit_bpm`, `unit_kcal`, `unit_min` and `format_thousands`
 (`12k`; Polish `12 tys.`, Italian `12 mila`) are string resources. `Format` reads them through `FormatSymbols`, which
 `MainActivity` loads on every start (an activity restarts on a language change); `MeasureUnit.symbol` reads
 `UnitSymbols`. Screens never append a unit symbol literal.

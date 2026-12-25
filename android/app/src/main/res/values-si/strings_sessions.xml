@@ -21,10 +21,10 @@
     </plurals>
     <string name="sessions_kept_apart">සැසි වෙන්ව තැබුවා</string>
     <string name="sessions_not_stored">මෙය ඔබේ දුරකථනයේ සුරැකිය නොහැකි විය</string>
-    <string name="joined_whole">සම්පූර්ණ</string>
+    <string name="joined_whole">සියල්ල</string>
     <string name="joined_part">කොටස %1$s</string>
     <string name="joined_in_part">%1$s වන කොටසේ</string>
-    <string name="joined_whole_value">සම්පූර්ණ: %1$s</string>
+    <string name="joined_whole_value">සියල්ල: %1$s</string>
     <string name="joined_part_value">කොටස %1$s: %2$s</string>
     <string name="joined_recorded">සටහන් කළ</string>
     <string name="joined_fastest_wave">වේගවත්ම රැල්ල</string>

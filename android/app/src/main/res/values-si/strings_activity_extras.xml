@@ -45,12 +45,12 @@
     <string name="act_col_pace_per_yards">පේස් /%1$s yd</string>
     <string name="act_col_split_per_meters">ස්ප්ලිට් /%1$s m</string>
     <string name="act_col_pace">පේස්</string>
-    <string name="act_col_vs_avg">සාමාන්‍යයට</string>
+    <string name="act_col_vs_avg">± සාමා.</string>
     <string name="act_col_avg_hr">සාමාන්‍ය HR</string>
     <string name="act_col_dist">දුර</string>
     <string name="act_col_time">කාලය</string>
     <string name="act_col_kmh">km/h</string>
-    <string name="act_col_avg_w">සාමාන්‍ය W</string>
+    <string name="act_col_avg_w">සාමා. W</string>
     <string name="act_col_elev">උස ↑ / ↓</string>
     <string name="act_col_swolf">SWOLF</string>
     <string name="act_lap_rest">විවේකය %1$s</string>

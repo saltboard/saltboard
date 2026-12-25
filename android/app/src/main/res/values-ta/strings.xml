@@ -61,7 +61,7 @@
     <string name="unit_kcal">kcal</string>
     <string name="unit_min">நிமி</string>
     <string name="unit_h">மணி</string>
-    <string name="unit_m">நிமி</string>
+    <string name="unit_m">நி</string>
     <string name="unit_vo2max">ml/kg/min</string>
     <string name="hrv_balanced">சமநிலை</string>
     <string name="hrv_unbalanced">சமனற்றது</string>
@@ -74,10 +74,10 @@
     <string name="settings_replace_key">விசையை மாற்று</string>
     <string name="settings_replace_key_hint">தற்போதைய விசையை அகற்றி, உள்நுழைவுத் திரையைத் திறக்கும்</string>
     <string name="settings_profile_picture">எனது Garmin சுயவிவரப் படத்தைக் காட்டு</string>
-    <string name="settings_profile_picture_hint">இதற்கு Garmin குறிப்பிடும் சேவையகத்திலிருந்து (தற்போது Amazon உடையது) படத்தை ஏற்றும்; அந்தச் சேவையகம் உங்கள் IP முகவரியையும் படத்தின் முகவரியையும் பார்க்கும்.</string>
+    <string name="settings_profile_picture_hint">இதற்கு Garmin குறிப்பிடும் சர்வரிலிருந்து (தற்போது Amazon உடையது) படத்தை ஏற்றும்; அந்தச் சர்வர் உங்கள் IP முகவரியையும் படத்தின் முகவரியையும் பார்க்கும்.</string>
     <string name="settings_section_appearance">தோற்றம்</string>
     <string name="settings_color_style">வண்ணங்கள்</string>
-    <string name="settings_color_style_hint">கார்டுகள், விளக்கப்படங்களின் வண்ணங்கள் எவ்வளவு அடர்த்தியாக இருக்க வேண்டும் என்பது. பகிரும் படங்கள் மாறாது.</string>
+    <string name="settings_color_style_hint">கார்டுகள், சார்ட்களின் வண்ணங்கள் எவ்வளவு அடர்த்தியாக இருக்க வேண்டும் என்பது. பகிரும் படங்கள் மாறாது.</string>
     <string name="color_style_calm">மென்மை</string>
     <string name="color_style_vivid">பளிச்</string>
     <string name="settings_dynamic_color">வால்பேப்பர் வண்ணங்களைப் பயன்படுத்து</string>

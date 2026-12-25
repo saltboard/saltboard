@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -111,7 +112,7 @@ fun MonthCalendar(
         val data = SaltboardTheme.topics.data
         val look = CellLook(side, goal, style, tone, data.heroDay, data.onHeroDay, today)
         Column {
-            WeekdayHeader(tone)
+            WeekdayHeader(tone, cell)
             cells.chunked(DAYS_A_WEEK).forEach { week ->
                 Row(Modifier.fillMaxWidth()) {
                     week.forEach { day ->
@@ -143,14 +144,27 @@ private fun numberStyle(side: Dp): TextStyle {
     return style.copy(fontSize = size, lineHeight = size, letterSpacing = 0.sp)
 }
 
+/** The style of the weekdays: all smaller where one is wider than its [cell] (Tamil "வெ" at 200 %). */
 @Composable
-private fun WeekdayHeader(tone: CardTone) {
+private fun weekdayStyle(names: List<String>, cell: Dp): TextStyle {
+    val style = MaterialTheme.typography.labelMedium
+    val measurer = rememberTextMeasurer()
+    val widest = names.maxOf { measurer.measure(it, style).size.width }
+    val room = with(LocalDensity.current) { cell.toPx() }
+    if (widest <= room) return style
+    return style.copy(fontSize = style.fontSize * (room / widest), letterSpacing = 0.sp)
+}
+
+@Composable
+private fun WeekdayHeader(tone: CardTone, cell: Dp) {
+    val names = DayOfWeek.entries.map { Format.weekday(it, JavaTextStyle.NARROW) }
+    val style = weekdayStyle(names, cell)
     Row(Modifier.fillMaxWidth().clearAndSetSemantics {}) {
-        DayOfWeek.entries.forEach { day ->
+        names.forEach { name ->
             Text(
-                Format.weekday(day, JavaTextStyle.NARROW),
+                name,
                 modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.labelMedium,
+                style = style,
                 color = tone.content,
                 textAlign = TextAlign.Center,
                 maxLines = 1,

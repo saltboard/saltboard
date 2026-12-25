@@ -35,7 +35,7 @@
     <string name="today_bb_change_day">நாள் முழுவதும் மாற்றம்</string>
     <string name="today_stress_so_far">இன்று இதுவரை</string>
     <string name="today_stress_day">நாள் முழுவதும்</string>
-    <string name="today_stress_not_measured">அளக்கப்படவில்லை</string>
+    <string name="today_stress_not_measured">அளவீடு இல்லை</string>
     <string name="today_activities_show_day">அன்றைய எல்லாப் பயிற்சிகளையும் பார்</string>
     <plurals name="today_activities_more">
         <item quantity="one">மேலும் +%1$s</item>

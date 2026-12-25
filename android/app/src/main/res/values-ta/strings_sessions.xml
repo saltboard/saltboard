@@ -21,10 +21,10 @@
     </plurals>
     <string name="sessions_kept_apart">அமர்வுகள் தனியாக வைக்கப்பட்டன</string>
     <string name="sessions_not_stored">இதை உங்கள் மொபைலில் சேமிக்க முடியவில்லை</string>
-    <string name="joined_whole">முழுவதும்</string>
+    <string name="joined_whole">மொத்தம்</string>
     <string name="joined_part">பகுதி %1$s</string>
     <string name="joined_in_part">பகுதி %1$s</string>
-    <string name="joined_whole_value">முழுவதும்: %1$s</string>
+    <string name="joined_whole_value">மொத்தம்: %1$s</string>
     <string name="joined_part_value">பகுதி %1$s: %2$s</string>
     <string name="joined_recorded">பதிவானது</string>
     <string name="joined_fastest_wave">மிக வேகமான அலை</string>

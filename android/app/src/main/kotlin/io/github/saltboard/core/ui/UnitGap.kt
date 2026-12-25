@@ -20,7 +20,7 @@ fun besideUnit(number: String, unit: String): String = when {
 fun unitGap(unit: String): String = if (KOREAN_COUNTERS.any(unit::startsWith)) "" else " "
 
 /**
- * Whether [unit] stands before its number: a Sinhala word does ("පැය 7", "රැලි 17"), as every
+ * Whether [unit] stands before its number: a Sinhala word does ("පැ 7", "රැලි 17"), as every
  * counted noun there; a symbol such as "km" stays behind it (docs/ux-i18n.md 4).
  */
 fun unitStandsFirst(unit: String): Boolean = unit in SINHALA_UNITS
@@ -29,4 +29,4 @@ fun unitStandsFirst(unit: String): Boolean = unit in SINHALA_UNITS
 private val KOREAN_COUNTERS = listOf("분", "시간", "세", "개")
 
 /** The words among the units: hours, minutes, years of age and waves. */
-private val SINHALA_UNITS = setOf("පැය", "මිනි", "වසර", "රැලි")
+private val SINHALA_UNITS = setOf("පැ", "මිනි", "වසර", "රැලි")

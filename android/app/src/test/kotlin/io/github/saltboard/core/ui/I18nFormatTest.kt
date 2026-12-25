@@ -323,12 +323,12 @@ class I18nFormatTest {
         val window = Format.timeWindow(LocalTime.of(1, 0), LocalTime.of(1, 20), is24Hour = false)
         assertEquals("පෙ.ව. 1.00–1.20", window)
         // Hours and minutes stand before their number, the sign right at it.
-        FormatSymbols.use(FormatSymbols(hour = "පැය", minute = "මිනි"))
-        assertEquals("පැය 7 මිනි 05", Format.duration(7 * 3600 + 5 * 60))
+        FormatSymbols.use(FormatSymbols(hour = "පැ", minute = "මිනි"))
+        assertEquals("පැ 7 මිනි 05", Format.duration(7 * 3600 + 5 * 60))
         assertEquals("මිනි 42", Format.duration(42 * 60))
-        assertEquals("පැය 8", Format.hours(8))
+        assertEquals("පැ 8", Format.hours(8))
         assertEquals("මිනි −20", Format.signedMinutes(-20))
-        assertEquals("පැය +1 මිනි 05", Format.signedMinutes(65))
+        assertEquals("පැ +1 මිනි 05", Format.signedMinutes(65))
     }
 
     @Test
@@ -339,9 +339,9 @@ class I18nFormatTest {
         assertEquals("12,345", Format.integer(12345))
         assertEquals("13:05", Format.timeOfDay(LocalTime.of(13, 5), is24Hour = true))
         // Sri Lanka has a 24-hour pattern, India one with the day period; both write it first.
-        assertEquals("பிற்பகல் 1:05", Format.timeOfDay(LocalTime.of(13, 5), is24Hour = false))
-        FormatSymbols.use(FormatSymbols(hour = "மணி", minute = "நிமி"))
-        assertEquals("7மணி 05நிமி", Format.duration(7 * 3600 + 5 * 60))
+        assertEquals("பி.ப 1:05", Format.timeOfDay(LocalTime.of(13, 5), is24Hour = false))
+        FormatSymbols.use(FormatSymbols(hour = "மணி", minute = "நி"))
+        assertEquals("7மணி 05நி", Format.duration(7 * 3600 + 5 * 60))
     }
 
     // ------------------------------------------------------------ digits
