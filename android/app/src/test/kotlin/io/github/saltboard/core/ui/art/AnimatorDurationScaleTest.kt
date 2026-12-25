@@ -9,7 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.MotionDurationScale
-import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -31,6 +31,7 @@ import io.github.saltboard.testing.settleUntil
 import io.github.saltboard.testing.shows
 import io.github.saltboard.testing.showsLoading
 import java.util.concurrent.TimeUnit
+import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -134,7 +135,7 @@ class AnimatorDurationScaleTest {
             val pill = pillOn(tab)
             compose.settle(STEPS)
             val rest = pillOn(tab)
-            assertTrue("no pill on $tab: ${colours(tab)}", rest > 0)
+            assertTrue("no pill on $tab", rest > 0)
             assertEquals("the pill moves to $tab, $pill then $rest", expected, pill != rest)
         }
     }
@@ -170,19 +171,13 @@ class AnimatorDurationScaleTest {
             .boundsInRoot
         val pixels = compose.onRoot().captureToImage().toPixelMap()
         return (bounds.top.toInt() until bounds.bottom.toInt()).sumOf { y ->
-            (bounds.left.toInt() until bounds.right.toInt()).count { x -> pixels[x, y].toArgb() == PILL }
+            (bounds.left.toInt() until bounds.right.toInt()).count { x -> isPill(pixels[x, y]) }
         }
     }
 
-    private fun colours(tab: String): String {
-        val b = compose.onNode(TabLabelChecks.IS_TAB and hasText(tab)).fetchSemanticsNode()
-            .boundsInRoot
-        val p = compose.onRoot().captureToImage().toPixelMap()
-        return "$b, want %08X: ".format(PILL) + (b.top.toInt() until b.bottom.toInt())
-            .flatMap { y -> (b.left.toInt() until b.right.toInt()).map { p[it, y].toArgb() } }
-            .groupingBy { "%08X".format(it) }.eachCount().entries.sortedByDescending { it.value }
-            .take(6)
-    }
+    /** The ripple of the tap still tints the pill a little. */
+    private fun isPill(pixel: Color): Boolean = abs(pixel.red - PILL.red) < TINT &&
+        abs(pixel.green - PILL.green) < TINT && abs(pixel.blue - PILL.blue) < TINT
 
     private fun window(): IntArray {
         val image = compose.onRoot().captureToImage()
@@ -197,6 +192,7 @@ class AnimatorDurationScaleTest {
         const val FEW = 5
         val PREVIOUS_DAY = hasContentDescription("Previous day", substring = true) and
             hasClickAction()
-        val PILL = LookColors.of(ColorStyle.Calm, dark = false).scheme.primary.toArgb()
+        val PILL = LookColors.of(ColorStyle.Calm, dark = false).scheme.primary
+        const val TINT = 0.05f
     }
 }
