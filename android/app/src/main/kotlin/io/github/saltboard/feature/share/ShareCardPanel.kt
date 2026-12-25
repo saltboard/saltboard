@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.activityTypeLabel
@@ -170,7 +171,7 @@ internal fun TextPanel(
                 Text(
                     stringResource(
                         R.string.share_sweat_line,
-                        Format.volumeMeasure(sweat, c.units).text,
+                        Bidi.inSentence(Format.volumeMeasure(sweat, c.units).text),
                     ),
                     style = TextStyle(fontSize = 30.sp, color = p.inkSecondary),
                     maxLines = 1,

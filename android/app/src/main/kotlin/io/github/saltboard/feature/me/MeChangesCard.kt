@@ -178,8 +178,8 @@ private fun ChangeRowItem(row: ChangeRow, onOpen: ((DetailMetric, DetailRange) -
             rowValue(row.metric, row.recent),
             rowValue(row.metric, row.before),
         ),
-        // One isolate around all of it: the sign goes with its number.
-        value = if (changed) Bidi.isolate(Bidi.strip(differenceText(row))) else null,
+        // Around all of it: the sign goes with its number.
+        value = if (changed) Bidi.inSentence(differenceText(row)) else null,
         spoken = spokenList(
             listOfNotNull(
                 rowTitle(row.metric, spoken = true),

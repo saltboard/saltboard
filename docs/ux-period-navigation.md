@@ -38,7 +38,8 @@ Dates come from CLDR skeletons (`PeriodTitles`, `ux-i18n.md` §3.3) and start wi
 - **Title and date** are one button that opens the picker, and one TalkBack stop: a heading, read as "Today, Wednesday,
   Dec 23", and read again (politely) when the period changes.
 - **`‹` and `›`** (48 dp) go one period back and forward. `‹` is disabled at the 3-year limit, `›` at the current
-  period. TalkBack names where they go: "Previous day, Tuesday, December 22".
+  period. While a swipe still moves the pages, both count from the page it is heading for (section 2). TalkBack names
+  where they go: "Previous day, Tuesday, December 22".
 - **`⟲`** "Go to today" / "Go to this week" / "Go to this month", off the current period only. It stands before the arrows,
   which it never moves, and needs room for a fourth button: an effective width of 400 dp, or a title that stays whole
   beside it at its full size, with the date where the date stands beside the buttons too ("Dec 21" does, a long week
@@ -73,6 +74,14 @@ wraps.
 
 Trends and the metric details (`ux-metric-detail.md`) get Today's reversed pager through one host,
 `SaltboardPeriodPager` (on `SaltboardHorizontalPager`), with older periods on the left. A swipe settles on the motion scheme's spatial spring with a small overshoot; the arrows, picker and ⟲ call `springToPage` on the same spring, so content and title move together and every way of changing period feels the same, also when an arrow is tapped while a swipe still settles: the pager turns to the arrow's period. Haptics as in `android/docs/design.md` §8. Charts consume their own horizontal drag for scrubbing.
+
+- **An arrow during a swipe** goes one period on from the page the swipe is heading for, not from the one the title still
+  names: a flick to yesterday and `‹` at once lead to the day before yesterday. The screen first takes that page over, then
+  goes one further (`PagerHeading.arrow`), and the arrows are enabled for that page, too. "Today" and the pickers name a
+  period of their own. The page taken over is left at once, so it costs no requests (`android/docs/architecture.md` §10.2
+  rule 3).
+- **When the pages rest, the title names the page that is shown**, whatever moved them: pages that spring to an arrow's
+  period and are caught and dragged back are reported like a swipe.
 
 ## 3. Pickers
 

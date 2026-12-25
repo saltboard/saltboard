@@ -16,6 +16,7 @@ import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.HISTORY_YEARS
 import io.github.saltboard.core.metric.HistoryChart
 import io.github.saltboard.core.stats.TrendMath
+import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.GuideNumbers
@@ -150,7 +151,8 @@ internal fun HistoryChartOf(
     val metric = state.metric
     val values = points.map { it.value }
     val unit = unitOf(metric).orEmpty()
-    fun valueText(v: Double?) = v?.let { "${formatValue(metric, it)} $unit".trim() } ?: "–"
+    fun valueText(v: Double?) =
+        v?.let { Bidi.inSentence("${formatValue(metric, it)} $unit".trim()) } ?: "–"
     if (metric == DetailMetric.Sleep) {
         SleepHistoryChart(
             state = state,

@@ -129,7 +129,7 @@ private fun ChangeFact(facts: RangeFacts, row: ChangeRow) {
     )
     Fact(
         windowText(facts, rowValue(row.metric, row.recent), rowValue(row.metric, row.before)),
-        value = if (changed) Bidi.isolate(Bidi.strip(differenceText(row))) else null,
+        value = if (changed) Bidi.inSentence(differenceText(row)) else null,
         spoken = spokenList(
             listOfNotNull(spoken, if (changed) spokenDifference(row) else null),
         ),
@@ -168,7 +168,7 @@ private fun ScoreFact(facts: RangeFacts, score: ScoreChange) {
 @Composable
 private fun UsualTimesFact(times: UsualSleepTimes) {
     val is24Hour = is24HourClock()
-    val window = Format.timeWindow(times.start, times.end, is24Hour)
+    val window = Bidi.inSentence(Format.timeWindow(times.start, times.end, is24Hour))
     val start = Format.timeOfDay(times.start, is24Hour)
     val end = Format.timeOfDay(times.end, is24Hour)
     if (times.variationMinutes == 0) {
@@ -180,7 +180,11 @@ private fun UsualTimesFact(times: UsualSleepTimes) {
     }
     val seconds = times.variationMinutes * 60
     Fact(
-        stringResource(R.string.trends_sleep_usual_times, window, Format.duration(seconds)),
+        stringResource(
+            R.string.trends_sleep_usual_times,
+            window,
+            Bidi.inSentence(Format.duration(seconds)),
+        ),
         spoken = stringResource(
             R.string.trends_sleep_usual_times_spoken,
             start,

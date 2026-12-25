@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.ActivityGroup
+import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.activityTypeLabel
@@ -209,7 +210,7 @@ private fun offerText(
         val pause = if (spoken) {
             spokenMinuteCount(minutes)
         } else {
-            "$minutes ${Format.minutesSymbol()}"
+            Bidi.inSentence("$minutes ${Format.minutesSymbol()}")
         }
         pluralStringResource(R.plurals.sessions_offer_apart, count, sport, number, pause)
     }

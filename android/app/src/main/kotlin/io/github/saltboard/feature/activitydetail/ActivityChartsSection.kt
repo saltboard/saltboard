@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.chart.ChartLabel
@@ -287,11 +288,11 @@ private fun LineFor(
         gapThreshold = chart.gapThreshold,
         tooltip = { i ->
             val where = if (distance) {
-                "${Format.decimal(x[i], 2)} ${units.distanceUnit.symbol}"
+                Bidi.inSentence("${Format.decimal(x[i], 2)} ${units.distanceUnit.symbol}")
             } else {
                 Format.clock(x[i] * 60)
             }
-            "$where · ${valueText(metric, y[i])} $symbol"
+            "$where · ${Bidi.inSentence("${valueText(metric, y[i])} $symbol")}"
         },
         contentDescription = description,
         xBands = charts.lapBands,

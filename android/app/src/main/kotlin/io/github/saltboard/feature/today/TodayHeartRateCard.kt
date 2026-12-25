@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
+import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.art.MetricGlyph
 import io.github.saltboard.core.ui.chart.ChartLabel
@@ -57,11 +58,10 @@ internal fun HeartRateCard(
     val title = stringResource(R.string.today_hr_title)
     val tone = SaltboardTheme.topics.neutral
     val is24Hour = is24HourClock()
-    val bpm = Format.bpmSymbol()
     val time = Format.hourOfDay(hr.hours.last(), is24Hour)
     val last = hr.bpm.last()
     val latest = if (isToday) {
-        stringResource(R.string.today_hr_latest, Format.bpm(last), time)
+        stringResource(R.string.today_hr_latest, Bidi.inSentence(Format.bpm(last)), time)
     } else {
         null
     }
@@ -109,7 +109,8 @@ internal fun HeartRateCard(
                 referenceLines =
                     listOfNotNull(hr.resting?.let { ChartReferenceLine(it.toDouble()) }),
                 tooltip = { i ->
-                    "${Format.integer(hr.bpm[i])} $bpm · ${Format.hourOfDay(hr.hours[i], is24Hour)}"
+                    val value = Bidi.inSentence(Format.bpm(hr.bpm[i]))
+                    "$value · ${Format.hourOfDay(hr.hours[i], is24Hour)}"
                 },
                 contentDescription = spoken,
                 lastDot = if (isToday) tone.content else Color.Unspecified,

@@ -200,6 +200,9 @@ class MetricDetailViewModel(
         }
     }
 
+    /** Pager page -> day (0 = the state's today). */
+    fun showPage(page: Int) = showDate(_state.value.today.minusDays(page.toLong()))
+
     fun previousDay() = showDate(_state.value.date.minusDays(1))
     fun nextDay() = showDate(_state.value.date.plusDays(1))
     fun goToToday() = showDate(clock.today())

@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
+import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.chart.ChartLabel
 import io.github.saltboard.core.ui.chart.SaltboardLineChart
@@ -82,13 +83,9 @@ internal fun DayCard(metric: DetailMetric, chart: DayChart) {
                         gapThreshold = if (metric == DetailMetric.HeartRate) 0.25 else null,
                         yTicks = roundTicks(chart.values.min(), chart.values.max()),
                         tooltip = { i ->
-                            "${formatValue(
-                                metric,
-                                chart.values[i],
-                            )} $unit · ${Format.hourOfDay(
-                                chart.hours[i],
-                                is24Hour,
-                            )}".replace("  ", " ")
+                            val value = "${formatValue(metric, chart.values[i])} $unit".trim()
+                            val time = Format.hourOfDay(chart.hours[i], is24Hour)
+                            "${Bidi.inSentence(value)} · $time"
                         },
                         contentDescription = stringResource(
                             R.string.metric_day_desc,
@@ -167,18 +164,22 @@ internal fun DayCard(metric: DetailMetric, chart: DayChart) {
                             SaltboardTheme.colors.seriesBattery,
                         ),
                     )
-                    val legend = segments.map { (name, seconds, _) ->
-                        "${stringResource(name)} ${Format.duration(seconds)}"
-                    }.joinToString(" · ")
+                    val stages = segments.map { (name, seconds, _) ->
+                        stringResource(name) to Format.duration(seconds)
+                    }
                     SaltboardStackedBar(
                         segments.map {
                             SaltboardStackSegment(it.second.toDouble(), it.third)
                         },
                         height = 16.dp,
-                        contentDescription = legend,
+                        contentDescription = stages.joinToString(" · ") { (name, duration) ->
+                            "$name $duration"
+                        },
                     )
                     Text(
-                        legend,
+                        stages.joinToString(" · ") { (name, duration) ->
+                            "$name ${Bidi.inSentence(duration)}"
+                        },
                         style = MaterialTheme.typography.bodySmall.tabularNumbers(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

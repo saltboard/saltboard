@@ -46,6 +46,7 @@ import io.github.saltboard.core.ui.components.AddWeighInHint
 import io.github.saltboard.core.ui.components.BarPeriod
 import io.github.saltboard.core.ui.components.BarPeriodActions
 import io.github.saltboard.core.ui.components.DataSourceLine
+import io.github.saltboard.core.ui.components.PagerHeading
 import io.github.saltboard.core.ui.components.RefreshMessages
 import io.github.saltboard.core.ui.components.SaltboardDatePickerDialog
 import io.github.saltboard.core.ui.components.SaltboardMainTopBar
@@ -54,6 +55,7 @@ import io.github.saltboard.core.ui.components.SaltboardPullToRefreshBox
 import io.github.saltboard.core.ui.components.SaltboardRefreshBar
 import io.github.saltboard.core.ui.components.SkeletonCards
 import io.github.saltboard.core.ui.components.dayBarLabels
+import io.github.saltboard.core.ui.components.rememberPagerHeading
 import io.github.saltboard.core.ui.components.rememberTopBarScroll
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.haptics.periodTap
@@ -119,6 +121,7 @@ fun MetricDetailScreen(
         onBodyBattery = { batteryView = it },
     )
     var showPicker by rememberSaveable { mutableStateOf(false) }
+    val heading = rememberPagerHeading()
     val tapDay = periodTap { viewModel.state.value.date }
     val topBarScroll = rememberTopBarScroll()
     // A failed pull of the Day card: the card stays, the snackbar says why (architecture.md §3).
@@ -141,13 +144,13 @@ fun MetricDetailScreen(
                 period = BarPeriod(
                     order = state.date.toEpochDay(),
                     isCurrent = state.isToday,
-                    canGoBack = state.canGoBack,
-                    canGoForward = !state.isToday,
+                    canGoBack = heading.canGoBack(state.maxPage, state.canGoBack),
+                    canGoForward = heading.canGoForward(!state.isToday),
                     labels = dayBarLabels(state.date),
                     actions = BarPeriodActions(
                         onOpenPicker = { showPicker = true },
-                        onPrevious = viewModel::previousDay,
-                        onNext = viewModel::nextDay,
+                        onPrevious = heading.arrow(viewModel::showPage, viewModel::previousDay),
+                        onNext = heading.arrow(viewModel::showPage, viewModel::nextDay),
                         onGoToCurrent = viewModel::goToToday,
                     ),
                 ),
@@ -163,7 +166,7 @@ fun MetricDetailScreen(
                 modifier = Modifier.fillMaxSize(),
                 topBarScroll = topBarScroll,
             ) {
-                DayPager(state, scrollMemory, viewModel::showDate) { page, listState ->
+                DayPager(state, heading, scrollMemory, viewModel::showPage) { page, listState ->
                     LazyColumn(
                         state = listState,
                         modifier = Modifier.fillMaxSize(),
@@ -207,24 +210,25 @@ fun MetricDetailScreen(
  * The days of the screen in the shared period pager, today on page 0 at the end. Each page is
  * [page] of its day ([MetricDetailUiState.page]: the shown day, or a neighbour drawn from memory)
  * in its own list, which opens at the reader's place ([PagedScrollMemory]); a swipe shows the day
- * it settles on ([onShowDate]).
+ * it settles on ([onShowPage]).
  */
 @Composable
 private fun DayPager(
     state: MetricDetailUiState,
+    heading: PagerHeading,
     scrollMemory: PagedScrollMemory,
-    onShowDate: (LocalDate) -> Unit,
+    onShowPage: (Int) -> Unit,
     page: @Composable (MetricDetailUiState, LazyListState) -> Unit,
 ) {
     val today = state.today
-    val pageCount = ChronoUnit.DAYS.between(state.oldest, today).toInt() + 1
     fun pageOf(date: LocalDate) =
-        ChronoUnit.DAYS.between(date, today).toInt().coerceIn(0, pageCount - 1)
+        ChronoUnit.DAYS.between(date, today).toInt().coerceIn(0, state.maxPage)
     SaltboardPeriodPager(
         page = pageOf(state.date),
-        pageCount = pageCount,
-        onSettle = { onShowDate(today.minusDays(it.toLong())) },
+        pageCount = state.maxPage + 1,
+        onSettle = onShowPage,
         modifier = Modifier.fillMaxSize(),
+        heading = heading,
     ) { index ->
         val day = today.minusDays(index.toLong())
         val listState = scrollMemory.rememberPageListState(day)

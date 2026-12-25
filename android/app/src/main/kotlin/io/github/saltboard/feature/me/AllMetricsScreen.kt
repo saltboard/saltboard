@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
+import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalShowWeight
 import io.github.saltboard.core.ui.LocalUnitSystem
@@ -234,7 +235,8 @@ private fun readingDate(
     }
     val day = Format.shortDate(date, today, long = long)
     return if (metric == DetailMetric.HeartRate) {
-        val inText = word?.let { insideSentence(it) } ?: day
+        val inText = word?.let { insideSentence(it) }
+            ?: if (long) day else Bidi.inSentence(day)
         spokenParts(stringResource(R.string.fitness_factor_rhr), inText)
     } else {
         word ?: day

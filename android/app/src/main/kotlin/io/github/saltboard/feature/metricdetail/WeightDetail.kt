@@ -41,6 +41,7 @@ import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.MassChange
 import io.github.saltboard.core.metric.MassDirection
 import io.github.saltboard.core.stats.Direction
+import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalUnitSystem
@@ -90,7 +91,7 @@ internal fun weightHeroLines(
         weighIn.muscle?.let {
             stringResource(
                 R.string.composition_muscle_value,
-                if (spoken) spokenMass(it) else massText(it),
+                if (spoken) spokenMass(it) else Bidi.inSentence(massText(it)),
             )
         },
         weighIn.bodyWaterPercent?.let {
@@ -108,6 +109,7 @@ internal fun weightHeroLines(
 @Composable
 private fun weighInChangeText(change: WeighInChange, today: LocalDate, spoken: Boolean): String {
     val day = Format.shortDate(change.since, today, long = spoken)
+        .let { if (spoken) it else Bidi.inSentence(it) }
     val words = stringResource(
         when (change.change.direction) {
             Direction.Up -> R.string.trends_change_higher_on
@@ -118,7 +120,11 @@ private fun weighInChangeText(change: WeighInChange, today: LocalDate, spoken: B
     )
     if (change.change.direction == Direction.Same) return words
     val amount = abs(change.change.delta)
-    val number = if (spoken) spokenMass(amount) else signed(change.change.delta, massText(amount))
+    val number = if (spoken) {
+        spokenMass(amount)
+    } else {
+        Bidi.inSentence(signed(change.change.delta, massText(amount)))
+    }
     return "$number · $words"
 }
 
@@ -316,7 +322,7 @@ internal fun WeightHistoryCard(
             val days = values.keys.toList()
             val tooltips = days.map { d ->
                 "${Format.date(d, DateSkeleton.WEEKDAY_DAY_MONTH)} · " +
-                    compositionValueText(metric, values.getValue(d))
+                    Bidi.inSentence(compositionValueText(metric, values.getValue(d)))
             }
             val stats = MetricDetailMath.stats(values.values.toList())!!
             val description = pluralStringResource(
@@ -480,7 +486,7 @@ private fun changeWords(direction: MassDirection, amount: String): String = when
 @Composable
 private fun ChangeRow(label: String, change: MassChange) {
     val delta = abs(change.deltaKg)
-    val words = changeWords(change.direction, massText(delta))
+    val words = changeWords(change.direction, Bidi.inSentence(massText(delta)))
     val spoken = changeWords(change.direction, spokenMass(delta))
     Row(
         Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = "$label, $spoken" },

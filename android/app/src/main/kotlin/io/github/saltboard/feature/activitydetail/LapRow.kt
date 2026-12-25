@@ -181,7 +181,7 @@ internal fun LapRow(
  * The wrapped values of a row at a large font: "vs avg −0:29 · Avg HR 147". The table's header
  * covers only the first two columns there, so each of the [values] carries its own column label
  * ([columns]). A line breaks only between the values, so a label stays whole and with its value;
- * one wider than the line wraps between its words. In Arabic the value stays one run.
+ * one wider than the line wraps between its words. In Arabic the parts of a value keep their order.
  */
 @Composable
 private fun LabelledValues(columns: List<Cell>, values: List<String>) {
@@ -190,7 +190,7 @@ private fun LabelledValues(columns: List<Cell>, values: List<String>) {
         items.forEachIndexed { i, (column, value) ->
             val dot = if (i < items.lastIndex) "\u00A0·" else ""
             Text(
-                "${column.text}\u00A0${Bidi.isolate(value)}$dot",
+                "${column.text}\u00A0${Bidi.inSentence(value)}$dot",
                 style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -390,7 +390,7 @@ private const val MISSING = "–"
 /** "12 / 8 m" or "39 / 26 ft": a lap's ascent and descent in [units]. */
 private fun climbText(seg: LapSegment, units: UnitSystem): String {
     val (up, down) = climb(seg, units)
-    return "${up.number} / ${down.text}"
+    return Bidi.inSentence("${up.number} / ${down.text}")
 }
 
 /** A lap's ascent and descent in [units]; 0 when the lap has none. */

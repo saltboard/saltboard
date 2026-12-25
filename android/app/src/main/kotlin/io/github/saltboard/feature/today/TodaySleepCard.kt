@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
+import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.art.MetricGlyph
@@ -90,7 +91,11 @@ internal fun SleepCard(
         stages.map { (stage, minutes) -> "${stage.label()} ${spokenMinutes(minutes)}" }
             .takeIf { it.isNotEmpty() }?.let { spokenList(it) },
         line,
-        if (showTonight) tonightText(sleep, is24Hour) { spokenMinutes(it) } else null,
+        if (showTonight) {
+            tonightText(sleep, is24Hour, place = { it }) { spokenMinutes(it) }
+        } else {
+            null
+        },
     )
     SaltboardCard(
         modifier
@@ -113,7 +118,8 @@ internal fun SleepCard(
             }
             if (line != null) StatusLine(line)
             if (showTonight) {
-                tonightText(sleep, is24Hour) { minutesText(it) }?.let { TonightLine(it) }
+                tonightText(sleep, is24Hour, place = { Bidi.inSentence(it) }) { minutesText(it) }
+                    ?.let { TonightLine(it) }
             }
         }
     }
@@ -221,20 +227,23 @@ private fun sleepQualifier(key: String?): String? = when (key?.uppercase()) {
     else -> null
 }
 
-/** Tonight's sleep need and bedtime window, written by [duration]; null without a need. */
+/**
+ * Tonight's sleep need and bedtime window; null without a need. [duration] writes the need, and
+ * [place] fits a written value into the sentence.
+ */
 @Composable
 private fun tonightText(
     sleep: SleepModel,
     is24Hour: Boolean,
+    place: (String) -> String,
     duration: @Composable (Int) -> String,
 ): String? {
-    val need = sleep.tonightNeedMinutes ?: return null
-    val bed = sleep.tonightBedtime
-        ?: return stringResource(R.string.today_sleep_tonight, duration(need))
+    val need = place(duration(sleep.tonightNeedMinutes ?: return null))
+    val bed = sleep.tonightBedtime ?: return stringResource(R.string.today_sleep_tonight, need)
     return stringResource(
         R.string.today_sleep_tonight_bedtime,
-        duration(need),
-        Format.timeWindow(bed.start, bed.end, is24Hour),
+        need,
+        place(Format.timeWindow(bed.start, bed.end, is24Hour)),
     )
 }
 

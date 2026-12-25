@@ -34,6 +34,7 @@ import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.ui.AutoRefreshEffect
+import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.VisibilityEffect
@@ -314,7 +315,7 @@ private fun sinceText(start: LocalDate, today: LocalDate): String {
     return if (recent) {
         stringResource(R.string.me_since_day, Format.date(start, DateSkeleton.DAY_MONTH_LONG))
     } else {
-        stringResource(R.string.me_since_month, Format.monthYearInText(start))
+        stringResource(R.string.me_since_month, Bidi.inSentence(Format.monthYearInText(start)))
     }
 }
 

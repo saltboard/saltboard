@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
+import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalUnitSystem
@@ -170,7 +171,7 @@ private fun DistanceLink(meters: Double, onOpen: ((DetailMetric) -> Unit)?) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         HeaderDetail(
-            stringResource(R.string.today_on_foot, distance.text),
+            stringResource(R.string.today_on_foot, Bidi.inSentence(distance.text)),
             Modifier.weight(1f, fill = false),
         )
         TrendChevron(size = 16.dp, tint = SaltboardTheme.topics.hero.secondaryContent)

@@ -119,9 +119,13 @@ Português (Portugal) as equal choices. Numbers and dates come from CLDR through
 - Bidi isolates: `Format` wraps every composite value — number + unit (`Measure.text`, `bpm`, `kcal`, chart
   tooltips), compact durations, signed minutes, time windows — in FSI … PDI (`core/ui/Bidi.kt`), only when
   the formatting locale is RTL, so English and Polish strings carry no invisible characters. Building blocks
-  (`integer`, `decimal`, `minutesSeconds`, `timeOfDay`) stay bare, so a value is isolated once. In a sentence that holds a bare number before the value
-  ("آخر ٢٨ ليلة ٦س ٤٨د"), `Bidi.inSentence` sets a value of Arabic letters between right-to-left marks instead:
-  Android draws the parts of an isolate in the wrong order there.
+  (`integer`, `decimal`, `minutesSeconds`, `timeOfDay`) stay bare, so a value is isolated once.
+- **A formatted value in a visible sentence goes through `Bidi.inSentence`** (or `unbroken`, which uses it) where the
+  sentence is built: string resources, texts joined with " · ", chart markers, the share image. It sets a value of Arabic
+  letters ("٦س ٤٨د", "٦٫٤ كم", "١٣ ديسمبر") between right-to-left marks instead of an isolate, because Android draws the
+  parts of an isolate in the wrong order on a line with a bare number before it ("آخر ٢٨ ليلة ٦س ٤٨د"); any other value
+  stays an isolate. `Format` itself does not do it: its values also stand alone and are compared, and `Bidi.strip` does not
+  take the marks off. Texts only for TalkBack take the value as it is.
 - A value that must not break across lines goes through `unbroken`: no-break spaces, `Bidi.inSentence`, and, because a
   Chinese or Japanese line may end between any two characters ("1時 / 間11分"), a joiner without a width (U+FEFF) between all of
   its characters there. TalkBack gets the plain value.
@@ -352,6 +356,10 @@ needs. Only names keep their digit (`VO2max`, `SpO2`).
 - **`ActivityRowLocaleTest`** (Robolectric): an Activities row's distances in German, Polish, French, English and
   Arabic (`1,7 km`, `1.500 m`; Arabic-Indic digits and unit symbols in Arabic), with the formatting locale and unit
   symbols loaded as `MainActivity` loads them.
+- **`ArabicSentencesTest`** (Robolectric): the pages of the app and the share image in Arabic with both digit sets; every
+  text and chart marker is drawn in its reading order. **`ArabicValuesInStringsTest`**: the same for each Arabic text that
+  takes a value with letters, after a bare number, and that it needs `Bidi.inSentence` for it. A new text of this kind goes
+  into its list.
 - **`PlotSpanTest`**, **`ReferenceLabelsTest`**: chart x mapping, axis/label sides and tap mapping in LTR and RTL.
 - **`RtlRulesTest`** (CI, JVM): directional Material icons only from `Icons.AutoMirrored`, no absolute
   left/right layout APIs, custom vector art not auto-mirrored, every chart file maps x through the layout

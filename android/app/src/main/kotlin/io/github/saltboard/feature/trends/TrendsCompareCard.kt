@@ -88,8 +88,8 @@ private fun ComparedRowItem(row: ComparedRow, summary: TrendsSummary, clickable:
         metric = metric,
         title = text.shown.title,
         detail = detailText(row, summary, text.shown),
-        // One isolate around all of it: the sign goes with its number.
-        value = Bidi.isolate(Bidi.strip(text.shown.difference)),
+        // Around all of it: the sign goes with its number.
+        value = Bidi.inSentence(text.shown.difference),
         spoken = spokenList(
             listOf(
                 text.spoken.title,

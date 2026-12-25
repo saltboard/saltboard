@@ -43,6 +43,7 @@ import io.github.saltboard.core.ui.components.BarPeriodActions
 import io.github.saltboard.core.ui.components.CARD_LIST_GAP
 import io.github.saltboard.core.ui.components.CountUp
 import io.github.saltboard.core.ui.components.DataSourceLine
+import io.github.saltboard.core.ui.components.PagerHeading
 import io.github.saltboard.core.ui.components.RefreshMessages
 import io.github.saltboard.core.ui.components.SaltboardDatePickerDialog
 import io.github.saltboard.core.ui.components.SaltboardMainTopBar
@@ -53,6 +54,7 @@ import io.github.saltboard.core.ui.components.announcePolitely
 import io.github.saltboard.core.ui.components.cardListPadding
 import io.github.saltboard.core.ui.components.dayBarLabels
 import io.github.saltboard.core.ui.components.loadingCard
+import io.github.saltboard.core.ui.components.rememberPagerHeading
 import io.github.saltboard.core.ui.components.rememberTopBarScroll
 import io.github.saltboard.core.ui.components.showBar
 import io.github.saltboard.core.ui.haptics.periodTap
@@ -66,9 +68,6 @@ import io.github.saltboard.data.model.TodayArrangement
 import io.github.saltboard.di.saltboardViewModel
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
-
-/** How far back the day pager goes (product.md: 3 years). */
-private const val MAX_DAYS_BACK = 3 * 366
 
 /** While Today stays visible, stale data is refreshed this often (smart auto-refresh). */
 private const val VISIBLE_REFRESH_MILLIS = 10 * 60_000L
@@ -147,7 +146,7 @@ fun TodayScreen(
         }
     }
     var showPicker by rememberSaveable { mutableStateOf(false) }
-    val oldest = state.today.minusDays(MAX_DAYS_BACK.toLong())
+    val heading = rememberPagerHeading()
 
     Scaffold(
         contentWindowInsets = saltboardScaffoldInsets(),
@@ -160,13 +159,13 @@ fun TodayScreen(
                     order = state.date.toEpochDay(),
                     kinds = listOf(PeriodKind.Day),
                     isCurrent = state.isToday,
-                    canGoBack = state.date.isAfter(oldest),
-                    canGoForward = state.canGoForward,
+                    canGoBack = heading.canGoBack(MAX_DAYS_BACK, state.canGoBack),
+                    canGoForward = heading.canGoForward(state.canGoForward),
                     labels = dayBarLabels(state.date),
                     actions = BarPeriodActions(
                         onOpenPicker = { showPicker = true },
-                        onPrevious = viewModel::previousDay,
-                        onNext = viewModel::nextDay,
+                        onPrevious = heading.arrow(viewModel::showPage, viewModel::previousDay),
+                        onNext = heading.arrow(viewModel::showPage, viewModel::nextDay),
                         onGoToCurrent = viewModel::goToToday,
                     ),
                 ),
@@ -202,7 +201,8 @@ fun TodayScreen(
                     today = tapToday,
                     arrange = onArrange,
                 ),
-                onShowDate = viewModel::showDate,
+                heading = heading,
+                onShowPage = viewModel::showPage,
                 // The update card (ADR 0011) only on the Today tab, never on a pushed day.
                 updateBanner = if (onBack == null) updateBanner else null,
             )
@@ -218,7 +218,7 @@ fun TodayScreen(
     if (showPicker) {
         SaltboardDatePickerDialog(
             selected = state.date,
-            min = oldest,
+            min = state.oldest,
             max = state.today,
             currentLabel = stringResource(R.string.period_today),
             onPick = {
@@ -241,7 +241,8 @@ private fun DayPager(
     scrollMemory: PagedScrollMemory,
     topBarScroll: TopAppBarScrollBehavior?,
     actions: DayActions,
-    onShowDate: (LocalDate) -> Unit,
+    heading: PagerHeading,
+    onShowPage: (Int) -> Unit,
     updateBanner: (@Composable () -> Unit)? = null,
 ) {
     // The goal bar fills once per day: on the first show of today, not on swipes, scroll-back or refresh.
@@ -259,8 +260,9 @@ private fun DayPager(
         SaltboardPeriodPager(
             page = pageOf(state.date),
             pageCount = MAX_DAYS_BACK + 1,
-            onSettle = { page -> onShowDate(today.minusDays(page.toLong())) },
+            onSettle = onShowPage,
             modifier = Modifier.fillMaxSize(),
+            heading = heading,
         ) { page ->
             val pageDate = today.minusDays(page.toLong())
             // Every page, the previews included, opens at the reader's place (PagedScrollMemory).
