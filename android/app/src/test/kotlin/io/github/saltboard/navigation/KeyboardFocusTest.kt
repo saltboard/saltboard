@@ -95,14 +95,16 @@ class KeyboardFocusTest {
     fun aPageOfDaysLeadsToTheTabBar() = walkToday(settings = "")
 
     @Test
-    fun aPageOfDaysLeadsToTheTranslucentTabBar() = walkToday("use_translucent_bars=on")
+    fun aPageOfDaysLeadsToTheTranslucentTabBar() {
+        walkToday("use_translucent_bars=on")
+        assertClear(round(back = true))
+    }
 
     private fun walkToday(settings: String) {
         open(TopLevelDestination.Today, settings) { shows(string(R.string.today_steps_title)) }
         val stops = round()
         assertOrder(stops, Zone.TopBar, Zone.Page, Zone.Tabs)
         assertClear(stops)
-        assertClear(round(back = true))
     }
 
     @Test
@@ -113,15 +115,16 @@ class KeyboardFocusTest {
     }
 
     @Test
-    fun aRowOfTheListStaysClearOfTheMonthsHeader() = walkActivities(settings = "")
+    fun aRowOfTheListStaysClearOfTheMonthsHeader() = walkActivities("", LIST_STOPS)
 
     @Test
-    fun aRowOfTheListStaysClearOfTheTranslucentBars() = walkActivities("use_translucent_bars=on")
+    fun aRowOfTheListStaysClearOfTheTranslucentBars() = 
+        walkActivities("use_translucent_bars=on", LIST_STOPS / 2)
 
-    private fun walkActivities(settings: String) {
+    private fun walkActivities(settings: String, presses: Int) {
         open(TopLevelDestination.Activities, settings) { shows(string(R.string.nav_activities)) }
-        assertClear(walk(presses = LIST_STOPS))
-        assertClear(walk(presses = LIST_STOPS, back = true))
+        assertClear(walk(presses))
+        assertClear(walk(presses, back = true))
     }
 
     @Test

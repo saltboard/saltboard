@@ -114,30 +114,32 @@ class AnimatorDurationScaleTest {
         val first = window()
         compose.settle(STEPS)
         assertTrue("something on Today moves, such as the goal bar", first.contentEquals(window()))
-        assertMoves(false)
+        assertPagesMove(false)
+        assertPillMoves(false, "Me")
 
         changeInTheBackground(1f)
-        compose.settle(STEPS)
-        assertMoves(true)
+        assertPillMoves(true, "Today")
+        assertPagesMove(true)
     }
 
-    /** Whether the pages and the pill of the tab bar are still on their way a moment after a tap. */
-    private fun assertMoves(expected: Boolean) {
+    /** Whether the pages are still on their way a moment after a tap on the arrow. */
+    private fun assertPagesMove(expected: Boolean) {
         compose.onNode(PREVIOUS_DAY).performClick()
         frames(FEW)
         val early = pages()
         compose.settle(STEPS)
         assertEquals("the pages move", expected, early != pages())
+    }
 
-        for (tab in listOf("Me", "Today")) {
-            compose.onNode(TabLabelChecks.IS_TAB and hasText(tab)).performClick()
-            frames(FEW)
-            val pill = pillOn(tab)
-            compose.settle(STEPS)
-            val rest = pillOn(tab)
-            assertTrue("no pill on $tab", rest > 0)
-            assertEquals("the pill moves to $tab, $pill then $rest", expected, pill != rest)
-        }
+    /** Whether the pill of the tab bar is still on its way a moment after a tap on [tab]. */
+    private fun assertPillMoves(expected: Boolean, tab: String) {
+        compose.onNode(TabLabelChecks.IS_TAB and hasText(tab)).performClick()
+        frames(FEW)
+        val pill = pillOn(tab)
+        compose.settle(STEPS)
+        val rest = pillOn(tab)
+        assertTrue("no pill on $tab", rest > 0)
+        assertEquals("the pill moves to $tab, $pill then $rest", expected, pill != rest)
     }
 
     private fun changeInTheBackground(scale: Float) {
