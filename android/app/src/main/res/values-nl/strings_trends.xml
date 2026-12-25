@@ -91,6 +91,7 @@
     <string name="trends_chart_desc_empty">%1$s: geen gegevens voor deze periode.</string>
 
     <string name="trends_a_week">per week</string>
+    <string name="trends_per_week_value">%1$s per week</string>
     <string name="trends_today_so_far">vandaag tot nu toe</string>
     <string name="trends_total_so_far">Totaal %1$s, inclusief vandaag tot nu toe</string>
     <string name="trends_today_included">inclusief vandaag tot nu toe</string>

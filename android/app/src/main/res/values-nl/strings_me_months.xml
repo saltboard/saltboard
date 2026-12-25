@@ -23,7 +23,7 @@
     <string name="me_reference_intensity">Referentie voor volwassenen: %1$s minuten of meer (WHO)</string>
     <string name="me_reference_sleep_title">Slaap, laatste %1$s nachten</string>
     <string name="me_reference_sleep">Referentie voor volwassenen: %1$s uur of meer (AASM en SRS)</string>
-    <string name="me_months_title">Jij tussen je eigen maanden</string>
+    <string name="me_months_title">Je eigen maanden vergeleken</string>
     <string name="me_months_floors">Etages</string>
     <string name="me_months_dots">Eén punt per maand, gevuld waar de waarde lager was</string>
     <string name="me_months_unit_steps">stappen per dag</string>

@@ -22,14 +22,19 @@ import androidx.compose.ui.test.performClick
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.LocalUnitSystem
+import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.units.UnitSystem
+import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivityRun
 import io.github.saltboard.data.model.ActivityRuns
+import io.github.saltboard.data.model.ActivitySummary
+import io.github.saltboard.data.model.ActivityType
 import io.github.saltboard.testing.FakeAppLanguage
 import io.github.saltboard.testing.assertReadsOnly
 import io.github.saltboard.testing.talkBackText
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -134,6 +139,32 @@ class ScopeTalkBackTest {
             listOf(null, true),
             rows.map { it.config.getOrNull(SemanticsProperties.Selected) },
         )
+    }
+
+    /** The strong card has a pause between a label and its number, as the tiles under it. */
+    @Test
+    fun theStrongCardReadsItsLabelsApartFromTheirNumbers() {
+        val run = Activity(
+            activityTypeDTO = ActivityType(typeKey = "running"),
+            summaryDTO = ActivitySummary(
+                distance = 8_000.0,
+                duration = 2_700.0,
+                averageMovingSpeed = 2.8,
+            ),
+        )
+        val ui = buildActivityDetailUi(run, null, null, null)
+        show {
+            SaltboardTheme(darkTheme = false, dynamicColor = false) {
+                DetailHero(ui, scopes = null, selected = null, surfArt = false)
+            }
+        }
+        listOf("Distance, 8", "Duration, 45 minutes").forEach { words ->
+            val nodes = compose.onAllNodes(
+                hasContentDescription(words, substring = true),
+                useUnmergedTree = true,
+            )
+            assertTrue(words, nodes.fetchSemanticsNodes().isNotEmpty())
+        }
     }
 
     /** A hundred waves: the first ten, and the others on request. */

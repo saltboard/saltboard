@@ -60,12 +60,12 @@ The attribution line of the other screens (`DataSourceLine`) also says how old t
 |---|---|---|---|
 | **Skeleton** | Per card: the first request for this card's data is in flight and nothing is cached for it (`android/docs/architecture.md` §3 "Per-card loading"). | The final layout of the card, in its size, with blocks where numbers and text will be, on Today also in the card's colour (`ux-home.md` §7). No text, no hint card. TalkBack: one node per loading card ("Loading sleep"); while every card is loading, one screen node ("Loading today") replaces them. | Shown after the card's request has finished, failed or timed out. Never used to mean "no data". Never screen-wide once any card has data. |
 | **Placeholder `—`** | The value is **unknown**: not synced yet, no reading for that day, the request failed, offline with no cache. | Same slot and size as the number; `—` in the number style at `onSurfaceVariant`, **no unit**, a reason line under it. No bar and no curve. | Mixed with a unit ("— ms"), drawn as an empty space, or used for a known 0. |
-| **Zero `0`** | The value is a **counter** and Saltboard knows the day (see below). | A normal number; an empty goal bar; bar with a 2 dp baseline tick in charts. | Used for a measurement (Body Battery, heart rate, HRV, stress, SpO2, sleep, weight, VO2 max). |
+| **Zero `0`** | The value is a **counter** and Saltboard knows the day (see below). | A normal number; an empty goal bar; bar with a 2 dp baseline tick in charts. | Used for a measurement (Body Battery, heart rate, HRV, stress, SpO2, sleep, weight, VO2max). |
 
 **Counters** (may show 0): steps, distance, floors, active kilocalories, intensity minutes (day and week), activity
 count and activity time, period totals.
 **Measurements** (never 0 unless Garmin reports 0): Body Battery, resting HR, HRV, stress, SpO2, respiration, sleep
-(duration, score, stages), weight, VO2 max, fitness age. Body Battery 0 from Garmin is shown as 0 (it is real).
+(duration, score, stages), weight, VO2max, fitness age. Body Battery 0 from Garmin is shown as 0 (it is real).
 
 A counter shows `0` when **the day loaded successfully** (Garmin answered for that date), whether or not the watch
 recorded anything, because "Garmin has counted 0 so far" is true. It shows `—` only when the day did not load
@@ -148,7 +148,7 @@ missing). `TodaySleepMissing` uses the sleep card's own morning variant in the s
 | **Resting HR / HRV / Stress tiles** | value + context | all three kept: `—` + "not synced" | `—` + "no reading" | `—` + "offline" (or "not loaded") |
 | **Activity** | the day's list | "Latest activity · ‹date›" (as now); `NewUser`: card with "No activities yet. Time to catch a wave?" | hidden (as now) | hidden |
 | Heart rate, Body Battery change and stress split, blood oxygen, weight | shown with data | hidden | hidden | hidden |
-| **Fitness** (VO2 max, fitness age) | as now ("as of ‹date›") | as now: last known value with its date; hidden if none | as now | from cache, else hidden |
+| **Fitness** (VO2max, fitness age) | as now ("as of ‹date›") | as now: last known value with its date; hidden if none | as now | from cache, else hidden |
 | Attribution | "Data from Garmin", with the age when it is old (§1.1) | same (Saltboard's fetch time, not the watch's) | "Data from Garmin" | "Data from Garmin" |
 
 A tile or card with `—` stays tappable and opens its metric detail (history may exist even when today has none).
@@ -241,8 +241,8 @@ No full-screen "No data for this period". The period's cards keep their frames:
 | Respiration | Respiration comes from watches that measure it during the day or sleep. |
 | Sleep score | Garmin scores sleep on watches that support sleep scores, after a night worn in bed. |
 | Weight | Weigh-ins from a Garmin Index scale or entered in Garmin Connect show up here. |
-| VO2 max | Garmin estimates VO2 max after outdoor runs or rides with heart rate. |
-| Fitness age | Garmin works out fitness age from your profile, activity and VO2 max. |
+| VO2max | Garmin estimates VO2max after outdoor runs or rides with heart rate. |
+| Fitness age | Garmin works out fitness age from your profile, activity and VO2max. |
 | Steps, intensity, calories, Body Battery, stress, resting HR | (no "why" card: these come from any Garmin watch; the day-level hint applies) |
 
   Action: Open Garmin Connect. The card is hidden as soon as any value exists.

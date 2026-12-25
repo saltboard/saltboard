@@ -155,7 +155,8 @@ private fun NewestActivity(
         // Read as shown: minutes, no seconds.
         activity.durationSeconds?.let { spokenActivityDuration(it) },
         distance?.let { spokenMeasure(it) },
-        key?.let { "${stringResource(it.label)} ${spokenRowMetric(it)}" },
+        key?.let { stringResource(it.label) },
+        key?.let { spokenRowMetric(it) },
     )
     // The glyph morphs to a circle while the row is pressed; the card grows into the detail.
     val interactions = remember { MutableInteractionSource() }

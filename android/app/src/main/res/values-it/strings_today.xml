@@ -27,7 +27,7 @@
     <string name="today_intensity_of_goal">su %1$s</string>
     <string name="today_intensity_this_week">minuti attivi questa settimana</string>
     <string name="today_intensity_that_week">minuti attivi quella settimana</string>
-    <string name="today_intensity_day">minuti attivi nel giorno</string>
+    <string name="today_intensity_day">minuti attivi quel giorno</string>
     <string name="today_sleep_last_night">La notte scorsa: %1$s %2$s</string>
     <string name="today_sleep_that_night">Quella notte: %1$s %2$s</string>
     <string name="today_sleep_score_only">Punteggio %1$s</string>
@@ -35,7 +35,7 @@
     <string name="today_bb_high_at">Max %1$s (%2$s)</string>
     <string name="today_bb_low_at">Min %1$s (%2$s)</string>
     <string name="today_bb_change_today">variazione di oggi</string>
-    <string name="today_bb_change_day">variazione nel giorno</string>
+    <string name="today_bb_change_day">variazione nella giornata</string>
     <string name="today_stress_so_far">oggi finora</string>
     <string name="today_stress_day">nella giornata</string>
     <string name="today_stress_not_measured">Non misurato</string>
@@ -88,7 +88,7 @@
     <string name="today_sleep_none_last_night">Nessun sonno registrato la notte scorsa</string>
     <string name="today_sleep_none_night">Nessun sonno registrato per questa notte</string>
     <string name="today_activities_none_yet">Ancora nessuna attività. È ora di prendere un’onda?</string>
-    <string name="today_updated_announcement">Oggi è aggiornato.</string>
+    <string name="today_updated_announcement">Dati di oggi aggiornati.</string>
 
     <string name="today_calories_so_far">Calorie finora</string>
     <string name="today_calories">Calorie</string>
@@ -119,8 +119,8 @@
     <string name="today_vitals_rhr">FC a riposo</string>
     <string name="today_vitals_hrv">HRV</string>
     <string name="today_vitals_stress">Stress</string>
-    <string name="today_vitals_below_usual">%1$s sotto il solito</string>
-    <string name="today_vitals_above_usual">%1$s sopra il solito</string>
+    <string name="today_vitals_below_usual">%1$s in meno del solito</string>
+    <string name="today_vitals_above_usual">%1$s in più del solito</string>
     <string name="today_vitals_about_usual">come al solito</string>
     <string name="today_vitals_last_night">notte scorsa</string>
     <string name="today_vitals_that_night">quella notte</string>
@@ -145,11 +145,11 @@
     <string name="today_weight_body_fat">Grasso corporeo %1$s%%</string>
     <string name="today_vo2_new">Nuova stima del VO2 max</string>
 
-    <string name="today_insight_r1">La tua frequenza cardiaca a riposo è salita e l’HRV è sotto il tuo solito. Il tuo corpo potrebbe essere sotto sforzo: valuta una giornata leggera.</string>
-    <string name="today_insight_r2">La tua frequenza cardiaca a riposo è sopra il solito da qualche giorno. Poco riposo, caldo o una settimana piena possono influire.</string>
+    <string name="today_insight_r1">La tua frequenza cardiaca a riposo è più alta e la tua HRV più bassa del solito. Il tuo corpo potrebbe essere sotto sforzo: valuta una giornata leggera.</string>
+    <string name="today_insight_r2">La tua frequenza cardiaca a riposo è più alta del solito da qualche giorno. Poco riposo, caldo o una settimana intensa possono influire.</string>
     <string name="today_insight_r3">Hai dormito meno di %1$s ore. Andare a letto prima potrebbe aiutarti a recuperare.</string>
     <string name="today_insight_r4">Ultime %1$s notti: %2$s con meno di %3$s ore</string>
     <string name="today_insight_r7">I tuoi segnali di recupero sono stabili rispetto al solito.</string>
     <string name="today_insight_r8">Il caldo estivo di Dubai fa salire la frequenza cardiaca e la fatica. Le sessioni al mattino presto o la sera sono più facili. Bevi a sufficienza.</string>
-    <string name="today_insight_r10">Il tuo livello di stress è stato sopra il solito. Una camminata o un po’ di tranquillità potrebbero aiutare.</string>
+    <string name="today_insight_r10">Il tuo livello di stress è stato più alto del solito. Una camminata o un po’ di tranquillità potrebbero aiutare.</string>
 </resources>

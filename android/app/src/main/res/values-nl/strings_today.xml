@@ -27,7 +27,7 @@
     <string name="today_intensity_of_goal">van %1$s</string>
     <string name="today_intensity_this_week">actieve minuten deze week</string>
     <string name="today_intensity_that_week">actieve minuten die week</string>
-    <string name="today_intensity_day">actieve minuten op de dag</string>
+    <string name="today_intensity_day">actieve minuten die dag</string>
     <string name="today_sleep_last_night">Afgelopen nacht: %1$s %2$s</string>
     <string name="today_sleep_that_night">Die nacht: %1$s %2$s</string>
     <string name="today_sleep_score_only">Score %1$s</string>
@@ -84,10 +84,10 @@
     <string name="reason_sentence_no_reading">Geen meting voor deze dag.</string>
     <string name="today_calories_caption_after_sync">Actief en in rust verschijnen na synchronisatie</string>
     <string name="today_calories_caption_resting_only">Alleen in rust: schatting van Garmin</string>
-    <string name="today_sleep_none_last_night">Geen slaap geregistreerd afgelopen nacht</string>
-    <string name="today_sleep_none_night">Geen slaap geregistreerd voor deze nacht</string>
+    <string name="today_sleep_none_last_night">Afgelopen nacht geen slaap geregistreerd</string>
+    <string name="today_sleep_none_night">Deze nacht geen slaap geregistreerd</string>
     <string name="today_activities_none_yet">Nog geen activiteiten. Tijd om een golf te pakken?</string>
-    <string name="today_updated_announcement">Vandaag bijgewerkt.</string>
+    <string name="today_updated_announcement">Gegevens van vandaag bijgewerkt.</string>
 
     <string name="today_calories_so_far">Calorieën tot nu toe</string>
     <string name="today_calories">Calorieën</string>
@@ -121,10 +121,10 @@
     <string name="today_vitals_below_usual">%1$s lager dan gewoonlijk</string>
     <string name="today_vitals_above_usual">%1$s hoger dan gewoonlijk</string>
     <string name="today_vitals_about_usual">zoals gewoonlijk</string>
-    <string name="today_vitals_last_night">vannacht</string>
+    <string name="today_vitals_last_night">afgelopen nacht</string>
     <string name="today_vitals_that_night">die nacht</string>
     <string name="today_vitals_seven_days">gem. %1$s dagen</string>
-    <string name="today_vitals_hrv_learning">Leert nog</string>
+    <string name="today_vitals_hrv_learning">Wordt bepaald</string>
     <string name="today_vitals_hrv_average">%1$s-daags gemiddelde: %2$s</string>
     <string name="today_vitals_of_max">van %1$s</string>
     <string name="today_vitals_of_max_spoken">%1$s van %2$s</string>
@@ -148,7 +148,7 @@
     <string name="today_insight_r2">Je hartslag in rust is al een paar dagen hoger dan gewoonlijk. Te weinig rust, warmte of een drukke week kan meespelen.</string>
     <string name="today_insight_r3">Je sliep minder dan %1$s uur. Eerder naar bed gaan kan helpen om te herstellen.</string>
     <string name="today_insight_r4">Laatste %1$s nachten: %2$s met minder dan %3$s uur</string>
-    <string name="today_insight_r7">Je herstelsignalen zijn stabiel vergeleken met gewoonlijk.</string>
+    <string name="today_insight_r7">Je herstelsignalen zien er stabiel uit, zoals gewoonlijk.</string>
     <string name="today_insight_r8">De zomerhitte in Dubai verhoogt je hartslag en maakt inspanning zwaarder. Vroeg in de ochtend of ’s avonds sporten is makkelijker. Drink genoeg.</string>
     <string name="today_insight_r10">Je stressniveau is hoger dan gewoonlijk. Een wandeling of een rustig moment kan helpen.</string>
 </resources>

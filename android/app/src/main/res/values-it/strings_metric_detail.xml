@@ -30,8 +30,8 @@
     <string name="metric_why_empty_weight">Qui compaiono le pesate di una bilancia Garmin Index o inserite in Garmin Connect.</string>
     <string name="metric_why_empty_vo2max">Garmin stima il VO2 max dopo corse o uscite in bici all’aperto con frequenza cardiaca.</string>
     <string name="metric_why_empty_fitness_age">Garmin calcola l’età di fitness dal tuo profilo, dalla tua attività e dal VO2 max.</string>
-    <string name="metric_above_usual">sopra il tuo solito (%1$s)</string>
-    <string name="metric_below_usual">sotto il tuo solito (%1$s)</string>
+    <string name="metric_above_usual">più del solito (%1$s)</string>
+    <string name="metric_below_usual">meno del solito (%1$s)</string>
     <string name="metric_same_as_usual">Più o meno come al solito (%1$s)</string>
     <string name="metric_building_baseline">Calcolo del tuo riferimento</string>
     <string name="metric_sleep_excellent">Eccellente</string>
@@ -85,7 +85,7 @@
 
     <string name="metric_about_title">Informazioni su questo valore</string>
     <string name="metric_about_heart_rate">La frequenza cardiaca a riposo è il valore tipico più basso quando riposi, misurato nell’arco della giornata. Il grafico del giorno mostra la frequenza cardiaca di tutta la giornata.</string>
-    <string name="metric_about_hrv">La variazione tra un battito e l’altro mentre dormi. In genere un valore sopra il tuo solito indica un buon recupero.</string>
+    <string name="metric_about_hrv">La variazione tra un battito e l’altro mentre dormi. In genere un valore più alto del solito indica un buon recupero.</string>
     <string name="metric_about_body_battery">La stima di Garmin, da %1$s a %2$s, delle tue riserve di energia, non una misurazione medica. Orari del sonno, alcol, malattia, caldo e viaggi possono influire. Un nuovo orologio o un aggiornamento del firmware possono spostare i valori.</string>
     <string name="metric_about_stress">La stima di Garmin, da %1$s a %2$s, di quanto sta lavorando il tuo corpo, basata sulla variabilità della frequenza cardiaca. %1$s–%3$s riposo, %4$s–%5$s basso, %6$s–%7$s medio, %8$s–%2$s alto.</string>
     <string name="metric_about_spo2">Stima media dell’ossigeno nel sangue dal sensore al polso. Le misurazioni al polso variano, quindi guarda l’andamento più che i singoli valori.</string>

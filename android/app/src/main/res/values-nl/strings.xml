@@ -6,7 +6,7 @@
      Address: "je". Typographic apostrophe ’.
      Terms, after Garmin Connect where it has one: activity activiteit, baseline basislijn, Body Battery, card of a
      screen blok (kaart is the map), floors etages, fitness age fitnessleeftijd, HR hartslag (HS where it is short), HRV HRV, HRV status
-     evenwichtig/uit balans/laag/slecht, intensity minutes intensiteitsminuten, interval interval, lap ronde,
+     evenwichtig/ongebalanceerd/laag/slecht, intensity minutes intensiteitsminuten, interval interval, lap ronde,
      pace tempo, pool length baan, resting heart rate hartslag in rust, run of a snow sport afdaling, sleep
      coach slaapcoach, sleep need slaapbehoefte, split split, steps stappen, "usual" gewoonlijk, VO2max
      VO2 max, watch horloge, wave golf, weigh-in weging.
@@ -27,7 +27,7 @@
 
     <string name="error_offline">Offline · opgeslagen gegevens</string>
     <string name="error_offline_no_data">Je bent offline. Maak verbinding met internet en probeer het opnieuw.</string>
-    <string name="error_rate_limited">Garmin is druk. Probeer het over een minuut opnieuw.</string>
+    <string name="error_rate_limited">Garmin heeft het druk. Probeer het over een minuut opnieuw.</string>
     <string name="error_key_rejected">Je sleutel is geweigerd of verlopen</string>
     <string name="error_not_available">Niet beschikbaar voor dit account</string>
     <string name="error_unexpected_response">Garmin stuurde gegevens die Saltboard nog niet begrijpt</string>
@@ -66,7 +66,7 @@
     <string name="unit_vo2max">ml/kg/min</string>
 
     <string name="hrv_balanced">Evenwichtig</string>
-    <string name="hrv_unbalanced">Uit balans</string>
+    <string name="hrv_unbalanced">Ongebalanceerd</string>
     <string name="hrv_low">Laag</string>
     <string name="hrv_poor">Slecht</string>
     <string name="hrv_building">Basislijn wordt bepaald</string>
@@ -107,7 +107,7 @@
     <string name="settings_cache_cleared">Opgeslagen gegevens gewist. Samengevoegde sessies blijven samengevoegd.</string>
     <string name="settings_log_out">Uitloggen</string>
     <string name="settings_log_out_title">Uitloggen?</string>
-    <string name="settings_log_out_text">Hiermee verwijder je je API-sleutel, alle opgeslagen gegevens en de samenvoegingen van je sessies van deze telefoon. Je activiteiten blijven in Garmin Connect.</string>
+    <string name="settings_log_out_text">Hiermee verdwijnen je API-sleutel, alle opgeslagen gegevens en je samengevoegde sessies van deze telefoon. Je activiteiten blijven in Garmin Connect.</string>
 
     <string name="hint_open_garmin_connect">Garmin Connect openen</string>
     <string name="hint_open_garmin_connect_a11y">Garmin Connect openen, opent een andere app</string>

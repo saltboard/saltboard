@@ -12,7 +12,7 @@
     <string name="me_vo2_dots">Punten zijn schattingen</string>
     <string name="me_vo2_dots_and_lines">Punten zijn schattingen, lijnen de typische waarde per jaar</string>
     <string name="me_a_day">per dag</string>
-    <string name="me_course">van %1$s op %2$s tot %3$s op %4$s</string>
+    <string name="me_course">van %1$s op %2$s naar %3$s op %4$s</string>
     <plurals name="me_average_days">
         <item quantity="one">gemiddelde van %1$s dag</item>
         <item quantity="other">gemiddelde van %1$s dagen</item>
@@ -31,7 +31,7 @@
     <string name="me_learning_hrv">HRV-status</string>
     <string name="me_learning_hrv_nights">Na ongeveer drie weken, tot nu toe %1$s van %2$s nachten</string>
     <string name="me_learning_vo2_text">Na een paar keer buiten hardlopen of stevig wandelen met hartslag, als je horloge dit ondersteunt</string>
-    <string name="me_learning_age_text">Zodra Garmin genoeg weken van je heeft, als je horloge dit ondersteunt</string>
+    <string name="me_learning_age_text">Zodra Garmin genoeg weken aan gegevens van je heeft, als je horloge dit ondersteunt</string>
     <string name="me_all_metrics">Alle waarden</string>
     <string name="me_all_metrics_detail">Elk getal, met zijn geschiedenis</string>
     <string name="topic_activity">Activiteit</string>

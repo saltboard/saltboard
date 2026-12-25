@@ -149,7 +149,7 @@ private fun metricValue(
         label = label.takeUnless { count },
         number = metric.number,
         unit = metricUnit(metric),
-        spoken = spokenParts(if (count) spoken else "$label $spoken", caveat),
+        spoken = spokenParts(label.takeUnless { count }, spoken, caveat),
         onInfo = onInfo,
     )
 }

@@ -60,6 +60,7 @@ import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.unbroken
+import io.github.saltboard.core.ui.withSentence
 import io.github.saltboard.data.model.HrZoneSource
 import kotlin.math.ceil
 import kotlin.math.roundToInt
@@ -191,7 +192,7 @@ private fun ActivityChartCard(chart: ActivityChart, charts: ActivityChartsUi, co
         spokenChartValue(metric, chart.max, symbol, footCadence),
     )
     val lapsSpoken = stringResource(R.string.act_chart_laps_description)
-    val description = if (charts.lapBands.isEmpty()) spoken else "$spoken $lapsSpoken"
+    val description = spoken.withSentence(lapsSpoken.takeIf { charts.lapBands.isNotEmpty() })
     val motion = MaterialTheme.motionScheme
     val toggleLabel =
         stringResource(if (expanded) R.string.act_chart_collapse else R.string.act_chart_expand)

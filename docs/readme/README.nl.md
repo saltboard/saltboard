@@ -9,7 +9,7 @@ Saltboard is een gratis opensource-app voor Android die **je eigen** gegevens ui
 ## Waarom Saltboard
 
 - **Je gegevens in één oogopslag**: **Vandaag** toont je dag (stappen, slaap, hartslag, HRV, Body Battery, stress), **Trends** een week of een maand, **Activiteiten** je sporten met kaarten, grafieken en ronden, en **Ik** hoe het door de maanden en jaren heen met je gaat, bijvoorbeeld VO2 max en hartslag in rust vergeleken met je eigen gebruikelijke waarden.
-- **Privacy als uitgangspunt**: geen account, geen Saltboard-server, geen analyse, geen advertenties. Je gegevens blijven op je telefoon.
+- **Privacy als uitgangspunt**: geen account, geen Saltboard-server, geen gebruiksanalyse, geen advertenties. Je gegevens blijven op je telefoon.
 - **Je eigen sleutel**: Saltboard leest je gegevens rechtstreeks uit Garmins officiële [Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api), met een sleutel die alleen jij hebt.
 - **Een aanvulling op Garmin Connect**: de app leest alleen en schrijft nooit iets naar je Garmin-account.
 - **Vijftien talen**: Arabisch, Chinees (vereenvoudigd en traditioneel), Duits, Engels, Frans, Indonesisch, Italiaans, Japans, Nederlands, Pools, Portugees (Brazilië en Portugal), Russisch en Spaans.
@@ -78,7 +78,7 @@ Je hebt de app **Garmin Connect** nog steeds nodig. Die synchroniseert je horlog
 
 ## Privacy
 
-Je sleutel en je gegevens blijven op je telefoon. Er is geen Saltboard-server en geen analyse, en je gegevens worden nooit gedeeld, verkocht of gebruikt om AI-modellen te trainen. De app maakt alleen verbinding met Garmin (je gegevens), OpenFreeMap (kaarten) en GitHub (hoogstens één keer per dag: of een update nodig is en, als je de updatecontrole aanzet, of er een nieuwere versie is). Als je je Garmin-profielfoto aanzet, wordt die geladen van de server die Garmin ervoor opgeeft. De details staan in het [privacybeleid](../../PRIVACY.md) (in het Engels).
+Je sleutel en je gegevens blijven op je telefoon. Er is geen Saltboard-server en geen gebruiksanalyse, en je gegevens worden nooit gedeeld, verkocht of gebruikt om AI-modellen te trainen. De app maakt alleen verbinding met Garmin (je gegevens), OpenFreeMap (kaarten) en GitHub (hoogstens één keer per dag: of een update nodig is en, als je de updatecontrole aanzet, of er een nieuwere versie is). Als je je Garmin-profielfoto aanzet, wordt die geladen van de server die Garmin ervoor opgeeft. De details staan in het [privacybeleid](../../PRIVACY.md) (in het Engels).
 
 ## Gemaakt met AI
 

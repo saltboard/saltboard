@@ -149,12 +149,33 @@ class TrendsCardsTextRenderTest {
 
     @Test
     fun aMonthComparesItsAverageWeekAndSaysSo() {
+        showComparedWeeks()
+        assertShown("a week, before ")
+        assertSpoken("180 minutes a week, before 150 minutes")
+    }
+
+    /** The phrase is the language's own, not the number with the "/周" that stands behind it. */
+    @Test
+    @Config(qualifiers = "b+zh+Hans+CN-w411dp-h3000dp-mdpi")
+    fun anAverageWeekIsReadAsChineseSaysIt() {
+        showComparedWeeks()
+        assertSpoken("每周 180 分钟，之前 150 分钟")
+    }
+
+    private fun showComparedWeeks() {
         val month = summary(TrendsPeriod.Month)
         val change = Change(20.0, Direction.Up, Tone.Neutral, isPercent = true)
         val days = ComparedDays(month.comparedDays!!)
         val row = ComparedRow(ComparedKind.Intensity, 180.0, 150.0, change, days)
         show(TrendsCard.Compared, month.copy(changes = PeriodChanges(listOf(row), days)))
-        assertShown("a week, before ")
+    }
+
+    /** 40 minutes on each of the 19 full days. */
+    @Test
+    @Config(qualifiers = "b+zh+Hans+CN-w411dp-h3000dp-mdpi")
+    fun theWeekOfTheIntensityTileIsReadAsChineseSaysIt() {
+        show(TrendsCard.Effort, summary(TrendsPeriod.Month, LocalDate.parse("2026-12-20")))
+        assertSpoken("每周 280")
     }
 
     @Test

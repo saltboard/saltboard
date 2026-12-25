@@ -19,8 +19,8 @@
         <item quantity="one">≈ %1$s olympische baan</item>
         <item quantity="other">≈ %1$s olympische banen</item>
     </plurals>
-    <string name="cmp_palm_info">Ter vergelijking: een hoge kokospalm is ongeveer %1$s.</string>
-    <string name="cmp_pool_info">Ter vergelijking: één baan in een olympisch zwembad is %1$s.</string>
+    <string name="cmp_palm_info">Ter vergelijking: een hoge kokospalm is ongeveer %1$s hoog.</string>
+    <string name="cmp_pool_info">Ter vergelijking: één baan in een olympisch zwembad is %1$s lang.</string>
     <string name="act_stat_info_action">Details tonen</string>
 
     <string name="act_laps_title">Ronden</string>
@@ -135,7 +135,7 @@
     <string name="act_fit_title_laps">Ronden niet geladen</string>
     <string name="act_fit_title_details">Sommige details zijn niet geladen</string>
     <string name="act_fit_offline">Je bent offline. Golven, afdalingen, ronden en het horlogemodel komen uit het activiteitenbestand, dat Saltboard één keer van Garmin downloadt. Zodra je weer online bent, probeert de app het opnieuw.</string>
-    <string name="act_fit_rate_limited">Garmin is nu druk, dus het activiteitenbestand met golven, afdalingen, ronden en het horlogemodel kon niet worden gedownload. Probeer het over een minuut opnieuw.</string>
+    <string name="act_fit_rate_limited">Garmin heeft het nu druk, dus het activiteitenbestand met golven, afdalingen, ronden en het horlogemodel kon niet worden gedownload. Probeer het over een minuut opnieuw.</string>
     <string name="act_fit_failed">Het activiteitenbestand met golven, afdalingen, ronden en het horlogemodel kon niet van Garmin worden gedownload.</string>
     <string name="act_fit_no_file">Garmin heeft geen bestand van het horloge voor deze activiteit, dus golven, afdalingen, ronden en het horlogemodel worden niet getoond.</string>
     <string name="act_fit_unreadable">Saltboard kon het bestand van het horloge voor deze activiteit niet lezen, dus golven, afdalingen, ronden en het horlogemodel worden niet getoond.</string>

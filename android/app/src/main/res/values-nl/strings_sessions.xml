@@ -26,7 +26,7 @@
     <string name="joined_in_part">in deel %1$s</string>
     <string name="joined_whole_value">Totaal: %1$s</string>
     <string name="joined_part_value">Deel %1$s: %2$s</string>
-    <string name="joined_recorded">Opgenomen</string>
+    <string name="joined_recorded">Geregistreerd</string>
     <string name="joined_fastest_wave">Snelste golf</string>
     <string name="joined_longest_wave">Langste golf</string>
     <string name="joined_longest_wave_time">Tijd van langste golf</string>

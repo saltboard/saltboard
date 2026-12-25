@@ -84,7 +84,7 @@
     <string name="act_stat_distance">Distanza</string>
     <string name="act_stat_distance_approx">Distanza (circa)</string>
     <string name="act_stat_avg_pace">Passo medio</string>
-    <string name="act_stat_avg_split">Split medio</string>
+    <string name="act_stat_avg_split">Passo medio</string>
     <string name="act_stat_avg_speed">Velocità media</string>
     <string name="act_stat_max_speed">Velocità max</string>
     <string name="act_stat_avg_hr">FC media</string>

@@ -6,8 +6,8 @@
 <resources>
     <string name="me_changes_title">Negli ultimi mesi</string>
     <string name="me_changes_improving">In miglioramento</string>
-    <string name="me_changes_higher">Sopra il solito</string>
-    <string name="me_changes_lower">Sotto il solito</string>
+    <string name="me_changes_higher">Più del solito</string>
+    <string name="me_changes_lower">Meno del solito</string>
     <string name="me_changes_steady">Stabile</string>
     <plurals name="me_changes_days">
         <item quantity="one">ultimo %1$s giorno: %2$s, prima: %3$s</item>
@@ -25,7 +25,7 @@
     <string name="me_reference_intensity">Riferimento per adulti: almeno %1$s minuti (OMS)</string>
     <string name="me_reference_sleep_title">Sonno, ultime %1$s notti</string>
     <string name="me_reference_sleep">Riferimento per adulti: almeno %1$s ore (AASM e SRS)</string>
-    <string name="me_months_title">Tu tra i tuoi mesi</string>
+    <string name="me_months_title">I tuoi mesi a confronto</string>
     <string name="me_months_floors">Piani</string>
     <string name="me_months_dots">Un punto per mese, pieno se il valore era più basso</string>
     <string name="me_months_unit_steps">passi al giorno</string>

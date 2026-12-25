@@ -33,8 +33,8 @@
     <string name="metric_why_empty_spo2">تظهر قراءات Pulse Ox عند تشغيل Pulse Ox في إعدادات ساعتك إذا كانت تدعمه.</string>
     <string name="metric_why_empty_sleep">تمنح Garmin نتيجة للنوم في الساعات التي تدعم نتائج النوم، بعد ليلة من ارتدائها في السرير.</string>
     <string name="metric_why_empty_weight">تظهر هنا أوزان ميزان Garmin Index أو الأوزان المُدخلة في Garmin Connect.</string>
-    <string name="metric_why_empty_vo2max">تقدّر Garmin قيمة VO2 max بعد الجري أو ركوب الدراجة في الهواء الطلق مع قياس نبض القلب.</string>
-    <string name="metric_why_empty_fitness_age">تحسب Garmin العمر اللياقي من ملفك الشخصي ونشاطك وVO2 max.</string>
+    <string name="metric_why_empty_vo2max">تقدّر Garmin قيمة VO2max بعد الجري أو ركوب الدراجة في الهواء الطلق مع قياس نبض القلب.</string>
+    <string name="metric_why_empty_fitness_age">تحسب Garmin العمر اللياقي من ملفك الشخصي ونشاطك وVO2max.</string>
     <string name="metric_above_usual">أعلى من المعتاد لديك (%1$s)</string>
     <string name="metric_below_usual">أقل من المعتاد لديك (%1$s)</string>
     <string name="metric_same_as_usual">مثل المعتاد لديك تقريبًا (%1$s)</string>

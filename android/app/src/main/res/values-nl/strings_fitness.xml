@@ -64,7 +64,7 @@
         <item quantity="one">VO2 max, %1$s: %2$d schatting, van %3$s tot %4$s, laatste %5$s op %6$s.</item>
         <item quantity="other">VO2 max, %1$s: %2$d schattingen, van %3$s tot %4$s, laatste %5$s op %6$s.</item>
     </plurals>
-    <string name="fitness_about_vo2">Garmins schatting van de meeste zuurstof die je lichaam bij volle inspanning kan gebruiken, per kilogram lichaamsgewicht per minuut. Je horloge schat dit op basis van hartslag en tempo tijdens buiten hardlopen en wandelen (of fietsen met een vermogensmeter). Wakesurf- en zwemsessies werken de waarde niet bij. Hoger betekent over het algemeen fitter; vergelijk de waarde met je eigen trend.</string>
+    <string name="fitness_about_vo2">Garmins schatting van de maximale hoeveelheid zuurstof die je lichaam bij volle inspanning kan gebruiken, per kilogram lichaamsgewicht per minuut. Je horloge schat dit op basis van hartslag en tempo tijdens buiten hardlopen en wandelen (of fietsen met een vermogensmeter). Wakesurf- en zwemsessies werken de waarde niet bij. Hoger betekent over het algemeen fitter; vergelijk de waarde met je eigen trend.</string>
 
     <string name="fitness_age_line">Werkelijke leeftijd %1$d · haalbaar %2$d · schatting van Garmin</string>
     <string name="fitness_age_line_no_achievable">Werkelijke leeftijd %1$d · schatting van Garmin</string>

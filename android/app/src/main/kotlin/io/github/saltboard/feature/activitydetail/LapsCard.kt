@@ -29,6 +29,7 @@ import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.WholeWordsText
 import io.github.saltboard.core.ui.spokenActivityDuration
 import io.github.saltboard.core.ui.spokenMeasure
+import io.github.saltboard.core.ui.spokenSentences
 import io.github.saltboard.core.ui.spokenValue
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
@@ -305,7 +306,7 @@ private fun lapChartDescription(model: LapsModel, chart: LapChartModel): String 
     val slowest = model.segments.filter {
         it.role.isWork && !it.isStub && it.speed != null
     }.minByOrNull { it.speed!! }
-    return listOfNotNull(
+    return spokenSentences(
         stringResource(
             R.string.act_laps_chart_description,
             stringResource(
@@ -336,7 +337,7 @@ private fun lapChartDescription(model: LapsModel, chart: LapChartModel): String 
                 spokenPace(model, v),
             )
         },
-    ).joinToString(" ")
+    )
 }
 
 /**

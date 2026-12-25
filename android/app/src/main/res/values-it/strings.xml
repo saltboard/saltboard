@@ -8,7 +8,7 @@
      età di fitness, HR FC, HRV HRV, HRV status bilanciato/sbilanciato/basso/scarso, intensity minutes minuti
      di intensità, interval ripetuta, lap lap, pace passo, pool length vasca, resting heart rate frequenza
      cardiaca a riposo, run of a snow sport discesa, sleep coach coach del sonno, sleep need fabbisogno di
-     sonno, split parziale (rowing: split), steps passi, "usual" il solito, VO2max VO2 max, watch orologio,
+     sonno, split parziale (rowing: passo), steps passi, "usual" del solito, VO2max VO2 max, watch orologio,
      wave onda, weigh-in pesata.
      No article before a placeholder: it depends on the number (alle 2:10, all’1:10; il 7, l’8 dicembre; i 12,
      gli 11 mesi), so the text uses "ore", a colon, brackets or "tutti e 11 i mesi".
@@ -29,7 +29,7 @@
 
     <string name="error_offline">Offline · dati salvati</string>
     <string name="error_offline_no_data">Sei offline. Connettiti a internet e riprova.</string>
-    <string name="error_rate_limited">Garmin è occupato. Riprova tra un minuto.</string>
+    <string name="error_rate_limited">Garmin è sovraccarico. Riprova tra un minuto.</string>
     <string name="error_key_rejected">La tua chiave è stata rifiutata o è scaduta</string>
     <string name="error_not_available">Non disponibile per questo account</string>
     <string name="error_unexpected_response">Garmin ha inviato dati che Saltboard non riconosce ancora</string>
@@ -88,7 +88,7 @@
     <string name="settings_dynamic_color">Usa i colori dello sfondo</string>
     <string name="settings_dynamic_color_hint">Pagina, barre e pulsanti. Le schede mantengono i loro colori.</string>
     <string name="settings_translucent_bars">Barre traslucide (sperimentale)</string>
-    <string name="settings_translucent_bars_hint">Le barre di navigazione e superiori fluttuano sopra il contenuto, traslucide e sfocate. Meno trasparenti quando è attivo il risparmio energetico o la trasparenza ridotta.</string>
+    <string name="settings_translucent_bars_hint">La barra di navigazione e quella superiore fluttuano sopra il contenuto, traslucide e sfocate. Sono meno trasparenti quando è attivo il risparmio energetico o la trasparenza ridotta.</string>
     <string name="settings_smooth_corners">Angoli morbidi (sperimentale)</string>
     <string name="settings_smooth_corners_hint">Gli angoli arrotondati si raccordano gradualmente ai lati dritti, invece di seguire un arco di cerchio.</string>
     <string name="settings_show_weight">Mostra il peso</string>
@@ -109,7 +109,7 @@
     <string name="settings_cache_cleared">Dati salvati cancellati. Le sessioni unite restano unite.</string>
     <string name="settings_log_out">Esci</string>
     <string name="settings_log_out_title">Vuoi uscire?</string>
-    <string name="settings_log_out_text">Da questo telefono vengono rimossi la tua chiave API, tutti i dati salvati e le unioni delle tue sessioni. Le tue attività restano in Garmin Connect.</string>
+    <string name="settings_log_out_text">Da questo telefono vengono rimossi la tua chiave API, tutti i dati salvati e le tue sessioni unite. Le tue attività restano in Garmin Connect.</string>
 
     <string name="hint_open_garmin_connect">Apri Garmin Connect</string>
     <string name="hint_open_garmin_connect_a11y">Apri Garmin Connect, apre un’altra app</string>

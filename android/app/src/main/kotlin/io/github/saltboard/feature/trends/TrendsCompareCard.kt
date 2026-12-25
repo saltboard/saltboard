@@ -120,11 +120,9 @@ private class RowWords(
 private fun metricText(row: ComparedRow, metric: DetailMetric, period: TrendsPeriod): RowText {
     val change = ChangeRow(metric, row.recent, row.before, row.change)
     // A month compares its average week, which would read as the sum of the named days.
-    val aWeek = if (metric == DetailMetric.Intensity && period == TrendsPeriod.Month) {
-        stringResource(R.string.trends_a_week)
-    } else {
-        null
-    }
+    val perWeek = metric == DetailMetric.Intensity && period == TrendsPeriod.Month
+    val aWeek = if (perWeek) stringResource(R.string.trends_a_week) else null
+    val spokenRecent = spokenRowValue(metric, row.recent)
     return RowText(
         shown = RowWords(
             rowTitle(metric),
@@ -134,7 +132,11 @@ private fun metricText(row: ComparedRow, metric: DetailMetric, period: TrendsPer
         ),
         spoken = RowWords(
             rowTitle(metric, spoken = true),
-            listOfNotNull(spokenRowValue(metric, row.recent), aWeek).joinToString(" "),
+            if (perWeek) {
+                stringResource(R.string.trends_per_week_value, spokenRecent)
+            } else {
+                spokenRecent
+            },
             spokenRowValue(metric, row.before),
             spokenDifference(change),
         ),

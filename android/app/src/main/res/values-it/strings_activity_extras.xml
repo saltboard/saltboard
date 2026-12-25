@@ -48,7 +48,7 @@
     <string name="act_col_pace_km">Passo /km</string>
     <string name="act_col_pace_per_meters">Passo /%1$s m</string>
     <string name="act_col_pace_per_yards">Passo /%1$s yd</string>
-    <string name="act_col_split_per_meters">Split /%1$s m</string>
+    <string name="act_col_split_per_meters">Passo /%1$s m</string>
     <string name="act_col_pace">Passo</string>
     <string name="act_col_vs_avg">vs media</string>
     <string name="act_col_avg_hr">FC media</string>
@@ -142,7 +142,7 @@
     <string name="act_fit_title_laps">Lap non caricati</string>
     <string name="act_fit_title_details">Alcuni dettagli non sono stati caricati</string>
     <string name="act_fit_offline">Sei offline. Onde, discese, lap e modello dell’orologio provengono dal file dell’attività, che Saltboard scarica da Garmin una sola volta. Riproverà quando tornerai online.</string>
-    <string name="act_fit_rate_limited">Garmin è occupato, quindi non è stato possibile scaricare il file dell’attività con onde, discese, lap e modello dell’orologio. Riprova tra un minuto.</string>
+    <string name="act_fit_rate_limited">Garmin è sovraccarico in questo momento, quindi non è stato possibile scaricare il file dell’attività con onde, discese, lap e modello dell’orologio. Riprova tra un minuto.</string>
     <string name="act_fit_failed">Non è stato possibile scaricare da Garmin il file dell’attività con onde, discese, lap e modello dell’orologio.</string>
     <string name="act_fit_no_file">Garmin non ha un file dell’orologio per questa attività, quindi onde, discese, lap e modello dell’orologio non vengono mostrati.</string>
     <string name="act_fit_unreadable">Saltboard non è riuscito a leggere il file dell’orologio per questa attività, quindi onde, discese, lap e modello dell’orologio non vengono mostrati.</string>

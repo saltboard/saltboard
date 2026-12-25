@@ -97,6 +97,7 @@
     <string name="trends_chart_desc_empty">%1$s: nessun dato per questo periodo.</string>
 
     <string name="trends_a_week">a settimana</string>
+    <string name="trends_per_week_value">%1$s a settimana</string>
     <string name="trends_today_so_far">oggi finora</string>
     <string name="trends_total_so_far">Totale %1$s, oggi incluso finora</string>
     <string name="trends_today_included">oggi incluso finora</string>
@@ -132,8 +133,8 @@
     <string name="trends_compared_month">Confronto con il mese prima</string>
     <string name="trends_compared_days">%1$s %2$s, prima %3$s</string>
     <string name="trends_compared_values">%1$s, prima %2$s</string>
-    <string name="trends_higher_than_usual">sopra il solito</string>
-    <string name="trends_lower_than_usual">sotto il solito</string>
+    <string name="trends_higher_than_usual">più del solito</string>
+    <string name="trends_lower_than_usual">meno del solito</string>
     <string name="trends_bb_to">a %1$s</string>
     <string name="trends_bb_high_low">massimo e minimo</string>
     <string name="trends_bb_highs">massimo giornaliero da %1$s a %2$s</string>

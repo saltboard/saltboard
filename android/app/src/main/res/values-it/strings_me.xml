@@ -29,7 +29,7 @@
         <item quantity="other">media di %1$s notti</item>
     </plurals>
     <string name="me_learning_title">Il tuo orologio ti sta ancora conoscendo</string>
-    <string name="me_learning_usual">Sopra o sotto il tuo solito</string>
+    <string name="me_learning_usual">Sopra o sotto i tuoi valori abituali</string>
     <string name="me_learning_usual_days">Calcolo dei tuoi valori abituali: %1$s su %2$s giorni</string>
     <string name="me_learning_hrv">Stato HRV</string>
     <string name="me_learning_hrv_nights">Dopo circa tre settimane, finora %1$s su %2$s notti</string>
