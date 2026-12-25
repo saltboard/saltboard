@@ -56,14 +56,13 @@ class ShareJoinedCardRenderTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    private fun previewCase(format: ShareFormat, map: ShareMapMode, parts: Int) =
-        PreviewCase(
-            PreviewSport.Wakesurf,
-            format,
-            map,
-            ShareStyle.Sunset,
-            parts = parts,
-        )
+    private fun previewCase(format: ShareFormat, map: ShareMapMode, parts: Int) = PreviewCase(
+        PreviewSport.Wakesurf,
+        format,
+        map,
+        ShareStyle.Sunset,
+        parts = parts,
+    )
 
     private fun checkEveryLayout() {
         val cases = ShareFormat.entries.flatMap { format ->
@@ -83,12 +82,7 @@ class ShareJoinedCardRenderTest {
     private fun bounds(tag: String): Rect =
         compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
 
-    private fun checkLayout(
-        case: PreviewCase,
-        card: Rect,
-        panel: Rect,
-        pill: Rect,
-    ) {
+    private fun checkLayout(case: PreviewCase, card: Rect, panel: Rect, pill: Rect) {
         val f = case.format
         val what = "${case.label} with ${case.parts} parts, panel $panel, pill $pill"
         // The attribution is whole (a column that is too long would squeeze it to nothing).

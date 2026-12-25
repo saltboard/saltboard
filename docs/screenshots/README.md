@@ -11,7 +11,7 @@ image with a map keeps the map credit.
 | `trends-light`, `trends-dark` | Trends, a month with the calendar of the step goal |
 | `activities-light`, `activities-dark` | Activities, with a different sport every day |
 | `activity-light`, `activity-dark` | The detail of a wakesurf session; the map is the job's stand-in, without a basemap |
-| `me-light`, `me-dark` | Me, with VO2max estimates of six years |
+| `me-light`, `me-dark` | Me, with VO2max over three years |
 | `share-image` | The image a shared run becomes (Story, Sunset); it looks the same in light and dark |
 
 All are in English, in the app's default look, with metric units and a 24-hour clock, on a phone of 411 × 891 dp. The README
