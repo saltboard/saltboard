@@ -408,7 +408,7 @@ private fun ShareBody(
  * The activity's name is in it only when the image shows it ([shareTitle]).
  */
 @Composable
-private fun shareSummary(content: ShareContent, showName: Boolean): String {
+internal fun shareSummary(content: ShareContent, showName: Boolean): String {
     val date = content.date?.format(
         DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(Format.locale()),
     )
