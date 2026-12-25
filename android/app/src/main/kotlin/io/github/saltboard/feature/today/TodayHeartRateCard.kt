@@ -64,7 +64,11 @@ internal fun HeartRateCard(
     } else {
         null
     }
-    val range = stringResource(R.string.today_hr_a11y, Format.integer(hr.min), spokenBpm(hr.max))
+    val range = stringResource(
+        R.string.today_hr_a11y,
+        Format.integer(hr.min),
+        hr.max?.let { spokenBpm(it) } ?: Format.integer(null),
+    )
     val spoken = spokenParts(
         range,
         latest?.let { stringResource(R.string.today_hr_latest, spokenBpm(last), time) },
