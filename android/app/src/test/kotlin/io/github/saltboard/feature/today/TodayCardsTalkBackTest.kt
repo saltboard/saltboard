@@ -11,11 +11,14 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.ui.AppLocale
+import io.github.saltboard.core.ui.components.SaltboardHintCard
+import io.github.saltboard.core.ui.components.SaltboardRetryIcon
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.testing.FakeAppLanguage
 import io.github.saltboard.testing.assertReadsOnly
@@ -400,6 +403,25 @@ class TodayCardsTalkBackTest {
         )
         rows.forEach { it.click() }
         assertEquals(listOf(DetailMetric.Spo2, DetailMetric.Vo2Max), opened)
+    }
+
+    /** A title gets a pause before the body; a question keeps its own mark. */
+    @Test
+    fun aHintIsReadAsSentences() {
+        show {
+            Column {
+                SaltboardHintCard(
+                    "No data yet",
+                    "Wear it.",
+                    SaltboardRetryIcon,
+                    caption = "Refresh.",
+                )
+                SaltboardHintCard("Why is Sleep empty?", "Nothing came.", SaltboardRetryIcon)
+            }
+        }
+        listOf("No data yet. Wear it. Refresh.", "Why is Sleep empty? Nothing came.").forEach {
+            compose.onNode(hasContentDescription(it), useUnmergedTree = true).assertExists()
+        }
     }
 
     /** Shows [content] and returns its tap targets, top to bottom. */

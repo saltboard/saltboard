@@ -244,6 +244,20 @@ class LapsCardTalkBackTest {
         assertRowReads("Lap 1,", "21 seconds slower than average")
     }
 
+    /** The chart names its laps as the rows do, and every pace has its unit. */
+    @Test
+    fun theChartReadsItsPacesWithTheirUnit() {
+        val laps = listOf(300.0, 310.0, 290.0).mapIndexed { i, seconds ->
+            ActivityLap(i + 1, distanceMeters = 1_000.0, timerSeconds = seconds)
+        }
+        show("running", ActivityRuns(laps = laps))
+        val spoken = "Pace compared with the average of 5:00 per kilometer. " +
+            "Fastest: Lap 3, 4:50 per kilometer, 10 seconds faster than average. " +
+            "Slowest: Lap 2, 5:10 per kilometer."
+        compose.onNodeWithContentDescription(spoken, substring = true, useUnmergedTree = true)
+            .assertExists()
+    }
+
     /** Laps at 30.0 and 30.6 km/h: less than 0.5 from the average is still a difference. */
     @Test
     fun aLapReadsItsSpeedDifferenceWithItsUnit() {

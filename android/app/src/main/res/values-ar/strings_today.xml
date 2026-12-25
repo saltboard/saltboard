@@ -94,8 +94,6 @@
     <string name="reason_a11y_not_loaded">لم يُحمَّل</string>
     <string name="reason_sentence_not_synced">لم تتم المزامنة بعد.</string>
     <string name="reason_sentence_no_reading">لا توجد قراءة لهذا اليوم.</string>
-    <string name="today_list_join">&#x200F;%1$s، %2$s</string>
-    <string name="today_a11y_with_reason">%1$s. %2$s</string>
     <string name="today_calories_caption_after_sync">تظهر السعرات النشطة وسعرات الراحة بعد المزامنة</string>
     <string name="today_calories_caption_resting_only">سعرات الراحة فقط: تقدير Garmin</string>
     <string name="today_sleep_none_last_night">لم يُسجَّل نوم الليلة الماضية</string>
@@ -108,7 +106,7 @@
     <string name="today_calories">السعرات</string>
     <string name="today_calories_active">نشطة</string>
     <string name="today_calories_resting">أثناء الراحة</string>
-    <string name="today_calories_a11y">&#x200F;%1$s، %2$s: %3$s نشطة، %4$s أثناء الراحة</string>
+    <string name="calories_a11y">&#x200F;%1$s، %2$s: %3$s نشطة، %4$s أثناء الراحة</string>
 
     <!-- Sleep -->
     <string name="today_sleep_title">النوم</string>

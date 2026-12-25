@@ -294,7 +294,10 @@ private fun lapBars(model: LapsModel, chart: LapChartModel, selected: Int?): Lis
     }
 }
 
-/** "Pace compared with the 8:24 average. Fastest: Lap 8, 7:41, …. Slowest: Lap 6, 8:44." */
+/**
+ * "Pace compared with the average of 8:24 per kilometer. Fastest: Lap 8, 7:41 per kilometer, 43
+ * seconds faster than average. Slowest: Lap 6, 8:44 per kilometer."
+ */
 @Composable
 private fun lapChartDescription(model: LapsModel, chart: LapChartModel): String {
     val axis = model.axis
@@ -314,14 +317,14 @@ private fun lapChartDescription(model: LapsModel, chart: LapChartModel): String 
                     R.string.act_chart_pace
                 },
             ),
-            axisText(axis, chart.average),
+            spokenPace(model, chart.average),
         ),
         fastest?.let { f ->
             val v = axis.of(f.speed, model.units) ?: return@let null
             stringResource(
                 R.string.act_laps_chart_fastest,
-                lapName(model, f.number ?: 0),
-                axisText(axis, v),
+                rowName(model, f),
+                spokenPace(model, v),
                 vsSpoken(axis, f.vsAverage, model.units),
             )
         },
@@ -329,8 +332,8 @@ private fun lapChartDescription(model: LapsModel, chart: LapChartModel): String 
             val v = axis.of(s.speed, model.units) ?: return@let null
             stringResource(
                 R.string.act_laps_chart_slowest,
-                lapName(model, s.number ?: 0),
-                axisText(axis, v),
+                rowName(model, s),
+                spokenPace(model, v),
             )
         },
     ).joinToString(" ")

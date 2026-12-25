@@ -218,33 +218,37 @@ internal fun stepRoleName(role: SegmentRole): String = stringResource(
 @Composable
 private fun rowDescription(model: LapsModel, seg: LapSegment): String {
     val axis = model.axis
-    val pace = axis.of(seg.speed, model.units)?.let { v ->
-        when (axis) {
-            LapAxis.Pace -> spokenMeasure(Measure(axisText(axis, v), model.units.paceUnit))
-
-            // In words, never the symbol: TalkBack reads "/100 m" as a slash and letters.
-            LapAxis.PacePer100m, LapAxis.PacePer100yd, LapAxis.PacePer500m ->
-                axis.per?.let { spokenPacePerLength(axisText(axis, v), it) }
-
-            LapAxis.Speed -> spokenMeasure(Measure(axisText(axis, v), model.units.speedUnit))
-        }
-    }
     return spokenParts(
         rowName(model, seg),
         if (seg.isFastest) stringResource(R.string.act_laps_fastest) else null,
         seg.distanceMeters?.let { model.spokenDistance(it) },
         seg.seconds?.takeIf { model.columns != LapColumns.UniformPace }
             ?.let { spokenActivityDuration(it, withSeconds = true) },
-        pace,
+        axis.of(seg.speed, model.units)?.let { spokenPace(model, it) },
         if (seg.vsAverage != null) vsSpoken(axis, seg.vsAverage, model.units) else null,
         seg.avgHr?.let { stringResource(R.string.act_lap_hr_spoken, spokenBpm(it)) },
         columnFact(model, seg),
     )
 }
 
+/** A [value] on the axis of [model] in words: "7:41 per kilometer", "20.3 kilometers per hour". */
+@Composable
+internal fun spokenPace(model: LapsModel, value: Double): String {
+    val number = axisText(model.axis, value)
+    val length = model.axis.per
+    return when {
+        model.axis == LapAxis.Speed -> spokenMeasure(Measure(number, model.units.speedUnit))
+
+        // In words, never the symbol: TalkBack reads "/100 m" as a slash and letters.
+        length != null -> spokenPacePerLength(number, length)
+
+        else -> spokenMeasure(Measure(number, model.units.paceUnit))
+    }
+}
+
 /** "Lap 8"; in a workout "Interval 1, Run" for a numbered step, or only its name ("Warm-up"). */
 @Composable
-private fun rowName(model: LapsModel, seg: LapSegment): String {
+internal fun rowName(model: LapsModel, seg: LapSegment): String {
     if (model.columns != LapColumns.Workout) {
         return lapName(model, seg.number ?: (seg.index + 1))
     }

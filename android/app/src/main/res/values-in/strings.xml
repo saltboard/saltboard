@@ -15,6 +15,8 @@
     <string name="action_retry">Coba lagi</string>
     <string name="card_failed">Tidak dapat memuat %1$s</string>
     <string name="label_value">%1$s: %2$s</string>
+    <string name="list_join">%1$s, %2$s</string>
+    <string name="sentence_join">%1$s. %2$s</string>
 
     <string name="error_offline">Offline · menampilkan data tersimpan</string>
     <string name="error_offline_no_data">Anda sedang offline. Sambungkan ke internet, lalu coba lagi.</string>

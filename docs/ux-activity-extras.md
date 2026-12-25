@@ -244,8 +244,8 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   `android/docs/design.md` §5 tooltip; each newly marked bar gives a `SegmentTick` haptic. The bar of the chosen lap is marked.
 - **Elevation context** (hike, trail run): the elevation profile is drawn behind the bars as an `onSurfaceVariant` area at 10%,
   noted under the chart as "Shaded = elevation profile".
-- Height 170 dp. TalkBack summary: "Pace compared with the 8:24 average. Fastest lap 8, 7:41, 43 seconds faster than average. Slowest
-  lap 6, 8:44." The rows of the table give every lap.
+- Height 170 dp. TalkBack summary: "Pace compared with the average of 8:24 per kilometer. Fastest: Lap 8, 7:41 per kilometer, 43
+  seconds faster than average. Slowest: Lap 6, 8:44 per kilometer." The rows of the table give every lap.
 
 ### 2.5 Table
 

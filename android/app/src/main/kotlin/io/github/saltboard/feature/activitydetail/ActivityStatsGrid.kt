@@ -113,7 +113,7 @@ private fun CaloriesTile(calories: CaloriesBreakdown, activeColor: Color) {
     val restingColor = SaltboardTheme.topics.data.caloriesResting
     val quiet = SaltboardTheme.topics.neutral.secondaryContent
     val description = stringResource(
-        R.string.today_calories_a11y,
+        R.string.calories_a11y,
         stringResource(R.string.act_stat_calories),
         spokenWhole(R.plurals.unit_spoken_kcal, Format.integer(calories.total)),
         Format.integer(active),

@@ -93,9 +93,10 @@
     <string name="act_lap_climb_spoken">ascent %1$s, descent %2$s</string>
     <!-- TalkBack: what a tap on the chosen lap's or wave's chip does. -->
     <string name="act_lap_show_whole">Show the whole activity</string>
-    <!-- TalkBack: "Pace compared with the 8:24 average. Fastest: Lap 8, 7:41, 43 seconds faster than average.
-         Slowest: Lap 6, 8:44." The entry (%1$s) is act_lap_number, act_split_number or act_interval_number. -->
-    <string name="act_laps_chart_description">%1$s compared with the %2$s average.</string>
+    <!-- TalkBack: "Pace compared with the average of 8:24 per kilometer. Fastest: Lap 8, 7:41 per kilometer,
+         43 seconds faster than average. Slowest: Lap 6, 8:44 per kilometer." The entry (%1$s) is named as its
+         row: act_lap_number, act_split_number or act_interval_number, or the step of a workout. -->
+    <string name="act_laps_chart_description">%1$s compared with the average of %2$s.</string>
     <string name="act_laps_chart_fastest">Fastest: %1$s, %2$s, %3$s.</string>
     <string name="act_laps_chart_slowest">Slowest: %1$s, %2$s.</string>
     <string name="act_stat_lap_calories">Calories · lap total</string>

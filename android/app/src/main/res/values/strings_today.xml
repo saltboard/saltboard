@@ -100,9 +100,6 @@
     <string name="reason_sentence_not_synced">Not synced yet.</string>
     <string name="reason_sentence_no_reading">No reading for this day.</string>
     <string name="today_value_missing" translatable="false">—</string>
-    <!-- Joins two parts of a list, on a card or for TalkBack: "7:30 AM, 1:11:32" -->
-    <string name="today_list_join">%1$s, %2$s</string>
-    <string name="today_a11y_with_reason">%1$s. %2$s</string>
     <string name="today_calories_caption_after_sync">Active and resting appear after a sync</string>
     <string name="today_calories_caption_resting_only">Resting only: Garmin\'s estimate</string>
     <string name="today_sleep_none_last_night">No sleep recorded last night</string>
@@ -116,7 +113,7 @@
     <string name="today_calories_active">active</string>
     <string name="today_calories_resting">resting</string>
     <!-- TalkBack; %1$s = "Calories so far" or "Calories", %2$s = "1,337 kilocalories" (unit_spoken_kcal) -->
-    <string name="today_calories_a11y">%1$s, %2$s: %3$s active, %4$s resting</string>
+    <string name="calories_a11y">%1$s, %2$s: %3$s active, %4$s resting</string>
 
     <!-- Sleep -->
     <string name="today_sleep_title">Sleep</string>

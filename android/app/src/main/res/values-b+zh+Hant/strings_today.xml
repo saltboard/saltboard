@@ -77,8 +77,6 @@
     <string name="reason_a11y_not_loaded">未載入</string>
     <string name="reason_sentence_not_synced">尚未同步。</string>
     <string name="reason_sentence_no_reading">這一天沒有讀數。</string>
-    <string name="today_list_join">%1$s，%2$s</string>
-    <string name="today_a11y_with_reason">%1$s。%2$s</string>
     <string name="today_calories_caption_after_sync">同步後顯示活動和靜止卡路里</string>
     <string name="today_calories_caption_resting_only">僅靜止：Garmin 的估算</string>
     <string name="today_sleep_none_last_night">昨晚沒有睡眠記錄</string>
@@ -89,7 +87,7 @@
     <string name="today_calories">卡路里</string>
     <string name="today_calories_active">活動</string>
     <string name="today_calories_resting">靜止</string>
-    <string name="today_calories_a11y">%1$s，%2$s：活動 %3$s，靜止 %4$s</string>
+    <string name="calories_a11y">%1$s，%2$s：活動 %3$s，靜止 %4$s</string>
     <string name="today_sleep_title">睡眠</string>
     <string name="today_sleep_no_score">此裝置未記錄分數</string>
     <string name="today_sleep_excellent">優秀</string>

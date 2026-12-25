@@ -82,8 +82,6 @@
     <string name="reason_a11y_not_loaded">nicht geladen</string>
     <string name="reason_sentence_not_synced">Noch nicht synchronisiert.</string>
     <string name="reason_sentence_no_reading">Kein Messwert für diesen Tag.</string>
-    <string name="today_list_join">%1$s, %2$s</string>
-    <string name="today_a11y_with_reason">%1$s. %2$s</string>
     <string name="today_calories_caption_after_sync">Aktiv und Ruhe erscheinen nach einer Synchronisierung</string>
     <string name="today_calories_caption_resting_only">Nur Ruhe: Schätzung von Garmin</string>
     <string name="today_sleep_none_last_night">Letzte Nacht kein Schlaf aufgezeichnet</string>
@@ -95,7 +93,7 @@
     <string name="today_calories">Kalorien</string>
     <string name="today_calories_active">aktiv</string>
     <string name="today_calories_resting">Ruhe</string>
-    <string name="today_calories_a11y">%1$s, %2$s: %3$s aktiv, %4$s in Ruhe</string>
+    <string name="calories_a11y">%1$s, %2$s: %3$s aktiv, %4$s in Ruhe</string>
 
     <string name="today_sleep_title">Schlaf</string>
     <string name="today_sleep_no_score">Dieses Gerät zeichnet keinen Schlafwert auf</string>

@@ -2,7 +2,7 @@
 <!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Japanese (ja). Translated with AI (rules: docs/ux-i18n.md).
-     Missing keys fall back to English. Garmin Connect Japan terms (Body Battery, 強度の高い運動時間, 安静時心拍数, VO2 Max);
+     Missing keys fall back to English. Garmin Connect Japan terms (Body Battery, 運動量, 安静時心拍数, VO2 Max);
      unit symbols stay Latin (km, kg). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
 <resources>
     <string name="share_action">共有</string>

@@ -76,7 +76,7 @@ internal fun CaloriesCard(
         null -> null
     }
     val spoken = spokenCalories(calories, isToday, missing)
-        .withSentence(captionText?.let { "$it." })
+        .withSentence(captionText)
     val reason = reasonText(missing)
     val parts = calories?.takeIf { it.hasBar }
     SaltboardCard(
@@ -127,7 +127,7 @@ private fun spokenCalories(
     val total = spokenWhole(R.plurals.unit_spoken_kcal, Format.integer(calories.total))
     if (!calories.hasBar) return spokenParts(label, total)
     return stringResource(
-        R.string.today_calories_a11y,
+        R.string.calories_a11y,
         label,
         total,
         Format.integer(calories.active),

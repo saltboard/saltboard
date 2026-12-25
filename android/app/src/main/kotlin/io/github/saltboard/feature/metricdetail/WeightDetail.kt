@@ -477,20 +477,31 @@ private fun ChangeRows(change: CompositionChange) {
     )
 }
 
-/** [amount] with the direction of the change: "1.2 kg lower", "about the same". */
+/**
+ * The size of [change] with its direction: "1.2 kg lower", "about the same"; [spoken] writes it for
+ * TalkBack, "1.2 kilograms lower", in words that fit every form of the unit.
+ */
 @Composable
-private fun changeWords(direction: MassDirection, amount: String): String = when (direction) {
-    MassDirection.UP -> stringResource(R.string.change_higher, amount)
-    MassDirection.DOWN -> stringResource(R.string.change_lower, amount)
-    MassDirection.SAME -> stringResource(R.string.composition_change_same)
+private fun changeWords(change: MassChange, spoken: Boolean = false): String {
+    val delta = abs(change.deltaKg)
+    val amount = if (spoken) spokenMass(delta) else Bidi.inSentence(massText(delta))
+    val words = when (change.direction) {
+        MassDirection.UP ->
+            if (spoken) R.string.change_higher else R.string.composition_change_higher
+
+        MassDirection.DOWN ->
+            if (spoken) R.string.change_lower else R.string.composition_change_lower
+
+        MassDirection.SAME -> return stringResource(R.string.composition_change_same)
+    }
+    return stringResource(words, amount)
 }
 
 /** "Fat mass   ↓ 1.2 kg lower": one TalkBack text with the mass in words, neutral colour. */
 @Composable
 private fun ChangeRow(label: String, change: MassChange) {
-    val delta = abs(change.deltaKg)
-    val words = changeWords(change.direction, Bidi.inSentence(massText(delta)))
-    val spoken = spokenParts(label, changeWords(change.direction, spokenMass(delta)))
+    val words = changeWords(change)
+    val spoken = spokenParts(label, changeWords(change, spoken = true))
     Row(
         Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = spoken },
         verticalAlignment = Alignment.CenterVertically,

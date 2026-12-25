@@ -85,8 +85,6 @@
     <string name="reason_a11y_not_loaded">não carregado</string>
     <string name="reason_sentence_not_synced">Ainda não sincronizado.</string>
     <string name="reason_sentence_no_reading">Sem leitura neste dia.</string>
-    <string name="today_list_join">%1$s, %2$s</string>
-    <string name="today_a11y_with_reason">%1$s. %2$s</string>
     <string name="today_calories_caption_after_sync">Ativas e em repouso aparecem após uma sincronização</string>
     <string name="today_calories_caption_resting_only">Só em repouso: estimativa da Garmin</string>
     <string name="today_sleep_none_last_night">Nenhum sono registrado na noite passada</string>
@@ -98,7 +96,7 @@
     <string name="today_calories">Calorias</string>
     <string name="today_calories_active">ativas</string>
     <string name="today_calories_resting">em repouso</string>
-    <string name="today_calories_a11y">%1$s, %2$s: %3$s ativas, %4$s em repouso</string>
+    <string name="calories_a11y">%1$s, %2$s: %3$s ativas, %4$s em repouso</string>
 
     <string name="today_sleep_title">Sono</string>
     <string name="today_sleep_no_score">Pontuação não registrada por este dispositivo</string>

@@ -14,6 +14,8 @@
     <string name="action_retry">Reintentar</string>
     <string name="card_failed">No se pudo cargar %1$s</string>
     <string name="label_value">%1$s: %2$s</string>
+    <string name="list_join">%1$s, %2$s</string>
+    <string name="sentence_join">%1$s. %2$s</string>
 
     <string name="error_offline">Sin conexión · datos guardados</string>
     <string name="error_offline_no_data">No tienes conexión. Conéctate a internet y vuelve a intentarlo.</string>

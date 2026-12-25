@@ -86,8 +86,6 @@
     <string name="reason_a11y_not_loaded">nie wczytano</string>
     <string name="reason_sentence_not_synced">Jeszcze bez synchronizacji.</string>
     <string name="reason_sentence_no_reading">Brak odczytu z tego dnia.</string>
-    <string name="today_list_join">%1$s, %2$s</string>
-    <string name="today_a11y_with_reason">%1$s. %2$s</string>
     <string name="today_calories_caption_after_sync">Aktywne i spoczynkowe pojawią się po synchronizacji</string>
     <string name="today_calories_caption_resting_only">Tylko spoczynkowe: szacunek Garmina</string>
     <string name="today_sleep_none_last_night">Brak zapisanego snu z ostatniej nocy</string>
@@ -99,7 +97,7 @@
     <string name="today_calories">Kalorie</string>
     <string name="today_calories_active">aktywne</string>
     <string name="today_calories_resting">spoczynkowe</string>
-    <string name="today_calories_a11y">%1$s, %2$s: aktywne %3$s, spoczynkowe %4$s</string>
+    <string name="calories_a11y">%1$s, %2$s: aktywne %3$s, spoczynkowe %4$s</string>
     <!-- Sleep -->
     <string name="today_sleep_title">Sen</string>
     <string name="today_sleep_no_score">To urządzenie nie zapisuje oceny snu</string>

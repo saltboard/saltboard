@@ -15,6 +15,8 @@
     <string name="composition_fat_mass">كتلة الدهون</string>
     <string name="change_lower">أقل، الفارق: %1$s</string>
     <string name="change_higher">أعلى، الفارق: %1$s</string>
+    <string name="composition_change_lower">أقل بمقدار %1$s</string>
+    <string name="composition_change_higher">أعلى بمقدار %1$s</string>
     <string name="composition_change_same">تقريبًا كما هو</string>
     <string name="composition_change_needs">يحتاج إلى %1$s قياسات مع دهون الجسم، بفارق %2$s أسابيع على الأقل.</string>
     <string name="composition_change_caption">&#x200F;%1$s · متوسطات أول وآخر %2$s قياسات مع دهون الجسم</string>
