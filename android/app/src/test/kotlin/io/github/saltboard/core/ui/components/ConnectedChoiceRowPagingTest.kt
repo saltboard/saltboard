@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -45,15 +48,20 @@ class ConnectedChoiceRowPagingTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
+    private var page by mutableIntStateOf(0)
     private val settled = mutableListOf<Int>()
 
     private fun setPager() {
         compose.setContent {
             SaltboardTheme(darkTheme = false, dynamicColor = false) {
                 SaltboardPeriodPager(
-                    page = 0,
+                    page = page,
                     pageCount = PAGES,
-                    onSettle = { settled += it },
+                    onSettle = {
+                        settled += it
+                        // As the screens do: the period they show is the reported one.
+                        page = it
+                    },
                     modifier = Modifier.size(400.dp, 300.dp),
                 ) { index ->
                     Column(Modifier.fillMaxSize()) {
