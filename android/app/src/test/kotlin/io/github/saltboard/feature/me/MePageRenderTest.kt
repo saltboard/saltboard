@@ -7,7 +7,6 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
@@ -124,7 +123,7 @@ class MePageRenderTest {
         compose.settleUntil(SETTLE_STEPS, "Me") { cards(RESTING_HR).isNotEmpty() }
         QaScroller(compose, compose::settle).scrollTo(QaScroll.parse("own-months"))
         compose.settleUntil(0, "the own months") { cards(OWN_MONTHS).isNotEmpty() }
-        val place = scrolled()
+        val place = cardTop()
         val newest = month()
 
         onTheDots { click(it) }
@@ -137,7 +136,7 @@ class MePageRenderTest {
         }
         val middle = month()
         assertTrue("$middle after $lowest", middle !in listOf(lowest, newest))
-        assertEquals("the page stayed", place, scrolled(), 0f)
+        assertEquals("the page stayed", place, cardTop(), 0f)
 
         onTheDots { start ->
             down(start)
@@ -145,7 +144,7 @@ class MePageRenderTest {
             repeat(DRAG_FRAMES) { moveBy(Offset.Zero) }
             up()
         }
-        assertTrue("$place, then ${scrolled()}", scrolled() < place)
+        assertTrue("$place, then ${cardTop()}", cardTop() > place)
         assertEquals("a scroll names no other month", middle, month())
     }
 
@@ -161,10 +160,8 @@ class MePageRenderTest {
         compose.settle(SETTLE_STEPS)
     }
 
-    /** How far the page is scrolled, px. */
-    private fun scrolled(): Float = compose.onNode(
-        SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange),
-    ).fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
+    /** Where the card of the own months stands, px down the window: the page takes it along. */
+    private fun cardTop(): Float = cards(OWN_MONTHS).single().positionInRoot.y
 
     private companion object {
         const val SETTLE_STEPS = 20

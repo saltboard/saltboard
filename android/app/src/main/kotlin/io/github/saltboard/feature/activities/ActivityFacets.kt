@@ -203,8 +203,10 @@ sealed interface RequestRange {
 
 /**
  * The date range to send to the search for [filter], narrowed with a complete index: it starts at the oldest
- * matching activity, so a seasonal type (wakesurf) does not page through years of walks. Returns
- * [RequestRange.None] when the index proves nothing matches.
+ * matching activity, so a seasonal type (wakesurf) does not page through years of walks. For a sport that is
+ * over ([SportsInUse.from]) it ends at the newest one: the list is read newest first and a load stops after
+ * some pages without a match, so what came since would leave it empty. Returns [RequestRange.None] when the
+ * index proves nothing matches.
  */
 fun requestRange(
     filter: ActivityFilter,
@@ -218,11 +220,18 @@ fun requestRange(
     if (matching.isEmpty()) return RequestRange.None
     if (matching.any { it.localDate == null }) return RequestRange.Range(base)
     val oldest = matching.mapNotNull { it.localDate }.min()
+    val newest = matching.mapNotNull { it.localDate }.max()
+    val isOver = newest.isBefore(SportsInUse.from(today))
     val earliestOverall = entries.mapNotNull { it.localDate }.minOrNull()
     return when {
         base != null -> RequestRange.Range(
-            if (oldest.isAfter(base.start)) DateRange(oldest, base.endInclusive) else base,
+            DateRange(
+                maxOf(oldest, base.start),
+                if (isOver) newest else base.endInclusive,
+            ),
         )
+
+        isOver -> RequestRange.Range(DateRange(oldest, newest))
 
         // Open end: one day past today, so an activity started "tomorrow" in another time zone still shows.
         earliestOverall != null && oldest.isAfter(
