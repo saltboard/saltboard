@@ -137,7 +137,7 @@
     <string name="act_type_indoor_cycling">Indoor fietsen</string>
     <string name="act_type_e_bike_fitness">E-bike</string>
     <string name="act_type_lap_swimming">Baanzwemmen</string>
-    <string name="act_type_open_water_swimming">Openwaterzwemmen</string>
+    <string name="act_type_open_water_swimming">Zwemmen in open water</string>
     <string name="act_type_wakesurfing">Wakesurfen</string>
     <string name="act_type_wakeboarding">Wakeboarden</string>
     <string name="act_type_surfing">Surfen</string>
