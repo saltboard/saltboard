@@ -193,6 +193,29 @@ class SaltboardPeriodPagerTest {
     }
 
     /**
+     * The pages spring to an arrow's page, a finger catches them and drags them back: the screen
+     * names the page they rest on, not the arrow's.
+     */
+    @Test
+    fun aSpringingPageDraggedBackIsReported() {
+        setPager()
+        compose.mainClock.autoAdvance = false
+        tapArrow(page = 1)
+        repeat(CAUGHT_AFTER_FRAMES) { compose.mainClock.advanceTimeByFrame() }
+        assertEquals("a page rests already", emptyList<Int>(), restingPages(PAGES))
+        compose.onNodeWithTag(TAG).performTouchInput {
+            down(Offset(width * 0.9f, centerY))
+            repeat(DRAG_FRAMES) { moveBy(Offset(-width * 0.8f / DRAG_FRAMES, 0f)) }
+            repeat(HOLD_FRAMES) { moveBy(Offset.Zero) }
+            up()
+        }
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        assertEquals("the pages", 0, shownPage())
+        assertEquals("the screen's page", 0, page)
+    }
+
+    /**
      * Drags the pages by [dragPx] towards the older one, resting at the end with [hold], lets go
      * and has the screen set [page] while they still move. [haptics] then holds what the pager
      * played after that.
@@ -292,5 +315,8 @@ class SaltboardPeriodPagerTest {
 
         /** Few enough that the pages still move after them. */
         const val SETTLING_FRAMES = 3
+
+        /** The spring has started, and the pages are between two. */
+        const val CAUGHT_AFTER_FRAMES = 6
     }
 }
