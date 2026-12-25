@@ -32,6 +32,7 @@ import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.testing.RecordingHaptics
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -202,9 +203,11 @@ class SaltboardPeriodPagerTest {
         compose.mainClock.autoAdvance = false
         tapArrow(page = 1)
         compose.waitForIdle()
-        repeat(CAUGHT_AFTER_FRAMES) { compose.mainClock.advanceTimeByFrame() }
-        assertEquals("a page rests already", emptyList<Int>(), restingPages(PAGES))
+        compose.mainClock.advanceTimeUntil { restingPages(PAGES).isEmpty() }
+        val moved = compose.onNodeWithTag("page-0").fetchSemanticsNode().positionInRoot.x
         compose.onNodeWithTag(TAG).performTouchInput {
+            // Before the middle the pager itself still counts the old page as the current one.
+            assertTrue("caught at $moved of $width", moved < width / 2f)
             down(Offset(width * 0.9f, centerY))
             repeat(DRAG_FRAMES) { moveBy(Offset(-width * 0.8f / DRAG_FRAMES, 0f)) }
             repeat(HOLD_FRAMES) { moveBy(Offset.Zero) }
@@ -316,8 +319,5 @@ class SaltboardPeriodPagerTest {
 
         /** Few enough that the pages still move after them. */
         const val SETTLING_FRAMES = 3
-
-        /** The spring has started, and the pages are between two. */
-        const val CAUGHT_AFTER_FRAMES = 6
     }
 }
