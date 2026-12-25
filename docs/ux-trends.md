@@ -61,9 +61,9 @@ week and month, swipe and pickers: `ux-period-navigation.md`; empty, loading and
   for it down to a narrow gap; where the widest value does not fit (320 dp, large text) none has one, and the touch and TalkBack
   say it. The goal line never crosses a value: the value moves under it, or the line stops for it. Today is
   an outline, a day with 0 steps a tick at the ground, a day without a record a gap. The goal is a dashed line over the width
-  of its day, so equal goals make one line and a changed one a step; days to come have the latest known goal. The legend
-  names it, "Goal 8,000", or only "Goal" when the days have different ones. Every day up to today is a button that opens
-  the day.
+  of its day, so equal goals make one line and a changed one a step. Each stretch starts and ends with a whole dash, with a
+  small gap at a step. Days to come have the latest known goal. The legend names it, "Goal 8,000", or only "Goal" when the
+  days have different ones. Every day up to today is a button that opens the day.
 - **Month, calendar** (`MonthCalendar`): a day at goal is a filled shape (`heroDay`) with its number in it; another day has a ring
   whose thick part is its share of the goal; a dot marks an activity; today has a frame. So nothing is told by colour alone,
   and every shape has a contrast of at least 3:1 to the card (`TopicColorsTest`). The legend says "Goal of 8,000 met", or

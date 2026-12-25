@@ -83,7 +83,7 @@ class PeriodBarsFitTest {
         assertEquals(name, if (plot.showsValues) steps.count { it != null } else 0, shown)
         spots.filterNotNull().zipWithNext { a, b -> assertTrue(name, a.right <= b.left) }
         spots.filterNotNull().forEach { spot ->
-            val struck = plot.linePieces().filter { it.y in spot.top..spot.bottom }
+            val struck = plot.linePieces(GAP).filter { it.run.y in spot.top..spot.bottom }
             assertTrue(name, struck.none { it.from < spot.right && it.to > spot.left })
         }
         spots.forEachIndexed { i, spot ->
@@ -122,6 +122,9 @@ class PeriodBarsFitTest {
     }
 
     private companion object {
+        /** Between two heights of the line, in px. */
+        const val GAP = 4f
+
         val WINDOWS = listOf(320, 360, 411)
 
         /** The margins of the page and the padding of the card, at both sides. */
