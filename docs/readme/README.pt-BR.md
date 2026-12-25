@@ -37,7 +37,7 @@ Os dados são inventados e não pertencem a nenhuma pessoa real. As capturas mos
 <td align="center" valign="top" width="33%"><b>Eu</b><br>
 <picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="Eu: o VO2 máximo ao longo dos anos, a idade de condicionamento físico e a frequência cardíaca em repouso" src="../screenshots/me-light.webp"></picture>
 </td>
-<td align="center" valign="top" width="33%"><b>Imagem para compartilhar</b><br>
+<td align="center" valign="top" width="33%"><b>Imagem para compar&shy;tilhar</b><br>
 <img alt="Imagem para compartilhar: uma corrida com trajeto, distância, duração e ritmo sobre o desenho de uma pessoa correndo na praia ao pôr do sol" src="../screenshots/share-image.webp">
 </td>
 </tr>

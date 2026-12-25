@@ -37,7 +37,7 @@ Dane są zmyślone i nie należą do żadnej prawdziwej osoby. Zrzuty pokazują 
 <td align="center" valign="top" width="33%"><b>Ja</b><br>
 <picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="Ja: VO2max na przestrzeni lat, wiek sprawnościowy i tętno spoczynkowe" src="../screenshots/me-light.webp"></picture>
 </td>
-<td align="center" valign="top" width="33%"><b>Obraz do udostępnienia</b><br>
+<td align="center" valign="top" width="33%"><b>Obraz do udostęp&shy;nienia</b><br>
 <img alt="Obraz do udostępnienia: bieg z trasą, dystansem, czasem i tempem, a pod nimi rysunek biegacza na plaży o zachodzie słońca" src="../screenshots/share-image.webp">
 </td>
 </tr>
