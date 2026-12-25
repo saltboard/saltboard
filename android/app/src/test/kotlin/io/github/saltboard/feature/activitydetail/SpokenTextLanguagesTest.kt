@@ -158,6 +158,37 @@ class SpokenTextLanguagesTest {
         kcal(525, "활동 칼로리 525킬로칼로리"),
     )
 
+    /** A counted noun stands before its number, in one form for every number. */
+    @Test
+    @Config(qualifiers = "si-rLK")
+    fun sinhalaUnitsStandBeforeTheirNumber() = assertReads(
+        "si-LK",
+        spoken("3 අතරින් වටය 1, වේගවත්ම. සංඛ්\u200Dයාලේඛන මෙම තේරීමට පමණයි") {
+            entry(ScopeNoun.Lap, 1)
+        },
+        spoken("පැය 2 මිනිත්තු 5 තත්පර 1") {
+            spokenActivityDuration(7_501.0, withSeconds = true)
+        },
+        rpm(0, "මිනිත්තුවට වට 0"),
+        rpm(1, "මිනිත්තුවට වට 1"),
+        kcal(525, "සක්\u200Dරිය කිලෝකැලරි 525"),
+    )
+
+    @Test
+    @Config(qualifiers = "ta-rIN")
+    fun tamilUnitsAgreeWithTheirNumber() = assertReads(
+        "ta-IN",
+        spoken("சுற்று 1, மொத்தம் 3, மிக வேகம். புள்ளிவிவரங்கள் இந்தத் தேர்வுக்கு மட்டும்") {
+            entry(ScopeNoun.Lap, 1)
+        },
+        spoken("2 மணிநேரம் 5 நிமிடங்கள் 1 விநாடி") {
+            spokenActivityDuration(7_501.0, withSeconds = true)
+        },
+        rpm(1, "நிமிடத்துக்கு 1 சுழற்சி"),
+        rpm(90, "நிமிடத்துக்கு 90 சுழற்சிகள்"),
+        kcal(525, "525 செயல் கிலோகலோரிகள்"),
+    )
+
     /** What a composable writes, and what it should. */
     private class Spoken(val expected: String, val text: @Composable () -> String)
 

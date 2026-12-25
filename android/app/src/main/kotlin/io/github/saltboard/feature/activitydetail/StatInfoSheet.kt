@@ -40,6 +40,7 @@ import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.theme.saltboardSheetShape
+import io.github.saltboard.core.ui.unitStandsFirst
 
 /*
  * The parts of a stat tile that are more than a number (docs/ux-activity-extras.md 1): its icon
@@ -129,11 +130,12 @@ private fun StatValueText(item: StatItem, estimate: Boolean) {
     val estimateText = stringResource(R.string.act_sweat_garmin_estimate)
     Text(
         buildAnnotatedString {
+            val unit = item.value.unit
+            val unitSpan = typography.titleMedium.toSpanStyle().copy(color = muted)
+            if (unitStandsFirst(unit)) withStyle(unitSpan) { append("$unit ") }
             append(item.value.number)
-            if (item.value.unit.isNotEmpty()) {
-                withStyle(typography.titleMedium.toSpanStyle().copy(color = muted)) {
-                    append(" ${item.value.unit}")
-                }
+            if (unit.isNotEmpty() && !unitStandsFirst(unit)) {
+                withStyle(unitSpan) { append(" $unit") }
             }
             if (estimate) {
                 withStyle(typography.bodyMedium.toSpanStyle().copy(color = muted)) {

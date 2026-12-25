@@ -292,6 +292,8 @@ data class QaRequest(
             "zh-Hant" to "zh-Hant-TW",
             "ja" to "ja-JP",
             "ko" to "ko-KR",
+            "si" to "si-LK",
+            "ta" to "ta-IN",
             "in" to "id-ID",
             "it" to "it-IT",
             "nl" to "nl-NL",

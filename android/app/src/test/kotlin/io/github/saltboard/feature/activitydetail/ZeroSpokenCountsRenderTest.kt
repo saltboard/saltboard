@@ -136,6 +136,32 @@ class ZeroSpokenCountsRenderTest {
         )
     }
 
+    /** CLDR "one" covers 0 in Sinhala; its text has the number too. */
+    @Test
+    @Config(qualifiers = "si")
+    fun sinhalaSaysAnEmptyZoneInWords() {
+        assertSpoken(
+            "මිනිත්තු බිංදුව",
+            "මිනිත්තුවකට අඩු",
+            "මිනිත්තු 10",
+            "මීටර 0",
+            "සෙල්සියස් අංශක 0",
+            "මීටර 1",
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "ta")
+    fun tamilSaysAnEmptyZoneInWords() {
+        assertSpoken(
+            "பூஜ்ய நிமிடங்கள்",
+            "ஒரு நிமிடத்துக்கும் குறைவு",
+            "10 நிமிடங்கள்",
+            "0 மீட்டர்",
+            "0 டிகிரி செல்சியஸ்",
+        )
+    }
+
     @Test
     @Config(qualifiers = "ko")
     fun koreanSaysAnEmptyZoneInWords() {

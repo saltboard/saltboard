@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Sinhala (si). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="period_today">අද</string>
+    <string name="period_yesterday">ඊයේ</string>
+    <string name="period_this_week">මේ සතිය</string>
+    <string name="period_this_month">මේ මාසය</string>
+    <string name="period_last_week">පසුගිය සතිය</string>
+    <string name="period_last_month">පසුගිය මාසය</string>
+    <string name="period_go_to_today">අදට යන්න</string>
+    <string name="period_go_to_this_week">මේ සතියට යන්න</string>
+    <string name="period_go_to_this_month">මේ මාසයට යන්න</string>
+    <string name="period_previous_day">පෙර දිනය, %1$s</string>
+    <string name="period_next_day">ඊළඟ දිනය, %1$s</string>
+    <string name="period_previous_week">පෙර සතිය, %1$s</string>
+    <string name="period_next_week">ඊළඟ සතිය, %1$s</string>
+    <string name="period_previous_month">පෙර මාසය, %1$s</string>
+    <string name="period_next_month">ඊළඟ මාසය, %1$s</string>
+    <string name="period_choose_day">දිනයක් තෝරන්න</string>
+    <string name="period_choose_week">සතියක් තෝරන්න</string>
+    <string name="period_choose_month">මාසයක් තෝරන්න</string>
+    <string name="period_previous_year">පෙර වසර</string>
+    <string name="period_next_year">ඊළඟ වසර</string>
+    <string name="period_ok">හරි</string>
+    <string name="period_open_day">දිනය විවෘත කරන්න</string>
+    <string name="period_cell_steps">%1$s, පියවර %2$s, ඉලක්කයෙන් සියයට %3$d</string>
+    <string name="period_cell_no_data">%1$s, දත්ත නැත</string>
+    <string name="period_cell_activity">, ව්‍යායාමයක් ඇත</string>
+    <string name="activities_newest_first">අලුත්ම ඒවා මුලින්</string>
+    <string name="activities_show">ව්‍යායාම පෙන්වන්න</string>
+    <string name="activities_filter_empty">මෙම පෙරහනට ගැළපෙන ව්‍යායාම නැත</string>
+    <string name="freshness_as_of">%1$s වන විට</string>
+    <string name="freshness_offline">නොබැඳියි · සුරැකුණේ %1$s</string>
+    <string name="freshness_online">නැවත සබැඳියි</string>
+    <string name="freshness_refresh">නැවුම් කරන්න</string>
+</resources>

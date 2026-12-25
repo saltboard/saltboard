@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Tamil (ta). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="me_since_month">%1$s முதல்</string>
+    <string name="me_since_day">%1$s முதல்</string>
+    <string name="me_vo2_running">VO2max, ஓட்டம்</string>
+    <string name="me_vo2_cycling">VO2max, சைக்கிள்</string>
+    <string name="me_vo2_estimate">ஃபிட்னஸ் மதிப்பீடு, %1$s</string>
+    <string name="me_vo2_dots">புள்ளிகள் மதிப்பீடுகள்</string>
+    <string name="me_vo2_dots_and_lines">புள்ளிகள் மதிப்பீடுகள், கோடுகள் ஆண்டின் வழக்கமான மதிப்பு</string>
+    <string name="me_a_day">/நாள்</string>
+    <string name="me_course">%1$s (%2$s) முதல் %3$s (%4$s) வரை</string>
+    <plurals name="me_average_days">
+        <item quantity="one">%1$s நாளின் சராசரி</item>
+        <item quantity="other">%1$s நாட்களின் சராசரி</item>
+    </plurals>
+    <plurals name="me_average_full_days">
+        <item quantity="one">%1$s முழு நாளின் சராசரி</item>
+        <item quantity="other">%1$s முழு நாட்களின் சராசரி</item>
+    </plurals>
+    <plurals name="me_average_nights">
+        <item quantity="one">%1$s இரவின் சராசரி</item>
+        <item quantity="other">%1$s இரவுகளின் சராசரி</item>
+    </plurals>
+    <string name="me_learning_title">உங்கள் வாட்ச் இன்னும் உங்களை அறிந்துகொண்டிருக்கிறது</string>
+    <string name="me_learning_usual">உங்கள் வழமையை விட அதிகம் அல்லது குறைவு</string>
+    <string name="me_learning_usual_days">உங்கள் வழமையான அளவைக் கற்கிறது, %2$s நாட்களில் %1$s</string>
+    <string name="me_learning_hrv">HRV நிலை</string>
+    <string name="me_learning_hrv_nights">சுமார் மூன்று வார இரவுகளுக்குப் பிறகு; இதுவரை %2$s இரவுகளில் %1$s</string>
+    <string name="me_learning_vo2_text">உங்கள் வாட்ச் ஆதரித்தால், இதயத் துடிப்புடன் வெளியில் சில முறை ஓடிய அல்லது வேகமாக நடந்த பிறகு</string>
+    <string name="me_learning_age_text">உங்கள் வாட்ச் ஆதரித்தால், போதுமான வாரங்களின் தரவு Garmin-இடம் சேர்ந்த பிறகு</string>
+    <string name="me_all_metrics">எல்லா அளவுகளும்</string>
+    <string name="me_all_metrics_detail">ஒவ்வோர் எண்ணும் அதன் வரலாற்றுடன்</string>
+    <string name="topic_activity">இயக்கம்</string>
+    <string name="topic_heart">இதயம்</string>
+    <string name="topic_energy">ஆற்றல்</string>
+    <string name="topic_body">உடல்</string>
+</resources>

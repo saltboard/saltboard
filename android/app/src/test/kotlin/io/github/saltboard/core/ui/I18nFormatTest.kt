@@ -308,6 +308,42 @@ class I18nFormatTest {
         assertEquals("42분", Format.duration(42 * 60))
     }
 
+    // ------------------------------------------------------------ Sinhala, Tamil
+
+    @Test
+    fun sinhalaNumbersTimesAndCompactUnits() {
+        use("si-LK")
+        assertEquals("si-LK", AppLocale.current().toLanguageTag())
+        assertEquals("6.4", Format.decimal(6.4))
+        assertEquals("12,345", Format.integer(12345))
+        assertEquals("13.05", Format.timeOfDay(LocalTime.of(13, 5), is24Hour = true))
+        // The day period stands before the hour, where the pattern of the locale has none.
+        assertEquals("ප.ව. 1.05", Format.timeOfDay(LocalTime.of(13, 5), is24Hour = false))
+        assertEquals("ප.ව. 1", Format.axisHour(13, is24Hour = false))
+        val window = Format.timeWindow(LocalTime.of(1, 0), LocalTime.of(1, 20), is24Hour = false)
+        assertEquals("පෙ.ව. 1.00–1.20", window)
+        // Hours and minutes stand before their number, the sign right at it.
+        FormatSymbols.use(FormatSymbols(hour = "පැ", minute = "මිනි"))
+        assertEquals("පැ 7 මිනි 05", Format.duration(7 * 3600 + 5 * 60))
+        assertEquals("මිනි 42", Format.duration(42 * 60))
+        assertEquals("පැ 8", Format.hours(8))
+        assertEquals("මිනි −20", Format.signedMinutes(-20))
+        assertEquals("පැ +1 මිනි 05", Format.signedMinutes(65))
+    }
+
+    @Test
+    fun tamilNumbersTimesAndCompactUnits() {
+        use("ta-LK")
+        assertEquals("ta-LK", AppLocale.current().toLanguageTag())
+        assertEquals("6.4", Format.decimal(6.4))
+        assertEquals("12,345", Format.integer(12345))
+        assertEquals("13:05", Format.timeOfDay(LocalTime.of(13, 5), is24Hour = true))
+        // Sri Lanka has a 24-hour pattern, India one with the day period; both write it first.
+        assertEquals("பி.ப 1:05", Format.timeOfDay(LocalTime.of(13, 5), is24Hour = false))
+        FormatSymbols.use(FormatSymbols(hour = "மணி", minute = "நி"))
+        assertEquals("7மணி 05நி", Format.duration(7 * 3600 + 5 * 60))
+    }
+
     // ------------------------------------------------------------ digits
 
     @Test

@@ -9,6 +9,7 @@ import io.github.saltboard.core.ui.theme.cjkTextLocale
 import io.github.saltboard.core.ui.theme.typographyFor
 import io.github.saltboard.core.ui.theme.usesSystemFont
 import java.time.LocalDate
+import java.time.LocalTime
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -113,6 +114,36 @@ class CjkFormatTest {
         )
         assertEquals("1 – 7 Dec", PeriodTitles.week(d1, d7, d7, Locale.UK))
     }
+
+    // ------------------------------------------------------------ 12-hour clock
+
+    @Test
+    fun theDayPeriodStandsBeforeTheHour() {
+        val initial = Locale.getDefault()
+        try {
+            Locale.setDefault(l("ja-JP"))
+            assertEquals("午後1:05", twelveHour(13, 5))
+            // Japanese counts the hours of a half day from 0.
+            assertEquals("午後0:05", twelveHour(12, 5))
+            assertEquals("午前0:30", twelveHour(0, 30))
+            assertEquals("午後1", Format.axisHour(13, is24Hour = false))
+            val window = Format.timeWindow(
+                LocalTime.of(1, 0),
+                LocalTime.of(1, 20),
+                is24Hour = false,
+            )
+            assertEquals("午前1:00–1:20", window)
+            assertEquals("13:05", Format.timeOfDay(LocalTime.of(13, 5), is24Hour = true))
+            Locale.setDefault(l("zh-CN"))
+            assertEquals("下午1:05", twelveHour(13, 5))
+            assertEquals("下午12:05", twelveHour(12, 5))
+        } finally {
+            Locale.setDefault(initial)
+        }
+    }
+
+    private fun twelveHour(hour: Int, minute: Int): String =
+        Format.timeOfDay(LocalTime.of(hour, minute), is24Hour = false)
 
     // ------------------------------------------------------------ type scale
 

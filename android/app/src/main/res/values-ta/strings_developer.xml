@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Tamil (ta). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="dev_options_title">டெவெலப்பர் விருப்பங்கள்</string>
+    <string name="dev_options_hint">சிக்கல்களைக் கண்டறிய நெட்வொர்க் பதிவு</string>
+    <string name="dev_options_turned_on">டெவெலப்பர் விருப்பங்கள் இயக்கப்பட்டன</string>
+    <string name="dev_options_already_on">டெவெலப்பர் விருப்பங்கள் ஏற்கெனவே இயக்கத்தில் உள்ளன</string>
+    <string name="dev_options_switch">டெவெலப்பர் விருப்பங்களைப் பயன்படுத்து</string>
+    <string name="dev_options_switch_hint">இவற்றை ஆஃப் செய்தால் மீண்டும் மறைக்கப்படும், நெட்வொர்க் பதிவும் அழிக்கப்படும்.</string>
+    <string name="dev_log_title">நெட்வொர்க் பதிவு</string>
+    <string name="dev_log_open_hint">Garmin-இடம் அனுப்பிய கோரிக்கைகள், புதியவை முதலில்</string>
+    <string name="dev_log_extended">விரிவான பதிவுகள்</string>
+    <string name="dev_log_extended_hint">ஒவ்வொரு கோரிக்கையின் முழு முகவரியும் Garmin அளித்த முழுப் பதிலும் வைக்கப்படும். உங்கள் விசையும் டோக்கனும் எப்போதும் மறைக்கப்படும்.</string>
+    <string name="dev_log_extended_warning">விரிவான பதிவுகளில் உங்கள் தனிப்பட்ட ஆரோக்கியத் தரவு உள்ளது. அவை நீங்களே சிக்கல்களைக் கண்டறிவதற்கானவை: நீங்கள் நகலெடுப்பதைப் பகிரும் முன் சரிபார்க்கவும்.</string>
+    <string name="dev_log_privacy_note">பதிவு இந்த மொபைலின் நினைவகத்தில் மட்டுமே வைக்கப்படும். நீங்கள் அதை அழிக்கும் வரை, விரிவான பதிவுகளை அல்லது டெவெலப்பர் விருப்பங்களை ஆஃப் செய்யும் வரை, கணக்கிலிருந்து வெளியேறும் வரை, அல்லது Android ஆப்ஸை மூடும் வரை அது இருக்கும். நகலெடுத்தால் அது Android கிளிப்போர்டுக்குச் செல்லும்; அங்கு உங்கள் கீபோர்டோ கிளிப்போர்டு ஒத்திசைவு அம்சமோ அதை வைத்திருக்கலாம் அல்லது ஒத்திசைக்கலாம். நீங்கள் கணக்கிலிருந்து வெளியேறும்போதோ, விரிவான பதிவுகளை அல்லது டெவெலப்பர் விருப்பங்களை ஆஃப் செய்யும்போதோ Saltboard தன் நகலை அழித்துவிடும்.</string>
+    <string name="dev_log_copy_all">அனைத்தையும் நகலெடு</string>
+    <string name="dev_log_clear">அழி</string>
+    <string name="dev_log_empty">இன்னும் எதுவும் பதிவாகவில்லை. ஆப்ஸைப் பயன்படுத்திவிட்டு மீண்டும் இங்கே வரவும்.</string>
+    <string name="dev_log_copied">நகலெடுக்கப்பட்டது</string>
+    <string name="dev_log_cleared">பதிவு அழிக்கப்பட்டது</string>
+    <string name="dev_log_status_success">வெற்றி</string>
+    <string name="dev_log_status_warning">எச்சரிக்கை</string>
+    <string name="dev_log_status_error">பிழை</string>
+    <string name="dev_log_status_cache">கேச்</string>
+    <string name="dev_log_no_answer">பதில் இல்லை</string>
+    <string name="dev_log_cache_fresh">புதிய கேச் தரவு பயன்படுத்தப்பட்டது</string>
+    <string name="dev_log_cache_shared">அதே கோரிக்கையின் பதில் மீண்டும் பயன்படுத்தப்பட்டது</string>
+    <string name="dev_log_cache_stale">Garmin-ஐத் தொடர்புகொள்ள முடியவில்லை: பழைய கேச் தரவு பயன்படுத்தப்பட்டது</string>
+    <string name="dev_log_load_failed">ஏற்ற முடியவில்லை</string>
+    <string name="dev_log_entry_title">பதிவு உள்ளீடு</string>
+    <string name="dev_log_copy">நகலெடு</string>
+    <string name="dev_log_response">பதில்</string>
+    <string name="dev_log_body_truncated">சுருக்கப்பட்டது: தொடக்கம் மட்டும் வைக்கப்பட்டுள்ளது.</string>
+    <string name="dev_log_body_hidden">வைக்கப்படவில்லை: இதில் டோக்கன் உள்ளது.</string>
+    <string name="dev_log_body_binary">உரை அல்ல, எனவே வைக்கப்படவில்லை.</string>
+    <string name="dev_log_body_empty">பதில் காலியாக உள்ளது.</string>
+    <string name="dev_log_body_basic">அடிப்படைப் பதிவுகள் பதிலை வைப்பதில்லை. அதைப் பார்க்க விரிவான பதிவுகளை இயக்கவும்.</string>
+</resources>

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,6 +46,7 @@ import io.github.saltboard.core.ui.session.metricUnit
 import io.github.saltboard.core.ui.session.sessionTitle
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.unitGap
+import io.github.saltboard.core.ui.unitStandsFirst
 
 /** The sizes (px) of the text panel: the post, the story, and the story with room to spare. */
 internal enum class SharePanelSize(val heroPx: Int, val gapPx: Int, val verticalPaddingPx: Int) {
@@ -76,7 +78,10 @@ internal fun TextPanel(
     ) {
         Overline(model)
         c.hero?.let { hero ->
+            val unit = metricUnit(hero)
+            val unitStyle = TextStyle(fontSize = 48.sp, color = p.ink)
             Row(verticalAlignment = Alignment.Bottom) {
+                if (unitStandsFirst(unit)) PanelUnit("$unit ", unitStyle)
                 Text(
                     hero.number,
                     style = TextStyle(
@@ -88,12 +93,7 @@ internal fun TextPanel(
                     modifier = Modifier.alignByBaseline(),
                     maxLines = 1,
                 )
-                Text(
-                    metricUnit(hero).let { unitGap(it) + it },
-                    style = TextStyle(fontSize = 48.sp, color = p.ink),
-                    modifier = Modifier.alignByBaseline(),
-                    maxLines = 1,
-                )
+                if (!unitStandsFirst(unit)) PanelUnit(unitGap(unit) + unit, unitStyle)
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
@@ -131,7 +131,10 @@ internal fun TextPanel(
                             minFontSize = 18.sp,
                         )
                     }
+                    val unit = metricUnit(metric)
+                    val unitStyle = TextStyle(fontSize = 26.sp, color = p.inkSecondary)
                     Row(verticalAlignment = Alignment.Bottom) {
+                        if (unitStandsFirst(unit)) PanelUnit("$unit ", unitStyle)
                         Text(
                             metric.number,
                             style = TextStyle(
@@ -143,14 +146,8 @@ internal fun TextPanel(
                             modifier = Modifier.alignByBaseline(),
                             maxLines = 1,
                         )
-                        val unit = metricUnit(metric)
-                        if (unit.isNotEmpty()) {
-                            Text(
-                                unitGap(unit) + unit,
-                                style = TextStyle(fontSize = 26.sp, color = p.inkSecondary),
-                                modifier = Modifier.alignByBaseline(),
-                                maxLines = 1,
-                            )
+                        if (unit.isNotEmpty() && !unitStandsFirst(unit)) {
+                            PanelUnit(unitGap(unit) + unit, unitStyle)
                         }
                     }
                 }
@@ -181,6 +178,11 @@ internal fun TextPanel(
         }
     }
 }
+
+/** The unit beside a number of the panel, on its baseline. */
+@Composable
+private fun RowScope.PanelUnit(text: String, style: TextStyle) =
+    Text(text, style = style, modifier = Modifier.alignByBaseline(), maxLines = 1)
 
 /**
  * "RUNNING · SUN 22 NOV" (+ " · DUBAI" with "Show place name"); never the start time. Joined

@@ -116,6 +116,6 @@ class UnbrokenRenderTest(private val language: String) {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
         fun languages(): List<Array<Any>> =
-            listOf("ja", "ko", "zh-Hans", "zh-Hant", "ar", "pl").map { arrayOf(it) }
+            listOf("ja", "ko", "zh-Hans", "zh-Hant", "ar", "pl", "si").map { arrayOf(it) }
     }
 }

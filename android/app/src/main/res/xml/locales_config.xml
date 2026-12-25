@@ -24,4 +24,6 @@
     <locale android:name="it" />
     <locale android:name="nl" />
     <locale android:name="ko" />
+    <locale android:name="si" />
+    <locale android:name="ta" />
 </locale-config>

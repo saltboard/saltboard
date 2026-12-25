@@ -22,7 +22,7 @@ import java.util.Locale
 
 /**
  * Each shipped language's own name ("Polski", "日本語") and its place in the language picker
- * (docs/ux-i18n.md 1.1): Latin, Cyrillic, Arabic, then CJK scripts. Every tag of
+ * (docs/ux-i18n.md 1.1): Latin, Cyrillic, Arabic, Sinhala, Tamil, then CJK scripts. Every tag of
  * [AppLocale.SHIPPED] appears once (`LanguageNamesTest`), so a new language needs its name here.
  * The names are `translatable="false"` resources rather than `Locale.getDisplayName`, whose
  * spelling and capitalisation differ between Android versions.
@@ -42,6 +42,8 @@ internal object LanguageNames {
         "pt-PT" to R.string.language_name_pt_pt,
         "ru" to R.string.language_name_ru,
         "ar" to R.string.language_name_ar,
+        "si" to R.string.language_name_si,
+        "ta" to R.string.language_name_ta,
         "ja" to R.string.language_name_ja,
         "ko" to R.string.language_name_ko,
         "zh-Hans" to R.string.language_name_zh_hans,

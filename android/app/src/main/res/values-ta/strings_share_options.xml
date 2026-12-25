@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Tamil (ta). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="share_show_brand">Saltboard-ஐக் காட்டு</string>
+    <string name="share_show_brand_hint">படத்தில் ஆப்ஸின் ஐகானும் பெயரும். Garmin தரவு மூலக் குறிப்பு எப்போதும் இருக்கும்.</string>
+    <string name="share_preview_expand">முழு மாதிரிக்காட்சியைக் காட்டு</string>
+    <string name="share_show_name">பயிற்சியின் பெயரைக் காட்டு</string>
+    <string name="share_show_name_hint">விளையாட்டின் பெயருக்குப் பதிலாக “%1$s”, படத்துடன் அனுப்பும் உரையிலும்</string>
+</resources>

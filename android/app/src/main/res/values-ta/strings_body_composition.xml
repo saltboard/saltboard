@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Tamil (ta). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="composition_body_fat">உடல் கொழுப்பு</string>
+    <string name="composition_muscle">தசை</string>
+    <string name="composition_muscle_value">தசை %1$s</string>
+    <string name="composition_last_weigh_in">கடைசி எடை அளவீடு %1$s</string>
+    <string name="composition_percent_value">%1$s%%</string>
+    <string name="composition_legend_no_trend">%1$s நாள் சராசரிக் கோட்டுக்கு %1$s நாட்களுக்குள் %2$s எடை அளவீடுகள் தேவை.</string>
+    <string name="composition_empty_hint">உடல் கொழுப்பு, தசை, உடல் நீர் ஆகியவை Garmin Index எடைக் கருவியிலிருந்து வருகின்றன. கைமுறையாக உள்ளிட்டவற்றில் எடை மட்டுமே இருக்கும்.</string>
+    <string name="composition_change_title">உடல் அமைப்பில் மாற்றம்</string>
+    <string name="composition_fat_mass">கொழுப்பு எடை</string>
+    <string name="change_lower">%1$s குறைவு</string>
+    <string name="change_higher">%1$s அதிகம்</string>
+    <string name="composition_change_lower">%1$s குறைவு</string>
+    <string name="composition_change_higher">%1$s அதிகம்</string>
+    <string name="composition_change_same">கிட்டத்தட்ட அதே அளவு</string>
+    <string name="composition_change_needs">குறைந்தது %2$s வார இடைவெளியில், உடல் கொழுப்புடன் கூடிய %1$s எடை அளவீடுகள் தேவை.</string>
+    <string name="composition_change_caption">%1$s · உடல் கொழுப்புடன் கூடிய முதல் %2$s, கடைசி %2$s எடை அளவீடுகளின் சராசரிகள்</string>
+    <string name="composition_recomposition">எடை கிட்டத்தட்ட அதே அளவு; கொழுப்பு எடை குறைந்து, தசை கூடியுள்ளது.</string>
+    <string name="composition_about">உடல் கொழுப்பு, தசை, உடல் நீர் ஆகியவை உங்கள் எடைக் கருவியின் உயிர்மின் தடை அளவீட்டிலிருந்து வரும் மதிப்பீடுகள். ஒரு தனி அளவீடு சில சதவீதம் மாறுபடலாம்; உடலின் நீர்ச்சத்து, உணவு, உடற்பயிற்சி ஆகியவற்றுக்கு ஏற்ப மாறும். ஒரே நிலைமைகளில் (எடுத்துக்காட்டாக, காலையில் சாப்பிடும் முன்) எடை பார்த்து, பல வாரங்களில் தெரியும் போக்கு இன்னும் நம்பகமானது.</string>
+    <plurals name="weight_none_years">
+        <item quantity="one">கடந்த ஆண்டில் எடை அளவீடுகள் இல்லை</item>
+        <item quantity="other">கடந்த %1$d ஆண்டுகளில் எடை அளவீடுகள் இல்லை</item>
+    </plurals>
+    <string name="weight_load_failed">எடை அளவீடுகளை ஏற்ற முடியவில்லை</string>
+    <string name="weight_add_hint_button">Garmin Connect-இல் எடை அளவீட்டைச் சேர்</string>
+    <string name="weight_add_hint_text">Garmin Connect-இல்: Health stats › Weight.</string>
+    <string name="composition_body_water">உடல் நீர்</string>
+    <string name="composition_body_water_value">உடல் நீர் %1$s%%</string>
+    <string name="composition_legend_weigh_ins">எடை அளவீடுகள்</string>
+    <string name="composition_legend_average">%1$s நாள் சராசரி</string>
+</resources>

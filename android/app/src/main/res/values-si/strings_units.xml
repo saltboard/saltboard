@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Sinhala (si). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="units_title">ඒකක</string>
+    <string name="units_metric">මෙට්‍රික්</string>
+    <string name="units_imperial">ඉම්පීරියල්</string>
+    <string name="units_metric_hint">km, kg, ml, °C</string>
+    <string name="units_imperial_hint">mi, lb, fl oz, °F</string>
+    <string name="settings_units_item">මිනුම් පද්ධතිය</string>
+    <string name="settings_units_hint">දුර, පේස්, වේගය, බර, පරිමාව, උෂ්ණත්වය සහ උන්නතාංශය</string>
+    <string name="login_units_label">ඒකක</string>
+    <string name="clock_format_system">පද්ධතිය</string>
+    <string name="clock_format_12h">පැය %1$s</string>
+    <string name="clock_format_24h">පැය %1$s</string>
+    <string name="settings_clock_format_item">වේලා ආකෘතිය</string>
+    <string name="settings_clock_format_hint">නින්දට යන, අවදි වන සහ ආරම්භක වේලාවන්. පද්ධතිය යන්න දුරකථනයේ සැකසීම අනුගමනය කරයි.</string>
+    <string name="login_clock_format_label">වේලාව</string>
+    <string name="clock_format_option_a11y">%1$s, උදාහරණයක් ලෙස %2$s</string>
+    <string name="unit_symbol_km">km</string>
+    <string name="unit_symbol_mi">mi</string>
+    <string name="unit_symbol_m">m</string>
+    <string name="unit_symbol_ft">ft</string>
+    <string name="unit_symbol_yd">yd</string>
+    <string name="unit_symbol_kmh">km/h</string>
+    <string name="unit_symbol_mph">mph</string>
+    <string name="unit_symbol_per_km">/km</string>
+    <string name="unit_symbol_per_mi">/mi</string>
+    <string name="unit_symbol_per_meters">/%1$s m</string>
+    <string name="unit_symbol_per_yards">/%1$s yd</string>
+    <string name="unit_symbol_kg">kg</string>
+    <string name="unit_symbol_lb">lb</string>
+    <string name="unit_symbol_ml">ml</string>
+    <string name="unit_symbol_floz">fl oz</string>
+    <string name="unit_symbol_celsius">°C</string>
+    <string name="unit_symbol_fahrenheit">°F</string>
+    <string name="format_thousands">%1$sk</string>
+    <string name="unit_spoken_km_fraction">කිලෝමීටර %1$s</string>
+    <string name="unit_spoken_mi_fraction">සැතපුම් %1$s</string>
+    <string name="unit_spoken_m_fraction">මීටර %1$s</string>
+    <string name="unit_spoken_ft_fraction">අඩි %1$s</string>
+    <string name="unit_spoken_yd_fraction">යාර %1$s</string>
+    <string name="unit_spoken_kmh_fraction">පැයට කිලෝමීටර %1$s</string>
+    <string name="unit_spoken_mph_fraction">පැයට සැතපුම් %1$s</string>
+    <string name="unit_spoken_kg_fraction">කිලෝග්‍රෑම් %1$s</string>
+    <string name="unit_spoken_lb_fraction">රාත්තල් %1$s</string>
+    <string name="unit_spoken_ml_fraction">මිලිලීටර %1$s</string>
+    <string name="unit_spoken_floz_fraction">ද්‍රව අවුන්ස %1$s</string>
+    <string name="unit_spoken_celsius_fraction">සෙල්සියස් අංශක %1$s</string>
+    <string name="unit_spoken_fahrenheit_fraction">ෆැරන්හයිට් අංශක %1$s</string>
+    <plurals name="unit_spoken_km">
+        <item quantity="one">කිලෝමීටර %1$s</item>
+        <item quantity="other">කිලෝමීටර %1$s</item>
+    </plurals>
+    <plurals name="unit_spoken_mi">
+        <item quantity="one">සැතපුම් %1$s</item>
+        <item quantity="other">සැතපුම් %1$s</item>
+    </plurals>
+    <plurals name="unit_spoken_m">
+        <item quantity="one">මීටර %1$s</item>
+        <item quantity="other">මීටර %1$s</item>
+    </plurals>
+    <plurals name="unit_spoken_ft">
+        <item quantity="one">අඩි %1$s</item>
+        <item quantity="other">අඩි %1$s</item>
+    </plurals>
+    <plurals name="unit_spoken_yd">
+        <item quantity="one">යාර %1$s</item>
+        <item quantity="other">යාර %1$s</item>
+    </plurals>
+    <plurals name="unit_spoken_kmh">
+        <item quantity="one">පැයට කිලෝමීටර %1$s</item>
+        <item quantity="other">පැයට කිලෝමීටර %1$s</item>
+    </plurals>
+    <plurals name="unit_spoken_mph">
+        <item quantity="one">පැයට සැතපුම් %1$s</item>
+        <item quantity="other">පැයට සැතපුම් %1$s</item>
+    </plurals>
+    <string name="unit_spoken_per_km">කිලෝමීටරයට %1$s</string>
+    <string name="unit_spoken_per_mi">සැතපුමට %1$s</string>
+    <string name="unit_spoken_per_meters">මීටර %2$sකට %1$s</string>
+    <string name="unit_spoken_per_yards">යාර %2$sකට %1$s</string>
+    <plurals name="unit_spoken_kg">
+        <item quantity="one">කිලෝග්‍රෑම් %1$s</item>
+        <item quantity="other">කිලෝග්‍රෑම් %1$s</item>
+    </plurals>
+    <plurals name="unit_spoken_lb">
+        <item quantity="one">රාත්තල් %1$s</item>
+        <item quantity="other">රාත්තල් %1$s</item>
+    </plurals>
+    <plurals name="unit_spoken_ml">
+        <item quantity="one">මිලිලීටර %1$s</item>
+        <item quantity="other">මිලිලීටර %1$s</item>
+    </plurals>
+    <plurals name="unit_spoken_floz">
+        <item quantity="one">ද්‍රව අවුන්ස %1$s</item>
+        <item quantity="other">ද්‍රව අවුන්ස %1$s</item>
+    </plurals>
+    <plurals name="unit_spoken_celsius">
+        <item quantity="one">සෙල්සියස් අංශක %1$s</item>
+        <item quantity="other">සෙල්සියස් අංශක %1$s</item>
+    </plurals>
+    <plurals name="unit_spoken_fahrenheit">
+        <item quantity="one">ෆැරන්හයිට් අංශක %1$s</item>
+        <item quantity="other">ෆැරන්හයිට් අංශක %1$s</item>
+    </plurals>
+    <string name="act_splits_per_mi">සැතපුමකට</string>
+    <string name="act_col_mi">mi</string>
+    <string name="act_col_pace_mi">පේස් /mi</string>
+    <string name="act_col_mph">mph</string>
+    <plurals name="unit_spoken_bpm">
+        <item quantity="one">මිනිත්තුවට ස්පන්දන %1$s</item>
+        <item quantity="other">මිනිත්තුවට ස්පන්දන %1$s</item>
+    </plurals>
+    <plurals name="unit_spoken_watts">
+        <item quantity="one">වොට් %1$s</item>
+        <item quantity="other">වොට් %1$s</item>
+    </plurals>
+    <plurals name="unit_spoken_steps_per_minute">
+        <item quantity="one">මිනිත්තුවට පියවර %1$s</item>
+        <item quantity="other">මිනිත්තුවට පියවර %1$s</item>
+    </plurals>
+    <plurals name="unit_spoken_rpm">
+        <item quantity="one">මිනිත්තුවට වට %1$s</item>
+        <item quantity="other">මිනිත්තුවට වට %1$s</item>
+    </plurals>
+    <plurals name="unit_spoken_strokes_per_minute">
+        <item quantity="one">මිනිත්තුවට පහරවල් %1$s</item>
+        <item quantity="other">මිනිත්තුවට පහරවල් %1$s</item>
+    </plurals>
+    <plurals name="unit_spoken_hours">
+        <item quantity="one">පැය %d</item>
+        <item quantity="other">පැය %d</item>
+    </plurals>
+    <plurals name="unit_spoken_minutes">
+        <item quantity="one">මිනිත්තු %d</item>
+        <item quantity="other">මිනිත්තු %d</item>
+    </plurals>
+    <plurals name="unit_spoken_seconds">
+        <item quantity="one">තත්පර %d</item>
+        <item quantity="other">තත්පර %d</item>
+    </plurals>
+    <string name="unit_spoken_duration_join">%1$s %2$s</string>
+    <string name="unit_spoken_no_time">මිනිත්තු බිංදුව</string>
+    <string name="unit_spoken_under_a_minute">මිනිත්තුවකට අඩු</string>
+    <plurals name="unit_spoken_ms">
+        <item quantity="one">මිලිතත්පර %1$s</item>
+        <item quantity="other">මිලිතත්පර %1$s</item>
+    </plurals>
+    <plurals name="unit_spoken_percent">
+        <item quantity="one">සියයට %1$s</item>
+        <item quantity="other">සියයට %1$s</item>
+    </plurals>
+    <plurals name="unit_spoken_kcal">
+        <item quantity="one">කිලෝකැලරි %1$s</item>
+        <item quantity="other">කිලෝකැලරි %1$s</item>
+    </plurals>
+    <plurals name="unit_spoken_vo2max">
+        <item quantity="one">කිලෝග්‍රෑමයට මිනිත්තුවට මිලිලීටර %1$s</item>
+        <item quantity="other">කිලෝග්‍රෑමයට මිනිත්තුවට මිලිලීටර %1$s</item>
+    </plurals>
+    <string name="unit_spoken_vo2max_fraction">කිලෝග්‍රෑමයට මිනිත්තුවට මිලිලීටර %1$s</string>
+    <plurals name="unit_spoken_years">
+        <item quantity="one">වසර %1$s</item>
+        <item quantity="other">වසර %1$s</item>
+    </plurals>
+</resources>

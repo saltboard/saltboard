@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Sinhala (si). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="dev_options_title">සංවර්ධක විකල්ප</string>
+    <string name="dev_options_hint">දෝෂ සෙවීම සඳහා ජාල ලොගය</string>
+    <string name="dev_options_turned_on">සංවර්ධක විකල්ප ක්‍රියාත්මකයි</string>
+    <string name="dev_options_already_on">සංවර්ධක විකල්ප දැනටමත් ක්‍රියාත්මකයි</string>
+    <string name="dev_options_switch">සංවර්ධක විකල්ප භාවිත කරන්න</string>
+    <string name="dev_options_switch_hint">අක්‍රිය කළ විට ඒවා නැවත සැඟවී ජාල ලොගය හිස් වේ.</string>
+    <string name="dev_log_title">ජාල ලොගය</string>
+    <string name="dev_log_open_hint">Garmin වෙත යැවූ ඉල්ලීම්, අලුත්ම ඒවා මුලින්</string>
+    <string name="dev_log_extended">විස්තීර්ණ ලොග</string>
+    <string name="dev_log_extended_hint">එක් එක් ඉල්ලීමේ සම්පූර්ණ ලිපිනය සහ Garmin හි මුළු පිළිතුරද තබා ගනී. ඔබේ යතුර සහ ටෝකනය සැමවිටම සඟවා ඇත.</string>
+    <string name="dev_log_extended_warning">විස්තීර්ණ ලොගවල ඔබේ පෞද්ගලික සෞඛ්‍ය දත්ත අඩංගුයි. ඒවා ඔබේම දෝෂ සෙවීම සඳහා පමණි: බෙදාගැනීමට පෙර ඔබ පිටපත් කරන දේ පරීක්ෂා කරන්න.</string>
+    <string name="dev_log_privacy_note">ලොගය තබා ගන්නේ මෙම දුරකථනයේ මතකයේ පමණි. ඔබ එය හිස් කරන තෙක්, විස්තීර්ණ ලොග හෝ සංවර්ධක විකල්ප අක්‍රිය කරන තෙක්, ගිණුමෙන් ඉවත් වන තෙක් හෝ Android යෙදුම වසන තෙක් එය පවතී. පිටපත් කළ විට එය Android පසුරු පුවරුවට යයි. ඔබේ යතුරුපුවරුව හෝ පසුරු පුවරු සමමුහුර්ත විශේෂාංගයක් එය එහි තබා ගැනීමට හෝ සමමුහුර්ත කිරීමට ඉඩ ඇත. ඔබ ගිණුමෙන් ඉවත් වන විට හෝ විස්තීර්ණ ලොග හෝ සංවර්ධක විකල්ප අක්‍රිය කරන විට Saltboard තම පිටපත මකා දමයි.</string>
+    <string name="dev_log_copy_all">සියල්ල පිටපත් කරන්න</string>
+    <string name="dev_log_clear">හිස් කරන්න</string>
+    <string name="dev_log_empty">තවම කිසිවක් සටහන් වී නැත. යෙදුම භාවිත කර නැවත මෙහි එන්න.</string>
+    <string name="dev_log_copied">පිටපත් කළා</string>
+    <string name="dev_log_cleared">ලොගය හිස් කළා</string>
+    <string name="dev_log_status_success">සාර්ථකයි</string>
+    <string name="dev_log_status_warning">අවවාදය</string>
+    <string name="dev_log_status_error">දෝෂය</string>
+    <string name="dev_log_status_cache">කෑෂ්</string>
+    <string name="dev_log_no_answer">පිළිතුරක් නැත</string>
+    <string name="dev_log_cache_fresh">අලුත් කෑෂ් දත්ත භාවිත කළා</string>
+    <string name="dev_log_cache_shared">එම ඉල්ලීමේම පිළිතුර නැවත භාවිත කළා</string>
+    <string name="dev_log_cache_stale">Garmin වෙත ළඟා විය නොහැක: පැරණි කෑෂ් දත්ත භාවිත කළා</string>
+    <string name="dev_log_load_failed">පූරණය අසාර්ථකයි</string>
+    <string name="dev_log_entry_title">ලොග සටහන</string>
+    <string name="dev_log_copy">පිටපත් කරන්න</string>
+    <string name="dev_log_response">පිළිතුර</string>
+    <string name="dev_log_body_truncated">කෙටි කර ඇත: මුල් කොටස පමණක් තබා ගෙන ඇත.</string>
+    <string name="dev_log_body_hidden">තබා ගෙන නැත: එහි ටෝකනය ඇත.</string>
+    <string name="dev_log_body_binary">පෙළ නොවන බැවින් තබා ගෙන නැත.</string>
+    <string name="dev_log_body_empty">හිස් පිළිතුරකි.</string>
+    <string name="dev_log_body_basic">මූලික ලොගවල පිළිතුර තබා නොගනී. එය බැලීමට විස්තීර්ණ ලොග ක්‍රියාත්මක කරන්න.</string>
+</resources>

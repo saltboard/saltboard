@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Tamil (ta). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="act_chart_pace">பேஸ்</string>
+    <string name="act_chart_elevation">உயரம்</string>
+    <string name="act_chart_cadence">கேடன்ஸ்</string>
+    <string name="unit_spm">spm</string>
+    <string name="unit_rpm">rpm</string>
+    <string name="act_chart_summary">சராசரி %1$s · குறைந்தது %2$s · அதிகபட்சம் %3$s</string>
+    <string name="act_chart_summary_pace">சராசரி %1$s · மிக வேகம் %2$s · மிக மெதுவு %3$s</string>
+    <string name="act_chart_description">%1$s %2$s. சராசரி %3$s, குறைந்தது %4$s, அதிகபட்சம் %5$s.</string>
+    <string name="act_chart_description_pace">%1$s %2$s. சராசரி %3$s, மிக வேகம் %4$s, மிக மெதுவு %5$s.</string>
+    <string name="act_chart_over_distance">தூரத்தின்படி</string>
+    <string name="act_chart_over_time">நேரத்தின்படி</string>
+    <string name="act_chart_laps_legend">நிழலிட்ட பட்டைகள்: ஒன்று விட்டு ஒரு சுற்று</string>
+    <string name="act_chart_laps_description">நிழலிட்ட பட்டைகள் ஒன்று விட்டு ஒரு சுற்றைக் காட்டுகின்றன.</string>
+    <string name="act_chart_time_axis">நிமி</string>
+    <string name="act_chart_expand">சார்ட்டைக் காட்டு</string>
+    <string name="act_chart_collapse">சார்ட்டை மறை</string>
+    <string name="act_chart_expanded">விரிக்கப்பட்டுள்ளது</string>
+    <string name="act_chart_collapsed">சுருக்கப்பட்டுள்ளது</string>
+    <string name="act_chart_elevation_hidden">உயர சார்ட் இல்லை: வாட்ச் தவறான உயர அளவுகளைப் பதிவுசெய்துள்ளது.</string>
+    <string name="act_zones_title">இதயத் துடிப்பு மண்டலங்களில் நேரம்</string>
+    <string name="act_zones_source_watch">உங்கள் வாட்ச்சின் மண்டலங்கள்</string>
+    <string name="act_zones_source_default">அதிகபட்ச இதயத் துடிப்பு %1$s bpm அடிப்படையிலான Garmin இயல்புநிலை மண்டலங்கள்</string>
+    <string name="act_zones_counted">இதயத் துடிப்புப் பதிவுகளிலிருந்து கணக்கிடப்பட்டது</string>
+    <string name="act_zones_below">மண்டலம் %2$s-க்குக் கீழே: %1$s</string>
+    <string name="act_zone_short">Z%1$d</string>
+    <string name="act_zone_name">மண்டலம் %1$d</string>
+    <string name="act_zone_range">%1$d–%2$d bpm</string>
+    <string name="act_zone_range_open">%1$d+ bpm</string>
+    <string name="act_zone_percent">%1$d %%</string>
+    <string name="act_zone_row_spoken">மண்டலம் %1$d, %2$s, %3$s, %4$d சதவீதம்</string>
+    <string name="act_zone_range_spoken">நிமிடத்துக்கு %1$d முதல் %2$d துடிப்புகள் வரை</string>
+    <string name="act_zone_range_open_spoken">%1$s மற்றும் அதற்கு மேல்</string>
+    <string name="act_zones_chart_description">ஒவ்வொரு இதயத் துடிப்பு மண்டலத்திலும் நிமிடங்கள். அதிக நேரம் மண்டலம் %1$d, %2$s.</string>
+    <string name="act_zone_tooltip">மண்டலம் %1$d · %2$s · %3$d %%</string>
+</resources>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Tamil (ta). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="source_garmin">தரவு: Garmin</string>
+    <string name="source_garmin_device">தரவு: Garmin %1$s</string>
+    <string name="source_garmin_connect">தரவு: Garmin Connect வழியாக</string>
+    <string name="login_unofficial">Garmin Connect ஆப்ஸுக்கான அதிகாரப்பூர்வமற்ற துணை ஆப்ஸ்; உங்கள் வாட்ச்சை ஒத்திசைப்பது இன்னும் Garmin Connect தான். Garmin-உடன் தொடர்புடையதல்ல, Garmin-ஆல் அங்கீகரிக்கப்பட்டதும் அல்ல.</string>
+    <string name="login_ai_note">AI-உடன் உருவாக்கப்பட்டது. AI தவறு செய்யலாம்.</string>
+    <string name="settings_section_legal">தரவும் தனியுரிமையும்</string>
+    <string name="settings_unofficial_title">அதிகாரப்பூர்வமற்ற ஆப்ஸ்</string>
+    <string name="settings_unofficial_text">Saltboard என்பது Garmin Connect-க்கான சுதந்திரமான, அதிகாரப்பூர்வமற்ற துணை ஆப்ஸ். இது Garmin-உடன் தொடர்புடையதல்ல; Garmin-ஆல் அங்கீகரிக்கப்பட்டதோ ஆதரவளிக்கப்பட்டதோ அல்ல.</string>
+    <string name="settings_source_title">உங்கள் தரவு எங்கிருந்து வருகிறது</string>
+    <string name="settings_source_text">உங்கள் சொந்த விசையுடன், Garmin-இன் அதிகாரப்பூர்வ Personal API-இலிருந்து. Saltboard உங்கள் தரவைக் காட்ட மட்டுமே செய்கிறது: வாட்ச்சை ஒத்திசைக்கவும், சாதனங்கள், அமைப்புகள், இலக்குகளை நிர்வகிக்கவும் Garmin Connect ஆப்ஸைத் தொடர்ந்து பயன்படுத்தவும்.</string>
+    <string name="settings_privacy_title">தனியுரிமை</string>
+    <string name="settings_privacy_text">உங்கள் விசையும் தரவும் இந்த மொபைலிலேயே இருக்கும். Saltboard சர்வர் இல்லை, பயன்பாட்டுப் பகுப்பாய்வு இல்லை, விளம்பரங்கள் இல்லை. உங்கள் தரவு ஒருபோதும் பகிரப்படாது, விற்கப்படாது, AI மாடல்களுக்குப் பயிற்சியளிக்கப் பயன்படுத்தப்படாது. வரைபடங்கள் OpenFreeMap-இலிருந்து ஏற்றப்படுகின்றன; நீங்கள் பார்க்கும் வரைபடப் பகுதிகளையும் உங்கள் IP முகவரியையும் அது பார்க்கும். புதுப்பிப்பு கட்டாயமா என்று ஆப்ஸ் ஒரு நாளைக்கு ஒருமுறை GitHub-இடம் கேட்கும்; உங்கள் IP முகவரி, நேரம், ஆப்ஸ் பதிப்பு ஆகியவற்றை GitHub பார்க்கும். உங்கள் Garmin சுயவிவரப் படத்தை இயக்கினால், இதற்கு Garmin குறிப்பிடும் சர்வரிலிருந்து (தற்போது Amazon உடையது) அது ஏற்றப்படும்; அந்தச் சர்வர் உங்கள் IP முகவரியையும் படத்தின் முகவரியையும் பார்க்கும். பயிற்சி நடந்த இடத்துக்குப் பொருந்தும் காட்சி ஓவியம் இந்த மொபைலிலேயே தீர்மானிக்கப்படுகிறது; பயிற்சியின் இருப்பிடம் ஒருபோதும் எங்கும் அனுப்பப்படாது.</string>
+    <string name="settings_privacy_policy">முழுத் தனியுரிமைக் கொள்கை</string>
+    <string name="settings_privacy_policy_hint">விவரங்களும் கடைசியாக மாற்றிய தேதியும். GitHub திறக்கும்.</string>
+    <string name="settings_trademarks_title">வர்த்தக முத்திரைகள்</string>
+    <string name="settings_trademarks_text">Garmin, Garmin Connect, Body Battery மற்றும் பிற Garmin குறிகள் Garmin Ltd. அல்லது அதன் துணை நிறுவனங்களின் வர்த்தக முத்திரைகள். உங்கள் தரவு எங்கிருந்து வருகிறது என்பதைக் குறிப்பிட மட்டுமே Saltboard அவற்றைப் பயன்படுத்துகிறது.</string>
+    <string name="settings_open_connect">Garmin Connect-ஐத் திற</string>
+    <string name="settings_licenses">ஓப்பன் சோர்ஸ் உரிமங்கள்</string>
+    <string name="settings_licenses_hint">Saltboard பயன்படுத்தும் லைப்ரரிகள், எழுத்துருக்கள், வரைபடத் தரவு, தரவு அட்டவணைகள்</string>
+    <string name="act_open_in_connect">Garmin Connect-இல் திற</string>
+    <string name="licenses_title">ஓப்பன் சோர்ஸ் உரிமங்கள்</string>
+    <string name="licenses_intro">இந்த மூன்றாம் தரப்புக் கூறுகளைக் கொண்டு Saltboard உருவாக்கப்பட்டுள்ளது. உரிமத்தைப் படிக்க ஒன்றைத் தட்டவும்.</string>
+    <string name="licenses_map_data">வரைபடத் தரவும் வரைபட ஸ்டைலும்</string>
+    <string name="licenses_data_tables">ஆப்ஸில் உள்ள தரவு</string>
+    <string name="licenses_libraries">லைப்ரரிகளும் எழுத்துருவும்</string>
+    <string name="licenses_open_website">இணையதளத்தைத் திற</string>
+</resources>

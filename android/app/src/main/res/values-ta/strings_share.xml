@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Tamil (ta). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="share_action">பகிர்</string>
+    <string name="share_title">பயிற்சியைப் பகிர்</string>
+    <string name="share_close">மூடு</string>
+    <string name="share_failed_to_load">இந்தப் பயிற்சியை ஏற்ற முடியவில்லை.</string>
+    <string name="share_format_story">ஸ்டோரி %1$s</string>
+    <string name="share_format_post">போஸ்ட் %1$s</string>
+    <string name="share_style">ஸ்டைல்</string>
+    <string name="share_style_sunset">சூரிய அஸ்தமனம்</string>
+    <string name="share_style_night">இரவு</string>
+    <string name="share_style_lagoon">கடற்கழி</string>
+    <string name="share_style_match">தீமுக்கு ஏற்ப</string>
+    <string name="share_map">வரைபடம்</string>
+    <string name="share_map_map">வரைபடம்</string>
+    <string name="share_map_route">பாதை மட்டும்</string>
+    <string name="share_map_none">இல்லை</string>
+    <string name="share_map_offline">வரைபடத்தை ஏற்ற முடியவில்லை (ஆஃப்லைனா?), எனவே பாதை மட்டும் காட்டப்படுகிறது.</string>
+    <string name="share_hide_ends">தொடக்கம், முடிவை மறை</string>
+    <string name="share_hide_ends_hint">இரு முனைகளிலும் %1$s m வெட்டப்படும்</string>
+    <string name="share_show_place">இடத்தின் பெயரைக் காட்டு</string>
+    <string name="share_show_place_hint">தேதிக்குக் கீழே “%1$s”</string>
+    <string name="share_privacy_note">படம் இந்த மொபைலிலேயே உருவாக்கப்படுகிறது; நீங்கள் அனுப்பும் அல்லது சேமிக்கும் இடத்துக்கு மட்டுமே செல்லும். அது தேதியைக் காட்டும், தொடக்க நேரத்தைக் காட்டாது; மறைந்த இருப்பிடத் தரவு எதுவும் அதில் இல்லை. ஆனால் நீங்கள் இருந்த இடத்தைப் பாதை காட்டிவிடலாம்; இடத்தின் பெயரையும் பயிற்சியின் பெயரையும் இயக்கினால் அவையும் காட்டிவிடலாம். ஓர் அளவை மாற்ற, மாதிரிக்காட்சியில் அதைத் தட்டவும்.</string>
+    <string name="share_save">படத்தைச் சேமி</string>
+    <string name="share_share">பகிர்…</string>
+    <string name="share_saved">Photos-இல் சேமிக்கப்பட்டது</string>
+    <string name="share_failed">படத்தை உருவாக்க முடியவில்லை</string>
+    <string name="share_chooser_title">பயிற்சிப் படத்தைப் பகிர்</string>
+    <string name="share_metric_waves">அலைகள்</string>
+    <string name="share_metric_longest_wave">மிக நீண்ட அலை</string>
+    <string name="share_metric_riding_time">அலை மேல் நேரம்</string>
+    <plurals name="share_unit_waves">
+        <item quantity="one">அலை</item>
+        <item quantity="other">அலைகள்</item>
+    </plurals>
+    <string name="share_sweat_line">வியர்வை %1$s</string>
+</resources>

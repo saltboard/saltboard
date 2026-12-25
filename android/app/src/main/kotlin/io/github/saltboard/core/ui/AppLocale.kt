@@ -43,7 +43,7 @@ object AppLocale {
      */
     val SHIPPED: List<String> = listOf(
         "en", "pl", "ar", "ru", "de", "es", "fr", "zh-Hans", "zh-Hant", "ja", "pt-BR", "pt-PT",
-        "in", "it", "nl", "ko",
+        "in", "it", "nl", "ko", "si", "ta",
     )
 
     /**

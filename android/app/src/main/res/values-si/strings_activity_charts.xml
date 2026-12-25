@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Sinhala (si). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="act_chart_pace">පේස්</string>
+    <string name="act_chart_elevation">උන්නතාංශය</string>
+    <string name="act_chart_cadence">කේඩන්ස්</string>
+    <string name="unit_spm">spm</string>
+    <string name="unit_rpm">rpm</string>
+    <string name="act_chart_summary">සාමාන්‍ය %1$s · අඩුම %2$s · ඉහළම %3$s</string>
+    <string name="act_chart_summary_pace">සාමාන්‍ය %1$s · වේගවත්ම %2$s · මන්දගාමීම %3$s</string>
+    <string name="act_chart_description">%1$s %2$s. සාමාන්‍ය %3$s, අඩුම %4$s, ඉහළම %5$s.</string>
+    <string name="act_chart_description_pace">%1$s %2$s. සාමාන්‍ය %3$s, වේගවත්ම %4$s, මන්දගාමීම %5$s.</string>
+    <string name="act_chart_over_distance">දුර අනුව</string>
+    <string name="act_chart_over_time">කාලය අනුව</string>
+    <string name="act_chart_laps_legend">අඳුරු කළ තීරු: එකක් හැර එකක් වට</string>
+    <string name="act_chart_laps_description">අඳුරු කළ තීරු මගින් එකක් හැර එකක් වට දැක්වේ.</string>
+    <string name="act_chart_time_axis">මිනි</string>
+    <string name="act_chart_expand">ප්‍රස්තාරය පෙන්වන්න</string>
+    <string name="act_chart_collapse">ප්‍රස්තාරය සඟවන්න</string>
+    <string name="act_chart_expanded">විහිදුවා ඇත</string>
+    <string name="act_chart_collapsed">හකුළා ඇත</string>
+    <string name="act_chart_elevation_hidden">උන්නතාංශ ප්‍රස්තාරයක් නැත: ඔරලෝසුව වලංගු නොවන උන්නතාංශ සටහන් කර ඇත.</string>
+    <string name="act_zones_title">හෘද ස්පන්දන කලාපවල කාලය</string>
+    <string name="act_zones_source_watch">ඔබේ ඔරලෝසුවේ කලාප</string>
+    <string name="act_zones_source_default">උපරිම හෘද ස්පන්දනය %1$s bpm මත පදනම් වූ Garmin පෙරනිමි කලාප</string>
+    <string name="act_zones_counted">හෘද ස්පන්දන සටහන්වලින් ගණනය කර ඇත</string>
+    <string name="act_zones_below">%2$s වන කලාපයට පහළින්: %1$s</string>
+    <string name="act_zone_short">Z%1$d</string>
+    <string name="act_zone_name">කලාපය %1$d</string>
+    <string name="act_zone_range">%1$d–%2$d bpm</string>
+    <string name="act_zone_range_open">%1$d+ bpm</string>
+    <string name="act_zone_percent">%1$d %%</string>
+    <string name="act_zone_row_spoken">කලාපය %1$d, %2$s, %3$s, සියයට %4$d</string>
+    <string name="act_zone_range_spoken">මිනිත්තුවට ස්පන්දන %1$d සිට %2$d දක්වා</string>
+    <string name="act_zone_range_open_spoken">%1$s සහ ඊට වැඩි</string>
+    <string name="act_zones_chart_description">එක් එක් හෘද ස්පන්දන කලාපයේ මිනිත්තු. වැඩිම කාලය කලාපය %1$d තුළ, %2$s.</string>
+    <string name="act_zone_tooltip">කලාපය %1$d · %2$s · %3$d %%</string>
+</resources>

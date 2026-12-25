@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Tamil (ta). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="arrange_title">இன்று பக்கத்தை ஒழுங்கமை</string>
+    <string name="arrange_settings_hint">அதன் கார்டுகளை நகர்த்தலாம் அல்லது மறைக்கலாம்</string>
+    <string name="arrange_hint">நீங்கள் விரும்பும் வரிசையில் கார்டுகளை இழுத்து வைக்கவும்; மறைக்க விரும்புபவற்றை ஆஃப் செய்யவும். இது எல்லா நாட்களுக்கும் பொருந்தும். அவற்றின் அளவுகள் போக்கு, நான் பக்கங்களில் தொடர்ந்து இருக்கும்.</string>
+    <string name="arrange_always_on_top">எப்போதும் மேலே</string>
+    <string name="arrange_activity">அன்றைய பயிற்சி</string>
+    <string name="arrange_vitals">ஓய்வு HR, HRV, ஸ்ட்ரெஸ்</string>
+    <string name="arrange_no_data">உங்கள் வாட்ச்சிலிருந்து இன்னும் தரவு இல்லை</string>
+    <string name="arrange_estimate_day">புதிய மதிப்பீடு வந்த நாளில் மட்டும்</string>
+    <string name="arrange_position">%1$s, இடம் %2$s, மொத்தம் %3$s</string>
+    <string name="arrange_move">நகர்த்து: %1$s</string>
+    <string name="arrange_move_up">மேலே நகர்த்து</string>
+    <string name="arrange_move_down">கீழே நகர்த்து</string>
+    <string name="arrange_restore">இயல்புநிலை வரிசையை மீட்டமை</string>
+    <string name="arrange_restored">இயல்புநிலை வரிசை மீட்டமைக்கப்பட்டது, எல்லாக் கார்டுகளும் காட்டப்படுகின்றன</string>
+</resources>

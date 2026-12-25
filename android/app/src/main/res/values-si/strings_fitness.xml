@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Sinhala (si). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="fitness_card_title">ෆිට්නස්</string>
+    <string name="fitness_vo2max">VO2max</string>
+    <string name="fitness_age">ෆිට්නස් වයස</string>
+    <string name="fitness_unit_years">වසර</string>
+    <string name="fitness_age_updated">යාවත්කාලීන කළේ %1$s</string>
+    <string name="fitness_actual_age">සැබෑ වයස %1$d</string>
+    <string name="fitness_achievable">ළඟා විය හැකි %1$d</string>
+    <plurals name="fitness_age_a11y">
+        <item quantity="one">ෆිට්නස් වයස, වසර %1$d</item>
+        <item quantity="other">ෆිට්නස් වයස, වසර %1$d</item>
+    </plurals>
+    <string name="fitness_change">%2$s තුළ %1$s</string>
+    <string name="fitness_change_same">%1$s තුළ බොහෝ දුරට සමානයි</string>
+    <string name="fitness_period_30d">දින %1$sක්</string>
+    <string name="fitness_period_90d">දින %1$sක්</string>
+    <string name="fitness_period_1y">වසරක්</string>
+    <string name="fitness_period_all">වසර %1$sක්</string>
+    <string name="fitness_vo2_running_estimate">දිවීමේ ඇස්තමේන්තුව · අවසන් යාවත්කාලීනය %1$s</string>
+    <string name="fitness_vo2_cycling_estimate">පාපැදි ඇස්තමේන්තුව · අවසන් යාවත්කාලීනය %1$s</string>
+    <string name="fitness_vo2_none">තවම VO2max ඇස්තමේන්තුවක් නැත. හෘද ස්පන්දනය සමඟ එළිමහනේ දිවීමෙන් හෝ ඇවිදීමෙන් පසු Garmin එය ඇස්තමේන්තු කරයි.</string>
+    <string name="fitness_vo2_legend">තිත් = Garmin ඇස්තමේන්තුව යාවත්කාලීන කළ දින. කඩ ඉරි = එතැන් සිට අලුත් ඇස්තමේන්තුවක් නැත.</string>
+    <string name="fitness_vo2_band_legend">අඳුරු කළ තීරුව ඔබේ සුපුරුදු VO2max අගයයි (මෙම කාලයේ සාමාන්‍යය ± %1$s).</string>
+    <string name="fitness_vo2_no_new">මෙම කාලය තුළ අලුත් ඇස්තමේන්තුවක් නැත</string>
+    <string name="fitness_vo2_changed">%3$s දින %1$s සිට %2$s දක්වා වෙනස් විය</string>
+    <string name="fitness_vo2_no_change_since">%1$s සිට වෙනසක් නැත</string>
+    <string name="fitness_vo2_stale">%1$s සිට අලුත් ඇස්තමේන්තුවක් නැත</string>
+    <string name="fitness_vo2_info">හෘද ස්පන්දනය සමඟ එළිමහනේ දිවීමෙන් හෝ ඇවිදීමෙන් පසු Garmin VO2max යාවත්කාලීන කරයි. ජල ක්‍රීඩාවලින් එය යාවත්කාලීන නොවේ.</string>
+    <string name="fitness_vo2_stale_why">VO2max යාවත්කාලීන නොවන්නේ ඇයි</string>
+    <string name="fitness_vo2_tooltip_running">%1$s · %2$s (දිවීම)</string>
+    <string name="fitness_vo2_tooltip_cycling">%1$s · %2$s (පාපැදි පැදීම)</string>
+    <string name="fitness_running">දිවීම</string>
+    <string name="fitness_cycling">පාපැදි පැදීම</string>
+    <string name="fitness_lowest">අඩුම</string>
+    <string name="fitness_highest">ඉහළම</string>
+    <string name="fitness_updates">යාවත්කාලීන</string>
+    <plurals name="fitness_vo2_chart_desc">
+        <item quantity="one">%1$s තුළ VO2max: ඇස්තමේන්තු %2$d, %3$s සිට %4$s දක්වා, නවතම අගය %5$s (%6$s).</item>
+        <item quantity="other">%1$s තුළ VO2max: ඇස්තමේන්තු %2$d, %3$s සිට %4$s දක්වා, නවතම අගය %5$s (%6$s).</item>
+    </plurals>
+    <string name="fitness_vo2_history_running">දිවීම · %1$s</string>
+    <string name="fitness_vo2_history_cycling">පාපැදි පැදීම · %1$s</string>
+    <string name="fitness_vo2_change_before">%1$s, ඊට පෙර දින %2$s සමඟ සසඳන විට</string>
+    <string name="fitness_vo2_change_before_same">ඊට පෙර දින %1$s හා බොහෝ දුරට සමානයි</string>
+    <string name="fitness_vo2_medians">පසුගිය දින %1$s හි දර්ශීය අගය %2$s, ඊට පෙර %3$s</string>
+    <string name="fitness_vo2_change_years">%2$s සිට %3$s දක්වා %1$s (වසරකට දර්ශීය අගය)</string>
+    <string name="fitness_vo2_change_years_same">%1$s සිට %2$s දක්වා බොහෝ දුරට සමානයි (වසරකට දර්ශීය අගය)</string>
+    <string name="fitness_vo2_estimates">ඇස්තමේන්තු</string>
+    <string name="fitness_vo2_year_median">වසරකට දර්ශීය අගය</string>
+    <string name="fitness_vo2_show_earlier">පෙර කාලය පෙන්වන්න</string>
+    <string name="fitness_vo2_loading_earlier">පෙර වසරක් පූරණය වෙමින්</string>
+    <string name="fitness_vo2_first_estimate">හමු වූ පළමු ඇස්තමේන්තුව: %1$s. %2$s දක්වා ආපස්සට සොයා ඇත.</string>
+    <string name="fitness_vo2_none_found">ඇස්තමේන්තුවක් හමු නොවීය. %1$s දක්වා ආපස්සට සොයා ඇත.</string>
+    <string name="fitness_vo2_show_running">දිවීමේ ඇස්තමේන්තු පෙන්වන්න</string>
+    <string name="fitness_vo2_show_cycling">පාපැදි ඇස්තමේන්තු පෙන්වන්න</string>
+    <plurals name="fitness_vo2_all_desc">
+        <item quantity="one">VO2max, %1$s: ඇස්තමේන්තු %2$d, %3$s සිට %4$s දක්වා, නවතම අගය %5$s (%6$s).</item>
+        <item quantity="other">VO2max, %1$s: ඇස්තමේන්තු %2$d, %3$s සිට %4$s දක්වා, නවතම අගය %5$s (%6$s).</item>
+    </plurals>
+    <string name="fitness_about_vo2">උපරිම වෑයමේදී, ශරීර බර කිලෝග්‍රෑමයකට මිනිත්තුවක් තුළ ඔබේ සිරුරට භාවිත කළ හැකි වැඩිම ඔක්සිජන් ප්‍රමාණය ගැන Garmin හි ඇස්තමේන්තුවයි. එළිමහනේ දිවීමේදී සහ ඇවිදීමේදී (හෝ බල මීටරයක් සහිත පාපැදි ගමන්වලදී) හෘද ස්පන්දනයෙන් සහ පේස් අගයෙන් ඔබේ ඔරලෝසුව එය ඇස්තමේන්තු කරයි. වේක්සර්ෆ් සහ පිහිනුම් සැසිවලින් එය යාවත්කාලීන නොවේ. වැඩි අගයක් බොහෝ විට වැඩි ෆිට්නස් මට්ටමක් දක්වයි; එය ඔබේම ප්‍රවණතාව සමඟ සසඳන්න.</string>
+    <string name="fitness_age_line">සැබෑ වයස %1$d · ළඟා විය හැකි %2$d · Garmin ඇස්තමේන්තුව</string>
+    <string name="fitness_age_line_no_achievable">සැබෑ වයස %1$d · Garmin ඇස්තමේන්තුව</string>
+    <string name="fitness_age_line_estimate">Garmin ඇස්තමේන්තුව</string>
+    <string name="fitness_age_none">මෙම කාලය සඳහා Garmin වෙතින් ෆිට්නස් වයසක් නැත.</string>
+    <string name="fitness_weekly">සතිපතා · %1$s</string>
+    <string name="fitness_partial">සමහර සති පූරණය කළ නොහැකි විය</string>
+    <string name="fitness_age_tooltip">%1$s · වසර %2$s</string>
+    <string name="fitness_ref_actual">සැබෑ වයස %1$d</string>
+    <string name="fitness_ref_achievable">ළඟා විය හැකි %1$d</string>
+    <plurals name="fitness_age_chart_desc">
+        <item quantity="one">%1$s තුළ ෆිට්නස් වයස: සතිපතා අගයන් %2$d, වසර %3$s සිට %4$s දක්වා.</item>
+        <item quantity="other">%1$s තුළ ෆිට්නස් වයස: සතිපතා අගයන් %2$d, වසර %3$s සිට %4$s දක්වා.</item>
+    </plurals>
+    <string name="fitness_factors_title">Garmin සලකා බලන දේ</string>
+    <string name="fitness_factor_vigorous_minutes">දැඩි වෑයමේ මිනිත්තු / සතියකට</string>
+    <string name="fitness_factor_vigorous_days">දැඩි වෑයමේ දින / සතියකට</string>
+    <string name="fitness_factor_rhr">විවේක හෘද ස්පන්දනය</string>
+    <string name="fitness_factor_body_fat">ශරීර මේදය</string>
+    <string name="fitness_factor_bmi">BMI</string>
+    <string name="fitness_factor_average_target">සති %1$dක සාමාන්‍යය · Garmin ඉලක්කය %2$s</string>
+    <string name="fitness_factor_target">Garmin ඉලක්කය %1$s</string>
+    <string name="fitness_factor_reading">%1$s දින මිනුම</string>
+    <string name="fitness_factor_older">පැරණි මිනුමක්</string>
+    <string name="fitness_about_age">ඔබේ ෆිට්නස් මට්ටම විවිධ වයස්වල අය සමඟ සැසඳෙන ආකාරය ගැන Garmin හි ඇස්තමේන්තුවයි. දැනට ඇති ඔරලෝසුවල එය ඔබේ VO2max අගය, විවේක හෘද ස්පන්දනය, දැඩි වෑයමේ ක්‍රියාකාරකම් සහ ශරීර මේදය හෝ BMI එකට ගනී. Garmin සූත්‍රය ප්‍රසිද්ධ නොකරන බැවින් එය මිනුමක් ලෙස නොව ප්‍රවණතාවක් ලෙස සලකන්න.</string>
+    <string name="metric_range_all">සියල්ල</string>
+    <string name="metric_range_all_long">පසුගිය වසර %1$s, සතිපතා</string>
+</resources>

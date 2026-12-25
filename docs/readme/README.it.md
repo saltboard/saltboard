@@ -1,6 +1,6 @@
 # Saltboard — i tuoi dati Garmin, belli da vedere, su Android
 
-[Bahasa Indonesia](README.id.md) · [Deutsch](README.de.md) · [English](../../README.md) · [Español](README.es.md) · [Français](README.fr.md) · **Italiano** · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Русский](README.ru.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
+[Bahasa Indonesia](README.id.md) · [Deutsch](README.de.md) · [English](../../README.md) · [Español](README.es.md) · [Français](README.fr.md) · **Italiano** · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Русский](README.ru.md) · [العربية](README.ar.md) · [සිංහල](README.si.md) · [தமிழ்](README.ta.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
 
 Saltboard è un’app Android gratuita e open source che mostra i **tuoi** dati di Garmin Connect in modo più calmo e piacevole. È un progetto amatoriale, non ufficiale e non affiliato a Garmin.
 
@@ -12,7 +12,7 @@ Saltboard è un’app Android gratuita e open source che mostra i **tuoi** dati 
 - **Privacy fin dall’inizio**: nessun account, nessun server di Saltboard, nessuna analisi dell’utilizzo, nessuna pubblicità. I tuoi dati restano sul tuo telefono.
 - **La tua chiave**: Saltboard legge i tuoi dati direttamente dalla [Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api) ufficiale di Garmin, con una chiave che hai solo tu.
 - **Da affiancare a Garmin Connect**: legge soltanto e non scrive mai nel tuo account Garmin.
-- **Sedici lingue**: arabo, cinese (semplificato e tradizionale), coreano, francese, giapponese, indonesiano, inglese, italiano, olandese, polacco, portoghese (Brasile e Portogallo), russo, spagnolo e tedesco.
+- **Diciotto lingue**: arabo, cinese (semplificato e tradizionale), coreano, francese, giapponese, indonesiano, inglese, italiano, olandese, polacco, portoghese (Brasile e Portogallo), russo, singalese, spagnolo, tamil e tedesco.
 
 ## Schermate
 

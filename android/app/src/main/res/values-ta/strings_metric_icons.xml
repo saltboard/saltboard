@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Tamil (ta). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="metric_icon_steps">மணலில் காலடித் தடங்கள்</string>
+    <string name="metric_icon_distance">வரைபடக் குறிக்குச் செல்லும் பாதை</string>
+    <string name="metric_icon_calories">தீச்சுடர்</string>
+    <string name="metric_icon_intensity">அலையின் மேல் மின்னல்</string>
+    <string name="metric_icon_body_battery">பேட்டரி</string>
+    <string name="metric_icon_sleep">கடலின் மேல் நிலா</string>
+    <string name="metric_icon_heart_rate">இதயம்</string>
+    <string name="metric_icon_hrv">துடிப்புக் கோட்டுடன் இதயம்</string>
+    <string name="metric_icon_stress">அலைமோதும் நீரின் மேல் அளவுமானி</string>
+    <string name="metric_icon_spo2">ஆக்சிஜன் குமிழ்களுடன் இரத்தத் துளி</string>
+    <string name="metric_icon_weight">எடைக் கருவி</string>
+    <string name="metric_icon_vo2max">நுரையீரல்</string>
+    <string name="metric_icon_fitness_age">மணல் கடிகாரம்</string>
+    <string name="metric_icon_duration">ஸ்டாப்வாட்ச்</string>
+    <string name="metric_icon_speed">வேகக் கோடுகளுடன் சர்ஃப் பலகை</string>
+    <string name="metric_icon_elevation">மேல்நோக்கிய அம்புக்குறியுடன் அலை</string>
+    <string name="metric_icon_power">மின்னல்</string>
+    <string name="metric_icon_training">இலக்கு</string>
+    <string name="metric_icon_swim">நீச்சல் வீரர்</string>
+    <string name="metric_icon_water_temp">கடலில் வெப்பமானி</string>
+    <string name="metric_icon_waves">உடையும் அலை</string>
+    <string name="metric_icon_sweat_loss">ஸ்ட்ராவுடன் இளநீர்</string>
+</resources>

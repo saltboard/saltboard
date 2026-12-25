@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Sinhala (si). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <plurals name="sessions_offer_apart">
+        <item quantity="one">%1$s: සැසි %2$s, පරතරය %3$s</item>
+        <item quantity="other">%1$s: සැසි %2$s, පරතරය %3$s</item>
+    </plurals>
+    <plurals name="sessions_offer_in_a_row">
+        <item quantity="one">%1$s: එක දිගට සැසි %2$s</item>
+        <item quantity="other">%1$s: එක දිගට සැසි %2$s</item>
+    </plurals>
+    <string name="sessions_join">එක් කරන්න</string>
+    <string name="sessions_keep_apart">වෙන්ව තබන්න</string>
+    <string name="sessions_join_with">මේ සමඟ එක් කරන්න…</string>
+    <plurals name="sessions_joined_only_here">
+        <item quantity="one">සැසි %1$s එක් කළා, Saltboard තුළ පමණි</item>
+        <item quantity="other">සැසි %1$s එක් කළා, Saltboard තුළ පමණි</item>
+    </plurals>
+    <string name="sessions_kept_apart">සැසි වෙන්ව තැබුවා</string>
+    <string name="sessions_not_stored">මෙය ඔබේ දුරකථනයේ සුරැකිය නොහැකි විය</string>
+    <string name="joined_whole">සියල්ල</string>
+    <string name="joined_part">කොටස %1$s</string>
+    <string name="joined_in_part">%1$s වන කොටසේ</string>
+    <string name="joined_whole_value">සියල්ල: %1$s</string>
+    <string name="joined_part_value">කොටස %1$s: %2$s</string>
+    <string name="joined_recorded">සටහන් කළ</string>
+    <string name="joined_fastest_wave">වේගවත්ම රැල්ල</string>
+    <string name="joined_longest_wave">දිගම රැල්ල</string>
+    <string name="joined_longest_wave_time">දිගම රැල්ලේ කාලය</string>
+    <string name="joined_start">ආරම්භය</string>
+    <string name="joined_break">විරාමය</string>
+    <string name="joined_start_to_finish">මුල සිට අග දක්වා</string>
+    <plurals name="joined_map_description">
+        <item quantity="one">කොටස් %1$sක ගමන් මග සහිත සිතියම</item>
+        <item quantity="other">කොටස් %1$sක ගමන් මග සහිත සිතියම</item>
+    </plurals>
+    <string name="joined_map_part">%1$s වන කොටසේ ගමන් මග සහිත සිතියම</string>
+    <string name="joined_part_no_gps">%1$s වන කොටසේ GPS නැත</string>
+    <plurals name="joined_hr_description">
+        <item quantity="one">දවසේ වේලාව අනුව කොටස් %1$sක හෘද ස්පන්දනය, විරාම හිස්ව පෙන්වයි: සාමාන්‍ය %2$s, ඉහළම මිනිත්තුවට ස්පන්දන %3$s</item>
+        <item quantity="other">දවසේ වේලාව අනුව කොටස් %1$sක හෘද ස්පන්දනය, විරාම හිස්ව පෙන්වයි: සාමාන්‍ය %2$s, ඉහළම මිනිත්තුවට ස්පන්දන %3$s</item>
+    </plurals>
+    <string name="joined_part_missing">%1$s වන කොටස තවම සම්පූර්ණයෙන් මෙම දුරකථනයේ නැත. එය පූරණය වූ පසු ඉතිරි විස්තර දිස් වේ.</string>
+    <string name="joined_part_details">%1$s වන කොටසේ විස්තර</string>
+    <string name="joined_no_value">අගයක් නැත</string>
+    <string name="joined_more">තවත් විකල්ප</string>
+</resources>

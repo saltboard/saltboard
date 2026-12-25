@@ -18,4 +18,14 @@ class UnitGapTest {
         listOf("min", "bpm", "km", "分钟", "分", "/일", "목표 150", "최저 19", "오늘 지금까지")
             .forEach { assertEquals(it, " ", unitGap(it)) }
     }
+
+    @Test
+    fun aSinhalaWordStandsBeforeItsNumberAndASymbolBehindIt() {
+        assertEquals("මිනි 100", besideUnit("100", "මිනි"))
+        assertEquals("රැලි 17", besideUnit("17", "රැලි"))
+        assertEquals("52 bpm", besideUnit("52", "bpm"))
+        assertEquals("100분", besideUnit("100", "분"))
+        assertEquals("100 நிமி", besideUnit("100", "நிமி"))
+        assertEquals("8", besideUnit("8", ""))
+    }
 }

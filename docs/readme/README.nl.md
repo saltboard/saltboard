@@ -1,6 +1,6 @@
 # Saltboard — je Garmin-gegevens, mooi in beeld, op Android
 
-[Bahasa Indonesia](README.id.md) · [Deutsch](README.de.md) · [English](../../README.md) · [Español](README.es.md) · [Français](README.fr.md) · [Italiano](README.it.md) · **Nederlands** · [Polski](README.pl.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Русский](README.ru.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
+[Bahasa Indonesia](README.id.md) · [Deutsch](README.de.md) · [English](../../README.md) · [Español](README.es.md) · [Français](README.fr.md) · [Italiano](README.it.md) · **Nederlands** · [Polski](README.pl.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Русский](README.ru.md) · [العربية](README.ar.md) · [සිංහල](README.si.md) · [தமிழ்](README.ta.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
 
 Saltboard is een gratis opensource-app voor Android die **je eigen** gegevens uit Garmin Connect rustiger en vriendelijker laat zien. Het is een hobbyproject, onofficieel en niet verbonden aan Garmin.
 
@@ -12,7 +12,7 @@ Saltboard is een gratis opensource-app voor Android die **je eigen** gegevens ui
 - **Privacy als uitgangspunt**: geen account, geen Saltboard-server, geen gebruiksanalyse, geen advertenties. Je gegevens blijven op je telefoon.
 - **Je eigen sleutel**: Saltboard leest je gegevens rechtstreeks uit Garmins officiële [Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api), met een sleutel die alleen jij hebt.
 - **Een aanvulling op Garmin Connect**: de app leest alleen en schrijft nooit iets naar je Garmin-account.
-- **Zestien talen**: Arabisch, Chinees (vereenvoudigd en traditioneel), Duits, Engels, Frans, Indonesisch, Italiaans, Japans, Koreaans, Nederlands, Pools, Portugees (Brazilië en Portugal), Russisch en Spaans.
+- **Achttien talen**: Arabisch, Chinees (vereenvoudigd en traditioneel), Duits, Engels, Frans, Indonesisch, Italiaans, Japans, Koreaans, Nederlands, Pools, Portugees (Brazilië en Portugal), Russisch, Singalees, Spaans en Tamil.
 
 ## Schermafbeeldingen
 

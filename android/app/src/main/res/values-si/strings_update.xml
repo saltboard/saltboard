@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Sinhala (si). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="update_required_title">යාවත්කාලීනයක් අනිවාර්යයි</string>
+    <string name="update_required_body">Saltboard හි මෙම අනුවාදයට (%1$s) තවදුරටත් සහාය නොදක්වයි. දිගටම භාවිත කිරීමට %2$s හෝ ඊට අලුත් අනුවාදයක් ස්ථාපනය කරන්න.</string>
+    <string name="update_required_why">ඇයි?</string>
+    <string name="update_message_label">සංවර්ධකයන්ගෙන් සටහනක් (ඉංග්‍රීසියෙන්)</string>
+    <string name="update_action_update">යාවත්කාලීන කරන්න</string>
+    <string name="update_action_not_now">දැන් නොවේ</string>
+    <string name="update_recommended_title">යාවත්කාලීනයක් නිර්දේශිතයි</string>
+    <string name="update_recommended_body">Saltboard %1$s හෝ ඊට අලුත් අනුවාදයක් නිර්දේශ කෙරේ. හැකි විට යාවත්කාලීන කරන්න.</string>
+    <string name="update_available_title">%1$s අනුවාදය ලැබේ</string>
+    <string name="update_available_body">අලුත් Saltboard නිකුතුවක් GitHub හි ඇත.</string>
+    <string name="settings_section_updates">යාවත්කාලීන</string>
+    <string name="settings_updates_off">අක්‍රියයි</string>
+    <string name="settings_updates_off_hint">අලුත් නිකුතු ගැන කිසිදා GitHub වෙතින් නොවිමසයි.</string>
+    <string name="settings_updates_stable">ස්ථාවර</string>
+    <string name="settings_updates_stable_hint">දිනකට වරක් අලුත් ස්ථාවර නිකුතුවක් සොයයි.</string>
+    <string name="settings_updates_nightly">රාත්‍රී</string>
+    <string name="settings_updates_nightly_hint">දිනකට වරක් අලුත් ස්ථාවර නිකුතු සහ රාත්‍රී අනුවාදය සොයයි: නවතම වෙනස්කම්වලින් රාත්‍රියකට වරක් සාදයි, එය බිඳී තිබිය හැක.</string>
+    <string name="settings_updates_canary">කැනරි</string>
+    <string name="settings_updates_canary_hint">දිනකට වරක් අලුත් ස්ථාවර නිකුතු සහ කැනරි අනුවාදය සොයයි: සෑම වෙනසකින් පසුවම සාදයි, බිඳී තිබීමට වැඩිම ඉඩ ඇත්තේ එයයි.</string>
+    <string name="settings_updates_privacy_title">GitHub වෙත පෙනෙන දේ</string>
+    <string name="settings_updates_privacy">යාවත්කාලීන පරීක්ෂාව උපරිම වශයෙන් දිනකට වරක් GitHub වෙතින් විමසන අතර ගිණුමක් හෝ උපාංග හැඳුනුමක් යවන්නේ නැත; ඔබේ IP ලිපිනය, වේලාව සහ යෙදුමේ අනුවාදය GitHub වෙත පෙනේ. යාවත්කාලීනයක් අනිවාර්යද යන පරීක්ෂාව (දිනකට වරක්) සැමවිටම ක්‍රියාත්මකයි.</string>
+</resources>

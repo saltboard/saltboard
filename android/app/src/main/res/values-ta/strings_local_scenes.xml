@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Tamil (ta). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="surf_mode">சர்ஃப் பயன்முறை</string>
+    <string name="share_surf_mode_hint_off">காட்சி நீங்கள் இருந்த இடத்துக்குப் பொருந்துகிறது: %1$s. இப்போதும் இனி வரும் பகிர்வுகளுக்கும் வெப்பமண்டல சர்ஃப் காட்சி வேண்டுமெனில் இயக்கவும்.</string>
+    <string name="share_surf_mode_hint_on">நீங்கள் எங்கிருந்தாலும் வெப்பமண்டல சர்ஃப் காட்சி. இனி வரும் பகிர்வுகளுக்கும் பயன்படும்.</string>
+    <string name="settings_surf_mode_hint">பகிரும் படங்களில் எப்போதும் வெப்பமண்டல சர்ஃப் காட்சிகள். ஆஃப்: பயிற்சி தொடங்கிய இடத்துக்குக் காட்சி பொருந்தும்; அது இந்த மொபைலிலேயே தீர்மானிக்கப்படும்.</string>
+    <string name="scene_setting_tropical">வெப்பமண்டலக் கடற்கரை</string>
+    <string name="scene_setting_coast">குளிர்ந்த கடற்கரை</string>
+    <string name="scene_setting_countryside">கிராமப்புறம்</string>
+    <string name="scene_setting_winter">பனி</string>
+    <string name="scene_setting_mountains">மலைகள்</string>
+    <string name="scene_setting_desert">பாலைவனம்</string>
+</resources>

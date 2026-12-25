@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Tamil (ta). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <plurals name="sessions_offer_apart">
+        <item quantity="one">%1$s: %2$s அமர்வு, இடைவெளி %3$s</item>
+        <item quantity="other">%1$s: %2$s அமர்வுகள், இடைவெளி %3$s</item>
+    </plurals>
+    <plurals name="sessions_offer_in_a_row">
+        <item quantity="one">%1$s: அடுத்தடுத்து %2$s அமர்வு</item>
+        <item quantity="other">%1$s: அடுத்தடுத்து %2$s அமர்வுகள்</item>
+    </plurals>
+    <string name="sessions_join">இணை</string>
+    <string name="sessions_keep_apart">தனியாக வை</string>
+    <string name="sessions_join_with">இதனுடன் இணை…</string>
+    <plurals name="sessions_joined_only_here">
+        <item quantity="one">%1$s அமர்வு இணைக்கப்பட்டது, Saltboard-இல் மட்டும்</item>
+        <item quantity="other">%1$s அமர்வுகள் இணைக்கப்பட்டன, Saltboard-இல் மட்டும்</item>
+    </plurals>
+    <string name="sessions_kept_apart">அமர்வுகள் தனியாக வைக்கப்பட்டன</string>
+    <string name="sessions_not_stored">இதை உங்கள் மொபைலில் சேமிக்க முடியவில்லை</string>
+    <string name="joined_whole">மொத்தம்</string>
+    <string name="joined_part">பகுதி %1$s</string>
+    <string name="joined_in_part">பகுதி %1$s</string>
+    <string name="joined_whole_value">மொத்தம்: %1$s</string>
+    <string name="joined_part_value">பகுதி %1$s: %2$s</string>
+    <string name="joined_recorded">பதிவானது</string>
+    <string name="joined_fastest_wave">மிக வேகமான அலை</string>
+    <string name="joined_longest_wave">மிக நீண்ட அலை</string>
+    <string name="joined_longest_wave_time">மிக நீண்ட அலையின் நேரம்</string>
+    <string name="joined_start">தொடக்கம்</string>
+    <string name="joined_break">இடைவேளை</string>
+    <string name="joined_start_to_finish">தொடக்கம் முதல் முடிவு வரை</string>
+    <plurals name="joined_map_description">
+        <item quantity="one">%1$s பகுதியின் பாதையுடன் வரைபடம்</item>
+        <item quantity="other">%1$s பகுதிகளின் பாதைகளுடன் வரைபடம்</item>
+    </plurals>
+    <string name="joined_map_part">பகுதி %1$s: பாதையுடன் வரைபடம்</string>
+    <string name="joined_part_no_gps">பகுதி %1$s: GPS இல்லை</string>
+    <plurals name="joined_hr_description">
+        <item quantity="one">நேரத்தின்படி %1$s பகுதியின் இதயத் துடிப்பு: சராசரி %2$s, அதிகபட்சம் நிமிடத்துக்கு %3$s துடிப்புகள்</item>
+        <item quantity="other">நேரத்தின்படி %1$s பகுதிகளின் இதயத் துடிப்பு, இடைவேளைகள் காலியாக உள்ளன: சராசரி %2$s, அதிகபட்சம் நிமிடத்துக்கு %3$s துடிப்புகள்</item>
+    </plurals>
+    <string name="joined_part_missing">பகுதி %1$s இன்னும் முழுமையாக இந்த மொபைலில் இல்லை. அது ஏற்றப்பட்டதும் விடுபட்ட விவரங்கள் தோன்றும்.</string>
+    <string name="joined_part_details">பகுதி %1$s: விவரங்கள்</string>
+    <string name="joined_no_value">மதிப்பு இல்லை</string>
+    <string name="joined_more">மேலும் விருப்பங்கள்</string>
+</resources>

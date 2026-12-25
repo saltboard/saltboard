@@ -30,6 +30,7 @@ import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.art.MetricGlyph
 import io.github.saltboard.core.ui.art.MetricIcon
 import io.github.saltboard.core.ui.art.glyph
+import io.github.saltboard.core.ui.besideUnit
 import io.github.saltboard.core.ui.signed
 import io.github.saltboard.core.ui.signedDecimal
 import io.github.saltboard.core.ui.signedDuration
@@ -45,7 +46,6 @@ import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.titleRes
 import io.github.saltboard.core.ui.topic
 import io.github.saltboard.core.ui.unbroken
-import io.github.saltboard.core.ui.unitGap
 import kotlin.math.abs
 
 /*
@@ -121,10 +121,8 @@ fun MetricListRow(
 fun rowValue(metric: DetailMetric, value: Double): String = when {
     metric == DetailMetric.Sleep -> unbroken(Format.duration(value))
 
-    metric == DetailMetric.Intensity -> {
-        val unit = stringResource(R.string.unit_min)
-        unbroken(Format.integer(value) + unitGap(unit) + unit)
-    }
+    metric == DetailMetric.Intensity ->
+        unbroken(besideUnit(Format.integer(value), stringResource(R.string.unit_min)))
 
     metric == DetailMetric.Distance ->
         unbroken("${Format.decimal(value)} ${LocalUnitSystem.current.distanceUnit.symbol}")
