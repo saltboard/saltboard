@@ -3,16 +3,13 @@
 
 package io.github.saltboard.core.ui
 
-import android.icu.text.DateIntervalFormat
 import android.icu.text.DateTimePatternGenerator
-import android.icu.util.DateInterval
 import io.github.saltboard.core.metric.MetricChange
 import io.github.saltboard.core.metric.PaceLength
 import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.core.units.MeasureUnit
 import io.github.saltboard.core.units.UnitSystem
 import java.text.DecimalFormatSymbols
-import java.text.FieldPosition
 import java.text.NumberFormat
 import java.text.ParsePosition
 import java.time.Instant
@@ -446,8 +443,8 @@ object Format {
      * A range of dates written the locale's way for a CLDR [skeleton] (docs/ux-i18n.md 3.3), by
      * ICU's `DateIntervalFormat`: the fields both ends share are written once, in the locale's
      * order and with its range separator: [DateSkeleton.DAY_MONTH] gives `1–7 Dec` (en-GB),
-     * `Dec 1 – 7` (en-US), `1–7 gru` (pl), `12月1日～7日` (ja) and `12月1日至7日` (zh). Two dates
-     * joined in code would give `1 – 7 12月`. The caller picks a skeleton with the year when the
+     * `Dec 1 – 7` (en-US), `1–7 gru` (pl), `12月1日～7日` (ja) and `12月1日至7日` (zh), each day as
+     * [date] writes it ([icuDateRange]). Two dates joined in code would give `1 – 7 12月`. The caller picks a skeleton with the year when the
      * year must show. On the JVM (ICU is a stub) [fallbackRange].
      */
     fun dateRange(
@@ -455,27 +452,9 @@ object Format {
         end: LocalDate,
         skeleton: String,
         locale: Locale = locale(),
-    ): String = runCatching { icuRange(start, end, skeleton, locale) }.getOrNull()
+    ): String = runCatching { icuDateRange(start, end, skeleton, locale) }.getOrNull()
         ?.takeIf { it.isNotBlank() }
         ?: fallbackRange(start, end, skeleton, locale)
-
-    /** [dateRange] by ICU; null where ICU is a stub (JVM unit tests). */
-    private fun icuRange(
-        start: LocalDate,
-        end: LocalDate,
-        skeleton: String,
-        locale: Locale,
-    ): String? {
-        val format = DateIntervalFormat.getInstance(skeleton, locale) ?: return null
-        // Local dates as UTC midnights, formatted in UTC: no time zone can move a day.
-        format.timeZone = android.icu.util.TimeZone.getTimeZone("UTC")
-        val interval = DateInterval(epochMillis(start), epochMillis(end))
-        return format.format(interval, StringBuffer(), FieldPosition(0))?.toString()
-    }
-
-    private fun epochMillis(date: LocalDate): Long = date.toEpochDay() * MILLIS_PER_DAY
-
-    private const val MILLIS_PER_DAY = 86_400_000L
 
     /**
      * [dateRange] from the fixed patterns of [DateSkeleton] (JVM unit tests): the fields both ends

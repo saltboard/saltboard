@@ -243,7 +243,8 @@ the skeleton (`MMMd` → `6 Dec` en-GB, `Dec 6` en-US, `6 gru` pl, `12月6日` j
 Weekday and month names come from `Format.weekday` / `Format.monthName`.
 Ranges go through `Format.dateRange(start, end, skeleton)` on ICU's `DateIntervalFormat`, which writes the
 fields both ends share once, in the locale's order and with its separator: `1–7 Dec` en-GB, `Dec 1 – 7` en-US,
-`1–7 gru` pl, `12月1日～7日` ja, `12月1日至7日` zh. Used by the Week title and the Activities filter
+`1–7 gru` pl, `12月1日～7日` ja, `12月1日至7日` zh. A day has a leading zero only where a date alone has one:
+CLDR's Italian ranges would give `01–24 dic` (`DateRangeDaysTest`). Used by the Week title and the Activities filter
 (`PeriodTitles.week`), the Trends header and the metric range. The caller picks a skeleton with the year
 (`yMMMd`) when the year must show. On the JVM `Format.fallbackRange` joins fixed patterns (`1 – 7 Dec`);
 `CjkResourcesTest` checks the real ICU output on Robolectric.
