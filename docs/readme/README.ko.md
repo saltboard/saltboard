@@ -31,8 +31,8 @@ Saltboard는 **내** Garmin Connect 데이터를 더 차분하고 친근한 화�
 </td>
 </tr>
 <tr>
-<td align="center" valign="top" width="33%"><b>활동 하나</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activity-dark.webp"><img alt="활동 하나: 웨이크서핑 세션의 파도, 파도 탄 시간, 거리, 지도 위의 경로" src="../screenshots/activity-light.webp"></picture>
+<td align="center" valign="top" width="33%"><b>활동 상세</b><br>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activity-dark.webp"><img alt="활동 상세: 웨이크서핑 세션의 파도, 파도 탄 시간, 거리, 지도 위의 경로" src="../screenshots/activity-light.webp"></picture>
 </td>
 <td align="center" valign="top" width="33%"><b>나</b><br>
 <picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="나: 여러 해의 VO2 Max, 피트니스 연령, 안정 시 심박수" src="../screenshots/me-light.webp"></picture>

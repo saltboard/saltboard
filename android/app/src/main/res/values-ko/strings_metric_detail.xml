@@ -4,8 +4,8 @@
 <!-- Korean (ko). Translated with AI (rules: docs/ux-i18n.md).
      Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
 <resources>
-    <string name="chart_previous_point">이전 지점</string>
-    <string name="chart_next_point">다음 지점</string>
+    <string name="chart_previous_point">이전 값</string>
+    <string name="chart_next_point">다음 값</string>
     <string name="metric_view_trend">추세 보기</string>
     <string name="metric_title_heart_rate">심박수</string>
     <string name="metric_title_hrv">HRV</string>
@@ -58,7 +58,7 @@
     <string name="metric_range_1y_long">최근 일 년, 주간 평균</string>
     <string name="metric_history_title">기록</string>
     <plurals name="metric_history_desc">
-        <item quantity="other">%1$s, 지점 %2$d개. 평균 %3$s, 최저 %4$s, 최고 %5$s.</item>
+        <item quantity="other">%1$s, 값 %2$d개. 평균 %3$s, 최저 %4$s, 최고 %5$s.</item>
     </plurals>
     <string name="metric_show_day">이날 보기</string>
     <string name="metric_150_week">%1$s / 주</string>
@@ -80,7 +80,7 @@
     <string name="metric_about_sleep">깨어 있던 시간을 뺀 매일 밤의 총수면 시간이에요. 성인은 대부분 %1$s시간 이상 잘 때 컨디션이 가장 좋아요.</string>
     <string name="metric_about_steps">워치가 매일 센 걸음 수예요.</string>
     <string name="metric_about_intensity">중간 강도 활동 시간에 고강도 활동 시간의 두 배를 더한 값이에요. WHO는 일주일에 %1$s분 이상을 권장해요.</string>
-    <string name="metric_about_active_kcal">휴식 칼로리에 더해 몸을 움직여 소모한 에너지예요.</string>
+    <string name="metric_about_active_kcal">휴식 칼로리와 별도로 몸을 움직여 소모한 에너지예요.</string>
     <string name="metric_about_distance">활동을 포함해 매일 걷거나 달린 거리예요.</string>
     <string name="metric_about_sleep_need">Garmin 필요 수면 시간: Garmin이 나이, 활동, 최근 수면, 낮잠, HRV로 필요한 수면 시간을 추정해요. Saltboard는 Garmin의 수치를 보여 줄 뿐이며 의학적 조언이 아니에요.</string>
     <string name="metric_sleep_need_lower_good_sleep">최근에 잘 자서 줄었어요</string>

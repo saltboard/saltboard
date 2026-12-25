@@ -110,7 +110,7 @@
     <string name="trends_compared_values">%1$s, 이전 %2$s</string>
     <string name="trends_higher_than_usual">평소보다 높음</string>
     <string name="trends_lower_than_usual">평소보다 낮음</string>
-    <string name="trends_bb_to">~ %1$s</string>
+    <string name="trends_bb_to">최저 %1$s</string>
     <string name="trends_bb_high_low">최고 및 최저</string>
     <string name="trends_bb_highs">하루 최고 %1$s~%2$s</string>
 </resources>

@@ -339,15 +339,23 @@ private fun monthNumber(metric: MonthMetric, value: Double): String = when (metr
         Bidi.inSentence(Format.longDistanceMeasure(value, LocalUnitSystem.current).text)
 }
 
-/** "9,803 steps a day" for TalkBack; the distance with its unit as a word. */
+/** "9,803 steps a day" for TalkBack, a phrase of the language; the distance with its unit in words. */
 @Composable
-private fun spokenMonthValue(metric: MonthMetric, value: Double): String =
-    if (metric == MonthMetric.Running) {
-        val distance = Format.longDistanceMeasure(value, LocalUnitSystem.current)
-        stringResource(metric.unitRes, spokenMeasure(distance))
-    } else {
-        "${monthNumber(metric, value)} ${stringResource(metric.unitRes)}"
-    }
+private fun spokenMonthValue(metric: MonthMetric, value: Double): String = when (metric) {
+    MonthMetric.Steps ->
+        stringResource(R.string.me_months_spoken_steps, monthNumber(metric, value))
+
+    MonthMetric.Floors ->
+        stringResource(R.string.me_months_spoken_floors, monthNumber(metric, value))
+
+    MonthMetric.Running -> stringResource(
+        R.string.me_months_spoken_distance,
+        spokenMeasure(Format.longDistanceMeasure(value, LocalUnitSystem.current)),
+    )
+
+    MonthMetric.Intensity ->
+        stringResource(R.string.me_months_spoken_intensity, monthNumber(metric, value))
+}
 
 /** Whole, clean ends around [values], never below zero. */
 internal fun axisRange(values: List<Double>): ClosedFloatingPointRange<Double> {

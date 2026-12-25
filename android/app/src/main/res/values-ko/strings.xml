@@ -78,9 +78,9 @@
     <string name="color_style_calm">차분함</string>
     <string name="color_style_vivid">선명함</string>
     <string name="settings_dynamic_color">배경화면 색상 사용</string>
-    <string name="settings_dynamic_color_hint">화면 배경, 막대, 버튼에 적용돼요. 카드는 고유한 색을 유지해요.</string>
-    <string name="settings_translucent_bars">반투명 막대(실험용)</string>
-    <string name="settings_translucent_bars_hint">탐색 막대와 상단 막대가 반투명하고 흐릿하게 콘텐츠 위에 떠 있어요. 절전 모드나 투명도 줄이기가 켜져 있으면 덜 비쳐요.</string>
+    <string name="settings_dynamic_color_hint">화면 배경, 바, 버튼에 적용돼요. 카드는 고유한 색을 유지해요.</string>
+    <string name="settings_translucent_bars">반투명 바(실험용)</string>
+    <string name="settings_translucent_bars_hint">내비게이션 바와 상단 바가 반투명하고 흐릿하게 콘텐츠 위에 떠 있어요. 절전 모드나 투명도 줄이기가 켜져 있으면 덜 비쳐요.</string>
     <string name="settings_smooth_corners">부드러운 모서리(실험용)</string>
     <string name="settings_smooth_corners_hint">둥근 모서리가 원호를 따르지 않고 직선으로 서서히 이어져요.</string>
     <string name="settings_show_weight">체중 표시</string>

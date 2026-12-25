@@ -13,8 +13,8 @@
     <string name="composition_empty_hint">체지방률, 근육량, 체수분은 Garmin Index 체중계에서 가져와요. 직접 입력한 기록에는 체중만 있어요.</string>
     <string name="composition_change_title">체성분 변화</string>
     <string name="composition_fat_mass">체지방량</string>
-    <string name="change_lower">%1$s 낮음</string>
-    <string name="change_higher">%1$s 높음</string>
+    <string name="change_lower">%1$s 감소</string>
+    <string name="change_higher">%1$s 증가</string>
     <string name="composition_change_lower">%1$s 감소</string>
     <string name="composition_change_higher">%1$s 증가</string>
     <string name="composition_change_same">거의 같음</string>

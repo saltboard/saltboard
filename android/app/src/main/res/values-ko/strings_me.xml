@@ -12,7 +12,7 @@
     <string name="me_vo2_dots">점은 추정값이에요</string>
     <string name="me_vo2_dots_and_lines">점은 추정값, 선은 연도별 대표 값이에요</string>
     <string name="me_a_day">/일</string>
-    <string name="me_course">%2$s %1$s, %4$s %3$s</string>
+    <string name="me_course">%2$s에 %1$s, %4$s에 %3$s</string>
     <plurals name="me_average_days">
         <item quantity="other">%1$s일 평균</item>
     </plurals>
@@ -20,7 +20,7 @@
         <item quantity="other">완료된 %1$s일 평균</item>
     </plurals>
     <plurals name="me_average_nights">
-        <item quantity="other">%1$s일 밤 평균</item>
+        <item quantity="other">%1$s일간 밤 평균</item>
     </plurals>
     <string name="me_learning_title">워치가 아직 나를 알아 가는 중이에요</string>
     <string name="me_learning_usual">평소보다 높은지 낮은지</string>

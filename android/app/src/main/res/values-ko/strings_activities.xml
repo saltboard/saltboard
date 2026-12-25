@@ -23,11 +23,11 @@
     <plurals name="act_filter_summary_count">
         <item quantity="other">활동 %1$s개</item>
     </plurals>
-    <string name="act_summary_in_water">물속에서 %1$s</string>
+    <string name="act_summary_in_water">물에서 %1$s</string>
     <string name="act_summary_active_kcal">활동 %1$s kcal</string>
     <string name="act_summary_cd">요약: %1$s</string>
-    <string name="act_summary_in_water_spoken">물속에서 %1$s</string>
-    <string name="act_summary_of_which_in_water_spoken">그중 물속에서 %1$s</string>
+    <string name="act_summary_in_water_spoken">물에서 %1$s</string>
+    <string name="act_summary_of_which_in_water_spoken">그중 물에서 %1$s</string>
     <plurals name="act_summary_active_kcal_spoken">
         <item quantity="other">활동 칼로리 %1$s킬로칼로리</item>
     </plurals>
@@ -48,12 +48,12 @@
     <string name="act_open_map">전체 화면 지도 열기</string>
     <string name="act_close_map">지도 닫기</string>
     <string name="act_session_of">이날 세션 %2$d개 중 %1$d번째</string>
-    <string name="act_water_hr_note">물속에서는 손목 심박수가 덜 정확해요</string>
-    <string name="act_water_hr_sheet">물과 빠른 팔 움직임은 워치의 광학 심박 센서를 방해해서, 물속 측정값은 너무 낮거나 들쭉날쭉할 수 있어요. 워치에 연결한 가슴 스트랩이 더 정확해요.</string>
+    <string name="act_water_hr_note">물에서는 손목 심박수가 덜 정확해요</string>
+    <string name="act_water_hr_sheet">물과 빠른 팔 움직임은 워치의 광학 심박 센서를 방해해서, 물에서 잰 값은 너무 낮거나 들쭉날쭉할 수 있어요. 워치에 연결한 가슴 스트랩이 더 정확해요.</string>
     <string name="act_hr_avg_max_sheet">평균 심박수는 지금 보고 있는 활동, 파도 또는 랩의 평균이고, 최고 심박수는 그중 가장 높은 측정값이에요.</string>
     <string name="act_hr_not_recorded">심박수: 이 기기에서 기록하지 않음</string>
     <string name="act_hot_season_note">더운 계절의 러닝이에요. 페이스와 심박수를 서늘한 달과 그대로 비교하기는 어려워요.</string>
-    <string name="act_gps_approx_note">물속에서는 GPS 위치가 흔들려서 거리는 대략적인 값이에요.</string>
+    <string name="act_gps_approx_note">물에서는 GPS 위치가 흔들려서 거리는 대략적인 값이에요.</string>
     <string name="act_elevation_unreliable_note">워치에 잘못된 고도가 기록되어 상승 고도를 신뢰하기 어려워요.</string>
     <string name="act_hr_chart_description">활동 중 심박수: 평균 %1$s, 최고 %2$s</string>
     <string name="act_speed_chart_description">활동 중 속도: 최고 %1$s</string>

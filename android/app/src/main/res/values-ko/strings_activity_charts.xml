@@ -34,7 +34,7 @@
     <string name="act_zone_range_open">%1$d+ bpm</string>
     <string name="act_zone_percent">%1$d%%</string>
     <string name="act_zone_row_spoken">영역 %1$d, %2$s, %3$s, %4$d퍼센트</string>
-    <string name="act_zone_range_spoken">분당 %1$d회에서 %2$d회</string>
+    <string name="act_zone_range_spoken">분당 %1$d회에서 %2$d회까지</string>
     <string name="act_zone_range_open_spoken">%1$s 이상</string>
     <string name="act_zones_chart_description">심박수 영역별 시간(분). 가장 오래 머문 영역: %1$d, %2$s.</string>
     <string name="act_zone_tooltip">영역 %1$d · %2$s · %3$d%%</string>

@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.click
@@ -231,6 +232,39 @@ class MeCardsTalkBackTest {
         compose.waitForIdle()
         assertTrue(card().talkBackText(), "running than in" in card().talkBackText())
         assertTrue(state(), state().endsWith("kilometers a month"))
+    }
+
+    /** A month's value is a phrase of the language, not the number with the "歩/日" of the axis. */
+    @Test
+    @Config(qualifiers = "ja-rJP-w411dp-h2400dp-mdpi")
+    fun theMonthsAreReadAsJapaneseSaysThem() = assertMonthsRead(
+        "歩数" to "一日あたり 9,803 歩",
+        "階数" to "一日あたり 9,803.0 階",
+        "ランニング" to "一か月あたり 9.8 キロメートル",
+        "運動量" to "一週間あたり 9,803 分",
+    )
+
+    @Test
+    @Config(qualifiers = "ko-rKR-w411dp-h2400dp-mdpi")
+    fun theMonthsAreReadAsKoreanSaysThem() = assertMonthsRead(
+        "걸음 수" to "하루 9,803걸음",
+        "오른 층수" to "하루 9,803.0층",
+        "러닝" to "한 달 9.8킬로미터",
+        "강도 운동" to "일주일에 9,803분",
+    )
+
+    /** What the marked month says after the choice of each name. */
+    private fun assertMonthsRead(vararg values: Pair<String, String>) {
+        show { OwnMonthsCard(MeSamples.months) }
+        values.forEach { (choice, value) ->
+            compose.onNodeWithText(choice).performClick()
+            compose.waitForIdle()
+            val state = SemanticsMatcher("the state ends with $value") {
+                it.config.getOrNull(SemanticsProperties.StateDescription)
+                    ?.endsWith(value) == true
+            }
+            compose.onAllNodes(state, useUnmergedTree = true).assertCountEquals(1)
+        }
     }
 
     /** The switch changes the words and the dots, never the size of the card. */

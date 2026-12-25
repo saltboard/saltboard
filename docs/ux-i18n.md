@@ -166,7 +166,8 @@ Português (Portugal) as equal choices. Numbers and dates come from CLDR through
   versions break inside words. `ChoiceLabelFit` counts a break inside a Korean word as one that does not fit, so
   `WholeWordsText` and the button groups keep Korean words whole like German ones, where the platform can.
 - Behind a number stands a unit with a slash (`/天`, `/日`, `/일`); TalkBack reads a phrase instead
-  (`trends_per_day_value`, `trends_per_week_value`: `每天 9,000`, `一日あたり 9,000`, `하루 9,000`).
+  (`trends_per_day_value`, `trends_per_week_value`, `me_months_spoken_*`: `每天 9,000`, `一日あたり 9,000`,
+  `하루 9,000`).
 - Digits: Chinese, Japanese and Korean use Latin digits (CLDR default numbering). Their strings still take every number
   as a placeholder (`%1$s 小時`, `%1$s 分`), as every language does (§3.4).
 - Date formats are where fixed patterns fail most: `d MMM` gives `6 12月`; only CLDR skeletons (§3.3) and

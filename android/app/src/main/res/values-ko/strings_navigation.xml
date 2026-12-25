@@ -34,6 +34,6 @@
     <string name="activities_filter_empty">이 필터에 맞는 활동이 없어요</string>
     <string name="freshness_as_of">%1$s 기준</string>
     <string name="freshness_offline">오프라인 · %1$s 저장</string>
-    <string name="freshness_online">다시 온라인</string>
+    <string name="freshness_online">다시 연결됨</string>
     <string name="freshness_refresh">새로 고침</string>
 </resources>
