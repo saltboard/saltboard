@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Dutch (nl). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <plurals name="sessions_offer_apart">
+        <item quantity="one">%2$s sessie %1$s, %3$s ertussen</item>
+        <item quantity="other">%2$s sessies %1$s, %3$s ertussen</item>
+    </plurals>
+    <plurals name="sessions_offer_in_a_row">
+        <item quantity="one">%2$s sessie %1$s achter elkaar</item>
+        <item quantity="other">%2$s sessies %1$s achter elkaar</item>
+    </plurals>
+    <string name="sessions_join">Samenvoegen</string>
+    <string name="sessions_keep_apart">Apart houden</string>
+    <string name="sessions_join_with">Samenvoegen met…</string>
+    <plurals name="sessions_joined_only_here">
+        <item quantity="one">%1$s sessie samengevoegd, alleen in Saltboard</item>
+        <item quantity="other">%1$s sessies samengevoegd, alleen in Saltboard</item>
+    </plurals>
+    <string name="sessions_kept_apart">Sessies blijven apart</string>
+    <string name="sessions_not_stored">Opslaan op je telefoon mislukt</string>
+    <string name="joined_whole">Totaal</string>
+    <string name="joined_part">Deel %1$s</string>
+    <string name="joined_in_part">in deel %1$s</string>
+    <string name="joined_whole_value">Totaal: %1$s</string>
+    <string name="joined_part_value">Deel %1$s: %2$s</string>
+    <string name="joined_recorded">Opgenomen</string>
+    <string name="joined_fastest_wave">Snelste golf</string>
+    <string name="joined_longest_wave">Langste golf</string>
+    <string name="joined_longest_wave_time">Tijd van langste golf</string>
+    <string name="joined_start">Start</string>
+    <string name="joined_break">Pauze</string>
+    <string name="joined_start_to_finish">Van begin tot eind</string>
+    <plurals name="joined_map_description">
+        <item quantity="one">Kaart met de route van %1$s deel</item>
+        <item quantity="other">Kaart met de routes van %1$s delen</item>
+    </plurals>
+    <string name="joined_map_part">Kaart met de route van deel %1$s</string>
+    <string name="joined_part_no_gps">Geen gps in deel %1$s</string>
+    <plurals name="joined_hr_description">
+        <item quantity="one">Hartslag van %1$s deel over de dag: gemiddeld %2$s, hoogste %3$s slagen per minuut</item>
+        <item quantity="other">Hartslag van %1$s delen over de dag, met een onderbreking bij elke pauze: gemiddeld %2$s, hoogste %3$s slagen per minuut</item>
+    </plurals>
+    <string name="joined_part_missing">Deel %1$s staat nog niet volledig op deze telefoon. De ontbrekende details volgen zodra het geladen is.</string>
+    <string name="joined_part_details">Details van deel %1$s</string>
+    <string name="joined_no_value">geen waarde</string>
+    <string name="joined_more">Meer opties</string>
+</resources>

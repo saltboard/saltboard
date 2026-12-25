@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Dutch (nl). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="update_required_title">Update nodig</string>
+    <string name="update_required_body">Deze versie van Saltboard (%1$s) wordt niet meer ondersteund. Installeer versie %2$s of nieuwer om verder te gaan.</string>
+    <string name="update_required_why">Waarom?</string>
+    <string name="update_message_label">Bericht van de ontwikkelaars (in het Engels)</string>
+    <string name="update_action_update">Bijwerken</string>
+    <string name="update_action_not_now">Niet nu</string>
+    <string name="update_recommended_title">Update aanbevolen</string>
+    <string name="update_recommended_body">Saltboard %1$s of nieuwer wordt aanbevolen. Werk bij wanneer het je uitkomt.</string>
+    <string name="update_available_title">Versie %1$s beschikbaar</string>
+    <string name="update_available_body">Er staat een nieuwe versie van Saltboard op GitHub.</string>
+    <string name="settings_section_updates">Updates</string>
+    <string name="settings_updates_off">Uit</string>
+    <string name="settings_updates_off_hint">Vraagt GitHub nooit naar nieuwe versies.</string>
+    <string name="settings_updates_stable">Stabiel</string>
+    <string name="settings_updates_stable_hint">Zoekt één keer per dag naar een nieuwe stabiele versie.</string>
+    <string name="settings_updates_nightly">Nightly</string>
+    <string name="settings_updates_nightly_hint">Eén keer per dag, nieuwere stabiele versies en de nightly-build: één keer per nacht gemaakt van de laatste wijzigingen, kan fouten bevatten.</string>
+    <string name="settings_updates_canary">Canary</string>
+    <string name="settings_updates_canary_hint">Eén keer per dag, nieuwere stabiele versies en de canary-build: gemaakt na elke wijziging, met de grootste kans op fouten.</string>
+    <string name="settings_updates_privacy_title">Wat GitHub ziet</string>
+    <string name="settings_updates_privacy">De updatecontrole vraagt GitHub hoogstens één keer per dag en stuurt geen account of apparaat-ID mee; GitHub ziet je IP-adres, de tijd en de appversie. De controle op verplichte updates (één keer per dag) staat altijd aan.</string>
+</resources>

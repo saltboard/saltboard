@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Italian (it). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="settings_surf_art">Illustrazioni</string>
+    <string name="settings_surf_art_hint">Scene sportive e confronti divertenti</string>
+
+    <string name="act_sweat_loss">Sudore perso</string>
+    <string name="act_sweat_garmin_estimate">Stima di Garmin</string>
+    <string name="act_sweat_info_text">Il sudore perso è la stima di Garmin dei liquidi che hai perso durante questa attività. Garmin non pubblica il metodo di calcolo, quindi consideralo un’indicazione di massima. Non è una raccomandazione su quanto bere.</string>
+
+    <plurals name="cmp_palms">
+        <item quantity="one">≈ %1$s palma</item>
+        <item quantity="many">≈ %1$s di palme</item>
+        <item quantity="other">≈ %1$s palme</item>
+    </plurals>
+    <plurals name="cmp_pool_lengths">
+        <item quantity="one">≈ %1$s vasca olimpica</item>
+        <item quantity="many">≈ %1$s di vasche olimpiche</item>
+        <item quantity="other">≈ %1$s vasche olimpiche</item>
+    </plurals>
+    <string name="cmp_palm_info">Per farti un’idea: una palma da cocco alta misura circa %1$s.</string>
+    <string name="cmp_pool_info">Per farti un’idea: una vasca di una piscina olimpica misura %1$s.</string>
+    <string name="act_stat_info_action">Mostra i dettagli</string>
+
+    <string name="act_laps_title">Lap</string>
+    <string name="act_splits_title">Parziali</string>
+    <string name="act_intervals_title">Ripetute</string>
+    <string name="act_splits_per_km">al km</string>
+    <string name="act_intervals_repeat">%1$d × %2$s</string>
+    <string name="act_laps_auto">Auto Lap ogni %1$s</string>
+    <string name="act_laps_button">Pulsante Lap</string>
+    <string name="act_splits_computed">Calcolati dal GPS (nessun lap registrato)</string>
+    <string name="act_laps_workout">Fasi dell’allenamento dall’orologio</string>
+    <string name="act_laps_pool">Piscina %1$s</string>
+    <string name="act_laps_faster">più veloce</string>
+    <string name="act_laps_slower">più lento</string>
+    <string name="act_laps_elevation_note">Ombreggiato = profilo altimetrico</string>
+    <string name="act_laps_grey_note">Grigio = riscaldamento, recupero, defaticamento</string>
+    <string name="act_laps_rest_note">Grigio = pausa</string>
+    <string name="act_laps_fastest">Più veloce</string>
+    <string name="act_col_lap">Lap</string>
+    <string name="act_col_km">km</string>
+    <string name="act_col_interval">Ripetuta</string>
+    <string name="act_col_step">Fase</string>
+    <string name="act_col_pace_km">Passo /km</string>
+    <string name="act_col_pace_per_meters">Passo /%1$s m</string>
+    <string name="act_col_pace_per_yards">Passo /%1$s yd</string>
+    <string name="act_col_split_per_meters">Split /%1$s m</string>
+    <string name="act_col_pace">Passo</string>
+    <string name="act_col_vs_avg">vs media</string>
+    <string name="act_col_avg_hr">FC media</string>
+    <string name="act_col_dist">Dist.</string>
+    <string name="act_col_time">Tempo</string>
+    <string name="act_col_kmh">km/h</string>
+    <string name="act_col_avg_w">W medi</string>
+    <string name="act_col_elev">Quota ↑ / ↓</string>
+    <string name="act_col_swolf">SWOLF</string>
+    <string name="act_lap_rest">Pausa %1$s</string>
+    <string name="act_lap_length">Vasca %1$d</string>
+    <string name="act_step_warmup">Riscaldamento</string>
+    <string name="act_step_cooldown">Defaticamento</string>
+    <string name="act_step_recovery">Recupero</string>
+    <string name="act_step_rest">Pausa</string>
+    <string name="act_step_work">Lavoro</string>
+    <string name="act_step_numbered">%1$d · %2$s</string>
+    <string name="act_laps_show_all">Mostra tutto (%1$d)</string>
+    <string name="act_laps_show_lengths">Mostra le vasche: %1$s</string>
+    <string name="act_laps_hide_lengths">Nascondi le vasche: %1$s</string>
+    <string name="act_lap_faster_by">%1$s più veloce della media</string>
+    <string name="act_lap_slower_by">%1$s più lento della media</string>
+    <string name="act_lap_same_as_avg">uguale alla media</string>
+    <string name="act_lap_hr_spoken">frequenza cardiaca %1$s</string>
+    <string name="act_lap_power_spoken">potenza media %1$s</string>
+    <string name="act_lap_climb_spoken">ascesa %1$s, discesa %2$s</string>
+    <string name="act_lap_show_whole">Mostra tutta l’attività</string>
+    <string name="act_laps_chart_description">%1$s rispetto alla media di %2$s.</string>
+    <string name="act_laps_chart_fastest">Più veloce: %1$s, %2$s, %3$s.</string>
+    <string name="act_laps_chart_slowest">Più lento: %1$s, %2$s.</string>
+    <string name="act_stat_lap_calories">Calorie · totale del lap</string>
+
+    <string name="act_lap_number">Lap %1$d</string>
+    <string name="act_split_number">Parziale %1$d</string>
+    <string name="act_interval_number">Ripetuta %1$d</string>
+    <string name="act_lap_no_gps">Nessun GPS per questo lap</string>
+    <string name="act_split_no_gps">Nessun GPS per questo parziale</string>
+    <string name="act_interval_no_gps">Nessun GPS per questa ripetuta</string>
+    <string name="act_map_of_lap">Mappa del lap %1$d</string>
+    <string name="act_map_of_split">Mappa del parziale %1$d</string>
+    <string name="act_map_of_interval">Mappa della ripetuta %1$d</string>
+    <string name="act_map_no_route_wave">Nessun percorso sulla mappa per l’onda %1$d</string>
+    <string name="act_map_no_route_run">Nessun percorso sulla mappa per la discesa %1$d</string>
+    <string name="act_map_no_route_lap">Nessun percorso sulla mappa per il lap %1$d</string>
+    <string name="act_map_no_route_split">Nessun percorso sulla mappa per il parziale %1$d</string>
+    <string name="act_map_no_route_interval">Nessun percorso sulla mappa per la ripetuta %1$d</string>
+    <string name="act_map_of_whole_session">Mappa di tutta la sessione</string>
+    <string name="act_map_of_whole_run">Mappa di tutta la corsa</string>
+    <string name="act_map_of_whole_walk">Mappa di tutta la camminata</string>
+    <string name="act_map_of_whole_hike">Mappa di tutta l’escursione</string>
+    <string name="act_map_of_whole_ride">Mappa di tutta l’uscita in bici</string>
+    <string name="act_map_of_whole_swim">Mappa di tutta la nuotata</string>
+    <string name="act_map_of_whole_activity">Mappa di tutta l’attività</string>
+    <string name="act_whole_session">Sessione</string>
+    <string name="act_whole_run">Tutta la corsa</string>
+    <string name="act_whole_walk">Tutta la camminata</string>
+    <string name="act_whole_hike">Tutta l’escursione</string>
+    <string name="act_whole_ride">Tutta l’uscita</string>
+    <string name="act_whole_swim">Tutta la nuotata</string>
+    <string name="act_whole_activity">Tutta l’attività</string>
+    <plurals name="act_count_waves">
+        <item quantity="one">%1$d onda</item>
+        <item quantity="many">%1$d di onde</item>
+        <item quantity="other">%1$d onde</item>
+    </plurals>
+    <plurals name="act_count_runs">
+        <item quantity="one">%1$d discesa</item>
+        <item quantity="many">%1$d di discese</item>
+        <item quantity="other">%1$d discese</item>
+    </plurals>
+    <plurals name="act_count_laps">
+        <item quantity="one">%1$d lap</item>
+        <item quantity="many">%1$d di lap</item>
+        <item quantity="other">%1$d lap</item>
+    </plurals>
+    <plurals name="act_count_splits">
+        <item quantity="one">%1$d parziale</item>
+        <item quantity="many">%1$d di parziali</item>
+        <item quantity="other">%1$d parziali</item>
+    </plurals>
+    <plurals name="act_count_intervals">
+        <item quantity="one">%1$d ripetuta</item>
+        <item quantity="many">%1$d di ripetute</item>
+        <item quantity="other">%1$d ripetute</item>
+    </plurals>
+    <string name="act_scope_entry_of">%1$s di %2$d</string>
+    <string name="act_scope_stats_entry">I dati si riferiscono solo a questa selezione</string>
+    <string name="act_scope_announce_whole">%1$s, %2$s. I dati si riferiscono all’insieme.</string>
+
+    <string name="act_fit_title_waves">Onde non caricate</string>
+    <string name="act_fit_title_laps">Lap non caricati</string>
+    <string name="act_fit_title_details">Alcuni dettagli non sono stati caricati</string>
+    <string name="act_fit_offline">Sei offline. Onde, discese, lap e modello dell’orologio provengono dal file dell’attività, che Saltboard scarica da Garmin una sola volta. Riproverà quando tornerai online.</string>
+    <string name="act_fit_rate_limited">Garmin è occupato, quindi non è stato possibile scaricare il file dell’attività con onde, discese, lap e modello dell’orologio. Riprova tra un minuto.</string>
+    <string name="act_fit_failed">Non è stato possibile scaricare da Garmin il file dell’attività con onde, discese, lap e modello dell’orologio.</string>
+    <string name="act_fit_no_file">Garmin non ha un file dell’orologio per questa attività, quindi onde, discese, lap e modello dell’orologio non vengono mostrati.</string>
+    <string name="act_fit_unreadable">Saltboard non è riuscito a leggere il file dell’orologio per questa attività, quindi onde, discese, lap e modello dell’orologio non vengono mostrati.</string>
+    <string name="act_loading_map">Caricamento della mappa</string>
+    <string name="act_loading_heart_rate_chart">Caricamento del grafico della frequenza cardiaca</string>
+    <string name="act_loading_speed_chart">Caricamento del grafico della velocità</string>
+    <string name="act_details_title">Mappa e grafici non caricati</string>
+    <string name="act_details_offline">Sei offline. Mappa e grafici verranno caricati quando tornerai online.</string>
+    <string name="act_details_failed">Garmin non ha inviato la mappa e i grafici. Riprova tra poco.</string>
+    <string name="act_details_title_charts">Grafici non caricati</string>
+    <string name="act_details_offline_charts">Sei offline. I grafici verranno caricati quando tornerai online.</string>
+    <string name="act_details_failed_charts">Garmin non ha inviato i grafici. Riprova tra poco.</string>
+    <string name="act_details_title_map">Mappa non caricata</string>
+    <string name="act_details_offline_map">Sei offline. La mappa verrà caricata quando tornerai online.</string>
+    <string name="act_details_failed_map">Garmin non ha inviato la mappa. Riprova tra poco.</string>
+</resources>

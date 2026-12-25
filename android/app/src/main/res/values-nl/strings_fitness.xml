@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Dutch (nl). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="fitness_card_title">Fitheid</string>
+    <string name="fitness_vo2max">VO2 max</string>
+    <string name="fitness_age">Fitnessleeftijd</string>
+    <string name="fitness_unit_years">jaar</string>
+    <string name="fitness_age_updated">Bijgewerkt %1$s</string>
+    <string name="fitness_actual_age">Werkelijke leeftijd %1$d</string>
+    <string name="fitness_achievable">Haalbaar %1$d</string>
+    <plurals name="fitness_age_a11y">
+        <item quantity="one">Fitnessleeftijd, %1$d jaar</item>
+        <item quantity="other">Fitnessleeftijd, %1$d jaar</item>
+    </plurals>
+
+    <string name="fitness_change">%1$s in %2$s</string>
+    <string name="fitness_change_same">Ongeveer gelijk over %1$s</string>
+    <string name="fitness_period_30d">%1$s dagen</string>
+    <string name="fitness_period_90d">%1$s dagen</string>
+    <string name="fitness_period_1y">een jaar</string>
+    <string name="fitness_period_all">%1$s jaar</string>
+
+    <string name="fitness_vo2_running_estimate">Schatting voor hardlopen · bijgewerkt op %1$s</string>
+    <string name="fitness_vo2_cycling_estimate">Schatting voor fietsen · bijgewerkt op %1$s</string>
+    <string name="fitness_vo2_none">Nog geen VO2 max-schatting. Garmin schat die na buiten hardlopen of wandelen met hartslag.</string>
+    <string name="fitness_vo2_legend">Punten = dagen waarop Garmin de schatting heeft bijgewerkt. Onderbroken lijn = sindsdien geen nieuwe schatting.</string>
+    <string name="fitness_vo2_band_legend">De gekleurde band is je gebruikelijke VO2 max (gemiddelde van deze periode ± %1$s).</string>
+    <string name="fitness_vo2_no_new">Geen nieuwe schatting in deze periode</string>
+    <string name="fitness_vo2_changed">Van %1$s naar %2$s op %3$s</string>
+    <string name="fitness_vo2_no_change_since">Geen verandering sinds %1$s</string>
+    <string name="fitness_vo2_stale">Geen nieuwe schatting sinds %1$s</string>
+    <string name="fitness_vo2_info">Garmin werkt VO2 max bij na buiten hardlopen of wandelen met hartslag. Watersport werkt de waarde niet bij.</string>
+    <string name="fitness_vo2_stale_why">Waarom VO2 max niet wordt bijgewerkt</string>
+    <string name="fitness_vo2_tooltip_running">%1$s · %2$s (hardlopen)</string>
+    <string name="fitness_vo2_tooltip_cycling">%1$s · %2$s (fietsen)</string>
+    <string name="fitness_running">Hardlopen</string>
+    <string name="fitness_cycling">Fietsen</string>
+    <string name="fitness_lowest">Laagste</string>
+    <string name="fitness_highest">Hoogste</string>
+    <string name="fitness_updates">Updates</string>
+    <plurals name="fitness_vo2_chart_desc">
+        <item quantity="one">VO2 max over %1$s: %2$d schatting, van %3$s tot %4$s, laatste %5$s op %6$s.</item>
+        <item quantity="other">VO2 max over %1$s: %2$d schattingen, van %3$s tot %4$s, laatste %5$s op %6$s.</item>
+    </plurals>
+    <string name="fitness_vo2_history_running">hardlopen · %1$s</string>
+    <string name="fitness_vo2_history_cycling">fietsen · %1$s</string>
+    <string name="fitness_vo2_change_before">%1$s vergeleken met de %2$s dagen ervoor</string>
+    <string name="fitness_vo2_change_before_same">Ongeveer gelijk aan de %1$s dagen ervoor</string>
+    <string name="fitness_vo2_medians">Typische waarde van de laatste %1$s dagen: %2$s, daarvoor: %3$s</string>
+    <string name="fitness_vo2_change_years">%1$s van %2$s tot %3$s (typische waarde per jaar)</string>
+    <string name="fitness_vo2_change_years_same">Ongeveer gelijk van %1$s tot %2$s (typische waarde per jaar)</string>
+    <string name="fitness_vo2_estimates">Schattingen</string>
+    <string name="fitness_vo2_year_median">Typische waarde per jaar</string>
+    <string name="fitness_vo2_show_earlier">Eerdere tonen</string>
+    <string name="fitness_vo2_loading_earlier">Een eerder jaar laden</string>
+    <string name="fitness_vo2_first_estimate">Eerste schatting gevonden: %1$s. Teruggezocht tot %2$s.</string>
+    <string name="fitness_vo2_none_found">Geen schatting gevonden. Teruggezocht tot %1$s.</string>
+    <string name="fitness_vo2_show_running">Schattingen voor hardlopen tonen</string>
+    <string name="fitness_vo2_show_cycling">Schattingen voor fietsen tonen</string>
+    <plurals name="fitness_vo2_all_desc">
+        <item quantity="one">VO2 max, %1$s: %2$d schatting, van %3$s tot %4$s, laatste %5$s op %6$s.</item>
+        <item quantity="other">VO2 max, %1$s: %2$d schattingen, van %3$s tot %4$s, laatste %5$s op %6$s.</item>
+    </plurals>
+    <string name="fitness_about_vo2">Garmins schatting van de meeste zuurstof die je lichaam bij volle inspanning kan gebruiken, per kilogram lichaamsgewicht per minuut. Je horloge schat dit op basis van hartslag en tempo tijdens buiten hardlopen en wandelen (of fietsen met een vermogensmeter). Wakesurf- en zwemsessies werken de waarde niet bij. Hoger betekent over het algemeen fitter; vergelijk de waarde met je eigen trend.</string>
+
+    <string name="fitness_age_line">Werkelijke leeftijd %1$d · haalbaar %2$d · schatting van Garmin</string>
+    <string name="fitness_age_line_no_achievable">Werkelijke leeftijd %1$d · schatting van Garmin</string>
+    <string name="fitness_age_line_estimate">Schatting van Garmin</string>
+    <string name="fitness_age_none">Geen fitnessleeftijd van Garmin voor deze periode.</string>
+    <string name="fitness_weekly">per week · %1$s</string>
+    <string name="fitness_partial">Sommige weken zijn niet geladen</string>
+    <string name="fitness_age_tooltip">%1$s · %2$s jaar</string>
+    <string name="fitness_ref_actual">Werkelijke leeftijd %1$d</string>
+    <string name="fitness_ref_achievable">Haalbaar %1$d</string>
+    <plurals name="fitness_age_chart_desc">
+        <item quantity="one">Fitnessleeftijd over %1$s: %2$d weekwaarde, van %3$s tot %4$s jaar.</item>
+        <item quantity="other">Fitnessleeftijd over %1$s: %2$d weekwaarden, van %3$s tot %4$s jaar.</item>
+    </plurals>
+    <string name="fitness_factors_title">Waar Garmin naar kijkt</string>
+    <string name="fitness_factor_vigorous_minutes">Intensieve minuten / week</string>
+    <string name="fitness_factor_vigorous_days">Intensieve dagen / week</string>
+    <string name="fitness_factor_rhr">Hartslag in rust</string>
+    <string name="fitness_factor_body_fat">Lichaamsvet</string>
+    <string name="fitness_factor_bmi">BMI</string>
+    <string name="fitness_factor_average_target">Gemiddelde van %1$d weken · streefwaarde van Garmin %2$s</string>
+    <string name="fitness_factor_target">Streefwaarde van Garmin %1$s</string>
+    <string name="fitness_factor_reading">Meting van %1$s</string>
+    <string name="fitness_factor_older">oudere meting</string>
+    <string name="fitness_about_age">Garmins schatting van hoe je fitheid zich verhoudt tot die van mensen van andere leeftijden. Op huidige horloges combineert Garmin je VO2 max met hartslag in rust, intensieve activiteit en lichaamsvet of BMI. Garmin publiceert de formule niet, dus zie het als een trend, niet als een meting.</string>
+
+    <string name="metric_range_all">Alles</string>
+    <string name="metric_range_all_long">Laatste %1$s jaar, per week</string>
+</resources>

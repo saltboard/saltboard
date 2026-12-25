@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Italian (it). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="act_loading_more">Caricamento di altre attività</string>
+
+    <string name="act_sports_all">Tutte</string>
+    <string name="act_sports_more">Altri sport</string>
+    <string name="sports_not_recently">Non di recente</string>
+    <string name="sports_last">Ultima volta: %1$s</string>
+    <string name="act_filter_period">Periodo</string>
+    <string name="act_filter_clear_all">Cancella</string>
+    <string name="act_filter_clear_filters">Cancella i filtri</string>
+    <string name="act_filter_more_selected">%1$s +%2$d</string>
+    <string name="act_filter_type_cd">Filtro per tipo: %1$s</string>
+    <string name="act_filter_period_cd">Filtro per periodo: %1$s</string>
+    <string name="act_filter_none">nessuno</string>
+    <string name="act_filter_option">%1$s · %2$s</string>
+    <plurals name="act_filter_option_cd">
+        <item quantity="one">%1$s, %2$d attività</item>
+        <item quantity="many">%1$s, %2$d di attività</item>
+        <item quantity="other">%1$s, %2$d attività</item>
+    </plurals>
+    <plurals name="act_filter_summary_count">
+        <item quantity="one">%1$s attività</item>
+        <item quantity="many">%1$s di attività</item>
+        <item quantity="other">%1$s attività</item>
+    </plurals>
+    <string name="act_summary_in_water">%1$s in acqua</string>
+    <string name="act_summary_active_kcal">%1$s kcal attive</string>
+    <string name="act_summary_cd">Riepilogo: %1$s</string>
+    <string name="act_summary_in_water_spoken">%1$s in acqua</string>
+    <string name="act_summary_of_which_in_water_spoken">di cui %1$s in acqua</string>
+    <plurals name="act_summary_active_kcal_spoken">
+        <item quantity="one">%1$s chilocaloria attiva</item>
+        <item quantity="many">%1$s di chilocalorie attive</item>
+        <item quantity="other">%1$s chilocalorie attive</item>
+    </plurals>
+    <string name="act_filter_groups">Gruppi</string>
+    <string name="act_filter_types">Tipi</string>
+    <string name="act_filter_more">Altri (%1$d)</string>
+    <string name="act_filter_less">Meno</string>
+    <string name="act_filter_done">Fine</string>
+    <string name="act_filter_reading">Lettura della cronologia delle attività…</string>
+    <string name="act_filter_still_reading">Lettura della cronologia ancora in corso, i conteggi possono aumentare.</string>
+    <string name="act_filter_no_types">Nessuna attività in questo periodo</string>
+    <string name="act_filter_any_time">Sempre</string>
+    <string name="act_filter_last_30_days">Ultimi %1$s giorni</string>
+    <string name="act_filter_this_year">Quest’anno</string>
+    <string name="act_filter_years">Anni</string>
+    <string name="act_filter_custom">Periodo personalizzato…</string>
+    <string name="act_filter_custom_title">Scegli le date</string>
+
+    <string name="act_open_map">Apri la mappa a schermo intero</string>
+    <string name="act_close_map">Chiudi la mappa</string>
+    <string name="act_session_of">Sessione %1$d di %2$d della giornata</string>
+    <string name="act_water_hr_note">In acqua la frequenza cardiaca al polso è meno precisa</string>
+    <string name="act_water_hr_sheet">L’acqua e i movimenti rapidi delle braccia disturbano il sensore ottico di frequenza cardiaca dell’orologio, quindi in acqua i valori possono essere troppo bassi o irregolari. Una fascia cardio abbinata all’orologio è più precisa.</string>
+    <string name="act_hr_avg_max_sheet">FC media è la media dell’attività, dell’onda o del lap che stai guardando; FC max è il valore più alto.</string>
+    <string name="act_hr_not_recorded">Frequenza cardiaca: non registrata da questo dispositivo</string>
+    <string name="act_hot_season_note">Corsa nella stagione calda. Passo e FC non sono direttamente confrontabili con i mesi più freschi.</string>
+    <string name="act_gps_approx_note">In acqua il GPS è meno preciso, quindi la distanza è approssimativa.</string>
+    <string name="act_elevation_unreliable_note">L’orologio ha registrato valori di quota non validi, quindi l’ascesa totale non è affidabile.</string>
+    <string name="act_hr_chart_description">Frequenza cardiaca durante l’attività: media %1$s, massima %2$s</string>
+    <string name="act_speed_chart_description">Velocità durante l’attività: massima %1$s</string>
+    <string name="act_chart_waves_legend">Le aree ombreggiate sono le onde</string>
+    <string name="act_chart_runs_legend">Le aree ombreggiate sono le discese</string>
+    <plurals name="act_chart_waves_description">
+        <item quantity="one">L’area ombreggiata indica %1$d onda.</item>
+        <item quantity="many">Le aree ombreggiate indicano %1$d di onde.</item>
+        <item quantity="other">Le aree ombreggiate indicano %1$d onde.</item>
+    </plurals>
+    <plurals name="act_chart_runs_description">
+        <item quantity="one">L’area ombreggiata indica %1$d discesa.</item>
+        <item quantity="many">Le aree ombreggiate indicano %1$d di discese.</item>
+        <item quantity="other">Le aree ombreggiate indicano %1$d discese.</item>
+    </plurals>
+
+    <string name="act_stat_duration">Durata</string>
+    <string name="act_stat_session_time">Sessione</string>
+    <string name="act_stat_moving_time">In movimento</string>
+    <string name="act_stat_distance">Distanza</string>
+    <string name="act_stat_distance_approx">Distanza (circa)</string>
+    <string name="act_stat_avg_pace">Passo medio</string>
+    <string name="act_stat_avg_split">Split medio</string>
+    <string name="act_stat_avg_speed">Velocità media</string>
+    <string name="act_stat_max_speed">Velocità max</string>
+    <string name="act_stat_avg_hr">FC media</string>
+    <string name="act_stat_max_hr">FC max</string>
+    <string name="act_stat_cadence">Cadenza</string>
+    <string name="act_stat_stride">Lunghezza passo</string>
+    <string name="act_stat_elevation_gain">Ascesa totale</string>
+    <string name="act_stat_power">Potenza media</string>
+    <string name="act_stat_training_effect">Effetto aerobico</string>
+    <string name="act_stat_calories">Calorie</string>
+    <string name="act_calories_active">attive</string>
+    <string name="act_calories_resting">a riposo</string>
+    <string name="act_stat_steps">Passi</string>
+    <string name="act_stat_intensity_minutes">Intensità</string>
+    <string name="act_stat_swolf">SWOLF</string>
+    <string name="act_stat_strokes">Bracciate</string>
+    <string name="act_stat_stroke_rate">Freq. bracciate</string>
+    <string name="act_stat_stroke_distance">Dist. per bracciata</string>
+    <string name="act_stat_water_temp">Temp. acqua</string>
+
+    <string name="act_waves_title">Onde</string>
+    <string name="act_stat_longest_run">Discesa più lunga</string>
+    <string name="act_stat_active_time">Tempo attivo</string>
+    <string name="act_runs_title">Discese</string>
+    <string name="act_wave_number">Onda %1$d</string>
+    <string name="act_run_number">Discesa %1$d</string>
+    <string name="act_wave_longest">La più lunga</string>
+    <string name="act_run_longest">La più lunga</string>
+    <string name="act_run_avg">media %1$s</string>
+    <string name="act_run_max">max %1$s</string>
+
+    <string name="act_scope_session_cd">Tutta la sessione</string>
+    <string name="act_map_of_wave">Mappa dell’onda %1$d</string>
+    <string name="act_map_of_run">Mappa della discesa %1$d</string>
+    <string name="act_wave_no_gps">Nessun GPS per questa onda</string>
+    <string name="act_run_no_gps">Nessun GPS per questa discesa</string>
+
+    <string name="act_chart_heart_rate">Frequenza cardiaca</string>
+    <string name="act_chart_speed">Velocità</string>
+
+    <string name="act_type_running">Corsa</string>
+    <string name="act_type_treadmill_running">Tapis roulant</string>
+    <string name="act_type_trail_running">Trail running</string>
+    <string name="act_type_indoor_running">Corsa indoor</string>
+    <string name="act_type_track_running">Corsa in pista</string>
+    <string name="act_type_walking">Camminata</string>
+    <string name="act_type_casual_walking">Passeggiata</string>
+    <string name="act_type_speed_walking">Camminata veloce</string>
+    <string name="act_type_hiking">Escursionismo</string>
+    <string name="act_type_mountaineering">Alpinismo</string>
+    <string name="act_type_cycling">Ciclismo</string>
+    <string name="act_type_road_biking">Bici da strada</string>
+    <string name="act_type_mountain_biking">Mountain bike</string>
+    <string name="act_type_gravel_cycling">Gravel</string>
+    <string name="act_type_indoor_cycling">Ciclismo indoor</string>
+    <string name="act_type_e_bike_fitness">E-bike</string>
+    <string name="act_type_lap_swimming">Nuoto in piscina</string>
+    <string name="act_type_open_water_swimming">Nuoto in acque libere</string>
+    <string name="act_type_wakesurfing">Wakesurf</string>
+    <string name="act_type_wakeboarding">Wakeboard</string>
+    <string name="act_type_surfing">Surf</string>
+    <string name="act_type_stand_up_paddleboarding">SUP</string>
+    <string name="act_type_kayaking">Kayak</string>
+    <string name="act_type_rowing">Canottaggio</string>
+    <string name="act_type_indoor_rowing">Canottaggio indoor</string>
+    <string name="act_type_kiteboarding">Kitesurf</string>
+    <string name="act_type_windsurfing">Windsurf</string>
+    <string name="act_type_sailing">Vela</string>
+    <string name="act_type_strength_training">Forza</string>
+    <string name="act_type_indoor_cardio">Cardio indoor</string>
+    <string name="act_type_hiit">HIIT</string>
+    <string name="act_type_yoga">Yoga</string>
+    <string name="act_type_pilates">Pilates</string>
+    <string name="act_type_elliptical">Ellittica</string>
+    <string name="act_type_stair_climbing">Scale</string>
+    <string name="act_type_resort_skiing">Sci</string>
+    <string name="act_type_resort_skiing_snowboarding">Sci e snowboard</string>
+    <string name="act_type_resort_snowboarding">Snowboard</string>
+    <string name="act_type_padel">Padel</string>
+    <string name="act_type_incident_detected">Incidente rilevato</string>
+    <string name="act_type_multi_sport">Multisport</string>
+    <string name="act_type_other">Altro</string>
+</resources>

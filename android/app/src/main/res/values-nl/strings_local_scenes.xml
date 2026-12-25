@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Dutch (nl). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="surf_mode">Surfmodus</string>
+    <string name="share_surf_mode_hint_off">De scène past bij waar je was: %1$s. Zet aan voor de tropische surfscène, nu en bij volgende keren delen.</string>
+    <string name="share_surf_mode_hint_on">Tropische surfscène, waar je ook was. Ook gebruikt bij volgende keren delen.</string>
+    <string name="settings_surf_mode_hint">Altijd tropische surfscènes in gedeelde afbeeldingen. Uit: de scène past bij waar de activiteit begon, bepaald op deze telefoon.</string>
+    <string name="scene_setting_tropical">een tropische kust</string>
+    <string name="scene_setting_coast">een koele kust</string>
+    <string name="scene_setting_countryside">het platteland</string>
+    <string name="scene_setting_winter">sneeuw</string>
+    <string name="scene_setting_mountains">de bergen</string>
+    <string name="scene_setting_desert">de woestijn</string>
+</resources>

@@ -15,6 +15,7 @@ import io.github.saltboard.core.ui.session.SessionHero
 import io.github.saltboard.core.ui.session.SessionMetricKind
 import io.github.saltboard.core.ui.session.metricUnit
 import io.github.saltboard.core.ui.session.partName
+import io.github.saltboard.core.ui.spokenParts
 
 /**
  * The numbers of the whole, or of the part at [selected], on the strong card of the sport
@@ -47,11 +48,11 @@ internal fun JoinedHero(ui: JoinedUi, selected: Int?, modifier: Modifier = Modif
 private fun inPart(index: Int): String =
     stringResource(R.string.joined_in_part, Format.integer(index + 1))
 
-/** "Fastest wave 22.4 kilometers per hour in part 2"; "17 waves" needs no label before it. */
+/** "Fastest wave, 22.4 kilometers per hour, in part 2"; "17 waves" needs no label before it. */
 @Composable
-private fun spoken(value: JoinedValue, waves: Boolean): String = listOfNotNull(
+private fun spoken(value: JoinedValue, waves: Boolean): String = spokenParts(
     stringResource(joinedLabel(value.metric.kind, waves))
         .takeUnless { value.known && value.metric.kind == SessionMetricKind.Waves },
     spokenValue(value),
     value.part?.let { inPart(it) },
-).joinToString(" ")
+)

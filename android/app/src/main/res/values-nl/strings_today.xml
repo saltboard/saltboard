@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Dutch (nl). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="chart_goal">Doel</string>
+    <string name="chart_desc_usual_range">%1$s Gebruikelijk bereik %2$s tot %3$s.</string>
+
+    <string name="today_go_to_today_long">Naar vandaag</string>
+
+    <string name="today_loading">Vandaag laden</string>
+    <string name="today_loading_day">Deze dag laden</string>
+    <string name="today_loading_vitals">Hartslag in rust, HRV en stress laden</string>
+    <string name="today_disclaimer">Saltboard toont trends van je Garmin-apparaat, geen medisch advies. Voel je je niet goed, neem dan contact op met een arts.</string>
+
+    <string name="today_steps_title">Stappen</string>
+    <string name="today_body_battery_title">Body Battery</string>
+    <string name="today_intensity_title">Intensiteit</string>
+    <string name="today_of_goal">van %1$s</string>
+    <string name="today_on_foot">%1$s te voet</string>
+    <string name="today_goal_met">Doel van %1$s gehaald</string>
+    <string name="today_goal_met_short">Doel gehaald</string>
+    <string name="today_a11y_of_goal">%1$s van %2$s</string>
+    <string name="today_bb_scale">energie, van %1$s</string>
+    <string name="today_at_time">om %1$s</string>
+    <string name="today_intensity_of_goal">van %1$s</string>
+    <string name="today_intensity_this_week">actieve minuten deze week</string>
+    <string name="today_intensity_that_week">actieve minuten die week</string>
+    <string name="today_intensity_day">actieve minuten op de dag</string>
+    <string name="today_sleep_last_night">Afgelopen nacht: %1$s %2$s</string>
+    <string name="today_sleep_that_night">Die nacht: %1$s %2$s</string>
+    <string name="today_sleep_score_only">Score %1$s</string>
+    <string name="today_hr_latest">%1$s om %2$s</string>
+    <string name="today_bb_high_at">Max. %1$s om %2$s</string>
+    <string name="today_bb_low_at">Min. %1$s om %2$s</string>
+    <string name="today_bb_change_today">verschil vandaag</string>
+    <string name="today_bb_change_day">verschil over de dag</string>
+    <string name="today_stress_so_far">vandaag tot nu toe</string>
+    <string name="today_stress_day">over de dag</string>
+    <string name="today_stress_not_measured">Niet gemeten</string>
+    <string name="today_activities_show_day">Alle activiteiten van de dag bekijken</string>
+    <plurals name="today_activities_more">
+        <item quantity="one">+%1$s meer</item>
+        <item quantity="other">+%1$s meer</item>
+    </plurals>
+    <string name="today_steps_syncing">Stappen worden nog gesynchroniseerd</string>
+    <string name="today_now">nu</string>
+    <string name="today_end_of_day">einde van de dag</string>
+    <string name="today_bb_high_low">max. %1$s · min. %2$s</string>
+    <string name="today_bb_high_low_spoken">hoogste %1$s, laagste %2$s</string>
+
+    <string name="hint_not_synced_title">Nog niet gesynchroniseerd</string>
+    <string name="hint_not_synced_body">Draag je horloge: zodra het met Garmin Connect synchroniseert, verschijnen je gegevens hier.</string>
+    <string name="hint_not_synced_caption">Trek daarna omlaag om te vernieuwen.</string>
+    <string name="hint_welcome_title">De golven rollen binnen! Je eerste is onderweg</string>
+    <string name="hint_welcome_body">Draag je horloge en synchroniseer het met Garmin Connect. Stappen, slaap en Body Battery verschijnen hier na de eerste synchronisatie.</string>
+    <string name="hint_recent_day_title">Nog niets van je horloge</string>
+    <string name="hint_recent_day_body">Als je het op %1$s droeg, synchroniseer het dan met Garmin Connect en trek omlaag om te vernieuwen.</string>
+    <string name="hint_old_day_title">Geen horlogegegevens voor deze dag</string>
+    <string name="hint_old_day_body">Je horloge stuurde niets voor deze dag (%1$s). Een dagje van het water af?</string>
+    <string name="hint_offline_title">Je bent offline</string>
+    <string name="hint_offline_body_today">De cijfers van vandaag worden geladen zodra je weer online bent. Er staat nog niets op deze telefoon.</string>
+    <string name="hint_offline_body_day">De cijfers van deze dag worden geladen zodra je weer online bent. Er staat nog niets op deze telefoon.</string>
+    <string name="hint_offline_body_week">De cijfers van deze week worden geladen zodra je weer online bent. Er staat nog niets op deze telefoon.</string>
+    <string name="hint_offline_body_month">De cijfers van deze maand worden geladen zodra je weer online bent. Er staat nog niets op deze telefoon.</string>
+    <string name="hint_offline_body_me">Je cijfers worden geladen zodra je weer online bent.</string>
+    <string name="hint_failed_title">Garmin niet bereikbaar</string>
+    <string name="hint_failed_body">Garmin gaf geen antwoord. Je gegevens zijn daar veilig: probeer het zo opnieuw.</string>
+    <string name="hint_rate_limited_title">Garmin heeft een pauze nodig</string>
+    <string name="hint_rate_limited_body">Te veel verzoeken voor nu. Saltboard probeert het later opnieuw (%1$s).</string>
+    <string name="hint_rate_limited_body_soon">Te veel verzoeken voor nu. Saltboard probeert het zo opnieuw.</string>
+    <string name="hint_sleep_title">Slaap</string>
+
+    <string name="reason_not_synced">niet gesynct</string>
+    <string name="reason_no_reading">geen meting</string>
+    <string name="reason_offline">offline</string>
+    <string name="reason_not_loaded">niet geladen</string>
+    <string name="reason_a11y_not_synced">nog niet gesynchroniseerd</string>
+    <string name="reason_a11y_no_reading">geen meting voor deze dag</string>
+    <string name="reason_a11y_offline">offline</string>
+    <string name="reason_a11y_not_loaded">niet geladen</string>
+    <string name="reason_sentence_not_synced">Nog niet gesynchroniseerd.</string>
+    <string name="reason_sentence_no_reading">Geen meting voor deze dag.</string>
+    <string name="today_calories_caption_after_sync">Actief en in rust verschijnen na synchronisatie</string>
+    <string name="today_calories_caption_resting_only">Alleen in rust: schatting van Garmin</string>
+    <string name="today_sleep_none_last_night">Geen slaap geregistreerd afgelopen nacht</string>
+    <string name="today_sleep_none_night">Geen slaap geregistreerd voor deze nacht</string>
+    <string name="today_activities_none_yet">Nog geen activiteiten. Tijd om een golf te pakken?</string>
+    <string name="today_updated_announcement">Vandaag bijgewerkt.</string>
+
+    <string name="today_calories_so_far">Calorieën tot nu toe</string>
+    <string name="today_calories">Calorieën</string>
+    <string name="today_calories_active">actief</string>
+    <string name="today_calories_resting">in rust</string>
+    <string name="calories_a11y">%1$s, %2$s: %3$s actief, %4$s in rust</string>
+
+    <string name="today_sleep_title">Slaap</string>
+    <string name="today_sleep_no_score">Score niet geregistreerd door dit apparaat</string>
+    <string name="today_sleep_excellent">Uitstekend</string>
+    <string name="today_sleep_good">Goed</string>
+    <string name="today_sleep_fair">Redelijk</string>
+    <string name="today_sleep_poor">Slecht</string>
+    <string name="today_sleep_stage_deep">Diep</string>
+    <string name="today_sleep_stage_light">Licht</string>
+    <string name="today_sleep_stage_rem">REM</string>
+    <string name="today_sleep_stage_awake">Wakker</string>
+    <string name="today_sleep_bed_wake">%1$s – %2$s</string>
+    <string name="today_sleep_tonight">Komende nacht: Garmin-slaapbehoefte %1$s</string>
+    <string name="today_sleep_tonight_bedtime">Komende nacht: Garmin-slaapbehoefte %1$s · naar bed %2$s</string>
+    <string name="today_sleep_not_synced">Afgelopen nacht staat nog niet in Garmin. Open Garmin Connect om je horloge te synchroniseren en trek dan omlaag om te vernieuwen.</string>
+
+    <string name="today_stress_rest">Rust</string>
+    <string name="today_stress_low">Laag</string>
+    <string name="today_stress_medium">Gemiddeld</string>
+    <string name="today_stress_high">Hoog</string>
+
+    <string name="today_vitals_rhr">HS in rust</string>
+    <string name="today_vitals_hrv">HRV</string>
+    <string name="today_vitals_stress">Stress</string>
+    <string name="today_vitals_below_usual">%1$s lager dan gewoonlijk</string>
+    <string name="today_vitals_above_usual">%1$s hoger dan gewoonlijk</string>
+    <string name="today_vitals_about_usual">zoals gewoonlijk</string>
+    <string name="today_vitals_last_night">vannacht</string>
+    <string name="today_vitals_that_night">die nacht</string>
+    <string name="today_vitals_seven_days">gem. %1$s dagen</string>
+    <string name="today_vitals_hrv_learning">Leert nog</string>
+    <string name="today_vitals_hrv_average">%1$s-daags gemiddelde: %2$s</string>
+    <string name="today_vitals_of_max">van %1$s</string>
+    <string name="today_vitals_of_max_spoken">%1$s van %2$s</string>
+
+    <string name="today_bb_stress_title">Body Battery en stress</string>
+    <string name="today_bb_charged">opgeladen</string>
+    <string name="today_bb_drained">verbruikt</string>
+    <string name="today_spo2_lowest">laagste %1$s%%</string>
+
+    <string name="today_hr_title">Hartslag</string>
+    <string name="today_hr_min">Min.</string>
+    <string name="today_hr_max">Max.</string>
+    <string name="today_hr_a11y">Hartslag gedurende de dag: laagste %1$s, hoogste %2$s</string>
+
+    <string name="today_latest_activity">Laatste activiteit</string>
+    <string name="today_weight_title">Gewicht</string>
+    <string name="today_weight_body_fat">Lichaamsvet %1$s%%</string>
+    <string name="today_vo2_new">Nieuwe VO2 max-schatting</string>
+
+    <string name="today_insight_r1">Je hartslag in rust is hoger en je HRV lager dan gewoonlijk. Je lichaam staat misschien onder druk, dus overweeg een rustige dag.</string>
+    <string name="today_insight_r2">Je hartslag in rust is al een paar dagen hoger dan gewoonlijk. Te weinig rust, warmte of een drukke week kan meespelen.</string>
+    <string name="today_insight_r3">Je sliep minder dan %1$s uur. Eerder naar bed gaan kan helpen om te herstellen.</string>
+    <string name="today_insight_r4">Laatste %1$s nachten: %2$s met minder dan %3$s uur</string>
+    <string name="today_insight_r7">Je herstelsignalen zijn stabiel vergeleken met gewoonlijk.</string>
+    <string name="today_insight_r8">De zomerhitte in Dubai verhoogt je hartslag en maakt inspanning zwaarder. Vroeg in de ochtend of ’s avonds sporten is makkelijker. Drink genoeg.</string>
+    <string name="today_insight_r10">Je stressniveau is hoger dan gewoonlijk. Een wandeling of een rustig moment kan helpen.</string>
+</resources>

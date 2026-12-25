@@ -131,7 +131,7 @@ on:
         type: string
         default: ""
       languages:
-        description: "Languages: all, or a list (en, pl, ar, ru, de, es, fr, zh-Hans, zh-Hant, ja, pt-BR, pt-PT, in, en-XA, ar-XB)"
+        description: "Languages: all, or a list (en, pl, ar, ru, de, es, fr, zh-Hans, zh-Hant, ja, pt-BR, pt-PT, in, it, nl, en-XA, ar-XB)"
         type: string
         default: all
       system:

@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Dutch (nl). Translated with AI (rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/.
+     Address: "je". Typographic apostrophe ’.
+     Terms, after Garmin Connect where it has one: activity activiteit, baseline basislijn, Body Battery, card of a
+     screen blok (kaart is the map), floors etages, fitness age fitnessleeftijd, HR hartslag (HS where it is short), HRV HRV, HRV status
+     evenwichtig/uit balans/laag/slecht, intensity minutes intensiteitsminuten, interval interval, lap ronde,
+     pace tempo, pool length baan, resting heart rate hartslag in rust, run of a snow sport afdaling, sleep
+     coach slaapcoach, sleep need slaapbehoefte, split split, steps stappen, "usual" gewoonlijk, VO2max
+     VO2 max, watch horloge, wave golf, weigh-in weging.
+     Measures stay singular after a number: 6,4 kilometer, 2 uur, 25 jaar; but 5 minuten, 10 seconden. -->
+<resources>
+    <string name="nav_today">Vandaag</string>
+    <string name="nav_trends">Trends</string>
+    <string name="nav_activities">Activiteiten</string>
+    <string name="nav_me">Ik</string>
+
+    <string name="action_back">Terug</string>
+    <string name="action_cancel">Annuleren</string>
+    <string name="action_retry">Opnieuw</string>
+    <string name="card_failed">Laden mislukt: %1$s</string>
+    <string name="label_value">%1$s: %2$s</string>
+    <string name="list_join">%1$s, %2$s</string>
+    <string name="sentence_join">%1$s. %2$s</string>
+
+    <string name="error_offline">Offline · opgeslagen gegevens</string>
+    <string name="error_offline_no_data">Je bent offline. Maak verbinding met internet en probeer het opnieuw.</string>
+    <string name="error_rate_limited">Garmin is druk. Probeer het over een minuut opnieuw.</string>
+    <string name="error_key_rejected">Je sleutel is geweigerd of verlopen</string>
+    <string name="error_not_available">Niet beschikbaar voor dit account</string>
+    <string name="error_unexpected_response">Garmin stuurde gegevens die Saltboard nog niet begrijpt</string>
+    <string name="error_refresh_failed">Vernieuwen mislukt</string>
+
+    <string name="login_tagline">Je Garmin-gegevens, mooi in beeld.</string>
+    <string name="login_key_label">Personal API-sleutel</string>
+    <string name="login_paste">Plakken</string>
+    <string name="login_show_key">Sleutel tonen</string>
+    <string name="login_hide_key">Sleutel verbergen</string>
+    <string name="login_sign_in">Inloggen</string>
+    <string name="login_create_key">Sleutel maken</string>
+    <string name="login_note">De sleutel blijft op deze telefoon. Sleutels verlopen na de periode die je bij het maken hebt gekozen (hoogstens een jaar).</string>
+    <string name="login_error_empty">Plak je Personal API-sleutel</string>
+    <string name="login_error_rejected">Garmin heeft deze sleutel geweigerd. Controleer hem of maak een nieuwe.</string>
+    <string name="login_error_other">Inloggen mislukt. Probeer het opnieuw.</string>
+    <string name="login_error_session_expired">Je sleutel is geweigerd of verlopen. Log opnieuw in.</string>
+
+    <string name="activities_empty">Nog geen activiteiten. Tijd om een golf te pakken?</string>
+    <string name="activity_title">Activiteit</string>
+
+    <string name="metric_steps">Stappen</string>
+    <string name="metric_distance">Afstand</string>
+    <string name="metric_intensity_minutes">Intensiteitsminuten</string>
+    <string name="metric_active_kcal">Actieve calorieën</string>
+    <string name="metric_body_battery">Body Battery</string>
+    <string name="metric_stress">Stress</string>
+    <string name="metric_sleep_score">Slaapscore</string>
+
+    <string name="unit_bpm">bpm</string>
+    <string name="unit_ms">ms</string>
+    <string name="unit_kcal">kcal</string>
+    <string name="unit_min">min</string>
+    <string name="unit_h">u</string>
+    <string name="unit_m">min</string>
+    <string name="unit_vo2max">ml/kg/min</string>
+
+    <string name="hrv_balanced">Evenwichtig</string>
+    <string name="hrv_unbalanced">Uit balans</string>
+    <string name="hrv_low">Laag</string>
+    <string name="hrv_poor">Slecht</string>
+    <string name="hrv_building">Basislijn wordt bepaald</string>
+
+    <string name="settings_title">Instellingen</string>
+    <string name="settings_section_key">API-sleutel</string>
+    <string name="settings_key_note">Personal API-sleutels verlopen na de periode die je bij het maken hebt gekozen (hoogstens een jaar). Maak een nieuwe voordat die van jou verloopt.</string>
+    <string name="settings_replace_key">Sleutel vervangen</string>
+    <string name="settings_replace_key_hint">Verwijdert de huidige sleutel en opent het inlogscherm</string>
+    <string name="settings_profile_picture">Mijn Garmin-profielfoto tonen</string>
+    <string name="settings_profile_picture_hint">Laadt de foto van de server die Garmin ervoor opgeeft (nu die van Amazon), die je IP-adres en het adres van de foto ziet.</string>
+    <string name="settings_section_appearance">Weergave</string>
+    <string name="settings_color_style">Kleuren</string>
+    <string name="settings_color_style_hint">Hoe sterk de kleuren van blokken en grafieken zijn. Gedeelde afbeeldingen blijven hetzelfde.</string>
+    <string name="color_style_calm">Rustig</string>
+    <string name="color_style_vivid">Levendig</string>
+    <string name="settings_dynamic_color">Achtergrondkleuren gebruiken</string>
+    <string name="settings_dynamic_color_hint">Pagina, balken en knoppen. Blokken houden hun eigen kleuren.</string>
+    <string name="settings_translucent_bars">Doorschijnende balken (experimenteel)</string>
+    <string name="settings_translucent_bars_hint">De navigatiebalk en de bovenste balk zweven boven de inhoud, doorschijnend en vervaagd. Minder doorzichtig als Batterijbesparing of verminderde transparantie aanstaat.</string>
+    <string name="settings_smooth_corners">Vloeiende hoeken (experimenteel)</string>
+    <string name="settings_smooth_corners_hint">Afgeronde hoeken lopen geleidelijk over in de rechte randen in plaats van een cirkelboog te volgen.</string>
+    <string name="settings_show_weight">Gewicht tonen</string>
+    <string name="settings_show_weight_hint">Als dit uitstaat, zijn wegingen overal in Saltboard verborgen. Je gegevens blijven in Garmin Connect.</string>
+    <string name="settings_section_about">Over</string>
+    <string name="settings_version">Saltboard %1$s (build %2$d)</string>
+    <string name="channel_beta_description">Bètaversie</string>
+    <string name="channel_nightly_description">Nightly-build</string>
+    <string name="channel_canary_description">Canary-build</string>
+    <string name="channel_dev_description">Ontwikkelbuild</string>
+    <string name="settings_build">Gebouwd op %1$s · %2$s</string>
+    <string name="settings_releases">Releases op GitHub</string>
+    <string name="settings_made_by">Gemaakt door %1$s</string>
+    <string name="settings_contributors">Bijdragers</string>
+    <string name="settings_contact">Contact en feedback</string>
+    <string name="settings_email">De ontwikkelaar mailen</string>
+    <string name="settings_clear_cache">Opgeslagen gegevens wissen</string>
+    <string name="settings_cache_cleared">Opgeslagen gegevens gewist. Samengevoegde sessies blijven samengevoegd.</string>
+    <string name="settings_log_out">Uitloggen</string>
+    <string name="settings_log_out_title">Uitloggen?</string>
+    <string name="settings_log_out_text">Hiermee verwijder je je API-sleutel, alle opgeslagen gegevens en de samenvoegingen van je sessies van deze telefoon. Je activiteiten blijven in Garmin Connect.</string>
+
+    <string name="hint_open_garmin_connect">Garmin Connect openen</string>
+    <string name="hint_open_garmin_connect_a11y">Garmin Connect openen, opent een andere app</string>
+
+    <string name="settings_section_language">Taal</string>
+    <string name="settings_ai_note">Vertaald met AI</string>
+    <string name="settings_ai_note_hint">AI kan fouten maken, dus sommige woorden kunnen verkeerd zijn.</string>
+    <string name="settings_report_mistake">Vertaalfout melden</string>
+    <string name="settings_report_mistake_hint">Opent GitHub; je hebt een gratis account nodig.</string>
+    <string name="settings_app_language">App-taal</string>
+    <string name="settings_language_automatic">Automatisch (%1$s)</string>
+    <string name="settings_language_automatic_hint">Gebruikt de taal van je telefoon, of Engels als Saltboard daarin niet beschikbaar is.</string>
+    <string name="settings_language_needs_android">Om een taal te kiezen heb je Android %1$d of nieuwer nodig.</string>
+</resources>

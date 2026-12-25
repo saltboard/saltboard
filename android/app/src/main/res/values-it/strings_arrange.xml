@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Italian (it). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="arrange_title">Organizza Oggi</string>
+    <string name="arrange_settings_hint">Sposta o nascondi le schede</string>
+    <string name="arrange_hint">Trascina le schede nell’ordine che preferisci e disattiva quelle che vuoi nascondere. Vale per tutti i giorni. I loro valori restano in Tendenze e in Io.</string>
+    <string name="arrange_always_on_top">Sempre in alto</string>
+    <string name="arrange_activity">Attività del giorno</string>
+    <string name="arrange_vitals">FC a riposo, HRV e stress</string>
+    <string name="arrange_no_data">Ancora nessun dato dal tuo orologio</string>
+    <string name="arrange_estimate_day">Solo nel giorno di una nuova stima</string>
+    <string name="arrange_position">%1$s, %2$s di %3$s</string>
+    <string name="arrange_move">Sposta %1$s</string>
+    <string name="arrange_move_up">Sposta su</string>
+    <string name="arrange_move_down">Sposta giù</string>
+    <string name="arrange_restore">Ripristina l’ordine predefinito</string>
+    <string name="arrange_restored">Ordine predefinito ripristinato, tutte le schede visibili</string>
+</resources>

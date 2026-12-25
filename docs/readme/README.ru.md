@@ -1,6 +1,6 @@
 # Saltboard — ваши данные Garmin в красивом виде на Android
 
-[Bahasa Indonesia](README.id.md) · [Deutsch](README.de.md) · [English](../../README.md) · [Español](README.es.md) · [Français](README.fr.md) · [Polski](README.pl.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · **Русский** · [العربية](README.ar.md) · [日本語](README.ja.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
+[Bahasa Indonesia](README.id.md) · [Deutsch](README.de.md) · [English](../../README.md) · [Español](README.es.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · **Русский** · [العربية](README.ar.md) · [日本語](README.ja.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
 
 Saltboard — бесплатное приложение с открытым кодом для Android, которое показывает **ваши собственные** данные Garmin Connect в более спокойном и приятном виде. Это любительский проект, неофициальный и не связанный с Garmin.
 
@@ -12,7 +12,7 @@ Saltboard — бесплатное приложение с открытым ко
 - **Конфиденциальность в основе**: нет ни учётной записи, ни сервера Saltboard, ни аналитики, ни рекламы. Ваши данные остаются на вашем телефоне.
 - **Ваш собственный ключ**: Saltboard читает данные напрямую из официального [Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api) Garmin с помощью ключа, который есть только у вас.
 - **Дополнение к Garmin Connect**: приложение только читает данные и никогда ничего не записывает в вашу учётную запись Garmin.
-- **Тринадцать языков**: английский, арабский, индонезийский, испанский, китайский (упрощённый и традиционный), немецкий, польский, португальский (Бразилия и Португалия), русский, французский и японский.
+- **Пятнадцать языков**: английский, арабский, индонезийский, испанский, итальянский, китайский (упрощённый и традиционный), немецкий, нидерландский, польский, португальский (Бразилия и Португалия), русский, французский и японский.
 
 ## Скриншоты
 

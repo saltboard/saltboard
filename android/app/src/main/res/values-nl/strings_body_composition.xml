@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Dutch (nl). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="composition_body_fat">Lichaamsvet</string>
+    <string name="composition_muscle">Spieren</string>
+    <string name="composition_muscle_value">Spieren %1$s</string>
+    <string name="composition_last_weigh_in">Laatste weging %1$s</string>
+    <string name="composition_percent_value">%1$s%%</string>
+    <string name="composition_legend_no_trend">De lijn van het %1$s-daags gemiddelde heeft %2$s wegingen binnen %1$s dagen nodig.</string>
+    <string name="composition_empty_hint">Lichaamsvet, spieren en lichaamswater komen van een Garmin Index-weegschaal. Handmatige invoer bevat alleen het gewicht.</string>
+    <string name="composition_change_title">Verandering in lichaamssamenstelling</string>
+    <string name="composition_fat_mass">Vetmassa</string>
+    <string name="change_lower">%1$s lager</string>
+    <string name="change_higher">%1$s hoger</string>
+    <string name="composition_change_lower">%1$s minder</string>
+    <string name="composition_change_higher">%1$s meer</string>
+    <string name="composition_change_same">Ongeveer gelijk</string>
+    <string name="composition_change_needs">Er zijn %1$s wegingen met lichaamsvet nodig, met minstens %2$s weken ertussen.</string>
+    <string name="composition_change_caption">%1$s · gemiddelden van de eerste en laatste %2$s wegingen met lichaamsvet</string>
+    <string name="composition_recomposition">Gewicht ongeveer gelijk, met minder vetmassa en meer spieren.</string>
+    <string name="composition_about">Lichaamsvet, spieren en lichaamswater zijn schattingen van je weegschaal op basis van bio-impedantie. Eén meting kan er een paar procent naast zitten en verandert met vochtinname, maaltijden en inspanning. De trend over weken, gewogen onder dezelfde omstandigheden (bijvoorbeeld ’s ochtends voor het eten), is betrouwbaarder.</string>
+    <plurals name="weight_none_years">
+        <item quantity="one">Geen wegingen in het afgelopen jaar</item>
+        <item quantity="other">Geen wegingen in de afgelopen %1$d jaar</item>
+    </plurals>
+    <string name="weight_load_failed">Wegingen laden mislukt</string>
+    <string name="weight_add_hint_button">Weging toevoegen in Garmin Connect</string>
+    <string name="weight_add_hint_text">In Garmin Connect: Gezondheidsstatistieken › Gewicht.</string>
+    <string name="composition_body_water">Lichaamswater</string>
+    <string name="composition_body_water_value">Lichaamswater %1$s%%</string>
+    <string name="composition_legend_weigh_ins">Wegingen</string>
+    <string name="composition_legend_average">%1$s-daags gemiddelde</string>
+</resources>

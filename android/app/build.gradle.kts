@@ -180,7 +180,7 @@ android {
         // other shipped language has a language-only library folder (PackagedLanguagesTest).
         localeFilters += listOf(
             "en", "pl", "ar", "ru", "de", "es", "fr", "b+zh+Hans", "b+zh+Hant", "ja", "pt",
-            "b+pt+PT", "in", "zh-rCN", "zh-rTW", "zh-rHK", "en-rXA", "ar-rXB",
+            "b+pt+PT", "in", "it", "nl", "zh-rCN", "zh-rTW", "zh-rHK", "en-rXA", "ar-rXB",
         )
     }
 

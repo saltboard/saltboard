@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Italian (it). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="share_show_brand">Mostra Saltboard</string>
+    <string name="share_show_brand_hint">L’icona e il nome dell’app sull’immagine. L’attribuzione a Garmin resta sempre.</string>
+    <string name="share_preview_expand">Mostra l’anteprima completa</string>
+    <string name="share_show_name">Mostra il nome dell’attività</string>
+    <string name="share_show_name_hint">“%1$s” al posto dello sport, anche nel testo inviato con l’immagine</string>
+</resources>

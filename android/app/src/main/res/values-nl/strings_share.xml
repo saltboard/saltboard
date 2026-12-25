@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Dutch (nl). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="share_action">Delen</string>
+    <string name="share_title">Activiteit delen</string>
+    <string name="share_close">Sluiten</string>
+    <string name="share_failed_to_load">Deze activiteit kon niet worden geladen.</string>
+    <string name="share_format_story">Story %1$s</string>
+    <string name="share_format_post">Post %1$s</string>
+    <string name="share_style">Stijl</string>
+    <string name="share_style_sunset">Zonsondergang</string>
+    <string name="share_style_night">Nacht</string>
+    <string name="share_style_lagoon">Lagune</string>
+    <string name="share_style_match">Zoals thema</string>
+    <string name="share_map">Kaart</string>
+    <string name="share_map_map">Kaart</string>
+    <string name="share_map_route">Alleen route</string>
+    <string name="share_map_none">Geen</string>
+    <string name="share_map_offline">De kaart kon niet worden geladen (offline?), dus de route staat er zonder kaart.</string>
+    <string name="share_hide_ends">Start en finish verbergen</string>
+    <string name="share_hide_ends_hint">%1$s m rond beide uiteinden wordt weggelaten</string>
+    <string name="share_show_place">Plaatsnaam tonen</string>
+    <string name="share_show_place_hint">“%1$s” onder de datum</string>
+    <string name="share_privacy_note">De afbeelding wordt op deze telefoon gemaakt en gaat alleen naar plekken waar jij die naartoe stuurt of opslaat. Op de afbeelding staat de datum, niet de starttijd, en er zitten geen verborgen locatiegegevens in, maar de route kan laten zien waar je was, net als de plaatsnaam en de naam van de activiteit als je die aanzet. Tik op een waarde in het voorbeeld om die te wisselen.</string>
+    <string name="share_save">Opslaan</string>
+    <string name="share_share">Delen…</string>
+    <string name="share_saved">Opgeslagen in Foto’s</string>
+    <string name="share_failed">Afbeelding maken mislukt</string>
+    <string name="share_chooser_title">Afbeelding van activiteit delen</string>
+    <string name="share_metric_waves">Golven</string>
+    <string name="share_metric_longest_wave">Langste golf</string>
+    <string name="share_metric_riding_time">Op de golf</string>
+    <plurals name="share_unit_waves">
+        <item quantity="one">golf</item>
+        <item quantity="other">golven</item>
+    </plurals>
+    <string name="share_sweat_line">%1$s zweet</string>
+</resources>

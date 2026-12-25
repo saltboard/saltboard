@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Italian (it). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="dev_options_title">Opzioni sviluppatore</string>
+    <string name="dev_options_hint">Log di rete per la risoluzione dei problemi</string>
+    <string name="dev_options_turned_on">Opzioni sviluppatore attivate</string>
+    <string name="dev_options_already_on">Le opzioni sviluppatore sono già attive</string>
+    <string name="dev_options_switch">Usa le opzioni sviluppatore</string>
+    <string name="dev_options_switch_hint">Se le disattivi, vengono nascoste di nuovo e il log di rete viene svuotato.</string>
+    <string name="dev_log_title">Log di rete</string>
+    <string name="dev_log_open_hint">Richieste a Garmin, prima le più recenti</string>
+    <string name="dev_log_extended">Log estesi</string>
+    <string name="dev_log_extended_hint">Conserva anche l’indirizzo completo di ogni richiesta e l’intera risposta di Garmin. La tua chiave e il token sono sempre nascosti.</string>
+    <string name="dev_log_extended_warning">I log estesi contengono i tuoi dati personali sulla salute. Servono a te per la risoluzione dei problemi: controlla quello che copi prima di condividerlo.</string>
+    <string name="dev_log_privacy_note">Il log è conservato solo nella memoria di questo telefono, finché non lo cancelli, disattivi i log estesi o le opzioni sviluppatore, esci dall’account o Android chiude l’app. Copiandolo finisce negli appunti di Android, dove la tastiera o una funzione di sincronizzazione degli appunti può conservarlo o sincronizzarlo; Saltboard cancella la sua copia quando esci dall’account o disattivi i log estesi o le opzioni sviluppatore.</string>
+    <string name="dev_log_copy_all">Copia tutto</string>
+    <string name="dev_log_clear">Cancella</string>
+    <string name="dev_log_empty">Il log è ancora vuoto. Usa l’app, poi torna qui.</string>
+    <string name="dev_log_copied">Copiato</string>
+    <string name="dev_log_cleared">Log cancellato</string>
+    <string name="dev_log_status_success">Riuscita</string>
+    <string name="dev_log_status_warning">Avviso</string>
+    <string name="dev_log_status_error">Errore</string>
+    <string name="dev_log_status_cache">Cache</string>
+    <string name="dev_log_no_answer">Nessuna risposta</string>
+    <string name="dev_log_cache_fresh">Usati dati recenti dalla cache</string>
+    <string name="dev_log_cache_shared">Riutilizzata la risposta della stessa richiesta</string>
+    <string name="dev_log_cache_stale">Garmin non raggiungibile: usati dati meno recenti dalla cache</string>
+    <string name="dev_log_load_failed">Caricamento non riuscito</string>
+    <string name="dev_log_entry_title">Voce del log</string>
+    <string name="dev_log_copy">Copia</string>
+    <string name="dev_log_response">Risposta</string>
+    <string name="dev_log_body_truncated">Abbreviata: si conserva solo l’inizio.</string>
+    <string name="dev_log_body_hidden">Non conservata: contiene il token.</string>
+    <string name="dev_log_body_binary">Non è testo, quindi non è conservata.</string>
+    <string name="dev_log_body_empty">Risposta vuota.</string>
+    <string name="dev_log_body_basic">I log di base non conservano le risposte. Attiva i log estesi per vederle.</string>
+</resources>

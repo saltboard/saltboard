@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Italian (it). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="share_action">Condividi</string>
+    <string name="share_title">Condividi attività</string>
+    <string name="share_close">Chiudi</string>
+    <string name="share_failed_to_load">Attività non caricata.</string>
+    <string name="share_format_story">Storia %1$s</string>
+    <string name="share_format_post">Post %1$s</string>
+    <string name="share_style">Stile</string>
+    <string name="share_style_sunset">Tramonto</string>
+    <string name="share_style_night">Notte</string>
+    <string name="share_style_lagoon">Laguna</string>
+    <string name="share_style_match">Come il tema</string>
+    <string name="share_map">Mappa</string>
+    <string name="share_map_map">Mappa</string>
+    <string name="share_map_route">Solo percorso</string>
+    <string name="share_map_none">Nessuna</string>
+    <string name="share_map_offline">La mappa non è stata caricata (sei offline?), quindi il percorso è mostrato senza mappa.</string>
+    <string name="share_hide_ends">Nascondi partenza e arrivo</string>
+    <string name="share_hide_ends_hint">%1$s m intorno ai due estremi vengono tagliati</string>
+    <string name="share_show_place">Mostra il nome del luogo</string>
+    <string name="share_show_place_hint">“%1$s” sotto la data</string>
+    <string name="share_privacy_note">L’immagine viene creata su questo telefono e va solo dove la invii o la salvi. Mostra la data, non l’ora di inizio, e non contiene dati di posizione nascosti, ma il percorso può rivelare dove eri, e così il nome del luogo e quello dell’attività, se li attivi. Tocca un valore nell’anteprima per cambiarlo.</string>
+    <string name="share_save">Salva immagine</string>
+    <string name="share_share">Condividi…</string>
+    <string name="share_saved">Salvata in Foto</string>
+    <string name="share_failed">Immagine non creata</string>
+    <string name="share_chooser_title">Condividi l’immagine dell’attività</string>
+    <string name="share_metric_waves">Onde</string>
+    <string name="share_metric_longest_wave">Onda più lunga</string>
+    <string name="share_metric_riding_time">Sull’onda</string>
+    <plurals name="share_unit_waves">
+        <item quantity="one">onda</item>
+        <item quantity="many">onde</item>
+        <item quantity="other">onde</item>
+    </plurals>
+    <string name="share_sweat_line">%1$s di sudore</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Dutch (nl). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="login_sheet_title">Log in met je Garmin Personal API-sleutel</string>
+    <string name="login_clipboard_note">Na het inloggen verwijdert Saltboard de geplakte sleutel van het klembord. De klembordgeschiedenis van je toetsenbord kan nog een kopie bewaren.</string>
+    <string name="login_clipboard_cleared">Sleutel van het klembord verwijderd</string>
+
+    <string name="activities_end">Dit zijn alle activiteiten</string>
+    <string name="activities_end_since">Alle activiteiten sinds %1$s</string>
+    <string name="activities_end_filtered_since">Alle passende activiteiten sinds %1$s</string>
+
+    <string name="settings_footer">Gemaakt voor wakesurfdagen</string>
+</resources>

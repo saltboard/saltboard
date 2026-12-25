@@ -32,12 +32,14 @@ import org.w3c.dom.Element
  *   with a different text, so it stays a minimal list of what differs;
  * - every translated string file says in its header comment that it is [AI_TRANSLATED] (every
  *   translation is made by AI), and no English file does;
- * - French text uses the typographic apostrophe ’, never the straight `'`, and a narrow no-break
- *   space (U+202F) before `; : ? !` and inside « »;
+ * - French, Italian and Dutch text uses the typographic apostrophe ’, never the straight `'`, and
+ *   French a narrow no-break space (U+202F) before `; : ? !` and inside « »;
  * - no text writes a number itself: numbers are placeholders that the code fills through
  *   `Format`, so they take the locale's digits (Arabic-Indic in Arabic) (#193);
  * - no Spanish or Portuguese text puts an article before a placeholder for a time: one o'clock
  *   takes the singular ("a la 1:10", "à 1:10") and every other hour the plural (#338);
+ * - no Italian text puts one before a number that changes: it depends on the hour ("all’1:10",
+ *   "alle 2:10"), the day ("l’8 dicembre", "il 7 dicembre") and the count ("gli 11", "i 12 mesi");
  * - the time on the waves and the time in the water have different words;
  * - no text contains an emoji: TalkBack reads its name aloud.
  */
@@ -127,6 +129,27 @@ class StringResourcesTest {
             "entre as %1\$s e %2\$s",
         ).forEach {
             assertTrue(it, TIME_ARTICLE.containsMatchIn(it))
+        }
+    }
+
+    @Test
+    fun noItalianArticleStandsBeforeANumberThatChanges() {
+        val found = entries("values-it")
+            .filter { entry -> entry.items.values.any(ITALIAN_ARTICLE::containsMatchIn) }
+            .map { it.name }.toSet()
+        // A year takes "il" whatever its number, and the number of days is 90, always.
+        val fixed = setOf(
+            "fitness_vo2_change_years",
+            "fitness_vo2_change_years_same",
+            "fitness_vo2_change_before",
+            "fitness_vo2_change_before_same",
+        )
+        assertEquals("an article before a placeholder", fixed, found)
+        listOf("alle %1\$s", "dalle %1\$s", "Dall’%1\$s", "il %1\$s", "dei %1\$s").forEach {
+            assertTrue(it, ITALIAN_ARTICLE.containsMatchIn(it))
+        }
+        listOf("alle ore %1\$s", "da %1\$s a %2\$s", "la parte %1\$s").forEach {
+            assertFalse(it, ITALIAN_ARTICLE.containsMatchIn(it))
         }
     }
 
@@ -296,11 +319,11 @@ class StringResourcesTest {
     }
 
     @Test
-    fun frenchUsesTypographicApostrophes() {
-        val straight = entries("values-fr")
+    fun apostrophesAreTypographic() {
+        val straight = listOf("values-fr", "values-it", "values-nl").flatMap(::entries)
             .filter { e -> e.items.values.any { '\'' in it } }
             .map { "${it.file}: ${it.name}" }
-        assertTrue("Write ’ instead of ' (or \\') in French: $straight", straight.isEmpty())
+        assertTrue("Write ’ instead of ' (or \\'): $straight", straight.isEmpty())
     }
 
     /**
@@ -397,6 +420,12 @@ class StringResourcesTest {
         val TIME_ARTICLE =
             Regex("""(?<!\p{L})(las?|às?|(d|n|pel)?as)\s+%""", RegexOption.IGNORE_CASE)
 
+        /** "alle %1$s", "il %1$s", "dell’%1$s": an article that depends on the number behind it. */
+        val ITALIAN_ARTICLE = Regex(
+            """(?<!\p{L})((il?|la|le|gli|(a|da|de|ne|su)(l|i|gli|lla|lle))\s+|(l|(a|da|de|ne|su)ll)’)%""",
+            RegexOption.IGNORE_CASE,
+        )
+
         val QUOTED = Regex("\"([^\"]+)\"")
 
         /** Names written with a digit in every language: `VO2max`, `VO2 max`, `SpO2`. */
@@ -436,7 +465,9 @@ class StringResourcesTest {
             "es" to setOf("one", "many", "other"),
             "fr" to setOf("one", "many", "other"),
             "in" to setOf("other"),
+            "it" to setOf("one", "many", "other"),
             "ja" to setOf("other"),
+            "nl" to setOf("one", "other"),
             "pt" to setOf("one", "many", "other"),
             "zh" to setOf("other"),
         )

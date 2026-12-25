@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Dutch (nl). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="me_since_month">Sinds %1$s</string>
+    <string name="me_since_day">Sinds %1$s</string>
+    <string name="me_vo2_running">VO2 max, hardlopen</string>
+    <string name="me_vo2_cycling">VO2 max, fietsen</string>
+    <string name="me_vo2_estimate">schatting van je fitheid, %1$s</string>
+    <string name="me_vo2_dots">Punten zijn schattingen</string>
+    <string name="me_vo2_dots_and_lines">Punten zijn schattingen, lijnen de typische waarde per jaar</string>
+    <string name="me_a_day">per dag</string>
+    <string name="me_course">van %1$s op %2$s tot %3$s op %4$s</string>
+    <plurals name="me_average_days">
+        <item quantity="one">gemiddelde van %1$s dag</item>
+        <item quantity="other">gemiddelde van %1$s dagen</item>
+    </plurals>
+    <plurals name="me_average_full_days">
+        <item quantity="one">gemiddelde van %1$s volledige dag</item>
+        <item quantity="other">gemiddelde van %1$s volledige dagen</item>
+    </plurals>
+    <plurals name="me_average_nights">
+        <item quantity="one">gemiddelde van %1$s nacht</item>
+        <item quantity="other">gemiddelde van %1$s nachten</item>
+    </plurals>
+    <string name="me_learning_title">Je horloge leert je nog kennen</string>
+    <string name="me_learning_usual">Hoger of lager dan gewoonlijk</string>
+    <string name="me_learning_usual_days">Je gebruikelijke waarde wordt bepaald, %1$s van %2$s dagen</string>
+    <string name="me_learning_hrv">HRV-status</string>
+    <string name="me_learning_hrv_nights">Na ongeveer drie weken, tot nu toe %1$s van %2$s nachten</string>
+    <string name="me_learning_vo2_text">Na een paar keer buiten hardlopen of stevig wandelen met hartslag, als je horloge dit ondersteunt</string>
+    <string name="me_learning_age_text">Zodra Garmin genoeg weken van je heeft, als je horloge dit ondersteunt</string>
+    <string name="me_all_metrics">Alle waarden</string>
+    <string name="me_all_metrics_detail">Elk getal, met zijn geschiedenis</string>
+    <string name="topic_activity">Activiteit</string>
+    <string name="topic_heart">Hart</string>
+    <string name="topic_energy">Energie</string>
+    <string name="topic_body">Lichaam</string>
+</resources>

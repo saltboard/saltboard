@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Dutch (nl). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="dev_options_title">Ontwikkelaarsopties</string>
+    <string name="dev_options_hint">Netwerklog om problemen op te lossen</string>
+    <string name="dev_options_turned_on">Ontwikkelaarsopties staan aan</string>
+    <string name="dev_options_already_on">Ontwikkelaarsopties staan al aan</string>
+    <string name="dev_options_switch">Ontwikkelaarsopties gebruiken</string>
+    <string name="dev_options_switch_hint">Als je ze uitzet, worden ze weer verborgen en wordt het netwerklog geleegd.</string>
+    <string name="dev_log_title">Netwerklog</string>
+    <string name="dev_log_open_hint">Verzoeken aan Garmin, nieuwste eerst</string>
+    <string name="dev_log_extended">Uitgebreide logs</string>
+    <string name="dev_log_extended_hint">Bewaart ook het volledige adres van elk verzoek en het hele antwoord van Garmin. Je sleutel en token zijn altijd verborgen.</string>
+    <string name="dev_log_extended_warning">Uitgebreide logs bevatten je persoonlijke gezondheidsgegevens. Ze zijn bedoeld om zelf problemen op te lossen: controleer wat je kopieert voordat je het deelt.</string>
+    <string name="dev_log_privacy_note">Het log wordt alleen in het geheugen van deze telefoon bewaard, tot je het wist, uitgebreide logs of ontwikkelaarsopties uitzet, uitlogt of Android de app sluit. Als je het kopieert, komt het op het klembord van Android, waar je toetsenbord of een synchronisatiefunctie het kan bewaren of synchroniseren; Saltboard wist zijn kopie wanneer je uitlogt of uitgebreide logs of ontwikkelaarsopties uitzet.</string>
+    <string name="dev_log_copy_all">Alles kopiëren</string>
+    <string name="dev_log_clear">Wissen</string>
+    <string name="dev_log_empty">Nog niets in het log. Gebruik de app en kom dan hier terug.</string>
+    <string name="dev_log_copied">Gekopieerd</string>
+    <string name="dev_log_cleared">Log gewist</string>
+    <string name="dev_log_status_success">Gelukt</string>
+    <string name="dev_log_status_warning">Waarschuwing</string>
+    <string name="dev_log_status_error">Fout</string>
+    <string name="dev_log_status_cache">Cache</string>
+    <string name="dev_log_no_answer">Geen antwoord</string>
+    <string name="dev_log_cache_fresh">Recente gegevens uit de cache gebruikt</string>
+    <string name="dev_log_cache_shared">Antwoord op hetzelfde verzoek hergebruikt</string>
+    <string name="dev_log_cache_stale">Garmin niet bereikbaar: oudere gegevens uit de cache gebruikt</string>
+    <string name="dev_log_load_failed">Laden mislukt</string>
+    <string name="dev_log_entry_title">Logregel</string>
+    <string name="dev_log_copy">Kopiëren</string>
+    <string name="dev_log_response">Antwoord</string>
+    <string name="dev_log_body_truncated">Ingekort: alleen het begin wordt bewaard.</string>
+    <string name="dev_log_body_hidden">Niet bewaard: bevat het token.</string>
+    <string name="dev_log_body_binary">Geen tekst, dus niet bewaard.</string>
+    <string name="dev_log_body_empty">Leeg antwoord.</string>
+    <string name="dev_log_body_basic">Gewone logs bewaren geen antwoorden. Zet uitgebreide logs aan om ze te zien.</string>
+</resources>

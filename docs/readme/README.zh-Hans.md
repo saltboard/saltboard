@@ -1,6 +1,6 @@
 # Saltboard — 你的 Garmin 数据，赏心悦目，尽在 Android
 
-[Bahasa Indonesia](README.id.md) · [Deutsch](README.de.md) · [English](../../README.md) · [Español](README.es.md) · [Français](README.fr.md) · [Polski](README.pl.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Русский](README.ru.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · **简体中文** · [繁體中文](README.zh-Hant.md)
+[Bahasa Indonesia](README.id.md) · [Deutsch](README.de.md) · [English](../../README.md) · [Español](README.es.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Русский](README.ru.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · **简体中文** · [繁體中文](README.zh-Hant.md)
 
 Saltboard 是一款免费的开源 Android 应用，以更平静、更亲切的方式显示**你自己的** Garmin Connect 数据。它是一个业余爱好项目，非官方，与 Garmin 无关联。
 
@@ -12,7 +12,7 @@ Saltboard 是一款免费的开源 Android 应用，以更平静、更亲切的�
 - **隐私优先**：没有账户，没有 Saltboard 服务器，没有分析，没有广告。你的数据只保存在你的手机上。
 - **你自己的密钥**：Saltboard 使用只有你才有的密钥，直接从 Garmin 官方的 [Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api) 读取你的数据。
 - **Garmin Connect 的配套应用**：只读取数据，绝不会向你的 Garmin 账户写入任何内容。
-- **十三种语言**：阿拉伯语、波兰语、德语、俄语、法语、葡萄牙语（巴西和葡萄牙）、日语、西班牙语、印度尼西亚语、英语和中文（简体和繁体）。
+- **十五种语言**：阿拉伯语、波兰语、德语、俄语、法语、荷兰语、葡萄牙语（巴西和葡萄牙）、日语、西班牙语、意大利语、印度尼西亚语、英语和中文（简体和繁体）。
 
 ## 屏幕截图
 

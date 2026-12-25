@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Italian (it). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="composition_body_fat">Grasso corporeo</string>
+    <string name="composition_muscle">Muscoli</string>
+    <string name="composition_muscle_value">Muscoli %1$s</string>
+    <string name="composition_last_weigh_in">Ultima pesata: %1$s</string>
+    <string name="composition_percent_value">%1$s%%</string>
+    <string name="composition_legend_no_trend">La linea della media di %1$s giorni richiede %2$s pesate in %1$s giorni.</string>
+    <string name="composition_empty_hint">Grasso corporeo, muscoli e acqua corporea vengono da una bilancia Garmin Index. Le voci inserite a mano contengono solo il peso.</string>
+    <string name="composition_change_title">Variazione della composizione corporea</string>
+    <string name="composition_fat_mass">Massa grassa</string>
+    <string name="change_lower">%1$s in meno</string>
+    <string name="change_higher">%1$s in più</string>
+    <string name="composition_change_lower">%1$s in meno</string>
+    <string name="composition_change_higher">%1$s in più</string>
+    <string name="composition_change_same">Più o meno uguale</string>
+    <string name="composition_change_needs">Servono %1$s pesate con il grasso corporeo, a distanza di almeno %2$s settimane.</string>
+    <string name="composition_change_caption">%1$s · medie delle prime e delle ultime %2$s pesate con il grasso corporeo</string>
+    <string name="composition_recomposition">Peso più o meno uguale, con meno massa grassa e più muscoli.</string>
+    <string name="composition_about">Grasso corporeo, muscoli e acqua corporea sono stime della tua bilancia, basate sulla bioimpedenza. Una singola misurazione può scostarsi di qualche punto percentuale e cambia con idratazione, pasti ed esercizio. L’andamento nell’arco di settimane, pesandoti nelle stesse condizioni (per esempio al mattino prima di mangiare), è più affidabile.</string>
+    <plurals name="weight_none_years">
+        <item quantity="one">Nessuna pesata nell’ultimo anno</item>
+        <item quantity="many">Nessuna pesata negli ultimi %1$d di anni</item>
+        <item quantity="other">Nessuna pesata negli ultimi %1$d anni</item>
+    </plurals>
+    <string name="weight_load_failed">Pesate non caricate</string>
+    <string name="weight_add_hint_button">Aggiungi una pesata in Garmin Connect</string>
+    <string name="weight_add_hint_text">In Garmin Connect: Statistiche salute › Peso.</string>
+    <string name="composition_body_water">Acqua corporea</string>
+    <string name="composition_body_water_value">Acqua corporea %1$s%%</string>
+    <string name="composition_legend_weigh_ins">Pesate</string>
+    <string name="composition_legend_average">Media di %1$s giorni</string>
+</resources>

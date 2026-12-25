@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Dutch (nl). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="chart_previous_point">Vorig punt</string>
+    <string name="chart_next_point">Volgend punt</string>
+
+    <string name="metric_view_trend">Trend bekijken</string>
+
+    <string name="metric_title_heart_rate">Hartslag</string>
+    <string name="metric_title_hrv">HRV</string>
+    <string name="metric_title_spo2">Zuurstof in het bloed (SpO2)</string>
+
+    <string name="metric_loading_value">laden</string>
+    <string name="metric_gap_not_synced">Nog niet gesynchroniseerd</string>
+    <string name="metric_gap_no_reading_day">Geen meting voor deze dag</string>
+    <string name="metric_gap_no_reading_night">Geen meting voor deze nacht</string>
+    <string name="metric_gap_offline">Offline</string>
+
+    <string name="metric_empty_range_days">%1$s: geen metingen in deze %2$d dagen</string>
+    <string name="metric_empty_range_hint">Kies een langere periode om verder terug te kijken.</string>
+    <string name="metric_empty_range_year">Niets in het afgelopen jaar</string>
+    <string name="metric_empty_range_all">Niets in de afgelopen %1$s jaar</string>
+    <string name="metric_why_empty_title">%1$s: waarom is dit leeg?</string>
+    <string name="metric_why_empty_hrv">Garmin meet HRV ’s nachts op horloges die dit ondersteunen. Er zijn een paar nachten slaapregistratie nodig voor de eerste waarde.</string>
+    <string name="metric_why_empty_spo2">Pulse Ox-metingen verschijnen als Pulse Ox aanstaat in de instellingen van je horloge en je horloge dit ondersteunt.</string>
+    <string name="metric_why_empty_sleep">Garmin geeft een slaapscore op horloges die dit ondersteunen, na een nacht met het horloge om in bed.</string>
+    <string name="metric_why_empty_weight">Wegingen van een Garmin Index-weegschaal of ingevoerd in Garmin Connect verschijnen hier.</string>
+    <string name="metric_why_empty_vo2max">Garmin schat VO2 max na buiten hardlopen of fietsen met hartslag.</string>
+    <string name="metric_why_empty_fitness_age">Garmin berekent je fitnessleeftijd uit je profiel, je activiteit en VO2 max.</string>
+    <string name="metric_above_usual">hoger dan gewoonlijk (%1$s)</string>
+    <string name="metric_below_usual">lager dan gewoonlijk (%1$s)</string>
+    <string name="metric_same_as_usual">Ongeveer zoals gewoonlijk (%1$s)</string>
+    <string name="metric_building_baseline">Je basislijn wordt bepaald</string>
+    <string name="metric_sleep_excellent">Uitstekend</string>
+    <string name="metric_sleep_good">Goed</string>
+    <string name="metric_sleep_fair">Redelijk</string>
+    <string name="metric_sleep_poor">Slecht</string>
+
+    <string name="metric_day_title">Dag</string>
+    <string name="metric_day_desc">%1$s gedurende de dag, van %2$s tot %3$s.</string>
+    <string name="metric_bed_wake">Naar bed %1$s · Wakker %2$s</string>
+    <string name="metric_stage_deep">Diep</string>
+    <string name="metric_stage_light">Licht</string>
+    <string name="metric_stage_rem">REM</string>
+    <string name="metric_stage_awake">Wakker</string>
+    <string name="metric_event_sleep">Slaap</string>
+    <string name="metric_event_rest">Rust</string>
+    <string name="metric_event_activity">Activiteit</string>
+    <string name="metric_event_nap">Dutje</string>
+    <string name="metric_event_other">Gebeurtenis</string>
+
+    <string name="metric_range_7d">%1$s d</string>
+    <string name="metric_range_30d">%1$s d</string>
+    <string name="metric_range_90d">%1$s d</string>
+    <plurals name="metric_range_1y">
+        <item quantity="one">%1$s j</item>
+        <item quantity="other">%1$s j</item>
+    </plurals>
+    <string name="metric_range_7d_long">Laatste %1$s dagen</string>
+    <string name="metric_range_30d_long">Laatste %1$s dagen</string>
+    <string name="metric_range_90d_long">Laatste %1$s dagen</string>
+    <string name="metric_range_1y_long">Laatste jaar, weekgemiddelden</string>
+
+    <string name="metric_history_title">Geschiedenis</string>
+    <plurals name="metric_history_desc">
+        <item quantity="one">%1$s, %2$d punt. Gemiddeld %3$s, laagste %4$s, hoogste %5$s.</item>
+        <item quantity="other">%1$s, %2$d punten. Gemiddeld %3$s, laagste %4$s, hoogste %5$s.</item>
+    </plurals>
+    <string name="metric_show_day">Dag tonen</string>
+    <string name="metric_150_week">%1$s / week</string>
+    <string name="metric_sleep_need">Garmin-slaapbehoefte</string>
+    <string name="metric_legend_usual_band">De gekleurde band is je gebruikelijke hartslag in rust (gemiddelde van %1$s dagen ± %2$s bpm).</string>
+    <string name="metric_legend_hrv">De gekleurde band is je evenwichtige bereik volgens Garmin. De onderbroken lijn is het %1$s-daags gemiddelde.</string>
+    <string name="metric_legend_spo2">De doorgetrokken lijn is het daggemiddelde, de onderbroken lijn de laagste meting.</string>
+    <string name="metric_partial">Sommige dagen zijn niet geladen</string>
+    <string name="metric_empty_range">Geen gegevens voor deze periode</string>
+    <string name="metric_min">Min.</string>
+    <string name="metric_avg">Gem.</string>
+    <string name="metric_max">Max.</string>
+
+    <string name="metric_about_title">Over deze waarde</string>
+    <string name="metric_about_heart_rate">Hartslag in rust is je laagste typische hartslag als je rust, gemeten over de dag. De daggrafiek toont je hartslag van de hele dag.</string>
+    <string name="metric_about_hrv">De variatie tussen hartslagen terwijl je slaapt. Hoger dan gewoonlijk betekent meestal dat je goed hersteld bent.</string>
+    <string name="metric_about_body_battery">Garmins schatting van je energiereserves op een schaal van %1$s–%2$s, geen medische meting. Slaaptijden, alcohol, ziekte, warmte en reizen kunnen invloed hebben. Een nieuw horloge of een firmware-update kan de waarden verschuiven.</string>
+    <string name="metric_about_stress">Garmins schatting van hoe hard je lichaam werkt op een schaal van %1$s–%2$s, op basis van hartslagvariabiliteit. %1$s–%3$s rust, %4$s–%5$s laag, %6$s–%7$s gemiddeld, %8$s–%2$s hoog.</string>
+    <string name="metric_about_spo2">Gemiddelde schatting van de zuurstof in het bloed door de polssensor. Metingen aan de pols schommelen, dus kijk naar de trend in plaats van naar losse waarden.</string>
+    <string name="metric_about_sleep">Totale slaaptijd per nacht, zonder de tijd dat je wakker was. De meeste volwassenen hebben het meest aan %1$s uur of meer.</string>
+    <string name="metric_about_steps">Stappen die je horloge elke dag telt.</string>
+    <string name="metric_about_intensity">Minuten matige activiteit plus het dubbele van de intensieve minuten. De WHO adviseert minstens %1$s per week.</string>
+    <string name="metric_about_active_kcal">Energie die je met beweging verbruikt, boven op je verbruik in rust.</string>
+    <string name="metric_about_distance">Afstand die je elke dag te voet aflegt, inclusief activiteiten.</string>
+    <string name="metric_about_sleep_need">Garmin-slaapbehoefte: Garmin schat hoeveel slaap je nodig hebt op basis van je leeftijd, activiteit, recente slaap, dutjes en HRV. Saltboard toont het getal van Garmin; het is geen medisch advies.</string>
+    <string name="metric_sleep_need_lower_good_sleep">Lager omdat je de laatste tijd goed sliep</string>
+    <string name="metric_sleep_need_higher_short_sleep">Hoger omdat je de laatste tijd kort sliep</string>
+    <string name="metric_sleep_need_higher_hrv">Hoger vanwege je recente HRV</string>
+    <string name="metric_sleep_need_lower_hrv">Lager vanwege je recente HRV</string>
+    <string name="metric_sleep_need_lower_nap">Lager na een dutje</string>
+    <string name="metric_sleep_need_higher_training">Hoger na recente training</string>
+    <string name="metric_sleep_need_lower_training">Lager na lichtere training</string>
+    <string name="metric_about_weight">Je wegingen. Het is normaal dat je gewicht van dag tot dag verandert.</string>
+    <string name="sleep_coach_title">Garmin-slaapcoach</string>
+    <string name="sleep_coach_tonight">Komende nacht</string>
+    <string name="sleep_coach_last_night">Afgelopen nacht</string>
+    <string name="sleep_coach_night_to">Nacht tot %1$s</string>
+    <string name="sleep_coach_need_label">Garmin-slaapbehoefte</string>
+    <string name="sleep_coach_vs_baseline">%1$s t.o.v. je basislijn van %2$s</string>
+    <string name="sleep_coach_above_baseline_spoken">%1$s meer dan je basislijn van %2$s</string>
+    <string name="sleep_coach_below_baseline_spoken">%1$s minder dan je basislijn van %2$s</string>
+    <string name="sleep_coach_same_as_baseline">Gelijk aan je basislijn van %1$s</string>
+    <string name="sleep_coach_bedtime">Bedtijd volgens Garmin: %1$s</string>
+    <string name="sleep_coach_timing_aligned">Tijden van je laatste slaap: binnen het slaapvenster van Garmin</string>
+    <string name="sleep_coach_timing_not_aligned">Tijden van je laatste slaap: buiten het slaapvenster van Garmin</string>
+    <string name="sleep_coach_info">Over de Garmin-slaapcoach</string>
+    <string name="sleep_coach_info_bedtime">Garmin stelt een tijdvak voor om naar bed te gaan dat ruimte laat voor je slaapbehoefte. Saltboard toont het zoals Garmin het stuurt; het is geen medisch advies.</string>
+    <string name="sleep_coach_info_baseline">Je basislijn is de slaapbehoefte die Garmin voor jou gebruikelijk vindt. Garmin verhoogt of verlaagt de behoefte voor de komende nacht op basis van recente slaap, dutjes, HRV en training.</string>
+    <string name="sleep_coach_info_window">Optimaal slaapvenster van Garmin: %1$s</string>
+    <string name="sleep_coach_info_midpoints">Midden van je laatste slaap: %1$s · midden van het venster van Garmin: %2$s</string>
+    <string name="sleep_coach_info_alignment">Garmin vergelijkt de tijden van je laatste slaap met dit venster, dat op je gebruikelijke slaap is gebaseerd.</string>
+    <string name="metric_sleep_lines_desc">%1$s Onderbroken lijn bij %2$s.</string>
+    <string name="metric_sleep_lines_need_desc">%1$s Onderbroken lijn bij %2$s. Stippellijn: Garmin-slaapbehoefte, %3$s.</string>
+    <string name="metric_legend_sleep_usual">Gebruikelijke slaap (gemiddelde van %1$s dagen ± %2$s min)</string>
+    <string name="metric_bb_view_range">Dagbereik</string>
+    <string name="metric_bb_view_charge">Nachtlading</string>
+    <string name="metric_bb_charge_series">Body Battery, nachtlading</string>
+</resources>

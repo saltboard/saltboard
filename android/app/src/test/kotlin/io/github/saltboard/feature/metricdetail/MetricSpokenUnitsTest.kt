@@ -100,6 +100,26 @@ class MetricSpokenUnitsTest {
         Spoken(DetailMetric.Distance, 6.4, "6,4 quilómetros"),
     )
 
+    @Test
+    @Config(qualifiers = "it-rIT-h4000dp")
+    fun italianDecimalsBelowTwoArePlural() = assertHeroesRead(
+        "it-IT",
+        Spoken(DetailMetric.Hrv, 1.0, "1 millisecondo"),
+        Spoken(DetailMetric.HeartRate, 52.0, "52 battiti al minuto"),
+        Spoken(DetailMetric.Distance, 1.5, "1,5 chilometri"),
+        Spoken(DetailMetric.Distance, 6.4, "6,4 chilometri"),
+    )
+
+    @Test
+    @Config(qualifiers = "nl-rNL-h4000dp")
+    fun dutchMeasuresStaySingular() = assertHeroesRead(
+        "nl-NL",
+        Spoken(DetailMetric.Hrv, 2.0, "2 milliseconden"),
+        Spoken(DetailMetric.HeartRate, 52.0, "52 slagen per minuut"),
+        Spoken(DetailMetric.Distance, 1.5, "1,5 kilometer"),
+        Spoken(DetailMetric.Distance, 6.4, "6,4 kilometer"),
+    )
+
     /** Without a sign, and the difference in the form it has after a number alone. */
     @Test
     @Config(qualifiers = "pl-rPL-h4000dp")

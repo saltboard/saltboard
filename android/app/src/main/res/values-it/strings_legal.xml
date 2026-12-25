@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Italian (it). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="source_garmin">Dati da Garmin</string>
+    <string name="source_garmin_device">Dati da Garmin %1$s</string>
+    <string name="source_garmin_connect">Dati tramite Garmin Connect</string>
+
+    <string name="login_unofficial">App non ufficiale da affiancare a Garmin Connect, che continua a sincronizzare il tuo orologio. Non affiliata a Garmin né approvata da Garmin.</string>
+    <string name="login_ai_note">Creata con l’IA. L’IA può commettere errori.</string>
+
+    <string name="settings_section_legal">Dati e privacy</string>
+    <string name="settings_unofficial_title">App non ufficiale</string>
+    <string name="settings_unofficial_text">Saltboard è un’app indipendente e non ufficiale da affiancare a Garmin Connect. Non è affiliata a Garmin, né approvata o sponsorizzata da Garmin.</string>
+    <string name="settings_source_title">Da dove vengono i tuoi dati</string>
+    <string name="settings_source_text">Dalla Personal API ufficiale di Garmin, con la tua chiave. Saltboard si limita a mostrare i tuoi dati: continua a usare l’app Garmin Connect per sincronizzare l’orologio e gestire dispositivi, impostazioni e obiettivi.</string>
+    <string name="settings_privacy_title">Privacy</string>
+    <string name="settings_privacy_text">La tua chiave e i tuoi dati restano su questo telefono. Nessun server di Saltboard, nessuna analisi, nessuna pubblicità. I tuoi dati non vengono mai condivisi, venduti o usati per addestrare modelli di IA. Le mappe vengono caricate da OpenFreeMap, che vede le zone della mappa che guardi e il tuo indirizzo IP. Una volta al giorno l’app chiede a GitHub se è necessario un aggiornamento; GitHub vede il tuo indirizzo IP, l’ora e la versione dell’app. Se attivi la foto del profilo Garmin, viene caricata dal server indicato da Garmin (oggi di Amazon), che vede il tuo indirizzo IP e l’indirizzo della foto. La scena che corrisponde al luogo di un’attività viene scelta su questo telefono; la posizione non viene mai inviata.</string>
+    <string name="settings_privacy_policy">Informativa completa sulla privacy</string>
+    <string name="settings_privacy_policy_hint">Dettagli e data dell’ultima modifica. Apre GitHub.</string>
+    <string name="settings_trademarks_title">Marchi</string>
+    <string name="settings_trademarks_text">Garmin, Garmin Connect, Body Battery e gli altri marchi Garmin sono marchi di Garmin Ltd. o delle sue società affiliate. Saltboard li usa solo per indicare da dove vengono i tuoi dati.</string>
+    <string name="settings_open_connect">Apri Garmin Connect</string>
+    <string name="settings_licenses">Licenze open source</string>
+    <string name="settings_licenses_hint">Librerie, font, dati delle mappe e tabelle di dati usati da Saltboard</string>
+
+    <string name="act_open_in_connect">Apri in Garmin Connect</string>
+
+    <string name="licenses_title">Licenze open source</string>
+    <string name="licenses_intro">Saltboard è realizzata con questi componenti di terze parti. Toccane uno per leggerne la licenza.</string>
+    <string name="licenses_map_data">Dati e stile delle mappe</string>
+    <string name="licenses_data_tables">Dati integrati</string>
+    <string name="licenses_libraries">Librerie e font</string>
+    <string name="licenses_open_website">Apri il sito web</string>
+</resources>

@@ -3,7 +3,7 @@
 Platform-neutral spec. Saltboard follows the phone's language, or the language chosen for the app (§1.1), and
 falls back to **English** for anything a translation leaves out. Shipped: Polish, Arabic (RTL), Russian, German,
 Spanish, French, Chinese Simplified (zh-Hans), Chinese Traditional (zh-Hant, Taiwan usage), Japanese,
-Portuguese (Brazil, pt-BR, and Portugal, pt-PT) and Indonesian (`in`).
+Portuguese (Brazil, pt-BR, and Portugal, pt-PT), Indonesian (`in`), Italian and Dutch.
 Every rule below is written so the next language only needs strings and the §7 checklist.
 
 ## 1. Decisions
@@ -32,7 +32,7 @@ choice as supporting text: "Automatic (English)", "Automatic (Deutsch)", or the 
   Automatic gives from the phone's own language list (`[ko-KR]` → English, `[de-AT, en]` → Deutsch, `[zh-TW]` →
   繁體中文), with the hint "Uses your phone's language, or English if Saltboard isn't available in it". Then every
   shipped language in a fixed order, Latin, Cyrillic, Arabic, CJK: Bahasa Indonesia, Deutsch, English, Español,
-  Français, Polski, Português (Brasil), Português (Portugal), Русский, العربية, 日本語, 简体中文, 繁體中文.
+  Français, Italiano, Nederlands, Polski, Português (Brasil), Português (Portugal), Русский, العربية, 日本語, 简体中文, 繁體中文.
 - **Names**: each language in its own language, from `translatable="false"` resources (not
   `Locale.getDisplayName`, which differs between Android versions). Each name is a bidi isolate (FSI … PDI), so
   "العربية" in an English list and "English" in an Arabic list align with the other rows, and carries its own locale
@@ -177,14 +177,14 @@ The rules of 2.2 and 2.3 already cover them.
 CLDR categories differ: English one/other; Polish and Russian one/few/many/other (`1 aktywność`,
 `2 aktywności`, `5 aktywności`, `1,5 kilometra`); Arabic zero/one/two/few/many/other (`نشاط واحد`, `نشاطان`,
 `٣ أنشطة`, `١١ نشاطًا`, `١٠٠ نشاط`; one and two are written as words without the number); Chinese and
-Japanese other only; Spanish, French and Portuguese one/many/other (`many` only for millions:
+Japanese other only; Dutch one/other; Spanish, French, Italian and Portuguese one/many/other (`many` only for millions:
 `1 milhão de passos`); Indonesian other only (a noun does not change after a number: `1 aktivitas`,
 `5 aktivitas`). §4 has the rules. Where a string carries two counts (`3 of 7 days`), Arabic uses a
 neutral "noun: x of y" form (`الأيام: ٣ من ٧`) that is right for every category.
 
 ### 2.6 Numbers, dates and units per locale
 
-Decimal comma (`6,4 km` in Polish, German, French, Russian), grouping with a no-break space (`12 345`), the
+Decimal comma (`6,4 km` in Polish, German, French, Italian, Dutch, Russian), grouping with a no-break space (`12 345`), the
 24-hour clock and the day-month order (`6 gru`, `Dec 6` in US English), week start (Monday in Poland), Arabic-
 Indic digits. All of it comes from the locale through `Format` (§3); nothing is hard-coded.
 
@@ -225,8 +225,8 @@ would show `So., 6. Dez.` inside an English screen. `Format.locale()` is the onl
 ### 3.2 Unit symbols and compact units
 
 `unit_symbol_*` strings (km, mi, m, ft, yd, km/h, mph, /km, /mi, kg, lb, ml, fl oz, °C, °F), `unit_h`/`unit_m`
-(compact durations `7h 05m`; Polish `7h 05min`), `unit_bpm`, `unit_kcal`, `unit_min` and `format_thousands`
-(`12k`; Polish `12 tys.`) are string resources. `Format` reads them through `FormatSymbols`, which
+(compact durations `7h 05m`; Polish `7h 05min`, Dutch `7u 05min`), `unit_bpm`, `unit_kcal`, `unit_min` and `format_thousands`
+(`12k`; Polish `12 tys.`, Italian `12 mila`) are string resources. `Format` reads them through `FormatSymbols`, which
 `MainActivity` loads on every start (an activity restarts on a language change); `MeasureUnit.symbol` reads
 `UnitSymbols`. Screens never append a unit symbol literal.
 
@@ -286,9 +286,13 @@ needs. Only names keep their digit (`VO2max`, `SpO2`).
 - Gendered agreement (Polish `to okrążenie` / `ten zjazd` / `ta fala`): strings that combine a noun from
   another string with an adjective use a colon form (`Statystyki tylko dla: %1$s`), and second-person text avoids gendered
   past tense (`Sen trwał krócej…`, not `Spałeś…`): the app does not know the user's gender.
+- Dutch measures stay singular after any number (`6,4 kilometer`, `2 uur`, `25 jaar`), while `minuut`, `seconde` and
+  counted things do not (`5 minuten`, `3 golven`), so several of its plurals have the same text twice.
 - Agreement with a time or a duration: Spanish and Portuguese say `a las 2:10` but `a la 1:10`, so no article stands
   before a placeholder for a time; the string uses a colon or brackets (`medición: %1$s`, `Máx. %1$s (%2$s)`;
-  `StringResourcesTest`). The words for "about" before a duration are ones that ask for no case or number.
+  `StringResourcesTest`). In Italian the article depends on every number (`alle 2:10`, `all’1:10`; `il 7`, `l’8 dicembre`; `i 12`, `gli 11 mesi`),
+  so none stands before a placeholder: `alle ore %1$s`, `Da %1$s a %2$s (%3$s)`, `tutti e %2$s i mesi`. Exceptions are
+  a year and the 90 days of VO2max (`StringResourcesTest`). The words for "about" before a duration are ones that ask for no case or number.
 
 ## 5. Shipping a language (infrastructure)
 
@@ -323,7 +327,7 @@ needs. Only names keep their digit (`VO2max`, `SpO2`).
   English (index and type); strings with two or more placeholders number them; plurals have every CLDR form;
   no duplicate or unused keys; the three shipped-language lists agree; a regional overlay (`values-b+pt+PT`) only
   overrides keys of its base, each with a different text, in the file of the same name; every translated string file's header
-  says "Translated with AI"; French text uses the typographic apostrophe ’, never `'`, and a narrow no-break
+  says "Translated with AI"; French, Italian and Dutch text uses the typographic apostrophe ’, never `'`; French a narrow no-break
   space (U+202F, written as the character) before `; : ? !` and inside « » (`Pourquoi ?`, `« Plage »`), so the
   mark never wraps alone onto the next line; times (`12:30`) and URLs keep their colon; no text writes a digit
   outside its placeholders (§3.4). It does **not** require complete translations (fallback to English is

@@ -1,6 +1,6 @@
 # Saltboard — deine Garmin-Daten, wunderschön, auf Android
 
-[Bahasa Indonesia](README.id.md) · **Deutsch** · [English](../../README.md) · [Español](README.es.md) · [Français](README.fr.md) · [Polski](README.pl.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Русский](README.ru.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
+[Bahasa Indonesia](README.id.md) · **Deutsch** · [English](../../README.md) · [Español](README.es.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Русский](README.ru.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
 
 Saltboard ist eine kostenlose Open-Source-App für Android, die **deine eigenen** Daten aus Garmin Connect ruhiger und freundlicher darstellt. Sie ist ein Hobbyprojekt, inoffiziell und nicht mit Garmin verbunden.
 
@@ -12,7 +12,7 @@ Saltboard ist eine kostenlose Open-Source-App für Android, die **deine eigenen*
 - **Privat von Grund auf**: kein Konto, kein Saltboard-Server, keine Analyse, keine Werbung. Deine Daten bleiben auf deinem Telefon.
 - **Dein eigener Schlüssel**: Saltboard liest deine Daten direkt aus Garmins offizieller [Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api), mit einem Schlüssel, den nur du hast.
 - **Ein Begleiter zu Garmin Connect**: Die App liest nur und schreibt nie etwas in dein Garmin-Konto.
-- **Dreizehn Sprachen**: Arabisch, Chinesisch (vereinfacht und traditionell), Deutsch, Englisch, Französisch, Indonesisch, Japanisch, Polnisch, Portugiesisch (Brasilien und Portugal), Russisch und Spanisch.
+- **Fünfzehn Sprachen**: Arabisch, Chinesisch (vereinfacht und traditionell), Deutsch, Englisch, Französisch, Indonesisch, Italienisch, Japanisch, Niederländisch, Polnisch, Portugiesisch (Brasilien und Portugal), Russisch und Spanisch.
 
 ## Screenshots
 

@@ -52,15 +52,15 @@ class I18nFormatTest {
 
     @Test
     fun theFirstShippedLanguageInTheListWins() {
-        val list = listOf(Locale.forLanguageTag("nl-NL"), Locale.forLanguageTag("pl-PL"))
+        val list = listOf(Locale.forLanguageTag("da-DK"), Locale.forLanguageTag("pl-PL"))
         assertEquals("pl-PL", AppLocale.resolve(list).toLanguageTag())
     }
 
     @Test
     fun anUnshippedLanguageFormatsInEnglishWithThePhonesRegion() {
-        // English words (the strings fall back to English) with the Dutch decimal comma.
-        val dutch = Locale.forLanguageTag("nl-NL")
-        assertEquals("en-NL", AppLocale.resolve(listOf(dutch)).toLanguageTag())
+        // English words (the strings fall back to English) with the Danish decimal comma.
+        val danish = Locale.forLanguageTag("da-DK")
+        assertEquals("en-DK", AppLocale.resolve(listOf(danish)).toLanguageTag())
         val korea = Locale.forLanguageTag("ko-Kore-KR")
         assertEquals("en-KR", AppLocale.resolve(listOf(korea)).toLanguageTag())
         assertEquals(Locale.ENGLISH, AppLocale.resolve(emptyList()))
@@ -73,8 +73,8 @@ class I18nFormatTest {
     }
 
     @Test
-    fun aDutchPhoneGetsEnglishMonthsButItsOwnDecimalComma() {
-        use("nl-NL")
+    fun aDanishPhoneGetsEnglishMonthsButItsOwnDecimalComma() {
+        use("da-DK")
         assertEquals("6,4", Format.decimal(6.4))
         assertEquals("6 Dec", Format.date(LocalDate.of(2026, 12, 6), DateSkeleton.DAY_MONTH))
     }
@@ -260,6 +260,39 @@ class I18nFormatTest {
         }
     }
 
+    // ------------------------------------------------------------ Italian, Dutch
+
+    @Test
+    fun italianNumbersDatesAndCompactUnits() {
+        use("it-IT")
+        assertEquals("it-IT", AppLocale.current().toLanguageTag())
+        assertEquals("6,4", Format.decimal(6.4))
+        assertEquals("12.345", Format.integer(12345))
+        val day = LocalDate.of(2026, 12, 6)
+        assertEquals("6 dic", Format.date(day, DateSkeleton.DAY_MONTH))
+        assertEquals("6 dicembre", Format.date(day, DateSkeleton.DAY_MONTH_LONG))
+        assertEquals("dicembre 2026", Format.date(YearMonth.of(2026, 12), DateSkeleton.MONTH_YEAR))
+        assertEquals("13:05", Format.timeOfDay(LocalTime.of(13, 5), is24Hour = true))
+        FormatSymbols.use(FormatSymbols(minute = "min", thousands = "%1\$s mila"))
+        assertEquals("7h 05min", Format.duration(7 * 3600 + 5 * 60))
+        assertEquals("12 mila", Format.thousands("12"))
+    }
+
+    @Test
+    fun dutchNumbersDatesAndCompactUnits() {
+        use("nl-NL")
+        assertEquals("nl-NL", AppLocale.current().toLanguageTag())
+        assertEquals("6,4", Format.decimal(6.4))
+        assertEquals("12.345", Format.integer(12345))
+        val day = LocalDate.of(2026, 12, 6)
+        assertEquals("6 dec", Format.date(day, DateSkeleton.DAY_MONTH))
+        assertEquals("6 december", Format.date(day, DateSkeleton.DAY_MONTH_LONG))
+        assertEquals("december 2026", Format.date(YearMonth.of(2026, 12), DateSkeleton.MONTH_YEAR))
+        assertEquals("13:05", Format.timeOfDay(LocalTime.of(13, 5), is24Hour = true))
+        FormatSymbols.use(FormatSymbols(hour = "u", minute = "min"))
+        assertEquals("7u 05min", Format.duration(7 * 3600 + 5 * 60))
+    }
+
     // ------------------------------------------------------------ digits
 
     @Test
@@ -288,8 +321,8 @@ class I18nFormatTest {
     fun arabicShipsAndFormatsInArabic() {
         assertEquals(true, "ar" in AppLocale.SHIPPED)
         val egypt = Locale.forLanguageTag("ar-EG")
-        val dutch = Locale.forLanguageTag("nl-NL")
-        assertEquals("ar-EG", AppLocale.resolve(listOf(dutch, egypt)).toLanguageTag())
+        val danish = Locale.forLanguageTag("da-DK")
+        assertEquals("ar-EG", AppLocale.resolve(listOf(danish, egypt)).toLanguageTag())
     }
 
     @Test

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Italian (it). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="me_since_month">Da %1$s</string>
+    <string name="me_since_day">Inizio: %1$s</string>
+    <string name="me_vo2_running">VO2 max, corsa</string>
+    <string name="me_vo2_cycling">VO2 max, ciclismo</string>
+    <string name="me_vo2_estimate">stima della forma fisica, %1$s</string>
+    <string name="me_vo2_dots">I punti sono stime</string>
+    <string name="me_vo2_dots_and_lines">I punti sono stime, le linee il valore tipico per anno</string>
+    <string name="me_a_day">al giorno</string>
+    <string name="me_course">da %1$s (%2$s) a %3$s (%4$s)</string>
+    <plurals name="me_average_days">
+        <item quantity="one">media di %1$s giorno</item>
+        <item quantity="many">media di %1$s di giorni</item>
+        <item quantity="other">media di %1$s giorni</item>
+    </plurals>
+    <plurals name="me_average_full_days">
+        <item quantity="one">media di %1$s giorno completo</item>
+        <item quantity="many">media di %1$s di giorni completi</item>
+        <item quantity="other">media di %1$s giorni completi</item>
+    </plurals>
+    <plurals name="me_average_nights">
+        <item quantity="one">media di %1$s notte</item>
+        <item quantity="many">media di %1$s di notti</item>
+        <item quantity="other">media di %1$s notti</item>
+    </plurals>
+    <string name="me_learning_title">Il tuo orologio ti sta ancora conoscendo</string>
+    <string name="me_learning_usual">Sopra o sotto il tuo solito</string>
+    <string name="me_learning_usual_days">Calcolo dei tuoi valori abituali: %1$s su %2$s giorni</string>
+    <string name="me_learning_hrv">Stato HRV</string>
+    <string name="me_learning_hrv_nights">Dopo circa tre settimane, finora %1$s su %2$s notti</string>
+    <string name="me_learning_vo2_text">Dopo qualche corsa o camminata veloce all’aperto con frequenza cardiaca, se il tuo orologio lo supporta</string>
+    <string name="me_learning_age_text">Quando Garmin avrà abbastanza settimane di dati, se il tuo orologio lo supporta</string>
+    <string name="me_all_metrics">Tutti i valori</string>
+    <string name="me_all_metrics_detail">Ogni numero, con la sua cronologia</string>
+    <string name="topic_activity">Attività</string>
+    <string name="topic_heart">Cuore</string>
+    <string name="topic_energy">Energia</string>
+    <string name="topic_body">Corpo</string>
+</resources>

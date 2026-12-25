@@ -1,6 +1,6 @@
 # Saltboard — os seus dados Garmin, lindos de ver, no Android
 
-[Bahasa Indonesia](README.id.md) · [Deutsch](README.de.md) · [English](../../README.md) · [Español](README.es.md) · [Français](README.fr.md) · [Polski](README.pl.md) · [Português (Brasil)](README.pt-BR.md) · **Português (Portugal)** · [Русский](README.ru.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
+[Bahasa Indonesia](README.id.md) · [Deutsch](README.de.md) · [English](../../README.md) · [Español](README.es.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Português (Brasil)](README.pt-BR.md) · **Português (Portugal)** · [Русский](README.ru.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
 
 O Saltboard é uma app Android gratuita e de código aberto que mostra os **seus próprios** dados do Garmin Connect de uma forma mais calma e agradável. É um projeto feito por passatempo, não oficial e não afiliado à Garmin.
 
@@ -12,7 +12,7 @@ O Saltboard é uma app Android gratuita e de código aberto que mostra os **seus
 - **Privacidade desde a conceção**: sem conta, sem servidor do Saltboard, sem monitorização da utilização, sem anúncios. Os seus dados ficam no seu telemóvel.
 - **A sua própria chave**: o Saltboard lê os seus dados diretamente da [Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api) oficial da Garmin, com uma chave que mais ninguém tem.
 - **Um complemento do Garmin Connect**: a app só lê e nunca escreve nada na sua conta Garmin.
-- **Treze idiomas**: alemão, árabe, chinês (simplificado e tradicional), espanhol, francês, indonésio, inglês, japonês, polaco, português (Brasil e Portugal) e russo.
+- **Quinze idiomas**: alemão, árabe, chinês (simplificado e tradicional), espanhol, francês, indonésio, inglês, italiano, japonês, neerlandês, polaco, português (Brasil e Portugal) e russo.
 
 ## Capturas de ecrã
 

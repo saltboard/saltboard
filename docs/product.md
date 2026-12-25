@@ -39,7 +39,7 @@ activity, including the track on a map.
 
 | In | Not in (see §6) |
 |---|---|
-| Login with the key; Today, Trends (weeks and months), Activities and Me tabs; day and metric detail; activity detail with map, stats, charts, laps, HR zones, waves and calories; share image; Settings (key, units, clock, language, appearance, data and privacy, licences); offline cache and prefetch; thirteen languages | multiple accounts, writing to Garmin, coaching, social, a backend, tracking of any kind, store distribution (GitHub releases only) |
+| Login with the key; Today, Trends (weeks and months), Activities and Me tabs; day and metric detail; activity detail with map, stats, charts, laps, HR zones, waves and calories; share image; Settings (key, units, clock, language, appearance, data and privacy, licences); offline cache and prefetch; fifteen languages | multiple accounts, writing to Garmin, coaching, social, a backend, tracking of any kind, store distribution (GitHub releases only) |
 
 ## 3. Screens
 
