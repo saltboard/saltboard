@@ -69,10 +69,11 @@ val SaltboardTallTypography: Typography = SaltboardSystemTypography.mapRoles(
 )
 
 /**
- * The lowest line of a tall script, in parts of the font size. The signs of Noto Sans Sinhala and
- * Tamil reach from 0.98 above to 0.32 below the baseline; M3's largest styles have lines of 1.12.
+ * The lowest line of a tall script, in parts of the font size. The signs of Noto Sans Sinhala reach
+ * from 0.98 above to 0.27 below the baseline, those of Tamil from 0.85 to 0.32; M3's largest styles
+ * have lines of 1.12. `titleLarge` (1.27) and all smaller styles keep M3's own lines.
  */
-private const val TALL_LINE = 1.4f
+private const val TALL_LINE = 1.27f
 
 private fun TextStyle.withTallLine(): TextStyle =
     copy(lineHeight = maxOf(lineHeight.value, fontSize.value * TALL_LINE).sp)

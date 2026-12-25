@@ -175,9 +175,9 @@ Português (Portugal) as equal choices. Numbers and dates come from CLDR through
 
 ### 2.4 Sinhala and Tamil
 
-- **Tall letters**: vowel signs stand far above and below the letters ("ක්‍රි", "ණූ", "ழு"). In Noto Sans Sinhala and Tamil they
-  reach from 0.98 of the font size above the baseline to 0.32 below it, more than the lines of M3's largest styles
-  (1.12). Both languages use the system font, and no line is lower than 1.4 times its letters
+- **Tall letters**: vowel signs stand far above and below the letters ("ක්‍රි", "ණූ", "ழு"). In Noto Sans Sinhala they
+  reach from 0.98 of the font size above the baseline to 0.27 below it, in Tamil from 0.85 to 0.32, more than the lines
+  of M3's largest styles (1.12). Both languages use the system font, and no line is lower than 1.27 times its letters
   (`SaltboardTallTypography`; `TallScriptTextTest` measures the strings). Text on the share image has the font's own lines.
 - **Wide letters**: a Tamil word takes up to half as much room again as its German one. The short labels therefore have
   short words: `பயிற்சி` and `ව්‍යායාම` for an activity, `HR` for the heart rate on tiles and in tables.
