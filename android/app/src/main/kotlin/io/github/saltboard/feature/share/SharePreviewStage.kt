@@ -200,7 +200,7 @@ internal class PreviewCollapse(private val density: Density) {
     private fun apply(deltaPx: Float): Float {
         val before = value
         value = heights.collapseBy(before, deltaPx / density.density)
-        return if (before == value) deltaPx else (before - value) * density.density
+        return (before - value) * density.density
     }
 
     /** Back to full size with the M3E [spec]; instant with "Remove animations". */

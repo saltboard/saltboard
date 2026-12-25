@@ -5,7 +5,7 @@ package io.github.saltboard.core.ui.chart
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -130,7 +130,7 @@ fun DotPlot(
                 .focusable()
                 .pointerInput(dots) { detectTapGestures(onTap = ::selectAt) }
                 .pointerInput(dots) {
-                    detectDragGestures(onDragStart = ::selectAt) { change, _ ->
+                    detectHorizontalDragGestures(onDragStart = ::selectAt) { change, _ ->
                         change.consume()
                         selectAt(change.position)
                     }
