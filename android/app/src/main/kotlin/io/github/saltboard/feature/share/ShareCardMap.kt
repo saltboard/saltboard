@@ -42,14 +42,13 @@ import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.map.PartLines
 import io.github.saltboard.core.ui.map.spreadNumbers
+import io.github.saltboard.core.ui.theme.SaltboardColors
 import io.github.saltboard.core.ui.theme.SaltboardDarkExtendedColors
 import io.github.saltboard.core.ui.theme.SaltboardLightExtendedColors
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 
-/** Start marker green (design.md 6) and the run-number amber of the wakesurf map. */
+/** Start marker green (design.md 6). */
 private val START_GREEN = Color(0xFF1A6B3C)
-
-private val RUN_AMBER = Color(0xFFE38A00)
 
 /**
  * The map credit printed on a share image: the data and tile credits, then the ODbL reference on
@@ -226,11 +225,13 @@ private fun DrawScope.drawRoute(
         val (x, y) = camera.project(p)
         val center = Offset(x * scale, y * scale)
         drawCircle(Color.White, 22f, center)
-        drawCircle(RUN_AMBER, 19f, center)
+        drawCircle(extendedColors(model).longest, 19f, center)
     }
 }
 
-private fun activityColor(model: ShareCardModel): Color {
-    val colors = if (model.palette.darkMap) SaltboardDarkExtendedColors else SaltboardLightExtendedColors
-    return colors.forActivity(ActivityGroup.fromTypeKey(model.content.typeKey))
-}
+private fun activityColor(model: ShareCardModel): Color =
+    extendedColors(model).forActivity(ActivityGroup.fromTypeKey(model.content.typeKey))
+
+/** The app's colors for the map of the image, which is dark in some styles. */
+private fun extendedColors(model: ShareCardModel): SaltboardColors =
+    if (model.palette.darkMap) SaltboardDarkExtendedColors else SaltboardLightExtendedColors

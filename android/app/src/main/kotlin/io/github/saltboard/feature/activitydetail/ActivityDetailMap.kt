@@ -75,7 +75,7 @@ internal fun DetailMap(
             modifier = size,
             runs = look.runs,
             selectedRun = scope?.number,
-            accentColor = LONGEST_RUN_ACCENT,
+            accentColor = SaltboardTheme.colors.longest,
             transitColor = look.transitColor,
             runsAreLaps = look.runsAreLaps,
         )
@@ -145,7 +145,7 @@ internal fun FullScreenMap(
             ),
             runs = look.runs,
             selectedRun = selectedRun,
-            accentColor = LONGEST_RUN_ACCENT,
+            accentColor = SaltboardTheme.colors.longest,
             transitColor = look.transitColor,
             runsAreLaps = look.runsAreLaps,
         )

@@ -16,7 +16,7 @@ import org.junit.Test
 class DiscInkTest {
     @Test
     fun theInkIsTheOneWithMoreContrast() {
-        assertEquals(Color.Black, discInk(Color(0xFFE38A00)))
+        assertEquals(Color.Black, discInk(Color(0xFFD08A00)))
         assertEquals(Color.Black, discInk(Color(0xFF808080)))
         assertEquals(Color.White, discInk(Color(0xFF006040)))
     }
@@ -26,7 +26,7 @@ class DiscInkTest {
         val sports = ColorStyle.entries.flatMap { style ->
             listOf(false, true).flatMap { dark ->
                 val colors = LookColors.of(style, dark).extended
-                ActivityGroup.entries.map { colors.forActivity(it) }
+                ActivityGroup.entries.map { colors.forActivity(it) } + colors.longest
             }
         }
         (sports + PartColors.Light.all + PartColors.Dark.all).forEach {

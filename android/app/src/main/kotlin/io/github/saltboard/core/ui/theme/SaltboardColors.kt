@@ -37,6 +37,12 @@ data class SaltboardColors(
     val activityWalk: Color,
     val activityStrength: Color,
     val activityOther: Color,
+    /**
+     * The longest wave or run and the fastest lap: their number disc and their line on the map.
+     * Amber, at least 3:1 on a card, and apart from every topic and sport for a colour-blind
+     * person; the number on it takes [discInk]. The star and the word come with it.
+     */
+    val longest: Color,
 ) {
     fun forActivity(group: ActivityGroup): Color = when (group) {
         ActivityGroup.Run -> activityRun
@@ -64,6 +70,7 @@ val SaltboardLightExtendedColors = SaltboardColors(
     activityWalk = Color(0xFF6750A4),
     activityStrength = Color(0xFFA03B7A),
     activityOther = Color(0xFF5A6461),
+    longest = Color(0xFFC98000),
 )
 
 val SaltboardDarkExtendedColors = SaltboardColors(
@@ -81,6 +88,7 @@ val SaltboardDarkExtendedColors = SaltboardColors(
     activityWalk = Color(0xFFCFBCFF),
     activityStrength = Color(0xFFFFAEDA),
     activityOther = Color(0xFFBEC9C5),
+    longest = Color(0xFFD08A00),
 )
 
 val LocalSaltboardColors = staticCompositionLocalOf { SaltboardLightExtendedColors }

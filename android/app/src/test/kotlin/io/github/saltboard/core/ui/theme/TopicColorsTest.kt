@@ -297,6 +297,25 @@ class TopicColorsTest {
         )
     }
 
+    /**
+     * The longest run or the fastest lap among the others of its sport, on the card and on the map:
+     * its amber passes for no sport's and no topic's colour, whoever looks.
+     */
+    @Test
+    fun theLongestRunStandsOutForEveryone() = looks.forEach { (name, look) ->
+        val amber = look.extended.longest
+        assertContrast(3.0, amber, look.topics.neutral.container, "$name longest on the card")
+        assertContrast(4.5, discInk(amber), amber, "$name number on it")
+        val others = Topic.entries.associate { it.name to look.topics.of(it).accent } +
+            ActivityGroup.entries.associate { it.name to look.extended.forActivity(it) }
+        others.forEach { (other, color) ->
+            ColorVision.entries.forEach { vision ->
+                val distance = vision.distance(amber, color)
+                assertTrue("$name $other $vision: $distance", distance >= LOOK_ALIKE)
+            }
+        }
+    }
+
     /** With full colour vision every two topics differ clearly. */
     @Test
     fun noTopicsLookAlikeWithFullColourVision() = sets.values.forEach { colors ->

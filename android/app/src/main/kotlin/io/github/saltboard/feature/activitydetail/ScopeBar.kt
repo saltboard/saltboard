@@ -21,7 +21,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -39,12 +38,6 @@ import io.github.saltboard.core.ui.motion.edgeSpring
 import io.github.saltboard.core.ui.motion.rememberEdgeSpring
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
-
-/**
- * Accent of the longest wave on the map and in the list: amber, distinct from every activity color and
- * visible on both the light and the dark basemap (always paired with the "Longest" label).
- */
-internal val LONGEST_RUN_ACCENT = Color(0xFFE38A00)
 
 /** Words of a [ScopeSet]: its noun in both cases, the whole and its chip, the star's word, the count. */
 private data class ScopeWords(
