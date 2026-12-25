@@ -72,7 +72,11 @@ class SaltboardPeriodPagerTest {
                     SaltboardPeriodPager(
                         page = page,
                         pageCount = pages,
-                        onSettle = { settled += it },
+                        onSettle = {
+                            settled += it
+                            // As the screens do: the period they show is the reported one.
+                            page = it
+                        },
                         modifier = Modifier.size(400.dp, 200.dp).testTag(TAG),
                         series = series,
                     ) { index ->
@@ -151,6 +155,26 @@ class SaltboardPeriodPagerTest {
         assertEquals(1, shownPage())
         assertEquals(listOf(0, 1), settled)
         assertEquals("after the tap", emptyList<HapticFeedbackType>(), haptics.played)
+    }
+
+    /**
+     * Pages dragged past their middle and flicked back: the pager reports the older page when the
+     * finger lifts, and the screen naming that page must not take the flick back.
+     */
+    @Test
+    fun aFlickBackFromPastTheMiddleStaysOnItsPage() {
+        setPager()
+        compose.onNodeWithTag(TAG).performTouchInput {
+            down(Offset(width * 0.1f, centerY))
+            repeat(DRAG_FRAMES) { moveBy(Offset(width * 0.7f / DRAG_FRAMES, 0f)) }
+            repeat(HOLD_FRAMES) { moveBy(Offset.Zero) }
+            repeat(FLICK_FRAMES) { moveBy(Offset(-width * 0.04f, 0f)) }
+            up()
+        }
+        compose.waitForIdle()
+        assertEquals("reported $settled", 0, shownPage())
+        assertEquals("the screen's page", 0, page)
+        assertEquals("the page came back", emptyList<HapticFeedbackType>(), haptics.played)
     }
 
     /** ‹ and at once ›: the pages turn round and end on the first one again. */
@@ -264,6 +288,7 @@ class SaltboardPeriodPagerTest {
         const val TAG = "pager"
         const val DRAG_FRAMES = 8
         const val HOLD_FRAMES = 10
+        const val FLICK_FRAMES = 3
 
         /** Few enough that the pages still move after them. */
         const val SETTLING_FRAMES = 3
