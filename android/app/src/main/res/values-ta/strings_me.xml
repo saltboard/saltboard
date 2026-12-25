@@ -11,7 +11,7 @@
     <string name="me_vo2_estimate">ஃபிட்னஸ் மதிப்பீடு, %1$s</string>
     <string name="me_vo2_dots">புள்ளிகள் மதிப்பீடுகள்</string>
     <string name="me_vo2_dots_and_lines">புள்ளிகள் மதிப்பீடுகள், கோடுகள் ஆண்டின் வழக்கமான மதிப்பு</string>
-    <string name="me_a_day">ஒரு நாளில்</string>
+    <string name="me_a_day">/நாள்</string>
     <string name="me_course">%1$s (%2$s) முதல் %3$s (%4$s) வரை</string>
     <plurals name="me_average_days">
         <item quantity="one">%1$s நாளின் சராசரி</item>

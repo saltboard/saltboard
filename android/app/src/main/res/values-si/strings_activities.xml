@@ -152,7 +152,7 @@
     <string name="act_type_resort_skiing_snowboarding">ස්කී සහ ස්නෝබෝඩ්</string>
     <string name="act_type_resort_snowboarding">ස්නෝබෝඩ්</string>
     <string name="act_type_padel">පැඩල්</string>
-    <string name="act_type_incident_detected">සිද්ධියක් හඳුනාගැනිණි</string>
+    <string name="act_type_incident_detected">සිද්ධියක් හඳුනාගෙන ඇත</string>
     <string name="act_type_multi_sport">බහු ක්‍රීඩා</string>
     <string name="act_type_other">වෙනත්</string>
 </resources>

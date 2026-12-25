@@ -32,7 +32,7 @@
     <string name="trends_change_same_on">%1$s அன்று இருந்த அளவே கிட்டத்தட்ட உள்ளது</string>
     <string name="trends_activity_time">பயிற்சி நேரம்</string>
     <string name="trends_total_value">மொத்தம் %1$s</string>
-    <string name="trends_per_day_value">ஒரு நாளில் %1$s</string>
+    <string name="trends_per_day_value">ஒரு நாளைக்கு %1$s</string>
     <string name="trends_of_goal">இலக்கு %1$s</string>
     <plurals name="trends_activity_count">
         <item quantity="one">%1$d பயிற்சி</item>
@@ -40,8 +40,8 @@
     </plurals>
     <string name="trends_goal">இலக்கு</string>
     <plurals name="trends_days_at_goal">
-        <item quantity="one">%2$d நாளில் %1$d இலக்கை எட்டியது</item>
-        <item quantity="other">%2$d நாட்களில் %1$d இலக்கை எட்டின</item>
+        <item quantity="one">%2$d நாளில் %1$d நாள் இலக்கு எட்டப்பட்டது</item>
+        <item quantity="other">%2$d நாட்களில் %1$d நாள் இலக்கு எட்டப்பட்டது</item>
     </plurals>
     <plurals name="trends_calendar_desc_activity">
         <item quantity="one">பயிற்சி உள்ள %1$d நாள்</item>
@@ -79,14 +79,14 @@
         <item quantity="other">%1$d எடை அளவீடுகள்</item>
     </plurals>
     <string name="trends_chart_desc_empty">%1$s: இந்தக் காலத்துக்குத் தரவு இல்லை.</string>
-    <string name="trends_a_week">ஒரு வாரத்தில்</string>
-    <string name="trends_per_week_value">ஒரு வாரத்தில் %1$s</string>
+    <string name="trends_a_week">/வாரம்</string>
+    <string name="trends_per_week_value">வாரத்துக்கு %1$s</string>
     <string name="trends_today_so_far">இன்று இதுவரை</string>
     <string name="trends_total_so_far">மொத்தம் %1$s, இன்று இதுவரை உட்பட</string>
     <string name="trends_today_included">இன்று இதுவரை உட்பட</string>
     <plurals name="trends_full_days_at_goal">
-        <item quantity="one">%2$d முழு நாளில் %1$d இலக்கை எட்டியது</item>
-        <item quantity="other">%2$d முழு நாட்களில் %1$d இலக்கை எட்டின</item>
+        <item quantity="one">%2$d முழு நாளில் %1$d நாள் இலக்கு எட்டப்பட்டது</item>
+        <item quantity="other">%2$d முழு நாட்களில் %1$d நாள் இலக்கு எட்டப்பட்டது</item>
     </plurals>
     <string name="trends_less_week_days">%1$s: முந்தைய வாரத்தை விட %2$s குறைவு</string>
     <string name="trends_more_week_days">%1$s: முந்தைய வாரத்தை விட %2$s அதிகம்</string>

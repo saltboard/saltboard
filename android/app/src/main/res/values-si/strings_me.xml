@@ -26,7 +26,7 @@
         <item quantity="other">රාත්‍රී %1$sක සාමාන්‍යය</item>
     </plurals>
     <string name="me_learning_title">ඔබේ ඔරලෝසුව තවමත් ඔබව හඳුනා ගනිමින් සිටී</string>
-    <string name="me_learning_usual">ඔබේ වෙනදාට වඩා ඉහළ හෝ පහළ</string>
+    <string name="me_learning_usual">වෙනදාට වඩා ඉහළද පහළද යන්න</string>
     <string name="me_learning_usual_days">ඔබේ සුපුරුදු මට්ටම ඉගෙන ගනිමින්, දින %2$s අතරින් %1$s</string>
     <string name="me_learning_hrv">HRV තත්ත්වය</string>
     <string name="me_learning_hrv_nights">සති තුනක පමණ රාත්‍රීවලින් පසු, මේ දක්වා %2$s අතරින් %1$s</string>

@@ -81,7 +81,7 @@
     <string name="today_calories_caption_resting_only">විවේක කැලරි පමණි: Garmin ඇස්තමේන්තුව</string>
     <string name="today_sleep_none_last_night">ඊයේ රෑ නින්ද සටහන් වී නැත</string>
     <string name="today_sleep_none_night">මෙම රාත්‍රියේ නින්ද සටහන් වී නැත</string>
-    <string name="today_activities_none_yet">තවම ව්‍යායාම නැත. රැල්ලක් අල්ලන්න වෙලාව හරිද?</string>
+    <string name="today_activities_none_yet">තවම ව්‍යායාම නැත. රැල්ලක් අල්ලා ගන්න වෙලාවද?</string>
     <string name="today_updated_announcement">අද පිටුව යාවත්කාලීන විය.</string>
     <string name="today_calories_so_far">මේ දක්වා කැලරි</string>
     <string name="today_calories">කැලරි</string>
@@ -131,7 +131,7 @@
     <string name="today_weight_title">බර</string>
     <string name="today_weight_body_fat">ශරීර මේදය %1$s%%</string>
     <string name="today_vo2_new">අලුත් VO2max ඇස්තමේන්තුව</string>
-    <string name="today_insight_r1">ඔබේ විවේක හෘද ස්පන්දනය ඉහළ ගොස් ඇති අතර HRV ඔබේ වෙනදාට වඩා පහළයි. ඔබේ සිරුරට බරක් දැනෙනවා විය හැකි බැවින් සැහැල්ලු දවසක් ගැන සිතන්න.</string>
+    <string name="today_insight_r1">ඔබේ විවේක හෘද ස්පන්දනය ඉහළ ගොස් ඇති අතර HRV වෙනදාට වඩා පහළයි. ඔබේ සිරුරට වෙහෙසක් තිබිය හැකි බැවින් සැහැල්ලු දවසක් ගැන සිතන්න.</string>
     <string name="today_insight_r2">දින කිහිපයක සිට ඔබේ විවේක හෘද ස්පන්දනය වෙනදාට වඩා ඉහළයි. විවේකය අඩු වීම, උණුසුම හෝ කාර්යබහුල සතියක් යන සියල්ලම එයට හේතු විය හැක.</string>
     <string name="today_insight_r3">ඔබ නිදාගත්තේ පැය %1$sකට වඩා අඩුවෙනි. කලින් නින්දට යාම යථා වීමට උදවු විය හැක.</string>
     <string name="today_insight_r4">පසුගිය රාත්‍රී %1$s: පැය %3$sකට අඩු රාත්‍රී %2$s</string>

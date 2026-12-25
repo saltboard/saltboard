@@ -11,8 +11,8 @@
      fitness age ஃபிட்னஸ் வயது, goal இலக்கு, heart rate இதயத் துடிப்பு, on tiles and in tables HR; HRV HRV,
      HRV status சமநிலை/சமனற்றது/குறைவு/மோசம், intensity minutes தீவிர நிமிடங்கள், interval இன்டர்வல், lap சுற்று,
      pace பேஸ், part பகுதி, rest ஓய்வு, run of a snow sport சறுக்கு, session அமர்வு, sleep coach தூக்கப் பயிற்சியாளர்,
-     sleep need தூக்கத் தேவை, split ஸ்ப்ளிட், steps காலடிகள் (அடி is a foot), stress மன அழுத்தம், "usual" வழமை,
-     watch வாட்ச், wave அலை, weigh-in எடை அளவீடு.
+     sleep need தூக்கத் தேவை, split ஸ்ப்ளிட், steps காலடிகள் (அடி is a foot), stress ஸ்ட்ரெஸ்
+     (மன அழுத்தம் is also said of depression), "usual" வழமை, watch வாட்ச், wave அலை, weigh-in எடை அளவீடு.
      A case ending depends on the last sound of its word, so none stands right after a placeholder: use a word that
      follows any value ("%1$s முதல் %2$s வரை", "%1$s அன்று", "%1$s மணிக்கு"), a colon or brackets. The exceptions are
      the numbers that never change, 100 and zone 1 ("%1$s-க்கு"). -->
@@ -54,7 +54,7 @@
     <string name="metric_intensity_minutes">தீவிர நிமிடங்கள்</string>
     <string name="metric_active_kcal">செயல் கலோரிகள்</string>
     <string name="metric_body_battery">Body Battery</string>
-    <string name="metric_stress">மன அழுத்தம்</string>
+    <string name="metric_stress">ஸ்ட்ரெஸ்</string>
     <string name="metric_sleep_score">தூக்க மதிப்பெண்</string>
     <string name="unit_bpm">bpm</string>
     <string name="unit_ms">ms</string>

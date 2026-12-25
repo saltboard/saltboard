@@ -18,7 +18,7 @@
     <string name="share_map">வரைபடம்</string>
     <string name="share_map_map">வரைபடம்</string>
     <string name="share_map_route">பாதை மட்டும்</string>
-    <string name="share_map_none">வேண்டாம்</string>
+    <string name="share_map_none">இல்லை</string>
     <string name="share_map_offline">வரைபடத்தை ஏற்ற முடியவில்லை (ஆஃப்லைனா?), எனவே பாதை மட்டும் காட்டப்படுகிறது.</string>
     <string name="share_hide_ends">தொடக்கம், முடிவை மறை</string>
     <string name="share_hide_ends_hint">இரு முனைகளிலும் %1$s m வெட்டப்படும்</string>

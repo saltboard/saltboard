@@ -24,7 +24,7 @@
     <string name="fitness_vo2_running_estimate">ஓட்ட மதிப்பீடு · கடைசியாகப் புதுப்பித்தது %1$s</string>
     <string name="fitness_vo2_cycling_estimate">சைக்கிள் மதிப்பீடு · கடைசியாகப் புதுப்பித்தது %1$s</string>
     <string name="fitness_vo2_none">இன்னும் VO2max மதிப்பீடு இல்லை. இதயத் துடிப்புடன் வெளியில் ஓடிய அல்லது நடந்த பிறகு Garmin அதை மதிப்பிடும்.</string>
-    <string name="fitness_vo2_legend">புள்ளிகள் = Garmin மதிப்பீட்டைப் புதுப்பித்த நாட்கள். கோடிட்ட வரி = அதன் பிறகு புதிய மதிப்பீடு இல்லை.</string>
+    <string name="fitness_vo2_legend">புள்ளிகள் = Garmin மதிப்பீட்டைப் புதுப்பித்த நாட்கள். இடைவிட்ட கோடு = அதன் பிறகு புதிய மதிப்பீடு இல்லை.</string>
     <string name="fitness_vo2_band_legend">நிழலிட்ட பட்டை உங்கள் வழமையான VO2max (இந்தக் காலத்தின் சராசரி ± %1$s).</string>
     <string name="fitness_vo2_no_new">இந்தக் காலத்தில் புதிய மதிப்பீடு இல்லை</string>
     <string name="fitness_vo2_changed">%3$s அன்று %1$s, %2$s ஆக மாறியது</string>

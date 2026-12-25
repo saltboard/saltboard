@@ -48,7 +48,7 @@
     <string name="login_error_rejected">Garmin මෙම යතුර ප්‍රතික්ෂේප කළේය. එය පරීක්ෂා කරන්න, නැතහොත් අලුත් යතුරක් සාදන්න.</string>
     <string name="login_error_other">පුරනය විය නොහැකි විය. නැවත උත්සාහ කරන්න.</string>
     <string name="login_error_session_expired">ඔබේ යතුර ප්‍රතික්ෂේප වී හෝ කල් ඉකුත් වී ඇත. නැවත පුරනය වන්න.</string>
-    <string name="activities_empty">තවම ව්‍යායාම නැත. රැල්ලක් අල්ලන්න වෙලාව හරිද?</string>
+    <string name="activities_empty">තවම ව්‍යායාම නැත. රැල්ලක් අල්ලා ගන්න වෙලාවද?</string>
     <string name="activity_title">ව්‍යායාමය</string>
     <string name="metric_steps">පියවර</string>
     <string name="metric_distance">දුර</string>

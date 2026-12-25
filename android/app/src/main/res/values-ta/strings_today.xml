@@ -9,7 +9,7 @@
     <string name="today_go_to_today_long">இன்றைக்குச் செல்</string>
     <string name="today_loading">இன்றைய தரவு ஏற்றப்படுகிறது</string>
     <string name="today_loading_day">இந்த நாள் ஏற்றப்படுகிறது</string>
-    <string name="today_loading_vitals">ஓய்வு நிலை இதயத் துடிப்பு, HRV, மன அழுத்தம் ஏற்றப்படுகின்றன</string>
+    <string name="today_loading_vitals">ஓய்வு நிலை இதயத் துடிப்பு, HRV, ஸ்ட்ரெஸ் ஏற்றப்படுகின்றன</string>
     <string name="today_disclaimer">Saltboard உங்கள் Garmin சாதனத்தின் போக்குகளைக் காட்டுகிறது, மருத்துவ ஆலோசனையை அல்ல. உடல்நிலை சரியில்லை எனில் மருத்துவரை அணுகவும்.</string>
     <string name="today_steps_title">காலடிகள்</string>
     <string name="today_body_battery_title">Body Battery</string>
@@ -108,9 +108,9 @@
     <string name="today_stress_high">அதிகம்</string>
     <string name="today_vitals_rhr">ஓய்வு HR</string>
     <string name="today_vitals_hrv">HRV</string>
-    <string name="today_vitals_stress">அழுத்தம்</string>
-    <string name="today_vitals_below_usual">வழமையை விட %1$s குறைவு</string>
-    <string name="today_vitals_above_usual">வழமையை விட %1$s அதிகம்</string>
+    <string name="today_vitals_stress">ஸ்ட்ரெஸ்</string>
+    <string name="today_vitals_below_usual">வழமைக்குக் கீழ் %1$s</string>
+    <string name="today_vitals_above_usual">வழமைக்கு மேல் %1$s</string>
     <string name="today_vitals_about_usual">வழமை போல</string>
     <string name="today_vitals_last_night">நேற்றிரவு</string>
     <string name="today_vitals_that_night">அன்றிரவு</string>
@@ -119,7 +119,7 @@
     <string name="today_vitals_hrv_average">%1$s நாள் சராசரி: %2$s</string>
     <string name="today_vitals_of_max">%1$s-க்கு</string>
     <string name="today_vitals_of_max_spoken">%1$s, அதிகபட்சம் %2$s</string>
-    <string name="today_bb_stress_title">Body Battery, மன அழுத்தம்</string>
+    <string name="today_bb_stress_title">Body Battery, ஸ்ட்ரெஸ்</string>
     <string name="today_bb_charged">சார்ஜ்</string>
     <string name="today_bb_drained">செலவு</string>
     <string name="today_spo2_lowest">குறைந்தது %1$s%%</string>
@@ -137,5 +137,5 @@
     <string name="today_insight_r4">கடந்த %1$s இரவுகள்: %3$s மணிநேரத்துக்குக் குறைவானவை %2$s</string>
     <string name="today_insight_r7">உங்கள் மீட்சி அறிகுறிகள் வழமையுடன் ஒப்பிடும்போது நிலையாக உள்ளன.</string>
     <string name="today_insight_r8">துபாயின் கோடை வெப்பம் இதயத் துடிப்பையும் சிரமத்தையும் கூட்டும். அதிகாலை அல்லது மாலை அமர்வுகள் எளிதாக இருக்கும். போதுமான நீர் குடிக்கவும்.</string>
-    <string name="today_insight_r10">உங்கள் மன அழுத்த அளவு வழமையை விட அதிகமாக உள்ளது. சிறிது நடை அல்லது அமைதியான நேரம் உதவலாம்.</string>
+    <string name="today_insight_r10">உங்கள் ஸ்ட்ரெஸ் அளவு வழமையை விட அதிகமாக உள்ளது. சிறிது நடை அல்லது அமைதியான நேரம் உதவலாம்.</string>
 </resources>

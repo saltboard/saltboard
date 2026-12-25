@@ -59,7 +59,7 @@
     <string name="act_step_cooldown">සිසිල් වීම</string>
     <string name="act_step_recovery">යථා වීම</string>
     <string name="act_step_rest">විවේකය</string>
-    <string name="act_step_work">වැඩ</string>
+    <string name="act_step_work">වෑයම</string>
     <string name="act_step_numbered">%1$d · %2$s</string>
     <string name="act_laps_show_all">සියල්ල පෙන්වන්න (%1$d)</string>
     <string name="act_laps_show_lengths">දිග පෙන්වන්න: %1$s</string>

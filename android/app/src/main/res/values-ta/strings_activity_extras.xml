@@ -59,7 +59,7 @@
     <string name="act_step_cooldown">கூல்-டவுன்</string>
     <string name="act_step_recovery">மீட்சி</string>
     <string name="act_step_rest">ஓய்வு</string>
-    <string name="act_step_work">உழைப்பு</string>
+    <string name="act_step_work">முயற்சி</string>
     <string name="act_step_numbered">%1$d · %2$s</string>
     <string name="act_laps_show_all">அனைத்தையும் காட்டு (%1$d)</string>
     <string name="act_laps_show_lengths">நீளங்களைக் காட்டு: %1$s</string>

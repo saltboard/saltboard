@@ -40,8 +40,8 @@
     </plurals>
     <string name="trends_goal">ඉලක්කය</string>
     <plurals name="trends_days_at_goal">
-        <item quantity="one">දින %2$d අතරින් %1$dක් ඉලක්කයේ</item>
-        <item quantity="other">දින %2$d අතරින් %1$dක් ඉලක්කයේ</item>
+        <item quantity="one">දින %2$d අතරින් %1$dක ඉලක්කය සපුරා ඇත</item>
+        <item quantity="other">දින %2$d අතරින් %1$dක ඉලක්කය සපුරා ඇත</item>
     </plurals>
     <plurals name="trends_calendar_desc_activity">
         <item quantity="one">ව්‍යායාමයක් ඇති දින %1$d</item>
@@ -85,8 +85,8 @@
     <string name="trends_total_so_far">එකතුව %1$s, අද මේ දක්වාද ඇතුළුව</string>
     <string name="trends_today_included">අද මේ දක්වාද ඇතුළුව</string>
     <plurals name="trends_full_days_at_goal">
-        <item quantity="one">සම්පූර්ණ දින %2$d අතරින් %1$dක් ඉලක්කයේ</item>
-        <item quantity="other">සම්පූර්ණ දින %2$d අතරින් %1$dක් ඉලක්කයේ</item>
+        <item quantity="one">සම්පූර්ණ දින %2$d අතරින් %1$dක ඉලක්කය සපුරා ඇත</item>
+        <item quantity="other">සම්පූර්ණ දින %2$d අතරින් %1$dක ඉලක්කය සපුරා ඇත</item>
     </plurals>
     <string name="trends_less_week_days">%1$s: පෙර සතියට වඩා %2$s අඩුයි</string>
     <string name="trends_more_week_days">%1$s: පෙර සතියට වඩා %2$s වැඩියි</string>

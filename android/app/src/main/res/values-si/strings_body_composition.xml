@@ -19,7 +19,7 @@
     <string name="composition_change_higher">%1$s වැඩියි</string>
     <string name="composition_change_same">බොහෝ දුරට සමානයි</string>
     <string name="composition_change_needs">අඩුම තරමින් සති %2$sක් පරතරය ඇති, ශරීර මේදය සහිත බර කිරීම් %1$sක් අවශ්‍යයි.</string>
-    <string name="composition_change_caption">%1$s · ශරීර මේදය සහිත පළමු සහ අවසන් බර කිරීම් %2$s බැගින් වූ සාමාන්‍ය</string>
+    <string name="composition_change_caption">%1$s · ශරීර මේදය සහිත මුල් සහ අවසන් බර කිරීම් %2$s බැගින් ගත් සාමාන්‍යය</string>
     <string name="composition_recomposition">බර බොහෝ දුරට සමානයි, මේද ස්කන්ධය අඩු වී මාංශ පේශි වැඩි වී ඇත.</string>
     <string name="composition_about">ශරීර මේදය, මාංශ පේශි සහ ශරීර ජලය යනු ඔබේ තරාදියේ ජෛව විද්‍යුත් සම්බාධන මිනුමෙන් ලැබෙන ඇස්තමේන්තු වේ. තනි මිනුමක් සියයට කිහිපයකින් වෙනස් විය හැකි අතර ශරීරයේ ජල මට්ටම, ආහාර සහ ව්‍යායාම අනුව වෙනස් වේ. එකම තත්ත්ව යටතේ (උදාහරණයක් ලෙස උදෑසන ආහාරයට පෙර) බර කිරීමෙන් සති කිහිපයක් තුළ පෙනෙන ප්‍රවණතාව වඩා විශ්වාසදායකයි.</string>
     <plurals name="weight_none_years">
