@@ -95,7 +95,7 @@ class TapHapticsAppTest {
     fun theSettingsAnswerByWhatARowDoes() {
         open(QaStart(TopLevelDestination.Me))
         tap("the gear", reads("Settings"), CLICK)
-        tap("a link", hasText("Releases on GitHub"), CLICK)
+        tap("a link", hasText("Create a key"), CLICK)
         assertNotNull("no browser", shadowOf(compose.activity).nextStartedActivity)
         val switch = hasText("Use wallpaper colors")
         val first = tapped("a switch", switch).single()
@@ -104,7 +104,7 @@ class TapHapticsAppTest {
             setOf(HapticFeedbackType.ToggleOn, HapticFeedbackType.ToggleOff),
             setOf(first, second),
         )
-        tap("a dialog", hasText("Log out"), SILENT)
+        tap("a dialog", hasText("Replace key"), SILENT)
     }
 
     private fun open(start: QaStart) {
