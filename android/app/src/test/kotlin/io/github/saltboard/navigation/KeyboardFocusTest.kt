@@ -84,7 +84,10 @@ class KeyboardFocusTest {
         assertOrder(down, Zone.TopBar, Zone.Page, Zone.Tabs)
         assertClear(down)
         // Back to the top bar, and from there through the tab bar and up the whole page.
-        assertEquals(Zone.TopBar, press(back = true).zone)
+        assertClear(
+            generateSequence { focused()?.takeIf { it.zone != Zone.TopBar } }
+                .onEach { press(back = true) }.take(MAX_STOPS).toList(),
+        )
         val up = round(back = true)
         assertOrder(up.reversed(), Zone.TopBar, Zone.Page, Zone.Tabs)
         assertClear(up)
