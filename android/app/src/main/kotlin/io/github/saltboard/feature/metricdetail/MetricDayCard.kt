@@ -174,20 +174,24 @@ internal fun DayCard(metric: DetailMetric, chart: DayChart) {
                     val spoken = spokenList(
                         stages.map { (name, seconds) -> "$name ${spokenDuration(seconds)}" },
                     )
-                    SaltboardStackedBar(
-                        segments.map {
-                            SaltboardStackSegment(it.second.toDouble(), it.third)
-                        },
-                        height = 16.dp,
-                    )
-                    Text(
-                        stages.joinToString(" · ") { (name, seconds) ->
-                            "$name ${Bidi.inSentence(Format.duration(seconds))}"
-                        },
+                    Column(
                         Modifier.clearAndSetSemantics { contentDescription = spoken },
-                        style = MaterialTheme.typography.bodySmall.tabularNumbers(),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                        verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
+                    ) {
+                        SaltboardStackedBar(
+                            segments.map {
+                                SaltboardStackSegment(it.second.toDouble(), it.third)
+                            },
+                            height = 16.dp,
+                        )
+                        Text(
+                            stages.joinToString(" · ") { (name, seconds) ->
+                                "$name ${Bidi.inSentence(Format.duration(seconds))}"
+                            },
+                            style = MaterialTheme.typography.bodySmall.tabularNumbers(),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     if (chart.bedtime != null && chart.wake != null) {
                         Text(
                             stringResource(

@@ -74,7 +74,7 @@ class ShareScreenContentTest {
             texts += shareSummary(content, showName = true)
         }
         compose.waitForIdle()
-        assertTrue("$texts", texts[0].startsWith("Running, 8.04 km"))
+        assertTrue("$texts", texts[0].startsWith("Run, 8.04 km"))
         assertTrue("$texts", texts[1].startsWith("Evening with friends, 8.04 km"))
     }
 }

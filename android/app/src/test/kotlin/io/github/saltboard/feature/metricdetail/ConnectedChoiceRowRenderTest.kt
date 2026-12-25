@@ -151,7 +151,18 @@ class ConnectedChoiceRowRenderTest {
         (0 until layout.lineCount).forEach { line ->
             val ink = layout.getLineRight(line) - layout.getLineLeft(line)
             assertTrue(
-                "$label line $line is $ink px wide in ${layout.size.width} px",
+                "$label line $line is $ink px wide in ${layout.size.width} px DBG" +
+                    (0 until layout.lineCount).map {
+                        listOf(
+                            layout.getLineStart(it),
+                            layout.getLineEnd(it),
+                            layout.getLineLeft(it),
+                            layout.getLineRight(it),
+                        )
+                    } +
+                    layout.layoutInput.constraints +
+                    layout.layoutInput.softWrap +
+                    layout.layoutInput.maxLines,
                 ink <= layout.size.width + INK_SLACK_PX,
             )
         }
