@@ -1,12 +1,12 @@
 <div dir="rtl">
 
-# Saltboard — بياناتك من Garmin، بأجمل صورة، على Android
+# ‏Saltboard — بياناتك من Garmin، بأجمل صورة، على Android
 
 [Bahasa Indonesia](README.id.md) · [Deutsch](README.de.md) · [English](../../README.md) · [Español](README.es.md) · [Français](README.fr.md) · [Polski](README.pl.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Русский](README.ru.md) · **العربية** · [日本語](README.ja.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
 
-Saltboard تطبيق مجاني مفتوح المصدر لنظام Android، يعرض **بياناتك أنت** من Garmin Connect بشكل أهدأ وأقرب إليك. وهو مشروع هواية غير رسمي وغير تابع لـ Garmin.
+‏Saltboard تطبيق مجاني مفتوح المصدر لنظام Android، يعرض **بياناتك أنت** من Garmin Connect بشكل أهدأ وأقرب إليك. وهو مشروع هواية غير رسمي وغير تابع لـ Garmin.
 
-> **مرحلة تطوير مبكرة.** ما دام رقم الإصدار يبدأ بـ 0 (‎0.x)، فقد يتغير Saltboard كثيرًا بين إصدار وآخر: قد تنتقل الميزات والشاشات والإعدادات من مكانها أو تتغير أو تختفي. سيصدر الإصدار 1.0.0 عندما تُظهر آراء المستخدمين أن التطبيق جاهز. والإصدار الذي ينتهي باللاحقة `-beta` (مثل `0.2.0-beta.1`) نسخة تمهيدية من الإصدار الذي يحمل ذلك الرقم.
+> **مرحلة تطوير مبكرة.** ما دام رقم الإصدار يبدأ بـ 0 (‎0.x‎)، فقد يتغير Saltboard كثيرًا بين إصدار وآخر: قد تنتقل الميزات والشاشات والإعدادات من مكانها أو تتغير أو تختفي. سيصدر الإصدار 1.0.0 عندما تُظهر آراء المستخدمين أن التطبيق جاهز. والإصدار الذي ينتهي باللاحقة <code dir="ltr">-beta</code> (مثل <code dir="ltr">0.2.0-beta.1</code>) نسخة تمهيدية من الإصدار الذي يحمل ذلك الرقم.
 
 ## لماذا Saltboard
 
@@ -49,7 +49,7 @@ Saltboard تطبيق مجاني مفتوح المصدر لنظام Android، ي�
 
 | القناة | ما هي | التنزيل | صفحة الإصدار |
 |---|---|---|---|
-| **المستقرة** | أحدث إصدار (نسخة تجريبية 0.x حتى الإصدار 1.0.0). ابدأ من هنا. | [Saltboard.apk](https://github.com/saltboard/saltboard/releases/latest/download/Saltboard.apk) | [أحدث إصدار](https://github.com/saltboard/saltboard/releases/latest) |
+| **المستقرة** | أحدث إصدار (نسخة تجريبية ‎0.x‎ حتى الإصدار 1.0.0). ابدأ من هنا. | [Saltboard.apk](https://github.com/saltboard/saltboard/releases/latest/download/Saltboard.apk) | [أحدث إصدار](https://github.com/saltboard/saltboard/releases/latest) |
 | **الليلية** | تُبنى مرة كل ليلة عند وجود تغيير. قد لا تعمل كما ينبغي. | [Saltboard-nightly.apk](https://github.com/saltboard/saltboard/releases/download/nightly-latest/Saltboard-nightly.apk) | [أحدث نسخة ليلية](https://github.com/saltboard/saltboard/releases/tag/nightly-latest) |
 | **Canary** | يُعاد بناؤها بعد كل تغيير. وهي الأكثر عرضة للأعطال. | [Saltboard-canary.apk](https://github.com/saltboard/saltboard/releases/download/canary/Saltboard-canary.apk) | [canary](https://github.com/saltboard/saltboard/releases/tag/canary) |
 
