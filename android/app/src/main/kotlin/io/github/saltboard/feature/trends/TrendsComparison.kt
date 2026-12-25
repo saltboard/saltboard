@@ -138,12 +138,25 @@ internal class PeriodDays(
     fun perDay(value: (DailySummaryV2) -> Double?): List<Double?> =
         TrendMath.perDay(days, shown, value)
 
+    /**
+     * A [value] that holds until the next one, for every day of the period: the day's own, else the
+     * latest before it, which can lie in the baseline. Days to come have the latest; days before
+     * the first one have none.
+     */
+    fun holding(value: (DailySummaryV2) -> Double?): List<Double?> {
+        var latest = baseline.sortedBy { it.calendarDate.orEmpty() }.mapNotNull(value).lastOrNull()
+        return days.map { day ->
+            latest = shown[day]?.let(value) ?: latest
+            latest
+        }
+    }
+
     /** The values of [perDay] on the completed days. */
-    fun completed(perDay: List<Double?>): List<Double?> =
+    fun <T : Any> completed(perDay: List<T?>): List<T?> =
         perDay.filterIndexed { i, _ -> days[i].isBefore(comparison.today) }
 
     /** The value of [perDay] on today; null in a period that is over. */
-    fun today(perDay: List<Double?>): Double? =
+    fun <T : Any> today(perDay: List<T?>): T? =
         days.indexOf(comparison.today).takeIf { it >= 0 }?.let { perDay[it] }
 
     /** The average of [perDay] over the completed days, or today's own number ([Headline]). */

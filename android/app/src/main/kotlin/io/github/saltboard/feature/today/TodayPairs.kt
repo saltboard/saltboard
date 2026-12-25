@@ -23,8 +23,8 @@ import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.ui.Format
-import io.github.saltboard.core.ui.FreshnessLabel
 import io.github.saltboard.core.ui.art.MetricGlyph
+import io.github.saltboard.core.ui.bodyBatteryTime
 import io.github.saltboard.core.ui.chart.DayCurve
 import io.github.saltboard.core.ui.chart.DayCurveColors
 import io.github.saltboard.core.ui.chart.DayMark
@@ -46,6 +46,7 @@ import io.github.saltboard.core.ui.components.numberWithUnit
 import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.loadingText
+import io.github.saltboard.core.ui.spokenBodyBatteryRange
 import io.github.saltboard.core.ui.spokenList
 import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -123,7 +124,7 @@ private fun TileRowScope.BodyBatteryTile(
     val label = stringResource(R.string.today_body_battery_title)
     val scale = stringResource(R.string.today_bb_scale, Format.integer(SCALE_MAX))
     val level = model.level?.let { Format.integer(it) }
-    val time = if (level != null) levelTime(model.levelAt, day) else null
+    val time = if (level != null) bodyBatteryTime(model.levelAt, day.isToday, day.now) else null
     val reason = reasonText(missing)
     MetricTile(
         topic = Topic.Energy,
@@ -132,7 +133,7 @@ private fun TileRowScope.BodyBatteryTile(
         value = level ?: stringResource(R.string.today_value_missing),
         unit = time.takeUnless { oneItemPerLine },
         spoken = if (level != null) {
-            spokenParts(label, level, time, scale, spokenHighLow(model.high, model.low))
+            spokenParts(label, level, time, scale, spokenBodyBatteryRange(model.high, model.low))
         } else {
             spokenParts(label, spokenReasonText(missing))
         },
@@ -152,24 +153,6 @@ private fun TileRowScope.BodyBatteryTile(
             StatusLine(scale)
         }
     }
-}
-
-/**
- * When the level was measured, at [hours] since midnight: "now" while it is fresh
- * ([FreshnessLabel.OLD_DATA_MINUTES]), else its time; "end of day" on a day that is over. Null when
- * Garmin does not say, as an undated level must not read as the present one.
- */
-@Composable
-private fun levelTime(hours: Double?, day: PairDay): String? {
-    if (!day.isToday && (hours == null || hours >= DAY_END_HOURS)) {
-        return stringResource(R.string.today_end_of_day)
-    }
-    if (hours == null) return null
-    val age = day.now.toSecondOfDay() / SECONDS_PER_HOUR - hours
-    if (day.isToday && age * MINUTES_PER_HOUR <= FreshnessLabel.OLD_DATA_MINUTES) {
-        return stringResource(R.string.today_now)
-    }
-    return stringResource(R.string.today_at_time, Format.hourOfDay(hours, is24HourClock()))
 }
 
 /** The day's curve with its highest and lowest value, as wide as the tile. */
@@ -382,14 +365,6 @@ private fun rangeLines(model: BodyBatteryModel): List<String> {
     )
 }
 
-/** The day's Body Battery range for screen readers, "highest 88, lowest 31"; null without both. */
-@Composable
-private fun spokenHighLow(high: Int?, low: Int?): String? = if (high != null && low != null) {
-    stringResource(R.string.today_bb_high_low_spoken, Format.integer(high), Format.integer(low))
-} else {
-    null
-}
-
 /** One share of the day's stress: its name, colour and pattern. */
 private class StressShare(val name: String, val color: Color, val fill: SegmentFill)
 
@@ -486,11 +461,6 @@ private val UsualSplit = listOf(45, 30, 15, 5, 5)
 
 /** Top of Garmin's Body Battery scale. */
 private const val SCALE_MAX = 100
-
-/** A last reading after this hour is the level at the end of the day. */
-private const val DAY_END_HOURS = 23.5
-private const val SECONDS_PER_HOUR = 3_600.0
-private const val MINUTES_PER_HOUR = 60
 
 /** The height of the day's curve in half of the width, and in a card as wide as the page. */
 private val CURVE_HEIGHT = 42.dp

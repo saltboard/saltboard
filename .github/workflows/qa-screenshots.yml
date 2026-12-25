@@ -50,6 +50,7 @@ on:
           - metric-vo2-max
           - metric-fitness-age
           - metric-vo2-max-all
+          - metric-body-battery-yesterday
           - share-screen
           - share-image
           - arrange-today
@@ -78,6 +79,7 @@ on:
           - six-row-month
           - days-without-watch
           - no-step-goal
+          - changing-step-goals
           - no-floors
           - no-hrv
           - no-spo2
@@ -120,6 +122,7 @@ on:
           - offline
           - "429"
           - cold-start
+          - after-midnight
           - old
           - refresh-failed
           - refresh-429

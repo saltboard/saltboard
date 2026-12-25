@@ -50,9 +50,13 @@ data class PeriodBarColors(
     val quiet: Color,
 )
 
-/** The dashed line of [PeriodBars] at [value]; [label] stands at its end, outside the bars. */
+/**
+ * The dashed line of [PeriodBars], with a value of its own on every day, so days that share one
+ * have one line through them. It leaves out a day without a value. [label] stands at the end of the
+ * line, outside the bars.
+ */
 @Immutable
-data class PeriodBarLine(val value: Double, val label: String? = null)
+data class PeriodBarLine(val values: List<Double?>, val label: String? = null)
 
 /**
  * What [PeriodBars] draws, one entry per day.
@@ -154,7 +158,7 @@ internal fun Density.plotOf(
     span: PlotSpan,
 ): BarPlot = BarPlot(
     values = data.values,
-    line = line?.value,
+    lines = line?.values.orEmpty(),
     span = span,
     ground = height.toPx(),
     stub = STUB.toPx(),
@@ -178,19 +182,18 @@ internal data class ValueRoom(
 )
 
 /**
- * Where the bars stand, in px: [ground] is the zero line, and the highest value or the line reaches
- * the top. A small value is never lower than [stub].
+ * Where the bars stand, in px: [ground] is the zero line, and the highest value or the highest of
+ * the [lines], one per day, reaches the top. A small value is never lower than [stub].
  */
 internal class BarPlot(
     private val values: List<Double?>,
-    line: Double?,
+    private val lines: List<Double?>,
     val span: PlotSpan,
     val ground: Float,
     private val stub: Float,
     private val texts: ValueRoom,
 ) {
-    private val top = (values.filterNotNull() + listOfNotNull(line)).maxOrNull()?.takeIf { it > 0 }
-        ?: 1.0
+    private val top = (values + lines).filterNotNull().maxOrNull()?.takeIf { it > 0 } ?: 1.0
 
     val slot: Float = span.width / values.size.coerceAtLeast(1)
 
@@ -207,7 +210,8 @@ internal class BarPlot(
 
     private fun heightOf(value: Double): Float = (value / top).toFloat() * ground
 
-    val lineY: Float? = line?.let { ground - heightOf(it) }
+    /** Where the line lies on the day at [index]; null without one. */
+    fun lineY(index: Int): Float? = lines.getOrNull(index)?.let { ground - heightOf(it) }
 
     fun middle(index: Int): Float = span.xAt((index + 0.5f) / values.size)
 
@@ -226,12 +230,12 @@ internal class BarPlot(
         val bar = bar(index)
         val size = texts.sizes.getOrNull(index)
         if (bar == null || size == null || !showsValues) return null
-        val y = topOfText(bar, size.height)
+        val y = topOfText(bar, size.height, lineY(index))
         val left = bar.center.x - size.width / 2
         return Rect(left, y, left + size.width, y + size.height)
     }
 
-    private fun topOfText(bar: Rect, height: Float): Float {
+    private fun topOfText(bar: Rect, height: Float, lineY: Float?): Float {
         val room = height + 2 * texts.pad
         if (room > bar.height) return bar.top - texts.pad - height
         val underLine = lineY?.takeIf { it in bar.top..bar.top + room }?.plus(texts.pad)
@@ -240,33 +244,61 @@ internal class BarPlot(
     }
 
     /**
-     * The line from end to end. Over a bar it takes the colour of the bar's text, so it is seen
-     * there too, and it leaves out a value that stands in its way.
+     * The line, day by day over the whole width of each; days at the same height share one piece.
+     * Over a bar it takes the colour of the bar's text, so it is seen there too, and it leaves out
+     * a value that stands in its way.
      */
     fun linePieces(): List<LinePiece> {
-        val y = lineY ?: return emptyList()
         val pieces = mutableListOf<LinePiece>()
-        var x = span.left
-        values.indices.sortedBy(::middle).forEach { i ->
-            val crossed = bar(i)?.takeIf { it.top < y }
-            val spot = textSpot(i)?.takeIf { y in it.top..it.bottom }
-            if (crossed != null) {
-                pieces += LinePiece(x, crossed.left)
-                pieces += LinePiece(crossed.left, spot?.left ?: crossed.right, i)
-                if (spot != null) pieces += LinePiece(spot.right, crossed.right, i)
-                x = crossed.right
-            } else if (spot != null) {
-                pieces += LinePiece(x, spot.left)
-                x = spot.right
+        values.indices.sortedBy(::middle).forEachIndexed { place, i ->
+            val from = span.left + place * slot
+            for (piece in piecesOf(i, from, from + slot)) {
+                val last = pieces.lastOrNull()
+                if (last != null && last.isContinuedBy(piece)) {
+                    pieces[pieces.lastIndex] = last.copy(to = piece.to)
+                } else {
+                    pieces += piece
+                }
             }
         }
-        pieces += LinePiece(x, span.right)
+        return pieces
+    }
+
+    /** The line of the day at [index], whose slot reaches [from] one side [to] the other. */
+    private fun piecesOf(index: Int, from: Float, to: Float): List<LinePiece> {
+        val y = lineY(index) ?: return emptyList()
+        val crossed = bar(index)?.takeIf { it.top < y }
+        val spot = textSpot(index)?.takeIf { y in it.top..it.bottom }
+        val (left, right) = when {
+            crossed != null -> crossed.left to crossed.right
+            spot != null -> spot.left to spot.right
+            else -> return listOf(LinePiece(from, to, y))
+        }
+        val onBar = if (crossed == null) {
+            emptyList()
+        } else {
+            listOf(
+                LinePiece(left, spot?.left ?: right, y, index),
+                LinePiece(spot?.right ?: right, right, y, index),
+            )
+        }
+        val pieces = listOf(LinePiece(from, left, y)) + onBar + LinePiece(right, to, y)
         return pieces.filter { it.to > it.from }
     }
 }
 
-/** A part of the line of [PeriodBars]; [bar] is the day whose bar it crosses, null on the card. */
-internal data class LinePiece(val from: Float, val to: Float, val bar: Int? = null)
+/**
+ * A part of the line of [PeriodBars] at the height [y]; [bar] is the day whose bar it crosses, null
+ * on the card.
+ */
+internal data class LinePiece(val from: Float, val to: Float, val y: Float, val bar: Int? = null) {
+    /** [next] starts where this one ends (up to the rounding of the slots) and looks the same. */
+    fun isContinuedBy(next: LinePiece): Boolean =
+        bar == null && next.bar == null && y == next.y && next.from - to < SAME_PLACE_PX
+}
+
+/** Two edges closer than this, in px, are the same one. */
+private const val SAME_PLACE_PX = 0.01f
 
 /** The bars, today's outline, the marks of days without one, the values and the labels. */
 private fun DrawScope.drawDays(
@@ -346,7 +378,6 @@ private fun DrawScope.drawLine(
     texts: BarTexts,
     colors: PeriodBarColors,
 ) {
-    val y = plot.lineY ?: return
     val step = 4.dp.toPx()
     plot.linePieces().forEach { piece ->
         // One rhythm of dashes along the whole line.
@@ -355,15 +386,17 @@ private fun DrawScope.drawLine(
         val onBar = piece.bar != null && piece.bar != data.today
         drawLine(
             if (onBar) colors.onBar else colors.ink,
-            Offset(piece.from, y),
-            Offset(piece.to, y),
+            Offset(piece.from, piece.y),
+            Offset(piece.to, piece.y),
             1.5.dp.toPx(),
             pathEffect = effect,
         )
     }
-    texts.line?.let { label ->
+    val end = plot.lineY(data.values.lastIndex)
+    if (texts.line != null && end != null) {
+        val label = texts.line
         val left = plot.span.axisLabelX(label.size.width.toFloat(), LINE_GAP.toPx())
-        drawText(label, colors.ink, Offset(left, (y - label.size.height / 2f).coerceAtLeast(0f)))
+        drawText(label, colors.ink, Offset(left, (end - label.size.height / 2f).coerceAtLeast(0f)))
     }
 }
 

@@ -47,7 +47,9 @@ import kotlinx.coroutines.flow.StateFlow
  * reads; the others miss them, like a fresh install. Requests then answer, fail or never return
  * as the state says. [QaDataSet.PartlyLoadedPeriod] leaves the sleep and HRV requests out of the
  * cache and keeps them in flight; [QaState.Offline] fails them with no connection instead, as a
- * phone without a connection does for what it never cached.
+ * phone without a connection does for what it never cached. In [QaState.AfterMidnight] the account
+ * is seen on the evening before: only what ends on that day or earlier is cached
+ * ([GarminRepository.newestCached]).
  */
 class SyntheticGarminRepository(
     private val account: SyntheticAccount,
@@ -55,7 +57,7 @@ class SyntheticGarminRepository(
 ) : GarminRepository {
     override val syncStatus: StateFlow<SyncStatus> = MutableStateFlow(
         when (state) {
-            QaState.Offline -> SyncStatus(offline = true)
+            QaState.Offline, QaState.AfterMidnight -> SyncStatus(offline = true)
 
             QaState.RateLimited, QaState.RefreshRateLimited -> SyncStatus(
                 rateLimitedUntilMillis =
@@ -70,6 +72,7 @@ class SyntheticGarminRepository(
         QaState.Loaded,
         QaState.Offline,
         QaState.ColdStart,
+        QaState.AfterMidnight,
         QaState.Old,
         QaState.RefreshFailed,
         QaState.RefreshRateLimited,
@@ -81,19 +84,26 @@ class SyntheticGarminRepository(
         QaState.Offline -> OFFLINE_AGE_MILLIS
         QaState.RefreshFailed, QaState.RefreshRateLimited -> OFFLINE_AGE_MILLIS
         QaState.ColdStart -> COLD_START_AGE_MILLIS
+        QaState.AfterMidnight -> 0
         QaState.Old -> OLD_AGE_MILLIS
         else -> null
     }
 
-    /** One request: answered, failed or held as [state] says; [slow] is never cached. */
+    /**
+     * One request: answered, failed or held as [state] says; [slow] is never cached. [day] is the
+     * day a request is about whatever the date is; a range is cut at the day of the read instead.
+     */
     private suspend fun <T> answer(
         path: String,
         refresh: Boolean,
         slow: Boolean = false,
+        day: LocalDate? = null,
         value: () -> T,
     ): T {
         currentCoroutineContext()[CacheOnlyRequest]?.let { cacheOnly ->
-            if (cached && !slow) return value()
+            val upTo = day ?: cacheOnly.asOf
+            val isSaved = state != QaState.AfterMidnight || upTo?.isAfter(account.today) == false
+            if (cached && !slow && isSaved) return value()
             cacheOnly.onMiss()
         }
         failure(
@@ -130,7 +140,9 @@ class SyntheticGarminRepository(
         state == QaState.RefreshRateLimited && refresh ->
             GarminException.RateLimited(COOL_DOWN_SECONDS)
 
-        state == QaState.Offline && slow -> GarminException.Network(IOException("offline"))
+        state == QaState.AfterMidnight || (state == QaState.Offline && slow) -> GarminException.Network(
+            IOException("offline"),
+        )
 
         else -> null
     }
@@ -138,22 +150,22 @@ class SyntheticGarminRepository(
     private val partlyLoaded = account.dataSet == QaDataSet.PartlyLoadedPeriod
 
     override suspend fun dailySummary(date: LocalDate, refresh: Boolean): DailySummary? =
-        answer("/usersummary/daily", refresh) { account.dailySummary(date) }
+        answer("/usersummary/daily", refresh, day = date) { account.dailySummary(date) }
 
     override suspend fun sleep(date: LocalDate, refresh: Boolean): DailySleep? =
-        answer("/sleep/dailySleep", refresh, slow = partlyLoaded) { account.sleep(date) }
+        answer("/sleep/dailySleep", refresh, slow = partlyLoaded, date) { account.sleep(date) }
 
     override suspend fun hrv(date: LocalDate, refresh: Boolean): HrvDay? =
-        answer("/hrv/{date}", refresh, slow = partlyLoaded) { account.hrv(date) }
+        answer("/hrv/{date}", refresh, slow = partlyLoaded, date) { account.hrv(date) }
 
     override suspend fun heartRate(date: LocalDate, refresh: Boolean): HeartRateDay? =
-        answer("/dailyHeartRate", refresh) { account.heartRate(date) }
+        answer("/dailyHeartRate", refresh, day = date) { account.heartRate(date) }
 
     override suspend fun spo2(date: LocalDate, refresh: Boolean): Spo2Day? =
-        answer("/spo2acclimation", refresh) { account.spo2(date) }
+        answer("/spo2acclimation", refresh, day = date) { account.spo2(date) }
 
     override suspend fun fitnessAge(date: LocalDate, refresh: Boolean): FitnessAge? =
-        answer("/fitnessage", refresh) { account.fitnessAge(date) }
+        answer("/fitnessage", refresh, day = date) { account.fitnessAge(date) }
 
     override suspend fun dailySummaries(range: DateRange, refresh: Boolean): List<DailySummaryV2> =
         answer("/v2/dailysummaries", refresh) { account.dailySummaries(range) }
@@ -193,7 +205,11 @@ class SyntheticGarminRepository(
         range: DateRange?,
         activityType: String?,
         refresh: Boolean,
-    ): List<ActivityListItem> = answer("/activities/search", refresh) {
+    ): List<ActivityListItem> = answer(
+        "/activities/search",
+        refresh,
+        day = range?.endInclusive ?: account.today,
+    ) {
         account.activities
             .filter { range == null || it.start.toLocalDate() in range }
             .filter { activityType == null || it.type.typeKey == activityType }
@@ -244,9 +260,10 @@ class SyntheticGarminRepository(
         return Fetched(value, fetchedAt, fetchedAt)
     }
 
-    /** Offline and after a cold start the shown data is old enough to refresh. */
+    /** Offline, after a cold start and after midnight the shown data is old enough to refresh. */
     override fun isStale(updatedAtMillis: Long?, lastDate: LocalDate): Boolean =
-        updatedAtMillis != null && (state == QaState.Offline || state == QaState.ColdStart)
+        updatedAtMillis != null &&
+            state in setOf(QaState.Offline, QaState.ColdStart, QaState.AfterMidnight)
 
     private companion object {
         const val SERVER_ERROR = 500

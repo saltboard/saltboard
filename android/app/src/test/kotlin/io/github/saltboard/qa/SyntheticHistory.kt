@@ -73,11 +73,17 @@ internal fun QaDataSet.seenOn(today: LocalDate): LocalDate = when (this) {
 internal fun QaDataSet.isGap(date: LocalDate, today: LocalDate): Boolean =
     this == QaDataSet.DaysWithoutWatch && date != today && date.toEpochDay() % 7 in GAP_DAYS
 
-/** Garmin's step goal; a person can have none. */
-internal val QaDataSet.stepGoal: Int?
-    get() = STEP_GOAL.takeIf { this != QaDataSet.NoStepGoal }
+/** Garmin's step goal on [date]; a person can have none, or one that Garmin adapts every day. */
+internal fun QaDataSet.stepGoal(date: LocalDate): Int? = when (this) {
+    QaDataSet.NoStepGoal -> null
+    QaDataSet.ChangingStepGoals -> DAILY_GOALS[(date.toEpochDay() % DAILY_GOALS.size).toInt()]
+    else -> STEP_GOAL
+}
 
 private const val STEP_GOAL = 8_000
+
+/** From Thursday, as [GAP_DAYS]: around the steps of a usual day, so some days miss their goal. */
+private val DAILY_GOALS = listOf(9_400, 8_600, 8_100, 8_300, 8_500, 9_100, 9_800)
 private const val FIVE_WEEKS = 35
 
 /** Epoch day 0 was a Thursday, so these are Tuesday and Wednesday. */

@@ -142,7 +142,22 @@ interface GarminRepository {
      * [withDataAge] they learn whether the cached data is stale and needs a refresh behind it. [block] should
      * return a non-null value, or a complete result cannot be told from a miss.
      */
-    suspend fun <T> cachedOnly(block: suspend () -> T): T? = runCacheOnly(block)
+    suspend fun <T> cachedOnly(block: suspend () -> T): T? = runCacheOnly(block = block)
+
+    /**
+     * [cachedOnly] for [today], and where the cache does not have all of it, for the newest of the
+     * [EARLIER_CUT_DAYS] days before that it does have. The first opening of a day finds nothing
+     * under its date: a range up to today has another key every day, while the one of yesterday is
+     * still there. [block] gets the day it is to read; every range inside ends with that day.
+     *
+     * Only for a screen that names the age or the day of what it shows. A hit may be days old, so it
+     * never means that there is nothing to fetch.
+     */
+    suspend fun <T> newestCached(today: LocalDate, block: suspend (LocalDate) -> T): T? =
+        (0L..EARLIER_CUT_DAYS).firstNotNullOfOrNull { back ->
+            val day = today.minusDays(back)
+            runCacheOnly(asOf = day) { block(day) }
+        }
 
     /**
      * Runs [block] (calls to this repository) as quiet reads ([QuietRequest],

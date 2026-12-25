@@ -69,7 +69,7 @@
     <string name="hint_failed_title">Impossible de joindre Garmin</string>
     <string name="hint_failed_body">Garmin n’a pas répondu. Vos données y sont en sécurité ; réessayez dans un instant.</string>
     <string name="hint_rate_limited_title">Garmin a besoin d’une pause</string>
-    <string name="hint_rate_limited_body">Trop de requêtes pour le moment. Saltboard réessaiera à %1$s.</string>
+    <string name="hint_rate_limited_body">Trop de requêtes pour le moment. Saltboard réessaiera plus tard (%1$s).</string>
     <string name="hint_rate_limited_body_soon">Trop de requêtes pour le moment. Saltboard réessaiera dans un instant.</string>
     <string name="hint_sleep_title">Sommeil</string>
 

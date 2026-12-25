@@ -31,7 +31,8 @@ data class AllMetricsUiState(
 /**
  * The list of all metrics: a way to every detail, with the latest value where the phone has one. It
  * reads the cache alone, stale or not, and never asks Garmin: a list that is only passed through
- * must not cost requests, and each detail reads its own data.
+ * must not cost requests, and each detail reads its own data. Until today has a value, the one an
+ * earlier day left there shows, with its day.
  */
 class AllMetricsViewModel(
     private val repository: GarminRepository,
@@ -42,7 +43,7 @@ class AllMetricsViewModel(
     private val _state = MutableStateFlow(AllMetricsUiState(clock.today()))
     val state: StateFlow<AllMetricsUiState> = _state.asStateFlow()
 
-    private val loader = MeLoader(repository, vo2Depth, clock)
+    private val loader = MeLoader(repository, vo2Depth)
     private var job: Job? = null
 
     /** Reads the cache again: a detail opened from the list may have brought newer values. */
@@ -54,8 +55,8 @@ class AllMetricsViewModel(
             for (request in MeRequests.always + MeRequests.weighIn) {
                 request.peek(repository, loader, today)?.let { parts = it.into(parts) }
             }
-            val summary = repository.cachedOnly {
-                DayCalls.summary.load(repository, today, refresh = false)
+            val summary = repository.newestCached(today) { day ->
+                DayCalls.summary.load(repository, day)?.let { DatedSummary(it, day) }
             }
             val readings = withContext(compute) { AllMetrics.readings(parts, summary) }
             _state.update { AllMetricsUiState(today, readings) }

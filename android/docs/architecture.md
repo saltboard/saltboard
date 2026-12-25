@@ -239,14 +239,22 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   pruning below never touch them (ADR 0018).
 - **Cache pruning (bounded size).** `data/cache/CacheJanitor` runs once per app start (5 s after launch, in
   `appScope`, best effort): (1) drops the range responses no request will use again
-  (`DefaultGarminRepository.leftoverKeys`: while today is inside a 28-day bucket its settled part and live tail
+  (`CacheCuts`: while today is inside a 28-day bucket its settled part and live tail
   move every day, so yesterday's keys are orphaned; listed for the current bucket and the two before it, never a
   key today's requests use; the weigh-in search's newest block is cut at the day before today's bucket, so its
-  earlier cuts are listed too, `WeighInSearch.leftoverKeys`); (2) trims
+  earlier cuts are listed too, `WeighInSearch.leftoverKeys`); the cuts of the last 7 days go only once all of today's
+  is stored, because they are what the first opening of a day shows ("The first opening of a day" below); (2) trims
   `garmin-cache/` (raw responses) above 64 MiB down to 48 MiB and `garmin-cache/fit-runs/` (parsed FIT extras) above
   16 MiB down to 12 MiB, oldest stored first, and deletes temp files (`*.tmp`) older than an hour; (3) empties
   `cacheDir/share/`. The policy is pure (`CachePruning.trimPlan`, `CachePruningTest`, `LeftoverKeysTest`). Evicting
   a settled day only costs one request if it is opened again; the activity index is never evicted.
+- **The first opening of a day.** A range that ends today has another key every day, so after midnight a cache-only read
+  finds nothing, although the numbers of the evening before are on the phone. Me and the list of all metrics therefore
+  read with `GarminRepository.newestCached`: for today, else as of the newest of the last 7 days that has everything the
+  request needs (`CacheOnlyRequest.asOf` stands for today in every range, so the keys are those of that day). The value
+  keeps its own fetch time, so it is stale and dated, and the requests of today run as if nothing had been found. Every
+  other cache-only read stays strict (`cachedOnly`): Trends, the pager and prefetch take a hit for "nothing to fetch"
+  (`MeAfterMidnightTest`).
 - **Smart auto-refresh.** `AutoRefreshEffect` (`core/ui/Freshness.kt`) calls the ViewModel's `refreshIfStale()`
   whenever the screen is RESUMED (foreground, screen on, tab switch) and every 10 min while Today is visible.
   ViewModels load inside `repository.withDataAge { }`, which reports the fetch time of the oldest live (not yet
@@ -669,7 +677,7 @@ network, and on Wi-Fi prefetch has mostly read it before:
 | The own months | 1 to 4 pages of 365 days, newest first, no further than a page without a worn day (prefetch reads all four); none for an account that started in the last four months | 0; **one or two after each month** (the newest page ends with the last completed month) | 0 |
 
 `SummaryPages` aligns the pages to fixed days, so a settled page keeps its key and is never read again; the cuts of the newest
-page at earlier months are pruned (`SummaryPages.leftoverKeys`). A page is about 1 MB, so it stays on disk and out of the
+page at earlier months are pruned once the new one is stored (`SummaryPages.leftoverKeys`, §3 "Cache pruning"). A page is about 1 MB, so it stays on disk and out of the
 memory cache (`MemoryResponseCache.MAX_ENTRY_CHARS`), and is parsed once per opening of the app, when its card comes near.
 The running distance costs nothing: it comes from the activity index, once Activities has read it after the month's end
 (`ActivityIndex.covers`). A 429 for one of these requests is the failure of its own card.

@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.metricdetail
 
+import io.github.saltboard.core.metric.BodyBatteryLevel
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.SleepCoachMath
 import io.github.saltboard.core.time.AppClock
@@ -108,6 +109,25 @@ internal class DayCardLoader(
             stepped = true,
             points = true,
             events = events,
+        )
+    }
+
+    /**
+     * Body Battery of today, as Today shows it: from the two answers Today reads, and from the
+     * cache alone. Null when the phone has no level of today.
+     */
+    suspend fun batteryNow(): BatteryNow? {
+        val today = clock.today()
+        val summary = repository.cachedOnly { DayCalls.summary.load(repository, today) }
+        val day = repository.cachedOnly { DayCalls.bodyBattery.load(repository, today) }
+        val level = summary
+            ?.let { BodyBatteryLevel.of(it, day, today, clock.zone, clock.nowMillis()) }
+            ?: return null
+        return BatteryNow(
+            date = today,
+            level = level,
+            high = summary.bodyBatteryHighestValue?.takeIf { it >= 0 },
+            low = summary.bodyBatteryLowestValue?.takeIf { it >= 0 },
         )
     }
 

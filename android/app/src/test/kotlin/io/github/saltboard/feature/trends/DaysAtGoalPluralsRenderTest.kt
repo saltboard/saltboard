@@ -31,7 +31,7 @@ class DaysAtGoalPluralsRenderTest {
             headline = null,
             total = null,
             todayInTotal = false,
-            goal = goal,
+            goals = listOf(goal),
             daysAtGoal = atGoal,
             goalDays = of,
             todayAtGoal = todayAtGoal,

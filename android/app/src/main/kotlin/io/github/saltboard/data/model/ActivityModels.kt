@@ -5,7 +5,9 @@ package io.github.saltboard.data.model
 
 import io.github.saltboard.data.json.GInt
 import io.github.saltboard.data.json.GLong
+import java.time.Instant
 import java.time.LocalDateTime
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import kotlinx.serialization.Serializable
 
@@ -251,3 +253,7 @@ fun parseGarminLocalDateTime(value: String?): LocalDateTime? {
         .recoverCatching { LocalDateTime.parse(value.replace(' ', 'T')) }
         .getOrNull()
 }
+
+/** Garmin's UTC text (`2026-12-04T05:25:00.0`, `2026-12-04 05:25:00`) as an instant. */
+fun parseGarminUtc(value: String?): Instant? =
+    parseGarminLocalDateTime(value)?.toInstant(ZoneOffset.UTC)

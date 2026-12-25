@@ -37,6 +37,20 @@ class QaClockTest {
         }
     }
 
+    /** After midnight the app is ten minutes into its day, and the data is that of the evening. */
+    @Test
+    fun afterMidnightTheDataIsFromTheEveningBefore() {
+        val app = QaClock.inState(QaClock.Test, QaState.AfterMidnight)
+        val data = QaClock.ofData(QaClock.Test, QaState.AfterMidnight)
+        assertEquals(QaClock.Test.today(), app.today())
+        assertEquals(app.today().minusDays(1), data.today())
+        assertEquals(90 * 60_000L, app.nowMillis() - data.nowMillis())
+        for (state in QaState.entries - QaState.AfterMidnight) {
+            assertEquals(QaClock.Test, QaClock.inState(QaClock.Test, state))
+            assertEquals(QaClock.Test, QaClock.ofData(QaClock.Test, state))
+        }
+    }
+
     @Test
     fun aDataSetAboutADayIsSeenOnThatDay() {
         for (day in DateRange(LocalDate.of(2026, 1, 1), LocalDate.of(2027, 12, 31)).days()) {

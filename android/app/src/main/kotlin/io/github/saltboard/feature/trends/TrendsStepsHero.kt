@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.trends
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -229,8 +230,8 @@ private fun emptyText(summary: TrendsSummary): String = if (summary.isComplete) 
 }
 
 /**
- * The seven days as bars with their values, the goal as a dashed line, today as an outline. Every
- * day up to today is a button as wide as a seventh of the card.
+ * The seven days as bars with their values, the goal of each as a dashed line, today as an outline.
+ * Every day up to today is a button as wide as a seventh of the card.
  */
 @Composable
 private fun WeekBars(
@@ -261,7 +262,7 @@ private fun WeekBars(
                 quiet = topics.hero.secondaryContent,
             ),
             height = WEEK_BARS_HEIGHT,
-            line = steps.goal?.let { PeriodBarLine(it) },
+            line = if (steps.hasGoal) PeriodBarLine(steps.goals) else null,
         )
         Row(Modifier.matchParentSize()) {
             summary.days.forEachIndexed { i, day ->
@@ -284,21 +285,29 @@ private fun WeekBars(
     }
 }
 
+/** The goal in the legend: [named] with its number while all days share one, else [plain]. */
+@Composable
+private fun goalText(steps: StepsStats, @StringRes named: Int, @StringRes plain: Int): String =
+    steps.sharedGoal?.let { stringResource(named, Format.integer(it)) }
+        ?: stringResource(plain)
+
 /** What the shapes and the line of the days mean; the days themselves say it to TalkBack. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DaysLegend(summary: TrendsSummary, modifier: Modifier) {
     val tone = SaltboardTheme.topics.hero
-    val goal = summary.steps.goal?.let { Format.integer(it) }
+    val steps = summary.steps
     val month = summary.period == TrendsPeriod.Month
     // No dot is unknown here, not "no activity".
     val noDots = month && summary.failed.any(TrendsInput.Activities)
     val marks = buildList {
-        if (goal != null && !month) {
-            add(PeriodMark.GoalLine to stringResource(R.string.trends_of_goal, goal))
+        if (steps.hasGoal && !month) {
+            val text = goalText(steps, R.string.trends_of_goal, R.string.trends_goal)
+            add(PeriodMark.GoalLine to text)
         }
-        if (goal != null && month) {
-            add(PeriodMark.Goal to stringResource(R.string.today_goal_met, goal))
+        if (steps.hasGoal && month) {
+            val text = goalText(steps, R.string.today_goal_met, R.string.today_goal_met_short)
+            add(PeriodMark.Goal to text)
             add(PeriodMark.Share to stringResource(R.string.trends_legend_share))
         }
         if (month && !noDots) {
@@ -336,22 +345,22 @@ private fun activeDaysText(summary: TrendsSummary): String? = when {
 /** One TalkBack text per day: "Wednesday 3 December, 8,412 steps, 84 percent of goal, activity". */
 @Composable
 private fun dayTexts(summary: TrendsSummary): List<String> {
-    val goal = summary.steps.goal
     val activity = stringResource(R.string.period_cell_activity)
     return summary.days.mapIndexed { i, date ->
         val day = dayLabelLong(date)
         val steps = summary.steps.perDay[i]
+        val share = summary.steps.shareOfGoal(i)
         val text = when {
             steps == null -> stringResource(R.string.period_cell_no_data, day)
 
-            goal == null ->
+            share == null ->
                 stringResource(R.string.period_cell_steps_no_goal, day, Format.integer(steps))
 
             else -> stringResource(
                 R.string.period_cell_steps,
                 day,
                 Format.integer(steps),
-                (steps / goal * PERCENT).toInt(),
+                (share * PERCENT).toInt(),
             )
         }
         if (date in summary.activities.activeDays) text + activity else text
@@ -362,13 +371,11 @@ private fun dayTexts(summary: TrendsSummary): List<String> {
 private fun calendarDays(summary: TrendsSummary): List<CalendarDay> {
     val texts = dayTexts(summary)
     return remember(summary, texts) {
-        val goal = summary.steps.goal
         summary.days.mapIndexed { i, date ->
-            val steps = summary.steps.perDay[i]
             CalendarDay(
                 date = date,
-                share = if (steps != null && goal != null) (steps / goal).toFloat() else null,
-                recorded = steps != null,
+                share = summary.steps.shareOfGoal(i)?.toFloat(),
+                recorded = summary.steps.perDay[i] != null,
                 dot = date in summary.activities.activeDays,
                 description = texts[i],
             )

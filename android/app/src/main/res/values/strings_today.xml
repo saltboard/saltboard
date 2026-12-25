@@ -84,7 +84,7 @@
     <string name="hint_failed_title">Couldn\'t reach Garmin</string>
     <string name="hint_failed_body">Garmin didn\'t answer. Your data is safe there — try again in a moment.</string>
     <string name="hint_rate_limited_title">Garmin needs a pause</string>
-    <string name="hint_rate_limited_body">Too many requests for now. Saltboard tries again at %1$s.</string>
+    <string name="hint_rate_limited_body">Too many requests for now. Saltboard tries again later (%1$s).</string>
     <string name="hint_rate_limited_body_soon">Too many requests for now. Saltboard tries again in a moment.</string>
     <string name="hint_sleep_title">Sleep</string>
 

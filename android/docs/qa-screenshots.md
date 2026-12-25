@@ -26,9 +26,9 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
 
 | Input | What | Default |
 |---|---|---|
-| `screen` | The screen: `today`, `week` and `month` (Trends with that length), `day` (yesterday, pushed from the Month calendar), `activities`, `activities-filtered` (the Activities list as the sports of Trends open it: the type group of the newest activity in that activity's week, Monday to Sunday), `me` (Me, with the activity index that Activities leaves on the phone), `all-metrics` (the list of all metrics, pushed from Me), `activity-detail` (the newest activity), `activity-detail-lap-<n>` (the same with lap 1 to 4 selected, below), `joined-session` (the newest sessions as one, with `share_parts`; [Joined sessions](#data-sets)), `metric-<metric>` (the metric detail of today, at its default range), `metric-vo2-max-all` (VO2max of all years: the All range), `share-screen` (the Share screen of the newest activity), `share-image` (the share image alone, at its real size; [Share image](#share-image)), `arrange-today` (the page that moves and hides the cards of Today), `settings`, `language`, `licences`, `licence-text` (the full text of the Apache License 2.0), `login`, `developer-options`, `network-log`, `network-log-entry` (the developer options and their network log with synthetic entries, below) | `today` |
+| `screen` | The screen: `today`, `week` and `month` (Trends with that length), `day` (yesterday, pushed from the Month calendar), `activities`, `activities-filtered` (the Activities list as the sports of Trends open it: the type group of the newest activity in that activity's week, Monday to Sunday), `me` (Me, with the activity index that Activities leaves on the phone), `all-metrics` (the list of all metrics, pushed from Me), `activity-detail` (the newest activity), `activity-detail-lap-<n>` (the same with lap 1 to 4 selected, below), `joined-session` (the newest sessions as one, with `share_parts`; [Joined sessions](#data-sets)), `metric-<metric>` (the metric detail of today, at its default range), `metric-vo2-max-all` (VO2max of all years: the All range), `metric-body-battery-yesterday` (Body Battery of a day that is over), `share-screen` (the Share screen of the newest activity), `share-image` (the share image alone, at its real size; [Share image](#share-image)), `arrange-today` (the page that moves and hides the cards of Today), `settings`, `language`, `licences`, `licence-text` (the full text of the Apache License 2.0), `login`, `developer-options`, `network-log`, `network-log-entry` (the developer options and their network log with synthetic entries, below) | `today` |
 | `data_set` | A synthetic data set (below) | `typical-day` |
-| `state` | `loaded`, `loading`, `failed`, `offline`, `429`, `cold-start`, `old`, `refresh-failed`, `refresh-429` (below) | `loaded` |
+| `state` | `loaded`, `loading`, `failed`, `offline`, `429`, `cold-start`, `after-midnight`, `old`, `refresh-failed`, `refresh-429` (below) | `loaded` |
 | `app_settings` | App settings as `key=value`, separated by commas or spaces, e.g. `use_translucent_bars=on, use_smooth_corners=off, units=imperial, clock_format=24h, surf_mode=on, show_weight=off`; on `share-image` and `share-screen` also the `share_*` choices ([Share image](#share-image)); on `today`, `activities` and `joined-session` also `share_parts` ([Joined sessions](#data-sets)) | none (the app's defaults) |
 | `languages` | `all` (every shipped language), or a list of `en`, `pl`, `ar`, `ru`, `de`, `es`, `fr`, `zh-Hans`, `zh-Hant`, `ja`, `pt-BR`, `pt-PT`, `in` and the pseudo-locales `en-XA`, `ar-XB`. Right to left follows the language. | `all` |
 | `system` | Phone settings as `key=value` items separated by spaces or `;`; a value may be a comma list (below) | `font_scale=1.0 screen=411x914 density=xxhdpi theme=light` |
@@ -112,6 +112,7 @@ synthetic FIT files' tracks are made up), and activity ids are small made-up num
 | `six-row-month` | Typical data seen on the last day of the latest month whose calendar has six rows |
 | `days-without-watch` | Typical data without a Tuesday and a Wednesday in every week: gaps in every chart |
 | `no-step-goal` | Typical data of a person without a step goal: no goal line, days at goal or legend for them |
+| `changing-step-goals` | Typical data with Garmin's automatic step goal, another one every day: on `week` a goal line with steps, on `week` and `month` a legend without a number |
 | `no-floors` | Typical data of a watch without a barometer: no "Floors" among the own months |
 | `no-hrv` | Typical data of a watch that does not measure the HRV |
 | `no-spo2` | Typical data of a watch that does not measure the blood oxygen: no such row on `today`, and a note for it on `arrange-today` |
@@ -169,6 +170,7 @@ data set and state do not change these screens.
 The screens show today's real date (UTC, the runner's time zone) at a fixed time, **15:42**: today has data for every card
 and its activity is over, and two renders of one day with the same settings show the same values, whatever the hour.
 The synthetic account, the app's own clock and the ages in the attribution line ("as of …") all follow it (`QaClock`).
+Only the state `after-midnight` has a time of its own: 00:10 of that date for the app, 22:40 the evening before for the data.
 
 ### Seed and values
 
@@ -311,11 +313,12 @@ one image. Saving, the share sheet and swiping between the formats stay checks o
 | `offline` | No connection: the cached data from three hours ago, marked offline |
 | `429` | Nothing is cached and Garmin answers HTTP 429 (ten minutes' cool-down) |
 | `cold-start` | The app opened again after a night: the cached data from ten hours ago at once, the refresh behind it in flight (the wavy bar; Activities refreshes only on return and shows the age alone) |
+| `after-midnight` | Ten minutes past midnight without a connection: the phone has what it read at 22:40 the evening before, and nothing of the new day ([Time](#time)) |
 | `old` | The cached data from two days ago and no refresh: the age names the day |
 | `refresh-failed` | The cached data from three hours ago; the job then refreshes the screen as a pull does, and Garmin answers HTTP 500: the snackbar and the age |
 | `refresh-429` | The same, but Garmin answers the refresh with HTTP 429 |
 
-The two `refresh-` states need a screen whose attribution line refreshes: Today, Trends, Day, Activities, Me and the
+`after-midnight` is for `me` and `all-metrics`, which show the last day that is there; another screen fails the run. The two `refresh-` states need a screen whose attribution line refreshes: Today, Trends, Day, Activities, Me and the
 metric details; another screen fails the run.
 
 ## Destinations

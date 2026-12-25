@@ -5,6 +5,7 @@ package io.github.saltboard.data.repository
 
 import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.data.cache.MemoryResponseCache
+import io.github.saltboard.data.cache.ResponseCache
 import io.github.saltboard.data.network.GarminApiExecutor
 import io.github.saltboard.data.network.HttpClients
 import io.github.saltboard.testing.FakeClock
@@ -29,10 +30,12 @@ import okhttp3.ResponseBody.Companion.toResponseBody
  * that records the requests. All bodies are synthetic.
  */
 open class DefaultGarminRepositoryTestBase {
-    protected val today = LocalDate.parse("2026-12-05")
+    protected var today: LocalDate = LocalDate.parse("2026-12-05")
     protected val now = Instant.parse("2026-12-05T10:00:00Z").toEpochMilli()
 
-    /** The clock of the executor and the repository; tests move it on when time matters. */
+    /**
+     * The clock of the executor and the repository; tests move it, and [today], when time matters.
+     */
     protected var clock = now
     protected val requests: MutableList<Request> = Collections.synchronizedList(mutableListOf())
 
@@ -44,6 +47,7 @@ open class DefaultGarminRepositoryTestBase {
         respondBody: ((Request) -> ResponseBody)? = null,
         io: CoroutineDispatcher = Dispatchers.IO,
         ownPictureReports: () -> OwnPictureReport = { { _, _ -> } },
+        cache: ResponseCache = MemoryResponseCache(),
         respond: (Request) -> Answer = { Answer() },
     ): DefaultGarminRepository {
         val tokens = fakeTokens()
@@ -62,7 +66,6 @@ open class DefaultGarminRepositoryTestBase {
                     .build()
             }
             .build()
-        val cache = MemoryResponseCache()
         return DefaultGarminRepository(
             api = HttpClients.retrofit(client),
             executor = GarminApiExecutor(

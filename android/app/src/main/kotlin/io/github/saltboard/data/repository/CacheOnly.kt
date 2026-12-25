@@ -9,14 +9,18 @@ import java.time.LocalDate
 import kotlin.coroutines.AbstractCoroutineContextElement
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.withContext
 
 /**
  * Marks the repository calls made inside it as cache-only ([GarminRepository.cachedOnly]): each one is
  * answered from the cache, stale or not, and never goes to Garmin. A call whose key is not cached fails and
  * sets [missed], so the caller knows the result is incomplete.
+ *
+ * @property asOf the day that stands for today in every range, so the calls find what was cached on
+ *   that day ([GarminRepository.newestCached]); null = today.
  */
-class CacheOnlyRequest : AbstractCoroutineContextElement(Key) {
+class CacheOnlyRequest(val asOf: LocalDate? = null) : AbstractCoroutineContextElement(Key) {
     /** True once any call inside missed the cache. */
     @Volatile
     var missed = false
@@ -32,10 +36,10 @@ class CacheOnlyRequest : AbstractCoroutineContextElement(Key) {
 
 /**
  * Runs [block] with a [CacheOnlyRequest]: its value when every call was answered from the cache, null when
- * any call missed it or [block] failed.
+ * any call missed it or [block] failed. A read inside another one keeps its day ([asOf]).
  */
-suspend fun <T> runCacheOnly(block: suspend () -> T): T? {
-    val request = CacheOnlyRequest()
+suspend fun <T> runCacheOnly(asOf: LocalDate? = null, block: suspend () -> T): T? {
+    val request = CacheOnlyRequest(asOf ?: currentCoroutineContext()[CacheOnlyRequest]?.asOf)
     val value = try {
         withContext(request) { block() }
     } catch (e: CancellationException) {
@@ -45,6 +49,9 @@ suspend fun <T> runCacheOnly(block: suspend () -> T): T? {
     }
     return if (request.missed) null else value
 }
+
+/** How many days back [GarminRepository.newestCached] looks for what today has not got yet. */
+const val EARLIER_CUT_DAYS = 7L
 
 /**
  * The ranges behind [DayCalls] and [PeriodCalls] beyond the shown day or period, defined once, so

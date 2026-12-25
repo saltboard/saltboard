@@ -233,8 +233,19 @@ data class QaRequest(
                 shares = QaShare.variants(screen, shareChoices),
             )
             QaShare.checkInputs(request)
+            checkState(request)
             checkCount(request.cases().size)
             return request
+        }
+
+        private fun checkState(request: QaRequest) {
+            val screens = QaState.AFTER_MIDNIGHT_SCREENS
+            if (request.state == QaState.AfterMidnight && request.screen.kind !in screens) {
+                throw QaInputException(
+                    "state=${request.state.key} takes the screens " +
+                        "${screens.joinToString { it.key }}, not ${request.screen.key}.",
+                )
+            }
         }
 
         /** Fails when a run asks for more than [MAX_CASES] screenshots. */

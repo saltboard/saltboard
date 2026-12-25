@@ -43,6 +43,7 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.DeserializationStrategy
@@ -65,6 +66,10 @@ class DefaultGarminRepository(
 
     private fun maxAge(lastDate: LocalDate): Freshness = Freshness.Days(lastDate)
 
+    /** Today, or the day a cache-only read stands on ([CacheOnlyRequest.asOf]). */
+    private suspend fun today(): LocalDate =
+        currentCoroutineContext()[CacheOnlyRequest]?.asOf ?: clock.today()
+
     private suspend fun <T> single(
         name: String,
         date: LocalDate,
@@ -80,7 +85,7 @@ class DefaultGarminRepository(
         /** Days at the end of a range that are requested on their own: yesterday and today (still changing). */
         const val LIVE_DAYS = 2L
 
-        // Cache key prefixes of the bucketed range calls ([ranged]); [leftoverKeys] prunes their
+        // Cache key prefixes of the bucketed range calls ([ranged]); [CacheCuts] names their
         // leftovers.
         const val RANGE_SUMMARY = "summary/range"
         const val RANGE_SLEEP = "sleep/range"
@@ -110,46 +115,6 @@ class DefaultGarminRepository(
             RANGE_MAXMET,
             RANGE_WEIGHT,
         )
-
-        /** How many 28-day blocks, the current one included, [leftoverKeys] looks at. */
-        const val LEFTOVER_LOOKBACK_BUCKETS = 3
-
-        /**
-         * Cache keys of range calls the app will never ask for again, so their cache files can be
-         * pruned. While today is inside a 28-day block, its settled part grows by a day and the
-         * live tail moves every day, so yesterday's keys (`steps/range/<block start>/<3 days ago>`,
-         * `steps/range/<2 days ago>/<yesterday>`, ...) are orphaned once today's are written. For
-         * the current block and the [lookbackBuckets] - 1 before it, this lists every key such a
-         * block can have had (its start to each day, each two-day tail and each single day) minus
-         * the keys [requestRanges] uses for [today]. The weigh-in search's earlier block cuts
-         * and the page cuts of the own months follow ([WeighInSearch.leftoverKeys],
-         * [SummaryPages.leftoverKeys]). Keys of the current requests are never listed,
-         * so pruning costs no extra request.
-         */
-        fun leftoverKeys(
-            today: LocalDate,
-            bucketDays: Int = BUCKET_DAYS,
-            lookbackBuckets: Int = LEFTOVER_LOOKBACK_BUCKETS,
-        ): List<String> {
-            val current = DateRange.day(today).alignedChunks(bucketDays).single()
-            val dead = mutableSetOf<DateRange>()
-            for (back in 0 until lookbackBuckets) {
-                val start = current.start.minusDays(back.toLong() * bucketDays)
-                val end = minOf(start.plusDays(bucketDays - 1L), today)
-                val block = DateRange(start, end)
-                val live = requestRanges(block, bucketDays, today).toSet()
-                block.days().forEach { day ->
-                    dead += DateRange(start, day)
-                    dead += DateRange.day(day)
-                    if (day.isAfter(start)) dead += DateRange(day.minusDays(1), day)
-                }
-                dead -= live
-            }
-            return RANGED_NAMES.flatMap { name ->
-                dead.map { "$name/${it.start}/${it.endInclusive}" }
-            } + WeighInSearch.leftoverKeys(today, WEIGHT_BLOCK) +
-                SummaryPages.leftoverKeys(today, SUMMARY_PAGE)
-        }
 
         /**
          * The requests that cover [clipped] (already clipped to [today]): epoch-aligned buckets of [bucketDays]
@@ -192,7 +157,7 @@ class DefaultGarminRepository(
         dateOf: (T) -> String?,
         call: suspend (LocalDate, LocalDate) -> retrofit2.Response<okhttp3.ResponseBody>,
     ): List<T> {
-        val clipped = range.clipTo(clock.today()) ?: return emptyList()
+        val clipped = range.clipTo(today()) ?: return emptyList()
         val first = clipped.start.toString()
         val last = clipped.endInclusive.toString()
         return rangedResponses(name, clipped, maxDays, refresh, deserializer, call)
@@ -212,7 +177,7 @@ class DefaultGarminRepository(
         deserializer: DeserializationStrategy<R>,
         call: suspend (LocalDate, LocalDate) -> retrofit2.Response<okhttp3.ResponseBody>,
     ): List<R?> {
-        val today = clock.today()
+        val today = today()
         val clipped = range.clipTo(today) ?: return emptyList()
         // Epoch-aligned buckets give stable cache keys: swiping Today by one day reuses the same
         // chunks instead of refetching a shifted 28-day window. Settled buckets
@@ -286,7 +251,7 @@ class DefaultGarminRepository(
     }.distinctBy { it.calendarDate }.sortedBy { it.calendarDate.orEmpty() }
 
     override suspend fun dailySummaryPage(page: DateRange): List<DailySummaryV2> {
-        val clipped = page.clipTo(clock.today()) ?: return emptyList()
+        val clipped = page.clipTo(today()) ?: return emptyList()
         require(clipped.dayCount <= SummaryPages.DAYS) { "Page too long for daily summaries" }
         val days: List<DailySummaryV2>? = executor.getOrEmpty(
             "$SUMMARY_PAGE/${clipped.start}/${clipped.endInclusive}",
@@ -403,7 +368,7 @@ class DefaultGarminRepository(
         weightHistory(range, refresh).entries
 
     override suspend fun weightHistory(range: DateRange, refresh: Boolean): WeightHistory {
-        val clipped = range.clipTo(clock.today()) ?: return WeightHistory(emptyList(), null)
+        val clipped = range.clipTo(today()) ?: return WeightHistory(emptyList(), null)
         val responses = rangedResponses(
             RANGE_WEIGHT,
             clipped,
@@ -428,7 +393,7 @@ class DefaultGarminRepository(
     }
 
     override suspend fun weighInBlock(block: DateRange, refresh: Boolean): List<WeightEntry> {
-        val clipped = block.clipTo(clock.today()) ?: return emptyList()
+        val clipped = block.clipTo(today()) ?: return emptyList()
         require(clipped.dayCount <= GarminLimits.WEIGHT_DAYS) { "Range too long for weight" }
         // Settled blocks are cached forever (Freshness.Days); a 404 is cached as an empty block.
         val response = executor.getOrEmpty(
@@ -562,9 +527,6 @@ class DefaultGarminRepository(
     // ---------------------------------------------------------------- cache
 
     override suspend fun clearCache() = cache.clear()
-
-    /** [leftoverKeys] for today: what the cache janitor drops at app start. */
-    fun leftoverKeys(): List<String> = leftoverKeys(clock.today())
 
     // ---------------------------------------------------------------- freshness
 

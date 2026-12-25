@@ -195,23 +195,21 @@ object TrendsAggregator {
         days: List<LocalDate>,
     ): StepsStats {
         val perDay = periodDays.perDay { it.stepsOrNull() }
-        val goal = records.toSortedMap().values.mapNotNull { it.movement?.steps?.goal }
-            .lastOrNull { it > 0 }
-        val completed = periodDays.completed(perDay).filterNotNull()
-        val today = periodDays.today(perDay)
-        val todayAtGoal = today != null && goal != null && today >= goal
+        // Garmin can change the goal from day to day: each day counts against its own.
+        val goals = periodDays.holding { it.movement?.steps?.goal?.takeIf { goal -> goal > 0 } }
+        val atGoal = perDay.zip(goals) { steps, goal ->
+            if (steps == null || goal == null) null else steps >= goal
+        }
+        val completed = periodDays.completed(atGoal).filterNotNull()
+        val todayAtGoal = periodDays.today(atGoal) == true
         val compared = periodDays.compared { it.stepsOrNull() }
         return StepsStats(
             perDay = perDay,
             headline = periodDays.headline(perDay),
             total = TrendMath.sum(perDay),
-            todayInTotal = today != null,
-            goal = goal,
-            daysAtGoal = if (goal == null) {
-                0
-            } else {
-                completed.count { it >= goal } + if (todayAtGoal) 1 else 0
-            },
+            todayInTotal = periodDays.today(perDay) != null,
+            goals = goals,
+            daysAtGoal = completed.count { it } + if (todayAtGoal) 1 else 0,
             goalDays = completed.size + if (todayAtGoal) 1 else 0,
             todayAtGoal = todayAtGoal,
             change = compared.change(DetailMetric.Steps),

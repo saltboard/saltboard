@@ -3,7 +3,6 @@
 
 package io.github.saltboard.data.repository
 
-import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.data.model.WeightEntry
 import java.time.LocalDate
 
@@ -14,10 +13,10 @@ import java.time.LocalDate
  * cache keys, so opening one screen after another costs no new request. The callers run it in
  * its own job, so nothing else waits for it.
  */
-class QuietWeighInSearch(private val repository: GarminRepository, private val clock: AppClock) {
+class QuietWeighInSearch(private val repository: GarminRepository) {
     /**
-     * The latest weigh-in before the 28-day bucket that holds [day] ([WeighInSearch.endBefore]:
-     * the request of [day] or of a period starting on [day] covers the days after it, with
+     * The latest weigh-in before the 28-day bucket that holds [day], the day that is today for the
+     * search ([WeighInSearch.endBefore]: the request of [day] covers the days after it, with
      * Garmin's `previousDateWeight`): the weigh-in it found, a loaded null when there is none in
      * its look-back, or its failure. The blocks the cache does not hold are quiet reads
      * ([GarminRepository.quietly]): a 429, or a running cooldown, fails at once without a retry or
@@ -30,7 +29,7 @@ class QuietWeighInSearch(private val repository: GarminRepository, private val c
         WeighInSearch(repository).latestUpTo(
             end = WeighInSearch.endBefore(day),
             coverFrom = WeighInSearch.lookBackStart(day),
-            today = clock.today(),
+            today = day,
         )
 
     private fun part(found: WeighInLookup): Part<WeightEntry?> = when (found) {

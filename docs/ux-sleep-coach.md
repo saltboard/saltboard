@@ -63,7 +63,7 @@ synced the night); the Day card then stays hidden as before.
 
 **Info sheet (ⓘ):** Garmin's sleep-need explanation (not medical advice), what the baseline is, what the bedtime
 window is, and for the timing check: "Garmin's optimal sleep window: 9:00 PM–4:40 AM" and "Middle of your last
-sleep: 4:55 AM. Middle of Garmin's window: 12:50 AM."
+sleep: 4:55 AM · middle of Garmin's window: 12:50 AM".
 
 **Loading / empty:** the card arrives with the Day card (same skeleton while `dayLoading`); on failure neither
 shows and the history stays (existing Day-card rule). No separate empty state: no need → no card.

@@ -44,7 +44,9 @@ class CacheJanitorTest {
                 cache = cache,
                 responses = disk,
                 fitExtrasDir = fit,
-                leftoverKeys = { listOf("steps/range/2026-11-26/2026-11-30") },
+                leftovers = {
+                    listOf(CacheLeftovers(gone = listOf("steps/range/2026-11-26/2026-11-30")))
+                },
                 emptyDirs = listOf(share),
                 clock = FakeClock(millisAt = { now }),
             )
@@ -61,6 +63,46 @@ class CacheJanitorTest {
         }
     }
 
+    /** Until all of today's cut is there, the one of the day before is what a screen can show. */
+    @Test
+    fun anEarlierCutGoesOnlyOnceTodaysIsStored() = runTest {
+        val root = Files.createTempDirectory("saltboard-janitor").toFile()
+        try {
+            val cache = MemoryResponseCache()
+            val janitor = CacheJanitor(
+                cache = cache,
+                responses = DiskResponseCache(File(root, "garmin-cache")),
+                fitExtrasDir = File(root, "missing"),
+                leftovers = {
+                    listOf(
+                        CacheLeftovers(
+                            gone = listOf("old"),
+                            earlierCuts = listOf("settled yesterday", "live yesterday"),
+                            todaysCut = listOf("settled", "live"),
+                        ),
+                    )
+                },
+                clock = FakeClock(millisAt = { now }),
+            )
+            for (key in listOf("old", "settled yesterday", "live yesterday", "live")) {
+                cache.put(key, "[]", now)
+            }
+            janitor.run()
+            assertNull(cache.get("old"))
+            assertNotNull(cache.get("settled yesterday"))
+            assertNotNull(cache.get("live yesterday"))
+
+            // No data is an answer too.
+            cache.put("settled", null, now)
+            janitor.run()
+            assertNull(cache.get("settled yesterday"))
+            assertNull(cache.get("live yesterday"))
+            assertNotNull(cache.get("live"))
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
     @Test
     fun aFailingStepDoesNotStopTheOthers() = runTest {
         val root = Files.createTempDirectory("saltboard-janitor").toFile()
@@ -72,7 +114,7 @@ class CacheJanitorTest {
                 cache = MemoryResponseCache(),
                 responses = disk,
                 fitExtrasDir = File(root, "missing"),
-                leftoverKeys = { error("boom") },
+                leftovers = { error("boom") },
                 emptyDirs = listOf(share),
                 clock = FakeClock(millisAt = { now }),
             )

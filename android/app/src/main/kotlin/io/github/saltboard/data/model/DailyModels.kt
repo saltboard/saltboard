@@ -4,6 +4,7 @@
 package io.github.saltboard.data.model
 
 import io.github.saltboard.data.json.GInt
+import java.time.Instant
 import kotlinx.serialization.Serializable
 
 /*
@@ -75,6 +76,13 @@ data class DailySummary(
         } else {
             (moderateIntensityMinutes ?: 0) + 2 * (vigorousIntensityMinutes ?: 0)
         }
+
+    /** How far the data reaches; null when Garmin does not say. */
+    val coveredUntil: Instant?
+        get() = listOfNotNull(
+            parseGarminUtc(wellnessEndTimeGmt),
+            parseGarminUtc(lastSyncTimestampGMT),
+        ).maxOrNull()
 }
 
 /** One day of `GET /usersummary-service/v2/dailysummaries?startDate&endDate` (wrapped in `{"data": [...]}`). */

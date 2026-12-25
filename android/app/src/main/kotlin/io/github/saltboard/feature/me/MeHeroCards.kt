@@ -168,7 +168,8 @@ private fun ChangeText(change: FitnessChange, tone: CardTone) {
 
 /**
  * The estimates of [history] as dots, the typical values of its years as lines, what is what, and the
- * values of the years.
+ * values of the years. The lines are what counts, so they have the text colour and the many dots
+ * the quieter one.
  */
 @Composable
 private fun Vo2Chart(history: Vo2Years, tone: CardTone) {
@@ -184,8 +185,8 @@ private fun Vo2Chart(history: Vo2Years, tone: CardTone) {
         x = history.estimates.map { dayX(window, it.date) },
         y = history.estimates.map { it.precise },
         modifier = Modifier.padding(top = SaltboardSpacing.s),
-        height = SaltboardSizes.chartOnDetail,
-        color = tone.content,
+        height = VO2_CHART_HEIGHT,
+        color = tone.secondaryContent,
         xRange = 0.0..dayX(window, window.endInclusive),
         xLabels = labels,
         // Any distance between two dots breaks the line: dots only.
@@ -331,6 +332,12 @@ private const val MONTHS_UP_TO_DAYS = 396
 
 /** Beside the text of "Show earlier"; less than the padding of the card. */
 private val TEXT_BUTTON_PADDING = 12.dp
+
+/**
+ * Lower than the chart of the detail: the tiles under the card are whole on the first screen of a
+ * phone, below its status bar and above the tab bar.
+ */
+private val VO2_CHART_HEIGHT = 100.dp
 
 /** The height of the bars of the steps. */
 private val BARS_HEIGHT = 72.dp

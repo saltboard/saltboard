@@ -50,7 +50,7 @@ Notes:
     left out are said: "Mon – Wed (2 of 3 days): 25% more than the week before" (`PeriodComparison`).
   - A past week or month compares whole with whole. The text always says "the week before" / "the month before", and in a
     running period it names the days that count ("Mon – Tue").
-  - **Days at goal** count the completed days with steps, and today once it has reached the goal (`ux-trends.md` §2).
+  - **Days at goal** count the completed days with steps, and today once it has reached the goal, each against its own goal (`ux-trends.md` §2).
   - **Completed at midnight**, because the value grows or moves during the day: steps, distance, active calories,
     intensity minutes (Month), resting HR, stress and the Body Battery high.
   - **Final once the watch has sent them**: the metrics of the night that ends on the day, sleep duration, sleep

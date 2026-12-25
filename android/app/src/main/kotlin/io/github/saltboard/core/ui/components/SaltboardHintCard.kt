@@ -253,7 +253,7 @@ fun SaltboardRateLimitedHintCard(
     }
     val waiting = untilMillis != null && now < untilMillis
     val body = if (untilMillis != null && waiting) {
-        // "Saltboard tries again at 14:05" / "2:05 PM", in the user's time format.
+        // "Saltboard tries again later (14:05)" / "(2:05 PM)", in the user's time format.
         val time = Format.timeOfDay(
             Instant.ofEpochMilli(untilMillis).atZone(clock.zone).toLocalTime(),
             is24HourClock(),

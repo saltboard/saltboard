@@ -62,7 +62,8 @@ class MePast(val vo2Depth: Vo2HistoryDepth, val activities: suspend () -> Activi
 /**
  * Me: how the person is doing over the years (docs/ux-me.md). Loads only when the tab is opened,
  * each card on its own (android/docs/architecture.md section 3 "Per-card loading"): what the cache
- * has at once, then what is stale or missing. Once an estimate is there, prefetch reads the usual
+ * has at once, then what is stale or missing. On the first opening of a day that is what an earlier
+ * day left ([MeRequest.peek]), with its age. Once an estimate is there, prefetch reads the usual
  * VO2max years behind it ([PrefetchFocus.Vo2Years]), one after the other up to the first estimate,
  * and the chart grows once, when they are complete.
  *
@@ -82,7 +83,7 @@ class MeViewModel(
     private val _state = MutableStateFlow(MeUiState(clock.today()))
     val state: StateFlow<MeUiState> = _state.asStateFlow()
 
-    private val loader = MeLoader(repository, past.vo2Depth, clock)
+    private val loader = MeLoader(repository, past.vo2Depth)
 
     /** The one copy that every arrival goes into, on the main dispatcher. */
     private var parts = MeParts(clock.today())
@@ -146,6 +147,7 @@ class MeViewModel(
         near[card] = viewModelScope.launch {
             coroutineScope { MeRequests.compared.forEach { launch { it.fetch(today, false) } } }
             if (card == MeCard.OwnMonths && !parts.hasMonths && OwnMonthsBuilder.mayExist(parts)) {
+                peek(listOf(MeRequests.months), today)
                 MeRequests.months.fetch(today, false)
             }
         }

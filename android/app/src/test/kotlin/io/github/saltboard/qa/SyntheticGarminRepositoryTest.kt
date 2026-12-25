@@ -131,6 +131,26 @@ class SyntheticGarminRepositoryTest {
         assertFalse(repo.isStale(fetched.updatedAtMillis, today))
     }
 
+    /** The account is seen in the evening; the app asks for the day after it. */
+    @Test
+    fun afterMidnightOnlyTheDayBeforeIsOnThePhone() = runTest {
+        val repo = repository(QaState.AfterMidnight)
+        val tomorrow = today.plusDays(1)
+        assertTrue(repo.syncStatus.value.offline)
+        assertNull(repo.cachedOnly { repo.dailySummaries(DateRange.lastDays(tomorrow, 7)) })
+        assertNull(repo.cachedOnly { repo.dailySummary(tomorrow) })
+        assertNotNull(repo.cachedOnly { repo.fitnessAge(today) })
+        assertNotNull(repo.cachedOnly { repo.activities(0, 5) })
+        val found = repo.newestCached(tomorrow) { day ->
+            repo.withDataAge { repo.dailySummaries(DateRange.lastDays(day, 7)) }
+        }
+        assertEquals("$today", found!!.value.last().calendarDate)
+        assertEquals(nowMillis, found.updatedAtMillis)
+        assertTrue(repo.isStale(found.updatedAtMillis, tomorrow))
+        val error = runCatching { repo.dailySummary(tomorrow) }.exceptionOrNull()
+        assertTrue("$error", error is GarminException.Network)
+    }
+
     @Test
     fun aFailedRefreshKeepsTheCache() = runTest {
         for (state in listOf(QaState.RefreshFailed, QaState.RefreshRateLimited)) {

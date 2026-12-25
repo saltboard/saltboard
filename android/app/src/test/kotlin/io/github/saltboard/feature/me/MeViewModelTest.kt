@@ -83,10 +83,11 @@ class MeViewModelTest {
         prefetch: PrefetchFocusSink? = null,
         depth: Vo2HistoryDepth = FixedDepth(),
         showWeight: Flow<Boolean> = flowOf(false),
+        day: LocalDate = today,
     ) = MeViewModel(
         repository,
         MePast(depth, activities = { null }),
-        clock = FakeClock({ today }),
+        clock = FakeClock({ day }),
         prefetcher = prefetch,
         compute = dispatcher,
         showWeight = showWeight,
@@ -125,6 +126,35 @@ class MeViewModelTest {
         assertEquals(first.model, again.model)
         advanceUntilIdle()
         assertEquals(asked, repository.fake.network.size)
+    }
+
+    /** The first opening of a day has nothing under its date: the day before stands in at once. */
+    @Test
+    fun afterMidnightTheDayBeforeShowsAtOnceAndCostsNoRequest() = runTest(dispatcher) {
+        val tomorrow = today.plusDays(1)
+        val shown = flowOf(true)
+        val repository = repository()
+        val latest = viewModel(repository, showWeight = shown).let { yesterday ->
+            advanceUntilIdle()
+            yesterday.vo2.latest
+        }
+        val asked = repository.fake.network.toList()
+
+        repository.vo2Gate = CompletableDeferred()
+        val vm = viewModel(repository, showWeight = shown, day = tomorrow)
+        advanceUntilIdle()
+        assertEquals(tomorrow, vm.state.value.today)
+        assertEquals("while Garmin has not answered", latest, vm.vo2.latest)
+        repository.vo2Gate!!.complete(Unit)
+        advanceUntilIdle()
+
+        // The same requests as with an empty phone, without the settled ones it already has.
+        val usual = repository()
+        viewModel(usual, showWeight = shown, day = tomorrow)
+        advanceUntilIdle()
+        val expected = usual.fake.network - asked.toSet()
+        assertTrue("summaries/${ScreenRequests.dayContext(tomorrow)}" in expected)
+        assertEquals(expected.sorted(), repository.fake.network.drop(asked.size).sorted())
     }
 
     @Test
@@ -364,7 +394,7 @@ class MeViewModelTest {
             override suspend fun fitnessAge(date: LocalDate, refresh: Boolean) =
                 FitnessAge(chronologicalAge = 16)
         }
-        val read = MeLoader(repository, FixedDepth(), FakeClock({ today })).fitnessAge(today, false)
+        val read = MeLoader(repository, FixedDepth()).fitnessAge(today, false)
         assertEquals(DatedAge(null, today, actualAge = 16), read)
     }
 
@@ -442,7 +472,7 @@ class MeViewModelTest {
                 MeFixtures.activeDay(date).copy(includesWellnessData = date !in short)
             }
         }
-        val read = MeLoader(repository, FixedDepth(), FakeClock({ shortDay })).months(shortDay)
+        val read = MeLoader(repository, FixedDepth()).months(shortDay)
         assertTrue("${read.months.size}", read.months.size >= OwnMonthsBuilder.MIN_MONTHS)
     }
 

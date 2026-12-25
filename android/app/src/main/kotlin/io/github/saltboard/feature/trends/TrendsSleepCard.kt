@@ -171,7 +171,10 @@ private fun NightBars(summary: TrendsSummary) {
             quiet = topic.block.secondaryContent,
         ),
         height = NIGHT_BARS_HEIGHT,
-        line = PeriodBarLine(TrendMath.SHORT_NIGHT_SECONDS.toDouble(), unbroken(hours)),
+        line = PeriodBarLine(
+            data.values.map { TrendMath.SHORT_NIGHT_SECONDS.toDouble() },
+            unbroken(hours),
+        ),
     )
 }
 

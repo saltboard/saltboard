@@ -71,6 +71,20 @@ class SyntheticAccountTest {
         assertTrue(account.steps(year).all { it.stepGoal == null })
     }
 
+    /** Garmin's automatic goal: another one every day, some of them reached and some not. */
+    @Test
+    fun changingGoalsAreMetOnSomeDaysOfAWeek() {
+        val account = account(QaDataSet.ChangingStepGoals)
+        val days = account.dailySummaries(DateRange.lastDays(account.today.minusDays(1), 28))
+            .mapNotNull { it.movement?.steps }
+        assertTrue(days.zipWithNext().all { (a, b) -> a.goal != b.goal })
+        val met = days.chunked(14).map { half -> half.count { it.value!! >= it.goal!! } }
+        assertTrue("$met", met.all { it in 1..13 })
+        val today = account.dailySummary(account.today)!!
+        val last = account.dailySummaries(DateRange.day(account.today)).single()
+        assertEquals(today.dailyStepGoal!!.toDouble(), last.movement!!.steps!!.goal!!, 0.0)
+    }
+
     @Test
     fun sameDayGivesTheSameNumbers() {
         val a = account(QaDataSet.TypicalDay).dailySummaries(year)

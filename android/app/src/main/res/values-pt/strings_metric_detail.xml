@@ -119,7 +119,7 @@
     <string name="sleep_coach_info_bedtime">A Garmin sugere uma janela para deitar que deixa espaço para a sua necessidade de sono. O Saltboard a mostra como a Garmin envia; não é orientação médica.</string>
     <string name="sleep_coach_info_baseline">Sua base é a necessidade de sono habitual que a Garmin calcula para você. A Garmin aumenta ou diminui a necessidade desta noite após sono recente, cochilos, VFC e treinos.</string>
     <string name="sleep_coach_info_window">Janela de sono ideal da Garmin: %1$s</string>
-    <string name="sleep_coach_info_midpoints">Meio do seu último sono: %1$s. Meio da janela da Garmin: %2$s.</string>
+    <string name="sleep_coach_info_midpoints">Meio do seu último sono: %1$s · meio da janela da Garmin: %2$s</string>
     <string name="sleep_coach_info_alignment">A Garmin compara o horário do seu último sono com esta janela, que ela baseia no seu sono habitual.</string>
     <string name="metric_sleep_lines_desc">%1$s Linha tracejada em %2$s.</string>
     <string name="metric_sleep_lines_need_desc">%1$s Linha tracejada em %2$s. Linha pontilhada: necessidade de sono da Garmin, %3$s.</string>

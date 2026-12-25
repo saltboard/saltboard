@@ -24,6 +24,7 @@ import io.github.saltboard.qa.QaDataSet
 import io.github.saltboard.qa.SyntheticAccount
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -129,7 +130,7 @@ class AllMetricsTest {
                 fitnessAge = Part.Loaded(DatedAge(account.fitnessAge(today), today)),
                 weighIn = Part.Loaded(LatestWeighIn.of(weighIns, today)),
             ),
-            summary,
+            DatedSummary(summary, today),
         )
         val expected = mapOf(
             DetailMetric.HeartRate to shown.vitals.restingHr,
@@ -153,6 +154,25 @@ class AllMetricsTest {
             assertEquals("$metric", number, readings[metric]!!.value, tolerance(metric))
         }
         assertEquals(55.0, readings[DetailMetric.BodyBattery]!!.value, 0.0)
+    }
+
+    /** After midnight the last day's own summary stands in, with its day; a newer value wins. */
+    @Test
+    fun theSummaryOfTheLastDayKeepsItsDay() {
+        val yesterday = today.minusDays(1)
+        val account = SyntheticAccount(
+            QaDataSet.TypicalDay,
+            LocalDateTime.of(yesterday, LocalTime.of(22, 40)),
+            zone,
+        )
+        val summary = DatedSummary(account.dailySummary(yesterday)!!, yesterday)
+        val readings = AllMetrics.readings(MeParts(today), summary)
+        assertEquals(MetricReading(55.0, yesterday), readings[DetailMetric.BodyBattery])
+
+        val days = Part.Loaded(listOf(day(today, steps = 321)))
+        val newer = AllMetrics.readings(MeParts(today, days = days), summary)
+        assertEquals(MetricReading(321.0, today), newer[DetailMetric.Steps])
+        assertEquals(MetricReading(55.0, yesterday), newer[DetailMetric.BodyBattery])
     }
 
     /** Today rounds two values before it keeps them; the list when it draws them. */

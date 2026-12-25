@@ -146,7 +146,7 @@ internal fun samePeriodSentence(days: ComparedDays, summary: TrendsSummary): Str
 /** "1 of 2 full days at goal", or null without a goal or a day to count ([StepsStats.daysAtGoal]). */
 @Composable
 internal fun daysAtGoalText(steps: StepsStats, isComplete: Boolean): String? {
-    if (steps.goal == null || steps.goalDays == 0) return null
+    if (steps.goalDays == 0) return null
     // Today is not counted until it has reached the goal: "full days" says why it is missing.
     val plural = if (isComplete || steps.todayAtGoal) {
         R.plurals.trends_days_at_goal

@@ -113,8 +113,10 @@ in the last 12 months.
   words in the card's own text colour: no green for up, no red for down.
 - **The chart**: one dot per estimate and the typical value of each year as a line. The values stand under it as a
   list of years, the same as in the detail (`Vo2YearList`), never on the dots. It starts at the
-  first estimate that is on the phone and needs more than 90 days of estimates. Up to 13 months the axis names months, above
-  that years. Its axis spans at least 4 ml/kg/min (`health.md` §2.3). It is a picture: values are read off in the detail.
+  first estimate that is on the phone and needs more than 90 days of estimates. It is half as high as in the detail, so the
+  two tiles under the card are whole on the first screen of a usual phone, and its dots have the quieter text colour of the
+  card, the lines the text colour: the typical value counts more than a single estimate. Up to 13 months the axis names
+  months, above that years. Its axis spans at least 4 ml/kg/min (`health.md` §2.3). It is a picture: values are read off in the detail.
 - **"Show earlier"** opens the detail, whose button of the same name loads a year at a time
   (`ux-fitness-metrics.md` §3). It is there while there can be earlier estimates: not once the search has reached the
   first one or its end in 2012. What the detail has loaded shows here afterwards.
@@ -205,10 +207,11 @@ In the first weeks a card says what is missing and why, so an empty place does n
 A pushed screen with every metric that has a detail (`DetailMetric`), grouped by topic: activity, fitness, heart, sleep,
 energy, body. Each row has its badge, its name and, where the phone has one, the latest value with its day ("Yesterday",
 "Dec 20", with the year when it is not this one). It is the day's value: for today the number that Today shows (Body
-Battery now, not the day's highest), except the intensity minutes, which Today adds up over the week. A tap opens the
+Battery now, not the day's highest), and for an earlier day that of its last summary, except the intensity minutes, which Today adds up over the week. A tap opens the
 detail of today at its default range.
 
-The list **asks Garmin for nothing**: it reads the cache, also when it is old, and each detail loads its own data. A
+The list **asks Garmin for nothing**: it reads the cache, also when it is old, and each detail loads its own data. After
+midnight it shows the values of the day before, or of the newest of the last 7 days that is there, under their day. A
 metric without a value on the phone has only its name. With "Show weight" off the weight is not listed.
 
 ### 8.1 Not recently
@@ -230,6 +233,8 @@ never the years.
 |---|---|
 | First opening, nothing cached | The skeletons of the VO2max card and two tiles in their size; the learning card appears once it is known |
 | Opened again | Everything from the cache at once, then what is stale behind it |
+| The first opening of a day | The numbers of the last day that was read, at most 7 days back, at once and with their age ("as of Dec 24, 22:40"); each card changes when its own request has answered |
+| The same without a connection | The same numbers, with "Offline · saved Dec 24, 22:40": a notice, no error page. Nothing calls them "now" or "today", and the fitness age names its day |
 | Scrolled down for the first time | The skeletons of "Over the last months" and of the own months, until their past is read; on Wi-Fi it is mostly there already |
 | A request failed | Its card with Retry; a value that was there stays |
 | Nothing could be loaded | One hint card with the reason and Retry, and "All metrics" |

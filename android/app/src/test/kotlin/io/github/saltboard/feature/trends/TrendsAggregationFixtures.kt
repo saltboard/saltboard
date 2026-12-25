@@ -32,10 +32,11 @@ internal object TrendsAggregationFixtures {
         vigorous: Int? = null,
         bbHigh: Int? = null,
         bbLow: Int? = null,
+        goal: Double? = 10_000.0,
     ) = DailySummaryV2(
         calendarDate = date,
         movement = MovementV2(
-            steps = GoalValueV2(value = steps, goal = 10_000.0, distanceInMeters = distance),
+            steps = GoalValueV2(value = steps, goal = goal, distanceInMeters = distance),
         ),
         heartRate = HeartRateV2(restingValue = rhr),
         intensityMinutes = if (moderate == null &&

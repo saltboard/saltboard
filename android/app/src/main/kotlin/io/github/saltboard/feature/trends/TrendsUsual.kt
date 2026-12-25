@@ -38,7 +38,7 @@ internal object TrendsUsual {
                 headline = summary.headline(STEPS),
                 total = STEPS * maxOf(days, 1),
                 todayInTotal = !summary.isComplete,
-                goal = STEPS + 1,
+                goals = summary.days.map { STEPS + 1 },
                 daysAtGoal = 0,
                 goalDays = days,
                 todayAtGoal = false,
