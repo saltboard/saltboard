@@ -5,19 +5,17 @@ package io.github.saltboard.navigation
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.ExperimentalComposeUiApi
-import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -64,7 +62,6 @@ class KeyboardFocusTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private lateinit var inputMode: InputModeManager
-    private lateinit var focus: FocusManager
 
     @Test
     fun nothingHidesUnderTheStandardBar() = walkMe(settings = "")
@@ -80,42 +77,39 @@ class KeyboardFocusTest {
     @Config(fontScale = 2f)
     fun nothingHidesUnderTheTranslucentBarsWithLargeText() = walkMe("use_translucent_bars=on")
 
-    /** Me from its first stop to the tab bar and back. */
+    /** All the way round on Me, forwards and backwards. */
     private fun walkMe(settings: String) {
-        open(TopLevelDestination.Me, settings) { shows(string(EARLIER)) }
-        val down = walk(Key.Tab, until = { it.zone == Zone.Tabs })
+        open(TopLevelDestination.Me, settings) { shows(string(R.string.fitness_vo2_show_earlier)) }
+        val down = round()
         assertOrder(down, Zone.TopBar, Zone.Page, Zone.Tabs)
         assertClear(down)
-        val up = walk(Key.Tab, back = true, until = { it.zone == Zone.TopBar })
-        assertOrder(up, Zone.Page, Zone.TopBar)
+        val up = round(back = true)
+        assertOrder(up.reversed(), Zone.TopBar, Zone.Page, Zone.Tabs)
         assertClear(up)
-        assertEquals("the page has the same stops both ways", names(down), names(up).reversed())
+        assertEquals("the same stops both ways", names(down), names(up))
     }
 
-    /** The pages of the other days are beside the shown one, and the focus never goes there. */
+    /** The other days are beside the shown one, and the focus never goes there. */
     @Test
     fun aPageOfDaysLeadsToTheTabBar() {
         open(TopLevelDestination.Today) { shows(string(R.string.today_steps_title)) }
-        val stops = walk(Key.Tab, until = { it.zone == Zone.Tabs })
+        val stops = round()
         assertOrder(stops, Zone.TopBar, Zone.Page, Zone.Tabs)
         assertClear(stops)
     }
 
     @Test
     @Config(qualifiers = "en-rUS-w900dp-h1200dp-mdpi")
-    fun aRailComesFirst() {
-        open(TopLevelDestination.Me) { shows(string(EARLIER)) }
-        val stops = walk(Key.Tab, until = { it.zone == Zone.Page })
-        assertOrder(stops, Zone.Tabs, Zone.TopBar, Zone.Page)
+    fun aRailComesBeforeTheTopBar() {
+        open(TopLevelDestination.Today) { shows(string(R.string.today_steps_title)) }
+        assertOrder(round(), Zone.Tabs, Zone.TopBar, Zone.Page)
     }
 
     @Test
     fun aRowOfTheListStaysClearOfTheMonthsHeader() {
         open(TopLevelDestination.Activities) { shows(string(R.string.nav_activities)) }
-        val down = walk(Key.Tab, until = { it.zone == Zone.Page }, more = LIST_STOPS)
-        assertClear(down)
-        val up = walk(Key.Tab, back = true, until = { it.zone == Zone.TopBar })
-        assertClear(up)
+        assertClear(walk(presses = LIST_STOPS))
+        assertClear(walk(presses = LIST_STOPS, back = true))
     }
 
     @Test
@@ -132,10 +126,8 @@ class KeyboardFocusTest {
             app.account,
         )
         show(app, detail) { shows(string(R.string.act_stat_avg_pace)) }
-        val down = walk(Key.Tab, until = { it.name == string(R.string.share_action) })
-        assertClear(down)
-        val up = walk(Key.Tab, back = true, until = { it.zone == Zone.TopBar })
-        assertClear(up)
+        assertClear(round())
+        assertClear(round(back = true))
     }
 
     // ------------------------------------------------------------------ the app
@@ -153,17 +145,14 @@ class KeyboardFocusTest {
         compose.mainClock.autoAdvance = false
         compose.setContent {
             inputMode = LocalInputModeManager.current
-            focus = LocalFocusManager.current
             SaltboardRoot(app.container, route)
         }
         compose.settleUntil(SETTLE_STEPS, "the screen, loaded") {
             loaded() && !compose.showsLoading()
         }
         compose.runOnUiThread { inputMode.requestInputMode(InputMode.Keyboard) }
-        compose.settle(1)
-        // The system gives the focus to the item at the top; every walk starts without one.
-        compose.runOnUiThread { focus.clearFocus(force = true) }
-        compose.settle(1)
+        // The system gives the focus to an item at the top.
+        compose.settle(SCROLL_STEPS)
     }
 
     private fun shows(text: String) = compose.shows(text)
@@ -174,74 +163,84 @@ class KeyboardFocusTest {
 
     private enum class Zone { TopBar, Page, Tabs }
 
-    /** An item with the focus: where it is, and what lies over the page at that moment. */
+    /**
+     * An item with the focus, where it is, and where the free part of the page lies at that moment:
+     * from [top], the end of what is over the item, to [bottom], where the lower bars start.
+     */
     private data class Stop(
         val name: String,
         val zone: Zone,
         val bounds: Rect,
-        val covers: Map<String, Rect>,
+        val top: Float,
+        val bottom: Float,
     )
 
-    /**
-     * Presses [key] until the item with the focus is [until], then [more] times, and returns every
-     * item on the way.
-     */
-    private fun walk(
-        key: Key,
-        back: Boolean = false,
-        more: Int = 0,
-        until: (Stop) -> Boolean,
-    ): List<Stop> {
-        val stops = mutableListOf<Stop>()
-        var left = more
-        while (stops.lastOrNull()?.let(until) != true || left-- > 0) {
-            assertTrue("never there: ${stops.report()}", stops.size < MAX_STOPS)
-            compose.onRoot().performKeyInput {
-                if (back) withKeyDown(Key.ShiftLeft) { pressKey(key) } else pressKey(key)
-            }
-            compose.settle(SCROLL_STEPS)
-            stops += checkNotNull(focused()) { "no focus after ${stops.report()}" }
+    /** From the item with the focus with every press of the Tab key until it is back there. */
+    private fun round(back: Boolean = false): List<Stop> {
+        val start = checkNotNull(focused()) { "nothing has the focus" }
+        val stops = mutableListOf(start)
+        while (true) {
+            val next = press(back)
+            if (next.name == start.name && next.zone == start.zone) return stops
+            stops += next
+            assertTrue("never back: ${stops.report()}", stops.size < MAX_STOPS)
         }
-        return stops
+    }
+
+    /** The items the next [presses] of the Tab key go to. */
+    private fun walk(presses: Int, back: Boolean = false): List<Stop> =
+        List(presses) { press(back) }
+
+    private fun press(back: Boolean): Stop {
+        compose.onRoot().performKeyInput {
+            if (back) withKeyDown(Key.ShiftLeft) { pressKey(Key.Tab) } else pressKey(Key.Tab)
+        }
+        compose.settle(SCROLL_STEPS)
+        return checkNotNull(focused()) { "the focus is lost" }
     }
 
     private fun focused(): Stop? {
-        val node = compose.onAllNodes(isFocused(), useUnmergedTree = true)
-            .fetchSemanticsNodes().lastOrNull() ?: return null
-        val isTab = generateSequence(node) { it.parent }.any(TabLabelChecks.IS_TAB::matches)
+        val node = nodes(isFocused()).lastOrNull() ?: return null
+        val path = generateSequence(node) { it.parent }
         val zone = when {
-            isTab -> Zone.Tabs
-            generateSequence(node) { it.parent }.any { it.scrollsDown() } -> Zone.Page
+            path.any(TabLabelChecks.IS_TAB::matches) -> Zone.Tabs
+            path.any { it.scrollsDown() } -> Zone.Page
             else -> Zone.TopBar
         }
-        return Stop(node.name(), zone, node.wholeBounds, covers(node))
+        val window = compose.onRoot().fetchSemanticsNode().boundsInRoot
+        val bounds = node.wholeBounds
+        val bars = nodes(hasClickAction()).filter { bar -> bar.isOnABar() }.map { it.wholeBounds }
+        val stuck = (chips() + months()).filter { part -> path.none { it.id == part.id } }
+            .map { it.wholeBounds }
+            // Under or behind it, not above it.
+            .filter { bounds.bottom > it.top + SLACK }
+        val above = bars.filter { it.center.y < window.center.y } + stuck
+        return Stop(
+            node.name(),
+            zone,
+            bounds,
+            top = above.maxOfOrNull { it.bottom }?.coerceAtLeast(0f) ?: 0f,
+            bottom = bars.filter { it.center.y > window.center.y }.minOfOrNull { it.top }
+                ?: window.bottom,
+        )
     }
+
+    /** On the top bar, on a tab bar below the page, or the Share button of an activity. */
+    private fun SemanticsNode.isOnABar(): Boolean =
+        generateSequence(this) { it.parent }.none { it.scrollsDown() }
+
+    private fun chips() =
+        nodes(SemanticsMatcher.expectValue(SemanticsProperties.TestTag, SCOPE_CHIPS_TAG))
+
+    private fun months() =
+        nodes(isHeading()).filter { !it.isOnABar() && MONTH.containsMatchIn(it.name()) }
 
     private fun SemanticsNode.scrollsDown() = SemanticsProperties.VerticalScrollAxisRange in config
 
-    /** The bars, the sticky chips and the headers of the months, unless [node] is on them. */
-    private fun covers(node: SemanticsNode): Map<String, Rect> {
-        val tabs = nodes(TabLabelChecks.IS_TAB)
-        val chips = nodes(
-            SemanticsMatcher.expectValue(SemanticsProperties.TestTag, SCOPE_CHIPS_TAG),
-        )
-        val months = nodes(isHeading()).filter { heading ->
-            generateSequence(heading) { it.parent }.any { it.scrollsDown() } && isMonth(heading)
-        }
-        val share = nodes(hasText(string(R.string.share_action))).filter { button ->
-            generateSequence(button) { it.parent }.none { it.scrollsDown() }
-        }
-        return (tabs + chips + months + share)
-            // A bar that is not there is measured, but not placed.
-            .filter { it.layoutInfo.isPlaced }
-            .filter { cover -> generateSequence(node) { it.parent }.none { it.id == cover.id } }
-            .associate { "${it.name()} ${it.id}" to it.wholeBounds }
-    }
-
-    private fun isMonth(node: SemanticsNode) = MONTH.containsMatchIn(node.name())
-
     private fun nodes(matcher: SemanticsMatcher): List<SemanticsNode> =
         compose.onAllNodes(matcher, useUnmergedTree = true).fetchSemanticsNodes()
+            // A bar that is not there is measured, but not placed.
+            .filter { it.layoutInfo.isPlaced }
 
     private fun SemanticsNode.name(): String {
         val own = config.getOrNull(SemanticsProperties.ContentDescription)?.firstOrNull()
@@ -251,50 +250,37 @@ class KeyboardFocusTest {
 
     // ------------------------------------------------------------------ the rules
 
-    /** The page's stops of [stops], once each. */
-    private fun names(stops: List<Stop>) = stops.filter { it.zone == Zone.Page }.map { it.name }
+    private fun names(stops: List<Stop>) = stops.map { it.name }.sorted()
 
-    /** [stops] go through [zones] one after the other and come back to none. */
+    /** The round of [stops], from the first of [zones] on, goes through each of them once. */
     private fun assertOrder(stops: List<Stop>, vararg zones: Zone) {
         val walked = stops.map { it.zone }
-        val runs = walked.filterIndexed { i, zone -> i == 0 || walked[i - 1] != zone }
+        val from = walked.indices.firstOrNull { i ->
+            walked[i] == zones.first() && walked[(i - 1).mod(walked.size)] != zones.first()
+        } ?: 0
+        val round = walked.drop(from) + walked.take(from)
+        val runs = round.filterIndexed { i, zone -> i == 0 || round[i - 1] != zone }
         assertEquals(stops.report(), zones.toList(), runs)
     }
 
     /**
-     * No stop lies under a cover or outside the window. One that is higher than the free part of the
-     * page fills it instead.
+     * No stop on the page lies under what covers it. One that is higher than the free part of the
+     * page is at least in it.
      */
-    private fun assertClear(stops: List<Stop>) {
-        val window = compose.onRoot().fetchSemanticsNode().boundsInRoot
-        val topBar = stops.filter { it.zone == Zone.TopBar && it.bounds.bottom < window.center.y }
-            .maxOfOrNull { it.bounds.bottom } ?: 0f
+    private fun assertClear(stops: List<Stop>) =
         stops.filter { it.zone == Zone.Page }.forEach { stop ->
-            val covers = stop.covers.values
-            val bottom = covers.filter { it.top > window.center.y }.minOfOrNull { it.top }
-                ?: window.bottom
-            val top = covers.filter { it.bottom < window.center.y && it.isStuckOver(stop) }
-                .maxOfOrNull { it.bottom }?.coerceAtLeast(topBar) ?: topBar
-            val hidden = stop.bounds.top < top - SLACK || stop.bounds.bottom > bottom + SLACK
-            val fits = stop.bounds.height <= bottom - top
-            assertTrue(
-                "$top to $bottom is free, ${stop.name}: ${stops.report()}",
-                !(hidden && fits),
-            )
-            if (!fits) {
-                assertTrue(
-                    "$top to $bottom is free, ${stop.name} is not in it: ${stops.report()}",
-                    stop.bounds.top < bottom && stop.bounds.bottom > top,
-                )
+            val fits = stop.bounds.height <= stop.bottom - stop.top
+            val clear = if (fits) {
+                stop.bounds.top >= stop.top - SLACK && stop.bounds.bottom <= stop.bottom + SLACK
+            } else {
+                stop.bounds.top < stop.bottom && stop.bounds.bottom > stop.top
             }
+            assertTrue("${stop.name} is covered: ${stops.report()}", clear)
         }
-    }
-
-    /** Whether [stop] is under or behind these chips or this header, not above them. */
-    private fun Rect.isStuckOver(stop: Stop) = stop.bounds.bottom > top + SLACK
 
     private fun List<Stop>.report() = joinToString("\n", prefix = "\n") {
-        "${it.zone} ${it.name.take(NAME_CHARS)} ${it.bounds.top}..${it.bounds.bottom} ${it.covers}"
+        "${it.zone} ${it.name.take(NAME_CHARS)} at ${it.bounds.top}..${it.bounds.bottom}, " +
+            "free ${it.top}..${it.bottom}"
     }
 
     private companion object {
@@ -302,12 +288,9 @@ class KeyboardFocusTest {
 
         /** Long enough for a page to scroll to the next item. */
         const val SCROLL_STEPS = 16
-        const val MAX_STOPS = 80
-        const val LIST_STOPS = 20
+        const val MAX_STOPS = 60
+        const val LIST_STOPS = 28
         const val NAME_CHARS = 40
-
-        /** The button of the first card of Me, there once its data is. */
-        val EARLIER = R.string.fitness_vo2_show_earlier
 
         /** Rounding to whole pixels. */
         const val SLACK = 1.5f

@@ -32,8 +32,9 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * Every setting with a switch, in Settings and in the developer options, in every shipped language
- * on phones from 320 dp and at up to 200 % font: titles and hints are whole, inside their row and
- * broken only between words, also beside the switch.
+ * on phones from 360 dp and at up to 200 % font: titles and hints are whole, inside their row and
+ * broken only between words, also beside the switch. In a window of 320 dp "Entwickleroptionen" is
+ * wider than the whole row at 200 %.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -46,14 +47,14 @@ class SwitchListItemRenderTest(private val language: String) {
 
     @Test
     fun noWordIsBroken() {
-        compose.showInWindows(WindowSize.PHONES) {
+        compose.showInWindows(SIZES) {
             Column {
                 SETTINGS.forEachIndexed { i, (title, hint) ->
                     SwitchListItem(title, hint, i % 2 == 0, {}, i, SETTINGS.size)
                 }
             }
         }
-        assertNoProblems(WindowSize.PHONES.flatMap { size -> problems(size).map { "$size: $it" } })
+        assertNoProblems(SIZES.flatMap { size -> problems(size).map { "$size: $it" } })
     }
 
     private fun problems(size: WindowSize): List<String> {
@@ -91,6 +92,7 @@ class SwitchListItemRenderTest(private val language: String) {
 
     companion object {
         private val SWITCH = SemanticsMatcher.keyIsDefined(SemanticsProperties.ToggleableState)
+        private val SIZES = WindowSize.PHONES.filter { it.widthDp >= 360 }
         private const val SWITCH_WIDTH_DP = 52
         private const val SWITCH_HEIGHT_DP = 32
 

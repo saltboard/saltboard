@@ -18,6 +18,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -27,10 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.BeyondBoundsLayout
-import androidx.compose.ui.layout.BeyondBoundsLayoutProviderModifierNode
-import androidx.compose.ui.node.ModifierNodeElement
-import androidx.compose.ui.platform.InspectorInfo
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.art.rememberAnimatorDurationScale
@@ -110,44 +109,31 @@ fun SaltboardHorizontalPager(
             overscrollEffect = null,
             key = key,
         ) { index ->
+            val inSight = remember(state, index) {
+                derivedStateOf {
+                    abs(index - state.currentPage - state.currentPageOffsetFraction) < 1f
+                }
+            }
             ClearOfBars {
-                Box(OnePageForTheFocus, propagateMinConstraints = true) { pageContent(index) }
+                Box(Modifier.placedWhile(inSight), propagateMinConstraints = true) {
+                    pageContent(index)
+                }
             }
         }
     }
 }
 
 /**
- * Keeps the keyboard's focus on the shown page. A pager lays out its next page when the focus is on
- * the last item, so the Tab key would go on to the day before and never reach the tab bar; the
- * other pages have the arrows of the top bar.
+ * Leaves a page out of the layout while none of it is [inSight], which keeps the keyboard's focus on
+ * the shown page: a pager lays out its next page when the focus is on the last item, so the Tab key
+ * would go on to the day before and never reach the tab bar. The other pages have the arrows of the
+ * top bar.
  */
-private object OnePageForTheFocus : ModifierNodeElement<OnePageForTheFocus.Node>() {
-    override fun create(): Node = Node()
-
-    override fun update(node: Node) = Unit
-
-    override fun InspectorInfo.inspectableProperties() {
-        name = "onePageForTheFocus"
+private fun Modifier.placedWhile(inSight: State<Boolean>): Modifier =
+    layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        layout(placeable.width, placeable.height) { if (inSight.value) placeable.place(0, 0) }
     }
-
-    override fun hashCode(): Int = System.identityHashCode(this)
-
-    override fun equals(other: Any?): Boolean = this === other
-
-    class Node :
-        Modifier.Node(),
-        BeyondBoundsLayoutProviderModifierNode,
-        BeyondBoundsLayout {
-        override val beyondBoundsLayout: BeyondBoundsLayout get() = this
-
-        /** Nothing lies beyond the page. */
-        override fun <T> layout(
-            direction: BeyondBoundsLayout.LayoutDirection,
-            block: BeyondBoundsLayout.BeyondBoundsScope.() -> T?,
-        ): T? = null
-    }
-}
 
 /**
  * The period pager of a screen that steps through days, weeks or months (Today and the pushed Day,
