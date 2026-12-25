@@ -18,6 +18,7 @@ import androidx.compose.ui.text.style.Hyphens
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.components.PersonPicture
+import io.github.saltboard.core.ui.components.SwitchListItem
 import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.linkOut
 import io.github.saltboard.core.ui.openInBrowser
@@ -53,7 +54,7 @@ internal fun AccountGroup(
             shapes = ListItemDefaults.segmentedShapes(2, ACCOUNT_ROWS),
             supportingContent = { Text(stringResource(R.string.settings_replace_key_hint)) },
         ) { Text(stringResource(R.string.settings_replace_key)) }
-        SwitchRow(
+        SwitchListItem(
             title = R.string.settings_profile_picture,
             hint = R.string.settings_profile_picture_hint,
             checked = showPicture,

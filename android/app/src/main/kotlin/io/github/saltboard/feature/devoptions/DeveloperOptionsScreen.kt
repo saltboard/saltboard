@@ -3,7 +3,6 @@
 
 package io.github.saltboard.feature.devoptions
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -21,7 +20,6 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -34,7 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.components.SaltboardTopAppBar
-import io.github.saltboard.core.ui.haptics.switching
+import io.github.saltboard.core.ui.components.SwitchListItem
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
 import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
@@ -95,19 +93,21 @@ fun DeveloperOptionsScreenContent(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
                 ) {
-                    OptionSwitch(
+                    SwitchListItem(
                         title = R.string.dev_options_switch,
                         hint = R.string.dev_options_switch_hint,
                         checked = state.enabled,
                         onCheckedChange = { on -> if (!on) onTurnOff() },
                         index = 0,
+                        count = OPTION_ROWS,
                     )
-                    OptionSwitch(
+                    SwitchListItem(
                         title = R.string.dev_log_extended,
                         hint = R.string.dev_log_extended_hint,
                         checked = state.extended,
                         onCheckedChange = onExtendedChange,
                         index = 1,
+                        count = OPTION_ROWS,
                     )
                     SegmentedListItem(
                         onClick = onOpenLog,
@@ -130,24 +130,6 @@ fun DeveloperOptionsScreenContent(
             }
         }
     }
-}
-
-/** A switch row of the options group: the whole row toggles, read as one switch. */
-@Composable
-private fun OptionSwitch(
-    @StringRes title: Int,
-    @StringRes hint: Int,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    index: Int,
-) {
-    SegmentedListItem(
-        checked = checked,
-        onCheckedChange = switching(onCheckedChange),
-        shapes = ListItemDefaults.segmentedShapes(index, OPTION_ROWS),
-        supportingContent = { Text(stringResource(hint)) },
-        trailingContent = { Switch(checked = checked, onCheckedChange = null) },
-    ) { Text(stringResource(title)) }
 }
 
 /**
