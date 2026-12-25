@@ -130,7 +130,7 @@ fun DotPlot(
                 .focusable()
                 .pointerInput(dots) { detectTapGestures(onTap = ::selectAt) }
                 .pointerInput(dots) {
-                    androidx.compose.foundation.gestures.detectDragGestures(onDragStart = ::selectAt) { change, _ ->
+                    detectHorizontalDragGestures(onDragStart = ::selectAt) { change, _ ->
                         change.consume()
                         selectAt(change.position)
                     }

@@ -78,7 +78,7 @@ fun SaltboardRoot(container: AppContainer, launchRoute: Any? = null) {
             dynamicColor = look.dynamicColor,
             colorStyle = look.colorStyle,
             look = if (look.translucentBars) SaltboardLook.TranslucentBars else SaltboardLook.Expressive,
-            corners = if (look.smoothCorners && !look.translucentBars) CornerStyle.Smooth else CornerStyle.Circular,
+            corners = if (look.smoothCorners) CornerStyle.Smooth else CornerStyle.Circular,
         ) {
             // Force update (ADR 0011): blocks the app below the published minimum version.
             UpdateGate(container.updates) { SaltboardApp(container, launchRoute) }

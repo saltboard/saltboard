@@ -189,8 +189,7 @@ fun SaltboardPeriodPager(
     SaltboardHorizontalPager(
         state = state,
         modifier = modifier,
-        reverseLayout = androidx.compose.ui.platform.LocalLayoutDirection.current ==
-            androidx.compose.ui.unit.LayoutDirection.Ltr,
+        reverseLayout = true,
         key = keys.key,
         page = page,
         heading = heading,
@@ -341,13 +340,11 @@ private suspend fun ScrollScope.settle(
     }
     val direction = sign(distance).toInt()
     var applied = 0f
-    kotlinx.coroutines.withContext(object : androidx.compose.ui.MotionDurationScale {
-        override val scaleFactor = 1f
-    }) { animate(0f, distance, velocity, motion.spec) { value, _ ->
+    animate(0f, distance, velocity, motion.spec) { value, _ ->
         val drawn = softOvershoot(value, distance, direction, cap)
         applied += scrollBy(drawn - applied)
         onRemainingDistanceUpdated(distance - applied)
-    } }
+    }
     // At the first or last page the overshoot asks to scroll past the end: the pager refuses it
     // but keeps its sub-pixel remainder, so the spring comes back a pixel off the page, between
     // two pages for foundation (#147).
