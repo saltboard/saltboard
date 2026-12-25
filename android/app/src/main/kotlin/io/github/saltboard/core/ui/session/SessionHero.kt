@@ -39,6 +39,7 @@ import io.github.saltboard.core.ui.components.SportBadge
 import io.github.saltboard.core.ui.components.WholeWordsText
 import io.github.saltboard.core.ui.components.numberWithUnit
 import io.github.saltboard.core.ui.currentFontScale
+import io.github.saltboard.core.ui.spokenList
 import io.github.saltboard.core.ui.theme.CardTone
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -91,7 +92,7 @@ fun SessionHero(
 ) {
     val tone = SaltboardTheme.topics.heroOf(ActivityGroup.fromTypeKey(typeKey))
     val single = values.none { it.onInfo != null }
-    val spoken = (listOf(scope.spoken) + values.map { it.spoken }).joinToString(", ")
+    val spoken = spokenList(listOf(scope.spoken) + values.map { it.spoken })
     val onePerLine = CompactLayout.oneItemPerLine(windowWidthDp(), currentFontScale())
     val columns = if (onePerLine) 1 else 2
     Surface(

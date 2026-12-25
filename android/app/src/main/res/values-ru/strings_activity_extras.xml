@@ -61,7 +61,7 @@
     <string name="act_col_elev">Выс. ↑ / ↓</string>
     <string name="act_col_swolf">SWOLF</string>
     <string name="act_lap_rest">Отдых %1$s</string>
-    <string name="act_lap_length">Отрезок %1$d</string>
+    <string name="act_lap_length">Длина %1$d</string>
     <string name="act_step_warmup">Разминка</string>
     <string name="act_step_cooldown">Заминка</string>
     <string name="act_step_recovery">Восстановление</string>
@@ -69,8 +69,8 @@
     <string name="act_step_work">Работа</string>
     <string name="act_step_numbered">%1$d · %2$s</string>
     <string name="act_laps_show_all">Показать все (%1$d)</string>
-    <string name="act_laps_show_lengths">Показать отрезки: %1$s</string>
-    <string name="act_laps_hide_lengths">Скрыть отрезки: %1$s</string>
+    <string name="act_laps_show_lengths">Показать длины: %1$s</string>
+    <string name="act_laps_hide_lengths">Скрыть длины: %1$s</string>
     <string name="act_lap_faster_by">быстрее среднего, разница: %1$s</string>
     <string name="act_lap_slower_by">медленнее среднего, разница: %1$s</string>
     <string name="act_lap_same_as_avg">как в среднем</string>
@@ -79,20 +79,13 @@
     <string name="act_lap_climb_spoken">подъём %1$s, спуск %2$s</string>
     <string name="act_lap_show_whole">Показать всё занятие</string>
     <string name="act_laps_chart_description">%1$s по сравнению со средним %2$s.</string>
-    <string name="act_laps_chart_fastest">Самый быстрый: %1$s %2$d, %3$s, %4$s.</string>
-    <string name="act_laps_chart_slowest">Самый медленный: %1$s %2$d, %3$s.</string>
+    <string name="act_laps_chart_fastest">Самый быстрый: %1$s, %2$s, %3$s.</string>
+    <string name="act_laps_chart_slowest">Самый медленный: %1$s, %2$s.</string>
     <string name="act_stat_lap_calories">Калории · за круг</string>
 
-    <string name="act_noun_wave">волна</string>
-    <string name="act_noun_run">спуск</string>
-    <string name="act_noun_lap">круг</string>
-    <string name="act_noun_split">отрезок</string>
-    <string name="act_noun_interval">интервал</string>
-    <string name="act_noun_wave_title">Волна</string>
-    <string name="act_noun_run_title">Спуск</string>
-    <string name="act_noun_lap_title">Круг</string>
-    <string name="act_noun_split_title">Отрезок</string>
-    <string name="act_noun_interval_title">Интервал</string>
+    <string name="act_lap_number">Круг %1$d</string>
+    <string name="act_split_number">Отрезок %1$d</string>
+    <string name="act_interval_number">Интервал %1$d</string>
     <string name="act_lap_no_gps">Нет GPS для этого круга</string>
     <string name="act_split_no_gps">Нет GPS для этого отрезка</string>
     <string name="act_interval_no_gps">Нет GPS для этого интервала</string>
@@ -148,10 +141,8 @@
         <item quantity="many">%1$d интервалов</item>
         <item quantity="other">%1$d интервала</item>
     </plurals>
-    <string name="act_scope_entry_of">%1$s %2$d из %3$d</string>
-    <string name="act_scope_entry">%1$s %2$d</string>
-    <string name="act_scope_entry_starred">%1$s %2$d, %3$s</string>
-    <string name="act_scope_announce_entry">%1$s %2$d из %3$d%4$s. Показатели только для выбранного: %5$s.%6$s</string>
+    <string name="act_scope_entry_of">%1$s из %2$d</string>
+    <string name="act_scope_stats_entry">Показатели только для выбранного</string>
     <string name="act_scope_announce_whole">%1$s, %2$s. Показатели за всё.</string>
 
     <string name="act_fit_title_waves">Волны не загрузились</string>

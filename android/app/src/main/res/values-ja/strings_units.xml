@@ -107,6 +107,9 @@
     <plurals name="unit_spoken_steps_per_minute">
         <item quantity="other">毎分 %1$s 歩</item>
     </plurals>
+    <plurals name="unit_spoken_rpm">
+        <item quantity="other">毎分 %1$s 回転</item>
+    </plurals>
     <plurals name="unit_spoken_strokes_per_minute">
         <item quantity="other">毎分 %1$s ストローク</item>
     </plurals>
@@ -119,6 +122,7 @@
     <plurals name="unit_spoken_seconds">
         <item quantity="other">%d 秒</item>
     </plurals>
+    <string name="unit_spoken_duration_join">%1$s %2$s</string>
     <string name="unit_spoken_no_time">なし</string>
     <string name="unit_spoken_under_a_minute">一分未満</string>
     <plurals name="unit_spoken_ms">

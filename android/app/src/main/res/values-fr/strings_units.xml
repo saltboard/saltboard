@@ -143,6 +143,11 @@
         <item quantity="many">%1$s de pas par minute</item>
         <item quantity="other">%1$s pas par minute</item>
     </plurals>
+    <plurals name="unit_spoken_rpm">
+        <item quantity="one">%1$s tour par minute</item>
+        <item quantity="many">%1$s de tours par minute</item>
+        <item quantity="other">%1$s tours par minute</item>
+    </plurals>
     <plurals name="unit_spoken_strokes_per_minute">
         <item quantity="one">%1$s mouvement par minute</item>
         <item quantity="many">%1$s de mouvements par minute</item>
@@ -163,6 +168,7 @@
         <item quantity="many">%d de secondes</item>
         <item quantity="other">%d secondes</item>
     </plurals>
+    <string name="unit_spoken_duration_join">%1$s %2$s</string>
     <string name="unit_spoken_no_time">aucune minute</string>
     <string name="unit_spoken_under_a_minute">moins d’une minute</string>
     <!-- French keeps 0 in the singular ("0 mètre"), as CLDR "one" does. -->

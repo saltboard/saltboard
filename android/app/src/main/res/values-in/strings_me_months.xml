@@ -24,7 +24,6 @@
     <string name="me_months_title">Anda di antara bulan-bulan Anda</string>
     <string name="me_months_floors">Lantai</string>
     <string name="me_months_dots">Satu titik per bulan, terisi jika lebih sedikit</string>
-    <string name="me_months_label">%1$s: %2$s</string>
     <string name="me_months_unit_steps">langkah per hari</string>
     <string name="me_months_unit_floors">lantai per hari</string>
     <string name="me_months_unit_distance">%1$s per bulan</string>

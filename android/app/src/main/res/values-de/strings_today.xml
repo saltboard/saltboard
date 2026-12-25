@@ -95,8 +95,7 @@
     <string name="today_calories">Kalorien</string>
     <string name="today_calories_active">aktiv</string>
     <string name="today_calories_resting">Ruhe</string>
-    <string name="today_calories_a11y">%1$s, %2$s Kilokalorien: %3$s aktiv, %4$s in Ruhe</string>
-    <string name="today_calories_a11y_total">%1$s, %2$s Kilokalorien</string>
+    <string name="today_calories_a11y">%1$s, %2$s: %3$s aktiv, %4$s in Ruhe</string>
 
     <string name="today_sleep_title">Schlaf</string>
     <string name="today_sleep_no_score">Dieses Gerät zeichnet keinen Schlafwert auf</string>
@@ -140,7 +139,7 @@
     <string name="today_hr_title">Herzfrequenz</string>
     <string name="today_hr_min">Min.</string>
     <string name="today_hr_max">Max.</string>
-    <string name="today_hr_a11y">Herzfrequenz über den Tag: niedrigste %1$s, höchste %2$s Schläge pro Minute</string>
+    <string name="today_hr_a11y">Herzfrequenz über den Tag: niedrigste %1$s, höchste %2$s</string>
 
     <string name="today_latest_activity">Letzte Aktivität</string>
     <string name="today_weight_title">Gewicht</string>

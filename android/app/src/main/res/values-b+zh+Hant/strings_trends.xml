@@ -26,7 +26,7 @@
         <item quantity="other">%2$d 天中的 %1$d 天</item>
     </plurals>
     <string name="trends_partial">部分資料無法載入。下拉重試。</string>
-    <string name="trends_footer">Saltboard 顯示的是來自你的 Garmin 裝置的趨勢，並非醫療建議。如感到不適，請咨詢醫生。</string>
+    <string name="trends_footer">Saltboard 顯示的是來自你的 Garmin 裝置的趨勢，並非醫療建議。如感到不適，請諮詢醫生。</string>
     <string name="trends_change_higher_on">高於%1$s</string>
     <string name="trends_change_lower_on">低於%1$s</string>
     <string name="trends_change_same_on">與%1$s相近</string>

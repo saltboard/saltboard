@@ -8,12 +8,12 @@
     <string name="nav_trends">Tendances</string>
     <string name="nav_activities">Activités</string>
     <string name="nav_me">Moi</string>
-    <string name="activities_title">Activités</string>
 
     <string name="action_back">Retour</string>
     <string name="action_cancel">Annuler</string>
     <string name="action_retry">Réessayer</string>
     <string name="card_failed">Impossible de charger : %1$s</string>
+    <string name="label_value">%1$s : %2$s</string>
 
     <string name="error_offline">Hors ligne · données enregistrées</string>
     <string name="error_offline_no_data">Vous êtes hors ligne. Connectez-vous à Internet et réessayez.</string>

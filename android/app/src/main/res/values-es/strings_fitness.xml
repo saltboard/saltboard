@@ -12,9 +12,9 @@
     <string name="fitness_actual_age">Edad real %1$d</string>
     <string name="fitness_achievable">Alcanzable %1$d</string>
     <plurals name="fitness_age_a11y">
-        <item quantity="one">Edad física, %1$d año. %2$s</item>
-        <item quantity="many">Edad física, %1$d de años. %2$s</item>
-        <item quantity="other">Edad física, %1$d años. %2$s</item>
+        <item quantity="one">Edad física, %1$d año</item>
+        <item quantity="many">Edad física, %1$d de años</item>
+        <item quantity="other">Edad física, %1$d años</item>
     </plurals>
 
     <string name="fitness_change">%1$s en %2$s</string>

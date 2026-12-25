@@ -24,6 +24,8 @@
     <string name="metric_about_sleep_need">Necessidade de sono da Garmin: a Garmin estima de quanto sono precisa com base na idade, na atividade, no sono recente, nas sestas e na VFC. O Saltboard mostra o número da Garmin; não é aconselhamento médico.</string>
     <string name="metric_sleep_need_lower_nap">Menor após uma sesta</string>
     <string name="sleep_coach_vs_baseline">%1$s vs. a sua base %2$s</string>
+    <string name="sleep_coach_above_baseline_spoken">%1$s a mais do que a sua base de %2$s</string>
+    <string name="sleep_coach_below_baseline_spoken">%1$s a menos do que a sua base de %2$s</string>
     <string name="sleep_coach_info_bedtime">A Garmin sugere uma janela para se deitar que deixa espaço para a sua necessidade de sono. O Saltboard mostra-a tal como a Garmin a envia; não é aconselhamento médico.</string>
     <string name="sleep_coach_info_baseline">A sua base é a necessidade de sono habitual que a Garmin calcula para si. A Garmin aumenta ou diminui a necessidade desta noite após sono recente, sestas, VFC e treinos.</string>
     <string name="metric_about_sleep">Tempo total a dormir em cada noite, sem contar o tempo acordado. A maioria dos adultos sente-se melhor com %1$s horas ou mais.</string>

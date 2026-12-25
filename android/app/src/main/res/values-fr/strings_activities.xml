@@ -33,7 +33,11 @@
     <string name="act_summary_cd">Résumé : %1$s</string>
     <string name="act_summary_in_water_spoken">%1$s dans l’eau</string>
     <string name="act_summary_of_which_in_water_spoken">dont %1$s dans l’eau</string>
-    <string name="act_summary_active_kcal_spoken">%1$s kilocalories actives</string>
+    <plurals name="act_summary_active_kcal_spoken">
+        <item quantity="one">%1$s kilocalorie active</item>
+        <item quantity="many">%1$s de kilocalories actives</item>
+        <item quantity="other">%1$s kilocalories actives</item>
+    </plurals>
     <string name="act_filter_groups">Groupes</string>
     <string name="act_filter_types">Types</string>
     <string name="act_filter_more">Plus (%1$d)</string>
@@ -59,7 +63,7 @@
     <string name="act_hot_season_note">Course en saison chaude. L’allure et la FC ne sont pas directement comparables aux mois plus frais.</string>
     <string name="act_gps_approx_note">Le GPS dérive dans l’eau, la distance est donc approximative.</string>
     <string name="act_elevation_unreliable_note">La montre a enregistré une altitude invalide, le dénivelé positif n’est donc pas fiable.</string>
-    <string name="act_hr_chart_description">Fréquence cardiaque pendant l’activité : moyenne %1$s, maximum %2$s battements par minute</string>
+    <string name="act_hr_chart_description">Fréquence cardiaque pendant l’activité : moyenne %1$s, maximum %2$s</string>
     <string name="act_speed_chart_description">Vitesse pendant l’activité : maximum %1$s</string>
     <string name="act_chart_waves_legend">Les zones ombrées sont des vagues</string>
     <string name="act_chart_runs_legend">Les zones ombrées sont des descentes</string>
@@ -93,7 +97,6 @@
     <string name="act_stat_calories">Calories</string>
     <string name="act_calories_active">actives</string>
     <string name="act_calories_resting">au repos</string>
-    <string name="act_calories_description">Calories, %1$s kilocalories au total : %2$s actives, %3$s au repos</string>
     <string name="act_stat_steps">Pas</string>
     <string name="act_stat_intensity_minutes">Intensité</string>
     <string name="act_stat_swolf">SWOLF</string>

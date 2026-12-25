@@ -38,7 +38,6 @@
     <!-- Under the dots: a filled dot is a month with a lower value than the marked one, a ring one with a higher or equal value -->
     <string name="me_months_dots">One dot per month, filled where it was lower</string>
     <!-- The marked or chosen month over its dot. %1$s: "November" or "March 2025", %2$s: its value -->
-    <string name="me_months_label">%1$s: %2$s</string>
     <!-- What the axis under the dots counts; also read after a number: "9,803 steps a day" -->
     <string name="me_months_unit_steps">steps a day</string>
     <string name="me_months_unit_floors">floors a day</string>

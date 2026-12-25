@@ -35,7 +35,10 @@
     <string name="act_summary_cd">Summary: %1$s</string>
     <string name="act_summary_in_water_spoken">%1$s in the water</string>
     <string name="act_summary_of_which_in_water_spoken">of which %1$s in the water</string>
-    <string name="act_summary_active_kcal_spoken">%1$s active kilocalories</string>
+    <plurals name="act_summary_active_kcal_spoken">
+        <item quantity="one">%1$s active kilocalorie</item>
+        <item quantity="other">%1$s active kilocalories</item>
+    </plurals>
     <string name="act_filter_groups">Groups</string>
     <string name="act_filter_types">Types</string>
     <string name="act_filter_more">More (%1$d)</string>
@@ -64,7 +67,8 @@
     <string name="act_hot_season_note">Hot-season run. Pace and HR aren\'t directly comparable with cooler months.</string>
     <string name="act_gps_approx_note">GPS drifts in water, so the distance is approximate.</string>
     <string name="act_elevation_unreliable_note">The watch recorded invalid altitude, so the elevation gain is unreliable.</string>
-    <string name="act_hr_chart_description">Heart rate during the activity: average %1$s, highest %2$s beats per minute</string>
+    <!-- %1$s a number, %2$s = "162 beats per minute" (unit_spoken_bpm) -->
+    <string name="act_hr_chart_description">Heart rate during the activity: average %1$s, highest %2$s</string>
     <string name="act_speed_chart_description">Speed during the activity: highest %1$s</string>
     <string name="act_chart_waves_legend">Shaded areas are waves</string>
     <string name="act_chart_runs_legend">Shaded areas are runs</string>
@@ -98,7 +102,6 @@
     <string name="act_stat_calories">Calories</string>
     <string name="act_calories_active">active</string>
     <string name="act_calories_resting">resting</string>
-    <string name="act_calories_description">Calories, %1$s kilocalories total: %2$s active, %3$s resting</string>
     <string name="act_stat_steps">Steps</string>
     <string name="act_stat_intensity_minutes">Intensity</string>
     <string name="act_stat_swolf">SWOLF</string>

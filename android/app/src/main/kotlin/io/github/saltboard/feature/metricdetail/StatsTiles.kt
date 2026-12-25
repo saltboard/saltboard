@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.sp
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.components.AutoSizeNumber
 import io.github.saltboard.core.ui.components.ChoiceLabelFit
+import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.metricNumber
@@ -80,13 +81,14 @@ private fun tilesFit(tiles: List<StatsTile>, width: Int): Boolean {
 
 @Composable
 private fun Tile(tile: StatsTile, modifier: Modifier) {
+    val spoken = spokenParts(tile.label, tile.spoken)
     Column(
         modifier
             .clip(MaterialTheme.shapes.small)
             .background(SaltboardTheme.topics.inner.container)
             .padding(SaltboardSpacing.s)
             // One text with the unit in words; the visible symbol is never read (#285).
-            .clearAndSetSemantics { contentDescription = "${tile.label}, ${tile.spoken}" },
+            .clearAndSetSemantics { contentDescription = spoken },
         verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.numberToLabel),
     ) {
         Text(

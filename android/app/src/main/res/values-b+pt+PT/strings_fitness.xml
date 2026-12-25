@@ -8,9 +8,9 @@
     <string name="fitness_card_title">Condição física</string>
     <string name="fitness_age">Idade de condição física</string>
     <plurals name="fitness_age_a11y">
-        <item quantity="one">Idade de condição física, %1$d ano. %2$s</item>
-        <item quantity="many">Idade de condição física, %1$d de anos. %2$s</item>
-        <item quantity="other">Idade de condição física, %1$d anos. %2$s</item>
+        <item quantity="one">Idade de condição física, %1$d ano</item>
+        <item quantity="many">Idade de condição física, %1$d de anos</item>
+        <item quantity="other">Idade de condição física, %1$d anos</item>
     </plurals>
     <string name="fitness_vo2_band_legend">A faixa sombreada é o seu VO2 máximo habitual (média deste período ± %1$s).</string>
     <string name="fitness_vo2_loading_earlier">A carregar um ano anterior</string>

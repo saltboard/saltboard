@@ -18,6 +18,7 @@ import io.github.saltboard.core.stats.Direction
 import io.github.saltboard.core.stats.Tone
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.spokenSentences
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import java.time.LocalDate
 import kotlin.math.abs
@@ -38,12 +39,8 @@ internal fun fitnessAgeLines(tile: FitnessAgeTile): List<String> = listOfNotNull
 @Composable
 internal fun fitnessAgeSpoken(tile: FitnessAgeTile): String {
     val date = tile.from?.let { fitnessAgeDateLine(it, DateSkeleton.DAY_MONTH_LONG) }
-    return pluralStringResource(
-        R.plurals.fitness_age_a11y,
-        tile.age,
-        tile.age,
-        (fitnessAgeLines(tile) + listOfNotNull(date)).joinToString(". "),
-    )
+    val age = pluralStringResource(R.plurals.fitness_age_a11y, tile.age, tile.age)
+    return spokenSentences(listOf(age) + fitnessAgeLines(tile) + listOfNotNull(date))
 }
 
 /** "Updated 26 Nov": the day an earlier fitness age is from, written by [skeleton]. */

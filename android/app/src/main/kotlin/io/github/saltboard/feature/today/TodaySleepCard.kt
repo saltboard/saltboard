@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
@@ -308,8 +307,7 @@ internal fun NoSleepCard(isToday: Boolean, onOpen: (DetailMetric) -> Unit = {}) 
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 56.dp)
-                .padding(horizontal = SaltboardSpacing.cardPadding, vertical = SaltboardSpacing.xs)
-                .semantics(mergeDescendants = true) {},
+                .padding(horizontal = SaltboardSpacing.cardPadding, vertical = SaltboardSpacing.xs),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
         ) {

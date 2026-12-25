@@ -56,7 +56,9 @@ import io.github.saltboard.core.ui.components.SkeletonLine
 import io.github.saltboard.core.ui.components.lastWeighInText
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.signed
+import io.github.saltboard.core.ui.spokenList
 import io.github.saltboard.core.ui.spokenMeasure
+import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -97,11 +99,16 @@ internal fun weightHeroLines(
         weighIn.bodyWaterPercent?.let {
             stringResource(R.string.composition_body_water_value, Format.decimal(it))
         },
-    ).joinToString(" · ")
+    )
+    val compositionLine = when {
+        composition.isEmpty() -> null
+        spoken -> spokenList(composition)
+        else -> composition.joinToString(" · ")
+    }
     return listOfNotNull(
         lastWeighInText(weighIn.date, today, long = spoken),
         weighIn.change?.let { weighInChangeText(it, today, spoken) },
-        composition.takeIf { it.isNotEmpty() },
+        compositionLine,
     )
 }
 
@@ -120,12 +127,8 @@ private fun weighInChangeText(change: WeighInChange, today: LocalDate, spoken: B
     )
     if (change.change.direction == Direction.Same) return words
     val amount = abs(change.change.delta)
-    val number = if (spoken) {
-        spokenMass(amount)
-    } else {
-        Bidi.inSentence(signed(change.change.delta, massText(amount)))
-    }
-    return "$number · $words"
+    if (spoken) return spokenParts(spokenMass(amount), words)
+    return "${Bidi.inSentence(signed(change.change.delta, massText(amount)))} · $words"
 }
 
 /**
@@ -487,9 +490,9 @@ private fun changeWords(direction: MassDirection, amount: String): String = when
 private fun ChangeRow(label: String, change: MassChange) {
     val delta = abs(change.deltaKg)
     val words = changeWords(change.direction, Bidi.inSentence(massText(delta)))
-    val spoken = changeWords(change.direction, spokenMass(delta))
+    val spoken = spokenParts(label, changeWords(change.direction, spokenMass(delta)))
     Row(
-        Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = "$label, $spoken" },
+        Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = spoken },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
     ) {

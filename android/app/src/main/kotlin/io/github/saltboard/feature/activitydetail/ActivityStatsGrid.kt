@@ -54,6 +54,7 @@ import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.numberWithUnit
 import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.spokenPacePerLength
+import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.spokenValue
 import io.github.saltboard.core.ui.spokenWhole
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -112,8 +113,9 @@ private fun CaloriesTile(calories: CaloriesBreakdown, activeColor: Color) {
     val restingColor = SaltboardTheme.topics.data.caloriesResting
     val quiet = SaltboardTheme.topics.neutral.secondaryContent
     val description = stringResource(
-        R.string.act_calories_description,
-        Format.integer(calories.total),
+        R.string.today_calories_a11y,
+        stringResource(R.string.act_stat_calories),
+        spokenWhole(R.plurals.unit_spoken_kcal, Format.integer(calories.total)),
         Format.integer(active),
         Format.integer(resting),
     )
@@ -261,8 +263,7 @@ internal fun statCaveat(item: StatItem): String? = when (item.info) {
 /** [item] as TalkBack reads it: its label, the value in words and the caveat. */
 @Composable
 internal fun spokenTile(item: StatItem): String =
-    listOfNotNull(stringResource(item.label), spokenStat(item), statCaveat(item))
-        .joinToString(", ")
+    spokenParts(stringResource(item.label), spokenStat(item), statCaveat(item))
 
 /**
  * The value of [item] in words. "spm" is steps or strokes per minute, which only the tile knows.

@@ -37,7 +37,12 @@
     <string name="act_summary_cd">Podsumowanie: %1$s</string>
     <string name="act_summary_in_water_spoken">%1$s w wodzie</string>
     <string name="act_summary_of_which_in_water_spoken">w tym %1$s w wodzie</string>
-    <string name="act_summary_active_kcal_spoken">%1$s aktywnych kilokalorii</string>
+    <plurals name="act_summary_active_kcal_spoken">
+        <item quantity="one">%1$s aktywna kilokaloria</item>
+        <item quantity="few">%1$s aktywne kilokalorie</item>
+        <item quantity="many">%1$s aktywnych kilokalorii</item>
+        <item quantity="other">%1$s aktywnej kilokalorii</item>
+    </plurals>
     <string name="act_filter_groups">Grupy</string>
     <string name="act_filter_types">Typy</string>
     <string name="act_filter_more">Więcej (%1$d)</string>
@@ -63,7 +68,7 @@
     <string name="act_hot_season_note">Bieg w gorącym sezonie. Tempa i tętna nie da się wprost porównać z chłodniejszymi miesiącami.</string>
     <string name="act_gps_approx_note">GPS na wodzie dryfuje, więc dystans jest przybliżony.</string>
     <string name="act_elevation_unreliable_note">Zegarek zapisał nieprawidłową wysokość, więc suma podejść jest niewiarygodna.</string>
-    <string name="act_hr_chart_description">Tętno podczas aktywności: średnio %1$s, najwyżej %2$s uderzeń na minutę</string>
+    <string name="act_hr_chart_description">Tętno podczas aktywności: średnio %1$s, najwyżej %2$s</string>
     <string name="act_speed_chart_description">Prędkość podczas aktywności: najwyżej %1$s</string>
     <string name="act_chart_waves_legend">Zacienione obszary to fale</string>
     <string name="act_chart_runs_legend">Zacienione obszary to zjazdy</string>
@@ -99,7 +104,6 @@
     <string name="act_stat_calories">Kalorie</string>
     <string name="act_calories_active">aktywne</string>
     <string name="act_calories_resting">spoczynkowe</string>
-    <string name="act_calories_description">Kalorie, łącznie %1$s kilokalorii: %2$s aktywnych, %3$s spoczynkowych</string>
     <string name="act_stat_steps">Kroki</string>
     <string name="act_stat_intensity_minutes">Intensywność</string>
     <string name="act_stat_swolf">SWOLF</string>

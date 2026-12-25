@@ -2,9 +2,7 @@
 <!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Polish (pl). Translated with AI (rules: docs/ux-i18n.md).
-     Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/.
-     Lap, run and wave nouns differ in gender in Polish ("to okrążenie", "ten zjazd", "ta fala"):
-     strings that combine them with such a word use a colon instead ("Statystyki tylko dla: okrążenie"). -->
+     Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
 <resources>
     <!-- Settings → Appearance -->
     <string name="settings_surf_art">Ilustracje</string>
@@ -85,20 +83,12 @@
     <string name="act_lap_climb_spoken">podejście %1$s, zejście %2$s</string>
     <string name="act_lap_show_whole">Pokaż całą aktywność</string>
     <string name="act_laps_chart_description">%1$s w porównaniu ze średnią %2$s.</string>
-    <string name="act_laps_chart_fastest">Najszybciej: %1$s %2$d, %3$s, %4$s.</string>
-    <string name="act_laps_chart_slowest">Najwolniej: %1$s %2$d, %3$s.</string>
+    <string name="act_laps_chart_fastest">Najszybciej: %1$s, %2$s, %3$s.</string>
+    <string name="act_laps_chart_slowest">Najwolniej: %1$s, %2$s.</string>
     <string name="act_stat_lap_calories">Kalorie · suma okrążeń</string>
-    <!-- Scope bar nouns -->
-    <string name="act_noun_wave">fala</string>
-    <string name="act_noun_run">zjazd</string>
-    <string name="act_noun_lap">okrążenie</string>
-    <string name="act_noun_split">odcinek</string>
-    <string name="act_noun_interval">interwał</string>
-    <string name="act_noun_wave_title">Fala</string>
-    <string name="act_noun_run_title">Zjazd</string>
-    <string name="act_noun_lap_title">Okrążenie</string>
-    <string name="act_noun_split_title">Odcinek</string>
-    <string name="act_noun_interval_title">Interwał</string>
+    <string name="act_lap_number">Okrążenie %1$d</string>
+    <string name="act_split_number">Odcinek %1$d</string>
+    <string name="act_interval_number">Interwał %1$d</string>
     <string name="act_lap_no_gps">Brak GPS dla tego okrążenia</string>
     <string name="act_split_no_gps">Brak GPS dla tego odcinka</string>
     <string name="act_interval_no_gps">Brak GPS dla tego interwału</string>
@@ -155,11 +145,8 @@
         <item quantity="other">%1$d interwału</item>
     </plurals>
     <!-- "Okrążenie 8 z 9" -->
-    <string name="act_scope_entry_of">%1$s %2$d z %3$d</string>
-    <string name="act_scope_entry">%1$s %2$d</string>
-    <string name="act_scope_entry_starred">%1$s %2$d, %3$s</string>
-    <!-- "Okrążenie 3 z 9. Statystyki tylko dla: okrążenie." -->
-    <string name="act_scope_announce_entry">%1$s %2$d z %3$d%4$s. Statystyki tylko dla: %5$s.%6$s</string>
+    <string name="act_scope_entry_of">%1$s z %2$d</string>
+    <string name="act_scope_stats_entry">Statystyki tylko dla wybranego fragmentu</string>
     <string name="act_scope_announce_whole">%1$s, %2$s. Statystyki dla całości.</string>
     <!-- Activity file (FIT) notice -->
     <string name="act_fit_title_waves">Nie wczytano fal</string>

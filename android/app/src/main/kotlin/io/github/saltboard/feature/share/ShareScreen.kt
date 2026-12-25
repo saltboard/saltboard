@@ -67,6 +67,7 @@ import io.github.saltboard.core.ui.map.LocalMapEngine
 import io.github.saltboard.core.ui.map.MapEngine
 import io.github.saltboard.core.ui.session.SessionMetricKind
 import io.github.saltboard.core.ui.session.metricUnit
+import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.di.saltboardViewModel
 import java.time.format.DateTimeFormatter
@@ -415,7 +416,7 @@ internal fun shareSummary(content: ShareContent, showName: Boolean): String {
     val hero = content.hero?.let { "${it.number} ${metricUnit(it)}".trim() }
     val duration = content.metrics.firstOrNull { it.kind == SessionMetricKind.Duration }?.number
         ?.takeIf { content.hero?.kind != SessionMetricKind.Duration }
-    return listOfNotNull(shareTitle(content, showName), hero, duration, date).joinToString(", ")
+    return spokenParts(shareTitle(content, showName), hero, duration, date)
 }
 
 /** An aspect ratio, `9:16`, in the locale's digits (`٩:١٦`). */

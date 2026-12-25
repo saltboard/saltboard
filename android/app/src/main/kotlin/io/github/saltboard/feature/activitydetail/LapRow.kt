@@ -43,6 +43,7 @@ import io.github.saltboard.core.ui.spokenActivityDuration
 import io.github.saltboard.core.ui.spokenBpm
 import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.spokenPacePerLength
+import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.spokenWatts
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
@@ -210,7 +211,7 @@ internal fun stepRoleName(role: SegmentRole): String = stringResource(
 )
 
 /**
- * "Lap 8, fastest, 1 kilometer, 7:41 per kilometer, 29 seconds faster than average, heart rate
+ * "Lap 8, Fastest, 1 kilometer, 7:41 per kilometer, 29 seconds faster than average, heart rate
  * 147 beats per minute" (docs/ux-activity-extras.md 2.5): every unit in words, a lap's time as a duration,
  * and the value only its table shows ([columnFact]).
  */
@@ -228,9 +229,9 @@ private fun rowDescription(model: LapsModel, seg: LapSegment): String {
             LapAxis.Speed -> spokenMeasure(Measure(axisText(axis, v), model.units.speedUnit))
         }
     }
-    return listOfNotNull(
+    return spokenParts(
         rowName(model, seg),
-        if (seg.isFastest) stringResource(R.string.act_laps_fastest).lowercase() else null,
+        if (seg.isFastest) stringResource(R.string.act_laps_fastest) else null,
         seg.distanceMeters?.let { model.spokenDistance(it) },
         seg.seconds?.takeIf { model.columns != LapColumns.UniformPace }
             ?.let { spokenActivityDuration(it, withSeconds = true) },
@@ -238,19 +239,17 @@ private fun rowDescription(model: LapsModel, seg: LapSegment): String {
         if (seg.vsAverage != null) vsSpoken(axis, seg.vsAverage, model.units) else null,
         seg.avgHr?.let { stringResource(R.string.act_lap_hr_spoken, spokenBpm(it)) },
         columnFact(model, seg),
-    ).joinToString(", ")
+    )
 }
 
 /** "Lap 8"; in a workout "Interval 1, Run" for a numbered step, or only its name ("Warm-up"). */
 @Composable
 private fun rowName(model: LapsModel, seg: LapSegment): String {
-    val noun = lapNounTitle(model)
     if (model.columns != LapColumns.Workout) {
-        return stringResource(R.string.act_scope_entry, noun, seg.number ?: (seg.index + 1))
+        return lapName(model, seg.number ?: (seg.index + 1))
     }
     val step = seg.stepName ?: stepRoleName(seg.role)
-    val numbered = seg.stepOrdinal?.let { stringResource(R.string.act_scope_entry, noun, it) }
-    return listOfNotNull(numbered, step).joinToString(", ")
+    return spokenParts(seg.stepOrdinal?.let { lapName(model, it) }, step)
 }
 
 /**
@@ -306,11 +305,11 @@ internal fun RestDivider(seg: LapSegment) {
 @Composable
 internal fun LengthRowItem(length: LengthRow, head: List<Cell>, large: Boolean) {
     val swolfLabel = stringResource(R.string.act_col_swolf)
-    val spoken = listOfNotNull(
+    val spoken = spokenParts(
         stringResource(R.string.act_lap_length, length.number),
         length.seconds?.let { spokenActivityDuration(it, withSeconds = true) },
         length.swolf?.let { "$swolfLabel ${Format.integer(it)}" },
-    ).joinToString(", ")
+    )
     TableRow(
         Modifier.heightIn(min = 32.dp).padding(
             start = 52.dp,
@@ -344,13 +343,6 @@ internal fun LengthRowItem(length: LengthRow, head: List<Cell>, large: Boolean) 
             modifier = Modifier.weight(swolfWeight),
         )
     }
-}
-
-@Composable
-private fun lapNounTitle(model: LapsModel): String = when (model.kind) {
-    LapCardKind.Laps -> stringResource(R.string.act_noun_lap_title)
-    LapCardKind.Splits -> stringResource(R.string.act_noun_split_title)
-    LapCardKind.Intervals -> stringResource(R.string.act_noun_interval_title)
 }
 
 /** The value cells of [seg] after the leading cell, matching [headers]. */

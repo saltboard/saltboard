@@ -13,8 +13,8 @@
     <string name="composition_empty_hint">تأتي دهون الجسم والعضلات وماء الجسم من ميزان Garmin Index. الإدخالات اليدوية تحتوي على الوزن فقط.</string>
     <string name="composition_change_title">تغيّر تركيب الجسم</string>
     <string name="composition_fat_mass">كتلة الدهون</string>
-    <string name="change_lower">أقل بمقدار %1$s</string>
-    <string name="change_higher">أعلى بمقدار %1$s</string>
+    <string name="change_lower">أقل، الفارق: %1$s</string>
+    <string name="change_higher">أعلى، الفارق: %1$s</string>
     <string name="composition_change_same">تقريبًا كما هو</string>
     <string name="composition_change_needs">يحتاج إلى %1$s قياسات مع دهون الجسم، بفارق %2$s أسابيع على الأقل.</string>
     <string name="composition_change_caption">&#x200F;%1$s · متوسطات أول وآخر %2$s قياسات مع دهون الجسم</string>

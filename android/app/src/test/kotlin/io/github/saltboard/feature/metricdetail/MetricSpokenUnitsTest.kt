@@ -7,8 +7,10 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import io.github.saltboard.core.metric.CoachNight
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
+import io.github.saltboard.core.metric.SleepCoach
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.testing.FakeAppLanguage
@@ -96,6 +98,48 @@ class MetricSpokenUnitsTest {
         "pt-PT",
         Spoken(DetailMetric.Distance, 1.5, "1,5 quilómetros"),
         Spoken(DetailMetric.Distance, 6.4, "6,4 quilómetros"),
+    )
+
+    /** Without a sign, and the difference in the form it has after a number alone. */
+    @Test
+    @Config(qualifiers = "pl-rPL-h4000dp")
+    fun polishSaysWhetherTheSleepNeedIsMoreOrLess() = assertCoachReads(
+        "pl-PL",
+        -61 to "mniej niż zwykła potrzeba (8 godzin), różnica: 1 godzina 1 minuta",
+        22 to "więcej niż zwykła potrzeba (8 godzin), różnica: 22 minuty",
+    )
+
+    @Test
+    @Config(qualifiers = "ru-rRU-h4000dp")
+    fun russianSaysWhetherTheSleepNeedIsMoreOrLess() = assertCoachReads(
+        "ru-RU",
+        -61 to "меньше вашего базового уровня (8 часов), разница: 1 час 1 минута",
+        22 to "больше вашего базового уровня (8 часов), разница: 22 минуты",
+    )
+
+    /** Shows the sleep coach for each difference in minutes and checks what it reads. */
+    private fun assertCoachReads(tag: String, vararg texts: Pair<Int, String>) {
+        AppLocale.load(FakeAppLanguage(system = listOf(tag)))
+        compose.setContent {
+            SaltboardTheme(darkTheme = false, dynamicColor = false) {
+                Column {
+                    texts.forEach { (delta, _) -> SleepCoachCard(coach(480 + delta), today) }
+                }
+            }
+        }
+        texts.forEach { (_, text) ->
+            compose.onNode(hasContentDescription(text, substring = true), useUnmergedTree = true)
+                .assertExists()
+        }
+    }
+
+    private fun coach(needMinutes: Int) = SleepCoach(
+        night = CoachNight.Tonight,
+        needMinutes = needMinutes,
+        baselineMinutes = 480,
+        bedtime = null,
+        reasons = emptyList(),
+        timing = null,
     )
 
     /** A [value] of [metric] and how its hero reads it. */

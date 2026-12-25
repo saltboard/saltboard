@@ -186,8 +186,7 @@ class ActivityDetailMapRenderTest {
     private fun announcement(lap: Int): String {
         val entry = compose.activity.getString(
             R.string.act_scope_entry_of,
-            compose.activity.getString(R.string.act_noun_lap_title),
-            lap,
+            compose.activity.getString(R.string.act_lap_number, lap),
             4,
         )
         return compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))

@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.theme.tabularNumbers
 
 /** The two lines of the top bar; [order] says which way they slide when the period changes. */
@@ -110,7 +111,7 @@ internal fun BarTitleBlock(
     titleEnd: Dp = 0.dp,
     titleMinHeight: Dp = 0.dp,
 ) {
-    val spoken = listOfNotNull(text.title, text.subtitle).joinToString(", ")
+    val spoken = spokenParts(text.title, text.subtitle)
     val opensPicker = if (period == null) {
         Modifier
     } else {

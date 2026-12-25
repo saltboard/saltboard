@@ -113,6 +113,8 @@
     <string name="sleep_coach_night_to">Noc na %1$s</string>
     <string name="sleep_coach_need_label">Potrzeba snu wg Garmina</string>
     <string name="sleep_coach_vs_baseline">%1$s względem zwykłej potrzeby %2$s</string>
+    <string name="sleep_coach_above_baseline_spoken">więcej niż zwykła potrzeba (%2$s), różnica: %1$s</string>
+    <string name="sleep_coach_below_baseline_spoken">mniej niż zwykła potrzeba (%2$s), różnica: %1$s</string>
     <string name="sleep_coach_same_as_baseline">Tak jak zwykła potrzeba %1$s</string>
     <string name="sleep_coach_bedtime">Garmin proponuje pójść spać %1$s</string>
     <string name="sleep_coach_timing_aligned">Pora ostatniego snu: zgodna z oknem Garmina</string>

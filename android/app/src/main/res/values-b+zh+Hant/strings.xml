@@ -9,11 +9,11 @@
     <string name="nav_trends">趨勢</string>
     <string name="nav_activities">活動</string>
     <string name="nav_me">我</string>
-    <string name="activities_title">活動</string>
     <string name="action_back">返回</string>
     <string name="action_cancel">取消</string>
     <string name="action_retry">重試</string>
     <string name="card_failed">無法載入%1$s</string>
+    <string name="label_value">%1$s：%2$s</string>
     <string name="error_offline">離線 · 顯示已儲存的資料</string>
     <string name="error_offline_no_data">你處於離線狀態。請連接網際網路後重試。</string>
     <string name="error_rate_limited">Garmin 正忙。請一分鐘後重試。</string>
@@ -48,7 +48,7 @@
     <string name="unit_min">分鐘</string>
     <string name="unit_h">小時</string>
     <string name="unit_m">分</string>
-    <string name="unit_vo2max">毫升/千克/分鐘</string>
+    <string name="unit_vo2max">毫升/公斤/分鐘</string>
     <string name="hrv_balanced">平衡</string>
     <string name="hrv_unbalanced">不平衡</string>
     <string name="hrv_low">低</string>

@@ -28,7 +28,6 @@
     <string name="me_months_title">Vous parmi vos propres mois</string>
     <string name="me_months_floors">Étages</string>
     <string name="me_months_dots">Un point par mois, plein quand c’était moins</string>
-    <string name="me_months_label">%1$s : %2$s</string>
     <string name="me_months_unit_steps">pas par jour</string>
     <string name="me_months_unit_floors">étages par jour</string>
     <string name="me_months_unit_distance">%1$s par mois</string>

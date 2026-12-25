@@ -24,6 +24,7 @@ import io.github.saltboard.core.ui.session.label
 import io.github.saltboard.core.ui.session.labelWith
 import io.github.saltboard.core.ui.session.metricUnit
 import io.github.saltboard.core.ui.session.spokenMetric
+import io.github.saltboard.core.ui.spokenParts
 
 /**
  * The numbers of the strong card and those of the card at the end: together every number of the
@@ -148,7 +149,7 @@ private fun metricValue(
         label = label.takeUnless { count },
         number = metric.number,
         unit = metricUnit(metric),
-        spoken = listOfNotNull(if (count) spoken else "$label $spoken", caveat).joinToString(", "),
+        spoken = spokenParts(if (count) spoken else "$label $spoken", caveat),
         onInfo = onInfo,
     )
 }
@@ -172,7 +173,7 @@ private fun heroScope(ui: ActivityDetailUi, scopes: ScopeSet?, selected: RunScop
     if (scopes == null) return HeroScope(sport, detail = null, spoken = sport)
     val text = scopeText(scopes, selected)
     return if (selected == null) {
-        HeroScope(sport, text.title, spoken = "$sport, ${text.spoken}")
+        HeroScope(sport, text.title, spoken = spokenParts(sport, text.spoken))
     } else {
         HeroScope(text.title, text.detail.orEmpty(), text.spoken)
     }

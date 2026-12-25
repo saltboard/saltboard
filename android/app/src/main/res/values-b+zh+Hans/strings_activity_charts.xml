@@ -10,8 +10,6 @@
     <string name="act_chart_cadence">步频</string>
     <string name="unit_spm">步/分</string>
     <string name="unit_rpm">转/分</string>
-    <string name="unit_rpm_spoken">转每分钟</string>
-    <string name="unit_bpm_spoken">次每分钟</string>
     <string name="act_chart_summary">平均 %1$s · 最低 %2$s · 最高 %3$s</string>
     <string name="act_chart_summary_pace">平均 %1$s · 最快 %2$s · 最慢 %3$s</string>
     <string name="act_chart_description">%1$s（%2$s）。平均 %3$s，最低 %4$s，最高 %5$s。</string>
@@ -38,7 +36,7 @@
     <string name="act_zone_percent">%1$d%%</string>
     <string name="act_zone_row_spoken">区间 %1$d，%2$s，%3$s，%4$d%%</string>
     <string name="act_zone_range_spoken">每分钟 %1$d 到 %2$d 次</string>
-    <string name="act_zone_range_open_spoken">每分钟 %1$d 次及以上</string>
+    <string name="act_zone_range_open_spoken">%1$s及以上</string>
     <string name="act_zones_chart_description">各心率区间的分钟数。在区间 %1$d 的时间最多，为 %2$s。</string>
     <string name="act_zone_tooltip">区间 %1$d · %2$s · %3$d%%</string>
 </resources>

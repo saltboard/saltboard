@@ -8,19 +8,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.ButtonGroupDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -34,7 +28,6 @@ import io.github.saltboard.R
 import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.components.saltboardConnectedButtonShapes
 import io.github.saltboard.core.ui.haptics.choosing
-import io.github.saltboard.core.ui.haptics.switching
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 
 /** M3E connected single-select group (design.md §12). */
@@ -75,33 +68,6 @@ internal fun SectionLabel(text: String) {
         text,
         style = MaterialTheme.typography.titleSmall,
         modifier = Modifier.padding(top = SaltboardSpacing.xs),
-    )
-}
-
-/** A whole-row switch: TalkBack reads title, subtitle and state as one toggle. */
-@Composable
-internal fun SwitchRow(
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    onChange: (Boolean) -> Unit,
-    icon: ImageVector? = null,
-) {
-    ListItem(
-        headlineContent = { Text(title) },
-        supportingContent = { Text(subtitle) },
-        leadingContent = icon?.let { { Icon(it, contentDescription = null) } },
-        trailingContent = { Switch(checked = checked, onCheckedChange = null) },
-        colors = androidx.compose.material3.ListItemDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.surface,
-        ),
-        modifier = Modifier
-            .clip(MaterialTheme.shapes.large)
-            .toggleable(
-                value = checked,
-                role = Role.Switch,
-                onValueChange = switching(onChange),
-            ),
     )
 }
 

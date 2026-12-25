@@ -98,6 +98,8 @@
     <string name="sleep_coach_night_to">%1$s までの夜</string>
     <string name="sleep_coach_need_label">Garmin の必要睡眠時間</string>
     <string name="sleep_coach_vs_baseline">%1$s（ベースライン %2$s）</string>
+    <string name="sleep_coach_above_baseline_spoken">ベースラインの %2$s より %1$s 長い</string>
+    <string name="sleep_coach_below_baseline_spoken">ベースラインの %2$s より %1$s 短い</string>
     <string name="sleep_coach_same_as_baseline">ベースライン %1$s と同じ</string>
     <string name="sleep_coach_bedtime">Garmin のおすすめ就寝時刻 %1$s</string>
     <string name="sleep_coach_timing_aligned">前回の睡眠のタイミング：Garmin の時間帯に合っています</string>

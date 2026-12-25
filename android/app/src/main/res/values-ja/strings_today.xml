@@ -89,8 +89,7 @@
     <string name="today_calories">カロリー</string>
     <string name="today_calories_active">アクティブ</string>
     <string name="today_calories_resting">安静時</string>
-    <string name="today_calories_a11y">%1$s、%2$s キロカロリー：アクティブ %3$s、安静時 %4$s</string>
-    <string name="today_calories_a11y_total">%1$s、%2$s キロカロリー</string>
+    <string name="today_calories_a11y">%1$s、%2$s：アクティブ %3$s、安静時 %4$s</string>
     <string name="today_sleep_title">睡眠</string>
     <string name="today_sleep_no_score">このデバイスではスコアが記録されていません</string>
     <string name="today_sleep_excellent">非常に良い</string>
@@ -129,7 +128,7 @@
     <string name="today_hr_title">心拍数</string>
     <string name="today_hr_min">最低</string>
     <string name="today_hr_max">最高</string>
-    <string name="today_hr_a11y">一日の心拍数：最低 %1$s、最高 %2$s 拍/分</string>
+    <string name="today_hr_a11y">一日の心拍数：最低 %1$s、最高 %2$s</string>
     <string name="today_latest_activity">最新のアクティビティ</string>
     <string name="today_weight_title">体重</string>
     <string name="today_weight_body_fat">体脂肪率 %1$s%%</string>

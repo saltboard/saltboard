@@ -28,6 +28,7 @@ import io.github.saltboard.core.ui.chart.chartAxisNumber
 import io.github.saltboard.core.ui.chart.roundTicks
 import io.github.saltboard.core.ui.components.ConnectedChoiceRow
 import io.github.saltboard.core.ui.formatValue
+import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.unitOf
 import java.time.format.TextStyle
@@ -78,7 +79,11 @@ private fun DetailRange.longLabel(): String = when (this) {
 
     DetailRange.Y1 -> stringResource(longRes())
 
-    DetailRange.All -> stringResource(longRes(), Format.integer(HISTORY_YEARS))
+    // Starts with the visible label, which Voice Access listens for.
+    DetailRange.All -> spokenParts(
+        shortLabel(),
+        stringResource(longRes(), Format.integer(HISTORY_YEARS)),
+    )
 }
 
 /** The years of the 1Y range. */

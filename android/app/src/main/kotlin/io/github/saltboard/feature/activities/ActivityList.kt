@@ -285,7 +285,7 @@ private fun LoadingMore() {
 /** The list while its first page loads: the header of a month and rows in the size they will have. */
 @Composable
 internal fun ActivityListSkeleton() {
-    val label = loadingText(stringResource(R.string.activities_title))
+    val label = loadingText(stringResource(R.string.nav_activities))
     Column(
         Modifier
             .fillMaxWidth()

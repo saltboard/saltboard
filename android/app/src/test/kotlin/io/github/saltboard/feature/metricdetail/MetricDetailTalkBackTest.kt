@@ -74,7 +74,7 @@ class MetricDetailTalkBackTest {
         val spoken = hero.talkBackText()
         hero.assertReadsOnly(spoken)
         // The line under the value is part of what is read, not only of what is drawn.
-        assertTrue(spoken, "+8 · higher than your usual (50)" in spoken)
+        assertTrue(spoken, "8, higher than your usual (50)" in spoken)
         assertPolite(hero)
     }
 
@@ -165,7 +165,7 @@ class MetricDetailTalkBackTest {
         val spoken = figures.talkBackText()
         figures.assertReadsOnly(spoken)
         assertTrue(spoken, "Garmin sleep need 7 hours 40 minutes" in spoken)
-        assertTrue(spoken, "\u221220 minutes vs your baseline 8 hours" in spoken)
+        assertTrue(spoken, "20 minutes less than your baseline of 8 hours" in spoken)
     }
 
     @Test

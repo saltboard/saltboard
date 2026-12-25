@@ -148,6 +148,10 @@
         <item quantity="one">%1$s step per minute</item>
         <item quantity="other">%1$s steps per minute</item>
     </plurals>
+    <plurals name="unit_spoken_rpm">
+        <item quantity="one">%1$s revolution per minute</item>
+        <item quantity="other">%1$s revolutions per minute</item>
+    </plurals>
     <!-- TalkBack, a swim's stroke rate (%1$s, in the locale's digits) -->
     <plurals name="unit_spoken_strokes_per_minute">
         <item quantity="one">%1$s stroke per minute</item>
@@ -165,6 +169,8 @@
         <item quantity="one">%d second</item>
         <item quantity="other">%d seconds</item>
     </plurals>
+    <!-- TalkBack, a time of hours, minutes and seconds, two parts at a time: "6 hours 40 minutes" -->
+    <string name="unit_spoken_duration_join">%1$s %2$s</string>
     <!-- TalkBack, a time of exactly 0 minutes in a list ("Zone 1, 100 to 120 beats per minute, no
          time, 0 percent"): a neutral "0 minutes" in words, not "I have no time" and not emphatic. -->
     <string name="unit_spoken_no_time">no time</string>

@@ -29,7 +29,9 @@
     <string name="act_summary_cd">概要：%1$s</string>
     <string name="act_summary_in_water_spoken">水中 %1$s</string>
     <string name="act_summary_of_which_in_water_spoken">うち水中 %1$s</string>
-    <string name="act_summary_active_kcal_spoken">アクティブ %1$s キロカロリー</string>
+    <plurals name="act_summary_active_kcal_spoken">
+        <item quantity="other">アクティブ %1$s キロカロリー</item>
+    </plurals>
     <string name="act_filter_groups">グループ</string>
     <string name="act_filter_types">種類</string>
     <string name="act_filter_more">その他（%1$d）</string>
@@ -54,7 +56,7 @@
     <string name="act_hot_season_note">暑い季節のランニングです。ペースと心拍数は涼しい月と直接比較できません。</string>
     <string name="act_gps_approx_note">水上では GPS がずれるため、距離はおおよその値です。</string>
     <string name="act_elevation_unreliable_note">ウォッチが無効な高度を記録したため、獲得標高は信頼できません。</string>
-    <string name="act_hr_chart_description">アクティビティ中の心拍数：平均 %1$s、最高 %2$s 拍/分</string>
+    <string name="act_hr_chart_description">アクティビティ中の心拍数：平均 %1$s、最高 %2$s</string>
     <string name="act_speed_chart_description">アクティビティ中の速度：最高 %1$s</string>
     <string name="act_chart_waves_legend">網かけ部分は波</string>
     <string name="act_chart_runs_legend">網かけ部分は滑走</string>
@@ -83,7 +85,6 @@
     <string name="act_stat_calories">カロリー</string>
     <string name="act_calories_active">アクティブ</string>
     <string name="act_calories_resting">安静時</string>
-    <string name="act_calories_description">カロリー、合計 %1$s キロカロリー：アクティブ %2$s、安静時 %3$s</string>
     <string name="act_stat_steps">歩数</string>
     <string name="act_stat_intensity_minutes">運動強度</string>
     <string name="act_stat_swolf">SWOLF</string>

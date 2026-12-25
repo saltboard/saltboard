@@ -129,6 +129,10 @@
     <string name="sleep_coach_night_to">Night to %1$s</string>
     <string name="sleep_coach_need_label">Garmin sleep need</string>
     <string name="sleep_coach_vs_baseline">%1$s vs your baseline %2$s</string>
+    <!-- The same for TalkBack, without a sign: %1$s = "20 minutes", %2$s = "7 hours 30 minutes", in the form used
+         after a number alone. Languages that need another case there put it after a colon or in brackets. -->
+    <string name="sleep_coach_above_baseline_spoken">%1$s more than your baseline of %2$s</string>
+    <string name="sleep_coach_below_baseline_spoken">%1$s less than your baseline of %2$s</string>
     <string name="sleep_coach_same_as_baseline">Same as your baseline %1$s</string>
     <string name="sleep_coach_bedtime">Garmin suggests bed %1$s</string>
     <string name="sleep_coach_timing_aligned">Last sleep timing: aligned with Garmin\'s window</string>

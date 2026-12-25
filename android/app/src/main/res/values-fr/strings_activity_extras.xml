@@ -77,20 +77,13 @@
     <string name="act_lap_climb_spoken">dénivelé positif %1$s, négatif %2$s</string>
     <string name="act_lap_show_whole">Afficher toute l’activité</string>
     <string name="act_laps_chart_description">%1$s comparée à la moyenne de %2$s.</string>
-    <string name="act_laps_chart_fastest">Le plus rapide : %1$s %2$d, %3$s, %4$s.</string>
-    <string name="act_laps_chart_slowest">Le plus lent : %1$s %2$d, %3$s.</string>
+    <string name="act_laps_chart_fastest">Le plus rapide : %1$s, %2$s, %3$s.</string>
+    <string name="act_laps_chart_slowest">Le plus lent : %1$s, %2$s.</string>
     <string name="act_stat_lap_calories">Calories · total du circuit</string>
 
-    <string name="act_noun_wave">vague</string>
-    <string name="act_noun_run">descente</string>
-    <string name="act_noun_lap">circuit</string>
-    <string name="act_noun_split">split</string>
-    <string name="act_noun_interval">intervalle</string>
-    <string name="act_noun_wave_title">Vague</string>
-    <string name="act_noun_run_title">Descente</string>
-    <string name="act_noun_lap_title">Circuit</string>
-    <string name="act_noun_split_title">Split</string>
-    <string name="act_noun_interval_title">Intervalle</string>
+    <string name="act_lap_number">Circuit %1$d</string>
+    <string name="act_split_number">Split %1$d</string>
+    <string name="act_interval_number">Intervalle %1$d</string>
     <string name="act_lap_no_gps">Pas de GPS pour ce circuit</string>
     <string name="act_split_no_gps">Pas de GPS pour ce split</string>
     <string name="act_interval_no_gps">Pas de GPS pour cet intervalle</string>
@@ -141,10 +134,8 @@
         <item quantity="many">%1$d d’intervalles</item>
         <item quantity="other">%1$d intervalles</item>
     </plurals>
-    <string name="act_scope_entry_of">%1$s %2$d sur %3$d</string>
-    <string name="act_scope_entry">%1$s %2$d</string>
-    <string name="act_scope_entry_starred">%1$s %2$d, %3$s</string>
-    <string name="act_scope_announce_entry">%1$s %2$d sur %3$d%4$s. Les données ne concernent que cette sélection (%5$s).%6$s</string>
+    <string name="act_scope_entry_of">%1$s sur %2$d</string>
+    <string name="act_scope_stats_entry">Les données ne concernent que cette sélection</string>
     <string name="act_scope_announce_whole">%1$s, %2$s. Les données concernent l’ensemble.</string>
 
     <string name="act_fit_title_waves">Vagues non chargées</string>

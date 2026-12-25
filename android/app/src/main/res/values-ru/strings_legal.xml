@@ -8,12 +8,12 @@
     <string name="source_garmin_device">Данные Garmin %1$s</string>
     <string name="source_garmin_connect">Данные через Garmin Connect</string>
 
-    <string name="login_unofficial">Неофициальный компаньон приложения Garmin Connect, которое по-прежнему синхронизирует ваши часы. Не связан с Garmin и не одобрен ею.</string>
+    <string name="login_unofficial">Неофициальное дополнение к приложению Garmin Connect, которое по-прежнему синхронизирует ваши часы. Не связано с Garmin и не одобрено ею.</string>
     <string name="login_ai_note">Создано с помощью ИИ. ИИ может ошибаться.</string>
 
     <string name="settings_section_legal">Данные и конфиденциальность</string>
     <string name="settings_unofficial_title">Неофициальное приложение</string>
-    <string name="settings_unofficial_text">Saltboard — независимый неофициальный компаньон Garmin Connect. Он не связан с Garmin, не одобрен и не спонсируется ею.</string>
+    <string name="settings_unofficial_text">Saltboard — независимое неофициальное дополнение к Garmin Connect. Оно не связано с Garmin, не одобрено и не спонсируется ею.</string>
     <string name="settings_source_title">Откуда ваши данные</string>
     <string name="settings_source_text">Официальный Personal API Garmin с вашим собственным ключом. Saltboard только показывает ваши данные: для синхронизации часов, управления устройствами, настройками и целями продолжайте пользоваться приложением Garmin Connect.</string>
     <string name="settings_privacy_title">Конфиденциальность</string>

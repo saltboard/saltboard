@@ -9,8 +9,6 @@
     <string name="act_chart_cadence">Cadence</string>
     <string name="unit_spm">ppm</string>
     <string name="unit_rpm">tr/min</string>
-    <string name="unit_rpm_spoken">tours par minute</string>
-    <string name="unit_bpm_spoken">battements par minute</string>
     <string name="act_chart_summary">Moy. %1$s · min %2$s · max %3$s</string>
     <string name="act_chart_summary_pace">Moy. %1$s · la plus rapide %2$s · la plus lente %3$s</string>
     <string name="act_chart_description">%1$s %2$s. Moyenne %3$s, minimum %4$s, maximum %5$s.</string>
@@ -37,7 +35,7 @@
     <string name="act_zone_percent">%1$d %%</string>
     <string name="act_zone_row_spoken">Zone %1$d, %2$s, %3$s, %4$d pour cent</string>
     <string name="act_zone_range_spoken">de %1$d à %2$d battements par minute</string>
-    <string name="act_zone_range_open_spoken">%1$d battements par minute ou plus</string>
+    <string name="act_zone_range_open_spoken">%1$s ou plus</string>
     <string name="act_zones_chart_description">Minutes dans chaque zone de fréquence cardiaque. Le plus de temps en zone %1$d, %2$s.</string>
     <string name="act_zone_tooltip">Zone %1$d · %2$s · %3$d %%</string>
 </resources>

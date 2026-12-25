@@ -3,7 +3,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Japanese (ja). Translated with AI (rules: docs/ux-i18n.md).
      Missing keys fall back to English. Garmin Connect Japan terms (Body Battery, 強度の高い運動時間, 安静時心拍数, VO2 Max);
-     unit symbols stay Latin (km, kg). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
+     unit symbols stay Latin (km, kg). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other".
+     A split of a run or a hike is 区間: runners read スプリット as the time since the start. Rowing's split, a pace per 500 m,
+     is スプリット. -->
 <resources>
     <string name="settings_surf_art">イラスト</string>
     <string name="settings_surf_art_hint">スポーツのシーンと楽しい比較</string>
@@ -20,7 +22,7 @@
     <string name="cmp_pool_info">目安：オリンピックプール一本の長さは %1$s です。</string>
     <string name="act_stat_info_action">詳細を表示</string>
     <string name="act_laps_title">ラップ</string>
-    <string name="act_splits_title">スプリット</string>
+    <string name="act_splits_title">区間</string>
     <string name="act_intervals_title">インターバル</string>
     <string name="act_splits_per_km">km ごと</string>
     <string name="act_intervals_repeat">%1$d × %2$s</string>
@@ -71,29 +73,22 @@
     <string name="act_lap_climb_spoken">上り %1$s、下り %2$s</string>
     <string name="act_lap_show_whole">アクティビティ全体を表示</string>
     <string name="act_laps_chart_description">平均 %2$s と比較した%1$s。</string>
-    <string name="act_laps_chart_fastest">最速の%1$s %2$d、%3$s、%4$s。</string>
-    <string name="act_laps_chart_slowest">最遅の%1$s %2$d、%3$s。</string>
+    <string name="act_laps_chart_fastest">最速：%1$s、%2$s、%3$s。</string>
+    <string name="act_laps_chart_slowest">最遅：%1$s、%2$s。</string>
     <string name="act_stat_lap_calories">カロリー · ラップ合計</string>
-    <string name="act_noun_wave">波</string>
-    <string name="act_noun_run">滑走</string>
-    <string name="act_noun_lap">ラップ</string>
-    <string name="act_noun_split">スプリット</string>
-    <string name="act_noun_interval">インターバル</string>
-    <string name="act_noun_wave_title">波</string>
-    <string name="act_noun_run_title">滑走</string>
-    <string name="act_noun_lap_title">ラップ</string>
-    <string name="act_noun_split_title">スプリット</string>
-    <string name="act_noun_interval_title">インターバル</string>
+    <string name="act_lap_number">ラップ %1$d</string>
+    <string name="act_split_number">区間 %1$d</string>
+    <string name="act_interval_number">インターバル %1$d</string>
     <string name="act_lap_no_gps">このラップには GPS がありません</string>
-    <string name="act_split_no_gps">このスプリットには GPS がありません</string>
+    <string name="act_split_no_gps">この区間には GPS がありません</string>
     <string name="act_interval_no_gps">このインターバルには GPS がありません</string>
     <string name="act_map_of_lap">ラップ %1$d の地図</string>
-    <string name="act_map_of_split">スプリット %1$d の地図</string>
+    <string name="act_map_of_split">区間 %1$d の地図</string>
     <string name="act_map_of_interval">インターバル %1$d の地図</string>
     <string name="act_map_no_route_wave">波 %1$d のルートは地図に表示されていません</string>
     <string name="act_map_no_route_run">滑走 %1$d のルートは地図に表示されていません</string>
     <string name="act_map_no_route_lap">ラップ %1$d のルートは地図に表示されていません</string>
-    <string name="act_map_no_route_split">スプリット %1$d のルートは地図に表示されていません</string>
+    <string name="act_map_no_route_split">区間 %1$d のルートは地図に表示されていません</string>
     <string name="act_map_no_route_interval">インターバル %1$d のルートは地図に表示されていません</string>
     <string name="act_map_of_whole_session">セッション全体の地図</string>
     <string name="act_map_of_whole_run">ランニング全体の地図</string>
@@ -119,15 +114,13 @@
         <item quantity="other">%1$d ラップ</item>
     </plurals>
     <plurals name="act_count_splits">
-        <item quantity="other">%1$d スプリット</item>
+        <item quantity="other">%1$d 区間</item>
     </plurals>
     <plurals name="act_count_intervals">
         <item quantity="other">%1$d インターバル</item>
     </plurals>
-    <string name="act_scope_entry_of">%1$s %2$d / %3$d</string>
-    <string name="act_scope_entry">%1$s %2$d</string>
-    <string name="act_scope_entry_starred">%1$s %2$d、%3$s</string>
-    <string name="act_scope_announce_entry">%1$s %2$d / %3$d%4$s。この%5$sの統計のみを表示しています。%6$s</string>
+    <string name="act_scope_entry_of">%1$s / %2$d</string>
+    <string name="act_scope_stats_entry">選択した部分の統計のみを表示しています</string>
     <string name="act_scope_announce_whole">%1$s、%2$s。全体の統計を表示しています。</string>
     <string name="act_fit_title_waves">波を読み込めませんでした</string>
     <string name="act_fit_title_laps">ラップを読み込めませんでした</string>

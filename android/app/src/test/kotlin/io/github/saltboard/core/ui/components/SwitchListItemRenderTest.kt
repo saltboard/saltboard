@@ -5,12 +5,15 @@ package io.github.saltboard.core.ui.components
 
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.AppLocale
+import io.github.saltboard.core.ui.art.SurferFilledIcon
 import io.github.saltboard.testing.HAS_LAYOUT
 import io.github.saltboard.testing.ShippedLanguageRule
 import io.github.saltboard.testing.WindowSize
@@ -31,8 +34,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Every setting with a switch, in Settings and in the developer options, in every shipped language
- * on phones from 360 dp and at up to 200 % font: titles and hints are whole, inside their row and
+ * Every row with a switch, in Settings, in the developer options and on the Share screen, in every
+ * shipped language on phones from 360 dp and at up to 200 % font: titles and hints are whole, inside their row and
  * broken only between words, also beside the switch. In a window of 320 dp "Entwickleroptionen" is
  * wider than the whole row at 200 %.
  */
@@ -46,22 +49,41 @@ class SwitchListItemRenderTest(private val language: String) {
     val rules: RuleChain = RuleChain.outerRule(ShippedLanguageRule(language)).around(compose)
 
     @Test
-    fun noWordIsBroken() {
-        compose.showInWindows(SIZES) {
-            Column {
-                SETTINGS.forEachIndexed { i, (title, hint) ->
-                    SwitchListItem(title, hint, i % 2 == 0, {}, i, SETTINGS.size)
-                }
-            }
+    fun noWordIsBroken() = assertWhole(SETTINGS.size) {
+        SETTINGS.forEachIndexed { i, (title, hint) ->
+            SwitchListItem(title, hint, i % 2 == 0, {}, i, SETTINGS.size)
         }
-        assertNoProblems(SIZES.flatMap { size -> problems(size).map { "$size: $it" } })
     }
 
-    private fun problems(size: WindowSize): List<String> {
+    /** "Surf mode" has an icon, which leaves its long words less room. */
+    @Test
+    fun noWordOfTheShareScreenIsBroken() = assertWhole(SHARE_ROWS) {
+        val desert = stringResource(R.string.scene_setting_desert)
+        val texts = listOf(
+            R.string.share_show_brand to stringResource(R.string.share_show_brand_hint),
+            R.string.surf_mode to stringResource(R.string.share_surf_mode_hint_on),
+            R.string.surf_mode to stringResource(R.string.share_surf_mode_hint_off, desert),
+            R.string.share_hide_ends to stringResource(R.string.share_hide_ends_hint, "200"),
+            R.string.share_show_name to stringResource(R.string.share_show_name_hint, "Run"),
+            R.string.share_show_place to stringResource(R.string.share_show_place_hint, "Bay"),
+        )
+        texts.forEachIndexed { i, (title, hint) ->
+            val icon = SurferFilledIcon.takeIf { title == R.string.surf_mode }
+            SwitchListItem(stringResource(title), hint, i % 2 == 0, {}, icon)
+        }
+    }
+
+    /** Shows [content], [count] rows, in all [SIZES]: every text is whole and in its row. */
+    private fun assertWhole(count: Int, content: @Composable () -> Unit) {
+        compose.showInWindows(SIZES) { Column { content() } }
+        assertNoProblems(SIZES.flatMap { size -> problems(size, count).map { "$size: $it" } })
+    }
+
+    private fun problems(size: WindowSize, count: Int): List<String> {
         val texts = nodes(HAS_LAYOUT and size.holds())
         val rows = nodes(SWITCH and size.holds())
-        assertEquals("$language $size", SETTINGS.size, rows.size)
-        assertEquals("$language $size", 2 * SETTINGS.size, texts.size)
+        assertEquals("$language $size", count, rows.size)
+        assertEquals("$language $size", 2 * count, texts.size)
         val outside = texts.filterIndexed { i, text -> !text.isInside(rows[i / 2]) }
         return texts.flatMap { it.textProblems(language) } +
             outside.map { "${it.config[SemanticsProperties.Text]} is outside its row" }
@@ -76,19 +98,34 @@ class SwitchListItemRenderTest(private val language: String) {
      * the row is one stop for TalkBack, high enough to tap.
      */
     @Test
-    fun theSwitchLeavesTheSideOnlyForLargeText() {
+    fun theSwitchLeavesTheSideOnlyForLargeText() = assertSwitchLeavesTheSide {
+        SwitchListItem(R.string.surf_mode, R.string.settings_surf_mode_hint, true, {}, 0, 1)
+    }
+
+    @Test
+    fun theSwitchOfTheShareScreenDoesTheSame() = assertSwitchLeavesTheSide {
+        SwitchListItem(
+            stringResource(R.string.surf_mode),
+            stringResource(R.string.share_surf_mode_hint_on),
+            true,
+            {},
+            SurferFilledIcon,
+        )
+    }
+
+    private fun assertSwitchLeavesTheSide(row: @Composable () -> Unit) {
         val sizes = listOf(WindowSize(360, 1f), WindowSize(360, 2f))
-        compose.showInWindows(sizes) {
-            SwitchListItem(R.string.surf_mode, R.string.settings_surf_mode_hint, true, {}, 0, 1)
-        }
+        compose.showInWindows(sizes, row)
         val (beside, below) = sizes.map { size ->
             val row = nodes(SWITCH and size.holds()).single()
             val hint = nodes(HAS_LAYOUT and size.holds()).last()
             val stop = compose.onAllNodes(SWITCH and size.holds()).fetchSemanticsNodes().single()
             assertEquals("read with the switch", 2, stop.config[SemanticsProperties.Text].size)
             assertTrue("$size: ${stop.size}", stop.size.height >= TOUCH_TARGET_DP)
-            // What is left of the row beside the hint, and under it.
-            (row.size.width - hint.size.width) to
+            // What is left of the row after the hint, and under it.
+            val start = hint.positionInRoot.x - row.positionInRoot.x
+            val end = row.size.width - start - hint.size.width
+            (if (language == "ar") start else end) to
                 (row.positionInRoot.y + row.size.height - hint.positionInRoot.y - hint.size.height)
         }
         assertTrue("a switch beside the hint: $beside", beside.first > SWITCH_WIDTH_DP)
@@ -99,6 +136,7 @@ class SwitchListItemRenderTest(private val language: String) {
     companion object {
         private val SWITCH = SemanticsMatcher.keyIsDefined(SemanticsProperties.ToggleableState)
         private val SIZES = WindowSize.PHONES.filter { it.widthDp >= 360 }
+        private const val SHARE_ROWS = 6
         private const val SWITCH_WIDTH_DP = 52
         private const val SWITCH_HEIGHT_DP = 32
         private const val TOUCH_TARGET_DP = 48

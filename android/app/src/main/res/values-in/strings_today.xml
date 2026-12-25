@@ -95,8 +95,7 @@
     <string name="today_calories">Kalori</string>
     <string name="today_calories_active">aktif</string>
     <string name="today_calories_resting">istirahat</string>
-    <string name="today_calories_a11y">%1$s, %2$s kilokalori: %3$s aktif, %4$s istirahat</string>
-    <string name="today_calories_a11y_total">%1$s, %2$s kilokalori</string>
+    <string name="today_calories_a11y">%1$s, %2$s: %3$s aktif, %4$s istirahat</string>
 
     <string name="today_sleep_title">Tidur</string>
     <string name="today_sleep_no_score">Skor tidak direkam oleh perangkat ini</string>
@@ -140,7 +139,7 @@
     <string name="today_hr_title">Denyut jantung</string>
     <string name="today_hr_min">Min.</string>
     <string name="today_hr_max">Maks.</string>
-    <string name="today_hr_a11y">Denyut jantung sepanjang hari: terendah %1$s, tertinggi %2$s denyut per menit</string>
+    <string name="today_hr_a11y">Denyut jantung sepanjang hari: terendah %1$s, tertinggi %2$s</string>
 
     <string name="today_latest_activity">Aktivitas terakhir</string>
     <string name="today_weight_title">Berat badan</string>

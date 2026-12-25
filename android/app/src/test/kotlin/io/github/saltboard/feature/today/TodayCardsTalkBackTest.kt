@@ -20,6 +20,7 @@ import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.testing.FakeAppLanguage
 import io.github.saltboard.testing.assertReadsOnly
 import io.github.saltboard.testing.exposedTexts
+import io.github.saltboard.testing.stopsInside
 import io.github.saltboard.testing.talkBackText
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -311,7 +312,8 @@ class TodayCardsTalkBackTest {
     @Test
     fun theHeartRateIsReadInWords() {
         val hr = HeartRateModel(listOf(0.0, 14.0), listOf(55.0, 82.0), 50, 150, resting = 52)
-        val card = show { HeartRateCard(hr, isToday = true, { opened += it }) }.first()
+        val card = show { HeartRateCard(hr, isToday = true, { opened += it }) }.single()
+        assertEquals("one stop", emptyList<SemanticsNode>(), card.stopsInside())
         val spoken = card.talkBackText()
         listOf(
             "lowest 50, highest 150 beats per minute",
@@ -321,6 +323,15 @@ class TodayCardsTalkBackTest {
         assertTrue("$texts", texts.none { "bpm" in it })
         card.click()
         assertEquals(listOf(DetailMetric.HeartRate), opened)
+    }
+
+    @Test
+    fun aDayWithoutANightIsOneStop() {
+        val card = show { NoSleepCard(isToday = true, { opened += it }) }.single()
+        assertEquals("one stop", emptyList<SemanticsNode>(), card.stopsInside())
+        assertEquals("Sleep, No sleep recorded last night", card.talkBackText())
+        card.click()
+        assertEquals(listOf(DetailMetric.Sleep), opened)
     }
 
     @Test

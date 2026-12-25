@@ -99,8 +99,7 @@
     <string name="today_calories">Kalorie</string>
     <string name="today_calories_active">aktywne</string>
     <string name="today_calories_resting">spoczynkowe</string>
-    <string name="today_calories_a11y">%1$s, %2$s kilokalorii: %3$s aktywnych, %4$s spoczynkowych</string>
-    <string name="today_calories_a11y_total">%1$s, %2$s kilokalorii</string>
+    <string name="today_calories_a11y">%1$s, %2$s: aktywne %3$s, spoczynkowe %4$s</string>
     <!-- Sleep -->
     <string name="today_sleep_title">Sen</string>
     <string name="today_sleep_no_score">To urządzenie nie zapisuje oceny snu</string>
@@ -144,7 +143,7 @@
     <string name="today_hr_title">Tętno</string>
     <string name="today_hr_min">Min.</string>
     <string name="today_hr_max">Maks.</string>
-    <string name="today_hr_a11y">Tętno w ciągu dnia: najniższe %1$s, najwyższe %2$s uderzeń na minutę</string>
+    <string name="today_hr_a11y">Tętno w ciągu dnia: najniższe %1$s, najwyższe %2$s</string>
     <!-- Activities and weight -->
     <string name="today_latest_activity">Ostatnia aktywność</string>
     <string name="today_weight_title">Waga</string>

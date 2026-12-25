@@ -29,6 +29,7 @@ import io.github.saltboard.core.ui.components.ChangeLine
 import io.github.saltboard.core.ui.components.FitnessChange
 import io.github.saltboard.core.ui.components.Vo2StaleInfoButton
 import io.github.saltboard.core.ui.components.fitnessChangeText
+import io.github.saltboard.core.ui.spokenList
 import io.github.saltboard.core.ui.spokenMetricNumber
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.metricNumber
@@ -73,7 +74,7 @@ internal fun FitnessHero(state: MetricDetailUiState) {
             content.changes.flatMap { listOfNotNull(it.spoken, it.detail) } +
             content.lines.map { it.spoken }
     }
-    val description = (listOf(stringResource(metric.titleRes())) + spoken).joinToString(", ")
+    val description = spokenList(listOf(stringResource(metric.titleRes())) + spoken)
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
         Column(
             modifier = Modifier.weight(1f).clearAndSetSemantics {

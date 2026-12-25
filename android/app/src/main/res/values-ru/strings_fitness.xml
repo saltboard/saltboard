@@ -12,10 +12,10 @@
     <string name="fitness_actual_age">Возраст %1$d</string>
     <string name="fitness_achievable">Достижимый %1$d</string>
     <plurals name="fitness_age_a11y">
-        <item quantity="one">Фитнес-возраст: %1$d год. %2$s</item>
-        <item quantity="few">Фитнес-возраст: %1$d года. %2$s</item>
-        <item quantity="many">Фитнес-возраст: %1$d лет. %2$s</item>
-        <item quantity="other">Фитнес-возраст: %1$d года. %2$s</item>
+        <item quantity="one">Фитнес-возраст: %1$d год</item>
+        <item quantity="few">Фитнес-возраст: %1$d года</item>
+        <item quantity="many">Фитнес-возраст: %1$d лет</item>
+        <item quantity="other">Фитнес-возраст: %1$d года</item>
     </plurals>
 
     <string name="fitness_change">%1$s за %2$s</string>

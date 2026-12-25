@@ -11,7 +11,7 @@ Saltboard to darmowa aplikacja open source na Androida, która pokazuje **Twoje 
 - **Twoje dane na pierwszy rzut oka**: **Dziś** pokazuje Twój dzień (kroki, sen, tętno, HRV, Body Battery, stres), **Trendy** tydzień albo miesiąc, **Aktywności** Twoje sporty z mapami, wykresami i okrążeniami, a **Ja** to, jak Ci idzie na przestrzeni miesięcy i lat, na przykład VO2max i tętno spoczynkowe w porównaniu z Twoimi zwykłymi wartościami.
 - **Prywatność od podstaw**: bez konta, bez serwera Saltboard, bez analityki, bez reklam. Twoje dane zostają na Twoim telefonie.
 - **Twój własny klucz**: Saltboard czyta dane bezpośrednio z oficjalnego [Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api) Garmina, używając klucza, który masz tylko Ty.
-- **Towarzysz Garmin Connect**: aplikacja tylko czyta dane i nigdy niczego nie zapisuje na Twoim koncie Garmin.
+- **Uzupełnienie Garmin Connect**: aplikacja tylko czyta dane i nigdy niczego nie zapisuje na Twoim koncie Garmin.
 - **Trzynaście języków**: angielski, arabski, chiński (uproszczony i tradycyjny), francuski, hiszpański, indonezyjski, japoński, niemiecki, polski, portugalski (Brazylia i Portugalia) i rosyjski.
 
 ## Zrzuty ekranu
@@ -70,7 +70,7 @@ Wynikają z warunków Personal API Garmina i jego strony z pytaniami i odpowiedz
 - **Klucz wygasa**: po okresie wybranym przy jego tworzeniu (od 30 dni do roku). Utwórz wtedy nowy i użyj **Ustawienia → Zmień klucz**. Krótszy okres ogranicza szkody, gdyby ktoś przejął kontrolę nad Twoim telefonem.
 - **Dostęp może zostać ograniczony**: Garmin może ograniczyć lub zawiesić dostęp. Dlatego Saltboard zapisuje dane na telefonie i nigdy nie pobiera ponownie zakończonego dnia.
 
-## Towarzysz Garmin Connect, a nie zamiennik
+## Uzupełnienie Garmin Connect, a nie zamiennik
 
 Nadal potrzebujesz aplikacji **Garmin Connect**. To ona synchronizuje zegarek i to w niej zarządzasz urządzeniami, ustawieniami, celami, treningami, planami treningowymi i funkcjami społecznościowymi. Saltboard tylko **czyta** Twoje dane i pokazuje je inaczej; każda aktywność ma przycisk **Otwórz w Garmin Connect**.
 

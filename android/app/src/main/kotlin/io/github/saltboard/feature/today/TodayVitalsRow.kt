@@ -21,6 +21,7 @@ import io.github.saltboard.core.ui.components.StatusLine
 import io.github.saltboard.core.ui.components.TileRowScope
 import io.github.saltboard.core.ui.components.hrvStatusWord
 import io.github.saltboard.core.ui.spokenBpm
+import io.github.saltboard.core.ui.spokenList
 import io.github.saltboard.core.ui.spokenWhole
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.Topic
@@ -144,9 +145,7 @@ private fun TileRowScope.VitalTile(
         label = label,
         value = reading?.number ?: stringResource(R.string.today_value_missing),
         unit = reading?.unit,
-        spoken = read.fold(label) { spoken, next ->
-            stringResource(R.string.today_list_join, spoken, next)
-        },
+        spoken = spokenList(listOf(label) + read),
         onClick = onClick,
         muted = reading == null,
     ) {

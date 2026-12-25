@@ -9,8 +9,6 @@
     <string name="act_chart_cadence">Каденс</string>
     <string name="unit_spm">ш/мин</string>
     <string name="unit_rpm">об/мин</string>
-    <string name="unit_rpm_spoken">оборотов в минуту</string>
-    <string name="unit_bpm_spoken">ударов в минуту</string>
     <string name="act_chart_summary">Сред. %1$s · мин. %2$s · макс. %3$s</string>
     <string name="act_chart_summary_pace">Сред. %1$s · быстрее всего %2$s · медленнее всего %3$s</string>
     <string name="act_chart_description">%1$s %2$s. Среднее %3$s, минимум %4$s, максимум %5$s.</string>
@@ -36,8 +34,8 @@
     <string name="act_zone_range_open">%1$d+ уд/мин</string>
     <string name="act_zone_percent">%1$d %%</string>
     <string name="act_zone_row_spoken">Зона %1$d, %2$s, %3$s, %4$d%%</string>
-    <string name="act_zone_range_spoken">от %1$d до %2$d ударов в минуту</string>
-    <string name="act_zone_range_open_spoken">%1$d ударов в минуту и больше</string>
+    <string name="act_zone_range_spoken">ударов в минуту: от %1$d до %2$d</string>
+    <string name="act_zone_range_open_spoken">%1$s и больше</string>
     <string name="act_zones_chart_description">Минуты в каждой пульсовой зоне. Больше всего времени в зоне %1$d, %2$s.</string>
     <string name="act_zone_tooltip">Зона %1$d · %2$s · %3$d %%</string>
 </resources>

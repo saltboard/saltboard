@@ -25,8 +25,12 @@ fun spokenList(parts: List<String>): String =
 
 /** The [sentences] of a card with a pause after each: one card, several statements. */
 @Composable
-fun spokenSentences(vararg sentences: String?): String =
-    sentences.filterNotNull().reduce { spoken, next -> spoken.withSentence(next) }
+fun spokenSentences(vararg sentences: String?): String = spokenSentences(sentences.filterNotNull())
+
+/** [spokenSentences] of a list with at least one sentence. */
+@Composable
+fun spokenSentences(sentences: List<String>): String =
+    sentences.reduce { spoken, next -> spoken.withSentence(next) }
 
 /** What TalkBack reads for a card that loads: "Sleep, loading". */
 @Composable

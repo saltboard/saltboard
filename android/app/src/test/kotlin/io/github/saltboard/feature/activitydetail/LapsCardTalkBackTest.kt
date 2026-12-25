@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -338,7 +339,10 @@ class LapsCardTalkBackTest {
 
     /** The node of the row whose description starts with [name] ("Lap 1,"). */
     private fun lapNode(name: String) = compose.onAllNodes(
-        hasContentDescription(name, substring = true),
+        SemanticsMatcher("is read from \"$name\"") {
+            it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
+                .any { text -> text.startsWith(name) }
+        },
         useUnmergedTree = true,
     ).onFirst().fetchSemanticsNode()
 

@@ -10,8 +10,6 @@
     <!-- Cadence units: steps per minute on foot, revolutions per minute on a bike -->
     <string name="unit_spm">kr./min</string>
     <string name="unit_rpm">obr./min</string>
-    <string name="unit_rpm_spoken">obrotów na minutę</string>
-    <string name="unit_bpm_spoken">uderzeń na minutę</string>
     <!-- Summary under a chart title -->
     <string name="act_chart_summary">Śr. %1$s · min. %2$s · maks. %3$s</string>
     <string name="act_chart_summary_pace">Śr. %1$s · najszybciej %2$s · najwolniej %3$s</string>
@@ -42,7 +40,7 @@
     <!-- TalkBack: one zone row; 1 = zone, 2 = range, 3 = time, 4 = percent -->
     <string name="act_zone_row_spoken">Strefa %1$d, %2$s, %3$s, %4$d procent</string>
     <string name="act_zone_range_spoken">od %1$d do %2$d uderzeń na minutę</string>
-    <string name="act_zone_range_open_spoken">%1$d uderzeń na minutę i więcej</string>
+    <string name="act_zone_range_open_spoken">%1$s i więcej</string>
     <string name="act_zones_chart_description">Minuty w każdej strefie tętna. Najwięcej czasu w strefie %1$d, %2$s.</string>
     <string name="act_zone_tooltip">Strefa %1$d · %2$s · %3$d%%</string>
 </resources>

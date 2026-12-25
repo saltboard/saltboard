@@ -77,7 +77,7 @@ class ArabicValuesInStringsTest(region: String) {
             Text(R.string.change_lower, mass),
             Text(R.string.me_vo2_estimate, day),
             Text(R.string.fitness_vo2_stale, day),
-            Text(R.string.me_months_label, days, distance),
+            Text(R.string.label_value, days, distance),
             Text(R.string.freshness_as_of, moment),
             Text(R.string.freshness_offline, moment),
             Text(R.string.act_summary_in_water, duration),

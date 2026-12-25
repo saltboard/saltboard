@@ -75,7 +75,7 @@ class ScopeTalkBackTest {
                 ScopeBar(scopes, selected = 2, onSelect = {})
             }
         }
-        val spoken = listOf("Whole hike", "Split 1, fastest", "Split 2", "Split 3")
+        val spoken = listOf("Whole hike", "Split 1, Fastest", "Split 2", "Split 3")
         assertEquals(spoken, chips.map { it.talkBackText() })
         chips.zip(spoken).forEach { (chip, text) -> chip.assertReadsOnly(text) }
         assertEquals(
@@ -126,7 +126,7 @@ class ScopeTalkBackTest {
         ).fetchSemanticsNodes()
         assertEquals(2, rows.size)
         rows[0].assertReadsOnly(
-            "Wave 1, longest, 1.20 kilometers, 2 minutes 32 seconds, " +
+            "Wave 1, Longest, 1.20 kilometers, 2 minutes 32 seconds, " +
                 "avg 28.1 kilometers per hour, max 34.2 kilometers per hour",
         )
         rows[1].assertReadsOnly("Wave 2, 450 meters, 1 minute 1 second")

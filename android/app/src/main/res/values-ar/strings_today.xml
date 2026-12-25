@@ -108,8 +108,7 @@
     <string name="today_calories">السعرات</string>
     <string name="today_calories_active">نشطة</string>
     <string name="today_calories_resting">أثناء الراحة</string>
-    <string name="today_calories_a11y">&#x200F;%1$s، %2$s سعرة حرارية: %3$s نشطة، %4$s أثناء الراحة</string>
-    <string name="today_calories_a11y_total">&#x200F;%1$s، %2$s سعرة حرارية</string>
+    <string name="today_calories_a11y">&#x200F;%1$s، %2$s: %3$s نشطة، %4$s أثناء الراحة</string>
 
     <!-- Sleep -->
     <string name="today_sleep_title">النوم</string>
@@ -158,7 +157,7 @@
     <string name="today_hr_title">نبض القلب</string>
     <string name="today_hr_min">الأدنى</string>
     <string name="today_hr_max">الأعلى</string>
-    <string name="today_hr_a11y">نبض القلب خلال اليوم: الأدنى %1$s، والأعلى %2$s نبضة في الدقيقة</string>
+    <string name="today_hr_a11y">نبض القلب خلال اليوم: الأدنى %1$s، والأعلى %2$s</string>
 
     <!-- Activities and weight -->
     <string name="today_latest_activity">أحدث نشاط</string>

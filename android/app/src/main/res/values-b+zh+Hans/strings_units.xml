@@ -107,6 +107,9 @@
     <plurals name="unit_spoken_steps_per_minute">
         <item quantity="other">%1$s 步每分钟</item>
     </plurals>
+    <plurals name="unit_spoken_rpm">
+        <item quantity="other">每分钟 %1$s 转</item>
+    </plurals>
     <plurals name="unit_spoken_strokes_per_minute">
         <item quantity="other">%1$s 次划水每分钟</item>
     </plurals>
@@ -119,6 +122,7 @@
     <plurals name="unit_spoken_seconds">
         <item quantity="other">%d 秒</item>
     </plurals>
+    <string name="unit_spoken_duration_join">%1$s %2$s</string>
     <string name="unit_spoken_no_time">零分钟</string>
     <string name="unit_spoken_under_a_minute">不到一分钟</string>
     <plurals name="unit_spoken_ms">

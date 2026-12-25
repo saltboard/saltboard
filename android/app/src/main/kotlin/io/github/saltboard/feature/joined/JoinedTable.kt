@@ -30,6 +30,8 @@ import io.github.saltboard.core.ui.session.PartLabel
 import io.github.saltboard.core.ui.session.PartSwatch
 import io.github.saltboard.core.ui.session.partName
 import io.github.saltboard.core.ui.spokenActivityDuration
+import io.github.saltboard.core.ui.spokenList
+import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
@@ -159,7 +161,7 @@ private fun Number(
 /** "Max speed, km/h"; the label alone for a count or a time. */
 @Composable
 private fun rowLabel(row: JoinedRow): String =
-    listOfNotNull(stringResource(row.label), row.unit?.let(::unbroken)).joinToString(", ")
+    spokenParts(stringResource(row.label), row.unit?.let(::unbroken))
 
 /** "Max speed, Part 1: 21.7 kilometers per hour, Part 2: …, Whole: …". */
 @Composable
@@ -168,7 +170,7 @@ private fun spokenRow(row: JoinedRow): String {
         stringResource(R.string.joined_part_value, Format.integer(i + 1), spokenCell(cell))
     }
     val whole = stringResource(R.string.joined_whole_value, spokenCell(row.whole))
-    return (listOf(stringResource(row.label)) + parts + whole).joinToString(", ")
+    return spokenList(listOf(stringResource(row.label)) + parts + whole)
 }
 
 /** The breaks and the time from the first start to the last end, with their clock times. */
@@ -197,8 +199,7 @@ internal fun BreakCard(ui: JoinedUi, modifier: Modifier = Modifier) {
 @Composable
 private fun TimeLine(label: Int, seconds: Double, window: String?) {
     val name = stringResource(label)
-    val spoken = listOfNotNull(name, spokenActivityDuration(seconds, withSeconds = true), window)
-        .joinToString(", ")
+    val spoken = spokenParts(name, spokenActivityDuration(seconds, withSeconds = true), window)
     Row(
         Modifier
             .fillMaxWidth()

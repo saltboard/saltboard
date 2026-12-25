@@ -30,7 +30,6 @@
     <string name="me_months_title">Ty na tle swoich miesięcy</string>
     <string name="me_months_floors">Piętra</string>
     <string name="me_months_dots">Jedna kropka to miesiąc, pełna tam, gdzie było mniej</string>
-    <string name="me_months_label">%1$s: %2$s</string>
     <string name="me_months_unit_steps">kroków dziennie</string>
     <string name="me_months_unit_floors">pięter dziennie</string>
     <string name="me_months_unit_distance">%1$s miesięcznie</string>

@@ -32,6 +32,7 @@ import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.rowDistance
 import io.github.saltboard.core.ui.spokenActivityDuration
 import io.github.saltboard.core.ui.spokenMeasure
+import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.data.model.ActivityListItem
@@ -70,7 +71,7 @@ private fun PickerRow(item: ActivityListItem, onClick: () -> Unit) {
     val duration = item.duration?.takeIf { it > 0.0 }
     val distance = rowDistance(item, LocalUnitSystem.current)
     val shown = listOfNotNull(time, duration?.let(Format::clock), distance?.text)
-    val spoken = listOfNotNull(
+    val spoken = spokenParts(
         time,
         duration?.let { spokenActivityDuration(it) },
         distance?.let { spokenMeasure(it) },
@@ -91,7 +92,7 @@ private fun PickerRow(item: ActivityListItem, onClick: () -> Unit) {
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.clearAndSetSemantics {
-                contentDescription = spoken.joinToString(", ")
+                contentDescription = spoken
             },
         )
     }

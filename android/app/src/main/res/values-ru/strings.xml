@@ -8,12 +8,12 @@
     <string name="nav_trends">Тренды</string>
     <string name="nav_activities">Занятия</string>
     <string name="nav_me">Я</string>
-    <string name="activities_title">Занятия</string>
 
     <string name="action_back">Назад</string>
     <string name="action_cancel">Отмена</string>
     <string name="action_retry">Повторить</string>
     <string name="card_failed">Не удалось загрузить: %1$s</string>
+    <string name="label_value">%1$s: %2$s</string>
 
     <string name="error_offline">Нет сети · сохранённые данные</string>
     <string name="error_offline_no_data">Нет подключения к интернету. Подключитесь и попробуйте снова.</string>

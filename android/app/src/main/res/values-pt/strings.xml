@@ -10,12 +10,12 @@
     <string name="nav_trends">Tendências</string>
     <string name="nav_activities">Atividades</string>
     <string name="nav_me">Eu</string>
-    <string name="activities_title">Atividades</string>
 
     <string name="action_back">Voltar</string>
     <string name="action_cancel">Cancelar</string>
     <string name="action_retry">Tentar de novo</string>
     <string name="card_failed">Não foi possível carregar %1$s</string>
+    <string name="label_value">%1$s: %2$s</string>
 
     <string name="error_offline">Sem conexão · mostrando dados salvos</string>
     <string name="error_offline_no_data">Você está sem conexão. Conecte-se à internet e tente de novo.</string>

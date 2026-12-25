@@ -30,7 +30,6 @@
     <string name="me_months_title">Вы среди своих месяцев</string>
     <string name="me_months_floors">Этажи</string>
     <string name="me_months_dots">Одна точка — один месяц, закрашена там, где было меньше</string>
-    <string name="me_months_label">%1$s: %2$s</string>
     <string name="me_months_unit_steps">шагов в день</string>
     <string name="me_months_unit_floors">этажей в день</string>
     <string name="me_months_unit_distance">%1$s в месяц</string>

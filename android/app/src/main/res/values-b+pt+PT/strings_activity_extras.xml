@@ -11,6 +11,9 @@
     <string name="act_laps_grey_note">Cinzento = aquecimento, recuperação, arrefecimento</string>
     <string name="act_laps_rest_note">Cinzento = descanso</string>
     <string name="act_lap_length">Comprimento %1$d</string>
+    <string name="act_split_no_gps">Sem GPS para este parcial</string>
+    <string name="act_map_of_split">Mapa do parcial %1$d</string>
+    <string name="act_map_no_route_split">Sem percurso no mapa para o parcial %1$d</string>
     <string name="act_step_cooldown">Arrefecimento</string>
     <string name="act_laps_show_lengths">Mostrar comprimentos: %1$s</string>
     <string name="act_laps_hide_lengths">Ocultar comprimentos: %1$s</string>
@@ -19,6 +22,7 @@
     <string name="act_whole_hike">Percurso pedestre inteiro</string>
     <string name="act_whole_ride">Percurso de bicicleta inteiro</string>
     <string name="act_scope_announce_whole">%1$s, %2$s. A mostrar todas as estatísticas.</string>
+    <string name="act_scope_stats_entry">Estatísticas apenas desta seleção</string>
     <string name="act_fit_offline">Está sem ligação. As ondas, as descidas, as voltas e o modelo do relógio vêm do ficheiro da atividade, que o Saltboard transfere da Garmin uma vez. Volta a tentar quando a ligação voltar.</string>
     <string name="act_fit_rate_limited">A Garmin está ocupada agora, por isso não foi possível transferir o ficheiro da atividade com as ondas, as descidas, as voltas e o modelo do relógio. Tente novamente dentro de um minuto.</string>
     <string name="act_fit_failed">Não foi possível transferir da Garmin o ficheiro da atividade com as ondas, as descidas, as voltas e o modelo do relógio.</string>

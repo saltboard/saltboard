@@ -21,6 +21,7 @@ import io.github.saltboard.core.metric.Vo2YearsChange
 import io.github.saltboard.core.stats.Change
 import io.github.saltboard.core.stats.Direction
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.spokenList
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
 
@@ -134,9 +135,10 @@ fun Vo2YearList(
     }
 }
 
-/** The typical value of each of [years] for TalkBack: "Typical value per year: 2025, 45.9; …". */
+/** The typical value of each of [years] for TalkBack: "Typical value per year, 2025: 45.9, …". */
 @Composable
-fun vo2YearsText(years: List<Vo2Year>): String {
-    val values = years.joinToString("; ") { "${vo2YearText(it)}, ${Format.decimal(it.median)}" }
-    return "${stringResource(R.string.fitness_vo2_year_median)}: $values"
-}
+fun vo2YearsText(years: List<Vo2Year>): String = spokenList(
+    listOf(stringResource(R.string.fitness_vo2_year_median)) + years.map {
+        stringResource(R.string.label_value, vo2YearText(it), Format.decimal(it.median))
+    },
+)

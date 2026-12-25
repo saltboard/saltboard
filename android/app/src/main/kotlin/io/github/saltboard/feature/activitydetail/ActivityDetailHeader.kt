@@ -27,6 +27,7 @@ import io.github.saltboard.core.ui.components.SaltboardOverflowMenu
 import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.session.SessionPickerDialog
+import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.startCased
 
 /**
@@ -85,7 +86,7 @@ internal fun DetailMenu(joining: DetailJoining, onOpenInConnect: () -> Unit) {
 internal fun detailSubtitle(ui: ActivityDetailUi): String? {
     val start = ui.start?.let {
         val date = startCased(Format.date(it, DateSkeleton.WEEKDAY_DAY_MONTH_YEAR))
-        "$date, ${Format.timeOfDay(it.toLocalTime(), is24HourClock())}"
+        spokenParts(date, Format.timeOfDay(it.toLocalTime(), is24HourClock()))
     }
     return listOfNotNull(start, ui.location?.takeIf { it.isNotBlank() })
         .joinToString(" · ").ifEmpty { null }

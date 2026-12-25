@@ -113,6 +113,9 @@
     <plurals name="unit_spoken_steps_per_minute">
         <item quantity="other">%1$s langkah per menit</item>
     </plurals>
+    <plurals name="unit_spoken_rpm">
+        <item quantity="other">%1$s putaran per menit</item>
+    </plurals>
     <plurals name="unit_spoken_strokes_per_minute">
         <item quantity="other">%1$s stroke per menit</item>
     </plurals>
@@ -125,6 +128,7 @@
     <plurals name="unit_spoken_seconds">
         <item quantity="other">%d detik</item>
     </plurals>
+    <string name="unit_spoken_duration_join">%1$s %2$s</string>
     <string name="unit_spoken_no_time">nol menit</string>
     <string name="unit_spoken_under_a_minute">kurang dari satu menit</string>
     <plurals name="unit_spoken_ms">

@@ -265,7 +265,9 @@ private fun spokenHoursMinutes(
         spokenPart(R.plurals.unit_spoken_minutes, hoursMinutes.second),
         spokenPart(R.plurals.unit_spoken_seconds, rest),
     )
-    return if (parts.isEmpty()) spokenNoMinutes(seconds) else parts.joinToString(" ")
+    return parts.reduceOrNull { spoken, next ->
+        stringResource(R.string.unit_spoken_duration_join, spoken, next)
+    } ?: spokenNoMinutes(seconds)
 }
 
 private const val SECONDS_PER_MINUTE = 60L

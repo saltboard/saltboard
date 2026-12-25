@@ -33,6 +33,7 @@ import io.github.saltboard.core.ui.components.ChartSkeleton
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.SkeletonText
 import io.github.saltboard.core.ui.components.loadingCard
+import io.github.saltboard.core.ui.spokenBpm
 import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -213,7 +214,7 @@ private fun HeartRateCard(
         stringResource(
             R.string.act_hr_chart_description,
             Format.integer(series.average),
-            Format.integer(series.max),
+            spokenBpm(series.max),
         ),
         runBands,
     )

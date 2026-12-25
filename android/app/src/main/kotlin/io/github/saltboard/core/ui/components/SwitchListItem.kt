@@ -6,15 +6,25 @@ package io.github.saltboard.core.ui.components
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ListItemShapes
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.haptics.switching
@@ -23,9 +33,7 @@ import io.github.saltboard.core.ui.windowWidthDp
 
 /**
  * A setting with a switch: the [title] string, the [hint] below it, item [index] of a segmented
- * group of [count]; it applies at once, without a restart. The whole row toggles, and TalkBack reads
- * label, hint and state as one switch. Where the window is narrow for its text size the switch
- * stands under the hint, so long words of the title have the whole row ("(eksperymentalne)").
+ * group of [count]; it applies at once, without a restart. [SwitchListItem] of texts has the rest.
  */
 @Composable
 fun SwitchListItem(
@@ -35,26 +43,75 @@ fun SwitchListItem(
     onCheckedChange: (Boolean) -> Unit,
     index: Int,
     count: Int,
+) = SwitchListItem(
+    title = stringResource(title),
+    hint = stringResource(hint),
+    checked = checked,
+    onCheckedChange = onCheckedChange,
+    groupShapes = ListItemDefaults.segmentedShapes(index, count),
+)
+
+/**
+ * A row with a switch: [title], the [hint] below it and an optional decorative [icon] before them. It
+ * is part of a segmented group with [groupShapes], or stands alone on the page without them. The whole
+ * row toggles, and TalkBack reads title, hint and state as one switch. Where the window is narrow for
+ * its text size the switch stands under the hint, with the icon on its line, so long words have the
+ * whole row ("(eksperymentalne)", "compartilhamentos").
+ */
+@Composable
+fun SwitchListItem(
+    title: String,
+    hint: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    icon: ImageVector? = null,
+    groupShapes: ListItemShapes? = null,
 ) {
     val below = CompactLayout.oneItemPerLine(windowWidthDp(), currentFontScale())
     val switch = @Composable { Switch(checked = checked, onCheckedChange = null) }
-    SegmentedListItem(
-        checked = checked,
-        onCheckedChange = switching(onCheckedChange),
-        shapes = ListItemDefaults.segmentedShapes(index, count),
-        supportingContent = {
-            Column(
-                if (below) Modifier.fillMaxWidth() else Modifier,
-                verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
-                horizontalAlignment = if (below) Alignment.End else Alignment.Start,
-            ) {
-                Text(
-                    stringResource(hint),
-                    if (below) Modifier.fillMaxWidth() else Modifier,
-                )
-                if (below) switch()
-            }
-        },
-        trailingContent = switch.takeUnless { below },
-    ) { Text(stringResource(title)) }
+    val leading = icon?.let { @Composable { Icon(it, contentDescription = null) } }
+    val supporting = @Composable { Hint(hint, below, leading, switch) }
+    val besideStart = leading.takeUnless { below }
+    val besideEnd = switch.takeUnless { below }
+    val change = switching(onCheckedChange)
+    if (groupShapes != null) {
+        SegmentedListItem(
+            checked = checked,
+            onCheckedChange = change,
+            shapes = groupShapes,
+            leadingContent = besideStart,
+            supportingContent = supporting,
+            trailingContent = besideEnd,
+        ) { Text(title) }
+    } else {
+        ListItem(
+            headlineContent = { Text(title) },
+            supportingContent = supporting,
+            leadingContent = besideStart,
+            trailingContent = besideEnd,
+            colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
+            modifier = Modifier
+                .clip(MaterialTheme.shapes.large)
+                .toggleable(value = checked, role = Role.Switch, onValueChange = change),
+        )
+    }
+}
+
+/** The [hint]; with [below] also the line of the [icon] and the [switch] under it. */
+@Composable
+private fun Hint(
+    hint: String,
+    below: Boolean,
+    icon: (@Composable () -> Unit)?,
+    switch: @Composable () -> Unit,
+) {
+    if (!below) return Text(hint)
+    Column(verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs)) {
+        Text(hint, Modifier.fillMaxWidth())
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            icon?.invoke()
+            Spacer(Modifier.weight(1f))
+            switch()
+        }
+    }
 }
