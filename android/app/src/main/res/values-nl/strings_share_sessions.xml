@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Dutch (nl). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <plurals name="share_title_parts">
+        <item quantity="one">%1$s, %2$s deel</item>
+        <item quantity="other">%1$s, %2$s delen</item>
+    </plurals>
+    <string name="share_sessions">Sessies</string>
+    <string name="share_sessions_offer">Dezelfde sport opnieuw binnen een uur</string>
+    <plurals name="share_sessions_join">
+        <item quantity="one">%1$s sessie samenvoegen</item>
+        <item quantity="other">%1$s sessies samenvoegen</item>
+    </plurals>
+    <plurals name="share_sessions_joined">
+        <item quantity="one">%1$s sessie samengevoegd</item>
+        <item quantity="other">%1$s sessies samengevoegd</item>
+    </plurals>
+    <string name="share_sessions_separated">Sessies gescheiden</string>
+    <string name="share_sessions_undo">Ongedaan maken</string>
+    <string name="share_sessions_add">Sessie toevoegen</string>
+    <string name="share_sessions_separate">Sessies scheiden</string>
+    <string name="share_part_missing">Deel %1$s kon niet worden geladen. Je kunt de afbeelding opslaan of delen zodra alle delen er zijn.</string>
+    <string name="share_part_not_loaded">Niet geladen</string>
+</resources>

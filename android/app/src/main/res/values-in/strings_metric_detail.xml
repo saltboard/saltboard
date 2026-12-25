@@ -31,8 +31,8 @@
     <string name="metric_why_empty_spo2">Pembacaan Pulse Ox muncul jika Pulse Ox aktif di setelan jam tangan Anda dan jam tangan Anda mendukungnya.</string>
     <string name="metric_why_empty_sleep">Garmin memberi skor tidur pada jam tangan yang mendukung skor tidur, setelah jam tangan dipakai semalaman saat tidur.</string>
     <string name="metric_why_empty_weight">Penimbangan dari timbangan Garmin Index atau yang dimasukkan di Garmin Connect muncul di sini.</string>
-    <string name="metric_why_empty_vo2max">Garmin memperkirakan VO2 max setelah lari atau bersepeda di luar ruangan dengan denyut jantung.</string>
-    <string name="metric_why_empty_fitness_age">Garmin menghitung usia kebugaran dari profil, aktivitas, dan VO2 max Anda.</string>
+    <string name="metric_why_empty_vo2max">Garmin memperkirakan VO2max setelah lari atau bersepeda di luar ruangan dengan denyut jantung.</string>
+    <string name="metric_why_empty_fitness_age">Garmin menghitung usia kebugaran dari profil, aktivitas, dan VO2max Anda.</string>
     <string name="metric_above_usual">lebih tinggi dari biasanya (%1$s)</string>
     <string name="metric_below_usual">lebih rendah dari biasanya (%1$s)</string>
     <string name="metric_same_as_usual">Hampir sama seperti biasanya (%1$s)</string>

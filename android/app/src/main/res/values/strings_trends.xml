@@ -108,6 +108,8 @@
 
     <!-- Behind a number: the average of the completed weeks ("142 a week") -->
     <string name="trends_a_week">a week</string>
+    <!-- The same as a phrase for TalkBack: "142 minutes a week" -->
+    <string name="trends_per_week_value">%1$s a week</string>
     <!-- Behind or under today's own number, on the first day of a week or month -->
     <string name="trends_today_so_far">today so far</string>
     <string name="trends_total_so_far">Total %1$s, today included so far</string>

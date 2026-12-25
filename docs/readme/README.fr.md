@@ -1,6 +1,6 @@
 # Saltboard — vos données Garmin, en beauté, sur Android
 
-[Bahasa Indonesia](README.id.md) · [Deutsch](README.de.md) · [English](../../README.md) · [Español](README.es.md) · **Français** · [Polski](README.pl.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Русский](README.ru.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
+[Bahasa Indonesia](README.id.md) · [Deutsch](README.de.md) · [English](../../README.md) · [Español](README.es.md) · **Français** · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Русский](README.ru.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
 
 Saltboard est une app Android gratuite et open source qui affiche **vos propres** données Garmin Connect de façon plus calme et plus agréable. C’est un projet personnel, non officiel et non affilié à Garmin.
 
@@ -12,7 +12,7 @@ Saltboard est une app Android gratuite et open source qui affiche **vos propres*
 - **Confidentialité dès la conception** : pas de compte, pas de serveur Saltboard, pas d’analyses, pas de publicité. Vos données restent sur votre téléphone.
 - **Votre propre clé** : Saltboard lit vos données directement depuis la [Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api) officielle de Garmin, avec une clé que personne d’autre ne possède.
 - **Un compagnon de Garmin Connect** : l’app ne fait que lire et n’écrit jamais dans votre compte Garmin.
-- **Treize langues** : allemand, anglais, arabe, chinois (simplifié et traditionnel), espagnol, français, indonésien, japonais, polonais, portugais (Brésil et Portugal) et russe.
+- **Quinze langues** : allemand, anglais, arabe, chinois (simplifié et traditionnel), espagnol, français, indonésien, italien, japonais, néerlandais, polonais, portugais (Brésil et Portugal) et russe.
 
 ## Captures d’écran
 

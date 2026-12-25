@@ -152,6 +152,8 @@ class ActivityRowLocaleTest(
                 "2:05 par 500 mètres",
             ),
             arrayOf("en-US", "1.7 km", "1,500 m", "2:05 /500 m", "2:05 per 500 meters"),
+            arrayOf("it-IT", "1,7 km", "1.500 m", "2:05 /500 m", "2:05 ogni 500 metri"),
+            arrayOf("nl-NL", "1,7 km", "1.500 m", "2:05 /500 m", "2:05 per 500 meter"),
             // European Portuguese: the overrides on the Brazilian base keep "metros".
             arrayOf("pt-PT", "1,7 km", "1${NBSP}500 m", "2:05 /500 m", "2:05 por 500 metros"),
             // Arabic-Indic digits, the Arabic separators, the Arabic unit symbols (كم, م), and

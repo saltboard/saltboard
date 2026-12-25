@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Dutch (nl). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="me_changes_title">In de afgelopen maanden</string>
+    <string name="me_changes_improving">Wordt beter</string>
+    <string name="me_changes_higher">Hoger dan gewoonlijk</string>
+    <string name="me_changes_lower">Lager dan gewoonlijk</string>
+    <string name="me_changes_steady">Stabiel</string>
+    <plurals name="me_changes_days">
+        <item quantity="one">laatste %1$s dag: %2$s, daarvoor: %3$s</item>
+        <item quantity="other">laatste %1$s dagen: %2$s, daarvoor: %3$s</item>
+    </plurals>
+    <plurals name="me_changes_nights">
+        <item quantity="one">laatste %1$s nacht: %2$s, daarvoor: %3$s</item>
+        <item quantity="other">laatste %1$s nachten: %2$s, daarvoor: %3$s</item>
+    </plurals>
+    <string name="me_changes_weeks">laatste %1$s weken: %2$s per week, daarvoor: %3$s</string>
+    <string name="me_reference_title">Onder de referentie</string>
+    <string name="me_reference_intensity_title">Intensiteitsminuten per week, laatste %1$s weken</string>
+    <string name="me_reference_intensity">Referentie voor volwassenen: %1$s minuten of meer (WHO)</string>
+    <string name="me_reference_sleep_title">Slaap, laatste %1$s nachten</string>
+    <string name="me_reference_sleep">Referentie voor volwassenen: %1$s uur of meer (AASM en SRS)</string>
+    <string name="me_months_title">Je eigen maanden vergeleken</string>
+    <string name="me_months_floors">Etages</string>
+    <string name="me_months_dots">Eén punt per maand, gevuld waar de waarde lager was</string>
+    <string name="me_months_unit_steps">stappen per dag</string>
+    <string name="me_months_unit_floors">etages per dag</string>
+    <string name="me_months_unit_distance">%1$s per maand</string>
+    <string name="me_months_unit_intensity">minuten per week</string>
+    <string name="me_months_previous">Vorige maand</string>
+    <string name="me_months_next">Volgende maand</string>
+    <plurals name="me_months_steps_highest">
+        <item quantity="one">%1$s: meer stappen dan in de %2$s maand ervoor</item>
+        <item quantity="other">%1$s: meer stappen dan in elk van de %2$s maanden ervoor</item>
+    </plurals>
+    <plurals name="me_months_steps_lowest">
+        <item quantity="one">%1$s: minder stappen dan in de %2$s maand ervoor</item>
+        <item quantity="other">%1$s: minder stappen dan in elk van de %2$s maanden ervoor</item>
+    </plurals>
+    <plurals name="me_months_steps_higher">
+        <item quantity="one">%1$s: meer stappen dan in %2$s van de %3$s maand ervoor</item>
+        <item quantity="other">%1$s: meer stappen dan in %2$s van de %3$s maanden ervoor</item>
+    </plurals>
+    <plurals name="me_months_steps_lower">
+        <item quantity="one">%1$s: minder stappen dan in %2$s van de %3$s maand ervoor</item>
+        <item quantity="other">%1$s: minder stappen dan in %2$s van de %3$s maanden ervoor</item>
+    </plurals>
+    <plurals name="me_months_floors_highest">
+        <item quantity="one">%1$s: meer etages dan in de %2$s maand ervoor</item>
+        <item quantity="other">%1$s: meer etages dan in elk van de %2$s maanden ervoor</item>
+    </plurals>
+    <plurals name="me_months_floors_lowest">
+        <item quantity="one">%1$s: minder etages dan in de %2$s maand ervoor</item>
+        <item quantity="other">%1$s: minder etages dan in elk van de %2$s maanden ervoor</item>
+    </plurals>
+    <plurals name="me_months_floors_higher">
+        <item quantity="one">%1$s: meer etages dan in %2$s van de %3$s maand ervoor</item>
+        <item quantity="other">%1$s: meer etages dan in %2$s van de %3$s maanden ervoor</item>
+    </plurals>
+    <plurals name="me_months_floors_lower">
+        <item quantity="one">%1$s: minder etages dan in %2$s van de %3$s maand ervoor</item>
+        <item quantity="other">%1$s: minder etages dan in %2$s van de %3$s maanden ervoor</item>
+    </plurals>
+    <plurals name="me_months_running_highest">
+        <item quantity="one">%1$s: meer hardgelopen dan in de %2$s maand ervoor</item>
+        <item quantity="other">%1$s: meer hardgelopen dan in elk van de %2$s maanden ervoor</item>
+    </plurals>
+    <plurals name="me_months_running_lowest">
+        <item quantity="one">%1$s: minder hardgelopen dan in de %2$s maand ervoor</item>
+        <item quantity="other">%1$s: minder hardgelopen dan in elk van de %2$s maanden ervoor</item>
+    </plurals>
+    <plurals name="me_months_running_higher">
+        <item quantity="one">%1$s: meer hardgelopen dan in %2$s van de %3$s maand ervoor</item>
+        <item quantity="other">%1$s: meer hardgelopen dan in %2$s van de %3$s maanden ervoor</item>
+    </plurals>
+    <plurals name="me_months_running_lower">
+        <item quantity="one">%1$s: minder hardgelopen dan in %2$s van de %3$s maand ervoor</item>
+        <item quantity="other">%1$s: minder hardgelopen dan in %2$s van de %3$s maanden ervoor</item>
+    </plurals>
+    <plurals name="me_months_intensity_highest">
+        <item quantity="one">%1$s: meer intensiteitsminuten dan in de %2$s maand ervoor</item>
+        <item quantity="other">%1$s: meer intensiteitsminuten dan in elk van de %2$s maanden ervoor</item>
+    </plurals>
+    <plurals name="me_months_intensity_lowest">
+        <item quantity="one">%1$s: minder intensiteitsminuten dan in de %2$s maand ervoor</item>
+        <item quantity="other">%1$s: minder intensiteitsminuten dan in elk van de %2$s maanden ervoor</item>
+    </plurals>
+    <plurals name="me_months_intensity_higher">
+        <item quantity="one">%1$s: meer intensiteitsminuten dan in %2$s van de %3$s maand ervoor</item>
+        <item quantity="other">%1$s: meer intensiteitsminuten dan in %2$s van de %3$s maanden ervoor</item>
+    </plurals>
+    <plurals name="me_months_intensity_lower">
+        <item quantity="one">%1$s: minder intensiteitsminuten dan in %2$s van de %3$s maand ervoor</item>
+        <item quantity="other">%1$s: minder intensiteitsminuten dan in %2$s van de %3$s maanden ervoor</item>
+    </plurals>
+    <plurals name="me_months_equal">
+        <item quantity="one">%1$s: evenveel als in de %2$s maand ervoor</item>
+        <item quantity="other">%1$s: evenveel als in alle %2$s maanden ervoor</item>
+    </plurals>
+</resources>

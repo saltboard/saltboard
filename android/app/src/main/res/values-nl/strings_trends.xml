@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Dutch (nl). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="trends_length_week">Week</string>
+    <string name="trends_length_month">Maand</string>
+    <string name="trends_hint_week_not_synced_title">Deze week nog niets gesynchroniseerd</string>
+    <string name="trends_hint_month_not_synced_title">Deze maand nog niets gesynchroniseerd</string>
+    <string name="trends_hint_week_not_synced_body">Draag je horloge: zodra het met Garmin Connect synchroniseert, wordt je week hier gevuld.</string>
+    <string name="trends_hint_month_not_synced_body">Draag je horloge: zodra het met Garmin Connect synchroniseert, wordt je maand hier gevuld.</string>
+    <string name="trends_hint_week_no_data_title">Geen horlogegegevens deze week</string>
+    <string name="trends_hint_month_no_data_title">Geen horlogegegevens deze maand</string>
+    <string name="trends_hint_no_data_body">Je horloge stuurde niets voor deze periode (%1$s).</string>
+    <string name="trends_go_to_this_week">Naar deze week</string>
+    <string name="trends_go_to_this_month">Naar deze maand</string>
+    <string name="trends_no_days_yet">nog geen dagen</string>
+    <string name="trends_tile_failed">niet geladen</string>
+    <string name="trends_sleep_per_night_none_yet">per nacht · nog geen nachten gesynchroniseerd</string>
+    <string name="trends_sleep_per_night_none">per nacht · geen nachten geregistreerd</string>
+    <string name="trends_no_readings_week">geen metingen deze week</string>
+    <string name="trends_no_readings_month">geen metingen deze maand</string>
+    <plurals name="trends_coverage_days">
+        <item quantity="one">%1$d van %2$d dag</item>
+        <item quantity="other">%1$d van %2$d dagen</item>
+    </plurals>
+    <string name="trends_partial">Sommige gegevens zijn niet geladen. Trek omlaag om het opnieuw te proberen.</string>
+    <string name="trends_footer">Saltboard toont trends van je Garmin-apparaat, geen medisch advies. Voel je je niet goed, neem dan contact op met een arts.</string>
+
+    <string name="trends_change_higher_on">Hoger dan op %1$s</string>
+    <string name="trends_change_lower_on">Lager dan op %1$s</string>
+    <string name="trends_change_same_on">Ongeveer hetzelfde als op %1$s</string>
+
+    <string name="trends_activity_time">Activiteitstijd</string>
+    <string name="trends_total_value">Totaal %1$s</string>
+    <string name="trends_per_day_value">%1$s per dag</string>
+    <string name="trends_of_goal">Doel %1$s</string>
+    <plurals name="trends_activity_count">
+        <item quantity="one">%1$d activiteit</item>
+        <item quantity="other">%1$d activiteiten</item>
+    </plurals>
+
+    <string name="trends_goal">Doel</string>
+    <plurals name="trends_days_at_goal">
+        <item quantity="one">Doel gehaald op %1$d van %2$d dag</item>
+        <item quantity="other">Doel gehaald op %1$d van %2$d dagen</item>
+    </plurals>
+
+    <plurals name="trends_calendar_desc_activity">
+        <item quantity="one">%1$d dag met een activiteit</item>
+        <item quantity="other">%1$d dagen met een activiteit</item>
+    </plurals>
+
+    <string name="trends_sleep_title">Slaap</string>
+    <string name="trends_avg_per_night">Gemiddeld per nacht</string>
+    <string name="trends_sleep_7h">%1$s u</string>
+    <string name="trends_sleep_usual_times">Meestal %1$s · varieert ongeveer %2$s</string>
+    <string name="trends_sleep_usual_times_spoken">Meestal van %1$s tot %2$s, varieert ongeveer %3$s</string>
+    <string name="trends_sleep_usual_times_steady">Meestal %1$s</string>
+    <string name="trends_sleep_usual_times_steady_spoken">Meestal van %1$s tot %2$s</string>
+    <plurals name="trends_short_nights">
+        <item quantity="one">%1$d van %2$d nacht onder %3$s u</item>
+        <item quantity="other">%1$d van %2$d nachten onder %3$s u</item>
+    </plurals>
+
+    <string name="trends_hrv_weekly_avg">%1$s-daags gemiddelde</string>
+    <string name="trends_hrv_status_share">%1$s op %2$s</string>
+    <string name="trends_rhr_hot_season">In warme maanden is de hartslag in rust vaak hoger.</string>
+    <string name="trends_sleep_hot_season">In warme maanden kan de slaap korter zijn.</string>
+
+    <string name="trends_stress_rest">Rust</string>
+    <string name="trends_stress_low">Laag</string>
+    <string name="trends_stress_medium">Gemiddeld</string>
+    <string name="trends_stress_high">Hoog</string>
+
+    <string name="trends_group_run">Hardlopen</string>
+    <string name="trends_group_bike">Fietsen</string>
+    <string name="trends_group_swim">Zwemmen</string>
+    <string name="trends_group_water">Watersport</string>
+    <string name="trends_group_walk">Wandelen en hiken</string>
+    <string name="trends_group_strength">Kracht en cardio</string>
+    <string name="trends_group_other">Overig</string>
+
+    <string name="trends_weight_title">Gewicht</string>
+    <plurals name="trends_weigh_ins">
+        <item quantity="one">%1$d weging</item>
+        <item quantity="other">%1$d wegingen</item>
+    </plurals>
+
+    <string name="trends_chart_desc_empty">%1$s: geen gegevens voor deze periode.</string>
+
+    <string name="trends_a_week">per week</string>
+    <string name="trends_per_week_value">%1$s per week</string>
+    <string name="trends_today_so_far">vandaag tot nu toe</string>
+    <string name="trends_total_so_far">Totaal %1$s, inclusief vandaag tot nu toe</string>
+    <string name="trends_today_included">inclusief vandaag tot nu toe</string>
+    <plurals name="trends_full_days_at_goal">
+        <item quantity="one">Doel gehaald op %1$d van %2$d volledige dag</item>
+        <item quantity="other">Doel gehaald op %1$d van %2$d volledige dagen</item>
+    </plurals>
+    <string name="trends_less_week_days">%1$s: %2$s minder dan de week ervoor</string>
+    <string name="trends_more_week_days">%1$s: %2$s meer dan de week ervoor</string>
+    <string name="trends_same_week_days">%1$s: ongeveer zoals de week ervoor</string>
+    <string name="trends_less_month_days">%1$s: %2$s minder dan de maand ervoor</string>
+    <string name="trends_more_month_days">%1$s: %2$s meer dan de maand ervoor</string>
+    <string name="trends_same_month_days">%1$s: ongeveer zoals de maand ervoor</string>
+    <string name="trends_less_week">%1$s minder dan de week ervoor</string>
+    <string name="trends_more_week">%1$s meer dan de week ervoor</string>
+    <string name="trends_same_week">Ongeveer zoals de week ervoor</string>
+    <string name="trends_less_month">%1$s minder dan de maand ervoor</string>
+    <string name="trends_more_month">%1$s meer dan de maand ervoor</string>
+    <string name="trends_same_month">Ongeveer zoals de maand ervoor</string>
+    <string name="trends_legend_share">deel van het doel</string>
+    <string name="trends_legend_activity">een activiteit</string>
+    <string name="trends_legend_no_dots">Activiteiten zijn niet geladen, dus geen enkele dag heeft een punt.</string>
+    <string name="period_cell_steps_no_goal">%1$s, %2$s stappen</string>
+    <string name="trends_a11y_high_low">hoogste %1$s op %2$s, laagste %3$s op %4$s</string>
+    <string name="trends_on_foot">Te voet</string>
+    <string name="trends_active_kcal">Actieve kcal</string>
+    <string name="trends_active_minutes">actieve minuten</string>
+    <string name="trends_active_minutes_so_far">actieve minuten tot nu toe</string>
+    <string name="trends_average_score">Gemiddelde score %1$s</string>
+    <string name="trends_sports">Sporten</string>
+    <string name="trends_compared_week">Vergeleken met de week ervoor</string>
+    <string name="trends_compared_month">Vergeleken met de maand ervoor</string>
+    <string name="trends_compared_days">%1$s %2$s, daarvoor %3$s</string>
+    <string name="trends_compared_values">%1$s, daarvoor %2$s</string>
+    <string name="trends_higher_than_usual">hoger dan gewoonlijk</string>
+    <string name="trends_lower_than_usual">lager dan gewoonlijk</string>
+    <string name="trends_bb_to">tot %1$s</string>
+    <string name="trends_bb_high_low">hoogste en laagste</string>
+    <string name="trends_bb_highs">hoogste per dag %1$s tot %2$s</string>
+</resources>

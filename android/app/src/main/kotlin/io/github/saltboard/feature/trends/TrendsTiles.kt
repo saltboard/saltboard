@@ -337,7 +337,7 @@ private fun monthMinutes(minutes: Double, intensity: IntensityStats, highLow: St
         lines = listOf(
             stringResource(if (met) R.string.today_goal_met else R.string.trends_of_goal, goal),
         ),
-        spokenValue = "$number $unit",
+        spokenValue = stringResource(R.string.trends_per_week_value, number),
         spokenHighLow = highLow,
     )
 }

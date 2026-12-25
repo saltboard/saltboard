@@ -29,6 +29,8 @@ class MonthYearInTextTest {
         // Russian adds the word for "year".
         assertTrue(text("ru"), text("ru").startsWith("мая 2022"))
         assertEquals("Mai 2022", text("de"))
+        assertEquals("maggio 2022", text("it"))
+        assertEquals("mei 2022", text("nl"))
         assertEquals("2022年5月", text("ja"))
     }
 

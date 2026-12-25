@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Dutch (nl). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="act_loading_more">Meer activiteiten laden</string>
+
+    <string name="act_sports_all">Alle</string>
+    <string name="act_sports_more">Meer sporten</string>
+    <string name="sports_not_recently">Niet recent</string>
+    <string name="sports_last">Laatste keer: %1$s</string>
+    <string name="act_filter_period">Periode</string>
+    <string name="act_filter_clear_all">Wissen</string>
+    <string name="act_filter_clear_filters">Filters wissen</string>
+    <string name="act_filter_more_selected">%1$s +%2$d</string>
+    <string name="act_filter_type_cd">Filter op type: %1$s</string>
+    <string name="act_filter_period_cd">Filter op periode: %1$s</string>
+    <string name="act_filter_none">geen</string>
+    <string name="act_filter_option">%1$s · %2$s</string>
+    <plurals name="act_filter_option_cd">
+        <item quantity="one">%1$s, %2$d activiteit</item>
+        <item quantity="other">%1$s, %2$d activiteiten</item>
+    </plurals>
+    <plurals name="act_filter_summary_count">
+        <item quantity="one">%1$s activiteit</item>
+        <item quantity="other">%1$s activiteiten</item>
+    </plurals>
+    <string name="act_summary_in_water">%1$s in het water</string>
+    <string name="act_summary_active_kcal">%1$s actieve kcal</string>
+    <string name="act_summary_cd">Samenvatting: %1$s</string>
+    <string name="act_summary_in_water_spoken">%1$s in het water</string>
+    <string name="act_summary_of_which_in_water_spoken">waarvan %1$s in het water</string>
+    <plurals name="act_summary_active_kcal_spoken">
+        <item quantity="one">%1$s actieve kilocalorie</item>
+        <item quantity="other">%1$s actieve kilocalorieën</item>
+    </plurals>
+    <string name="act_filter_groups">Groepen</string>
+    <string name="act_filter_types">Types</string>
+    <string name="act_filter_more">Meer (%1$d)</string>
+    <string name="act_filter_less">Minder</string>
+    <string name="act_filter_done">Klaar</string>
+    <string name="act_filter_reading">Je activiteitengeschiedenis wordt gelezen…</string>
+    <string name="act_filter_still_reading">Je geschiedenis wordt nog gelezen, de aantallen kunnen toenemen.</string>
+    <string name="act_filter_no_types">Geen activiteiten in deze periode</string>
+    <string name="act_filter_any_time">Altijd</string>
+    <string name="act_filter_last_30_days">Laatste %1$s dagen</string>
+    <string name="act_filter_this_year">Dit jaar</string>
+    <string name="act_filter_years">Jaren</string>
+    <string name="act_filter_custom">Eigen periode…</string>
+    <string name="act_filter_custom_title">Datums kiezen</string>
+
+    <string name="act_open_map">Kaart op volledig scherm openen</string>
+    <string name="act_close_map">Kaart sluiten</string>
+    <string name="act_session_of">Sessie %1$d van %2$d op die dag</string>
+    <string name="act_water_hr_note">Hartslag aan de pols is minder nauwkeurig in het water</string>
+    <string name="act_water_hr_sheet">Water en snelle armbewegingen verstoren de optische hartslagsensor van het horloge, dus de waarden in het water kunnen te laag zijn of schommelen. Een borstband die met het horloge is gekoppeld, is nauwkeuriger.</string>
+    <string name="act_hr_avg_max_sheet">Gem. hartslag is het gemiddelde van de activiteit, golf of ronde die je bekijkt; Max. hartslag is de hoogste waarde.</string>
+    <string name="act_hr_not_recorded">Hartslag: niet geregistreerd door dit apparaat</string>
+    <string name="act_hot_season_note">Gelopen in het warme seizoen. Tempo en hartslag zijn niet direct te vergelijken met koelere maanden.</string>
+    <string name="act_gps_approx_note">In het water is gps minder nauwkeurig, dus de afstand is bij benadering.</string>
+    <string name="act_elevation_unreliable_note">Het horloge heeft een ongeldige hoogte geregistreerd, dus de totale stijging is onbetrouwbaar.</string>
+    <string name="act_hr_chart_description">Hartslag tijdens de activiteit: gemiddeld %1$s, hoogste %2$s</string>
+    <string name="act_speed_chart_description">Snelheid tijdens de activiteit: hoogste %1$s</string>
+    <string name="act_chart_waves_legend">Gekleurde vlakken zijn golven</string>
+    <string name="act_chart_runs_legend">Gekleurde vlakken zijn afdalingen</string>
+    <plurals name="act_chart_waves_description">
+        <item quantity="one">Het gekleurde vlak markeert %1$d golf.</item>
+        <item quantity="other">Gekleurde vlakken markeren %1$d golven.</item>
+    </plurals>
+    <plurals name="act_chart_runs_description">
+        <item quantity="one">Het gekleurde vlak markeert %1$d afdaling.</item>
+        <item quantity="other">Gekleurde vlakken markeren %1$d afdalingen.</item>
+    </plurals>
+
+    <string name="act_stat_duration">Duur</string>
+    <string name="act_stat_session_time">Sessie</string>
+    <string name="act_stat_moving_time">In beweging</string>
+    <string name="act_stat_distance">Afstand</string>
+    <string name="act_stat_distance_approx">Afstand (ongeveer)</string>
+    <string name="act_stat_avg_pace">Gem. tempo</string>
+    <string name="act_stat_avg_split">Gem. split</string>
+    <string name="act_stat_avg_speed">Gem. snelheid</string>
+    <string name="act_stat_max_speed">Max. snelheid</string>
+    <string name="act_stat_avg_hr">Gem. hartslag</string>
+    <string name="act_stat_max_hr">Max. hartslag</string>
+    <string name="act_stat_cadence">Cadans</string>
+    <string name="act_stat_stride">Staplengte</string>
+    <string name="act_stat_elevation_gain">Totale stijging</string>
+    <string name="act_stat_power">Gem. vermogen</string>
+    <string name="act_stat_training_effect">Aeroob effect</string>
+    <string name="act_stat_calories">Calorieën</string>
+    <string name="act_calories_active">actief</string>
+    <string name="act_calories_resting">in rust</string>
+    <string name="act_stat_steps">Stappen</string>
+    <string name="act_stat_intensity_minutes">Intensiteit</string>
+    <string name="act_stat_swolf">SWOLF</string>
+    <string name="act_stat_strokes">Slagen</string>
+    <string name="act_stat_stroke_rate">Slagfrequentie</string>
+    <string name="act_stat_stroke_distance">Afstand per slag</string>
+    <string name="act_stat_water_temp">Watertemp.</string>
+
+    <string name="act_waves_title">Golven</string>
+    <string name="act_stat_longest_run">Langste afdaling</string>
+    <string name="act_stat_active_time">Actieve tijd</string>
+    <string name="act_runs_title">Afdalingen</string>
+    <string name="act_wave_number">Golf %1$d</string>
+    <string name="act_run_number">Afdaling %1$d</string>
+    <string name="act_wave_longest">Langste</string>
+    <string name="act_run_longest">Langste</string>
+    <string name="act_run_avg">gem. %1$s</string>
+    <string name="act_run_max">max. %1$s</string>
+
+    <string name="act_scope_session_cd">Hele sessie</string>
+    <string name="act_map_of_wave">Kaart van golf %1$d</string>
+    <string name="act_map_of_run">Kaart van afdaling %1$d</string>
+    <string name="act_wave_no_gps">Geen gps voor deze golf</string>
+    <string name="act_run_no_gps">Geen gps voor deze afdaling</string>
+
+    <string name="act_chart_heart_rate">Hartslag</string>
+    <string name="act_chart_speed">Snelheid</string>
+
+    <string name="act_type_running">Hardlopen</string>
+    <string name="act_type_treadmill_running">Loopband</string>
+    <string name="act_type_trail_running">Trailrunnen</string>
+    <string name="act_type_indoor_running">Indoor hardlopen</string>
+    <string name="act_type_track_running">Atletiekbaan</string>
+    <string name="act_type_walking">Wandelen</string>
+    <string name="act_type_casual_walking">Rustig wandelen</string>
+    <string name="act_type_speed_walking">Snelwandelen</string>
+    <string name="act_type_hiking">Hiken</string>
+    <string name="act_type_mountaineering">Bergbeklimmen</string>
+    <string name="act_type_cycling">Fietsen</string>
+    <string name="act_type_road_biking">Racefietsen</string>
+    <string name="act_type_mountain_biking">Mountainbiken</string>
+    <string name="act_type_gravel_cycling">Gravelbiken</string>
+    <string name="act_type_indoor_cycling">Indoor fietsen</string>
+    <string name="act_type_e_bike_fitness">E-bike</string>
+    <string name="act_type_lap_swimming">Baanzwemmen</string>
+    <string name="act_type_open_water_swimming">Zwemmen in open water</string>
+    <string name="act_type_wakesurfing">Wakesurfen</string>
+    <string name="act_type_wakeboarding">Wakeboarden</string>
+    <string name="act_type_surfing">Surfen</string>
+    <string name="act_type_stand_up_paddleboarding">Suppen</string>
+    <string name="act_type_kayaking">Kajakken</string>
+    <string name="act_type_rowing">Roeien</string>
+    <string name="act_type_indoor_rowing">Indoor roeien</string>
+    <string name="act_type_kiteboarding">Kitesurfen</string>
+    <string name="act_type_windsurfing">Windsurfen</string>
+    <string name="act_type_sailing">Zeilen</string>
+    <string name="act_type_strength_training">Krachttraining</string>
+    <string name="act_type_indoor_cardio">Indoor cardio</string>
+    <string name="act_type_hiit">HIIT</string>
+    <string name="act_type_yoga">Yoga</string>
+    <string name="act_type_pilates">Pilates</string>
+    <string name="act_type_elliptical">Crosstrainer</string>
+    <string name="act_type_stair_climbing">Traplopen</string>
+    <string name="act_type_resort_skiing">Skiën</string>
+    <string name="act_type_resort_skiing_snowboarding">Skiën en snowboarden</string>
+    <string name="act_type_resort_snowboarding">Snowboarden</string>
+    <string name="act_type_padel">Padel</string>
+    <string name="act_type_incident_detected">Incident gedetecteerd</string>
+    <string name="act_type_multi_sport">Multisport</string>
+    <string name="act_type_other">Overig</string>
+</resources>

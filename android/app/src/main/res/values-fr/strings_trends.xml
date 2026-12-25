@@ -98,6 +98,7 @@
 
     <string name="trends_chart_desc_empty">%1$s : aucune donnée sur cette période.</string>
     <string name="trends_a_week">par semaine</string>
+    <string name="trends_per_week_value">%1$s par semaine</string>
     <string name="trends_today_so_far">aujourd’hui jusqu’ici</string>
     <string name="trends_total_so_far">Total %1$s, aujourd’hui compris jusqu’ici</string>
     <string name="trends_today_included">aujourd’hui compris jusqu’ici</string>

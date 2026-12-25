@@ -44,9 +44,9 @@
     <string name="joined_map_part">Mapa con el recorrido de la parte %1$s</string>
     <string name="joined_part_no_gps">Sin GPS en la parte %1$s</string>
     <plurals name="joined_hr_description">
-        <item quantity="one">Frecuencia cardíaca de %1$s parte según la hora: media %2$s, máxima %3$s latidos por minuto</item>
-        <item quantity="many">Frecuencia cardíaca de %1$s de partes según la hora, con un hueco en cada pausa: media %2$s, máxima %3$s latidos por minuto</item>
-        <item quantity="other">Frecuencia cardíaca de %1$s partes según la hora, con un hueco en cada pausa: media %2$s, máxima %3$s latidos por minuto</item>
+        <item quantity="one">Frecuencia cardiaca de %1$s parte según la hora: media %2$s, máxima %3$s pulsaciones por minuto</item>
+        <item quantity="many">Frecuencia cardiaca de %1$s de partes según la hora, con un hueco en cada pausa: media %2$s, máxima %3$s pulsaciones por minuto</item>
+        <item quantity="other">Frecuencia cardiaca de %1$s partes según la hora, con un hueco en cada pausa: media %2$s, máxima %3$s pulsaciones por minuto</item>
     </plurals>
     <string name="joined_part_missing">La parte %1$s aún no está completa en este teléfono. Los datos que faltan aparecerán cuando se cargue.</string>
     <string name="joined_part_details">Detalles de la parte %1$s</string>

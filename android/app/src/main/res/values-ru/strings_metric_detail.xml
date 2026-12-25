@@ -28,8 +28,8 @@
     <string name="metric_why_empty_spo2">Показания пульсоксиметра появляются, если он включён в настройках часов и часы его поддерживают.</string>
     <string name="metric_why_empty_sleep">Garmin оценивает сон на часах с поддержкой оценки сна, если вы спали в них ночью.</string>
     <string name="metric_why_empty_weight">Здесь появляются взвешивания с весов Garmin Index или введённые в Garmin Connect.</string>
-    <string name="metric_why_empty_vo2max">Garmin оценивает VO2 max после пробежек или велозаездов на улице с измерением пульса.</string>
-    <string name="metric_why_empty_fitness_age">Garmin рассчитывает фитнес-возраст по вашему профилю, активности и VO2 max.</string>
+    <string name="metric_why_empty_vo2max">Garmin оценивает VO2max после пробежек или велозаездов на улице с измерением пульса.</string>
+    <string name="metric_why_empty_fitness_age">Garmin рассчитывает фитнес-возраст по вашему профилю, активности и VO2max.</string>
     <string name="metric_above_usual">выше обычного (%1$s)</string>
     <string name="metric_below_usual">ниже обычного (%1$s)</string>
     <string name="metric_same_as_usual">Примерно как обычно (%1$s)</string>

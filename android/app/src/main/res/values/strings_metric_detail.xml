@@ -34,8 +34,8 @@
     <string name="metric_why_empty_spo2">Pulse Ox readings appear when Pulse Ox is on in your watch settings and your watch supports it.</string>
     <string name="metric_why_empty_sleep">Garmin scores sleep on watches that support sleep scores, after a night worn in bed.</string>
     <string name="metric_why_empty_weight">Weigh-ins from a Garmin Index scale or entered in Garmin Connect show up here.</string>
-    <string name="metric_why_empty_vo2max">Garmin estimates VO2 max after outdoor runs or rides with heart rate.</string>
-    <string name="metric_why_empty_fitness_age">Garmin works out fitness age from your profile, activity and VO2 max.</string>
+    <string name="metric_why_empty_vo2max">Garmin estimates VO2max after outdoor runs or rides with heart rate.</string>
+    <string name="metric_why_empty_fitness_age">Garmin works out fitness age from your profile, activity and VO2max.</string>
     <string name="metric_above_usual">higher than your usual (%1$s)</string>
     <string name="metric_below_usual">lower than your usual (%1$s)</string>
     <string name="metric_same_as_usual">About the same as your usual (%1$s)</string>

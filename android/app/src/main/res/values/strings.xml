@@ -160,6 +160,8 @@
     <string name="language_name_en" translatable="false">English</string>
     <string name="language_name_es" translatable="false">Español</string>
     <string name="language_name_fr" translatable="false">Français</string>
+    <string name="language_name_it" translatable="false">Italiano</string>
+    <string name="language_name_nl" translatable="false">Nederlands</string>
     <string name="language_name_pl" translatable="false">Polski</string>
     <string name="language_name_pt_br" translatable="false">Português (Brasil)</string>
     <string name="language_name_pt_pt" translatable="false">Português (Portugal)</string>

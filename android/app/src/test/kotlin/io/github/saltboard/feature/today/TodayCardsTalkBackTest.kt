@@ -363,7 +363,7 @@ class TodayCardsTalkBackTest {
             "Lunch run, 12:10",
             "30 minutes",
             "5.2 kilometers",
-            "Avg pace 5:53 per kilometer",
+            "Avg pace, 5:53 per kilometer",
         ).forEach { assertTrue("$it: $spoken", it in spoken) }
         // Read as the card shows it, in minutes (#354).
         assertFalse(spoken, "seconds" in spoken)

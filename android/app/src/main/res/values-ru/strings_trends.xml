@@ -104,6 +104,7 @@
 
     <string name="trends_chart_desc_empty">%1$s: нет данных за этот период.</string>
     <string name="trends_a_week">в неделю</string>
+    <string name="trends_per_week_value">%1$s в неделю</string>
     <string name="trends_today_so_far">сегодня на данный момент</string>
     <string name="trends_total_so_far">Всего %1$s, включая сегодня на данный момент</string>
     <string name="trends_today_included">включая сегодня на данный момент</string>

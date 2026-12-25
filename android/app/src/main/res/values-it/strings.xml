@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Italian (it). Translated with AI (rules: docs/ux-i18n.md).
+     Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/.
+     Address: "tu", without a gendered form ("Nessun dato", not "Sei stato"). Typographic apostrophe ’.
+     Terms, after Garmin Connect where it has one: activity attività, Body Battery, floors piani, fitness age
+     età di fitness, HR FC, HRV HRV, HRV status bilanciato/sbilanciato/basso/scarso, intensity minutes minuti
+     di intensità, interval ripetuta, lap lap, pace passo, pool length vasca, resting heart rate frequenza
+     cardiaca a riposo, run of a snow sport discesa, sleep coach coach del sonno, sleep need fabbisogno di
+     sonno, split parziale (rowing: passo), steps passi, "usual" del solito, VO2max VO2 max, watch orologio,
+     wave onda, weigh-in pesata.
+     No article before a placeholder: it depends on the number (alle 2:10, all’1:10; il 7, l’8 dicembre; i 12,
+     gli 11 mesi), so the text uses "ore", a colon, brackets or "tutti e 11 i mesi".
+     The plural form "many" is the one for whole millions (1.000.000 di passi). -->
+<resources>
+    <string name="nav_today">Oggi</string>
+    <string name="nav_trends">Tendenze</string>
+    <string name="nav_activities">Attività</string>
+    <string name="nav_me">Io</string>
+
+    <string name="action_back">Indietro</string>
+    <string name="action_cancel">Annulla</string>
+    <string name="action_retry">Riprova</string>
+    <string name="card_failed">Caricamento non riuscito: %1$s</string>
+    <string name="label_value">%1$s: %2$s</string>
+    <string name="list_join">%1$s, %2$s</string>
+    <string name="sentence_join">%1$s. %2$s</string>
+
+    <string name="error_offline">Offline · dati salvati</string>
+    <string name="error_offline_no_data">Sei offline. Connettiti a internet e riprova.</string>
+    <string name="error_rate_limited">Garmin è sovraccarico. Riprova tra un minuto.</string>
+    <string name="error_key_rejected">La tua chiave è stata rifiutata o è scaduta</string>
+    <string name="error_not_available">Non disponibile per questo account</string>
+    <string name="error_unexpected_response">Garmin ha inviato dati che Saltboard non riconosce ancora</string>
+    <string name="error_refresh_failed">Aggiornamento non riuscito</string>
+
+    <string name="login_tagline">I tuoi dati Garmin, belli da vedere.</string>
+    <string name="login_key_label">Chiave Personal API</string>
+    <string name="login_paste">Incolla</string>
+    <string name="login_show_key">Mostra chiave</string>
+    <string name="login_hide_key">Nascondi chiave</string>
+    <string name="login_sign_in">Accedi</string>
+    <string name="login_create_key">Crea una chiave</string>
+    <string name="login_note">La chiave resta su questo telefono. Le chiavi scadono dopo il periodo scelto al momento della creazione (al massimo un anno).</string>
+    <string name="login_error_empty">Incolla la tua chiave Personal API</string>
+    <string name="login_error_rejected">Garmin ha rifiutato questa chiave. Controllala o creane una nuova.</string>
+    <string name="login_error_other">Accesso non riuscito. Riprova.</string>
+    <string name="login_error_session_expired">La tua chiave è stata rifiutata o è scaduta. Accedi di nuovo.</string>
+
+    <string name="activities_empty">Ancora nessuna attività. È ora di prendere un’onda?</string>
+    <string name="activity_title">Attività</string>
+
+    <string name="metric_steps">Passi</string>
+    <string name="metric_distance">Distanza</string>
+    <string name="metric_intensity_minutes">Minuti di intensità</string>
+    <string name="metric_active_kcal">Calorie attive</string>
+    <string name="metric_body_battery">Body Battery</string>
+    <string name="metric_stress">Stress</string>
+    <string name="metric_sleep_score">Punteggio sonno</string>
+
+    <string name="unit_bpm">bpm</string>
+    <string name="unit_ms">ms</string>
+    <string name="unit_kcal">kcal</string>
+    <string name="unit_min">min</string>
+    <string name="unit_h">h</string>
+    <string name="unit_m">min</string>
+    <string name="unit_vo2max">ml/kg/min</string>
+
+    <string name="hrv_balanced">Bilanciato</string>
+    <string name="hrv_unbalanced">Sbilanciato</string>
+    <string name="hrv_low">Basso</string>
+    <string name="hrv_poor">Scarso</string>
+    <string name="hrv_building">Calcolo del riferimento</string>
+
+    <string name="settings_title">Impostazioni</string>
+    <string name="settings_section_key">Chiave API</string>
+    <string name="settings_key_note">Le chiavi Personal API scadono dopo il periodo scelto al momento della creazione (al massimo un anno). Creane una nuova prima che la tua scada.</string>
+    <string name="settings_replace_key">Sostituisci chiave</string>
+    <string name="settings_replace_key_hint">Rimuove la chiave attuale e apre l’accesso</string>
+    <string name="settings_profile_picture">Mostra la mia foto del profilo Garmin</string>
+    <string name="settings_profile_picture_hint">Carica la foto dal server indicato da Garmin (oggi di Amazon), che vede il tuo indirizzo IP e l’indirizzo della foto.</string>
+    <string name="settings_section_appearance">Aspetto</string>
+    <string name="settings_color_style">Colori</string>
+    <string name="settings_color_style_hint">L’intensità dei colori di schede e grafici. Le immagini condivise non cambiano.</string>
+    <string name="color_style_calm">Tenui</string>
+    <string name="color_style_vivid">Vivaci</string>
+    <string name="settings_dynamic_color">Usa i colori dello sfondo</string>
+    <string name="settings_dynamic_color_hint">Pagina, barre e pulsanti. Le schede mantengono i loro colori.</string>
+    <string name="settings_translucent_bars">Barre traslucide (sperimentale)</string>
+    <string name="settings_translucent_bars_hint">La barra di navigazione e quella superiore fluttuano sopra il contenuto, traslucide e sfocate. Sono meno trasparenti quando è attivo il risparmio energetico o la trasparenza ridotta.</string>
+    <string name="settings_smooth_corners">Angoli morbidi (sperimentale)</string>
+    <string name="settings_smooth_corners_hint">Gli angoli arrotondati si raccordano gradualmente ai lati dritti, invece di seguire un arco di cerchio.</string>
+    <string name="settings_show_weight">Mostra il peso</string>
+    <string name="settings_show_weight_hint">Se è disattivato, le pesate sono nascoste ovunque in Saltboard. I tuoi dati restano in Garmin Connect.</string>
+    <string name="settings_section_about">Informazioni</string>
+    <string name="settings_version">Saltboard %1$s (build %2$d)</string>
+    <string name="channel_beta_description">Versione beta</string>
+    <string name="channel_nightly_description">Build nightly</string>
+    <string name="channel_canary_description">Build canary</string>
+    <string name="channel_dev_description">Build di sviluppo</string>
+    <string name="settings_build">Creata: %1$s · %2$s</string>
+    <string name="settings_releases">Versioni su GitHub</string>
+    <string name="settings_made_by">Realizzata da %1$s</string>
+    <string name="settings_contributors">Chi ha contribuito</string>
+    <string name="settings_contact">Contatti e feedback</string>
+    <string name="settings_email">Scrivi un’email allo sviluppatore</string>
+    <string name="settings_clear_cache">Cancella i dati salvati</string>
+    <string name="settings_cache_cleared">Dati salvati cancellati. Le sessioni unite restano unite.</string>
+    <string name="settings_log_out">Esci</string>
+    <string name="settings_log_out_title">Vuoi uscire?</string>
+    <string name="settings_log_out_text">Da questo telefono vengono rimossi la tua chiave API, tutti i dati salvati e le tue sessioni unite. Le tue attività restano in Garmin Connect.</string>
+
+    <string name="hint_open_garmin_connect">Apri Garmin Connect</string>
+    <string name="hint_open_garmin_connect_a11y">Apri Garmin Connect, apre un’altra app</string>
+
+    <string name="settings_section_language">Lingua</string>
+    <string name="settings_ai_note">Tradotto con l’IA</string>
+    <string name="settings_ai_note_hint">L’IA può commettere errori, quindi alcune parole potrebbero essere sbagliate.</string>
+    <string name="settings_report_mistake">Segnala un errore di traduzione</string>
+    <string name="settings_report_mistake_hint">Apre GitHub; serve un account gratuito.</string>
+    <string name="settings_app_language">Lingua dell’app</string>
+    <string name="settings_language_automatic">Automatica (%1$s)</string>
+    <string name="settings_language_automatic_hint">Usa la lingua del telefono, oppure l’inglese se Saltboard non è disponibile in quella lingua.</string>
+    <string name="settings_language_needs_android">Per scegliere la lingua serve Android %1$d o versioni successive.</string>
+</resources>

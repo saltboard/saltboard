@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Italian (it). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="metric_icon_steps">Impronte sulla sabbia</string>
+    <string name="metric_icon_distance">Percorso verso un segnaposto</string>
+    <string name="metric_icon_calories">Fiamma</string>
+    <string name="metric_icon_intensity">Fulmine sopra un’onda</string>
+    <string name="metric_icon_body_battery">Batteria</string>
+    <string name="metric_icon_sleep">Luna sul mare</string>
+    <string name="metric_icon_heart_rate">Cuore</string>
+    <string name="metric_icon_hrv">Cuore con linea del battito</string>
+    <string name="metric_icon_stress">Indicatore sopra il mare mosso</string>
+    <string name="metric_icon_spo2">Goccia di sangue con bolle di ossigeno</string>
+    <string name="metric_icon_weight">Bilancia</string>
+    <string name="metric_icon_vo2max">Polmoni</string>
+    <string name="metric_icon_fitness_age">Clessidra</string>
+    <string name="metric_icon_duration">Cronometro</string>
+    <string name="metric_icon_speed">Tavola da surf con linee di velocità</string>
+    <string name="metric_icon_elevation">Onda lunga con freccia verso l’alto</string>
+    <string name="metric_icon_power">Fulmine</string>
+    <string name="metric_icon_training">Bersaglio</string>
+    <string name="metric_icon_swim">Nuotatore</string>
+    <string name="metric_icon_water_temp">Termometro nel mare</string>
+    <string name="metric_icon_waves">Onda che si infrange</string>
+    <string name="metric_icon_sweat_loss">Noce di cocco con cannuccia</string>
+</resources>

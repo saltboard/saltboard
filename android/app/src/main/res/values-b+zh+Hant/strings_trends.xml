@@ -75,6 +75,7 @@
     </plurals>
     <string name="trends_chart_desc_empty">%1$s：此時段沒有資料。</string>
     <string name="trends_a_week">/週</string>
+    <string name="trends_per_week_value">每週 %1$s</string>
     <string name="trends_today_so_far">今天到目前</string>
     <string name="trends_total_so_far">合計 %1$s，含今天到目前的資料</string>
     <string name="trends_today_included">含今天到目前的資料</string>

@@ -21,4 +21,6 @@
     <locale android:name="pt-PT" />
     <!-- Indonesian by Android's legacy code, like values-in and Android's own sample. -->
     <locale android:name="in" />
+    <locale android:name="it" />
+    <locale android:name="nl" />
 </locale-config>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Italian (it). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <plurals name="sessions_offer_apart">
+        <item quantity="one">%1$s: %2$s sessione, %3$s di pausa</item>
+        <item quantity="many">%1$s: %2$s di sessioni, %3$s di pausa</item>
+        <item quantity="other">%1$s: %2$s sessioni, %3$s di pausa</item>
+    </plurals>
+    <plurals name="sessions_offer_in_a_row">
+        <item quantity="one">%1$s: %2$s sessione di fila</item>
+        <item quantity="many">%1$s: %2$s di sessioni di fila</item>
+        <item quantity="other">%1$s: %2$s sessioni di fila</item>
+    </plurals>
+    <string name="sessions_join">Unisci</string>
+    <string name="sessions_keep_apart">Tieni separate</string>
+    <string name="sessions_join_with">Unisci con…</string>
+    <plurals name="sessions_joined_only_here">
+        <item quantity="one">%1$s sessione unita, solo in Saltboard</item>
+        <item quantity="many">%1$s di sessioni unite, solo in Saltboard</item>
+        <item quantity="other">%1$s sessioni unite, solo in Saltboard</item>
+    </plurals>
+    <string name="sessions_kept_apart">Le sessioni restano separate</string>
+    <string name="sessions_not_stored">Salvataggio sul telefono non riuscito</string>
+    <string name="joined_whole">Totale</string>
+    <string name="joined_part">Parte %1$s</string>
+    <string name="joined_in_part">nella parte %1$s</string>
+    <string name="joined_whole_value">Totale: %1$s</string>
+    <string name="joined_part_value">Parte %1$s: %2$s</string>
+    <string name="joined_recorded">Registrato</string>
+    <string name="joined_fastest_wave">Onda più veloce</string>
+    <string name="joined_longest_wave">Onda più lunga</string>
+    <string name="joined_longest_wave_time">Tempo dell’onda più lunga</string>
+    <string name="joined_start">Inizio</string>
+    <string name="joined_break">Pausa</string>
+    <string name="joined_start_to_finish">Dall’inizio alla fine</string>
+    <plurals name="joined_map_description">
+        <item quantity="one">Mappa con la traccia di %1$s parte</item>
+        <item quantity="many">Mappa con le tracce di %1$s di parti</item>
+        <item quantity="other">Mappa con le tracce di %1$s parti</item>
+    </plurals>
+    <string name="joined_map_part">Mappa con la traccia della parte %1$s</string>
+    <string name="joined_part_no_gps">Nessun GPS nella parte %1$s</string>
+    <plurals name="joined_hr_description">
+        <item quantity="one">Frequenza cardiaca di %1$s parte nell’arco della giornata: media %2$s, massima %3$s battiti al minuto</item>
+        <item quantity="many">Frequenza cardiaca di %1$s di parti nell’arco della giornata, con uno spazio vuoto per ogni pausa: media %2$s, massima %3$s battiti al minuto</item>
+        <item quantity="other">Frequenza cardiaca di %1$s parti nell’arco della giornata, con uno spazio vuoto per ogni pausa: media %2$s, massima %3$s battiti al minuto</item>
+    </plurals>
+    <string name="joined_part_missing">La parte %1$s non è ancora completa su questo telefono. I dettagli mancanti compariranno quando sarà caricata.</string>
+    <string name="joined_part_details">Dettagli della parte %1$s</string>
+    <string name="joined_no_value">nessun valore</string>
+    <string name="joined_more">Altre opzioni</string>
+</resources>

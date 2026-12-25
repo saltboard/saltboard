@@ -279,22 +279,25 @@ data class QaRequest(
             }.distinct()
         }
 
-        /** The phone's locale for a language: its usual region, so formats and units match. */
-        fun systemLocale(language: String): Locale = Locale.forLanguageTag(
-            when (language) {
-                "en" -> "en-US"
-                "pl" -> "pl-PL"
-                "ar" -> "ar-EG"
-                "ru" -> "ru-RU"
-                "de" -> "de-DE"
-                "es" -> "es-ES"
-                "fr" -> "fr-FR"
-                "zh-Hans" -> "zh-Hans-CN"
-                "zh-Hant" -> "zh-Hant-TW"
-                "ja" -> "ja-JP"
-                "in" -> "id-ID"
-                else -> language
-            },
+        /** The usual region of a language whose tag has none, so formats and units match. */
+        private val PHONE_TAGS = mapOf(
+            "en" to "en-US",
+            "pl" to "pl-PL",
+            "ar" to "ar-EG",
+            "ru" to "ru-RU",
+            "de" to "de-DE",
+            "es" to "es-ES",
+            "fr" to "fr-FR",
+            "zh-Hans" to "zh-Hans-CN",
+            "zh-Hant" to "zh-Hant-TW",
+            "ja" to "ja-JP",
+            "in" to "id-ID",
+            "it" to "it-IT",
+            "nl" to "nl-NL",
         )
+
+        /** The phone's locale for a language: its usual region, so formats and units match. */
+        fun systemLocale(language: String): Locale =
+            Locale.forLanguageTag(PHONE_TAGS[language] ?: language)
     }
 }

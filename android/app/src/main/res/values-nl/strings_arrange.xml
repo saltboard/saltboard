@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Dutch (nl). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="arrange_title">Vandaag indelen</string>
+    <string name="arrange_settings_hint">Blokken verplaatsen of verbergen</string>
+    <string name="arrange_hint">Sleep de blokken in de volgorde die je wilt en zet uit wat je wilt verbergen. Dit geldt voor elke dag. De waarden blijven in Trends en Ik.</string>
+    <string name="arrange_always_on_top">Altijd bovenaan</string>
+    <string name="arrange_activity">Activiteit van de dag</string>
+    <string name="arrange_vitals">HS in rust, HRV en stress</string>
+    <string name="arrange_no_data">Nog geen gegevens van je horloge</string>
+    <string name="arrange_estimate_day">Alleen op de dag van een nieuwe schatting</string>
+    <string name="arrange_position">%1$s, %2$s van %3$s</string>
+    <string name="arrange_move">%1$s verplaatsen</string>
+    <string name="arrange_move_up">Omhoog</string>
+    <string name="arrange_move_down">Omlaag</string>
+    <string name="arrange_restore">Standaardvolgorde herstellen</string>
+    <string name="arrange_restored">Standaardvolgorde hersteld, alle blokken zichtbaar</string>
+</resources>

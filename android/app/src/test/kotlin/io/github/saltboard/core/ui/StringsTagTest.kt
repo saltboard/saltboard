@@ -27,7 +27,7 @@ class StringsTagTest {
     @Test
     fun anUnshippedLanguageFallsBackToEnglish() {
         assertEquals("en", tag("ko-KR"))
-        assertEquals("en", tag("nl-NL", "fi-FI"))
+        assertEquals("en", tag("da-DK", "fi-FI"))
         assertEquals("en", tag())
     }
 
@@ -44,6 +44,8 @@ class StringsTagTest {
         assertEquals("pl", tag("pl-DE"))
         assertEquals("ar", tag("ar-EG-u-nu-arab"))
         assertEquals("de", tag("de-CH"))
+        assertEquals("it", tag("it-CH"))
+        assertEquals("nl", tag("nl-BE"))
         assertEquals("ja", tag("ja-JP"))
     }
 
@@ -58,8 +60,8 @@ class StringsTagTest {
 
     @Test
     fun theFirstShippedLanguageInTheListWins() {
-        assertEquals("pl", tag("nl-NL", "pl-PL", "de-DE"))
-        assertEquals("en", tag("nl-NL", "en-US", "pl-PL"))
+        assertEquals("pl", tag("da-DK", "pl-PL", "de-DE"))
+        assertEquals("en", tag("da-DK", "en-US", "pl-PL"))
     }
 
     @Test

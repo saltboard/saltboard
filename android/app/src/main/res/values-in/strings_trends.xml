@@ -88,6 +88,7 @@
 
     <string name="trends_chart_desc_empty">%1$s: tidak ada data untuk periode ini.</string>
     <string name="trends_a_week">per minggu</string>
+    <string name="trends_per_week_value">%1$s per minggu</string>
     <string name="trends_today_so_far">hari ini sejauh ini</string>
     <string name="trends_total_so_far">Total %1$s, termasuk hari ini sejauh ini</string>
     <string name="trends_today_included">termasuk hari ini sejauh ini</string>

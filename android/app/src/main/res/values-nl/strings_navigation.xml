@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Dutch (nl). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="period_today">Vandaag</string>
+    <string name="period_yesterday">Gisteren</string>
+    <string name="period_this_week">Deze week</string>
+    <string name="period_this_month">Deze maand</string>
+    <string name="period_last_week">Vorige week</string>
+    <string name="period_last_month">Vorige maand</string>
+
+    <string name="period_go_to_today">Naar vandaag</string>
+    <string name="period_go_to_this_week">Naar deze week</string>
+    <string name="period_go_to_this_month">Naar deze maand</string>
+    <string name="period_previous_day">Vorige dag, %1$s</string>
+    <string name="period_next_day">Volgende dag, %1$s</string>
+    <string name="period_previous_week">Vorige week, %1$s</string>
+    <string name="period_next_week">Volgende week, %1$s</string>
+    <string name="period_previous_month">Vorige maand, %1$s</string>
+    <string name="period_next_month">Volgende maand, %1$s</string>
+    <string name="period_choose_day">Kies een dag</string>
+    <string name="period_choose_week">Kies een week</string>
+    <string name="period_choose_month">Kies een maand</string>
+
+    <string name="period_previous_year">Vorig jaar</string>
+    <string name="period_next_year">Volgend jaar</string>
+    <string name="period_ok">OK</string>
+
+    <string name="period_open_day">Dag openen</string>
+    <string name="period_cell_steps">%1$s, %2$s stappen, %3$d procent van het doel</string>
+    <string name="period_cell_no_data">%1$s, geen gegevens</string>
+    <string name="period_cell_activity">, activiteit</string>
+
+    <string name="activities_newest_first">Nieuwste eerst</string>
+    <string name="activities_show">Activiteiten tonen</string>
+    <string name="activities_filter_empty">Geen activiteiten voor dit filter</string>
+
+    <string name="freshness_as_of">stand van %1$s</string>
+    <string name="freshness_offline">Offline · opgeslagen %1$s</string>
+    <string name="freshness_online">Weer online</string>
+    <string name="freshness_refresh">Vernieuwen</string>
+</resources>

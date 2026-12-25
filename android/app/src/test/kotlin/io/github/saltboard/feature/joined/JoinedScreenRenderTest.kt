@@ -18,6 +18,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
+import io.github.saltboard.R
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.units.UnitSystem
@@ -120,10 +121,23 @@ class JoinedScreenRenderTest {
         show()
         val whole = read("Whole, ")
         assertTrue(whole, whole.startsWith("Whole, 17 waves, "))
-        assertTrue(whole, "Fastest wave 22.3" in whole)
-        assertTrue(whole, "22.3 kilometers per hour in part 2" in whole)
+        assertTrue(whole, "Fastest wave, 22.3 kilometers per hour, in part 2" in whole)
         assertTrue(whole, "in part 1" in whole)
         assertFalse("symbols: $whole", "km/h" in whole)
+    }
+
+    /** The label, the number and the part have the comma of the language between them. */
+    @Test
+    @Config(qualifiers = "b+zh+Hans+CN-w411dp-h914dp-mdpi")
+    fun theNumbersAreJoinedAsChineseDoesIt() {
+        AppLocale.load(FakeAppLanguage(system = listOf("zh-Hans-CN")))
+        show()
+        val whole = read("全部，")
+        val label = compose.activity.getString(R.string.joined_fastest_wave)
+        val part = compose.activity.getString(R.string.joined_in_part, "2")
+        assertTrue(whole, "$label，" in whole)
+        assertTrue(whole, "，$part" in whole)
+        assertFalse("a space before the part: $whole", " $part" in whole)
     }
 
     @Test

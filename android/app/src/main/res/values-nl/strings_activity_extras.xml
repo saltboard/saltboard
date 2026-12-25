@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Dutch (nl). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="settings_surf_art">Illustraties</string>
+    <string name="settings_surf_art_hint">Sportscènes en speelse vergelijkingen</string>
+
+    <string name="act_sweat_loss">Zweetverlies</string>
+    <string name="act_sweat_garmin_estimate">Schatting van Garmin</string>
+    <string name="act_sweat_info_text">Zweetverlies is Garmins schatting van het vocht dat je tijdens deze activiteit hebt verloren. Garmin publiceert niet hoe het wordt berekend, dus zie het als een ruwe indicatie. Het is geen advies over hoeveel je moet drinken.</string>
+
+    <plurals name="cmp_palms">
+        <item quantity="one">≈ %1$s palmboom</item>
+        <item quantity="other">≈ %1$s palmbomen</item>
+    </plurals>
+    <plurals name="cmp_pool_lengths">
+        <item quantity="one">≈ %1$s olympische baan</item>
+        <item quantity="other">≈ %1$s olympische banen</item>
+    </plurals>
+    <string name="cmp_palm_info">Ter vergelijking: een hoge kokospalm is ongeveer %1$s hoog.</string>
+    <string name="cmp_pool_info">Ter vergelijking: één baan in een olympisch zwembad is %1$s lang.</string>
+    <string name="act_stat_info_action">Details tonen</string>
+
+    <string name="act_laps_title">Ronden</string>
+    <string name="act_splits_title">Splits</string>
+    <string name="act_intervals_title">Intervallen</string>
+    <string name="act_splits_per_km">per km</string>
+    <string name="act_intervals_repeat">%1$d × %2$s</string>
+    <string name="act_laps_auto">Auto Lap elke %1$s</string>
+    <string name="act_laps_button">Rondeknop</string>
+    <string name="act_splits_computed">Berekend uit gps (geen ronden geregistreerd)</string>
+    <string name="act_laps_workout">Trainingsstappen van het horloge</string>
+    <string name="act_laps_pool">Zwembad %1$s</string>
+    <string name="act_laps_faster">sneller</string>
+    <string name="act_laps_slower">langzamer</string>
+    <string name="act_laps_elevation_note">Gekleurd = hoogteprofiel</string>
+    <string name="act_laps_grey_note">Grijs = warming-up, herstel, cooling-down</string>
+    <string name="act_laps_rest_note">Grijs = rust</string>
+    <string name="act_laps_fastest">Snelste</string>
+    <string name="act_col_lap">Ronde</string>
+    <string name="act_col_km">km</string>
+    <string name="act_col_interval">Interval</string>
+    <string name="act_col_step">Stap</string>
+    <string name="act_col_pace_km">Tempo /km</string>
+    <string name="act_col_pace_per_meters">Tempo /%1$s m</string>
+    <string name="act_col_pace_per_yards">Tempo /%1$s yd</string>
+    <string name="act_col_split_per_meters">Split /%1$s m</string>
+    <string name="act_col_pace">Tempo</string>
+    <string name="act_col_vs_avg">vs. gem.</string>
+    <string name="act_col_avg_hr">Gem. HS</string>
+    <string name="act_col_dist">Afst.</string>
+    <string name="act_col_time">Tijd</string>
+    <string name="act_col_kmh">km/u</string>
+    <string name="act_col_avg_w">Gem. W</string>
+    <string name="act_col_elev">Hoogte ↑ / ↓</string>
+    <string name="act_col_swolf">SWOLF</string>
+    <string name="act_lap_rest">Rust %1$s</string>
+    <string name="act_lap_length">Baan %1$d</string>
+    <string name="act_step_warmup">Warming-up</string>
+    <string name="act_step_cooldown">Cooling-down</string>
+    <string name="act_step_recovery">Herstel</string>
+    <string name="act_step_rest">Rust</string>
+    <string name="act_step_work">Inspanning</string>
+    <string name="act_step_numbered">%1$d · %2$s</string>
+    <string name="act_laps_show_all">Alles tonen (%1$d)</string>
+    <string name="act_laps_show_lengths">Banen tonen: %1$s</string>
+    <string name="act_laps_hide_lengths">Banen verbergen: %1$s</string>
+    <string name="act_lap_faster_by">%1$s sneller dan gemiddeld</string>
+    <string name="act_lap_slower_by">%1$s langzamer dan gemiddeld</string>
+    <string name="act_lap_same_as_avg">gelijk aan het gemiddelde</string>
+    <string name="act_lap_hr_spoken">hartslag %1$s</string>
+    <string name="act_lap_power_spoken">gemiddeld vermogen %1$s</string>
+    <string name="act_lap_climb_spoken">stijging %1$s, daling %2$s</string>
+    <string name="act_lap_show_whole">De hele activiteit tonen</string>
+    <string name="act_laps_chart_description">%1$s vergeleken met het gemiddelde van %2$s.</string>
+    <string name="act_laps_chart_fastest">Snelste: %1$s, %2$s, %3$s.</string>
+    <string name="act_laps_chart_slowest">Langzaamste: %1$s, %2$s.</string>
+    <string name="act_stat_lap_calories">Calorieën · totaal van de ronde</string>
+
+    <string name="act_lap_number">Ronde %1$d</string>
+    <string name="act_split_number">Split %1$d</string>
+    <string name="act_interval_number">Interval %1$d</string>
+    <string name="act_lap_no_gps">Geen gps voor deze ronde</string>
+    <string name="act_split_no_gps">Geen gps voor deze split</string>
+    <string name="act_interval_no_gps">Geen gps voor dit interval</string>
+    <string name="act_map_of_lap">Kaart van ronde %1$d</string>
+    <string name="act_map_of_split">Kaart van split %1$d</string>
+    <string name="act_map_of_interval">Kaart van interval %1$d</string>
+    <string name="act_map_no_route_wave">Geen route op de kaart voor golf %1$d</string>
+    <string name="act_map_no_route_run">Geen route op de kaart voor afdaling %1$d</string>
+    <string name="act_map_no_route_lap">Geen route op de kaart voor ronde %1$d</string>
+    <string name="act_map_no_route_split">Geen route op de kaart voor split %1$d</string>
+    <string name="act_map_no_route_interval">Geen route op de kaart voor interval %1$d</string>
+    <string name="act_map_of_whole_session">Kaart van de hele sessie</string>
+    <string name="act_map_of_whole_run">Kaart van de hele run</string>
+    <string name="act_map_of_whole_walk">Kaart van de hele wandeling</string>
+    <string name="act_map_of_whole_hike">Kaart van de hele hike</string>
+    <string name="act_map_of_whole_ride">Kaart van de hele rit</string>
+    <string name="act_map_of_whole_swim">Kaart van de hele zwemsessie</string>
+    <string name="act_map_of_whole_activity">Kaart van de hele activiteit</string>
+    <string name="act_whole_session">Sessie</string>
+    <string name="act_whole_run">Hele run</string>
+    <string name="act_whole_walk">Hele wandeling</string>
+    <string name="act_whole_hike">Hele hike</string>
+    <string name="act_whole_ride">Hele rit</string>
+    <string name="act_whole_swim">Hele zwemsessie</string>
+    <string name="act_whole_activity">Hele activiteit</string>
+    <plurals name="act_count_waves">
+        <item quantity="one">%1$d golf</item>
+        <item quantity="other">%1$d golven</item>
+    </plurals>
+    <plurals name="act_count_runs">
+        <item quantity="one">%1$d afdaling</item>
+        <item quantity="other">%1$d afdalingen</item>
+    </plurals>
+    <plurals name="act_count_laps">
+        <item quantity="one">%1$d ronde</item>
+        <item quantity="other">%1$d ronden</item>
+    </plurals>
+    <plurals name="act_count_splits">
+        <item quantity="one">%1$d split</item>
+        <item quantity="other">%1$d splits</item>
+    </plurals>
+    <plurals name="act_count_intervals">
+        <item quantity="one">%1$d interval</item>
+        <item quantity="other">%1$d intervallen</item>
+    </plurals>
+    <string name="act_scope_entry_of">%1$s van %2$d</string>
+    <string name="act_scope_stats_entry">De gegevens gelden alleen voor deze selectie</string>
+    <string name="act_scope_announce_whole">%1$s, %2$s. De gegevens gelden voor het geheel.</string>
+
+    <string name="act_fit_title_waves">Golven niet geladen</string>
+    <string name="act_fit_title_laps">Ronden niet geladen</string>
+    <string name="act_fit_title_details">Sommige details zijn niet geladen</string>
+    <string name="act_fit_offline">Je bent offline. Golven, afdalingen, ronden en het horlogemodel komen uit het activiteitenbestand, dat Saltboard één keer van Garmin downloadt. Zodra je weer online bent, probeert de app het opnieuw.</string>
+    <string name="act_fit_rate_limited">Garmin heeft het nu druk, dus het activiteitenbestand met golven, afdalingen, ronden en het horlogemodel kon niet worden gedownload. Probeer het over een minuut opnieuw.</string>
+    <string name="act_fit_failed">Het activiteitenbestand met golven, afdalingen, ronden en het horlogemodel kon niet van Garmin worden gedownload.</string>
+    <string name="act_fit_no_file">Garmin heeft geen bestand van het horloge voor deze activiteit, dus golven, afdalingen, ronden en het horlogemodel worden niet getoond.</string>
+    <string name="act_fit_unreadable">Saltboard kon het bestand van het horloge voor deze activiteit niet lezen, dus golven, afdalingen, ronden en het horlogemodel worden niet getoond.</string>
+    <string name="act_loading_map">Kaart laden</string>
+    <string name="act_loading_heart_rate_chart">Hartslaggrafiek laden</string>
+    <string name="act_loading_speed_chart">Snelheidsgrafiek laden</string>
+    <string name="act_details_title">Kaart en grafieken niet geladen</string>
+    <string name="act_details_offline">Je bent offline. De kaart en grafieken worden geladen zodra je weer online bent.</string>
+    <string name="act_details_failed">Garmin heeft de kaart en grafieken niet gestuurd. Probeer het zo opnieuw.</string>
+    <string name="act_details_title_charts">Grafieken niet geladen</string>
+    <string name="act_details_offline_charts">Je bent offline. De grafieken worden geladen zodra je weer online bent.</string>
+    <string name="act_details_failed_charts">Garmin heeft de grafieken niet gestuurd. Probeer het zo opnieuw.</string>
+    <string name="act_details_title_map">Kaart niet geladen</string>
+    <string name="act_details_offline_map">Je bent offline. De kaart wordt geladen zodra je weer online bent.</string>
+    <string name="act_details_failed_map">Garmin heeft de kaart niet gestuurd. Probeer het zo opnieuw.</string>
+</resources>

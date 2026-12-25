@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Italian (it). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="period_today">Oggi</string>
+    <string name="period_yesterday">Ieri</string>
+    <string name="period_this_week">Questa settimana</string>
+    <string name="period_this_month">Questo mese</string>
+    <string name="period_last_week">Settimana scorsa</string>
+    <string name="period_last_month">Mese scorso</string>
+
+    <string name="period_go_to_today">Vai a oggi</string>
+    <string name="period_go_to_this_week">Vai a questa settimana</string>
+    <string name="period_go_to_this_month">Vai a questo mese</string>
+    <string name="period_previous_day">Giorno precedente, %1$s</string>
+    <string name="period_next_day">Giorno successivo, %1$s</string>
+    <string name="period_previous_week">Settimana precedente, %1$s</string>
+    <string name="period_next_week">Settimana successiva, %1$s</string>
+    <string name="period_previous_month">Mese precedente, %1$s</string>
+    <string name="period_next_month">Mese successivo, %1$s</string>
+    <string name="period_choose_day">Scegli un giorno</string>
+    <string name="period_choose_week">Scegli una settimana</string>
+    <string name="period_choose_month">Scegli un mese</string>
+
+    <string name="period_previous_year">Anno precedente</string>
+    <string name="period_next_year">Anno successivo</string>
+    <string name="period_ok">OK</string>
+
+    <string name="period_open_day">Apri il giorno</string>
+    <string name="period_cell_steps">%1$s, %2$s passi, %3$d per cento dell’obiettivo</string>
+    <string name="period_cell_no_data">%1$s, nessun dato</string>
+    <string name="period_cell_activity">, attività</string>
+
+    <string name="activities_newest_first">Prima le più recenti</string>
+    <string name="activities_show">Mostra le attività</string>
+    <string name="activities_filter_empty">Nessuna attività corrisponde a questo filtro</string>
+
+    <string name="freshness_as_of">aggiornato: %1$s</string>
+    <string name="freshness_offline">Offline · dati salvati: %1$s</string>
+    <string name="freshness_online">Di nuovo online</string>
+    <string name="freshness_refresh">Aggiorna</string>
+</resources>

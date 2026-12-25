@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Italian (it). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="act_chart_pace">Passo</string>
+    <string name="act_chart_elevation">Quota</string>
+    <string name="act_chart_cadence">Cadenza</string>
+    <string name="unit_spm">passi/min</string>
+    <string name="unit_rpm">rpm</string>
+    <string name="act_chart_summary">Media %1$s · min %2$s · max %3$s</string>
+    <string name="act_chart_summary_pace">Medio %1$s · più veloce %2$s · più lento %3$s</string>
+    <string name="act_chart_description">%1$s %2$s. Media %3$s, minimo %4$s, massimo %5$s.</string>
+    <string name="act_chart_description_pace">%1$s %2$s. Medio %3$s, più veloce %4$s, più lento %5$s.</string>
+    <string name="act_chart_over_distance">in base alla distanza</string>
+    <string name="act_chart_over_time">nel tempo</string>
+    <string name="act_chart_laps_legend">Fasce ombreggiate: un lap sì e uno no</string>
+    <string name="act_chart_laps_description">Le fasce ombreggiate indicano un lap sì e uno no.</string>
+    <string name="act_chart_time_axis">min</string>
+    <string name="act_chart_expand">Mostra il grafico</string>
+    <string name="act_chart_collapse">Nascondi il grafico</string>
+    <string name="act_chart_expanded">Espanso</string>
+    <string name="act_chart_collapsed">Compresso</string>
+    <string name="act_chart_elevation_hidden">Nessun grafico della quota: l’orologio ha registrato valori non validi.</string>
+    <string name="act_zones_title">Tempo nelle zone di frequenza cardiaca</string>
+    <string name="act_zones_source_watch">Le zone del tuo orologio</string>
+    <string name="act_zones_source_default">Zone predefinite di Garmin, con frequenza cardiaca massima %1$s bpm</string>
+    <string name="act_zones_counted">Calcolato dalle registrazioni della frequenza cardiaca</string>
+    <string name="act_zones_below">Sotto la zona %2$s: %1$s</string>
+    <string name="act_zone_short">Z%1$d</string>
+    <string name="act_zone_name">Zona %1$d</string>
+    <string name="act_zone_range">%1$d–%2$d bpm</string>
+    <string name="act_zone_range_open">%1$d+ bpm</string>
+    <string name="act_zone_percent">%1$d%%</string>
+    <string name="act_zone_row_spoken">Zona %1$d, %2$s, %3$s, %4$d per cento</string>
+    <string name="act_zone_range_spoken">da %1$d a %2$d battiti al minuto</string>
+    <string name="act_zone_range_open_spoken">%1$s e oltre</string>
+    <string name="act_zones_chart_description">Minuti in ogni zona di frequenza cardiaca. Più tempo in zona %1$d, %2$s.</string>
+    <string name="act_zone_tooltip">Zona %1$d · %2$s · %3$d%%</string>
+</resources>

@@ -4,7 +4,7 @@
 [![Release](https://img.shields.io/github/v/release/saltboard/saltboard?sort=semver)](https://github.com/saltboard/saltboard/releases/latest)
 [![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE)
 
-[Bahasa Indonesia](docs/readme/README.id.md) · [Deutsch](docs/readme/README.de.md) · **English** · [Español](docs/readme/README.es.md) · [Français](docs/readme/README.fr.md) · [Polski](docs/readme/README.pl.md) · [Português (Brasil)](docs/readme/README.pt-BR.md) · [Português (Portugal)](docs/readme/README.pt-PT.md) · [Русский](docs/readme/README.ru.md) · [العربية](docs/readme/README.ar.md) · [日本語](docs/readme/README.ja.md) · [简体中文](docs/readme/README.zh-Hans.md) · [繁體中文](docs/readme/README.zh-Hant.md)
+[Bahasa Indonesia](docs/readme/README.id.md) · [Deutsch](docs/readme/README.de.md) · **English** · [Español](docs/readme/README.es.md) · [Français](docs/readme/README.fr.md) · [Italiano](docs/readme/README.it.md) · [Nederlands](docs/readme/README.nl.md) · [Polski](docs/readme/README.pl.md) · [Português (Brasil)](docs/readme/README.pt-BR.md) · [Português (Portugal)](docs/readme/README.pt-PT.md) · [Русский](docs/readme/README.ru.md) · [العربية](docs/readme/README.ar.md) · [日本語](docs/readme/README.ja.md) · [简体中文](docs/readme/README.zh-Hans.md) · [繁體中文](docs/readme/README.zh-Hant.md)
 
 Saltboard is a free, open-source Android app that shows **your own** Garmin Connect data in a calmer,
 friendlier view. It is a hobby project, unofficial and not affiliated with Garmin.
@@ -22,8 +22,8 @@ friendlier view. It is a hobby project, unofficial and not affiliated with Garmi
 - **Your own key**: Saltboard reads your data directly from Garmin's official
   [Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api) with a key only you have.
 - **A companion to Garmin Connect**: it only reads and never writes to your Garmin account.
-- **Thirteen languages**: Arabic, Chinese (Simplified and Traditional), English, French, German, Indonesian, Japanese,
-  Polish, Portuguese (Brazil and Portugal), Russian and Spanish.
+- **Fifteen languages**: Arabic, Chinese (Simplified and Traditional), Dutch, English, French, German, Indonesian,
+  Italian, Japanese, Polish, Portuguese (Brazil and Portugal), Russian and Spanish.
 
 ## Screenshots
 

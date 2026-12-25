@@ -1,6 +1,6 @@
 # Saltboard — Twoje dane z Garmina, pięknie podane, na Androidzie
 
-[Bahasa Indonesia](README.id.md) · [Deutsch](README.de.md) · [English](../../README.md) · [Español](README.es.md) · [Français](README.fr.md) · **Polski** · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Русский](README.ru.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
+[Bahasa Indonesia](README.id.md) · [Deutsch](README.de.md) · [English](../../README.md) · [Español](README.es.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · **Polski** · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Русский](README.ru.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
 
 Saltboard to darmowa aplikacja open source na Androida, która pokazuje **Twoje własne** dane z Garmin Connect w spokojniejszej, przyjaźniejszej formie. To projekt hobbystyczny, nieoficjalny i niepowiązany z firmą Garmin.
 
@@ -12,7 +12,7 @@ Saltboard to darmowa aplikacja open source na Androida, która pokazuje **Twoje 
 - **Prywatność od podstaw**: bez konta, bez serwera Saltboard, bez analityki, bez reklam. Twoje dane zostają na Twoim telefonie.
 - **Twój własny klucz**: Saltboard czyta dane bezpośrednio z oficjalnego [Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api) Garmina, używając klucza, który masz tylko Ty.
 - **Uzupełnienie Garmin Connect**: aplikacja tylko czyta dane i nigdy niczego nie zapisuje na Twoim koncie Garmin.
-- **Trzynaście języków**: angielski, arabski, chiński (uproszczony i tradycyjny), francuski, hiszpański, indonezyjski, japoński, niemiecki, polski, portugalski (Brazylia i Portugalia) i rosyjski.
+- **Piętnaście języków**: angielski, arabski, chiński (uproszczony i tradycyjny), francuski, hiszpański, indonezyjski, japoński, niderlandzki, niemiecki, polski, portugalski (Brazylia i Portugalia), rosyjski i włoski.
 
 ## Zrzuty ekranu
 

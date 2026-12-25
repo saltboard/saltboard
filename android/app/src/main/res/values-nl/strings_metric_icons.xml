@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Dutch (nl). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="metric_icon_steps">Voetstappen in het zand</string>
+    <string name="metric_icon_distance">Route naar een speld op de kaart</string>
+    <string name="metric_icon_calories">Vlam</string>
+    <string name="metric_icon_intensity">Bliksemschicht boven een golf</string>
+    <string name="metric_icon_body_battery">Batterij</string>
+    <string name="metric_icon_sleep">Maan boven zee</string>
+    <string name="metric_icon_heart_rate">Hart</string>
+    <string name="metric_icon_hrv">Hart met hartslaglijn</string>
+    <string name="metric_icon_stress">Meter boven woelig water</string>
+    <string name="metric_icon_spo2">Bloeddruppel met zuurstofbelletjes</string>
+    <string name="metric_icon_weight">Weegschaal</string>
+    <string name="metric_icon_vo2max">Longen</string>
+    <string name="metric_icon_fitness_age">Zandloper</string>
+    <string name="metric_icon_duration">Stopwatch</string>
+    <string name="metric_icon_speed">Surfplank met snelheidslijnen</string>
+    <string name="metric_icon_elevation">Deining met een pijl omhoog</string>
+    <string name="metric_icon_power">Bliksemschicht</string>
+    <string name="metric_icon_training">Doelwit</string>
+    <string name="metric_icon_swim">Zwemmer</string>
+    <string name="metric_icon_water_temp">Thermometer in zee</string>
+    <string name="metric_icon_waves">Brekende golf</string>
+    <string name="metric_icon_sweat_loss">Kokosnoot met een rietje</string>
+</resources>

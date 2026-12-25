@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Dutch (nl). Translated with AI (rules: docs/ux-i18n.md).
+     Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
+<resources>
+    <string name="act_chart_pace">Tempo</string>
+    <string name="act_chart_elevation">Hoogte</string>
+    <string name="act_chart_cadence">Cadans</string>
+    <string name="unit_spm">spm</string>
+    <string name="unit_rpm">rpm</string>
+    <string name="act_chart_summary">Gem. %1$s · min. %2$s · max. %3$s</string>
+    <string name="act_chart_summary_pace">Gem. %1$s · snelste %2$s · langzaamste %3$s</string>
+    <string name="act_chart_description">%1$s %2$s. Gemiddeld %3$s, laagste %4$s, hoogste %5$s.</string>
+    <string name="act_chart_description_pace">%1$s %2$s. Gemiddeld %3$s, snelste %4$s, langzaamste %5$s.</string>
+    <string name="act_chart_over_distance">over de afstand</string>
+    <string name="act_chart_over_time">over de tijd</string>
+    <string name="act_chart_laps_legend">Gekleurde stroken: om de andere ronde</string>
+    <string name="act_chart_laps_description">Gekleurde stroken markeren om de andere ronde.</string>
+    <string name="act_chart_time_axis">min</string>
+    <string name="act_chart_expand">Grafiek tonen</string>
+    <string name="act_chart_collapse">Grafiek verbergen</string>
+    <string name="act_chart_expanded">Uitgevouwen</string>
+    <string name="act_chart_collapsed">Ingevouwen</string>
+    <string name="act_chart_elevation_hidden">Geen hoogtegrafiek: het horloge heeft een ongeldige hoogte geregistreerd.</string>
+    <string name="act_zones_title">Tijd in hartslagzones</string>
+    <string name="act_zones_source_watch">De zones van je horloge</string>
+    <string name="act_zones_source_default">Standaardzones van Garmin bij een maximale hartslag van %1$s bpm</string>
+    <string name="act_zones_counted">Berekend uit de geregistreerde hartslag</string>
+    <string name="act_zones_below">Onder zone %2$s: %1$s</string>
+    <string name="act_zone_short">Z%1$d</string>
+    <string name="act_zone_name">Zone %1$d</string>
+    <string name="act_zone_range">%1$d–%2$d bpm</string>
+    <string name="act_zone_range_open">%1$d+ bpm</string>
+    <string name="act_zone_percent">%1$d%%</string>
+    <string name="act_zone_row_spoken">Zone %1$d, %2$s, %3$s, %4$d procent</string>
+    <string name="act_zone_range_spoken">%1$d tot %2$d slagen per minuut</string>
+    <string name="act_zone_range_open_spoken">%1$s en meer</string>
+    <string name="act_zones_chart_description">Minuten in elke hartslagzone. Meeste tijd in zone %1$d, %2$s.</string>
+    <string name="act_zone_tooltip">Zone %1$d · %2$s · %3$d%%</string>
+</resources>

@@ -117,6 +117,36 @@ class SpokenTextLanguagesTest {
         kcal(1, "1 quilocaloria ativa"),
     )
 
+    @Test
+    @Config(qualifiers = "it-rIT")
+    fun italianUnitsAgreeWithTheirNumber() = assertReads(
+        "it-IT",
+        spoken("Lap 1 di 3, Più veloce. I dati si riferiscono solo a questa selezione") {
+            entry(ScopeNoun.Lap, 1)
+        },
+        spoken("2 ore 5 minuti 1 secondo") { spokenActivityDuration(7_501.0, withSeconds = true) },
+        rpm(0, "0 giri al minuto"),
+        rpm(1, "1 giro al minuto"),
+        rpm(90, "90 giri al minuto"),
+        kcal(1, "1 chilocaloria attiva"),
+        kcal(525, "525 chilocalorie attive"),
+    )
+
+    /** "Uur" stays singular after a number, "minuut" does not. */
+    @Test
+    @Config(qualifiers = "nl-rNL")
+    fun dutchUnitsAgreeWithTheirNumber() = assertReads(
+        "nl-NL",
+        spoken("Ronde 1 van 3, Snelste. De gegevens gelden alleen voor deze selectie") {
+            entry(ScopeNoun.Lap, 1)
+        },
+        spoken("2 uur 5 minuten 1 seconde") { spokenActivityDuration(7_501.0, withSeconds = true) },
+        rpm(1, "1 omwenteling per minuut"),
+        rpm(90, "90 omwentelingen per minuut"),
+        kcal(1, "1 actieve kilocalorie"),
+        kcal(525, "525 actieve kilocalorieën"),
+    )
+
     /** What a composable writes, and what it should. */
     private class Spoken(val expected: String, val text: @Composable () -> String)
 

@@ -89,7 +89,8 @@ internal fun ActivityRow(
         // Read as shown: minutes, no seconds.
         duration?.let { spokenActivityDuration(it) },
         distance?.let { spokenMeasure(it) },
-        key?.let { "${stringResource(it.label)} ${spokenRowMetric(it)}" },
+        key?.let { stringResource(it.label) },
+        key?.let { spokenRowMetric(it) },
     )
     // The badge morphs to a circle while the row is pressed; the row grows into the detail.
     val interactions = remember { MutableInteractionSource() }
