@@ -31,7 +31,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -102,18 +101,9 @@ fun SaltboardMainTopBar(
         MaterialTheme.colorScheme.background
     }
     val text = BarText(title, subtitle, period?.order ?: 0)
-    val line = MaterialTheme.colorScheme.outlineVariant
     TranslucentTopBarContainer {
         Surface(
-            modifier = modifier.fillMaxWidth().then(
-                if (page == Color.Transparent) {
-                    Modifier.drawBehind {
-                        drawRect(line, androidx.compose.ui.geometry.Offset(0f, size.height - 1f))
-                    }
-                } else {
-                    Modifier
-                },
-            ),
+            modifier = modifier.fillMaxWidth(),
             color = page,
             contentColor = MaterialTheme.colorScheme.onSurface,
         ) {

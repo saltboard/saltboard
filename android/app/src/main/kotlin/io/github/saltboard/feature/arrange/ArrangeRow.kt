@@ -191,7 +191,7 @@ private fun stepsFrom(place: RowPlace, onStep: (Int) -> Unit): List<SaltboardMen
 private fun Handle(name: String, moves: List<SaltboardMenuItem>, modifier: Modifier) {
     var open by remember { mutableStateOf(false) }
     Box(modifier.padding(end = SaltboardSpacing.xxs)) {
-        IconButton(onClick = { open = false }, shapes = saltboardIconButtonShapes()) {
+        IconButton(onClick = { open = true }, shapes = saltboardIconButtonShapes()) {
             Icon(
                 Icons.Filled.DragHandle,
                 contentDescription = stringResource(R.string.arrange_move, name),

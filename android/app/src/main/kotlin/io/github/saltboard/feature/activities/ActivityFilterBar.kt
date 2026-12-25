@@ -104,7 +104,7 @@ internal fun ActivityFilterBar(
     LaunchedEffect(filter, facets == null) {
         // The chips of this composition have their places only after its layout.
         withFrameNanos {}
-        
+        if (filter.hasTypes) chosen.bringIntoView() else chipScroll.animateScrollTo(0)
     }
     // A drag against either end of the row: one "wall" double click (design.md §8) and the
     // pager's stretch and spring-back (§2.4).
