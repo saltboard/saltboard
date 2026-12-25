@@ -118,7 +118,7 @@ class KeyboardFocusTest {
     fun aRowOfTheListStaysClearOfTheMonthsHeader() = walkActivities("", LIST_STOPS)
 
     @Test
-    fun aRowOfTheListStaysClearOfTheTranslucentBars() = 
+    fun aRowOfTheListStaysClearOfTheTranslucentBars() =
         walkActivities("use_translucent_bars=on", LIST_STOPS / 2)
 
     private fun walkActivities(settings: String, presses: Int) {
