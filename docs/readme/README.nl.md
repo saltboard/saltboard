@@ -21,24 +21,24 @@ De gegevens zijn verzonnen en horen bij geen enkel echt persoon. De schermafbeel
 <table>
 <tr>
 <td align="center" valign="top" width="33%"><b>Vandaag</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/today-dark.webp"><img alt="Vandaag: stappen richting het doel, de activiteit van de dag, Body Battery, intensiteitsminuten, calorieën en slaap" src="../screenshots/today-light.webp"></picture>
+<a href="../screenshots/today-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/today-dark.webp"><img alt="Vandaag: stappen richting het doel, de activiteit van de dag, Body Battery, intensiteitsminuten, calorieën en slaap" src="../screenshots/today-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>Trends</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/trends-dark.webp"><img alt="Trends, een maand: het gemiddelde aantal stappen per dag en een kalender die de dagen markeert waarop het doel is gehaald" src="../screenshots/trends-light.webp"></picture>
+<a href="../screenshots/trends-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/trends-dark.webp"><img alt="Trends, een maand: het gemiddelde aantal stappen per dag en een kalender die de dagen markeert waarop het doel is gehaald" src="../screenshots/trends-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>Activiteiten</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activities-dark.webp"><img alt="Activiteiten: een lijst met een hardlooprondje, een fietsrit, een zwemsessie en andere sporten, elk met een eigen kleur" src="../screenshots/activities-light.webp"></picture>
+<a href="../screenshots/activities-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activities-dark.webp"><img alt="Activiteiten: een lijst met een hardlooprondje, een fietsrit, een zwemsessie en andere sporten, elk met een eigen kleur" src="../screenshots/activities-light.webp"></picture></a>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="33%"><b>Een activiteit</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activity-dark.webp"><img alt="Een activiteit: een wakesurfsessie met de golven, de tijd op de golf, de afstand en de route op een kaart" src="../screenshots/activity-light.webp"></picture>
+<a href="../screenshots/activity-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activity-dark.webp"><img alt="Een activiteit: een wakesurfsessie met de golven, de tijd op de golf, de afstand en de route op een kaart" src="../screenshots/activity-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>Ik</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="Ik: VO2 max door de jaren heen, fitnessleeftijd en hartslag in rust" src="../screenshots/me-light.webp"></picture>
+<a href="../screenshots/me-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="Ik: VO2 max door de jaren heen, fitnessleeftijd en hartslag in rust" src="../screenshots/me-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>Afbeelding om te delen</b><br>
-<img alt="Afbeelding om te delen: een hardlooprondje met route, afstand, duur en tempo boven een tekening van iemand die bij zonsondergang op het strand loopt" src="../screenshots/share-image.webp">
+<a href="../screenshots/share-image.webp"><img alt="Afbeelding om te delen: een hardlooprondje met route, afstand, duur en tempo boven een tekening van iemand die bij zonsondergang op het strand loopt" src="../screenshots/share-image.webp"></a>
 </td>
 </tr>
 </table>

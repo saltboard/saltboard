@@ -23,24 +23,24 @@
 <table>
 <tr>
 <td align="center" valign="top" width="33%"><b>اليوم</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/today-dark.webp"><img alt="اليوم: الخطوات نحو الهدف ونشاط اليوم وBody Battery ودقائق الشدة والسعرات والنوم" src="../screenshots/today-light.webp"></picture>
+<a href="../screenshots/today-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/today-dark.webp"><img alt="اليوم: الخطوات نحو الهدف ونشاط اليوم وBody Battery ودقائق الشدة والسعرات والنوم" src="../screenshots/today-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>الاتجاهات</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/trends-dark.webp"><img alt="الاتجاهات، شهر: متوسط الخطوات في اليوم وتقويم يميّز الأيام التي تحقق فيها الهدف" src="../screenshots/trends-light.webp"></picture>
+<a href="../screenshots/trends-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/trends-dark.webp"><img alt="الاتجاهات، شهر: متوسط الخطوات في اليوم وتقويم يميّز الأيام التي تحقق فيها الهدف" src="../screenshots/trends-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>الأنشطة</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activities-dark.webp"><img alt="الأنشطة: قائمة تضم الجري وركوب الدراجة والسباحة ورياضات أخرى، ولكل رياضة لونها" src="../screenshots/activities-light.webp"></picture>
+<a href="../screenshots/activities-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activities-dark.webp"><img alt="الأنشطة: قائمة تضم الجري وركوب الدراجة والسباحة ورياضات أخرى، ولكل رياضة لونها" src="../screenshots/activities-light.webp"></picture></a>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="33%"><b>نشاط</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activity-dark.webp"><img alt="نشاط: جلسة ويك سيرف مع أمواجها والوقت على الموجة والمسافة والمسار على الخريطة" src="../screenshots/activity-light.webp"></picture>
+<a href="../screenshots/activity-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activity-dark.webp"><img alt="نشاط: جلسة ويك سيرف مع أمواجها والوقت على الموجة والمسافة والمسار على الخريطة" src="../screenshots/activity-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>أنا</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="أنا: VO2max على مدى السنوات والعمر اللياقي ونبض الراحة" src="../screenshots/me-light.webp"></picture>
+<a href="../screenshots/me-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="أنا: VO2max على مدى السنوات والعمر اللياقي ونبض الراحة" src="../screenshots/me-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>صورة للمشاركة</b><br>
-<img alt="صورة للمشاركة: نشاط جري مع المسار والمسافة والمدة والوتيرة، وتحتها رسم لعدّاء على شاطئ عند الغروب" src="../screenshots/share-image.webp">
+<a href="../screenshots/share-image.webp"><img alt="صورة للمشاركة: نشاط جري مع المسار والمسافة والمدة والوتيرة، وتحتها رسم لعدّاء على شاطئ عند الغروب" src="../screenshots/share-image.webp"></a>
 </td>
 </tr>
 </table>

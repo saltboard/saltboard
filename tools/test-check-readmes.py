@@ -40,6 +40,8 @@ of two lines.
 
 <img alt="A screen" src="image.webp">
 
+<a href="docs/screenshots/a-light.webp"><picture><source srcset="docs/screenshots/a-dark.webp"><img alt="A" src="docs/screenshots/a-light.webp"></picture></a>
+
 <!-- The end of the part that every translation in docs/readme/ has too. -->
 
 ## For developers
@@ -63,6 +65,8 @@ Akapit w jednej linii.
 
 <img alt="Ekran" src="../../image.webp">
 
+<a href="../screenshots/a-light.webp"><picture><source srcset="../screenshots/a-dark.webp"><img alt="A" src="../screenshots/a-light.webp"></picture></a>
+
 ---
 
 Reszta: [README](../../README.md).
@@ -79,6 +83,8 @@ class CheckReadmesTest(unittest.TestCase):
             "android/app/src/main/res/values/strings.xml": NAMES,
             "PRIVACY.md": "# Privacy\n\n## The *short* version\n",
             "image.webp": "",
+            "docs/screenshots/a-light.webp": "",
+            "docs/screenshots/a-dark.webp": "",
             "README.md": MAIN,
             "docs/readme/README.pl.md": POLISH,
             "docs/readme/README.id.md": INDONESIAN,
@@ -127,6 +133,18 @@ class CheckReadmesTest(unittest.TestCase):
         self.fails("LICENCE does not exist", main=MAIN + "[licence](LICENCE)\n")
         self.fails("PRIVACY.md has no heading #long", main=MAIN + "[privacy](PRIVACY.md#long)\n")
         self.fails("an image has no alternative text", polish=POLISH.replace("Ekran", ""))
+
+    def test_a_screenshot_that_is_no_link_to_its_file_fails(self):
+        message = "docs/screenshots/a-light.webp is not a link to its file"
+        link = '<a href="../screenshots/a-light.webp">'
+        self.fails(f"README.pl.md: {message}", polish=POLISH.replace(link, "").replace("</a>", ""))
+        self.fails(f"README.pl.md: {message}", polish=POLISH.replace(link, '<a href="../screenshots/a-dark.webp">'))
+        self.fails(f"README.md: {message}", main=MAIN + "![A](docs/screenshots/a-light.webp)\n")
+        self.fails(f"README.md: {message}", main=MAIN + '<img alt="A" src="docs/screenshots/a-light.webp">\n')
+
+    def test_a_linked_screenshot_without_a_file_fails(self):
+        image = '<a href="docs/screenshots/b.webp"><img alt="B" src="docs/screenshots/b.webp"></a>\n'
+        self.fails("docs/screenshots/b.webp does not exist", main=MAIN + image)
 
     def test_a_missing_end_fails(self):
         self.fails("no end of the translated part", polish=POLISH.replace("\n---\n", "\n"))

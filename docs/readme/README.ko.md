@@ -21,24 +21,24 @@ Saltboard는 **내** Garmin Connect 데이터를 더 차분하고 친근한 화�
 <table>
 <tr>
 <td align="center" valign="top" width="33%"><b>오늘</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/today-dark.webp"><img alt="오늘: 목표 대비 걸음 수, 이날의 활동, Body Battery, 강도 운동 시간, 칼로리, 수면" src="../screenshots/today-light.webp"></picture>
+<a href="../screenshots/today-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/today-dark.webp"><img alt="오늘: 목표 대비 걸음 수, 이날의 활동, Body Battery, 강도 운동 시간, 칼로리, 수면" src="../screenshots/today-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>추세</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/trends-dark.webp"><img alt="추세, 한 달: 하루 평균 걸음 수와 목표를 달성한 날이 표시된 달력" src="../screenshots/trends-light.webp"></picture>
+<a href="../screenshots/trends-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/trends-dark.webp"><img alt="추세, 한 달: 하루 평균 걸음 수와 목표를 달성한 날이 표시된 달력" src="../screenshots/trends-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>활동</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activities-dark.webp"><img alt="활동: 러닝, 라이딩, 수영 등 여러 스포츠의 목록. 스포츠마다 색이 달라요" src="../screenshots/activities-light.webp"></picture>
+<a href="../screenshots/activities-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activities-dark.webp"><img alt="활동: 러닝, 라이딩, 수영 등 여러 스포츠의 목록. 스포츠마다 색이 달라요" src="../screenshots/activities-light.webp"></picture></a>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="33%"><b>활동 상세</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activity-dark.webp"><img alt="활동 상세: 웨이크서핑 세션의 파도, 파도 탄 시간, 거리, 지도 위의 경로" src="../screenshots/activity-light.webp"></picture>
+<a href="../screenshots/activity-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activity-dark.webp"><img alt="활동 상세: 웨이크서핑 세션의 파도, 파도 탄 시간, 거리, 지도 위의 경로" src="../screenshots/activity-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>나</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="나: 여러 해의 VO2 Max, 피트니스 연령, 안정 시 심박수" src="../screenshots/me-light.webp"></picture>
+<a href="../screenshots/me-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="나: 여러 해의 VO2 Max, 피트니스 연령, 안정 시 심박수" src="../screenshots/me-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>공유 이미지</b><br>
-<img alt="공유 이미지: 해 질 녘 해변을 달리는 사람 그림 위에 러닝 경로, 거리, 시간, 페이스" src="../screenshots/share-image.webp">
+<a href="../screenshots/share-image.webp"><img alt="공유 이미지: 해 질 녘 해변을 달리는 사람 그림 위에 러닝 경로, 거리, 시간, 페이스" src="../screenshots/share-image.webp"></a>
 </td>
 </tr>
 </table>

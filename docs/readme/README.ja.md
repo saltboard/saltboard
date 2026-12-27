@@ -21,24 +21,24 @@ Saltboard は、**あなた自身の** Garmin Connect のデータを、より�
 <table>
 <tr>
 <td align="center" valign="top" width="33%"><b>今日</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/today-dark.webp"><img alt="今日：目標に対する歩数、その日のアクティビティ、Body Battery、運動量、カロリー、睡眠" src="../screenshots/today-light.webp"></picture>
+<a href="../screenshots/today-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/today-dark.webp"><img alt="今日：目標に対する歩数、その日のアクティビティ、Body Battery、運動量、カロリー、睡眠" src="../screenshots/today-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>傾向</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/trends-dark.webp"><img alt="傾向（1 か月）：一日の平均歩数と、目標を達成した日に印が付いたカレンダー" src="../screenshots/trends-light.webp"></picture>
+<a href="../screenshots/trends-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/trends-dark.webp"><img alt="傾向（1 か月）：一日の平均歩数と、目標を達成した日に印が付いたカレンダー" src="../screenshots/trends-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>運動</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activities-dark.webp"><img alt="運動：ランニング、サイクリング、スイミングなどの一覧。スポーツごとに色が異なります" src="../screenshots/activities-light.webp"></picture>
+<a href="../screenshots/activities-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activities-dark.webp"><img alt="運動：ランニング、サイクリング、スイミングなどの一覧。スポーツごとに色が異なります" src="../screenshots/activities-light.webp"></picture></a>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="33%"><b>アクティビティ</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activity-dark.webp"><img alt="アクティビティ：ウェイクサーフィンのセッション。波の数、ライディング時間、距離、地図上の軌跡" src="../screenshots/activity-light.webp"></picture>
+<a href="../screenshots/activity-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activity-dark.webp"><img alt="アクティビティ：ウェイクサーフィンのセッション。波の数、ライディング時間、距離、地図上の軌跡" src="../screenshots/activity-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>自分</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="自分：長年にわたる VO2 Max、フィットネス年齢、安静時心拍数" src="../screenshots/me-light.webp"></picture>
+<a href="../screenshots/me-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="自分：長年にわたる VO2 Max、フィットネス年齢、安静時心拍数" src="../screenshots/me-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>共有用の画像</b><br>
-<img alt="共有用の画像：ランニングのルート、距離、タイム、ペースと、夕暮れのビーチを走る人のイラスト" src="../screenshots/share-image.webp">
+<a href="../screenshots/share-image.webp"><img alt="共有用の画像：ランニングのルート、距離、タイム、ペースと、夕暮れのビーチを走る人のイラスト" src="../screenshots/share-image.webp"></a>
 </td>
 </tr>
 </table>

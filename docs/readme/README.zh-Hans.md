@@ -21,24 +21,24 @@ Saltboard 是一款免费的开源 Android 应用，以更平静、更亲切的�
 <table>
 <tr>
 <td align="center" valign="top" width="33%"><b>今天</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/today-dark.webp"><img alt="今天：步数与目标、当天的活动、Body Battery、强度分钟数、卡路里和睡眠" src="../screenshots/today-light.webp"></picture>
+<a href="../screenshots/today-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/today-dark.webp"><img alt="今天：步数与目标、当天的活动、Body Battery、强度分钟数、卡路里和睡眠" src="../screenshots/today-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>趋势</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/trends-dark.webp"><img alt="趋势（一个月）：平均每日步数，以及标出达标日期的日历" src="../screenshots/trends-light.webp"></picture>
+<a href="../screenshots/trends-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/trends-dark.webp"><img alt="趋势（一个月）：平均每日步数，以及标出达标日期的日历" src="../screenshots/trends-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>活动</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activities-dark.webp"><img alt="活动：包含跑步、骑行、游泳和其他运动的列表，每种运动都有自己的颜色" src="../screenshots/activities-light.webp"></picture>
+<a href="../screenshots/activities-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activities-dark.webp"><img alt="活动：包含跑步、骑行、游泳和其他运动的列表，每种运动都有自己的颜色" src="../screenshots/activities-light.webp"></picture></a>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="33%"><b>一项活动</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activity-dark.webp"><img alt="一项活动：一次尾波冲浪，显示浪数、乘浪时间、距离和地图上的轨迹" src="../screenshots/activity-light.webp"></picture>
+<a href="../screenshots/activity-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activity-dark.webp"><img alt="一项活动：一次尾波冲浪，显示浪数、乘浪时间、距离和地图上的轨迹" src="../screenshots/activity-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>我</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="我：历年的最大摄氧量、体能年龄和静息心率" src="../screenshots/me-light.webp"></picture>
+<a href="../screenshots/me-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="我：历年的最大摄氧量、体能年龄和静息心率" src="../screenshots/me-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>分享图片</b><br>
-<img alt="分享图片：一次跑步的路线、距离、时长和配速，下方是日落时分海滩上跑者的插画" src="../screenshots/share-image.webp">
+<a href="../screenshots/share-image.webp"><img alt="分享图片：一次跑步的路线、距离、时长和配速，下方是日落时分海滩上跑者的插画" src="../screenshots/share-image.webp"></a>
 </td>
 </tr>
 </table>

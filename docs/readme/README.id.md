@@ -21,24 +21,24 @@ Datanya rekaan dan bukan milik orang sungguhan. Tangkapan layar menampilkan apli
 <table>
 <tr>
 <td align="center" valign="top" width="33%"><b>Hari ini</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/today-dark.webp"><img alt="Hari ini: langkah menuju target, aktivitas hari itu, Body Battery, menit intensitas, kalori, dan tidur" src="../screenshots/today-light.webp"></picture>
+<a href="../screenshots/today-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/today-dark.webp"><img alt="Hari ini: langkah menuju target, aktivitas hari itu, Body Battery, menit intensitas, kalori, dan tidur" src="../screenshots/today-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>Tren</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/trends-dark.webp"><img alt="Tren, satu bulan: rata-rata langkah per hari dan kalender yang menandai hari-hari ketika target tercapai" src="../screenshots/trends-light.webp"></picture>
+<a href="../screenshots/trends-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/trends-dark.webp"><img alt="Tren, satu bulan: rata-rata langkah per hari dan kalender yang menandai hari-hari ketika target tercapai" src="../screenshots/trends-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>Aktivitas</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activities-dark.webp"><img alt="Aktivitas: daftar berisi lari, bersepeda, renang, dan olahraga lain, masing-masing dengan warnanya sendiri" src="../screenshots/activities-light.webp"></picture>
+<a href="../screenshots/activities-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activities-dark.webp"><img alt="Aktivitas: daftar berisi lari, bersepeda, renang, dan olahraga lain, masing-masing dengan warnanya sendiri" src="../screenshots/activities-light.webp"></picture></a>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="33%"><b>Satu aktivitas</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activity-dark.webp"><img alt="Satu aktivitas: sesi wakesurf dengan ombak, waktu di atas ombak, jarak, dan jalurnya di peta" src="../screenshots/activity-light.webp"></picture>
+<a href="../screenshots/activity-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activity-dark.webp"><img alt="Satu aktivitas: sesi wakesurf dengan ombak, waktu di atas ombak, jarak, dan jalurnya di peta" src="../screenshots/activity-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>Saya</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="Saya: VO2max dari tahun ke tahun, usia kebugaran, dan denyut jantung istirahat" src="../screenshots/me-light.webp"></picture>
+<a href="../screenshots/me-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="Saya: VO2max dari tahun ke tahun, usia kebugaran, dan denyut jantung istirahat" src="../screenshots/me-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>Gambar untuk dibagikan</b><br>
-<img alt="Gambar untuk dibagikan: lari dengan rute, jarak, durasi, dan pace, di atas ilustrasi pelari di pantai saat matahari terbenam" src="../screenshots/share-image.webp">
+<a href="../screenshots/share-image.webp"><img alt="Gambar untuk dibagikan: lari dengan rute, jarak, durasi, dan pace, di atas ilustrasi pelari di pantai saat matahari terbenam" src="../screenshots/share-image.webp"></a>
 </td>
 </tr>
 </table>

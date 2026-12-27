@@ -21,24 +21,24 @@ Saltboard යනු **ඔබේම** Garmin Connect දත්ත වඩා ස�
 <table>
 <tr>
 <td align="center" valign="top" width="33%"><b>අද</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/today-dark.webp"><img alt="අද: ඉලක්කය දක්වා පියවර, දවසේ ව්‍යායාමය, Body Battery, තීව්‍ර මිනිත්තු, කැලරි සහ නින්ද" src="../screenshots/today-light.webp"></picture>
+<a href="../screenshots/today-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/today-dark.webp"><img alt="අද: ඉලක්කය දක්වා පියවර, දවසේ ව්‍යායාමය, Body Battery, තීව්‍ර මිනිත්තු, කැලරි සහ නින්ද" src="../screenshots/today-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>ප්‍රවණතා</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/trends-dark.webp"><img alt="ප්‍රවණතා, මාසයක්: දිනකට සාමාන්‍ය පියවර ගණන සහ ඉලක්කය සපුරා ගත් දින සලකුණු කළ දින දර්ශනයක්" src="../screenshots/trends-light.webp"></picture>
+<a href="../screenshots/trends-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/trends-dark.webp"><img alt="ප්‍රවණතා, මාසයක්: දිනකට සාමාන්‍ය පියවර ගණන සහ ඉලක්කය සපුරා ගත් දින සලකුණු කළ දින දර්ශනයක්" src="../screenshots/trends-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>ව්‍යායාම</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activities-dark.webp"><img alt="ව්‍යායාම: දිවීමක්, පාපැදි ගමනක්, පිහිනීමක් සහ වෙනත් ක්‍රීඩා ලැයිස්තුවක්, සෑම ක්‍රීඩාවකටම තමන්ගේම වර්ණයක් ඇත" src="../screenshots/activities-light.webp"></picture>
+<a href="../screenshots/activities-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activities-dark.webp"><img alt="ව්‍යායාම: දිවීමක්, පාපැදි ගමනක්, පිහිනීමක් සහ වෙනත් ක්‍රීඩා ලැයිස්තුවක්, සෑම ක්‍රීඩාවකටම තමන්ගේම වර්ණයක් ඇත" src="../screenshots/activities-light.webp"></picture></a>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="33%"><b>ව්‍යායාමයක්</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activity-dark.webp"><img alt="ව්‍යායාමයක්: වේක්සර්ෆ් සැසියක රැලි, රැලි මත කාලය, දුර සහ සිතියමේ ගමන් මග" src="../screenshots/activity-light.webp"></picture>
+<a href="../screenshots/activity-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activity-dark.webp"><img alt="ව්‍යායාමයක්: වේක්සර්ෆ් සැසියක රැලි, රැලි මත කාලය, දුර සහ සිතියමේ ගමන් මග" src="../screenshots/activity-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>මම</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="මම: වසර ගණනාවක VO2max, ෆිට්නස් වයස සහ විවේක හෘද ස්පන්දනය" src="../screenshots/me-light.webp"></picture>
+<a href="../screenshots/me-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="මම: වසර ගණනාවක VO2max, ෆිට්නස් වයස සහ විවේක හෘද ස්පන්දනය" src="../screenshots/me-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>බෙදාගන්නා රූපය</b><br>
-<img alt="බෙදාගන්නා රූපයක්: හිරු බසින වෙරළක දුවන්නෙකුගේ චිත්‍රයක් මත දිවීමක මාර්ගය, දුර, කාලය සහ පේස්" src="../screenshots/share-image.webp">
+<a href="../screenshots/share-image.webp"><img alt="බෙදාගන්නා රූපයක්: හිරු බසින වෙරළක දුවන්නෙකුගේ චිත්‍රයක් මත දිවීමක මාර්ගය, දුර, කාලය සහ පේස්" src="../screenshots/share-image.webp"></a>
 </td>
 </tr>
 </table>
