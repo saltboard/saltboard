@@ -6,6 +6,9 @@ package io.github.saltboard.navigation
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -71,13 +74,41 @@ class TrendsPullTest {
         waitFor()
     }
 
-    private fun open(state: QaState) {
+    /** As a rotation does: the pull still runs, so it still shows as one. */
+    @Test
+    fun aRecreatedScreenKeepsThePull() {
+        val app = open(QaState.ColdStart)
+        waitFor(Shown.Bar)
+        pull()
+        waitFor(Shown.Pull)
+        compose.activityRule.scenario.recreate()
+        show(app)
+        waitFor(Shown.Pull)
+    }
+
+    /** The user pulled the week; the month refreshes by itself. */
+    @Test
+    fun aChangeOfTheLengthLeavesThePullBehind() {
+        open(QaState.ColdStart)
+        waitFor(Shown.Bar)
+        pull()
+        waitFor(Shown.Pull)
+        val month = compose.activity.getString(R.string.trends_length_month)
+        compose.onNode(
+            SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton) and
+                hasText(month),
+        ).performClick()
+        waitFor(Shown.Bar)
+    }
+
+    private fun open(state: QaState): SyntheticApp {
         val app = SyntheticApp(compose.activity, state = state)
         app.applySettings(QaStart(TrendsPeriod.Week))
         compose.mainClock.autoAdvance = false
         show(app)
         val title = compose.activity.getString(R.string.period_this_week)
         compose.settleUntil(SETTLE_STEPS, title) { compose.shows(title) }
+        return app
     }
 
     private fun show(app: SyntheticApp) = compose.runOnUiThread {
