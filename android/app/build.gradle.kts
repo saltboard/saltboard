@@ -399,7 +399,6 @@ tasks.withType<Test>().configureEach {
     }
     if (testPart != null) {
         exclude { !it.isDirectory && it.path !in testPart }
-        if (testPart.number == 2) exclude("**/*")
     }
     if (rtlPreviews) {
         systemProperty(
