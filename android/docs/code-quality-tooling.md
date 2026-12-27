@@ -58,7 +58,8 @@ JaCoCo fallback (AGP's `enableUnitTestCoverage`) is not needed.
   any other code.
 - **CI**: only `main` measures coverage, because Kover makes the tests about a third slower; pull requests run them with
   `-Pcoverage=false`. Each part of the tests (§2.3) writes its own XML report, and the "Android" job
-  (`tools/summarize-tests.py`) adds them up line by line: a line is covered when any part ran it. The total and a
+  (`tools/summarize-tests.py`) adds them up line by line: a line is covered when any part ran it, and
+  each source line counts once (Kover's own total counts a line again for every class compiled from it). The total and a
   per-package table are in the job summary (and the log), the XML reports in the `tests-part-<n>` artifacts. The HTML
   report is made locally: `gradle koverHtmlReportDebug`.
 - **No gate** (no `verify` rule): coverage is a review aid (§2.2).

@@ -81,7 +81,8 @@ def tests(parts: dict[str, list[ET.Element]]) -> list[str]:
 
 
 def coverage(folders: list[Path]) -> list[str]:
-    """The line coverage of all parts together: a line is covered when the tests of any part ran it."""
+    """The line coverage of all parts together: a line is covered when the tests of any part ran it.
+    Each source line counts once; Kover's own counters count it for every class compiled from it."""
     packages = defaultdict(dict)
     missing = []
     for folder in folders:

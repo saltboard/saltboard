@@ -114,8 +114,8 @@ jobs:
             android/build/reports/detekt
           if-no-files-found: ignore
 
-  # This job saves no cache, also not on main: it takes the newest one of the other jobs, which holds the same compiled
-  # app, and its own would take as much of the repository's cache limit again to make a job faster that no one waits for.
+  # This job saves no cache, also not on main: it starts from the newest one of the other jobs and still ends before
+  # them. A cache of its own would take hundreds of megabytes of the repository's cache limit for each commit of main.
   build:
     name: Android build
     runs-on: ubuntu-latest
