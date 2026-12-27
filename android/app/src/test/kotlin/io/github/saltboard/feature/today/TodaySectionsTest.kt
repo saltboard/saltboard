@@ -59,7 +59,7 @@ class TodaySectionsTest {
             ),
         )
         val tile = build(snapshot(hrv = Part.Loaded(hrv))).vitals.hrv!!
-        assertEquals(HrvTile(48, 51, "BALANCED", 45, 60), tile)
+        assertEquals(HrvTile(48, 51, "BALANCED", 45), tile)
 
         // "NONE" means the baseline is still being built: no status.
         val building = HrvDay(hrvSummary = HrvSummary(weeklyAvg = 50, status = "NONE"))

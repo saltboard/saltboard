@@ -46,7 +46,7 @@ class LaunchPolicyTest {
             assertEquals(TopLevelDestination.Trends, LaunchPolicy.startTab(length.name))
             assertEquals(length, LaunchPolicy.trendsLength(stored = null, lastTab = length.name))
             // The tab was written by the build that ran last, so it is newer than a stored length.
-            val stored = length.other.name
+            val stored = TrendsPeriod.entries.first { it != length }.name
             assertEquals(length, LaunchPolicy.trendsLength(stored, lastTab = length.name))
         }
         assertEquals(listOf("Week", "Month"), TrendsPeriod.entries.map { it.name })

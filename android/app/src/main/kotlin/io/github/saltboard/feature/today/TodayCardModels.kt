@@ -112,7 +112,6 @@ data class HrvTile(
     /** BALANCED, UNBALANCED, LOW, POOR; null/NONE = building baseline. */
     val status: String?,
     val balancedLow: Int?,
-    val balancedUpper: Int?,
 )
 
 enum class StressBand { Rest, Low, Medium, High }

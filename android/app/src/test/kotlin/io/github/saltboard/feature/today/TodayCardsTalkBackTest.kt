@@ -176,7 +176,6 @@ class TodayCardsTalkBackTest {
                 weeklyAvg = 45,
                 status = "BALANCED",
                 balancedLow = 38,
-                balancedUpper = 60,
             ),
             stress = StressTile(
                 average = 28,
@@ -212,7 +211,6 @@ class TodayCardsTalkBackTest {
                 weeklyAvg = 45,
                 status = "LOW",
                 balancedLow = null,
-                balancedUpper = null,
             ),
             stress = null,
         )
@@ -229,7 +227,7 @@ class TodayCardsTalkBackTest {
 
     @Test
     fun anEarlierDayAndAMissingStatusAreSaid() {
-        val vitals = VitalsModel(52, null, HrvTile(42, null, null, null, null), null)
+        val vitals = VitalsModel(52, null, HrvTile(42, null, null, null), null)
         val tile = show { VitalsRow(vitals, isToday = false) }[1]
         assertEquals(
             "HRV, 42 milliseconds, that night, Building baseline",

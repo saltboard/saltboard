@@ -141,9 +141,6 @@ data class ActivityDetails(
     val activityDetailMetrics: List<MetricRow>? = null,
     val geoPolylineDTO: GeoPolyline? = null,
 ) {
-    /** Keys of the series present in this activity (e.g. `directHeartRate`, `sumElapsedDuration`). */
-    val metricKeys: Set<String> get() = metricDescriptors.orEmpty().mapNotNull { it.key }.toSet()
-
     /**
      * The raw series for [key], one value per row (null where the device recorded nothing).
      * Series are resolved BY KEY: their position differs between activities.
@@ -169,7 +166,6 @@ data class ActivityDetails(
     companion object {
         const val KEY_HEART_RATE = "directHeartRate"
         const val KEY_SPEED = "directSpeed"
-        const val KEY_POWER = "directPower"
         const val KEY_TIMESTAMP = "directTimestamp"
         const val KEY_ELAPSED = "sumElapsedDuration"
     }

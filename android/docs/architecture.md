@@ -229,14 +229,14 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   composables read `LocalAppClock`. Tests pass a `FakeClock` (`testing/`) and move it, for example past
   midnight; tests of the whole app with synthetic data and the QA renders stand still at one time of day (`QaClock`).
 - **Ranges.** `DefaultGarminRepository.requestRanges` splits any range; limits live in `GarminLimits` (sleep summaries
-  and Body Battery 31 d, dailysummaries v2 and weight 365 d, HRV/maxmet 28 d). Activity sweeps (`activitiesIn`, the activity index) ask for 100 rows a page but only stop at
-  a page with fewer than 40 (the verified `limit`), so a silent cap cannot lose activities; rows without an id
-  are dropped.
+  and Body Battery 31 d, dailysummaries v2 and weight 365 d, HRV/maxmet 28 d). Activity sweeps (`activitiesIn`, the
+  activity index) ask for 100 rows a page but only stop at a page with fewer than 40 (the verified `limit`), so a
+  silent cap cannot lose activities; rows without an id are dropped.
 - **Cache.** Raw response bodies keyed by a logical key (e.g. `sleep/day/2026-12-01`), in memory (LRU, at most 4 M chars ≈ 8 MB of bodies and 200 entries)
   and on disk (`filesDir/garmin-cache`). Staleness by data age (`CachePolicy`, `Freshness.Days(lastDate)`):
   today (and ranges ending today or later) is fresh for 5 min; yesterday for 30 min until noon local time; a day
   is final from noon of the next day — a response stored after that is never refetched, one stored before is
-  fetched once more. Activities 7 days, profile 1 day, the open-ended activity list 5 min. `refresh = true`
+  fetched once more. Activities 7 days, the open-ended activity list 5 min. `refresh = true`
   (pull-to-refresh) skips the lookup. Range calls use epoch-aligned 28-day buckets; the bucket holding today is
   split into its settled days and a live tail (yesterday + today), so refreshing the current week/month costs
   two days per endpoint. When Garmin is unreachable (offline, rate limited) the stale body is served

@@ -186,7 +186,6 @@ class ModelParsingTest {
     @Test
     fun activityDetailsWithTrack() {
         val details = parse("activity_details_wakesurfing.json", ActivityDetails.serializer())
-        assertTrue(ActivityDetails.KEY_HEART_RATE in details.metricKeys)
         val hr = details.series(ActivityDetails.KEY_HEART_RATE)
         assertEquals(4, hr?.size)
         // In this activity the HR is column 7: resolved by key, not by position.

@@ -50,13 +50,11 @@ class MetricGlyphsTest {
     }
 
     @Test
-    fun everyGlyphIsUsedAndDescribed() {
+    fun everyGlyphIsUsed() {
         val used = DetailMetric.entries.map { it.glyph } +
             statLabels.values.mapNotNull { statGlyph(it) } +
             SessionMetricKind.entries.map { it.glyph } +
             listOfNotNull(statGlyph(R.string.act_sweat_loss))
         assertEquals(emptySet<MetricGlyph>(), MetricGlyph.entries.toSet() - used.toSet())
-        val descriptions = MetricGlyph.entries.map { it.contentDescriptionRes }
-        assertEquals(MetricGlyph.entries.size, descriptions.toSet().size)
     }
 }

@@ -5,7 +5,8 @@
 
 The playful comparison icons of docs/ux-activity-extras.md 1.5 (palm tree for elevation gain, pool for open-water
 distance) as Compose ImageVectors: one-color "mono" glyphs that take their tint from `Icon`. The coconut with a
-straw is in the metric icon family (tools/generate_metric_icons.py, which reuses the SVG reader below). Original art, no third-party data: the SVGs are drawn from scratch for Saltboard.
+straw is in the metric icon family (tools/generate_metric_icons.py, which reuses the SVG reader below). Original art,
+no third-party data: the SVGs are drawn from scratch for Saltboard.
 
 The SVGs are plain 48 x 48 artboards (path, ellipse, circle, rect, g, one linearGradient, one clipPath). Things an
 ImageVector cannot express are converted here: ellipses and rounded rects become arc paths, a dashed stroke becomes

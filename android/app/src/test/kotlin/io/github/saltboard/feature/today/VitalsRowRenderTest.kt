@@ -148,7 +148,6 @@ class VitalsRowRenderTest(private val language: String) {
                 weeklyAvg = 50,
                 status = hrvStatus,
                 balancedLow = null,
-                balancedUpper = null,
             ),
             stress = StressTile(
                 average = 100,

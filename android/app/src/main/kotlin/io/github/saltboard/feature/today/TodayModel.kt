@@ -169,7 +169,6 @@ object TodayModelBuilder {
                     s.equals("NONE", ignoreCase = true)
                 },
                 it.baseline?.balancedLow,
-                it.baseline?.balancedUpper,
             )
         }
         val bodyBattery = bodyBattery(parts, zone, nowMillis)
