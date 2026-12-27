@@ -3,7 +3,9 @@
 
 package io.github.saltboard.navigation
 
+import android.app.UiModeManager
 import android.graphics.Bitmap
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -15,15 +17,20 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.unit.Density
 import io.github.saltboard.core.ui.theme.SaltboardLook
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.translucent.LocalTranslucentBackdrop
@@ -32,21 +39,26 @@ import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
 import io.github.saltboard.core.ui.translucent.TranslucentBackdrop
 import io.github.saltboard.core.ui.translucent.TranslucentMaterial
 import io.github.saltboard.core.ui.translucent.TranslucentQuality
+import io.github.saltboard.core.ui.translucent.TranslucentTopBarContainer
 import io.github.saltboard.testing.wholeBounds
+import kotlin.math.ceil
+import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The floating tab bar as it is drawn, over the hardest content: a card's edge behind the middle of
- * the bar, black over white, which a scrolled page can stop at. The pill is opaque `primary`, the
- * bar around it is 3:1 from it at every height, and the edge line is there.
- * TranslucentMaterialTest checks the colours for every content.
+ * The translucent bars as they are drawn. The floating tab bar lies over the hardest content: a
+ * card's edge behind the middle of the bar, black over white, which a scrolled page can stop at.
+ * The pill is opaque `primary`, the bar around it is 3:1 from it at every height, and the edge line
+ * is there: a thin quiet one, or, on an opaque bar, the strong one with the system's high contrast
+ * settings. TranslucentMaterialTest checks the colours for every content.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -66,10 +78,10 @@ class FloatingTabBarContrastRenderTest {
     fun darkWithBlur() = check(dark = true, TranslucentQuality.Blur)
 
     @Test
-    fun lightFrosted() = check(dark = false, TranslucentQuality.Frosted)
+    fun lightOpaque() = check(dark = false, TranslucentQuality.Opaque)
 
     @Test
-    fun darkFrosted() = check(dark = true, TranslucentQuality.Frosted)
+    fun darkOpaque() = check(dark = true, TranslucentQuality.Opaque)
 
     @Test
     fun lightWithWallpaperColours() =
@@ -79,11 +91,38 @@ class FloatingTabBarContrastRenderTest {
     fun darkWithWallpaperColours() =
         check(dark = true, TranslucentQuality.Blur, dynamicColor = true)
 
-    private fun check(dark: Boolean, quality: TranslucentQuality, dynamicColor: Boolean = false) {
+    @Test
+    fun moreContrastMakesTheBarOpaqueWithTheStrongEdge() {
+        val manager = compose.activity.getSystemService(UiModeManager::class.java)
+        shadowOf(manager).setContrast(1f)
+        check(dark = false, TranslucentQuality.Blur, strongEdge = true)
+    }
+
+    @Test
+    fun highContrastTextKeepsTheStrongEdge() {
+        Settings.Secure.putInt(compose.activity.contentResolver, "high_text_contrast_enabled", 1)
+        check(dark = true, TranslucentQuality.Opaque, strongEdge = true)
+    }
+
+    private fun check(
+        dark: Boolean,
+        quality: TranslucentQuality,
+        dynamicColor: Boolean = false,
+        strongEdge: Boolean = false,
+    ) {
         var primary = 0
+        var surface = 0
+        var line = 0
         compose.setContent {
             SaltboardTheme(dark, dynamicColor, look = SaltboardLook.TranslucentBars) {
-                primary = MaterialTheme.colorScheme.primary.toArgb()
+                val colors = MaterialTheme.colorScheme
+                primary = colors.primary.toArgb()
+                surface = colors.surface.toArgb()
+                line = if (strongEdge) {
+                    colors.outline.toArgb()
+                } else {
+                    TranslucentMaterial.edgeColor(colors.outline, colors.outlineVariant).toArgb()
+                }
                 CompositionLocalProvider(
                     LocalTranslucentBackdrop provides remember { TranslucentBackdrop() },
                     LocalTranslucentQuality provides quality,
@@ -113,17 +152,76 @@ class FloatingTabBarContrastRenderTest {
             val bar = image.at(first.left - 2 * dp, y)
             val ratio = TranslucentMaterial.contrast(pill, bar)
             assertTrue("pill ${hex(pill)} on ${hex(bar)}: $ratio", ratio >= 3.0)
+            if (quality == TranslucentQuality.Opaque || strongEdge) {
+                assertEquals(hex(surface), hex(bar))
+                val edge = TranslucentMaterial.contrast(line, bar)
+                assertTrue("edge ${hex(line)} on ${hex(bar)}: $edge", !strongEdge || edge >= 3.0)
+            }
         }
-        // The top edge, over the middle of a tab, and the bar just under it.
-        val top = first.top - FloatingTabBarDefaults.InnerPadding.value * dp
-        val edge = image.at(first.center.x, top + dp / 2)
-        val under = image.at(first.center.x, top + 2.5f * dp)
-        val above = image.at(first.center.x, top - 2 * dp)
-        val seen = maxOf(
-            TranslucentMaterial.contrast(edge, under),
-            TranslucentMaterial.contrast(edge, above),
-        )
-        assertTrue("edge ${hex(edge)}, ${hex(under)}, ${hex(above)}: $seen", seen >= 3.0)
+        // The top edge, over the middle of a tab: 0.5 dp and 1 dp in whole pixels.
+        val top = (first.top - FloatingTabBarDefaults.InnerPadding.value * dp).roundToInt()
+        val column = (top - 6 until top + 6).map { hex(image.at(first.center.x, it.toFloat())) }
+        assertEquals("$column", if (strongEdge) 3 else 2, column.count { it == hex(line) })
+    }
+
+    /** A top bar without blur is plain `surface` from its first row on: no content and no sheen. */
+    @Test
+    fun aTopBarWithoutBlurIsPlainSurface() {
+        var surface = 0
+        compose.setContent {
+            SaltboardTheme(false, dynamicColor = false, look = SaltboardLook.TranslucentBars) {
+                surface = MaterialTheme.colorScheme.surface.toArgb()
+                CompositionLocalProvider(
+                    LocalTranslucentBackdrop provides remember { TranslucentBackdrop() },
+                    LocalTranslucentQuality provides TranslucentQuality.Opaque,
+                ) {
+                    Box(Modifier.fillMaxSize()) {
+                        SaltboardScreenContent(PaddingValues()) { CardEdge() }
+                        TranslucentTopBarContainer {
+                            Box(Modifier.fillMaxWidth().height(FloatingTabBarDefaults.MinHeight))
+                        }
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+        val image = compose.onRoot().captureToImage().asAndroidBitmap()
+        assertEquals(hex(surface), hex(image.at(image.width / 2f, 0f)))
+    }
+
+    /** `Modifier.border` rounds the edge's width up, so it is there on a coarse screen, too. */
+    @Test
+    @Config(qualifiers = "w1600dp-h640dp-mdpi")
+    fun theEdgeIsAtLeastOnePixelAtEveryDensity() {
+        var density by mutableFloatStateOf(1f)
+        var line = 0
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(density)) {
+                SaltboardTheme(false, dynamicColor = false, look = SaltboardLook.TranslucentBars) {
+                    val colors = MaterialTheme.colorScheme
+                    line = TranslucentMaterial.edgeColor(colors.outline, colors.outlineVariant)
+                        .toArgb()
+                    Box(Modifier.fillMaxSize().background(Color.White)) {
+                        FloatingTabBar(
+                            current = TopLevelDestination.entries.first(),
+                            layout = rememberFloatingTabBarLayout(),
+                            onSelect = {},
+                            modifier = Modifier.align(Alignment.BottomCenter),
+                        )
+                    }
+                }
+            }
+        }
+        for (step in listOf(0.75f, 1f, 1.5f, 2f, 2.625f, 2.8125f, 3f, 3.5f, 4f)) {
+            density = step
+            compose.waitForIdle()
+            val image = compose.onRoot().captureToImage().asAndroidBitmap()
+            val tab = compose.onAllNodes(TabLabelChecks.IS_TAB).fetchSemanticsNodes().first()
+                .wholeBounds
+            val pixels = (0 until tab.top.toInt())
+                .count { hex(image.at(tab.center.x, it.toFloat())) == hex(line) }
+            assertEquals("at $step", ceil(step / 2).toInt(), pixels)
+        }
     }
 
     /** Black above, white below, meeting behind the middle of the bar. */

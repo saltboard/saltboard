@@ -110,16 +110,38 @@ class ProfilePictureAppTest {
         assertTrue(seen(meTab()) > 150)
     }
 
-    /** The other tabs keep their glyphs, and the ring tells a selected Me from another tab. */
+    /** The other tabs keep their glyphs. */
     @Test
-    fun onAnotherTabOnlyTheTabShowsItWithAThinnerRing() {
+    fun onAnotherTabOnlyTheTabShowsIt() {
         open(ON, TopLevelDestination.Activities)
+        assertEquals(seen(meTab()), seen())
+    }
+
+    @Test
+    fun theStandardBarNeverDrawsARing() = assertRingWhenSelected(ON, expected = false)
+
+    @Test
+    @Config(qualifiers = "en-rUS-w840dp-h1200dp-mdpi")
+    fun theRailNeverDrawsARing() = assertRingWhenSelected(ON, expected = false)
+
+    @Test
+    fun theFloatingBarDrawsARingOnItsDarkPill() =
+        assertRingWhenSelected("$ON, use_translucent_bars=on", expected = true)
+
+    @Test
+    @Config(qualifiers = "en-rUS-w411dp-h914dp-night-mdpi")
+    fun theFloatingBarDrawsNoRingOnItsLightPill() =
+        assertRingWhenSelected("$ON, use_translucent_bars=on", expected = false)
+
+    /** A ring covers the rim of the picture; without one a selected Me shows all of it. */
+    private fun assertRingWhenSelected(settings: String, expected: Boolean) {
+        open(settings, TopLevelDestination.Activities)
         val unselected = seen(meTab())
-        assertEquals(unselected, seen())
+        assertTrue("a ring on another tab: $unselected", unselected > WHOLE)
         tabs()[TopLevelDestination.Me.ordinal].performClick()
         compose.settleUntil(STEPS, "Me") { !compose.showsLoading() }
         val selected = seen(meTab())
-        assertTrue("$selected of $unselected", selected in 1 until unselected)
+        assertTrue("$selected of $unselected", (selected < WHOLE) == expected)
     }
 
     /** The label beside it says it: nothing to stop at, nothing read twice. */
@@ -147,5 +169,8 @@ class ProfilePictureAppTest {
     private companion object {
         const val ON = "show_profile_picture=on"
         const val STEPS = 20
+
+        /** A circle of 24 dp has 452 px, about 60 of them on its soft edge; a ring takes 138. */
+        const val WHOLE = 350
     }
 }

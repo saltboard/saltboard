@@ -41,20 +41,26 @@ internal fun rememberMoreContrast(): Boolean {
 
 /** Android's "High contrast text" accessibility setting, followed while it changes. */
 @Composable
-internal fun rememberHighContrastText(): Boolean {
+internal fun rememberHighContrastText(): Boolean = rememberAccessibilityFlag(HIGH_CONTRAST_TEXT)
+
+/** Whether the accessibility setting [key] is on, followed while it changes. */
+@Composable
+internal fun rememberAccessibilityFlag(key: String): Boolean {
     val context = LocalContext.current
-    var on by remember(context) { mutableStateOf(context.accessibilityFlag(HIGH_CONTRAST_TEXT)) }
-    DisposableEffect(context) {
+    var on by remember(context, key) { mutableStateOf(context.accessibilityFlag(key)) }
+    DisposableEffect(context, key) {
         val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
             override fun onChange(selfChange: Boolean) {
-                on = context.accessibilityFlag(HIGH_CONTRAST_TEXT)
+                on = context.accessibilityFlag(key)
             }
         }
         // Both tables that accessibilityFlag reads.
         listOf(
-            Settings.Secure.getUriFor(HIGH_CONTRAST_TEXT),
-            Settings.System.getUriFor(HIGH_CONTRAST_TEXT),
+            Settings.Secure.getUriFor(key),
+            Settings.System.getUriFor(key),
         ).forEach { context.contentResolver.registerContentObserver(it, false, observer) }
+        // Catches a change between the first read and the registration.
+        on = context.accessibilityFlag(key)
         onDispose { context.contentResolver.unregisterContentObserver(observer) }
     }
     return on
@@ -77,7 +83,7 @@ private fun rememberSystemContrast(): Float {
 }
 
 /** Whether the accessibility setting [key] is on, in either table a phone's maker keeps it in. */
-internal fun Context.accessibilityFlag(key: String): Boolean =
+private fun Context.accessibilityFlag(key: String): Boolean =
     runCatching { Settings.Secure.getInt(contentResolver, key, 0) == 1 }.getOrDefault(false) ||
         runCatching { Settings.System.getInt(contentResolver, key, 0) == 1 }.getOrDefault(false)
 

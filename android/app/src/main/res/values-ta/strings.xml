@@ -83,7 +83,7 @@
     <string name="settings_dynamic_color">வால்பேப்பர் வண்ணங்களைப் பயன்படுத்து</string>
     <string name="settings_dynamic_color_hint">பக்கம், பட்டிகள், பட்டன்கள். கார்டுகள் தங்கள் சொந்த வண்ணங்களிலேயே இருக்கும்.</string>
     <string name="settings_translucent_bars">ஒளி ஊடுருவும் பட்டிகள் (சோதனை)</string>
-    <string name="settings_translucent_bars_hint">வழிசெலுத்தல் பட்டியும் மேல் பட்டியும் உள்ளடக்கத்தின் மேல் மங்கலாகவும் ஒளி ஊடுருவும்படியும் மிதக்கும். பேட்டரி சேமிப்பான் அல்லது குறைந்த ஒளி ஊடுருவல் இயக்கத்தில் இருந்தால், பின்னால் உள்ளது குறைவாகவே தெரியும்.</string>
+    <string name="settings_translucent_bars_hint">வழிசெலுத்தல் பட்டியும் மேல் பட்டியும் உள்ளடக்கத்தின் மேல் மங்கலாகவும் ஒளி ஊடுருவும்படியும் மிதக்கும். பேட்டரி சேமிப்பான் அல்லது குறைந்த ஒளி ஊடுருவல் இயக்கத்தில் இருந்தால், பின்னால் உள்ளது தெரியாது.</string>
     <string name="settings_smooth_corners">மென்மையான மூலைகள் (சோதனை)</string>
     <string name="settings_smooth_corners_hint">வட்டமான மூலைகள் வட்ட வில்லாக இல்லாமல், நேரான விளிம்புகளுடன் படிப்படியாக இணையும்.</string>
     <string name="settings_show_weight">எடையைக் காட்டு</string>

@@ -4,6 +4,8 @@
 package io.github.saltboard.core.ui.translucent
 
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import io.github.saltboard.core.ui.theme.LookColors
@@ -17,8 +19,8 @@ import org.junit.Assert.fail
 import org.junit.Test
 
 /**
- * The material keeps the tabs legible and the bar, its edge and the selected tab's pill apart from
- * each other and from the content, whatever that is (docs/translucent-bars.md 3).
+ * The material keeps the tabs legible and the selected tab's pill apart from the bar, whatever the
+ * content is, and the bar's edge a quiet line (docs/translucent-bars.md 3).
  */
 class TranslucentMaterialTest {
     // The app's own scheme (core/ui/theme/Color.kt).
@@ -33,6 +35,7 @@ class TranslucentMaterialTest {
         val surface: Int,
         val onSurface: Int,
         val outline: Int,
+        val edge: Int,
         val primary: Int,
         val onPrimary: Int,
     ) {
@@ -40,6 +43,7 @@ class TranslucentMaterialTest {
             scheme.surface.rgb(),
             scheme.onSurface.rgb(),
             scheme.outline.rgb(),
+            TranslucentMaterial.edgeColor(scheme.outline, scheme.outlineVariant).rgb(),
             scheme.primary.rgb(),
             scheme.onPrimary.rgb(),
         )
@@ -51,10 +55,7 @@ class TranslucentMaterialTest {
      * Both color styles with the app's own colours and with the wallpaper's in every hue, and the
      * M3 baseline (purple) scheme.
      */
-    private val palettes = listOf(
-        Palette(0xFEF7FF, 0x1D1B20, 0x79747E, 0x6750A4, 0xFFFFFF),
-        Palette(0x141218, 0xE6E0E9, 0x938F99, 0xD0BCFF, 0x381E72),
-    ) + ColorStyle.entries.flatMap { style ->
+    private val palettes = listOf(lightColorScheme(), darkColorScheme()).map(::Palette) + ColorStyle.entries.flatMap { style ->
         listOf(false, true).flatMap { dark ->
             val look = LookColors.of(style, dark)
             val wallpapers = WALLPAPER_HUES.map { look.ofWallpaper(wallpaperScheme(it, dark)) }
@@ -81,12 +82,12 @@ class TranslucentMaterialTest {
         )
     }
 
-    /** The bar over [content] without blur: the frosted tint alone. */
-    private fun frosted(content: Int, palette: Palette): Int =
+    /** The bar over [content] without blur: the tint alone. */
+    private fun opaque(content: Int, palette: Palette): Int =
         TranslucentMaterial.translucentUnderLabels(
             content,
             palette.surface,
-            TranslucentMaterial.tintAlpha(TranslucentQuality.Frosted, palette.dark, true),
+            TranslucentMaterial.tintAlpha(TranslucentQuality.Opaque, palette.dark, true),
             palette.dark,
             floating = true,
         )
@@ -99,22 +100,32 @@ class TranslucentMaterialTest {
             for (content in contents) {
                 val where = { "over %06X %s".format(content, palette) }
                 check(where, palette, content, bar(content, palette))
-                check(where, palette, content, frosted(content, palette))
+                check(where, palette, content, opaque(content, palette))
             }
         }
     }
 
     @Test
-    fun theTabBarIsDenseFlatMilk() {
+    fun theTabBarIsFlatMilkThatAThirdOfTheContentShowsThrough() {
         for (dark in listOf(false, true)) {
-            // Still translucent, and denser than a top bar.
             val tint = TranslucentMaterial.tintAlpha(TranslucentQuality.Blur, dark, true)
-            assertTrue("tint $tint", tint in 0.75f..0.85f)
-            assertTrue(tint < TranslucentMaterial.FROSTED_ALPHA)
+            assertTrue("tint $tint", tint in 0.64f..0.66f)
             assertEquals(0f, TranslucentMaterial.sheen(dark, floating = true), 0f)
-            assertEquals(1f to 0f, TranslucentMaterial.lumaBand(dark, floating = true))
         }
-        assertTrue(TranslucentMaterial.blurRadiusDp(floating = true) in 20f..24f)
+        // More see-through than a top bar's band, so more blurred.
+        val blur = TranslucentMaterial.blurRadiusDp(floating = true)
+        assertTrue("blur $blur", blur > TranslucentMaterial.blurRadiusDp(floating = false))
+    }
+
+    /** Nothing of the content shades the titles or the names of the tabs. */
+    @Test
+    fun withoutBlurTheBarsAreOpaque() {
+        for (palette in palettes) {
+            for (content in contents) assertEquals(palette.surface, opaque(content, palette))
+        }
+        for (dark in listOf(false, true)) {
+            assertEquals(1f, TranslucentMaterial.tintAlpha(TranslucentQuality.Opaque, dark, false), 0f)
+        }
     }
 
     @Test
@@ -133,19 +144,41 @@ class TranslucentMaterialTest {
         assertAtLeast(AA_GRAPHICS, TranslucentMaterial.contrast(palette.primary, bar), where)
     }
 
-    /** The edge line is told from the bar inside it or from the content outside it. */
+    /** The edge is decoration, yet it never vanishes in both the bar and the content beside it. */
     @Test
     fun theEdgeIsVisibleOverEveryContent() = overEveryContent { where, palette, content, bar ->
-        val inside = TranslucentMaterial.contrast(palette.outline, bar)
-        val outside = TranslucentMaterial.contrast(palette.outline, content)
-        assertAtLeast(AA_GRAPHICS, maxOf(inside, outside), where)
+        val inside = TranslucentMaterial.contrast(palette.edge, bar)
+        val outside = TranslucentMaterial.contrast(palette.edge, content)
+        assertAtLeast(EDGE_SEEN, maxOf(inside, outside), where)
+    }
+
+    /** A quiet line on a plain page: clearly there, and clearly weaker than `outline`. */
+    @Test
+    fun theEdgeIsLighterThanTheOutline() {
+        for (palette in palettes) {
+            val edge = TranslucentMaterial.contrast(palette.edge, palette.surface)
+            val outline = TranslucentMaterial.contrast(palette.outline, palette.surface)
+            assertTrue("$edge, outline $outline: $palette", edge in 2.0..outline * 0.6)
+        }
+    }
+
+    /** With the high contrast settings the bar is opaque and its edge is the full `outline`. */
+    @Test
+    fun theStrongEdgeStandsOutFromTheOpaqueBar() {
+        for (palette in palettes) {
+            val seen = TranslucentMaterial.contrast(palette.outline, palette.surface)
+            assertAtLeast(AA_GRAPHICS, seen) { "$palette" }
+        }
     }
 
     @Test
-    fun theTabBarSaturatesAndKeepsTheRange() {
+    fun theTabBarSaturatesAndLimitsOnlyTheHardEndOfTheRange() {
         val matrix = TranslucentMaterial.backdropMatrix(dark = false, floating = true)
         assertEquals(grey(255), through(matrix, 0xFFFFFF))
-        assertEquals(grey(0), through(matrix, 0x000000))
+        assertEquals(grey(64), through(matrix, 0x000000))
+        val darkMatrix = TranslucentMaterial.backdropMatrix(dark = true, floating = true)
+        assertEquals(grey(235), through(darkMatrix, 0xFFFFFF))
+        assertEquals(grey(0), through(darkMatrix, 0x000000))
         // Saturation pushes a muted red further from grey.
         val red = through(matrix, 0xC08080)
         assertTrue(((red shr 16) and 0xFF) > ((red shr 8) and 0xFF) + 0x40)
@@ -224,6 +257,7 @@ class TranslucentMaterialTest {
     private companion object {
         const val AA_TEXT = 4.5
         const val AA_GRAPHICS = 3.0
+        const val EDGE_SEEN = 1.3
         val CHANNEL = 0..255 step 17
 
         fun Color.rgb(): Int = toArgb() and 0xFFFFFF
