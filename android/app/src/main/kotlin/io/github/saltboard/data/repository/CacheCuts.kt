@@ -11,7 +11,7 @@ import java.time.LocalDate
  * What the cache janitor may drop ([io.github.saltboard.data.cache.CacheJanitor]): the cuts of
  * earlier days of the ranges that end today. While today is inside a 28-day block, the block's
  * settled part grows by a day and the live tail moves every day, so yesterday's keys
- * (`steps/range/<block start>/<3 days ago>`, `steps/range/<2 days ago>/<yesterday>`, ...) are
+ * (`summary/range/<block start>/<3 days ago>`, `summary/range/<2 days ago>/<yesterday>`, ...) are
  * orphaned once today's are written. Keys of today's requests are never listed, so pruning costs no
  * request.
  */

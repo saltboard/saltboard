@@ -115,7 +115,7 @@ internal fun sceneFigureInk(dark: Boolean): Long = if (dark) 0xEBCFE6F2L else 0x
 
 /** Run in a temperate coast: a road bending away to the sun (22 layers). */
 private fun localRunCoast(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L), G(0f, 0f, 0f, 124f, 0f to 0xFF08131EL, 0.6f to 0xFF16293CL, 1f to 0xFF383B55L)),
         L("M479.9,124L424.1,124L425,118.8L426.9,113.6L429.8,109L433.5,104.9L436.4,102.7L441.3,100.1L446.5,98.5L452,98L457.5,98.5L462.7,100.1L467.6,102.7L470.5,104.9L474.2,109L477.1,113.6L479,118.8Z", G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 96f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
@@ -144,7 +144,7 @@ private fun localRunCoast(): ArtScene = ArtScene(
 
 /** Run in the countryside: a road bending away to the sun (28 layers). */
 private fun localRunCountryside(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFF3F8FAL, 0.6f to 0xFFDDEEF3L, 1f to 0xFFFBE2C8L), G(0f, 0f, 0f, 124f, 0f to 0xFF08131EL, 0.6f to 0xFF16293CL, 1f to 0xFF383B55L)),
         L("M479.9,124L424.1,124L425,118.8L426.9,113.6L429.8,109L433.5,104.9L436.4,102.7L441.3,100.1L446.5,98.5L452,98L457.5,98.5L462.7,100.1L467.6,102.7L470.5,104.9L474.2,109L477.1,113.6L479,118.8Z", G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 96f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
@@ -179,7 +179,7 @@ private fun localRunCountryside(): ArtScene = ArtScene(
 
 /** Run in snow: a road bending away to the sun (59 layers). */
 private fun localRunWinter(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L), G(0f, 0f, 0f, 124f, 0f to 0xFF07101CL, 0.6f to 0xFF132540L, 1f to 0xFF2C3252L)),
         L("M474.3,124L429.7,124L430.4,120.2L431.9,116.1L434.2,112.4L437.2,109.2L440.8,106.6L444.8,104.8L452,103.6L456.4,104L460.6,105.3L466.8,109.2L469.8,112.4L472.1,116.1Z", G(0f, 101.6f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL), G(0f, 101.6f, 0f, 124f, 0f to 0xFFE8B080L, 1f to 0xFFB4646EL)),
@@ -245,7 +245,7 @@ private fun localRunWinter(): ArtScene = ArtScene(
 
 /** Run in the mountains: a road bending away to the sun (17 layers). */
 private fun localRunMountains(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFEEF6FBL, 0.6f to 0xFFD3E8F4L, 1f to 0xFFF8DCC0L), G(0f, 0f, 0f, 124f, 0f to 0xFF07111DL, 0.6f to 0xFF132A42L, 1f to 0xFF353A55L)),
         L("M479.9,124L424.1,124L425,118.8L426.9,113.6L429.8,109L433.5,104.9L436.4,102.7L441.3,100.1L446.5,98.5L452,98L457.5,98.5L462.7,100.1L467.6,102.7L470.5,104.9L474.2,109L477.1,113.6L479,118.8Z", G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 96f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
@@ -269,7 +269,7 @@ private fun localRunMountains(): ArtScene = ArtScene(
 
 /** Run in the desert: a road bending away to the sun (17 layers). */
 private fun localRunDesert(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFFFF4E2L, 0.6f to 0xFFFFDDB2L, 1f to 0xFFFFBE8EL), G(0f, 0f, 0f, 124f, 0f to 0xFF06121FL, 0.6f to 0xFF0B2A44L, 1f to 0xFF3A3352L)),
         L("M486.9,123.7L417.1,124L417.7,119.2L419.7,112.6L422.9,106.6L427.3,101.3L432.6,96.9L438.6,93.7L445.2,91.7L452,91L458.8,91.7L463.3,92.9L469.5,95.7L475.1,99.7L479.8,104.7L483.4,110.5L485.8,116.9Z", G(0f, 89f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL), G(0f, 89f, 0f, 124f, 0f to 0xFFFF9A4AL, 1f to 0xFFE8505BL)),
@@ -293,7 +293,7 @@ private fun localRunDesert(): ArtScene = ArtScene(
 
 /** Trail run in a temperate coast: a trail winding over the hills (19 layers). */
 private fun localTrailCoast(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L), G(0f, 0f, 0f, 124f, 0f to 0xFF08131EL, 0.6f to 0xFF16293CL, 1f to 0xFF383B55L)),
         L("M465.9,124L414.1,124L414.9,119.3L416.7,114.5L419.4,110.2L422.9,106.5L427,103.5L431.6,101.4L434.9,100.5L440,100L445.1,100.5L449.9,102L453,103.5L457.1,106.5L459.5,108.9L462.5,113L464.6,117.6Z", G(0f, 98f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 98f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
@@ -319,7 +319,7 @@ private fun localTrailCoast(): ArtScene = ArtScene(
 
 /** Trail run in the countryside: a trail winding over the hills (27 layers). */
 private fun localTrailCountryside(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFF3F8FAL, 0.6f to 0xFFDDEEF3L, 1f to 0xFFFBE2C8L), G(0f, 0f, 0f, 124f, 0f to 0xFF08131EL, 0.6f to 0xFF16293CL, 1f to 0xFF383B55L)),
         L("M465.9,124L414.1,124L414.9,119.3L416.7,114.5L419.4,110.2L422.9,106.5L427,103.5L431.6,101.4L434.9,100.5L440,100L445.1,100.5L449.9,102L453,103.5L457.1,106.5L459.5,108.9L462.5,113L464.6,117.6Z", G(0f, 98f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 98f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
@@ -353,7 +353,7 @@ private fun localTrailCountryside(): ArtScene = ArtScene(
 
 /** Trail run in snow: a trail winding over the hills (60 layers). */
 private fun localTrailWinter(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L), G(0f, 0f, 0f, 124f, 0f to 0xFF07101CL, 0.6f to 0xFF132540L, 1f to 0xFF2C3252L)),
         L("M460.7,124L419.3,124L419.9,120.6L421.3,116.8L423.5,113.3L426.3,110.4L429.6,108L433.3,106.3L440,105.2L444.1,105.6L448,106.8L453.7,110.4L458,115.6L459.7,119.3Z", G(0f, 103.2f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL), G(0f, 103.2f, 0f, 124f, 0f to 0xFFE8B080L, 1f to 0xFFB4646EL)),
@@ -420,7 +420,7 @@ private fun localTrailWinter(): ArtScene = ArtScene(
 
 /** Trail run in the mountains: a trail winding over the hills (19 layers). */
 private fun localTrailMountains(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFEEF6FBL, 0.6f to 0xFFD3E8F4L, 1f to 0xFFF8DCC0L), G(0f, 0f, 0f, 124f, 0f to 0xFF07111DL, 0.6f to 0xFF132A42L, 1f to 0xFF353A55L)),
         L("M465.9,124L414.1,124L414.9,119.3L416.7,114.5L419.4,110.2L422.9,106.5L427,103.5L431.6,101.4L434.9,100.5L440,100L445.1,100.5L449.9,102L453,103.5L457.1,106.5L459.5,108.9L462.5,113L464.6,117.6Z", G(0f, 98f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 98f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
@@ -446,7 +446,7 @@ private fun localTrailMountains(): ArtScene = ArtScene(
 
 /** Trail run in the desert: a trail winding over the hills (13 layers). */
 private fun localTrailDesert(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFFFF4E2L, 0.6f to 0xFFFFDDB2L, 1f to 0xFFFFBE8EL), G(0f, 0f, 0f, 124f, 0f to 0xFF06121FL, 0.6f to 0xFF0B2A44L, 1f to 0xFF3A3352L)),
         L("M472.4,123.9L407.6,124L408.1,119.7L410,113.6L413,107.9L417,103L421.9,99L427.6,96L433.7,94.1L440,93.5L444.2,93.8L450.4,95.2L456.2,97.9L461.4,101.6L465.8,106.2L469.1,111.6L471.4,117.6Z", G(0f, 91.5f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL), G(0f, 91.5f, 0f, 124f, 0f to 0xFFFF9A4AL, 1f to 0xFFE8505BL)),
@@ -466,7 +466,7 @@ private fun localTrailDesert(): ArtScene = ArtScene(
 
 /** Walk in a temperate coast: footprints across the ground (17 layers). */
 private fun localWalkCoast(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L), G(0f, 0f, 0f, 124f, 0f to 0xFF08131EL, 0.6f to 0xFF16293CL, 1f to 0xFF383B55L)),
         L("M487.9,124L428.1,124L429,118.2L431.1,112.7L434.2,107.7L438.2,103.4L441.3,101.1L446.5,98.3L452.1,96.6L458,96L461.9,96.3L467.6,97.6L473,100L477.8,103.4L481.8,107.7L484,111L486.4,116.4Z", G(0f, 94f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 94f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
@@ -490,7 +490,7 @@ private fun localWalkCoast(): ArtScene = ArtScene(
 
 /** Walk in the countryside: footprints across the ground (25 layers). */
 private fun localWalkCountryside(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFF3F8FAL, 0.6f to 0xFFDDEEF3L, 1f to 0xFFFBE2C8L), G(0f, 0f, 0f, 124f, 0f to 0xFF08131EL, 0.6f to 0xFF16293CL, 1f to 0xFF383B55L)),
         L("M487.9,124L428.1,124L429,118.2L431.1,112.7L434.2,107.7L438.2,103.4L441.3,101.1L446.5,98.3L452.1,96.6L458,96L461.9,96.3L467.6,97.6L473,100L477.8,103.4L481.8,107.7L484,111L486.4,116.4Z", G(0f, 94f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 94f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
@@ -522,7 +522,7 @@ private fun localWalkCountryside(): ArtScene = ArtScene(
 
 /** Walk in snow: footprints across the ground (56 layers). */
 private fun localWalkWinter(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L), G(0f, 0f, 0f, 124f, 0f to 0xFF07101CL, 0.6f to 0xFF132540L, 1f to 0xFF2C3252L)),
         L("M481.9,124L434.1,124L434.8,119.8L436.5,115.4L439,111.4L442.2,108L446,105.2L450.3,103.3L453.3,102.5L458,102L462.7,102.5L465.7,103.3L470,105.2L473.8,108L477,111.4L479.5,115.4L481.2,119.8Z", G(0f, 100f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL), G(0f, 100f, 0f, 124f, 0f to 0xFFE8B080L, 1f to 0xFFB4646EL)),
@@ -585,7 +585,7 @@ private fun localWalkWinter(): ArtScene = ArtScene(
 
 /** Walk in the mountains: footprints across the ground (14 layers). */
 private fun localWalkMountains(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFEEF6FBL, 0.6f to 0xFFD3E8F4L, 1f to 0xFFF8DCC0L), G(0f, 0f, 0f, 124f, 0f to 0xFF07111DL, 0.6f to 0xFF132A42L, 1f to 0xFF353A55L)),
         L("M487.9,124L428.1,124L429,118.2L431.1,112.7L434.2,107.7L438.2,103.4L441.3,101.1L446.5,98.3L452.1,96.6L458,96L461.9,96.3L467.6,97.6L473,100L477.8,103.4L481.8,107.7L484,111L486.4,116.4Z", G(0f, 94f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 94f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
@@ -606,7 +606,7 @@ private fun localWalkMountains(): ArtScene = ArtScene(
 
 /** Walk in the desert: footprints across the ground (14 layers). */
 private fun localWalkDesert(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFFFF4E2L, 0.6f to 0xFFFFDDB2L, 1f to 0xFFFFBE8EL), G(0f, 0f, 0f, 124f, 0f to 0xFF06121FL, 0.6f to 0xFF0B2A44L, 1f to 0xFF3A3352L)),
         L("M495.4,124L420.6,124L421.2,118.7L423.4,111.6L426.8,105.2L431.5,99.5L437.2,94.8L443.6,91.4L450.7,89.2L458,88.5L465.3,89.2L472.4,91.4L478.8,94.8L482.7,97.8L487.8,103.2L491.6,109.4L494.2,116.3Z", G(0f, 86.5f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL), G(0f, 86.5f, 0f, 124f, 0f to 0xFFFF9A4AL, 1f to 0xFFE8505BL)),
@@ -627,7 +627,7 @@ private fun localWalkDesert(): ArtScene = ArtScene(
 
 /** Hike in a temperate coast: peaks, a zigzag trail and a flag on the summit (13 layers). */
 private fun localHikeCoast(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L), G(0f, 0f, 0f, 124f, 0f to 0xFF08131EL, 0.6f to 0xFF16293CL, 1f to 0xFF383B55L)),
         L("M235.9,124L188.1,124L188.8,119.8L190.5,115.4L193,111.4L196.2,108L200,105.2L204.3,103.3L208.9,102.2L212,102L216.7,102.5L221.2,103.8L224,105.2L227.8,108L231,111.4L233.5,115.4L235.2,119.8Z", G(0f, 100f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 100f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
@@ -647,7 +647,7 @@ private fun localHikeCoast(): ArtScene = ArtScene(
 
 /** Hike in the countryside: peaks, a zigzag trail and a flag on the summit (16 layers). */
 private fun localHikeCountryside(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFF3F8FAL, 0.6f to 0xFFDDEEF3L, 1f to 0xFFFBE2C8L), G(0f, 0f, 0f, 124f, 0f to 0xFF08131EL, 0.6f to 0xFF16293CL, 1f to 0xFF383B55L)),
         L("M235.9,124L188.1,124L188.8,119.8L190.5,115.4L193,111.4L196.2,108L200,105.2L204.3,103.3L208.9,102.2L212,102L216.7,102.5L221.2,103.8L224,105.2L227.8,108L231,111.4L233.5,115.4L235.2,119.8Z", G(0f, 100f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 100f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
@@ -670,7 +670,7 @@ private fun localHikeCountryside(): ArtScene = ArtScene(
 
 /** Hike in snow: peaks, a zigzag trail and a flag on the summit (17 layers). */
 private fun localHikeWinter(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L), G(0f, 0f, 0f, 124f, 0f to 0xFF07101CL, 0.6f to 0xFF132540L, 1f to 0xFF2C3252L)),
         L("M231.1,124L192.9,124L193.5,121L194.8,117.5L196.8,114.3L199.3,111.6L204.7,108.3L208.3,107.2L212,106.8L218.2,107.8L221.6,109.4L224.7,111.6L227.2,114.3L229.2,117.5Z", G(0f, 104.8f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL), G(0f, 104.8f, 0f, 124f, 0f to 0xFFE8B080L, 1f to 0xFFB4646EL)),
@@ -694,7 +694,7 @@ private fun localHikeWinter(): ArtScene = ArtScene(
 
 /** Hike in the mountains: peaks, a zigzag trail and a flag on the summit (16 layers). */
 private fun localHikeMountains(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFEEF6FBL, 0.6f to 0xFFD3E8F4L, 1f to 0xFFF8DCC0L), G(0f, 0f, 0f, 124f, 0f to 0xFF07111DL, 0.6f to 0xFF132A42L, 1f to 0xFF353A55L)),
         L("M235.9,124L188.1,124L188.8,119.8L190.5,115.4L193,111.4L196.2,108L200,105.2L204.3,103.3L208.9,102.2L212,102L216.7,102.5L221.2,103.8L224,105.2L227.8,108L231,111.4L233.5,115.4L235.2,119.8Z", G(0f, 100f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 100f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
@@ -717,7 +717,7 @@ private fun localHikeMountains(): ArtScene = ArtScene(
 
 /** Hike in the desert: peaks, a zigzag trail and a flag on the summit (12 layers). */
 private fun localHikeDesert(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFFFF4E2L, 0.6f to 0xFFFFDDB2L, 1f to 0xFFFFBE8EL), G(0f, 0f, 0f, 124f, 0f to 0xFF06121FL, 0.6f to 0xFF0B2A44L, 1f to 0xFF3A3352L)),
         L("M241.9,124L182.1,124L183,118.2L185.1,112.7L188.2,107.7L192.2,103.4L195.3,101.1L200.5,98.3L206.1,96.6L212,96L217.9,96.6L221.6,97.6L227,100L231.8,103.4L235.8,107.7L238.9,112.7L240.4,116.4Z", G(0f, 94f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL), G(0f, 94f, 0f, 124f, 0f to 0xFFFF9A4AL, 1f to 0xFFE8505BL)),
@@ -736,7 +736,7 @@ private fun localHikeDesert(): ArtScene = ArtScene(
 
 /** Cycling in a temperate coast: a road bike on the road (24 layers). */
 private fun localBikeCoast(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L), G(0f, 0f, 0f, 124f, 0f to 0xFF08131EL, 0.6f to 0xFF16293CL, 1f to 0xFF383B55L)),
         L("M241.9,124L182.1,124L183,118.2L185.1,112.7L188.2,107.7L192.2,103.4L195.3,101.1L200.5,98.3L206.1,96.6L212,96L217.9,96.6L221.6,97.6L227,100L231.8,103.4L235.8,107.7L238.9,112.7L240.4,116.4Z", G(0f, 94f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 94f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
@@ -767,7 +767,7 @@ private fun localBikeCoast(): ArtScene = ArtScene(
 
 /** Cycling in the countryside: a road bike on the road (30 layers). */
 private fun localBikeCountryside(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFF3F8FAL, 0.6f to 0xFFDDEEF3L, 1f to 0xFFFBE2C8L), G(0f, 0f, 0f, 124f, 0f to 0xFF08131EL, 0.6f to 0xFF16293CL, 1f to 0xFF383B55L)),
         L("M241.9,124L182.1,124L183,118.2L185.1,112.7L188.2,107.7L192.2,103.4L195.3,101.1L200.5,98.3L206.1,96.6L212,96L217.9,96.6L221.6,97.6L227,100L231.8,103.4L235.8,107.7L238.9,112.7L240.4,116.4Z", G(0f, 94f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 94f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
@@ -804,7 +804,7 @@ private fun localBikeCountryside(): ArtScene = ArtScene(
 
 /** Cycling in snow: a road bike on the road (62 layers). */
 private fun localBikeWinter(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L), G(0f, 0f, 0f, 124f, 0f to 0xFF07101CL, 0.6f to 0xFF132540L, 1f to 0xFF2C3252L)),
         L("M235.9,124L188.1,124L188.8,119.8L190.5,115.4L193,111.4L196.2,108L200,105.2L204.3,103.3L208.9,102.2L212,102L216.7,102.5L221.2,103.8L224,105.2L227.8,108L231,111.4L233.5,115.4L235.2,119.8Z", G(0f, 100f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL), G(0f, 100f, 0f, 124f, 0f to 0xFFE8B080L, 1f to 0xFFB4646EL)),
@@ -873,7 +873,7 @@ private fun localBikeWinter(): ArtScene = ArtScene(
 
 /** Cycling in the mountains: a road bike on the road (19 layers). */
 private fun localBikeMountains(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFEEF6FBL, 0.6f to 0xFFD3E8F4L, 1f to 0xFFF8DCC0L), G(0f, 0f, 0f, 124f, 0f to 0xFF07111DL, 0.6f to 0xFF132A42L, 1f to 0xFF353A55L)),
         L("M241.9,124L182.1,124L183,118.2L185.1,112.7L188.2,107.7L192.2,103.4L195.3,101.1L200.5,98.3L206.1,96.6L212,96L217.9,96.6L221.6,97.6L227,100L231.8,103.4L235.8,107.7L238.9,112.7L240.4,116.4Z", G(0f, 94f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 94f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
@@ -899,7 +899,7 @@ private fun localBikeMountains(): ArtScene = ArtScene(
 
 /** Cycling in the desert: a road bike on the road (19 layers). */
 private fun localBikeDesert(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFFFF4E2L, 0.6f to 0xFFFFDDB2L, 1f to 0xFFFFBE8EL), G(0f, 0f, 0f, 124f, 0f to 0xFF06121FL, 0.6f to 0xFF0B2A44L, 1f to 0xFF3A3352L)),
         L("M249.4,124L174.6,124L175.2,118.7L177.4,111.6L180.8,105.2L185.5,99.5L191.2,94.8L197.6,91.4L204.7,89.2L212,88.5L219.3,89.2L226.4,91.4L232.8,94.8L236.7,97.8L241.8,103.2L245.6,109.4L248.2,116.3Z", G(0f, 86.5f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL), G(0f, 86.5f, 0f, 124f, 0f to 0xFFFF9A4AL, 1f to 0xFFE8505BL)),
@@ -925,7 +925,7 @@ private fun localBikeDesert(): ArtScene = ArtScene(
 
 /** Strength in a temperate coast: a kettlebell and a dumbbell (20 layers). */
 private fun localStrengthCoast(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L), G(0f, 0f, 0f, 124f, 0f to 0xFF08131EL, 0.6f to 0xFF16293CL, 1f to 0xFF383B55L)),
         L("M225.9,124L166.1,124L167,118.2L169.1,112.7L172.2,107.7L176.2,103.4L179.3,101.1L184.5,98.3L190.1,96.6L196,96L201.9,96.6L205.6,97.6L211,100L215.8,103.4L219.8,107.7L222.9,112.7L224.4,116.4Z", G(0f, 94f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 94f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
@@ -952,7 +952,7 @@ private fun localStrengthCoast(): ArtScene = ArtScene(
 
 /** Strength in the countryside: a kettlebell and a dumbbell (25 layers). */
 private fun localStrengthCountryside(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFF3F8FAL, 0.6f to 0xFFDDEEF3L, 1f to 0xFFFBE2C8L), G(0f, 0f, 0f, 124f, 0f to 0xFF08131EL, 0.6f to 0xFF16293CL, 1f to 0xFF383B55L)),
         L("M225.9,124L166.1,124L167,118.2L169.1,112.7L172.2,107.7L176.2,103.4L179.3,101.1L184.5,98.3L190.1,96.6L196,96L201.9,96.6L205.6,97.6L211,100L215.8,103.4L219.8,107.7L222.9,112.7L224.4,116.4Z", G(0f, 94f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 94f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
@@ -984,7 +984,7 @@ private fun localStrengthCountryside(): ArtScene = ArtScene(
 
 /** Strength in snow: a kettlebell and a dumbbell (55 layers). */
 private fun localStrengthWinter(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L), G(0f, 0f, 0f, 124f, 0f to 0xFF07101CL, 0.6f to 0xFF132540L, 1f to 0xFF2C3252L)),
         L("M219.9,124L172.1,124L172.8,119.8L174.5,115.4L177,111.4L180.2,108L184,105.2L188.3,103.3L192.9,102.2L196,102L200.7,102.5L205.2,103.8L208,105.2L211.8,108L215,111.4L217.5,115.4L219.2,119.8Z", G(0f, 100f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL), G(0f, 100f, 0f, 124f, 0f to 0xFFE8B080L, 1f to 0xFFB4646EL)),
@@ -1046,7 +1046,7 @@ private fun localStrengthWinter(): ArtScene = ArtScene(
 
 /** Strength in the mountains: a kettlebell and a dumbbell (14 layers). */
 private fun localStrengthMountains(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFEEF6FBL, 0.6f to 0xFFD3E8F4L, 1f to 0xFFF8DCC0L), G(0f, 0f, 0f, 124f, 0f to 0xFF07111DL, 0.6f to 0xFF132A42L, 1f to 0xFF353A55L)),
         L("M225.9,124L166.1,124L167,118.2L169.1,112.7L172.2,107.7L176.2,103.4L179.3,101.1L184.5,98.3L190.1,96.6L196,96L201.9,96.6L205.6,97.6L211,100L215.8,103.4L219.8,107.7L222.9,112.7L224.4,116.4Z", G(0f, 94f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 94f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
@@ -1067,7 +1067,7 @@ private fun localStrengthMountains(): ArtScene = ArtScene(
 
 /** Strength in the desert: a kettlebell and a dumbbell (15 layers). */
 private fun localStrengthDesert(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFFFF4E2L, 0.6f to 0xFFFFDDB2L, 1f to 0xFFFFBE8EL), G(0f, 0f, 0f, 124f, 0f to 0xFF06121FL, 0.6f to 0xFF0B2A44L, 1f to 0xFF3A3352L)),
         L("M233.4,124L158.6,124L159.2,118.7L161.4,111.6L164.8,105.2L169.5,99.5L175.2,94.8L181.6,91.4L188.7,89.2L196,88.5L203.3,89.2L210.4,91.4L216.8,94.8L220.7,97.8L225.8,103.2L229.6,109.4L232.2,116.3Z", G(0f, 86.5f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL), G(0f, 86.5f, 0f, 124f, 0f to 0xFFFF9A4AL, 1f to 0xFFE8505BL)),
@@ -1089,7 +1089,7 @@ private fun localStrengthDesert(): ArtScene = ArtScene(
 
 /** Indoor cardio in a temperate coast: a heartbeat line over the landscape (15 layers). */
 private fun localCardioCoast(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L), G(0f, 0f, 0f, 124f, 0f to 0xFF08131EL, 0.6f to 0xFF16293CL, 1f to 0xFF383B55L)),
         L("M329.9,124L270.1,124L271,118.2L273.1,112.7L276.2,107.7L280.2,103.4L283.3,101.1L288.5,98.3L294.1,96.6L300,96L303.9,96.3L309.6,97.6L315,100L319.8,103.4L323.8,107.7L326,111L328.4,116.4Z", G(0f, 94f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 94f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
@@ -1111,7 +1111,7 @@ private fun localCardioCoast(): ArtScene = ArtScene(
 
 /** Indoor cardio in the countryside: a heartbeat line over the landscape (19 layers). */
 private fun localCardioCountryside(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFF3F8FAL, 0.6f to 0xFFDDEEF3L, 1f to 0xFFFBE2C8L), G(0f, 0f, 0f, 124f, 0f to 0xFF08131EL, 0.6f to 0xFF16293CL, 1f to 0xFF383B55L)),
         L("M329.9,124L270.1,124L271,118.2L273.1,112.7L276.2,107.7L280.2,103.4L283.3,101.1L288.5,98.3L294.1,96.6L300,96L303.9,96.3L309.6,97.6L315,100L319.8,103.4L323.8,107.7L326,111L328.4,116.4Z", G(0f, 94f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 94f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
@@ -1137,7 +1137,7 @@ private fun localCardioCountryside(): ArtScene = ArtScene(
 
 /** Indoor cardio in snow: a heartbeat line over the landscape (48 layers). */
 private fun localCardioWinter(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L), G(0f, 0f, 0f, 124f, 0f to 0xFF07101CL, 0.6f to 0xFF132540L, 1f to 0xFF2C3252L)),
         L("M323.9,124L276.1,124L276.8,119.8L278.5,115.4L281,111.4L284.2,108L288,105.2L292.3,103.3L295.3,102.5L300,102L304.7,102.5L307.7,103.3L312,105.2L315.8,108L319,111.4L321.5,115.4L323.2,119.8Z", G(0f, 100f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL), G(0f, 100f, 0f, 124f, 0f to 0xFFE8B080L, 1f to 0xFFB4646EL)),
@@ -1192,7 +1192,7 @@ private fun localCardioWinter(): ArtScene = ArtScene(
 
 /** Indoor cardio in the mountains: a heartbeat line over the landscape (8 layers). */
 private fun localCardioMountains(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFEEF6FBL, 0.6f to 0xFFD3E8F4L, 1f to 0xFFF8DCC0L), G(0f, 0f, 0f, 124f, 0f to 0xFF07111DL, 0.6f to 0xFF132A42L, 1f to 0xFF353A55L)),
         L("M329.9,124L270.1,124L271,118.2L273.1,112.7L276.2,107.7L280.2,103.4L283.3,101.1L288.5,98.3L294.1,96.6L300,96L303.9,96.3L309.6,97.6L315,100L319.8,103.4L323.8,107.7L326,111L328.4,116.4Z", G(0f, 94f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 94f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
@@ -1207,7 +1207,7 @@ private fun localCardioMountains(): ArtScene = ArtScene(
 
 /** Indoor cardio in the desert: a heartbeat line over the landscape (10 layers). */
 private fun localCardioDesert(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,164L-420,164L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFFFF4E2L, 0.6f to 0xFFFFDDB2L, 1f to 0xFFFFBE8EL), G(0f, 0f, 0f, 124f, 0f to 0xFF06121FL, 0.6f to 0xFF0B2A44L, 1f to 0xFF3A3352L)),
         L("M337.4,124L262.6,124L263.2,118.7L265.4,111.6L268.8,105.2L273.5,99.5L279.2,94.8L285.6,91.4L292.7,89.2L300,88.5L307.3,89.2L314.4,91.4L320.8,94.8L324.7,97.8L329.8,103.2L333.6,109.4L336.2,116.3Z", G(0f, 86.5f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL), G(0f, 86.5f, 0f, 124f, 0f to 0xFFFF9A4AL, 1f to 0xFFE8505BL)),

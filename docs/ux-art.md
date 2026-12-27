@@ -210,7 +210,7 @@ the art should feel right, not be a climate map; Surf mode brings the surf scene
 ### 7.5 Implementation (Android)
 
 - Art: `design/sport-art/` (`settings.py`, `gen_local_kt.py` → `SportArtLocalData.kt`). `sportArtScene(motif,
-  setting)` picks the land scene or applies the water paints; `SportArt` and `SportArtBackdrop` take a `setting`.
+  setting)` picks the land scene or applies the water paints; `SportArtBackdrop` takes a `setting`.
 - Logic: `core/ui/art/SceneSetting.kt` (`SceneSetting`, `SceneWater`, `SceneRegions`, `SceneClassifier`,
   `sceneChanges`, `effectiveSceneSetting`). Preference: `AppPreferences.surfMode`.
 - Tests: `SceneClassifierTest`, `LocalSceneArtTest`, `ShareLocalSceneTest`, `AppPreferencesTest`.

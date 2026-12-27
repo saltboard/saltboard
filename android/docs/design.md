@@ -925,8 +925,7 @@ exported SVGs and the contact sheet: `design/icons/metrics/` (README).
   `duo` (the accent at 45 % alpha) where the design already uses colour: the metric detail hero. The accent is cut back 1 unit so the two parts never touch, and the
   meaning is carried by the main part alone, drawn at full alpha in the slot's usual tint, so the fainter accent is
   supporting detail.
-- **Decorative** next to a label (`contentDescription = null`); each glyph has a description string
-  (`strings_metric_icons.xml`, `MetricGlyph.contentDescriptionRes`) for a place where it stands alone.
+- **Decorative** (`contentDescription = null`): a glyph always stands next to its label or value.
 - **Mapping** (`MetricGlyphs.kt` for detail metrics, `StatGlyphs.kt` for activity stat labels, `SessionMetricGlyphs.kt`
   for the metrics of the share image and the joined view; `MetricGlyphsTest` checks that every metric has a glyph and every glyph is used):
 

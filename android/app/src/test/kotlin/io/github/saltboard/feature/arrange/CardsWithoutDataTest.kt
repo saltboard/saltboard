@@ -19,7 +19,7 @@ class CardsWithoutDataTest {
     private val simple = DailySummaryV2(
         includesWellnessData = true,
         intensityMinutes = IntensityMinutesV2(moderate = 10),
-        heartRate = HeartRateV2(maxValue = 140, minValue = 50, restingValue = 55),
+        heartRate = HeartRateV2(maxValue = 140, restingValue = 55),
     )
     private val full = simple.copy(
         bodyBattery = BodyBatteryV2(maxValue = 80, minValue = 20),

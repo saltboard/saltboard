@@ -180,13 +180,6 @@ data class LapsModel(
 
     /** Average in the axis unit (e.g. 504 s/km); null without an average speed. */
     val averageValue: Double? get() = axis.of(averageSpeed, units)
-
-    fun segment(number: Int?): LapSegment? = number?.let { n ->
-        segments.firstOrNull {
-            it.number ==
-                n
-        }
-    }
 }
 
 /** Segments under 50% of the median lap distance are stubs: drawn dashed, never "Fastest", not setting the span. */

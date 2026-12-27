@@ -11,7 +11,6 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.testing.HAS_LAYOUT
 import io.github.saltboard.testing.ShippedLanguageRule
@@ -60,7 +59,7 @@ class VitalsRowRenderTest(private val language: String) {
         "learning" to vitals(47, null, null, StressBand.High),
         "poor" to vitals(47, null, "POOR", StressBand.High),
         "weekly" to vitals(47, null, "UNBALANCED", StressBand.Rest, lastNight = null),
-        "missing" to VitalsModel(null, null, null, null, null),
+        "missing" to VitalsModel(null, null, null, null),
     )
 
     @Test
@@ -144,13 +143,11 @@ class VitalsRowRenderTest(private val language: String) {
         ) = VitalsModel(
             restingHr = restingHr,
             restingHrTrend = trend?.let { Trend(it, delta = 12.0) },
-            restingHr7DayAvg = null,
             hrv = HrvTile(
                 lastNight = lastNight,
                 weeklyAvg = 50,
                 status = hrvStatus,
                 balancedLow = null,
-                balancedUpper = null,
             ),
             stress = StressTile(
                 average = 100,

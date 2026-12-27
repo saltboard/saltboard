@@ -3,16 +3,12 @@
 
 package io.github.saltboard.core.ui.map
 
-import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.Color
 import io.github.saltboard.data.model.GeoPoint
 import kotlin.math.max
 
 /** Bounding box of a track in degrees. */
-data class TrackBounds(val north: Double, val east: Double, val south: Double, val west: Double) {
-    val latSpan: Double get() = north - south
-    val lonSpan: Double get() = east - west
-}
+data class TrackBounds(val north: Double, val east: Double, val south: Double, val west: Double)
 
 /** Valid track coordinates (lat, lon) plus their bounds. Pure Kotlin: unit-tested on the JVM. */
 data class TrackGeometry(val points: List<Pair<Double, Double>>, val bounds: TrackBounds?) {

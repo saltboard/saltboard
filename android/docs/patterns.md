@@ -48,3 +48,16 @@ A language that must be set before the activity starts goes around the compose r
   locale, a base class where a rule or builder does. `TestSetupRulesTest` finds the calls made by hand and a locale
   change without its rule, and lists the few exceptions.
 - A setup that only one class needs stays in that class.
+
+## A new Garmin request
+
+A request exists only while a screen, a loader or the prefetcher makes it, and its model holds only the fields the app
+reads. It needs:
+
+1. the call in `GarminApi` and its shape in `fixtures/personal-api` ([architecture.md](architecture.md) §6);
+2. a model in `data/model` (every field nullable with a default) and its case in `ModelParsingTest`;
+3. a function in `GarminRepository`, listed in architecture.md §4, and its cache key in `DefaultGarminRepository`. A
+   range also needs its most days in `GarminLimits` and its key prefix in `RANGED_NAMES`, so the cache janitor finds
+   its old cuts;
+4. an entry in `DayCalls` or `PeriodCalls` when a day or a period reads it: screens and prefetch then ask the same;
+5. an answer in `FakeGarminRepository` and `SyntheticGarminRepository` (tests and QA screenshots).

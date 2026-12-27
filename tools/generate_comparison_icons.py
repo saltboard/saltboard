@@ -4,9 +4,9 @@
 """Generate android/app/src/generated/kotlin/io/github/saltboard/core/ui/art/ComparisonIcons.kt from design/comparisons/*.svg.
 
 The playful comparison icons of docs/ux-activity-extras.md 1.5 (palm tree for elevation gain, pool for open-water
-distance) as Compose ImageVectors: color variants with fixed paints, and one-color "mono" glyphs that take their tint
-from `Icon`. The coconut with a straw is in the metric icon family (tools/generate_metric_icons.py, which reuses
-the SVG reader below). Original art, no third-party data: the SVGs are drawn from scratch for Saltboard.
+distance) as Compose ImageVectors: one-color "mono" glyphs that take their tint from `Icon`. The coconut with a
+straw is in the metric icon family (tools/generate_metric_icons.py, which reuses the SVG reader below). Original art,
+no third-party data: the SVGs are drawn from scratch for Saltboard.
 
 The SVGs are plain 48 x 48 artboards (path, ellipse, circle, rect, g, one linearGradient, one clipPath). Things an
 ImageVector cannot express are converted here: ellipses and rounded rects become arc paths, a dashed stroke becomes
@@ -37,9 +37,7 @@ OUT = ROOT / "android/app/src/generated/kotlin/io/github/saltboard/core/ui/art/C
 NS = "{http://www.w3.org/2000/svg}"
 
 ICONS = [
-    ("PalmColor", "icon-palm-light.svg", "Palm tree with a height tick (elevation gain), fixed paints."),
     ("PalmMono", "icon-palm-mono.svg", "One-color palm glyph for the elevation tile; tinted by `Icon`."),
-    ("PoolColor", "icon-pool-light.svg", "Pool with lane ropes (open-water distance), fixed paints."),
     ("PoolMono", "icon-pool-mono.svg", "One-color pool glyph for the distance tile; tinted by `Icon`."),
 ]
 
@@ -203,8 +201,6 @@ def generate() -> str:
         "",
         "package io.github.saltboard.core.ui.art",
         "",
-        "import androidx.compose.ui.geometry.Offset",
-        "import androidx.compose.ui.graphics.Brush",
         "import androidx.compose.ui.graphics.Color",
         "import androidx.compose.ui.graphics.PathFillType",
         "import androidx.compose.ui.graphics.SolidColor",
@@ -214,7 +210,7 @@ def generate() -> str:
         "import androidx.compose.ui.graphics.vector.addPathNodes",
         "import androidx.compose.ui.unit.dp",
         "",
-        "/** Comparison icons; the `*Mono` ones are one-color glyphs tinted by `Icon`, the others have fixed paints. */",
+        "/** Comparison icons: one-color glyphs tinted by `Icon`. */",
         "object ComparisonIcons {",
     ]
     for name, file, doc in ICONS:

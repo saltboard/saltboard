@@ -20,17 +20,10 @@ import io.github.saltboard.data.model.DailySummary
 import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.model.FitnessAge
 import io.github.saltboard.data.model.HeartRateDay
-import io.github.saltboard.data.model.HeartRateZones
 import io.github.saltboard.data.model.HrvDay
 import io.github.saltboard.data.model.HrvRange
 import io.github.saltboard.data.model.HrvSummary
-import io.github.saltboard.data.model.HydrationDay
 import io.github.saltboard.data.model.MaxMetDay
-import io.github.saltboard.data.model.RawJson
-import io.github.saltboard.data.model.Spo2Day
-import io.github.saltboard.data.model.StepsDay
-import io.github.saltboard.data.model.StressDay
-import io.github.saltboard.data.model.UserSettings
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.model.WeightRange
@@ -38,9 +31,7 @@ import io.github.saltboard.data.network.GarminApi
 import io.github.saltboard.data.network.GarminApiExecutor
 import java.io.File
 import java.io.IOException
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneOffset
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -48,7 +39,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.json.JsonElement
 
 class DefaultGarminRepository(
     private val api: GarminApi,
@@ -91,9 +81,6 @@ class DefaultGarminRepository(
         const val RANGE_SLEEP = "sleep/range"
         const val RANGE_HRV = "hrv/range"
         const val RANGE_BODY_BATTERY = "bb/range"
-        const val RANGE_STEPS = "steps/range"
-        const val RANGE_STRESS = "stress/range"
-        const val RANGE_HYDRATION = "hydration/range"
         const val RANGE_MAXMET = "maxmet/range"
         const val RANGE_WEIGHT = "weight/range"
 
@@ -109,9 +96,6 @@ class DefaultGarminRepository(
             RANGE_SLEEP,
             RANGE_HRV,
             RANGE_BODY_BATTERY,
-            RANGE_STEPS,
-            RANGE_STRESS,
-            RANGE_HYDRATION,
             RANGE_MAXMET,
             RANGE_WEIGHT,
         )
@@ -218,9 +202,6 @@ class DefaultGarminRepository(
     override suspend fun heartRate(date: LocalDate, refresh: Boolean) =
         single("hr/day", date, refresh, HeartRateDay.serializer()) { api.dailyHeartRate(it) }
 
-    override suspend fun spo2(date: LocalDate, refresh: Boolean) =
-        single("spo2/day", date, refresh, Spo2Day.serializer()) { api.spo2Acclimation(it) }
-
     /**
      * Garmin answers 404 for a day without a fitness age: cached as no data like a 204, so a
      * settled day is never asked again and a cache-only peek finds it (architecture.md §3).
@@ -301,51 +282,6 @@ class DefaultGarminRepository(
         api.bodyBattery(s, e)
     }.distinctBy { it.date }.sortedBy { it.date.orEmpty() }
 
-    override suspend fun steps(range: DateRange, refresh: Boolean) = chunked(
-        RANGE_STEPS,
-        range,
-        GarminLimits.STEPS_DAYS,
-        refresh,
-        ListSerializer(
-            StepsDay.serializer(),
-        ),
-        {
-            it.calendarDate
-        },
-    ) { s, e ->
-        api.stepsDaily(s, e)
-    }.distinctBy { it.calendarDate }.sortedBy { it.calendarDate.orEmpty() }
-
-    override suspend fun stress(range: DateRange, refresh: Boolean) = chunked(
-        RANGE_STRESS,
-        range,
-        GarminLimits.STRESS_DAYS,
-        refresh,
-        ListSerializer(
-            StressDay.serializer(),
-        ),
-        {
-            it.calendarDate
-        },
-    ) { s, e ->
-        api.stressDaily(s, e)
-    }.distinctBy { it.calendarDate }.sortedBy { it.calendarDate.orEmpty() }
-
-    override suspend fun hydration(range: DateRange, refresh: Boolean) = chunked(
-        RANGE_HYDRATION,
-        range,
-        GarminLimits.HYDRATION_DAYS,
-        refresh,
-        ListSerializer(
-            HydrationDay.serializer(),
-        ),
-        {
-            it.calendarDate
-        },
-    ) { s, e ->
-        api.hydrationDaily(s, e)
-    }.distinctBy { it.calendarDate }.sortedBy { it.calendarDate.orEmpty() }
-
     override suspend fun maxMetrics(range: DateRange, refresh: Boolean) = chunked(
         RANGE_MAXMET,
         range,
@@ -404,19 +340,6 @@ class DefaultGarminRepository(
         ) { api.weightRange(clipped.start, clipped.endInclusive) }
         return response?.entries().orEmpty()
             .filter { entry -> entry.localDate?.let { it in clipped } ?: true }
-    }
-
-    override suspend fun wellnessActivities(range: DateRange, refresh: Boolean): RawJson? {
-        val clipped = range.clipTo(clock.today()) ?: return null
-        require(clipped.dayCount <= GarminLimits.WELLNESS_ACTIVITIES_DAYS) {
-            "Range too long for wellness activities"
-        }
-        return executor.get(
-            "wellnessactivities/${clipped.start}/${clipped.endInclusive}",
-            maxAge(clipped.endInclusive),
-            refresh,
-            JsonElement.serializer(),
-        ) { api.wellnessActivities(clipped.start, clipped.endInclusive) }
     }
 
     // ---------------------------------------------------------------- activities
@@ -502,26 +425,6 @@ class DefaultGarminRepository(
                 throw GarminException.Network(e)
             }
         }
-    }
-
-    // ---------------------------------------------------------------- profile
-
-    override suspend fun heartRateZones(refresh: Boolean) = executor.get(
-        "profile/hrzones",
-        Freshness.MaxAge(CachePolicy.PROFILE_MAX_AGE_MILLIS),
-        refresh,
-        ListSerializer(HeartRateZones.serializer()),
-    ) {
-        api.heartRateZones()
-    }.orEmpty()
-
-    override suspend fun userSettings(refresh: Boolean): UserSettings? = executor.get(
-        "profile/settings",
-        Freshness.MaxAge(CachePolicy.PROFILE_MAX_AGE_MILLIS),
-        refresh,
-        UserSettings.serializer(),
-    ) {
-        api.userSettings()
     }
 
     // ---------------------------------------------------------------- cache

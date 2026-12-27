@@ -57,12 +57,10 @@ TEST_COPIES = {
     "activity_summary_swimming.json": "activity_open_water_swimming_summary.json",
     "activity_summary_wakesurfing.json": "activity_wakesurfing_summary.json",
     "fitness_age_day.json": "fitness_age_day.json",
-    "hr_zones.json": "hr_zones.json",
     "hrv_daily.json": "hrv_daily_week.json",
     "maxmet.json": "maxmet_28d.json",
     "sleep_coach_day.json": "sleep_coach_day.json",
     "sleep_day.json": "sleep_day.json",
-    "user_settings.json": "user_settings.json",
     "usersummary_daily.json": "usersummary_daily.json",
     "usersummary_daily_early_morning.json": "usersummary_daily_early_morning.json",
     "usersummary_daily_no_wellness.json": "usersummary_daily_no_wellness.json",
@@ -73,10 +71,6 @@ TEST_TRIMMED = {
     "heart_rate_day.json": "heart_rate_day.json",
     "hrv_day.json": "hrv_day.json",
     "sleep_summaries.json": "sleep_summaries_week.json",
-    "spo2_acclimation_day.json": "spo2_acclimation_day.json",
-    "steps_daily.json": "steps_daily_28d.json",
-    "stress_daily.json": "stress_daily_28d.json",
-    "weight_all.json": "weight_all_year.json",
     "weight_range.json": "weight_range_year.json",
 }
 

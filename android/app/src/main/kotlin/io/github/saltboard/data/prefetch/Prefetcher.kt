@@ -29,14 +29,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * The device state prefetch depends on, re-read before every request (architecture.md section 10.2,
@@ -144,14 +140,10 @@ class RepositoryPrefetchTarget(private val repository: GarminRepository) : Prefe
  * Prefetch stops on a 429 or an active cooldown (never retries), drops an item on a network error,
  * stops when login is required and runs only while a screen is visible ([clearFocus] on stop).
  *
- * What is planned and the budgets come from [rules] ([PrefetchRules]); the app runs without budgets
- * (a 429 is the throttle). Optional budgets (per session and per rolling minute) are counted only
- * for requests that really go to Garmin, and separately for days and for weeks/months
- * ([BudgetKind]), so one kind never uses up the other's. A cache hit never waits for the per-minute
- * budget, and a new focus ends that wait at once (so Trends is still preloaded
- * after a day prefetch).
+ * What is planned comes from [rules] ([PrefetchRules]). There is no request budget: a 429 is the
+ * throttle.
  *
- * @param clock today and epoch millis (virtual time in tests).
+ * @param clock says which day is today.
  */
 class Prefetcher(
     private val target: PrefetchTarget,
@@ -160,7 +152,7 @@ class Prefetcher(
     private val scope: CoroutineScope,
     private val dispatcher: CoroutineDispatcher,
     private val clock: AppClock = SystemAppClock,
-    /** What to prefetch and how much it may spend (the app's rules; tests pass their own). */
+    /** What to prefetch (the app's rules; tests pass their own). */
     private val rules: PrefetchRules = PrefetchRules.App,
 ) : PrefetchFocusSink {
     private val queue = MutableStateFlow<List<PrefetchPart>>(emptyList())
@@ -180,23 +172,8 @@ class Prefetcher(
     @Volatile
     private var needsQuiet = true
 
-    /** The budgets of this session, one per kind of item; guarded by `this`. */
-    private val budgets = BudgetKind.entries.associateWith { Budget() }
-    private var hiddenSinceMillis: Long? = null
-
-    /**
-     * Bumped by every [focus] and [clearFocus]: a request waiting for the per-minute budget gives
-     * way.
-     */
-    private val focusChanges = MutableStateFlow(0L)
-
     private var started = false
     private var currentFocus: PrefetchFocus? = null
-
-    /** Requests sent this session, all kinds together (for tests and debugging). */
-    val requestsThisSession: Int get() = synchronized(this) {
-        budgets.values.sumOf { it.sessionRequests }
-    }
 
     /** Parts still queued, in order (for tests). */
     val queuedKeys: List<String> get() = queue.value.map { it.key }
@@ -206,14 +183,7 @@ class Prefetcher(
      * queue.
      */
     override fun focus(focus: PrefetchFocus) {
-        synchronized(this) {
-            val hidden = hiddenSinceMillis
-            if (hidden != null && clock.nowMillis() - hidden >= rules.newSessionAfterMillis) {
-                budgets.values.forEach { it.reset() }
-            }
-            hiddenSinceMillis = null
-            currentFocus = focus
-        }
+        synchronized(this) { currentFocus = focus }
         needsQuiet = true
         val state = conditions.current()
         val parts = if (state.allowed) {
@@ -224,7 +194,6 @@ class Prefetcher(
             emptyList()
         }
         queue.value = parts
-        focusChanges.update { it + 1 }
         ensureWorker()
     }
 
@@ -237,10 +206,8 @@ class Prefetcher(
         synchronized(this) {
             if (focus != null && focus != currentFocus) return
             currentFocus = null
-            if (hiddenSinceMillis == null) hiddenSinceMillis = clock.nowMillis()
         }
         queue.value = emptyList()
-        focusChanges.update { it + 1 }
     }
 
     /**
@@ -250,7 +217,6 @@ class Prefetcher(
      */
     override fun pause() {
         queue.value = emptyList()
-        focusChanges.update { it + 1 }
     }
 
     private fun ensureWorker() {
@@ -281,26 +247,11 @@ class Prefetcher(
             }
             // Take the part only if the queue was not replaced meanwhile (a new focus plans again).
             if (!queue.compareAndSet(current, current.drop(1))) continue
-            val focusChange = focusChanges.value
             try {
-                val request =
-                    PrefetchRequest { awaitRequestSlot(part.item.budgetKind, focusChange) }
-                withContext(request) { part.fetch() }
+                withContext(PrefetchRequest()) { part.fetch() }
                 partDone(part)
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: Superseded) {
-                // A new focus came while waiting for the per-minute budget: its queue is already in
-                // place. Foreground traffic instead: give way (it may need this very key, whose
-                // lock the wait holds) and take the part again after the quiet period.
-                if (focusChanges.value == focusChange) {
-                    needsQuiet = true
-                    queue.update { listOf(part) + it }
-                }
-            } catch (e: BudgetSpent) {
-                // No requests left for this kind: drop the item; cached items (free) can still
-                // complete.
-                dropItem(part.item)
             } catch (e: GarminException) {
                 when {
                     // Login needed (the screens handle it) or rate limited: stop until the next
@@ -330,106 +281,7 @@ class Prefetcher(
         queue.update { parts -> parts.filterNot { it.item == item } }
     }
 
-    /**
-     * Called by the executor right before a prefetch request goes to Garmin (never for a cache
-     * hit): takes a request from the [kind]'s budget, waiting while its rolling minute is full.
-     * Throws [BudgetSpent] when the session budget of [kind] is used up, and [Superseded] when a
-     * new focus (or clear) or a foreground request comes during the wait, so the new focus starts
-     * at once instead of after up to a minute and the screens never wait for prefetch (the wait
-     * holds the executor's lock of the part's key).
-     *
-     * @param focusChange the value of [focusChanges] when the part was taken from the queue.
-     */
-    private suspend fun awaitRequestSlot(kind: BudgetKind, focusChange: Long) {
-        while (true) {
-            val wait = synchronized(this) {
-                val budget = budgets.getValue(kind)
-                val sessionBudget = rules.sessionBudget
-                if (sessionBudget != null &&
-                    budget.sessionRequests >= sessionBudget
-                ) {
-                    throw BudgetSpent()
-                }
-                budget.waitMillis(clock.nowMillis(), rules.perMinuteBudget).also {
-                    if (it <=
-                        0L
-                    ) {
-                        budget.record(clock.nowMillis())
-                    }
-                }
-            }
-            if (wait <= 0L) return
-            val interrupted = withTimeoutOrNull(wait) {
-                merge(
-                    focusChanges.filter { it != focusChange }.map { },
-                    gate.foregroundInFlight.filter { it > 0 }.map { },
-                ).first()
-            }
-            if (interrupted != null) throw Superseded()
-        }
-    }
-
-    /**
-     * The budget kinds: days and weeks/months (neighbours and the warmed periods) never use up each
-     * other's requests.
-     */
-    private enum class BudgetKind { Days, Periods }
-
-    private val PrefetchItem.budgetKind: BudgetKind
-        get() = when (this) {
-            is PrefetchItem.Day, is PrefetchItem.DayPart -> BudgetKind.Days
-
-            is PrefetchItem.Period, is PrefetchItem.Vo2Years, is PrefetchItem.MeHistory ->
-                BudgetKind.Periods
-        }
-
-    /**
-     * One kind's requests this session: a count and the times of the last minute's ones (epoch
-     * millis).
-     */
-    private class Budget {
-        var sessionRequests = 0
-            private set
-        private val requestTimes = ArrayDeque<Long>()
-
-        fun reset() {
-            sessionRequests = 0
-            requestTimes.clear()
-        }
-
-        fun record(now: Long) {
-            sessionRequests++
-            requestTimes.addLast(now)
-        }
-
-        /**
-         * How long until a request fits the rolling minute of [perMinute] again; 0 when it fits now
-         * or there is no cap (null).
-         */
-        fun waitMillis(now: Long, perMinute: Int?): Long {
-            while (requestTimes.isNotEmpty() && now - requestTimes.first() >= MINUTE_MILLIS) {
-                requestTimes.removeFirst()
-            }
-            return if (perMinute == null || requestTimes.size < perMinute) {
-                0L
-            } else {
-                requestTimes.first() + MINUTE_MILLIS - now
-            }
-        }
-    }
-
-    /** The session budget of a part's kind is used up (thrown before any request is sent). */
-    private class BudgetSpent : Exception()
-
-    /**
-     * A new focus came while a part waited for the per-minute budget (thrown before any request is
-     * sent).
-     */
-    private class Superseded : Exception()
-
     private companion object {
-        const val MINUTE_MILLIS = 60_000L
-
         /**
          * Completion events kept for slow collectors; older ones are dropped (they are hints only).
          */

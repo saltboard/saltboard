@@ -51,10 +51,10 @@ enum class SceneRegion {
     /** Sea or a large lake. */
     Water,
 
-    /** Land more than [SCENE_REGION_COAST_KM] km from water. */
+    /** Land more than 40 km from water. */
     Inland,
 
-    /** Land within [SCENE_REGION_COAST_KM] km of water. */
+    /** Land within 40 km of water. */
     Coast,
 
     /** Inland land in a desert or arid interior. */

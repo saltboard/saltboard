@@ -4,7 +4,6 @@
 package io.github.saltboard.core.ui.art
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
@@ -20,7 +19,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.PathParser
 import kotlin.math.PI
 import kotlin.math.floor
@@ -49,17 +47,9 @@ internal sealed interface ArtPaint {
 @Immutable
 internal class ArtLayer(val d: String, val light: ArtPaint, val dark: ArtPaint)
 
-/** How the viewport sits in a wider box: centered, or pinned to the end. */
-internal enum class ArtAnchor { Center, End }
-
 /** A scene: layers drawn back to front in a [width] x [height] viewport. Shapes reach far past the sides for wide screens. */
 @Immutable
-internal class ArtScene(
-    val width: Float,
-    val height: Float,
-    val anchor: ArtAnchor,
-    val layers: List<ArtLayer>,
-)
+internal class ArtScene(val width: Float, val height: Float, val layers: List<ArtLayer>)
 
 private class PreparedScene(val scene: ArtScene, val paths: List<Path>)
 
@@ -89,7 +79,7 @@ internal fun sportArtScene(motif: SportMotif, setting: SceneSetting): ArtScene {
     val layers = base.layers.mapIndexed { i, layer ->
         paints[i]?.let { (light, dark) -> ArtLayer(layer.d, light, dark) } ?: layer
     }
-    return ArtScene(base.width, base.height, base.anchor, layers)
+    return ArtScene(base.width, base.height, layers)
 }
 
 /** The Compose brush of this paint (gradient coordinates in the scene's own units). */
@@ -101,34 +91,6 @@ internal fun ArtPaint.brush(): Brush = when (this) {
         start = Offset(x0, y0),
         end = Offset(x1, y1),
     )
-}
-
-/**
- * The scene of [motif], scaled so the viewport rows [cropTop]..[cropBottom] fill the height, centered horizontally
- * (wider boxes show more of the full-bleed sky and water). Follows the app theme (light/dark), not dynamic color:
- * the art has fixed identity colors like the activity colors.
- *
- * @param nudgeX moves the visible window right by this many viewport units (the scene moves left), so the
- *   subject can sit off centre in a narrow crop; 0 keeps it centred.
- * @param dark the dark paints instead of the light ones; null follows the app theme.
- * @param setting where the activity happened ([SceneClassifier]); tropical by default.
- */
-@Composable
-fun SportArt(
-    motif: SportMotif,
-    modifier: Modifier = Modifier,
-    cropTop: Float = 0f,
-    cropBottom: Float? = null,
-    nudgeX: Float = 0f,
-    dark: Boolean? = null,
-    setting: SceneSetting = SceneSetting.Tropical,
-) {
-    val isDark = dark ?: (MaterialTheme.colorScheme.surface.luminance() < 0.5f)
-    val prepared = remember(motif, setting) { prepared(motif, setting) }
-    val brushes = remember(prepared, isDark) { sceneBrushes(prepared, isDark) }
-    Canvas(modifier) {
-        drawScene(prepared, brushes, cropTop, cropBottom ?: prepared.scene.height, nudgeX)
-    }
 }
 
 /**
@@ -199,27 +161,6 @@ private const val SCENE_EDGE_ROW = 0.5f
 
 private fun sceneBrushes(p: PreparedScene, dark: Boolean): List<Brush> =
     p.scene.layers.map { (if (dark) it.dark else it.light).brush() }
-
-private fun DrawScope.drawScene(
-    p: PreparedScene,
-    brushes: List<Brush>,
-    top: Float,
-    bottom: Float,
-    nudgeX: Float = 0f,
-) {
-    val scene = p.scene
-    val s = size.height / (bottom - top)
-    val dx = when (scene.anchor) {
-        ArtAnchor.Center -> (size.width - scene.width * s) / 2f
-        ArtAnchor.End -> size.width - scene.width * s
-    } - nudgeX * s
-    withTransform({
-        translate(dx, -top * s)
-        scale(s, s, pivot = Offset.Zero)
-    }) {
-        p.paths.forEachIndexed { i, path -> drawPath(path, brushes[i]) }
-    }
-}
 
 /**
  * The list-row accent inside an activity glyph: a small band at the bottom of the glyph container (water, a lane rope,

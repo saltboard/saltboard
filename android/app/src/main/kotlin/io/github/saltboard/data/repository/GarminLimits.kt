@@ -9,17 +9,11 @@ package io.github.saltboard.data.repository
  */
 object GarminLimits {
     const val DAILY_SUMMARIES_DAYS = 365
-    const val STEPS_DAYS = 28
-    const val STRESS_DAYS = 28
-    const val HYDRATION_DAYS = 31
     const val SLEEP_SUMMARIES_DAYS = 31
     const val BODY_BATTERY_DAYS = 31
     const val HRV_DAYS = 28
     const val MAXMET_DAYS = 28
     const val WEIGHT_DAYS = 365
-
-    /** 28 days verified (`wellness_activities_28d`); 31 is untested. */
-    const val WELLNESS_ACTIVITIES_DAYS = 28
 
     /** Page size of the activity search. */
     const val ACTIVITY_PAGE = 20

@@ -156,8 +156,8 @@ FIGURE_ALPHA = {'light': 0.95, 'dark': 0.92}
 
 
 class Scene:
-    def __init__(self, name, w=VW, h=VH, anchor='center'):
-        self.name, self.w, self.h, self.anchor = name, w, h, anchor
+    def __init__(self, name, w=VW, h=VH):
+        self.name, self.w, self.h = name, w, h
         self.layers = []  # (geom, {'light': paint, 'dark': paint})
         # The subject group (figure + boat, rope, kite, sail, wing, wave crest ...): its bounding box drives where the
         # share image places and centres the scene (ShareModel.kt shareScenePlacement).

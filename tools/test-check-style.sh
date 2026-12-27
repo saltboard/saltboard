@@ -84,6 +84,11 @@ git add -A
 git commit -qm "feat: new"
 check "a file ktlint would format fails" 1 "+fun new(a: Int) = a" "$base"
 
+kotlin New.kt 'import java.io.File
+
+fun new(a: Int) = a'
+check "an unused import fails" 1 "New.kt:6:1: The import" "$base"
+
 kotlin New.kt 'import java.io.*
 
 fun new(name: String) = File(name)'

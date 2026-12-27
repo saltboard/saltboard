@@ -84,9 +84,7 @@ data class HrZonesUi(
     val maxBpm: Int?,
     val belowSeconds: Double,
     val fromWatchTotals: Boolean,
-) {
-    val totalSeconds: Double get() = rows.sumOf { it.seconds }
-}
+)
 
 /**
  * The charts of one scope (the whole activity or one lap): the [charts] in display order, the

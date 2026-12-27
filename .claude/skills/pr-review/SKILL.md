@@ -98,7 +98,7 @@ Paths below starting with `…/` are under `android/app/src/main/kotlin/io/githu
   state, cache/429/prefetch rules respected, errors/offline/empty states handled, no dead code.
 - **Performance & caching** ("Feels instant", `AGENTS.md`): new screens and features load cache first and
   refresh in the background without blanking; they define their prefetch neighbours in `PrefetchRules` (or
-  the PR says why there are none); 429 cooldown, budgets, metered networks and battery saver are respected;
+  the PR says why there are none); 429 cooldown, metered networks and battery saver are respected;
   no network or disk I/O on the main thread; no redundant fetches (deduplicated against the cache and
   in-flight requests); a unit test covers the new prefetch/caching policy. Every card loads, refreshes and
   fails on its own (`android/docs/architecture.md` §3 "Per-card loading"): no `await` of all parts before the

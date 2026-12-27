@@ -11,9 +11,6 @@ package io.github.saltboard.core.ui.art
 /** Grid cells per degree of latitude and longitude. */
 internal const val SCENE_REGION_CELLS_PER_DEGREE = 4
 
-/** Land within this many km of water counts as coast. */
-internal const val SCENE_REGION_COAST_KM = 40
-
 /**
  * The region grid, row by row from 90 N and 180 W, run-length encoded: each run is (length - 1) * 4 + class
  * as base-64 digits ([SCENE_REGION_DIGITS]) of 5 value bits, most significant first, bit 6 set on all

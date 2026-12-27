@@ -14,49 +14,9 @@ class DateRangeTest {
     private fun d(s: String) = LocalDate.parse(s)
 
     @Test
-    fun singleChunkWhenShortEnough() {
-        val range = DateRange(d("2026-11-01"), d("2026-11-28"))
-        assertEquals(listOf(range), range.chunked(28))
-    }
-
-    @Test
-    fun chunksCoverRangeWithoutGapsOrOverlaps() {
-        val range = DateRange(d("2025-12-03"), d("2026-12-02")) // 365 days
-        val chunks = range.chunked(28)
-        assertEquals(14, chunks.size) // 13 * 28 = 364, plus 1 day
-        assertEquals(range.start, chunks.first().start)
-        assertEquals(range.endInclusive, chunks.last().endInclusive)
-        assertTrue(chunks.all { it.dayCount <= 28 })
-        chunks.zipWithNext().forEach { (a, b) -> assertEquals(a.endInclusive.plusDays(1), b.start) }
-        assertEquals(range.dayCount, chunks.sumOf { it.dayCount })
-        assertEquals(1, chunks.last().dayCount)
-    }
-
-    @Test
-    fun chunkAcrossMonthsAndLeapYear() {
-        val range = DateRange(d("2028-02-01"), d("2028-03-31"))
-        val chunks = range.chunked(31)
-        assertEquals(
-            listOf(
-                DateRange(d("2028-02-01"), d("2028-03-02")),
-                DateRange(d("2028-03-03"), d("2028-03-31")),
-            ),
-            chunks,
-        )
-    }
-
-    @Test
     fun singleDay() {
         val range = DateRange.day(d("2026-12-01"))
         assertEquals(1, range.dayCount)
-        assertEquals(listOf(range), range.chunked(1))
-    }
-
-    @Test
-    fun oneDayChunks() {
-        val chunks = DateRange(d("2026-12-01"), d("2026-12-03")).chunked(1)
-        assertEquals(3, chunks.size)
-        assertTrue(chunks.all { it.dayCount == 1 })
     }
 
     @Test(expected = IllegalArgumentException::class)

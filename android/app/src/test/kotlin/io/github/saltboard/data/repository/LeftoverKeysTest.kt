@@ -76,10 +76,10 @@ class LeftoverKeysTest {
         // Block 19 Nov – 16 Dec. On 3 Dec the requests are 19 Nov – 1 Dec and 2–3 Dec; on 2 Dec
         // they were 19–30 Nov and 1–2 Dec.
         val leftovers = leftoverKeys(LocalDate.parse("2026-12-03"))
-        assertTrue("steps/range/2026-11-19/2026-11-30" in leftovers)
-        assertTrue("steps/range/2026-12-01/2026-12-02" in leftovers)
-        assertTrue("steps/range/2026-11-19/2026-12-01" !in leftovers)
-        assertTrue("steps/range/2026-12-02/2026-12-03" !in leftovers)
+        assertTrue("summary/range/2026-11-19/2026-11-30" in leftovers)
+        assertTrue("summary/range/2026-12-01/2026-12-02" in leftovers)
+        assertTrue("summary/range/2026-11-19/2026-12-01" !in leftovers)
+        assertTrue("summary/range/2026-12-02/2026-12-03" !in leftovers)
         // Every bucketed endpoint gets the same treatment; the weigh-in search's earlier block
         // cuts and those of the own months are listed too (WeighInSearchTest, SummaryPagesTest).
         val perName = leftovers.groupBy { it.substringBeforeLast('/').substringBeforeLast('/') }
@@ -103,15 +103,15 @@ class LeftoverKeysTest {
                 val used = keysUsed(today.minusDays(back))
                 assertEquals("$today, $back days back", emptySet<String>(), used.intersect(gone))
             }
-            val ranges = leftovers.first { it.gone.any { key -> key.startsWith("steps/range") } }
+            val ranges = leftovers.first { it.gone.any { key -> key.startsWith("summary/range") } }
             assertTrue("$today", ranges.earlierCuts.isNotEmpty())
             // Together they are what a week asks for: nothing is dropped that has no successor.
             val week = DateRange.lastDays(today, 7)
             val requests = DefaultGarminRepository.requestRanges(week, bucket, today)
-                .map { "steps/range/${it.start}/${it.endInclusive}" }
+                .map { "summary/range/${it.start}/${it.endInclusive}" }
             assertTrue("$today", todays.containsAll(requests))
         }
         val gone = CacheCuts.leftovers(LocalDate.parse("2026-12-03")).flatMap { it.gone }
-        assertTrue("steps/range/2026-11-19/2026-11-22" in gone)
+        assertTrue("summary/range/2026-11-19/2026-11-22" in gone)
     }
 }

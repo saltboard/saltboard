@@ -3,14 +3,8 @@
 
 package io.github.saltboard.qa
 
-import androidx.compose.material.icons.outlined.Language
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
-import io.github.saltboard.data.devlog.DeveloperOptions
-import io.github.saltboard.data.devlog.NetworkLog
-import io.github.saltboard.data.devlog.NetworkLogEntry
-import io.github.saltboard.data.model.FirstDayOfWeek
-import io.github.saltboard.data.repository.JoinedSession
 
 /**
  * The screens the "QA screenshots" workflow can render (android/docs/qa-screenshots.md). Its

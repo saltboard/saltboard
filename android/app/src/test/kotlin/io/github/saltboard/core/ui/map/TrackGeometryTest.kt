@@ -37,8 +37,8 @@ class TrackGeometryTest {
     @Test
     fun tinyTracksAreWidenedToMinimumSpan() {
         val b = TrackGeometry.boundsOf(listOf(25.0 to 55.0))!!
-        assertEquals(TrackGeometry.MIN_SPAN_DEGREES, b.latSpan, 1e-12)
-        assertEquals(TrackGeometry.MIN_SPAN_DEGREES, b.lonSpan, 1e-12)
+        assertEquals(TrackGeometry.MIN_SPAN_DEGREES, b.north - b.south, 1e-12)
+        assertEquals(TrackGeometry.MIN_SPAN_DEGREES, b.east - b.west, 1e-12)
         assertEquals(25.0, (b.north + b.south) / 2, 1e-12)
     }
 

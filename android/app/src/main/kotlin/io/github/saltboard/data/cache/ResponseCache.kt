@@ -199,7 +199,7 @@ sealed interface Freshness {
      */
     data class Days(val lastDate: LocalDate) : Freshness
 
-    /** Data not tied to a day (profile, activity details, the open-ended activity list). */
+    /** Data not tied to a day (activity details, the open-ended activity list). */
     data class MaxAge(val millis: Long) : Freshness
 }
 
@@ -221,9 +221,6 @@ object CachePolicy {
 
     /** Activities do not change after upload (except renames): one week. */
     const val ACTIVITY_MAX_AGE_MILLIS = 7 * 24 * 60 * 60_000L
-
-    /** Profile-type data (settings, HR zones): one day. */
-    const val PROFILE_MAX_AGE_MILLIS = 24 * 60 * 60_000L
 
     /** The open-ended activity list (newest first) gains new activities like today does. */
     const val LIST_MAX_AGE_MILLIS = TODAY_MAX_AGE_MILLIS

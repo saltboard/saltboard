@@ -14,19 +14,11 @@ import io.github.saltboard.data.model.DailySummary
 import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.model.FitnessAge
 import io.github.saltboard.data.model.HeartRateDay
-import io.github.saltboard.data.model.HeartRateZones
 import io.github.saltboard.data.model.HrvDay
 import io.github.saltboard.data.model.HrvSummary
-import io.github.saltboard.data.model.HydrationDay
 import io.github.saltboard.data.model.MaxMetDay
-import io.github.saltboard.data.model.RawJson
-import io.github.saltboard.data.model.Spo2Day
-import io.github.saltboard.data.model.StepsDay
-import io.github.saltboard.data.model.StressDay
-import io.github.saltboard.data.model.UserSettings
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.model.WeightHistory
-import io.github.saltboard.data.network.PrefetchRequest
 import io.github.saltboard.data.repository.ActivityFileDownload
 import io.github.saltboard.data.repository.CacheOnlyRequest
 import io.github.saltboard.data.repository.Fetched
@@ -42,9 +34,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
  * In-memory [GarminRepository] for ViewModel and prefetch tests. Every call is identified by a key made of
  * its name and arguments, like a cache key. A key not yet in [cached] is a "network request": it is recorded
  * in [network] and then cached. Inside [GarminRepository.cachedOnly] a key that is not cached is a miss
- * (recorded in [misses]), as in the real executor; a request made by prefetch is reported to its
- * [PrefetchRequest] first (budget). All data is empty (nulls and empty lists) except the weigh-ins
- * set in [weights] and [weightPrevious].
+ * (recorded in [misses]), as in the real executor. All data is empty (nulls and empty lists) except
+ * the weigh-ins set in [weights] and [weightPrevious].
  */
 class FakeGarminRepository : GarminRepository {
     /** Keys answered from the cache. */
@@ -75,8 +66,6 @@ class FakeGarminRepository : GarminRepository {
             misses += key
             throw GarminException.Network(IOException("Not cached"))
         }
-        // Like the executor: a prefetch request reports itself (budget) before it goes out.
-        currentCoroutineContext()[PrefetchRequest]?.recordNetworkRequest()
         network += key
         cached += key
         return value
@@ -92,9 +81,6 @@ class FakeGarminRepository : GarminRepository {
 
     override suspend fun heartRate(date: LocalDate, refresh: Boolean): HeartRateDay? =
         call("hr/$date", null)
-
-    override suspend fun spo2(date: LocalDate, refresh: Boolean): Spo2Day? =
-        call("spo2/$date", null)
 
     override suspend fun fitnessAge(date: LocalDate, refresh: Boolean): FitnessAge? =
         call("fitnessage/$date", null)
@@ -114,15 +100,6 @@ class FakeGarminRepository : GarminRepository {
     override suspend fun bodyBattery(range: DateRange, refresh: Boolean): List<BodyBatteryDay> =
         call("bb/$range", emptyList())
 
-    override suspend fun steps(range: DateRange, refresh: Boolean): List<StepsDay> =
-        call("steps/$range", emptyList())
-
-    override suspend fun stress(range: DateRange, refresh: Boolean): List<StressDay> =
-        call("stress/$range", emptyList())
-
-    override suspend fun hydration(range: DateRange, refresh: Boolean): List<HydrationDay> =
-        call("hydration/$range", emptyList())
-
     override suspend fun maxMetrics(range: DateRange, refresh: Boolean): List<MaxMetDay> =
         call("maxmet/$range", emptyList())
 
@@ -140,9 +117,6 @@ class FakeGarminRepository : GarminRepository {
         val entries = weights.filter { entry -> entry.localDate?.let { it in block } ?: false }
         return call("weight/block/$block", entries)
     }
-
-    override suspend fun wellnessActivities(range: DateRange, refresh: Boolean): RawJson? =
-        call("wellness/$range", null)
 
     override suspend fun activities(
         start: Int,
@@ -162,11 +136,6 @@ class FakeGarminRepository : GarminRepository {
         call("details/$id", null)
 
     override suspend fun downloadActivityFile(id: Long, target: File) = ActivityFileDownload.NoFile
-
-    override suspend fun heartRateZones(refresh: Boolean): List<HeartRateZones> =
-        call("hrzones", emptyList())
-
-    override suspend fun userSettings(refresh: Boolean): UserSettings? = call("settings", null)
 
     override suspend fun clearCache() = cached.clear()
 

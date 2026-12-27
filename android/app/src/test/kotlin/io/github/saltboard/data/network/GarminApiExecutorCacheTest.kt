@@ -218,15 +218,13 @@ class GarminApiExecutorCacheTest : GarminApiExecutorTestBase() {
     @Test
     fun prefetchNeverRetriesA429AndStartsTheCooldownQuietly() = runTest {
         val executor = executor()
-        var requests = 0
         val calls = Calls({ httpError(429) })
         failure<GarminException.RateLimited> {
-            withContext(PrefetchRequest { requests++ }) {
+            withContext(PrefetchRequest()) {
                 executor.getRaw("k", FRESH, refresh = false, calls.call)
             }
         }
         assertEquals(1, calls.count)
-        assertEquals(1, requests)
         assertEquals(0L, elapsed)
         assertTrue(executor.isCoolingDown())
         // Prefetch is invisible: the screens' status does not change.
@@ -239,18 +237,16 @@ class GarminApiExecutorCacheTest : GarminApiExecutorTestBase() {
     fun prefetchFailsFastInAShortCooldownWhileScreensWaitItOut() = runTest {
         val executor = executor()
         failure<GarminException.RateLimited> {
-            withContext(PrefetchRequest {}) {
+            withContext(PrefetchRequest()) {
                 executor.getRaw("a", FRESH, refresh = false) { httpError(429, "5") }
             }
         }
-        var requests = 0
         val prefetchCalls = Calls()
         failure<GarminException.RateLimited> {
-            withContext(PrefetchRequest { requests++ }) {
+            withContext(PrefetchRequest()) {
                 executor.getRaw("b", FRESH, refresh = false, prefetchCalls.call)
             }
         }
-        assertEquals(0, requests)
         assertEquals(0, prefetchCalls.count)
         assertEquals("c", executor.getRaw("c", FRESH, refresh = false) { ok("c") })
         assertEquals(5_000L, elapsed)
@@ -290,12 +286,13 @@ class GarminApiExecutorCacheTest : GarminApiExecutorTestBase() {
     }
 
     @Test
-    fun prefetchCountsOnlyRequestsThatGoToGarmin() = runTest {
+    fun prefetchReadsTheCacheFirstAndNeverCountsAsForeground() = runTest {
         cache.put("cached", "x", nowMillis = START)
         val executor = executor()
-        var requests = 0
-        withContext(PrefetchRequest { requests++ }) {
-            executor.getRaw("cached", FRESH, refresh = false) { httpError(500) }
+        val calls = Calls()
+        withContext(PrefetchRequest()) {
+            assertEquals("x", executor.getRaw("cached", FRESH, refresh = false, calls.call))
+            assertEquals(0, calls.count)
             assertEquals(0, executor.foregroundInFlight.value)
             executor.getRaw("missing", FRESH, refresh = false) {
                 // Prefetch never counts as a screen request.
@@ -303,19 +300,17 @@ class GarminApiExecutorCacheTest : GarminApiExecutorTestBase() {
                 ok("y")
             }
         }
-        assertEquals(1, requests)
     }
 
     @Test
     fun prefetchReExchangesOnceOnA401() = runTest {
         val executor = executor()
-        var requests = 0
         val calls = Calls({ httpError(401) }, { ok("x") })
-        val body = withContext(PrefetchRequest { requests++ }) {
+        val body = withContext(PrefetchRequest()) {
             executor.getRaw("k", FRESH, refresh = false, calls.call)
         }
         assertEquals("x", body)
-        assertEquals(2, requests)
+        assertEquals(2, calls.count)
         assertEquals(2, exchanges)
     }
 
@@ -323,7 +318,7 @@ class GarminApiExecutorCacheTest : GarminApiExecutorTestBase() {
     fun prefetchOfflineLeavesTheStatusAlone() = runTest {
         val executor = executor()
         failure<GarminException.Network> {
-            withContext(PrefetchRequest {}) {
+            withContext(PrefetchRequest()) {
                 executor.getRaw("k", FRESH, refresh = false) { throw IOException("offline") }
             }
         }

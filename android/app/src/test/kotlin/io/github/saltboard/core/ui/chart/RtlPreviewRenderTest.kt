@@ -207,7 +207,9 @@ class RtlPreviewRenderTest {
                 }
                 val window = Format.timeWindow(LocalTime.of(22, 30), LocalTime.of(23, 15), false)
                 Text(window)
-                Row(Modifier.fillMaxWidth()) { Text(Format.bpm(132) + " · " + Format.kcal(640)) }
+                Row(Modifier.fillMaxWidth()) {
+                    Text(Format.bpm(132) + " · " + Format.duration(3_900))
+                }
             }
         }
     }

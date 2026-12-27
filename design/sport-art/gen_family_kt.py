@@ -101,7 +101,7 @@ private fun G(x0: Float, y0: Float, x1: Float, y1: Float, vararg stops: Pair<Flo
 /** The scene of a family sport in [setting] (its environment, then its foreground); null for the other sports. */
 internal fun familyScene(motif: SportMotif, setting: SceneSetting): ArtScene? {
     val (environment, foreground) = familyPartIds(motif, setting) ?: return null
-    return ArtScene(600f, 216f, ArtAnchor.Center, familyPart(environment) + familyPart(foreground))
+    return ArtScene(600f, 216f, familyPart(environment) + familyPart(foreground))
 }
 
 /** The subject group of a family sport's scene (the union over the settings); null for the other sports. */

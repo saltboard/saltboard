@@ -96,7 +96,7 @@ class ScopeSeriesSourceTest {
         assertNull(
             fitWindowSeries(
                 streams,
-                ActivityDetails.KEY_POWER,
+                "directPower",
                 start * 1000..(start + 180) * 1000,
                 1.0,
                 false,

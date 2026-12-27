@@ -156,7 +156,7 @@ class GarminApiExecutorTest : GarminApiExecutorTestBase() {
     fun aPrefetchAuthFailureIsReportedToo() = runTest {
         val calls = Calls({ httpError(401) }, { httpError(401) })
         failure<GarminException.Unauthorized> {
-            withContext(PrefetchRequest {}) {
+            withContext(PrefetchRequest()) {
                 executor().getRaw("k", FRESH, refresh = false, calls.call)
             }
         }

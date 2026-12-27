@@ -86,14 +86,6 @@ object Format {
     fun hoursMinutesText(hours: Long, minutes: Long): String =
         Bidi.isolate(hoursMinutesRaw(hours, minutes))
 
-    /**
-     * [hoursMinutesText] split into its hours and its minutes (`7h`, `05m`; only `42m` under an
-     * hour), each one bidi isolate, for a narrow place that sets the minutes on a second line
-     * rather than cutting them off (#178).
-     */
-    fun hoursMinutesParts(hours: Long, minutes: Long): List<String> =
-        hoursMinutesRawParts(hours, minutes).map { Bidi.isolate(it) }
-
     /** [hoursMinutesText] without the isolate, for values that wrap it in a larger run. */
     private fun hoursMinutesRaw(hours: Long, minutes: Long, sign: String = ""): String =
         hoursMinutesRawParts(hours, minutes, sign).joinToString(" ")
@@ -376,10 +368,6 @@ object Format {
     /** Heart rate -> `132 bpm` (one bidi isolate in RTL languages). */
     fun bpm(value: Number?): String =
         value?.let { Bidi.isolate("${integer(it)} ${symbols().bpm}") } ?: "–"
-
-    /** Energy -> `640 kcal` (one bidi isolate in RTL languages). */
-    fun kcal(value: Number?): String =
-        value?.let { Bidi.isolate("${integer(it)} ${symbols().kcal}") } ?: "–"
 
     /** The kcal symbol alone, for stat tiles that draw the unit smaller ("kcal"). */
     fun kcalSymbol(): String = symbols().kcal

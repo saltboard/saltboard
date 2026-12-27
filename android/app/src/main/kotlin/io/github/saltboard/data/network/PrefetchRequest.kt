@@ -7,16 +7,11 @@ import kotlin.coroutines.AbstractCoroutineContextElement
 import kotlin.coroutines.CoroutineContext
 
 /**
- * Marks the calls made inside it as prefetch (docs: android/docs/architecture.md section 10): the executor
- * then never retries a 429 or waits out a cooldown (it fails at once and starts the shared cooldown), leaves the
- * sync status alone (prefetch is invisible) and reports every request that really goes to Garmin through
- * [onNetworkRequest], so cache hits never count against the prefetch budget (nor wait for it). The hook may
- * suspend (waiting for the per-minute budget) or throw to stop the request before it is sent.
+ * Marks the calls made inside it as prefetch (android/docs/architecture.md section 10): the executor
+ * then never retries a 429 or waits out a cooldown (it fails at once and starts the shared
+ * cooldown), leaves the sync status alone (prefetch is invisible) and does not count the request as
+ * a foreground one.
  */
-class PrefetchRequest(private val onNetworkRequest: suspend () -> Unit) :
-    AbstractCoroutineContextElement(Key) {
-    /** Called by the executor right before a request is sent to Garmin. */
-    suspend fun recordNetworkRequest() = onNetworkRequest()
-
+class PrefetchRequest : AbstractCoroutineContextElement(Key) {
     companion object Key : CoroutineContext.Key<PrefetchRequest>
 }

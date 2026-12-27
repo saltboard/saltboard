@@ -18,9 +18,6 @@ enum class TrendsPeriod {
     Month,
     ;
 
-    /** The other length, one tap away in the button group. */
-    val other: TrendsPeriod get() = if (this == Week) Month else Week
-
     fun rangeContaining(date: LocalDate): DateRange = when (this) {
         Week -> DateRange.isoWeek(date)
         Month -> DateRange.month(date)

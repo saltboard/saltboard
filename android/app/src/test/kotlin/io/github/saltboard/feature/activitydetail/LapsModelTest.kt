@@ -161,7 +161,7 @@ class LapsModelTest {
         assertEquals(listOf(null, 1, null, 2, null, null), model.segments.map { it.stepOrdinal })
         assertEquals("Run", model.segments[1].stepName)
         assertEquals(400.0, model.repeatMeters!!, 1e-9)
-        assertEquals(4, model.fastest?.number?.let { model.segment(it)?.index?.plus(1) }) // 400 m in 115 s
+        assertEquals(3, model.fastest?.index) // 400 m in 115 s
     }
 
     @Test

@@ -28,6 +28,6 @@ like Today (#142), so a swipe to a neighbouring day would wait for that day's ow
 ## Consequences
 
 - Opening the app warms most screens before the user swipes, at the cost of some requests per session.
-- A settled day on a metric detail costs at most two prefetched requests, counted in the Days budget; days swiped past
-  quickly cost none (the settle delay).
+- A settled day on a metric detail costs at most two prefetched requests; days swiped past quickly cost none (the
+  settle delay).
 - A change to what is prefetched is a code change with tests and a review against Garmin's limits.

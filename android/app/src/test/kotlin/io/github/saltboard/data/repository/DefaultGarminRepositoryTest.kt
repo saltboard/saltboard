@@ -15,7 +15,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Assert.fail
 import org.junit.Test
 
 /**
@@ -85,39 +84,27 @@ class DefaultGarminRepositoryTest : DefaultGarminRepositoryTestBase() {
         val week = DateRange(LocalDate.parse("2026-11-09"), LocalDate.parse("2026-11-15"))
         repo.hrv(today)
         repo.heartRate(today)
-        repo.spo2(today)
         repo.fitnessAge(today)
         repo.dailySummaries(week)
         repo.sleepSummaries(week)
         repo.hrvSummaries(week)
         repo.bodyBattery(week)
-        repo.stress(week)
-        repo.hydration(week)
         repo.maxMetrics(week)
         repo.weighIns(week)
-        repo.wellnessActivities(week)
         repo.activity(7L)
         repo.activityDetails(7L)
-        repo.heartRateZones()
-        repo.userSettings()
         val expected = listOf(
             "/hrv-service/hrv/$today",
             "/wellness-service/wellness/dailyHeartRate",
-            "/wellness-service/wellness/daily/spo2acclimation/$today",
             "/fitnessage-service/fitnessage/v2/$today",
             "/usersummary-service/v2/dailysummaries",
             "/sleep-service/sleep/dailySleepSummariesByDate",
             "/hrv-service/hrv/daily/",
             "/wellness-service/wellness/bodyBattery/reports/daily",
-            "/usersummary-service/stats/stress/daily/",
-            "/usersummary-service/stats/hydration/daily/",
             "/metrics-service/metrics/maxmet/daily/",
             "/weight-service/weight/range/",
-            "/wellnessactivity-service/activity/summary/range/2026-11-09/2026-11-15",
             "/activity-service/activity/7",
             "/activity-service/activity/7/details",
-            "/biometric-service/heartRateZones/v2",
-            "/userprofile-service/userprofile/settings",
         )
         assertEquals(expected.size, paths.size)
         expected.zip(paths).forEach { (prefix, path) ->
@@ -129,10 +116,10 @@ class DefaultGarminRepositoryTest : DefaultGarminRepositoryTestBase() {
 
     @Test
     fun aSettledRangeUsesAlignedBucketsWithoutTheLiveTailAndIsCachedForGood() = runBlocking {
-        val repo = repository { request -> Answer(body = stepsFor(request)) }
+        val repo = repository { request -> Answer(body = daysFor(request)) }
         val range = DateRange(LocalDate.parse("2026-10-01"), LocalDate.parse("2026-11-30"))
-        val steps = repo.steps(range)
-        assertEquals(range.days().map { it.toString() }, steps.map { it.calendarDate })
+        val days = repo.dailySummaries(range)
+        assertEquals(range.days().map { it.toString() }, days.map { it.calendarDate })
         val asked = requestedRanges()
         asked.forEach { part ->
             assertEquals(0L, Math.floorMod(part.start.toEpochDay(), 28L))
@@ -144,22 +131,22 @@ class DefaultGarminRepositoryTest : DefaultGarminRepositoryTestBase() {
             asked.first().start <= range.start && asked.last().endInclusive >= range.endInclusive,
         )
 
-        repo.steps(range)
-        repo.steps(DateRange(LocalDate.parse("2026-10-10"), LocalDate.parse("2026-10-20")))
+        repo.dailySummaries(range)
+        repo.dailySummaries(DateRange(LocalDate.parse("2026-10-10"), LocalDate.parse("2026-10-20")))
         assertEquals(asked.size, requests.size)
     }
 
     @Test
     fun theCurrentBucketFetchesYesterdayAndTodayOnTheirOwn() = runBlocking {
-        val repo = repository { request -> Answer(body = stepsFor(request)) }
+        val repo = repository { request -> Answer(body = daysFor(request)) }
         val month = DateRange.month(today)
-        val steps = repo.steps(month)
+        val days = repo.dailySummaries(month)
         // Clipped to today: no request and no row after it.
         assertEquals(
             DateRange(month.start, today).days().map {
                 it.toString()
             },
-            steps.map { it.calendarDate },
+            days.map { it.calendarDate },
         )
         assertEquals(DateRange(today.minusDays(1), today), requestedRanges().last())
     }
@@ -168,36 +155,24 @@ class DefaultGarminRepositoryTest : DefaultGarminRepositoryTestBase() {
     fun aRangeAfterTodayAsksNothing() = runBlocking {
         val repo = repository()
         val future = DateRange(today.plusDays(5), today.plusDays(10))
-        assertTrue(repo.steps(future).isEmpty())
-        assertNull(repo.wellnessActivities(future))
+        assertTrue(repo.dailySummaries(future).isEmpty())
         assertTrue(requests.isEmpty())
-    }
-
-    @Test
-    fun wellnessActivitiesRejectARangeLongerThanGarminAllows() = runBlocking {
-        val repo = repository()
-        try {
-            repo.wellnessActivities(DateRange(today.minusDays(40), today))
-            fail("Expected IllegalArgumentException")
-        } catch (e: IllegalArgumentException) {
-            assertTrue(requests.isEmpty())
-        }
     }
 
     @Test
     fun rangeItemsAreDeduplicatedAndSortedOldestFirst() = runBlocking {
         val repo = repository {
             Answer(
-                body = """[{"calendarDate":"2026-11-03","totalSteps":3},
-                    {"calendarDate":"2026-11-02","totalSteps":2},
-                    {"calendarDate":"2026-11-03","totalSteps":3},
-                    {"calendarDate":"2026-10-01","totalSteps":1}]""",
+                body = """{"data":[{"calendarDate":"2026-11-03"},
+                    {"calendarDate":"2026-11-02"},
+                    {"calendarDate":"2026-11-03"},
+                    {"calendarDate":"2026-10-01"}]}""",
             )
         }
-        val steps = repo.steps(
+        val days = repo.dailySummaries(
             DateRange(LocalDate.parse("2026-11-02"), LocalDate.parse("2026-11-03")),
         )
-        assertEquals(listOf("2026-11-02", "2026-11-03"), steps.map { it.calendarDate })
+        assertEquals(listOf("2026-11-02", "2026-11-03"), days.map { it.calendarDate })
     }
 
     @Test
@@ -465,18 +440,15 @@ class DefaultGarminRepositoryTest : DefaultGarminRepositoryTestBase() {
         assertEquals(1, requests.size)
     }
 
-    /** The ranges of the step requests, from their paths (`…/daily/{start}/{end}`). */
-    private fun requestedRanges(): List<DateRange> = paths.map { path ->
-        val (start, end) = path.split('/').takeLast(2)
-        DateRange(LocalDate.parse(start), LocalDate.parse(end))
-    }
+    /** The day range [request] asks for, from its parameters. */
+    private fun range(request: Request) = DateRange(
+        LocalDate.parse(request.url.queryParameter("startDate")),
+        LocalDate.parse(request.url.queryParameter("endDate")),
+    )
 
-    /** One synthetic step row for every day of the requested range. */
-    private fun stepsFor(request: Request): String {
-        val (start, end) = request.url.encodedPath.split('/').takeLast(2)
-        return DateRange(LocalDate.parse(start), LocalDate.parse(end)).days()
-            .joinToString(",", "[", "]") {
-                """{"calendarDate":"$it","totalSteps":${it.dayOfMonth}}"""
-            }
-    }
+    private fun requestedRanges(): List<DateRange> = requests.map(::range)
+
+    /** One synthetic daily summary for every day of the requested range. */
+    private fun daysFor(request: Request): String = range(request).days()
+        .joinToString(",", """{"data":[""", "]}") { """{"calendarDate":"$it"}""" }
 }

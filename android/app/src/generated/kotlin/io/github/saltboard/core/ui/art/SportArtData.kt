@@ -65,7 +65,7 @@ internal fun sportSubjectBox(motif: SportMotif): SceneBox = when (motif) {
 
 /** Wakesurf: a wake boat heading left and the board riding the face of its wake (27 layers). */
 private fun sceneWakesurf(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,125L-420,125L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFFFF6E8L, 0.6f to 0xFFFFE2C2L, 1f to 0xFFFFC9A6L), G(0f, 0f, 0f, 124f, 0f to 0xFF06121FL, 0.6f to 0xFF0B2A44L, 1f to 0xFF3A3352L)),
         L("M481.7,122.1L481.9,124L422.1,124L422.6,120.1L423,118.2L423.6,116.4L425.1,112.7L426,111L428.2,107.7L430.8,104.8L432.2,103.4L435.3,101.1L438.7,99.1L440.5,98.3L444.2,97L446.1,96.6L450,96.1L452,96L455.9,96.3L457.9,96.6L461.6,97.6L465.3,99.1L467,100L468.7,101.1L471.8,103.4L473.2,104.8L475.8,107.7L478,111L479.7,114.5L480.4,116.4L481,118.2Z", G(0f, 94f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL), G(0f, 94f, 0f, 124f, 0f to 0xFFFF9A4AL, 1f to 0xFFE8505BL)),
@@ -99,7 +99,7 @@ private fun sceneWakesurf(): ArtScene = ArtScene(
 
 /** Wakeboard: a boat tows the board, which jumps over the wake (30 layers). */
 private fun sceneWakeboard(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,125L-420,125L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFFFF6E8L, 0.6f to 0xFFFFE2C2L, 1f to 0xFFFFC9A6L), G(0f, 0f, 0f, 124f, 0f to 0xFF06121FL, 0.6f to 0xFF0B2A44L, 1f to 0xFF3A3352L)),
         L("M481.7,122.1L481.9,124L422.1,124L422.6,120.1L423,118.2L423.6,116.4L425.1,112.7L426,111L428.2,107.7L430.8,104.8L432.2,103.4L435.3,101.1L438.7,99.1L440.5,98.3L444.2,97L446.1,96.6L450,96.1L452,96L455.9,96.3L457.9,96.6L461.6,97.6L465.3,99.1L467,100L468.7,101.1L471.8,103.4L473.2,104.8L475.8,107.7L478,111L479.7,114.5L480.4,116.4L481,118.2Z", G(0f, 94f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL), G(0f, 94f, 0f, 124f, 0f to 0xFFFF9A4AL, 1f to 0xFFE8505BL)),
@@ -136,7 +136,7 @@ private fun sceneWakeboard(): ArtScene = ArtScene(
 
 /** Surf: a curling wave from the right and the board on its face (25 layers). */
 private fun sceneSurf(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,125L-420,125L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFFFF6E8L, 0.6f to 0xFFFFE2C2L, 1f to 0xFFFFC9A6L), G(0f, 0f, 0f, 124f, 0f to 0xFF06121FL, 0.6f to 0xFF0B2A44L, 1f to 0xFF3A3352L)),
         L("M239.9,124L188.1,124L188.9,119.3L190.7,114.5L193.4,110.2L196.9,106.5L201,103.5L205.6,101.4L210.6,100.2L214,100L219.1,100.5L223.9,102L228.4,104.4L231.1,106.5L234.6,110.2L237.3,114.5L239.1,119.3Z", G(0f, 98f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL), G(0f, 98f, 0f, 124f, 0f to 0xFFFF9A4AL, 1f to 0xFFE8505BL)),
@@ -168,7 +168,7 @@ private fun sceneSurf(): ArtScene = ArtScene(
 
 /** Kitesurf: a crescent kite in the sky, lines down to a twin-tip on the chop (24 layers). */
 private fun sceneKitesurf(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,125L-420,125L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFFFF6E8L, 0.6f to 0xFFFFE2C2L, 1f to 0xFFFFC9A6L), G(0f, 0f, 0f, 124f, 0f to 0xFF06121FL, 0.6f to 0xFF0B2A44L, 1f to 0xFF3A3352L)),
         L("M499.7,122.1L499.9,124L440.1,124L440.6,120.1L441,118.2L441.6,116.4L443.1,112.7L444,111L446.2,107.7L448.8,104.8L450.2,103.4L453.3,101.1L456.7,99.1L458.5,98.3L462.2,97L464.1,96.6L468,96.1L470,96L473.9,96.3L475.9,96.6L479.6,97.6L483.3,99.1L485,100L486.7,101.1L489.8,103.4L491.2,104.8L493.8,107.7L496,111L497.7,114.5L498.4,116.4L499,118.2Z", G(0f, 94f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL), G(0f, 94f, 0f, 124f, 0f to 0xFFFF9A4AL, 1f to 0xFFE8505BL)),
@@ -199,7 +199,7 @@ private fun sceneKitesurf(): ArtScene = ArtScene(
 
 /** Windsurf: a board with a mast and a full sail (24 layers). */
 private fun sceneWindsurf(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,125L-420,125L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFFFF6E8L, 0.6f to 0xFFFFE2C2L, 1f to 0xFFFFC9A6L), G(0f, 0f, 0f, 124f, 0f to 0xFF06121FL, 0.6f to 0xFF0B2A44L, 1f to 0xFF3A3352L)),
         L("M499.7,122.1L499.9,124L440.1,124L440.6,120.1L441,118.2L441.6,116.4L443.1,112.7L444,111L446.2,107.7L448.8,104.8L450.2,103.4L453.3,101.1L456.7,99.1L458.5,98.3L462.2,97L464.1,96.6L468,96.1L470,96L473.9,96.3L475.9,96.6L479.6,97.6L483.3,99.1L485,100L486.7,101.1L489.8,103.4L491.2,104.8L493.8,107.7L496,111L497.7,114.5L498.4,116.4L499,118.2Z", G(0f, 94f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL), G(0f, 94f, 0f, 124f, 0f to 0xFFFF9A4AL, 1f to 0xFFE8505BL)),
@@ -230,7 +230,7 @@ private fun sceneWindsurf(): ArtScene = ArtScene(
 
 /** Wingfoil: the board flies on its foil, the wing held above it (24 layers). */
 private fun sceneWingfoil(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,125L-420,125L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFFFF6E8L, 0.6f to 0xFFFFE2C2L, 1f to 0xFFFFC9A6L), G(0f, 0f, 0f, 124f, 0f to 0xFF06121FL, 0.6f to 0xFF0B2A44L, 1f to 0xFF3A3352L)),
         L("M499.7,122.1L499.9,124L440.1,124L440.6,120.1L441,118.2L441.6,116.4L443.1,112.7L444,111L446.2,107.7L448.8,104.8L450.2,103.4L453.3,101.1L456.7,99.1L458.5,98.3L462.2,97L464.1,96.6L468,96.1L470,96L473.9,96.3L475.9,96.6L479.6,97.6L483.3,99.1L485,100L486.7,101.1L489.8,103.4L491.2,104.8L493.8,107.7L496,111L497.7,114.5L498.4,116.4L499,118.2Z", G(0f, 94f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL), G(0f, 94f, 0f, 124f, 0f to 0xFFFF9A4AL, 1f to 0xFFE8505BL)),
@@ -261,7 +261,7 @@ private fun sceneWingfoil(): ArtScene = ArtScene(
 
 /** Foil (surf foil, e-foil): a rider flying on a foil board above the water, no wing or kite (20 layers). */
 private fun sceneFoil(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,125L-420,125L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFFFF6E8L, 0.6f to 0xFFFFE2C2L, 1f to 0xFFFFC9A6L), G(0f, 0f, 0f, 124f, 0f to 0xFF06121FL, 0.6f to 0xFF0B2A44L, 1f to 0xFF3A3352L)),
         L("M481.7,122.1L481.9,124L422.1,124L422.6,120.1L423,118.2L423.6,116.4L425.1,112.7L426,111L428.2,107.7L430.8,104.8L432.2,103.4L435.3,101.1L438.7,99.1L440.5,98.3L444.2,97L446.1,96.6L450,96.1L452,96L455.9,96.3L457.9,96.6L461.6,97.6L465.3,99.1L467,100L468.7,101.1L471.8,103.4L473.2,104.8L475.8,107.7L478,111L479.7,114.5L480.4,116.4L481,118.2Z", G(0f, 94f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL), G(0f, 94f, 0f, 124f, 0f to 0xFFFF9A4AL, 1f to 0xFFE8505BL)),
@@ -288,7 +288,7 @@ private fun sceneFoil(): ArtScene = ArtScene(
 
 /** SUP: a long board on calm water and a paddle with its blade in the water (22 layers). */
 private fun sceneSup(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,125L-420,125L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFFFF6E8L, 0.6f to 0xFFFFE2C2L, 1f to 0xFFFFC9A6L), G(0f, 0f, 0f, 124f, 0f to 0xFF06121FL, 0.6f to 0xFF0B2A44L, 1f to 0xFF3A3352L)),
         L("M473.9,124L406.1,124L406.7,119.4L407.8,115.1L408.6,113L409.5,111L411.7,107.1L414.4,103.6L416,102L417.6,100.4L421.1,97.7L423,96.6L427,94.6L429.1,93.8L433.4,92.7L435.6,92.3L440,92L444.4,92.3L446.6,92.7L448.8,93.2L453,94.6L457,96.6L458.9,97.7L460.7,99L464,102L467,105.3L468.3,107.1L469.4,109L471.4,113L472.2,115.1L473.3,119.4Z", G(0f, 90f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL), G(0f, 90f, 0f, 124f, 0f to 0xFFFF9A4AL, 1f to 0xFFE8505BL)),
@@ -317,7 +317,7 @@ private fun sceneSup(): ArtScene = ArtScene(
 
 /** Waterski: a pair of skis on a towline, spraying a rooster tail (29 layers). */
 private fun sceneWaterski(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,125L-420,125L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFFFF6E8L, 0.6f to 0xFFFFE2C2L, 1f to 0xFFFFC9A6L), G(0f, 0f, 0f, 124f, 0f to 0xFF06121FL, 0.6f to 0xFF0B2A44L, 1f to 0xFF3A3352L)),
         L("M499.7,122.1L499.9,124L440.1,124L440.6,120.1L441,118.2L441.6,116.4L443.1,112.7L444,111L446.2,107.7L448.8,104.8L450.2,103.4L453.3,101.1L456.7,99.1L458.5,98.3L462.2,97L464.1,96.6L468,96.1L470,96L473.9,96.3L475.9,96.6L479.6,97.6L483.3,99.1L485,100L486.7,101.1L489.8,103.4L491.2,104.8L493.8,107.7L496,111L497.7,114.5L498.4,116.4L499,118.2Z", G(0f, 94f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL), G(0f, 94f, 0f, 124f, 0f to 0xFFFF9A4AL, 1f to 0xFFE8505BL)),
@@ -353,7 +353,7 @@ private fun sceneWaterski(): ArtScene = ArtScene(
 
 /** Run: a coastal road bending away to the sunset, palms along the side (17 layers). */
 private fun sceneRun(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,125L-420,125L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFFFF6E8L, 0.6f to 0xFFFFE2C2L, 1f to 0xFFFFC9A6L), G(0f, 0f, 0f, 124f, 0f to 0xFF06121FL, 0.6f to 0xFF0B2A44L, 1f to 0xFF3A3352L)),
         L("M479.9,124L424.1,124L425,118.8L426.9,113.6L429.8,109L433.5,104.9L436.4,102.7L441.3,100.1L446.5,98.5L452,98L457.5,98.5L462.7,100.1L467.6,102.7L470.5,104.9L474.2,109L477.1,113.6L479,118.8Z", G(0f, 96f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL), G(0f, 96f, 0f, 124f, 0f to 0xFFFF9A4AL, 1f to 0xFFE8505BL)),
@@ -377,7 +377,7 @@ private fun sceneRun(): ArtScene = ArtScene(
 
 /** Trail run: a dirt trail winding over green hills (9 layers). */
 private fun sceneTrail(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,125L-420,125L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFFFF6E8L, 0.6f to 0xFFFFE2C2L, 1f to 0xFFFFC9A6L), G(0f, 0f, 0f, 124f, 0f to 0xFF06121FL, 0.6f to 0xFF0B2A44L, 1f to 0xFF3A3352L)),
         L("M465.8,122.6L465.9,124L414.1,124L414.9,119.3L416.7,114.5L419.4,110.2L422.9,106.5L427,103.5L431.6,101.4L434.9,100.5L440,100L445.1,100.5L449.9,102L453,103.5L457.1,106.5L459.5,108.9L462.5,113L464.6,117.6Z", G(0f, 98f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL), G(0f, 98f, 0f, 124f, 0f to 0xFFFF9A4AL, 1f to 0xFFE8505BL)),
@@ -393,7 +393,7 @@ private fun sceneTrail(): ArtScene = ArtScene(
 
 /** Walk: a beach path along the water with a palm (13 layers). */
 private fun sceneWalk(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,125L-420,125L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFFFF6E8L, 0.6f to 0xFFFFE2C2L, 1f to 0xFFFFC9A6L), G(0f, 0f, 0f, 124f, 0f to 0xFF06121FL, 0.6f to 0xFF0B2A44L, 1f to 0xFF3A3352L)),
         L("M487.7,122.1L487.9,124L428.1,124L428.6,120.1L429,118.2L429.6,116.4L431.1,112.7L432,111L434.2,107.7L436.8,104.8L438.2,103.4L441.3,101.1L444.7,99.1L446.5,98.3L450.2,97L452.1,96.6L456,96.1L458,96L461.9,96.3L463.9,96.6L467.6,97.6L471.3,99.1L473,100L474.7,101.1L477.8,103.4L479.2,104.8L481.8,107.7L484,111L485.7,114.5L486.4,116.4L487,118.2Z", G(0f, 94f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL), G(0f, 94f, 0f, 124f, 0f to 0xFFFF9A4AL, 1f to 0xFFE8505BL)),
@@ -413,7 +413,7 @@ private fun sceneWalk(): ArtScene = ArtScene(
 
 /** Hike: snow-capped peaks, a zigzag trail and a flag on the summit (13 layers). */
 private fun sceneHike(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,125L-420,125L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFFFF6E8L, 0.6f to 0xFFFFE2C2L, 1f to 0xFFFFC9A6L), G(0f, 0f, 0f, 124f, 0f to 0xFF06121FL, 0.6f to 0xFF0B2A44L, 1f to 0xFF3A3352L)),
         L("M235.9,124L188.1,124L188.8,119.8L190.5,115.4L193,111.4L196.2,108L200,105.2L204.3,103.3L208.9,102.2L212,102L216.7,102.5L221.2,103.8L224,105.2L227.8,108L231,111.4L233.5,115.4L235.2,119.8Z", G(0f, 100f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL), G(0f, 100f, 0f, 124f, 0f to 0xFFFF9A4AL, 1f to 0xFFE8505BL)),
@@ -433,7 +433,7 @@ private fun sceneHike(): ArtScene = ArtScene(
 
 /** Pool swim: lanes with float ropes under a sunset sky (19 layers). */
 private fun scenePoolSwim(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,125L-420,125L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFFFF6E8L, 0.6f to 0xFFFFE2C2L, 1f to 0xFFFFC9A6L), G(0f, 0f, 0f, 124f, 0f to 0xFF06121FL, 0.6f to 0xFF0B2A44L, 1f to 0xFF3A3352L)),
         L("M487.7,122.1L487.9,124L428.1,124L428.6,120.1L429,118.2L429.6,116.4L431.1,112.7L432,111L434.2,107.7L436.8,104.8L438.2,103.4L441.3,101.1L444.7,99.1L446.5,98.3L450.2,97L452.1,96.6L456,96.1L458,96L461.9,96.3L463.9,96.6L467.6,97.6L471.3,99.1L473,100L474.7,101.1L477.8,103.4L479.2,104.8L481.8,107.7L484,111L485.7,114.5L486.4,116.4L487,118.2Z", G(0f, 94f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL), G(0f, 94f, 0f, 124f, 0f to 0xFFFF9A4AL, 1f to 0xFFE8505BL)),
@@ -459,7 +459,7 @@ private fun scenePoolSwim(): ArtScene = ArtScene(
 
 /** Open-water swim: calm sea with two orange course buoys and a splash (23 layers). */
 private fun sceneOpenWater(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,125L-420,125L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFFFF6E8L, 0.6f to 0xFFFFE2C2L, 1f to 0xFFFFC9A6L), G(0f, 0f, 0f, 124f, 0f to 0xFF06121FL, 0.6f to 0xFF0B2A44L, 1f to 0xFF3A3352L)),
         L("M489.7,122.1L489.9,124L430.1,124L430.6,120.1L431,118.2L431.6,116.4L433.1,112.7L434,111L436.2,107.7L438.8,104.8L440.2,103.4L443.3,101.1L446.7,99.1L448.5,98.3L452.2,97L454.1,96.6L458,96.1L460,96L463.9,96.3L465.9,96.6L469.6,97.6L473.3,99.1L475,100L476.7,101.1L479.8,103.4L481.2,104.8L483.8,107.7L486,111L487.7,114.5L488.4,116.4L489,118.2Z", G(0f, 94f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL), G(0f, 94f, 0f, 124f, 0f to 0xFFFF9A4AL, 1f to 0xFFE8505BL)),
@@ -489,7 +489,7 @@ private fun sceneOpenWater(): ArtScene = ArtScene(
 
 /** Cycling: a road bike on a coastal road at sunset (15 layers). */
 private fun sceneBike(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,125L-420,125L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFFFF6E8L, 0.6f to 0xFFFFE2C2L, 1f to 0xFFFFC9A6L), G(0f, 0f, 0f, 124f, 0f to 0xFF06121FL, 0.6f to 0xFF0B2A44L, 1f to 0xFF3A3352L)),
         L("M241.9,124L182.1,124L182.6,120.1L183,118.2L183.6,116.4L185.1,112.7L186,111L188.2,107.7L189.4,106.2L192.2,103.4L195.3,101.1L198.7,99.1L200.5,98.3L202.4,97.6L206.1,96.6L210,96.1L212,96L215.9,96.3L217.9,96.6L221.6,97.6L225.3,99.1L227,100L228.7,101.1L231.8,103.4L234.6,106.2L235.8,107.7L236.9,109.3L238.9,112.7L240.4,116.4L241.4,120.1Z", G(0f, 94f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL), G(0f, 94f, 0f, 124f, 0f to 0xFFFF9A4AL, 1f to 0xFFE8505BL)),
@@ -511,7 +511,7 @@ private fun sceneBike(): ArtScene = ArtScene(
 
 /** Strength: a kettlebell and a dumbbell on the beach (16 layers). */
 private fun sceneStrength(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,125L-420,125L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFFFF6E8L, 0.6f to 0xFFFFE2C2L, 1f to 0xFFFFC9A6L), G(0f, 0f, 0f, 124f, 0f to 0xFF06121FL, 0.6f to 0xFF0B2A44L, 1f to 0xFF3A3352L)),
         L("M225.9,124L166.1,124L166.6,120.1L167,118.2L167.6,116.4L169.1,112.7L170,111L172.2,107.7L173.4,106.2L176.2,103.4L179.3,101.1L182.7,99.1L184.5,98.3L186.4,97.6L190.1,96.6L194,96.1L196,96L199.9,96.3L201.9,96.6L205.6,97.6L209.3,99.1L211,100L212.7,101.1L215.8,103.4L218.6,106.2L219.8,107.7L220.9,109.3L222.9,112.7L224.4,116.4L225.4,120.1Z", G(0f, 94f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL), G(0f, 94f, 0f, 124f, 0f to 0xFFFF9A4AL, 1f to 0xFFE8505BL)),
@@ -534,7 +534,7 @@ private fun sceneStrength(): ArtScene = ArtScene(
 
 /** Indoor cardio: a heartbeat line over the sunset and the sea (14 layers). */
 private fun sceneCardio(): ArtScene = ArtScene(
-    width = 600f, height = 216f, anchor = ArtAnchor.Center,
+    width = 600f, height = 216f,
     layers = listOf(
         L("M1020,-2L1020,125L-420,125L-420,-2Z", G(0f, 0f, 0f, 124f, 0f to 0xFFFFF6E8L, 0.6f to 0xFFFFE2C2L, 1f to 0xFFFFC9A6L), G(0f, 0f, 0f, 124f, 0f to 0xFF06121FL, 0.6f to 0xFF0B2A44L, 1f to 0xFF3A3352L)),
         L("M329.7,122.1L329.9,124L270.1,124L270.6,120.1L271,118.2L271.6,116.4L273.1,112.7L274,111L276.2,107.7L278.8,104.8L280.2,103.4L283.3,101.1L286.7,99.1L288.5,98.3L292.2,97L294.1,96.6L298,96.1L300,96L303.9,96.3L305.9,96.6L309.6,97.6L313.3,99.1L315,100L316.7,101.1L319.8,103.4L321.2,104.8L323.8,107.7L326,111L327.7,114.5L328.4,116.4L329,118.2Z", G(0f, 94f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL), G(0f, 94f, 0f, 124f, 0f to 0xFFFF9A4AL, 1f to 0xFFE8505BL)),
