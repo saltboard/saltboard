@@ -57,7 +57,7 @@ val SessionMetricKind.label: Int
 
 /**
  * [label] in a session with [waves] or without: with them the top speed is the best one on a wave
- * and says so, as Garmin's "Max speed" of the whole recording is often the boat's.
+ * and says so, as the "Max speed" of the whole recording can be the boat's.
  */
 @StringRes
 fun SessionMetricKind.labelWith(waves: Boolean): Int =

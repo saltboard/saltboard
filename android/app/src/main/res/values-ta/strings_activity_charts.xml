@@ -25,7 +25,7 @@
     <string name="act_chart_elevation_hidden">உயர சார்ட் இல்லை: வாட்ச் தவறான உயர அளவுகளைப் பதிவுசெய்துள்ளது.</string>
     <string name="act_zones_title">இதயத் துடிப்பு மண்டலங்களில் நேரம்</string>
     <string name="act_zones_source_watch">உங்கள் வாட்ச்சின் மண்டலங்கள்</string>
-    <string name="act_zones_source_default">அதிகபட்ச இதயத் துடிப்பு %1$s bpm அடிப்படையிலான Garmin இயல்புநிலை மண்டலங்கள்</string>
+    <string name="act_zones_source_default">அதிகபட்ச இதயத் துடிப்பு %1$s bpm அடிப்படையிலான இயல்புநிலை மண்டலங்கள்</string>
     <string name="act_zones_counted">இதயத் துடிப்புப் பதிவுகளிலிருந்து கணக்கிடப்பட்டது</string>
     <string name="act_zones_below">மண்டலம் %2$s-க்குக் கீழே: %1$s</string>
     <string name="act_zone_short">Z%1$d</string>

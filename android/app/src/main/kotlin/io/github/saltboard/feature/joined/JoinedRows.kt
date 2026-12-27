@@ -105,7 +105,7 @@ private fun waveTimeRow(
 /**
  * The label of a metric here: with several recordings, the time is what was "Recorded", apart from
  * the time from start to finish, and the longest wave has room for its full name. With [waves] the
- * speed is the "Fastest wave": Garmin's top speed, in the list and the detail, is often the boat's.
+ * speed is the "Fastest wave": the top speed of the whole recording, in the list and the detail, can be the boat's.
  */
 @StringRes
 internal fun joinedLabel(kind: SessionMetricKind, waves: Boolean): Int = when (kind) {

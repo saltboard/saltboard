@@ -17,7 +17,8 @@ import kotlin.math.abs
 enum class CompositionMetric { Weight, BodyFat, Muscle, BodyWater }
 
 /**
- * One day's reading: the last weigh-in of [date] with a weight (Garmin's own rule). [fatPercent],
+ * One day's reading: the last weigh-in of [date] with a weight (docs/ux-metric-detail.md
+ * "Weight", with Garmin's manual as the source). [fatPercent],
  * [muscleKg] and [waterPercent] are null when the scale did not measure them (manual entries) or
  * the value is implausible.
  */

@@ -25,7 +25,7 @@ enum class Vo2Sport { Running, Cycling }
 
 /**
  * One VO2max estimate. [precise] is `vo2MaxPreciseValue` (one decimal, for charts and changes); [rounded] is
- * Garmin's own integer `vo2MaxValue` (the number the watch shows, for heroes and tiles).
+ * Garmin's own integer `vo2MaxValue` (for heroes and tiles).
  */
 data class Vo2Estimate(
     val date: LocalDate,
@@ -114,8 +114,8 @@ object FitnessMath {
     const val AGE_COMPARED_DAYS = Vo2Trend.COMPARED_DAYS
 
     /**
-     * Weeks between the fitness ages that Me compares. Garmin builds the value from averages over
-     * weeks, so it moves slowly, and each one costs a request.
+     * Weeks between the fitness ages that Me compares. Its components are averages
+     * over weeks (`numOfWeeksForIm`), so a denser sample adds little, and each one costs a request.
      */
     const val AGE_SAMPLE_WEEKS = 4
 

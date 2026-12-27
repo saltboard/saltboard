@@ -128,7 +128,7 @@ data class ActivityDetailUi(
 }
 
 object ActivityFormat {
-    /** Elevation Garmin reports for water activities instead of "no data" (health.md 5). */
+    /** The elevation in the API's answer for water activities, which means "no data" (health.md 5). */
     const val ELEVATION_SENTINEL = -500.0
 
     /** Seconds -> `m:ss` (or `h:mm:ss`), rounding to whole seconds first so 59.6 s never prints as `0:60`. */
@@ -193,13 +193,13 @@ object ActivityFormat {
     }?.let { StatValue(Format.integer(it), Format.bpmSymbol()) }
 
     /**
-     * Active calories as Garmin Connect shows them: total minus the resting (BMR) part.
+     * Active calories: total minus the resting (BMR) part.
      * Null when a value is missing or invalid (resting <= 0, resting > total, active <= 0): then only the total is shown.
      */
     fun activeCalories(total: Double?, bmr: Double?): Double? =
         ActivityTotals.activeCalories(total, bmr)
 
-    /** Moderate + 2 x vigorous (Garmin's definition, health.md 2). */
+    /** Moderate + 2 x vigorous (health.md 2, with Garmin's manual as the source). */
     fun intensityMinutes(moderate: Int?, vigorous: Int?): Int? {
         if (moderate == null && vigorous == null) return null
         return (moderate ?: 0) + 2 * (vigorous ?: 0)

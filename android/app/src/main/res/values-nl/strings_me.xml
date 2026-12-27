@@ -29,9 +29,9 @@
     <string name="me_learning_usual">Hoger of lager dan gewoonlijk</string>
     <string name="me_learning_usual_days">Je gebruikelijke waarde wordt bepaald, %1$s van %2$s dagen</string>
     <string name="me_learning_hrv">HRV-status</string>
-    <string name="me_learning_hrv_nights">Na ongeveer drie weken, tot nu toe %1$s van %2$s nachten</string>
-    <string name="me_learning_vo2_text">Na een paar keer buiten hardlopen of stevig wandelen met hartslag, als je horloge dit ondersteunt</string>
-    <string name="me_learning_age_text">Zodra Garmin genoeg weken aan gegevens van je heeft, als je horloge dit ondersteunt</string>
+    <string name="me_learning_hrv_nights">Nachten met HRV tot nu toe: %1$s van %2$s</string>
+    <string name="me_learning_vo2_text">Na buiten hardlopen of wandelen met hartslag, als je horloge dit ondersteunt</string>
+    <string name="me_learning_age_text">Zodra Garmin die stuurt, als je horloge dit ondersteunt</string>
     <string name="me_all_metrics">Alle waarden</string>
     <string name="me_all_metrics_detail">Elk getal, met zijn geschiedenis</string>
     <string name="topic_activity">Activiteit</string>

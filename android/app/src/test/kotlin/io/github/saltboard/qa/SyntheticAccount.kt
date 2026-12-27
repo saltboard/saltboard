@@ -272,7 +272,7 @@ class SyntheticAccount(
             )
         }
 
-    /** Garmin gives an HRV status after about three weeks of nights. */
+    /** Nights of a new account before its synthetic HRV has a status. */
     private fun hrvStatus(date: LocalDate, weekly: Int): String =
         if (date.isBefore(firstDay.plusDays(HRV_STATUS_NIGHTS - 1))) {
             "NONE"

@@ -9,7 +9,7 @@
 
     <string name="act_sweat_loss">Потеря пота</string>
     <string name="act_sweat_garmin_estimate">Оценка Garmin</string>
-    <string name="act_sweat_info_text">Потеря пота — оценка Garmin того, сколько жидкости вы потеряли за это занятие. Garmin не раскрывает, как она рассчитывается, поэтому считайте её приблизительной. Это не рекомендация, сколько пить.</string>
+    <string name="act_sweat_info_text">Потеря пота — оценка Garmin того, сколько жидкости вы потеряли за это занятие. Считайте её приблизительной. Это не рекомендация, сколько пить.</string>
 
     <plurals name="cmp_palms">
         <item quantity="one">≈ %1$s пальма</item>

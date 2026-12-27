@@ -32,7 +32,7 @@
     <string name="fitness_vo2_changed">Van %1$s naar %2$s op %3$s</string>
     <string name="fitness_vo2_no_change_since">Geen verandering sinds %1$s</string>
     <string name="fitness_vo2_stale">Geen nieuwe schatting sinds %1$s</string>
-    <string name="fitness_vo2_info">Garmin werkt VO2 max bij na buiten hardlopen of wandelen met hartslag. Watersport werkt de waarde niet bij.</string>
+    <string name="fitness_vo2_info">Garmin werkt VO2 max bij na buiten hardlopen of wandelen met hartslag, of fietsen met een vermogensmeter. Hoe lang en intensief dat moet zijn, hangt af van je horloge: zie de handleiding.</string>
     <string name="fitness_vo2_stale_why">Waarom VO2 max niet wordt bijgewerkt</string>
     <string name="fitness_vo2_tooltip_running">%1$s · %2$s (hardlopen)</string>
     <string name="fitness_vo2_tooltip_cycling">%1$s · %2$s (fietsen)</string>
@@ -64,7 +64,7 @@
         <item quantity="one">VO2 max, %1$s: %2$d schatting, van %3$s tot %4$s, laatste %5$s op %6$s.</item>
         <item quantity="other">VO2 max, %1$s: %2$d schattingen, van %3$s tot %4$s, laatste %5$s op %6$s.</item>
     </plurals>
-    <string name="fitness_about_vo2">Garmins schatting van de maximale hoeveelheid zuurstof die je lichaam bij volle inspanning kan gebruiken, per kilogram lichaamsgewicht per minuut. Je horloge schat dit op basis van hartslag en tempo tijdens buiten hardlopen en wandelen (of fietsen met een vermogensmeter). Wakesurf- en zwemsessies werken de waarde niet bij. Hoger betekent over het algemeen fitter; vergelijk de waarde met je eigen trend.</string>
+    <string name="fitness_about_vo2">Garmins schatting van de maximale hoeveelheid zuurstof die je lichaam bij volle inspanning kan gebruiken, per kilogram lichaamsgewicht per minuut. Je horloge schat dit op basis van hartslag tijdens buiten hardlopen en wandelen (of fietsen met een vermogensmeter). Hoger betekent over het algemeen fitter; vergelijk de waarde met je eigen trend.</string>
 
     <string name="fitness_age_line">Werkelijke leeftijd %1$d · haalbaar %2$d · schatting van Garmin</string>
     <string name="fitness_age_line_no_achievable">Werkelijke leeftijd %1$d · schatting van Garmin</string>
@@ -89,7 +89,7 @@
     <string name="fitness_factor_target">Streefwaarde van Garmin %1$s</string>
     <string name="fitness_factor_reading">Meting van %1$s</string>
     <string name="fitness_factor_older">oudere meting</string>
-    <string name="fitness_about_age">Garmins schatting van hoe je fitheid zich verhoudt tot die van mensen van andere leeftijden. Op huidige horloges combineert Garmin je VO2 max met hartslag in rust, intensieve activiteit en lichaamsvet of BMI. Garmin publiceert de formule niet, dus zie het als een trend, niet als een meting.</string>
+    <string name="fitness_about_age">Garmins schatting van hoe je fitheid zich verhoudt tot die van mensen van andere leeftijden. Nieuwere horloges gebruiken de intensiteit van je activiteit, je hartslag in rust en lichaamsvet of BMI; sommige andere je VO2 max. Zie het als een trend, niet als een meting.</string>
 
     <string name="metric_range_all">Alles</string>
     <string name="metric_range_all_long">Laatste %1$s jaar, per week</string>

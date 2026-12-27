@@ -32,9 +32,9 @@
     <string name="me_learning_usual">Sopra o sotto i tuoi valori abituali</string>
     <string name="me_learning_usual_days">Calcolo dei tuoi valori abituali: %1$s su %2$s giorni</string>
     <string name="me_learning_hrv">Stato HRV</string>
-    <string name="me_learning_hrv_nights">Dopo circa tre settimane, finora %1$s su %2$s notti</string>
-    <string name="me_learning_vo2_text">Dopo qualche corsa o camminata veloce all’aperto con frequenza cardiaca, se il tuo orologio lo supporta</string>
-    <string name="me_learning_age_text">Quando Garmin avrà abbastanza settimane di dati, se il tuo orologio lo supporta</string>
+    <string name="me_learning_hrv_nights">Notti con HRV finora: %1$s su %2$s</string>
+    <string name="me_learning_vo2_text">Dopo corse o camminate all’aperto con frequenza cardiaca, se il tuo orologio lo supporta</string>
+    <string name="me_learning_age_text">Quando Garmin la invierà, se il tuo orologio lo supporta</string>
     <string name="me_all_metrics">Tutti i valori</string>
     <string name="me_all_metrics_detail">Ogni numero, con la sua cronologia</string>
     <string name="topic_activity">Attività</string>

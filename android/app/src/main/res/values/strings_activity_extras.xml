@@ -10,7 +10,7 @@
     <!-- Sweat loss tile (1.2) -->
     <string name="act_sweat_loss">Sweat loss</string>
     <string name="act_sweat_garmin_estimate">Garmin estimate</string>
-    <string name="act_sweat_info_text">Sweat loss is Garmin\'s estimate of the fluid you lost during this activity. Garmin doesn\'t publish how it is calculated, so treat it as a rough guide. It is not a drinking recommendation.</string>
+    <string name="act_sweat_info_text">Sweat loss is Garmin\'s estimate of the fluid you lost during this activity. Treat it as a rough guide. It is not a drinking recommendation.</string>
 
     <!-- Comparisons (1.3). %1$s = "1½" -->
     <plurals name="cmp_palms">

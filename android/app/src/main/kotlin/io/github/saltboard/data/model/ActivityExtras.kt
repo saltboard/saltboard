@@ -36,8 +36,8 @@ sealed interface FitFileResult {
 
 /**
  * "Runs" inside one activity: the active segments the watch records as FIT `split` messages
- * (e.g. each wave ridden in a wakesurf session, `split_type = surf_active`). Garmin Connect shows them as
- * "Total runs", "Longest run", "Active time". The Personal API JSON does not contain them, the FIT file does.
+ * (e.g. each wave ridden in a wakesurf session, `split_type = surf_active`). The Personal API JSON does
+ * not contain them, the FIT file does.
  *
  * Units: seconds, meters, m/s, degrees; times are Unix epoch seconds.
  */
@@ -207,7 +207,7 @@ data class SwimLength(
     val strokes: Int? = null,
     val stroke: Int? = null,
 ) {
-    /** SWOLF = seconds (rounded) + strokes, Garmin's swim efficiency score; null without both values. */
+    /** SWOLF, the swim efficiency score = seconds (rounded) + strokes; null without both values. */
     val swolf: Int?
         get() {
             val seconds = timerSeconds ?: return null
@@ -356,7 +356,7 @@ enum class HrZoneSource {
     Watch,
 
     /**
-     * Garmin's default zones (50, 60, 70, 80 and 90 % of the max heart rate) from the max heart
+     * Default zones (50, 60, 70, 80 and 90 % of the max heart rate) from the max heart
      * rate the watch had set; used when the file names no zones of its own.
      */
     MaxHrDefault,
@@ -370,8 +370,7 @@ enum class HrZoneSource {
  * "below zone 1". [maxBpm] = the top of zone 5 (the max heart rate setting), when known.
  *
  * [seconds] = timer seconds (pauses excluded) in zones 1 to 5 and [belowSeconds] below zone 1:
- * the watch's own totals ([fromWatchTotals], the same numbers Garmin Connect shows) or counted
- * from the records.
+ * the watch's own totals ([fromWatchTotals]) or counted from the records.
  */
 @Serializable
 data class HrZones(

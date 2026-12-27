@@ -8,7 +8,7 @@
     <string name="settings_surf_art_hint">스포츠 장면과 재미있는 비교</string>
     <string name="act_sweat_loss">땀 손실량</string>
     <string name="act_sweat_garmin_estimate">Garmin 추정값</string>
-    <string name="act_sweat_info_text">땀 손실량은 이 활동 중에 잃은 수분을 Garmin이 추정한 값이에요. Garmin은 계산 방법을 공개하지 않으므로 대략적인 참고로만 봐 주세요. 수분 섭취 권장량이 아니에요.</string>
+    <string name="act_sweat_info_text">땀 손실량은 이 활동 중에 잃은 수분을 Garmin이 추정한 값이에요. 대략적인 참고로만 봐 주세요. 수분 섭취 권장량이 아니에요.</string>
     <plurals name="cmp_palms">
         <item quantity="other">≈ 야자수 %1$s그루</item>
     </plurals>

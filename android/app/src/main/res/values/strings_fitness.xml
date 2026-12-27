@@ -37,7 +37,7 @@
     <string name="fitness_vo2_changed">Changed from %1$s to %2$s on %3$s</string>
     <string name="fitness_vo2_no_change_since">No change since %1$s</string>
     <string name="fitness_vo2_stale">No new estimate since %1$s</string>
-    <string name="fitness_vo2_info">Garmin updates VO2max after outdoor runs or walks with heart rate. Water sports do not update it.</string>
+    <string name="fitness_vo2_info">Garmin updates VO2max after outdoor runs or walks with heart rate, or rides with a power meter. How long and how hard they need to be depends on your watch: see its manual.</string>
     <string name="fitness_vo2_stale_why">Why VO2max is not updating</string>
     <string name="fitness_vo2_tooltip_running">%1$s · %2$s (running)</string>
     <string name="fitness_vo2_tooltip_cycling">%1$s · %2$s (cycling)</string>
@@ -74,7 +74,7 @@
         <item quantity="one">VO2max, %1$s: %2$d estimate, from %3$s to %4$s, latest %5$s on %6$s.</item>
         <item quantity="other">VO2max, %1$s: %2$d estimates, from %3$s to %4$s, latest %5$s on %6$s.</item>
     </plurals>
-    <string name="fitness_about_vo2">Garmin\'s estimate of the most oxygen your body can use at full effort, per kilogram of body weight per minute. Your watch estimates it from heart rate and pace during outdoor runs and walks (or rides with a power meter). Wakesurf and swim sessions do not update it. Higher generally means fitter; compare it with your own trend.</string>
+    <string name="fitness_about_vo2">Garmin\'s estimate of the most oxygen your body can use at full effort, per kilogram of body weight per minute. Your watch estimates it from heart rate during outdoor runs and walks (or rides with a power meter). Higher generally means fitter; compare it with your own trend.</string>
 
     <!-- Fitness age detail -->
     <string name="fitness_age_line">Actual age %1$d · achievable %2$d · Garmin\'s estimate</string>
@@ -101,7 +101,7 @@
     <string name="fitness_factor_target">Garmin\'s target %1$s</string>
     <string name="fitness_factor_reading">Reading from %1$s</string>
     <string name="fitness_factor_older">older reading</string>
-    <string name="fitness_about_age">Garmin\'s estimate of how your fitness compares with people of different ages. On current watches it combines your VO2max with resting heart rate, vigorous activity and body fat or BMI. Garmin doesn\'t publish the formula, so treat it as a trend, not a measurement.</string>
+    <string name="fitness_about_age">Garmin\'s estimate of how your fitness compares with people of different ages. Newer watches use how intense your activity is, your resting heart rate and body fat or BMI; some others use your VO2max. Treat it as a trend, not a measurement.</string>
 
     <!-- Range selector: All -->
     <string name="metric_range_all">All</string>

@@ -10,7 +10,7 @@
     <!-- Sweat loss tile -->
     <string name="act_sweat_loss">Utrata potu</string>
     <string name="act_sweat_garmin_estimate">Szacunek Garmina</string>
-    <string name="act_sweat_info_text">Utrata potu to szacunek Garmina, ile płynów organizm stracił w trakcie tej aktywności. Garmin nie publikuje, jak ją liczy, więc traktuj ją orientacyjnie. To nie jest zalecenie, ile pić.</string>
+    <string name="act_sweat_info_text">Utrata potu to szacunek Garmina, ile płynów organizm stracił w trakcie tej aktywności. Traktuj ją orientacyjnie. To nie jest zalecenie, ile pić.</string>
     <!-- Comparisons. %1$s = "1½" -->
     <plurals name="cmp_palms">
         <item quantity="one">≈ %1$s palma</item>

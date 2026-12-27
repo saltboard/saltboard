@@ -25,7 +25,7 @@
     <string name="act_chart_elevation_hidden">Nessun grafico della quota: l’orologio ha registrato valori non validi.</string>
     <string name="act_zones_title">Tempo nelle zone di frequenza cardiaca</string>
     <string name="act_zones_source_watch">Le zone del tuo orologio</string>
-    <string name="act_zones_source_default">Zone predefinite di Garmin, con frequenza cardiaca massima %1$s bpm</string>
+    <string name="act_zones_source_default">Zone predefinite, con frequenza cardiaca massima %1$s bpm</string>
     <string name="act_zones_counted">Calcolato dalle registrazioni della frequenza cardiaca</string>
     <string name="act_zones_below">Sotto la zona %2$s: %1$s</string>
     <string name="act_zone_short">Z%1$d</string>

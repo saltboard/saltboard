@@ -9,7 +9,7 @@
 
     <string name="act_sweat_loss">Pérdida de sudor</string>
     <string name="act_sweat_garmin_estimate">Estimación de Garmin</string>
-    <string name="act_sweat_info_text">La pérdida de sudor es la estimación de Garmin del líquido que perdiste durante esta actividad. Garmin no publica cómo la calcula, así que tómala como una guía aproximada. No es una recomendación de hidratación.</string>
+    <string name="act_sweat_info_text">La pérdida de sudor es la estimación de Garmin del líquido que perdiste durante esta actividad. Tómala como una guía aproximada. No es una recomendación de hidratación.</string>
 
     <plurals name="cmp_palms">
         <item quantity="one">≈ %1$s palmera</item>

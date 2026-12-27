@@ -72,7 +72,7 @@ import java.time.LocalDate
  */
 
 /**
- * VO2max: the number the watch shows, with its sport and day, what changed, and one dot per estimate
+ * VO2max: Garmin's whole number, with its sport and day, what changed, and one dot per estimate
  * over the years with the typical value of each. The words are Garmin's or neutral: a change is a
  * number with an arrow, never good or bad. A tap opens the detail, over all years where the card
  * draws them; "Show earlier" goes there too, to load the years that are missing here.

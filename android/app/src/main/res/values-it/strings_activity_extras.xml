@@ -9,7 +9,7 @@
 
     <string name="act_sweat_loss">Sudore perso</string>
     <string name="act_sweat_garmin_estimate">Stima di Garmin</string>
-    <string name="act_sweat_info_text">Il sudore perso è la stima di Garmin dei liquidi che hai perso durante questa attività. Garmin non pubblica il metodo di calcolo, quindi consideralo un’indicazione di massima. Non è una raccomandazione su quanto bere.</string>
+    <string name="act_sweat_info_text">Il sudore perso è la stima di Garmin dei liquidi che hai perso durante questa attività. Consideralo un’indicazione di massima. Non è una raccomandazione su quanto bere.</string>
 
     <plurals name="cmp_palms">
         <item quantity="one">≈ %1$s palma</item>

@@ -9,7 +9,7 @@
 
     <string name="act_sweat_loss">Zweetverlies</string>
     <string name="act_sweat_garmin_estimate">Schatting van Garmin</string>
-    <string name="act_sweat_info_text">Zweetverlies is Garmins schatting van het vocht dat je tijdens deze activiteit hebt verloren. Garmin publiceert niet hoe het wordt berekend, dus zie het als een ruwe indicatie. Het is geen advies over hoeveel je moet drinken.</string>
+    <string name="act_sweat_info_text">Zweetverlies is Garmins schatting van het vocht dat je tijdens deze activiteit hebt verloren. Zie het als een ruwe indicatie. Het is geen advies over hoeveel je moet drinken.</string>
 
     <plurals name="cmp_palms">
         <item quantity="one">≈ %1$s palmboom</item>

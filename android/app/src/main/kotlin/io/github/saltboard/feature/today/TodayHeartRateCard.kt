@@ -101,7 +101,7 @@ internal fun HeartRateCard(
                 color = SaltboardTheme.topics.of(Topic.Heart).series,
                 areaFill = true,
                 xRange = 0.0..24.0,
-                // Garmin takes the extremes from finer data than these samples, so they can lie
+                // The day's extremes in the API's answer can lie outside these samples and so
                 // outside the curve: the axis holds every number the card names.
                 yTicks = curveTicks(extremes.min(), extremes.max(), CurveSpan.HeartRate),
                 xLabels = listOf(0, 6, 12, 18).map {

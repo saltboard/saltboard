@@ -9,7 +9,7 @@ import io.github.saltboard.data.model.HrZones
 
 /**
  * Heart-rate zones from the FIT messages: `time_in_zone` (216) of the session, else the `hr_zone`
- * (8) messages, else Garmin's default %-of-max zones from the max heart rate in `time_in_zone`,
+ * (8) messages, else default %-of-max zones from the max heart rate in `time_in_zone`,
  * `zones_target` (7) or `user_profile` (3). Never invented: without zones or a max heart rate, or
  * without heart-rate records, there are none.
  */
@@ -31,7 +31,7 @@ object FitHrZones {
     private const val USER_PROFILE_DEFAULT_MAX_HR = 11
     private const val MESSAGE_INDEX = 254
 
-    /** Zone floors of Garmin's default zones, as fractions of the max heart rate. */
+    /** Zone floors of the default zones, as fractions of the max heart rate. */
     val DEFAULT_FRACTIONS = listOf(0.5, 0.6, 0.7, 0.8, 0.9)
 
     /** Heart rates outside this range (bpm) are not a zone setting anyone has. */
@@ -101,7 +101,7 @@ object FitHrZones {
         return HrZones(lowBpm = values.take(5), maxBpm = values[5], source = HrZoneSource.Watch)
     }
 
-    /** Garmin's default zones for [maxHr] (bpm): floors at 50, 60, 70, 80 and 90 %. */
+    /** The default zones for [maxHr] (bpm): floors at 50, 60, 70, 80 and 90 %. */
     internal fun defaultZones(maxHr: Int?): HrZones? {
         val max = maxHr?.takeIf { it in PLAUSIBLE_BPM } ?: return null
         return HrZones(
