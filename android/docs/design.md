@@ -1020,9 +1020,9 @@ Mapping, values and contrast numbers: `translucent-bars.md`.
   in sections 2–10.
 - **Content under chrome.** Screens use `SaltboardScreenContent` + `withTranslucentChrome()` so lists scroll under both bars and
   still end above them; screens pass `saltboardScaffoldInsets()` so snackbars float above the tab bar.
-- **Material.** Blur (24 dp in the top bars, 30 dp in the tab bar) + saturation ×1.6 of the recorded content (`RenderEffect`), a milky
-  `surface` tint at 65 % on the tab bar, flat (no sheen or bevel). Opaque without blur in Battery Saver, with One UI
-  "Reduce transparency and blur" or "High contrast text", followed at once.
+- **Material.** One for the top bars and the tab bar: blur (30 dp) + saturation ×1.6 of the recorded content (`RenderEffect`) under a milky
+  `surface` tint at 65 %, flat (no bevel). Opaque without blur in Battery Saver, with One UI
+  "Reduce transparency and blur", "High contrast text" or increased contrast, followed at once.
 - **Selection motion.** The lens's leading edge (in the direction of travel) moves on `fastSpatialSpec`, the trailing
   edge on `defaultSpatialSpec` (no delay), so it stretches by at most +24 % of its width (≤ 24 dp) on a jump to the
   next tab and +16 % (≤ 16 dp) on a longer one (never below 90 %, no height change), and overshoots through a soft

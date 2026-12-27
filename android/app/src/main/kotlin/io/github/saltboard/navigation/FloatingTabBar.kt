@@ -62,12 +62,9 @@ import io.github.saltboard.core.ui.haptics.perform
 import io.github.saltboard.core.ui.motion.rememberAnimatorDurationScale
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.translucent.LensSpan
-import io.github.saltboard.core.ui.translucent.LocalTranslucentQuality
 import io.github.saltboard.core.ui.translucent.SelectionLens
 import io.github.saltboard.core.ui.translucent.TranslucentBackground
 import io.github.saltboard.core.ui.translucent.TranslucentMaterial
-import io.github.saltboard.core.ui.translucent.TranslucentQuality
-import io.github.saltboard.core.ui.translucent.TranslucentStyle
 import kotlinx.coroutines.launch
 
 /**
@@ -122,10 +119,8 @@ internal fun FloatingTabBar(
         val dark = colors.surface.luminance() < 0.5f
         val shape = FloatingTabBarDefaults.BarShape
         // With the system's high contrast settings the strong edge that cards have, too. It reaches
-        // 3:1 only against an opaque bar, so nothing shows through then.
+        // 3:1 only against an opaque bar, which these settings make it (rememberTranslucentQuality).
         val strongEdge = SaltboardTheme.cardBorder
-        val quality =
-            if (strongEdge == null) LocalTranslucentQuality.current else TranslucentQuality.Opaque
         val edge = strongEdge ?: BorderStroke(
             FloatingTabBarDefaults.EdgeWidth,
             TranslucentMaterial.edgeColor(colors.outline, colors.outlineVariant),
@@ -141,12 +136,7 @@ internal fun FloatingTabBar(
                 .clip(shape)
                 .border(edge, shape),
         ) {
-            TranslucentBackground(
-                shape = shape,
-                modifier = Modifier.matchParentSize(),
-                style = TranslucentStyle.Floating,
-                quality = quality,
-            )
+            TranslucentBackground(shape, Modifier.matchParentSize())
             Tabs(current, itemWidth, layout.labelStyle, onSelect)
         }
     }

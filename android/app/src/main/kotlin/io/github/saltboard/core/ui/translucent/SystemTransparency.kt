@@ -16,7 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import io.github.saltboard.core.ui.theme.rememberAccessibilityFlag
-import io.github.saltboard.core.ui.theme.rememberHighContrastText
+import io.github.saltboard.core.ui.theme.rememberMoreContrast
 
 /**
  * Translucent rendering from the live system state ([translucentQuality]). It listens to every
@@ -27,7 +27,7 @@ import io.github.saltboard.core.ui.theme.rememberHighContrastText
 fun rememberTranslucentQuality(): TranslucentQuality = translucentQuality(
     powerSave = rememberPowerSaveMode(),
     reduceTransparency = rememberAccessibilityFlag(REDUCE_TRANSPARENCY_KEY),
-    highContrastText = rememberHighContrastText(),
+    moreContrast = rememberMoreContrast(),
 )
 
 /** Whether Battery Saver is on, followed while it changes. */

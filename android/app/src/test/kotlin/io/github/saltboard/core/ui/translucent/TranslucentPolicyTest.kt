@@ -16,7 +16,7 @@ class TranslucentPolicyTest {
             translucentQuality(
                 powerSave = false,
                 reduceTransparency = false,
-                highContrastText = false,
+                moreContrast = false,
             ),
         )
         assertEquals(
@@ -24,7 +24,7 @@ class TranslucentPolicyTest {
             translucentQuality(
                 powerSave = true,
                 reduceTransparency = false,
-                highContrastText = false,
+                moreContrast = false,
             ),
         )
         assertEquals(
@@ -32,7 +32,7 @@ class TranslucentPolicyTest {
             translucentQuality(
                 powerSave = false,
                 reduceTransparency = true,
-                highContrastText = false,
+                moreContrast = false,
             ),
         )
         assertEquals(
@@ -40,7 +40,7 @@ class TranslucentPolicyTest {
             translucentQuality(
                 powerSave = false,
                 reduceTransparency = false,
-                highContrastText = true,
+                moreContrast = true,
             ),
         )
     }

@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -33,6 +34,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
 import io.github.saltboard.core.ui.theme.SaltboardLook
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.core.ui.theme.contrastRatio
 import io.github.saltboard.core.ui.translucent.LocalTranslucentBackdrop
 import io.github.saltboard.core.ui.translucent.LocalTranslucentQuality
 import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
@@ -40,6 +42,7 @@ import io.github.saltboard.core.ui.translucent.TranslucentBackdrop
 import io.github.saltboard.core.ui.translucent.TranslucentMaterial
 import io.github.saltboard.core.ui.translucent.TranslucentQuality
 import io.github.saltboard.core.ui.translucent.TranslucentTopBarContainer
+import io.github.saltboard.core.ui.translucent.rememberTranslucentQuality
 import io.github.saltboard.testing.wholeBounds
 import kotlin.math.ceil
 import kotlin.math.roundToInt
@@ -95,7 +98,7 @@ class FloatingTabBarContrastRenderTest {
     fun moreContrastMakesTheBarOpaqueWithTheStrongEdge() {
         val manager = compose.activity.getSystemService(UiModeManager::class.java)
         shadowOf(manager).setContrast(1f)
-        check(dark = false, TranslucentQuality.Blur, strongEdge = true)
+        check(dark = false, TranslucentQuality.Opaque, strongEdge = true)
     }
 
     @Test
@@ -104,6 +107,10 @@ class FloatingTabBarContrastRenderTest {
         check(dark = true, TranslucentQuality.Opaque, strongEdge = true)
     }
 
+    /**
+     * Draws the bar with [quality]; with [strongEdge], [quality] is what the system's settings are
+     * expected to give.
+     */
     private fun check(
         dark: Boolean,
         quality: TranslucentQuality,
@@ -125,7 +132,8 @@ class FloatingTabBarContrastRenderTest {
                 }
                 CompositionLocalProvider(
                     LocalTranslucentBackdrop provides remember { TranslucentBackdrop() },
-                    LocalTranslucentQuality provides quality,
+                    LocalTranslucentQuality provides
+                        if (strongEdge) rememberTranslucentQuality() else quality,
                 ) {
                     Box(Modifier.fillMaxSize()) {
                         SaltboardScreenContent(PaddingValues()) { CardEdge() }
@@ -150,11 +158,11 @@ class FloatingTabBarContrastRenderTest {
         assertEquals("the pill is opaque", hex(primary), hex(pill))
         for (y in listOf(middle - 6 * dp, middle, middle + 6 * dp)) {
             val bar = image.at(first.left - 2 * dp, y)
-            val ratio = TranslucentMaterial.contrast(pill, bar)
+            val ratio = contrastRatio(pill, bar)
             assertTrue("pill ${hex(pill)} on ${hex(bar)}: $ratio", ratio >= 3.0)
-            if (quality == TranslucentQuality.Opaque || strongEdge) {
+            if (quality == TranslucentQuality.Opaque) {
                 assertEquals(hex(surface), hex(bar))
-                val edge = TranslucentMaterial.contrast(line, bar)
+                val edge = contrastRatio(line, bar)
                 assertTrue("edge ${hex(line)} on ${hex(bar)}: $edge", !strongEdge || edge >= 3.0)
             }
         }
@@ -164,29 +172,53 @@ class FloatingTabBarContrastRenderTest {
         assertEquals("$column", if (strongEdge) 3 else 2, column.count { it == hex(line) })
     }
 
-    /** A top bar without blur is plain `surface` from its first row on: no content and no sheen. */
     @Test
-    fun aTopBarWithoutBlurIsPlainSurface() {
+    fun bothBarsAreOneMaterialInLight() = checkOneMaterial(dark = false)
+
+    @Test
+    fun bothBarsAreOneMaterialInDark() = checkOneMaterial(dark = true)
+
+    /**
+     * Over the same colour the top bar, from its first row on, and the tab bar are drawn the same:
+     * see-through with blur, plain `surface` without.
+     */
+    private fun checkOneMaterial(dark: Boolean) {
         var surface = 0
+        var quality by mutableStateOf(TranslucentQuality.Blur)
         compose.setContent {
-            SaltboardTheme(false, dynamicColor = false, look = SaltboardLook.TranslucentBars) {
+            SaltboardTheme(dark, dynamicColor = false, look = SaltboardLook.TranslucentBars) {
                 surface = MaterialTheme.colorScheme.surface.toArgb()
                 CompositionLocalProvider(
                     LocalTranslucentBackdrop provides remember { TranslucentBackdrop() },
-                    LocalTranslucentQuality provides TranslucentQuality.Opaque,
+                    LocalTranslucentQuality provides quality,
                 ) {
                     Box(Modifier.fillMaxSize()) {
-                        SaltboardScreenContent(PaddingValues()) { CardEdge() }
+                        SaltboardScreenContent(PaddingValues()) {
+                            Box(Modifier.fillMaxSize().background(Color(0xFFB04060)))
+                        }
                         TranslucentTopBarContainer {
                             Box(Modifier.fillMaxWidth().height(FloatingTabBarDefaults.MinHeight))
                         }
+                        FloatingTabBar(
+                            current = TopLevelDestination.entries.first(),
+                            layout = rememberFloatingTabBarLayout(),
+                            onSelect = {},
+                            modifier = Modifier.align(Alignment.BottomCenter),
+                        )
                     }
                 }
             }
         }
-        compose.waitForIdle()
-        val image = compose.onRoot().captureToImage().asAndroidBitmap()
-        assertEquals(hex(surface), hex(image.at(image.width / 2f, 0f)))
+        for (step in TranslucentQuality.entries) {
+            quality = step
+            compose.waitForIdle()
+            val image = compose.onRoot().captureToImage().asAndroidBitmap()
+            val tab = compose.onAllNodes(TabLabelChecks.IS_TAB).fetchSemanticsNodes().first()
+                .wholeBounds
+            val tabBar = hex(image.at(tab.left - 2 * compose.density.density, tab.center.y))
+            assertEquals("$step", tabBar, hex(image.at(image.width / 2f, 0f)))
+            assertEquals("$step", step == TranslucentQuality.Opaque, tabBar == hex(surface))
+        }
     }
 
     /** `Modifier.border` rounds the edge's width up, so it is there on a coarse screen, too. */

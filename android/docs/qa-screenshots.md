@@ -66,7 +66,7 @@ glyph stands there. Nothing is loaded in either case.
 | `battery_saver` | `on`/`off`: Battery Saver, which the translucent bars look reads (opaque bars without blur) |
 | `reduce_transparency` | `on`/`off`: the "Reduce transparency" accessibility setting, also read by the translucent bars look |
 | `time` | the time of day, four digits from `0000` to `2359` (one), e.g. `0630`; without it 15:42 ([Time](#time)). It is not in the file name, so several times are [several sets](#several-sets-in-one-run) |
-| `contrast` | `standard`, `medium` or `high` (one): the system's contrast. From `medium` on the app gives cards a border and stronger quiet text and grid lines ([`design.md`](design.md) §2.1), and the floating tab bar is opaque. It is not in the file name, so both looks of a screen are [two sets](#several-sets-in-one-run) |
+| `contrast` | `standard`, `medium` or `high` (one): the system's contrast. From `medium` on the app gives cards a border and stronger quiet text and grid lines ([`design.md`](design.md) §2.1), and the translucent bars are opaque. It is not in the file name, so both looks of a screen are [two sets](#several-sets-in-one-run) |
 
 Every combination of language × font scale × window × theme × share choice × scroll position is one screenshot; a run
 makes at most 200 (Publish evidence takes at most 70).
