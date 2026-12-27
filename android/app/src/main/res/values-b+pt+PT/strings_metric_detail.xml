@@ -8,7 +8,6 @@
     <string name="metric_loading_value">a carregar</string>
     <string name="metric_title_spo2">Oxigénio no sangue (SpO2)</string>
     <string name="metric_gap_offline">Sem ligação</string>
-    <string name="metric_why_empty_hrv">A Garmin mede a VFC durante a noite nos relógios compatíveis.</string>
     <string name="metric_why_empty_spo2">As leituras do oxímetro de pulso aparecem quando está ativado nas definições do relógio e o relógio é compatível.</string>
     <string name="metric_why_empty_weight">As pesagens de uma balança Garmin Index ou registadas no Garmin Connect aparecem aqui.</string>
     <string name="metric_why_empty_vo2max">A Garmin estima o VO2 máximo depois de corridas ou caminhadas ao ar livre com frequência cardíaca, ou de percursos de bicicleta com medidor de potência.</string>
