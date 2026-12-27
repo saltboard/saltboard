@@ -67,18 +67,17 @@ internal fun BodyBatteryHistoryCard(
         state.date,
         state.range,
     )
-    val switch: (@Composable () -> Unit)? = if (views.isEmpty()) {
-        null
-    } else {
-        { ConnectedChoiceRow(views, shown, { bodyBatteryViewLabel(it) }, onView) }
-    }
     HistoryCard(
         state = shownState,
         points = points,
         hasValues = points.any { it.value != null },
         onRange = onRange,
         onShowDay = onShowDay,
-        switch = switch,
+        switch = {
+            if (views.isNotEmpty()) {
+                ConnectedChoiceRow(views, shown, { bodyBatteryViewLabel(it) }, onView)
+            }
+        },
         chart = if (charge) HistoryChart.Bars else HistoryChart.RangeBars,
         name = if (charge) stringResource(R.string.metric_bb_charge_series) else null,
     )

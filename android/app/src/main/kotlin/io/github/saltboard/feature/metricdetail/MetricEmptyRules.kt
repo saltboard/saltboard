@@ -23,6 +23,12 @@ enum class HeroGap {
 
     /** Garmin did not answer for the history, so nothing is known about the day: "not loaded". */
     NotLoaded,
+
+    /** Weight, today: "No weigh-ins in the last 5 years" (the search's look-back), never "none at all". */
+    NoWeighIns,
+
+    /** Weight: the search for an older weigh-in failed, with its own Retry: "Couldn't load weigh-ins". */
+    WeighInsNotLoaded,
 }
 
 /**

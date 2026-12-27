@@ -345,8 +345,7 @@ private fun LazyListScope.historyItems(
             )
         }
         if (metric == DetailMetric.FitnessAge) {
-            val latest = MetricDetailMath.latestOnOrBefore(state.history.primary, state.date)?.first
-            val factors = FitnessMath.factors(latest?.let { state.fitnessAges[it] }, showWeight)
+            val factors = FitnessMath.factors(state.shownFitnessAge(), showWeight)
             if (factors.isNotEmpty()) item(key = "factors") { FitnessFactorsCard(factors) }
         }
     } else if (metric == DetailMetric.Weight) {

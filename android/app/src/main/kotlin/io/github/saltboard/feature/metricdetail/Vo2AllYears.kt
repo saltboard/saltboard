@@ -22,22 +22,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.Vo2Blocks
-import io.github.saltboard.core.metric.Vo2Estimate
 import io.github.saltboard.core.metric.Vo2Sport
-import io.github.saltboard.core.metric.Vo2Trend
 import io.github.saltboard.core.metric.Vo2Year
-import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.chart.ChartLegend
 import io.github.saltboard.core.ui.chart.ChartLegendItem
 import io.github.saltboard.core.ui.chart.LegendMark
-import io.github.saltboard.core.ui.components.FitnessChange
 import io.github.saltboard.core.ui.components.SaltboardLoadingIndicator
 import io.github.saltboard.core.ui.components.Vo2YearList
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
-import io.github.saltboard.core.ui.components.vo2RecentChange
-import io.github.saltboard.core.ui.components.vo2YearsChange
 import io.github.saltboard.core.ui.components.vo2YearsText
 import io.github.saltboard.core.ui.haptics.choosing
 import io.github.saltboard.core.ui.messageRes
@@ -46,35 +40,10 @@ import io.github.saltboard.core.ui.theme.SaltboardTheme
 import java.time.LocalDate
 
 /*
- * VO2max over all years (docs/ux-fitness-metrics.md section 3): the hero's changes between medians,
- * and what the History card adds on the All range under its chart: the yearly medians, "Show
- * earlier" and the way to a sport that is over.
+ * VO2max over all years (docs/ux-fitness-metrics.md section 3): what the History card adds on
+ * the All range under its chart: the yearly medians, "Show earlier" and the way to a sport that is
+ * over.
  */
-
-/**
- * The VO2max hero's changes: the median of the last 90 days against the 90 before (left out while
- * the estimate is [stale] and until all these days were read) and, on All, the first year's median
- * against the latest year's.
- */
-@Composable
-internal fun vo2Changes(
-    state: MetricDetailUiState,
-    estimates: List<Vo2Estimate>,
-    stale: Boolean,
-): List<FitnessChange> {
-    val compared = DateRange.lastDays(state.date, Vo2Trend.COMPARED_DAYS)
-    val recent = if (stale || !Vo2History.isRead(state, compared)) {
-        null
-    } else {
-        Vo2Trend.recentChange(estimates, state.date)
-    }
-    val years = if (state.showsAllVo2Years) {
-        Vo2Trend.yearsChange(Vo2History.yearMedians(state))
-    } else {
-        null
-    }
-    return listOfNotNull(recent?.let { vo2RecentChange(it) }, years?.let { vo2YearsChange(it) })
-}
 
 /** What the History card shows under the chart of all years: the legend and [years]' medians. */
 @Composable

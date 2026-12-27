@@ -3,18 +3,8 @@
 
 package io.github.saltboard.feature.metricdetail
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.BodyBatteryLevel
 import io.github.saltboard.core.metric.DetailMetric
@@ -22,11 +12,9 @@ import io.github.saltboard.core.time.localTime
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalAppClock
 import io.github.saltboard.core.ui.bodyBatteryTime
-import io.github.saltboard.core.ui.components.ChangeLine
 import io.github.saltboard.core.ui.formatValue
 import io.github.saltboard.core.ui.spokenBodyBatteryRange
 import io.github.saltboard.core.ui.spokenParts
-import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.titleRes
 import java.time.LocalDate
 
@@ -77,39 +65,36 @@ internal fun MetricDetailUiState.batteryHero(): BatteryHero {
 }
 
 /**
- * The large number of the day and, under it, the day's highest and lowest value. Only a day that is
- * over is compared with the usual: that is a mean of daily highs, and says nothing about the level
- * of a moment. TalkBack reads it as one text.
+ * How the value of [hero] stands to the usual. Only a day that is over is compared: the usual is a
+ * mean of daily highs, and says nothing about the level of a moment.
  */
+internal fun MetricDetailUiState.batteryUsual(hero: BatteryHero): Usual? =
+    hero.value?.takeUnless { hero.isRunning }?.let { usual(it.toDouble()) }
+
+/** The large number of the day and, under it, the day's highest and lowest value. */
 @Composable
 internal fun BodyBatteryHero(state: MetricDetailUiState) {
     val hero = state.batteryHero()
     val value = hero.value?.toDouble()
-    val gap = heroGapLine(state, value, weight = null)
+    val gap = state.heroGap(value)?.let { heroGapText(it) }
     val time = if (value != null && hero.isRunning) {
         bodyBatteryTime(hero.atHours, isToday = true, LocalAppClock.current.localTime())
     } else {
         null
     }
-    val usual = if (value != null && !hero.isRunning) usualLine(state, value) else null
+    val usual = state.batteryUsual(hero)?.let { usualLine(DetailMetric.BodyBattery, it) }
     val number = value?.let { formatValue(DetailMetric.BodyBattery, it) }
-    val description = spokenParts(
+    val spoken = spokenParts(
         stringResource(DetailMetric.BodyBattery.titleRes()),
         number ?: gap ?: stringResource(R.string.metric_loading_value),
         time,
         if (hero.hasRange) spokenBodyBatteryRange(hero.high, hero.low) else null,
         usual?.spoken,
     )
-    Column(
-        Modifier.fillMaxWidth().clearAndSetSemantics {
-            liveRegion = LiveRegionMode.Polite
-            contentDescription = description
-        },
-        verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.numberToLabel),
-    ) {
+    DetailHero(spoken) {
         HeroValue(number, time)
         if (hero.hasRange) {
-            HeroLine(
+            HeroNote(
                 stringResource(
                     R.string.today_bb_high_low,
                     Format.integer(hero.high),
@@ -118,19 +103,8 @@ internal fun BodyBatteryHero(state: MetricDetailUiState) {
             )
         }
         when {
-            gap != null -> HeroLine(gap)
-            usual?.change != null -> ChangeLine(usual.change, usual.text)
-            usual != null -> HeroLine(usual.text)
+            gap != null -> HeroNote(gap)
+            usual != null -> HeroUsual(usual)
         }
     }
-}
-
-/** A quiet line under the number. */
-@Composable
-private fun HeroLine(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
 }

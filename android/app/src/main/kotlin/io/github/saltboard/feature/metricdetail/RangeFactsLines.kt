@@ -47,7 +47,7 @@ import io.github.saltboard.core.ui.theme.metricNumber
 @Composable
 internal fun RangeFactsLines(state: MetricDetailUiState, charge: Boolean) {
     // Unknown is not empty: nothing is compared with days that are loading or failed.
-    if (state.historyLoading || state.failedChunks > 0) return
+    if (!state.historyComplete) return
     val facts = remember(
         state.history,
         state.readBlocks,
@@ -88,7 +88,7 @@ internal fun RangeFactsLines(state: MetricDetailUiState, charge: Boolean) {
 /** How many weigh-ins the numbers above count; nothing while days are loading or failed. */
 @Composable
 internal fun WeighInCount(state: MetricDetailUiState, count: Int) {
-    if (state.historyLoading || state.failedChunks > 0) return
+    if (!state.historyComplete) return
     Fact(pluralStringResource(R.plurals.trends_weigh_ins, count, count))
 }
 

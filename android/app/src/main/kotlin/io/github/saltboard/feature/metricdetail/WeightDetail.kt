@@ -63,7 +63,6 @@ import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
-import io.github.saltboard.data.repository.WeighInSearch
 import java.time.LocalDate
 import kotlin.math.abs
 
@@ -129,23 +128,6 @@ private fun weighInChangeText(change: WeighInChange, today: LocalDate, spoken: B
     val amount = abs(change.change.delta)
     if (spoken) return spokenParts(spokenMass(amount), words)
     return "${Bidi.inSentence(signed(change.change.delta, massText(amount)))} · $words"
-}
-
-/**
- * The Weight hero's line without a weigh-in: "No weigh-ins in the last 5 years" (the search's
- * bounded look-back, never "no weigh-ins at all") or "Couldn't load weigh-ins"; null otherwise.
- */
-@Composable
-internal fun weightGapText(line: WeightHeroLine?): String? = when (line) {
-    WeightHeroLine.None -> pluralStringResource(
-        R.plurals.weight_none_years,
-        WeighInSearch.LOOK_BACK_YEARS,
-        WeighInSearch.LOOK_BACK_YEARS,
-    )
-
-    WeightHeroLine.Failed -> stringResource(R.string.weight_load_failed)
-
-    else -> null
 }
 
 /**
@@ -264,118 +246,95 @@ internal fun WeightHistoryCard(
     onRange: (DetailRange) -> Unit,
     onShowDay: (LocalDate) -> Unit,
 ) {
-    val metrics = MetricDetailMath.compositionMetrics(state.history)
-    val metric = if (chosen in metrics) chosen else CompositionMetric.Weight
-    val window = MetricDetailMath.window(state.date, state.range)
-    val all = MetricDetailMath.compositionValues(state.history, metric)
-    val values = all.filterKeys { it in window }.toSortedMap()
-    // The trend uses the weigh-ins before the window too, so its line starts at the window's first
-    // day.
-    val trend = remember(all) {
-        BodyCompositionMath.trend(all)
-    }.filterKeys { it in window }.toSortedMap()
+    val shown = remember(state.history, state.date, state.range, chosen) {
+        state.weightHistory(chosen)
+    }
+    val metric = shown.metric
+    val values = shown.values
     var selected by remember(values.size, state.range, metric) { mutableStateOf<Int?>(null) }
     val label = compositionLabel(metric)
-
-    SaltboardCard {
-        Column(
-            Modifier.padding(SaltboardSpacing.cardPadding),
-            verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
-        ) {
-            HistoryHeader(MetricDetailMath.rangeLabel(window, state.range))
-            RangeSelector(state.metric.ranges, state.range, onRange)
-            if (metrics.isNotEmpty()) {
+    val empty = HistoryEmpty(
+        emptyRangeText(label, state.range),
+        if (metric == CompositionMetric.Weight) {
+            longerRangeHint(state.range)
+        } else {
+            stringResource(R.string.composition_empty_hint)
+        },
+    )
+    HistoryFrame(
+        state = state,
+        dates = MetricDetailMath.rangeLabel(shown.window, state.range),
+        onRange = onRange,
+        empty = empty.takeIf { values.isEmpty() },
+        stats = rangeStatsTiles(
+            shown.stats,
+            shown = { compositionValueText(metric, it) },
+            spoken = { spokenCompositionValue(metric, it) },
+        ),
+        switch = {
+            if (shown.choices.isNotEmpty()) {
                 ConnectedChoiceRow(
-                    metrics,
+                    shown.choices,
                     metric,
                     label = { compositionLabel(it) },
                     onSelect = onChoose,
                 )
             }
-            if (values.isEmpty()) {
-                ChartPlaceholder(
-                    state = state,
-                    emptyText = when (state.range) {
-                        DetailRange.Y1, DetailRange.All ->
-                            stringResource(R.string.metric_empty_range_year)
-
-                        else -> stringResource(
-                            R.string.metric_empty_range_days,
-                            label,
-                            state.range.days,
-                        )
-                    },
-                    emptyHint = if (metric == CompositionMetric.Weight) {
-                        stringResource(R.string.metric_empty_range_hint).takeUnless {
-                            state.range.isLong
-                        }
-                    } else {
-                        stringResource(R.string.composition_empty_hint)
-                    },
-                )
-                if (!state.historyLoading) {
-                    val dash = stringResource(R.string.today_value_missing)
-                    StatsTiles(
-                        listOf(R.string.metric_min, R.string.metric_avg, R.string.metric_max)
-                            .map { StatsTile(stringResource(it), dash) },
-                    )
-                }
-                return@Column
-            }
-            val days = values.keys.toList()
-            val tooltips = days.map { d ->
-                "${Format.date(d, DateSkeleton.WEEKDAY_DAY_MONTH)} · " +
-                    Bidi.inSentence(compositionValueText(metric, values.getValue(d)))
-            }
-            val stats = MetricDetailMath.stats(values.values.toList())!!
-            val description = pluralStringResource(
-                R.plurals.metric_history_desc,
-                values.size,
-                label,
-                values.size,
-                spokenCompositionValue(metric, stats.avg),
-                spokenCompositionValue(metric, stats.min),
-                spokenCompositionValue(metric, stats.max),
-            )
-            SaltboardLineChart(
-                x = days.map { MetricDetailMath.dayIndex(window, it).toDouble() },
-                y = days.map { values.getValue(it) },
-                height = SaltboardSizes.chartOnDetail,
-                color = SaltboardTheme.colors.seriesSteps,
-                xRange = 0.0..(window.days().size - 1).coerceAtLeast(1).toDouble(),
-                xLabels = MetricDetailMath.dayAxisLabels(window, state.range),
-                // Dots only: single weigh-ins are noisy (§E.2); the trend is the joined line.
-                gapThreshold = 0.0,
-                showPoints = true,
-                secondaryX = trend.keys.map { MetricDetailMath.dayIndex(window, it).toDouble() },
-                secondaryY = trend.values.toList(),
-                secondaryGapThreshold = BodyCompositionMath.TREND_DAYS.toDouble(),
-                secondarySolid = true,
-                tooltip = { i -> tooltips.getOrElse(i) { "" } },
-                contentDescription = description,
-                onSelect = { i -> selected = i },
-            )
-            WeightLegend(hasTrend = trend.size >= 2)
-            selected?.let { i ->
-                val day = days.getOrNull(i) ?: return@let
-                SelectedPointRow(tooltips[i], day, state.date, onShowDay)
-            }
-            StatsTiles(
-                listOf(
-                    R.string.metric_min to stats.min,
-                    R.string.metric_avg to stats.avg,
-                    R.string.metric_max to stats.max,
-                ).map { (label, value) ->
-                    StatsTile(
-                        stringResource(label),
-                        compositionValueText(metric, value),
-                        spokenCompositionValue(metric, value),
-                    )
-                },
-            )
-            WeighInCount(state, values.size)
+        },
+        footer = { if (values.isNotEmpty()) WeighInCount(state, values.size) },
+    ) {
+        val days = values.keys.toList()
+        val tooltips = days.map { d ->
+            "${Format.date(d, DateSkeleton.WEEKDAY_DAY_MONTH)} · " +
+                Bidi.inSentence(compositionValueText(metric, values.getValue(d)))
+        }
+        WeightChart(state, shown, tooltips, onSelect = { selected = it })
+        WeightLegend(shown.hasTrend)
+        selected?.let { i ->
+            val day = days.getOrNull(i) ?: return@let
+            SelectedPointRow(tooltips[i], day, state.date, onShowDay)
         }
     }
+}
+
+/** The weigh-ins of [shown] as dots and their average as a line, on a day axis. */
+@Composable
+private fun WeightChart(
+    state: MetricDetailUiState,
+    shown: WeightHistory,
+    tooltips: List<String>,
+    onSelect: (Int?) -> Unit,
+) {
+    val window = shown.window
+    val description = shown.stats?.let { stats ->
+        pluralStringResource(
+            R.plurals.metric_history_desc,
+            shown.values.size,
+            compositionLabel(shown.metric),
+            shown.values.size,
+            spokenCompositionValue(shown.metric, stats.avg),
+            spokenCompositionValue(shown.metric, stats.min),
+            spokenCompositionValue(shown.metric, stats.max),
+        )
+    }
+    SaltboardLineChart(
+        x = shown.values.keys.map { MetricDetailMath.dayIndex(window, it).toDouble() },
+        y = shown.values.values.toList(),
+        height = SaltboardSizes.chartOnDetail,
+        color = SaltboardTheme.colors.seriesSteps,
+        xRange = 0.0..(window.days().size - 1).coerceAtLeast(1).toDouble(),
+        xLabels = MetricDetailMath.dayAxisLabels(window, state.range),
+        // Dots only: single weigh-ins are noisy (§E.2); the trend is the joined line.
+        gapThreshold = 0.0,
+        showPoints = true,
+        secondaryX = shown.trend.keys.map { MetricDetailMath.dayIndex(window, it).toDouble() },
+        secondaryY = shown.trend.values.toList(),
+        secondaryGapThreshold = BodyCompositionMath.TREND_DAYS.toDouble(),
+        secondarySolid = true,
+        tooltip = { i -> tooltips.getOrElse(i) { "" } },
+        contentDescription = description,
+        onSelect = onSelect,
+    )
 }
 
 /**
@@ -401,14 +360,12 @@ private fun WeightLegend(hasTrend: Boolean) {
         ),
     )
     if (!hasTrend) {
-        Text(
+        LegendText(
             stringResource(
                 R.string.composition_legend_no_trend,
                 Format.integer(BodyCompositionMath.TREND_DAYS),
                 Format.integer(BodyCompositionMath.TREND_MIN_WEIGH_INS),
             ),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
