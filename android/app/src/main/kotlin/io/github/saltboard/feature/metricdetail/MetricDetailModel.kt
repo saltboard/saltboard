@@ -234,14 +234,14 @@ object MetricDetailMath {
     fun stats(values: List<Double?>): RangeStats? {
         val valid = values.filterNotNull()
         if (valid.isEmpty()) return null
-        return RangeStats(valid.min(), valid.average(), valid.max(), valid.size)
+        return RangeStats(valid.min(), valid.average(), valid.max())
     }
 
     /** 28-day mean of the days before [date]; null below 14 valid days (health.md: baseline validity). */
     fun baseline(values: Map<LocalDate, Double>, date: LocalDate): Baseline? {
         val days = (1..TrendMath.BASELINE_DAYS).mapNotNull { values[date.minusDays(it.toLong())] }
         val mean = TrendMath.baseline(days) ?: return null
-        return Baseline(mean, days.size)
+        return Baseline(mean)
     }
 
     /**
