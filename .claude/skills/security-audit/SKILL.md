@@ -125,7 +125,7 @@ the quick check of Mode A apply only to pull requests.
 
 1. Every section of 2 over the whole tree at a named commit, plus the CI workflows (`.github/workflows/`).
 2. Needs CI artefacts for the merged manifest and the resolved runtime dependency list (the `reports` artifact of
-   the "CI" workflow, `android/build/deps/`, manifests in `manifests/`); if they are not available, mark those
+   the "CI" workflow, `modules.txt` and `tree.txt`, manifests in `manifests/`); if they are not available, mark those
    checks "needs CI".
 3. Follow the audit process in `audits/README.md`: open an audit issue (`type: chore`) for the run and give
    the results to the owner first. High/Critical findings go through a private GitHub security advisory
