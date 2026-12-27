@@ -238,7 +238,7 @@ jobs:
         env:
           PART: ${{ matrix.part }}
           PARTS: ${{ strategy.job-total }}
-          COVERAGE: ${{ github.ref == 'refs/heads/main' }}
+          COVERAGE: true
         run: |
           echo "TESTS_STARTED=$(date -u +%FT%TZ)" >> "$GITHUB_ENV"
           task=testDebugUnitTest
