@@ -77,7 +77,7 @@ prefetch planner): ≥ 80 % lines; composables are excluded.
 
 ### 2.3 The parts of the tests
 
-CI runs the unit tests in four parallel jobs, "Android tests (part 1)" to "(part 4)", each on its own machine with four
+CI runs the unit tests in three parallel jobs, "Android tests (part 1)" to "(part 3)", each on its own machine with four
 test processes. Each compiles the app itself, mostly from the cache: handing the compiled classes over would make the
 tests wait for one more job.
 

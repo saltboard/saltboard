@@ -261,7 +261,7 @@ syntax (`//` Kotlin and build scripts, `#` Python, shell, YAML, TOML and propert
 
 CI runs all of these on every pull request (`.github/workflows/ci.yml`; Conventional Commits in `commits.yml`). The
 Gradle checks run in parallel jobs: **Android lint** (style, detekt, Android Lint), **Android build** (debug APK, runtime
-dependency and merged manifest allowlist) and four parts of **Android tests** (unit tests; on `main` with coverage). The
+dependency and merged manifest allowlist) and three parts of **Android tests** (unit tests; on `main` with coverage). The
 required **Android** check passes only when all of them succeed and every test class ran in exactly one part; its job
 summary adds up the tests of all parts. Which class runs where follows from its name, so a new test needs nothing more
 than a name that ends in `Test`. The Gradle project is `android/`; there is no Gradle wrapper jar, use Gradle 9.6.1 (or Android
@@ -271,7 +271,7 @@ Studio) and JDK 21.
 |---|---|---|
 | **Before a push**: Kotlin style, licence headers and detekt in changed files, without Gradle | repo root: `tools/check-style.sh [<base> \| --all]` (tests: `tools/test-check-style.sh`) | apply the printed diff or fix the finding |
 | Kotlin style and licence headers (ktlint via Spotless) | `gradle spotlessCheck` | `gradle spotlessApply` |
-| Unit tests + coverage | `gradle testDebugUnitTest` (faster without coverage: `-Pcoverage=false`; one part of CI's four: `-PtestPart=2/4`; coverage report: `gradle koverHtmlReportDebug`) | |
+| Unit tests + coverage | `gradle testDebugUnitTest` (faster without coverage: `-Pcoverage=false`; one part of CI's three: `-PtestPart=2/3`; coverage report: `gradle koverHtmlReportDebug`) | |
 | Test summary script | repo root: `tools/test-summarize-tests.py` | |
 | Android Lint | `gradle lintRelease` (report: `app/build/reports/lint-results-release.html`) | fix the issue; existing issues are in `app/lint-baseline.xml` |
 | detekt (static analysis) | `gradle detekt` (config `config/detekt/detekt.yml`, baseline `config/detekt/baseline.xml`) | fix the finding; regenerate the baseline only for a reviewed reason: `gradle detektBaseline` |

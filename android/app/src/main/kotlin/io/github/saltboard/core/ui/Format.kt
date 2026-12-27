@@ -576,6 +576,3 @@ data class Measure(val number: String, val unit: MeasureUnit) {
     /** "6.4 km", "5:32 /km"; one bidi isolate in RTL languages, so the pair never splits. */
     val text: String get() = Bidi.isolate("$number ${unit.symbol}")
 }
-
-/** Temporary (#408): makes the compiler run. */
-fun temporary408(number: Int): Int = number + 1
