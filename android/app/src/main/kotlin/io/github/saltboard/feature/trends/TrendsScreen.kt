@@ -98,24 +98,15 @@ fun TrendsScreen(
     val tapCurrent = { tapPeriod(viewModel::showToday) }
     ReselectEffect(reselectSignal, viewModel, tapCurrent, scrollMemory, topBarScroll)
     var showPicker by rememberSaveable { mutableStateOf(false) }
-    // A user pull (a tap on the attribution line, a Retry) shows the pull-to-refresh indicator only;
-    // an automatic refresh (cache shown, network in flight) shows the wavy bar under the top bar.
-    val refreshing = state.content.isRefreshing
-    var userPull by remember { mutableStateOf(false) }
-    LaunchedEffect(refreshing, userPull) { if (!refreshing) userPull = false }
-    val userRefresh = {
-        userPull = true
-        viewModel.refresh()
-    }
     RefreshMessages(
         error = state.content.error,
         offline = state.offline,
         explained = state.content.data == null || PeriodHint.of(state)?.isError == true,
         snackbar = snackbar,
-        onRetry = userRefresh,
+        onRetry = viewModel::refresh,
     )
     val actions = TrendsPageActions(
-        onRefresh = userRefresh,
+        onRefresh = viewModel::refresh,
         onCurrent = tapCurrent,
         onLength = {
             viewModel.showLength(it)
@@ -153,8 +144,8 @@ fun TrendsScreen(
     ) { padding ->
         SaltboardScreenContent(padding) {
             SaltboardPullToRefreshBox(
-                isRefreshing = refreshing && userPull,
-                onRefresh = userRefresh,
+                isRefreshing = state.content.isRefreshing && state.isUserRefresh,
+                onRefresh = viewModel::refresh,
                 modifier = Modifier.fillMaxSize(),
                 topBarScroll = topBarScroll,
             ) {
@@ -168,7 +159,8 @@ fun TrendsScreen(
                     onOpenActivities,
                 )
                 SaltboardRefreshBar(
-                    visible = refreshing && !userPull && state.content.data != null,
+                    visible = state.content.isRefreshing && !state.isUserRefresh &&
+                        state.content.data != null,
                     modifier = Modifier.align(Alignment.TopCenter),
                 )
             }

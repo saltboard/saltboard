@@ -128,6 +128,7 @@ data class TodayParts(
 | `PartSlot(key, read, write)` | the place of a part. `merge` is the one rule: a new answer replaces the old one with its age, and a failure never replaces a value |
 | `PartRequest` | a slot with the request that fills it. The screen says in `load` what it asks for; `arrive` loads, `peek` reads the cache alone |
 | `PartArrival` | an answer on its way: `into(parts)` merges it, `intoGap(parts)` only where the part is still pending (a cache peek), `error` says why it failed |
+| `PartLoader` | the parts of all pages in memory: `load` asks Garmin, `peek` fills the gaps from the cache |
 
 - **Typed, not a map from keys to values**: the model builder reads `parts.hrv` with its type, a part of the wrong type
   does not compile, and nothing is cast. The price is one `read` and one `write` per part.
@@ -136,8 +137,47 @@ data class TodayParts(
 - **What a write keeps** belongs to the slot: the VO2max of Me keeps the older years it has (`MeRequests.vo2`).
 - **An age counts only where it says something about the page**: the period before and the baseline of Trends are closed, so
   their requests bring none (`RequestScope`).
-- Today and Trends use `PartRequest` (`DayRequest`, `TrendsRequest`). Me has one page and reads the newest day the cache
-  has, so its `MeRequest` is a `PartSlot` with its own `load` and `peek`.
+- Today and Trends use `PartRequest` (`DayRequest`, `TrendsRequest`) and `PartLoader`. Me has one page and reads the newest
+  day the cache has, so its `MeRequest` is a `PartSlot` with its own `load` and `peek`.
+
+**The loader** (`data/repository/PartLoader.kt`) belongs to the ViewModel, which gives it what an empty page is, what to ask
+for now and how a page is rebuilt:
+
+```kotlin
+    private val parts = PartLoader<DateRange, TrendsParts, TrendsInput>(
+        repository,
+        empty = { TrendsParts.of(TrendsPeriod.of(it), it) },
+        requests = { TrendsRequests.all },
+        rebuild = { rebuild(it) },
+    )
+```
+
+- `load(page, refresh)` launches every request on its own, merges each arrival at once and rebuilds the page. Arrivals during
+  a rebuild share the next one, and the last one is on screen when it returns. It gives back the failures by part, in the
+  order they arrived; the ViewModel picks those it reports. A lost login cancels the coroutine that called it.
+- `peek(page)` says whether the cache filled a gap; the ViewModel then rebuilds the page.
+- **No screen flags in it**: when to load, the debounce, `isRefreshing`, which error to report, the neighbours and the
+  models in memory (`PageCache`, which calls `forget` for a page it drops) are the ViewModel's. A screen that needs a flag
+  here keeps that part to itself.
+- **`rebuild` checks `parts[page] !== built`** after it has built off the main thread: a model of older parts is dropped,
+  because whoever brought the newer ones rebuilds.
+
+## A new overview screen with pages
+
+As Trends (`feature/trends`) does it:
+
+1. The parts of a page, a key per part and a `PartRequest` for each ("Parts"), and a builder that turns them into the model
+   of the page: pure, with a unit test.
+2. The ViewModel: a `PartLoader`, a `PageCache` of models, and one `load(refresh)` that cancels the load before it, peeks,
+   waits out a swipe, loads, sets the error and then reads the neighbours from the cache.
+3. The state says that the page refreshes (`isRefreshing`) and whether the user asked for it (`isUserRefresh`: a pull, a tap
+   on the attribution line, Retry). The user's refresh shows the pull-to-refresh indicator, the app's own the wavy bar.
+4. When it asks again and what it prefetches: `AutoRefreshEffect` calls `refreshIfStale`, which does nothing while a load runs
+   or the page is fresh. After a load the ViewModel reports the page to a `PrefetchFocusReporter`, as a `PrefetchFocus` whose
+   neighbours are in `PrefetchRules` and `PrefetchPlanner` ([architecture.md](architecture.md) §10). What prefetch has
+   finished (`completed`) it reads from the cache.
+5. The screen in the QA screenshots job ([qa-screenshots.md](qa-screenshots.md)).
+6. Its cards: "A new card on an overview screen". Its tests: arrivals and failures from outside (`TrendsArrivalsTest`).
 
 ## A new card on an overview screen
 
