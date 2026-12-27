@@ -51,11 +51,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
-import io.github.saltboard.core.ui.components.SaltboardShape
 import io.github.saltboard.core.ui.components.WholeWordsText
 import io.github.saltboard.core.ui.components.saltboardShape
 import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.theme.CardTone
+import io.github.saltboard.core.ui.theme.SaltboardShape
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers

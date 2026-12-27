@@ -77,8 +77,8 @@ import io.github.saltboard.core.ui.art.loginPalmHeight
 import io.github.saltboard.core.ui.art.rememberSurfEntrance
 import io.github.saltboard.core.ui.art.sheetOffsetDp
 import io.github.saltboard.core.ui.components.ChannelBadge
-import io.github.saltboard.core.ui.components.SaltboardShape
 import io.github.saltboard.core.ui.components.saltboardShape
+import io.github.saltboard.core.ui.theme.SaltboardShape
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.units.ClockFormat
 import io.github.saltboard.core.units.UnitSystem

@@ -140,6 +140,7 @@ Rules:
 - `core.*` never depends on `di`, `feature` or `navigation`. `core.ui` uses no `data` package except
   `data.model` and `data.error`; the pure packages `core.time`, `core.stats`, `core.metric` and `core.units`
   never use `core.ui`.
+- Inside `core.ui` the packages are layers: each uses only those before it ([patterns.md](patterns.md) "Shared UI").
 - `data.*` never depends on `core.ui`, `feature` or `navigation`; `di` never on `feature` or `navigation`.
 - Inside `data`, `data.network` and `data.request` never use `data.repository`, which is built on them, and
   `data.model` and `data.error` use no other `data` package except `data.json` ([patterns.md](patterns.md)
@@ -596,8 +597,8 @@ Planned structural changes are tracked as GitHub issues.
   `TrackGeometry` drops invalid and (0,0) points, `cameraBounds` picks the track or the selected run,
   `trackSelection` tells a selected run or lap with GPS points from one without any, and `lapMapLook`
   (`LapMapLook.kt`) says what a map with laps draws for it (the track plain or dimmed, the lap, the ends),
-  `PartLines` gives each part of joined sessions its line style and sets numbers at the same spot apart
-  (`TrackMapParts.kt` draws them),
+  `spreadNumbers` sets the numbers of joined sessions at the same spot apart (`TrackMapParts.kt` draws them; the
+  line style of each part is `PartLines` in `core/ui/theme`),
   `fitPadding` keeps the camera padding from eating a small map, `fallbackStyleJson` builds the fallback style.
   Every MapLibre use starts with `MapLibreSetup.ensure`, which routes MapLibre's HTTP through
   `HttpClients.map`: only `tiles.openfreemap.org` (style, sprites, glyphs, relief and vector tiles all come from

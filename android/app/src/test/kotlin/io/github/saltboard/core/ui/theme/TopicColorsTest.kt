@@ -9,7 +9,6 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import io.github.saltboard.core.metric.ActivityGroup
-import io.github.saltboard.core.ui.art.contrastRatio
 import io.github.saltboard.data.model.ColorStyle
 import kotlin.math.pow
 import kotlin.math.sqrt

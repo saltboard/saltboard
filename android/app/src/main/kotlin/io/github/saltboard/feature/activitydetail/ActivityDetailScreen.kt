@@ -28,7 +28,7 @@ import io.github.saltboard.core.ui.components.SaltboardStateView
 import io.github.saltboard.core.ui.components.SkeletonCards
 import io.github.saltboard.core.ui.components.stateIcon
 import io.github.saltboard.core.ui.fullScreenMessageRes
-import io.github.saltboard.core.ui.linkOut
+import io.github.saltboard.core.ui.haptics.linkOut
 import io.github.saltboard.core.ui.messageRes
 import io.github.saltboard.core.ui.openActivityInGarminConnect
 import io.github.saltboard.core.ui.session.SessionNotices

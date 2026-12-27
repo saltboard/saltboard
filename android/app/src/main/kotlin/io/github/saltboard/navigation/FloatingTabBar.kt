@@ -56,9 +56,9 @@ import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
-import io.github.saltboard.core.ui.art.rememberAnimatorDurationScale
 import io.github.saltboard.core.ui.haptics.SaltboardHaptic
 import io.github.saltboard.core.ui.haptics.perform
+import io.github.saltboard.core.ui.motion.rememberAnimatorDurationScale
 import io.github.saltboard.core.ui.translucent.LensSpan
 import io.github.saltboard.core.ui.translucent.SelectionLens
 import io.github.saltboard.core.ui.translucent.TranslucentBackground

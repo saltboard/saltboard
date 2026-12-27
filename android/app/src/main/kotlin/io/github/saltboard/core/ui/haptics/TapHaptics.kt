@@ -3,7 +3,9 @@
 
 package io.github.saltboard.core.ui.haptics
 
+import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 
 /*
@@ -24,6 +26,16 @@ fun opening(action: () -> Unit): () -> Unit {
         haptics.perform(SaltboardHaptic.Open)
         action()
     }
+}
+
+/**
+ * A tap that leaves the app: [open] starts the browser, Garmin Connect or the email app, with the
+ * click of a tap that leads elsewhere (android/docs/design.md §8).
+ */
+@Composable
+fun linkOut(open: (Context) -> Unit): () -> Unit {
+    val context = LocalContext.current
+    return opening { open(context) }
 }
 
 /** [action] for a tap on a choice, with its tick when the tap [changes] what is chosen. */

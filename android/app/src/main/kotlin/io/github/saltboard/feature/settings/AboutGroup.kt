@@ -16,8 +16,8 @@ import io.github.saltboard.BuildConfig
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalAppClock
+import io.github.saltboard.core.ui.haptics.linkOut
 import io.github.saltboard.core.ui.is24HourClock
-import io.github.saltboard.core.ui.linkOut
 import io.github.saltboard.core.ui.openEmail
 import io.github.saltboard.core.ui.openInBrowser
 import java.time.Instant

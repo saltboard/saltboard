@@ -7,7 +7,7 @@ import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.FitnessMath
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.theme.Topic
-import io.github.saltboard.core.ui.topic
+import io.github.saltboard.core.ui.theme.topic
 import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.repository.LatestWeighIn
 import io.github.saltboard.data.repository.Part

@@ -5,7 +5,6 @@ package io.github.saltboard.core.ui.theme
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import io.github.saltboard.core.ui.art.contrastRatio
 
 /**
  * The ink of a number on a disc of [color] (laps, runs, parts of joined sessions): black or white,

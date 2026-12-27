@@ -32,10 +32,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import io.github.saltboard.core.ui.art.rememberAnimatorDurationScale
+import io.github.saltboard.core.ui.haptics.PAGE_EPSILON
 import io.github.saltboard.core.ui.haptics.rememberScrollHaptics
-import io.github.saltboard.core.ui.motion.PAGE_EPSILON
 import io.github.saltboard.core.ui.motion.edgeSpring
+import io.github.saltboard.core.ui.motion.rememberAnimatorDurationScale
 import io.github.saltboard.core.ui.motion.rememberEdgeSpring
 import io.github.saltboard.core.ui.motion.softOvershoot
 import io.github.saltboard.core.ui.translucent.ClearOfBars

@@ -16,7 +16,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import io.github.saltboard.core.ui.map.PartLines
+import io.github.saltboard.core.ui.theme.PartLines
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import kotlin.math.abs
 

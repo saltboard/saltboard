@@ -40,7 +40,7 @@ import io.github.saltboard.core.ui.Section
 import io.github.saltboard.core.ui.components.WeightModel
 import io.github.saltboard.core.ui.components.WeightRow
 import io.github.saltboard.core.ui.theme.SaltboardTheme
-import io.github.saltboard.core.ui.topic
+import io.github.saltboard.core.ui.theme.topic
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.exposedTexts
 import io.github.saltboard.testing.talkBackText

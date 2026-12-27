@@ -3,10 +3,9 @@
 
 package io.github.saltboard.core.ui.art
 
+import io.github.saltboard.core.ui.theme.contrastRatio
 import kotlin.math.PI
-import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
@@ -226,23 +225,6 @@ fun blendArgb(base: Int, over: Int, alpha: Float): Int {
         ) + (ch(over, shift) - ch(base, shift)) * alpha
         ).roundToInt().coerceIn(0, 255)
     return (0xFF shl 24) or (mix(16) shl 16) or (mix(8) shl 8) or mix(0)
-}
-
-/** WCAG relative luminance of an ARGB colour (alpha ignored). */
-fun relativeLuminance(argb: Int): Double {
-    fun lin(c: Int): Double {
-        val s = c / 255.0
-        return if (s <= 0.04045) s / 12.92 else ((s + 0.055) / 1.055).pow(2.4)
-    }
-    return 0.2126 * lin((argb shr 16) and 0xFF) + 0.7152 * lin((argb shr 8) and 0xFF) +
-        0.0722 * lin(argb and 0xFF)
-}
-
-/** WCAG contrast ratio of two colours (1..21). */
-fun contrastRatio(a: Int, b: Int): Double {
-    val la = relativeLuminance(a)
-    val lb = relativeLuminance(b)
-    return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
 }
 
 /**

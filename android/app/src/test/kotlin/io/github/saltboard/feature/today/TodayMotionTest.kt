@@ -16,7 +16,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import io.github.saltboard.core.ui.art.rememberAnimatorDurationScale
+import io.github.saltboard.core.ui.motion.rememberAnimatorDurationScale
 import io.github.saltboard.core.ui.theme.SaltboardLightTopicColors
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.testing.LocaleRule

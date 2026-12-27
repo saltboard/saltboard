@@ -214,7 +214,7 @@ scrolling): [android/docs/qa-screenshots.md](android/docs/qa-screenshots.md).
   (git keeps the history); only a user-facing option may offer two variants. Unused code, strings, flags and
   migrations for data that can no longer exist are removed.
 - **Design**: Android follows Material 3 Expressive ([android/docs/design.md](android/docs/design.md));
-  experimental M3E APIs only through `core/ui/components/SaltboardExpressive.kt`.
+  experimental M3E APIs only through `core/ui/components/SaltboardExpressive.kt` and `core/ui/theme/TypeRoles.kt`.
 - **i18n**: all UI text in `res/values*/strings*.xml`; every new string gets a translation in every shipped
   language in the same PR (translated by AI, like every translation); numbers, dates and units
   through `core/ui/Format` ([docs/ux-i18n.md](docs/ux-i18n.md)). Right-to-left (Arabic) must work.

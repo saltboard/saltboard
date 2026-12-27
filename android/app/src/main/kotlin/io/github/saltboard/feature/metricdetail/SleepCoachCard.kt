@@ -47,12 +47,12 @@ import io.github.saltboard.core.metric.SleepTiming
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.components.SaltboardCard
-import io.github.saltboard.core.ui.components.SaltboardShape
 import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
 import io.github.saltboard.core.ui.components.saltboardShape
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.spokenDuration
 import io.github.saltboard.core.ui.spokenSentences
+import io.github.saltboard.core.ui.theme.SaltboardShape
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.metricNumber

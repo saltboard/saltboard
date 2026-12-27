@@ -40,8 +40,8 @@ import androidx.compose.ui.unit.sp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.ui.Format
-import io.github.saltboard.core.ui.map.PartLines
 import io.github.saltboard.core.ui.map.spreadNumbers
+import io.github.saltboard.core.ui.theme.PartLines
 import io.github.saltboard.core.ui.theme.SaltboardColors
 import io.github.saltboard.core.ui.theme.SaltboardDarkExtendedColors
 import io.github.saltboard.core.ui.theme.SaltboardLightExtendedColors

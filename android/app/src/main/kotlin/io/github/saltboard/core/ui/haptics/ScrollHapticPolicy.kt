@@ -3,7 +3,6 @@
 
 package io.github.saltboard.core.ui.haptics
 
-import io.github.saltboard.core.ui.motion.PAGE_EPSILON
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor

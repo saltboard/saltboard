@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.unit.dp
+import io.github.saltboard.core.ui.motion.rememberAnimatorDurationScale
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos

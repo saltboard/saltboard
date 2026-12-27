@@ -6,7 +6,6 @@ package io.github.saltboard.core.ui.theme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import io.github.saltboard.core.metric.ActivityGroup
-import io.github.saltboard.core.ui.art.contrastRatio
 import io.github.saltboard.data.model.ColorStyle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

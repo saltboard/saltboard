@@ -6,7 +6,6 @@ package io.github.saltboard.core.ui.theme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import io.github.saltboard.core.metric.ActivityGroup
-import io.github.saltboard.core.ui.components.SaltboardShape
 
 /*
  * The colours of [ColorStyle.Calm] (android/docs/design.md §2.1), all in this file. In the light

@@ -36,11 +36,11 @@ import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.LocalAppClock
-import io.github.saltboard.core.ui.art.rememberAnimatorDurationScale
 import io.github.saltboard.core.ui.components.LocalSaltboardSharedTransitionScope
 import io.github.saltboard.core.ui.components.LocalSaltboardSharedTransitionsEnabled
 import io.github.saltboard.core.ui.components.activityContainerKey
 import io.github.saltboard.core.ui.components.saltboardSharedContainer
+import io.github.saltboard.core.ui.motion.rememberAnimatorDurationScale
 import io.github.saltboard.di.LocalAppContainer
 import io.github.saltboard.feature.activities.ActivitiesScreen
 import io.github.saltboard.feature.activities.ActivityFilter

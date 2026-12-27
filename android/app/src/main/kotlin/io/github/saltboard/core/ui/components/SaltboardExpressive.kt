@@ -31,7 +31,6 @@ import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.MenuGroupShapes
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarScrollBehavior
-import androidx.compose.material3.Typography
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -58,7 +57,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.progressBarRangeInfo
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -76,6 +74,7 @@ import io.github.saltboard.core.ui.haptics.SaltboardHaptic
 import io.github.saltboard.core.ui.haptics.perform
 import io.github.saltboard.core.ui.theme.CardTone
 import io.github.saltboard.core.ui.theme.SaltboardCorners
+import io.github.saltboard.core.ui.theme.SaltboardShape
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.icon
 import io.github.saltboard.core.ui.translucent.LocalTranslucentChrome
@@ -83,9 +82,10 @@ import io.github.saltboard.core.ui.translucent.LocalTranslucentChrome
 /*
  * M3 Expressive wrappers (design.md §12).
  *
- * This is the ONLY file in the app that opts into ExperimentalMaterial3ExpressiveApi (the pull-to-refresh
+ * This file and `core/ui/theme/TypeRoles.kt` are the only ones that opt into
+ * ExperimentalMaterial3ExpressiveApi (`ArchitectureRulesTest`). Here: the pull-to-refresh
  * loading-indicator colors, MaterialShapes, RoundedPolygon.toShape, Morph.toPath; the M3E menu wrappers live
- * here too so a menu API change also touches one file). Screens call these wrappers instead, so an API
+ * here too so a menu API change also touches one file. Screens call these wrappers instead, so an API
  * change in material3 touches one file (design.md checklist 16).
  *
  * Loading is the app's own "board riding a wave" animation (SurfWave, design.md "Surf art") in the M3E loading
@@ -223,18 +223,6 @@ fun SaltboardRefreshBar(visible: Boolean, modifier: Modifier = Modifier) {
 }
 
 // ---------------------------------------------------------------- shapes
-
-/** Shapes from `MaterialShapes` that screens may use, without opting into the experimental API themselves. */
-enum class SaltboardShape {
-    Cookie4,
-    Cookie9,
-    Cookie12,
-    Sunny,
-    Circle,
-    Pill,
-    Arch,
-    Square,
-}
 
 /**
  * A lying pill in the unit square, its height 3/4 of its width: `MaterialShapes.Pill` stands at an
@@ -395,47 +383,3 @@ fun SaltboardOverflowMenu(
         }
     }
 }
-
-/**
- * [this] type scale with every one of its 30 roles changed: the 15 baseline roles and the 15
- * `*Emphasized` roles M3 Expressive components use (the full `copy` is an experimental M3E API,
- * so it is only called here). [heading] gets display, headline and title roles, [body] the body
- * roles and [label] the label roles. Used for per-language text settings (locale, line breaking:
- * `typographyFor` in `Type.kt`).
- */
-fun Typography.mapRoles(
-    heading: (TextStyle) -> TextStyle,
-    body: (TextStyle) -> TextStyle,
-    label: (TextStyle) -> TextStyle,
-): Typography = copy(
-    displayLarge = heading(displayLarge),
-    displayMedium = heading(displayMedium),
-    displaySmall = heading(displaySmall),
-    headlineLarge = heading(headlineLarge),
-    headlineMedium = heading(headlineMedium),
-    headlineSmall = heading(headlineSmall),
-    titleLarge = heading(titleLarge),
-    titleMedium = heading(titleMedium),
-    titleSmall = heading(titleSmall),
-    bodyLarge = body(bodyLarge),
-    bodyMedium = body(bodyMedium),
-    bodySmall = body(bodySmall),
-    labelLarge = label(labelLarge),
-    labelMedium = label(labelMedium),
-    labelSmall = label(labelSmall),
-    displayLargeEmphasized = heading(displayLargeEmphasized),
-    displayMediumEmphasized = heading(displayMediumEmphasized),
-    displaySmallEmphasized = heading(displaySmallEmphasized),
-    headlineLargeEmphasized = heading(headlineLargeEmphasized),
-    headlineMediumEmphasized = heading(headlineMediumEmphasized),
-    headlineSmallEmphasized = heading(headlineSmallEmphasized),
-    titleLargeEmphasized = heading(titleLargeEmphasized),
-    titleMediumEmphasized = heading(titleMediumEmphasized),
-    titleSmallEmphasized = heading(titleSmallEmphasized),
-    bodyLargeEmphasized = body(bodyLargeEmphasized),
-    bodyMediumEmphasized = body(bodyMediumEmphasized),
-    bodySmallEmphasized = body(bodySmallEmphasized),
-    labelLargeEmphasized = label(labelLargeEmphasized),
-    labelMediumEmphasized = label(labelMediumEmphasized),
-    labelSmallEmphasized = label(labelSmallEmphasized),
-)

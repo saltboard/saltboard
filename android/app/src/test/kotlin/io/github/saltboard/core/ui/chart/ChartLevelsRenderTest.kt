@@ -17,8 +17,8 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
-import io.github.saltboard.core.ui.art.contrastRatio
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.core.ui.theme.contrastRatio
 import kotlin.math.abs
 import org.junit.Assert.assertTrue
 import org.junit.Rule
