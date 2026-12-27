@@ -1,7 +1,7 @@
 # Patterns
 
-One way to do what several places need, with a short example. The rules behind them are in `android/AGENTS.md` and
-`architecture.md`. Paths are relative to `android/`.
+One way to do what several places need, with a short example. The rules behind them are in
+[AGENTS.md](../AGENTS.md) and [architecture.md](architecture.md). Paths are relative to `android/`.
 
 ## Tests
 
@@ -20,6 +20,7 @@ What more than one test class sets up is a JUnit rule or a builder in `app/src/t
 | a repository, a session, a clock | `FakeGarminRepository`, `FakeSession`, `FakeClock` |
 
 ```kotlin
+@OptIn(ExperimentalCoroutinesApi::class)
 class ActivitiesPagingTest {
     private val dispatcher = UnconfinedTestDispatcher()
 
@@ -28,6 +29,7 @@ class ActivitiesPagingTest {
 
     @get:Rule
     val folder = TemporaryFolder()
+}
 ```
 
 A language that must be set before the activity starts goes around the compose rule:
@@ -43,5 +45,6 @@ A language that must be set before the activity starts goes around the compose r
   while the main dispatcher and the folder still exist.
 - **`folder.root` exists only once the test runs**: a property that needs it is a getter or `by lazy`.
 - **Not**: `Dispatchers.setMain`, `AppLocale.unload` or a temporary folder by hand, a `try`/`finally` that restores the
-  locale, a base class for setup. `TestSetupRulesTest` checks this and lists the few exceptions.
+  locale, a base class where a rule or builder does. `TestSetupRulesTest` finds the calls made by hand and a locale
+  change without its rule, and lists the few exceptions.
 - A setup that only one class needs stays in that class.

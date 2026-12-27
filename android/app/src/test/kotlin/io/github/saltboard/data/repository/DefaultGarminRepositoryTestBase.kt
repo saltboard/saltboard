@@ -3,14 +3,10 @@
 
 package io.github.saltboard.data.repository
 
-import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.data.cache.MemoryResponseCache
 import io.github.saltboard.data.cache.ResponseCache
-import io.github.saltboard.data.network.GarminApiExecutor
-import io.github.saltboard.data.network.HttpClients
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.answer
-import io.github.saltboard.testing.fakeTokens
 import io.github.saltboard.testing.garminRepository
 import java.time.Instant
 import java.time.LocalDate
@@ -19,9 +15,7 @@ import java.time.ZoneOffset
 import java.util.Collections
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import okhttp3.Protocol
 import okhttp3.Request
-import okhttp3.Response
 import okhttp3.ResponseBody
 import okhttp3.ResponseBody.Companion.toResponseBody
 

@@ -17,7 +17,6 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
-import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.units.ClockFormat
 import io.github.saltboard.core.units.UnitSystem

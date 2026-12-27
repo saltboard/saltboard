@@ -13,7 +13,6 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.Vo2Sport
-import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.feature.metricdetail.SportToggle
 import io.github.saltboard.testing.HAS_LAYOUT

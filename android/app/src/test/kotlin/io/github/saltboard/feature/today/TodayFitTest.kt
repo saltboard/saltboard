@@ -20,7 +20,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
-import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.testing.HAS_LAYOUT
@@ -29,7 +28,6 @@ import io.github.saltboard.testing.WindowSize
 import io.github.saltboard.testing.assertNoProblems
 import io.github.saltboard.testing.holds
 import io.github.saltboard.testing.isInside
-import io.github.saltboard.testing.shippedLanguages
 import io.github.saltboard.testing.showInWindows
 import io.github.saltboard.testing.textLayout
 import io.github.saltboard.testing.textProblems

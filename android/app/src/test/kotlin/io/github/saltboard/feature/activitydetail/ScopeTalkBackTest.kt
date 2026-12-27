@@ -20,7 +20,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import io.github.saltboard.R
-import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.units.UnitSystem
@@ -29,14 +28,11 @@ import io.github.saltboard.data.model.ActivityRun
 import io.github.saltboard.data.model.ActivityRuns
 import io.github.saltboard.data.model.ActivitySummary
 import io.github.saltboard.data.model.ActivityType
-import io.github.saltboard.testing.FakeAppLanguage
 import io.github.saltboard.testing.LocaleRule
 import io.github.saltboard.testing.assertReadsOnly
 import io.github.saltboard.testing.talkBackText
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

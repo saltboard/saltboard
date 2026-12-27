@@ -55,8 +55,11 @@ class TestSetupRulesTest {
             ),
         )
 
-        val CHANGES_LOCALE =
-            Regex("""\bLocale\.setDefault\(|AppLocale\.load\(|\bSyntheticApp\(""")
+        /** Everything [LocaleRule][io.github.saltboard.testing.LocaleRule] puts back. */
+        val CHANGES_LOCALE = Regex(
+            """\bLocale\.setDefault\(|AppLocale\.(load\(|shipped = )|""" +
+                """(Format|Unit)Symbols\.(load|use)\(|\bSyntheticApp\(""",
+        )
         val LOCALE_RULE = Regex("""\b(LocaleRule|ShippedLanguageRule|ArabicPhoneRule)\(""")
 
         /** The synthetic app itself, and the render job, whose phone's settings are its own rule. */

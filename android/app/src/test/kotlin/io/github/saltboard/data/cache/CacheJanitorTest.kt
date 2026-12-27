@@ -6,7 +6,6 @@ package io.github.saltboard.data.cache
 import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.testing.FakeClock
 import java.io.File
-import java.nio.file.Files
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

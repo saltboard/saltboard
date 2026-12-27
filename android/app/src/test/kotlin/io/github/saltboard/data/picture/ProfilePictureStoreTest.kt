@@ -14,7 +14,6 @@ import io.github.saltboard.testing.InMemoryCredentialStore
 import io.github.saltboard.testing.fakeTokens
 import java.io.ByteArrayOutputStream
 import java.io.File
-import java.nio.file.Files
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate

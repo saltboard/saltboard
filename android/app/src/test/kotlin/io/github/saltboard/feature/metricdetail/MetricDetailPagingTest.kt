@@ -4,9 +4,6 @@
 package io.github.saltboard.feature.metricdetail
 
 import io.github.saltboard.core.metric.DetailMetric
-import io.github.saltboard.data.prefetch.PrefetchConditions
-import io.github.saltboard.data.prefetch.PrefetchGate
-import io.github.saltboard.data.prefetch.PrefetchState
 import io.github.saltboard.data.prefetch.Prefetcher
 import io.github.saltboard.data.prefetch.RepositoryPrefetchTarget
 import io.github.saltboard.data.repository.DayCall
@@ -18,11 +15,9 @@ import io.github.saltboard.testing.FakePrefetchGate
 import io.github.saltboard.testing.MainDispatcherRule
 import io.github.saltboard.testing.testPrefetcher
 import java.time.LocalDate
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
@@ -32,15 +27,11 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

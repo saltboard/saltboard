@@ -14,7 +14,6 @@ import io.github.saltboard.testing.FakeLogClipboard
 import io.github.saltboard.testing.InMemoryCredentialStore
 import io.github.saltboard.testing.fakeTokens
 import java.io.File
-import java.nio.file.Files
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart

@@ -9,7 +9,6 @@ import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.prefs.AppPreferences
 import io.github.saltboard.testing.LocaleRule
 import java.io.File
-import java.nio.file.Files
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

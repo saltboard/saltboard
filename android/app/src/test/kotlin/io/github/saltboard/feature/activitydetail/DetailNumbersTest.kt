@@ -16,11 +16,9 @@ import io.github.saltboard.data.model.ActivityType
 import io.github.saltboard.feature.share.buildShareContent
 import io.github.saltboard.testing.LocaleRule
 import java.util.Locale
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 

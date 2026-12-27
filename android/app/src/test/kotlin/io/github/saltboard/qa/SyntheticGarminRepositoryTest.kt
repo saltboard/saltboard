@@ -13,7 +13,6 @@ import io.github.saltboard.data.repository.JoinedSession
 import io.github.saltboard.data.repository.loadSession
 import io.github.saltboard.feature.joined.joinedUi
 import java.io.File
-import java.nio.file.Files
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId

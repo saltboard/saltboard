@@ -11,12 +11,9 @@ import io.github.saltboard.core.metric.CoachNight
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.SleepCoach
-import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.theme.SaltboardTheme
-import io.github.saltboard.testing.FakeAppLanguage
 import io.github.saltboard.testing.LocaleRule
 import java.time.LocalDate
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

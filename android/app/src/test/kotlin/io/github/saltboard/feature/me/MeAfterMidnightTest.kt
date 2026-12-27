@@ -14,7 +14,6 @@ import io.github.saltboard.data.repository.DefaultGarminRepositoryTestBase
 import io.github.saltboard.testing.FakeClock
 import java.io.File
 import java.io.IOException
-import java.nio.file.Files
 import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import okhttp3.Request

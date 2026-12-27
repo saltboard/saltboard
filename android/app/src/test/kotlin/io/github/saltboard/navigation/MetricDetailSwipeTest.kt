@@ -19,7 +19,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
-import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.HISTORY_YEARS
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.qa.SyntheticApp

@@ -11,7 +11,6 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import io.github.saltboard.data.model.ColorStyle
 import io.github.saltboard.data.model.TodayCard
 import io.github.saltboard.data.prefs.AppPreferences
-import java.nio.file.Files
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -19,7 +18,6 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule

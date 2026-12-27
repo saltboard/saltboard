@@ -11,10 +11,8 @@ import io.github.saltboard.core.ui.signedPercent
 import io.github.saltboard.testing.LocaleRule
 import java.time.LocalDate
 import java.util.Locale
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 

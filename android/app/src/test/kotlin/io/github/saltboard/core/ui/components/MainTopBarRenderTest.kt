@@ -23,7 +23,6 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.text.TextLayoutResult
 import io.github.saltboard.R
-import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.BarTitle
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.Format

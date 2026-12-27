@@ -7,7 +7,6 @@ import io.github.saltboard.testing.LocaleRule
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.util.Locale
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule

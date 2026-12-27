@@ -21,26 +21,18 @@ import androidx.compose.ui.text.TextLayoutResult
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
-import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.data.fit.FitRuns
-import io.github.saltboard.navigation.ShortNavBarLabelsRenderTest
-import io.github.saltboard.qa.QaRequest
-import io.github.saltboard.testing.FakeAppLanguage
-import io.github.saltboard.testing.LocaleRule
 import io.github.saltboard.testing.ShippedLanguageRule
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
-import org.junit.runners.model.Statement
 import org.robolectric.ParameterizedRobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 

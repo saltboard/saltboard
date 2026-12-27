@@ -15,7 +15,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.Vo2Sport
-import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.LocalAppClock
 import io.github.saltboard.core.ui.Section
 import io.github.saltboard.core.ui.UiState
@@ -23,15 +22,12 @@ import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.TodayArrangement
 import io.github.saltboard.data.model.TodayCard
-import io.github.saltboard.testing.FakeAppLanguage
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.LocaleRule
 import java.io.IOException
 import java.time.LocalDate
 import java.time.LocalTime
-import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

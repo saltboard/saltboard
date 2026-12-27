@@ -6,7 +6,6 @@ package io.github.saltboard.data.prefs
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import io.github.saltboard.data.auth.SessionFence
 import java.io.File
-import java.nio.file.Files
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

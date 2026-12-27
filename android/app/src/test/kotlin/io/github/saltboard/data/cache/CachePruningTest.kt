@@ -5,7 +5,6 @@ package io.github.saltboard.data.cache
 
 import io.github.saltboard.data.cache.CachePruning.FileEntry
 import java.io.File
-import java.nio.file.Files
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
