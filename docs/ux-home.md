@@ -43,12 +43,12 @@ Verified against live Personal API responses; the synthetic fixtures in `fixture
 | **Sleep stage timeline** | **no** | `sleepLevels` is absent from the Personal API (the fixture has no `sleepLevels` key). Only the unofficial sync has it, and the app does not use that. → keep the stage bar. Never fake a timeline from totals. |
 | **Garmin sleep need (last night)** | yes | `sleepNeed.actual` (min), `.baseline`, `.feedback`, `.sleepHistoryAdjustment`, `.hrvAdjustment`, `.napAdjustment`, `.trainingFeedback` |
 | **Garmin sleep need (tonight)** | yes | `nextSleepNeed.actual` (same shape, `calendarDate` = tomorrow) |
-| **Suggested bedtime window** | yes, **verified** | `sleepNeed/nextSleepNeed.recommendedBedtimeStartMins/EndMins` (e.g. 50 / 70) and `sleepAlignment.optimalSleepWindowStart/End/MidpointMins` (e.g. −170 / 290 / 60): minutes after local midnight of the wake-up day (negative = the evening before). Matches Garmin Connect's Sleep Coach (`ux-sleep-coach.md` §1). |
+| **Suggested bedtime window** | yes | `sleepNeed/nextSleepNeed.recommendedBedtimeStartMins/EndMins` (e.g. 50 / 70) and `sleepAlignment.optimalSleepWindowStart/End/MidpointMins` (e.g. −170 / 290 / 60): minutes after local midnight of the wake-up day (negative = the evening before; `ux-sleep-coach.md` §1). |
 | Garmin's sleep coach text | no | `sleepScoreFeedback`/`Insight` are enum keys (e.g. `NEGATIVE_LATE_BED_TIME`), not the coach's prose. Not used on Home. |
 | Training readiness / status | no (404) | Left out (product.md "Honest"). |
 | A new VO2max estimate | yes | `maxmet/daily`: the day's `generic` / `cycling` `vo2MaxValue` |
 
-**Bedtime window (D6):** verified against Garmin Connect's Sleep Coach as "minutes after local midnight"
+**Bedtime window (D6):** read as "minutes after local midnight"
 (negative = before midnight); shipped (`ux-sleep-coach.md`). **Still open:** check at midday whether today's
 `bmrKilocalories` grows during the day or is already the full-day value. If it is the full-day value, the legend says
 "resting (full day)" instead of the hero saying "so far".
@@ -215,8 +215,8 @@ of their cards are hidden, and the others none. With every card hidden a day cos
   Under it "energy, of 100" and, along the bottom edge, the curve of the day with its highest and lowest value, a dot at
   the last sample and dots for the hours still to come; on a day that is over the dot stands clear of the card's round
   corner and the fill goes on to its edge. The values come from the heart-rate and stress data of the day
-  that is already loaded, never from a request of their own. Garmin sends few Body Battery samples a day and none while the
-  level stands still, so the level is dated by the end of the day's synced data (§5.9), not by the last sample.
+  that is already loaded, never from a request of their own. The API sends few Body Battery samples a day,
+  so the level is dated by the end of the day's synced data (§5.9), not by the last sample.
 - **Intensity** (neutral, green badge): "90 of 150", "active minutes this week" ("that week" on a past day; "on the day"
   when the earlier days of the week could not be loaded), a wavy bar and, when the goal is reached, "Goal met".
 - The names stay whole in every language: beside the badge while they fit, under it otherwise
@@ -278,7 +278,7 @@ The row always keeps its three tiles: a missing value shows `—` with its reaso
 
 - **Heart rate** (neutral): under the title, today, "82 bpm at 14:00", the latest sample with its time; the lowest and
   highest value, on the same line while they fit; an axis at round steps
-  (`curveTicks`) that holds all of them, as Garmin takes the extremes from finer data than the samples of the curve;
+  (`curveTicks`) that holds all of them, as the day's extremes in the API's answer can lie outside the samples of the curve;
   the line of the day with a dot at the last sample and the resting heart rate dashed. A gap in the samples is a gap in the line.
 - **Body Battery, change today**: "+60 charged" and "−45 drained", each over its bar (the longer one is full), then
   "High 88 at 06:00" and "Low 31 at 11:30".
@@ -297,15 +297,14 @@ Outlined rows on the page's colour (`QuietRow`): glyph, name, value, and in smal
 
 ### 5.9 Steps still syncing after a new activity
 
-Garmin lists a synced activity at once but recomputes the day's steps, distance and calories some minutes
-later, so Today briefly shows a new run with the steps from before it.
+The API can list an activity while the day's summary still ends before it, so Today briefly shows a new run with
+the steps from before it.
 
 - **Detection** (today only): the daily summary's `wellnessEndTimeGmt` is where its wellness data ends — for a
-  whole day midnight, for today the last watch sync Garmin has processed (`usersummary_daily_early_morning.json`:
-  00:28 shortly after midnight; Garmin's own app API also fills `lastSyncTimestampGMT`, which matches it to the
-  minute, but the Personal API returns it as `null` — used only when present). The newest activity of the
+  whole day midnight, for today an earlier time (`usersummary_daily_early_morning.json`: 00:28 shortly after
+  midnight). `lastSyncTimestampGMT` is `null` in the fixtures and used only when present. The newest activity of the
   day ends at `beginTimestamp` (else `startTimeGMT`) + elapsed time. It is **behind** when it ended more than
-  2 minutes after the summary's end (Garmin cuts the end to the minute; the uploading sync comes after the
+  2 minutes after the summary's end (the API gives the end in whole minutes; the uploading sync comes after the
   activity). No summary, `includesWellnessData: false` or no end time = **cannot tell**.
 - **Re-fetch**: when the newest activity is behind (or, when it cannot tell, is new since the last load of
   today), today's summary alone is fetched again 1, 3 and 10 minutes after it was noticed — 3 requests at most,

@@ -24,13 +24,13 @@ and the website.
 | Steps | Steps counted by your watch today. | steps, integer, thousands separator | Daily **average** (primary) + **total** | 28-day daily average; their goal (10,000) | ↑good (±10%) |
 | Distance | Distance covered on foot today, including activities. | km, 1 decimal | Total + daily average | 28-day average | ↑good (±10%) |
 | Active calories | Energy burned through movement, on top of your resting burn. | kcal, integer | Daily average + total | 28-day average | Neutral (estimate) |
-| Intensity minutes | Minutes of moderate activity plus double the vigorous minutes. | min, integer | Weekly **total** (Mon–Sun, same as Garmin); Month: mean per week | WHO target 150/wk (their Garmin goal) | ↑good (vs goal) |
+| Intensity minutes | Minutes of moderate activity plus double the vigorous minutes. | min, integer | Weekly **total** (Mon–Sun); Month: mean per week | WHO target 150/wk (their Garmin goal) | ↑good (vs goal) |
 | Resting HR | Your lowest typical heart rate at rest, measured over the day. | bpm, integer | **Mean** of daily values | 28-day mean | ↓good (±3 bpm) |
 | HRV (overnight) | Variation between heartbeats while you sleep. Higher than your usual generally means you are well recovered. | ms, integer | Show Garmin `weeklyAvg` + `status`; Month: mean of nightly values | Garmin `baseline` band (`balancedLow`–`balancedUpper`) | Use Garmin status: BALANCED = good, UNBALANCED/LOW = attention, POOR = attention |
 | Sleep duration | Total time asleep last night, excluding awake time. | h + min (7 h 24 min) | **Mean** per night + count of nights < 7 h | Adult recommendation ≥ 7 h; their Garmin sleep need | ↑good up to the need, neutral above 9 h (±20 min) |
 | Sleep score | Garmin's 0–100 rating of last night's sleep. | integer + Garmin qualifier (Excellent/Good/Fair/Poor) | Mean | 28-day mean | ↑good (±5) |
 | Sleep stages | Time in deep, light and REM sleep and time awake. | h + min and % | Mean per night | Garmin's per-stage optimal range (from `sleepScores`) | Use Garmin qualifier text only |
-| Stress (avg) | Garmin's 0–100 estimate of how hard your body is working, based on heart-rate variability. | integer; bands 0–25 rest, 26–50 low, 51–75 medium, 76–100 high | Mean | 28-day mean | ↓good (±5) |
+| Stress (avg) | Garmin's 0–100 estimate of how hard your body is working. | integer; the app's bands 0–25 rest, 26–50 low, 51–75 medium, 76–100 high | Mean | 28-day mean | ↓good (±5) |
 | Body Battery | Garmin's 0–100 estimate of your energy reserves, not a medical measurement. | integer; show high / low of the day | Mean of daily high; mean of overnight charge (the `SLEEP` events of the night ending on the day, naps excluded; a night without one is missing, not 0) | 28-day mean | ↑good (±10) |
 | SpO2 (avg) | Average blood-oxygen estimate from the wrist sensor. | %, integer | Mean | 28-day mean only | Neutral (wrist SpO2 is noisy; never color red) |
 | VO2max | Garmin's estimate of your aerobic fitness. | ml/kg/min, integer; medians 1 decimal | **Latest** value + change over the period; detail: median of 90 days against the 90 before, and yearly medians (§2.3) | His own trend, up to all years | ↑good (±1) |
@@ -120,7 +120,7 @@ estimate with another:
 | Least data | 3 estimates in each half or year, and every day of it read (a year from 1 January on): no median of a part |
 | Threshold | ±1 ml/kg/min on the shown medians; below it "about the same" |
 | A sport that is over | no estimate in the last 12 months: no Running / Cycling switch; the two are never merged |
-| The number itself | Garmin's own whole number of the latest estimate (`vo2MaxValue`, the one on the watch; the precise value rounded half up only where Garmin sends none), on Me, in the detail, in the list of all metrics and in Today's row alike. It can lie beside a typical value of the last 90 days that is almost 1 higher or lower: one is the latest estimate, the other a median with one decimal |
+| The number itself | Garmin's own whole number of the latest estimate (`vo2MaxValue`, the precise value rounded half up only where Garmin sends none), on Me, in the detail, in the list of all metrics and in Today's row alike. It can lie beside a typical value of the last 90 days that is almost 1 higher or lower: one is the latest estimate, the other a median with one decimal |
 | Axis of the charts | whole numbers around the middle of the values, at least 4 ml/kg/min from end to end (`Vo2Trend.AXIS_SPAN`), on Me and in the detail: changes within the threshold must look small |
 | Where | the detail and Me (`ux-me.md` §3), by the same rules; Me shows both changes in the text colour of its card |
 | Wording | "typical value", never "median", in the app |
@@ -145,8 +145,8 @@ estimates), rounded as they are shown before they are compared, so the differenc
   definition of "about the same" per metric. A change exactly at the threshold counts.
 - **Means, not medians**, for days and nights: the tile of Me, Trends and the usual of the detail are means, and the same
   days must give the same number everywhere. Over 28 days one unusual day weighs little against the thresholds. Estimates
-  are few and jump, so theirs are medians. The fitness age is built by Garmin from averages over weeks and moves slowly, so
-  a value every four weeks is enough, for a quarter of the requests of one a week.
+  are few and jump, so theirs are medians. The components of the fitness age are averages over weeks
+  (`numOfWeeksForIm`), so a value every four weeks is enough, for a quarter of the requests of one a week.
 - **Windows** never overlap. 28 days hold every weekday four times, so a weekend does not tip the comparison. A holiday, an
   illness or the season can be the whole reason of a change; the app knows none of them, so it names no cause, and only the
   numbers and the windows are shown.
@@ -168,6 +168,22 @@ estimates), rounded as they are shown before they are compared, so the differenc
   36 the last one is compared with those before it, unless it is more than three months old. Steps and floors are means per
   worn day, intensity minutes per week, the running distance is the sum of the recorded runs, to the tenth
   of a kilometre or mile that is shown. Never other people, never a percentile, never sleep, heart rate, HRV or weight.
+
+### 2.5 What Garmin documents about its metrics
+
+The only things the app and these docs say about how Garmin makes a number, with Garmin's own pages as the source
+(`AGENTS.md`, "No guesses about Garmin"). What is not here is not known: the text then says only that it is Garmin's
+estimate. What the API's answer itself shows (fields, units, a 404 for a day without data) needs no source.
+
+| Metric | What Garmin says | Source |
+|---|---|---|
+| VO2max | Separate estimates for running and cycling. It needs heart rate and an outdoor run with GPS, or a ride with a power meter, at moderate or high intensity for some 10 to 20 minutes | [Forerunner manual](https://www8.garmin.com/manuals/webhelp/GUID-A315BE5B-E191-4238-9712-D9C368997ADB/EN-GB/GUID-3E971364-A756-4057-B22D-C41250B2A82B.html) |
+| VO2max | Some watches update it with each outdoor walk or run of 15 minutes or longer | [vívoactive 3 Music manual](https://www8.garmin.com/manuals/webhelp/vivoactive3music/EN-GB/GUID-544723AB-D323-480F-8A07-911E89C043A4.html) |
+| VO2max | Some watches also estimate it for indoor rowing | [fēnix manual](https://www8.garmin.com/manuals/webhelp/GUID-708A8F4D-9A78-49CF-9528-DE109BBCC472/EN-US/GUID-3E971364-A756-4057-B22D-C41250B2A82B.html) |
+| Fitness age | Newer watches: activity intensity, resting heart rate, and body fat (Index scale) or else BMI, not VO2max. Some others: VO2max compared with people of the same sex | [Garmin technology page](https://garmin.ae/garmin-technologies/fitness-age), [manual](https://www8.garmin.com/manuals/webhelp/GUID-D3BE589F-1A6C-4B6F-9ABC-07DB9AA6C739/EN-US/GUID-6D620475-B643-4701-9953-A76A022C07A8.html) |
+| Sleep need | Starts from a baseline that depends on the age; daily and longer-term activity, recent sleep, naps and HRV change it; between 7 and 9 hours | [Garmin blog](https://www.garmin.com/en-ZA/blog/fitness/five-factors-garmin-sleep-coach-uses-to-find-your-sleep-needs/), [Garmin technology page](https://garmin.com.my/minisite/garmin-technology/health-science/sleep-coach) |
+| Intensity minutes | Moderate + 2 × vigorous | the note in §2 |
+| Body composition | What the Index scale measures, and the last reading of the day | `ux-metric-detail.md` "Weight", Sources |
 
 ## 3. Evidence-based reference points (the only ones to use)
 

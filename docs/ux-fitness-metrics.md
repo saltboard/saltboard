@@ -10,7 +10,7 @@ the two values stand), `ux-metric-detail.md` (the screen these details reuse) an
 | Endpoint | `GET /metrics-service/metrics/maxmet/daily/{start}/{end}` (range, **≤ 28 days per call**) | `GET /fitnessage-service/fitnessage/v2/{date}` (**one day per call**; no range endpoint) |
 | Fields | `[].generic.{calendarDate, vo2MaxPreciseValue, vo2MaxValue, sport, subSport}`, `[].cycling` (same shape or null) | `fitnessAge` (decimal), `chronologicalAge`, `achievableFitnessAge`, `previousFitnessAge`, `lastUpdated`, `components.{rhr, vigorousMinutesAvg, vigorousDaysAvg, bodyFat \| bmi}` with `value`, `targetValue`, `potentialAge`, `priority`, `stale`, `lastMeasurementDate` |
 | Not available | `maxMetCategory` (Garmin's "Good/Excellent"), heat/altitude acclimation, the per-activity `vO2MaxValue` | Garmin's coaching prose |
-| How often it changes | Only on days Garmin produces an estimate: after outdoor runs/walks with HR (or rides with power). Typically about 10 updates in 90 days for someone who runs, **never from wakesurf or swims** | When its inputs change (in the owner's data almost daily, by tenths) |
+| How often it changes | Only on days with an estimate: after outdoor runs/walks with HR, or rides with power (`health.md` §2.5) | The answer has one value a day |
 
 **Fetching**
 
@@ -34,10 +34,11 @@ the two values stand), `ux-metric-detail.md` (the screen these details reuse) an
 Me has the strong card of VO2max over the years and the tile of the fitness age (`ux-me.md` §3, §4) with their change under
 "Over the last months"; Today has a row on the day of a new VO2max estimate (`ux-home.md` §5.8).
 
-- The number is Garmin's own rounded `vo2MaxValue`, the same as on the watch.
+- The number is Garmin's own whole number, `vo2MaxValue`.
 - **Stale VO2max:** no estimate for more than 60 days before the shown date (`FitnessMath.STALE_DAYS`; 60 days is not stale,
   61 is). The number is muted and "No new estimate since 26 Sep" stands in place of the change. The ⓘ of the detail says why:
-  "Garmin updates VO2max after outdoor runs or walks with heart rate. Water sports do not update it." No nagging, no colour.
+  "Garmin updates VO2max after outdoor runs or walks with heart rate, or rides with a power meter. How long and how hard
+  they need to be depends on your watch: see its manual." (`health.md` §2.5) No nagging, no colour.
 - **Fitness age:** `fitnessAge` rounded to years, with the actual age (`chronologicalAge`) and the achievable one
   (`achievableFitnessAge`). No colour: the comparison with the actual age is a fact, not a grade. A value of an earlier day
   is muted and says `Updated 30 Nov` (`fitness_age_updated`), so it never reads as today's.
@@ -90,8 +91,7 @@ Same screen as every metric (`ux-metric-detail.md`), with these differences:
 - **Estimate age** (hero, last line): when the latest estimate on or before the shown date is more than 60 days
   old (`FitnessMath.STALE_DAYS`; 60 days is not stale, 61 is), `No new estimate since 26 Sep` replaces
   `Running estimate · last updated …`, with an ⓘ button ("Why VO2max is not updating", ≥ 48 dp, outside the
-  hero's TalkBack node) that opens a sheet: "Garmin updates VO2max after outdoor runs or walks with heart rate.
-  Water sports do not update it." No colour, no prompt.
+  hero's TalkBack node) that opens a sheet with the text of §2. No colour, no prompt.
 - **Ranges:** 30D, 90D (default), 1Y, All (3 years, and the earlier years read on request). 7D is hidden: there would
   usually be 0–2 points.
 - **All years** (All): one dot per estimate without a line between them, and the median of each calendar year as a solid
@@ -131,7 +131,7 @@ Same screen as every metric (`ux-metric-detail.md`), with these differences:
 - **Hero for a past selected date:** the latest estimate on or before that date, with `Estimate from <date>`.
 - **About** (a card above the History card, so the word is explained before the details): "Garmin's estimate of the most oxygen your body can use at full effort, per kilogram of body
   weight per minute. Your watch estimates it from heart rate and pace during outdoor runs and walks (or rides with a
-  power meter). Wakesurf and swim sessions do not update it. Higher generally means fitter; compare it with your own
+  power meter). Higher generally means fitter; compare it with your own
   trend." Sources: [Garmin](https://www.garmin.com/en-AU/blog/?p=2605),
   [Garmin manual](https://www8.garmin.com/manuals/webhelp/vivoactive4_4S/EN-US/GUID-5C6CB6AA-3603-4708-89FB-C819F065A5B0.html).
   Then the health.md §1 footer.
@@ -179,11 +179,10 @@ Same screen as every metric (`ux-metric-detail.md`), with these differences:
     weight" off the row is left out, and the card with it when no other row is left.
   - Unknown component keys are skipped.
   - No colour on any row; Garmin's targets are labelled as Garmin's.
-- **About (ⓘ sheet):** "Garmin's estimate of how your fitness compares with people of different ages. On current watches it
-  combines your VO2max with resting heart rate, vigorous activity and body fat or BMI. Garmin doesn't publish the
-  formula, so treat it as a trend, not a measurement." Sources: [Garmin](https://www.garmin.com/en-GB/blog/?p=11062),
-  [the5krunner](https://the5krunner.com/garmin-features/physiology/fitness-age/) (opaque, unvalidated: the reason for
-  "trend, not a measurement"). Then the health.md §1 footer.
+- **About (ⓘ sheet):** "Garmin's estimate of how your fitness compares with people of different ages. Newer watches use
+  how intense your activity is, your resting heart rate and body fat or BMI; some others use your VO2max. Treat it as a
+  trend, not a measurement." Sources: `health.md` §2.5 and [Garmin](https://www.garmin.com/en-GB/blog/?p=11062).
+  Then the health.md §1 footer.
 
 ## 5. Units, formatting, wording
 

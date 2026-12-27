@@ -455,7 +455,7 @@ Every value the UI shows from the Personal API, and how it is shown:
 |---|---|---|
 | `activityType.typeKey` (`wakesurfing`, `lap_swimming`, `wakeboarding_v2`) | code | `act_type_*` string (44 known types, version suffix ignored); an unknown code as English words (`ice_skating` → "Ice skating"); the activity list and Today rows use it when an activity has no name  |
 | Activity group (from `typeKey`) | code | `trends_group_*` |
-| `activityName` | free text | as is (Garmin names it in the Garmin Connect account's language; the user can rename it) |
+| `activityName` | free text | as is, in whatever language it comes |
 | `locationName` | free text | as is (share image, activity header) |
 | Device model (FIT product id → `GarminProducts`, build-time table; off = plain "Garmin") | proper name | as is ("fenix 8 Solar") inside the translated "Data from Garmin %1$s" |
 | `metadataDTO.manufacturer` | code | only decides "Data via Garmin Connect" (never shown) |
@@ -464,7 +464,7 @@ Every value the UI shows from the Personal API, and how it is shown:
 | Sleep need `feedback`, `sleepHistoryAdjustment`, `hrvAdjustment`, `napAdjustment`, `trainingFeedback` (INCREASED/DECREASED/…) | code | `metric_sleep_need_*` notes; unknown → no note |
 | `sleepAlignment.status` | code | `sleep_coach_timing_*`; unknown → hidden |
 | Body Battery event `eventType` (SLEEP/RECOVERY/ACTIVITY/NAP) | code | `metric_event_*`; unknown → "Event" |
-| Stress level | number | Saltboard's own band words (`trends_stress_*`) from Garmin's published ranges |
+| Stress level | number | Saltboard's own band words (`trends_stress_*`), by the ranges of `health.md` §2 |
 | HR zones `sport`/`trainingMethod` | code | not shown |
 | FIT workout `stepName` | free text (the user's workout) | as is; empty → `act_step_*` role word |
 | Not used on screen: `trainingEffectLabel`, `aerobicTrainingEffectMessage`, `sleepScoreFeedback`, `sleepScoreInsight`, `feedbackPhrase`, `bodyBatteryValueDescriptorKey`, `stressQualifier` | codes | If a screen ever shows one, it maps it to strings with an English fallback like the rows above; never the raw key |

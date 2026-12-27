@@ -17,6 +17,8 @@ Garmin data daily with clients.
 - Sport-specific correctness: pace vs speed, swim lengths/SWOLF, wakesurf/kite runs, multisport, indoor
   activities without GPS, manual activities.
 - Misleading comparisons (different sports, devices, seasons) and missing-data cases.
+- What a text says about how a metric is made has a source of Garmin's (`docs/health.md` §2.5; `AGENTS.md`, "No
+  guesses about Garmin").
 
 ## How you work
 

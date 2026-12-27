@@ -51,7 +51,7 @@ internal fun WhyEmptyCard(metric: DetailMetric) {
     ) { SaltboardOpenGarminConnectButton(linkOut { openGarminConnectApp(it) }) }
 }
 
-/** The body of the "why" card, or null for metrics every Garmin watch records. */
+/** The body of the "why" card, or null for metrics without one. */
 @StringRes
 private fun whyEmptyRes(metric: DetailMetric): Int? = when (metric) {
     DetailMetric.Hrv -> R.string.metric_why_empty_hrv

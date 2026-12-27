@@ -176,7 +176,7 @@ class SyntheticAccountTest {
         val rise = runs.takeLast(10).map { it.vo2MaxPreciseValue!! }.average() -
             runs.take(10).map { it.vo2MaxPreciseValue!! }.average()
         assertTrue("$rise", rise in 5.0..7.0)
-        // As often as Garmin updates it for a runner, at uneven distances.
+        // At uneven distances, as estimates follow the runs.
         val years = runs.groupingBy { it.calendarDate!!.take(4).toInt() }.eachCount()
         (1..4).forEach {
             val count = years.getValue(account.today.year - it)

@@ -266,7 +266,7 @@ private fun usualText(direction: Direction?): String? = when (direction) {
 
 /**
  * Garmin's 7-day average with its word, which belongs to that average; without one the average of
- * the nights. Without a status Garmin is still learning the person's usual.
+ * the nights. Without a status the tile says that the usual is still being learned.
  */
 @Composable
 private fun hrvReading(hrv: HrvStats): RecoveryReading? {

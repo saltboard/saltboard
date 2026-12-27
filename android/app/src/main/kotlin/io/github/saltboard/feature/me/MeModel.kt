@@ -151,7 +151,10 @@ object MeModelBuilder {
     /** Full days of the steps in the first weeks. */
     const val STEP_DAYS = 14
 
-    /** Garmin gives an HRV status after about three weeks of nights. */
+    /**
+     * The nights the bar of the HRV status counts to. The API names no number: the row goes as soon
+     * as it sends a status, however many nights there are.
+     */
     const val HRV_STATUS_NIGHTS = 21
 
     /** So many nights without one HRV value: the watch does not measure it. */
@@ -351,7 +354,7 @@ object MeModelBuilder {
      * unless it is known, as the earliest day on the phone would pass for the first of all, and
      * Garmin is not asked for it: the activity index must have been read to its end, and where the
      * first day lies within the last weeks, days without data must have been seen before it. A
-     * first estimate proves nothing: an older watch may not have made any.
+     * first estimate proves nothing: there can be days without any before it.
      */
     internal fun since(parts: MeParts): LocalDate? {
         val index = parts.activities?.takeIf { it.complete }

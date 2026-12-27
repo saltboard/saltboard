@@ -76,7 +76,7 @@ class AllMetricsTest {
         assertEquals(MetricReading(50.0, yesterday), readings[DetailMetric.HeartRate])
         assertEquals(MetricReading(7.5, yesterday), readings[DetailMetric.Sleep])
         assertEquals(MetricReading(44.0, yesterday), readings[DetailMetric.Hrv])
-        // The sport Me shows, whole as on the watch.
+        // The sport Me shows, whole.
         assertEquals(MetricReading(48.0, yesterday), readings[DetailMetric.Vo2Max])
         assertEquals(MetricReading(35.0, yesterday), readings[DetailMetric.FitnessAge])
         assertEquals(MetricReading(78.3, today.minusDays(9)), readings[DetailMetric.Weight])

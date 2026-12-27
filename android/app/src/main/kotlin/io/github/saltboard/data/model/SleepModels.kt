@@ -50,7 +50,7 @@ data class SleepScore(val value: GInt? = null, val qualifierKey: String? = null)
 
 /**
  * Garmin's sleep need ("Sleep Coach") in minutes: [actual] is the need for the night, [baseline]
- * the user's usual need ([actual] − [baseline] is Garmin Connect's "−20m"). The adjustment fields
+ * the user's usual need ([actual] − [baseline] is the "−20m" of the card). The adjustment fields
  * are Garmin enum keys (e.g. `NO_CHANGE`, `DECREASING`, `INCREASING`); unknown keys are never
  * shown raw.
  */
@@ -65,8 +65,7 @@ data class SleepNeed(
     val trainingFeedback: String? = null,
     /**
      * Garmin's suggested bedtime window in minutes after local midnight of the wake-up day
-     * (negative = the evening before; may pass 1,440). Verified against Garmin Connect
-     * (docs/ux-sleep-coach.md §1).
+     * (negative = the evening before; may pass 1,440; docs/ux-sleep-coach.md §1).
      */
     val recommendedBedtimeStartMins: GInt? = null,
     val recommendedBedtimeEndMins: GInt? = null,

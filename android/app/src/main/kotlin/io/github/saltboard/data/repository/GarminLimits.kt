@@ -9,7 +9,7 @@ package io.github.saltboard.data.repository
  * than [DefaultGarminRepository.BUCKET_DAYS].
  */
 object GarminLimits {
-    /** Garmin's documented limit. */
+    /** The most days `v2/dailysummaries` takes in one request. */
     const val DAILY_SUMMARIES_DAYS = 365
 
     /** The longest range a real call has confirmed. */

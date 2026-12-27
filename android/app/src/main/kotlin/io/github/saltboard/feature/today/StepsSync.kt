@@ -10,9 +10,8 @@ import java.time.Instant
 
 /**
  * Whether today's daily summary already counts the newest listed activity (docs/ux-home.md
- * section 5.9). Garmin lists a synced activity at once but recomputes the day's steps, distance
- * and calories a few minutes later, so for a while Today shows the activity with the steps from
- * before it.
+ * section 5.9). The API can list an activity while the day's summary still ends before it, so for a
+ * while Today shows the activity with the steps from before it.
  */
 enum class StepsSync {
     /** The summary reaches past the end of the newest activity (or there is no activity). */
@@ -28,16 +27,16 @@ enum class StepsSync {
 /**
  * The pure rules of "Steps still syncing" (docs/ux-home.md section 5.9).
  *
- * Detection: for today, the summary's `wellnessEndTimeGmt` is where its wellness data ends, the
- * last watch sync Garmin has processed (00:45 shortly after midnight in
+ * Detection: for today, the summary's `wellnessEndTimeGmt` is where its wellness data ends
+ * (00:45 shortly after midnight in
  * `fixtures/personal-api/usersummary_daily_early_morning.json`; a whole day ends at midnight).
- * `lastSyncTimestampGMT` is used too when Garmin fills it. An activity that ended later than that
+ * `lastSyncTimestampGMT` is used too when the API fills it. An activity that ended later than that
  * (plus [TOLERANCE_SECONDS]) is not in the summary yet.
  */
 object StepsSyncCheck {
     /**
-     * Garmin cuts the summary's end to the minute (a sync at 20:25:23 gives 20:25:00), and an
-     * activity can end seconds before the sync that uploads it: two minutes of slack.
+     * The API gives the summary's end in whole minutes, and an activity can end seconds before the
+     * sync that uploads it: two minutes of slack.
      */
     const val TOLERANCE_SECONDS = 120L
 

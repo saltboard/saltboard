@@ -48,7 +48,7 @@ week and month, swipe and pickers: `ux-period-navigation.md`; empty, loading and
   back, and until then today is not missed. While today is open and below the goal the line says "1 of 2 **full** days at
   goal", else "2 of 3 days at goal". The filled days of the bars and of the calendar are the same days. Without a step
   goal there is no line, no legend for it and no such count.
-- **Each day has its own goal**, as on Today: Garmin's automatic goal changes from day to day. A day without one takes the
+- **Each day has its own goal**, as on Today: the goal in the API's answer can change from day to day. A day without one takes the
   latest earlier one, up to 28 days before the period; a day without either has no share and is not counted. This holds for
   the count, the line, the calendar and what TalkBack reads. The goals come with the daily summaries, so they cost no
   request. The steps detail (`ux-metric-detail.md`) draws one line, at the goal of the selected day.
@@ -83,7 +83,7 @@ week and month, swipe and pickers: `ux-period-navigation.md`; empty, loading and
 | Intensity | "123 of 150", "active minutes" or "Goal met" | average a week, "Goal of 150 met" or "Goal 150" | sum |
 | Activity time | recorded time, number of recorded activities | the same | sum |
 
-- "On foot" is the distance Garmin counts from the steps, the word of Today; it is not the distance of the activities.
+- "On foot" is the distance of the daily summary, the word of Today; it is not the distance of the activities.
 - A bar is a day in a week and a **calendar week** in a month. Each has its own slot, also when it is empty. The first and the
   last week of a month are short, so averages, not sums, are drawn where the tile shows an average.
 - The average week of a month is made of its completed days, from the first seven on. Before that the tile shows the

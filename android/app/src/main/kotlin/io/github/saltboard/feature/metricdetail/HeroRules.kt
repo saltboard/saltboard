@@ -146,7 +146,7 @@ private fun sleepRes(label: String?): Int? = when (label?.uppercase()) {
     else -> null
 }
 
-/** Garmin's stress bands (health.md): 0–25 rest, 26–50 low, 51–75 medium, 76–100 high. */
+/** The stress bands (health.md): 0–25 rest, 26–50 low, 51–75 medium, 76–100 high. */
 @StringRes
 private fun stressRes(value: Double): Int = when {
     value <= 25 -> R.string.trends_stress_rest
@@ -177,7 +177,7 @@ internal val MetricDetailUiState.fitnessGap: FitnessGap
 
 /** The numbers in the head of the two fitness estimates. */
 internal sealed interface FitnessHeroModel {
-    /** Garmin's whole number, the one the watch shows. */
+    /** Garmin's whole number. */
     val number: Int
 }
 

@@ -55,8 +55,8 @@ enum class CoachNight {
 }
 
 /**
- * Garmin's `sleepAlignment.status`. Only the two values verified against Garmin Connect are mapped;
- * others (e.g. `BEHIND` in older captures, whose meaning is unknown) are not shown.
+ * Garmin's `sleepAlignment.status`. Only the two values whose name says what they mean are mapped;
+ * others (e.g. `BEHIND`, whose meaning is unknown) are not shown.
  */
 enum class SleepAlignmentStatus { Aligned, NotAligned }
 
@@ -87,20 +87,20 @@ data class SleepCoach(
     val reasons: List<SleepNeedNote>,
     val timing: SleepTiming?,
 ) {
-    /** Need minus baseline in minutes (Garmin Connect's "−20m"); null without a baseline. */
+    /** Need minus baseline in minutes ("−20m"); null without a baseline. */
     val deltaMinutes: Int? get() = baselineMinutes?.let { needMinutes - it }
 }
 
 /**
- * Pure Sleep coach logic. Garmin's minute fields (`recommendedBedtime*Mins`,
- * `optimalSleepWindow*Mins`, `lastSleepMidpointMins`) are minutes after **local midnight** of the
+ * Pure Sleep coach logic. The minute fields of the API (`recommendedBedtime*Mins`,
+ * `optimalSleepWindow*Mins`, `lastSleepMidpointMins`) are read as minutes after **local midnight** of the
  * night's wake-up day: negative = the evening before (−170 = 21:10), and values past 1,440 wrap
- * to the next day. Verified against Garmin Connect's Sleep Coach (docs/ux-sleep-coach.md §1).
+ * to the next day (docs/ux-sleep-coach.md §1).
  */
 object SleepCoachMath {
     private const val MINUTES_PER_DAY = 24 * 60
 
-    /** Longest window accepted as a bedtime suggestion (Garmin's is about 20 minutes). */
+    /** Longest window accepted as a bedtime suggestion; a longer one is not a sane value. */
     private const val MAX_BEDTIME_WINDOW_MINUTES = 6 * 60
 
     /** Minutes after local midnight (any sign or size) -> wall-clock time. */

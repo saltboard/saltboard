@@ -87,8 +87,8 @@ earlier times (§8.1), the disclaimer. A card without data is left out; the rest
 - **"Since May 2022"** is the earliest activity, VO2max estimate or day of the last weeks that is on the phone. It shows
   only when the activity list was read to its end (Activities does that) and, for a start within the last 28 days, when
   the 7 days before it were read and have no data. Otherwise the line is left out: the oldest day on the phone would pass
-  for the first of all, and Garmin is not asked for it. The first VO2max estimate alone proves nothing, as an older watch
-  may not have made any. A start at most 90 days ago names its day ("Since December 8").
+  for the first of all, and Garmin is not asked for it. The first VO2max estimate alone proves nothing, as there can be
+  days without any before it. A start at most 90 days ago names its day ("Since December 8").
 - **Weight:** the latest weigh-in of any age up to 5 years, always with "Last weigh-in 30 Nov", muted with the history
   icon when it is more than 30 days old (`WeighInAge`), and its body fat. It is a fact without a comparison. With "Show
   weight" off there is no row and no request.
@@ -105,7 +105,7 @@ changed its colour with the switch would look like another one, and so a window 
 are never mixed; which one shows follows the detail's rule (`Vo2Trend.shownSport`): running where both have an estimate
 in the last 12 months.
 
-- **The number** is Garmin's whole number, the same as on the watch. Changes and typical values have one decimal.
+- **The number** is Garmin's whole number. Changes and typical values have one decimal.
 - **The day** of the estimate: "fitness estimate, Dec 21". More than 60 days old, it reads "No new estimate since Sep 28"
   and the number is muted.
 - **Two changes**, by the rules of `health.md` §2.3: the last 90 days against the 90 before, and the first year against
@@ -192,14 +192,15 @@ In the first weeks a card says what is missing and why, so an empty place does n
 | Row | There while | Text |
 |---|---|---|
 | Higher or lower than your usual | fewer than 14 of the last 28 full days have a resting heart rate (`health.md` §1, baseline validity) | "Learning your usual, 9 of 14 days" and a bar |
-| HRV status | no night of the last 28 days has a status from Garmin | "After about three weeks of nights, 9 of 21 so far" and a bar |
-| VO2max | no estimate yet | "After a few outdoor runs or brisk walks with heart rate, if your watch supports it" |
-| Fitness age | none in the last 8 days | "Once Garmin has enough of your weeks, if your watch supports it" |
+| HRV status | no night of the last 28 days has a status from Garmin | "Nights with HRV so far: 9 of 21" and a bar |
+| VO2max | no estimate yet | "After outdoor runs or walks with heart rate, if your watch supports it" |
+| Fitness age | none in the last 8 days | "Once Garmin sends one, if your watch supports it" |
 
 - Every row comes from data that is there. A request that is running or failed says nothing, so it has no row.
 - **The card goes** once the usual and the HRV status are there, whatever else is missing: a watch without VO2max
-  must not keep it for ever. Garmin does not say what a watch can do, so these two rows name the condition. HRV is
-  measured every night, so a watch without a value in 3 nights gets no row for it.
+  must not keep it for ever. The API does not say what a watch can do, so these two rows name the condition. A
+  watch without an HRV value in 3 nights gets no row for it. The 21 nights are the length of the app's bar; the
+  API names no number, and the row goes with the first status.
 - It never promises a date. The bars are neutral: they are no goal.
 
 ## 8. All metrics

@@ -239,14 +239,14 @@ No full-screen "No data for this period". The period's cards keep their frames:
 
 | Metric | Body |
 |---|---|
-| HRV | Garmin measures HRV overnight on watches that support it. It needs a few nights of sleep tracking before the first value. |
+| HRV | Garmin measures HRV overnight on watches that support it. |
 | SpO2 | Pulse Ox readings appear when Pulse Ox is on in your watch settings and your watch supports it. |
 | Respiration | Respiration comes from watches that measure it during the day or sleep. |
 | Sleep score | Garmin scores sleep on watches that support sleep scores, after a night worn in bed. |
 | Weight | Weigh-ins from a Garmin Index scale or entered in Garmin Connect show up here. |
-| VO2max | Garmin estimates VO2max after outdoor runs or rides with heart rate. |
-| Fitness age | Garmin works out fitness age from your profile, activity and VO2max. |
-| Steps, intensity, calories, Body Battery, stress, resting HR | (no "why" card: these come from any Garmin watch; the day-level hint applies) |
+| VO2max | Garmin estimates VO2max after outdoor runs or walks with heart rate, or rides with a power meter. |
+| Fitness age | Garmin works out fitness age from your activity, resting heart rate and body fat or BMI, on some watches from your VO2max. |
+| Steps, intensity, calories, Body Battery, stress, resting HR | (no "why" card: the day-level hint applies) |
 
   Action: Open Garmin Connect. The card is hidden as soon as any value exists.
 
