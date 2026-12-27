@@ -104,7 +104,6 @@ class SurfSceneLayoutTest {
             SurfSceneVariant.Login,
             SurfSceneVariant.LoginCompact,
             SurfSceneVariant.Postcard,
-            SurfSceneVariant.Hero,
         )
         SurfSceneVariant.entries.forEach { v ->
             assertEquals(if (v in full) SurfArtMode.Full else SurfArtMode.Tonal, v.mode)

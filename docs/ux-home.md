@@ -175,9 +175,20 @@ of their cards are hidden, and the others none. With every card hidden a day cos
 - **The bar** is drawn in `heroDay` (`android/docs/design.md` §2.1) on a track of the card's hue, at least 3:1. It fills once, on the
   day's first show of today; when a refresh replaces the hint card, the number counts up once. With animations removed
   both are simply there.
-- **The scene** is the app's surf scene (`ux-art.md` §2) under a round top in the bottom end corner, day or night by
-  the theme, drawn once and cached. Text never stands on it. It goes first when the effective width (window ÷ font
-  scale) is below 340 dp, before any word gets smaller, and with "Surf art" off.
+- **The scene** is a beach (`ux-art.md` §2.1) under a round top in the bottom end corner, day or night by the theme, drawn
+  once and cached. Text never stands on it. It goes first when the effective width (window ÷ font scale) is below 340 dp,
+  before any word gets smaller, and with "Surf art" off.
+- **The footprints** on the beach repeat how near the goal is (`StepsModel.footprints`). The bar shows it exactly; the
+  picture never rounds up and is hidden from TalkBack. A past day is measured by its own goal, and the number of footprints is
+  that of the final count, without an animation.
+
+  | Day | Footprints |
+  |---|--:|
+  | 0 steps, or no data | 0 |
+  | from the first step | 1 |
+  | 25 %, 50 %, 75 % of the goal | 2, 3, 4 |
+  | goal met, or more | 5, the last one at the palm |
+  | steps, but no goal | 3 |
 
 ### 5.2 The day's activity
 

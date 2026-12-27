@@ -43,8 +43,9 @@ import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalUnitSystem
 import io.github.saltboard.core.ui.art.LocalSurfArt
 import io.github.saltboard.core.ui.art.MetricGlyph
-import io.github.saltboard.core.ui.art.SurfScene
-import io.github.saltboard.core.ui.art.SurfSceneVariant
+import io.github.saltboard.core.ui.art.STEPS_BEACH_HEIGHT
+import io.github.saltboard.core.ui.art.STEPS_BEACH_WIDTH
+import io.github.saltboard.core.ui.art.StepsBeach
 import io.github.saltboard.core.ui.components.AutoSizeNumber
 import io.github.saltboard.core.ui.components.CardSkeleton
 import io.github.saltboard.core.ui.components.GoalBar
@@ -79,10 +80,11 @@ internal data class HeroMotion(
 
 /**
  * The steps, the one strong card of the screen (docs/ux-home.md section 5.1): the day's largest
- * number, "of 8,000" or "Goal of 8,000 met", the goal bar, the distance on foot, and the app's one
- * scene at the bottom end corner. The scene never stands under text: where the window is narrow for
- * its text size it goes first ([CompactLayout.heroHasScene]). The card opens the steps, the distance
- * its own metric ([DistanceLink]): TalkBack stops on both.
+ * number, "of 8,000" or "Goal of 8,000 met", the goal bar, the distance on foot, and the page's one
+ * scene at the bottom end corner: a beach whose footprints repeat how near the goal is
+ * ([StepsModel.footprints]), those of the final count at once. The scene never stands under text:
+ * where the window is narrow for its text size it goes first ([CompactLayout.heroHasScene]). The
+ * card opens the steps, the distance its own metric ([DistanceLink]): TalkBack stops on both.
  *
  * @param missing why the count is "—".
  * @param zeroDay a day without watch data: a 0 is read with its reason.
@@ -128,8 +130,8 @@ internal fun StepsCard(
                 StepsCount(steps, missing, syncing, motion, beside.clearAndSetSemantics {})
             }
             if (scene) {
-                SurfScene(
-                    SurfSceneVariant.Hero,
+                StepsBeach(
+                    steps.footprints,
                     Modifier
                         .align(Alignment.BottomEnd)
                         .padding(end = SaltboardSpacing.m)
@@ -291,7 +293,7 @@ internal fun stepsSceneWindow(corners: SaltboardCorners): Shape = (StepsSceneSiz
 }
 
 /** The size of the scene beside the steps. */
-internal val StepsSceneSize = DpSize(112.dp, 120.dp)
+internal val StepsSceneSize = DpSize(STEPS_BEACH_WIDTH.dp, STEPS_BEACH_HEIGHT.dp)
 
 /** The smallest height of a tap target. */
 private val MIN_TARGET = 48.dp

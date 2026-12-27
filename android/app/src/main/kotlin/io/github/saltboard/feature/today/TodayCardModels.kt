@@ -32,6 +32,26 @@ data class StepsModel(
 ) {
     /** The goal exists and is reached. */
     val goalMet: Boolean get() = goal != null && count != null && count >= goal
+
+    /**
+     * How many footprints the card's scene shows (docs/ux-home.md section 5.1): none without a step
+     * or without data, one from the first step, one more at each full quarter of the goal, never
+     * rounded up, so the last of the [ALL_FOOTPRINTS] is there only once the goal is met. Without
+     * a goal there is nothing to measure by: [FOOTPRINTS_WITHOUT_GOAL], whatever the count.
+     */
+    val footprints: Int
+        get() = when {
+            count == null || count <= 0 -> 0
+            goal == null || goal <= 0 -> FOOTPRINTS_WITHOUT_GOAL
+            goalMet -> ALL_FOOTPRINTS
+            else -> 1 + (count.toLong() * QUARTERS / goal).toInt()
+        }
+
+    private companion object {
+        const val QUARTERS = 4
+        const val ALL_FOOTPRINTS = 5
+        const val FOOTPRINTS_WITHOUT_GOAL = 3
+    }
 }
 
 /** The intensity tile (docs/ux-home.md section 5.3); [minutes] is a counter as in [StepsModel]. */
