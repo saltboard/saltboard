@@ -97,7 +97,7 @@ io.github.saltboard
 │   ├── update/                          force update + opt-in update check (ADR 0011): SemVer, AppVersionsParser,
 │   │                                    GitHubReleases, UpdatePolicy (pure), UpdateStore, OkHttpUpdateHttp, UpdateChecker
 │   └── repository/                      GarminRepository (interface), DefaultGarminRepository, RangeCalls, DayCalls, PeriodCalls,
-│                                        Part, GarminLimits (days of the long requests, activity page sizes), the interfaces features
+│                                        Part, PageParts (how a screen holds its parts), GarminLimits (days of the long requests, activity page sizes), the interfaces features
 │                                        use for the rest of the data layer: ActivityExtrasRepository (FIT extras),
 │                                        ShareExporter (share image), OutingRepository (joined sessions); SessionGroup
 │                                        (the parts of an outing, each loading on its own), SessionEdits (join, keep
@@ -294,7 +294,8 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   `docs/ux-empty-states.md` says) or failed (its cached value, else an inline Retry). The ViewModel launches
   each part (one endpoint or range) on its own and publishes it as soon as it returns; a card updates once its
   own parts have arrived, and the screen state is rebuilt on each arrival, off the main thread. No screen
-  awaits all its parts before the first render. The cache peek (`cachedOnly`, §10.2 rule 9) shows every card
+  awaits all its parts before the first render. Today, Trends and Me hold their parts in one way (`PageParts`, `PartSlot`,
+  `PartRequest`; [patterns.md](patterns.md) "Parts"). The cache peek (`cachedOnly`, §10.2 rule 9) shows every card
   that is cached; only the uncached ones show their placeholder. An automatic refresh replaces the parts that
   succeeded and keeps the cached value of the parts that failed (a pull-to-refresh also reports the error).
   A slow or failing request holds only its own card; the other cards stay rendered and usable. A 429 never
