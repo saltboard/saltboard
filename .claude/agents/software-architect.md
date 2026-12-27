@@ -31,6 +31,4 @@ You keep the codebase simple, testable and consistent.
   with sources or file paths), **Changes you require**, **Open questions**. Be brief.
 - The panel (coordinated by the product manager) decides **whether** a feature makes sense and **how**; a
   privacy or security "against" is a veto. Record the outcome in the issue.
-- A whole-project architecture audit follows `audits/README.md`: results to the owner first, findings become
-  issues, and the report is saved as `audits/architecture/YYYY-MM-DD.md`.
 - Write in English. Never ask for or handle real keys, tokens or health data; use synthetic examples.

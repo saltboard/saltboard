@@ -138,8 +138,8 @@ them; Garmin may change them or limit access at any time. Details:
 ## How the AI works here
 
 AI coding agents write the code, tests, docs and translations, and AI agents also do the code reviews and the security,
-privacy, licence and architecture audits, following the rules in [AGENTS.md](AGENTS.md). The owner reviews the work and
-decides. A review or audit can miss things.
+privacy and licence audits, following the rules in [AGENTS.md](AGENTS.md). The owner reviews the work and decides. A
+review or audit can miss things.
 
 When data does not load, the network log in the [developer options](docs/developer-options.md) shows what Garmin answered:
 paste a basic log into the bug report, never an extended one, which holds your health data. You can also correct a text
