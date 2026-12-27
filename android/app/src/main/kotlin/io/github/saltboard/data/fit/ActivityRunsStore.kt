@@ -14,6 +14,7 @@ import io.github.saltboard.data.repository.ActivityExtrasRepository
 import io.github.saltboard.data.repository.ActivityFileDownload
 import io.github.saltboard.data.repository.GarminRepository
 import java.io.File
+import java.io.IOException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -76,17 +77,26 @@ class ActivityRunsStore(
                     ?: return@withContext FitFileResult.Unreadable
                 val runs = runCatching { FitRuns.fromFit(fit) }.getOrNull()
                     ?: return@withContext FitFileResult.Unreadable
-                fence.write(session) {
-                    withContext(io) {
-                        replaceFile(cached) { it.writeText(ActivityRuns.encodeCache(runs)) }
-                    }
-                }
+                fence.write(session) { withContext(io) { store(cached, runs) } }
                 FitFileResult.Loaded(runs)
             }
         } finally {
             // Also when the load is cancelled mid-download: a cancelled coroutine cannot enter a
             // plain withContext, and the half-written file must not stay behind.
             withContext(NonCancellable + io) { download.delete() }
+        }
+    }
+
+    /**
+     * Keeps [runs] in [file]. They are read already, so when that fails (a full disk) they are shown
+     * all the same, and the next opening downloads them again.
+     */
+    private fun store(file: File, runs: ActivityRuns) {
+        val temp = File(dir, file.name + ".tmp")
+        try {
+            replaceFile(file, temp) { it.writeText(ActivityRuns.encodeCache(runs)) }
+        } catch (_: IOException) {
+            temp.delete()
         }
     }
 

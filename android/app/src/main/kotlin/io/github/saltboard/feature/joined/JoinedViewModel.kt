@@ -6,6 +6,7 @@ package io.github.saltboard.feature.joined
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.saltboard.core.units.UnitSystem
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.repository.ActivityExtrasRepository
 import io.github.saltboard.data.repository.GarminRepository
@@ -45,6 +46,8 @@ data class JoinedUiState(
     val isRefreshing: Boolean = false,
     /** An automatic refresh runs behind the view. */
     val revalidating: Boolean = false,
+    /** Why the last pull failed, with the parts still on screen; null while it did not. */
+    val refreshError: GarminException? = null,
     /** Garmin cannot be reached. */
     val offline: Boolean = false,
     /** Since when the parts are out of date; null while they are not. */
@@ -167,9 +170,9 @@ class JoinedViewModel(
     fun refresh() {
         if (refreshJob?.isActive == true) return
         refreshJob = viewModelScope.launch {
-            _state.update { it.copy(isRefreshing = true) }
-            group.refresh()
-            _state.update { it.copy(isRefreshing = false) }
+            _state.update { it.copy(isRefreshing = true, refreshError = null) }
+            val error = group.refresh()
+            _state.update { it.copy(isRefreshing = false, refreshError = error) }
         }
     }
 

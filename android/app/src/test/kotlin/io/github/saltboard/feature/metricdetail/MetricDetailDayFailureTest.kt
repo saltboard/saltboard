@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.metricdetail
 
 import io.github.saltboard.core.metric.DetailMetric
+import io.github.saltboard.core.ui.Section
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.DailySleep
 import io.github.saltboard.data.model.DailySummary
@@ -20,6 +21,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -55,6 +57,82 @@ class MetricDetailDayFailureTest {
         get() = (state.value.dayChart as? DayChart.StressSplit)?.rest
 
     @Test
+    fun aFirstLoadThatFailsShowsTheFailureOfTheCard() = runTest(dispatcher) {
+        val repo = MetricDetailFakeRepo().apply { dayError = offline }
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        val state = vm.state.value
+        assertEquals(Section.Failed(offline), state.daySection)
+        assertTrue(state.showsFailure)
+        assertNull("nobody pulled", state.refreshError)
+        assertEquals(Section.Loading, state.page(today.minusDays(1)).daySection)
+    }
+
+    /** Garmin has nothing for the day: no card, and no failure either. */
+    @Test
+    fun aDayWithoutDataHasNoCard() = runTest(dispatcher) {
+        val vm = viewModel(MetricDetailFakeRepo())
+        advanceUntilIdle()
+        assertEquals(Section.Hidden, vm.state.value.daySection)
+        assertFalse(vm.state.value.showsFailure)
+        val steps = viewModel(MetricDetailFakeRepo(), DetailMetric.Steps)
+        advanceUntilIdle()
+        assertEquals(Section.Hidden, steps.state.value.daySection)
+    }
+
+    /** One failure, one card: that of the day asks for both. */
+    @Test
+    fun aFailedDaySpeaksForAFailedHistory() = runTest(dispatcher) {
+        val repo = MetricDetailFakeRepo().apply {
+            dayError = offline
+            historyError = offline
+        }
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        assertTrue(vm.state.value.failedChunks > 0)
+        assertFalse(vm.state.value.showsPartialHistory)
+
+        // The day comes, the history does not: now its own line says so.
+        repo.dayError = null
+        repo.summary = half
+        vm.retry()
+        advanceUntilIdle()
+        assertEquals(50.0, vm.rest)
+        assertTrue(vm.state.value.showsPartialHistory)
+
+        repo.historyError = null
+        vm.retry()
+        advanceUntilIdle()
+        assertFalse(vm.state.value.showsFailure)
+        assertEquals("the day is there", 2, repo.dayCalls)
+    }
+
+    /** The history stays on the page: no days are missing, the pull alone is reported. */
+    @Test
+    fun aFailedPullOfTheHistoryKeepsIt() = runTest(dispatcher) {
+        for (metric in listOf(DetailMetric.Steps, DetailMetric.FitnessAge)) {
+            val repo = MetricDetailFakeRepo()
+            val vm = viewModel(repo, metric)
+            advanceUntilIdle()
+            val before = vm.state.value
+            repo.historyError = offline
+            repo.rateLimitedCall = repo.fitnessAgeCalls.size + 2
+            vm.refresh()
+            advanceUntilIdle()
+            val after = vm.state.value
+            assertEquals("$metric", 0, after.failedChunks)
+            assertFalse("$metric", after.showsFailure)
+            assertNotNull("$metric", after.refreshError)
+            assertEquals(before.history.primary.keys, after.history.primary.keys)
+
+            repo.historyError = null
+            vm.refresh()
+            advanceUntilIdle()
+            assertNull("$metric", vm.state.value.refreshError)
+        }
+    }
+
+    @Test
     fun retryAsksForTheDayAgain() = runTest(dispatcher) {
         val repo = MetricDetailFakeRepo().apply { dayError = offline }
         val vm = viewModel(repo)
@@ -83,7 +161,7 @@ class MetricDetailDayFailureTest {
         repo.dayGate = CompletableDeferred()
         vm.refreshIfStale()
         advanceUntilIdle()
-        assertFalse("no skeleton for a quiet request", vm.state.value.dayLoading)
+        assertTrue("the failure stays meanwhile", vm.state.value.daySection is Section.Failed)
         assertTrue(vm.state.value.revalidating)
         repo.dayGate!!.complete(Unit)
         advanceUntilIdle()

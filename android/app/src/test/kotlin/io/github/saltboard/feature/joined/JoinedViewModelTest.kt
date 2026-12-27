@@ -26,6 +26,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -263,6 +264,24 @@ class JoinedViewModelTest {
         assertEquals("3", vm.waves)
         assertEquals(emptyList<Long>(), repo.refreshed)
         assertNotNull(vm.state.value.ui)
+    }
+
+    /** The parts stay, and the screen says why they are not new. */
+    @Test
+    fun aFailedPullIsReportedAndKeepsTheParts() = runTest(dispatcher) {
+        val vm = open()
+        val busy = GarminException.RateLimited(60)
+        repo.errors[2L] = busy
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals(busy, vm.state.value.refreshError)
+        assertEquals(listOf(PartState.Ready, PartState.Ready), vm.states)
+        assertFalse(vm.state.value.isRefreshing)
+
+        repo.errors.clear()
+        vm.refresh()
+        advanceUntilIdle()
+        assertNull(vm.state.value.refreshError)
     }
 
     /** Opened again after a restart, when the sessions are no longer joined. */

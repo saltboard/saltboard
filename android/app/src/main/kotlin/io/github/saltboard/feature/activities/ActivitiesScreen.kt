@@ -125,20 +125,12 @@ fun ActivitiesScreen(
     LaunchedEffect(nearEnd, state.items.size) { if (nearEnd) viewModel.loadMore() }
 
     val topBarScroll = rememberTopBarScroll()
-    // A user pull (or a tap on the attribution line) shows the pull-to-refresh indicator only; an
-    // automatic refresh shows the wavy bar.
-    var userPull by remember { mutableStateOf(false) }
-    LaunchedEffect(state.isRefreshing, userPull) { if (!state.isRefreshing) userPull = false }
-    val userRefresh = {
-        userPull = true
-        viewModel.refresh()
-    }
     RefreshMessages(
         error = state.error,
         offline = state.offline,
         explained = state.items.isEmpty(),
         snackbar = snackbar,
-        onRetry = userRefresh,
+        onRetry = viewModel::refresh,
     )
 
     Scaffold(
@@ -171,7 +163,7 @@ fun ActivitiesScreen(
                     DataSourceLine(
                         // Without a row there is no saved data to speak of.
                         status.takeUnless { state.items.isEmpty() },
-                        onRefresh = userRefresh,
+                        onRefresh = viewModel::refresh,
                         Modifier.padding(
                             start = SaltboardSpacing.gutter,
                             end = SaltboardSpacing.gutter,
@@ -184,8 +176,8 @@ fun ActivitiesScreen(
                         actions = filterActions,
                     )
                     SaltboardPullToRefreshBox(
-                        isRefreshing = state.isRefreshing && userPull,
-                        onRefresh = userRefresh,
+                        isRefreshing = state.isRefreshing && state.isUserRefresh,
+                        onRefresh = viewModel::refresh,
                         modifier = Modifier.fillMaxWidth().weight(1f),
                         topBarScroll = topBarScroll,
                     ) {
@@ -238,7 +230,8 @@ fun ActivitiesScreen(
                             )
                         }
                         SaltboardRefreshBar(
-                            visible = (state.isRefreshing && !userPull) || state.revalidating,
+                            visible = (state.isRefreshing && !state.isUserRefresh) ||
+                                state.revalidating,
                             modifier = Modifier.align(Alignment.TopCenter),
                         )
                     }

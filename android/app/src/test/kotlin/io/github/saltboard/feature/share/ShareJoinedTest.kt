@@ -202,7 +202,7 @@ class ShareJoinedTest {
         val noFile = second.copy(fit = null, complete = false)
         listOf(
             JoinedSession(SessionLoad.Loading, listed) to PartState.Loading,
-            JoinedSession(SessionLoad.Missing, listed) to PartState.Missing,
+            JoinedSession(SessionLoad.Missing(), listed) to PartState.Missing,
             JoinedSession(noFile) to PartState.Missing,
         ).forEach { (session, state) ->
             val c = joinedShareContent(listOf(JoinedSession(first), session))

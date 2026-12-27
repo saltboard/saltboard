@@ -171,7 +171,7 @@ class JoinedScreenRenderTest {
 
     @Test
     fun aMissingPartIsNamedAndTheOtherOneShown() {
-        show(second = SessionLoad.Missing)
+        show(second = SessionLoad.Missing())
         compose.onNodeWithText(
             "Part 2 isn't completely on this phone yet",
             substring = true,

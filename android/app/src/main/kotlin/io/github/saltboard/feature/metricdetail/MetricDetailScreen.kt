@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.metricdetail
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -54,6 +55,7 @@ import io.github.saltboard.core.ui.components.SaltboardPeriodPager
 import io.github.saltboard.core.ui.components.SaltboardPullToRefreshBox
 import io.github.saltboard.core.ui.components.SaltboardRefreshBar
 import io.github.saltboard.core.ui.components.SkeletonCards
+import io.github.saltboard.core.ui.components.cardSection
 import io.github.saltboard.core.ui.components.dayBarLabels
 import io.github.saltboard.core.ui.components.rememberPagerHeading
 import io.github.saltboard.core.ui.components.rememberTopBarScroll
@@ -124,12 +126,12 @@ fun MetricDetailScreen(
     val heading = rememberPagerHeading()
     val tapDay = periodTap { viewModel.state.value.date }
     val topBarScroll = rememberTopBarScroll()
-    // A failed pull of the Day card: the card stays, the snackbar says why (architecture.md §3).
+    // A failed pull: what is on the page stays, the snackbar says why (architecture.md §3).
     val snackbar = remember { SnackbarHostState() }
     RefreshMessages(
-        error = state.dayError,
+        error = state.refreshError,
         offline = state.offline,
-        explained = false,
+        explained = state.showsFailure,
         snackbar = snackbar,
         onRetry = viewModel::refresh,
     )
@@ -263,12 +265,16 @@ private fun LazyListScope.detailContent(
     }
     item(key = "hero") { HeroRow(state, viewModel::retryWeighInSearch) }
     addWeighInHint(state)
-    if (state.dayLoading) {
-        item(key = "day-loading") { SkeletonCards() }
-    } else {
-        state.dayChart?.let { chart -> item(key = "day") { DayCard(metric, chart) } }
-        state.sleepCoach?.let { coach ->
-            item(key = "sleep-coach") { SleepCoachCard(coach, state.date) }
+    cardSection(
+        key = "day",
+        section = state.daySection,
+        titleRes = metric.titleRes(),
+        onRetry = viewModel::retry,
+        loading = { SkeletonCards(it) },
+    ) { day, modifier ->
+        Column(modifier, verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.cardGap)) {
+            day.chart?.let { DayCard(metric, it) }
+            day.coach?.let { SleepCoachCard(it, state.date) }
         }
     }
     // VO2max: the word is explained before its long history.
@@ -287,9 +293,9 @@ private fun LazyListScope.detailContent(
     if (!aboutFirst) item(key = "about") { AboutCard(metric) }
 }
 
-/** "Some days couldn't load" with Retry ([onRetry]) when history chunks failed. */
+/** "Some days couldn't load" with Retry ([onRetry]) when days of the history are missing. */
 private fun LazyListScope.partialRow(state: MetricDetailUiState, onRetry: () -> Unit) {
-    if (state.failedChunks == 0 || state.historyLoading) return
+    if (!state.showsPartialHistory) return
     item(key = "partial") {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(

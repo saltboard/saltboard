@@ -12,18 +12,19 @@ import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.core.time.SystemAppClock
 import io.github.saltboard.core.ui.PageCache
-import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.FitnessAge
 import io.github.saltboard.data.prefs.Vo2HistoryDepth
 import io.github.saltboard.data.repository.DayCall
 import io.github.saltboard.data.repository.DayCalls
 import io.github.saltboard.data.repository.Fetched
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.Part
 import io.github.saltboard.data.repository.PrefetchFocus
 import io.github.saltboard.data.repository.PrefetchFocusReporter
 import io.github.saltboard.data.repository.PrefetchFocusSink
 import io.github.saltboard.data.repository.PrefetchItem
 import io.github.saltboard.data.repository.WeighInSearch
+import io.github.saltboard.data.repository.loadPart
 import java.time.LocalDate
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -233,14 +234,18 @@ class MetricDetailViewModel(
 
     /** Pull-to-refresh: the shown Day card stays behind the indicator until the new one arrives. */
     fun refresh() {
-        loadDay(refresh = true, keepShown = true)
+        loadDay(refresh = true, pull = true)
         history.loadHistory(refresh = true)
         // The large number of a running day must not stay behind the charts that a pull renews.
         if (_state.value.date == clock.today()) readBatteryNow(refresh = true)
     }
 
-    /** Retries only the chunks that failed (loaded ones are kept). */
-    fun retry() = history.loadHistory(refresh = false)
+    /** Retry on the page: asks again for what failed, the Day card and the chunks (loaded ones stay). */
+    fun retry() {
+        val s = _state.value
+        if (s.day is Part.Failed) loadDay(refresh = false)
+        if (s.failedChunks > 0) history.loadHistory(refresh = false)
+    }
 
     /** Weight: Retry under the hero after the backwards search failed; runs only that search. */
     fun retryWeighInSearch() {
@@ -250,7 +255,7 @@ class MetricDetailViewModel(
 
     /**
      * Refresh-on-return: called each time the screen becomes visible. Refetches, behind the
-     * content, the chunks, samples and Day chart whose live data is stale, and the chunks that
+     * content, the chunks, samples and Day chart whose live data is stale, and those that
      * failed; does nothing when everything shown is fresh or final, or while a load runs. A failure
      * keeps what is shown, silently.
      */
@@ -263,7 +268,7 @@ class MetricDetailViewModel(
         if (history.dropStale() || s.failedChunks > 0) {
             history.loadHistory(refresh = false, quiet = true)
         }
-        if (hasDayChart(metric) && repository.isStale(dayAge, s.date)) {
+        if (s.day is Part.Failed || (s.day != null && repository.isStale(dayAge, s.date))) {
             loadDay(refresh = false, quiet = true)
         }
     }
@@ -275,52 +280,53 @@ class MetricDetailViewModel(
     }
 
     /**
-     * Loads the selected day's chart. [quiet] = an automatic refresh (the wavy bar); [keepShown] =
-     * a pull-to-refresh of the same day. Both keep the shown chart until the new one arrives, and a
-     * failure keeps it; a skeleton shows only when nothing is shown yet. [settle] = a new day: its
-     * Day card from memory or the cache at once (refreshed behind the wavy bar when stale), the
-     * request after [settleMillis], and a failure keeps that card.
+     * Loads the selected day's chart. [quiet] = an automatic refresh (the wavy bar): what is shown
+     * stays until the answer arrives, a failure too. [pull] = a pull-to-refresh of the same day: a
+     * value stays, and a failure is reported ([MetricDetailUiState.refreshError]). [settle] = a new
+     * day: its Day card from memory or the cache at once (refreshed behind the wavy bar when
+     * stale), the request after [settleMillis]. Else the skeleton shows until the answer arrives.
      */
     private fun loadDay(
         refresh: Boolean,
         quiet: Boolean = false,
-        keepShown: Boolean = false,
+        pull: Boolean = false,
         settle: Boolean = false,
     ) {
         dayJob?.cancel()
         val date = _state.value.date
-        val shown = _state.value.let { it.dayChart != null || it.sleepCoach != null }
-        val keep = quiet || (keepShown && shown)
+        val keep = quiet || (pull && _state.value.day is Part.Loaded)
         val known = if (settle) recentDays[date] else null
         if (!keep) showKnownDay(known)
-        if (!quiet) _state.update { it.copy(dayError = null) }
+        if (!quiet) _state.update { it.copy(refreshError = null) }
         if (!hasDayChart(metric)) return
         if (quiet) setQuiet(day = true)
         dayJob = viewModelScope.launch {
             val cached = if (settle) settleOn(date, known) else null
             // Stale data from memory or the cache refreshes behind the wavy bar.
             val stale = cached != null && repository.isStale(cached.updatedAtMillis, date)
-            loadDayCard(date, refresh, keep || cached != null, report = keepShown, quiet || stale)
+            loadDayCard(date, refresh, report = pull, behind = quiet || stale)
         }
     }
 
     /**
-     * Fetches the Day card of [date] and shows it, then reads its neighbours and moves the
-     * prefetch focus there; [keep] and [report] as in [fetchDayOrKeep]. [behind]: the load runs
-     * behind the shown content (the wavy bar).
+     * Fetches the Day card of [date] and shows it, or its failure ([report] as in [showFailure]),
+     * then reads its neighbours and moves the prefetch focus there. [behind]: the load runs behind
+     * the shown content (the wavy bar).
      */
     private suspend fun loadDayCard(
         date: LocalDate,
         refresh: Boolean,
-        keep: Boolean,
         report: Boolean,
         behind: Boolean,
     ) {
         if (behind) setQuiet(day = true)
         try {
-            val day = fetchDayOrKeep(date, refresh, keep, report)
+            val fetched = repository.withDataAge { loadPart { dayCards.load(date, refresh) } }
             readBatteryNow()
-            if (day != null) showDay(date, Fetched(day, dayAge))
+            when (val day = fetched.value) {
+                is Part.Loaded -> showDay(date, Fetched(day.value, fetched.updatedAtMillis))
+                is Part.Failed -> showFailure(date, day, report)
+            }
             if (_state.value.date == date) onDayLoaded(date)
         } finally {
             if (behind) setQuiet(day = false)
@@ -345,13 +351,7 @@ class MetricDetailViewModel(
      */
     private fun showKnownDay(known: Fetched<DayCardData>?) {
         dayAge = known?.updatedAtMillis
-        _state.update {
-            it.copy(
-                dayChart = known?.value?.chart,
-                sleepCoach = known?.value?.coach,
-                dayLoading = hasDayChart(metric) && known == null,
-            )
-        }
+        _state.update { it.copy(day = known?.let { day -> Part.Loaded(day.value) }) }
     }
 
     /**
@@ -370,16 +370,23 @@ class MetricDetailViewModel(
     /** Shows [day] as the Day card of [date] if it is still shown, and keeps it for the pager. */
     private fun showDay(date: LocalDate, day: Fetched<DayCardData>) {
         rememberDay(date, day)
+        if (_state.value.date != date) return
+        dayAge = day.updatedAtMillis
+        _state.update { it.copy(day = Part.Loaded(day.value)) }
+    }
+
+    /**
+     * The request for the Day card of [date] failed: a value on screen stays, with its age, so the
+     * page stays stale; else the card says so. A pull [report]s it. Nothing changes after a lost
+     * login: SessionManager signs out (reported by the executor).
+     */
+    private fun showFailure(date: LocalDate, failure: Part.Failed, report: Boolean) {
+        if (failure.error.requiresLogin || _state.value.date != date) return
         _state.update {
-            if (it.date != date) {
-                it
-            } else {
-                it.copy(
-                    dayChart = day.value.chart,
-                    sleepCoach = day.value.coach,
-                    dayLoading = false,
-                )
-            }
+            it.copy(
+                day = it.day as? Part.Loaded ?: failure,
+                refreshError = if (report) failure.error else it.refreshError,
+            )
         }
     }
 
@@ -443,37 +450,6 @@ class MetricDetailViewModel(
         if (hasDayChart(metric) && day !in recentDays) peekDay(day)?.let { rememberDay(day, it) }
         if (metric == DetailMetric.FitnessAge) history.peekSample(day)
         history.peekHistory(day)
-    }
-
-    /**
-     * The Day data of [date], or null when the shown Day card stays as it is: a lost login
-     * (SessionManager signs out, reported by the executor) or a failed refresh that [keep]s the
-     * shown card. A failure is reported in [MetricDetailUiState.dayError] when [report] (a pull);
-     * otherwise it shows no Day card (the history still shows) and is not kept for the pager.
-     */
-    private suspend fun fetchDayOrKeep(
-        date: LocalDate,
-        refresh: Boolean,
-        keep: Boolean,
-        report: Boolean,
-    ): DayCardData? = try {
-        val fetched = repository.withDataAge { dayCards.load(date, refresh) }
-        dayAge = fetched.updatedAtMillis
-        fetched.value
-    } catch (e: GarminException) {
-        if (!e.requiresLogin && report) {
-            _state.update { if (it.date == date) it.copy(dayError = e) else it }
-        }
-        if (!e.requiresLogin && !keep) {
-            _state.update {
-                if (it.date != date) {
-                    it
-                } else {
-                    it.copy(dayChart = null, sleepCoach = null, dayLoading = false)
-                }
-            }
-        }
-        null
     }
 
     companion object {

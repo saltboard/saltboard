@@ -65,8 +65,8 @@ synced the night); the Day card then stays hidden as before.
 window is, and for the timing check: "Garmin's optimal sleep window: 9:00 PM–4:40 AM" and "Middle of your last
 sleep: 4:55 AM · middle of Garmin's window: 12:50 AM".
 
-**Loading / empty:** the card arrives with the Day card (same skeleton while `dayLoading`); on failure neither
-shows and the history stays (existing Day-card rule). No separate empty state: no need → no card.
+**Loading / empty:** the card arrives with the Day card (same skeleton); when a refresh fails both
+stay, and a first load that fails shows one card with Retry for both (`ux-metric-detail.md` "States"). No separate empty state: no need → no card.
 
 ## 4. Home (compact)
 

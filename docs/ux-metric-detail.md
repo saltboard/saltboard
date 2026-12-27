@@ -174,7 +174,20 @@ the one-day summary (`usersummary/daily`, one request per day), so the detail an
 not the wake-up level. No judgement: no "recovered", "fatigue" or colour beyond the series colour; the info text says
 it is Garmin's estimate, not a medical measurement.
 
-Missing days are gaps, excluded from min/avg/max. Partial load: "Some days couldn't load" + "Retry". No intraday data: no Day chart. Empty range: grid lines and date labels stay, with a centred "No ‹HRV› readings in these ‹30› days" chip and `—` stats (`ux-empty-states.md` §6). Offline: cache, and "Offline · showing saved data" in the attribution line.
+Missing days are gaps, excluded from min/avg/max. No intraday data: no Day chart.
+
+**Failures** are said once, with one "Retry" (`ux-empty-states.md` §1.1):
+
+| What failed | What the page shows |
+|---|---|
+| The first load of the Day card | "Couldn't load ‹Sleep›" with "Retry" in its place. When days of the history are missing too, this card speaks for both and its Retry asks for both |
+| Days of the history that were never read | "Some days couldn't load" with "Retry" (fitness age: "Some weeks couldn't load") |
+| A pull, with everything still on the page | the snackbar with "Retry"; the Day card, the Sleep Coach and the history stay |
+| An automatic refresh | nothing; what is shown stays, and the next return to the page asks again |
+
+A return to the page also asks again, quietly, for whatever failed.
+
+Empty range: grid lines and date labels stay, with a centred "No ‹HRV› readings in these ‹30› days" chip and `—` stats (`ux-empty-states.md` §6). Offline: cache, and "Offline · showing saved data" in the attribution line.
 
 ## Weight
 
