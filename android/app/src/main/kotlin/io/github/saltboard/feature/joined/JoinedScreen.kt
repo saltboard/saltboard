@@ -33,6 +33,7 @@ import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.activityTypeLabel
 import io.github.saltboard.core.ui.components.ConnectedChoiceRow
 import io.github.saltboard.core.ui.components.DataSourceLine
+import io.github.saltboard.core.ui.components.RefreshMessages
 import io.github.saltboard.core.ui.components.SaltboardMenuItem
 import io.github.saltboard.core.ui.components.SaltboardOverflowMenu
 import io.github.saltboard.core.ui.components.SkeletonCards
@@ -96,6 +97,14 @@ fun JoinedScreen(
     // back. Once the sessions are separated, the screen before says so.
     if (state.end == null) {
         SessionNotices(notice, snackbar, edits::undo, edits::noticeShown)
+        RefreshMessages(
+            error = state.refreshError,
+            offline = state.offline,
+            // The card of a missing part has a Retry of its own.
+            explained = state.ui == null || state.ui?.missingPart != null,
+            snackbar = snackbar,
+            onRetry = viewModel::refresh,
+        )
     }
     JoinedScreenContent(
         state = state,

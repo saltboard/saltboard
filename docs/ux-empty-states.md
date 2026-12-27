@@ -227,10 +227,13 @@ No full-screen "No data for this period". The period's cards keep their frames:
 ## 6. Metric detail
 
 - **Hero for the selected day:** counters show `0`; measurements show `—` (no unit) and the reason
-  ("Not synced yet" for today, "No reading for this night/day" for past days, "Offline" without cache).
+  ("Not synced yet" for today, "No reading for this night/day" for past days, "Offline" without cache, "not loaded"
+  when days of the history failed).
 - **Range with no data:** the chart frame keeps grid lines and date labels; a centred label on a `surface` chip
   inside the chart area: "No ‹HRV› readings in these ‹30› days" + "Pick a longer range to look further back."
   (on 1Y: "Nothing in the last year"). Lowest / Average / Highest show `—`. The range buttons stay active.
+- **Range without a value whose requests failed:** the same frame with "not loaded" and no advice: nobody knows
+  whether the range is empty. The fitness hero says the same under its `—`. With values the chart shows what there is.
 - **Metric with no history at all** (no value in the last 365 days, known after the 1Y range or the context has
   loaded): a neutral hint card ("Why is ‹metric› empty?") under the stats, factual and Garmin-sourced, never advice:
 

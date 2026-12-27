@@ -105,7 +105,7 @@ internal fun HistoryCard(
             if (!hasValues) {
                 // Grid lines, a centred chip and "—" stats (docs/ux-empty-states.md section 6).
                 ChartPlaceholder(
-                    loading = state.historyLoading,
+                    state = state,
                     emptyText = emptyRangeText(metric, state.range),
                     emptyHint = stringResource(R.string.metric_empty_range_hint)
                         .takeUnless { state.range.isLong },
@@ -210,15 +210,22 @@ internal fun HistoryHeader(rangeText: String) {
 /**
  * The chart area while a range loads (a block of the chart's size) or when it has no data: the
  * chart's grid lines with a centred [emptyText] chip on `surface` and an optional [emptyHint]
- * under it (docs/ux-empty-states.md section 6).
+ * under it (docs/ux-empty-states.md section 6). A history with days that could not be loaded says
+ * only that: nobody knows whether the range is empty.
  */
 @Composable
 internal fun ChartPlaceholder(
-    loading: Boolean,
+    state: MetricDetailUiState,
     emptyText: String = stringResource(R.string.metric_empty_range),
     emptyHint: String? = null,
 ) {
-    if (loading) {
+    val text = if (state.historyIncomplete) {
+        stringResource(R.string.reason_not_loaded)
+    } else {
+        emptyText
+    }
+    val hint = emptyHint.takeUnless { state.historyIncomplete }
+    if (state.historyLoading) {
         ChartSkeleton()
     } else {
         val grid = MaterialTheme.colorScheme.outlineVariant
@@ -244,13 +251,13 @@ internal fun ChartPlaceholder(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    emptyText,
+                    text,
                     style = MaterialTheme.typography.titleSmall,
                     textAlign = TextAlign.Center,
                 )
-                if (emptyHint != null) {
+                if (hint != null) {
                     Text(
-                        emptyHint,
+                        hint,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,

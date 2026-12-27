@@ -139,7 +139,7 @@ class JoinedModelTest {
     @Test
     fun aMissingPartLeavesOutOnlyTheTotalsItIsNeededFor() {
         val row = listed(activity(2, "2031-03-05T09:15"))
-        val ui = ui(JoinedSession(first), JoinedSession(SessionLoad.Missing, row))
+        val ui = ui(JoinedSession(first), JoinedSession(SessionLoad.Missing(), row))
         assertEquals(1, ui.missingPart)
         assertEquals(
             listOf(
@@ -188,7 +188,7 @@ class JoinedModelTest {
     /** Without even a list row the lengths and breaks are not known, and nothing pretends so. */
     @Test
     fun anUnknownPartHasNoTimes() {
-        val ui = ui(JoinedSession(first), JoinedSession(SessionLoad.Missing))
+        val ui = ui(JoinedSession(first), JoinedSession(SessionLoad.Missing()))
         assertNull(ui.elapsedSeconds)
         assertTrue(ui.breaks.isEmpty())
         assertTrue(ui.whole.drop(1).all { !it.known })

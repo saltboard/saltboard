@@ -137,6 +137,8 @@ data class TodayParts(
 - **What a write keeps** belongs to the slot: the VO2max of Me keeps the older years it has (`MeRequests.vo2`).
 - **An age counts only where it says something about the page**: the period before and the baseline of Trends are closed, so
   their requests bring none (`RequestScope`).
+- A page with one such request needs no `PageParts`: the metric detail holds its Day card as one `Part` in its state, merges
+  by the same rule and shows it with `cardSection` (`MetricDetailUiState.day`, `daySection`).
 - Today and Trends use `PartRequest` (`DayRequest`, `TrendsRequest`) and `PartLoader`. Me has one page and reads the newest
   day the cache has, so its `MeRequest` is a `PartSlot` with its own `load` and `peek`.
 

@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.metricdetail
 
+import io.github.saltboard.core.metric.SleepCoach
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.json.GarminJson
@@ -98,6 +99,10 @@ internal class MetricDetailFakeRepo(val fake: FakeGarminRepository = FakeGarminR
         )
     }
 }
+
+/** What the Day card draws; null while it has no value. */
+internal val MetricDetailUiState.dayChart: DayChart? get() = day?.valueOrNull?.chart
+internal val MetricDetailUiState.sleepCoach: SleepCoach? get() = day?.valueOrNull?.coach
 
 /** Epoch millis of an ISO [instant]. */
 internal fun ms(instant: String): Long = Instant.parse(instant).toEpochMilli()

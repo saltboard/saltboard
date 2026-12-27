@@ -105,6 +105,27 @@ class ActivitiesRefreshTest {
         assertFalse(vm.state.value.revalidating)
     }
 
+    /** The user's refresh shows the pull-to-refresh indicator, one of another filter does not. */
+    @Test
+    fun onlyAPullIsTheUsersRefresh() = runTest(dispatcher) {
+        val repo = ListRepository()
+        val vm = viewModel(repo, ActivityFilter())
+        advanceUntilIdle()
+        val states = mutableListOf<ActivitiesUiState>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.toList(states) }
+
+        vm.refresh()
+        advanceUntilIdle()
+        assertTrue(states.any { it.isRefreshing })
+        assertTrue(states.filter { it.isRefreshing }.all { it.isUserRefresh })
+        assertFalse(vm.state.value.isUserRefresh)
+
+        states.clear()
+        vm.setPeriod(ActivityPeriod.Custom(DateRange.isoWeek(today)))
+        advanceUntilIdle()
+        assertTrue(states.none { it.isUserRefresh })
+    }
+
     @Test
     fun aListOfSettledDaysIsNeverCheckedAgain() = runTest(dispatcher) {
         val repo = ListRepository()

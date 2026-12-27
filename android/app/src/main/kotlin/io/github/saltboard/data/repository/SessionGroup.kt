@@ -8,6 +8,7 @@ import io.github.saltboard.core.metric.offerOf
 import io.github.saltboard.core.metric.outingOf
 import io.github.saltboard.core.metric.sameSportThatDay
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.Outings
 import io.github.saltboard.data.model.OutingsChange
@@ -15,6 +16,8 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -164,9 +167,14 @@ class SessionGroup(
     /** Loads the parts that are missing again. */
     fun retryMissing() = ids.filter { loads[it].isMissing }.forEach { scope.launch { load(it) } }
 
-    /** Asks Garmin for every session again; the shown ones stay until the answer is there. */
-    suspend fun refresh() = coroutineScope {
-        ids.forEach { launch { load(it, refresh = loads[it] is SessionLoad.Ready) } }
+    /**
+     * Asks Garmin for every session again; the shown ones stay until the answer is there, and when
+     * there is none. Returns why the first of those that did not come failed; null when all came.
+     */
+    suspend fun refresh(): GarminException? = coroutineScope {
+        ids.map { async { load(it, refresh = loads[it] is SessionLoad.Ready) } }
+            .awaitAll()
+            .firstNotNullOfOrNull { (it as? SessionLoad.Missing)?.error }
     }
 
     /**
@@ -222,5 +230,5 @@ class SessionGroup(
     }
 
     private val SessionLoad?.isMissing: Boolean
-        get() = this == SessionLoad.Missing || (this is SessionLoad.Ready && !complete && !pending)
+        get() = this is SessionLoad.Missing || (this is SessionLoad.Ready && !complete && !pending)
 }

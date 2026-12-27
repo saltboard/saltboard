@@ -32,8 +32,11 @@ sealed interface SessionLoad {
         val pending: Boolean = false,
     ) : SessionLoad
 
-    /** Not on the phone and not reachable now (offline, rate limited, server error). */
-    data object Missing : SessionLoad
+    /**
+     * Not on the phone and not reachable now, because of [error] (offline, rate limited, server
+     * error); without one Garmin answered with nothing.
+     */
+    data class Missing(val error: GarminException? = null) : SessionLoad
 
     /** Garmin answered 404: the activity was deleted. */
     data object Gone : SessionLoad
@@ -98,7 +101,7 @@ suspend fun loadSession(
 
         activity.errorOrNull is GarminException.NotFound -> SessionLoad.Gone
 
-        summary == null -> SessionLoad.Missing
+        summary == null -> SessionLoad.Missing(activity.errorOrNull)
 
         else -> {
             val file = loadPart { extras.load(id) }

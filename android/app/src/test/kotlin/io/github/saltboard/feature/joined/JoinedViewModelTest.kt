@@ -21,11 +21,15 @@ import io.github.saltboard.testing.MainDispatcherRule
 import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -263,6 +267,42 @@ class JoinedViewModelTest {
         assertEquals("3", vm.waves)
         assertEquals(emptyList<Long>(), repo.refreshed)
         assertNotNull(vm.state.value.ui)
+    }
+
+    /** The parts stay, and the screen says why they are not new. */
+    @Test
+    fun aFailedPullIsReportedAndKeepsTheParts() = runTest(dispatcher) {
+        val vm = open()
+        val busy = GarminException.RateLimited(60)
+        repo.errors[2L] = busy
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals(busy, vm.state.value.refreshError)
+        assertEquals(listOf(PartState.Ready, PartState.Ready), vm.states)
+        assertFalse(vm.state.value.isRefreshing)
+
+        repo.errors.clear()
+        vm.refresh()
+        advanceUntilIdle()
+        assertNull(vm.state.value.refreshError)
+    }
+
+    /** The card of the missing part is there before the failure is reported: it says it already. */
+    @Test
+    fun aFailedPullIsReportedOnlyOnceTheMissingPartIsNamed() = runTest(dispatcher) {
+        repo.errors[2L] = offline
+        val slow = StandardTestDispatcher(testScheduler)
+        val vm = JoinedViewModel(1L, repo, extras, outings, compute = slow)
+        advanceUntilIdle()
+        val states = mutableListOf<JoinedUiState>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.toList(states) }
+
+        vm.refresh()
+        advanceUntilIdle()
+        val reported = states.filter { it.refreshError != null }
+        assertEquals(offline, reported.last().refreshError)
+        assertEquals(setOf<Int?>(1), reported.map { it.ui?.missingPart }.toSet())
+        assertFalse(vm.state.value.isRefreshing)
     }
 
     /** Opened again after a restart, when the sessions are no longer joined. */

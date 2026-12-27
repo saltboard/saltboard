@@ -30,12 +30,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
@@ -45,7 +41,6 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import io.github.saltboard.R
 import io.github.saltboard.core.ui.haptics.SaltboardHaptic
 import io.github.saltboard.core.ui.haptics.perform
 import io.github.saltboard.core.ui.theme.CardTone
@@ -128,8 +123,6 @@ internal fun ChartCanvas(
     var hideJob by remember { mutableStateOf<Job?>(null) }
     val currentIndexAt by rememberUpdatedState(indexAtFraction)
     val currentOnSelect by rememberUpdatedState(onSelect)
-    val previousLabel = stringResource(R.string.chart_previous_point)
-    val nextLabel = stringResource(R.string.chart_next_point)
     val current = selected?.takeIf { it < itemCount }
     val tooltipLayout = current?.let { measurer.measure(tooltipText(it), tooltipStyle) }
 
@@ -144,24 +137,11 @@ internal fun ChartCanvas(
         }
     }
 
-    /** TalkBack "Previous point" / "Next point": moves the marker and announces its tooltip. */
-    fun step(delta: Int): Boolean {
-        if (itemCount == 0) return false
-        val index = (
-            (
-                selected ?: if (delta >
-                    0
-                ) {
-                    -1
-                } else {
-                    itemCount
-                }
-                ) + delta
-            ).coerceIn(0, itemCount - 1)
+    /** The marker stays until the next step or tap. */
+    fun step(index: Int) {
         hideJob?.cancel()
         selected = index
         currentOnSelect?.invoke(index)
-        return true
     }
 
     fun scheduleHide() {
@@ -204,19 +184,7 @@ internal fun ChartCanvas(
                     Modifier
                 },
             )
-            .then(
-                if (scrub && itemCount > 0) {
-                    Modifier.semantics {
-                        current?.let { stateDescription = tooltipText(it) }
-                        customActions = listOf(
-                            CustomAccessibilityAction(previousLabel) { step(-1) },
-                            CustomAccessibilityAction(nextLabel) { step(1) },
-                        )
-                    }
-                } else {
-                    Modifier
-                },
-            )
+            .chartSteps(if (scrub) itemCount else 0, current, tooltipText, ::step)
             .then(if (scrub) scrubbing else Modifier),
     ) {
         // The value axis sits at the end edge; time runs from the start edge (PlotSpan).

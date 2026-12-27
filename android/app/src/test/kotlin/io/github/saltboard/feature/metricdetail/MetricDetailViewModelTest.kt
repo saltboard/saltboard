@@ -312,13 +312,13 @@ class MetricDetailViewModelTest {
         advanceUntilIdle()
         assertEquals(shown, vm.state.value.dayChart)
         assertTrue(states.none { it.dayChart == null || it.dayLoading })
-        assertEquals("the pull reports it", offline, vm.state.value.dayError)
+        assertEquals("the pull reports it", offline, vm.state.value.refreshError)
 
         // The next pull clears the report and, when it succeeds, shows nothing.
         repo.dayError = null
         vm.refresh()
         advanceUntilIdle()
-        assertNull(vm.state.value.dayError)
+        assertNull(vm.state.value.refreshError)
     }
 
     @Test
@@ -331,7 +331,7 @@ class MetricDetailViewModelTest {
         repo.dayError = GarminException.Network(IOException("offline"))
         vm.refreshIfStale()
         advanceUntilIdle()
-        assertNull(vm.state.value.dayError)
+        assertNull(vm.state.value.refreshError)
         assertEquals(DayChart.StressSplit(50.0, 50.0, 0.0, 0.0), vm.state.value.dayChart)
     }
 

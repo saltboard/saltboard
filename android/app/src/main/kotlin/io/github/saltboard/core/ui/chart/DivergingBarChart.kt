@@ -93,7 +93,7 @@ data class ChartBackdrop(val x: List<Float>, val y: List<Float>)
  * the bars run right → left ([PlotSpan]).
  *
  * A tap shows a bar's tooltip for a moment, a horizontal drag scrubs with it; each newly marked bar ticks.
- * [description] is the TalkBack summary.
+ * [description] is the TalkBack summary; its actions step through the tooltips ([chartSteps]).
  */
 @Composable
 fun SaltboardDivergingBarChart(
@@ -136,11 +136,28 @@ fun SaltboardDivergingBarChart(
         scrub = index
     }
 
+    // What a step can stop at: a rest and a lap without a value have no tooltip to read.
+    val stops = remember(bars) {
+        bars.indices.filter { bars[it].style != DivergingBarStyle.Tick && bars[it].tooltip != null }
+    }
+
+    /** The marker stays until the next step or tap. */
+    fun step(stop: Int) {
+        hide?.cancel()
+        scrub = stops[stop]
+    }
+
     Canvas(
         modifier
             .fillMaxWidth()
             .height(height)
             .semantics { contentDescription = description }
+            .chartSteps(
+                count = stops.size,
+                current = scrub?.let(stops::indexOf)?.takeIf { it >= 0 },
+                text = { bars[stops[it]].tooltip.orEmpty() },
+                onStep = ::step,
+            )
             .pointerInput(Unit) {
                 detectTapGestures { offset ->
                     mark(hit(offset.x))

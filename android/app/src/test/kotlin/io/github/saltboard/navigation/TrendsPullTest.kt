@@ -5,14 +5,11 @@ package io.github.saltboard.navigation
 
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import io.github.saltboard.R
 import io.github.saltboard.feature.trends.TrendsPeriod
@@ -20,10 +17,8 @@ import io.github.saltboard.qa.QaStart
 import io.github.saltboard.qa.QaState
 import io.github.saltboard.qa.SyntheticApp
 import io.github.saltboard.testing.LocaleRule
-import io.github.saltboard.testing.settle
 import io.github.saltboard.testing.settleUntil
 import io.github.saltboard.testing.shows
-import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -50,55 +45,55 @@ class TrendsPullTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    private enum class Shown { Pull, Bar }
+    private val signs by lazy { RefreshSigns(compose) }
 
     @Test
     fun anAutomaticRefreshShowsTheBar() {
         open(QaState.ColdStart)
-        waitFor(Shown.Bar)
+        signs.waitFor(RefreshSign.Bar)
     }
 
     @Test
     fun aPullShowsItsIndicatorInPlaceOfTheBar() {
         open(QaState.ColdStart)
-        waitFor(Shown.Bar)
-        pull()
-        waitFor(Shown.Pull)
+        signs.waitFor(RefreshSign.Bar)
+        signs.pull()
+        signs.waitFor(RefreshSign.Pull)
     }
 
     @Test
     fun aPullThatHasEndedShowsNeither() {
         open(QaState.Loaded)
-        waitFor()
-        pull()
-        waitFor()
+        signs.waitFor()
+        signs.pull()
+        signs.waitFor()
     }
 
     /** As a rotation does: the pull still runs, so it still shows as one. */
     @Test
     fun aRecreatedScreenKeepsThePull() {
         val app = open(QaState.ColdStart)
-        waitFor(Shown.Bar)
-        pull()
-        waitFor(Shown.Pull)
+        signs.waitFor(RefreshSign.Bar)
+        signs.pull()
+        signs.waitFor(RefreshSign.Pull)
         compose.activityRule.scenario.recreate()
         show(app)
-        waitFor(Shown.Pull)
+        signs.waitFor(RefreshSign.Pull)
     }
 
     /** The user pulled the week; the month refreshes by itself. */
     @Test
     fun aChangeOfTheLengthLeavesThePullBehind() {
         open(QaState.ColdStart)
-        waitFor(Shown.Bar)
-        pull()
-        waitFor(Shown.Pull)
+        signs.waitFor(RefreshSign.Bar)
+        signs.pull()
+        signs.waitFor(RefreshSign.Pull)
         val month = compose.activity.getString(R.string.trends_length_month)
         compose.onNode(
             SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton) and
                 hasText(month),
         ).performClick()
-        waitFor(Shown.Bar)
+        signs.waitFor(RefreshSign.Bar)
     }
 
     private fun open(state: QaState): SyntheticApp {
@@ -113,27 +108,6 @@ class TrendsPullTest {
 
     private fun show(app: SyntheticApp) = compose.runOnUiThread {
         compose.activity.setContent { SaltboardRoot(app.container) }
-    }
-
-    /** The line under the title asks for the same refresh as the gesture. */
-    private fun pull() {
-        compose.onNode(hasText("Data from Garmin", substring = true)).performClick()
-    }
-
-    /** Waits until exactly [expected] shows, and stays. */
-    private fun waitFor(vararg expected: Shown) {
-        val wanted = expected.toList()
-        compose.settleUntil(SETTLE_STEPS, "$wanted, not ${shown()}") { shown() == wanted }
-        compose.settle(SETTLE_STEPS)
-        assertEquals(wanted, shown())
-    }
-
-    /** What moves without an end: the bar is as wide as the window, the indicator is not. */
-    private fun shown(): List<Shown> {
-        val window = compose.onRoot().fetchSemanticsNode().size.width
-        return compose.onAllNodes(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate))
-            .fetchSemanticsNodes()
-            .map { if (it.size.width == window) Shown.Bar else Shown.Pull }
     }
 
     private companion object {

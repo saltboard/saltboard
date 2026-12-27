@@ -66,14 +66,18 @@ internal class MetricHistoryLoader(
      */
     private var searchJob: Job? = null
 
-    /** Fetch time of each loaded chunk's / sample's live data (null = final). */
+    /**
+     * Fetch time of each loaded chunk's / sample's live data (null = final). A stale one keeps its
+     * entry while it is fetched again.
+     */
     private val chunkAges = mutableMapOf<DateRange, Long?>()
     private val sampleAges = mutableMapOf<LocalDate, Long?>()
 
     /**
-     * Fetches the chunks of the current window that are not loaded (all of them with [refresh]).
-     * [quiet] = an automatic refresh: no loading state over the content, and it can only clear
-     * earlier failures.
+     * Fetches the chunks of the current window that are not loaded (all of them with [refresh], a
+     * pull). A chunk that cannot be loaded is missing on the page, unless it was read before: its
+     * days then stay, and only a pull reports it ([MetricDetailUiState.refreshError]). [quiet] = an
+     * automatic refresh: no loading state over the content, and it can only clear earlier failures.
      */
     fun loadHistory(refresh: Boolean, quiet: Boolean = false) {
         if (metric.source == HistorySource.FitnessAgeWeekly) {
@@ -104,8 +108,7 @@ internal class MetricHistoryLoader(
         }
         historyJob = scope.launch {
             try {
-                var failed = 0
-                var lastError: GarminException? = null
+                val failures = Failures()
                 for (chunk in chunks) {
                     try {
                         val fetched = repository.withDataAge { fetchChunk(chunk, refresh) }
@@ -115,13 +118,12 @@ internal class MetricHistoryLoader(
                     } catch (e: GarminException) {
                         // A lost login: SessionManager signs out (reported by the executor).
                         if (e.requiresLogin) return@launch
-                        failed++
-                        lastError = e
+                        failures.add(e, listOf(isKnown(chunk)))
                     }
                 }
-                state.update { finished(it, quiet, failed, lastError) }
+                finish(failures, quiet, refresh)
                 // After the history is shown: only the hero waits for the search.
-                if (failed == 0) searchOlder(searchEnd, refresh)
+                if (failures.missing == 0) searchOlder(searchEnd, refresh)
                 if (!hasDayChart(metric)) onDayLoaded(s.date)
             } finally {
                 if (quiet) setQuiet(history = false)
@@ -317,8 +319,45 @@ internal class MetricHistoryLoader(
     }
 
     /**
+     * The page has every day of [chunk]. The block of today ends a day later after midnight: what
+     * was read of it the day before does not hold the new day.
+     */
+    private fun isKnown(chunk: DateRange) = chunk in loadedChunks || chunk in chunkAges
+
+    /** What a history load could not bring. */
+    private class Failures {
+        /** How many chunks or samples the page is without, and why the last of them failed. */
+        var missing = 0
+            private set
+        var error: GarminException? = null
+            private set
+
+        /** Why chunks or samples that the page has could not be renewed. */
+        var notRenewed: GarminException? = null
+            private set
+
+        /** [failure] of one or more chunks or samples; [known]: whether the page has each. */
+        fun add(failure: GarminException, known: List<Boolean>) {
+            if (true in known) notRenewed = failure
+            if (false in known) error = failure
+            missing += known.count { !it }
+        }
+    }
+
+    /**
+     * Ends a history load. A pull ([refresh]) reports what it could not renew, once for the whole
+     * page: the Day card may have failed before.
+     */
+    private fun finish(failures: Failures, quiet: Boolean, refresh: Boolean) = state.update {
+        finished(it, quiet, failures.missing, failures.error).copy(
+            refreshError = it.refreshError ?: failures.notRenewed.takeIf { refresh },
+        )
+    }
+
+    /**
      * Fitness age history (ux-fitness-metrics.md section 1): one request per weekly sample, newest first, one at
-     * a time, drawn as they arrive. A 429 stops the fill (the chart keeps what loaded, plus a Retry note).
+     * a time, drawn as they arrive. A 429 stops the fill (the chart keeps what loaded, plus a Retry
+     * note when a sample is missing). Failures count as in [loadHistory].
      */
     private fun loadFitnessAgeSamples(refresh: Boolean, quiet: Boolean) {
         historyJob?.cancel()
@@ -342,8 +381,7 @@ internal class MetricHistoryLoader(
         }
         historyJob = scope.launch {
             try {
-                var failed = 0
-                var lastError: GarminException? = null
+                val failures = Failures()
                 for ((i, date) in dates.withIndex()) {
                     try {
                         val fetched = repository.withDataAge {
@@ -355,15 +393,13 @@ internal class MetricHistoryLoader(
                     } catch (e: GarminException) {
                         // A lost login: SessionManager signs out (reported by the executor).
                         if (e.requiresLogin) return@launch
-                        lastError = e
-                        if (e is GarminException.RateLimited) {
-                            failed += dates.size - i
-                            break
-                        }
-                        failed++
+                        val stopped = e is GarminException.RateLimited
+                        val left = if (stopped) dates.drop(i) else listOf(date)
+                        failures.add(e, left.map { it in sampleAges })
+                        if (stopped) break
                     }
                 }
-                state.update { finished(it, quiet, failed, lastError) }
+                finish(failures, quiet, refresh)
                 onDayLoaded(s.date)
             } finally {
                 if (quiet) setQuiet(history = false)

@@ -41,6 +41,11 @@ data class ActivitiesUiState(
     val sections: List<MonthSection> = emptyList(),
     val isLoading: Boolean = true,
     val isRefreshing: Boolean = false,
+    /**
+     * The user asked for the refresh that runs (a pull, a tap on the attribution line, Retry): it
+     * shows the pull-to-refresh indicator, any other the wavy bar.
+     */
+    val isUserRefresh: Boolean = false,
     val isLoadingMore: Boolean = false,
     val endReached: Boolean = false,
     val error: GarminException? = null,
@@ -306,16 +311,20 @@ class ActivitiesViewModel(
             // or hold a new activity of a sport that was over. A first load under way took its range
             // from the index as it was, so it is compared once that load shows something.
             val current = _state.first { !it.isLoading }
-            if (currentRequest(current.filter) != loadedRange) loadFirstPage(refresh = false)
+            if (currentRequest(current.filter) != loadedRange) {
+                // In place of the load of a pull it is still what the user waits for.
+                loadFirstPage(refresh = false, isUserRefresh = current.isUserRefresh)
+            }
         }
     }
 
     // ---------------------------------------------------------------- paging
 
-    private fun loadFirstPage(refresh: Boolean) {
+    private fun loadFirstPage(refresh: Boolean, isUserRefresh: Boolean = refresh) {
         _state.update {
             it.copy(
                 isRefreshing = it.items.isNotEmpty(),
+                isUserRefresh = isUserRefresh,
                 isLoading = it.items.isEmpty(),
                 isLoadingMore = false,
                 error = null,
@@ -332,16 +341,7 @@ class ActivitiesViewModel(
                     // The complete index has no matching activity: no request needed.
                     raw = emptyList()
                     loadedRange = request
-                    _state.update {
-                        it.copy(
-                            items = emptyList(),
-                            isLoading = false,
-                            isRefreshing = false,
-                            isLoadingMore = false,
-                            endReached = true,
-                            error = null,
-                        )
-                    }
+                    _state.update { it.loaded(emptyList(), end = true) }
                     return@launch
                 }
                 val fetched = repository.withDataAge {
@@ -352,16 +352,7 @@ class ActivitiesViewModel(
                 loadedRange = request
                 remember(fetched)
                 if (!refresh && lastCheckMillis == 0L) lastCheckMillis = clock.nowMillis()
-                _state.update {
-                    it.copy(
-                        items = it.filter.apply(loaded, clock.today()),
-                        isLoading = false,
-                        isRefreshing = false,
-                        isLoadingMore = false,
-                        endReached = end,
-                        error = null,
-                    )
-                }
+                _state.update { it.loaded(it.filter.apply(loaded, clock.today()), end) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: GarminException) {
@@ -371,6 +362,17 @@ class ActivitiesViewModel(
             }
         }
     }
+
+    /** The state once the first page has loaded; [end]: no page follows [items]. */
+    private fun ActivitiesUiState.loaded(items: List<ActivityListItem>, end: Boolean) = copy(
+        items = items,
+        isLoading = false,
+        isRefreshing = false,
+        isUserRefresh = false,
+        isLoadingMore = false,
+        endReached = end,
+        error = null,
+    )
 
     /** Call when the list nears its end. */
     fun loadMore() {
@@ -498,7 +500,13 @@ class ActivitiesViewModel(
         // A lost login: the executor told SessionManager, which signs out and shows Login.
         if (e.requiresLogin) return
         _state.update {
-            it.copy(isLoading = false, isRefreshing = false, isLoadingMore = false, error = e)
+            it.copy(
+                isLoading = false,
+                isRefreshing = false,
+                isUserRefresh = false,
+                isLoadingMore = false,
+                error = e,
+            )
         }
     }
 

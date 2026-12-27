@@ -328,8 +328,8 @@ one image. Saving, the share sheet and swiping between the formats stay checks o
 | `refresh-failed` | The cached data from three hours ago; the job then refreshes the screen as a pull does, and Garmin answers HTTP 500: the snackbar and the age |
 | `refresh-429` | The same, but Garmin answers the refresh with HTTP 429 |
 
-`after-midnight` is for `me` and `all-metrics`, which show the last day that is there; another screen fails the run. The two `refresh-` states need a screen whose attribution line refreshes: Today, Trends, Day, Activities, Me and the
-metric details; another screen fails the run.
+`after-midnight` is for `me` and `all-metrics`, which show the last day that is there; another screen fails the run. The two `refresh-` states need a screen whose attribution line refreshes: Today, Trends, Day, Activities, Me, the
+metric details and `joined-session`; another screen fails the run.
 
 ## Destinations
 

@@ -52,7 +52,7 @@ private class FitnessHeroContent(
  * Hero of the two fitness details: Garmin's number, its changes (fitness age: over the range;
  * VO2max: [vo2Changes]) and plain context lines (VO2max: [vo2Lines], with an info button while the
  * estimate is stale). Like the other heroes it is one polite live region that says "loading" until
- * there is a value or none.
+ * there is a value or none; when the history could not be loaded it says that, as they do.
  */
 @Composable
 internal fun FitnessHero(state: MetricDetailUiState) {
@@ -63,6 +63,7 @@ internal fun FitnessHero(state: MetricDetailUiState) {
     val missing = stringResource(
         when {
             state.historyLoading -> R.string.metric_loading_value
+            state.historyIncomplete -> R.string.reason_not_loaded
             metric == DetailMetric.Vo2Max -> R.string.fitness_vo2_none
             else -> R.string.fitness_age_none
         },
@@ -86,11 +87,16 @@ internal fun FitnessHero(state: MetricDetailUiState) {
             when {
                 content != null -> FitnessHeroValue(content, metric)
 
-                state.historyLoading -> Text(
-                    stringResource(R.string.today_value_missing),
-                    style = MaterialTheme.typography.displaySmall.metricNumber(),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                state.historyLoading -> HeroValue(value = null, beside = null)
+
+                state.historyIncomplete -> {
+                    HeroValue(value = null, beside = null)
+                    Text(
+                        missing,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
 
                 else -> Text(
                     missing,

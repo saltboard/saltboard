@@ -287,6 +287,7 @@ internal fun heroGapLine(
             state.date,
             state.today,
             offline = state.error is GarminException.Network,
+            incomplete = state.historyIncomplete,
         ),
     )
 }
@@ -299,6 +300,7 @@ private fun heroGapText(gap: HeroGap): String = stringResource(
         HeroGap.NoReadingDay -> R.string.metric_gap_no_reading_day
         HeroGap.NoReadingNight -> R.string.metric_gap_no_reading_night
         HeroGap.Offline -> R.string.metric_gap_offline
+        HeroGap.NotLoaded -> R.string.reason_not_loaded
     },
 )
 

@@ -10,9 +10,11 @@ import io.github.saltboard.core.metric.NightMinutes
 import io.github.saltboard.core.metric.SleepCoach
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.metric.Vo2Trend
+import io.github.saltboard.core.ui.Section
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.FitnessAge
 import io.github.saltboard.data.model.WeightEntry
+import io.github.saltboard.data.repository.Part
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.temporal.ChronoUnit
@@ -66,20 +68,20 @@ data class MetricDetailUiState(
     /** Weight: the hero's backwards search for a weigh-in older than the loaded days. */
     val weighInSearch: WeighInSearchState = WeighInSearchState.Idle,
     val historyLoading: Boolean = true,
+    /** How many chunks (fitness age: samples) could not be loaded and are missing on the page. */
     val failedChunks: Int = 0,
     val error: GarminException? = null,
-    val dayChart: DayChart? = null,
-    val dayLoading: Boolean = false,
     /**
-     * The Day request of a pull-to-refresh failed: the snackbar reports it (the shown Day card
-     * stays). Cleared when the next Day load starts.
+     * The Day card of [date]: null while its request is pending, and for a metric without one
+     * ([daySection]). A failure never replaces a value.
      */
-    val dayError: GarminException? = null,
+    val day: Part<DayCardData>? = null,
     /**
-     * Sleep: Garmin's Sleep coach for the shown day (docs/ux-sleep-coach.md), read from the same
-     * `dailySleep` response as the Day chart (no extra request); null = no card.
+     * A pull-to-refresh failed, for the Day card or for days of the history that stay on screen:
+     * the snackbar reports it, unless the page does ([showsFailure]). Cleared when the next load of
+     * the day starts.
      */
-    val sleepCoach: SleepCoach? = null,
+    val refreshError: GarminException? = null,
     /** Body Battery: the level of today that Today shows; null while there is none on the phone. */
     val batteryNow: BatteryNow? = null,
     /** Fitness age: Garmin's full response per sampled date (components, actual and achievable age). */
@@ -118,6 +120,39 @@ data class MetricDetailUiState(
         get() = history.primary.isNotEmpty() ||
             (metric == DetailMetric.Vo2Max && history.secondary.isNotEmpty())
 
+    /** The Day card waits for its data, with nothing to show meanwhile. */
+    val dayLoading: Boolean get() = day == null && MetricDetailViewModel.hasDayChart(metric)
+
+    /** What stands in the place of the Day card (android/docs/patterns.md "Parts"). */
+    val daySection: Section<DayCardData>
+        get() = when (day) {
+            null -> if (dayLoading) Section.Loading else Section.Hidden
+            is Part.Failed -> Section.Failed(day.error)
+            is Part.Loaded -> if (day.value.isEmpty) Section.Hidden else Section.Shown(day.value)
+        }
+
+    /**
+     * Days of the history could not be loaded, so a missing value is unknown: "not loaded", never
+     * "not synced yet" or "no readings" (docs/ux-empty-states.md section 6).
+     */
+    val historyIncomplete: Boolean get() = failedChunks > 0 && !historyLoading
+
+    /**
+     * Whether "Some days couldn't load" stands over the history. Not next to a failed Day card,
+     * whose message and Retry are for both: one failure, one card.
+     */
+    val showsPartialHistory: Boolean
+        get() = historyIncomplete && day !is Part.Failed
+
+    /**
+     * [refreshError] once it is known where the page says it: while the Day card is a placeholder,
+     * its own failure can still come ([showsFailure]).
+     */
+    val reportedError: GarminException? get() = refreshError.takeUnless { dayLoading }
+
+    /** The page itself says that something failed, with Retry. */
+    val showsFailure: Boolean get() = day is Part.Failed || showsPartialHistory
+
     val isToday: Boolean get() = date == today
 
     val canGoBack: Boolean get() = date.isAfter(oldest)
@@ -131,20 +166,17 @@ data class MetricDetailUiState(
     /**
      * The page of [day] in the day pager: this state on the shown day; on another day the same
      * history, range and settings with that day's Day card from [neighbours] (its placeholder
-     * when it is not there), the Weight hero's line from the loaded weigh-ins and no Day error.
+     * when it is not there), the Weight hero's line from the loaded weigh-ins and no error.
      * Built from memory only, so a swipe never waits for the network.
      */
     fun page(day: LocalDate): MetricDetailUiState {
         if (day == date) return this
-        val card = neighbours[day]
         val searching = metric == DetailMetric.Weight &&
             MetricDetailMath.heroWeighIn(weighIns, day) == null
         return copy(
             date = day,
-            dayChart = card?.chart,
-            sleepCoach = card?.coach,
-            dayLoading = card == null && MetricDetailViewModel.hasDayChart(metric),
-            dayError = null,
+            day = neighbours[day]?.let { Part.Loaded(it) },
+            refreshError = null,
             weighInSearch = if (searching) {
                 WeighInSearchState.Searching
             } else {
@@ -156,7 +188,10 @@ data class MetricDetailUiState(
 }
 
 /**
- * What the Day card of a day shows: the intraday [chart] (null: no chart) and, for Sleep, the
- * Sleep [coach] from the same response.
+ * What the Day card of a day shows: the intraday [chart] (null: no chart) and, for Sleep, Garmin's
+ * Sleep [coach] (docs/ux-sleep-coach.md) from the same response, without a request of its own.
  */
-data class DayCardData(val chart: DayChart?, val coach: SleepCoach? = null)
+data class DayCardData(val chart: DayChart?, val coach: SleepCoach? = null) {
+    /** Garmin answered, but has nothing to draw. */
+    val isEmpty: Boolean get() = chart == null && coach == null
+}

@@ -119,7 +119,7 @@ internal fun FitnessHistoryCard(
                 SportToggle(state.vo2Sport, onSport)
             }
             if (series == null) {
-                ChartPlaceholder(loading = state.historyLoading)
+                ChartPlaceholder(state)
                 if (allYears) Vo2AllYearsFooter(state, onShowEarlier, onSport)
                 return@Column
             }
