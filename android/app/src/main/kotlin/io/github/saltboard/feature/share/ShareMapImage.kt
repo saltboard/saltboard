@@ -16,7 +16,7 @@ import org.maplibre.android.maps.Style
 import org.maplibre.android.snapshotter.MapSnapshotter
 
 /** A basemap image for the map card and the camera it was taken with ([MapCamera.project] draws the route on it). */
-class ShareMapImage(val bitmap: Bitmap, val camera: MapCamera, val visibleHeightPx: Int)
+class ShareMapImage(val bitmap: Bitmap, val camera: MapCamera)
 
 /** Extra rows rendered below the card and cropped away: MapLibre draws its own attribution there (we print ours). */
 private const val CROP_FRACTION = 0.18
@@ -37,7 +37,7 @@ suspend fun snapshotMap(
     heightPx: Int,
     dark: Boolean,
 ): ShareMapImage? {
-    val camera = snapshotCamera(points, widthPx, heightPx) ?: return null
+    val camera = shareMapCamera(points, widthPx, heightPx) ?: return null
     val fullHeight = camera.heightPx
     MapLibreSetup.ensure(context)
     val (lat, lon) = camera.center
@@ -60,16 +60,7 @@ suspend fun snapshotMap(
                 // The camera assumed the requested size; use the real bitmap size for projection.
                 val real = camera.copy(widthPx = bitmap.width, heightPx = bitmap.height)
                 if (cont.isActive) {
-                    cont.resume(
-                        ShareMapImage(
-                            bitmap,
-                            real,
-                            (
-                                bitmap.height /
-                                    (1 + CROP_FRACTION)
-                                ).toInt(),
-                        ),
-                    )
+                    cont.resume(ShareMapImage(bitmap, real))
                 }
             },
             { _ -> if (cont.isActive) cont.resume(null) },
@@ -79,16 +70,17 @@ suspend fun snapshotMap(
 
 /**
  * The camera of a [widthPx] x [heightPx] map card's snapshot: rendered [CROP_FRACTION] taller, the
- * track fitted into the visible part. Null without at least 2 points.
+ * tracks fitted into the visible part above the credit ([shareTrackHeight]) with room for their numbers.
+ * Null without at least 2 points.
  */
-private fun snapshotCamera(points: List<LatLon>, widthPx: Int, heightPx: Int): MapCamera? =
-    MapCamera.fit(
-        points,
-        widthPx,
-        (heightPx * (1 + CROP_FRACTION)).toInt(),
-        visibleHeightPx = heightPx,
-        pixelRatio = PIXEL_RATIO,
-    )
+fun shareMapCamera(points: List<LatLon>, widthPx: Int, heightPx: Int): MapCamera? = MapCamera.fit(
+    points,
+    widthPx,
+    (heightPx * (1 + CROP_FRACTION)).toInt(),
+    visibleHeightPx = shareTrackHeight(heightPx),
+    pixelRatio = PIXEL_RATIO,
+    minPaddingPx = TRACK_MARGIN_PX,
+)
 
 /**
  * The map card's image without MapLibre ([io.github.saltboard.core.ui.map.MapEngine.StandIn]):
@@ -97,8 +89,8 @@ private fun snapshotCamera(points: List<LatLon>, widthPx: Int, heightPx: Int): M
  * at least 2 points.
  */
 fun standInMapImage(points: List<LatLon>, widthPx: Int, heightPx: Int, argb: Int): ShareMapImage? {
-    val camera = snapshotCamera(points, widthPx, heightPx) ?: return null
+    val camera = shareMapCamera(points, widthPx, heightPx) ?: return null
     val bitmap = createBitmap(camera.widthPx, camera.heightPx)
     bitmap.eraseColor(argb)
-    return ShareMapImage(bitmap, camera, heightPx)
+    return ShareMapImage(bitmap, camera)
 }

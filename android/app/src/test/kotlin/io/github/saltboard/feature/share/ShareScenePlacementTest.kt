@@ -203,12 +203,10 @@ class ShareScenePlacementTest {
             val side = if (story) 66f else 48f
             val gap = if (story) 30f else 26f
             val height = (if (story) 484f else 448f) + (if (tall) 160f else 0f)
-            val slot = if (map) shareMapHeight(format) else shareSlotHeight(format)
-            val lowest = format.heightPx - format.safeBottomPx - shareBottomMargin(format, map)
-            val top = minOf(
-                format.safeTopPx + (if (story) 40f else 48f) + slot + gap,
-                lowest - PILL_HEIGHT - gap - height,
-            )
+            val slotTop = format.safeTopPx + (if (story) 40f else 48f)
+            val room = format.heightPx - format.safeBottomPx - slotTop -
+                height - PILL_HEIGHT - 2 * gap
+            val top = slotTop + shareTopHeight(format, map, parts = 0, room = room.toInt()) + gap
             val pillTop = top + height + gap
             val pillLeft = if (rightToLeft) format.widthPx - side - PILL_WIDTH else side
             return ShareCovers(

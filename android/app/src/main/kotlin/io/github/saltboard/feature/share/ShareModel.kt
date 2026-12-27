@@ -281,8 +281,8 @@ data class MapCamera(
 
         /**
          * Fits [points] into the top [visibleHeightPx] of a [widthPx] x [heightPx] image with [padding] (fraction of
-         * each side) left free; rows below the visible part are cropped away later (they hold the map's own
-         * attribution). Null without at least 2 points.
+         * each side, at least [minPaddingPx]) left free; rows below the visible part hold the credit or are cropped
+         * away later (the map's own attribution). Null without at least 2 points.
          */
         fun fit(
             points: List<LatLon>,
@@ -291,14 +291,18 @@ data class MapCamera(
             visibleHeightPx: Int = heightPx,
             pixelRatio: Double = 1.0,
             padding: Double = 0.14,
+            minPaddingPx: Int = 0,
         ): MapCamera? {
             if (points.size < 2) return null
             val xs = points.map { mercatorX(it.second) }
             val ys = points.map { mercatorY(it.first) }
             val dx = max(xs.max() - xs.min(), 1e-9)
             val dy = max(ys.max() - ys.min(), 1e-9)
-            val usableW = widthPx * (1 - 2 * padding) / pixelRatio
-            val usableH = visibleHeightPx * (1 - 2 * padding) / pixelRatio
+            fun usable(side: Int) =
+                (side - 2 * max(side * padding, minPaddingPx.toDouble())).coerceAtLeast(1.0) /
+                    pixelRatio
+            val usableW = usable(widthPx)
+            val usableH = usable(visibleHeightPx)
             val zoom = min(
                 log2(usableW / (dx * TILE_SIZE)),
                 log2(usableH / (dy * TILE_SIZE)),

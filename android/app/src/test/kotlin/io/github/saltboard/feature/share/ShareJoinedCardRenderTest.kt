@@ -72,11 +72,18 @@ class ShareJoinedCardRenderTest {
                 listOf(1, 2, 3, 5, 9).map { previewCase(format, map, it) }
             }
         }
-        var model by mutableStateOf(previewModel(cases.first()))
-        compose.setContent { ShareCard(model, Modifier.testTag(CARD)) }
+        var shown by mutableStateOf(cases.first())
+        var mapHeight = 0
+        compose.setContent {
+            PreviewShareCard(shown, Modifier.testTag(CARD), onMapHeight = { mapHeight = it })
+        }
         cases.forEach { case ->
-            compose.runOnIdle { model = previewModel(case) }
+            compose.runOnIdle { shown = case }
             compose.waitForIdle()
+            if (case.mapMode != ShareMapMode.None && case.parts <= SHARE_PARTS_PER_ROW) {
+                // High enough for the tracks and their numbers above the map's credit.
+                assertTrue("${case.label}: map $mapHeight", mapHeight >= 280)
+            }
             checkLayout(case, bounds(CARD), bounds(SHARE_PANEL_TAG), bounds(SHARE_PILL_TAG))
         }
     }

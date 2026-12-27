@@ -3,6 +3,12 @@
 
 package io.github.saltboard.feature.share
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivityDetails
 import io.github.saltboard.data.model.ActivityRun
@@ -21,6 +27,27 @@ import kotlin.math.sin
  * Joined sessions for the previews of the share image: made-up activities that go through the
  * app's own joinedShareContent, so the totals and the strip are computed as on the phone.
  */
+
+/** The share image of [case] with its map taken at the height the card has, as on the Share screen. */
+@Composable
+internal fun PreviewShareCard(
+    case: PreviewCase,
+    modifier: Modifier = Modifier,
+    onMapHeight: (Int) -> Unit = {},
+) {
+    var mapHeight by remember(case) { mutableStateOf<Int?>(null) }
+    val model = remember(case, mapHeight) {
+        mapHeight?.let { previewModel(case, it) } ?: previewModel(case)
+    }
+    ShareCard(
+        model,
+        modifier,
+        onMapHeight = {
+            mapHeight = it
+            onMapHeight(it)
+        },
+    )
+}
 
 /** One made-up session: its length and the pause after it in minutes, and what was ridden. */
 private data class PreviewSession(

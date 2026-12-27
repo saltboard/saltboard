@@ -16,8 +16,8 @@ private const val PARTS_PX = 90
 
 /**
  * Height (px) of the map or route card for [parts] joined sessions (0 for one activity). Their
- * strip and values make the text panel taller, so the map gives up that height and the scene keeps its
- * place under the pill. The card is lower still when the panel needs more (`ShareCard`).
+ * strip and values make the text panel taller, so the map gives up that height, down to
+ * [MIN_MAP_PX]. How high it really is follows from the panel's height ([shareTopHeight]).
  */
 fun shareMapHeight(format: ShareFormat, parts: Int = 0): Int {
     val single = if (format == ShareFormat.Story) 440 else 400
@@ -28,14 +28,47 @@ fun shareMapHeight(format: ShareFormat, parts: Int = 0): Int {
 /**
  * Height (px) of the empty slot above the text panel without a map or route, where the scene shows: in
  * the post more than half of the image is the scene. A taller panel (joined sessions, Arabic letters, a
- * title on two lines) takes its height from the slot (`ShareCard`).
+ * title on two lines) takes its height from the slot ([shareTopHeight]).
  */
 fun shareSlotHeight(format: ShareFormat): Int = if (format == ShareFormat.Story) 534 else 646
 
-private const val MIN_MAP_PX = 170
+/** The lowest map card: the tracks of joined sessions with their numbers above the map's credit. */
+private const val MIN_MAP_PX = 280
 
 /**
- * Least free space (px) between the attribution pill and the bottom of the image, above the story's own
+ * Height (px) of what stands above the text panel, the map or route card or the empty slot, when the
+ * panel and the pill leave it [room] px (without the story's bottom zone). The scene under the pill keeps
+ * its space ([shareBottomMargin]) as long as the card is at least [MIN_MAP_PX] high; below that the scene
+ * gives way first and the card last. The panel and the pill never do.
+ */
+fun shareTopHeight(format: ShareFormat, mapShown: Boolean, parts: Int, room: Int): Int {
+    val free = room - shareBottomMargin(format, mapShown)
+    if (!mapShown) return minOf(shareSlotHeight(format), free).coerceAtLeast(0)
+    val edge = room - shareBottomMargin(format, mapShown = false)
+    return minOf(shareMapHeight(format, parts), maxOf(free, MIN_MAP_PX), edge).coerceAtLeast(0)
+}
+
+/** Rows (px) at the bottom of the map card that its credit of two lines takes. */
+private const val MAP_CREDIT_PX = 90
+
+/** Space (px) around the tracks on the map card: a part's number (26 px) and the card's rim (9 px). */
+const val TRACK_MARGIN_PX = 40
+
+/** The lowest rows (px) for tracks between their margins; with less they would be a dot. */
+private const val MIN_TRACK_PX = 40
+
+/**
+ * Height (px) of the upper part of a [mapHeight] px high map card that the tracks are fitted into: all of it
+ * above the credit. Only in a card too low for that it is the whole card, as a track that is whole
+ * matters more than one clear of the credit.
+ */
+fun shareTrackHeight(mapHeight: Int): Int {
+    val above = mapHeight - MAP_CREDIT_PX
+    return if (above >= 2 * TRACK_MARGIN_PX + MIN_TRACK_PX) above else mapHeight
+}
+
+/**
+ * Free space (px) between the attribution pill and the bottom of the image, above the story's own
  * bottom zone. With a map or route it is where the scene shows.
  */
 fun shareBottomMargin(format: ShareFormat, mapShown: Boolean): Int = when {

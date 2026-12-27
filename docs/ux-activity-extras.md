@@ -362,6 +362,8 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
 - **Map card** (with GPS): 60 px corners (20 dp at the preview scale) and a 9 px white rim. Tiles come from the same OpenFreeMap style as the app
   via MapLibre `MapSnapshotter` (light style for Sunset/Lagoon, dark for Night). The track uses the activity color with a casing, as in
   `android/docs/design.md` §6. **Attribution "© OpenFreeMap © OpenMapTiles © OpenStreetMap" with "openstreetmap.org/copyright" on a second line is printed small on the map card** (required by the OSM and OpenMapTiles licences; the URL is the ODbL reference an image must print).
+  The snapshot is taken at the height the card is laid out with, and the tracks are fitted into it whole, with room for
+  their numbers and above the credit (`shareMapCamera`); only in a card under 210 px may the credit cover a track.
 - **Route only:** no basemap. The track is drawn straight on the backdrop (activity color over a soft white halo). For wakesurf the wave numbers sit on amber discs. No street or coastline is visible, so the place can't be recognised.
 - **Text panel:** frosted glass, white at 88% (Sunset) or `#0E1C26` at 84% (Night), with 54 px corners. It holds:
   - "SPORT · DAY DATE" as an overline with letter spacing; with "Show activity name" the activity's name instead of
@@ -477,8 +479,8 @@ image. Nothing changes in Garmin Connect: the join exists in Saltboard only (ADR
 - **Tracks:** one per part in its own color and line style (solid, dashed, dotted, dash and dot) with its number at the
   start, so parts differ without color too; no line crosses a break. Numbers at the same spot move side by side. Run
   numbers are left out. "Hide start and end" trims every part at both its ends.
-- **Sizes:** the strip makes the panel taller, so the map card is lower (`shareMapHeight`) and the pill stays above the
-  story's bottom zone. On every image the panel and the pill take the height they need first (Arabic letters are
+- **Sizes:** the strip makes the panel taller, so the map card is lower (`shareTopHeight`), but at least 280 px where the panel leaves
+  that much: the scene gives way first. The pill stays above the story's bottom zone. On every image the panel and the pill take the height they need first (Arabic letters are
   taller, a long title takes two lines) and the map card or the empty slot gives way, so the attribution is always
   whole. A story without a map has room for a larger panel. More than four parts continue on a second row.
 - **What only holds for some parts is left out:** the name (its switch is hidden then), the place and the watch model. One

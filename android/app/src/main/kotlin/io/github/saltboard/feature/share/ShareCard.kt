@@ -3,13 +3,10 @@
 
 package io.github.saltboard.feature.share
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -23,10 +20,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.art.SceneBox
@@ -108,12 +108,17 @@ class ShareCardModel(
 const val SHARE_PANEL_TAG = "share-panel"
 const val SHARE_PILL_TAG = "share-pill"
 
-/** The whole image at its pixel size; [onSwapMetric] (preview only) swaps a secondary metric on tap. */
+/**
+ * The whole image at its pixel size; [onSwapMetric] (preview only) swaps a secondary metric on tap.
+ * [onMapHeight] reports how high (px) the map or route card is laid out, for the snapshot
+ * [ShareCardModel.mapImage] to be taken at that height.
+ */
 @Composable
 fun ShareCard(
     model: ShareCardModel,
     modifier: Modifier = Modifier,
     onSwapMetric: ((Int) -> Unit)? = null,
+    onMapHeight: (Int) -> Unit = {},
 ) {
     CompositionLocalProvider(LocalDensity provides Density(1f, 1f)) {
         val f = model.format
@@ -138,7 +143,10 @@ fun ShareCard(
             CardBackdrop(model, mapShown) {
                 panelBox?.let { panel -> pillBox?.let { pill -> ShareCovers(panel, pill) } }
             }
-            Column(
+            val parts = model.content.parts.size
+            CardColumn(
+                gapPx = if (story) 30 else 26,
+                topHeight = { room -> shareTopHeight(f, mapShown, parts, room) },
                 Modifier
                     .fillMaxSize()
                     .padding(
@@ -148,23 +156,17 @@ fun ShareCard(
                             f.safeTopPx +
                                 if (story) 40 else 48
                             ).dp,
-                        bottom = (f.safeBottomPx + shareBottomMargin(f, mapShown)).dp,
+                        bottom = f.safeBottomPx.dp,
                     ),
-                verticalArrangement = Arrangement.spacedBy(if (story) 30.dp else 26.dp),
             ) {
-                val parts = model.content.parts.size
-                val slotHeight =
-                    if (mapShown) shareMapHeight(f, parts) else shareSlotHeight(f)
-                // The panel and the pill come first: where their text is taller (Arabic letters, a
-                // title on two lines) the map or the slot gives way, never the attribution.
-                val slot = Modifier.weight(1f, fill = false).fillMaxWidth().height(slotHeight.dp)
+                val map = Modifier.onSizeChanged { onMapHeight(it.height) }
                 when {
-                    !mapShown -> Spacer(slot)
+                    !mapShown -> Spacer(Modifier)
 
                     model.mapMode == ShareMapMode.Map && model.mapImage != null ->
-                        MapCard(model, slot)
+                        MapCard(model, map)
 
-                    else -> RouteOnly(model, slot)
+                    else -> RouteOnly(model, map)
                 }
                 Box(
                     Modifier
@@ -178,6 +180,30 @@ fun ShareCard(
                         .onGloballyPositioned { pillBox = boxOf(it) },
                 ) { AttributionPill(model) }
             }
+        }
+    }
+}
+
+/**
+ * The map card or empty slot, the text panel and the pill, one below the other with [gapPx] between them.
+ * The panel and the pill take the height they need: where their text is taller (Arabic letters, a title on
+ * two lines) the first one gives way, never the attribution. [topHeight] is its height for the room left.
+ */
+@Composable
+private fun CardColumn(
+    gapPx: Int,
+    topHeight: (room: Int) -> Int,
+    modifier: Modifier,
+    content: @Composable () -> Unit,
+) = Layout(content, modifier) { measurables, constraints ->
+    val width = constraints.maxWidth
+    val texts = measurables.drop(1).map { it.measure(Constraints(maxWidth = width)) }
+    val room = constraints.maxHeight - texts.sumOf { it.height + gapPx }
+    val top = measurables.first().measure(Constraints.fixed(width, topHeight(room)))
+    layout(width, constraints.maxHeight) {
+        (listOf(top) + texts).fold(0) { y, placeable ->
+            placeable.placeRelative(0, y)
+            y + placeable.height + gapPx
         }
     }
 }

@@ -275,6 +275,20 @@ class ShareJoinedTest {
     }
 
     @Test
+    fun theSceneGivesWayBeforeTheMapAndTheMapBeforeTheAttribution() {
+        fun map(room: Int, parts: Int = 3) =
+            shareTopHeight(ShareFormat.Post, mapShown = true, parts = parts, room = room)
+        assertEquals(310, map(room = 700))
+        assertEquals(290, map(room = 560))
+        assertEquals(280, map(room = 461))
+        assertEquals(179, map(room = 227, parts = 9))
+        assertEquals(0, map(room = 20, parts = 40))
+        // Without a map the empty slot gives way, and the pill stays above the bottom margin.
+        val slot = shareTopHeight(ShareFormat.Post, mapShown = false, parts = 3, room = 500)
+        assertEquals(500 - 48, slot)
+    }
+
+    @Test
     fun theMapGivesUpTheHeightOfTheParts() {
         assertEquals(440, shareMapHeight(ShareFormat.Story))
         assertEquals(400, shareMapHeight(ShareFormat.Post))
