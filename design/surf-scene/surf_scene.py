@@ -151,8 +151,9 @@ UNDERLAP = 1.5
 # How far the layers reach past the window's sides and bottom.
 BLEED = 4.0
 
-# The island's origin and scale. The leaves stay 2 dp inside the round top.
-BEACH_ISLAND = (76.0, 89.0, 0.5)
+# The island's origin and scale. The leaves stay clear of the round top, which smooth corners make a little narrower than
+# the half circle of the previews.
+BEACH_ISLAND = (74.5, 89.0, 0.5)
 
 BEACH = {
     'light': dict(sand=('#F7DDB0', '#E9BE86'), wet='#E3B77E', shadow='#D9B382', foot='#A8743F',
@@ -189,7 +190,7 @@ def foot(side):
 
 def footprints():
     """The five footprints from the bottom start corner to the palm, first to last, left and right in turn."""
-    p0, p1, p2 = (11.5, 108.0), (37.0, 111.0), (57.0, 93.5)
+    p0, p1, p2 = (11.5, 108.0), (36.5, 111.0), (55.5, 93.5)
     out = []
     for i in range(5):
         t = 0.04 + i * 0.225
