@@ -6,7 +6,6 @@ package io.github.saltboard.data.model
 import io.github.saltboard.core.metric.isOpenWater
 import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.core.units.UnitSystem
-import io.github.saltboard.data.fit.FitDevice
 import io.github.saltboard.data.json.GarminJson
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json

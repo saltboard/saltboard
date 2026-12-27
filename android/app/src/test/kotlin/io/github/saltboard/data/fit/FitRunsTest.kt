@@ -5,6 +5,8 @@ package io.github.saltboard.data.fit
 
 import io.github.saltboard.data.json.GarminJson
 import io.github.saltboard.data.model.ActivityRuns
+import io.github.saltboard.data.model.FitDevice
+import io.github.saltboard.data.model.GarminProductNames
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

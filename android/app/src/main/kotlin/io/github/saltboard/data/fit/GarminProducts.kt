@@ -3,11 +3,7 @@
 
 package io.github.saltboard.data.fit
 
-/** Looks up a Garmin model name by FIT `garmin_product` id; null = unknown model. */
-fun interface GarminProductNames {
-    /** The model name for [product] ("fenix 8 Solar"), or null when unknown. */
-    fun name(product: Int): String?
-}
+import io.github.saltboard.data.model.GarminProductNames
 
 /**
  * Garmin model names by FIT `garmin_product` id (`file_id.product` / `device_info.product` of a

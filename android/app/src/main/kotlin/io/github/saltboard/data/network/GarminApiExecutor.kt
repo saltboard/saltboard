@@ -18,9 +18,11 @@ import io.github.saltboard.data.devlog.logName
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.json.GarminJson
 import io.github.saltboard.data.json.decodeGarmin
-import io.github.saltboard.data.repository.CacheOnlyRequest
-import io.github.saltboard.data.repository.DataAgeCollector
-import io.github.saltboard.data.repository.SyncStatusTracker
+import io.github.saltboard.data.request.CacheOnlyRequest
+import io.github.saltboard.data.request.DataAgeCollector
+import io.github.saltboard.data.request.PrefetchRequest
+import io.github.saltboard.data.request.QuietRequest
+import io.github.saltboard.data.request.SyncStatusTracker
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher

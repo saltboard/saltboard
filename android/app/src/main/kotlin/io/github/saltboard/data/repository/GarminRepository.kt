@@ -18,11 +18,16 @@ import io.github.saltboard.data.model.HrvSummary
 import io.github.saltboard.data.model.MaxMetDay
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.model.WeightHistory
-import io.github.saltboard.data.network.QuietRequest
+import io.github.saltboard.data.request.QuietRequest
+import io.github.saltboard.data.request.SyncStatus
+import io.github.saltboard.data.request.runCacheOnly
 import java.io.File
 import java.time.LocalDate
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
+
+/** How many days back [GarminRepository.newestCached] looks for what today has not got yet. */
+const val EARLIER_CUT_DAYS = 7L
 
 /**
  * The only entry point of feature code into Garmin data.

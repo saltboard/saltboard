@@ -23,6 +23,8 @@ import org.junit.Test
  * - `core.ui` uses no `data` package except `data.model` and `data.error`, and the pure `core`
  *   packages never use `core.ui`;
  * - `data.*` never uses `core.ui`, `feature` or `navigation`;
+ * - `data.network` and `data.request` never use `data.repository`, which is built on them;
+ * - `data.model` and `data.error` use no other `data` package except `data.json`;
  * - `di` never uses `feature` or `navigation`.
  *
  * Known violations are listed in `src/test/resources/architecture-allowlist.txt`, one per line
@@ -253,6 +255,10 @@ class ArchitectureRulesTest {
         assertNull(violation("core.ui.chart", "core.metric.DetailMetric"))
         assertNull(violation("core.metric", "data.model.Daily"))
         assertNull(violation("data.repository", "core.time.DateRange"))
+        assertNull(violation("data.network", "data.request.CacheOnlyRequest"))
+        assertNull(violation("data.repository", "data.request.SyncStatus"))
+        assertNull(violation("data.model", "data.json.GarminJson"))
+        assertNull(violation("data.model", "core.units.LengthUnit"))
         assertNull(violation("di", "data.network.HttpClients"))
         assertNull(violation("navigation", "feature.today.TodayScreen"))
         // Broken.
@@ -276,6 +282,11 @@ class ArchitectureRulesTest {
         assertNotNull(violation("data.prefs", "core.ui.Format"))
         assertNotNull(violation("data.sync", "feature.today.TodayModel"))
         assertNotNull(violation("data.cache", "navigation.Routes"))
+        assertNotNull(violation("data.network", "data.repository.GarminRepository"))
+        assertNotNull(violation("data.request", "data.repository.GarminRepository"))
+        assertNotNull(violation("data.model", "data.fit.FitParser"))
+        assertNotNull(violation("data.model", "data.error.GarminException"))
+        assertNotNull(violation("data.error", "data.network.GarminApi"))
         assertNotNull(violation("di", "feature.share.ShareFiles"))
     }
 
@@ -499,7 +510,6 @@ class ArchitectureRulesTest {
             "data.prefs.ShareOptionsStore",
             "data.prefs.Vo2HistoryDepth",
             "data.cache.CachePolicy",
-            "data.fit.GarminProductNames",
             "data.fit.GarminProducts",
         )
 
@@ -537,6 +547,23 @@ class ArchitectureRulesTest {
                 "data uses core.ui, feature or navigation",
                 listOf("data"),
                 listOf("core.ui", "feature", "navigation"),
+            ),
+            Rule(
+                "data.network or data.request uses data.repository",
+                listOf("data.network", "data.request"),
+                listOf("data.repository"),
+            ),
+            Rule(
+                "data.model uses another data package",
+                listOf("data.model"),
+                listOf("data"),
+                except = listOf("data.model", "data.json"),
+            ),
+            Rule(
+                "data.error uses another data package",
+                listOf("data.error"),
+                listOf("data"),
+                except = listOf("data.error", "data.json"),
             ),
             Rule("di uses feature or navigation", listOf("di"), listOf("feature", "navigation")),
         )

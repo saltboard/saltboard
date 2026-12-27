@@ -10,7 +10,6 @@ import io.github.saltboard.core.ui.session.SessionMetricKind
 import io.github.saltboard.core.ui.session.waveCount
 import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.data.error.GarminException
-import io.github.saltboard.data.fit.FitDevice
 import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivityDetails
 import io.github.saltboard.data.model.ActivityListItem
@@ -19,6 +18,7 @@ import io.github.saltboard.data.model.ActivityRun
 import io.github.saltboard.data.model.ActivityRuns
 import io.github.saltboard.data.model.ActivitySummary
 import io.github.saltboard.data.model.ActivityType
+import io.github.saltboard.data.model.FitDevice
 import io.github.saltboard.data.model.FitFileResult
 import io.github.saltboard.data.model.GeoPoint
 import io.github.saltboard.data.model.GeoPolyline

@@ -3,8 +3,6 @@
 
 package io.github.saltboard.data.error
 
-import io.github.saltboard.data.network.SafePath
-
 /**
  * Every failure of the data layer is one of these. ViewModels map them to UI messages (see
  * core/ui/UiState.kt). Messages never contain the API key or token, and no personal value

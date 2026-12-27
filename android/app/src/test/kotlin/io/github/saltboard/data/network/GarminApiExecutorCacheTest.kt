@@ -8,8 +8,10 @@ import io.github.saltboard.data.cache.Freshness
 import io.github.saltboard.data.cache.ResponseCache
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.ActivityListItem
-import io.github.saltboard.data.repository.DataAgeCollector
-import io.github.saltboard.data.repository.runCacheOnly
+import io.github.saltboard.data.request.DataAgeCollector
+import io.github.saltboard.data.request.PrefetchRequest
+import io.github.saltboard.data.request.QuietRequest
+import io.github.saltboard.data.request.runCacheOnly
 import io.github.saltboard.testing.RecordingDispatcher
 import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred

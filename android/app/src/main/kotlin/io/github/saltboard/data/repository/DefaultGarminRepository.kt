@@ -25,6 +25,10 @@ import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.model.WeightRange
 import io.github.saltboard.data.network.GarminApi
 import io.github.saltboard.data.network.GarminApiExecutor
+import io.github.saltboard.data.request.CacheOnlyRequest
+import io.github.saltboard.data.request.DataAgeCollector
+import io.github.saltboard.data.request.SyncStatus
+import io.github.saltboard.data.request.SyncStatusTracker
 import java.io.File
 import java.io.IOException
 import java.time.LocalDate

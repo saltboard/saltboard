@@ -6,7 +6,7 @@ package io.github.saltboard.data.network
 import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.data.cache.Freshness
 import io.github.saltboard.data.cache.MemoryResponseCache
-import io.github.saltboard.data.repository.runCacheOnly
+import io.github.saltboard.data.request.runCacheOnly
 import io.github.saltboard.testing.fakeTokens
 import java.time.LocalDate
 import kotlinx.coroutines.test.runTest

@@ -11,7 +11,7 @@ import io.github.saltboard.data.cache.Freshness
 import io.github.saltboard.data.cache.MemoryResponseCache
 import io.github.saltboard.data.cache.ResponseCache
 import io.github.saltboard.data.error.GarminException
-import io.github.saltboard.data.repository.SyncStatusTracker
+import io.github.saltboard.data.request.SyncStatusTracker
 import io.github.saltboard.testing.FakeClock
 import java.time.Instant
 import java.time.LocalDate
