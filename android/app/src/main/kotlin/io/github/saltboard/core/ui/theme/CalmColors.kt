@@ -221,7 +221,7 @@ private val CalmLightPrimary = Color(0xFF305C55)
 private val CalmLightScheme: ColorScheme = SaltboardLightColors.copy(
     primary = CalmLightPrimary,
     surfaceTint = CalmLightPrimary,
-    // Reaches 3:1 on the floating tab bar, which is as much darker as the page.
+    // As much darker as the page, so lines keep their contrast on it (4.2:1).
     outline = Color(0xFF6C7574),
     background = CalmLightPage,
     surface = CalmLightPage,

@@ -84,7 +84,7 @@
     <string name="settings_dynamic_color">බිතුපතේ වර්ණ භාවිත කරන්න</string>
     <string name="settings_dynamic_color_hint">පිටුව, තීරු සහ බොත්තම්. කාඩ්පත් ඒවායේම වර්ණ තබා ගනී.</string>
     <string name="settings_translucent_bars">විනිවිද පෙනෙන තීරු (පරීක්ෂණාත්මක)</string>
-    <string name="settings_translucent_bars_hint">සංචාලන තීරුව සහ ඉහළ තීරුව අන්තර්ගතයට උඩින්, අඩක් විනිවිද පෙනෙන සේ බොඳව පාවේ. බැටරි සුරැකුම හෝ අඩු විනිවිදභාවය ක්‍රියාත්මක විට විනිවිද පෙනීම අඩුය.</string>
+    <string name="settings_translucent_bars_hint">සංචාලන තීරුව සහ ඉහළ තීරුව අන්තර්ගතයට උඩින්, අඩක් විනිවිද පෙනෙන සේ බොඳව පාවේ. බැටරි සුරැකුම හෝ අඩු විනිවිදභාවය ක්‍රියාත්මක විට ඒවා විනිවිද නොපෙනේ.</string>
     <string name="settings_smooth_corners">සුමට කොන් (පරීක්ෂණාත්මක)</string>
     <string name="settings_smooth_corners_hint">වටකුරු කොන් වෘත්ත චාපයක් මෙන් නොව, සෘජු දාරවලට ක්‍රමයෙන් නැමේ.</string>
     <string name="settings_show_weight">බර පෙන්වන්න</string>

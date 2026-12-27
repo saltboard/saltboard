@@ -88,7 +88,7 @@
     <string name="settings_dynamic_color">Usa i colori dello sfondo</string>
     <string name="settings_dynamic_color_hint">Pagina, barre e pulsanti. Le schede mantengono i loro colori.</string>
     <string name="settings_translucent_bars">Barre traslucide (sperimentale)</string>
-    <string name="settings_translucent_bars_hint">La barra di navigazione e quella superiore fluttuano sopra il contenuto, traslucide e sfocate. Sono meno trasparenti quando è attivo il risparmio energetico o la trasparenza ridotta.</string>
+    <string name="settings_translucent_bars_hint">La barra di navigazione e quella superiore fluttuano sopra il contenuto, traslucide e sfocate. Sono opache quando è attivo il risparmio energetico o la trasparenza ridotta.</string>
     <string name="settings_smooth_corners">Angoli morbidi (sperimentale)</string>
     <string name="settings_smooth_corners_hint">Gli angoli arrotondati si raccordano gradualmente ai lati dritti, invece di seguire un arco di cerchio.</string>
     <string name="settings_show_weight">Mostra il peso</string>

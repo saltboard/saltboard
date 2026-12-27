@@ -86,7 +86,7 @@
     <string name="settings_dynamic_color">Achtergrondkleuren gebruiken</string>
     <string name="settings_dynamic_color_hint">Pagina, balken en knoppen. Blokken houden hun eigen kleuren.</string>
     <string name="settings_translucent_bars">Doorschijnende balken (experimenteel)</string>
-    <string name="settings_translucent_bars_hint">De navigatiebalk en de bovenste balk zweven boven de inhoud, doorschijnend en vervaagd. Minder doorzichtig als Batterijbesparing of verminderde transparantie aanstaat.</string>
+    <string name="settings_translucent_bars_hint">De navigatiebalk en de bovenste balk zweven boven de inhoud, doorschijnend en vervaagd. Ze zijn ondoorzichtig als Batterijbesparing of verminderde transparantie aanstaat.</string>
     <string name="settings_smooth_corners">Vloeiende hoeken (experimenteel)</string>
     <string name="settings_smooth_corners_hint">Afgeronde hoeken lopen geleidelijk over in de rechte randen in plaats van een cirkelboog te volgen.</string>
     <string name="settings_show_weight">Gewicht tonen</string>

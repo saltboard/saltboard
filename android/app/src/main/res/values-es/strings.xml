@@ -79,7 +79,7 @@
     <string name="settings_dynamic_color">Usar colores del fondo de pantalla</string>
     <string name="settings_dynamic_color_hint">Página, barras y botones. Las tarjetas conservan sus propios colores.</string>
     <string name="settings_translucent_bars">Barras translúcidas (experimental)</string>
-    <string name="settings_translucent_bars_hint">La barra de navegación y las barras superiores flotan sobre el contenido, translúcidas y difuminadas. Menos transparentes con el ahorro de batería o la transparencia reducida activados.</string>
+    <string name="settings_translucent_bars_hint">La barra de navegación y las barras superiores flotan sobre el contenido, translúcidas y difuminadas. Se vuelven opacas cuando el ahorro de batería o la transparencia reducida están activados.</string>
     <string name="settings_smooth_corners">Esquinas suaves (experimental)</string>
     <string name="settings_smooth_corners_hint">Las esquinas redondeadas pasan gradualmente a los bordes rectos en lugar de seguir un arco circular.</string>
     <string name="settings_show_weight">Mostrar peso</string>

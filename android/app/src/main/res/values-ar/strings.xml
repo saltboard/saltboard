@@ -92,7 +92,7 @@
     <string name="settings_dynamic_color">استخدام ألوان الخلفية</string>
     <string name="settings_dynamic_color_hint">الصفحة والأشرطة والأزرار. تحتفظ البطاقات بألوانها.</string>
     <string name="settings_translucent_bars">أشرطة شبه شفافة (تجريبي)</string>
-    <string name="settings_translucent_bars_hint">يطفو شريط التنقّل والأشرطة العلوية فوق المحتوى، شبه شفافة وضبابية. تصبح أقل شفافية أثناء تشغيل توفير البطارية أو تقليل الشفافية.</string>
+    <string name="settings_translucent_bars_hint">يطفو شريط التنقّل والأشرطة العلوية فوق المحتوى، شبه شفافة وضبابية. تصبح غير شفافة أثناء تشغيل توفير البطارية أو تقليل الشفافية.</string>
     <string name="settings_smooth_corners">زوايا ناعمة (تجريبي)</string>
     <string name="settings_smooth_corners_hint">تنحني الزوايا المستديرة تدريجيًا نحو الحواف المستقيمة بدلًا من اتباع قوس دائري.</string>
     <string name="settings_show_weight">إظهار الوزن</string>
