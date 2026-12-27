@@ -30,7 +30,7 @@
     <string name="fitness_vo2_changed">%3$s 从 %1$s 变为 %2$s</string>
     <string name="fitness_vo2_no_change_since">自 %1$s 起无变化</string>
     <string name="fitness_vo2_stale">自 %1$s 起无新估算</string>
-    <string name="fitness_vo2_info">Garmin 会在带心率的户外跑步或步行后更新最大摄氧量。水上运动不会更新。</string>
+    <string name="fitness_vo2_info">Garmin 会在带心率的户外跑步或步行后，或使用功率计骑行后更新最大摄氧量。所需的时长和强度因手表而异，请查看手表的说明书。</string>
     <string name="fitness_vo2_stale_why">为什么最大摄氧量没有更新</string>
     <string name="fitness_vo2_tooltip_running">%1$s · %2$s（跑步）</string>
     <string name="fitness_vo2_tooltip_cycling">%1$s · %2$s（骑行）</string>
@@ -60,7 +60,7 @@
     <plurals name="fitness_vo2_all_desc">
         <item quantity="other">最大摄氧量，%1$s：%2$d 次估算，从 %3$s 到 %4$s，最新为 %6$s 的 %5$s。</item>
     </plurals>
-    <string name="fitness_about_vo2">Garmin 对你全力运动时身体每分钟每千克体重所能利用的最大氧气量的估算。手表会在户外跑步和步行（或使用功率计骑行）时根据心率和配速进行估算。尾波冲浪和游泳不会更新它。数值越高通常代表体能越好；请与你自己的趋势比较。</string>
+    <string name="fitness_about_vo2">Garmin 对你全力运动时身体每分钟每千克体重所能利用的最大氧气量的估算。手表会在户外跑步和步行（或使用功率计骑行）时根据心率和配速进行估算。数值越高通常代表体能越好；请与你自己的趋势比较。</string>
     <string name="fitness_age_line">实际年龄 %1$d · 可达到 %2$d · Garmin 的估算</string>
     <string name="fitness_age_line_no_achievable">实际年龄 %1$d · Garmin 的估算</string>
     <string name="fitness_age_line_estimate">Garmin 的估算</string>
@@ -83,7 +83,7 @@
     <string name="fitness_factor_target">Garmin 目标 %1$s</string>
     <string name="fitness_factor_reading">读数来自 %1$s</string>
     <string name="fitness_factor_older">较早的读数</string>
-    <string name="fitness_about_age">Garmin 对你的体能与不同年龄人群相比的估算。在当前手表上，它结合了最大摄氧量、静息心率、高强度活动以及体脂率或 BMI。Garmin 未公开计算公式，因此请把它当作趋势，而非测量值。</string>
+    <string name="fitness_about_age">Garmin 对你的体能与不同年龄人群相比的估算。较新的手表使用你的活动强度、静息心率以及体脂率或 BMI；另一些手表使用最大摄氧量。请把它当作趋势，而非测量值。</string>
     <string name="metric_range_all">全部</string>
     <string name="metric_range_all_long">近 %1$s 年，每周</string>
 </resources>

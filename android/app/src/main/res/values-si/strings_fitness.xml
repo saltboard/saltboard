@@ -30,7 +30,7 @@
     <string name="fitness_vo2_changed">%3$s දින %1$s සිට %2$s දක්වා වෙනස් විය</string>
     <string name="fitness_vo2_no_change_since">%1$s සිට වෙනසක් නැත</string>
     <string name="fitness_vo2_stale">%1$s සිට අලුත් ඇස්තමේන්තුවක් නැත</string>
-    <string name="fitness_vo2_info">හෘද ස්පන්දනය සමඟ එළිමහනේ දිවීමෙන් හෝ ඇවිදීමෙන් පසු Garmin VO2max යාවත්කාලීන කරයි. ජල ක්‍රීඩාවලින් එය යාවත්කාලීන නොවේ.</string>
+    <string name="fitness_vo2_info">හෘද ස්පන්දනය සමඟ එළිමහනේ දිවීමෙන් හෝ ඇවිදීමෙන් පසු, නැතහොත් බල මීටරයක් සහිත පාපැදි ගමන්වලින් පසු Garmin VO2max යාවත්කාලීන කරයි. ඒවාට අවශ්‍ය කාලය සහ වෑයම ඔබේ ඔරලෝසුව අනුව වෙනස් වේ: එහි අත්පොත බලන්න.</string>
     <string name="fitness_vo2_stale_why">VO2max යාවත්කාලීන නොවන්නේ ඇයි</string>
     <string name="fitness_vo2_tooltip_running">%1$s · %2$s (දිවීම)</string>
     <string name="fitness_vo2_tooltip_cycling">%1$s · %2$s (පාපැදි පැදීම)</string>
@@ -62,7 +62,7 @@
         <item quantity="one">VO2max, %1$s: ඇස්තමේන්තු %2$d, %3$s සිට %4$s දක්වා, නවතම අගය %5$s (%6$s).</item>
         <item quantity="other">VO2max, %1$s: ඇස්තමේන්තු %2$d, %3$s සිට %4$s දක්වා, නවතම අගය %5$s (%6$s).</item>
     </plurals>
-    <string name="fitness_about_vo2">උපරිම වෑයමේදී, ශරීර බර කිලෝග්‍රෑමයකට මිනිත්තුවක් තුළ ඔබේ සිරුරට භාවිත කළ හැකි වැඩිම ඔක්සිජන් ප්‍රමාණය ගැන Garmin හි ඇස්තමේන්තුවයි. එළිමහනේ දිවීමේදී සහ ඇවිදීමේදී (හෝ බල මීටරයක් සහිත පාපැදි ගමන්වලදී) හෘද ස්පන්දනයෙන් සහ පේස් අගයෙන් ඔබේ ඔරලෝසුව එය ඇස්තමේන්තු කරයි. වේක්සර්ෆ් සහ පිහිනුම් සැසිවලින් එය යාවත්කාලීන නොවේ. වැඩි අගයක් බොහෝ විට වැඩි ෆිට්නස් මට්ටමක් දක්වයි; එය ඔබේම ප්‍රවණතාව සමඟ සසඳන්න.</string>
+    <string name="fitness_about_vo2">උපරිම වෑයමේදී, ශරීර බර කිලෝග්‍රෑමයකට මිනිත්තුවක් තුළ ඔබේ සිරුරට භාවිත කළ හැකි වැඩිම ඔක්සිජන් ප්‍රමාණය ගැන Garmin හි ඇස්තමේන්තුවයි. එළිමහනේ දිවීමේදී සහ ඇවිදීමේදී (හෝ බල මීටරයක් සහිත පාපැදි ගමන්වලදී) හෘද ස්පන්දනයෙන් සහ පේස් අගයෙන් ඔබේ ඔරලෝසුව එය ඇස්තමේන්තු කරයි. වැඩි අගයක් බොහෝ විට වැඩි ෆිට්නස් මට්ටමක් දක්වයි; එය ඔබේම ප්‍රවණතාව සමඟ සසඳන්න.</string>
     <string name="fitness_age_line">සැබෑ වයස %1$d · ළඟා විය හැකි %2$d · Garmin ඇස්තමේන්තුව</string>
     <string name="fitness_age_line_no_achievable">සැබෑ වයස %1$d · Garmin ඇස්තමේන්තුව</string>
     <string name="fitness_age_line_estimate">Garmin ඇස්තමේන්තුව</string>
@@ -86,7 +86,7 @@
     <string name="fitness_factor_target">Garmin ඉලක්කය %1$s</string>
     <string name="fitness_factor_reading">%1$s දින මිනුම</string>
     <string name="fitness_factor_older">පැරණි මිනුමක්</string>
-    <string name="fitness_about_age">ඔබේ ෆිට්නස් මට්ටම විවිධ වයස්වල අය සමඟ සැසඳෙන ආකාරය ගැන Garmin හි ඇස්තමේන්තුවයි. දැනට ඇති ඔරලෝසුවල එය ඔබේ VO2max අගය, විවේක හෘද ස්පන්දනය, දැඩි වෑයමේ ක්‍රියාකාරකම් සහ ශරීර මේදය හෝ BMI එකට ගනී. Garmin සූත්‍රය ප්‍රසිද්ධ නොකරන බැවින් එය මිනුමක් ලෙස නොව ප්‍රවණතාවක් ලෙස සලකන්න.</string>
+    <string name="fitness_about_age">ඔබේ ෆිට්නස් මට්ටම විවිධ වයස්වල අය සමඟ සැසඳෙන ආකාරය ගැන Garmin හි ඇස්තමේන්තුවයි. අලුත් ඔරලෝසු ඔබේ ක්‍රියාකාරකම්වල තීව්‍රතාව, විවේක හෘද ස්පන්දනය සහ ශරීර මේදය හෝ BMI භාවිත කරයි; තවත් සමහර ඔරලෝසු VO2max භාවිත කරයි. එය මිනුමක් ලෙස නොව ප්‍රවණතාවක් ලෙස සලකන්න.</string>
     <string name="metric_range_all">සියල්ල</string>
     <string name="metric_range_all_long">පසුගිය වසර %1$s, සතිපතා</string>
 </resources>

@@ -32,7 +32,7 @@
     <string name="fitness_vo2_changed">Berubah dari %1$s ke %2$s pada %3$s</string>
     <string name="fitness_vo2_no_change_since">Tidak berubah sejak %1$s</string>
     <string name="fitness_vo2_stale">Tidak ada perkiraan baru sejak %1$s</string>
-    <string name="fitness_vo2_info">Garmin memperbarui VO2max setelah lari atau jalan kaki di luar ruangan dengan denyut jantung. Olahraga air tidak memperbaruinya.</string>
+    <string name="fitness_vo2_info">Garmin memperbarui VO2max setelah lari atau jalan kaki di luar ruangan dengan denyut jantung, atau bersepeda dengan pengukur daya. Durasi dan intensitas yang diperlukan bergantung pada jam tangan Anda: lihat buku panduannya.</string>
     <string name="fitness_vo2_stale_why">Mengapa VO2max tidak diperbarui</string>
     <string name="fitness_vo2_tooltip_running">%1$s · %2$s (lari)</string>
     <string name="fitness_vo2_tooltip_cycling">%1$s · %2$s (bersepeda)</string>
@@ -62,7 +62,7 @@
     <plurals name="fitness_vo2_all_desc">
         <item quantity="other">VO2max, %1$s: %2$d perkiraan, dari %3$s hingga %4$s, terbaru %5$s pada %6$s.</item>
     </plurals>
-    <string name="fitness_about_vo2">Perkiraan Garmin tentang jumlah oksigen terbanyak yang dapat digunakan tubuh Anda saat upaya maksimal, per kilogram berat badan per menit. Jam tangan Anda memperkirakannya dari denyut jantung dan pace saat lari dan jalan kaki di luar ruangan (atau bersepeda dengan pengukur daya). Sesi wakesurf dan renang tidak memperbaruinya. Nilai yang lebih tinggi umumnya berarti lebih bugar; bandingkan dengan tren Anda sendiri.</string>
+    <string name="fitness_about_vo2">Perkiraan Garmin tentang jumlah oksigen terbanyak yang dapat digunakan tubuh Anda saat upaya maksimal, per kilogram berat badan per menit. Jam tangan Anda memperkirakannya dari denyut jantung dan pace saat lari dan jalan kaki di luar ruangan (atau bersepeda dengan pengukur daya). Nilai yang lebih tinggi umumnya berarti lebih bugar; bandingkan dengan tren Anda sendiri.</string>
 
     <string name="fitness_age_line">Usia sebenarnya %1$d · dapat dicapai %2$d · perkiraan Garmin</string>
     <string name="fitness_age_line_no_achievable">Usia sebenarnya %1$d · perkiraan Garmin</string>
@@ -86,7 +86,7 @@
     <string name="fitness_factor_target">Target Garmin %1$s</string>
     <string name="fitness_factor_reading">Pembacaan dari %1$s</string>
     <string name="fitness_factor_older">pembacaan lama</string>
-    <string name="fitness_about_age">Perkiraan Garmin tentang perbandingan kebugaran Anda dengan orang-orang dari berbagai usia. Pada jam tangan terbaru, perkiraan ini menggabungkan VO2max Anda dengan denyut jantung istirahat, aktivitas intensitas tinggi, dan lemak tubuh atau BMI. Garmin tidak memublikasikan rumusnya, jadi anggap sebagai tren, bukan hasil pengukuran.</string>
+    <string name="fitness_about_age">Perkiraan Garmin tentang perbandingan kebugaran Anda dengan orang-orang dari berbagai usia. Jam tangan yang lebih baru menggunakan intensitas aktivitas, denyut jantung istirahat, dan lemak tubuh atau BMI Anda; beberapa jam tangan lain menggunakan VO2max. Anggap sebagai tren, bukan hasil pengukuran.</string>
 
     <string name="metric_range_all">Semua</string>
     <string name="metric_range_all_long">%1$s tahun terakhir, mingguan</string>

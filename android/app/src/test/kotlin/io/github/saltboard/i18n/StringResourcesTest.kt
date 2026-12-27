@@ -47,7 +47,9 @@ import org.w3c.dom.Element
  *   draws them apart, and no Tamil text puts a case ending behind a placeholder: it depends on the
  *   last sound of the value;
  * - the time on the waves and the time in the water have different words;
- * - no text contains an emoji: TalkBack reads its name aloud.
+ * - no text contains an emoji: TalkBack reads its name aloud;
+ * - no English text says how Garmin Connect works, what Garmin does not publish or what does not
+ *   change its numbers (AGENTS.md, "No guesses about Garmin").
  */
 class StringResourcesTest {
     private val res: File = listOf(File("src/main/res"), File("app/src/main/res"))
@@ -119,6 +121,20 @@ class StringResourcesTest {
             .filter { entry -> entry.items.values.any(EMOJI::containsMatchIn) }
             .map { "${it.file}: ${it.name}" }
         assertEquals("strings with an emoji", emptyList<String>(), found)
+    }
+
+    @Test
+    fun noTextGuessesHowGarminWorks() {
+        val found = english.filter { it.items.values.any(GARMIN_GUESS::containsMatchIn) }
+            .map { "${it.file}: ${it.name}" }
+        assertEquals("a guess about Garmin", emptyList<String>(), found)
+        listOf(
+            "Garmin Connect rounds it",
+            "Garmin doesn\\'t publish the formula",
+            "Water sports do not update it",
+        ).forEach {
+            assertTrue(it, GARMIN_GUESS.containsMatchIn(it))
+        }
     }
 
     @Test
@@ -525,6 +541,11 @@ class StringResourcesTest {
          * → and ★ are text.
          */
         val EMOJI = Regex("""[\p{IsEmoji_Presentation}\x{1F000}-\x{1FAFF}\x{FE0F}]""")
+
+        /** Phrases of a text that guesses how Garmin works. A few typical ones, not every guess. */
+        val GARMIN_GUESS = Regex(
+            """Garmin Connect (rounds|calculates|counts|updates)|n\\?'t publish|do(es)? not update""",
+        )
 
         val PSEUDO_LOCALES = setOf("en-rXA", "ar-rXB")
 

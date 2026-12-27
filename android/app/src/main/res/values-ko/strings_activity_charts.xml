@@ -25,7 +25,7 @@
     <string name="act_chart_elevation_hidden">고도 차트 없음: 워치에 잘못된 고도가 기록되었어요.</string>
     <string name="act_zones_title">심박수 영역별 시간</string>
     <string name="act_zones_source_watch">워치에 설정된 영역</string>
-    <string name="act_zones_source_default">최대 심박수 %1$s bpm 기준 Garmin 기본 영역</string>
+    <string name="act_zones_source_default">최대 심박수 %1$s bpm 기준 기본 영역</string>
     <string name="act_zones_counted">심박수 기록으로 계산</string>
     <string name="act_zones_below">영역 %2$s 미만: %1$s</string>
     <string name="act_zone_short">Z%1$d</string>

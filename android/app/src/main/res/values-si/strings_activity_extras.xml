@@ -8,7 +8,7 @@
     <string name="settings_surf_art_hint">ක්‍රීඩා දර්ශන සහ විනෝද සැසඳීම්</string>
     <string name="act_sweat_loss">දහඩිය පිටවීම</string>
     <string name="act_sweat_garmin_estimate">Garmin ඇස්තමේන්තුව</string>
-    <string name="act_sweat_info_text">දහඩිය පිටවීම යනු මෙම ව්‍යායාමයේදී ඔබෙන් පිට වූ දියර ප්‍රමාණය ගැන Garmin හි ඇස්තමේන්තුවයි. එය ගණනය කරන ආකාරය Garmin ප්‍රසිද්ධ නොකරන බැවින් දළ අදහසක් ලෙස පමණක් සලකන්න. මෙය පානය කළ යුතු ප්‍රමාණය ගැන නිර්දේශයක් නොවේ.</string>
+    <string name="act_sweat_info_text">දහඩිය පිටවීම යනු මෙම ව්‍යායාමයේදී ඔබෙන් පිට වූ දියර ප්‍රමාණය ගැන Garmin හි ඇස්තමේන්තුවයි. එය දළ අදහසක් ලෙස පමණක් සලකන්න. මෙය පානය කළ යුතු ප්‍රමාණය ගැන නිර්දේශයක් නොවේ.</string>
     <plurals name="cmp_palms">
         <item quantity="one">≈ පොල් ගස් %1$s</item>
         <item quantity="other">≈ පොල් ගස් %1$s</item>

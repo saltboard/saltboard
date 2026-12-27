@@ -30,7 +30,7 @@
     <string name="fitness_vo2_changed">%3$s に %1$s から %2$s に変化</string>
     <string name="fitness_vo2_no_change_since">%1$s から変化なし</string>
     <string name="fitness_vo2_stale">%1$s 以降新しい推定なし</string>
-    <string name="fitness_vo2_info">Garmin は心拍計測ありの屋外ランニングやウォーキングの後に VO2 Max を更新します。ウォータースポーツでは更新されません。</string>
+    <string name="fitness_vo2_info">Garmin は心拍計測ありの屋外ランニングやウォーキング、またはパワーメーター付きのサイクリングの後に VO2 Max を更新します。必要な時間と強度はウォッチによって異なります。ウォッチのマニュアルをご覧ください。</string>
     <string name="fitness_vo2_stale_why">VO2 Max が更新されない理由</string>
     <string name="fitness_vo2_tooltip_running">%1$s · %2$s（ランニング）</string>
     <string name="fitness_vo2_tooltip_cycling">%1$s · %2$s（サイクリング）</string>
@@ -60,7 +60,7 @@
     <plurals name="fitness_vo2_all_desc">
         <item quantity="other">VO2 Max、%1$s：推定 %2$d 回、%3$s から %4$s、最新は %6$s の %5$s。</item>
     </plurals>
-    <string name="fitness_about_vo2">全力運動時に体が毎分使える酸素の最大量を、体重あたりで Garmin が推定したものです。ウォッチは屋外のランニングやウォーキング（またはパワーメーター付きのサイクリング）中の心拍数とペースから推定します。ウェイクサーフィンや水泳では更新されません。一般に高いほど体力があることを示します。自分の傾向と比べてください。</string>
+    <string name="fitness_about_vo2">全力運動時に体が毎分使える酸素の最大量を、体重あたりで Garmin が推定したものです。ウォッチは屋外のランニングやウォーキング（またはパワーメーター付きのサイクリング）中の心拍数とペースから推定します。一般に高いほど体力があることを示します。自分の傾向と比べてください。</string>
     <string name="fitness_age_line">実年齢 %1$d · 達成可能 %2$d · Garmin の推定値</string>
     <string name="fitness_age_line_no_achievable">実年齢 %1$d · Garmin の推定値</string>
     <string name="fitness_age_line_estimate">Garmin の推定値</string>
@@ -83,7 +83,7 @@
     <string name="fitness_factor_target">Garmin の目標 %1$s</string>
     <string name="fitness_factor_reading">%1$s の計測値</string>
     <string name="fitness_factor_older">以前の計測値</string>
-    <string name="fitness_about_age">あなたの体力が、さまざまな年齢の人と比べてどの程度かを Garmin が推定したものです。現行のウォッチでは、VO2 Max に安静時心拍数、高強度の運動、体脂肪率または BMI を組み合わせています。Garmin は計算式を公開していないため、測定値ではなく傾向として捉えてください。</string>
+    <string name="fitness_about_age">あなたの体力が、さまざまな年齢の人と比べてどの程度かを Garmin が推定したものです。新しいウォッチでは運動の強度、安静時心拍数、体脂肪率または BMI を使い、ほかの一部のウォッチでは VO2 Max を使います。測定値ではなく傾向として捉えてください。</string>
     <string name="metric_range_all">すべて</string>
     <string name="metric_range_all_long">過去 %1$s 年間、週ごと</string>
 </resources>

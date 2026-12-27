@@ -35,7 +35,7 @@
     <string name="fitness_vo2_changed">Mudou de %1$s para %2$s em %3$s</string>
     <string name="fitness_vo2_no_change_since">Sem mudança desde %1$s</string>
     <string name="fitness_vo2_stale">Nenhuma estimativa nova desde %1$s</string>
-    <string name="fitness_vo2_info">A Garmin atualiza o VO2 máximo depois de corridas ou caminhadas ao ar livre com frequência cardíaca. Esportes aquáticos não o atualizam.</string>
+    <string name="fitness_vo2_info">A Garmin atualiza o VO2 máximo depois de corridas ou caminhadas ao ar livre com frequência cardíaca, ou de pedaladas com medidor de potência. A duração e a intensidade necessárias dependem do seu relógio: consulte o manual dele.</string>
     <string name="fitness_vo2_stale_why">Por que o VO2 máximo não é atualizado</string>
     <string name="fitness_vo2_tooltip_running">%1$s · %2$s (corrida)</string>
     <string name="fitness_vo2_tooltip_cycling">%1$s · %2$s (ciclismo)</string>
@@ -69,7 +69,7 @@
         <item quantity="many">VO2 máximo, %1$s: %2$d de estimativas, de %3$s a %4$s, a mais recente %5$s em %6$s.</item>
         <item quantity="other">VO2 máximo, %1$s: %2$d estimativas, de %3$s a %4$s, a mais recente %5$s em %6$s.</item>
     </plurals>
-    <string name="fitness_about_vo2">Estimativa da Garmin da quantidade máxima de oxigênio que seu corpo consegue usar em esforço máximo, por quilograma de peso corporal por minuto. O relógio a estima pela frequência cardíaca e pelo ritmo em corridas e caminhadas ao ar livre (ou pedaladas com medidor de potência). Sessões de wakesurf e natação não a atualizam. Em geral, quanto maior, melhor o condicionamento; compare com a sua própria tendência.</string>
+    <string name="fitness_about_vo2">Estimativa da Garmin da quantidade máxima de oxigênio que seu corpo consegue usar em esforço máximo, por quilograma de peso corporal por minuto. O relógio a estima pela frequência cardíaca e pelo ritmo em corridas e caminhadas ao ar livre (ou pedaladas com medidor de potência). Em geral, quanto maior, melhor o condicionamento; compare com a sua própria tendência.</string>
 
     <string name="fitness_age_line">Idade real %1$d · possível %2$d · estimativa da Garmin</string>
     <string name="fitness_age_line_no_achievable">Idade real %1$d · estimativa da Garmin</string>
@@ -95,7 +95,7 @@
     <string name="fitness_factor_target">Meta da Garmin %1$s</string>
     <string name="fitness_factor_reading">Leitura em %1$s</string>
     <string name="fitness_factor_older">leitura mais antiga</string>
-    <string name="fitness_about_age">Estimativa da Garmin de como o seu condicionamento se compara com o de pessoas de diferentes idades. Nos relógios atuais, ela combina o VO2 máximo com a frequência cardíaca em repouso, a atividade vigorosa e a gordura corporal ou o IMC. A Garmin não publica a fórmula, então trate-a como tendência, não como medição.</string>
+    <string name="fitness_about_age">Estimativa da Garmin de como o seu condicionamento se compara com o de pessoas de diferentes idades. Os relógios mais novos usam a intensidade da sua atividade, a frequência cardíaca em repouso e a gordura corporal ou o IMC; alguns outros, o seu VO2 máximo. Trate-a como tendência, não como medição.</string>
 
     <string name="metric_range_all">Tudo</string>
     <string name="metric_range_all_long">Últimos %1$s anos, semanal</string>

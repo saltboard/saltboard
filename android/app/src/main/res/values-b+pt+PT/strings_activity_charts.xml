@@ -6,6 +6,6 @@
      other string. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
 <resources>
     <string name="act_chart_elevation_hidden">Sem gráfico de elevação: o relógio registou uma altitude inválida.</string>
-    <string name="act_zones_source_default">Zonas predefinidas da Garmin com frequência cardíaca máxima de %1$s bpm</string>
+    <string name="act_zones_source_default">Zonas predefinidas com frequência cardíaca máxima de %1$s bpm</string>
     <string name="act_zones_counted">Calculado a partir dos registos de frequência cardíaca</string>
 </resources>

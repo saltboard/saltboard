@@ -29,7 +29,7 @@
     <string name="fitness_vo2_changed">%3$s에 바뀜: 이전 %1$s, 이후 %2$s</string>
     <string name="fitness_vo2_no_change_since">%1$s부터 변화 없음</string>
     <string name="fitness_vo2_stale">%1$s 이후 새 추정값 없음</string>
-    <string name="fitness_vo2_info">Garmin은 심박수를 측정한 야외 러닝이나 걷기 후에 VO2 Max를 업데이트해요. 수상 스포츠로는 업데이트되지 않아요.</string>
+    <string name="fitness_vo2_info">Garmin은 심박수를 측정한 야외 러닝이나 걷기, 또는 파워 미터를 사용한 라이딩 후에 VO2 Max를 업데이트해요. 필요한 시간과 강도는 워치마다 다르니 워치 설명서를 확인해 주세요.</string>
     <string name="fitness_vo2_stale_why">VO2 Max가 업데이트되지 않는 이유</string>
     <string name="fitness_vo2_tooltip_running">%1$s · %2$s(러닝)</string>
     <string name="fitness_vo2_tooltip_cycling">%1$s · %2$s(사이클링)</string>
@@ -59,7 +59,7 @@
     <plurals name="fitness_vo2_all_desc">
         <item quantity="other">VO2 Max, %1$s: 추정값 %2$d개, %3$s에서 %4$s까지, 최근 값 %5$s(%6$s).</item>
     </plurals>
-    <string name="fitness_about_vo2">최대로 운동할 때 몸이 분당, 체중 킬로그램당 사용할 수 있는 최대 산소량을 Garmin이 추정한 값이에요. 워치는 야외 러닝과 걷기(또는 파워 미터를 사용한 라이딩) 중의 심박수와 페이스로 추정해요. 웨이크서핑과 수영 세션으로는 업데이트되지 않아요. 일반적으로 높을수록 체력이 좋다는 뜻이며, 자신의 추세와 비교해 보세요.</string>
+    <string name="fitness_about_vo2">최대로 운동할 때 몸이 분당, 체중 킬로그램당 사용할 수 있는 최대 산소량을 Garmin이 추정한 값이에요. 워치는 야외 러닝과 걷기(또는 파워 미터를 사용한 라이딩) 중의 심박수와 페이스로 추정해요. 일반적으로 높을수록 체력이 좋다는 뜻이며, 자신의 추세와 비교해 보세요.</string>
     <string name="fitness_age_line">실제 나이 %1$d세 · 달성 가능 %2$d세 · Garmin 추정값</string>
     <string name="fitness_age_line_no_achievable">실제 나이 %1$d세 · Garmin 추정값</string>
     <string name="fitness_age_line_estimate">Garmin 추정값</string>
@@ -82,7 +82,7 @@
     <string name="fitness_factor_target">Garmin 목표 %1$s</string>
     <string name="fitness_factor_reading">%1$s 측정값</string>
     <string name="fitness_factor_older">이전 측정값</string>
-    <string name="fitness_about_age">내 체력을 여러 연령대의 사람들과 비교해 Garmin이 추정한 값이에요. 최신 워치에서는 VO2 Max를 안정 시 심박수, 고강도 활동, 체지방률 또는 BMI와 함께 계산해요. Garmin은 계산식을 공개하지 않으므로 측정값이 아니라 추세로 봐 주세요.</string>
+    <string name="fitness_about_age">내 체력을 여러 연령대의 사람들과 비교해 Garmin이 추정한 값이에요. 최신 워치는 활동 강도, 안정 시 심박수, 체지방률 또는 BMI를 사용하고, 다른 일부 워치는 VO2 Max를 사용해요. 측정값이 아니라 추세로 봐 주세요.</string>
     <string name="metric_range_all">전체</string>
     <string name="metric_range_all_long">최근 %1$s년, 주간</string>
 </resources>

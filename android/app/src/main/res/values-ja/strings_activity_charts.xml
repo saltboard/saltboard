@@ -26,7 +26,7 @@
     <string name="act_chart_elevation_hidden">標高グラフなし：ウォッチが無効な高度を記録しました。</string>
     <string name="act_zones_title">心拍ゾーン別の時間</string>
     <string name="act_zones_source_watch">ウォッチのゾーン</string>
-    <string name="act_zones_source_default">最大心拍数 %1$s bpm に基づく Garmin のデフォルトゾーン</string>
+    <string name="act_zones_source_default">最大心拍数 %1$s bpm に基づくデフォルトゾーン</string>
     <string name="act_zones_counted">心拍数の記録から計算</string>
     <string name="act_zones_below">ゾーン %2$s 未満：%1$s</string>
     <string name="act_zone_short">Z%1$d</string>
