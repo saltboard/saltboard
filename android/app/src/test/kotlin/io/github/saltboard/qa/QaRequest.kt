@@ -4,6 +4,8 @@
 package io.github.saltboard.qa
 
 import io.github.saltboard.core.ui.AppLocale
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /**
@@ -19,6 +21,7 @@ import java.util.Locale
  * @property reduceTransparency the "Reduce transparency" accessibility setting (the same).
  * @property contrast the system's contrast ([CONTRASTS]): from medium on the app has borders on cards
  *   and stronger quiet text and grid lines.
+ * @property time the time of day the screens show; null = the usual one of [QaClock].
  */
 data class QaSystemSettings(
     val fontScales: List<Float> = listOf(1f),
@@ -28,6 +31,7 @@ data class QaSystemSettings(
     val batterySaver: Boolean = false,
     val reduceTransparency: Boolean = false,
     val contrast: Float = 0f,
+    val time: LocalTime? = null,
 ) {
     companion object {
         val DENSITIES = mapOf(
@@ -46,7 +50,11 @@ data class QaSystemSettings(
         private val THEMES = mapOf("light" to false, "dark" to true)
         private const val KEYS =
             "font_scale, screen (WIDTHxHEIGHT in dp), density, theme, battery_saver, " +
-                "reduce_transparency, contrast"
+                "reduce_transparency, contrast, time (HHMM)"
+
+        /** Four digits: the inputs of Publish evidence take no colon in a value. */
+        private val TIME = Regex("([01][0-9]|2[0-3])[0-5][0-9]")
+        private val TIME_FORMAT = DateTimeFormatter.ofPattern("HHmm", Locale.ROOT)
 
         fun parse(text: String): QaSystemSettings {
             var settings = QaSystemSettings()
@@ -74,12 +82,13 @@ data class QaSystemSettings(
 
             "theme" -> copy(darkThemes = values.map { THEMES[it] ?: bad(key, values) })
 
-            "battery_saver" -> copy(batterySaver = SWITCH[values.single()] ?: bad(key, values))
+            "battery_saver" -> copy(batterySaver = switch(key, values))
 
-            "reduce_transparency" ->
-                copy(reduceTransparency = SWITCH[values.single()] ?: bad(key, values))
+            "reduce_transparency" -> copy(reduceTransparency = switch(key, values))
 
             "contrast" -> copy(contrast = CONTRASTS[values.single()] ?: bad(key, values))
+
+            "time" -> copy(time = time(values))
 
             else -> throw QaInputException("Unknown system setting '$key'. Keys: $KEYS")
         }
@@ -88,11 +97,19 @@ data class QaSystemSettings(
             value.toFloatOrNull()?.takeIf { it in MIN_FONT..MAX_FONT }
                 ?: throw QaInputException("font_scale=$value: expected $MIN_FONT to $MAX_FONT.")
 
+        private fun switch(key: String, values: List<String>): Boolean =
+            SWITCH[values.single()] ?: bad(key, values)
+
+        private fun time(values: List<String>): LocalTime =
+            values.singleOrNull()?.takeIf(TIME::matches)?.let { LocalTime.parse(it, TIME_FORMAT) }
+                ?: bad("time", values)
+
         private fun bad(key: String, values: List<String>): Nothing {
             val allowed = when (key) {
                 "density" -> DENSITIES.keys.joinToString()
                 "theme" -> "light, dark"
                 "contrast" -> CONTRASTS.keys.joinToString() + " (one value)"
+                "time" -> "HHMM, 0000 to 2359 (one value)"
                 else -> "on or off (one value)"
             }
             throw QaInputException("$key=${values.joinToString(",")}: expected $allowed.")
@@ -254,6 +271,9 @@ data class QaRequest(
                     "state=${request.state.key} takes the screens " +
                         "${screens.joinToString { it.key }}, not ${request.screen.key}.",
                 )
+            }
+            if (request.state == QaState.AfterMidnight && request.system.time != null) {
+                throw QaInputException("state=${request.state.key} has a time of its own.")
             }
         }
 

@@ -175,8 +175,8 @@ of their cards are hidden, and the others none. With every card hidden a day cos
 - **The bar** is drawn in `heroDay` (`android/docs/design.md` §2.1) on a track of the card's hue, at least 3:1. It fills once, on the
   day's first show of today; when a refresh replaces the hint card, the number counts up once. With animations removed
   both are simply there.
-- **The scene** is a beach (`ux-art.md` §2.1) under a round top in the bottom end corner, day or night by the theme, drawn
-  once and cached. Text never stands on it. It goes first when the effective width (window ÷ font scale) is below 340 dp,
+- **The scene** is a beach (`ux-art.md` §2.1) under a round top in the bottom end corner, drawn once and cached. Today
+  it follows the time of day in five scenes from dawn to night, in both themes; a past day always shows the day scene. Text never stands on it. It goes first when the effective width (window ÷ font scale) is below 340 dp,
   before any word gets smaller, and with "Surf art" off.
 - **The footprints** on the beach repeat how near the goal is (`StepsModel.footprints`). The bar shows it exactly; the
   picture never rounds up and is hidden from TalkBack. A past day is measured by its own goal, and the number of footprints is

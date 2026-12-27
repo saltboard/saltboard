@@ -41,14 +41,37 @@ targets.
 
 ### 2.1 The beach of the steps card
 
-- **Scene:** the sea with the sun lies behind, about the lower 40 % is a beach with a foam edge, and the palm and the two
-  boards stand on it. The round top cuts no leaf of the palm.
+- **Scene:** the sea lies behind, about the lower 40 % is a beach with a foam edge, and the palm and the two boards stand on
+  it. The round top cuts no leaf of the palm.
+- **Time of day:** today's beach follows the phone's clock through five scenes with fixed hours (`BeachScene`), in the light
+  and in the dark theme alike. The real sunrise would need the location, which the app never asks for.
+
+  | Scene | From | Light | Sky |
+  |---|--:|---|---|
+  | Dawn | 5:00 | the sun half out of the sea | pink to pale yellow |
+  | Day | 8:00 | the sun high | clear light blue |
+  | Golden | 16:00 | the sun halfway down | soft blue to warm gold |
+  | Dusk | 17:30 | a large red sun touches the water | violet to orange |
+  | Night | 19:00 | a crescent moon and stars | dark blue |
+
+  The scene changes in one step: when the screen is resumed, when the phone's time or time zone is set and when the next
+  scene begins while it is shown, with a single wait, no polling, alarm or animation. **A past day** always shows the day scene, so it looks the same whenever it is opened.
+- **One set of shapes:** sea, sand, palm, boards and footprints are the same paths in every scene. A scene adds its colours, its
+  lights in the sky, their reflection on the water right under them and the shadows on the sand. Sun, moon and stars are whole: clear of the round
+  top and of the palm, and no star stands in the dark part of the moon (`StepsSceneTest`). Beside a sun there are only a few faint stars high up at dusk.
+- **Shadows:** the palm and the boards cast them along one light, the line from the point on the horizon under the sun through
+  their foot, towards the viewer. The low sun of dawn and dusk throws long ones with the crown of the palm at the end, the
+  golden sun shorter ones; the high sun and the moon leave only small pools at the foot. They are one flat, opaque shape with
+  hard edges, so that no overlap is darker, softest at night. They lie on the dry sand and touch no place of a footprint, so
+  that none reads as a sixth one.
 - **Footprints:** up to five bare footprints lead from the bottom start corner to the palm, left and right in turn, the
   nearest about 12 dp long, the farthest about 8 dp. How many there are follows the steps (`ux-home.md` §5.1). Those not
   walked yet are not drawn, not even faintly. All of them lie whole on the dry sand, clear of the trunk (`StepsSceneTest`).
 - **Right to left** the scene is mirrored: the trail starts beside the text and runs the way the goal bar fills. The
   other scenes are never mirrored.
-- **Dark:** dusk sand, and a palm in lighter greens than in the other scenes, as it is small and stands before the night sky.
+- **Colours:** every scene has its own for the dark theme, the same hues with less light, so that a noon sky does not glare on
+  the dark card. The footprints keep at least 3:1 to the sand in every scene and theme, and the leaves 1.3:1 to the sky
+  (`StepsBeachColoursTest`); at night the palm has lighter greens, as it stands before a dark sky.
 - **Drawing:** the window has one size, so the whole scene is generated in dp (§5.5). No motion: the footprints of the
   final count are there on the first frame, also while the number counts up. A layer ends just under the next one, so that none
   shines through as a hairline at the window's edges.
@@ -148,9 +171,10 @@ height on `defaultSpatialSpec()`, tagline fade on `defaultEffectsSpec()`.
 
 ### 5.5 Sources
 
-`design/surf-scene/surf_scene.py` writes the fixed-shape island motif, the palette and the whole beach of the steps card
-(`SurfSceneData.kt`); sky, sun, waves, foam and glint of the other scenes stay parametric in `SurfSceneLayout.kt`
-(unit-tested), so they stretch with any width. `SurfScene(variant)` (`core/ui/art/SurfScene.kt`) draws every background
+`design/surf-scene/surf_scene.py` writes the fixed-shape island motif and the palette (`SurfSceneData.kt`); sky, sun, waves,
+foam and glint stay parametric in `SurfSceneLayout.kt` (unit-tested), so they stretch with any width.
+`design/surf-scene/steps_beach.py` writes the whole beach of the steps card with its five scenes (`StepsBeachData.kt`) and
+renders a preview of all of them in light and dark. `SurfScene(variant)` (`core/ui/art/SurfScene.kt`) draws every background
 scene but the beach, which `StepsBeach` draws; both use `drawWithCache`, no bitmaps.
 
 ## 6. Activity screens

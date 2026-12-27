@@ -12,10 +12,10 @@ import java.time.ZoneId
 
 /**
  * The clocks of the app with synthetic data: they stand still at 15:42, when today has data for
- * every card and its activity is over. One of them goes to both the [SyntheticAccount] and the
- * [QaContainer], so the data, the ViewModels and the composables agree on the time. In the state
- * [QaState.AfterMidnight] the app has moved on into the next day ([inState]) and the data is that
- * of the evening before ([ofData]).
+ * every card and its activity is over, or at the time a render asks for. One of them goes to both
+ * the [SyntheticAccount] and the [QaContainer], so the data, the ViewModels and the composables
+ * agree on the time. In the state [QaState.AfterMidnight] the app has moved on into the next day
+ * ([inState]) and the data is that of the evening before ([ofData]).
  */
 object QaClock {
     private val TIME: LocalTime = LocalTime.of(15, 42)
@@ -30,10 +30,10 @@ object QaClock {
 
     /**
      * The clock of QA renders: today's real date, so the images show current dates, or the day near
-     * it that [dataSet] is about ([seenOn]).
+     * it that [dataSet] is about ([seenOn]), at [time] or the usual one.
      */
-    fun ofToday(dataSet: QaDataSet): AppClock =
-        at(dataSet.seenOn(SystemAppClock.today()), SystemAppClock.zone)
+    fun ofToday(dataSet: QaDataSet, time: LocalTime? = null): AppClock =
+        at(dataSet.seenOn(SystemAppClock.today()), SystemAppClock.zone, time ?: TIME)
 
     /** The app's clock in [state] on the day of the [usual] one. */
     fun inState(usual: AppClock, state: QaState): AppClock = if (state == QaState.AfterMidnight) {

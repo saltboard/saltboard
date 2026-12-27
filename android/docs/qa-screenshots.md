@@ -65,6 +65,7 @@ glyph stands there. Nothing is loaded in either case.
 | `theme` | `light`, `dark`, or both |
 | `battery_saver` | `on`/`off`: Battery Saver, which the translucent bars look reads (opaque bars without blur) |
 | `reduce_transparency` | `on`/`off`: the "Reduce transparency" accessibility setting, also read by the translucent bars look |
+| `time` | the time of day, four digits from `0000` to `2359` (one), e.g. `0630`; without it 15:42 ([Time](#time)). It is not in the file name, so several times are [several sets](#several-sets-in-one-run) |
 | `contrast` | `standard`, `medium` or `high` (one): the system's contrast. From `medium` on the app gives cards a border and stronger quiet text and grid lines ([`design.md`](design.md) §2.1), and the floating tab bar is opaque. It is not in the file name, so both looks of a screen are [two sets](#several-sets-in-one-run) |
 
 Every combination of language × font scale × window × theme × share choice × scroll position is one screenshot; a run
@@ -95,7 +96,7 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
 ### Data sets
 
 All values are computed from the date and the seed, relative to the day of the run, so the screens always show recent
-data; the same day and seed always give the same numbers ([Seed and values](#seed-and-values)). The app shows 15:42 of
+data; the same day and seed always give the same numbers ([Seed and values](#seed-and-values)). The app shows 15:42 (or `time`) of
 that day (or of the day a data set is about), whenever the job runs ([Time](#time)). Nothing comes from a real person: no names, no places, no real GPS tracks (the
 synthetic FIT files' tracks are made up), and activity ids are small made-up numbers.
 
@@ -168,10 +169,13 @@ data set and state do not change these screens.
 
 ### Time
 
-The screens show today's real date (UTC, the runner's time zone) at a fixed time, **15:42**: today has data for every card
-and its activity is over, and two renders of one day with the same settings show the same values, whatever the hour.
+The screens show today's real date (UTC, the runner's time zone) at a fixed time, **15:42** unless `system` names another
+`time`: today has data for every card and its activity is over, and two renders of one day with the same settings show the same values, whatever the hour.
 The synthetic account, the app's own clock and the ages in the attribution line ("as of …") all follow it (`QaClock`).
-Only the state `after-midnight` has a time of its own: 00:10 of that date for the app, 22:40 the evening before for the data.
+With `time=0630` they show that time instead: the day's numbers are those of that hour, and before the morning's activity
+is over the newest one is yesterday's. The beach of the steps card on `today` changes with it (`time=0600`, `1200`, `1630`,
+`1800` and `2200` show its five scenes, `docs/ux-art.md` §2.1).
+Only the state `after-midnight` has a time of its own and takes no `time`: 00:10 of that date for the app, 22:40 the evening before for the data.
 
 ### Seed and values
 
@@ -521,7 +525,7 @@ accepted on its own) and synthetic data for it (`SyntheticAccount`, a data set o
 - **One window**: the screenshot is what fits in the window; `scroll_to` shows the parts below it
   ([Scroll positions](#scroll-positions)).
 - **Today** is the day of the run (UTC), so the dates and the values of today change from day to day; the time is
-  always 15:42 ([Time](#time)), so an early morning or a late evening is not shown.
+  15:42 unless `time` says otherwise ([Time](#time)).
 - The update channel lives in a store of its own and is not an app setting here.
 - Haptics, scrolling feel, real TalkBack and performance stay manual checks on a phone.
 

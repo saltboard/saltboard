@@ -871,6 +871,9 @@ of clarity. Palette: the app palette (section 7): deep blue → aqua water, whit
   cardio get none.
 - **Micro-moments:** a reached goal is said in words with a check ("Goal of 8,000 met"), without confetti. Copy: "No activities yet. Time to catch a wave?", the 150-intensity-minutes insight ends
   "Nice work." No text contains an emoji: TalkBack reads its name aloud. Errors, numbers and labels stay plain.
+- **The beach of the steps card (`docs/ux-art.md` §2.1):** `StepsBeach` draws one set of shapes in five scenes of the day
+  (`BeachScene`: dawn, day, golden, dusk, night), each with colours for the light and the dark theme. Today's follows the
+  phone's clock by fixed hours (`rememberBeachScene`), a past day shows the day scene. Nothing moves.
 - **Background art (`docs/ux-art.md` §2, §5):** `SurfScene(variant)` in `core/ui/art/SurfScene.kt` draws the island
   with a palm and two boards, the sun on the horizon and layered waves. Sky, sun, waves, foam and glint are parametric
   (`SurfSceneLayout.kt`, unit-tested); the island motif is generated into `SurfSceneData.kt`. Two modes: **full** (fixed
@@ -911,7 +914,7 @@ of clarity. Palette: the app palette (section 7): deep blue → aqua water, whit
 - **Sources:** the sport-art generator (`art.py`, `scenes.py`, `figures.py`, `settings.py`, `gen_kt.py`,
   `gen_local_kt.py`, previews) lives in `design/sport-art/`; the region table generator is `tools/generate_scene_regions.py`; the
   background-scene generator is `design/surf-scene/surf_scene.py` (writes `SurfSceneData.kt` and
-  light/dark preview sheets). Change a generator and regenerate rather than editing the data files. Check each change in
+  light/dark preview sheets), that of the beach `design/surf-scene/steps_beach.py` (`StepsBeachData.kt`). Change a generator and regenerate rather than editing the data files. Check each change in
   light and dark at phone size.
 
 ### 10.1 Metric icons

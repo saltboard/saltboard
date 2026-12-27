@@ -20,6 +20,8 @@ import androidx.compose.ui.text.style.TextAlign
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.ui.Section
+import io.github.saltboard.core.ui.art.BeachScene
+import io.github.saltboard.core.ui.art.rememberBeachScene
 import io.github.saltboard.core.ui.components.CARD_LIST_GAP
 import io.github.saltboard.core.ui.components.DataSourceLine
 import io.github.saltboard.core.ui.components.DisclaimerLine
@@ -117,6 +119,8 @@ private fun LazyListScope.steps(day: DayView) = item(key = "hero") {
             zeroDay = day.dayState.hint != null,
             syncing = day.isToday && day.state.stepsSyncing,
             motion = day.motion,
+            // A day that is over looks the same whenever it is opened.
+            beach = if (day.isToday) rememberBeachScene() else BeachScene.Day,
         )
     }
 }

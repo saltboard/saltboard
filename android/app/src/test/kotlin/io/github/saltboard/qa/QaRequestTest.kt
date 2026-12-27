@@ -5,8 +5,10 @@ package io.github.saltboard.qa
 
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.ui.AppLocale
+import java.time.LocalTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -113,6 +115,19 @@ class QaRequestTest {
         assertEquals(0.5f, parse("system" to "contrast=medium").system.contrast)
         assertEquals(1f, parse("system" to "contrast=high").system.contrast)
         assertTrue(failure("system" to "contrast=on").contains("standard, medium, high"))
+    }
+
+    @Test
+    fun theTimeOfDayIsFourDigits() {
+        assertNull(parse().system.time)
+        assertEquals(LocalTime.of(6, 5), parse("system" to "time=0605").system.time)
+        assertEquals(LocalTime.of(23, 59), parse("system" to "time=2359").system.time)
+        for (time in listOf("2400", "0660", "630", "06:30", "0630,1200")) {
+            assertTrue(time, failure("system" to "time=$time").contains("HHMM"))
+        }
+        val message =
+            failure("screen" to "me", "state" to "after-midnight", "system" to "time=0630")
+        assertTrue(message, message.contains("a time of its own"))
     }
 
     @Test
