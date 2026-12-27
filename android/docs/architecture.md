@@ -447,12 +447,12 @@ Planned structural changes are tracked as GitHub issues.
 ## 7. Build and release
 
 - `.github/workflows/ci.yml` (pull requests and `main`): Spotless, detekt, Android Lint (`lintRelease`, with
-  baselines), unit tests with Kover, `assembleDebug`, the privacy allowlist (hosts, runtime dependency groups,
+  baselines), unit tests (with Kover on `main`), `assembleDebug`, the privacy allowlist (hosts, runtime dependency groups,
   merged manifest permissions and components, tracking SDKs), plus actionlint, yamllint, and markdownlint. JDK 21, Gradle 9.6.1 via
   `gradle/actions/setup-gradle`, which also restores the local Gradle build cache saved on `main` (what one run on
   `main` built; the unit tests are never taken from it and always run). The Gradle
-  checks run as two parallel jobs, "Android lint" and "Android tests", behind the required "Android" check,
-  which passes only when both succeed.
+  checks run as parallel jobs, "Android lint", "Android build" and the parts of "Android tests", behind the required
+  "Android" check, which passes only when all of them succeed and every test class ran in exactly one part.
 - Build channels (`docs/adr/0012-build-channels.md`, `docs/glossary.md`):
   - `dev-build-command.yml` → `dev-build.yml` → `dev-build-sign.yml`: on a `/build` PR comment from a repository
     admin, a "Saltboard Dev" APK (`-PprBuild=true`: applicationId suffix `.dev`, `BuildConfig.DEV_BUILD`,

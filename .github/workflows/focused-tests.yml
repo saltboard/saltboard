@@ -32,53 +32,27 @@ env:
   GRADLE_VERSION: "9.6.1"
 
 jobs:
-  # TEMPORARY measurement (#408): variants of the test task on one machine, one part of the classes per job.
-  measure:
+  tests:
+    name: Focused tests
     runs-on: ubuntu-latest
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [1, 2, 3, 4]
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "21"
+
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           gradle-version: ${{ env.GRADLE_VERSION }}
           cache-read-only: true
-      - name: Measure
-        working-directory: android
+
+      - name: Run the tests
         env:
-          PART: ${{ matrix.part }}
-        run: |
-          grep -m1 "model name" /proc/cpuinfo; free -m
-          gradle -q :app:compileDebugUnitTestKotlin :app:robolectricJars
-          measure() {
-            name=$1; shift
-            rm -rf app/build/test-results app/build/gc-*.log
-            start=$(date +%s)
-            gradle -q :app:testDebugUnitTest "-PexpShard=$PART/4" "$@" || echo "FAILED $name"
-            echo "VARIANT $name part $PART: $(( $(date +%s) - start )) s," \
-              "gc ms $(cat app/build/gc-*.log | grep -oE '[0-9.]+ms$' | tr -d ms | awk '{s+=$1} END {print s}')"
-            cat app/build/gc-*.log | grep Pause | grep -oE 'Pause [A-Za-z]+ .*\)' | sed -E 's/[0-9]+M.*//' | sort | uniq -c | sort -rn | head -5
-            python3 - "$name" <<'PY'
-          import glob, sys, xml.etree.ElementTree as E
-          for f in glob.glob("app/build/test-results/testDebugUnitTest/*.xml"):
-              s = E.parse(f).getroot()
-              print("CLASS", sys.argv[1], s.get("timestamp"), s.get("time"), s.get("tests"), s.get("name"))
-          PY
-          }
-          S=-XX:+UseSerialGC; C="-XX:TieredStopAtLevel=1 -XX:ReservedCodeCacheSize=256m"
-          measure nokover -PexpNoKover
-          measure serial-c1 -PexpNoKover "-PexpArgs=$S $C"
-          measure serial-c1-1g -PexpNoKover -PexpHeap=1g "-PexpArgs=$S $C"
-          measure g1-c1 -PexpNoKover "-PexpArgs=$C"
-          measure serial-c1-forks5 -PexpNoKover -PexpForks=5 "-PexpArgs=$S $C"
-          measure serial-c2-cache -PexpNoKover "-PexpArgs=$S -XX:ReservedCodeCacheSize=512m"
-          measure serial-c1-b -PexpNoKover "-PexpArgs=$S $C"
+          TEST_CLASSES: ${{ inputs.classes }}
+          TEST_REPEAT: ${{ inputs.repeat }}
+        run: tools/run-focused-tests.py

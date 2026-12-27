@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import io.github.saltboard.buildlogic.GenerateGarminProductCodes
+import io.github.saltboard.buildlogic.TestPart
 import io.github.saltboard.buildlogic.generatedKotlinClasses
 
 plugins {
@@ -326,8 +327,15 @@ val robolectricJars = tasks.register<Sync>("robolectricJars") {
 }
 
 // Line coverage of the JVM unit tests (Kover runs testDebugUnitTest itself). Measured only, no gate yet:
-// docs/code-quality-tooling.md section 2 and 4.
+// docs/code-quality-tooling.md section 2 and 4. -Pcoverage=false runs the tests without Kover, which makes them
+// about a quarter faster (CI on pull requests).
+val coverage = providers.gradleProperty("coverage").orNull?.toBooleanStrict() ?: true
 kover {
+    currentProject {
+        instrumentation {
+            disabledForAll = !coverage
+        }
+    }
     reports {
         filters {
             excludes {
@@ -375,6 +383,8 @@ val qaScreenshotInputs = listOf(
     "SCROLL_TO",
     "SETS",
 )
+// -PtestPart=2/4 runs the second of four parts of the test classes (the parallel jobs of ci.yml); without it all run.
+val testPart = providers.gradleProperty("testPart").orNull?.let(TestPart::of)
 tasks.withType<Test>().configureEach {
     // The tests always run: some read files that Gradle does not know as inputs (NOTICE, PRIVACY.md, privacy/,
     // the QA workflows), so a result from the build cache, or taken as up to date, could hide a failure.
@@ -386,6 +396,9 @@ tasks.withType<Test>().configureEach {
     testLogging {
         events("failed")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
+    if (testPart != null) {
+        exclude { !it.isDirectory && it.path !in testPart }
     }
     if (rtlPreviews) {
         systemProperty(
@@ -421,20 +434,9 @@ tasks.withType<Test>().configureEach {
         // class stays in one process, and each process loads Robolectric's Android framework itself.
         maxParallelForks = Runtime.getRuntime().availableProcessors().coerceIn(1, 4)
         maxHeapSize = "512m"
-        // TEMPORARY measurement (#408).
-        providers.gradleProperty("expForks").orNull?.let { maxParallelForks = it.toInt() }
-        providers.gradleProperty("expHeap").orNull?.let { maxHeapSize = it }
-        providers.gradleProperty("expArgs").orNull?.let { jvmArgs(it.split(" ")) }
-        jvmArgs("-Xlog:gc:file=${layout.buildDirectory.get().asFile.path}/gc-%p.log")
-        providers.gradleProperty("expShard").orNull?.let { shard ->
-            val (part, parts) = shard.split("/").map(String::toInt)
-            exclude { element ->
-                !element.isDirectory &&
-                    Math.floorMod(element.path.substringBefore('$').hashCode(), parts) != part - 1
-            }
-        }
+        // A process lives for a few minutes and mostly runs new code, so the JVM's quick compiler alone (C1) is about
+        // 30 % faster than with the optimizing one. Alone it gets a code cache of only 48 MB by default, which Compose
+        // and Robolectric fill: the JVM then stops compiling and the tests crawl.
+        jvmArgs("-XX:TieredStopAtLevel=1", "-XX:ReservedCodeCacheSize=256m")
     }
-}
-if (project.hasProperty("expNoKover")) {
-    kover { currentProject { instrumentation { disabledForAll = true } } }
 }

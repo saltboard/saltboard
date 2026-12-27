@@ -8,8 +8,9 @@ name: CI
 # Markdown, paths). No APK is published here: a PR's installable "Saltboard Dev" APK is built only on demand ("/build"
 # comment, dev-build-command.yml).
 # Required checks for merging (docs/public-repo-setup.md): "Android" and "Repository checks". "Android" is a
-# gate over two parallel jobs, "Android lint" (style, detekt, Android Lint) and "Android tests" (unit tests,
-# coverage, debug build, runtime dependency and permission allowlist).
+# gate over parallel jobs: "Android lint" (style, detekt, Android Lint), "Android build" (debug APK, runtime
+# dependency and permission allowlist) and the parts of "Android tests" (unit tests, on main with coverage). It also
+# proves that every test class ran in exactly one part.
 
 on:
   pull_request:
@@ -27,10 +28,10 @@ env:
   GRADLE_VERSION: "9.6.1"
 
 jobs:
-  # Android checks run as two parallel jobs ("Android lint" and "Android tests") behind the "Android" gate job
-  # below, which is the required check. Both jobs restore Gradle User Home from the cache that setup-gradle saves
-  # on main, including the local build cache (org.gradle.caching=true in android/gradle.properties): a pull request
-  # compiles only what differs from main. On main the build cache starts empty, so it holds one run's entries.
+  # Android checks run as parallel jobs behind the "Android" gate job below, which is the required check. Every job
+  # restores Gradle User Home from the cache that setup-gradle saves on main, including the local build cache
+  # (org.gradle.caching=true in android/gradle.properties): a pull request compiles only what differs from main.
+  # On main the build cache of a job that saves it starts empty, so it holds one run's entries.
   # The steps of a job share one Gradle daemon, so only the first pays for its start. The runner is thrown away
   # after the job, and with it the daemon.
   lint:
@@ -113,8 +114,8 @@ jobs:
             android/build/reports/detekt
           if-no-files-found: ignore
 
-  tests:
-    name: Android tests
+  build:
+    name: Android build
     runs-on: ubuntu-latest
     timeout-minutes: 45
     defaults:
@@ -146,29 +147,8 @@ jobs:
         if: github.ref == 'refs/heads/main'
         run: rm -rf ~/.gradle/caches/build-cache-*
 
-      - name: Unit tests + coverage, debug build
-        run: |
-          echo "TESTS_STARTED=$(date -u +%FT%TZ)" >> "$GITHUB_ENV"
-          gradle --stacktrace koverXmlReportDebug koverHtmlReportDebug assembleDebug
-
-      # Test results never come from the build cache (app/build.gradle.kts says why). Restored results keep the time
-      # at which the tests ran.
-      - name: The tests ran in this job
-        run: |
-          oldest=$(grep -ho '<testsuite [^>]*' app/build/test-results/testDebugUnitTest/TEST-*.xml \
-            | sed -E 's/.* timestamp="([^"]*)".*/\1/' | sort | head -n 1)
-          echo "Started: $TESTS_STARTED, oldest result: $oldest"
-          if [[ -z "$TESTS_STARTED" || "$oldest" < "$TESTS_STARTED" ]]; then
-            echo "::error::Test results are missing or come from an earlier run: keep the test task out of the build cache."
-            exit 1
-          fi
-
-      # The number of tests, the slowest classes and the line coverage (android/docs/code-quality-tooling.md 2).
-      - name: Coverage summary
-        if: ${{ !cancelled() }}
-        run: |
-          ../tools/summarize-tests.py app/build/test-results/testDebugUnitTest \
-            app/build/reports/kover/reportDebug.xml | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Debug build
+        run: gradle --stacktrace assembleDebug
 
       # Privacy allowlist (privacy/, privacy/README.md): every runtime dependency group must be allowed, no tracking SDK.
       - name: Runtime dependencies and allowlist
@@ -212,30 +192,130 @@ jobs:
         if: always()
         with:
           name: reports
-          path: |
-            android/app/build/reports
-            android/build/deps
+          path: android/build/deps
           if-no-files-found: ignore
 
+  # The unit tests. Each part compiles the app itself and runs its share of the test classes on its own machine
+  # (testPart in android/build-logic/ says which class runs where).
+  tests:
+    name: Android tests (part ${{ matrix.part }})
+    # A failed part does not stop the others: one run shows every failed test.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      # No Gradle wrapper jar is committed: setup-gradle provides a pinned Gradle.
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          gradle-version: ${{ env.GRADLE_VERSION }}
+          # The parts run the same tasks except for the tests, so on main only the first saves the cache, for all of
+          # them: setup-gradle keys an entry by job and matrix values and falls back to one of the same job.
+          cache-read-only: ${{ github.ref != 'refs/heads/main' || matrix.part != 1 }}
+          # Dependency verification reads the cached .pom and .module files without marking them used, so
+          # setup-gradle's cleanup would delete them and every later job would download them again (#210).
+          # Gradle's own cleanup still removes files unused for 30 days.
+          cache-cleanup: never
+
+      # On main, which saves the cache, the build starts without the build cache of earlier runs: main saves only its
+      # own entries, instead of all older ones too, which nothing would remove.
+      - name: Empty build cache (main)
+        if: github.ref == 'refs/heads/main' && matrix.part == 1
+        run: rm -rf ~/.gradle/caches/build-cache-*
+
+      # Coverage makes the tests about a third slower, so only main measures it (code-quality-tooling.md 2).
+      - name: Unit tests
+        env:
+          PART: ${{ matrix.part }}
+          PARTS: ${{ strategy.job-total }}
+          COVERAGE: ${{ github.ref == 'refs/heads/main' }}
+        run: |
+          echo "TESTS_STARTED=$(date -u +%FT%TZ)" >> "$GITHUB_ENV"
+          task=testDebugUnitTest
+          if [ "$COVERAGE" = true ]; then task=koverXmlReportDebug; fi
+          gradle --stacktrace ":app:$task" "-PtestPart=$PART/$PARTS" "-Pcoverage=$COVERAGE"
+
+      # Test results never come from the build cache (app/build.gradle.kts says why). Restored results keep the time
+      # at which the tests ran.
+      - name: The tests ran in this job
+        run: |
+          oldest=$(grep -ho '<testsuite [^>]*' app/build/test-results/testDebugUnitTest/TEST-*.xml \
+            | sed -E 's/.* timestamp="([^"]*)".*/\1/' | sort | head -n 1)
+          echo "Started: $TESTS_STARTED, oldest result: $oldest"
+          if [[ -z "$TESTS_STARTED" || "$oldest" < "$TESTS_STARTED" ]]; then
+            echo "::error::Test results are missing or come from an earlier run: keep the test task out of the build cache."
+            exit 1
+          fi
+
+      # The results and, on main, the coverage of this part, for the "Android" job; the HTML report shows a failed test.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: tests-part-${{ matrix.part }}
+          path: |
+            android/app/build/test-results/testDebugUnitTest/*.xml
+            android/app/build/reports
+          if-no-files-found: ignore
+          # A part that runs again replaces its results.
+          overwrite: true
+
   # The required check. It runs even when a job it needs failed, was cancelled or was skipped (a skipped
-  # required check would count as passed), and passes only when both Android jobs succeeded.
+  # required check would count as passed), and passes only when all of them succeeded (the result of "tests" is
+  # success only when every part succeeded) and every test class ran in exactly one part.
   android:
     name: Android
-    needs: [lint, tests]
+    needs: [lint, build, tests]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read # the artifacts of the parts
     steps:
-      - name: Android lint and Android tests passed
+      - name: Android lint, Android build and Android tests passed
         env:
           LINT_RESULT: ${{ needs.lint.result }}
+          BUILD_RESULT: ${{ needs.build.result }}
           TESTS_RESULT: ${{ needs.tests.result }}
         run: |
-          echo "Android lint: $LINT_RESULT, Android tests: $TESTS_RESULT"
-          if [ "$LINT_RESULT" != success ] || [ "$TESTS_RESULT" != success ]; then
-            echo "::error::Android lint and Android tests must both succeed."
+          echo "Android lint: $LINT_RESULT, Android build: $BUILD_RESULT, Android tests: $TESTS_RESULT"
+          if [ "$LINT_RESULT" != success ] || [ "$BUILD_RESULT" != success ] || [ "$TESTS_RESULT" != success ]; then
+            echo "::error::Android lint, Android build and every part of Android tests must succeed."
             exit 1
           fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: ${{ !cancelled() }}
+        with:
+          persist-credentials: false
+
+      - name: Results of the parts
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" --pattern 'tests-part-*' --dir parts
+
+      # Every test class of the sources ran in exactly one part; the number of tests, the slowest classes and, on
+      # main, the line coverage (android/docs/code-quality-tooling.md 2). `shell: bash` keeps the script's exit code
+      # in the pipe.
+      - name: Every test class ran once, summary
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: tools/summarize-tests.py android/app/src/test/kotlin parts | tee -a "$GITHUB_STEP_SUMMARY"
 
   # Dependency verification (CONTRIBUTING.md "Dependency verification"): every Gradle build checks each plugin
   # and library against the SHA-256 checksums in android/gradle/verification-metadata.xml, so a pull request that
@@ -357,6 +437,9 @@ jobs:
 
       - name: Focused tests script (tests)
         run: tools/test-run-focused-tests.py
+
+      - name: Test summary script (tests)
+        run: tools/test-summarize-tests.py
 
       # Its ktlint and detekt versions are the build's, and the pinned downloads match their checksums.
       - name: Style check script (tests)
