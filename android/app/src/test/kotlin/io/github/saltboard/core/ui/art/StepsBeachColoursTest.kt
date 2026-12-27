@@ -25,7 +25,8 @@ class StepsBeachColoursTest {
         assertEquals(BeachScene.entries, StepsBeachScenes.keys.toList())
         themes.forEach { (name, paints) ->
             assertEquals(name, StepsBeachShapes.sea.size, paints.sea.size)
-            assertEquals(name, StepsBeachShapes.land.size, paints.land.size)
+            assertEquals(name, StepsBeachShapes.ground.size, paints.ground.size)
+            assertEquals(name, StepsBeachShapes.standing.size, paints.standing.size)
         }
     }
 
@@ -33,7 +34,7 @@ class StepsBeachColoursTest {
     fun theFootprintsStandOutFromTheSand() {
         themes.forEach { (name, paints) ->
             val print = paints.footprint.colours().single()
-            paints.land[SAND].colours().forEach { sand ->
+            paints.ground[SAND].colours().forEach { sand ->
                 val ratio = contrastRatio(print, sand)
                 assertTrue("$name: $ratio", ratio >= FOOTPRINT_CONTRAST)
             }
@@ -45,7 +46,7 @@ class StepsBeachColoursTest {
     fun theLeavesStandOutFromTheSky() {
         themes.forEach { (name, paints) ->
             val sky = paints.sky.colours()[1]
-            paints.land.subList(FIRST_LEAF, FIRST_LEAF + LEAVES).forEach { leaf ->
+            paints.standing.subList(FIRST_LEAF, FIRST_LEAF + LEAVES).forEach { leaf ->
                 val ratio = contrastRatio(leaf.colours().single(), sky)
                 assertTrue("$name: $ratio", ratio >= LEAF_CONTRAST)
             }
@@ -57,7 +58,7 @@ class StepsBeachColoursTest {
         StepsBeachScenes.forEach { (scene, art) ->
             fun light(paint: ArtPaint) = paint.colours().map { relativeLuminance(it) }
             val pairs = listOf(art.light.sky to art.dark.sky) + art.light.sea.zip(art.dark.sea) +
-                (art.light.land[SAND] to art.dark.land[SAND])
+                (art.light.ground[SAND] to art.dark.ground[SAND])
             pairs.forEach { (light, dark) ->
                 assertTrue("$scene", light(light).zip(light(dark)).all { (l, d) -> d < l })
             }
@@ -67,9 +68,11 @@ class StepsBeachColoursTest {
     }
 
     private companion object {
-        /** In [BeachShapes.land]: foam, wet sand, sand, shadow, trunk, leaves. */
+        /** In [BeachShapes.ground], after the foam and the wet sand. */
         const val SAND = 2
-        const val FIRST_LEAF = 5
+
+        /** In [BeachShapes.standing], after the trunk. */
+        const val FIRST_LEAF = 1
         const val LEAVES = 7
 
         const val FOOTPRINT_CONTRAST = 2.33

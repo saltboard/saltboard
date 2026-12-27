@@ -101,7 +101,7 @@ data class QaSystemSettings(
             SWITCH[values.single()] ?: bad(key, values)
 
         private fun time(values: List<String>): LocalTime =
-            values.single().takeIf(TIME::matches)?.let { LocalTime.parse(it, TIME_FORMAT) }
+            values.singleOrNull()?.takeIf(TIME::matches)?.let { LocalTime.parse(it, TIME_FORMAT) }
                 ?: bad("time", values)
 
         private fun bad(key: String, values: List<String>): Nothing {

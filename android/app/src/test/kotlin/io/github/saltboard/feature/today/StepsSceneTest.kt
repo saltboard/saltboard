@@ -34,8 +34,8 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35], application = android.app.Application::class)
 class StepsSceneTest {
     /** The trunk, the leaves, the coconuts and the boards. */
-    private val standing = StepsBeachShapes.land.takeLast(STANDING)
-    private val sand = StepsBeachShapes.land[SAND]
+    private val standing = StepsBeachShapes.standing
+    private val sand = StepsBeachShapes.ground[SAND]
     private val prints = StepsBeachShapes.footprints
 
     @Test
@@ -73,7 +73,7 @@ class StepsSceneTest {
 
     @Test
     fun theReflectionLiesOnTheWaterRightUnderItsLight() {
-        val land = StepsBeachShapes.land
+        val land = StepsBeachShapes.ground + standing
         StepsBeachScenes.forEach { (scene, art) ->
             val glint = art.glint.d.region()
             // The disc around the sun, and that of the moon.
@@ -126,7 +126,7 @@ class StepsSceneTest {
     /** Whatever lies under the sand at the window's edge shines through there as a hairline. */
     @Test
     fun onlyTheSandReachesTheBottomEdge() {
-        val shapes = with(StepsBeachShapes) { listOf(sky) + sea + land }
+        val shapes = with(StepsBeachShapes) { listOf(sky) + sea + ground + standing }
         val bottom = shapes.filter { shape ->
             shape.region().bounds.bottom >= STEPS_BEACH_HEIGHT * PX_PER_DP
         }
@@ -162,11 +162,8 @@ class StepsSceneTest {
     private fun String.area(): Float = region().bounds.let { it.width().toFloat() * it.height() }
 
     private companion object {
-        /** In the land: after the foam and the wet sand. */
+        /** In the ground: after the foam and the wet sand. */
         const val SAND = 2
-
-        /** The shapes in front of the shadow, which lies on the sand. */
-        const val STANDING = 13
 
         const val FOOTPRINTS = 5
         const val PX_PER_DP = 10f

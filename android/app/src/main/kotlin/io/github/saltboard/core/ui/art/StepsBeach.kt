@@ -24,7 +24,8 @@ import androidx.compose.ui.unit.LayoutDirection
 internal class BeachShapes(
     val sky: String,
     val sea: List<String>,
-    val land: List<String>,
+    val ground: List<String>,
+    val standing: List<String>,
     val footprints: List<String>,
 )
 
@@ -33,7 +34,8 @@ internal class BeachShapes(
 internal class BeachPaints(
     val sky: ArtPaint,
     val sea: List<ArtPaint>,
-    val land: List<ArtPaint>,
+    val ground: List<ArtPaint>,
+    val standing: List<ArtPaint>,
     val footprint: ArtPaint,
 )
 
@@ -41,12 +43,14 @@ internal class BeachPaints(
  * What a [BeachScene] adds to the [BeachShapes].
  *
  * @property lights the sun, or the stars and the moon, between the sky and the sea.
- * @property glint their reflection, between the sea and the land.
+ * @property glint their reflection, between the sea and the ground.
+ * @property shadow the shadows of what stands on the sand, as this light throws them.
  */
 @Immutable
 internal class BeachSceneArt(
     val lights: List<ArtLayer>,
     val glint: ArtLayer,
+    val shadow: ArtLayer,
     val light: BeachPaints,
     val dark: BeachPaints,
 )
@@ -55,7 +59,8 @@ internal class BeachSceneArt(
 private object BeachPaths {
     val sky = StepsBeachShapes.sky.toPath()
     val sea = StepsBeachShapes.sea.map { it.toPath() }
-    val land = StepsBeachShapes.land.map { it.toPath() }
+    val ground = StepsBeachShapes.ground.map { it.toPath() }
+    val standing = StepsBeachShapes.standing.map { it.toPath() }
     val footprints = StepsBeachShapes.footprints.map { it.toPath() }
 }
 
@@ -71,9 +76,11 @@ private fun beachDrawing(scene: BeachScene, dark: Boolean): BeachDrawing {
     val layers = buildList {
         add(BeachPaths.sky to paints.sky.brush())
         art.lights.mapTo(this, ::drawn)
-        BeachPaths.sea.zip(paints.sea).mapTo(this) { (path, paint) -> path to paint.brush() }
+        addAll(BeachPaths.sea.zip(paints.sea.map { it.brush() }))
         add(drawn(art.glint))
-        BeachPaths.land.zip(paints.land).mapTo(this) { (path, paint) -> path to paint.brush() }
+        addAll(BeachPaths.ground.zip(paints.ground.map { it.brush() }))
+        add(drawn(art.shadow))
+        addAll(BeachPaths.standing.zip(paints.standing.map { it.brush() }))
     }
     return BeachDrawing(layers, paints.footprint.brush())
 }

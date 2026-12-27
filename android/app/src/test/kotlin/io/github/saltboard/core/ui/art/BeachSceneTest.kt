@@ -13,14 +13,12 @@ import java.time.Duration
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
-import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowLooper
 
 /** Which [BeachScene] the steps card shows at a time, and when it moves on to the next one. */
 @RunWith(RobolectricTestRunner::class)
@@ -96,10 +94,10 @@ class BeachSceneTest {
         compose.waitForIdle()
     }
 
-    /** Lets [time] pass, for the phone's clock and for what waits on the main thread. */
+    /** Lets [time] pass, for the phone's clock and for the effects, which wait on the test's. */
     private fun pass(time: Duration) {
         now += time.toMillis()
-        ShadowLooper.idleMainLooper(time.toMillis(), TimeUnit.MILLISECONDS)
+        compose.mainClock.advanceTimeBy(time.toMillis())
         compose.waitForIdle()
     }
 

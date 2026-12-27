@@ -75,7 +75,8 @@ class TodayBeachTest {
 
     @Composable
     private fun Day(today: LocalDate, now: LocalTime) {
-        val model = TodayModelBuilder.unknown(day, GarminException.Network(IOException("synthetic")))
+        val error = GarminException.Network(IOException("synthetic"))
+        val model = TodayModelBuilder.unknown(day, error)
             .copy(steps = TodaySamples.steps, summaryError = null, hasWellness = true)
         val state = TodayUiState(date = day, today = today, content = UiState(data = model))
         DayCards(
