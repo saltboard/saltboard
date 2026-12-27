@@ -365,7 +365,8 @@ class MetricHeadStatesTest {
             useUnmergedTree = true,
         ).fetchSemanticsNode()
         cases.checkThat(node.talkBackText(), equalTo(spoken))
-        cases.checkThat(spoken, node.texts(), equalTo(drawn.toList()))
+        // A blank text is the placeholder of a line.
+        cases.checkThat(spoken, node.texts().filter { it.isNotBlank() }, equalTo(drawn.toList()))
     }
 
     private fun SemanticsNode.texts(): List<String> =
