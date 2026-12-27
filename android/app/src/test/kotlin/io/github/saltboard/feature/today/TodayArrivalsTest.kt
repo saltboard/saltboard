@@ -9,14 +9,20 @@ import io.github.saltboard.data.model.DailySleep
 import io.github.saltboard.data.model.DailySummary
 import io.github.saltboard.data.model.HrvDay
 import io.github.saltboard.data.model.HrvSummary
+import io.github.saltboard.data.repository.PrefetchItem
 import io.github.saltboard.data.repository.ScreenRequests
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
 import io.github.saltboard.testing.FakeOutings
+import io.github.saltboard.testing.HeldDispatcher
 import io.github.saltboard.testing.MainDispatcherRule
 import java.time.LocalDate
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -71,12 +77,18 @@ class TodayArrivalsTest {
         answers["hrv/$date"] = HrvDay(hrvSummary = HrvSummary(lastNightAvg = 40))
     }
 
-    private fun viewModel(repo: FakeGarminRepository, date: LocalDate = day) = TodayViewModel(
+    private fun viewModel(
+        repo: FakeGarminRepository,
+        date: LocalDate = day,
+        prefetched: Flow<PrefetchItem> = emptyFlow(),
+        compute: CoroutineDispatcher = dispatcher,
+    ) = TodayViewModel(
         repo,
         FakeOutings(),
         initialDate = date,
         clock = FakeClock({ today }),
-        compute = dispatcher,
+        prefetched = prefetched,
+        compute = compute,
     )
 
     private fun FakeGarminRepository.hold(keys: List<String>) =
@@ -211,5 +223,224 @@ class TodayArrivalsTest {
         vm.refresh()
         advanceUntilIdle()
         assertNull("all final", vm.state.value.updatedAtMillis)
+    }
+
+    /** What arrives during a build waits for the next one, which has all of it. */
+    @Test
+    fun arrivalsDuringABuildShareTheNextBuild() = runTest(dispatcher) {
+        val builds = HeldDispatcher()
+        val repo = repository()
+        repo.hold(keysOf(day))
+        val vm = viewModel(repo, compute = builds)
+        advanceUntilIdle()
+        release(repo, keysOf(day).reversed())
+        assertEquals("the build of the first arrival", 1, builds.waiting)
+
+        builds.runAll()
+        advanceUntilIdle()
+        assertNull("older than what has arrived", vm.state.value.content.data)
+        assertEquals("one for all the others", 1, builds.waiting)
+        builds.runAll()
+        advanceUntilIdle()
+        assertEquals(1_000, vm.state.value.content.data!!.steps.count)
+        assertTrue(vm.state.value.content.data!!.loading.isEmpty())
+        assertEquals(0, builds.waiting)
+    }
+
+    /** A pull has ended only once the page shows its last arrival. */
+    @Test
+    fun aPullLastsUntilItsLastArrivalIsShown() = runTest(dispatcher) {
+        val builds = HeldDispatcher()
+        val repo = repository()
+        val vm = viewModel(repo, compute = builds)
+        advanceUntilIdle()
+        while (builds.waiting > 0) {
+            builds.runAll()
+            advanceUntilIdle()
+        }
+        repo.answers["summary/$day"] = DailySummary(totalSteps = 2_000, includesWellnessData = true)
+        repo.hold(listOf("summary/$day"))
+        vm.refresh()
+        advanceUntilIdle()
+        release(repo, listOf("summary/$day"))
+        while (builds.waiting > 0) {
+            assertTrue(vm.state.value.content.isRefreshing)
+            assertEquals(1_000, vm.state.value.content.data!!.steps.count)
+            builds.runAll()
+            advanceUntilIdle()
+        }
+        assertFalse(vm.state.value.content.isRefreshing)
+        assertEquals(2_000, vm.state.value.content.data!!.steps.count)
+    }
+
+    /** The rest of the load is cancelled, the screen is not: another load works. */
+    @Test
+    fun aLostLoginStopsTheOtherRequestsOfTheLoad() = runTest(dispatcher) {
+        val repo = repository()
+        val keys = listOf("summary/$day", "hrv/$day")
+        repo.errors += keys.first() to GarminException.InvalidApiKey(401)
+        repo.hold(keys)
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        release(repo, keys)
+        assertFalse(keys.last() in repo.network)
+        assertTrue(DayTile.Vitals in vm.state.value.content.data!!.loading)
+
+        repo.errors.clear()
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals(1_000, vm.state.value.content.data!!.steps.count)
+        assertEquals(40, vm.state.value.content.data!!.vitals.hrv?.lastNight)
+        assertFalse(vm.state.value.content.isRefreshing)
+    }
+
+    @Test
+    fun aDayLeftWhileItLoadsKeepsWhatHasArrived() = runTest(dispatcher) {
+        val repo = repository()
+        val slow = listOf("hrv/$day")
+        repo.hold(slow)
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        vm.showDate(day.minusDays(1))
+        advanceUntilIdle()
+        release(repo, slow)
+        assertFalse("not asked for any more", slow.single() in repo.network)
+        assertEquals(day.minusDays(1), vm.state.value.date)
+
+        val asked = repo.network.size
+        vm.showDate(day)
+        val back = vm.state.value.content.data!!
+        assertEquals(1_000, back.steps.count)
+        assertTrue(DayTile.Vitals in back.loading)
+        advanceUntilIdle()
+        assertEquals("only what is missing", slow, repo.network.drop(asked))
+        assertEquals(40, vm.state.value.content.data!!.vitals.hrv?.lastNight)
+    }
+
+    /** A second load of the day cancels the first, whose failure is then nobody's. */
+    @Test
+    fun aPullTakesThePlaceOfTheLoadBeforeIt() = runTest(dispatcher) {
+        val repo = repository()
+        val slow = listOf("hrv/$day")
+        repo.errors += slow.single() to broken
+        repo.hold(slow)
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        val first = repo.held.getValue(slow.single())
+        repo.hold(slow)
+        vm.refresh()
+        advanceUntilIdle()
+        first.complete(Unit)
+        advanceUntilIdle()
+        val waiting = vm.state.value
+        assertTrue(waiting.content.isRefreshing && waiting.isUserRefresh)
+        assertNull(waiting.content.error)
+        assertEquals(1_000, waiting.content.data!!.steps.count)
+        assertTrue(DayTile.Vitals in waiting.content.data!!.loading)
+
+        repo.errors.clear()
+        release(repo, slow)
+        assertFalse(vm.state.value.content.isRefreshing || vm.state.value.isUserRefresh)
+        assertNull(vm.state.value.content.error)
+        assertEquals(40, vm.state.value.content.data!!.vitals.hrv?.lastNight)
+        assertEquals(1, repo.network.count { it == slow.single() })
+    }
+
+    /** Prefetch brings a part before the request of the page does, which then has the last word. */
+    @Test
+    fun theCacheFillsAGapUntilTheRequestAnswers() = runTest(dispatcher) {
+        val repo = repository()
+        val slow = listOf("hrv/$day")
+        val prefetched = MutableSharedFlow<PrefetchItem>()
+        repo.hold(slow)
+        val vm = viewModel(repo, prefetched = prefetched)
+        advanceUntilIdle()
+        assertNull(vm.state.value.content.data!!.vitals.hrv)
+        repo.cached += slow
+        prefetched.emit(PrefetchItem.Day(day))
+        advanceUntilIdle()
+        assertEquals(40, vm.state.value.content.data!!.vitals.hrv?.lastNight)
+
+        repo.answers[slow.single()] = HrvDay(hrvSummary = HrvSummary(lastNightAvg = 50))
+        release(repo, slow)
+        assertEquals(50, vm.state.value.content.data!!.vitals.hrv?.lastNight)
+    }
+
+    /** The context and a new VO2max estimate are bonuses: their failures are not reported. */
+    @Test
+    fun aSilentFailureIsNeverTheOneReported() = runTest(dispatcher) {
+        val repo = repository()
+        val context = ScreenRequests.dayContext(day)
+        val silent =
+            listOf("summaries/$context", "sleeps/$context", "maxmet/${DateRange.day(day)}")
+        val failing = silent + "hrv/$day"
+        repo.errors += silent.associateWith { busy } + ("hrv/$day" to broken)
+        repo.hold(failing)
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        release(repo, failing)
+        assertEquals(broken, vm.state.value.content.error)
+
+        repo.hold(failing)
+        vm.refresh()
+        advanceUntilIdle()
+        release(repo, failing)
+        assertEquals("a pull, though it came last", broken, vm.state.value.content.error)
+
+        repo.errors -= "hrv/$day"
+        vm.refresh()
+        advanceUntilIdle()
+        assertNull(vm.state.value.content.error)
+        vm.refreshIfStale()
+        assertFalse("not asked for again", vm.state.value.content.isRefreshing)
+    }
+
+    /** The newest activity is asked for while the other parts, and the page, still wait. */
+    @Test
+    fun aTodayWithoutActivitiesLooksUpTheNewestOneAtOnce() = runTest(dispatcher) {
+        val builds = HeldDispatcher()
+        val repo = repository(today)
+        val activities = "activities/0/100/${DateRange.day(today)}/null"
+        val newest = "activities/0/1/null/null"
+        repo.hold(keysOf(today))
+        val vm = viewModel(repo, today, compute = builds)
+        advanceUntilIdle()
+        release(repo, listOf("summary/$today"))
+        assertFalse(newest in repo.network)
+        release(repo, listOf(activities))
+        assertTrue(newest in repo.network)
+        assertNull(vm.state.value.content.data)
+        assertEquals(false, vm.state.value.anyActivityEver)
+        release(repo, repo.held.keys.toList())
+        assertEquals(1, repo.network.count { it == newest })
+
+        // A pull asks again, also when it only finds the empty list of before.
+        repo.errors[activities] = broken
+        repo.cached -= newest
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals(2, repo.network.count { it == newest })
+    }
+
+    @Test
+    fun withoutAListOfActivitiesNothingIsLookedUp() = runTest(dispatcher) {
+        val repo = repository(today)
+        repo.errors["activities/0/100/${DateRange.day(today)}/null"] = broken
+        val vm = viewModel(repo, today)
+        advanceUntilIdle()
+        assertFalse("activities/0/1/null/null" in repo.network)
+        assertNull(vm.state.value.anyActivityEver)
+    }
+
+    @Test
+    fun aPullAsksForEveryPartOnce() = runTest(dispatcher) {
+        val repo = repository()
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        val asked = repo.network.size
+        repo.cached.clear()
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals(keysOf(day).sorted(), repo.network.drop(asked).sorted())
     }
 }

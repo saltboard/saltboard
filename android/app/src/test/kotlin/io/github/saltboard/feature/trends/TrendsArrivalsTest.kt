@@ -10,13 +10,19 @@ import io.github.saltboard.data.model.GoalValueV2
 import io.github.saltboard.data.model.HrvSummary
 import io.github.saltboard.data.model.MovementV2
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.PrefetchItem
 import io.github.saltboard.data.repository.ScreenRequests
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
+import io.github.saltboard.testing.HeldDispatcher
 import io.github.saltboard.testing.MainDispatcherRule
 import java.time.LocalDate
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -78,11 +84,16 @@ class TrendsArrivalsTest {
         answers["hrvs/$lastWeek"] = nights(lastWeek, 50)
     }
 
-    private fun viewModel(repo: GarminRepository) = TrendsViewModel(
+    private fun viewModel(
+        repo: GarminRepository,
+        prefetched: Flow<PrefetchItem> = emptyFlow(),
+        compute: CoroutineDispatcher = dispatcher,
+    ) = TrendsViewModel(
         TrendsPeriod.Week,
         repo,
         clock = FakeClock({ today }),
-        compute = dispatcher,
+        prefetched = prefetched,
+        compute = compute,
     )
 
     private fun FakeGarminRepository.hold(keys: List<String>) =
@@ -264,6 +275,178 @@ class TrendsArrivalsTest {
         vm.refresh()
         advanceUntilIdle()
         assertEquals(listOf(thisWeek), pulled)
+    }
+
+    /** What arrives during a build waits for the next one, which has all of it. */
+    @Test
+    fun arrivalsDuringABuildShareTheNextBuild() = runTest(dispatcher) {
+        val builds = HeldDispatcher()
+        val repo = repository()
+        repo.hold(keys)
+        val vm = viewModel(repo, compute = builds)
+        advanceUntilIdle()
+        release(repo, keys.drop(1) + keys.first())
+        assertEquals("the build of the first arrival", 1, builds.waiting)
+
+        builds.runAll()
+        advanceUntilIdle()
+        assertNull("older than what has arrived", vm.state.value.content.data)
+        assertEquals("one for all the others", 1, builds.waiting)
+        builds.runAll()
+        advanceUntilIdle()
+        val shown = vm.state.value.content.data!!
+        assertEquals(6_000.0, shown.steps.headline!!.value, EPS)
+        assertTrue(shown.pending.isEmpty())
+    }
+
+    /** A pull has ended only once the page shows its last arrival. */
+    @Test
+    fun aPullLastsUntilItsLastArrivalIsShown() = runTest(dispatcher) {
+        val builds = HeldDispatcher()
+        val repo = repository()
+        val vm = viewModel(repo, compute = builds)
+        advanceUntilIdle()
+        while (builds.waiting > 0) {
+            builds.runAll()
+            advanceUntilIdle()
+        }
+        val pulled = listOf("summaries/$thisWeek")
+        repo.answers[pulled.single()] = summaries(thisWeek, 9_000.0)
+        repo.hold(pulled)
+        vm.refresh()
+        advanceUntilIdle()
+        release(repo, pulled)
+        while (vm.state.value.content.isRefreshing) {
+            assertEquals(6_000.0, vm.state.value.content.data!!.steps.headline!!.value, EPS)
+            assertTrue("nothing left to build", builds.waiting > 0)
+            builds.runAll()
+            advanceUntilIdle()
+        }
+        assertEquals(9_000.0, vm.state.value.content.data!!.steps.headline!!.value, EPS)
+    }
+
+    /** The rest of the load is cancelled, the screen is not: another load works. */
+    @Test
+    fun aLostLoginStopsTheOtherRequestsOfTheLoad() = runTest(dispatcher) {
+        val repo = repository()
+        val failing = listOf("summaries/$thisWeek", "hrvs/$thisWeek")
+        repo.errors += failing.first() to GarminException.InvalidApiKey(401)
+        repo.hold(failing)
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        release(repo, failing)
+        assertFalse(failing.last() in repo.network)
+        val waiting = vm.state.value.content.data!!.pending
+        assertEquals(setOf(TrendsInput.Days, TrendsInput.Hrv), waiting)
+
+        repo.errors.clear()
+        vm.refresh()
+        advanceUntilIdle()
+        assertTrue(vm.state.value.content.data!!.pending.isEmpty())
+        assertEquals(6_000.0, vm.state.value.content.data!!.steps.headline!!.value, EPS)
+        assertFalse(vm.state.value.content.isRefreshing)
+    }
+
+    @Test
+    fun aWeekLeftWhileItLoadsKeepsWhatHasArrived() = runTest(dispatcher) {
+        val repo = repository()
+        val slow = listOf("hrvs/$thisWeek")
+        repo.hold(slow)
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        vm.showContaining(lastWeek.start)
+        advanceUntilIdle()
+        release(repo, slow)
+        assertFalse("not asked for any more", slow.single() in repo.network)
+        assertEquals(lastWeek, vm.state.value.range)
+
+        val asked = repo.network.size
+        vm.showContaining(today)
+        val back = vm.state.value.content.data!!
+        assertEquals(6_000.0, back.steps.headline!!.value, EPS)
+        assertEquals(setOf(TrendsInput.Hrv), back.pending)
+        advanceUntilIdle()
+        assertEquals("only what is missing", slow, repo.network.drop(asked))
+        assertEquals(40.0, vm.state.value.content.data!!.hrv.mean!!, EPS)
+    }
+
+    /** A second load of the week cancels the first, whose failure is then nobody's. */
+    @Test
+    fun aPullTakesThePlaceOfTheLoadBeforeIt() = runTest(dispatcher) {
+        val repo = repository()
+        val slow = listOf("hrvs/$thisWeek")
+        repo.errors += slow.single() to broken
+        repo.hold(slow)
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        val first = repo.held.getValue(slow.single())
+        repo.hold(slow)
+        vm.refresh()
+        advanceUntilIdle()
+        first.complete(Unit)
+        advanceUntilIdle()
+        val waiting = vm.state.value.content
+        assertTrue(waiting.isRefreshing)
+        assertNull(waiting.error)
+        assertEquals(setOf(TrendsInput.Hrv), waiting.data!!.pending)
+
+        repo.errors.clear()
+        release(repo, slow)
+        assertFalse(vm.state.value.content.isRefreshing)
+        assertNull(vm.state.value.content.error)
+        assertEquals(40.0, vm.state.value.content.data!!.hrv.mean!!, EPS)
+        assertEquals(1, repo.network.count { it == slow.single() })
+    }
+
+    /** Prefetch brings a part before the request of the page does, which then has the last word. */
+    @Test
+    fun theCacheFillsAGapUntilTheRequestAnswers() = runTest(dispatcher) {
+        val repo = repository()
+        val slow = listOf("hrvs/$thisWeek")
+        val prefetched = MutableSharedFlow<PrefetchItem>()
+        repo.hold(slow)
+        val vm = viewModel(repo, prefetched)
+        advanceUntilIdle()
+        assertNull(vm.state.value.content.data!!.hrv.mean)
+        repo.cached += slow
+        prefetched.emit(PrefetchItem.Period(thisWeek, lastWeek))
+        advanceUntilIdle()
+        assertEquals(40.0, vm.state.value.content.data!!.hrv.mean!!, EPS)
+
+        repo.answers[slow.single()] = nights(thisWeek, 60)
+        release(repo, slow)
+        assertEquals(60.0, vm.state.value.content.data!!.hrv.mean!!, EPS)
+    }
+
+    /** Only the shown week's failures are reported, also when another one arrives first. */
+    @Test
+    fun aFailureOfTheWeekBeforeIsNeverTheOneReported() = runTest(dispatcher) {
+        val repo = repository()
+        val failing = listOf("summaries/$baseline", "hrvs/$lastWeek", "hrvs/$thisWeek")
+        repo.errors += failing.zip(listOf(busy, busy, broken))
+        repo.hold(failing)
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        release(repo, failing)
+        assertEquals(broken, vm.state.value.content.error)
+
+        repo.hold(failing)
+        vm.refresh()
+        advanceUntilIdle()
+        release(repo, failing)
+        assertEquals("a pull, though it came last", broken, vm.state.value.content.error)
+    }
+
+    @Test
+    fun aPullAsksForEveryPartOnce() = runTest(dispatcher) {
+        val repo = repository()
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        val asked = repo.network.size
+        repo.cached.clear()
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals(keys.sorted(), repo.network.drop(asked).sorted())
     }
 
     private companion object {
