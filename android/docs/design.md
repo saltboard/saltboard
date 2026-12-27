@@ -109,7 +109,7 @@ The table has Vivid's values; Calm changes only the roles in the second one.
 | Role in Calm | Light | Dark |
 |---|---|---|
 | primary (and surfaceTint) / onPrimary, 7:1 | `#305C55` / `#FFFFFF` | `#8EBEB6` / `#00201C` |
-| outline | `#6C7574`, 3:1 on the floating tab bar | as above |
+| outline | `#6C7574`, 4.2:1 on the page | as above |
 | background, surface, surfaceBright | `#F0F3F2`, one page color | as above |
 | surfaceContainerLow / – / High / Highest | `#EAEDEC` `#E4E9E8` `#DEE3E2` `#D9DCDB` | as above |
 | surfaceDim, surfaceVariant, secondaryContainer, outlineVariant | `#D0D4D3` `#D3DEDA` `#C5E1DB` `#B7C2BE` | as above |
@@ -998,8 +998,9 @@ arms out), towed riders lean back with the handle at the hips. Before/after shee
   the top bar of Me and beside the key in the settings. It is a sign for "you".
 - **The own profile picture** (`core/ui/components/PersonPicture.kt`; off by default, ADR 0022) takes the glyph's place and
   size: a circle of 40 dp in the top bar of Me and in the settings, and of the icon's 24 dp on the Me tab in both bars and
-  the rail. It has no filled form, so on the tab a ring in the icon's colour says whether it is selected: 2 dp when selected,
-  1 dp when not, beside the pill and the label that every tab has. Decorative for TalkBack. It never appears in a shared
+  the rail. The pill and the label say whether the tab is selected, as for every other tab, so the picture has no ring in the
+  standard bar and the rail. Only on the selected tab of the floating bar, where the pill is dark (the light theme), a ring of 2 dp in
+  `onPrimary` lifts it off the pill; it lies inside the 24 dp, so nothing moves on a tab change. Decorative for TalkBack. It never appears in a shared
   image.
 
 ## 11. Translucent bars (experimental)
@@ -1010,15 +1011,15 @@ that floats above the content, and translucent top bars that content scrolls und
 Mapping, values and contrast numbers: `translucent-bars.md`.
 
 - **Navigation layer only.** The tab bar becomes a floating, milky capsule (inset 16 dp, 8 dp above the gesture bar) with
-  a 1 dp edge in `outline` and a soft shadow all around it. The selected tab lies on an opaque concentric pill in
+  a thin edge (0.5 dp, from `outline` toward `outlineVariant`; the 1 dp `outline` with the system's high contrast settings) and a soft shadow all around it. The selected tab lies on an opaque concentric pill in
   `primary` with a filled icon and `onPrimary` content. It is always in view on the tabs. Top bars keep their M3E content
   on a full-width translucent band. Cards, sheets, charts, data and activity colours, sport art and the surf wave stay as
   in sections 2–10.
 - **Content under chrome.** Screens use `SaltboardScreenContent` + `withTranslucentChrome()` so lists scroll under both bars and
   still end above them; screens pass `saltboardScaffoldInsets()` so snackbars float above the tab bar.
-- **Material.** Blur 24 dp + saturation ×1.6 of the recorded content (`RenderEffect`), a milky `surface` tint at 84 %
-  on the tab bar, flat (no sheen or bevel). Frosted fallback (94 % tint, no blur) in Battery Saver, with One UI
-  "Reduce transparency and blur" or "High contrast text".
+- **Material.** Blur (24 dp in the top bars, 30 dp in the tab bar) + saturation ×1.6 of the recorded content (`RenderEffect`), a milky
+  `surface` tint at 65 % on the tab bar, flat (no sheen or bevel). Opaque without blur in Battery Saver, with One UI
+  "Reduce transparency and blur" or "High contrast text", followed at once.
 - **Selection motion.** The lens's leading edge (in the direction of travel) moves on `fastSpatialSpec`, the trailing
   edge on `defaultSpatialSpec` (no delay), so it stretches by at most +24 % of its width (≤ 24 dp) on a jump to the
   next tab and +16 % (≤ 16 dp) on a longer one (never below 90 %, no height change), and overshoots through a soft
@@ -1028,7 +1029,7 @@ Mapping, values and contrast numbers: `translucent-bars.md`.
 - **Shadow.** The floating capsule casts a soft drop shadow all around it, as M3's floating elements (floating
   toolbar, FAB: elevation level 3) pair a wide ambient and a tight key shadow: ambient blur 24 dp, 4 dp down, black at
   18 % (light) / 40 % (dark); key blur 4 dp, 1 dp down, black at 10 % / 24 %. Clearly visible over light content; over
-  dark content it stays subtle and the capsule's tonal contrast separates it. The same in the frosted fallback.
+  dark content it stays subtle and the capsule's tonal contrast separates it. The same without blur.
   Drop shadows with fixed colours, not elevation: the platform scales an elevation shadow by the
   theme's shadow alphas (about 4 % ambient), which makes a soft one invisible. The standard bar is flush, tonal,
   without a shadow.

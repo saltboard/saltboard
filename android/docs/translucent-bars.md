@@ -13,12 +13,12 @@ is the floating tab bar (`FloatingTabBar`).
 
 - **A separate navigation layer.** The tab bar and the top bars float above the content; content scrolls under them
   and shows through softly. **Never in the content layer**: cards, charts and data stay solid M3E surfaces.
-- **Legibility first.** The material blurs the content behind it and lays a dense milky tint on top, so
-  buttons stay legible whatever is behind them. Pill, bar, edge and content are told apart over every content.
-- **Flat, Material 3 Expressive.** No bevels, specular highlights or refraction; only a thin edge and a soft shadow
+- **Legibility first.** The material blurs the content behind it and lays a milky tint on top, so
+  buttons stay legible whatever is behind them. The pill is told from the bar over every content.
+- **Flat, Material 3 Expressive.** No bevels, specular highlights or refraction; only a thin, quiet edge and a soft shadow
   around the floating capsule. Selection, motion and type follow M3E.
 - **Accessibility.** Less translucency when the system asks for it (Battery Saver, "Reduce transparency",
-  "High contrast text"): a frosted, near-opaque fallback. "Remove animations" snaps the springs.
+  "High contrast text"): without blur the bars are opaque. "Remove animations" snaps the springs.
 - **Always in view.** On the tabs the bar never shrinks or slides away, and every tab shows its whole label.
 - **Concentric shapes.** A capsule's radius is half its height; a nested shape's radius is its parent's minus the
   padding between them, with a fallback radius when standing alone.
@@ -27,13 +27,14 @@ is the floating tab bar (`FloatingTabBar`).
 
 | Element | Saltboard with translucent bars on | Code |
 |---|---|---|
-| Floating tab bar | Translucent capsule, 64 dp high at 100 % font and growing with the label, with circular ends of 32 dp whatever the corner style or height, 16 dp from the sides like the cards (8 dp below 360 dp), 8 dp above the gesture bar (max 560 dp wide, centred on large screens), with a 1 dp edge in `outline`. Every tab shows its whole label, all in one size (design.md §4.1). Replaces the M3E short bar / wide rail; hidden on detail screens. `FloatingTabBarLayout` works out its height, and the shell measures it and gives the tabs exactly that room and 8 dp (`TabBarShell`, design.md §4) | `navigation/FloatingTabBar.kt` (sizes in `FloatingTabBarDefaults.kt`, the lens motion in `FloatingTabBarLens.kt`, the labels in `TabLabels.kt`), `SaltboardApp.TranslucentBarsShell` over `TabBarShell.kt` |
+| Floating tab bar | Translucent capsule, 64 dp high at 100 % font and growing with the label, with circular ends of 32 dp whatever the corner style or height, 16 dp from the sides like the cards (8 dp below 360 dp), 8 dp above the gesture bar (max 560 dp wide, centred on large screens), with a thin, quiet edge (row "Edge"). Every tab shows its whole label, all in one size (design.md §4.1). Replaces the M3E short bar / wide rail; hidden on detail screens. `FloatingTabBarLayout` works out its height, and the shell measures it and gives the tabs exactly that room and 8 dp (`TabBarShell`, design.md §4) | `navigation/FloatingTabBar.kt` (sizes in `FloatingTabBarDefaults.kt`, the lens motion in `FloatingTabBarLens.kt`, the labels in `TabLabels.kt`), `SaltboardApp.TranslucentBarsShell` over `TabBarShell.kt` |
 | Selection lens | The selected tab lies on a **lens**, the only selection visual (no per-tab background): a flat, opaque pill in `primary` (in Calm the quiet one, design.md §2.1), one tab wide and 4 dp inside the bar (concentric), so its tone never depends on the content. It highlights the whole button, not only the icon; the selected icon is filled and icon and label are `onPrimary`, the label in the same style and size as the others. At least 3:1 against the bar and 4.5:1 for its label over every content (section 3). On a tab change it **springs** to the new tab (design.md §11): its two edges move on the motion scheme's springs, the leading edge (in the direction of travel) on `fastSpatialSpec` and the trailing edge on `defaultSpatialSpec`, so the pill stretches while travelling (at most +24 % of its resting width, capped at 24 dp, on a jump to the next tab, where the stretch shows most; +16 %, capped at 16 dp, on a longer jump, where the springs' lag always reaches the limit; never narrower than 90 %; no change in height), overshoots the target and settles. The overshoot goes through a soft limit, `cap × tanh(excess / cap)`: the cap is the room between a tab's end and its label (the label inset below, 5 dp), so it never reaches the neighbouring label, and 4 dp past the first or last tab, the bar's inner padding, so it never runs into the bar's rounded end. A new tap mid-flight continues from the current position and velocity. The tab switches to its selected look at once when the lens's centre crosses into a tab, so exactly one tab looks selected at any moment. A tap on another tab clicks (`VirtualKey`). A **horizontal drag** across the bar moves the same lens 1:1 with the finger, with one haptic click (`VirtualKey`, a step above a tick, as a page change) at each tab it crosses, selects the nearest tab on release with a light tick (`SegmentTick`) and springs there with the finger's velocity, at least 400 dp/s towards the tab, so the settle always shows a bounce (about 5 dp) even when the finger stopped. The haptics go through `SaltboardHaptic` and follow the system's touch-feedback setting. Positions are in start/end terms, mirrored in RTL both when drawn and when dragged. Labels are inset from the pill's ends by 5 dp, the depth of the round end where the letters stand. Reduced motion ("Remove animations"): the lens jumps | `SelectionLens` (`core/ui/translucent/SelectionLens.kt`), `FloatingTabBar` |
 | Bars / toolbars | `SaltboardTopAppBar` and `SaltboardMainTopBar` keep their content (titles, morphing icon buttons) but have no container; they sit on a full-width translucent band without a dividing line | `TranslucentTopBarContainer` |
 | Content under chrome | Screen content fills the window (`SaltboardScreenContent`); lists add the bar heights as content padding (`withTranslucentChrome()`), so cards scroll under the top bar and the tab bar and the last card still ends above the bar. An item with the keyboard's focus scrolls clear of both (`ClearOfBars`, design.md §8). Pull-to-refresh and the surf-wave bar start below the top bar | `core/ui/translucent/Translucent.kt` |
-| Translucent materials | The content under a bar is redrawn from the recorded content layers into the element's own backdrop `GraphicsLayer`, which carries a `RenderEffect` chain: blur, saturation and a luminosity band. **Top bars** ("regular" material, they carry titles): blur 24 dp, saturation ×1.6, band 50–100 % of white (light) / 0–45 % (dark), a 55 % / 60 % `surface` tint and a 22 % / 5 % top sheen. **Floating tab bar** (translucent "milky" material): blur 24 dp, saturation ×1.6, the content's full range (no luminosity band) under a milky `surface` tint of 84 %, the least at which section 3 holds, so colours behind the bar show softly and text is unreadable. Flat: no top highlight, sheen or refraction | `TranslucentBackground`, `TranslucentMaterial` |
-| Shadow | The floating capsule casts a soft drop shadow visible all around it (above and at the sides too), as M3's floating elements (floating toolbar, FAB: elevation level 3) pair two shadows: **ambient** blur 24 dp, offset 4 dp down, black at 18 % (light) / 40 % (dark), and **key** blur 4 dp, offset 1 dp down, black at 10 % / 24 %. Light theme: clearly visible over light content; dark theme: subtle, the capsule's tonal contrast does most of the separation. The same in the frosted fallback; no bevel or sheen. Drop shadows with fixed colours (`Modifier.dropShadow`), not an elevation shadow: the platform scales an elevation shadow's colours by the theme's `ambientShadowAlpha` / `spotShadowAlpha` (about 4 % and 19 %) and casts it mostly below the element, so a soft one disappears over a light screen. With blur the capsule's backdrop copy is opaque, so the shadow never shows through it or under the labels; under the 94 % frosted fallback it darkens the capsule by under 2 %, which only raises the labels' contrast | `FloatingTabBarDefaults.ambientShadow`, `keyShadow` |
-| Reduced transparency | Frosted fallback: `surface` at 94 %, no blur, the same lens. Used with Battery Saver, One UI "Reduce transparency and blur", or "High contrast text". **Not** gated on cross-window blur (`WindowManager.isCrossWindowBlurEnabled`): that is about blurring other windows behind ours, and some devices (One UI) report it off. The material is an in-app `RenderEffect`, which every hardware-rendered window draws | `translucentQuality`, `rememberTranslucentQuality` |
+| Translucent materials | The content under a bar is redrawn from the recorded content layers into the element's own backdrop `GraphicsLayer`, which carries a `RenderEffect` chain: blur, saturation and a luminosity band. **Top bars** ("regular" material, they carry titles): blur 24 dp, saturation ×1.6, band 50–100 % of white (light) / 0–45 % (dark), a 55 % / 60 % `surface` tint and a 22 % / 5 % top sheen. **Floating tab bar** (translucent "milky" material): blur 30 dp, saturation ×1.6, a band of 25–100 % of white (light) / 0–92 % (dark), narrowed only as far as section 3 needs it, under a milky `surface` tint of 65 %, so 35 % of the content's light comes through: its colours show clearly and its text is a smudge. Flat: no top highlight, sheen or refraction | `TranslucentBackground`, `TranslucentMaterial` |
+| Edge | A line of 0.5 dp, rounded up to whole pixels and so never below 1 px, 65 % of the way from `outline` to `outlineVariant` (in Calm about `#9CA6A3` in light and `#586260` in dark). It is decoration: labels, icons and the pill say what the tabs are, so it does not reach 3:1. The same with blur and without. With "High contrast text" or increased contrast (Android 14, from "Medium" on) it is the 1 dp `outline` that cards get then, too (design.md §2.1) | `FloatingTabBarDefaults.EdgeWidth`, `TranslucentMaterial.edgeColor`, `SaltboardTheme.cardBorder` |
+| Shadow | The floating capsule casts a soft drop shadow visible all around it (above and at the sides too), as M3's floating elements (floating toolbar, FAB: elevation level 3) pair two shadows: **ambient** blur 24 dp, offset 4 dp down, black at 18 % (light) / 40 % (dark), and **key** blur 4 dp, offset 1 dp down, black at 10 % / 24 %. Light theme: clearly visible over light content; dark theme: subtle, the capsule's tonal contrast does most of the separation. The same without blur; no bevel or sheen. Drop shadows with fixed colours (`Modifier.dropShadow`), not an elevation shadow: the platform scales an elevation shadow's colours by the theme's `ambientShadowAlpha` / `spotShadowAlpha` (about 4 % and 19 %) and casts it mostly below the element, so a soft one disappears over a light screen. The capsule is opaque to its shadow, through the backdrop copy with blur and through the tint without, so the shadow never shows under the labels | `FloatingTabBarDefaults.ambientShadow`, `keyShadow` |
+| Reduced transparency | Opaque: plain `surface` without blur, in both bars, with the same lens, edge and shadow. Without blur even a faint trace of the content would be sharp and shade the titles and the names of the tabs. Used with Battery Saver, One UI "Reduce transparency and blur", or "High contrast text"; the bars listen to all three while they are shown, and only then, so a switch in the quick settings takes effect at once, in both directions. **Not** gated on cross-window blur (`WindowManager.isCrossWindowBlurEnabled`): that is about blurring other windows behind ours, and some devices (One UI) report it off. The material is an in-app `RenderEffect`, which every hardware-rendered window draws | `translucentQuality`, `rememberTranslucentQuality` |
 | Corners | The bar, its shadow, edge and clip, the lens and the tabs' press ripple always have circular ends, whatever "Smooth corners" says (design.md §2.3), because on a 64 dp capsule the smooth outline makes the middle of the bar read thick and the lens's 4 dp inset from the rim look uneven at the ends; with circular ends the lens stays concentric with the bar | `FloatingTabBarDefaults.Corners`, `FloatingTabBarShapeTest` |
 | Content layer | Unchanged: cards stay solid M3E surfaces, charts, data colours, activity colours, sport art and the surf wave are untouched (nothing translucent in the content layer) | – |
 
@@ -57,24 +58,27 @@ its M3E header), and inset partial sheets.
   | Top bar (tint 55 % / 60 %), subtitle `onSurfaceVariant` | ≈ #C1C2C2, 5.2:1 | ≈ #404343, 5.9:1 |
   | Top bar title `onSurface` | 9.6:1 | 7.8:1 |
 
-- **Pill, bar, edge and content.** Whatever the page has scrolled under the bar, light or dark, the parts of the bar stay
-  apart: the pill is 3:1 against the bar around it, and the edge line is 3:1 against the bar inside it or against the
-  content outside it. The pill is opaque, so only the bar changes with the content, and by at most 16 %. The worst
+- **Labels, pill and edge.** Whatever the page has scrolled under the bar, light or dark, the labels are 4.5:1 and the
+  pill is 3:1 against the bar around it. The pill is opaque, so only the bar changes with the content. The pill sets
+  the luminosity band: over the content's full range it would fall to 2.4:1 in light and 2.8:1 in dark. The edge is
+  decoration with a promise of its own: a line that is always there, at least 1.3:1 from the bar inside it or from
+  the content outside it, and about 2.2:1 (light) and 2.9:1 (dark) from a plain page. The worst
   values over every grey and 4096 colours (`TranslucentMaterialTest`; `FloatingTabBarContrastRenderTest` reads the drawn
   pixels over a card's edge):
 
   | Palette | Labels on bar | Selected label on pill | Pill on bar | Edge |
   |---|---|---|---|---|
-  | Calm light | 10.6:1 | 7.5:1 | 4.7:1 | 3.0:1 |
-  | Calm dark | 9.1:1 | 8.3:1 | 5.7:1 | 3.7:1 |
-  | Vivid light | 11.2:1 | 6.4:1 | 4.2:1 | 3.0:1 |
-  | Vivid dark | 9.1:1 | 7.8:1 | 6.9:1 | 3.7:1 |
-  | Dynamic, any hue, light (tones 98 / 10 / 50 / 40 / 100) | 11.3:1 | 6.5:1 | 4.2:1 | 3.0:1 |
-  | Dynamic, any hue, dark (tones 6 / 90 / 60 / 80 / 20) | 9.0:1 | 7.7:1 | 6.9:1 | 3.7:1 |
+  | Calm light | 8.2:1 | 7.5:1 | 3.6:1 | 1.4:1 |
+  | Calm dark | 5.0:1 | 8.3:1 | 3.1:1 | 1.7:1 |
+  | Vivid light | 8.5:1 | 6.4:1 | 3.2:1 | 1.3:1 |
+  | Vivid dark | 5.0:1 | 7.7:1 | 3.8:1 | 1.7:1 |
+  | Dynamic, any hue, light (tones 98 / 10 / 50 / 40 / 100) | 8.6:1 | 6.1:1 | 3.0:1 | 1.3:1 |
+  | Dynamic, any hue, dark (tones 6 / 90 / 60 / 80 / 20) | 4.9:1 | 7.1:1 | 3.6:1 | 1.7:1 |
 
   WCAG luminance depends only on the tone, and Calm's pill in the wallpaper's `secondary` has the tones of `primary`, so the
-  dynamic rows hold for both color styles; the test runs both in twelve hues and in grey, and the M3 baseline (purple) scheme. The frosted fallback is
-  denser and passes the same checks. Change `TranslucentMaterial` and the test together.
+  dynamic rows hold for both color styles; the test runs both in twelve hues and in grey, and the M3 baseline (purple) scheme. The opaque bar
+  passes the same checks, and there the strong edge is at least 4.2:1. Over blurred content, which increased contrast without
+  "High contrast text" keeps, the strong edge is at least 2.2:1. Change `TranslucentMaterial` and the test together.
 - **Accessibility services.** The tab bar is a `selectableGroup` of `Role.Tab` items named by their visible labels, so
   TalkBack, Voice Access and Switch Access find all tabs at any scroll position; it is read after the screen's content.
   The top bars are the same components as in the standard look. The selection lens and the drag are decorative: tabs are
@@ -103,14 +107,14 @@ the wrappers return the exact M3E defaults.
 
 Today, Trends, Activities, metric detail and Settings in light and dark, dynamic colour on and off: cards
 visibly blur under the top bar and the tab bar (text under the tab bar must not be readable, colours still show);
-the tab bar reads as dense white milk (light) / smoky glass (dark, no white haze): colours under it show softly, text
-does not; its edge line and soft shadow set it apart from light and dark cards; the selected tab has an opaque `primary`
-pill, a filled icon and a light label, and at every scroll position the pill, the bar around it and the card behind are
+the tab bar reads as white milk (light) / smoky glass (dark, no white haze): colours under it show clearly, text
+only as a smudge that leaves the labels easy to read; its thin, quiet edge and soft shadow set it apart from light and dark cards; the selected tab has an opaque `primary`
+pill, a filled icon and a light label, and at every scroll position the pill and the bar around it are
 clearly different; every tab shows its whole label at every font size; tapping a tab springs one lens to it
 (the leading edge first, a clear stretch, an overshoot that never covers the next label, in LTR and RTL,
 for neighbouring and first-to-last jumps, and rapid taps continue smoothly) and only one tab ever looks selected; dragging along the bar moves the lens, clicks
 at each tab, selects on release and springs there with the finger's speed, with a visible bounce; with "Remove animations" the lens jumps; the tab bar never moves while scrolling; detail
-screens hide it; the last card and the snackbar sit above it; Battery Saver (or One UI "Reduce transparency and
-blur") switches to the frosted look on return to the app; TalkBack reads tabs as before; turning the switch off
+screens hide it; the last card and the snackbar sit above it; Battery Saver, switched from the quick settings (or One UI
+"Reduce transparency and blur"), makes both bars opaque at once, and see-through again when it goes off; TalkBack reads tabs as before; turning the switch off
 restores the M3E bars without leaving Settings and changes no corner; after a navigation (Settings → App language, a tab change, opening a
 detail screen and going back) the new screen's bars never show the previous screen's colours, not even for a frame.
