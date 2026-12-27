@@ -9,6 +9,7 @@ import io.github.saltboard.data.model.HrvDay
 import io.github.saltboard.data.model.HrvSummary
 import io.github.saltboard.data.repository.Fetched
 import io.github.saltboard.data.repository.Part
+import io.github.saltboard.data.repository.PartArrival
 import java.io.IOException
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
@@ -111,8 +112,10 @@ class TodayPartsTest {
     @Test
     fun aCachePeekOnlyFillsTheGaps() {
         val inMemory = TodayRequests.summary.merge(TodayParts(date), Fetched(summary(900), 5_000L))
-        val cached = TodayRequests.summary.merge(TodayParts(date), Fetched(summary(100), 1_000L))
-            .let { TodayRequests.hrv.merge(it, Fetched(Part.Loaded(null), 2_000L)) }
+        val cached = listOf(
+            TodayRequests.summary.arrival(Fetched(summary(100), 1_000L)),
+            TodayRequests.hrv.arrival(Fetched(Part.Loaded(null), 2_000L)),
+        )
         val filled = inMemory.filledFrom(cached)
         // The newer summary and its fetch time stay; the missing HRV comes from the cache.
         assertEquals(summary(900), filled.summary)
@@ -122,6 +125,19 @@ class TodayPartsTest {
         val failed = TodayRequests.hrv.merge(TodayParts(date), Fetched(Part.Failed(error), null))
         assertEquals(Part.Failed(error), failed.filledFrom(cached).hrv)
     }
+
+    @Test
+    fun everyPartHasOneRequestAndItsOwnPlace() {
+        assertEquals(DayPart.entries, TodayRequests.all.map { it.key })
+        for (request in TodayRequests.all) {
+            val parts = request.merge(TodayParts(date), Fetched(Part.Failed(error), null))
+            val arrived = DayPart.entries.filter { parts.part(it) != null }
+            assertEquals(listOf(request.key), arrived)
+        }
+    }
+
+    private fun TodayParts.filledFrom(cached: List<PartArrival<TodayParts>>) =
+        cached.fold(this) { parts, arrival -> arrival.intoGap(parts) }
 
     /** [this] with [key] failed with [error] (only for parts not yet arrived). */
     private fun TodayParts.copyFailed(key: DayPart, error: GarminException): TodayParts {

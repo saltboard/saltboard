@@ -82,7 +82,8 @@ internal class TodayStepsSync(
                 val status = repository.syncStatus.value
                 val blocked = status.offline || status.isRateLimited(clock.nowMillis())
                 if (blocked || !mayFetch(date)) continue
-                val fetched = TodayRequests.summary.load(repository, date, refresh = true)
+                val fetched =
+                    TodayRequests.summary.load(repository, TodayParts(date), refresh = true)
                 val error = fetched.value.errorOrNull
                 // A lost login: SessionManager signs out (reported by the executor).
                 if (error?.requiresLogin == true) return@launch

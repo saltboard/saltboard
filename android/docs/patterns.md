@@ -105,3 +105,70 @@ where the rename fails, `replaceFile` deletes the old file before it tries again
 | `data.request` (how a request runs: cache only, prefetch, quiet; data age, sync status) | never `data.repository` |
 | `data.network` | never `data.repository`; it reads how to run a request from `data.request` |
 | `data.repository` | all of them; features talk to it |
+
+## Parts
+
+A **part** is the answer to one request behind a screen: pending (`null`), `Part.Loaded` or `Part.Failed`. A page (a day,
+a period, Me) holds its parts in one immutable class with a typed property per part, which implements `PageParts`
+(`data/repository/PageParts.kt`):
+
+```kotlin
+data class TodayParts(
+    val date: LocalDate,
+    val hrv: Part<HrvDay?>? = null,
+    // …
+    override val fetchedAt: Map<DayPart, Long> = emptyMap(),
+) : PageParts<TodayParts, DayPart> {
+    override fun withAges(ages: Map<DayPart, Long>): TodayParts = copy(fetchedAt = ages)
+}
+```
+
+| Piece | What it does |
+|---|---|
+| `PartSlot(key, read, write)` | the place of a part. `merge` is the one rule: a new answer replaces the old one with its age, and a failure never replaces a value |
+| `PartRequest` | a slot with the request that fills it. The screen says in `load` what it asks for; `arrive` loads, `peek` reads the cache alone |
+| `PartArrival` | an answer on its way: `into(parts)` merges it, `intoGap(parts)` only where the part is still pending (a cache peek), `error` says why it failed |
+
+- **Typed, not a map from keys to values**: the model builder reads `parts.hrv` with its type, a part of the wrong type
+  does not compile, and nothing is cast. The price is one `read` and one `write` per part.
+- **Merge into the parts on hand** when the answer arrives, never into those from before the request: other parts have
+  arrived since. The ViewModel does it on the main dispatcher.
+- **What a write keeps** belongs to the slot: the VO2max of Me keeps the older years it has (`MeRequests.vo2`).
+- **An age counts only where it says something about the page**: the period before and the baseline of Trends are closed, so
+  their requests bring none (`RequestScope`).
+- Today and Trends use `PartRequest` (`DayRequest`, `TrendsRequest`). Me has one page and reads the newest day the cache
+  has, so its `MeRequest` is a `PartSlot` with its own `load` and `peek`.
+
+## A new card on an overview screen
+
+With the Body Battery and stress card of Today (`feature/today`) as the example:
+
+1. **Request**: `DayCalls.bodyBattery` in `data/repository/DayCalls.kt`, also in the list `day` (or `context`): a call that
+   is in neither is never asked for. Prefetch and the background refresh take it from there. A card that reads parts already
+   there needs no new request and no slot. On Trends the request is in `PeriodCalls.kt`, with its lists `compared` and
+   `shownOnly`; on Me in `feature/me/MeLoader.kt`. A new Garmin request first needs "A new Garmin request".
+2. **Slot**: a key in `DayPart`, a property in `TodayParts` with its line in `part(key)`, and the entry in `TodayRequests`
+   (`TodayParts.kt`), which also goes into `all`:
+
+   ```kotlin
+       val bodyBattery: DayRequest<BodyBatteryDay?> =
+           DayRequest(DayPart.BodyBattery, DayCalls.bodyBattery, { bodyBattery }) {
+               copy(bodyBattery = it)
+           }
+   ```
+
+3. **Model**: a class with what the card shows (`BodyBatteryStressModel`), built from the parts in `TodayModelBuilder`
+   (`TodayModel.kt`): pure, with a unit test.
+4. **`Section`** (`core/ui/Section.kt`): the builder says `Loading` until every part the card reads has settled, then
+   `Shown` with a value, else `Failed` or `Hidden`. Trends names the parts a card waits for in `TrendsSummary.pending` instead.
+5. **`cardSection`** (`core/ui/components/CardList.kt`): the card in the list (`changeAndStress` in `TodayDayCards.kt`) with
+   its skeleton in the size of the card and Retry. The skeleton also goes into `RowSkeleton` (`TodayCards.kt`), the page
+   before any card has arrived.
+6. **Arrange Today**: an entry in `TodayCard` (`data/model/TodayArrangement.kt`) at its default place, with an id that never
+   changes. The compiler then asks for the requests the card reads (`DayCalls.of`, so a hidden card asks for nothing of its
+   own) and its name and badge (`feature/arrange/ArrangeRow.kt`). It does not ask for `CardsWithoutData.kt` (does this watch
+   have values for the card?), nor for the id in [qa-screenshots.md](qa-screenshots.md). Trends and Me have a fixed order.
+7. **Texts** in every shipped language ([ux-i18n.md](../../docs/ux-i18n.md)). "Data from Garmin" stands once under the title
+   of the page, so a card brings none of its own.
+8. **QA state**: values for it in `SyntheticAccount` (`app/src/test/kotlin/io/github/saltboard/qa`), then a look at `loaded`,
+   `loading` and `failed` ([qa-screenshots.md](qa-screenshots.md)). `TodayQaStatesTest` holds the states of Today.

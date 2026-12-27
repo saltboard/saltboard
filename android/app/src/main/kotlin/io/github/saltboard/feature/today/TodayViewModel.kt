@@ -321,7 +321,7 @@ class TodayViewModel(
             coroutineScope {
                 for (request in requests()) {
                     launch {
-                        val arrival = request.arrive(repository, date, refresh)
+                        val arrival = request.arrive(repository, partsOf(date), refresh)
                         val error = arrival.error
                         // The executor already told SessionManager: it signs out, Login shows.
                         if (error?.requiresLogin == true) {
@@ -329,10 +329,10 @@ class TodayViewModel(
                             return@launch
                         }
                         // Every arrival resumes on the ViewModel's main dispatcher, one at a time.
-                        if (error != null && arrival.key !in TodayParts.SILENT) failures += error
+                        if (error != null && request.key !in TodayParts.SILENT) failures += error
                         parts[date] = arrival.into(partsOf(date))
                         arrivals.send(Unit)
-                        if (arrival.key == DayPart.Activities) onActivities(date, refresh)
+                        if (request.key == DayPart.Activities) onActivities(date, refresh)
                     }
                 }
             }
@@ -392,14 +392,13 @@ class TodayViewModel(
      * never replaced. Never goes to Garmin.
      */
     private suspend fun peekInto(date: LocalDate) {
+        val before = partsOf(date)
         val cached = coroutineScope {
-            requests().map { async { it.peek(repository, date) } }
-                .awaitAll()
-                .fold(TodayParts(date)) { found, arrival -> arrival?.into(found) ?: found }
+            requests().map { async { it.peek(repository, before) } }.awaitAll().filterNotNull()
         }
         val current = partsOf(date)
-        val filled = current.filledFrom(cached)
-        if (filled == current) return
+        val filled = cached.fold(current) { parts, arrival -> arrival.intoGap(parts) }
+        if (filled === current) return
         parts[date] = filled
         rebuild(date)
     }

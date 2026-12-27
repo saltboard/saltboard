@@ -11,7 +11,10 @@ import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.model.HrvSummary
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.PageParts
 import io.github.saltboard.data.repository.Part
+import io.github.saltboard.data.repository.PartArrival
+import io.github.saltboard.data.repository.PartSlot
 import io.github.saltboard.data.repository.loadPart
 import io.github.saltboard.data.repository.map
 import java.time.LocalDate
@@ -38,7 +41,6 @@ enum class MePart {
  * @property pastAges the fitness ages of half a year that are on the phone ([PastAges]).
  * @property activities the activity index as it lies on the phone; null when there is none.
  * @property pastSports the sports that are over, as far as the phone knows ([pastSports]).
- * @property fetchedAt when the live data of each part was fetched (epoch millis).
  */
 data class MeParts(
     val today: LocalDate,
@@ -54,8 +56,10 @@ data class MeParts(
     val pastAges: Map<LocalDate, Double> = emptyMap(),
     val activities: ActivityIndex? = null,
     val pastSports: List<PastSport> = emptyList(),
-    val fetchedAt: Map<MePart, Long> = emptyMap(),
-) {
+    override val fetchedAt: Map<MePart, Long> = emptyMap(),
+) : PageParts<MeParts, MePart> {
+    override fun withAges(ages: Map<MePart, Long>): MeParts = copy(fetchedAt = ages)
+
     private val all
         get() = listOf(
             days,
@@ -87,47 +91,31 @@ data class MeParts(
 
 /** The request of one part and where its result goes. */
 class MeRequest<T>(
-    val key: MePart,
+    key: MePart,
     private val call: suspend MeLoader.(LocalDate, Boolean) -> T,
-    private val read: MeParts.() -> Part<T>?,
-    private val write: MeParts.(Part<T>) -> MeParts,
-) {
+    read: MeParts.() -> Part<T>?,
+    write: MeParts.(Part<T>) -> MeParts,
+) : PartSlot<MeParts, MePart, T>(key, read, write) {
     /** The part of [today] from the cache when it is fresh, else from Garmin; never throws. */
     suspend fun load(
         repository: GarminRepository,
         loader: MeLoader,
         today: LocalDate,
         refresh: Boolean,
-    ): Arrived {
-        val fetched = repository.withDataAge { loadPart { loader.call(today, refresh) } }
-        return Arrived(fetched.value.errorOrNull) {
-            it.with(fetched.value, fetched.updatedAtMillis)
-        }
-    }
+    ): PartArrival<MeParts> =
+        arrival(repository.withDataAge { loadPart { loader.call(today, refresh) } })
 
     /**
      * The part from the cache alone, stale or not: that of [today], else the newest that one of the
      * last days left there, with its age ([GarminRepository.newestCached]); null without any.
      */
-    suspend fun peek(repository: GarminRepository, loader: MeLoader, today: LocalDate): Arrived? =
-        repository.newestCached(today) { day ->
-            load(repository, loader, day, refresh = false).takeIf { it.error == null }
-        }
-
-    /** Whether [parts] have the value of this part. */
-    fun isIn(parts: MeParts): Boolean = parts.read() is Part.Loaded
-
-    /** A failure never replaces a value: the card keeps it, with its age. */
-    private fun MeParts.with(part: Part<T>, updatedAtMillis: Long?): MeParts {
-        if (part is Part.Failed && this.read() is Part.Loaded) return this
-        val ages = updatedAtMillis?.let { fetchedAt + (key to it) } ?: (fetchedAt - key)
-        return this.write(part).copy(fetchedAt = ages)
+    suspend fun peek(
+        repository: GarminRepository,
+        loader: MeLoader,
+        today: LocalDate,
+    ): PartArrival<MeParts>? = repository.newestCached(today) { day ->
+        load(repository, loader, day, refresh = false).takeIf { it.error == null }
     }
-}
-
-/** A part that has arrived: its [error] (null = loaded) and how it goes into the parts on hand. */
-class Arrived(val error: GarminException?, private val apply: (MeParts) -> MeParts) {
-    fun into(parts: MeParts): MeParts = apply(parts)
 }
 
 /** The requests of Me, one per [MePart]. */
