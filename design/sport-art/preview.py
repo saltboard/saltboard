@@ -35,7 +35,7 @@ def font(sz, w=400):
 def header_png(sc, theme, width_dp=PHONE_W, height_dp=HEADER_H):
     s = height_dp / VH
     vis_w = width_dp / s
-    x0 = (VW - vis_w) / 2 if sc.anchor == 'center' else VW - vis_w
+    x0 = (VW - vis_w) / 2
     svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="%.2f 0 %.2f %d" width="%d" height="%d" preserveAspectRatio="none">%s</svg>'
            % (x0, vis_w, VH, width_dp * DPR, height_dp * DPR, scene_svg_body(sc, theme)))
     return render_png(svg, width_dp * DPR, height_dp * DPR)

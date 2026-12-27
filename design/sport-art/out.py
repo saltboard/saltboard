@@ -93,7 +93,7 @@ def kt_paint(p):
 def kt_scene(sc, fn):
     lines = ['/** %s (%d layers). */' % (sc.name, len(sc.layers)),
              'private fun %s(): ArtScene = ArtScene(' % fn,
-             '    width = %sf, height = %sf, anchor = ArtAnchor.%s,' % (sc.w, sc.h, sc.anchor.capitalize()),
+             '    width = %sf, height = %sf,' % (sc.w, sc.h),
              '    layers = listOf(']
     for g, paints in sc.layers:
         d = path_d(g)
