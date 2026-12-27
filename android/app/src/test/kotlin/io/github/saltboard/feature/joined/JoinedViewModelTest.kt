@@ -21,6 +21,9 @@ import io.github.saltboard.testing.MainDispatcherRule
 import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -282,6 +285,24 @@ class JoinedViewModelTest {
         vm.refresh()
         advanceUntilIdle()
         assertNull(vm.state.value.refreshError)
+    }
+
+    /** The card of the missing part is there before the failure is reported: it says it already. */
+    @Test
+    fun aFailedPullIsReportedOnlyOnceTheMissingPartIsNamed() = runTest(dispatcher) {
+        repo.errors[2L] = offline
+        val slow = StandardTestDispatcher(testScheduler)
+        val vm = JoinedViewModel(1L, repo, extras, outings, compute = slow)
+        advanceUntilIdle()
+        val states = mutableListOf<JoinedUiState>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.toList(states) }
+
+        vm.refresh()
+        advanceUntilIdle()
+        val reported = states.filter { it.refreshError != null }
+        assertEquals(offline, reported.last().refreshError)
+        assertEquals(setOf<Int?>(1), reported.map { it.ui?.missingPart }.toSet())
+        assertFalse(vm.state.value.isRefreshing)
     }
 
     /** Opened again after a restart, when the sessions are no longer joined. */

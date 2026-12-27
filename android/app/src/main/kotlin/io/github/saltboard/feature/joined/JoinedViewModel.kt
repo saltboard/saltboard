@@ -26,6 +26,8 @@ import kotlinx.coroutines.flow.consumeAsFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /** Why the joined view has nothing to show any more. */
@@ -89,6 +91,9 @@ class JoinedViewModel(
     private val builds = Channel<Unit>(Channel.CONFLATED)
     private var units = UnitSystem.Metric
 
+    /** One build at a time, so an older one never replaces a newer. */
+    private val building = Mutex()
+
     /** False until the joins are read: before that every activity looks single. */
     private var started = false
     private var day: LocalDate? = null
@@ -134,8 +139,8 @@ class JoinedViewModel(
         builds.trySend(Unit)
     }
 
-    private suspend fun build() {
-        if (!started || group.ids.size < 2) return
+    private suspend fun build(): Unit = building.withLock {
+        if (!started || group.ids.size < 2) return@withLock
         val sessions = group.sessions()
         val addable = group.addable()
         val shownIn = units
@@ -172,6 +177,8 @@ class JoinedViewModel(
         refreshJob = viewModelScope.launch {
             _state.update { it.copy(isRefreshing = true, refreshError = null) }
             val error = group.refresh()
+            // First the card of a part that is missing: it says the failure, and no snackbar does.
+            build()
             _state.update { it.copy(isRefreshing = false, refreshError = error) }
         }
     }

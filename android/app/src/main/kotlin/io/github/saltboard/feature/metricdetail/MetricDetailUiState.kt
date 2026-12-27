@@ -138,6 +138,12 @@ data class MetricDetailUiState(
     val showsPartialHistory: Boolean
         get() = failedChunks > 0 && !historyLoading && day !is Part.Failed
 
+    /**
+     * [refreshError] once it is known where the page says it: while the Day card is a placeholder,
+     * its own failure can still come ([showsFailure]).
+     */
+    val reportedError: GarminException? get() = refreshError.takeUnless { dayLoading }
+
     /** The page itself says that something failed, with Retry. */
     val showsFailure: Boolean get() = day is Part.Failed || showsPartialHistory
 

@@ -377,15 +377,15 @@ class MetricDetailViewModel(
 
     /**
      * The request for the Day card of [date] failed: a value on screen stays, with its age, so the
-     * page stays stale; else the card says so. A pull [report]s it. Nothing changes after a lost
-     * login: SessionManager signs out (reported by the executor).
+     * page stays stale; else the card says so. A pull [report]s it, unless the history has done so.
+     * Nothing changes after a lost login: SessionManager signs out (reported by the executor).
      */
     private fun showFailure(date: LocalDate, failure: Part.Failed, report: Boolean) {
         if (failure.error.requiresLogin || _state.value.date != date) return
         _state.update {
             it.copy(
                 day = it.day as? Part.Loaded ?: failure,
-                refreshError = if (report) failure.error else it.refreshError,
+                refreshError = it.refreshError ?: failure.error.takeIf { report },
             )
         }
     }

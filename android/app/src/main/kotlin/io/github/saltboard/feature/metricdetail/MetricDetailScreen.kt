@@ -129,7 +129,7 @@ fun MetricDetailScreen(
     // A failed pull: what is on the page stays, the snackbar says why (architecture.md §3).
     val snackbar = remember { SnackbarHostState() }
     RefreshMessages(
-        error = state.refreshError,
+        error = state.reportedError,
         offline = state.offline,
         explained = state.showsFailure,
         snackbar = snackbar,

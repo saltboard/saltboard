@@ -76,8 +76,8 @@ internal class MetricHistoryLoader(
     /**
      * Fetches the chunks of the current window that are not loaded (all of them with [refresh], a
      * pull). A chunk that cannot be loaded is missing on the page, unless it was read before: its
-     * days then stay, and only a pull reports it ([MetricDetailUiState.refreshError]). [quiet] = an automatic refresh: no loading state over the content, and it can only clear
-     * earlier failures.
+     * days then stay, and only a pull reports it ([MetricDetailUiState.refreshError]). [quiet] = an
+     * automatic refresh: no loading state over the content, and it can only clear earlier failures.
      */
     fun loadHistory(refresh: Boolean, quiet: Boolean = false) {
         if (metric.source == HistorySource.FitnessAgeWeekly) {
@@ -118,7 +118,7 @@ internal class MetricHistoryLoader(
                     } catch (e: GarminException) {
                         // A lost login: SessionManager signs out (reported by the executor).
                         if (e.requiresLogin) return@launch
-                        failures.add(e, listOf(chunk.start in state.value.readBlocks))
+                        failures.add(e, listOf(isKnown(chunk)))
                     }
                 }
                 finish(failures, quiet, refresh)
@@ -318,6 +318,12 @@ internal class MetricHistoryLoader(
         else -> state.copy(failedChunks = minOf(state.failedChunks, failed))
     }
 
+    /**
+     * The page has every day of [chunk]. The block of today ends a day later after midnight: what
+     * was read of it the day before does not hold the new day.
+     */
+    private fun isKnown(chunk: DateRange) = chunk in loadedChunks || chunk in chunkAges
+
     /** What a history load could not bring. */
     private class Failures {
         /** How many chunks or samples the page is without, and why the last of them failed. */
@@ -350,8 +356,8 @@ internal class MetricHistoryLoader(
 
     /**
      * Fitness age history (ux-fitness-metrics.md section 1): one request per weekly sample, newest first, one at
-     * a time, drawn as they arrive. A 429 stops the fill (the chart keeps what loaded, plus a Retry note
-     * when a sample is missing). Failures count as in [loadHistory].
+     * a time, drawn as they arrive. A 429 stops the fill (the chart keeps what loaded, plus a Retry
+     * note when a sample is missing). Failures count as in [loadHistory].
      */
     private fun loadFitnessAgeSamples(refresh: Boolean, quiet: Boolean) {
         historyJob?.cancel()

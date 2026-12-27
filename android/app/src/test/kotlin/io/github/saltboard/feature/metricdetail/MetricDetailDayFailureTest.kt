@@ -132,6 +132,67 @@ class MetricDetailDayFailureTest {
         }
     }
 
+    /** The history of the evening before does not hold the new day. */
+    @Test
+    fun afterMidnightTheNewDayIsMissingWhenItCannotBeLoaded() = runTest(dispatcher) {
+        var now = today
+        val repo = MetricDetailFakeRepo()
+        val steps = DetailMetric.Steps
+        val clock = FakeClock({ now })
+        val vm = MetricDetailViewModel(steps, now, steps.defaultRange, repo, clock = clock)
+        advanceUntilIdle()
+
+        now = today.plusDays(1)
+        repo.historyError = offline
+        vm.goToToday()
+        advanceUntilIdle()
+        assertEquals(1, vm.state.value.failedChunks)
+        assertTrue(vm.state.value.showsPartialHistory)
+
+        repo.historyError = null
+        repo.historyCalls.clear()
+        vm.refreshIfStale()
+        advanceUntilIdle()
+        assertTrue(repo.historyCalls.any { it.endInclusive == now })
+        assertFalse(vm.state.value.showsFailure)
+    }
+
+    /** The history fails first: the day that follows brings no second message. */
+    @Test
+    fun aFailedPullIsReportedOnce() = runTest(dispatcher) {
+        val repo = MetricDetailFakeRepo().apply { summary = half }
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        repo.historyError = offline
+        repo.dayError = GarminException.RateLimited(30)
+        repo.dayGate = CompletableDeferred()
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals(offline, vm.state.value.reportedError)
+        repo.dayGate!!.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(offline, vm.state.value.reportedError)
+        assertEquals(50.0, vm.rest)
+    }
+
+    /** Without a Day card the report waits: when the day fails too, its card says it. */
+    @Test
+    fun aFailedPullWaitsForTheCardThatFailedBefore() = runTest(dispatcher) {
+        val repo = MetricDetailFakeRepo().apply { dayError = offline }
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        repo.historyError = offline
+        repo.dayGate = CompletableDeferred()
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals(offline, vm.state.value.refreshError)
+        assertNull(vm.state.value.reportedError)
+        repo.dayGate!!.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(offline, vm.state.value.reportedError)
+        assertTrue(vm.state.value.showsFailure)
+    }
+
     @Test
     fun retryAsksForTheDayAgain() = runTest(dispatcher) {
         val repo = MetricDetailFakeRepo().apply { dayError = offline }
