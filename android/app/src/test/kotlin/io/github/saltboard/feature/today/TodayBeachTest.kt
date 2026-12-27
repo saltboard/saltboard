@@ -21,7 +21,9 @@ import io.github.saltboard.core.ui.art.ArtPaint
 import io.github.saltboard.core.ui.art.BeachScene
 import io.github.saltboard.core.ui.art.StepsBeachScenes
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.testing.FakeClock
+import java.io.IOException
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneOffset
@@ -73,7 +75,8 @@ class TodayBeachTest {
 
     @Composable
     private fun Day(today: LocalDate, now: LocalTime) {
-        val model = TodayModel(date = day, steps = TodaySamples.steps, hasWellness = true)
+        val model = TodayModelBuilder.unknown(day, GarminException.Network(IOException("synthetic")))
+            .copy(steps = TodaySamples.steps, summaryError = null, hasWellness = true)
         val state = TodayUiState(date = day, today = today, content = UiState(data = model))
         DayCards(
             model,
