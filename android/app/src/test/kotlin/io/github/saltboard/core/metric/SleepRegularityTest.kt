@@ -35,6 +35,11 @@ class SleepRegularityTest {
         listOf("23:30", "00:10", "23:50", "00:30", "23:40").map { LocalTime.parse(it) }
 
     @Test
+    fun temporary408() {
+        throw AssertionError("temporary proof for #408")
+    }
+
+    @Test
     fun circularMedianAndSdAcrossMidnight() {
         val minutes = starts.map { it.hour * 60 + it.minute }
         assertEquals(23 * 60 + 50, SleepRegularity.circularMedian(minutes))
