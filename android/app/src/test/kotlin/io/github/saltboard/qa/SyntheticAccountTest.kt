@@ -46,7 +46,6 @@ class SyntheticAccountTest {
             assertNotNull(set.key, account.dailySummary(today))
             assertNotNull(set.key, account.heartRate(today))
             assertEquals(set.key, 365, account.dailySummaries(year).size)
-            assertEquals(set.key, 365, account.steps(year).size)
             assertEquals(set.key, 365, account.bodyBattery(year).size)
             assertEquals(set.key, set.hasVo2Max, account.maxMetrics(year).isNotEmpty())
             assertTrue(set.key, account.activities.isNotEmpty())
@@ -68,7 +67,6 @@ class SyntheticAccountTest {
         val account = account(QaDataSet.NoStepGoal)
         assertNull(account.dailySummary(account.today)!!.dailyStepGoal)
         assertTrue(account.dailySummaries(year).all { it.movement?.steps?.goal == null })
-        assertTrue(account.steps(year).all { it.stepGoal == null })
     }
 
     /** Garmin's automatic goal: another one every day, some of them reached and some not. */

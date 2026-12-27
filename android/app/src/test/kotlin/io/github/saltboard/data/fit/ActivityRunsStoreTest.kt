@@ -166,7 +166,7 @@ class ActivityRunsStoreTest {
         val repo = YardPoolRepository(online = false)
         val dispatcher = StandardTestDispatcher(testScheduler)
         val store = ActivityRunsStore(repo, dir, SessionFence(), dispatcher, dispatcher)
-        assertTrue(store.runs(ACTIVITY_ID)!!.laps.isNotEmpty())
+        assertTrue(store.runs().laps.isNotEmpty())
         assertEquals(0, repo.downloads)
     }
 
@@ -176,7 +176,7 @@ class ActivityRunsStoreTest {
         val repo = YardPoolRepository(online = true)
         val dispatcher = StandardTestDispatcher(testScheduler)
         val store = ActivityRunsStore(repo, dir, SessionFence(), dispatcher, dispatcher)
-        repeat(2) { assertEquals(LengthUnit.Yards, store.runs(ACTIVITY_ID)?.poolUnit) }
+        repeat(2) { assertEquals(LengthUnit.Yards, store.runs().poolUnit) }
         assertEquals(1, repo.downloads)
     }
 
@@ -187,11 +187,13 @@ class ActivityRunsStoreTest {
         val repo = YardPoolRepository(online = false)
         val dispatcher = StandardTestDispatcher(testScheduler)
         val store = ActivityRunsStore(repo, dir, SessionFence(), dispatcher, dispatcher)
-        val runs = store.runs(ACTIVITY_ID)!!
+        val runs = store.runs()
         assertEquals(5, runs.laps.size)
         assertNull(runs.poolUnit)
         assertEquals(1, repo.downloads)
     }
+
+    private suspend fun ActivityRunsStore.runs() = (load(ACTIVITY_ID) as FitFileResult.Loaded).runs
 
     private companion object {
         const val YARD_POOL = "fixtures/fit_pool_yards_synthetic.zip"

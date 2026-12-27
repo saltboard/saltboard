@@ -92,3 +92,14 @@ private fun lanes(i: Int): List<GeoPoint> = (0 until 6 * LANE_POINTS).map { n ->
 private const val LANE_POINTS = 24
 
 private val GARMIN = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+
+/** The [subject] in image pixels (left, top, right, bottom) on an image [widthPx] wide. */
+internal fun ShareScenePlacement.subjectRect(subject: SceneBox, widthPx: Int): List<Float> {
+    val dx = widthPx / 2f - centerX * scale
+    return listOf(
+        dx + subject.left * scale,
+        top + subject.top * scale,
+        dx + subject.right * scale,
+        top + subject.bottom * scale,
+    )
+}

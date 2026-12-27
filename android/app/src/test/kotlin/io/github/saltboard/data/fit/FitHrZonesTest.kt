@@ -37,7 +37,6 @@ class FitHrZonesTest {
         assertTrue(zones.fromWatchTotals)
         assertEquals(listOf(300.0, 300.0, 240.0, 180.0, 120.0), zones.seconds)
         assertEquals(0.0, zones.belowSeconds, 0.0)
-        assertEquals(1140.0, zones.totalSeconds, 0.0)
     }
 
     @Test

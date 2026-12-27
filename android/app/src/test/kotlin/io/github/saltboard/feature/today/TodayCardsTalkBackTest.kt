@@ -171,7 +171,6 @@ class TodayCardsTalkBackTest {
         val vitals = VitalsModel(
             restingHr = 52,
             restingHrTrend = Trend(TrendDirection.Down, -3.0),
-            restingHr7DayAvg = 53,
             hrv = HrvTile(
                 lastNight = 42,
                 weeklyAvg = 45,
@@ -208,7 +207,6 @@ class TodayCardsTalkBackTest {
         val vitals = VitalsModel(
             restingHr = null,
             restingHrTrend = null,
-            restingHr7DayAvg = null,
             hrv = HrvTile(
                 lastNight = null,
                 weeklyAvg = 45,
@@ -231,7 +229,7 @@ class TodayCardsTalkBackTest {
 
     @Test
     fun anEarlierDayAndAMissingStatusAreSaid() {
-        val vitals = VitalsModel(52, null, null, HrvTile(42, null, null, null, null), null)
+        val vitals = VitalsModel(52, null, HrvTile(42, null, null, null, null), null)
         val tile = show { VitalsRow(vitals, isToday = false) }[1]
         assertEquals(
             "HRV, 42 milliseconds, that night, Building baseline",
@@ -241,7 +239,7 @@ class TodayCardsTalkBackTest {
 
     @Test
     fun aTapOnAVitalsTileOpensItsMetric() {
-        val vitals = VitalsModel(52, null, 53, null, null)
+        val vitals = VitalsModel(52, null, null, null)
         val tile = show { VitalsRow(vitals, onOpen = { opened += it }) }.first()
         tile.click()
         assertEquals(listOf(DetailMetric.HeartRate), opened)

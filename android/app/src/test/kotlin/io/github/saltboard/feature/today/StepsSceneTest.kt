@@ -4,7 +4,6 @@
 package io.github.saltboard.feature.today
 
 import android.graphics.Region
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.asAndroidPath

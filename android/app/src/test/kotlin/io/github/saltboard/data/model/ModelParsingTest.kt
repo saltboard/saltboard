@@ -59,16 +59,6 @@ class ModelParsingTest {
     }
 
     @Test
-    fun stepsAndStressRanges() {
-        val steps = parse("steps_daily.json", ListSerializer(StepsDay.serializer()))
-        assertEquals(3, steps.size)
-        assertNotNull(steps.first().totalSteps)
-        assertNotNull(steps.first().stepGoal)
-        val stress = parse("stress_daily.json", ListSerializer(StressDay.serializer()))
-        assertNotNull(stress.first().values?.overallStressLevel)
-    }
-
-    @Test
     fun sleepDayIsFlat() {
         val sleep = parse("sleep_day.json", DailySleep.serializer())
         assertEquals("2031-03-11", sleep.calendarDate)
@@ -123,7 +113,7 @@ class ModelParsingTest {
     }
 
     @Test
-    fun maxMetAndFitnessAgeAndSpo2() {
+    fun maxMetAndFitnessAge() {
         val maxMet = parse("maxmet.json", ListSerializer(MaxMetDay.serializer()))
         assertEquals(3, maxMet.size)
         assertNotNull(maxMet.first().generic?.vo2MaxPreciseValue)
@@ -141,8 +131,6 @@ class ModelParsingTest {
         assertEquals(5, components.getValue("vigorousMinutesAvg").numOfWeeksForIm)
         assertEquals("2031-03-11", components.getValue("bodyFat").lastMeasurementDate)
         assertNull(components.getValue("rhr").priority)
-        val spo2 = parse("spo2_acclimation_day.json", Spo2Day.serializer())
-        assertNotNull(spo2.averageSpO2)
     }
 
     @Test
@@ -160,8 +148,6 @@ class ModelParsingTest {
         assertEquals(78.1, previous.weightKg!!, 1e-9)
         assertEquals(LocalDate.parse("2030-03-04"), previous.localDate)
         assertNull(range.nextDateWeight)
-        val all = parse("weight_all.json", ListSerializer(WeightEntry.serializer()))
-        assertEquals(3, all.size)
     }
 
     @Test
@@ -172,15 +158,6 @@ class ModelParsingTest {
         assertTrue(range.entries().isEmpty())
         assertNull(range.previousDateWeight)
         assertNull(range.nextDateWeight)
-    }
-
-    @Test
-    fun profile() {
-        val zones = parse("hr_zones.json", ListSerializer(HeartRateZones.serializer()))
-        assertEquals(5, zones.first().floors.size)
-        val settings = parse("user_settings.json", UserSettings.serializer())
-        assertTrue(settings.isMetric)
-        assertEquals("Indian/Mauritius", settings.timeZone)
     }
 
     @Test
@@ -236,8 +213,8 @@ class ModelParsingTest {
         assertNull(GarminJson.decodeGarmin(DailySummary.serializer(), ""))
         assertNull(GarminJson.decodeGarmin(DailySummary.serializer(), "null"))
         assertEquals(
-            emptyList<StepsDay>(),
-            GarminJson.decodeGarmin(ListSerializer(StepsDay.serializer()), "[]"),
+            emptyList<MaxMetDay>(),
+            GarminJson.decodeGarmin(ListSerializer(MaxMetDay.serializer()), "[]"),
         )
     }
 

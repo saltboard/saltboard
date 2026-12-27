@@ -12,7 +12,6 @@ import io.github.saltboard.core.ui.art.SportMotif
 import io.github.saltboard.core.ui.art.effectiveSceneSetting
 import io.github.saltboard.core.ui.session.SessionMetric
 import io.github.saltboard.core.ui.session.SessionMetricKind
-import io.github.saltboard.core.ui.session.intervals
 import java.time.LocalDate
 import kotlin.math.cos
 import kotlin.math.sin

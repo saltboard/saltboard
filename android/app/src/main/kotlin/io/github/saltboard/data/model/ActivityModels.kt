@@ -50,17 +50,8 @@ data class ActivityListItem(
     val averageSpeed: Double? = null,
     val maxSpeed: Double? = null,
     val elevationGain: Double? = null,
-    val elevationLoss: Double? = null,
-    val steps: GInt? = null,
-    val averageRunningCadenceInStepsPerMinute: Double? = null,
-    val avgPower: Double? = null,
-    val aerobicTrainingEffect: Double? = null,
-    val anaerobicTrainingEffect: Double? = null,
-    val trainingEffectLabel: String? = null,
-    val activityTrainingLoad: Double? = null,
     val moderateIntensityMinutes: GInt? = null,
     val vigorousIntensityMinutes: GInt? = null,
-    val lapCount: GInt? = null,
     val startLatitude: Double? = null,
     val startLongitude: Double? = null,
 ) {
@@ -77,15 +68,11 @@ data class Activity(
     val activityName: String? = null,
     val locationName: String? = null,
     val activityTypeDTO: ActivityType? = null,
-    val timeZoneUnitDTO: TimeZoneUnit? = null,
     val summaryDTO: ActivitySummary? = null,
     val metadataDTO: ActivityMetadata? = null,
 ) {
     val typeKey: String get() = activityTypeDTO?.typeKey ?: "other"
 }
-
-@Serializable
-data class TimeZoneUnit(val timeZone: String? = null)
 
 /**
  * `metadataDTO` of an activity. The Personal API gives only the device maker (`GARMIN`), no model and no
@@ -104,8 +91,6 @@ data class ActivitySummary(
     val movingDuration: Double? = null,
     val elapsedDuration: Double? = null,
     val elevationGain: Double? = null,
-    val elevationLoss: Double? = null,
-    val maxElevation: Double? = null,
     val minElevation: Double? = null,
     val averageSpeed: Double? = null,
     val averageMovingSpeed: Double? = null,
@@ -115,19 +100,11 @@ data class ActivitySummary(
     val bmrCalories: Double? = null,
     val averageHR: Double? = null,
     val maxHR: Double? = null,
-    val minHR: Double? = null,
     val averageRunCadence: Double? = null,
-    val maxRunCadence: Double? = null,
     val averagePower: Double? = null,
-    val maxPower: Double? = null,
-    val normalizedPower: Double? = null,
     val steps: GInt? = null,
     val strideLength: Double? = null,
     val trainingEffect: Double? = null,
-    val anaerobicTrainingEffect: Double? = null,
-    val trainingEffectLabel: String? = null,
-    val aerobicTrainingEffectMessage: String? = null,
-    val activityTrainingLoad: Double? = null,
     val moderateIntensityMinutes: GInt? = null,
     val vigorousIntensityMinutes: GInt? = null,
     val averageSWOLF: Double? = null,
@@ -135,13 +112,8 @@ data class ActivitySummary(
     val averageSwimCadence: Double? = null,
     val averageStrokeDistance: Double? = null,
     val averageTemperature: Double? = null,
-    val minTemperature: Double? = null,
-    val maxTemperature: Double? = null,
     val startLatitude: Double? = null,
     val startLongitude: Double? = null,
-    val endLatitude: Double? = null,
-    val endLongitude: Double? = null,
-    val differenceBodyBattery: GInt? = null,
     val waterEstimated: Double? = null,
 ) {
     val startLocalDateTime: LocalDateTime? get() = parseGarminLocalDateTime(startTimeLocal)
@@ -165,7 +137,6 @@ data class ActivitySummary(
 @Serializable
 data class ActivityDetails(
     val activityId: GLong? = null,
-    val detailsAvailable: Boolean? = null,
     val metricDescriptors: List<MetricDescriptor>? = null,
     val activityDetailMetrics: List<MetricRow>? = null,
     val geoPolylineDTO: GeoPolyline? = null,
@@ -198,15 +169,9 @@ data class ActivityDetails(
     companion object {
         const val KEY_HEART_RATE = "directHeartRate"
         const val KEY_SPEED = "directSpeed"
-        const val KEY_ELEVATION = "directElevation"
-        const val KEY_CADENCE = "directRunCadence"
         const val KEY_POWER = "directPower"
         const val KEY_TIMESTAMP = "directTimestamp"
         const val KEY_ELAPSED = "sumElapsedDuration"
-        const val KEY_DURATION = "sumDuration"
-        const val KEY_DISTANCE = "sumDistance"
-        const val KEY_LATITUDE = "directLatitude"
-        const val KEY_LONGITUDE = "directLongitude"
     }
 }
 
@@ -218,31 +183,16 @@ data class MetricDescriptor(
 )
 
 @Serializable
-data class MetricUnit(val key: String? = null, val factor: Double? = null)
+data class MetricUnit(val key: String? = null)
 
 @Serializable
 data class MetricRow(val metrics: List<Double?>? = null)
 
 @Serializable
-data class GeoPolyline(
-    val minLat: Double? = null,
-    val maxLat: Double? = null,
-    val minLon: Double? = null,
-    val maxLon: Double? = null,
-    val startPoint: GeoPoint? = null,
-    val endPoint: GeoPoint? = null,
-    val polyline: List<GeoPoint>? = null,
-)
+data class GeoPolyline(val endPoint: GeoPoint? = null, val polyline: List<GeoPoint>? = null)
 
 @Serializable
-data class GeoPoint(
-    val lat: Double? = null,
-    val lon: Double? = null,
-    val altitude: Double? = null,
-    val time: GLong? = null,
-    val speed: Double? = null,
-    val valid: Boolean? = null,
-)
+data class GeoPoint(val lat: Double? = null, val lon: Double? = null, val valid: Boolean? = null)
 
 private val GARMIN_LOCAL = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
 

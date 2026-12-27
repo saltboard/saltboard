@@ -130,8 +130,6 @@ class TrackCameraTest {
     fun aLongTrackIsNotWidened() {
         val b = TrackGeometry.boundsOf(listOf(10.0 to 20.0, 11.0 to 22.0))!!
         assertEquals(TrackBounds(north = 11.0, east = 22.0, south = 10.0, west = 20.0), b)
-        assertEquals(1.0, b.latSpan, 0.0)
-        assertEquals(2.0, b.lonSpan, 0.0)
     }
 
     @Test

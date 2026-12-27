@@ -14,16 +14,9 @@ import io.github.saltboard.data.model.DailySummary
 import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.model.FitnessAge
 import io.github.saltboard.data.model.HeartRateDay
-import io.github.saltboard.data.model.HeartRateZones
 import io.github.saltboard.data.model.HrvDay
 import io.github.saltboard.data.model.HrvSummary
-import io.github.saltboard.data.model.HydrationDay
 import io.github.saltboard.data.model.MaxMetDay
-import io.github.saltboard.data.model.RawJson
-import io.github.saltboard.data.model.Spo2Day
-import io.github.saltboard.data.model.StepsDay
-import io.github.saltboard.data.model.StressDay
-import io.github.saltboard.data.model.UserSettings
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.repository.ActivityFileDownload
 import io.github.saltboard.data.repository.CacheOnlyRequest
@@ -161,9 +154,6 @@ class SyntheticGarminRepository(
     override suspend fun heartRate(date: LocalDate, refresh: Boolean): HeartRateDay? =
         answer("/dailyHeartRate", refresh, day = date) { account.heartRate(date) }
 
-    override suspend fun spo2(date: LocalDate, refresh: Boolean): Spo2Day? =
-        answer("/spo2acclimation", refresh, day = date) { account.spo2(date) }
-
     override suspend fun fitnessAge(date: LocalDate, refresh: Boolean): FitnessAge? =
         answer("/fitnessage", refresh, day = date) { account.fitnessAge(date) }
 
@@ -181,23 +171,11 @@ class SyntheticGarminRepository(
     override suspend fun bodyBattery(range: DateRange, refresh: Boolean): List<BodyBatteryDay> =
         answer("/bodyBattery/reports/daily", refresh) { account.bodyBattery(range) }
 
-    override suspend fun steps(range: DateRange, refresh: Boolean): List<StepsDay> =
-        answer("/stats/steps", refresh) { account.steps(range) }
-
-    override suspend fun stress(range: DateRange, refresh: Boolean): List<StressDay> =
-        answer("/stats/stress", refresh) { account.stress(range) }
-
-    override suspend fun hydration(range: DateRange, refresh: Boolean): List<HydrationDay> =
-        answer("/stats/hydration", refresh) { account.hydration(range) }
-
     override suspend fun maxMetrics(range: DateRange, refresh: Boolean): List<MaxMetDay> =
         answer("/maxmet/daily", refresh) { account.maxMetrics(range) }
 
     override suspend fun weighIns(range: DateRange, refresh: Boolean): List<WeightEntry> =
         answer("/weight/range", refresh) { account.weighIns(range) }
-
-    override suspend fun wellnessActivities(range: DateRange, refresh: Boolean): RawJson? =
-        answer("/wellness-activities", refresh) { null }
 
     override suspend fun activities(
         start: Int,
@@ -245,12 +223,6 @@ class SyntheticGarminRepository(
         target.writeBytes(fixture.readBytes())
         return ActivityFileDownload.Saved
     }
-
-    override suspend fun heartRateZones(refresh: Boolean): List<HeartRateZones> =
-        answer("/hrZones", refresh) { account.heartRateZones }
-
-    override suspend fun userSettings(refresh: Boolean): UserSettings? =
-        answer("/user-settings", refresh) { account.userSettings }
 
     override suspend fun clearCache() = Unit
 

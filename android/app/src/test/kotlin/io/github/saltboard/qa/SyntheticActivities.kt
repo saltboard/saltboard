@@ -7,8 +7,6 @@ import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.ActivitySummary
 import io.github.saltboard.data.model.ActivityType
-import io.github.saltboard.data.model.HeartRateZones
-import io.github.saltboard.data.model.TimeZoneUnit
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -53,9 +51,6 @@ data class SyntheticActivity(
         averageSpeed = distanceMeters?.let { it / durationSeconds },
         maxSpeed = distanceMeters?.let { maxOf(1.6 * it / durationSeconds, type.boatSpeed) },
         elevationGain = distanceMeters?.let { 40.0 },
-        elevationLoss = distanceMeters?.let { 38.0 },
-        aerobicTrainingEffect = 3.1,
-        anaerobicTrainingEffect = 1.2,
         moderateIntensityMinutes = 20,
         vigorousIntensityMinutes = 15,
     )
@@ -75,7 +70,6 @@ data class SyntheticActivity(
             activityId = activityId,
             activityName = activityName,
             activityTypeDTO = activityType,
-            timeZoneUnitDTO = TimeZoneUnit(zone.id),
             summaryDTO = ActivitySummary(
                 startTimeLocal = startTimeLocal,
                 startTimeGMT = startTimeGMT,
@@ -84,16 +78,13 @@ data class SyntheticActivity(
                 movingDuration = movingDuration,
                 elapsedDuration = elapsedDuration,
                 elevationGain = elevationGain,
-                elevationLoss = elevationLoss,
                 averageSpeed = averageSpeed,
                 averageMovingSpeed = averageSpeed,
                 maxSpeed = maxSpeed,
                 calories = calories,
                 averageHR = averageHR,
                 maxHR = maxHR,
-                minHR = 92.0.takeIf { heartRate },
-                trainingEffect = aerobicTrainingEffect,
-                anaerobicTrainingEffect = anaerobicTrainingEffect,
+                trainingEffect = 3.1.takeIf { measured },
                 moderateIntensityMinutes = moderateIntensityMinutes,
                 vigorousIntensityMinutes = vigorousIntensityMinutes,
                 averageStrokeDistance = type.strokeMeters,
@@ -244,20 +235,6 @@ private const val OUTING_BREAK_MINUTES = 21L
 
 /** Keeps the ids of an outing apart from the one-a-day ids of the account. */
 private const val OUTING_ID_STEP = 10_000L
-
-/** The heart rate zones of every synthetic account: by maximum heart rate, 186 bpm. */
-val SYNTHETIC_HEART_RATE_ZONES: List<HeartRateZones> = listOf(
-    HeartRateZones(
-        sport = "DEFAULT",
-        trainingMethod = "HR_MAX",
-        maxHeartRateUsed = 186,
-        zone1Floor = 93,
-        zone2Floor = 112,
-        zone3Floor = 130,
-        zone4Floor = 149,
-        zone5Floor = 167,
-    ),
-)
 
 /** The highest heart rate of every activity, and so of its day. */
 internal const val ACTIVITY_MAX_HR = 171

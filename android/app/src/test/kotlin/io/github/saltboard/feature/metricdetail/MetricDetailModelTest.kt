@@ -59,7 +59,6 @@ class MetricDetailModelTest {
         assertEquals(50.0, stats.min, eps)
         assertEquals(55.0, stats.avg, eps)
         assertEquals(60.0, stats.max, eps)
-        assertEquals(3, stats.validDays)
         assertNull(MetricDetailMath.stats(listOf(null, null)))
     }
 
@@ -117,7 +116,6 @@ class MetricDetailModelTest {
         val fourteen = (1..14).associate { today.minusDays(it.toLong()) to 55.0 } + (today to 80.0)
         val baseline = MetricDetailMath.baseline(fourteen, today)!!
         assertEquals(55.0, baseline.mean, eps) // the selected day itself is excluded
-        assertEquals(14, baseline.validDays)
         // Days older than 28 are not part of the baseline.
         val old = (29..60).associate { today.minusDays(it.toLong()) to 55.0 }
         assertNull(MetricDetailMath.baseline(old, today))
@@ -125,7 +123,7 @@ class MetricDetailModelTest {
 
     @Test
     fun changeVsUsualUsesMetricThreshold() {
-        val baseline = Baseline(55.0, 20)
+        val baseline = Baseline(55.0)
         val up = MetricDetailMath.changeVsUsual(DetailMetric.HeartRate, 60.0, baseline)!!
         assertEquals(5.0, up.delta, eps)
         assertEquals(io.github.saltboard.core.stats.Tone.Attention, up.tone)
@@ -134,7 +132,7 @@ class MetricDetailModelTest {
         val steps = MetricDetailMath.changeVsUsual(
             DetailMetric.Steps,
             11_000.0,
-            Baseline(10_000.0, 20),
+            Baseline(10_000.0),
         )!!
         assertTrue(steps.isPercent)
         assertEquals(10.0, steps.delta, eps)

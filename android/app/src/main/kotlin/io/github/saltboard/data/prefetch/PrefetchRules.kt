@@ -7,7 +7,7 @@ import io.github.saltboard.data.repository.PeriodKind
 import io.github.saltboard.data.repository.PrefetchFocus
 
 /**
- * What prefetch loads and how much it may spend (android/docs/architecture.md section 10.1): the
+ * What prefetch loads and when it starts (android/docs/architecture.md section 10.1): the
  * single place to change the prefetch scope. Not a user setting. [App] is what the app uses; tests
  * pass any configuration to [PrefetchPlanner.plan] and [Prefetcher].
  *
@@ -16,7 +16,7 @@ import io.github.saltboard.data.repository.PrefetchFocus
  * week, the current and previous month; Trends prefetches the neighbours of the shown period and the
  * period of its other length; a metric detail prefetches the one request of its neighbouring days;
  * Me the rest of the usual years of VO2max and the past its other cards need.
- * There is no request budget by default: the key is the user's own, Garmin publishes no limits,
+ * There is no request budget: the key is the user's own, Garmin publishes no limits,
  * settled data is cached for good (the warm-up costs its requests once), and any HTTP 429 stops all
  * prefetch until the shared cooldown ends.
  *
@@ -95,22 +95,10 @@ data class PrefetchRules(
      */
     val meteredMeHistory: Boolean = false,
     /**
-     * Prefetch requests per session and budget kind (days; weeks/months), or null for no cap (the
-     * default: a 429 is the throttle). Cache hits never count.
-     */
-    val sessionBudget: Int? = null,
-    /** Prefetch requests per rolling minute and budget kind, or null for no cap (the default). */
-    val perMinuteBudget: Int? = null,
-    /**
      * Quiet time after the focused screen's own load (and after foreground traffic) before prefetch
      * starts.
      */
     val quietMillis: Long = 500L,
-    /**
-     * Back in the foreground after this long in the background starts a new session (fresh
-     * budgets).
-     */
-    val newSessionAfterMillis: Long = 30 * 60_000L,
     /** How far back the app goes: no day older than this many years is prefetched. */
     val historyYears: Long = 3L,
 ) {

@@ -249,17 +249,6 @@ fun shareFreeBand(
 data class ShareScenePlacement(val top: Float, val bottom: Float, val centerX: Float) {
     /** Pixels per viewport unit. */
     val scale: Float get() = (bottom - top) / SCENE_VIEWPORT_HEIGHT
-
-    /** The [subject] in image pixels (left, top, right, bottom) on an image [widthPx] wide. */
-    fun subjectRect(subject: SceneBox, widthPx: Int): List<Float> {
-        val dx = widthPx / 2f - centerX * scale
-        return listOf(
-            dx + subject.left * scale,
-            top + subject.top * scale,
-            dx + subject.right * scale,
-            top + subject.bottom * scale,
-        )
-    }
 }
 
 /**

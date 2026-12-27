@@ -206,7 +206,11 @@ class SyntheticProfileTest {
         )
         val day = checkNotNull(account.dailySummary(today))
         assertEquals("today is not scaled by the time of day", 123_456, day.totalSteps)
-        assertEquals(123_456, account.steps(month).first().totalSteps)
+        assertEquals(
+            123_456.0,
+            account.dailySummaries(month).first().movement?.steps?.value!!,
+            0.0,
+        )
         assertEquals(38, day.restingHeartRate)
         assertEquals(35, day.minHeartRate)
         assertTrue(checkNotNull(day.maxHeartRate) >= 58)

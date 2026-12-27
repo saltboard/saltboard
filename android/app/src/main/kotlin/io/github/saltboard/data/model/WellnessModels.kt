@@ -4,11 +4,9 @@
 package io.github.saltboard.data.model
 
 import io.github.saltboard.data.json.GInt
-import io.github.saltboard.data.json.GLong
 import io.github.saltboard.data.json.doubleOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonElement
 
 /** A point of an intraday series. [timestampMs] is epoch milliseconds (UTC). */
 data class TimedValue(val timestampMs: Long, val value: Double)
@@ -35,7 +33,6 @@ data class HrvDay(
     val hrvSummary: HrvSummary? = null,
     val hrvReadings: List<HrvReading>? = null,
     val sleepStartTimestampGMT: String? = null,
-    val sleepEndTimestampGMT: String? = null,
 )
 
 /** `GET /hrv-service/hrv/daily/{from}/{to}` */
@@ -48,9 +45,7 @@ data class HrvSummary(
     val calendarDate: String? = null,
     val weeklyAvg: GInt? = null,
     val lastNightAvg: GInt? = null,
-    val lastNight5MinHigh: GInt? = null,
     val status: String? = null,
-    val feedbackPhrase: String? = null,
     val baseline: HrvBaseline? = null,
 )
 
@@ -59,15 +54,10 @@ data class HrvBaseline(
     val lowUpper: GInt? = null,
     val balancedLow: GInt? = null,
     val balancedUpper: GInt? = null,
-    val markerValue: Double? = null,
 )
 
 @Serializable
-data class HrvReading(
-    val hrvValue: GInt? = null,
-    val readingTimeGMT: String? = null,
-    val readingTimeLocal: String? = null,
-)
+data class HrvReading(val hrvValue: GInt? = null, val readingTimeLocal: String? = null)
 
 // ---------------------------------------------------------------- Heart rate
 
@@ -78,7 +68,6 @@ data class HeartRateDay(
     val restingHeartRate: GInt? = null,
     val minHeartRate: GInt? = null,
     val maxHeartRate: GInt? = null,
-    val lastSevenDaysAvgRestingHeartRate: GInt? = null,
     val heartRateValueDescriptors: List<IndexedKey>? = null,
     val heartRateValues: List<JsonArray>? = null,
 ) {
@@ -135,22 +124,5 @@ data class BodyBatteryDescriptor(
 data class BodyBatteryEvent(
     val eventType: String? = null,
     val eventStartTimeGmt: String? = null,
-    val durationInMilliseconds: GLong? = null,
     val bodyBatteryImpact: GInt? = null,
 )
-
-// ---------------------------------------------------------------- SpO2
-
-/** `GET /wellness-service/wellness/daily/spo2acclimation/{date}` (intraday arrays are not modelled). */
-@Serializable
-data class Spo2Day(
-    val calendarDate: String? = null,
-    val averageSpO2: Double? = null,
-    val lowestSpO2: GInt? = null,
-    val latestSpO2: GInt? = null,
-    val avgSleepSpO2: Double? = null,
-    val lastSevenDaysAvgSpO2: Double? = null,
-)
-
-/** Untyped payload, for endpoints that have no model yet (e.g. wellness activities). */
-typealias RawJson = JsonElement

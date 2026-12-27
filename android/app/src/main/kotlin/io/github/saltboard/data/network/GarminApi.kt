@@ -29,24 +29,6 @@ interface GarminApi {
         @Query("endDate") end: LocalDate,
     ): Response<ResponseBody>
 
-    @GET("usersummary-service/stats/steps/daily/{start}/{end}")
-    suspend fun stepsDaily(
-        @Path("start") start: LocalDate,
-        @Path("end") end: LocalDate,
-    ): Response<ResponseBody>
-
-    @GET("usersummary-service/stats/stress/daily/{start}/{end}")
-    suspend fun stressDaily(
-        @Path("start") start: LocalDate,
-        @Path("end") end: LocalDate,
-    ): Response<ResponseBody>
-
-    @GET("usersummary-service/stats/hydration/daily/{start}/{end}")
-    suspend fun hydrationDaily(
-        @Path("start") start: LocalDate,
-        @Path("end") end: LocalDate,
-    ): Response<ResponseBody>
-
     // ------------------------------------------------------------ sleep
     @GET("sleep-service/sleep/dailySleep")
     suspend fun dailySleep(@Query("date") date: LocalDate): Response<ResponseBody>
@@ -77,15 +59,6 @@ interface GarminApi {
         @Query("endDate") end: LocalDate,
     ): Response<ResponseBody>
 
-    @GET("wellness-service/wellness/daily/spo2acclimation/{date}")
-    suspend fun spo2Acclimation(@Path("date") date: LocalDate): Response<ResponseBody>
-
-    @GET("wellnessactivity-service/activity/summary/range/{start}/{end}")
-    suspend fun wellnessActivities(
-        @Path("start") start: LocalDate,
-        @Path("end") end: LocalDate,
-    ): Response<ResponseBody>
-
     // ------------------------------------------------------------ fitness, body
     @GET("metrics-service/metrics/maxmet/daily/{start}/{end}")
     suspend fun maxMet(
@@ -101,12 +74,6 @@ interface GarminApi {
         @Path("start") start: LocalDate,
         @Path("end") end: LocalDate,
         @Query("includeAll") includeAll: Boolean = true,
-    ): Response<ResponseBody>
-
-    @GET("weight-service/weight/all/{start}/{end}")
-    suspend fun weightAll(
-        @Path("start") start: LocalDate,
-        @Path("end") end: LocalDate,
     ): Response<ResponseBody>
 
     // ------------------------------------------------------------ activities
@@ -129,13 +96,6 @@ interface GarminApi {
     @Streaming
     @GET("download-service/files/activity/{id}")
     suspend fun activityFile(@Path("id") id: Long): Response<ResponseBody>
-
-    // ------------------------------------------------------------ profile
-    @GET("biometric-service/heartRateZones/v2")
-    suspend fun heartRateZones(): Response<ResponseBody>
-
-    @GET("userprofile-service/userprofile/settings")
-    suspend fun userSettings(): Response<ResponseBody>
 }
 
 object GarminEndpoints {

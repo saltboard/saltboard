@@ -383,9 +383,6 @@ data class HrZones(
     val belowSeconds: Double = 0.0,
     val fromWatchTotals: Boolean = false,
 ) {
-    /** Timer seconds in zones 1 to 5 together. */
-    val totalSeconds: Double get() = seconds.sum()
-
     companion object {
         /** Zone (1 to 5) of [bpm] for the zone floors [lowBpm], or 0 below zone 1. */
         fun zoneOf(bpm: Number, lowBpm: List<Int>): Int {

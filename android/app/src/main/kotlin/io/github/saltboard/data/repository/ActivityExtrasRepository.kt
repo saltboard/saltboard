@@ -26,11 +26,4 @@ interface ActivityExtrasRepository {
      * nothing.
      */
     suspend fun load(activityId: Long, refresh: Boolean = false): FitFileResult
-
-    /**
-     * Like [load], with "no file" and "unreadable" both as null (the share image does not tell them
-     * apart).
-     */
-    suspend fun runs(activityId: Long, refresh: Boolean = false): ActivityRuns? =
-        (load(activityId, refresh) as? FitFileResult.Loaded)?.runs
 }

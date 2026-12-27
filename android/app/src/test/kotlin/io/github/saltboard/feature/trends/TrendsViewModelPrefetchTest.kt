@@ -29,7 +29,6 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -161,20 +160,18 @@ class TrendsViewModelPrefetchTest {
     }
 
     /**
-     * Regression: with session budgets switched on, Week still gets its neighbours after day
-     * prefetches have spent the whole session budget (days and periods are budgeted separately),
-     * so swiping does not show a skeleton.
+     * Regression: Week still gets its neighbours after the days of two visits to Today were
+     * prefetched, so swiping does not show a skeleton.
      */
     @Test
     fun previousWeekIsPrefetchedAndPublishedAfterDayPrefetch() = runTest(dispatcher) {
         val repo = FakeGarminRepository()
         val prefetcher =
-            prefetcher(repo, rules = BUDGETED.copy(warmPeriods = emptySet()))
+            prefetcher(repo, rules = PrefetchRules.App.copy(warmPeriods = emptySet()))
         prefetcher.focus(PrefetchFocus.Day(LocalDate.parse("2026-06-10")))
         settle()
         prefetcher.focus(PrefetchFocus.Day(LocalDate.parse("2026-05-10")))
         settle()
-        assertEquals(BUDGETED.sessionBudget, prefetcher.requestsThisSession)
         val vm = viewModel(repo, prefetcher)
         settle()
         assertEquals(setOf(lastWeek), vm.state.value.neighbours.keys)
@@ -352,10 +349,5 @@ class TrendsViewModelPrefetchTest {
         vm.onVisible()
         assertTrue(prefetcher.queuedKeys.isNotEmpty())
         assertTrue(prefetcher.queuedKeys.all { it.startsWith("period/") })
-    }
-
-    private companion object {
-        /** The app's rules with the optional budgets switched on (the app has none). */
-        val BUDGETED = PrefetchRules.App.copy(sessionBudget = 60, perMinuteBudget = 20)
     }
 }

@@ -120,7 +120,7 @@ class ActivityChartsTest {
         assertEquals(listOf(100, 120, 140, 160, 175), zones.rows.map { it.lowBpm })
         assertEquals(listOf(119, 139, 159, 174, 190), zones.rows.map { it.highBpm })
         assertEquals(1.0, zones.rows.sumOf { it.fraction }, 1e-9)
-        assertEquals(1140.0, zones.totalSeconds, 0.0)
+        assertEquals(1140.0, zones.rows.sumOf { it.seconds }, 0.0)
     }
 
     @Test

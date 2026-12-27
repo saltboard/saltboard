@@ -17,31 +17,22 @@ import kotlinx.serialization.Serializable
 data class DailySleep(
     val calendarDate: String? = null,
     val sleepTimeSeconds: GInt? = null,
-    val napTimeSeconds: GInt? = null,
     val deepSleepSeconds: GInt? = null,
     val lightSleepSeconds: GInt? = null,
     val remSleepSeconds: GInt? = null,
     val awakeSleepSeconds: GInt? = null,
-    val unmeasurableSleepSeconds: GInt? = null,
-    val awakeCount: GInt? = null,
     val sleepStartTimestampGMT: GLong? = null,
-    val sleepEndTimestampGMT: GLong? = null,
     val sleepStartTimestampLocal: GLong? = null,
     val sleepEndTimestampLocal: GLong? = null,
     val avgHeartRate: Double? = null,
-    val avgSleepStress: Double? = null,
     val averageSpO2Value: Double? = null,
     val lowestSpO2Value: GInt? = null,
-    val averageRespirationValue: Double? = null,
     val sleepScores: SleepScores? = null,
-    val sleepScoreFeedback: String? = null,
-    val sleepScoreInsight: String? = null,
     val sleepNeed: SleepNeed? = null,
     /** Garmin's sleep need for the coming night (`calendarDate` = the next day). */
     val nextSleepNeed: SleepNeed? = null,
     /** Garmin's timing check of the last sleep (Sleep coach card, docs/ux-sleep-coach.md). */
     val sleepAlignment: SleepAlignment? = null,
-    val deviceRemCapable: Boolean? = null,
 ) {
     val score: Int? get() = sleepScores?.overall?.value
     val scoreQualifier: String? get() = sleepScores?.overall?.qualifierKey
@@ -51,25 +42,11 @@ data class DailySleep(
 }
 
 @Serializable
-data class SleepScores(
-    val overall: SleepScore? = null,
-    val totalDuration: SleepScore? = null,
-    val deepPercentage: SleepScore? = null,
-    val lightPercentage: SleepScore? = null,
-    val remPercentage: SleepScore? = null,
-    val awakeCount: SleepScore? = null,
-    val restlessness: SleepScore? = null,
-    val stress: SleepScore? = null,
-)
+data class SleepScores(val overall: SleepScore? = null)
 
 /** `qualifierKey` is one of EXCELLENT, GOOD, FAIR, POOR. */
 @Serializable
-data class SleepScore(
-    val value: GInt? = null,
-    val qualifierKey: String? = null,
-    val optimalStart: Double? = null,
-    val optimalEnd: Double? = null,
-)
+data class SleepScore(val value: GInt? = null, val qualifierKey: String? = null)
 
 /**
  * Garmin's sleep need ("Sleep Coach") in minutes: [actual] is the need for the night, [baseline]
@@ -82,7 +59,6 @@ data class SleepNeed(
     val calendarDate: String? = null,
     val actual: GInt? = null,
     val baseline: GInt? = null,
-    val feedback: String? = null,
     val sleepHistoryAdjustment: String? = null,
     val hrvAdjustment: String? = null,
     val napAdjustment: String? = null,

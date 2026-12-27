@@ -141,7 +141,6 @@ data class StressTile(
 data class VitalsModel(
     val restingHr: Int?,
     val restingHrTrend: Trend?,
-    val restingHr7DayAvg: Int?,
     val hrv: HrvTile?,
     val stress: StressTile?,
     /** A request behind the tiles failed: a missing value reads "Not loaded", not "No reading". */

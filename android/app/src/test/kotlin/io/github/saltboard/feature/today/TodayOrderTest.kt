@@ -53,7 +53,7 @@ class TodayOrderTest {
 
     private val today = LocalDate.of(2026, 12, 3)
     private val surf = TodaySamples.activity("wakesurfing", ActivityGroup.WaterSports)
-    private val vitals = VitalsModel(52, null, null, null, TodaySamples.stress)
+    private val vitals = VitalsModel(52, null, null, TodaySamples.stress)
     private val full = TodayModel(
         date = today,
         steps = TodaySamples.steps,

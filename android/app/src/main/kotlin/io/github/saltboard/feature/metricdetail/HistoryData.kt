@@ -108,10 +108,10 @@ data class LevelSeries(
     val onlyCarried: Boolean,
 )
 
-data class RangeStats(val min: Double, val avg: Double, val max: Double, val validDays: Int)
+data class RangeStats(val min: Double, val avg: Double, val max: Double)
 
 /** Baseline: 28-day mean before the selected day; valid with at least 14 values. */
-data class Baseline(val mean: Double, val validDays: Int)
+data class Baseline(val mean: Double)
 
 /** One plotted bar/point: a day, or (1Y) an ISO week ending on [end]. */
 data class HistoryPoint(

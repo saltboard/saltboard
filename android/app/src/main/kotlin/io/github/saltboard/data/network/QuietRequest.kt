@@ -12,7 +12,7 @@ import kotlin.coroutines.CoroutineContext
  * The cache is served first as for any request. A request that goes to Garmin counts in the
  * executor's foreground counter, so prefetch yields to it, but like prefetch it never retries a
  * 429 nor waits out a cooldown (it fails at once; a 429 starts the shared cooldown) and leaves the
- * sync status alone. It has no prefetch budget.
+ * sync status alone.
  */
 class QuietRequest : AbstractCoroutineContextElement(Key) {
     companion object Key : CoroutineContext.Key<QuietRequest>

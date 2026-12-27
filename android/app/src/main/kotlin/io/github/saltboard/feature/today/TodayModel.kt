@@ -10,7 +10,6 @@ import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.ui.Section
 import io.github.saltboard.data.error.GarminException
-import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.MaxMetDay
 import io.github.saltboard.data.model.Outings
 import io.github.saltboard.data.repository.Part
@@ -32,8 +31,7 @@ import kotlin.math.roundToInt
  * vitals row are always there (docs/ux-empty-states.md section 1: never an empty screen); the other
  * cards are [Section]s. A card is loading until every part it reads has arrived
  * ([TodayModelBuilder.build]).
- * [sleepMissing], [summaryError], [hasWellness], [contextHasWellness] and [hintReady] feed
- * [DayDataState.classify].
+ * [summaryError], [hasWellness], [contextHasWellness] and [hintReady] feed [DayDataState.classify].
  */
 data class TodayModel(
     val date: LocalDate,
@@ -52,8 +50,6 @@ data class TodayModel(
     val spo2: Section<Spo2Model> = Section.Hidden,
     /** Garmin's VO2max estimate made on the day; null on a day without one. */
     val newVo2: NewVo2Model? = null,
-    /** True when the sleep request worked but Garmin has no night yet (the morning "not synced" card). */
-    val sleepMissing: Boolean = false,
     /** The day's summary request failed: the counters are unknown ("—"), not 0. */
     val summaryError: GarminException? = null,
     /** Garmin's summary holds watch data for the day ([DayDataState.hasWellnessData]). */
@@ -198,7 +194,6 @@ object TodayModelBuilder {
                 rhrBaseline,
                 3.0,
             ),
-            restingHr7DayAvg = summary?.lastSevenDaysAvgRestingHeartRate?.positiveOrNull(),
             hrv = hrvTile,
             stress = stressTile,
         )
@@ -331,7 +326,6 @@ object TodayModelBuilder {
             bodyBatteryStress = bodyBatteryStress,
             spo2 = spo2Row,
             newVo2 = newVo2(parts.vo2Max?.valueOrNull.orEmpty(), date),
-            sleepMissing = parts.sleep is Part.Loaded && sleepNight == null,
             summaryError = summaryPart?.errorOrNull,
             hasWellness = hasWellness,
             contextHasWellness = context?.any { DayDataState.hasWellnessData(it) },
@@ -364,7 +358,7 @@ object TodayModelBuilder {
         ),
         calories = null,
         sleep = Section.Hidden,
-        vitals = VitalsModel(null, null, null, null, null, failed = true),
+        vitals = VitalsModel(null, null, null, null, failed = true),
         heartRate = Section.Hidden,
         activities = Section.Hidden,
         summaryError = error,

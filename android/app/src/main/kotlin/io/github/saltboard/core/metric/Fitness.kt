@@ -158,10 +158,6 @@ object FitnessMath {
         )
     }
 
-    /** The newest estimate on or before [date]. */
-    fun latestOnOrBefore(estimates: List<Vo2Estimate>, date: LocalDate): Vo2Estimate? =
-        estimates.lastOrNull { !it.date.isAfter(date) }
-
     /**
      * The fitness-age tile, or null without a positive fitness age. [from] is the earlier day
      * the value is from ([FitnessAgeTile.from]).

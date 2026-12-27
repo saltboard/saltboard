@@ -16,28 +16,19 @@ import io.github.saltboard.data.model.CaloriesV2
 import io.github.saltboard.data.model.DailySleep
 import io.github.saltboard.data.model.DailySummary
 import io.github.saltboard.data.model.DailySummaryV2
-import io.github.saltboard.data.model.FirstDayOfWeek
 import io.github.saltboard.data.model.FitnessAge
 import io.github.saltboard.data.model.GoalValueV2
 import io.github.saltboard.data.model.HeartRateDay
 import io.github.saltboard.data.model.HeartRateV2
-import io.github.saltboard.data.model.HeartRateZones
 import io.github.saltboard.data.model.HrvDay
 import io.github.saltboard.data.model.HrvSummary
-import io.github.saltboard.data.model.HydrationDay
-import io.github.saltboard.data.model.HydrationDayValues
 import io.github.saltboard.data.model.IndexedKey
 import io.github.saltboard.data.model.IntensityMinutesV2
 import io.github.saltboard.data.model.MaxMetDay
 import io.github.saltboard.data.model.MovementV2
 import io.github.saltboard.data.model.SleepScore
 import io.github.saltboard.data.model.SleepScores
-import io.github.saltboard.data.model.Spo2Day
-import io.github.saltboard.data.model.StepsDay
-import io.github.saltboard.data.model.StressDay
-import io.github.saltboard.data.model.StressDayValues
 import io.github.saltboard.data.model.StressV2
-import io.github.saltboard.data.model.UserSettings
 import io.github.saltboard.data.model.ValueStatsV2
 import io.github.saltboard.data.model.WeightEntry
 import java.time.LocalDate
@@ -120,10 +111,6 @@ class SyntheticAccount(
             if (insight) RHR_RISE else 0
     }
 
-    /** The usual resting heart rate of the last seven days. */
-    private val restingHrWeekAverage: Int =
-        values.int(QaValue.RestingHr) ?: (profile.baseRestingHr + 1)
-
     private fun effort(date: LocalDate) = SyntheticEffort(activityOn(date), date, restingHr(date))
 
     /** Two-minute samples up to now: lowest just after midnight, highest in the day's [effort]. */
@@ -193,10 +180,9 @@ class SyntheticAccount(
     private fun activeKcal(date: LocalDate): Double = values[QaValue.ActiveKcal]
         ?: ((250 + 600 * noise(date, 10)) * dayShare(date))
 
-    /** SpO2 average, lowest and latest in %: 96, 91 and 95, or around the given average. */
+    /** SpO2 average and lowest in %: 96 and 91, or around the given average. */
     private val spo2Average: Double = values[QaValue.Spo2] ?: SPO2_AVERAGE
     private val spo2Lowest: Int = values.int(QaValue.Spo2)?.let { maxOf(0, it - 5) } ?: SPO2_LOWEST
-    private val spo2Latest: Int = values.int(QaValue.Spo2) ?: SPO2_LATEST
 
     private fun distance(date: LocalDate): Int = (steps(date) * STRIDE_M).roundToInt()
 
@@ -220,7 +206,6 @@ class SyntheticAccount(
             vigorousIntensityMinutes = vigorous(date),
             intensityMinutesGoal = INTENSITY_GOAL,
             restingHeartRate = restingHr(date),
-            lastSevenDaysAvgRestingHeartRate = restingHrWeekAverage,
             minHeartRate = minHr(date),
             maxHeartRate = maxHr(date),
             bodyBatteryHighestValue = bodyBatteryHigh(date),
@@ -228,7 +213,6 @@ class SyntheticAccount(
             bodyBatteryMostRecentValue = bodyBatteryLatest(date),
             bodyBatteryChargedValue = 60,
             bodyBatteryDrainedValue = 65,
-            bodyBatteryAtWakeTime = bodyBatteryHigh(date),
             averageStressLevel = stress(date),
             maxStressLevel = maxStress(date),
             stressQualifier = "BALANCED",
@@ -236,13 +220,9 @@ class SyntheticAccount(
             lowStressPercentage = 30.0,
             mediumStressPercentage = 15.0,
             highStressPercentage = 5.0,
-            activityStressPercentage = 5.0,
             averageSpo2 = spo2Average.takeIf { dataSet.hasSpo2 },
             lowestSpo2 = spo2Lowest.takeIf { dataSet.hasSpo2 },
-            latestSpo2 = spo2Latest.takeIf { dataSet.hasSpo2 },
-            avgWakingRespirationValue = 14.0,
             floorsAscended = (12 * noise(date, 12) * dayShare(date)),
-            userFloorsAscendedGoal = 10,
             includesWellnessData = true,
             wellnessEndTimeGmt = gmt(if (date == today) now else date.plusDays(1).atStartOfDay()),
         )
@@ -265,20 +245,15 @@ class SyntheticAccount(
                 // The rest, so the stages add up to the sleep time.
                 remSleepSeconds = asleep - asleep * 18 / 100 - asleep * 55 / 100,
                 awakeSleepSeconds = AWAKE_SECONDS,
-                awakeCount = 2,
                 sleepStartTimestampGMT = epochMillis(start),
-                sleepEndTimestampGMT = epochMillis(end),
                 sleepStartTimestampLocal = start.toInstant(ZoneOffset.UTC).toEpochMilli(),
                 sleepEndTimestampLocal = end.toInstant(ZoneOffset.UTC).toEpochMilli(),
                 avgHeartRate = restingHr(date) + 4.0,
-                avgSleepStress = 14.0,
                 averageSpO2Value = spo2Average - 1,
                 lowestSpO2Value = spo2Lowest - 1,
-                averageRespirationValue = 13.5,
                 sleepScores = SleepScores(
                     overall = SleepScore(value = score, qualifierKey = sleepQualifier(score)),
                 ),
-                deviceRemCapable = true,
             )
         }
 
@@ -292,7 +267,6 @@ class SyntheticAccount(
                 calendarDate = "$date",
                 weeklyAvg = weekly,
                 lastNightAvg = hrvMs(date),
-                lastNight5MinHigh = hrvMs(date) + 15,
                 status = hrvStatus(date, weekly),
                 baseline = profile.hrvBaseline,
             )
@@ -315,23 +289,11 @@ class SyntheticAccount(
             restingHeartRate = restingHr(date),
             minHeartRate = minHr(date),
             maxHeartRate = maxHr(date),
-            lastSevenDaysAvgRestingHeartRate = restingHrWeekAverage,
             heartRateValueDescriptors = listOf(
                 IndexedKey(0, "timestamp"),
                 IndexedKey(1, "heartrate"),
             ),
             heartRateValues = samples,
-        )
-    }
-
-    fun spo2(date: LocalDate): Spo2Day? = date.takeIf { dataSet.hasSpo2 && hasDay(it) }?.let {
-        Spo2Day(
-            calendarDate = "$date",
-            averageSpO2 = spo2Average,
-            lowestSpO2 = spo2Lowest,
-            latestSpO2 = spo2Latest,
-            avgSleepSpO2 = spo2Average - 1,
-            lastSevenDaysAvgSpO2 = spo2Average,
         )
     }
 
@@ -341,8 +303,6 @@ class SyntheticAccount(
                 fitnessAge = 35.4 + changes.fitnessAge(date),
                 chronologicalAge = 41,
                 achievableFitnessAge = 32.0,
-                previousFitnessAge = 35.9,
-                lastUpdated = "${date}T00:00:00.0",
                 components = body.fitnessComponents(date, restingHr(date), WEIGH_EVERY),
             )
         }
@@ -362,8 +322,6 @@ class SyntheticAccount(
                 maxValue = bodyBatteryHigh(date),
                 minValue = bodyBatteryLow(date),
                 latestValue = bodyBatteryLatest(date),
-                chargedValue = 60,
-                drainedValue = 65,
                 // The night ending on the day: its charge, and a nap that never counts as one.
                 activityEvents = listOf(
                     BodyBatteryEventV2("SLEEP", overnightCharge(date)),
@@ -372,12 +330,10 @@ class SyntheticAccount(
             ),
             calories = CaloriesV2(
                 burnedActive = activeKcal(date),
-                burnedResting = BMR * dayShare(date),
                 burnedTotal = activeKcal(date) + BMR * dayShare(date),
             ),
             heartRate = HeartRateV2(
                 maxValue = maxHr(date),
-                minValue = minHr(date),
                 restingValue = restingHr(date),
             ),
             intensityMinutes = IntensityMinutesV2(
@@ -396,12 +352,9 @@ class SyntheticAccount(
             pulseOx = ValueStatsV2(
                 avgValue = spo2Average,
                 minValue = spo2Lowest.toDouble(),
-                latestValue = spo2Latest.toDouble(),
             ).takeIf { dataSet.hasSpo2 },
-            respiration = ValueStatsV2(avgValue = 14.0, minValue = 10.0, maxValue = 20.0),
             stress = StressV2(avgLevel = stress(date), maxLevel = maxStress(date)),
             includesWellnessData = true,
-            includesActivityData = activityOn(date) != null,
         )
     }
 
@@ -432,18 +385,6 @@ class SyntheticAccount(
         )
     }
 
-    fun steps(range: DateRange): List<StepsDay> = days(range).map {
-        StepsDay("$it", steps(it), distance(it), dataSet.stepGoal(it))
-    }
-
-    fun stress(range: DateRange): List<StressDay> = days(range).map {
-        StressDay("$it", StressDayValues(stress(it), 40_000, 20_000, 6_000, 1_500))
-    }
-
-    fun hydration(range: DateRange): List<HydrationDay> = days(range).map {
-        HydrationDay("$it", HydrationDayValues(1_500.0 + 1_000 * noise(it, 15), 2_500.0))
-    }
-
     /** The VO2max estimates ([SyntheticVo2]); the `vo2max` value replaces every running one. */
     fun maxMetrics(range: DateRange): List<MaxMetDay> =
         SyntheticVo2(dataSet, today, firstDay, profile.vo2Max, values[QaValue.Vo2Max], ::noise)
@@ -469,7 +410,6 @@ class SyntheticAccount(
                 bodyFat = body.fat + noise(it, 18),
                 bodyWater = body.water + 2 * noise(it, 21),
                 muscleMass = body.muscleGrams + 400 * noise(it, 22),
-                sourceType = "INDEX_SCALE",
             )
         }
 
@@ -535,17 +475,6 @@ class SyntheticAccount(
 
     fun activityModel(activity: SyntheticActivity): Activity = activity.model(zone)
 
-    // ------------------------------------------------------------------ profile
-
-    /** The heart rate zones of every account ([SYNTHETIC_HEART_RATE_ZONES]). */
-    val heartRateZones: List<HeartRateZones> = SYNTHETIC_HEART_RATE_ZONES
-
-    val userSettings: UserSettings = UserSettings(
-        measurementSystem = "metric",
-        timeZone = zone.id,
-        firstDayOfWeek = FirstDayOfWeek("monday"),
-    )
-
     // ------------------------------------------------------------------ helpers
 
     private fun epochMillis(time: LocalDateTime): Long =
@@ -586,7 +515,6 @@ class SyntheticAccount(
         private const val BB_NOW = 55
         private const val SPO2_AVERAGE = 96.0
         private const val SPO2_LOWEST = 91
-        private const val SPO2_LATEST = 95
         private val BEDTIME: LocalTime = LocalTime.of(22, 50)
         private val WEIGH_IN_TIME: LocalTime = LocalTime.of(7, 10)
         private val ACTIVITY_START: LocalTime = LocalTime.of(7, 30)

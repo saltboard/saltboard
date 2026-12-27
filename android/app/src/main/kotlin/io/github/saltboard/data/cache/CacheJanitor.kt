@@ -35,12 +35,7 @@ class CacheJanitor(
     private val io: CoroutineDispatcher = Dispatchers.IO,
 ) {
     /** What one [run] deleted (for tests). */
-    data class Report(
-        val leftoverKeys: Int,
-        val responseFiles: Int,
-        val fitFiles: Int,
-        val otherFiles: Int,
-    )
+    data class Report(val leftoverKeys: Int, val responseFiles: Int, val fitFiles: Int)
 
     suspend fun run(): Report {
         val pruned = step {
@@ -68,14 +63,14 @@ class CacheJanitor(
                 ) { it.endsWith(".json") }
             }
         }
-        val other = step {
+        step {
             withContext(io) {
                 emptyDirs.sumOf { dir ->
                     dir.listFiles().orEmpty().count { it.isFile && it.delete() }
                 }
             }
         }
-        return Report(pruned, responseFiles, fitFiles, other)
+        return Report(pruned, responseFiles, fitFiles)
     }
 
     private suspend fun isStored(keys: List<String>): Boolean = keys.all { cache.get(it) != null }

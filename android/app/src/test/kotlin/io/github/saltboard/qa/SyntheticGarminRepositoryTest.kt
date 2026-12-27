@@ -46,7 +46,8 @@ class SyntheticGarminRepositoryTest {
         val repo = repository(QaState.Loaded)
         assertNotNull(repo.dailySummary(today))
         assertNotNull(repo.cachedOnly { repo.dailySummary(today) })
-        val fetched = repo.withDataAge { repo.steps(DateRange(today.minusDays(6), today)) }
+        val week = DateRange(today.minusDays(6), today)
+        val fetched = repo.withDataAge { repo.dailySummaries(week) }
         assertEquals(7, fetched.value.size)
         assertEquals(nowMillis - 120_000, fetched.updatedAtMillis)
         assertFalse(repo.isStale(fetched.updatedAtMillis, today))

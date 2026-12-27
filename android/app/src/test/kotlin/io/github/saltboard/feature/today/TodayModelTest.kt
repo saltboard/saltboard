@@ -318,7 +318,7 @@ class TodayModelTest {
     }
 
     @Test
-    fun tonightLineAndMorningCardFollowTheClock() {
+    fun tonightLineFollowsTheClock() {
         assertTrue(
             TodayModelBuilder.showTonightLine(isToday = true, now = java.time.LocalTime.of(18, 0)),
         )
@@ -328,18 +328,6 @@ class TodayModelTest {
         assertFalse(
             TodayModelBuilder.showTonightLine(isToday = false, now = java.time.LocalTime.of(21, 0)),
         )
-        val noNight = TodayModelBuilder.build(
-            snapshot(sleep = Part.Loaded(null)),
-            null,
-            ZoneOffset.UTC,
-        )
-        assertTrue(noNight.sleepMissing)
-        val failed = TodayModelBuilder.build(
-            snapshot(sleep = Part.Failed(GarminException.Http(500, "/x"))),
-            null,
-            ZoneOffset.UTC,
-        )
-        assertFalse(failed.sleepMissing)
     }
 
     @Test

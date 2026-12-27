@@ -42,19 +42,6 @@ data class DateRange(val start: LocalDate, val endInclusive: LocalDate) {
         return chunks
     }
 
-    fun chunked(maxDays: Int): List<DateRange> {
-        require(maxDays > 0) { "maxDays must be positive" }
-        val chunks = mutableListOf<DateRange>()
-        var chunkStart = start
-        while (!chunkStart.isAfter(endInclusive)) {
-            val candidateEnd = chunkStart.plusDays((maxDays - 1).toLong())
-            val chunkEnd = if (candidateEnd.isAfter(endInclusive)) endInclusive else candidateEnd
-            chunks += DateRange(chunkStart, chunkEnd)
-            chunkStart = chunkEnd.plusDays(1)
-        }
-        return chunks
-    }
-
     /** Same range clipped so that it does not extend past [max] (e.g. today). Null if fully after it. */
     fun clipTo(max: LocalDate): DateRange? = when {
         start.isAfter(max) -> null

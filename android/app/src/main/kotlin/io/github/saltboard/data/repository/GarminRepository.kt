@@ -13,16 +13,9 @@ import io.github.saltboard.data.model.DailySummary
 import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.model.FitnessAge
 import io.github.saltboard.data.model.HeartRateDay
-import io.github.saltboard.data.model.HeartRateZones
 import io.github.saltboard.data.model.HrvDay
 import io.github.saltboard.data.model.HrvSummary
-import io.github.saltboard.data.model.HydrationDay
 import io.github.saltboard.data.model.MaxMetDay
-import io.github.saltboard.data.model.RawJson
-import io.github.saltboard.data.model.Spo2Day
-import io.github.saltboard.data.model.StepsDay
-import io.github.saltboard.data.model.StressDay
-import io.github.saltboard.data.model.UserSettings
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.network.QuietRequest
@@ -47,7 +40,6 @@ interface GarminRepository {
     suspend fun sleep(date: LocalDate, refresh: Boolean = false): DailySleep?
     suspend fun hrv(date: LocalDate, refresh: Boolean = false): HrvDay?
     suspend fun heartRate(date: LocalDate, refresh: Boolean = false): HeartRateDay?
-    suspend fun spo2(date: LocalDate, refresh: Boolean = false): Spo2Day?
     suspend fun fitnessAge(date: LocalDate, refresh: Boolean = false): FitnessAge?
 
     // ---------------------------------------------------------------- ranges (chunked)
@@ -62,9 +54,6 @@ interface GarminRepository {
     suspend fun sleepSummaries(range: DateRange, refresh: Boolean = false): List<DailySleep>
     suspend fun hrvSummaries(range: DateRange, refresh: Boolean = false): List<HrvSummary>
     suspend fun bodyBattery(range: DateRange, refresh: Boolean = false): List<BodyBatteryDay>
-    suspend fun steps(range: DateRange, refresh: Boolean = false): List<StepsDay>
-    suspend fun stress(range: DateRange, refresh: Boolean = false): List<StressDay>
-    suspend fun hydration(range: DateRange, refresh: Boolean = false): List<HydrationDay>
     suspend fun maxMetrics(range: DateRange, refresh: Boolean = false): List<MaxMetDay>
 
     /** All weigh-ins of the range, oldest first. Weight in grams. */
@@ -84,7 +73,6 @@ interface GarminRepository {
      */
     suspend fun weighInBlock(block: DateRange, refresh: Boolean = false): List<WeightEntry> =
         weighIns(block, refresh)
-    suspend fun wellnessActivities(range: DateRange, refresh: Boolean = false): RawJson?
 
     // ---------------------------------------------------------------- activities
 
@@ -115,10 +103,6 @@ interface GarminRepository {
      * and deleted ([ActivityFileDownload.TooLarge]).
      */
     suspend fun downloadActivityFile(id: Long, target: File): ActivityFileDownload
-
-    // ---------------------------------------------------------------- profile
-    suspend fun heartRateZones(refresh: Boolean = false): List<HeartRateZones>
-    suspend fun userSettings(refresh: Boolean = false): UserSettings?
 
     /** Drops all cached responses (logout, "clear cache"). */
     suspend fun clearCache()

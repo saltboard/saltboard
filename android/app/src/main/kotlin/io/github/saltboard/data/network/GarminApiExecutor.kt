@@ -274,10 +274,8 @@ class GarminApiExecutor(
         onSuccess: (Response<ResponseBody>) -> R?,
     ): R? = try {
         val context = currentCoroutineContext()
-        val prefetch = context[PrefetchRequest]
         when {
-            prefetch != null ->
-                send(name, call, onSuccess, shown = false, prefetch::recordNetworkRequest)
+            context[PrefetchRequest] != null -> send(name, call, onSuccess, shown = false)
 
             context[QuietRequest] != null ->
                 asForeground { send(name, call, onSuccess, shown = false) }
@@ -309,15 +307,13 @@ class GarminApiExecutor(
      *   cooldown or a 429 (which starts the shared cooldown) and never updates the sync status, so
      *   neither shows.
      *
-     * Every request re-exchanges the token once on a 401. [onNetworkRequest] runs right before a
-     * request is sent.
+     * Every request re-exchanges the token once on a 401.
      */
     private suspend fun <R> send(
         name: String,
         call: suspend () -> Response<ResponseBody>,
         onSuccess: (Response<ResponseBody>) -> R?,
         shown: Boolean,
-        onNetworkRequest: suspend () -> Unit = {},
     ): R? = withContext(io) {
         var reauthenticated = false
         var rateLimitRetries = 0
@@ -328,7 +324,6 @@ class GarminApiExecutor(
         while (true) {
             waitedMillis += awaitCooldown(shown, waitedMillis)
             val usedToken = validToken()
-            onNetworkRequest()
             val response = response(call, shown)
             val code = response.code()
             if (code == HTTP_NO_CONTENT) return@withContext null
