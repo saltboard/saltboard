@@ -3,42 +3,18 @@
 
 package io.github.saltboard.feature.metricdetail
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
-import io.github.saltboard.core.metric.HISTORY_YEARS
 import io.github.saltboard.core.metric.HistoryChart
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
@@ -47,26 +23,16 @@ import io.github.saltboard.core.ui.besideUnit
 import io.github.saltboard.core.ui.chart.ChartLabel
 import io.github.saltboard.core.ui.chart.SaltboardLineChart
 import io.github.saltboard.core.ui.chart.describeUsualRange
-import io.github.saltboard.core.ui.components.ChartSkeleton
-import io.github.saltboard.core.ui.components.SaltboardCard
-import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.formatValue
-import io.github.saltboard.core.ui.haptics.opening
 import io.github.saltboard.core.ui.spokenMetricValue
-import io.github.saltboard.core.ui.spokenParts
-import io.github.saltboard.core.ui.theme.SaltboardSizes
-import io.github.saltboard.core.ui.theme.SaltboardSpacing
-import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.titleRes
 import io.github.saltboard.core.ui.unitOf
 import io.github.saltboard.core.ui.usualBandLegend
 import java.time.LocalDate
 
 /**
- * History: title, the 7D/30D/90D/1Y selector right under it (it belongs to this chart), the
- * metric's [switch] when it has one, then the chart, a chart-sized placeholder while the range
- * loads, or the empty text. [chart] and [name] (the series TalkBack names) default to the
- * metric's; a switch passes the shown series' own.
+ * The History card of a metric with one value a day ([HistoryFrame]). [chart] and [name] (the
+ * series TalkBack names) default to the metric's; a [switch] passes the shown series' own.
  */
 @Composable
 internal fun HistoryCard(
@@ -75,240 +41,60 @@ internal fun HistoryCard(
     hasValues: Boolean,
     onRange: (DetailRange) -> Unit,
     onShowDay: (LocalDate) -> Unit,
-    switch: (@Composable () -> Unit)? = null,
+    switch: @Composable () -> Unit = {},
     chart: HistoryChart = state.metric.chart,
     name: String? = null,
 ) {
     val metric = state.metric
     val unit = unitOf(metric).orEmpty()
     var selected by remember(points.size, state.range) { mutableStateOf<Int?>(null) }
-    val labels = pointLabels(points, state.range)
-    val highlight = MetricDetailMath.indexOf(points, state.date)
     fun valueText(v: Double?) =
         v?.let { Bidi.inSentence(besideUnit(formatValue(metric, it), unit)) } ?: "–"
-    val tooltip: (
-        Int,
-    ) -> String = { i -> "${pointTitle(points[i])} · ${valueText(points[i].value)}" }
-    val baseline = MetricDetailMath.baseline(state.history.primary, state.date)
+    val tooltip: (Int) -> String =
+        { i -> "${pointTitle(points[i])} · ${valueText(points[i].value)}" }
     val band = MetricDetailMath.usualBand(metric, state.history, state.date, state.range)
     val description = historyDescription(metric, points, band, name)
-
     val window = MetricDetailMath.window(state.date, state.range)
-    SaltboardCard {
-        Column(
-            Modifier.padding(SaltboardSpacing.cardPadding),
-            verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
-        ) {
-            HistoryHeader(MetricDetailMath.rangeLabel(window, state.range))
-            RangeSelector(metric.ranges, state.range, onRange)
-            switch?.invoke()
-            if (!hasValues) {
-                // Grid lines, a centred chip and "—" stats (docs/ux-empty-states.md section 6).
-                ChartPlaceholder(
-                    state = state,
-                    emptyText = emptyRangeText(metric, state.range),
-                    emptyHint = stringResource(R.string.metric_empty_range_hint)
-                        .takeUnless { state.range.isLong },
-                )
-                if (!state.historyLoading) {
-                    val dash = stringResource(R.string.today_value_missing)
-                    StatsTiles(
-                        listOf(R.string.metric_min, R.string.metric_avg, R.string.metric_max)
-                            .map { StatsTile(stringResource(it), dash) },
-                    )
-                }
-                return@Column
-            }
-            HistoryChartOf(
-                state = state,
-                chart = chart,
-                points = points,
-                labels = labels,
-                highlight = highlight,
-                band = band,
-                tooltip = tooltip,
-                description = description,
-                onSelect = { selected = it },
-            )
-            historyLegend(metric, band)?.let {
-                Text(
-                    it,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            if (baseline == null && usesBaseline(metric) && metric == DetailMetric.HeartRate) {
-                Text(
-                    stringResource(R.string.metric_building_baseline),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            // Selected point + "Show day" (changes the selected date, the hero and the Day chart).
-            selected?.let { i ->
-                val p = points.getOrNull(i) ?: return@let
-                SelectedPointRow(
-                    tooltip(i),
-                    MetricDetailMath.dayOf(p, state.today),
-                    state.date,
-                    onShowDay,
-                )
-            }
-            // Min / Avg / Max belong to the range, so they sit inside its card (ux-metric-detail.md).
-            MetricDetailMath.stats(window.days().map { state.history.primary[it] })?.let { stats ->
-                val unitText = unitOf(metric)
-                StatsTiles(
-                    listOf(
-                        stringResource(R.string.metric_min) to stats.min,
-                        stringResource(R.string.metric_avg) to stats.avg,
-                        stringResource(R.string.metric_max) to stats.max,
-                    ).map { (label, v) ->
-                        StatsTile(
-                            label,
-                            listOfNotNull(formatValue(metric, v), unitText).joinToString(" "),
-                            spokenMetricValue(metric, v),
-                        )
-                    },
-                )
-            }
-            RangeFactsLines(state, charge = name != null)
-        }
-    }
-}
-
-/**
- * History card header: the title (a heading) and the resolved dates of the range at the end of
- * the same line. When both do not fit on one line (German or French at 200 % font on a small
- * phone) the range moves under the title, which keeps the whole width and wraps only between
- * words: neither is ever squeezed into breaking inside a word (android/docs/design.md §4.1).
- */
-@Composable
-internal fun HistoryHeader(rangeText: String) {
-    val title = stringResource(R.string.metric_history_title)
-    val spoken = spokenParts(title, rangeText)
-    FlowRow(
-        Modifier.fillMaxWidth().clearAndSetSemantics {
-            heading()
-            contentDescription = spoken
-        },
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(
-            title,
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.align(Alignment.CenterVertically),
-        )
-        Text(
-            rangeText,
-            style = MaterialTheme.typography.labelMedium.tabularNumbers(),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.align(Alignment.CenterVertically),
-        )
-    }
-}
-
-/**
- * The chart area while a range loads (a block of the chart's size) or when it has no data: the
- * chart's grid lines with a centred [emptyText] chip on `surface` and an optional [emptyHint]
- * under it (docs/ux-empty-states.md section 6). A history with days that could not be loaded says
- * only that: nobody knows whether the range is empty.
- */
-@Composable
-internal fun ChartPlaceholder(
-    state: MetricDetailUiState,
-    emptyText: String = stringResource(R.string.metric_empty_range),
-    emptyHint: String? = null,
-) {
-    val text = if (state.historyIncomplete) {
-        stringResource(R.string.reason_not_loaded)
-    } else {
-        emptyText
-    }
-    val hint = emptyHint.takeUnless { state.historyIncomplete }
-    if (state.historyLoading) {
-        ChartSkeleton()
-    } else {
-        val grid = MaterialTheme.colorScheme.outlineVariant
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(SaltboardSizes.chartOnDetail)
-                .drawBehind {
-                    val stroke = 1.dp.toPx()
-                    repeat(EMPTY_CHART_GRID_LINES) { i ->
-                        val y = size.height * i / (EMPTY_CHART_GRID_LINES - 1)
-                        drawLine(grid, Offset(0f, y), Offset(size.width, y), stroke)
-                    }
-                },
-            contentAlignment = Alignment.Center,
-        ) {
-            Column(
-                Modifier
-                    .clip(MaterialTheme.shapes.medium)
-                    .background(MaterialTheme.colorScheme.surface)
-                    .padding(horizontal = SaltboardSpacing.m, vertical = SaltboardSpacing.xs)
-                    .semantics(mergeDescendants = true) {},
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(
-                    text,
-                    style = MaterialTheme.typography.titleSmall,
-                    textAlign = TextAlign.Center,
-                )
-                if (hint != null) {
-                    Text(
-                        hint,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
-                }
-            }
-        }
-    }
-}
-
-/** Grid lines drawn in an empty chart area, top and bottom included. */
-private const val EMPTY_CHART_GRID_LINES = 4
-
-/** "No HRV readings in these 30 days"; "Nothing in the last year" for the long ranges. */
-@Composable
-private fun emptyRangeText(metric: DetailMetric, range: DetailRange): String = when (range) {
-    DetailRange.Y1 -> stringResource(R.string.metric_empty_range_year)
-
-    DetailRange.All ->
-        stringResource(R.string.metric_empty_range_all, Format.integer(HISTORY_YEARS))
-
-    else -> stringResource(
-        R.string.metric_empty_range_days,
-        stringResource(metric.titleRes()),
-        range.days,
+    val stats = MetricDetailMath.stats(window.days().map { state.history.primary[it] })
+    val empty = HistoryEmpty(
+        emptyRangeText(stringResource(metric.titleRes()), state.range),
+        longerRangeHint(state.range),
     )
-}
-
-/** The scrubbed point's text and, when it is another day, "Show day". */
-@Composable
-internal fun SelectedPointRow(
-    text: String,
-    day: LocalDate,
-    shownDate: LocalDate,
-    onShowDay: (LocalDate) -> Unit,
-    canShowDay: Boolean = true,
-) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            text,
-            style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
-            modifier = Modifier.weight(1f),
+    HistoryFrame(
+        state = state,
+        dates = MetricDetailMath.rangeLabel(window, state.range),
+        onRange = onRange,
+        empty = empty.takeUnless { hasValues },
+        // They belong to the range, so they sit inside its card (ux-metric-detail.md).
+        stats = rangeStatsTiles(
+            stats,
+            shown = { listOfNotNull(formatValue(metric, it), unitOf(metric)).joinToString(" ") },
+            spoken = { spokenMetricValue(metric, it) },
+        ),
+        switch = switch,
+        footer = { if (hasValues) RangeFactsLines(state, charge = name != null) },
+    ) {
+        HistoryChartOf(
+            state = state,
+            chart = chart,
+            points = points,
+            labels = pointLabels(points, state.range),
+            highlight = MetricDetailMath.indexOf(points, state.date),
+            band = band,
+            tooltip = tooltip,
+            description = description,
+            onSelect = { selected = it },
         )
-        if (canShowDay && day != shownDate) {
-            TextButton(
-                onClick = opening { onShowDay(day) },
-                shapes = saltboardButtonShapes(),
-                modifier = Modifier.heightIn(min = 48.dp),
-            ) {
-                Text(stringResource(R.string.metric_show_day))
-            }
+        historyLegend(metric, band)?.let { LegendText(it) }
+        // Selected point + "Show day" (changes the selected date, the hero and the Day chart).
+        selected?.let { i ->
+            val p = points.getOrNull(i) ?: return@let
+            SelectedPointRow(
+                tooltip(i),
+                MetricDetailMath.dayOf(p, state.today),
+                state.date,
+                onShowDay,
+            )
         }
     }
 }
@@ -337,17 +123,24 @@ internal fun SleepScoreLine(points: List<HistoryPoint>, labels: List<String>) {
 }
 
 /**
- * The History chart's legend under it: what the shaded usual [band] is (resting HR), or what
- * HRV's and SpO2's lines are; null when there is nothing to explain. Sleep draws its own
- * [ChartLegend] ([SleepHistoryChart]).
+ * The History chart's legend under it: what the shaded usual [band] is, or that it is still being
+ * learned (resting HR), or what HRV's and SpO2's lines are; null when there is nothing to explain.
+ * Sleep draws its own [ChartLegend] ([SleepHistoryChart]).
  */
 @Composable
 private fun historyLegend(metric: DetailMetric, band: ClosedFloatingPointRange<Double>?): String? {
     val hrvDays = GuideNumbers.hrvAverageDays()
     return when (metric) {
-        DetailMetric.HeartRate -> band?.let { usualBandLegend() }
+        DetailMetric.HeartRate -> if (band != null) {
+            usualBandLegend()
+        } else {
+            stringResource(R.string.metric_building_baseline)
+        }
+
         DetailMetric.Hrv -> stringResource(R.string.metric_legend_hrv, hrvDays)
+
         DetailMetric.Spo2 -> stringResource(R.string.metric_legend_spo2)
+
         else -> null
     }
 }
@@ -383,5 +176,3 @@ private fun historyDescription(
         )
     } ?: summary
 }
-
-// ---------------------------------------------------------------- stats + about

@@ -1,0 +1,121 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.feature.metricdetail
+
+import androidx.annotation.StringRes
+import io.github.saltboard.R
+import io.github.saltboard.core.metric.BodyCompositionMath
+import io.github.saltboard.core.metric.CompositionMetric
+import io.github.saltboard.core.metric.DetailMetric
+import io.github.saltboard.core.metric.Vo2Sport
+import io.github.saltboard.core.metric.Vo2Trend
+import io.github.saltboard.core.metric.Vo2Year
+import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.core.ui.chart.levelTicks
+import java.time.LocalDate
+
+/*
+ * What the History cards of Weight, VO2max and fitness age draw: pure rules, unit-tested in
+ * HistoryRulesTest. A daily metric's card draws [MetricDetailMath.series].
+ */
+
+/**
+ * The Weight card: one [metric] at a time.
+ *
+ * @property choices what the switch offers; empty for a scale that measures the weight alone.
+ * @property values the weigh-ins in [window], oldest first; none for an empty card.
+ * @property trend the 14-day average in [window].
+ */
+internal data class WeightHistory(
+    val choices: List<CompositionMetric>,
+    val metric: CompositionMetric,
+    val window: DateRange,
+    val values: Map<LocalDate, Double>,
+    val trend: Map<LocalDate, Double>,
+) {
+    val stats: RangeStats? get() = MetricDetailMath.stats(values.values.toList())
+
+    /** Whether the average is a line: one day of it draws nothing. */
+    val hasTrend: Boolean get() = trend.size >= 2
+}
+
+/** The [WeightHistory] of the shown range; a [chosen] metric that was not measured gives Weight. */
+internal fun MetricDetailUiState.weightHistory(chosen: CompositionMetric): WeightHistory {
+    val choices = MetricDetailMath.compositionMetrics(history)
+    val metric = if (chosen in choices) chosen else CompositionMetric.Weight
+    val window = MetricDetailMath.window(date, range)
+    val all = MetricDetailMath.compositionValues(history, metric)
+    return WeightHistory(
+        choices = choices,
+        metric = metric,
+        window = window,
+        values = all.filterKeys { it in window }.toSortedMap(),
+        // The weigh-ins before the window count too, so the line starts at the window's first day.
+        trend = BodyCompositionMath.trend(all).filterKeys { it in window }.toSortedMap(),
+    )
+}
+
+/**
+ * The card of VO2max or fitness age, a level that holds between its values.
+ *
+ * @property series the values on the days of [window]; null for an empty card.
+ * @property band the usual range behind the line.
+ * @property years the yearly medians of VO2max on All.
+ * @property dotsOnly VO2max on All: estimates without a line. Where they end is plain, so only a
+ *   range without any is dashed ([carry]).
+ * @property ticks the axis of VO2max, which moves little; null for the chart's own.
+ */
+internal data class FitnessHistory(
+    val window: DateRange,
+    val days: List<LocalDate>,
+    val series: LevelSeries?,
+    val band: ClosedFloatingPointRange<Double>?,
+    val years: List<Vo2Year>,
+    val dotsOnly: Boolean,
+    val ticks: List<Double>?,
+) {
+    /** Where the dashed "no new estimate since" starts; null without one. */
+    val carry: Pair<Int, Double>? get() = series?.carryFrom?.takeUnless { dotsOnly }
+}
+
+/** The [FitnessHistory] of the shown range and, for VO2max, of the shown sport. */
+internal fun MetricDetailUiState.fitnessHistory(): FitnessHistory {
+    val isVo2 = metric == DetailMetric.Vo2Max
+    val window = Vo2History.window(this)
+    val values = if (isVo2) vo2Values() else history.primary
+    val series = MetricDetailMath.levelSeries(values, window)
+    val band = MetricDetailMath.usualBand(metric, history, date, range, vo2 = values)
+    val years = if (showsAllVo2Years) Vo2History.yearMedians(this) else emptyList()
+    val drawn = series?.points.orEmpty().map { it.second } + years.map { it.median } +
+        listOfNotNull(band?.start, band?.endInclusive, series?.carryFrom?.second)
+    return FitnessHistory(
+        window = window,
+        days = window.days(),
+        series = series,
+        band = band,
+        years = years,
+        dotsOnly = showsAllVo2Years && series?.onlyCarried == false,
+        ticks = if (isVo2) levelTicks(drawn, Vo2Trend.AXIS_SPAN) else null,
+    )
+}
+
+/** The values the VO2max chart shows: running (`primary`) or cycling (`secondary`). */
+internal fun MetricDetailUiState.vo2Values(): Map<LocalDate, Double> =
+    if (vo2Sport == Vo2Sport.Cycling) history.secondary else history.primary
+
+/** The dates in the header of the card, with the sport or "weekly" before them. */
+@StringRes
+internal fun MetricDetailUiState.fitnessDatesRes(): Int = when {
+    metric != DetailMetric.Vo2Max -> R.string.fitness_weekly
+    vo2Sport == Vo2Sport.Cycling -> R.string.fitness_vo2_history_cycling
+    else -> R.string.fitness_vo2_history_running
+}
+
+/** The selected point: its day and its value with the unit or the sport. */
+@StringRes
+internal fun MetricDetailUiState.fitnessTooltipRes(): Int = when {
+    metric != DetailMetric.Vo2Max -> R.string.fitness_age_tooltip
+    vo2Sport == Vo2Sport.Cycling -> R.string.fitness_vo2_tooltip_cycling
+    else -> R.string.fitness_vo2_tooltip_running
+}

@@ -18,6 +18,8 @@ import io.github.saltboard.data.repository.Part
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.temporal.ChronoUnit
+import kotlin.math.ceil
+import kotlin.math.floor
 
 /** Intraday chart of the selected day ("Day" card). Hours are local hours since the day's midnight. */
 sealed interface DayChart {
@@ -30,7 +32,14 @@ sealed interface DayChart {
         /** Fixed 0..24 axis (HR, Body Battery); otherwise the data range (overnight HRV). */
         val fullDay: Boolean = true,
         val events: List<DayEvent> = emptyList(),
-    ) : DayChart
+    ) : DayChart {
+        /** The first and the last hour of the axis: whole hours around the data, or the day. */
+        val axis: IntRange
+            get() = if (fullDay) 0..24 else floor(hours.first()).toInt()..ceil(hours.last()).toInt()
+
+        /** The hours with a label under the axis. */
+        val labelledHours: IntProgression get() = axis step if (fullDay) 6 else 2
+    }
 
     /** Stress: share of the day in rest / low / medium / high (percent). */
     data class StressSplit(
@@ -136,6 +145,9 @@ data class MetricDetailUiState(
      * "not synced yet" or "no readings" (docs/ux-empty-states.md section 6).
      */
     val historyIncomplete: Boolean get() = failedChunks > 0 && !historyLoading
+
+    /** Every day of the history was read: only then is a missing value one that Garmin has not. */
+    val historyComplete: Boolean get() = failedChunks == 0 && !historyLoading
 
     /**
      * Whether "Some days couldn't load" stands over the history. Not next to a failed Day card,

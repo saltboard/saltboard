@@ -30,13 +30,11 @@ import io.github.saltboard.core.metric.FitnessAgeFactor
 import io.github.saltboard.core.metric.FitnessMath
 import io.github.saltboard.core.metric.UsualBand
 import io.github.saltboard.core.metric.Vo2Sport
-import io.github.saltboard.core.metric.Vo2Trend
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.chart.ChartReferenceLine
 import io.github.saltboard.core.ui.chart.SaltboardLineChart
 import io.github.saltboard.core.ui.chart.describeUsualRange
-import io.github.saltboard.core.ui.chart.levelTicks
 import io.github.saltboard.core.ui.chart.yearLevels
 import io.github.saltboard.core.ui.components.ConnectedChoiceRow
 import io.github.saltboard.core.ui.components.SaltboardCard
@@ -65,10 +63,6 @@ private val TooltipDayYearFormat: DateTimeFormatter get() = Format.formatter(
     DateSkeleton.WEEKDAY_DAY_MONTH_YEAR,
 )
 
-/** The values the VO2max chart shows: running (`primary`) or cycling (`secondary`). */
-internal fun MetricDetailUiState.vo2Values(): Map<LocalDate, Double> =
-    if (vo2Sport == Vo2Sport.Cycling) history.secondary else history.primary
-
 /**
  * History card of VO2max / fitness age: header with the resolved dates (VO2max: and the sport), the
  * 30D/90D/1Y/All selector, the Running/Cycling toggle (VO2max, only while both sports are current),
@@ -83,158 +77,134 @@ internal fun FitnessHistoryCard(
     onShowDay: (LocalDate) -> Unit,
     onShowEarlier: () -> Unit,
 ) {
-    val metric = state.metric
-    val isVo2 = metric == DetailMetric.Vo2Max
-    val allYears = state.showsAllVo2Years
-    val window = Vo2History.window(state)
-    val values = if (isVo2) state.vo2Values() else state.history.primary
+    val isVo2 = state.metric == DetailMetric.Vo2Max
     // Kept while a point is dragged: all years are thousands of days.
-    val series = remember(values, window) { MetricDetailMath.levelSeries(values, window) }
-    val band =
-        MetricDetailMath.usualBand(metric, state.history, state.date, state.range, vo2 = values)
-    val dates = remember(window) { window.days() }
+    val shown = remember(state) { state.fitnessHistory() }
+    val points = shown.series?.points.orEmpty()
+    val window = shown.window
+    var selected by remember(state.range, window, state.vo2Sport) { mutableStateOf<Int?>(null) }
+    val rangeText = MetricDetailMath.rangeLabel(window, state.range, monthsOnly = !isVo2)
+    val empty = HistoryEmpty(stringResource(R.string.metric_empty_range))
+    HistoryFrame(
+        state = state,
+        dates = stringResource(state.fitnessDatesRes(), rangeText),
+        onRange = onRange,
+        empty = empty.takeIf { shown.series == null },
+        stats = if (isVo2) vo2Tiles(points.map { it.second }) else emptyList(),
+        switch = {
+            if (isVo2 && Vo2History.showsSwitch(state)) SportToggle(state.vo2Sport, onSport)
+        },
+        footer = {
+            if (state.showsAllVo2Years) Vo2AllYearsFooter(state, onShowEarlier, onSport)
+        },
+    ) {
+        // All years name the year of each estimate.
+        val tooltipDay = if (state.showsAllVo2Years) TooltipDayYearFormat else TooltipDayFormat
+        // Filled in per point on demand: all years are hundreds of points.
+        val tooltipPattern = stringResource(state.fitnessTooltipRes())
+        val tooltip = { i: Int ->
+            points.getOrNull(i)?.let { (index, value) ->
+                tooltipPattern.format(
+                    Format.locale(),
+                    shown.days[index].format(tooltipDay),
+                    Format.decimal(value),
+                )
+            }.orEmpty()
+        }
+        FitnessChart(state, shown, rangeText, tooltip, onSelect = { selected = it })
+        if (shown.dotsOnly) {
+            Vo2YearMedians(shown.years)
+        } else if (isVo2) {
+            Vo2Legends(shown.band != null, shown.series?.onlyCarried == true)
+        }
+        selected?.let { i ->
+            val point = points.getOrNull(i) ?: return@let
+            val day = shown.days[point.first]
+            SelectedPointRow(
+                tooltip(i),
+                day,
+                state.date,
+                onShowDay,
+                // The days end at [MetricDetailUiState.oldest]; the earlier years do not.
+                canShowDay = !day.isBefore(state.oldest),
+            )
+        }
+    }
+}
+
+/** The lowest and the highest of the [estimates] in the range and how many; nothing without any. */
+@Composable
+private fun vo2Tiles(estimates: List<Double>): List<StatsTile> {
+    if (estimates.isEmpty()) return emptyList()
+    return listOf(
+        R.string.fitness_lowest to Format.decimal(estimates.min()),
+        R.string.fitness_highest to Format.decimal(estimates.max()),
+        R.string.fitness_updates to Format.integer(estimates.size),
+    ).map { (label, value) -> StatsTile(stringResource(label), value) }
+}
+
+/**
+ * The level chart of [shown]: the estimates of VO2max as dots on an axis of whole values, the
+ * fitness age as steps with the lines of the actual and the achievable age.
+ */
+@Composable
+private fun FitnessChart(
+    state: MetricDetailUiState,
+    shown: FitnessHistory,
+    rangeText: String,
+    tooltip: (Int) -> String,
+    onSelect: (Int?) -> Unit,
+) {
+    val isVo2 = state.metric == DetailMetric.Vo2Max
+    val points = shown.series?.points.orEmpty()
+    val window = shown.window
     val axisLabels = remember(window, state.range, Format.locale()) {
         MetricDetailMath.dayAxisLabels(window, state.range)
     }
-    var selected by remember(state.range, window, state.vo2Sport) { mutableStateOf<Int?>(null) }
-    val unit = unitOf(metric).orEmpty()
-    val rangeText = MetricDetailMath.rangeLabel(window, state.range, monthsOnly = !isVo2)
-    SaltboardCard {
-        Column(
-            Modifier.padding(SaltboardSpacing.cardPadding),
-            verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
-        ) {
-            HistoryHeader(
-                stringResource(
-                    when {
-                        !isVo2 -> R.string.fitness_weekly
-                        state.vo2Sport == Vo2Sport.Cycling -> R.string.fitness_vo2_history_cycling
-                        else -> R.string.fitness_vo2_history_running
-                    },
-                    rangeText,
-                ),
-            )
-            RangeSelector(metric.ranges, state.range, onRange)
-            if (isVo2 && Vo2History.showsSwitch(state)) {
-                SportToggle(state.vo2Sport, onSport)
-            }
-            if (series == null) {
-                ChartPlaceholder(state)
-                if (allYears) Vo2AllYearsFooter(state, onShowEarlier, onSport)
-                return@Column
-            }
-            val points = series.points
-            val tooltipRes = when {
-                !isVo2 -> R.string.fitness_age_tooltip
-                state.vo2Sport == Vo2Sport.Cycling -> R.string.fitness_vo2_tooltip_cycling
-                else -> R.string.fitness_vo2_tooltip_running
-            }
-            // All years name the year of each estimate.
-            val tooltipDay = if (allYears) TooltipDayYearFormat else TooltipDayFormat
-            // Filled in per point on demand: all years are hundreds of points.
-            val tooltipPattern = stringResource(tooltipRes)
-            val tooltip = { i: Int ->
-                points.getOrNull(i)?.let { (index, value) ->
-                    tooltipPattern.format(
-                        Format.locale(),
-                        dates[index].format(tooltipDay),
-                        Format.decimal(value),
-                    )
-                }.orEmpty()
-            }
-            val lastIndex = (dates.size - 1).coerceAtLeast(1)
-            // All years as dots: where they end is plain, so only a range without any is dashed.
-            val dotsOnly = allYears && !series.onlyCarried
-            val carry = series.carryFrom.takeUnless { dotsOnly }
-            val years = if (allYears) Vo2History.yearMedians(state) else emptyList()
-            val refs = if (isVo2) emptyList() else fitnessAgeReferenceLines(state)
-            val ticks = remember(series, years, band) {
-                val drawn = points.map { it.second } + years.map { it.median } +
-                    listOfNotNull(band?.start, band?.endInclusive, series.carryFrom?.second)
-                levelTicks(drawn, Vo2Trend.AXIS_SPAN).takeIf { isVo2 }
-            }
-            val description = if (isVo2) {
-                vo2Description(dates, points, state.range, rangeText)?.let {
-                    withUsualRange(it, band)
-                }
-            } else {
-                ageDescription(
-                    points.map {
-                        it.second
-                    },
-                    state.range,
-                )
-            }
-            SaltboardLineChart(
-                x = points.map { it.first.toDouble() },
-                y = points.map { it.second },
-                height = SaltboardSizes.chartOnDetail,
-                color = SaltboardTheme.colors.seriesSteps,
-                xRange = 0.0..lastIndex.toDouble(),
-                xLabels = axisLabels,
-                unit = unit,
-                stepped = !isVo2,
-                showPoints = isVo2,
-                yTicks = ticks,
-                referenceLines = refs,
-                band = band,
-                // Dashed "no new estimate since" from the last value to the range end.
-                secondaryX = carry?.let {
-                    listOf(it.first.toDouble(), lastIndex.toDouble())
-                }.orEmpty(),
-                secondaryY = carry?.let { listOf(it.second, it.second) }.orEmpty(),
-                // Any distance between two dots breaks the line.
-                gapThreshold = if (dotsOnly) 0.0 else null,
-                secondaryGapThreshold = null,
-                levels = yearLevels(years, window),
-                tooltip = tooltip,
-                contentDescription = description,
-                onSelect = { i -> selected = i },
-            )
-            if (dotsOnly) {
-                Vo2YearMedians(years)
-            } else if (isVo2) {
-                Vo2Legends(band != null, series.onlyCarried)
-            }
-            selected?.let { i ->
-                val point = points.getOrNull(i) ?: return@let
-                val day = dates[point.first]
-                SelectedPointRow(
-                    tooltip(i),
-                    day,
-                    state.date,
-                    onShowDay,
-                    // The days end at [MetricDetailUiState.oldest]; the earlier years do not.
-                    canShowDay = !day.isBefore(state.oldest),
-                )
-            }
-            if (isVo2 && points.isNotEmpty()) {
-                val inRange = points.map { it.second }
-                StatsTiles(
-                    listOf(
-                        R.string.fitness_lowest to Format.decimal(inRange.min()),
-                        R.string.fitness_highest to Format.decimal(inRange.max()),
-                        R.string.fitness_updates to Format.integer(inRange.size),
-                    ).map { (label, value) -> StatsTile(stringResource(label), value) },
-                )
-            }
-            if (allYears) Vo2AllYearsFooter(state, onShowEarlier, onSport)
+    val lastIndex = (shown.days.size - 1).coerceAtLeast(1)
+    val carry = shown.carry
+    val description = if (isVo2) {
+        vo2Description(shown.days, points, state.range, rangeText)?.let {
+            withUsualRange(it, shown.band)
         }
+    } else {
+        ageDescription(points.map { it.second }, state.range)
     }
+    SaltboardLineChart(
+        x = points.map { it.first.toDouble() },
+        y = points.map { it.second },
+        height = SaltboardSizes.chartOnDetail,
+        color = SaltboardTheme.colors.seriesSteps,
+        xRange = 0.0..lastIndex.toDouble(),
+        xLabels = axisLabels,
+        unit = unitOf(state.metric).orEmpty(),
+        stepped = !isVo2,
+        showPoints = isVo2,
+        yTicks = shown.ticks,
+        referenceLines = if (isVo2) emptyList() else fitnessAgeReferenceLines(state),
+        band = shown.band,
+        // Dashed "no new estimate since" from the last value to the range end.
+        secondaryX = carry?.let { listOf(it.first.toDouble(), lastIndex.toDouble()) }.orEmpty(),
+        secondaryY = carry?.let { listOf(it.second, it.second) }.orEmpty(),
+        // Any distance between two dots breaks the line.
+        gapThreshold = if (shown.dotsOnly) 0.0 else null,
+        secondaryGapThreshold = null,
+        levels = yearLevels(shown.years, window),
+        tooltip = tooltip,
+        contentDescription = description,
+        onSelect = onSelect,
+    )
 }
 
 /** Dashed "Actual age" and dotted "Achievable" lines from the newest sample on or before the shown date. */
 @Composable
 private fun fitnessAgeReferenceLines(state: MetricDetailUiState): List<ChartReferenceLine> {
-    val latest =
-        MetricDetailMath.latestOnOrBefore(state.history.primary, state.date)?.first
-            ?: return emptyList()
-    val age = state.fitnessAges[latest] ?: return emptyList()
+    val ages = GarminAges.of(state.shownFitnessAge())
     return listOfNotNull(
-        age.chronologicalAge?.takeIf { it > 0 }?.let {
+        ages.actual?.let {
             ChartReferenceLine(it.toDouble(), stringResource(R.string.fitness_ref_actual, it))
         },
-        age.achievableFitnessAge?.takeIf { it > 0.0 }?.let {
+        ages.achievable?.let {
             ChartReferenceLine(
                 it,
                 stringResource(R.string.fitness_ref_achievable, FitnessMath.roundHalfUp(it)),
@@ -298,20 +268,13 @@ private fun withUsualRange(description: String, band: ClosedFloatingPointRange<D
 /** The VO2max chart's legends: the dots and dashes, the usual [banded] range, "no new estimate". */
 @Composable
 private fun Vo2Legends(banded: Boolean, onlyCarried: Boolean) {
-    Legend(stringResource(R.string.fitness_vo2_legend))
+    LegendText(stringResource(R.string.fitness_vo2_legend))
     if (banded) {
-        Legend(stringResource(R.string.fitness_vo2_band_legend, Format.integer(UsualBand.VO2MAX)))
+        LegendText(
+            stringResource(R.string.fitness_vo2_band_legend, Format.integer(UsualBand.VO2MAX)),
+        )
     }
-    if (onlyCarried) Legend(stringResource(R.string.fitness_vo2_no_new))
-}
-
-@Composable
-private fun Legend(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+    if (onlyCarried) LegendText(stringResource(R.string.fitness_vo2_no_new))
 }
 
 /** "Running | Cycling": the sport whose VO2max the history shows. */

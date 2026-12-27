@@ -4,29 +4,12 @@
 package io.github.saltboard.feature.metricdetail
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.stats.Change
@@ -34,14 +17,11 @@ import io.github.saltboard.core.stats.Direction
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalUnitSystem
-import io.github.saltboard.core.ui.art.MetricIcon
-import io.github.saltboard.core.ui.art.glyph
 import io.github.saltboard.core.ui.components.ChangeLine
 import io.github.saltboard.core.ui.components.LastWeighInLine
 import io.github.saltboard.core.ui.components.SaltboardHintCard
 import io.github.saltboard.core.ui.components.SaltboardHintTone
 import io.github.saltboard.core.ui.components.SaltboardOpenGarminConnectButton
-import io.github.saltboard.core.ui.components.saltboardShape
 import io.github.saltboard.core.ui.formatValue
 import io.github.saltboard.core.ui.haptics.linkOut
 import io.github.saltboard.core.ui.openGarminConnectApp
@@ -50,12 +30,10 @@ import io.github.saltboard.core.ui.spokenDuration
 import io.github.saltboard.core.ui.spokenList
 import io.github.saltboard.core.ui.spokenMetricValue
 import io.github.saltboard.core.ui.spokenParts
-import io.github.saltboard.core.ui.theme.SaltboardShape
-import io.github.saltboard.core.ui.theme.SaltboardSpacing
-import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.titleRes
 import io.github.saltboard.core.ui.unitOf
-import io.github.saltboard.data.error.GarminException
+import io.github.saltboard.data.repository.WeighInSearch
+import java.time.LocalDate
 import kotlin.math.abs
 
 /**
@@ -85,272 +63,98 @@ private fun whyEmptyRes(metric: DetailMetric): Int? = when (metric) {
     else -> null
 }
 
-// ---------------------------------------------------------------- hero
-
 /**
- * The metric's icon (design.md 10.1) at the start of the hero: the duo-tone glyph in
- * `onSecondaryContainer` on a 48 dp `Cookie9Sided` in `secondaryContainer`, like the activity
- * glyph. Decorative: the hero's own description names the metric.
+ * The head of a metric with one value a day ([DayHero]): the value with its unit, then the weigh-in
+ * it is from, why there is none, Garmin's word for it, or how it stands to the usual.
  */
 @Composable
-private fun HeroGlyph(metric: DetailMetric) {
-    Box(
-        Modifier
-            .size(48.dp)
-            .clip(saltboardShape(SaltboardShape.Cookie9))
-            .background(MaterialTheme.colorScheme.secondaryContainer),
-        contentAlignment = Alignment.Center,
-    ) {
-        MetricIcon(metric.glyph, tint = MaterialTheme.colorScheme.onSecondaryContainer, duo = true)
-    }
-}
-
-/**
- * The hero row: the metric's glyph, the selected day's value with its lines and, when the Weight
- * hero's backwards search failed, its Retry ([onRetryWeighIn]) at the end. Retry is its own
- * button beside the hero's merged node, and no taller than the hero, so the hero keeps its height.
- */
-@Composable
-internal fun HeroRow(state: MetricDetailUiState, onRetryWeighIn: () -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.m),
-    ) {
-        HeroGlyph(state.metric)
-        Box(Modifier.weight(1f)) { Hero(state) }
-        if (state.weightHeroLine == WeightHeroLine.Failed) WeighInRetryButton(onRetryWeighIn)
-    }
-}
-
-@Composable
-private fun Hero(state: MetricDetailUiState) {
-    when {
-        state.metric.isFitnessEstimate -> return FitnessHero(state)
-        state.metric == DetailMetric.BodyBattery -> return BodyBatteryHero(state)
-    }
+internal fun DailyHero(state: MetricDetailUiState) {
     val metric = state.metric
-    // Counters show 0 for a day Garmin answered for; measurements show "—" and say why
-    // (docs/ux-empty-states.md section 6).
-    val dayLoaded = !state.historyLoading && state.failedChunks == 0 && state.error == null
-    // Weight: the latest weigh-in on or before the selected day (LatestWeighIn).
-    val weighIn = if (metric == DetailMetric.Weight) {
-        MetricDetailMath.heroWeighIn(
-            state.weighIns,
-            state.date,
-            metric.displayFactor(LocalUnitSystem.current),
-        )
-    } else {
-        null
-    }
-    val value = MetricEmptyRules.heroValue(metric, heroValue(state, weighIn), dayLoaded)
-    val outOfDate = weighIn?.outOfDate == true
-    val qualifier = qualifierText(state, value)
-    // Weight: what stands under the value when there is no weigh-in (loading, none, failed).
-    val weightLine = state.weightHeroLine
-    val gap = heroGapLine(state, value, weightLine)
-    // Weight: the weigh-in's own date (never implying it is the selected day) and its composition.
-    val weightLines = if (weighIn != null && value != null) {
-        weightHeroLines(weighIn, state.today)
-    } else {
-        emptyList()
-    }
+    val hero = state.dayHero(LocalUnitSystem.current)
+    val gap = hero.gap?.let { heroGapText(it) }
+    val qualifier = hero.qualifier?.let { stringResource(it) }
+    val usual = hero.usual?.let { usualLine(metric, it) }
     // Units as words for TalkBack ("80.4 kilograms", design.md 8), never the symbol. Without a
-    // value and a reason for the gap the value is still loading ([heroGapLine]).
-    val spokenValue = value?.let { spokenMetricValue(metric, it) }
+    // value and a reason for the gap the value is still loading.
+    val spokenValue = hero.value?.let { spokenMetricValue(metric, it) }
         ?: gap ?: stringResource(R.string.metric_loading_value)
-    // The line under the value when there is no word of Garmin's.
-    val usual = if (gap == null && qualifier == null && value != null) {
-        usualLine(state, value)
-    } else {
-        null
-    }
-    val spokenWeightLines = if (weighIn != null && value != null) {
-        weightHeroLines(weighIn, state.today, spoken = true)
-    } else {
-        emptyList()
-    }
-    val description = spokenList(
-        listOf(stringResource(metric.titleRes()), spokenValue) + spokenWeightLines +
-            listOfNotNull(qualifier, usual?.spoken),
-    )
-    Column(
-        // One text with everything the hero shows: its children's symbols are never read (#278).
-        modifier = Modifier.fillMaxWidth().clearAndSetSemantics {
-            liveRegion = LiveRegionMode.Polite
-            contentDescription = description
-        },
-        verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.numberToLabel),
-    ) {
-        HeroValue(value?.let { formatValue(metric, it) }, unitOf(metric), muted = outOfDate)
-        weightLines.forEachIndexed { i, line ->
-            // The history icon marks an out-of-date weigh-in on its date line only.
-            LastWeighInLine(line, i == 0 && outOfDate, MaterialTheme.typography.labelLarge)
-        }
-        if (weightLine == WeightHeroLine.Loading) {
-            WeighInLinePlaceholder()
-        } else if (gap != null) {
-            Text(
-                gap,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        } else if (qualifier != null) {
-            Text(
-                qualifier,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        } else if (usual != null) {
-            if (usual.change != null) {
-                ChangeLine(usual.change, usual.text)
-            } else {
-                Text(
-                    usual.text,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
-}
-
-/**
- * The large number of the hero, or `—` without one ([value] null), with its unit or its time
- * ([beside]). An unknown or an out-of-date value is [muted]: never a value of today.
- */
-@Composable
-internal fun HeroValue(value: String?, beside: String?, muted: Boolean = false) {
-    Row(horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xxs)) {
-        Text(
-            value ?: stringResource(R.string.today_value_missing),
-            style = MaterialTheme.typography.displaySmall.metricNumber(),
-            color = if (value == null || muted) {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            } else {
-                MaterialTheme.colorScheme.onSurface
-            },
-            modifier = Modifier.alignByBaseline(),
+    val spokenWeighIn = hero.weighIn?.let { weightHeroLines(it, state.today, spoken = true) }
+    val spoken = listOf(stringResource(metric.titleRes()), spokenValue) +
+        spokenWeighIn.orEmpty() + listOfNotNull(qualifier, usual?.spoken)
+    DetailHero(spokenList(spoken)) {
+        HeroValue(
+            hero.value?.let { formatValue(metric, it) },
+            unitOf(metric),
+            muted = hero.weighIn?.outOfDate == true,
         )
-        beside?.takeIf { value != null }?.let {
-            Text(
-                it,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.alignByBaseline(),
-            )
+        hero.weighIn?.let { WeighInLines(it, state.today) }
+        when {
+            state.weightHeroLine == WeightHeroLine.Loading -> WeighInLinePlaceholder()
+            gap != null -> HeroNote(gap)
+            qualifier != null -> HeroNote(qualifier)
+            usual != null -> HeroUsual(usual)
         }
     }
 }
 
+/** Weight: the weigh-in's own date, never implying it is the selected day, and its composition. */
+@Composable
+private fun WeighInLines(weighIn: HeroWeighIn, today: LocalDate) {
+    weightHeroLines(weighIn, today).forEachIndexed { i, line ->
+        // The history icon marks an out-of-date weigh-in on its date line only.
+        LastWeighInLine(line, i == 0 && weighIn.outOfDate, MaterialTheme.typography.labelLarge)
+    }
+}
+
 /**
- * The line that compares a value with the person's usual, and its [spoken] form with hours in
- * words; without a [change] it says that the usual is still being learned.
+ * [Usual] in words and, with hours in words, as TalkBack reads it ([spoken]); [change] draws its
+ * arrow, null while the usual is still being learned.
  */
 internal class UsualLine(val text: String, val spoken: String, val change: Change?)
 
-/** [UsualLine] of the shown day's [value]; null for a metric that is not compared. */
+/** The words of [usual] for a value of [metric]. */
 @Composable
-internal fun usualLine(state: MetricDetailUiState, value: Double): UsualLine? {
-    val metric = state.metric
-    val baseline = MetricDetailMath.baseline(state.history.primary, state.date)
-    val change = MetricDetailMath.changeVsUsual(metric, value, baseline)
-    if (change != null && baseline != null) {
-        val text = changeVsUsualText(change, baseline.mean) { formatValue(metric, it) }
-        val spoken = changeVsUsualText(change, baseline.mean, spoken = true) {
+internal fun usualLine(metric: DetailMetric, usual: Usual): UsualLine = when (usual) {
+    is Usual.Known -> UsualLine(
+        text = changeVsUsualText(usual) { formatValue(metric, it) },
+        spoken = changeVsUsualText(usual, spoken = true) {
             if (metric == DetailMetric.Sleep) spokenDuration(it * 3600) else formatValue(metric, it)
-        }
-        return UsualLine(text, spoken, change)
+        },
+        change = usual.change,
+    )
+
+    Usual.Learning -> stringResource(R.string.metric_building_baseline).let {
+        UsualLine(it, it, change = null)
     }
-    if (!usesBaseline(metric)) return null
-    val learning = stringResource(R.string.metric_building_baseline)
-    return UsualLine(learning, learning, change = null)
 }
 
-/**
- * The line under a "—" hero: the Weight hero's own words ([weightGapText]) when its search found
- * none or failed, else the usual reason (docs/ux-empty-states.md section 6); none while the value
- * loads or when there is a value.
- */
+/** [line] under the number, with the arrow of its change. */
 @Composable
-internal fun heroGapLine(
-    state: MetricDetailUiState,
-    value: Double?,
-    weight: WeightHeroLine?,
-): String? = when {
-    weight == WeightHeroLine.None || weight == WeightHeroLine.Failed -> weightGapText(weight)
-
-    value != null || state.historyLoading || weight == WeightHeroLine.Loading -> null
-
-    else -> heroGapText(
-        MetricEmptyRules.heroGap(
-            state.metric,
-            state.date,
-            state.today,
-            offline = state.error is GarminException.Network,
-            incomplete = state.historyIncomplete,
-        ),
-    )
+internal fun HeroUsual(line: UsualLine) {
+    if (line.change != null) ChangeLine(line.change, line.text) else HeroNote(line.text)
 }
 
 /** The reason line under a "—" hero (docs/ux-empty-states.md section 6). */
 @Composable
-private fun heroGapText(gap: HeroGap): String = stringResource(
-    when (gap) {
-        HeroGap.NotSyncedYet -> R.string.metric_gap_not_synced
-        HeroGap.NoReadingDay -> R.string.metric_gap_no_reading_day
-        HeroGap.NoReadingNight -> R.string.metric_gap_no_reading_night
-        HeroGap.Offline -> R.string.metric_gap_offline
-        HeroGap.NotLoaded -> R.string.reason_not_loaded
-    },
-)
+internal fun heroGapText(gap: HeroGap): String = when (gap) {
+    HeroGap.NotSyncedYet -> stringResource(R.string.metric_gap_not_synced)
 
-private fun heroValue(state: MetricDetailUiState, weighIn: HeroWeighIn?): Double? =
-    when (state.metric) {
-        DetailMetric.Weight -> weighIn?.weight
-        else -> state.history.primary[state.date]
-    }
+    HeroGap.NoReadingDay -> stringResource(R.string.metric_gap_no_reading_day)
 
-internal fun usesBaseline(metric: DetailMetric) = metric !in setOf(
-    DetailMetric.Hrv,
-    DetailMetric.Sleep,
-    DetailMetric.Stress,
-    DetailMetric.Weight,
-) &&
-    !metric.isFitnessEstimate
+    HeroGap.NoReadingNight -> stringResource(R.string.metric_gap_no_reading_night)
 
-/** Garmin's own word where one exists (health.md: trust Garmin's classifications). */
-@Composable
-private fun qualifierText(state: MetricDetailUiState, value: Double?): String? =
-    when (state.metric) {
-        DetailMetric.Hrv -> when (state.history.labels[state.date]?.uppercase()) {
-            "BALANCED" -> stringResource(R.string.hrv_balanced)
-            "UNBALANCED" -> stringResource(R.string.hrv_unbalanced)
-            "LOW" -> stringResource(R.string.hrv_low)
-            "POOR" -> stringResource(R.string.hrv_poor)
-            else -> if (value != null) stringResource(R.string.hrv_building) else null
-        }
+    HeroGap.Offline -> stringResource(R.string.metric_gap_offline)
 
-        DetailMetric.Sleep -> when (state.history.labels[state.date]?.uppercase()) {
-            "EXCELLENT" -> stringResource(R.string.metric_sleep_excellent)
-            "GOOD" -> stringResource(R.string.metric_sleep_good)
-            "FAIR" -> stringResource(R.string.metric_sleep_fair)
-            "POOR" -> stringResource(R.string.metric_sleep_poor)
-            else -> null
-        }
+    HeroGap.NotLoaded -> stringResource(R.string.reason_not_loaded)
 
-        DetailMetric.Stress -> value?.let {
-            stringResource(
-                when {
-                    it <= 25 -> R.string.trends_stress_rest
-                    it <= 50 -> R.string.trends_stress_low
-                    it <= 75 -> R.string.trends_stress_medium
-                    else -> R.string.trends_stress_high
-                },
-            )
-        }
+    HeroGap.NoWeighIns -> pluralStringResource(
+        R.plurals.weight_none_years,
+        WeighInSearch.LOOK_BACK_YEARS,
+        WeighInSearch.LOOK_BACK_YEARS,
+    )
 
-        else -> null
-    }
+    HeroGap.WeighInsNotLoaded -> stringResource(R.string.weight_load_failed)
+}
 
 /**
  * "+8 · higher than your usual (50)", or only the words when it is the same as usual; [write]
@@ -359,12 +163,12 @@ private fun qualifierText(state: MetricDetailUiState, value: Double?): String? =
  */
 @Composable
 private fun changeVsUsualText(
-    change: Change,
-    usual: Double,
+    usual: Usual.Known,
     spoken: Boolean = false,
     write: @Composable (Double) -> String,
 ): String {
-    val usualText = write(usual).let { if (spoken) it else Bidi.inSentence(it) }
+    val change = usual.change
+    val usualText = write(usual.mean).let { if (spoken) it else Bidi.inSentence(it) }
     val word = when (change.direction) {
         Direction.Up -> stringResource(R.string.metric_above_usual, usualText)
         Direction.Down -> stringResource(R.string.metric_below_usual, usualText)

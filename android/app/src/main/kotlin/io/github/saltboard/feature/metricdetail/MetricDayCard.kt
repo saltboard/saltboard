@@ -37,8 +37,6 @@ import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.titleRes
 import io.github.saltboard.core.ui.unitOf
-import kotlin.math.ceil
-import kotlin.math.floor
 
 /**
  * Data color of [metric]: the fixed series tokens, never dynamic secondary/tertiary, matching the Today
@@ -66,10 +64,7 @@ internal fun DayCard(metric: DetailMetric, chart: DayChart) {
             )
             when (chart) {
                 is DayChart.Line -> {
-                    val xMin = if (chart.fullDay) 0.0 else floor(chart.hours.first())
-                    val xMax = if (chart.fullDay) 24.0 else ceil(chart.hours.last())
-                    val step = if (chart.fullDay) 6 else 2
-                    val labels = (xMin.toInt()..xMax.toInt() step step).map { h ->
+                    val labels = chart.labelledHours.map { h ->
                         ChartLabel(h.toDouble(), Format.axisHour(h, is24Hour))
                     }
                     SaltboardLineChart(
@@ -80,7 +75,7 @@ internal fun DayCard(metric: DetailMetric, chart: DayChart) {
                         areaFill = chart.areaFill,
                         stepped = chart.stepped,
                         showPoints = chart.points,
-                        xRange = xMin..xMax,
+                        xRange = chart.axis.first.toDouble()..chart.axis.last.toDouble(),
                         xLabels = labels,
                         unit = unit,
                         gapThreshold = if (metric == DetailMetric.HeartRate) 0.25 else null,
