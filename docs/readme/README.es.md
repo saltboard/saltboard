@@ -21,24 +21,24 @@ Los datos son inventados y no pertenecen a ninguna persona real. Las capturas mu
 <table>
 <tr>
 <td align="center" valign="top" width="33%"><b>Hoy</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/today-dark.webp"><img alt="Hoy: los pasos respecto al objetivo, la actividad del día, Body Battery, los minutos de intensidad, las calorías y el sueño" src="../screenshots/today-light.webp"></picture>
+<a href="../screenshots/today-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/today-dark.webp"><img alt="Hoy: los pasos respecto al objetivo, la actividad del día, Body Battery, los minutos de intensidad, las calorías y el sueño" src="../screenshots/today-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>Tendencias</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/trends-dark.webp"><img alt="Tendencias, un mes: la media de pasos al día y un calendario que marca los días en que se cumplió el objetivo" src="../screenshots/trends-light.webp"></picture>
+<a href="../screenshots/trends-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/trends-dark.webp"><img alt="Tendencias, un mes: la media de pasos al día y un calendario que marca los días en que se cumplió el objetivo" src="../screenshots/trends-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>Actividades</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activities-dark.webp"><img alt="Actividades: una lista con una carrera, una salida en bici, una sesión de natación y otros deportes, cada uno con su color" src="../screenshots/activities-light.webp"></picture>
+<a href="../screenshots/activities-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activities-dark.webp"><img alt="Actividades: una lista con una carrera, una salida en bici, una sesión de natación y otros deportes, cada uno con su color" src="../screenshots/activities-light.webp"></picture></a>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="33%"><b>Una actividad</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activity-dark.webp"><img alt="Una actividad: una sesión de wakesurf con sus olas, el tiempo en la ola, la distancia y el recorrido en un mapa" src="../screenshots/activity-light.webp"></picture>
+<a href="../screenshots/activity-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activity-dark.webp"><img alt="Una actividad: una sesión de wakesurf con sus olas, el tiempo en la ola, la distancia y el recorrido en un mapa" src="../screenshots/activity-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>Yo</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="Yo: el VO2 máx. a lo largo de los años, la edad física y la frecuencia cardiaca en reposo" src="../screenshots/me-light.webp"></picture>
+<a href="../screenshots/me-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="Yo: el VO2 máx. a lo largo de los años, la edad física y la frecuencia cardiaca en reposo" src="../screenshots/me-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>Imagen para compartir</b><br>
-<img alt="Imagen para compartir: una carrera con su recorrido, distancia, duración y ritmo sobre el dibujo de una persona que corre por la playa al atardecer" src="../screenshots/share-image.webp">
+<a href="../screenshots/share-image.webp"><img alt="Imagen para compartir: una carrera con su recorrido, distancia, duración y ritmo sobre el dibujo de una persona que corre por la playa al atardecer" src="../screenshots/share-image.webp"></a>
 </td>
 </tr>
 </table>

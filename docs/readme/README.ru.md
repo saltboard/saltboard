@@ -21,24 +21,24 @@ Saltboard — бесплатное приложение с открытым ко
 <table>
 <tr>
 <td align="center" valign="top" width="33%"><b>Сегодня</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/today-dark.webp"><img alt="Сегодня: шаги к цели, занятие дня, Body Battery, минуты интенсивности, калории и сон" src="../screenshots/today-light.webp"></picture>
+<a href="../screenshots/today-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/today-dark.webp"><img alt="Сегодня: шаги к цели, занятие дня, Body Battery, минуты интенсивности, калории и сон" src="../screenshots/today-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>Тренды</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/trends-dark.webp"><img alt="Тренды, месяц: среднее число шагов в день и календарь, в котором отмечены дни с достигнутой целью" src="../screenshots/trends-light.webp"></picture>
+<a href="../screenshots/trends-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/trends-dark.webp"><img alt="Тренды, месяц: среднее число шагов в день и календарь, в котором отмечены дни с достигнутой целью" src="../screenshots/trends-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>Занятия</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activities-dark.webp"><img alt="Занятия: список с пробежкой, велопоездкой, плаванием и другими видами спорта, у каждого свой цвет" src="../screenshots/activities-light.webp"></picture>
+<a href="../screenshots/activities-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activities-dark.webp"><img alt="Занятия: список с пробежкой, велопоездкой, плаванием и другими видами спорта, у каждого свой цвет" src="../screenshots/activities-light.webp"></picture></a>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="33%"><b>Занятие</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activity-dark.webp"><img alt="Занятие: сессия вейксёрфа с волнами, временем на волне, дистанцией и треком на карте" src="../screenshots/activity-light.webp"></picture>
+<a href="../screenshots/activity-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activity-dark.webp"><img alt="Занятие: сессия вейксёрфа с волнами, временем на волне, дистанцией и треком на карте" src="../screenshots/activity-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>Я</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="Я: VO2max по годам, фитнес-возраст и пульс покоя" src="../screenshots/me-light.webp"></picture>
+<a href="../screenshots/me-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="Я: VO2max по годам, фитнес-возраст и пульс покоя" src="../screenshots/me-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>Картинка для публикации</b><br>
-<img alt="Картинка для публикации: пробежка с маршрутом, дистанцией, временем и темпом, ниже рисунок бегуна на пляже на закате" src="../screenshots/share-image.webp">
+<a href="../screenshots/share-image.webp"><img alt="Картинка для публикации: пробежка с маршрутом, дистанцией, временем и темпом, ниже рисунок бегуна на пляже на закате" src="../screenshots/share-image.webp"></a>
 </td>
 </tr>
 </table>

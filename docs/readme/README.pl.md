@@ -21,24 +21,24 @@ Dane są zmyślone i nie należą do żadnej prawdziwej osoby. Zrzuty pokazują 
 <table>
 <tr>
 <td align="center" valign="top" width="33%"><b>Dziś</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/today-dark.webp"><img alt="Dziś: kroki w stosunku do celu, aktywność dnia, Body Battery, minuty intensywności, kalorie i sen" src="../screenshots/today-light.webp"></picture>
+<a href="../screenshots/today-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/today-dark.webp"><img alt="Dziś: kroki w stosunku do celu, aktywność dnia, Body Battery, minuty intensywności, kalorie i sen" src="../screenshots/today-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>Trendy</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/trends-dark.webp"><img alt="Trendy, miesiąc: średnia liczba kroków dziennie i kalendarz z zaznaczonymi dniami, w których cel został osiągnięty" src="../screenshots/trends-light.webp"></picture>
+<a href="../screenshots/trends-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/trends-dark.webp"><img alt="Trendy, miesiąc: średnia liczba kroków dziennie i kalendarz z zaznaczonymi dniami, w których cel został osiągnięty" src="../screenshots/trends-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>Aktywności</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activities-dark.webp"><img alt="Aktywności: lista z biegiem, jazdą na rowerze, pływaniem i innymi sportami, każdy sport w swoim kolorze" src="../screenshots/activities-light.webp"></picture>
+<a href="../screenshots/activities-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activities-dark.webp"><img alt="Aktywności: lista z biegiem, jazdą na rowerze, pływaniem i innymi sportami, każdy sport w swoim kolorze" src="../screenshots/activities-light.webp"></picture></a>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="33%"><b>Aktywność</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activity-dark.webp"><img alt="Aktywność: sesja wakesurfingu z falami, czasem na fali, dystansem i trasą na mapie" src="../screenshots/activity-light.webp"></picture>
+<a href="../screenshots/activity-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activity-dark.webp"><img alt="Aktywność: sesja wakesurfingu z falami, czasem na fali, dystansem i trasą na mapie" src="../screenshots/activity-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>Ja</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="Ja: VO2max na przestrzeni lat, wiek sprawnościowy i tętno spoczynkowe" src="../screenshots/me-light.webp"></picture>
+<a href="../screenshots/me-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="Ja: VO2max na przestrzeni lat, wiek sprawnościowy i tętno spoczynkowe" src="../screenshots/me-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>Obraz do udostęp&shy;nienia</b><br>
-<img alt="Obraz do udostępnienia: bieg z trasą, dystansem, czasem i tempem, a pod nimi rysunek biegacza na plaży o zachodzie słońca" src="../screenshots/share-image.webp">
+<a href="../screenshots/share-image.webp"><img alt="Obraz do udostępnienia: bieg z trasą, dystansem, czasem i tempem, a pod nimi rysunek biegacza na plaży o zachodzie słońca" src="../screenshots/share-image.webp"></a>
 </td>
 </tr>
 </table>

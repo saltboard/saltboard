@@ -100,8 +100,8 @@ README for everything else. A pull request that changes this part changes every 
 paragraphs, list items, table rows, links and images, with the terms of the app in that language
 (`android/app/src/main/res/values-<lang>/`). `tools/check-readmes.py` compares them and checks the language line of every
 file; whether a text says the same is for the review. A translation has one line per paragraph, because Chinese and
-Japanese would show a line break as a space. The screenshots, the same in every language, are described in
-[docs/screenshots/README.md](docs/screenshots/README.md).
+Japanese would show a line break as a space. The screenshots, the same in every language and each a link to its own file
+(the script checks it), are described in [docs/screenshots/README.md](docs/screenshots/README.md).
 
 ## Versioning
 

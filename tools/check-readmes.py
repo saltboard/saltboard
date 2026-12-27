@@ -9,7 +9,8 @@ It fails when
 - a language of the app (locales_config.xml) has no file, or a file has no language;
 - a language line does not name every language once, in the order of README.md, with the file's own language as text;
 - a translation does not have the same headings, paragraphs, list items and table rows, links and images as README.md;
-- a relative link or image leads nowhere (heading anchors included), or an image has no alternative text.
+- a relative link or image leads nowhere (heading anchors included), or an image has no alternative text;
+- a screenshot (docs/screenshots/) is not a link to its own file, the light one of a light and dark pair.
 
 The part of README.md starts after the language line and ends at END; a translation's ends at its last "---".
 
@@ -24,13 +25,21 @@ import sys
 
 MAIN = "README.md"
 FOLDER = "docs/readme"
+SCREENSHOTS = "docs/screenshots/"
 END = "<!-- The end of the part that every translation"
 LOCALES = "android/app/src/main/res/xml/locales_config.xml"
 NAMES = "android/app/src/main/res/values/strings.xml"
 
 LANGUAGE = re.compile(r"\*\*([^*\[\]]+)\*\*|\[([^\[\]]+)\]\(([^()\s]+)\)")
 LINK = re.compile(r"\]\(([^()\s]+)\)|<(https?://[^>\s]+)>|\b(?:href|src|srcset)=\"([^\"]+)\"")
-IMAGE = re.compile(r"<img\b[^>]*>|!\[([^\]]*)\]\(")
+IMAGE = re.compile(r"<img\b[^>]*>|!\[([^\]]*)\]\([^()\s]+")
+SOURCE = re.compile(r"\bsrc=\"([^\"]*)\"|!\[[^\]]*\]\(([^()\s]+)")
+# An image, alone or in a <picture>, as the only content of a link to the same file, never the dark one. A link inside a
+# <picture> does not count: the image has to be the direct child of the <picture>, or the dark one never shows.
+OPENS_ITSELF = re.compile(
+    r"<a href=\"([^\"]+)(?<!-dark\.webp)\">(?:<img\b[^>]*\bsrc=\"\1\"[^>]*>"
+    r"|<picture>(?:<source\b[^>]*>)*<img\b[^>]*\bsrc=\"\1\"[^>]*></picture>)</a>(?!\s*</picture>)"
+)
 ALT = re.compile(r"\balt=\"([^\"]*)\"")
 
 
@@ -96,6 +105,17 @@ def targets(path: str, text: str) -> list[str]:
     return found
 
 
+def unlinked(path: str, text: str) -> list[str]:
+    """The screenshots of a README that do not open in full size: each has to be a link to its own file."""
+    errors = []
+    for image in IMAGE.finditer(OPENS_ITSELF.sub("", text)):
+        source = SOURCE.search(image[0])
+        file = posixpath.normpath(posixpath.join(posixpath.dirname(path), source[1] or source[2])) if source else ""
+        if file.startswith(SCREENSHOTS):
+            errors.append(f'{path}: {file} is not a link to its file: <a href="…"> around the whole image')
+    return errors
+
+
 def anchors(text: str) -> set[str]:
     """The anchors GitHub gives the headings of a Markdown file."""
     found = collections.Counter()
@@ -151,6 +171,7 @@ def check(root: pathlib.Path) -> list[str]:
             continue
         text = (root / path).read_text(encoding="utf-8")
         errors += broken(root, path, text)
+        errors += unlinked(path, text)
         line = language_line(text)
         part = user_part(path, text, line[0]) if line else None
         if not line or part is None:

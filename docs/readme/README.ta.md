@@ -21,24 +21,24 @@ Saltboard என்பது **உங்கள் சொந்த** Garmin Conne
 <table>
 <tr>
 <td align="center" valign="top" width="33%"><b>இன்று</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/today-dark.webp"><img alt="இன்று: இலக்கை நோக்கிய காலடிகள், அன்றைய பயிற்சி, Body Battery, தீவிர நிமிடங்கள், கலோரிகள், தூக்கம்" src="../screenshots/today-light.webp"></picture>
+<a href="../screenshots/today-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/today-dark.webp"><img alt="இன்று: இலக்கை நோக்கிய காலடிகள், அன்றைய பயிற்சி, Body Battery, தீவிர நிமிடங்கள், கலோரிகள், தூக்கம்" src="../screenshots/today-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>போக்கு</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/trends-dark.webp"><img alt="போக்கு, ஒரு மாதம்: ஒரு நாளின் சராசரி காலடிகளும், இலக்கை எட்டிய நாட்களைக் குறிக்கும் காலண்டரும்" src="../screenshots/trends-light.webp"></picture>
+<a href="../screenshots/trends-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/trends-dark.webp"><img alt="போக்கு, ஒரு மாதம்: ஒரு நாளின் சராசரி காலடிகளும், இலக்கை எட்டிய நாட்களைக் குறிக்கும் காலண்டரும்" src="../screenshots/trends-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>பயிற்சி</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activities-dark.webp"><img alt="பயிற்சி: ஓட்டம், சைக்கிள் பயணம், நீச்சல் மற்றும் பிற விளையாட்டுகளின் பட்டியல், ஒவ்வொரு விளையாட்டுக்கும் தனி வண்ணம்" src="../screenshots/activities-light.webp"></picture>
+<a href="../screenshots/activities-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activities-dark.webp"><img alt="பயிற்சி: ஓட்டம், சைக்கிள் பயணம், நீச்சல் மற்றும் பிற விளையாட்டுகளின் பட்டியல், ஒவ்வொரு விளையாட்டுக்கும் தனி வண்ணம்" src="../screenshots/activities-light.webp"></picture></a>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="33%"><b>ஒரு பயிற்சி</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activity-dark.webp"><img alt="ஒரு பயிற்சி: வேக்சர்ஃப் அமர்வின் அலைகள், அலை மேல் நேரம், தூரம், வரைபடத்தில் பாதை" src="../screenshots/activity-light.webp"></picture>
+<a href="../screenshots/activity-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/activity-dark.webp"><img alt="ஒரு பயிற்சி: வேக்சர்ஃப் அமர்வின் அலைகள், அலை மேல் நேரம், தூரம், வரைபடத்தில் பாதை" src="../screenshots/activity-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>நான்</b><br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="நான்: பல ஆண்டுகளின் VO2max, ஃபிட்னஸ் வயது, ஓய்வு நிலை இதயத் துடிப்பு" src="../screenshots/me-light.webp"></picture>
+<a href="../screenshots/me-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="நான்: பல ஆண்டுகளின் VO2max, ஃபிட்னஸ் வயது, ஓய்வு நிலை இதயத் துடிப்பு" src="../screenshots/me-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>பகிரும் படம்</b><br>
-<img alt="பகிரும் படம்: சூரிய அஸ்தமனக் கடற்கரையில் ஓடுபவரின் ஓவியத்தின் மேல் ஓட்டத்தின் பாதை, தூரம், நேரம், பேஸ்" src="../screenshots/share-image.webp">
+<a href="../screenshots/share-image.webp"><img alt="பகிரும் படம்: சூரிய அஸ்தமனக் கடற்கரையில் ஓடுபவரின் ஓவியத்தின் மேல் ஓட்டத்தின் பாதை, தூரம், நேரம், பேஸ்" src="../screenshots/share-image.webp"></a>
 </td>
 </tr>
 </table>

@@ -15,7 +15,7 @@ image with a map keeps the map credit.
 | `share-image` | The image a shared run becomes (Story, Sunset); it looks the same in light and dark |
 
 All are in English, in the app's default look, with metric units and a 24-hour clock, on a phone of 411 × 891 dp. The README
-shows the light or the dark image by the reader's theme.
+shows the light or the dark image by the reader's theme; a tap on it opens its file here, the light one of a pair, in full size.
 
 ## Making them again
 
