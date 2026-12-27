@@ -739,7 +739,8 @@ Plain `pathData` and `fillColor` only (no fonts, `<group>` transforms, arcs or g
     "Sleep, score 82, good, 7 hours 32 minutes".
   - Rings read "Steps 8,412 of 10,000, 84 percent".
   - Each chart has a `contentDescription` summary ("Steps this week, average 8,416, highest Friday 12,030").
-    It also has `customActions` "Next day" and "Previous day" that announce each bar's value.
+    A chart that can be scrubbed also has the actions "Previous point" and "Next point", which announce the text of its
+    marker, value by value (`chartSteps`: `ChartCanvas` and the diverging bars of the laps).
   - Units are spelled out in descriptions ("beats per minute", not "bpm").
   - Every top app bar title is a heading (`SaltboardTopAppBar`), so heading navigation reaches each screen's title.
 - **Keyboard:** the Tab key goes through the top bar, the page and the tab bar; on a wide window the rail comes first, as it

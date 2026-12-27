@@ -82,7 +82,8 @@ class OneFailurePerPageTest(private val page: String) {
     private fun loadedTexts(): Set<String> {
         val loaded = when (metric) {
             null -> string(R.string.joined_whole)
-            DetailMetric.FitnessAge -> string(R.string.metric_history_title)
+            // The synthetic nights have no HRV readings to draw.
+            DetailMetric.FitnessAge, DetailMetric.Hrv -> string(R.string.metric_history_title)
             else -> string(R.string.metric_day_title)
         }
         compose.settleUntil(SETTLE_STEPS, "$page: $loaded") { loaded in texts() }
@@ -93,9 +94,7 @@ class OneFailurePerPageTest(private val page: String) {
     /** Waits until [failure] is the one failure on the page, with the one Retry. */
     private fun waitForOnly(failure: String) {
         val wanted = listOf(failure, string(R.string.action_retry))
-        compose.settleUntil(SETTLE_STEPS, "$page: $wanted, not ${failures()}") {
-            failures() == wanted
-        }
+        compose.settleUntil(SETTLE_STEPS, "$page: $wanted") { failures() == wanted }
         // Nothing more is said later.
         compose.settle(SETTLE_STEPS)
         assertEquals(page, wanted, failures())
