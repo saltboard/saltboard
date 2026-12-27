@@ -876,15 +876,16 @@ of clarity. Palette: the app palette (section 7): deep blue → aqua water, whit
   (`SurfSceneLayout.kt`, unit-tested); the island motif is generated into `SurfSceneData.kt`. Two modes: **full** (fixed
   palette, light dawn / dark dusk with stars) where no text overlaps it, and **tonal** (`primary` blended over `surface`,
   opaque blends so overlaps never add up; alpha ≤ 0.16 and, with dynamic colour, scaled down at runtime when the
-  strongest pixel would pass 1.3:1 light / 1.4:1 dark). Placements: Login (full, §5 of the spec), the steps card of Today (full, in its
-  end corner), the empty-state postcard
+  strongest pixel would pass 1.3:1 light / 1.4:1 dark). Placements: Login (full, §5 of the spec), the empty-state postcard
   (`SaltboardStateView(postcard = true)`: no data, filtered list, first sync; errors keep the icon), the Settings footer
   ("Made for wakesurf days", 130 dp to the bottom edge; with translucent bars it also runs behind the bars) and the end of
   the Activities list (170 dp under "That's every activity since …"; on a short list the item grows to the bottom
   of the viewport with the beach anchored to its bottom, and the water also runs behind the floating tab bar, so it
   never stops mid-screen; `listEndMinHeightPx`). Every placement reads `LocalSurfArt` ("Surf art"
   in Settings, provided by `MainActivity`); the art is cleared from semantics and never sits under a control. With
-  translucent bars the art is content, so it scrolls under the translucent chrome like everything else.
+  translucent bars the art is content, so it scrolls under the translucent chrome like everything else. The steps card of
+  Today has a scene of its own in its end corner, `StepsBeach`: a beach with up to five footprints that repeat how near the
+  goal is, generated whole and mirrored right to left (`docs/ux-art.md` §2.1).
 - **Share image backdrop:** with "Surf art" on, the story/post backdrop is the activity's own sport scene
   (`SportArtBackdrop`, `shareScene`), tinted per style (Sunset light paints, Night dark paints, Lagoon light paints under
   a teal wash, Match theme resolving to Sunset or Night). Without a map or route the scene sits in the empty top slot;
@@ -909,8 +910,8 @@ of clarity. Palette: the app palette (section 7): deep blue → aqua water, whit
   unchanged.
 - **Sources:** the sport-art generator (`art.py`, `scenes.py`, `figures.py`, `settings.py`, `gen_kt.py`,
   `gen_local_kt.py`, previews) lives in `design/sport-art/`; the region table generator is `tools/generate_scene_regions.py`; the
-  background-scene motif generator is `design/surf-scene/surf_scene.py` (writes `SurfSceneData.kt` and a
-  light/dark preview sheet). Change a generator and regenerate rather than editing the data files. Check each change in
+  background-scene generator is `design/surf-scene/surf_scene.py` (writes `SurfSceneData.kt` and
+  light/dark preview sheets). Change a generator and regenerate rather than editing the data files. Check each change in
   light and dark at phone size.
 
 ### 10.1 Metric icons

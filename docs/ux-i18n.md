@@ -103,10 +103,11 @@ Português (Portugal) as equal choices. Numbers and dates come from CLDR through
 - **Mirror**: layouts (start/end paddings, never left/right), back and forward arrows and chevrons
   (`Icons.AutoMirrored.*`, already used), the trend arrow `TrendingUp`, pager direction, chart time axes and
   their gradient/area fills, the laps diverging bars' "faster" side, list row leading/trailing slots, the
-  floating tab bar order, swipe-to-dismiss direction, the share image's text block alignment.
+  floating tab bar order, swipe-to-dismiss direction, the share image's text block alignment, the beach of the
+  steps card (its footprints run the way the goal bar fills, `ux-art.md` §2.1).
 - **Do not mirror**: digits and numbers, units and times (wrap mixed runs in `⁨…⁩` FSI/PDI isolates
-  so `5:32 /km` stays together), the map and the GPS route, sport scenes and illustrations (a surfer riding
-  right is not "forward"), the app icon and logo, the Garmin attribution line's order ("Data from Garmin
+  so `5:32 /km` stays together), the map and the GPS route, sport scenes and all other illustrations (a surfer
+  riding right is not "forward"), the app icon and logo, the Garmin attribution line's order ("Data from Garmin
   fenix 8" is one translated sentence), clockwise progress rings (a clock, like Apple's rings in Arabic), the
   play/media icons, the check mark, up/down arrows. (The heart-rate zone bars are a list, so they do follow the
   reading direction: Z1 at the start.)

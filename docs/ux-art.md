@@ -11,7 +11,9 @@ targets.
    exists (Login, empty states, the list end, the Settings footer). It never adds height to a screen and never floats
    as a faint watermark on `surface`, where it reads as a rendering glitch.
 2. **Always background.** Art never carries information and never sits under a control, a chart or a number. Text sits
-   on art only under the contrast rules of §3.
+   on art only under the contrast rules of §3. **One narrow exception:** a scene may echo a value that is written beside
+   it, as the footprints of the steps card do (§2.1). It adds nothing that the words do not say, never claims more than
+   the value, and stays hidden from TalkBack.
 3. **Colour is not art.** The coloured cards and badges of the topics (`android/docs/design.md` §2.1) carry
    meaning, stay on with Illustrations off, and follow the colour budget, not the limits for tonal art below.
 4. **Two modes for background scenes:**
@@ -30,12 +32,26 @@ targets.
 | Place | Art | Where exactly |
 |---|---|---|
 | Login | full scene | the top ~52 % of the screen, full-bleed under the status bar; the form sits on a sheet below (§5) |
-| Today and Day, steps card | full scene, 112 × 120 dp under a round top (`SurfSceneVariant.Hero`) | the card's bottom end corner, beside the number and never under text; the island stands near the middle, so the round top cuts no leaf of the palm (`StepsSceneTest`); it leaves first in a window narrow for its text size (`ux-home.md` §5.1) |
+| Today and Day, steps card | a beach of its own with footprints (§2.1), 112 × 120 dp under a round top (`StepsBeach`) | the card's bottom end corner, beside the number and never under text; it leaves first in a window narrow for its text size (`ux-home.md` §5.1) |
 | Empty states (no data, filtered list, first sync) | full "postcard", 300 × 160 dp, `extraLarge` corners | centred above the title, instead of the 96 dp icon |
 | Settings footer | tonal | under the last item and "Made for wakesurf days", 130 dp, to the bottom edge |
 | Activities, end of list | tonal | under "That's every activity since …", 170 dp; on a short list it grows to the bottom of the viewport |
 | Share image | sport scene backdrop (§7) | `ux-activity-extras.md` §3.2 |
 | Trends, metric detail, activity detail, joined sessions, sheets, dialogs, errors, offline, rate limit | none | data first; errors stay plain |
+
+### 2.1 The beach of the steps card
+
+- **Scene:** the sea with the sun lies behind, about the lower 40 % is a beach with a foam edge, and the palm and the two
+  boards stand on it. The round top cuts no leaf of the palm.
+- **Footprints:** up to five bare footprints lead from the bottom start corner to the palm, left and right in turn, the
+  nearest about 12 dp long, the farthest about 8 dp. How many there are follows the steps (`ux-home.md` §5.1). Those not
+  walked yet are not drawn, not even faintly. All of them lie whole on the dry sand, clear of the trunk (`StepsSceneTest`).
+- **Right to left** the scene is mirrored: the trail starts beside the text and runs the way the goal bar fills. The
+  other scenes are never mirrored.
+- **Dark:** dusk sand, and a palm in lighter greens than in the other scenes, as it is small and stands before the night sky.
+- **Drawing:** the window has one size, so the whole scene is generated in dp (§5.5). No motion: the footprints of the
+  final count are there on the first frame, also while the number counts up. A layer ends just under the next one, so that none
+  shines through as a hairline at the window's edges.
 
 ## 3. Legibility and contrast
 
@@ -132,9 +148,10 @@ height on `defaultSpatialSpec()`, tagline fade on `defaultEffectsSpec()`.
 
 ### 5.5 Sources
 
-`design/surf-scene/surf_scene.py` writes the fixed-shape island motif and the palette (`SurfSceneData.kt`); sky, sun,
-waves, foam and glint stay parametric in `SurfSceneLayout.kt` (unit-tested), so they stretch with any width.
-`SurfScene(variant)` (`core/ui/art/SurfScene.kt`) draws every background scene with `drawWithCache`, no bitmaps.
+`design/surf-scene/surf_scene.py` writes the fixed-shape island motif, the palette and the whole beach of the steps card
+(`SurfSceneData.kt`); sky, sun, waves, foam and glint of the other scenes stay parametric in `SurfSceneLayout.kt`
+(unit-tested), so they stretch with any width. `SurfScene(variant)` (`core/ui/art/SurfScene.kt`) draws every background
+scene but the beach, which `StepsBeach` draws; both use `drawWithCache`, no bitmaps.
 
 ## 6. Activity screens
 
