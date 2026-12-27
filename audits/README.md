@@ -1,6 +1,6 @@
 # Audits
 
-A dated archive of audits of Saltboard: security, licences, legal, architecture and, later, accessibility and
+A dated archive of audits of Saltboard: security, licences, legal and, later, accessibility and
 i18n. Each report is a point-in-time record of one audit at one commit. A report is never edited after merge,
 except to fix a link; a newer audit of the same type supersedes it.
 
@@ -14,7 +14,7 @@ Normative rules live in `AGENTS.md` and the specs (`docs/`, `android/docs/`), ne
 
 `audits/<type>/YYYY-MM-DD.md`, for example `audits/security/2026-12-15.md`.
 
-- `<type>`: one folder per audit type: `security`, `licences`, `legal`, `architecture`, `accessibility`, `i18n`.
+- `<type>`: one folder per audit type: `security`, `licences`, `legal`, `accessibility`, `i18n`.
   A folder appears with its first report.
 - `YYYY-MM-DD`: the day the audit ran (ISO 8601, UTC).
 - A second audit of the same type on the same day gets `-2` (`audits/security/YYYY-MM-DD-2.md`).

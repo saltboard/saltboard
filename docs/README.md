@@ -55,6 +55,6 @@ repository root.
 | [readme/](readme) | The README's part for people who use the app, in every shipped language ([rule](../CONTRIBUTING.md#readme-and-its-translations)) |
 | [screenshots/](screenshots/README.md) | The README's screenshots and how to make them again |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | How to contribute, checks, versioning |
-| [../audits/](../audits/README.md) | Dated archive of AI audit reports (security, licences, legal, architecture) |
+| [../audits/](../audits/README.md) | Dated archive of AI audit reports (security, licences, legal) |
 
 Design sources and generators: `design/` (each folder has a README); repository checks and generators: `tools/`.

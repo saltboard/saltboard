@@ -153,7 +153,7 @@ as plain instructions.
 - `release`: review the release-please PR, write the human summary, verify the signed APK, publish.
 - `issue-triage`: review open issues and propose labels; the owner decides.
 
-Whole-project audits (security, licences, legal, architecture) follow `audits/README.md`: owner first, findings
+Whole-project audits (security, licences, legal) follow `audits/README.md`: owner first, findings
 become issues, the report is kept as `audits/<type>/YYYY-MM-DD.md`.
 
 Review panel (`.claude/agents/*.md`): specialist viewpoints for deciding whether and how a feature makes
