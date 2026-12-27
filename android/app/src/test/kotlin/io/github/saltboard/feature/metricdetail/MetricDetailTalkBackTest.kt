@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.metricdetail
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -12,6 +13,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import io.github.saltboard.R
@@ -22,6 +24,7 @@ import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.SleepCoach
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.core.ui.titleRes
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.testing.LocaleRule
 import io.github.saltboard.testing.assertReadsOnly
@@ -204,6 +207,67 @@ class MetricDetailTalkBackTest {
         // The same node, so its live region announces the change.
         assertEquals(loading.id, empty.id)
     }
+
+    /** A day and a range that Garmin did not answer for are unknown, not empty. */
+    @Test
+    fun aHistoryThatCouldNotBeLoadedSaysNothingAboutItsDays() {
+        var shown by mutableStateOf(state(DetailMetric.Sleep))
+        show { EmptyPage(shown) }
+        val notLoaded = compose.activity.getString(R.string.reason_not_loaded)
+        // One with a Day card, two without, one of them with a card of its own.
+        for (metric in listOf(DetailMetric.Sleep, DetailMetric.Spo2, DetailMetric.FitnessAge)) {
+            shown = state(metric).copy(failedChunks = 1)
+            compose.waitForIdle()
+            val hero = node(", $notLoaded")
+            assertTrue(hero.talkBackText(), hero.talkBackText().endsWith(", $notLoaded"))
+            hero.assertReadsOnly(hero.talkBackText())
+            assertEquals("$metric", listOf(notLoaded), chartTexts())
+
+            val (heroText, chart) = if (metric == DetailMetric.FitnessAge) {
+                string(R.string.fitness_age_none) to listOf(string(R.string.metric_empty_range))
+            } else {
+                string(R.string.metric_gap_not_synced) to listOf(
+                    string(
+                        R.string.metric_empty_range_days,
+                        string(metric.titleRes()),
+                        DetailRange.D30.days,
+                    ),
+                    string(R.string.metric_empty_range_hint),
+                )
+            }
+            shown = state(metric)
+            compose.waitForIdle()
+            assertTrue("$metric", node(heroText).talkBackText().endsWith(", $heroText"))
+            assertEquals("$metric", chart, chartTexts())
+        }
+    }
+
+    /** The hero and the History card of [state], without a value. */
+    @Composable
+    private fun EmptyPage(state: MetricDetailUiState) = Column {
+        HeroRow(state) {}
+        if (state.metric.isFitnessEstimate) {
+            FitnessHistoryCard(state, {}, {}, {}, {})
+        } else {
+            HistoryCard(state, emptyList(), hasValues = false, onRange = {}, onShowDay = {})
+        }
+    }
+
+    /** What the empty chart says, of all the texts it can say. */
+    private fun chartTexts(): List<String> {
+        val words = listOf(
+            string(R.string.reason_not_loaded),
+            string(R.string.metric_empty_range),
+            string(R.string.metric_empty_range_hint),
+        )
+        return compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text))
+            .fetchSemanticsNodes()
+            .map { node -> node.config[SemanticsProperties.Text].map { it.text } }
+            .firstOrNull { texts -> texts.any { it in words } }
+            .orEmpty()
+    }
+
+    private fun string(id: Int, vararg args: Any) = compose.activity.getString(id, *args)
 
     @Test
     fun theHistoryTilesReadTheirUnitsInWords() {

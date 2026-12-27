@@ -294,7 +294,7 @@ internal fun WeightHistoryCard(
             }
             if (values.isEmpty()) {
                 ChartPlaceholder(
-                    loading = state.historyLoading,
+                    state = state,
                     emptyText = when (state.range) {
                         DetailRange.Y1, DetailRange.All ->
                             stringResource(R.string.metric_empty_range_year)

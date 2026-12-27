@@ -20,6 +20,9 @@ enum class HeroGap {
 
     /** Offline without a cache: "Offline". */
     Offline,
+
+    /** Garmin did not answer for the history, so nothing is known about the day: "not loaded". */
+    NotLoaded,
 }
 
 /**
@@ -60,14 +63,19 @@ object MetricEmptyRules {
     fun heroValue(metric: DetailMetric, value: Double?, dayLoaded: Boolean): Double? =
         value ?: if (isCounter(metric) && dayLoaded) 0.0 else null
 
-    /** Why the hero of [metric] on [date] shows "—"; [offline] when Garmin could not be reached. */
+    /**
+     * Why the hero of [metric] on [date] shows "—"; [offline] when Garmin could not be reached,
+     * [incomplete] when days of the history could not be loaded for another reason.
+     */
     fun heroGap(
         metric: DetailMetric,
         date: LocalDate,
         today: LocalDate,
         offline: Boolean,
+        incomplete: Boolean,
     ): HeroGap = when {
         offline -> HeroGap.Offline
+        incomplete -> HeroGap.NotLoaded
         !date.isBefore(today) -> HeroGap.NotSyncedYet
         metric in NIGHT_METRICS -> HeroGap.NoReadingNight
         else -> HeroGap.NoReadingDay

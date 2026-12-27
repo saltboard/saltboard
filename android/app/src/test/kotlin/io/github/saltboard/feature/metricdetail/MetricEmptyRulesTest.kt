@@ -37,21 +37,21 @@ class MetricEmptyRulesTest {
 
     @Test
     fun heroGapReasons() {
-        assertEquals(
-            HeroGap.NotSyncedYet,
-            MetricEmptyRules.heroGap(DetailMetric.Hrv, today, today, offline = false),
-        )
-        assertEquals(
-            HeroGap.NoReadingNight,
-            MetricEmptyRules.heroGap(DetailMetric.Hrv, today.minusDays(1), today, offline = false),
-        )
-        assertEquals(
-            HeroGap.NoReadingDay,
-            MetricEmptyRules.heroGap(DetailMetric.Stress, today.minusDays(1), today, false),
-        )
+        fun gap(
+            metric: DetailMetric,
+            date: LocalDate = today,
+            offline: Boolean = false,
+            incomplete: Boolean = false,
+        ) = MetricEmptyRules.heroGap(metric, date, today, offline, incomplete)
+        val yesterday = today.minusDays(1)
+        assertEquals(HeroGap.NotSyncedYet, gap(DetailMetric.Hrv))
+        assertEquals(HeroGap.NoReadingNight, gap(DetailMetric.Hrv, yesterday))
+        assertEquals(HeroGap.NoReadingDay, gap(DetailMetric.Stress, yesterday))
+        assertEquals(HeroGap.NotLoaded, gap(DetailMetric.Hrv, incomplete = true))
+        assertEquals(HeroGap.NotLoaded, gap(DetailMetric.Stress, yesterday, incomplete = true))
         assertEquals(
             HeroGap.Offline,
-            MetricEmptyRules.heroGap(DetailMetric.Stress, today, today, offline = true),
+            gap(DetailMetric.Stress, offline = true, incomplete = true),
         )
     }
 

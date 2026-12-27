@@ -132,11 +132,17 @@ data class MetricDetailUiState(
         }
 
     /**
+     * Days of the history could not be loaded, so a missing value is unknown: "not loaded", never
+     * "not synced yet" or "no readings" (docs/ux-empty-states.md section 6).
+     */
+    val historyIncomplete: Boolean get() = failedChunks > 0 && !historyLoading
+
+    /**
      * Whether "Some days couldn't load" stands over the history. Not next to a failed Day card,
      * whose message and Retry are for both: one failure, one card.
      */
     val showsPartialHistory: Boolean
-        get() = failedChunks > 0 && !historyLoading && day !is Part.Failed
+        get() = historyIncomplete && day !is Part.Failed
 
     /**
      * [refreshError] once it is known where the page says it: while the Day card is a placeholder,

@@ -49,7 +49,10 @@ class OneFailurePerPageTest(private val page: String) {
 
     private fun string(id: Int, vararg args: Any) = compose.activity.getString(id, *args)
 
-    /** Nothing is there: one card in place of the Day card speaks for the history too. */
+    /**
+     * Nothing is there: one card in place of the Day card speaks for the history too, whose places
+     * say only that they are not loaded.
+     */
     @Test
     fun aFirstLoadThatFails() {
         val metric = metric ?: return
@@ -60,6 +63,8 @@ class OneFailurePerPageTest(private val page: String) {
         }
         open(QaState.Failed)
         waitForOnly(failure)
+        // The hero and the chart; what was not answered is not called empty.
+        assertEquals(page, 2, texts().count { it == string(R.string.reason_not_loaded) })
     }
 
     @Test
