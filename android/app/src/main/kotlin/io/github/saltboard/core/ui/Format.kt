@@ -578,4 +578,4 @@ data class Measure(val number: String, val unit: MeasureUnit) {
 }
 
 /** Temporary (#408): makes the compiler run. */
-fun temporary408(): Int = 1
+fun temporary408(number: Int): Int = number + 1
