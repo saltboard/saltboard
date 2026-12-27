@@ -172,7 +172,12 @@ As Trends (`feature/trends`) does it:
    waits out a swipe, loads, sets the error and then reads the neighbours from the cache.
 3. The state says that the page refreshes (`isRefreshing`) and whether the user asked for it (`isUserRefresh`: a pull, a tap
    on the attribution line, Retry). The user's refresh shows the pull-to-refresh indicator, the app's own the wavy bar.
-4. Its cards: "A new card on an overview screen". Its tests: arrivals and failures from outside (`TrendsArrivalsTest`).
+4. When it asks again and what it prefetches: `AutoRefreshEffect` calls `refreshIfStale`, which does nothing while a load runs
+   or the page is fresh. After a load the ViewModel reports the page to a `PrefetchFocusReporter`, as a `PrefetchFocus` whose
+   neighbours are in `PrefetchRules` and `PrefetchPlanner` ([architecture.md](architecture.md) §10). What prefetch has
+   finished (`completed`) it reads from the cache.
+5. The screen in the QA screenshots job ([qa-screenshots.md](qa-screenshots.md)).
+6. Its cards: "A new card on an overview screen". Its tests: arrivals and failures from outside (`TrendsArrivalsTest`).
 
 ## A new card on an overview screen
 
