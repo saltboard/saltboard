@@ -195,7 +195,6 @@ jobs:
   # (testPart in android/build-logic/ says which class runs where).
   tests:
     name: Android tests (part ${{ matrix.part }})
-    if: github.ref == 'refs/heads/none'
     # A failed part does not stop the others: one run shows every failed test.
     strategy:
       fail-fast: false
