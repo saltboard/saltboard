@@ -99,9 +99,10 @@ class ShareJoinedCardRenderTest {
             .toImage(core.reach, f.widthPx.toFloat())
         val spaces = shareCoreSpaces(f, mapShown, covers)
         assertTrue("$what: core $rect in $spaces", spaces.any { it.grown(0.5f).holds(rect) })
-        // The scene stays recognisable beside the tallest panel.
+        // The scene stays recognisable beside the tallest panel; a third row of parts leaves less room.
+        val least = if (case.parts > 2 * SHARE_PARTS_PER_ROW) 70f else 80f
         val person = checkNotNull(core.person).height * (rect.width / core.reach.width)
-        assertTrue("$what: figure $person px", person >= 80f)
+        assertTrue("$what: figure $person px", person >= least)
     }
 
     @Test
