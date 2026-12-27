@@ -74,12 +74,11 @@ jobs:
               print("CLASS", sys.argv[1], s.get("timestamp"), s.get("time"), s.get("tests"), s.get("name"))
           PY
           }
-          measure base
-          S=-XX:+UseSerialGC; C=-XX:TieredStopAtLevel=1; M=-XX:MetaspaceSize=256m
+          S=-XX:+UseSerialGC; C="-XX:TieredStopAtLevel=1 -XX:ReservedCodeCacheSize=256m"
           measure nokover -PexpNoKover
-          measure nokover-serial -PexpNoKover "-PexpArgs=$S"
-          measure nokover-serial-meta -PexpNoKover "-PexpArgs=$S $M"
-          measure nokover-serial-c1-meta -PexpNoKover "-PexpArgs=$S $C $M"
-          measure kover-serial-c1-meta "-PexpArgs=$S $C $M"
-          measure kover-serial-meta "-PexpArgs=$S $M"
-          measure kover-g1-meta "-PexpArgs=$M"
+          measure serial-c1 -PexpNoKover "-PexpArgs=$S $C"
+          measure serial-c1-1g -PexpNoKover -PexpHeap=1g "-PexpArgs=$S $C"
+          measure g1-c1 -PexpNoKover "-PexpArgs=$C"
+          measure serial-c1-forks5 -PexpNoKover -PexpForks=5 "-PexpArgs=$S $C"
+          measure serial-c2-cache -PexpNoKover "-PexpArgs=$S -XX:ReservedCodeCacheSize=512m"
+          measure serial-c1-b -PexpNoKover "-PexpArgs=$S $C"
