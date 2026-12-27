@@ -204,13 +204,23 @@ class ArchitectureRulesTest {
     @Test
     fun experimentalExpressiveApisStayInTheirFiles() {
         val found = root.walkTopDown().filter { it.extension == "kt" }
-            .filter { file -> file.readLines().any { it.trim() == EXPRESSIVE_IMPORT } }
+            .filter { EXPRESSIVE.containsMatchIn(it.readText()) }
             .map { it.relativeTo(root).invariantSeparatorsPath }.toSet()
         assertEquals(
             "Wrap an experimental M3E API in SaltboardExpressive.kt (android/AGENTS.md)",
             EXPRESSIVE_FILES,
             found,
         )
+    }
+
+    @Test
+    fun expressiveRuleFindsEveryWayToOptIn() {
+        val name = "androidx.compose.material3.ExperimentalMaterial3ExpressiveApi"
+        assertTrue(EXPRESSIVE.containsMatchIn("package x\n\nimport $name\n"))
+        assertTrue(EXPRESSIVE.containsMatchIn("import $name as Expressive"))
+        assertTrue(EXPRESSIVE.containsMatchIn("    @OptIn($name::class)"))
+        assertTrue(EXPRESSIVE.containsMatchIn("@OptIn(ExperimentalMaterial3ExpressiveApi::class)"))
+        assertFalse(EXPRESSIVE.containsMatchIn("/** Not [$name]. */\n * $name\n    // $name"))
     }
 
     @Test
@@ -488,8 +498,12 @@ class ArchitectureRulesTest {
             "core/ui/components/SaltboardExpressive.kt",
             "core/ui/theme/TypeRoles.kt",
         )
-        const val EXPRESSIVE_IMPORT =
-            "import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi"
+
+        /** The name of the opt-in on a line that is not a comment: imported or written in full. */
+        val EXPRESSIVE = Regex(
+            """^(?![ \t]*[*/]).*\bExperimentalMaterial3ExpressiveApi\b""",
+            RegexOption.MULTILINE,
+        )
 
         /**
          * The files that call MapLibre, each behind the map engine (#234): the map, its stand-in

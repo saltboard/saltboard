@@ -174,8 +174,8 @@ for now and how a page is rebuilt:
 | `core.ui` | text, formats, units, layout rules, the state of a card (`Section`); nothing drawn |
 | `haptics` | what a tap and a swipe feel like, `linkOut` |
 | `motion` | springs, "Remove animations" (`rememberAnimatorDurationScale`) |
-| `theme` | tokens: colours, topics (`DetailMetric.topic`), type, corners, the names of the shapes, the line styles of joined sessions |
-| `art` | scenes, glyphs, icons |
+| `theme` | tokens: colours, topics (`DetailMetric.topic`), type, corners, the names of the shapes, the icons of sports, the line styles of joined sessions |
+| `art` | scenes, metric glyphs, sport motifs |
 | `translucent` | the translucent bars |
 | `components` | cards, tiles, rows, bars, the pager, skeletons, the wrappers of experimental APIs |
 | `chart` | charts |
