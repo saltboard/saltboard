@@ -50,7 +50,7 @@ object MetricEmptyRules {
     /** Night metrics: their missing value reads "No reading for this night". */
     private val NIGHT_METRICS = setOf(DetailMetric.Hrv, DetailMetric.Sleep)
 
-    /** Metrics with a "Why is ‹metric› empty?" card; the rest come from any Garmin watch. */
+    /** Metrics with a "Why is ‹metric› empty?" card: those a watch or a scale may not measure. */
     val WHY_EMPTY_METRICS = setOf(
         DetailMetric.Hrv,
         DetailMetric.Spo2,

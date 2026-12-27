@@ -14,15 +14,14 @@ everything; the card adds **no request** and therefore no prefetch of its own (p
 |---|---|
 | `sleepNeed` | Garmin's need for the night that ended on `date` (the wake-up day). |
 | `nextSleepNeed` | Same shape, `calendarDate` = `date` + 1: **tonight** when `date` is today. |
-| `…SleepNeed.actual` / `.baseline` | Minutes. `actual − baseline` is Garmin Connect's "−20m". |
+| `…SleepNeed.actual` / `.baseline` | Minutes. `actual − baseline` is the "−20m" of the card. |
 | `…SleepNeed.recommendedBedtimeStartMins` / `EndMins` | Suggested bedtime, **minutes after local midnight** of the wake-up day: 50 / 70 = 0:50–1:10 am; negative = the evening before; values past 1,440 wrap. |
 | `…SleepNeed.sleepHistoryAdjustment`, `hrvAdjustment`, `napAdjustment`, `trainingFeedback` | `NO_CHANGE`, `INCREASING*`, `DECREASING*` (prefix read). |
-| `sleepAlignment.status` | `ALIGNED` / `NOT_ALIGNED` are shown; any other key (e.g. `BEHIND` in an older capture, meaning unknown) hides the line. |
-| `sleepAlignment.optimalSleepWindowStart/End/MidpointMins`, `lastSleepMidpointMins` | Minutes after local midnight, like the bedtime. The window's length is the baseline need. |
+| `sleepAlignment.status` | `ALIGNED` / `NOT_ALIGNED` are shown; any other key (e.g. `BEHIND`, meaning unknown) hides the line. |
+| `sleepAlignment.optimalSleepWindowStart/End/MidpointMins`, `lastSleepMidpointMins` | Minutes after local midnight, like the bedtime. The window's length is the baseline need in the answers seen. |
 
-Verified against Garmin Connect's Sleep Coach: the need, the
-baseline, their difference and the bedtime window matched Garmin Connect exactly with this reading. Every field is
-optional. (Examples in this file are made up.)
+The API does not explain the fields; this is how the app reads their names and values. Every
+field is optional. (Examples in this file are made up.)
 
 ## 2. Which night
 
@@ -61,8 +60,8 @@ synced the night); the Day card then stays hidden as before.
   than your baseline of 7 hours 30 minutes. Garmin suggests bed 12:50–1:10 AM. …").
 - The About card keeps the general sleep-need text; the adjustment lines are on this card.
 
-**Info sheet (ⓘ):** Garmin's sleep-need explanation (not medical advice), what the baseline is, what the bedtime
-window is, and for the timing check: "Garmin's optimal sleep window: 9:00 PM–4:40 AM" and "Middle of your last
+**Info sheet (ⓘ):** what the sleep need is made of (`health.md` §2.5; not medical advice), what the baseline is, what the
+bedtime window is, and for the timing check: "Garmin's optimal sleep window: 9:00 PM–4:40 AM" and "Middle of your last
 sleep: 4:55 AM · middle of Garmin's window: 12:50 AM".
 
 **Loading / empty:** the card arrives with the Day card (same skeleton); when a refresh fails both

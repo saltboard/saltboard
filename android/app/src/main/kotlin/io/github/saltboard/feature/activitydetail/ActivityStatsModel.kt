@@ -105,7 +105,7 @@ fun withSplitTile(stats: List<StatItem>, split: StatValue?): List<StatItem> {
 
 /**
  * The speed a session's paces are built from: the average moving speed, else the average speed
- * (m/s); Garmin Connect's averages leave the pauses out too.
+ * (m/s). Pauses are left out, as they say nothing about the pace.
  */
 fun movingSpeedOf(s: ActivitySummary): Double? =
     s.averageMovingSpeed?.takeIf { it > 0.0 } ?: s.averageSpeed

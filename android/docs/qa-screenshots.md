@@ -113,7 +113,7 @@ synthetic FIT files' tracks are made up), and activity ids are small made-up num
 | `six-row-month` | Typical data seen on the last day of the latest month whose calendar has six rows |
 | `days-without-watch` | Typical data without a Tuesday and a Wednesday in every week: gaps in every chart |
 | `no-step-goal` | Typical data of a person without a step goal: no goal line, days at goal or legend for them |
-| `changing-step-goals` | Typical data with Garmin's automatic step goal, another one every day: on `week` a goal line with steps, on `week` and `month` a legend without a number |
+| `changing-step-goals` | Typical data with another step goal every day: on `week` a goal line with steps, on `week` and `month` a legend without a number |
 | `no-floors` | Typical data of a watch without a barometer: no "Floors" among the own months |
 | `no-hrv` | Typical data of a watch that does not measure the HRV |
 | `no-spo2` | Typical data of a watch that does not measure the blood oxygen: no such row on `today`, and a note for it on `arrange-today` |

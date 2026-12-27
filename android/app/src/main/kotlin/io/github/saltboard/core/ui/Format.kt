@@ -229,7 +229,7 @@ object Format {
 
     private const val MINUTES_PER_DAY = 24L * 60
 
-    /** Signed minutes -> `−20m`, `+1h 05m`, `0m` (a true minus sign, like Garmin Connect). */
+    /** Signed minutes -> `−20m`, `+1h 05m`, `0m` (a true minus sign, as wide as the plus). */
     fun signedMinutes(minutes: Int): String {
         val total = abs(minutes).toLong()
         val sign = when {

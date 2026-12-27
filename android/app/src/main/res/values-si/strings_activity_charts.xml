@@ -25,7 +25,7 @@
     <string name="act_chart_elevation_hidden">උන්නතාංශ ප්‍රස්තාරයක් නැත: ඔරලෝසුව වලංගු නොවන උන්නතාංශ සටහන් කර ඇත.</string>
     <string name="act_zones_title">හෘද ස්පන්දන කලාපවල කාලය</string>
     <string name="act_zones_source_watch">ඔබේ ඔරලෝසුවේ කලාප</string>
-    <string name="act_zones_source_default">උපරිම හෘද ස්පන්දනය %1$s bpm මත පදනම් වූ Garmin පෙරනිමි කලාප</string>
+    <string name="act_zones_source_default">උපරිම හෘද ස්පන්දනය %1$s bpm මත පදනම් වූ පෙරනිමි කලාප</string>
     <string name="act_zones_counted">හෘද ස්පන්දන සටහන්වලින් ගණනය කර ඇත</string>
     <string name="act_zones_below">%2$s වන කලාපයට පහළින්: %1$s</string>
     <string name="act_zone_short">Z%1$d</string>

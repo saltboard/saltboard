@@ -32,8 +32,8 @@ time of day. Both take two lines, so a choice moves nothing.
 ### 1.1 Data
 
 `waterEstimated` (ml) is in the Personal API activity summary (`ActivitySummary.waterEstimated`, already parsed). Typical values
-range from 49 ml (a 5-min wakesurf set) to 2,014 ml (a 3-hour walk). It is Garmin's estimate, and Garmin
-does not publish the formula. Garmin gives a total only, not a value per lap or wave.
+range from 49 ml (a 5-min wakesurf set) to 2,014 ml (a 3-hour walk). It is Garmin's estimate. The API
+gives a total only, not a value per lap or wave.
 
 ### 1.2 The sweat-loss tile
 
@@ -47,10 +47,10 @@ does not publish the formula. Garmin gives a total only, not a value per lap or 
   coconut is only the icon.
 - **Info sheet** (tap the tile; `ModalBottomSheet`): the icon and "Sweat loss", then "988 ml · Garmin estimate" (the
   attribution belongs to Garmin's ml value, so it sits here, not on the tile), then plain copy with no medical tone:
-  "Sweat loss is Garmin's estimate of the fluid you lost during this activity. Garmin doesn't publish how it is
-  calculated, so treat it as a rough guide. It is not a drinking recommendation."
+  "Sweat loss is Garmin's estimate of the fluid you lost during this activity. Treat it as a rough
+  guide. It is not a drinking recommendation."
 - **Unit:** always ml with a thousands separator ("1,085 ml"), or fl oz in imperial (`ux-units.md`). This matches
-  Garmin and `data/tables` (`_ml`), and it avoids "1.1 L" hiding precision.
+  the API and `data/tables` (`_ml`), and it avoids "1.1 L" hiding precision.
 - **TalkBack:** one merged node "Sweat loss, 988 millilitres" with the click action "Show details".
 
 ### 1.2.1 The other numbers
@@ -584,8 +584,8 @@ survives rotation). X axis: distance from the start (km or mi) when the file has
    values outside are drawn on its edge, so a few slow seconds at a crossing don't squash the chart. Ticks are clean
    steps (5, 10, 15, 20, 30, 45 s, 1, 1:30, 2, 5, 10 min). The axis is **inverted**: faster is higher.
    The average pace is the pace of the average speed, not the average of paces.
-6. **Cadence**: FIT `cadence` + `fractional_cadence`; on foot ×2 to steps per minute (Garmin Connect's spm), on a bike
-   rpm. Zero cadence (standing) is no value.
+6. **Cadence**: FIT `cadence` + `fractional_cadence`; on foot ×2 to steps per minute (the FIT value counts
+   one foot), on a bike rpm. Zero cadence (standing) is no value.
 7. **Units** follow the units setting (`ux-units.md`): km or mi, /km or /mi, km/h or mph, m or ft.
 
 ### 5.3 Chart look and interaction
@@ -603,12 +603,12 @@ survives rotation). X axis: distance from the start (km or mi) when the file has
 ### 5.4 Time in heart-rate zones
 
 - **Zones**, never invented: (1) the session's FIT `time_in_zone` (`hr_zone_high_boundary`, zones 0–5 tops); else
-  (2) the `hr_zone` messages; else (3) Garmin's default zones — 50/60/70/80/90 % of the max heart rate from
+  (2) the `hr_zone` messages; else (3) default zones — 50/60/70/80/90 % of the max heart rate from
   `time_in_zone`, `zones_target` or `user_profile` (in that order). No zones and no max heart rate, or no heart rate:
   no card.
-- **Times**: the watch's own `time_in_hr_zone` totals when present (the same numbers Garmin Connect shows), else
+- **Times**: the watch's own `time_in_hr_zone` totals when present, else
   counted from the 1 s records, timer time only (pauses and gaps over 10 s count nothing).
-- **Card** "Time in heart rate zones", placed after the open charts. Subtitle: "Your watch's zones" or "Garmin default
+- **Card** "Time in heart rate zones", placed after the open charts. Subtitle: "Your watch's zones" or "Default
   zones from max heart rate 190 bpm", plus "Counted from the heart rate records" when the times are not the watch's,
   plus the water caveat for water sports. Then a column chart of minutes per zone (Z1…Z5, the activity color as an
   ordered ramp 35/50/65/82/100 %, so zones differ by position and label, not only by colour), then one row per zone
@@ -680,7 +680,7 @@ Today shows the day's total the same way on its own card (`ux-home.md` §5.4).
 ## 7. Waves: session vs one wave
 
 A water sport whose FIT file holds `split` messages of its active segments has **waves**: the strong card, the chips, the card
-and the share image all call them so. Garmin's own word is runs, which reads as jogging beside other sports.
+and the share image all call them so. The word "runs" would read as jogging beside other sports.
 
 ### 7.1 One choice for the whole screen
 

@@ -16,6 +16,10 @@ Everything is written in **English** (code, docs, commits, issues, PRs, labels).
 - **Attribution** "Data from Garmin [device model]" under the title of every data screen, export and shared
   image. No Garmin logo, no implied endorsement; "Unofficial, not affiliated with Garmin" in Login, Settings
   and the README.
+- **No guesses about Garmin**: no text says how Garmin, Garmin Connect or a watch rounds, calculates, decides or
+  behaves, unless Garmin documents it (the source is named in `docs/`, `docs/health.md` §2.5) or the API's answer
+  shows it. An observation is not a source, and the app explains no difference to Garmin Connect: it only says that
+  the data comes from Garmin.
 - **Respect Garmin's API**: cache first, never refetch a settled day, stop on HTTP 429, prefetch only as
   specified (`android/docs/architecture.md` §10).
 - **Feels instant**: every screen shows cached data immediately (cache first, then a background refresh that

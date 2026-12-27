@@ -286,8 +286,8 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   (WorkManager, hourly, network + battery not low, scheduled while signed in from `SaltboardApplication`)
   runs `FreshDataRefresher`, which refreshes today + yesterday and Today's 28-day context so the app opens
   fresh. Garmin only has new data after the watch synced to Garmin Connect.
-- **Steps catching up with a new activity.** Garmin lists a synced activity before it recomputes the day's
-  steps. When today's newest activity ends after the summary's `wellnessEndTimeGmt` (`StepsSyncCheck`), Today
+- **Steps catching up with a new activity.** The API can list an activity while the day's summary
+  still ends before it. When today's newest activity ends after the summary's `wellnessEndTimeGmt` (`StepsSyncCheck`), Today
   fetches only `usersummary/daily` again after 1, 3 and 10 min (at most 3 requests per activity, skipped while
   hidden, offline or in the 429 cool-down) and shows "Steps still syncing" meanwhile (`docs/ux-home.md` §5.9).
 - **Per-card loading.** A screen is a set of cards, and each card has its own state: loading (its own
@@ -721,7 +721,7 @@ defaults there and this table, together:
 | `quietMillis` | 500 ms | quiet period before prefetch starts (rule 2) |
 | `historyYears` | 3 | no day older than this is prefetched |
 
-Why no budget: the key is the user's own Personal API key, Garmin publishes no rate limits,
+Why no budget: the key is the user's own Personal API key, no rate limits are known,
 and settled data is cached for good, so the warm-up costs its requests once (later sessions mostly hit the
 cache). Garmin's HTTP 429 is the signal: any 429 stops all prefetch until the shared cooldown ends (rule 5).
 Prefetch stays strictly sequential (one request at a time), behind foreground requests and after a quiet period.

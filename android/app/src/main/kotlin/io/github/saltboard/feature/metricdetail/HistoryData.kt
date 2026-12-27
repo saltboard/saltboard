@@ -20,9 +20,9 @@ data class HistoryData(
     val bandHigh: Map<LocalDate, Double> = emptyMap(),
     /** Goal per day (steps goal, sleep need in hours). */
     val goal: Map<LocalDate, Double> = emptyMap(),
-    /** The number Garmin itself shows for the day, when it differs from [primary] (VO2max: integer value). */
+    /** Garmin's whole number for the day, when it differs from [primary] (VO2max: integer value). */
     val display: Map<LocalDate, Double> = emptyMap(),
-    /** The number Garmin shows for [secondary] (VO2max: the cycling integer value). */
+    /** Garmin's whole number for [secondary] (VO2max: the cycling integer value). */
     val secondaryDisplay: Map<LocalDate, Double> = emptyMap(),
     /** Weight: body fat in percent of the day's last weigh-in (never unit-converted). */
     val bodyFat: Map<LocalDate, Double> = emptyMap(),

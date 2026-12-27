@@ -29,7 +29,7 @@
     <!-- Time in heart-rate zones -->
     <string name="act_zones_title">الوقت في نطاقات نبض القلب</string>
     <string name="act_zones_source_watch">نطاقات ساعتك</string>
-    <string name="act_zones_source_default">نطاقات Garmin الافتراضية من أقصى نبض %1$s ن/د</string>
+    <string name="act_zones_source_default">النطاقات الافتراضية من أقصى نبض %1$s ن/د</string>
     <string name="act_zones_counted">محسوبة من سجلات نبض القلب</string>
     <string name="act_zones_below">أقل من النطاق %2$s: %1$s</string>
     <string name="act_zone_short">ن%1$d</string>

@@ -26,7 +26,7 @@
     <string name="act_chart_elevation_hidden">Tidak ada grafik ketinggian: jam tangan merekam ketinggian yang tidak valid.</string>
     <string name="act_zones_title">Waktu di zona denyut jantung</string>
     <string name="act_zones_source_watch">Zona jam tangan Anda</string>
-    <string name="act_zones_source_default">Zona bawaan Garmin dari denyut jantung maks. %1$s bpm</string>
+    <string name="act_zones_source_default">Zona bawaan dari denyut jantung maks. %1$s bpm</string>
     <string name="act_zones_counted">Dihitung dari rekaman denyut jantung</string>
     <string name="act_zones_below">Di bawah zona %2$s: %1$s</string>
     <string name="act_zone_short">Z%1$d</string>

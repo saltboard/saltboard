@@ -106,8 +106,8 @@ Time and water time together:
 
 Order: count · distance · time · water time · active kcal (what was done, how long, the effort).
 
-Why active kcal and not total kcal: the total includes the resting burn the user would have burned anyway; Garmin
-Connect's activity calories are total calories, so the line says "active" every time to avoid a mismatch.
+Why active kcal and not total kcal: the total includes the resting burn the user would have burned anyway. The
+line says "active" every time, so nobody takes it for the total.
 
 QA check: count, time and water time equal the sum of the rows. Distance equals the sum of the row distances
 except the wake/surf and strength rows (by design, above). Active kcal can be compared with each activity's

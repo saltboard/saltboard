@@ -34,8 +34,8 @@ sealed interface FreshnessLabel {
 
     companion object {
         /**
-         * Data up to this many minutes old counts as current and shows no age. Garmin gets a new
-         * sync a few times an hour at most, so a younger age would only make people wonder.
+         * Data up to this many minutes old counts as current and shows no age: a
+         * younger age would only make people wonder.
          */
         const val OLD_DATA_MINUTES = 30L
 

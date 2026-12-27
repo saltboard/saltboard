@@ -11,7 +11,7 @@
     <!-- Sweat loss tile (1.2) -->
     <string name="act_sweat_loss">فقدان العرق</string>
     <string name="act_sweat_garmin_estimate">تقدير Garmin</string>
-    <string name="act_sweat_info_text">فقدان العرق هو تقدير Garmin للسوائل التي فقدتها خلال هذا النشاط. لا تنشر Garmin طريقة حسابه، لذا فهو دليل تقريبي فقط. وهو ليس توصية بالشرب.</string>
+    <string name="act_sweat_info_text">فقدان العرق هو تقدير Garmin للسوائل التي فقدتها خلال هذا النشاط. اعتبره دليلًا تقريبيًا فقط. وهو ليس توصية بالشرب.</string>
 
     <!-- Comparisons (1.3). %1$s = "1½" -->
     <plurals name="cmp_palms">

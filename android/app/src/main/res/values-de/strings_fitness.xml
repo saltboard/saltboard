@@ -32,7 +32,7 @@
     <string name="fitness_vo2_changed">Am %3$s von %1$s auf %2$s geändert</string>
     <string name="fitness_vo2_no_change_since">Keine Änderung seit %1$s</string>
     <string name="fitness_vo2_stale">Keine neue Schätzung seit %1$s</string>
-    <string name="fitness_vo2_info">Garmin aktualisiert VO2max nach Läufen oder Gehen im Freien mit Herzfrequenz. Wassersport aktualisiert es nicht.</string>
+    <string name="fitness_vo2_info">Garmin aktualisiert VO2max nach Läufen oder Spaziergängen im Freien mit Herzfrequenz oder nach Radfahrten mit Leistungsmesser. Wie lang und intensiv sie sein müssen, hängt von deiner Uhr ab: Näheres steht in ihrem Handbuch.</string>
     <string name="fitness_vo2_stale_why">Warum sich VO2max nicht aktualisiert</string>
     <string name="fitness_vo2_tooltip_running">%1$s · %2$s (Laufen)</string>
     <string name="fitness_vo2_tooltip_cycling">%1$s · %2$s (Radfahren)</string>
@@ -64,7 +64,7 @@
         <item quantity="one">VO2max, %1$s: %2$d Schätzung, von %3$s bis %4$s, zuletzt %5$s am %6$s.</item>
         <item quantity="other">VO2max, %1$s: %2$d Schätzungen, von %3$s bis %4$s, zuletzt %5$s am %6$s.</item>
     </plurals>
-    <string name="fitness_about_vo2">Garmins Schätzung, wie viel Sauerstoff dein Körper bei voller Anstrengung maximal nutzen kann, pro Kilogramm Körpergewicht und Minute. Deine Uhr schätzt sie aus Herzfrequenz und Pace bei Läufen und Spaziergängen im Freien (oder Radfahrten mit Leistungsmesser). Wakesurf- und Schwimmeinheiten aktualisieren sie nicht. Höher bedeutet meist fitter; vergleiche mit deinem eigenen Trend.</string>
+    <string name="fitness_about_vo2">Garmins Schätzung, wie viel Sauerstoff dein Körper bei voller Anstrengung maximal nutzen kann, pro Kilogramm Körpergewicht und Minute. Deine Uhr schätzt sie aus der Herzfrequenz bei Läufen und Spaziergängen im Freien (oder Radfahrten mit Leistungsmesser). Höher bedeutet meist fitter; vergleiche mit deinem eigenen Trend.</string>
 
     <string name="fitness_age_line">Tatsächliches Alter %1$d · erreichbar %2$d · Garmin-Schätzung</string>
     <string name="fitness_age_line_no_achievable">Tatsächliches Alter %1$d · Garmin-Schätzung</string>
@@ -89,7 +89,7 @@
     <string name="fitness_factor_target">Garmin-Ziel %1$s</string>
     <string name="fitness_factor_reading">Messwert vom %1$s</string>
     <string name="fitness_factor_older">älterer Messwert</string>
-    <string name="fitness_about_age">Garmins Schätzung, wie deine Fitness im Vergleich zu Menschen verschiedenen Alters abschneidet. Auf aktuellen Uhren kombiniert sie deine VO2max mit Ruheherzfrequenz, intensiver Aktivität und Körperfett oder BMI. Garmin veröffentlicht die Formel nicht, nimm sie also als Trend, nicht als Messung.</string>
+    <string name="fitness_about_age">Garmins Schätzung, wie deine Fitness im Vergleich zu Menschen verschiedenen Alters abschneidet. Neuere Uhren nutzen dafür die Intensität deiner Aktivität, die Ruheherzfrequenz und Körperfett oder BMI, manche andere deine VO2max. Nimm sie als Trend, nicht als Messung.</string>
 
     <string name="metric_range_all">Alle</string>
     <string name="metric_range_all_long">Letzte %1$s Jahre, wöchentlich</string>

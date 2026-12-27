@@ -11,7 +11,7 @@
 
     <string name="act_sweat_loss">Keringat yang hilang</string>
     <string name="act_sweat_garmin_estimate">Perkiraan Garmin</string>
-    <string name="act_sweat_info_text">Keringat yang hilang adalah perkiraan Garmin tentang cairan yang Anda keluarkan selama aktivitas ini. Garmin tidak memublikasikan cara menghitungnya, jadi anggap saja sebagai panduan kasar. Ini bukan anjuran minum.</string>
+    <string name="act_sweat_info_text">Keringat yang hilang adalah perkiraan Garmin tentang cairan yang Anda keluarkan selama aktivitas ini. Anggap saja sebagai panduan kasar. Ini bukan anjuran minum.</string>
 
     <plurals name="cmp_palms">
         <item quantity="other">≈ %1$s pohon kelapa</item>

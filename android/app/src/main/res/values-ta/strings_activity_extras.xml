@@ -8,7 +8,7 @@
     <string name="settings_surf_art_hint">விளையாட்டுக் காட்சிகளும் வேடிக்கையான ஒப்பீடுகளும்</string>
     <string name="act_sweat_loss">வியர்வை இழப்பு</string>
     <string name="act_sweat_garmin_estimate">Garmin மதிப்பீடு</string>
-    <string name="act_sweat_info_text">வியர்வை இழப்பு என்பது இந்தப் பயிற்சியின்போது உங்கள் உடல் இழந்த திரவத்தின் அளவு பற்றிய Garmin மதிப்பீடு. அது எப்படிக் கணக்கிடப்படுகிறது என்பதை Garmin வெளியிடுவதில்லை, எனவே தோராயமான அளவாக மட்டுமே கருதவும். இது எவ்வளவு குடிக்க வேண்டும் என்பதற்கான பரிந்துரை அல்ல.</string>
+    <string name="act_sweat_info_text">வியர்வை இழப்பு என்பது இந்தப் பயிற்சியின்போது உங்கள் உடல் இழந்த திரவத்தின் அளவு பற்றிய Garmin மதிப்பீடு. இதைத் தோராயமான அளவாக மட்டுமே கருதவும். இது எவ்வளவு குடிக்க வேண்டும் என்பதற்கான பரிந்துரை அல்ல.</string>
     <plurals name="cmp_palms">
         <item quantity="one">≈ %1$s தென்னை மரம்</item>
         <item quantity="other">≈ %1$s தென்னை மரங்கள்</item>

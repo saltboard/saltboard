@@ -88,7 +88,7 @@ private fun aboutText(metric: DetailMetric): String {
     return when (metric) {
         DetailMetric.BodyBattery -> stringResource(res, n(0), n(SCALE_MAX))
 
-        // Garmin's stress bands (health.md): 0–25 rest, 26–50 low, 51–75 medium, 76–100 high
+        // The stress bands (health.md): 0–25 rest, 26–50 low, 51–75 medium, 76–100 high
         DetailMetric.Stress ->
             stringResource(res, n(0), n(SCALE_MAX), n(25), n(26), n(50), n(51), n(75), n(76))
 

@@ -9,7 +9,7 @@
 
     <string name="act_sweat_loss">Perte de sueur</string>
     <string name="act_sweat_garmin_estimate">Estimation Garmin</string>
-    <string name="act_sweat_info_text">La perte de sueur est l’estimation par Garmin du liquide perdu pendant cette activité. Garmin ne publie pas sa méthode de calcul : prenez-la comme un ordre de grandeur. Ce n’est pas une recommandation d’hydratation.</string>
+    <string name="act_sweat_info_text">La perte de sueur est l’estimation par Garmin du liquide perdu pendant cette activité. Prenez-la comme un ordre de grandeur. Ce n’est pas une recommandation d’hydratation.</string>
 
     <plurals name="cmp_palms">
         <item quantity="one">≈ %1$s palmier</item>

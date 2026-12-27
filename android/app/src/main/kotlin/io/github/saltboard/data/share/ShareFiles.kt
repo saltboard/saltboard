@@ -50,7 +50,8 @@ object ShareFiles {
 
     /**
      * The chooser for [file]: `ACTION_SEND` of one PNG with a read grant, and a [ClipData] whose label is the text
-     * summary ("Morning run, 8.04 km, 1:07:33, Sunday 22 November") that apps may use as alt text.
+     * summary, which starts with the sport ("Running, 8.04 km, 1:07:33, Sunday 22 November"), that apps may use as
+     * alt text.
      */
     fun chooser(context: Context, file: File, summary: String, title: String): Intent {
         val uri: Uri = FileProvider.getUriForFile(context, authority(context), file)

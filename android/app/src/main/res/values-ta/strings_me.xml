@@ -29,9 +29,9 @@
     <string name="me_learning_usual">உங்கள் வழமையை விட அதிகம் அல்லது குறைவு</string>
     <string name="me_learning_usual_days">உங்கள் வழமையான அளவைக் கற்கிறது, %2$s நாட்களில் %1$s</string>
     <string name="me_learning_hrv">HRV நிலை</string>
-    <string name="me_learning_hrv_nights">சுமார் மூன்று வார இரவுகளுக்குப் பிறகு; இதுவரை %2$s இரவுகளில் %1$s</string>
-    <string name="me_learning_vo2_text">உங்கள் வாட்ச் ஆதரித்தால், இதயத் துடிப்புடன் வெளியில் சில முறை ஓடிய அல்லது வேகமாக நடந்த பிறகு</string>
-    <string name="me_learning_age_text">உங்கள் வாட்ச் ஆதரித்தால், போதுமான வாரங்களின் தரவு Garmin-இடம் சேர்ந்த பிறகு</string>
+    <string name="me_learning_hrv_nights">இதுவரை HRV உள்ள இரவுகள்: %1$s / %2$s</string>
+    <string name="me_learning_vo2_text">உங்கள் வாட்ச் ஆதரித்தால், இதயத் துடிப்புடன் வெளியில் ஓடிய அல்லது நடந்த பிறகு</string>
+    <string name="me_learning_age_text">உங்கள் வாட்ச் ஆதரித்தால், Garmin அதை அனுப்பிய பிறகு</string>
     <string name="me_all_metrics">எல்லா அளவுகளும்</string>
     <string name="me_all_metrics_detail">ஒவ்வோர் எண்ணும் அதன் வரலாற்றுடன்</string>
     <string name="topic_activity">இயக்கம்</string>

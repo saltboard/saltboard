@@ -77,7 +77,7 @@ class MeTabTest {
     fun threeWeeksHaveANumberAndNoChart() {
         open(QaDataSet.ThreeWeeks)
         waitFor("VO2max, running")
-        assertShown(LEARNING, "After about three weeks of nights, 20 of 21 so far")
+        assertShown(LEARNING, "Nights with HRV so far: 20 of 21")
         assertMissing("Dots are estimates", "Higher or lower than your usual")
     }
 

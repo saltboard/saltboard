@@ -87,6 +87,8 @@ Paths below starting with `…/` are under `android/app/src/main/kotlin/io/githu
 
 - **Product rules**: read-only Garmin companion, attribution "Data from Garmin …" on new data screens/images,
   no coaching/social/device management, no medical claims (ask the panel in `.claude/agents/` when unsure).
+- **No guesses about Garmin** (`AGENTS.md`, Product rules): every new app text, comment, doc line, issue and pull
+  request text that says how Garmin, Garmin Connect or a watch works names a Garmin source or what the API answers.
 - **Comments and docs**: explain what and why in the present tense; no history (who asked, dates, "was … before",
   quotes, iteration/version names) — that belongs in git, the PR or an issue (`#123` link if context helps).
   No link to an AI agent session in comments or files.

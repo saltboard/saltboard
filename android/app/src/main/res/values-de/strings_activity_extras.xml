@@ -9,7 +9,7 @@
 
     <string name="act_sweat_loss">Schweißverlust</string>
     <string name="act_sweat_garmin_estimate">Garmin-Schätzung</string>
-    <string name="act_sweat_info_text">Der Schweißverlust ist Garmins Schätzung der Flüssigkeit, die du bei dieser Aktivität verloren hast. Garmin veröffentlicht nicht, wie er berechnet wird, nimm ihn also als groben Richtwert. Er ist keine Trinkempfehlung.</string>
+    <string name="act_sweat_info_text">Der Schweißverlust ist Garmins Schätzung der Flüssigkeit, die du bei dieser Aktivität verloren hast. Nimm ihn als groben Richtwert. Er ist keine Trinkempfehlung.</string>
 
     <plurals name="cmp_palms">
         <item quantity="one">≈ %1$s Palme</item>

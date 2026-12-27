@@ -12,7 +12,7 @@
 
     <string name="act_sweat_loss">Perda de suor</string>
     <string name="act_sweat_garmin_estimate">Estimativa da Garmin</string>
-    <string name="act_sweat_info_text">A perda de suor é a estimativa da Garmin do líquido que você perdeu nesta atividade. A Garmin não publica como ela é calculada, então use-a só como referência aproximada. Não é uma recomendação de quanto beber.</string>
+    <string name="act_sweat_info_text">A perda de suor é a estimativa da Garmin do líquido que você perdeu nesta atividade. Use-a só como referência aproximada. Não é uma recomendação de quanto beber.</string>
 
     <plurals name="cmp_palms">
         <item quantity="one">≈ %1$s coqueiro</item>
