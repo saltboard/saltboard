@@ -23,19 +23,23 @@ import io.github.saltboard.data.repository.ActivityFileDownload
 import io.github.saltboard.data.repository.Fetched
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.request.CacheOnlyRequest
+import io.github.saltboard.data.request.DataAgeCollector
 import io.github.saltboard.data.request.SyncStatus
 import java.io.File
 import java.io.IOException
 import java.time.LocalDate
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.withContext
 
 /**
  * In-memory [GarminRepository] for ViewModel and prefetch tests. Every call is identified by a key made of
  * its name and arguments, like a cache key. A key not yet in [cached] is a "network request": it is recorded
  * in [network] and then cached. Inside [GarminRepository.cachedOnly] a key that is not cached is a miss
  * (recorded in [misses]), as in the real executor. All data is empty (nulls and empty lists) except
- * the weigh-ins set in [weights] and [weightPrevious].
+ * the weigh-ins set in [weights] and [weightPrevious] and the [answers] a test sets by key. A test can
+ * also hold a request ([held]), fail it ([errors]) and give an answer an age ([ageOf]).
  */
 class FakeGarminRepository : GarminRepository {
     /** Keys answered from the cache. */
@@ -56,19 +60,38 @@ class FakeGarminRepository : GarminRepository {
     /** The weigh-in [weightHistory] names before every range (Garmin's `previousDateWeight`). */
     var weightPrevious: WeightEntry? = null
 
+    /** What a key answers instead of nothing. */
+    val answers = mutableMapOf<String, Any?>()
+
+    /** Requests that wait until the test completes them; a cache-only read answers at once. */
+    val held = mutableMapOf<String, CompletableDeferred<Unit>>()
+
+    /** Requests that fail, cached or not, as a refresh does; a cache-only read still answers. */
+    val errors = mutableMapOf<String, GarminException>()
+
+    /** When the live data of a key was fetched; null = final. [withDataAge] reports the oldest. */
+    var ageOf: (String) -> Long? = { null }
+
     override val syncStatus = MutableStateFlow(SyncStatus())
 
     private suspend fun <T> call(key: String, value: T): T {
-        if (key in cached) return value
         val cacheOnly = currentCoroutineContext()[CacheOnlyRequest]
-        if (cacheOnly != null) {
-            cacheOnly.onMiss()
-            misses += key
-            throw GarminException.Network(IOException("Not cached"))
+        if (cacheOnly == null) {
+            held[key]?.await()
+            errors[key]?.let { throw it }
         }
-        network += key
-        cached += key
-        return value
+        if (key !in cached) {
+            if (cacheOnly != null) {
+                cacheOnly.onMiss()
+                misses += key
+                throw GarminException.Network(IOException("Not cached"))
+            }
+            network += key
+            cached += key
+        }
+        ageOf(key)?.let { currentCoroutineContext()[DataAgeCollector]?.report(it) }
+        @Suppress("UNCHECKED_CAST")
+        return if (key in answers) answers[key] as T else value
     }
 
     override suspend fun dailySummary(date: LocalDate, refresh: Boolean): DailySummary? =
@@ -139,8 +162,10 @@ class FakeGarminRepository : GarminRepository {
 
     override suspend fun clearCache() = cached.clear()
 
-    override suspend fun <T> withDataAge(block: suspend () -> T): Fetched<T> =
-        Fetched(block(), null)
+    override suspend fun <T> withDataAge(block: suspend () -> T): Fetched<T> {
+        val age = DataAgeCollector(currentCoroutineContext()[DataAgeCollector])
+        return Fetched(withContext(age) { block() }, age.oldestMillis)
+    }
 
     override fun isStale(updatedAtMillis: Long?, lastDate: LocalDate): Boolean = stale
 
