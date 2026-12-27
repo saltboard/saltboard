@@ -152,9 +152,10 @@ val LocalTranslucentChrome = compositionLocalOf { TranslucentChrome() }
  * luminosity-compressed copy of the content underneath under a milky `surface` tint, flat as
  * Material 3 Expressive is. It is the same for the top bars and the floating tab bar; what differs
  * is the [shape], and the edge and shadow that the tab bar draws itself (`FloatingTabBarDefaults`).
- * Give it the chrome's size (e.g. `Modifier.matchParentSize()`) and draw the chrome's content on
- * top. Plain `surface` when [LocalTranslucentQuality] is [TranslucentQuality.Opaque] or there is no
- * backdrop.
+ * It takes no parameter for the material: [TranslucentMaterial] is the one place to change it, for
+ * every bar at once. Give it the chrome's size (e.g. `Modifier.matchParentSize()`) and draw the
+ * chrome's content on top. Plain `surface` when [LocalTranslucentQuality] is
+ * [TranslucentQuality.Opaque] or there is no backdrop.
  *
  * The backdrop is drawn into its own [GraphicsLayer] (a copy of the recorded content layers,
  * shifted to this element's position), and the `RenderEffect` is set on that layer, so the blur
@@ -348,6 +349,7 @@ fun TranslucentTopBarContainer(content: @Composable () -> Unit) {
         return
     }
     Box {
+        // The material is shared with the tab bar (TranslucentMaterial).
         TranslucentBackground(
             shape = RectangleShape,
             modifier = Modifier.matchParentSize(),

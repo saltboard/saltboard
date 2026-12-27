@@ -71,7 +71,12 @@ its M3E header), and inset partial sheets.
   WCAG luminance depends only on the tone, and Calm's pill in the wallpaper's `secondary` has the tones of `primary`, so the
   dynamic rows hold for both color styles; the test runs both in twelve hues and in grey, and the M3 baseline (purple) scheme. The opaque bar
   passes the same checks, and there the strong edge is at least 4.2:1. Over blurred content it would fall to 2.2:1, so
-  increased contrast makes the bars opaque, too. Change `TranslucentMaterial` and the test together.
+  increased contrast makes the bars opaque, too.
+- **Change the material.** How see-through and how blurred the bars are is decided only in `TranslucentMaterial`
+  (`core/ui/translucent/TranslucentPolicy.kt`): `BLUR_RADIUS_DP`, `SATURATION`, `BAND` and `TINT`. `TranslucentBackground`
+  draws with them and takes no parameter for them, so the top bars and the tab bar always change together; neither has a
+  value of its own (`BarMaterialRulesTest`). `TranslucentMaterialTest` guards the contrast of the subtitle, the labels and
+  the pill. The blur has no contrast limit, so look at it in a render. The values in section 2 and the table above change with the numbers.
 - **Accessibility services.** The tab bar is a `selectableGroup` of `Role.Tab` items named by their visible labels, so
   TalkBack, Voice Access and Switch Access find all tabs at any scroll position; it is read after the screen's content.
   The top bars are the same components as in the standard look. The selection lens and the drag are decorative: tabs are

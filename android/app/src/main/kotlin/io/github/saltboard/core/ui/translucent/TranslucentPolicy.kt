@@ -45,9 +45,14 @@ fun translucentQuality(
 }
 
 /**
- * The numbers of the translucent material (docs/translucent-bars.md sections 2 and 3), kept out of
- * the composables so the contrast promise can be tested. The top bars and the floating tab bar are
- * one material, in both themes: they are on the screen together.
+ * The one place that decides how see-through and how blurred the bars are. The top bars and the
+ * floating tab bar are on the screen together and share this material, in both themes: a change here
+ * changes them all. Never give one bar a value of its own (BarMaterialRulesTest). After changing a
+ * number, run TranslucentMaterialTest, which names the limits (the contrast of the subtitle, the tab
+ * labels and the pill), and update docs/translucent-bars.md ("Change the material").
+ *
+ * The numbers are kept out of the composables so that the contrast can be tested. Only
+ * [TranslucentBackground] draws with them.
  *
  * The backdrop is blurred, saturated and *luminosity-compressed*: every colour channel of the
  * content is mapped into a band ([BAND]). A `surface` tint ([TINT]) lies on top. The band is
