@@ -15,6 +15,7 @@ import io.github.saltboard.feature.joined.JoinedTestSessions.activity
 import io.github.saltboard.feature.joined.JoinedTestSessions.first
 import io.github.saltboard.feature.joined.JoinedTestSessions.listed
 import io.github.saltboard.feature.joined.JoinedTestSessions.second
+import io.github.saltboard.testing.LocaleRule
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.Locale
@@ -24,20 +25,13 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 /** What the joined view shows (docs/ux-activity-extras.md 3.6). Made-up data. */
 class JoinedModelTest {
-    private lateinit var savedLocale: Locale
-
-    @Before
-    fun setUp() {
-        savedLocale = Locale.getDefault()
-        Locale.setDefault(Locale.US)
-    }
-
-    @After
-    fun tearDown() = Locale.setDefault(savedLocale)
+    @get:Rule
+    val locales = LocaleRule(Locale.US)
 
     private fun ui(vararg sessions: JoinedSession) = joinedUi(sessions.toList(), UnitSystem.Metric)
 

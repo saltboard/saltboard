@@ -17,6 +17,7 @@ import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.testing.InWindow
 import io.github.saltboard.testing.ShippedLanguageRule
 import io.github.saltboard.testing.WindowSize
+import io.github.saltboard.testing.shippedLanguages
 import io.github.saltboard.testing.wholeBounds
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -81,6 +82,6 @@ class FloatingTabBarLabelsRenderTest(private val language: String) {
 
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-        fun languages(): List<Array<Any>> = AppLocale.SHIPPED.map { arrayOf<Any>(it) }
+        fun languages(): List<Array<Any>> = shippedLanguages()
     }
 }

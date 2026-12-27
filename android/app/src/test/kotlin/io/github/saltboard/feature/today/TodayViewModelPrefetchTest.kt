@@ -16,6 +16,10 @@ import io.github.saltboard.data.repository.PrefetchItem
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
 import io.github.saltboard.testing.FakeOutings
+import io.github.saltboard.testing.FakePrefetchGate
+import io.github.saltboard.testing.MainDispatcherRule
+import io.github.saltboard.testing.settle
+import io.github.saltboard.testing.testPrefetcher
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -39,6 +43,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 /**
@@ -48,14 +53,12 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class TodayViewModelPrefetchTest {
     private val dispatcher = StandardTestDispatcher()
+
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
+
     private val today = LocalDate.parse("2026-12-03")
     private val day = LocalDate.parse("2026-11-20")
-
-    @Before
-    fun setUp() = Dispatchers.setMain(dispatcher)
-
-    @After
-    fun tearDown() = Dispatchers.resetMain()
 
     private fun TestScope.viewModel(
         repo: FakeGarminRepository,
@@ -150,19 +153,7 @@ class TodayViewModelPrefetchTest {
         repo: FakeGarminRepository,
         busy: Int = 0,
         rules: PrefetchRules = PrefetchRules.App,
-    ) = Prefetcher(
-        target = RepositoryPrefetchTarget(repo),
-        gate = object : PrefetchGate {
-            override val foregroundInFlight = MutableStateFlow(busy)
-
-            override fun isCoolingDown() = false
-        },
-        conditions = PrefetchConditions { PrefetchState(allowed = true, metered = false) },
-        scope = backgroundScope,
-        dispatcher = dispatcher,
-        clock = FakeClock({ today }, { testScheduler.currentTime }),
-        rules = rules,
-    )
+    ) = testPrefetcher(RepositoryPrefetchTarget(repo), today, FakePrefetchGate(busy), rules)
 
     private fun TestScope.viewModel(repo: FakeGarminRepository, prefetcher: Prefetcher) =
         TodayViewModel(
@@ -173,12 +164,6 @@ class TodayViewModelPrefetchTest {
             prefetcher = prefetcher,
             compute = dispatcher,
         )
-
-    /** Lets the prefetch worker (backgroundScope, ignored by advanceUntilIdle) run for a while. */
-    private fun TestScope.settle() {
-        testScheduler.advanceTimeBy(10 * 60_000L)
-        testScheduler.runCurrent()
-    }
 
     /**
      * Limits apply when someone scrolls fast: swiping through 10 days in a
@@ -228,18 +213,9 @@ class TodayViewModelPrefetchTest {
     fun hiddenScreenDoesNotTakeThePrefetchFocus() = runTest(dispatcher) {
         val repo = FakeGarminRepository()
         // A foreground request keeps the worker waiting, so the queue shows who has the focus.
-        val gate = object : PrefetchGate {
-            override val foregroundInFlight = MutableStateFlow(1)
-
-            override fun isCoolingDown() = false
-        }
-        val prefetcher = Prefetcher(
-            target = RepositoryPrefetchTarget(repo),
-            gate = gate,
-            conditions = PrefetchConditions { PrefetchState(allowed = true, metered = false) },
-            scope = backgroundScope,
-            dispatcher = dispatcher,
-            clock = FakeClock({ today }, { testScheduler.currentTime }),
+        val prefetcher = prefetcher(
+            repo,
+            busy = 1,
             // No warm-up: the Day focus below queues days only.
             rules = PrefetchRules.App.copy(warmPeriods = emptySet()),
         )

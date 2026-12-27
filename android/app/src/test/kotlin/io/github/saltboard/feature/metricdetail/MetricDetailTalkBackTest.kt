@@ -25,6 +25,7 @@ import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.testing.FakeAppLanguage
+import io.github.saltboard.testing.LocaleRule
 import io.github.saltboard.testing.assertReadsOnly
 import io.github.saltboard.testing.talkBackText
 import java.time.LocalDate
@@ -52,19 +53,12 @@ import org.robolectric.annotation.Config
 )
 class MetricDetailTalkBackTest {
     @get:Rule
+    val locales = LocaleRule(phone = "en-GB")
+
+    @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val today = LocalDate.parse("2026-12-05")
-
-    @Before
-    fun setUp() {
-        AppLocale.load(FakeAppLanguage(system = listOf("en-GB")))
-    }
-
-    @After
-    fun tearDown() {
-        AppLocale.unload()
-    }
 
     @Test
     fun theHeroReadsTheValueAndTheChangeAgainstTheUsual() {

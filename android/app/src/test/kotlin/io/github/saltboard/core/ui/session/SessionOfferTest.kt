@@ -21,6 +21,7 @@ import io.github.saltboard.data.model.ActivityType
 import io.github.saltboard.feature.activities.ActivityRow
 import io.github.saltboard.feature.activities.BADGE_MIDDLE
 import io.github.saltboard.testing.FakeAppLanguage
+import io.github.saltboard.testing.LocaleRule
 import io.github.saltboard.testing.talkBackText
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -41,19 +42,12 @@ import org.robolectric.annotation.Config
 )
 class SessionOfferTest {
     @get:Rule
+    val locales = LocaleRule(phone = "en-US")
+
+    @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val taps = mutableListOf<String>()
-
-    @Before
-    fun setUp() {
-        AppLocale.load(FakeAppLanguage(system = listOf("en-US")))
-    }
-
-    @After
-    fun tearDown() {
-        AppLocale.unload()
-    }
 
     private fun session(id: Long) = ActivityListItem(
         activityId = id,

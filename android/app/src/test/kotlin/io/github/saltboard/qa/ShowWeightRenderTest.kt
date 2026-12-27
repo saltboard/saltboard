@@ -9,6 +9,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import io.github.saltboard.R
 import io.github.saltboard.navigation.SaltboardRoot
+import io.github.saltboard.testing.LocaleRule
 import io.github.saltboard.testing.settleUntil
 import io.github.saltboard.testing.shows
 import org.junit.Rule
@@ -31,6 +32,9 @@ import org.robolectric.annotation.GraphicsMode
     qualifiers = "en-rUS-w411dp-h2400dp-mdpi",
 )
 class ShowWeightRenderTest {
+    @get:Rule
+    val locales = LocaleRule()
+
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 

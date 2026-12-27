@@ -8,6 +8,7 @@ import io.github.saltboard.R
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.components.ChipCorner
+import io.github.saltboard.testing.shippedLanguages
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner

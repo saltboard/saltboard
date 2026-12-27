@@ -29,7 +29,9 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 /**
  * The developer options (#224): off by default, on and off through the stored setting, the
@@ -37,7 +39,10 @@ import org.junit.Test
  * extended level.
  */
 class DeveloperOptionsTest {
-    private val dir: File = Files.createTempDirectory("saltboard-devoptions").toFile()
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val dir get() = folder.root
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val preferences = AppPreferences(
         PreferenceDataStoreFactory.create(scope = scope) { File(dir, "prefs.preferences_pb") },
@@ -47,7 +52,6 @@ class DeveloperOptionsTest {
     @After
     fun tearDown() {
         scope.cancel()
-        dir.deleteRecursively()
     }
 
     private val clipboard = FakeLogClipboard()

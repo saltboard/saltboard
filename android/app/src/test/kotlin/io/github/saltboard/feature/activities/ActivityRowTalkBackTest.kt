@@ -20,6 +20,7 @@ import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.ActivityType
 import io.github.saltboard.testing.FakeAppLanguage
+import io.github.saltboard.testing.LocaleRule
 import io.github.saltboard.testing.exposedTexts
 import io.github.saltboard.testing.talkBackText
 import org.junit.After
@@ -49,17 +50,10 @@ import org.robolectric.annotation.Config
 )
 class ActivityRowTalkBackTest {
     @get:Rule
+    val locales = LocaleRule(phone = "en-US")
+
+    @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
-
-    @Before
-    fun setUp() {
-        AppLocale.load(FakeAppLanguage(system = listOf("en-US")))
-    }
-
-    @After
-    fun tearDown() {
-        AppLocale.unload()
-    }
 
     @Test
     fun aSwimRowReadsItsPacePer100Meters() {

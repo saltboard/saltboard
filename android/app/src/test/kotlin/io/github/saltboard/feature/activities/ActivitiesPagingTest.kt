@@ -14,6 +14,7 @@ import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
 import io.github.saltboard.testing.FakeOutings
+import io.github.saltboard.testing.MainDispatcherRule
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
@@ -33,7 +34,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 /**
  * Regression test of the Activities paging: pages of 20 by offset
@@ -46,21 +49,16 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class ActivitiesPagingTest {
     private val dispatcher = UnconfinedTestDispatcher()
+
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
+
+    @get:Rule
+    val folder = TemporaryFolder()
+
     private val today = LocalDate.parse("2026-12-05")
-    private lateinit var dir: File
+    private val dir get() = folder.root
     private var now = 0L
-
-    @Before
-    fun setUp() {
-        Dispatchers.setMain(dispatcher)
-        dir = Files.createTempDirectory("saltboard-activities-paging").toFile()
-    }
-
-    @After
-    fun tearDown() {
-        Dispatchers.resetMain()
-        dir.deleteRecursively()
-    }
 
     /** One list request as the ViewModel sent it. */
     private data class Request(val start: Int, val range: DateRange?, val refresh: Boolean)

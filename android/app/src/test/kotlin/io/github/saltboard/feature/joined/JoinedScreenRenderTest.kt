@@ -28,6 +28,7 @@ import io.github.saltboard.feature.joined.JoinedTestSessions.first
 import io.github.saltboard.feature.joined.JoinedTestSessions.listed
 import io.github.saltboard.feature.joined.JoinedTestSessions.second
 import io.github.saltboard.testing.FakeAppLanguage
+import io.github.saltboard.testing.LocaleRule
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -50,24 +51,17 @@ import org.robolectric.annotation.GraphicsMode
 )
 class JoinedScreenRenderTest {
     @get:Rule
+    val locales = LocaleRule(phone = "en-US")
+
+    @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val taps = mutableListOf<String>()
 
-    @Before
-    fun setUp() {
-        AppLocale.load(FakeAppLanguage(system = listOf("en-US")))
-    }
-
-    @After
-    fun tearDown() {
-        AppLocale.unload()
-    }
-
     /** The date stands on a line of its own, also in languages with lower-case days. */
     @Test
     fun theDateLineStartsWithACapital() {
-        AppLocale.load(FakeAppLanguage(system = listOf("pl-PL")))
+        locales.usePhone("pl-PL")
         show()
         val title = read("Lagoon Bay Wakesurf, ")
         assertTrue(title, "Środa, 5 marca" in title)
@@ -130,7 +124,7 @@ class JoinedScreenRenderTest {
     @Test
     @Config(qualifiers = "b+zh+Hans+CN-w411dp-h914dp-mdpi")
     fun theNumbersAreJoinedAsChineseDoesIt() {
-        AppLocale.load(FakeAppLanguage(system = listOf("zh-Hans-CN")))
+        locales.usePhone("zh-Hans-CN")
         show()
         val whole = read("全部，")
         val label = compose.activity.getString(R.string.joined_fastest_wave)

@@ -27,7 +27,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 /**
  * [DefaultGarminRepository]'s activities: the paged search with its offset, limit and filters,
@@ -35,6 +37,11 @@ import org.junit.Test
  * download leaves no file). All bodies are synthetic.
  */
 class DefaultGarminRepositoryActivitiesTest : DefaultGarminRepositoryTestBase() {
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val dir get() = folder.root
+
     // ------------------------------------------------------------------ activities
 
     @Test
@@ -93,88 +100,63 @@ class DefaultGarminRepositoryActivitiesTest : DefaultGarminRepositoryTestBase() 
 
     @Test
     fun theActivityFileIsStreamedToTheTargetOnTheIoDispatcher() = runBlocking {
-        val dir = Files.createTempDirectory("saltboard-download").toFile()
-        try {
-            val target = File(dir, "nested/1.zip")
-            val io = RecordingDispatcher(Dispatchers.IO)
-            val repo = repository(io = io) { Answer(body = "PK-synthetic") }
-            assertEquals(ActivityFileDownload.Saved, repo.downloadActivityFile(1L, target))
-            assertEquals("PK-synthetic", target.readText())
-            assertTrue(io.dispatches > 0)
-            assertEquals("/download-service/files/activity/1", requests.single().url.encodedPath)
+        val target = File(dir, "nested/1.zip")
+        val io = RecordingDispatcher(Dispatchers.IO)
+        val repo = repository(io = io) { Answer(body = "PK-synthetic") }
+        assertEquals(ActivityFileDownload.Saved, repo.downloadActivityFile(1L, target))
+        assertEquals("PK-synthetic", target.readText())
+        assertTrue(io.dispatches > 0)
+        assertEquals("/download-service/files/activity/1", requests.single().url.encodedPath)
 
-            val none = repository { Answer(body = null) }
-            assertEquals(
-                ActivityFileDownload.NoFile,
-                none.downloadActivityFile(2L, File(dir, "2.zip")),
-            )
-        } finally {
-            dir.deleteRecursively()
-        }
+        val none = repository { Answer(body = null) }
+        assertEquals(
+            ActivityFileDownload.NoFile,
+            none.downloadActivityFile(2L, File(dir, "2.zip")),
+        )
     }
 
     @Test
     fun aDownloadCutOffMidwayIsANetworkErrorAndLeavesNoFile() = runBlocking {
-        val dir = Files.createTempDirectory("saltboard-download").toFile()
+        val target = File(dir, "1.zip")
+        val repo = repository(respondBody = { cutOffBody() })
         try {
-            val target = File(dir, "1.zip")
-            val repo = repository(respondBody = { cutOffBody() })
-            try {
-                repo.downloadActivityFile(1L, target)
-                fail("Expected a network error")
-            } catch (e: GarminException.Network) {
-                assertFalse(target.exists())
-            }
-        } finally {
-            dir.deleteRecursively()
+            repo.downloadActivityFile(1L, target)
+            fail("Expected a network error")
+        } catch (e: GarminException.Network) {
+            assertFalse(target.exists())
         }
     }
 
     @Test
     fun aDownloadOverTheCapStopsThereAndLeavesNoFile() = runBlocking {
-        val dir = Files.createTempDirectory("saltboard-download").toFile()
-        try {
-            val target = File(dir, "1.zip")
-            val zeros = EndlessZeros(declaredLength = -1L)
-            val repo = repository(respondBody = { zeros })
-            assertEquals(ActivityFileDownload.TooLarge, repo.downloadActivityFile(1L, target))
-            assertFalse(target.exists())
-            // It stopped at the cap instead of reading the endless body.
-            assertTrue(zeros.served <= FitLimits.MAX_DOWNLOAD_BYTES + 2 * 64 * 1024)
-        } finally {
-            dir.deleteRecursively()
-        }
+        val target = File(dir, "1.zip")
+        val zeros = EndlessZeros(declaredLength = -1L)
+        val repo = repository(respondBody = { zeros })
+        assertEquals(ActivityFileDownload.TooLarge, repo.downloadActivityFile(1L, target))
+        assertFalse(target.exists())
+        // It stopped at the cap instead of reading the endless body.
+        assertTrue(zeros.served <= FitLimits.MAX_DOWNLOAD_BYTES + 2 * 64 * 1024)
     }
 
     @Test
     fun aDeclaredLengthOverTheCapIsRefusedBeforeReading() = runBlocking {
-        val dir = Files.createTempDirectory("saltboard-download").toFile()
-        try {
-            val target = File(dir, "1.zip")
-            val zeros = EndlessZeros(declaredLength = FitLimits.MAX_DOWNLOAD_BYTES + 1)
-            val repo = repository(respondBody = { zeros })
-            assertEquals(ActivityFileDownload.TooLarge, repo.downloadActivityFile(1L, target))
-            assertFalse(target.exists())
-            assertEquals(0L, zeros.served)
-        } finally {
-            dir.deleteRecursively()
-        }
+        val target = File(dir, "1.zip")
+        val zeros = EndlessZeros(declaredLength = FitLimits.MAX_DOWNLOAD_BYTES + 1)
+        val repo = repository(respondBody = { zeros })
+        assertEquals(ActivityFileDownload.TooLarge, repo.downloadActivityFile(1L, target))
+        assertFalse(target.exists())
+        assertEquals(0L, zeros.served)
     }
 
     @Test
     fun aLargeActivityFileUnderTheCapIsSavedWhole() = runBlocking {
-        val dir = Files.createTempDirectory("saltboard-download").toFile()
-        try {
-            val target = File(dir, "1.zip")
-            // A 24-hour activity recorded every second is well under 10 MB; twice that is kept.
-            val size = 20L * 1024 * 1024
-            val repo =
-                repository(respondBody = { EndlessZeros(declaredLength = -1L, limit = size) })
-            assertEquals(ActivityFileDownload.Saved, repo.downloadActivityFile(1L, target))
-            assertEquals(size, target.length())
-        } finally {
-            dir.deleteRecursively()
-        }
+        val target = File(dir, "1.zip")
+        // A 24-hour activity recorded every second is well under 10 MB; twice that is kept.
+        val size = 20L * 1024 * 1024
+        val repo =
+            repository(respondBody = { EndlessZeros(declaredLength = -1L, limit = size) })
+        assertEquals(ActivityFileDownload.Saved, repo.downloadActivityFile(1L, target))
+        assertEquals(size, target.length())
     }
 
     @Test

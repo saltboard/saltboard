@@ -21,7 +21,9 @@ import okhttp3.Request
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 /**
  * Me and the list of all metrics on the first opening of a day, over the real repository and cache:
@@ -29,6 +31,9 @@ import org.junit.Test
  * the cache janitor leaves it there until today's is stored (#345). All bodies are synthetic.
  */
 class MeAfterMidnightTest : DefaultGarminRepositoryTestBase() {
+    @get:Rule
+    val folder = TemporaryFolder()
+
     private val firstDay = today
     private val cache = MemoryResponseCache()
     private var online = true
@@ -83,7 +88,7 @@ class MeAfterMidnightTest : DefaultGarminRepositoryTestBase() {
     }
 
     private fun runJanitor() = runBlocking {
-        val dir = Files.createTempDirectory("saltboard-me").toFile()
+        val dir = folder.newFolder()
         CacheJanitor(
             cache = cache,
             responses = DiskResponseCache(File(dir, "garmin-cache")),
@@ -91,7 +96,6 @@ class MeAfterMidnightTest : DefaultGarminRepositoryTestBase() {
             leftovers = { CacheCuts.leftovers(today) },
             clock = FakeClock(millisAt = { clock }),
         ).run()
-        dir.deleteRecursively()
     }
 
     private fun assertShowsTheFirstDay() {

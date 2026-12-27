@@ -1,0 +1,47 @@
+# Patterns
+
+One way to do what several places need, with a short example. The rules behind them are in `android/AGENTS.md` and
+`architecture.md`. Paths are relative to `android/`.
+
+## Tests
+
+What more than one test class sets up is a JUnit rule or a builder in `app/src/test/kotlin/io/github/saltboard/testing/`:
+
+| The test needs | It takes |
+|---|---|
+| `Dispatchers.Main` (any ViewModel) | `MainDispatcherRule(dispatcher)`: a `StandardTestDispatcher` where the test moves the time, an `UnconfinedTestDispatcher` where work runs at once |
+| formats of a locale, nothing drawn | `LocaleRule(Locale.US)` |
+| drawn text in the phone's language | `LocaleRule(phone = "en-GB")`; `usePhone(tag)` changes it during the test |
+| a test that changes the locale itself, or draws the whole app (`SyntheticApp`) | `LocaleRule()`, which puts it back |
+| a shipped language with its resources and direction | `ShippedLanguageRule(language)`, for all of them with `shippedLanguages()` as parameters; `ArabicPhoneRule(region)` for the digits of a region |
+| files | JUnit's `TemporaryFolder` |
+| the real repository over a fake Garmin | `garminRepository(clock) { request -> request.answer(200, body) }` |
+| the real prefetcher in virtual time | `testPrefetcher(target, today)`, with `FakePrefetchGate` and `settle()` |
+| a repository, a session, a clock | `FakeGarminRepository`, `FakeSession`, `FakeClock` |
+
+```kotlin
+class ActivitiesPagingTest {
+    private val dispatcher = UnconfinedTestDispatcher()
+
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
+
+    @get:Rule
+    val folder = TemporaryFolder()
+```
+
+A language that must be set before the activity starts goes around the compose rule:
+
+```kotlin
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
+    @get:Rule
+    val rules: RuleChain = RuleChain.outerRule(ShippedLanguageRule(language)).around(compose)
+```
+
+- **End work in `@After`**: it runs before the rules put things back, so scopes and ViewModels (`finish()`) end there
+  while the main dispatcher and the folder still exist.
+- **`folder.root` exists only once the test runs**: a property that needs it is a getter or `by lazy`.
+- **Not**: `Dispatchers.setMain`, `AppLocale.unload` or a temporary folder by hand, a `try`/`finally` that restores the
+  locale, a base class for setup. `TestSetupRulesTest` checks this and lists the few exceptions.
+- A setup that only one class needs stays in that class.

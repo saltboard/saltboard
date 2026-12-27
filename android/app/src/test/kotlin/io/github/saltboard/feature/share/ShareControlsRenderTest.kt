@@ -22,6 +22,7 @@ import io.github.saltboard.testing.WindowSize
 import io.github.saltboard.testing.assertNoProblems
 import io.github.saltboard.testing.holds
 import io.github.saltboard.testing.isInside
+import io.github.saltboard.testing.shippedLanguages
 import io.github.saltboard.testing.showInWindows
 import io.github.saltboard.testing.textProblems
 import org.junit.Assert.assertEquals
@@ -105,6 +106,6 @@ class ShareControlsRenderTest(private val language: String) {
     companion object {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-        fun languages(): List<Array<Any>> = AppLocale.SHIPPED.map { arrayOf<Any>(it) }
+        fun languages(): List<Array<Any>> = shippedLanguages()
     }
 }

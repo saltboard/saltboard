@@ -20,6 +20,7 @@ import io.github.saltboard.data.repository.PrefetchItem
 import io.github.saltboard.data.repository.ScreenRequests
 import io.github.saltboard.data.repository.SummaryPages
 import io.github.saltboard.testing.FakeClock
+import io.github.saltboard.testing.MainDispatcherRule
 import java.time.LocalDate
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -38,6 +39,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 /**
@@ -48,15 +50,13 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class MeViewModelTest {
     private val dispatcher = StandardTestDispatcher()
+
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
+
     private val today = LocalDate.parse("2026-12-21")
     private val context = DateRange(today.minusDays(28), today)
     private val rateLimited = GarminException.RateLimited(60)
-
-    @Before
-    fun setUp() = Dispatchers.setMain(dispatcher)
-
-    @After
-    fun tearDown() = Dispatchers.resetMain()
 
     /** Prefetch as Me sees it: what it reported, and items that finish on request. */
     private class Prefetch : PrefetchFocusSink {

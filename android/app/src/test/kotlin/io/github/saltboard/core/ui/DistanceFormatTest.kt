@@ -5,26 +5,18 @@ package io.github.saltboard.core.ui
 
 import io.github.saltboard.core.units.MeasureUnit
 import io.github.saltboard.core.units.UnitSystem
+import io.github.saltboard.testing.LocaleRule
 import java.util.Locale
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 /** [Format.distance] and its parts for screen readers, and the two rules for hours and minutes. */
 class DistanceFormatTest {
-    private lateinit var saved: Locale
-
-    @Before
-    fun setUp() {
-        saved = Locale.getDefault()
-        Locale.setDefault(Locale.US)
-    }
-
-    @After
-    fun tearDown() {
-        Locale.setDefault(saved)
-    }
+    @get:Rule
+    val locales = LocaleRule(Locale.US)
 
     @Test
     fun distancePicksTheSameUnitForTextAndSpeech() {

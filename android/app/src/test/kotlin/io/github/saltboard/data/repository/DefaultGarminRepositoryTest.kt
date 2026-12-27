@@ -5,6 +5,7 @@ package io.github.saltboard.data.repository
 
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.error.GarminException
+import io.github.saltboard.testing.USER_AGENT
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId

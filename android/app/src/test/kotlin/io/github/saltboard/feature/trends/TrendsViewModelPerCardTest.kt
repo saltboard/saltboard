@@ -19,6 +19,7 @@ import io.github.saltboard.data.repository.PrefetchItem
 import io.github.saltboard.data.repository.ScreenRequests
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
+import io.github.saltboard.testing.MainDispatcherRule
 import java.time.LocalDate
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -40,6 +41,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 /**
@@ -50,16 +52,14 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class TrendsViewModelPerCardTest {
     private val dispatcher = StandardTestDispatcher()
+
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
+
     private val today = LocalDate.parse("2026-12-03") // Thursday
     private val thisWeek = DateRange.isoWeek(today)
     private val lastWeek = PrefetchPlanner.shift(thisWeek, PeriodKind.Week, -1)
     private val weekBefore = PrefetchPlanner.shift(lastWeek, PeriodKind.Week, -1)
-
-    @Before
-    fun setUp() = Dispatchers.setMain(dispatcher)
-
-    @After
-    fun tearDown() = Dispatchers.resetMain()
 
     /**
      * The fake repository with scriptable steps and HRV, and requests that can be held until

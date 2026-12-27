@@ -17,6 +17,7 @@ import io.github.saltboard.data.model.ActivityRuns
 import io.github.saltboard.data.model.ActivitySummary
 import io.github.saltboard.data.model.ActivityType
 import io.github.saltboard.data.model.SwimLength
+import io.github.saltboard.testing.LocaleRule
 import java.time.LocalDate
 import java.util.Locale
 import org.junit.After
@@ -24,20 +25,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 /** Hero and secondary metrics per sport and the attribution of the share image (docs/ux-activity-extras.md 3.2). */
 class ShareContentTest {
-    private lateinit var savedLocale: Locale
-
-    @Before
-    fun setUp() {
-        savedLocale = Locale.getDefault()
-        Locale.setDefault(Locale.US)
-    }
-
-    @After
-    fun tearDown() = Locale.setDefault(savedLocale)
+    @get:Rule
+    val locales = LocaleRule(Locale.US)
 
     private fun activity(type: String, summary: ActivitySummary, maker: String? = "GARMIN") =
         Activity(

@@ -13,6 +13,7 @@ import io.github.saltboard.data.repository.Part
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
 import io.github.saltboard.testing.FakeOutings
+import io.github.saltboard.testing.MainDispatcherRule
 import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
@@ -26,20 +27,19 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 /** Joined sessions on Today: one row, and the same totals and counts as before. Made up. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class TodayJoinedTest {
     private val dispatcher = UnconfinedTestDispatcher()
+
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
+
     private val today = LocalDate.of(2031, 3, 5)
     private val sessions = listOf(session(1, "08:00"), session(2, "09:15"), session(3, "16:00"))
-
-    @Before
-    fun setUp() = Dispatchers.setMain(dispatcher)
-
-    @After
-    fun tearDown() = Dispatchers.resetMain()
 
     private fun session(id: Long, start: String) = ActivityListItem(
         activityId = id,

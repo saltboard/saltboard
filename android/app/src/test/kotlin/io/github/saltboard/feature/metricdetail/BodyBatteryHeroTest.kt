@@ -20,6 +20,7 @@ import io.github.saltboard.core.ui.LocalSystemIs24Hour
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.testing.FakeAppLanguage
 import io.github.saltboard.testing.FakeClock
+import io.github.saltboard.testing.LocaleRule
 import io.github.saltboard.testing.assertReadsOnly
 import io.github.saltboard.testing.shows
 import io.github.saltboard.testing.talkBackText
@@ -47,6 +48,9 @@ import org.robolectric.annotation.Config
     application = android.app.Application::class,
 )
 class BodyBatteryHeroTest {
+    @get:Rule
+    val locales = LocaleRule(phone = "en-GB")
+
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
@@ -76,16 +80,6 @@ class BodyBatteryHeroTest {
 
     private fun now(atHours: Double?, date: LocalDate = today) =
         BatteryNow(date, BodyBatteryLevel(55, atHours), high = 90, low = 30)
-
-    @Before
-    fun setUp() {
-        AppLocale.load(FakeAppLanguage(system = listOf("en-GB")))
-    }
-
-    @After
-    fun tearDown() {
-        AppLocale.unload()
-    }
 
     @Test
     fun aRunningDayHasTheLevelOfTodayAndNotItsHighest() {

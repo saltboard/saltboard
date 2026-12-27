@@ -23,6 +23,7 @@ import io.github.saltboard.qa.QaRequest
 import io.github.saltboard.testing.InWindow
 import io.github.saltboard.testing.ShippedLanguageRule
 import io.github.saltboard.testing.WindowSize
+import io.github.saltboard.testing.shippedLanguages
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
@@ -119,6 +120,6 @@ class ShortNavBarLabelsRenderTest(private val language: String) {
 
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-        fun languages(): List<Array<Any>> = AppLocale.SHIPPED.map { arrayOf<Any>(it) }
+        fun languages(): List<Array<Any>> = shippedLanguages()
     }
 }

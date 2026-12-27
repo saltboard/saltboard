@@ -14,6 +14,7 @@ import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
 import io.github.saltboard.testing.FakeOutings
+import io.github.saltboard.testing.MainDispatcherRule
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
@@ -32,7 +33,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 /**
  * The Activities filter actions (docs/product.md, docs/ux-period-navigation.md §6): chips toggle
@@ -43,23 +46,26 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class ActivitiesFilterActionsTest {
     private val dispatcher = UnconfinedTestDispatcher()
+
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
+
+    @get:Rule
+    val folder = TemporaryFolder()
+
     private val today = LocalDate.parse("2026-12-05")
-    private lateinit var dir: File
+    private val dir get() = folder.root
     private lateinit var savedMemory: ActivityFilter
 
     @Before
     fun setUp() {
-        Dispatchers.setMain(dispatcher)
-        dir = Files.createTempDirectory("saltboard-activities-filter").toFile()
         savedMemory = ActivityFilterMemory.last
         ActivityFilterMemory.last = ActivityFilter()
     }
 
     @After
     fun tearDown() {
-        Dispatchers.resetMain()
         ActivityFilterMemory.last = savedMemory
-        dir.deleteRecursively()
     }
 
     /** Lists a run and a ride; [failure] makes every list call fail. */

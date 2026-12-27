@@ -22,6 +22,7 @@ import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.feature.trends.TrendsPeriod
 import io.github.saltboard.qa.QaStart
 import io.github.saltboard.qa.SyntheticApp
+import io.github.saltboard.testing.LocaleRule
 import io.github.saltboard.testing.RecordingHaptics
 import io.github.saltboard.testing.settle
 import io.github.saltboard.testing.settleUntil
@@ -50,6 +51,9 @@ import org.robolectric.annotation.GraphicsMode
     qualifiers = "en-rUS-ldltr-w411dp-h914dp-mdpi",
 )
 class ArrowAfterSwipeTest {
+    @get:Rule
+    val locales = LocaleRule()
+
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 

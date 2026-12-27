@@ -23,6 +23,7 @@ import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.HISTORY_YEARS
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.qa.SyntheticApp
+import io.github.saltboard.testing.LocaleRule
 import io.github.saltboard.testing.settle
 import io.github.saltboard.testing.settleUntil
 import org.junit.Assert.assertTrue
@@ -47,6 +48,9 @@ import org.robolectric.annotation.GraphicsMode
     qualifiers = "en-rUS-ldltr-w411dp-h1800dp-notnight-xxhdpi",
 )
 class MetricDetailSwipeTest(private val metric: DetailMetric) {
+    @get:Rule
+    val locales = LocaleRule()
+
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 

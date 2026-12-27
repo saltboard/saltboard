@@ -15,6 +15,7 @@ import io.github.saltboard.testing.ShippedLanguageRule
 import io.github.saltboard.testing.WindowSize
 import io.github.saltboard.testing.holds
 import io.github.saltboard.testing.isInside
+import io.github.saltboard.testing.shippedLanguages
 import io.github.saltboard.testing.showInWindows
 import io.github.saltboard.testing.textProblems
 import org.junit.Assert.assertEquals
@@ -76,6 +77,6 @@ class TrendsLengthChoiceRenderTest(private val language: String) {
 
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-        fun languages(): List<Array<Any>> = AppLocale.SHIPPED.map { arrayOf<Any>(it) }
+        fun languages(): List<Array<Any>> = shippedLanguages()
     }
 }

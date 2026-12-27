@@ -23,24 +23,19 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 /** The file the user's joined sessions are kept in, and the flow every screen follows. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class OutingStoreTest {
-    private lateinit var dir: File
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val dir get() = folder.root
     private val file get() = File(dir, "outings.json")
     private val fence = SessionFence()
-
-    @Before
-    fun setUp() {
-        dir = Files.createTempDirectory("saltboard-outings").toFile()
-    }
-
-    @After
-    fun tearDown() {
-        dir.deleteRecursively()
-    }
 
     private suspend fun OutingStore.now() = outings.first()
 

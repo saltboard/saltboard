@@ -8,26 +8,20 @@ import io.github.saltboard.core.ui.signedDecimal
 import io.github.saltboard.core.ui.signedDuration
 import io.github.saltboard.core.ui.signedInt
 import io.github.saltboard.core.ui.signedPercent
+import io.github.saltboard.testing.LocaleRule
 import java.time.LocalDate
 import java.util.Locale
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 /** Trends labels: signed deltas, the period header, day labels and compact axis ticks. */
 class TrendsLabelsTest {
-    private lateinit var savedLocale: Locale
-
-    @Before
-    fun setUp() {
-        savedLocale = Locale.getDefault()
-        Locale.setDefault(Locale.UK)
-    }
-
-    @After
-    fun tearDown() = Locale.setDefault(savedLocale)
+    @get:Rule
+    val locales = LocaleRule(Locale.UK)
 
     @Test
     fun deltasUseARealMinusSign() {

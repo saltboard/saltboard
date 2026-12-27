@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.data.model.TodayCard
 import io.github.saltboard.testing.WindowSize
+import io.github.saltboard.testing.shippedLanguages
 import java.time.LocalDateTime
 import java.time.LocalTime
 import org.junit.Test

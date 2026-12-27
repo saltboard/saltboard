@@ -29,6 +29,7 @@ import io.github.saltboard.testing.WindowSize
 import io.github.saltboard.testing.assertNoProblems
 import io.github.saltboard.testing.holds
 import io.github.saltboard.testing.isInside
+import io.github.saltboard.testing.shippedLanguages
 import io.github.saltboard.testing.showInWindows
 import io.github.saltboard.testing.textLayout
 import io.github.saltboard.testing.textProblems
@@ -150,9 +151,4 @@ abstract class TodayFitTest(private val language: String) {
     private fun node(size: WindowSize, tag: String) =
         compose.onAllNodes(size.holds() and hasTestTag(tag), useUnmergedTree = true)
             .fetchSemanticsNodes().single()
-
-    companion object {
-        internal fun shippedLanguages(): List<Array<Any>> =
-            AppLocale.SHIPPED.map { arrayOf<Any>(it) }
-    }
 }

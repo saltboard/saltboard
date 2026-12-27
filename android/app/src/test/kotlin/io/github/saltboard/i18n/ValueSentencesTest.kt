@@ -11,6 +11,7 @@ import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.PeriodTitles
 import io.github.saltboard.qa.QaRequest
 import io.github.saltboard.testing.FakeAppLanguage
+import io.github.saltboard.testing.LocaleRule
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
@@ -18,6 +19,7 @@ import java.util.Locale
 import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -33,6 +35,9 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = android.app.Application::class)
 class ValueSentencesTest {
+    @get:Rule
+    val locales = LocaleRule()
+
     /** The locale of a phone by the language tag its texts are found under. */
     private val phones: Map<String, Locale> =
         AppLocale.SHIPPED.associateWith(QaRequest::systemLocale) +
@@ -44,9 +49,6 @@ class ValueSentencesTest {
         R.string.sleep_coach_info_window,
         R.string.sleep_coach_info_midpoints,
     )
-
-    @After
-    fun tearDown() = AppLocale.unload()
 
     @Test
     fun noTimeIsFollowedByTwoFullStops() {
@@ -87,7 +89,7 @@ class ValueSentencesTest {
 
     private fun speak(tag: String, locale: Locale) {
         RuntimeEnvironment.setQualifiers(TranslationFolders.deviceQualifier(tag))
-        AppLocale.load(FakeAppLanguage(system = listOf(locale.toLanguageTag())))
+        locales.usePhone(locale.toLanguageTag())
     }
 
     private fun assertOneFullStop(tag: String, @StringRes id: Int, value: String) {

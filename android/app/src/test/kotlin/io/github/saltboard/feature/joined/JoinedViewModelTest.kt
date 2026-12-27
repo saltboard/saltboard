@@ -17,6 +17,7 @@ import io.github.saltboard.data.repository.PartState
 import io.github.saltboard.testing.FakeActivityExtras
 import io.github.saltboard.testing.FakeGarminRepository
 import io.github.saltboard.testing.FakeOutings
+import io.github.saltboard.testing.MainDispatcherRule
 import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -32,19 +33,18 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 /** The joined view follows the joins and loads every part on its own. Made-up data. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class JoinedViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()
+
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
+
     private val offline = GarminException.Network(IOException("offline"))
-
-    @Before
-    fun setUp() = Dispatchers.setMain(dispatcher)
-
-    @After
-    fun tearDown() = Dispatchers.resetMain()
 
     /** Sessions of 45 min at 08:00, 09:15 and 16:00. */
     private class Repo : GarminRepository by FakeGarminRepository() {

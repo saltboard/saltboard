@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onRoot
 import io.github.saltboard.R
 import io.github.saltboard.core.legal.OssLicense
 import io.github.saltboard.navigation.SaltboardRoot
+import io.github.saltboard.testing.LocaleRule
 import io.github.saltboard.testing.settle
 import io.github.saltboard.testing.settleUntil
 import io.github.saltboard.testing.shows
@@ -40,6 +41,9 @@ import org.robolectric.annotation.GraphicsMode
     qualifiers = "en-rUS-w411dp-h914dp-xxhdpi",
 )
 class QaScrollRenderTest {
+    @get:Rule
+    val locales = LocaleRule()
+
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 

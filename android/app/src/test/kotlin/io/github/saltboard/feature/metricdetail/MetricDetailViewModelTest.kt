@@ -13,6 +13,7 @@ import io.github.saltboard.data.model.DailySummary
 import io.github.saltboard.data.model.HeartRateDay
 import io.github.saltboard.data.model.HrvDay
 import io.github.saltboard.testing.FakeClock
+import io.github.saltboard.testing.MainDispatcherRule
 import java.io.IOException
 import java.time.LocalDate
 import java.time.LocalTime
@@ -35,6 +36,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 /**
@@ -46,13 +48,11 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class MetricDetailViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()
+
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
+
     private val today = LocalDate.parse("2026-12-05")
-
-    @Before
-    fun setUp() = Dispatchers.setMain(dispatcher)
-
-    @After
-    fun tearDown() = Dispatchers.resetMain()
 
     /** Every state from now on. */
     private fun TestScope.record(vm: MetricDetailViewModel): List<MetricDetailUiState> {

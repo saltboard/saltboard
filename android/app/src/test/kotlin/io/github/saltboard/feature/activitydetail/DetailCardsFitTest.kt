@@ -18,6 +18,7 @@ import io.github.saltboard.feature.joined.JoinedTable
 import io.github.saltboard.feature.joined.JoinedTestSessions
 import io.github.saltboard.feature.joined.joinedUi
 import io.github.saltboard.feature.today.TodayFitTest
+import io.github.saltboard.testing.shippedLanguages
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner

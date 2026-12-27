@@ -16,12 +16,14 @@ import io.github.saltboard.data.model.IntensityMinutesV2
 import io.github.saltboard.data.model.MovementV2
 import io.github.saltboard.data.model.StressV2
 import io.github.saltboard.data.model.ValueStatsV2
+import io.github.saltboard.testing.LocaleRule
 import java.time.LocalDate
 import java.util.Locale
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 /**
@@ -29,18 +31,11 @@ import org.junit.Test
  * the day axis of the short ranges and the per-metric mapping of the v2 daily summaries.
  */
 class MetricDetailFormatTest {
-    private lateinit var savedLocale: Locale
+    @get:Rule
+    val locales = LocaleRule(Locale.UK)
+
     private val today = LocalDate.of(2026, 12, 3)
     private val eps = 1e-9
-
-    @Before
-    fun setUp() {
-        savedLocale = Locale.getDefault()
-        Locale.setDefault(Locale.UK)
-    }
-
-    @After
-    fun tearDown() = Locale.setDefault(savedLocale)
 
     @Test
     fun valuesAreFormattedPerMetric() {

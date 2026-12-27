@@ -19,6 +19,7 @@ import io.github.saltboard.R
 import io.github.saltboard.qa.QaStart
 import io.github.saltboard.qa.SyntheticApp
 import io.github.saltboard.qa.SyntheticPicture
+import io.github.saltboard.testing.LocaleRule
 import io.github.saltboard.testing.settleUntil
 import io.github.saltboard.testing.shows
 import io.github.saltboard.testing.showsLoading
@@ -45,6 +46,9 @@ import org.robolectric.annotation.GraphicsMode
     qualifiers = "en-rUS-w411dp-h914dp-mdpi",
 )
 class ProfilePictureAppTest {
+    @get:Rule
+    val locales = LocaleRule()
+
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 

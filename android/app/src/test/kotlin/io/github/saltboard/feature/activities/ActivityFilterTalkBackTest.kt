@@ -25,6 +25,7 @@ import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.testing.FakeAppLanguage
+import io.github.saltboard.testing.LocaleRule
 import io.github.saltboard.testing.assertReadsOnly
 import io.github.saltboard.testing.talkBackText
 import org.junit.After
@@ -48,6 +49,9 @@ import org.robolectric.annotation.Config
 )
 class ActivityFilterTalkBackTest {
     @get:Rule
+    val locales = LocaleRule(phone = "en-GB")
+
+    @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val facets = ActivityFacets(
@@ -65,16 +69,6 @@ class ActivityFilterTalkBackTest {
         summary = null,
         complete = true,
     )
-
-    @Before
-    fun setUp() {
-        AppLocale.load(FakeAppLanguage(system = listOf("en-GB")))
-    }
-
-    @After
-    fun tearDown() {
-        AppLocale.unload()
-    }
 
     private val taps = mutableListOf<String>()
 

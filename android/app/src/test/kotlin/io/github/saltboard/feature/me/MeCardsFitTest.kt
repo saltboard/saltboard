@@ -20,6 +20,7 @@ import io.github.saltboard.core.ui.components.WeightRow
 import io.github.saltboard.core.ui.topic
 import io.github.saltboard.feature.today.TodayFitTest
 import io.github.saltboard.testing.FakeClock
+import io.github.saltboard.testing.shippedLanguages
 import java.time.LocalDate
 import org.junit.Test
 import org.junit.runner.RunWith

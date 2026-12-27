@@ -11,6 +11,7 @@ import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.ActivityType
 import io.github.saltboard.feature.today.TodayFitTest
 import io.github.saltboard.testing.WindowSize
+import io.github.saltboard.testing.shippedLanguages
 import java.time.YearMonth
 import org.junit.Test
 import org.junit.runner.RunWith

@@ -9,6 +9,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import io.github.saltboard.navigation.SaltboardRoot
+import io.github.saltboard.testing.LocaleRule
 import io.github.saltboard.testing.settleUntil
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -30,6 +31,9 @@ import org.robolectric.annotation.Config
     qualifiers = "en-rUS-w411dp-h2400dp-mdpi",
 )
 class SameSleepEverywhereTest {
+    @get:Rule
+    val locales = LocaleRule()
+
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 

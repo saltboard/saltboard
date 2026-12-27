@@ -12,6 +12,7 @@ import io.github.saltboard.data.auth.SessionManager
 import io.github.saltboard.data.auth.TokenExchanger
 import io.github.saltboard.data.auth.TokenManager
 import io.github.saltboard.data.error.GarminException
+import io.github.saltboard.testing.MainDispatcherRule
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -26,6 +27,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 /** Sign-in and the clipboard: the pasted key is cleared only after a successful sign-in. */
@@ -59,11 +61,8 @@ class LoginViewModelTest {
 
     private val dispatcher = UnconfinedTestDispatcher()
 
-    @Before
-    fun setUp() = Dispatchers.setMain(dispatcher)
-
-    @After
-    fun tearDown() = Dispatchers.resetMain()
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
 
     private fun viewModel(
         clipboard: KeyClipboard,

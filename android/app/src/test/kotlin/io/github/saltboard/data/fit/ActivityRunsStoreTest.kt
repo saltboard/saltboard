@@ -28,7 +28,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 /**
  * The single [ActivityRunsStore] serialises loads of the same activity: Activity detail and Share
@@ -37,17 +39,10 @@ import org.junit.Test
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ActivityRunsStoreTest {
-    private lateinit var dir: File
+    @get:Rule
+    val folder = TemporaryFolder()
 
-    @Before
-    fun setUp() {
-        dir = Files.createTempDirectory("saltboard-fit-runs").toFile()
-    }
-
-    @After
-    fun tearDown() {
-        dir.deleteRecursively()
-    }
+    private val dir get() = folder.root
 
     @Test
     fun twoConcurrentLoadsDownloadOnceAndBothGetTheRuns() = runTest {

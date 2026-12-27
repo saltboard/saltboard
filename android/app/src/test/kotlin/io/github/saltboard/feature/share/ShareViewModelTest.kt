@@ -20,6 +20,7 @@ import io.github.saltboard.testing.FakeActivityExtras
 import io.github.saltboard.testing.FakeGarminRepository
 import io.github.saltboard.testing.FakeOutings
 import io.github.saltboard.testing.FakeShareExporter
+import io.github.saltboard.testing.MainDispatcherRule
 import io.github.saltboard.testing.TestContext
 import io.github.saltboard.testing.finish
 import kotlinx.coroutines.CompletableDeferred
@@ -42,6 +43,7 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 /**
@@ -53,15 +55,8 @@ import org.junit.Test
 class ShareViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()
 
-    @Before
-    fun setUp() {
-        Dispatchers.setMain(dispatcher)
-    }
-
-    @After
-    fun tearDown() {
-        Dispatchers.resetMain()
-    }
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
 
     private fun fixture(name: String): String =
         requireNotNull(javaClass.classLoader?.getResource("fixtures/$name")) {

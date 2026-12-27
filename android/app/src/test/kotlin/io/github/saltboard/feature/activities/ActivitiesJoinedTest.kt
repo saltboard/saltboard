@@ -17,6 +17,7 @@ import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
 import io.github.saltboard.testing.FakeOutings
+import io.github.saltboard.testing.MainDispatcherRule
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
@@ -32,26 +33,23 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 /** Joined sessions in the list: one row, an offer, and the same counts as before. Made up. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ActivitiesJoinedTest {
     private val dispatcher = UnconfinedTestDispatcher()
+
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
+
+    @get:Rule
+    val folder = TemporaryFolder()
+
     private val today = LocalDate.of(2031, 3, 11)
-    private lateinit var dir: File
-
-    @Before
-    fun setUp() {
-        Dispatchers.setMain(dispatcher)
-        dir = Files.createTempDirectory("saltboard-joined").toFile()
-    }
-
-    @After
-    fun tearDown() {
-        Dispatchers.resetMain()
-        dir.deleteRecursively()
-    }
+    private val dir get() = folder.root
 
     private class Repo : GarminRepository by FakeGarminRepository() {
         var all: List<ActivityListItem> = emptyList()

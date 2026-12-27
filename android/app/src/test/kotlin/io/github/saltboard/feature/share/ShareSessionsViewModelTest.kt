@@ -24,6 +24,7 @@ import io.github.saltboard.testing.FakeActivityExtras
 import io.github.saltboard.testing.FakeGarminRepository
 import io.github.saltboard.testing.FakeOutings
 import io.github.saltboard.testing.FakeShareExporter
+import io.github.saltboard.testing.MainDispatcherRule
 import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -40,6 +41,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -55,17 +57,11 @@ import org.robolectric.annotation.Config
 @Config(sdk = [31], application = android.app.Application::class)
 class ShareSessionsViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()
+
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
+
     private val offline = GarminException.Network(IOException("offline"))
-
-    @Before
-    fun setUp() {
-        Dispatchers.setMain(dispatcher)
-    }
-
-    @After
-    fun tearDown() {
-        Dispatchers.resetMain()
-    }
 
     /** Wakesurf sessions of 45 min at 08:00, 09:00 and 10:00, and one at 16:00. */
     private class Repo : GarminRepository by FakeGarminRepository() {

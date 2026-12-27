@@ -13,13 +13,18 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 /**
  * Staleness policy of the smart auto-refresh: today 5 min, yesterday 30 min until noon, older days
  * final.
  */
 class CachePolicyTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
     private val zone: ZoneId = ZoneOffset.ofHours(4) // Dubai, no DST
     private val today = LocalDate.parse("2026-12-03")
     private val yesterday = today.minusDays(1)
@@ -102,8 +107,7 @@ class CachePolicyTest {
 
     @Test
     fun diskCacheRoundTripIncludingNoData() = runTest {
-        val dir = Files.createTempDirectory("saltboard-cache").toFile()
-        val cache = DiskResponseCache(dir)
+        val cache = DiskResponseCache(folder.root)
         cache.put("a", """{"x":1}""", 1_000)
         cache.put("b", null, 1_000)
         assertEquals("""{"x":1}""", cache.get("a")?.body)

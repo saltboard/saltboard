@@ -8,6 +8,7 @@ import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.model.ActivityRun
 import io.github.saltboard.data.model.ActivityRuns
 import io.github.saltboard.data.model.ActivitySummary
+import io.github.saltboard.testing.LocaleRule
 import java.util.Locale
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -15,6 +16,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 /**
@@ -22,16 +24,8 @@ import org.junit.Test
  * the imperial units of its stats.
  */
 class ActivityRunScopeTest {
-    private lateinit var savedLocale: Locale
-
-    @Before
-    fun setUp() {
-        savedLocale = Locale.getDefault()
-        Locale.setDefault(Locale.US)
-    }
-
-    @After
-    fun tearDown() = Locale.setDefault(savedLocale)
+    @get:Rule
+    val locales = LocaleRule(Locale.US)
 
     @Test
     fun runScopeHasRunStatsChartsAndLocalTimes() {

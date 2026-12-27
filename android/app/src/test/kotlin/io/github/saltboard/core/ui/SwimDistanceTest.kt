@@ -10,24 +10,18 @@ import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivityRuns
 import io.github.saltboard.data.model.ActivitySummary
 import io.github.saltboard.data.model.ActivityType
+import io.github.saltboard.testing.LocaleRule
 import java.util.Locale
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 /** How far a swim was, the same way everywhere (docs/ux-units.md 1). */
 class SwimDistanceTest {
-    private lateinit var savedLocale: Locale
-
-    @Before
-    fun setUp() {
-        savedLocale = Locale.getDefault()
-        Locale.setDefault(Locale.US)
-    }
-
-    @After
-    fun tearDown() = Locale.setDefault(savedLocale)
+    @get:Rule
+    val locales = LocaleRule(Locale.US)
 
     private fun row(type: String, meters: Double, units: UnitSystem) =
         Bidi.strip(checkNotNull(rowDistance(type, meters, units)).text)

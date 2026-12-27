@@ -19,6 +19,7 @@ import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.testing.FakeAppLanguage
+import io.github.saltboard.testing.LocaleRule
 import io.github.saltboard.testing.assertReadsOnly
 import io.github.saltboard.testing.exposedTexts
 import io.github.saltboard.testing.talkBackText
@@ -48,17 +49,10 @@ import org.robolectric.annotation.Config
 )
 class StatTileTalkBackTest {
     @get:Rule
+    val locales = LocaleRule(phone = "en-US")
+
+    @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
-
-    @Before
-    fun setUp() {
-        AppLocale.load(FakeAppLanguage(system = listOf("en-US")))
-    }
-
-    @After
-    fun tearDown() {
-        AppLocale.unload()
-    }
 
     @Test
     fun aSwimPaceTileReadsThePacePer100Meters() {
@@ -82,7 +76,7 @@ class StatTileTalkBackTest {
     @Test
     @Config(qualifiers = "pl-rPL-w411dp-h914dp-mdpi")
     fun polishYardsAgreeWithTheirNumber() {
-        AppLocale.load(FakeAppLanguage(system = listOf("pl-PL")))
+        locales.usePhone("pl-PL")
         val distances = listOf(1.0, 22.0, 25.0).map {
             ActivityFormat.length(it * 0.9144, LengthUnit.Yards)!!
         }
@@ -141,14 +135,14 @@ class StatTileTalkBackTest {
     @Test
     @Config(qualifiers = "pl-rPL-w411dp-h914dp-mdpi")
     fun polishRatesAgreeWithTheirNumber() {
-        AppLocale.load(FakeAppLanguage(system = listOf("pl-PL")))
+        locales.usePhone("pl-PL")
         assertRatesRead("22 ruchy na minutę", "22 kroki na minutę")
     }
 
     @Test
     @Config(qualifiers = "ru-rRU-w411dp-h914dp-mdpi")
     fun russianRatesAgreeWithTheirNumber() {
-        AppLocale.load(FakeAppLanguage(system = listOf("ru-RU")))
+        locales.usePhone("ru-RU")
         assertRatesRead("22 гребка в минуту", "22 шага в минуту")
     }
 

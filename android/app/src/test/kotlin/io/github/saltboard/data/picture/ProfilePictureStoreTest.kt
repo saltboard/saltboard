@@ -37,7 +37,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -51,8 +53,11 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], application = android.app.Application::class)
 class ProfilePictureStoreTest {
-    private val root: File = Files.createTempDirectory("saltboard-picture").toFile()
-    private val dir = File(root, "profile-picture")
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val root get() = folder.root
+    private val dir get() = File(root, "profile-picture")
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val preferences = AppPreferences(
         PreferenceDataStoreFactory.create(scope = scope) { File(root, "p.preferences_pb") },
@@ -96,7 +101,6 @@ class ProfilePictureStoreTest {
     @After
     fun tearDown() {
         runBlocking { scope.coroutineContext.job.cancelAndJoin() }
-        root.deleteRecursively()
     }
 
     /** What an activity list fetched [ago] says; waits until all it leads to is done. */

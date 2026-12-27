@@ -15,7 +15,10 @@ import io.github.saltboard.data.repository.PeriodKind
 import io.github.saltboard.data.repository.PrefetchFocus
 import io.github.saltboard.data.repository.PrefetchItem
 import io.github.saltboard.testing.FakeClock
+import io.github.saltboard.testing.FakePrefetchGate
 import io.github.saltboard.testing.fakeTokens
+import io.github.saltboard.testing.settle
+import io.github.saltboard.testing.testPrefetcher
 import java.io.IOException
 import java.time.LocalDate
 import kotlinx.coroutines.CompletableDeferred
@@ -75,22 +78,6 @@ class PrefetcherTest {
         }
     }
 
-    private class FakeGate : PrefetchGate {
-        override val foregroundInFlight = MutableStateFlow(0)
-        var coolingDown = false
-
-        override fun isCoolingDown() = coolingDown
-    }
-
-    /**
-     * Lets the worker run for a while of virtual time. advanceUntilIdle() would not: the worker lives in
-     * backgroundScope, whose work never counts as pending.
-     */
-    private fun TestScope.settle() {
-        testScheduler.advanceTimeBy(10 * 60_000L)
-        testScheduler.runCurrent()
-    }
-
     /**
      * The app's timing and neighbours, no warm-up (the queue tests count day parts) and the optional budgets
      * switched on (the app has none; the budget tests keep the knobs working).
@@ -107,18 +94,10 @@ class PrefetcherTest {
 
     private fun TestScope.prefetcher(
         target: PrefetchTarget,
-        gate: PrefetchGate = FakeGate(),
+        gate: PrefetchGate = FakePrefetchGate(),
         state: () -> PrefetchState = { PrefetchState(allowed = true, metered = false) },
         rules: PrefetchRules = this@PrefetcherTest.rules,
-    ) = Prefetcher(
-        target = target,
-        gate = gate,
-        conditions = PrefetchConditions { state() },
-        scope = backgroundScope,
-        dispatcher = StandardTestDispatcher(testScheduler),
-        clock = FakeClock({ today }, { testScheduler.currentTime }),
-        rules = rules,
-    )
+    ) = testPrefetcher(target, today, gate, rules, state)
 
     @Test
     fun fetchesNeighboursInOrderOneAtATime() = runTest {
@@ -162,7 +141,7 @@ class PrefetcherTest {
     @Test
     fun waitsForForegroundRequests() = runTest {
         val target = FakeTarget()
-        val gate = FakeGate()
+        val gate = FakePrefetchGate()
         gate.foregroundInFlight.value = 1
         prefetcher(target, gate).focus(PrefetchFocus.Day(focusDay))
         testScheduler.advanceTimeBy(10_000)
@@ -225,7 +204,7 @@ class PrefetcherTest {
     @Test
     fun activeCooldownOrBadConditionsFetchNothing() = runTest {
         val target = FakeTarget()
-        val gate = FakeGate().apply { coolingDown = true }
+        val gate = FakePrefetchGate().apply { coolingDown = true }
         prefetcher(target, gate).focus(PrefetchFocus.Day(focusDay))
         settle()
         assertTrue(target.fetched.isEmpty())
@@ -436,7 +415,7 @@ class PrefetcherTest {
     @Test
     fun rateLimitStopsUntilTheCooldownEndsAndTheNextFocus() = runTest {
         val target = FakeTarget()
-        val gate = FakeGate()
+        val gate = FakePrefetchGate()
         val limited = "day/${focusDay.plusDays(1)}/1"
         target.failures[limited] = GarminException.RateLimited(60)
         val p = prefetcher(target, gate, rules = PrefetchRules.App)

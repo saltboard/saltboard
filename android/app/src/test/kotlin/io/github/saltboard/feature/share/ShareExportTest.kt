@@ -14,6 +14,7 @@ import io.github.saltboard.testing.FakeActivityExtras
 import io.github.saltboard.testing.FakeGarminRepository
 import io.github.saltboard.testing.FakeOutings
 import io.github.saltboard.testing.FakeShareExporter
+import io.github.saltboard.testing.MainDispatcherRule
 import io.github.saltboard.testing.finish
 import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
@@ -30,6 +31,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -46,18 +48,12 @@ import org.robolectric.annotation.Config
 @Config(sdk = [31], application = android.app.Application::class)
 class ShareExportTest {
     private val dispatcher = UnconfinedTestDispatcher()
+
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
+
     private val bitmap: Bitmap = Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888)
     private val sheet = ShareTarget.Sheet(summary = "Morning run, 7.32 km", chooserTitle = "Share")
-
-    @Before
-    fun setUp() {
-        Dispatchers.setMain(dispatcher)
-    }
-
-    @After
-    fun tearDown() {
-        Dispatchers.resetMain()
-    }
 
     /** Answers a synthetic run (or nothing) from memory. */
     private class Repo(

@@ -12,7 +12,9 @@ import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.network.GarminApiExecutor
 import io.github.saltboard.data.network.HttpClients
 import io.github.saltboard.testing.FakeClock
+import io.github.saltboard.testing.answer
 import io.github.saltboard.testing.fakeTokens
+import io.github.saltboard.testing.garminRepository
 import java.nio.file.Files
 import java.time.Instant
 import java.time.LocalDate
@@ -26,7 +28,9 @@ import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 /**
  * Garmin answers the activity details with 404 for every activity of an account (#225): the 404
@@ -35,6 +39,10 @@ import org.junit.Test
  * the real executor and OkHttp, with a fake transport; all bodies are synthetic.
  */
 class ActivityDetailsNotFoundTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val dir get() = folder.root
     private val today = LocalDate.parse("2026-12-05")
     private var clock = Instant.parse("2026-12-05T10:00:00Z").toEpochMilli()
     private val requests: MutableList<Request> = Collections.synchronizedList(mutableListOf())
@@ -53,38 +61,12 @@ class ActivityDetailsNotFoundTest {
     private fun repository(
         cache: ResponseCache = MemoryResponseCache(),
         respond: (Request) -> Answer,
-    ): DefaultGarminRepository {
-        val tokens = fakeTokens()
-        val client = HttpClients.api(
-            HttpClients.base("Saltboard-test", debugLogging = false),
-            tokens,
-        )
-            .newBuilder()
-            .addInterceptor { chain ->
-                val request = chain.request()
-                requests += request
-                val answer = respond(request)
-                Response.Builder()
-                    .request(request)
-                    .protocol(Protocol.HTTP_1_1)
-                    .code(answer.code)
-                    .message("HTTP ${answer.code}")
-                    .body(answer.body.toResponseBody())
-                    .build()
-            }
-            .build()
-        return DefaultGarminRepository(
-            api = HttpClients.retrofit(client),
-            executor = GarminApiExecutor(
-                tokens,
-                cache,
-                SessionFence(),
-                clock = FakeClock(millisAt = { clock }, zoneAt = { ZoneOffset.UTC }),
-            ),
-            cache = cache,
-            clock = FakeClock({ today }, { clock }, { ZoneOffset.UTC }),
-        )
-    }
+    ): DefaultGarminRepository =
+        garminRepository(FakeClock({ today }, { clock }), cache) { request ->
+            requests += request
+            val answer = respond(request)
+            request.answer(answer.code, answer.body.toResponseBody())
+        }
 
     @Test
     fun aDetails404IsNoDetailsAndAskedOnceUntilTheEntryIsStale() = runBlocking {
@@ -139,20 +121,15 @@ class ActivityDetailsNotFoundTest {
 
     @Test
     fun aCachedDetails404SurvivesARestartAndSignOutClearsIt() = runBlocking {
-        val dir = Files.createTempDirectory("details-404").toFile()
-        try {
-            assertNull(repository(DiskResponseCache(dir)) { notFound }.activityDetails(7L))
-            // A new process: a new repository over the same files asks nothing.
-            val restarted = repository(DiskResponseCache(dir)) { notFound }
-            assertNull(restarted.activityDetails(7L))
-            assertEquals(1, requests.size)
-            // Sign-out wipes the response cache (AppContainer's wipers): asked again.
-            restarted.clearCache()
-            assertNull(restarted.activityDetails(7L))
-            assertEquals(2, requests.size)
-        } finally {
-            dir.deleteRecursively()
-        }
+        assertNull(repository(DiskResponseCache(dir)) { notFound }.activityDetails(7L))
+        // A new process: a new repository over the same files asks nothing.
+        val restarted = repository(DiskResponseCache(dir)) { notFound }
+        assertNull(restarted.activityDetails(7L))
+        assertEquals(1, requests.size)
+        // Sign-out wipes the response cache (AppContainer's wipers): asked again.
+        restarted.clearCache()
+        assertNull(restarted.activityDetails(7L))
+        assertEquals(2, requests.size)
     }
 
     @Test

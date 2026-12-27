@@ -31,7 +31,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import retrofit2.Response
 
 /**
@@ -40,17 +42,10 @@ import retrofit2.Response
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class LateWritesAfterSignOutTest {
-    private lateinit var dir: File
+    @get:Rule
+    val folder = TemporaryFolder()
 
-    @Before
-    fun setUp() {
-        dir = Files.createTempDirectory("saltboard-signout").toFile()
-    }
-
-    @After
-    fun tearDown() {
-        dir.deleteRecursively()
-    }
+    private val dir get() = folder.root
 
     private val fence = SessionFence()
     private val store = InMemoryCredentialStore()

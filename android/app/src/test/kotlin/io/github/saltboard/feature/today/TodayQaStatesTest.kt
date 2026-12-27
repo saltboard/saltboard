@@ -11,6 +11,7 @@ import io.github.saltboard.qa.SyntheticGarminRepository
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeOutings
 import io.github.saltboard.testing.HeldDispatcher
+import io.github.saltboard.testing.MainDispatcherRule
 import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlinx.coroutines.CoroutineDispatcher
@@ -28,20 +29,19 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 /** Today in the states the QA screenshots job renders it in, with the real ViewModel. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class TodayQaStatesTest {
     private val dispatcher = StandardTestDispatcher()
+
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
+
     private val now = LocalDateTime.parse("2026-12-03T12:00:00")
     private val today = now.toLocalDate()
-
-    @Before
-    fun setUp() = Dispatchers.setMain(dispatcher)
-
-    @After
-    fun tearDown() = Dispatchers.resetMain()
 
     private fun viewModel(
         state: QaState,

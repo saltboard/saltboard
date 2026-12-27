@@ -11,6 +11,7 @@ import io.github.saltboard.data.prefs.AppPreferences
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
 import io.github.saltboard.testing.FakeLogClipboard
+import io.github.saltboard.testing.MainDispatcherRule
 import io.github.saltboard.testing.fakeSession
 import io.github.saltboard.testing.finish
 import java.io.File
@@ -31,7 +32,9 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 /**
  * The unlock gesture of the developer options (#224): the 7th tap on the version turns them on,
@@ -39,22 +42,27 @@ import org.junit.Test
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class VersionTapsTest {
-    private val dir: File = Files.createTempDirectory("saltboard-taps").toFile()
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(UnconfinedTestDispatcher())
+
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val dir get() = folder.root
     private val storeScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val preferences = AppPreferences(
         PreferenceDataStoreFactory.create(scope = storeScope) { File(dir, "p.preferences_pb") },
     ) { "US" }
     private val log = NetworkLog(FakeClock(LocalDate.of(2026, 12, 18)))
-    private val options = DeveloperOptions(preferences, log, storeScope, FakeLogClipboard())
 
-    @Before
-    fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
+    /** Reads the stored setting at once, so it is made only once [folder] is there. */
+    private val options by lazy {
+        DeveloperOptions(preferences, log, storeScope, FakeLogClipboard())
+    }
 
     @After
     fun tearDown() {
-        Dispatchers.resetMain()
         storeScope.cancel()
-        dir.deleteRecursively()
     }
 
     @Test

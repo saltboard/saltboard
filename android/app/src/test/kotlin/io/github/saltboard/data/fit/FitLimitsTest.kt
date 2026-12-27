@@ -26,7 +26,9 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 /**
  * The FIT download is read within [FitLimits] (#8): a ZIP bomb, an oversized entry, an archive of
@@ -36,17 +38,10 @@ import org.junit.Test
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class FitLimitsTest {
-    private lateinit var dir: File
+    @get:Rule
+    val folder = TemporaryFolder()
 
-    @Before
-    fun setUp() {
-        dir = Files.createTempDirectory("saltboard-fit-limits").toFile()
-    }
-
-    @After
-    fun tearDown() {
-        dir.deleteRecursively()
-    }
+    private val dir get() = folder.root
 
     private fun fixtureFit(): ByteArray {
         val zip = requireNotNull(

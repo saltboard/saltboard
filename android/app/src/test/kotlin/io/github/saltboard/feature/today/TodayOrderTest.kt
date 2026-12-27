@@ -25,6 +25,7 @@ import io.github.saltboard.data.model.TodayArrangement
 import io.github.saltboard.data.model.TodayCard
 import io.github.saltboard.testing.FakeAppLanguage
 import io.github.saltboard.testing.FakeClock
+import io.github.saltboard.testing.LocaleRule
 import java.io.IOException
 import java.time.LocalDate
 import java.time.LocalTime
@@ -48,6 +49,9 @@ import org.robolectric.annotation.Config
     application = android.app.Application::class,
 )
 class TodayOrderTest {
+    @get:Rule
+    val locales = LocaleRule(phone = "en-GB")
+
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
@@ -74,14 +78,6 @@ class TodayOrderTest {
     )
     private val always = listOf("Body Battery", "Intensity", "Calories so far")
     private val tiles = listOf("Resting HR", "HRV", "Stress")
-
-    @Before
-    fun setUp() {
-        AppLocale.load(FakeAppLanguage(system = listOf("en-GB")))
-    }
-
-    @After
-    fun tearDown() = AppLocale.unload()
 
     @Test
     fun aFullDay() = assertCards(
