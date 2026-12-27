@@ -16,7 +16,7 @@ import retrofit2.http.Streaming
  *
  * Every call returns the raw body: [GarminApiExecutor] handles auth, 204/empty bodies, retries,
  * caching and decoding. `LocalDate` parameters are sent as `YYYY-MM-DD` (their `toString()`).
- * Max range per call: see [io.github.saltboard.data.repository.GarminLimits].
+ * The most days per call are in android/docs/architecture.md section 3, "Ranges".
  */
 interface GarminApi {
     // ------------------------------------------------------------ daily summary

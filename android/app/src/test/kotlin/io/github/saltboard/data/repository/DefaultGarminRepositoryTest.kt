@@ -236,11 +236,7 @@ class DefaultGarminRepositoryTest : DefaultGarminRepositoryTestBase() {
         // Regression (#46): an oldest part that answers 204 or names no previousDateWeight keeps
         // the previous weigh-in of a newer part.
         val range = DateRange(LocalDate.parse("2026-10-20"), LocalDate.parse("2026-11-20"))
-        val parts = DefaultGarminRepository.requestRanges(
-            range,
-            DefaultGarminRepository.BUCKET_DAYS,
-            today,
-        )
+        val parts = DefaultGarminRepository.requestRanges(range, today)
         assertTrue("parts: $parts", parts.size >= 2)
         val oldest = "/${parts.first().start}/"
         val newer = """{"dailyWeightSummaries":[],

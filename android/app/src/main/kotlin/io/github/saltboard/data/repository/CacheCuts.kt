@@ -83,7 +83,7 @@ object CacheCuts {
     }
 
     private fun requestsOn(day: LocalDate, range: DateRange): List<DateRange> =
-        DefaultGarminRepository.requestRanges(range, DefaultGarminRepository.BUCKET_DAYS, day)
+        DefaultGarminRepository.requestRanges(range, day)
 
     /**
      * The [leftovers] of long pages that get a new cut every few weeks: [pagesOn] are the keys a

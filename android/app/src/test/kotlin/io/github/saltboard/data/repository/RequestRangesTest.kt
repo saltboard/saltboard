@@ -14,8 +14,7 @@ class RequestRangesTest {
     private val today = LocalDate.parse("2026-12-03")
     private fun d(text: String) = LocalDate.parse(text)
 
-    private fun ranges(range: DateRange) =
-        DefaultGarminRepository.requestRanges(range, DefaultGarminRepository.BUCKET_DAYS, today)
+    private fun ranges(range: DateRange) = DefaultGarminRepository.requestRanges(range, today)
 
     @Test
     fun currentBucketIsSplitIntoSettledDaysAndALiveTail() {
@@ -43,7 +42,6 @@ class RequestRangesTest {
         val todayStartsBucket = bucketStart.plusDays(28)
         val parts = DefaultGarminRepository.requestRanges(
             DateRange.day(todayStartsBucket),
-            28,
             todayStartsBucket,
         )
         assertEquals(listOf(DateRange.day(todayStartsBucket)), parts)

@@ -35,7 +35,7 @@ const val EARLIER_CUT_DAYS = 7L
  * - Every function is main-safe (`suspend`, switches to IO internally) and throws only
  *   [io.github.saltboard.data.error.GarminException].
  * - `null` / empty list = Garmin has no data for that day/period.
- * - Range functions accept any length; they split the range to respect [GarminLimits]
+ * - Range functions accept any length; they split the range to respect Garmin's limits
  *   and merge the results (sorted by date, oldest first). Ranges are clipped to today.
  * - Results are cached (memory + disk). `refresh = true` bypasses the cache lookup (pull-to-refresh).
  */

@@ -87,16 +87,17 @@ class DefaultGarminRepository(
         const val SUMMARY_PAGE = "summary/page"
 
         /**
-         * The requests that cover [clipped] (already clipped to [today]): epoch-aligned buckets of [bucketDays]
-         * days, so overlapping ranges share cache keys, cut at today. The bucket holding today is split into its
-         * settled days (fetched once, then final) and a live tail of yesterday + today, so the frequent refreshes
-         * of the current week/month fetch only those two days ("rebuild from the day cache + today").
+         * The requests that cover [clipped] (already clipped to [today]): epoch-aligned buckets of
+         * [BUCKET_DAYS] days, so overlapping ranges share cache keys, cut at today. The bucket holding
+         * today is split into its settled days (fetched once, then final) and a live tail of
+         * yesterday + today, so the frequent refreshes of the current week/month fetch only those
+         * two days ("rebuild from the day cache + today").
          * Parts that do not overlap [clipped] are skipped: a closed week in the bucket holding today must not
          * fetch the live tail, or its (unused) live data would make the screen say "Updated just now".
          */
-        fun requestRanges(clipped: DateRange, bucketDays: Int, today: LocalDate): List<DateRange> {
+        fun requestRanges(clipped: DateRange, today: LocalDate): List<DateRange> {
             val liveStart = today.minusDays(LIVE_DAYS - 1)
-            return clipped.alignedChunks(bucketDays).flatMap { bucket ->
+            return clipped.alignedChunks(BUCKET_DAYS).flatMap { bucket ->
                 val end = if (bucket.endInclusive.isAfter(today)) today else bucket.endInclusive
                 if (end.isBefore(liveStart) || !bucket.start.isBefore(liveStart)) {
                     listOf(DateRange(bucket.start, end))
@@ -134,27 +135,21 @@ class DefaultGarminRepository(
     ): List<T> = rows(call, range, refresh).distinctBy(call.dateOf)
 
     /**
-     * The answers to [range]'s [requestRanges] parts, oldest first (null = no body), asked one after
-     * the other to be gentle with rate limits. Their rows are not filtered: buckets are wider than
-     * [range], so a caller can read what lies before it.
+     * The answers to the [requestRanges] parts of [clipped] (already clipped to today), oldest first
+     * (null = no body), asked one after the other to be gentle with rate limits. Their rows are not
+     * filtered: buckets are wider than [clipped], so a caller can read what lies before it.
      */
     private suspend fun <R, T> parts(
         call: RangeCall<R, T>,
-        range: DateRange,
+        clipped: DateRange,
         refresh: Boolean,
-    ): List<R?> {
-        val today = today()
-        val clipped = range.clipTo(today) ?: return emptyList()
-        // Epoch-aligned buckets give stable cache keys: swiping Today by one day reuses the same
-        // parts instead of refetching a shifted 28-day window. Settled buckets stay cached.
-        return requestRanges(clipped, BUCKET_DAYS, today).map { part ->
-            executor.get(
-                cacheKey = "${call.key}/${part.start}/${part.endInclusive}",
-                freshness = maxAge(part.endInclusive),
-                refresh = refresh,
-                deserializer = call.body,
-            ) { call.request(api, part.start, part.endInclusive) }
-        }
+    ): List<R?> = requestRanges(clipped, today()).map { part ->
+        executor.get(
+            cacheKey = "${call.key}/${part.start}/${part.endInclusive}",
+            freshness = maxAge(part.endInclusive),
+            refresh = refresh,
+            deserializer = call.body,
+        ) { call.request(api, part.start, part.endInclusive) }
     }
 
     // ---------------------------------------------------------------- one day

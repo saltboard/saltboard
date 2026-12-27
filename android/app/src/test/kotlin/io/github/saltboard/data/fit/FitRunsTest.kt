@@ -3,7 +3,9 @@
 
 package io.github.saltboard.data.fit
 
+import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.data.json.GarminJson
+import io.github.saltboard.data.model.ActivityRun
 import io.github.saltboard.data.model.ActivityRuns
 import io.github.saltboard.data.model.FitDevice
 import io.github.saltboard.data.model.GarminProductNames
@@ -140,6 +142,28 @@ class FitRunsTest {
         val json = ActivityRuns.encodeCache(runs)
         assertTrue(json.contains("\"version\":${ActivityRuns.FORMAT_VERSION}"))
         assertEquals(runs, ActivityRuns.decodeCache(json))
+    }
+
+    /** The file as it stands on phones: its names must not follow a renamed or moved class. */
+    @Test
+    fun aStoredFileIsReadAndWrittenWithTheSameNames() {
+        val device = "\"device\":{\"manufacturer\":1,\"product\":4536}"
+        val stored = """{"runs":[{"number":1,"distanceMeters":412.35,"lats":[],"lons":[]}],
+            "splitType":11,$device,"laps":[],"kmSplits":[],"mileSplits":[],"poolLengthMeters":22.86,
+            "poolUnit":"Yards","altitudeUnreliable":false,"trackLats":[],"trackLons":[],"version":9}"""
+        val runs = ActivityRuns(
+            runs = listOf(ActivityRun(number = 1, distanceMeters = 412.35)),
+            splitType = 11,
+            device = FitDevice(manufacturer = 1, product = 4536),
+            poolLengthMeters = 22.86,
+            poolUnit = LengthUnit.Yards,
+            version = 9,
+        )
+        assertEquals(runs, ActivityRuns.decodeCache(stored))
+        assertEquals(
+            GarminJson.parseToJsonElement(stored),
+            GarminJson.parseToJsonElement(ActivityRuns.encodeCache(runs)),
+        )
     }
 
     /** Version 8 lacks only the pool's unit: complete for any activity without a pool. */
