@@ -3,6 +3,7 @@
 
 package io.github.saltboard.core.ui.art
 
+import android.content.Intent
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -19,6 +20,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLooper
 
 /** Which [BeachScene] the steps card shows at a time, and when it moves on to the next one. */
 @RunWith(RobolectricTestRunner::class)
@@ -133,5 +135,28 @@ class BeachSceneTest {
         compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
         compose.waitForIdle()
         assertEquals("03:00 of the next day", BeachScene.Night, shown)
+    }
+
+    /** The phone tells the app of a new time or zone; the screen stays resumed. */
+    private fun announce(action: String) {
+        compose.activity.sendBroadcast(Intent(action))
+        ShadowLooper.idleMainLooper()
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun anOpenScreenFollowsANewTimeAndZone() {
+        setClock("2026-12-17T12:00:00")
+        show()
+        assertEquals(BeachScene.Day, shown)
+        zone = ZoneId.of("Asia/Tokyo")
+        announce(Intent.ACTION_TIMEZONE_CHANGED)
+        assertEquals("21:00", BeachScene.Night, shown)
+        setClock("2026-12-17T16:30:00")
+        announce(Intent.ACTION_TIME_CHANGED)
+        assertEquals(BeachScene.Golden, shown)
+        // The wait for the next scene starts anew from there.
+        pass(Duration.ofHours(1))
+        assertEquals(BeachScene.Dusk, shown)
     }
 }

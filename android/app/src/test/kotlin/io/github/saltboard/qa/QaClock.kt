@@ -12,10 +12,10 @@ import java.time.ZoneId
 
 /**
  * The clocks of the app with synthetic data: they stand still at 15:42, when today has data for
- * every card and its activity is over, or at the time a render asks for. One of them goes to both the [SyntheticAccount] and the
- * [QaContainer], so the data, the ViewModels and the composables agree on the time. In the state
- * [QaState.AfterMidnight] the app has moved on into the next day ([inState]) and the data is that
- * of the evening before ([ofData]).
+ * every card and its activity is over, or at the time a render asks for. One of them goes to both
+ * the [SyntheticAccount] and the [QaContainer], so the data, the ViewModels and the composables
+ * agree on the time. In the state [QaState.AfterMidnight] the app has moved on into the next day
+ * ([inState]) and the data is that of the evening before ([ofData]).
  */
 object QaClock {
     private val TIME: LocalTime = LocalTime.of(15, 42)

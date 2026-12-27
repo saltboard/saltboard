@@ -3,12 +3,19 @@
 
 package io.github.saltboard.core.ui.art
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -60,16 +67,16 @@ internal fun AppClock.millisToNextBeachScene(): Long {
 }
 
 /**
- * The scene of the present time. It is read again whenever the screen resumes (also after a change
- * of the time zone) and, while it is shown, when the next scene begins: one wait until then, which
- * ends with the screen, no polling and no alarm.
+ * The scene of the present time. It is read again whenever the screen resumes, when the phone's time
+ * or time zone is set, and, while the screen is shown, when the next scene begins: one wait until
+ * then, which ends with the screen, no polling and no alarm.
  */
 @Composable
 internal fun rememberBeachScene(): BeachScene {
     val clock = LocalAppClock.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var scene by remember(clock) { mutableStateOf(BeachScene.at(clock.localTime())) }
-    LaunchedEffect(clock, lifecycleOwner) {
+    LaunchedEffect(clock, lifecycleOwner, rememberClockChanges()) {
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             while (true) {
                 scene = BeachScene.at(clock.localTime())
@@ -78,6 +85,30 @@ internal fun rememberBeachScene(): BeachScene {
         }
     }
     return scene
+}
+
+/**
+ * How often the phone's time or time zone was set while composed. The phone can do both by itself,
+ * without pausing the app, so the lifecycle says nothing about it.
+ */
+@Composable
+private fun rememberClockChanges(): Int {
+    val context = LocalContext.current
+    var changes by remember { mutableIntStateOf(0) }
+    DisposableEffect(context) {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                changes++
+            }
+        }
+        val filter = IntentFilter(Intent.ACTION_TIMEZONE_CHANGED).apply {
+            addAction(Intent.ACTION_TIME_CHANGED)
+        }
+        // Only the system can send these broadcasts, so the receiver needs no export flag.
+        context.registerReceiver(receiver, filter)
+        onDispose { context.unregisterReceiver(receiver) }
+    }
+    return changes
 }
 
 private const val MIN_WAIT_MILLIS = 1_000L

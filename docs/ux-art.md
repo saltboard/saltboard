@@ -54,8 +54,8 @@ targets.
   | Dusk | 17:30 | a large red sun touches the water | violet to orange |
   | Night | 19:00 | a crescent moon and stars | dark blue |
 
-  The scene changes in one step, when the screen is resumed and when the next scene begins while it is shown: a single wait,
-  no polling, alarm or animation. **A past day** always shows the day scene, so it looks the same whenever it is opened.
+  The scene changes in one step: when the screen is resumed, when the phone's time or time zone is set and when the next
+  scene begins while it is shown, with a single wait, no polling, alarm or animation. **A past day** always shows the day scene, so it looks the same whenever it is opened.
 - **One set of shapes:** sea, sand, palm, boards and footprints are the same paths in every scene. A scene adds its colours, its
   lights in the sky, their reflection on the water right under them and the shadows on the sand. Sun, moon and stars are whole: clear of the round
   top and of the palm, and no star stands in the dark part of the moon (`StepsSceneTest`). Beside a sun there are only a few faint stars high up at dusk.
