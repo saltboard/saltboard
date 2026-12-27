@@ -193,6 +193,23 @@ class ActivityRunsStoreTest {
         assertEquals(1, repo.downloads)
     }
 
+    /** A full disk: the file is read and shown, only the next opening downloads it again. */
+    @Test
+    fun aFileThatCannotBeStoredStillGivesItsRuns() = runTest {
+        // A folder where the store writes makes every write fail, as a full disk does.
+        val blocked = File(dir, "$ACTIVITY_ID.json.tmp")
+        assertTrue(File(blocked, "in the way").mkdirs())
+        val repo = YardPoolRepository(online = true)
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val store = ActivityRunsStore(repo, dir, SessionFence(), dispatcher, dispatcher)
+        assertEquals(5, store.runs().laps.size)
+        assertNull("nothing is stored", store.cached(ACTIVITY_ID))
+
+        blocked.deleteRecursively()
+        repeat(2) { assertEquals(5, store.runs().laps.size) }
+        assertEquals(2, repo.downloads)
+    }
+
     private suspend fun ActivityRunsStore.runs() = (load(ACTIVITY_ID) as FitFileResult.Loaded).runs
 
     private companion object {
