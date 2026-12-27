@@ -41,6 +41,25 @@ class StepsBeachColoursTest {
         }
     }
 
+    /** A shadow is darker than the sand, but far from the colour of a footprint. */
+    @Test
+    fun theShadowIsSofterThanTheFootprints() {
+        StepsBeachScenes.forEach { (scene, art) ->
+            listOf(
+                art.shadow.light to art.light,
+                art.shadow.dark to art.dark,
+            ).forEach { (paint, on) ->
+                val shadow = paint.colours().single()
+                val print = on.footprint.colours().single()
+                on.ground[SAND].colours().forEach { sand ->
+                    assertTrue("$scene", relativeLuminance(shadow) < relativeLuminance(sand))
+                    val ratio = contrastRatio(shadow, sand)
+                    assertTrue("$scene: $ratio", ratio < contrastRatio(print, sand) * 2 / 3)
+                }
+            }
+        }
+    }
+
     /** Against the middle of the sky, where the leaves are; their hue sets them apart as well. */
     @Test
     fun theLeavesStandOutFromTheSky() {
@@ -75,7 +94,7 @@ class StepsBeachColoursTest {
         const val FIRST_LEAF = 1
         const val LEAVES = 7
 
-        const val FOOTPRINT_CONTRAST = 2.33
+        const val FOOTPRINT_CONTRAST = 3.0
         const val LEAF_CONTRAST = 1.3
         const val DARK_SKY_LIGHT = 0.45
     }

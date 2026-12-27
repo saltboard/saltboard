@@ -76,10 +76,34 @@ class StepsSceneTest {
         val land = StepsBeachShapes.ground + standing
         StepsBeachScenes.forEach { (scene, art) ->
             val glint = art.glint.d.region()
-            // The disc around the sun, and that of the moon.
-            val light = art.lights[if (scene == BeachScene.Night) 1 else 0].d.region().bounds
+            // The sun, or the whole disc of the moon behind its lit part.
+            val light = art.lights[if (scene == BeachScene.Night) 1 else art.lights.lastIndex]
+                .d.region().bounds
             assertEquals("$scene", light.exactCenterX(), glint.bounds.exactCenterX(), PX_PER_DP / 2)
             land.forEach { assertTrue("$scene", !glint.meets(it)) }
+        }
+    }
+
+    /** On the dry sand, away from the light, and clear of all footprints, also those to come. */
+    @Test
+    fun theShadowsLieOnTheSandAndOnNoFootprint() {
+        val dry = sand.region()
+        windows { window, corners ->
+            StepsBeachScenes.forEach { (scene, art) ->
+                assertTrue("$corners $scene", art.shadow.d.isInside(window))
+            }
+        }
+        StepsBeachScenes.forEach { (scene, art) ->
+            assertTrue("$scene on the sand", art.shadow.d.isInside(dry))
+            prints.forEachIndexed { i, print ->
+                val free = !art.shadow.d.region(EDGE).meets(print)
+                assertTrue("$scene, footprint ${i + 1}", free)
+            }
+            val shadow = art.shadow.d.region().bounds
+            val foot = standing.first().region().bounds
+            val towardsTheLight = foot.left - shadow.left
+            val away = shadow.right - foot.left
+            assertTrue("$scene", away > 2 * towardsTheLight)
         }
     }
 

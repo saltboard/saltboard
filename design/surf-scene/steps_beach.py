@@ -19,7 +19,7 @@ from shapely import affinity
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
-from surf_scene import FULL, HERE, SPDX_HEADER, WORK, argb, cubic, full_motif, path_d, stroke, wave_pts
+from surf_scene import FULL, HERE, SPDX_HEADER, WORK, argb, cubic, full_motif, path_d, quad, stroke, wave_pts
 
 KT_OUT = os.path.join(HERE, '../../android/app/src/generated/kotlin/io/github/saltboard/core/ui/art/StepsBeachData.kt')
 
@@ -39,9 +39,16 @@ BLEED = 4.0
 # the half circle of the previews.
 ISLAND = (74.5, 89.0, 0.5)
 
+# Where the palm and the boards stand on the sand.
+PALM_FOOT = (65.5, 88)
+BOARD_FEET = ((92.5, 90), (99, 90.5))
+
 # Between the leaves, the moon and the round top.
 STARS = ((12, 41, 0.9), (17, 27, 1.1), (55, 21, 1.1), (62, 8, 1.1), (45, 40, 0.9), (55, 47, 0.8), (80, 14, 0.9),
          (30, 45, 0.8), (101, 41, 0.9), (50, 7, 0.8))
+
+# Faint ones above the sunset, high up, where the sky is already dark.
+DUSK_STARS = ((50, 7, 0.7), (62, 8, 0.8), (80, 14, 0.7), (33, 17, 0.7))
 
 
 def shoreline(*ys):
@@ -134,7 +141,8 @@ def reflection(x, widths):
 
 # ------------------------------------------------------------------ scenes
 # The light of a scene and its colours in both themes. The light is a sun or a moon (x, y, radius) with the widths of its
-# stripes on the water. The dark theme has colours of its own: the same hues with less light, because a noon sky would
+# stripes on the water. A low sun also has its shadow: the length of the palm's, the size (w, h) of the crown at its end and
+# the length of the boards'. The dark theme has colours of its own: the same hues with less light, because a noon sky would
 # glare on the dark card, and a veil over the light colours turns the pale skies grey.
 GREENS = dict(palm=FULL['light']['palm'], palm2=FULL['light']['palm2'])
 DIM_GREENS = dict(palm='#0E4741', palm2='#1A7060')
@@ -143,45 +151,45 @@ NIGHT_PALM = dict(palm='#2C8474', palm2='#45A88F', trunk='#A0754C')
 
 SCENES = {
     'Dawn': dict(
-        sun=(25, 50, 11), stripes=(24, 14),
+        sun=(21, 50, 11), stripes=(24, 14), shadow=(33, (21, 9), 11.5),
         light=dict(sky=('#F7BBD0', '#FFD9CF', '#FFF0BE'), disc=('#FFE58A', '#FFB45E'), halo=('#FFF3B0', 0.55),
                    sea=('#C4E8E0', '#8FD3D3', '#66BAC6'), glint=('#FFE58A', 0.8), foam='#FFFFFF', wet='#DDB292',
-                   sand=('#F6DCC0', '#E8BE9C'), shadow='#D3A88A', foot='#9C6446', **GREENS),
+                   sand=('#F6DCC0', '#E8BE9C'), shade='#D3A88A', foot='#93583C', **GREENS),
         dark=dict(sky=('#73507F', '#B0748B', '#D2A284'), disc=('#F7D083', '#E99C5C'), halo=('#F7D79A', 0.3),
                   sea=('#7DA5A9', '#4C8490', '#316A7B'), glint=('#F7D083', 0.65), foam='#CFC8CC', wet='#806262',
-                  sand=('#A68B83', '#8A706D'), shadow='#775B5C', foot='#3F2430', **DIM_GREENS)),
+                  sand=('#A68B83', '#8A706D'), shade='#775B5C', foot='#3F2430', **DIM_GREENS)),
     'Day': dict(
         sun=(38, 23, 10), stripes=(20, 12),
         light=dict(sky=('#58B9EE', '#93D5F6', '#D3F0FA'), disc=('#FFE873', '#FFCB3D'), halo=('#FFF6C4', 0.5),
                    sea=('#7FE3DC', '#35BFC6', '#1FA6BC'), glint=('#FFFFFF', 0.6), foam='#FFFFFF', wet='#E3BE84',
-                   sand=('#FBE8BE', '#F0CD94'), shadow='#DDBB85', foot='#A8743F', **GREENS),
+                   sand=('#FBE8BE', '#F0CD94'), shade='#DDBB85', foot='#99652F', **GREENS),
         dark=dict(sky=('#1F5F94', '#3F86B4', '#7FB4CB'), disc=('#F7D66E', '#EAB643'), halo=('#F3DFA0', 0.28),
                   sea=('#3E9CA0', '#1F7C8A', '#14647A'), glint=('#DDEFF2', 0.45), foam='#C8D6D8', wet='#8A775A',
-                  sand=('#AE9E80', '#93826A'), shadow='#7F6E54', foot='#46301C', **DIM_GREENS)),
+                  sand=('#AE9E80', '#93826A'), shade='#7F6E54', foot='#46301C', **DIM_GREENS)),
     'Golden': dict(
-        sun=(31, 34, 12), stripes=(26, 18, 10),
+        sun=(31, 34, 12), stripes=(26, 18, 10), shadow=(21.5, (18, 7.5), 9),
         light=dict(sky=('#8FC1D6', '#FBE0AE', '#FFB25E'), disc=('#FFF0A0', '#FFC23C'), halo=('#FFF0B0', 0.45),
                    sea=('#8CCFBC', '#44A9A8', '#2A8C9A'), glint=('#FFE08A', 0.75), foam='#FFF6E4', wet='#D9A263',
-                   sand=('#F6D299', '#E2AC69'), shadow='#CC9656', foot='#8F5A2C', **GREENS),
+                   sand=('#F6D299', '#E2AC69'), shade='#CC9656', foot='#895224', **GREENS),
         dark=dict(sky=('#41697F', '#B0926E', '#D08A4A'), disc=('#FFDC80', '#EFA63C'), halo=('#FFDF9A', 0.25),
                   sea=('#5A948A', '#2F7479', '#1E5A68'), glint=('#FFD77E', 0.6), foam='#D8CBB8', wet='#82603C',
-                  sand=('#B08C60', '#906D47'), shadow='#775634', foot='#42260F', **DIM_GREENS)),
+                  sand=('#B08C60', '#906D47'), shade='#775634', foot='#3C210C', **DIM_GREENS)),
     'Dusk': dict(
-        sun=(25, 52, 14), stripes=(28, 20, 13, 7),
+        sun=(28, 52, 14), stripes=(28, 20, 13, 7), shadow=(34, (21, 9), 11.5),
         light=dict(sky=('#4A3B7C', '#B4527F', '#FF9C5C'), disc=('#FFC04F', '#F4553F'), halo=('#FFB066', 0.35),
                    sea=('#A5638C', '#6F4F8A', '#4C417C'), glint=('#FFB25C', 0.8), foam='#F6D9DC', wet='#A27380',
-                   sand=('#D3A398', '#A97B82'), shadow='#94697A', foot='#5A3248', palm='#0C4148', palm2='#125A5E'),
+                   sand=('#D3A398', '#A97B82'), shade='#9A7080', foot='#542D43', palm='#0C4148', palm2='#125A5E'),
         dark=dict(sky=('#2C2352', '#7A355F', '#D0703F'), disc=('#FFAC4C', '#E04C3C'), halo=('#FF9A55', 0.28),
                   sea=('#774668', '#4F3867', '#352D5A'), glint=('#FFA653', 0.7), foam='#CDB0B8', wet='#6B4858',
-                  sand=('#8F6A6C', '#6E4E5C'), shadow='#5E4052', foot='#2A142C', palm='#082F36', palm2='#0B4149')),
+                  sand=('#977274', '#7F5D6A'), shade='#6B4A5C', foot='#1D0B20', palm='#082F36', palm2='#0B4149')),
     'Night': dict(
         moon=(36, 24, 10.5), stripes=(18, 12, 7),
         light=dict(sky=('#0B1C3D', '#153461', '#2E5286'), disc=('#FFF4D2',) * 2, halo=('#A9C1EA', 0.13),
                    sea=('#28598A', '#1C4675', '#143763'), glint=('#E9F1FF', 0.6), foam='#C3D6EC', wet='#5F678A',
-                   sand=('#7F85A6', '#626989'), shadow='#525978', foot='#262B47', **NIGHT_PALM),
+                   sand=('#858BAC', '#6B7294'), shade='#686E92', foot='#1A1E38', **NIGHT_PALM),
         dark=dict(sky=('#07142B', '#0E264A', '#203E68'), disc=('#F3E7C4',) * 2, halo=('#A9C1EA', 0.12),
                   sea=('#1D4770', '#143658', '#0E2A49'), glint=('#DCE7F8', 0.5), foam='#A3B7D0', wet='#4B5270',
-                  sand=('#636988', '#535978'), shadow='#434966', foot='#161A33', **NIGHT_PALM)),
+                  sand=('#6B7192', '#5F6587'), shade='#575D7E', foot='#0D1024', **NIGHT_PALM)),
 }
 
 THEMES = ('light', 'dark')
@@ -200,6 +208,10 @@ def colours(name, theme):
     return out
 
 
+def stars(places):
+    return unary_union([Point(x, y).buffer(r, quad_segs=6) for x, y, r in places])
+
+
 def lights(name):
     """The sun or the moon and the stars of a scene, behind the sea: (geometry, paint in light, paint in dark)."""
     scene = SCENES[name]
@@ -212,13 +224,14 @@ def lights(name):
     halos, discs = [scene[t]['halo'] for t in THEMES], [disc(t) for t in THEMES]
     if 'moon' in scene:
         assert all(math.hypot(sx - x, sy - y) > r + 4 for sx, sy, _ in STARS), 'a star behind the moon'
-        stars = unary_union([Point(sx, sy).buffer(sr, quad_segs=6) for sx, sy, sr in STARS])
         # The dark part of the moon is a little lighter than the sky.
-        return [(stars, ('#FFFFFF', 0.85), ('#FFFFFF', 0.7)), (Point(x, y).buffer(r, quad_segs=24), *halos),
+        return [(stars(STARS), ('#FFFFFF', 0.85), ('#FFFFFF', 0.7)), (Point(x, y).buffer(r, quad_segs=24), *halos),
                 (crescent(x, y, r, 0.3, 32), *discs)]
     sea = down(wave(0))
-    return [(Point(x, y).buffer(r + 4.5, quad_segs=24).difference(sea), *halos),
-            (Point(x, y).buffer(r, quad_segs=24).difference(sea), *discs)]
+    high = [(stars(DUSK_STARS), ('#FFFFFF', 0.55), ('#FFFFFF', 0.45))] if name == 'Dusk' else []
+    return high + [
+        (Point(x, y).buffer(r + 4.5, quad_segs=24).difference(sea), *halos),
+        (Point(x, y).buffer(r, quad_segs=24).difference(sea), *discs)]
 
 
 def glint(name):
@@ -227,10 +240,56 @@ def glint(name):
     return (reflection((scene.get('sun') or scene['moon'])[0], scene['stripes']), *(scene[t]['glint'] for t in THEMES))
 
 
-def shadows(name):
-    """The shadows on the sand under the light of the scene: (geometry, paint in light, paint in dark)."""
-    pool = affinity.scale(Point(-14, 2).buffer(1, quad_segs=16), 22, 4, origin=(-14, 2))
-    return (place(pool), *(SCENES[name][t]['shadow'] for t in THEMES))
+def streak(foot, end, w0, w1):
+    """A straight shadow on the sand from the foot of something to its end, a little wider there."""
+    (x0, y0), (x1, y1) = foot, end
+    n = math.hypot(x1 - x0, y1 - y0)
+    px, py = (y0 - y1) / n / 2, (x1 - x0) / n / 2
+    return unary_union([Polygon([(x0 + px * w0, y0 + py * w0), (x1 + px * w1, y1 + py * w1),
+                                 (x1 - px * w1, y1 - py * w1), (x0 - px * w0, y0 - py * w0)]),
+                        Point(foot).buffer(w0 / 2, quad_segs=8), Point(end).buffer(w1 / 2, quad_segs=8)])
+
+
+def crown_shadow(x, y, w, h):
+    """The shadow of the leaves, w wide and h high, flat as the sand is seen from the side.
+
+    Five blunt leaves that hang at their tips like those of the palm; none points back along the trunk's shadow.
+    """
+    leaves = []
+    for tx, ty, lift in ((-0.5, 0.1, 0.3), (0.12, -0.5, 0.1), (0.5, -0.06, 0.34), (0.36, 0.5, 0.0), (-0.24, 0.5, 0.0)):
+        tip, middle = (tx * w, ty * h), (tx * w * 0.55, ty * h * 0.4 - lift * h)
+        line = quad((0, 0), middle, tip)
+        # Wide in the middle and still 2 wide near the tip, so that it stays a leaf at the size on the card.
+        leaves.append(unary_union([Point(p).buffer(1.05 + 0.55 * math.sin(math.pi * n / 24), quad_segs=6)
+                                   for n, p in enumerate(line)]))
+    crown = unary_union([*leaves, affinity.scale(Point(0, 0).buffer(1, quad_segs=12), 3, 1.9)])
+    x0, y0, x1, y1 = crown.bounds
+    return affinity.translate(affinity.scale(crown, w / (x1 - x0), h / (y1 - y0), origin=(0, 0)), x, y)
+
+
+def shadow(name):
+    """The shadows of the palm and the boards on the sand: (geometry, paint in light, paint in dark).
+
+    All of them follow one light: the line from the point on the horizon under the sun or the moon through the foot of the
+    palm or the board, towards the viewer. A high light throws small pools instead. One path, so that no overlap is darker.
+    """
+    scene = SCENES[name]
+    if 'shadow' in scene:
+        reach, (w, h), board = scene['shadow']
+        sun_x = scene['sun'][0]
+
+        def end(foot, length):
+            dx, dy = foot[0] - sun_x, foot[1] - HORIZON
+            n = math.hypot(dx, dy)
+            return foot[0] + dx / n * length, foot[1] + dy / n * length
+
+        tip = end(PALM_FOOT, reach)
+        parts = [streak(PALM_FOOT, tip, 2.5, 4), crown_shadow(*tip, w, h)]
+        parts += [streak(foot, end(foot, board), 2.6, 2.2) for foot in BOARD_FEET]
+    else:
+        parts = [affinity.scale(Point(x, y).buffer(1, quad_segs=16), rx, ry, origin=(x, y)) for x, y, rx, ry in
+                 ((70, 90.5, 13, 2.4), *((x + 1.5, y + 0.3, 4, 1) for x, y in BOARD_FEET))]
+    return (unary_union(parts), *(scene[t]['shade'] for t in THEMES))
 
 
 # ------------------------------------------------------------------ Kotlin
@@ -294,7 +353,7 @@ def write_kotlin():
         lines.append('    BeachScene.%s to BeachSceneArt(' % name)
         lines += kt_list('lights', (kt_layer(layer) for layer in lights(name)), 8)
         lines.append('        glint = %s,' % kt_layer(glint(name)))
-        lines.append('        shadow = %s,' % kt_layer(shadows(name)))
+        lines.append('        shadow = %s,' % kt_layer(shadow(name)))
         for theme in THEMES:
             lines += kt_paints(name, theme)
         lines.append('    ),')
@@ -314,7 +373,7 @@ def scene_layers(name, theme, count):
         return [(g, c[key]) for g, key in shapes]
 
     return ([(sky, c['sky'])] + [(layer[0], layer[at]) for layer in lights(name)] + coloured(sea)
-            + [(glint(name)[0], glint(name)[at])] + coloured(ground) + [(shadows(name)[0], shadows(name)[at])]
+            + [(glint(name)[0], glint(name)[at])] + coloured(ground) + [(shadow(name)[0], shadow(name)[at])]
             + coloured(standing) + [(g, c['foot']) for g in footprints()[:count]])
 
 

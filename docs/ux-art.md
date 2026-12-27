@@ -57,15 +57,20 @@ targets.
   The scene changes in one step, when the screen is resumed and when the next scene begins while it is shown: a single wait,
   no polling, alarm or animation. **A past day** always shows the day scene, so it looks the same whenever it is opened.
 - **One set of shapes:** sea, sand, palm, boards and footprints are the same paths in every scene. A scene adds its colours, its
-  lights in the sky and their reflection on the water right under them. Sun, moon and stars are whole: clear of the round
-  top and of the palm, and no star stands in the dark part of the moon (`StepsSceneTest`).
+  lights in the sky, their reflection on the water right under them and the shadows on the sand. Sun, moon and stars are whole: clear of the round
+  top and of the palm, and no star stands in the dark part of the moon (`StepsSceneTest`). Beside a sun there are only a few faint stars high up at dusk.
+- **Shadows:** the palm and the boards cast them along one light, the line from the point on the horizon under the sun through
+  their foot, towards the viewer. The low sun of dawn and dusk throws long ones with the crown of the palm at the end, the
+  golden sun shorter ones; the high sun and the moon leave only small pools at the foot. They are one flat, opaque shape with
+  hard edges, so that no overlap is darker, softest at night. They lie on the dry sand and touch no place of a footprint, so
+  that none reads as a sixth one.
 - **Footprints:** up to five bare footprints lead from the bottom start corner to the palm, left and right in turn, the
   nearest about 12 dp long, the farthest about 8 dp. How many there are follows the steps (`ux-home.md` §5.1). Those not
   walked yet are not drawn, not even faintly. All of them lie whole on the dry sand, clear of the trunk (`StepsSceneTest`).
 - **Right to left** the scene is mirrored: the trail starts beside the text and runs the way the goal bar fills. The
   other scenes are never mirrored.
 - **Colours:** every scene has its own for the dark theme, the same hues with less light, so that a noon sky does not glare on
-  the dark card. The footprints keep at least 2.33:1 to the sand in every scene and theme, and the leaves 1.3:1 to the sky
+  the dark card. The footprints keep at least 3:1 to the sand in every scene and theme, and the leaves 1.3:1 to the sky
   (`StepsBeachColoursTest`); at night the palm has lighter greens, as it stands before a dark sky.
 - **Drawing:** the window has one size, so the whole scene is generated in dp (§5.5). No motion: the footprints of the
   final count are there on the first frame, also while the number counts up. A layer ends just under the next one, so that none
