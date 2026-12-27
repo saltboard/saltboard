@@ -69,7 +69,7 @@ class ShareJoinedCardRenderTest {
     private fun checkEveryLayout() {
         val cases = ShareFormat.entries.flatMap { format ->
             listOf(ShareMapMode.Map, ShareMapMode.None).flatMap { map ->
-                listOf(1, 2, 3, 5).map { previewCase(format, map, it) }
+                listOf(1, 2, 3, 5, 9).map { previewCase(format, map, it) }
             }
         }
         var model by mutableStateOf(previewModel(cases.first()))

@@ -40,10 +40,10 @@ private val SESSIONS = listOf(
     PreviewSession(41, 0, 4, 1_265.0, 5.81, 466.0),
 )
 
-/** The first [PreviewCase.parts] sessions of the case's sport, joined. */
+/** [PreviewCase.parts] sessions of the case's sport, joined; past the last of [SESSIONS] they repeat. */
 internal fun joinedContent(case: PreviewCase): ShareContent {
     var start = LocalDateTime.of(2026, 12, 5, 7, 30)
-    val sessions = SESSIONS.take(case.parts).mapIndexed { i, session ->
+    val sessions = List(case.parts) { SESSIONS[it % SESSIONS.size] }.mapIndexed { i, session ->
         val activity = previewActivity(case.sport, session, start)
         start = start.plusMinutes(session.minutes + session.pauseMinutes)
         val runs = List(session.waves) { ActivityRun(it + 1, distanceMeters = 300.0) } +

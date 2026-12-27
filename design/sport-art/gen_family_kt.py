@@ -67,6 +67,8 @@ def main():
             sc = fn(k)
             assert sc.split is not None, key
             check_bottom_row(sc)
+            # The environment is shared by the sports of a family, so no foreground may hide its sun.
+            assert sun_spans(sc) == sun_spans(sc, sc.split), '%s: the foreground hides the sun in %s' % (key, k)
             built.append(sc)
             env = part_id(half(sc, 0, sc.split), 'environment of %s in %s' % (key, k))
             fg = part_id(half(sc, sc.split, len(sc.layers)), 'foreground of %s in %s' % (key, k))

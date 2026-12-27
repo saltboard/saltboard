@@ -109,9 +109,14 @@ def kt_part(part, index, spans):
 def kt_core(scenes_):
     """The core of a sport: the same in every setting, which this checks."""
     first = scenes_[0]
+
+    def boxes(sc):
+        return ([sc.person] if sc.person else []) + list(sc.core.values()) + sc.lines
+
     for sc in scenes_:
-        for a, b in [(sc.person, first.person), (sc.reach(), first.reach())]:
-            assert a is b or max(abs(p - q) for p, q in zip(a, b)) < 0.2, '%s: another core: %s, %s' % (sc.name, a, b)
+        a, b = boxes(sc), boxes(first)
+        assert list(sc.core) == list(first.core) and len(a) == len(b) and all(
+            abs(p - q) < 0.2 for m, n in zip(a, b) for p, q in zip(m, n)), '%s: another core: %s, %s' % (sc.name, a, b)
     person = kt_box(first.person) if first.person else 'null'
     return 'SceneCore(%s, listOf(%s), listOf(%s))' % (
         person, ', '.join(map(kt_box, first.core.values())), ', '.join(map(kt_box, first.lines)))

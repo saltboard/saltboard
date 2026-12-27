@@ -351,8 +351,8 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   a feed shows whole.
 
 - **Behind the text** lies one plain colour: under the panel and the pill only the stretched ground (or, with a map, the
-  sky) is drawn, so no foam, line or peak shines through under the text, and the panel's contrast is that over the ground
-  colours (≥ 4.5:1, unit-tested). Around them the ground of the scene (sand, water, snow) runs on to the image's edges.
+  sky) is drawn, so no foam, line or peak shines through under the text. The panel's inks keep at least 4.5:1 over any
+  colour behind it (unit-tested). Around them the ground of the scene (sand, water, snow) runs on to the image's edges.
 - **Local scenes and Surf mode (`ux-art.md` §7):** the scene matches where the activity started:
   tropical (default), cool coast, countryside, winter, mountains or desert for the land sports, a cool or cold water
   palette for the water sports. Worked out on the phone from the start point, date and elevation against a built-in

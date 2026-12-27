@@ -15,7 +15,7 @@ import org.junit.Test
 
 /**
  * The fixed share palettes (docs/ux-activity-extras.md 3.2): the same image on every phone, and the
- * panel text readable (WCAG AA, 4.5:1) wherever the frosted panel sits on the sky.
+ * panel text readable (WCAG AA, 4.5:1) whatever lies behind the frosted panel.
  */
 class SharePaletteTest {
     private fun contrast(a: Color, b: Color): Double {
@@ -65,11 +65,12 @@ class SharePaletteTest {
         }
     }
 
+    /** A sport scene of any colour may lie behind the panel: black and white are the extremes. */
     @Test
-    fun panelTextIsReadableOverEverySkyColor() {
+    fun panelTextIsReadableOverAnyColor() {
         styles.forEach { style ->
             val p = SharePalette.of(style)
-            (p.sky + p.waves).forEach { behind ->
+            listOf(Color.Black, Color.White).forEach { behind ->
                 val panel = p.panel.compositeOver(behind)
                 assertTrue("$style ink", contrast(p.ink, panel) >= 4.5)
                 assertTrue("$style secondary ink", contrast(p.inkSecondary, panel) >= 4.5)
