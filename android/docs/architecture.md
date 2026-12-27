@@ -495,7 +495,7 @@ Planned structural changes are tracked as GitHub issues.
 - Never log the API key or the token; never put them in exceptions or `toString()`.
 - One screen (`XScreen`, with its stateless `XScreenContent` where it has one, §5) + one ViewModel per
   feature package; sub-composables in the same file until a file passes ~400 lines, then split by section or
-  card (`TodaySleepCard.kt`, `ScopeBar.kt`, `MetricHistoryCard.kt`, …); ~600 lines is the upper limit;
+  card (`TodaySleepCard.kt`, `ScopeBar.kt`, `HistoryFrame.kt`, …); ~600 lines is the upper limit;
   a declaration used by another file of the package becomes `internal`. Generated files
   (`app/src/generated/`) are exempt.
 - Prefer computing display values in the ViewModel (pure functions, testable) over logic in composables.

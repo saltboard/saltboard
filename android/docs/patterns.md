@@ -260,3 +260,50 @@ With the Body Battery and stress card of Today (`feature/today`) as the example:
    of the page, so a card brings none of its own.
 8. **QA state**: values for it in `SyntheticAccount` (`app/src/test/kotlin/io/github/saltboard/qa`), then a look at `loaded`,
    `loading` and `failed` ([qa-screenshots.md](qa-screenshots.md)). `TodayQaStatesTest` holds the states of Today.
+
+## A metric's page
+
+The pages of all metrics (`feature/metricdetail`) are one screen: the head, the Day card, the History card and the
+explanation. Two frames draw what is the same, rules say what to show, and each kind of metric fills in its own words:
+
+| Piece | File | What it does |
+|---|---|---|
+| `HeroRow` | `DetailHero.kt` | the head: the glyph, the hero of the kind, Retry of the weigh-in search |
+| `DetailHero` | `DetailHero.kt` | value and lines as one live region with one sentence for TalkBack; a button beside it keeps its own stop. Filled with `HeroValue`, `HeroNote`, `HeroUsual` |
+| `HistoryFrame` | `HistoryFrame.kt` | the History card: title and dates, range buttons, `switch`, `chart` or `empty`, `stats`, `footer` |
+| `HeroRules.kt` | | what the head shows in which state: value, reason for "—", Garmin's word, usual (`dayHero`, `fitnessHero`) |
+| `HistoryRules.kt` | | what the cards of Weight, VO2max and fitness age draw (`weightHistory`, `fitnessHistory`) |
+| `MetricDetailMath`, `MetricEmptyRules`, `RangeFacts` | | the series, axis and usual band; empty and zero; the facts under the numbers |
+
+A composable asks the rules and writes the words:
+
+```kotlin
+    val hero = state.dayHero(LocalUnitSystem.current)
+    val gap = hero.gap?.let { heroGapText(it) }
+    // …
+    DetailHero(spokenList(spoken)) {
+        HeroValue(hero.value?.let { formatValue(metric, it) }, unitOf(metric))
+        if (gap != null) HeroNote(gap)
+    }
+```
+
+- **A rule returns a value, an enum or a string resource, never a text**, so a plain unit test holds it (`HeroRulesTest`,
+  `HistoryRulesTest`). What every state says and draws is in `MetricHeadStatesTest` and `HistoryCardStatesTest`.
+- **`empty` and `stats` are data, the rest are slots**: the frame decides that a history with days that did not load says "not
+  loaded" and that the numbers wait for the range. A card that has no numbers without values passes none (VO2max).
+- **The value of a day is not one function for all screens**: the history of Body Battery holds the highest level, the head
+  of today the present one. `HistoryMappers` reads it for this page only.
+
+**A new metric** with one value a day needs no composable:
+
+1. an entry in `DetailMetric` with its source, chart, threshold and polarity. The compiler then asks for its name
+   (`titleRes`), topic, glyph and explanation (`aboutRes`);
+2. its value in `HistoryMappers`, and, where it has them, its unit and format (`MetricText.kt`);
+3. its place in `MetricEmptyRules` (a counter that may be 0, a night, a "why is it empty" card), in `usesBaseline` and, with
+   a word of Garmin's, in `qualifierRes`;
+4. for a Day card, its request in `MetricDetailViewModel.dayCall` and its chart in `DayCardLoader`;
+5. its row in the list of all metrics (`feature/me/AllMetricsModel.kt`), texts in every shipped language, values in
+   `SyntheticAccount` and a look at the QA screen `metric-<metric>` ([qa-screenshots.md](qa-screenshots.md)).
+
+A metric that does not fit (several series, its own switch) gets its own card on `HistoryFrame` and its rules in
+`HistoryRules.kt`, as Weight does.
