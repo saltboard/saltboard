@@ -4,7 +4,6 @@
 package io.github.saltboard.feature.trends
 
 import io.github.saltboard.core.time.DateRange
-import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.DailySleep
 import io.github.saltboard.data.model.DailySummaryV2
@@ -12,7 +11,9 @@ import io.github.saltboard.data.model.HrvSummary
 import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.repository.Fetched
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.PageParts
 import io.github.saltboard.data.repository.Part
+import io.github.saltboard.data.repository.PartRequest
 import io.github.saltboard.data.repository.PeriodCall
 import io.github.saltboard.data.repository.PeriodCalls
 import io.github.saltboard.data.repository.loadPart
@@ -77,12 +78,11 @@ data class TrendsParts(
     val current: PeriodParts,
     val previous: PeriodParts,
     val baseline: Part<List<DailySummaryV2>>? = null,
-    /**
-     * When the live data of each of the shown period's parts on hand was fetched (epoch millis);
-     * a part with final data (a closed period) or none yet has no entry.
-     */
-    val fetchedAt: Map<TrendsInput, Long> = emptyMap(),
-) {
+    /** The shown period's own parts only: the other ones bring no age ([RequestScope]). */
+    override val fetchedAt: Map<TrendsInput, Long> = emptyMap(),
+) : PageParts<TrendsParts, TrendsInput> {
+    override fun withAges(ages: Map<TrendsInput, Long>): TrendsParts = copy(fetchedAt = ages)
+
     val range: DateRange get() = current.range
 
     /** The result of [key]; null while it is pending. */
@@ -118,48 +118,12 @@ data class TrendsParts(
     val failed: List<TrendsInput>
         get() = TrendsInput.own.filter { part(it) is Part.Failed }
 
-    /**
-     * These parts with the gaps filled from [cached] (a cache peek): a part already on hand, newer
-     * or failed, is never replaced.
-     */
-    fun filledFrom(cached: TrendsParts): TrendsParts = copy(
-        current = current.filledFrom(cached.current),
-        previous = previous.filledFrom(cached.previous),
-        baseline = baseline ?: cached.baseline,
-        fetchedAt = cached.fetchedAt.filterKeys { part(it) == null } + fetchedAt,
-    )
-
-    /**
-     * [part] of [key] arrived, fetched at [updatedAtMillis] (null = final data). A failure never
-     * replaces a loaded value: the card keeps its cached value and its fetch time, so the period
-     * stays stale and the next refresh asks again (architecture.md section 3).
-     */
-    internal fun <T> merged(
-        key: TrendsInput,
-        current: Part<T>?,
-        part: Part<T>,
-        updatedAtMillis: Long?,
-        write: TrendsParts.(Part<T>) -> TrendsParts,
-    ): TrendsParts {
-        if (part is Part.Failed && current is Part.Loaded) return this
-        val ages = updatedAtMillis?.let { fetchedAt + (key to it) } ?: (fetchedAt - key)
-        return this.write(part).copy(fetchedAt = ages)
-    }
-
     companion object {
         /** Nothing of the [period] page of [range] has arrived yet. */
         fun of(period: TrendsPeriod, range: DateRange): TrendsParts =
             TrendsParts(PeriodParts(range), PeriodParts(period.previous(range)))
     }
 }
-
-private fun PeriodParts.filledFrom(cached: PeriodParts): PeriodParts = copy(
-    days = days ?: cached.days,
-    sleep = sleep ?: cached.sleep,
-    hrv = hrv ?: cached.hrv,
-    activities = activities ?: cached.activities,
-    weight = weight ?: cached.weight,
-)
 
 /** Which period a request is made for and how it follows a pull-to-refresh. */
 internal enum class RequestScope {
@@ -178,17 +142,14 @@ internal enum class RequestScope {
  * prefetch ask for the same cache keys.
  */
 class TrendsRequest<T> internal constructor(
-    val key: TrendsInput,
+    key: TrendsInput,
     private val call: PeriodCall<T>,
     private val scope: RequestScope,
-    private val read: TrendsParts.() -> Part<T>?,
-    private val write: TrendsParts.(Part<T>) -> TrendsParts,
-) {
-    /**
-     * Loads the part of the page of [parts]: its result (failures captured) and, for the shown
-     * period's own parts, the age of its live data.
-     */
-    suspend fun load(
+    read: TrendsParts.() -> Part<T>?,
+    write: TrendsParts.(Part<T>) -> TrendsParts,
+) : PartRequest<TrendsParts, TrendsInput, T>(key, read, write) {
+    /** The age of the live data comes with the shown period's own parts only. */
+    override suspend fun load(
         repository: GarminRepository,
         parts: TrendsParts,
         refresh: Boolean,
@@ -202,41 +163,6 @@ class TrendsRequest<T> internal constructor(
             Fetched(load(), null)
         }
     }
-
-    /** [parts] with [fetched] merged in by the rule of [TrendsParts.merged]. */
-    fun merge(parts: TrendsParts, fetched: Fetched<Part<T>>): TrendsParts =
-        parts.merged(key, parts.read(), fetched.value, fetched.updatedAtMillis, write)
-
-    /** Loads the part and returns how it merges into the parts on hand. */
-    suspend fun arrive(
-        repository: GarminRepository,
-        parts: TrendsParts,
-        refresh: Boolean,
-    ): TrendsArrival {
-        val fetched = load(repository, parts, refresh)
-        return TrendsArrival(key, fetched.value.errorOrNull) { merge(it, fetched) }
-    }
-
-    /**
-     * The part from the cache alone (stale entries included, never the network); null when it is
-     * not cached or cannot be read: only the network load decides that a card failed
-     * (architecture.md section 10.2 rule 9).
-     */
-    suspend fun peek(repository: GarminRepository, parts: TrendsParts): TrendsArrival? {
-        val fetched = repository.cachedOnly { load(repository, parts, refresh = false) }
-            ?.takeIf { it.value is Part.Loaded }
-            ?: return null
-        return TrendsArrival(key, error = null) { merge(it, fetched) }
-    }
-}
-
-/** A part that has arrived: its [error] (null = loaded) and how it merges into the page's parts. */
-class TrendsArrival(
-    val key: TrendsInput,
-    val error: GarminException?,
-    private val apply: (TrendsParts) -> TrendsParts,
-) {
-    fun into(parts: TrendsParts): TrendsParts = apply(parts)
 }
 
 /** The requests behind a page of Trends, one per [TrendsInput], through [PeriodCalls]. */

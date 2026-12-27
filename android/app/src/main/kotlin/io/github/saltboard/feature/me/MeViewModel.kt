@@ -249,7 +249,7 @@ class MeViewModel(
     /** Shows the parts of [requests] that are not on hand but in the cache, each on its own. */
     private suspend fun peek(requests: List<MeRequest<*>>, today: LocalDate) {
         coroutineScope {
-            for (request in requests.filterNot { it.isIn(parts) }) {
+            for (request in requests.filterNot { it.isLoadedIn(parts) }) {
                 launch { request.peek(repository, loader, today)?.let { arrive(it::into) } }
             }
         }
@@ -308,7 +308,7 @@ class MeViewModel(
     }
 
     private suspend fun isMissing(part: MeHistoryPart): Boolean = when (part) {
-        MeHistoryPart.Compared -> !parts.isNew && MeRequests.compared.any { !it.isIn(parts) }
+        MeHistoryPart.Compared -> !parts.isNew && MeRequests.compared.any { !it.isLoadedIn(parts) }
 
         MeHistoryPart.Months -> {
             if (!parts.hasMonths && OwnMonthsBuilder.mayExist(parts)) {

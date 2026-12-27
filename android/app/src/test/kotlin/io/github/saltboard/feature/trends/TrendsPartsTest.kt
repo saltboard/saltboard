@@ -34,6 +34,10 @@ class TrendsPartsTest {
     private fun <T> TrendsParts.with(key: TrendsInput, part: Part<T>, at: Long? = null) =
         (request(key) as TrendsRequest<T>).merge(this, Fetched(part, at))
 
+    @Suppress("UNCHECKED_CAST")
+    private fun <T> arrival(key: TrendsInput, part: Part<T>, at: Long) =
+        (request(key) as TrendsRequest<T>).arrival(Fetched(part, at))
+
     @Test
     fun theComparisonWeekIsTheWeekBefore() {
         assertEquals(week, empty.range)
@@ -94,10 +98,11 @@ class TrendsPartsTest {
     @Test
     fun aCachePeekFillsOnlyTheGaps() {
         val shown = empty.with(TrendsInput.Hrv, Part.Failed(offline))
-        val cached = empty
-            .with(TrendsInput.Hrv, hrv, at = 1L)
-            .with(TrendsInput.Days, Part.Loaded(emptyList<DailySummaryV2>()), at = 2L)
-        val filled = shown.filledFrom(cached)
+        val cached = listOf(
+            arrival(TrendsInput.Hrv, hrv, at = 1L),
+            arrival(TrendsInput.Days, Part.Loaded(emptyList<DailySummaryV2>()), at = 2L),
+        )
+        val filled = cached.fold(shown) { parts, arrival -> arrival.intoGap(parts) }
         // The failed part on hand stays; the missing days come from the cache with their age.
         assertTrue(filled.current.hrv is Part.Failed)
         assertTrue(filled.current.days is Part.Loaded)

@@ -263,7 +263,7 @@ class TrendsViewModel(
                             return@launch
                         }
                         // Every arrival resumes on the ViewModel's main dispatcher, one at a time.
-                        if (error != null && arrival.key in TrendsInput.own) failures += error
+                        if (error != null && request.key in TrendsInput.own) failures += error
                         parts[range] = arrival.into(partsOf(range))
                         arrivals.send(Unit)
                     }
@@ -320,15 +320,15 @@ class TrendsViewModel(
      * replaced. Never goes to Garmin.
      */
     private suspend fun peekInto(range: DateRange) {
-        val empty = TrendsParts.of(TrendsPeriod.of(range), range)
+        val before = partsOf(range)
         val cached = coroutineScope {
-            TrendsRequests.all.map { async { it.peek(repository, empty) } }
+            TrendsRequests.all.map { async { it.peek(repository, before) } }
                 .awaitAll()
-                .fold(empty) { found, arrival -> arrival?.into(found) ?: found }
+                .filterNotNull()
         }
         val current = partsOf(range)
-        val filled = current.filledFrom(cached)
-        if (filled == current) return
+        val filled = cached.fold(current) { parts, arrival -> arrival.intoGap(parts) }
+        if (filled === current) return
         parts[range] = filled
         rebuild(range, fromCache = true)
     }

@@ -16,7 +16,9 @@ import io.github.saltboard.data.repository.DayCall
 import io.github.saltboard.data.repository.DayCalls
 import io.github.saltboard.data.repository.Fetched
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.PageParts
 import io.github.saltboard.data.repository.Part
+import io.github.saltboard.data.repository.PartRequest
 import io.github.saltboard.data.repository.loadPart
 import java.time.LocalDate
 
@@ -61,13 +63,11 @@ data class TodayParts(
     val vo2Max: Part<List<MaxMetDay>>? = null,
     val context: Part<List<DailySummaryV2>>? = null,
     val nights: Part<List<DailySleep>>? = null,
-    /**
-     * When the live data of each part on hand was fetched (epoch millis); a part with final data
-     * (a settled day) or none yet has no entry.
-     */
-    val fetchedAt: Map<DayPart, Long> = emptyMap(),
+    override val fetchedAt: Map<DayPart, Long> = emptyMap(),
     val wanted: Set<DayPart> = DayPart.entries.toSet(),
-) {
+) : PageParts<TodayParts, DayPart> {
+    override fun withAges(ages: Map<DayPart, Long>): TodayParts = copy(fetchedAt = ages)
+
     /** The result of [key]; null while it is pending. */
     fun part(key: DayPart): Part<*>? = when (key) {
         DayPart.Summary -> summary
@@ -101,40 +101,6 @@ data class TodayParts(
         get() = DayPart.entries.filter { it in wanted && it !in SILENT }
             .mapNotNull { part(it)?.errorOrNull }
 
-    /**
-     * These parts with the gaps filled from [cached] (a cache peek): a part already on hand, newer
-     * or failed, is never replaced.
-     */
-    fun filledFrom(cached: TodayParts): TodayParts = copy(
-        summary = summary ?: cached.summary,
-        sleep = sleep ?: cached.sleep,
-        hrv = hrv ?: cached.hrv,
-        heartRate = heartRate ?: cached.heartRate,
-        bodyBattery = bodyBattery ?: cached.bodyBattery,
-        activities = activities ?: cached.activities,
-        vo2Max = vo2Max ?: cached.vo2Max,
-        context = context ?: cached.context,
-        nights = nights ?: cached.nights,
-        fetchedAt = cached.fetchedAt.filterKeys { part(it) == null } + fetchedAt,
-    )
-
-    /**
-     * [part] of [key] arrived, fetched at [updatedAtMillis] (null = final data). A failure never
-     * replaces a loaded value: the card keeps its cached value and its fetch time, so the day stays
-     * stale and the next refresh asks again (architecture.md section 3).
-     */
-    internal fun <T> merged(
-        key: DayPart,
-        current: Part<T>?,
-        part: Part<T>,
-        updatedAtMillis: Long?,
-        write: TodayParts.(Part<T>) -> TodayParts,
-    ): TodayParts {
-        if (part is Part.Failed && current is Part.Loaded) return this
-        val ages = updatedAtMillis?.let { fetchedAt + (key to it) } ?: (fetchedAt - key)
-        return this.write(part).copy(fetchedAt = ages)
-    }
-
     companion object {
         /**
          * Parts whose failure nothing on the screen names: the baselines of the context, and the
@@ -149,48 +115,18 @@ data class TodayParts(
  * background refresh (`FreshDataRefresher`) ask for the same cache keys.
  */
 class DayRequest<T> internal constructor(
-    val key: DayPart,
+    key: DayPart,
     val call: DayCall<T>,
-    private val read: TodayParts.() -> Part<T>?,
-    private val write: TodayParts.(Part<T>) -> TodayParts,
-) {
-    /** Loads the part of [date]: its result (failures captured) and the age of its live data. */
-    suspend fun load(
+    read: TodayParts.() -> Part<T>?,
+    write: TodayParts.(Part<T>) -> TodayParts,
+) : PartRequest<TodayParts, DayPart, T>(key, read, write) {
+    override suspend fun load(
         repository: GarminRepository,
-        date: LocalDate,
+        parts: TodayParts,
         refresh: Boolean,
     ): Fetched<Part<T>> = repository.withDataAge {
-        loadPart { call.load(repository, date, refresh) }
+        loadPart { call.load(repository, parts.date, refresh) }
     }
-
-    /** [parts] with [fetched] merged in by the rule of [TodayParts.merged]. */
-    fun merge(parts: TodayParts, fetched: Fetched<Part<T>>): TodayParts =
-        parts.merged(key, parts.read(), fetched.value, fetched.updatedAtMillis, write)
-
-    /** Loads the part and returns how it merges into the parts on hand, for any [DayRequest]. */
-    suspend fun arrive(repository: GarminRepository, date: LocalDate, refresh: Boolean): Arrival {
-        val fetched = load(repository, date, refresh)
-        return Arrival(key, fetched.value.errorOrNull) { merge(it, fetched) }
-    }
-
-    /**
-     * The part of [date] from the cache alone (stale entries included, never the network);
-     * null when it is not cached or cannot be read: only the network load decides that a card
-     * failed (architecture.md section 10.2 rule 9).
-     */
-    suspend fun peek(repository: GarminRepository, date: LocalDate): Arrival? =
-        repository.cachedOnly { load(repository, date, refresh = false) }
-            ?.takeIf { it.value is Part.Loaded }
-            ?.let { fetched -> Arrival(key, error = null) { merge(it, fetched) } }
-}
-
-/** A part that has arrived: its [error] (null = loaded) and how it merges into the day's parts. */
-class Arrival(
-    val key: DayPart,
-    val error: GarminException?,
-    private val apply: (TodayParts) -> TodayParts,
-) {
-    fun into(parts: TodayParts): TodayParts = apply(parts)
 }
 
 /** The requests behind Today's cards, one per [DayPart], each through its shared [DayCalls] call. */
