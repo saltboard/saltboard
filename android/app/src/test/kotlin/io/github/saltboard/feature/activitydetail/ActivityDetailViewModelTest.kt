@@ -11,27 +11,23 @@ import io.github.saltboard.data.model.ActivityDetails
 import io.github.saltboard.data.model.GeoPoint
 import io.github.saltboard.data.model.GeoPolyline
 import io.github.saltboard.testing.FakeOutings
-import java.io.File
+import io.github.saltboard.testing.MainDispatcherRule
 import java.io.IOException
-import java.nio.file.Files
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 /**
  * Activity detail: the summary shows before the details download finishes, and a details failure
@@ -41,19 +37,14 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class ActivityDetailViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()
-    private lateinit var dir: File
 
-    @Before
-    fun setUp() {
-        Dispatchers.setMain(dispatcher)
-        dir = Files.createTempDirectory("saltboard-fit").toFile()
-    }
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
 
-    @After
-    fun tearDown() {
-        Dispatchers.resetMain()
-        dir.deleteRecursively()
-    }
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val dir get() = folder.root
 
     private fun TestScope.viewModel(repo: DetailRepository) = ActivityDetailViewModel(
         7L,

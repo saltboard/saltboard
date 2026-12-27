@@ -5,11 +5,9 @@ package io.github.saltboard.feature.trends
 
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.model.WeightEntry
-import io.github.saltboard.data.prefetch.PrefetchConditions
 import io.github.saltboard.data.prefetch.PrefetchGate
 import io.github.saltboard.data.prefetch.PrefetchPlanner
 import io.github.saltboard.data.prefetch.PrefetchRules
-import io.github.saltboard.data.prefetch.PrefetchState
 import io.github.saltboard.data.prefetch.Prefetcher
 import io.github.saltboard.data.prefetch.RepositoryPrefetchTarget
 import io.github.saltboard.data.repository.PeriodKind
@@ -17,26 +15,26 @@ import io.github.saltboard.data.repository.PrefetchFocus
 import io.github.saltboard.data.repository.PrefetchItem
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
+import io.github.saltboard.testing.FakePrefetchGate
+import io.github.saltboard.testing.MainDispatcherRule
+import io.github.saltboard.testing.settle
+import io.github.saltboard.testing.testPrefetcher
 import java.time.LocalDate
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 /**
@@ -46,15 +44,13 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class TrendsViewModelPrefetchTest {
     private val dispatcher = StandardTestDispatcher()
+
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
+
     private val today = LocalDate.parse("2026-12-03")
     private val thisWeek = DateRange.isoWeek(today)
     private val lastWeek = PrefetchPlanner.shift(thisWeek, PeriodKind.Week, -1)
-
-    @Before
-    fun setUp() = Dispatchers.setMain(dispatcher)
-
-    @After
-    fun tearDown() = Dispatchers.resetMain()
 
     private fun TestScope.viewModel(repo: FakeGarminRepository, prefetcher: Prefetcher? = null) =
         TrendsViewModel(
@@ -65,28 +61,12 @@ class TrendsViewModelPrefetchTest {
             compute = dispatcher,
         )
 
-    /** No foreground request in flight (or [busy] ones). */
-    private class FakeGate(busy: Int = 0, private val coolingDown: Boolean = false) :
-        PrefetchGate {
-        override val foregroundInFlight = MutableStateFlow(busy)
-
-        override fun isCoolingDown() = coolingDown
-    }
-
     /** The real prefetcher over [repo], on Wi-Fi, in virtual time. */
     private fun TestScope.prefetcher(
         repo: FakeGarminRepository,
-        gate: PrefetchGate = FakeGate(),
+        gate: PrefetchGate = FakePrefetchGate(),
         rules: PrefetchRules = PrefetchRules.App,
-    ) = Prefetcher(
-        target = RepositoryPrefetchTarget(repo),
-        gate = gate,
-        conditions = PrefetchConditions { PrefetchState(allowed = true, metered = false) },
-        scope = backgroundScope,
-        dispatcher = dispatcher,
-        clock = FakeClock({ today }, { testScheduler.currentTime }),
-        rules = rules,
-    )
+    ) = testPrefetcher(RepositoryPrefetchTarget(repo), today, gate, rules)
 
     /**
      * Garmin names a weigh-in before every range, so the Weight card needs no backwards search
@@ -94,12 +74,6 @@ class TrendsViewModelPrefetchTest {
      */
     private fun repositoryWithWeighIn() = FakeGarminRepository().apply {
         weightPrevious = WeightEntry(calendarDate = "2026-06-01", date = 1L, weight = 80_000.0)
-    }
-
-    /** Lets the prefetch worker (backgroundScope, ignored by advanceUntilIdle) run for a while. */
-    private fun TestScope.settle() {
-        testScheduler.advanceTimeBy(10 * 60_000L)
-        testScheduler.runCurrent()
     }
 
     /** Every state [TrendsViewModel.state] emits from now on. */
@@ -299,7 +273,7 @@ class TrendsViewModelPrefetchTest {
     @Test
     fun theOtherLengthRespectsTheCooldown() = runTest(dispatcher) {
         val repo = FakeGarminRepository()
-        val vm = viewModel(repo, prefetcher(repo, FakeGate(coolingDown = true)))
+        val vm = viewModel(repo, prefetcher(repo, FakePrefetchGate(coolingDown = true)))
         settle()
         val month = DateRange.month(today)
         assertTrue("${repo.network}", repo.network.none { "$month" in it })
@@ -351,7 +325,7 @@ class TrendsViewModelPrefetchTest {
     @Test
     fun swipeDropsThePrefetchQueue() = runTest(dispatcher) {
         val repo = FakeGarminRepository()
-        val prefetcher = prefetcher(repo, FakeGate(busy = 1))
+        val prefetcher = prefetcher(repo, FakePrefetchGate(busy = 1))
         val vm = viewModel(repo, prefetcher)
         advanceUntilIdle()
         assertTrue(prefetcher.queuedKeys.isNotEmpty())
@@ -366,7 +340,7 @@ class TrendsViewModelPrefetchTest {
         // A foreground request keeps the worker waiting, so the queue shows who has the focus.
         val prefetcher = prefetcher(
             repo,
-            FakeGate(busy = 1),
+            FakePrefetchGate(busy = 1),
             PrefetchRules.App.copy(warmPeriods = emptySet()),
         )
         val vm = viewModel(repo, prefetcher)

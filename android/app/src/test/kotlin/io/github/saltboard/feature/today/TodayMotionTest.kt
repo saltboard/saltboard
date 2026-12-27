@@ -16,15 +16,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.art.rememberAnimatorDurationScale
 import io.github.saltboard.core.ui.theme.SaltboardLightTopicColors
 import io.github.saltboard.core.ui.theme.SaltboardTheme
-import io.github.saltboard.testing.FakeAppLanguage
+import io.github.saltboard.testing.LocaleRule
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -47,20 +45,17 @@ import org.robolectric.annotation.GraphicsMode
 )
 class TodayMotionTest {
     @get:Rule
+    val locales = LocaleRule(phone = "en-GB")
+
+    @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private var motion by mutableStateOf(HeroMotion())
     private var seenScale = -1f
 
-    @Before
-    fun setUp() {
-        AppLocale.load(FakeAppLanguage(system = listOf("en-GB")))
-    }
-
     @After
     fun tearDown() {
         setScale(1f)
-        AppLocale.unload()
     }
 
     @Test

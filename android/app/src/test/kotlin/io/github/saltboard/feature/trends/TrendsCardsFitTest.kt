@@ -9,6 +9,7 @@ import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.SportTotal
 import io.github.saltboard.feature.today.TodayFitTest
 import io.github.saltboard.feature.trends.TrendsSamples.failing
+import io.github.saltboard.testing.shippedLanguages
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner

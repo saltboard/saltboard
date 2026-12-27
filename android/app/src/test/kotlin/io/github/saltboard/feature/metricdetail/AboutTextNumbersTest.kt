@@ -11,13 +11,11 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import io.github.saltboard.core.metric.DetailMetric
-import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.core.ui.GuideNumbers
 import io.github.saltboard.core.ui.theme.SaltboardTheme
-import io.github.saltboard.testing.FakeAppLanguage
+import io.github.saltboard.testing.LocaleRule
 import java.util.Locale
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -38,13 +36,10 @@ import org.robolectric.annotation.Config
 @Config(sdk = [35], application = android.app.Application::class)
 class AboutTextNumbersTest {
     @get:Rule
-    val compose = createAndroidComposeRule<ComponentActivity>()
+    val locales = LocaleRule()
 
-    @After
-    fun tearDown() {
-        AppLocale.unload()
-        FormatSymbols.use()
-    }
+    @get:Rule
+    val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Test
     @Config(qualifiers = "ar-rEG")
@@ -76,7 +71,7 @@ class AboutTextNumbersTest {
 
     /** The texts of every metric's About card in [tag], drawn in one column. */
     private fun aboutTexts(tag: String): List<String> {
-        AppLocale.load(FakeAppLanguage(system = listOf(tag)))
+        locales.usePhone(tag)
         val app = RuntimeEnvironment.getApplication()
         val config = Configuration(app.resources.configuration)
             .apply { setLocale(Locale.forLanguageTag(tag)) }

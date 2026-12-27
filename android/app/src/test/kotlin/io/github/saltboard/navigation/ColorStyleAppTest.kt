@@ -24,6 +24,7 @@ import io.github.saltboard.qa.QaStart
 import io.github.saltboard.qa.QaState
 import io.github.saltboard.qa.SyntheticAccount
 import io.github.saltboard.qa.SyntheticGarminRepository
+import io.github.saltboard.testing.LocaleRule
 import io.github.saltboard.testing.settle
 import io.github.saltboard.testing.settleUntil
 import io.github.saltboard.testing.showsLoading
@@ -58,6 +59,9 @@ import org.robolectric.annotation.GraphicsMode
     qualifiers = "en-rUS-w411dp-h914dp-notnight-mdpi",
 )
 class ColorStyleAppTest {
+    @get:Rule
+    val locales = LocaleRule()
+
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 

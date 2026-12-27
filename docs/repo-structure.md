@@ -33,7 +33,7 @@ saltboard/
 │   ├── .editorconfig               ktlint config (docs/code-quality-tooling.md)
 │   ├── build-logic/                included build: Gradle task classes and plugins of the app build
 │   ├── app/                        the app module; generated art and tables in app/src/generated/kotlin
-│   └── docs/                       Android-only docs: architecture.md, design.md (M3E), translucent-bars.md,
+│   └── docs/                       Android-only docs: architecture.md, patterns.md, design.md (M3E), translucent-bars.md,
 │                                   code-quality-tooling.md, qa-screenshots.md, release-signing.md
 ```
 

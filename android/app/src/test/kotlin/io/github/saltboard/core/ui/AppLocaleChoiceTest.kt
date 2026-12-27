@@ -4,10 +4,11 @@
 package io.github.saltboard.core.ui
 
 import io.github.saltboard.testing.FakeAppLanguage
+import io.github.saltboard.testing.LocaleRule
 import java.util.Locale
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Rule
 import org.junit.Test
 
 /**
@@ -16,8 +17,8 @@ import org.junit.Test
  * Automatic; and the language the Automatic row names.
  */
 class AppLocaleChoiceTest {
-    @After
-    fun tearDown() = AppLocale.unload()
+    @get:Rule
+    val locales = LocaleRule()
 
     private fun resolve(choice: String?, vararg system: String): String =
         AppLocale.resolve(system.map(Locale::forLanguageTag), choice).toLanguageTag()

@@ -23,27 +23,25 @@ import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.navigation.ShortNavBarLabelsRenderTest
 import io.github.saltboard.qa.QaRequest
-import org.junit.rules.ExternalResource
 import org.robolectric.RuntimeEnvironment
 
 /**
- * The phone and the app in a shipped [language] (its resources, formats and direction). Outside the
- * compose rule, so it is set before the activity starts.
+ * The phone and the app in a shipped [language] (its resources, formats and direction), in a window
+ * of the [window] qualifiers where the usual one does not fit the test. Outside the compose rule,
+ * so it is set before the activity starts.
  */
-class ShippedLanguageRule(private val language: String) : ExternalResource() {
+class ShippedLanguageRule(private val language: String, private val window: String? = null) :
+    LocaleRule(phone = QaRequest.systemLocale(language).toLanguageTag()) {
     override fun before() {
+        super.before()
         RuntimeEnvironment.setQualifiers(ShortNavBarLabelsRenderTest.qualifiers(language))
-        AppLocale.load(
-            FakeAppLanguage(system = listOf(QaRequest.systemLocale(language).toLanguageTag())),
-        )
+        window?.let { RuntimeEnvironment.setQualifiers("+$it") }
         FormatSymbols.load(RuntimeEnvironment.getApplication().resources)
     }
-
-    override fun after() {
-        AppLocale.unload()
-        FormatSymbols.use()
-    }
 }
+
+/** Every shipped language, as the parameters of a test class that runs once for each. */
+fun shippedLanguages(): List<Array<Any>> = AppLocale.SHIPPED.map { arrayOf<Any>(it) }
 
 /** A window to lay a component out in; its name is the test tag of what [InWindow] shows. */
 data class WindowSize(val widthDp: Int, val fontScale: Float) {

@@ -13,6 +13,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import io.github.saltboard.R
 import io.github.saltboard.navigation.SaltboardRoot
+import io.github.saltboard.testing.LocaleRule
 import io.github.saltboard.testing.settle
 import io.github.saltboard.testing.settleUntil
 import org.junit.Assert.assertEquals
@@ -35,6 +36,9 @@ import org.robolectric.annotation.Config
     qualifiers = "en-rUS-w411dp-h914dp-mdpi",
 )
 class OneMessagePerStateTest(private val screen: String, private val state: String) {
+    @get:Rule
+    val locales = LocaleRule()
+
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 

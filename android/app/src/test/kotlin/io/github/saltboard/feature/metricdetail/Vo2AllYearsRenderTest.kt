@@ -23,17 +23,14 @@ import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.Vo2Blocks
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.time.DateRange
-import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.data.error.GarminException
-import io.github.saltboard.testing.FakeAppLanguage
+import io.github.saltboard.testing.LocaleRule
 import io.github.saltboard.testing.assertReadsOnly
 import java.time.LocalDate
-import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -53,22 +50,15 @@ import org.robolectric.annotation.Config
 )
 class Vo2AllYearsRenderTest {
     @get:Rule
+    val locales = LocaleRule(phone = "en-GB")
+
+    @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val today = LocalDate.parse("2026-12-05")
     private var shown by mutableStateOf(state())
     private var earlierTaps = 0
     private var sport: Vo2Sport? = null
-
-    @Before
-    fun setUp() {
-        AppLocale.load(FakeAppLanguage(system = listOf("en-GB")))
-    }
-
-    @After
-    fun tearDown() {
-        AppLocale.unload()
-    }
 
     private fun string(id: Int, vararg args: Any): String = compose.activity.getString(id, *args)
 

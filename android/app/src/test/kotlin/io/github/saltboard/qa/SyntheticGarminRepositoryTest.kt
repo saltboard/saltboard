@@ -13,7 +13,6 @@ import io.github.saltboard.data.repository.JoinedSession
 import io.github.saltboard.data.repository.loadSession
 import io.github.saltboard.feature.joined.joinedUi
 import java.io.File
-import java.nio.file.Files
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -25,10 +24,15 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 /** Each [QaState] answers, fails or holds the requests the way the screens expect. */
 class SyntheticGarminRepositoryTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
     private val now = LocalDateTime.parse("2031-03-11T12:00:00")
     private val nowMillis = Instant.parse("2031-03-11T12:00:00Z").toEpochMilli()
 
@@ -54,12 +58,11 @@ class SyntheticGarminRepositoryTest {
     fun offlineAnOlderSessionHasNoFile() = runTest {
         val repo = repository(QaState.Offline, QaDataSet.TwoWakesurfSessions)
         val (newest, older) = repo.activitiesIn(DateRange.day(today)).map { it.activityId }
-        val target = File.createTempFile("saltboard", ".zip")
+        val target = folder.newFile()
         assertNotNull(repo.activity(older))
         assertEquals(ActivityFileDownload.Saved, repo.downloadActivityFile(newest, target))
         val error = runCatching { repo.downloadActivityFile(older, target) }.exceptionOrNull()
         assertTrue("$error", error is GarminException.Network)
-        target.delete()
     }
 
     /** The renders of the joined view show all of it: numbers, tracks and heart rate. */
@@ -67,8 +70,7 @@ class SyntheticGarminRepositoryTest {
     fun anOutingFillsTheJoinedView() = runTest {
         val repo = repository(QaState.Loaded, QaDataSet.ThreeWakesurfSessions)
         val io = StandardTestDispatcher(testScheduler)
-        val dir = Files.createTempDirectory("qa-joined").toFile()
-        val files = ActivityRunsStore(repo, dir, SessionFence(), io, io)
+        val files = ActivityRunsStore(repo, folder.root, SessionFence(), io, io)
         val parts = repo.activitiesIn(DateRange.day(today)).reversed().map {
             JoinedSession(loadSession(it.activityId, repo, files), it)
         }
@@ -77,7 +79,6 @@ class SyntheticGarminRepositoryTest {
         assertTrue(ui.hasWaves)
         assertTrue(ui.hasTrack)
         assertTrue(checkNotNull(ui.heartRate).parts.all { it.y.size > 1 })
-        dir.deleteRecursively()
     }
 
     @Test
@@ -207,7 +208,7 @@ class SyntheticGarminRepositoryTest {
     fun fitFileIsTheSyntheticFixture() = runTest {
         val repo = repository(QaState.Loaded, QaDataSet.RunWithLaps)
         val id = repo.activities(0, 1).single().activityId
-        val target = File(Files.createTempDirectory("qa-fit").toFile(), "run.zip")
+        val target = File(folder.root, "run.zip")
         assertEquals(ActivityFileDownload.Saved, repo.downloadActivityFile(id, target))
         val fixture = javaClass.classLoader!!.getResource("fixtures/fit_run_laps_synthetic.zip")!!
         assertTrue(target.readBytes().contentEquals(fixture.readBytes()))

@@ -1,6 +1,6 @@
 # Saltboard — Architecture
 
-Read with `docs/product.md`, `design.md`, `docs/health.md`.
+Read with `docs/product.md`, `design.md`, `docs/health.md`; how recurring things are written: `patterns.md`.
 
 Saltboard is a single-module, single-user Android app (`io.github.saltboard`) that reads the user's own data from
 Garmin's official **Personal API**. No backend, no analytics, no Google services.
@@ -430,7 +430,7 @@ Planned structural changes are tracked as GitHub issues.
   `RequestRangesTest` (buckets + live tail), `FreshnessLabelTest`.
 - ViewModels take the `GarminRepository` interface and the other `data.repository` interfaces, so they can be
   tested with fakes (`testing/FakeGarminRepository`, `FakeActivityExtras`, `FakeShareExporter`, `FakeSession`)
-  and a `FakeClock`.
+  and a `FakeClock`. Rules and builders for the setup: `patterns.md` "Tests".
 - A few Robolectric tests render Compose (compact navigation, CJK text) and, only on request, the RTL
   previews (`-PrtlPreviews`) and the QA screenshots (`-PqaScreenshots`; `docs/code-quality-tooling.md`).
 - No instrumented tests yet (no emulator in CI).

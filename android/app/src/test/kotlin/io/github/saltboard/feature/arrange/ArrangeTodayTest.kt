@@ -37,15 +37,12 @@ import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
-import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.data.model.TodayArrangement
 import io.github.saltboard.data.model.TodayCard
-import io.github.saltboard.testing.FakeAppLanguage
-import org.junit.After
+import io.github.saltboard.testing.LocaleRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -64,19 +61,14 @@ import org.robolectric.annotation.Config
 )
 class ArrangeTodayTest {
     @get:Rule
+    val locales = LocaleRule(phone = "en-GB")
+
+    @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private var state by mutableStateOf(ArrangeTodayUiState(TodayArrangement.Default))
     private val arrangement: TodayArrangement get() = checkNotNull(state.arrangement)
     private val haptics = mutableListOf<HapticFeedbackType>()
-
-    @Before
-    fun setUp() {
-        AppLocale.load(FakeAppLanguage(system = listOf("en-GB")))
-    }
-
-    @After
-    fun tearDown() = AppLocale.unload()
 
     private fun edit(change: (TodayArrangement) -> TodayArrangement) {
         state = state.copy(arrangement = change(arrangement))

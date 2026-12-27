@@ -3,12 +3,13 @@
 
 package io.github.saltboard.core.ui
 
+import io.github.saltboard.testing.LocaleRule
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.util.Locale
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 /**
@@ -20,19 +21,12 @@ import org.junit.Test
  * tests count it as shipped ([AppLocale.shipped]) to check its own patterns.
  */
 class TimeFormatTest {
-    private lateinit var saved: Locale
+    @get:Rule
+    val locales = LocaleRule(Locale.US)
 
     @Before
     fun setUp() {
-        saved = Locale.getDefault()
-        Locale.setDefault(Locale.US)
         AppLocale.shipped = AppLocale.SHIPPED.toSet() + "fi"
-    }
-
-    @After
-    fun tearDown() {
-        Locale.setDefault(saved)
-        AppLocale.shipped = AppLocale.SHIPPED.toSet()
     }
 
     private fun String.plain(): String = replace(' ', ' ').replace(' ', ' ')

@@ -20,6 +20,7 @@ import io.github.saltboard.qa.QaScroll
 import io.github.saltboard.qa.QaScroller
 import io.github.saltboard.qa.QaStart
 import io.github.saltboard.qa.SyntheticApp
+import io.github.saltboard.testing.LocaleRule
 import io.github.saltboard.testing.settle
 import io.github.saltboard.testing.settleUntil
 import io.github.saltboard.testing.shows
@@ -51,6 +52,9 @@ import org.robolectric.shadows.ShadowLooper
     qualifiers = "en-rUS-w411dp-h891dp-xhdpi",
 )
 class TabPageRoomTest {
+    @get:Rule
+    val locales = LocaleRule()
+
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 

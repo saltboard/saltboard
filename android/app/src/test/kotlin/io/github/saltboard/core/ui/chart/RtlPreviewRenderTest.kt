@@ -39,6 +39,7 @@ import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.testing.LocaleRule
 import java.io.File
 import java.time.LocalTime
 import org.junit.Assert.assertTrue
@@ -67,6 +68,9 @@ import org.robolectric.annotation.GraphicsMode
     application = android.app.Application::class,
 )
 class RtlPreviewRenderTest {
+    @get:Rule
+    val locales = LocaleRule()
+
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 

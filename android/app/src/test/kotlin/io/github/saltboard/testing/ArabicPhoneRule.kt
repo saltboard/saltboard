@@ -3,10 +3,8 @@
 
 package io.github.saltboard.testing
 
-import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.FormatSymbols
 import java.util.Locale
-import org.junit.rules.ExternalResource
 import org.robolectric.RuntimeEnvironment
 
 /**
@@ -14,17 +12,12 @@ import org.robolectric.RuntimeEnvironment
  * the Emirates (`AE`). Its window is so tall that a whole page is composed. Outside the compose
  * rule, so it is set before the activity starts.
  */
-class ArabicPhoneRule(private val region: String) : ExternalResource() {
+class ArabicPhoneRule(private val region: String) : LocaleRule(phone = "ar-$region") {
     val locale: Locale = Locale.forLanguageTag("ar-$region")
 
     override fun before() {
+        super.before()
         RuntimeEnvironment.setQualifiers("ar-r$region-ldrtl-w411dp-h5000dp-mdpi")
-        AppLocale.load(FakeAppLanguage(system = listOf(locale.toLanguageTag())))
         FormatSymbols.load(RuntimeEnvironment.getApplication().resources)
-    }
-
-    override fun after() {
-        AppLocale.unload()
-        FormatSymbols.use()
     }
 }

@@ -3,15 +3,14 @@
 
 package io.github.saltboard.core.ui.components
 
-import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.Bidi
+import io.github.saltboard.testing.LocaleRule
 import java.time.LocalDateTime
 import java.util.Locale
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 /**
@@ -20,19 +19,8 @@ import org.junit.Test
  * and neither breaks across lines. Synthetic values.
  */
 class ActivityFactsTest {
-    private lateinit var saved: Locale
-
-    @Before
-    fun setUp() {
-        saved = Locale.getDefault()
-        Locale.setDefault(Locale.US)
-        AppLocale.shipped = AppLocale.SHIPPED.toSet()
-    }
-
-    @After
-    fun tearDown() {
-        Locale.setDefault(saved)
-    }
+    @get:Rule
+    val locales = LocaleRule(Locale.US)
 
     private val evening = LocalDateTime.of(2026, 12, 23, 20, 50)
 

@@ -26,21 +26,18 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
-import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.unbrokenUnit
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.fit.FitRuns
 import io.github.saltboard.data.model.ActivityLap
 import io.github.saltboard.data.model.ActivityRuns
-import io.github.saltboard.testing.FakeAppLanguage
+import io.github.saltboard.testing.LocaleRule
 import io.github.saltboard.testing.assertReadsOnly
 import io.github.saltboard.testing.exposedTexts
 import io.github.saltboard.testing.talkBackText
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -62,17 +59,10 @@ import org.robolectric.annotation.Config
 )
 class LapsCardTalkBackTest {
     @get:Rule
+    val locales = LocaleRule(phone = "en-US")
+
+    @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
-
-    @Before
-    fun setUp() {
-        AppLocale.load(FakeAppLanguage(system = listOf("en-US")))
-    }
-
-    @After
-    fun tearDown() {
-        AppLocale.unload()
-    }
 
     @Test
     fun rowingLapsReadTheSplitPer500Meters() {

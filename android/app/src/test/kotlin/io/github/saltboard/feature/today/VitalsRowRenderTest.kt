@@ -12,7 +12,6 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
-import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.testing.HAS_LAYOUT
 import io.github.saltboard.testing.ShippedLanguageRule
@@ -20,6 +19,7 @@ import io.github.saltboard.testing.WindowSize
 import io.github.saltboard.testing.assertNoProblems
 import io.github.saltboard.testing.holds
 import io.github.saltboard.testing.isInside
+import io.github.saltboard.testing.shippedLanguages
 import io.github.saltboard.testing.showInWindows
 import io.github.saltboard.testing.textLayout
 import io.github.saltboard.testing.textProblems
@@ -164,6 +164,6 @@ class VitalsRowRenderTest(private val language: String) {
 
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-        fun languages(): List<Array<Any>> = AppLocale.SHIPPED.map { arrayOf<Any>(it) }
+        fun languages(): List<Array<Any>> = shippedLanguages()
     }
 }

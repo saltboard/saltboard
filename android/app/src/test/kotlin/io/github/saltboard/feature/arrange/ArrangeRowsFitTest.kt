@@ -8,6 +8,7 @@ import androidx.compose.ui.res.stringResource
 import io.github.saltboard.R
 import io.github.saltboard.data.model.TodayCard
 import io.github.saltboard.feature.today.TodayFitTest
+import io.github.saltboard.testing.shippedLanguages
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner

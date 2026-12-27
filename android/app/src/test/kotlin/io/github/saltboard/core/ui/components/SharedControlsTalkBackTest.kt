@@ -10,18 +10,15 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.units.ClockFormat
 import io.github.saltboard.core.units.UnitSystem
-import io.github.saltboard.testing.FakeAppLanguage
+import io.github.saltboard.testing.LocaleRule
 import io.github.saltboard.testing.assertReadsOnly
 import io.github.saltboard.testing.talkBackText
 import java.time.YearMonth
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -41,17 +38,10 @@ import org.robolectric.annotation.Config
 )
 class SharedControlsTalkBackTest {
     @get:Rule
+    val locales = LocaleRule(phone = "en-GB")
+
+    @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
-
-    @Before
-    fun setUp() {
-        AppLocale.load(FakeAppLanguage(system = listOf("en-GB")))
-    }
-
-    @After
-    fun tearDown() {
-        AppLocale.unload()
-    }
 
     @Test
     fun theUnitToggleReadsEachSystemOnce() {

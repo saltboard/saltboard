@@ -8,11 +8,9 @@ import androidx.annotation.PluralsRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import io.github.saltboard.R
-import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.spokenActivityDuration
 import io.github.saltboard.core.ui.spokenWhole
-import io.github.saltboard.testing.FakeAppLanguage
-import org.junit.After
+import io.github.saltboard.testing.LocaleRule
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -29,12 +27,10 @@ import org.robolectric.annotation.Config
 @Config(sdk = [35], application = android.app.Application::class)
 class SpokenTextLanguagesTest {
     @get:Rule
-    val compose = createAndroidComposeRule<ComponentActivity>()
+    val locales = LocaleRule()
 
-    @After
-    fun tearDown() {
-        AppLocale.unload()
-    }
+    @get:Rule
+    val compose = createAndroidComposeRule<ComponentActivity>()
 
     /** The measure word of the noun, and full-width marks. */
     @Test
@@ -222,7 +218,7 @@ class SpokenTextLanguagesTest {
     )
 
     private fun assertReads(tag: String, vararg texts: Spoken) {
-        AppLocale.load(FakeAppLanguage(system = listOf(tag)))
+        locales.usePhone(tag)
         val read = mutableListOf<String>()
         compose.setContent {
             read.clear()

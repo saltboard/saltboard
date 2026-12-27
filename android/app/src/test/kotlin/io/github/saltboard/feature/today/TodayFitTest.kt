@@ -20,7 +20,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
-import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.testing.HAS_LAYOUT
@@ -150,9 +149,4 @@ abstract class TodayFitTest(private val language: String) {
     private fun node(size: WindowSize, tag: String) =
         compose.onAllNodes(size.holds() and hasTestTag(tag), useUnmergedTree = true)
             .fetchSemanticsNodes().single()
-
-    companion object {
-        internal fun shippedLanguages(): List<Array<Any>> =
-            AppLocale.SHIPPED.map { arrayOf<Any>(it) }
-    }
 }

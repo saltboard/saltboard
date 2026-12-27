@@ -12,12 +12,13 @@ import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivityRuns
 import io.github.saltboard.data.model.ActivitySummary
 import io.github.saltboard.data.model.ActivityType
+import io.github.saltboard.testing.LocaleRule
 import java.util.Locale
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 /**
@@ -26,16 +27,8 @@ import org.junit.Test
  * fixtures/fit/make_synthetic_fit.py.
  */
 class YardPoolModelTest {
-    private lateinit var savedLocale: Locale
-
-    @Before
-    fun setUp() {
-        savedLocale = Locale.getDefault()
-        Locale.setDefault(Locale.US)
-    }
-
-    @After
-    fun tearDown() = Locale.setDefault(savedLocale)
+    @get:Rule
+    val locales = LocaleRule(Locale.US)
 
     private fun fit(name: String): ActivityRuns {
         val file = requireNotNull(javaClass.classLoader?.getResource("fixtures/$name"))

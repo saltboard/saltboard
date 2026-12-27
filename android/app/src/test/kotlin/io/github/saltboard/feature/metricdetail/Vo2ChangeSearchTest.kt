@@ -15,20 +15,17 @@ import io.github.saltboard.data.model.MaxMetValue
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
+import io.github.saltboard.testing.MainDispatcherRule
 import io.github.saltboard.testing.missIfCacheOnly
 import java.time.LocalDate
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 /**
@@ -39,13 +36,11 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class Vo2ChangeSearchTest {
     private val dispatcher = UnconfinedTestDispatcher()
+
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
+
     private val today = LocalDate.parse("2026-12-05")
-
-    @Before
-    fun setUp() = Dispatchers.setMain(dispatcher)
-
-    @After
-    fun tearDown() = Dispatchers.resetMain()
 
     /** Answers each VO2max call with the [maxMet] days of its range and records the call. */
     private class Repo(val fake: FakeGarminRepository = FakeGarminRepository()) :

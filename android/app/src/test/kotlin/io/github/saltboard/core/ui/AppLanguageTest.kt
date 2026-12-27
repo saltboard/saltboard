@@ -7,8 +7,8 @@ import android.os.LocaleList
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.prefs.AppPreferences
+import io.github.saltboard.testing.LocaleRule
 import java.io.File
-import java.nio.file.Files
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -19,7 +19,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -36,20 +38,22 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33, 35], qualifiers = "en-rUS", application = android.app.Application::class)
 class AppLanguageTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    @get:Rule
+    val locales = LocaleRule()
+
     private val language by lazy { PlatformAppLanguage(RuntimeEnvironment.getApplication()) }
-    private val defaultLocale: Locale = Locale.getDefault()
     private val defaultList: LocaleList = LocaleList.getDefault()
-    private val dir: File = Files.createTempDirectory("app-language").toFile()
+    private val dir get() = folder.root
     private val storeScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
     @After
     fun tearDown() {
         language.set(null)
-        Locale.setDefault(defaultLocale)
         LocaleList.setDefault(defaultList)
-        AppLocale.unload()
         storeScope.cancel()
-        dir.deleteRecursively()
     }
 
     @Test

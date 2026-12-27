@@ -21,19 +21,16 @@ import io.github.saltboard.qa.QaDataSet
 import io.github.saltboard.qa.QaState
 import io.github.saltboard.qa.SyntheticAccount
 import io.github.saltboard.qa.SyntheticGarminRepository
+import io.github.saltboard.testing.MainDispatcherRule
 import java.time.LocalDate
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 /**
@@ -43,14 +40,12 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class BodyBatteryNowTest {
     private val dispatcher = StandardTestDispatcher()
+
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
+
     private val account = SyntheticAccount(QaDataSet.TypicalDay, QaClock.Test)
     private val today = account.today
-
-    @Before
-    fun setUp() = Dispatchers.setMain(dispatcher)
-
-    @After
-    fun tearDown() = Dispatchers.resetMain()
 
     /**
      * The synthetic account; remembers the days whose summary was asked of Garmin. The one on the

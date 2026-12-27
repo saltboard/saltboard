@@ -6,7 +6,6 @@ package io.github.saltboard.data.prefs
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import io.github.saltboard.data.auth.SessionFence
 import java.io.File
-import java.nio.file.Files
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -18,14 +17,19 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 /**
  * How far back VO2max was read survives a restart, only grows, and is forgotten on sign-out, with
  * no write from the ended session afterwards.
  */
 class StoredVo2HistoryDepthTest {
-    private val dir: File = Files.createTempDirectory("vo2-depth").toFile()
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val dir get() = folder.root
     private val scopes = mutableListOf<CoroutineScope>()
     private val fence = SessionFence()
     private val day = LocalDate.parse("2022-11-09")
@@ -42,7 +46,6 @@ class StoredVo2HistoryDepthTest {
     @After
     fun tearDown() {
         scopes.forEach { it.cancel() }
-        dir.deleteRecursively()
     }
 
     @Test

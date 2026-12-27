@@ -9,7 +9,6 @@ import io.github.saltboard.data.model.ColorStyle
 import io.github.saltboard.data.model.TodayArrangement
 import io.github.saltboard.data.model.TodayCard
 import java.io.File
-import java.nio.file.Files
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -23,7 +22,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 /**
  * "Surf mode", "Show Saltboard", "Time format" and "Translucent bars" are remembered
@@ -32,7 +33,10 @@ import org.junit.Test
  * (ux-period-navigation.md 6).
  */
 class AppPreferencesTest {
-    private val dir: File = Files.createTempDirectory("prefs").toFile()
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val dir get() = folder.root
     private val scopes = mutableListOf<CoroutineScope>()
 
     /** A fresh store on the same file, as after an app restart. */
@@ -50,7 +54,6 @@ class AppPreferencesTest {
     @After
     fun tearDown() {
         scopes.forEach { it.cancel() }
-        dir.deleteRecursively()
     }
 
     @Test

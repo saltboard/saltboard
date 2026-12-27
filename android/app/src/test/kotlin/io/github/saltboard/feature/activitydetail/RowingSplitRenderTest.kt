@@ -21,21 +21,18 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.PaceLength
-import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
-import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.core.ui.components.ChoiceLabelFit
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.unbrokenUnit
 import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.data.fit.FitRuns
-import io.github.saltboard.navigation.ShortNavBarLabelsRenderTest
 import io.github.saltboard.qa.QaRequest
-import io.github.saltboard.testing.FakeAppLanguage
+import io.github.saltboard.testing.ShippedLanguageRule
+import io.github.saltboard.testing.shippedLanguages
 import java.util.Locale
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -43,7 +40,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
-import org.junit.runners.model.Statement
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
@@ -62,22 +58,8 @@ import org.robolectric.annotation.GraphicsMode
 class RowingSplitRenderTest(private val language: String) {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    /** The phone's language and direction are set before the activity starts. */
     @get:Rule
-    val rules: RuleChain = RuleChain.outerRule { base, _ ->
-        object : Statement() {
-            override fun evaluate() {
-                RuntimeEnvironment.setQualifiers(ShortNavBarLabelsRenderTest.qualifiers(language))
-                base.evaluate()
-            }
-        }
-    }.around(compose)
-
-    @After
-    fun tearDown() {
-        AppLocale.unload()
-        FormatSymbols.use()
-    }
+    val rules: RuleChain = RuleChain.outerRule(ShippedLanguageRule(language)).around(compose)
 
     @Test
     fun theSplitTileAndTheLapsHeaderAreWhole() {
@@ -137,7 +119,6 @@ class RowingSplitRenderTest(private val language: String) {
      */
     @Test
     fun atNormalFontTheFastestMarkIsWhole() {
-        loadLanguage()
         val cards = listOf(
             laps("running", "fit_run_laps_synthetic.zip"),
             laps("indoor_rowing", "fit_rowing_laps_synthetic.zip"),
@@ -172,7 +153,6 @@ class RowingSplitRenderTest(private val language: String) {
      */
     @Test
     fun atNormalFontAYardPoolsDistancesAreWhole() {
-        loadLanguage()
         val card = laps("lap_swimming", "fit_pool_yards_synthetic.zip")
         compose.setContent {
             SaltboardTheme(darkTheme = false, dynamicColor = false) {
@@ -201,7 +181,6 @@ class RowingSplitRenderTest(private val language: String) {
     /** Two and three digits widen the disc instead of losing their sides. */
     @Test
     fun atDoubleFontLongLapNumbersFitTheirDiscs() {
-        loadLanguage()
         compose.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, 2f)) {
@@ -215,16 +194,8 @@ class RowingSplitRenderTest(private val language: String) {
         discs.forEach { assertTrue("$language: $it", it.fitsHeight && it.fitsWidth) }
     }
 
-    private fun loadLanguage() {
-        AppLocale.load(
-            FakeAppLanguage(system = listOf(QaRequest.systemLocale(language).toLanguageTag())),
-        )
-        FormatSymbols.load(RuntimeEnvironment.getApplication().resources)
-    }
-
     /** The stats grid and the laps card of the synthetic rowing session, at [fontScale]. */
     private fun show(fontScale: Float) {
-        loadLanguage()
         val stats = listOfNotNull(
             ActivityFormat.distance(2_300.0)?.let { StatItem(R.string.act_stat_distance, it) },
             ActivityFormat.duration(565.0)?.let { StatItem(R.string.act_stat_duration, it) },
@@ -328,6 +299,6 @@ class RowingSplitRenderTest(private val language: String) {
 
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-        fun languages(): List<Array<Any>> = AppLocale.SHIPPED.map { arrayOf<Any>(it) }
+        fun languages(): List<Array<Any>> = shippedLanguages()
     }
 }

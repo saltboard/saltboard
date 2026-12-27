@@ -18,6 +18,7 @@ import io.github.saltboard.data.model.TodayCard
 import io.github.saltboard.qa.QaDataSet
 import io.github.saltboard.qa.QaStart
 import io.github.saltboard.qa.SyntheticApp
+import io.github.saltboard.testing.LocaleRule
 import io.github.saltboard.testing.settle
 import io.github.saltboard.testing.settleUntil
 import io.github.saltboard.testing.shows
@@ -45,6 +46,9 @@ import org.robolectric.annotation.GraphicsMode
     qualifiers = "en-rUS-w411dp-h2400dp-mdpi",
 )
 class ArrangeTodayAppTest {
+    @get:Rule
+    val locales = LocaleRule()
+
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 

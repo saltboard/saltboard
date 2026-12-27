@@ -30,6 +30,7 @@ import io.github.saltboard.qa.QaScroll
 import io.github.saltboard.qa.QaScroller
 import io.github.saltboard.qa.QaStart
 import io.github.saltboard.qa.SyntheticApp
+import io.github.saltboard.testing.LocaleRule
 import io.github.saltboard.testing.assertNoProblems
 import io.github.saltboard.testing.settle
 import io.github.saltboard.testing.settleUntil
@@ -60,6 +61,9 @@ import org.robolectric.annotation.GraphicsMode
     qualifiers = "en-rUS-w411dp-h891dp-mdpi",
 )
 class ActivitiesAppTest {
+    @get:Rule
+    val locales = LocaleRule()
+
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 

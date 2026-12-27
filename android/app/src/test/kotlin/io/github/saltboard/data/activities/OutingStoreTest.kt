@@ -7,7 +7,6 @@ import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.data.model.Outings
 import io.github.saltboard.data.model.OutingsNotice
 import java.io.File
-import java.nio.file.Files
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -17,30 +16,23 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 /** The file the user's joined sessions are kept in, and the flow every screen follows. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class OutingStoreTest {
-    private lateinit var dir: File
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val dir get() = folder.root
     private val file get() = File(dir, "outings.json")
     private val fence = SessionFence()
-
-    @Before
-    fun setUp() {
-        dir = Files.createTempDirectory("saltboard-outings").toFile()
-    }
-
-    @After
-    fun tearDown() {
-        dir.deleteRecursively()
-    }
 
     private suspend fun OutingStore.now() = outings.first()
 

@@ -11,10 +11,10 @@ import io.github.saltboard.data.model.ColorStyle
 import io.github.saltboard.data.prefs.AppPreferences
 import io.github.saltboard.data.repository.ProfilePicture
 import io.github.saltboard.testing.FakeGarminRepository
+import io.github.saltboard.testing.MainDispatcherRule
 import io.github.saltboard.testing.fakeSession
 import io.github.saltboard.testing.finish
 import java.io.File
-import java.nio.file.Files
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -26,15 +26,14 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 /**
  * Settings: one state combines every setting, each switch writes its preference; Clear cache and
@@ -43,7 +42,14 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class SettingsViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()
-    private val dir: File = Files.createTempDirectory("saltboard-settings").toFile()
+
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
+
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val dir get() = folder.root
     private val storeScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val preferences = AppPreferences(
         PreferenceDataStoreFactory.create(scope = storeScope) {
@@ -52,9 +58,6 @@ class SettingsViewModelTest {
     ) { "US" }
 
     private val created = mutableListOf<SettingsViewModel>()
-
-    @Before
-    fun setUp() = Dispatchers.setMain(dispatcher)
 
     /** Runs [body], then ends every ViewModel it made (their DataStore work runs on real threads). */
     private fun test(body: suspend TestScope.() -> Unit) = runTest(dispatcher) {
@@ -68,9 +71,7 @@ class SettingsViewModelTest {
 
     @After
     fun tearDown() {
-        Dispatchers.resetMain()
         storeScope.cancel()
-        dir.deleteRecursively()
     }
 
     @Test

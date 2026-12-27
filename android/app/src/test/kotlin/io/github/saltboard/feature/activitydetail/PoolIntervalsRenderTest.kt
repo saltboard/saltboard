@@ -21,24 +21,18 @@ import androidx.compose.ui.text.TextLayoutResult
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
-import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.data.fit.FitRuns
-import io.github.saltboard.navigation.ShortNavBarLabelsRenderTest
-import io.github.saltboard.qa.QaRequest
-import io.github.saltboard.testing.FakeAppLanguage
-import org.junit.After
+import io.github.saltboard.testing.ShippedLanguageRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
-import org.junit.runners.model.Statement
 import org.robolectric.ParameterizedRobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -53,26 +47,13 @@ import org.robolectric.annotation.GraphicsMode
 class PoolIntervalsRenderTest(private val language: String, private val width: Int) {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    /** The phone's language, direction and width are set before the activity starts. */
     @get:Rule
-    val rules: RuleChain = RuleChain.outerRule { base, _ ->
-        object : Statement() {
-            override fun evaluate() {
-                RuntimeEnvironment.setQualifiers(ShortNavBarLabelsRenderTest.qualifiers(language))
-                RuntimeEnvironment.setQualifiers("+w${width}dp-h2400dp")
-                base.evaluate()
-            }
-        }
-    }.around(compose)
+    val rules: RuleChain = RuleChain
+        .outerRule(ShippedLanguageRule(language, window = "w${width}dp-h2400dp"))
+        .around(compose)
 
     private val case get() = "$language, $width dp"
     private var selected by mutableStateOf<Int?>(null)
-
-    @After
-    fun tearDown() {
-        AppLocale.unload()
-        FormatSymbols.use()
-    }
 
     @Test
     fun theTitleReadsTheNumberBeforeTheUnitInYards() =
@@ -126,10 +107,6 @@ class PoolIntervalsRenderTest(private val language: String, private val width: I
     }
 
     private fun show(fixture: String) {
-        AppLocale.load(
-            FakeAppLanguage(system = listOf(QaRequest.systemLocale(language).toLanguageTag())),
-        )
-        FormatSymbols.load(RuntimeEnvironment.getApplication().resources)
         val file = requireNotNull(javaClass.classLoader?.getResource("fixtures/$fixture"))
         val runs = FitRuns.fromFit(
             requireNotNull(FitRuns.fitBytes(file.readBytes().inputStream())),

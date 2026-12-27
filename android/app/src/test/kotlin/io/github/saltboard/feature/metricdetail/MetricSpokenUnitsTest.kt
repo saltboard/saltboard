@@ -11,11 +11,9 @@ import io.github.saltboard.core.metric.CoachNight
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.SleepCoach
-import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.theme.SaltboardTheme
-import io.github.saltboard.testing.FakeAppLanguage
+import io.github.saltboard.testing.LocaleRule
 import java.time.LocalDate
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -33,14 +31,12 @@ import org.robolectric.annotation.Config
 @Config(sdk = [35], application = android.app.Application::class)
 class MetricSpokenUnitsTest {
     @get:Rule
+    val locales = LocaleRule()
+
+    @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val today = LocalDate.parse("2026-12-05")
-
-    @After
-    fun tearDown() {
-        AppLocale.unload()
-    }
 
     @Test
     @Config(qualifiers = "pl-rPL-h4000dp")
@@ -169,7 +165,7 @@ class MetricSpokenUnitsTest {
 
     /** Shows the sleep coach for each difference in minutes and checks what it reads. */
     private fun assertCoachReads(tag: String, vararg texts: Pair<Int, String>) {
-        AppLocale.load(FakeAppLanguage(system = listOf(tag)))
+        locales.usePhone(tag)
         compose.setContent {
             SaltboardTheme(darkTheme = false, dynamicColor = false) {
                 Column {
@@ -197,7 +193,7 @@ class MetricSpokenUnitsTest {
 
     /** Shows one hero per value in the language [tag] and checks that each reads its text. */
     private fun assertHeroesRead(tag: String, vararg values: Spoken) {
-        AppLocale.load(FakeAppLanguage(system = listOf(tag)))
+        locales.usePhone(tag)
         compose.setContent {
             SaltboardTheme(darkTheme = false, dynamicColor = false) {
                 Column { values.forEach { HeroRow(state(it)) {} } }

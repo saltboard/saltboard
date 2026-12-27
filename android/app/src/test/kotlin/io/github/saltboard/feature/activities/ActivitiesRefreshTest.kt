@@ -14,27 +14,24 @@ import io.github.saltboard.data.repository.SyncStatus
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
 import io.github.saltboard.testing.FakeOutings
+import io.github.saltboard.testing.MainDispatcherRule
 import java.io.File
-import java.nio.file.Files
 import java.time.LocalDate
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 /**
  * Activities refresh-on-return (leave the app for an hour, come back, the new activity
@@ -44,21 +41,16 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class ActivitiesRefreshTest {
     private val dispatcher = UnconfinedTestDispatcher()
+
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
+
+    @get:Rule
+    val folder = TemporaryFolder()
+
     private val today = LocalDate.parse("2026-12-05")
-    private lateinit var dir: File
+    private val dir get() = folder.root
     private var now = 0L
-
-    @Before
-    fun setUp() {
-        Dispatchers.setMain(dispatcher)
-        dir = Files.createTempDirectory("saltboard-activities").toFile()
-    }
-
-    @After
-    fun tearDown() {
-        Dispatchers.resetMain()
-        dir.deleteRecursively()
-    }
 
     /** First list pages come from [list]; index pages (limit 100) are empty. */
     private class ListRepository(val fake: FakeGarminRepository = FakeGarminRepository()) :

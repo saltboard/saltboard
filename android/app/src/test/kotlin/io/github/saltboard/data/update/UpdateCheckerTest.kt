@@ -7,7 +7,6 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeUpdateStore
 import java.io.File
-import java.nio.file.Files
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -21,13 +20,18 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 /**
  * [UpdateChecker] with a fake store, network and clock (ADR 0011): what is requested when, what is
  * cached, and that every failure leaves the app unblocked.
  */
 class UpdateCheckerTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
     /** Answers by URL; records every request. A missing answer is a failure (null). */
     private class FakeHttp(val answers: MutableMap<String, String?> = mutableMapOf()) : UpdateHttp {
         val requests = mutableListOf<String>()
@@ -251,11 +255,10 @@ class UpdateCheckerTest {
 
     @Test
     fun theDataStoreKeepsEveryField() {
-        val dir: File = Files.createTempDirectory("updates").toFile()
         val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
         val store = DataStoreUpdateStore(
             PreferenceDataStoreFactory.create(scope = scope) {
-                File(dir, "saltboard_updates.preferences_pb")
+                File(folder.root, "saltboard_updates.preferences_pb")
             },
         )
         val full = UpdateRecord(

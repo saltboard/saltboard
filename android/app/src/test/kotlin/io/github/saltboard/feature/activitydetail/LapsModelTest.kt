@@ -10,11 +10,14 @@ import io.github.saltboard.data.fit.FitRuns
 import io.github.saltboard.data.model.ActivityLap
 import io.github.saltboard.data.model.ActivityRun
 import io.github.saltboard.data.model.ActivityRuns
+import io.github.saltboard.testing.LocaleRule
 import java.time.LocalTime
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /**
@@ -22,6 +25,9 @@ import org.junit.Test
  * and the diverging chart. Uses the synthetic FIT files of fixtures/fit/make_synthetic_fit.py.
  */
 class LapsModelTest {
+    @get:Rule
+    val locales = LocaleRule()
+
     private companion object {
         const val ROWING = "fit_rowing_laps_synthetic.zip"
     }
@@ -321,20 +327,15 @@ class LapsModelTest {
 
     @Test
     fun imperialRideAxisAndLapStatsAreInMiles() {
-        val saved = java.util.Locale.getDefault()
-        java.util.Locale.setDefault(java.util.Locale.US)
-        try {
-            val laps =
-                listOf(lap(1, 8046.72, 1200.0), lap(2, 8046.72, 1000.0), lap(3, 8046.72, 1100.0))
-            val model = buildLapsModel("cycling", ActivityRuns(laps = laps), UnitSystem.Imperial)!!
-            assertEquals(LapAxis.Speed, model.axis)
-            // 24,140 m in 3,300 s = 7.315 m/s = 16.36 mph.
-            assertEquals(16.36, model.averageValue!!, 0.01)
-            val stats = lapStats(model.segments[0], model, water = false)
-            assertEquals(StatValue("5.00", "mi"), stats[0].value)
-            assertEquals(StatValue("15.0", "mph"), stats[2].value)
-        } finally {
-            java.util.Locale.setDefault(saved)
-        }
+        Locale.setDefault(Locale.US)
+        val laps =
+            listOf(lap(1, 8046.72, 1200.0), lap(2, 8046.72, 1000.0), lap(3, 8046.72, 1100.0))
+        val model = buildLapsModel("cycling", ActivityRuns(laps = laps), UnitSystem.Imperial)!!
+        assertEquals(LapAxis.Speed, model.axis)
+        // 24,140 m in 3,300 s = 7.315 m/s = 16.36 mph.
+        assertEquals(16.36, model.averageValue!!, 0.01)
+        val stats = lapStats(model.segments[0], model, water = false)
+        assertEquals(StatValue("5.00", "mi"), stats[0].value)
+        assertEquals(StatValue("15.0", "mph"), stats[2].value)
     }
 }

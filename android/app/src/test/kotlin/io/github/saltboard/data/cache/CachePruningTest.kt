@@ -5,17 +5,22 @@ package io.github.saltboard.data.cache
 
 import io.github.saltboard.data.cache.CachePruning.FileEntry
 import java.io.File
-import java.nio.file.Files
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 /** The bounded cache size policy: temp files, size budget, oldest first, other files untouched. */
 class CachePruningTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val dir get() = folder.root
     private val now = 1_000_000_000L
     private val hour = 60 * 60_000L
     private val all: (String) -> Boolean = { true }
@@ -83,26 +88,21 @@ class CachePruningTest {
 
     @Test
     fun diskCacheRemovesKeysAndTrimsOnlyItsOwnFiles() = runTest {
-        val dir = Files.createTempDirectory("saltboard-prune").toFile()
-        try {
-            val cache = DiskResponseCache(dir)
-            cache.put("old", "x".repeat(600), now - 3 * hour)
-            cache.put("new", "y".repeat(600), now)
-            cache.put("gone", "z", now)
-            val index = File(dir, "activity-index.json").apply { writeText("i".repeat(5_000)) }
-            File(dir, "fit-runs").mkdirs()
+        val cache = DiskResponseCache(dir)
+        cache.put("old", "x".repeat(600), now - 3 * hour)
+        cache.put("new", "y".repeat(600), now)
+        cache.put("gone", "z", now)
+        val index = File(dir, "activity-index.json").apply { writeText("i".repeat(5_000)) }
+        File(dir, "fit-runs").mkdirs()
 
-            cache.remove(listOf("gone", "never-cached"))
-            assertNull(cache.get("gone"))
+        cache.remove(listOf("gone", "never-cached"))
+        assertNull(cache.get("gone"))
 
-            // 1200 bytes of responses > 1000: the older one goes, the index and the folder stay.
-            assertEquals(1, cache.trim(maxBytes = 1_000, targetBytes = 800, nowMillis = now))
-            assertNull(cache.get("old"))
-            assertNotNull(cache.get("new"))
-            assertTrue(index.exists())
-            assertTrue(File(dir, "fit-runs").isDirectory)
-        } finally {
-            dir.deleteRecursively()
-        }
+        // 1200 bytes of responses > 1000: the older one goes, the index and the folder stay.
+        assertEquals(1, cache.trim(maxBytes = 1_000, targetBytes = 800, nowMillis = now))
+        assertNull(cache.get("old"))
+        assertNotNull(cache.get("new"))
+        assertTrue(index.exists())
+        assertTrue(File(dir, "fit-runs").isDirectory)
     }
 }

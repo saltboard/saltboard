@@ -11,22 +11,21 @@ import io.github.saltboard.testing.FakeGarminRepository
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.OutputStream
-import java.nio.file.Files
 import java.util.zip.CRC32
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
-import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 /**
  * The FIT download is read within [FitLimits] (#8): a ZIP bomb, an oversized entry, an archive of
@@ -36,17 +35,10 @@ import org.junit.Test
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class FitLimitsTest {
-    private lateinit var dir: File
+    @get:Rule
+    val folder = TemporaryFolder()
 
-    @Before
-    fun setUp() {
-        dir = Files.createTempDirectory("saltboard-fit-limits").toFile()
-    }
-
-    @After
-    fun tearDown() {
-        dir.deleteRecursively()
-    }
+    private val dir get() = folder.root
 
     private fun fixtureFit(): ByteArray {
         val zip = requireNotNull(

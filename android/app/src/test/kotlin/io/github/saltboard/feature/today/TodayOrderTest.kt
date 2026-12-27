@@ -15,7 +15,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.Vo2Sport
-import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.LocalAppClock
 import io.github.saltboard.core.ui.Section
 import io.github.saltboard.core.ui.UiState
@@ -23,14 +22,12 @@ import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.TodayArrangement
 import io.github.saltboard.data.model.TodayCard
-import io.github.saltboard.testing.FakeAppLanguage
 import io.github.saltboard.testing.FakeClock
+import io.github.saltboard.testing.LocaleRule
 import java.io.IOException
 import java.time.LocalDate
 import java.time.LocalTime
-import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -48,6 +45,9 @@ import org.robolectric.annotation.Config
     application = android.app.Application::class,
 )
 class TodayOrderTest {
+    @get:Rule
+    val locales = LocaleRule(phone = "en-GB")
+
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
@@ -74,14 +74,6 @@ class TodayOrderTest {
     )
     private val always = listOf("Body Battery", "Intensity", "Calories so far")
     private val tiles = listOf("Resting HR", "HRV", "Stress")
-
-    @Before
-    fun setUp() {
-        AppLocale.load(FakeAppLanguage(system = listOf("en-GB")))
-    }
-
-    @After
-    fun tearDown() = AppLocale.unload()
 
     @Test
     fun aFullDay() = assertCards(

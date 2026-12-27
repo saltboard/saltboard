@@ -13,21 +13,18 @@ import io.github.saltboard.feature.me.MeFixtures.weighIn
 import io.github.saltboard.feature.metricdetail.MetricDetailMath
 import io.github.saltboard.feature.metricdetail.MetricDetailViewModel
 import io.github.saltboard.testing.FakeClock
+import io.github.saltboard.testing.MainDispatcherRule
 import java.time.LocalDate
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 /**
@@ -38,14 +35,12 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class MeWeighInTest {
     private val dispatcher = StandardTestDispatcher()
+
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
+
     private val today = LocalDate.parse("2026-12-03")
     private val longAgo = LocalDate.parse("2025-06-01")
-
-    @Before
-    fun setUp() = Dispatchers.setMain(dispatcher)
-
-    @After
-    fun tearDown() = Dispatchers.resetMain()
 
     private fun repository(weighIn: LocalDate = longAgo) =
         MeRepository(today.minusYears(3)).apply { fake.weights = listOf(weighIn(weighIn, 80.0)) }

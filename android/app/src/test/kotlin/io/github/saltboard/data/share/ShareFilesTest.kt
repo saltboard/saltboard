@@ -5,20 +5,18 @@ package io.github.saltboard.data.share
 
 import io.github.saltboard.testing.TestContext
 import java.io.File
-import java.nio.file.Files
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 /** Share images live only in `cacheDir/share/` and are wiped before each new one (3.4). */
 class ShareFilesTest {
-    private val cache: File = Files.createTempDirectory("saltboard-share-cache").toFile()
+    @get:Rule
+    val folder = TemporaryFolder()
 
-    @After
-    fun tearDown() {
-        cache.deleteRecursively()
-    }
+    private val cache get() = folder.root
 
     @Test
     fun imagesLiveInTheirOwnCacheFolder() {

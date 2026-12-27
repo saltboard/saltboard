@@ -24,6 +24,7 @@ import io.github.saltboard.feature.activitydetail.SCOPE_CHIPS_TAG
 import io.github.saltboard.navigation.ActivityDetailRoute
 import io.github.saltboard.navigation.SaltboardRoot
 import io.github.saltboard.navigation.TopLevelDestination
+import io.github.saltboard.testing.LocaleRule
 import io.github.saltboard.testing.assertReadsOnly
 import io.github.saltboard.testing.settle
 import io.github.saltboard.testing.settleUntil
@@ -53,6 +54,9 @@ import org.robolectric.annotation.Config
     qualifiers = "en-rUS-w411dp-h914dp-xxhdpi",
 )
 class ActivityDetailMapRenderTest {
+    @get:Rule
+    val locales = LocaleRule()
+
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 

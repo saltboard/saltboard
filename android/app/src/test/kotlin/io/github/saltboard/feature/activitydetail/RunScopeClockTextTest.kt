@@ -3,28 +3,18 @@
 
 package io.github.saltboard.feature.activitydetail
 
+import io.github.saltboard.testing.LocaleRule
 import java.time.LocalTime
 import java.util.Locale
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 /** The lap/run span in the scope stepper, in both time formats ([RunScope.clockText]). */
 class RunScopeClockTextTest {
-    private lateinit var saved: Locale
-
-    @Before
-    fun setUp() {
-        saved = Locale.getDefault()
-        Locale.setDefault(Locale.US)
-    }
-
-    @After
-    fun tearDown() {
-        Locale.setDefault(saved)
-    }
+    @get:Rule
+    val locales = LocaleRule(Locale.US)
 
     private fun scope(start: LocalTime?, end: LocalTime?) = RunScope(
         number = 1,

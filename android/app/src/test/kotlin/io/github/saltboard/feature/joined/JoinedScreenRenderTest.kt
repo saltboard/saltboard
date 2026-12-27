@@ -19,7 +19,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import io.github.saltboard.R
-import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.repository.JoinedSession
@@ -27,12 +26,10 @@ import io.github.saltboard.data.repository.SessionLoad
 import io.github.saltboard.feature.joined.JoinedTestSessions.first
 import io.github.saltboard.feature.joined.JoinedTestSessions.listed
 import io.github.saltboard.feature.joined.JoinedTestSessions.second
-import io.github.saltboard.testing.FakeAppLanguage
-import org.junit.After
+import io.github.saltboard.testing.LocaleRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -50,24 +47,17 @@ import org.robolectric.annotation.GraphicsMode
 )
 class JoinedScreenRenderTest {
     @get:Rule
+    val locales = LocaleRule(phone = "en-US")
+
+    @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val taps = mutableListOf<String>()
 
-    @Before
-    fun setUp() {
-        AppLocale.load(FakeAppLanguage(system = listOf("en-US")))
-    }
-
-    @After
-    fun tearDown() {
-        AppLocale.unload()
-    }
-
     /** The date stands on a line of its own, also in languages with lower-case days. */
     @Test
     fun theDateLineStartsWithACapital() {
-        AppLocale.load(FakeAppLanguage(system = listOf("pl-PL")))
+        locales.usePhone("pl-PL")
         show()
         val title = read("Lagoon Bay Wakesurf, ")
         assertTrue(title, "Środa, 5 marca" in title)
@@ -130,7 +120,7 @@ class JoinedScreenRenderTest {
     @Test
     @Config(qualifiers = "b+zh+Hans+CN-w411dp-h914dp-mdpi")
     fun theNumbersAreJoinedAsChineseDoesIt() {
-        AppLocale.load(FakeAppLanguage(system = listOf("zh-Hans-CN")))
+        locales.usePhone("zh-Hans-CN")
         show()
         val whole = read("全部，")
         val label = compose.activity.getString(R.string.joined_fastest_wave)

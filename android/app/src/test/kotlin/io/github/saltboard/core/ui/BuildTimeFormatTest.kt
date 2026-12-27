@@ -3,29 +3,19 @@
 
 package io.github.saltboard.core.ui
 
+import io.github.saltboard.testing.LocaleRule
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.util.Locale
-import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 /** Settings → About: the UTC build time shown in the phone's time zone ([Format.buildTime]). */
 class BuildTimeFormatTest {
-    private lateinit var saved: Locale
-
-    @Before
-    fun setUp() {
-        saved = Locale.getDefault()
-        Locale.setDefault(Locale.UK)
-    }
-
-    @After
-    fun tearDown() {
-        Locale.setDefault(saved)
-    }
+    @get:Rule
+    val locales = LocaleRule(Locale.UK)
 
     @Test
     fun utcBuildTimeIsShownInThePhonesZoneWithItsCity() {

@@ -39,6 +39,7 @@ repository root.
 | Doc | What |
 |---|---|
 | [architecture.md](../android/docs/architecture.md) | Stack, packages, data flow, cache, prefetch and data loading |
+| [patterns.md](../android/docs/patterns.md) | One way to do what several places need, with examples: tests |
 | [design.md](../android/docs/design.md) | Design system: Material 3 Expressive tokens, components, verified M3E APIs |
 | [translucent-bars.md](../android/docs/translucent-bars.md) | The experimental translucent bars look |
 | [code-quality-tooling.md](../android/docs/code-quality-tooling.md) | ktlint, Kover, rendering the app in tests |

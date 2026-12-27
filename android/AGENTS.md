@@ -93,7 +93,8 @@ repository root, except `app/…` and `gradle/…`, which are inside this folder
   (not debuggable; `/build debug` makes a debuggable one) (build channels: `docs/glossary.md`; commands for
   local runs: `CONTRIBUTING.md`).
   Do not commit a Gradle wrapper jar or `local.properties`.
-- JVM unit tests in `app/src/test` (JUnit 4, kotlinx-coroutines-test, fake repository); fixtures are
+- JVM unit tests in `app/src/test` (JUnit 4, kotlinx-coroutines-test, fake repository), set up with the rules and
+  builders of `testing/` (`android/docs/patterns.md` "Tests", `TestSetupRulesTest`); fixtures are
   synthetic (`fixtures/`, copied into `app/src/test/resources/fixtures/`). Test classes run in up to four parallel
   processes (`app/build.gradle.kts`): no fixed ports or shared files, and a class that takes over half a minute
   holds up the whole run. A test that draws the whole app waits with `testing/Settle.kt` for what it expects to

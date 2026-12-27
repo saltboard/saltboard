@@ -13,7 +13,6 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.Vo2Sport
-import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.feature.metricdetail.SportToggle
 import io.github.saltboard.testing.HAS_LAYOUT
@@ -22,6 +21,7 @@ import io.github.saltboard.testing.WindowSize
 import io.github.saltboard.testing.assertNoProblems
 import io.github.saltboard.testing.holds
 import io.github.saltboard.testing.isInside
+import io.github.saltboard.testing.shippedLanguages
 import io.github.saltboard.testing.showInWindows
 import io.github.saltboard.testing.textProblems
 import org.junit.Assert.assertEquals
@@ -105,6 +105,6 @@ class ShareControlsRenderTest(private val language: String) {
     companion object {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-        fun languages(): List<Array<Any>> = AppLocale.SHIPPED.map { arrayOf<Any>(it) }
+        fun languages(): List<Array<Any>> = shippedLanguages()
     }
 }

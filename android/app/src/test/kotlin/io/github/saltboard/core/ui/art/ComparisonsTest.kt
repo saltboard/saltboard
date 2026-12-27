@@ -6,14 +6,19 @@ package io.github.saltboard.core.ui.art
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.units.MeasureUnit
 import io.github.saltboard.core.units.UnitSystem
+import io.github.saltboard.testing.LocaleRule
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /** Rounding rules of the playful comparisons (docs/ux-activity-extras.md 1.3). */
 class ComparisonsTest {
+    @get:Rule
+    val locales = LocaleRule()
+
     private val m get() = MeasureUnit.Meter.symbol
 
     private fun palms(m: Double?) = Comparison.of(m, ComparisonUnit.Palm)
@@ -50,16 +55,11 @@ class ComparisonsTest {
     /** The whole part in the locale's digits; the fraction character stays (#159). */
     @Test
     fun numberTextUsesTheLocaleDigits() {
-        val saved = Locale.getDefault()
-        try {
-            Locale.setDefault(Locale.forLanguageTag("ar-EG"))
-            assertEquals("\u0661\u00BC", palms(30.0)!!.numberText) // 1¼
-            val lengths = Comparison.of(1200.0, ComparisonUnit.PoolLength)!!
-            assertEquals("\u0662\u0664", lengths.numberText) // 24
-            assertEquals("½", palms(12.5)!!.numberText)
-        } finally {
-            Locale.setDefault(saved)
-        }
+        Locale.setDefault(Locale.forLanguageTag("ar-EG"))
+        assertEquals("\u0661\u00BC", palms(30.0)!!.numberText) // 1¼
+        val lengths = Comparison.of(1200.0, ComparisonUnit.PoolLength)!!
+        assertEquals("\u0662\u0664", lengths.numberText) // 24
+        assertEquals("½", palms(12.5)!!.numberText)
     }
 
     @Test
@@ -86,17 +86,12 @@ class ComparisonsTest {
     /** The size is in the locale's digits, one bidi isolate in Arabic (#59, ux-i18n.md 3.4). */
     @Test
     fun sizeUsesTheLocaleDigits() {
-        val saved = Locale.getDefault()
-        try {
-            Locale.setDefault(Locale.forLanguageTag("ar-EG"))
-            val palm = ComparisonUnit.Palm.size(UnitSystem.Imperial)
-            assertEquals("\u0668\u0662", palm.number) // 82
-            assertEquals(MeasureUnit.Foot, palm.unit)
-            val pool = ComparisonUnit.PoolLength.size(UnitSystem.Metric)
-            assertEquals("\u0665\u0660", pool.number) // 50
-            assertEquals("${Bidi.FSI}\u0665\u0660 $m${Bidi.PDI}", pool.text)
-        } finally {
-            Locale.setDefault(saved)
-        }
+        Locale.setDefault(Locale.forLanguageTag("ar-EG"))
+        val palm = ComparisonUnit.Palm.size(UnitSystem.Imperial)
+        assertEquals("\u0668\u0662", palm.number) // 82
+        assertEquals(MeasureUnit.Foot, palm.unit)
+        val pool = ComparisonUnit.PoolLength.size(UnitSystem.Metric)
+        assertEquals("\u0665\u0660", pool.number) // 50
+        assertEquals("${Bidi.FSI}\u0665\u0660 $m${Bidi.PDI}", pool.text)
     }
 }

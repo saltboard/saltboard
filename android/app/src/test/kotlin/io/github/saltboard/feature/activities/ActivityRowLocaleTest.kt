@@ -11,19 +11,16 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
-import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.core.ui.rowDistance
 import io.github.saltboard.core.ui.rowMetric
-import io.github.saltboard.core.units.UnitSymbols
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.ActivityType
-import io.github.saltboard.testing.FakeAppLanguage
+import io.github.saltboard.testing.LocaleRule
 import io.github.saltboard.testing.exposedTexts
 import io.github.saltboard.testing.talkBackText
 import java.util.Locale
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -57,6 +54,9 @@ class ActivityRowLocaleTest(
     private val split: String,
     private val spokenSplit: String,
 ) {
+    @get:Rule
+    val locales = LocaleRule()
+
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     /** The phone's language set before the activity starts, so its resources are [tag]'s. */
@@ -71,17 +71,10 @@ class ActivityRowLocaleTest(
         }
     }.around(compose)
 
-    @After
-    fun tearDown() {
-        AppLocale.unload()
-        FormatSymbols.use()
-        UnitSymbols.use(emptyMap())
-    }
-
     @Test
     fun distancesUseTheAppLocale() {
         val locale = Locale.forLanguageTag(tag)
-        AppLocale.load(FakeAppLanguage(system = listOf(tag)))
+        locales.usePhone(tag)
         val app = RuntimeEnvironment.getApplication()
         val config = Configuration(app.resources.configuration).apply { setLocale(locale) }
         FormatSymbols.load(app.createConfigurationContext(config).resources)

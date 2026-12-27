@@ -7,15 +7,15 @@ import io.github.saltboard.core.ui.theme.usesSystemFont
 import io.github.saltboard.core.units.MeasureUnit
 import io.github.saltboard.core.units.UnitSymbols
 import io.github.saltboard.core.units.UnitSystem
+import io.github.saltboard.testing.LocaleRule
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
 import java.util.Locale
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 /**
@@ -25,20 +25,8 @@ import org.junit.Test
  * [DateSkeleton]; the device picks the locale's own order.
  */
 class I18nFormatTest {
-    private lateinit var saved: Locale
-
-    @Before
-    fun setUp() {
-        saved = Locale.getDefault()
-    }
-
-    @After
-    fun tearDown() {
-        Locale.setDefault(saved)
-        AppLocale.shipped = AppLocale.SHIPPED.toSet()
-        FormatSymbols.use()
-        UnitSymbols.use(emptyMap())
-    }
+    @get:Rule
+    val locales = LocaleRule()
 
     private fun use(tag: String) = Locale.setDefault(Locale.forLanguageTag(tag))
 

@@ -25,25 +25,21 @@ import androidx.compose.ui.unit.Density
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
-import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.Bidi
-import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.core.ui.components.ChoiceLabelFit
 import io.github.saltboard.core.ui.formatValue
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
-import io.github.saltboard.navigation.ShortNavBarLabelsRenderTest
 import io.github.saltboard.qa.QaRequest
-import io.github.saltboard.testing.FakeAppLanguage
+import io.github.saltboard.testing.ShippedLanguageRule
+import io.github.saltboard.testing.shippedLanguages
 import java.time.LocalDate
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
-import org.junit.runners.model.Statement
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
@@ -60,16 +56,8 @@ import org.robolectric.annotation.GraphicsMode
 class StatsTilesRenderTest(private val language: String) {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    /** The phone's language and direction are set before the activity starts. */
     @get:Rule
-    val rules: RuleChain = RuleChain.outerRule { base, _ ->
-        object : Statement() {
-            override fun evaluate() {
-                RuntimeEnvironment.setQualifiers(ShortNavBarLabelsRenderTest.qualifiers(language))
-                base.evaluate()
-            }
-        }
-    }.around(compose)
+    val rules: RuleChain = RuleChain.outerRule(ShippedLanguageRule(language)).around(compose)
 
     private val today = LocalDate.parse("2026-12-03")
 
@@ -80,12 +68,6 @@ class StatsTilesRenderTest(private val language: String) {
         DetailMetric.ActiveKcal to Pair(1_052.0, 2_487.0),
         DetailMetric.Distance to Pair(12.4, 28.6),
     )
-
-    @After
-    fun tearDown() {
-        AppLocale.unload()
-        FormatSymbols.use()
-    }
 
     @Test
     fun atDoubleFontEveryValueIsWholeAndNoLabelBreaksInsideAWord() {
@@ -119,10 +101,6 @@ class StatsTilesRenderTest(private val language: String) {
     }
 
     private fun show(fontScale: Float) {
-        AppLocale.load(
-            FakeAppLanguage(system = listOf(QaRequest.systemLocale(language).toLanguageTag())),
-        )
-        FormatSymbols.load(RuntimeEnvironment.getApplication().resources)
         compose.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
@@ -181,6 +159,6 @@ class StatsTilesRenderTest(private val language: String) {
     companion object {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-        fun languages(): List<Array<Any>> = AppLocale.SHIPPED.map { arrayOf<Any>(it) }
+        fun languages(): List<Array<Any>> = shippedLanguages()
     }
 }

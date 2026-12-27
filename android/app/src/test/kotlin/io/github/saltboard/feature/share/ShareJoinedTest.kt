@@ -27,28 +27,20 @@ import io.github.saltboard.data.repository.Part
 import io.github.saltboard.data.repository.PartState
 import io.github.saltboard.data.repository.SessionLoad
 import io.github.saltboard.data.repository.isComplete
+import io.github.saltboard.testing.LocaleRule
 import java.io.IOException
 import java.util.Locale
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 /** The content of one image for joined sessions (docs/ux-activity-extras.md 3.5). Made-up data. */
 class ShareJoinedTest {
-    private lateinit var savedLocale: Locale
-
-    @Before
-    fun setUp() {
-        savedLocale = Locale.getDefault()
-        Locale.setDefault(Locale.US)
-    }
-
-    @After
-    fun tearDown() = Locale.setDefault(savedLocale)
+    @get:Rule
+    val locales = LocaleRule(Locale.US)
 
     private fun activity(
         start: String,

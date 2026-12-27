@@ -16,12 +16,10 @@ import io.github.saltboard.data.model.ActivityType
 import io.github.saltboard.data.model.FitFileResult
 import io.github.saltboard.testing.FakeActivityExtras
 import io.github.saltboard.testing.FakeOutings
+import io.github.saltboard.testing.MainDispatcherRule
 import io.github.saltboard.testing.RecordingDispatcher
-import java.io.File
 import java.io.IOException
-import java.nio.file.Files
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,17 +28,15 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 /**
  * Activity detail: a failed FIT download is explained with Retry (never silently missing), the
@@ -51,19 +47,14 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class ActivityDetailFitAndReturnTest {
     private val dispatcher = UnconfinedTestDispatcher()
-    private lateinit var dir: File
 
-    @Before
-    fun setUp() {
-        Dispatchers.setMain(dispatcher)
-        dir = Files.createTempDirectory("saltboard-fit").toFile()
-    }
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
 
-    @After
-    fun tearDown() {
-        Dispatchers.resetMain()
-        dir.deleteRecursively()
-    }
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val dir get() = folder.root
 
     private fun TestScope.viewModel(repo: DetailRepository) = ActivityDetailViewModel(
         7L,

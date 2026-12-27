@@ -6,29 +6,20 @@ package io.github.saltboard.core.ui
 import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.core.units.MeasureUnit
 import io.github.saltboard.core.units.UnitSystem
+import io.github.saltboard.testing.LocaleRule
 import java.util.Locale
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 /** Every measured value through [Format] in both unit systems (docs/ux-units.md 4). */
 class UnitsFormatTest {
-    private lateinit var saved: Locale
+    @get:Rule
+    val locales = LocaleRule(Locale.US)
+
     private val metric = UnitSystem.Metric
     private val imperial = UnitSystem.Imperial
-
-    @Before
-    fun setUp() {
-        saved = Locale.getDefault()
-        Locale.setDefault(Locale.US)
-    }
-
-    @After
-    fun tearDown() {
-        Locale.setDefault(saved)
-    }
 
     @Test
     fun distanceInMilesAndFeet() {

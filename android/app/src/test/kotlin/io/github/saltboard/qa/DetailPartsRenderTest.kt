@@ -10,6 +10,7 @@ import io.github.saltboard.core.ui.session.PAGE_PART_TAG
 import io.github.saltboard.navigation.ActivityDetailRoute
 import io.github.saltboard.navigation.SaltboardRoot
 import io.github.saltboard.navigation.TopLevelDestination
+import io.github.saltboard.testing.LocaleRule
 import io.github.saltboard.testing.settle
 import io.github.saltboard.testing.settleUntil
 import io.github.saltboard.testing.showsLoading
@@ -27,6 +28,9 @@ import org.robolectric.annotation.Config
     qualifiers = "en-rUS-w411dp-h914dp-mdpi",
 )
 class DetailPartsRenderTest(private val dataSet: QaDataSet, private val parts: List<String>) {
+    @get:Rule
+    val locales = LocaleRule()
+
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 

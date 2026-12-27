@@ -26,6 +26,7 @@ import io.github.saltboard.data.model.ColorStyle
 import io.github.saltboard.navigation.SaltboardRoot
 import io.github.saltboard.navigation.TabLabelChecks
 import io.github.saltboard.qa.SyntheticApp
+import io.github.saltboard.testing.LocaleRule
 import io.github.saltboard.testing.settle
 import io.github.saltboard.testing.settleUntil
 import io.github.saltboard.testing.shows
@@ -52,6 +53,9 @@ import org.robolectric.shadows.ShadowLooper
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = android.app.Application::class)
 class AnimatorDurationScaleTest {
+    @get:Rule
+    val locales = LocaleRule()
+
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>(SystemMotion)
 

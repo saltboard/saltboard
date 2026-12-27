@@ -11,7 +11,6 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import io.github.saltboard.data.model.ColorStyle
 import io.github.saltboard.data.model.TodayCard
 import io.github.saltboard.data.prefs.AppPreferences
-import java.nio.file.Files
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -19,22 +18,26 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 /**
  * The `app_settings` input against the app's real preference keys ([PreferenceSchema]): every key
  * of `AppPreferences` is accepted with its type, anything else fails with the list of keys.
  */
 class QaAppSettingsTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
     private fun failure(text: String): String =
         assertThrows(QaInputException::class.java) { QaAppSettings.parse(text) }.message.orEmpty()
 
     /** The app's preferences after a render stored [text], as `QaContainer.applySettings` does. */
     private fun <T> renderedWith(text: String, read: suspend AppPreferences.() -> T): T {
-        val dir = Files.createTempDirectory("qa-settings").toFile()
+        val dir = folder.newFolder()
         val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
         return try {
             val store = PreferenceDataStoreFactory.create(scope = scope) {
@@ -46,7 +49,6 @@ class QaAppSettingsTest {
             }
         } finally {
             scope.cancel()
-            dir.deleteRecursively()
         }
     }
 

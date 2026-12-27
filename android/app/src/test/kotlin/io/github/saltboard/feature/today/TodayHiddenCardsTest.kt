@@ -7,10 +7,6 @@ import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.Section
 import io.github.saltboard.data.model.TodayArrangement
 import io.github.saltboard.data.model.TodayCard
-import io.github.saltboard.data.prefetch.PrefetchConditions
-import io.github.saltboard.data.prefetch.PrefetchGate
-import io.github.saltboard.data.prefetch.PrefetchState
-import io.github.saltboard.data.prefetch.Prefetcher
 import io.github.saltboard.data.prefetch.RepositoryPrefetchTarget
 import io.github.saltboard.data.repository.DayCalls
 import io.github.saltboard.data.repository.PrefetchFocusSink
@@ -18,8 +14,10 @@ import io.github.saltboard.data.repository.ScreenRequests
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
 import io.github.saltboard.testing.FakeOutings
+import io.github.saltboard.testing.FakePrefetchGate
+import io.github.saltboard.testing.MainDispatcherRule
+import io.github.saltboard.testing.testPrefetcher
 import java.time.LocalDate
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -29,15 +27,13 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 /**
@@ -47,6 +43,10 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class TodayHiddenCardsTest {
     private val dispatcher = StandardTestDispatcher()
+
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
+
     private val today = LocalDate.parse("2026-12-03")
     private val day = LocalDate.parse("2026-11-20")
     private val range = DateRange.day(day)
@@ -62,12 +62,6 @@ class TodayHiddenCardsTest {
     private val always = setOf("summary/$day", "activities/0/100/$range/null", "summaries/$context")
     private val everything =
         always + setOf(sleep, nights, hrv, heartRate, bodyBattery, estimates)
-
-    @Before
-    fun setUp() = Dispatchers.setMain(dispatcher)
-
-    @After
-    fun tearDown() = Dispatchers.resetMain()
 
     private fun hiding(vararg cards: TodayCard) = TodayArrangement(hidden = cards.toSet())
 
@@ -213,18 +207,10 @@ class TodayHiddenCardsTest {
     @Test
     fun theDaysAroundAreFetchedWithoutTheHiddenCards() = runTest(dispatcher) {
         // A foreground request that never ends keeps the queue as it was planned.
-        val gate = object : PrefetchGate {
-            override val foregroundInFlight = MutableStateFlow(1)
-
-            override fun isCoolingDown() = false
-        }
-        val prefetcher = Prefetcher(
-            target = RepositoryPrefetchTarget(FakeGarminRepository()),
-            gate = gate,
-            conditions = PrefetchConditions { PrefetchState(allowed = true, metered = false) },
-            scope = backgroundScope,
-            dispatcher = dispatcher,
-            clock = FakeClock({ today }),
+        val prefetcher = testPrefetcher(
+            RepositoryPrefetchTarget(FakeGarminRepository()),
+            today,
+            FakePrefetchGate(busy = 1),
         )
         val hidden = hiding(TodayCard.Sleep, TodayCard.Vitals, TodayCard.HeartRate)
         viewModel(FakeGarminRepository(), flowOf(hidden), prefetcher)

@@ -16,31 +16,19 @@ import io.github.saltboard.core.units.UnitSymbols
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.ActivityType
+import io.github.saltboard.testing.LocaleRule
 import java.time.YearMonth
 import java.util.Locale
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 class ActivityListModelTest {
-    private lateinit var savedLocale: Locale
-
-    @Before
-    fun setUp() {
-        savedLocale = Locale.getDefault()
-        Locale.setDefault(Locale.US)
-    }
-
-    @After
-    fun tearDown() {
-        Locale.setDefault(savedLocale)
-        UnitSymbols.use(emptyMap())
-        FormatSymbols.use()
-    }
+    @get:Rule
+    val locales = LocaleRule(Locale.US)
 
     private fun item(
         id: Long,

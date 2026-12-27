@@ -4,9 +4,6 @@
 package io.github.saltboard.feature.metricdetail
 
 import io.github.saltboard.core.metric.DetailMetric
-import io.github.saltboard.data.prefetch.PrefetchConditions
-import io.github.saltboard.data.prefetch.PrefetchGate
-import io.github.saltboard.data.prefetch.PrefetchState
 import io.github.saltboard.data.prefetch.Prefetcher
 import io.github.saltboard.data.prefetch.RepositoryPrefetchTarget
 import io.github.saltboard.data.repository.DayCall
@@ -14,12 +11,13 @@ import io.github.saltboard.data.repository.PrefetchFocusSink
 import io.github.saltboard.data.repository.PrefetchItem
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
+import io.github.saltboard.testing.FakePrefetchGate
+import io.github.saltboard.testing.MainDispatcherRule
+import io.github.saltboard.testing.testPrefetcher
 import java.time.LocalDate
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
@@ -29,15 +27,12 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.Parameterized
@@ -54,16 +49,14 @@ import org.junit.runners.Parameterized
 @RunWith(Parameterized::class)
 class MetricDetailPagingTest(private val metric: DetailMetric) {
     private val dispatcher = StandardTestDispatcher()
+
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
+
     private val today = LocalDate.parse("2026-12-05")
 
     /** The request of a day this metric's page needs. */
     private val call: DayCall<*> = checkNotNull(MetricDetailViewModel.dayCall(metric))
-
-    @Before
-    fun setUp() = Dispatchers.setMain(dispatcher)
-
-    @After
-    fun tearDown() = Dispatchers.resetMain()
 
     private fun TestScope.viewModel(
         repo: FakeGarminRepository,
@@ -224,18 +217,8 @@ class MetricDetailPagingTest(private val metric: DetailMetric) {
      * The real prefetcher over [repo] in virtual time; a foreground request in flight keeps it
      * waiting, so its queue shows what was planned.
      */
-    private fun TestScope.prefetcher(repo: FakeGarminRepository) = Prefetcher(
-        target = RepositoryPrefetchTarget(repo),
-        gate = object : PrefetchGate {
-            override val foregroundInFlight = MutableStateFlow(1)
-
-            override fun isCoolingDown() = false
-        },
-        conditions = PrefetchConditions { PrefetchState(allowed = true, metered = false) },
-        scope = backgroundScope,
-        dispatcher = dispatcher,
-        clock = FakeClock({ today }, { testScheduler.currentTime }),
-    )
+    private fun TestScope.prefetcher(repo: FakeGarminRepository) =
+        testPrefetcher(RepositoryPrefetchTarget(repo), today, FakePrefetchGate(busy = 1))
 
     companion object {
         /** The metrics whose page needs a request of its own day. */
