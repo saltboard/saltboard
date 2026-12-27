@@ -7,7 +7,6 @@ import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.RenderEffect as PlatformRenderEffect
 import android.graphics.Shader
-import android.os.PowerManager
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -52,16 +51,11 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.currentStateAsState
 import io.github.saltboard.core.ui.theme.LocalSaltboardLook
-import io.github.saltboard.core.ui.theme.accessibilityFlag
-import io.github.saltboard.core.ui.theme.rememberHighContrastText
 
 /*
  * Translucent bars (experimental look, docs/translucent-bars.md). A backdrop blur without a
@@ -136,7 +130,7 @@ val LocalTranslucentScope = staticCompositionLocalOf<Any?> { null }
 val LocalTranslucentBackdrop = staticCompositionLocalOf<TranslucentBackdrop?> { null }
 
 /** Current rendering ([rememberTranslucentQuality]); provided by the translucent bars shell. */
-val LocalTranslucentQuality = compositionLocalOf { TranslucentQuality.Frosted }
+val LocalTranslucentQuality = compositionLocalOf { TranslucentQuality.Opaque }
 
 /**
  * The place the app's tab bar takes on a tab, whether or not it is drawn there right now; null on
@@ -171,10 +165,11 @@ enum class TranslucentStyle {
  * The translucent material behind chrome: a blurred, saturated, luminosity-compressed copy of the
  * content underneath ([TranslucentMaterial]) under a surface tint. Top bars are "regular" material:
  * strong blur, a calm tint and a sheen. Floating elements are a flat milky material (Material 3
- * Expressive: no bevel, sheen or refraction): a 24 dp blur under a dense milky `surface` tint
- * ([TranslucentMaterial.FLOATING_TINT]), dense enough for the labels over any content. Give it the
- * chrome's size (e.g. `Modifier.matchParentSize()`) and draw the chrome's content on top. Falls
- * back to a frosted tint ([TranslucentQuality.Frosted]) when blur is off or there is no backdrop.
+ * Expressive: no bevel, sheen or refraction): a stronger blur under a lighter `surface` tint
+ * ([TranslucentMaterial.FLOATING_TINT]), with the content's brightness bounded as far as the labels
+ * and the pill need it. Give it the chrome's size (e.g. `Modifier.matchParentSize()`) and draw the
+ * chrome's content on top. Opaque ([TranslucentQuality.Opaque]) when blur is off or there is no
+ * backdrop.
  *
  * The backdrop is drawn into its own [GraphicsLayer] (a copy of the recorded content layers,
  * shifted to this element's position), and the `RenderEffect` is set on that layer, so the blur
@@ -198,7 +193,7 @@ fun TranslucentBackground(
     var origin by remember { mutableStateOf(Offset.Zero) }
     val tint = surface.copy(
         alpha = TranslucentMaterial.tintAlpha(
-            if (blur) TranslucentQuality.Blur else TranslucentQuality.Frosted,
+            if (blur) TranslucentQuality.Blur else TranslucentQuality.Opaque,
             dark,
             floating,
         ),
@@ -401,24 +396,3 @@ fun TranslucentTopBarContainer(content: @Composable () -> Unit) {
         content()
     }
 }
-
-/**
- * Translucent rendering from the live system state ([translucentQuality]); re-read on every resume
- * (Battery Saver and the accessibility settings can change while the app is in the background).
- */
-@Composable
-fun rememberTranslucentQuality(): TranslucentQuality {
-    val context = LocalContext.current
-    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-    val highContrastText = rememberHighContrastText()
-    return remember(lifecycleState, highContrastText) {
-        translucentQuality(
-            powerSave = context.getSystemService(PowerManager::class.java)?.isPowerSaveMode == true,
-            reduceTransparency = context.accessibilityFlag(REDUCE_TRANSPARENCY_KEY),
-            highContrastText = highContrastText,
-        )
-    }
-}
-
-/** Samsung One UI "Reduce transparency and blur"; absent (0) elsewhere. */
-private const val REDUCE_TRANSPARENCY_KEY = "accessibility_reduce_transparency"

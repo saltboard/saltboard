@@ -58,10 +58,10 @@ internal object FloatingTabBarDefaults {
     val PillShape: CornerBasedShape = Corners.shape(PillRadius)
 
     /**
-     * Width of the bar's edge in `outline`, over the material: 3:1 against the bar or against the
-     * content beside it, whatever that is (TranslucentMaterialTest).
+     * Width of the bar's edge (`TranslucentMaterial.edgeColor`), over the material. `Modifier.border`
+     * rounds it up to whole pixels, so it is never thinner than one.
      */
-    val EdgeWidth = 1.dp
+    val EdgeWidth = 0.5.dp
 
     /** Size of a tab's icon, above its label. */
     val IconSize = 24.dp
@@ -89,9 +89,8 @@ internal object FloatingTabBarDefaults {
      * A drop shadow with fixed colours, not an elevation shadow: the platform multiplies an
      * elevation shadow's colours by the theme's `ambientShadowAlpha` / `spotShadowAlpha` (about
      * 4 % and 19 %) and casts it mostly below the element, so a soft elevation shadow over a light
-     * screen disappears. With blur the capsule's backdrop copy is opaque, so the shadow never shows
-     * through the capsule; under the 94 % frosted fallback it darkens the capsule by under 2 %,
-     * which only raises the labels' contrast.
+     * screen disappears. The capsule is opaque to it, through its backdrop copy with blur and
+     * through its tint without, so the shadow never shows through.
      */
     fun ambientShadow(dark: Boolean): Shadow = Shadow(
         radius = AmbientShadowRadius,

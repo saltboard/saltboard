@@ -20,7 +20,7 @@ class TranslucentPolicyTest {
             ),
         )
         assertEquals(
-            TranslucentQuality.Frosted,
+            TranslucentQuality.Opaque,
             translucentQuality(
                 powerSave = true,
                 reduceTransparency = false,
@@ -28,7 +28,7 @@ class TranslucentPolicyTest {
             ),
         )
         assertEquals(
-            TranslucentQuality.Frosted,
+            TranslucentQuality.Opaque,
             translucentQuality(
                 powerSave = false,
                 reduceTransparency = true,
@@ -36,7 +36,7 @@ class TranslucentPolicyTest {
             ),
         )
         assertEquals(
-            TranslucentQuality.Frosted,
+            TranslucentQuality.Opaque,
             translucentQuality(
                 powerSave = false,
                 reduceTransparency = false,

@@ -3,27 +3,30 @@
 
 package io.github.saltboard.core.ui.translucent
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import kotlin.math.roundToInt
 
 /**
  * How the translucent bars are rendered.
  *
  * [Blur] samples the content under the chrome, blurs and saturates it and lays a tint on top.
- * [Frosted] is the reduced-transparency fallback (less translucency when the system asks for it):
- * an almost opaque tint, no blur, so text contrast never depends on content.
+ * [Opaque] is the fallback when the system asks for less translucency: plain `surface`. Without
+ * blur even a faint trace of the content would be sharp and shade the names of the tabs and the
+ * titles, so none of it shows.
  */
-enum class TranslucentQuality { Blur, Frosted }
+enum class TranslucentQuality { Blur, Opaque }
 
 /**
  * Picks the translucent rendering from the system state. Android has no single "reduce
  * transparency" switch, so every signal that asks for less translucency or more contrast falls back
- * to [TranslucentQuality.Frosted].
+ * to [TranslucentQuality.Opaque].
  *
  * Cross-window blur (`WindowManager.isCrossWindowBlurEnabled`) is deliberately not a signal: it is
  * about blurring *other windows* behind ours and is off on phones whose vendor blurs windows its
  * own way (Samsung One UI reports false on the S26 Ultra), while the material is an in-app
  * `RenderEffect` that every hardware-rendered window can draw. Gating on it would leave such phones
- * on the near-opaque frosted fallback.
+ * on the opaque fallback.
  *
  * @param powerSave Battery Saver is on (blurring every frame costs GPU time).
  * @param reduceTransparency an OEM "Reduce transparency and blur" accessibility setting (Samsung
@@ -37,7 +40,7 @@ fun translucentQuality(
 ): TranslucentQuality = if (!powerSave && !reduceTransparency && !highContrastText) {
     TranslucentQuality.Blur
 } else {
-    TranslucentQuality.Frosted
+    TranslucentQuality.Opaque
 }
 
 /**
@@ -47,19 +50,21 @@ fun translucentQuality(
  * The backdrop is blurred, saturated and then *luminosity-compressed*: every colour channel of the
  * content is mapped into a band ([lumaBand]). Full-width top bars carry titles: a strong blur, a
  * narrow band and a fixed tint ("regular" material). The floating tab bar is flat *milky* material:
- * a blur that makes text behind it illegible and a dense `surface` tint ([FLOATING_TINT]) over the
- * full range of the content, so its colours still show softly while the labels, the selected tab's
- * pill and the bar's edge keep their contrast over whatever lies behind (TranslucentMaterialTest).
+ * a blur that makes text behind it a smudge and a `surface` tint ([FLOATING_TINT]) that a third of
+ * the content shows through, over a band narrowed only as far as the labels (4.5:1) and the selected
+ * tab's pill (3:1) need it to keep their contrast over whatever lies behind
+ * (TranslucentMaterialTest). The bar's edge is decoration ([edgeColor]).
  */
 object TranslucentMaterial {
     /** Blur radius of top bars' backdrop, dp (Android's blur radius; converted to px). */
     const val BLUR_RADIUS_DP = 24f
 
     /**
-     * Blur radius of the floating tab bar, dp: "more milky than glassy", text under the tab bar is
-     * only a faint smudge.
+     * Blur radius of the floating tab bar, dp. Stronger than a top bar's, because its tint lets more
+     * of the content through: text under the tab bar stays a smudge that does not compete with the
+     * labels.
      */
-    const val FLOATING_BLUR_RADIUS_DP = 24f
+    const val FLOATING_BLUR_RADIUS_DP = 30f
 
     /** Saturation boost of top bars, so colours under the material stay lively after the blur. */
     const val SATURATION = 1.6f
@@ -80,22 +85,31 @@ object TranslucentMaterial {
     const val DARK_LUMA_SCALE = 0.45f
 
     /**
-     * Floating tab bar, light theme: channel scale. The content keeps its full range: the
-     * fixed milky tint alone makes it a soft hint.
+     * Floating tab bar, light theme: channel scale. With [FLOATING_LIGHT_LUMA_OFFSET] it keeps the
+     * pill at least 3.07:1 from the bar over every content; at 0.8 a wallpaper's pill falls to 2.9:1.
      */
-    const val FLOATING_LIGHT_LUMA_SCALE = 1f
+    const val FLOATING_LIGHT_LUMA_SCALE = 0.75f
 
     /** Floating tab bar, light theme: the darkest content becomes this fraction of white. */
-    const val FLOATING_LIGHT_LUMA_OFFSET = 0f
-
-    /** Floating tab bar, dark theme: the brightest content becomes this fraction of white. */
-    const val FLOATING_DARK_LUMA_SCALE = 1f
+    const val FLOATING_LIGHT_LUMA_OFFSET = 0.25f
 
     /**
-     * Milky `surface` tint of the floating tab bar, in both themes. The least at which the bar, its
-     * `outline` edge and the content around it are 3:1 apart over every content.
+     * Floating tab bar, dark theme: the brightest content becomes this fraction of white (no lift).
+     * It keeps the pill at least 3.1:1 from the bar; at the full range Calm's falls to 2.8:1.
      */
-    const val FLOATING_TINT = 0.84f
+    const val FLOATING_DARK_LUMA_SCALE = 0.92f
+
+    /**
+     * Milky `surface` tint of the floating tab bar, in both themes: 35 % of the content's light
+     * comes through. A lighter tint needs a narrower band ([lumaBand]), which greys the content.
+     */
+    const val FLOATING_TINT = 0.65f
+
+    /**
+     * How far the floating tab bar's edge goes from `outline` (0) to `outlineVariant` (1):
+     * [edgeColor].
+     */
+    const val EDGE_BLEND = 0.65f
 
     /**
      * Tint opacity of full-width top bars: titles and subtitles sit on them, so they stay calmer.
@@ -105,8 +119,8 @@ object TranslucentMaterial {
     /** Top bar tint in the dark theme. */
     const val BAR_TINT_DARK = 0.6f
 
-    /** Tint opacity of the frosted fallback (no blur): content shows only as a faint shade. */
-    const val FROSTED_ALPHA = 0.94f
+    /** Tint opacity of the fallback without blur ([TranslucentQuality.Opaque]). */
+    const val OPAQUE_TINT = 1f
 
     /**
      * White sheen at the top edge of top bars (light theme): lights the material, only ever lifts
@@ -124,7 +138,7 @@ object TranslucentMaterial {
      * Tint opacity over the backdrop for [quality], theme ([dark]) and kind of chrome ([floating]).
      */
     fun tintAlpha(quality: TranslucentQuality, dark: Boolean, floating: Boolean): Float = when {
-        quality == TranslucentQuality.Frosted -> FROSTED_ALPHA
+        quality == TranslucentQuality.Opaque -> OPAQUE_TINT
         floating -> FLOATING_TINT
         else -> if (dark) BAR_TINT_DARK else BAR_TINT_LIGHT
     }
@@ -153,6 +167,17 @@ object TranslucentMaterial {
         dark -> DARK_LUMA_SCALE to 0f
         else -> LIGHT_LUMA_SCALE to LIGHT_LUMA_OFFSET
     }
+
+    /**
+     * The floating tab bar's edge from the scheme's [outline] and [outlineVariant]: a quiet line,
+     * [EDGE_BLEND] of the way to the second. It is decoration, since labels, icons and the pill
+     * say what the tabs are, so it has no 3:1 to reach: it is about 2.2:1 (light) and 2.9:1 (dark)
+     * from a plain page and at least 1.3:1 from the bar or from the content beside it, whatever
+     * that is. With the system's high contrast settings the bar has the strong edge of cards
+     * instead (`SaltboardTheme.cardBorder`).
+     */
+    fun edgeColor(outline: Color, outlineVariant: Color): Color =
+        lerp(outline, outlineVariant, EDGE_BLEND)
 
     /** The full colour matrix of the backdrop of this kind of chrome ([colorMatrix]). */
     fun backdropMatrix(dark: Boolean, floating: Boolean): FloatArray {

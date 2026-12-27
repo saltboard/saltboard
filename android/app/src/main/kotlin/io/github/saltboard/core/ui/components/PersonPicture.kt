@@ -10,12 +10,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -63,17 +63,15 @@ fun PersonPicture(modifier: Modifier = Modifier) {
 }
 
 /**
- * The own profile [picture] as the icon of the Me tab, [size] like every other icon. A picture has
- * no filled form for the [selected] tab, so a ring in the icon's colour says it: thick when selected,
- * thin when not, beside the pill and the label that every tab has.
+ * The own profile [picture] as the icon of the Me tab, [size] like every other icon. The pill and
+ * the label say whether the tab is selected, as for every other tab. A [ring], where there is one,
+ * lifts the picture off a strong pill; it lies inside [size], so nothing moves when it comes or goes.
  */
 @Composable
-fun PersonTabPicture(picture: ImageBitmap, selected: Boolean, size: Dp) {
-    val ring = if (selected) SELECTED_RING else RING
-    RoundPicture(
-        picture,
-        Modifier.size(size).border(ring, LocalContentColor.current, SaltboardCorners.Circle),
-    )
+fun PersonTabPicture(picture: ImageBitmap, size: Dp, ring: Color?) {
+    val edge =
+        if (ring == null) Modifier else Modifier.border(RING, ring, SaltboardCorners.Circle)
+    RoundPicture(picture, Modifier.size(size).then(edge))
 }
 
 @Composable
@@ -85,5 +83,4 @@ private fun RoundPicture(picture: ImageBitmap, modifier: Modifier) = Image(
     filterQuality = FilterQuality.Medium,
 )
 
-private val SELECTED_RING = 2.dp
-private val RING = 1.dp
+private val RING = 2.dp
