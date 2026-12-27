@@ -15,8 +15,8 @@ Versions live in `gradle/libs.versions.toml` (`spotless`, `ktlint`, `kover`).
 
 The `android_studio` code style of ktlint implements the Android Kotlin style guide
 (<https://developer.android.com/kotlin/style-guide>): 4-space indent, **100 columns**, trailing commas, no
-wildcard imports. Spotless was chosen over the ktlint-gradle plugin because one plugin can also format
-`*.gradle.kts` (done) and later XML/Markdown.
+wildcard imports. Unused imports are detekt's (`UnusedImports` in `config/detekt/detekt.yml`). Spotless was chosen
+over the ktlint-gradle plugin because one plugin can also format `*.gradle.kts` (done) and later XML/Markdown.
 
 - **Settings**: `.editorconfig` in the Gradle root (`max_line_length = 100`, `ktlint_code_style =
   android_studio`, trailing commas, `@Composable` functions exempt from function naming). Android Studio

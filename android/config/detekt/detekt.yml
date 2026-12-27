@@ -35,6 +35,8 @@ style:
   MaxLineLength:
     # ktlint/Spotless own the line length (100, see .editorconfig).
     active: false
+  UnusedImports:
+    active: true
   WildcardImport:
     active: true
   UnusedPrivateMember:
