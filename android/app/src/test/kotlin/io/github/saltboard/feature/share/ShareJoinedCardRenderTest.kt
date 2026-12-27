@@ -27,7 +27,9 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import io.github.saltboard.R
-import io.github.saltboard.core.ui.art.sportSubject
+import io.github.saltboard.core.ui.art.SceneSetting
+import io.github.saltboard.core.ui.art.sportCore
+import io.github.saltboard.core.ui.art.sportSceneParts
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.data.model.OutingsEdit
 import org.junit.Assert.assertEquals
@@ -89,12 +91,17 @@ class ShareJoinedCardRenderTest {
         assertTrue(what, pill.height >= PILL_ICON_PX + 2 * PILL_VERTICAL_PX)
         assertTrue(what, pill.bottom - card.top <= f.heightPx - f.safeBottomPx)
         val mapShown = case.mapMode != ShareMapMode.None
-        val band = shareFreeBand(f, mapShown, panel.top - card.top, pill.bottom - card.top)
-        val subject = sportSubject(checkNotNull(previewModel(case).scene))
-        val place = shareScenePlacement(f, mapShown, subject, band)
-        val rect = place.subjectRect(subject, f.widthPx)
-        assertTrue("$what: subject $rect in $band", rect[1] >= band.top - 0.5f)
-        assertTrue("$what: subject $rect in $band", rect[3] <= band.bottom + 0.5f)
+        val scene = checkNotNull(previewModel(case).scene)
+        val covers = compose.measuredCovers(CARD)
+        val core = sportCore(scene)
+        val parts = sportSceneParts(scene, SceneSetting.Tropical)
+        val rect = shareScenePlacement(f, mapShown, core, parts, covers)
+            .toImage(core.reach, f.widthPx.toFloat())
+        val spaces = shareCoreSpaces(f, mapShown, covers)
+        assertTrue("$what: core $rect in $spaces", spaces.any { it.grown(0.5f).holds(rect) })
+        // The scene stays recognisable beside the tallest panel.
+        val person = checkNotNull(core.person).height * (rect.width / core.reach.width)
+        assertTrue("$what: figure $person px", person >= 80f)
     }
 
     @Test

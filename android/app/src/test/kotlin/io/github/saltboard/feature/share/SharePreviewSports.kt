@@ -554,6 +554,6 @@ fun previewModel(case: PreviewCase): ShareCardModel {
     )
 }
 
-/** Every motif with a scene has a preview sport (checked by ShareSceneCompositionTest). */
+/** Every motif with a scene has a preview sport (checked by ShareScenePlacementTest). */
 val PREVIEW_MOTIFS: Set<SportMotif?>
     get() = PreviewSport.entries.map { SportMotif.fromTypeKey(it.typeKey) }.toSet()

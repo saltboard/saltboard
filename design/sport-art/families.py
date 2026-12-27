@@ -21,6 +21,7 @@ from shapely import affinity
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
+import scenes
 import settings
 from art import HORIZON, PAL, VH, X0, X1, board, lin, solid, stroke
 from figures import bike_shadow, gravel_bike, mtb, rider, trainer_bike, treadmill
@@ -49,11 +50,11 @@ class FamScene(LocalScene):
         self.add(g, solid(PAL['light'][key], a), solid(PAL['dark'][key], a if a_dark is None else a_dark))
 
     def fig(self, g):
-        """A person in the scene ink, part of the subject."""
+        """A person in the scene ink, part of the core."""
         self.figure(g)
 
     def gear(self, g, key, a=1.0, a_dark=None):
-        """Equipment that belongs to the subject (skis, board, racket ...)."""
+        """Equipment that belongs to the core (skis, board, racket ...)."""
         self.addp(g, key, a, a_dark)
         self.mark(g)
 
@@ -103,6 +104,7 @@ def winter_env(sc, ground_y=150):
         sun = Point(452, HORIZON + 2).buffer(28, quad_segs=24).intersection(box(X0, -2, X1, HORIZON))
         sc.add(sun, lin(0, HORIZON - 28, 0, HORIZON, *[(o, c, 1) for o, c, _ in T['light']['sun']]),
                lin(0, HORIZON - 28, 0, HORIZON, *[(o, c, 1) for o, c, _ in T['dark']['sun']]))
+        sc.sun(sun)
         sc.add(box(X0, HORIZON, X1, VH + 2), lin(0, HORIZON, 0, VH, *T['light']['far']),
                lin(0, HORIZON, 0, VH, *T['dark']['far']))
         sc.addt(fill_below(line(140, 1.8, 70, 0.3)), 'w1')
@@ -115,6 +117,7 @@ def winter_env(sc, ground_y=150):
     sc.addg(box(X0, -2, X1, HORIZON + 40), 'sky', 0, HORIZON)
     sun = Point(140, HORIZON + 2).buffer(22, quad_segs=24).intersection(box(X0, -2, X1, HORIZON))
     sc.addg(sun, 'sun', HORIZON - 22, HORIZON)
+    sc.sun(sun)
     mtn, pk = peaks_shape(base=HORIZON + 4, seed=7, height=1.25, spacing=84)
     sc.addp(mtn, 'back2')
     sc.addp(mtn.intersection(unary_union([Polygon([(x, y), (x + 52, HORIZON + 6), (x + 6, HORIZON + 6)])
@@ -122,20 +125,24 @@ def winter_env(sc, ground_y=150):
     sc.addp(snowcaps(pk, depth=16).intersection(mtn), 'snow', 0.97, 0.9)
     sc.addp(fill_below(line(HORIZON + 6, 6, 240, 2.2)), 'back1')
     for i, x in enumerate(range(40, 620, 30)):
-        pine(sc, x, HORIZON + 12 + (i % 2) * 3, 0.26 + 0.04 * (i % 3), snow=True)
+        with sc.part('Scenery'):
+            pine(sc, x, HORIZON + 12 + (i % 2) * 3, 0.26 + 0.04 * (i % 3), snow=True)
     top = line(ground_y, 3.0, 170, 0.5)
     sc.addg(fill_below(top), 'ground', ground_y - 4, VH)
     sc.addp(fill_below(line(ground_y + 24, 4, 240, 1.4)), 'ground2', 0.3, 0.4)
     return top
 
 
-def twist_props(sc, palm_x=178, palm_y=176, board_x=430, board_y=172, palm_s=0.9, board_s=1.0):
+def twist_props(sc, palm_x=178, palm_y=176, board_x=430, board_y=172, palm_s=0.9, board_s=1.0, slope=False):
     """Surf mode's twist in the foreground (in front of a piste): a palm under snow and a surfboard stuck in the
-    snow. Nothing in the other settings."""
+    snow. On a [slope] they cannot move sideways. Nothing in the other settings."""
     if sc.app_setting != 'tropical':
         return
-    settings.marked(sc, lambda: palm_snowy(sc, palm_x, palm_y, palm_s, lean=7))
-    settings.marked(sc, lambda: board_in_snow(sc, board_x, board_y, board_s))
+    kind = 'Scenery' if slope else 'Prop'
+    with sc.part(kind, min_scale=scenes.PALM_MIN_SCALE):
+        palm_snowy(sc, palm_x, palm_y, palm_s, lean=7)
+    with sc.part(kind):
+        board_in_snow(sc, board_x, board_y, board_s)
 
 
 def piste(x0=X0, x1=X1, top=126.0, drop=72.0, centre=300.0, width=62.0, rising=False):
@@ -162,7 +169,8 @@ def add_piste(sc, pts, pines=((150, 0.55), (196, 0.45))):
     from art import wave_y
     surf = fill_below(pts)
     for x, s in pines:
-        pine(sc, x, wave_y(pts, x) + 2, s, snow=True)
+        with sc.part('Scenery'):
+            pine(sc, x, wave_y(pts, x) + 2, s, snow=True)
     sc.addg(surf, 'ground', min(p[1] for p in pts), VH)
     sc.addp(stroke(pts, 1.6), 'ground2', 0.9, 0.9)
     lines = unary_union([stroke([(x, y + 7 + 6 * j) for x, y in pts], 0.8) for j in range(4)])
@@ -194,7 +202,7 @@ def alpine_ski(k):
     y, a = slope_at(pts, x)
     body, skis, poles = alpine_skier((x, y), a, h=42)
     sc.addp(powder(x - 18, y - 1, dirx=-1, spread=24, rise=10, seed=4), 'ground2', 0.95, 0.9)
-    twist_props(sc, palm_x=215, palm_y=142, board_x=395, board_y=194, palm_s=0.6, board_s=0.8)
+    twist_props(sc, palm_x=215, palm_y=142, board_x=395, board_y=194, palm_s=0.6, board_s=0.8, slope=True)
     sc.gear(poles, 'ink', 0.9, 0.85)
     sc.fig(body)
     sc.gear(skis, 'accent')
@@ -211,7 +219,7 @@ def snowboard(k):
     y, a = slope_at(pts, x)
     body, deck, binds = snowboarder((x, y), a, h=42)
     sc.addp(powder(x - 20, y - 1, dirx=-1, spread=24, rise=12, seed=6), 'ground2', 0.95, 0.9)
-    twist_props(sc, palm_x=215, palm_y=142, board_x=395, board_y=194, palm_s=0.6, board_s=0.8)
+    twist_props(sc, palm_x=215, palm_y=142, board_x=395, board_y=194, palm_s=0.6, board_s=0.8, slope=True)
     sc.fig(body)
     sc.gear(deck, 'accent3')
     sc.gear(binds, 'ink', 0.95, 0.9)
@@ -231,7 +239,7 @@ def ski_touring(k):
     x = 300
     y, a = slope_at(pts, x)
     body, skis, poles = ski_tourer((x, y), a, h=42)
-    twist_props(sc, palm_x=200, palm_y=204, board_x=405, board_y=152, palm_s=0.8, board_s=0.8)
+    twist_props(sc, palm_x=200, palm_y=204, board_x=405, board_y=152, palm_s=0.8, board_s=0.8, slope=True)
     sc.gear(poles, 'ink', 0.9, 0.85)
     sc.fig(body)
     sc.gear(skis, 'accent2')
@@ -425,10 +433,11 @@ def hall_env(sc):
     sc.add(box(X0, -2, X1, 152), lin(0, 0, 0, 152, (0, wall['light'][0], 1), (1, wall['light'][1], 1)),
            lin(0, 0, 0, 152, (0, wall['dark'][0], 1), (1, wall['dark'][1], 1)))
     panes = unary_union([box(x, 30, x + 46, 84) for x in range(-60, 680, 78)])
-    sc.add(panes, lin(0, 30, 0, 84, (0, PAL['light']['sky'][1][1], 1), (1, PAL['light']['sky'][2][1], 1)),
-           lin(0, 30, 0, 84, (0, PAL['dark']['sky'][1][1], 1), (1, PAL['dark']['sky'][2][1], 1)))
-    sc.add(unary_union([box(x + 22, 30, x + 24, 84) for x in range(-60, 680, 78)]), solid('#FFFFFF', 0.7),
-           solid('#3A4A58', 0.8))
+    with sc.part('Window'):
+        sc.add(panes, lin(0, 30, 0, 84, (0, PAL['light']['sky'][1][1], 1), (1, PAL['light']['sky'][2][1], 1)),
+               lin(0, 30, 0, 84, (0, PAL['dark']['sky'][1][1], 1), (1, PAL['dark']['sky'][2][1], 1)))
+        sc.add(unary_union([box(x + 22, 30, x + 24, 84) for x in range(-60, 680, 78)]), solid('#FFFFFF', 0.7),
+               solid('#3A4A58', 0.8))
     sc.add(box(X0, 140, X1, 152), solid('#C3CED7'), solid('#26323D'))
     sc.add(box(X0, 152, X1, VH + 2), lin(0, 152, 0, VH, (0, '#E2BE8C', 1), (1, '#C99B62', 1)),
            lin(0, 152, 0, VH, (0, '#5A4636', 1), (1, '#45362A', 1)))
@@ -474,7 +483,7 @@ def net(sc, height_m, post_m=None, mesh=True):
     posts = unary_union([stroke([near, top[0]], 1.4), stroke([far, top[2]], 1.2)])
     sc.addp(tape, 'deck', 0.95, 0.9)
     sc.addp(posts, 'ink', 0.9, 0.85)
-    sc.mark(posts, tape)
+    sc.mark(posts, tape, group='net')
 
 
 def tennis(k):
@@ -510,13 +519,14 @@ def padel(k):
     mesh_ = Polygon([(x0, COURT_BOTTOM - 3 * M), (x0 + dx, COURT_TOP - 3 * M), (x0 + dx, COURT_TOP - 4 * M),
                      (x0, COURT_BOTTOM - 4 * M)])
     court(sc, ('#2F6DB5', '#1A3C66'), surround=('#7A8A96', '#2C3640'), x0=x0, x1=x1, extra=(236, 400))
-    sc.add(glass, solid('#DDF2F7', 0.45), solid('#9FD6E6', 0.18))
-    sc.addp(unary_union([stroke([(x0, COURT_BOTTOM), (x0, COURT_BOTTOM - 4 * M)], 1.4),
-                         stroke([(x0 + dx, COURT_TOP), (x0 + dx, COURT_TOP - 4 * M)], 1.0)]), 'ink', 0.85, 0.8)
-    sc.addp(unary_union([stroke([(x0 + dx * t, COURT_BOTTOM + dy * t), (x0 + dx * t, COURT_BOTTOM + dy * t - 4 * M)],
-                                0.3) for t in (0.25, 0.5, 0.75)] +
-                        [stroke([(x0, COURT_BOTTOM - y), (x0 + dx, COURT_TOP - y)], 0.3) for y in (78, 84, 90)]
-                        ).intersection(mesh_), 'ink', 0.5, 0.5)
+    with sc.part('Landmark'):
+        sc.add(glass, solid('#DDF2F7', 0.45), solid('#9FD6E6', 0.18))
+        sc.addp(unary_union([stroke([(x0, COURT_BOTTOM), (x0, COURT_BOTTOM - 4 * M)], 1.4),
+                             stroke([(x0 + dx, COURT_TOP), (x0 + dx, COURT_TOP - 4 * M)], 1.0)]), 'ink', 0.85, 0.8)
+        sc.addp(unary_union([stroke([(x0 + dx * t, COURT_BOTTOM + dy * t), (x0 + dx * t, COURT_BOTTOM + dy * t - 4 * M)],
+                                    0.3) for t in (0.25, 0.5, 0.75)] +
+                            [stroke([(x0, COURT_BOTTOM - y), (x0 + dx, COURT_TOP - y)], 0.3) for y in (78, 84, 90)]
+                            ).intersection(mesh_), 'ink', 0.5, 0.5)
     net(sc, 0.88, 0.92)
     h = 44
     x, gy = 262, 190
@@ -607,7 +617,7 @@ def table_tennis(k):
     netg = Polygon([(nx, top), (nx + dx, top + dy), (nx + dx, top + dy - 0.1525 * M), (nx, top - 0.1525 * M)])
     sc.addp(netg, 'ink', 0.5, 0.5)
     sc.addp(stroke([(nx, top - 0.1525 * M), (nx + dx, top + dy - 0.1525 * M)], 0.7), 'deck', 0.95, 0.9)
-    sc.mark(table, legs)
+    sc.mark(table, legs, group='table')
     x = tx0 - 16
     hip = (x, gy - 0.48 * h)
     neck = (x + 6.0, gy - 0.78 * h)
@@ -626,15 +636,17 @@ def squash(k):
     sc.foreground()
     gy = 196
     wx = 360
-    # the front wall: tin (0.48 m) and its board, service line (1.78 m), out line (4.57 m, above the view)
-    wall = Polygon([(wx, gy), (wx + 14, gy - 26), (wx + 14, -2), (wx, -2)])
+    # the front wall: tin (0.48 m) and its board, service line (1.78 m), out line (4.57 m)
+    # it ends a little above the out line, inside the scene, so that no strip of it runs up behind the panel
+    top = 4.57 * M + 5
+    wall = Polygon([(wx, gy), (wx + 14, gy - 26), (wx + 14, gy - 26 - top), (wx, gy - top)])
     sc.add(wall, solid('#F4F6F7'), solid('#2B3742'))
     sc.add(Polygon([(wx, gy), (wx + 14, gy - 26), (wx + 14, gy - 26 - 0.48 * M), (wx, gy - 0.48 * M)]),
            solid('#E25B45'), solid('#B4473A'))
     sc.add(unary_union([stroke([(wx, gy - 1.78 * M), (wx + 14, gy - 26 - 1.78 * M)], 0.9),
                         stroke([(wx, gy - 4.57 * M), (wx + 14, gy - 26 - 4.57 * M)], 0.9)]), solid('#E25B45'),
            solid('#B4473A'))
-    sc.mark(box(wx, gy - 1.9 * M, wx + 14, gy))
+    sc.mark(box(wx, gy - 1.9 * M, wx + 14, gy), group='wall')
     h = 44
     x = 282
     hip = (x, gy - 0.42 * h)

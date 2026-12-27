@@ -6,6 +6,7 @@
 Scenes are lists of filled shapes in a 600 x 216 viewport (header) or 600 x 48 (band). The same data is written
 as SVG (previews) and as Kotlin (`SportArtData.kt`), so the previews show exactly what the app draws.
 """
+import contextlib
 import math
 from shapely.geometry import Polygon, MultiPolygon, LineString, Point, box
 from shapely.geometry.polygon import orient
@@ -155,25 +156,90 @@ PAL = {
 FIGURE_ALPHA = {'light': 0.95, 'dark': 0.92}
 
 
+def sun_spans(sc, end=None):
+    """Where the centre of the sun of [sc] may stand so that it is seen whole: from x to x, in steps of 4 units. A hill or
+    peak in front (any wide shape painted later, up to layer [end]) may rise over at most 0.4 of it and must do so evenly,
+    as at a real sunset; more on one side reads as a sun that is cut off."""
+    part = next((p for p in sc.parts if p['kind'] == 'Sun'), None)
+    if part is None:
+        return []
+    props = {i for p in sc.parts for i in p['layers']}
+    front = unary_union([g for i, (g, _) in enumerate(sc.layers[:end])
+                         if i > part['layers'][0] and i not in props and g.bounds[2] - g.bounds[0] > 300])
+    x0, y0, x1, y1 = part['box']
+    middle, spans = (x0 + x1) / 2, []
+    for x in range(20, 581, 4):
+        halves = [affinity.translate(part['shape'].intersection(half), x - middle)
+                  for half in (box(x0, y0, middle, y1), box(middle, y0, x1, y1))]
+        left, right = [h.intersection(front).area / h.area for h in halves]
+        if max(left, right) <= 0.4 and abs(left - right) <= 0.1:
+            if spans and spans[-1][1] == x - 4:
+                spans[-1][1] = x
+            else:
+                spans.append([x, x])
+    return spans
+
+
+def join(a, b):
+    """The bounding box of two bounding boxes; [a] may be None."""
+    return b if a is None else (min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3]))
+
+
 class Scene:
     def __init__(self, name, w=VW, h=VH):
         self.name, self.w, self.h = name, w, h
         self.layers = []  # (geom, {'light': paint, 'dark': paint})
-        # The subject group (figure + boat, rope, kite, sail, wing, wave crest ...): its bounding box drives where the
-        # share image places and centres the scene (ShareModel.kt shareScenePlacement).
-        self.subject = None
+        # The core of the scene: the figure and its gear, always whole in the share image. One bounding box per group
+        # (figure, boat, kite, net ...), so that the sun may stand in the free space between them.
+        self.core = {}
+        self.person = None  # the person alone: what the size of the figure is measured by
+        self.lines = []  # boxes along the ropes and kite lines of the core
+        # What the share image may move, scale or leave out (`part`): dicts of kind, layers, box and min_scale.
+        self.parts = []
 
-    def mark(self, *geoms):
-        """Adds geometries to the subject group's bounding box."""
+    def mark(self, *geoms, group='figure'):
+        """Adds geometries to a group of the scene's core."""
         for g in geoms:
-            if g is None or g.is_empty:
-                continue
-            b = g.bounds
-            if self.subject is None:
-                self.subject = b
-            else:
-                a = self.subject
-                self.subject = (min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3]))
+            if g is not None and not g.is_empty:
+                self.core[group] = join(self.core.get(group), g.bounds)
+
+    def mark_line(self, a, b, n=8):
+        """Adds a rope or a kite line from [a] to [b] to the core, as [n] small boxes along it."""
+        at = [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for i in range(n + 1)]
+        self.lines += [LineString(p).bounds for p in zip(at, at[1:])]
+
+    def reach(self):
+        """The bounding box of the whole core, ropes and lines included."""
+        box_ = None
+        for b in list(self.core.values()) + self.lines:
+            box_ = join(box_, b)
+        return box_
+
+    @contextlib.contextmanager
+    def part(self, kind, whole=None, min_scale=1.0):
+        """Everything painted inside the block is one part of the scene that is not its core (docs/ux-art.md 7.6):
+
+        - 'Prop' (palm, tree, buoy, lighthouse): moves sideways to where it is whole, shrinks to [min_scale], or goes
+        - 'Landmark' (summit flag, glass wall): stays where it is, and goes when there is no room for it
+        - 'Scenery' (the small trees of a row): stays where it is, and goes when an edge would cut it
+        - 'Window': stays, and goes when the text panel would hide a piece of it
+
+        [whole] is the geometry that must be whole; by default all that is painted."""
+        n = len(self.layers)
+        yield
+        layers = list(range(n, len(self.layers)))
+        bounds = whole.bounds if whole is not None else None
+        painted = unary_union([self.layers[i][0] for i in layers]).bounds
+        self.parts.append(dict(kind=kind, layers=layers, box=bounds or painted, painted=painted, min_scale=min_scale))
+
+    def sun(self, g):
+        """Marks the layer painted last as the sun [g]; `sun_layer` adds the reflection."""
+        self.parts.append(dict(kind='Sun', layers=[len(self.layers) - 1], box=g.bounds, painted=g.bounds,
+                               min_scale=1.0, shape=g))
+
+    def sun_layer(self):
+        """Marks the layer painted last as the sun's reflection: it stays under the sun."""
+        next(p for p in self.parts if p['kind'] == 'Sun')['layers'].append(len(self.layers) - 1)
 
     def add(self, g, light, dark=None):
         if g is None or g.is_empty:
@@ -185,28 +251,28 @@ class Scene:
         self.add(g, solid(PAL['light'][key], a), solid(PAL['dark'][key], a if a_dark is None else a_dark))
 
     def shadow(self, g):
-        """The small flat shadow under a figure (runner.runner_shadow, figures.bike_shadow): part of the subject, painted
+        """The small flat shadow under a figure (runner.runner_shadow, figures.bike_shadow): part of the core, painted
         before the figure. A fixed deep blue rather than the ink, which is light in the dark theme."""
         self.addp(g, 'shadow', 0.22, 0.40)
         self.mark(g)
 
     def figure(self, g):
-        """A person (figures.py) in the scene ink at FIGURE_ALPHA; part of the subject group."""
+        """A person (figures.py) in the scene ink at FIGURE_ALPHA; part of the core."""
+        self.person = join(self.person, g.bounds)
         self.addp(g, 'ink', FIGURE_ALPHA['light'], FIGURE_ALPHA['dark'])
         self.mark(g)
 
 
-def add_sky_sea(sc, sun_x=470, sun_r=30, glint=True, mark_sun=False):
-    """Sky, sun and far sea; [mark_sun] puts the sun in the subject group (the share image keeps it whole)."""
+def add_sky_sea(sc, sun_x=470, sun_r=30, glint=True):
+    """Sky, sun and far sea."""
     L, D = PAL['light'], PAL['dark']
     sky = box(X0, -2, X1, HORIZON + 1)
     sc.add(sky, lin(0, 0, 0, HORIZON, *L['sky']), lin(0, 0, 0, HORIZON, *D['sky']))
     if sun_x is not None:
         sun = Point(sun_x, HORIZON + 2).buffer(sun_r, quad_segs=24).intersection(box(X0, -2, X1, HORIZON))
-        if mark_sun:
-            sc.mark(sun)
         sc.add(sun, lin(0, HORIZON - sun_r, 0, HORIZON, *[(0, L['sun'][0][1], 1), (1, L['sun'][1][1], 1)]),
                lin(0, HORIZON - sun_r, 0, HORIZON, *[(0, D['sun'][0][1], 1), (1, D['sun'][1][1], 1)]))
+        sc.sun(sun)
     sea = box(X0, HORIZON, X1, VH + 2)
     sc.add(sea, lin(0, HORIZON, 0, VH, *L['far']), lin(0, HORIZON, 0, VH, *D['far']))
     if sun_x is not None and glint:
@@ -216,6 +282,7 @@ def add_sky_sea(sc, sun_x=470, sun_r=30, glint=True, mark_sun=False):
             off = (-1) ** i * 3
             g.append(stroke([(sun_x - half + off, HORIZON + dy), (sun_x + half + off, HORIZON + dy)], 1.8))
         sc.add(unary_union(g), solid(L['sun_glint'], 0.8), solid(D['sun_glint'], 0.55))
+        sc.sun_layer()
 
 
 # ------------------------------------------------------------------ the run scene's road

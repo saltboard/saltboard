@@ -12,11 +12,14 @@ from runner import add_runner
 
 L_, D_ = PAL['light'], PAL['dark']
 
+PALM_MIN_SCALE = 0.7  # the smallest a palm or another side prop is drawn in the share image
+
 
 def deck_paint(sc, shape, deck='deck', rail='rail', stripe=None, thick=2.2, stripe_geom=None):
     """A board seen from the side-ish: a rail band (thickness) under the deck, an optional colour stripe."""
     sc.addp(affinity.translate(shape, 0, thick), rail, 1.0, 1.0)
     sc.addp(shape, deck)
+    sc.mark(shape, affinity.translate(shape, 0, thick))
     if stripe is not None and stripe_geom is not None:
         sc.addp(stripe_geom.intersection(shape), stripe)
 
@@ -37,7 +40,7 @@ def surfboard_on(sc, x, y, rot, L=62, W=15, squash=0.42, nose=0.85, tail=0.55, s
 
 
 def add_rider(sc, g):
-    """A rider silhouette (figures.py) in the scene's ink: calm, one colour, no face or detail. Part of the subject."""
+    """A rider silhouette (figures.py) in the scene's ink: calm, one colour, no face or detail. Part of the core."""
     sc.figure(g)
 
 
@@ -88,7 +91,7 @@ def tower_top(x, y, s=1.0):
 
 
 def add_boat(sc, b):
-    sc.mark(b['hull'], b['tower'], b['platform'])
+    sc.mark(b['hull'], b['tower'], b['platform'], group='boat')
     sc.addp(b['tower'], 'ink', 0.9, 0.85)
     sc.addp(b['platform'], 'hull_shade')
     sc.addp(b['hull'], 'hull')
@@ -127,7 +130,7 @@ def wakesurf():
     cy0 = wave_y(prof, c - 24)
     curl = Polygon([(c - 24, cy0 - 1.5), (c - 33, cy0 + 2), (c - 38, cy0 + 8), (c - 31, cy0 + 5), (c - 22, cy0 + 3)]).buffer(1.0)
     sc.addp(unary_union([lip, curl]), 'foam', 0.95, 0.8)
-    sc.mark(lip, curl)
+    sc.mark(lip.intersection(box(X0, 0, c + 10, VH)), curl, group='wave')
     # foam texture on the back of the wake
     streaks = unary_union([stroke([(c + 22 + i * 16, wave_y(prof, c + 22 + i * 16) + 7 + i * 2),
                                    (c + 34 + i * 16, wave_y(prof, c + 34 + i * 16) + 8 + i * 2)], 1.4) for i in range(5)])
@@ -213,7 +216,7 @@ def wakeboard():
     tow = tower_top(214, 168, 0.82)
     handle = (354, 104)
     sc.addp(stroke([tow, handle], 1.1), 'ink', 0.9, 0.85)
-    sc.mark(stroke([tow, handle], 1.1))
+    sc.mark_line(tow, handle)
     sc.addp(stroke([(handle[0] - 1, handle[1] - 4.5), (handle[0] + 1, handle[1] + 4.5)], 2.2), 'ink')
     # board in the air, nose up, a shadow on the water, spray from the take-off
     twin_tip(sc, 370, 118, -16, L=54, W=17)
@@ -223,7 +226,9 @@ def wakeboard():
     add_rider(sc, rider(hip=(mx + 4, my - 12), neck=(mx + 4, my - 27), feet=(ff, bf),
                         hands=((handle[0] + 1, handle[1] - 2), (handle[0] + 2, handle[1] + 2)), h=40,
                         knee_bend=(1, 1), elbow_bend=(-1, -1)))
-    sc.addp(affinity.scale(Point(372, 168).buffer(18, quad_segs=16), 1, 0.16), 'w4', 0.5, 0.6)
+    shadow = affinity.scale(Point(372, 168).buffer(18, quad_segs=16), 1, 0.16)
+    sc.addp(shadow, 'w4', 0.5, 0.6)
+    sc.mark(shadow)
     sc.addp(spray(352, 150, dirx=-1, n=7, spread=22, rise=12, seed=5), 'foam', 0.9, 0.75)
     return sc
 
@@ -248,7 +253,7 @@ def surf():
     back = [(p[0], p[1] + 1.5) for p in face if 404 <= p[0] <= 470]
     lip = unary_union([lip, unary_union([stroke(back[i:i + 2], 4.5 * (1 - i / len(back)) + 0.5) for i in range(len(back) - 1)])])
     sc.addp(lip, 'foam', 0.95, 0.85)
-    sc.mark(hollow.intersection(body), lip)
+    sc.mark(hollow.intersection(body), lip, group='wave')
     # face lines
     for k in range(3):
         pts = [(x, wave_y(face, x) + 12 + 9 * k) for x in range(250 + 24 * k, 372, 3)]
@@ -284,7 +289,7 @@ def kitesurf():
     lead = place(kite_shape(120, 30, 13).difference(affinity.translate(kite_shape(120, 30, 13), 0, 5)), kx, ky, -14).intersection(k)
     sc.add(k, lin(kx - 60, 0, kx + 60, 0, (0, L_['accent3'], 1), (1, L_['accent'], 1)),
            lin(kx - 60, 0, kx + 60, 0, (0, D_['accent3'], 1), (1, D_['accent'], 1)))
-    sc.mark(k)
+    sc.mark(k, group='kite')
     sc.addp(struts, 'accent2', 0.95)
     sc.addp(lead, 'deck', 0.9, 0.85)
     # lines from both wing tips to the bar
@@ -292,11 +297,17 @@ def kitesurf():
     tipr = place(Point(57, 4), kx, ky, -14).coords[0]
     bar = (346, 122)
     sc.addp(unary_union([stroke([tipl, bar], 0.9), stroke([tipr, (bar[0] + 2, bar[1])], 0.9)]), 'ink', 0.75, 0.6)
+    sc.mark_line(tipl, bar)
+    sc.mark_line(tipr, bar)
     sc.addp(stroke([(bar[0] - 7, bar[1] + 1), (bar[0] + 7, bar[1] - 1)], 2.4), 'ink')
     # the rider slightly in the air: board lifted off the chop, its shadow and the take-off spray below
     bx, by, rot = 356, 138, 8
-    sc.addp(affinity.scale(Point(bx + 4, 172).buffer(17, quad_segs=16), 1, 0.16), 'w4', 0.5, 0.6)
-    sc.addp(rooster(bx + 22, 170, dirx=1, scale=0.8, seed=2), 'foam', 0.95, 0.8)
+    shadow = affinity.scale(Point(bx + 4, 172).buffer(17, quad_segs=16), 1, 0.16)
+    sc.addp(shadow, 'w4', 0.5, 0.6)
+    sc.mark(shadow)
+    splash = rooster(bx + 22, 170, dirx=1, scale=0.8, seed=2)
+    sc.addp(splash, 'foam', 0.95, 0.8)
+    sc.mark(splash)
     twin_tip(sc, bx, by, rot, L=50, W=16)
     ff, bf = along((bx, by), rot, -9, -6), along((bx, by), rot, 9, -6)
     mx, my = (ff[0] + bf[0]) / 2, (ff[1] + bf[1]) / 2
@@ -417,7 +428,7 @@ def sup():
     chop(sc, calm=True)
     bx, by = 290, 166
     # the board: nose to the right, the fin under the tail (left)
-    sc.mark(surfboard_on(sc, bx, by, 1, L=124, W=22, nose=0.7, tail=0.3, squash=0.36, stripe='accent'))
+    surfboard_on(sc, bx, by, 1, L=124, W=22, nose=0.7, tail=0.3, squash=0.36, stripe='accent')
     # deck pad
     sc.addp(place(box(-18, -3.4, 14, 3.4).buffer(1.2), bx - 4, by - 0.6, 1), 'accent2', 0.95)
     # the paddler stands on the pad; the paddle is about the rider's height plus a hand, its blade angled forward
@@ -442,7 +453,7 @@ def waterski():
     add_boat(sc, b)
     handle = (338, 137)
     sc.addp(stroke([tower_top(170, 150, 0.5), handle], 1.0), 'ink', 0.85, 0.75)
-    sc.mark(stroke([tower_top(170, 150, 0.5), handle], 1.0))
+    sc.mark_line(tower_top(170, 150, 0.5), handle)
     sc.addp(stroke([(handle[0] - 1, handle[1] - 5), (handle[0] + 1, handle[1] + 5)], 2.4), 'ink')
     for k, (dx, dy) in enumerate(((14, -6), (0, 0))):
         x0, y0 = 290 + dx, 168 + dy
@@ -454,7 +465,9 @@ def waterski():
         sc.addp(affinity.translate(ski, 0, 1.6), 'rail')
         sc.addp(ski, 'accent' if k else 'accent3')
         sc.addp(box(x0 + 34, y0 - 7, x0 + 44, y0 - 3).buffer(1.0), 'rail')
-    sc.addp(spray(368, 164, dirx=1, n=9, spread=30, rise=13, size=1.2, seed=6), 'foam', 0.95, 0.8)
+    splash = spray(368, 164, dirx=1, n=9, spread=30, rise=13, size=1.2, seed=6)
+    sc.addp(splash, 'foam', 0.95, 0.8)
+    sc.mark(splash)
     # the skier: a foot in each binding, leaning back against the pull, arms nearly straight, handle at the hips
     ff, bf = (329, 160), (343, 154)
     add_rider(sc, rider(hip=(348, 139), neck=(354, 124), feet=(ff, bf),
@@ -477,6 +490,11 @@ def hills(sc, rows):
 
 
 def palm(sc, x, y, s=1.0, lean=8):
+    with sc.part('Prop', min_scale=PALM_MIN_SCALE):
+        _palm(sc, x, y, s, lean)
+
+
+def _palm(sc, x, y, s, lean):
     top = (x + lean * s * 2.2, y - 64 * s)
     trunk = unary_union([stroke([(x + lean * s * 2.2 * t ** 1.5, y - 64 * s * t), (x + lean * s * 2.2 * (t + 0.1) ** 1.5, y - 64 * s * (t + 0.1))],
                                (5.5 - 2.5 * t) * s) for t in [i / 10 for i in range(10)]])
@@ -491,15 +509,11 @@ def palm(sc, x, y, s=1.0, lean=8):
         fronds.append(unary_union([stroke(pts[i:i + 2], (6.5 * math.sin(math.pi * (0.15 + 0.85 * i / 12)) + 1) * s) for i in range(12)]))
     sc.addp(unary_union(fronds), 'palm')
     sc.addp(unary_union([Point(top[0] + dx * s, top[1] + 3 * s).buffer(2.6 * s) for dx in (-3, 2)]), 'trunk')
-    # Palms belong to the subject group: the share image keeps them whole (otherwise a
-    # palm can be cut off at the image edge).
-    sc.mark(trunk, unary_union(fronds))
 
 
 def run():
     sc = Scene('Run: a coastal road bending away to the sunset, palms along the side')
-    # The road leads to the sun, so the share image keeps the sun whole too.
-    add_sky_sea(sc, sun_x=RUN_SUN_X, sun_r=28, mark_sun=True)
+    add_sky_sea(sc, sun_x=RUN_SUN_X, sun_r=28)
     ground(sc, 136)
     sc.addp(stroke([(X0, 136), (X1, 136)], 2.0), 'foam', 0.9, 0.7)
     road = run_road(sc)
@@ -545,7 +559,7 @@ def trail():
 
 def walk():
     sc = Scene('Walk: a beach path along the water with a palm')
-    add_sky_sea(sc, sun_x=458, mark_sun=True)
+    add_sky_sea(sc, sun_x=458)
     add_swell(sc, rows=[('w1', 146, 2.0, 70, 0.3)])
     sc.add(Polygon(wave_pts(166, 3, 160, 0.5) + [(X1, VH + 2), (X0, VH + 2)]), lin(0, 160, 0, VH, *L_['sand']), lin(0, 160, 0, VH, *D_['sand']))
     sc.addp(stroke(wave_pts(166, 3, 160, 0.5), 2.2), 'foam', 0.9, 0.7)
@@ -556,9 +570,19 @@ def walk():
         y = 196 - i * 2.2 + (4 if i % 2 else -2)
         prints.append(affinity.rotate(affinity.scale(Point(x, y).buffer(2.6, quad_segs=10), 1.7, 0.9), -6, origin=(x, y)))
     sc.addp(unary_union(prints), 'path', 0.7, 0.9)
-    palm(sc, 150, 192, 1.1, lean=7)
+    palm(sc, 150, 186, 1.1, lean=7)
     add_rider(sc, walker(422, 178, 44))
     return sc
+
+
+def summit_flag(sc):
+    """The flag on the summit of the hike scenes: left out where the pill or the edge would cover it."""
+    with sc.part('Landmark'):
+        sc.addp(stroke([(318, 64), (318, 50)], 1.6), 'ink', 0.9, 0.85)
+        sc.addp(Polygon([(318.8, 50), (331, 54), (318.8, 58)]).buffer(0.6), 'accent')
+
+
+HIKER = (326, 190, 42)  # the hiker's feet (x, y) and height, in every setting
 
 
 def hike():
@@ -572,12 +596,11 @@ def hike():
     caps = unary_union([Polygon([(318, 64), (332, 76), (324, 74), (316, 82), (308, 75), (302, 78)]),
                         Polygon([(210, 82), (222, 92), (214, 90), (208, 96), (200, 90)])]).buffer(0.8)
     sc.addp(caps, 'snow', 0.95, 0.9)
-    sc.addp(stroke([(318, 64), (318, 50)], 1.6), 'ink', 0.9, 0.85)
-    sc.addp(Polygon([(318.8, 50), (331, 54), (318.8, 58)]).buffer(0.6), 'accent')
+    summit_flag(sc)
     hills(sc, [('hill2', 168, 20, 280, 1.3), ('hill3', 200, 16, 240, 3.0)])
     zz = [(300, 210), (352, 194), (290, 182), (336, 170), (300, 160)]
     sc.addp(unary_union([stroke(zz[i:i + 2], 4.2 - i * 0.6) for i in range(4)]), 'path')
-    body, pole = hiker(326, 190, 30, facing=-1)
+    body, pole = hiker(*HIKER, facing=-1)
     sc.addp(pole, 'ink', 0.9, 0.85)
     add_rider(sc, body)
     return sc
@@ -615,9 +638,10 @@ def open_water():
     add_swell(sc, rows=[('w1', 148, 1.6, 70, 0.3), ('w2', 168, 2.2, 96, 1.7), ('w3', 188, 2.8, 120, 0.9), ('w4', 206, 3.2, 150, 2.4)])
     for x, y, r in ((236, 150, 9), (400, 142, 6)):
         buoy = Point(x, y - r * 0.6).buffer(r, quad_segs=16).intersection(box(x - r - 1, y - 3 * r, x + r + 1, y + 1))
-        sc.addp(buoy, 'accent')
-        sc.addp(box(x - r, y - r * 0.9, x + r, y - r * 0.5).intersection(buoy), 'deck', 0.95, 0.9)
-        sc.addp(stroke([(x - r * 1.6, y + 1.5), (x + r * 1.6, y + 1.5)], 1.4), 'foam', 0.8, 0.6)
+        with sc.part('Prop'):
+            sc.addp(buoy, 'accent')
+            sc.addp(box(x - r, y - r * 0.9, x + r, y - r * 0.5).intersection(buoy), 'deck', 0.95, 0.9)
+            sc.addp(stroke([(x - r * 1.6, y + 1.5), (x + r * 1.6, y + 1.5)], 1.4), 'foam', 0.8, 0.6)
     # a freestyle swimmer heading for the far buoy: head and cap, the back at the surface, an arm recovering,
     # the kick's splash behind
     sc.addp(spray(290, 177, dirx=-1, n=7, spread=14, rise=8, seed=12), 'foam', 0.95, 0.8)

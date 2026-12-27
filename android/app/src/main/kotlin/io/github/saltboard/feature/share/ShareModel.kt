@@ -3,7 +3,6 @@
 
 package io.github.saltboard.feature.share
 
-import io.github.saltboard.core.ui.art.SceneBox
 import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.art.SportMotif
 import io.github.saltboard.core.ui.art.sceneChanges
@@ -166,129 +165,6 @@ fun shareSceneTint(style: ShareStyle, darkTheme: Boolean): ShareSceneTint =
 
 /** Lagoon's wash over the scene: the lagoon aqua `#38C2C4` at 18 %. */
 const val LAGOON_SCENE_WASH = 0x2E38C2C4L
-
-/**
- * Width of the scene viewport (of its 600 units) the share image shows across its 1080 px, so the
- * subject (boat, kite, runner's road) reads at story size.
- */
-const val SHARE_SCENE_VISIBLE_UNITS = 420f
-
-/** Height of the scene viewport in units (SportArtData: 600 x 216). */
-private const val SCENE_VIEWPORT_HEIGHT = 216f
-
-/** How far (px) the scene's foreground runs behind the top of the text panel. */
-const val SHARE_SCENE_UNDER_PANEL_PX = 60f
-
-/** Rows (px, top inclusive, bottom exclusive) of the share image that the whole scene fills. */
-data class ShareSceneBand(val top: Float, val bottom: Float)
-
-/**
- * Where the sport scene sits in an image of [format]. Without a map or route ([mapShown] false)
- * it fills the empty top slot, its sea running behind the text panel's top edge (at least
- * [SHARE_SCENE_UNDER_PANEL_PX]; more in the post, where the scene starts at the image top). With
- * one, the map or route keeps the top and the scene moves to the bottom of the image (behind the
- * panel and the attribution pill, and in the story's bottom zone, where only background goes).
- * Mirrors the paddings of `ShareCard`.
- */
-fun shareSceneBand(format: ShareFormat, mapShown: Boolean): ShareSceneBand {
-    val height = SCENE_VIEWPORT_HEIGHT * format.widthPx / SHARE_SCENE_VISIBLE_UNITS
-    if (mapShown) return ShareSceneBand(format.heightPx - height, format.heightPx.toFloat())
-    val story = format == ShareFormat.Story
-    val slotTop = format.safeTopPx + if (story) 40 else 48
-    val panelTop = slotTop + shareSlotHeight(format) + (if (story) 30 else 26)
-    // Never cut the scene at the image top (the post has no safe zone): more sea under the panel.
-    val top = (panelTop + SHARE_SCENE_UNDER_PANEL_PX - height).coerceAtLeast(0f)
-    return ShareSceneBand(top, top + height)
-}
-
-/**
- * Rows (px) of the share image where the scene's subject may sit, clear of the text panel and the
- * attribution pill, so the panel never covers a sail. Without a
- * map or route it is the empty top slot, from the format's safe top to the panel's top. With one,
- * it is the strip under the pill, down to the image bottom; in the story the last
- * [SHARE_STORY_SUBJECT_BOTTOM_RESERVE_PX] stay free for the app's reply bar.
- */
-data class ShareFreeBand(val top: Float, val bottom: Float) {
-    val height: Float get() = bottom - top
-}
-
-/** Rows at the bottom of the story the subject keeps clear of (Instagram's reply bar). */
-const val SHARE_STORY_SUBJECT_BOTTOM_RESERVE_PX = 160f
-
-/** Gap (px) between the subject and the edge of its free band. */
-const val SHARE_SUBJECT_MARGIN_PX = 16f
-
-/** Gap (px) between the subject group and the image's left and right edges. */
-const val SHARE_SUBJECT_SIDE_MARGIN_PX = 48f
-
-/**
- * Smallest scene scale (px per viewport unit) a subject is shrunk to so it fits its band; the
- * default is 1080 / 420 ≈ 2.57. The tightest case is the post with a map (about 150 px under the
- * pill), where a kite or a wing with its rider (about 135 units tall) needs about 0.9; at 0.75 a
- * 40-unit rider is still 30 px tall.
- */
-const val SHARE_SCENE_MIN_SCALE = 0.75f
-
-/** The free band for the subject in an image of [format] ([ShareFreeBand]). */
-fun shareFreeBand(
-    format: ShareFormat,
-    mapShown: Boolean,
-    panelTop: Float,
-    pillBottom: Float,
-): ShareFreeBand = if (!mapShown) {
-    ShareFreeBand(format.safeTopPx.toFloat(), panelTop)
-} else {
-    val reserve = if (format == ShareFormat.Story) SHARE_STORY_SUBJECT_BOTTOM_RESERVE_PX else 0f
-    ShareFreeBand(pillBottom, format.heightPx - reserve)
-}
-
-/**
- * Where the sport scene is drawn: the rows [top]..[bottom] (px) the whole viewport fills, and the
- * scene x ([centerX], viewport units) drawn at the image's horizontal centre.
- */
-data class ShareScenePlacement(val top: Float, val bottom: Float, val centerX: Float) {
-    /** Pixels per viewport unit. */
-    val scale: Float get() = (bottom - top) / SCENE_VIEWPORT_HEIGHT
-}
-
-/**
- * Places the sport scene so its [subject] group (figure with boat, rope, kite, sail or wing) is
- * whole inside the [free] band and centred across the image (the boat, rope
- * and rider are one group). It starts from the default band ([shareSceneBand]): a subject
- * that already fits keeps it (the wakesurf reference composition); one that reaches over the
- * panel or pill is shifted into the band, and one taller than the band (a sail, a kite) is scaled
- * down to fit it, never below [SHARE_SCENE_MIN_SCALE]. A group wider than the image (minus
- * [SHARE_SUBJECT_SIDE_MARGIN_PX] each side) is scaled down too. Without a [free] band (not
- * measured yet) the default band is used, centred on the group.
- */
-fun shareScenePlacement(
-    format: ShareFormat,
-    mapShown: Boolean,
-    subject: SceneBox,
-    free: ShareFreeBand?,
-): ShareScenePlacement {
-    val base = shareSceneBand(format, mapShown)
-    val baseScale = (base.bottom - base.top) / SCENE_VIEWPORT_HEIGHT
-    if (free == null) return ShareScenePlacement(base.top, base.bottom, subject.centerX)
-    val f0 = free.top + SHARE_SUBJECT_MARGIN_PX
-    val f1 = free.bottom - SHARE_SUBJECT_MARGIN_PX
-    val maxWidth = format.widthPx - 2 * SHARE_SUBJECT_SIDE_MARGIN_PX
-    val scale = minOf(baseScale, (f1 - f0) / subject.height, maxWidth / subject.width)
-        .coerceAtLeast(SHARE_SCENE_MIN_SCALE)
-    var top = if (scale < baseScale) {
-        (f0 + f1) / 2f - subject.centerY * scale
-    } else {
-        base.top
-    }
-    val subjectTop = top + subject.top * scale
-    val subjectBottom = top + subject.bottom * scale
-    if (subjectTop < f0) {
-        top += f0 - subjectTop
-    } else if (subjectBottom > f1) {
-        top -= subjectBottom - f1
-    }
-    return ShareScenePlacement(top, top + SCENE_VIEWPORT_HEIGHT * scale, subject.centerX)
-}
 
 /** Whether the image shows a map or route card (the same rule as `ShareCard`). */
 fun shareMapShown(mapMode: ShareMapMode, hasMapImage: Boolean, hasRoute: Boolean): Boolean =

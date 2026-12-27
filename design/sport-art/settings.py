@@ -202,16 +202,13 @@ def rocks(sc, x, y, s=1.0):
     sc.addp(big.intersection(box(x - 2 * s, y - 20 * s, x + 12 * s, y)), 'prop2')
 
 
-def marked(sc, draw):
-    """Runs [draw] and adds what it painted to the subject group (side props stay whole in the share image)."""
-    n = len(sc.layers)
-    draw()
-    sc.mark(*[g for g, _ in sc.layers[n:]])
-
-
 def prop(sc, x, y, s=1.0, seed=0):
-    """The setting's side prop where the tropical scene has a palm; part of the subject group."""
-    marked(sc, lambda: _prop(sc, x, y, s, seed))
+    """The setting's side prop where the tropical scene has a palm."""
+    if sc.setting == 'tropical':
+        scenes.palm(sc, x, y, s, lean=8 if seed % 4 < 2 else -8)
+        return
+    with sc.part('Prop', min_scale=scenes.PALM_MIN_SCALE):
+        _prop(sc, x, y, s, seed)
 
 
 def _prop(sc, x, y, s, seed):
@@ -225,24 +222,21 @@ def _prop(sc, x, y, s, seed):
         pine(sc, x, y, s * 1.05, snow=True)
     elif k == 'mountains':
         pine(sc, x, y, s * 1.05)
-    elif k == 'tropical':
-        scenes.palm(sc, x, y, s, lean=8 if seed % 4 < 2 else -8)
     else:
         rocks(sc, x, y, s * 1.2)
 
 
 # ------------------------------------------------------------------ environment
-def sky(sc, sun_x=470, sun_r=30, mark_sun=False):
-    """The sky and the sun; [mark_sun] puts the sun in the subject group (the share image keeps it whole)."""
+def sky(sc, sun_x=470, sun_r=30):
+    """The sky and the sun."""
     # The sky runs well below the horizon, so troughs in the backdrop never open a gap.
     sc.addg(box(X0, -2, X1, HORIZON + 40), 'sky', 0, HORIZON)
     if sun_x is not None:
         k = sc.setting
         r = sun_r * (1.25 if k == 'desert' else 0.8 if k == 'winter' else 1.0)
         sun = Point(sun_x, HORIZON + 2).buffer(r, quad_segs=24).intersection(box(X0, -2, X1, HORIZON))
-        if mark_sun:
-            sc.mark(sun)
         sc.addg(sun, 'sun', HORIZON - r, HORIZON)
+        sc.sun(sun)
 
 
 def peaks_shape(base=HORIZON + 2, seed=0, height=1.0, x0=X0, x1=X1, spacing=90):
@@ -286,26 +280,31 @@ def backdrop(sc, sun_x=None):
         if sun_x is not None and sun_x > 300:
             head = affinity.scale(head, -1, 1, origin=(300, 0))
             lx = 600 - lx
-        sc.addp(head, 'back2')
-        sc.addp(head.intersection(box(X0, 100, X1, 112)).buffer(0), 'back1')
         tower = Polygon([(lx - 5, ly), (lx - 3.4, ly - 28), (lx + 3.4, ly - 28), (lx + 5, ly)])
-        sc.addp(tower, 'tower')
-        sc.addp(tower.intersection(unary_union([box(lx - 6, ly - 10, lx + 6, ly - 6),
-                                                box(lx - 6, ly - 22, lx + 6, ly - 18)])), 'tower2')
-        sc.addp(box(lx - 4.4, ly - 34, lx + 4.4, ly - 28), 'ink', 0.85, 0.85)
-        sc.addp(Polygon([(lx - 5, ly - 34), (lx, ly - 39), (lx + 5, ly - 34)]), 'tower2')
+        roof = Polygon([(lx - 5, ly - 34), (lx, ly - 39), (lx + 5, ly - 34)])
+        # The headland moves with its lighthouse; its far end runs out of the picture.
+        with sc.part('Prop', whole=unary_union([tower, roof])):
+            sc.addp(head, 'back2')
+            sc.addp(head.intersection(box(X0, 100, X1, 112)).buffer(0), 'back1')
+            sc.addp(tower, 'tower')
+            sc.addp(tower.intersection(unary_union([box(lx - 6, ly - 10, lx + 6, ly - 6),
+                                                    box(lx - 6, ly - 22, lx + 6, ly - 18)])), 'tower2')
+            sc.addp(box(lx - 4.4, ly - 34, lx + 4.4, ly - 28), 'ink', 0.85, 0.85)
+            sc.addp(roof, 'tower2')
     elif k == 'countryside':
         sc.addp(fill_below(line(HORIZON - 6, 8, 260, 0.6)), 'back1')
         sc.addp(fill_below(line(HORIZON + 6, 10, 330, 2.2)), 'back2')
         for x, y, s in ((90, HORIZON + 4, 0.32), (110, HORIZON + 5, 0.26), (520, HORIZON - 2, 0.3), (548, HORIZON, 0.24)):
-            tree(sc, x, y, s)
+            with sc.part('Scenery'):
+                tree(sc, x, y, s)
     elif k == 'winter':
         sc.addp(fill_below(line(HORIZON - 8, 9, 280, 0.9)), 'back2')
         sc.addp(fill_below(line(HORIZON + 4, 7, 220, 2.6)), 'back1')
         for i, x in enumerate(range(60, 600, 34)):
             if 200 < x < 420:
                 continue
-            pine(sc, x, HORIZON + 6 + (i % 2) * 3, 0.28 + 0.04 * (i % 3), snow=True)
+            with sc.part('Scenery'):
+                pine(sc, x, HORIZON + 6 + (i % 2) * 3, 0.28 + 0.04 * (i % 3), snow=True)
     elif k == 'mountains':
         mtn, pk = peaks_shape(seed=4, height=1.15)
         sc.addp(mtn, 'back1')
@@ -339,9 +338,9 @@ def ground(sc, y, wavy=True):
     return top
 
 
-def env(name, setting, y, sun_x=470, sun_r=30, wavy=True, props=(), mark_sun=False):
+def env(name, setting, y, sun_x=470, sun_r=30, wavy=True, props=()):
     sc = LocalScene(name, setting)
-    sky(sc, sun_x, sun_r, mark_sun)
+    sky(sc, sun_x, sun_r)
     backdrop(sc, sun_x)
     top = ground(sc, y, wavy)
     for i, (x, py, s) in enumerate(props):
@@ -355,14 +354,13 @@ LABEL = {'coast': 'a temperate coast', 'countryside': 'the countryside', 'winter
 
 
 def figure(sc, g):
-    """A person (figures.py) in the scene ink, as in the tropical scenes; part of the subject group."""
+    """A person (figures.py) in the scene ink, as in the tropical scenes; part of the core."""
     sc.figure(g)
 
 
 def run(k):
-    # The road leads to the sun, so the share image keeps the sun whole too.
     sc, _ = env('Run in %s: a road bending away to the sun' % LABEL[k], k, 138, sun_x=RUN_SUN_X, sun_r=28,
-                wavy=False, mark_sun=True)
+                wavy=False)
     road = run_road(sc, winter=k == 'winter')
     for i, (x, y, s) in enumerate(((128, 178, 1.0), (372, 152, 0.75))):
         prop(sc, x, y, s, seed=i * 2)
@@ -384,10 +382,12 @@ def trail(k):
     path = scenes.trail_path()
     sc.addp(path, 'path')
     if k in ('winter', 'mountains'):
-        marked(sc, lambda: pine(sc, 170, 168, 0.8, snow=k == 'winter'))
-        marked(sc, lambda: pine(sc, 452, 150, 0.6, snow=k == 'winter'))
+        for x, y, s in ((170, 168, 0.8), (452, 150, 0.6)):
+            with sc.part('Prop', min_scale=scenes.PALM_MIN_SCALE):
+                pine(sc, x, y, s, snow=k == 'winter')
     elif k == 'countryside':
-        marked(sc, lambda: tree(sc, 170, 168, 0.8))
+        with sc.part('Prop', min_scale=scenes.PALM_MIN_SCALE):
+            tree(sc, 170, 168, 0.8)
     add_runner(sc, path, *scenes.TRAIL_RUNNER)
     return sc
 
@@ -400,7 +400,7 @@ def walk(k):
         y = 196 - i * 2.2 + (4 if i % 2 else -2)
         prints.append(affinity.rotate(affinity.scale(Point(x, y).buffer(2.6, quad_segs=10), 1.7, 0.9), -6, origin=(x, y)))
     sc.addp(unary_union(prints), 'print', 0.8, 0.9)
-    prop(sc, 150, 192, 1.1)
+    prop(sc, 150, 186, 1.1)
     if k != 'coast':
         prop(sc, 470, 178, 0.7, seed=3)
     figure(sc, walker(422, 178, 44))
@@ -428,8 +428,7 @@ def hike(k):
                             Polygon([(210, 82), (222, 92), (214, 90), (208, 96), (200, 90)])]).buffer(0.8)
     if caps is not None:
         sc.addp(caps.intersection(mtn), 'snow' if 'snow' in sc.P['light'] else 'deck', 0.95, 0.9)
-    sc.addp(stroke([(318, 64), (318, 50)], 1.6), 'ink', 0.9, 0.85)
-    sc.addp(Polygon([(318.8, 50), (331, 54), (318.8, 58)]).buffer(0.6), 'accent')
+    scenes.summit_flag(sc)
     for y, amp, lam, ph in ((168, 20, 280, 1.3), (200, 16, 240, 3.0)):
         pts = [(x, y - amp * (0.5 + 0.5 * math.sin(2 * math.pi * x / lam + ph)) ** 1.6) for x in range(X0, X1 + 1, 8)]
         sc.addg(fill_below(pts), 'ground', y - amp, VH)
@@ -441,7 +440,7 @@ def hike(k):
     sc.addp(unary_union([stroke(zz[i:i + 2], 4.2 - i * 0.6) for i in range(4)]), 'path')
     if k in ('winter', 'mountains', 'countryside'):
         prop(sc, 452, 196, 0.75)
-    body, pole = hiker(326, 190, 30, facing=-1)
+    body, pole = hiker(*scenes.HIKER, facing=-1)
     sc.addp(pole, 'ink', 0.9, 0.85)
     figure(sc, body)
     return sc
@@ -457,6 +456,7 @@ def bike(k):
     b = road_bike(278, 180, 15)
     sc.addp(b['wheels'], 'ink', 0.95, 0.9)
     sc.addp(b['frame'], 'accent')
+    sc.mark(b['wheels'], b['frame'])
     sc.addp(b['parts'], 'ink', 0.95, 0.9)
     figure(sc, b['rider'])
     prop(sc, 430, 166, 0.9)
@@ -472,6 +472,7 @@ def strength(k):
         .difference(box(kx - 30, ky - 16, kx + 30, ky + 30))
     sc.addp(affinity.scale(Point(kx, ky + 17).buffer(22, quad_segs=16), 1, 0.12), 'ground2', 1.0, 1.0)
     sc.addp(unary_union([bell, handle]).buffer(0.4), 'ink', 0.92, 0.85)
+    sc.mark(bell, handle)
     sc.addp(affinity.scale(Point(kx - 6, ky - 5).buffer(4, quad_segs=12), 0.8, 1.4), 'deck', 0.35, 0.25)
     dx, dy = 352, 186
     bar = stroke([(dx - 26, dy), (dx + 26, dy)], 3.2)
@@ -479,6 +480,7 @@ def strength(k):
                          [box(dx + s * 21 - 3, dy - 8, dx + s * 21 + 3, dy + 8).buffer(1.5) for s in (-1, 1)])
     sc.addp(bar, 'ink', 0.92, 0.85)
     sc.addp(plates, 'accent')
+    sc.mark(plates)
     prop(sc, 438, 178, 0.9)
     return sc
 
@@ -490,7 +492,9 @@ def cardio(k):
     sc.addp(stroke(pts, 3.2), 'accent3', 0.95)
     heart = unary_union([Point(-4.4, -2).buffer(5, quad_segs=12), Point(4.4, -2).buffer(5, quad_segs=12),
                          Polygon([(-9.2, -0.5), (9.2, -0.5), (0, 10)])])
-    sc.addp(affinity.translate(affinity.scale(heart, 1.2, 1.2, origin=(0, 0)), 356, y), 'accent3')
+    beat = affinity.translate(affinity.scale(heart, 1.2, 1.2, origin=(0, 0)), 356, y)
+    sc.addp(beat, 'accent3')
+    sc.mark(box(236, y - 26, 316, y + 16), beat)
     return sc
 
 

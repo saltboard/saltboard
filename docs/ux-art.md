@@ -256,13 +256,25 @@ the art should feel right, not be a climate map; Surf mode brings the surf scene
   `sceneChanges`, `effectiveSceneSetting`). Preference: `AppPreferences.surfMode`.
 - Tests: `SceneClassifierTest`, `LocalSceneArtTest`, `ShareLocalSceneTest`, `AppPreferencesTest`.
 
+### 7.6 Core and parts
+
+The share image shows a scene in four proportions, so a scene is not one fixed picture. While it draws, the generator marks:
+
+- **the core** (`Scene.mark`, `figure`, `mark_line`): the figure and its gear, one box per group, always whole;
+- **parts** (`Scene.part`, `sun`), which the image may move or leave out: `Sun` with its reflection, `Prop` (palm, tree, rock,
+  buoy, lighthouse), `Landmark` (summit flag, glass wall), `Scenery` (the small trees of a row) and `Window` (of the hall);
+- where the sun may stand (`sun_spans`): a hill or peak may rise over at most 40 % of it, and evenly, as at a real sunset.
+
+Everything else is background and may run out of the picture. The generated data holds the core per sport (`sportCore`) and
+the parts per scene (`ArtScene.parts`); `shareScenePlacement` places them by the rules of `ux-activity-extras.md` §3.2.
+
 ## 8. Scene families
 
 Sports beyond the originals come in families, built once from shared parts (`design/sport-art/families.py`): an
 **environment** per setting and a **foreground** per sport (figure, equipment and what it stands on). The generator
 stores each distinct part once and the app joins them (`SportArtFamilyData.kt`, `familyScene`). Every family scene
-follows the figure rules and keeps its subject group in the same place in every setting, so the share image centres it
-the same way (`ShareSceneCompositionTest`).
+follows the figure rules and keeps its core (§7.6) in the same place in every setting, so the share image centres it
+the same way (the generator checks it).
 
 ### 8.1 Winter
 

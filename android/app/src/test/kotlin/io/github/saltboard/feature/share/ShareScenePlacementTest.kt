@@ -1,0 +1,232 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.feature.share
+
+import io.github.saltboard.core.ui.art.SceneBox
+import io.github.saltboard.core.ui.art.ScenePart
+import io.github.saltboard.core.ui.art.ScenePartKind
+import io.github.saltboard.core.ui.art.ScenePlacement
+import io.github.saltboard.core.ui.art.SceneSetting
+import io.github.saltboard.core.ui.art.SportMotif
+import io.github.saltboard.core.ui.art.sportArtScene
+import io.github.saltboard.core.ui.art.sportCore
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * The rules of the share image's composition (docs/ux-activity-extras.md 3.2) for every sport in every
+ * scene setting, as Story and Post, with and without a map: the core is whole and large, the sun is
+ * whole or absent, and no prop is cut or hidden. The panel and the pill are where the card lays them
+ * out ([ShareSceneRenderTest] checks the same rules against the rendered card), for a usual panel, a
+ * tall one, and a pill on the right as in Arabic.
+ */
+class ShareScenePlacementTest {
+    private data class Case(
+        val motif: SportMotif,
+        val setting: SceneSetting,
+        val format: ShareFormat,
+        val map: Boolean,
+        val tall: Boolean,
+        val rightToLeft: Boolean,
+    ) {
+        val covers = covers(format, map, tall, rightToLeft)
+        val parts = sportArtScene(motif, setting).parts
+        val place = shareScenePlacement(format, map, sportCore(motif), parts, covers)
+    }
+
+    private val cases = SportMotif.entries.flatMap { motif ->
+        SceneSetting.entries.flatMap { setting ->
+            ShareFormat.entries.flatMap { format ->
+                listOf(false, true).flatMap { map ->
+                    listOf(false to false, true to false, false to true).map { (tall, rtl) ->
+                        Case(motif, setting, format, map, tall, rtl)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun check(rule: (Case) -> String?) {
+        val failures = cases.mapNotNull { case -> rule(case)?.let { "$case: $it" } }
+        assertTrue(failures.take(20).joinToString("\n"), failures.isEmpty())
+    }
+
+    @Test
+    fun theCoreIsWholeAndClearOfThePanelAndThePill() = check { case ->
+        val core = case.place.toImage(sportCore(case.motif).reach, case.format.widthPx.toFloat())
+        val spaces = shareCoreSpaces(case.format, case.map, case.covers)
+        "core $core is in none of $spaces".takeIf { spaces.none { it.grown(0.5f).holds(core) } }
+    }
+
+    @Test
+    fun theFigureIsLarge() = check { case ->
+        val core = sportCore(case.motif)
+        val height = (core.person ?: core.reach).height * case.place.scale / case.format.heightPx
+        val least = LEAST_HEIGHT.getValue(case.format to case.map) * when (case.motif) {
+            in LYING -> 0.5f
+            in WITH_LARGE_GEAR -> 0.6f
+            else -> 1f
+        } * (if (case.tall) 0.7f else 1f)
+        "figure of $height, at least $least".takeIf { height < least }
+    }
+
+    @Test
+    fun aStandingRunnerIsFifteenPercentOfAPostWithoutAMap() {
+        val case = Case(
+            SportMotif.Run,
+            SceneSetting.Tropical,
+            ShareFormat.Post,
+            map = false,
+            tall = false,
+            rightToLeft = false,
+        )
+        val person = checkNotNull(sportCore(SportMotif.Run).person)
+        assertEquals(0.15f, person.height * case.place.scale / ShareFormat.Post.heightPx, 0.005f)
+    }
+
+    @Test
+    fun everyPartIsWholeOrAbsent() = check { case ->
+        case.shown().firstNotNullOfOrNull { (part, box) ->
+            val window = part.kind == ScenePartKind.Window
+            val image = SceneBox(
+                0f,
+                0f,
+                case.format.widthPx.toFloat(),
+                case.format.heightPx.toFloat(),
+            )
+            when {
+                !window && !image.holds(box) -> "${part.kind} $box is cut by the edge"
+                box.overlaps(case.covers.panel) -> "${part.kind} $box is under the panel"
+                !window && box.overlaps(case.covers.pill) -> "${part.kind} $box is under the pill"
+                else -> null
+            }
+        }
+    }
+
+    @Test
+    fun nothingStandsBeforeTheSun() = check { case ->
+        val shown = case.shown()
+        val sun = shown.firstOrNull { it.first.kind == ScenePartKind.Sun } ?: return@check null
+        val width = case.format.widthPx.toFloat()
+        val at = checkNotNull(case.place.parts[case.parts.indexOf(sun.first)])
+        val core = sportCore(case.motif)
+        val before = case.parts.indices.filter { case.parts[it] !== sun.first }.mapNotNull { i ->
+            // A headland is wider than its lighthouse; the other parts are all in their box.
+            case.place.parts[i]?.let { place ->
+                val part = case.parts[i]
+                if (part.painted == part.box) place.of(part.box) else part.painted.moved(place.dx)
+            }
+        }.map { case.place.toImage(it, width) } +
+            (core.boxes + core.lines).map { case.place.toImage(it, width) }
+        when {
+            !sun.first.clearOfLand(at.dx) -> "the land hides the sun at ${sun.second}"
+            else -> before.firstOrNull(sun.second::overlaps)?.let { "$it is before ${sun.second}" }
+        }
+    }
+
+    @Test
+    fun propsStandClearOfTheCoreAndOfEachOther() = check { case ->
+        val width = case.format.widthPx.toFloat()
+        val props = case.shown().filter { it.first.kind == ScenePartKind.Prop }.map { it.second }
+        val core = sportCore(case.motif).boxes.map { case.place.toImage(it, width) }
+        props.withIndex().firstNotNullOfOrNull { (i, prop) ->
+            (core + props.drop(i + 1)).firstOrNull(prop::overlaps)?.let { "$prop is on $it" }
+        }
+    }
+
+    @Test
+    fun mostScenesKeepTheirSunAndAPropInAPost() {
+        // The rules above also hold for an empty scene, so what they must leave is checked here.
+        val posts = cases.filter { it.format == ShareFormat.Post && !it.map && !it.tall }
+        fun share(kind: ScenePartKind): Float {
+            val with = posts.filter { case -> case.parts.any { it.kind == kind } }
+            return with.count { case -> case.shown().any { it.first.kind == kind } } /
+                with.size.toFloat()
+        }
+        assertTrue("suns ${share(ScenePartKind.Sun)}", share(ScenePartKind.Sun) >= 0.5f)
+        assertTrue("props ${share(ScenePartKind.Prop)}", share(ScenePartKind.Prop) >= 0.8f)
+    }
+
+    @Test
+    fun theSummitFlagIsShownWhereItFits() {
+        SceneSetting.entries.forEach { setting ->
+            ShareFormat.entries.forEach { format ->
+                val case = Case(
+                    SportMotif.Hike,
+                    setting,
+                    format,
+                    map = false,
+                    tall = false,
+                    rightToLeft = false,
+                )
+                val flag = case.shown().firstOrNull { it.first.kind == ScenePartKind.Landmark }
+                assertNotNull("$setting $format", flag)
+            }
+        }
+    }
+
+    @Test
+    fun everySceneSportHasARenderedPreview() {
+        assertEquals(SportMotif.entries.toSet(), PREVIEW_MOTIFS.filterNotNull().toSet())
+    }
+
+    private fun Case.shown(): List<Pair<ScenePart, SceneBox>> =
+        shownParts(parts, place, format.widthPx.toFloat())
+
+    private companion object {
+        /** Least height of a standing figure as a share of the image, by format and map. */
+        val LEAST_HEIGHT = mapOf(
+            (ShareFormat.Post to false) to 0.125f,
+            (ShareFormat.Post to true) to 0.099f,
+            (ShareFormat.Story to false) to 0.088f,
+            (ShareFormat.Story to true) to 0.074f,
+        )
+
+        /** Swimmers lie in the water. */
+        val LYING = setOf(SportMotif.PoolSwim, SportMotif.OpenWater)
+
+        /** The whole kite or the boat on its rope takes room from the rider. */
+        val WITH_LARGE_GEAR =
+            setOf(SportMotif.Kitesurf, SportMotif.Wakeboard, SportMotif.Waterski)
+
+        /** Panel and pill as `ShareCard` lays them out, the panel at its measured height or 160 px more. */
+        fun covers(
+            format: ShareFormat,
+            map: Boolean,
+            tall: Boolean,
+            rightToLeft: Boolean,
+        ): ShareCovers {
+            val story = format == ShareFormat.Story
+            val side = if (story) 66f else 48f
+            val gap = if (story) 30f else 26f
+            val height = (if (story) 484f else 448f) + (if (tall) 160f else 0f)
+            val slot = if (map) shareMapHeight(format) else shareSlotHeight(format)
+            val lowest = format.heightPx - format.safeBottomPx - shareBottomMargin(format, map)
+            val top = minOf(
+                format.safeTopPx + (if (story) 40f else 48f) + slot + gap,
+                lowest - PILL_HEIGHT - gap - height,
+            )
+            val pillTop = top + height + gap
+            val pillLeft = if (rightToLeft) format.widthPx - side - PILL_WIDTH else side
+            return ShareCovers(
+                SceneBox(side, top, format.widthPx - side, top + height),
+                SceneBox(pillLeft, pillTop, pillLeft + PILL_WIDTH, pillTop + PILL_HEIGHT),
+            )
+        }
+
+        const val PILL_HEIGHT = 108f
+        const val PILL_WIDTH = 390f
+    }
+}
+
+/** The parts of a scene that [place] shows, with their boxes in pixels of an image [widthPx] wide. */
+internal fun shownParts(
+    parts: List<ScenePart>,
+    place: ScenePlacement,
+    widthPx: Float,
+): List<Pair<ScenePart, SceneBox>> = parts.zip(place.parts).mapNotNull { (part, at) ->
+    at?.let { part to place.toImage(it.of(part.box), widthPx) }
+}

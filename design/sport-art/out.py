@@ -6,6 +6,7 @@ import io
 from shapely.geometry import Polygon, MultiPolygon, GeometryCollection
 from shapely.geometry.polygon import orient
 import cairosvg
+from art import sun_spans
 from PIL import Image
 
 PREC = 1
@@ -90,6 +91,41 @@ def kt_paint(p):
     return 'G(%sf, %sf, %sf, %sf, %s)' % (_f(x0), _f(y0), _f(x1), _f(y1), st)
 
 
+def kt_box(b):
+    return 'SceneBox(%.1ff, %.1ff, %.1ff, %.1ff)' % tuple(b)
+
+
+def kt_part(part, index, spans):
+    """One part of a scene (art.py `Scene.part`); [index] maps a layer to its place in the Kotlin list and [spans] are
+    those of the sun (art.py `sun_spans`)."""
+    layers = ', '.join(str(index[i]) for i in part['layers'] if i in index)
+    if part['kind'] == 'Sun':
+        return 'sunPart(listOf(%s), %s, listOf(%s))' % (
+            layers, kt_box(part['box']), ', '.join('SceneSpan(%df, %df)' % tuple(s) for s in spans))
+    return 'ScenePart(ScenePartKind.%s, listOf(%s), %s, %s, %sf)' % (
+        part['kind'], layers, kt_box(part['box']), kt_box(part['painted']), _f(part['min_scale']))
+
+
+def kt_core(scenes_):
+    """The core of a sport: the same in every setting, which this checks."""
+    first = scenes_[0]
+    for sc in scenes_:
+        for a, b in [(sc.person, first.person), (sc.reach(), first.reach())]:
+            assert a is b or max(abs(p - q) for p, q in zip(a, b)) < 0.2, '%s: another core: %s, %s' % (sc.name, a, b)
+    person = kt_box(first.person) if first.person else 'null'
+    return 'SceneCore(%s, listOf(%s), listOf(%s))' % (
+        person, ', '.join(map(kt_box, first.core.values())), ', '.join(map(kt_box, first.lines)))
+
+
+def layer_index(sc, start=0, end=None):
+    """Layer index in the scene -> index among the layers with a path, from [start] to [end]."""
+    index = {}
+    for i in range(start, len(sc.layers) if end is None else end):
+        if path_d(sc.layers[i][0]):
+            index[i] = len(index)
+    return index
+
+
 def kt_scene(sc, fn):
     lines = ['/** %s (%d layers). */' % (sc.name, len(sc.layers)),
              'private fun %s(): ArtScene = ArtScene(' % fn,
@@ -100,5 +136,8 @@ def kt_scene(sc, fn):
         if not d:
             continue
         lines.append('        L("%s", %s, %s),' % (d, kt_paint(paints['light']), kt_paint(paints['dark'])))
+    index = layer_index(sc)
+    lines += ['    ),', '    parts = listOf(']
+    lines += ['        %s,' % kt_part(p, index, sun_spans(sc)) for p in sc.parts]
     lines += ['    ),', ')', '']
     return '\n'.join(lines)

@@ -276,8 +276,8 @@ class ShareJoinedTest {
 
     @Test
     fun theMapGivesUpTheHeightOfTheParts() {
-        assertEquals(500, shareMapHeight(ShareFormat.Story))
-        assertEquals(520, shareMapHeight(ShareFormat.Post))
+        assertEquals(440, shareMapHeight(ShareFormat.Story))
+        assertEquals(400, shareMapHeight(ShareFormat.Post))
         ShareFormat.entries.forEach { format ->
             val heights = listOf(0, 2, 5, 9).map { shareMapHeight(format, it) }
             assertEquals("$format", heights.sortedDescending(), heights)

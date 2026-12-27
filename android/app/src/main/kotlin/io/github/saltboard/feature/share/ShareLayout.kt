@@ -11,35 +11,47 @@ package io.github.saltboard.feature.share
 /** Height (px) that each further row of parts under the strip adds to the text panel. */
 private const val PART_ROW_PX = 90
 
-/**
- * Height (px) of the map or route card for [parts] joined sessions (0 for one activity). Their
- * strip and values make the text panel taller, so the map gives up that height and the pill stays
- * above the story's bottom zone, and in the post the scene keeps its place under the pill. The card
- * is lower still when the panel needs more (`ShareCard`).
- */
-fun shareMapHeight(format: ShareFormat, parts: Int = 0): Int = when (format) {
-    ShareFormat.Story -> if (parts == 0) 500 else 440 - moreRows(parts) * PART_ROW_PX
-    ShareFormat.Post -> if (parts == 0) 520 else 420 - moreRows(parts) * PART_ROW_PX
-}.coerceAtLeast(MIN_MAP_PX)
+/** Height (px) that the strip and the first row of parts add to the text panel. */
+private const val PARTS_PX = 90
 
 /**
- * Height (px) of the empty slot above the text panel without a map or route, for [parts] joined
- * sessions as in [shareMapHeight]. The story's joined card is larger, so it starts higher.
+ * Height (px) of the map or route card for [parts] joined sessions (0 for one activity). Their
+ * strip and values make the text panel taller, so the map gives up that height and the scene keeps its
+ * place under the pill. The card is lower still when the panel needs more (`ShareCard`).
  */
-fun shareSlotHeight(format: ShareFormat, parts: Int = 0): Int = when (format) {
-    ShareFormat.Story -> if (parts == 0) 420 else 350 - moreRows(parts) * PART_ROW_PX
-    ShareFormat.Post -> 400
-}.coerceAtLeast(MIN_MAP_PX)
+fun shareMapHeight(format: ShareFormat, parts: Int = 0): Int {
+    val single = if (format == ShareFormat.Story) 440 else 400
+    val given = if (parts == 0) 0 else PARTS_PX + moreRows(parts) * PART_ROW_PX
+    return (single - given).coerceAtLeast(MIN_MAP_PX)
+}
+
+/**
+ * Height (px) of the empty slot above the text panel without a map or route, where the scene shows: in
+ * the post more than half of the image is the scene. A taller panel (joined sessions, Arabic letters, a
+ * title on two lines) takes its height from the slot (`ShareCard`).
+ */
+fun shareSlotHeight(format: ShareFormat): Int = if (format == ShareFormat.Story) 534 else 646
 
 private const val MIN_MAP_PX = 170
 
 /**
- * Free space (px) between the attribution pill and the bottom of the image, above the story's own
- * bottom zone. With a map the post's scene lives in it, so there it is at least a strip that every
- * subject fits into ([SHARE_SCENE_MIN_SCALE]).
+ * Least free space (px) between the attribution pill and the bottom of the image, above the story's own
+ * bottom zone. With a map or route it is where the scene shows.
  */
-fun shareBottomMargin(format: ShareFormat, mapShown: Boolean): Int =
-    if (format == ShareFormat.Post && mapShown) 150 else 40
+fun shareBottomMargin(format: ShareFormat, mapShown: Boolean): Int = when {
+    !mapShown -> if (format == ShareFormat.Story) 40 else 48
+    format == ShareFormat.Story -> 70
+    else -> 270
+}
+
+/**
+ * Where the horizon of the generic backdrop is, as a share of the image's height: high enough that the
+ * whole sun stands above the text panel, or, with a map or route, low enough that it stands under it.
+ */
+fun shareHorizon(format: ShareFormat, mapShown: Boolean): Float = when (format) {
+    ShareFormat.Story -> if (mapShown) 0.78f else 0.34f
+    ShareFormat.Post -> if (mapShown) 0.81f else 0.42f
+}
 
 private fun moreRows(parts: Int): Int = (parts - 1) / SHARE_PARTS_PER_ROW
 

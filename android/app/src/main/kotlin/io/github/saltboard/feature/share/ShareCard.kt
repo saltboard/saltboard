@@ -14,9 +14,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -27,11 +29,15 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import io.github.saltboard.core.ui.art.SceneBox
+import io.github.saltboard.core.ui.art.SceneCover
 import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.art.SportArtBackdrop
 import io.github.saltboard.core.ui.art.SportMotif
-import io.github.saltboard.core.ui.art.sportSubject
+import io.github.saltboard.core.ui.art.sportCore
+import io.github.saltboard.core.ui.art.sportSceneParts
 import io.github.saltboard.core.ui.session.SessionMetric
+import io.github.saltboard.core.ui.theme.SaltboardTheme
 
 /*
  * The share image (docs/ux-activity-extras.md 3.2), laid out in image pixels: the content runs with a density of 1,
@@ -113,11 +119,13 @@ fun ShareCard(
         val f = model.format
         val story = f == ShareFormat.Story
         val side = if (story) 66 else 48
-        // The panel's top and the pill's bottom (px, in the image), measured after layout: the
-        // scene keeps its subject clear of them (shareScenePlacement).
+        // Where the panel and the pill are (px, in the image), measured by the layout and read while
+        // drawing: the scene keeps clear of them (shareScenePlacement).
         var cardCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
-        var panelTop by remember { mutableStateOf<Float?>(null) }
-        var pillBottom by remember { mutableStateOf<Float?>(null) }
+        var panelBox by remember { mutableStateOf<SceneBox?>(null) }
+        var pillBox by remember { mutableStateOf<SceneBox?>(null) }
+        fun boxOf(c: LayoutCoordinates) =
+            cardCoords?.localBoundingBoxOf(c)?.run { SceneBox(left, top, right, bottom) }
         Box(
             modifier
                 .size(f.widthPx.dp, f.heightPx.dp)
@@ -126,31 +134,9 @@ fun ShareCard(
                 .clipToBounds()
                 .onGloballyPositioned { cardCoords = it },
         ) {
-            val scene = model.scene
             val mapShown = shareMapShown(model.mapMode, model.mapImage != null, model.hasRoute)
-            if (scene != null) {
-                // The activity's own scene; the map or route keeps the top (shareSceneBand), and
-                // the subject group stays whole and centred in the free band.
-                val free = panelTop?.let { top ->
-                    pillBottom?.let { bottom -> shareFreeBand(f, mapShown, top, bottom) }
-                }
-                val place = shareScenePlacement(f, mapShown, sportSubject(scene), free)
-                SportArtBackdrop(
-                    motif = scene,
-                    dark = model.sceneTint.dark,
-                    bandTop = place.top,
-                    bandBottom = place.bottom,
-                    modifier = Modifier.fillMaxSize(),
-                    wash = model.sceneTint.wash?.let { Color(it) },
-                    setting = model.sceneSetting,
-                    centerX = place.centerX,
-                )
-            } else {
-                ShareBackdrop(
-                    model.palette,
-                    Modifier.fillMaxSize(),
-                    horizon = if (story) 0.34f else 0.42f,
-                )
+            CardBackdrop(model, mapShown) {
+                panelBox?.let { panel -> pillBox?.let { pill -> ShareCovers(panel, pill) } }
             }
             Column(
                 Modifier
@@ -168,7 +154,7 @@ fun ShareCard(
             ) {
                 val parts = model.content.parts.size
                 val slotHeight =
-                    if (mapShown) shareMapHeight(f, parts) else shareSlotHeight(f, parts)
+                    if (mapShown) shareMapHeight(f, parts) else shareSlotHeight(f)
                 // The panel and the pill come first: where their text is taller (Arabic letters, a
                 // title on two lines) the map or the slot gives way, never the attribution.
                 val slot = Modifier.weight(1f, fill = false).fillMaxWidth().height(slotHeight.dp)
@@ -184,20 +170,60 @@ fun ShareCard(
                     Modifier
                         .fillMaxWidth()
                         .testTag(SHARE_PANEL_TAG)
-                        .onGloballyPositioned { c ->
-                            panelTop = cardCoords?.localBoundingBoxOf(c)?.top
-                        },
+                        .onGloballyPositioned { panelBox = boxOf(it) },
                 ) { TextPanel(model, panelSize(model), onSwapMetric) }
                 Box(
                     Modifier
                         .testTag(SHARE_PILL_TAG)
-                        .onGloballyPositioned { c ->
-                            pillBottom = cardCoords?.localBoundingBoxOf(c)?.bottom
-                        },
+                        .onGloballyPositioned { pillBox = boxOf(it) },
                 ) { AttributionPill(model) }
             }
         }
     }
+}
+
+/**
+ * What lies behind the panel and the pill: the sport's own scene, or the generic surf backdrop. Both
+ * keep their light details out from under the text ([covers], null until the first layout).
+ */
+@Composable
+private fun CardBackdrop(model: ShareCardModel, mapShown: Boolean, covers: () -> ShareCovers?) {
+    val scene = model.scene
+    if (scene == null) {
+        ShareBackdrop(
+            model.palette,
+            horizon = shareHorizon(model.format, mapShown),
+            covers = covers,
+            modifier = Modifier.fillMaxSize(),
+        )
+        return
+    }
+    val setting = model.sceneSetting
+    val currentCovers by rememberUpdatedState(covers)
+    val placement by remember(scene, setting, model.format, mapShown) {
+        val parts = sportSceneParts(scene, setting)
+        derivedStateOf {
+            currentCovers()?.let {
+                shareScenePlacement(model.format, mapShown, sportCore(scene), parts, it)
+            }
+        }
+    }
+    val panelShape = sharePanelShape()
+    val pillShape = SaltboardTheme.corners.capsule
+    SportArtBackdrop(
+        motif = scene,
+        dark = model.sceneTint.dark,
+        placement = { placement },
+        covers = {
+            covers()?.let {
+                listOf(SceneCover(it.panel, panelShape), SceneCover(it.pill, pillShape))
+            }.orEmpty()
+        },
+        skyBehind = mapShown,
+        modifier = Modifier.fillMaxSize(),
+        wash = model.sceneTint.wash?.let { Color(it) },
+        setting = setting,
+    )
 }
 
 /** The text panel's size: the story of joined sessions has room for a larger one without a map. */

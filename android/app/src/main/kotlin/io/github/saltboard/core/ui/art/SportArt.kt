@@ -13,10 +13,13 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.PathParser
@@ -47,11 +50,24 @@ internal sealed interface ArtPaint {
 @Immutable
 internal class ArtLayer(val d: String, val light: ArtPaint, val dark: ArtPaint)
 
-/** A scene: layers drawn back to front in a [width] x [height] viewport. Shapes reach far past the sides for wide screens. */
+/**
+ * A scene: [layers] drawn back to front in a [width] x [height] viewport, and the [parts] among them
+ * that the share image may move or leave out. Shapes reach far past the sides.
+ */
 @Immutable
-internal class ArtScene(val width: Float, val height: Float, val layers: List<ArtLayer>)
+internal class ArtScene(
+    val width: Float,
+    val height: Float,
+    val layers: List<ArtLayer>,
+    val parts: List<ScenePart>,
+)
 
-private class PreparedScene(val scene: ArtScene, val paths: List<Path>)
+private class PreparedScene(val scene: ArtScene, val paths: List<Path>) {
+    /** The index of the part that each layer belongs to, null for the core and the background. */
+    val partOfLayer: List<Int?> = scene.layers.indices.map { layer ->
+        scene.parts.indexOfFirst { layer in it.layers }.takeIf { it >= 0 }
+    }
+}
 
 private val preparedCache = HashMap<Pair<SportMotif, SceneSetting>, PreparedScene>()
 
@@ -79,7 +95,7 @@ internal fun sportArtScene(motif: SportMotif, setting: SceneSetting): ArtScene {
     val layers = base.layers.mapIndexed { i, layer ->
         paints[i]?.let { (light, dark) -> ArtLayer(layer.d, light, dark) } ?: layer
     }
-    return ArtScene(base.width, base.height, layers)
+    return ArtScene(base.width, base.height, layers, base.parts)
 }
 
 /** The Compose brush of this paint (gradient coordinates in the scene's own units). */
@@ -93,70 +109,108 @@ internal fun ArtPaint.brush(): Brush = when (this) {
     )
 }
 
+/** The parts of a scene that the share image may move or leave out (main thread only, like composition). */
+internal fun sportSceneParts(motif: SportMotif, setting: SceneSetting): List<ScenePart> =
+    prepared(motif, setting).scene.parts
+
+/** A piece of the image, [box] in pixels with [shape], behind which the scene is one plain colour. */
+data class SceneCover(val box: SceneBox, val shape: Shape)
+
 /**
- * The scene of [motif] as a full backdrop (the share image, docs/ux-activity-extras.md 3.2): the whole
- * scene fills the rows [bandTop]..[bandBottom] (px) at the full width, centred; above it the scene's top
- * row (sky) and below it its bottom row (sea, sand, road or hills) are stretched to the edges, so the
- * backdrop has no seams for any scene. The band is cut at a whole pixel row above its bottom: the
- * layers end together a little below the viewport, and there the anti-aliased edge of each would
- * let the layers behind it show through as a hairline. [wash], when set, is laid over everything
- * (a theme tint). [setting] picks the local scene (docs/ux-art.md §7). [centerX], when set, is the scene x
- * (viewport units) drawn at the image's horizontal centre (the subject group's centre,
- * [sportSubject]); null centres the viewport. Decorative: draws nothing for screen readers.
+ * The scene of [motif] as a full backdrop (the share image, docs/ux-activity-extras.md 3.2). The whole
+ * viewport fills the rows of [placement] at its scale, and each of the scene's parts stands where the
+ * placement puts it or is left out. Above the scene its top row (sky) and below it its bottom row
+ * (sea, sand, road or hills) are stretched to the edges, so the backdrop has no seams for any scene.
+ * The scene is cut at a whole pixel row above its bottom: the layers end together a little below the
+ * viewport, and there the anti-aliased edge of each would let the layers behind it show through as a
+ * hairline.
+ *
+ * Behind [covers] (the text panel and the pill) lies only the stretched sky ([skyBehind]) or ground, so
+ * that no foam, line or peak shines through under the text. [wash], when set, is laid over everything
+ * (a theme tint). [setting] picks the local scene (docs/ux-art.md §7). [placement] and [covers] are read
+ * while drawing, when the panel and the pill have their places. Decorative: draws nothing for screen
+ * readers.
  */
 @Composable
 fun SportArtBackdrop(
     motif: SportMotif,
     dark: Boolean,
-    bandTop: Float,
-    bandBottom: Float,
+    placement: () -> ScenePlacement?,
+    covers: () -> List<SceneCover>,
+    skyBehind: Boolean,
     modifier: Modifier = Modifier,
     wash: Color? = null,
     setting: SceneSetting = SceneSetting.Tropical,
-    centerX: Float? = null,
 ) {
     val prepared = remember(motif, setting) { prepared(motif, setting) }
     val brushes = remember(prepared, dark) { sceneBrushes(prepared, dark) }
     Canvas(modifier) {
-        val scene = prepared.scene
-        val s = (bandBottom - bandTop) / scene.height
-        val dx = if (centerX != null) {
-            size.width / 2f - centerX * s
-        } else {
-            (size.width - scene.width * s) / 2f
+        val place = placement() ?: return@Canvas
+        val seam = if (place.bottom < size.height) floor(place.bottom) else size.height
+        if (place.top > 0f) drawEdgeRow(prepared, brushes, place, sky = true, 0f..place.top + 1f)
+        if (place.bottom < size.height) {
+            drawEdgeRow(prepared, brushes, place, sky = false, seam - 1f..size.height)
         }
-        // The thin edge rows, stretched: from 0 to the band top, and from the band bottom to the end.
-        val edge = SCENE_EDGE_ROW
-        val seam = if (bandBottom < size.height) floor(bandBottom) else size.height
-        if (bandTop > 0f) {
-            clipRect(bottom = bandTop + 1f) {
-                withTransform({
-                    translate(dx, 0f)
-                    scale(s, (bandTop + 1f) / edge, pivot = Offset.Zero)
-                }) { prepared.paths.forEachIndexed { i, path -> drawPath(path, brushes[i]) } }
+        clipRect(bottom = seam) { drawScene(prepared, brushes, place) }
+        covers().forEach { (box, shape) ->
+            val outline = shape.createOutline(Size(box.width, box.height), layoutDirection, this)
+            val path = Path().apply {
+                addOutline(outline)
+                translate(Offset(box.left, box.top))
             }
-        }
-        if (bandBottom < size.height) {
-            clipRect(top = seam - 1f) {
-                val sy = (size.height - seam + 1f) / edge
-                withTransform({
-                    translate(dx, seam - 1f)
-                    scale(s, sy, pivot = Offset.Zero)
-                    translate(0f, -(scene.height - edge))
-                }) { prepared.paths.forEachIndexed { i, path -> drawPath(path, brushes[i]) } }
+            clipPath(path) {
+                drawEdgeRow(prepared, brushes, place, skyBehind, box.top..box.bottom)
             }
-        }
-        clipRect(bottom = seam) {
-            withTransform({
-                translate(dx, bandTop)
-                scale(s, s, pivot = Offset.Zero)
-            }) { prepared.paths.forEachIndexed { i, path -> drawPath(path, brushes[i]) } }
         }
         if (wash != null) drawRect(wash)
     }
 }
 
-/** Height (viewport units) of the top and bottom rows [SportArtBackdrop] stretches past the band. */
+/** All layers of the scene at [place], its parts moved to their places. */
+private fun DrawScope.drawScene(
+    prepared: PreparedScene,
+    brushes: List<Brush>,
+    place: ScenePlacement,
+) = withTransform({
+    translate(size.width / 2f - place.centerX * place.scale, place.top)
+    scale(place.scale, place.scale, pivot = Offset.Zero)
+}) {
+    prepared.paths.forEachIndexed { i, path ->
+        val index = prepared.partOfLayer[i]
+        if (index == null) {
+            drawPath(path, brushes[i])
+        } else {
+            val at = place.parts[index] ?: return@forEachIndexed
+            val box = prepared.scene.parts[index].box
+            withTransform({
+                translate(at.dx, 0f)
+                scale(at.scale, at.scale, pivot = Offset(box.centerX, box.bottom))
+            }) { drawPath(path, brushes[i]) }
+        }
+    }
+}
+
+/** The scene's top row ([sky]) or its bottom row, without its parts, stretched over the [rows] (px). */
+private fun DrawScope.drawEdgeRow(
+    prepared: PreparedScene,
+    brushes: List<Brush>,
+    place: ScenePlacement,
+    sky: Boolean,
+    rows: ClosedFloatingPointRange<Float>,
+) = clipRect(top = rows.start, bottom = rows.endInclusive) {
+    withTransform({
+        translate(size.width / 2f - place.centerX * place.scale, rows.start)
+        val height = rows.endInclusive - rows.start
+        scale(place.scale, height / SCENE_EDGE_ROW, pivot = Offset.Zero)
+        if (!sky) translate(0f, -(prepared.scene.height - SCENE_EDGE_ROW))
+    }) {
+        prepared.paths.forEachIndexed { i, path ->
+            if (prepared.partOfLayer[i] == null) drawPath(path, brushes[i])
+        }
+    }
+}
+
+/** Height (viewport units) of the top and bottom rows [SportArtBackdrop] stretches past the scene. */
 private const val SCENE_EDGE_ROW = 0.5f
 
 private fun sceneBrushes(p: PreparedScene, dark: Boolean): List<Brush> =

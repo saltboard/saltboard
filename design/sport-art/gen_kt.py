@@ -9,7 +9,7 @@ import os
 
 import scenes
 import settings
-from out import kt_scene, path_d
+from out import kt_core, kt_scene, path_d
 from art import check_bottom_row
 # SPDX header of the generated file (REUSE, CONTRIBUTING.md "Licence headers"). The year is the year the
 # file was first generated: it stays on every regeneration, never the current year or a range.
@@ -23,19 +23,12 @@ SPDX_HEADER = (
 NAMES = {'wakesurf':'Wakesurf','wakeboard':'Wakeboard','surf':'Surf','kitesurf':'Kitesurf','windsurf':'Windsurf',
  'wingfoil':'Wingfoil','foil':'Foil','sup':'Sup','waterski':'Waterski','run':'Run','trail':'Trail','walk':'Walk','hike':'Hike',
  'pool':'PoolSwim','open_water':'OpenWater','bike':'Bike','strength':'Strength','cardio':'Cardio'}
-parts=[]; mx=0; total=0; boxes=[]
+parts=[]; mx=0; total=0; cores=[]
 for k,fn in NAMES.items():
     sc=scenes.SCENES[k]()
     check_bottom_row(sc)
-    b=sc.subject
-    # The local land scenes share the box (their props stand where the palms do, plus a few more):
-    # the union keeps every setting's subject group whole in the share image.
-    if k in settings.LAND:
-        for st in settings.SETTINGS:
-            o=settings.LAND[k](st).subject
-            if o is not None:
-                b=(min(b[0],o[0]),min(b[1],o[1]),max(b[2],o[2]),max(b[3],o[3]))
-    boxes.append('        SportMotif.%s -> SceneBox(%.1ff, %.1ff, %.1ff, %.1ff)' % (fn, b[0], b[1], b[2], b[3]))
+    local=[settings.LAND[k](st) for st in settings.SETTINGS] if k in settings.LAND else []
+    cores.append('        SportMotif.%s -> %s' % (fn, kt_core([sc]+local)))
     for g,_ in sc.layers:
         n=len(path_d(g)); mx=max(mx,n); total+=n
     parts.append(kt_scene(sc, 'scene'+fn))
@@ -58,17 +51,13 @@ internal fun sportArtScene(motif: SportMotif): ArtScene = when (motif) {
     else -> checkNotNull(familyScene(motif, SceneSetting.Tropical)) { "No scene for $motif" }
 }
 
-/**
- * The subject group of [motif]'s scene (viewport units): the figure with its boat, rope, kite, sail, wing or wave
- * crest. The share image places and centres the scene by it (ShareModel.kt `shareScenePlacement`). The local land
- * scenes put their figures in the same place, so the box holds for every scene setting.
- */
-internal fun sportSubjectBox(motif: SportMotif): SceneBox = when (motif) {
+/** The core of [motif]'s scene, the same in every scene setting (the generator checks it). */
+fun sportCore(motif: SportMotif): SceneCore = when (motif) {
 %s
-    else -> checkNotNull(familySubjectBox(motif)) { "No scene for $motif" }
+    else -> checkNotNull(familyCore(motif)) { "No scene for $motif" }
 }
 
-''' % (when, '\n'.join(boxes))
+''' % (when, '\n'.join(cores))
 body=hdr+'\n'.join(parts)
 body=body.replace("S(0x","S(0x")
 import re
