@@ -81,6 +81,8 @@ three things change in both styles, both themes and with wallpaper colors; witho
   stand out from keep theirs (`CardTone.quietMark`);
 - grid lines reach 3:1 (`SaltboardTheme.lines`), and so do the other quiet lines, as `outlineVariant` becomes `outline`.
 
+The translucent bars, where they are on, become opaque with the same signal (§11).
+
 `rememberMoreContrast` follows both settings while the app is open, without a permission; `LookColors.withMoreContrast` is
 the one place that changes the bundle, so no screen asks for it. The rows of Settings are list items, not cards, and
 have no border. `TopicColorsTest` holds the limits and `MoreContrastTest` the switch.

@@ -99,15 +99,15 @@ the wrappers return the exact M3E defaults.
 ## 5. Device checklist
 
 Today, Trends, Activities, metric detail and Settings in light and dark, dynamic colour on and off: cards
-visibly blur under the top bar and the tab bar (text under the tab bar must not be readable, colours still show);
-the tab bar reads as white milk (light) / smoky glass (dark, no white haze): colours under it show clearly, text
-only as a smudge that leaves the labels easy to read; its thin, quiet edge and soft shadow set it apart from light and dark cards; the selected tab has an opaque `primary`
+visibly blur under the top bar and the tab bar, which look like one material: white milk (light) / smoky glass (dark, no
+white haze); colours under both show clearly, text only as a smudge that leaves the title, the subtitle and the labels
+easy to read; the tab bar's thin, quiet edge and soft shadow set it apart from light and dark cards; the selected tab has an opaque `primary`
 pill, a filled icon and a light label, and at every scroll position the pill and the bar around it are
 clearly different; every tab shows its whole label at every font size; tapping a tab springs one lens to it
 (the leading edge first, a clear stretch, an overshoot that never covers the next label, in LTR and RTL,
 for neighbouring and first-to-last jumps, and rapid taps continue smoothly) and only one tab ever looks selected; dragging along the bar moves the lens, clicks
 at each tab, selects on release and springs there with the finger's speed, with a visible bounce; with "Remove animations" the lens jumps; the tab bar never moves while scrolling; detail
 screens hide it; the last card and the snackbar sit above it; Battery Saver, switched from the quick settings (or One UI
-"Reduce transparency and blur"), makes both bars opaque at once, and see-through again when it goes off; TalkBack reads tabs as before; turning the switch off
+"Reduce transparency and blur"), makes both bars opaque at once, and see-through again when it goes off, and so do "High contrast text" and increased contrast; TalkBack reads tabs as before; turning the switch off
 restores the M3E bars without leaving Settings and changes no corner; after a navigation (Settings → App language, a tab change, opening a
 detail screen and going back) the new screen's bars never show the previous screen's colours, not even for a frame.
