@@ -240,11 +240,11 @@ class MetricDetailViewModel(
         if (_state.value.date == clock.today()) readBatteryNow(refresh = true)
     }
 
-    /** Retry on the page: asks again for what failed, the Day card and the chunks (loaded ones stay). */
+    /** Retry on the page: asks again for a failed Day card and the chunks that are not loaded. */
     fun retry() {
         val s = _state.value
         if (s.day is Part.Failed) loadDay(refresh = false)
-        if (s.failedChunks > 0) history.loadHistory(refresh = false)
+        if (!s.historyLoading) history.loadHistory(refresh = false)
     }
 
     /** Weight: Retry under the hero after the backwards search failed; runs only that search. */

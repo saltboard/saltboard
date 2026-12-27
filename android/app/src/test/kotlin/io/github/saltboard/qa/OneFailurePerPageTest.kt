@@ -82,8 +82,10 @@ class OneFailurePerPageTest(private val page: String) {
     private fun loadedTexts(): Set<String> {
         val loaded = when (metric) {
             null -> string(R.string.joined_whole)
+
             // The synthetic nights have no HRV readings to draw.
             DetailMetric.FitnessAge, DetailMetric.Hrv -> string(R.string.metric_history_title)
+
             else -> string(R.string.metric_day_title)
         }
         compose.settleUntil(SETTLE_STEPS, "$page: $loaded") { loaded in texts() }
