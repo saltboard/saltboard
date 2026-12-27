@@ -61,30 +61,21 @@ class ShareSceneTest {
     }
 
     @Test
-    fun mapAndRouteKeepTheTopOfTheImage() {
+    fun theSunOfTheGenericBackdropIsWholeBesideThePanel() {
+        // It stands on the horizon with a radius of 11 % of the width (ShareBackdrop).
         ShareFormat.entries.forEach { format ->
             val story = format == ShareFormat.Story
-            val mapTop = format.safeTopPx + if (story) 40 else 48
-            val mapBottom = mapTop + if (story) 500 else 520
-            val band = shareSceneBand(format, mapShown = true)
-            assertTrue("$format ${band.top}", band.top >= mapBottom)
-            assertEquals(format.heightPx.toFloat(), band.bottom, 0f)
-        }
-    }
-
-    @Test
-    fun withoutAMapTheSceneFillsTheEmptySlot() {
-        ShareFormat.entries.forEach { format ->
-            val story = format == ShareFormat.Story
-            val slotTop = format.safeTopPx + if (story) 40 else 48
-            val panelTop = slotTop + (if (story) 420 else 400) + (if (story) 30 else 26)
-            val band = shareSceneBand(format, mapShown = false)
-            // The scene is whole (never cut at the top) and its sea reaches behind the panel.
-            assertTrue("$format ${band.top}", band.top >= 0f && band.top < slotTop)
-            assertTrue(band.bottom >= panelTop + SHARE_SCENE_UNDER_PANEL_PX)
-            assertTrue(band.bottom < panelTop + 200)
-            // The whole scene at the chosen zoom: 216 units tall for 420 units across 1080 px.
-            assertEquals(216f * 1080f / SHARE_SCENE_VISIBLE_UNITS, band.bottom - band.top, 0.01f)
+            val gap = if (story) 30 else 26
+            val radius = 0.11f * format.widthPx
+            val panelTop = format.safeTopPx + (if (story) 40 else 48) + shareSlotHeight(format) + gap
+            val above = shareHorizon(format, mapShown = false) * format.heightPx
+            assertTrue("$format $above", above <= panelTop && above - radius >= 0f)
+            // With a map the pill ends at the bottom margin at the latest, and the panel above it.
+            val lowestPanel = format.heightPx - format.safeBottomPx -
+                shareBottomMargin(format, mapShown = true) - PILL_HEIGHT - gap
+            val under = shareHorizon(format, mapShown = true) * format.heightPx
+            assertTrue("$format $under", under - radius >= lowestPanel)
+            assertTrue("$format $under", under <= format.heightPx)
         }
     }
 
@@ -95,5 +86,9 @@ class ShareSceneTest {
         assertTrue(shareMapShown(ShareMapMode.RouteOnly, hasMapImage = false, hasRoute = true))
         assertFalse(shareMapShown(ShareMapMode.RouteOnly, hasMapImage = false, hasRoute = false))
         assertFalse(shareMapShown(ShareMapMode.None, hasMapImage = true, hasRoute = true))
+    }
+
+    private companion object {
+        const val PILL_HEIGHT = 108
     }
 }
