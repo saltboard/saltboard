@@ -34,10 +34,11 @@ LANGUAGE = re.compile(r"\*\*([^*\[\]]+)\*\*|\[([^\[\]]+)\]\(([^()\s]+)\)")
 LINK = re.compile(r"\]\(([^()\s]+)\)|<(https?://[^>\s]+)>|\b(?:href|src|srcset)=\"([^\"]+)\"")
 IMAGE = re.compile(r"<img\b[^>]*>|!\[([^\]]*)\]\([^()\s]+")
 SOURCE = re.compile(r"\bsrc=\"([^\"]*)\"|!\[[^\]]*\]\(([^()\s]+)")
-# An image, alone or in a <picture>, as the only content of a link to the same file.
+# An image, alone or in a <picture>, as the only content of a link to the same file, never the dark one. A link inside a
+# <picture> does not count: the image has to be the direct child of the <picture>, or the dark one never shows.
 OPENS_ITSELF = re.compile(
-    r"<a href=\"([^\"]+)\">(?:<img\b[^>]*\bsrc=\"\1\"[^>]*>"
-    r"|<picture>(?:<source\b[^>]*>)*<img\b[^>]*\bsrc=\"\1\"[^>]*></picture>)</a>"
+    r"<a href=\"([^\"]+)(?<!-dark\.webp)\">(?:<img\b[^>]*\bsrc=\"\1\"[^>]*>"
+    r"|<picture>(?:<source\b[^>]*>)*<img\b[^>]*\bsrc=\"\1\"[^>]*></picture>)</a>(?!\s*</picture>)"
 )
 ALT = re.compile(r"\balt=\"([^\"]*)\"")
 

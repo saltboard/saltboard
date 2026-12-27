@@ -142,6 +142,14 @@ class CheckReadmesTest(unittest.TestCase):
         self.fails(f"README.md: {message}", main=MAIN + "![A](docs/screenshots/a-light.webp)\n")
         self.fails(f"README.md: {message}", main=MAIN + '<img alt="A" src="docs/screenshots/a-light.webp">\n')
 
+    def test_a_link_inside_a_picture_or_to_the_dark_screenshot_fails(self):
+        link = '<a href="docs/screenshots/a-light.webp">'
+        inside = MAIN.replace(link, "").replace("</picture></a>", "</a></picture>")
+        inside = inside.replace('<img alt="A"', f'{link}<img alt="A"')
+        self.fails("README.md: docs/screenshots/a-light.webp is not a link to its file", main=inside)
+        dark = '<a href="docs/screenshots/a-dark.webp"><img alt="A" src="docs/screenshots/a-dark.webp"></a>\n'
+        self.fails("README.md: docs/screenshots/a-dark.webp is not a link to its file", main=MAIN + dark)
+
     def test_a_linked_screenshot_without_a_file_fails(self):
         image = '<a href="docs/screenshots/b.webp"><img alt="B" src="docs/screenshots/b.webp"></a>\n'
         self.fails("docs/screenshots/b.webp does not exist", main=MAIN + image)
