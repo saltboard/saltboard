@@ -5,7 +5,7 @@ package io.github.saltboard.testing
 
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.FormatSymbols
-import io.github.saltboard.core.ui.UnitSymbols
+import io.github.saltboard.core.units.UnitSymbols
 import java.util.Locale
 import org.junit.rules.ExternalResource
 
