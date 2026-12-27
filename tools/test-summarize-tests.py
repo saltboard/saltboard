@@ -94,6 +94,10 @@ class SummarizeTests(unittest.TestCase):
                                         "part-2": [WEEK, report((1, 3), (2, 0), (3, 0), (4, 1))]})
         self.assertIn("| **Total** | 3 / 4 | 75.0 % |\n| a.sleep | 3 / 4 | 75.0 % |\n", summary)
 
+    def test_no_report_at_all_says_where_coverage_is_measured(self):
+        _, summary, _ = self.summarize({"part-1": [SLEEP], "part-2": [WEEK]})
+        self.assertIn("No coverage report: CI measures coverage on main only.", summary)
+
     def test_a_part_without_a_report_is_named(self):
         code, summary, _ = self.summarize({"part-1": [SLEEP, report((1, 1))], "part-2": [WEEK]})
         self.assertEqual(code, 0)

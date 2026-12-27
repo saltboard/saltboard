@@ -95,6 +95,8 @@ def coverage(folders: list[Path]) -> list[str]:
                     for line in source.iter("line"):
                         key = source.get("name"), line.get("nr")
                         lines[key] = lines.get(key, False) or line.get("ci") != "0"
+    if len(missing) == len(folders):
+        return ["No coverage report: CI measures coverage on main only."]
     if missing:
         return [f"No coverage: no report from {', '.join(missing)}."]
 

@@ -114,6 +114,8 @@ jobs:
             android/build/reports/detekt
           if-no-files-found: ignore
 
+  # This job saves no cache, also not on main: it takes the newest one of the other jobs, which holds the same compiled
+  # app, and its own would take as much of the repository's cache limit again to make a job faster that no one waits for.
   build:
     name: Android build
     runs-on: ubuntu-latest
@@ -135,17 +137,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           gradle-version: ${{ env.GRADLE_VERSION }}
-          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          cache-read-only: true
           # Dependency verification reads the cached .pom and .module files without marking them used, so
           # setup-gradle's cleanup would delete them and every later job would download them again (#210).
           # Gradle's own cleanup still removes files unused for 30 days.
           cache-cleanup: never
-
-      # On main, which saves the cache, the build starts without the build cache of earlier runs: main saves only its
-      # own entries, instead of all older ones too, which nothing would remove.
-      - name: Empty build cache (main)
-        if: github.ref == 'refs/heads/main'
-        run: rm -rf ~/.gradle/caches/build-cache-*
 
       - name: Debug build
         run: gradle --stacktrace assembleDebug
