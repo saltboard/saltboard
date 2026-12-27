@@ -41,7 +41,7 @@ internal fun rememberMoreContrast(): Boolean {
 
 /** Android's "High contrast text" accessibility setting, followed while it changes. */
 @Composable
-internal fun rememberHighContrastText(): Boolean = rememberAccessibilityFlag(HIGH_CONTRAST_TEXT)
+private fun rememberHighContrastText(): Boolean = rememberAccessibilityFlag(HIGH_CONTRAST_TEXT)
 
 /** Whether the accessibility setting [key] is on, followed while it changes. */
 @Composable

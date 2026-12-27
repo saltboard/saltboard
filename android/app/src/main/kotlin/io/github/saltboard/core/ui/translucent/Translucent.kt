@@ -38,8 +38,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.Shape
@@ -149,26 +147,14 @@ data class TranslucentChrome(val top: Dp = 0.dp, val bottom: Dp = 0.dp)
 
 val LocalTranslucentChrome = compositionLocalOf { TranslucentChrome() }
 
-/** What kind of chrome a translucent background lies behind. */
-enum class TranslucentStyle {
-    /** Full-width bar at the top: no line divides it from the content. */
-    Bar,
-
-    /**
-     * Floating element (tab bar, toolbar): a flat milky capsule without a sheen. Its edge and its
-     * soft shadow are the element's own (`FloatingTabBarDefaults`).
-     */
-    Floating,
-}
-
 /**
- * The translucent material behind chrome: a blurred, saturated, luminosity-compressed copy of the
- * content underneath ([TranslucentMaterial]) under a surface tint. Top bars are "regular" material:
- * strong blur, a calm tint and a sheen. Floating elements are a flat milky material (Material 3
- * Expressive: no bevel, sheen or refraction): a stronger blur under a lighter `surface` tint
- * ([TranslucentMaterial.FLOATING_TINT]), with the content's brightness bounded as far as the labels
- * and the pill need it. Give it the chrome's size (e.g. `Modifier.matchParentSize()`) and draw the
- * chrome's content on top. Plain `surface`, without a sheen, when [quality] is
+ * The translucent material behind chrome ([TranslucentMaterial]): a blurred, saturated,
+ * luminosity-compressed copy of the content underneath under a milky `surface` tint, flat as
+ * Material 3 Expressive is. It is the same for the top bars and the floating tab bar; what differs
+ * is the [shape], and the edge and shadow that the tab bar draws itself (`FloatingTabBarDefaults`).
+ * It takes no parameter for the material: [TranslucentMaterial] is the one place to change it, for
+ * every bar at once. Give it the chrome's size (e.g. `Modifier.matchParentSize()`) and draw the
+ * chrome's content on top. Plain `surface` when [LocalTranslucentQuality] is
  * [TranslucentQuality.Opaque] or there is no backdrop.
  *
  * The backdrop is drawn into its own [GraphicsLayer] (a copy of the recorded content layers,
@@ -176,31 +162,18 @@ enum class TranslucentStyle {
  * applies to the captured content, never to the chrome drawn on top.
  */
 @Composable
-fun TranslucentBackground(
-    shape: Shape,
-    modifier: Modifier = Modifier,
-    style: TranslucentStyle = TranslucentStyle.Floating,
-    quality: TranslucentQuality = LocalTranslucentQuality.current,
-) {
+fun TranslucentBackground(shape: Shape, modifier: Modifier = Modifier) {
     val backdrop = LocalTranslucentBackdrop.current
     val scope = LocalTranslucentScope.current
-    val colors = MaterialTheme.colorScheme
-    val dark = colors.surface.luminance() < 0.5f
-    val blur = quality == TranslucentQuality.Blur && backdrop != null
-    val floating = style == TranslucentStyle.Floating
-    val surface = colors.surface
+    val surface = MaterialTheme.colorScheme.surface
+    val dark = surface.luminance() < 0.5f
+    val blur = LocalTranslucentQuality.current == TranslucentQuality.Blur && backdrop != null
     val backdropLayer = rememberGraphicsLayer()
     var origin by remember { mutableStateOf(Offset.Zero) }
-    val tint = surface.copy(
-        alpha = TranslucentMaterial.tintAlpha(
-            if (blur) TranslucentQuality.Blur else TranslucentQuality.Opaque,
-            dark,
-            floating,
-        ),
-    )
+    val tint = if (blur) surface.copy(alpha = TranslucentMaterial.TINT) else surface
     // Rebuilt only when the element's size changes.
     val density = LocalDensity.current
-    val effects = remember(density, dark, floating) { TranslucentEffectCache() }
+    val effects = remember(density, dark) { TranslucentEffectCache() }
 
     Box(modifier.clip(shape)) {
         if (blur && backdrop != null) {
@@ -211,8 +184,8 @@ fun TranslucentBackground(
                     .drawBehind {
                         val effect = effects.get(size) {
                             translucentRenderEffect(
-                                blurPx = TranslucentMaterial.blurRadiusDp(floating).dp.toPx(),
-                                matrix = TranslucentMaterial.backdropMatrix(dark, floating),
+                                blurPx = TranslucentMaterial.BLUR_RADIUS_DP.dp.toPx(),
+                                matrix = TranslucentMaterial.backdropMatrix(dark),
                             )
                         }
                         backdropLayer.record {
@@ -230,19 +203,7 @@ fun TranslucentBackground(
                     },
             )
         }
-        val sheen = Color.White.copy(alpha = TranslucentMaterial.sheen(dark, floating))
-        Box(
-            Modifier
-                .matchParentSize()
-                .drawBehind {
-                    drawRect(tint)
-                    if (blur && !floating) {
-                        // Sheen on top bars: light falls from the top. The floating tab bar stays
-                        // flat (M3E).
-                        drawRect(Brush.verticalGradient(0f to sheen, 0.45f to Color.Transparent))
-                    }
-                },
-        )
+        Box(Modifier.matchParentSize().drawBehind { drawRect(tint) })
     }
 }
 
@@ -388,10 +349,10 @@ fun TranslucentTopBarContainer(content: @Composable () -> Unit) {
         return
     }
     Box {
+        // The material is shared with the tab bar (TranslucentMaterial).
         TranslucentBackground(
             shape = RectangleShape,
             modifier = Modifier.matchParentSize(),
-            style = TranslucentStyle.Bar,
         )
         content()
     }

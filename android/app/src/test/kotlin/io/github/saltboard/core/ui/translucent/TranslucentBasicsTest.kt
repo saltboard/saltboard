@@ -21,9 +21,5 @@ class TranslucentBasicsTest {
     @Test
     fun aNewBackdropHasNoSources() {
         assertTrue(TranslucentBackdrop().sources.isEmpty())
-        assertEquals(
-            listOf(TranslucentStyle.Bar, TranslucentStyle.Floating),
-            TranslucentStyle.entries,
-        )
     }
 }

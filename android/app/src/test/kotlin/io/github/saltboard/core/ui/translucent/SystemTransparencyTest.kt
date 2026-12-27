@@ -3,6 +3,7 @@
 
 package io.github.saltboard.core.ui.translucent
 
+import android.app.UiModeManager
 import android.content.Intent
 import android.net.Uri
 import android.os.PowerManager
@@ -12,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import io.github.saltboard.core.ui.theme.MEDIUM_CONTRAST
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -23,8 +25,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
 
 /**
- * [rememberTranslucentQuality] follows Battery Saver and the accessibility setting without a change
- * of the lifecycle (#418), as from the quick settings, and stops listening when it leaves the
+ * [rememberTranslucentQuality] follows Battery Saver, reduced transparency and the contrast without a
+ * change of the lifecycle (#418), as from the quick settings, and stops listening when it leaves the
  * composition.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -46,6 +48,11 @@ class SystemTransparencyTest {
     private fun setReduceTransparency(on: Boolean) {
         Settings.System.putInt(resolver, REDUCE_TRANSPARENCY, if (on) 1 else 0)
         resolver.notifyChange(Settings.System.getUriFor(REDUCE_TRANSPARENCY), null)
+        settle()
+    }
+
+    private fun setContrast(contrast: Float) {
+        shadowOf(compose.activity.getSystemService(UiModeManager::class.java)).setContrast(contrast)
         settle()
     }
 
@@ -72,6 +79,15 @@ class SystemTransparencyTest {
         show()
         setReduceTransparency(true)
         setReduceTransparency(false)
+        assertEquals(BLUR_OPAQUE_BLUR, seen)
+    }
+
+    /** Both bars are opaque from the contrast on that gives the tab bar its strong edge. */
+    @Test
+    fun increasedContrastIsFollowedBothWays() {
+        show()
+        setContrast(MEDIUM_CONTRAST)
+        setContrast(0f)
         assertEquals(BLUR_OPAQUE_BLUR, seen)
     }
 
