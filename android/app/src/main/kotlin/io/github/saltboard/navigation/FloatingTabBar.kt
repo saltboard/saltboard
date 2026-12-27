@@ -62,16 +62,19 @@ import io.github.saltboard.core.ui.haptics.perform
 import io.github.saltboard.core.ui.motion.rememberAnimatorDurationScale
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.translucent.LensSpan
+import io.github.saltboard.core.ui.translucent.LocalTranslucentQuality
 import io.github.saltboard.core.ui.translucent.SelectionLens
 import io.github.saltboard.core.ui.translucent.TranslucentBackground
 import io.github.saltboard.core.ui.translucent.TranslucentMaterial
+import io.github.saltboard.core.ui.translucent.TranslucentQuality
 import io.github.saltboard.core.ui.translucent.TranslucentStyle
 import kotlinx.coroutines.launch
 
 /**
  * Floating tab bar: a capsule that floats above the content, inset from the screen edges, on the
- * translucent material, with a thin, quiet edge and a soft shadow around it. It always shows all tabs with their whole labels, all in one size
- * ([FloatingTabBarLayout]).
+ * translucent material, with a thin, quiet edge and a soft shadow around it. With the system's high
+ * contrast settings it is opaque with a strong edge. It always shows all tabs with their whole
+ * labels, all in one size ([FloatingTabBarLayout]).
  *
  * The selected tab lies on a *lens*: an opaque pill in `primary`
  * ([FloatingTabBarDefaults.InnerPadding] inside the bar, concentric) behind the whole button; its
@@ -118,8 +121,12 @@ internal fun FloatingTabBar(
         val colors = MaterialTheme.colorScheme
         val dark = colors.surface.luminance() < 0.5f
         val shape = FloatingTabBarDefaults.BarShape
-        // With the system's high contrast settings the strong edge that cards have, too.
-        val edge = SaltboardTheme.cardBorder ?: BorderStroke(
+        // With the system's high contrast settings the strong edge that cards have, too. It reaches
+        // 3:1 only against an opaque bar, so nothing shows through then.
+        val strongEdge = SaltboardTheme.cardBorder
+        val quality =
+            if (strongEdge == null) LocalTranslucentQuality.current else TranslucentQuality.Opaque
+        val edge = strongEdge ?: BorderStroke(
             FloatingTabBarDefaults.EdgeWidth,
             TranslucentMaterial.edgeColor(colors.outline, colors.outlineVariant),
         )
@@ -138,6 +145,7 @@ internal fun FloatingTabBar(
                 shape = shape,
                 modifier = Modifier.matchParentSize(),
                 style = TranslucentStyle.Floating,
+                quality = quality,
             )
             Tabs(current, itemWidth, layout.labelStyle, onSelect)
         }

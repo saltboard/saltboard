@@ -1011,7 +1011,7 @@ that floats above the content, and translucent top bars that content scrolls und
 Mapping, values and contrast numbers: `translucent-bars.md`.
 
 - **Navigation layer only.** The tab bar becomes a floating, milky capsule (inset 16 dp, 8 dp above the gesture bar) with
-  a thin edge (0.5 dp, from `outline` toward `outlineVariant`; the 1 dp `outline` with the system's high contrast settings) and a soft shadow all around it. The selected tab lies on an opaque concentric pill in
+  a thin edge (0.5 dp, from `outline` toward `outlineVariant`; the 1 dp `outline` on an opaque bar with the system's high contrast settings) and a soft shadow all around it. The selected tab lies on an opaque concentric pill in
   `primary` with a filled icon and `onPrimary` content. It is always in view on the tabs. Top bars keep their M3E content
   on a full-width translucent band. Cards, sheets, charts, data and activity colours, sport art and the surf wave stay as
   in sections 2–10.

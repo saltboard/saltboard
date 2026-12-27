@@ -162,7 +162,7 @@ class TranslucentMaterialTest {
         }
     }
 
-    /** With high contrast text the bar is opaque and its edge is the full `outline`. */
+    /** With the high contrast settings the bar is opaque and its edge is the full `outline`. */
     @Test
     fun theStrongEdgeStandsOutFromTheOpaqueBar() {
         for (palette in palettes) {

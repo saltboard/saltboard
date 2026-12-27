@@ -71,7 +71,7 @@
     <string name="settings_dynamic_color">壁紙の色を使用</string>
     <string name="settings_dynamic_color_hint">ページ、バー、ボタンの色。カードの色は変わりません。</string>
     <string name="settings_translucent_bars">半透明バー（試験運用版）</string>
-    <string name="settings_translucent_bars_hint">ナビゲーション バーと上部のバーが、半透明でぼかされた状態でコンテンツの上に浮かびます。バッテリーセーバーまたは透明度を下げる設定がオンのときは、透けにくくなります。</string>
+    <string name="settings_translucent_bars_hint">ナビゲーション バーと上部のバーが、半透明でぼかされた状態でコンテンツの上に浮かびます。バッテリーセーバーまたは透明度を下げる設定がオンのときは、不透明になります。</string>
     <string name="settings_smooth_corners">なめらかな角（試験運用版）</string>
     <string name="settings_smooth_corners_hint">角の丸みが円弧ではなく、連続した曲線で直線の辺へ自然につながります。</string>
     <string name="settings_show_weight">体重を表示</string>

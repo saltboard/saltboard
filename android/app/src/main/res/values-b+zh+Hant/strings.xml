@@ -71,7 +71,7 @@
     <string name="settings_dynamic_color">使用桌布顏色</string>
     <string name="settings_dynamic_color_hint">頁面、列和按鈕。卡片保留自己的顏色。</string>
     <string name="settings_translucent_bars">半透明列（實驗性）</string>
-    <string name="settings_translucent_bars_hint">導覽列和頂部列懸浮在內容上方，呈半透明模糊效果。開啟省電模式或降低透明度時，透明感會減弱。</string>
+    <string name="settings_translucent_bars_hint">導覽列和頂部列懸浮在內容上方，呈半透明模糊效果。開啟省電模式或降低透明度時，會變為不透明。</string>
     <string name="settings_smooth_corners">平滑圓角（實驗性）</string>
     <string name="settings_smooth_corners_hint">圓角以連續曲線逐漸過渡到直邊，而不是沿圓弧彎曲。</string>
     <string name="settings_show_weight">顯示體重</string>

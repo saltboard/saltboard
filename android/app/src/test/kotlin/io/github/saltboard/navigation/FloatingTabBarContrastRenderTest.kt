@@ -39,6 +39,7 @@ import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
 import io.github.saltboard.core.ui.translucent.TranslucentBackdrop
 import io.github.saltboard.core.ui.translucent.TranslucentMaterial
 import io.github.saltboard.core.ui.translucent.TranslucentQuality
+import io.github.saltboard.core.ui.translucent.TranslucentTopBarContainer
 import io.github.saltboard.testing.wholeBounds
 import kotlin.math.ceil
 import kotlin.math.roundToInt
@@ -53,11 +54,11 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The floating tab bar as it is drawn, over the hardest content: a card's edge behind the middle of
- * the bar, black over white, which a scrolled page can stop at. The pill is opaque `primary`, the
- * bar around it is 3:1 from it at every height, and the edge line is there: a thin quiet one, or
- * the strong one with the system's high contrast settings. TranslucentMaterialTest checks the
- * colours for every content.
+ * The translucent bars as they are drawn. The floating tab bar lies over the hardest content: a
+ * card's edge behind the middle of the bar, black over white, which a scrolled page can stop at.
+ * The pill is opaque `primary`, the bar around it is 3:1 from it at every height, and the edge line
+ * is there: a thin quiet one, or, on an opaque bar, the strong one with the system's high contrast
+ * settings. TranslucentMaterialTest checks the colours for every content.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -91,7 +92,7 @@ class FloatingTabBarContrastRenderTest {
         check(dark = true, TranslucentQuality.Blur, dynamicColor = true)
 
     @Test
-    fun moreContrastKeepsTheStrongEdge() {
+    fun moreContrastMakesTheBarOpaqueWithTheStrongEdge() {
         val manager = compose.activity.getSystemService(UiModeManager::class.java)
         shadowOf(manager).setContrast(1f)
         check(dark = false, TranslucentQuality.Blur, strongEdge = true)
@@ -151,12 +152,41 @@ class FloatingTabBarContrastRenderTest {
             val bar = image.at(first.left - 2 * dp, y)
             val ratio = TranslucentMaterial.contrast(pill, bar)
             assertTrue("pill ${hex(pill)} on ${hex(bar)}: $ratio", ratio >= 3.0)
-            if (quality == TranslucentQuality.Opaque) assertEquals(hex(surface), hex(bar))
+            if (quality == TranslucentQuality.Opaque || strongEdge) {
+                assertEquals(hex(surface), hex(bar))
+                val edge = TranslucentMaterial.contrast(line, bar)
+                assertTrue("edge ${hex(line)} on ${hex(bar)}: $edge", !strongEdge || edge >= 3.0)
+            }
         }
         // The top edge, over the middle of a tab: 0.5 dp and 1 dp in whole pixels.
         val top = (first.top - FloatingTabBarDefaults.InnerPadding.value * dp).roundToInt()
         val column = (top - 6 until top + 6).map { hex(image.at(first.center.x, it.toFloat())) }
         assertEquals("$column", if (strongEdge) 3 else 2, column.count { it == hex(line) })
+    }
+
+    /** A top bar without blur is plain `surface` from its first row on: no content and no sheen. */
+    @Test
+    fun aTopBarWithoutBlurIsPlainSurface() {
+        var surface = 0
+        compose.setContent {
+            SaltboardTheme(false, dynamicColor = false, look = SaltboardLook.TranslucentBars) {
+                surface = MaterialTheme.colorScheme.surface.toArgb()
+                CompositionLocalProvider(
+                    LocalTranslucentBackdrop provides remember { TranslucentBackdrop() },
+                    LocalTranslucentQuality provides TranslucentQuality.Opaque,
+                ) {
+                    Box(Modifier.fillMaxSize()) {
+                        SaltboardScreenContent(PaddingValues()) { CardEdge() }
+                        TranslucentTopBarContainer {
+                            Box(Modifier.fillMaxWidth().height(FloatingTabBarDefaults.MinHeight))
+                        }
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+        val image = compose.onRoot().captureToImage().asAndroidBitmap()
+        assertEquals(hex(surface), hex(image.at(image.width / 2f, 0f)))
     }
 
     /** `Modifier.border` rounds the edge's width up, so it is there on a coarse screen, too. */

@@ -173,8 +173,8 @@ object TranslucentMaterial {
      * [EDGE_BLEND] of the way to the second. It is decoration, since labels, icons and the pill
      * say what the tabs are, so it has no 3:1 to reach: it is about 2.2:1 (light) and 2.9:1 (dark)
      * from a plain page and at least 1.3:1 from the bar or from the content beside it, whatever
-     * that is. With the system's high contrast settings the bar has the strong edge of cards
-     * instead (`SaltboardTheme.cardBorder`).
+     * that is. With the system's high contrast settings the bar is opaque and has the strong edge
+     * of cards instead (`SaltboardTheme.cardBorder`).
      */
     fun edgeColor(outline: Color, outlineVariant: Color): Color =
         lerp(outline, outlineVariant, EDGE_BLEND)

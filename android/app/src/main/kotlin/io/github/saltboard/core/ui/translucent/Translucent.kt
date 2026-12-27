@@ -168,8 +168,8 @@ enum class TranslucentStyle {
  * Expressive: no bevel, sheen or refraction): a stronger blur under a lighter `surface` tint
  * ([TranslucentMaterial.FLOATING_TINT]), with the content's brightness bounded as far as the labels
  * and the pill need it. Give it the chrome's size (e.g. `Modifier.matchParentSize()`) and draw the
- * chrome's content on top. Opaque ([TranslucentQuality.Opaque]) when blur is off or there is no
- * backdrop.
+ * chrome's content on top. Plain `surface`, without a sheen, when [quality] is
+ * [TranslucentQuality.Opaque] or there is no backdrop.
  *
  * The backdrop is drawn into its own [GraphicsLayer] (a copy of the recorded content layers,
  * shifted to this element's position), and the `RenderEffect` is set on that layer, so the blur
@@ -180,10 +180,10 @@ fun TranslucentBackground(
     shape: Shape,
     modifier: Modifier = Modifier,
     style: TranslucentStyle = TranslucentStyle.Floating,
+    quality: TranslucentQuality = LocalTranslucentQuality.current,
 ) {
     val backdrop = LocalTranslucentBackdrop.current
     val scope = LocalTranslucentScope.current
-    val quality = LocalTranslucentQuality.current
     val colors = MaterialTheme.colorScheme
     val dark = colors.surface.luminance() < 0.5f
     val blur = quality == TranslucentQuality.Blur && backdrop != null
@@ -236,7 +236,7 @@ fun TranslucentBackground(
                 .matchParentSize()
                 .drawBehind {
                     drawRect(tint)
-                    if (!floating) {
+                    if (blur && !floating) {
                         // Sheen on top bars: light falls from the top. The floating tab bar stays
                         // flat (M3E).
                         drawRect(Brush.verticalGradient(0f to sheen, 0.45f to Color.Transparent))
