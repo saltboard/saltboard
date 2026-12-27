@@ -31,7 +31,6 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
@@ -50,7 +49,8 @@ import io.github.saltboard.core.ui.components.AutoSizeNumber
 import io.github.saltboard.core.ui.components.CardSkeleton
 import io.github.saltboard.core.ui.components.GoalBar
 import io.github.saltboard.core.ui.components.HeaderDetail
-import io.github.saltboard.core.ui.components.SaltboardCard
+import io.github.saltboard.core.ui.components.HeroCard
+import io.github.saltboard.core.ui.components.HeroCardPadding
 import io.github.saltboard.core.ui.components.TrendChevron
 import io.github.saltboard.core.ui.components.WholeWordsText
 import io.github.saltboard.core.ui.components.WideCardHeader
@@ -100,23 +100,13 @@ internal fun StepsCard(
     motion: HeroMotion = HeroMotion(),
 ) {
     val tone = SaltboardTheme.topics.hero
-    val shape = MaterialTheme.shapes.extraLarge
     val scene = LocalSurfArt.current &&
         CompactLayout.heroHasScene(windowWidthDp(), currentFontScale())
     val spoken = spokenSteps(steps, missing, syncing)
         .withSentence(if (zeroDay && steps.count == 0) zeroSentenceText(missing) else null)
-    SaltboardCard(
-        modifier
-            .viewTrendClickable(shape, onOpen?.let { open -> { open(DetailMetric.Steps) } })
-            // The card's own texts are cleared below; the distance keeps its place in the tree.
-            .semantics { contentDescription = spoken },
-        tone = tone,
-        shape = shape,
-    ) {
+    HeroCard(spoken, onOpen?.let { open -> { open(DetailMetric.Steps) } }, modifier, tone) {
         Box {
-            Column(
-                Modifier.padding(horizontal = SaltboardSpacing.m, vertical = SaltboardSpacing.s),
-            ) {
+            Column(Modifier.padding(HeroCardPadding)) {
                 WideCardHeader(
                     topic = Topic.Activity,
                     glyph = MetricGlyph.Steps,

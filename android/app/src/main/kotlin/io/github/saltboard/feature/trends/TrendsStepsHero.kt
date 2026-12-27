@@ -29,7 +29,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.stats.Change
@@ -45,21 +44,19 @@ import io.github.saltboard.core.ui.chart.PeriodBarLine
 import io.github.saltboard.core.ui.chart.PeriodBars
 import io.github.saltboard.core.ui.chart.PeriodLegendItem
 import io.github.saltboard.core.ui.chart.PeriodMark
-import io.github.saltboard.core.ui.components.AutoSizeNumber
 import io.github.saltboard.core.ui.components.CardSkeleton
 import io.github.saltboard.core.ui.components.HeaderDetail
-import io.github.saltboard.core.ui.components.SaltboardCard
+import io.github.saltboard.core.ui.components.HeroCard
+import io.github.saltboard.core.ui.components.HeroCardPadding
+import io.github.saltboard.core.ui.components.HeroNumber
 import io.github.saltboard.core.ui.components.WholeWordsText
 import io.github.saltboard.core.ui.components.WideCardHeader
-import io.github.saltboard.core.ui.components.numberWithUnit
-import io.github.saltboard.core.ui.components.viewTrendClickable
 import io.github.saltboard.core.ui.loadingText
 import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.spokenSentences
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.Topic
-import io.github.saltboard.core.ui.theme.metricNumber
 import java.time.LocalDate
 
 /**
@@ -76,7 +73,6 @@ internal fun StepsHero(
     modifier: Modifier = Modifier,
 ) {
     val tone = SaltboardTheme.topics.hero
-    val shape = MaterialTheme.shapes.extraLarge
     val open = LocalOpenMetric.current
     val title = stringResource(R.string.today_steps_title)
     val text = heroText(summary)
@@ -87,15 +83,8 @@ internal fun StepsHero(
         text.total,
         activeDaysText(summary),
     )
-    SaltboardCard(
-        modifier
-            .viewTrendClickable(shape, open?.let { { it(DetailMetric.Steps) } })
-            // The card's own texts are cleared below; the days keep their places in the tree.
-            .semantics { contentDescription = spoken },
-        tone = tone,
-        shape = shape,
-    ) {
-        Column(Modifier.padding(horizontal = SaltboardSpacing.m, vertical = SaltboardSpacing.s)) {
+    HeroCard(spoken, open?.let { { it(DetailMetric.Steps) } }, modifier, tone) {
+        Column(Modifier.padding(HeroCardPadding)) {
             Column(Modifier.clearAndSetSemantics {}) {
                 WideCardHeader(
                     topic = Topic.Activity,
@@ -105,7 +94,11 @@ internal fun StepsHero(
                     detail = text.goal?.let { { HeaderDetail(it) } },
                     hero = true,
                 )
-                HeroNumber(text.number, text.unit)
+                HeroNumber(
+                    text.number ?: stringResource(R.string.today_value_missing),
+                    text.unit,
+                    tone,
+                )
                 val line = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium)
                 if (text.sentence != null) {
                     WholeWordsText(text.sentence, line)
@@ -183,24 +176,6 @@ private fun heroText(summary: TrendsSummary): HeroText {
         } else {
             stringResource(R.string.trends_per_day_value, number)
         },
-    )
-}
-
-/** The largest number of the screen with its unit, on one line at any size. */
-@Composable
-private fun HeroNumber(number: String?, unit: String?) {
-    val tone = SaltboardTheme.topics.hero
-    val style = MaterialTheme.typography.displayLarge.metricNumber()
-    AutoSizeNumber(
-        numberWithUnit(
-            number ?: stringResource(R.string.today_value_missing),
-            unit,
-            style,
-            unitStyle = MaterialTheme.typography.bodyLarge,
-            unitColor = tone.content,
-        ),
-        style = style.copy(color = tone.content),
-        minFontSize = 24.sp,
     )
 }
 
