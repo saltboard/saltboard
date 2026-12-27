@@ -228,9 +228,8 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   (`SystemAppClock`, the one place that reads the system time) is handed to every class that needs it, and
   composables read `LocalAppClock`. Tests pass a `FakeClock` (`testing/`) and move it, for example past
   midnight; tests of the whole app with synthetic data and the QA renders stand still at one time of day (`QaClock`).
-- **Ranges.** `DateRange.chunked(max)` splits any range; limits live in `GarminLimits` (steps/stress 28 d,
-  sleep summaries, Body Battery, hydration 31 d, dailysummaries v2 365 d, weight 365 d, HRV/maxmet and wellness
-  activities 28 d). Activity sweeps (`activitiesIn`, the activity index) ask for 100 rows a page but only stop at
+- **Ranges.** `DefaultGarminRepository.requestRanges` splits any range; limits live in `GarminLimits` (sleep summaries
+  and Body Battery 31 d, dailysummaries v2 and weight 365 d, HRV/maxmet 28 d). Activity sweeps (`activitiesIn`, the activity index) ask for 100 rows a page but only stop at
   a page with fewer than 40 (the verified `limit`), so a silent cap cannot lose activities; rows without an id
   are dropped.
 - **Cache.** Raw response bodies keyed by a logical key (e.g. `sleep/day/2026-12-01`), in memory (LRU, at most 4 M chars ≈ 8 MB of bodies and 200 entries)
@@ -340,22 +339,19 @@ All `suspend`, main-safe, cached; `refresh: Boolean = false` everywhere.
 | `sleep(date)` | `sleep/dailySleep` (flat) | `DailySleep?` |
 | `hrv(date)` | `hrv/{date}` | `HrvDay?` |
 | `heartRate(date)` | `wellness/dailyHeartRate` | `HeartRateDay?` (`samples()`) |
-| `spo2(date)` / `fitnessAge(date)` | spo2acclimation / fitnessage v2 (a 404 is cached as no data, §3 "No data") | `Spo2Day?` / `FitnessAge?` |
+| `fitnessAge(date)` | fitnessage v2 (a 404 is cached as no data, §3 "No data") | `FitnessAge?` |
 | `dailySummaries(range)` | `v2/dailysummaries` (unwrapped from `data`) | `List<DailySummaryV2>` |
 | `sleepSummaries(range)` | `dailySleepSummariesByDate` | `List<DailySleep>` |
 | `hrvSummaries(range)` | `hrv/daily/{s}/{e}` | `List<HrvSummary>` |
 | `bodyBattery(range)` | `bodyBattery/reports/daily` | `List<BodyBatteryDay>` (`samples()`, `highest`, `lowest`) |
-| `steps(range)` / `stress(range)` / `hydration(range)` | stats ranges | `List<StepsDay>` / `List<StressDay>` / `List<HydrationDay>` |
 | `maxMetrics(range)` | `maxmet/daily` | `List<MaxMetDay>` |
 | `weighIns(range)` | `weight/range?includeAll=true` | `List<WeightEntry>` (grams; `weightKg`) |
 | `weightHistory(range)` | the same requests as `weighIns` (no extra call) | `WeightHistory`: the weigh-ins plus `previous`, the latest real weigh-in before the range (an earlier one of the first bucket, else Garmin's `previousDateWeight` of any part; placeholders with a null or 0 weight are none). `LatestWeighIn.of(history, day)` is the one "latest weigh-in" rule (Weight detail hero). `previousDateWeight` reaches only ~31 days before the range |
 | `weighInBlock(block)` | `weight/range?includeAll=true`, one call for an aligned block of ≤ 365 days (key `weight/block/…` through `GarminApiExecutor.getOrEmpty`: a 404 is cached like a 204, so a settled block, empty or not, is fetched once ever, also not again on a pull-to-refresh) | `List<WeightEntry>`; used by `WeighInSearch.latestUpTo(end, coverFrom, today)` (epoch-aligned 364-day blocks, newest first, until they cover `LOOK_BACK_YEARS` = 5 full years, ≤ 6, stops at the first hit or failure; each block is the whole aligned block cut only at the day before today's 28-day bucket, so every search of a day asks for the same keys whatever its end): `WeighInLookup.Found` / `None` / `Failed` |
-| `wellnessActivities(range)` | wellness activity range (≤28 d) | raw `JsonElement` |
 | `activities(start, limit, range?, type?)` | activity search, one page | `List<ActivityListItem>` |
 | `activitiesIn(range)` | activity search, all pages | `List<ActivityListItem>` |
 | `activity(id)` / `activityDetails(id)` | activity / details (a details 404 is cached as no details, §3 "No data") | `Activity?` / `ActivityDetails?` (`series(key)`, `xy()`, `track()`) |
-| `downloadActivityFile(id, file)` | FIT zip | `Boolean` |
-| `heartRateZones()` / `userSettings()` | profile | `List<HeartRateZones>` / `UserSettings?` |
+| `downloadActivityFile(id, file)` | FIT zip | `ActivityFileDownload`: `Saved`, `NoFile` or `TooLarge` |
 | `clearCache()` | — | |
 
 `DayCalls` (`data/repository`) defines a day's requests once: summary, sleep, HRV, HR, Body Battery, activities,
@@ -367,7 +363,9 @@ the shown period and its comparison period, plus the 28-day baseline and the fit
 Month and prefetch load each one on its own (§3 "Per-card loading").
 
 Model rules: every field nullable with a default; integers use `GInt`/`GLong` (accept `12` and `12.0`);
-add fields freely — unknown keys are ignored. Field names must come from `fixtures/personal-api`.
+a model holds only the fields the app reads — unknown keys are ignored, so a field is added when something needs it.
+Field names must come from `fixtures/personal-api`, which documents the answers of the API, also the endpoints and
+fields the app does not use.
 Activity series are looked up **by key** (`ActivityDetails.KEY_*`), never by position.
 
 ## 5. How a feature plugs in
@@ -426,7 +424,7 @@ Planned structural changes are tracked as GitHub issues.
   Add a fixture + test when you add a model or field. A new endpoint shape may be taken from a response of
   your own account, but only its structure: replace every value with the generator (add the file to it),
   never commit captured values, ids, timestamps or positions.
-- `DateRangeTest` (chunking, ISO week, month, clipping), `TokenParserTest`, `CachePolicyTest` (staleness policy),
+- `DateRangeTest` (aligned buckets, ISO week, month, clipping), `TokenParserTest`, `CachePolicyTest` (staleness policy),
   `RequestRangesTest` (buckets + live tail), `FreshnessLabelTest`.
 - ViewModels take the `GarminRepository` interface and the other `data.repository` interfaces, so they can be
   tested with fakes (`testing/FakeGarminRepository`, `FakeActivityExtras`, `FakeShareExporter`, `FakeSession`)
@@ -625,7 +623,7 @@ Planned structural changes are tracked as GitHub issues.
 ## 10. Prefetch and data loading (spec)
 
 Built in `data/prefetch/` (`PrefetchPlanner`, `Prefetcher`, `AndroidPrefetchConditions`) and the executor's prefetch
-mode (`PrefetchRequest`: no 429 retry, no sync-status change, requests counted) with its foreground in-flight counter.
+mode (`PrefetchRequest`: no 429 retry, no sync-status change) with its foreground in-flight counter.
 This section is platform-neutral. Why: `docs/adr/0016-prefetch-metric-detail-neighbours.md`.
 
 Goal: opening the app loads what the user is about to look at before they swipe: swiping to the next day, or opening
@@ -633,9 +631,8 @@ Trends, shows data at once. Today warms the neighbouring days, the current and p
 previous month; Trends prefetches the neighbours of the shown period and the period of its other length; Me the usual
 years of VO2max behind its chart; a metric detail its one request of the neighbouring
 days. Today, Trends, Me and the metric details report focus after their load and clear it when hidden; focus counts
-only from a visible screen. Budgets are per kind (days; weeks/months), with a per-minute
-wait that cache hits skip and a new focus or foreground request ends; **no request budget** by default (a 429 is the
-throttle); on metered networks only the previous period; a 404 part completes its item. The scope is a configuration
+only from a visible screen. There is **no request budget** (a 429 is the throttle); on metered networks only the
+previous period; a 404 part completes its item. The scope is a configuration
 in code (`PrefetchRules`, §10.1).
 
 **Coding and review rule ("Feels instant", `AGENTS.md`)**: every card shows its cached data or its own placeholder
@@ -710,9 +707,7 @@ defaults there and this table, together:
 | `otherLength` / `meteredOtherLength` | yes / no | whether Trends prefetches the period of its other length, after the neighbours. For the current week and month it is a cache hit: they are warmed on every network |
 | `vo2Years` / `meteredVo2Years` | yes / no | whether the usual years of VO2max are read behind Me, one after the other |
 | `meHistory` / `meteredMeHistory` | yes / no | whether the past that the lower cards of Me need is read behind it, after the VO2max years |
-| `sessionBudget` / `perMinuteBudget` | none / none | optional caps per session / rolling minute, **per budget kind** (rule 6) |
 | `quietMillis` | 500 ms | quiet period before prefetch starts (rule 2) |
-| `newSessionAfterMillis` | 30 min | time in the background that starts a new session (rule 6) |
 | `historyYears` | 3 | no day older than this is prefetched |
 
 Why no budget: the key is the user's own Personal API key, Garmin publishes no rate limits,
@@ -739,7 +734,7 @@ Trends), because mobile data costs the user money.
    the earlier years the user asks for there with "Show earlier" (`ux-fitness-metrics.md` §3). It
    reads the cache first like any request; a request
    that goes to Garmin is counted in the foreground counter, so prefetch yields to it, and it shares prefetch's
-   429 and visibility rules (rules 5 and 8). It has no prefetch budget (rule 6).
+   429 and visibility rules (rules 5 and 8).
 3. **Cancellable; fast scrolling is the limit.** A swiped-to page loads only after it has stayed for
    `PrefetchFocusSink.SETTLE_MILLIS` (300 ms), so swiping quickly through days, weeks or months loads none of the pages passed
    over: only the page the user stops on, and only then does the focus move there (its neighbours and, on
@@ -748,9 +743,7 @@ Trends), because mobile data costs the user money.
    load. A new focus **drops
    the queue** and plans again; items still wanted keep their place.
    The single in-flight request is allowed to finish (its response is cached; cancelling it saves Garmin
-   nothing), the rest of that item's parts are dropped. A part still waiting for the per-minute budget (rule 6)
-   has sent nothing: a new focus ends that wait at once, and so does a foreground request (it may need the same
-   key; the part is taken again after the quiet period). Leaving the screen or the app (ON_STOP) clears the
+   nothing), the rest of that item's parts are dropped. Leaving the screen or the app (ON_STOP) clears the
    focus that screen reported (never another screen's), and only a **visible** screen reports focus: a load
    that finishes after the user left the tab must not take the focus of the screen now shown.
 4. **Deduplicated.** Prefetch goes through the normal `GarminApiExecutor`, so its per-key lock joins a running
@@ -760,17 +753,12 @@ Trends), because mobile data costs the user money.
    running, fails them at once (a 429 starts the cooldown), and a quiet read's search stops there. Any HTTP 429
    (foreground, quiet or prefetch) or an active shared cooldown stops all prefetch until the cooldown ends; the
    queue is dropped and nothing restarts by itself: the next focus after the cooldown plans again. With no
-   budget (rule 6) this is the only throttle. Network errors drop the item, no retry.
+   request budget (rule 6) this is the only throttle. Network errors drop the item, no retry.
    401 goes through the normal re-exchange once; `requiresLogin` stops prefetch. A 404 (Garmin has nothing for
    that part, e.g. no fitness age for a date) is a final answer: the item goes on and is reported done.
-6. **No fixed budget by default; optional budgets per kind.** The app runs without a request cap (§10.1: a
-   429 is the throttle). `PrefetchRules` keeps optional caps (`sessionBudget`, `perMinuteBudget`), counted
-   **per kind** — days and weeks/months each have their own — so one kind never uses up the other's. A session
-   starts when the app comes to the foreground after ≥ 30 min in the background. Only requests that really go
-   to Garmin count and wait: a cache hit is free and never waits for the per-minute cap. When a kind's cap is
-   spent, its items needing a request are dropped until the next session; its fully cached items still
-   complete (rule 9). (A first warm-up with nothing cached: ±3 days are 6 × 9 = 54 requests; each period a
-   few, more for a month; later sessions mostly hit the cache.)
+6. **No request budget.** The app runs without a request cap (§10.1: a 429 is the throttle). A first warm-up with
+   nothing cached: ±3 days are 6 × 9 = 54 requests; each period a few, more for a month; later sessions mostly hit
+   the cache, which costs nothing.
 7. **Battery and network.** Re-checked before every request:
    - off when offline, in **Battery Saver** (`PowerManager.isPowerSaveMode`), with **Data Saver** on
      (`ConnectivityManager.restrictBackgroundStatus == ENABLED`), battery ≤ 15 % and not charging, or thermal
@@ -799,16 +787,16 @@ Trends), because mobile data costs the user money.
 
 ### 10.3 Shape (Android)
 
-- `data/prefetch/PrefetchRules` — the scope and budgets as data (§10.1); `PrefetchRules.App` is the app's.
+- `data/prefetch/PrefetchRules` — the scope as data (§10.1); `PrefetchRules.App` is the app's.
 - `data/prefetch/PrefetchPlanner` — **pure**: `plan(focus, today, metered, rules): List<PrefetchItem>` (order,
   radius, future clipping, metered reduction, warming, neighbours as configured). Unit-tested
   (`PrefetchPlannerTest`, with the app's rules and custom ones).
 - `data/prefetch/PrefetchConditions` — reads power/network/thermal state (Android APIs behind an interface, so the
   planner and queue are testable with a fake).
-- `data/prefetch/Prefetcher` — app-scoped queue in `AppContainer`: focus handling, budget, cooldown checks,
+- `data/prefetch/Prefetcher` — app-scoped queue in `AppContainer`: focus handling, cooldown checks,
   foreground-idle gate; calls `GarminRepository` per-part functions (one `DayCalls` or `PeriodCalls` call per part, so items can stop
   between parts). Tested with a fake repository and virtual time (`PrefetcherTest`: order, cancellation on
-  focus change, dedupe, 429 stop, budgets per kind, the per-minute wait ended by a new focus; the ViewModel
+  focus change, dedupe, 429 stop; the ViewModel
   tests run the real `Prefetcher` over the fake repository).
 - `data/repository/PrefetchFocus` — the public side features use: `PrefetchFocus`, `PrefetchItem`, `PeriodKind`
   and `PrefetchFocusSink` (focus, clear, pause, completed items, `SETTLE_MILLIS`), which `Prefetcher` implements;
