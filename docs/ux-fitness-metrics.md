@@ -7,7 +7,7 @@ the two values stand), `ux-metric-detail.md` (the screen these details reuse) an
 
 | | VO2max | Fitness age |
 |---|---|---|
-| Endpoint | `GET /metrics-service/metrics/maxmet/daily/{start}/{end}` (range, **≤ 28 days per call**, `GarminLimits.MAXMET_DAYS`) | `GET /fitnessage-service/fitnessage/v2/{date}` (**one day per call**; no range endpoint) |
+| Endpoint | `GET /metrics-service/metrics/maxmet/daily/{start}/{end}` (range, **≤ 28 days per call**) | `GET /fitnessage-service/fitnessage/v2/{date}` (**one day per call**; no range endpoint) |
 | Fields | `[].generic.{calendarDate, vo2MaxPreciseValue, vo2MaxValue, sport, subSport}`, `[].cycling` (same shape or null) | `fitnessAge` (decimal), `chronologicalAge`, `achievableFitnessAge`, `previousFitnessAge`, `lastUpdated`, `components.{rhr, vigorousMinutesAvg, vigorousDaysAvg, bodyFat \| bmi}` with `value`, `targetValue`, `potentialAge`, `priority`, `stale`, `lastMeasurementDate` |
 | Not available | `maxMetCategory` (Garmin's "Good/Excellent"), heat/altitude acclimation, the per-activity `vO2MaxValue` | Garmin's coaching prose |
 | How often it changes | Only on days Garmin produces an estimate: after outdoor runs/walks with HR (or rides with power). Typically about 10 updates in 90 days for someone who runs, **never from wakesurf or swims** | When its inputs change (in the owner's data almost daily, by tenths) |

@@ -35,7 +35,7 @@ class LeftoverKeysTest {
     private fun keysUsed(today: LocalDate): Set<String> = screenRanges(today).flatMap { range ->
         val clipped = range.clipTo(today) ?: return@flatMap emptyList()
         DefaultGarminRepository.requestRanges(clipped, bucket, today).flatMap { part ->
-            DefaultGarminRepository.RANGED_NAMES.map { "$it/${part.start}/${part.endInclusive}" }
+            RangeCalls.all.map { "${it.key}/${part.start}/${part.endInclusive}" }
         }
     }.toSet()
 
@@ -84,7 +84,7 @@ class LeftoverKeysTest {
         // cuts and those of the own months are listed too (WeighInSearchTest, SummaryPagesTest).
         val perName = leftovers.groupBy { it.substringBeforeLast('/').substringBeforeLast('/') }
         assertEquals(
-            DefaultGarminRepository.RANGED_NAMES.toSet() + DefaultGarminRepository.WEIGHT_BLOCK +
+            RangeCalls.all.map { it.key }.toSet() + DefaultGarminRepository.WEIGHT_BLOCK +
                 DefaultGarminRepository.SUMMARY_PAGE,
             perName.keys,
         )

@@ -22,8 +22,8 @@ object CacheCuts {
     /** The leftovers on [today], one entry per kind of range. */
     fun leftovers(today: LocalDate): List<CacheLeftovers> {
         val cuts = rangeCuts(today)
-        return DefaultGarminRepository.RANGED_NAMES.map { name ->
-            fun keys(ranges: Collection<DateRange>) = ranges.map { key(name, it) }
+        return RangeCalls.all.map { call ->
+            fun keys(ranges: Collection<DateRange>) = ranges.map { key(call.key, it) }
             CacheLeftovers(keys(cuts.gone), keys(cuts.earlier), keys(cuts.today))
         } + listOf(
             pageCuts(

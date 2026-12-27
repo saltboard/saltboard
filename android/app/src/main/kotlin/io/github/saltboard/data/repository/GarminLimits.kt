@@ -4,15 +4,15 @@
 package io.github.saltboard.data.repository
 
 /**
- * Maximum number of days per request (both ends included). Documented limits where Garmin states
- * them; otherwise the largest range a real call has confirmed: weight 1 year, HRV/maxmet 28 days.
+ * The most days of the long single requests ([SummaryPages], [WeighInSearch]; both ends included)
+ * and the page sizes of the activity search. The bucketed ranges ([RangeCalls]) never ask for more
+ * than [DefaultGarminRepository.BUCKET_DAYS].
  */
 object GarminLimits {
+    /** Garmin's documented limit. */
     const val DAILY_SUMMARIES_DAYS = 365
-    const val SLEEP_SUMMARIES_DAYS = 31
-    const val BODY_BATTERY_DAYS = 31
-    const val HRV_DAYS = 28
-    const val MAXMET_DAYS = 28
+
+    /** The longest range a real call has confirmed. */
     const val WEIGHT_DAYS = 365
 
     /** Page size of the activity search. */
