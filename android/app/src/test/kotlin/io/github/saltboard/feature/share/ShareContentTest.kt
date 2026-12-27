@@ -7,8 +7,6 @@ import io.github.saltboard.core.ui.session.SessionMetric
 import io.github.saltboard.core.ui.session.SessionMetricKind
 import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.core.units.UnitSystem
-import io.github.saltboard.data.fit.FitDevice
-import io.github.saltboard.data.fit.GarminProductNames
 import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivityLap
 import io.github.saltboard.data.model.ActivityMetadata
@@ -16,6 +14,8 @@ import io.github.saltboard.data.model.ActivityRun
 import io.github.saltboard.data.model.ActivityRuns
 import io.github.saltboard.data.model.ActivitySummary
 import io.github.saltboard.data.model.ActivityType
+import io.github.saltboard.data.model.FitDevice
+import io.github.saltboard.data.model.GarminProductNames
 import io.github.saltboard.data.model.SwimLength
 import io.github.saltboard.testing.LocaleRule
 import java.time.LocalDate

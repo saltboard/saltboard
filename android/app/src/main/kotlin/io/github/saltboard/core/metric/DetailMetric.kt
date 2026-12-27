@@ -27,7 +27,7 @@ enum class HistorySource(val chunkDays: Int) {
     /** `weight/range` (max 365 days). */
     Weight(365),
 
-    /** `maxmet/daily` (max 28 days, `GarminLimits.MAXMET_DAYS`): VO2max estimates. */
+    /** `maxmet/daily` (max 28 days): VO2max estimates. */
     MaxMet(28),
 
     /**

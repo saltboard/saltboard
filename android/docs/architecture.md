@@ -41,7 +41,7 @@ io.github.saltboard
 │                                        SaltboardNavHost.kt (NavHost)
 ├── core/
 │   ├── clipboard/                       SensitiveClipboard: the one clipboard access for sensitive text (Login's key, the copied log)
-│   ├── time/                            DateRange (inclusive range, ISO week, month, chunked(maxDays), clipTo(today)),
+│   ├── time/                            DateRange (inclusive range, ISO week, month, alignedChunks(size), clipTo(today)),
 │   │                                    AppClock (today, now, zone; SystemAppClock is the only reader of the system time)
 │   ├── stats/TrendMath                  pure statistics (baselines, slopes)
 │   ├── stats/ComparableDays             which days of two periods are compared
@@ -68,22 +68,26 @@ io.github.saltboard
 │   │                                    TokenManager (+HttpTokenExchanger), SessionManager (auth state, sign in/out),
 │   │                                    SessionFence + LocalDataWiper (sign-out wipe, no late writes)
 │   ├── network/                         GarminApi (Retrofit, all endpoints), GarminApiExecutor (auth, 204, 401, 429, cache),
-│   │                                    HttpClients, GarminEndpoints, SafePath (redacted request paths),
+│   │                                    HttpClients, GarminEndpoints,
 │   │                                    NetworkLogInterceptor (the one way requests reach the NetworkLog)
 │   ├── devlog/                          NetworkLog (in-memory ring buffer, developer options, #224), LogMasking,
 │   │                                    NetworkLogText (copy text), DeveloperOptions (on/off, basic/extended)
-│   ├── error/GarminException            the one error type of the data layer, mapped to messages by core.ui and features
+│   ├── request/                         how a request runs, set by the caller and read by the executor: CacheOnlyRequest,
+│   │                                    PrefetchRequest, QuietRequest; what it reports back: DataAgeCollector, SyncStatus
+│   ├── error/                           GarminException, the one error type of the data layer, mapped to messages by core.ui
+│   │                                    and features; SafePath (redacted request paths)
 │   ├── json/GarminJson                  Json config, decodeGarmin(), GInt/GLong lenient number types
 │   ├── model/                           @Serializable models: Daily, Sleep, Wellness (HRV, HR, Body Battery, SpO2),
 │   │                                    Profile (VO2max, fitness age, weight, HR zones, settings), Activity (+details, polyline),
-│   │                                    ActivityExtras (the FIT extras: runs, laps, streams, HR zones; FitFileResult)
-│   ├── cache/                           ResponseCache (memory LRU + disk files), CachePolicy (freshness), CacheJanitor + CachePruning
+│   │                                    ActivityExtras (the FIT extras: runs, laps, streams, HR zones; FitFileResult), FitDevice
+│   ├── cache/                           ResponseCache (memory LRU + disk files), CachePolicy (freshness), CacheJanitor + CachePruning,
+│   │                                    replaceFile (a cache file replaced in one step)
 │   ├── activities/                      ActivityIndex + ActivityIndexStore (local index of all activities, for filters),
 │   │                                    OutingStore (the sessions the user joined, ADR 0018)
 │   ├── picture/                         the own profile picture (ADR 0022): PictureAddress, PictureHttp (its own client,
 │   │                                    the only one without a fixed host) with PublicDns, PictureDecoder, ProfilePictureStore
 │   ├── fit/                             FitParser and the parsers of the FIT extras (FitRuns, FitLaps, FitStreams,
-│   │                                    FitHrZones, FitDevice); ActivityRunsStore (the ActivityExtrasRepository)
+│   │                                    FitHrZones, FitDevices); ActivityRunsStore (the ActivityExtrasRepository)
 │   ├── prefetch/                        PrefetchRules, PrefetchPlanner (pure), Prefetcher, AndroidPrefetchConditions (§10)
 │   ├── prefs/                           AppPreferences (non-secret settings; LookSettings, the look settings read together), ShareOptionsStore (share choices per sport),
 │   │                                    Vo2HistoryDepth (oldest day read by "Show earlier")
@@ -92,8 +96,8 @@ io.github.saltboard
 │   │                                    (today + yesterday, today's 28-day context)
 │   ├── update/                          force update + opt-in update check (ADR 0011): SemVer, AppVersionsParser,
 │   │                                    GitHubReleases, UpdatePolicy (pure), UpdateStore, OkHttpUpdateHttp, UpdateChecker
-│   └── repository/                      GarminRepository (interface), DefaultGarminRepository, DayCalls, PeriodCalls, Part,
-│                                        GarminLimits (days per request, activity page sizes), the interfaces features
+│   └── repository/                      GarminRepository (interface), DefaultGarminRepository, RangeCalls, DayCalls, PeriodCalls,
+│                                        Part, GarminLimits (days of the long requests, activity page sizes), the interfaces features
 │                                        use for the rest of the data layer: ActivityExtrasRepository (FIT extras),
 │                                        ShareExporter (share image), OutingRepository (joined sessions); SessionGroup
 │                                        (the parts of an outing, each loading on its own), SessionEdits (join, keep
@@ -127,7 +131,7 @@ Rules:
     ViewModel parameters), `data.prefs.ShareOptionsStore` (Share's choices per sport) and
     `data.prefs.Vo2HistoryDepth` (how far back the VO2max history was read on request);
   - `data.cache.CachePolicy`, the freshness rules a screen's auto-refresh follows;
-  - `data.fit.GarminProducts` (a `GarminProductNames`), the device model names of the attribution line.
+  - `data.fit.GarminProducts` (a `data.model.GarminProductNames`), the device model names of the attribution line.
   `feature.update` and `feature.settings` also use the public API of `data.update`, and `feature.activities` that
   of `data.activities` (the activity index behind its filters), as does `feature.me`, which only reads the index that is on the
   phone; `feature.settings` and `feature.devoptions` use
@@ -137,6 +141,9 @@ Rules:
   `data.model` and `data.error`; the pure packages `core.time`, `core.stats`, `core.metric` and `core.units`
   never use `core.ui`.
 - `data.*` never depends on `core.ui`, `feature` or `navigation`; `di` never on `feature` or `navigation`.
+- Inside `data`, `data.network` and `data.request` never use `data.repository`, which is built on them, and
+  `data.model` and `data.error` use no other `data` package except `data.json` ([patterns.md](patterns.md)
+  "The data layer").
 
 `ArchitectureRulesTest` checks these rules on every import and fully qualified reference in `app/src/main`.
 The code follows them: `app/src/test/resources/architecture-allowlist.txt` lists no break. A break that cannot be
@@ -148,7 +155,7 @@ removes it; the test fails on a break that is not listed and on a line that no l
 ```text
 Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiState>)
                                                    │  suspend calls
-                                            GarminRepository  ── chunks ranges (GarminLimits), clips to today,
+                                            GarminRepository  ── cuts ranges (RangeCalls), clips to today,
                                                    │                merges + sorts
                                             GarminApiExecutor ── cache lookup (CachePolicy) → token → call → decode
                                               │          │
@@ -220,7 +227,7 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   A prefetch request or a quiet read (§10.2 rule 5) never retries: its 429 fails at once and starts the same
   shared cooldown (Retry-After, else 60 s; 1 s–15 min) without touching the sync status, so prefetch stops and
   the screens keep working.
-  Range chunks are fetched sequentially; parts of a snapshot run in parallel. Concurrent requests for the same
+  The parts of a range are fetched sequentially; parts of a snapshot run in parallel. Concurrent requests for the same
   cache key are deduplicated (one lock per key, `KeyedLocks`, kept only while a request holds or waits for it; the
   waiter reuses the response). Every request handles the status codes in one place; only the 429 policy and the
   sync status differ between a screen's request and a prefetch request or quiet read.
@@ -228,8 +235,10 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   (`SystemAppClock`, the one place that reads the system time) is handed to every class that needs it, and
   composables read `LocalAppClock`. Tests pass a `FakeClock` (`testing/`) and move it, for example past
   midnight; tests of the whole app with synthetic data and the QA renders stand still at one time of day (`QaClock`).
-- **Ranges.** `DefaultGarminRepository.requestRanges` splits any range; limits live in `GarminLimits` (sleep summaries
-  and Body Battery 31 d, dailysummaries v2 and weight 365 d, HRV/maxmet 28 d). Activity sweeps (`activitiesIn`, the
+- **Ranges.** `DefaultGarminRepository.requestRanges` cuts the range of every `RangeCall` into buckets of at most 28 days,
+  the smallest limit of Garmin's range requests (HRV/maxmet 28 d, sleep summaries and Body Battery 31 d,
+  dailysummaries v2 and weight 365 d). Only the pages of daily summaries and the weigh-in search ask for up to 365 days at
+  once (`GarminLimits`). Activity sweeps (`activitiesIn`, the
   activity index) ask for 100 rows a page but only stop at a page with fewer than 40 (the verified `limit`), so a
   silent cap cannot lose activities; rows without an id are dropped.
 - **Cache.** Raw response bodies keyed by a logical key (e.g. `sleep/day/2026-12-01`), in memory (LRU, at most 4 M chars ≈ 8 MB of bodies and 200 entries)

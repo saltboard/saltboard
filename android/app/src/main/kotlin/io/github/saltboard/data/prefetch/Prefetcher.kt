@@ -8,7 +8,6 @@ import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.time.SystemAppClock
 import io.github.saltboard.data.error.GarminException
-import io.github.saltboard.data.network.PrefetchRequest
 import io.github.saltboard.data.repository.DayCalls
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.MeHistoryPart
@@ -19,6 +18,7 @@ import io.github.saltboard.data.repository.PrefetchFocusSink
 import io.github.saltboard.data.repository.PrefetchItem
 import io.github.saltboard.data.repository.ScreenRequests
 import io.github.saltboard.data.repository.SummaryPages
+import io.github.saltboard.data.request.PrefetchRequest
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope

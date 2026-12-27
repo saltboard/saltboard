@@ -14,21 +14,21 @@ import io.github.saltboard.data.fit.FitLimits
 import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivityDetails
 import io.github.saltboard.data.model.ActivityListItem
-import io.github.saltboard.data.model.BodyBatteryDay
 import io.github.saltboard.data.model.DailySleep
 import io.github.saltboard.data.model.DailySummary
 import io.github.saltboard.data.model.DailySummaryV2
 import io.github.saltboard.data.model.FitnessAge
 import io.github.saltboard.data.model.HeartRateDay
 import io.github.saltboard.data.model.HrvDay
-import io.github.saltboard.data.model.HrvRange
-import io.github.saltboard.data.model.HrvSummary
-import io.github.saltboard.data.model.MaxMetDay
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.model.WeightRange
 import io.github.saltboard.data.network.GarminApi
 import io.github.saltboard.data.network.GarminApiExecutor
+import io.github.saltboard.data.request.CacheOnlyRequest
+import io.github.saltboard.data.request.DataAgeCollector
+import io.github.saltboard.data.request.SyncStatus
+import io.github.saltboard.data.request.SyncStatusTracker
 import java.io.File
 import java.io.IOException
 import java.time.LocalDate
@@ -69,20 +69,16 @@ class DefaultGarminRepository(
     ): T? = executor.get("$name/$date", maxAge(date), refresh, deserializer) { call(date) }
 
     companion object {
-        /** Cache bucket size for range calls: small enough to keep payloads light, aligned for stable keys. */
+        /**
+         * Cache bucket size for range calls: small enough to keep payloads light, aligned for stable
+         * keys. No request may ask for more days than Garmin takes: 28 is the longest HRV and VO2max
+         * range a real call has confirmed; sleep and Body Battery take 31, daily summaries and
+         * weight 365.
+         */
         const val BUCKET_DAYS = 28
 
         /** Days at the end of a range that are requested on their own: yesterday and today (still changing). */
         const val LIVE_DAYS = 2L
-
-        // Cache key prefixes of the bucketed range calls ([ranged]); [CacheCuts] names their
-        // leftovers.
-        const val RANGE_SUMMARY = "summary/range"
-        const val RANGE_SLEEP = "sleep/range"
-        const val RANGE_HRV = "hrv/range"
-        const val RANGE_BODY_BATTERY = "bb/range"
-        const val RANGE_MAXMET = "maxmet/range"
-        const val RANGE_WEIGHT = "weight/range"
 
         /** Cache key prefix of [weighInBlock]: one key per aligned search block. */
         const val WEIGHT_BLOCK = "weight/block"
@@ -90,27 +86,18 @@ class DefaultGarminRepository(
         /** Cache key prefix of [dailySummaryPage]: one key per page of [SummaryPages]. */
         const val SUMMARY_PAGE = "summary/page"
 
-        /** Every bucketed range call's key prefix: the calls whose keys follow [requestRanges]. */
-        val RANGED_NAMES = listOf(
-            RANGE_SUMMARY,
-            RANGE_SLEEP,
-            RANGE_HRV,
-            RANGE_BODY_BATTERY,
-            RANGE_MAXMET,
-            RANGE_WEIGHT,
-        )
-
         /**
-         * The requests that cover [clipped] (already clipped to [today]): epoch-aligned buckets of [bucketDays]
-         * days, so overlapping ranges share cache keys, cut at today. The bucket holding today is split into its
-         * settled days (fetched once, then final) and a live tail of yesterday + today, so the frequent refreshes
-         * of the current week/month fetch only those two days ("rebuild from the day cache + today").
+         * The requests that cover [clipped] (already clipped to [today]): epoch-aligned buckets of
+         * [BUCKET_DAYS] days, so overlapping ranges share cache keys, cut at today. The bucket holding
+         * today is split into its settled days (fetched once, then final) and a live tail of
+         * yesterday + today, so the frequent refreshes of the current week/month fetch only those
+         * two days ("rebuild from the day cache + today").
          * Parts that do not overlap [clipped] are skipped: a closed week in the bucket holding today must not
          * fetch the live tail, or its (unused) live data would make the screen say "Updated just now".
          */
-        fun requestRanges(clipped: DateRange, bucketDays: Int, today: LocalDate): List<DateRange> {
+        fun requestRanges(clipped: DateRange, today: LocalDate): List<DateRange> {
             val liveStart = today.minusDays(LIVE_DAYS - 1)
-            return clipped.alignedChunks(bucketDays).flatMap { bucket ->
+            return clipped.alignedChunks(BUCKET_DAYS).flatMap { bucket ->
                 val end = if (bucket.endInclusive.isAfter(today)) today else bucket.endInclusive
                 if (end.isBefore(liveStart) || !bucket.start.isBefore(liveStart)) {
                     listOf(DateRange(bucket.start, end))
@@ -127,64 +114,43 @@ class DefaultGarminRepository(
         }
     }
 
-    /**
-     * Fetches [range] in [requestRanges] parts (sequentially, to be gentle with rate limits), takes the items out
-     * of each response with [items] and concatenates them, oldest part first, keeping only the items of [range].
-     */
-    private suspend fun <R, T> ranged(
-        name: String,
+    /** The rows of [call] in [range], oldest first. */
+    private suspend fun <R, T> rows(
+        call: RangeCall<R, T>,
         range: DateRange,
-        maxDays: Int,
         refresh: Boolean,
-        deserializer: DeserializationStrategy<R>,
-        items: (R) -> List<T>,
-        dateOf: (T) -> String?,
-        call: suspend (LocalDate, LocalDate) -> retrofit2.Response<okhttp3.ResponseBody>,
     ): List<T> {
         val clipped = range.clipTo(today()) ?: return emptyList()
-        val first = clipped.start.toString()
-        val last = clipped.endInclusive.toString()
-        return rangedResponses(name, clipped, maxDays, refresh, deserializer, call)
-            .flatMap { it?.let(items).orEmpty() }
-            .filter { item -> dateOf(item)?.let { it.take(10) in first..last } ?: true }
+        return parts(call, clipped, refresh)
+            .flatMap { it?.let(call.rows).orEmpty() }
+            .filter { call.isIn(clipped, it) }
+            .sortedBy { call.dateOf(it).orEmpty() }
     }
+
+    /** [rows] with one row a day, the first Garmin sent. */
+    private suspend fun <R, T> days(
+        call: RangeCall<R, T>,
+        range: DateRange,
+        refresh: Boolean,
+    ): List<T> = rows(call, range, refresh).distinctBy(call.dateOf)
 
     /**
-     * The raw responses of [range]'s [requestRanges] parts, oldest first (null = no body). Items
-     * are not filtered: buckets are wider than [range], so a caller can read what lies before it.
+     * The answers to the [requestRanges] parts of [clipped] (already clipped to today), oldest first
+     * (null = no body), asked one after the other to be gentle with rate limits. Their rows are not
+     * filtered: buckets are wider than [clipped], so a caller can read what lies before it.
      */
-    private suspend fun <R> rangedResponses(
-        name: String,
-        range: DateRange,
-        maxDays: Int,
+    private suspend fun <R, T> parts(
+        call: RangeCall<R, T>,
+        clipped: DateRange,
         refresh: Boolean,
-        deserializer: DeserializationStrategy<R>,
-        call: suspend (LocalDate, LocalDate) -> retrofit2.Response<okhttp3.ResponseBody>,
-    ): List<R?> {
-        val today = today()
-        val clipped = range.clipTo(today) ?: return emptyList()
-        // Epoch-aligned buckets give stable cache keys: swiping Today by one day reuses the same
-        // chunks instead of refetching a shifted 28-day window. Settled buckets
-        // stay cached.
-        return requestRanges(clipped, minOf(maxDays, BUCKET_DAYS), today).map { part ->
-            executor.get(
-                cacheKey = "$name/${part.start}/${part.endInclusive}",
-                freshness = maxAge(part.endInclusive),
-                refresh = refresh,
-                deserializer = deserializer,
-            ) { call(part.start, part.endInclusive) }
-        }
+    ): List<R?> = requestRanges(clipped, today()).map { part ->
+        executor.get(
+            cacheKey = "${call.key}/${part.start}/${part.endInclusive}",
+            freshness = maxAge(part.endInclusive),
+            refresh = refresh,
+            deserializer = call.body,
+        ) { call.request(api, part.start, part.endInclusive) }
     }
-
-    private suspend fun <T> chunked(
-        name: String,
-        range: DateRange,
-        maxDays: Int,
-        refresh: Boolean,
-        deserializer: DeserializationStrategy<List<T>>,
-        dateOf: (T) -> String?,
-        call: suspend (LocalDate, LocalDate) -> retrofit2.Response<okhttp3.ResponseBody>,
-    ): List<T> = ranged(name, range, maxDays, refresh, deserializer, { it }, dateOf, call)
 
     // ---------------------------------------------------------------- one day
 
@@ -216,20 +182,8 @@ class DefaultGarminRepository(
 
     // ---------------------------------------------------------------- ranges
 
-    override suspend fun dailySummaries(range: DateRange, refresh: Boolean) = chunked(
-        RANGE_SUMMARY,
-        range,
-        GarminLimits.DAILY_SUMMARIES_DAYS,
-        refresh,
-        ListSerializer(
-            DailySummaryV2.serializer(),
-        ),
-        {
-            it.calendarDate
-        },
-    ) { s, e ->
-        api.dailySummaries(s, e)
-    }.distinctBy { it.calendarDate }.sortedBy { it.calendarDate.orEmpty() }
+    override suspend fun dailySummaries(range: DateRange, refresh: Boolean) =
+        days(RangeCalls.summaries, range, refresh)
 
     override suspend fun dailySummaryPage(page: DateRange): List<DailySummaryV2> {
         val clipped = page.clipTo(today()) ?: return emptyList()
@@ -243,81 +197,29 @@ class DefaultGarminRepository(
         return days.orEmpty()
     }
 
-    override suspend fun sleepSummaries(range: DateRange, refresh: Boolean) = chunked(
-        RANGE_SLEEP,
-        range,
-        GarminLimits.SLEEP_SUMMARIES_DAYS,
-        refresh,
-        ListSerializer(
-            DailySleep.serializer(),
-        ),
-        {
-            it.calendarDate
-        },
-    ) { s, e ->
-        api.sleepSummaries(s, e)
-    }.filter {
-        it.hasData
-    }.distinctBy { it.calendarDate }.sortedBy { it.calendarDate.orEmpty() }
+    override suspend fun sleepSummaries(range: DateRange, refresh: Boolean) =
+        days(RangeCalls.sleep, range, refresh)
 
-    override suspend fun hrvSummaries(range: DateRange, refresh: Boolean): List<HrvSummary> =
-        ranged(RANGE_HRV, range, GarminLimits.HRV_DAYS, refresh, HrvRange.serializer(), {
-            it.hrvSummaries.orEmpty()
-        }, { it.calendarDate }) { s, e ->
-            api.hrvDaily(s, e)
-        }.distinctBy { it.calendarDate }.sortedBy { it.calendarDate.orEmpty() }
+    override suspend fun hrvSummaries(range: DateRange, refresh: Boolean) =
+        days(RangeCalls.hrv, range, refresh)
 
-    override suspend fun bodyBattery(range: DateRange, refresh: Boolean) = chunked(
-        RANGE_BODY_BATTERY,
-        range,
-        GarminLimits.BODY_BATTERY_DAYS,
-        refresh,
-        ListSerializer(
-            BodyBatteryDay.serializer(),
-        ),
-        {
-            it.date
-        },
-    ) { s, e ->
-        api.bodyBattery(s, e)
-    }.distinctBy { it.date }.sortedBy { it.date.orEmpty() }
+    override suspend fun bodyBattery(range: DateRange, refresh: Boolean) =
+        days(RangeCalls.bodyBattery, range, refresh)
 
-    override suspend fun maxMetrics(range: DateRange, refresh: Boolean) = chunked(
-        RANGE_MAXMET,
-        range,
-        GarminLimits.MAXMET_DAYS,
-        refresh,
-        ListSerializer(
-            MaxMetDay.serializer(),
-        ),
-        {
-            (
-                it.generic
-                    ?: it.cycling
-                )?.calendarDate
-        },
-    ) { s, e ->
-        api.maxMet(s, e)
-    }.sortedBy { (it.generic ?: it.cycling)?.calendarDate.orEmpty() }
+    /** Every row Garmin sends, also two of the same day. */
+    override suspend fun maxMetrics(range: DateRange, refresh: Boolean) =
+        rows(RangeCalls.maxMet, range, refresh)
 
     override suspend fun weighIns(range: DateRange, refresh: Boolean): List<WeightEntry> =
         weightHistory(range, refresh).entries
 
     override suspend fun weightHistory(range: DateRange, refresh: Boolean): WeightHistory {
         val clipped = range.clipTo(today()) ?: return WeightHistory(emptyList(), null)
-        val responses = rangedResponses(
-            RANGE_WEIGHT,
-            clipped,
-            GarminLimits.WEIGHT_DAYS,
-            refresh,
-            WeightRange.serializer(),
-        ) { s, e -> api.weightRange(s, e) }
-        // Buckets are wider than the range: filter by the weigh-in's own day (calendarDate, else
-        // its local time; WeightEntry.localDate reads `date` as UTC, see there).
-        val all = responses.flatMap { it?.entries().orEmpty() }
+        val responses = parts(RangeCalls.weight, clipped, refresh)
+        val all = responses.flatMap { it?.let(RangeCalls.weight.rows).orEmpty() }
             .distinctBy { it.date to it.weight }
             .sortedBy { it.date ?: 0L }
-        val entries = all.filter { entry -> entry.localDate?.let { it in clipped } ?: true }
+        val entries = all.filter { RangeCalls.weight.isIn(clipped, it) }
         // The latest weigh-in before the range: an earlier one of the first bucket, else Garmin's
         // `previousDateWeight`. Every part's previousDateWeight that lies before the range is a
         // real earlier weigh-in, so the latest of them is right even when the oldest part has no

@@ -8,9 +8,9 @@ import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.DailySummary
-import io.github.saltboard.data.repository.CacheOnlyRequest
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.Part
+import io.github.saltboard.data.request.CacheOnlyRequest
 import io.github.saltboard.feature.me.AllMetricsViewModel
 import io.github.saltboard.feature.me.FixedDepth
 import io.github.saltboard.feature.today.TodayModelBuilder

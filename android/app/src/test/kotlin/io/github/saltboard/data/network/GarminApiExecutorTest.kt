@@ -7,6 +7,7 @@ import io.github.saltboard.data.auth.AccessToken
 import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.data.auth.TokenManager
 import io.github.saltboard.data.error.GarminException
+import io.github.saltboard.data.request.PrefetchRequest
 import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi

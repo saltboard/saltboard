@@ -10,7 +10,7 @@ import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.ActivityType
 import io.github.saltboard.data.repository.GarminLimits
 import io.github.saltboard.data.repository.GarminRepository
-import io.github.saltboard.data.repository.SyncStatus
+import io.github.saltboard.data.request.SyncStatus
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
 import io.github.saltboard.testing.FakeOutings

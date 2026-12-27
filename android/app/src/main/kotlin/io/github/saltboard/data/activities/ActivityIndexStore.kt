@@ -7,6 +7,7 @@ import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.core.time.SystemAppClock
 import io.github.saltboard.data.auth.LocalDataWiper
 import io.github.saltboard.data.auth.SessionFence
+import io.github.saltboard.data.cache.replaceFile
 import io.github.saltboard.data.json.GarminJson
 import io.github.saltboard.data.repository.GarminRepository
 import java.io.File
@@ -110,12 +111,8 @@ class ActivityIndexStore(
 
     private suspend fun write(index: ActivityIndex) = withContext(io) {
         runCatching {
-            file.parentFile?.mkdirs()
-            val tmp = File(file.parentFile, file.name + ".tmp")
-            tmp.writeText(JSON.encodeToString(ActivityIndex.serializer(), index))
-            if (!tmp.renameTo(file)) {
-                file.delete()
-                tmp.renameTo(file)
+            replaceFile(file) {
+                it.writeText(JSON.encodeToString(ActivityIndex.serializer(), index))
             }
         }
         Unit

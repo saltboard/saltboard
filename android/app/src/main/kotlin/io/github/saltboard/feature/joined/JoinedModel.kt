@@ -21,9 +21,9 @@ import io.github.saltboard.core.ui.session.sessionMetrics
 import io.github.saltboard.core.ui.session.waveCount
 import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.core.units.UnitSystem
-import io.github.saltboard.data.fit.GarminProductNames
 import io.github.saltboard.data.fit.GarminProducts
 import io.github.saltboard.data.model.ActivityRuns
+import io.github.saltboard.data.model.GarminProductNames
 import io.github.saltboard.data.repository.JoinedSession
 import io.github.saltboard.data.repository.PartState
 import io.github.saltboard.data.repository.SessionLoad

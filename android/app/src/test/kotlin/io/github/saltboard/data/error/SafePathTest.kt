@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package io.github.saltboard.data.network
+package io.github.saltboard.data.error
 
-import io.github.saltboard.data.error.GarminException
+import io.github.saltboard.data.network.SafeLoggingInterceptor
 import kotlinx.serialization.SerializationException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

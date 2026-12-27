@@ -4,7 +4,7 @@
 package io.github.saltboard.data.devlog
 
 import io.github.saltboard.core.time.AppClock
-import io.github.saltboard.data.network.SafePath
+import io.github.saltboard.data.error.SafePath
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

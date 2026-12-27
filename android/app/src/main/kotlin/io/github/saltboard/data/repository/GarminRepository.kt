@@ -18,11 +18,16 @@ import io.github.saltboard.data.model.HrvSummary
 import io.github.saltboard.data.model.MaxMetDay
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.model.WeightHistory
-import io.github.saltboard.data.network.QuietRequest
+import io.github.saltboard.data.request.QuietRequest
+import io.github.saltboard.data.request.SyncStatus
+import io.github.saltboard.data.request.runCacheOnly
 import java.io.File
 import java.time.LocalDate
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
+
+/** How many days back [GarminRepository.newestCached] looks for what today has not got yet. */
+const val EARLIER_CUT_DAYS = 7L
 
 /**
  * The only entry point of feature code into Garmin data.
@@ -30,7 +35,7 @@ import kotlinx.coroutines.withContext
  * - Every function is main-safe (`suspend`, switches to IO internally) and throws only
  *   [io.github.saltboard.data.error.GarminException].
  * - `null` / empty list = Garmin has no data for that day/period.
- * - Range functions accept any length; they split the range to respect [GarminLimits]
+ * - Range functions accept any length; they split the range to respect Garmin's limits
  *   and merge the results (sorted by date, oldest first). Ranges are clipped to today.
  * - Results are cached (memory + disk). `refresh = true` bypasses the cache lookup (pull-to-refresh).
  */

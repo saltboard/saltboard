@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package io.github.saltboard.data.network
+package io.github.saltboard.data.error
 
 /**
  * Turns a request path or cache key into a template without personal values or secrets, for

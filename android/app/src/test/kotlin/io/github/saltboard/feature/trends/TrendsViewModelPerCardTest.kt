@@ -12,11 +12,11 @@ import io.github.saltboard.data.model.HrvSummary
 import io.github.saltboard.data.model.MovementV2
 import io.github.saltboard.data.prefetch.PrefetchPlanner
 import io.github.saltboard.data.prefetch.RepositoryPrefetchTarget
-import io.github.saltboard.data.repository.CacheOnlyRequest
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.PeriodKind
 import io.github.saltboard.data.repository.PrefetchItem
 import io.github.saltboard.data.repository.ScreenRequests
+import io.github.saltboard.data.request.CacheOnlyRequest
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
 import io.github.saltboard.testing.MainDispatcherRule

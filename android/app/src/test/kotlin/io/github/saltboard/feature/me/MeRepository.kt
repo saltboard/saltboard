@@ -11,10 +11,10 @@ import io.github.saltboard.data.model.FitnessAge
 import io.github.saltboard.data.model.HrvSummary
 import io.github.saltboard.data.model.MaxMetDay
 import io.github.saltboard.data.model.WeightEntry
-import io.github.saltboard.data.network.QuietRequest
 import io.github.saltboard.data.prefs.Vo2HistoryDepth
-import io.github.saltboard.data.repository.CacheOnlyRequest
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.request.CacheOnlyRequest
+import io.github.saltboard.data.request.QuietRequest
 import io.github.saltboard.feature.me.MeFixtures.day
 import io.github.saltboard.feature.me.MeFixtures.hrv
 import io.github.saltboard.feature.me.MeFixtures.night

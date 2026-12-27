@@ -7,6 +7,7 @@ import android.util.Log
 import io.github.saltboard.BuildConfig
 import io.github.saltboard.data.auth.TokenManager
 import io.github.saltboard.data.devlog.NetworkLog
+import io.github.saltboard.data.error.SafePath
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import okhttp3.Dispatcher

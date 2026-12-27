@@ -3,6 +3,8 @@
 
 package io.github.saltboard.data.fit
 
+import io.github.saltboard.data.model.FitDevice
+import io.github.saltboard.data.model.GarminProductNames
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

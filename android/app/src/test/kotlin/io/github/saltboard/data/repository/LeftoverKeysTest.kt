@@ -34,8 +34,8 @@ class LeftoverKeysTest {
 
     private fun keysUsed(today: LocalDate): Set<String> = screenRanges(today).flatMap { range ->
         val clipped = range.clipTo(today) ?: return@flatMap emptyList()
-        DefaultGarminRepository.requestRanges(clipped, bucket, today).flatMap { part ->
-            DefaultGarminRepository.RANGED_NAMES.map { "$it/${part.start}/${part.endInclusive}" }
+        DefaultGarminRepository.requestRanges(clipped, today).flatMap { part ->
+            RangeCalls.all.map { "${it.key}/${part.start}/${part.endInclusive}" }
         }
     }.toSet()
 
@@ -84,7 +84,7 @@ class LeftoverKeysTest {
         // cuts and those of the own months are listed too (WeighInSearchTest, SummaryPagesTest).
         val perName = leftovers.groupBy { it.substringBeforeLast('/').substringBeforeLast('/') }
         assertEquals(
-            DefaultGarminRepository.RANGED_NAMES.toSet() + DefaultGarminRepository.WEIGHT_BLOCK +
+            RangeCalls.all.map { it.key }.toSet() + DefaultGarminRepository.WEIGHT_BLOCK +
                 DefaultGarminRepository.SUMMARY_PAGE,
             perName.keys,
         )
@@ -107,7 +107,7 @@ class LeftoverKeysTest {
             assertTrue("$today", ranges.earlierCuts.isNotEmpty())
             // Together they are what a week asks for: nothing is dropped that has no successor.
             val week = DateRange.lastDays(today, 7)
-            val requests = DefaultGarminRepository.requestRanges(week, bucket, today)
+            val requests = DefaultGarminRepository.requestRanges(week, today)
                 .map { "summary/range/${it.start}/${it.endInclusive}" }
             assertTrue("$today", todays.containsAll(requests))
         }

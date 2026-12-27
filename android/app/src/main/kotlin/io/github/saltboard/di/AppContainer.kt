@@ -52,8 +52,8 @@ import io.github.saltboard.data.repository.DefaultGarminRepository
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.ProfilePicture
 import io.github.saltboard.data.repository.ShareExporter
-import io.github.saltboard.data.repository.SyncStatusTracker
 import io.github.saltboard.data.repository.rereadSavedActivities
+import io.github.saltboard.data.request.SyncStatusTracker
 import io.github.saltboard.data.share.AndroidShareExporter
 import io.github.saltboard.data.share.ShareFiles
 import io.github.saltboard.data.sync.FreshDataRefresher

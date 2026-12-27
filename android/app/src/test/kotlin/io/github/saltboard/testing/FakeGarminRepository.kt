@@ -20,10 +20,10 @@ import io.github.saltboard.data.model.MaxMetDay
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.model.WeightHistory
 import io.github.saltboard.data.repository.ActivityFileDownload
-import io.github.saltboard.data.repository.CacheOnlyRequest
 import io.github.saltboard.data.repository.Fetched
 import io.github.saltboard.data.repository.GarminRepository
-import io.github.saltboard.data.repository.SyncStatus
+import io.github.saltboard.data.request.CacheOnlyRequest
+import io.github.saltboard.data.request.SyncStatus
 import java.io.File
 import java.io.IOException
 import java.time.LocalDate

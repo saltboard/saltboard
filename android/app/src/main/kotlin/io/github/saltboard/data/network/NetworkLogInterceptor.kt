@@ -7,6 +7,7 @@ import io.github.saltboard.data.devlog.LogMasking
 import io.github.saltboard.data.devlog.NetworkLog
 import io.github.saltboard.data.devlog.NetworkLogEntry
 import io.github.saltboard.data.devlog.NetworkLogLevel
+import io.github.saltboard.data.error.SafePath
 import java.io.IOException
 import okhttp3.Interceptor
 import okhttp3.MediaType

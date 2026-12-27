@@ -113,14 +113,10 @@ class DiskResponseCache(
         dir.mkdirs()
         val file = fileFor(key)
         // A temp file of its own per write: two writers never share one.
-        val tmp = File.createTempFile(file.name, ".tmp", dir)
-        tmp.writeText(body ?: NO_DATA)
-        tmp.setLastModified(nowMillis)
-        if (!tmp.renameTo(file)) {
-            file.delete()
-            tmp.renameTo(file)
+        replaceFile(file, temp = File.createTempFile(file.name, ".tmp", dir)) { temp ->
+            temp.writeText(body ?: NO_DATA)
+            temp.setLastModified(nowMillis)
         }
-        Unit
     }
 
     override suspend fun remove(keys: Collection<String>) = withContext(io) {

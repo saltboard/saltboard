@@ -5,6 +5,7 @@ package io.github.saltboard.data.fit
 
 import io.github.saltboard.data.auth.LocalDataWiper
 import io.github.saltboard.data.auth.SessionFence
+import io.github.saltboard.data.cache.replaceFile
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.ActivityRuns
 import io.github.saltboard.data.model.FitFileResult
@@ -75,7 +76,11 @@ class ActivityRunsStore(
                     ?: return@withContext FitFileResult.Unreadable
                 val runs = runCatching { FitRuns.fromFit(fit) }.getOrNull()
                     ?: return@withContext FitFileResult.Unreadable
-                fence.write(session) { withContext(io) { write(cached, runs) } }
+                fence.write(session) {
+                    withContext(io) {
+                        replaceFile(cached) { it.writeText(ActivityRuns.encodeCache(runs)) }
+                    }
+                }
                 FitFileResult.Loaded(runs)
             }
         } finally {
@@ -95,15 +100,5 @@ class ActivityRunsStore(
     private suspend fun readCached(file: File): ActivityRuns? = withContext(io) {
         if (!file.isFile) return@withContext null
         runCatching { file.readText() }.getOrNull()?.let { ActivityRuns.decodeCache(it) }
-    }
-
-    private fun write(file: File, runs: ActivityRuns) {
-        file.parentFile?.mkdirs()
-        val tmp = File(file.parentFile, file.name + ".tmp")
-        tmp.writeText(ActivityRuns.encodeCache(runs))
-        if (!tmp.renameTo(file)) {
-            file.delete()
-            tmp.renameTo(file)
-        }
     }
 }
