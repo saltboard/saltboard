@@ -130,9 +130,8 @@ Same screen as every metric (`ux-metric-detail.md`), with these differences:
 - **Stats:** Lowest, Highest (precise, one decimal) and the number of updates in the range.
 - **Hero for a past selected date:** the latest estimate on or before that date, with `Estimate from <date>`.
 - **About** (a card above the History card, so the word is explained before the details): "Garmin's estimate of the most oxygen your body can use at full effort, per kilogram of body
-  weight per minute. Your watch estimates it from heart rate and pace during outdoor runs and walks (or rides with a
-  power meter). Higher generally means fitter; compare it with your own
-  trend." Sources: [Garmin](https://www.garmin.com/en-AU/blog/?p=2605),
+  weight per minute. Your watch estimates it from heart rate during outdoor runs and walks (or rides with a power
+  meter). Higher generally means fitter; compare it with your own trend." Sources: [Garmin](https://www.garmin.com/en-AU/blog/?p=2605),
   [Garmin manual](https://www8.garmin.com/manuals/webhelp/vivoactive4_4S/EN-US/GUID-5C6CB6AA-3603-4708-89FB-C819F065A5B0.html).
   Then the health.md §1 footer.
 - **Insight R11** (health.md) is the change under "Over the last months" on Me.

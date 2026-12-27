@@ -25,7 +25,7 @@
     <string name="metric_why_empty_spo2">在手錶設定中開啟脈搏血氧且手錶支援該功能時，才會顯示血氧讀數。</string>
     <string name="metric_why_empty_sleep">在支援睡眠分數的手錶上，戴著手錶睡一晚後 Garmin 會給出睡眠分數。</string>
     <string name="metric_why_empty_weight">來自 Garmin Index 體重計或在 Garmin Connect 中輸入的體重會顯示在這裡。</string>
-    <string name="metric_why_empty_vo2max">Garmin 會在佩戴心率進行戶外跑步或步行後，或使用功率計騎乘後估算最大攝氧量。</string>
+    <string name="metric_why_empty_vo2max">Garmin 會在測量心率的戶外跑步或步行後，或使用功率計騎乘後估算最大攝氧量。</string>
     <string name="metric_why_empty_fitness_age">Garmin 根據你的活動、靜止心率以及體脂率或 BMI 計算體能年齡，在部分手錶上則根據最大攝氧量計算。</string>
     <string name="metric_above_usual">高於平時（%1$s）</string>
     <string name="metric_below_usual">低於平時（%1$s）</string>

@@ -26,7 +26,7 @@
     <string name="me_learning_usual">普段より高いか低いか</string>
     <string name="me_learning_usual_days">普段の値を学習中、%2$s 日のうち %1$s 日</string>
     <string name="me_learning_hrv">HRV ステータス</string>
-    <string name="me_learning_hrv_nights">HRV のある夜：%2$s 夜のうち %1$s 夜</string>
+    <string name="me_learning_hrv_nights">これまでに HRV が記録された夜：%2$s 夜のうち %1$s 夜</string>
     <string name="me_learning_vo2_text">心拍計測ありの屋外ランニングやウォーキングのあとに表示されます（対応ウォッチのみ）</string>
     <string name="me_learning_age_text">Garmin から届くと表示されます（対応ウォッチのみ）</string>
     <string name="me_all_metrics">すべての指標</string>

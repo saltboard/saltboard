@@ -152,8 +152,8 @@ object MeModelBuilder {
     const val STEP_DAYS = 14
 
     /**
-     * The nights the bar of the HRV status counts to. The API names no number: the row goes as soon
-     * as it sends a status, however many nights there are.
+     * The nights the bar of the HRV status counts to: the three weeks of sleep data Garmin names
+     * (docs/health.md §2.5). The row goes with the first status, however many nights there are.
      */
     const val HRV_STATUS_NIGHTS = 21
 

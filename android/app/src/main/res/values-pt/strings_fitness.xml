@@ -69,7 +69,7 @@
         <item quantity="many">VO2 máximo, %1$s: %2$d de estimativas, de %3$s a %4$s, a mais recente %5$s em %6$s.</item>
         <item quantity="other">VO2 máximo, %1$s: %2$d estimativas, de %3$s a %4$s, a mais recente %5$s em %6$s.</item>
     </plurals>
-    <string name="fitness_about_vo2">Estimativa da Garmin da quantidade máxima de oxigênio que seu corpo consegue usar em esforço máximo, por quilograma de peso corporal por minuto. O relógio a estima pela frequência cardíaca e pelo ritmo em corridas e caminhadas ao ar livre (ou pedaladas com medidor de potência). Em geral, quanto maior, melhor o condicionamento; compare com a sua própria tendência.</string>
+    <string name="fitness_about_vo2">Estimativa da Garmin da quantidade máxima de oxigênio que seu corpo consegue usar em esforço máximo, por quilograma de peso corporal por minuto. O relógio a estima pela frequência cardíaca em corridas e caminhadas ao ar livre (ou pedaladas com medidor de potência). Em geral, quanto maior, melhor o condicionamento; compare com a sua própria tendência.</string>
 
     <string name="fitness_age_line">Idade real %1$d · possível %2$d · estimativa da Garmin</string>
     <string name="fitness_age_line_no_achievable">Idade real %1$d · estimativa da Garmin</string>

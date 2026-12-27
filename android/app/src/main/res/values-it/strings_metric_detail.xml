@@ -29,7 +29,7 @@
     <string name="metric_why_empty_sleep">Garmin assegna un punteggio al sonno sugli orologi che lo supportano, dopo una notte con l’orologio al polso.</string>
     <string name="metric_why_empty_weight">Qui compaiono le pesate di una bilancia Garmin Index o inserite in Garmin Connect.</string>
     <string name="metric_why_empty_vo2max">Garmin stima il VO2 max dopo corse o camminate all’aperto con frequenza cardiaca, o uscite in bici con un misuratore di potenza.</string>
-    <string name="metric_why_empty_fitness_age">Garmin calcola l’età di fitness dalla tua attività, dalla frequenza cardiaca a riposo e dal grasso corporeo o dal BMI, su alcuni orologi dal VO2 max.</string>
+    <string name="metric_why_empty_fitness_age">Garmin calcola l’età di fitness dalla tua attività, dalla frequenza cardiaca a riposo e dal grasso corporeo o dall’IMC, su alcuni orologi dal VO2 max.</string>
     <string name="metric_above_usual">più del solito (%1$s)</string>
     <string name="metric_below_usual">meno del solito (%1$s)</string>
     <string name="metric_same_as_usual">Più o meno come al solito (%1$s)</string>

@@ -74,7 +74,7 @@
         <item quantity="one">VO2max, %1$s: %2$d estimate, from %3$s to %4$s, latest %5$s on %6$s.</item>
         <item quantity="other">VO2max, %1$s: %2$d estimates, from %3$s to %4$s, latest %5$s on %6$s.</item>
     </plurals>
-    <string name="fitness_about_vo2">Garmin\'s estimate of the most oxygen your body can use at full effort, per kilogram of body weight per minute. Your watch estimates it from heart rate and pace during outdoor runs and walks (or rides with a power meter). Higher generally means fitter; compare it with your own trend.</string>
+    <string name="fitness_about_vo2">Garmin\'s estimate of the most oxygen your body can use at full effort, per kilogram of body weight per minute. Your watch estimates it from heart rate during outdoor runs and walks (or rides with a power meter). Higher generally means fitter; compare it with your own trend.</string>
 
     <!-- Fitness age detail -->
     <string name="fitness_age_line">Actual age %1$d · achievable %2$d · Garmin\'s estimate</string>

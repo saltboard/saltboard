@@ -199,8 +199,8 @@ In the first weeks a card says what is missing and why, so an empty place does n
 - Every row comes from data that is there. A request that is running or failed says nothing, so it has no row.
 - **The card goes** once the usual and the HRV status are there, whatever else is missing: a watch without VO2max
   must not keep it for ever. The API does not say what a watch can do, so these two rows name the condition. A
-  watch without an HRV value in 3 nights gets no row for it. The 21 nights are the length of the app's bar; the
-  API names no number, and the row goes with the first status.
+  watch without an HRV value in 3 nights gets no row for it. The 21 nights are the three weeks Garmin names
+  (`health.md` §2.5); the row goes with the first status, however many nights there are.
 - It never promises a date. The bars are neutral: they are no goal.
 
 ## 8. All metrics

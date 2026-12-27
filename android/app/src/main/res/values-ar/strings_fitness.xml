@@ -39,7 +39,7 @@
     <string name="fitness_vo2_changed">تغيّر من %1$s إلى %2$s في %3$s</string>
     <string name="fitness_vo2_no_change_since">بلا تغيير منذ %1$s</string>
     <string name="fitness_vo2_stale">لا تقدير جديد منذ %1$s</string>
-    <string name="fitness_vo2_info">يحدّث Garmin قيمة VO2max بعد الجري أو المشي في الخارج مع قياس النبض، أو ركوب الدراجة مع مقياس قدرة. تعتمد المدة والشدة المطلوبتان على ساعتك: راجع دليلها.</string>
+    <string name="fitness_vo2_info">تحدّث Garmin قيمة VO2max بعد الجري أو المشي في الهواء الطلق مع قياس نبض القلب، أو ركوب الدراجة مع مقياس قدرة. تعتمد المدة والشدة المطلوبتان على ساعتك: راجع دليلها.</string>
     <string name="fitness_vo2_stale_why">لماذا لا تتحدّث قيمة VO2max</string>
     <string name="fitness_vo2_tooltip_running">&#x200F;%1$s · %2$s (الجري)</string>
     <string name="fitness_vo2_tooltip_cycling">&#x200F;%1$s · %2$s (ركوب الدراجة)</string>
@@ -79,7 +79,7 @@
         <item quantity="many">&#x200F;VO2max، %1$s: عدد التقديرات %2$d، من %3$s إلى %4$s، والأحدث %5$s في %6$s.</item>
         <item quantity="other">&#x200F;VO2max، %1$s: عدد التقديرات %2$d، من %3$s إلى %4$s، والأحدث %5$s في %6$s.</item>
     </plurals>
-    <string name="fitness_about_vo2">تقدير Garmin لأقصى كمية أكسجين يستطيع جسمك استخدامها بأقصى جهد، لكل كيلوغرام من وزن الجسم في الدقيقة. تقدّرها ساعتك من نبض القلب والوتيرة أثناء الجري والمشي في الهواء الطلق (أو ركوب الدراجة مع مقياس قدرة). القيمة الأعلى تعني عمومًا لياقة أفضل؛ والأهم هو مقارنتها باتجاهك الخاص.</string>
+    <string name="fitness_about_vo2">تقدير Garmin لأقصى كمية أكسجين يستطيع جسمك استخدامها بأقصى جهد، لكل كيلوغرام من وزن الجسم في الدقيقة. تقدّرها ساعتك من نبض القلب أثناء الجري والمشي في الهواء الطلق (أو ركوب الدراجة مع مقياس قدرة). القيمة الأعلى تعني عمومًا لياقة أفضل؛ والأهم هو مقارنتها باتجاهك الخاص.</string>
 
     <!-- Fitness age detail -->
     <string name="fitness_age_line">العمر الفعلي %1$d · القابل للتحقيق %2$d · تقدير Garmin</string>

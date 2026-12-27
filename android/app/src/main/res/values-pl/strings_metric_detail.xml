@@ -89,7 +89,7 @@
     <string name="metric_about_title">O tym wskaźniku</string>
     <string name="metric_about_heart_rate">Tętno spoczynkowe to najniższe typowe tętno w spoczynku, mierzone w ciągu dnia. Wykres dnia pokazuje tętno całodobowe.</string>
     <string name="metric_about_hrv">Zmienność odstępów między uderzeniami serca podczas snu. Wartość wyższa niż zwykle oznacza zwykle dobrą regenerację.</string>
-    <string name="metric_about_body_battery">Szacunek Garmina w skali %1$s–%2$s, ile masz zapasów energii, a nie pomiar medyczny. Patrz na trend, a nie pojedyncze wartości.</string>
+    <string name="metric_about_body_battery">Szacunek Garmina w skali %1$s–%2$s, ile masz zapasów energii, a nie pomiar medyczny. Patrz na trend, a nie na pojedyncze wartości.</string>
     <string name="metric_about_stress">Szacunek Garmina w skali %1$s–%2$s, jak mocno pracuje organizm. %1$s–%3$s odpoczynek, %4$s–%5$s niski, %6$s–%7$s średni, %8$s–%2$s wysoki.</string>
     <string name="metric_about_spo2">Średni szacunek natlenienia krwi z czujnika na nadgarstku. Odczyty z nadgarstka się wahają, więc patrz na trend, a nie pojedyncze wartości.</string>
     <string name="metric_about_sleep">Łączny czas snu każdej nocy, bez czasu czuwania. Większości dorosłych najlepiej służy %1$s lub więcej godzin.</string>

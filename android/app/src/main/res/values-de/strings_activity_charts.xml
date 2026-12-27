@@ -25,7 +25,7 @@
     <string name="act_chart_elevation_hidden">Kein Höhendiagramm: Die Uhr hat ungültige Höhenwerte aufgezeichnet.</string>
     <string name="act_zones_title">Zeit in Herzfrequenzbereichen</string>
     <string name="act_zones_source_watch">Bereiche deiner Uhr</string>
-    <string name="act_zones_source_default">Standardbereiche ab max. Herzfrequenz %1$s S/min</string>
+    <string name="act_zones_source_default">Standardbereiche mit max. Herzfrequenz %1$s S/min</string>
     <string name="act_zones_counted">Aus den Herzfrequenzdaten gezählt</string>
     <string name="act_zones_below">Unter Bereich %2$s: %1$s</string>
     <string name="act_zone_short">B%1$d</string>

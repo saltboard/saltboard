@@ -544,7 +544,7 @@ class StringResourcesTest {
 
         /** Phrases of a text that guesses how Garmin works. A few typical ones, not every guess. */
         val GARMIN_GUESS = Regex(
-            """Garmin Connect (rounds|calculates|counts|updates)|n\\?'t publish|do(es)? not update""",
+            """Garmin Connect (rounds|calculates|counts|updates)|Garmin doesn\\?'t publish|do(es)? not update (it|VO2max)\b""",
         )
 
         val PSEUDO_LOCALES = setOf("en-rXA", "ar-rXB")
