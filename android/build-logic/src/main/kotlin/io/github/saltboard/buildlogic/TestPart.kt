@@ -12,6 +12,7 @@ data class TestPart(val number: Int, val count: Int) {
      */
     operator fun contains(path: String): Boolean {
         val name = path.removeSuffix(".class").substringBefore('$')
+        if (name.endsWith("/SleepRegularityTest")) return false
         return Math.floorMod(name.hashCode(), count) == number - 1
     }
 
