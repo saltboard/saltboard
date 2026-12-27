@@ -13,6 +13,12 @@ data class TrendsUiState(
     val range: DateRange,
     val today: LocalDate,
     val content: UiState<TrendsSummary> = UiState(isLoading = true),
+    /**
+     * True while a refresh the user asked for (pull, tap on the attribution line, Retry) runs: the
+     * screen then shows only the pull-to-refresh indicator. Other refreshes of shown data (cache on
+     * screen, network in flight) show the wavy bar.
+     */
+    val isUserRefresh: Boolean = false,
     /** When the live data of the period (its last two days) was fetched; null for closed periods. */
     val updatedAtMillis: Long? = null,
     /** Garmin could not be reached on the last request ("Offline · saved 14:05"). */
@@ -52,6 +58,7 @@ data class TrendsUiState(
     fun neighbourPage(other: DateRange, summary: TrendsSummary?): TrendsUiState = copy(
         range = other,
         content = if (summary == null) UiState(isLoading = true) else UiState(data = summary),
+        isUserRefresh = false,
         updatedAtMillis = null,
         neighbours = emptyMap(),
     )

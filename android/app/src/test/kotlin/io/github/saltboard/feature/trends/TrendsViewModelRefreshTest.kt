@@ -13,6 +13,7 @@ import io.github.saltboard.testing.FakeGarminRepository
 import io.github.saltboard.testing.MainDispatcherRule
 import java.io.IOException
 import java.time.LocalDate
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -127,6 +128,33 @@ class TrendsViewModelRefreshTest {
         vm.refresh()
         advanceUntilIdle()
         assertTrue(vm.state.value.content.error is GarminException.RateLimited)
+    }
+
+    /** The screen shows the user's refresh with another indicator than the app's own. */
+    @Test
+    fun aRefreshIsTheUsersUntilItEndsOrThePeriodChanges() = runTest(dispatcher) {
+        val repo = FakeGarminRepository()
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+        val slow = "summaries/${vm.state.value.range}"
+        repo.stale = true
+        repo.held[slow] = CompletableDeferred()
+        vm.refreshIfStale()
+        assertTrue(vm.state.value.content.isRefreshing)
+        assertFalse(vm.state.value.isUserRefresh)
+        vm.refresh()
+        advanceUntilIdle()
+        vm.refreshIfStale()
+        assertTrue(vm.state.value.content.isRefreshing && vm.state.value.isUserRefresh)
+        repo.held.remove(slow)!!.complete(Unit)
+        advanceUntilIdle()
+        assertFalse(vm.state.value.content.isRefreshing || vm.state.value.isUserRefresh)
+
+        repo.held[slow] = CompletableDeferred()
+        vm.refresh()
+        assertTrue(vm.state.value.isUserRefresh)
+        vm.previous()
+        assertFalse(vm.state.value.isUserRefresh)
     }
 
     @Test
