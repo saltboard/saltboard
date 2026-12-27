@@ -41,6 +41,7 @@ import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalUnitSystem
+import io.github.saltboard.core.ui.art.BeachScene
 import io.github.saltboard.core.ui.art.LocalSurfArt
 import io.github.saltboard.core.ui.art.MetricGlyph
 import io.github.saltboard.core.ui.art.STEPS_BEACH_HEIGHT
@@ -89,6 +90,7 @@ internal data class HeroMotion(
  * @param missing why the count is "—".
  * @param zeroDay a day without watch data: a 0 is read with its reason.
  * @param syncing the count lags behind a new activity (section 5.9).
+ * @param beach the time of day in the scene.
  * @param onOpen null = not tappable (the shape of the loading card).
  */
 @Composable
@@ -100,6 +102,7 @@ internal fun StepsCard(
     zeroDay: Boolean = false,
     syncing: Boolean = false,
     motion: HeroMotion = HeroMotion(),
+    beach: BeachScene = BeachScene.Day,
 ) {
     val tone = SaltboardTheme.topics.hero
     val scene = LocalSurfArt.current &&
@@ -132,6 +135,7 @@ internal fun StepsCard(
             if (scene) {
                 StepsBeach(
                     steps.footprints,
+                    beach,
                     Modifier
                         .align(Alignment.BottomEnd)
                         .padding(end = SaltboardSpacing.m)

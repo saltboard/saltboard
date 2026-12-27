@@ -11,10 +11,10 @@ import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
-import io.github.saltboard.core.ui.art.ArtLayer
+import io.github.saltboard.core.ui.art.BeachScene
 import io.github.saltboard.core.ui.art.STEPS_BEACH_HEIGHT
-import io.github.saltboard.core.ui.art.StepsBeachFootprints
-import io.github.saltboard.core.ui.art.StepsBeachLayers
+import io.github.saltboard.core.ui.art.StepsBeachScenes
+import io.github.saltboard.core.ui.art.StepsBeachShapes
 import io.github.saltboard.core.ui.theme.SaltboardCorners
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -27,18 +27,64 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * The beach of the steps card in its window with a round top, by its geometry: the palm with every
  * leaf, the boards and all footprints are whole in both corner styles, and each footprint lies free
- * on the dry sand.
+ * on the dry sand. The lights of every scene are whole too, and lie free in the sky.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], application = android.app.Application::class)
 class StepsSceneTest {
     /** The trunk, the leaves, the coconuts and the boards. */
-    private val standing = StepsBeachLayers.takeLast(STANDING)
-    private val sand = StepsBeachLayers[StepsBeachLayers.size - STANDING - 2]
+    private val standing = StepsBeachShapes.land.takeLast(STANDING)
+    private val sand = StepsBeachShapes.land[SAND]
+    private val prints = StepsBeachShapes.footprints
 
     @Test
     fun theWindowCutsNoLeafNoBoardAndNoFootprint() {
+        windows { window, corners ->
+            (standing + prints).forEachIndexed { i, shape ->
+                assertTrue("$corners shape $i", shape.isInside(window))
+            }
+        }
+    }
+
+    @Test
+    fun theSunTheMoonAndTheStarsAreWholeAndBesideThePalm() {
+        windows { window, corners ->
+            StepsBeachScenes.forEach { (scene, art) ->
+                art.lights.forEach { light ->
+                    assertTrue("$corners $scene", light.d.isInside(window))
+                    standing.forEach { assertTrue("$scene", !light.d.region(EDGE).meets(it)) }
+                }
+            }
+        }
+    }
+
+    /** The stars, the disc of the moon and its lit part: no star shines through the dark part. */
+    @Test
+    fun theStarsStandInTheSkyAndNotBehindTheMoon() {
+        val (stars, disc, lit) = StepsBeachScenes.getValue(BeachScene.Night).lights
+        assertTrue("on the moon", !stars.d.region(EDGE).meets(disc.d))
+        StepsBeachShapes.sea.forEach { assertTrue("on the sea", !stars.d.region(EDGE).meets(it)) }
+        assertTrue(
+            "the lit part is on the disc",
+            !lit.d.region().op(disc.d.region(EDGE), Region.Op.DIFFERENCE),
+        )
+    }
+
+    @Test
+    fun theReflectionLiesOnTheWaterRightUnderItsLight() {
+        val land = StepsBeachShapes.land
+        StepsBeachScenes.forEach { (scene, art) ->
+            val glint = art.glint.d.region()
+            // The disc around the sun, and that of the moon.
+            val light = art.lights[if (scene == BeachScene.Night) 1 else 0].d.region().bounds
+            assertEquals("$scene", light.exactCenterX(), glint.bounds.exactCenterX(), PX_PER_DP / 2)
+            land.forEach { assertTrue("$scene", !glint.meets(it)) }
+        }
+    }
+
+    /** Calls [check] with the window in both corner styles. */
+    private fun windows(check: (Region, String) -> Unit) {
         val density = Density(PX_PER_DP)
         val size = with(density) { StepsSceneSize.toSize() }
         val area = Region(0, 0, size.width.toInt(), size.height.toInt())
@@ -48,49 +94,47 @@ class StepsSceneTest {
                 .createOutline(size, LayoutDirection.Ltr, density)
             val path = Path().apply { addOutline(outline) }.asAndroidPath()
             val window = Region().apply { setPath(path, area) }
-            (standing + StepsBeachFootprints).forEachIndexed { i, layer ->
-                assertTrue("${corners.style} shape $i", layer.isInside(window))
-            }
+            check(window, "${corners.style}")
         }
     }
 
     @Test
     fun everyFootprintLiesOnTheDrySandBesideThePalm() {
-        assertEquals(FOOTPRINTS, StepsBeachFootprints.size)
+        assertEquals(FOOTPRINTS, prints.size)
         // The wet sand and the foam end where the dry sand begins.
         val dry = sand.region()
-        StepsBeachFootprints.forEachIndexed { i, print ->
+        prints.forEachIndexed { i, print ->
             assertTrue("footprint ${i + 1} on the sand", print.isInside(dry))
-            (standing + (StepsBeachFootprints - print)).forEach { other ->
-                val both = print.region()
-                assertTrue("footprint ${i + 1}", !both.op(other.region(), Region.Op.INTERSECT))
+            (standing + (prints - print)).forEach { other ->
+                assertTrue("footprint ${i + 1}", !print.region().meets(other))
             }
         }
     }
 
     @Test
     fun theTrailLeadsFromTheStartToThePalmAndGetsSmaller() {
-        val prints = StepsBeachFootprints.map { it.region().bounds }
+        val bounds = prints.map { it.region().bounds }
         val trunk = standing.first().region().bounds
-        assertTrue(prints.zipWithNext().all { (a, b) -> a.centerX() < b.centerX() })
-        assertTrue("from the first quarter", prints.first().centerX() < trunk.left / 4)
-        val gap = (trunk.left - prints.last().right) / PX_PER_DP
+        assertTrue(bounds.zipWithNext().all { (a, b) -> a.centerX() < b.centerX() })
+        assertTrue("from the first quarter", bounds.first().centerX() < trunk.left / 4)
+        val gap = (trunk.left - bounds.last().right) / PX_PER_DP
         assertTrue("$gap dp from the last footprint to the trunk", gap in 4f..12f)
-        val areas = StepsBeachFootprints.map { it.area() }
+        val areas = prints.map { it.area() }
         assertTrue("$areas", areas.zipWithNext().all { (a, b) -> a > b })
     }
 
     /** Whatever lies under the sand at the window's edge shines through there as a hairline. */
     @Test
     fun onlyTheSandReachesTheBottomEdge() {
-        val bottom = StepsBeachLayers.filter { layer ->
-            layer.region().bounds.bottom >= STEPS_BEACH_HEIGHT * PX_PER_DP
+        val shapes = with(StepsBeachShapes) { listOf(sky) + sea + land }
+        val bottom = shapes.filter { shape ->
+            shape.region().bounds.bottom >= STEPS_BEACH_HEIGHT * PX_PER_DP
         }
         assertEquals(listOf(sand), bottom)
     }
 
-    private fun ArtLayer.path(grownBy: Float = 0f) =
-        PathParser().parsePathString(d).toPath().asAndroidPath().apply {
+    private fun String.path(grownBy: Float = 0f) =
+        PathParser().parsePathString(this).toPath().asAndroidPath().apply {
             transform(Matrix().apply { setScale(PX_PER_DP, PX_PER_DP) })
             if (grownBy > 0f) {
                 val outline = android.graphics.Path()
@@ -102,20 +146,26 @@ class StepsSceneTest {
             }
         }
 
-    private fun ArtLayer.region(grownBy: Float = 0f) =
+    private fun String.region(grownBy: Float = 0f) =
         Region().apply { setPath(path(grownBy), EVERYWHERE) }
 
+    private fun Region.meets(shape: String): Boolean =
+        Region(this).op(shape.region(), Region.Op.INTERSECT)
+
     /** Whether the shape and [EDGE] dp around it lie in [region]. */
-    private fun ArtLayer.isInside(region: Region): Boolean {
+    private fun String.isInside(region: Region): Boolean {
         val shape = region(grownBy = EDGE)
         assertTrue("a shape", !shape.isEmpty)
         return !shape.op(region, Region.Op.DIFFERENCE)
     }
 
-    private fun ArtLayer.area(): Float = region().bounds.let { it.width().toFloat() * it.height() }
+    private fun String.area(): Float = region().bounds.let { it.width().toFloat() * it.height() }
 
     private companion object {
-        /** The layers in front of the shadow, which lies on the sand. */
+        /** In the land: after the foam and the wet sand. */
+        const val SAND = 2
+
+        /** The shapes in front of the shadow, which lies on the sand. */
         const val STANDING = 13
 
         const val FOOTPRINTS = 5

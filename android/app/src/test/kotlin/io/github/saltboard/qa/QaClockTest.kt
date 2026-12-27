@@ -13,6 +13,7 @@ import java.time.LocalTime
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -25,6 +26,22 @@ class QaClockTest {
         assertTrue(clock.today() in before..SystemAppClock.today())
         assertEquals(LocalTime.of(15, 42), clock.localTime())
         assertEquals(SystemAppClock.zone, clock.zone)
+    }
+
+    /** At any time of day the account has the day's numbers so far and no activity to come. */
+    @Test
+    fun aRenderCanShowAnotherTimeOfDay() = runTest {
+        for (time in listOf(LocalTime.MIDNIGHT, LocalTime.of(6, 30), LocalTime.of(23, 59))) {
+            val clock = QaClock.ofToday(QaDataSet.TypicalDay, time)
+            assertEquals(time, clock.localTime())
+            val account = SyntheticAccount(QaDataSet.TypicalDay, clock)
+            assertEquals(clock.nowMillis(), account.nowMillis)
+            val now = clock.today().atTime(time)
+            assertFalse("$time", account.activities.first().start.isAfter(now))
+            val repository = SyntheticGarminRepository(account, QaState.Loaded)
+            assertNotNull("$time", repository.dailySummary(clock.today()))
+            assertNotNull("$time", repository.heartRate(clock.today()))
+        }
     }
 
     @Test

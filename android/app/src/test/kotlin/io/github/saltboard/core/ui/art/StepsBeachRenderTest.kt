@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -35,7 +36,8 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The pixels of [StepsBeach]: exactly the first footprints are drawn, with no trace of the others,
- * in light and dark, and from the right in a right-to-left language.
+ * in every scene, in light and dark, and from the right in a right-to-left language; the light of
+ * the scene is on that side too.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -48,13 +50,26 @@ class StepsBeachRenderTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    private data class Case(val footprints: Int, val dark: Boolean, val direction: LayoutDirection)
+    private data class Case(
+        val footprints: Int,
+        val scene: BeachScene,
+        val dark: Boolean,
+        val direction: LayoutDirection,
+    ) {
+        val art get() = StepsBeachScenes.getValue(scene)
+        val paints get() = if (dark) art.dark else art.light
+    }
+
+    private val prints = StepsBeachShapes.footprints
 
     @Test
     fun onlyTheFootprintsWalkedAreDrawn() {
+        // Every number of footprints in one scene, and every scene with a few of them.
+        val counts = (0..prints.size).map { it to BeachScene.Day } +
+            BeachScene.entries.map { 3 to it }
         val cases = LayoutDirection.entries.flatMap { direction ->
             listOf(false, true).flatMap { dark ->
-                (0..StepsBeachFootprints.size).map { Case(it, dark, direction) }
+                counts.map { (count, scene) -> Case(count, scene, dark, direction) }
             }
         }
         var case by mutableStateOf(cases.first())
@@ -63,6 +78,7 @@ class StepsBeachRenderTest {
                 CompositionLocalProvider(LocalLayoutDirection provides case.direction) {
                     StepsBeach(
                         case.footprints,
+                        case.scene,
                         Modifier.testTag(TAG)
                             .size(STEPS_BEACH_WIDTH.dp, STEPS_BEACH_HEIGHT.dp),
                     )
@@ -74,16 +90,22 @@ class StepsBeachRenderTest {
             compose.waitForIdle()
             val image = compose.onNodeWithTag(TAG).captureToImage().asAndroidBitmap()
                 .copy(Bitmap.Config.ARGB_8888, false)
-            val drawn = StepsBeachFootprints.map { image.shows(it, next) }
+            val colour = next.paints.footprint as ArtPaint.Solid
+            val drawn = prints.map { image.shows(it, colour, next) }
             assertEquals("$next", List(drawn.size) { it < next.footprints }, drawn)
+            val moon = next.art.lights.last()
+            if (next.scene == BeachScene.Night) {
+                val lit = (if (next.dark) moon.dark else moon.light) as ArtPaint.Solid
+                assertTrue("$next: the moon", image.shows(moon.d, lit, next))
+            }
         }
     }
 
-    /** Whether a good part of the box around [print] has the footprint's colour. */
-    private fun Bitmap.shows(print: ArtLayer, case: Case): Boolean {
-        val colour = ((if (case.dark) print.dark else print.light) as ArtPaint.Solid).argb.toInt()
+    /** Whether a good part of the box around [shape] has its [paint]. */
+    private fun Bitmap.shows(shape: String, paint: ArtPaint.Solid, case: Case): Boolean {
+        val colour = paint.argb.toInt()
         val scale = width / STEPS_BEACH_WIDTH
-        val box = print.bounds()
+        val box = shape.bounds()
         val (left, right) = if (case.direction == LayoutDirection.Rtl) {
             STEPS_BEACH_WIDTH - box.right to STEPS_BEACH_WIDTH - box.left
         } else {
@@ -95,8 +117,8 @@ class StepsBeachRenderTest {
         return hits > xs.count() * ys.count() / 4
     }
 
-    private fun ArtLayer.bounds(): RectF {
-        val points = POINT.findAll(d).map { it.destructured }.toList()
+    private fun String.bounds(): RectF {
+        val points = POINT.findAll(this).map { it.destructured }.toList()
         val xs = points.map { (x, _) -> x.toFloat() }
         val ys = points.map { (_, y) -> y.toFloat() }
         return RectF(xs.min(), ys.min(), xs.max(), ys.max())
