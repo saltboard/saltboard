@@ -28,8 +28,9 @@ standard bars are the default and the translucent ones an option: `docs/adr/0019
   [M3 in Compose](https://developer.android.com/develop/ui/compose/designsystems/material3)
 
 Rule: experimental APIs (marked **[exp]** below) are allowed. Isolate each one behind a `Saltboard*` wrapper in
-`core/ui/components/SaltboardExpressive.kt` (`SaltboardLoadingIndicator`, `SaltboardPullToRefreshBox`, `ActivityGlyph`, `SaltboardStateIcon`, …), the only file
-that opts into `ExperimentalMaterial3ExpressiveApi`, so that an API change touches a single file.
+`core/ui/components/SaltboardExpressive.kt` (`SaltboardLoadingIndicator`, `SaltboardPullToRefreshBox`, `ActivityGlyph`, `SaltboardStateIcon`, …), so that an API
+change touches a single file. Only this file and, for the type scale, `core/ui/theme/TypeRoles.kt` opt into
+`ExperimentalMaterial3ExpressiveApi`.
 
 ## 1. Principles
 
@@ -403,8 +404,9 @@ never for body text.
 - **Spacing:** 4, 8, 12, 16, 24, 32, 48 dp. Screen gutter 16 (24 at medium width or wider). Card padding 16.
   Card-to-card gap 12. Section gap 24. Number-to-label gap 4.
 - **Elevation:** show hierarchy with tonal surfaces and corner size, not shadows (M3 Expressive containment). Cards are `Card`
-  (filled, the neutral card of §2.1, `large`) at 0 dp. The steps card of Today has the hero tone and `extraLarge` corners; tiles inside cards use `surfaceContainer` blocks; insight messages use `secondaryContainer`
-  with icons and text in `onSecondaryContainer`. No `ElevatedCard`.
+  (filled, the neutral card of §2.1, `large`) at 0 dp. The strong card of Today, Trends and Me is a `HeroCard` (a hero
+  tone, `extraLarge` corners); tiles inside cards use `surfaceContainer` blocks; insight messages use
+  `secondaryContainer` with icons and text in `onSecondaryContainer`. No `ElevatedCard`.
   The top app bar takes `surfaceContainer` when scrolled. Sheets sit at level 1 tone.
 
 ### 2.4 Motion
@@ -1106,7 +1108,7 @@ The release notes and the API dump disagree on two names; the dump wins:
 6. **Edge-to-edge and predictive back:** never intercept system back. The NavHost handles screen-to-screen predictive
    back; `navigation/PredictiveBackFrame.kt` only observes the gesture to draw the card. `PredictiveBackHandler` only
    for in-screen overlays. Nothing interactive sits under the gesture bar.
-7. **Experimental APIs:** only `core/ui/components/SaltboardExpressive.kt` opts into
+7. **Experimental APIs:** only `core/ui/components/SaltboardExpressive.kt` and `core/ui/theme/TypeRoles.kt` opt into
    `ExperimentalMaterial3ExpressiveApi`.
 8. **Compile safety:** use only the names in §12.1. Push an unverified API in its own commit, so a red build points at
    one change.

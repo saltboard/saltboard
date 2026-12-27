@@ -8,10 +8,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
-import io.github.saltboard.core.ui.theme.Topic
 
 /*
- * The name, topic, unit and number of each metric with a detail screen, the same in the detail and in
+ * The name, unit and number of each metric with a detail screen, the same in the detail and in
  * the list of all metrics.
  */
 
@@ -32,17 +31,6 @@ fun DetailMetric.titleRes(): Int = when (this) {
     DetailMetric.Vo2Max -> R.string.fitness_vo2max
     DetailMetric.FitnessAge -> R.string.fitness_age
 }
-
-/** What the metric is about: its colours and badge shape. */
-val DetailMetric.topic: Topic
-    get() = when (this) {
-        DetailMetric.Steps, DetailMetric.Distance, DetailMetric.ActiveKcal -> Topic.Activity
-        DetailMetric.Intensity, DetailMetric.Vo2Max, DetailMetric.FitnessAge -> Topic.Fitness
-        DetailMetric.HeartRate, DetailMetric.Hrv, DetailMetric.Spo2 -> Topic.Heart
-        DetailMetric.Sleep -> Topic.Sleep
-        DetailMetric.BodyBattery, DetailMetric.Stress -> Topic.Energy
-        DetailMetric.Weight -> Topic.Body
-    }
 
 /** The unit symbol of [metric]; null for sleep and for metrics without one. */
 @Composable

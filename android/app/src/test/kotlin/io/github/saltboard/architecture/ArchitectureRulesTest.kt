@@ -22,6 +22,8 @@ import org.junit.Test
  * - `core.*` never uses `di`, `feature` or `navigation`;
  * - `core.ui` uses no `data` package except `data.model` and `data.error`, and the pure `core`
  *   packages never use `core.ui`;
+ * - a package of `core.ui` uses only those before it in [UI_LAYERS] (android/docs/patterns.md
+ *   "Shared UI");
  * - `data.*` never uses `core.ui`, `feature` or `navigation`;
  * - `data.network` and `data.request` never use `data.repository`, which is built on them;
  * - `data.model` and `data.error` use no other `data` package except `data.json`;
@@ -39,6 +41,9 @@ import org.junit.Test
  * Rounded corners come only from the corner source (#42, android/docs/design.md §2.3 "Smooth
  * corners"): no `RoundedCornerShape`, `CircleShape`, `drawRoundRect`, `RoundRect` or
  * `CornerRadius` outside [CORNER_SOURCE], so every rounded corner follows the corner style.
+ *
+ * The experimental Material 3 Expressive APIs are opted into only in [EXPRESSIVE_FILES]
+ * (android/AGENTS.md), so a change of such an API touches one file.
  *
  * MapLibre is used only in [MAPLIBRE_FILES] (#234), which check `LocalMapEngine` or
  * `AppContainer.mapEngine` first: anywhere else a MapLibre call would crash the JVM renders and
@@ -176,6 +181,46 @@ class ArchitectureRulesTest {
             cornerViolations("feature/x/A.kt", CORNER_SAMPLE),
         )
         assertEquals(emptyList<String>(), cornerViolations(CORNER_SOURCE, CORNER_SAMPLE))
+    }
+
+    @Test
+    fun everyPackageOfCoreUiHasALayer() {
+        val packages = root.resolve("core/ui").listFiles().orEmpty().filter { it.isDirectory }
+        assertEquals(UI_LAYERS.drop(1).sorted(), packages.map { it.name }.sorted())
+    }
+
+    @Test
+    fun layersOfCoreUiUseOnlyThoseBefore() {
+        assertNull(violation("core.ui.theme", "core.ui.Format"))
+        assertNull(violation("core.ui.motion", "core.ui.haptics.ScrollHaptics"))
+        assertNull(violation("core.ui.chart", "core.ui.chart.PlotSpan"))
+        assertNull(violation("core.ui.chart", "core.ui.components.WholeWordsText"))
+        assertNotNull(violation("core.ui", "core.ui.theme.Topic"))
+        assertNotNull(violation("core.ui.haptics", "core.ui.motion.EdgeSpring"))
+        assertNotNull(violation("core.ui.theme", "core.ui.components.SaltboardCard"))
+        assertNotNull(violation("core.ui.chart", "core.ui.map.TrackMap"))
+    }
+
+    @Test
+    fun experimentalExpressiveApisStayInTheirFiles() {
+        val found = root.walkTopDown().filter { it.extension == "kt" }
+            .filter { EXPRESSIVE.containsMatchIn(it.readText()) }
+            .map { it.relativeTo(root).invariantSeparatorsPath }.toSet()
+        assertEquals(
+            "Wrap an experimental M3E API in SaltboardExpressive.kt (android/AGENTS.md)",
+            EXPRESSIVE_FILES,
+            found,
+        )
+    }
+
+    @Test
+    fun expressiveRuleFindsEveryWayToOptIn() {
+        val name = "androidx.compose.material3.ExperimentalMaterial3ExpressiveApi"
+        assertTrue(EXPRESSIVE.containsMatchIn("package x\n\nimport $name\n"))
+        assertTrue(EXPRESSIVE.containsMatchIn("import $name as Expressive"))
+        assertTrue(EXPRESSIVE.containsMatchIn("    @OptIn($name::class)"))
+        assertTrue(EXPRESSIVE.containsMatchIn("@OptIn(ExperimentalMaterial3ExpressiveApi::class)"))
+        assertFalse(EXPRESSIVE.containsMatchIn("/** Not [$name]. */\n * $name\n    // $name"))
     }
 
     @Test
@@ -432,6 +477,35 @@ class ArchitectureRulesTest {
         )
 
         /**
+         * The packages of `core.ui` from the lowest to the highest; "" is `core.ui` itself. Each uses
+         * only itself and those before it.
+         */
+        val UI_LAYERS = listOf(
+            "",
+            "haptics",
+            "motion",
+            "theme",
+            "art",
+            "translucent",
+            "components",
+            "chart",
+            "map",
+            "session",
+        )
+
+        /** The wrappers of the experimental APIs, and the type scale, which the theme needs. */
+        val EXPRESSIVE_FILES = setOf(
+            "core/ui/components/SaltboardExpressive.kt",
+            "core/ui/theme/TypeRoles.kt",
+        )
+
+        /** The name of the opt-in on a line that is not a comment: imported or written in full. */
+        val EXPRESSIVE = Regex(
+            """^(?![ \t]*[*/]).*\bExperimentalMaterial3ExpressiveApi\b""",
+            RegexOption.MULTILINE,
+        )
+
+        /**
          * The files that call MapLibre, each behind the map engine (#234): the map, its stand-in
          * switch and setup, the tile cache wipe and the Share map snapshot.
          */
@@ -576,7 +650,16 @@ class ArchitectureRulesTest {
             featureViolation(source.split('.')[1], target)
         } else {
             RULES.firstOrNull { it.isBrokenBy(source, target) }?.name
+                ?: "core.ui uses a layer above its own".takeIf { breaksUiLayers(source, target) }
         }
+
+        private fun breaksUiLayers(source: String, target: String) = source.under("core.ui") &&
+            target.under("core.ui") && uiLayer(target) > uiLayer(source)
+
+        /** The place in [UI_LAYERS] of [name], a package or a declaration in `core.ui`. */
+        private fun uiLayer(name: String): Int =
+            UI_LAYERS.indexOf(name.removePrefix("core.ui").removePrefix(".").substringBefore('.'))
+                .coerceAtLeast(0)
 
         private fun featureViolation(feature: String, target: String): String? = when {
             target.under("feature.$feature") -> null

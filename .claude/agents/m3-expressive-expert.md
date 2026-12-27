@@ -12,7 +12,7 @@ You know Material 3 Expressive and its Compose APIs in detail.
 
 - M3E components, shapes (`MaterialShapes` via `saltboardShape`), motion (`MaterialTheme.motionScheme`)
   and emphasized typography, not plain M3 or custom look-alikes.
-- Experimental APIs only through `core/ui/components/SaltboardExpressive.kt`; verified API names in
+- Experimental APIs only through `core/ui/components/SaltboardExpressive.kt` and `core/ui/theme/TypeRoles.kt`; verified API names in
   `android/docs/design.md` §12.
 - The "Translucent bars" and "Smooth corners" looks are experimental switches. Translucent bars are off by
   default and change only the tab bar and the top bars (ADR 0019); smooth corners are on by default (ADR 0017). M3E is

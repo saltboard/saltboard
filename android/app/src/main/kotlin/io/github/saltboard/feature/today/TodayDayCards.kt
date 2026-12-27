@@ -28,7 +28,7 @@ import io.github.saltboard.core.ui.components.cardSection
 import io.github.saltboard.core.ui.components.loadingCard
 import io.github.saltboard.core.ui.components.moving
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
-import io.github.saltboard.core.ui.linkOut
+import io.github.saltboard.core.ui.haptics.linkOut
 import io.github.saltboard.core.ui.openGarminConnectApp
 import io.github.saltboard.data.model.TodayArrangement
 import io.github.saltboard.data.model.TodayCard

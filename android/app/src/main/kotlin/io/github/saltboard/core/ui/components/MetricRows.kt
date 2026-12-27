@@ -43,8 +43,8 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.Topic
 import io.github.saltboard.core.ui.theme.metricNumber
+import io.github.saltboard.core.ui.theme.topic
 import io.github.saltboard.core.ui.titleRes
-import io.github.saltboard.core.ui.topic
 import io.github.saltboard.core.ui.unbroken
 import kotlin.math.abs
 

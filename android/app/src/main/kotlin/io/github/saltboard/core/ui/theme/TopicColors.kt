@@ -8,10 +8,21 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import io.github.saltboard.core.metric.ActivityGroup
-import io.github.saltboard.core.ui.components.SaltboardShape
+import io.github.saltboard.core.metric.DetailMetric
 
 /** What a card is about; each has its own colours and badge shape ([SaltboardTopicColors]). */
 enum class Topic { Activity, Sleep, Heart, Energy, Fitness, Body, Water }
+
+/** What the metric is about: its colours and badge shape. */
+val DetailMetric.topic: Topic
+    get() = when (this) {
+        DetailMetric.Steps, DetailMetric.Distance, DetailMetric.ActiveKcal -> Topic.Activity
+        DetailMetric.Intensity, DetailMetric.Vo2Max, DetailMetric.FitnessAge -> Topic.Fitness
+        DetailMetric.HeartRate, DetailMetric.Hrv, DetailMetric.Spo2 -> Topic.Heart
+        DetailMetric.Sleep -> Topic.Sleep
+        DetailMetric.BodyBattery, DetailMetric.Stress -> Topic.Energy
+        DetailMetric.Weight -> Topic.Body
+    }
 
 /**
  * The colours of one card: its [container], the text on it, the quieter text on it, and the many

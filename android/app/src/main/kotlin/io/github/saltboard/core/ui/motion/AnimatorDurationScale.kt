@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package io.github.saltboard.core.ui.art
+package io.github.saltboard.core.ui.motion
 
 import android.content.ContentResolver
 import android.database.ContentObserver

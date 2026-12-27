@@ -7,7 +7,6 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
-import io.github.saltboard.core.ui.art.contrastRatio
 import io.github.saltboard.data.model.ColorStyle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

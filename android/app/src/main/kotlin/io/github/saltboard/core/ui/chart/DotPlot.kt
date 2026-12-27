@@ -43,10 +43,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import io.github.saltboard.core.ui.components.SaltboardShape
 import io.github.saltboard.core.ui.components.saltboardShape
 import io.github.saltboard.core.ui.haptics.SaltboardHaptic
 import io.github.saltboard.core.ui.haptics.perform
+import io.github.saltboard.core.ui.theme.SaltboardShape
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import kotlin.math.floor
 import kotlin.math.roundToInt

@@ -17,7 +17,6 @@ import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.sp
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.AppLocale
-import io.github.saltboard.core.ui.components.mapRoles
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 

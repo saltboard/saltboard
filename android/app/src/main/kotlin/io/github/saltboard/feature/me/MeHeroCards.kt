@@ -4,7 +4,6 @@
 package io.github.saltboard.feature.me
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -19,10 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
@@ -47,17 +43,16 @@ import io.github.saltboard.core.ui.chart.levelTicks
 import io.github.saltboard.core.ui.chart.monthStartLabels
 import io.github.saltboard.core.ui.chart.yearLabels
 import io.github.saltboard.core.ui.chart.yearLevels
-import io.github.saltboard.core.ui.components.AutoSizeNumber
 import io.github.saltboard.core.ui.components.CardSkeleton
 import io.github.saltboard.core.ui.components.ChangeLine
 import io.github.saltboard.core.ui.components.FitnessChange
 import io.github.saltboard.core.ui.components.HeaderDetail
-import io.github.saltboard.core.ui.components.SaltboardCard
+import io.github.saltboard.core.ui.components.HeroCard
+import io.github.saltboard.core.ui.components.HeroCardPadding
+import io.github.saltboard.core.ui.components.HeroNumber
 import io.github.saltboard.core.ui.components.Vo2YearList
 import io.github.saltboard.core.ui.components.WideCardHeader
-import io.github.saltboard.core.ui.components.numberWithUnit
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
-import io.github.saltboard.core.ui.components.viewTrendClickable
 import io.github.saltboard.core.ui.components.vo2RecentChange
 import io.github.saltboard.core.ui.components.vo2YearsChange
 import io.github.saltboard.core.ui.components.vo2YearsText
@@ -69,7 +64,6 @@ import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.Topic
-import io.github.saltboard.core.ui.theme.metricNumber
 import java.time.LocalDate
 
 /*
@@ -112,31 +106,33 @@ internal fun Vo2Card(
     )
     val range = if (history == null) DetailRange.D90 else DetailRange.All
     val open = onOpen?.let { show -> { show(DetailMetric.Vo2Max, range) } }
-    HeroCard(tone, spoken, open, modifier) {
-        Column(Modifier.clearAndSetSemantics {}) {
-            WideCardHeader(
-                topic = Topic.Fitness,
-                glyph = MetricGlyph.Vo2Max,
-                title = title,
-                tone = tone,
-                detail = { HeaderDetail(estimateLine(hero, today)) },
-                hero = true,
-            )
-            HeroNumber(number, stringResource(R.string.unit_vo2max), tone, muted = hero.stale)
-            changes.forEach { ChangeText(it, tone) }
-            history?.let { Vo2Chart(it, tone) }
-        }
-        if (history?.hasEarlier == true) {
-            TextButton(
-                onClick = { open?.invoke() },
-                shapes = saltboardButtonShapes(),
-                contentPadding = PaddingValues(horizontal = TEXT_BUTTON_PADDING),
-                colors = ButtonDefaults.textButtonColors(contentColor = tone.content),
-                // Its text starts where the texts above it do; the touch area reaches further out.
-                modifier = Modifier.offset(x = -TEXT_BUTTON_PADDING)
-                    .heightIn(min = SaltboardSizes.minTouchTarget),
-            ) {
-                Text(stringResource(R.string.fitness_vo2_show_earlier))
+    HeroCard(spoken, open, modifier, tone) {
+        Column(Modifier.padding(HeroCardPadding)) {
+            Column(Modifier.clearAndSetSemantics {}) {
+                WideCardHeader(
+                    topic = Topic.Fitness,
+                    glyph = MetricGlyph.Vo2Max,
+                    title = title,
+                    tone = tone,
+                    detail = { HeaderDetail(estimateLine(hero, today)) },
+                    hero = true,
+                )
+                HeroNumber(number, stringResource(R.string.unit_vo2max), tone, muted = hero.stale)
+                changes.forEach { ChangeText(it, tone) }
+                history?.let { Vo2Chart(it, tone) }
+            }
+            if (history?.hasEarlier == true) {
+                TextButton(
+                    onClick = { open?.invoke() },
+                    shapes = saltboardButtonShapes(),
+                    contentPadding = PaddingValues(horizontal = TEXT_BUTTON_PADDING),
+                    colors = ButtonDefaults.textButtonColors(contentColor = tone.content),
+                    // Its text starts where the texts above it do; the touch area reaches further out.
+                    modifier = Modifier.offset(x = -TEXT_BUTTON_PADDING)
+                        .heightIn(min = SaltboardSizes.minTouchTarget),
+                ) {
+                    Text(stringResource(R.string.fitness_vo2_show_earlier))
+                }
             }
         }
     }
@@ -227,67 +223,28 @@ internal fun StepsHeroCard(
     val days = averageOfFullDays(steps.count)
     val open = onOpen?.let { show -> { show(DetailMetric.Steps, DetailRange.D30) } }
     val spokenNumber = stringResource(R.string.trends_per_day_value, number)
-    HeroCard(tone, spokenList(listOf(title, spokenNumber, days)), open, modifier) {
-        Column(Modifier.clearAndSetSemantics {}) {
-            WideCardHeader(
-                topic = Topic.Activity,
-                glyph = MetricGlyph.Steps,
-                title = title,
-                tone = tone,
-                detail = { HeaderDetail(days) },
-                hero = true,
-            )
-            HeroNumber(number, stringResource(R.string.me_a_day), tone)
-            SmallBars(
-                steps.values,
-                tone.content,
-                Modifier
-                    .padding(top = SaltboardSpacing.xs, bottom = SaltboardSpacing.xxs)
-                    .height(BARS_HEIGHT),
-            )
+    HeroCard(spokenList(listOf(title, spokenNumber, days)), open, modifier, tone) {
+        Column(Modifier.padding(HeroCardPadding)) {
+            Column(Modifier.clearAndSetSemantics {}) {
+                WideCardHeader(
+                    topic = Topic.Activity,
+                    glyph = MetricGlyph.Steps,
+                    title = title,
+                    tone = tone,
+                    detail = { HeaderDetail(days) },
+                    hero = true,
+                )
+                HeroNumber(number, stringResource(R.string.me_a_day), tone)
+                SmallBars(
+                    steps.values,
+                    tone.content,
+                    Modifier
+                        .padding(top = SaltboardSpacing.xs, bottom = SaltboardSpacing.xxs)
+                        .height(BARS_HEIGHT),
+                )
+            }
         }
     }
-}
-
-/** The surface of the strong card; [spoken] is what TalkBack reads for it. */
-@Composable
-private fun HeroCard(
-    tone: CardTone,
-    spoken: String,
-    onOpen: (() -> Unit)?,
-    modifier: Modifier,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    val shape = MaterialTheme.shapes.extraLarge
-    SaltboardCard(
-        modifier
-            .viewTrendClickable(shape, onOpen)
-            // The card's own texts are cleared below; a button keeps its place in the tree.
-            .semantics { contentDescription = spoken },
-        tone = tone,
-        shape = shape,
-    ) {
-        Column(
-            Modifier.padding(horizontal = SaltboardSpacing.m, vertical = SaltboardSpacing.s),
-            content = content,
-        )
-    }
-}
-
-@Composable
-private fun HeroNumber(number: String, unit: String, tone: CardTone, muted: Boolean = false) {
-    val style = MaterialTheme.typography.displayLarge.metricNumber()
-    AutoSizeNumber(
-        numberWithUnit(
-            number,
-            unit,
-            style,
-            unitStyle = MaterialTheme.typography.bodyLarge,
-            unitColor = if (muted) tone.secondaryContent else tone.content,
-        ),
-        style = style.copy(color = if (muted) tone.secondaryContent else tone.content),
-        minFontSize = 24.sp,
-    )
 }
 
 /** The strong card while it is not known what it will be: in the size of [Vo2Card]. */

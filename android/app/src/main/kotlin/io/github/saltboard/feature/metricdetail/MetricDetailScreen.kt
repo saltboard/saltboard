@@ -60,8 +60,8 @@ import io.github.saltboard.core.ui.components.dayBarLabels
 import io.github.saltboard.core.ui.components.rememberPagerHeading
 import io.github.saltboard.core.ui.components.rememberTopBarScroll
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
+import io.github.saltboard.core.ui.haptics.linkOut
 import io.github.saltboard.core.ui.haptics.periodTap
-import io.github.saltboard.core.ui.linkOut
 import io.github.saltboard.core.ui.openGarminConnectApp
 import io.github.saltboard.core.ui.rememberPageListState
 import io.github.saltboard.core.ui.rememberPagedScrollMemory

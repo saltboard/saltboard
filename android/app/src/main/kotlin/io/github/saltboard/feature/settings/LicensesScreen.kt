@@ -47,7 +47,7 @@ import io.github.saltboard.core.legal.OssComponent
 import io.github.saltboard.core.legal.OssLicense
 import io.github.saltboard.core.ui.components.SaltboardTopAppBar
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
-import io.github.saltboard.core.ui.linkOut
+import io.github.saltboard.core.ui.haptics.linkOut
 import io.github.saltboard.core.ui.openInBrowser
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.translucent.SaltboardScreenContent

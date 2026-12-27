@@ -3,6 +3,7 @@
 
 package io.github.saltboard.core.ui.map
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import io.github.saltboard.data.model.GeoPoint
 import kotlin.math.max
@@ -83,7 +84,7 @@ data class TrackRun(
 
 /**
  * The track of one of several joined sessions: the part at [index] (from 0), which gives its
- * number and line style ([PartLines]), with its valid [points] and its [color]. A part without GPS
+ * number and line style (`PartLines`), with its valid [points] and its [color]. A part without GPS
  * has no points.
  */
 data class TrackPart(val index: Int, val points: List<Pair<Double, Double>>, val color: Color) {
@@ -158,4 +159,22 @@ internal data class TrackSpec(
 
     override fun hashCode(): Int =
         listOf(geometry, runs, runsAreLaps, runArgb, accentArgb, transitArgb, dark, lineArgb, casingArgb, fallbackArgb, paddingPx.contentHashCode(), parts).hashCode()
+}
+
+/**
+ * The centers of the parts' numbers for tracks that begin at [starts], on a map [width] px wide,
+ * [step] px apart at least: a number that would cover an earlier one moves aside until it is free,
+ * to the right or, at the map's edge, to the left. Friends start at the same dock.
+ */
+fun spreadNumbers(starts: List<Offset>, width: Float, step: Float): List<Offset> {
+    val placed = mutableListOf<Offset>()
+    starts.forEach { start ->
+        fun free(at: Offset) = placed.none { (it - at).getDistance() < step }
+        val right = generateSequence(start) { it + Offset(step / 2, 0f) }
+            .takeWhile { it.x <= width - step / 2 }
+        val left = generateSequence(start) { it - Offset(step / 2, 0f) }
+            .takeWhile { it.x >= step / 2 }
+        placed += (right + left).firstOrNull(::free) ?: start
+    }
+    return placed
 }

@@ -164,6 +164,52 @@ for now and how a page is rebuilt:
 - **`rebuild` checks `parts[page] !== built`** after it has built off the main thread: a model of older parts is dropped,
   because whoever brought the newer ones rebuilds.
 
+## Shared UI
+
+`core/ui` is split into layers. A package uses itself and those above it in this table, never one below
+(`ArchitectureRulesTest`, `UI_LAYERS`; a new package needs a place there):
+
+| Package | Holds |
+|---|---|
+| `core.ui` | text, formats, units, layout rules, the state of a card (`Section`); nothing drawn |
+| `haptics` | what a tap and a swipe feel like, `linkOut` |
+| `motion` | springs, "Remove animations" (`rememberAnimatorDurationScale`) |
+| `theme` | tokens: colours, topics (`DetailMetric.topic`), type, corners, the names of the shapes, the icons of sports, the line styles of joined sessions |
+| `art` | scenes, metric glyphs, sport motifs |
+| `translucent` | the translucent bars |
+| `components` | cards, tiles, rows, bars, the pager, skeletons, the wrappers of experimental APIs |
+| `chart` | charts |
+| `map` | the track map |
+| `session` | what the activity detail and joined sessions show alike |
+
+- **When something needs a layer below it in the table**, move the one declaration both need up, not the whole file:
+  `theme` names a `SaltboardShape`, `components` draws it (`saltboardShape`).
+- **In `core/ui`**: what two features use, as a feature never uses another one, and what is a rule of the whole app (a
+  token, a format, a wrapper). **In the feature**: everything else, also when a second card of the same feature uses it.
+- **Share what is the same, not what looks alike**: a composable that needs a flag per caller stays apart.
+
+**The strong card** of a screen is a `HeroCard`: its colour, corners, the tap and the one sentence for TalkBack. The
+content clears the semantics of its texts; a control in it keeps its own stop:
+
+```kotlin
+    HeroCard(spoken, open, modifier, tone) {
+        Column(Modifier.padding(HeroCardPadding)) {
+            Column(Modifier.clearAndSetSemantics {}) {
+                WideCardHeader(/* … */ hero = true)
+                HeroNumber(number, unit, tone)
+            }
+            HeroDays(summary, onOpenDay)
+        }
+    }
+```
+
+- The padding is the caller's, because the scene of Today stands outside it.
+- `HeroNumber` is for a number with a unit (Me, Trends). The steps of Today have none and count up, so they draw their own.
+
+**A loading card** is a `CardSkeleton` around the card itself with usual values, which gives it the right size at any width,
+font and language. Each card keeps its short skeleton next to it: only the label, the tone, the number of lines and the
+usual values are in it, and they are what differs.
+
 ## A new overview screen with pages
 
 As Trends (`feature/trends`) does it:

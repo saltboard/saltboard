@@ -18,11 +18,11 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
-import io.github.saltboard.core.ui.art.contrastRatio
-import io.github.saltboard.core.ui.art.relativeLuminance
 import io.github.saltboard.core.ui.theme.LookColors
 import io.github.saltboard.core.ui.theme.SaltboardDarkColors
 import io.github.saltboard.core.ui.theme.SaltboardLightColors
+import io.github.saltboard.core.ui.theme.contrastRatio
+import io.github.saltboard.core.ui.theme.relativeLuminance
 import io.github.saltboard.data.model.ColorStyle
 import io.github.saltboard.data.model.GeoPoint
 import org.junit.Assert.assertTrue

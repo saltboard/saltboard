@@ -16,8 +16,8 @@ M3E chrome (#236).
 
 - The Android UI follows **Material 3 Expressive** everywhere: M3E components, shapes, `MaterialTheme.motionScheme`
   and emphasized typography, not plain M3 or custom look-alikes (`android/docs/design.md`).
-- Experimental M3E APIs are opted into only in `core/ui/components/SaltboardExpressive.kt`, so an API change touches
-  one file; verified API names are listed in `android/docs/design.md` §12.
+- Experimental M3E APIs are opted into only in `core/ui/components/SaltboardExpressive.kt` and, for the type scale,
+  `core/ui/theme/TypeRoles.kt`, so an API change touches one file; verified API names are listed in `android/docs/design.md` §12.
 - **Translucent bars** and **Smooth corners** stay experimental switches (Settings → Appearance), **on by default**:
   a fresh install, and anyone who has never changed a switch, gets both; a stored choice, off included, is kept.
   They change only the navigation layer and how corners are drawn; with both off the app is plain M3E and must look

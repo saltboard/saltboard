@@ -30,7 +30,7 @@ import io.github.saltboard.core.ui.components.quietRowDetailStyle
 import io.github.saltboard.core.ui.spokenList
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
-import io.github.saltboard.core.ui.topic
+import io.github.saltboard.core.ui.theme.topic
 
 /**
  * "Your watch is still getting to know you" (docs/ux-me.md section 7): a row for each thing that is

@@ -114,7 +114,7 @@ Paths below starting with `…/` are under `android/app/src/main/kotlin/io/githu
 - **Accessibility**: content descriptions, chart semantics, 48 dp targets, 200 % font, contrast, colour not
   the only signal.
 - **Material 3 Expressive**: M3E components, shapes, motion, typography; experimental APIs only in
-  `SaltboardExpressive.kt`; light/dark and dynamic colour; screenshots attached for UI changes.
+  `SaltboardExpressive.kt` and `TypeRoles.kt`; light/dark and dynamic colour; screenshots attached for UI changes.
 - **No visual state across navigation**: state that draws one screen's content into shared chrome (the
   translucent bars' backdrop sources and samples, snapshots, `remember` in the shell or outside the
   destination) is keyed to its destination (`LocalTranslucentScope`), so a new screen never shows the previous

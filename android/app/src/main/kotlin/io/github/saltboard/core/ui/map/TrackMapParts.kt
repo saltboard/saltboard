@@ -6,6 +6,7 @@ package io.github.saltboard.core.ui.map
 import android.content.Context
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.toArgb
+import io.github.saltboard.core.ui.theme.PartLines
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.Property

@@ -29,6 +29,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.theme.PartLines
 import io.github.saltboard.core.ui.theme.discInk
 import io.github.saltboard.data.model.GeoPoint
 import kotlin.math.PI

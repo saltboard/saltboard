@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.ui.art.SportMotif
 import io.github.saltboard.core.ui.theme.CardTone
+import io.github.saltboard.core.ui.theme.SaltboardShape
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.activityTypeIcon
 

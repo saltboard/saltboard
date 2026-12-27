@@ -10,7 +10,7 @@ repository root, except `app/…` and `gradle/…`, which are inside this folder
   no Hilt/KSP/Room. Architecture, packages, data flow, cache policy and the prefetch spec:
   `android/docs/architecture.md`. Layering: `feature.*` → `core.*`, `data.repository`/`data.model`/
   `data.error` and the public types listed in §2, never `data.network` internals or another feature; `core.ui` touches no data package but
-  `data.model` and `data.error`.
+  `data.model` and `data.error`, and its packages are layers (`android/docs/patterns.md` "Shared UI").
 - Versions only in `gradle/libs.versions.toml`. A new dependency needs a reason in the PR, a licence entry
   (`NOTICE` + `core/legal/OpenSourceNotices.kt`) and a security-audit pass (no tracking/analytics/ads).
 
@@ -42,8 +42,8 @@ repository root, except `app/…` and `gradle/…`, which are inside this folder
   (`MaterialTheme.motionScheme`) and emphasized typography — no plain M3 or custom look-alikes.
 - Rounded corners come only from `MaterialTheme.shapes` or `SaltboardTheme.corners` (`SaltboardCorners`), so they follow
   the corner style (`android/docs/design.md` §2.3); `ArchitectureRulesTest` enforces it.
-- Experimental M3E APIs are opted into **only** in `core/ui/components/SaltboardExpressive.kt`; everything else
-  calls the wrappers there. Design rules: `android/docs/design.md`; verified API names:
+- Experimental M3E APIs are opted into **only** in `core/ui/components/SaltboardExpressive.kt` and, for the type scale,
+  `core/ui/theme/TypeRoles.kt` (`ArchitectureRulesTest`); everything else calls the wrappers there. Design rules: `android/docs/design.md`; verified API names:
   `android/docs/design.md` §12.
 - Cards in the new look: colour by topic from `SaltboardTheme.topics`, within the colour budget (one strong hero, at
   most three topic blocks in one viewport, a third of the cards neutral, heart never a red block), always with the

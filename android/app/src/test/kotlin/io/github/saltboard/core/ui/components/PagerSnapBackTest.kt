@@ -27,7 +27,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import io.github.saltboard.core.ui.motion.PAGE_EPSILON
+import io.github.saltboard.core.ui.haptics.PAGE_EPSILON
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch

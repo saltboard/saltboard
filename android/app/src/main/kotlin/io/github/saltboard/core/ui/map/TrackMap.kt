@@ -50,7 +50,7 @@ import org.maplibre.android.maps.MapView
  *   whole activity. No numbered markers.
  * - With [parts] (joined sessions, docs/ux-activity-extras.md 3.6) it draws their tracks instead of
  *   [track], one by one so no line crosses a break: each in its own colour and line style
- *   ([PartLines]) with its number where it starts. With [selectedPart] (an index) the others are
+ *   (`PartLines`) with its number where it starts. With [selectedPart] (an index) the others are
  *   muted under it like the track under a lap, and the camera stays on all of them.
  * - Uses TextureView so the map can be clipped (rounded corners) by Compose.
  * - The map data credit ([MapCredit]) sits at the bottom end and MapLibre's attribution button at

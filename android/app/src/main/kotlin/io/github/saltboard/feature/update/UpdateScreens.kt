@@ -52,7 +52,7 @@ import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.components.SaltboardHintActionButton
 import io.github.saltboard.core.ui.components.SaltboardStateIcon
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
-import io.github.saltboard.core.ui.linkOut
+import io.github.saltboard.core.ui.haptics.linkOut
 import io.github.saltboard.core.ui.openInBrowser
 import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardSizes

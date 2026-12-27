@@ -20,8 +20,8 @@ import androidx.compose.ui.text.TextStyle
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.components.SaltboardTopAppBar
-import io.github.saltboard.core.ui.components.mapRoles
 import io.github.saltboard.core.ui.theme.SaltboardSystemTypography
+import io.github.saltboard.core.ui.theme.mapRoles
 import io.github.saltboard.core.ui.theme.typographyFor
 import io.github.saltboard.core.ui.theme.usesSystemFont
 import io.github.saltboard.core.ui.unbroken

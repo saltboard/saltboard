@@ -8,7 +8,7 @@ import io.github.saltboard.core.metric.FitnessMath
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.ui.theme.Topic
-import io.github.saltboard.core.ui.topic
+import io.github.saltboard.core.ui.theme.topic
 import io.github.saltboard.data.model.DailySummary
 import io.github.saltboard.data.model.DailySummaryV2
 import java.time.LocalDate

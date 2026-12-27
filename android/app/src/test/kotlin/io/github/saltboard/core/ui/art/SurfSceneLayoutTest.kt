@@ -3,6 +3,7 @@
 
 package io.github.saltboard.core.ui.art
 
+import io.github.saltboard.core.ui.theme.contrastRatio
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

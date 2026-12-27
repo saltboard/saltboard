@@ -20,7 +20,7 @@ import io.github.saltboard.core.ui.CompactLayout
 import io.github.saltboard.core.ui.components.PersonPicture
 import io.github.saltboard.core.ui.components.SwitchListItem
 import io.github.saltboard.core.ui.currentFontScale
-import io.github.saltboard.core.ui.linkOut
+import io.github.saltboard.core.ui.haptics.linkOut
 import io.github.saltboard.core.ui.openInBrowser
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.windowWidthDp
