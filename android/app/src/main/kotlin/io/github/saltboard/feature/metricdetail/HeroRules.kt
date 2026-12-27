@@ -27,7 +27,6 @@ import io.github.saltboard.data.model.FitnessAge
  *
  * @property value the number in the shown unit; null for "—".
  * @property weighIn the weigh-in [value] is from (Weight).
- * @property weightLine what stands under the value of Weight; null for other metrics.
  * @property gap why there is no value; null while it loads.
  * @property qualifier Garmin's own word for the day. It can be there without a value.
  * @property usual the comparison with the usual, where neither [gap] nor [qualifier] says more.
@@ -35,7 +34,6 @@ import io.github.saltboard.data.model.FitnessAge
 internal data class DayHero(
     val value: Double?,
     val weighIn: HeroWeighIn?,
-    val weightLine: WeightHeroLine?,
     val gap: HeroGap?,
     @StringRes val qualifier: Int?,
     val usual: Usual?,
@@ -52,12 +50,11 @@ internal fun MetricDetailUiState.dayHero(units: UnitSystem): DayHero {
     val known = if (metric == DetailMetric.Weight) weighIn?.weight else history.primary[date]
     val dayLoaded = historyComplete && error == null
     val value = MetricEmptyRules.heroValue(metric, known, dayLoaded)
-    val gap = heroGap(value, weightHeroLine)
+    val gap = heroGap(value)
     val qualifier = qualifierRes(metric, history.labels[date], value)
     return DayHero(
         value = value,
         weighIn = weighIn,
-        weightLine = weightHeroLine,
         gap = gap,
         qualifier = qualifier,
         usual = value?.takeIf { gap == null && qualifier == null }?.let { usual(it) },
@@ -65,18 +62,21 @@ internal fun MetricDetailUiState.dayHero(units: UnitSystem): DayHero {
 }
 
 /**
- * Why the head shows no [value]: what the search for a weigh-in found ([weight]), else the usual
- * reason (docs/ux-empty-states.md section 6). Null with a value and while it loads.
+ * Why the head shows no [value]: for Weight what the search for a weigh-in found
+ * ([weightHeroLine]), else the usual reason (docs/ux-empty-states.md section 6). Null with a value
+ * and while it loads.
  */
-internal fun MetricDetailUiState.heroGap(value: Double?, weight: WeightHeroLine? = null): HeroGap? =
-    when {
-        weight == WeightHeroLine.None -> HeroGap.NoWeighIns
+internal fun MetricDetailUiState.heroGap(value: Double?): HeroGap? = when (weightHeroLine) {
+    WeightHeroLine.None -> HeroGap.NoWeighIns
 
-        weight == WeightHeroLine.Failed -> HeroGap.WeighInsNotLoaded
+    WeightHeroLine.Failed -> HeroGap.WeighInsNotLoaded
 
-        value != null || historyLoading || weight == WeightHeroLine.Loading -> null
+    WeightHeroLine.Loading -> null
 
-        else -> MetricEmptyRules.heroGap(
+    else -> if (value != null || historyLoading) {
+        null
+    } else {
+        MetricEmptyRules.heroGap(
             metric,
             date,
             today,
@@ -84,6 +84,7 @@ internal fun MetricDetailUiState.heroGap(value: Double?, weight: WeightHeroLine?
             incomplete = historyIncomplete,
         )
     }
+}
 
 /** How a value stands to the person's usual. */
 internal sealed interface Usual {

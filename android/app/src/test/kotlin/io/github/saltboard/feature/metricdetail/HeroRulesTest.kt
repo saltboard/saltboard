@@ -81,7 +81,7 @@ class HeroRulesTest {
         fun hero(search: WeighInSearchState, date: LocalDate = today) =
             state(DetailMetric.Weight, date = date).copy(weighInSearch = search).hero()
         val searching = hero(WeighInSearchState.Searching)
-        assertEquals(WeightHeroLine.Loading, searching.weightLine)
+        assertNull(searching.value)
         assertNull(searching.gap)
         assertEquals(HeroGap.NoWeighIns, hero(WeighInSearchState.None).gap)
         assertEquals(HeroGap.NoReadingDay, hero(WeighInSearchState.None, yesterday).gap)

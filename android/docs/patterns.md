@@ -271,9 +271,9 @@ explanation. Two frames draw what is the same, rules say what to show, and each 
 | `HeroRow` | `DetailHero.kt` | the head: the glyph, the hero of the kind, Retry of the weigh-in search |
 | `DetailHero` | `DetailHero.kt` | value and lines as one live region with one sentence for TalkBack; a button beside it keeps its own stop. Filled with `HeroValue`, `HeroNote`, `HeroUsual` |
 | `HistoryFrame` | `HistoryFrame.kt` | the History card: title and dates, range buttons, `switch`, `chart` or `empty`, `stats`, `footer` |
-| `HeroRules.kt` | | what the head shows in which state: value, reason for "—", Garmin's word, usual (`dayHero`, `fitnessHero`) |
-| `HistoryRules.kt` | | what the cards of Weight, VO2max and fitness age draw (`weightHistory`, `fitnessHistory`) |
-| `MetricDetailMath`, `MetricEmptyRules`, `RangeFacts` | | the series, axis and usual band; empty and zero; the facts under the numbers |
+| `dayHero`, `fitnessHero` | `HeroRules.kt` | what the head shows in which state: value, reason for "—", Garmin's word, usual |
+| `weightHistory`, `fitnessHistory` | `HistoryRules.kt` | what the cards of Weight, VO2max and fitness age draw |
+| `MetricDetailMath`, `MetricEmptyRules`, `RangeFacts` | `MetricDetailModel.kt`, one each | the series, axis and usual band; empty and zero; the facts under the numbers |
 
 A composable asks the rules and writes the words:
 
@@ -299,11 +299,12 @@ A composable asks the rules and writes the words:
 1. an entry in `DetailMetric` with its source, chart, threshold and polarity. The compiler then asks for its name
    (`titleRes`), topic, glyph and explanation (`aboutRes`);
 2. its value in `HistoryMappers`, and, where it has them, its unit and format (`MetricText.kt`);
-3. its place in `MetricEmptyRules` (a counter that may be 0, a night, a "why is it empty" card), in `usesBaseline` and, with
-   a word of Garmin's, in `qualifierRes`;
+3. its place in `MetricEmptyRules` (a counter that may be 0, a night, a "why is it empty" card with its text in
+   `whyEmptyRes`), in `usesBaseline` and, with a word of Garmin's, in `qualifierRes`;
 4. for a Day card, its request in `MetricDetailViewModel.dayCall` and its chart in `DayCardLoader`;
-5. its row in the list of all metrics (`feature/me/AllMetricsModel.kt`), texts in every shipped language, values in
-   `SyntheticAccount` and a look at the QA screen `metric-<metric>` ([qa-screenshots.md](qa-screenshots.md)).
+5. its latest reading in `feature/me/AllMetricsModel.kt` (the list of all metrics gets the row by itself), texts in
+   every shipped language, values in `SyntheticAccount` and a look at the QA screen `metric-<metric>`
+   ([qa-screenshots.md](qa-screenshots.md)).
 
 A metric that does not fit (several series, its own switch) gets its own card on `HistoryFrame` and its rules in
 `HistoryRules.kt`, as Weight does.

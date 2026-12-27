@@ -89,7 +89,7 @@ internal fun DailyHero(state: MetricDetailUiState) {
         )
         hero.weighIn?.let { WeighInLines(it, state.today) }
         when {
-            hero.weightLine == WeightHeroLine.Loading -> WeighInLinePlaceholder()
+            state.weightHeroLine == WeightHeroLine.Loading -> WeighInLinePlaceholder()
             gap != null -> HeroNote(gap)
             qualifier != null -> HeroNote(qualifier)
             usual != null -> HeroUsual(usual)
