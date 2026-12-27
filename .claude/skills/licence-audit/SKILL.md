@@ -91,12 +91,12 @@ compare it with `NOTICE` and `$NOTICES` line by line.
 ## 2. Build the inventory (what the app ships)
 
 1. **Runtime libraries, including transitive ones.** Builds run only in CI: take the `reports` artifact
-   of the latest green "CI" run; its `android/build/deps/` folder has `modules.txt` (every
+   of the latest green "CI" run; it has `modules.txt` (every
    `group:artifact:version` on `releaseRuntimeClasspath`) and `tree.txt` (the Gradle tree):
 
    ```sh
    run=$(gh run list --workflow CI --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId')
-   gh run download "$run" -n reports -D /tmp/reports   # /tmp/reports/android/build/deps/modules.txt
+   gh run download "$run" -n reports -D /tmp/reports   # /tmp/reports/modules.txt
    ```
 
    For a PR that changes dependencies, use the PR's own run. Never guess transitive dependencies from memory.
@@ -105,7 +105,7 @@ compare it with `NOTICE` and `$NOTICES` line by line.
    **Licence files inside the artifacts** (whole-app mode, and in PR mode when dependencies change). The
    Android Gradle plugin drops top-level `META-INF/NOTICE*` and `META-INF/LICENSE*` files when it merges the
    APK, so look inside the jars and aars, not only at the APK. Gradle does not run locally: on the PR branch,
-   add a temporary step to the "Android tests" job of `ci.yml` after "Runtime dependencies and allowlist" that opens
+   add a temporary step to the "Android build" job of `ci.yml` after "Runtime dependencies and allowlist" that opens
    every jar and aar of the `modules.txt` entries in `~/.gradle/caches/modules-2/files-2.1` (multiplatform
    modules resolve to their `-android` or `-jvm` artifact; an aar's code is the nested `classes.jar`) and
    prints the entries matching `META-INF/(NOTICE|LICENSE|AL2\.0|LGPL)`, plus

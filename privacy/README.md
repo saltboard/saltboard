@@ -48,7 +48,7 @@ A second feature that needs an open host needs its own decision (an ADR) and the
    `permissions.txt` and have exactly the entries of `components.txt`: a missing entry and an entry no longer used
    both fail. `<uses-feature>` is not compared: a feature gives the app no access to anything, and the permission
    that comes with it is caught here. The merged manifests are in the `reports` artifact of the CI run
-   (`android/build/deps/manifests/`).
+   (`manifests/`).
 
 A failure names the host, group, permission or manifest entry and stops the merge. Run the first part locally from
 the repository root with `tools/check-allowlist.sh`; the other parts need the module list and the merged manifests

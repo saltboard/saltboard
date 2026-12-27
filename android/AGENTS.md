@@ -87,8 +87,10 @@ repository root, except `app/…` and `gradle/…`, which are inside this folder
 ## Build and tests
 
 - **CI builds**: `.github/workflows/ci.yml` (JDK 21, pinned Gradle, no wrapper jar) runs `spotlessCheck`,
-  `detekt`, `lintRelease` ("Android lint" job) in parallel with the unit tests with Kover coverage and
-  `assembleDebug` ("Android tests" job); the required "Android" check passes only when both jobs succeed; `nightly.yml`, `canary.yml`
+  `detekt`, `lintRelease` ("Android lint" job) in parallel with `assembleDebug` and the privacy allowlist
+  ("Android build" job) and the unit tests, split over several "Android tests" jobs (coverage on `main` only:
+  `android/docs/code-quality-tooling.md` 2); the required "Android" check passes only when all of them succeed and every
+  test class ran in exactly one part, so a test class is named `…Test`; `nightly.yml`, `canary.yml`
   and `release.yml` build the signed release APK; `dev-build.yml` builds a PR's dev APK on a `/build` comment
   (not debuggable; `/build debug` makes a debuggable one) (build channels: `docs/glossary.md`; commands for
   local runs: `CONTRIBUTING.md`).
@@ -100,7 +102,7 @@ repository root, except `app/…` and `gradle/…`, which are inside this folder
   holds up the whole run. A test that draws the whole app waits with `testing/Settle.kt` for what it expects to
   see, never with a `Thread.sleep` long enough to be safe, and takes the compose rule of `junit4.v2`, which draws
   only on the test's thread (`SettleTest`). Line coverage is measured by
-  Kover (CI job summary + the `reports` artifact); no gate yet (`android/docs/code-quality-tooling.md`).
+  Kover (job summary of the CI runs on `main`); no gate yet (`android/docs/code-quality-tooling.md`).
 - UI text only in `res/values/strings*.xml` (+ the same key in every shipped `values-<lang>/`, today
   `pl`, `ar`, `ru`, `de`, `es`, `fr`, `b+zh+Hans`, `b+zh+Hant`, `ja`, `pt`, `in`, `it`, `nl`, `ko`, `si`, `ta`;
   `b+pt+PT` holds only the European Portuguese overrides of `pt`, `docs/ux-i18n.md` §1.2); numbers, dates and

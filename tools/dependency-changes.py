@@ -40,7 +40,7 @@ KNOWN = set(
     tasks withType Test configureEach register doLast doFirst group description println
     inputs outputs upToDateWhen doNotCacheIf files robolectricJars withPropertyName systemProperty robolectricJarDir
     testLogging events exceptionFormat showStandardStreams org gradle api testing logging TestExceptionFormat FULL
-    include exclude maxHeapSize maxParallelForks forkEvery
+    include exclude it in isDirectory testPart maxHeapSize maxParallelForks forkEvery jvmArgs
     Runtime getRuntime availableProcessors coerceIn coerceAtLeast coerceAtMost
     rtlPreviews qaScreenshots qaScreenshotInputs forEach name value lowercase
     layout buildDirectory dir file get asFile path providers environmentVariable gradleProperty orNull orEmpty

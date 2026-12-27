@@ -56,14 +56,17 @@ JaCoCo fallback (AGP's `enableUnitTestCoverage`) is not needed.
   `app/src/generated/kotlin` (`generatedKotlinClasses` in `build-logic/` lists them from the folder). Plain
   functions and classes in UI packages (`core.ui.theme`, `core.ui.components`, `core.ui.map`) are measured like
   any other code.
-- **CI**: step "Unit tests + coverage, debug build", then "Coverage summary" (`tools/summarize-tests.py`) writes the
-  number of tests, the slowest classes, the total and a per-package table to the job summary (and the log); the HTML
-  report and XML are uploaded in the `reports` artifact.
+- **CI**: only `main` measures coverage, because Kover makes the tests about a third slower; pull requests run them with
+  `-Pcoverage=false`. Each part of the tests (§2.3) writes its own XML report, and the "Android" job
+  (`tools/summarize-tests.py`) adds them up line by line: a line is covered when any part ran it, and
+  each source line counts once (Kover's own total counts a line again for every class compiled from it). The total and a
+  per-package table are in the job summary (and the log), the XML reports in the `tests-part-<n>` artifacts. The HTML
+  report is made locally: `gradle koverHtmlReportDebug`.
 - **No gate** (no `verify` rule): coverage is a review aid (§2.2).
 
 ### 2.1 Measured
 
-The total and a per-package table are in each CI run's job summary. Logic layers (`core.metric`, `core.stats`,
+The total and a per-package table are in the job summary of each CI run on `main`. Logic layers (`core.metric`, `core.stats`,
 `core.time`, `data.*`, the feature models) are at or above 80 % lines; Keystore, DataStore and WorkManager code
 needs a device and is covered less.
 
@@ -72,6 +75,22 @@ needs a device and is covered less.
 Coverage is a review aid, not a goal: the rule "new features need tests" is checked in review; a gate would
 only stop the total from falling. Targets for the logic layers (models, aggregation, `CachePolicy`, executor,
 prefetch planner): ≥ 80 % lines; composables are excluded.
+
+### 2.3 The parts of the tests
+
+CI runs the unit tests in three parallel jobs, "Android tests (part 1)" to "(part 3)", each on its own machine with four
+test processes. Each compiles the app itself, mostly from the cache: handing the compiled classes over would make the
+tests wait for one more job.
+
+- **Which class runs where**: `-PtestPart=<number>/<count>` (`app/build.gradle.kts`) runs one part, and `TestPart` in
+  `build-logic/` decides from the name of the class alone, so a new class needs no entry anywhere. Without the
+  property all classes run, as locally and in "Focused tests".
+- **No class is lost**: the "Android" job compares the results of all parts with the test classes in the sources
+  (`tools/summarize-tests.py`, tests: `tools/test-summarize-tests.py`). It fails when a class ran in no part or in two,
+  and when a class ran whose name does not end in `Test`, because the sources are searched for that name.
+- **The JVM of the test processes** uses only the quick compiler, C1 (`app/build.gradle.kts` says why). When
+  the tests get slow, look in the log for the warning "CodeCache is full".
+- **To change the number of parts**, change the `part` list of the matrix in `ci.yml`.
 
 ## 3. Rendering the app in tests (Robolectric)
 
