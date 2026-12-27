@@ -142,7 +142,7 @@ class MetricDetailModelTest {
     @Test
     fun twentyMinutesMoreSleepIsAChange() {
         fun direction(hours: Double) =
-            MetricDetailMath.changeVsUsual(DetailMetric.Sleep, hours, Baseline(7.0, 20))!!.direction
+            MetricDetailMath.changeVsUsual(DetailMetric.Sleep, hours, Baseline(7.0))!!.direction
         assertEquals(io.github.saltboard.core.stats.Direction.Up, direction(7.4))
         assertEquals(io.github.saltboard.core.stats.Direction.Down, direction(6.5))
         assertEquals(io.github.saltboard.core.stats.Direction.Same, direction(7.3))

@@ -60,7 +60,7 @@ class CacheJanitorTest {
         assertTrue(File(fit, "42.json").exists())
         assertFalse(abandoned.exists())
         assertEquals(0, share.listFiles()!!.size)
-        assertEquals(CacheJanitor.Report(1, 0, 1, 1), report)
+        assertEquals(CacheJanitor.Report(1, 0, 1), report)
     }
 
     /** Until all of today's cut is there, the one of the day before is what a screen can show. */
@@ -111,6 +111,7 @@ class CacheJanitorTest {
             emptyDirs = listOf(share),
             clock = FakeClock(millisAt = { now }),
         )
-        assertEquals(CacheJanitor.Report(0, 0, 0, 1), janitor.run())
+        assertEquals(CacheJanitor.Report(0, 0, 0), janitor.run())
+        assertEquals(0, share.listFiles()!!.size)
     }
 }
