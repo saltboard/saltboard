@@ -421,5 +421,20 @@ tasks.withType<Test>().configureEach {
         // class stays in one process, and each process loads Robolectric's Android framework itself.
         maxParallelForks = Runtime.getRuntime().availableProcessors().coerceIn(1, 4)
         maxHeapSize = "512m"
+        // TEMPORARY measurement (#408).
+        providers.gradleProperty("expForks").orNull?.let { maxParallelForks = it.toInt() }
+        providers.gradleProperty("expHeap").orNull?.let { maxHeapSize = it }
+        providers.gradleProperty("expArgs").orNull?.let { jvmArgs(it.split(" ")) }
+        jvmArgs("-Xlog:gc:file=${layout.buildDirectory.get().asFile.path}/gc-%p.log")
+        providers.gradleProperty("expShard").orNull?.let { shard ->
+            val (part, parts) = shard.split("/").map(String::toInt)
+            exclude { element ->
+                !element.isDirectory &&
+                    Math.floorMod(element.path.substringBefore('$').hashCode(), parts) != part - 1
+            }
+        }
     }
+}
+if (project.hasProperty("expNoKover")) {
+    kover { currentProject { instrumentation { disabledForAll = true } } }
 }
