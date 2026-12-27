@@ -119,6 +119,8 @@ jobs:
   build:
     name: Android build
     runs-on: ubuntu-latest
+    env:
+      GRADLE_BUILD_ACTION_CACHE_KEY_JOB: lint
     timeout-minutes: 45
     defaults:
       run:
