@@ -67,7 +67,8 @@ class ShareSceneTest {
             val story = format == ShareFormat.Story
             val gap = if (story) 30 else 26
             val radius = 0.11f * format.widthPx
-            val panelTop = format.safeTopPx + (if (story) 40 else 48) + shareSlotHeight(format) + gap
+            val panelTop =
+                format.safeTopPx + (if (story) 40 else 48) + shareSlotHeight(format) + gap
             val above = shareHorizon(format, mapShown = false) * format.heightPx
             assertTrue("$format $above", above <= panelTop && above - radius >= 0f)
             // With a map the pill ends at the bottom margin at the latest, and the panel above it.

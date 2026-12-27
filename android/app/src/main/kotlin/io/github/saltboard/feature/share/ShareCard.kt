@@ -226,12 +226,15 @@ private fun CardBackdrop(model: ShareCardModel, mapShown: Boolean, covers: () ->
     )
 }
 
-/** The text panel's size: the story of joined sessions has room for a larger one without a map. */
+/**
+ * The text panel's size: the story of joined sessions has room for a larger one without a map, as long
+ * as the parts fit one row; a second row would leave no room for the scene.
+ */
 private fun panelSize(model: ShareCardModel): SharePanelSize {
     val mapShown = shareMapShown(model.mapMode, model.mapImage != null, model.hasRoute)
     return when {
         model.format == ShareFormat.Post -> SharePanelSize.Compact
-        model.content.parts.isNotEmpty() && !mapShown -> SharePanelSize.Large
+        !mapShown && model.content.parts.size in 1..SHARE_PARTS_PER_ROW -> SharePanelSize.Large
         else -> SharePanelSize.Regular
     }
 }
