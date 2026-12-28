@@ -241,6 +241,7 @@ def ski_touring(k):
     alpine_env(sc)
     sc.foreground()
     slope(sc, BEACH_CLIMB if sc.app_setting == 'tropical' else CLIMB)
+    drifts(sc, ((346, 168, 26), (404, 172, 34), (352, 190, 30), (206, 194, 20)))
     if sc.app_setting == 'tropical':
         twist_props(sc, palm_x=204, palm_y=196, board_x=372, board_y=146, palm_s=0.8, board_s=0.7, slope=True)
     x, y, climb = 279, 191, 18
@@ -248,7 +249,6 @@ def ski_touring(k):
     mid = curve([(X0, 211), (70, 210), (170, 207), (232, 201), (262, y + 6.2), (300, s['snow'](300) + 1.4)], 8)
     sc.addp(unary_union([ribbon([(px, py + d) for px, py in mid], [0.8, 1.3, 1.5]) for d in (-3.4, 0.4)]).intersection(box(X0, 0, X1, 211.6)),
             'print', 0.95, 0.95)
-    drifts(sc, ((346, 168, 26), (404, 172, 34), (352, 190, 30), (206, 194, 20)))
     f = s['figure']
     shadow(sc, x + 6, y, f.body.shape, s['pack'], s['skis'])
     sc.gear(unary_union(s['poles']), 'ink', 0.95, 0.9)
