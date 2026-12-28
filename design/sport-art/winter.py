@@ -22,12 +22,13 @@ from shapely.ops import unary_union
 import props
 import settings
 import winter_figures as people
-from art import HORIZON, PAL, VH, X0, X1, board, lin, stroke, wave_y
+from art import HORIZON, PAL, VH, X0, X1, board, by_light, lin, stroke, wave_y
 from family_scene import FamScene
+from figures import ground_shadow
 from settings import fill_below, line
 from lamps import headlamp
 from sky import lights, moon_glade
-from snow import cast, drifts, forest, grove, spruce
+from snow import add_cast, drifts, forest, grove, spruce
 from water_gear import curve, drops, ribbon
 
 H = 45  # the height of the people
@@ -84,15 +85,14 @@ def twist_props(sc, palm_x=178, palm_y=176, board_x=430, board_y=172, palm_s=0.9
 
 def beach_env(sc, y):
     """The tropical beach that the snow from row [y] runs down to."""
-    light, dark = PAL['light'], PAL['dark']
-    sc.add(box(X0, -2, X1, HORIZON + 40), lin(0, 0, 0, HORIZON, *light['sky']), lin(0, 0, 0, HORIZON, *dark['sky']))
+    sc.add(box(X0, -2, X1, HORIZON + 40), *by_light(lambda P: lin(0, 0, 0, HORIZON, *P['sky'])))
     sun = Point(452, HORIZON + 2).buffer(28, quad_segs=24).intersection(box(X0, -2, X1, HORIZON))
-    lights(sc, sun, lin(0, HORIZON - 28, 0, HORIZON, *light['sun']))
-    sc.add(box(X0, HORIZON, X1, VH + 2), lin(0, HORIZON, 0, VH, *light['far']), lin(0, HORIZON, 0, VH, *dark['far']))
+    lights(sc, sun, lin(0, HORIZON - 28, 0, HORIZON, *PAL['light']['sun']))
+    sc.add(box(X0, HORIZON, X1, VH + 2), *by_light(lambda P: lin(0, HORIZON, 0, VH, *P['far'])))
     sc.addt(fill_below(line(140, 1.8, 70, 0.3)), 'w1')
     moon_glade(sc, y - 6)
     shore = line(y - 6, 2.0, 160, 0.5)
-    sc.add(fill_below(shore), lin(0, y - 8, 0, VH, *light['sand']), lin(0, y - 8, 0, VH, *dark['sand']))
+    sc.add(fill_below(shore), *by_light(lambda P: lin(0, y - 8, 0, VH, *P['sand'])))
     sc.addt(stroke(shore, 2.0), 'foam', 0.9, 0.7)
 
 
@@ -104,6 +104,7 @@ def snow_ground(sc, y):
 
 def alpine_env(sc, y=152):
     """High white peaks above a tree line."""
+    sc.sky_key += ' peaks'
     if sc.app_setting == 'tropical':
         beach_env(sc, y)
     else:
@@ -139,7 +140,7 @@ def beside_trail(sc, big=(386, 165, 74), small=(405, 167, 46), far=(196, 161, 44
 def shadow(sc, x, y, *shapes):
     """The long blue shadow of the figure and its gear, which stand at (x, y)."""
     g = unary_union([q for s in shapes for q in (s if isinstance(s, (list, tuple)) else [s])])
-    sc.addp(cast(g, x, y, sc.sun_x), 'cast', 0.42, 0.6)
+    add_cast(sc, g, x, y, sc.sun_x)
 
 
 def wear(sc, body, lean, colour='accent', h=H):
@@ -384,10 +385,13 @@ def ice_skate(k):
     sc.addp(unary_union([ribbon(curve(c), [0.3, 1.1, 0.8]) for c in cuts]), 'snow', 0.95, 0.75)
     s = people.ice_skater(x, y, LOW)
     f = s['figure']
-    # The reflection begins right under the blade that stands on the ice.
+    # By day a plain soft shadow, as under the others; else the reflection, which begins right under the blade that stands on the ice.
     mirrored = affinity.scale(unary_union([f.body.shape, *s['boots'], *s['blades']]), 1, -0.38, origin=(x, s['blades'][0].bounds[3])).simplify(0.2)
     assert mirrored.distance(s['blades'][0]) < 0.3 and mirrored.bounds[3] < 206, 'the reflection does not touch the blade'
-    sc.addp(mirrored.intersection(ice), 'cast', 0.40, 0.5)
+    with sc.only('light', 'dark'):
+        sc.addp(mirrored.intersection(ice), 'cast', 0.40, 0.5)
+    with sc.only('day'):
+        sc.addp(ground_shadow(x - 3, s['blades'][0].bounds[3] + 0.6, 24, 1.9), 'cast', 0.42)
     sc.addg(fill_below(near), 'ground', 204, VH)
     sc.addp(stroke(near, 1.4), 'snow', 1.0, 0.75)
     sc.figure(f.body.shape)

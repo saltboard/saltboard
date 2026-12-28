@@ -17,6 +17,7 @@ class FamScene(LocalScene):
     def __init__(self, name, setting, palette=None):
         super().__init__(name, palette or setting)
         self.app_setting = setting
+        self.sky_key = 'family %s' % self.setting
         self.split = None
 
     def foreground(self):
@@ -25,7 +26,7 @@ class FamScene(LocalScene):
 
     def addt(self, g, key, a=1.0, a_dark=None):
         """A paint from the tropical palette whatever the scene's own palette (the Surf-mode twist)."""
-        self.add(g, solid(PAL['light'][key], a), solid(PAL['dark'][key], a if a_dark is None else a_dark))
+        self.add(g, solid(PAL['light'][key], a), solid(PAL['dark'][key], a if a_dark is None else a_dark), solid(PAL['day'][key], a))
 
 
 class IndoorScene(FamScene):

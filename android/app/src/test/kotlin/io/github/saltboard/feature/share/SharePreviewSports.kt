@@ -8,11 +8,13 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import io.github.saltboard.core.metric.SessionSport
 import io.github.saltboard.core.ui.art.SceneClassifier
+import io.github.saltboard.core.ui.art.SkyLight
 import io.github.saltboard.core.ui.art.SportMotif
 import io.github.saltboard.core.ui.art.effectiveSceneSetting
 import io.github.saltboard.core.ui.session.SessionMetric
 import io.github.saltboard.core.ui.session.SessionMetricKind
 import java.time.LocalDate
+import java.time.LocalTime
 import kotlin.math.cos
 import kotlin.math.sin
 import org.robolectric.annotation.Config
@@ -518,9 +520,11 @@ fun previewModel(
     mapHeight: Int = shareMapHeight(case.format, case.parts.takeIf { it > 1 } ?: 0),
 ): ShareCardModel {
     val sport = case.sport
-    val content = if (case.parts > 1) joinedContent(case) else singleContent(case)
+    val timeOfDay = SkyLight.at(null, null, null, LocalTime.of(case.hour, 0))
+    val content = (if (case.parts > 1) joinedContent(case) else singleContent(case))
+        .copy(timeOfDay = timeOfDay)
     val points = content.tracks.flatten()
-    val palette = SharePalette.of(case.style.resolve(case.darkTheme))
+    val palette = SharePalette.of(case.style.light(case.darkTheme, timeOfDay))
     val mapImage = if (case.mapMode == ShareMapMode.Map) {
         val width = case.format.widthPx - 2 * (if (case.format == ShareFormat.Story) 66 else 48)
         val camera = checkNotNull(shareMapCamera(points, width, mapHeight))
@@ -541,7 +545,6 @@ fun previewModel(
         secondary = content.metrics.take(3),
         showSweat = case.surfArt,
         scene = shareScene(sport.typeKey, surfArt = case.surfArt),
-        sceneTint = shareSceneTint(case.style, case.darkTheme),
         // No position in the synthetic data: without a chosen scene the automatic setting is the default one, except for
         // the snow sports, which are always snowy (docs/ux-art.md §8).
         sceneSetting = effectiveSceneSetting(

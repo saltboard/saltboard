@@ -1,18 +1,20 @@
 # SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 # SPDX-License-Identifier: Apache-2.0
 
-"""What shines in the sky of a scene and its reflection on the water: the sun by day, the moon and the stars at night.
+"""What shines in the sky of a scene and its reflection on the water: the low sun of the evening, the high sun by day with a few clouds, the
+moon and the stars at night.
 
-A scene has both, each in its own light (`Scene.only`), and the app draws the ones of the light that it asks for (docs/ux-art.md
-7.7). The moon stands above the place of the sun, so the lit sides and the shadows of a scene are right for both. It is the moon of
-the beach on the Steps card."""
+A scene has all of them, each in its own light (`Scene.only`), and the app draws the ones of the light that it asks for (docs/ux-art.md
+7.7). The high sun and the moon stand above the place of the low sun, so the lit sides of a scene are right for all of them. They
+are the sun and the moon of the beach on the Steps card."""
 import math
 import random
+import zlib
 
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
-from art import HORIZON, PAL, VH, X0, X1, arc, disc, lin, opaque, rad, solid, stroke
+from art import HORIZON, PAL, VH, X0, X1, arc, by_light, disc, lin, opaque, rad, solid, stroke
 
 # ------------------------------------------------------------------ the sun
 def sun_glint(sc, sun_x, bottom):
@@ -25,6 +27,58 @@ def sun_glint(sc, sun_x, bottom):
     with sc.only('light'):
         sc.add(unary_union(g), solid(PAL['light']['sun_glint'], 0.8))
         sc.reflected('Sun')
+    with sc.only('day'):
+        sc.add(high_glint(sun_x, bottom), solid('#FFFFFF', 0.6))
+        sc.reflected('HighSun')
+
+
+def high_glint(x, bottom):
+    """The stripes that a sun high over [x] lays on the water above row [bottom]: fewer and narrower than those of a low one."""
+    return unary_union([stroke([(x - half, HORIZON + dy), (x + half, HORIZON + dy)], 1.8) for dy, half in ((5, 12), (11, 7)) if HORIZON + dy < bottom])
+
+
+# ------------------------------------------------------------------ the high sun
+SUN_R = 10.0
+SUN_Y = 84.0  # so that a post, which begins at row 65 or above, shows it whole
+SUN_GLOW = 26.0
+CLOUD = '#FFFFFF'
+
+
+def high_sun(sc, x):
+    """The sun of the day over [x] with its light in the air."""
+    whole = disc(x, SUN_Y, SUN_R)
+    with sc.only('day'), sc.exactly():
+        sc.add(Point(x, SUN_Y).buffer(SUN_GLOW, quad_segs=8), rad(x, SUN_Y, SUN_GLOW, SUN_GLOW, (0.36, '#FFF6C4', 0.75), (0.6, '#FFF6C4', 0.26), (1, '#FFF6C4', 0)))
+        sc.add(whole, lin(0, SUN_Y - SUN_R, 0, SUN_Y + SUN_R, (0, '#FFE873', 1), (1, '#FFCB3D', 1)))
+        sc.sky_light('HighSun', whole, layers=2)
+
+
+# The two silhouettes of a cloud: its puffs as (place, height, radius) in shares of its width.
+PUFFS = (((-0.30, 0.10, 0.10), (-0.10, 0.17, 0.16), (0.13, 0.13, 0.13), (0.32, 0.08, 0.08)),
+         ((-0.35, 0.065, 0.07), (-0.19, 0.12, 0.10), (0.07, 0.18, 0.18), (0.27, 0.11, 0.11), (0.38, 0.06, 0.065)))
+
+
+def cloud(x, y, w, kind=0, mirrored=False):
+    """A soft cloud [w] wide on a flat foot at row [y] around [x], with one of the two silhouettes."""
+    s = -1 if mirrored else 1
+    body = unary_union([Point(x + s * dx * w, y - up * w).buffer(r * w, quad_segs=5) for dx, up, r in PUFFS[kind]]
+                       + [stroke([(x - 0.44 * w, y - 0.045 * w), (x + 0.44 * w, y - 0.045 * w)], 0.09 * w)])
+    return body.buffer(0.03 * w).buffer(-0.03 * w).intersection(box(x - w, y - w, x + w, y))
+
+
+# Where the clouds of a scene stand, by place and kind of scene (`clouds`), so that not every sky looks the same: `cloud` as arguments.
+CLOUDS = (((262, 92, 46), (372, 84, 60, 1), (196, 60, 54, 1, True), (420, 44, 44, 0, True), (300, 26, 50, 1)),
+          ((338, 90, 40, 1, True), (238, 81, 58), (400, 62, 50, 0, True), (180, 40, 56, 1), (330, 22, 44)),
+          ((244, 94, 38, 0, True), (348, 87, 54, 1, True), (228, 62, 46, 1), (384, 42, 60), (262, 20, 46, 1, True)),
+          ((306, 89, 48, 1), (404, 94, 34), (250, 60, 60, 0, True), (352, 38, 42, 1, True), (190, 22, 52)))
+
+
+def clouds(sc):
+    """A few clouds by day. Each is a part that moves sideways to where it is whole and nothing but the land is before it, or goes."""
+    for at in CLOUDS[zlib.crc32(sc.sky_key.encode()) % len(CLOUDS)]:
+        with sc.only('day'), sc.part('Cloud'):
+            sc.add(cloud(*at), solid(CLOUD, 0.8))
+        sc.parts[-1]['shape'] = cloud(*at)
 
 
 # ------------------------------------------------------------------ the moon
@@ -117,29 +171,35 @@ def lights(sc, sun, sun_paint):
     with sc.only('light'):
         sc.add(sun, sun_paint)
         sc.sky_light('Sun', sun)
+    high_sun(sc, sc.sun_x)
+    clouds(sc)
     moon(sc, sc.sun_x)
 
 
 def add_sky_sea(sc, sun_x, sun_r):
     """The sky with its lights and the far sea of a water scene. The far shore of a lake is painted after it (`shore_at`)."""
-    L, D = PAL['light'], PAL['dark']
-    sc.add(box(X0, -2, X1, HORIZON + 1), *[lin(0, 0, 0, HORIZON, *P['sky']) for P in (L, D)])
+    sc.add(box(X0, -2, X1, HORIZON + 1), *by_light(lambda P: lin(0, 0, 0, HORIZON, *P['sky'])))
     sun = Point(sun_x, HORIZON + 2).buffer(sun_r, quad_segs=24).intersection(box(X0, -2, X1, HORIZON))
-    lights(sc, sun, lin(0, HORIZON - sun_r, 0, HORIZON, *L['sun']))
-    sc.add(box(X0, HORIZON, X1, VH + 2), *[lin(0, HORIZON, 0, VH, *P['far']) for P in (L, D)])
+    lights(sc, sun, lin(0, HORIZON - sun_r, 0, HORIZON, *PAL['light']['sun']))
+    sc.add(box(X0, HORIZON, X1, VH + 2), *by_light(lambda P: lin(0, HORIZON, 0, VH, *P['far'])))
     sc.shore_at = len(sc.layers)
     sun_glint(sc, sun_x, VH)
 
 
-def check_night(sc):
-    """Fails generation when the night of an outdoor scene breaks its rules: no sun, one moon where the light comes from, its reflection
+def check_lights(sc):
+    """Fails generation when the lights of an outdoor scene break their rules. By day one high sun over the low one, with its reflection straight
+    under it. At night no sun, one moon where the light comes from, its reflection
     straight under it, and the stars in the sky only, behind the land and the sea and clear of the row that is stretched."""
-    parts = {kind: [p for p in sc.parts if p['kind'] == kind] for kind in ('Sun', 'Moon')}
+    parts = {kind: [p for p in sc.parts if p['kind'] == kind] for kind in ('Sun', 'HighSun', 'Moon')}
     if not parts['Sun']:
         return
     (the_sun,), (the_moon,) = parts['Sun'], parts['Moon']
     assert all(sc.layers[i][1]['dark'] is None for i in the_sun['layers']), '%s: a sun at night' % sc.name
     assert all(sc.layers[i][1]['light'] is None for i in the_moon['layers']), '%s: a moon by day' % sc.name
+    (high,) = parts['HighSun']
+    assert all(sc.layers[i][1]['day'] is None for i in the_sun['layers']), '%s: a low sun by day' % sc.name
+    assert all(sc.layers[i][1][t] is None for i in high['layers'] for t in ('light', 'dark')), '%s: the high sun at another time' % sc.name
+    assert abs(high['shape'].centroid.x - sc.sun_x) < 0.1, '%s: the high sun is not over the low one' % sc.name
     x = the_moon['shape'].centroid.x
     assert abs(x - the_sun['shape'].centroid.x) < 0.1 and abs(x - sc.sun_x) < 0.1, '%s: two directions of light' % sc.name
     for i in the_moon['layers'][3:]:

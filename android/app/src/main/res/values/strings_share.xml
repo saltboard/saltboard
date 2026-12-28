@@ -10,9 +10,13 @@
     <string name="share_format_story">Story %1$s</string>
     <string name="share_format_post">Post %1$s</string>
     <string name="share_style">Style</string>
+    <string name="share_style_time">Time of day</string>
+    <string name="share_style_time_day">Time of day: daylight</string>
+    <string name="share_style_time_low_sun">Time of day: low sun</string>
+    <string name="share_style_time_night">Time of day: night</string>
+    <string name="share_style_day">Day</string>
     <string name="share_style_sunset">Sunset</string>
     <string name="share_style_night">Night</string>
-    <string name="share_style_lagoon">Lagoon</string>
     <string name="share_style_match">Match theme</string>
     <string name="share_map">Map</string>
     <string name="share_map_map">Map</string>
@@ -25,7 +29,7 @@
     <string name="share_show_place">Show place name</string>
     <!-- %1$s = the place, e.g. "Dubai" -->
     <string name="share_show_place_hint">“%1$s” under the date</string>
-    <string name="share_privacy_note">The image is made on this phone and only goes where you send or save it. It shows the date, not the start time, and carries no hidden location data, but the route can show where you were, and so can the place name and the activity\'s name if you turn them on. Tap a metric on the preview to swap it.</string>
+    <string name="share_privacy_note">The image is made on this phone and only goes where you send or save it. It shows the date, not the start time, and carries no hidden location data, but the route can show where you were, and so can the place name and the activity\'s name if you turn them on. With the style “%1$s”, its sky shows day, a low sun or night. Tap a metric on the preview to swap it.</string>
     <string name="share_save">Save image</string>
     <string name="share_share">Share…</string>
     <string name="share_saved">Saved to Photos</string>

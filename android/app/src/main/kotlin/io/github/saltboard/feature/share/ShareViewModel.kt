@@ -7,6 +7,7 @@ import android.graphics.Bitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.saltboard.core.coroutines.suspendRunCatching
+import io.github.saltboard.core.ui.art.SceneLight
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.model.Outings
 import io.github.saltboard.data.prefs.ShareOptionsStore
@@ -74,6 +75,9 @@ class ShareViewModel(
     private var chosen: ShareOptions? = null
     private var units = UnitSystem.Metric
 
+    /** The sessions on the image and the light it has for them ([settled]). */
+    private var timeOfDay: Pair<Set<Long>, SceneLight>? = null
+
     init {
         viewModelScope.launch {
             surfMode.collect { on -> _state.update { it.copy(surfMode = on) } }
@@ -115,11 +119,13 @@ class ShareViewModel(
         val opened = group[activityId] as? SessionLoad.Ready ?: return
         val parts = group.sessions()
         val joined = parts.size > 1
-        val content = if (joined) {
-            joinedShareContent(parts, units)
-        } else {
-            buildShareContent(opened.activity, opened.details, opened.fit, units)
-        }
+        val content = settled(
+            if (joined) {
+                joinedShareContent(parts, units)
+            } else {
+                buildShareContent(opened.activity, opened.details, opened.fit, units)
+            },
+        )
         val states = parts.map { it.state }
         _state.update { old ->
             old.copy(
@@ -138,6 +144,17 @@ class ShareViewModel(
                 ),
             )
         }
+    }
+
+    /**
+     * [content] with the light that the image of these sessions began with: a part whose time is known
+     * only when it has loaded does not change the sky that is shown.
+     */
+    private fun settled(content: ShareContent): ShareContent {
+        val ids = group.ids.toSet()
+        val light = timeOfDay?.takeIf { it.first == ids }?.second ?: content.timeOfDay
+        timeOfDay = ids to light
+        return content.copy(timeOfDay = light)
     }
 
     /** Joins the sessions of the offer. */

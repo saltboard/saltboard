@@ -1,6 +1,6 @@
 # Privacy
 
-Last updated: 2026-12-24.
+Last updated: 2026-12-28.
 
 Short version: **Saltboard collects nothing.** There is no Saltboard server, no account, no analytics, no
 telemetry, no ads, no crash reporting and no tracking SDK of any kind. Your Garmin data goes from Garmin to
@@ -118,8 +118,12 @@ leave out, and through the place name and the activity's name, which are off unt
 often contain the place (such as "Lagoon Bay Running"). With "Show activity name" on, the name replaces the sport on the
 image and in the text description.
 
+The image shows the date and never the start time. With the style "Time of day" its sky shows whether the activity was by
+day, around sunrise or sunset, or at night. Your phone works that out itself from the place and the time of the activity;
+choose another style if the image should not tell.
+
 You can join several sessions of one day into one image. It shows their totals, the values of each part and how long the
-breaks between them were compared with the parts, never when they were. "Hide start and end" cuts the route of every
+breaks between them were compared with the parts, never the time of day of a part. "Hide start and end" cuts the route of every
 part at both ends, so also around the breaks.
 
 "Save image" puts the image into the folder `Pictures/Saltboard` of your phone's shared storage. From then on it is an

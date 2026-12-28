@@ -24,6 +24,8 @@ import kotlinx.coroutines.flow.first
  * @property scene the local scene setting; null keeps the sport's own.
  * @property parts how many joined sessions the image has; 1 is a single activity.
  * @property showName "Show activity name".
+ * @property hour the hour in the middle of the activity, for the style "Time of day"; null keeps the
+ *   default of the synthetic activities.
  * @property image false on the other screens that show joined sessions: only [parts] counts there,
  *   and like any app setting it is not in the file name.
  */
@@ -36,6 +38,7 @@ data class QaShare(
     val parts: Int = 1,
     val showName: Boolean = false,
     val image: Boolean = true,
+    val hour: Int? = null,
 ) {
     /** The file name's `at-<name>` part: `run-match-theme-story-map`, `run-…-map-winter`. */
     val name: String
@@ -44,6 +47,7 @@ data class QaShare(
             "$parts-parts".takeIf { parts > 1 },
             "named".takeIf { showName },
             word(style),
+            hour?.let { "${it}h" },
             word(format),
             word(background),
             scene?.let { word(it) },
@@ -69,11 +73,13 @@ data class QaShare(
         deviceModel = null,
         parts = parts,
         showName = showName,
+        hour = hour ?: PreviewCase.DEFAULT_HOUR,
     )
 
     companion object {
         private const val SPORT = "share_sport"
         private const val STYLE = "share_style"
+        private const val HOUR = "share_hour"
         private const val FORMAT = "share_format"
         private const val BACKGROUND = "share_background"
         private const val SCENE = "share_scene"
@@ -81,7 +87,7 @@ data class QaShare(
         private const val NAME = "share_name"
 
         /** The `app_settings` keys of the share choices; none is a key of [AppPreferences]. */
-        val KEYS = listOf(SPORT, STYLE, FORMAT, BACKGROUND, SCENE, PARTS, NAME)
+        val KEYS = listOf(SPORT, STYLE, HOUR, FORMAT, BACKGROUND, SCENE, PARTS, NAME)
 
         /** The app settings that change the image itself. */
         private val IMAGE_SETTINGS =
@@ -136,7 +142,7 @@ data class QaShare(
         fun variants(screen: QaScreen, choices: Map<String, String>): List<QaShare?> {
             val allowed = when (screen.kind) {
                 QaScreen.Kind.ShareImage -> KEYS
-                QaScreen.Kind.ShareScreen -> KEYS - setOf(SPORT, SCENE)
+                QaScreen.Kind.ShareScreen -> KEYS - setOf(SPORT, SCENE, HOUR)
                 in JOINING -> listOf(PARTS)
                 else -> emptyList()
             }
@@ -145,7 +151,7 @@ data class QaShare(
                 throw QaInputException(
                     "The screen ${screen.key} does not take ${unused.joinToString()}. " +
                         "share-image takes ${KEYS.joinToString()}; share-screen takes the same " +
-                        "but $SPORT and $SCENE; ${JOINING.joinToString { it.key }} take " +
+                        "but $SPORT, $SCENE and $HOUR; ${JOINING.joinToString { it.key }} take " +
                         "$PARTS.",
                 )
             }
@@ -162,6 +168,7 @@ data class QaShare(
             val formats = values(choices, FORMAT, ShareFormat.entries, defaults.format)
             val backgrounds = values(choices, BACKGROUND, ShareMapMode.entries, defaults.mapMode)
             val scenes = scenes(choices)
+            val hours = hours(choices)
             val sessions = parts(choices).flatMap { parts ->
                 names(choices).map { parts to it }
             }
@@ -170,8 +177,19 @@ data class QaShare(
                     formats.flatMap { format ->
                         backgrounds.flatMap { background ->
                             scenes.flatMap { scene ->
-                                sessions.map { (parts, name) ->
-                                    QaShare(sport, style, format, background, scene, parts, name)
+                                sessions.flatMap { (parts, name) ->
+                                    hours.map { hour ->
+                                        QaShare(
+                                            sport,
+                                            style,
+                                            format,
+                                            background,
+                                            scene,
+                                            parts,
+                                            name,
+                                            hour = hour,
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -234,6 +252,13 @@ data class QaShare(
                         "with dots.",
                 )
             }?.distinct() ?: listOf(1)
+
+        private fun hours(choices: Map<String, String>): List<Int?> =
+            choices[HOUR]?.split('.')?.map { hour ->
+                hour.toIntOrNull()?.takeIf { it in 0..23 } ?: throw QaInputException(
+                    "$HOUR=$hour: expected 0 to 23, or several joined with dots.",
+                )
+            }?.distinct() ?: listOf(null)
 
         /** Whether "Show activity name" is on, for each listed `on` or `off`. */
         private fun names(choices: Map<String, String>): List<Boolean> =
@@ -312,6 +337,9 @@ data class QaShare(
             val noArt = request.appSettings["surf_art"] == false
             val dark = true in request.system.darkThemes
             val problem = when {
+                shares.any { it.hour != null && it.style != ShareStyle.TimeOfDay } ->
+                    "$HOUR changes only $STYLE=time-of-day; leave it out with the other styles."
+
                 dark && shares.any { it.style != ShareStyle.MatchTheme } ->
                     "theme=dark changes only $STYLE=match-theme; render the other styles " +
                         "with theme=light."

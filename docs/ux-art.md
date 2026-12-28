@@ -227,7 +227,7 @@ A lake scene never shows a sea horizon: the land runs across the whole width, lo
 (wakesurf, wakeboard, waterski) run on flat water everywhere. Surf has a second scene for inland water, a small tidy wave
 of a river or a pool, with a core of its own; on a coast it keeps the sea wave, in winter too. `WinterCoast` is a setting of its own for
 the water only: on land it is the same as Winter. The pool, the gym and the hall sports look the same everywhere. Previews:
-`design/sport-art/previews/local-scenes-{land,water}-{light,dark}.png`.
+`design/sport-art/previews/local-scenes-{land,water}-*`.
 
 ### 7.2 Classifier
 
@@ -307,20 +307,49 @@ the art should feel right, not be a climate map; Surf mode brings the surf scene
 The share image shows a scene in four proportions, so a scene is not one fixed picture. While it draws, the generator marks:
 
 - **the core** (`Scene.mark`, `figure`, `mark_line`): the figure and its gear, one box per group, always whole;
-- **parts** (`Scene.part`, `sky_light`), which the image may move or leave out: `Sun` or `Moon` with its reflection, `Lamp` (a street lamp or a floodlight
+- **parts** (`Scene.part`, `sky_light`), which the image may move or leave out: `Sun`, `HighSun` or `Moon` with its reflection, `Cloud`, `Lamp` (a street lamp or a floodlight
   with its light), `Headlamp` (only in an image without the moon and a `Lamp`), `Prop` (palm, tree, rock,
   buoy), `Landmark` (summit flag, the glass wall behind the padel player), `Scenery` (the small trees of a row) and `Window` (of the hall);
-- where the sun and the moon may stand (`light_spans`): a hill or peak may rise over at most 40 % of the sun, and evenly, as at a real
-  sunset, and over nothing of the moon.
+- where the lights of the sky and the clouds may stand (`light_spans`, `cloud_spans`): a hill or peak may rise over at most 40 % of the low sun, and evenly, as at
+  a real sunset, and over nothing of the high sun, the moon and a cloud.
 
 Everything else is background and may run out of the picture. The generated data holds the core per sport (`sportCore`) and
 the parts per scene (`ArtScene.parts`); `shareScenePlacement` places them by the rules of `ux-activity-extras.md` §3.2.
 
 ### 7.7 Light
 
-A scene is painted under one light (`SceneLight`): the sun, or the moon. The light is a parameter of the scene; the share style picks it (Sunset
-and Lagoon the sun, Night the moon). Every shape has a paint for each light, or for one only: the sun by day; the moon, the stars and the
-lamps at night (`Scene.only` in `design/sport-art/`, `ArtScene.under` in the app).
+A scene is painted under one light (`SceneLight`): the high sun of the day, the low sun of a sunrise or a sunset, or the moon. The light is a
+parameter of the scene; the share style picks it (Day the high sun, Sunset the low sun, Night the moon, Time of day one of the three). Every shape has a
+paint for each light, or for some only: a sun; the clouds by day; the moon, the stars and the lamps at night (`Scene.only` in
+`design/sport-art/`, `ArtScene.under` in the app). The three share all shapes of the land, the people and the gear.
+
+**Which light** the style "Time of day" takes follows the height of the sun over the horizon in the middle of the activity, from its first start to
+its last end when sessions are joined (`SkyLight`, `shareLight`):
+
+| Sun | Light |
+|---|---|
+| 6° above the horizon or higher | day |
+| between 6° above and 6° below | low sun |
+| lower than 6° below | night |
+
+Up to 6° above the horizon photographers call the light golden, and at 6° below it the civil twilight ends. So a polar night at noon and a midnight
+sun get the right sky by themselves. The phone works the height out from the place of the start and the time in UTC by the formulas of the
+Astronomical Almanac (`SkyLight.sunHeight`, within half a degree), without a permission or a request. Without a place the clock of
+the activity decides by the hours of the beach on the Steps card (§2.1: day from 8:00, low sun from 5:00 and from 16:00, night from 19:00), and without
+any time it is a sunset. The light is settled with the first image: a part that loads later does not change the sky.
+
+**Day**
+
+- **Sky:** the blue of the day on the Steps card, paler over snow and hazy over the desert, with a few soft clouds that stand alone: a cloud moves to where neither
+  an edge, a hill, a palm, the sun nor the figure touches it, or goes. They have two silhouettes, also mirrored, and stand in other places in other scenes.
+  The sky runs in one gradient from the top of the image to the horizon, and a story with a map has two weaker clouds above it (`shareSkyClouds`).
+- **Sun:** high over the place of the low one, whole and clear of everything by half its radius, with two short stripes of light on the water under it.
+- **Colours:** the land keeps the bright colours of the sunset; the water is brighter, so that the dark figure stands out on it. Snow is white with light blue
+  shadows, and everybody casts a short one.
+- **Contour:** what a person rides, holds or wears keeps its colours and has a thin dark line around it (`ArtPaint.Outlined`), because orange, yellow and white
+  are too close to a bright sky, sand and snow. A rope or a chain, too thin for that, is dark.
+
+**Night**
 
 - **Sky:** dark blue to violet, never black, with small stars between everything that stands in it: none on the land or the sea, at the horizon or
   behind the text.
@@ -333,12 +362,15 @@ lamps at night (`Scene.only` in `design/sport-art/`, `ArtScene.under` in the app
   Where an image has room for neither a lamp nor the moon, as under a map, runners, walkers and skaters wear a headlamp too. A beam has no hard edge: it fades along its way
   and to its sides, with its pool of light over its end. Water sports, downhill skiing and ice
   skating have only the moon.
-- **Halls** are lit by their lamps; their windows show the night sky with a few stars. A lamp that the edge of the image would cut is left out.
-- **Readable:** the figure and the colours of its gear keep 3:1 to what is behind them along most of their outline (a person at least 80 %, gear
-  60 %; the rest crosses court lines, snow tracks, spray or other gear), in every setting and on every pool of light. A sail and
-  a wing keep their colours and are deeper in the part before which the rider stands. Buoys are dim and stand clear of the moonlight, so that none looks like a sun.
+- **Halls** are lit by their lamps; their windows show the sky of the light, at night with a few stars. A lamp that the edge of the image would cut is left out.
 
-`NightSceneTest` checks these rules, `ShareScenePlacementTest` the composition under both lights. **Outlines** are curves through the points of the data
+**Readable:** by day and at night the figure and the colours of its gear keep 3:1 to what is behind them along most of their outline (a person at least 80 %,
+gear 60 %; the rest crosses court lines, snow tracks, spray or other gear), in every setting and on every pool of light. A contour counts for its shape, and
+the colour keeps 3:1 to it. At night a sail and a wing keep their colours and are deeper in the part before which the rider stands, and buoys are dim and stand clear
+of the moonlight, so that none looks like a sun.
+
+`DaySceneTest`, `NightSceneTest` and `SceneReadableTest` check these rules, `ShareScenePlacementTest` the composition under every light, `SkyLightTest` and
+`ShareLightTest` the height of the sun and the choice. **Outlines** are curves through the points of the data
 (`SceneOutline.kt`), so a sun is round and a wave smooth in a full-size image (`SceneOutlineTest`).
 
 ## 8. Scene families

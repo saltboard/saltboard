@@ -4,13 +4,14 @@
 """Writes SportArtLocalData.kt: the local scenes of docs/ux-art.md §7.
 
 - Land sports: one full scene per (sport, setting) from settings.py.
-- Water sports: per (sport, setting) only the paints of the environment layers that change (layer index -> light and dark
-  paint), and per setting one far shore; the app joins them with the sport's scene, so no geometry is duplicated.
+- Water sports: per (sport, setting) only the paints of the environment layers that change (layer index -> its paint in
+  each light), and per setting one far shore; the app joins them with the sport's scene, so no geometry is duplicated.
 - The ground colours of every setting, for the contrast tests.
 - The road and paving colours of every setting and the figure ink, for the contrast test of a person on the road.
 
     python3 gen_local_kt.py
 """
+import functools
 import os
 import re
 
@@ -18,9 +19,9 @@ import land
 import scenes
 import settings
 import water_shore
-from art import PAL, check_bottom_row, check_standing
+from art import PAL, THEMES, check_bottom_row, check_standing, cloud_spans
 from out import KT_HELPERS, all_spans, kt_layer, kt_paint, kt_scene, kt_spans, path_d
-from sky import check_night
+from sky import CLOUDS, check_lights, cloud
 
 # SPDX header of the generated file (REUSE, CONTRIBUTING.md "Licence headers"). The year is the year the
 # file was first generated: it stays on every regeneration, never the current year or a range.
@@ -44,14 +45,14 @@ LAND_OF = dict({k: k for k in SETTING_ALL}, winter_coast='winter')  # a coast in
 
 
 def water_paints(motif, setting):
-    """Layer index -> light and dark paint for every environment layer of the sport's scene that the water of [setting]
+    """Layer index -> its paints for every environment layer of the sport's scene that the water of [setting]
     recolours, in the order of the layers the Kotlin scene keeps (empty geometries are skipped there too)."""
     palette = settings.WATER_OF_SETTING[setting]
     if palette is None:
         return {}
     inland = water_shore.INLAND if setting in water_shore.LAKES else {}
     sc = inland.get(motif, scenes.SCENES[motif])()
-    maps = {t: settings.water_colours(palette, t) for t in ('light', 'dark')}
+    maps = {t: settings.water_colours(palette, t) for t in THEMES}
     out = {}
     for i, (g, paints) in enumerate(sc.layers):
         assert path_d(g), '%s: layer %d is empty' % (sc.name, i)
@@ -71,6 +72,21 @@ def local_water(motif, setting):
     return sc
 
 
+def common(own, free):
+    """What two lists of places have in common."""
+    return [[max(a, c), min(b, d)] for a, b in own for c, d in free if max(a, c) <= min(b, d)]
+
+
+def shore_places(setting):
+    """Kind -> the places that the far shore of [setting] leaves free for a light of the sky, and for all the clouds."""
+    sc = water_shore.with_shore('foil', setting, {})
+    spans = {kind: free for kind, free in all_spans(sc).items() if isinstance(kind, str)}
+    first = next(p for p in sc.parts if p['kind'] == 'Cloud')
+    # Each sport has clouds of its own (sky.CLOUDS); these places suit all of them.
+    every = [dict(first, shape=g, box=g.bounds) for at in {at for row in CLOUDS for at in row} for g in (cloud(*at),)]
+    return dict(spans, Cloud=functools.reduce(common, [cloud_spans(sc, part) for part in every]))
+
+
 def argb(c):
     return '0xFF%sL' % c.lstrip('#').upper()
 
@@ -84,7 +100,7 @@ def main():
             sc = land.LAND[m](k)
             check_bottom_row(sc)
             check_standing(sc)
-            check_night(sc)
+            check_lights(sc)
             parts.append(kt_scene(sc, fn))
             land_when += ['        SportMotif.%s to SceneSetting.%s -> %s()' % (MOTIF[m], SETTING_ALL[app], fn)
                           for app, of in LAND_OF.items() if of == k]
@@ -94,24 +110,25 @@ def main():
             sc = local_water(m, k)
             check_bottom_row(sc)
             check_standing(sc)
-            check_night(sc)
+            check_lights(sc)
             if k in water_shore.SHORES:
-                # The app gives the sun and the moon the places that both the sport's water and the land leave free.
-                free = suns.setdefault(k, all_spans(water_shore.with_shore('foil', k, {})))
+                # The app gives the lights of the sky and the clouds the places that both the sport's water and the land leave free.
+                free = suns.setdefault(k, shore_places(k))
                 inland = water_shore.INLAND if k in water_shore.LAKES else {}
                 own = all_spans(inland.get(m, scenes.SCENES[m])())
                 for kind, spans in all_spans(sc).items():
-                    both = [[max(a, c), min(b, d)] for a, b in own[kind] for c, d in free[kind] if max(a, c) <= min(b, d)]
-                    assert both and all(any(a <= c and d <= b for a, b in spans) for c, d in both), '%s in %s: the %s has the places %s, not %s' % (
+                    cloud = not isinstance(kind, str)
+                    both = common(own[kind], free['Cloud' if cloud else kind])
+                    assert (both or cloud) and all(any(a <= c and d <= b for a, b in spans) for c, d in both), '%s in %s: the %s has the places %s, not %s' % (
                         m, k, kind, spans, both)
-            rows = '\n'.join('        %d to (%s to %s),' % (i, kt_paint(p['light']), kt_paint(p['dark']))
+            rows = '\n'.join('        %d to P(%s),' % (i, ', '.join(kt_paint(p[t]) for t in THEMES))
                              for i, p in water_paints(m, k).items())
             if not rows:
                 continue
             if rows not in fns:
                 fns[rows] = 'water%s%s' % (MOTIF[m], SETTING_ALL[k])
-                parts.append('/** %s on the water of %s: environment layer index -> (light, dark) paint, null where the layer is not there. */\n'
-                             'private fun %s(): Map<Int, Pair<ArtPaint?, ArtPaint?>> = mapOf(\n%s\n)\n'
+                parts.append('/** %s on the water of %s: environment layer index -> its paints. */\n'
+                             'private fun %s(): Map<Int, ArtPaints> = mapOf(\n%s\n)\n'
                              % (MOTIF[m], settings.LABEL[k], fns[rows], rows))
             water_when.append('        SportMotif.%s to SceneSetting.%s -> %s()' % (MOTIF[m], SETTING_ALL[k], fns[rows]))
     for k in water_shore.SHORES:
@@ -144,14 +161,16 @@ def main():
 package io.github.saltboard.core.ui.art
 
 %s
+private fun P(light: ArtPaint?, day: ArtPaint?, dark: ArtPaint?) = ArtPaints(light, day, dark)
+
 /** The land scene of [motif] in [setting]; null for the tropical setting and for sports without local scenes. */
 internal fun localLandScene(motif: SportMotif, setting: SceneSetting): ArtScene? = when (motif to setting) {
 %s
     else -> null
 }
 
-/** The paints that the water of [setting] gives the environment layers of [motif]'s scene (layer index -> light, dark). */
-internal fun waterPaints(motif: SportMotif, setting: SceneSetting): Map<Int, Pair<ArtPaint?, ArtPaint?>> = when (motif to setting) {
+/** The paints that the water of [setting] gives the environment layers of [motif]'s scene (by layer index). */
+internal fun waterPaints(motif: SportMotif, setting: SceneSetting): Map<Int, ArtPaints> = when (motif to setting) {
 %s
     else -> emptyMap()
 }
@@ -165,7 +184,7 @@ internal fun waterShore(setting: SceneSetting): List<ArtLayer> = when (setting) 
 /** Where a [waterShore] is painted among the layers of a water scene: after its sky with the lights and its far water. */
 internal const val WATER_SHORE_AT = %d
 
-/** The places over the [waterShore] of [setting] where the land leaves the sun or the moon ([kind]) whole. */
+/** The places over the [waterShore] of [setting] where the land leaves a light of the sky or a cloud ([kind]) whole. */
 internal fun waterShoreFree(setting: SceneSetting, kind: ScenePartKind): List<SceneSpan> = when (setting to kind) {
 %s
     else -> emptyList()

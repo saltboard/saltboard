@@ -3,7 +3,6 @@
 
 package io.github.saltboard.feature.share
 
-import io.github.saltboard.core.ui.art.SceneLight
 import io.github.saltboard.core.ui.art.SportMotif
 import io.github.saltboard.core.ui.session.SessionMetricKind
 import org.junit.Assert.assertEquals
@@ -63,20 +62,6 @@ class ShareSceneTest {
         assertNull(shareScene("multi_sport", surfArt = true))
         assertNull(shareScene("resort_skiing", surfArt = false))
         assertNull(shareScene(null, surfArt = true))
-    }
-
-    @Test
-    fun sceneIsTintedPerStyle() {
-        val sunset = ShareSceneTint(SceneLight.Sun, wash = null)
-        val night = ShareSceneTint(SceneLight.Moon, wash = null)
-        assertEquals(sunset, shareSceneTint(ShareStyle.Sunset, darkTheme = false))
-        assertEquals(night, shareSceneTint(ShareStyle.Night, darkTheme = false))
-        val lagoon = shareSceneTint(ShareStyle.Lagoon, darkTheme = true)
-        assertEquals(SceneLight.Sun, lagoon.light)
-        assertEquals(LAGOON_SCENE_WASH, lagoon.wash)
-        // Match theme follows the phone: Sunset in light, Night in dark.
-        assertEquals(sunset, shareSceneTint(ShareStyle.MatchTheme, darkTheme = false))
-        assertEquals(night, shareSceneTint(ShareStyle.MatchTheme, darkTheme = true))
     }
 
     @Test

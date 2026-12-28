@@ -18,7 +18,7 @@ class StepsBeachColoursTest {
     private fun ArtPaint?.colours(): List<Int> = when (this) {
         is ArtPaint.Solid -> listOf(argb.toInt())
         is ArtPaint.Linear -> stops.map { it.second.toInt() }
-        is ArtPaint.Radial, null -> error("$this is no colour of the beach")
+        is ArtPaint.Outlined, is ArtPaint.Radial, null -> error("$this is no colour of the beach")
     }
 
     @Test

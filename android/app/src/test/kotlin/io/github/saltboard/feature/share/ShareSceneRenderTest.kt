@@ -61,7 +61,7 @@ class ShareSceneRenderTest {
             val mapShown = case.mapMode != ShareMapMode.None
             val scene = checkNotNull(model.scene) { case.label }
             val core = sportCore(scene, model.sceneSetting)
-            val parts = sportSceneParts(scene, model.sceneSetting, model.sceneTint.light)
+            val parts = sportSceneParts(scene, model.sceneSetting, model.palette.light)
             val place = shareScenePlacement(f, mapShown, core, parts, covers)
             val rect = place.toImage(core.reach, f.widthPx.toFloat())
             val spaces = shareCoreSpaces(f, mapShown, covers)

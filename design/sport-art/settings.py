@@ -18,7 +18,7 @@ from shapely import affinity
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
-from art import COARSE, HORIZON, PAL, VH, X0, X1, Scene, lin, solid, stroke, wave_pts, wave_y
+from art import COARSE, DAY_SKY, HORIZON, PAL, THEMES, VH, X0, X1, Scene, lin, solid, stroke, wave_pts, wave_y
 from out import widest
 from props import tree
 from sky import lights, moon_glade, sun_glint
@@ -140,7 +140,20 @@ SET['tropical'] = {
 }
 
 
+# By day a setting has the colours of its evening under a clear blue sky, paler over snow and hazy over the desert.
+DAY = {
+    'tropical': dict(shore=[(0, '#1790B4', 1), (0.45, '#24B4C3', 1), (0.8, '#72DFD4', 1), (1, '#C9F5E8', 1)]),
+    'coast': dict(far=g2('#ACE0E9', '#6FC0D4'), w1='#57AECB', w2='#459EBF', w3='#3990B2', w4='#3387AA',
+                  shore=[(0, '#3A93B5', 1), (0.5, '#5CB4CB', 1), (0.82, '#94D6DB', 1), (1, '#D2EFE9', 1)]),
+    'winter': dict(sky=g3('#6DB6E6', '#A6D3F0', '#E3F2FB'), far=g2('#C3DDEB', '#97BFD8'), w1='#79ABCA', w2='#669BBD', w3='#578EB1', w4='#4E86AA'),
+    'desert': dict(sky=g3('#55B0E8', '#A0D6F0', '#EDF0E4')),
+}
+DAY['bare'] = DAY['winter']
+
+
 def pal(setting, theme):
+    if theme == 'day':
+        return dict(pal(setting, 'light'), sky=DAY_SKY) | DAY.get(setting, {})
     p = dict(PAL[theme])
     p.update(SET[setting][theme])
     return p
@@ -152,23 +165,23 @@ class LocalScene(Scene):
     def __init__(self, name, setting):
         super().__init__(name)
         self.setting = setting
-        self.P = {t: pal(setting, t) for t in ('light', 'dark')}
+        self.P = {t: pal(setting, t) for t in THEMES}
         self.lit = True
         self.sun_x = None  # where the sun and the moon are painted: what stands beside the road is lit from there
 
-    def add(self, g, light, dark=None):
+    def add(self, g, light, dark=None, day=None):
         if g is None or g.is_empty:
             return
         if widest(g) > WIDE:
             g = g.simplify(SIMPLIFY, preserve_topology=True).buffer(0)
-        super().add(g, light, dark)
+        super().add(g, light, dark, day)
 
     def addp(self, g, key, a=1.0, a_dark=None):
-        self.add(g, solid(self.P['light'][key], a), solid(self.P['dark'][key], a if a_dark is None else a_dark))
+        self.add(g, solid(self.P['light'][key], a), solid(self.P['dark'][key], a if a_dark is None else a_dark), solid(self.P['day'][key], a))
 
     def addg(self, g, key, y0, y1):
         """A vertical gradient from the palette's stop list."""
-        self.add(g, lin(0, y0, 0, y1, *self.P['light'][key]), lin(0, y0, 0, y1, *self.P['dark'][key]))
+        self.add(g, *[lin(0, y0, 0, y1, *self.P[t][key]) for t in ('light', 'dark', 'day')])
 
 
 # What a post without a map shows around the figure of a land scene (`ShareScenePlacementTest`): a summit there is whole.
@@ -399,7 +412,7 @@ WATER_MOTIFS = ['wakesurf', 'wakeboard', 'surf', 'kitesurf', 'windsurf', 'wingfo
 
 def water_colours(water, theme):
     """Tropical colour -> water-palette colour for the environment paints (sky, sun, sea)."""
-    t, s = PAL[theme], SET[WATER[water]][theme]
+    t, s = PAL[theme], pal(WATER[water], theme)
     m = {}
     for key in ('sky', 'sun', 'far') if theme == 'light' else ('sky', 'far'):
         for (_, ca, _), (_, cb, _) in zip(t[key], s[key]):
@@ -422,6 +435,8 @@ def recolour(paint, theme, m):
     with the kite and wing accents, but those gradients run sideways or include other colours), or a solid sea band.
     """
     if paint is None:
+        return None
+    if paint[0] == 'outlined':
         return None
     if paint[0] == 'solid':
         c = paint[1].upper()

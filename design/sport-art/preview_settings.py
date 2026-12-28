@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 """Preview sheets of the local scenes (docs/ux-art.md §7): one row per land sport, one column per setting
-(tropical first), in light and dark; and the water sports in their water palettes.
+(tropical first), under each light; and the water sports in their water palettes.
 
     python3 preview_settings.py OUT_DIR
 """
@@ -14,8 +14,8 @@ from PIL import Image
 import land
 import scenes
 import settings
-from art import VH, VW
-from out import render_png, scene_svg_body
+from art import THEMES, VH, VW
+from out import render_png, save_sheet, scene_svg_body
 from gen_local_kt import local_water
 
 CROP = 420  # the share image shows 420 of the 600 viewport units
@@ -39,8 +39,7 @@ def sheet(rows, theme, path):
     for r, row in enumerate(tiles):
         for c, t in enumerate(row):
             img.paste(t, (gap + c * (tw + gap), gap + r * (th + gap)))
-    img.convert('RGB').quantize(colors=256, dither=Image.Dither.NONE).save(path, optimize=True)
-    print('wrote', path)
+    save_sheet(img if theme == 'day' else img.convert('RGB').quantize(colors=256, dither=Image.Dither.NONE), path, theme)
 
 
 if __name__ == '__main__':
@@ -48,6 +47,6 @@ if __name__ == '__main__':
     os.makedirs(out, exist_ok=True)
     on_land = [[scenes.SCENES[m]()] + [land.LAND[m](k) for k in settings.SETTINGS] for m in land.LAND]
     water = [[scenes.SCENES[m]()] + [local_water(m, k) for k in settings.WATER_SETTINGS] for m in settings.WATER_MOTIFS]
-    for theme in ('light', 'dark'):
-        sheet(on_land, theme, os.path.join(out, 'local-scenes-land-%s.png' % theme))
-        sheet(water, theme, os.path.join(out, 'local-scenes-water-%s.png' % theme))
+    for theme in THEMES:
+        sheet(on_land, theme, os.path.join(out, 'local-scenes-land-%s' % theme))
+        sheet(water, theme, os.path.join(out, 'local-scenes-water-%s' % theme))

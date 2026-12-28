@@ -89,15 +89,21 @@ class ShareModelTest {
         assertEquals(options, ShareOptions.decode(options.encode()))
         assertEquals(ShareOptions(), ShareOptions.decode(null))
         assertEquals(ShareOptions(), ShareOptions.decode("Banner|Neon|3D"))
-        assertEquals(ShareStyle.Night, ShareStyle.MatchTheme.resolve(darkTheme = true))
-        assertEquals(ShareStyle.Sunset, ShareStyle.MatchTheme.resolve(darkTheme = false))
+    }
+
+    /** A phone may still have the style that Day has taken the place of. */
+    @Test
+    fun aSavedLagoonReadsAsDay() {
+        val saved = ShareOptions.decode("Post|Lagoon|None|0|1|1")
+        assertEquals(ShareStyle.Day, saved.style)
+        assertEquals("Post|Day|None|0|1|1", saved.encode())
     }
 
     /** Choices stored without the name switch keep everything else; the name stays hidden. */
     @Test
     fun choicesWithoutTheNameSwitchHideTheName() {
         assertFalse(ShareOptions().showName)
-        val saved = ShareOptions.decode("Post|Lagoon|None|0|1")
+        val saved = ShareOptions.decode("Post|Night|None|0|1")
         assertEquals(ShareFormat.Post, saved.format)
         assertTrue(saved.showPlace)
         assertFalse(saved.showName)

@@ -7,7 +7,7 @@ Requirements: Python 3 with shapely, cairosvg and Pillow.
 | File | What |
 |---|---|
 | `art.py` | Palette, viewport (600 × 216), geometry helpers, the `Scene` class |
-| `sky.py` | The sun, the moon and the stars with their reflections, and the rules of the night sky |
+| `sky.py` | The low sun, the high sun, the moon and the stars with their reflections, the clouds, and the rules of the sky |
 | `lamps.py` | The lamps of the night: street lamps, floodlights, headlamps, the lights of a bike |
 | `scenes.py` | The tropical scene (the default) of the sports of `water.py` and `land.py` |
 | `land.py` | The land scenes in every setting: run, trail run, walk, hike, cycling, with their roads and paths |
@@ -26,7 +26,7 @@ Requirements: Python 3 with shapely, cairosvg and Pillow.
 | `gen_local_kt.py` | Writes `SportArtLocalData.kt` (land scenes per setting, water paints and far shores, ground colours) |
 | `preview.py` | Phone-size header previews of the tropical scenes |
 | `preview_settings.py` | Preview sheets of the local scenes (`previews/`) |
-| `preview_sports.py` | Every sport's scene with its figure (`previews/sports-{light,dark}.png`) |
+| `preview_sports.py` | Every sport's scene with its figure (`previews/sports-*`) |
 | `family_scene.py` | The scene of a family: one environment per setting plus one foreground per sport (`docs/ux-art.md` §8) |
 | `families.py` | The list of the families, and the scenes of the board family and of more running and cycling |
 | `winter.py` | The snow scenes: slopes, trails and a frozen lake |
@@ -47,6 +47,9 @@ the first file that has it, and stops when a file is not fresh.
     python3 gen_kt.py && python3 gen_local_kt.py && python3 gen_family_kt.py && python3 preview_settings.py previews \
         && python3 preview_sports.py previews && python3 preview_families.py previews
 
+The sheets of the day are half as large and in WebP (`save_sheet` in `out.py`), because they are there for the colours: the shapes are in the
+sheets of the other lights.
+
 Never edit the generated Kotlin files by hand; change the generator and run it again.
 
 **Shapes are written once.** A layer in the generated files is a place, a shape and its paints: `L(x, y, shape, …)`. The shape is
@@ -61,10 +64,26 @@ that a curve would leave by more than 0.2 units (0.6 in the landscape) is straig
 the waves. The data holds whole tenths, and that rounding dents a small circle with many points: `disc` and `arc` in `art.py` take few points that lie close to the
 grid, painted `with sc.exactly()`.
 
-## Night
+## Lights
 
-Every shape has a paint under the sun ('light') and under the moon ('dark'). What is painted in `with sc.only('dark')` is there at night only, and `only('light')`
-by day only (`docs/ux-art.md` §7.7). Rules, checked by `check_night` in `sky.py` and by `NightSceneTest`:
+Every shape has a paint under the low sun ('light'), the high sun ('day') and the moon ('dark'); without a paint of its own the day takes that of the low sun. What is
+painted in `with sc.only('dark')` is there at night only, `only('light', 'day')` under both suns, and so on (`docs/ux-art.md` §7.7).
+
+### Day
+
+The day costs little data: only the sky, the water, the sun and what a person rides or wears have a paint of their own (`PAL['day']`, `settings.DAY`). Rules, checked by
+`check_lights` in `sky.py`, `DaySceneTest` and `SceneReadableTest`:
+
+- the high sun stands over the place of the low one, whole over every hill, and its reflection straight under it;
+- each cloud is a part of its own (`Cloud`), so that the image can move it to free sky; `sky.CLOUDS` has four groups of them, which `Scene.sky_key` picks from;
+- gear is painted with `sc.gear` or `sc.piece`, which give it a dark contour by day (`art.outlined`). The app and the previews draw it as a line, so it needs no shape.
+  A rope or a chain is too thin for one: `sc.cord` paints it dark;
+- figure and contours keep 3:1 to what is behind them, so a colour of the ground or the water has a luminance of about 0.2 or more by day;
+- shadows are short: `snow.add_cast` paints a long one for the low sun and the moon and a short one for the day.
+
+### Night
+
+Rules, checked by `check_lights` in `sky.py`, `NightSceneTest` and `SceneReadableTest`:
 
 - no sun at night, and no moon, star or lamp by day;
 - the moon stands over the place of the sun (`sun_x`), from which the scene is lit, and its reflection straight under it;
@@ -140,7 +159,7 @@ Every figure (share scenes, water-sport icons) follows these:
 | Table tennis | Over bent knees at the end of the table, the bat in front above the table |
 | Squash | A lunge: the front knee over the foot, the back leg stretched, the racket low in front |
 
-`preview_sports.py` renders every sport's scene with its figure (`previews/sports-{light,dark}.png`) to check these.
+`preview_sports.py` renders every sport's scene with its figure (`previews/sports-*`) to check these.
 
 ## Water scenes
 
@@ -224,7 +243,7 @@ size and place that the rules of the sport give them, and everything runs to one
 - the ink of the figure keeps 3:1 on every wall and floor it stands before, by day and at night (`halls.check_ink`).
 
 **Rooms:** warm walls and a blue-grey floor in the gym, pale walls and light wood in the hall. The large windows show the sky of the
-style and a few trees, never the sea; at night the lamps between them shine. All rooms have their windows at the same places, so the
+light and a few trees, never the sea; at night the lamps between them shine. All rooms have their windows at the same places, so the
 shapes are written once. An indoor scene is an `IndoorScene`: the same shapes and colours in every setting.
 
 **Outdoor courts** lie behind a clipped hedge, with the trees or palms of the setting behind it, and their surround runs down to the
@@ -241,7 +260,7 @@ The share image moves the sun and the props of a scene, so each scene says what 
 - `with sc.part(kind, …):` makes one **part** of all that is painted inside: `Lamp`, `Headlamp`, `Prop`, `Landmark`, `Scenery` or `Window`. A new
   palm, tree, buoy or building is always a part, and stands on ground that is level enough to move sideways; on a slope it
   is `Scenery`, which stays.
-- `sc.sky_light` and `sc.reflected` mark the sun and the moon and their reflections.
+- `sc.sky_light` and `sc.reflected` mark the suns and the moon and their reflections; `sky.clouds` makes the clouds.
 - What is neither is background (sky, sea, ground, road, court, mountains) and has to look right cut at any place.
 
 ## Bottom-row rule

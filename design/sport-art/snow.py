@@ -37,6 +37,17 @@ def cast(g, x, y, sun_x, length=0.9):
     return flat
 
 
+NOON = 0.16  # the length of a shadow under the high sun
+
+
+def add_cast(sc, g, x, y, sun_x, length=0.9, a=0.42):
+    """Paints the shadow of [g] (`cast`), which is [length] long under the low sun and the moon and short under the high sun."""
+    with sc.only('light', 'dark'):
+        sc.addp(cast(g, x, y, sun_x, length), 'cast', a, 0.6)
+    with sc.only('day'):
+        sc.addp(cast(g, x, y, sun_x, NOON), 'cast', a)
+
+
 # ------------------------------------------------------------------ trees
 TIERS = ((0.30, 0.02, 0.44), (0.245, 0.25, 0.64), (0.19, 0.46, 0.82), (0.125, 0.66, 1.0))  # half width, foot and top, in shares of the height
 
@@ -71,7 +82,7 @@ def spruce(sc, x, y, h):
     sc.addp(snow.intersection(shade), 'back2', 0.75, 0.6)
     # An uneven mound hides the foot and fades into the snow around it.
     mound = Polygon([(x + px * h, y - up * h) for px, up in MOUND])
-    paints = [lin(0, y - 0.09 * h, 0, y + 0.05 * h, (0, c, 1), (0.45, c, 1), (1, c, 0)) for c in (sc.P['light']['snow'], sc.P['dark']['snow'])]
+    paints = [lin(0, y - 0.09 * h, 0, y + 0.05 * h, (0, c, 1), (0.45, c, 1), (1, c, 0)) for c in (sc.P['light']['snow'], sc.P['dark']['snow'], sc.P['day']['snow'])]
     sc.add(mound, *paints)
     sc.loose.add(len(sc.layers) - 1)
 
@@ -112,8 +123,8 @@ def grove(sc, draw, *each):
     shorter. That of a tree near the sun falls away from it, so that it is not in the way of the sun."""
     for x, y, h in each:
         shape = unary_union([_bough(x, y, h, *t) for t in TIERS]) if draw is spruce else bare_shape(x, y, h)
-        sc.addp(cast(shape, x, y, min(sc.sun_x, x - 60) if sc.sun_x < 300 else sc.sun_x, length=0.55), 'cast', 0.42 if sc.setting == 'winter' else 0.3, 0.6)
-        sc.loose.add(len(sc.layers) - 1)
+        add_cast(sc, shape, x, y, min(sc.sun_x, x - 60) if sc.sun_x < 300 else sc.sun_x, length=0.55, a=0.42 if sc.setting == 'winter' else 0.3)
+        sc.loose |= {len(sc.layers) - 2, len(sc.layers) - 1}
     for tree in each:
         draw(sc, *tree)
 

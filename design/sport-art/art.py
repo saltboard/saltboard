@@ -23,6 +23,14 @@ def solid(c, a=1.0):
     return ('solid', c, a)
 
 
+CONTOUR = 1.5  # units: the width of the line around a shape, half of which shows
+
+
+def outlined(c):
+    """The colour [c] with a contour in the ink of the figure."""
+    return ('outlined', c, 1.0)
+
+
 def lin(x0, y0, x1, y1, *stops):
     """stops: (offset, '#RRGGBB', alpha)"""
     return ('lin', x0, y0, x1, y1, list(stops))
@@ -167,38 +175,63 @@ PAL = {
         shadow='#06121F',
     ),
 }
+# The day: the colours of the evening under the clear sky of the Steps card's day, whose sun stands high (sky.py), on brighter water. What a
+# person rides or wears has a thin dark contour (`outlined`), as its bright colours are too close to those of the day.
+DAY_SKY = [(0, '#58B9EE', 1), (0.6, '#93D5F6', 1), (1, '#D3F0FA', 1)]
+PAL['day'] = dict(PAL['light'], sky=DAY_SKY, w1='#2DB6C8', w2='#24A3BD', w3='#1C93B1', w4='#1A87A9')
+
+THEMES = ('light', 'day', 'dark')  # the three lights of a scene: the low sun, the high sun and the moon
+
+
+def by_light(paint):
+    """The paint that [paint] makes of the palette of each light, in the order that `Scene.add` takes."""
+    return [paint(PAL[theme]) for theme in ('light', 'dark', 'day')]
 
 
 def opaque(paint, least=1.0):
     """Whether [paint] covers what is behind it: its opacity is [least] or more everywhere. None is a layer that is not there."""
     if paint is None:
         return False
-    return paint[2] >= least if paint[0] == 'solid' else all(a >= least for _, _, a in paint[5])
+    return paint[2] >= least if paint[0] in ('solid', 'outlined') else all(a >= least for _, _, a in paint[5])
 
 
 SEEN_THROUGH = 0.8  # a layer less opaque than this in one theme, such as a fence or haze, does not hide the sun
 
 
 # The light that a scene is under, by the theme of its paints: what shines in the sky then, and how much of it the land may hide.
-SKY_LIGHT = {'light': ('Sun', 0.4), 'dark': ('Moon', 0.0)}
+SKY_LIGHT = {'light': ('Sun', 0.4), 'day': ('HighSun', 0.0), 'dark': ('Moon', 0.0)}
 
 
 def light_spans(sc, theme, end=None):
-    """Where the centre of the sun ([theme] 'light') or the moon ('dark') of [sc] may stand so that it is seen whole: from x to x, in
-    steps of 4 units. A hill or peak in front (any wide shape painted later, up to layer [end]) may rise over at most 0.4 of the sun and
-    must do so evenly, as at a real sunset; more on one side reads as a sun that is cut off. The moon stands higher, and nothing hides
-    it; in a scene with a lit side it also stays on its side of the figure. What one sees through (`SEEN_THROUGH`) does not count."""
+    """Where the centre of the low sun ([theme] 'light'), the high sun ('day') or the moon ('dark') of [sc] may stand so that it is seen
+    whole: from x to x, in steps of 4 units. A hill or peak in front (any wide shape painted later, up to layer [end]) may rise over at
+    most 0.4 of the low sun and must do so evenly, as at a real sunset; more on one side reads as a sun that is cut off. The high sun and
+    the moon stand higher, and nothing hides them; in a scene with a lit side they also stay on their side of the figure. What one sees through (`SEEN_THROUGH`) does not count."""
     kind, most = SKY_LIGHT[theme]
     part = next((p for p in sc.parts if p['kind'] == kind), None)
     if part is None:
         return []
+    x0, _, x1, _ = part['box']
+    side = (20, 580) if theme == 'light' or not sc.lit else (20, 280) if (x0 + x1) / 2 < 300 else (320, 580)
+    return free_spans(sc, part, theme, most, side, end)
+
+
+def cloud_spans(sc, part, end=None):
+    """Where the centre of the cloud [part] of [sc] may stand so that no hill or peak hides any of it, as in `light_spans`."""
+    return free_spans(sc, part, 'day', 0.0, (20, 580), end)
+
+
+def free_spans(sc, part, theme, most, side, end):
+    """The places from [side] to [side] where the land in front hides at most the share [most] of [part] under the light [theme]."""
     props = {i for p in sc.parts for i in p['layers']}
-    front = unary_union([g for i, (g, paints) in enumerate(sc.layers[:end])
-                         if i > part['layers'][0] and i not in props and g.bounds[2] - g.bounds[0] > 300
-                         and paints[theme] and all(p is None or opaque(p, SEEN_THROUGH) for p in paints.values())])
+    before = tuple(i for i, (g, paints) in enumerate(sc.layers[:end])
+                   if i > part['layers'][0] and i not in props and g.bounds[2] - g.bounds[0] > 300
+                   and paints[theme] and all(p is None or opaque(p, SEEN_THROUGH) for p in paints.values()))
+    if before not in sc.fronts:
+        sc.fronts[before] = unary_union([sc.layers[i][0] for i in before])
+    front = sc.fronts[before]
     x0, y0, x1, y1 = part['box']
     middle, spans = (x0 + x1) / 2, []
-    side = (20, 580) if theme == 'light' or not sc.lit else (20, 280) if middle < 300 else (320, 580)
     for x in range(side[0], side[1] + 1, 4):
         halves = [affinity.translate(part['shape'].intersection(half), x - middle)
                   for half in (box(x0, y0, middle, y1), box(middle, y0, x1, y1))]
@@ -224,6 +257,7 @@ def join(a, b):
 class Scene:
     def __init__(self, name, w=VW, h=VH):
         self.name, self.w, self.h = name, w, h
+        self.sky_key = name  # picks the clouds of the day (`sky.clouds`); the scenes that share an environment have the same
         self.layers = []  # (geom, {'light': paint, 'dark': paint})
         # The core of the scene: the figure and its gear, always whole in the share image. One bounding box per group
         # (figure, boat, kite, net ...), so that the sun may stand in the free space between them.
@@ -232,10 +266,11 @@ class Scene:
         self.lines = []  # boxes along the ropes and kite lines of the core
         # What the share image may move, scale or leave out (`part`): dicts of kind, layers, box and min_scale.
         self.parts = []
-        self.theme = None  # the only light in which what is painted now is there (`only`)
+        self.themes = THEMES  # the lights in which what is painted now is there (`only`)
         self.lit = False  # whether what stands in the scene has a side to the light and one in the shade (land scenes)
         self.exact = False  # whether the points of what is painted now are kept as they are (`exactly`)
         self.loose = set()  # layers of a part that need not be whole: the shadow of a tree and the snow at its foot
+        self.fronts = {}  # what `free_spans` has joined, by the numbers of the layers
         self.fine = False  # whether what is painted now keeps the FINE outline
 
     @contextlib.contextmanager
@@ -293,34 +328,37 @@ class Scene:
         self.parts.append(dict(kind=kind, layers=layers, box=bounds or painted, painted=painted, min_scale=min_scale))
 
     @contextlib.contextmanager
-    def only(self, theme):
-        """What is painted inside the block is there in one light only: 'light' under the sun, 'dark' under the moon."""
-        assert self.theme is None, '%s: one light inside another' % self.name
-        self.theme = theme
+    def only(self, *themes):
+        """What is painted inside the block is there in these lights only: 'light' under the low sun, 'day' under the high sun, 'dark' under
+        the moon."""
+        assert self.themes == THEMES, '%s: one light inside another' % self.name
+        self.themes = themes
         yield
-        self.theme = None
+        self.themes = THEMES
 
     def sky_light(self, kind, g, layers=1, room=None):
-        """Marks the last [layers] as the 'Sun' or the 'Moon', whose disc is [g]; `reflected` adds the reflection. [room]: what has to be
+        """Marks the last [layers] as the 'Sun', the 'HighSun' or the 'Moon', whose disc is [g]; `reflected` adds the reflection. [room]: what has to be
         whole in the image, by default the disc."""
         n = len(self.layers)
         whole = (room or g).bounds
         self.parts.append(dict(kind=kind, layers=list(range(n - layers, n)), box=whole, painted=whole, min_scale=1.0, shape=g))
 
     def reflected(self, kind):
-        """Marks the layer painted last as the reflection of the 'Sun' or the 'Moon': it stays under it."""
+        """Marks the layer painted last as the reflection of the 'Sun', the 'HighSun' or the 'Moon': it stays under it."""
         next(p for p in self.parts if p['kind'] == kind)['layers'].append(len(self.layers) - 1)
 
-    def add(self, g, light, dark=None):
+    def add(self, g, light, dark=None, day=None):
+        """Paints [g] under each light; without a [dark] or a [day] paint as under the low sun."""
         if g is None or g.is_empty:
             return
         if not self.exact:
             g = g.simplify(FINE if self.fine else COARSE, preserve_topology=True)
-        self.layers.append((g, {t: paint if self.theme in (None, t) else None for t, paint in (('light', light), ('dark', dark or light))}))
+        paints = {'light': light, 'day': day or light, 'dark': dark or light}
+        self.layers.append((g, {t: paints[t] if t in self.themes else None for t in THEMES}))
 
     def addp(self, g, key, a=1.0, a_dark=None):
-        """Paint from the palette key (same key in light and dark)."""
-        self.add(g, solid(PAL['light'][key], a), solid(PAL['dark'][key], a if a_dark is None else a_dark))
+        """Paint from the palette key (the same key in every light)."""
+        self.add(g, solid(PAL['light'][key], a), solid(PAL['dark'][key], a if a_dark is None else a_dark), solid(PAL['day'][key], a))
 
     def shadow(self, g):
         """The small flat shadow under a figure (land_figures.shadow, bikes.bike_shadow): part of the core, painted
@@ -328,10 +366,23 @@ class Scene:
         self.addp(g, 'shadow', 0.22, 0.40)
         self.mark(g)
 
+    def piece(self, g, key):
+        """Something that a person rides, holds or wears in the bright colour [key], by day with a contour (`outlined`)."""
+        self.add(g, solid(PAL['light'][key]), solid(PAL['dark'][key]), outlined(PAL['day'][key]))
+
     def gear(self, g, key, a=1.0, a_dark=None):
         """Equipment that belongs to the core (bike, board, rucksack, racket ...)."""
         with self.finely():
-            self.addp(g, key, a, a_dark)
+            if key in ('ink', 'rail', 'stripe'):
+                self.addp(g, key, a, a_dark)
+            else:
+                self.piece(g, key)
+        self.mark(g)
+
+    def cord(self, g, key):
+        """A rope or a chain of the core in the colour [key]. It is too thin for a contour, so by day it is dark."""
+        with self.finely():
+            self.add(g, solid(PAL['light'][key]), solid(PAL['dark'][key]), solid(PAL['day']['ink']))
         self.mark(g)
 
     def figure(self, g):

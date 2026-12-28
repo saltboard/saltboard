@@ -43,6 +43,15 @@ class ShareOptionsPolicyTest {
     }
 
     @Test
+    fun aSavedStyleStaysAndTimeOfDayIsTheStyleWithoutOne() {
+        // As saved before the style "Time of day" existed.
+        val saved = ShareOptionsPolicy.initial("running", "Post|Sunset|Map|1|0|0")
+        assertEquals(ShareStyle.Sunset, saved.style)
+        assertEquals(ShareStyle.TimeOfDay, ShareOptionsPolicy.initial("running", null).style)
+        assertEquals(ShareStyle.TimeOfDay, ShareStyle.entries.first())
+    }
+
+    @Test
     fun withoutASavedChoiceTheDefaultsUseTheSportsTrim() {
         val options = ShareOptionsPolicy.initial("wakeboarding", null)
         assertEquals(ShareOptions().format, options.format)

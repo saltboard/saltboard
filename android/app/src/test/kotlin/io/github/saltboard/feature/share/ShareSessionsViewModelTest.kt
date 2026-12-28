@@ -5,6 +5,7 @@ package io.github.saltboard.feature.share
 
 import android.graphics.Bitmap
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.core.ui.art.SceneLight
 import io.github.saltboard.core.ui.session.SessionMetricKind
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.Activity
@@ -205,6 +206,37 @@ class ShareSessionsViewModelTest {
         vm.undo()
         advanceUntilIdle()
         assertEquals("1", vm.waves)
+    }
+
+    /** The sky of the image does not change under the eyes of the person. */
+    @Test
+    fun aPartWhoseTimeComesLateLeavesTheLightAsItWas() = runTest(dispatcher) {
+        outings.stored = Outings().join(listOf(1, 4))
+        // No list of the day, so the time of a part comes with the part itself.
+        repo.listError = offline
+        val gate = CompletableDeferred<Unit>()
+        extras.result = { id ->
+            if (id == 1L) gate.await()
+            file(id)
+        }
+        val vm = open(id = 4L)
+        val light = { vm.state.value.content?.timeOfDay }
+        // 16:00 to 16:45, by the clock.
+        assertEquals(SceneLight.LowSun, light())
+        assertTrue(vm.sessions.waiting)
+
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertFalse(vm.sessions.waiting)
+        assertEquals(SceneLight.LowSun, light())
+
+        // Joined anew it is another image, whose times are known: the middle of 8:00 to 16:45.
+        vm.separate()
+        advanceUntilIdle()
+        assertEquals(SceneLight.LowSun, light())
+        vm.addSession(1L)
+        advanceUntilIdle()
+        assertEquals(SceneLight.HighSun, light())
     }
 
     /** A part that has not loaded is never left out silently: nothing can be shared meanwhile. */

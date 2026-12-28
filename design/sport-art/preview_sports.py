@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 # SPDX-License-Identifier: Apache-2.0
 
-"""Contact sheet of every sport's tropical scene with its figure (previews/sports-{light,dark}.png): the share-image
+"""Contact sheet of every sport's tropical scene with its figure (previews/sports-*): the share-image
 crop (420 of 600 units), to check the figure rules (README.md).
 
     python3 preview_sports.py previews
@@ -12,7 +12,8 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 
 import scenes
-from out import render_png, scene_svg_body
+from art import THEMES
+from out import render_png, save_sheet, scene_svg_body
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = os.path.join(HERE, '../../android/app/src/main/res/font/roboto_flex.ttf')
@@ -23,8 +24,8 @@ def sheet(theme):
     keys = list(scenes.SCENES)
     rows = (len(keys) + COLS - 1) // COLS
     W, H = PAD + COLS * (CW + PAD), PAD + rows * (LAB + CH + PAD)
-    bg = (0xF7, 0xFA, 0xF9) if theme == 'light' else (0x0E, 0x15, 0x14)
-    fg = '#171D1C' if theme == 'light' else '#DEE4E2'
+    bg = (0xF7, 0xFA, 0xF9) if theme != 'dark' else (0x0E, 0x15, 0x14)
+    fg = '#171D1C' if theme != 'dark' else '#DEE4E2'
     img = Image.new('RGB', (W * DPR, H * DPR), bg)
     d = ImageDraw.Draw(img)
     font = ImageFont.truetype(FONT, 13 * DPR)
@@ -41,10 +42,8 @@ def sheet(theme):
 
 def main(out):
     os.makedirs(out, exist_ok=True)
-    for theme in ('light', 'dark'):
-        path = os.path.join(out, 'sports-%s.png' % theme)
-        sheet(theme).save(path, optimize=True)
-        print('wrote', path)
+    for theme in THEMES:
+        save_sheet(sheet(theme), os.path.join(out, 'sports-%s' % theme), theme)
 
 
 if __name__ == '__main__':

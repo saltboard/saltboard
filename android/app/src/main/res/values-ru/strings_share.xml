@@ -11,9 +11,13 @@
     <string name="share_format_story">История %1$s</string>
     <string name="share_format_post">Пост %1$s</string>
     <string name="share_style">Стиль</string>
+    <string name="share_style_time">Время суток</string>
+    <string name="share_style_time_day">Время суток: день</string>
+    <string name="share_style_time_low_sun">Время суток: низкое солнце</string>
+    <string name="share_style_time_night">Время суток: ночь</string>
+    <string name="share_style_day">День</string>
     <string name="share_style_sunset">Закат</string>
     <string name="share_style_night">Ночь</string>
-    <string name="share_style_lagoon">Лагуна</string>
     <string name="share_style_match">Как тема</string>
     <string name="share_map">Карта</string>
     <string name="share_map_map">Карта</string>
@@ -24,7 +28,7 @@
     <string name="share_hide_ends_hint">Обрезается по %1$s м с обоих концов</string>
     <string name="share_show_place">Показывать место</string>
     <string name="share_show_place_hint">«%1$s» под датой</string>
-    <string name="share_privacy_note">Изображение создаётся на этом телефоне и попадает только туда, куда вы его отправите или сохраните. На нём дата, а не время старта, и нет скрытых данных о местоположении, но маршрут может показать, где проходила активность, а если их включить, то и название места и название активности. Нажмите на показатель в превью, чтобы заменить его.</string>
+    <string name="share_privacy_note">Изображение создаётся на этом телефоне и попадает только туда, куда вы его отправите или сохраните. На нём дата, а не время старта, и нет скрытых данных о местоположении, но маршрут может показать, где проходила активность, а если их включить, то и название места и название активности. В стиле «%1$s» небо показывает день, низкое солнце или ночь. Нажмите на показатель в превью, чтобы заменить его.</string>
     <string name="share_save">Сохранить изображение</string>
     <string name="share_share">Поделиться…</string>
     <string name="share_saved">Сохранено в Фото</string>

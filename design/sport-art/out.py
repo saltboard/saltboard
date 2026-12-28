@@ -10,7 +10,7 @@ from collections import Counter
 from shapely.geometry import Polygon, MultiPolygon, GeometryCollection
 from shapely.geometry.polygon import orient
 import cairosvg
-from art import SKY_LIGHT, light_spans
+from art import CONTOUR, PAL, SKY_LIGHT, THEMES, cloud_spans, light_spans
 from PIL import Image
 
 PREC = 1
@@ -118,6 +118,8 @@ def _hex(c):
 def svg_paint(paint, gid, defs):
     if paint[0] == 'solid':
         return 'fill="%s" fill-opacity="%.3f"' % (paint[1], paint[2])
+    if paint[0] == 'outlined':
+        return 'fill="%s"' % paint[1]
     kind, x0, y0, x1, y1, stops = paint[:6]
     st = ''.join('<stop offset="%s" stop-color="%s" stop-opacity="%.3f"/>' % (o, c, a) for o, c, a in stops)
     if kind == 'rad':
@@ -136,6 +138,8 @@ def scene_svg_body(sc, theme, prefix='g'):
         if not d:
             continue
         attr = svg_paint(paints[theme], '%s%d%s' % (prefix, i, theme), defs)
+        if paints[theme][0] == 'outlined':
+            body.append('<path d="%s" fill="none" stroke="%s" stroke-width="%s" stroke-linejoin="round"/>' % (curved(d), PAL[theme]['ink'], CONTOUR))
         body.append('<path d="%s" %s/>' % (curved(d), attr))
     return '<defs>%s</defs>%s' % (''.join(defs), ''.join(body))
 
@@ -145,6 +149,18 @@ def render_png(svg, w, h):
     return Image.open(io.BytesIO(png)).convert('RGBA')
 
 
+def save_sheet(img, path, theme):
+    """Writes the preview sheet [img] of the light [theme] to [path] with the ending of its format. The day shares its shapes with the other
+    lights and is there for its colours, so its sheet is half as large and in WebP, a quarter of the bytes."""
+    if theme == 'day':
+        path += '.webp'
+        img.convert('RGB').resize((img.width // 2, img.height // 2), Image.Resampling.LANCZOS).save(path, quality=60, method=6)
+    else:
+        path += '.png'
+        img.save(path, optimize=True)
+    print('wrote', path)
+
+
 # ------------------------------------------------------------------ Kotlin
 def kt_paint(p):
     if p is None:
@@ -152,6 +168,8 @@ def kt_paint(p):
     if p[0] == 'solid':
         a = round(p[2] * 255)
         return 'S(0x%02X%s)' % (a, _hex(p[1]))
+    if p[0] == 'outlined':
+        return 'O(0xFF%s)' % _hex(p[1])
     kind, x0, y0, x1, y1, stops = p[:6]
     st = ', '.join('%sf to 0x%02X%s' % (_f(o) if o not in (0, 1) else int(o), round(a * 255), _hex(c)) for o, c, a in stops)
     if kind == 'rad':
@@ -160,16 +178,27 @@ def kt_paint(p):
 
 
 # The functions that the rows of each generated file are written with.
-KT_HELPERS = '''/** The outline [shape] (rings of relative steps, which the fill closes) from its first point ([x], [y]). */
-private fun L(x: Float, y: Float, shape: String, light: ArtPaint, dark: ArtPaint) = ArtLayer("M$x,$y$shape", light, dark)
+KT_HELPERS = '''/** The outline [shape] (rings of relative steps, which the fill closes) from its first point ([x], [y]), with its paint under the low sun, the high sun and the moon. */
+private fun A(x: Float, y: Float, shape: String, light: ArtPaint?, day: ArtPaint?, dark: ArtPaint?) = ArtLayer("M$x,$y$shape", light, dark, day)
 
-/** An outline that is there by day only. */
-private fun D(x: Float, y: Float, shape: String, light: ArtPaint) = ArtLayer("M$x,$y$shape", light, null)
+/** An outline with one paint under both suns. */
+private fun L(x: Float, y: Float, shape: String, light: ArtPaint, dark: ArtPaint) = A(x, y, shape, light, light, dark)
+
+/** An outline that is there under both suns only. */
+private fun D(x: Float, y: Float, shape: String, light: ArtPaint) = A(x, y, shape, light, light, null)
+
+/** An outline that is there under the low sun only. */
+private fun E(x: Float, y: Float, shape: String, light: ArtPaint) = A(x, y, shape, light, null, null)
+
+/** An outline that is there under the high sun only. */
+private fun H(x: Float, y: Float, shape: String, day: ArtPaint) = A(x, y, shape, null, day, null)
 
 /** An outline that is there at night only. */
-private fun N(x: Float, y: Float, shape: String, dark: ArtPaint) = ArtLayer("M$x,$y$shape", null, dark)
+private fun N(x: Float, y: Float, shape: String, dark: ArtPaint) = A(x, y, shape, null, null, dark)
 
 private fun S(argb: Long) = ArtPaint.Solid(argb)
+
+private fun O(argb: Long) = ArtPaint.Outlined(argb)
 
 private fun G(x0: Float, y0: Float, x1: Float, y1: Float, vararg stops: Pair<Float, Long>) = ArtPaint.Linear(x0, y0, x1, y1, stops.toList())
 
@@ -199,9 +228,16 @@ def kt_layer(g, paints):
     if not d:
         return None
     x, y, steps = shape(d)
-    light, dark = paints['light'], paints['dark']
-    name = 'L' if light and dark else 'D' if light else 'N'
-    return '%s(%sf, %sf, "%s", %s)' % (name, _f(x), _f(y), steps, ', '.join(kt_paint(p) for p in (light, dark) if p))
+    light, day, dark = [paints[t] for t in THEMES]
+    if light == day:
+        name, shown = ('L' if dark else 'D', (light, dark)) if light else ('N', (dark,))
+    elif not light and not dark:
+        name, shown = 'H', (day,)
+    elif not day and not dark:
+        name, shown = 'E', (light,)
+    else:
+        return 'A(%sf, %sf, "%s", %s)' % (_f(x), _f(y), steps, ', '.join(kt_paint(p) for p in (light, day, dark)))
+    return '%s(%sf, %sf, "%s", %s)' % (name, _f(x), _f(y), steps, ', '.join(kt_paint(p) for p in shown if p))
 
 
 def share(paths):
@@ -215,7 +251,7 @@ def share(paths):
             files[path] = f.read()
         assert 'const val P_' not in files[path], 'run the three writers one after the other (README.md)'
     _write_once(files, r'"(l[-\d., lm]+)"', 'P_', 'internal const val %s = "%s"', '%s')
-    _write_once(files, r'(?m)(?<=^        )([LDN]\(.{60,}\))(?=,$)', 'l_', 'internal fun %s() = %s', '%s()')
+    _write_once(files, r'(?m)(?<=^        )([ALDEHN]\(.{60,}\))(?=,$)', 'l_', 'internal fun %s() = %s', '%s()')
     for path, text in files.items():
         with open(path, 'w') as f:
             f.write(text)
@@ -244,16 +280,22 @@ def kt_spans(spans):
 
 
 def all_spans(sc, end=None):
-    """Kind -> the places of the sun and of the moon (art.py `light_spans`)."""
-    return {kind: light_spans(sc, theme, end) for theme, (kind, _) in SKY_LIGHT.items()}
+    """Kind -> the places of the low sun, the high sun and the moon (art.py `light_spans`), and box -> those of each cloud."""
+    spans = {kind: light_spans(sc, theme, end) for theme, (kind, _) in SKY_LIGHT.items()}
+    for part in sc.parts:
+        if part['kind'] == 'Cloud':
+            spans[part['box']] = cloud_spans(sc, part, end)
+    return spans
 
 
 def kt_part(part, index, spans):
     """One part of a scene (art.py `Scene.part`); [index] maps a layer to its place in the Kotlin list and [spans] are
-    those of the sun and of the moon by their kind (`all_spans`)."""
+    those of the lights of the sky by their kind (`all_spans`)."""
     layers = ', '.join(str(index[i]) for i in part['layers'] if i in index)
     if part['kind'] in spans:
-        return '%sPart(listOf(%s), %s, listOf(%s))' % (part['kind'].lower(), layers, kt_box(part['box']), kt_spans(spans[part['kind']]))
+        return '%sPart(listOf(%s), %s, listOf(%s))' % (part['kind'][0].lower() + part['kind'][1:], layers, kt_box(part['box']), kt_spans(spans[part['kind']]))
+    if part['kind'] == 'Cloud':
+        return 'cloudPart(%s, %s, listOf(%s))' % (layers, kt_box(part['box']), kt_spans(spans[part['box']]))
     return 'ScenePart(ScenePartKind.%s, listOf(%s), %s, %s, %sf)' % (
         part['kind'], layers, kt_box(part['box']), kt_box(part['painted']), _f(part['min_scale']))
 

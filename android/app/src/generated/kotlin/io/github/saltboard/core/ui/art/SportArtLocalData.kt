@@ -7,20 +7,33 @@
 
 package io.github.saltboard.core.ui.art
 
-/** The outline [shape] (rings of relative steps, which the fill closes) from its first point ([x], [y]). */
-private fun L(x: Float, y: Float, shape: String, light: ArtPaint, dark: ArtPaint) = ArtLayer("M$x,$y$shape", light, dark)
+/** The outline [shape] (rings of relative steps, which the fill closes) from its first point ([x], [y]), with its paint under the low sun, the high sun and the moon. */
+private fun A(x: Float, y: Float, shape: String, light: ArtPaint?, day: ArtPaint?, dark: ArtPaint?) = ArtLayer("M$x,$y$shape", light, dark, day)
 
-/** An outline that is there by day only. */
-private fun D(x: Float, y: Float, shape: String, light: ArtPaint) = ArtLayer("M$x,$y$shape", light, null)
+/** An outline with one paint under both suns. */
+private fun L(x: Float, y: Float, shape: String, light: ArtPaint, dark: ArtPaint) = A(x, y, shape, light, light, dark)
+
+/** An outline that is there under both suns only. */
+private fun D(x: Float, y: Float, shape: String, light: ArtPaint) = A(x, y, shape, light, light, null)
+
+/** An outline that is there under the low sun only. */
+private fun E(x: Float, y: Float, shape: String, light: ArtPaint) = A(x, y, shape, light, null, null)
+
+/** An outline that is there under the high sun only. */
+private fun H(x: Float, y: Float, shape: String, day: ArtPaint) = A(x, y, shape, null, day, null)
 
 /** An outline that is there at night only. */
-private fun N(x: Float, y: Float, shape: String, dark: ArtPaint) = ArtLayer("M$x,$y$shape", null, dark)
+private fun N(x: Float, y: Float, shape: String, dark: ArtPaint) = A(x, y, shape, null, null, dark)
 
 private fun S(argb: Long) = ArtPaint.Solid(argb)
+
+private fun O(argb: Long) = ArtPaint.Outlined(argb)
 
 private fun G(x0: Float, y0: Float, x1: Float, y1: Float, vararg stops: Pair<Float, Long>) = ArtPaint.Linear(x0, y0, x1, y1, stops.toList())
 
 private fun R(x: Float, y: Float, rx: Float, ry: Float, turn: Float, vararg stops: Pair<Float, Long>) = ArtPaint.Radial(x, y, rx, ry, turn, stops.toList())
+
+private fun P(light: ArtPaint?, day: ArtPaint?, dark: ArtPaint?) = ArtPaints(light, day, dark)
 
 /** The land scene of [motif] in [setting]; null for the tropical setting and for sports without local scenes. */
 internal fun localLandScene(motif: SportMotif, setting: SceneSetting): ArtScene? = when (motif to setting) {
@@ -57,8 +70,8 @@ internal fun localLandScene(motif: SportMotif, setting: SceneSetting): ArtScene?
     else -> null
 }
 
-/** The paints that the water of [setting] gives the environment layers of [motif]'s scene (layer index -> light, dark). */
-internal fun waterPaints(motif: SportMotif, setting: SceneSetting): Map<Int, Pair<ArtPaint?, ArtPaint?>> = when (motif to setting) {
+/** The paints that the water of [setting] gives the environment layers of [motif]'s scene (by layer index). */
+internal fun waterPaints(motif: SportMotif, setting: SceneSetting): Map<Int, ArtPaints> = when (motif to setting) {
         SportMotif.Wakesurf to SceneSetting.Coast -> waterWakesurfCoast()
         SportMotif.Wakesurf to SceneSetting.Countryside -> waterWakesurfCoast()
         SportMotif.Wakesurf to SceneSetting.Mountains -> waterWakesurfCoast()
@@ -123,20 +136,30 @@ internal fun waterShore(setting: SceneSetting): List<ArtLayer> = when (setting) 
 }
 
 /** Where a [waterShore] is painted among the layers of a water scene: after its sky with the lights and its far water. */
-internal const val WATER_SHORE_AT = 8
+internal const val WATER_SHORE_AT = 15
 
-/** The places over the [waterShore] of [setting] where the land leaves the sun or the moon ([kind]) whole. */
+/** The places over the [waterShore] of [setting] where the land leaves a light of the sky or a cloud ([kind]) whole. */
 internal fun waterShoreFree(setting: SceneSetting, kind: ScenePartKind): List<SceneSpan> = when (setting to kind) {
     SceneSetting.Countryside to ScenePartKind.Sun -> listOf(SceneSpan(196f, 268f), SceneSpan(404f, 524f))
+    SceneSetting.Countryside to ScenePartKind.HighSun -> listOf(SceneSpan(20f, 580f))
     SceneSetting.Countryside to ScenePartKind.Moon -> listOf(SceneSpan(20f, 580f))
+    SceneSetting.Countryside to ScenePartKind.Cloud -> listOf(SceneSpan(20f, 580f))
     SceneSetting.Winter to ScenePartKind.Sun -> listOf(SceneSpan(204f, 260f), SceneSpan(400f, 480f))
+    SceneSetting.Winter to ScenePartKind.HighSun -> listOf(SceneSpan(20f, 28f), SceneSpan(88f, 312f), SceneSpan(348f, 548f))
     SceneSetting.Winter to ScenePartKind.Moon -> listOf(SceneSpan(20f, 40f), SceneSpan(72f, 320f), SceneSpan(336f, 560f))
+    SceneSetting.Winter to ScenePartKind.Cloud -> listOf(SceneSpan(104f, 296f), SceneSpan(364f, 532f))
     SceneSetting.Mountains to ScenePartKind.Sun -> listOf(SceneSpan(216f, 256f), SceneSpan(412f, 472f))
+    SceneSetting.Mountains to ScenePartKind.HighSun -> listOf(SceneSpan(168f, 296f), SceneSpan(372f, 520f))
     SceneSetting.Mountains to ScenePartKind.Moon -> listOf(SceneSpan(164f, 300f), SceneSpan(368f, 524f))
+    SceneSetting.Mountains to ScenePartKind.Cloud -> listOf(SceneSpan(184f, 280f), SceneSpan(388f, 504f))
     SceneSetting.Desert to ScenePartKind.Sun -> listOf(SceneSpan(188f, 264f), SceneSpan(400f, 488f))
+    SceneSetting.Desert to ScenePartKind.HighSun -> listOf(SceneSpan(20f, 580f))
     SceneSetting.Desert to ScenePartKind.Moon -> listOf(SceneSpan(20f, 580f))
+    SceneSetting.Desert to ScenePartKind.Cloud -> listOf(SceneSpan(20f, 580f))
     SceneSetting.WinterCoast to ScenePartKind.Sun -> listOf(SceneSpan(196f, 276f), SceneSpan(416f, 488f))
+    SceneSetting.WinterCoast to ScenePartKind.HighSun -> listOf(SceneSpan(20f, 80f), SceneSpan(104f, 332f), SceneSpan(364f, 552f))
     SceneSetting.WinterCoast to ScenePartKind.Moon -> listOf(SceneSpan(20f, 340f), SceneSpan(356f, 556f))
+    SceneSetting.WinterCoast to ScenePartKind.Cloud -> listOf(SceneSpan(20f, 64f), SceneSpan(120f, 320f), SceneSpan(376f, 536f))
     else -> emptyList()
 }
 
@@ -179,19 +202,27 @@ internal fun sceneRoadColors(setting: SceneSetting, dark: Boolean): List<Long> =
 /** The scene ink a person is painted in, opaque ARGB: the contrast tests lay it over the road and the snow. */
 internal fun sceneFigureInk(dark: Boolean): Long = if (dark) 0xFFCFE6F2L else 0xFF0B3550L
 
-/** Run in a temperate coast: along the shore (51 layers). */
+/** Run in a temperate coast: along the shore (59 layers). */
 private fun localRunCoast(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
-        l_818e2a02(),
+        l_b0c42baf(),
         l_e6b25868(),
         l_ad5dd3b4(),
-        l_b16027ed(),
+        l_9df0a977(),
+        l_6b7f531a(),
+        l_c5589a65(),
+        H(228.9f, 90.1f, P_45f806f5, S(0xCCFFFFFFL)),
+        H(324.5f, 81.8f, P_3619598f, S(0xCCFFFFFFL)),
+        H(210f, 56.4f, P_e294b551, S(0xCCFFFFFFL)),
+        H(360.1f, 35.3f, P_ba79d6b5, S(0xCCFFFFFFL)),
+        H(242f, 15.6f, P_5c9e30b8, S(0xCCFFFFFFL)),
         l_afc04ee3(),
         N(205f, 83f, P_e500cd66, S(0xFF4C5C94L)),
         N(201.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
-        L(1020f, 124f, P_2369fa49, G(0f, 124f, 0f, 152f, 0f to 0xFF2F6F8CL, 0.5f to 0xFF4F9AAEL, 0.8f to 0xFF8CC6CBL, 1f to 0xFFCFE6E1L), G(0f, 124f, 0f, 152f, 0f to 0xFF1A4566L, 0.5f to 0xFF225070L, 0.8f to 0xFF2C5B79L, 1f to 0xFF386883L)),
-        D(221.3f, 129.9f, P_2f242e04, S(0xCCFFB15AL)),
+        A(1020f, 124f, P_2369fa49, G(0f, 124f, 0f, 152f, 0f to 0xFF2F6F8CL, 0.5f to 0xFF4F9AAEL, 0.8f to 0xFF8CC6CBL, 1f to 0xFFCFE6E1L), G(0f, 124f, 0f, 152f, 0f to 0xFF3A93B5L, 0.5f to 0xFF5CB4CBL, 0.8f to 0xFF94D6DBL, 1f to 0xFFD2EFE9L), G(0f, 124f, 0f, 152f, 0f to 0xFF1A4566L, 0.5f to 0xFF225070L, 0.8f to 0xFF2C5B79L, 1f to 0xFF386883L)),
+        E(221.3f, 129.9f, P_2f242e04, S(0xCCFFB15AL)),
+        H(208.1f, 129.9f, P_ec03a38a, S(0x99FFFFFFL)),
         l_e7787b93(),
         L(-29.2f, 139.8f, P_fbce9234, S(0xBFFFFFFFL), S(0x66CFE0F4L)),
         L(334f, 127f, P_6b79231d, S(0xFF6F9A73L), S(0xFF25405AL)),
@@ -230,31 +261,44 @@ private fun localRunCoast(): ArtScene = ArtScene(
         l_07cf7535(),
         L(278.8f, 202.1f, P_ec18a80b, S(0x3806121FL), S(0x6606121FL)),
         L(270.4f, 165f, P_4586bf78, S(0xFF0B3550L), S(0xFFCFE6F2L)),
-        L(275.7f, 194.2f, P_a0fe73d2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        l_3eab1766(),
         N(276f, 160.1f, P_4eb62d46, S(0xFF2A3357L)),
         l_b1123814(),
         N(277.2f, 159.6f, P_a18a9ff0, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
-        sunPart(listOf(3, 8), SceneBox(168.1f, 98.0f, 223.9f, 124.0f), listOf(SceneSpan(20f, 324f))),
-        moonPart(listOf(4, 5, 6, 9), SceneBox(182.0f, 74.0f, 210.0f, 92.0f), listOf(SceneSpan(20f, 280f))),
-        ScenePart(ScenePartKind.Prop, listOf(25, 26, 27, 28), SceneBox(313.8f, 150.6f, 386.4f, 177.2f), SceneBox(313.8f, 150.6f, 386.4f, 177.2f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(29, 30), SceneBox(161.2f, 157.2f, 191.1f, 172.9f), SceneBox(161.2f, 157.2f, 191.1f, 172.9f), 0.7f),
-        ScenePart(ScenePartKind.Lamp, listOf(31, 32, 33, 34, 35, 36), SceneBox(209.4f, 92.2f, 222.6f, 186.0f), SceneBox(176.0f, 71.0f, 256.0f, 200.6f), 1f),
-        ScenePart(ScenePartKind.Lamp, listOf(37, 38, 39, 40, 41, 42), SceneBox(331.4f, 92.2f, 344.6f, 186.0f), SceneBox(298.0f, 71.0f, 378.0f, 200.6f), 1f),
-        ScenePart(ScenePartKind.Headlamp, listOf(43, 44), SceneBox(270.4f, 158.9f, 276.5f, 160.1f), SceneBox(275.7f, 159.1f, 368.7f, 212.0f), 1f),
-        ScenePart(ScenePartKind.Headlamp, listOf(48, 49, 50), SceneBox(270.4f, 158.9f, 276.5f, 160.1f), SceneBox(270.4f, 154.4f, 281.2f, 164.7f), 1f),
+        sunPart(listOf(3, 15), SceneBox(168.1f, 98.0f, 223.9f, 124.0f), listOf(SceneSpan(20f, 324f))),
+        highSunPart(listOf(4, 5, 16), SceneBox(186.2f, 74.0f, 206.0f, 94.0f), listOf(SceneSpan(20f, 280f))),
+        cloudPart(6, SceneBox(225.6f, 81.5f, 262.4f, 94.0f), listOf(SceneSpan(20f, 404f))),
+        cloudPart(7, SceneBox(321.8f, 67.6f, 374.2f, 87.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(8, SceneBox(205.7f, 45.4f, 250.3f, 62.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(9, SceneBox(354.9f, 22.2f, 413.1f, 42.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(10, SceneBox(239.7f, 3.4f, 284.3f, 20.0f), listOf(SceneSpan(20f, 580f))),
+        moonPart(listOf(11, 12, 13, 17), SceneBox(182.0f, 74.0f, 210.0f, 92.0f), listOf(SceneSpan(20f, 280f))),
+        ScenePart(ScenePartKind.Prop, listOf(33, 34, 35, 36), SceneBox(313.8f, 150.6f, 386.4f, 177.2f), SceneBox(313.8f, 150.6f, 386.4f, 177.2f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(37, 38), SceneBox(161.2f, 157.2f, 191.1f, 172.9f), SceneBox(161.2f, 157.2f, 191.1f, 172.9f), 0.7f),
+        ScenePart(ScenePartKind.Lamp, listOf(39, 40, 41, 42, 43, 44), SceneBox(209.4f, 92.2f, 222.6f, 186.0f), SceneBox(176.0f, 71.0f, 256.0f, 200.6f), 1f),
+        ScenePart(ScenePartKind.Lamp, listOf(45, 46, 47, 48, 49, 50), SceneBox(331.4f, 92.2f, 344.6f, 186.0f), SceneBox(298.0f, 71.0f, 378.0f, 200.6f), 1f),
+        ScenePart(ScenePartKind.Headlamp, listOf(51, 52), SceneBox(270.4f, 158.9f, 276.5f, 160.1f), SceneBox(275.7f, 159.1f, 368.7f, 212.0f), 1f),
+        ScenePart(ScenePartKind.Headlamp, listOf(56, 57, 58), SceneBox(270.4f, 158.9f, 276.5f, 160.1f), SceneBox(270.4f, 154.4f, 281.2f, 164.7f), 1f),
     ),
 )
 
-/** Run in the countryside: along a quiet road that bends away (47 layers). */
+/** Run in the countryside: along a quiet road that bends away (54 layers). */
 private fun localRunCountryside(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
-        l_76df67f4(),
+        l_10afd4b8(),
         l_e6b25868(),
         l_ad5dd3b4(),
-        l_36b59e56(),
+        l_b060b0d4(),
+        l_b8dc8d9d(),
+        l_a891a5dd(),
+        H(287.2f, 83.2f, P_0ceb0478, S(0xCCFFFFFFL)),
+        H(390.5f, 90.2f, P_db0450c7, S(0xCCFFFFFFL)),
+        H(226.2f, 53.8f, P_b26e7d7b, S(0xCCFFFFFFL)),
+        H(333.8f, 34f, P_7811a8d1, S(0xCCFFFFFFL)),
+        H(169.5f, 15.2f, P_aa5111e0, S(0xCCFFFFFFL)),
         l_cb990f4d(),
         N(221f, 83f, P_e500cd66, S(0xFF4C5C94L)),
         N(217.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
@@ -294,34 +338,47 @@ private fun localRunCountryside(): ArtScene = ArtScene(
         l_07cf7535(),
         L(278.8f, 202.1f, P_ec18a80b, S(0x3806121FL), S(0x6606121FL)),
         L(270.4f, 165f, P_4586bf78, S(0xFF0B3550L), S(0xFFCFE6F2L)),
-        L(275.7f, 194.2f, P_a0fe73d2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        l_3eab1766(),
         N(276f, 160.1f, P_4eb62d46, S(0xFF2A3357L)),
         l_b1123814(),
         N(277.2f, 159.6f, P_a18a9ff0, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
         sunPart(listOf(3), SceneBox(184.1f, 98.0f, 239.9f, 124.0f), listOf(SceneSpan(184f, 236f), SceneSpan(488f, 536f))),
-        moonPart(listOf(4, 5, 6), SceneBox(198.0f, 74.0f, 226.0f, 92.0f), listOf(SceneSpan(20f, 280f))),
-        ScenePart(ScenePartKind.Scenery, listOf(9, 10, 11), SceneBox(256.7f, 117.5f, 267.4f, 131.6f), SceneBox(256.7f, 117.5f, 267.4f, 131.6f), 1f),
-        ScenePart(ScenePartKind.Scenery, listOf(12, 13, 14), SceneBox(265.0f, 112.0f, 279.2f, 130.8f), SceneBox(265.0f, 112.0f, 279.2f, 130.8f), 1f),
-        ScenePart(ScenePartKind.Scenery, listOf(15, 16, 17), SceneBox(376.5f, 105.9f, 391.6f, 125.8f), SceneBox(376.5f, 105.9f, 391.6f, 125.8f), 1f),
-        ScenePart(ScenePartKind.Scenery, listOf(18, 19, 20), SceneBox(393.3f, 110.4f, 404.9f, 125.6f), SceneBox(393.3f, 110.4f, 404.9f, 125.6f), 1f),
-        ScenePart(ScenePartKind.Prop, listOf(24, 25, 26, 27, 28, 29), SceneBox(313.7f, 96.8f, 385.6f, 170.2f), SceneBox(313.7f, 96.8f, 385.6f, 170.2f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(30, 31, 32), SceneBox(160.3f, 116.8f, 192.0f, 158.8f), SceneBox(160.3f, 116.8f, 192.0f, 158.8f), 0.7f),
-        ScenePart(ScenePartKind.Lamp, listOf(33, 34, 35, 36, 37, 38), SceneBox(337.4f, 84.2f, 350.6f, 178.0f), SceneBox(304.0f, 63.0f, 384.0f, 192.6f), 1f),
-        ScenePart(ScenePartKind.Headlamp, listOf(39, 40), SceneBox(270.4f, 158.9f, 276.5f, 160.1f), SceneBox(275.7f, 159.1f, 368.7f, 212.0f), 1f),
-        ScenePart(ScenePartKind.Headlamp, listOf(44, 45, 46), SceneBox(270.4f, 158.9f, 276.5f, 160.1f), SceneBox(270.4f, 154.4f, 281.2f, 164.7f), 1f),
+        highSunPart(listOf(4, 5), SceneBox(202.2f, 74.0f, 222.0f, 94.0f), listOf(SceneSpan(20f, 280f))),
+        cloudPart(6, SceneBox(282.7f, 71.7f, 329.3f, 89.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(7, SceneBox(387.5f, 82.8f, 420.5f, 94.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(8, SceneBox(220.9f, 40.2f, 279.1f, 60.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(9, SceneBox(331.7f, 22.9f, 372.4f, 38.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(10, SceneBox(164.8f, 4.8f, 215.2f, 22.0f), listOf(SceneSpan(20f, 580f))),
+        moonPart(listOf(11, 12, 13), SceneBox(198.0f, 74.0f, 226.0f, 92.0f), listOf(SceneSpan(20f, 280f))),
+        ScenePart(ScenePartKind.Scenery, listOf(16, 17, 18), SceneBox(256.7f, 117.5f, 267.4f, 131.6f), SceneBox(256.7f, 117.5f, 267.4f, 131.6f), 1f),
+        ScenePart(ScenePartKind.Scenery, listOf(19, 20, 21), SceneBox(265.0f, 112.0f, 279.2f, 130.8f), SceneBox(265.0f, 112.0f, 279.2f, 130.8f), 1f),
+        ScenePart(ScenePartKind.Scenery, listOf(22, 23, 24), SceneBox(376.5f, 105.9f, 391.6f, 125.8f), SceneBox(376.5f, 105.9f, 391.6f, 125.8f), 1f),
+        ScenePart(ScenePartKind.Scenery, listOf(25, 26, 27), SceneBox(393.3f, 110.4f, 404.9f, 125.6f), SceneBox(393.3f, 110.4f, 404.9f, 125.6f), 1f),
+        ScenePart(ScenePartKind.Prop, listOf(31, 32, 33, 34, 35, 36), SceneBox(313.7f, 96.8f, 385.6f, 170.2f), SceneBox(313.7f, 96.8f, 385.6f, 170.2f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(37, 38, 39), SceneBox(160.3f, 116.8f, 192.0f, 158.8f), SceneBox(160.3f, 116.8f, 192.0f, 158.8f), 0.7f),
+        ScenePart(ScenePartKind.Lamp, listOf(40, 41, 42, 43, 44, 45), SceneBox(337.4f, 84.2f, 350.6f, 178.0f), SceneBox(304.0f, 63.0f, 384.0f, 192.6f), 1f),
+        ScenePart(ScenePartKind.Headlamp, listOf(46, 47), SceneBox(270.4f, 158.9f, 276.5f, 160.1f), SceneBox(275.7f, 159.1f, 368.7f, 212.0f), 1f),
+        ScenePart(ScenePartKind.Headlamp, listOf(51, 52, 53), SceneBox(270.4f, 158.9f, 276.5f, 160.1f), SceneBox(270.4f, 154.4f, 281.2f, 164.7f), 1f),
     ),
 )
 
-/** Run in snow: along a quiet road that bends away (51 layers). */
+/** Run in snow: along a quiet road that bends away (62 layers). */
 private fun localRunWinter(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
-        l_fa982630(),
+        l_b1d97577(),
         l_e6b25868(),
         l_ad5dd3b4(),
-        l_b4add2d5(),
+        l_c6987d4e(),
+        l_b8dc8d9d(),
+        l_a891a5dd(),
+        H(228.9f, 90.1f, P_45f806f5, S(0xCCFFFFFFL)),
+        H(324.5f, 81.8f, P_3619598f, S(0xCCFFFFFFL)),
+        H(210f, 56.4f, P_e294b551, S(0xCCFFFFFFL)),
+        H(360.1f, 35.3f, P_ba79d6b5, S(0xCCFFFFFFL)),
+        H(242f, 15.6f, P_5c9e30b8, S(0xCCFFFFFFL)),
         l_cb990f4d(),
         N(221f, 83f, P_e500cd66, S(0xFF4C5C94L)),
         N(217.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
@@ -336,8 +393,10 @@ private fun localRunWinter(): ArtScene = ArtScene(
         L(-420f, 186f, P_9ea59e77, S(0xFFCBD6E1L), S(0xFF33487AL)),
         L(249.9f, 195.2f, "l-39.3,0.3 -630.6,-0.1 -1.5,-0.6 -0.6,-1.5 0.6,-1.5 1.5,-0.6 644.3,0.1 37.5,-0.6 41.8,-1.8 33.3,-3.1 14.4,-2.3 18.2,-4.4 17.5,-5.9 4.5,-2.6 10.1,-8.4 12.6,-7 8.9,-3.7 10.5,-3.1 18.2,-3.7 24.3,-3.1 -2.8,0.8 2.7,-0.4 0.1,0.4 -17.1,3.2 -13.5,3.4 -10.9,3.3 -9.6,3.8 -7.6,4.4 -11.2,8.5 -8.3,9 -5.8,4.3 -8.5,4 -10.6,4 -12.2,3.7 -14.3,3.4 -15.6,2.5 -26.6,2.7 -42.2,2.2 -51.5,0.6 -630.6,-0.1 -1.5,-0.7 -0.6,-1.4 0.6,-1.5 1.5,-0.6 644.3,0 37.8,-0.5 32.5,-1.5 27.3,-2.2 16.4,-2.1 14.7,-2.9 18.8,-5.4 10.2,-3.8 8,-3.7 5.1,-3.8 8.9,-9.2 11.7,-8.1 -4.9,2.9 -9.6,6.3 -7.4,6.6 -5,3 -12.8,4.6 -11,3.2 -20.1,4.2 -15.2,2.1 -26.1,2.2", S(0xB2A3B9D1L), S(0xCC20335CL)),
         L(273.9f, 212.3f, "l-23.7,0.7 -39.6,0.3 -630.6,-0.1 -0.8,-0.4 -0.4,-0.8 0.4,-0.8 0.8,-0.4 644.4,0.1 49.5,-1 30.8,-1.9 26.7,-3.1 16,-2.9 14.3,-3.8 12.4,-4.4 14.9,-6.6 7.4,-4.8 4.6,-5 5.6,-7.5 10.7,-9.1 7.5,-4.7 9.7,-4 17.6,-5.3 13.7,-2.9 10.5,-1.2 -13.7,2.6 -10.1,2.5 -17.5,5.7 -9.4,4.2 -7.1,4.7 -8.2,7.3 -3.5,3.4 -6,8.4 -6.4,5.3 -8.9,4.7 -16.6,6.8 -20.9,6 -16.2,3 -26.7,3.1m-55.4,-23.4l-39.1,0.3 -630.6,-0.1 -0.8,-0.4 -0.4,-0.8 0.4,-0.8 0.8,-0.4 644.3,0.1 37.3,-0.6 41.5,-1.6 32.9,-2.6 14.1,-2 18,-3.7 14,-3.8 5.3,-1.9 12.6,-8.5 13.3,-6.5 9.2,-3.4 10.8,-2.8 14.9,-2.8 27.9,-3.5 -31.3,5.4 -11.2,2.4 -10.5,2.9 -8.9,3.6 -13.1,6.9 -8.9,6.3 -3.7,2.1 -9.8,3.3 -15.8,4 -19.3,3.4 -14.8,1.7 -25.7,1.9", S(0xF2FFFFFFL), S(0xD993AEDAL)),
-        L(382.2f, 165.8f, "l-19.5,-1.8 7.8,0.2 -16.3,-1.1 28.6,0 -2.7,1 5.9,-0.1 -1.4,0.9 4.2,0 -0.3,0.9 2.3,-0.1 2.7,1.4 -14.6,-1.4", S(0x6B7E9DC2L), S(0x991B2E58L)),
-        L(363.1f, 172.9f, "l-18.1,-1.9 9.5,0.3 -22.1,-2.1 12.4,0.2 -25.7,-2.2 45.4,0 -4.4,2 9.4,0 -2.5,1.8 6.7,0 -0.6,1.8 3.6,-0.1 4.1,2.9 -23,-2.9", S(0x6B7E9DC2L), S(0x991B2E58L)),
+        A(382.2f, 165.8f, "l-19.5,-1.8 7.8,0.2 -16.3,-1.1 28.6,0 -2.7,1 5.9,-0.1 -1.4,0.9 4.2,0 -0.3,0.9 2.3,-0.1 2.7,1.4 -14.6,-1.4", S(0x6B7E9DC2L), null, S(0x991B2E58L)),
+        H(369.9f, 163.8f, "l-11.7,-0.5 7.2,0 -11.5,-0.3 28.5,0 -6.9,0.3 6,0 -5.5,0.3 4.5,0 -5.1,0.6 -8.4,-0.4", S(0x6B7E9DC2L)),
+        A(363.1f, 172.9f, "l-18.1,-1.9 9.5,0.3 -22.1,-2.1 12.4,0.2 -25.7,-2.2 45.4,0 -4.4,2 9.4,0 -2.5,1.8 6.7,0 -0.6,1.8 3.6,-0.1 4.1,2.9 -23,-2.9", S(0x6B7E9DC2L), null, S(0x991B2E58L)),
+        H(343.9f, 168.7f, P_8fd38dd4, S(0x6B7E9DC2L)),
         L(364.9f, 130.6f, P_6771c7a7, S(0xFF2E5E5AL), S(0xFF16324AL)),
         L(369.7f, 160f, P_0f843ec2, S(0xFF22504CL), S(0xFF0F2439L)),
         L(364.9f, 130.6f, P_cda734d2, S(0xFFFFFFFFL), S(0xFF93AEDAL)),
@@ -348,7 +407,8 @@ private fun localRunWinter(): ArtScene = ArtScene(
         L(336.8f, 114.5f, P_fd533721, S(0xFFFFFFFFL), S(0xFF93AEDAL)),
         L(342.1f, 102.7f, P_7a689dfc, S(0xBFBACDE2L), S(0x992E4573L)),
         L(318f, 170.4f, P_db63d5b9, G(0f, 160.2f, 0f, 170.8f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 160.2f, 0f, 170.8f, 0f to 0xFF93AEDAL, 0.5f to 0xFF93AEDAL, 1f to 0x0093AEDAL)),
-        L(187.7f, 162.2f, "l-10.1,-1.7 5.4,0.3 -12.3,-1.9 7,0.3 -14.3,-2 26,0 -2.8,1.8 5.4,-0.1 -1.8,1.7 3.9,-0.1 -0.7,1.7 2.1,-0.2 1.9,2.6 -12.7,-2.6", S(0x6B7E9DC2L), S(0x991B2E58L)),
+        A(187.7f, 162.2f, "l-10.1,-1.7 5.4,0.3 -12.3,-1.9 7,0.3 -14.3,-2 26,0 -2.8,1.8 5.4,-0.1 -1.8,1.7 3.9,-0.1 -0.7,1.7 2.1,-0.2 1.9,2.6 -12.7,-2.6", S(0x6B7E9DC2L), null, S(0x991B2E58L)),
+        H(177.4f, 158.5f, "l-10.5,-0.9 6.5,0 -10.3,-0.6 26,0 -6.4,0.6 5.5,0 -5.1,0.4 4,0 -4,0.5 2.4,0 -3.3,0.7 -7.5,-0.7", S(0x6B7E9DC2L)),
         L(173.1f, 127.5f, P_fa2f8d08, S(0xFF2E5E5AL), S(0xFF16324AL)),
         L(171.7f, 130.5f, P_e463123e, S(0xFF22504CL), S(0xFF0F2439L)),
         L(173.3f, 127.3f, "l-0.7,0.2 -0.1,-0.1 -0.4,1 -1.5,0 2.6,-6.2 2.8,-8.6 2.8,8.6 2.6,6.2 -2,-1.5 -0.1,0.1 -0.5,-1.3 -0.8,-0.2 -0.6,-0.5 -0.2,-0.8 0.2,-0.7 0.5,-0.5 -1,-3 -0.2,0.1 -0.8,-0.2 -0.6,-0.6 -0.2,0.7 0.6,0.5 0.1,0.8 -0.1,0.7 -0.6,0.6 -0.7,0.2 -0.2,-0.1 -0.7,2.2 0.4,0.4 0.2,0.7 -0.2,0.7 -0.2,0.3 -0.1,-0.1 1,1.1 -0.1,0.3 0.3,0.3 0.2,0.8 -0.2,0.7 -0.5,0.5 -0.8,0.2 -0.2,0 -1.3,2.7 0.2,0.1 0.2,0.8 -0.2,0.7 -0.6,0.5 -0.7,0.2 -0.2,0 -0.7,1.2 -2.2,0 3.9,-6.5m7.3,1l-1.7,-3.6 -0.3,0.1 -0.7,-0.2 -0.2,-0.2 0.6,-0.7 1.6,1.8 0.6,-1.1 1.4,2.9 3.9,6.5 -3.1,-1.5 -0.9,-1.6 -0.8,-0.1 -0.6,-0.6 -0.2,-0.7 0.2,-0.8m-2.2,4.1l0.4,-0.3 0.6,0.4 -0.3,0.1m-6.4,7l-0.2,0.7 -0.6,0.6 -0.7,0.1 -0.1,0 -1.3,1.8 -2.6,0 5.1,-7.2 1.9,-3.5 1.7,1.3 0.2,0.8 -0.2,0.7 -0.6,0.5 -0.7,0.2 -0.2,0 -1.9,3.3m9.3,-0.6l-0.2,-0.8 0.3,-0.7 -2.3,-4.1 1.7,1.2 0.6,-0.7 1.4,2.4 5.1,7.2 -3.8,-1.6 -1.5,-2.2 -0.7,-0.2m-3.6,2.5l0.3,-0.2 0.5,0.3 -0.2,0m-8.3,7.3l0.1,0.4 -0.2,0.7 -0.5,0.5 -0.8,0.2 -0.1,0 -1.8,2.2 -3,0 6.2,-7.6 2.5,-3.8 1.6,1 0,0.1 0.3,0.8 -0.2,0.8 -0.6,0.5 -0.7,0.2 -0.2,-0.1m10.6,3.7l-0.7,-0.1 -0.6,-0.6 -0.2,-0.7 0.2,-0.6 -3,-4.6 2.3,1.4 0.6,-0.6 1.7,2.6 6.2,7.6 -4.3,-1.6", S(0xFFFFFFFFL), S(0xFF93AEDAL)),
@@ -362,33 +422,47 @@ private fun localRunWinter(): ArtScene = ArtScene(
         N(348.6f, 87.5f, P_b25437d8, S(0xFFFFF0C9L)),
         l_8abc4341(),
         l_07cf7535(),
-        L(291.6f, 208.6f, "l-10.6,-1.2 -0.7,-0.2 0.9,-0.7 -0.5,-0.2 -22.3,-3.4 1.8,-0.9 21,3.4 4.5,-0.5 -9.4,-2.1 7.3,0.1 0.5,0.1 -2,0.3 8.9,1.9 -3.5,1.2 12.3,0.9 -7.4,-0.1 2.4,1.3 5.9,1.2 -4.7,0.1", S(0x6B7E9DC2L), S(0x991B2E58L)),
+        A(291.6f, 208.6f, "l-10.6,-1.2 -0.7,-0.2 0.9,-0.7 -0.5,-0.2 -22.3,-3.4 1.8,-0.9 21,3.4 4.5,-0.5 -9.4,-2.1 7.3,0.1 0.5,0.1 -2,0.3 8.9,1.9 -3.5,1.2 12.3,0.9 -7.4,-0.1 2.4,1.3 5.9,1.2 -4.7,0.1", S(0x6B7E9DC2L), null, S(0x991B2E58L)),
+        H(275f, 205.8f, "l-8.2,-1.1 2.7,-0.5 -13.5,-1.7 4.4,-0.5 12.5,1.7 5.4,-0.3 -4.2,-1 7,0 -2.5,0.3 4.2,0.8 -6.9,0.7 10,0.4 -7.1,0 -1.1,0.6 3.1,0.5 -1.2,0.2", S(0x6B7E9DC2L)),
         L(265.1f, 179.9f, P_81690d2b, S(0xFF0B3550L), S(0xFFCFE6F2L)),
-        L(275.7f, 194.2f, P_a0fe73d2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
-        L(276.9f, 161.2f, P_b8a69cd1, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        l_3eab1766(),
+        A(276.9f, 161.2f, P_b8a69cd1, S(0xFFFF7A3DL), O(0xFFFF7A3DL), S(0xFFFF8F52L)),
         N(276f, 160.1f, P_4eb62d46, S(0xFF2A3357L)),
         l_b1123814(),
         N(277.2f, 159.6f, P_a18a9ff0, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
         sunPart(listOf(3), SceneBox(189.7f, 103.6f, 234.3f, 124.0f), listOf(SceneSpan(196f, 228f), SceneSpan(488f, 524f))),
-        moonPart(listOf(4, 5, 6), SceneBox(198.0f, 74.0f, 226.0f, 92.0f), listOf(SceneSpan(20f, 280f))),
-        ScenePart(ScenePartKind.Prop, listOf(18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29), SceneBox(318.3f, 91.4f, 382.3f, 166.1f), SceneBox(318.0f, 91.4f, 393.5f, 175.6f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(30, 31, 32, 33, 34, 35), SceneBox(163.0f, 113.6f, 189.0f, 156.5f), SceneBox(162.8f, 113.6f, 197.4f, 164.6f), 0.7f),
-        ScenePart(ScenePartKind.Lamp, listOf(36, 37, 38, 39, 40, 41), SceneBox(337.4f, 84.2f, 350.6f, 178.0f), SceneBox(304.0f, 63.0f, 384.0f, 192.6f), 1f),
-        ScenePart(ScenePartKind.Headlamp, listOf(42, 43), SceneBox(270.4f, 158.9f, 276.5f, 160.1f), SceneBox(275.7f, 159.1f, 368.7f, 212.0f), 1f),
-        ScenePart(ScenePartKind.Headlamp, listOf(48, 49, 50), SceneBox(270.4f, 158.9f, 276.5f, 160.1f), SceneBox(270.4f, 154.4f, 281.2f, 164.7f), 1f),
+        highSunPart(listOf(4, 5), SceneBox(202.2f, 74.0f, 222.0f, 94.0f), listOf(SceneSpan(20f, 280f))),
+        cloudPart(6, SceneBox(225.6f, 81.5f, 262.4f, 94.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(7, SceneBox(321.8f, 67.6f, 374.2f, 87.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(8, SceneBox(205.7f, 45.4f, 250.3f, 62.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(9, SceneBox(354.9f, 22.2f, 413.1f, 42.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(10, SceneBox(239.7f, 3.4f, 284.3f, 20.0f), listOf(SceneSpan(20f, 580f))),
+        moonPart(listOf(11, 12, 13), SceneBox(198.0f, 74.0f, 226.0f, 92.0f), listOf(SceneSpan(20f, 280f))),
+        ScenePart(ScenePartKind.Prop, listOf(25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38), SceneBox(318.3f, 91.4f, 382.3f, 166.1f), SceneBox(318.0f, 91.4f, 393.5f, 175.6f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(39, 40, 41, 42, 43, 44, 45), SceneBox(163.0f, 113.6f, 189.0f, 156.5f), SceneBox(162.8f, 113.6f, 197.4f, 164.6f), 0.7f),
+        ScenePart(ScenePartKind.Lamp, listOf(46, 47, 48, 49, 50, 51), SceneBox(337.4f, 84.2f, 350.6f, 178.0f), SceneBox(304.0f, 63.0f, 384.0f, 192.6f), 1f),
+        ScenePart(ScenePartKind.Headlamp, listOf(52, 53), SceneBox(270.4f, 158.9f, 276.5f, 160.1f), SceneBox(275.7f, 159.1f, 368.7f, 212.0f), 1f),
+        ScenePart(ScenePartKind.Headlamp, listOf(59, 60, 61), SceneBox(270.4f, 158.9f, 276.5f, 160.1f), SceneBox(270.4f, 154.4f, 281.2f, 164.7f), 1f),
     ),
 )
 
-/** Run in the mountains: along a quiet road that bends away (31 layers). */
+/** Run in the mountains: along a quiet road that bends away (38 layers). */
 private fun localRunMountains(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
-        l_69edd124(),
+        l_587d9448(),
         l_e6b25868(),
         l_ad5dd3b4(),
-        l_36b59e56(),
+        l_b060b0d4(),
+        l_b8dc8d9d(),
+        l_a891a5dd(),
+        H(228.9f, 90.1f, P_45f806f5, S(0xCCFFFFFFL)),
+        H(324.5f, 81.8f, P_3619598f, S(0xCCFFFFFFL)),
+        H(210f, 56.4f, P_e294b551, S(0xCCFFFFFFL)),
+        H(360.1f, 35.3f, P_ba79d6b5, S(0xCCFFFFFFL)),
+        H(242f, 15.6f, P_5c9e30b8, S(0xCCFFFFFFL)),
         l_cb990f4d(),
         N(221f, 83f, P_e500cd66, S(0xFF4C5C94L)),
         N(217.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
@@ -412,27 +486,40 @@ private fun localRunMountains(): ArtScene = ArtScene(
         l_07cf7535(),
         L(278.8f, 202.1f, P_ec18a80b, S(0x3806121FL), S(0x6606121FL)),
         L(270.4f, 165f, P_4586bf78, S(0xFF0B3550L), S(0xFFCFE6F2L)),
-        L(275.7f, 194.2f, P_a0fe73d2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        l_3eab1766(),
         N(276f, 160.1f, P_4eb62d46, S(0xFF2A3357L)),
         l_b1123814(),
         N(277.2f, 159.6f, P_a18a9ff0, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
         sunPart(listOf(3), SceneBox(184.1f, 98.0f, 239.9f, 124.0f), listOf(SceneSpan(216f, 220f))),
-        moonPart(listOf(4, 5, 6), SceneBox(198.0f, 74.0f, 226.0f, 92.0f), listOf(SceneSpan(20f, 56f), SceneSpan(128f, 280f))),
-        ScenePart(ScenePartKind.Prop, listOf(14, 15, 16, 17, 18, 19), SceneBox(321.6f, 93.6f, 380.2f, 167.0f), SceneBox(321.6f, 93.6f, 380.2f, 167.0f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(20, 21, 22), SceneBox(164.8f, 114.8f, 187.2f, 157.0f), SceneBox(164.8f, 114.8f, 187.2f, 157.0f), 0.7f),
+        highSunPart(listOf(4, 5), SceneBox(202.2f, 74.0f, 222.0f, 94.0f), listOf(SceneSpan(20f, 52f), SceneSpan(132f, 280f))),
+        cloudPart(6, SceneBox(225.6f, 81.5f, 262.4f, 94.0f), listOf(SceneSpan(20f, 36f), SceneSpan(148f, 276f), SceneSpan(472f, 520f))),
+        cloudPart(7, SceneBox(321.8f, 67.6f, 374.2f, 87.0f), listOf(SceneSpan(20f, 44f), SceneSpan(140f, 280f), SceneSpan(376f, 388f), SceneSpan(460f, 524f))),
+        cloudPart(8, SceneBox(205.7f, 45.4f, 250.3f, 62.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(9, SceneBox(354.9f, 22.2f, 413.1f, 42.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(10, SceneBox(239.7f, 3.4f, 284.3f, 20.0f), listOf(SceneSpan(20f, 580f))),
+        moonPart(listOf(11, 12, 13), SceneBox(198.0f, 74.0f, 226.0f, 92.0f), listOf(SceneSpan(20f, 56f), SceneSpan(128f, 280f))),
+        ScenePart(ScenePartKind.Prop, listOf(21, 22, 23, 24, 25, 26), SceneBox(321.6f, 93.6f, 380.2f, 167.0f), SceneBox(321.6f, 93.6f, 380.2f, 167.0f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(27, 28, 29), SceneBox(164.8f, 114.8f, 187.2f, 157.0f), SceneBox(164.8f, 114.8f, 187.2f, 157.0f), 0.7f),
     ),
 )
 
-/** Run in the desert: along a quiet road that bends away (34 layers). */
+/** Run in the desert: along a quiet road that bends away (41 layers). */
 private fun localRunDesert(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
-        l_cbe5c6c4(),
+        l_fe447e60(),
         l_e6b25868(),
         l_ad5dd3b4(),
-        l_ea0e534e(),
+        l_67f88353(),
+        l_9d4b99df(),
+        l_2925453d(),
+        H(287.2f, 83.2f, P_0ceb0478, S(0xCCFFFFFFL)),
+        H(390.5f, 90.2f, P_db0450c7, S(0xCCFFFFFFL)),
+        H(226.2f, 53.8f, P_b26e7d7b, S(0xCCFFFFFFL)),
+        H(333.8f, 34f, P_7811a8d1, S(0xCCFFFFFFL)),
+        H(169.5f, 15.2f, P_aa5111e0, S(0xCCFFFFFFL)),
         l_89c3b0a4(),
         N(449f, 83f, P_e500cd66, S(0xFF4C5C94L)),
         N(445.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
@@ -459,32 +546,46 @@ private fun localRunDesert(): ArtScene = ArtScene(
         l_07cf7535(),
         L(278.8f, 202.1f, P_ec18a80b, S(0x3806121FL), S(0x6606121FL)),
         L(270.4f, 165f, P_4586bf78, S(0xFF0B3550L), S(0xFFCFE6F2L)),
-        L(275.7f, 194.2f, P_a0fe73d2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        l_3eab1766(),
         N(276f, 160.1f, P_4eb62d46, S(0xFF2A3357L)),
         l_b1123814(),
         N(277.2f, 159.6f, P_a18a9ff0, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
         sunPart(listOf(3), SceneBox(407.9f, 93.8f, 472.1f, 124.0f), listOf(SceneSpan(20f, 136f), SceneSpan(232f, 272f), SceneSpan(292f, 468f), SceneSpan(564f, 580f))),
-        moonPart(listOf(4, 5, 6), SceneBox(426.0f, 74.0f, 454.0f, 92.0f), listOf(SceneSpan(320f, 580f))),
-        ScenePart(ScenePartKind.Prop, listOf(16, 17, 18, 19, 20, 21, 22), SceneBox(135.9f, 112.8f, 221.0f, 179.0f), SceneBox(135.9f, 112.8f, 221.0f, 179.0f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(23, 24, 25), SceneBox(325.9f, 120.7f, 366.9f, 158.7f), SceneBox(325.9f, 120.7f, 366.9f, 158.7f), 0.7f),
+        highSunPart(listOf(4, 5), SceneBox(430.2f, 74.0f, 450.0f, 94.0f), listOf(SceneSpan(320f, 580f))),
+        cloudPart(6, SceneBox(282.7f, 71.7f, 329.3f, 89.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(7, SceneBox(387.5f, 82.8f, 420.5f, 94.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(8, SceneBox(220.9f, 40.2f, 279.1f, 60.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(9, SceneBox(331.7f, 22.9f, 372.4f, 38.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(10, SceneBox(164.8f, 4.8f, 215.2f, 22.0f), listOf(SceneSpan(20f, 580f))),
+        moonPart(listOf(11, 12, 13), SceneBox(426.0f, 74.0f, 454.0f, 92.0f), listOf(SceneSpan(320f, 580f))),
+        ScenePart(ScenePartKind.Prop, listOf(23, 24, 25, 26, 27, 28, 29), SceneBox(135.9f, 112.8f, 221.0f, 179.0f), SceneBox(135.9f, 112.8f, 221.0f, 179.0f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(30, 31, 32), SceneBox(325.9f, 120.7f, 366.9f, 158.7f), SceneBox(325.9f, 120.7f, 366.9f, 158.7f), 0.7f),
     ),
 )
 
-/** Trail run in a temperate coast: a narrow path that winds into the hills (37 layers). */
+/** Trail run in a temperate coast: a narrow path that winds into the hills (45 layers). */
 private fun localTrailCoast(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
-        l_818e2a02(),
+        l_b0c42baf(),
         l_e6b25868(),
         l_ad5dd3b4(),
-        D(221.9f, 124f, P_8201c447, G(0f, 98f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L)),
+        E(221.9f, 124f, P_8201c447, G(0f, 98f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L)),
+        l_6b7f531a(),
+        l_c5589a65(),
+        H(320.6f, 86.1f, P_687a9381, S(0xCCFFFFFFL)),
+        H(214.9f, 74.5f, P_19a09952, S(0xCCFFFFFFL)),
+        H(380.2f, 56.8f, P_2dab8e95, S(0xCCFFFFFFL)),
+        H(157.1f, 34.3f, P_05793bc9, S(0xCCFFFFFFL)),
+        H(312.5f, 17.1f, P_b7612c05, S(0xCCFFFFFFL)),
         l_afc04ee3(),
         N(205f, 83f, P_e500cd66, S(0xFF4C5C94L)),
         N(201.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
-        l_f0682380(),
-        D(221.3f, 129.9f, P_2f242e04, S(0xCCFFB15AL)),
+        l_eb93165f(),
+        E(221.3f, 129.9f, P_2f242e04, S(0xCCFFB15AL)),
+        H(208.1f, 129.9f, P_ec03a38a, S(0x99FFFFFFL)),
         l_e7787b93(),
         L(-29.2f, 138.7f, P_fbce9234, S(0xBFFFFFFFL), S(0x66CFE0F4L)),
         L(334f, 127f, P_6b79231d, S(0xFF6F9A73L), S(0xFF25405AL)),
@@ -507,29 +608,42 @@ private fun localTrailCoast(): ArtScene = ArtScene(
         l_85ca632f(),
         L(270.8f, 203.1f, P_ec18a80b, S(0x3806121FL), S(0x6606121FL)),
         L(262.4f, 166f, P_4586bf78, S(0xFF0B3550L), S(0xFFCFE6F2L)),
-        L(267.7f, 195.2f, P_a0fe73d2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
-        L(265.3f, 172.3f, P_250c1111, S(0xFFFFC24BL), S(0xFFFFC24BL)),
-        L(268.5f, 160.4f, P_a478e7e2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        l_f39dbccf(),
+        l_1472987c(),
+        l_1da10dfe(),
         N(268f, 161.1f, P_4eb62d46, S(0xFF2A3357L)),
         l_9fcaf4d6(),
         N(269.2f, 160.6f, P_a18a9ff0, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
-        sunPart(listOf(3, 8), SceneBox(170.1f, 100.0f, 221.9f, 124.0f), listOf(SceneSpan(20f, 328f))),
-        moonPart(listOf(4, 5, 6, 9), SceneBox(182.0f, 74.0f, 210.0f, 92.0f), listOf(SceneSpan(20f, 280f))),
-        ScenePart(ScenePartKind.Prop, listOf(20, 21), SceneBox(161.2f, 155.2f, 191.1f, 170.9f), SceneBox(161.2f, 155.2f, 191.1f, 170.9f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(22, 23), SceneBox(289.2f, 146.2f, 319.1f, 161.9f), SceneBox(289.2f, 146.2f, 319.1f, 161.9f), 0.7f),
+        sunPart(listOf(3, 15), SceneBox(170.1f, 100.0f, 221.9f, 124.0f), listOf(SceneSpan(20f, 328f))),
+        highSunPart(listOf(4, 5, 16), SceneBox(186.2f, 74.0f, 206.0f, 94.0f), listOf(SceneSpan(20f, 280f))),
+        cloudPart(6, SceneBox(318.6f, 75.6f, 357.4f, 90.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(7, SceneBox(209.9f, 61.9f, 266.1f, 81.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(8, SceneBox(375.8f, 45.5f, 424.2f, 62.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(9, SceneBox(152.8f, 19.8f, 207.2f, 40.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(10, SceneBox(308.7f, 7.5f, 351.3f, 22.0f), listOf(SceneSpan(20f, 580f))),
+        moonPart(listOf(11, 12, 13, 17), SceneBox(182.0f, 74.0f, 210.0f, 92.0f), listOf(SceneSpan(20f, 280f))),
+        ScenePart(ScenePartKind.Prop, listOf(28, 29), SceneBox(161.2f, 155.2f, 191.1f, 170.9f), SceneBox(161.2f, 155.2f, 191.1f, 170.9f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(30, 31), SceneBox(289.2f, 146.2f, 319.1f, 161.9f), SceneBox(289.2f, 146.2f, 319.1f, 161.9f), 0.7f),
     ),
 )
 
-/** Trail run in the countryside: a narrow path that winds into the hills (45 layers). */
+/** Trail run in the countryside: a narrow path that winds into the hills (52 layers). */
 private fun localTrailCountryside(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
-        l_76df67f4(),
+        l_10afd4b8(),
         l_e6b25868(),
         l_ad5dd3b4(),
-        l_6770b70f(),
+        l_e1b40204(),
+        l_b8dc8d9d(),
+        l_a891a5dd(),
+        H(320.6f, 86.1f, P_687a9381, S(0xCCFFFFFFL)),
+        H(214.9f, 74.5f, P_19a09952, S(0xCCFFFFFFL)),
+        H(380.2f, 56.8f, P_2dab8e95, S(0xCCFFFFFFL)),
+        H(157.1f, 34.3f, P_05793bc9, S(0xCCFFFFFFL)),
+        H(312.5f, 17.1f, P_b7612c05, S(0xCCFFFFFFL)),
         l_cb990f4d(),
         N(221f, 83f, P_e500cd66, S(0xFF4C5C94L)),
         N(217.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
@@ -565,33 +679,46 @@ private fun localTrailCountryside(): ArtScene = ArtScene(
         l_85ca632f(),
         L(270.8f, 203.1f, P_ec18a80b, S(0x3806121FL), S(0x6606121FL)),
         L(262.4f, 166f, P_4586bf78, S(0xFF0B3550L), S(0xFFCFE6F2L)),
-        L(267.7f, 195.2f, P_a0fe73d2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
-        L(265.3f, 172.3f, P_250c1111, S(0xFFFFC24BL), S(0xFFFFC24BL)),
-        L(268.5f, 160.4f, P_a478e7e2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        l_f39dbccf(),
+        l_1472987c(),
+        l_1da10dfe(),
         N(268f, 161.1f, P_4eb62d46, S(0xFF2A3357L)),
         l_9fcaf4d6(),
         N(269.2f, 160.6f, P_a18a9ff0, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
         sunPart(listOf(3), SceneBox(186.1f, 100.0f, 237.9f, 124.0f), listOf(SceneSpan(184f, 236f), SceneSpan(488f, 536f))),
-        moonPart(listOf(4, 5, 6), SceneBox(198.0f, 74.0f, 226.0f, 92.0f), listOf(SceneSpan(20f, 280f))),
-        ScenePart(ScenePartKind.Scenery, listOf(9, 10, 11), SceneBox(256.7f, 117.5f, 267.4f, 131.6f), SceneBox(256.7f, 117.5f, 267.4f, 131.6f), 1f),
-        ScenePart(ScenePartKind.Scenery, listOf(12, 13, 14), SceneBox(265.0f, 112.0f, 279.2f, 130.8f), SceneBox(265.0f, 112.0f, 279.2f, 130.8f), 1f),
-        ScenePart(ScenePartKind.Scenery, listOf(15, 16, 17), SceneBox(376.5f, 105.9f, 391.6f, 125.8f), SceneBox(376.5f, 105.9f, 391.6f, 125.8f), 1f),
-        ScenePart(ScenePartKind.Scenery, listOf(18, 19, 20), SceneBox(393.3f, 110.4f, 404.9f, 125.6f), SceneBox(393.3f, 110.4f, 404.9f, 125.6f), 1f),
-        ScenePart(ScenePartKind.Prop, listOf(26, 27, 28), SceneBox(162.3f, 128.7f, 194.0f, 170.8f), SceneBox(162.3f, 128.7f, 194.0f, 170.8f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(29, 30, 31), SceneBox(290.3f, 119.8f, 322.0f, 161.8f), SceneBox(290.3f, 119.8f, 322.0f, 161.8f), 0.7f),
+        highSunPart(listOf(4, 5), SceneBox(202.2f, 74.0f, 222.0f, 94.0f), listOf(SceneSpan(20f, 280f))),
+        cloudPart(6, SceneBox(318.6f, 75.6f, 357.4f, 90.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(7, SceneBox(209.9f, 61.9f, 266.1f, 81.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(8, SceneBox(375.8f, 45.5f, 424.2f, 62.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(9, SceneBox(152.8f, 19.8f, 207.2f, 40.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(10, SceneBox(308.7f, 7.5f, 351.3f, 22.0f), listOf(SceneSpan(20f, 580f))),
+        moonPart(listOf(11, 12, 13), SceneBox(198.0f, 74.0f, 226.0f, 92.0f), listOf(SceneSpan(20f, 280f))),
+        ScenePart(ScenePartKind.Scenery, listOf(16, 17, 18), SceneBox(256.7f, 117.5f, 267.4f, 131.6f), SceneBox(256.7f, 117.5f, 267.4f, 131.6f), 1f),
+        ScenePart(ScenePartKind.Scenery, listOf(19, 20, 21), SceneBox(265.0f, 112.0f, 279.2f, 130.8f), SceneBox(265.0f, 112.0f, 279.2f, 130.8f), 1f),
+        ScenePart(ScenePartKind.Scenery, listOf(22, 23, 24), SceneBox(376.5f, 105.9f, 391.6f, 125.8f), SceneBox(376.5f, 105.9f, 391.6f, 125.8f), 1f),
+        ScenePart(ScenePartKind.Scenery, listOf(25, 26, 27), SceneBox(393.3f, 110.4f, 404.9f, 125.6f), SceneBox(393.3f, 110.4f, 404.9f, 125.6f), 1f),
+        ScenePart(ScenePartKind.Prop, listOf(33, 34, 35), SceneBox(162.3f, 128.7f, 194.0f, 170.8f), SceneBox(162.3f, 128.7f, 194.0f, 170.8f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(36, 37, 38), SceneBox(290.3f, 119.8f, 322.0f, 161.8f), SceneBox(290.3f, 119.8f, 322.0f, 161.8f), 0.7f),
     ),
 )
 
-/** Trail run in snow: a narrow path that winds into the hills (43 layers). */
+/** Trail run in snow: a narrow path that winds into the hills (53 layers). */
 private fun localTrailWinter(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
-        l_fa982630(),
+        l_b1d97577(),
         l_e6b25868(),
         l_ad5dd3b4(),
-        D(232.7f, 124f, "l-41.4,0 0.6,-3.4 1.4,-3.8 2.2,-3.5 2.8,-2.9 3.3,-2.4 3.7,-1.7 4,-0.9 2.7,-0.2 4.1,0.4 3.9,1.2 2.4,1.2 3.3,2.4 1.9,1.9 2.4,3.3 1.7,3.7", G(0f, 103.2f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL)),
+        E(232.7f, 124f, "l-41.4,0 0.6,-3.4 1.4,-3.8 2.2,-3.5 2.8,-2.9 3.3,-2.4 3.7,-1.7 4,-0.9 2.7,-0.2 4.1,0.4 3.9,1.2 2.4,1.2 3.3,2.4 1.9,1.9 2.4,3.3 1.7,3.7", G(0f, 103.2f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL)),
+        l_b8dc8d9d(),
+        l_a891a5dd(),
+        H(243.7f, 86.8f, P_e976b7e9, S(0xCCFFFFFFL)),
+        H(347.5f, 77.8f, P_487ddbf0, S(0xCCFFFFFFL)),
+        H(172.5f, 54.8f, P_8ccf31f6, S(0xCCFFFFFFL)),
+        H(402.5f, 39.4f, P_beaece23, S(0xCCFFFFFFL)),
+        H(280.4f, 19.9f, P_dee43c2a, S(0xCCFFFFFFL)),
         l_cb990f4d(),
         N(221f, 83f, P_e500cd66, S(0xFF4C5C94L)),
         N(217.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
@@ -606,13 +733,15 @@ private fun localTrailWinter(): ArtScene = ArtScene(
         L(-420f, 169.2f, P_9073b206, G(0f, 145f, 0f, 216f, 0f to 0xFFFFFFFFL, 1f to 0xFFE1EAF4L), G(0f, 145f, 0f, 216f, 0f to 0xFF3B517EL, 1f to 0xFF2D4170L)),
         L(-420f, 169.2f, P_9073b206, S(0x33C9D7E6L), S(0x33293C67L)),
         L(331.8f, 156.9f, P_9b6d39b8, S(0xFFD8E1EBL), S(0xFF3B5282L)),
-        L(188.6f, 175.5f, P_671cb66a, S(0x6B7E9DC2L), S(0x991B2E58L)),
+        A(188.6f, 175.5f, P_671cb66a, S(0x6B7E9DC2L), null, S(0x991B2E58L)),
+        H(179f, 170.9f, P_94e25ef8, S(0x6B7E9DC2L)),
         L(175.1f, 139.5f, P_fa2f8d08, S(0xFF2E5E5AL), S(0xFF16324AL)),
         L(173.7f, 142.5f, P_e463123e, S(0xFF22504CL), S(0xFF0F2439L)),
         L(175.3f, 139.3f, P_b0c59c91, S(0xFFFFFFFFL), S(0xFF93AEDAL)),
         L(175.3f, 139.3f, P_bb626d5f, S(0xBFBACDE2L), S(0x992E4573L)),
         L(164.8f, 171f, P_1eab840d, G(0f, 165.1f, 0f, 171.2f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 165.1f, 0f, 171.2f, 0f to 0xFF93AEDAL, 0.5f to 0xFF93AEDAL, 1f to 0x0093AEDAL)),
-        L(318.5f, 163.8f, "l-17.5,-2.4 7.1,0.2 -14.7,-1.5 26.1,0 -2.6,1.3 5.4,0 -1.5,1.2 3.8,0 -0.4,1.2 2.1,-0.1 2.3,1.9 -13.1,-1.9", S(0x6B7E9DC2L), S(0x991B2E58L)),
+        A(318.5f, 163.8f, "l-17.5,-2.4 7.1,0.2 -14.7,-1.5 26.1,0 -2.6,1.3 5.4,0 -1.5,1.2 3.8,0 -0.4,1.2 2.1,-0.1 2.3,1.9 -13.1,-1.9", S(0x6B7E9DC2L), null, S(0x991B2E58L)),
+        H(307.6f, 161.1f, "l-10.6,-0.7 6.5,0.1 -10.4,-0.5 26.1,0 -6.4,0.4 5.5,0 -5.1,0.4 4.1,-0.1 -4.7,0.9 -7.7,-0.5", S(0x6B7E9DC2L)),
         L(303.1f, 130.5f, P_fa2f8d08, S(0xFF2E5E5AL), S(0xFF16324AL)),
         L(307.6f, 157.3f, P_907ae273, S(0xFF22504CL), S(0xFF0F2439L)),
         L(303.6f, 129.9f, "l-0.3,0.4 -0.7,0.2 -0.1,-0.1 -0.4,1 -1.5,0 2.6,-6.2 2.8,-8.6 2.8,8.6 2.6,6.2 -2,-1.5 -0.1,0.1 -0.5,-1.3 -0.8,-0.2 -0.6,-0.5 -0.2,-0.8 0.2,-0.7 0.5,-0.5 -1,-3 -0.2,0.1 -0.8,-0.2 -0.6,-0.6 -0.2,0.7 0.6,0.5 0.1,0.8 -0.1,0.7 -0.6,0.6 -0.7,0.2 -0.2,-0.1 -0.7,2.2 0.4,0.4 0.2,0.7 -0.2,0.7 -0.2,0.3 0.9,1 -0.1,0.3 0.3,0.3 0.2,0.8 -0.2,0.7 -0.5,0.5 -0.8,0.2 -0.2,0 -1.3,2.7 0.2,0.1 0.2,0.8 -0.2,0.7 -0.6,0.5 -0.7,0.2 -0.2,0 -0.7,1.2 -2.2,0 3.9,-6.5 1.4,-3m5.9,4l-1.7,-3.6 -0.3,0.1 -0.7,-0.2 -0.2,-0.2 0.6,-0.7 1.6,1.8 0.6,-1.1 1.4,2.9 3.9,6.5 -3.1,-1.5 -0.9,-1.6 -0.8,-0.1 -0.6,-0.6 -0.2,-0.7 0.2,-0.8m-2.2,4.1l0.4,-0.3 0.6,0.4 -0.3,0.1m-6.4,7l-0.2,0.7 -0.6,0.6 -0.7,0.1 -0.1,0 -1.3,1.8 -2.6,0 5.1,-7.2 1.9,-3.5 1.7,1.3 0.2,0.8 -0.2,0.7 -0.6,0.5 -0.7,0.2 -0.2,0 -1.9,3.3m9.3,-0.6l-0.2,-0.8 0.3,-0.7 -2.3,-4.1 1.7,1.2 0.6,-0.7 1.4,2.4 5.1,7.2 -3.8,-1.6 -1.5,-2.2 -0.7,-0.2m-3.6,2.5l0.3,-0.2 0.5,0.3 -0.2,0m-8.3,7.3l0.1,0.4 -0.2,0.7 -0.5,0.5 -0.8,0.2 -0.1,0 -1.8,2.2 -3,0 6.2,-7.6 2.5,-3.8 1.6,1 0,0.1 0.3,0.8 -0.2,0.8 -0.6,0.5 -0.7,0.2 -0.2,-0.1m10.6,3.7l-0.7,-0.1 -0.6,-0.6 -0.2,-0.7 0.2,-0.6 -3,-4.6 2.3,1.4 0.6,-0.6 1.7,2.6 6.2,7.6 -4.3,-1.6", S(0xFFFFFFFFL), S(0xFF93AEDAL)),
@@ -623,31 +752,45 @@ private fun localTrailWinter(): ArtScene = ArtScene(
         L(56.2f, 202.4f, "l0.8,0.5 0,0.4 -0.8,0.5 -1,0.2 -2.9,-0.1 -0.9,-0.2 -0.5,-0.6 0.5,-0.6 1.4,-0.3 1.8,-0.1m27.6,0.3l0.7,0.3 0.1,0.6 -0.8,0.5 -1,0.2 -2.9,-0.1 -1.2,-0.4 -0.2,-0.4 0.5,-0.6 1.4,-0.3 1.8,-0.1m27.6,0.3l0.7,0.3 0.1,0.6 -0.8,0.5 -1,0.2 -2.9,-0.1 -1.2,-0.4 -0.2,-0.4 0.5,-0.6 1.4,-0.3 1.8,-0.1m27.1,0.2l1.2,0.4 0.1,0.6 -0.4,0.4 -0.9,0.2 -2.3,0.2 -2,-0.4 -0.5,-0.6 0.5,-0.6 0.9,-0.2 1.7,-0.2m27.7,0.2l1.2,0.4 0.1,0.6 -0.4,0.4 -0.9,0.2 -2.3,0.2 -2,-0.4 -0.5,-0.6 0.5,-0.6 0.9,-0.2 1.7,-0.2m-114.8,2.9l0.8,0.5 0,0.4 -0.4,0.4 -1.4,0.3 -2.9,-0.1 -0.9,-0.2 -0.5,-0.6 0.5,-0.6 1.4,-0.3 1.8,-0.1m27.1,0.2l1.2,0.4 0.1,0.6 -0.4,0.4 -0.9,0.2 -2.3,0.2 -1.6,-0.3 -0.7,-0.3 -0.2,-0.4 0.2,-0.4 1.2,-0.4 1.7,-0.2m27.7,0.2l1.2,0.4 0.1,0.6 -0.4,0.4 -0.9,0.2 -2.3,0.2 -2,-0.4 -0.5,-0.6 0.2,-0.4 1.2,-0.4 1.7,-0.2m28.2,0.3l0.7,0.3 0.1,0.6 -0.8,0.5 -1,0.2 -2.9,-0.1 -1.2,-0.4 -0.2,-0.4 0.5,-0.6 1.4,-0.3 1.8,-0.1m27.1,0.2l1.2,0.4 0.1,0.6 -0.4,0.4 -0.9,0.2 -2.3,0.2 -2,-0.4 -0.5,-0.6 0.5,-0.6 0.9,-0.2 1.7,-0.2m27.7,0.2l1.2,0.4 0.1,0.6 -0.4,0.4 -0.9,0.2 -2.3,0.2 -2,-0.4 -0.5,-0.6 0.5,-0.6 0.9,-0.2 1.7,-0.2m182.2,-16.4l0.7,0.3 0.1,0.6 -0.8,0.5 -1,0.2 -2.9,-0.1 -1.2,-0.4 -0.2,-0.4 0.5,-0.6 1.4,-0.3 1.8,-0.1m-10.4,0.9l0.7,0.3 0.1,0.6 -0.8,0.5 -1,0.2 -2.9,-0.1 -1.2,-0.4 -0.2,-0.4 0.5,-0.6 1.4,-0.3 1.8,-0.1m-22.4,4.9l0.7,0.3 0.1,0.6 -0.4,0.4 -1.4,0.3 -2.9,-0.1 -1.2,-0.4 -0.2,-0.4 0.5,-0.6 1.4,-0.3 1.8,-0.1m14.1,0.6l1.2,0.4 0.1,0.6 -0.4,0.4 -0.9,0.2 -2.3,0.2 -2,-0.4 -0.5,-0.6 0.2,-0.4 1.2,-0.4 1.7,-0.2m-36.3,3.2l1.2,0.4 0.1,0.6 -0.4,0.4 -0.9,0.2 -2.3,0.2 -2,-0.4 -0.5,-0.6 0.2,-0.4 1.2,-0.4 1.7,-0.2m15.2,1.7l0.8,0.5 0,0.4 -0.8,0.5 -1,0.2 -2.9,-0.1 -1.2,-0.4 -0.2,-0.4 0.5,-0.6 1.4,-0.3 1.8,-0.1m-117.9,4.3l1.2,0.4 0.1,0.6 -0.4,0.4 -0.9,0.2 -2.3,0.2 -1.6,-0.3 -0.7,-0.3 -0.2,-0.4 0.2,-0.4 1.2,-0.4 1.7,-0.2m27.7,0.2l1.2,0.4 0.1,0.6 -0.4,0.4 -0.9,0.2 -2.3,0.2 -2,-0.4 -0.5,-0.6 0.5,-0.6 0.9,-0.2 1.7,-0.2m28.2,0.3l0.8,0.5 0,0.4 -0.4,0.4 -1.4,0.3 -2.9,-0.1 -0.9,-0.2 -0.5,-0.6 0.5,-0.6 1.4,-0.3 1.8,-0.1m-37.9,2.8l1.2,0.4 0.1,0.6 -0.4,0.4 -0.9,0.2 -2.3,0.2 -2,-0.4 -0.5,-0.6 0.5,-0.6 0.9,-0.2 1.7,-0.2m27.7,0.2l1.2,0.4 0.1,0.6 -0.4,0.4 -0.9,0.2 -2.3,0.2 -1.6,-0.3 -0.7,-0.3 -0.2,-0.4 0.2,-0.4 1.2,-0.4 1.7,-0.2", S(0xE6A3B9D1L), S(0xE620335CL)),
         l_41055ac6(),
         l_85ca632f(),
-        L(285.5f, 209.8f, "l-14.8,-2.3 1.1,-0.6 -0.5,-0.2 -21.2,-2.9 2.4,-0.8 20.5,3.1 3.8,-0.6 -8.8,-1.8 7.4,0.1 -1.7,0.4 8.3,1.6 -3.9,1 12,0.8 -7.3,0 2,1.1 5.5,1", S(0x6B7E9DC2L), S(0x991B2E58L)),
+        A(285.5f, 209.8f, "l-14.8,-2.3 1.1,-0.6 -0.5,-0.2 -21.2,-2.9 2.4,-0.8 20.5,3.1 3.8,-0.6 -8.8,-1.8 7.4,0.1 -1.7,0.4 8.3,1.6 -3.9,1 12,0.8 -7.3,0 2,1.1 5.5,1", S(0x6B7E9DC2L), null, S(0x991B2E58L)),
+        H(265.8f, 206.5f, "l-7.3,-0.7 2.8,-0.5 -13.3,-1.8 4.4,-0.5 12.3,1.8 5.5,-0.3 -4.1,-1.1 6.9,0.1 -2.5,0.2 4.2,0.9 -7,0.7 9.9,0.5 -7.1,-0.1 -1.2,0.7 3.1,0.5 -1.3,0.2 -4.6,0", S(0x6B7E9DC2L)),
         L(257.1f, 180.9f, P_81690d2b, S(0xFF0B3550L), S(0xFFCFE6F2L)),
-        L(267.7f, 195.2f, P_a0fe73d2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
-        L(265.3f, 172.3f, P_250c1111, S(0xFFFFC24BL), S(0xFFFFC24BL)),
-        L(268.9f, 162.2f, P_b8a69cd1, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        l_f39dbccf(),
+        l_1472987c(),
+        A(268.9f, 162.2f, P_b8a69cd1, S(0xFFFF7A3DL), O(0xFFFF7A3DL), S(0xFFFF8F52L)),
         N(268f, 161.1f, P_4eb62d46, S(0xFF2A3357L)),
         l_9fcaf4d6(),
         N(269.2f, 160.6f, P_a18a9ff0, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
         sunPart(listOf(3), SceneBox(191.3f, 105.2f, 232.7f, 124.0f), listOf(SceneSpan(196f, 228f), SceneSpan(488f, 524f))),
-        moonPart(listOf(4, 5, 6), SceneBox(198.0f, 74.0f, 226.0f, 92.0f), listOf(SceneSpan(20f, 280f))),
-        ScenePart(ScenePartKind.Prop, listOf(18, 19, 20, 21, 22, 23), SceneBox(165.0f, 125.6f, 191.0f, 168.5f), SceneBox(164.8f, 125.6f, 197.8f, 178.6f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(24, 25, 26, 27, 28, 29), SceneBox(293.0f, 116.6f, 319.0f, 159.5f), SceneBox(292.8f, 116.6f, 328.6f, 165.6f), 0.7f),
+        highSunPart(listOf(4, 5), SceneBox(202.2f, 74.0f, 222.0f, 94.0f), listOf(SceneSpan(20f, 280f))),
+        cloudPart(6, SceneBox(239.7f, 76.8f, 284.3f, 92.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(7, SceneBox(342.9f, 62.4f, 401.1f, 84.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(8, SceneBox(169.8f, 40.6f, 222.2f, 60.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(9, SceneBox(398.7f, 29.5f, 441.3f, 44.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(10, SceneBox(275.8f, 8.0f, 324.2f, 26.0f), listOf(SceneSpan(20f, 580f))),
+        moonPart(listOf(11, 12, 13), SceneBox(198.0f, 74.0f, 226.0f, 92.0f), listOf(SceneSpan(20f, 280f))),
+        ScenePart(ScenePartKind.Prop, listOf(25, 26, 27, 28, 29, 30, 31), SceneBox(165.0f, 125.6f, 191.0f, 168.5f), SceneBox(164.8f, 125.6f, 197.8f, 178.6f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(32, 33, 34, 35, 36, 37, 38), SceneBox(293.0f, 116.6f, 319.0f, 159.5f), SceneBox(292.8f, 116.6f, 328.6f, 165.6f), 0.7f),
     ),
 )
 
-/** Trail run in the mountains: a narrow path that winds into the hills (35 layers). */
+/** Trail run in the mountains: a narrow path that winds into the hills (42 layers). */
 private fun localTrailMountains(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
-        l_69edd124(),
+        l_587d9448(),
         l_e6b25868(),
         l_ad5dd3b4(),
-        l_6770b70f(),
+        l_e1b40204(),
+        l_b8dc8d9d(),
+        l_a891a5dd(),
+        H(243.7f, 86.8f, P_e976b7e9, S(0xCCFFFFFFL)),
+        H(347.5f, 77.8f, P_487ddbf0, S(0xCCFFFFFFL)),
+        H(172.5f, 54.8f, P_8ccf31f6, S(0xCCFFFFFFL)),
+        H(402.5f, 39.4f, P_beaece23, S(0xCCFFFFFFL)),
+        H(280.4f, 19.9f, P_dee43c2a, S(0xCCFFFFFFL)),
         l_cb990f4d(),
         N(221f, 83f, P_e500cd66, S(0xFF4C5C94L)),
         N(217.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
@@ -673,29 +816,42 @@ private fun localTrailMountains(): ArtScene = ArtScene(
         l_85ca632f(),
         L(270.8f, 203.1f, P_ec18a80b, S(0x3806121FL), S(0x6606121FL)),
         L(262.4f, 166f, P_4586bf78, S(0xFF0B3550L), S(0xFFCFE6F2L)),
-        L(267.7f, 195.2f, P_a0fe73d2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
-        L(265.3f, 172.3f, P_250c1111, S(0xFFFFC24BL), S(0xFFFFC24BL)),
-        L(268.5f, 160.4f, P_a478e7e2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        l_f39dbccf(),
+        l_1472987c(),
+        l_1da10dfe(),
         N(268f, 161.1f, P_4eb62d46, S(0xFF2A3357L)),
         l_9fcaf4d6(),
         N(269.2f, 160.6f, P_a18a9ff0, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
         sunPart(listOf(3), SceneBox(186.1f, 100.0f, 237.9f, 124.0f), listOf(SceneSpan(216f, 220f))),
-        moonPart(listOf(4, 5, 6), SceneBox(198.0f, 74.0f, 226.0f, 92.0f), listOf(SceneSpan(20f, 56f), SceneSpan(128f, 280f))),
-        ScenePart(ScenePartKind.Prop, listOf(16, 17, 18), SceneBox(166.8f, 126.8f, 189.2f, 169.0f), SceneBox(166.8f, 126.8f, 189.2f, 169.0f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(19, 20, 21), SceneBox(294.8f, 117.8f, 317.2f, 160.0f), SceneBox(294.8f, 117.8f, 317.2f, 160.0f), 0.7f),
+        highSunPart(listOf(4, 5), SceneBox(202.2f, 74.0f, 222.0f, 94.0f), listOf(SceneSpan(20f, 52f), SceneSpan(132f, 280f))),
+        cloudPart(6, SceneBox(239.7f, 76.8f, 284.3f, 92.0f), listOf(SceneSpan(20f, 36f), SceneSpan(148f, 276f), SceneSpan(468f, 520f))),
+        cloudPart(7, SceneBox(342.9f, 62.4f, 401.1f, 84.0f), listOf(SceneSpan(20f, 48f), SceneSpan(136f, 284f), SceneSpan(372f, 528f))),
+        cloudPart(8, SceneBox(169.8f, 40.6f, 222.2f, 60.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(9, SceneBox(398.7f, 29.5f, 441.3f, 44.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(10, SceneBox(275.8f, 8.0f, 324.2f, 26.0f), listOf(SceneSpan(20f, 580f))),
+        moonPart(listOf(11, 12, 13), SceneBox(198.0f, 74.0f, 226.0f, 92.0f), listOf(SceneSpan(20f, 56f), SceneSpan(128f, 280f))),
+        ScenePart(ScenePartKind.Prop, listOf(23, 24, 25), SceneBox(166.8f, 126.8f, 189.2f, 169.0f), SceneBox(166.8f, 126.8f, 189.2f, 169.0f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(26, 27, 28), SceneBox(294.8f, 117.8f, 317.2f, 160.0f), SceneBox(294.8f, 117.8f, 317.2f, 160.0f), 0.7f),
     ),
 )
 
-/** Trail run in the desert: a narrow path that winds into the hills (36 layers). */
+/** Trail run in the desert: a narrow path that winds into the hills (43 layers). */
 private fun localTrailDesert(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
-        l_cbe5c6c4(),
+        l_fe447e60(),
         l_e6b25868(),
         l_ad5dd3b4(),
-        D(469.6f, 122.1f, "l0.2,1.9 -59.6,0 0.5,-3.8 0.4,-1.9 0.6,-1.9 1.5,-3.6 1.9,-3.4 1.2,-1.6 2.6,-2.9 1.4,-1.4 3.1,-2.4 3.4,-1.9 1.8,-0.8 3.7,-1.3 1.9,-0.4 1.9,-0.3 3.9,-0.3 3.9,0.3 1.9,0.3 3.8,1 3.6,1.5 1.7,0.9 1.7,1 3.1,2.4 2.8,2.8 1.2,1.5 1.2,1.6 1.9,3.4 1.5,3.6 0.6,1.9", G(0f, 94.1f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL)),
+        E(469.6f, 122.1f, "l0.2,1.9 -59.6,0 0.5,-3.8 0.4,-1.9 0.6,-1.9 1.5,-3.6 1.9,-3.4 1.2,-1.6 2.6,-2.9 1.4,-1.4 3.1,-2.4 3.4,-1.9 1.8,-0.8 3.7,-1.3 1.9,-0.4 1.9,-0.3 3.9,-0.3 3.9,0.3 1.9,0.3 3.8,1 3.6,1.5 1.7,0.9 1.7,1 3.1,2.4 2.8,2.8 1.2,1.5 1.2,1.6 1.9,3.4 1.5,3.6 0.6,1.9", G(0f, 94.1f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL)),
+        l_9d4b99df(),
+        l_2925453d(),
+        H(320.6f, 86.1f, P_687a9381, S(0xCCFFFFFFL)),
+        H(214.9f, 74.5f, P_19a09952, S(0xCCFFFFFFL)),
+        H(380.2f, 56.8f, P_2dab8e95, S(0xCCFFFFFFL)),
+        H(157.1f, 34.3f, P_05793bc9, S(0xCCFFFFFFL)),
+        H(312.5f, 17.1f, P_b7612c05, S(0xCCFFFFFFL)),
         l_89c3b0a4(),
         N(449f, 83f, P_e500cd66, S(0xFF4C5C94L)),
         N(445.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
@@ -722,33 +878,47 @@ private fun localTrailDesert(): ArtScene = ArtScene(
         l_85ca632f(),
         L(270.8f, 203.1f, P_ec18a80b, S(0x3806121FL), S(0x6606121FL)),
         L(262.4f, 166f, P_4586bf78, S(0xFF0B3550L), S(0xFFCFE6F2L)),
-        L(267.7f, 195.2f, P_a0fe73d2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
-        L(265.3f, 172.3f, P_250c1111, S(0xFFFFC24BL), S(0xFFFFC24BL)),
-        L(268.5f, 160.4f, P_a478e7e2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        l_f39dbccf(),
+        l_1472987c(),
+        l_1da10dfe(),
         N(268f, 161.1f, P_4eb62d46, S(0xFF2A3357L)),
         l_9fcaf4d6(),
         N(269.2f, 160.6f, P_a18a9ff0, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
         sunPart(listOf(3), SceneBox(410.2f, 96.1f, 469.8f, 124.0f), listOf(SceneSpan(20f, 124f), SceneSpan(244f, 272f), SceneSpan(292f, 456f), SceneSpan(576f, 580f))),
-        moonPart(listOf(4, 5, 6), SceneBox(426.0f, 74.0f, 454.0f, 92.0f), listOf(SceneSpan(320f, 580f))),
-        ScenePart(ScenePartKind.Prop, listOf(16, 17, 18, 19, 20, 21, 22), SceneBox(149.9f, 108.8f, 235.0f, 175.0f), SceneBox(149.9f, 108.8f, 235.0f, 175.0f), 0.7f),
+        highSunPart(listOf(4, 5), SceneBox(430.2f, 74.0f, 450.0f, 94.0f), listOf(SceneSpan(320f, 580f))),
+        cloudPart(6, SceneBox(318.6f, 75.6f, 357.4f, 90.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(7, SceneBox(209.9f, 61.9f, 266.1f, 81.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(8, SceneBox(375.8f, 45.5f, 424.2f, 62.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(9, SceneBox(152.8f, 19.8f, 207.2f, 40.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(10, SceneBox(308.7f, 7.5f, 351.3f, 22.0f), listOf(SceneSpan(20f, 580f))),
+        moonPart(listOf(11, 12, 13), SceneBox(426.0f, 74.0f, 454.0f, 92.0f), listOf(SceneSpan(320f, 580f))),
+        ScenePart(ScenePartKind.Prop, listOf(23, 24, 25, 26, 27, 28, 29), SceneBox(149.9f, 108.8f, 235.0f, 175.0f), SceneBox(149.9f, 108.8f, 235.0f, 175.0f), 0.7f),
     ),
 )
 
-/** Walk in a temperate coast: footprints behind the walker (33 layers). */
+/** Walk in a temperate coast: footprints behind the walker (41 layers). */
 private fun localWalkCoast(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
-        l_818e2a02(),
+        l_b0c42baf(),
         l_e6b25868(),
         l_ad5dd3b4(),
-        l_b16027ed(),
+        l_9df0a977(),
+        l_6b7f531a(),
+        l_c5589a65(),
+        H(320.6f, 86.1f, P_687a9381, S(0xCCFFFFFFL)),
+        H(214.9f, 74.5f, P_19a09952, S(0xCCFFFFFFL)),
+        H(380.2f, 56.8f, P_2dab8e95, S(0xCCFFFFFFL)),
+        H(157.1f, 34.3f, P_05793bc9, S(0xCCFFFFFFL)),
+        H(312.5f, 17.1f, P_b7612c05, S(0xCCFFFFFFL)),
         l_afc04ee3(),
         N(205f, 83f, P_e500cd66, S(0xFF4C5C94L)),
         N(201.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
-        L(1020f, 124f, P_71138d40, G(0f, 124f, 0f, 160f, 0f to 0xFF2F6F8CL, 0.5f to 0xFF4F9AAEL, 0.8f to 0xFF8CC6CBL, 1f to 0xFFCFE6E1L), G(0f, 124f, 0f, 160f, 0f to 0xFF1A4566L, 0.5f to 0xFF225070L, 0.8f to 0xFF2C5B79L, 1f to 0xFF386883L)),
-        D(221.3f, 129.9f, P_2f242e04, S(0xCCFFB15AL)),
+        A(1020f, 124f, P_71138d40, G(0f, 124f, 0f, 160f, 0f to 0xFF2F6F8CL, 0.5f to 0xFF4F9AAEL, 0.8f to 0xFF8CC6CBL, 1f to 0xFFCFE6E1L), G(0f, 124f, 0f, 160f, 0f to 0xFF3A93B5L, 0.5f to 0xFF5CB4CBL, 0.8f to 0xFF94D6DBL, 1f to 0xFFD2EFE9L), G(0f, 124f, 0f, 160f, 0f to 0xFF1A4566L, 0.5f to 0xFF225070L, 0.8f to 0xFF2C5B79L, 1f to 0xFF386883L)),
+        E(221.3f, 129.9f, P_2f242e04, S(0xCCFFB15AL)),
+        H(208.1f, 129.9f, P_ec03a38a, S(0x99FFFFFFL)),
         N(204.8f, 128.1f, "l-14.2,0.1 -0.5,-0.2 -0.2,-0.5 0.2,-0.5 0.5,-0.2 14,0 0.4,0.2 0.3,0.4 -0.1,0.4m-0.5,4.3l-20.3,0.1 -0.5,-0.2 -0.2,-0.5 0.2,-0.5 0.5,-0.2 20,0 0.4,0.1 0.3,0.5 -0.1,0.4m-1.6,4.9l-11.3,0.1 -0.5,-0.3 -0.3,-0.5 0.3,-0.5 0.5,-0.3 11,0 0.4,0.2 0.3,0.4 0,0.4m-0.2,5.6l-18.2,0 -0.6,-0.2 -0.2,-0.6 0.2,-0.6 0.6,-0.2 18,0 0.6,0.2 0.2,0.5 -0.1,0.5m5.9,6.3l-24.4,0.1 -0.6,-0.2 -0.2,-0.6 0.2,-0.6 0.6,-0.2 24,0 0.6,0.2 0.2,0.5 -0.1,0.5m-9.5,7.4l-12.4,0.1 -0.6,-0.3 -0.3,-0.6 0.3,-0.6 0.6,-0.3 12,0 0.5,0.2 0.4,0.4 0,0.6", G(0f, 124f, 0f, 216f, 0f to 0x9EDCE7F8L, 1f to 0x38DCE7F8L)),
         L(-29.2f, 144.2f, P_fbce9234, S(0xBFFFFFFFL), S(0x66CFE0F4L)),
         L(334f, 127f, P_6b79231d, S(0xFF6F9A73L), S(0xFF25405AL)),
@@ -769,29 +939,42 @@ private fun localWalkCoast(): ArtScene = ArtScene(
         l_be218579(),
         L(314.4f, 195.1f, P_ca493cc2, S(0x3806121FL), S(0x6606121FL)),
         L(290.1f, 170.4f, P_b86702a2, S(0xFF0B3550L), S(0xFFCFE6F2L)),
-        L(309.5f, 190.7f, P_d81fd7b2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        l_ac3f15d5(),
         N(304f, 149.6f, P_7b5239d3, S(0xFF2A3357L)),
         l_fd0b8f36(),
         N(305.3f, 149.1f, P_4fc6ed3d, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
-        sunPart(listOf(3, 8), SceneBox(168.1f, 98.0f, 223.9f, 124.0f), listOf(SceneSpan(20f, 324f))),
-        moonPart(listOf(4, 5, 6, 9), SceneBox(182.0f, 74.0f, 210.0f, 92.0f), listOf(SceneSpan(20f, 280f))),
-        ScenePart(ScenePartKind.Prop, listOf(19, 20, 21, 22), SceneBox(347.8f, 155.6f, 420.4f, 182.2f), SceneBox(347.8f, 155.6f, 420.4f, 182.2f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(23, 24), SceneBox(179.2f, 155.2f, 209.1f, 170.9f), SceneBox(179.2f, 155.2f, 209.1f, 170.9f), 0.7f),
-        ScenePart(ScenePartKind.Headlamp, listOf(25, 26), SceneBox(297.9f, 148.4f, 304.6f, 149.6f), SceneBox(303.7f, 148.6f, 405.1f, 212.0f), 1f),
-        ScenePart(ScenePartKind.Headlamp, listOf(30, 31, 32), SceneBox(297.9f, 148.4f, 304.6f, 149.6f), SceneBox(297.9f, 143.5f, 309.6f, 154.7f), 1f),
+        sunPart(listOf(3, 15), SceneBox(168.1f, 98.0f, 223.9f, 124.0f), listOf(SceneSpan(20f, 324f))),
+        highSunPart(listOf(4, 5, 16), SceneBox(186.2f, 74.0f, 206.0f, 94.0f), listOf(SceneSpan(20f, 280f))),
+        cloudPart(6, SceneBox(318.6f, 75.6f, 357.4f, 90.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(7, SceneBox(209.9f, 61.9f, 266.1f, 81.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(8, SceneBox(375.8f, 45.5f, 424.2f, 62.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(9, SceneBox(152.8f, 19.8f, 207.2f, 40.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(10, SceneBox(308.7f, 7.5f, 351.3f, 22.0f), listOf(SceneSpan(20f, 580f))),
+        moonPart(listOf(11, 12, 13, 17), SceneBox(182.0f, 74.0f, 210.0f, 92.0f), listOf(SceneSpan(20f, 280f))),
+        ScenePart(ScenePartKind.Prop, listOf(27, 28, 29, 30), SceneBox(347.8f, 155.6f, 420.4f, 182.2f), SceneBox(347.8f, 155.6f, 420.4f, 182.2f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(31, 32), SceneBox(179.2f, 155.2f, 209.1f, 170.9f), SceneBox(179.2f, 155.2f, 209.1f, 170.9f), 0.7f),
+        ScenePart(ScenePartKind.Headlamp, listOf(33, 34), SceneBox(297.9f, 148.4f, 304.6f, 149.6f), SceneBox(303.7f, 148.6f, 405.1f, 212.0f), 1f),
+        ScenePart(ScenePartKind.Headlamp, listOf(38, 39, 40), SceneBox(297.9f, 148.4f, 304.6f, 149.6f), SceneBox(297.9f, 143.5f, 309.6f, 154.7f), 1f),
     ),
 )
 
-/** Walk in the countryside: a country path (47 layers). */
+/** Walk in the countryside: a country path (54 layers). */
 private fun localWalkCountryside(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
-        l_76df67f4(),
+        l_10afd4b8(),
         l_e6b25868(),
         l_ad5dd3b4(),
-        l_36b59e56(),
+        l_b060b0d4(),
+        l_b8dc8d9d(),
+        l_a891a5dd(),
+        H(228.9f, 90.1f, P_45f806f5, S(0xCCFFFFFFL)),
+        H(324.5f, 81.8f, P_3619598f, S(0xCCFFFFFFL)),
+        H(210f, 56.4f, P_e294b551, S(0xCCFFFFFFL)),
+        H(360.1f, 35.3f, P_ba79d6b5, S(0xCCFFFFFFL)),
+        H(242f, 15.6f, P_5c9e30b8, S(0xCCFFFFFFL)),
         l_cb990f4d(),
         N(221f, 83f, P_e500cd66, S(0xFF4C5C94L)),
         N(217.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
@@ -831,34 +1014,47 @@ private fun localWalkCountryside(): ArtScene = ArtScene(
         l_be218579(),
         L(314.4f, 195.1f, P_ca493cc2, S(0x3806121FL), S(0x6606121FL)),
         L(290.1f, 170.4f, P_b86702a2, S(0xFF0B3550L), S(0xFFCFE6F2L)),
-        L(309.5f, 190.7f, P_d81fd7b2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        l_ac3f15d5(),
         N(304f, 149.6f, P_7b5239d3, S(0xFF2A3357L)),
         l_fd0b8f36(),
         N(305.3f, 149.1f, P_4fc6ed3d, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
         sunPart(listOf(3), SceneBox(184.1f, 98.0f, 239.9f, 124.0f), listOf(SceneSpan(184f, 236f), SceneSpan(488f, 536f))),
-        moonPart(listOf(4, 5, 6), SceneBox(198.0f, 74.0f, 226.0f, 92.0f), listOf(SceneSpan(20f, 280f))),
-        ScenePart(ScenePartKind.Scenery, listOf(9, 10, 11), SceneBox(256.7f, 117.5f, 267.4f, 131.6f), SceneBox(256.7f, 117.5f, 267.4f, 131.6f), 1f),
-        ScenePart(ScenePartKind.Scenery, listOf(12, 13, 14), SceneBox(265.0f, 112.0f, 279.2f, 130.8f), SceneBox(265.0f, 112.0f, 279.2f, 130.8f), 1f),
-        ScenePart(ScenePartKind.Scenery, listOf(15, 16, 17), SceneBox(376.5f, 105.9f, 391.6f, 125.8f), SceneBox(376.5f, 105.9f, 391.6f, 125.8f), 1f),
-        ScenePart(ScenePartKind.Scenery, listOf(18, 19, 20), SceneBox(393.3f, 110.4f, 404.9f, 125.6f), SceneBox(393.3f, 110.4f, 404.9f, 125.6f), 1f),
-        ScenePart(ScenePartKind.Prop, listOf(24, 25, 26, 27, 28, 29), SceneBox(351.7f, 109.8f, 423.6f, 183.2f), SceneBox(351.7f, 109.8f, 423.6f, 183.2f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(30, 31, 32), SceneBox(180.3f, 128.7f, 212.0f, 170.8f), SceneBox(180.3f, 128.7f, 212.0f, 170.8f), 0.7f),
-        ScenePart(ScenePartKind.Lamp, listOf(33, 34, 35, 36, 37, 38), SceneBox(345.4f, 92.2f, 358.6f, 186.0f), SceneBox(312.0f, 71.0f, 392.0f, 200.6f), 1f),
-        ScenePart(ScenePartKind.Headlamp, listOf(39, 40), SceneBox(297.9f, 148.4f, 304.6f, 149.6f), SceneBox(303.7f, 148.6f, 405.1f, 212.0f), 1f),
-        ScenePart(ScenePartKind.Headlamp, listOf(44, 45, 46), SceneBox(297.9f, 148.4f, 304.6f, 149.6f), SceneBox(297.9f, 143.5f, 309.6f, 154.7f), 1f),
+        highSunPart(listOf(4, 5), SceneBox(202.2f, 74.0f, 222.0f, 94.0f), listOf(SceneSpan(20f, 280f))),
+        cloudPart(6, SceneBox(225.6f, 81.5f, 262.4f, 94.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(7, SceneBox(321.8f, 67.6f, 374.2f, 87.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(8, SceneBox(205.7f, 45.4f, 250.3f, 62.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(9, SceneBox(354.9f, 22.2f, 413.1f, 42.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(10, SceneBox(239.7f, 3.4f, 284.3f, 20.0f), listOf(SceneSpan(20f, 580f))),
+        moonPart(listOf(11, 12, 13), SceneBox(198.0f, 74.0f, 226.0f, 92.0f), listOf(SceneSpan(20f, 280f))),
+        ScenePart(ScenePartKind.Scenery, listOf(16, 17, 18), SceneBox(256.7f, 117.5f, 267.4f, 131.6f), SceneBox(256.7f, 117.5f, 267.4f, 131.6f), 1f),
+        ScenePart(ScenePartKind.Scenery, listOf(19, 20, 21), SceneBox(265.0f, 112.0f, 279.2f, 130.8f), SceneBox(265.0f, 112.0f, 279.2f, 130.8f), 1f),
+        ScenePart(ScenePartKind.Scenery, listOf(22, 23, 24), SceneBox(376.5f, 105.9f, 391.6f, 125.8f), SceneBox(376.5f, 105.9f, 391.6f, 125.8f), 1f),
+        ScenePart(ScenePartKind.Scenery, listOf(25, 26, 27), SceneBox(393.3f, 110.4f, 404.9f, 125.6f), SceneBox(393.3f, 110.4f, 404.9f, 125.6f), 1f),
+        ScenePart(ScenePartKind.Prop, listOf(31, 32, 33, 34, 35, 36), SceneBox(351.7f, 109.8f, 423.6f, 183.2f), SceneBox(351.7f, 109.8f, 423.6f, 183.2f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(37, 38, 39), SceneBox(180.3f, 128.7f, 212.0f, 170.8f), SceneBox(180.3f, 128.7f, 212.0f, 170.8f), 0.7f),
+        ScenePart(ScenePartKind.Lamp, listOf(40, 41, 42, 43, 44, 45), SceneBox(345.4f, 92.2f, 358.6f, 186.0f), SceneBox(312.0f, 71.0f, 392.0f, 200.6f), 1f),
+        ScenePart(ScenePartKind.Headlamp, listOf(46, 47), SceneBox(297.9f, 148.4f, 304.6f, 149.6f), SceneBox(303.7f, 148.6f, 405.1f, 212.0f), 1f),
+        ScenePart(ScenePartKind.Headlamp, listOf(51, 52, 53), SceneBox(297.9f, 148.4f, 304.6f, 149.6f), SceneBox(297.9f, 143.5f, 309.6f, 154.7f), 1f),
     ),
 )
 
-/** Walk in snow: footprints behind the walker (49 layers). */
+/** Walk in snow: footprints behind the walker (60 layers). */
 private fun localWalkWinter(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
-        l_fa982630(),
+        l_b1d97577(),
         l_e6b25868(),
         l_ad5dd3b4(),
-        l_b4add2d5(),
+        l_c6987d4e(),
+        l_b8dc8d9d(),
+        l_a891a5dd(),
+        H(287.2f, 83.2f, P_0ceb0478, S(0xCCFFFFFFL)),
+        H(390.5f, 90.2f, P_db0450c7, S(0xCCFFFFFFL)),
+        H(226.2f, 53.8f, P_b26e7d7b, S(0xCCFFFFFFL)),
+        H(333.8f, 34f, P_7811a8d1, S(0xCCFFFFFFL)),
+        H(169.5f, 15.2f, P_aa5111e0, S(0xCCFFFFFFL)),
         l_cb990f4d(),
         N(221f, 83f, P_e500cd66, S(0xFF4C5C94L)),
         N(217.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
@@ -871,8 +1067,10 @@ private fun localWalkWinter(): ArtScene = ArtScene(
         L(-420f, 152f, P_0bc6f08b, G(0f, 148f, 0f, 216f, 0f to 0xFFFFFFFFL, 1f to 0xFFE1EAF4L), G(0f, 148f, 0f, 216f, 0f to 0xFF3B517EL, 1f to 0xFF2D4170L)),
         L(1020f, 173.3f, "l0,44.7 -1440,0 0,-44.7 40,3.8 16,0.7 16,0.2 24,-1.1 64,-6 16,-0.7 16,-0.2 24,1.1 64,6 16,0.7 16,0.2 24,-1.1 64,-6 16,-0.7 16,-0.2 24,1.1 64,6 16,0.7 16,0.2 24,-1.1 64,-6 16,-0.7 16,-0.2 24,1.1 64,6 24,0.9 16,-0.2 16,-0.9 64,-6 16,-0.7 16,-0.2 24,1.1 64,6 24,0.9 16,-0.2 16,-0.9 56,-5.4 16,-1 16,-0.5 16,0.2 16,0.9 56,5.4 16,1 16,0.5 16,-0.2 16,-0.9 56,-5.4 24,-1.3 24,0", S(0x59C9D7E6L), S(0x73293C67L)),
         L(131.6f, 192.1f, P_9f99e579, S(0xE6A3B9D1L), S(0xE620335CL)),
-        L(420.2f, 179f, "l-19.5,-1.9 7.8,0.2 -16.3,-1.2 28.6,0 -2.7,1 5.9,0 -1.5,1 4.3,-0.1 -0.3,1 2.2,-0.1 2.7,1.5 -14.6,-1.5", S(0x6B7E9DC2L), S(0x991B2E58L)),
-        L(401.1f, 185.9f, "l-18.2,-1.9 9.6,0.3 -22.1,-2.1 12.4,0.3 -25.7,-2.3 45.4,0 -4.4,2 9.4,0 -2.6,1.9 6.8,-0.1 -0.6,1.9 3.6,-0.2 4.1,2.9 -23,-2.9", S(0x6B7E9DC2L), S(0x991B2E58L)),
+        A(420.2f, 179f, "l-19.5,-1.9 7.8,0.2 -16.3,-1.2 28.6,0 -2.7,1 5.9,0 -1.5,1 4.3,-0.1 -0.3,1 2.2,-0.1 2.7,1.5 -14.6,-1.5", S(0x6B7E9DC2L), null, S(0x991B2E58L)),
+        H(407.9f, 176.9f, "l-11.7,-0.6 7.1,0.1 -11.4,-0.4 28.5,0 -6.9,0.3 6,0 -5.5,0.3 4.4,0 -5,0.7 -8.5,-0.5", S(0x6B7E9DC2L)),
+        A(401.1f, 185.9f, "l-18.2,-1.9 9.6,0.3 -22.1,-2.1 12.4,0.3 -25.7,-2.3 45.4,0 -4.4,2 9.4,0 -2.6,1.9 6.8,-0.1 -0.6,1.9 3.6,-0.2 4.1,2.9 -23,-2.9", S(0x6B7E9DC2L), null, S(0x991B2E58L)),
+        H(381.9f, 181.7f, P_8fd38dd4, S(0x6B7E9DC2L)),
         L(402.9f, 143.6f, P_6771c7a7, S(0xFF2E5E5AL), S(0xFF16324AL)),
         L(407.7f, 173f, P_0f843ec2, S(0xFF22504CL), S(0xFF0F2439L)),
         L(402.9f, 143.6f, P_cda734d2, S(0xFFFFFFFFL), S(0xFF93AEDAL)),
@@ -883,7 +1081,8 @@ private fun localWalkWinter(): ArtScene = ArtScene(
         L(374f, 128.6f, "l0.2,-0.3 -1.1,0.3 -0.2,-0.1 -0.7,1.6 -2.6,0 4.5,-10.8 4.9,-14.9 4.9,14.9 4.5,10.8 -3.5,-2.6 -0.2,0.2 -0.9,-2.2 -1.4,-0.4 -0.9,-0.9 -0.3,-1.3 0.3,-1.3 0.8,-0.8 -1.7,-5.2 -0.5,0.1 -1.3,-0.3 -0.9,-1 0,-0.1 -0.5,1.3 1,0.9 0.3,1.3 -0.3,1.3 -0.9,0.9 -1.3,0.4 -0.3,-0.1 -1.2,3.7 0.7,0.7 0.3,1.3 -0.3,1.3 -0.4,0.4 -0.2,-0.2 1.8,2 -0.2,0.5 0.5,0.6 0.4,1.2 -0.4,1.3 -0.9,1 -1.3,0.3 -0.4,-0.1 -2.2,4.7 0.2,0.3 0.4,1.3 -0.4,1.2 -0.9,1 -1.3,0.3 -0.3,-0.1 -1.3,2.2 -3.9,0 6.9,-11.4m12.8,1.8l-3,-6.2 -0.6,0.1 -1.3,-0.3 -0.3,-0.4 1,-1.3 2.9,3.1 1.1,-1.8 2.4,5 6.9,11.4 -5.5,-2.7 -1.6,-2.7 -1.4,-0.3 -0.9,-0.9 -0.4,-1.3 0.4,-1.3m-3.9,7.1l0.6,-0.6 1,0.8 -0.5,0.1m-11.1,12.2l-0.4,1.3 -0.9,0.9 -1.3,0.3 -0.2,0 -2.2,3 -4.6,0 8.9,-12.4 3.4,-6.1 2.5,1.9 0.4,0.3 0.3,1.3 -0.3,1.3 -1,1 -1.3,0.3 -0.3,-0.1 -3.3,5.8m16.2,-1.1l-0.3,-1.3 0.3,-1.3 0.1,0 -4,-7.2 2.9,2.3 1.2,-1.4 2.4,4.3 8.9,12.4 -6.6,-2.8 -2.3,-3.2 -0.3,-0.5 -1.3,-0.3m-6.3,4.2l0.5,-0.3 0.9,0.5 -0.4,0.1m-14.4,12.6l0.2,0.7 -0.3,1.3 -1,0.9 -1.3,0.4 -0.2,-0.1 -3.1,3.9 -5.3,0 10.9,-13.3 4.2,-6.7 3,1.9 -0.1,0.1 0.1,0.1 0.4,1.3 -0.4,1.3 -0.9,1 -1.3,0.3 -0.4,-0.1m18.5,6.4l-1.2,-0.3 -1,-0.9 -0.3,-1.3 0.2,-1 -5.1,-8.1 3.9,2.5 1.1,-1.1 2.9,4.6 10.9,13.3 -7.5,-2.8 -3.4,-4.1", S(0xFFFFFFFFL), S(0xFF93AEDAL)),
         L(380.1f, 115.7f, P_7a689dfc, S(0xBFBACDE2L), S(0x992E4573L)),
         L(356f, 183.4f, P_db63d5b9, G(0f, 173.2f, 0f, 183.8f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 173.2f, 0f, 183.8f, 0f to 0xFF93AEDAL, 0.5f to 0xFF93AEDAL, 1f to 0x0093AEDAL)),
-        L(206.6f, 175.5f, P_671cb66a, S(0x6B7E9DC2L), S(0x991B2E58L)),
+        A(206.6f, 175.5f, P_671cb66a, S(0x6B7E9DC2L), null, S(0x991B2E58L)),
+        H(197f, 170.9f, P_94e25ef8, S(0x6B7E9DC2L)),
         L(193.1f, 139.5f, P_fa2f8d08, S(0xFF2E5E5AL), S(0xFF16324AL)),
         L(191.7f, 142.5f, P_e463123e, S(0xFF22504CL), S(0xFF0F2439L)),
         L(193.3f, 139.3f, P_b0c59c91, S(0xFFFFFFFFL), S(0xFF93AEDAL)),
@@ -897,33 +1096,47 @@ private fun localWalkWinter(): ArtScene = ArtScene(
         N(356.6f, 95.5f, P_b25437d8, S(0xFFFFF0C9L)),
         l_5ada1bbc(),
         l_be218579(),
-        L(327.5f, 207.3f, "l-21.5,-5.3 10.5,1.6 -11.4,-4.2 -16.6,-3.3 4.4,-1 1.5,1.3 18.7,3.8 0.4,-0.2 -0.5,-1 -2.7,-3 -2.2,-0.9 9.1,0.8 0.5,0.2 -3.7,0.3 7.5,6.3 3.9,1.1 3.7,-1.4 2.6,0.3 -2.4,1.8 0.8,1.5 1.3,1.3 6.6,2.3 -6,-0.1", S(0x6B7E9DC2L), S(0x991B2E58L)),
+        A(327.5f, 207.3f, "l-21.5,-5.3 10.5,1.6 -11.4,-4.2 -16.6,-3.3 4.4,-1 1.5,1.3 18.7,3.8 0.4,-0.2 -0.5,-1 -2.7,-3 -2.2,-0.9 9.1,0.8 0.5,0.2 -3.7,0.3 7.5,6.3 3.9,1.1 3.7,-1.4 2.6,0.3 -2.4,1.8 0.8,1.5 1.3,1.3 6.6,2.3 -6,-0.1", S(0x6B7E9DC2L), null, S(0x991B2E58L)),
+        H(307.3f, 198.3f, "l-14.9,-1.7 7.7,0.2 -3.5,-0.9 -10.3,-0.6 6.4,-0.3 -1.2,0.3 11.7,0.8 5.3,-0.9 -0.6,-0.2 7.4,0.2 -4.1,0.1 -4.6,1.4 10.3,0 -7.9,0.7 -1.2,0.3 2.6,0.4", S(0x6B7E9DC2L)),
         L(290.1f, 170.4f, "l3.3,-6.2 3.4,-4.9 0.1,-0.3 0.2,-1.3 0.3,-0.5 0.4,-0.6 0.7,-0.6 0.2,-0.3 0.3,-2.1 -0.2,-0.4 -0.5,-0.6 -0.4,-0.6 -0.2,-0.6 -0.2,-0.7 0.1,-1 0.3,-1 0.4,-0.6 0.5,-0.5 0.6,-0.4 0.6,-0.3 0.7,-0.1 0.7,0 0.7,0.2 0.6,0.2 0.6,0.4 0.7,0.8 0.3,0.6 0.3,1 0,0.7 -0.3,1 -0.5,0.9 -0.8,0.8 -0.2,0.4 -0.1,0.3 0.1,1.8 0.2,0.3 0.8,0.9 0.2,0.5 0.2,0.5 0.1,1.3 0.1,0.3 2.7,4.9 5.2,4 0.9,0.5 0.3,0.4 0.1,0.5 -0.1,0.7 -0.4,0.5 -0.6,0.2 -0.6,0 -0.4,-0.3 -0.6,-0.6 -5.1,-3.4 -0.5,-0.1 -0.3,0 -0.4,0.2 -0.3,0.4 0,0.3 0.2,1.6 0,2.7 0,0.6 0.1,0.3 2.9,7.4 3,9.8 0.4,0.4 0.4,0.2 3.2,0.2 0.3,0.1 0.3,0.2 0.1,0.4 0,0.3 -0.2,0.4 -0.3,0.2 -5.9,2.3 -0.5,0 -0.4,-0.3 -0.2,-0.3 -0.1,-0.3 0.5,-1.6 0,-0.4 -0.1,-0.3 -4.5,-9.7 -1.7,-3.2 -0.3,-0.3 -0.6,-0.2 -0.6,0.2 -0.3,0.5 -1.1,3.5 -0.3,0.6 -7.2,6.8 -0.3,0.3 -0.1,0.4 0.2,0.6 1.7,2.5 0,0.4 -0.3,0.5 -0.4,0.2 -0.5,-0.1 -5.7,-3.2 -0.2,-0.3 -0.1,-0.3 0.1,-0.4 0.1,-0.3 0.3,-0.2 1.6,-0.6 0.4,-0.3 6.5,-7.9 0.2,-0.6 1.2,-7.1 -0.2,-0.5 -0.7,-0.5 -0.4,-0.5 -0.1,-0.4 0,-0.4 0.1,-0.6 -0.1,-0.5 -0.3,-0.4 -0.5,-0.1 -0.2,0 -0.5,0.2 -1,1.6 -0.5,1 -0.4,0.4 -0.5,0.2 -0.4,-0.1 -0.4,-0.1 -0.3,-0.3 -0.2,-0.3 -0.1,-0.4 0,-0.5 0.2,-0.4", S(0xFF0B3550L), S(0xFFCFE6F2L)),
-        L(309.5f, 190.7f, P_d81fd7b2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
-        L(305f, 150.7f, "l-8,0.2 -0.2,-0.3 0,-1.5 1,-2.1 1.7,-1.2 2,-0.2 1.9,0.7 1.3,1.6 0.6,1.7 -0.1,1m8.4,18.2l0.3,0.4 0.2,0.4 0.1,0.5 -0.1,0.5 -0.2,0.5 -0.3,0.3 -0.3,0.3 -0.5,0.2 -0.5,0.1 -0.5,-0.1 -0.4,-0.2 -0.4,-0.3 -0.3,-0.3 -0.2,-0.5 -0.1,-0.5 0.1,-0.5 0.2,-0.4 0.3,-0.4 0.4,-0.3 0.4,-0.2 0.5,0 0.5,0 0.5,0.2m-21.3,1.9l0.3,0.4 0.2,0.5 0.1,0.4 -0.1,0.5 -0.2,0.5 -0.3,0.4 -0.4,0.3 -0.4,0.1 -0.5,0.1 -0.5,-0.1 -0.4,-0.1 -0.4,-0.3 -0.3,-0.4 -0.2,-0.5 -0.1,-0.5 0.1,-0.4 0.2,-0.5 0.3,-0.4 0.4,-0.3 0.4,-0.2 0.5,0 0.5,0 0.4,0.2", S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        l_ac3f15d5(),
+        A(305f, 150.7f, "l-8,0.2 -0.2,-0.3 0,-1.5 1,-2.1 1.7,-1.2 2,-0.2 1.9,0.7 1.3,1.6 0.6,1.7 -0.1,1m8.4,18.2l0.3,0.4 0.2,0.4 0.1,0.5 -0.1,0.5 -0.2,0.5 -0.3,0.3 -0.3,0.3 -0.5,0.2 -0.5,0.1 -0.5,-0.1 -0.4,-0.2 -0.4,-0.3 -0.3,-0.3 -0.2,-0.5 -0.1,-0.5 0.1,-0.5 0.2,-0.4 0.3,-0.4 0.4,-0.3 0.4,-0.2 0.5,0 0.5,0 0.5,0.2m-21.3,1.9l0.3,0.4 0.2,0.5 0.1,0.4 -0.1,0.5 -0.2,0.5 -0.3,0.4 -0.4,0.3 -0.4,0.1 -0.5,0.1 -0.5,-0.1 -0.4,-0.1 -0.4,-0.3 -0.3,-0.4 -0.2,-0.5 -0.1,-0.5 0.1,-0.4 0.2,-0.5 0.3,-0.4 0.4,-0.3 0.4,-0.2 0.5,0 0.5,0 0.4,0.2", S(0xFFFF7A3DL), O(0xFFFF7A3DL), S(0xFFFF8F52L)),
         N(304f, 149.6f, P_7b5239d3, S(0xFF2A3357L)),
         l_fd0b8f36(),
         N(305.3f, 149.1f, P_4fc6ed3d, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
         sunPart(listOf(3), SceneBox(189.7f, 103.6f, 234.3f, 124.0f), listOf(SceneSpan(196f, 228f), SceneSpan(488f, 524f))),
-        moonPart(listOf(4, 5, 6), SceneBox(198.0f, 74.0f, 226.0f, 92.0f), listOf(SceneSpan(20f, 280f))),
-        ScenePart(ScenePartKind.Prop, listOf(16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27), SceneBox(356.3f, 104.4f, 420.3f, 179.1f), SceneBox(356.0f, 104.4f, 431.4f, 188.6f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(28, 29, 30, 31, 32, 33), SceneBox(183.0f, 125.6f, 209.0f, 168.5f), SceneBox(182.8f, 125.6f, 215.8f, 178.6f), 0.7f),
-        ScenePart(ScenePartKind.Lamp, listOf(34, 35, 36, 37, 38, 39), SceneBox(345.4f, 92.2f, 358.6f, 186.0f), SceneBox(312.0f, 71.0f, 392.0f, 200.6f), 1f),
-        ScenePart(ScenePartKind.Headlamp, listOf(40, 41), SceneBox(297.9f, 148.4f, 304.6f, 149.6f), SceneBox(303.7f, 148.6f, 405.1f, 212.0f), 1f),
-        ScenePart(ScenePartKind.Headlamp, listOf(46, 47, 48), SceneBox(297.9f, 148.4f, 304.6f, 149.6f), SceneBox(297.9f, 143.5f, 309.6f, 154.7f), 1f),
+        highSunPart(listOf(4, 5), SceneBox(202.2f, 74.0f, 222.0f, 94.0f), listOf(SceneSpan(20f, 280f))),
+        cloudPart(6, SceneBox(282.7f, 71.7f, 329.3f, 89.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(7, SceneBox(387.5f, 82.8f, 420.5f, 94.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(8, SceneBox(220.9f, 40.2f, 279.1f, 60.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(9, SceneBox(331.7f, 22.9f, 372.4f, 38.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(10, SceneBox(164.8f, 4.8f, 215.2f, 22.0f), listOf(SceneSpan(20f, 580f))),
+        moonPart(listOf(11, 12, 13), SceneBox(198.0f, 74.0f, 226.0f, 92.0f), listOf(SceneSpan(20f, 280f))),
+        ScenePart(ScenePartKind.Prop, listOf(23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36), SceneBox(356.3f, 104.4f, 420.3f, 179.1f), SceneBox(356.0f, 104.4f, 431.4f, 188.6f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(37, 38, 39, 40, 41, 42, 43), SceneBox(183.0f, 125.6f, 209.0f, 168.5f), SceneBox(182.8f, 125.6f, 215.8f, 178.6f), 0.7f),
+        ScenePart(ScenePartKind.Lamp, listOf(44, 45, 46, 47, 48, 49), SceneBox(345.4f, 92.2f, 358.6f, 186.0f), SceneBox(312.0f, 71.0f, 392.0f, 200.6f), 1f),
+        ScenePart(ScenePartKind.Headlamp, listOf(50, 51), SceneBox(297.9f, 148.4f, 304.6f, 149.6f), SceneBox(303.7f, 148.6f, 405.1f, 212.0f), 1f),
+        ScenePart(ScenePartKind.Headlamp, listOf(57, 58, 59), SceneBox(297.9f, 148.4f, 304.6f, 149.6f), SceneBox(297.9f, 143.5f, 309.6f, 154.7f), 1f),
     ),
 )
 
-/** Walk in the mountains: a country path (31 layers). */
+/** Walk in the mountains: a country path (38 layers). */
 private fun localWalkMountains(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
-        l_69edd124(),
+        l_587d9448(),
         l_e6b25868(),
         l_ad5dd3b4(),
-        l_36b59e56(),
+        l_b060b0d4(),
+        l_b8dc8d9d(),
+        l_a891a5dd(),
+        H(287.2f, 83.2f, P_0ceb0478, S(0xCCFFFFFFL)),
+        H(390.5f, 90.2f, P_db0450c7, S(0xCCFFFFFFL)),
+        H(226.2f, 53.8f, P_b26e7d7b, S(0xCCFFFFFFL)),
+        H(333.8f, 34f, P_7811a8d1, S(0xCCFFFFFFL)),
+        H(169.5f, 15.2f, P_aa5111e0, S(0xCCFFFFFFL)),
         l_cb990f4d(),
         N(221f, 83f, P_e500cd66, S(0xFF4C5C94L)),
         N(217.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
@@ -947,27 +1160,40 @@ private fun localWalkMountains(): ArtScene = ArtScene(
         l_be218579(),
         L(314.4f, 195.1f, P_ca493cc2, S(0x3806121FL), S(0x6606121FL)),
         L(290.1f, 170.4f, P_b86702a2, S(0xFF0B3550L), S(0xFFCFE6F2L)),
-        L(309.5f, 190.7f, P_d81fd7b2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        l_ac3f15d5(),
         N(304f, 149.6f, P_7b5239d3, S(0xFF2A3357L)),
         l_fd0b8f36(),
         N(305.3f, 149.1f, P_4fc6ed3d, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
         sunPart(listOf(3), SceneBox(184.1f, 98.0f, 239.9f, 124.0f), listOf(SceneSpan(216f, 220f))),
-        moonPart(listOf(4, 5, 6), SceneBox(198.0f, 74.0f, 226.0f, 92.0f), listOf(SceneSpan(20f, 56f), SceneSpan(128f, 280f))),
-        ScenePart(ScenePartKind.Prop, listOf(14, 15, 16, 17, 18, 19), SceneBox(359.6f, 106.6f, 418.2f, 180.0f), SceneBox(359.6f, 106.6f, 418.2f, 180.0f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(20, 21, 22), SceneBox(184.8f, 126.8f, 207.2f, 169.0f), SceneBox(184.8f, 126.8f, 207.2f, 169.0f), 0.7f),
+        highSunPart(listOf(4, 5), SceneBox(202.2f, 74.0f, 222.0f, 94.0f), listOf(SceneSpan(20f, 52f), SceneSpan(132f, 280f))),
+        cloudPart(6, SceneBox(282.7f, 71.7f, 329.3f, 89.0f), listOf(SceneSpan(20f, 44f), SceneSpan(140f, 280f), SceneSpan(376f, 388f), SceneSpan(460f, 524f))),
+        cloudPart(7, SceneBox(387.5f, 82.8f, 420.5f, 94.0f), listOf(SceneSpan(20f, 36f), SceneSpan(148f, 276f), SceneSpan(380f, 380f), SceneSpan(468f, 520f))),
+        cloudPart(8, SceneBox(220.9f, 40.2f, 279.1f, 60.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(9, SceneBox(331.7f, 22.9f, 372.4f, 38.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(10, SceneBox(164.8f, 4.8f, 215.2f, 22.0f), listOf(SceneSpan(20f, 580f))),
+        moonPart(listOf(11, 12, 13), SceneBox(198.0f, 74.0f, 226.0f, 92.0f), listOf(SceneSpan(20f, 56f), SceneSpan(128f, 280f))),
+        ScenePart(ScenePartKind.Prop, listOf(21, 22, 23, 24, 25, 26), SceneBox(359.6f, 106.6f, 418.2f, 180.0f), SceneBox(359.6f, 106.6f, 418.2f, 180.0f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(27, 28, 29), SceneBox(184.8f, 126.8f, 207.2f, 169.0f), SceneBox(184.8f, 126.8f, 207.2f, 169.0f), 0.7f),
     ),
 )
 
-/** Walk in the desert: footprints behind the walker (33 layers). */
+/** Walk in the desert: footprints behind the walker (40 layers). */
 private fun localWalkDesert(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
-        l_cbe5c6c4(),
+        l_fe447e60(),
         l_e6b25868(),
         l_ad5dd3b4(),
-        l_ea0e534e(),
+        l_67f88353(),
+        l_9d4b99df(),
+        l_2925453d(),
+        H(243.7f, 86.8f, P_e976b7e9, S(0xCCFFFFFFL)),
+        H(347.5f, 77.8f, P_487ddbf0, S(0xCCFFFFFFL)),
+        H(172.5f, 54.8f, P_8ccf31f6, S(0xCCFFFFFFL)),
+        H(402.5f, 39.4f, P_beaece23, S(0xCCFFFFFFL)),
+        H(280.4f, 19.9f, P_dee43c2a, S(0xCCFFFFFFL)),
         l_89c3b0a4(),
         N(449f, 83f, P_e500cd66, S(0xFF4C5C94L)),
         N(445.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
@@ -993,32 +1219,46 @@ private fun localWalkDesert(): ArtScene = ArtScene(
         l_be218579(),
         L(314.4f, 195.1f, P_ca493cc2, S(0x3806121FL), S(0x6606121FL)),
         L(290.1f, 170.4f, P_b86702a2, S(0xFF0B3550L), S(0xFFCFE6F2L)),
-        L(309.5f, 190.7f, P_d81fd7b2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        l_ac3f15d5(),
         N(304f, 149.6f, P_7b5239d3, S(0xFF2A3357L)),
         l_fd0b8f36(),
         N(305.3f, 149.1f, P_4fc6ed3d, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
         sunPart(listOf(3), SceneBox(407.9f, 93.8f, 472.1f, 124.0f), listOf(SceneSpan(20f, 136f), SceneSpan(232f, 272f), SceneSpan(292f, 468f), SceneSpan(564f, 580f))),
-        moonPart(listOf(4, 5, 6), SceneBox(426.0f, 74.0f, 454.0f, 92.0f), listOf(SceneSpan(320f, 580f))),
-        ScenePart(ScenePartKind.Prop, listOf(15, 16, 17, 18, 19, 20, 21), SceneBox(155.9f, 116.8f, 241.0f, 183.0f), SceneBox(155.9f, 116.8f, 241.0f, 183.0f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(22, 23, 24), SceneBox(363.9f, 132.7f, 404.9f, 170.7f), SceneBox(363.9f, 132.7f, 404.9f, 170.7f), 0.7f),
+        highSunPart(listOf(4, 5), SceneBox(430.2f, 74.0f, 450.0f, 94.0f), listOf(SceneSpan(320f, 580f))),
+        cloudPart(6, SceneBox(239.7f, 76.8f, 284.3f, 92.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(7, SceneBox(342.9f, 62.4f, 401.1f, 84.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(8, SceneBox(169.8f, 40.6f, 222.2f, 60.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(9, SceneBox(398.7f, 29.5f, 441.3f, 44.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(10, SceneBox(275.8f, 8.0f, 324.2f, 26.0f), listOf(SceneSpan(20f, 580f))),
+        moonPart(listOf(11, 12, 13), SceneBox(426.0f, 74.0f, 454.0f, 92.0f), listOf(SceneSpan(320f, 580f))),
+        ScenePart(ScenePartKind.Prop, listOf(22, 23, 24, 25, 26, 27, 28), SceneBox(155.9f, 116.8f, 241.0f, 183.0f), SceneBox(155.9f, 116.8f, 241.0f, 183.0f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(29, 30, 31), SceneBox(363.9f, 132.7f, 404.9f, 170.7f), SceneBox(363.9f, 132.7f, 404.9f, 170.7f), 0.7f),
     ),
 )
 
-/** Hike in a temperate coast: a path that narrows as it climbs (36 layers). */
+/** Hike in a temperate coast: a path that narrows as it climbs (44 layers). */
 private fun localHikeCoast(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
-        l_818e2a02(),
+        l_b0c42baf(),
         l_e6b25868(),
         l_ad5dd3b4(),
-        l_a74644ea(),
+        l_3889f6dd(),
+        l_f1a42c21(),
+        l_73911612(),
+        H(320.6f, 86.1f, P_687a9381, S(0xCCFFFFFFL)),
+        H(214.9f, 74.5f, P_19a09952, S(0xCCFFFFFFL)),
+        H(380.2f, 56.8f, P_2dab8e95, S(0xCCFFFFFFL)),
+        H(157.1f, 34.3f, P_05793bc9, S(0xCCFFFFFFL)),
+        H(312.5f, 17.1f, P_b7612c05, S(0xCCFFFFFFL)),
         l_178a624a(),
         N(215f, 83f, P_e500cd66, S(0xFF4C5C94L)),
         N(211.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
-        L(1020f, 124f, "l0,59 -1440,0 0,-59", G(0f, 124f, 0f, 180f, 0f to 0xFF2F6F8CL, 0.5f to 0xFF4F9AAEL, 0.8f to 0xFF8CC6CBL, 1f to 0xFFCFE6E1L), G(0f, 124f, 0f, 180f, 0f to 0xFF1A4566L, 0.5f to 0xFF225070L, 0.8f to 0xFF2C5B79L, 1f to 0xFF386883L)),
-        D(231.3f, 129.9f, P_2f242e04, S(0xCCFFB15AL)),
+        A(1020f, 124f, "l0,59 -1440,0 0,-59", G(0f, 124f, 0f, 180f, 0f to 0xFF2F6F8CL, 0.5f to 0xFF4F9AAEL, 0.8f to 0xFF8CC6CBL, 1f to 0xFFCFE6E1L), G(0f, 124f, 0f, 180f, 0f to 0xFF3A93B5L, 0.5f to 0xFF5CB4CBL, 0.8f to 0xFF94D6DBL, 1f to 0xFFD2EFE9L), G(0f, 124f, 0f, 180f, 0f to 0xFF1A4566L, 0.5f to 0xFF225070L, 0.8f to 0xFF2C5B79L, 1f to 0xFF386883L)),
+        E(231.3f, 129.9f, P_2f242e04, S(0xCCFFB15AL)),
+        H(218.1f, 129.9f, P_ec03a38a, S(0x99FFFFFFL)),
         N(214.9f, 128.1f, "l-14.3,0.1 -0.5,-0.2 -0.2,-0.5 0.2,-0.5 0.5,-0.2 14,0 0.4,0.2 0.3,0.4 -0.1,0.4m-0.5,4.3l-20.3,0.1 -0.5,-0.2 -0.2,-0.5 0.2,-0.5 0.5,-0.2 20,0 0.4,0.1 0.3,0.5 -0.1,0.4m-1.6,4.9l-11.3,0.1 -0.5,-0.3 -0.3,-0.5 0.3,-0.5 0.5,-0.3 11,0 0.4,0.2 0.3,0.4 0,0.4m0,5.5l-18.4,0.1 -0.6,-0.2 -0.2,-0.6 0.2,-0.6 0.6,-0.2 18,0 0.5,0.2 0.3,0.4 -0.1,0.6m5.9,6.3l-24.4,0.1 -0.6,-0.2 -0.2,-0.6 0.2,-0.6 0.6,-0.2 24,0 0.6,0.2 0.2,0.5 -0.1,0.5m-9.5,7.4l-12.4,0.1 -0.6,-0.3 -0.3,-0.6 0.3,-0.6 0.6,-0.3 12,0 0.5,0.2 0.4,0.4 0,0.6m9.2,8.6l-25.4,0.1 -0.7,-0.3 -0.3,-0.7 0.3,-0.7 0.7,-0.3 25,0 0.6,0.2 0.3,0.5 0,0.7m-8.1,9.5l-16.5,0.1 -0.7,-0.3 -0.3,-0.7 0.3,-0.7 0.7,-0.3 16,0 0.6,0.2 0.4,0.5 0,0.6", G(0f, 124f, 0f, 216f, 0f to 0x9EDCE7F8L, 1f to 0x38DCE7F8L)),
         L(-29.2f, 155.2f, P_fbce9234, S(0xBFFFFFFFL), S(0x66CFE0F4L)),
         L(246f, 144f, "l5.7,-6 4.3,-3 18,-5 3.8,-2.8 6.2,-6.2 11.9,-4.6 2.1,-1.4 1.8,-2 4.6,-7.6 3.6,-4.4 4.9,-2.4 11.1,-3.6 12.4,-9.4 7.7,-2.9 9.3,-2.3 18.6,-2.4 25.4,-1.3 32.6,0.3 12.1,0.9 40,4.7 17.3,1.1 20.6,0.3 23.2,-0.9 83.1,-6.3 34.6,-1.9 39.1,-0.9 48.9,0.1 59.2,0.9 211.9,5 0,125 -714,0 0,-51.5", S(0xFF6F9A73L), S(0xFF25405AL)),
@@ -1040,7 +1280,7 @@ private fun localHikeCoast(): ArtScene = ArtScene(
         l_789b6d81(),
         l_58b646fc(),
         L(307f, 170f, P_e5262567, S(0xFF0B3550L), S(0xFFCFE6F2L)),
-        L(285.8f, 175.3f, P_53f653bc, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        l_f7e2c8e7(),
         L(305.4f, 198f, P_4f89e288, S(0x3806121FL), S(0x6606121FL)),
         L(283.5f, 176.3f, P_81f0c54d, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         N(299.1f, 157.9f, P_65867745, S(0xFF2A3357L)),
@@ -1048,21 +1288,34 @@ private fun localHikeCoast(): ArtScene = ArtScene(
         N(300.3f, 157.3f, P_3919a78e, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
-        sunPart(listOf(3, 8), SceneBox(182.1f, 102.0f, 229.9f, 124.0f), listOf(SceneSpan(20f, 268f))),
-        moonPart(listOf(4, 5, 6, 9), SceneBox(192.0f, 74.0f, 220.0f, 92.0f), listOf(SceneSpan(20f, 280f))),
-        ScenePart(ScenePartKind.Prop, listOf(17, 18, 19, 20), SceneBox(226.1f, 179.0f, 245.9f, 196.4f), SceneBox(226.1f, 179.0f, 245.9f, 196.4f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(21, 22), SceneBox(385.2f, 156.2f, 415.1f, 171.9f), SceneBox(385.2f, 156.2f, 415.1f, 171.9f), 0.7f),
+        sunPart(listOf(3, 15), SceneBox(182.1f, 102.0f, 229.9f, 124.0f), listOf(SceneSpan(20f, 268f))),
+        highSunPart(listOf(4, 5, 16), SceneBox(196.2f, 74.0f, 216.0f, 94.0f), listOf(SceneSpan(20f, 280f))),
+        cloudPart(6, SceneBox(318.6f, 75.6f, 357.4f, 90.0f), listOf(SceneSpan(20f, 312f))),
+        cloudPart(7, SceneBox(209.9f, 61.9f, 266.1f, 81.0f), listOf(SceneSpan(20f, 324f), SceneSpan(496f, 544f))),
+        cloudPart(8, SceneBox(375.8f, 45.5f, 424.2f, 62.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(9, SceneBox(152.8f, 19.8f, 207.2f, 40.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(10, SceneBox(308.7f, 7.5f, 351.3f, 22.0f), listOf(SceneSpan(20f, 580f))),
+        moonPart(listOf(11, 12, 13, 17), SceneBox(192.0f, 74.0f, 220.0f, 92.0f), listOf(SceneSpan(20f, 280f))),
+        ScenePart(ScenePartKind.Prop, listOf(25, 26, 27, 28), SceneBox(226.1f, 179.0f, 245.9f, 196.4f), SceneBox(226.1f, 179.0f, 245.9f, 196.4f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(29, 30), SceneBox(385.2f, 156.2f, 415.1f, 171.9f), SceneBox(385.2f, 156.2f, 415.1f, 171.9f), 0.7f),
     ),
 )
 
-/** Hike in the countryside: a path that narrows as it climbs (44 layers). */
+/** Hike in the countryside: a path that narrows as it climbs (51 layers). */
 private fun localHikeCountryside(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
-        l_76df67f4(),
+        l_10afd4b8(),
         l_e6b25868(),
         l_ad5dd3b4(),
-        l_a74644ea(),
+        l_3889f6dd(),
+        l_f1a42c21(),
+        l_73911612(),
+        H(228.9f, 90.1f, P_45f806f5, S(0xCCFFFFFFL)),
+        H(324.5f, 81.8f, P_3619598f, S(0xCCFFFFFFL)),
+        H(210f, 56.4f, P_e294b551, S(0xCCFFFFFFL)),
+        H(360.1f, 35.3f, P_ba79d6b5, S(0xCCFFFFFFL)),
+        H(242f, 15.6f, P_5c9e30b8, S(0xCCFFFFFFL)),
         l_178a624a(),
         N(215f, 83f, P_e500cd66, S(0xFF4C5C94L)),
         N(211.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
@@ -1097,7 +1350,7 @@ private fun localHikeCountryside(): ArtScene = ArtScene(
         l_789b6d81(),
         l_58b646fc(),
         L(307f, 170f, P_e5262567, S(0xFF0B3550L), S(0xFFCFE6F2L)),
-        L(285.8f, 175.3f, P_53f653bc, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        l_f7e2c8e7(),
         L(305.4f, 198f, P_4f89e288, S(0x3806121FL), S(0x6606121FL)),
         L(283.5f, 176.3f, P_81f0c54d, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         N(299.1f, 157.9f, P_65867745, S(0xFF2A3357L)),
@@ -1106,24 +1359,37 @@ private fun localHikeCountryside(): ArtScene = ArtScene(
     ),
     parts = listOf(
         sunPart(listOf(3), SceneBox(182.1f, 102.0f, 229.9f, 124.0f), listOf(SceneSpan(180f, 224f))),
-        moonPart(listOf(4, 5, 6), SceneBox(192.0f, 74.0f, 220.0f, 92.0f), listOf(SceneSpan(20f, 280f))),
-        ScenePart(ScenePartKind.Scenery, listOf(9, 10, 11), SceneBox(261.4f, 107.1f, 274.8f, 124.7f), SceneBox(261.4f, 107.1f, 274.8f, 124.7f), 1f),
-        ScenePart(ScenePartKind.Scenery, listOf(12, 13, 14), SceneBox(273.7f, 108.5f, 284.4f, 122.6f), SceneBox(273.7f, 108.5f, 284.4f, 122.6f), 1f),
-        ScenePart(ScenePartKind.Scenery, listOf(15, 16, 17), SceneBox(388.5f, 95.9f, 403.6f, 115.8f), SceneBox(388.5f, 95.9f, 403.6f, 115.8f), 1f),
-        ScenePart(ScenePartKind.Scenery, listOf(18, 19, 20), SceneBox(402.3f, 101.4f, 413.9f, 116.6f), SceneBox(402.3f, 101.4f, 413.9f, 116.6f), 1f),
-        ScenePart(ScenePartKind.Prop, listOf(26, 27, 28), SceneBox(217.8f, 150.0f, 250.2f, 188.0f), SceneBox(217.8f, 150.0f, 250.2f, 188.0f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(29, 30, 31), SceneBox(386.3f, 129.7f, 418.0f, 171.8f), SceneBox(386.3f, 129.7f, 418.0f, 171.8f), 0.7f),
+        highSunPart(listOf(4, 5), SceneBox(196.2f, 74.0f, 216.0f, 94.0f), listOf(SceneSpan(20f, 280f))),
+        cloudPart(6, SceneBox(225.6f, 81.5f, 262.4f, 94.0f), listOf(SceneSpan(20f, 292f), SceneSpan(452f, 580f))),
+        cloudPart(7, SceneBox(321.8f, 67.6f, 374.2f, 87.0f), listOf(SceneSpan(20f, 304f), SceneSpan(440f, 580f))),
+        cloudPart(8, SceneBox(205.7f, 45.4f, 250.3f, 62.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(9, SceneBox(354.9f, 22.2f, 413.1f, 42.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(10, SceneBox(239.7f, 3.4f, 284.3f, 20.0f), listOf(SceneSpan(20f, 580f))),
+        moonPart(listOf(11, 12, 13), SceneBox(192.0f, 74.0f, 220.0f, 92.0f), listOf(SceneSpan(20f, 280f))),
+        ScenePart(ScenePartKind.Scenery, listOf(16, 17, 18), SceneBox(261.4f, 107.1f, 274.8f, 124.7f), SceneBox(261.4f, 107.1f, 274.8f, 124.7f), 1f),
+        ScenePart(ScenePartKind.Scenery, listOf(19, 20, 21), SceneBox(273.7f, 108.5f, 284.4f, 122.6f), SceneBox(273.7f, 108.5f, 284.4f, 122.6f), 1f),
+        ScenePart(ScenePartKind.Scenery, listOf(22, 23, 24), SceneBox(388.5f, 95.9f, 403.6f, 115.8f), SceneBox(388.5f, 95.9f, 403.6f, 115.8f), 1f),
+        ScenePart(ScenePartKind.Scenery, listOf(25, 26, 27), SceneBox(402.3f, 101.4f, 413.9f, 116.6f), SceneBox(402.3f, 101.4f, 413.9f, 116.6f), 1f),
+        ScenePart(ScenePartKind.Prop, listOf(33, 34, 35), SceneBox(217.8f, 150.0f, 250.2f, 188.0f), SceneBox(217.8f, 150.0f, 250.2f, 188.0f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(36, 37, 38), SceneBox(386.3f, 129.7f, 418.0f, 171.8f), SceneBox(386.3f, 129.7f, 418.0f, 171.8f), 0.7f),
     ),
 )
 
-/** Hike in snow: a path that narrows as it climbs (42 layers). */
+/** Hike in snow: a path that narrows as it climbs (52 layers). */
 private fun localHikeWinter(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
-        l_fa982630(),
+        l_b1d97577(),
         l_e6b25868(),
         l_ad5dd3b4(),
-        D(225.1f, 124f, "l-38.2,0 0.6,-3 1.3,-3.5 2,-3.2 2.5,-2.7 2,-1.6 3.4,-1.7 3.6,-1.1 3.7,-0.4 2.5,0.2 3.7,0.8 3.4,1.6 3.1,2.2 2.5,2.7 2,3.2 1.3,3.5", G(0f, 104.8f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL)),
+        E(225.1f, 124f, "l-38.2,0 0.6,-3 1.3,-3.5 2,-3.2 2.5,-2.7 2,-1.6 3.4,-1.7 3.6,-1.1 3.7,-0.4 2.5,0.2 3.7,0.8 3.4,1.6 3.1,2.2 2.5,2.7 2,3.2 1.3,3.5", G(0f, 104.8f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL)),
+        l_f1a42c21(),
+        l_73911612(),
+        H(243.7f, 86.8f, P_e976b7e9, S(0xCCFFFFFFL)),
+        H(347.5f, 77.8f, P_487ddbf0, S(0xCCFFFFFFL)),
+        H(172.5f, 54.8f, P_8ccf31f6, S(0xCCFFFFFFL)),
+        H(402.5f, 39.4f, P_beaece23, S(0xCCFFFFFFL)),
+        H(280.4f, 19.9f, P_dee43c2a, S(0xCCFFFFFFL)),
         l_178a624a(),
         N(215f, 83f, P_e500cd66, S(0xFF4C5C94L)),
         N(211.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
@@ -1137,8 +1403,10 @@ private fun localHikeWinter(): ArtScene = ArtScene(
         L(-420f, 175.2f, P_ee79e243, G(0f, 156f, 0f, 216f, 0f to 0xFFFFFFFFL, 1f to 0xFFE1EAF4L), G(0f, 156f, 0f, 216f, 0f to 0xFF3B517EL, 1f to 0xFF2D4170L)),
         L(-420f, 175.2f, P_ee79e243, S(0x1FC9D7E6L), S(0x1F293C67L)),
         L(315.9f, 162.2f, P_d37a82cd, S(0xFFD8E1EBL), S(0xFF3B5282L)),
-        L(420.4f, 167.3f, "l-19.6,-1.4 7.8,0.1 -16.4,-0.9 28.6,0 -2.6,0.8 5.9,0 -1.4,0.7 4.2,0 -0.2,0.7 2.2,0 2.8,1.1 -14.7,-1.1", S(0x6B7E9DC2L), S(0x991B2E58L)),
-        L(401.5f, 173.6f, "l-30.9,-2.9 12.3,0.2 -25.8,-1.8 45.4,0 -4.2,1.6 9.3,0 -2.3,1.5 6.7,-0.1 -0.5,1.5 3.7,-0.1 4.3,2.3 -23.2,-2.3", S(0x6B7E9DC2L), S(0x991B2E58L)),
+        A(420.4f, 167.3f, "l-19.6,-1.4 7.8,0.1 -16.4,-0.9 28.6,0 -2.6,0.8 5.9,0 -1.4,0.7 4.2,0 -0.2,0.7 2.2,0 2.8,1.1 -14.7,-1.1", S(0x6B7E9DC2L), null, S(0x991B2E58L)),
+        H(407.9f, 165.7f, "l-11.7,-0.5 7.2,0.1 -11.5,-0.3 28.5,0 -6.9,0.3 6,-0.1 -5.4,0.3 4.4,0 -5,0.5 -8.5,-0.3", S(0x6B7E9DC2L)),
+        A(401.5f, 173.6f, "l-30.9,-2.9 12.3,0.2 -25.8,-1.8 45.4,0 -4.2,1.6 9.3,0 -2.3,1.5 6.7,-0.1 -0.5,1.5 3.7,-0.1 4.3,2.3 -23.2,-2.3", S(0x6B7E9DC2L), null, S(0x991B2E58L)),
+        H(382f, 170.4f, "l-18.6,-0.9 11.4,0.1 -18.2,-0.6 45.3,0 -11,0.5 9.6,0 -8.7,0.4 7,0 -6.7,0.4 4.1,0 -5.4,0.7 -13.5,-0.7", S(0x6B7E9DC2L)),
         L(402.9f, 132.6f, P_6771c7a7, S(0xFF2E5E5AL), S(0xFF16324AL)),
         L(407.7f, 162f, P_0f843ec2, S(0xFF22504CL), S(0xFF0F2439L)),
         L(402.9f, 132.6f, P_cda734d2, S(0xFFFFFFFFL), S(0xFF93AEDAL)),
@@ -1155,30 +1423,44 @@ private fun localHikeWinter(): ArtScene = ArtScene(
         l_789b6d81(),
         l_58b646fc(),
         L(307f, 170f, P_e5262567, S(0xFF0B3550L), S(0xFFCFE6F2L)),
-        L(285.8f, 175.3f, P_53f653bc, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
-        L(320.4f, 208.6f, "l-21.1,-2.8 8.2,0.6 -25.3,-4.4 6,-0.3 0.7,0.1 -0.9,0.4 0.5,0.2 18.3,2.7 2.2,-0.7 -9.7,-2.3 8.4,0.3 0.5,0.1 -2.5,0.2 8.8,2 -1.2,1.4 16.3,0.9 -7.6,0.1 1.5,1.3 7,1.3 -5.3,0.1", S(0x6B7E9DC2L), S(0x991B2E58L)),
+        l_f7e2c8e7(),
+        A(320.4f, 208.6f, "l-21.1,-2.8 8.2,0.6 -25.3,-4.4 6,-0.3 0.7,0.1 -0.9,0.4 0.5,0.2 18.3,2.7 2.2,-0.7 -9.7,-2.3 8.4,0.3 0.5,0.1 -2.5,0.2 8.8,2 -1.2,1.4 16.3,0.9 -7.6,0.1 1.5,1.3 7,1.3 -5.3,0.1", S(0x6B7E9DC2L), null, S(0x991B2E58L)),
+        H(301.4f, 205f, "l-15.6,-1.7 6.5,0.2 -11.4,-1.7 7.1,-0.2 -2,0.3 9.7,1.1 4.5,-0.3 -2.5,-0.9 7.3,0.1 -3.1,0.2 2.7,0.7 -5.7,0.6 13.7,0.4 -8.2,0 -2.4,0.5 3,0.5", S(0x6B7E9DC2L)),
         L(283.5f, 176.2f, "l3.2,-6 4.2,-4 0.2,-0.3 0.5,-1.1 0.3,-0.4 0.5,-0.6 0.8,-0.4 0.2,-0.3 0.5,-1.8 -0.1,-0.3 -0.7,-1.2 -0.2,-0.6 -0.1,-0.7 0.2,-1 0.4,-0.9 0.5,-0.5 0.5,-0.4 0.6,-0.3 0.6,-0.2 0.7,-0.1 0.6,0.1 0.7,0.2 0.6,0.3 0.7,0.7 0.5,0.8 0.2,0.7 0,1 -0.2,0.9 -0.3,0.6 -0.5,0.6 -0.8,0.7 -0.2,0.3 -0.3,1.8 0,0.3 0.2,0.4 0.5,0.7 0.2,0.5 0.1,0.5 0,0.9 0.1,0.3 2.1,3.5 0.3,0.3 0.6,0.2 5.2,-0.3 0.8,-0.3 0.4,0 0.4,0.2 0.3,0.2 0.3,0.3 0.1,0.4 0,0.5 -0.2,0.4 -0.3,0.4 -0.4,0.2 -0.4,0 -0.8,0 -6.6,1 -0.4,-0.1 -0.4,-0.1 -0.4,-0.3 -0.7,-0.8 -0.4,-0.2 -0.4,0 -0.3,0.1 -0.3,0.3 -0.5,1.3 0.1,2.9 0,0.3 5.6,6 0.2,0.3 0.3,0.5 0.1,0.4 -0.1,0.7 -1.5,9.1 0.2,0.5 0.3,0.3 2.5,0.6 0.3,0.1 0.3,0.3 0,0.3 0,0.3 -0.2,0.3 -0.4,0.3 -5.9,1.3 -0.5,0 -0.4,-0.4 -0.1,-0.3 0,-0.4 0.8,-1.7 0,-0.4 0.4,-9.4 -0.2,-0.4 -0.2,-0.2 -3.9,-3.4 -0.5,-0.2 -0.4,0 -0.3,0.1 -0.4,0.4 -2.3,6.2 -4.7,8.5 0,0.4 0.3,0.5 2.2,1.9 0.1,0.5 -0.1,0.5 -0.4,0.3 -0.5,0 -5.8,-1.6 -0.4,-0.2 -0.3,-0.5 0.1,-0.5 0.2,-0.4 1.3,-0.9 0.3,-0.3 3.7,-9.7 1.9,-7.6 -0.1,-0.5 -0.1,-0.2 -0.8,-0.7 -0.3,-0.5 -0.5,-0.3 -0.2,0 -0.5,0.1 -0.6,0.7 -0.5,0.3 -0.6,0.1 -0.5,-0.2 -0.4,-0.5 -0.2,-0.6 0.1,-0.5", S(0xFF0B3550L), S(0xFFCFE6F2L)),
-        L(300f, 159.1f, "l-7.7,-0.2 -0.2,-0.3 0.1,-1.4 1,-2 1.7,-1.1 2,-0.1 1.7,0.8 1.3,1.5 0.4,1.7 -0.1,0.9m8.7,12l0.2,0.3 0.2,0.5 0.1,0.4 -0.1,0.5 -0.2,0.4 -0.2,0.4 -0.4,0.3 -0.4,0.2 -0.5,0 -0.5,0 -0.4,-0.2 -0.4,-0.3 -0.3,-0.4 -0.1,-0.4 -0.1,-0.5 0.1,-0.4 0.1,-0.5 0.3,-0.3 0.4,-0.3 0.4,-0.2 0.5,-0.1 0.5,0.1 0.4,0.2m-23.1,5.7l0.3,0.4 0.1,0.4 0.1,0.5 -0.1,0.5 -0.1,0.4 -0.3,0.4 -0.4,0.3 -0.4,0.1 -0.5,0.1 -0.5,-0.1 -0.4,-0.1 -0.4,-0.3 -0.2,-0.4 -0.2,-0.4 -0.1,-0.5 0.1,-0.5 0.2,-0.4 0.2,-0.4 0.4,-0.3 0.4,-0.1 0.5,-0.1 0.5,0.1 0.4,0.1", S(0xFFFFC24BL), S(0xFFFFC24BL)),
+        A(300f, 159.1f, "l-7.7,-0.2 -0.2,-0.3 0.1,-1.4 1,-2 1.7,-1.1 2,-0.1 1.7,0.8 1.3,1.5 0.4,1.7 -0.1,0.9m8.7,12l0.2,0.3 0.2,0.5 0.1,0.4 -0.1,0.5 -0.2,0.4 -0.2,0.4 -0.4,0.3 -0.4,0.2 -0.5,0 -0.5,0 -0.4,-0.2 -0.4,-0.3 -0.3,-0.4 -0.1,-0.4 -0.1,-0.5 0.1,-0.4 0.1,-0.5 0.3,-0.3 0.4,-0.3 0.4,-0.2 0.5,-0.1 0.5,0.1 0.4,0.2m-23.1,5.7l0.3,0.4 0.1,0.4 0.1,0.5 -0.1,0.5 -0.1,0.4 -0.3,0.4 -0.4,0.3 -0.4,0.1 -0.5,0.1 -0.5,-0.1 -0.4,-0.1 -0.4,-0.3 -0.2,-0.4 -0.2,-0.4 -0.1,-0.5 0.1,-0.5 0.2,-0.4 0.2,-0.4 0.4,-0.3 0.4,-0.1 0.5,-0.1 0.5,0.1 0.4,0.1", S(0xFFFFC24BL), O(0xFFFFC24BL), S(0xFFFFC24BL)),
         N(299.1f, 157.9f, P_65867745, S(0xFF2A3357L)),
         l_5a87bca0(),
         N(300.3f, 157.3f, P_3919a78e, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
         sunPart(listOf(3), SceneBox(186.9f, 106.8f, 225.1f, 124.0f), listOf(SceneSpan(224f, 232f))),
-        moonPart(listOf(4, 5, 6), SceneBox(192.0f, 74.0f, 220.0f, 92.0f), listOf(SceneSpan(20f, 80f), SceneSpan(128f, 280f))),
-        ScenePart(ScenePartKind.Landmark, listOf(10, 11), SceneBox(325.3f, 67.3f, 338.5f, 81.7f), SceneBox(325.3f, 67.3f, 338.5f, 81.7f), 1f),
-        ScenePart(ScenePartKind.Prop, listOf(17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28), SceneBox(356.3f, 93.4f, 420.3f, 168.1f), SceneBox(356.0f, 93.4f, 431.7f, 175.8f), 0.7f),
+        highSunPart(listOf(4, 5), SceneBox(196.2f, 74.0f, 216.0f, 94.0f), listOf(SceneSpan(20f, 76f), SceneSpan(136f, 280f))),
+        cloudPart(6, SceneBox(239.7f, 76.8f, 284.3f, 92.0f), listOf(SceneSpan(20f, 60f), SceneSpan(148f, 284f), SceneSpan(372f, 408f), SceneSpan(472f, 528f))),
+        cloudPart(7, SceneBox(342.9f, 62.4f, 401.1f, 84.0f), listOf(SceneSpan(20f, 292f), SceneSpan(364f, 540f))),
+        cloudPart(8, SceneBox(169.8f, 40.6f, 222.2f, 60.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(9, SceneBox(398.7f, 29.5f, 441.3f, 44.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(10, SceneBox(275.8f, 8.0f, 324.2f, 26.0f), listOf(SceneSpan(20f, 580f))),
+        moonPart(listOf(11, 12, 13), SceneBox(192.0f, 74.0f, 220.0f, 92.0f), listOf(SceneSpan(20f, 80f), SceneSpan(128f, 280f))),
+        ScenePart(ScenePartKind.Landmark, listOf(17, 18), SceneBox(325.3f, 67.3f, 338.5f, 81.7f), SceneBox(325.3f, 67.3f, 338.5f, 81.7f), 1f),
+        ScenePart(ScenePartKind.Prop, listOf(24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37), SceneBox(356.3f, 93.4f, 420.3f, 168.1f), SceneBox(356.0f, 93.4f, 431.7f, 175.8f), 0.7f),
     ),
 )
 
-/** Hike in the mountains: a path that narrows as it climbs (35 layers). */
+/** Hike in the mountains: a path that narrows as it climbs (42 layers). */
 private fun localHikeMountains(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
-        l_69edd124(),
+        l_587d9448(),
         l_e6b25868(),
         l_ad5dd3b4(),
-        l_a74644ea(),
+        l_3889f6dd(),
+        l_f1a42c21(),
+        l_73911612(),
+        H(287.2f, 83.2f, P_0ceb0478, S(0xCCFFFFFFL)),
+        H(390.5f, 90.2f, P_db0450c7, S(0xCCFFFFFFL)),
+        H(226.2f, 53.8f, P_b26e7d7b, S(0xCCFFFFFFL)),
+        H(333.8f, 34f, P_7811a8d1, S(0xCCFFFFFFL)),
+        H(169.5f, 15.2f, P_aa5111e0, S(0xCCFFFFFFL)),
         l_178a624a(),
         N(215f, 83f, P_e500cd66, S(0xFF4C5C94L)),
         N(211.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
@@ -1204,7 +1486,7 @@ private fun localHikeMountains(): ArtScene = ArtScene(
         l_789b6d81(),
         l_58b646fc(),
         L(307f, 170f, P_e5262567, S(0xFF0B3550L), S(0xFFCFE6F2L)),
-        L(285.8f, 175.3f, P_53f653bc, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        l_f7e2c8e7(),
         L(305.4f, 198f, P_4f89e288, S(0x3806121FL), S(0x6606121FL)),
         L(283.5f, 176.3f, P_81f0c54d, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         N(299.1f, 157.9f, P_65867745, S(0xFF2A3357L)),
@@ -1213,20 +1495,33 @@ private fun localHikeMountains(): ArtScene = ArtScene(
     ),
     parts = listOf(
         sunPart(listOf(3), SceneBox(182.1f, 102.0f, 229.9f, 124.0f), listOf(SceneSpan(224f, 232f))),
-        moonPart(listOf(4, 5, 6), SceneBox(192.0f, 74.0f, 220.0f, 92.0f), listOf(SceneSpan(20f, 80f), SceneSpan(128f, 280f))),
-        ScenePart(ScenePartKind.Landmark, listOf(10, 11), SceneBox(325.3f, 67.3f, 338.5f, 81.7f), SceneBox(325.3f, 67.3f, 338.5f, 81.7f), 1f),
-        ScenePart(ScenePartKind.Prop, listOf(17, 18, 19, 20, 21, 22), SceneBox(359.6f, 95.6f, 418.2f, 169.0f), SceneBox(359.6f, 95.6f, 418.2f, 169.0f), 0.7f),
+        highSunPart(listOf(4, 5), SceneBox(196.2f, 74.0f, 216.0f, 94.0f), listOf(SceneSpan(20f, 76f), SceneSpan(136f, 280f))),
+        cloudPart(6, SceneBox(282.7f, 71.7f, 329.3f, 89.0f), listOf(SceneSpan(20f, 68f), SceneSpan(140f, 288f), SceneSpan(368f, 416f), SceneSpan(468f, 532f))),
+        cloudPart(7, SceneBox(387.5f, 82.8f, 420.5f, 94.0f), listOf(SceneSpan(20f, 64f), SceneSpan(148f, 284f), SceneSpan(372f, 408f), SceneSpan(472f, 528f))),
+        cloudPart(8, SceneBox(220.9f, 40.2f, 279.1f, 60.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(9, SceneBox(331.7f, 22.9f, 372.4f, 38.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(10, SceneBox(164.8f, 4.8f, 215.2f, 22.0f), listOf(SceneSpan(20f, 580f))),
+        moonPart(listOf(11, 12, 13), SceneBox(192.0f, 74.0f, 220.0f, 92.0f), listOf(SceneSpan(20f, 80f), SceneSpan(128f, 280f))),
+        ScenePart(ScenePartKind.Landmark, listOf(17, 18), SceneBox(325.3f, 67.3f, 338.5f, 81.7f), SceneBox(325.3f, 67.3f, 338.5f, 81.7f), 1f),
+        ScenePart(ScenePartKind.Prop, listOf(24, 25, 26, 27, 28, 29), SceneBox(359.6f, 95.6f, 418.2f, 169.0f), SceneBox(359.6f, 95.6f, 418.2f, 169.0f), 0.7f),
     ),
 )
 
-/** Hike in the desert: a path that narrows as it climbs (38 layers). */
+/** Hike in the desert: a path that narrows as it climbs (45 layers). */
 private fun localHikeDesert(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
-        l_cbe5c6c4(),
+        l_fe447e60(),
         l_e6b25868(),
         l_ad5dd3b4(),
-        D(233.4f, 122.4f, "l0.1,1.6 -55,0 0.8,-5.1 1.9,-5.1 2.9,-4.6 3.7,-4 2.9,-2.1 4.7,-2.6 5.2,-1.6 5.4,-0.5 5.4,0.5 3.5,1 4.9,2.2 4.4,3.1 2.6,2.6 3.1,4.4 2.2,4.9", G(0f, 96.4f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL)),
+        E(233.4f, 122.4f, "l0.1,1.6 -55,0 0.8,-5.1 1.9,-5.1 2.9,-4.6 3.7,-4 2.9,-2.1 4.7,-2.6 5.2,-1.6 5.4,-0.5 5.4,0.5 3.5,1 4.9,2.2 4.4,3.1 2.6,2.6 3.1,4.4 2.2,4.9", G(0f, 96.4f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL)),
+        l_f1a42c21(),
+        l_73911612(),
+        H(243.7f, 86.8f, P_e976b7e9, S(0xCCFFFFFFL)),
+        H(347.5f, 77.8f, P_487ddbf0, S(0xCCFFFFFFL)),
+        H(172.5f, 54.8f, P_8ccf31f6, S(0xCCFFFFFFL)),
+        H(402.5f, 39.4f, P_beaece23, S(0xCCFFFFFFL)),
+        H(280.4f, 19.9f, P_dee43c2a, S(0xCCFFFFFFL)),
         l_178a624a(),
         N(215f, 83f, P_e500cd66, S(0xFF4C5C94L)),
         N(211.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
@@ -1255,7 +1550,7 @@ private fun localHikeDesert(): ArtScene = ArtScene(
         l_789b6d81(),
         l_58b646fc(),
         L(307f, 170f, P_e5262567, S(0xFF0B3550L), S(0xFFCFE6F2L)),
-        L(285.8f, 175.3f, P_53f653bc, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        l_f7e2c8e7(),
         L(305.4f, 198f, P_4f89e288, S(0x3806121FL), S(0x6606121FL)),
         L(283.5f, 176.3f, P_81f0c54d, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         N(299.1f, 157.9f, P_65867745, S(0xFF2A3357L)),
@@ -1264,24 +1559,38 @@ private fun localHikeDesert(): ArtScene = ArtScene(
     ),
     parts = listOf(
         sunPart(listOf(3), SceneBox(178.5f, 98.4f, 233.5f, 124.0f), listOf(SceneSpan(20f, 176f))),
-        moonPart(listOf(4, 5, 6), SceneBox(192.0f, 74.0f, 220.0f, 92.0f), listOf(SceneSpan(20f, 256f))),
-        ScenePart(ScenePartKind.Prop, listOf(19, 20, 21, 22, 23, 24, 25), SceneBox(343.9f, 105.8f, 429.0f, 172.0f), SceneBox(343.9f, 105.8f, 429.0f, 172.0f), 0.7f),
+        highSunPart(listOf(4, 5), SceneBox(196.2f, 74.0f, 216.0f, 94.0f), listOf(SceneSpan(20f, 252f))),
+        cloudPart(6, SceneBox(239.7f, 76.8f, 284.3f, 92.0f), listOf(SceneSpan(20f, 236f), SceneSpan(412f, 580f))),
+        cloudPart(7, SceneBox(342.9f, 62.4f, 401.1f, 84.0f), listOf(SceneSpan(20f, 280f), SceneSpan(392f, 580f))),
+        cloudPart(8, SceneBox(169.8f, 40.6f, 222.2f, 60.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(9, SceneBox(398.7f, 29.5f, 441.3f, 44.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(10, SceneBox(275.8f, 8.0f, 324.2f, 26.0f), listOf(SceneSpan(20f, 580f))),
+        moonPart(listOf(11, 12, 13), SceneBox(192.0f, 74.0f, 220.0f, 92.0f), listOf(SceneSpan(20f, 256f))),
+        ScenePart(ScenePartKind.Prop, listOf(26, 27, 28, 29, 30, 31, 32), SceneBox(343.9f, 105.8f, 429.0f, 172.0f), SceneBox(343.9f, 105.8f, 429.0f, 172.0f), 0.7f),
     ),
 )
 
-/** Cycling in a temperate coast: a road bike on the road (54 layers). */
+/** Cycling in a temperate coast: a road bike on the road (62 layers). */
 private fun localBikeCoast(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
-        l_818e2a02(),
+        l_b0c42baf(),
         l_e6b25868(),
         l_ad5dd3b4(),
-        l_36b59e56(),
+        l_b060b0d4(),
+        l_b8dc8d9d(),
+        l_a891a5dd(),
+        H(228.9f, 90.1f, P_45f806f5, S(0xCCFFFFFFL)),
+        H(324.5f, 81.8f, P_3619598f, S(0xCCFFFFFFL)),
+        H(210f, 56.4f, P_e294b551, S(0xCCFFFFFFL)),
+        H(360.1f, 35.3f, P_ba79d6b5, S(0xCCFFFFFFL)),
+        H(242f, 15.6f, P_5c9e30b8, S(0xCCFFFFFFL)),
         l_cb990f4d(),
         N(221f, 83f, P_e500cd66, S(0xFF4C5C94L)),
         N(217.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
-        L(1020f, 124f, P_fbc10268, G(0f, 124f, 0f, 148f, 0f to 0xFF2F6F8CL, 0.5f to 0xFF4F9AAEL, 0.8f to 0xFF8CC6CBL, 1f to 0xFFCFE6E1L), G(0f, 124f, 0f, 148f, 0f to 0xFF1A4566L, 0.5f to 0xFF225070L, 0.8f to 0xFF2C5B79L, 1f to 0xFF386883L)),
-        D(237.1f, 129.9f, P_bde715fc, S(0xCCFFB15AL)),
+        A(1020f, 124f, P_fbc10268, G(0f, 124f, 0f, 148f, 0f to 0xFF2F6F8CL, 0.5f to 0xFF4F9AAEL, 0.8f to 0xFF8CC6CBL, 1f to 0xFFCFE6E1L), G(0f, 124f, 0f, 148f, 0f to 0xFF3A93B5L, 0.5f to 0xFF5CB4CBL, 0.8f to 0xFF94D6DBL, 1f to 0xFFD2EFE9L), G(0f, 124f, 0f, 148f, 0f to 0xFF1A4566L, 0.5f to 0xFF225070L, 0.8f to 0xFF2C5B79L, 1f to 0xFF386883L)),
+        E(237.1f, 129.9f, P_bde715fc, S(0xCCFFB15AL)),
+        H(224.1f, 129.9f, P_ec03a38a, S(0x99FFFFFFL)),
         l_5b9bc9b9(),
         L(-29.2f, 137.6f, P_fbce9234, S(0xBFFFFFFFL), S(0x66CFE0F4L)),
         L(334f, 127f, P_6b79231d, S(0xFF6F9A73L), S(0xFF25405AL)),
@@ -1318,34 +1627,47 @@ private fun localBikeCoast(): ArtScene = ArtScene(
         l_d45f203b(),
         L(337.4f, 181.4f, P_9d637160, S(0x3806121FL), S(0x6606121FL)),
         L(293.3f, 164.1f, P_ab561caa, S(0xFF0B3550L), S(0xFFCFE6F2L)),
-        L(287.5f, 142f, P_60baee71, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        l_17fc2d1f(),
         L(291.2f, 138.1f, P_53d7233d, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(284.1f, 131.7f, P_cab6daf8, S(0xFF0B3550L), S(0xFFCFE6F2L)),
-        L(284.4f, 158.9f, P_de0884f1, S(0xFFFFFFFFL), S(0xFFEEF6F8L)),
-        L(304f, 111f, P_b13f1c45, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        l_51c5c387(),
+        l_ec9e11a4(),
         l_3e028706(),
         N(324.8f, 142.8f, P_63397a81, S(0xFFFFF0C9L)),
         l_fe4050e6(),
         N(286.6f, 141.5f, P_8491e7d5, S(0xFFFF5A52L)),
     ),
     parts = listOf(
-        sunPart(listOf(3, 8), SceneBox(184.1f, 98.0f, 239.9f, 124.0f), listOf(SceneSpan(20f, 324f))),
-        moonPart(listOf(4, 5, 6, 9), SceneBox(198.0f, 74.0f, 226.0f, 92.0f), listOf(SceneSpan(20f, 280f))),
-        ScenePart(ScenePartKind.Prop, listOf(20, 21, 22, 23), SceneBox(359.8f, 140.6f, 432.4f, 167.2f), SceneBox(359.8f, 140.6f, 432.4f, 167.2f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(24, 25), SceneBox(197.2f, 148.2f, 227.1f, 163.9f), SceneBox(197.2f, 148.2f, 227.1f, 163.9f), 0.7f),
-        ScenePart(ScenePartKind.Lamp, listOf(29, 30, 31, 32, 33, 34), SceneBox(219.4f, 74.2f, 232.6f, 168.0f), SceneBox(186.0f, 53.0f, 266.0f, 182.6f), 1f),
-        ScenePart(ScenePartKind.Lamp, listOf(35, 36, 37, 38, 39, 40), SceneBox(343.4f, 74.2f, 356.6f, 168.0f), SceneBox(310.0f, 53.0f, 390.0f, 182.6f), 1f),
+        sunPart(listOf(3, 15), SceneBox(184.1f, 98.0f, 239.9f, 124.0f), listOf(SceneSpan(20f, 324f))),
+        highSunPart(listOf(4, 5, 16), SceneBox(202.2f, 74.0f, 222.0f, 94.0f), listOf(SceneSpan(20f, 280f))),
+        cloudPart(6, SceneBox(225.6f, 81.5f, 262.4f, 94.0f), listOf(SceneSpan(20f, 404f))),
+        cloudPart(7, SceneBox(321.8f, 67.6f, 374.2f, 87.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(8, SceneBox(205.7f, 45.4f, 250.3f, 62.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(9, SceneBox(354.9f, 22.2f, 413.1f, 42.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(10, SceneBox(239.7f, 3.4f, 284.3f, 20.0f), listOf(SceneSpan(20f, 580f))),
+        moonPart(listOf(11, 12, 13, 17), SceneBox(198.0f, 74.0f, 226.0f, 92.0f), listOf(SceneSpan(20f, 280f))),
+        ScenePart(ScenePartKind.Prop, listOf(28, 29, 30, 31), SceneBox(359.8f, 140.6f, 432.4f, 167.2f), SceneBox(359.8f, 140.6f, 432.4f, 167.2f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(32, 33), SceneBox(197.2f, 148.2f, 227.1f, 163.9f), SceneBox(197.2f, 148.2f, 227.1f, 163.9f), 0.7f),
+        ScenePart(ScenePartKind.Lamp, listOf(37, 38, 39, 40, 41, 42), SceneBox(219.4f, 74.2f, 232.6f, 168.0f), SceneBox(186.0f, 53.0f, 266.0f, 182.6f), 1f),
+        ScenePart(ScenePartKind.Lamp, listOf(43, 44, 45, 46, 47, 48), SceneBox(343.4f, 74.2f, 356.6f, 168.0f), SceneBox(310.0f, 53.0f, 390.0f, 182.6f), 1f),
     ),
 )
 
-/** Cycling in the countryside: a road bike on the road (59 layers). */
+/** Cycling in the countryside: a road bike on the road (66 layers). */
 private fun localBikeCountryside(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
-        l_76df67f4(),
+        l_10afd4b8(),
         l_e6b25868(),
         l_ad5dd3b4(),
-        l_36b59e56(),
+        l_b060b0d4(),
+        l_b8dc8d9d(),
+        l_a891a5dd(),
+        H(228.9f, 90.1f, P_45f806f5, S(0xCCFFFFFFL)),
+        H(324.5f, 81.8f, P_3619598f, S(0xCCFFFFFFL)),
+        H(210f, 56.4f, P_e294b551, S(0xCCFFFFFFL)),
+        H(360.1f, 35.3f, P_ba79d6b5, S(0xCCFFFFFFL)),
+        H(242f, 15.6f, P_5c9e30b8, S(0xCCFFFFFFL)),
         l_cb990f4d(),
         N(221f, 83f, P_e500cd66, S(0xFF4C5C94L)),
         N(217.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
@@ -1392,11 +1714,11 @@ private fun localBikeCountryside(): ArtScene = ArtScene(
         l_d45f203b(),
         L(337.4f, 181.4f, P_9d637160, S(0x3806121FL), S(0x6606121FL)),
         L(293.3f, 164.1f, P_ab561caa, S(0xFF0B3550L), S(0xFFCFE6F2L)),
-        L(287.5f, 142f, P_60baee71, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        l_17fc2d1f(),
         L(291.2f, 138.1f, P_53d7233d, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(284.1f, 131.7f, P_cab6daf8, S(0xFF0B3550L), S(0xFFCFE6F2L)),
-        L(284.4f, 158.9f, P_de0884f1, S(0xFFFFFFFFL), S(0xFFEEF6F8L)),
-        L(304f, 111f, P_b13f1c45, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        l_51c5c387(),
+        l_ec9e11a4(),
         l_3e028706(),
         N(324.8f, 142.8f, P_63397a81, S(0xFFFFF0C9L)),
         l_fe4050e6(),
@@ -1404,26 +1726,39 @@ private fun localBikeCountryside(): ArtScene = ArtScene(
     ),
     parts = listOf(
         sunPart(listOf(3), SceneBox(184.1f, 98.0f, 239.9f, 124.0f), listOf(SceneSpan(184f, 236f), SceneSpan(488f, 536f))),
-        moonPart(listOf(4, 5, 6), SceneBox(198.0f, 74.0f, 226.0f, 92.0f), listOf(SceneSpan(20f, 280f))),
-        ScenePart(ScenePartKind.Scenery, listOf(9, 10, 11), SceneBox(256.7f, 117.5f, 267.4f, 131.6f), SceneBox(256.7f, 117.5f, 267.4f, 131.6f), 1f),
-        ScenePart(ScenePartKind.Scenery, listOf(12, 13, 14), SceneBox(265.0f, 112.0f, 279.2f, 130.8f), SceneBox(265.0f, 112.0f, 279.2f, 130.8f), 1f),
-        ScenePart(ScenePartKind.Scenery, listOf(15, 16, 17), SceneBox(376.5f, 105.9f, 391.6f, 125.8f), SceneBox(376.5f, 105.9f, 391.6f, 125.8f), 1f),
-        ScenePart(ScenePartKind.Scenery, listOf(18, 19, 20), SceneBox(393.3f, 110.4f, 404.9f, 125.6f), SceneBox(393.3f, 110.4f, 404.9f, 125.6f), 1f),
-        ScenePart(ScenePartKind.Prop, listOf(22, 23, 24, 25, 26, 27), SceneBox(363.7f, 94.8f, 435.6f, 168.2f), SceneBox(363.7f, 94.8f, 435.6f, 168.2f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(28, 29, 30), SceneBox(198.3f, 121.8f, 230.0f, 163.8f), SceneBox(198.3f, 121.8f, 230.0f, 163.8f), 0.7f),
-        ScenePart(ScenePartKind.Lamp, listOf(34, 35, 36, 37, 38, 39), SceneBox(219.4f, 74.2f, 232.6f, 168.0f), SceneBox(186.0f, 53.0f, 266.0f, 182.6f), 1f),
-        ScenePart(ScenePartKind.Lamp, listOf(40, 41, 42, 43, 44, 45), SceneBox(343.4f, 74.2f, 356.6f, 168.0f), SceneBox(310.0f, 53.0f, 390.0f, 182.6f), 1f),
+        highSunPart(listOf(4, 5), SceneBox(202.2f, 74.0f, 222.0f, 94.0f), listOf(SceneSpan(20f, 280f))),
+        cloudPart(6, SceneBox(225.6f, 81.5f, 262.4f, 94.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(7, SceneBox(321.8f, 67.6f, 374.2f, 87.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(8, SceneBox(205.7f, 45.4f, 250.3f, 62.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(9, SceneBox(354.9f, 22.2f, 413.1f, 42.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(10, SceneBox(239.7f, 3.4f, 284.3f, 20.0f), listOf(SceneSpan(20f, 580f))),
+        moonPart(listOf(11, 12, 13), SceneBox(198.0f, 74.0f, 226.0f, 92.0f), listOf(SceneSpan(20f, 280f))),
+        ScenePart(ScenePartKind.Scenery, listOf(16, 17, 18), SceneBox(256.7f, 117.5f, 267.4f, 131.6f), SceneBox(256.7f, 117.5f, 267.4f, 131.6f), 1f),
+        ScenePart(ScenePartKind.Scenery, listOf(19, 20, 21), SceneBox(265.0f, 112.0f, 279.2f, 130.8f), SceneBox(265.0f, 112.0f, 279.2f, 130.8f), 1f),
+        ScenePart(ScenePartKind.Scenery, listOf(22, 23, 24), SceneBox(376.5f, 105.9f, 391.6f, 125.8f), SceneBox(376.5f, 105.9f, 391.6f, 125.8f), 1f),
+        ScenePart(ScenePartKind.Scenery, listOf(25, 26, 27), SceneBox(393.3f, 110.4f, 404.9f, 125.6f), SceneBox(393.3f, 110.4f, 404.9f, 125.6f), 1f),
+        ScenePart(ScenePartKind.Prop, listOf(29, 30, 31, 32, 33, 34), SceneBox(363.7f, 94.8f, 435.6f, 168.2f), SceneBox(363.7f, 94.8f, 435.6f, 168.2f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(35, 36, 37), SceneBox(198.3f, 121.8f, 230.0f, 163.8f), SceneBox(198.3f, 121.8f, 230.0f, 163.8f), 0.7f),
+        ScenePart(ScenePartKind.Lamp, listOf(41, 42, 43, 44, 45, 46), SceneBox(219.4f, 74.2f, 232.6f, 168.0f), SceneBox(186.0f, 53.0f, 266.0f, 182.6f), 1f),
+        ScenePart(ScenePartKind.Lamp, listOf(47, 48, 49, 50, 51, 52), SceneBox(343.4f, 74.2f, 356.6f, 168.0f), SceneBox(310.0f, 53.0f, 390.0f, 182.6f), 1f),
     ),
 )
 
-/** Cycling in snow: a road bike on the road (63 layers). */
+/** Cycling in snow: a road bike on the road (74 layers). */
 private fun localBikeWinter(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
-        l_fa982630(),
+        l_b1d97577(),
         l_e6b25868(),
         l_ad5dd3b4(),
-        l_b4add2d5(),
+        l_c6987d4e(),
+        l_b8dc8d9d(),
+        l_a891a5dd(),
+        H(320.6f, 86.1f, P_687a9381, S(0xCCFFFFFFL)),
+        H(214.9f, 74.5f, P_19a09952, S(0xCCFFFFFFL)),
+        H(380.2f, 56.8f, P_2dab8e95, S(0xCCFFFFFFL)),
+        H(157.1f, 34.3f, P_05793bc9, S(0xCCFFFFFFL)),
+        H(312.5f, 17.1f, P_b7612c05, S(0xCCFFFFFFL)),
         l_cb990f4d(),
         N(221f, 83f, P_e500cd66, S(0xFF4C5C94L)),
         N(217.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
@@ -1439,8 +1774,10 @@ private fun localBikeWinter(): ArtScene = ArtScene(
         L(1020f, 172.8f, "l0,3.3 -56,-0.6 -48,0.6 -40,-0.6 -48,0.6 -40,-0.6 -48,0.6 -48,-0.6 -40,0.6 -48,-0.6 -48,0.6 -40,-0.6 -48,0.6 -40,-0.6 -48,0.6 -48,-0.6 -40,0.6 -48,-0.6 -48,0.6 -40,-0.6 -48,0.6 -48,-0.6 -40,0.6 -48,-0.6 -40,0.6 -48,-0.6 -40,0.6 -48,-0.6 -48,0.6 -40,-0.6 -48,0.6 -48,-0.6 -32,0.6 0,-3.4 56,0.6 64,-0.6 72,0.6 64,-0.6 64,0.6 64,-0.6 64,0.6 64,-0.6 64,0.6 64,-0.6 72,0.6 64,-0.6 64,0.6 64,-0.6 64,0.6 64,-0.6 64,0.6 64,-0.6 64,0.6 64,-0.6 72,0.6m80,6.7l0,2.8 -24,0.3 -40,-0.6 -48,0.6 -48,-0.6 -40,0.6 -48,-0.6 -40,0.6 -48,-0.6 -48,0.6 -40,-0.6 -48,0.6 -48,-0.6 -40,0.6 -48,-0.6 -40,0.6 -48,-0.6 -48,0.6 -40,-0.6 -48,0.6 -48,-0.6 -40,0.6 -48,-0.6 -40,0.6 -48,-0.6 -48,0.6 -40,-0.6 -48,0.6 -40,-0.6 -48,0.6 -48,-0.6 -40,0.6 -48,-0.6 -24,0.3 0,-3 40,0.5 64,-0.6 72,0.6 64,-0.6 64,0.6 64,-0.6 64,0.6 64,-0.6 64,0.6 64,-0.6 72,0.6 64,-0.6 64,0.6 64,-0.6 64,0.6 64,-0.6 64,0.6 64,-0.6 72,0.6 56,-0.6 72,0.6 56,-0.6", S(0xB2A3B9D1L), S(0xCC20335CL)),
         L(-420f, 166f, "l1440,0 0,3 -1440,0m0,17l1440,0 0,3 -1440,0", S(0xF2FFFFFFL), S(0xD993AEDAL)),
         L(1020f, 187f, P_2369fa49, G(0f, 150f, 0f, 216f, 0f to 0xFFFFFFFFL, 1f to 0xFFE1EAF4L), G(0f, 150f, 0f, 216f, 0f to 0xFF3B517EL, 1f to 0xFF2D4170L)),
-        L(432.4f, 163f, "l-19.6,-1.2 7.8,0.1 -16.4,-0.8 28.6,0 -2.6,0.7 5.9,0 -1.4,0.6 4.2,0 -0.2,0.6 2.3,0 2.8,1 -14.7,-1", S(0x6B7E9DC2L), S(0x991B2E58L)),
-        L(413.7f, 169.1f, P_d84658f5, S(0x6B7E9DC2L), S(0x991B2E58L)),
+        A(432.4f, 163f, "l-19.6,-1.2 7.8,0.1 -16.4,-0.8 28.6,0 -2.6,0.7 5.9,0 -1.4,0.6 4.2,0 -0.2,0.6 2.3,0 2.8,1 -14.7,-1", S(0x6B7E9DC2L), null, S(0x991B2E58L)),
+        H(420f, 161.6f, P_0a2c4eb6, S(0x6B7E9DC2L)),
+        A(413.7f, 169.1f, P_d84658f5, S(0x6B7E9DC2L), null, S(0x991B2E58L)),
+        H(394.1f, 166.2f, "l-18.7,-0.8 11.4,0.1 -18.2,-0.5 45.3,0 -11,0.5 9.6,-0.1 -8.7,0.4 7,0 -8,1 -13.4,-0.6", S(0x6B7E9DC2L)),
         L(414.9f, 128.6f, P_6771c7a7, S(0xFF2E5E5AL), S(0xFF16324AL)),
         L(419.7f, 158f, P_0f843ec2, S(0xFF22504CL), S(0xFF0F2439L)),
         L(414.9f, 128.6f, P_cda734d2, S(0xFFFFFFFFL), S(0xFF93AEDAL)),
@@ -1451,7 +1788,8 @@ private fun localBikeWinter(): ArtScene = ArtScene(
         L(386.8f, 112.5f, P_fd533721, S(0xFFFFFFFFL), S(0xFF93AEDAL)),
         L(392.1f, 100.7f, P_7a689dfc, S(0xBFBACDE2L), S(0x992E4573L)),
         L(368f, 168.4f, P_db63d5b9, G(0f, 158.2f, 0f, 168.8f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 158.2f, 0f, 168.8f, 0f to 0xFF93AEDAL, 0.5f to 0xFF93AEDAL, 1f to 0x0093AEDAL)),
-        L(225.2f, 167.8f, "l-9.9,-1.9 5.4,0.3 -12.1,-2.1 7,0.3 -14.2,-2.2 26,0 -3,2 5.4,-0.1 -1.9,1.9 3.9,-0.1 -0.8,1.9 2.1,-0.2 1.6,2.9 -12.4,-2.9", S(0x6B7E9DC2L), S(0x991B2E58L)),
+        A(225.2f, 167.8f, "l-9.9,-1.9 5.4,0.3 -12.1,-2.1 7,0.3 -14.2,-2.2 26,0 -3,2 5.4,-0.1 -1.9,1.9 3.9,-0.1 -0.8,1.9 2.1,-0.2 1.6,2.9 -12.4,-2.9", S(0x6B7E9DC2L), null, S(0x991B2E58L)),
+        H(215.2f, 163.7f, "l-10.3,-1.1 6.5,0.1 -10.3,-0.7 26,0 -6.4,0.6 5.4,0 -5.1,0.6 4,-0.1 -4,0.6 2.4,-0.1 -3.4,0.9 -7.4,-0.9", S(0x6B7E9DC2L)),
         L(211.1f, 132.5f, P_fa2f8d08, S(0xFF2E5E5AL), S(0xFF16324AL)),
         L(215.6f, 159.3f, P_907ae273, S(0xFF22504CL), S(0xFF0F2439L)),
         L(211.3f, 132.3f, P_b0c59c91, S(0xFFFFFFFFL), S(0xFF93AEDAL)),
@@ -1471,14 +1809,15 @@ private fun localBikeWinter(): ArtScene = ArtScene(
         N(354.6f, 77.5f, P_b25437d8, S(0xFFFFF0C9L)),
         l_61394e1f(),
         l_d45f203b(),
-        L(366.7f, 195.7f, "l-49.8,-6.2 4,-0.1 0.4,-0.7 -1.7,0.5 -12.7,-2.4 -9.9,0.1 -12.2,-1.1 -10.8,-1.9 -3.5,-1.8 2.5,-0.9 6.6,-0.2 19.1,1.7 15.1,0.2 1.6,0.3 -3.5,0.6 30.7,3.5 -19.1,-2.5 -5.4,-1.4 -2.1,-1.2 2.1,-0.9 5.4,-0.3 17.2,1.2 9.6,1.7 4.4,1.6 0,0.8 -2.2,0.5 -9.1,0.2 5.1,1.7 2.5,0 -4.9,-0.9 8.7,1.4 -5,1.7 1.9,1 19,2.4 4,1.3m-34.3,-9.2l-6.9,-2.6 3.7,0.3 5.1,2.4 7.1,-0.1 2.5,-0.8 -4.5,-1.8 -11.5,-1.7 -11.7,-0.6 -5.1,0.9 1.4,1 4.9,1.2m5,5.3l14.6,1.6 0.7,-0.2 -3.1,-1.4 6.8,-0.9 -18.4,-0.3m-15.1,-4l15.7,3 -0.4,0.7 13.9,0m-23.2,-0.7l-1.7,-0.4 -5.3,-0.6 4.1,1.7 2.5,0m-8.9,-2.6l5.1,0.2 -8.8,-1.7m8,3.9l-4.2,-1.7 -3.3,-0.3 -1.9,0.5m3,-1.1l-3.2,-1.3 -0.8,0 2.8,1.2m-1.3,-1.6l0.2,0.1 0.2,0m-1.6,0.1l-0.8,0 -0.8,-0.1 0.8,0.2m-0.4,-0.6l-0.9,0.1 1.6,0.2m-0.1,2l-10.3,-1 8.9,1.4m-0.6,-1.6l0.4,0.3 1.6,0.2 -1.5,-0.7m-1.2,-1.7l-1.1,0.1 3,0m-1.3,3.5l-16.7,-2.6 9.5,-0.9 -15.7,-1.4 -5.5,0.2 -2.1,0.7 3.5,1.6 8.5,1.5m18.1,-2.2l-1,-0.1 -0.7,-0.1 0.7,0.3m-1.8,0.7l-0.8,-0.2 1.2,-0.2 -9,0.4m7.3,-1.2l1,-0.1 -1.1,0.1m0.9,0.6l-2.7,-0.5 -8.6,0.6 2,0.2m3.1,0.8l0,-0.1 -0.7,0", S(0x6B7E9DC2L), S(0x991B2E58L)),
+        A(366.7f, 195.7f, "l-49.8,-6.2 4,-0.1 0.4,-0.7 -1.7,0.5 -12.7,-2.4 -9.9,0.1 -12.2,-1.1 -10.8,-1.9 -3.5,-1.8 2.5,-0.9 6.6,-0.2 19.1,1.7 15.1,0.2 1.6,0.3 -3.5,0.6 30.7,3.5 -19.1,-2.5 -5.4,-1.4 -2.1,-1.2 2.1,-0.9 5.4,-0.3 17.2,1.2 9.6,1.7 4.4,1.6 0,0.8 -2.2,0.5 -9.1,0.2 5.1,1.7 2.5,0 -4.9,-0.9 8.7,1.4 -5,1.7 1.9,1 19,2.4 4,1.3m-34.3,-9.2l-6.9,-2.6 3.7,0.3 5.1,2.4 7.1,-0.1 2.5,-0.8 -4.5,-1.8 -11.5,-1.7 -11.7,-0.6 -5.1,0.9 1.4,1 4.9,1.2m5,5.3l14.6,1.6 0.7,-0.2 -3.1,-1.4 6.8,-0.9 -18.4,-0.3m-15.1,-4l15.7,3 -0.4,0.7 13.9,0m-23.2,-0.7l-1.7,-0.4 -5.3,-0.6 4.1,1.7 2.5,0m-8.9,-2.6l5.1,0.2 -8.8,-1.7m8,3.9l-4.2,-1.7 -3.3,-0.3 -1.9,0.5m3,-1.1l-3.2,-1.3 -0.8,0 2.8,1.2m-1.3,-1.6l0.2,0.1 0.2,0m-1.6,0.1l-0.8,0 -0.8,-0.1 0.8,0.2m-0.4,-0.6l-0.9,0.1 1.6,0.2m-0.1,2l-10.3,-1 8.9,1.4m-0.6,-1.6l0.4,0.3 1.6,0.2 -1.5,-0.7m-1.2,-1.7l-1.1,0.1 3,0m-1.3,3.5l-16.7,-2.6 9.5,-0.9 -15.7,-1.4 -5.5,0.2 -2.1,0.7 3.5,1.6 8.5,1.5m18.1,-2.2l-1,-0.1 -0.7,-0.1 0.7,0.3m-1.8,0.7l-0.8,-0.2 1.2,-0.2 -9,0.4m7.3,-1.2l1,-0.1 -1.1,0.1m0.9,0.6l-2.7,-0.5 -8.6,0.6 2,0.2m3.1,0.8l0,-0.1 -0.7,0", S(0x6B7E9DC2L), null, S(0x991B2E58L)),
+        H(325.5f, 185.4f, "l-36.5,-1.9 7,-0.2 -24.6,-0.8 -6.8,-0.7 5.8,-0.7 12.9,0 24.5,0.5 0.4,0 -5.7,0.3 19.4,1 0.4,-0.2 -8.8,-0.4 -3.4,-0.5 4.1,-0.6 10.1,-0.2 11.9,0.3 5,0.7 -5.2,0.6 -12.1,0.1 -0.6,0.6 4.8,0.1 -12,0.9 12,0.8m-3.5,-3.1l-0.6,-0.1 3.3,0 -3,0.7 14.4,-0.6 -12.9,-0.8 -13.2,0.6 10.1,0.8m-21.4,1l9.6,0.5 12.4,-0.8 -17.4,0m3.8,-0.5l-2.6,0.4 14.1,-0.2 -17.2,-0.9m-7.1,0.3l4.7,0 -2.5,-0.4m1,1l-3.9,-0.3 -1.4,0.5 2.5,0m-1.1,-1.6l3.1,0 -3,0m2.2,0.3l-0.1,0 0.2,0m-1.6,-0.1l-1.2,0 1,0.1m-0.2,0l-0.6,0 -0.5,0 0.1,0m-0.2,0.5l1.1,-0.4 -1.9,0.3m1.4,-0.6l-0.7,-0.1 -0.3,0.1m-1.5,-0.2l0.5,0.1 0.8,-0.1m-1.5,1.6l1.4,-0.5 -5.9,0.1m3.3,-0.6l-0.5,0 1.6,-0.1m-6.9,0l6.1,-0.2 -10.7,0.2m10.6,-0.3l-1.1,-0.1 -10.7,0.2 1.3,0m4.7,0.8l-8.5,-0.7 1.3,-0.1 11.5,-0.3 -14.3,-0.3 -9.4,0.6m19.5,0.5l-3.3,-0.2 7.1,0.3m-7.9,-0.3l0.3,-0.1 -0.7,0", S(0x6B7E9DC2L)),
         L(293.3f, 164.1f, P_ab561caa, S(0xFF0B3550L), S(0xFFCFE6F2L)),
-        L(287.5f, 142f, P_60baee71, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        l_17fc2d1f(),
         L(291.2f, 138.1f, P_53d7233d, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(284.1f, 131.7f, P_cab6daf8, S(0xFF0B3550L), S(0xFFCFE6F2L)),
-        L(284.4f, 158.9f, P_de0884f1, S(0xFFFFFFFFL), S(0xFFEEF6F8L)),
-        L(304f, 111f, P_b13f1c45, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
-        L(321.2f, 137.2f, P_1d4d70a3, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        l_51c5c387(),
+        l_ec9e11a4(),
+        A(321.2f, 137.2f, P_1d4d70a3, S(0xFFFF7A3DL), O(0xFFFF7A3DL), S(0xFFFF8F52L)),
         l_3e028706(),
         N(324.8f, 142.8f, P_63397a81, S(0xFFFFF0C9L)),
         l_fe4050e6(),
@@ -1486,22 +1825,35 @@ private fun localBikeWinter(): ArtScene = ArtScene(
     ),
     parts = listOf(
         sunPart(listOf(3), SceneBox(189.7f, 103.6f, 234.3f, 124.0f), listOf(SceneSpan(196f, 228f), SceneSpan(488f, 524f))),
-        moonPart(listOf(4, 5, 6), SceneBox(198.0f, 74.0f, 226.0f, 92.0f), listOf(SceneSpan(20f, 280f))),
-        ScenePart(ScenePartKind.Prop, listOf(19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30), SceneBox(368.3f, 89.4f, 432.3f, 164.1f), SceneBox(368.0f, 89.4f, 443.8f, 171.0f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(31, 32, 33, 34, 35, 36), SceneBox(201.0f, 118.6f, 227.0f, 161.5f), SceneBox(200.8f, 118.6f, 234.7f, 170.5f), 0.7f),
-        ScenePart(ScenePartKind.Lamp, listOf(37, 38, 39, 40, 41, 42), SceneBox(219.4f, 74.2f, 232.6f, 168.0f), SceneBox(186.0f, 53.0f, 266.0f, 182.6f), 1f),
-        ScenePart(ScenePartKind.Lamp, listOf(43, 44, 45, 46, 47, 48), SceneBox(343.4f, 74.2f, 356.6f, 168.0f), SceneBox(310.0f, 53.0f, 390.0f, 182.6f), 1f),
+        highSunPart(listOf(4, 5), SceneBox(202.2f, 74.0f, 222.0f, 94.0f), listOf(SceneSpan(20f, 280f))),
+        cloudPart(6, SceneBox(318.6f, 75.6f, 357.4f, 90.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(7, SceneBox(209.9f, 61.9f, 266.1f, 81.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(8, SceneBox(375.8f, 45.5f, 424.2f, 62.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(9, SceneBox(152.8f, 19.8f, 207.2f, 40.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(10, SceneBox(308.7f, 7.5f, 351.3f, 22.0f), listOf(SceneSpan(20f, 580f))),
+        moonPart(listOf(11, 12, 13), SceneBox(198.0f, 74.0f, 226.0f, 92.0f), listOf(SceneSpan(20f, 280f))),
+        ScenePart(ScenePartKind.Prop, listOf(26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39), SceneBox(368.3f, 89.4f, 432.3f, 164.1f), SceneBox(368.0f, 89.4f, 443.8f, 171.0f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(40, 41, 42, 43, 44, 45, 46), SceneBox(201.0f, 118.6f, 227.0f, 161.5f), SceneBox(200.8f, 118.6f, 234.7f, 170.5f), 0.7f),
+        ScenePart(ScenePartKind.Lamp, listOf(47, 48, 49, 50, 51, 52), SceneBox(219.4f, 74.2f, 232.6f, 168.0f), SceneBox(186.0f, 53.0f, 266.0f, 182.6f), 1f),
+        ScenePart(ScenePartKind.Lamp, listOf(53, 54, 55, 56, 57, 58), SceneBox(343.4f, 74.2f, 356.6f, 168.0f), SceneBox(310.0f, 53.0f, 390.0f, 182.6f), 1f),
     ),
 )
 
-/** Cycling in the mountains: a road bike on the road (37 layers). */
+/** Cycling in the mountains: a road bike on the road (44 layers). */
 private fun localBikeMountains(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
-        l_69edd124(),
+        l_587d9448(),
         l_e6b25868(),
         l_ad5dd3b4(),
-        l_36b59e56(),
+        l_b060b0d4(),
+        l_b8dc8d9d(),
+        l_a891a5dd(),
+        H(320.6f, 86.1f, P_687a9381, S(0xCCFFFFFFL)),
+        H(214.9f, 74.5f, P_19a09952, S(0xCCFFFFFFL)),
+        H(380.2f, 56.8f, P_2dab8e95, S(0xCCFFFFFFL)),
+        H(157.1f, 34.3f, P_05793bc9, S(0xCCFFFFFFL)),
+        H(312.5f, 17.1f, P_b7612c05, S(0xCCFFFFFFL)),
         l_cb990f4d(),
         N(221f, 83f, P_e500cd66, S(0xFF4C5C94L)),
         N(217.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
@@ -1526,11 +1878,11 @@ private fun localBikeMountains(): ArtScene = ArtScene(
         l_d45f203b(),
         L(337.4f, 181.4f, P_9d637160, S(0x3806121FL), S(0x6606121FL)),
         L(293.3f, 164.1f, P_ab561caa, S(0xFF0B3550L), S(0xFFCFE6F2L)),
-        L(287.5f, 142f, P_60baee71, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        l_17fc2d1f(),
         L(291.2f, 138.1f, P_53d7233d, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(284.1f, 131.7f, P_cab6daf8, S(0xFF0B3550L), S(0xFFCFE6F2L)),
-        L(284.4f, 158.9f, P_de0884f1, S(0xFFFFFFFFL), S(0xFFEEF6F8L)),
-        L(304f, 111f, P_b13f1c45, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        l_51c5c387(),
+        l_ec9e11a4(),
         l_3e028706(),
         N(324.8f, 142.8f, P_63397a81, S(0xFFFFF0C9L)),
         l_fe4050e6(),
@@ -1538,20 +1890,33 @@ private fun localBikeMountains(): ArtScene = ArtScene(
     ),
     parts = listOf(
         sunPart(listOf(3), SceneBox(184.1f, 98.0f, 239.9f, 124.0f), listOf(SceneSpan(216f, 220f))),
-        moonPart(listOf(4, 5, 6), SceneBox(198.0f, 74.0f, 226.0f, 92.0f), listOf(SceneSpan(20f, 56f), SceneSpan(128f, 280f))),
-        ScenePart(ScenePartKind.Prop, listOf(12, 13, 14, 15, 16, 17), SceneBox(371.6f, 91.6f, 430.2f, 165.0f), SceneBox(371.6f, 91.6f, 430.2f, 165.0f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(18, 19, 20), SceneBox(202.8f, 119.8f, 225.2f, 162.0f), SceneBox(202.8f, 119.8f, 225.2f, 162.0f), 0.7f),
+        highSunPart(listOf(4, 5), SceneBox(202.2f, 74.0f, 222.0f, 94.0f), listOf(SceneSpan(20f, 52f), SceneSpan(132f, 280f))),
+        cloudPart(6, SceneBox(318.6f, 75.6f, 357.4f, 90.0f), listOf(SceneSpan(20f, 44f), SceneSpan(140f, 284f), SceneSpan(376f, 388f), SceneSpan(460f, 524f))),
+        cloudPart(7, SceneBox(209.9f, 61.9f, 266.1f, 81.0f), listOf(SceneSpan(20f, 56f), SceneSpan(128f, 292f), SceneSpan(364f, 536f))),
+        cloudPart(8, SceneBox(375.8f, 45.5f, 424.2f, 62.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(9, SceneBox(152.8f, 19.8f, 207.2f, 40.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(10, SceneBox(308.7f, 7.5f, 351.3f, 22.0f), listOf(SceneSpan(20f, 580f))),
+        moonPart(listOf(11, 12, 13), SceneBox(198.0f, 74.0f, 226.0f, 92.0f), listOf(SceneSpan(20f, 56f), SceneSpan(128f, 280f))),
+        ScenePart(ScenePartKind.Prop, listOf(19, 20, 21, 22, 23, 24), SceneBox(371.6f, 91.6f, 430.2f, 165.0f), SceneBox(371.6f, 91.6f, 430.2f, 165.0f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(25, 26, 27), SceneBox(202.8f, 119.8f, 225.2f, 162.0f), SceneBox(202.8f, 119.8f, 225.2f, 162.0f), 0.7f),
     ),
 )
 
-/** Cycling in the desert: a road bike on the road (40 layers). */
+/** Cycling in the desert: a road bike on the road (47 layers). */
 private fun localBikeDesert(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
-        l_cbe5c6c4(),
+        l_fe447e60(),
         l_e6b25868(),
         l_ad5dd3b4(),
-        l_ea0e534e(),
+        l_67f88353(),
+        l_9d4b99df(),
+        l_2925453d(),
+        H(320.6f, 86.1f, P_687a9381, S(0xCCFFFFFFL)),
+        H(214.9f, 74.5f, P_19a09952, S(0xCCFFFFFFL)),
+        H(380.2f, 56.8f, P_2dab8e95, S(0xCCFFFFFFL)),
+        H(157.1f, 34.3f, P_05793bc9, S(0xCCFFFFFFL)),
+        H(312.5f, 17.1f, P_b7612c05, S(0xCCFFFFFFL)),
         l_89c3b0a4(),
         N(449f, 83f, P_e500cd66, S(0xFF4C5C94L)),
         N(445.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
@@ -1579,11 +1944,11 @@ private fun localBikeDesert(): ArtScene = ArtScene(
         l_d45f203b(),
         L(337.4f, 181.4f, P_9d637160, S(0x3806121FL), S(0x6606121FL)),
         L(293.3f, 164.1f, P_ab561caa, S(0xFF0B3550L), S(0xFFCFE6F2L)),
-        L(287.5f, 142f, P_60baee71, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        l_17fc2d1f(),
         L(291.2f, 138.1f, P_53d7233d, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(284.1f, 131.7f, P_cab6daf8, S(0xFF0B3550L), S(0xFFCFE6F2L)),
-        L(284.4f, 158.9f, P_de0884f1, S(0xFFFFFFFFL), S(0xFFEEF6F8L)),
-        L(304f, 111f, P_b13f1c45, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        l_51c5c387(),
+        l_ec9e11a4(),
         l_3e028706(),
         N(324.8f, 142.8f, P_63397a81, S(0xFFFFF0C9L)),
         l_fe4050e6(),
@@ -1591,234 +1956,240 @@ private fun localBikeDesert(): ArtScene = ArtScene(
     ),
     parts = listOf(
         sunPart(listOf(3), SceneBox(407.9f, 93.8f, 472.1f, 124.0f), listOf(SceneSpan(20f, 136f), SceneSpan(232f, 272f), SceneSpan(292f, 468f), SceneSpan(564f, 580f))),
-        moonPart(listOf(4, 5, 6), SceneBox(426.0f, 74.0f, 454.0f, 92.0f), listOf(SceneSpan(320f, 580f))),
-        ScenePart(ScenePartKind.Prop, listOf(14, 15, 16, 17, 18, 19, 20), SceneBox(173.9f, 101.8f, 259.0f, 168.0f), SceneBox(173.9f, 101.8f, 259.0f, 168.0f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(21, 22, 23), SceneBox(375.9f, 125.7f, 416.9f, 163.7f), SceneBox(375.9f, 125.7f, 416.9f, 163.7f), 0.7f),
+        highSunPart(listOf(4, 5), SceneBox(430.2f, 74.0f, 450.0f, 94.0f), listOf(SceneSpan(320f, 580f))),
+        cloudPart(6, SceneBox(318.6f, 75.6f, 357.4f, 90.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(7, SceneBox(209.9f, 61.9f, 266.1f, 81.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(8, SceneBox(375.8f, 45.5f, 424.2f, 62.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(9, SceneBox(152.8f, 19.8f, 207.2f, 40.0f), listOf(SceneSpan(20f, 580f))),
+        cloudPart(10, SceneBox(308.7f, 7.5f, 351.3f, 22.0f), listOf(SceneSpan(20f, 580f))),
+        moonPart(listOf(11, 12, 13), SceneBox(426.0f, 74.0f, 454.0f, 92.0f), listOf(SceneSpan(320f, 580f))),
+        ScenePart(ScenePartKind.Prop, listOf(21, 22, 23, 24, 25, 26, 27), SceneBox(173.9f, 101.8f, 259.0f, 168.0f), SceneBox(173.9f, 101.8f, 259.0f, 168.0f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(28, 29, 30), SceneBox(375.9f, 125.7f, 416.9f, 163.7f), SceneBox(375.9f, 125.7f, 416.9f, 163.7f), 0.7f),
     ),
 )
 
-/** Wakesurf on the water of a temperate coast: environment layer index -> (light, dark) paint, null where the layer is not there. */
-private fun waterWakesurfCoast(): Map<Int, Pair<ArtPaint?, ArtPaint?>> = mapOf(
-        0 to (G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L) to G(0f, 0f, 0f, 124f, 0f to 0xFF0A1434L, 0.6f to 0xFF1A2C5EL, 1f to 0xFF484482L)),
-        3 to (G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L) to null),
-        7 to (G(0f, 124f, 0f, 216f, 0f to 0xFFA6D3D9L, 1f to 0xFF6FAAB9L) to G(0f, 124f, 0f, 216f, 0f to 0xFF2F6288L, 1f to 0xFF1C4767L)),
-        9 to (S(0xFF4E95AAL) to S(0xFF24526FL)),
-        11 to (S(0xFF3B8099L) to S(0xFF1C4460L)),
-        13 to (S(0xFF2D6B86L) to S(0xFF15354EL)),
-        15 to (S(0xFF1F5573L) to S(0xFF0E263BL)),
-        23 to (S(0xFF1F5573L) to S(0xFF2C8FC0L)),
-        25 to (G(0f, 147f, 0f, 189f, 0f to 0xFF3B8099L, 0.7f to 0xFF2D6B86L, 1f to 0xFF2D6B86L) to G(0f, 147f, 0f, 189f, 0f to 0xFF1C4460L, 0.7f to 0xFF15354EL, 1f to 0xFF15354EL)),
+/** Wakesurf on the water of a temperate coast: environment layer index -> its paints. */
+private fun waterWakesurfCoast(): Map<Int, ArtPaints> = mapOf(
+        0 to P(G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L), G(0f, 0f, 0f, 124f, 0f to 0xFF58B9EEL, 0.6f to 0xFF93D5F6L, 1f to 0xFFD3F0FAL), G(0f, 0f, 0f, 124f, 0f to 0xFF0A1434L, 0.6f to 0xFF1A2C5EL, 1f to 0xFF484482L)),
+        3 to P(G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), null, null),
+        14 to P(G(0f, 124f, 0f, 216f, 0f to 0xFFA6D3D9L, 1f to 0xFF6FAAB9L), G(0f, 124f, 0f, 216f, 0f to 0xFFACE0E9L, 1f to 0xFF6FC0D4L), G(0f, 124f, 0f, 216f, 0f to 0xFF2F6288L, 1f to 0xFF1C4767L)),
+        17 to P(S(0xFF4E95AAL), S(0xFF57AECBL), S(0xFF24526FL)),
+        19 to P(S(0xFF3B8099L), S(0xFF459EBFL), S(0xFF1C4460L)),
+        21 to P(S(0xFF2D6B86L), S(0xFF3990B2L), S(0xFF15354EL)),
+        23 to P(S(0xFF1F5573L), S(0xFF3387AAL), S(0xFF0E263BL)),
+        31 to P(S(0xFF1F5573L), S(0xFF0A5A86L), S(0xFF2C8FC0L)),
+        33 to P(G(0f, 147f, 0f, 189f, 0f to 0xFF3B8099L, 0.7f to 0xFF2D6B86L, 1f to 0xFF2D6B86L), G(0f, 147f, 0f, 189f, 0f to 0xFF459EBFL, 0.7f to 0xFF3990B2L, 1f to 0xFF3990B2L), G(0f, 147f, 0f, 189f, 0f to 0xFF1C4460L, 0.7f to 0xFF15354EL, 1f to 0xFF15354EL)),
 )
 
-/** Wakesurf on the water of snow: environment layer index -> (light, dark) paint, null where the layer is not there. */
-private fun waterWakesurfWinter(): Map<Int, Pair<ArtPaint?, ArtPaint?>> = mapOf(
-        0 to (G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L) to G(0f, 0f, 0f, 124f, 0f to 0xFF0B1638L, 0.6f to 0xFF1D3264L, 1f to 0xFF4A5189L)),
-        3 to (G(0f, 96f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL) to null),
-        7 to (G(0f, 124f, 0f, 216f, 0f to 0xFFB7CFDFL, 1f to 0xFF8AAEC6L) to G(0f, 124f, 0f, 216f, 0f to 0xFF315A80L, 1f to 0xFF22466AL)),
-        9 to (S(0xFF6C97B2L) to S(0xFF264E74L)),
-        11 to (S(0xFF5A86A2L) to S(0xFF1E4163L)),
-        13 to (S(0xFF48728FL) to S(0xFF173351L)),
-        15 to (S(0xFF355E7AL) to S(0xFF10253FL)),
-        23 to (S(0xFF355E7AL) to S(0xFF2C8FC0L)),
-        25 to (G(0f, 147f, 0f, 189f, 0f to 0xFF5A86A2L, 0.7f to 0xFF48728FL, 1f to 0xFF48728FL) to G(0f, 147f, 0f, 189f, 0f to 0xFF1E4163L, 0.7f to 0xFF173351L, 1f to 0xFF173351L)),
+/** Wakesurf on the water of snow: environment layer index -> its paints. */
+private fun waterWakesurfWinter(): Map<Int, ArtPaints> = mapOf(
+        0 to P(G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L), G(0f, 0f, 0f, 124f, 0f to 0xFF6DB6E6L, 0.6f to 0xFFA6D3F0L, 1f to 0xFFE3F2FBL), G(0f, 0f, 0f, 124f, 0f to 0xFF0B1638L, 0.6f to 0xFF1D3264L, 1f to 0xFF4A5189L)),
+        3 to P(G(0f, 96f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL), null, null),
+        14 to P(G(0f, 124f, 0f, 216f, 0f to 0xFFB7CFDFL, 1f to 0xFF8AAEC6L), G(0f, 124f, 0f, 216f, 0f to 0xFFC3DDEBL, 1f to 0xFF97BFD8L), G(0f, 124f, 0f, 216f, 0f to 0xFF315A80L, 1f to 0xFF22466AL)),
+        17 to P(S(0xFF6C97B2L), S(0xFF79ABCAL), S(0xFF264E74L)),
+        19 to P(S(0xFF5A86A2L), S(0xFF669BBDL), S(0xFF1E4163L)),
+        21 to P(S(0xFF48728FL), S(0xFF578EB1L), S(0xFF173351L)),
+        23 to P(S(0xFF355E7AL), S(0xFF4E86AAL), S(0xFF10253FL)),
+        31 to P(S(0xFF355E7AL), S(0xFF0A5A86L), S(0xFF2C8FC0L)),
+        33 to P(G(0f, 147f, 0f, 189f, 0f to 0xFF5A86A2L, 0.7f to 0xFF48728FL, 1f to 0xFF48728FL), G(0f, 147f, 0f, 189f, 0f to 0xFF669BBDL, 0.7f to 0xFF578EB1L, 1f to 0xFF578EB1L), G(0f, 147f, 0f, 189f, 0f to 0xFF1E4163L, 0.7f to 0xFF173351L, 1f to 0xFF173351L)),
 )
 
-/** Wakeboard on the water of a temperate coast: environment layer index -> (light, dark) paint, null where the layer is not there. */
-private fun waterWakeboardCoast(): Map<Int, Pair<ArtPaint?, ArtPaint?>> = mapOf(
-        0 to (G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L) to G(0f, 0f, 0f, 124f, 0f to 0xFF0A1434L, 0.6f to 0xFF1A2C5EL, 1f to 0xFF484482L)),
-        3 to (G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L) to null),
-        7 to (G(0f, 124f, 0f, 216f, 0f to 0xFFA6D3D9L, 1f to 0xFF6FAAB9L) to G(0f, 124f, 0f, 216f, 0f to 0xFF2F6288L, 1f to 0xFF1C4767L)),
-        9 to (S(0xFF4E95AAL) to S(0xFF24526FL)),
-        11 to (S(0xFF3B8099L) to S(0xFF1C4460L)),
-        13 to (S(0xFF2D6B86L) to S(0xFF15354EL)),
-        15 to (S(0xFF1F5573L) to S(0xFF0E263BL)),
-        24 to (S(0xFF1F5573L) to S(0xFF2C8FC0L)),
+/** Wakeboard on the water of a temperate coast: environment layer index -> its paints. */
+private fun waterWakeboardCoast(): Map<Int, ArtPaints> = mapOf(
+        0 to P(G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L), G(0f, 0f, 0f, 124f, 0f to 0xFF58B9EEL, 0.6f to 0xFF93D5F6L, 1f to 0xFFD3F0FAL), G(0f, 0f, 0f, 124f, 0f to 0xFF0A1434L, 0.6f to 0xFF1A2C5EL, 1f to 0xFF484482L)),
+        3 to P(G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), null, null),
+        14 to P(G(0f, 124f, 0f, 216f, 0f to 0xFFA6D3D9L, 1f to 0xFF6FAAB9L), G(0f, 124f, 0f, 216f, 0f to 0xFFACE0E9L, 1f to 0xFF6FC0D4L), G(0f, 124f, 0f, 216f, 0f to 0xFF2F6288L, 1f to 0xFF1C4767L)),
+        17 to P(S(0xFF4E95AAL), S(0xFF57AECBL), S(0xFF24526FL)),
+        19 to P(S(0xFF3B8099L), S(0xFF459EBFL), S(0xFF1C4460L)),
+        21 to P(S(0xFF2D6B86L), S(0xFF3990B2L), S(0xFF15354EL)),
+        23 to P(S(0xFF1F5573L), S(0xFF3387AAL), S(0xFF0E263BL)),
+        32 to P(S(0xFF1F5573L), S(0xFF0A5A86L), S(0xFF2C8FC0L)),
 )
 
-/** Wakeboard on the water of snow: environment layer index -> (light, dark) paint, null where the layer is not there. */
-private fun waterWakeboardWinter(): Map<Int, Pair<ArtPaint?, ArtPaint?>> = mapOf(
-        0 to (G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L) to G(0f, 0f, 0f, 124f, 0f to 0xFF0B1638L, 0.6f to 0xFF1D3264L, 1f to 0xFF4A5189L)),
-        3 to (G(0f, 96f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL) to null),
-        7 to (G(0f, 124f, 0f, 216f, 0f to 0xFFB7CFDFL, 1f to 0xFF8AAEC6L) to G(0f, 124f, 0f, 216f, 0f to 0xFF315A80L, 1f to 0xFF22466AL)),
-        9 to (S(0xFF6C97B2L) to S(0xFF264E74L)),
-        11 to (S(0xFF5A86A2L) to S(0xFF1E4163L)),
-        13 to (S(0xFF48728FL) to S(0xFF173351L)),
-        15 to (S(0xFF355E7AL) to S(0xFF10253FL)),
-        24 to (S(0xFF355E7AL) to S(0xFF2C8FC0L)),
+/** Wakeboard on the water of snow: environment layer index -> its paints. */
+private fun waterWakeboardWinter(): Map<Int, ArtPaints> = mapOf(
+        0 to P(G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L), G(0f, 0f, 0f, 124f, 0f to 0xFF6DB6E6L, 0.6f to 0xFFA6D3F0L, 1f to 0xFFE3F2FBL), G(0f, 0f, 0f, 124f, 0f to 0xFF0B1638L, 0.6f to 0xFF1D3264L, 1f to 0xFF4A5189L)),
+        3 to P(G(0f, 96f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL), null, null),
+        14 to P(G(0f, 124f, 0f, 216f, 0f to 0xFFB7CFDFL, 1f to 0xFF8AAEC6L), G(0f, 124f, 0f, 216f, 0f to 0xFFC3DDEBL, 1f to 0xFF97BFD8L), G(0f, 124f, 0f, 216f, 0f to 0xFF315A80L, 1f to 0xFF22466AL)),
+        17 to P(S(0xFF6C97B2L), S(0xFF79ABCAL), S(0xFF264E74L)),
+        19 to P(S(0xFF5A86A2L), S(0xFF669BBDL), S(0xFF1E4163L)),
+        21 to P(S(0xFF48728FL), S(0xFF578EB1L), S(0xFF173351L)),
+        23 to P(S(0xFF355E7AL), S(0xFF4E86AAL), S(0xFF10253FL)),
+        32 to P(S(0xFF355E7AL), S(0xFF0A5A86L), S(0xFF2C8FC0L)),
 )
 
-/** Surf on the water of a temperate coast: environment layer index -> (light, dark) paint, null where the layer is not there. */
-private fun waterSurfCoast(): Map<Int, Pair<ArtPaint?, ArtPaint?>> = mapOf(
-        0 to (G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L) to G(0f, 0f, 0f, 124f, 0f to 0xFF0A1434L, 0.6f to 0xFF1A2C5EL, 1f to 0xFF484482L)),
-        3 to (G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L) to null),
-        7 to (G(0f, 124f, 0f, 216f, 0f to 0xFFA6D3D9L, 1f to 0xFF6FAAB9L) to G(0f, 124f, 0f, 216f, 0f to 0xFF2F6288L, 1f to 0xFF1C4767L)),
-        9 to (S(0xFF4E95AAL) to S(0xFF24526FL)),
-        11 to (S(0xFF3B8099L) to S(0xFF1C4460L)),
-        13 to (S(0xFF2D6B86L) to S(0xFF15354EL)),
-        15 to (S(0xFF1F5573L) to S(0xFF0E263BL)),
-        18 to (G(0f, 92f, 0f, 192f, 0f to 0xFF4E95AAL, 0.4f to 0xFF3B8099L, 1f to 0xFF1F5573L) to G(0f, 92f, 0f, 192f, 0f to 0xFF24526FL, 0.4f to 0xFF1C4460L, 1f to 0xFF0E263BL)),
-        19 to (G(0f, 106f, 0f, 182f, 0f to 0xFF2D6B86L, 0.6f to 0xFF1F5573L, 1f to 0xFF2D6B86L) to G(0f, 106f, 0f, 182f, 0f to 0xFF15354EL, 0.6f to 0xFF0E263BL, 1f to 0xFF15354EL)),
-        24 to (G(0f, 88f, 0f, 186f, 0f to 0xFF4E95AAL, 0.5f to 0xFF4E95AAL, 1f to 0xFF3B8099L) to G(0f, 88f, 0f, 186f, 0f to 0xFF24526FL, 0.5f to 0xFF24526FL, 1f to 0xFF1C4460L)),
-        28 to (S(0x474E95AAL) to S(0x6624526FL)),
+/** Surf on the water of a temperate coast: environment layer index -> its paints. */
+private fun waterSurfCoast(): Map<Int, ArtPaints> = mapOf(
+        0 to P(G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L), G(0f, 0f, 0f, 124f, 0f to 0xFF58B9EEL, 0.6f to 0xFF93D5F6L, 1f to 0xFFD3F0FAL), G(0f, 0f, 0f, 124f, 0f to 0xFF0A1434L, 0.6f to 0xFF1A2C5EL, 1f to 0xFF484482L)),
+        3 to P(G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), null, null),
+        14 to P(G(0f, 124f, 0f, 216f, 0f to 0xFFA6D3D9L, 1f to 0xFF6FAAB9L), G(0f, 124f, 0f, 216f, 0f to 0xFFACE0E9L, 1f to 0xFF6FC0D4L), G(0f, 124f, 0f, 216f, 0f to 0xFF2F6288L, 1f to 0xFF1C4767L)),
+        17 to P(S(0xFF4E95AAL), S(0xFF57AECBL), S(0xFF24526FL)),
+        19 to P(S(0xFF3B8099L), S(0xFF459EBFL), S(0xFF1C4460L)),
+        21 to P(S(0xFF2D6B86L), S(0xFF3990B2L), S(0xFF15354EL)),
+        23 to P(S(0xFF1F5573L), S(0xFF3387AAL), S(0xFF0E263BL)),
+        26 to P(G(0f, 92f, 0f, 192f, 0f to 0xFF4E95AAL, 0.4f to 0xFF3B8099L, 1f to 0xFF1F5573L), G(0f, 92f, 0f, 192f, 0f to 0xFF57AECBL, 0.4f to 0xFF459EBFL, 1f to 0xFF3387AAL), G(0f, 92f, 0f, 192f, 0f to 0xFF24526FL, 0.4f to 0xFF1C4460L, 1f to 0xFF0E263BL)),
+        27 to P(G(0f, 106f, 0f, 182f, 0f to 0xFF2D6B86L, 0.6f to 0xFF1F5573L, 1f to 0xFF2D6B86L), G(0f, 106f, 0f, 182f, 0f to 0xFF3990B2L, 0.6f to 0xFF3387AAL, 1f to 0xFF3990B2L), G(0f, 106f, 0f, 182f, 0f to 0xFF15354EL, 0.6f to 0xFF0E263BL, 1f to 0xFF15354EL)),
+        32 to P(G(0f, 88f, 0f, 186f, 0f to 0xFF4E95AAL, 0.5f to 0xFF4E95AAL, 1f to 0xFF3B8099L), G(0f, 88f, 0f, 186f, 0f to 0xFF57AECBL, 0.5f to 0xFF57AECBL, 1f to 0xFF459EBFL), G(0f, 88f, 0f, 186f, 0f to 0xFF24526FL, 0.5f to 0xFF24526FL, 1f to 0xFF1C4460L)),
+        36 to P(S(0x474E95AAL), S(0x4757AECBL), S(0x6624526FL)),
 )
 
-/** Surf on the water of the countryside: environment layer index -> (light, dark) paint, null where the layer is not there. */
-private fun waterSurfCountryside(): Map<Int, Pair<ArtPaint?, ArtPaint?>> = mapOf(
-        0 to (G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L) to G(0f, 0f, 0f, 124f, 0f to 0xFF0A1434L, 0.6f to 0xFF1A2C5EL, 1f to 0xFF484482L)),
-        3 to (G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L) to null),
-        7 to (G(0f, 124f, 0f, 216f, 0f to 0xFFA6D3D9L, 1f to 0xFF6FAAB9L) to G(0f, 124f, 0f, 216f, 0f to 0xFF2F6288L, 1f to 0xFF1C4767L)),
-        9 to (S(0xFF4E95AAL) to S(0xFF24526FL)),
-        11 to (S(0xFF3B8099L) to S(0xFF1C4460L)),
-        13 to (S(0xFF2D6B86L) to S(0xFF15354EL)),
-        15 to (S(0xFF1F5573L) to S(0xFF0E263BL)),
-        17 to (G(0f, 145f, 0f, 190f, 0f to 0xFF4E95AAL, 0.4f to 0xFF3B8099L, 1f to 0xFF2D6B86L) to G(0f, 145f, 0f, 190f, 0f to 0xFF24526FL, 0.4f to 0xFF1C4460L, 1f to 0xFF15354EL)),
+/** Surf on the water of the countryside: environment layer index -> its paints. */
+private fun waterSurfCountryside(): Map<Int, ArtPaints> = mapOf(
+        0 to P(G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L), G(0f, 0f, 0f, 124f, 0f to 0xFF58B9EEL, 0.6f to 0xFF93D5F6L, 1f to 0xFFD3F0FAL), G(0f, 0f, 0f, 124f, 0f to 0xFF0A1434L, 0.6f to 0xFF1A2C5EL, 1f to 0xFF484482L)),
+        3 to P(G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), null, null),
+        14 to P(G(0f, 124f, 0f, 216f, 0f to 0xFFA6D3D9L, 1f to 0xFF6FAAB9L), G(0f, 124f, 0f, 216f, 0f to 0xFFACE0E9L, 1f to 0xFF6FC0D4L), G(0f, 124f, 0f, 216f, 0f to 0xFF2F6288L, 1f to 0xFF1C4767L)),
+        17 to P(S(0xFF4E95AAL), S(0xFF57AECBL), S(0xFF24526FL)),
+        19 to P(S(0xFF3B8099L), S(0xFF459EBFL), S(0xFF1C4460L)),
+        21 to P(S(0xFF2D6B86L), S(0xFF3990B2L), S(0xFF15354EL)),
+        23 to P(S(0xFF1F5573L), S(0xFF3387AAL), S(0xFF0E263BL)),
+        25 to P(G(0f, 145f, 0f, 190f, 0f to 0xFF4E95AAL, 0.4f to 0xFF3B8099L, 1f to 0xFF2D6B86L), G(0f, 145f, 0f, 190f, 0f to 0xFF57AECBL, 0.4f to 0xFF459EBFL, 1f to 0xFF3990B2L), G(0f, 145f, 0f, 190f, 0f to 0xFF24526FL, 0.4f to 0xFF1C4460L, 1f to 0xFF15354EL)),
 )
 
-/** Surf on the water of snow: environment layer index -> (light, dark) paint, null where the layer is not there. */
-private fun waterSurfWinter(): Map<Int, Pair<ArtPaint?, ArtPaint?>> = mapOf(
-        0 to (G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L) to G(0f, 0f, 0f, 124f, 0f to 0xFF0B1638L, 0.6f to 0xFF1D3264L, 1f to 0xFF4A5189L)),
-        3 to (G(0f, 96f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL) to null),
-        7 to (G(0f, 124f, 0f, 216f, 0f to 0xFFB7CFDFL, 1f to 0xFF8AAEC6L) to G(0f, 124f, 0f, 216f, 0f to 0xFF315A80L, 1f to 0xFF22466AL)),
-        9 to (S(0xFF6C97B2L) to S(0xFF264E74L)),
-        11 to (S(0xFF5A86A2L) to S(0xFF1E4163L)),
-        13 to (S(0xFF48728FL) to S(0xFF173351L)),
-        15 to (S(0xFF355E7AL) to S(0xFF10253FL)),
-        17 to (G(0f, 145f, 0f, 190f, 0f to 0xFF6C97B2L, 0.4f to 0xFF5A86A2L, 1f to 0xFF48728FL) to G(0f, 145f, 0f, 190f, 0f to 0xFF264E74L, 0.4f to 0xFF1E4163L, 1f to 0xFF173351L)),
+/** Surf on the water of snow: environment layer index -> its paints. */
+private fun waterSurfWinter(): Map<Int, ArtPaints> = mapOf(
+        0 to P(G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L), G(0f, 0f, 0f, 124f, 0f to 0xFF6DB6E6L, 0.6f to 0xFFA6D3F0L, 1f to 0xFFE3F2FBL), G(0f, 0f, 0f, 124f, 0f to 0xFF0B1638L, 0.6f to 0xFF1D3264L, 1f to 0xFF4A5189L)),
+        3 to P(G(0f, 96f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL), null, null),
+        14 to P(G(0f, 124f, 0f, 216f, 0f to 0xFFB7CFDFL, 1f to 0xFF8AAEC6L), G(0f, 124f, 0f, 216f, 0f to 0xFFC3DDEBL, 1f to 0xFF97BFD8L), G(0f, 124f, 0f, 216f, 0f to 0xFF315A80L, 1f to 0xFF22466AL)),
+        17 to P(S(0xFF6C97B2L), S(0xFF79ABCAL), S(0xFF264E74L)),
+        19 to P(S(0xFF5A86A2L), S(0xFF669BBDL), S(0xFF1E4163L)),
+        21 to P(S(0xFF48728FL), S(0xFF578EB1L), S(0xFF173351L)),
+        23 to P(S(0xFF355E7AL), S(0xFF4E86AAL), S(0xFF10253FL)),
+        25 to P(G(0f, 145f, 0f, 190f, 0f to 0xFF6C97B2L, 0.4f to 0xFF5A86A2L, 1f to 0xFF48728FL), G(0f, 145f, 0f, 190f, 0f to 0xFF79ABCAL, 0.4f to 0xFF669BBDL, 1f to 0xFF578EB1L), G(0f, 145f, 0f, 190f, 0f to 0xFF264E74L, 0.4f to 0xFF1E4163L, 1f to 0xFF173351L)),
 )
 
-/** Surf on the water of a snowy coast: environment layer index -> (light, dark) paint, null where the layer is not there. */
-private fun waterSurfWinterCoast(): Map<Int, Pair<ArtPaint?, ArtPaint?>> = mapOf(
-        0 to (G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L) to G(0f, 0f, 0f, 124f, 0f to 0xFF0B1638L, 0.6f to 0xFF1D3264L, 1f to 0xFF4A5189L)),
-        3 to (G(0f, 96f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL) to null),
-        7 to (G(0f, 124f, 0f, 216f, 0f to 0xFFB7CFDFL, 1f to 0xFF8AAEC6L) to G(0f, 124f, 0f, 216f, 0f to 0xFF315A80L, 1f to 0xFF22466AL)),
-        9 to (S(0xFF6C97B2L) to S(0xFF264E74L)),
-        11 to (S(0xFF5A86A2L) to S(0xFF1E4163L)),
-        13 to (S(0xFF48728FL) to S(0xFF173351L)),
-        15 to (S(0xFF355E7AL) to S(0xFF10253FL)),
-        18 to (G(0f, 92f, 0f, 192f, 0f to 0xFF6C97B2L, 0.4f to 0xFF5A86A2L, 1f to 0xFF355E7AL) to G(0f, 92f, 0f, 192f, 0f to 0xFF264E74L, 0.4f to 0xFF1E4163L, 1f to 0xFF10253FL)),
-        19 to (G(0f, 106f, 0f, 182f, 0f to 0xFF48728FL, 0.6f to 0xFF355E7AL, 1f to 0xFF48728FL) to G(0f, 106f, 0f, 182f, 0f to 0xFF173351L, 0.6f to 0xFF10253FL, 1f to 0xFF173351L)),
-        24 to (G(0f, 88f, 0f, 186f, 0f to 0xFF6C97B2L, 0.5f to 0xFF6C97B2L, 1f to 0xFF5A86A2L) to G(0f, 88f, 0f, 186f, 0f to 0xFF264E74L, 0.5f to 0xFF264E74L, 1f to 0xFF1E4163L)),
-        28 to (S(0x476C97B2L) to S(0x66264E74L)),
+/** Surf on the water of a snowy coast: environment layer index -> its paints. */
+private fun waterSurfWinterCoast(): Map<Int, ArtPaints> = mapOf(
+        0 to P(G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L), G(0f, 0f, 0f, 124f, 0f to 0xFF6DB6E6L, 0.6f to 0xFFA6D3F0L, 1f to 0xFFE3F2FBL), G(0f, 0f, 0f, 124f, 0f to 0xFF0B1638L, 0.6f to 0xFF1D3264L, 1f to 0xFF4A5189L)),
+        3 to P(G(0f, 96f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL), null, null),
+        14 to P(G(0f, 124f, 0f, 216f, 0f to 0xFFB7CFDFL, 1f to 0xFF8AAEC6L), G(0f, 124f, 0f, 216f, 0f to 0xFFC3DDEBL, 1f to 0xFF97BFD8L), G(0f, 124f, 0f, 216f, 0f to 0xFF315A80L, 1f to 0xFF22466AL)),
+        17 to P(S(0xFF6C97B2L), S(0xFF79ABCAL), S(0xFF264E74L)),
+        19 to P(S(0xFF5A86A2L), S(0xFF669BBDL), S(0xFF1E4163L)),
+        21 to P(S(0xFF48728FL), S(0xFF578EB1L), S(0xFF173351L)),
+        23 to P(S(0xFF355E7AL), S(0xFF4E86AAL), S(0xFF10253FL)),
+        26 to P(G(0f, 92f, 0f, 192f, 0f to 0xFF6C97B2L, 0.4f to 0xFF5A86A2L, 1f to 0xFF355E7AL), G(0f, 92f, 0f, 192f, 0f to 0xFF79ABCAL, 0.4f to 0xFF669BBDL, 1f to 0xFF4E86AAL), G(0f, 92f, 0f, 192f, 0f to 0xFF264E74L, 0.4f to 0xFF1E4163L, 1f to 0xFF10253FL)),
+        27 to P(G(0f, 106f, 0f, 182f, 0f to 0xFF48728FL, 0.6f to 0xFF355E7AL, 1f to 0xFF48728FL), G(0f, 106f, 0f, 182f, 0f to 0xFF578EB1L, 0.6f to 0xFF4E86AAL, 1f to 0xFF578EB1L), G(0f, 106f, 0f, 182f, 0f to 0xFF173351L, 0.6f to 0xFF10253FL, 1f to 0xFF173351L)),
+        32 to P(G(0f, 88f, 0f, 186f, 0f to 0xFF6C97B2L, 0.5f to 0xFF6C97B2L, 1f to 0xFF5A86A2L), G(0f, 88f, 0f, 186f, 0f to 0xFF79ABCAL, 0.5f to 0xFF79ABCAL, 1f to 0xFF669BBDL), G(0f, 88f, 0f, 186f, 0f to 0xFF264E74L, 0.5f to 0xFF264E74L, 1f to 0xFF1E4163L)),
+        36 to P(S(0x476C97B2L), S(0x4779ABCAL), S(0x66264E74L)),
 )
 
-/** Kitesurf on the water of a temperate coast: environment layer index -> (light, dark) paint, null where the layer is not there. */
-private fun waterKitesurfCoast(): Map<Int, Pair<ArtPaint?, ArtPaint?>> = mapOf(
-        0 to (G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L) to G(0f, 0f, 0f, 124f, 0f to 0xFF0A1434L, 0.6f to 0xFF1A2C5EL, 1f to 0xFF484482L)),
-        3 to (G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L) to null),
-        7 to (G(0f, 124f, 0f, 216f, 0f to 0xFFA6D3D9L, 1f to 0xFF6FAAB9L) to G(0f, 124f, 0f, 216f, 0f to 0xFF2F6288L, 1f to 0xFF1C4767L)),
-        9 to (S(0xFF4E95AAL) to S(0xFF24526FL)),
-        11 to (S(0xFF3B8099L) to S(0xFF1C4460L)),
-        13 to (S(0xFF2D6B86L) to S(0xFF15354EL)),
-        15 to (S(0xFF1F5573L) to S(0xFF0E263BL)),
+/** Kitesurf on the water of a temperate coast: environment layer index -> its paints. */
+private fun waterKitesurfCoast(): Map<Int, ArtPaints> = mapOf(
+        0 to P(G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L), G(0f, 0f, 0f, 124f, 0f to 0xFF58B9EEL, 0.6f to 0xFF93D5F6L, 1f to 0xFFD3F0FAL), G(0f, 0f, 0f, 124f, 0f to 0xFF0A1434L, 0.6f to 0xFF1A2C5EL, 1f to 0xFF484482L)),
+        3 to P(G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), null, null),
+        14 to P(G(0f, 124f, 0f, 216f, 0f to 0xFFA6D3D9L, 1f to 0xFF6FAAB9L), G(0f, 124f, 0f, 216f, 0f to 0xFFACE0E9L, 1f to 0xFF6FC0D4L), G(0f, 124f, 0f, 216f, 0f to 0xFF2F6288L, 1f to 0xFF1C4767L)),
+        17 to P(S(0xFF4E95AAL), S(0xFF57AECBL), S(0xFF24526FL)),
+        19 to P(S(0xFF3B8099L), S(0xFF459EBFL), S(0xFF1C4460L)),
+        21 to P(S(0xFF2D6B86L), S(0xFF3990B2L), S(0xFF15354EL)),
+        23 to P(S(0xFF1F5573L), S(0xFF3387AAL), S(0xFF0E263BL)),
 )
 
-/** Kitesurf on the water of snow: environment layer index -> (light, dark) paint, null where the layer is not there. */
-private fun waterKitesurfWinter(): Map<Int, Pair<ArtPaint?, ArtPaint?>> = mapOf(
-        0 to (G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L) to G(0f, 0f, 0f, 124f, 0f to 0xFF0B1638L, 0.6f to 0xFF1D3264L, 1f to 0xFF4A5189L)),
-        3 to (G(0f, 96f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL) to null),
-        7 to (G(0f, 124f, 0f, 216f, 0f to 0xFFB7CFDFL, 1f to 0xFF8AAEC6L) to G(0f, 124f, 0f, 216f, 0f to 0xFF315A80L, 1f to 0xFF22466AL)),
-        9 to (S(0xFF6C97B2L) to S(0xFF264E74L)),
-        11 to (S(0xFF5A86A2L) to S(0xFF1E4163L)),
-        13 to (S(0xFF48728FL) to S(0xFF173351L)),
-        15 to (S(0xFF355E7AL) to S(0xFF10253FL)),
+/** Kitesurf on the water of snow: environment layer index -> its paints. */
+private fun waterKitesurfWinter(): Map<Int, ArtPaints> = mapOf(
+        0 to P(G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L), G(0f, 0f, 0f, 124f, 0f to 0xFF6DB6E6L, 0.6f to 0xFFA6D3F0L, 1f to 0xFFE3F2FBL), G(0f, 0f, 0f, 124f, 0f to 0xFF0B1638L, 0.6f to 0xFF1D3264L, 1f to 0xFF4A5189L)),
+        3 to P(G(0f, 96f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL), null, null),
+        14 to P(G(0f, 124f, 0f, 216f, 0f to 0xFFB7CFDFL, 1f to 0xFF8AAEC6L), G(0f, 124f, 0f, 216f, 0f to 0xFFC3DDEBL, 1f to 0xFF97BFD8L), G(0f, 124f, 0f, 216f, 0f to 0xFF315A80L, 1f to 0xFF22466AL)),
+        17 to P(S(0xFF6C97B2L), S(0xFF79ABCAL), S(0xFF264E74L)),
+        19 to P(S(0xFF5A86A2L), S(0xFF669BBDL), S(0xFF1E4163L)),
+        21 to P(S(0xFF48728FL), S(0xFF578EB1L), S(0xFF173351L)),
+        23 to P(S(0xFF355E7AL), S(0xFF4E86AAL), S(0xFF10253FL)),
 )
 
-/** Wingfoil on the water of a temperate coast: environment layer index -> (light, dark) paint, null where the layer is not there. */
-private fun waterWingfoilCoast(): Map<Int, Pair<ArtPaint?, ArtPaint?>> = mapOf(
-        0 to (G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L) to G(0f, 0f, 0f, 124f, 0f to 0xFF0A1434L, 0.6f to 0xFF1A2C5EL, 1f to 0xFF484482L)),
-        3 to (G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L) to null),
-        7 to (G(0f, 124f, 0f, 216f, 0f to 0xFFA6D3D9L, 1f to 0xFF6FAAB9L) to G(0f, 124f, 0f, 216f, 0f to 0xFF2F6288L, 1f to 0xFF1C4767L)),
-        9 to (S(0xFF4E95AAL) to S(0xFF24526FL)),
-        11 to (S(0xFF3B8099L) to S(0xFF1C4460L)),
-        13 to (S(0xFF2D6B86L) to S(0xFF15354EL)),
-        15 to (S(0xFF1F5573L) to S(0xFF0E263BL)),
-        25 to (S(0x6B3B8099L) to S(0x6B1C4460L)),
+/** Wingfoil on the water of a temperate coast: environment layer index -> its paints. */
+private fun waterWingfoilCoast(): Map<Int, ArtPaints> = mapOf(
+        0 to P(G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L), G(0f, 0f, 0f, 124f, 0f to 0xFF58B9EEL, 0.6f to 0xFF93D5F6L, 1f to 0xFFD3F0FAL), G(0f, 0f, 0f, 124f, 0f to 0xFF0A1434L, 0.6f to 0xFF1A2C5EL, 1f to 0xFF484482L)),
+        3 to P(G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), null, null),
+        14 to P(G(0f, 124f, 0f, 216f, 0f to 0xFFA6D3D9L, 1f to 0xFF6FAAB9L), G(0f, 124f, 0f, 216f, 0f to 0xFFACE0E9L, 1f to 0xFF6FC0D4L), G(0f, 124f, 0f, 216f, 0f to 0xFF2F6288L, 1f to 0xFF1C4767L)),
+        17 to P(S(0xFF4E95AAL), S(0xFF57AECBL), S(0xFF24526FL)),
+        19 to P(S(0xFF3B8099L), S(0xFF459EBFL), S(0xFF1C4460L)),
+        21 to P(S(0xFF2D6B86L), S(0xFF3990B2L), S(0xFF15354EL)),
+        23 to P(S(0xFF1F5573L), S(0xFF3387AAL), S(0xFF0E263BL)),
+        33 to P(S(0x6B3B8099L), S(0x6B459EBFL), S(0x6B1C4460L)),
 )
 
-/** Wingfoil on the water of snow: environment layer index -> (light, dark) paint, null where the layer is not there. */
-private fun waterWingfoilWinter(): Map<Int, Pair<ArtPaint?, ArtPaint?>> = mapOf(
-        0 to (G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L) to G(0f, 0f, 0f, 124f, 0f to 0xFF0B1638L, 0.6f to 0xFF1D3264L, 1f to 0xFF4A5189L)),
-        3 to (G(0f, 96f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL) to null),
-        7 to (G(0f, 124f, 0f, 216f, 0f to 0xFFB7CFDFL, 1f to 0xFF8AAEC6L) to G(0f, 124f, 0f, 216f, 0f to 0xFF315A80L, 1f to 0xFF22466AL)),
-        9 to (S(0xFF6C97B2L) to S(0xFF264E74L)),
-        11 to (S(0xFF5A86A2L) to S(0xFF1E4163L)),
-        13 to (S(0xFF48728FL) to S(0xFF173351L)),
-        15 to (S(0xFF355E7AL) to S(0xFF10253FL)),
-        25 to (S(0x6B5A86A2L) to S(0x6B1E4163L)),
+/** Wingfoil on the water of snow: environment layer index -> its paints. */
+private fun waterWingfoilWinter(): Map<Int, ArtPaints> = mapOf(
+        0 to P(G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L), G(0f, 0f, 0f, 124f, 0f to 0xFF6DB6E6L, 0.6f to 0xFFA6D3F0L, 1f to 0xFFE3F2FBL), G(0f, 0f, 0f, 124f, 0f to 0xFF0B1638L, 0.6f to 0xFF1D3264L, 1f to 0xFF4A5189L)),
+        3 to P(G(0f, 96f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL), null, null),
+        14 to P(G(0f, 124f, 0f, 216f, 0f to 0xFFB7CFDFL, 1f to 0xFF8AAEC6L), G(0f, 124f, 0f, 216f, 0f to 0xFFC3DDEBL, 1f to 0xFF97BFD8L), G(0f, 124f, 0f, 216f, 0f to 0xFF315A80L, 1f to 0xFF22466AL)),
+        17 to P(S(0xFF6C97B2L), S(0xFF79ABCAL), S(0xFF264E74L)),
+        19 to P(S(0xFF5A86A2L), S(0xFF669BBDL), S(0xFF1E4163L)),
+        21 to P(S(0xFF48728FL), S(0xFF578EB1L), S(0xFF173351L)),
+        23 to P(S(0xFF355E7AL), S(0xFF4E86AAL), S(0xFF10253FL)),
+        33 to P(S(0x6B5A86A2L), S(0x6B669BBDL), S(0x6B1E4163L)),
 )
 
-/** Foil on the water of a temperate coast: environment layer index -> (light, dark) paint, null where the layer is not there. */
-private fun waterFoilCoast(): Map<Int, Pair<ArtPaint?, ArtPaint?>> = mapOf(
-        0 to (G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L) to G(0f, 0f, 0f, 124f, 0f to 0xFF0A1434L, 0.6f to 0xFF1A2C5EL, 1f to 0xFF484482L)),
-        3 to (G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L) to null),
-        7 to (G(0f, 124f, 0f, 216f, 0f to 0xFFA6D3D9L, 1f to 0xFF6FAAB9L) to G(0f, 124f, 0f, 216f, 0f to 0xFF2F6288L, 1f to 0xFF1C4767L)),
-        9 to (S(0xFF4E95AAL) to S(0xFF24526FL)),
-        11 to (S(0xFF3B8099L) to S(0xFF1C4460L)),
-        13 to (S(0xFF2D6B86L) to S(0xFF15354EL)),
-        15 to (S(0xFF1F5573L) to S(0xFF0E263BL)),
-        20 to (S(0x6B3B8099L) to S(0x6B1C4460L)),
+/** Foil on the water of a temperate coast: environment layer index -> its paints. */
+private fun waterFoilCoast(): Map<Int, ArtPaints> = mapOf(
+        0 to P(G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L), G(0f, 0f, 0f, 124f, 0f to 0xFF58B9EEL, 0.6f to 0xFF93D5F6L, 1f to 0xFFD3F0FAL), G(0f, 0f, 0f, 124f, 0f to 0xFF0A1434L, 0.6f to 0xFF1A2C5EL, 1f to 0xFF484482L)),
+        3 to P(G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), null, null),
+        14 to P(G(0f, 124f, 0f, 216f, 0f to 0xFFA6D3D9L, 1f to 0xFF6FAAB9L), G(0f, 124f, 0f, 216f, 0f to 0xFFACE0E9L, 1f to 0xFF6FC0D4L), G(0f, 124f, 0f, 216f, 0f to 0xFF2F6288L, 1f to 0xFF1C4767L)),
+        17 to P(S(0xFF4E95AAL), S(0xFF57AECBL), S(0xFF24526FL)),
+        19 to P(S(0xFF3B8099L), S(0xFF459EBFL), S(0xFF1C4460L)),
+        21 to P(S(0xFF2D6B86L), S(0xFF3990B2L), S(0xFF15354EL)),
+        23 to P(S(0xFF1F5573L), S(0xFF3387AAL), S(0xFF0E263BL)),
+        28 to P(S(0x6B3B8099L), S(0x6B459EBFL), S(0x6B1C4460L)),
 )
 
-/** Foil on the water of snow: environment layer index -> (light, dark) paint, null where the layer is not there. */
-private fun waterFoilWinter(): Map<Int, Pair<ArtPaint?, ArtPaint?>> = mapOf(
-        0 to (G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L) to G(0f, 0f, 0f, 124f, 0f to 0xFF0B1638L, 0.6f to 0xFF1D3264L, 1f to 0xFF4A5189L)),
-        3 to (G(0f, 96f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL) to null),
-        7 to (G(0f, 124f, 0f, 216f, 0f to 0xFFB7CFDFL, 1f to 0xFF8AAEC6L) to G(0f, 124f, 0f, 216f, 0f to 0xFF315A80L, 1f to 0xFF22466AL)),
-        9 to (S(0xFF6C97B2L) to S(0xFF264E74L)),
-        11 to (S(0xFF5A86A2L) to S(0xFF1E4163L)),
-        13 to (S(0xFF48728FL) to S(0xFF173351L)),
-        15 to (S(0xFF355E7AL) to S(0xFF10253FL)),
-        20 to (S(0x6B5A86A2L) to S(0x6B1E4163L)),
+/** Foil on the water of snow: environment layer index -> its paints. */
+private fun waterFoilWinter(): Map<Int, ArtPaints> = mapOf(
+        0 to P(G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L), G(0f, 0f, 0f, 124f, 0f to 0xFF6DB6E6L, 0.6f to 0xFFA6D3F0L, 1f to 0xFFE3F2FBL), G(0f, 0f, 0f, 124f, 0f to 0xFF0B1638L, 0.6f to 0xFF1D3264L, 1f to 0xFF4A5189L)),
+        3 to P(G(0f, 96f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL), null, null),
+        14 to P(G(0f, 124f, 0f, 216f, 0f to 0xFFB7CFDFL, 1f to 0xFF8AAEC6L), G(0f, 124f, 0f, 216f, 0f to 0xFFC3DDEBL, 1f to 0xFF97BFD8L), G(0f, 124f, 0f, 216f, 0f to 0xFF315A80L, 1f to 0xFF22466AL)),
+        17 to P(S(0xFF6C97B2L), S(0xFF79ABCAL), S(0xFF264E74L)),
+        19 to P(S(0xFF5A86A2L), S(0xFF669BBDL), S(0xFF1E4163L)),
+        21 to P(S(0xFF48728FL), S(0xFF578EB1L), S(0xFF173351L)),
+        23 to P(S(0xFF355E7AL), S(0xFF4E86AAL), S(0xFF10253FL)),
+        28 to P(S(0x6B5A86A2L), S(0x6B669BBDL), S(0x6B1E4163L)),
 )
 
-/** Sup on the water of a temperate coast: environment layer index -> (light, dark) paint, null where the layer is not there. */
-private fun waterSupCoast(): Map<Int, Pair<ArtPaint?, ArtPaint?>> = mapOf(
-        0 to (G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L) to G(0f, 0f, 0f, 124f, 0f to 0xFF0A1434L, 0.6f to 0xFF1A2C5EL, 1f to 0xFF484482L)),
-        3 to (G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L) to null),
-        7 to (G(0f, 124f, 0f, 216f, 0f to 0xFFA6D3D9L, 1f to 0xFF6FAAB9L) to G(0f, 124f, 0f, 216f, 0f to 0xFF2F6288L, 1f to 0xFF1C4767L)),
-        9 to (S(0xFF4E95AAL) to S(0xFF24526FL)),
-        11 to (S(0xFF3B8099L) to S(0xFF1C4460L)),
-        13 to (S(0xFF2D6B86L) to S(0xFF15354EL)),
-        15 to (S(0xFF1F5573L) to S(0xFF0E263BL)),
-        24 to (S(0x403B8099L) to S(0x401C4460L)),
+/** Sup on the water of a temperate coast: environment layer index -> its paints. */
+private fun waterSupCoast(): Map<Int, ArtPaints> = mapOf(
+        0 to P(G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L), G(0f, 0f, 0f, 124f, 0f to 0xFF58B9EEL, 0.6f to 0xFF93D5F6L, 1f to 0xFFD3F0FAL), G(0f, 0f, 0f, 124f, 0f to 0xFF0A1434L, 0.6f to 0xFF1A2C5EL, 1f to 0xFF484482L)),
+        3 to P(G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), null, null),
+        14 to P(G(0f, 124f, 0f, 216f, 0f to 0xFFA6D3D9L, 1f to 0xFF6FAAB9L), G(0f, 124f, 0f, 216f, 0f to 0xFFACE0E9L, 1f to 0xFF6FC0D4L), G(0f, 124f, 0f, 216f, 0f to 0xFF2F6288L, 1f to 0xFF1C4767L)),
+        17 to P(S(0xFF4E95AAL), S(0xFF57AECBL), S(0xFF24526FL)),
+        19 to P(S(0xFF3B8099L), S(0xFF459EBFL), S(0xFF1C4460L)),
+        21 to P(S(0xFF2D6B86L), S(0xFF3990B2L), S(0xFF15354EL)),
+        23 to P(S(0xFF1F5573L), S(0xFF3387AAL), S(0xFF0E263BL)),
+        32 to P(S(0x403B8099L), S(0x40459EBFL), S(0x401C4460L)),
 )
 
-/** Sup on the water of snow: environment layer index -> (light, dark) paint, null where the layer is not there. */
-private fun waterSupWinter(): Map<Int, Pair<ArtPaint?, ArtPaint?>> = mapOf(
-        0 to (G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L) to G(0f, 0f, 0f, 124f, 0f to 0xFF0B1638L, 0.6f to 0xFF1D3264L, 1f to 0xFF4A5189L)),
-        3 to (G(0f, 96f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL) to null),
-        7 to (G(0f, 124f, 0f, 216f, 0f to 0xFFB7CFDFL, 1f to 0xFF8AAEC6L) to G(0f, 124f, 0f, 216f, 0f to 0xFF315A80L, 1f to 0xFF22466AL)),
-        9 to (S(0xFF6C97B2L) to S(0xFF264E74L)),
-        11 to (S(0xFF5A86A2L) to S(0xFF1E4163L)),
-        13 to (S(0xFF48728FL) to S(0xFF173351L)),
-        15 to (S(0xFF355E7AL) to S(0xFF10253FL)),
-        24 to (S(0x405A86A2L) to S(0x401E4163L)),
+/** Sup on the water of snow: environment layer index -> its paints. */
+private fun waterSupWinter(): Map<Int, ArtPaints> = mapOf(
+        0 to P(G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L), G(0f, 0f, 0f, 124f, 0f to 0xFF6DB6E6L, 0.6f to 0xFFA6D3F0L, 1f to 0xFFE3F2FBL), G(0f, 0f, 0f, 124f, 0f to 0xFF0B1638L, 0.6f to 0xFF1D3264L, 1f to 0xFF4A5189L)),
+        3 to P(G(0f, 96f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL), null, null),
+        14 to P(G(0f, 124f, 0f, 216f, 0f to 0xFFB7CFDFL, 1f to 0xFF8AAEC6L), G(0f, 124f, 0f, 216f, 0f to 0xFFC3DDEBL, 1f to 0xFF97BFD8L), G(0f, 124f, 0f, 216f, 0f to 0xFF315A80L, 1f to 0xFF22466AL)),
+        17 to P(S(0xFF6C97B2L), S(0xFF79ABCAL), S(0xFF264E74L)),
+        19 to P(S(0xFF5A86A2L), S(0xFF669BBDL), S(0xFF1E4163L)),
+        21 to P(S(0xFF48728FL), S(0xFF578EB1L), S(0xFF173351L)),
+        23 to P(S(0xFF355E7AL), S(0xFF4E86AAL), S(0xFF10253FL)),
+        32 to P(S(0x405A86A2L), S(0x40669BBDL), S(0x401E4163L)),
 )
 
-/** OpenWater on the water of a temperate coast: environment layer index -> (light, dark) paint, null where the layer is not there. */
-private fun waterOpenWaterCoast(): Map<Int, Pair<ArtPaint?, ArtPaint?>> = mapOf(
-        0 to (G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L) to G(0f, 0f, 0f, 124f, 0f to 0xFF0A1434L, 0.6f to 0xFF1A2C5EL, 1f to 0xFF484482L)),
-        3 to (G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L) to null),
-        7 to (G(0f, 124f, 0f, 216f, 0f to 0xFFA6D3D9L, 1f to 0xFF6FAAB9L) to G(0f, 124f, 0f, 216f, 0f to 0xFF2F6288L, 1f to 0xFF1C4767L)),
-        9 to (S(0xFF4E95AAL) to S(0xFF24526FL)),
-        11 to (S(0xFF3B8099L) to S(0xFF1C4460L)),
-        13 to (S(0xFF2D6B86L) to S(0xFF15354EL)),
-        15 to (S(0xFF1F5573L) to S(0xFF0E263BL)),
-        31 to (S(0x663B8099L) to S(0x661C4460L)),
-        34 to (S(0x803B8099L) to S(0x801C4460L)),
+/** OpenWater on the water of a temperate coast: environment layer index -> its paints. */
+private fun waterOpenWaterCoast(): Map<Int, ArtPaints> = mapOf(
+        0 to P(G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L), G(0f, 0f, 0f, 124f, 0f to 0xFF58B9EEL, 0.6f to 0xFF93D5F6L, 1f to 0xFFD3F0FAL), G(0f, 0f, 0f, 124f, 0f to 0xFF0A1434L, 0.6f to 0xFF1A2C5EL, 1f to 0xFF484482L)),
+        3 to P(G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), null, null),
+        14 to P(G(0f, 124f, 0f, 216f, 0f to 0xFFA6D3D9L, 1f to 0xFF6FAAB9L), G(0f, 124f, 0f, 216f, 0f to 0xFFACE0E9L, 1f to 0xFF6FC0D4L), G(0f, 124f, 0f, 216f, 0f to 0xFF2F6288L, 1f to 0xFF1C4767L)),
+        17 to P(S(0xFF4E95AAL), S(0xFF57AECBL), S(0xFF24526FL)),
+        19 to P(S(0xFF3B8099L), S(0xFF459EBFL), S(0xFF1C4460L)),
+        21 to P(S(0xFF2D6B86L), S(0xFF3990B2L), S(0xFF15354EL)),
+        23 to P(S(0xFF1F5573L), S(0xFF3387AAL), S(0xFF0E263BL)),
+        39 to P(S(0x663B8099L), S(0x66459EBFL), S(0x661C4460L)),
+        42 to P(S(0x803B8099L), S(0x80459EBFL), S(0x801C4460L)),
 )
 
-/** OpenWater on the water of snow: environment layer index -> (light, dark) paint, null where the layer is not there. */
-private fun waterOpenWaterWinter(): Map<Int, Pair<ArtPaint?, ArtPaint?>> = mapOf(
-        0 to (G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L) to G(0f, 0f, 0f, 124f, 0f to 0xFF0B1638L, 0.6f to 0xFF1D3264L, 1f to 0xFF4A5189L)),
-        3 to (G(0f, 96f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL) to null),
-        7 to (G(0f, 124f, 0f, 216f, 0f to 0xFFB7CFDFL, 1f to 0xFF8AAEC6L) to G(0f, 124f, 0f, 216f, 0f to 0xFF315A80L, 1f to 0xFF22466AL)),
-        9 to (S(0xFF6C97B2L) to S(0xFF264E74L)),
-        11 to (S(0xFF5A86A2L) to S(0xFF1E4163L)),
-        13 to (S(0xFF48728FL) to S(0xFF173351L)),
-        15 to (S(0xFF355E7AL) to S(0xFF10253FL)),
-        31 to (S(0x665A86A2L) to S(0x661E4163L)),
-        34 to (S(0x805A86A2L) to S(0x801E4163L)),
+/** OpenWater on the water of snow: environment layer index -> its paints. */
+private fun waterOpenWaterWinter(): Map<Int, ArtPaints> = mapOf(
+        0 to P(G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L), G(0f, 0f, 0f, 124f, 0f to 0xFF6DB6E6L, 0.6f to 0xFFA6D3F0L, 1f to 0xFFE3F2FBL), G(0f, 0f, 0f, 124f, 0f to 0xFF0B1638L, 0.6f to 0xFF1D3264L, 1f to 0xFF4A5189L)),
+        3 to P(G(0f, 96f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL), null, null),
+        14 to P(G(0f, 124f, 0f, 216f, 0f to 0xFFB7CFDFL, 1f to 0xFF8AAEC6L), G(0f, 124f, 0f, 216f, 0f to 0xFFC3DDEBL, 1f to 0xFF97BFD8L), G(0f, 124f, 0f, 216f, 0f to 0xFF315A80L, 1f to 0xFF22466AL)),
+        17 to P(S(0xFF6C97B2L), S(0xFF79ABCAL), S(0xFF264E74L)),
+        19 to P(S(0xFF5A86A2L), S(0xFF669BBDL), S(0xFF1E4163L)),
+        21 to P(S(0xFF48728FL), S(0xFF578EB1L), S(0xFF173351L)),
+        23 to P(S(0xFF355E7AL), S(0xFF4E86AAL), S(0xFF10253FL)),
+        39 to P(S(0x665A86A2L), S(0x66669BBDL), S(0x661E4163L)),
+        42 to P(S(0x805A86A2L), S(0x80669BBDL), S(0x801E4163L)),
 )
 
 private fun shoreCountryside(): List<ArtLayer> = listOf(
@@ -1869,6 +2240,7 @@ private fun shoreWinterCoast(): List<ArtLayer> = listOf(
 
 internal const val P_00847f00 = "l4.4,1.5 -6.2,9.1 -5.7,0 -0.2,-0.2 0,-0.4 1.4,-5.4 0.2,-0.4 5.5,-4.1 0.3,-0.1"
 internal const val P_05e741c9 = "l0.2,0 1.8,2.3 0.1,-1.3 0.4,-0.3 0.4,0.1 0.2,0.4 0,1.4 1.8,-2.6 0.3,0 0.2,0.1 -2.2,4 0.1,5.4 -0.3,0.5 -0.3,0.2 -0.7,0 -0.5,-0.7 0.4,-6 -2.1,-3.2"
+internal const val P_0a2c4eb6 = "l-11.8,-0.4 7.2,0 -11.5,-0.2 28.5,0 -6.9,0.2 6,0 -6,0.7 -8.5,-0.3"
 internal const val P_0a8c9d69 = "l0.1,1.2 -0.3,1 1.2,1.3 0.4,1 0,1.1 -0.6,1.6 -1.2,1.2 -1.7,0.4 -1.1,-0.2 -1.1,-0.5 -0.8,0.4 -1.1,0.1 -1.1,-0.1 -0.8,-0.4 -1.2,0.7 -1.3,0.1 -1.6,-0.5 -1.1,-1.2 -0.4,-1.3 0.1,-1 0.5,-1.2 1,-1 -0.2,-1.2 0.2,-1.2 0.7,-1.4 1.2,-1 2,-0.5 1.8,0.5 1.4,-0.8 1.9,-0.1 1.1,0.4 0.9,0.6 0.7,1"
 internal const val P_0b881670 = "l0,-46.8 -18.2,-33.4 10.6,-21.3 -13.6,-15.2 3,-24.3 183.3,141m-365.8,0l0,-44.5 -17.5,-32.1 10.2,-20.4 -13.1,-14.6 2.9,-23.4 175.5,135m-433.2,0l0,-40.7 -16.3,-29.9 9.5,-19 -12.2,-13.6 2.7,-21.8 129.4,99.5 0,-12.1 -15.4,-28.2 9,-17.9 -11.6,-12.8 2.6,-20.5 152.1,117m-490.7,-99.9l2.6,-21.1 157.3,121 -141.5,0 0,-39.2 -15.8,-29 9.2,-18.5m-155.9,86.7l0,-43.7 -17.3,-31.7 10.1,-20.2 -13,-14.4 2.9,-23 172.9,133m-344.2,-48.3l-18.7,-34.3 10.9,-21.8 -14,-15.6 3.1,-25 188.5,145 -169.8,0"
 internal const val P_0bc6f08b = "l1440,0 0,66 -1440,0"
@@ -1922,11 +2294,13 @@ internal const val P_85044eaa = "l1440,0 0,76 -1440,0"
 internal const val P_85fa5cdc = "l0.2,0 0.3,0.1 0.1,0.2 0.1,0.2 -0.4,13.8 9.5,-13.3 0.3,-0.2 0.3,0 0.3,0.2 0.1,0.3 -0.1,0.3 -10.2,16.1 -0.2,11 -0.3,0.7 -0.4,0.4 -0.5,0.2 -0.5,0.1 -0.8,-0.2 -0.4,-0.3 -0.4,-0.7 -0.1,-0.5 1.3,-10.7 -10.9,-15.3 -0.1,-0.3 0.1,-0.4 0.2,-0.1 0.3,-0.1 0.3,0.2 10.6,13.2 0.9,-14.5 0.2,-0.3"
 internal const val P_895222d7 = "l-0.3,-0.2 -3.9,-5 -8.1,-3.4 -0.1,-0.1 0,-0.1 0.2,0 5.6,1.8 -1,-0.6 0,-0.1 0.1,-0.1 5.8,2.4 0.1,0.2 0.5,0.8 -0.7,-2 -4.5,-3.9 -0.1,-0.2 0.2,-0.1 5.1,3.6 1.2,2.9 -0.5,-3 -2.4,-4.2 0,-0.1 0.2,0 2.8,3.7 -0.1,-1.1 -1.6,-5.2 0,-0.1 0.1,-0.1 2.4,5.1 0.6,4.9 0.4,-4.6 1,-4.9 0.2,-0.1 0.1,0.1 -0.2,2.4 1.5,-4.3 0.2,-0.1 0.1,0.1 -1.4,5.8 -0.3,5 0.6,-2.2 3.4,-3.6 0.2,0 0,0.1 -2.9,4 -0.7,3.2 3,-5.5 7.6,-4.6 0.2,0 0.1,0.1 -0.1,0.2 -7.2,5 -1.9,3.7 2.1,-2.7 8.8,-3.4 0.1,0.1 0,0.1 -8.4,4 -0.4,0.5 8.4,-2.5 0.2,0.1 0,0.2 -8.3,3.1 -4,4.8 -0.2,0.1m-6.5,-4.9l0.8,1 -0.4,-0.7"
 internal const val P_8f6bd1c6 = "l-0.2,1 0.9,0.9 0.3,1.2 -0.2,1 -0.7,1 -0.7,0.3 -0.9,0.2 -0.8,-0.1 -0.7,-0.4 -1.4,0.4 -1.3,-0.3 -0.7,0.4 -0.9,0.2 -0.2,-0.8 0.1,-0.9 0.4,-0.8 0.6,-0.5 -0.2,-0.9 0.2,-0.8 0.3,-0.8 0.6,-0.6 0.7,-0.4 0.8,-0.2 1.6,0.3 0.8,-0.5 0.8,-0.2 0.5,0"
+internal const val P_8fd38dd4 = "l-18.5,-1.1 11.3,0.1 -18.1,-0.6 45.3,0 -11,0.5 9.5,0 -8.7,0.6 7,0 -6.8,0.5 4.2,0 -5.5,0.8 -13.4,-0.8"
 internal const val P_907ae273 = "l-1.6,1 0,-41.7 2.8,8.6 2.6,6.2 -2,-1.5 -0.5,0.7 1.4,2.9 3.9,6.5 -3.1,-1.5 -1,1.1 1.4,2.4 5.1,7.2 -4,-1.7 -1.5,1.4 1.7,2.6 6.2,7.6 -4.9,-1.8 -2.6,2.2"
 internal const val P_90c79dff = "l0.4,0 0.5,0.1 0.2,0.4 0.1,0.4 -0.6,24.1 16.5,-23.3 0.5,-0.3 0.5,0 0.5,0.3 0.2,0.6 -0.2,0.5 -17.6,28.1 -0.5,19.1 -0.3,0.8 -0.2,0.4 -0.7,0.7 -0.8,0.4 -0.9,0.2 -0.5,-0.1 -0.8,-0.3 -0.8,-0.5 -0.5,-0.8 -0.3,-0.8 -0.1,-0.5 2.3,-18.6 -19,-26.7 -0.1,-0.6 0.1,-0.4 0.4,-0.4 0.5,-0.1 0.6,0.2 18.4,23.2 1.6,-25.3 0.2,-0.6"
 internal const val P_918ebedb = "l0.2,1.4 0.1,1.4 -0.1,1.4 -0.2,1.4 -0.3,1.4 -0.4,1 1.2,0.9 0.9,0.8 0.9,1 0.7,1 0.7,1.1 0.6,1.2 0.4,1.2 0.3,1.2 0.2,1.3 0,1.3 0,1.2 -0.2,1.3 -0.3,1.2 -0.4,1.2 -0.6,1.2 -0.7,1.1 -0.7,1 -0.9,1 -0.9,0.8 -1.1,0.8 -1,0.7 -1.2,0.5 -1.2,0.4 -1.3,0.3 -1.2,0.2 -1.3,0.1 -1.3,-0.1 -1.2,-0.2 -1.3,-0.3 -1.2,-0.4 -1.1,-0.5 -1.7,-1.1 -1.9,0.9 -1.2,0.5 -1.3,0.3 -1.4,0.2 -1.3,0.1 -1.3,-0.1 -1.4,-0.2 -1.3,-0.3 -1.2,-0.5 -1.6,-0.7 -1.2,0.9 -1,0.7 -1.2,0.5 -1.1,0.4 -1.2,0.3 -1.2,0.2 -1.2,0 -1.2,0 -1.2,-0.2 -1.2,-0.3 -1.2,-0.4 -1.1,-0.5 -1,-0.7 -1,-0.7 -0.9,-0.8 -0.8,-0.9 -0.7,-1 -0.7,-1 -0.5,-1.1 -0.4,-1.2 -0.3,-1.2 -0.2,-1.2 0,-1.2 0,-1.2 0.2,-1.2 0.3,-1.2 0.4,-1.2 0.5,-1.1 0.7,-1 0.7,-1 0.8,-0.9 0.9,-0.8 1.1,-0.8 -0.4,-1.6 -0.2,-1.4 -0.1,-1.5 0.1,-1.5 0.2,-1.4 0.4,-1.4 0.5,-1.4 0.6,-1.3 0.8,-1.3 0.8,-1.2 1,-1 1.1,-1 1.2,-0.9 1.2,-0.8 1.3,-0.6 1.4,-0.5 1.4,-0.3 1.5,-0.2 1.4,-0.1 1.5,0.1 1.5,0.2 1.4,0.3 1.4,0.5 1,0.5 1.5,-1.1 1.2,-0.7 1.2,-0.6 1.3,-0.5 1.4,-0.3 1.4,-0.2 1.4,-0.1 1.4,0.1 1.4,0.2 1.3,0.3 1.4,0.5 1.2,0.6 1.2,0.7 1.2,0.9 1,0.9 0.9,1 0.9,1.2 0.7,1.2 0.6,1.2 0.5,1.4"
 internal const val P_93ae5e92 = "l-2.7,1.8 0,-72.7 4.9,14.9 4.5,10.8 -3.5,-2.6 -0.8,1.3 2.4,5 6.9,11.4 -5.5,-2.7 -1.7,1.9 2.4,4.3 8.9,12.4 -7,-2.9 -2.6,2.4 2.9,4.6 10.9,13.3 -8.6,-3.2 -4.6,3.8"
 internal const val P_942ae7b5 = "l-0.7,-0.2 0,-6.9 3.1,9.4 2.8,6.8 -2.2,-1.6 -0.1,0.1 -0.6,-1.4 -0.8,-0.2 -0.6,-0.6 -0.2,-0.8 0.2,-0.8 0.5,-0.6 -1.1,-3.2m2.1,12.8l0.2,-0.2 -1.8,-4 -0.4,0.1 -0.8,-0.2 -0.2,-0.2 0.6,-0.8 1.8,1.9 0.7,-1.2 1.5,3.2 4.3,7.2 -3.4,-1.7 -1,-1.7 -0.9,-0.2 -0.6,-0.6 -0.2,-0.8m-1.5,3.9l-0.7,-0.2 0.4,-0.4 0.6,0.5m3.3,6.9l-0.6,-0.6 -0.2,-0.8 0.3,-0.9 -2.5,-4.5 1.8,1.4 0.7,-0.8 1.6,2.7 5.6,7.8 -4.2,-1.7 -1.6,-2.4m-4.2,2.6l-0.6,-0.1 0.3,-0.3 0.5,0.4m5.5,8.1l-0.3,-0.5 -0.8,-0.2 -0.6,-0.6 -0.2,-0.8 0.2,-0.6 -3.3,-5.1 2.5,1.6 0.7,-0.7 1.8,2.9 6.9,8.3 -4.7,-1.7"
+internal const val P_94e25ef8 = "l-10.2,-1.2 6.5,0.1 -10.2,-0.7 26,0 -6.5,0.6 5.5,0 -5.3,0.6 4.1,0 -4.1,0.6 2.4,-0.1 -3.4,1 -7.4,-1"
 internal const val P_9cb4e73e = "l-0.4,-0.1 -4.4,-4.4 -9.5,-3 -0.1,-0.1 0,-0.1 0.2,-0.1 9.9,2.3 2.2,2 -2,-3.4 -8.4,-4.4 -0.1,-0.2 0.1,-0.1 0.2,0 8.9,3.8 2.8,4.3 -0.7,-2.8 -4.1,-3.8 0,-0.2 0.2,0 3.4,2.4 -0.9,-2.9 -6.1,-6.5 0,-0.2 0,-0.1 0.1,0 0.2,0 6.7,6.2 2.4,6.5 -0.5,-3.7 -1.9,-5 0.1,-0.2 0.2,0.1 2.7,4.8 0.7,4.5 0.6,-6.1 1.4,-6 0.2,0 0.1,0.1 -0.7,6 -0.1,1.9 0.4,-1.9 3.2,-5.6 0.2,-0.1 0.2,0.2 -2.6,5.9 -0.3,1.8 3.8,-3.9 0.2,0 0.1,0.2 -0.7,0.9 7.9,-5.3 0.2,0.1 0.1,0.1 -0.1,0.1 -7.7,6.1 -1.7,4 1.6,-2.5 0.2,-0.2 9.3,-4.2 0.2,0 0.1,0.2 -0.1,0.1 -8.9,4.8 -1.9,3.2 6.7,-1.5 0.2,0.1 -0.1,0.2 -6.6,2.3 -2.2,3.1 -0.2,0.2 -0.3,0.1m0.7,-7.4l-0.6,2.6 2.3,-4.9"
 internal const val P_9e05a9c1 = "l2.6,-1.6 2.1,-2.2 2.6,-0.7 2.5,0.5 2.9,-1.7 3.2,-0.4 2.6,1.4 2.1,-0.3 6.2,3.1 2.9,1.9"
 internal const val P_9ea59e77 = "l644.3,0.1 37.3,-0.6 41.5,-1.6 33.1,-2.6 14.1,-2 18.1,-3.7 14.1,-3.8 5.4,-2 3.6,-2.1 9.1,-6.4 13.2,-6.7 9,-3.5 14.4,-3.7 17.9,-3.3 20.8,-2.9 0.2,1.6 -10.2,1.5 -13.6,3 -17.5,5.5 -9.6,4.1 -7.3,4.7 -10.5,9.1 -7.5,9.9 -6.2,5.3 -13.7,6.8 -11.5,4.5 -20.9,5.9 -16,3 -26.7,3.1 -31,1.9 -23.7,0.7 -39.6,0.3 -630.6,-0.1"
@@ -1978,26 +2352,28 @@ internal const val P_fd533721 = "l-0.6,0.8 -1.1,0.3 -0.2,-0.1 -0.7,1.6 -2.6,0 4.
 internal const val P_fdff7a17 = "l10.8,34.5 -1.6,0 5.9,15.1 -2.8,0 7.1,15.2 -19.4,0"
 
 internal fun l_032e29a8() = N(384f, 185f, P_b469bd2f, R(344f, 185f, 40f, 7.6f, 0f, 0f to 0x33FFCB7DL, 0.6f to 0x1FFFCB7DL, 1f to 0x00FFCB7DL))
+internal fun l_10afd4b8() = A(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFF3F8FAL, 0.6f to 0xFFDDEEF3L, 1f to 0xFFFBE2C8L), G(0f, 0f, 0f, 124f, 0f to 0xFF58B9EEL, 0.6f to 0xFF93D5F6L, 1f to 0xFFD3F0FAL), G(0f, 0f, 0f, 124f, 0f to 0xFF0A1434L, 0.6f to 0xFF1A2C5EL, 1f to 0xFF484482L))
 internal fun l_1d9a2ca9() = L(-420f, 150f, P_e31ada18, G(0f, 146f, 0f, 216f, 0f to 0xFF9FCC84L, 1f to 0xFF74B062L), G(0f, 146f, 0f, 216f, 0f to 0xFF2C5262L, 1f to 0xFF1D3B4CL))
 internal fun l_20b3e350() = L(-420f, 150f, P_e31ada18, G(0f, 146f, 0f, 216f, 0f to 0xFFA7CF86L, 1f to 0xFF6FAE5EL), G(0f, 146f, 0f, 216f, 0f to 0xFF2B4F62L, 1f to 0xFF1C3A4CL))
-internal fun l_36b59e56() = D(239.8f, 122.3f, P_52c33d9e, G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L))
+internal fun l_3889f6dd() = E(229.9f, 124f, P_7980662b, G(0f, 100f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L))
 internal fun l_3efac7c1() = N(351.4f, 97f, P_af5a0a02, R(352f, 97f, 96f, 23.8f, 90f, 0f to 0x45FFCB7DL, 0.5f to 0x24FFCB7DL, 1f to 0x00FFCB7DL))
 internal fun l_402de8d7() = N(378f, 97f, P_62deb2f0, R(352f, 97f, 26f, 26f, 0f, 0f to 0x8CFFCB7DL, 0.3f to 0x32FFCB7DL, 1f to 0x00FFCB7DL))
+internal fun l_587d9448() = A(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFEEF6FBL, 0.6f to 0xFFD3E8F4L, 1f to 0xFFF8DCC0L), G(0f, 0f, 0f, 124f, 0f to 0xFF58B9EEL, 0.6f to 0xFF93D5F6L, 1f to 0xFFD3F0FAL), G(0f, 0f, 0f, 124f, 0f to 0xFF0A1434L, 0.6f to 0xFF1A2C5EL, 1f to 0xFF484482L))
 internal fun l_58fa6b3b() = L(-420f, 150f, P_e31ada18, G(0f, 146f, 0f, 216f, 0f to 0xFFF4C98AL, 1f to 0xFFE3A963L), G(0f, 146f, 0f, 216f, 0f to 0xFF54506EL, 1f to 0xFF3B3956L))
-internal fun l_6770b70f() = D(237.9f, 124f, P_8201c447, G(0f, 98f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L))
-internal fun l_69edd124() = L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFEEF6FBL, 0.6f to 0xFFD3E8F4L, 1f to 0xFFF8DCC0L), G(0f, 0f, 0f, 124f, 0f to 0xFF0A1434L, 0.6f to 0xFF1A2C5EL, 1f to 0xFF484482L))
+internal fun l_67f88353() = E(472.1f, 123.9f, P_e240dcfc, G(0f, 91.8f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL))
+internal fun l_6b7f531a() = H(222f, 84f, P_62deb2f0, R(196f, 84f, 26f, 26f, 0f, 0.4f to 0xBFFFF6C4L, 0.6f to 0x42FFF6C4L, 1f to 0x00FFF6C4L))
 internal fun l_75cb1018() = N(370f, 89f, P_62deb2f0, R(344f, 89f, 26f, 26f, 0f, 0f to 0x8CFFCB7DL, 0.3f to 0x32FFCB7DL, 1f to 0x00FFCB7DL))
-internal fun l_76df67f4() = L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFF3F8FAL, 0.6f to 0xFFDDEEF3L, 1f to 0xFFFBE2C8L), G(0f, 0f, 0f, 124f, 0f to 0xFF0A1434L, 0.6f to 0xFF1A2C5EL, 1f to 0xFF484482L))
-internal fun l_818e2a02() = L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L), G(0f, 0f, 0f, 124f, 0f to 0xFF0A1434L, 0.6f to 0xFF1A2C5EL, 1f to 0xFF484482L))
 internal fun l_94926257() = N(392f, 193f, P_b469bd2f, R(352f, 193f, 40f, 7.6f, 0f, 0f to 0x33FFCB7DL, 0.6f to 0x1FFFCB7DL, 1f to 0x00FFCB7DL))
-internal fun l_a74644ea() = D(229.9f, 124f, P_7980662b, G(0f, 100f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L))
+internal fun l_9df0a977() = E(223.8f, 122.3f, P_52c33d9e, G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L))
 internal fun l_afc04ee3() = N(232f, 83f, P_3a854a11, R(196f, 83f, 36f, 36f, 0f, 0.2f to 0x57A9C1EAL, 0.5f to 0x21A9C1EAL, 1f to 0x00A9C1EAL))
-internal fun l_b16027ed() = D(223.8f, 122.3f, P_52c33d9e, G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L))
-internal fun l_b4add2d5() = D(234.3f, 124f, P_11540fd5, G(0f, 101.6f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL))
-internal fun l_cbe5c6c4() = L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFFFF4E2L, 0.6f to 0xFFFFDDB2L, 1f to 0xFFFFBE8EL), G(0f, 0f, 0f, 124f, 0f to 0xFF0A1434L, 0.6f to 0xFF1A2C5EL, 1f to 0xFF484482L))
+internal fun l_b060b0d4() = E(239.8f, 122.3f, P_52c33d9e, G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L))
+internal fun l_b0c42baf() = A(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L), G(0f, 0f, 0f, 124f, 0f to 0xFF58B9EEL, 0.6f to 0xFF93D5F6L, 1f to 0xFFD3F0FAL), G(0f, 0f, 0f, 124f, 0f to 0xFF0A1434L, 0.6f to 0xFF1A2C5EL, 1f to 0xFF484482L))
+internal fun l_b1d97577() = A(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L), G(0f, 0f, 0f, 124f, 0f to 0xFF6DB6E6L, 0.6f to 0xFFA6D3F0L, 1f to 0xFFE3F2FBL), G(0f, 0f, 0f, 124f, 0f to 0xFF0B1638L, 0.6f to 0xFF1D3264L, 1f to 0xFF4A5189L))
+internal fun l_c5589a65() = H(206f, 84f, P_56534e6f, G(0f, 74f, 0f, 94f, 0f to 0xFFFFE873L, 1f to 0xFFFFCB3DL))
+internal fun l_c6987d4e() = E(234.3f, 124f, P_11540fd5, G(0f, 101.6f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL))
+internal fun l_e1b40204() = E(237.9f, 124f, P_8201c447, G(0f, 98f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L))
 internal fun l_e5c06b70() = N(343.4f, 89f, P_af5a0a02, R(344f, 89f, 96f, 23.8f, 90f, 0f to 0x45FFCB7DL, 0.5f to 0x24FFCB7DL, 1f to 0x00FFCB7DL))
 internal fun l_e7787b93() = N(204.8f, 128.1f, P_8d6f85e4, G(0f, 124f, 0f, 216f, 0f to 0x9EDCE7F8L, 1f to 0x38DCE7F8L))
-internal fun l_ea0e534e() = D(472.1f, 123.9f, P_e240dcfc, G(0f, 91.8f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL))
+internal fun l_eb93165f() = A(1020f, 124f, P_3d2b6b55, G(0f, 124f, 0f, 150f, 0f to 0xFF2F6F8CL, 0.5f to 0xFF4F9AAEL, 0.8f to 0xFF8CC6CBL, 1f to 0xFFCFE6E1L), G(0f, 124f, 0f, 150f, 0f to 0xFF3A93B5L, 0.5f to 0xFF5CB4CBL, 0.8f to 0xFF94D6DBL, 1f to 0xFFD2EFE9L), G(0f, 124f, 0f, 150f, 0f to 0xFF1A4566L, 0.5f to 0xFF225070L, 0.8f to 0xFF2C5B79L, 1f to 0xFF386883L))
 internal fun l_eca2c605() = L(-420f, 150f, P_e31ada18, G(0f, 146f, 0f, 216f, 0f to 0xFFFFFFFFL, 1f to 0xFFE1EAF4L), G(0f, 146f, 0f, 216f, 0f to 0xFF3B517EL, 1f to 0xFF2D4170L))
-internal fun l_f0682380() = L(1020f, 124f, P_3d2b6b55, G(0f, 124f, 0f, 150f, 0f to 0xFF2F6F8CL, 0.5f to 0xFF4F9AAEL, 0.8f to 0xFF8CC6CBL, 1f to 0xFFCFE6E1L), G(0f, 124f, 0f, 150f, 0f to 0xFF1A4566L, 0.5f to 0xFF225070L, 0.8f to 0xFF2C5B79L, 1f to 0xFF386883L))
-internal fun l_fa982630() = L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L), G(0f, 0f, 0f, 124f, 0f to 0xFF0B1638L, 0.6f to 0xFF1D3264L, 1f to 0xFF4A5189L))
+internal fun l_fe447e60() = A(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFFFF4E2L, 0.6f to 0xFFFFDDB2L, 1f to 0xFFFFBE8EL), G(0f, 0f, 0f, 124f, 0f to 0xFF55B0E8L, 0.6f to 0xFFA0D6F0L, 1f to 0xFFEDF0E4L), G(0f, 0f, 0f, 124f, 0f to 0xFF0A1434L, 0.6f to 0xFF1A2C5EL, 1f to 0xFF484482L))

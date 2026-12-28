@@ -214,9 +214,16 @@ object SceneClassifier {
     }
 
     /**
+     * Whether [lat], [lon] are a place on earth. Some devices report 0,0 ("null island") when they
+     * know none.
+     */
+    fun isPlace(lat: Double, lon: Double): Boolean =
+        abs(lat) <= 90.0 && abs(lon) <= 180.0 && !(lat == 0.0 && lon == 0.0)
+
+    /**
      * The setting for a start point at [lat], [lon] on [date] at [elevationM] (the activity's
-     * lowest believable elevation; null = unknown, taken as sea level) for [motif]. No position,
-     * or the 0,0 "null island" some devices report, keeps [SceneSetting.Tropical]. A snow sport
+     * lowest believable elevation; null = unknown, taken as sea level) for [motif]. No position
+     * ([isPlace]) keeps [SceneSetting.Tropical]. A snow sport
      * ([SportMotif.isWinter]) is always [SceneSetting.Winter].
      */
     fun classify(
@@ -229,9 +236,7 @@ object SceneClassifier {
         // A snow sport is snowy wherever it was recorded (docs/ux-art.md §8); Surf mode
         // still turns it tropical.
         if (motif?.isWinter == true) return SceneSetting.Winter
-        if (lat == null || lon == null || lat.isNaN() || lon.isNaN()) return SceneSetting.Tropical
-        if (lat == 0.0 && lon == 0.0) return SceneSetting.Tropical
-        if (abs(lat) > 90.0 || abs(lon) > 180.0) return SceneSetting.Tropical
+        if (lat == null || lon == null || !isPlace(lat, lon)) return SceneSetting.Tropical
         val region = SceneRegions.at(lat, lon)
         val absLat = abs(lat)
         val elevation = elevationM ?: 0.0

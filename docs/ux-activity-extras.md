@@ -302,7 +302,9 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
    - **Sessions** (only when the sport was recorded more than once that day): "Add session" and "Separate sessions"
      (3.5). The offer "Join 2 sessions" stands above the preview.
    - **Format:** a connected `ButtonGroup` of `ToggleButton`s, "Story 9:16" | "Post 4:5". Swiping the preview switches it too.
-   - **Style:** `ChoiceChip`s "Sunset" (default), "Night", "Lagoon" and "Match theme" (Sunset in light, Night in dark).
+   - **Style:** `ChoiceChip`s "Time of day" (default), "Day", "Sunset", "Night" and "Match theme" (Sunset in light, Night in dark).
+     "Time of day" shows day, a low sun or night by the height of the sun in the middle of the activity (`ux-art.md` §7.7); TalkBack
+     says which one ("Time of day: daylight"). A style saved for a sport stays.
    - **Map:** a `ButtonGroup` with "Map" | "Route only" | "None". Only activities with GPS have it; without GPS, the sport scene is used.
    - **Show Saltboard** `Switch` row (on by default, remembered in the app settings for every sport): the app icon and name
      in the attribution pill. Off leaves a compact frosted label with only "Data from Garmin fenix 8 Solar": the Garmin
@@ -328,14 +330,14 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
 - **Safe zones (story):** Instagram's own UI covers about the top 270 px (profile, progress bar) and the bottom 384 px (reply bar).
   Only background goes there. All content sits between them (the dashed guides in `share-formats.png`).
 - **Backdrop:** the surf scene from the sport-art palette. The sky gradient is in the top 60–70%, the sun sits on the horizon, and below come layered waves
-  with foam dashes. Sunset uses the light paints, Night a crescent moon and stars over dark water, and Lagoon a teal brand variant. The palette is fixed, not
+  with foam dashes. Sunset uses the light paints, the day a blue sky with a few clouds and the sun high in it, and Night a crescent moon and stars over dark water. The palette is fixed, not
   dynamic, so the image looks the same on every phone.
 - **Backdrop per sport ("Surf art" on):** so not every image looks the same, the backdrop is the activity's own
   sport scene (`SportArtData`: wakesurf boat wake, kite, windsurf sail, SUP, promenade run, trail, hike, beach walk, pool
   lanes, open-water buoys, cycling road, gym, courts; `shareScene`, mapped by `SportMotif`). Its top
-  row (sky) and bottom row (sea, sand, road or hills) are stretched to the image edges, so there are no seams. Tint per
-  style: Sunset and Lagoon under the sun, Lagoon with an 18 % lagoon-aqua wash, Night under the moon with stars and lamps (`ux-art.md` §7.7), Match
-  theme resolving to Sunset or Night (`shareSceneTint`). With "Surf art" off, or for a sport without a scene, the generic
+  row (sky) and bottom row (sea, sand, road or hills) are stretched to the image edges, so there are no seams. The style
+  picks its light (`SceneLight`): the day under a high sun, Sunset under a low one, Night under the moon with stars and lamps (`ux-art.md` §7.7). Time of day takes the
+  light of the hour, Match theme that of Sunset or Night (`ShareStyle.light`). With "Surf art" off, or for a sport without a scene, the generic
   backdrop above stays; its horizon is where the whole sun shows (`shareHorizon`).
 - **Proportions** (px, for a panel of the usual height; `ShareLayout.kt`):
 
@@ -360,7 +362,7 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   one, a "Surf mode" switch under the style chips brings the surf scene back; the choice is remembered (Settings →
   Appearance → Surf mode) for later shares.
 - **Map card** (with GPS): 60 px corners (20 dp at the preview scale) and a 9 px white rim. Tiles come from the same OpenFreeMap style as the app
-  via MapLibre `MapSnapshotter` (light style for Sunset/Lagoon, dark for Night). The track uses the activity color with a casing, as in
+  via MapLibre `MapSnapshotter` (dark style for Night, light for the others). The track uses the activity color with a casing, as in
   `android/docs/design.md` §6. **Attribution "© OpenFreeMap © OpenMapTiles © OpenStreetMap" with "openstreetmap.org/copyright" on a second line is printed small on the map card** (required by the OSM and OpenMapTiles licences; the URL is the ODbL reference an image must print).
   The snapshot is taken at the height the card is laid out with, and the tracks are fitted into it whole, with room for
   their numbers and above the credit (`shareMapCamera`); only in a card under 210 px may the credit cover a track.
@@ -406,13 +408,14 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
     pill, where there is more height, if that makes it at least a tenth larger.
   - **The sun** moves along the horizon to the nearest place where it is whole, clear of the core and not cut off by a hill
     or a peak, preferably not right above the figure's head. Its reflection stays under it. Without such a place there is
-    no sun. **The moon** follows the same rules, higher up, where no hill hides any of it.
+    no sun. **The high sun** and **the moon** follow the same rules, higher up, where no hill hides any of them; the high sun has half its radius of free sky around it.
   - **Lamps** come next. They move at most 26 units sideways, so that those in a row stay apart, or are left out. In an image
     without the moon and a lamp, the figure wears a headlamp.
   - **Props** (palms, trees, rocks, buoys) move sideways to the nearest free place,
     shrink to 70 % where they may, or are left out. None is cut by an edge, hidden under the panel or before the sun; only
     the fronds of a palm may run out of the picture. A prop that would cover more than a third of the width of another is
     left out.
+  - **Clouds** come last and move sideways to the sky that is left, clear of hills, props, the core and the light of the sun, or are left out.
   - **Landmarks** (summit flag, the glass wall behind the padel player) stay in place: they are shown when there is room beside a core
     of at least 80 % of its size, under the pill or, if only there, beside it, or when they are whole anyway, else left
     out. The small trees of a row stay too, except those that something would cut.
@@ -433,7 +436,8 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   and the text handed to the chosen app (also the preview's TalkBack description) say the sport. Choices saved
   without this switch read as off.
 - **Show place name** is off by default. When on, the overline adds the city from the activity summary (never coordinates).
-- **The start time is not shown** (date only). The file name is `saltboard-<sport>-<yyyy-mm-dd>.png`, with no place in it. The PNG
+- **The start time is not shown** (date only). The style "Time of day" says no more than day, low sun or night, and the scene never lets the
+  place be read from it (`ux-art.md` §7.4). The file name is `saltboard-<sport>-<yyyy-mm-dd>.png`, with no place in it. The PNG
   carries **no metadata** (no EXIF, no GPS).
 - **Nothing is uploaded.** The only network use is the map snapshot from the tile host the app already uses
   (`tiles.openfreemap.org`), so no new host needs a review. If tiles fail

@@ -29,6 +29,11 @@ data class PreviewCase(
     val parts: Int = 1,
     /** "Show activity name". */
     val showName: Boolean = false,
+    /**
+     * The hour (0 to 23) in the middle of the activity on the clock of its place, which picks the light
+     * of the style "Time of day": the synthetic activities have no position.
+     */
+    val hour: Int = DEFAULT_HOUR,
 ) {
     /** What the case shows, for the messages of the tests. */
     val label: String
@@ -42,4 +47,9 @@ data class PreviewCase(
             },
             sport.key,
         )
+
+    companion object {
+        /** In the morning, by daylight. */
+        const val DEFAULT_HOUR = 10
+    }
 }

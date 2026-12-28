@@ -11,9 +11,13 @@
     <string name="share_format_story">Storia %1$s</string>
     <string name="share_format_post">Post %1$s</string>
     <string name="share_style">Stile</string>
+    <string name="share_style_time">Momento della giornata</string>
+    <string name="share_style_time_day">Momento della giornata: luce del giorno</string>
+    <string name="share_style_time_low_sun">Momento della giornata: sole basso</string>
+    <string name="share_style_time_night">Momento della giornata: notte</string>
+    <string name="share_style_day">Giorno</string>
     <string name="share_style_sunset">Tramonto</string>
     <string name="share_style_night">Notte</string>
-    <string name="share_style_lagoon">Laguna</string>
     <string name="share_style_match">Come il tema</string>
     <string name="share_map">Mappa</string>
     <string name="share_map_map">Mappa</string>
@@ -24,7 +28,7 @@
     <string name="share_hide_ends_hint">%1$s m intorno ai due estremi vengono tagliati</string>
     <string name="share_show_place">Mostra il nome del luogo</string>
     <string name="share_show_place_hint">“%1$s” sotto la data</string>
-    <string name="share_privacy_note">L’immagine viene creata su questo telefono e va solo dove la invii o la salvi. Mostra la data, non l’ora di inizio, e non contiene dati di posizione nascosti, ma il percorso può rivelare dove eri, e così il nome del luogo e quello dell’attività, se li attivi. Tocca un valore nell’anteprima per cambiarlo.</string>
+    <string name="share_privacy_note">L’immagine viene creata su questo telefono e va solo dove la invii o la salvi. Mostra la data, non l’ora di inizio, e non contiene dati di posizione nascosti, ma il percorso può rivelare dove eri, e così il nome del luogo e quello dell’attività, se li attivi. Con lo stile “%1$s” il cielo mostra il giorno, il sole basso o la notte. Tocca un valore nell’anteprima per cambiarlo.</string>
     <string name="share_save">Salva immagine</string>
     <string name="share_share">Condividi…</string>
     <string name="share_saved">Salvata in Foto</string>
