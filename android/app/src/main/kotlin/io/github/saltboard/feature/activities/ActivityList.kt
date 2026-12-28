@@ -46,11 +46,11 @@ import io.github.saltboard.core.ui.components.SkeletonLine
 import io.github.saltboard.core.ui.components.WholeWordsText
 import io.github.saltboard.core.ui.components.WidePart
 import io.github.saltboard.core.ui.components.loadingCard
+import io.github.saltboard.core.ui.listText
 import io.github.saltboard.core.ui.loadingText
 import io.github.saltboard.core.ui.session.ConnectedSessionOffer
 import io.github.saltboard.core.ui.session.SessionOffer
 import io.github.saltboard.core.ui.spokenActivityDuration
-import io.github.saltboard.core.ui.spokenList
 import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.startCased
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -254,7 +254,7 @@ internal fun MonthHeader(month: YearMonth?, totals: ActivityTotals?) {
         aside = {
             if (shown.isNotEmpty()) {
                 WholeWordsText(
-                    spokenList(shown),
+                    listText(shown),
                     MaterialTheme.typography.bodyMedium.tabularNumbers(),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

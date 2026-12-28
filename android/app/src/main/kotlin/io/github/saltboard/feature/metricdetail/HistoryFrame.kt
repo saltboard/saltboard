@@ -38,6 +38,8 @@ import io.github.saltboard.core.ui.components.ChartSkeleton
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.haptics.opening
+import io.github.saltboard.core.ui.inWords
+import io.github.saltboard.core.ui.readInWords
 import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -236,11 +238,12 @@ internal fun rangeStatsTiles(
     }
 }
 
-/** What a line, a band or a dash of the chart means, in the quiet text under it. */
+/** What a line, a band or a dash of the chart means, in the quiet text under it; read as [words]. */
 @Composable
-internal fun LegendText(text: String) {
+internal fun LegendText(text: String, words: String = text.inWords()) {
     Text(
         text,
+        Modifier.readInWords(text, words),
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

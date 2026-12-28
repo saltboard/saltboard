@@ -23,23 +23,41 @@ fun String.withSentence(sentence: String?): String = when {
 /** What ends a sentence in the shipped languages. */
 private val END_MARKS = setOf('.', '!', '?', '。', '！', '？', '؟')
 
-/** The [parts] of a card as TalkBack reads them, one after the other; null ones are left out. */
+/** [parts] on one line as the language lists them, for the screen; at least one part. */
+@Composable
+fun listText(parts: List<String>): String =
+    parts.reduce { text, next -> stringResource(R.string.list_join, text, next) }
+
+/**
+ * The [parts] of a card as TalkBack reads them, one after the other, a short label in whole words
+ * ([inWords]); null ones are left out.
+ */
 @Composable
 fun spokenParts(vararg parts: String?): String = spokenList(parts.filterNotNull())
 
 /** [spokenParts] of a list with at least one part. */
 @Composable
-fun spokenList(parts: List<String>): String =
-    parts.reduce { spoken, next -> stringResource(R.string.list_join, spoken, next) }
+fun spokenList(parts: List<String>): String = listText(parts.map { it.inWords() })
 
-/** The [sentences] of a card with a pause after each: one card, several statements. */
+/**
+ * [name], which a person wrote, then the [parts] as [spokenParts] reads them. The name is read as it
+ * is: an activity called "Max" is no maximum.
+ */
+@Composable
+fun spokenNamed(name: String, vararg parts: String?): String =
+    listText(listOf(name) + parts.filterNotNull().map { it.inWords() })
+
+/**
+ * The [sentences] of a card with a pause after each: one card, several statements. A short label in
+ * them is read in whole words, as by [spokenParts].
+ */
 @Composable
 fun spokenSentences(vararg sentences: String?): String = spokenSentences(sentences.filterNotNull())
 
 /** [spokenSentences] of a list with at least one sentence. */
 @Composable
 fun spokenSentences(sentences: List<String>): String =
-    sentences.reduce { spoken, next -> spoken.withSentence(next) }
+    sentences.map { it.inWords() }.reduce { spoken, next -> spoken.withSentence(next) }
 
 /** What TalkBack reads for a card that loads: "Sleep, loading". */
 @Composable

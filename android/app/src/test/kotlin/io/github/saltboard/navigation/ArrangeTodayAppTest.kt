@@ -98,7 +98,7 @@ class ArrangeTodayAppTest {
         waitForCards()
         assertTrue("steps", reads("Steps, "))
         assertFalse("sleep", reads("Sleep, "))
-        assertFalse("vitals", reads("Resting HR, "))
+        assertFalse("vitals", reads("Resting heart rate, "))
         button(TITLE).assertExists()
     }
 

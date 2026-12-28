@@ -4,7 +4,7 @@
 <!-- Chinese, Simplified (zh-Hans; mainland China, Singapore). Translated with AI (rules: docs/ux-i18n.md).
      Missing keys fall back to English. Garmin Connect terms (身体电量, 强度分钟数,
      最大摄氧量). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="units_title">单位</string>
     <string name="units_metric">公制</string>
     <string name="units_imperial">英制</string>
@@ -139,4 +139,11 @@
     </plurals>
     <string name="unit_spoken_vo2max_fraction">%1$s 毫升每千克每分钟</string>
     <string name="unit_spoken_years">%1$s 岁</string>
+    <!-- TalkBack: the short labels of this language, each followed by its spoken form in whole words -->
+    <string-array name="spoken_labels" tools:ignore="InconsistentArrays">
+        <item>@string/act_zones_source_default</item>
+        <item>默认区间，基于最大心率每分钟 %1$s 次</item>
+        <item>@string/metric_legend_usual_band</item>
+        <item>阴影带是你平时的静息心率（%1$s 天平均 ± 每分钟 %2$s 次）。</item>
+    </string-array>
 </resources>

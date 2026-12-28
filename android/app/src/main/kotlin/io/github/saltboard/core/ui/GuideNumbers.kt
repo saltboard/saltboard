@@ -34,10 +34,17 @@ object GuideNumbers {
     private const val SECONDS_PER_HOUR = 3600
 }
 
-/** The resting heart rate's usual band legend: "(28-day average ± 3 bpm)". */
+/**
+ * The resting heart rate's usual band legend: "(28-day average ± 3 bpm)"; [spoken] is TalkBack's
+ * form, the unit in words.
+ */
 @Composable
-fun usualBandLegend(): String = stringResource(
-    R.string.metric_legend_usual_band,
-    GuideNumbers.baselineDays(),
-    GuideNumbers.restingHrBand(),
-)
+fun usualBandLegend(spoken: Boolean = false): String {
+    val days = GuideNumbers.baselineDays()
+    val band = GuideNumbers.restingHrBand()
+    return if (spoken) {
+        spokenLabel(R.string.metric_legend_usual_band, days, band)
+    } else {
+        stringResource(R.string.metric_legend_usual_band, days, band)
+    }
+}

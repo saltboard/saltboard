@@ -194,6 +194,20 @@ class SyntheticAccountTest {
         assertTrue(rides.max() < "${account.today.minusYears(2)}")
     }
 
+    /** A first year of three weeks and a second one with a long break. */
+    @Test
+    fun vo2MaxYearsAreUneven() {
+        val account = account(QaDataSet.Vo2MaxUnevenYears)
+        val all = account.maxMetrics(DateRange(account.today.minusYears(8), account.today))
+        val months = all.map { LocalDate.parse(it.generic!!.calendarDate) }
+            .groupBy({ account.today.year - it.year }, { it.monthValue })
+            .mapValues { (_, months) -> months.toSet() }
+        assertEquals(setOf(0, 1, 2, 3), months.keys)
+        assertEquals(setOf(12), months[3])
+        assertEquals(setOf(1, 2, 3, 11, 12), months[2])
+        assertEquals(12, months.getValue(1).size)
+    }
+
     @Test
     fun restingHeartRateRisesForThreeDays() {
         val account = account(QaDataSet.RestingHrInsight)

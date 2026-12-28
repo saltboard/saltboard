@@ -5,7 +5,7 @@
      says differently. Translated with AI (rules: docs/ux-i18n.md).
      Missing keys fall back to English. Keep placeholders (%1$s, %2$d…)
      exactly as in values/. Unit symbols stay international (km, kg, °C); thousands are "mil". -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="units_title">Unidades</string>
     <string name="units_metric">Métrico</string>
     <string name="units_imperial">Imperial</string>
@@ -197,4 +197,49 @@
     <string name="unit_spoken_vo2max_fraction">%1$s mililitros por quilograma por minuto</string>
     <string name="unit_spoken_years">%1$s anos</string>
     <bool name="unit_spoken_below_two_singular">true</bool>
+    <!-- TalkBack: the short labels of this language, each followed by its spoken form in whole words -->
+    <string-array name="spoken_labels" tools:ignore="InconsistentArrays">
+        <item>@string/act_hr_avg_max_sheet</item>
+        <item>Frequência cardíaca média é a média da atividade, da onda ou da volta exibida; frequência cardíaca máxima é a leitura mais alta.</item>
+        <item>@string/act_hot_season_note</item>
+        <item>Corrida em época de calor. Ritmo e frequência cardíaca não são diretamente comparáveis com meses mais frescos.</item>
+        <item>@string/act_stat_distance_approx</item>
+        <item>Distância aproximada</item>
+        <item>@string/act_stat_max_speed</item>
+        <item>Velocidade máxima</item>
+        <item>@string/act_stat_avg_hr</item>
+        <item>Frequência cardíaca média</item>
+        <item>@string/act_stat_max_hr</item>
+        <item>Frequência cardíaca máxima</item>
+        <item>@string/act_stat_elevation_gain</item>
+        <item>Ganho de elevação</item>
+        <item>@string/act_stat_stroke_distance</item>
+        <item>Distância por braçada</item>
+        <item>@string/act_stat_water_temp</item>
+        <item>Temperatura da água</item>
+        <item>@string/act_run_avg</item>
+        <item>média %1$s</item>
+        <item>@string/act_run_max</item>
+        <item>máxima %1$s</item>
+        <item>@string/act_zones_source_default</item>
+        <item>Zonas predefinidas com frequência cardíaca máxima de %1$s batimentos por minuto</item>
+        <item>@string/fitness_vo2_change_before</item>
+        <item>%1$s em comparação com os %2$s dias anteriores</item>
+        <item>@string/metric_legend_usual_band</item>
+        <item>A faixa sombreada é a sua frequência cardíaca em repouso habitual (média de %1$s dias ± %2$s batimentos por minuto).</item>
+        <item>@string/metric_min</item>
+        <item>Mínimo</item>
+        <item>@string/metric_avg</item>
+        <item>Média</item>
+        <item>@string/metric_max</item>
+        <item>Máximo</item>
+        <item>@string/today_bb_high_at</item>
+        <item>Máximo %1$s (%2$s)</item>
+        <item>@string/today_bb_low_at</item>
+        <item>Mínimo %1$s (%2$s)</item>
+        <item>@string/today_vitals_rhr</item>
+        <item>@string/fitness_factor_rhr</item>
+        <item>@string/trends_active_kcal</item>
+        <item>Quilocalorias ativas</item>
+    </string-array>
 </resources>

@@ -26,6 +26,7 @@ import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.WholeWordsText
 import io.github.saltboard.core.ui.currentFontScale
+import io.github.saltboard.core.ui.listText
 import io.github.saltboard.core.ui.session.PartLabel
 import io.github.saltboard.core.ui.session.PartSwatch
 import io.github.saltboard.core.ui.session.partName
@@ -161,7 +162,7 @@ private fun Number(
 /** "Max speed, km/h"; the label alone for a count or a time. */
 @Composable
 private fun rowLabel(row: JoinedRow): String =
-    spokenParts(stringResource(row.label), row.unit?.let(::unbroken))
+    listText(listOfNotNull(stringResource(row.label), row.unit?.let(::unbroken)))
 
 /** "Max speed, Part 1: 21.7 kilometers per hour, Part 2: …, Whole: …". */
 @Composable

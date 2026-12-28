@@ -65,7 +65,7 @@ and one below 240 dp.
   line that shrinks to fit a narrow tile rather than cut or wrap the unit.
 - **TalkBack reads a tile as one text** ("label, value[, caveat]"): the tile clears its children's semantics
   (`clearAndSetSemantics`), so the visible number and symbol are never read after it. A pace per meters or yards is read in words:
-  "Avg pace, 3:04 per 100 meters", "Avg split, 2:05 per 500 meters" (`StatValue.per`, `spokenPacePerLength`).
+  "Average pace, 3:04 per 100 meters", "Average split, 2:05 per 500 meters" (`StatValue.per`, `spokenPacePerLength`).
 - **Rowing** (`indoor_rowing` on the machine, `rowing_v2` on the water): an **Avg split** tile, the pace per 500 m from
   the average speed (`2:05 /500 m`, meters in both unit systems), comes right after the distance and the time,
   which move to the front (`withSplitTile`), so a chosen lap leads with them too: rowers and the rowing machine's monitor judge a session by these three.
@@ -667,6 +667,8 @@ keep their own charts; the zones card is shown for the whole session only.
 - Each chart has one summary: "Pace over distance. Average 5:32 per kilometer, fastest 4:58 per kilometer, slowest
   6:40 per kilometer." (+ "Shaded bands mark every other lap."), with the scrub actions of `core/ui/chart`.
 - The fold header is one button with "Show chart"/"Hide chart" and the state "Expanded"/"Collapsed"; ≥ 56 dp tall.
+  TalkBack reads its title only while the chart is open, as the chart says the numbers, and all of them in words while
+  it is folded.
 - The zones chart: "Minutes in each heart rate zone. Most time in zone 3, 12 minutes."; each zone row is one node:
   "Zone 4, 160 to 174 beats per minute, 12 minutes, 28 percent".
 

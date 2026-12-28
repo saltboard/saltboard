@@ -3,7 +3,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Spanish (neutral) (es). Translated with AI (rules: docs/ux-i18n.md).
      Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="units_title">Unidades</string>
     <string name="units_metric">Métrico</string>
     <string name="units_imperial">Imperial</string>
@@ -193,4 +193,55 @@
     </plurals>
     <string name="unit_spoken_vo2max_fraction">%1$s mililitros por kilogramo por minuto</string>
     <string name="unit_spoken_years">%1$s años</string>
+    <!-- TalkBack: the short labels of this language, each followed by its spoken form in whole words -->
+    <string-array name="spoken_labels" tools:ignore="InconsistentArrays">
+        <item>@string/act_hr_avg_max_sheet</item>
+        <item>La frecuencia cardiaca media es la media de la actividad, ola o vuelta que estás viendo; la frecuencia cardiaca máxima es su lectura más alta.</item>
+        <item>@string/act_hot_season_note</item>
+        <item>Carrera en temporada de calor. El ritmo y la frecuencia cardiaca no son directamente comparables con meses más frescos.</item>
+        <item>@string/act_stat_distance_approx</item>
+        <item>Distancia aproximada</item>
+        <item>@string/act_stat_max_speed</item>
+        <item>Velocidad máxima</item>
+        <item>@string/act_stat_avg_hr</item>
+        <item>Frecuencia cardiaca media</item>
+        <item>@string/act_stat_max_hr</item>
+        <item>Frecuencia cardiaca máxima</item>
+        <item>@string/act_stat_stroke_distance</item>
+        <item>Distancia por brazada</item>
+        <item>@string/act_stat_water_temp</item>
+        <item>Temperatura del agua</item>
+        <item>@string/act_run_max</item>
+        <item>máxima %1$s</item>
+        <item>@string/act_zones_source_default</item>
+        <item>Zonas predeterminadas con una frecuencia cardiaca máxima de %1$s pulsaciones por minuto</item>
+        <item>@string/fitness_factor_rhr</item>
+        <item>Frecuencia cardiaca en reposo</item>
+        <item>@string/fitness_about_age</item>
+        <item>Estimación de Garmin de cómo se compara tu forma física con la de personas de distintas edades. Los relojes más nuevos usan la intensidad de tu actividad, la frecuencia cardiaca en reposo y la grasa corporal o el IMC; algunos otros, tu VO2 máx. Tómala como una tendencia, no como una medición.</item>
+        <item>@string/metric_why_empty_fitness_age</item>
+        <item>Garmin calcula la edad física a partir de tu actividad, la frecuencia cardiaca en reposo y la grasa corporal o el IMC; en algunos relojes, a partir del VO2 máx.</item>
+        <item>@string/metric_legend_usual_band</item>
+        <item>La franja sombreada es tu frecuencia cardiaca en reposo habitual (media de %1$s días ± %2$s pulsaciones por minuto).</item>
+        <item>@string/metric_min</item>
+        <item>Mínimo</item>
+        <item>@string/metric_max</item>
+        <item>Máximo</item>
+        <item>@string/metric_about_heart_rate</item>
+        <item>La frecuencia cardiaca en reposo es tu frecuencia cardiaca típica más baja en reposo, medida a lo largo del día. El gráfico del día muestra tu frecuencia cardiaca de todo el día.</item>
+        <item>@string/today_bb_high_at</item>
+        <item>Máximo %1$s (%2$s)</item>
+        <item>@string/today_bb_low_at</item>
+        <item>Mínimo %1$s (%2$s)</item>
+        <item>@string/today_vitals_rhr</item>
+        <item>Frecuencia cardiaca en reposo</item>
+        <item>@string/today_insight_r1</item>
+        <item>Tu frecuencia cardiaca en reposo ha subido y tu VFC está por debajo de lo habitual. Tu cuerpo puede estar bajo esfuerzo: plantéate un día suave.</item>
+        <item>@string/today_insight_r2</item>
+        <item>Tu frecuencia cardiaca en reposo lleva unos días más alta de lo habitual. El calor, una semana intensa o la falta de descanso pueden influir.</item>
+        <item>@string/trends_rhr_hot_season</item>
+        <item>Los meses calurosos suelen subir la frecuencia cardiaca en reposo.</item>
+        <item>@string/trends_active_kcal</item>
+        <item>Kilocalorías activas</item>
+    </string-array>
 </resources>

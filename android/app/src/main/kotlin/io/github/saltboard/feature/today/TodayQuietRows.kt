@@ -14,6 +14,7 @@ import io.github.saltboard.core.ui.art.MetricGlyph
 import io.github.saltboard.core.ui.components.QuietRow
 import io.github.saltboard.core.ui.components.WholeWordsText
 import io.github.saltboard.core.ui.components.quietRowDetailStyle
+import io.github.saltboard.core.ui.spokenLabel
 import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.spokenVo2max
 import io.github.saltboard.core.ui.spokenWhole
@@ -28,19 +29,21 @@ import io.github.saltboard.core.ui.theme.Topic
 internal fun Spo2Row(model: Spo2Model, onOpen: (DetailMetric) -> Unit) {
     val title = stringResource(R.string.metric_title_spo2)
     val average = Format.integer(model.average)
-    val lowest = model.lowest?.let {
-        stringResource(R.string.today_spo2_lowest, Format.integer(it))
-    }
+    val lowest = model.lowest?.let { Format.integer(it) }
     QuietRow(
         topic = Topic.Heart,
         glyph = MetricGlyph.Spo2,
         title = title,
         value = average,
         unit = "%",
-        spoken = spokenParts(title, spokenWhole(R.plurals.unit_spoken_percent, average), lowest),
+        spoken = spokenParts(
+            title,
+            spokenWhole(R.plurals.unit_spoken_percent, average),
+            lowest?.let { spokenLabel(R.string.today_spo2_lowest, it) },
+        ),
         onClick = { onOpen(DetailMetric.Spo2) },
     ) {
-        if (lowest != null) DetailLine(lowest)
+        if (lowest != null) DetailLine(stringResource(R.string.today_spo2_lowest, lowest))
     }
 }
 

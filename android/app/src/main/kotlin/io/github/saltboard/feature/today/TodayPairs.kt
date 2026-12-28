@@ -47,6 +47,7 @@ import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.loadingText
 import io.github.saltboard.core.ui.spokenBodyBatteryRange
+import io.github.saltboard.core.ui.spokenLabel
 import io.github.saltboard.core.ui.spokenList
 import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -306,7 +307,7 @@ private fun TileRowScope.ChangeTile(
                 period,
                 model.charged?.let { "$charged ${Format.integer(it)}" },
                 model.drained?.let { "$drained ${Format.integer(it)}" },
-            ) + range,
+            ) + rangeLines(model, spoken = true),
         ),
         onClick = onClick,
     ) {
@@ -348,21 +349,32 @@ private fun ChangeBar(number: String, word: String, share: Float, color: Color) 
     }
 }
 
-/** "High 80 at 6:06 AM" and "Low 20 at 11:36 AM"; without the times both on one line. */
+/**
+ * "High 80 at 6:06 AM" and "Low 20 at 11:36 AM"; without the times both on one line. [spoken] is
+ * TalkBack's form, in whole words.
+ */
 @Composable
-private fun rangeLines(model: BodyBatteryModel): List<String> {
+private fun rangeLines(model: BodyBatteryModel, spoken: Boolean = false): List<String> {
     val high = model.high?.let { Format.integer(it) } ?: return emptyList()
     val low = model.low?.let { Format.integer(it) } ?: return emptyList()
     if (model.highAt == null || model.lowAt == null) {
-        return listOf(stringResource(R.string.today_bb_high_low, high, low))
+        val line = spokenBodyBatteryRange(model.high, model.low).takeIf { spoken }
+        return listOf(line ?: stringResource(R.string.today_bb_high_low, high, low))
     }
     val is24Hour = is24HourClock()
     val highTime = Format.hourOfDay(model.highAt, is24Hour)
     val lowTime = Format.hourOfDay(model.lowAt, is24Hour)
-    return listOf(
-        stringResource(R.string.today_bb_high_at, high, highTime),
-        stringResource(R.string.today_bb_low_at, low, lowTime),
-    )
+    return if (spoken) {
+        listOf(
+            spokenLabel(R.string.today_bb_high_at, high, highTime),
+            spokenLabel(R.string.today_bb_low_at, low, lowTime),
+        )
+    } else {
+        listOf(
+            stringResource(R.string.today_bb_high_at, high, highTime),
+            stringResource(R.string.today_bb_low_at, low, lowTime),
+        )
+    }
 }
 
 /** One share of the day's stress: its name, colour and pattern. */

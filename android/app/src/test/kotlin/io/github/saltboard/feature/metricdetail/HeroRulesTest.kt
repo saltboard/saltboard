@@ -114,11 +114,17 @@ class HeroRulesTest {
     }
 
     @Test
-    fun aWordIsThereWithoutAValue() {
-        val hrv = state(DetailMetric.Hrv)
-        val hero = hrv.copy(history = hrv.history.copy(labels = mapOf(today to "LOW"))).hero()
-        assertEquals(R.string.hrv_low, hero.qualifier)
-        assertEquals(HeroGap.NotSyncedYet, hero.gap)
+    fun aWordWithoutItsValueIsNotSaid() {
+        for ((metric, label) in listOf(DetailMetric.Hrv to "LOW", DetailMetric.Sleep to "GOOD")) {
+            val named = state(metric).let {
+                it.copy(history = it.history.copy(labels = mapOf(today to label)))
+            }
+            assertNull("$metric", named.hero().qualifier)
+            assertEquals(HeroGap.NotSyncedYet, named.hero().gap)
+            val loading = named.copy(historyLoading = true).hero()
+            assertNull("$metric", loading.qualifier)
+            assertNull(loading.gap)
+        }
     }
 
     @Test
@@ -131,6 +137,7 @@ class HeroRulesTest {
         assertEquals(R.string.hrv_building, hrv("NONE"))
         assertEquals(R.string.hrv_building, hrv(null))
         assertNull(hrv(null, value = null))
+        assertNull(hrv("BALANCED", value = null))
         assertNull(qualifierRes(DetailMetric.Sleep, "NONE", 7.0))
         fun stress(value: Double?) = qualifierRes(DetailMetric.Stress, null, value)
         assertEquals(R.string.trends_stress_rest, stress(25.0))
@@ -161,12 +168,16 @@ class HeroRulesTest {
     }
 
     @Test
-    fun aFitnessEstimateIsMissingForThreeReasons() {
+    fun theReasonOfAMissingFitnessEstimate() {
         val vo2 = state(DetailMetric.Vo2Max)
         assertNull(vo2.fitnessHero())
         assertEquals(FitnessGap.None, vo2.fitnessGap)
         assertEquals(FitnessGap.Loading, vo2.copy(historyLoading = true).fitnessGap)
-        assertEquals(FitnessGap.NotLoaded, vo2.copy(failedChunks = 1).fitnessGap)
+        val failed = vo2.copy(failedChunks = 1, error = refused)
+        assertEquals(FitnessGap.NotLoaded, failed.fitnessGap)
+        val offline = failed.copy(error = GarminException.Network(IOException()))
+        assertEquals(FitnessGap.Offline, offline.fitnessGap)
+        assertEquals(FitnessGap.Loading, offline.copy(historyLoading = true).fitnessGap)
     }
 
     /** Garmin's whole number and not the rounded precise one, of the sport the page shows. */

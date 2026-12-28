@@ -3,7 +3,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- French (fr). Translated with AI (rules: docs/ux-i18n.md).
      Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="units_title">Unités</string>
     <string name="units_metric">Métrique</string>
     <string name="units_imperial">Impérial</string>
@@ -196,4 +196,75 @@
     <string name="unit_spoken_vo2max_fraction">%1$s millilitres par kilogramme par minute</string>
     <string name="unit_spoken_years">%1$s ans</string>
     <bool name="unit_spoken_below_two_singular">true</bool>
+    <!-- TalkBack: the short labels of this language, each followed by its spoken form in whole words -->
+    <string-array name="spoken_labels" tools:ignore="InconsistentArrays">
+        <item>@string/act_hr_avg_max_sheet</item>
+        <item>La fréquence cardiaque moyenne est la moyenne sur l’activité, la vague ou le circuit affiché ; la fréquence cardiaque maximale est sa mesure la plus haute.</item>
+        <item>@string/act_hot_season_note</item>
+        <item>Course en saison chaude. L’allure et la fréquence cardiaque ne sont pas directement comparables aux mois plus frais.</item>
+        <item>@string/act_stat_distance_approx</item>
+        <item>Distance approximative</item>
+        <item>@string/act_stat_avg_pace</item>
+        <item>Allure moyenne</item>
+        <item>@string/act_stat_avg_split</item>
+        <item>Split moyen</item>
+        <item>@string/act_stat_avg_speed</item>
+        <item>Vitesse moyenne</item>
+        <item>@string/act_stat_max_speed</item>
+        <item>Vitesse maximale</item>
+        <item>@string/act_stat_avg_hr</item>
+        <item>Fréquence cardiaque moyenne</item>
+        <item>@string/act_stat_max_hr</item>
+        <item>Fréquence cardiaque maximale</item>
+        <item>@string/act_stat_elevation_gain</item>
+        <item>Dénivelé positif</item>
+        <item>@string/act_stat_power</item>
+        <item>Puissance moyenne</item>
+        <item>@string/act_stat_stroke_distance</item>
+        <item>Distance par mouvement</item>
+        <item>@string/act_stat_water_temp</item>
+        <item>Température de l’eau</item>
+        <item>@string/act_run_avg</item>
+        <item>moyenne %1$s</item>
+        <item>@string/act_run_max</item>
+        <item>maximum %1$s</item>
+        <item>@string/act_zones_source_default</item>
+        <item>Zones par défaut, fréquence cardiaque maximale de %1$s battements par minute</item>
+        <item>@string/fitness_factor_rhr</item>
+        <item>Fréquence cardiaque au repos</item>
+        <item>@string/fitness_about_age</item>
+        <item>Estimation par Garmin de votre forme comparée à celle de personnes d’âges différents. Les montres récentes utilisent l’intensité de votre activité, la fréquence cardiaque au repos et la masse grasse ou l’IMC ; certaines autres, votre VO2 max. Considérez-la comme une tendance, pas comme une mesure.</item>
+        <item>@string/metric_why_empty_fitness_age</item>
+        <item>Garmin calcule l’âge physique à partir de votre activité, de la fréquence cardiaque au repos et de la masse grasse ou de l’IMC, sur certaines montres à partir de la VO2 max.</item>
+        <item>@string/metric_legend_usual_band</item>
+        <item>La bande ombrée est votre fréquence cardiaque au repos habituelle (moyenne sur %1$s jours ± %2$s battements par minute).</item>
+        <item>@string/metric_min</item>
+        <item>Minimum</item>
+        <item>@string/metric_avg</item>
+        <item>Moyenne</item>
+        <item>@string/metric_max</item>
+        <item>Maximum</item>
+        <item>@string/metric_about_heart_rate</item>
+        <item>La fréquence cardiaque au repos est votre fréquence cardiaque typique la plus basse au repos, mesurée sur la journée. Le graphique Jour montre votre fréquence cardiaque sur toute la journée.</item>
+        <item>@string/today_bb_high_at</item>
+        <item>Maximum %1$s à %2$s</item>
+        <item>@string/today_bb_low_at</item>
+        <item>Minimum %1$s à %2$s</item>
+        <item>@string/today_vitals_rhr</item>
+        <item>Fréquence cardiaque au repos</item>
+        <item>@string/today_spo2_lowest</item>
+        <item>minimum %1$s %%</item>
+        <item>@string/today_insight_r1</item>
+        <item>Votre fréquence cardiaque au repos a augmenté et votre VFC est sous votre niveau habituel. Votre corps est peut-être sous tension : envisagez une journée tranquille.</item>
+        <item>@string/today_insight_r2</item>
+        <item>Votre fréquence cardiaque au repos est plus élevée que d’habitude depuis quelques jours. La chaleur, une semaine chargée ou le manque de repos peuvent jouer.</item>
+        <item>@string/trends_rhr_hot_season</item>
+        <item>Les mois chauds élèvent souvent la fréquence cardiaque au repos.</item>
+        <item>@string/trends_active_kcal</item>
+        <item>Kilocalories actives</item>
+        <item>@string/clock_format_12h</item>
+        <item>%1$s heures</item>
+        <item>@string/clock_format_24h</item>
+        <item>%1$s heures</item>
+    </string-array>
 </resources>

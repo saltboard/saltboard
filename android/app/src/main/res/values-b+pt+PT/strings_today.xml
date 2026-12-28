@@ -8,7 +8,7 @@
     <string name="chart_goal">Objetivo</string>
     <string name="today_loading">A carregar hoje</string>
     <string name="today_loading_day">A carregar este dia</string>
-    <string name="today_loading_vitals">A carregar FC em repouso, VFC e stress</string>
+    <string name="today_loading_vitals">A carregar frequência cardíaca em repouso, VFC e stress</string>
     <string name="today_disclaimer">O Saltboard mostra tendências do seu dispositivo Garmin, não aconselhamento médico. Se não se sentir bem, fale com um médico.</string>
     <string name="today_steps_syncing">Passos ainda a sincronizar</string>
     <string name="today_goal_met">Objetivo de %1$s atingido</string>

@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.haptics.choosing
 import io.github.saltboard.core.ui.haptics.rememberScrollHaptics
+import io.github.saltboard.core.ui.inWords
 import io.github.saltboard.core.ui.motion.edgeSpring
 import io.github.saltboard.core.ui.motion.rememberEdgeSpring
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -86,8 +87,8 @@ import kotlinx.coroutines.flow.first
  * a label never ends in an ellipsis.
  *
  * [label] names each of [options]; [description], when given, is what TalkBack reads instead (the
- * range buttons' short "30D" reads "30 days"). [maxLines] is 1 where a label must stay on one line
- * (a number and its unit). [buttonHeight] is the least height of the buttons: 40 dp inside a card
+ * range buttons' short "30D" reads "30 days"), else it reads the label in whole words ([inWords]).
+ * [maxLines] is 1 where a label must stay on one line (a number and its unit). [buttonHeight] is the least height of the buttons: 40 dp inside a card
  * (the touch target is 48 dp all the same), more where the group steers a whole screen. [colors] are
  * those of the buttons on a card in a topic's colour. With [wraps] the group never scrolls: where
  * one row is too narrow, the choices stand two in a row, or one, so all of them are in sight.
@@ -105,9 +106,9 @@ fun <T> ConnectedChoiceRow(
     wraps: Boolean = false,
 ) {
     val labels = options.map { label(it) }
-    val descriptions = description?.let { describe -> options.map { describe(it) } }
     val choices = options.mapIndexed { i, option ->
-        Choice(option, labels[i], descriptions?.get(i), option == selected)
+        val spoken = description?.invoke(option) ?: labels[i].inWords()
+        Choice(option, labels[i], spoken.takeIf { it != labels[i] }, option == selected)
     }
     val style = MaterialTheme.typography.labelLarge
     val measurer = rememberTextMeasurer()

@@ -11,7 +11,7 @@
 
     <string name="today_loading">Chargement d’aujourd’hui</string>
     <string name="today_loading_day">Chargement de ce jour</string>
-    <string name="today_loading_vitals">Chargement de la FC au repos, de la VFC et du stress</string>
+    <string name="today_loading_vitals">Chargement de la fréquence cardiaque au repos, de la VFC et du stress</string>
     <string name="today_disclaimer">Saltboard affiche les tendances de votre appareil Garmin, pas un avis médical. Si vous ne vous sentez pas bien, consultez un médecin.</string>
 
     <string name="today_steps_title">Pas</string>

@@ -167,6 +167,12 @@ enum class QaDataSet(val key: String) {
      */
     Vo2MaxSixYears("vo2max-six-years"),
 
+    /**
+     * Typical data with VO2max estimates in four calendar years: three weeks at the end of the
+     * first, two parts of the second with a long break between them, and all of the other two.
+     */
+    Vo2MaxUnevenYears("vo2max-uneven-years"),
+
     /** Typical data with the resting heart rate 8 bpm above usual for the last three days. */
     RestingHrInsight("resting-hr-insight"),
 

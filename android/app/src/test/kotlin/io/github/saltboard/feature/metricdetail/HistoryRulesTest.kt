@@ -72,6 +72,19 @@ class HistoryRulesTest {
         assertFalse(shown.hasTrend)
     }
 
+    /** Days, and on 1Y weeks, without a value are gaps in the chart and not points. */
+    @Test
+    fun aDailyChartCountsItsValues() {
+        val points = (0L until 30L).map {
+            val day = today.minusDays(29 - it)
+            val value = if (it == 3L || it == 20L) 50.0 + it else null
+            HistoryPoint(day, day, value, secondary = null, low = null)
+        }
+        assertEquals(HistorySummary(2, RangeStats(53.0, 61.5, 70.0)), historySummary(points))
+        assertNull(historySummary(points.map { it.copy(value = null) }))
+        assertNull(historySummary(emptyList()))
+    }
+
     @Test
     fun aLevelIsDashedFromItsLastValue() {
         val vo2 = state(DetailMetric.Vo2Max, HistoryData(mapOf(today.minusDays(9) to 42.2)))

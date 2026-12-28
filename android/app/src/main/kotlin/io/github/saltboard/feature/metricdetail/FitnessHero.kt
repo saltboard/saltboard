@@ -38,8 +38,8 @@ private class FitnessHeroText(val changes: List<FitnessChange>, val lines: List<
 /**
  * Hero of the two fitness details: Garmin's number, its changes (fitness age: over the range;
  * VO2max: [Vo2Hero]) and plain context lines (VO2max: [vo2Lines], with an info button while the
- * estimate is stale). Like the other heroes it says "loading" until there is a value or none; when
- * the history could not be loaded it says that, as they do.
+ * estimate is stale). Like the other heroes it says "loading" until there is a value or none, and
+ * "Offline" or "not loaded" when the history could not be loaded.
  */
 @Composable
 internal fun FitnessHero(state: MetricDetailUiState) {
@@ -78,7 +78,7 @@ internal fun FitnessHero(state: MetricDetailUiState) {
 
             else -> {
                 HeroValue(value = null, beside = null)
-                if (state.fitnessGap == FitnessGap.NotLoaded) HeroNote(missing)
+                if (state.fitnessGap != FitnessGap.Loading) HeroNote(missing)
             }
         }
     }
@@ -95,6 +95,8 @@ private fun heroNumber(hero: FitnessHeroModel): String = when (hero) {
 private fun fitnessGapText(gap: FitnessGap, metric: DetailMetric): String = stringResource(
     when (gap) {
         FitnessGap.Loading -> R.string.metric_loading_value
+
+        FitnessGap.Offline -> R.string.metric_gap_offline
 
         FitnessGap.NotLoaded -> R.string.reason_not_loaded
 

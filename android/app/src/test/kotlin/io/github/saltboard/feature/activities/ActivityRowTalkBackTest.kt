@@ -147,6 +147,17 @@ class ActivityRowTalkBackTest {
         assertTrue(rows.toString(), rows.any { "Activity 3" in it })
     }
 
+    /** "Max" is the name a person gave, not the short label of a maximum. */
+    @Test
+    fun aNameIsReadAsWritten() {
+        val named = item(5, "walking", 1.3).copy(activityName = "Max")
+        compose.setContent { MaterialTheme { Column { ActivityRow(named, onClick = {}) } } }
+        val row = compose.onAllNodes(hasClickAction(), useUnmergedTree = true).onFirst()
+        val spoken = row.fetchSemanticsNode().talkBackText()
+        assertTrue(spoken, spoken.startsWith("Max, "))
+        assertTrue(spoken, "Average pace, " in spoken)
+    }
+
     private fun item(id: Long, type: String, speed: Double) = ActivityListItem(
         activityId = id,
         activityName = "Activity $id",

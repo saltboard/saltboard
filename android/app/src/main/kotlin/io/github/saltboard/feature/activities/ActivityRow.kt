@@ -36,13 +36,14 @@ import io.github.saltboard.core.ui.components.saltboardSharedContainer
 import io.github.saltboard.core.ui.components.startFacts
 import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.is24HourClock
+import io.github.saltboard.core.ui.listText
 import io.github.saltboard.core.ui.rowDistance
 import io.github.saltboard.core.ui.rowMetric
 import io.github.saltboard.core.ui.session.sessionTitle
 import io.github.saltboard.core.ui.spokenActivityDuration
 import io.github.saltboard.core.ui.spokenList
 import io.github.saltboard.core.ui.spokenMeasure
-import io.github.saltboard.core.ui.spokenParts
+import io.github.saltboard.core.ui.spokenNamed
 import io.github.saltboard.core.ui.spokenRowMetric
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -81,7 +82,7 @@ internal fun ActivityRow(
     val distance = rowDistance(item, units)
     val far = distance?.let { unbroken(it.text) }
     val key = rowMetric(item, units)
-    val spoken = spokenParts(
+    val spoken = spokenNamed(
         title,
         // The sport is seen in the badge; many names hold it already.
         type.takeUnless { name.contains(it, ignoreCase = true) },
@@ -119,7 +120,7 @@ internal fun ActivityRow(
                 facts = listOf(
                     start?.let { startFacts(it, dated = true, is24Hour) }.orEmpty(),
                     listOfNotNull(duration?.let(::durationFact), far),
-                ).filter { it.isNotEmpty() }.map { spokenList(it) },
+                ).filter { it.isNotEmpty() }.map { listText(it) },
                 key = key,
                 quiet = tone.secondaryContent,
                 modifier = Modifier.weight(1f),

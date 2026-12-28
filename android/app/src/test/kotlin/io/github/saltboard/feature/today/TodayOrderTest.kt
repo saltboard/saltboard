@@ -73,7 +73,7 @@ class TodayOrderTest {
         contextHasWellness = true,
     )
     private val always = listOf("Body Battery", "Intensity", "Calories so far")
-    private val tiles = listOf("Resting HR", "HRV", "Stress")
+    private val tiles = listOf("Resting heart rate", "HRV", "Stress")
 
     @Test
     fun aFullDay() = assertCards(
@@ -230,7 +230,7 @@ class TodayOrderTest {
             "Calories so far",
             "Calories",
             "Sleep",
-            "Resting HR",
+            "Resting heart rate",
             "HRV",
             "Stress",
             "Heart rate",

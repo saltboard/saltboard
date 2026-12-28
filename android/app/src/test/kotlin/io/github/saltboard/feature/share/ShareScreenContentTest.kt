@@ -194,10 +194,13 @@ class ShareScreenContentTest {
         compose.setContent {
             texts += shareSummary(content, showName = false)
             texts += shareSummary(content, showName = true)
+            texts += shareSummary(content.copy(name = "Max"), showName = true)
         }
         compose.waitForIdle()
         assertTrue("$texts", texts[0].startsWith("Run, 8.04 km"))
         assertTrue("$texts", texts[1].startsWith("Evening with friends, 8.04 km"))
+        // A name is no short label.
+        assertTrue("$texts", texts[2].startsWith("Max, 8.04 km"))
     }
 
     private companion object {

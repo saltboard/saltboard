@@ -3,7 +3,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Russian (ru). Translated with AI (rules: docs/ux-i18n.md).
      Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="units_title">Единицы</string>
     <string name="units_metric">Метрические</string>
     <string name="units_imperial">Имперские</string>
@@ -218,4 +218,57 @@
     </plurals>
     <string name="unit_spoken_vo2max_fraction">%1$s миллилитра на килограмм в минуту</string>
     <string name="unit_spoken_years">%1$s года</string>
+    <!-- TalkBack: the short labels of this language, each followed by its spoken form in whole words -->
+    <string-array name="spoken_labels" tools:ignore="InconsistentArrays">
+        <item>@string/act_stat_distance_approx</item>
+        <item>Приблизительное расстояние</item>
+        <item>@string/act_stat_avg_pace</item>
+        <item>Средний темп</item>
+        <item>@string/act_stat_avg_split</item>
+        <item>Средний сплит</item>
+        <item>@string/act_stat_avg_speed</item>
+        <item>Средняя скорость</item>
+        <item>@string/act_stat_max_speed</item>
+        <item>Максимальная скорость</item>
+        <item>@string/act_stat_avg_hr</item>
+        <item>Средний пульс</item>
+        <item>@string/act_stat_max_hr</item>
+        <item>Максимальный пульс</item>
+        <item>@string/act_stat_power</item>
+        <item>Средняя мощность</item>
+        <item>@string/act_stat_water_temp</item>
+        <item>Температура воды</item>
+        <item>@string/act_run_avg</item>
+        <item>в среднем %1$s</item>
+        <item>@string/act_run_max</item>
+        <item>максимум %1$s</item>
+        <item>@string/act_zones_source_default</item>
+        <item>Стандартные зоны от максимального пульса, ударов в минуту: %1$s</item>
+        <item>@string/fitness_factor_vigorous_minutes</item>
+        <item>Минуты высокой интенсивности в неделю</item>
+        <item>@string/fitness_factor_vigorous_days</item>
+        <item>Дни высокой интенсивности в неделю</item>
+        <item>@string/fitness_factor_average_target</item>
+        <item>Среднее, число недель: %1$d, цель Garmin %2$s</item>
+        <item>@string/metric_legend_usual_band</item>
+        <item>Затенённая полоса — ваш обычный пульс покоя (среднее за %1$s дней ± %2$s удара в минуту).</item>
+        <item>@string/metric_min</item>
+        <item>Минимум</item>
+        <item>@string/metric_avg</item>
+        <item>Среднее</item>
+        <item>@string/metric_max</item>
+        <item>Максимум</item>
+        <item>@string/today_bb_high_at</item>
+        <item>Максимум %1$s в %2$s</item>
+        <item>@string/today_bb_low_at</item>
+        <item>Минимум %1$s в %2$s</item>
+        <item>@string/today_spo2_lowest</item>
+        <item>минимум %1$s%%</item>
+        <item>@string/trends_active_kcal</item>
+        <item>Активные килокалории</item>
+        <item>@string/clock_format_12h</item>
+        <item>%1$s-часовой</item>
+        <item>@string/clock_format_24h</item>
+        <item>%1$s-часовой</item>
+    </string-array>
 </resources>

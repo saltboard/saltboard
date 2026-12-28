@@ -44,12 +44,12 @@ fun yearLabels(window: DateRange): List<ChartLabel> =
         )
     }
 
-/** The typical values of [years] as levels of a chart over [window]. */
+/**
+ * The typical values of [years] as levels of a chart over [window], each from the first to the last
+ * estimate of its year: a line says nothing about the months without one.
+ */
 fun yearLevels(years: List<Vo2Year>, window: DateRange): List<ChartLevel> = years.map {
-    val first = LocalDate.of(it.year, 1, 1)
-    val start = maxOf(first, window.start)
-    val end = minOf(first.plusYears(1), window.endInclusive)
-    ChartLevel(dayX(window, start)..dayX(window, end), it.median)
+    ChartLevel(dayX(window, it.first)..dayX(window, it.last), it.median)
 }
 
 private const val HALF_YEAR_DAYS = 182

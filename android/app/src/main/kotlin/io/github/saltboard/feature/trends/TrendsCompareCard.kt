@@ -131,7 +131,7 @@ private fun metricText(row: ComparedRow, metric: DetailMetric, period: TrendsPer
             differenceText(change),
         ),
         spoken = RowWords(
-            rowTitle(metric, spoken = true),
+            rowTitle(metric),
             if (perWeek) {
                 stringResource(R.string.trends_per_week_value, spokenRecent)
             } else {

@@ -188,7 +188,7 @@ class TodayCardsTalkBackTest {
         )
         val tiles = show { VitalsRow(vitals, onOpen = { opened += it }) }
         val spoken = listOf(
-            "Resting HR, 52 beats per minute, 3 below usual",
+            "Resting heart rate, 52 beats per minute, 3 below usual",
             "HRV, 42 milliseconds, last night, 7-day average: Balanced",
             "Stress, 28 of 100, Low",
         )
@@ -217,7 +217,7 @@ class TodayCardsTalkBackTest {
         val tiles = show { VitalsRow(vitals, missing = MissingReason.NotSynced) }
         assertEquals(
             listOf(
-                "Resting HR, not synced yet",
+                "Resting heart rate, not synced yet",
                 "HRV, 45 milliseconds, 7-day average: Low",
                 "Stress, not synced yet",
             ),
@@ -349,13 +349,23 @@ class TodayCardsTalkBackTest {
             "Lunch run, 12:10",
             "30 minutes",
             "5.2 kilometers",
-            "Avg pace, 5:53 per kilometer",
+            "Average pace, 5:53 per kilometer",
         ).forEach { assertTrue("$it: $spoken", it in spoken) }
         // Read as the card shows it, in minutes (#354).
         assertFalse(spoken, "seconds" in spoken)
         assertEquals(listOf("Share", "+2 more"), nodes.drop(1).map { it.talkBackText() })
         nodes.forEach { it.click() }
         assertEquals(listOf("open 1", "share 1", "day"), did)
+    }
+
+    /** "Max" is the name a person gave, not the short label of a maximum. */
+    @Test
+    fun theNameOfAnActivityIsReadAsWritten() {
+        val row = TodaySamples.activity("running", ActivityGroup.Run).copy(name = "Max")
+        val actions = ActivityActions(open = {}, share = {}, openDay = {})
+        val spoken = show { ActivityCard(listOf(row), actions) }.first().talkBackText()
+        assertTrue(spoken, "Max, " in spoken)
+        assertFalse(spoken, "Maximum" in spoken)
     }
 
     /** Joined sessions are one stop that says how many they are, and open and share as one. */

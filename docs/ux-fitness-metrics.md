@@ -77,7 +77,8 @@ Same screen as every metric (`ux-metric-detail.md`), with these differences:
   and the line shows only once all of them were read, so it never compares a part. The app says "typical value", not
   "median".
 - **Change over the years** (hero, on All, `Vo2Trend.yearsChange`): the first year's median against the latest year's,
-  `↑ 3.7 from 2022 to 2026 (typical value per year)`.
+  `↑ 3.7 from 2022 to 2026 (typical value per year)`. Only years with estimates in at least three different months take
+  part (`Vo2Trend.MIN_MONTHS`, `health.md` §2.3); the first weeks with a watch would pass for their whole year.
 - **Last change** (hero, below the change lines; not on All next to those changes): the last change of Garmin's integer value (running or cycling,
   following the Running / Cycling toggle) within 12 months before the shown date (`FitnessMath.LAST_CHANGE_DAYS`),
   `Changed from 41 to 42 on 12 Nov`; without one, `No change since <first estimate within the 12 months>`, and no
@@ -95,13 +96,15 @@ Same screen as every metric (`ux-metric-detail.md`), with these differences:
 - **Ranges:** 30D, 90D (default), 1Y, All (3 years, and the earlier years read on request). 7D is hidden: there would
   usually be 0–2 points.
 - **All years** (All): one dot per estimate without a line between them, and the median of each calendar year as a solid
-  `onSurface` line with an edge in the colour of the card over the dots of that year (`ChartLevel`), on a labelled axis fitted to the data, without a filled area.
+  `onSurface` line from the first to the last estimate of that year (`yearLevels`, `ChartLevel`), on a labelled axis
+  fitted to the data, without a filled area.
+  The dots show through the line, so each one is seen whole, also in a year whose estimates lie close to its median.
   Dots that would crowd (more than one per 4 dp) are 3 dp at 80 % instead of 4 dp. Each year's label stands in the middle
   of its year; where they do not fit, every second or third stays, and a year with a few weeks has none.
   The medians are written under the chart (`2024 41.2`, `Vo2YearList`, which Me shows too), one TalkBack stop. A year has a median only with at least
   3 estimates and when all its days from 1 January on were read: the last weeks of a year, or a year with a refused
-  request in it, would pass for the whole year. The
-  tooltip names the year; "Show day" shows only for days the screen can open (3 years).
+  request in it, would pass for the whole year. A year with estimates in a few weeks only keeps its median and a line as
+  short as they are. The tooltip names the year; "Show day" shows only for days the screen can open (3 years).
 - **Show earlier** (All, under the chart): reads one more year (13 blocks of 28 days, one request each), newest first,
   as quiet reads, after the usual history has loaded. While the screen is hidden no further request starts. The first failure, a 429 included, stops it: what arrived stays, the reason shows above the button,
   and the next tap goes on from there. The chart changes once, at the end. The oldest day read is remembered on the
@@ -205,10 +208,12 @@ about texts say **"Garmin's estimate"**. No Garmin or Firstbeat logos.
   26 September." (dates read with the month spelled out) / "Fitness age, 34.2 years. Actual age 35. Achievable 31.0."
   (an earlier day's value adds "Updated 30 November")
   The ⓘ button is its own node: "Why VO2max is not updating".
-- VO2max detail hero: "VO2max, 42 millilitres per kilogram per minute, 1.2 higher vs the 90 days before, Typical value
+- VO2max detail hero: "VO2max, 42 millilitres per kilogram per minute, 1.2 higher compared with the 90 days before,
+  Typical value
   of the last 90 days 42.0, before 40.8, Changed from 41 to 42 on 12 November, Running estimate · last updated Wed, 26 Nov"; stale: "…, No change since 1 July, No new estimate
   since 26 September". Dates in the new lines are read long (`DateSkeleton.DAY_MONTH_LONG`). While the value loads, both
-  fitness heroes show "—" and read "VO2max, loading"; without a value they read the text they show.
+  fitness heroes show "—" and read "VO2max, loading"; without a value they read the text they show, "Offline" without a
+  connection and "not loaded" for any other failure, as the daily metrics do.
 - Charts: a summary ("VO2max over 90 days: 10 estimates, from 40.6 to 42.3, latest 42.3 on 26 November", then
   "Usual range 40.4 to 42.4 millilitres per kilogram per minute." when the band shows) and
   `customActions` "Previous estimate" / "Next estimate".

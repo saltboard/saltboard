@@ -109,9 +109,11 @@ in the last 12 months.
 - **The day** of the estimate: "fitness estimate, Dec 21". More than 60 days old, it reads "No new estimate since Sep 28"
   and the number is muted.
 - **Two changes**, by the rules of `health.md` §2.3: the last 90 days against the 90 before, and the first year against
-  the last. Each is left out with too few estimates; the first also while the estimate is old. An arrow, a number and
+  the last, of those with estimates in at least three different months. Each is left out with too few estimates; the
+  first also while the estimate is old. An arrow, a number and
   words in the card's own text colour: no green for up, no red for down.
-- **The chart**: one dot per estimate and the typical value of each year as a line. The values stand under it as a
+- **The chart**: one dot per estimate and the typical value of each year as a line from its first to its last estimate,
+  as in the detail. The values stand under it as a
   list of years, the same as in the detail (`Vo2YearList`), never on the dots. It starts at the
   first estimate that is on the phone and needs more than 90 days of estimates. It is half as high as in the detail, so the
   two tiles under the card are whole on the first screen of a usual phone, and its dots have the quieter text colour of the
@@ -248,7 +250,8 @@ What is asked for and when: `android/docs/architecture.md` §10.1.
 ## 10. Accessibility
 
 - **TalkBack:** top bar → attribution → the cards in their order, each one stop in words: "VO2max, running, 48
-  millilitres per kilogram per minute, fitness estimate, December 21, 1.2 higher vs the 90 days before, …" with the
+  millilitres per kilogram per minute, fitness estimate, December 21, 1.2 higher compared with the 90 days before, …"
+  with the
   typical value of each year; then "Show earlier". "Resting heart rate, 52 beats per minute, average of 28 days, from 53 on
   November 23 to 51 on December 20". The changes are a heading per group and a stop per row, "Steps, last 28 days 10,180,
   before 8,950, 14% higher". "Not recently" is a heading with a stop per sport, "Bike, Last: August 2025". The own months are one stop with the title and the sentence; its actions "Previous month" and

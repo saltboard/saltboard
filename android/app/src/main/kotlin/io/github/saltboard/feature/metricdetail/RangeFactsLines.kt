@@ -32,9 +32,11 @@ import io.github.saltboard.core.ui.components.quietRowDetailStyle
 import io.github.saltboard.core.ui.components.rowValue
 import io.github.saltboard.core.ui.components.spokenDifference
 import io.github.saltboard.core.ui.components.spokenRowValue
+import io.github.saltboard.core.ui.inWords
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.signedInt
 import io.github.saltboard.core.ui.spokenDuration
+import io.github.saltboard.core.ui.spokenLabel
 import io.github.saltboard.core.ui.spokenList
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -94,7 +96,7 @@ internal fun WeighInCount(state: MetricDetailUiState, count: Int) {
 
 /** [text], with [value] at its end or under it; TalkBack reads [spoken]. */
 @Composable
-private fun Fact(text: String, value: String? = null, spoken: String = text) {
+private fun Fact(text: String, value: String? = null, spoken: String = text.inWords()) {
     BesideOrBelow(
         wide = WidePart.Main,
         gap = SaltboardSpacing.xs,
@@ -149,15 +151,17 @@ private fun windowText(facts: RangeFacts, recent: String, before: String): Strin
 /** "Average score 78" with "+6" against the nights before. */
 @Composable
 private fun ScoreFact(facts: RangeFacts, score: ScoreChange) {
-    val average = stringResource(R.string.trends_average_score, Format.integer(score.recent))
+    val recent = Format.integer(score.recent)
     val before = score.before?.let {
-        windowText(facts, Format.integer(score.recent), Format.integer(it))
+        windowText(facts, recent, Format.integer(it))
     }
     val change = score.change?.takeIf { it.direction != Direction.Same }
     Fact(
-        average,
+        stringResource(R.string.trends_average_score, recent),
         value = change?.let { Bidi.isolate(signedInt(it.delta)) },
-        spoken = spokenList(listOfNotNull(average, before)),
+        spoken = spokenList(
+            listOfNotNull(spokenLabel(R.string.trends_average_score, recent), before),
+        ),
     )
 }
 

@@ -52,9 +52,12 @@ import io.github.saltboard.core.ui.chart.SaltboardLineChart
 import io.github.saltboard.core.ui.chart.chartAxisNumber
 import io.github.saltboard.core.ui.chart.niceTicks
 import io.github.saltboard.core.ui.components.SaltboardCard
+import io.github.saltboard.core.ui.readInWords
 import io.github.saltboard.core.ui.session.pagePart
 import io.github.saltboard.core.ui.spokenBpm
+import io.github.saltboard.core.ui.spokenLabel
 import io.github.saltboard.core.ui.spokenNoMinutes
+import io.github.saltboard.core.ui.spokenSentences
 import io.github.saltboard.core.ui.spokenValue
 import io.github.saltboard.core.ui.spokenWhole
 import io.github.saltboard.core.ui.theme.SaltboardSizes
@@ -214,7 +217,11 @@ private fun ActivityChartCard(chart: ActivityChart, charts: ActivityChartsUi, co
                     .semantics(mergeDescendants = true) { stateDescription = stateText },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(Modifier.weight(1f)) {
+                // Folded, the header says what the chart would; open, the chart says it itself.
+                val header = if (expanded) title else spoken
+                Column(
+                    Modifier.weight(1f).clearAndSetSemantics { contentDescription = header },
+                ) {
                     Text(title, style = MaterialTheme.typography.titleMedium)
                     Text(
                         summary,
@@ -365,19 +372,19 @@ private fun HrZonesCard(zones: HrZonesUi, color: Color, waterHrNote: Boolean) {
     }
     val description =
         stringResource(R.string.act_zones_chart_description, top.zone, spokenMinutes(top.seconds))
-    val source = when (zones.source) {
-        HrZoneSource.Watch -> stringResource(R.string.act_zones_source_watch)
+    val maxBpm = zones.maxBpm?.let(Format::integer).orEmpty()
+    val (source, spokenSource) = when (zones.source) {
+        HrZoneSource.Watch -> stringResource(R.string.act_zones_source_watch).let { it to it }
 
-        HrZoneSource.MaxHrDefault -> stringResource(
-            R.string.act_zones_source_default,
-            zones.maxBpm?.let(Format::integer).orEmpty(),
-        )
+        HrZoneSource.MaxHrDefault ->
+            stringResource(R.string.act_zones_source_default, maxBpm) to
+                spokenLabel(R.string.act_zones_source_default, maxBpm)
     }
     val notes = listOfNotNull(
-        source,
         if (!zones.fromWatchTotals) stringResource(R.string.act_zones_counted) else null,
         if (waterHrNote) stringResource(R.string.act_water_hr_note) else null,
     )
+    val shownNotes = (listOf(source) + notes).joinToString(" · ")
     SaltboardCard(Modifier.pagePart("zones")) {
         Column(
             Modifier.padding(SaltboardSpacing.cardPadding),
@@ -389,7 +396,8 @@ private fun HrZonesCard(zones: HrZonesUi, color: Color, waterHrNote: Boolean) {
                 modifier = Modifier.semantics { heading() },
             )
             Text(
-                notes.joinToString(" · "),
+                shownNotes,
+                Modifier.readInWords(shownNotes, spokenSentences(listOf(spokenSource) + notes)),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

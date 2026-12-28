@@ -227,6 +227,14 @@ class LapsCardTalkBackTest {
         assertRowReads("Warm up,", "9 minutes 2 seconds")
     }
 
+    /** The name of a step is the person's own word. */
+    @Test
+    fun aWorkoutStepCalledMaxIsReadAsWritten() {
+        val runs = fit("fit_workout_synthetic.zip")
+        show("running", runs.copy(laps = runs.laps.map { it.copy(stepName = "Max") }))
+        assertRowReads("Interval 1, Max,", "400 meters")
+    }
+
     /** The difference from the average is a time, never the "0:21" of a clock (#285). */
     @Test
     fun aLapReadsItsPaceDifferenceAsATime() {

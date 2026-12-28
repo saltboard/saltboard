@@ -100,6 +100,14 @@ class MainTopBarTalkBackTest {
         assertEquals(listOf("picker"), done)
     }
 
+    /** The title of an activity is the name a person gave it. */
+    @Test
+    fun aTitleIsReadAsWritten() {
+        title = "Max"
+        show(PHONE)
+        headings().single().assertReadsOnly("Max, Monday")
+    }
+
     @Test
     fun aNewPeriodIsReadPolitely() {
         show(PHONE)

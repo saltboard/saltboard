@@ -177,7 +177,7 @@ private fun TileRowScope.RecoveryTileOf(
         label = label,
         value = reading.number,
         unit = reading.unit.takeIf { unitBelow == null },
-        spoken = spokenReading(tile, label, reading, range, summary),
+        spoken = spokenReading(label, reading, summary),
         onClick = onClick,
         tone = tile.tone(),
         footer = { RecoveryLine(tile, reading, range) },
@@ -196,16 +196,12 @@ private fun TileRowScope.RecoveryTileOf(
 /** The number, its course with the lowest and highest value, and the usual range, for TalkBack. */
 @Composable
 private fun spokenReading(
-    tile: RecoveryTile,
     label: String,
     reading: RecoveryReading,
-    range: String?,
     summary: TrendsSummary,
 ): String {
-    val name =
-        if (tile == RecoveryTile.RestingHr) stringResource(R.string.fitness_factor_rhr) else label
-    val days = spokenHighLow(summary.days, reading.values) { Format.integer(it) } ?: range
-    val text = spokenList(listOf(name, reading.spokenNumber) + reading.lines + listOfNotNull(days))
+    val days = spokenHighLow(summary.days, reading.values) { Format.integer(it) }
+    val text = spokenList(listOf(label, reading.spokenNumber) + reading.lines + listOfNotNull(days))
     val band = reading.band ?: return text
     return describeUsualRange(text, Format.integer(band.start), Format.integer(band.endInclusive))
 }

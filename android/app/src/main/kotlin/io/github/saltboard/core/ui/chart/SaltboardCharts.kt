@@ -98,8 +98,8 @@ data class ChartLevel(val xRange: ClosedFloatingPointRange<Double>, val value: D
  * @param secondaryGapThreshold [gapThreshold] of the secondary series (e.g. weigh-in dots with a
  *   joined trend line); defaults to [gapThreshold].
  * @param levels values that each hold over a part of the X range (yearly medians), as solid 2.5 dp
- *   lines in [ChartInk.level] with an edge in [ChartInk.card] over the points, so they stand out
- *   from hundreds of them, with a small gap between neighbours.
+ *   lines in [ChartInk.level] with a small gap between neighbours. The points show through them, so
+ *   each one is seen whole and the lines still stand out from hundreds of them.
  * @param lastDot marks the latest point with a dot in this colour (a day that still runs).
  * @param onSelect called with the point index when the user selects a point (tap, drag or TalkBack
  *   action).
@@ -244,7 +244,18 @@ fun SaltboardLineChart(
             }
             drawPath(path, secondaryColor, style = stroke)
         }
-        // Hundreds of dots under the lines of their levels: smaller and lighter, so both read.
+        // The levels lie under the points and, lighter, over them ([LEVEL_VEIL_ALPHA]).
+        val drawLevels = { color: Color ->
+            levels.forEach { level ->
+                val (left, right) = span.between(
+                    fraction(level.xRange.start),
+                    fraction(level.xRange.endInclusive),
+                )
+                drawLevel(left, right, yToPx(level.value), color)
+            }
+        }
+        drawLevels(ink.level)
+        // Hundreds of dots on the lines of their levels: smaller and lighter, so both read.
         val crowded = levels.isNotEmpty() && count * 4.dp.toPx() > plot.width
         if (showPoints) {
             for (i in 0 until count) {
@@ -266,13 +277,7 @@ fun SaltboardLineChart(
             ).filter { it.size >= 2 || !showPoints }
             drawLineSegments(segments, lineColor, areaFill, plot)
         }
-        levels.forEach { level ->
-            val (left, right) = span.between(
-                fraction(level.xRange.start),
-                fraction(level.xRange.endInclusive),
-            )
-            drawLevel(left, right, yToPx(level.value), ink.level, edge = ink.card)
-        }
+        drawLevels(ink.level.copy(alpha = LEVEL_VEIL_ALPHA))
         if ((band != null || lastDot.isSpecified) && count > 0) {
             drawLatestDot(
                 lastDot.takeOrElse { bandColors.dot },
@@ -290,13 +295,25 @@ fun SaltboardLineChart(
 /** Opacity of the dots of [SaltboardLineChart] when they are many: still 3:1 on a card. */
 private const val CROWDED_DOT_ALPHA = 0.8f
 
-/** One [ChartLevel] from [left] to [right] at [y]: a line in [color] with an [edge] around it. */
-private fun DrawScope.drawLevel(left: Float, right: Float, y: Float, color: Color, edge: Color) {
-    // 1 dp off each end, so the lines of two neighbours stay apart at the same height.
-    val start = Offset(left + 1.dp.toPx(), y)
-    val end = Offset(maxOf(start.x, right - 1.dp.toPx()), y)
-    drawLine(edge, start, end, strokeWidth = 5.dp.toPx())
-    drawLine(color, start, end, strokeWidth = 2.5.dp.toPx())
+/**
+ * Opacity of a [ChartLevel] over the points it crosses: a point on the line is seen through it, and
+ * the line stays one line in the middle of many.
+ */
+private const val LEVEL_VEIL_ALPHA = 0.6f
+
+/**
+ * One [ChartLevel] from [left] to [right] at [y] in [color]: 1 dp off each end, so the lines of two
+ * neighbours stay apart at the same height, but never shorter than 4 dp, a point's width.
+ */
+private fun DrawScope.drawLevel(left: Float, right: Float, y: Float, color: Color) {
+    val half = maxOf((right - left) / 2 - 1.dp.toPx(), 2.dp.toPx())
+    val middle = (left + right) / 2
+    drawLine(
+        color,
+        Offset(middle - half, y),
+        Offset(middle + half, y),
+        strokeWidth = 2.5.dp.toPx(),
+    )
 }
 
 /**

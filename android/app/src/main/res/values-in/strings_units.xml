@@ -5,7 +5,7 @@
      Missing keys fall back to English. Keep placeholders
      (%1$s, %2$d…) exactly as in values/. Unit symbols stay international (km, kg, °C) except "km/jam";
      thousands are "rb" (ribu). Indonesian plurals have one form ("other"). -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="units_title">Satuan</string>
     <string name="units_metric">Metrik</string>
     <string name="units_imperial">Imperial</string>
@@ -145,4 +145,33 @@
     </plurals>
     <string name="unit_spoken_vo2max_fraction">%1$s mililiter per kilogram per menit</string>
     <string name="unit_spoken_years">%1$s tahun</string>
+    <!-- TalkBack: the short labels of this language, each followed by its spoken form in whole words -->
+    <string-array name="spoken_labels" tools:ignore="InconsistentArrays">
+        <item>@string/act_hr_avg_max_sheet</item>
+        <item>Denyut jantung rata-rata adalah rata-rata selama aktivitas, ombak, atau lap yang sedang Anda lihat; denyut jantung maksimum adalah pembacaan tertingginya.</item>
+        <item>@string/act_hot_season_note</item>
+        <item>Lari di musim panas. Pace dan denyut jantung tidak bisa langsung dibandingkan dengan bulan-bulan yang lebih sejuk.</item>
+        <item>@string/act_stat_max_speed</item>
+        <item>Kecepatan maksimum</item>
+        <item>@string/act_stat_avg_hr</item>
+        <item>Denyut jantung rata-rata</item>
+        <item>@string/act_stat_max_hr</item>
+        <item>Denyut jantung maksimum</item>
+        <item>@string/act_run_max</item>
+        <item>maksimum %1$s</item>
+        <item>@string/act_zones_source_default</item>
+        <item>Zona bawaan dari denyut jantung maksimum %1$s denyut per menit</item>
+        <item>@string/fitness_vo2_change_before</item>
+        <item>%1$s dibandingkan %2$s hari sebelumnya</item>
+        <item>@string/metric_legend_usual_band</item>
+        <item>Pita berarsir adalah denyut jantung istirahat Anda yang biasa (rata-rata %1$s hari ± %2$s denyut per menit).</item>
+        <item>@string/metric_min</item>
+        <item>Minimum</item>
+        <item>@string/metric_max</item>
+        <item>Maksimum</item>
+        <item>@string/today_vitals_rhr</item>
+        <item>@string/fitness_factor_rhr</item>
+        <item>@string/trends_active_kcal</item>
+        <item>Kilokalori aktif</item>
+    </string-array>
 </resources>

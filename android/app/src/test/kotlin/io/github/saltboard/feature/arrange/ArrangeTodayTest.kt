@@ -131,7 +131,7 @@ class ArrangeTodayTest {
                 "Intensity, 2 of 9",
                 "Calories, 3 of 9",
                 "Sleep, 4 of 9",
-                "Resting HR, HRV and stress, 5 of 9",
+                "Resting heart rate, HRV, Stress, 5 of 9",
                 "Heart rate, 6 of 9",
                 "Body Battery & stress, 7 of 9",
                 "Blood oxygen (SpO2), 8 of 9, No data from your watch yet",
