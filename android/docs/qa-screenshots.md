@@ -363,12 +363,14 @@ media repository's `README.md` and `AGENTS.md`.
   `share-image_typical-day_loaded_en_fs100_1080x1920_light_at-run-night-story-map-winter.png`, with the image's size in px
   in place of the window. In a run of [several sets](#several-sets-in-one-run) the set comes first:
   `set2_week_typical-day_loaded_en_fs100_411x914_light.png`. The PNGs carry no metadata chunks (`tEXt`, `iTXt`, `zTXt`,
-  `eXIf`, `tIME`, `gAMA`, `iCCP`), so two identical renders give byte-identical files.
+  `eXIf`, `tIME`, `gAMA`, `iCCP`), so two identical renders give byte-identical files. They are compressed without loss
+  ([below](#the-callable-render-qa-renderyml)): every pixel keeps its exact colour.
 
 ## The callable render (`qa-render.yml`)
 
 `.github/workflows/qa-render.yml` is the render part of the job, callable only (`on: workflow_call`). It renders one
-commit of `saltboard/saltboard`, strips the PNG metadata and uploads the PNGs as an artifact of the **calling** run.
+commit of `saltboard/saltboard`, strips the PNG metadata, compresses the PNGs and uploads
+them as an artifact of the **calling** run.
 It publishes nothing and has no outputs: the caller knows the artifact name, because it passes it in.
 
 | Input | What | Default |
@@ -412,6 +414,11 @@ jobs:
   lengths, CRCs, `IEND`); a broken file fails the run. It runs in the job that ran the rendered code, which can
   change the steps after it, so it is a convenience and not a check a caller can rely on: a caller that publishes the
   artifact validates every file itself.
+- **Compression.** Skia writes PNGs fast, not small. A step packs each one again without loss: zlib's best level, no line
+  filter, which suits flat colours and text, and no alpha channel when it is opaque everywhere (then the file is RGB
+  instead of RGBA). It uses Python's standard library only, takes older commits too, and leaves a PNG alone that would
+  not get smaller. The bytes depend on the zlib of the runner image, so after an image update an identical render can
+  give another file with the same pixels. `tools/test-qa-render-png.py` (run by CI) tests it.
 - **Settings.** Each settings key is passed to the render as the environment variable `QA_SCREENSHOT_<KEY>`
   (`QA_SCREENSHOT_SCREEN`, …), the variables Gradle reads (`qaScreenshotInputs` in `app/build.gradle.kts`).
   `seed=random` is replaced by a number from 1 to 999999999 before the render, which the job summary shows; the
@@ -480,7 +487,8 @@ and runs with `-PqaScreenshots`. Gradle passes the settings from the `QA_SCREENS
 4. draws the whole app as `MainActivity` does (`SaltboardRoot`), on the screen's tab (the `last_tab` and `trends_length`
    settings a cold start reads) with a detail screen pushed on top (`SaltboardApp`'s `launchRoute`); for `share-image`, only the app's `ShareCard` in
    the app's theme, from the synthetic `previewModel`;
-5. lets it load on the test's clock and saves the window as a PNG; `qa-render.yml` then strips its metadata chunks.
+5. lets it load on the test's clock and saves the window as a PNG; `qa-render.yml` then strips its metadata chunks and
+   compresses it without loss.
 
 An image waits about three seconds for its screen to settle, so the images are dealt out to four subclasses
 (`ScreenshotRenderTestPart1` to `…Part4`, every fourth image each), and Gradle runs each class in a process of its own

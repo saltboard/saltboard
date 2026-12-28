@@ -5,9 +5,9 @@ name: QA render
 
 # The render part of the QA screenshots job (android/docs/qa-screenshots.md), callable only: the "QA screenshots"
 # workflow of this repository and the workflow of the QA media repository call it. It renders one commit of the
-# source repository with synthetic data (ScreenshotRenderTest), strips the PNG metadata chunks and uploads the PNGs as
-# an artifact of the calling run, named by the caller. It publishes nothing: a caller that does has a job of its own for
-# it, which never runs the rendered code.
+# source repository with synthetic data (ScreenshotRenderTest), strips the PNG metadata chunks, compresses the PNGs
+# without loss and uploads them as an artifact of the calling run, named by the caller. It publishes nothing: a caller
+# that does has a job of its own for it, which never runs the rendered code.
 #
 # Security: read-only (`contents: read`), no secrets, no Actions cache (`cache-mode: none`), checkout by a
 # full commit SHA of the source repository only, verified after checkout. Before the checkout, the commit must be
@@ -529,6 +529,129 @@ jobs:
                   path.write_bytes(clean)
                   changed += 1
           print(f"Metadata stripped from {changed} of {len(paths)} PNGs.")
+
+      - name: Compress the PNGs
+        # Lossless: the same pixels in about two thirds of the bytes. Skia compresses fast and writes an alpha channel
+        # that is opaque everywhere; screens of flat colours and text get smaller with zlib's best level, no line
+        # filter and no alpha channel. The standard library is enough, so the job needs no other tool. A PNG of another
+        # kind than Skia writes stays as it is. tools/test-qa-render-png.py tests this step.
+        shell: python3 -I {0}
+        run: |
+          import itertools
+          import multiprocessing
+          import os
+          import pathlib
+          import struct
+          import sys
+          import time
+          import zlib
+
+          SIGNATURE = b"\x89PNG\r\n\x1a\n"
+
+
+          def chunks(data):
+              offset = len(SIGNATURE)
+              while offset < len(data):
+                  (length,) = struct.unpack(">I", data[offset:offset + 4])
+                  yield data[offset + 4:offset + 8], data[offset + 8:offset + 8 + length]
+                  offset += 12 + length
+
+
+          def chunk(kind, body):
+              return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
+
+
+          def unfilter(raw, stride, height):
+              """The lines of 4-byte pixels without their PNG line filters."""
+              low = int.from_bytes(b"\x7f" * stride)
+              lines, up = [], bytes(stride)
+              for y in range(height):
+                  start = y * (stride + 1)
+                  kind, line = raw[start], bytearray(raw[start + 1:start + 1 + stride])
+                  if kind == 1:  # Sub: a running sum per channel
+                      for c in range(4):
+                          line[c::4] = bytes(value & 255 for value in itertools.accumulate(line[c::4]))
+                  elif kind == 2:  # Up: all bytes of the line added at once, without carries between them
+                      a, b = int.from_bytes(line), int.from_bytes(up)
+                      line = (((a & low) + (b & low)) ^ ((a ^ b) & ~low)).to_bytes(stride)
+                  elif kind == 3:  # Average
+                      for i in range(stride):
+                          line[i] = (line[i] + ((line[i - 4] if i > 3 else 0) + up[i]) // 2) & 255
+                  elif kind == 4:  # Paeth
+                      for c in range(4):
+                          left = corner = 0
+                          for i in range(c, stride, 4):
+                              above = up[i]
+                              p = left + above - corner
+                              pa, pb, pc = abs(p - left), abs(p - above), abs(p - corner)
+                              best = left if pa <= pb and pa <= pc else above if pb <= pc else corner
+                              line[i] = left = (line[i] + best) & 255
+                              corner = above
+                  elif kind:
+                      raise ValueError("unknown line filter")
+                  up = bytes(line)
+                  lines.append(up)
+              return lines
+
+
+          def compress(data):
+              parts = list(chunks(data))
+              width, height, *kind = struct.unpack(">IIBBBBB", parts[0][1])
+              if kind != [8, 6, 0, 0, 0]:  # 8-bit RGBA, not interlaced
+                  return data
+              stride = 4 * width
+              size = height * (stride + 1)
+              raw = zlib.decompressobj().decompress(b"".join(body for name, body in parts if name == b"IDAT"), size + 1)
+              if len(raw) != size:
+                  raise ValueError("wrong amount of pixel data")
+              lines = unfilter(raw, stride, height)
+              opaque = all(line[3::4].count(255) == width for line in lines)
+              if opaque:
+                  kind[1] = 2  # RGB
+                  for y, line in enumerate(lines):
+                      rgb = bytearray(3 * width)
+                      for c in range(3):
+                          rgb[c::3] = line[c::4]
+                      lines[y] = bytes(rgb)
+              best = zlib.compressobj(9, zlib.DEFLATED, 15, 9)
+              pixels = best.compress(b"".join(b"\0" + line for line in lines)) + best.flush()
+              result, written = [SIGNATURE], False
+              for name, body in parts:
+                  if name == b"IHDR":
+                      body = struct.pack(">IIBBBBB", width, height, *kind)
+                  elif name == b"sBIT" and opaque:
+                      body = body[:3]
+                  elif name == b"IDAT":
+                      if written:
+                          continue
+                      body, written = pixels, True
+                  result.append(chunk(name, body))
+              smaller = b"".join(result)
+              return smaller if len(smaller) < len(data) else data
+
+
+          def compress_file(path):
+              data = path.read_bytes()
+              try:
+                  smaller = compress(data)
+              except (ValueError, zlib.error) as error:
+                  return path.name, len(data), 0, str(error)
+              if smaller != data:
+                  path.write_bytes(smaller)
+              return path.name, len(data), len(smaller), None
+
+
+          start = time.monotonic()
+          paths = sorted(pathlib.Path(os.environ["OUT"]).glob("*.png"))
+          with multiprocessing.get_context("fork").Pool() as pool:
+              results = pool.map(compress_file, paths, chunksize=1)
+          broken = [f"{name}: {error}" for name, _, _, error in results if error]
+          for line in broken:
+              print(f"::error::The pixels cannot be read, {line}.")
+          before, after = sum(result[1] for result in results), sum(result[2] for result in results)
+          print(f"{len(results)} PNGs: {before / 2**20:.1f} MiB before, {after / 2**20:.1f} MiB after,"
+                f" {time.monotonic() - start:.0f} s.")
+          sys.exit(bool(broken))
 
       - name: Summary
         if: always()

@@ -289,6 +289,7 @@ Studio) and JDK 21.
 | Release-notes changes script | repo root: `tools/test-build-changes.sh` | |
 | QA render commit check | repo root: `tools/test-qa-render-commit-check.sh` | |
 | QA render dependency store | repo root: `python3 tools/test-qa-render-store.py` | |
+| QA render compression | repo root: `python3 tools/test-qa-render-png.py` | |
 | Focused tests script | repo root: `tools/test-run-focused-tests.py` | |
 | Conventional Commits check | repo root: `tools/test-commits-check.sh` | |
 | Dependency verification | repo root: `tools/check-verification-metadata.py` (tests: `tools/test-check-verification-metadata.sh`, `python3 tools/test-dependency-changes.py`) | commit the checksums ([Dependency verification](#dependency-verification)) |
