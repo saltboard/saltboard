@@ -1510,7 +1510,7 @@ private fun part35() = SceneHalf(
     listOf(
         L(1020f, -2f, P_0a7529f5, G(0f, 20f, 0f, 152f, 0f to 0xFFF4F7F7L, 1f to 0xFFDFE8EAL), G(0f, 20f, 0f, 152f, 0f to 0xFF434E60L, 1f to 0xFF525866L)),
         L(1020f, 148f, P_b2cc5451, S(0xFFB9CBD1L), S(0xFF343D4AL)),
-        L(1020f, 152f, P_5eb45b9a, G(0f, 152f, 0f, 216f, 0f to 0xFFEFD3A4L, 1f to 0xFFDDB377L), G(0f, 152f, 0f, 216f, 0f to 0xFF7A5F49L, 1f to 0xFF574333L)),
+        L(1020f, 152f, P_5eb45b9a, G(0f, 152f, 0f, 216f, 0f to 0xFFEFD3A4L, 1f to 0xFFDDB377L), G(0f, 152f, 0f, 216f, 0f to 0xFF6A513CL, 1f to 0xFF574333L)),
         L(-5f, 130f, P_7296087b, S(0xFFFFFFFFL), S(0xFFA39C97L)),
         l_b9da1c2a(),
         l_90b211db(),

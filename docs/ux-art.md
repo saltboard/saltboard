@@ -332,7 +332,8 @@ lamps at night (`Scene.only` in `design/sport-art/`, `ArtScene.under` in the app
   skiing, and for running and walking in the mountains and the desert; a white and a red light on every bike. Water sports, downhill skiing and ice
   skating have only the moon.
 - **Halls** are lit by their lamps; their windows show the night sky with a few stars.
-- **Readable:** the figure and the colours of its gear keep 3:1 to what is behind them along most of their outline, in every setting and on every pool of light. Sails and
+- **Readable:** the figure and the colours of its gear keep 3:1 to what is behind them along most of their outline (a person at least 80 %, gear
+  60 %; the rest crosses court lines, snow tracks, spray or other gear), in every setting and on every pool of light. Sails and
   wings are dimmer at night, because the rider stands before them.
 
 `NightSceneTest` checks these rules, `ShareScenePlacementTest` the composition under both lights. **Outlines** are curves through the points of the data

@@ -19,7 +19,7 @@ PANE, APART = 58, 84  # the width of a window and from one to the next
 GYM = dict(wall=(('#FBF5EA', '#F1E4D2'), ('#474457', '#575058')), base=('#D9C7B0', '#3A3642'),
            floor=(('#A9C6CC', '#7FA6B1'), ('#48616D', '#33495A')), seam=('#8DB0B9', '#3B525F'))
 HALL = dict(wall=(('#F4F7F7', '#DFE8EA'), ('#434E60', '#525866')), base=('#B9CBD1', '#343D4A'),
-            floor=(('#EFD3A4', '#DDB377'), ('#7A5F49', '#574333')), seam=('#CFA468', '#5F4938'))
+            floor=(('#EFD3A4', '#DDB377'), ('#6A513C', '#574333')), seam=('#CFA468', '#5F4938'))
 
 
 def pair(colours, a=1.0, a_dark=None):

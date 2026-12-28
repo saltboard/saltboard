@@ -249,6 +249,7 @@ class Scene:
         """Everything painted inside the block is one part of the scene that is not its core (docs/ux-art.md 7.6):
 
         - 'Prop' (palm, tree, rock, buoy): moves sideways to where it is whole, shrinks to [min_scale], or goes
+        - 'Lamp' (street lamp, floodlight): moves a little sideways to where it is whole, or goes
         - 'Landmark' (summit flag, glass wall): stays where it is, and goes when there is no room for it
         - 'Scenery' (the small trees of a row): stays where it is, and goes when an edge would cut it
         - 'Window': stays, and goes when the text panel would hide a piece of it
