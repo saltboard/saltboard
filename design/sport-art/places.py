@@ -73,7 +73,7 @@ DAY['city'] = dict(shore=[(0, '#4FA9C6', 1), (1, '#94D6DB', 1)])
 
 
 # ------------------------------------------------------------------ the city
-GAPS = ((178, 262), (398, 482))  # where the skyline is low: places for the sun, on land and over the water (`water_shore.SUN_GAPS`)
+GAPS = ((174, 276), (394, 488))  # where the skyline is low: places for the sun, on land and over the water (`water_shore.SUN_GAPS`)
 
 
 def low(x, w=0.0):

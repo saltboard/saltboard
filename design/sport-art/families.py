@@ -95,7 +95,7 @@ def inline(k):
     path_lamps(sc)
     body, boots, wheels = inline_skater(300, PATH_Y, 50)
     stand(sc, ground_shadow(299, PATH_Y + 0.4, 21, 1.7), (299, PATH_Y), body.shape, boots)
-    with headlamp(sc, body, 50, PATH_Y, spare=True):
+    with headlamp(sc, body, 50, PATH_Y, spare=sc.place != 'forest'):
         sc.figure(body.shape)
         sc.gear(boots, 'accent3')
         sc.gear(wheels, 'ink')
