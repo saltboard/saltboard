@@ -87,6 +87,7 @@ on:
           - partly-loaded-period
           - vo2max-older-than-60-days
           - vo2max-six-years
+          - vo2max-uneven-years
           - resting-hr-insight
           - weigh-in-years-back
           - run-with-laps

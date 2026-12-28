@@ -31,12 +31,15 @@ internal object MeSamples {
     }
 
     private val years = listOf(
-        Vo2Year(2022, 44.3),
-        Vo2Year(2023, 45.1),
-        Vo2Year(2024, 46.4),
-        Vo2Year(2025, 45.9),
-        Vo2Year(2026, 48.0),
-    )
+        44.3 to 2022,
+        45.1 to 2023,
+        46.4 to 2024,
+        45.9 to 2025,
+        48.0 to 2026,
+    ).map { (median, year) ->
+        val days = estimates.map { it.date }.filter { it.year == year }
+        Vo2Year(median, days.first(), days.last(), days.distinctBy { it.month }.size)
+    }
 
     /** Five years, with both changes. */
     val sixYears = Vo2Hero(

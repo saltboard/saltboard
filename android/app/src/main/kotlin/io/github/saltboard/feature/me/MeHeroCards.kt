@@ -270,7 +270,10 @@ private fun usualHero(today: LocalDate): Vo2Hero {
     val window = DateRange.lastDays(today, DetailRange.All.days)
     val latest = Vo2Estimate(today, precise = 45.0, rounded = 45, sport = Vo2Sport.Running)
     val estimates = listOf(latest.copy(date = window.start), latest)
-    val years = (0..2).map { Vo2Year(today.year - 2 + it, 43.0 + it) }
+    val years = (0..2L).map {
+        val end = today.minusYears(2 - it)
+        Vo2Year(43.0 + it, first = end.withDayOfYear(1), last = end, months = Vo2Trend.MIN_MONTHS)
+    }
     return Vo2Hero(
         latest = latest,
         stale = false,

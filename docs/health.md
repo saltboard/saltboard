@@ -116,7 +116,9 @@ estimate with another:
 | Rule | Value |
 |---|---|
 | Recent change | median of the last 90 days against the 90 days before |
-| Change over the years | median of the first calendar year against the latest one |
+| Change over the years | median of the first calendar year against the latest one, of the years whose estimates lie in at least 3 different months (`Vo2Trend.MIN_MONTHS`): a few weeks, such as the first with a watch or a January, do not stand for their year. Without two such years there is no change |
+| A year with fewer months | keeps its median in the list of years and its line in the chart; it is only not compared |
+| The line of a year | from its first to its last estimate, on Me and in the detail: it says nothing about the months without one |
 | Least data | 3 estimates in each half or year, and every day of it read (a year from 1 January on): no median of a part |
 | Threshold | ±1 ml/kg/min on the shown medians; below it "about the same" |
 | A sport that is over | no estimate in the last 12 months: no Running / Cycling switch; the two are never merged |

@@ -21,6 +21,8 @@ import kotlin.math.sin
  *   as for a person who runs once or twice a week: about 45 a year, 1 to 15 days apart. They rise
  *   by 6 to the usual value, with better and worse months on the way. Also four cycling estimates
  *   two and a half years back.
+ * - [QaDataSet.Vo2MaxUnevenYears]: from December three calendar years back, every third day of the
+ *   months in [inUnevenYears].
  */
 class SyntheticVo2(
     private val dataSet: QaDataSet,
@@ -32,8 +34,11 @@ class SyntheticVo2(
 ) {
     private val changes = SyntheticChanges(dataSet, today)
     private val sixYears = dataSet == QaDataSet.Vo2MaxSixYears
-    private val first: LocalDate =
-        if (sixYears) LocalDate.of(today.year - YEARS_BACK, 3, 1) else firstDay
+    private val first: LocalDate = when {
+        sixYears -> LocalDate.of(today.year - YEARS_BACK, 3, 1)
+        dataSet == QaDataSet.Vo2MaxUnevenYears -> LocalDate.of(today.year - 3, 12, 1)
+        else -> firstDay
+    }
     private val last: LocalDate = if (dataSet == QaDataSet.Vo2MaxOlderThan60Days) {
         today.minusDays(GAP_DAYS + 1)
     } else {
@@ -64,10 +69,18 @@ class SyntheticVo2(
 
     /** One day in each [RUN_BLOCK_DAYS], a different one every time; else every third day. */
     private fun hasRun(day: LocalDate): Boolean {
+        if (dataSet == QaDataSet.Vo2MaxUnevenYears && !inUnevenYears(day)) return false
         if (!sixYears) return day.toEpochDay() % EVERY == 0L
         val offset = ChronoUnit.DAYS.between(first, day) % RUN_BLOCK_DAYS
         val block = day.minusDays(offset)
         return offset == (noise(block, SALT_DAY) * RUN_BLOCK_DAYS).toLong() % RUN_BLOCK_DAYS
+    }
+
+    /** Three weeks of the first year, and the second one without April to October. */
+    private fun inUnevenYears(day: LocalDate): Boolean = when (today.year - day.year) {
+        3 -> day.dayOfMonth <= FIRST_WEEKS_DAYS
+        2 -> day.monthValue !in BREAK_MONTHS
+        else -> true
     }
 
     private fun running(day: LocalDate): Double {
@@ -94,6 +107,8 @@ class SyntheticVo2(
         const val SPREAD = 0.8
         const val SALT_VALUE = 16
         const val SALT_DAY = 17
+        const val FIRST_WEEKS_DAYS = 21
+        val BREAK_MONTHS = 4..10
         const val RIDES = 4L
         const val RIDES_BACK_DAYS = 900L
         const val RIDE_EVERY = 9L

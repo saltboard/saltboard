@@ -271,7 +271,7 @@ internal fun ChartCanvas(
  * ([chartInk]), those of the card's own [CardTone] on a coloured one ([on]).
  *
  * @property level a value that holds over a stretch ([ChartLevel]).
- * @property card what lies behind the chart: the edge around a [level].
+ * @property card what lies behind the chart: the edge around the selected point.
  */
 @Immutable
 data class ChartInk(val label: Color, val grid: Color, val level: Color, val card: Color) {

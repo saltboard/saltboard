@@ -78,23 +78,52 @@ class Vo2TrendTest {
             upTo(day("2023-06-01"), 40.0, 41.04, 42.0) +
             upTo(day("2024-06-01"), 41.0, 42.0) +
             upTo(day("2026-06-01"), 44.0, 45.0, 46.0, 47.0)
+        fun medians(readFrom: String, date: LocalDate) =
+            Vo2Trend.yearMedians(estimates, day(readFrom), date).map { it.year to it.median }
+        assertEquals(listOf(2023 to 41.0, 2026 to 45.5), medians("2022-12-01", today))
         assertEquals(
-            listOf(Vo2Year(2023, 41.0), Vo2Year(2026, 45.5)),
-            Vo2Trend.yearMedians(estimates, readFrom = day("2022-12-01"), date = today),
-        )
-        assertEquals(
-            listOf(Vo2Year(2022, 39.0), Vo2Year(2023, 41.0)),
-            Vo2Trend.yearMedians(estimates, readFrom = day("2022-01-01"), date = day("2025-01-01")),
+            listOf(2022 to 39.0, 2023 to 41.0),
+            medians("2022-01-01", day("2025-01-01")),
         )
     }
 
     @Test
+    fun aYearKnowsWhereItsEstimatesLie() {
+        val days = listOf("2025-01-04", "2025-02-27", "2025-02-28", "2025-11-30").map(::day)
+        val year = Vo2Trend.yearMedians(
+            days.map { estimate(it, 44.0) },
+            readFrom = day("2025-01-01"),
+            date = today,
+        ).single()
+        assertEquals(Vo2Year(44.0, days.first(), days.last(), months = 3), year)
+    }
+
+    /** A year whose estimates lie in [months] different months. */
+    private fun year(year: Int, median: Double, months: Int = 12) = Vo2Year(
+        median,
+        first = LocalDate.of(year, 1, 5),
+        last = LocalDate.of(year, months, 20),
+        months = months,
+    )
+
+    @Test
     fun theYearsChangeIsTheFirstAgainstTheLatest() {
-        val years = listOf(Vo2Year(2022, 42.6), Vo2Year(2024, 48.0), Vo2Year(2026, 46.3))
+        val years = listOf(year(2022, 42.6), year(2024, 48.0), year(2026, 46.3))
         val change = Vo2Trend.yearsChange(years)!!
         assertEquals(2022 to 2026, change.first.year to change.last.year)
         assertEquals(3.7, change.change.delta, eps)
         assertNull(Vo2Trend.yearsChange(years.take(1)))
+    }
+
+    /** A few weeks do not stand for their year, at either end; without two whole ones no change. */
+    @Test
+    fun aYearOfAFewWeeksIsNotCompared() {
+        val short = year(2022, 38.0, months = 2)
+        val years = listOf(short, year(2023, 42.0, months = 3), year(2024, 44.0), year(2025, 45.0))
+        val change = Vo2Trend.yearsChange(years + year(2026, 50.0, months = 1))!!
+        assertEquals(2023 to 2025, change.first.year to change.last.year)
+        assertEquals(3.0, change.change.delta, eps)
+        assertNull(Vo2Trend.yearsChange(listOf(short, year(2023, 42.0))))
     }
 
     private fun shown(

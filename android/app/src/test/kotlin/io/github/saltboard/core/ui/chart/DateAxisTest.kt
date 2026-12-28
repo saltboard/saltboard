@@ -38,13 +38,16 @@ class DateAxisTest {
     }
 
     @Test
-    fun aTypicalValueRunsOverItsYearInTheWindow() {
-        val window = range("2025-03-01", "2026-12-21")
-        val years = listOf(Vo2Year(2025, 45.9), Vo2Year(2026, 47.6))
+    fun aTypicalValueRunsFromTheFirstToTheLastEstimateOfItsYear() {
+        val window = range("2025-01-01", "2026-12-21")
+        fun day(text: String) = LocalDate.parse(text)
+        val years = listOf(
+            Vo2Year(45.9, day("2025-11-02"), day("2025-11-20"), months = 1),
+            Vo2Year(47.6, day("2026-01-03"), day("2026-12-19"), months = 12),
+        )
         val levels = yearLevels(years, window)
-        assertEquals(0.0, levels[0].xRange.start, 0.0)
-        assertEquals(levels[0].xRange.endInclusive, levels[1].xRange.start, 0.0)
-        assertEquals(dayX(window, window.endInclusive), levels[1].xRange.endInclusive, 0.0)
         assertEquals(listOf(45.9, 47.6), levels.map { it.value })
+        assertEquals(305.0..323.0, levels[0].xRange)
+        assertEquals(367.0..717.0, levels[1].xRange)
     }
 }

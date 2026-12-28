@@ -13,8 +13,21 @@ import kotlin.math.floor
 /** The VO2max medians of the last days ([recent]) and of as many days before, with the [change]. */
 data class Vo2Medians(val recent: Double, val before: Double, val change: Change)
 
-/** The median of the VO2max estimates of one calendar [year], to one decimal. */
-data class Vo2Year(val year: Int, val median: Double)
+/**
+ * The median of the VO2max estimates of one calendar year, to one decimal.
+ *
+ * @property first the day of the year's first estimate.
+ * @property last the day of its last one.
+ * @property months in how many different months its estimates lie.
+ */
+data class Vo2Year(
+    val median: Double,
+    val first: LocalDate,
+    val last: LocalDate,
+    val months: Int,
+) {
+    val year: Int get() = first.year
+}
 
 /** The change from the median of the [first] year to that of the [last] one. */
 data class Vo2YearsChange(val first: Vo2Year, val last: Vo2Year, val change: Change)
@@ -34,6 +47,12 @@ object Vo2Trend {
 
     /** Fewer estimates than this have no median: one or two are single readings. */
     const val MIN_ESTIMATES = 3
+
+    /**
+     * A year with estimates in fewer different months stands for a part of the year only, such as
+     * the first weeks with a watch, so [yearsChange] leaves it out.
+     */
+    const val MIN_MONTHS = 3
 
     /**
      * The smallest span of a VO2max chart's axis in ml/kg/min (docs/health.md section 2.3): with a
@@ -61,7 +80,8 @@ object Vo2Trend {
     /**
      * The median of each calendar year up to [date], oldest first. A year counts only when it has
      * [MIN_ESTIMATES] estimates and was read from its first day on ([readFrom]): the median of the
-     * last weeks of a year would pass for the whole year's.
+     * last weeks of a year would pass for the whole year's. Whether its estimates are spread over
+     * enough of the year for a comparison is [yearsChange]'s question.
      */
     fun yearMedians(
         estimates: List<Vo2Estimate>,
@@ -71,13 +91,21 @@ object Vo2Trend {
         .groupBy { it.date.year }
         .toSortedMap()
         .filterKeys { !LocalDate.of(it, 1, 1).isBefore(readFrom) }
-        .mapNotNull { (year, inYear) -> median(inYear)?.let { Vo2Year(year, it) } }
+        .values
+        .mapNotNull { inYear -> median(inYear)?.let { yearOf(inYear.map(Vo2Estimate::date), it) } }
 
-    /** The first of [years] against the last; null with fewer than two years. */
+    private fun yearOf(days: List<LocalDate>, median: Double) =
+        Vo2Year(median, days.min(), days.max(), days.distinctBy { it.month }.size)
+
+    /**
+     * The first of [years] with estimates in at least [MIN_MONTHS] different months against the
+     * last such year; null with fewer than two of them.
+     */
     fun yearsChange(years: List<Vo2Year>): Vo2YearsChange? {
-        if (years.size < 2) return null
-        val first = years.first()
-        val last = years.last()
+        val spread = years.filter { it.months >= MIN_MONTHS }
+        if (spread.size < 2) return null
+        val first = spread.first()
+        val last = spread.last()
         return Vo2YearsChange(first, last, change(last.median, first.median))
     }
 
