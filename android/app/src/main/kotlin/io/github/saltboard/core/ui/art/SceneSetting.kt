@@ -172,7 +172,7 @@ object SceneClassifier {
         Early(66.0, 56.0, 2800.0),
 
         /** March: what fell in the winter still lies. */
-        Late(64.0, 50.0, 2300.0),
+        Late(60.0, 45.0, 2300.0),
 
         /** April: the far north and the high mountains. */
         Spring(66.0, 62.0, 2800.0),

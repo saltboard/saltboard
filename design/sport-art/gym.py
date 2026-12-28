@@ -89,7 +89,7 @@ def strength(k):
     gy, h = 194, 60
     platform = Polygon([(212, 203), (388, 203), (372, 180), (228, 180)])
     sc.add(platform, *pair(('#2F4C5E', '#1B2B38')))
-    wood = ('#E9C795', '#7A5F47')
+    wood = ('#E9C795', '#6A513C')
     check_ink(wood)
     sc.add(Polygon([(263, 203), (337, 203), (331, 180), (269, 180)]), *pair(wood))
     rack(sc, 396, 170, 50 / TALL)

@@ -188,8 +188,14 @@ class SceneClassifierTest {
     @Test
     fun inMarchMoreSnowIsLeftThanNovemberBrings() = assertSnow(
         "2027-03-10",
-        snowy = listOf(moscow, warsaw, zakopane, denver, highAlps, tromso, kiruna, rovaniemi),
-        bare = listOf(oslo, helsinki, montreal, paris, copenhagen, edinburgh, berlin, chamonix),
+        snowy = listOf(
+            moscow, warsaw, zakopane, denver, highAlps, tromso, kiruna, rovaniemi, oslo,
+            helsinki, montreal, minneapolis,
+        ),
+        bare = listOf(
+            sapporo, paris, copenhagen, edinburgh, hamburg, berlin, milan, chamonix,
+            vancouver, newYork, beijing, lisbon,
+        ),
     )
 
     @Test

@@ -7,17 +7,19 @@ from shapely import affinity
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
-from art import PAL, VH, X0, X1, lin, solid, stroke
+from art import PAL, VH, X0, X1, disc, lin, solid, stroke
+from lamps import glow
+from sky import stars
 
 FLOOR_Y = 152  # where the floor meets the back wall
 WINDOW = (60, 128)  # the top and the sill of the windows
 PANE, APART = 58, 84  # the width of a window and from one to the next
 
 # Colours as (light, dark) pairs. The dark walls are lit by lamps; the figure's light ink keeps 3:1 on them.
-GYM = dict(wall=(('#FBF5EA', '#F1E4D2'), ('#5B5762', '#6F6663')), base=('#D9C7B0', '#453F45'),
+GYM = dict(wall=(('#FBF5EA', '#F1E4D2'), ('#474457', '#575058')), base=('#D9C7B0', '#3A3642'),
            floor=(('#A9C6CC', '#7FA6B1'), ('#48616D', '#33495A')), seam=('#8DB0B9', '#3B525F'))
-HALL = dict(wall=(('#F4F7F7', '#DFE8EA'), ('#55606B', '#67696C')), base=('#B9CBD1', '#3C444C'),
-            floor=(('#EFD3A4', '#DDB377'), ('#7A5F49', '#574333')), seam=('#CFA468', '#5F4938'))
+HALL = dict(wall=(('#F4F7F7', '#DFE8EA'), ('#434E60', '#525866')), base=('#B9CBD1', '#343D4A'),
+            floor=(('#EFD3A4', '#DDB377'), ('#6A513C', '#574333')), seam=('#CFA468', '#5F4938'))
 
 
 def pair(colours, a=1.0, a_dark=None):
@@ -52,6 +54,7 @@ def windows(sc, floor_y, top=WINDOW[0], sill=WINDOW[1], patches=True):
         sc.add(frames, *pair(('#FFFFFF', '#A39C97')))
         sky = [PAL[t]['sky'] for t in ('light', 'dark')]
         sc.add(panes, *[lin(0, top - 30, 0, sill, *stops) for stops in sky])
+        stars(sc, within=panes)
         # Trees far outside, so that the panes read as glass.
         crowns = unary_union([affinity.scale(Point(m + dx, sill + 3).buffer(1, quad_segs=6), w, h) for m in middles
                               for dx, w, h in ((-20, 13, 15), (0, 12, 10), (19, 14, 18))]).intersection(panes)
@@ -62,10 +65,18 @@ def windows(sc, floor_y, top=WINDOW[0], sill=WINDOW[1], patches=True):
         if patches:
             sun_on_floor(sc, middles, floor_y)
         lamps = [m + APART / 2 for m in middles[:-1]]
-        for r, a in ((30, 0.10), (17, 0.20)):
-            sc.add(unary_union([Point(m, lamp).buffer(r, quad_segs=7) for m in lamps]), *pair(('#FFE2A6', '#FFE2A6'), 0.0, a))
-        sc.add(unary_union([box(m - 0.6, 0, m + 0.6, lamp) for m in lamps]), *pair(('#0B3550', '#1B2938')))
-        sc.add(unary_union([Point(m, lamp).buffer(5.2, quad_segs=6) for m in lamps]), *pair(('#FFFDF6', '#FFEFC9')))
+        with sc.only('dark'):
+            for m in lamps:
+                glow(sc, m, lamp, 40, '#FFE2A6', 0.6)
+        with sc.only('light'), sc.exactly():
+            sc.add(unary_union([box(m - 0.6, 0, m + 0.6, lamp) for m in lamps]), solid('#0B3550'))
+            sc.add(unary_union([disc(m, lamp, 5.2) for m in lamps]), solid('#FFFDF6'))
+    # At night a lamp that is cut by the edge of the image would be a bright splinter there: it goes, and only its light stays.
+    for m in lamps:
+        globe = disc(m, lamp, 5.2)
+        with sc.only('dark'), sc.exactly(), sc.part('Scenery', whole=globe):
+            sc.add(box(m - 0.6, 0, m + 0.6, lamp), solid('#1B2938'))
+            sc.add(globe, solid('#FFEFC9'))
 
 
 def sun_on_floor(sc, middles, floor_y):

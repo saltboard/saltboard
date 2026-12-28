@@ -26,9 +26,6 @@ SHORES = LAKES + ['winter_coast']
 # The scenes of the sports that need other water inland than at sea.
 INLAND = {'surf': water.surf_inland}
 
-# The shore is painted after the sky, the sun and the far water: the first three layers of `art.add_sky_sea`.
-SHORE_AT = 3
-
 SUN_GAPS = ((205, 268), (400, 480))  # where the far land is low, left and right of the rider: places for the sun
 
 
@@ -166,8 +163,8 @@ def with_shore(motif, setting, paints):
     base = base()
     sc = copy.copy(base)
     layers = [(g, paints.get(i, p)) for i, (g, p) in enumerate(base.layers)]
-    assert [p['kind'] for p in base.parts][:1] == ['Sun'] and base.parts[0]['layers'] == [1, 3], base.name
+    at = base.shore_at
     far = [(g, p) for g, p in shore(setting).layers if path_d(g)]
-    sc.layers = layers[:SHORE_AT] + far + layers[SHORE_AT:]
-    sc.parts = [dict(p, layers=[i if i < SHORE_AT else i + len(far) for i in p['layers']]) for p in base.parts]
+    sc.layers = layers[:at] + far + layers[at:]
+    sc.parts = [dict(p, layers=[i if i < at else i + len(far) for i in p['layers']]) for p in base.parts]
     return sc

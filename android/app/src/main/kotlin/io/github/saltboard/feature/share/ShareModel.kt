@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.share
 
+import io.github.saltboard.core.ui.art.SceneLight
 import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.art.SportMotif
 import io.github.saltboard.core.ui.art.sceneChanges
@@ -149,18 +150,18 @@ fun showSurfModeSwitch(scene: SportMotif?, auto: SceneSetting): Boolean =
     scene != null && sceneChanges(scene, auto)
 
 /**
- * How the sport scene is painted for a share [style]: the dark paints for Night (and Match theme in
- * dark mode), the light ones otherwise; Lagoon lays a teal wash ([wash], ARGB with alpha) over the
- * light paints so it keeps its brand tint.
+ * How the sport scene is painted for a share style: under the moon for Night (and Match theme in dark
+ * mode), under the sun otherwise; Lagoon lays a teal wash ([wash], ARGB with alpha) over the scene so it
+ * keeps its brand tint.
  */
-data class ShareSceneTint(val dark: Boolean, val wash: Long?)
+data class ShareSceneTint(val light: SceneLight, val wash: Long?)
 
 /** The [ShareSceneTint] of [style], with Match theme resolved by [darkTheme]. */
 fun shareSceneTint(style: ShareStyle, darkTheme: Boolean): ShareSceneTint =
     when (style.resolve(darkTheme)) {
-        ShareStyle.Night -> ShareSceneTint(dark = true, wash = null)
-        ShareStyle.Lagoon -> ShareSceneTint(dark = false, wash = LAGOON_SCENE_WASH)
-        else -> ShareSceneTint(dark = false, wash = null)
+        ShareStyle.Night -> ShareSceneTint(SceneLight.Moon, wash = null)
+        ShareStyle.Lagoon -> ShareSceneTint(SceneLight.Sun, LAGOON_SCENE_WASH)
+        else -> ShareSceneTint(SceneLight.Sun, wash = null)
     }
 
 /** Lagoon's wash over the scene: the lagoon aqua `#38C2C4` at 18 %. */

@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import io.github.saltboard.core.ui.art.SceneLight
 import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.art.SportMotif
 import io.github.saltboard.core.ui.art.sportCore
@@ -30,8 +31,8 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * The share image stretches the scene's last row down to its bottom edge (SportArtBackdrop), so a
  * shape that touches that row without spanning the whole width becomes a column with a corner
- * below the scene (#266). Renders the real [ShareCard] for every motif × scene setting × light /
- * dark paints × Story / Post × with / without a map and checks that the image's last pixel row is
+ * below the scene (#266). Renders the real [ShareCard] for every motif × scene setting × sun /
+ * moon × Story / Post × with / without a map and checks that the image's last pixel row is
  * one colour (±2 per channel) wherever the image stretches the row. The generator checks the
  * same rule on the scene data (design/sport-art/art.py `check_bottom_row`).
  *
@@ -52,11 +53,11 @@ class ShareSceneBottomRowRenderTest {
     private data class Case(
         val sport: PreviewSport,
         val setting: SceneSetting,
-        val dark: Boolean,
+        val light: SceneLight,
         val format: ShareFormat,
         val map: Boolean,
     ) {
-        override fun toString() = "${sport.key} $setting dark=$dark $format map=$map"
+        override fun toString() = "${sport.key} $setting $light $format map=$map"
     }
 
     @Test
@@ -64,9 +65,9 @@ class ShareSceneBottomRowRenderTest {
         val sports = PreviewSport.entries.distinctBy { SportMotif.fromTypeKey(it.typeKey) }
         val cases = sports.flatMap { sport ->
             SceneSetting.entries.flatMap { setting ->
-                listOf(false, true).flatMap { dark ->
+                SceneLight.entries.flatMap { light ->
                     ShareFormat.entries.flatMap { format ->
-                        listOf(true, false).map { map -> Case(sport, setting, dark, format, map) }
+                        listOf(true, false).map { map -> Case(sport, setting, light, format, map) }
                     }
                 }
             }
@@ -132,12 +133,12 @@ class ShareSceneBottomRowRenderTest {
     /** The bottom (px) of the scene in the rendered image, as [ShareCard] places it. */
     private fun sceneBottom(case: Case, covers: ShareCovers): Float {
         val motif = checkNotNull(SportMotif.fromTypeKey(case.sport.typeKey))
-        val parts = sportSceneParts(motif, case.setting)
+        val parts = sportSceneParts(motif, case.setting, case.light)
         val core = sportCore(motif, case.setting)
         return shareScenePlacement(case.format, case.map, core, parts, covers).bottom
     }
 
-    /** The preview model of [case] with its scene setting and light or dark paints. */
+    /** The preview model of [case] with its scene setting under the sun or the moon. */
     private fun model(case: Case): ShareCardModel {
         val base = previewModel(
             PreviewCase(
@@ -159,7 +160,7 @@ class ShareSceneBottomRowRenderTest {
             secondary = base.secondary,
             showSweat = base.showSweat,
             scene = base.scene,
-            sceneTint = ShareSceneTint(dark = case.dark, wash = null),
+            sceneTint = ShareSceneTint(case.light, wash = null),
             sceneSetting = case.setting,
         )
     }

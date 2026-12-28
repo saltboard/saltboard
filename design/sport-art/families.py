@@ -28,8 +28,9 @@ from family_scene import FamScene, beside_land, land_env
 from figures import ground_shadow
 from gym import GYM_SCENES
 from land import BY_THE_SEA, COLD, add_person, add_shoes, promenade, ride, stand, warm
+from lamps import WHITE, floodlight, headlamp, pool as lamp_pool, street_lamp
 from land_figures import inline_skater, runner, scooter_rider, skateboarder
-from pool import pool
+from pool import pool as pool_swim
 from settings import fill_below, line
 from winter import SNOW
 
@@ -58,17 +59,25 @@ def path_env(sc):
         beside_land(sc)
 
 
+def path_lamps(sc):
+    """The lamps along the paved path at night."""
+    for x in (240, 366):
+        street_lamp(sc, x, 172)
+
+
 # ------------------------------------------------------------------ board family (land)
 def skate(k):
     sc = on_wheels('Skateboarding: a skater rolling along the promenade, low with the arms out', k)
     path_env(sc)
     sc.foreground()
+    path_lamps(sc)
     body, deck, wheels = skateboarder(300, PATH_Y, 52)
     stand(sc, ground_shadow(300, PATH_Y + 0.2, 17, 1.6), (300, PATH_Y), body.shape, deck, wheels)
-    sc.gear(wheels, 'ink')
-    sc.figure(body.shape)
-    sc.gear(deck, 'accent')
-    warm(sc, body, 52, 6, 'accent')
+    with headlamp(sc, body, 52, PATH_Y, spare=True):
+        sc.gear(wheels, 'ink')
+        sc.figure(body.shape)
+        sc.gear(deck, 'accent')
+        warm(sc, body, 52, 6, 'accent')
     return sc
 
 
@@ -76,12 +85,14 @@ def inline(k):
     sc = on_wheels('Inline skating: a skater pushing off along the promenade', k)
     path_env(sc)
     sc.foreground()
+    path_lamps(sc)
     body, boots, wheels = inline_skater(300, PATH_Y, 50)
     stand(sc, ground_shadow(299, PATH_Y + 0.4, 21, 1.7), (299, PATH_Y), body.shape, boots)
-    sc.figure(body.shape)
-    sc.gear(boots, 'accent3')
-    sc.gear(wheels, 'ink')
-    warm(sc, body, 50, 14, 'accent3')
+    with headlamp(sc, body, 50, PATH_Y, spare=True):
+        sc.figure(body.shape)
+        sc.gear(boots, 'accent3')
+        sc.gear(wheels, 'ink')
+        warm(sc, body, 50, 14, 'accent3')
     return sc
 
 
@@ -89,13 +100,15 @@ def scooter(k):
     sc = on_wheels('Scooter: a rider kicking a scooter along the promenade', k)
     path_env(sc)
     sc.foreground()
+    path_lamps(sc)
     body, frame, wheels, lid = scooter_rider(300, PATH_Y, 49)
     stand(sc, ground_shadow(302, PATH_Y + 0.2, 21, 1.6), (302, PATH_Y), body.shape, frame, wheels)
-    sc.gear(frame, 'accent2')
-    sc.figure(body.shape)
-    sc.gear(wheels, 'ink')
-    sc.gear(lid, 'accent2')
-    warm(sc, body, 49, 0, 'accent2', hat=False)
+    with headlamp(sc, body, 49, PATH_Y, spare=True):
+        sc.gear(frame, 'accent2')
+        sc.figure(body.shape)
+        sc.gear(wheels, 'ink')
+        sc.gear(lid, 'accent2')
+        warm(sc, body, 49, 0, 'accent2', hat=False)
     return sc
 
 
@@ -115,15 +128,20 @@ def track(k):
         sc.add(box(X0, 156, X1, 168), solid('#6DB27A'), solid('#2C5238'))
     tartan = box(X0, 166, X1, VH + 2)
     sc.add(tartan, lin(0, 166, 0, VH, (0, '#D8673F', 1), (1, '#B9502F', 1)),
-           lin(0, 166, 0, VH, (0, '#7A3A27', 1), (1, '#5E2C1F', 1)))
+           lin(0, 166, 0, VH, (0, '#65342D', 1), (1, '#4E2926', 1)))
     sc.add(unary_union([stroke([(X0, y), (X1, y)], 0.7 + 0.12 * i) for i, y in enumerate((167, 175, 185, 197, 211))]),
            solid('#FFFFFF', 0.9), solid('#FFFFFF', 0.6))
     if k == 'winter':
         beside_land(sc)
+    with sc.only('dark'):
+        lamp_pool(sc, 300, 190, 165, 21, WHITE, 0.11)
+    for x, to in ((214, 1), (386, -1)):
+        floodlight(sc, x, 165, 92, to)
     f = runner(300, 192.5, 46)
-    add_person(sc, f, tartan, f.body.shoes[1:])
-    add_shoes(sc, f, 'accent2')
-    warm(sc, f.body, 46, 6, 'accent2')
+    with headlamp(sc, f.body, 46, 192.5, spare=True):
+        add_person(sc, f, tartan, f.body.shoes[1:])
+        add_shoes(sc, f, 'accent2')
+        warm(sc, f.body, 46, 6, 'accent2')
     return sc
 
 
@@ -161,7 +179,8 @@ def mtb_ride(k):
     rx = 262
     gy = mtb_y(rx) + 1.5
     b = turned(mtb(rx, gy, 13.6), MTB_ANGLE, (rx, gy))
-    ride(sc, b, turned({'shadow': bike_shadow(rx, gy, 13.6, wheel=0.74, base=1.2)}, MTB_ANGLE, (rx, gy))['shadow'], 'accent3')
+    ride(sc, b, turned({'shadow': bike_shadow(rx, gy, 13.6, wheel=0.74, base=1.2)}, MTB_ANGLE, (rx, gy))['shadow'], 'accent3',
+         fall=math.tan(math.radians(MTB_ANGLE)))
     return sc
 
 
@@ -188,7 +207,7 @@ def gravel(k):
 
 
 RUN_BIKE = {'track': track, 'mtb': mtb_ride, 'gravel': gravel}
-INDOOR = {**GYM_SCENES, 'pool': pool}
+INDOOR = {**GYM_SCENES, 'pool': pool_swim}
 
 # Every family scene: key -> (Kotlin motif name, family, scene function).
 FAMILY = {}

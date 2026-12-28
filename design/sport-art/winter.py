@@ -25,6 +25,8 @@ import winter_figures as people
 from art import HORIZON, PAL, VH, X0, X1, board, lin, stroke, wave_y
 from family_scene import FamScene
 from settings import fill_below, line
+from lamps import headlamp
+from sky import lights, moon_glade
 from snow import cast, drifts, forest, grove, spruce
 from water_gear import curve, drops, ribbon
 
@@ -83,13 +85,12 @@ def twist_props(sc, palm_x=178, palm_y=176, board_x=430, board_y=172, palm_s=0.9
 def beach_env(sc, y):
     """The tropical beach that the snow from row [y] runs down to."""
     light, dark = PAL['light'], PAL['dark']
-    sc.sun_x = 452
     sc.add(box(X0, -2, X1, HORIZON + 40), lin(0, 0, 0, HORIZON, *light['sky']), lin(0, 0, 0, HORIZON, *dark['sky']))
-    sun = Point(sc.sun_x, HORIZON + 2).buffer(28, quad_segs=24).intersection(box(X0, -2, X1, HORIZON))
-    sc.add(sun, lin(0, HORIZON - 28, 0, HORIZON, *light['sun']), lin(0, HORIZON - 28, 0, HORIZON, *dark['sun']))
-    sc.sun(sun)
+    sun = Point(452, HORIZON + 2).buffer(28, quad_segs=24).intersection(box(X0, -2, X1, HORIZON))
+    lights(sc, sun, lin(0, HORIZON - 28, 0, HORIZON, *light['sun']))
     sc.add(box(X0, HORIZON, X1, VH + 2), lin(0, HORIZON, 0, VH, *light['far']), lin(0, HORIZON, 0, VH, *dark['far']))
     sc.addt(fill_below(line(140, 1.8, 70, 0.3)), 'w1')
+    moon_glade(sc, y - 6)
     shore = line(y - 6, 2.0, 160, 0.5)
     sc.add(fill_below(shore), lin(0, y - 8, 0, VH, *light['sand']), lin(0, y - 8, 0, VH, *dark['sand']))
     sc.addt(stroke(shore, 2.0), 'foam', 0.9, 0.7)
@@ -265,14 +266,15 @@ def ski_touring(k):
     sc.addp(unary_union([ribbon([(px, py + d) for px, py in mid], [0.8, 1.3, 1.5]) for d in (-3.4, 0.4)]).intersection(box(X0, 0, X1, 211.6)),
             'print', 0.95, 0.95)
     f = s['figure']
-    shadow(sc, x + 6, y, f.body.shape, s['pack'], s['skis'])
-    sc.gear(unary_union(s['poles']), 'ink')
-    sc.gear(unary_union(s['skins']), 'ink')
-    sc.gear(unary_union(s['skis']), 'accent2')
-    sc.figure(f.body.shape)
-    sc.gear(unary_union(s['boots']), 'accent3')
-    sc.gear(s['pack'], 'accent')
-    wear(sc, f.body, s['lean'])
+    with headlamp(sc, f.body, H, f.ground, slope=math.tan(math.radians(climb))):
+        shadow(sc, x + 6, y, f.body.shape, s['pack'], s['skis'])
+        sc.gear(unary_union(s['poles']), 'ink')
+        sc.gear(unary_union(s['skins']), 'ink')
+        sc.gear(unary_union(s['skis']), 'accent2')
+        sc.figure(f.body.shape)
+        sc.gear(unary_union(s['boots']), 'accent3')
+        sc.gear(s['pack'], 'accent')
+        wear(sc, f.body, s['lean'])
     return sc
 
 
@@ -282,18 +284,19 @@ def xc_ski(k):
     forest_env(sc)
     sc.foreground()
     x, y = 304, 189
-    sc.addp(box(X0, y - 20, X1, y + 9), 'snow', 0.8, 0.12)
+    sc.addp(box(X0, y - 20, X1, y + 9), 'snow', 0.8, 0.04)
     for row in (y - 14.5, y - 11, y + 0.8, y + 5.2):
         sc.addp(box(X0, row - 0.8, X1, row + 0.8), 'print', 0.95, 0.95)
-        sc.addp(box(X0, row + 0.8, X1, row + 1.5), 'snow', 1.0, 0.35)
+        sc.addp(box(X0, row + 0.8, X1, row + 1.5), 'snow', 1.0, 0.18)
     beside_trail(sc)
     s = people.classic_skier(x, y, H)
     f = s['figure']
-    shadow(sc, x, y, f.body.shape, s['skis'], s['poles'])
-    sc.gear(unary_union(s['poles']), 'ink')
-    sc.gear(unary_union(s['skis']), 'accent')
-    sc.figure(f.body.shape)
-    wear(sc, f.body, s['lean'])
+    with headlamp(sc, f.body, H, y):
+        shadow(sc, x, y, f.body.shape, s['skis'], s['poles'])
+        sc.gear(unary_union(s['poles']), 'ink')
+        sc.gear(unary_union(s['skis']), 'accent')
+        sc.figure(f.body.shape)
+        wear(sc, f.body, s['lean'])
     return sc
 
 
@@ -303,7 +306,7 @@ def xc_skate(k):
     sc.foreground()
     x, y = 300, 191
     # The ribs of the groomer, wider apart towards the viewer.
-    sc.addp(box(X0, y - 23, X1, y + 17), 'snow', 0.9, 0.12)
+    sc.addp(box(X0, y - 23, X1, y + 17), 'snow', 0.9, 0.04)
     rows, row = [], y - 22.0
     while row < y + 16:
         gap = 1.9 + (row - y + 22) * 0.045
@@ -319,11 +322,12 @@ def xc_skate(k):
     beside_trail(sc)
     s = people.skate_skier(x, y, H)
     f = s['figure']
-    shadow(sc, x, y, f.body.shape, s['skis'], s['poles'])
-    sc.gear(unary_union(s['poles']), 'ink')
-    sc.gear(unary_union(s['skis']), 'accent3')
-    sc.figure(f.body.shape)
-    wear(sc, f.body, s['lean'], 'accent3')
+    with headlamp(sc, f.body, H, y):
+        shadow(sc, x, y, f.body.shape, s['skis'], s['poles'])
+        sc.gear(unary_union(s['poles']), 'ink')
+        sc.gear(unary_union(s['skis']), 'accent3')
+        sc.figure(f.body.shape)
+        wear(sc, f.body, s['lean'], 'accent3')
     return sc
 
 
@@ -347,12 +351,13 @@ def snowshoe(k):
         walls.append(p.difference(affinity.translate(p, 0.6, 1.5)))
     sc.addp(unary_union(prints), 'print', 0.95, 0.95)
     sc.addp(unary_union(walls), 'cast', 0.75, 0.9)
-    shadow(sc, x, y, f.body.shape, s['shoes'], s['poles'])
-    sc.gear(unary_union(s['poles']), 'ink')
-    sc.gear(unary_union(s['shoes']), 'accent')
-    sc.gear(unary_union(s['webs']), 'accent2')
-    sc.figure(f.body.shape)
-    wear(sc, f.body, s['lean'])
+    with headlamp(sc, f.body, H, y):
+        shadow(sc, x, y, f.body.shape, s['shoes'], s['poles'])
+        sc.gear(unary_union(s['poles']), 'ink')
+        sc.gear(unary_union(s['shoes']), 'accent')
+        sc.gear(unary_union(s['webs']), 'accent2')
+        sc.figure(f.body.shape)
+        wear(sc, f.body, s['lean'])
     return sc
 
 
@@ -369,7 +374,7 @@ def ice_skate(k):
     heaps = unary_union([affinity.scale(Point(px, wave_y(far, px)).buffer(1, quad_segs=6), w, h) for px, w, h in
                          ((settings.SEEN[0] + 17 * i, 13 + 5 * (i * 7 % 3), 2.2 + 0.7 * (i * 5 % 3)) for i in range(43))])
     sc.addp(affinity.translate(heaps, 1.5, 1.2), 'cast', 0.5, 0.6)
-    sc.addp(heaps, 'snow', 1.0, 0.75)
+    sc.addp(heaps, 'snow', 1.0, 0.24)
     beside_trail(sc, big=(388, 160, 60), small=(404, 161, 38), far=(190, 160, 38))
     cracks = [curve([(214, 173), (232, 171), (244, 174.5), (262, 172.5)], 3), curve([(244, 174.5), (250, 179), (246, 183)], 3),
               curve([(352, 176), (374, 179), (398, 176.5), (430, 180)], 3), curve([(374, 179), (380, 186), (372, 192)], 3)]
