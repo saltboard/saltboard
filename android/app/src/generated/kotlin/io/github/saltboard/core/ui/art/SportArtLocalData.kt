@@ -117,6 +117,21 @@ internal fun waterPaints(motif: SportMotif, setting: SceneSetting): Map<Int, Art
         SportMotif.Waterski to SceneSetting.Mountains -> waterWakeboardCoast()
         SportMotif.Waterski to SceneSetting.Winter -> waterWakeboardWinter()
         SportMotif.Waterski to SceneSetting.WinterCoast -> waterWakeboardWinter()
+        SportMotif.Scull to SceneSetting.Coast -> waterScullCoast()
+        SportMotif.Scull to SceneSetting.Countryside -> waterScullCoast()
+        SportMotif.Scull to SceneSetting.Mountains -> waterScullCoast()
+        SportMotif.Scull to SceneSetting.Winter -> waterScullWinter()
+        SportMotif.Scull to SceneSetting.WinterCoast -> waterScullWinter()
+        SportMotif.Kayak to SceneSetting.Coast -> waterKayakCoast()
+        SportMotif.Kayak to SceneSetting.Countryside -> waterKayakCoast()
+        SportMotif.Kayak to SceneSetting.Mountains -> waterKayakCoast()
+        SportMotif.Kayak to SceneSetting.Winter -> waterKayakWinter()
+        SportMotif.Kayak to SceneSetting.WinterCoast -> waterKayakWinter()
+        SportMotif.Sailing to SceneSetting.Coast -> waterSailingCoast()
+        SportMotif.Sailing to SceneSetting.Countryside -> waterSailingCoast()
+        SportMotif.Sailing to SceneSetting.Mountains -> waterSailingCoast()
+        SportMotif.Sailing to SceneSetting.Winter -> waterSailingWinter()
+        SportMotif.Sailing to SceneSetting.WinterCoast -> waterSailingWinter()
         SportMotif.OpenWater to SceneSetting.Coast -> waterOpenWaterCoast()
         SportMotif.OpenWater to SceneSetting.Countryside -> waterOpenWaterCoast()
         SportMotif.OpenWater to SceneSetting.Mountains -> waterOpenWaterCoast()
@@ -2164,6 +2179,90 @@ private fun waterSupWinter(): Map<Int, ArtPaints> = mapOf(
         21 to P(S(0xFF48728FL), S(0xFF578EB1L), S(0xFF173351L)),
         23 to P(S(0xFF355E7AL), S(0xFF4E86AAL), S(0xFF10253FL)),
         32 to P(S(0x405A86A2L), S(0x40669BBDL), S(0x401E4163L)),
+)
+
+/** Scull on the water of a temperate coast: environment layer index -> its paints. */
+private fun waterScullCoast(): Map<Int, ArtPaints> = mapOf(
+        0 to P(G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L), G(0f, 0f, 0f, 124f, 0f to 0xFF58B9EEL, 0.6f to 0xFF93D5F6L, 1f to 0xFFD3F0FAL), G(0f, 0f, 0f, 124f, 0f to 0xFF0A1434L, 0.6f to 0xFF1A2C5EL, 1f to 0xFF484482L)),
+        3 to P(G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), null, null),
+        14 to P(G(0f, 124f, 0f, 216f, 0f to 0xFFA6D3D9L, 1f to 0xFF6FAAB9L), G(0f, 124f, 0f, 216f, 0f to 0xFFACE0E9L, 1f to 0xFF6FC0D4L), G(0f, 124f, 0f, 216f, 0f to 0xFF2F6288L, 1f to 0xFF1C4767L)),
+        17 to P(S(0xFF4E95AAL), S(0xFF57AECBL), S(0xFF24526FL)),
+        19 to P(S(0xFF3B8099L), S(0xFF459EBFL), S(0xFF1C4460L)),
+        21 to P(S(0xFF2D6B86L), S(0xFF3990B2L), S(0xFF15354EL)),
+        23 to P(S(0xFF1F5573L), S(0xFF3387AAL), S(0xFF0E263BL)),
+        30 to P(S(0x4C3B8099L), S(0x4C459EBFL), S(0x4C1C4460L)),
+        39 to P(S(0xFF1F5573L), S(0xFF0A5A86L), S(0xFF2C8FC0L)),
+        41 to P(S(0x803B8099L), S(0x80459EBFL), S(0x801C4460L)),
+        43 to P(S(0x4C3B8099L), S(0x4C459EBFL), S(0x4C1C4460L)),
+)
+
+/** Scull on the water of snow: environment layer index -> its paints. */
+private fun waterScullWinter(): Map<Int, ArtPaints> = mapOf(
+        0 to P(G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L), G(0f, 0f, 0f, 124f, 0f to 0xFF6DB6E6L, 0.6f to 0xFFA6D3F0L, 1f to 0xFFE3F2FBL), G(0f, 0f, 0f, 124f, 0f to 0xFF0B1638L, 0.6f to 0xFF1D3264L, 1f to 0xFF4A5189L)),
+        3 to P(G(0f, 96f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL), null, null),
+        14 to P(G(0f, 124f, 0f, 216f, 0f to 0xFFB7CFDFL, 1f to 0xFF8AAEC6L), G(0f, 124f, 0f, 216f, 0f to 0xFFC3DDEBL, 1f to 0xFF97BFD8L), G(0f, 124f, 0f, 216f, 0f to 0xFF315A80L, 1f to 0xFF22466AL)),
+        17 to P(S(0xFF6C97B2L), S(0xFF79ABCAL), S(0xFF264E74L)),
+        19 to P(S(0xFF5A86A2L), S(0xFF669BBDL), S(0xFF1E4163L)),
+        21 to P(S(0xFF48728FL), S(0xFF578EB1L), S(0xFF173351L)),
+        23 to P(S(0xFF355E7AL), S(0xFF4E86AAL), S(0xFF10253FL)),
+        30 to P(S(0x4C5A86A2L), S(0x4C669BBDL), S(0x4C1E4163L)),
+        39 to P(S(0xFF355E7AL), S(0xFF0A5A86L), S(0xFF2C8FC0L)),
+        41 to P(S(0x805A86A2L), S(0x80669BBDL), S(0x801E4163L)),
+        43 to P(S(0x4C5A86A2L), S(0x4C669BBDL), S(0x4C1E4163L)),
+)
+
+/** Kayak on the water of a temperate coast: environment layer index -> its paints. */
+private fun waterKayakCoast(): Map<Int, ArtPaints> = mapOf(
+        0 to P(G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L), G(0f, 0f, 0f, 124f, 0f to 0xFF58B9EEL, 0.6f to 0xFF93D5F6L, 1f to 0xFFD3F0FAL), G(0f, 0f, 0f, 124f, 0f to 0xFF0A1434L, 0.6f to 0xFF1A2C5EL, 1f to 0xFF484482L)),
+        3 to P(G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), null, null),
+        14 to P(G(0f, 124f, 0f, 216f, 0f to 0xFFA6D3D9L, 1f to 0xFF6FAAB9L), G(0f, 124f, 0f, 216f, 0f to 0xFFACE0E9L, 1f to 0xFF6FC0D4L), G(0f, 124f, 0f, 216f, 0f to 0xFF2F6288L, 1f to 0xFF1C4767L)),
+        17 to P(S(0xFF4E95AAL), S(0xFF57AECBL), S(0xFF24526FL)),
+        19 to P(S(0xFF3B8099L), S(0xFF459EBFL), S(0xFF1C4460L)),
+        21 to P(S(0xFF2D6B86L), S(0xFF3990B2L), S(0xFF15354EL)),
+        23 to P(S(0xFF1F5573L), S(0xFF3387AAL), S(0xFF0E263BL)),
+        34 to P(S(0x803B8099L), S(0x80459EBFL), S(0x801C4460L)),
+        37 to P(S(0x4C3B8099L), S(0x4C459EBFL), S(0x4C1C4460L)),
+)
+
+/** Kayak on the water of snow: environment layer index -> its paints. */
+private fun waterKayakWinter(): Map<Int, ArtPaints> = mapOf(
+        0 to P(G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L), G(0f, 0f, 0f, 124f, 0f to 0xFF6DB6E6L, 0.6f to 0xFFA6D3F0L, 1f to 0xFFE3F2FBL), G(0f, 0f, 0f, 124f, 0f to 0xFF0B1638L, 0.6f to 0xFF1D3264L, 1f to 0xFF4A5189L)),
+        3 to P(G(0f, 96f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL), null, null),
+        14 to P(G(0f, 124f, 0f, 216f, 0f to 0xFFB7CFDFL, 1f to 0xFF8AAEC6L), G(0f, 124f, 0f, 216f, 0f to 0xFFC3DDEBL, 1f to 0xFF97BFD8L), G(0f, 124f, 0f, 216f, 0f to 0xFF315A80L, 1f to 0xFF22466AL)),
+        17 to P(S(0xFF6C97B2L), S(0xFF79ABCAL), S(0xFF264E74L)),
+        19 to P(S(0xFF5A86A2L), S(0xFF669BBDL), S(0xFF1E4163L)),
+        21 to P(S(0xFF48728FL), S(0xFF578EB1L), S(0xFF173351L)),
+        23 to P(S(0xFF355E7AL), S(0xFF4E86AAL), S(0xFF10253FL)),
+        34 to P(S(0x805A86A2L), S(0x80669BBDL), S(0x801E4163L)),
+        37 to P(S(0x4C5A86A2L), S(0x4C669BBDL), S(0x4C1E4163L)),
+)
+
+/** Sailing on the water of a temperate coast: environment layer index -> its paints. */
+private fun waterSailingCoast(): Map<Int, ArtPaints> = mapOf(
+        0 to P(G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L), G(0f, 0f, 0f, 124f, 0f to 0xFF58B9EEL, 0.6f to 0xFF93D5F6L, 1f to 0xFFD3F0FAL), G(0f, 0f, 0f, 124f, 0f to 0xFF0A1434L, 0.6f to 0xFF1A2C5EL, 1f to 0xFF484482L)),
+        3 to P(G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), null, null),
+        14 to P(G(0f, 124f, 0f, 216f, 0f to 0xFFA6D3D9L, 1f to 0xFF6FAAB9L), G(0f, 124f, 0f, 216f, 0f to 0xFFACE0E9L, 1f to 0xFF6FC0D4L), G(0f, 124f, 0f, 216f, 0f to 0xFF2F6288L, 1f to 0xFF1C4767L)),
+        17 to P(S(0xFF4E95AAL), S(0xFF57AECBL), S(0xFF24526FL)),
+        19 to P(S(0xFF3B8099L), S(0xFF459EBFL), S(0xFF1C4460L)),
+        21 to P(S(0xFF2D6B86L), S(0xFF3990B2L), S(0xFF15354EL)),
+        23 to P(S(0xFF1F5573L), S(0xFF3387AAL), S(0xFF0E263BL)),
+        30 to P(S(0xFF1F5573L), S(0xFF0A5A86L), S(0xFF2C8FC0L)),
+        36 to P(S(0xFF1F5573L), S(0xFF0A5A86L), S(0xFF2C8FC0L)),
+        37 to P(S(0x801F5573L), S(0x800A5A86L), S(0x802C8FC0L)),
+)
+
+/** Sailing on the water of snow: environment layer index -> its paints. */
+private fun waterSailingWinter(): Map<Int, ArtPaints> = mapOf(
+        0 to P(G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L), G(0f, 0f, 0f, 124f, 0f to 0xFF6DB6E6L, 0.6f to 0xFFA6D3F0L, 1f to 0xFFE3F2FBL), G(0f, 0f, 0f, 124f, 0f to 0xFF0B1638L, 0.6f to 0xFF1D3264L, 1f to 0xFF4A5189L)),
+        3 to P(G(0f, 96f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL), null, null),
+        14 to P(G(0f, 124f, 0f, 216f, 0f to 0xFFB7CFDFL, 1f to 0xFF8AAEC6L), G(0f, 124f, 0f, 216f, 0f to 0xFFC3DDEBL, 1f to 0xFF97BFD8L), G(0f, 124f, 0f, 216f, 0f to 0xFF315A80L, 1f to 0xFF22466AL)),
+        17 to P(S(0xFF6C97B2L), S(0xFF79ABCAL), S(0xFF264E74L)),
+        19 to P(S(0xFF5A86A2L), S(0xFF669BBDL), S(0xFF1E4163L)),
+        21 to P(S(0xFF48728FL), S(0xFF578EB1L), S(0xFF173351L)),
+        23 to P(S(0xFF355E7AL), S(0xFF4E86AAL), S(0xFF10253FL)),
+        30 to P(S(0xFF355E7AL), S(0xFF0A5A86L), S(0xFF2C8FC0L)),
+        36 to P(S(0xFF355E7AL), S(0xFF0A5A86L), S(0xFF2C8FC0L)),
+        37 to P(S(0x80355E7AL), S(0x800A5A86L), S(0x802C8FC0L)),
 )
 
 /** OpenWater on the water of a temperate coast: environment layer index -> its paints. */

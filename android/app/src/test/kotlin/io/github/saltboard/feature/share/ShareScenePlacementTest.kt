@@ -363,9 +363,15 @@ class ShareScenePlacementTest {
         /** Swimmers lie in the water. */
         val LYING = setOf(SportMotif.PoolSwim, SportMotif.OpenWater)
 
-        /** The whole kite or the boat on its rope takes room from the rider. */
-        val WITH_LARGE_GEAR =
-            setOf(SportMotif.Kitesurf, SportMotif.Wakeboard, SportMotif.Waterski)
+        /** The whole kite, boat or sail takes room from the person, who sits low in a boat. */
+        val WITH_LARGE_GEAR = setOf(
+            SportMotif.Kitesurf,
+            SportMotif.Wakeboard,
+            SportMotif.Waterski,
+            SportMotif.Scull,
+            SportMotif.Kayak,
+            SportMotif.Sailing,
+        )
 
         /** Panel and pill as `ShareCard` lays them out, the panel at its measured height and [extra] px. */
         fun covers(

@@ -1,0 +1,578 @@
+// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package io.github.saltboard.feature.share
+
+import io.github.saltboard.core.ui.session.SessionMetric
+import io.github.saltboard.core.ui.session.SessionMetricKind
+
+/** A sport with a scene and its synthetic activity. */
+enum class PreviewSport(
+    val key: String,
+    val typeKey: String,
+    val title: String,
+    val hero: SessionMetric,
+    val metrics: List<SessionMetric>,
+) {
+    Wakesurf(
+        "wakesurf",
+        "wakesurfing",
+        "Evening wakesurf",
+        SessionMetric(SessionMetricKind.Waves, "14", count = 14),
+        listOf(
+            SessionMetric(SessionMetricKind.LongestWave, "2:41"),
+            SessionMetric(SessionMetricKind.RidingTime, "21:35"),
+            SessionMetric(SessionMetricKind.MaxSpeed, "19.8", "km/h"),
+        ),
+    ),
+    Wakeboard(
+        "wakeboard",
+        "wakeboarding",
+        "Lake laps",
+        SessionMetric(SessionMetricKind.Duration, "48:10"),
+        listOf(
+            SessionMetric(SessionMetricKind.MaxSpeed, "36.2", "km/h"),
+            SessionMetric(SessionMetricKind.AvgHr, "138", "bpm"),
+            SessionMetric(SessionMetricKind.Calories, "412", "kcal"),
+        ),
+    ),
+    Surf(
+        "surf",
+        "surfing_v2",
+        "Dawn patrol",
+        SessionMetric(SessionMetricKind.Waves, "11", count = 11),
+        listOf(
+            SessionMetric(SessionMetricKind.LongestWave, "0:24"),
+            SessionMetric(SessionMetricKind.RidingTime, "2:52"),
+            SessionMetric(SessionMetricKind.MaxSpeed, "27.4", "km/h"),
+        ),
+    ),
+    Kite(
+        "kitesurf",
+        "kiteboarding_v2",
+        "Kite session",
+        SessionMetric(SessionMetricKind.Distance, "34.6", "km"),
+        listOf(
+            SessionMetric(SessionMetricKind.Duration, "1:31:20"),
+            SessionMetric(SessionMetricKind.MaxSpeed, "41.3", "km/h"),
+            SessionMetric(SessionMetricKind.AvgHr, "129", "bpm"),
+        ),
+    ),
+    Windsurf(
+        "windsurf",
+        "windsurfing_v2",
+        "Windsurf",
+        SessionMetric(SessionMetricKind.Distance, "28.9", "km"),
+        listOf(
+            SessionMetric(SessionMetricKind.Duration, "1:20:45"),
+            SessionMetric(SessionMetricKind.MaxSpeed, "44.1", "km/h"),
+            SessionMetric(SessionMetricKind.Calories, "688", "kcal"),
+        ),
+    ),
+    Wingfoil(
+        "wingfoil",
+        "wing_foil",
+        "Wing foil",
+        SessionMetric(SessionMetricKind.Distance, "18.2", "km"),
+        listOf(
+            SessionMetric(SessionMetricKind.Duration, "1:05:10"),
+            SessionMetric(SessionMetricKind.MaxSpeed, "32.0", "km/h"),
+            SessionMetric(SessionMetricKind.AvgHr, "124", "bpm"),
+        ),
+    ),
+    Sup(
+        "sup",
+        "stand_up_paddleboarding",
+        "SUP tour",
+        SessionMetric(SessionMetricKind.Distance, "7.84", "km"),
+        listOf(
+            SessionMetric(SessionMetricKind.Duration, "1:22:30"),
+            SessionMetric(SessionMetricKind.AvgSpeed, "5.7", "km/h"),
+            SessionMetric(SessionMetricKind.Calories, "455", "kcal"),
+        ),
+    ),
+    Waterski(
+        "waterski",
+        "waterskiing",
+        "Slalom ski",
+        SessionMetric(SessionMetricKind.Duration, "32:15"),
+        listOf(
+            SessionMetric(SessionMetricKind.MaxSpeed, "52.6", "km/h"),
+            SessionMetric(SessionMetricKind.AvgHr, "142", "bpm"),
+            SessionMetric(SessionMetricKind.Calories, "301", "kcal"),
+        ),
+    ),
+    Pool(
+        "pool",
+        "lap_swimming",
+        "Pool swim",
+        SessionMetric(SessionMetricKind.Distance, "2,000", "m"),
+        listOf(
+            SessionMetric(SessionMetricKind.Duration, "41:20"),
+            SessionMetric(SessionMetricKind.Pace100, "2:04", "/100 m"),
+            SessionMetric(SessionMetricKind.Intervals, "8"),
+        ),
+    ),
+    OpenWater(
+        "open_water",
+        "open_water_swimming",
+        "Open-water swim",
+        SessionMetric(SessionMetricKind.Distance, "1.92", "km"),
+        listOf(
+            SessionMetric(SessionMetricKind.Duration, "38:55"),
+            SessionMetric(SessionMetricKind.Pace100, "2:01", "/100 m"),
+            SessionMetric(SessionMetricKind.AvgHr, "137", "bpm"),
+        ),
+    ),
+    Run(
+        "run",
+        "running",
+        "Morning run",
+        SessionMetric(SessionMetricKind.Distance, "10.24", "km"),
+        listOf(
+            SessionMetric(SessionMetricKind.Duration, "52:18"),
+            SessionMetric(SessionMetricKind.AvgPace, "5:06", "/km"),
+            SessionMetric(SessionMetricKind.AvgHr, "152", "bpm"),
+        ),
+    ),
+    Trail(
+        "trail",
+        "trail_running",
+        "Ridge trail",
+        SessionMetric(SessionMetricKind.Distance, "14.6", "km"),
+        listOf(
+            SessionMetric(SessionMetricKind.Duration, "1:38:02"),
+            SessionMetric(SessionMetricKind.ElevGain, "612", "m"),
+            SessionMetric(SessionMetricKind.AvgHr, "148", "bpm"),
+        ),
+    ),
+    Walk(
+        "walk",
+        "walking",
+        "Beach walk",
+        SessionMetric(SessionMetricKind.Distance, "5.31", "km"),
+        listOf(
+            SessionMetric(SessionMetricKind.Duration, "1:02:14"),
+            SessionMetric(SessionMetricKind.AvgPace, "11:43", "/km"),
+            SessionMetric(SessionMetricKind.Calories, "289", "kcal"),
+        ),
+    ),
+    Hike(
+        "hike",
+        "hiking",
+        "Summit hike",
+        SessionMetric(SessionMetricKind.Distance, "12.9", "km"),
+        listOf(
+            SessionMetric(SessionMetricKind.Duration, "4:12:30"),
+            SessionMetric(SessionMetricKind.ElevGain, "1,045", "m"),
+            SessionMetric(SessionMetricKind.Calories, "1,210", "kcal"),
+        ),
+    ),
+    Bike(
+        "bike",
+        "road_biking",
+        "Coast ride",
+        SessionMetric(SessionMetricKind.Distance, "62.4", "km"),
+        listOf(
+            SessionMetric(SessionMetricKind.Duration, "2:05:40"),
+            SessionMetric(SessionMetricKind.AvgSpeed, "29.8", "km/h"),
+            SessionMetric(SessionMetricKind.ElevGain, "540", "m"),
+        ),
+    ),
+    Strength(
+        "strength",
+        "strength_training",
+        "Strength",
+        SessionMetric(SessionMetricKind.Duration, "55:00"),
+        listOf(
+            SessionMetric(SessionMetricKind.AvgHr, "112", "bpm"),
+            SessionMetric(SessionMetricKind.MaxHr, "158", "bpm"),
+            SessionMetric(SessionMetricKind.Calories, "356", "kcal"),
+        ),
+    ),
+    Cardio(
+        "cardio",
+        "indoor_cardio",
+        "Indoor cardio",
+        SessionMetric(SessionMetricKind.Duration, "40:00"),
+        listOf(
+            SessionMetric(SessionMetricKind.AvgHr, "139", "bpm"),
+            SessionMetric(SessionMetricKind.MaxHr, "171", "bpm"),
+            SessionMetric(SessionMetricKind.Calories, "420", "kcal"),
+        ),
+    ),
+    Rowing(
+        "rowing",
+        "indoor_rowing",
+        "Indoor rowing",
+        SessionMetric(SessionMetricKind.Distance, "5.00", "km"),
+        listOf(
+            SessionMetric(SessionMetricKind.Duration, "20:50"),
+            SessionMetric(SessionMetricKind.Pace500, "2:05", "/500 m"),
+            SessionMetric(SessionMetricKind.AvgHr, "151", "bpm"),
+        ),
+    ),
+    AlpineSki(
+        "alpine_ski",
+        "resort_skiing",
+        "Powder morning",
+        SessionMetric(SessionMetricKind.Distance, "38.4", "km"),
+        listOf(
+            SessionMetric(SessionMetricKind.Duration, "4:05:20"),
+            SessionMetric(SessionMetricKind.MaxSpeed, "71.2", "km/h"),
+            SessionMetric(SessionMetricKind.Calories, "1,140", "kcal"),
+        ),
+    ),
+    Snowboard(
+        "snowboard",
+        "resort_snowboarding",
+        "Park laps",
+        SessionMetric(SessionMetricKind.Distance, "26.7", "km"),
+        listOf(
+            SessionMetric(SessionMetricKind.Duration, "3:12:45"),
+            SessionMetric(SessionMetricKind.MaxSpeed, "58.9", "km/h"),
+            SessionMetric(SessionMetricKind.AvgHr, "121", "bpm"),
+        ),
+    ),
+    SkiTouring(
+        "ski_touring",
+        "backcountry_skiing",
+        "Skin to the col",
+        SessionMetric(SessionMetricKind.ElevGain, "1,280", "m"),
+        listOf(
+            SessionMetric(SessionMetricKind.Distance, "14.2", "km"),
+            SessionMetric(SessionMetricKind.Duration, "5:21:10"),
+            SessionMetric(SessionMetricKind.AvgHr, "138", "bpm"),
+        ),
+    ),
+    XcClassic(
+        "xc_ski",
+        "cross_country_skiing_ws",
+        "Classic loop",
+        SessionMetric(SessionMetricKind.Distance, "18.6", "km"),
+        listOf(
+            SessionMetric(SessionMetricKind.Duration, "1:34:20"),
+            SessionMetric(SessionMetricKind.AvgSpeed, "11.8", "km/h"),
+            SessionMetric(SessionMetricKind.AvgHr, "146", "bpm"),
+        ),
+    ),
+    XcSkate(
+        "xc_skate",
+        "skate_skiing_ws",
+        "Skate intervals",
+        SessionMetric(SessionMetricKind.Distance, "21.3", "km"),
+        listOf(
+            SessionMetric(SessionMetricKind.Duration, "1:08:55"),
+            SessionMetric(SessionMetricKind.AvgSpeed, "18.5", "km/h"),
+            SessionMetric(SessionMetricKind.MaxHr, "181", "bpm"),
+        ),
+    ),
+    Snowshoe(
+        "snowshoe",
+        "snow_shoe_ws",
+        "Snowshoe walk",
+        SessionMetric(SessionMetricKind.Distance, "7.9", "km"),
+        listOf(
+            SessionMetric(SessionMetricKind.Duration, "2:28:40"),
+            SessionMetric(SessionMetricKind.ElevGain, "410", "m"),
+            SessionMetric(SessionMetricKind.Calories, "820", "kcal"),
+        ),
+    ),
+    IceSkate(
+        "ice_skate",
+        "skating_ws",
+        "Lake skate",
+        SessionMetric(SessionMetricKind.Distance, "12.4", "km"),
+        listOf(
+            SessionMetric(SessionMetricKind.Duration, "52:30"),
+            SessionMetric(SessionMetricKind.AvgSpeed, "14.2", "km/h"),
+            SessionMetric(SessionMetricKind.AvgHr, "128", "bpm"),
+        ),
+    ),
+    Foil(
+        "foil",
+        "e_foil",
+        "Foil glide",
+        SessionMetric(SessionMetricKind.Distance, "16.3", "km"),
+        listOf(
+            SessionMetric(SessionMetricKind.Duration, "58:40"),
+            SessionMetric(SessionMetricKind.MaxSpeed, "29.6", "km/h"),
+            SessionMetric(SessionMetricKind.AvgHr, "118", "bpm"),
+        ),
+    ),
+    Skateboard(
+        "skate",
+        "skate_boarding",
+        "Promenade cruise",
+        SessionMetric(SessionMetricKind.Distance, "9.4", "km"),
+        listOf(
+            SessionMetric(SessionMetricKind.Duration, "41:15"),
+            SessionMetric(SessionMetricKind.MaxSpeed, "24.8", "km/h"),
+            SessionMetric(SessionMetricKind.Calories, "305", "kcal"),
+        ),
+    ),
+    InlineSkate(
+        "inline",
+        "inline_skating",
+        "Sunset skate",
+        SessionMetric(SessionMetricKind.Distance, "21.7", "km"),
+        listOf(
+            SessionMetric(SessionMetricKind.Duration, "1:02:30"),
+            SessionMetric(SessionMetricKind.AvgSpeed, "20.8", "km/h"),
+            SessionMetric(SessionMetricKind.AvgHr, "141", "bpm"),
+        ),
+    ),
+    Scooter(
+        "scooter",
+        "scooter",
+        "Scooter ride",
+        SessionMetric(SessionMetricKind.Distance, "6.2", "km"),
+        listOf(
+            SessionMetric(SessionMetricKind.Duration, "28:10"),
+            SessionMetric(SessionMetricKind.AvgSpeed, "13.2", "km/h"),
+            SessionMetric(SessionMetricKind.Calories, "190", "kcal"),
+        ),
+    ),
+    Tennis(
+        "tennis",
+        "tennis",
+        "Doubles evening",
+        SessionMetric(SessionMetricKind.Duration, "1:28:40"),
+        listOf(
+            SessionMetric(SessionMetricKind.AvgHr, "128", "bpm"),
+            SessionMetric(SessionMetricKind.MaxHr, "171", "bpm"),
+            SessionMetric(SessionMetricKind.Calories, "702", "kcal"),
+        ),
+    ),
+    Padel(
+        "padel",
+        "padel",
+        "Padel with friends",
+        SessionMetric(SessionMetricKind.Duration, "1:30:00"),
+        listOf(
+            SessionMetric(SessionMetricKind.AvgHr, "134", "bpm"),
+            SessionMetric(SessionMetricKind.MaxHr, "176", "bpm"),
+            SessionMetric(SessionMetricKind.Calories, "760", "kcal"),
+        ),
+    ),
+    Pickleball(
+        "pickleball",
+        "pickleball",
+        "Pickleball drills",
+        SessionMetric(SessionMetricKind.Duration, "58:20"),
+        listOf(
+            SessionMetric(SessionMetricKind.AvgHr, "118", "bpm"),
+            SessionMetric(SessionMetricKind.MaxHr, "152", "bpm"),
+            SessionMetric(SessionMetricKind.Calories, "410", "kcal"),
+        ),
+    ),
+    Badminton(
+        "badminton",
+        "badminton",
+        "Badminton club",
+        SessionMetric(SessionMetricKind.Duration, "1:12:10"),
+        listOf(
+            SessionMetric(SessionMetricKind.AvgHr, "141", "bpm"),
+            SessionMetric(SessionMetricKind.MaxHr, "183", "bpm"),
+            SessionMetric(SessionMetricKind.Calories, "655", "kcal"),
+        ),
+    ),
+    TableTennis(
+        "table_tennis",
+        "table_tennis",
+        "Table tennis",
+        SessionMetric(SessionMetricKind.Duration, "45:30"),
+        listOf(
+            SessionMetric(SessionMetricKind.AvgHr, "109", "bpm"),
+            SessionMetric(SessionMetricKind.MaxHr, "146", "bpm"),
+            SessionMetric(SessionMetricKind.Calories, "260", "kcal"),
+        ),
+    ),
+    Squash(
+        "squash",
+        "squash",
+        "Squash match",
+        SessionMetric(SessionMetricKind.Duration, "48:15"),
+        listOf(
+            SessionMetric(SessionMetricKind.AvgHr, "156", "bpm"),
+            SessionMetric(SessionMetricKind.MaxHr, "188", "bpm"),
+            SessionMetric(SessionMetricKind.Calories, "590", "kcal"),
+        ),
+    ),
+    Track(
+        "track",
+        "track_running",
+        "Track 8 x 400",
+        SessionMetric(SessionMetricKind.Distance, "6.40", "km"),
+        listOf(
+            SessionMetric(SessionMetricKind.Duration, "28:44"),
+            SessionMetric(SessionMetricKind.AvgPace, "4:29", "/km"),
+            SessionMetric(SessionMetricKind.AvgHr, "163", "bpm"),
+        ),
+    ),
+    Treadmill(
+        "treadmill",
+        "treadmill_running",
+        "Treadmill tempo",
+        SessionMetric(SessionMetricKind.Distance, "8.00", "km"),
+        listOf(
+            SessionMetric(SessionMetricKind.Duration, "40:00"),
+            SessionMetric(SessionMetricKind.AvgPace, "5:00", "/km"),
+            SessionMetric(SessionMetricKind.AvgHr, "155", "bpm"),
+        ),
+    ),
+    Mtb(
+        "mtb",
+        "mountain_biking",
+        "Enduro loop",
+        SessionMetric(SessionMetricKind.Distance, "24.8", "km"),
+        listOf(
+            SessionMetric(SessionMetricKind.Duration, "2:12:30"),
+            SessionMetric(SessionMetricKind.ElevGain, "910", "m"),
+            SessionMetric(SessionMetricKind.AvgHr, "149", "bpm"),
+        ),
+    ),
+    Gravel(
+        "gravel",
+        "gravel_cycling",
+        "Gravel loop",
+        SessionMetric(SessionMetricKind.Distance, "71.5", "km"),
+        listOf(
+            SessionMetric(SessionMetricKind.Duration, "3:05:10"),
+            SessionMetric(SessionMetricKind.AvgSpeed, "23.2", "km/h"),
+            SessionMetric(SessionMetricKind.ElevGain, "780", "m"),
+        ),
+    ),
+    IndoorBike(
+        "indoor_bike",
+        "indoor_cycling",
+        "Zone 2 ride",
+        SessionMetric(SessionMetricKind.Duration, "1:00:00"),
+        listOf(
+            SessionMetric(SessionMetricKind.AvgSpeed, "31.4", "km/h"),
+            SessionMetric(SessionMetricKind.AvgHr, "132", "bpm"),
+            SessionMetric(SessionMetricKind.Calories, "640", "kcal"),
+        ),
+    ),
+    Scull(
+        "scull",
+        "rowing_v2",
+        "River rowing",
+        SessionMetric(SessionMetricKind.Distance, "8.40", "km"),
+        listOf(
+            SessionMetric(SessionMetricKind.Duration, "43:24"),
+            SessionMetric(SessionMetricKind.Pace500, "2:35", "/500 m"),
+            SessionMetric(SessionMetricKind.AvgHr, "144", "bpm"),
+        ),
+    ),
+    Kayak(
+        "kayak",
+        "kayaking_v2",
+        "Kayak tour",
+        SessionMetric(SessionMetricKind.Duration, "1:36:20"),
+        listOf(
+            SessionMetric(SessionMetricKind.MaxSpeed, "9.8", "km/h"),
+            SessionMetric(SessionMetricKind.Distance, "9.12", "km"),
+            SessionMetric(SessionMetricKind.AvgHr, "117", "bpm"),
+        ),
+    ),
+    Sailing(
+        "sailing",
+        "sailing",
+        "Afternoon sail",
+        SessionMetric(SessionMetricKind.Duration, "2:14:05"),
+        listOf(
+            SessionMetric(SessionMetricKind.MaxSpeed, "18.6", "km/h"),
+            SessionMetric(SessionMetricKind.Distance, "21.7", "km"),
+            SessionMetric(SessionMetricKind.AvgHr, "104", "bpm"),
+        ),
+    ),
+    Elliptical(
+        "elliptical",
+        "elliptical",
+        "Elliptical",
+        SessionMetric(SessionMetricKind.Duration, "35:00"),
+        listOf(
+            SessionMetric(SessionMetricKind.Calories, "368", "kcal"),
+            SessionMetric(SessionMetricKind.AvgHr, "136", "bpm"),
+            SessionMetric(SessionMetricKind.MaxHr, "158", "bpm"),
+        ),
+    ),
+    Stairs(
+        "stairs",
+        "stair_climbing",
+        "Stairs",
+        SessionMetric(SessionMetricKind.Duration, "25:00"),
+        listOf(
+            SessionMetric(SessionMetricKind.Calories, "292", "kcal"),
+            SessionMetric(SessionMetricKind.AvgHr, "147", "bpm"),
+            SessionMetric(SessionMetricKind.MaxHr, "169", "bpm"),
+        ),
+    ),
+    Yoga(
+        "yoga",
+        "yoga",
+        "Morning yoga",
+        SessionMetric(SessionMetricKind.Duration, "50:00"),
+        listOf(
+            SessionMetric(SessionMetricKind.Calories, "158", "kcal"),
+            SessionMetric(SessionMetricKind.AvgHr, "84", "bpm"),
+            SessionMetric(SessionMetricKind.MaxHr, "109", "bpm"),
+        ),
+    ),
+    Pilates(
+        "pilates",
+        "pilates",
+        "Pilates",
+        SessionMetric(SessionMetricKind.Duration, "45:00"),
+        listOf(
+            SessionMetric(SessionMetricKind.Calories, "171", "kcal"),
+            SessionMetric(SessionMetricKind.AvgHr, "92", "bpm"),
+            SessionMetric(SessionMetricKind.MaxHr, "121", "bpm"),
+        ),
+    ),
+    Climbing(
+        "climbing",
+        "indoor_climbing",
+        "Boulder evening",
+        SessionMetric(SessionMetricKind.Duration, "1:24:30"),
+        listOf(
+            SessionMetric(SessionMetricKind.Calories, "486", "kcal"),
+            SessionMetric(SessionMetricKind.AvgHr, "113", "bpm"),
+            SessionMetric(SessionMetricKind.MaxHr, "162", "bpm"),
+        ),
+    ),
+    Basketball(
+        "basketball",
+        "basketball",
+        "Pick-up game",
+        SessionMetric(SessionMetricKind.Duration, "1:05:15"),
+        listOf(
+            SessionMetric(SessionMetricKind.Calories, "618", "kcal"),
+            SessionMetric(SessionMetricKind.AvgHr, "148", "bpm"),
+            SessionMetric(SessionMetricKind.MaxHr, "184", "bpm"),
+        ),
+    ),
+    Football(
+        "football",
+        "soccer",
+        "Football training",
+        SessionMetric(SessionMetricKind.Duration, "1:02:40"),
+        listOf(
+            SessionMetric(SessionMetricKind.Calories, "655", "kcal"),
+            SessionMetric(SessionMetricKind.AvgHr, "151", "bpm"),
+            SessionMetric(SessionMetricKind.MaxHr, "187", "bpm"),
+        ),
+    ),
+    Golf(
+        "golf",
+        "golf",
+        "Back nine",
+        SessionMetric(SessionMetricKind.Duration, "2:18:30"),
+        listOf(
+            SessionMetric(SessionMetricKind.Calories, "624", "kcal"),
+            SessionMetric(SessionMetricKind.AvgHr, "98", "bpm"),
+            SessionMetric(SessionMetricKind.MaxHr, "127", "bpm"),
+        ),
+    ),
+}

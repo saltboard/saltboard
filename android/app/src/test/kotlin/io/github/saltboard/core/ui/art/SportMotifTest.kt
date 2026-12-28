@@ -42,10 +42,68 @@ class SportMotifTest {
         assertEquals(SportMotif.Strength, SportMotif.fromTypeKey("strength_training"))
         assertEquals(SportMotif.Cardio, SportMotif.fromTypeKey("indoor_cardio"))
         assertEquals(SportMotif.Rowing, SportMotif.fromTypeKey("indoor_rowing"))
-        assertNull("rowing on the water has no ergometer", SportMotif.fromTypeKey("rowing_v2"))
-        listOf("hiit", "elliptical", "stair_climbing").forEach {
-            assertEquals(it, SportMotif.Cardio, SportMotif.fromTypeKey(it))
+        assertEquals(SportMotif.Cardio, SportMotif.fromTypeKey("hiit"))
+    }
+
+    @Test
+    fun boatsGymMachinesAndMatsMapToTheirOwnScene() {
+        val boats = mapOf(
+            "rowing" to SportMotif.Scull,
+            "rowing_v2" to SportMotif.Scull,
+            "kayaking" to SportMotif.Kayak,
+            "kayaking_v2" to SportMotif.Kayak,
+            "sailing" to SportMotif.Sailing,
+            "sailing_v2" to SportMotif.Sailing,
+        )
+        val gym = mapOf(
+            "elliptical" to SportMotif.Elliptical,
+            "stair_climbing" to SportMotif.Stairs,
+            "yoga" to SportMotif.Yoga,
+            "pilates" to SportMotif.Pilates,
+        )
+        (boats + gym).forEach { (key, motif) ->
+            assertEquals(key, motif, SportMotif.fromTypeKey(key))
         }
+        assertTrue(boats.values.all { it.isWater })
+        assertTrue(gym.values.all { it.isIndoor })
+    }
+
+    /** The app knows no list of these keys: the words decide, in every form of the key. */
+    @Test
+    fun ballGamesAndClimbingAreFoundByTheirWord() {
+        val cases = mapOf(
+            "basketball" to SportMotif.Basketball,
+            "soccer" to SportMotif.Football,
+            "football" to SportMotif.Football,
+            "football_v2" to SportMotif.Football,
+            "golf" to SportMotif.Golf,
+            "bouldering" to SportMotif.Climbing,
+            "indoor_climbing" to SportMotif.Climbing,
+        )
+        cases.forEach { (key, motif) -> assertEquals(key, motif, SportMotif.fromTypeKey(key)) }
+        assertTrue(SportMotif.Climbing.isIndoor)
+        listOf(SportMotif.Basketball, SportMotif.Football, SportMotif.Golf).forEach {
+            assertFalse(it.name, it.isIndoor || it.isWater || it.isWinter)
+        }
+    }
+
+    @Test
+    fun aWordOfAnotherSportCatchesNoKeyByAccident() {
+        assertEquals(SportMotif.Padel, SportMotif.fromTypeKey("paddelball"))
+        assertEquals(SportMotif.Padel, SportMotif.fromTypeKey("paddle_tennis"))
+        assertEquals(SportMotif.Sup, SportMotif.fromTypeKey("stand_up_paddleboarding"))
+        assertEquals(SportMotif.Rowing, SportMotif.fromTypeKey("indoor_rowing"))
+        assertEquals(SportMotif.Windsurf, SportMotif.fromTypeKey("windsurfing"))
+        assertEquals(SportMotif.Hike, SportMotif.fromTypeKey("mountaineering"))
+        listOf(
+            "paddling",
+            "whitewater_rafting_kayaking",
+            "parasailing",
+            "american_football",
+            "disc_golf",
+            "ice_climbing",
+            "floor_climbing",
+        ).forEach { assertNull(it, SportMotif.fromTypeKey(it)) }
     }
 
     @Test
@@ -68,6 +126,9 @@ class SportMotifTest {
             SportMotif.Foil,
             SportMotif.Sup,
             SportMotif.Waterski,
+            SportMotif.Scull,
+            SportMotif.Kayak,
+            SportMotif.Sailing,
         )
         SportMotif.entries.forEach { assertEquals(it.name, it in water, it.isWater) }
         assertFalse(SportMotif.OpenWater.isWater)

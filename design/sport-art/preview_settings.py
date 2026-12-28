@@ -39,7 +39,7 @@ def sheet(rows, theme, path):
     for r, row in enumerate(tiles):
         for c, t in enumerate(row):
             img.paste(t, (gap + c * (tw + gap), gap + r * (th + gap)))
-    save_sheet(img if theme == 'day' else img.convert('RGB').quantize(colors=256, dither=Image.Dither.NONE), path, theme)
+    save_sheet(img, path)
 
 
 if __name__ == '__main__':

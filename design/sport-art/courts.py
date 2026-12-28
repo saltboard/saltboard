@@ -14,7 +14,7 @@ from family_scene import FamScene, IndoorScene
 from figures import ground_shadow
 from halls import check_ink, fade, hall, pair
 from lamps import WHITE, floodlight, pool
-from land import COLD, add_shoes, beside_both
+from land import add_shoes, beside_both
 from land_figures import TALL
 from view import View
 
@@ -74,13 +74,12 @@ def surround(sc, colours):
 
 def court_env(sc, x=300, trees=0):
     """The place of an outdoor court: the land of the setting behind a clipped hedge, with its trees or palms behind that. In
-    winter the game is under a roof. [trees]: see `settings.backdrop`."""
-    if sc.app_setting == 'winter':
+    winter the game is under a roof, unless the scene has the palette of a winter without snow. [trees]: see `settings.backdrop`."""
+    if sc.setting == 'winter':
         hall(sc)
         return
     sc.sky_key += ' court %d' % x
     settings.env(sc, EDGE, trees=trees)
-    assert sc.setting not in COLD
     if sc.setting != 'coast':  # the dune grass is lower than the hedge
         beside_both(sc, x - 88, x + 92, EDGE - 1, EDGE - 3)
     foot = box(X0, EDGE - 5, X1, EDGE + 1)
@@ -124,7 +123,7 @@ def net(sc, court, post, middle, over=0.0, group='net', near=None, deep=None):
 def floodlights(sc, x, y, *masts):
     """At night the court is lit: a wide pool of light around the player at ([x], [y]) and [masts] behind the court, each (x, the side it
     looks to). In winter the game is under the lamps of the hall."""
-    if sc.app_setting == 'winter':
+    if sc.setting == 'winter':
         return
     with sc.only('dark'):
         pool(sc, x, y, 165, 25, WHITE, 0.11)

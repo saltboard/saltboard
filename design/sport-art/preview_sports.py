@@ -43,7 +43,7 @@ def sheet(theme):
 def main(out):
     os.makedirs(out, exist_ok=True)
     for theme in THEMES:
-        save_sheet(sheet(theme), os.path.join(out, 'sports-%s' % theme), theme)
+        save_sheet(sheet(theme), os.path.join(out, 'sports-%s' % theme))
 
 
 if __name__ == '__main__':
