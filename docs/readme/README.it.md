@@ -38,7 +38,7 @@ I dati sono inventati e non appartengono a nessuna persona reale. Le schermate m
 <a href="../screenshots/me-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="Io: il VO2 max nel corso degli anni, l’età di fitness e la frequenza cardiaca a riposo" src="../screenshots/me-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>Immagine da condividere</b><br>
-<a href="../screenshots/share-image.webp"><img alt="Immagine da condividere: una corsa con percorso, distanza, durata e passo sopra il disegno di una persona che corre in spiaggia al tramonto" src="../screenshots/share-image.webp"></a>
+<a href="../screenshots/share-image.webp"><img alt="Immagine da condividere: una corsa con percorso, distanza, durata e passo sopra il disegno di una persona che corre in spiaggia di giorno" src="../screenshots/share-image.webp"></a>
 </td>
 </tr>
 </table>

@@ -38,7 +38,7 @@ Saltboard යනු **ඔබේම** Garmin Connect දත්ත වඩා ස�
 <a href="../screenshots/me-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="මම: වසර ගණනාවක VO2max, ෆිට්නස් වයස සහ විවේක හෘද ස්පන්දනය" src="../screenshots/me-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>බෙදාගන්නා රූපය</b><br>
-<a href="../screenshots/share-image.webp"><img alt="බෙදාගන්නා රූපයක්: හිරු බසින වෙරළක දුවන්නෙකුගේ චිත්‍රයක් මත දිවීමක මාර්ගය, දුර, කාලය සහ පේස්" src="../screenshots/share-image.webp"></a>
+<a href="../screenshots/share-image.webp"><img alt="බෙදාගන්නා රූපයක්: දහවල් වෙරළක දුවන්නෙකුගේ චිත්‍රයක් මත දිවීමක මාර්ගය, දුර, කාලය සහ පේස්" src="../screenshots/share-image.webp"></a>
 </td>
 </tr>
 </table>

@@ -1,7 +1,7 @@
 {
   "inputs": {
     "languages": "en",
-    "system": "screen=411x891 theme=light,dark",
+    "system": "screen=411x891 theme=light,dark time=1530",
     "app_settings": "units=metric, clock_format=24h"
   },
   "sets": {
@@ -13,7 +13,7 @@
     "share-image": {
       "screen": "share-image",
       "system": "theme=light",
-      "app_settings": "share_sport=run, share_style=sunset, share_format=story, share_background=map"
+      "app_settings": "share_sport=run, share_style=time-of-day, share_hour=12, share_format=story, share_background=map"
     }
   }
 }

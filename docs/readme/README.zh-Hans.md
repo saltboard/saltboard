@@ -38,7 +38,7 @@ Saltboard 是一款免费的开源 Android 应用，以更平静、更亲切的�
 <a href="../screenshots/me-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="我：历年的最大摄氧量、体能年龄和静息心率" src="../screenshots/me-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>分享图片</b><br>
-<a href="../screenshots/share-image.webp"><img alt="分享图片：一次跑步的路线、距离、时长和配速，下方是日落时分海滩上跑者的插画" src="../screenshots/share-image.webp"></a>
+<a href="../screenshots/share-image.webp"><img alt="分享图片：一次跑步的路线、距离、时长和配速，下方是白天海滩上跑者的插画" src="../screenshots/share-image.webp"></a>
 </td>
 </tr>
 </table>
