@@ -11,6 +11,7 @@ from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
 from art import PAL, VH, X0, X1, by_light, disc, lin, place, solid, stroke
+from boats import BOATS
 from figures import stroke_line
 from water_figures import HEAD, frame, person, polygon
 from water_gear import (WaterScene, calm, chop, curve, drops, flat, foil_board, hull_water, plume, ribbon, tow_boat, veil,
@@ -437,4 +438,4 @@ def open_water():
 
 
 WATER_SCENES = {'wakesurf': wakesurf, 'wakeboard': wakeboard, 'surf': surf, 'kitesurf': kitesurf, 'windsurf': windsurf,
-                'wingfoil': wingfoil, 'foil': foil, 'sup': sup, 'waterski': waterski, 'open_water': open_water}
+                'wingfoil': wingfoil, 'foil': foil, 'sup': sup, 'waterski': waterski, 'open_water': open_water, **BOATS}

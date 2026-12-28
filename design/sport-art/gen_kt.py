@@ -25,7 +25,8 @@ SPDX_HEADER = (
 # REUSE-IgnoreEnd
 
 NAMES = {'wakesurf':'Wakesurf','wakeboard':'Wakeboard','surf':'Surf','kitesurf':'Kitesurf','windsurf':'Windsurf',
- 'wingfoil':'Wingfoil','foil':'Foil','sup':'Sup','waterski':'Waterski','run':'Run','trail':'Trail','walk':'Walk','hike':'Hike',
+ 'wingfoil':'Wingfoil','foil':'Foil','sup':'Sup','waterski':'Waterski','scull':'Scull','kayak':'Kayak','sailing':'Sailing',
+ 'run':'Run','trail':'Trail','walk':'Walk','hike':'Hike',
  'open_water':'OpenWater','bike':'Bike'}
 CLOUD_W = 60
 parts=[]; mx=0; total=0; cores=[]

@@ -4,7 +4,7 @@
 """Generate the water-sport activity-type icons (android/docs/design.md section 10.2).
 
 Writes android/app/src/generated/kotlin/io/github/saltboard/core/ui/art/WaterSportIcons.kt: one filled 24 x 24
-ImageVector per board/boat water sport and `SportMotif.typeIcon()`, which `ActivityGlyph` shows instead of the
+ImageVector per board and towed water sport and `SportMotif.typeIcon()`, which `ActivityGlyph` shows instead of the
 group's generic Material "Surfing" icon. With --preview also design/icons/sport-types/preview.png: before (Material
 "Surfing" for every water sport) and after, in the activity glyph (Cookie9 tint + water accent) at 24 and 48 dp,
 light and dark, plus the large glyphs.
@@ -312,7 +312,7 @@ def kotlin(data: list[tuple[str, str, str]]) -> str:
         "// the app (no third-party icon data). Riders follow design/sport-art/README.md, Figure rules. Tinted by the",
         "// caller.",
         "",
-        "/** Filled 24 dp activity-type icons of the board and boat water sports (design.md 10.2). */",
+        "/** Filled 24 dp activity-type icons of the board and towed water sports (design.md 10.2). */",
         "object WaterSportIcons {",
     ]
     for name, doc, d in data:
@@ -340,8 +340,8 @@ def kotlin(data: list[tuple[str, str, str]]) -> str:
     out[-1:] = ["}", ""]
     out += [
         "/**",
-        " * The type icon for a board or boat water sport, or null for every other motif (they keep their",
-        " * group's Material icon). Open-water swimming is not a board sport and keeps the swimmer.",
+        " * The type icon for a board or towed water sport, or null for every other motif (they keep their",
+        " * type's Material icon): open-water swimming the swimmer, rowing the rower.",
         " */",
         "fun SportMotif.typeIcon(): ImageVector? = when (this) {",
     ]

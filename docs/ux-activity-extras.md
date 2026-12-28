@@ -334,7 +334,7 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   dynamic, so the image looks the same on every phone.
 - **Backdrop per sport ("Surf art" on):** so not every image looks the same, the backdrop is the activity's own
   sport scene (`SportArtData`: wakesurf boat wake, kite, windsurf sail, SUP, promenade run, trail, hike, beach walk, pool
-  lanes, open-water buoys, cycling road, gym, courts; `shareScene`, mapped by `SportMotif`). Its top
+  lanes, open-water buoys, boats, cycling road, gym, courts, pitches; `shareScene`, mapped by `SportMotif`). Its top
   row (sky) and bottom row (sea, sand, road or hills) are stretched to the image edges, so there are no seams. The style
   picks its light (`SceneLight`): the day under a high sun, Sunset under a low one, Night under the moon with stars and lamps (`ux-art.md` §7.7). Time of day takes the
   light of the hour, Match theme that of Sunset or Night (`ShareStyle.light`). With "Surf art" off, or for a sport without a scene, the generic

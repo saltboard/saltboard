@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 
 """Scene families beyond the first sports (docs/ux-art.md §8): the board family and more running and cycling scenes are here, the
-snow sports in winter.py, the racket and court sports in courts.py, the gym in gym.py and the pool in pool.py. `FAMILY` lists them all.
+snow sports in winter.py, the racket and court sports in courts.py, the other ball games in ball_games.py, the gym in gym.py,
+machines.py and mats.py, the climbing wall in climbing.py and the pool in pool.py. `FAMILY` lists them all.
 
 A family scene is built for every scene setting (`APP_SETTINGS`, the tropical default first) from shared parts: an
 environment (sky, backdrop, ground, side props) and a foreground (the subject: the figure, its equipment and what it
@@ -10,8 +11,8 @@ stands on). `FamScene.foreground()` marks where the foreground starts, so the ge
 each distinct environment and foreground once and the app joins them (SportArtFamilyData.kt).
 
 - Snow sports always get snow: they look the same in every setting but the tropical one, Surf mode's twist (winter.py).
-- Land sports (skate, inline, scooter, outdoor courts, track, gravel, MTB) take the setting's environment (settings.py).
-- Indoor sports (the gym, the pool, badminton, table tennis, squash) look the same everywhere.
+- Land sports (skate, inline, scooter, outdoor courts, football, golf, track, gravel, MTB) take the setting's environment (settings.py).
+- Indoor sports (the gym, the climbing wall, the pool, badminton, table tennis, squash) look the same everywhere.
 """
 import math
 import random
@@ -22,7 +23,9 @@ from shapely.ops import unary_union
 import props
 import settings
 from art import VH, X0, X1, lin, solid, stroke
+from ball_games import BALL_GAMES
 from bikes import bike_shadow, gravel_bike, mtb, turned
+from climbing import CLIMBING
 from courts import RACKET
 from family_scene import FamScene, beside_land, land_env
 from figures import ground_shadow
@@ -30,6 +33,8 @@ from gym import GYM_SCENES
 from land import BY_THE_SEA, COLD, add_person, add_shoes, promenade, ride, stand, warm
 from lamps import WHITE, floodlight, headlamp, pool as lamp_pool, street_lamp
 from land_figures import inline_skater, runner, scooter_rider, skateboarder
+from machines import MACHINES
+from mats import MAT_SCENES
 from pool import pool as pool_swim
 from settings import fill_below, line
 from winter import SNOW
@@ -207,7 +212,7 @@ def gravel(k):
 
 
 RUN_BIKE = {'track': track, 'mtb': mtb_ride, 'gravel': gravel}
-INDOOR = {**GYM_SCENES, 'pool': pool_swim}
+INDOOR = {**GYM_SCENES, 'pool': pool_swim, **MACHINES, **MAT_SCENES, **CLIMBING}
 
 # Every family scene: key -> (Kotlin motif name, family, scene function).
 FAMILY = {}
@@ -217,6 +222,8 @@ for _k, _f in BOARD.items():
     FAMILY[_k] = ('board', _f)
 for _k, _f in RACKET.items():
     FAMILY[_k] = ('racket', _f)
+for _k, _f in BALL_GAMES.items():
+    FAMILY[_k] = ('ball', _f)
 for _k, _f in RUN_BIKE.items():
     FAMILY[_k] = ('run_bike', _f)
 for _k, _f in INDOOR.items():
@@ -227,4 +234,6 @@ MOTIF = {'alpine_ski': 'AlpineSki', 'snowboard': 'Snowboard', 'ski_touring': 'Sk
          'inline': 'InlineSkate', 'scooter': 'Scooter', 'tennis': 'Tennis', 'padel': 'Padel',
          'pickleball': 'Pickleball', 'badminton': 'Badminton', 'table_tennis': 'TableTennis', 'squash': 'Squash',
          'track': 'Track', 'treadmill': 'Treadmill', 'mtb': 'Mtb', 'gravel': 'Gravel', 'indoor_bike': 'IndoorBike',
-         'rowing': 'Rowing', 'cardio': 'Cardio', 'strength': 'Strength', 'pool': 'PoolSwim'}
+         'rowing': 'Rowing', 'cardio': 'Cardio', 'strength': 'Strength', 'pool': 'PoolSwim',
+         'elliptical': 'Elliptical', 'stairs': 'Stairs', 'yoga': 'Yoga', 'pilates': 'Pilates', 'climbing': 'Climbing',
+         'basketball': 'Basketball', 'football': 'Football', 'golf': 'Golf'}

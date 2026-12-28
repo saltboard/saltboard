@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 """Contact sheets of the family scenes (families.py): one row per sport, one column per distinct scene setting (the
-tropical one is Surf mode), the share-image crop (420 of 600 units), light and dark (previews/family-<name>-*.png).
+tropical one is Surf mode), the share-image crop (420 of 600 units), light and dark (previews/family-<name>-*).
 
     python3 preview_families.py previews [family]
 """
@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 import families
 from family_scene import APP_SETTINGS
-from out import path_d, render_png, scene_svg_body
+from out import path_d, render_png, save_sheet, scene_svg_body
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = os.path.join(HERE, '../../android/app/src/main/res/font/roboto_flex.ttf')
@@ -69,9 +69,7 @@ def main(out, only=None, show_box=False):
         if only and fam != only:
             continue
         for theme in ('light', 'dark'):
-            path = os.path.join(out, 'family-%s-%s.png' % (fam, theme))
-            sheet(fam, theme, show_box).save(path, optimize=True)
-            print('wrote', path)
+            save_sheet(sheet(fam, theme, show_box), os.path.join(out, 'family-%s-%s' % (fam, theme)))
 
 
 if __name__ == '__main__':

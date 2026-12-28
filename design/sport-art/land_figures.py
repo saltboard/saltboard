@@ -45,7 +45,7 @@ class Figure:
         return (hx + (nx - hx) * up + self.facing * uy * out * self.h, hy + (ny - hy) * up - self.facing * ux * out * self.h)
 
 
-def posed(x, ground, h, lean, legs, arms, facing=1, look=0.0, shoulders=0.02, hips=0.01, build=1.0):
+def posed(x, ground, h, lean, legs, arms, facing=1, look=0.0, shoulders=0.02, hips=0.01, build=1.0, waist=None):
     """A person whose hip is over [x] and whose lowest sole is at [ground]. [lean]: the trunk, degrees forward. [legs] and
     [arms]: see `Figure`, the front one first, in the direction of [facing]."""
     def turn(p, a, r):
@@ -72,7 +72,7 @@ def posed(x, ground, h, lean, legs, arms, facing=1, look=0.0, shoulders=0.02, hi
             joint = (neck[0] - ux * 0.035 * h + side * abs(uy), neck[1] - uy * 0.035 * h + side * ux * facing)
             hands.append(turn(turn(joint, upper, UPPER_ARM * 0.9999), upper + bend, FOREARM * 0.9999))
         return neck, person(h, hip, neck, feet, hands, (-facing,) * 2, [facing if bend >= 0 else -facing for _, bend in arms], soles, shoulders=shoulders,
-                            hips=hips, look=look * facing, build=build)
+                            hips=hips, look=look * facing, build=build, waist=waist)
 
     _, body = build_at(ground)
     neck, body = build_at(ground - (max(s.bounds[3] for s in body.shoes) - ground))

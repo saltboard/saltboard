@@ -109,7 +109,12 @@ class FamilySceneTest {
     @Test
     fun outdoorCourtsMoveIntoTheHallInWinter() {
         val hall = sportArtScene(SportMotif.Badminton, SceneSetting.Coast).layers.first().d
-        listOf(SportMotif.Tennis, SportMotif.Padel, SportMotif.Pickleball).forEach { motif ->
+        listOf(
+            SportMotif.Tennis,
+            SportMotif.Padel,
+            SportMotif.Pickleball,
+            SportMotif.Basketball,
+        ).forEach { motif ->
             assertEquals(
                 motif.name,
                 hall,
@@ -120,6 +125,17 @@ class FamilySceneTest {
                 hall,
                 sportArtScene(motif, SceneSetting.Coast).layers.first().d,
             )
+        }
+    }
+
+    @Test
+    fun footballAndGolfStayOutdoorsInWinterOnBareGround() {
+        val hall = sportArtScene(SportMotif.Badminton, SceneSetting.Winter).layers.first().d
+        val bare = sportArtScene(SportMotif.Skateboard, SceneSetting.Winter).layers.first()
+        listOf(SportMotif.Football, SportMotif.Golf).forEach { motif ->
+            val sky = sportArtScene(motif, SceneSetting.Winter).layers.first()
+            assertNotEquals(motif.name, hall, sky.d)
+            assertEquals(motif.name, bare.light, sky.light)
         }
     }
 }

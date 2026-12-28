@@ -36,7 +36,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 KT_OUT = os.path.join(HERE, '../../android/app/src/generated/kotlin/io/github/saltboard/core/ui/art/SportArtLocalData.kt')
 
 MOTIF = {'wakesurf': 'Wakesurf', 'wakeboard': 'Wakeboard', 'surf': 'Surf', 'kitesurf': 'Kitesurf',
-         'windsurf': 'Windsurf', 'wingfoil': 'Wingfoil', 'foil': 'Foil', 'sup': 'Sup', 'waterski': 'Waterski', 'run': 'Run',
+         'windsurf': 'Windsurf', 'wingfoil': 'Wingfoil', 'foil': 'Foil', 'sup': 'Sup', 'waterski': 'Waterski',
+         'scull': 'Scull', 'kayak': 'Kayak', 'sailing': 'Sailing', 'run': 'Run',
          'trail': 'Trail', 'walk': 'Walk', 'hike': 'Hike', 'open_water': 'OpenWater', 'bike': 'Bike'}
 SETTING = {'coast': 'Coast', 'countryside': 'Countryside', 'winter': 'Winter', 'mountains': 'Mountains',
            'desert': 'Desert'}

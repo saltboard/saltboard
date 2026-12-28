@@ -3,6 +3,9 @@
 
 package io.github.saltboard.core.ui.art
 
+import io.github.saltboard.core.metric.isRowing
+import io.github.saltboard.core.metric.normalizedTypeKey
+
 /**
  * Sport motif of the surf art (design.md "Surf art"): which header scene and list accent an
  * activity type gets. Water sports first (the app's focus), then the other sports in the same
@@ -20,6 +23,11 @@ enum class SportMotif(val accent: GlyphAccent) {
     Foil(GlyphAccent.Water),
     Sup(GlyphAccent.Water),
     Waterski(GlyphAccent.Water),
+
+    /** Rowing on the water; the machine is [Rowing]. */
+    Scull(GlyphAccent.Water),
+    Kayak(GlyphAccent.Water),
+    Sailing(GlyphAccent.Water),
     Run(GlyphAccent.Road),
     Trail(GlyphAccent.Hills),
     Walk(GlyphAccent.Hills),
@@ -28,10 +36,16 @@ enum class SportMotif(val accent: GlyphAccent) {
     OpenWater(GlyphAccent.Water),
     Bike(GlyphAccent.Road),
 
-    // The gym (gym.py): the same room everywhere, each sport with its own machine.
+    // The gym (gym.py, machines.py, mats.py): the same room everywhere, each sport with its own
+    // machine or mat, and the climbing wall (climbing.py).
     Rowing(GlyphAccent.None),
     Strength(GlyphAccent.None),
     Cardio(GlyphAccent.None),
+    Elliptical(GlyphAccent.None),
+    Stairs(GlyphAccent.None),
+    Yoga(GlyphAccent.None),
+    Pilates(GlyphAccent.None),
+    Climbing(GlyphAccent.None),
 
     // Winter family (winter.py, docs/ux-art.md §8): always snow, and Surf mode's
     // twist in the tropics.
@@ -56,6 +70,11 @@ enum class SportMotif(val accent: GlyphAccent) {
     TableTennis(GlyphAccent.None),
     Squash(GlyphAccent.None),
 
+    // Other ball games (ball_games.py): a court, a pitch and a golf course in the setting.
+    Basketball(GlyphAccent.None),
+    Football(GlyphAccent.None),
+    Golf(GlyphAccent.None),
+
     // More running and cycling (families.py): the biggest audience gets its own scenes.
     Track(GlyphAccent.Road),
     Treadmill(GlyphAccent.None),
@@ -70,8 +89,8 @@ enum class SportMotif(val accent: GlyphAccent) {
      */
     val isIndoor: Boolean
         get() = when (this) {
-            PoolSwim, Badminton, TableTennis, Squash, Rowing, Strength, Cardio, Treadmill,
-            IndoorBike,
+            PoolSwim, Badminton, TableTennis, Squash, Rowing, Strength, Cardio, Elliptical, Stairs,
+            Yoga, Pilates, Climbing, Treadmill, IndoorBike,
             -> true
 
             else -> false
@@ -85,12 +104,15 @@ enum class SportMotif(val accent: GlyphAccent) {
         }
 
     /**
-     * A board or boat water sport, whose scene takes the water of the place it was in
+     * A board or boat sport, whose scene takes the water of the place it was in
      * (docs/ux-art.md §7.1). Swimming is not one of them.
      */
     val isWater: Boolean
         get() = when (this) {
-            Wakesurf, Wakeboard, Surf, Kitesurf, Windsurf, Wingfoil, Foil, Sup, Waterski -> true
+            Wakesurf, Wakeboard, Surf, Kitesurf, Windsurf, Wingfoil, Foil, Sup, Waterski, Scull,
+            Kayak, Sailing,
+            -> true
+
             else -> false
         }
 
@@ -118,6 +140,11 @@ enum class SportMotif(val accent: GlyphAccent) {
                 "waterski" in k || ("water" in k && "ski" in k) -> Waterski
 
                 "surf" in k -> Surf
+
+                // A key that names rafting too may be a raft, which is no kayak.
+                "kayak" in k && "raft" !in k -> Kayak
+
+                k.startsWith("sailing") -> Sailing
 
                 // Winter: snowboard before the ski rules (resort_snowboarding,
                 // backcountry_snowboarding), but Garmin's combined "skiing_snowboarding" types
@@ -187,11 +214,39 @@ enum class SportMotif(val accent: GlyphAccent) {
 
                 "indoor_row" in k -> Rowing
 
-                "cardio" in k || "hiit" in k || "elliptical" in k || "stair" in k -> Cardio
+                // On the water: this key exactly, as not every key with "row" is rowing.
+                isRowing(k) -> Scull
 
-                else -> null
+                "elliptical" in k -> Elliptical
+
+                "stair" in k -> Stairs
+
+                "cardio" in k || "hiit" in k -> Cardio
+
+                "yoga" in k -> Yoga
+
+                "pilates" in k -> Pilates
+
+                else -> ballGameOrWall(k)
             }
         }
+
+        /**
+         * Ball games and climbing by the word in [k]. Football is the game with the round ball, golf
+         * the one with clubs. The climbing wall stands indoors, so a key that names another place
+         * ([NO_WALL]) keeps the generic backdrop.
+         */
+        private fun ballGameOrWall(k: String): SportMotif? = when {
+            "basketball" in k -> Basketball
+            "soccer" in k || normalizedTypeKey(k) == "football" -> Football
+            "golf" in k && "disc" !in k -> Golf
+            "bouldering" in k -> Climbing
+            "climbing" in k && NO_WALL.none { it in k } -> Climbing
+            else -> null
+        }
+
+        /** Climbs that are not on a wall in a hall. */
+        private val NO_WALL = listOf("ice", "floor", "outdoor", "mountain")
     }
 }
 

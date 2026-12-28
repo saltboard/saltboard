@@ -269,7 +269,7 @@ and every combination is one image:
 
 | Key | Values | Default |
 |---|---|---|
-| `share_sport` | a synthetic sport (`PreviewSport` in `SharePreviewSports.kt`, hyphens for underscores): `run` (road), `trail`, `track`, `treadmill`, `walk`, `hike`, `bike` (road), `mtb`, `gravel`, `indoor-bike`, `rowing` (indoor), `pool`, `open-water`, `wakesurf`, `strength`, …; a wrong name lists them all | `run` |
+| `share_sport` | a synthetic sport (`PreviewSport`, hyphens for underscores): `run` (road), `trail`, `track`, `treadmill`, `walk`, `hike`, `bike` (road), `mtb`, `gravel`, `indoor-bike`, `rowing` (indoor), `scull` (rowing on the water), `kayak`, `sailing`, `elliptical`, `stairs`, `yoga`, `pilates`, `climbing`, `basketball`, `football`, `golf`, `pool`, `open-water`, `wakesurf`, `strength`, …; a wrong name lists them all | `run` |
 | `share_style` | `time-of-day` (the light of `share_hour`), `day`, `sunset`, `night`, `match-theme` (Night with `theme=dark` in `system`, else Sunset) | `time-of-day` |
 | `share_hour` | `0` to `23`: the hour in the middle of the activity, for `share_style=time-of-day`. The synthetic activity has no position, so the fixed hours of `docs/ux-art.md` §7.7 apply: `12` is day, `18` a low sun, `22` night | `10` (day) |
 | `share_format` | `story`, `post` | `story` |
@@ -286,7 +286,7 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
   -f 'inputs[app_settings]=share_sport=run, share_style=day.sunset.night, share_format=all'
 ```
 
-This one shows every sport in one format, to judge how each scene sits next to the text panel and the attribution (40
+This one shows every sport in one format, to judge how each scene sits next to the text panel and the attribution (51
 images; `share_background=map` for the images with a map, `share_format=story` for the stories):
 
 ```sh

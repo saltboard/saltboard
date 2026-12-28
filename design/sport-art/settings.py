@@ -407,7 +407,7 @@ LABEL = {'tropical': 'the tropics', 'coast': 'a temperate coast', 'countryside':
 WATER = {'cool': 'coast', 'cold': 'winter'}
 WATER_OF_SETTING = {'coast': 'cool', 'countryside': 'cool', 'mountains': 'cool', 'winter': 'cold', 'winter_coast': 'cold', 'desert': None}
 WATER_SETTINGS = list(WATER_OF_SETTING)
-WATER_MOTIFS = ['wakesurf', 'wakeboard', 'surf', 'kitesurf', 'windsurf', 'wingfoil', 'foil', 'sup', 'waterski', 'open_water']
+WATER_MOTIFS = ['wakesurf', 'wakeboard', 'surf', 'kitesurf', 'windsurf', 'wingfoil', 'foil', 'sup', 'waterski', 'scull', 'kayak', 'sailing', 'open_water']
 
 
 def water_colours(water, theme):

@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.share
 
 import androidx.compose.ui.geometry.Offset
+import io.github.saltboard.core.ui.art.ArtScene
 import io.github.saltboard.core.ui.art.SceneBox
 import io.github.saltboard.core.ui.art.SceneLight
 import io.github.saltboard.core.ui.art.ScenePart
@@ -27,7 +28,8 @@ import org.junit.Test
  * tall one, and a pill on the right as in Arabic.
  */
 class ShareScenePlacementTest {
-    private data class Case(
+    /** [scene] is what is there under [light]; the cases of one sport and setting share its layers. */
+    private class Case(
         val motif: SportMotif,
         val setting: SceneSetting,
         val format: ShareFormat,
@@ -35,21 +37,26 @@ class ShareScenePlacementTest {
         val tall: Boolean,
         val rightToLeft: Boolean,
         val light: SceneLight = SceneLight.LowSun,
+        val scene: ArtScene = sportArtScene(motif, setting).under(light),
     ) {
         val covers = covers(format, map, if (tall) 160f else 0f, rightToLeft)
-        val scene = sportArtScene(motif, setting).under(light)
         val parts = scene.parts
         val core = sportCore(motif, setting)
         val place = shareScenePlacement(format, map, core, parts, covers)
+
+        override fun toString() =
+            "$motif $setting $format map=$map tall=$tall rightToLeft=$rightToLeft $light"
     }
 
     private val cases = SportMotif.entries.flatMap { motif ->
         SceneSetting.entries.flatMap { setting ->
-            ShareFormat.entries.flatMap { format ->
-                listOf(false, true).flatMap { map ->
-                    listOf(false to false, true to false, false to true).flatMap { (tall, rtl) ->
-                        SceneLight.entries.map {
-                            Case(motif, setting, format, map, tall, rtl, it)
+            val scene = sportArtScene(motif, setting)
+            SceneLight.entries.flatMap { light ->
+                val there = scene.under(light)
+                ShareFormat.entries.flatMap { format ->
+                    listOf(false, true).flatMap { map ->
+                        listOf(false to false, true to false, false to true).map { (tall, rtl) ->
+                            Case(motif, setting, format, map, tall, rtl, light, there)
                         }
                     }
                 }
@@ -214,6 +221,16 @@ class ShareScenePlacementTest {
     }
 
     @Test
+    fun aPitchInAPostHasItsFloodlightAtNight() = check { case ->
+        val pitch = case.motif == SportMotif.Football || case.motif == SportMotif.Basketball
+        val outdoor = case.parts.any { it.kind == ScenePartKind.Moon }
+        val post = case.format == ShareFormat.Post && !case.map && !case.tall
+        "no mast".takeIf {
+            pitch && outdoor && post && case.shown().none { it.first.kind == ScenePartKind.Lamp }
+        }
+    }
+
+    @Test
     fun theSunStaysOnTheSideThatLightsTheScene() = check { case ->
         // Trees, rocks and hills are painted with their dark side away from the sun. Under a map the
         // free strip is so narrow that the sun may have to stand on the other side.
@@ -358,14 +375,22 @@ class ShareScenePlacementTest {
             SportMotif.Skateboard,
             SportMotif.InlineSkate,
             SportMotif.Scooter,
+            SportMotif.Football,
+            SportMotif.Golf,
         ) + SportMotif.entries.filter { it.isWinter }
 
         /** Swimmers lie in the water. */
         val LYING = setOf(SportMotif.PoolSwim, SportMotif.OpenWater)
 
-        /** The whole kite or the boat on its rope takes room from the rider. */
-        val WITH_LARGE_GEAR =
-            setOf(SportMotif.Kitesurf, SportMotif.Wakeboard, SportMotif.Waterski)
+        /** The whole kite, boat or sail takes room from the person, who sits low in a boat. */
+        val WITH_LARGE_GEAR = setOf(
+            SportMotif.Kitesurf,
+            SportMotif.Wakeboard,
+            SportMotif.Waterski,
+            SportMotif.Scull,
+            SportMotif.Kayak,
+            SportMotif.Sailing,
+        )
 
         /** Panel and pill as `ShareCard` lays them out, the panel at its measured height and [extra] px. */
         fun covers(
