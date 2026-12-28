@@ -12,7 +12,7 @@ from shapely.ops import unary_union
 import settings
 from art import VH, X0, X1, disc, lin, solid, stroke
 from court_figures import ahead
-from courts import EDGE, LOWEST, SPILL, ball, court_env, floor, lay, surround
+from courts import EDGE, LOWEST, ball, court_env, floor, lay, surround
 from family_scene import FamScene
 from figures import ground_shadow, stroke_line, taper
 from halls import check_ink, fade, pair
@@ -61,7 +61,7 @@ def masts(sc, *places):
     a game in the hall has the lamps of the hall."""
     if not sc.snowy:
         for x, to in places:
-            floodlight(sc, x, EDGE + 2, 80, to, spill=SPILL)
+            floodlight(sc, x, EDGE + 2, 80, to)
 
 
 def around(u, s, r, start, end, n=20):

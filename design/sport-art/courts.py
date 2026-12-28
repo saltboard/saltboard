@@ -19,7 +19,6 @@ from land_figures import TALL
 from view import View
 
 EDGE = 150  # the row where the surround of an outdoor court begins, at the foot of its hedge
-SPILL = 0.16  # how strong the light of a mast is on the ground
 LOWEST = 212  # no line reaches the scene's bottom row (`art.check_bottom_row`)
 
 
@@ -127,7 +126,7 @@ def floodlights(sc, *masts):
     if sc.snowy:
         return
     for at, to in masts:
-        floodlight(sc, at, EDGE + 2, 80, to, spill=SPILL)
+        floodlight(sc, at, EDGE + 2, 80, to)
 
 
 def player(sc, f, shoes='accent'):

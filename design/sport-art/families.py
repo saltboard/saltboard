@@ -26,7 +26,7 @@ from art import VH, X0, X1, lin, solid, stroke
 from ball_games import BALL_GAMES
 from bikes import bike_shadow, gravel_bike, mtb, turned
 from climbing import CLIMBING
-from courts import RACKET, SPILL
+from courts import RACKET
 from family_scene import FamScene, beside_land, land_env
 from figures import ground_shadow
 from gym import GYM_SCENES
@@ -141,7 +141,7 @@ def track(k):
     if sc.snowy:
         beside_land(sc)
     for x, to in ((214, 1), (386, -1)):
-        floodlight(sc, x, 165, 92, to, spill=SPILL)
+        floodlight(sc, x, 165, 92, to)
     f = runner(300, 192.5, 46)
     with headlamp(sc, f.body, 46, 192.5, spare=True):
         add_person(sc, f, tartan, f.body.shoes[1:])

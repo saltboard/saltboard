@@ -118,7 +118,7 @@ def alpine_env(sc, y=152):
 
 
 def snow_of(k):
-    """The palette of a snow sport: that of the place in winter, else that of the winter."""
+    """The palette of a sport of the trails or the lake: that of the place in winter, else that of the winter."""
     return k if k in settings.SET and k.startswith(settings.PLACES) else 'winter'
 
 
@@ -223,7 +223,7 @@ def spray(sc, x, y, reach, rise, seed):
 
 
 def alpine_ski(k):
-    sc = FamScene('Alpine skiing: a skier in a carved turn on a groomed slope', k, snow_of(k))
+    sc = FamScene('Alpine skiing: a skier in a carved turn on a groomed slope', k, 'winter')
     alpine_env(sc)
     sc.foreground()
     piste(sc)
@@ -243,7 +243,7 @@ def alpine_ski(k):
 
 
 def snowboard(k):
-    sc = FamScene('Snowboarding: a rider sideways on the edge of the board, coming down the slope', k, snow_of(k))
+    sc = FamScene('Snowboarding: a rider sideways on the edge of the board, coming down the slope', k, 'winter')
     alpine_env(sc)
     sc.foreground()
     piste(sc)
@@ -266,7 +266,7 @@ BEACH_CLIMB = [p for p in CLIMB if p[0] < 370] + [(372, 134), (420, 127.5), (480
 
 
 def ski_touring(k):
-    sc = FamScene('Ski touring: a tourer on skins up a steep slope of untouched snow', k, snow_of(k))
+    sc = FamScene('Ski touring: a tourer on skins up a steep slope of untouched snow', k, 'winter')
     alpine_env(sc)
     sc.foreground()
     slope(sc, BEACH_CLIMB if sc.app_setting == 'tropical' else CLIMB)

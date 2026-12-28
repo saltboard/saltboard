@@ -108,7 +108,7 @@ def main():
                           for app, of in LAND_OF.items() if of == k]
     water_when, sun_when, shore_when, fns, suns = [], [], [], {}, {}
     for m in settings.WATER_MOTIFS:
-        for k in settings.WATER_SETTINGS + [p for p in places.places_of(m)]:
+        for k in settings.WATER_SETTINGS + places.places_of(m):
             sc = local_water(m, k)
             check_bottom_row(sc)
             check_standing(sc)

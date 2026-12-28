@@ -14,6 +14,7 @@ from shapely.ops import unary_union
 
 from art import X0, X1, rad, solid, stroke
 
+SPILL = 0.16  # how strong the light of a floodlight is on the ground
 LOWEST = 212  # no light reaches the scene's bottom row (`art.check_bottom_row`)
 
 BULB, WARM, WHITE = '#FFF0C9', '#FFCB7D', '#E9F1FF'  # the lamp itself, the light of a street lamp, that of floodlights and headlamps
@@ -62,16 +63,15 @@ def street_lamp(sc, x, y, h=92):
         sc.add(box(x - 4.6, head + 2, x + 4.6, head + 4.4).buffer(0.5), solid(BULB))
 
 
-def floodlight(sc, x, y, h, to, spill=None):
-    """A mast [h] high behind a court, its foot at (x, y), whose lamps look down to the side [to] (1 = right) of the picture. [spill]: how
-    strong its pool of light on the ground is, which goes with the mast where an image has no room for it."""
+def floodlight(sc, x, y, h, to):
+    """A mast [h] high behind a court, its foot at (x, y), whose lamps look down to the side [to] (1 = right) of the picture. Its
+    pool of light on the ground goes with the mast where an image has no room for it."""
     head = y - h
     rows = [(x + to * dx, head + dy) for dy in (0, 4.8) for dx in (-5.4, 0, 5.4)]
     mast = Polygon([(x - 1.3, y), (x - 0.7, head), (x + 0.7, head), (x + 1.3, y)])
     frame = unary_union([box(x - 7.6, head + dy - 0.7, x + 7.6, head + dy + 0.7) for dy in (0, 4.8)] + [box(px - 0.5, head, px + 0.5, head + 4.8) for px in (x - 5.4, x + 5.4)])
     with sc.only('dark'), sc.part('Lamp', whole=mast.union(frame.buffer(1.5))):
-        if spill:
-            pool(sc, x + to * 42, y + 26, 48, 15, WHITE, spill)
+        pool(sc, x + to * 42, y + 26, 48, 15, WHITE, SPILL)
         cone(sc, x, head + 2.4, x + to * 38, y + 10, 21, 0.28)
         glow(sc, x, head + 2.2, 30, WHITE)
         sc.add(mast, solid(POST))

@@ -10,16 +10,14 @@
 Each has one environment, from the sky down to the ground at row GROUND, which all its sports share, so that it is in the data once. In
 winter snow lies on the ground, the roofs and the boughs; the 'bare' palettes have bare trees and dull grass for the sports that need clear ground.
 All leave the sky free over `settings.PASS`, where the sun and the moon stand."""
-import math
 import random
 
 from shapely import affinity
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
-import props
 import settings
-from art import HORIZON, VH, X0, X1, lin, solid, stroke
+from art import HORIZON, VH, X0, X1, stroke
 from figures import taper
 from settings import DAY, PLACES, SEEN, SET, fill_below, g2, line
 from sky import moon_glade, sun_glint
@@ -32,10 +30,10 @@ GROUND = 150  # the row where the ground begins in every place
 # Each is that of the countryside, or of the winter, with the colours of the place: far and near buildings (wall1 to wall3), their windows and
 # the quay of the city; the three depths of trees and their trunks in the forest; the trees behind the lawn and the pond of the park.
 CITY = {
-    'light': dict(ground=g2('#E2DCCF', '#CBC3B3'), ground2='#BDB4A3', haze='#C3D3DD', wall1='#E8CDB0', wall2='#D9B79C', wall3='#B9C6CE', roof='#A9806C',
+    'light': dict(ground=g2('#E2DCCF', '#CBC3B3'), ground2='#BDB4A3', haze='#C3D3DD', wall1='#E8CDB0', wall2='#D9B79C', wall3='#B9C6CE',
                   pane='#8FA9B8', quay='#A9A79F', edge='#F1EDE3', railing='#6F8794', green='#86BC74', copse='#5FA562',
                   shore=[(0, '#4F9AAE', 1), (1, '#8CC6CB', 1)]),
-    'dark': dict(ground=g2('#3A4260', '#2C3450'), ground2='#2A314C', haze='#26365F', wall1='#2D3357', wall2='#272D50', wall3='#222A4C', roof='#1C2444',
+    'dark': dict(ground=g2('#3A4260', '#2C3450'), ground2='#2A314C', haze='#26365F', wall1='#2D3357', wall2='#272D50', wall3='#222A4C',
                  pane='#FFD489', quay='#2F3A58', edge='#465074', railing='#404D76', green='#244A50', copse='#1F4A56',
                  shore=[(0, '#1B4263', 1), (1, '#28536F', 1)]),
 }
@@ -81,7 +79,7 @@ def low(x, w=0.0):
     return any(a < x + w and x < b for a, b in GAPS)
 
 
-def blocks(seed, high, small, width, apart, slope=0.0):
+def blocks(seed, high, small, width, apart):
     """A row of buildings as (x, width, height, form): [high] ones, and [small] ones in the gaps. The form is flat, stepped, a gable or a hipped roof."""
     r = random.Random(seed)
     out, x = [], SEEN[0] - 10
@@ -139,7 +137,7 @@ def skyline(sc):
     lit = [p for p in lit if not p.intersects(front)]
     lit += [p for b in near if b[2] > 12 for p in panes(*b, r, 0.72)]
     with sc.only('light', 'day'):
-        sc.addp(unary_union([p for i, p in enumerate(lit)]), 'pane', 0.55)
+        sc.addp(unary_union(lit), 'pane', 0.55)
     with sc.only('dark'):
         sc.addp(unary_union([p for i, p in enumerate(lit) if i * 7 % 5 < 3]), 'pane', 1, 0.85)
     if sc.snowy:
@@ -225,17 +223,6 @@ def haze(sc):
 # The near trees: x, the row of the foot, the width of the trunk and whether it is a conifer. None stands behind a figure.
 TRUNKS = ((-38, 162, 7, True), (8, 155, 6, False), (52, 164, 8, True), (98, 156, 6, False), (130, 154, 5, True), (160, 163, 7.5, False), (177, 154, 4.4, True), (347, 154, 5, True), (367, 163, 7.5, False),
           (389, 156, 5, True), (416, 165, 8, True), (446, 157, 6, False), (470, 155, 6, True), (512, 158, 7, False), (556, 155, 6, True), (602, 159, 7, False), (640, 156, 6, True))
-
-
-def conifer(x, y, w):
-    """The crown of a tall conifer over a bare trunk [w] wide: tiers of boughs that hang down a little, narrow at the top."""
-    tiers, top, half = [], 6.0, 1.05 * w
-    for i in range(6):
-        low = top + 15 + 0.6 * i
-        tiers.append(Polygon([(x, top), (x + 0.42 * half, top + 7), (x + half, low), (x + 0.55 * half, low - 1), (x + 0.2 * half, low + 1.6), (x - 0.25 * half, low - 0.6), (x - 0.6 * half, low + 1.2),
-                              (x - half, low - 0.6), (x - 0.42 * half, top + 7)]))
-        top, half = top + 10.4, half + 0.27 * w
-    return tiers
 
 
 BOUGHS = bare_shape(0, 72, 66)  # the bare crown of a tall broadleaved tree in winter, over x 0
