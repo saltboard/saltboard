@@ -131,7 +131,10 @@ internal fun ShareOptionsList(
             )
         }
         Text(
-            stringResource(R.string.share_privacy_note),
+            stringResource(
+                R.string.share_privacy_note,
+                stringResource(R.string.share_style_time),
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(bottom = SaltboardSpacing.m),

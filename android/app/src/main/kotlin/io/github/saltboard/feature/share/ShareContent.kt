@@ -104,9 +104,15 @@ private fun trackOf(details: ActivityDetails?, fit: ActivityRuns?): List<LatLon>
         if (p.valid == false) null else lat to lon
     }
 
-/** The start point, or the track's first point; null without a position. */
-internal fun startPlace(s: ActivitySummary, track: List<LatLon>): LatLon? =
-    s.startLatitude?.let { lat -> s.startLongitude?.let { lat to it } } ?: track.firstOrNull()
+/**
+ * The start point, else the track's first one; null without a position. What is no place on earth, such
+ * as 0,0, does not hide a real one.
+ */
+internal fun startPlace(s: ActivitySummary, track: List<LatLon>): LatLon? {
+    val start = s.startLatitude?.let { lat -> s.startLongitude?.let { lat to it } }
+    return (sequenceOf(start) + track).filterNotNull()
+        .firstOrNull { (lat, lon) -> SceneClassifier.isPlace(lat, lon) }
+}
 
 /** The [start] picks the local scene, on the phone only. */
 private fun sceneSetting(typeKey: String, s: ActivitySummary, start: LatLon?): SceneSetting =

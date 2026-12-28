@@ -26,7 +26,7 @@ Requirements: Python 3 with shapely, cairosvg and Pillow.
 | `gen_local_kt.py` | Writes `SportArtLocalData.kt` (land scenes per setting, water paints and far shores, ground colours) |
 | `preview.py` | Phone-size header previews of the tropical scenes |
 | `preview_settings.py` | Preview sheets of the local scenes (`previews/`) |
-| `preview_sports.py` | Every sport's scene with its figure (`previews/sports-{light,day,dark}.png`) |
+| `preview_sports.py` | Every sport's scene with its figure (`previews/sports-*`) |
 | `family_scene.py` | The scene of a family: one environment per setting plus one foreground per sport (`docs/ux-art.md` §8) |
 | `families.py` | The list of the families, and the scenes of the board family and of more running and cycling |
 | `winter.py` | The snow scenes: slopes, trails and a frozen lake |
@@ -46,6 +46,9 @@ the first file that has it, and stops when a file is not fresh.
 
     python3 gen_kt.py && python3 gen_local_kt.py && python3 gen_family_kt.py && python3 preview_settings.py previews \
         && python3 preview_sports.py previews && python3 preview_families.py previews
+
+The sheets of the day are half as large and in WebP (`save_sheet` in `out.py`), because they are there for the colours: the shapes are in the
+sheets of the other lights.
 
 Never edit the generated Kotlin files by hand; change the generator and run it again.
 
@@ -156,7 +159,7 @@ Every figure (share scenes, water-sport icons) follows these:
 | Table tennis | Over bent knees at the end of the table, the bat in front above the table |
 | Squash | A lunge: the front knee over the foot, the back leg stretched, the racket low in front |
 
-`preview_sports.py` renders every sport's scene with its figure (`previews/sports-{light,dark}.png`) to check these.
+`preview_sports.py` renders every sport's scene with its figure (`previews/sports-*`) to check these.
 
 ## Water scenes
 

@@ -149,6 +149,18 @@ def render_png(svg, w, h):
     return Image.open(io.BytesIO(png)).convert('RGBA')
 
 
+def save_sheet(img, path, theme):
+    """Writes the preview sheet [img] of the light [theme] to [path] with the ending of its format. The day shares its shapes with the other
+    lights and is there for its colours, so its sheet is half as large and in WebP, a quarter of the bytes."""
+    if theme == 'day':
+        path += '.webp'
+        img.convert('RGB').resize((img.width // 2, img.height // 2), Image.Resampling.LANCZOS).save(path, quality=60, method=6)
+    else:
+        path += '.png'
+        img.save(path, optimize=True)
+    print('wrote', path)
+
+
 # ------------------------------------------------------------------ Kotlin
 def kt_paint(p):
     if p is None:

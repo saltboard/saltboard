@@ -227,7 +227,7 @@ A lake scene never shows a sea horizon: the land runs across the whole width, lo
 (wakesurf, wakeboard, waterski) run on flat water everywhere. Surf has a second scene for inland water, a small tidy wave
 of a river or a pool, with a core of its own; on a coast it keeps the sea wave, in winter too. `WinterCoast` is a setting of its own for
 the water only: on land it is the same as Winter. The pool, the gym and the hall sports look the same everywhere. Previews:
-`design/sport-art/previews/local-scenes-{land,water}-{light,dark}.png`.
+`design/sport-art/previews/local-scenes-{land,water}-*`.
 
 ### 7.2 Classifier
 

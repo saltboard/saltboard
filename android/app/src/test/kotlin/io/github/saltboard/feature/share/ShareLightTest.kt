@@ -61,6 +61,10 @@ class ShareLightTest {
         val odd = summary("08:00", "21:00", hours = 1.0, place = false)
         assertEquals(SceneLight.Moon, light(odd))
         assertEquals(SceneLight.HighSun, light(odd, track))
+        // A start at 0,0 is no place and does not hide the track.
+        val nowhere = odd.copy(startLatitude = 0.0, startLongitude = 0.0)
+        assertEquals(SceneLight.Moon, light(nowhere))
+        assertEquals(SceneLight.HighSun, light(nowhere, track))
     }
 
     @Test
@@ -84,6 +88,16 @@ class ShareLightTest {
         assertEquals(SceneLight.HighSun, joinedShareContent(outing).timeOfDay)
         val late = listOf(ready(evening), ready(summary("18:00", "22:00", 1.0)))
         assertEquals(SceneLight.Moon, joinedShareContent(late.map(::JoinedSession)).timeOfDay)
+    }
+
+    @Test
+    fun theFirstSessionWithAPlaceSaysWhereTheOutingWas() {
+        // The clocks say night, the sun over the place of the second session says noon.
+        val nowhere = summary("08:00", "22:00", hours = 1.0)
+            .copy(startLatitude = 0.0, startLongitude = 0.0)
+        val there = summary("09:00", "23:00", hours = 0.5)
+        val outing = listOf(ready(nowhere), ready(there)).map(::JoinedSession)
+        assertEquals(SceneLight.HighSun, joinedShareContent(outing).timeOfDay)
     }
 
     @Test

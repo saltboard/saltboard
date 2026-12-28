@@ -436,7 +436,7 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   and the text handed to the chosen app (also the preview's TalkBack description) say the sport. Choices saved
   without this switch read as off.
 - **Show place name** is off by default. When on, the overline adds the city from the activity summary (never coordinates).
-- **The start time is not shown** (date only). The style "Time of day" says no more than day, low sun or night, and the scene is never lets the
+- **The start time is not shown** (date only). The style "Time of day" says no more than day, low sun or night, and the scene never lets the
   place be read from it (`ux-art.md` §7.4). The file name is `saltboard-<sport>-<yyyy-mm-dd>.png`, with no place in it. The PNG
   carries **no metadata** (no EXIF, no GPS).
 - **Nothing is uploaded.** The only network use is the map snapshot from the tile host the app already uses
