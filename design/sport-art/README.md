@@ -227,6 +227,10 @@ The city, the forest and the park (`docs/ux-art.md` §7.8) are settings of their
   same spots for all sports (`land.beside_both`), so that the data has them once.
 - The sky is free over `settings.PASS`, where the sun and the moon stand: low buildings in the city, far small trees in the forest and the park.
 - No near trunk stands behind a figure (`TRUNKS`), and what is far is pale by day and dark at night, so that the ink keeps 3:1 on it.
+- **Beside a skyline** the lights of the sky stand whole in a gap, `BESIDE_TOWERS` away from the high buildings (`Scene.gaps`, `light_spans`). The buildings under the street
+  lamps are low, and the skyline is open where the kayaker raises a blade.
+- **In a park** a tree or a bench stands on grass only: `on_grass` gives each the places where its foot is clear of the pond and the bridge, and the image keeps
+  it there (`ShareScenePlacementTest`).
 - The skyline is a row of plain blocks, gables and steps from a random seed: no known building, no sign and no letters.
 - The far shore of a water sport is the skyline or the forest of the same drawing (`places.shore`).
 - `places.SPORTS` and `places.IN_SNOW` say which sports have which places; a new sport on land or water gets its line there.

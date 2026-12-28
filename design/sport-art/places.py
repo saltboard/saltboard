@@ -16,12 +16,13 @@ from shapely import affinity
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
+import props
 import settings
 from art import HORIZON, VH, X0, X1, stroke
 from figures import taper
 from settings import DAY, PLACES, SEEN, SET, fill_below, g2, line
 from sky import moon_glade, sun_glint
-from snow import bare_shape
+from snow import bare_shape, bare_tree, grove
 from water_gear import curve, ribbon
 
 GROUND = 150  # the row where the ground begins in every place
@@ -44,15 +45,15 @@ FOREST = {
                  fern='#1A3D48', glow='#9DB4DC'),
 }
 PARK = {
-    'light': dict(far1='#C3DFBC', far2='#8FC387', far3='#6DAE6B', pond='#7CC3D0', bank='#5E9B52', wood='#A9794F', wood2='#7A5A3C'),
-    'dark': dict(far1='#23405F', far2='#1C3A52', far3='#183347', pond='#2B5A7C', bank='#1B3646', wood='#5C5060', wood2='#43394A'),
+    'light': dict(far1='#C3DFBC', far2='#8FC387', far3='#6DAE6B', pond='#7CC3D0', bank='#5E9B52', wood='#A9794F', wood2='#7A5A3C', seat='#C98D54'),
+    'dark': dict(far1='#23405F', far2='#1C3A52', far3='#183347', pond='#2B5A7C', bank='#1B3646', wood='#6A5C6E', wood2='#4B4054', seat='#86707C'),
 }
 SNOWY = {
     'city': {'light': dict(quay='#B7C2CD', green='#E8EFF6', edge='#FFFFFF', copse='#D3DEEA', shore=[(0, '#5A86A2', 1), (1, '#8FB9CF', 1)]), 'dark': dict(quay='#3B4C75', green='#354A79', edge='#45588A', copse='#40568A', shore=[(0, '#1E4163', 1), (1, '#28547F', 1)])},
     'forest': {'light': dict(far1='#DCE7F1', far2='#B9CDDD', far3='#8FAEBC', bole='#7C6656', bole2='#5F4D42', fir='#3E746C', fir2='#2D5C57', fern='#C9D7E6'),
                'dark': dict(far1='#30487A', far2='#263C69', far3='#1D3157', fern='#293C67')},
     'park': {'light': dict(far1='#DCE7F1', far2='#C3D2E1', far3='#A9BDD0', pond='#A9CFE0', bank='#C9D7E6'),
-             'dark': dict(far1='#30487A', far2='#2A4171', far3='#233861', pond='#28547F', bank='#293C67')},
+             'dark': dict(far1='#30487A', far2='#2A4171', far3='#233861', pond='#28547F', bank='#293C67', wood='#9C8794', wood2='#7A6A80', seat='#B79C9C')},
 }
 BARE = {'light': dict(far1='#D5DAD0', far2='#BDC3B6', far3='#A9AD9C', pond='#9CC4D2', bank='#A8A27F'),
         'dark': dict(far1='#2F4168', far2='#28395E', far3='#223150', pond='#28547F', bank='#2C334B')}
@@ -72,11 +73,24 @@ DAY['city'] = dict(shore=[(0, '#4FA9C6', 1), (1, '#94D6DB', 1)])
 
 # ------------------------------------------------------------------ the city
 GAPS = ((174, 276), (394, 488))  # where the skyline is low: places for the sun, on land and over the water (`water_shore.SUN_GAPS`)
+OPEN = (299, 324)  # low too, so that the raised blade of the kayak is seen against the sky
+LANTERNS = (324, 373)  # the buildings here end under the lamps of the promenade
+TOWERS = {284.6: 54, 373.8: 45}  # the tall buildings beside the lamps: place and height
 
 
 def low(x, w=0.0):
     """Whether a building from [x] to [x] + [w] stands in a gap."""
     return any(a < x + w and x < b for a, b in GAPS)
+
+
+def shaped(b):
+    """The far building [b], as high as its place wants it."""
+    x, w, h, form = b
+    if x in TOWERS:
+        return x, w, TOWERS[x], 'step'
+    if x < OPEN[1] and x + w > OPEN[0]:
+        return x, w, 4.2, 'flat'
+    return x, w, min(h, 26) if LANTERNS[0] - 1 <= x + w and x < LANTERNS[1] else h, form
 
 
 def blocks(seed, high, small, width, apart):
@@ -123,23 +137,28 @@ def panes(x, w, h, form, r, share):
 def skyline(sc):
     """The buildings on the far bank: tall ones in the haze and nearer ones of three colours, with their windows, of which some are lit at night.
     In winter snow lies on their roofs."""
-    far, near = blocks(3, (22, 58), (3, 4), (7, 14), (2, 9)), blocks(8, (13, 27), (5.4, 6.8), (10, 18), (0, 5))
+    far = [shaped(b) for b in blocks(3, (22, 58), (3, 4), (7, 14), (2, 9))]
+    near = [(x, w, 5.6, 'flat') if x < OPEN[1] and x + w > OPEN[0] + 6 else (x, w, h, form) for x, w, h, form in blocks(8, (13, 27), (5.4, 6.8), (10, 18), (0, 5))]
+    assert TOWERS.keys() <= {b[0] for b in far}, 'a tower has no building'
     base = box(X0, HORIZON - 2.4, X1, HORIZON + 1)
     hazy = unary_union([building(*b) for b in far] + [base])
     sc.addp(hazy, 'haze')
     r = random.Random(12)
-    lit = [p for b in far if b[2] > 12 for p in panes(*b, r, 0.30)]
+    sc.gaps = GAPS
+    lit = [p for b in far if b[2] > 12 and b[0] not in TOWERS for p in panes(*b, r, 0.30)]
+    towers = [p for b in far if b[0] in TOWERS for p in panes(*b, r, 0.6)]
     shapes = [building(*b) for b in near]
     for i, key in enumerate(('wall1', 'wall2', 'wall3')):
         sc.addp(unary_union(shapes[i::3]), key)
     # What the near ones hide of the far windows is not there.
     front = unary_union(shapes).buffer(0.6)
-    lit = [p for p in lit if not p.intersects(front)]
+    lit, towers = [[p for p in row if not p.intersects(front)] for row in (lit, towers)]
+    assert len(towers) >= 8, 'the towers are dark'
     lit += [p for b in near if b[2] > 12 for p in panes(*b, r, 0.72)]
     with sc.only('light', 'day'):
-        sc.addp(unary_union(lit), 'pane', 0.55)
+        sc.addp(unary_union(lit + towers), 'pane', 0.55)
     with sc.only('dark'):
-        sc.addp(unary_union([p for i, p in enumerate(lit) if i * 7 % 5 < 3]), 'pane', 1, 0.85)
+        sc.addp(unary_union([p for i, p in enumerate(lit) if i * 7 % 5 < 3] + towers), 'pane', 1, 0.85)
     if sc.snowy:
         caps = [g.difference(affinity.translate(g, 0, 1.5)) for g in shapes + [building(*b) for b in far]]
         sc.addp(unary_union(caps), 'snow', 0.95, 0.8)
@@ -316,21 +335,50 @@ def bridge(sc, x, y, half):
 def park_ground(sc):
     """The lawn with a pond, a small bridge over it and the path that winds across the bridge."""
     sc.addg(fill_below(line(GROUND - 8, 1.6, 170, 0.5)), 'ground', GROUND - 12, VH)
-    way = curve([(196, 144.5), (214, 146.5), (238, 147), (262, 150.5), (290, 156), (322, 157.5)])
-    sc.addp(unary_union([ribbon(way, [1.2, 2.2, 3.2, 3.8]), ribbon(curve([(378, 157.5), (410, 158), (450, 162), (520, 163), (SEEN[1], 158)]), [3.8, 4.2, 4.6])]), 'paving')
-    shape = [(312, 160.5), (322, 156.5), (344, 154.6), (368, 155), (392, 153.6), (420, 155), (436, 158.4), (424, 162), (392, 163.4), (360, 162.4), (334, 164)]
-    pond = Polygon(curve(shape + shape[:1], 4)).buffer(0)
-    sc.addp(affinity.translate(pond.buffer(1.5, quad_segs=4), 0, 0.4), 'bank')
-    sc.addp(pond, 'pond')
-    sc.addp(unary_union([stroke([(x, y), (x + w, y)], 0.8) for x, y, w in ((326, 160.6, 12), (356, 158.6, 9), (384, 157, 18), (398, 160.6, 14))]), 'foam', 0.6, 0.3)
-    bridge(sc, 350, 158.5, 28)
+    sc.addp(unary_union([ribbon(curve([(384, 144), (352, 145.5), (324, 147), (298, 150), (272, 154.5), (246, 156)]), [1.2, 2.2, 3.2, 3.8]),
+                         ribbon(curve([(204, 156), (176, 157), (140, 160), (70, 161), (SEEN[0], 157)]), [3.8, 4.2, 4.6])]), 'paving')
+    sc.addp(affinity.translate(POND.buffer(1.5, quad_segs=4), 0, 0.4), 'bank')
+    sc.addp(POND, 'pond')
+    sc.addp(unary_union([stroke([(x, y), (x + w, y)], 0.8) for x, y, w in ((240, 159.4, 9), (221, 157.4, 8), (190, 156, 13), (184, 159.4, 10))]), 'foam', 0.6, 0.3)
+    bridge(sc, *BRIDGE)
+
+
+BRIDGE = (226, 157, 22)  # the middle of the bridge, the row of its ends and half its span
+_SHORE = [(262, 159), (254, 155), (239, 153.4), (222, 154), (206, 152.6), (188, 154), (177, 157), (186, 160.6), (206, 162), (229, 161), (247, 162.4)]
+POND = Polygon(curve(_SHORE + _SHORE[:1], 4)).buffer(0)
+DRY = 3  # how far the foot of a tree and a bench are from the water at least
+
+
+def on_grass(sc, half, foot):
+    """Where the part painted last may stand: [half] to each side of its middle, and down to row [foot], it is clear of the pond and the bridge. The
+    image moves it sideways only."""
+    wet = POND.buffer(DRY).union(box(BRIDGE[0] - BRIDGE[2], BRIDGE[1] - 20, BRIDGE[0] + BRIDGE[2], BRIDGE[1] + 4).buffer(DRY))
+    at = [x for x in range(*SEEN) if not box(x - half, foot - 14, x + half, foot + 0.5).intersects(wet)]
+    ends = [x for x in at if x - 1 not in at], [x for x in at if x + 1 not in at]
+    sc.parts[-1]['on'] = [list(span) for span in zip(*ends)]
+
+
+def park_props(sc):
+    """What stands on the lawn, in the order in which it takes the room of an image: a large tree, a bench and a small tree. A trunk or a bench is
+    never in the pond or before the bridge (`on_grass`)."""
+    for x, y, size in ((387, 164, 1.08), (None, None, None), (358, 160, 0.68)):
+        if x is None:
+            bench(sc, 330, 163)
+            on_grass(sc, 12, 163)
+            continue
+        with sc.part('Prop', min_scale=props.MIN_SCALE):
+            if sc.cold:
+                grove(sc, bare_tree, (x, y, 78 * size))
+            else:
+                props.tree(sc, x, y, 1.15 * size)
+        on_grass(sc, 4, y)
 
 
 def bench(sc, x, y):
     """A park bench [x], seen from the front."""
     with sc.part('Prop'):
         sc.addp(unary_union([box(x + dx - 0.8, y - 5, x + dx + 0.8, y) for dx in (-9, 9)] + [box(x + dx - 0.6, y - 13, x + dx + 0.6, y - 5) for dx in (-9, 9)]), 'stone2')
-        sc.addp(unary_union([box(x - 12, y - up - 2.2, x + 12, y - up) for up in (4.8, 8, 11)]), 'wood')
+        sc.addp(unary_union([box(x - 12, y - up - 2.2, x + 12, y - up) for up in (4.8, 8, 11)]), 'seat')
         if sc.snowy:
             sc.addp(box(x - 12, y - 14.4, x + 12, y - 13).union(box(x - 12, y - 7.8, x + 12, y - 6.8)), 'snow')
 
@@ -342,6 +390,7 @@ def shore(sc):
         skyline(sc)
         bank_trees(sc)
         return
+    sc.gaps = GAPS
     for seed, high, small, apart, key in ((2, (30, 46), (4.5, 7), (0.3, 0.55), 'far1'), (6, (18, 34), (4, 6.5), (0.3, 0.55), 'far2'), (9, (10, 20), (3, 5), (0.4, 0.8), 'far3')):
         trees = wood(seed, HORIZON - 0.5, high, small, apart, GAPS)
         sc.addp(trees.intersection(box(X0, 0, X1, HORIZON + 1)), key)

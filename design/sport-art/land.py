@@ -15,7 +15,7 @@ from art import HORIZON, VH, X0, X1, check_feet, stroke
 from bikes import add_bike, bike_shadow, road_bike
 from land_figures import cap, hiker, runner, shadow, vest, walker
 from settings import LABEL, LocalScene, fill_below, line
-from places import bench
+from places import park_props
 from lamps import beam, headlamp, spark, street_lamp
 from snow import add_cast
 from water_gear import curve, ribbon
@@ -27,15 +27,16 @@ LAMPS = BY_THE_SEA + ('countryside', 'winter', 'bare')  # where lamps stand alon
 
 def beside_both(sc, left, right, near, far, seat=True):
     """The large group of props at [left] or [right], on the side where the sun is not, with its foot at row [near], and the small
-    one on the other side at row [far]. [seat]: whether a park has a bench there. In a place that the person chose they stand at the same spots for
+    one on the other side at row [far]. [seat]: whether the lawn of a park with its bench is there. In a place that the person chose they stand at the same spots for
     all sports, so that they are in the data once."""
+    if sc.place == 'park' and seat:
+        park_props(sc)
+        return
     if sc.place and seat:
         left, right, near, far = 196, 392, 164, 163
     big, small = (left, right) if sc.sun_x >= 300 else (right, left)
     props.beside(sc, big, near)
     props.beside(sc, small, far, far=True)
-    if sc.place == 'park' and seat:
-        bench(sc, 246, 163)
 
 
 def add_person(sc, f, surface, soles, under=(-0.38, 0.2), slope=0.0):
@@ -168,7 +169,7 @@ def run(k):
         surface = run_road(sc)
         beside_both(sc, 176, 346, 176 if k == 'desert' else 167, 160)
     if has_lamps(sc):
-        for at in (216, 338) if k in BY_THE_SEA or sc.place else (344,):
+        for at in (216, 338) if k in BY_THE_SEA else (344,):
             street_lamp(sc, at, 186 if k in BY_THE_SEA or sc.place == 'city' else 178)
     f = runner(x, y, h)
     with way_light(sc, f, wild=not has_lamps(sc)):
@@ -368,7 +369,9 @@ def hike(k):
         if not sc.place:
             hill(sc, 156, 14, 260, 5.2, 0.3)
         middle = hill(sc, 176, 20, 330, 0.9, 0.12)
-    sc.addp(bend(HIKE_FAR, (2.7, 2.3, 1.9, 1.5, 1.0, 0.5)).intersection(middle), 'path')
+    # In a forest it goes on behind the fold of the hill, between the trunks.
+    far = [(348, 173), (337, 168.5), (342, 164), (356, 160), (372, 156), (390, 151)] if sc.place else HIKE_FAR
+    sc.addp(bend(far, (2.7, 2.3, 1.9, 1.5, 1.0, 0.5)).intersection(middle), 'path')
     if k == 'countryside':
         props.signpost(sc, 234, 188, 0.95)
     elif k == 'coast':
@@ -449,7 +452,7 @@ def bike(k):
         # After the road, on which their long shadows fall.
         beside_both(sc, 214, 396, 165, 165)
     if has_lamps(sc):
-        for x in (226, 350):
+        for x in (350,) if sc.place else (226, 350):  # in a city and a park the moon stands on the left
             street_lamp(sc, x, 168)
     ride(sc, road_bike(*BIKE_AT), bike_shadow(*BIKE_AT), 'accent')
     return sc

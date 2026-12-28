@@ -46,6 +46,10 @@ private fun V(from: Float, to: Float) = SceneSpan(from, to)
 /** The part of the [layers] in [box]. */
 private fun Q(kind: ScenePartKind, minScale: Float, box: SceneBox, vararg layers: Int) = ScenePart(kind, layers.asList(), box, box, minScale)
 
+/** The part of the [layers] that has to stay in [spans]. */
+private fun Q(kind: ScenePartKind, minScale: Float, box: SceneBox, painted: SceneBox, spans: List<SceneSpan>, vararg layers: Int) =
+    ScenePart(kind, layers.asList(), box, painted, minScale, spans)
+
 /** The part of the [layers], painted in a larger box than the one that has to be whole. */
 private fun Q(kind: ScenePartKind, minScale: Float, box: SceneBox, painted: SceneBox, vararg layers: Int) =
     ScenePart(kind, layers.asList(), box, painted, minScale)

@@ -198,6 +198,8 @@ def opaque(paint, least=1.0):
 SEEN_THROUGH = 0.8  # a layer less opaque than this in one theme, such as a fence or haze, does not hide the sun
 
 
+BESIDE_TOWERS = 3  # how far a light of the sky stands from the high buildings beside its gap (`Scene.gaps`)
+
 # The light that a scene is under, by the theme of its paints: what shines in the sky then, and how much of it the land may hide.
 SKY_LIGHT = {'light': ('Sun', 0.4), 'day': ('HighSun', 0.0), 'dark': ('Moon', 0.0)}
 
@@ -213,7 +215,9 @@ def light_spans(sc, theme, end=None):
         return []
     x0, _, x1, _ = part['box']
     side = (20, 580) if theme == 'light' or not sc.lit else (20, 280) if (x0 + x1) / 2 < 300 else (320, 580)
-    return free_spans(sc, part, theme, most, side, end)
+    spans = free_spans(sc, part, theme, most, side, end)
+    room = (x1 - x0) / 2 + BESIDE_TOWERS
+    return [[max(a, c + room), min(b, d - room)] for a, b in spans for c, d in sc.gaps if max(a, c + room) <= min(b, d - room)] if sc.gaps else spans
 
 
 def cloud_spans(sc, part, end=None):
@@ -267,6 +271,7 @@ class Scene:
         # What the share image may move, scale or leave out (`part`): dicts of kind, layers, box and min_scale.
         self.parts = []
         self.themes = THEMES  # the lights in which what is painted now is there (`only`)
+        self.gaps = ()  # where the land is so low that a sun or a moon stands in open sky, beside a skyline (`light_spans`); empty = everywhere
         self.lit = False  # whether what stands in the scene has a side to the light and one in the shade (land scenes)
         self.exact = False  # whether the points of what is painted now are kept as they are (`exactly`)
         self.loose = set()  # layers of a part that need not be whole: the shadow of a tree and the snow at its foot

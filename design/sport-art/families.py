@@ -55,6 +55,10 @@ def path_env(sc):
     if sc.setting in BY_THE_SEA:
         promenade(sc, 170, 193)
         return
+    if sc.place == 'forest':
+        sc.addp(box(X0, 170, X1, 193), 'road')
+        sc.addp(unary_union([box(X0, 170, X1, 171), box(X0, 192, X1, 193)]), 'deck', 0.45, 0.2)
+        return
     sc.addp(box(X0, 170, X1, 193), 'paving')
     sc.addp(unary_union([box(X0, 170, X1, 171.2), box(X0, 191.8, X1, 193)]), 'kerb')
     joints = [Polygon([(x + (300 - x) * 0.18, 171), (x + (300 - x) * 0.18 + 0.7, 171), (x + 0.9, 192), (x, 192)])
@@ -68,7 +72,7 @@ def path_lamps(sc):
     """The lamps along the paved path at night; a forest has none."""
     if sc.place == 'forest':
         return
-    for x in (240, 366):
+    for x in (366,) if sc.place else (240, 366):
         street_lamp(sc, x, 172)
 
 
@@ -132,7 +136,7 @@ def track(k):
         # The snow stays on the infield; the track is swept, with a bank along its edge.
         sc.addp(fill_below(line(163.6, 0.9, 74, 0.4)), 'snow')
     else:
-        sc.add(box(X0, 156, X1, 168), solid('#6DB27A'), solid('#2C5238'))
+        sc.add(box(X0, 164.5 if sc.place == 'park' else 156, X1, 168), solid('#6DB27A'), solid('#2C5238'))  # below the pond of a park
     tartan = box(X0, 166, X1, VH + 2)
     sc.add(tartan, lin(0, 166, 0, VH, (0, '#D8673F', 1), (1, '#B9502F', 1)),
            lin(0, 166, 0, VH, (0, '#65342D', 1), (1, '#4E2926', 1)))

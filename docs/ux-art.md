@@ -385,7 +385,7 @@ the row "Scene" has "Automatic" (what §7.2 works out, or the tropics in Surf mo
 |---|---|---|
 | **City** | a promenade of pale slabs with a railing by a river, a calm skyline on the other bank, street trees | snow on the roofs, the trees and the quay |
 | **Forest** | a clearing between tall trunks, conifers and broadleaved trees mixed, walls of far trees in the haze, ferns and spots of light | snow on the boughs and the ground, the broadleaved trees bare |
-| **Park** | a lawn with a pond and a small wooden bridge, a winding path, a bench, round trees | white trees and lawn |
+| **Park** | a lawn with a pond and a small wooden bridge, a winding path, a bench and round trees, which stand clear of the water in every image | white trees and lawn |
 
 No building is a real one, and nothing is written on any.
 

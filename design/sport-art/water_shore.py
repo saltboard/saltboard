@@ -167,7 +167,8 @@ def with_shore(motif, setting, paints):
     sc = copy.copy(base)
     layers = [(g, paints.get(i, p)) for i, (g, p) in enumerate(base.layers)]
     at = base.shore_at
-    far = [(g, p) for g, p in shore(setting).layers if path_d(g)]
+    land_ = shore(setting)
+    far, sc.gaps = [(g, p) for g, p in land_.layers if path_d(g)], land_.gaps
     sc.layers, sc.fronts = layers[:at] + far + layers[at:], {}
     sc.parts = [dict(p, layers=[i if i < at else i + len(far) for i in p['layers']]) for p in base.parts]
     return sc
