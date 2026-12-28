@@ -198,13 +198,18 @@ Each land sport keeps its own foreground; the setting swaps sky, backdrop, groun
 | **Tropical** (default) | warm sea, sand, sunset | palms |
 | **Coast** | pale sky, soft sun, cool sea, pale sand, a headland that slopes into the water | dune grass |
 | **Countryside** | green rolling hills, small trees, no sea (also covers towns and parks) | round deciduous trees |
-| **Winter** | snow ground with blue shade, snowy hills with small pines, pale pink-blue sky | snowy spruces; snow banks along roads |
+| **Winter** | snow with the long blue shadows of a low sun, white hills with rows of small spruces, pale pink-blue sky | spruces that carry the snow on their boughs; snow banks along roads |
 | **Mountains** | grey rocky peaks with snow caps above an alpine meadow | spruces |
 | **Desert** | warm sky, a bigger sun, low dunes with shaded lee sides, gravel | acacias and rocks |
 
-A hike climbs what the setting has: a rocky peak under snow with a flag in the mountains and in winter, a forested ridge with
-a cloud in the tropics, round hills in the countryside, the headland on a coast, bare rock behind the dunes in the desert.
-Snow lies only in the first two. By the sea, people run, skate and ride parallel to the water, and no road ends in it.
+A hike climbs what the setting has: a rocky peak under snow with a flag in the mountains, one that is white to the foot in winter,
+a forested ridge with a cloud in the tropics, round hills in the countryside, the headland on a coast, bare rock behind the dunes
+in the desert. Snow lies only in the first two. By the sea, people run, skate and ride parallel to the water, and no road ends in it.
+
+In winter people wear a woollen hat, mittens and a jacket (cyclists keep the helmet), and the land shows what they do in it: a road lies
+under a thin layer of snow with the tracks of wheels and has no centre line, a path is trodden, the infield of the track is white. The
+skateboard, the inline skates and the scooter need clear ground, so their winter is without snow: a dry path, dull grass and bare
+trees, with a little snow left in the hollows (the `bare` palette).
 
 Water sports and open-water swimming keep their figures and gear; the water changes around them:
 
@@ -215,11 +220,13 @@ Water sports and open-water swimming keep their figures and gear; the water chan
 | Countryside | cool | far shore with trees and green hills |
 | Mountains | cool | far shore with spruces under a snow-capped peak |
 | Winter | cold | snowy far shore with spruces and white hills |
+| Winter by the sea (`WinterCoast`) | cold | open sea with low snowy islands |
 | Desert | warm | far shore of low bare hills |
 
 A lake scene never shows a sea horizon: the land runs across the whole width, low where the sun may stand. Towed sports
 (wakesurf, wakeboard, waterski) run on flat water everywhere. Surf has a second scene for inland water, a small tidy wave
-of a river or a pool, with a core of its own. The pool swim and the hall sports look the same everywhere. Previews:
+of a river or a pool, with a core of its own; on a coast it keeps the sea wave, in winter too. `WinterCoast` is a setting of its own for
+the water only: on land it is the same as Winter. The pool swim and the hall sports look the same everywhere. Previews:
 `design/sport-art/previews/local-scenes-{land,water}-{light,dark}.png`.
 
 ### 7.2 Classifier
@@ -228,18 +235,41 @@ Pure logic, unit-tested (`SceneClassifier`). Inputs: the start point (summary `s
 the first valid track point), the local start date, the lowest believable elevation and the sport. First match wins:
 
 1. **No position** (missing, NaN or 0,0) → **Tropical**.
-2. **Winter** in snow season (month mirrored for the southern hemisphere). Dec–Feb: poleward of 55°, or inland
-   (≥ 40 km from water) poleward of 44°, or at or above the snow line. Nov and Mar: poleward of 60°, or 500 m above the
-   snow line. The snow line is 0 m from 55°, rises 75 m per degree to 1500 m at 35°, then 150 m per degree towards the
-   equator. No date → no winter. Snow sports are always Winter (§8.1).
+2. **Winter** at or above the snow line of the place and the month (below); by the sea **WinterCoast** for the water sports.
+   Poleward of 60° south snow lies all year; elsewhere no date → no winter. Snow sports are always Winter (§8.1).
 3. **Mountains** at 1500 m or higher, or a hike whose lowest point is at 1000 m or higher.
 4. **Tropical** on a coast (within 40 km of water) nearer the equator than 30°.
 5. **Desert** inland in a desert or arid interior.
 6. **Coast** on any other coast.
 7. **Countryside** everywhere else.
 
-Examples (unit tests): Dubai in December → Tropical; Oslo in January → Winter; Lisbon in July → Coast; Chamonix at
-2500 m in August → Mountains; Queenstown in July → Winter; Riyadh → Desert; no GPS → Tropical. It is coarse on purpose:
+**The snow line** is the elevation above which snow usually lies. In the middle latitudes the weather comes from the west, so the
+winter is mild behind an ocean and cold behind land. The app looks along the region table (§7.3) 2000 km to the west: with a third
+or more of water there, the air comes from the sea, otherwise from the land. The snow line is at sea level from a latitude that depends
+on that and on the month (mirrored for the southern hemisphere), and rises in a straight line to its height at 35°, then by 150 m per
+degree towards the equator.
+
+| Months | Sea level from: air from the sea | air from the land | At 35° |
+|---|--:|--:|--:|
+| December to February | 59° | 43° | 1800 m |
+| November | 66° | 56° | 2800 m |
+| March | 64° | 50° | 2300 m |
+| April | 66° | 62° | 2800 m |
+| May to October (not south of 60° S) | no snow | no snow | |
+
+| Month | Snow (unit tests) | No snow |
+|---|---|---|
+| January | Oslo, Helsinki, Warsaw, Moscow, Montreal, Minneapolis, Denver, Sapporo, Chamonix, Zakopane | Paris, Copenhagen, Edinburgh, Hamburg, Berlin, Milan, Vancouver, New York, Beijing |
+| November | Moscow, the Alps at 2000 m, Tromsø, Kiruna, Rovaniemi | Oslo, Helsinki, Warsaw, Zakopane, Montreal, Denver, Sapporo, Chamonix |
+| March | Moscow, Warsaw, Zakopane, Denver, the Alps at 2000 m, Tromsø, Kiruna, Rovaniemi | Oslo, Helsinki, Montreal, Chamonix, Berlin |
+| April | the Alps at 2000 m, Tromsø, Kiruna, Rovaniemi | Moscow, Oslo, Helsinki, Zakopane, Chamonix |
+
+It says what is usual, not what the weather was: the app knows no weather and asks no one for it. A rule this coarse misses single
+places that differ from others at their latitude: mild Bergen counts as snowy in January, Riga, where snow often lies then, counts as bare, and a snowy day in
+Berlin or Boston does not show.
+
+Other examples (unit tests): Dubai in December → Tropical; Lisbon in July → Coast; Chamonix at 2500 m in August → Mountains; the ski
+fields above Queenstown in July → Winter; Riyadh → Desert; no GPS → Tropical. It is coarse on purpose:
 the art should feel right, not be a climate map; Surf mode brings the surf scene back with one tap.
 
 ### 7.3 Offline region table
@@ -260,13 +290,13 @@ the art should feel right, not be a climate map; Surf mode brings the surf scene
 - Share image: the frosted text panel and attribution pill keep their ink ≥ 4.5:1 over every setting's ground colours
   (unit-tested).
 - The coordinates come from activity data already cached on the phone: no location permission, no reverse geocoding,
-  no network. The image says only "somewhere wintry", not where; the share privacy rules of `ux-activity-extras.md`
-  §3.3 apply. The Settings privacy text says the scene is worked out on the phone.
+  no network. The image says only "somewhere wintry" (for a water sport also whether by the sea or on a lake, as in summer),
+  not where; the share privacy rules of `ux-activity-extras.md` §3.3 apply. The Settings privacy text says the scene is worked out on the phone.
 
 ### 7.5 Implementation (Android)
 
 - Art: `design/sport-art/` (`settings.py`, `land.py`, `gen_local_kt.py` → `SportArtLocalData.kt`). `sportArtScene(motif,
-  setting)` picks the land scene, or joins a water scene with the paints and the far shore of its setting
+  setting)` picks the land scene, or joins a water scene with the paints and the land in the distance of its setting
   (`waterPaints`, `waterShore`); `SportArtBackdrop` takes a `setting`.
 - Logic: `core/ui/art/SceneSetting.kt` (`SceneSetting`, `SceneRegions`, `SceneClassifier`,
   `sceneChanges`, `effectiveSceneSetting`). Preference: `AppPreferences.surfMode`.
@@ -286,7 +316,7 @@ the parts per scene (`ArtScene.parts`); `shareScenePlacement` places them by the
 
 ## 8. Scene families
 
-Sports beyond the originals come in families, built once from shared parts (`design/sport-art/families.py`): an
+Sports beyond the originals come in families, built once from shared parts (`design/sport-art/families.py`, `winter.py`, `courts.py`): an
 **environment** per setting and a **foreground** per sport (figure, equipment and what it stands on). The generator
 stores each distinct part once and the app joins them (`SportArtFamilyData.kt`, `familyScene`). Every family scene
 follows the figure rules and keeps its core (§7.6) in the same place in every setting, so the share image centres it
@@ -296,16 +326,18 @@ the same way (the generator checks it).
 
 | Sport (Garmin `typeKey`) | Scene |
 |---|---|
-| Resort skiing (`resort_skiing`, `resort_skiing_snowboarding[_ws]`) | a skier carving down a groomed piste |
-| Snowboarding (`resort_snowboarding`, `backcountry_snowboarding`) | a rider sideways on a twin board on the piste |
-| Ski touring (`backcountry_skiing`, `backcountry_skiing_snowboarding_ws`) | a tourer skinning up a zigzag track |
-| Cross-country classic (`cross_country_skiing[_ws]`) | diagonal stride in a pair of groomed tracks |
-| Cross-country skate (`skate_skiing_ws`) | V2 skating on corduroy, both poles planted |
-| Snowshoeing (`snow_shoe_ws`) | a walker on snowshoes leaving a trail of prints |
-| Ice skating (`skating_ws`, `ice_skating`) | a skater stroking across a frozen lake |
+| Resort skiing (`resort_skiing`, `resort_skiing_snowboarding[_ws]`) | a skier in a carved turn on a groomed slope under high peaks, both skis on their edges, a curved track behind |
+| Snowboarding (`resort_snowboarding`, `backcountry_snowboarding`) | a rider sideways on the edge of the board, knees bent, on the same slope |
+| Ski touring (`backcountry_skiing`, `backcountry_skiing_snowboarding_ws`) | a tourer on skins up a steep slope of untouched snow, one skin track behind |
+| Cross-country classic (`cross_country_skiing[_ws]`) | the diagonal stride in two pairs of grooves, in the forest |
+| Cross-country skate (`skate_skiing_ws`) | a push off the turned-out ski, both poles planted, on ribbed snow with herringbone marks |
+| Snowshoeing (`snow_shoe_ws`) | a walker in deep snow between large spruces, prints as large as the shoes |
+| Ice skating (`skating_ws`, `ice_skating`) | a skater stroking across a frozen lake with long curved cuts, between swept snow |
 
-- **Always snow:** a snow sport is Winter wherever it was recorded (an indoor slope, no GPS fix), in an alpine
-  environment.
+- **Ground of its own:** slope, untouched slope, grooves, ribs, deep prints and ice tell the sports apart in a small picture.
+- **Peaks** are white to the foot, with bands of dark rock above a tree line.
+- **At night** the snow is a dark blue, so that the light figure keeps at least 3:1 to it (`LocalSceneArtTest`).
+- **Always snow:** a snow sport is Winter wherever it was recorded (an indoor slope, no GPS fix).
 - **Surf mode twist:** the snow foreground under a tropical sky: a piste running down to a turquoise sea, a palm with
   snow on its fronds and a surfboard stuck upright in the snow. The Share screen offers the switch for every snow sport.
 

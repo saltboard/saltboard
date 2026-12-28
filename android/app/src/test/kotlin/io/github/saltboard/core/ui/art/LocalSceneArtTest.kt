@@ -63,7 +63,8 @@ class LocalSceneArtTest {
     fun inlandWaterHasAFarShoreAcrossTheWholeHorizonAndTheSeaHasNone() {
         SceneSetting.entries.forEach { setting ->
             val shore = waterShore(setting)
-            assertEquals("$setting", setting.isLake, shore.isNotEmpty())
+            val land = setting.isLake || setting == SceneSetting.WinterCoast
+            assertEquals("$setting", land, shore.isNotEmpty())
             if (!setting.isLake) return@forEach
             // The land reaches past both sides and stands higher than the waterline.
             val points = shore.first().rings().flatten()
@@ -80,6 +81,58 @@ class LocalSceneArtTest {
                     layers.drop(WATER_SHORE_AT).take(shore.size).map { it.d },
                 )
             }
+        }
+    }
+
+    @Test
+    fun aCoastInWinterKeepsTheSeaAndItsWavesUnderAColdSkyWithSnowyIslands() {
+        val shore = waterShore(SceneSetting.WinterCoast)
+        // Open water shows between the islands: no land stands above the horizon there.
+        val points = shore.first().rings()
+        assertTrue("${points.size} islands", points.size >= 3)
+        water.forEach { motif ->
+            val coast = sportArtScene(motif, SceneSetting.Coast)
+            val winter = sportArtScene(motif, SceneSetting.WinterCoast)
+            assertEquals(
+                motif.name,
+                coast.layers.take(WATER_SHORE_AT).map { it.d } + shore.map { it.d } +
+                    coast.layers.drop(WATER_SHORE_AT).map { it.d },
+                winter.layers.map { it.d },
+            )
+            assertEquals(
+                motif.name,
+                sportCore(motif, SceneSetting.Coast),
+                sportCore(motif, SceneSetting.WinterCoast),
+            )
+            // The sky is that of the winter, the wave that of the sea.
+            assertEquals(
+                motif.name,
+                sportArtScene(motif, SceneSetting.Winter).layers.first().light,
+                winter.layers.first().light,
+            )
+        }
+        (SportMotif.entries - water.toSet()).forEach { motif ->
+            assertEquals(
+                motif.name,
+                sportArtScene(motif, SceneSetting.Winter).layers.map { it.d },
+                sportArtScene(motif, SceneSetting.WinterCoast).layers.map { it.d },
+            )
+        }
+    }
+
+    @Test
+    fun smallWheelsRollOnClearGroundInWinter() {
+        // The colour of the snow that lies on the ground, from its lightest to its darkest.
+        val snow = sceneGroundColors(SceneSetting.Winter, dark = false).take(2)
+        fun lies(motif: SportMotif) =
+            sportArtScene(motif, SceneSetting.Winter).layers.any { layer ->
+                (layer.light as? ArtPaint.Linear)?.stops?.map { it.second } == snow
+            }
+        listOf(SportMotif.Skateboard, SportMotif.InlineSkate, SportMotif.Scooter).forEach {
+            assertTrue(it.name, !lies(it))
+        }
+        listOf(SportMotif.Run, SportMotif.Bike, SportMotif.Track, SportMotif.XcClassic).forEach {
+            assertTrue(it.name, lies(it))
         }
     }
 
@@ -135,6 +188,19 @@ class LocalSceneArtTest {
                 val panel = blendArgb(ground.toInt(), 0xFF0E1C26.toInt(), 0.84f)
                 assertTrue("$setting dark", contrastRatio(0xFFF2F7F8.toInt(), panel) >= 4.5)
                 assertTrue("$setting dark 2nd", contrastRatio(0xFFB9C9D2.toInt(), panel) >= 4.5)
+            }
+        }
+    }
+
+    @Test
+    fun figureInkKeepsThreeToOneOnSnow() {
+        // Nobody vanishes on the snow, by day or at night.
+        listOf(false, true).forEach { dark ->
+            val ink = sceneFigureInk(dark).toInt()
+            val alpha = ((ink ushr 24) and 0xFF) / 255f
+            sceneGroundColors(SceneSetting.Winter, dark).map(Long::toInt).forEach { snow ->
+                val ratio = contrastRatio(blendArgb(snow, ink, alpha), snow)
+                assertTrue("dark=$dark $ratio", ratio >= 3.0)
             }
         }
     }

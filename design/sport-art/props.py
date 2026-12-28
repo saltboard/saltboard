@@ -10,6 +10,7 @@ from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
 from figures import taper
+from snow import bare_tree, grove, spruce
 
 MIN_SCALE = 0.7  # the smallest a prop is drawn in the share image
 
@@ -39,16 +40,21 @@ def _frond(heart, angle, length, droop, width):
     n = 12
     sides = {1: [], -1: []}
     for i in range(n):
-        t = 0.10 + 0.90 * i / (n - 1)
+        t = 0.10 + 0.86 * (1 - (1 - i / (n - 1)) ** 1.7)  # closer together towards the tip, as they get shorter
         (ax, ay), (bx, by) = rib(t), rib(t + 0.02)
         ln = math.hypot(bx - ax, by - ay)
         ux, uy = (bx - ax) / ln, (by - ay) / ln
-        reach = width * math.sin(math.pi * (0.24 + 0.76 * t))
+        reach = width * math.sin(math.pi * (0.24 + 0.74 * t))
         for s in sides:
             nx, ny = -uy * s, ux * s
             hang = 1.15 if ny > 0 else 0.62
             sides[s] += [(ax + nx * reach * 0.16, ay + ny * reach * 0.16),
                          (ax + ux * reach * 0.62 + nx * reach * hang, ay + uy * reach * 0.62 + ny * reach * hang + 0.12 * reach)]
+    # Past the last leaflets the rib runs out in one long thin point.
+    (ax, ay), (bx, by) = rib(0.97), rib(0.99)
+    ln = math.hypot(bx - ax, by - ay)
+    for s in sides:
+        sides[s].append((ax - (by - ay) / ln * s * 0.05 * width, ay + (bx - ax) / ln * s * 0.05 * width))
     return Polygon([heart] + sides[1] + [rib(1.06)] + sides[-1][::-1]).buffer(0)
 
 
@@ -99,24 +105,14 @@ def palms(sc, *each):
 
 
 # ------------------------------------------------------------------ trees
-def pine(sc, x, y, s=1.0, snow=False):
-    """A spruce: trunk and three stacked tiers; with snow, a white cap on each tier."""
+def pine(sc, x, y, s=1.0):
+    """A spruce in summer: trunk and three stacked tiers."""
     sc.addp(box(x - 1.6 * s, y - 8 * s, x + 1.6 * s, y), 'trunk')
     rows = ((18, 40, 8), (14, 52, 22), (10, 62, 36))
     tiers = [Polygon([(x - w * s, y - bot * s), (x, y - top * s - 6 * s), (x + w * s, y - bot * s)]) for w, top, bot in rows]
     body = unary_union(tiers)
     sc.addp(body, 'prop')
     sc.addp(dark_side(sc, body, x), 'prop2')
-    if snow:
-        caps = []
-        for tri, (w, top, bot) in zip(tiers, rows):
-            band = Polygon([(x - w * s * 0.9, y - bot * s - 1 * s), (x - w * s * 0.45, y - bot * s - 4.5 * s),
-                            (x, y - bot * s - 2 * s), (x + w * s * 0.5, y - bot * s - 5 * s),
-                            (x + w * s * 0.9, y - bot * s - 1 * s), (x + w * s, y - bot * s + 0.5),
-                            (x - w * s, y - bot * s + 0.5)])
-            caps.append(band.intersection(tri))
-            caps.append(tri.intersection(Point(x, y - top * s - 6 * s).buffer(7 * s)))
-        sc.addp(unary_union(caps), 'snow', 0.95, 0.9)
 
 
 def tree(sc, x, y, s=1.0):
@@ -207,14 +203,18 @@ def beside(sc, x, y, far=False):
         return
     rows = [(x, y - 3, 0.62)] if far else [(x + 22, y - 4, 0.68), (x - 5, y, 1.08)]
     with sc.part('Prop', min_scale=MIN_SCALE):
+        if k in ('winter', 'bare'):
+            draw, size = (spruce, 70) if k == 'winter' else (bare_tree, 78)
+            grove(sc, draw, *((px, py, size * s) for px, py, s in rows))
+            return
         for i, (px, py, s) in enumerate(rows):
             if k == 'coast':
                 grass(sc, px - 6 * s, py, s * 1.1, i * 2)
                 grass(sc, px + 7 * s, py + 1.5, s * 0.85, i * 2 + 1)
             elif k == 'countryside':
                 tree(sc, px, py, s * 1.15)
-            elif k in ('winter', 'mountains'):
-                pine(sc, px, py, s, snow=k == 'winter')
+            elif k == 'mountains':
+                pine(sc, px, py, s)
             elif i == len(rows) - 1:
                 acacia(sc, px, py, s * 1.25)
             else:

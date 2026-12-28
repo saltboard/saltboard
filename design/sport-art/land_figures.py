@@ -6,7 +6,7 @@
 They are `water_figures.person` silhouettes. `posed` takes the angles of the limbs, as a coach would describe them, and
 stands the figure on the ground; the checks here hold what makes each gait readable, and generation fails without it."""
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from shapely import affinity
 from shapely.geometry import Point, Polygon, box
@@ -76,6 +76,17 @@ def posed(x, ground, h, lean, legs, arms, facing=1, look=0.0, shoulders=0.02, hi
     _, body = build_at(ground)
     neck, body = build_at(ground - (max(s.bounds[3] for s in body.shoes) - ground))
     return Figure(body, h, ground, facing, neck, tuple(legs), tuple(arms))
+
+
+def moved(f, dy):
+    """The figure [dy] lower."""
+    def down(p):
+        return p[0], p[1] + dy
+
+    b = f.body
+    body = replace(b, shape=affinity.translate(b.shape, 0, dy), hands=tuple(map(down, b.hands)), feet=tuple(map(down, b.feet)),
+                   head=down(b.head), hip=down(b.hip), shoes=tuple(affinity.translate(s, 0, dy) for s in b.shoes))
+    return replace(f, body=body, neck=down(f.neck), ground=f.ground + dy)
 
 
 def runner(x, ground, h, facing=1):
@@ -227,13 +238,12 @@ def inline_skater(x, gy, h):
     lift = (gy - push[1].bounds[3]) / h
     assert all(abs(w.bounds[3] - gy) < 0.01 * h for w in glide[1].geoms), 'the gliding skate is not on the ground'
     assert 0.0 <= lift <= 0.08, 'the pushing skate is %.2f above the ground' % lift
-    return (affinity.translate(f.body.shape, 0, dy), *(unary_union(part) for part in zip(glide, push)))
+    return (moved(f, dy).body, *(unary_union(part) for part in zip(glide, push)))
 
 
 def scooter_rider(x, gy, h):
-    """A kick scooter rolling to the right: one foot on the low deck, the other leg straight behind the wheel after the
-    push, upright behind a
-    tall handlebar held with both hands. Returns (person, frame, wheels, helmet)."""
+    """A kick scooter rolling to the right: one foot on the low deck, the other leg straight behind the wheel after the push, the
+    rider upright behind a tall handlebar held with both hands. Returns (person, frame, wheels, helmet)."""
     r = 0.062 * h
     rear, front = (x - 0.17 * h, gy - r), (x + 0.33 * h, gy - r)
     deck_y = gy - 0.055 * h

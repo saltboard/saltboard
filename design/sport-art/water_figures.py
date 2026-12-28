@@ -51,14 +51,14 @@ def flex(root, joint, end):
 
 
 def person(h, hip, neck, feet, hands, knees, elbows, soles, shoulders=0.0, hips=0.0, look=0.0, build=1.0, arms=(1.0, 1.0),
-           skull=1.0, throat=(1.0, 1.0)):
+           legs=(1.0, 1.0), skull=1.0, throat=(1.0, 1.0)):
     """A person of standing height [h].
 
     [hip] and [neck] are the ends of the spine; [feet] are the two ankles and [hands] the two hands, front first; [knees]
     and [elbows] say to which side each joint bulges (`two_bones`). [soles]: the heel and the toe of each foot, relative to
     its ankle, as shares of h. [shoulders] and [hips] are the half widths that show, as shares of h: about 0.1 and 0.05 when
     the chest faces the viewer, 0 from the side; the front one lies on the side of the front hand. [look] tilts the head
-    from the line of the spine, in degrees. [arms]: the length that shows of an arm that also points at the viewer.
+    from the line of the spine, in degrees. [arms] and [legs]: the length that shows of a limb that also points at the viewer.
     [skull]: the size of the head, for a figure that is drawn larger than the others. [throat]: the length and the width of the
     neck."""
     sx, sy = neck[0] - hip[0], neck[1] - hip[1]
@@ -82,7 +82,7 @@ def person(h, hip, neck, feet, hands, knees, elbows, soles, shoulders=0.0, hips=
     parts += [Point(head).buffer(HEAD * h * skull, quad_segs=16), taper(neck, head, 0.045 * throat[1] * r, 0.036 * throat[1] * r)]
     bent, elbow_flex, shoes = [], [], []
     for i in (0, 1):
-        knee = two_bones(socket[i], feet[i], THIGH * h, SHIN * h, knees[i], 'leg %d' % i)
+        knee = two_bones(socket[i], feet[i], THIGH * h * legs[i], SHIN * h * legs[i], knees[i], 'leg %d' % i)
         bent.append(flex(socket[i], knee, feet[i]))
         parts += [taper(socket[i], knee, 0.062 * r, 0.047 * r), taper(knee, feet[i], 0.047 * r, 0.03 * r)]
         heel, toe = [(feet[i][0] + dx * h, feet[i][1] + dy * h) for dx, dy in soles[i]]

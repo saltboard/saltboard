@@ -12,6 +12,7 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 
 import families
+from family_scene import APP_SETTINGS
 from out import path_d, render_png, scene_svg_body
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -24,7 +25,7 @@ def distinct(key):
     """The settings whose scene differs, with the scene (the first of each identical group)."""
     _, fn = families.FAMILY[key]
     seen, out = set(), []
-    for k in families.APP_SETTINGS:
+    for k in APP_SETTINGS:
         sc = fn(k)
         sig = tuple(path_d(g) + repr(p) for g, p in sc.layers)
         if sig in seen:

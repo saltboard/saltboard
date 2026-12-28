@@ -12,11 +12,12 @@ Requirements: Python 3 with shapely, cairosvg and Pillow.
 | `land_figures.py` | The people of the land scenes, posed by the angles of their limbs: runner, walker, hiker, skateboarder, inline skater, scooter rider |
 | `bikes.py` | The bikes with their riders: road, gravel, mountain, trainer |
 | `props.py` | Palms, trees, dune grass, acacias, rocks and signs, lit from the side of the sun |
-| `figures.py` | The people of the snow, court and pool scenes, and the geometry that all figures share |
+| `snow.py` | What snow does to a landscape: white peaks with rock bands, spruces that carry snow, rows of small spruces, bare trees, long blue shadows |
+| `figures.py` | The people of the court and pool scenes, and the geometry that all figures share |
 | `water.py` | The scenes of the water sports and open-water swimming |
 | `water_figures.py` | The people of the water scenes, posed by their joints; `person`, on which the land figures are built too |
 | `water_gear.py` | Water, boats, boards, foil and spray, with the checks of a water scene (`WaterScene`) |
-| `water_shore.py` | The far shores of the inland waters and how they join a water scene |
+| `water_shore.py` | The far shores of the inland waters, the snowy islands of a coast in winter, and how they join a water scene |
 | `settings.py` | The settings: a palette, sky, backdrop and ground for each, and the water palettes |
 | `out.py` | SVG and Kotlin writers; shapes that return are written once |
 | `gen_kt.py` | Writes `SportArtData.kt` (tropical scenes) |
@@ -24,9 +25,16 @@ Requirements: Python 3 with shapely, cairosvg and Pillow.
 | `preview.py` | Phone-size header previews of the tropical scenes |
 | `preview_settings.py` | Preview sheets of the local scenes (`previews/`) |
 | `preview_sports.py` | Every sport's scene with its figure (`previews/sports-{light,dark}.png`) |
-| `families.py` | Scene families (winter, board, racket, running and cycling): one environment per setting plus one foreground per sport (`docs/ux-art.md` §8) |
+| `family_scene.py` | The scene of a family: one environment per setting plus one foreground per sport (`docs/ux-art.md` §8) |
+| `families.py` | The list of the families, and the scenes of the board family and of more running and cycling |
+| `winter.py` | The snow scenes: slopes, trails and a frozen lake |
+| `winter_figures.py` | The people of the snow scenes with their skis, boards, snowshoes, skates and poles, and the winter clothes of the land scenes |
+| `courts.py` | The racket and court scenes and the sports hall |
 | `gen_family_kt.py` | Writes `SportArtFamilyData.kt` (each distinct environment and foreground once, joined by the app) |
 | `preview_families.py` | Every family sport in every distinct setting (`previews/family-<family>-{light,dark}.png`) |
+
+Run the three writers in this order, and commit the three files together: a shape that an earlier file holds is named in the later
+ones. The app does not compile when a name is missing or written twice, but a later file that still holds an old drawing goes unnoticed.
 
     python3 gen_kt.py && python3 gen_local_kt.py && python3 gen_family_kt.py && python3 preview_settings.py previews \
         && python3 preview_sports.py previews && python3 preview_families.py previews
@@ -35,7 +43,8 @@ Never edit the generated Kotlin files by hand; change the generator and run it a
 
 **Shapes are written once.** A layer in the generated files is a place, a shape and its paints: `L(x, y, shape, …)`. The shape is
 the outline as steps from point to point, so it is the same text wherever it stands. A shape that several layers of a file draw,
-in any scene or setting, becomes one constant `P_…` that they all name (`share_shapes` in `out.py`). To keep the files small, draw a
+in any scene or setting, becomes one constant `P_…` that they all name, also from a file that is generated later (`share_shapes` in
+`out.py`). To keep the files small, draw a
 figure, palm or tree that returns with the same size and seed, and move it by whole tenths of a unit; a new size or seed is a new shape.
 
 ## Figure rules
@@ -48,6 +57,7 @@ Every figure (share scenes, water-sport icons) follows these:
   smaller, as it is farther away), a kite is much larger than the rider and high on long lines, a windsurf mast is about
   twice the rider's height, a SUP board 1.85 and its paddle about 1.2 rider heights, a water ski about one, a kiteboard
   or wakeboard 0.8, a foil mast half a rider height, a road-bike wheel about 0.37 rider heights.
+- **Outlines:** people, gear and props keep a finer outline than the landscape, the water and its foam (`FINE` and `COARSE` in `art.py`).
 - **People** are one-colour silhouettes in the scene ink, posed by joints with two-bone IK so limbs
   always connect; no faces or detail. Limbs are tapered capsules, wide at the body and narrow at the hands and feet,
   and a closing pass rounds the joints, so the outline has no lumps. Shoes, a cap, a helmet, a rucksack or a vest may take
@@ -83,6 +93,13 @@ Every figure (share scenes, water-sport icons) follows these:
 | Scooter | Upright behind a tall handlebar, one foot on the deck, the other straight behind the wheel with its toe just off the ground, a helmet |
 | Inline skating | Low over the bent gliding leg, whose four wheels all stand on the ground; the other leg stretched behind, its skate leaving the ground; cuffed boots |
 | Cycling | Real geometry; a seated rider with the hands on the hoods, on the mountain bike standing with the hips back; a short neck in line with the back, a helmet that is lower at the back, shoes on the pedals, the chain on the visible right side |
+| Alpine ski | A carved turn: both skis parallel on their edges, the legs inclined 18 to 40 degrees into it, the outer one straighter, the hands wide with a pole in each, low spray behind the tails |
+| Snowboard | Sideways, a foot in each binding, the knees bent 45 to 100 degrees, the hips low, the head to the nose, the board on its edge |
+| Ski touring | Skis flat on the slope with skins, the toes in their pins, the back heel up, a long stride, a rucksack |
+| Cross-country classic | The front knee over the gliding ski; the back leg stretched, its ski turning on the tip so that the tail lifts; one pole planted, one swung back |
+| Cross-country skate | The two skis make a V with the tails close; the weight on the gliding ski, both poles pushing, the hands at face height |
+| Snowshoe | A wide stride, shoes 0.35 of the height long, the tail of the front one dragging, large baskets |
+| Ice skate | Low over the gliding knee, the push leg stretched with its blade on the edge, slim boots with a longer blade |
 | Strength, indoor cardio | No figure: still lifes (kettlebell and dumbbell; heartbeat line) |
 
 `preview_sports.py` renders every sport's scene with its figure (`previews/sports-{light,dark}.png`) to check these.
@@ -127,6 +144,29 @@ Every land scene is built for all six settings from the same figure at the same 
   the figure lies at y 74 or below, so that a post shows it whole (`settings.peaks`).
 - **Foam** lies along the waterline and never climbs the rock (`settings.foam_line`).
 - **Footprints** only on sand and snow; elsewhere there is a path.
+
+## Snow scenes
+
+Generation fails when one of these rules is broken:
+
+- a boot is fixed to its ski at the toe, so the heel may be above the ski but never below it (`on_ski`);
+- a pole that is planted reaches the snow with the length of its sport (`POLE`, `planted`): 0.68 of the height downhill, 0.72 for
+  touring, 0.83 (the armpit) for the classic stride, 0.90 (the mouth) for skating;
+- the back ski of the classic stride lifts its tail by 4 to 16 degrees, and the skis of a skating skier make a V;
+- a snowshoe is 0.32 to 0.40 of the height long, and the prints have the size of the shoes;
+- the gliding skate stands on the ice and the pushing one above it, and the reflection begins at the standing blade;
+- the toes of a snowboarder point to the nose and to the tail, and each highback stands behind its heel;
+- a carved track runs into the tail of its ski or board, in the same direction;
+- a shadow is whole above the scene's bottom row (`snow.cast`);
+- small wheels never stand in a scene with lying snow (`path_env` in `families.py`, `LocalSceneArtTest`).
+
+The sun of the winter is low: in the snow and in the bare winter everybody casts a long blue shadow away from it, towards the viewer
+(`snow.cast`, `land.stand`). It is not part of the core. The hat and the mittens of the land scenes cover the head and the hands, so
+the core stays the same in every setting (`land.warm`).
+
+Snow lies on top of the boughs, and a mound that fades into the ground has buried the trunk; trees cast the same kind of shadow as
+people (`snow.grove`), painted after the road on which it falls; spruces stand in uneven groups. Peaks are white from the summit to the foot,
+blue on the side away from the sun, with bands of dark rock under the ridges.
 
 ## Core and parts
 

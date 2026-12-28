@@ -144,11 +144,6 @@ PAL = {
 }
 
 
-# The opacity of a person in the scene ink (light, dark): every scene script paints figures with it, and
-# gen_local_kt.py writes it for the contrast test of a figure on the road.
-FIGURE_ALPHA = {'light': 0.95, 'dark': 0.92}
-
-
 def sun_spans(sc, end=None):
     """Where the centre of the sun of [sc] may stand so that it is seen whole: from x to x, in steps of 4 units. A hill or
     peak in front (any wide shape painted later, up to layer [end]) may rise over at most 0.4 of it and must do so evenly,
@@ -173,6 +168,11 @@ def sun_spans(sc, end=None):
     return spans
 
 
+# How far an outline may leave the drawn one when points are dropped: the round outlines of people, gear and props are kept finer
+# than those of the landscape, the water and its foam.
+FINE, COARSE = 0.05, 0.12
+
+
 def join(a, b):
     """The bounding box of two bounding boxes; [a] may be None."""
     return b if a is None else (min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3]))
@@ -189,6 +189,15 @@ class Scene:
         self.lines = []  # boxes along the ropes and kite lines of the core
         # What the share image may move, scale or leave out (`part`): dicts of kind, layers, box and min_scale.
         self.parts = []
+        self.loose = set()  # layers of a part that need not be whole: the shadow of a tree and the snow at its foot
+        self.fine = False  # whether what is painted now keeps the FINE outline
+
+    @contextlib.contextmanager
+    def finely(self):
+        """What is painted inside the block keeps the FINE outline."""
+        before, self.fine = self.fine, True
+        yield
+        self.fine = before
 
     def mark(self, *geoms, group='figure'):
         """Adds geometries to a group of the scene's core."""
@@ -217,12 +226,15 @@ class Scene:
         - 'Scenery' (the small trees of a row): stays where it is, and goes when an edge would cut it
         - 'Window': stays, and goes when the text panel would hide a piece of it
 
-        [whole] is the geometry that must be whole; by default all that is painted."""
+        [whole] is the geometry that must be whole; by default all that is painted but the [loose] layers."""
         n = len(self.layers)
-        yield
+        with self.finely() if kind in ('Prop', 'Landmark') else contextlib.nullcontext():
+            yield
         layers = list(range(n, len(self.layers)))
         bounds = whole.bounds if whole is not None else None
         painted = unary_union([self.layers[i][0] for i in layers]).bounds
+        if self.loose.intersection(layers) and not bounds:
+            bounds = unary_union([self.layers[i][0] for i in layers if i not in self.loose]).bounds
         self.parts.append(dict(kind=kind, layers=layers, box=bounds or painted, painted=painted, min_scale=min_scale))
 
     def sun(self, g):
@@ -237,6 +249,7 @@ class Scene:
     def add(self, g, light, dark=None):
         if g is None or g.is_empty:
             return
+        g = g.simplify(FINE if self.fine else COARSE, preserve_topology=True)
         self.layers.append((g, {'light': light, 'dark': dark or light}))
 
     def addp(self, g, key, a=1.0, a_dark=None):
@@ -251,13 +264,15 @@ class Scene:
 
     def gear(self, g, key, a=1.0, a_dark=None):
         """Equipment that belongs to the core (bike, board, rucksack, racket ...)."""
-        self.addp(g, key, a, a_dark)
+        with self.finely():
+            self.addp(g, key, a, a_dark)
         self.mark(g)
 
     def figure(self, g):
-        """A person (figures.py) in the scene ink at FIGURE_ALPHA; part of the core."""
+        """A person in the scene ink, opaque, so that nothing behind shines through; part of the core."""
         self.person = join(self.person, g.bounds)
-        self.addp(g, 'ink', FIGURE_ALPHA['light'], FIGURE_ALPHA['dark'])
+        with self.finely():
+            self.addp(g, 'ink')
         self.mark(g)
 
 

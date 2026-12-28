@@ -355,7 +355,7 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   colour behind it (unit-tested). Around them the ground of the scene (sand, water, snow) runs on to the image's edges.
 - **Local scenes and Surf mode (`ux-art.md` §7):** the scene matches where the activity started:
   tropical (default), cool coast, countryside, winter, mountains or desert for the land sports, an open sea or a
-  lake with a far shore for the water sports. Worked out on the phone from the start point, date and elevation against a built-in
+  lake with a far shore for the water sports. Winter means that snow usually lies there in that month (`ux-art.md` §7.2). Worked out on the phone from the start point, date and elevation against a built-in
   Natural Earth table (no permission, no network); no GPS keeps the tropical scene. When the scene is not the tropical
   one, a "Surf mode" switch under the style chips brings the surf scene back; the choice is remembered (Settings →
   Appearance → Surf mode) for later shares.

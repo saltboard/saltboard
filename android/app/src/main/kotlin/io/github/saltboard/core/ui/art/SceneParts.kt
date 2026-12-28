@@ -38,7 +38,11 @@ enum class ScenePartKind {
 }
 
 /** The centres x (viewport units) from [from] to [to]. */
-data class SceneSpan(val from: Float, val to: Float)
+data class SceneSpan(val from: Float, val to: Float) {
+    /** What this span and [other] have in common; null when they do not touch. */
+    fun common(other: SceneSpan): SceneSpan? =
+        SceneSpan(maxOf(from, other.from), minOf(to, other.to)).takeIf { it.from <= it.to }
+}
 
 /**
  * The [layers] (indexes) of a scene that are one part. [box] is what has to be whole and [painted] all of

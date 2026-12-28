@@ -47,7 +47,7 @@ if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else '/tmp/local-scenes'
     os.makedirs(out, exist_ok=True)
     on_land = [[scenes.SCENES[m]()] + [land.LAND[m](k) for k in settings.SETTINGS] for m in land.LAND]
-    water = [[scenes.SCENES[m]()] + [local_water(m, k) for k in settings.SETTINGS] for m in settings.WATER_MOTIFS]
+    water = [[scenes.SCENES[m]()] + [local_water(m, k) for k in settings.WATER_SETTINGS] for m in settings.WATER_MOTIFS]
     for theme in ('light', 'dark'):
         sheet(on_land, theme, os.path.join(out, 'local-scenes-land-%s.png' % theme))
         sheet(water, theme, os.path.join(out, 'local-scenes-water-%s.png' % theme))

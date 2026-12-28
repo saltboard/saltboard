@@ -273,7 +273,7 @@ and every combination is one image:
 | `share_style` | `sunset`, `night`, `lagoon`, `match-theme` (Night with `theme=dark` in `system`, else Sunset) | `sunset` |
 | `share_format` | `story`, `post` | `story` |
 | `share_background` | `map` (a stand-in, below), `route-only`, `none` | `map` |
-| `share_scene` | the local scene setting: `default` (the sport's own without a position: tropical, or snow for the winter sports), `tropical`, `coast`, `countryside`, `winter`, `mountains`, `desert` | `default` |
+| `share_scene` | the local scene setting: `default` (the sport's own without a position: tropical, or snow for the winter sports), `tropical`, `coast`, `countryside`, `winter`, `winter-coast` (the sea in winter; on land the same as `winter`), `mountains`, `desert` | `default` |
 | `share_parts` | `1` (a single activity) to `5` joined sessions; the fifth starts a second row | `1` |
 | `share_name` | `on`, `off`: "Show activity name" | `off` |
 

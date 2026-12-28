@@ -115,7 +115,7 @@ internal fun sceneSettingLabel(setting: SceneSetting): Int = when (setting) {
     SceneSetting.Tropical -> R.string.scene_setting_tropical
     SceneSetting.Coast -> R.string.scene_setting_coast
     SceneSetting.Countryside -> R.string.scene_setting_countryside
-    SceneSetting.Winter -> R.string.scene_setting_winter
+    SceneSetting.Winter, SceneSetting.WinterCoast -> R.string.scene_setting_winter
     SceneSetting.Mountains -> R.string.scene_setting_mountains
     SceneSetting.Desert -> R.string.scene_setting_desert
 }

@@ -47,7 +47,7 @@ def _drive(rear, bb, m):
 
 def _rider(m, hip, neck, pedals, hands, tilt, look, build):
     """A rider with the balls of both feet on the [pedals] and both [hands] on the bar. [tilt]: how far each toe points down.
-    Returns (person, helmet, shoes)."""
+    Returns dict(rider, helmet, shoes, mittens)."""
     h = RIDER * m
     feet, soles = [], []
     for pedal, down in zip(pedals, tilt):
@@ -58,12 +58,13 @@ def _rider(m, hip, neck, pedals, hands, tilt, look, build):
     body = person(h, hip, neck, feet, hands, (-1, -1), (1, 1), soles, shoulders=0.015, hips=0.01, look=look, build=build,
                   throat=(0.84, 1.75))
     assert all(25 <= k <= 125 for k in body.knee_flex), 'the saddle does not fit the rider: %s' % (body.knee_flex,)
-    return body.shape, helmet(body.head, HEAD * h, tilt=-4), unary_union(body.shoes)
+    return dict(rider=body.shape, helmet=helmet(body.head, HEAD * h, tilt=-4), shoes=unary_union(body.shoes),
+                mittens=unary_union([Point(p).buffer(0.034 * h, quad_segs=6) for p in hands]))
 
 
 def road_bike(x0, gy, r, tyre=0.84):
     """A road bike in real proportions (a 0.67 m wheel, 0.99 m wheelbase, 0.4 m chainstay, saddle 0.95 m and hoods 0.89 m
-    above the ground), its rider seated with the hands on the hoods. Returns dict(frame, wheels, parts, rider, helmet, shoes)."""
+    above the ground), its rider seated with the hands on the hoods. Returns dict(frame, wheels, parts, rider, helmet, shoes, mittens)."""
     m = 2 * r / 0.67  # units per metre
 
     def P(dx, up):
@@ -81,8 +82,8 @@ def road_bike(x0, gy, r, tyre=0.84):
     ang, crank = math.radians(22), 0.17
     pedals = [P(0.40 + s * crank * math.cos(ang), 0.265 - s * crank * math.sin(ang)) for s in (1, -1)]
     parts = unary_union([bar, saddle, _cap(*pedals, w * 0.8), _drive(rear, bb, m), Point(front).buffer(w)])
-    rider, lid, shoes = _rider(m, P(0.22, 1.035), P(0.62, 1.37), pedals, (hood, P(0.91, 0.90)), (0, 14), -12, 0.72)
-    return dict(frame=frame, wheels=unary_union([_tyre(c, r, tyre) for c in (rear, front)]), parts=parts, rider=rider, helmet=lid, shoes=shoes)
+    people = _rider(m, P(0.22, 1.035), P(0.62, 1.37), pedals, (hood, P(0.91, 0.90)), (0, 14), -12, 0.72)
+    return dict(frame=frame, wheels=unary_union([_tyre(c, r, tyre) for c in (rear, front)]), parts=parts, **people)
 
 
 def gravel_bike(x0, gy, r):
@@ -119,8 +120,8 @@ def mtb(x0, gy, r):
     pedals = (P(0.61, 0.33), P(0.27, 0.33))
     parts = unary_union([fork, bar, seat, _cap(P(0.38, 0.60), P(0.56, 0.70), w * 1.4), _cap(*pedals, w * 0.8), _drive(rear, bb, m),
                          Point(front).buffer(w)])
-    rider, lid, shoes = _rider(m, P(0.24, 1.10), P(0.66, 1.41), pedals, (P(1.0, 1.06), P(0.98, 1.07)), (-4, 4), -16, 0.74)
-    return dict(frame=frame, wheels=unary_union([_tyre(c, r, 0.74) for c in (rear, front)]), parts=parts, rider=rider, helmet=lid, shoes=shoes)
+    people = _rider(m, P(0.24, 1.10), P(0.66, 1.41), pedals, (P(1.0, 1.06), P(0.98, 1.07)), (-4, 4), -16, 0.74)
+    return dict(frame=frame, wheels=unary_union([_tyre(c, r, 0.74) for c in (rear, front)]), parts=parts, **people)
 
 
 def trainer_bike(x0, gy, r):
@@ -151,11 +152,11 @@ def turned(b, degrees, origin):
 def add_bike(sc, b, frame='accent'):
     """Paints a bike: wheels and parts in ink, the frame and the helmet in the [frame] colour, then the rider with
     white shoes, which keep the pedalling feet readable in front of the chain."""
-    sc.gear(b['wheels'], 'ink', 0.95, 0.9)
+    sc.gear(b['wheels'], 'ink')
     if 'trainer' in b:
         sc.gear(b['trainer'], 'ink', 0.8, 0.75)
     sc.gear(b['frame'], frame)
-    sc.gear(b['parts'], 'ink', 0.95, 0.9)
+    sc.gear(b['parts'], 'ink')
     sc.figure(b['rider'])
     sc.gear(b['shoes'], 'deck')
     if 'helmet' in b:
