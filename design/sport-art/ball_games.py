@@ -42,9 +42,9 @@ def meadow(sc, top):
     return colours
 
 
-def mown(sc, g, colours):
-    """The short grass [g], which fades into the long one before the bottom of the scene."""
-    sc.add(g.intersection(box(X0, EDGE, X1, LOWEST)), *[lin(0, 196, 0, LOWEST - 1, (0, c, 1), (1, c, 0)) for c in colours['short']])
+def fading(sc, g, colours):
+    """What lies on the ground, [g] in its colours by day and at night. It fades away before the bottom of the scene, below which the image goes on."""
+    sc.add(g.intersection(box(X0, EDGE, X1, LOWEST)), *[lin(0, 196, 0, LOWEST - 1, (0, c, 1), (1, c, 0)) for c in colours])
 
 
 def on_grass(sc, f):
@@ -90,10 +90,10 @@ def basketball(k):
     floor(sc, v.area((base, -2.45), (base, 2.45), (line_u, 2.45), (line_u, -2.45)), ('#E08A5A', '#6A3D35'))
     side, turn = 6.6, math.degrees(math.asin(6.6 / 6.75))  # near the baseline the three-point line runs straight, 0.9 m inside the sideline
     three = [(base, -side)] + around(ring, 0, 6.75, 180 + turn, 180 - turn, 26) + [(base, side)]
-    lay(sc, ('#FFFFFF', '#C9D4DC'), *[g.intersection(court) for g in (
+    fading(sc, unary_union([
         v.line((base, -7.5), (base, 7.5)), v.line((base, -7.5), (-7.0, -7.5)), v.line((line_u, -2.45), (line_u, 2.45)), v.line((base, -2.45), (line_u, -2.45)), v.line((base, 2.45), (line_u, 2.45)),
         chain(v, around(line_u, 0, 1.8, 90, 270)), chain(v, three),
-        chain(v, around(ring, 0, 1.25, 90, 270)))])
+        chain(v, around(ring, 0, 1.25, 90, 270))]), ('#FFFFFF', '#C9D4DC'))
     floodlights(sc, 290, 186, (206, 1), (424, -1))
     # The stand behind the baseline, its arm, the board and the ring.
     foot, board = base + 0.9, ring + 0.375
@@ -168,7 +168,7 @@ def football(k):
         return (v.far + u * v.s - 2.0) / v.c
 
     stripes = unary_union([v.area((u, -36), (u, nearest(u)), (u + 2.75, nearest(u + 2.75)), (u + 2.75, -36)) for u in (goal_u - 2.75, goal_u - 8.25, goal_u - 13.75)])
-    mown(sc, stripes, grass)
+    fading(sc, stripes, grass['short'])
     near = 11.0
     lay(sc, ('#FFFFFF', '#C6D8CC'), *[g.intersection(pitch) for g in (
         v.line((goal_u, -30), (goal_u, near), 0.12), v.line((goal_u - 5.5, -9.16), (goal_u - 5.5, 9.16), 0.12), v.line((goal_u, -9.16), (goal_u - 5.5, -9.16), 0.12),
@@ -228,7 +228,7 @@ def golf(k):
     grass = meadow(sc, line(EDGE + 6, 1.6, 170, 2.0))
     # The fairway narrows on its way to the green.
     fairway = Polygon([(X0, 212), (X0, 186), (180, 179), (300, 168), (352, 161), (398, 159), (410, 163), (384, 176), (350, 194), (330, 212)]).buffer(-4).buffer(4)
-    mown(sc, fairway, grass)
+    fading(sc, fairway, grass['short'])
     gx, gy2 = 386, 160
     sand = affinity.scale(Point(gx - 44, gy2 + 5).buffer(1, quad_segs=8), 15, 3.0)
     sc.add(sand, *pair(('#F3DDAE', '#7A7690')))

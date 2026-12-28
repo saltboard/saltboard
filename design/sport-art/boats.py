@@ -216,13 +216,12 @@ def sailing():
     rim = [at(u, beam(u), sheer(u)) for u in us] + [at(u, -beam(u), sheer(u)) for u in us[::-1]]
     low = [at(u, side * beam(u) * 0.72, 0.0) for u in us[:-2] for side in (1, -1)]
     # The wake runs away from the stern; the bow throws a little water to leeward and to windward.
-    trail = [view.at(stern - 0.1 - 0.75 * i, 0) for i in range(7)]
-    seen = box(X0, 0, X1, 212)
+    trail = [view.at(stern - 0.1 - 0.6 * i, 0) for i in range(6)]
     assert trail[-1][0] < trail[0][0] and trail[-1][1] > trail[0][1], 'the wake is ahead of the boat'
     for side in (1, -1):
-        edge = [view.at(stern + 0.2 - 0.8 * i, side * (0.42 + 0.22 * i)) for i in range(6)]
-        sc.addp(ribbon(curve(edge), [2.6, 1.8, 1.0, 0.4]).intersection(seen), 'foam', 0.9, 0.65)
-    sc.addp(ribbon(trail, [2.0, 3.2, 1.6, 0.4]).intersection(seen), 'foam', 0.45, 0.3)
+        edge = [p for p in [view.at(stern + 0.2 - 0.5 * i, side * (0.42 + 0.14 * i)) for i in range(9)] if p[1] < 209]
+        sc.addp(ribbon(curve(edge), [2.6, 1.8, 1.0, 0.4]), 'foam', 0.9, 0.65)
+    sc.addp(ribbon(trail, [2.0, 3.2, 1.6, 0.4]), 'foam', 0.45, 0.3)
     hull = unary_union([Point(p).buffer(0.4) for p in rim + low]).convex_hull
     sc.gear(hull, 'deck')
     side_ = Polygon([at(u, beam(u), sheer(u) - 0.10) for u in us] + [at(u, beam(u), sheer(u) - 0.20) for u in us[::-1]])
