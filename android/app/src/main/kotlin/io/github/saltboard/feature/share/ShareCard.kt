@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.art.SceneBox
 import io.github.saltboard.core.ui.art.SceneCover
+import io.github.saltboard.core.ui.art.SceneLight
 import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.art.SportArtBackdrop
 import io.github.saltboard.core.ui.art.SportMotif
@@ -66,7 +67,7 @@ class ShareCardModel(
     /** The sport scene of the backdrop ([shareScene]); null draws the generic surf backdrop. */
     val scene: SportMotif? = null,
     /** How [scene] is painted for the chosen style. */
-    val sceneTint: ShareSceneTint = ShareSceneTint(dark = false, wash = null),
+    val sceneTint: ShareSceneTint = ShareSceneTint(SceneLight.Sun, wash = null),
     /** Where [scene] is set (docs/ux-art.md §7); tropical in "Surf mode". */
     val sceneSetting: SceneSetting = SceneSetting.Tropical,
     /** "Show Saltboard": the app icon and name in the pill; the Garmin line always stays. */
