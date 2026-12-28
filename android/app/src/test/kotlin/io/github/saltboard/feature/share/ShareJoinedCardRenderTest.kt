@@ -27,6 +27,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.art.SceneLight
 import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.art.sportCore
 import io.github.saltboard.core.ui.art.sportSceneParts
@@ -101,7 +102,7 @@ class ShareJoinedCardRenderTest {
         val scene = checkNotNull(previewModel(case).scene)
         val covers = compose.measuredCovers(CARD)
         val core = sportCore(scene, SceneSetting.Tropical)
-        val parts = sportSceneParts(scene, SceneSetting.Tropical)
+        val parts = sportSceneParts(scene, SceneSetting.Tropical, SceneLight.Sun)
         val rect = shareScenePlacement(f, mapShown, core, parts, covers)
             .toImage(core.reach, f.widthPx.toFloat())
         val spaces = shareCoreSpaces(f, mapShown, covers)
