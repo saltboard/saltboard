@@ -17,7 +17,7 @@ import org.junit.Test
 /** The curves between the points of a scene's outlines: nobody sees a corner in a full-size image. */
 class SceneOutlineTest {
     private val scenes = SportMotif.entries.flatMap { motif ->
-        SceneSetting.entries.map { Triple(motif, it, sportArtScene(motif, it)) }
+        sceneSettings(motif).map { Triple(motif, it, sportArtScene(motif, it)) }
     }
 
     @Test

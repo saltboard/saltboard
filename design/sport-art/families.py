@@ -26,12 +26,12 @@ from art import VH, X0, X1, lin, solid, stroke
 from ball_games import BALL_GAMES
 from bikes import bike_shadow, gravel_bike, mtb, turned
 from climbing import CLIMBING
-from courts import RACKET
+from courts import RACKET, SPILL
 from family_scene import FamScene, beside_land, land_env
 from figures import ground_shadow
 from gym import GYM_SCENES
-from land import BY_THE_SEA, COLD, add_person, add_shoes, promenade, ride, stand, warm
-from lamps import WHITE, floodlight, headlamp, pool as lamp_pool, street_lamp
+from land import BY_THE_SEA, add_person, add_shoes, promenade, ride, stand, warm
+from lamps import floodlight, headlamp, street_lamp
 from land_figures import inline_skater, runner, scooter_rider, skateboarder
 from machines import MACHINES
 from mats import MAT_SCENES
@@ -45,13 +45,13 @@ PATH_Y = 184  # where the wheels touch the promenade
 def on_wheels(name, k):
     """A scene of the skate, inline or scooter path. Small wheels roll on clear ground only, so in winter it lies under bare
     trees without snow."""
-    return FamScene(name, k, 'bare' if k == 'winter' else None)
+    return FamScene(name, k, settings.clear(k))
 
 
 def path_env(sc):
     """The paved path of the skate, inline and scooter scenes: a promenade above the beach, a park path inland."""
     land_env(sc)
-    assert sc.setting != 'winter', '%s: small wheels need clear ground, not snow' % sc.name
+    assert not sc.snowy, '%s: small wheels need clear ground, not snow' % sc.name
     if sc.setting in BY_THE_SEA:
         promenade(sc, 170, 193)
         return
@@ -60,12 +60,14 @@ def path_env(sc):
     joints = [Polygon([(x + (300 - x) * 0.18, 171), (x + (300 - x) * 0.18 + 0.7, 171), (x + 0.9, 192), (x, 192)])
               for x in range(X0 - 60, X1 + 60, 52)]
     sc.addp(unary_union(joints), 'stone', 0.45, 0.6)
-    if sc.setting in COLD:
+    if sc.cold:
         beside_land(sc)
 
 
 def path_lamps(sc):
-    """The lamps along the paved path at night."""
+    """The lamps along the paved path at night; a forest has none."""
+    if sc.place == 'forest':
+        return
     for x in (240, 366):
         street_lamp(sc, x, 172)
 
@@ -126,7 +128,7 @@ def track(k):
     land_env(sc)
     sc.foreground()
     # infield grass and the track in its warm tartan with white lane lines
-    if k == 'winter':
+    if sc.snowy:
         # The snow stays on the infield; the track is swept, with a bank along its edge.
         sc.addp(fill_below(line(163.6, 0.9, 74, 0.4)), 'snow')
     else:
@@ -136,12 +138,10 @@ def track(k):
            lin(0, 166, 0, VH, (0, '#65342D', 1), (1, '#4E2926', 1)))
     sc.add(unary_union([stroke([(X0, y), (X1, y)], 0.7 + 0.12 * i) for i, y in enumerate((167, 175, 185, 197, 211))]),
            solid('#FFFFFF', 0.9), solid('#FFFFFF', 0.6))
-    if k == 'winter':
+    if sc.snowy:
         beside_land(sc)
-    with sc.only('dark'):
-        lamp_pool(sc, 300, 190, 165, 21, WHITE, 0.11)
     for x, to in ((214, 1), (386, -1)):
-        floodlight(sc, x, 165, 92, to)
+        floodlight(sc, x, 165, 92, to, spill=SPILL)
     f = runner(300, 192.5, 46)
     with headlamp(sc, f.body, 46, 192.5, spare=True):
         add_person(sc, f, tartan, f.body.shoes[1:])
@@ -168,7 +168,7 @@ def mtb_ride(k):
     sc = FamScene('Mountain biking: a rider in the attack position on a rocky singletrack', k)
     settings.env(sc, 146)
     side = 190 if sc.sun_x >= 300 else 372
-    if k != 'winter':
+    if not sc.snowy:
         props.beside(sc, side, 158)
     sc.foreground()
     # The hillside that the singletrack crosses, then the track itself: a dirt ribbon that falls gently to the right.
@@ -179,7 +179,7 @@ def mtb_ride(k):
     sc.addp(stroke([(x, y + 5.6) for x, y in trail], 1.8), 'stone2', 0.5, 0.6)
     props.stones(sc, [(x, mtb_y(x) + dy, r) for x, dy, r in ((188, -6, 4.0), (197, -5, 2.4), (214, 6, 2.6), (356, 7, 4.4), (366, 8, 2.6),
                                                             (398, -6, 3.0), (150, 6, 3.4), (440, 6, 3.4))])
-    if k == 'winter':
+    if sc.snowy:
         props.beside(sc, side, 158)
     rx = 262
     gy = mtb_y(rx) + 1.5
@@ -201,11 +201,11 @@ def gravel(k):
             'kerb', 0.22, 0.1)
     loose = [Point(r.uniform(*settings.SEEN), r.uniform(171, 188)).buffer(r.uniform(0.5, 1.1), quad_segs=1) for _ in range(130)]
     sc.addp(unary_union([p for p in loose if not (258 < p.centroid.x < 340 and p.centroid.y < 184)]), 'stone2', 0.75, 0.8)
-    if k not in ('winter', 'desert'):
+    if not sc.snowy and k != 'desert':
         blades = [Polygon([(x + d, 190.5), (x + d * 1.8, 190.5 - up), (x + d + 1.6, 190.5)])
                   for x, up in ((x + r.uniform(-9, 9), r.uniform(3, 6)) for x in range(*settings.SEEN, 26)) for d in (-2.0, 0.0, 2.0)]
         sc.addp(unary_union(blades), 'verge' if k in BY_THE_SEA else 'ground2')
-    if k == 'winter':
+    if sc.snowy:
         beside_land(sc)
     ride(sc, gravel_bike(276, 183, 15.4), bike_shadow(276, 183, 15.4), 'accent2')
     return sc

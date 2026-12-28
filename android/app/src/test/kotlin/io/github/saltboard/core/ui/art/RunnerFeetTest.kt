@@ -26,7 +26,7 @@ class RunnerFeetTest {
 
     private fun check(rule: (Runner) -> String?) {
         val failures = listOf(SportMotif.Run, SportMotif.Trail).flatMap { motif ->
-            SceneSetting.entries.mapNotNull { setting ->
+            sceneSettings(motif).mapNotNull { setting ->
                 rule(runner(motif, setting))?.let { "$motif $setting: $it" }
             }
         }

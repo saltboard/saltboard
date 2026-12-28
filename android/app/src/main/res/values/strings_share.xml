@@ -18,6 +18,12 @@
     <string name="share_style_sunset">Sunset</string>
     <string name="share_style_night">Night</string>
     <string name="share_style_match">Match theme</string>
+    <!-- Where the scene of the image is set: the place that the app works out, or one that the person chooses; a city as a place to run or ride -->
+    <string name="share_place">Place</string>
+    <string name="share_place_auto">By location</string>
+    <string name="share_place_city">City</string>
+    <string name="share_place_forest">Forest</string>
+    <string name="share_place_park">Park</string>
     <string name="share_map">Map</string>
     <string name="share_map_map">Map</string>
     <string name="share_map_route">Route only</string>

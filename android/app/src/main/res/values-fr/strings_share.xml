@@ -19,6 +19,11 @@
     <string name="share_style_sunset">Coucher de soleil</string>
     <string name="share_style_night">Nuit</string>
     <string name="share_style_match">Selon le thème</string>
+    <string name="share_place">Lieu</string>
+    <string name="share_place_auto">Selon la position</string>
+    <string name="share_place_city">Ville</string>
+    <string name="share_place_forest">Forêt</string>
+    <string name="share_place_park">Parc</string>
     <string name="share_map">Carte</string>
     <string name="share_map_map">Carte</string>
     <string name="share_map_route">Tracé seul</string>

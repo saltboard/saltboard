@@ -15,6 +15,7 @@ from art import HORIZON, VH, X0, X1, check_feet, stroke
 from bikes import add_bike, bike_shadow, road_bike
 from land_figures import cap, hiker, runner, shadow, vest, walker
 from settings import LABEL, LocalScene, fill_below, line
+from places import bench
 from lamps import beam, headlamp, spark, street_lamp
 from snow import add_cast
 from water_gear import curve, ribbon
@@ -22,15 +23,19 @@ from winter_figures import beanie, dressed, mittens
 
 BY_THE_SEA = ('tropical', 'coast')  # the settings whose land scenes look out to the sea
 LAMPS = BY_THE_SEA + ('countryside', 'winter', 'bare')  # where lamps stand along a road or a paved path, but not in the wild
-COLD = ('winter', 'bare')  # the palettes of the winter: people wear hats and the low sun throws long shadows
 
 
-def beside_both(sc, left, right, near, far):
+def beside_both(sc, left, right, near, far, seat=True):
     """The large group of props at [left] or [right], on the side where the sun is not, with its foot at row [near], and the small
-    one on the other side at row [far]."""
+    one on the other side at row [far]. [seat]: whether a park has a bench there. In a place that the person chose they stand at the same spots for
+    all sports, so that they are in the data once."""
+    if sc.place and seat:
+        left, right, near, far = 196, 392, 164, 163
     big, small = (left, right) if sc.sun_x >= 300 else (right, left)
     props.beside(sc, big, near)
     props.beside(sc, small, far, far=True)
+    if sc.place == 'park' and seat:
+        bench(sc, 246, 163)
 
 
 def add_person(sc, f, surface, soles, under=(-0.38, 0.2), slope=0.0):
@@ -39,17 +44,18 @@ def add_person(sc, f, surface, soles, under=(-0.38, 0.2), slope=0.0):
     steeply the ground climbs."""
     check_feet(sc, surface, soles)
     stand(sc, shadow(f, *under, slope=slope), (f.body.hip[0], f.ground), f.body.shape)
-    sc.figure(dressed(f).body.shape if sc.setting in COLD else f.body.shape)
+    sc.figure(dressed(f).body.shape if sc.cold else f.body.shape)
 
 
-def stand(sc, spot, foot, *shapes):
+def stand(sc, spot, foot, *shapes, night=None):
     """The shadow of a figure and its gear, the [shapes] that stand at [foot]: the small flat [spot] under it, and under the low sun
-    of the winter their long blue shadow. The spot is part of the core either way, so the core is the same in every setting."""
-    if sc.setting not in COLD:
+    of the winter their long blue shadow. The spot is part of the core either way, so the core is the same in every setting.
+    [night]: see `add_cast`."""
+    if not sc.cold:
         sc.shadow(spot)
         return
     sc.mark(spot)
-    add_cast(sc, unary_union(shapes), *foot, sc.sun_x, a=0.42 if sc.setting == 'winter' else 0.3)
+    add_cast(sc, unary_union(shapes), *foot, sc.sun_x, a=0.42 if sc.snowy else 0.3, night=night)
 
 
 def way_light(sc, f, slope=0.0, wild=True):
@@ -60,7 +66,7 @@ def way_light(sc, f, slope=0.0, wild=True):
 
 def warm(sc, body, h, lean, colour, hat=True):
     """In winter: a woollen hat and mittens. They cover the head and the hands, so they do not change the core."""
-    if sc.setting not in COLD:
+    if not sc.cold:
         return
     with sc.finely():
         sc.piece(unary_union([mittens(body, h)] + ([beanie(body, h, lean)] if hat else [])), colour)
@@ -69,6 +75,11 @@ def warm(sc, body, h, lean, colour, hat=True):
 def add_shoes(sc, f, key='accent'):
     """Coloured shoes, which keep the feet readable in a small picture."""
     sc.gear(unary_union(f.body.shoes).buffer(0.1), key)
+
+
+def has_lamps(sc):
+    """Whether lamps stand along the way in the setting of [sc]."""
+    return sc.setting in LAMPS or sc.place in ('city', 'park')
 
 
 # ------------------------------------------------------------------ roads
@@ -87,6 +98,11 @@ def promenade(sc, top, bottom):
     sc.addp(tufts, 'verge')
     sc.addp(box(X0, top - 4, X1, top + 0.4), 'stone')
     sc.addp(box(X0, top - 4.8, X1, top - 2.8), 'kerb')
+    return slabs(sc, top, bottom)
+
+
+def slabs(sc, top, bottom):
+    """A paved way from row [top] to row [bottom] across the whole picture. Returns the paving."""
     paving = box(X0, top, X1, bottom)
     sc.addp(paving, 'paving')
     # The joints run away from the viewer to the horizon above the middle of the picture.
@@ -118,12 +134,24 @@ def run_road(sc):
         far.append((x - nx * half[i], y - ny * half[i]))
     road = Polygon(far + near[::-1]).buffer(0)
     sc.addp(road, 'road')
-    if sc.setting == 'winter':
+    if sc.snowy:
         tracks = [ribbon([(x + (fx - x) * t, y + (fy - y) * t) for (x, y), (fx, fy) in zip(near, far)], [4.2, 4.2, 3.8, 0.4]) for t in (0.34, 0.72)]
         sc.addp(unary_union(tracks), 'print', 0.7, 0.8)
-    edge = ('snow', 0.95, 0.85, 2.4) if sc.setting == 'winter' else ('deck', 0.6, 0.3, 1.2)
+    edge = ('snow', 0.95, 0.85, 2.4) if sc.snowy else ('deck', 0.6, 0.3, 1.2)
     sc.addp(unary_union([ribbon(side, [edge[3], edge[3], edge[3], 0.4]) for side in (near, far)]), *edge[:3])
     return road
+
+
+PLACE_PATH = [(X0, 204), (140, 204), (270, 202), (350, 197), (420, 189), (500, 181), (X1, 174)]  # through a forest or a park, below the pond
+
+
+def winding(sc, points, widths):
+    """The path of a forest, of earth, or of a park, paved with pale edges. Returns its surface."""
+    way = bend(points, widths)
+    if sc.place == 'park':
+        sc.addp(way.buffer(1.1), 'kerb')
+    sc.addp(way, 'paving' if sc.place == 'park' else 'path')
+    return way
 
 
 def run(k):
@@ -133,14 +161,17 @@ def run(k):
     if k in BY_THE_SEA:
         surface = promenade(sc, 184, 211)
         beside_both(sc, 178, 350, 175, 174)
+    elif sc.place:
+        beside_both(sc, 178, 356, 167, 165)
+        surface = slabs(sc, 168.2, 211) if sc.place == 'city' else winding(sc, PLACE_PATH, (9, 9, 8.4, 6.6, 5.2, 4.2, 3))
     else:
         surface = run_road(sc)
         beside_both(sc, 176, 346, 176 if k == 'desert' else 167, 160)
-    if k in LAMPS:
-        for at in (216, 338) if k in BY_THE_SEA else (344,):
-            street_lamp(sc, at, 186 if k in BY_THE_SEA else 178)
+    if has_lamps(sc):
+        for at in (216, 338) if k in BY_THE_SEA or sc.place else (344,):
+            street_lamp(sc, at, 186 if k in BY_THE_SEA or sc.place == 'city' else 178)
     f = runner(x, y, h)
-    with way_light(sc, f, wild=k not in LAMPS):
+    with way_light(sc, f, wild=not has_lamps(sc)):
         add_person(sc, f, surface, f.body.shoes[1:])
         add_shoes(sc, f)
         warm(sc, f.body, h, 6, 'accent')
@@ -177,9 +208,12 @@ def green(sc):
 def trail(k):
     sc = LocalScene('Trail run in %s: a narrow path that winds into the hills' % LABEL[k], k)
     green(sc)
-    settings.sky(sc, sun_r=26)
-    settings.backdrop(sc, 150)
-    hill(sc, 146, 16, 230, 0.2, 0.45)
+    if sc.place:
+        settings.env(sc, 150)
+    else:
+        settings.sky(sc, sun_r=26)
+        settings.backdrop(sc, 150)
+        hill(sc, 146, 16, 230, 0.2, 0.45)
     far = hill(sc, 170, 25, 300, 0.25, 0.2)
     sc.addp(bend(TRAIL_FAR, (2.7, 2.4, 2.0, 1.6, 1.2, 0.6)).intersection(far), 'path')
     if k == 'tropical':
@@ -198,7 +232,7 @@ def trail(k):
     sc.addg(front, 'ground', 170, VH)
     path = bend(TRAIL_NEAR, (5.6, 5.6, 5.6, 5.6, 5.0, 4.0, 2.8)).intersection(front)
     sc.addp(path, 'path')
-    if k == 'winter':
+    if sc.snowy:
         footprints(sc, [(TRAIL_AT[0] - 26 - 13 * i, 204.2 + (1.5 if i % 2 else -1.1)) for i in range(16)]
                    + [(290, 197.6), (303, 199.0), (315, 194.2), (328, 194.6), (339, 189.6), (351, 189.0)])
     else:
@@ -209,7 +243,7 @@ def trail(k):
         add_person(sc, f, path, f.body.shoes[1:])
         add_shoes(sc, f)
         sc.gear(vest(f), 'accent2')
-        if k != 'winter':
+        if not sc.snowy:
             sc.gear(cap(f), 'accent')
         warm(sc, f.body, h, 6, 'accent')
     return sc
@@ -225,22 +259,24 @@ WALK_AT = (300, 195, 48)
 
 
 def walk(k):
-    sand = k in BY_THE_SEA + ('desert', 'winter')
+    sand = k in BY_THE_SEA + ('desert', 'winter', 'forest_winter', 'park_winter')
     sc = LocalScene('Walk in %s: %s' % (LABEL[k], 'footprints behind the walker' if sand else 'a country path'), k)
     settings.env(sc, 160 if k in BY_THE_SEA else 152, wavy=not sand)
     x, y, h = WALK_AT
-    if sand:
+    if sc.place == 'city':
+        surface = slabs(sc, 168.2, 211)
+    elif sand:
         surface = box(X0, 182, X1, 212)
         footprints(sc, [(x - 16 - 15.5 * i, y - 0.6 + (1.7 if i % 2 else -1.7)) for i in range(1, 12)])
     else:
         surface = bend([(X0, 197), (120, 196), (240, 194), (300, 193.5), (372, 192), (470, 187), (600, 184), (X1, 183)], (6.6, 6.4, 5.4, 4.6))
-        sc.addp(surface, 'path')
+        sc.addp(surface, 'paving' if sc.place == 'park' else 'path')
         props.stones(sc, [(210, 184, 2.2), (352, 204, 2.6), (360, 205, 1.6)])
     beside_both(sc, 196, 384, 180, 172)
-    if k in ('countryside', 'winter'):
+    if k in ('countryside', 'winter') or sc.place and has_lamps(sc):
         street_lamp(sc, 352, 186)
     f = walker(x, y, h)
-    with way_light(sc, f, wild=k in ('mountains', 'desert')):
+    with way_light(sc, f, wild=k in ('mountains', 'desert') or sc.place == 'forest'):
         add_person(sc, f, surface, f.body.shoes, under=(-0.3, 0.3))
         add_shoes(sc, f)
         warm(sc, f.body, h, 3, 'accent')
@@ -320,13 +356,17 @@ def mountain(sc):
 def hike(k):
     sc = LocalScene('Hike in %s: a path that narrows as it climbs' % LABEL[k], k)
     green(sc)
-    settings.sky(sc, 206, 24)
-    mountain(sc)
+    if sc.place:
+        settings.env(sc, 150)
+    else:
+        settings.sky(sc, 206, 24)
+        mountain(sc)
     if k == 'coast':
         middle = fill_below(curve_through([(X0, 178), (180, 177), (252, 171), (296, 157), (312, 149.5), (340, 142), (420, 136), (600, 140), (X1, 138)]))
         sc.addp(middle, 'back1')
     else:
-        hill(sc, 156, 14, 260, 5.2, 0.3)
+        if not sc.place:
+            hill(sc, 156, 14, 260, 5.2, 0.3)
         middle = hill(sc, 176, 20, 330, 0.9, 0.12)
     sc.addp(bend(HIKE_FAR, (2.7, 2.3, 1.9, 1.5, 1.0, 0.5)).intersection(middle), 'path')
     if k == 'countryside':
@@ -347,7 +387,7 @@ def hike(k):
         sc.addg(front, 'ground', 168, VH)
     path = bend(HIKE_NEAR, (5.8, 5.8, 5.8, 5.6, 5.2, 4.4, 2.9)).intersection(front)
     sc.addp(path, 'path')
-    if k == 'winter':
+    if sc.snowy:
         footprints(sc, [(268 - 14 * i, 203.6 + min(i, 3) * 1.1 + (1.2 if i % 2 else -1.2)) for i in range(14)])
     else:
         props.stones(sc, [(262, 192, 2.2), (330, 200, 2.6), (339, 200.5, 1.6), (210, 198, 2.0), (384, 190, 2.4)])
@@ -378,7 +418,7 @@ def ride(sc, b, spot, frame, fall=0.0):
     beam(sc, *front, 1.3 * (x1 - x0) * 0.62, y1, slope=-fall)
     stand(sc, spot, ((x0 + x1) / 2, y1), *(b[key] for key in ('wheels', 'frame', 'parts', 'rider')))
     add_bike(sc, b, frame)
-    if sc.setting in COLD:
+    if sc.cold:
         with sc.finely():
             sc.piece(b['mittens'], frame)
     spark(sc, *front, 1.3)
@@ -391,19 +431,24 @@ def bike(k):
     if k in BY_THE_SEA:
         sc.addp(fill_below(line(161, 0.8, 90, 0.7)), 'verge')
         sc.addp(box(X0, 166.4, X1, 169), 'kerb')
-    if k != 'winter':
+    if not sc.snowy:
         beside_both(sc, 214, 396, 165, 165)
-    sc.addp(box(X0, 168, X1, 187), 'road')
-    if k == 'winter':
+    if sc.place == 'park':
+        slabs(sc, 168, 187)
+    else:
+        sc.addp(box(X0, 168, X1, 187), 'road')
+    if sc.snowy:
         wheel_tracks(sc, (173, 180))
         sc.addp(unary_union([box(X0, 166, X1, 169), box(X0, 186, X1, 189)]), 'snow', 0.95, 0.85)
-    else:
+    elif sc.place != 'park':
         sc.addp(unary_union([stroke([(x, 176), (x + 14, 176)], 1.5) for x in range(X0, X1, 40)]), 'dash', 0.9)
+    if sc.place == 'city':
+        sc.addp(unary_union([box(X0, 166.4, X1, 168.4), box(X0, 186.6, X1, 188.6)]), 'kerb')
     sc.addg(box(X0, 187, X1, VH + 2), 'ground', 150, VH)
-    if k == 'winter':
+    if sc.snowy:
         # After the road, on which their long shadows fall.
         beside_both(sc, 214, 396, 165, 165)
-    if k in LAMPS:
+    if has_lamps(sc):
         for x in (226, 350):
             street_lamp(sc, x, 168)
     ride(sc, road_bike(*BIKE_AT), bike_shadow(*BIKE_AT), 'accent')

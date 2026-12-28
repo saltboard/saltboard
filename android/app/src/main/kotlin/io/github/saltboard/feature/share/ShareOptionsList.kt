@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.art.ScenePlace
 import io.github.saltboard.core.ui.art.SurferFilledIcon
 import io.github.saltboard.core.ui.art.SurferOutlinedIcon
 import io.github.saltboard.core.ui.components.ChoiceChip
@@ -27,7 +28,8 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
  * Everything the user can choose about the image, in one scrolling list under the preview (3.1):
  * sessions, format, style, map and what the image gives away. [mapFailed] explains a map that
  * could not be loaded; [sceneChanges] says whether "Surf mode" would change the image;
- * [showSessionsBand] puts the [SessionsBand] first, where it has no room above the preview.
+ * [places] are the ones to choose from beside the automatic one ([place] null), empty without a row for
+ * them; [showSessionsBand] puts the [SessionsBand] first, where it has no room above the preview.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -37,8 +39,11 @@ internal fun ShareOptionsList(
     mapFailed: Boolean,
     formatLabels: List<String>,
     sceneChanges: Boolean,
+    places: List<ScenePlace>,
+    place: ScenePlace?,
     showSessionsBand: Boolean,
     onOptions: ((ShareOptions) -> ShareOptions) -> Unit,
+    onPlace: (ScenePlace?) -> Unit,
     onSurfMode: (Boolean) -> Unit,
     onShowBrand: (Boolean) -> Unit,
     sessionActions: ShareSessionActions,
@@ -69,6 +74,10 @@ internal fun ShareOptionsList(
                     canUndo = false,
                 )
             }
+        }
+        if (places.isNotEmpty()) {
+            SectionLabel(stringResource(R.string.share_place))
+            PlaceChoice(places, place, onPlace)
         }
         // The Garmin line always stays (attribution rule); only icon and name go.
         SwitchListItem(

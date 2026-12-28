@@ -19,6 +19,11 @@
     <string name="share_style_sunset">Zonsondergang</string>
     <string name="share_style_night">Nacht</string>
     <string name="share_style_match">Zoals thema</string>
+    <string name="share_place">Plek</string>
+    <string name="share_place_auto">Op basis van locatie</string>
+    <string name="share_place_city">Stad</string>
+    <string name="share_place_forest">Bos</string>
+    <string name="share_place_park">Park</string>
     <string name="share_map">Kaart</string>
     <string name="share_map_map">Kaart</string>
     <string name="share_map_route">Alleen route</string>

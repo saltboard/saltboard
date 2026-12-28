@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.share
 
+import io.github.saltboard.core.ui.art.ScenePlace
 import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.art.SportMotif
 import io.github.saltboard.data.model.Activity
@@ -68,11 +69,21 @@ class ShareLocalSceneTest {
 
     @Test
     fun surfModeSwitchOnlyWhenTheSceneWouldChange() {
-        assertTrue(showSurfModeSwitch(SportMotif.Walk, SceneSetting.Winter))
-        assertFalse(showSurfModeSwitch(SportMotif.Walk, SceneSetting.Tropical))
-        assertFalse(showSurfModeSwitch(null, SceneSetting.Winter))
-        assertFalse(showSurfModeSwitch(SportMotif.PoolSwim, SceneSetting.Winter))
-        assertTrue(showSurfModeSwitch(SportMotif.Kitesurf, SceneSetting.Desert))
-        assertTrue(showSurfModeSwitch(SportMotif.Kitesurf, SceneSetting.Coast))
+        assertTrue(showSurfModeSwitch(SportMotif.Walk, SceneSetting.Winter, null))
+        assertFalse(showSurfModeSwitch(SportMotif.Walk, SceneSetting.Tropical, null))
+        assertFalse(showSurfModeSwitch(null, SceneSetting.Winter, null))
+        assertFalse(showSurfModeSwitch(SportMotif.PoolSwim, SceneSetting.Winter, null))
+        assertTrue(showSurfModeSwitch(SportMotif.Kitesurf, SceneSetting.Desert, null))
+        assertTrue(showSurfModeSwitch(SportMotif.Kitesurf, SceneSetting.Coast, null))
+    }
+
+    @Test
+    fun aChosenPlaceHidesTheSwitchOnlyWhereTheSportHasIt() {
+        fun shown(motif: SportMotif, place: ScenePlace) =
+            showSurfModeSwitch(motif, SceneSetting.Winter, place)
+        assertFalse(shown(SportMotif.Walk, ScenePlace.City))
+        assertTrue(shown(SportMotif.AlpineSki, ScenePlace.City))
+        assertTrue(shown(SportMotif.Trail, ScenePlace.City))
+        assertFalse(shown(SportMotif.Trail, ScenePlace.Forest))
     }
 }

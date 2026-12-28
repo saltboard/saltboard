@@ -31,6 +31,18 @@ private fun O(argb: Long) = ArtPaint.Outlined(argb)
 
 private fun G(x0: Float, y0: Float, x1: Float, y1: Float, vararg stops: Pair<Float, Long>) = ArtPaint.Linear(x0, y0, x1, y1, stops.toList())
 
+/** A box from its left, top, right and bottom edge. */
+private fun B(left: Float, top: Float, right: Float, bottom: Float) = SceneBox(left, top, right, bottom)
+
+private fun V(from: Float, to: Float) = SceneSpan(from, to)
+
+/** The part of the [layers] in [box]. */
+private fun Q(kind: ScenePartKind, minScale: Float, box: SceneBox, vararg layers: Int) = ScenePart(kind, layers.asList(), box, box, minScale)
+
+/** The part of the [layers], painted in a larger box than the one that has to be whole. */
+private fun Q(kind: ScenePartKind, minScale: Float, box: SceneBox, painted: SceneBox, vararg layers: Int) =
+    ScenePart(kind, layers.asList(), box, painted, minScale)
+
 private fun R(x: Float, y: Float, rx: Float, ry: Float, turn: Float, vararg stops: Pair<Float, Long>) = ArtPaint.Radial(x, y, rx, ry, turn, stops.toList())
 
 /** The tropical scene of [motif]; the family sports come from SportArtFamilyData.kt. */
@@ -64,7 +76,7 @@ internal fun inlandWaterScene(motif: SportMotif): ArtScene? = when (motif) {
 
 /** The core of an [inlandWaterScene]. */
 private fun inlandWaterCore(motif: SportMotif): SceneCore? = when (motif) {
-    SportMotif.Surf -> SceneCore(SceneBox(286.0f, 126.8f, 328.0f, 168.3f), listOf(SceneBox(278.5f, 162.9f, 329.5f, 174.9f), SceneBox(286.0f, 126.8f, 328.0f, 168.3f), SceneBox(265.3f, 154.7f, 287.0f, 167.4f)), listOf())
+    SportMotif.Surf -> SceneCore(B(286f, 126.8f, 328f, 168.3f), listOf(B(278.5f, 162.9f, 329.5f, 174.9f), B(286f, 126.8f, 328f, 168.3f), B(265.3f, 154.7f, 287f, 167.4f)), listOf())
     else -> null
 }
 
@@ -76,24 +88,24 @@ fun sportCore(motif: SportMotif, setting: SceneSetting): SceneCore =
 internal val CLOUD_SHAPES: List<String> = listOf("M-23.9,-6.7l0,-0.2 0.2,-0.9 0,-0.1 0.8,-1.6 0.1,-0.1 1.2,-1.2 0.1,-0.1 1.6,-0.8 0.1,0 1.8,-0.3 0.9,0.1 0.1,0.1 0.2,0 0.2,-0.1 0.2,0 0.1,-0.1 0.2,0 0.2,-0.1 0.1,-0.1 0.2,-0.1 0.1,-0.2 0.1,-0.1 0.1,-0.2 0.1,-0.1 0,-0.2 0.1,-0.1 1.3,-2.6 0.1,-0.1 2,-2 0.1,-0.1 2.6,-1.3 0.1,0 2.9,-0.5 2.9,0.5 0.1,0 2.6,1.3 0.1,0.1 2,2 0.1,0.1 0.1,0.3 0.1,0.2 0.1,0.1 0.2,0.1 0.1,0.2 0.1,0.1 0.2,0.1 0.1,0 0.2,0.1 0.2,0.1 0.1,0 0.2,0 0.2,0 0.2,0 0.1,-0.1 0.2,0 0.2,-0.1 0.9,-0.5 0.1,0 2.4,-0.4 2.4,0.4 0.1,0 2,1.1 0.1,0 1.7,1.7 0,0.1 1.1,2 0,0.1 0.1,0.1 0.1,0.2 0.1,0.1 0.1,0.1 0.1,0.2 0.2,0.1 0.1,0 0.2,0.1 0.1,0.1 0.2,0 0.2,0 0.1,0.1 0.2,-0.1 0.2,0 0.2,0 0.1,-0.1 0.2,0 0,-0.1 0.1,0 1.4,-0.2 1.4,0.2 0.1,0 0,0.1 1.3,0.6 0.1,0.1 0.9,0.9 0.1,0.1 0.6,1.2 0.1,0.2 0.1,0.1 0.1,0.2 0.2,0.1 0.1,0.1 0.2,0.1 0.1,0.1 0.2,0 0.2,0.1 0.1,0 0.2,0 1.1,0 0.4,0 0.1,0 0.3,0.1 0.1,0 0.3,0.2 0.1,0 0.3,0.2 0.3,0.3 0.3,0.3 0.2,0.3 0,0.1 0.2,0.3 0,0.1 0.1,0.3 0,0.1 0,0.4 0,0.4 0,0.1 -0.1,0.3 0,0.1 -0.2,0.3 0,0.1 -0.2,0.3 -0.3,0.3 -0.3,0.3 -0.3,0.2 -0.1,0 -0.3,0.2 -0.1,0 -0.3,0.1 -0.1,0 -0.4,0 -52.8,0 -0.4,0 -0.1,0 -0.3,-0.1 -0.1,0 -0.3,-0.2 -0.1,0 -0.3,-0.2 -0.3,-0.3 -0.3,-0.3 -0.2,-0.3 0,-0.1 -0.2,-0.3 0,-0.1 -0.1,-0.3 0,-0.1 0,-0.4 0,-0.4 0,-0.1 0.1,-0.3 0,-0.1 0.2,-0.3 0,-0.1 0.2,-0.3 0.3,-0.3 0.3,-0.3 0.3,-0.2 0.1,0 0.3,-0.2 0.1,0 0.3,-0.1 0.1,0 0.4,0 0.8,0 0.1,0 0.2,0 0.2,-0.1 0.2,0 0.1,-0.1 0.2,-0.1 0.1,-0.1 0.2,-0.2 0.1,-0.1 0.1,-0.1 0.1,-0.2 0.1,-0.2", "M-24.5,-6.2l0.1,-0.1 0,-0.1 0.9,-0.9 0.1,0 1.1,-0.6 1.3,-0.2 1.3,0.2 0.1,0 0.1,0.1 0.2,0 0.1,0.1 0.2,0 0.2,0 0.1,0 0.2,0 0.2,-0.1 0.1,0 0.2,-0.1 0.1,-0.1 0.2,-0.1 0.1,-0.1 0.1,-0.1 0.1,-0.2 0.1,-0.1 0.1,-0.2 0.1,-0.1 0,-0.1 0,-0.1 0.8,-1.6 0.1,-0.1 1.2,-1.2 0.1,-0.1 1.6,-0.8 0.1,0 1.8,-0.3 1.8,0.3 0.1,0 0.8,0.4 0.1,0.1 0.2,0 0.2,0.1 0.2,0 0.1,0 0.2,0 0.2,0 0.2,-0.1 0.1,0 0.2,-0.1 0.1,-0.1 0.2,-0.1 0.1,-0.2 0.1,-0.1 0.1,-0.1 0.1,-0.2 0.1,-0.2 0,-0.1 0.1,-0.2 0,-0.3 0,-0.1 1.5,-2.9 0.1,0 0,-0.1 2.3,-2.3 0.1,0 0,-0.1 2.9,-1.5 0.1,0 3.3,-0.5 3.3,0.5 0.1,0 2.9,1.5 0,0.1 0.1,0 2.3,2.3 0,0.1 0.1,0 1.5,2.9 0,0.2 0.1,0.1 0.2,0.2 0.1,0.1 0.1,0.1 0.2,0.1 0.2,0.1 0.1,0 0.2,0.1 0.2,0 0.2,0 0.1,0 2,0.3 0.1,0 1.7,0.9 0.1,0.1 1.4,1.4 0.1,0.1 0.9,1.7 0,0.1 0,0.1 0.1,0.1 0,0.2 0.1,0.1 0.2,0.2 0.1,0.1 0.1,0.1 0.2,0.1 0.1,0.1 0.2,0.1 0.2,0 0.1,0.1 0.1,0 1.1,0.5 0,0.1 0.8,0.8 0.2,0.1 0.1,0.1 0.2,0.1 0.1,0.1 0.2,0.1 0.2,0 0.3,0.1 0.1,0 0.3,0.2 0.1,0 0.3,0.2 0.3,0.3 0.3,0.3 0.2,0.3 0,0.1 0.2,0.3 0,0.1 0.1,0.3 0,0.1 0,0.4 0,0.4 0,0.1 -0.1,0.3 0,0.1 -0.2,0.3 0,0.1 -0.2,0.3 -0.3,0.3 -0.3,0.3 -0.3,0.2 -0.1,0 -0.3,0.2 -0.1,0 -0.3,0.1 -0.1,0 -0.4,0 -1.8,0 -47.5,0 -3.5,0 -0.4,0 -0.1,0 -0.3,-0.1 -0.1,0 -0.3,-0.2 -0.1,0 -0.3,-0.2 -0.3,-0.3 -0.3,-0.3 -0.2,-0.3 0,-0.1 -0.2,-0.3 0,-0.1 -0.1,-0.3 0,-0.1 0,-0.4 0,-0.4 0,-0.1 0.1,-0.3 0,-0.1 0.2,-0.3 0,-0.1 0.2,-0.3 0.3,-0.3 0.3,-0.3 0.3,-0.2 0.1,0 0.3,-0.2 0.1,0 0.3,-0.1 0.1,0 0.4,0 0.4,0 0.2,0 0.1,0 0.2,-0.1 0.2,0 0.1,-0.1 0.2,-0.1 0.1,-0.1 0.1,-0.1 0.2,-0.1")
 
 private fun sportCore(motif: SportMotif): SceneCore = when (motif) {
-        SportMotif.Wakesurf -> SceneCore(SceneBox(330.4f, 125.7f, 372.2f, 172.0f), listOf(SceneBox(167.1f, 133.9f, 305.1f, 178.8f), SceneBox(331.8f, 140.9f, 392.0f, 170.2f), SceneBox(334.3f, 165.6f, 377.7f, 178.2f), SceneBox(377.2f, 157.7f, 387.0f, 167.6f), SceneBox(330.4f, 125.7f, 372.2f, 172.0f)), listOf())
-        SportMotif.Wakeboard -> SceneCore(SceneBox(360.9f, 93.9f, 393.1f, 127.1f), listOf(SceneBox(179.6f, 139.0f, 251.1f, 161.2f), SceneBox(356.0f, 93.9f, 394.0f, 171.4f), SceneBox(353.6f, 120.0f, 390.4f, 133.9f), SceneBox(387.8f, 136.5f, 401.1f, 148.7f)), listOf(SceneBox(220.9f, 135.8f, 240.1f, 139.8f), SceneBox(240.1f, 131.9f, 259.4f, 135.8f), SceneBox(259.4f, 128.0f, 278.6f, 131.9f), SceneBox(278.6f, 124.1f, 297.8f, 128.0f), SceneBox(297.8f, 120.2f, 317.1f, 124.1f), SceneBox(317.1f, 116.3f, 336.3f, 120.2f), SceneBox(336.3f, 112.4f, 355.5f, 116.3f), SceneBox(355.5f, 108.5f, 374.8f, 112.4f)))
-        SportMotif.Surf -> SceneCore(SceneBox(298.2f, 119.1f, 341.3f, 160.8f), listOf(SceneBox(206.0f, 87.6f, 306.4f, 180.0f), SceneBox(290.7f, 153.8f, 341.3f, 167.3f), SceneBox(298.2f, 119.1f, 341.3f, 160.8f), SceneBox(275.2f, 145.1f, 299.0f, 159.4f)), listOf())
-        SportMotif.Kitesurf -> SceneCore(SceneBox(350.4f, 127.9f, 385.9f, 170.7f), listOf(SceneBox(199.0f, 31.0f, 293.3f, 91.7f), SceneBox(337.3f, 163.2f, 374.7f, 174.7f), SceneBox(350.4f, 127.9f, 385.9f, 170.7f), SceneBox(371.0f, 150.4f, 408.1f, 171.4f)), listOf(SceneBox(358.9f, 119.7f, 368.3f, 129.8f), SceneBox(349.4f, 109.7f, 358.9f, 119.7f), SceneBox(339.9f, 99.6f, 349.4f, 109.7f), SceneBox(330.4f, 89.5f, 339.9f, 99.6f), SceneBox(320.9f, 79.5f, 330.4f, 89.5f), SceneBox(311.4f, 69.4f, 320.9f, 79.5f), SceneBox(302.0f, 59.4f, 311.4f, 69.4f), SceneBox(292.5f, 49.3f, 302.0f, 59.4f), SceneBox(342.0f, 134.8f, 362.1f, 141.2f), SceneBox(321.9f, 128.4f, 342.0f, 134.8f), SceneBox(301.8f, 122.0f, 321.9f, 128.4f), SceneBox(281.7f, 115.5f, 301.8f, 122.0f), SceneBox(261.6f, 109.1f, 281.7f, 115.5f), SceneBox(241.6f, 102.7f, 261.6f, 109.1f), SceneBox(221.5f, 96.3f, 241.6f, 102.7f), SceneBox(201.4f, 89.9f, 221.5f, 96.3f)))
-        SportMotif.Windsurf -> SceneCore(SceneBox(270.9f, 118.7f, 313.6f, 171.2f), listOf(SceneBox(248.0f, 53.0f, 313.6f, 171.5f), SceneBox(259.9f, 167.7f, 340.1f, 182.7f), SceneBox(241.5f, 153.2f, 272.0f, 174.4f)), listOf())
-        SportMotif.Wingfoil -> SceneCore(SceneBox(286.4f, 101.7f, 315.9f, 152.1f), listOf(SceneBox(275.7f, 77.8f, 326.4f, 152.1f), SceneBox(274.2f, 147.6f, 325.8f, 158.7f), SceneBox(273.7f, 153.0f, 317.9f, 182.2f), SceneBox(253.2f, 156.7f, 295.2f, 169.4f)), listOf())
-        SportMotif.Foil -> SceneCore(SceneBox(280.3f, 105.0f, 320.0f, 153.0f), listOf(SceneBox(279.6f, 148.9f, 320.4f, 159.3f), SceneBox(275.5f, 154.0f, 318.0f, 182.1f), SceneBox(255.8f, 159.1f, 296.2f, 171.4f), SceneBox(280.3f, 105.0f, 320.0f, 153.0f)), listOf())
-        SportMotif.Sup -> SceneCore(SceneBox(279.4f, 108.0f, 308.6f, 167.2f), listOf(SceneBox(242.0f, 164.0f, 350.0f, 178.0f), SceneBox(279.4f, 108.0f, 320.2f, 194.8f), SceneBox(208.8f, 172.1f, 247.0f, 174.7f)), listOf())
-        SportMotif.Waterski -> SceneCore(SceneBox(362.3f, 128.9f, 389.1f, 173.7f), listOf(SceneBox(185.6f, 136.0f, 257.1f, 158.2f), SceneBox(335.4f, 128.9f, 390.2f, 177.1f), SceneBox(383.0f, 157.5f, 413.8f, 176.4f)), listOf(SceneBox(226.9f, 136.8f, 244.6f, 138.0f), SceneBox(244.6f, 138.0f, 262.4f, 139.2f), SceneBox(262.4f, 139.2f, 280.1f, 140.4f), SceneBox(280.1f, 140.4f, 297.8f, 141.7f), SceneBox(297.8f, 141.7f, 315.6f, 142.9f), SceneBox(315.6f, 142.9f, 333.3f, 144.1f), SceneBox(333.3f, 144.1f, 351.0f, 145.3f), SceneBox(351.0f, 145.3f, 368.8f, 146.6f)))
-        SportMotif.Scull -> SceneCore(SceneBox(286.2f, 134.7f, 326.5f, 166.6f), listOf(SceneBox(252.7f, 134.7f, 400.8f, 189.9f), SceneBox(186.8f, 164.3f, 400.5f, 173.6f)), listOf())
-        SportMotif.Kayak -> SceneCore(SceneBox(293.0f, 128.8f, 332.0f, 166.5f), listOf(SceneBox(293.0f, 106.5f, 346.2f, 192.2f), SceneBox(208.6f, 160.7f, 399.8f, 179.2f)), listOf())
-        SportMotif.Sailing -> SceneCore(SceneBox(290.2f, 143.1f, 325.7f, 173.2f), listOf(SceneBox(253.4f, 45.3f, 325.7f, 188.2f)), listOf())
-        SportMotif.Run -> SceneCore(SceneBox(255.5f, 157.5f, 282.9f, 202.0f), listOf(SceneBox(253.3f, 157.5f, 282.9f, 203.6f)), listOf())
-        SportMotif.Trail -> SceneCore(SceneBox(247.5f, 158.5f, 274.9f, 203.0f), listOf(SceneBox(245.3f, 158.3f, 274.9f, 204.6f)), listOf())
-        SportMotif.Walk -> SceneCore(SceneBox(285.7f, 146.8f, 315.3f, 195.0f), listOf(SceneBox(285.6f, 146.8f, 315.4f, 196.8f)), listOf())
-        SportMotif.Hike -> SceneCore(SceneBox(280.6f, 155.1f, 308.9f, 201.6f), listOf(SceneBox(275.4f, 155.1f, 314.6f, 204.5f)), listOf())
-        SportMotif.OpenWater -> SceneCore(SceneBox(231.9f, 161.6f, 344.2f, 188.3f), listOf(SceneBox(199.6f, 161.6f, 344.2f, 188.3f)), listOf())
-        SportMotif.Bike -> SceneCore(SceneBox(279.9f, 104.7f, 322.5f, 171.5f), listOf(SceneBox(262.6f, 103.2f, 338.9f, 182.8f)), listOf())
+        SportMotif.Wakesurf -> SceneCore(B(330.4f, 125.7f, 372.2f, 172f), listOf(B(167.1f, 133.9f, 305.1f, 178.8f), B(331.8f, 140.9f, 392f, 170.2f), B(334.3f, 165.6f, 377.7f, 178.2f), B(377.2f, 157.7f, 387f, 167.6f), B(330.4f, 125.7f, 372.2f, 172f)), listOf())
+        SportMotif.Wakeboard -> SceneCore(B(360.9f, 93.9f, 393.1f, 127.1f), listOf(B(179.6f, 139f, 251.1f, 161.2f), B(356f, 93.9f, 394f, 171.4f), B(353.6f, 120f, 390.4f, 133.9f), B(387.8f, 136.5f, 401.1f, 148.7f)), listOf(B(220.9f, 135.8f, 240.1f, 139.8f), B(240.1f, 131.9f, 259.4f, 135.8f), B(259.4f, 128f, 278.6f, 131.9f), B(278.6f, 124.1f, 297.8f, 128f), B(297.8f, 120.2f, 317.1f, 124.1f), B(317.1f, 116.3f, 336.3f, 120.2f), B(336.3f, 112.4f, 355.5f, 116.3f), B(355.5f, 108.5f, 374.8f, 112.4f)))
+        SportMotif.Surf -> SceneCore(B(298.2f, 119.1f, 341.3f, 160.8f), listOf(B(206f, 87.6f, 306.4f, 180f), B(290.7f, 153.8f, 341.3f, 167.3f), B(298.2f, 119.1f, 341.3f, 160.8f), B(275.2f, 145.1f, 299f, 159.4f)), listOf())
+        SportMotif.Kitesurf -> SceneCore(B(350.4f, 127.9f, 385.9f, 170.7f), listOf(B(199f, 31f, 293.3f, 91.7f), B(337.3f, 163.2f, 374.7f, 174.7f), B(350.4f, 127.9f, 385.9f, 170.7f), B(371f, 150.4f, 408.1f, 171.4f)), listOf(B(358.9f, 119.7f, 368.3f, 129.8f), B(349.4f, 109.7f, 358.9f, 119.7f), B(339.9f, 99.6f, 349.4f, 109.7f), B(330.4f, 89.5f, 339.9f, 99.6f), B(320.9f, 79.5f, 330.4f, 89.5f), B(311.4f, 69.4f, 320.9f, 79.5f), B(302f, 59.4f, 311.4f, 69.4f), B(292.5f, 49.3f, 302f, 59.4f), B(342f, 134.8f, 362.1f, 141.2f), B(321.9f, 128.4f, 342f, 134.8f), B(301.8f, 122f, 321.9f, 128.4f), B(281.7f, 115.5f, 301.8f, 122f), B(261.6f, 109.1f, 281.7f, 115.5f), B(241.6f, 102.7f, 261.6f, 109.1f), B(221.5f, 96.3f, 241.6f, 102.7f), B(201.4f, 89.9f, 221.5f, 96.3f)))
+        SportMotif.Windsurf -> SceneCore(B(270.9f, 118.7f, 313.6f, 171.2f), listOf(B(248f, 53f, 313.6f, 171.5f), B(259.9f, 167.7f, 340.1f, 182.7f), B(241.5f, 153.2f, 272f, 174.4f)), listOf())
+        SportMotif.Wingfoil -> SceneCore(B(286.4f, 101.7f, 315.9f, 152.1f), listOf(B(275.7f, 77.8f, 326.4f, 152.1f), B(274.2f, 147.6f, 325.8f, 158.7f), B(273.7f, 153f, 317.9f, 182.2f), B(253.2f, 156.7f, 295.2f, 169.4f)), listOf())
+        SportMotif.Foil -> SceneCore(B(280.3f, 105f, 320f, 153f), listOf(B(279.6f, 148.9f, 320.4f, 159.3f), B(275.5f, 154f, 318f, 182.1f), B(255.8f, 159.1f, 296.2f, 171.4f), B(280.3f, 105f, 320f, 153f)), listOf())
+        SportMotif.Sup -> SceneCore(B(279.4f, 108f, 308.6f, 167.2f), listOf(B(242f, 164f, 350f, 178f), B(279.4f, 108f, 320.2f, 194.8f), B(208.8f, 172.1f, 247f, 174.7f)), listOf())
+        SportMotif.Waterski -> SceneCore(B(362.3f, 128.9f, 389.1f, 173.7f), listOf(B(185.6f, 136f, 257.1f, 158.2f), B(335.4f, 128.9f, 390.2f, 177.1f), B(383f, 157.5f, 413.8f, 176.4f)), listOf(B(226.9f, 136.8f, 244.6f, 138f), B(244.6f, 138f, 262.4f, 139.2f), B(262.4f, 139.2f, 280.1f, 140.4f), B(280.1f, 140.4f, 297.8f, 141.7f), B(297.8f, 141.7f, 315.6f, 142.9f), B(315.6f, 142.9f, 333.3f, 144.1f), B(333.3f, 144.1f, 351f, 145.3f), B(351f, 145.3f, 368.8f, 146.6f)))
+        SportMotif.Scull -> SceneCore(B(286.2f, 134.7f, 325.8f, 166.6f), listOf(B(252.7f, 134.7f, 400.8f, 189.9f), B(186.8f, 164.3f, 400.5f, 173.6f)), listOf())
+        SportMotif.Kayak -> SceneCore(B(293f, 128.8f, 332f, 166.5f), listOf(B(293f, 106.5f, 346.2f, 192.2f), B(208.6f, 160.7f, 399.8f, 179.2f)), listOf())
+        SportMotif.Sailing -> SceneCore(B(290.2f, 143.1f, 325.7f, 173.2f), listOf(B(253.4f, 45.3f, 325.7f, 188.2f)), listOf())
+        SportMotif.Run -> SceneCore(B(255.5f, 157.5f, 282.9f, 202f), listOf(B(253.3f, 157.5f, 282.9f, 203.6f)), listOf())
+        SportMotif.Trail -> SceneCore(B(247.5f, 158.5f, 274.9f, 203f), listOf(B(245.3f, 158.3f, 274.9f, 204.6f)), listOf())
+        SportMotif.Walk -> SceneCore(B(285.7f, 146.8f, 315.3f, 195f), listOf(B(285.6f, 146.8f, 315.4f, 196.8f)), listOf())
+        SportMotif.Hike -> SceneCore(B(280.6f, 155.1f, 308.9f, 201.6f), listOf(B(275.4f, 155.1f, 314.6f, 204.5f)), listOf())
+        SportMotif.OpenWater -> SceneCore(B(231.9f, 161.6f, 344.2f, 188.3f), listOf(B(199.6f, 161.6f, 344.2f, 188.3f)), listOf())
+        SportMotif.Bike -> SceneCore(B(279.9f, 104.7f, 322.5f, 171.5f), listOf(B(262.6f, 103.2f, 338.9f, 182.8f)), listOf())
     else -> checkNotNull(familyCore(motif)) { "No scene for $motif" }
 }
 
@@ -150,14 +162,14 @@ private fun sceneWakesurf(): ArtScene = ArtScene(
         L(331.7f, 141f, "l-0.5,-0.2 -0.5,-0.4 -0.2,-0.4 -0.1,-0.6 0.2,-0.5 0.3,-0.4 0.4,-0.3 0.7,-0.1 1,0.3 6.8,0.5 5.6,-1.9 1,-1.1 0.5,-0.3 0.8,-0.3 0.3,-0.3 0.2,-0.3 0,-0.4 -0.3,-0.9 -0.4,-0.4 -0.8,-0.2 -0.6,-0.3 -0.6,-0.5 -0.4,-0.5 -0.3,-0.7 -0.3,-1.1 0,-0.7 0.1,-0.7 0.5,-1 0.4,-0.5 0.6,-0.5 1,-0.5 1.1,-0.1 1.1,0.1 0.9,0.5 0.8,0.8 0.6,0.8 0.2,1.1 0,1.1 -0.3,0.9 0.1,0.5 0.9,1.6 0.6,0.3 0.4,0.1 1.3,-0.4 0.9,-0.1 0.8,0.3 0.5,0.2 0.6,0.5 0.4,0.1 5.4,0.5 0.4,-0.1 5.4,-3.3 0.9,-0.8 0.4,-0.1 0.3,0 0.7,0.2 0.4,0.4 0.3,0.7 -0.1,0.6 -0.3,0.5 -0.4,0.3 -0.7,0.3 -5.9,4.3 -0.4,0.2 -0.5,0.1 -4.1,0.1 -0.4,0.1 -0.3,0.3 -0.2,0.6 1.9,10 0.1,10.5 0.1,0.4 0.5,0.6 9.1,4.9 1.5,2 0.1,0.5 -0.2,0.5 -0.3,0.3 -0.4,0.1 -5.4,0 -0.3,-0.2 -0.2,-0.3 -0.1,-0.4 0.1,-0.4 -0.1,-0.4 -0.1,-0.4 -0.3,-0.3 -7.1,-2.6 -0.7,-0.4 -0.2,-0.2 -0.4,-0.5 -0.3,-0.8 -0.9,-7 -0.2,-0.4 -0.4,-0.3 -0.6,-0.1 -0.4,0.2 -7.1,4.3 -0.4,0.5 -0.1,0.4 -0.6,9.4 0.1,0.6 0.8,1.2 0,0.4 -0.2,0.5 -0.3,0.3 -0.5,0.1 -5,0 -0.5,-0.2 -0.3,-0.2 -0.1,-0.4 0,-0.3 0.2,-0.3 0.2,-0.3 2,-1.1 0.3,-0.4 0.1,-0.4 -0.8,-10.8 0.1,-0.5 0.2,-0.6 0.2,-0.4 0.5,-0.5 6.9,-5.5 0.4,-0.5 0,-0.6 -3.2,-7.4 -0.3,-0.4 -0.4,-0.2 -0.6,0 -5.3,1.2 -7.4,-1.3", S(0xFF0B3550L), S(0xFFCFE6F2L)),
     ),
     parts = listOf(
-        sunPart(listOf(3, 15), SceneBox(424.1f, 98.0f, 479.9f, 124.0f), listOf(SceneSpan(20f, 580f))),
-        highSunPart(listOf(4, 5, 16), SceneBox(442.2f, 74.0f, 462.0f, 94.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(6, SceneBox(282.7f, 71.7f, 329.3f, 89.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(7, SceneBox(387.5f, 82.8f, 420.5f, 94.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(8, SceneBox(220.9f, 40.2f, 279.1f, 60.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(9, SceneBox(331.7f, 22.9f, 372.4f, 38.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(10, SceneBox(164.8f, 4.8f, 215.2f, 22.0f), listOf(SceneSpan(20f, 580f))),
-        moonPart(listOf(11, 12, 13, 24), SceneBox(438.0f, 74.0f, 466.0f, 92.0f), listOf(SceneSpan(20f, 580f))),
+        sunPart(listOf(3, 15), B(424.1f, 98f, 479.9f, 124f), listOf(V(20f, 580f))),
+        highSunPart(listOf(4, 5, 16), B(442.2f, 74f, 462f, 94f), listOf(V(20f, 580f))),
+        cloudPart(6, B(282.7f, 71.7f, 329.3f, 89f), listOf(V(20f, 580f))),
+        cloudPart(7, B(387.5f, 82.8f, 420.5f, 94f), listOf(V(20f, 580f))),
+        cloudPart(8, B(220.9f, 40.2f, 279.1f, 60f), listOf(V(20f, 580f))),
+        cloudPart(9, B(331.7f, 22.9f, 372.4f, 38f), listOf(V(20f, 580f))),
+        cloudPart(10, B(164.8f, 4.8f, 215.2f, 22f), listOf(V(20f, 580f))),
+        moonPart(listOf(11, 12, 13, 24), B(438f, 74f, 466f, 92f), listOf(V(20f, 580f))),
     ),
 )
 
@@ -211,14 +223,14 @@ private fun sceneWakeboard(): ArtScene = ArtScene(
         L(392.6f, 136.7f, "l0.4,0.5 0.8,0.3 0.3,0.4 -0.1,0.7 -0.6,0.4 -0.5,0 -0.5,-0.4 -0.9,0 -0.5,-0.7 0,-0.6 0.3,-0.4 0.7,-0.4m3.6,3.9l0.3,0.9 0.6,0 0.6,0.5 0.1,0.8 -0.3,0.5 -0.4,0.2 -0.9,-0.1 -1,0.1 -0.6,-0.3 -0.3,-0.6 0.2,-1.6 0.3,-0.4 0.4,-0.3 0.5,0m3.9,3.6l0.3,0.7 -0.3,0.7 -0.7,0.2 -0.7,-0.2 -0.3,-0.7 0.3,-0.7 0.7,-0.3m-2,0.8l0.4,0.9 -0.4,0.9 -0.9,0.4 -1,-0.4 -0.3,-0.9 0.3,-0.9 1,-0.4m5.4,1.1l0.3,0.7 -0.3,0.7 -0.7,0.3 -0.8,-0.3 -0.3,-0.7 0.3,-0.7 0.8,-0.3m-9.8,0.9l0.8,1 -0.2,1.3 -1,0.8 -1.3,-0.2 -0.8,-1 0.2,-1.3 1,-0.7m9.8,1.2l0.5,0.7 -0.1,0.7 -0.6,0.5 -0.8,-0.1 -0.5,-0.6 0.1,-0.8 0.6,-0.5", S(0xF2FFFFFFL), S(0xCCCFE0F4L)),
     ),
     parts = listOf(
-        sunPart(listOf(3, 15), SceneBox(424.1f, 98.0f, 479.9f, 124.0f), listOf(SceneSpan(20f, 580f))),
-        highSunPart(listOf(4, 5, 16), SceneBox(442.2f, 74.0f, 462.0f, 94.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(6, SceneBox(239.7f, 76.8f, 284.3f, 92.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(7, SceneBox(342.9f, 62.4f, 401.1f, 84.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(8, SceneBox(169.8f, 40.6f, 222.2f, 60.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(9, SceneBox(398.7f, 29.5f, 441.3f, 44.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(10, SceneBox(275.8f, 8.0f, 324.2f, 26.0f), listOf(SceneSpan(20f, 580f))),
-        moonPart(listOf(11, 12, 13, 24), SceneBox(438.0f, 74.0f, 466.0f, 92.0f), listOf(SceneSpan(20f, 580f))),
+        sunPart(listOf(3, 15), B(424.1f, 98f, 479.9f, 124f), listOf(V(20f, 580f))),
+        highSunPart(listOf(4, 5, 16), B(442.2f, 74f, 462f, 94f), listOf(V(20f, 580f))),
+        cloudPart(6, B(239.7f, 76.8f, 284.3f, 92f), listOf(V(20f, 580f))),
+        cloudPart(7, B(342.9f, 62.4f, 401.1f, 84f), listOf(V(20f, 580f))),
+        cloudPart(8, B(169.8f, 40.6f, 222.2f, 60f), listOf(V(20f, 580f))),
+        cloudPart(9, B(398.7f, 29.5f, 441.3f, 44f), listOf(V(20f, 580f))),
+        cloudPart(10, B(275.8f, 8f, 324.2f, 26f), listOf(V(20f, 580f))),
+        moonPart(listOf(11, 12, 13, 24), B(438f, 74f, 466f, 92f), listOf(V(20f, 580f))),
     ),
 )
 
@@ -272,14 +284,14 @@ private fun sceneSurf(): ArtScene = ArtScene(
         L(279.6f, 145.2f, "l0.5,0.3 0.4,0.8 -0.4,0.9 -0.6,0.3 0,0.7 1.8,-1.5 0.9,-0.5 1.9,-0.3 2.1,0.3 2.2,0.7 3.1,1.8 2.1,2.1 2.2,2.7 3.2,4.5 0,0.8 -5,0.5 -3.8,0.1 -7.1,-0.6 -2.3,-0.5 -0.7,-0.3 -0.4,-0.4 0,-0.5 1.5,-2.5 0.2,-0.6 0,-0.5 -0.8,-0.9 -1.1,-0.8 -0.4,0.8 -0.5,0.4 -0.6,0 -0.6,-0.4 -0.6,-1.5 0,-0.7 0.4,-0.6 1.3,-0.7 -0.7,0 -0.6,-0.4 -0.6,0.5 -0.6,0 -0.4,-0.3 -0.4,-0.7 0.2,-0.6 0.4,-0.4 0.5,-0.1 0.7,0.2 0.5,-0.6 0.6,-0.2 0,-0.5 0.3,-0.5 0.5,-0.3", S(0xF2FFFFFFL), S(0xCCCFE0F4L)),
     ),
     parts = listOf(
-        sunPart(listOf(3, 15), SceneBox(412.1f, 98.0f, 467.9f, 124.0f), listOf(SceneSpan(20f, 200f), SceneSpan(368f, 580f))),
-        highSunPart(listOf(4, 5, 16), SceneBox(430.2f, 74.0f, 450.0f, 94.0f), listOf(SceneSpan(20f, 240f), SceneSpan(280f, 580f))),
-        cloudPart(6, SceneBox(318.6f, 75.6f, 357.4f, 90.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(7, SceneBox(209.9f, 61.9f, 266.1f, 81.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(8, SceneBox(375.8f, 45.5f, 424.2f, 62.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(9, SceneBox(152.8f, 19.8f, 207.2f, 40.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(10, SceneBox(308.7f, 7.5f, 351.3f, 22.0f), listOf(SceneSpan(20f, 580f))),
-        moonPart(listOf(11, 12, 13, 25), SceneBox(426.0f, 74.0f, 454.0f, 92.0f), listOf(SceneSpan(20f, 580f))),
+        sunPart(listOf(3, 15), B(412.1f, 98f, 467.9f, 124f), listOf(V(20f, 200f), V(368f, 580f))),
+        highSunPart(listOf(4, 5, 16), B(430.2f, 74f, 450f, 94f), listOf(V(20f, 240f), V(280f, 580f))),
+        cloudPart(6, B(318.6f, 75.6f, 357.4f, 90f), listOf(V(20f, 580f))),
+        cloudPart(7, B(209.9f, 61.9f, 266.1f, 81f), listOf(V(20f, 580f))),
+        cloudPart(8, B(375.8f, 45.5f, 424.2f, 62f), listOf(V(20f, 580f))),
+        cloudPart(9, B(152.8f, 19.8f, 207.2f, 40f), listOf(V(20f, 580f))),
+        cloudPart(10, B(308.7f, 7.5f, 351.3f, 22f), listOf(V(20f, 580f))),
+        moonPart(listOf(11, 12, 13, 25), B(426f, 74f, 454f, 92f), listOf(V(20f, 580f))),
     ),
 )
 
@@ -329,14 +341,14 @@ private fun sceneKitesurf(): ArtScene = ArtScene(
         L(398.9f, 150.8f, "l0.6,0.2 0.3,0.6 -0.3,0.6 -0.6,0.3 -0.6,-0.3 -0.3,-0.6 0.3,-0.6m-7.7,-0.6l0.9,0.4 0.4,0.9 -0.4,0.9 -0.9,0.4 -0.9,-0.4 -0.4,-0.9 0.4,-0.9m5.7,0.7l0.8,0.4 0.4,0.8 -0.4,0.9 -0.8,0.3 -0.9,-0.3 -0.3,-0.9 0.3,-0.8m5.9,1.2l0.8,0.1 0.4,0.6 -0.1,0.8 -0.6,0.5 -0.8,-0.1 -0.4,-0.7 0.1,-0.7m-2.9,4.1l1,0.4 0.4,0.6 2.7,2.3 -4.1,2 -1.5,1 -0.4,0.6 0,0.6 0.3,0.7 2,3 0,0.6 -0.5,0.5 -1,0.4 -3.1,0.5 -8,0.4 -5.1,0.1 -8.6,-0.6 0,-0.8 5.8,-7.1 3,-3 2.8,-1.9 1.4,-0.7 3,-1.1 2.9,-0.6 1.4,-0.1 2.6,0.4 1.2,0.6m9.1,2.4l0.8,0.3 0.3,0.8 -0.3,0.8 -0.8,0.3 -0.8,-0.3 -0.3,-0.8 0.3,-0.8m3.6,0.9l0.6,0.1 0.4,0.5 0,0.7 -0.6,0.3 -0.6,0 -0.4,-0.6 0.1,-0.6", S(0xF2FFFFFFL), S(0xCCCFE0F4L)),
     ),
     parts = listOf(
-        sunPart(listOf(3, 15), SceneBox(412.1f, 98.0f, 467.9f, 124.0f), listOf(SceneSpan(20f, 580f))),
-        highSunPart(listOf(4, 5, 16), SceneBox(430.2f, 74.0f, 450.0f, 94.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(6, SceneBox(318.6f, 75.6f, 357.4f, 90.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(7, SceneBox(209.9f, 61.9f, 266.1f, 81.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(8, SceneBox(375.8f, 45.5f, 424.2f, 62.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(9, SceneBox(152.8f, 19.8f, 207.2f, 40.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(10, SceneBox(308.7f, 7.5f, 351.3f, 22.0f), listOf(SceneSpan(20f, 580f))),
-        moonPart(listOf(11, 12, 13, 25), SceneBox(426.0f, 74.0f, 454.0f, 92.0f), listOf(SceneSpan(20f, 580f))),
+        sunPart(listOf(3, 15), B(412.1f, 98f, 467.9f, 124f), listOf(V(20f, 580f))),
+        highSunPart(listOf(4, 5, 16), B(430.2f, 74f, 450f, 94f), listOf(V(20f, 580f))),
+        cloudPart(6, B(318.6f, 75.6f, 357.4f, 90f), listOf(V(20f, 580f))),
+        cloudPart(7, B(209.9f, 61.9f, 266.1f, 81f), listOf(V(20f, 580f))),
+        cloudPart(8, B(375.8f, 45.5f, 424.2f, 62f), listOf(V(20f, 580f))),
+        cloudPart(9, B(152.8f, 19.8f, 207.2f, 40f), listOf(V(20f, 580f))),
+        cloudPart(10, B(308.7f, 7.5f, 351.3f, 22f), listOf(V(20f, 580f))),
+        moonPart(listOf(11, 12, 13, 25), B(426f, 74f, 454f, 92f), listOf(V(20f, 580f))),
     ),
 )
 
@@ -384,14 +396,14 @@ private fun sceneWindsurf(): ArtScene = ArtScene(
         L(253.4f, 153.2f, "l0.8,0.6 0.1,0.9 -0.6,0.7 -0.9,0.1 -0.7,-0.5 -0.1,-0.9 0.5,-0.8m-4.7,0.6l0.7,0.3 0.4,0.7 -0.4,0.8 -0.7,0.3 -0.7,-0.3 -0.4,-0.8 0.4,-0.7m-4.4,4.6l0.8,0.4 0.3,0.8 -0.3,0.8 -0.8,0.3 -0.9,-0.3 -0.3,-0.8 0.3,-0.8m13,0.2l2.3,0.6 2.7,1 2.7,1.5 1.3,1 2.8,2.8 5.4,6.7 0,0.8 -8,0.6 -4.8,-0.1 -7.4,-0.4 -3,-0.5 -0.9,-0.4 -0.4,-0.5 0,-0.6 1.9,-2.8 0.2,-0.6 0,-0.6 -0.4,-0.5 -1,-0.8 -0.3,0.5 -0.6,0.4 -0.9,-0.2 -0.6,-0.7 0.1,-1 -0.9,0.4 -1,-0.4 -0.3,-0.6 0.1,-1 0.5,-0.5 0.5,-0.1 0.1,-0.9 0.5,-0.5 0.6,-0.2 0.8,0.3 1.6,-1.2 2.3,-1.2 1.1,-0.3", S(0xF2FFFFFFL), S(0xCCCFE0F4L)),
     ),
     parts = listOf(
-        sunPart(listOf(3, 15), SceneBox(412.1f, 98.0f, 467.9f, 124.0f), listOf(SceneSpan(20f, 580f))),
-        highSunPart(listOf(4, 5, 16), SceneBox(430.2f, 74.0f, 450.0f, 94.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(6, SceneBox(318.6f, 75.6f, 357.4f, 90.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(7, SceneBox(209.9f, 61.9f, 266.1f, 81.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(8, SceneBox(375.8f, 45.5f, 424.2f, 62.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(9, SceneBox(152.8f, 19.8f, 207.2f, 40.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(10, SceneBox(308.7f, 7.5f, 351.3f, 22.0f), listOf(SceneSpan(20f, 580f))),
-        moonPart(listOf(11, 12, 13, 25), SceneBox(426.0f, 74.0f, 454.0f, 92.0f), listOf(SceneSpan(20f, 580f))),
+        sunPart(listOf(3, 15), B(412.1f, 98f, 467.9f, 124f), listOf(V(20f, 580f))),
+        highSunPart(listOf(4, 5, 16), B(430.2f, 74f, 450f, 94f), listOf(V(20f, 580f))),
+        cloudPart(6, B(318.6f, 75.6f, 357.4f, 90f), listOf(V(20f, 580f))),
+        cloudPart(7, B(209.9f, 61.9f, 266.1f, 81f), listOf(V(20f, 580f))),
+        cloudPart(8, B(375.8f, 45.5f, 424.2f, 62f), listOf(V(20f, 580f))),
+        cloudPart(9, B(152.8f, 19.8f, 207.2f, 40f), listOf(V(20f, 580f))),
+        cloudPart(10, B(308.7f, 7.5f, 351.3f, 22f), listOf(V(20f, 580f))),
+        moonPart(listOf(11, 12, 13, 25), B(426f, 74f, 454f, 92f), listOf(V(20f, 580f))),
     ),
 )
 
@@ -440,14 +452,14 @@ private fun sceneWingfoil(): ArtScene = ArtScene(
         L(293.9f, 140.6f, "l0.3,-0.6 -0.2,-0.7 -5.3,-9 -0.4,-0.8 0,-0.7 2.5,-15.9 0.4,-0.8 0.6,-0.6 0.4,-0.3 0.6,-0.3 1.2,-0.2 0.4,-0.3 0.3,-0.5 0.1,-0.8 0,-0.4 -0.1,-0.4 -0.5,-0.6 -0.3,-0.6 -0.3,-1.2 0.1,-1.1 0.2,-0.7 0.3,-0.7 0.5,-0.6 0.9,-0.6 0.7,-0.3 1.1,-0.2 0.8,0.1 1,0.4 0.7,0.4 0.7,0.8 0.4,0.7 0.2,0.7 0.1,0.7 -0.1,0.8 -0.2,0.7 -0.4,0.7 -0.4,0.6 -0.9,0.7 -0.2,0.6 -0.1,1.2 0,0.4 0.4,0.6 0.7,0.2 0.4,0 2.1,-0.7 0.4,-0.3 0.5,-1.1 0.6,-0.4 0.4,-0.1 0.4,0 0.5,0.2 0.6,0.4 0.7,0 6.2,-3.3 0.9,-0.7 0.8,-0.1 0.7,0.2 0.5,0.5 0.1,0.7 -0.1,0.7 -0.4,0.5 -0.4,0.2 -0.7,0.3 -6.5,4.1 -2.8,1.3 -0.5,0.4 -2.1,4.8 -0.6,0.6 -0.9,0.3 -0.5,0.5 -1.5,6.6 0.1,0.4 0.4,0.5 8.1,5.5 0.6,0.6 0.3,0.6 0.1,0.4 1.6,11.5 0.4,0.5 2.5,1.5 0.3,0.6 0,0.3 -0.2,0.3 -0.3,0.3 -0.5,0.1 -5.2,0 -0.4,-0.1 -0.3,-0.2 -0.2,-0.4 -0.1,-0.5 0.1,-0.3 0.6,-0.8 0.1,-0.6 -2.8,-9.9 -0.5,-0.5 -3.3,-1.6 -0.5,-0.2 -0.4,0.1 -0.4,0.3 -0.3,0.3 -0.1,0.5 0.1,0.5 0.9,2.1 0.1,0.3 0,0.8 -0.2,0.8 -0.5,0.6 -6.4,6.5 -0.3,0.4 0,0.4 0.1,0.5 0.3,0.4 0.6,0.4 0.2,0.4 0,0.5 -0.2,0.4 -0.3,0.2 -0.3,0.1 -5.2,0 -0.5,-0.1 -0.3,-0.2 -0.2,-0.3 -0.1,-0.3 0,-0.4 0.2,-0.3", S(0xFF0B3550L), S(0xFFCFE6F2L)),
     ),
     parts = listOf(
-        sunPart(listOf(3, 15), SceneBox(412.1f, 98.0f, 467.9f, 124.0f), listOf(SceneSpan(20f, 580f))),
-        highSunPart(listOf(4, 5, 16), SceneBox(430.2f, 74.0f, 450.0f, 94.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(6, SceneBox(282.7f, 71.7f, 329.3f, 89.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(7, SceneBox(387.5f, 82.8f, 420.5f, 94.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(8, SceneBox(220.9f, 40.2f, 279.1f, 60.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(9, SceneBox(331.7f, 22.9f, 372.4f, 38.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(10, SceneBox(164.8f, 4.8f, 215.2f, 22.0f), listOf(SceneSpan(20f, 580f))),
-        moonPart(listOf(11, 12, 13, 25), SceneBox(426.0f, 74.0f, 454.0f, 92.0f), listOf(SceneSpan(20f, 580f))),
+        sunPart(listOf(3, 15), B(412.1f, 98f, 467.9f, 124f), listOf(V(20f, 580f))),
+        highSunPart(listOf(4, 5, 16), B(430.2f, 74f, 450f, 94f), listOf(V(20f, 580f))),
+        cloudPart(6, B(282.7f, 71.7f, 329.3f, 89f), listOf(V(20f, 580f))),
+        cloudPart(7, B(387.5f, 82.8f, 420.5f, 94f), listOf(V(20f, 580f))),
+        cloudPart(8, B(220.9f, 40.2f, 279.1f, 60f), listOf(V(20f, 580f))),
+        cloudPart(9, B(331.7f, 22.9f, 372.4f, 38f), listOf(V(20f, 580f))),
+        cloudPart(10, B(164.8f, 4.8f, 215.2f, 22f), listOf(V(20f, 580f))),
+        moonPart(listOf(11, 12, 13, 25), B(426f, 74f, 454f, 92f), listOf(V(20f, 580f))),
     ),
 )
 
@@ -491,14 +503,14 @@ private fun sceneFoil(): ArtScene = ArtScene(
         L(280.6f, 113.7f, "l-0.2,-0.5 -0.1,-0.5 0.1,-0.5 0.3,-0.5 0.5,-0.2 0.5,-0.2 0.6,0.1 0.5,0.4 0.5,0.9 3.6,3.8 0.3,0.2 0.6,0.1 0.4,-0.1 3.6,-1.8 0.3,-0.3 0.4,-0.6 0.3,-0.4 0.4,-0.3 0.5,-0.3 0.6,-0.2 0.6,0 1.7,0.3 0.4,-0.1 0.5,-0.3 0.9,-1.7 0,-0.6 -0.4,-1 -0.1,-0.8 0.2,-1 0.3,-0.7 0.6,-0.8 0.9,-0.7 1,-0.4 0.8,0 0.6,0 0.7,0.2 0.7,0.4 0.5,0.4 0.7,0.9 0.3,0.7 0.1,0.7 0,0.7 -0.1,0.7 -0.5,1 -0.7,0.8 -0.6,0.4 -1,0.5 -0.4,0.5 -0.1,0.4 0,0.4 0.2,0.4 0.4,0.4 1,0.3 0.9,0.7 0.5,0.2 5.7,0.7 6.7,-1.6 1,-0.5 0.7,0 0.3,0.2 0.3,0.3 0.4,0.6 -0.1,0.7 -0.3,0.6 -0.6,0.4 -1,0.1 -7.1,2.5 -5.6,-0.2 -0.7,0.2 -0.4,0.6 -3.2,9.2 0.1,0.6 0.4,0.5 7.6,4.8 0.5,0.5 0.2,0.4 0.2,0.6 0.1,0.4 -0.6,10.9 0.1,0.4 0.2,0.3 2.1,1.2 0.2,0.2 0.1,0.3 0.1,0.4 -0.1,0.2 -0.2,0.3 -0.3,0.2 -0.3,0 -5,0 -0.5,-0.1 -0.3,-0.2 -0.2,-0.5 0,-0.4 0.8,-1.2 0.1,-0.6 -0.8,-9.5 -0.2,-0.4 -0.4,-0.2 -4.2,-2 -0.4,-0.1 -0.5,0 -0.3,0.2 -0.3,0.4 -0.1,0.4 0.1,0.4 1.2,3.3 0,0.5 -0.1,0.7 -0.3,0.6 -0.3,0.3 -6.4,6.3 -0.2,0.4 0,0.5 0.2,0.4 0.7,0.5 0.2,0.3 0.1,0.5 -0.2,0.5 -0.3,0.2 -0.4,0.1 -5.1,0 -0.3,-0.1 -0.3,-0.2 -0.2,-0.3 -0.1,-0.3 0.2,-0.6 7.2,-9.6 0.2,-0.3 0.1,-0.4 -0.1,-0.4 -4.7,-8.9 -0.2,-0.9 -0.1,-0.9 1.2,-9.2 0,-0.6 -0.4,-0.4 -0.6,-0.2 -0.4,0.1 -2.4,0.8 -0.6,0 -0.6,-0.2 -0.4,-0.4 -4.4,-5.7", S(0xFF0B3550L), S(0xFFCFE6F2L)),
     ),
     parts = listOf(
-        sunPart(listOf(3, 15), SceneBox(412.1f, 98.0f, 467.9f, 124.0f), listOf(SceneSpan(20f, 580f))),
-        highSunPart(listOf(4, 5, 16), SceneBox(430.2f, 74.0f, 450.0f, 94.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(6, SceneBox(318.6f, 75.6f, 357.4f, 90.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(7, SceneBox(209.9f, 61.9f, 266.1f, 81.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(8, SceneBox(375.8f, 45.5f, 424.2f, 62.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(9, SceneBox(152.8f, 19.8f, 207.2f, 40.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(10, SceneBox(308.7f, 7.5f, 351.3f, 22.0f), listOf(SceneSpan(20f, 580f))),
-        moonPart(listOf(11, 12, 13, 25), SceneBox(426.0f, 74.0f, 454.0f, 92.0f), listOf(SceneSpan(20f, 580f))),
+        sunPart(listOf(3, 15), B(412.1f, 98f, 467.9f, 124f), listOf(V(20f, 580f))),
+        highSunPart(listOf(4, 5, 16), B(430.2f, 74f, 450f, 94f), listOf(V(20f, 580f))),
+        cloudPart(6, B(318.6f, 75.6f, 357.4f, 90f), listOf(V(20f, 580f))),
+        cloudPart(7, B(209.9f, 61.9f, 266.1f, 81f), listOf(V(20f, 580f))),
+        cloudPart(8, B(375.8f, 45.5f, 424.2f, 62f), listOf(V(20f, 580f))),
+        cloudPart(9, B(152.8f, 19.8f, 207.2f, 40f), listOf(V(20f, 580f))),
+        cloudPart(10, B(308.7f, 7.5f, 351.3f, 22f), listOf(V(20f, 580f))),
+        moonPart(listOf(11, 12, 13, 25), B(426f, 74f, 454f, 92f), listOf(V(20f, 580f))),
     ),
 )
 
@@ -545,14 +557,14 @@ private fun sceneSup(): ArtScene = ArtScene(
         L(246f, 172.1f, "l0.6,0.2 0.4,0.6 -0.2,0.6 -0.5,0.4 -14.1,0.7 -23.2,0.1 -0.2,-0.2 0.2,-0.2 23.2,-0.9", S(0xCCFFFFFFL), S(0x8CCFE0F4L)),
     ),
     parts = listOf(
-        sunPart(listOf(3, 15), SceneBox(184.1f, 98.0f, 239.9f, 124.0f), listOf(SceneSpan(20f, 580f))),
-        highSunPart(listOf(4, 5, 16), SceneBox(202.2f, 74.0f, 222.0f, 94.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(6, SceneBox(239.7f, 76.8f, 284.3f, 92.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(7, SceneBox(342.9f, 62.4f, 401.1f, 84.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(8, SceneBox(169.8f, 40.6f, 222.2f, 60.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(9, SceneBox(398.7f, 29.5f, 441.3f, 44.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(10, SceneBox(275.8f, 8.0f, 324.2f, 26.0f), listOf(SceneSpan(20f, 580f))),
-        moonPart(listOf(11, 12, 13, 25), SceneBox(198.0f, 74.0f, 226.0f, 92.0f), listOf(SceneSpan(20f, 580f))),
+        sunPart(listOf(3, 15), B(184.1f, 98f, 239.9f, 124f), listOf(V(20f, 580f))),
+        highSunPart(listOf(4, 5, 16), B(202.2f, 74f, 222f, 94f), listOf(V(20f, 580f))),
+        cloudPart(6, B(239.7f, 76.8f, 284.3f, 92f), listOf(V(20f, 580f))),
+        cloudPart(7, B(342.9f, 62.4f, 401.1f, 84f), listOf(V(20f, 580f))),
+        cloudPart(8, B(169.8f, 40.6f, 222.2f, 60f), listOf(V(20f, 580f))),
+        cloudPart(9, B(398.7f, 29.5f, 441.3f, 44f), listOf(V(20f, 580f))),
+        cloudPart(10, B(275.8f, 8f, 324.2f, 26f), listOf(V(20f, 580f))),
+        moonPart(listOf(11, 12, 13, 25), B(198f, 74f, 226f, 92f), listOf(V(20f, 580f))),
     ),
 )
 
@@ -605,14 +617,14 @@ private fun sceneWaterski(): ArtScene = ArtScene(
         L(406.4f, 157.5f, "l0.7,0.3 0.3,0.6 -0.3,0.7 -0.7,0.3 -0.6,-0.3 -0.3,-0.7 0.3,-0.6m-2.9,1.2l0.9,0.3 0.4,1 -0.4,0.9 -0.9,0.4 -1,-0.4 -0.3,-0.9 0.3,-1m-2.8,-0.8l0.7,0.2 0.5,0.5 0.2,0.7 -0.1,0.5 0.4,0.5 0.2,0.5 1.8,0.3 1.1,0.5 3.1,2.4 0.1,-0.6 0.7,-0.5 0.9,0.1 0.6,0.7 -0.2,0.9 -0.4,0.4 -0.5,0.2 0.8,0.7 -3.5,1.9 -1.3,1 -0.4,0.5 0,0.6 0.2,0.6 1.8,2.8 0,0.6 -0.4,0.5 -0.9,0.4 -2.7,0.5 -6.9,0.4 -4.5,0.1 -7.4,-0.6 0,-0.8 5.1,-6.7 2.5,-2.8 1.2,-1 2.5,-1.5 2.6,-1 1.4,-0.4 0,-0.4 -0.6,-0.9 0,-0.7 0.4,-0.7m11.8,2.1l0.8,0.4 0.4,0.8 -0.4,0.8 -0.8,0.4 -0.8,-0.4 -0.4,-0.8 0.4,-0.8m1.9,3.2l0.6,0.2 0.5,0.4 0.1,0.6 -0.1,0.5 0.3,-0.3 0.5,-0.2 0.6,0.3 0.3,0.7 -0.3,0.6 -0.4,0.3 -0.7,-0.1 -0.4,-0.6 0.1,-0.6 -0.5,0.4 -0.6,0.1 -0.8,-0.3 -0.3,-0.5 0,-0.6 0.3,-0.5", S(0xF2FFFFFFL), S(0xCCCFE0F4L)),
     ),
     parts = listOf(
-        sunPart(listOf(3, 15), SceneBox(424.1f, 98.0f, 479.9f, 124.0f), listOf(SceneSpan(20f, 580f))),
-        highSunPart(listOf(4, 5, 16), SceneBox(442.2f, 74.0f, 462.0f, 94.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(6, SceneBox(318.6f, 75.6f, 357.4f, 90.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(7, SceneBox(209.9f, 61.9f, 266.1f, 81.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(8, SceneBox(375.8f, 45.5f, 424.2f, 62.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(9, SceneBox(152.8f, 19.8f, 207.2f, 40.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(10, SceneBox(308.7f, 7.5f, 351.3f, 22.0f), listOf(SceneSpan(20f, 580f))),
-        moonPart(listOf(11, 12, 13, 24), SceneBox(438.0f, 74.0f, 466.0f, 92.0f), listOf(SceneSpan(20f, 580f))),
+        sunPart(listOf(3, 15), B(424.1f, 98f, 479.9f, 124f), listOf(V(20f, 580f))),
+        highSunPart(listOf(4, 5, 16), B(442.2f, 74f, 462f, 94f), listOf(V(20f, 580f))),
+        cloudPart(6, B(318.6f, 75.6f, 357.4f, 90f), listOf(V(20f, 580f))),
+        cloudPart(7, B(209.9f, 61.9f, 266.1f, 81f), listOf(V(20f, 580f))),
+        cloudPart(8, B(375.8f, 45.5f, 424.2f, 62f), listOf(V(20f, 580f))),
+        cloudPart(9, B(152.8f, 19.8f, 207.2f, 40f), listOf(V(20f, 580f))),
+        cloudPart(10, B(308.7f, 7.5f, 351.3f, 22f), listOf(V(20f, 580f))),
+        moonPart(listOf(11, 12, 13, 24), B(438f, 74f, 466f, 92f), listOf(V(20f, 580f))),
     ),
 )
 
@@ -655,7 +667,7 @@ private fun sceneScull(): ArtScene = ArtScene(
         L(278.2f, 160.2f, "l36.6,-8.9 0.6,0.1 0.4,0.6 -0.1,0.6 -0.5,0.4 -36.6,8.9 -0.6,-0.1 -0.4,-0.6 0.1,-0.6", S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(311.7f, 151.6f, "l3.5,-0.7 0.8,0.5 0.2,1 -0.3,0.6 -0.4,0.3 -3.7,0.9 -0.7,-0.4 -0.4,-0.9 0.3,-0.9", S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(300.3f, 155.4f, "l11.5,9.8 0.1,0.3 -0.1,0.4 -0.3,0.2 -0.4,-0.2 -11.1,-9.4 -11.1,9.4 -0.4,0.2 -0.3,-0.2 -0.1,-0.4 0.1,-0.3 11.5,-9.8", S(0xFF0B3550L), S(0xFFCFE6F2L)),
-        L(286.2f, 162.8f, "l1.2,-5.4 0.3,-0.5 0.5,-0.2 0.5,0 0.5,0.2 0.2,0.5 0.3,1 0.2,0.5 0.3,0.3 0.7,0.2 0.5,-0.1 9.3,-3.7 0.5,-0.2 0.9,0 9.9,1.1 0.3,0 0.5,-0.2 0.2,-0.1 0.3,-0.4 0.1,-0.5 -0.6,-4.1 0,-1 0.2,-1 2,-4.5 0.6,-0.8 0.9,-0.8 0.3,-0.7 0,-0.5 0,-0.3 -0.5,-1 -0.3,-1.2 0,-1.3 0.5,-1.1 0.7,-1 1,-0.8 0.8,-0.3 1.2,-0.2 0.9,0.1 1.1,0.4 0.8,0.5 0.8,0.9 0.4,0.7 0.2,0.8 0.1,0.9 -0.1,0.8 -0.2,0.8 -0.4,0.8 -1.2,1.4 -0.1,0.5 -0.1,0.9 0.6,1.2 0.2,0.7 0.1,2.7 0.2,0.4 2.8,3.7 0.2,0.7 0,0.6 -0.2,0.5 -0.4,0.8 -0.2,0.7 -0.1,0.4 -0.4,0.5 -0.5,0.3 -0.6,0.2 -0.6,0 -2.2,-0.9 -0.5,-0.1 -0.4,0.1 -0.5,0.2 -0.3,0.7 -0.2,3.4 -0.1,0.8 -0.3,0.6 -0.3,0.6 -0.4,0.4 -0.5,0.4 -1.1,0.5 -0.7,0.2 -0.8,0 -13.6,-2.8 -9.8,2.4 -0.4,0.3 -0.2,0.2 -0.2,1.2 -0.2,0.3 -0.5,0.4 -0.5,0.1 -0.5,-0.1 -0.3,-0.2 -2.3,-2 -0.4,-0.7", S(0xFF0B3550L), S(0xFFCFE6F2L)),
+        L(286.2f, 162.8f, "l1.1,-5.4 0.4,-0.5 0.5,-0.2 0.6,0 0.5,0.4 0.2,0.3 0.4,2 0.2,0.2 0.3,0.1 10.3,-4.2 0.5,-0.1 0.9,0 10.8,1.2 0.3,-0.1 0.2,-0.2 0.2,-0.4 -0.8,-4.7 0,-0.5 0,-1 0.3,-1 1.9,-4 0.6,-0.8 0.9,-0.7 0.1,-0.3 0.3,-1 -0.5,-0.9 -0.3,-0.7 -0.2,-1.3 0.1,-0.8 0.4,-1.2 0.5,-0.7 1,-0.9 1.1,-0.5 0.8,-0.2 1.3,0.1 0.8,0.3 1.1,0.6 0.8,0.9 0.4,0.8 0.2,0.8 0.1,0.8 -0.1,0.8 -0.2,0.8 -0.4,0.8 -0.5,0.6 -0.8,0.7 -0.1,1.7 0.6,1 0.2,0.7 0,0.7 0,2.7 2.5,3.7 0.1,0.4 0,0.4 -0.1,0.4 -0.2,0.3 -0.6,0.3 -0.4,0 -1.7,-0.1 -0.6,0.2 -0.8,-0.1 -0.3,0.2 -1.5,2.2 -0.2,3.6 -0.2,1.1 -0.6,1 -0.8,0.8 -0.7,0.3 -0.7,0.2 -0.8,0.1 -0.6,0 -13.4,-2.9 -10.3,2.5 -0.2,0.3 0,0.8 -0.1,0.5 -0.2,0.3 -0.4,0.4 -0.6,0.2 -0.4,-0.1 -0.3,-0.1 -2.4,-2.1 -0.4,-0.7", S(0xFF0B3550L), S(0xFFCFE6F2L)),
         A(288.3f, 156.5f, "l0.4,0.1 0.4,0.1 0.3,0.4 0.2,0.3 1.6,7.3 0,0.6 -0.2,0.7 -0.5,0.5 -0.5,0.2 -0.6,-0.1 -0.5,-0.2 -2.2,-2 -0.4,-0.4 -0.2,-0.6 0,-0.5 0.1,-0.6 1,-4.9 0.2,-0.3 0.2,-0.3 0.3,-0.2", S(0xFFE8505BL), O(0xFFE8505BL), S(0xFFFF8A90L)),
         L(320.8f, 165.3f, "l-10.4,0 -0.6,-0.2 -0.2,-0.6 0.2,-0.5 0.6,-0.3 10.4,0 0.6,0.3 0.2,0.5 -0.2,0.6", S(0xFF0B3550L), S(0xFF05223BL)),
         A(187f, 167.2f, "l-0.2,-0.2 0,-0.3 0.2,-0.3 0.3,-0.1 39.7,-1.1 28.7,-0.7 17.4,-0.2 26.5,0 32.6,0.1 15.5,0.2 22.4,0.8 29.9,1.2 0.3,0.2 0.2,0.3 -0.2,0.4 -0.8,0.4 -2.5,1.8 -1.4,0.8 -1.8,0.6 -2.2,0.6 -2.8,0.4 -6.3,0.6 -7.2,0.4 -17.1,0.3 -31.5,0.2 -29.5,0 -29.7,0 -32.7,-0.2 -19.6,-0.3 -9.2,-0.4 -7.5,-0.6 -3.1,-0.4 -2.4,-0.6 -1.9,-0.8 -1.2,-0.7 -1,-0.8 -1.3,-1.2", S(0xFFFFFFFFL), O(0xFFFFFFFFL), S(0xFFEEF6F8L)),
@@ -673,14 +685,14 @@ private fun sceneScull(): ArtScene = ArtScene(
         L(316.8f, 152.4f, "l-0.1,0.7 -0.4,0.5 -0.6,0.4 -0.6,0.1 -0.6,-0.1 -0.6,-0.4 -0.4,-0.5 -0.1,-0.7 0.1,-0.6 0.4,-0.6 0.6,-0.3 0.6,-0.1 0.6,0.1 0.6,0.3 0.4,0.6", S(0xFF0B3550L), S(0xFFCFE6F2L)),
     ),
     parts = listOf(
-        sunPart(listOf(3, 15), SceneBox(412.1f, 98.0f, 467.9f, 124.0f), listOf(SceneSpan(20f, 580f))),
-        highSunPart(listOf(4, 5, 16), SceneBox(430.2f, 74.0f, 450.0f, 94.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(6, SceneBox(239.7f, 76.8f, 284.3f, 92.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(7, SceneBox(342.9f, 62.4f, 401.1f, 84.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(8, SceneBox(169.8f, 40.6f, 222.2f, 60.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(9, SceneBox(398.7f, 29.5f, 441.3f, 44.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(10, SceneBox(275.8f, 8.0f, 324.2f, 26.0f), listOf(SceneSpan(20f, 580f))),
-        moonPart(listOf(11, 12, 13, 25), SceneBox(426.0f, 74.0f, 454.0f, 92.0f), listOf(SceneSpan(20f, 580f))),
+        sunPart(listOf(3, 15), B(412.1f, 98f, 467.9f, 124f), listOf(V(20f, 580f))),
+        highSunPart(listOf(4, 5, 16), B(430.2f, 74f, 450f, 94f), listOf(V(20f, 580f))),
+        cloudPart(6, B(239.7f, 76.8f, 284.3f, 92f), listOf(V(20f, 580f))),
+        cloudPart(7, B(342.9f, 62.4f, 401.1f, 84f), listOf(V(20f, 580f))),
+        cloudPart(8, B(169.8f, 40.6f, 222.2f, 60f), listOf(V(20f, 580f))),
+        cloudPart(9, B(398.7f, 29.5f, 441.3f, 44f), listOf(V(20f, 580f))),
+        cloudPart(10, B(275.8f, 8f, 324.2f, 26f), listOf(V(20f, 580f))),
+        moonPart(listOf(11, 12, 13, 25), B(426f, 74f, 454f, 92f), listOf(V(20f, 580f))),
     ),
 )
 
@@ -736,14 +748,14 @@ private fun sceneKayak(): ArtScene = ArtScene(
         L(337.8f, 178.3f, "l-5.4,-12.2 1.9,0 5.1,11.5 -0.1,0.8", S(0xFF0B3550L), S(0xFF05223BL)),
     ),
     parts = listOf(
-        sunPart(listOf(3, 15), SceneBox(412.1f, 98.0f, 467.9f, 124.0f), listOf(SceneSpan(20f, 580f))),
-        highSunPart(listOf(4, 5, 16), SceneBox(430.2f, 74.0f, 450.0f, 94.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(6, SceneBox(318.6f, 75.6f, 357.4f, 90.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(7, SceneBox(209.9f, 61.9f, 266.1f, 81.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(8, SceneBox(375.8f, 45.5f, 424.2f, 62.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(9, SceneBox(152.8f, 19.8f, 207.2f, 40.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(10, SceneBox(308.7f, 7.5f, 351.3f, 22.0f), listOf(SceneSpan(20f, 580f))),
-        moonPart(listOf(11, 12, 13, 25), SceneBox(426.0f, 74.0f, 454.0f, 92.0f), listOf(SceneSpan(20f, 580f))),
+        sunPart(listOf(3, 15), B(412.1f, 98f, 467.9f, 124f), listOf(V(20f, 580f))),
+        highSunPart(listOf(4, 5, 16), B(430.2f, 74f, 450f, 94f), listOf(V(20f, 580f))),
+        cloudPart(6, B(318.6f, 75.6f, 357.4f, 90f), listOf(V(20f, 580f))),
+        cloudPart(7, B(209.9f, 61.9f, 266.1f, 81f), listOf(V(20f, 580f))),
+        cloudPart(8, B(375.8f, 45.5f, 424.2f, 62f), listOf(V(20f, 580f))),
+        cloudPart(9, B(152.8f, 19.8f, 207.2f, 40f), listOf(V(20f, 580f))),
+        cloudPart(10, B(308.7f, 7.5f, 351.3f, 22f), listOf(V(20f, 580f))),
+        moonPart(listOf(11, 12, 13, 25), B(426f, 74f, 454f, 92f), listOf(V(20f, 580f))),
     ),
 )
 
@@ -802,14 +814,14 @@ private fun sceneSailing(): ArtScene = ArtScene(
         A(311f, 158.6f, "l5.6,-6.9 2.2,-0.9 0.3,0 2.7,2.4 0,0.3 -0.5,2.5 -6,6.6 -0.2,0 -0.2,-0.1 -3.9,-3.3 -0.1,-0.3", S(0xFFFFC24BL), O(0xFFFFC24BL), S(0xFFFFC24BL)),
     ),
     parts = listOf(
-        sunPart(listOf(3, 15), SceneBox(412.1f, 98.0f, 467.9f, 124.0f), listOf(SceneSpan(20f, 580f))),
-        highSunPart(listOf(4, 5, 16), SceneBox(430.2f, 74.0f, 450.0f, 94.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(6, SceneBox(318.6f, 75.6f, 357.4f, 90.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(7, SceneBox(209.9f, 61.9f, 266.1f, 81.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(8, SceneBox(375.8f, 45.5f, 424.2f, 62.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(9, SceneBox(152.8f, 19.8f, 207.2f, 40.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(10, SceneBox(308.7f, 7.5f, 351.3f, 22.0f), listOf(SceneSpan(20f, 580f))),
-        moonPart(listOf(11, 12, 13, 25), SceneBox(426.0f, 74.0f, 454.0f, 92.0f), listOf(SceneSpan(20f, 580f))),
+        sunPart(listOf(3, 15), B(412.1f, 98f, 467.9f, 124f), listOf(V(20f, 580f))),
+        highSunPart(listOf(4, 5, 16), B(430.2f, 74f, 450f, 94f), listOf(V(20f, 580f))),
+        cloudPart(6, B(318.6f, 75.6f, 357.4f, 90f), listOf(V(20f, 580f))),
+        cloudPart(7, B(209.9f, 61.9f, 266.1f, 81f), listOf(V(20f, 580f))),
+        cloudPart(8, B(375.8f, 45.5f, 424.2f, 62f), listOf(V(20f, 580f))),
+        cloudPart(9, B(152.8f, 19.8f, 207.2f, 40f), listOf(V(20f, 580f))),
+        cloudPart(10, B(308.7f, 7.5f, 351.3f, 22f), listOf(V(20f, 580f))),
+        moonPart(listOf(11, 12, 13, 25), B(426f, 74f, 454f, 92f), listOf(V(20f, 580f))),
     ),
 )
 
@@ -883,20 +895,20 @@ private fun sceneRun(): ArtScene = ArtScene(
         N(277.2f, 159.6f, P_a18a9ff0, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
-        sunPart(listOf(3, 15), SceneBox(412.1f, 98.0f, 467.9f, 124.0f), listOf(SceneSpan(20f, 580f))),
-        highSunPart(listOf(4, 5, 16), SceneBox(430.2f, 74.0f, 450.0f, 94.0f), listOf(SceneSpan(320f, 580f))),
-        cloudPart(6, SceneBox(318.6f, 75.6f, 357.4f, 90.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(7, SceneBox(209.9f, 61.9f, 266.1f, 81.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(8, SceneBox(375.8f, 45.5f, 424.2f, 62.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(9, SceneBox(152.8f, 19.8f, 207.2f, 40.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(10, SceneBox(308.7f, 7.5f, 351.3f, 22.0f), listOf(SceneSpan(20f, 580f))),
-        moonPart(listOf(11, 12, 13, 17), SceneBox(426.0f, 74.0f, 454.0f, 92.0f), listOf(SceneSpan(320f, 580f))),
-        ScenePart(ScenePartKind.Prop, listOf(29, 30, 31, 32, 33, 34, 35, 36, 37, 38), SceneBox(147.6f, 69.7f, 207.5f, 178.2f), SceneBox(102.2f, 44.8f, 243.1f, 178.2f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(39, 40, 41, 42, 43), SceneBox(338.4f, 103.2f, 352.5f, 166.2f), SceneBox(312.9f, 89.6f, 370.6f, 166.2f), 0.7f),
-        ScenePart(ScenePartKind.Lamp, listOf(44, 45, 46, 47, 48, 49), SceneBox(209.4f, 92.2f, 222.6f, 186.0f), SceneBox(176.0f, 71.0f, 256.0f, 200.6f), 1f),
-        ScenePart(ScenePartKind.Lamp, listOf(50, 51, 52, 53, 54, 55), SceneBox(331.4f, 92.2f, 344.6f, 186.0f), SceneBox(298.0f, 71.0f, 378.0f, 200.6f), 1f),
-        ScenePart(ScenePartKind.Headlamp, listOf(56, 57), SceneBox(270.4f, 158.9f, 276.5f, 160.1f), SceneBox(275.7f, 159.1f, 368.7f, 212.0f), 1f),
-        ScenePart(ScenePartKind.Headlamp, listOf(61, 62, 63), SceneBox(270.4f, 158.9f, 276.5f, 160.1f), SceneBox(270.4f, 154.4f, 281.2f, 164.7f), 1f),
+        sunPart(listOf(3, 15), B(412.1f, 98f, 467.9f, 124f), listOf(V(20f, 580f))),
+        highSunPart(listOf(4, 5, 16), B(430.2f, 74f, 450f, 94f), listOf(V(320f, 580f))),
+        cloudPart(6, B(318.6f, 75.6f, 357.4f, 90f), listOf(V(20f, 580f))),
+        cloudPart(7, B(209.9f, 61.9f, 266.1f, 81f), listOf(V(20f, 580f))),
+        cloudPart(8, B(375.8f, 45.5f, 424.2f, 62f), listOf(V(20f, 580f))),
+        cloudPart(9, B(152.8f, 19.8f, 207.2f, 40f), listOf(V(20f, 580f))),
+        cloudPart(10, B(308.7f, 7.5f, 351.3f, 22f), listOf(V(20f, 580f))),
+        moonPart(listOf(11, 12, 13, 17), B(426f, 74f, 454f, 92f), listOf(V(320f, 580f))),
+        Q(ScenePartKind.Prop, 0.7f, B(147.6f, 69.7f, 207.5f, 178.2f), B(102.2f, 44.8f, 243.1f, 178.2f), 29, 30, 31, 32, 33, 34, 35, 36, 37, 38),
+        Q(ScenePartKind.Prop, 0.7f, B(338.4f, 103.2f, 352.5f, 166.2f), B(312.9f, 89.6f, 370.6f, 166.2f), 39, 40, 41, 42, 43),
+        Q(ScenePartKind.Lamp, 1f, B(209.4f, 92.2f, 222.6f, 186f), B(176f, 71f, 256f, 200.6f), 44, 45, 46, 47, 48, 49),
+        Q(ScenePartKind.Lamp, 1f, B(331.4f, 92.2f, 344.6f, 186f), B(298f, 71f, 378f, 200.6f), 50, 51, 52, 53, 54, 55),
+        Q(ScenePartKind.Headlamp, 1f, B(270.4f, 158.9f, 276.5f, 160.1f), B(275.7f, 159.1f, 368.7f, 212f), 56, 57),
+        Q(ScenePartKind.Headlamp, 1f, B(270.4f, 158.9f, 276.5f, 160.1f), B(270.4f, 154.4f, 281.2f, 164.7f), 61, 62, 63),
     ),
 )
 
@@ -957,17 +969,17 @@ private fun sceneTrail(): ArtScene = ArtScene(
         N(269.2f, 160.6f, P_a18a9ff0, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
-        sunPart(listOf(3, 15), SceneBox(414.1f, 100.0f, 465.9f, 124.0f), listOf(SceneSpan(20f, 580f))),
-        highSunPart(listOf(4, 5, 16), SceneBox(430.2f, 74.0f, 450.0f, 94.0f), listOf(SceneSpan(320f, 580f))),
-        cloudPart(6, SceneBox(225.6f, 81.5f, 262.4f, 94.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(7, SceneBox(321.8f, 67.6f, 374.2f, 87.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(8, SceneBox(205.7f, 45.4f, 250.3f, 62.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(9, SceneBox(354.9f, 22.2f, 413.1f, 42.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(10, SceneBox(239.7f, 3.4f, 284.3f, 20.0f), listOf(SceneSpan(20f, 580f))),
-        moonPart(listOf(11, 12, 13, 17), SceneBox(426.0f, 74.0f, 454.0f, 92.0f), listOf(SceneSpan(320f, 580f))),
-        ScenePart(ScenePartKind.Prop, listOf(24, 25, 26, 27, 28, 29, 30, 31, 32, 33), SceneBox(197.0f, 101.2f, 231.7f, 170.2f), SceneBox(168.5f, 86.3f, 251.6f, 170.2f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(34, 35), SceneBox(379.5f, 158.0f, 406.0f, 172.3f), SceneBox(379.5f, 158.0f, 406.0f, 172.3f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(36, 37), SceneBox(165.6f, 161.9f, 196.1f, 178.3f), SceneBox(165.6f, 161.9f, 196.1f, 178.3f), 0.7f),
+        sunPart(listOf(3, 15), B(414.1f, 100f, 465.9f, 124f), listOf(V(20f, 580f))),
+        highSunPart(listOf(4, 5, 16), B(430.2f, 74f, 450f, 94f), listOf(V(320f, 580f))),
+        cloudPart(6, B(225.6f, 81.5f, 262.4f, 94f), listOf(V(20f, 580f))),
+        cloudPart(7, B(321.8f, 67.6f, 374.2f, 87f), listOf(V(20f, 580f))),
+        cloudPart(8, B(205.7f, 45.4f, 250.3f, 62f), listOf(V(20f, 580f))),
+        cloudPart(9, B(354.9f, 22.2f, 413.1f, 42f), listOf(V(20f, 580f))),
+        cloudPart(10, B(239.7f, 3.4f, 284.3f, 20f), listOf(V(20f, 580f))),
+        moonPart(listOf(11, 12, 13, 17), B(426f, 74f, 454f, 92f), listOf(V(320f, 580f))),
+        Q(ScenePartKind.Prop, 0.7f, B(197f, 101.2f, 231.7f, 170.2f), B(168.5f, 86.3f, 251.6f, 170.2f), 24, 25, 26, 27, 28, 29, 30, 31, 32, 33),
+        Q(ScenePartKind.Prop, 0.7f, B(379.5f, 158f, 406f, 172.3f), 34, 35),
+        Q(ScenePartKind.Prop, 0.7f, B(165.6f, 161.9f, 196.1f, 178.3f), 36, 37),
     ),
 )
 
@@ -1023,18 +1035,18 @@ private fun sceneWalk(): ArtScene = ArtScene(
         N(305.3f, 149.1f, P_4fc6ed3d, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
-        sunPart(listOf(3, 15), SceneBox(412.1f, 98.0f, 467.9f, 124.0f), listOf(SceneSpan(20f, 580f))),
-        highSunPart(listOf(4, 5, 16), SceneBox(430.2f, 74.0f, 450.0f, 94.0f), listOf(SceneSpan(320f, 580f))),
-        cloudPart(6, SceneBox(282.7f, 71.7f, 329.3f, 89.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(7, SceneBox(387.5f, 82.8f, 420.5f, 94.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(8, SceneBox(220.9f, 40.2f, 279.1f, 60.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(9, SceneBox(331.7f, 22.9f, 372.4f, 38.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(10, SceneBox(164.8f, 4.8f, 215.2f, 22.0f), listOf(SceneSpan(20f, 580f))),
-        moonPart(listOf(11, 12, 13, 17), SceneBox(426.0f, 74.0f, 454.0f, 92.0f), listOf(SceneSpan(320f, 580f))),
-        ScenePart(ScenePartKind.Prop, listOf(23, 24, 25, 26, 27, 28, 29, 30, 31, 32), SceneBox(165.6f, 74.7f, 225.5f, 183.2f), SceneBox(120.2f, 49.8f, 261.1f, 183.2f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(33, 34, 35, 36, 37), SceneBox(372.4f, 101.2f, 386.5f, 164.2f), SceneBox(346.9f, 87.6f, 404.6f, 164.2f), 0.7f),
-        ScenePart(ScenePartKind.Headlamp, listOf(38, 39), SceneBox(297.9f, 148.4f, 304.6f, 149.6f), SceneBox(303.7f, 148.6f, 405.1f, 212.0f), 1f),
-        ScenePart(ScenePartKind.Headlamp, listOf(43, 44, 45), SceneBox(297.9f, 148.4f, 304.6f, 149.6f), SceneBox(297.9f, 143.5f, 309.6f, 154.7f), 1f),
+        sunPart(listOf(3, 15), B(412.1f, 98f, 467.9f, 124f), listOf(V(20f, 580f))),
+        highSunPart(listOf(4, 5, 16), B(430.2f, 74f, 450f, 94f), listOf(V(320f, 580f))),
+        cloudPart(6, B(282.7f, 71.7f, 329.3f, 89f), listOf(V(20f, 580f))),
+        cloudPart(7, B(387.5f, 82.8f, 420.5f, 94f), listOf(V(20f, 580f))),
+        cloudPart(8, B(220.9f, 40.2f, 279.1f, 60f), listOf(V(20f, 580f))),
+        cloudPart(9, B(331.7f, 22.9f, 372.4f, 38f), listOf(V(20f, 580f))),
+        cloudPart(10, B(164.8f, 4.8f, 215.2f, 22f), listOf(V(20f, 580f))),
+        moonPart(listOf(11, 12, 13, 17), B(426f, 74f, 454f, 92f), listOf(V(320f, 580f))),
+        Q(ScenePartKind.Prop, 0.7f, B(165.6f, 74.7f, 225.5f, 183.2f), B(120.2f, 49.8f, 261.1f, 183.2f), 23, 24, 25, 26, 27, 28, 29, 30, 31, 32),
+        Q(ScenePartKind.Prop, 0.7f, B(372.4f, 101.2f, 386.5f, 164.2f), B(346.9f, 87.6f, 404.6f, 164.2f), 33, 34, 35, 36, 37),
+        Q(ScenePartKind.Headlamp, 1f, B(297.9f, 148.4f, 304.6f, 149.6f), B(303.7f, 148.6f, 405.1f, 212f), 38, 39),
+        Q(ScenePartKind.Headlamp, 1f, B(297.9f, 148.4f, 304.6f, 149.6f), B(297.9f, 143.5f, 309.6f, 154.7f), 43, 44, 45),
     ),
 )
 
@@ -1095,16 +1107,16 @@ private fun sceneHike(): ArtScene = ArtScene(
         N(300.3f, 157.3f, P_3919a78e, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
-        sunPart(listOf(3), SceneBox(182.1f, 102.0f, 229.9f, 124.0f), listOf()),
-        highSunPart(listOf(4, 5), SceneBox(196.2f, 74.0f, 216.0f, 94.0f), listOf(SceneSpan(20f, 72f), SceneSpan(160f, 264f))),
-        cloudPart(6, SceneBox(318.6f, 75.6f, 357.4f, 90.0f), listOf(SceneSpan(20f, 72f), SceneSpan(156f, 256f), SceneSpan(404f, 488f))),
-        cloudPart(7, SceneBox(209.9f, 61.9f, 266.1f, 81.0f), listOf(SceneSpan(20f, 276f), SceneSpan(384f, 580f))),
-        cloudPart(8, SceneBox(375.8f, 45.5f, 424.2f, 62.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(9, SceneBox(152.8f, 19.8f, 207.2f, 40.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(10, SceneBox(308.7f, 7.5f, 351.3f, 22.0f), listOf(SceneSpan(20f, 580f))),
-        moonPart(listOf(11, 12, 13), SceneBox(192.0f, 74.0f, 220.0f, 92.0f), listOf(SceneSpan(20f, 84f), SceneSpan(152f, 268f))),
-        ScenePart(ScenePartKind.Prop, listOf(24, 25, 26, 27, 28, 29, 30, 31, 32, 33), SceneBox(197.7f, 100.9f, 239.8f, 189.2f), SceneBox(159.9f, 80.6f, 264.6f, 189.2f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(34, 35, 36, 37, 38), SceneBox(390.4f, 102.2f, 404.5f, 165.2f), SceneBox(364.9f, 88.6f, 422.6f, 165.2f), 0.7f),
+        sunPart(listOf(3), B(182.1f, 102f, 229.9f, 124f), listOf()),
+        highSunPart(listOf(4, 5), B(196.2f, 74f, 216f, 94f), listOf(V(20f, 72f), V(160f, 264f))),
+        cloudPart(6, B(318.6f, 75.6f, 357.4f, 90f), listOf(V(20f, 72f), V(156f, 256f), V(404f, 488f))),
+        cloudPart(7, B(209.9f, 61.9f, 266.1f, 81f), listOf(V(20f, 276f), V(384f, 580f))),
+        cloudPart(8, B(375.8f, 45.5f, 424.2f, 62f), listOf(V(20f, 580f))),
+        cloudPart(9, B(152.8f, 19.8f, 207.2f, 40f), listOf(V(20f, 580f))),
+        cloudPart(10, B(308.7f, 7.5f, 351.3f, 22f), listOf(V(20f, 580f))),
+        moonPart(listOf(11, 12, 13), B(192f, 74f, 220f, 92f), listOf(V(20f, 84f), V(152f, 268f))),
+        Q(ScenePartKind.Prop, 0.7f, B(197.7f, 100.9f, 239.8f, 189.2f), B(159.9f, 80.6f, 264.6f, 189.2f), 24, 25, 26, 27, 28, 29, 30, 31, 32, 33),
+        Q(ScenePartKind.Prop, 0.7f, B(390.4f, 102.2f, 404.5f, 165.2f), B(364.9f, 88.6f, 422.6f, 165.2f), 34, 35, 36, 37, 38),
     ),
 )
 
@@ -1159,17 +1171,17 @@ private fun sceneOpenWater(): ArtScene = ArtScene(
         L(243.4f, 162.6f, "l0.3,0.6 -0.3,0.7 -0.7,0.2 -0.6,-0.2 -0.3,-0.7 0.3,-0.6 0.6,-0.3m-1.5,0.2l0.3,0.7 -0.3,0.8 -0.6,0.2 0.4,0.5 -0.1,0.8 -0.6,0.4 -0.7,-0.1 -0.4,-0.3 -0.1,-0.5 0.3,-0.7 0.5,-0.2 -0.4,-0.6 0.1,-0.8 0.6,-0.5 0.5,0m5.2,1.2l0.3,0.8 -0.3,0.8 -0.8,0.3 -0.8,-0.3 -0.3,-0.8 0.3,-0.8 0.8,-0.3m-0.9,2.8l0.3,1 -0.2,0.7 0.6,0.5 0.2,1 -0.7,0.9 -0.7,0.1 0.1,0.9 -0.4,0.7 -0.7,0.4 -0.8,0 -0.9,-0.7 -0.2,-0.8 0.5,-1 0.6,-0.4 0.6,0 0,-0.7 0.2,-0.4 -0.6,-0.6 -0.1,-1 0.3,-0.6 0.6,-0.3 0.7,0m-2.8,2l0.3,0.9 -0.3,0.8 -0.6,0.3 -0.9,0.2 -0.7,-0.3 -0.3,-0.5 0,-0.5 0.8,-0.9 0.8,-0.3", S(0xF2FFFFFFL), S(0xCCCFE0F4L)),
     ),
     parts = listOf(
-        sunPart(listOf(3, 15), SceneBox(412.1f, 98.0f, 467.9f, 124.0f), listOf(SceneSpan(20f, 580f))),
-        highSunPart(listOf(4, 5, 16), SceneBox(430.2f, 74.0f, 450.0f, 94.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(6, SceneBox(282.7f, 71.7f, 329.3f, 89.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(7, SceneBox(387.5f, 82.8f, 420.5f, 94.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(8, SceneBox(220.9f, 40.2f, 279.1f, 60.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(9, SceneBox(331.7f, 22.9f, 372.4f, 38.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(10, SceneBox(164.8f, 4.8f, 215.2f, 22.0f), listOf(SceneSpan(20f, 580f))),
-        moonPart(listOf(11, 12, 13, 25), SceneBox(426.0f, 74.0f, 454.0f, 92.0f), listOf(SceneSpan(20f, 580f))),
-        ScenePart(ScenePartKind.Prop, listOf(26, 27, 28), SceneBox(180.9f, 135.7f, 211.1f, 152.2f), SceneBox(180.9f, 135.7f, 211.1f, 152.2f), 1f),
-        ScenePart(ScenePartKind.Prop, listOf(29, 30, 31), SceneBox(399.7f, 132.5f, 420.3f, 144.2f), SceneBox(399.7f, 132.5f, 420.3f, 144.2f), 1f),
-        ScenePart(ScenePartKind.Prop, listOf(32, 33, 34), SceneBox(309.7f, 132.5f, 330.3f, 144.2f), SceneBox(309.7f, 132.5f, 330.3f, 144.2f), 1f),
+        sunPart(listOf(3, 15), B(412.1f, 98f, 467.9f, 124f), listOf(V(20f, 580f))),
+        highSunPart(listOf(4, 5, 16), B(430.2f, 74f, 450f, 94f), listOf(V(20f, 580f))),
+        cloudPart(6, B(282.7f, 71.7f, 329.3f, 89f), listOf(V(20f, 580f))),
+        cloudPart(7, B(387.5f, 82.8f, 420.5f, 94f), listOf(V(20f, 580f))),
+        cloudPart(8, B(220.9f, 40.2f, 279.1f, 60f), listOf(V(20f, 580f))),
+        cloudPart(9, B(331.7f, 22.9f, 372.4f, 38f), listOf(V(20f, 580f))),
+        cloudPart(10, B(164.8f, 4.8f, 215.2f, 22f), listOf(V(20f, 580f))),
+        moonPart(listOf(11, 12, 13, 25), B(426f, 74f, 454f, 92f), listOf(V(20f, 580f))),
+        Q(ScenePartKind.Prop, 1f, B(180.9f, 135.7f, 211.1f, 152.2f), 26, 27, 28),
+        Q(ScenePartKind.Prop, 1f, B(399.7f, 132.5f, 420.3f, 144.2f), 29, 30, 31),
+        Q(ScenePartKind.Prop, 1f, B(309.7f, 132.5f, 330.3f, 144.2f), 32, 33, 34),
     ),
 )
 
@@ -1246,18 +1258,18 @@ private fun sceneBike(): ArtScene = ArtScene(
         N(286.6f, 141.5f, P_8491e7d5, S(0xFFFF5A52L)),
     ),
     parts = listOf(
-        sunPart(listOf(3, 15), SceneBox(184.1f, 98.0f, 239.9f, 124.0f), listOf(SceneSpan(20f, 580f))),
-        highSunPart(listOf(4, 5, 16), SceneBox(202.2f, 74.0f, 222.0f, 94.0f), listOf(SceneSpan(20f, 280f))),
-        cloudPart(6, SceneBox(239.7f, 76.8f, 284.3f, 92.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(7, SceneBox(342.9f, 62.4f, 401.1f, 84.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(8, SceneBox(169.8f, 40.6f, 222.2f, 60.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(9, SceneBox(398.7f, 29.5f, 441.3f, 44.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(10, SceneBox(275.8f, 8.0f, 324.2f, 26.0f), listOf(SceneSpan(20f, 580f))),
-        moonPart(listOf(11, 12, 13, 17), SceneBox(198.0f, 74.0f, 226.0f, 92.0f), listOf(SceneSpan(20f, 280f))),
-        ScenePart(ScenePartKind.Prop, listOf(24, 25, 26, 27, 28, 29, 30, 31, 32, 33), SceneBox(365.6f, 59.7f, 425.5f, 168.2f), SceneBox(320.2f, 34.8f, 461.1f, 168.2f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(34, 35, 36, 37, 38), SceneBox(202.4f, 94.2f, 216.5f, 157.2f), SceneBox(176.9f, 80.6f, 234.6f, 157.2f), 0.7f),
-        ScenePart(ScenePartKind.Lamp, listOf(42, 43, 44, 45, 46, 47), SceneBox(219.4f, 74.2f, 232.6f, 168.0f), SceneBox(186.0f, 53.0f, 266.0f, 182.6f), 1f),
-        ScenePart(ScenePartKind.Lamp, listOf(48, 49, 50, 51, 52, 53), SceneBox(343.4f, 74.2f, 356.6f, 168.0f), SceneBox(310.0f, 53.0f, 390.0f, 182.6f), 1f),
+        sunPart(listOf(3, 15), B(184.1f, 98f, 239.9f, 124f), listOf(V(20f, 580f))),
+        highSunPart(listOf(4, 5, 16), B(202.2f, 74f, 222f, 94f), listOf(V(20f, 280f))),
+        cloudPart(6, B(239.7f, 76.8f, 284.3f, 92f), listOf(V(20f, 580f))),
+        cloudPart(7, B(342.9f, 62.4f, 401.1f, 84f), listOf(V(20f, 580f))),
+        cloudPart(8, B(169.8f, 40.6f, 222.2f, 60f), listOf(V(20f, 580f))),
+        cloudPart(9, B(398.7f, 29.5f, 441.3f, 44f), listOf(V(20f, 580f))),
+        cloudPart(10, B(275.8f, 8f, 324.2f, 26f), listOf(V(20f, 580f))),
+        moonPart(listOf(11, 12, 13, 17), B(198f, 74f, 226f, 92f), listOf(V(20f, 280f))),
+        Q(ScenePartKind.Prop, 0.7f, B(365.6f, 59.7f, 425.5f, 168.2f), B(320.2f, 34.8f, 461.1f, 168.2f), 24, 25, 26, 27, 28, 29, 30, 31, 32, 33),
+        Q(ScenePartKind.Prop, 0.7f, B(202.4f, 94.2f, 216.5f, 157.2f), B(176.9f, 80.6f, 234.6f, 157.2f), 34, 35, 36, 37, 38),
+        Q(ScenePartKind.Lamp, 1f, B(219.4f, 74.2f, 232.6f, 168f), B(186f, 53f, 266f, 182.6f), 42, 43, 44, 45, 46, 47),
+        Q(ScenePartKind.Lamp, 1f, B(343.4f, 74.2f, 356.6f, 168f), B(310f, 53f, 390f, 182.6f), 48, 49, 50, 51, 52, 53),
     ),
 )
 
@@ -1308,14 +1320,14 @@ private fun sceneSurfInland(): ArtScene = ArtScene(
         L(269.4f, 154.7f, "l0.5,0.3 0.4,0.9 -0.2,0.6 -0.7,0.5 0,0.4 2.4,-1.6 1.7,-0.2 1.8,0.2 2,0.6 2.9,1.5 1.9,1.8 2,2.4 2.9,3.9 0,0.8 -4.6,0.5 -3.4,0.1 -6.5,-0.6 -2.7,-0.8 -0.3,-0.4 0,-0.4 1.3,-2.2 0.2,-0.9 -0.7,-0.8 -0.9,-0.6 -0.4,0.8 -0.5,0.3 -0.6,0 -0.6,-0.3 -0.6,-1.8 0.2,-0.6 0.8,-0.7 -0.5,-0.2 -0.6,0.3 -0.5,0 -0.5,-0.3 -0.3,-0.7 0.1,-0.6 0.4,-0.3 0.6,-0.2 0.5,0.2 0.5,-0.5 0.4,-0.2 0.2,-0.6 0.4,-0.5", S(0xF2FFFFFFL), S(0xCCCFE0F4L)),
     ),
     parts = listOf(
-        sunPart(listOf(3, 15), SceneBox(412.1f, 98.0f, 467.9f, 124.0f), listOf(SceneSpan(20f, 580f))),
-        highSunPart(listOf(4, 5, 16), SceneBox(430.2f, 74.0f, 450.0f, 94.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(6, SceneBox(282.7f, 71.7f, 329.3f, 89.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(7, SceneBox(387.5f, 82.8f, 420.5f, 94.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(8, SceneBox(220.9f, 40.2f, 279.1f, 60.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(9, SceneBox(331.7f, 22.9f, 372.4f, 38.0f), listOf(SceneSpan(20f, 580f))),
-        cloudPart(10, SceneBox(164.8f, 4.8f, 215.2f, 22.0f), listOf(SceneSpan(20f, 580f))),
-        moonPart(listOf(11, 12, 13, 24), SceneBox(426.0f, 74.0f, 454.0f, 92.0f), listOf(SceneSpan(20f, 580f))),
+        sunPart(listOf(3, 15), B(412.1f, 98f, 467.9f, 124f), listOf(V(20f, 580f))),
+        highSunPart(listOf(4, 5, 16), B(430.2f, 74f, 450f, 94f), listOf(V(20f, 580f))),
+        cloudPart(6, B(282.7f, 71.7f, 329.3f, 89f), listOf(V(20f, 580f))),
+        cloudPart(7, B(387.5f, 82.8f, 420.5f, 94f), listOf(V(20f, 580f))),
+        cloudPart(8, B(220.9f, 40.2f, 279.1f, 60f), listOf(V(20f, 580f))),
+        cloudPart(9, B(331.7f, 22.9f, 372.4f, 38f), listOf(V(20f, 580f))),
+        cloudPart(10, B(164.8f, 4.8f, 215.2f, 22f), listOf(V(20f, 580f))),
+        moonPart(listOf(11, 12, 13, 24), B(426f, 74f, 454f, 92f), listOf(V(20f, 580f))),
     ),
 )
 

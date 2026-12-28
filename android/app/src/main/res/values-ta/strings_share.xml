@@ -19,6 +19,11 @@
     <string name="share_style_sunset">சூரிய அஸ்தமனம்</string>
     <string name="share_style_night">இரவு</string>
     <string name="share_style_match">தீமுக்கு ஏற்ப</string>
+    <string name="share_place">இடம்</string>
+    <string name="share_place_auto">இருப்பிடத்தின்படி</string>
+    <string name="share_place_city">நகரம்</string>
+    <string name="share_place_forest">காடு</string>
+    <string name="share_place_park">பூங்கா</string>
     <string name="share_map">வரைபடம்</string>
     <string name="share_map_map">வரைபடம்</string>
     <string name="share_map_route">பாதை மட்டும்</string>

@@ -19,6 +19,11 @@
     <string name="share_style_sunset">غروب</string>
     <string name="share_style_night">ليل</string>
     <string name="share_style_match">مطابقة السمة</string>
+    <string name="share_place">المكان</string>
+    <string name="share_place_auto">حسب الموقع</string>
+    <string name="share_place_city">مدينة</string>
+    <string name="share_place_forest">غابة</string>
+    <string name="share_place_park">حديقة عامة</string>
     <string name="share_map">الخريطة</string>
     <string name="share_map_map">خريطة</string>
     <string name="share_map_route">المسار فقط</string>

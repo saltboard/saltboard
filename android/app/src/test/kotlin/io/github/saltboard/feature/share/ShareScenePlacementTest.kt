@@ -5,6 +5,7 @@ package io.github.saltboard.feature.share
 
 import androidx.compose.ui.geometry.Offset
 import io.github.saltboard.core.ui.art.ArtScene
+import io.github.saltboard.core.ui.art.NightSceneTest
 import io.github.saltboard.core.ui.art.SceneBox
 import io.github.saltboard.core.ui.art.SceneLight
 import io.github.saltboard.core.ui.art.ScenePart
@@ -13,6 +14,7 @@ import io.github.saltboard.core.ui.art.ScenePlacement
 import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.art.SportMotif
 import io.github.saltboard.core.ui.art.rings
+import io.github.saltboard.core.ui.art.sceneSettings
 import io.github.saltboard.core.ui.art.sportArtScene
 import io.github.saltboard.core.ui.art.sportCore
 import org.junit.Assert.assertEquals
@@ -49,7 +51,7 @@ class ShareScenePlacementTest {
     }
 
     private val cases = SportMotif.entries.flatMap { motif ->
-        SceneSetting.entries.flatMap { setting ->
+        sceneSettings(motif).flatMap { setting ->
             val scene = sportArtScene(motif, setting)
             SceneLight.entries.flatMap { light ->
                 val there = scene.under(light)
@@ -222,11 +224,11 @@ class ShareScenePlacementTest {
 
     @Test
     fun aPitchInAPostHasItsFloodlightAtNight() = check { case ->
-        val pitch = case.motif == SportMotif.Football || case.motif == SportMotif.Basketball
         val outdoor = case.parts.any { it.kind == ScenePartKind.Moon }
         val post = case.format == ShareFormat.Post && !case.map && !case.tall
         "no mast".takeIf {
-            pitch && outdoor && post && case.shown().none { it.first.kind == ScenePartKind.Lamp }
+            case.motif in NightSceneTest.FLOODLIT && outdoor && post &&
+                case.shown().none { it.first.kind == ScenePartKind.Lamp }
         }
     }
 
@@ -301,7 +303,7 @@ class ShareScenePlacementTest {
 
     @Test
     fun theSummitFlagIsShownOnHighPeaksOnly() {
-        SceneSetting.entries.forEach { setting ->
+        sceneSettings(SportMotif.Hike).forEach { setting ->
             ShareFormat.entries.forEach { format ->
                 val case = Case(
                     SportMotif.Hike,

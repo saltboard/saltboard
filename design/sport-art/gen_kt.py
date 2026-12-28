@@ -8,6 +8,7 @@
 import os
 
 import land
+import places
 import scenes
 import settings
 import water_shore
@@ -35,7 +36,7 @@ for k,fn in NAMES.items():
     check_bottom_row(sc)
     check_standing(sc)
     check_lights(sc)
-    local=[land.LAND[k](st) for st in settings.SETTINGS] if k in land.LAND else []
+    local=[land.LAND[k](st) for st in settings.SETTINGS + places.places_of(k)] if k in land.LAND else []
     cores.append('        SportMotif.%s -> %s' % (fn, kt_core([sc]+local)))
     for g,_ in sc.layers:
         n=len(path_d(g)); mx=max(mx,n); total+=n

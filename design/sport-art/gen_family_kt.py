@@ -14,8 +14,11 @@ import os
 import re
 
 import families
+import land
+import places
 from art import check_bottom_row, check_standing
 from family_scene import APP_SETTINGS
+from gen_local_kt import MOTIF as LOCAL_MOTIF
 from out import KT_HELPERS, all_spans, kt_core, kt_layer, kt_part, layer_index, share
 from sky import check_lights
 
@@ -32,7 +35,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 KT_OUT = os.path.join(HERE, '../../android/app/src/generated/kotlin/io/github/saltboard/core/ui/art/SportArtFamilyData.kt')
 # A coast in winter is a place of its own for the water sports only (settings.WATER_SETTINGS).
 SETTING = {'tropical': ['Tropical'], 'coast': ['Coast'], 'countryside': ['Countryside'], 'winter': ['Winter', 'WinterCoast'],
-           'mountains': ['Mountains'], 'desert': ['Desert']}
+           'mountains': ['Mountains'], 'desert': ['Desert'], **{k: [name] for k, name in places.NAME.items()}}
 
 
 def layer_rows(layers):
@@ -61,22 +64,26 @@ def main():
             part_names.append(what)
         return parts[rows]
 
+    def halves(sc, key, k):
+        """The numbers of the environment and the foreground of the scene [sc] of the sport [key] in the setting [k]."""
+        assert sc.split is not None, key
+        check_bottom_row(sc)
+        check_standing(sc)
+        check_lights(sc)
+        # The environment is shared by several sports, so no foreground may hide its suns or moon.
+        assert light_places(sc) == light_places(sc, sc.split), '%s: the foreground hides the light of the sky in %s' % (key, k)
+        return (part_id(half(sc, 0, sc.split), 'environment of %s in %s' % (key, k)),
+                part_id(half(sc, sc.split, len(sc.layers)), 'foreground of %s in %s' % (key, k)))
+
     motif_when, core_when = [], []
     for key, (fam, fn) in families.FAMILY.items():
         motif = families.MOTIF[key]
         groups = {}
         built = []
-        for k in APP_SETTINGS:
+        for k in APP_SETTINGS + places.places_of(key):
             sc = fn(k)
-            assert sc.split is not None, key
-            check_bottom_row(sc)
-            check_standing(sc)
-            check_lights(sc)
-            # The environment is shared by the sports of a family, so no foreground may hide its suns or moon.
-            assert light_places(sc) == light_places(sc, sc.split), '%s: the foreground hides the light of the sky in %s' % (key, k)
             built.append(sc)
-            env = part_id(half(sc, 0, sc.split), 'environment of %s in %s' % (key, k))
-            fg = part_id(half(sc, sc.split, len(sc.layers)), 'foreground of %s in %s' % (key, k))
+            env, fg = halves(sc, key, k)
             groups.setdefault((env, fg), []).append(k)
         items = list(groups.items())
         if len(items) == 1:
@@ -93,6 +100,13 @@ def main():
             branches.append('            else -> %d to %d' % (env, fg))
             motif_when.append('        SportMotif.%s -> when (setting) {\n%s\n        }' % (motif, '\n'.join(branches)))
         core_when.append('        SportMotif.%s -> %s' % (motif, kt_core(built)))
+    for key, fn in land.LAND.items():
+        # The other scenes of these sports are whole ones in SportArtData.kt and SportArtLocalData.kt.
+        ids = [(k, halves(fn(k), key, k)) for k in places.places_of(key)]
+        motif_when.append('        SportMotif.%s -> when (setting) {\n%s\n            else -> null\n        }' % (
+            LOCAL_MOTIF[key], '\n'.join('            SceneSetting.%s -> %d to %d' % (places.NAME[k], *pair) for k, pair in ids)))
+    names = {**LOCAL_MOTIF, **families.MOTIF}
+    place_when = ['        SportMotif.%s -> setOf(%s)' % (names[key], ', '.join('SceneSetting.' + places.NAME[k] for k in places.places_of(key))) for key in places.SPORTS]
     part_when = '\n'.join('        %d -> part%d()' % (i, i) for i in range(len(parts)))
     fns = []
     for rows, i in parts.items():
@@ -106,10 +120,16 @@ def main():
 package io.github.saltboard.core.ui.art
 
 %s
-/** The scene of a family sport in [setting] (its environment, then its foreground); null for the other sports. */
+/** The scene of a family sport in [setting], or of any sport on land in a place that the person chose (its environment, then its foreground); null for the others. */
 internal fun familyScene(motif: SportMotif, setting: SceneSetting): ArtScene? {
     val (environment, foreground) = familyPartIds(motif, setting) ?: return null
     return familyPart(environment).with(familyPart(foreground))
+}
+
+/** The settings of the places that a person can choose for [motif]; empty for a sport that has none. */
+internal fun scenePlaces(motif: SportMotif): Set<SceneSetting> = when (motif) {
+%s
+    else -> emptySet()
 }
 
 /** The core of a family sport's scene, the same in every setting; null for the other sports. */
@@ -131,7 +151,7 @@ private fun familyPart(id: Int): SceneHalf = when (id) {
     else -> error("No part $id")
 }
 
-''' % (KT_HELPERS, '\n'.join(core_when), ', '.join('SportMotif.' + families.MOTIF[k] for k in families.FAMILY),
+''' % (KT_HELPERS, '\n'.join(place_when), '\n'.join(core_when), ', '.join('SportMotif.' + families.MOTIF[k] for k in families.FAMILY),
        '\n'.join(motif_when), part_when) + '\n'.join(fns)
     body = re.sub(r'0x([0-9A-F]{8})\b(?!L)', r'0x\1L', body)
     with open(KT_OUT, 'w') as f:

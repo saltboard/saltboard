@@ -13,12 +13,13 @@ from court_figures import ahead, dinker, forehand, lunger, paddle, ready, server
 from family_scene import FamScene, IndoorScene
 from figures import ground_shadow
 from halls import check_ink, fade, hall, pair
-from lamps import WHITE, floodlight, pool
+from lamps import floodlight
 from land import add_shoes, beside_both
 from land_figures import TALL
 from view import View
 
 EDGE = 150  # the row where the surround of an outdoor court begins, at the foot of its hedge
+SPILL = 0.16  # how strong the light of a mast is on the ground
 LOWEST = 212  # no line reaches the scene's bottom row (`art.check_bottom_row`)
 
 
@@ -75,13 +76,13 @@ def surround(sc, colours):
 def court_env(sc, x=300, trees=0):
     """The place of an outdoor court: the land of the setting behind a clipped hedge, with its trees or palms behind that. In
     winter the game is under a roof, unless the scene has the palette of a winter without snow. [trees]: see `settings.backdrop`."""
-    if sc.setting == 'winter':
+    if sc.snowy:
         hall(sc)
         return
     sc.sky_key += ' court %d' % x
     settings.env(sc, EDGE, trees=trees)
     if sc.setting != 'coast':  # the dune grass is lower than the hedge
-        beside_both(sc, x - 88, x + 92, EDGE - 1, EDGE - 3)
+        beside_both(sc, x - 88, x + 92, EDGE - 1, EDGE - 3, seat=False)
     foot = box(X0, EDGE - 5, X1, EDGE + 1)
     leaves = unary_union([Point(px, EDGE - 11.5).buffer(3.6, quad_segs=4) for px in range(-80, 690, 5)] + [box(X0, EDGE - 11.5, X1, EDGE + 1)])
     green = ('#4E9A6B', '#1D4A3C')
@@ -120,15 +121,13 @@ def net(sc, court, post, middle, over=0.0, group='net', near=None, deep=None):
     return top
 
 
-def floodlights(sc, x, y, *masts):
-    """At night the court is lit: a wide pool of light around the player at ([x], [y]) and [masts] behind the court, each (x, the side it
-    looks to). In winter the game is under the lamps of the hall."""
-    if sc.setting == 'winter':
+def floodlights(sc, *masts):
+    """The [masts] that light the court at night, each (x, the side it looks to). The light of each lies on the ground only where the image has
+    room for it. In winter the game is under the lamps of the hall."""
+    if sc.snowy:
         return
-    with sc.only('dark'):
-        pool(sc, x, y, 165, 25, WHITE, 0.11)
     for at, to in masts:
-        floodlight(sc, at, EDGE + 2, 80, to)
+        floodlight(sc, at, EDGE + 2, 80, to, spill=SPILL)
 
 
 def player(sc, f, shoes='accent'):
@@ -187,7 +186,7 @@ def tennis(k):
     floor(sc, c.area(c.half, -c.half, -5.485, 5.485), ('#CE7145', '#6A3D35'))
     lay(sc, ('#FFFFFF', '#DFD3CC'), *c.bounds(), c.along(-5.485), c.along(5.485), c.across(-c.half, -5.485, 5.485), c.across(c.half, -5.485, 5.485),
         c.across(6.40), c.across(-6.40), c.along(0, 6.40, -6.40), c.along(0, c.half, c.half - 0.25))
-    floodlights(sc, 290, 186, (218, 1), (420, -1))
+    floodlights(sc, (218, 1), (420, -1))
     top = net(sc, c, 1.07, 0.914, over=0.914)
     assert top(0) < top(c.wide), 'the net is not lower in the middle'
     sc.addp(c.view.line(c.place(0, 0), c.place(0, 0, 0.9), 0.05, 0.9), 'deck', 0.95)
@@ -218,7 +217,7 @@ def padel(k):
     surround(sc, (('#B9C4C6', '#9DABAF'), ('#303D4C', '#253140')))
     floor(sc, c.area(c.half, -c.half, -c.wide, near).intersection(box(X0, 0, X1, LOWEST)), ('#4C8FD6', '#1E467C'))
     lay(sc, ('#FFFFFF', '#CBD8E4'), c.across(6.95, -c.wide, near), c.across(-6.95, -c.wide, 0), c.along(0, 6.95, -6.95))
-    floodlights(sc, 310, 186, (218, 1), (420, -1))
+    floodlights(sc, (218, 1), (420, -1))
     v = c.view
 
     def wall(places, low, high):
@@ -283,7 +282,7 @@ def pickleball(k):
     floor(sc, c.area(c.half, -c.half, -c.wide, c.wide), ('#45A0AE', '#1A4858'))
     floor(sc, c.area(KITCHEN, -KITCHEN, -c.wide, c.wide), ('#9A8BD0', '#413870'))
     lay(sc, ('#FFFFFF', '#C9D8DC'), *c.bounds(), c.across(KITCHEN), c.across(-KITCHEN), c.along(0, c.half, KITCHEN), c.along(0, -KITCHEN, -c.half))
-    floodlights(sc, 290, 186, (218, 1), (420, -1))
+    floodlights(sc, (218, 1), (420, -1))
     net(sc, c, 0.914, 0.864, over=0.3)
     f = dinker(x, gy, h)
     check_behind(f, c.across(KITCHEN), 'the player stands in the kitchen')

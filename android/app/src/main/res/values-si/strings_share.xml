@@ -19,6 +19,11 @@
     <string name="share_style_sunset">හිරු බැසීම</string>
     <string name="share_style_night">රාත්‍රිය</string>
     <string name="share_style_match">තේමාව අනුව</string>
+    <string name="share_place">ස්ථානය</string>
+    <string name="share_place_auto">පිහිටීම අනුව</string>
+    <string name="share_place_city">නගරය</string>
+    <string name="share_place_forest">වනාන්තරය</string>
+    <string name="share_place_park">උද්‍යානය</string>
     <string name="share_map">සිතියම</string>
     <string name="share_map_map">සිතියම</string>
     <string name="share_map_route">මාර්ගය පමණි</string>

@@ -198,6 +198,18 @@ private fun O(argb: Long) = ArtPaint.Outlined(argb)
 
 private fun G(x0: Float, y0: Float, x1: Float, y1: Float, vararg stops: Pair<Float, Long>) = ArtPaint.Linear(x0, y0, x1, y1, stops.toList())
 
+/** A box from its left, top, right and bottom edge. */
+private fun B(left: Float, top: Float, right: Float, bottom: Float) = SceneBox(left, top, right, bottom)
+
+private fun V(from: Float, to: Float) = SceneSpan(from, to)
+
+/** The part of the [layers] in [box]. */
+private fun Q(kind: ScenePartKind, minScale: Float, box: SceneBox, vararg layers: Int) = ScenePart(kind, layers.asList(), box, box, minScale)
+
+/** The part of the [layers], painted in a larger box than the one that has to be whole. */
+private fun Q(kind: ScenePartKind, minScale: Float, box: SceneBox, painted: SceneBox, vararg layers: Int) =
+    ScenePart(kind, layers.asList(), box, painted, minScale)
+
 private fun R(x: Float, y: Float, rx: Float, ry: Float, turn: Float, vararg stops: Pair<Float, Long>) = ArtPaint.Radial(x, y, rx, ry, turn, stops.toList())
 '''
 
@@ -268,11 +280,11 @@ def _write_once(files, pattern, prefix, definition, use):
 
 
 def kt_box(b):
-    return 'SceneBox(%.1ff, %.1ff, %.1ff, %.1ff)' % tuple(b)
+    return 'B(%sf, %sf, %sf, %sf)' % tuple(map(_f, b))
 
 
 def kt_spans(spans):
-    return ', '.join('SceneSpan(%df, %df)' % tuple(s) for s in spans)
+    return ', '.join('V(%df, %df)' % tuple(s) for s in spans)
 
 
 def all_spans(sc, end=None):
@@ -292,8 +304,8 @@ def kt_part(part, index, spans):
         return '%sPart(listOf(%s), %s, listOf(%s))' % (part['kind'][0].lower() + part['kind'][1:], layers, kt_box(part['box']), kt_spans(spans[part['kind']]))
     if part['kind'] == 'Cloud':
         return 'cloudPart(%s, %s, listOf(%s))' % (layers, kt_box(part['box']), kt_spans(spans[part['box']]))
-    return 'ScenePart(ScenePartKind.%s, listOf(%s), %s, %s, %sf)' % (
-        part['kind'], layers, kt_box(part['box']), kt_box(part['painted']), _f(part['min_scale']))
+    boxes = [kt_box(part['box'])] + [kt_box(part['painted'])] * (kt_box(part['painted']) != kt_box(part['box']))
+    return 'Q(ScenePartKind.%s, %sf, %s, %s)' % (part['kind'], _f(part['min_scale']), ', '.join(boxes), layers)
 
 
 def kt_core(scenes_):
