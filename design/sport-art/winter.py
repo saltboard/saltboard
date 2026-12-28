@@ -25,6 +25,7 @@ import winter_figures as people
 from art import HORIZON, PAL, VH, X0, X1, board, by_light, lin, stroke, wave_y
 from family_scene import FamScene
 from figures import ground_shadow
+from land import beside_both
 from settings import fill_below, line
 from lamps import headlamp
 from sky import lights, moon_glade
@@ -116,10 +117,18 @@ def alpine_env(sc, y=152):
     snow_ground(sc, y)
 
 
+def snow_of(k):
+    """The palette of a sport of the trails or the lake: that of the place in winter, else that of the winter."""
+    return k if k in settings.SET and k.startswith(settings.PLACES) else 'winter'
+
+
 def forest_env(sc, y=152):
     """Low white hills with spruces: the land of the cross-country trails."""
     if sc.app_setting == 'tropical':
         beach_env(sc, y)
+    elif sc.place:
+        settings.env(sc, y)
+        return
     else:
         settings.sky(sc)
         settings.backdrop(sc, y)
@@ -130,6 +139,9 @@ def beside_trail(sc, big=(386, 165, 74), small=(405, 167, 46), far=(196, 161, 44
     """Snowy spruces beside a trail, in an uneven group and one alone; under Surf mode the palm and the board."""
     if sc.app_setting == 'tropical':
         twist_props(sc, palm_x=190, palm_y=far[1], board_x=412, board_y=big[1])
+        return
+    if sc.place:
+        beside_both(sc, *big[:2], *far[:2])
         return
     for group in ((big, small), (far,)):
         with sc.part('Prop', min_scale=props.MIN_SCALE):
@@ -281,7 +293,7 @@ def ski_touring(k):
 
 # ------------------------------------------------------------------ the trails
 def xc_ski(k):
-    sc = FamScene('Cross-country skiing (classic): the diagonal stride in the groomed tracks', k, 'winter')
+    sc = FamScene('Cross-country skiing (classic): the diagonal stride in the groomed tracks', k, snow_of(k))
     forest_env(sc)
     sc.foreground()
     x, y = 304, 189
@@ -302,7 +314,7 @@ def xc_ski(k):
 
 
 def xc_skate(k):
-    sc = FamScene('Cross-country skiing (skating): a push off the turned-out ski, both poles planted', k, 'winter')
+    sc = FamScene('Cross-country skiing (skating): a push off the turned-out ski, both poles planted', k, snow_of(k))
     forest_env(sc)
     sc.foreground()
     x, y = 300, 191
@@ -333,7 +345,7 @@ def xc_skate(k):
 
 
 def snowshoe(k):
-    sc = FamScene('Snowshoeing: a walker on snowshoes leaving prints in deep snow', k, 'winter')
+    sc = FamScene('Snowshoeing: a walker on snowshoes leaving prints in deep snow', k, snow_of(k))
     forest_env(sc)
     sc.foreground()
     beside_trail(sc, big=(380, 176, 100), small=(404, 182, 60), far=(192, 168, 62))
@@ -364,7 +376,7 @@ def snowshoe(k):
 
 # ------------------------------------------------------------------ the lake
 def ice_skate(k):
-    sc = FamScene('Ice skating: a skater stroking across a frozen lake', k, 'winter')
+    sc = FamScene('Ice skating: a skater stroking across a frozen lake', k, snow_of(k))
     forest_env(sc, 150)
     sc.foreground()
     x, y = 302, 189

@@ -18,7 +18,7 @@ class DaySceneTest {
     }
 
     private val cases = SportMotif.entries.flatMap { motif ->
-        SceneSetting.entries.map { Case(motif, it) }
+        sceneSettings(motif).map { Case(motif, it) }
     }
 
     private fun check(rule: (Case) -> String?) {

@@ -105,7 +105,7 @@ class ArtDrawingTest {
     @Test
     fun everySceneHasPaintableLayers() {
         for (motif in SportMotif.entries) {
-            for (setting in SceneSetting.entries) {
+            for (setting in sceneSettings(motif)) {
                 val scene = sportArtScene(motif, setting)
                 assertTrue(scene.layers.isNotEmpty())
                 scene.layers.forEach {

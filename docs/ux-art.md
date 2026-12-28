@@ -99,7 +99,7 @@ Measured with the WCAG formula on the actual pixels behind the text (WCAG failur
   of `ux-activity-extras.md` §1.3 (the numbers stay); the loader and the glyph accents stay, because they are part of
   the layout.
 - **"Surf mode"**, right under it and shown only while Illustrations is on; off by default (DataStore `surf_mode`).
-  Hint: "Always tropical surf scenes in shared images. Off: the scene matches where the activity
+  Hint: "Tropical surf scenes in shared images, unless you choose another scene for one. Off: the scene matches where the activity
   started, worked out on this phone."
 - **Surf mode shortcut on the Share screen:** a full-row M3E switch with the surfer icon (outlined off, filled on)
   under the style chips, shown only when a sport scene is drawn and the automatic setting would change it
@@ -107,6 +107,8 @@ Measured with the WCAG formula on the actual pixels behind the text (WCAG failur
   where you were: snow. Turn on for the tropical surf scene, now and for later shares." On: "Tropical surf scene,
   wherever you were. Also used for later shares." Toggling updates the preview at once and writes the same
   preference. TalkBack reads the row as one switch (title, hint, state).
+- **Surf mode and a chosen place** (§7.8): Surf mode changes only what "Automatic" shows. A city, a forest or a park that the person
+  chose stays as it is, so the switch is not there while one is chosen.
 
 ## 5. Login
 
@@ -197,7 +199,7 @@ Each land sport keeps its own foreground; the setting swaps sky, backdrop, groun
 |---|---|---|
 | **Tropical** (default) | warm sea, sand, sunset | palms |
 | **Coast** | pale sky, soft sun, cool sea, pale sand, a headland that slopes into the water | dune grass |
-| **Countryside** | green rolling hills, small trees, no sea (also covers towns and parks) | round deciduous trees |
+| **Countryside** | green rolling hills, small trees, no sea (also for towns, forests and parks, which the app cannot tell apart; §7.8) | round deciduous trees |
 | **Winter** | snow with the long blue shadows of a low sun, white hills with rows of small spruces, pale pink-blue sky | spruces that carry the snow on their boughs; snow banks along roads |
 | **Mountains** | grey rocky peaks with snow caps above an alpine meadow | spruces |
 | **Desert** | warm sky, a bigger sun, low dunes with shaded lee sides, gravel | acacias and rocks |
@@ -357,7 +359,7 @@ any time it is a sunset. The light is settled with the first image: a part that 
   air. No star shines through its dark part. It is at the place of the sun, so the lit sides and the shadows are right for both.
 - **Moonlight** makes everything a little blue. A path of light lies on the water straight under the moon. Snow is blue, with darker tracks and shadows.
 - **Lamps** where people use them: street lamps along the promenade, the park path and the roads near people (not in the mountains and the desert, and not on
-  the beach); floodlights over tennis, padel, pickleball, basketball, football and the track; a headlamp for trail running, hiking, ski touring, snowshoeing and cross-country
+  the beach); floodlights over tennis, padel, pickleball, basketball, football and the track, whose light on the ground goes with the mast; a headlamp for trail running, hiking, ski touring, snowshoeing and cross-country
   skiing, and for running and walking in the mountains and the desert; a white and a red light on every bike.
   Where an image has room for neither a lamp nor the moon, as under a map, runners, walkers and skaters wear a headlamp too. A beam has no hard edge: it fades along its way
   and to its sides, with its pool of light over its end. Water sports, golf, downhill skiing and ice
@@ -373,6 +375,44 @@ of the moonlight, so that none looks like a sun.
 `DaySceneTest`, `NightSceneTest` and `SceneReadableTest` check these rules, `ShareScenePlacementTest` the composition under every light, `SkyLightTest` and
 `ShareLightTest` the height of the sun and the choice. **Outlines** are curves through the points of the data
 (`SceneOutline.kt`), so a sun is round and a wave smooth in a full-size image (`SceneOutlineTest`).
+
+### 7.8 Chosen places
+
+The app cannot tell a city, a forest or a park from the countryside, so it never picks one. On the Share screen the person can:
+the row "Scene" has "Automatic" (what §7.2 works out, or the tropics in Surf mode) and the places that the sport has.
+
+| Place | Look | In snow |
+|---|---|---|
+| **City** | a promenade of pale slabs with a railing by a river, a calm skyline on the other bank, street trees | snow on the roofs, the trees and the quay |
+| **Forest** | a clearing between tall trunks, conifers and broadleaved trees mixed, walls of far trees in the haze, ferns and spots of light | snow on the boughs and the ground, the broadleaved trees bare |
+| **Park** | a lawn with a pond and a small wooden bridge, a winding path, a bench and round trees, which stand clear of the water in every image | white trees and lawn |
+
+No building is a real one, and nothing is written on any.
+
+| Sports | Places | In snow |
+|---|---|---|
+| Run, walk, road bike | city, forest, park | the same |
+| Inline skating | city, forest, park | city and park, on clear ground |
+| Skateboard, scooter, football | city, park | the same, on clear ground |
+| Track | city, park | the same |
+| Tennis, padel, pickleball, basketball | city, park | none: they are in the hall |
+| Gravel | forest, park | the same |
+| Trail run, hike, mountain bike | forest | the same |
+| Golf | forest | none |
+| Cross-country (both styles), snowshoeing, ice skating | | forest, park |
+| Rowing, kayak, sailing, SUP, open water, the towed, foil and wind sports, kitesurf | city, forest: the skyline or the trees on the far shore of the water | the same |
+| Surf, downhill skiing, snowboard, ski touring, everything indoors | none | none |
+
+- **Season:** the place has snow when the setting that the app works out is a snowy one (§7.2), Surf mode or not. "Clear ground" is the winter without snow of
+  the small wheels (§7.1), with bare trees and dull grass.
+- **Fallback:** a place that the sport does not have is not offered, and the image keeps the setting of "Automatic"
+  (`effectiveSceneSetting`).
+- **Night:** windows are lit in the city, and street lamps stand along the paths of the city and the park; in the forest people wear a headlamp.
+- **Person and gear** are those of the sport (§7.6), and so are the rules of their size, place and light.
+- **Kept for one activity only,** with the screen's saved state: the next one is somewhere else. Nothing about the choice is stored with the options, and the
+  image says nothing about where the person really was.
+- **Data:** one environment per place and season, drawn by `design/sport-art/places.py`, which all its sports share, and a foreground per sport
+  (`SportArtFamilyData.kt`); `scenePlaces` lists what each sport has. Tests: `ScenePlaceTest`, and all rules of §7.6 and §7.7.
 
 ## 8. Scene families
 
@@ -448,8 +488,7 @@ has a ceiling across the whole picture.
 | Gravel (`gravel_cycling`, `cyclocross`) | a gravel bike on a dirt road | every setting |
 | Indoor cycling (`indoor_cycling`, `virtual_ride`) | a road bike on a smart trainer before a screen with a road | gym |
 
-No card decoration. A city setting is deliberately left out: the classifier cannot tell a city from the countryside
-without data the app does not ship.
+No card decoration. The classifier has no city: it cannot tell one from the countryside without data the app does not ship. The person can choose one (§7.8).
 
 ### 8.5 Gym, climbing wall and pool
 
@@ -483,4 +522,4 @@ Laid out in metres like the courts (§8.3), with one large player and what the g
 
 Nobody plays football or golf in lying snow, so their winter is the one without snow of the small wheels (§7.1, the `bare` palette). Floodlights
 stand over the basketball court and the football pitch at night; golf has only the moon.
-Their light lies on the ground only in an image that has room for the mast.
+Their light, like that over the other courts and the track, lies on the ground only in an image that has room for the mast.

@@ -23,7 +23,7 @@ class SceneReadableTest {
     }
 
     private val cases = SportMotif.entries.flatMap { motif ->
-        SceneSetting.entries.flatMap { setting -> PIECES.keys.map { Case(motif, setting, it) } }
+        sceneSettings(motif).flatMap { setting -> PIECES.keys.map { Case(motif, setting, it) } }
     }
 
     private fun check(rule: (Case) -> String?) {

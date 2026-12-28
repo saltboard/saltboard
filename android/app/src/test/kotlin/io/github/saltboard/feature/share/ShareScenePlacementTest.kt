@@ -4,15 +4,20 @@
 package io.github.saltboard.feature.share
 
 import androidx.compose.ui.geometry.Offset
+import io.github.saltboard.core.ui.art.ArtPaint
 import io.github.saltboard.core.ui.art.ArtScene
+import io.github.saltboard.core.ui.art.NightSceneTest
 import io.github.saltboard.core.ui.art.SceneBox
 import io.github.saltboard.core.ui.art.SceneLight
 import io.github.saltboard.core.ui.art.ScenePart
 import io.github.saltboard.core.ui.art.ScenePartKind
+import io.github.saltboard.core.ui.art.ScenePlace
 import io.github.saltboard.core.ui.art.ScenePlacement
 import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.art.SportMotif
+import io.github.saltboard.core.ui.art.bounds
 import io.github.saltboard.core.ui.art.rings
+import io.github.saltboard.core.ui.art.sceneSettings
 import io.github.saltboard.core.ui.art.sportArtScene
 import io.github.saltboard.core.ui.art.sportCore
 import org.junit.Assert.assertEquals
@@ -49,7 +54,7 @@ class ShareScenePlacementTest {
     }
 
     private val cases = SportMotif.entries.flatMap { motif ->
-        SceneSetting.entries.flatMap { setting ->
+        sceneSettings(motif).flatMap { setting ->
             val scene = sportArtScene(motif, setting)
             SceneLight.entries.flatMap { light ->
                 val there = scene.under(light)
@@ -222,11 +227,11 @@ class ShareScenePlacementTest {
 
     @Test
     fun aPitchInAPostHasItsFloodlightAtNight() = check { case ->
-        val pitch = case.motif == SportMotif.Football || case.motif == SportMotif.Basketball
         val outdoor = case.parts.any { it.kind == ScenePartKind.Moon }
         val post = case.format == ShareFormat.Post && !case.map && !case.tall
         "no mast".takeIf {
-            pitch && outdoor && post && case.shown().none { it.first.kind == ScenePartKind.Lamp }
+            case.motif in NightSceneTest.FLOODLIT && outdoor && post &&
+                case.shown().none { it.first.kind == ScenePartKind.Lamp }
         }
     }
 
@@ -300,8 +305,47 @@ class ShareScenePlacementTest {
     }
 
     @Test
+    fun inAParkNothingStandsInThePondOrBeforeTheBridge() = check { case ->
+        // On a court or a pitch a hedge hides the pond.
+        val lawn = case.setting.place == ScenePlace.Park && case.motif !in BEHIND_A_HEDGE
+        if (!lawn) return@check null
+        val moving = case.parts.flatMap { it.layers }
+        val still = case.scene.layers.filterIndexed { i, _ -> i !in moving }
+        fun painted(colours: Set<Long>) = still.filter { layer ->
+            (layer.light as? ArtPaint.Solid)?.argb in colours
+        }
+        val pond = painted(POND).single().rings().single()
+        val bridge = painted(BRIDGE).single().bounds()
+        case.parts.zip(case.place.parts).firstNotNullOfOrNull { (part, at) ->
+            if (part.kind != ScenePartKind.Prop || at == null) return@firstNotNullOfOrNull null
+            // The trunk of a tree without its shadows, each of which is there under some lights only, or
+            // the whole bench.
+            val foot = part.box.bottom
+            val points = part.layers.map { case.scene.layers[it] }
+                .filter { it.light != null && it.day != null }
+                .flatMap { it.rings().flatten() }
+                .filter { it.y >= foot - TRUNK }
+            fun x(of: Float) = part.box.centerX + at.dx + (of - part.box.centerX) * at.scale
+            val base = SceneBox(
+                x(points.minOf { it.x }),
+                foot - TRUNK * at.scale,
+                x(points.maxOf { it.x }),
+                foot,
+            )
+            val wet = generateSequence(base.left) { it + 1f }.takeWhile { it <= base.right }
+                .any { x -> listOf(base.top, foot).any { y -> pond.holds(Offset(x, y)) } }
+            "a prop at $base is in the pond or before the bridge"
+                .takeIf { wet || base.overlaps(bridge) }
+        }
+    }
+
+    private fun List<Offset>.holds(at: Offset): Boolean = zip(drop(1) + first()).count { (a, b) ->
+        a.y > at.y != b.y > at.y && at.x < (b.x - a.x) * (at.y - a.y) / (b.y - a.y) + a.x
+    } % 2 == 1
+
+    @Test
     fun theSummitFlagIsShownOnHighPeaksOnly() {
-        SceneSetting.entries.forEach { setting ->
+        sceneSettings(SportMotif.Hike).forEach { setting ->
             ShareFormat.entries.forEach { format ->
                 val case = Case(
                     SportMotif.Hike,
@@ -354,6 +398,21 @@ class ShareScenePlacementTest {
         shownParts(parts, place, format.widthPx.toFloat())
 
     private companion object {
+        /** The colours of the pond by season and of the bridge (design/sport-art/places.py). */
+        val POND = setOf(0xFF7CC3D0, 0xFFA9CFE0, 0xFF9CC4D2)
+        val BRIDGE = setOf(0xFFA9794F)
+
+        /** The height (viewport units) up to which a trunk has no boughs, and that of a bench. */
+        const val TRUNK = 14f
+
+        val BEHIND_A_HEDGE = setOf(
+            SportMotif.Tennis,
+            SportMotif.Padel,
+            SportMotif.Pickleball,
+            SportMotif.Basketball,
+            SportMotif.Football,
+        )
+
         /** Least height of a standing figure as a share of the image, by format and map. */
         val LEAST_HEIGHT = mapOf(
             (ShareFormat.Post to false) to 0.125f,

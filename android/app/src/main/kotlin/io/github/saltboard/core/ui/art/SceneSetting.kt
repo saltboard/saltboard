@@ -16,7 +16,10 @@ import kotlin.math.floor
  */
 
 /** The backdrop family of a sport scene. [Tropical] is the default surf look (palms, warm sea). */
-enum class SceneSetting {
+enum class SceneSetting(
+    /** The place that a person chose for the image; null for the settings that [SceneClassifier] picks. */
+    val place: ScenePlace? = null,
+) {
     Tropical,
 
     /** A temperate coast: dune grass, a cool sea and a headland, no palm. */
@@ -39,14 +42,48 @@ enum class SceneSetting {
 
     /** Dunes, gravel and acacias, no sea and no palms. */
     Desert,
+
+    City(ScenePlace.City),
+    Forest(ScenePlace.Forest),
+    Park(ScenePlace.Park),
+
+    /** The city with snow on its roofs, trees and streets. */
+    CityWinter(ScenePlace.City),
+    ForestWinter(ScenePlace.Forest),
+    ParkWinter(ScenePlace.Park),
     ;
+
+    /** Whether snow lies here. */
+    val isSnowy: Boolean
+        get() = when (this) {
+            Winter, WinterCoast, CityWinter, ForestWinter, ParkWinter -> true
+            else -> false
+        }
 
     /** Whether the water here is a lake or a river with a far shore instead of the open sea. */
     val isLake: Boolean
         get() = when (this) {
-            Countryside, Winter, Mountains, Desert -> true
             Tropical, Coast, WinterCoast -> false
+            Countryside, Winter, Mountains, Desert -> true
+            City, Forest, CityWinter, ForestWinter -> true
+            Park, ParkWinter -> false // no sport on the water has it
         }
+}
+
+/**
+ * A place that a person can choose for the image instead of the one that [SceneClassifier] works out
+ * (docs/ux-art.md §7.8). The app never picks one: it cannot tell a city, a forest or a park from the
+ * countryside.
+ */
+enum class ScenePlace {
+    /** A promenade by a river with a skyline on the other bank. */
+    City,
+
+    /** A clearing between tall trunks. */
+    Forest,
+
+    /** A lawn with a pond, a small bridge and round trees. */
+    Park,
 }
 
 /** What lies at a grid cell of the region table. */
@@ -271,6 +308,28 @@ fun sceneChanges(motif: SportMotif, setting: SceneSetting): Boolean = when {
     else -> true
 }
 
-/** The setting the art uses: the tropical scene in "Surf mode", else the [auto] one. */
-fun effectiveSceneSetting(auto: SceneSetting, surfMode: Boolean): SceneSetting =
-    if (surfMode) SceneSetting.Tropical else auto
+/**
+ * The setting of [place] for [motif], in winter when the [auto] setting is snowy; null without a
+ * choice and when the sport has no such scene, such as tennis in a forest.
+ */
+fun placeSetting(motif: SportMotif?, auto: SceneSetting, place: ScenePlace?): SceneSetting? =
+    if (motif == null || place == null) {
+        null
+    } else {
+        scenePlaces(motif).firstOrNull { it.place == place && it.isSnowy == auto.isSnowy }
+    }
+
+/** The places that a person can choose for [motif] where the [auto] setting is this one. */
+fun choosablePlaces(motif: SportMotif?, auto: SceneSetting): List<ScenePlace> =
+    ScenePlace.entries.filter { placeSetting(motif, auto, it) != null }
+
+/**
+ * The setting the art of [motif] uses: the [place] that the person chose, where the sport has it; else
+ * the tropical scene in "Surf mode" and the [auto] one without it.
+ */
+fun effectiveSceneSetting(
+    motif: SportMotif?,
+    auto: SceneSetting,
+    surfMode: Boolean,
+    place: ScenePlace?,
+): SceneSetting = placeSetting(motif, auto, place) ?: if (surfMode) SceneSetting.Tropical else auto

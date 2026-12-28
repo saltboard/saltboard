@@ -12,12 +12,13 @@ import org.junit.Test
 
 /** The family scenes (SportArtFamilyData.kt, docs/ux-art.md §8). */
 class FamilySceneTest {
-    private val local = SceneSetting.entries - SceneSetting.Tropical
+    private val local =
+        SceneSetting.entries.filter { it.place == null && it != SceneSetting.Tropical }
 
     @Test
     fun everyFamilySportHasASceneInEverySetting() {
         FAMILY_MOTIFS.forEach { motif ->
-            SceneSetting.entries.forEach { setting ->
+            sceneSettings(motif).forEach { setting ->
                 val scene = familyScene(motif, setting)
                 assertNotNull("$motif $setting", scene)
                 assertTrue(scene!!.layers.size > 4)
@@ -80,7 +81,7 @@ class FamilySceneTest {
                 sportArtScene(motif, setting).layers.map { Triple(it.d, it.light, it.dark) }
 
             val base = look(SceneSetting.Tropical)
-            SceneSetting.entries.forEach { setting ->
+            sceneSettings(motif).forEach { setting ->
                 assertEquals("$motif $setting", base, look(setting))
                 assertTrue(!sceneChanges(motif, setting))
             }

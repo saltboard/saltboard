@@ -50,7 +50,7 @@ def flex(root, joint, end):
 
 
 def person(h, hip, neck, feet, hands, knees, elbows, soles, shoulders=0.0, hips=0.0, look=0.0, build=1.0, arms=(1.0, 1.0),
-           legs=(1.0, 1.0), skull=1.0, throat=(1.0, 1.0), waist=None):
+           legs=(1.0, 1.0), skull=1.0, throat=(1.0, 1.0), waist=None, elbow_r=0.032, closing=0.022):
     """A person of standing height [h].
 
     [hip] and [neck] are the ends of the spine; [feet] are the two ankles and [hands] the two hands, front first; [knees]
@@ -59,7 +59,8 @@ def person(h, hip, neck, feet, hands, knees, elbows, soles, shoulders=0.0, hips=
     the chest faces the viewer, 0 from the side; the front one lies on the side of the front hand. [look] tilts the head
     from the line of the spine, in degrees. [arms] and [legs]: the length that shows of a limb that also points at the viewer.
     [skull]: the size of the head, for a figure that is drawn larger than the others. [throat]: the length and the width of the
-    neck. [waist]: the radius of the trunk between the ribs and the hips, as a share of h, for a figure that would look like a tube."""
+    neck. [waist]: the radius of the trunk between the ribs and the hips, as a share of h, for a figure that would look like a tube.
+    [elbow_r]: the radius of the elbows, and [closing]: how wide a notch between the limbs may be and still be filled, both as shares of h."""
     sx, sy = neck[0] - hip[0], neck[1] - hip[1]
     length = math.hypot(sx, sy)
     ux, uy = sx / length, sy / length
@@ -93,10 +94,10 @@ def person(h, hip, neck, feet, hands, knees, elbows, soles, shoulders=0.0, hips=
                                   Point(toe).buffer(0.018 * r)]).convex_hull)
         elbow = two_bones(shoulder[i], hands[i], UPPER_ARM * h * arms[i], FOREARM * h * arms[i], elbows[i], 'arm %d' % i)
         elbow_flex.append(flex(shoulder[i], elbow, hands[i]))
-        parts += [taper(shoulder[i], elbow, 0.041 * r, 0.032 * r), taper(elbow, hands[i], 0.032 * r, 0.025 * r),
+        parts += [taper(shoulder[i], elbow, 0.041 * r, elbow_r * r), taper(elbow, hands[i], elbow_r * r, 0.025 * r),
                   Point(hands[i]).buffer(0.029 * r)]
     # A closing pass fills the notches where the limbs meet the body.
-    shape = unary_union(parts + shoes).buffer(0.022 * h, quad_segs=8).buffer(-0.022 * h, quad_segs=8)
+    shape = unary_union(parts + shoes).buffer(closing * h, quad_segs=8).buffer(-closing * h, quad_segs=8)
     return Body(shape, head, tuple(hip), tuple(feet), tuple(hands), tuple(bent), tuple(elbow_flex), tuple(shoes))
 
 

@@ -19,6 +19,11 @@
     <string name="share_style_sunset">غروب</string>
     <string name="share_style_night">ليل</string>
     <string name="share_style_match">مطابقة السمة</string>
+    <string name="share_scene">المشهد</string>
+    <string name="share_scene_auto">تلقائي</string>
+    <string name="share_scene_city">مدينة</string>
+    <string name="share_scene_forest">غابة</string>
+    <string name="share_scene_park">حديقة عامة</string>
     <string name="share_map">الخريطة</string>
     <string name="share_map_map">خريطة</string>
     <string name="share_map_route">المسار فقط</string>
@@ -29,7 +34,7 @@
     <string name="share_show_place">إظهار اسم المكان</string>
     <!-- %1$s = the place, e.g. "Dubai" -->
     <string name="share_show_place_hint">&#x200F;«%1$s» تحت التاريخ</string>
-    <string name="share_privacy_note">تُنشأ الصورة على هذا الهاتف ولا تذهب إلا إلى حيث ترسلها أو تحفظها. تُظهر التاريخ لا وقت البدء، ولا تحمل أي بيانات موقع مخفية، لكن المسار قد يُظهر أين كنت، وكذلك اسم المكان واسم النشاط إذا فعّلت إظهارهما. مع النمط «%1$s» تُظهر السماء النهار أو شمسًا منخفضة أو الليل. النقر على مقياس في المعاينة يبدّله.</string>
+    <string name="share_privacy_note">تُنشأ الصورة على هذا الهاتف ولا تذهب إلا إلى حيث ترسلها أو تحفظها. تُظهر التاريخ لا وقت البدء، ولا تحمل أي بيانات موقع مخفية، لكن المسار قد يُظهر أين كنت، وكذلك اسم المكان واسم النشاط إذا فعّلت إظهارهما. مع النمط «%1$s» تُظهر السماء النهار أو شمسًا منخفضة أو الليل. يُظهر المشهد التلقائي نوع المكان الذي بدأ فيه النشاط، مثل ساحل أو صحراء أو ثلج. النقر على مقياس في المعاينة يبدّله.</string>
     <string name="share_save">حفظ الصورة</string>
     <string name="share_share">مشاركة…</string>
     <string name="share_saved">حُفظت في الصور</string>

@@ -28,12 +28,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,6 +55,8 @@ import io.github.saltboard.R
 import io.github.saltboard.core.coroutines.suspendRunCatching
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.art.LocalSurfArt
+import io.github.saltboard.core.ui.art.ScenePlace
+import io.github.saltboard.core.ui.art.choosablePlaces
 import io.github.saltboard.core.ui.art.effectiveSceneSetting
 import io.github.saltboard.core.ui.components.SaltboardContainedLoadingIndicator
 import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
@@ -92,8 +96,11 @@ fun ShareScreen(activityId: Long, onClose: () -> Unit) {
         )
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    var place by rememberSharePlace(activityId)
     ShareScreenContent(
         state = state,
+        place = place,
+        onPlace = { place = it },
         onClose = onClose,
         onOptions = viewModel::update,
         onSwapMetric = viewModel::swapMetric,
@@ -114,11 +121,21 @@ fun ShareScreen(activityId: Long, onClose: () -> Unit) {
 }
 
 /**
+ * The place chosen for the image of [activityId], null for the automatic one. It outlives a rotation and
+ * the end of the process, but it is never remembered with the options: the next activity is
+ * somewhere else.
+ */
+@Composable
+internal fun rememberSharePlace(activityId: Long): MutableState<ScenePlace?> =
+    rememberSaveable(activityId) { mutableStateOf(null) }
+
+/**
  * The share screen from [state], without a ViewModel (previews and Compose tests): a live preview
  * of the image, format, style, map and privacy choices, and "Save image" / "Share…". The image is
  * rendered on the phone from the same composable as the preview and handed to the Android share
  * sheet as a file ([onExport]); nothing is uploaded. The only network use is the map snapshot from
- * the tile host the app already uses. "Surf art" comes from [LocalSurfArt].
+ * the tile host the app already uses. "Surf art" comes from [LocalSurfArt]. [place] is the one chosen for
+ * the scene, null for the automatic one ([onPlace]).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -132,6 +149,8 @@ fun ShareScreenContent(
     onExport: (Bitmap, ShareTarget) -> Unit,
     onExportHandled: () -> Unit,
     sessionActions: ShareSessionActions = ShareSessionActions(),
+    place: ScenePlace? = null,
+    onPlace: (ScenePlace?) -> Unit = {},
 ) {
     val surfArt = LocalSurfArt.current
     val snackbar = remember { SnackbarHostState() }
@@ -159,6 +178,8 @@ fun ShareScreenContent(
                     content = content,
                     state = state,
                     surfArt = surfArt,
+                    place = place,
+                    onPlace = onPlace,
                     onSurfMode = onSurfMode,
                     onShowBrand = onShowBrand,
                     snackbar = snackbar,
@@ -187,6 +208,8 @@ private fun ShareBody(
     content: ShareContent,
     state: ShareUiState,
     surfArt: Boolean,
+    place: ScenePlace?,
+    onPlace: (ScenePlace?) -> Unit,
     onSurfMode: (Boolean) -> Unit,
     onShowBrand: (Boolean) -> Unit,
     snackbar: SnackbarHostState,
@@ -238,6 +261,8 @@ private fun ShareBody(
         }
     }
 
+    val scene = shareScene(content.typeKey, surfArt)
+    val places = choosablePlaces(scene, content.sceneSetting)
     val secondary = state.metricOrder.mapNotNull { content.metrics.getOrNull(it) }
     val model = ShareCardModel(
         content = content,
@@ -256,8 +281,9 @@ private fun ShareBody(
         showPlace = options.showPlace,
         secondary = secondary,
         showSweat = surfArt,
-        scene = shareScene(content.typeKey, surfArt),
-        sceneSetting = effectiveSceneSetting(content.sceneSetting, state.surfMode),
+        scene = scene,
+        sceneSetting =
+            effectiveSceneSetting(scene, content.sceneSetting, state.surfMode, place),
         showBrand = state.showBrand,
         showName = options.showName,
     )
@@ -366,9 +392,13 @@ private fun ShareBody(
                     state = state,
                     mapFailed = mapFailed,
                     formatLabels = formatLabels,
-                    sceneChanges = showSurfModeSwitch(model.scene, content.sceneSetting),
+                    sceneChanges = showSurfModeSwitch(scene, content.sceneSetting, place),
+                    places = places,
+                    // A part that loads later can bring snow, and with it fewer places.
+                    place = place?.takeIf { it in places },
                     showSessionsBand = !sessionsAbove,
                     onOptions = onOptions,
+                    onPlace = onPlace,
                     onSurfMode = onSurfMode,
                     onShowBrand = onShowBrand,
                     sessionActions = sessionActions,

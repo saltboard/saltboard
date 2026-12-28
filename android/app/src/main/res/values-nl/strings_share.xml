@@ -19,6 +19,11 @@
     <string name="share_style_sunset">Zonsondergang</string>
     <string name="share_style_night">Nacht</string>
     <string name="share_style_match">Zoals thema</string>
+    <string name="share_scene">Scène</string>
+    <string name="share_scene_auto">Automatisch</string>
+    <string name="share_scene_city">Stad</string>
+    <string name="share_scene_forest">Bos</string>
+    <string name="share_scene_park">Park</string>
     <string name="share_map">Kaart</string>
     <string name="share_map_map">Kaart</string>
     <string name="share_map_route">Alleen route</string>
@@ -28,7 +33,7 @@
     <string name="share_hide_ends_hint">%1$s m rond beide uiteinden wordt weggelaten</string>
     <string name="share_show_place">Plaatsnaam tonen</string>
     <string name="share_show_place_hint">“%1$s” onder de datum</string>
-    <string name="share_privacy_note">De afbeelding wordt op deze telefoon gemaakt en gaat alleen naar plekken waar jij die naartoe stuurt of opslaat. Op de afbeelding staat de datum, niet de starttijd, en er zitten geen verborgen locatiegegevens in, maar de route kan laten zien waar je was, net als de plaatsnaam en de naam van de activiteit als je die aanzet. Met de stijl “%1$s” toont de lucht dag, een lage zon of nacht. Tik op een waarde in het voorbeeld om die te wisselen.</string>
+    <string name="share_privacy_note">De afbeelding wordt op deze telefoon gemaakt en gaat alleen naar plekken waar jij die naartoe stuurt of opslaat. Op de afbeelding staat de datum, niet de starttijd, en er zitten geen verborgen locatiegegevens in, maar de route kan laten zien waar je was, net als de plaatsnaam en de naam van de activiteit als je die aanzet. Met de stijl “%1$s” toont de lucht dag, een lage zon of nacht. De automatische scène laat zien op wat voor plek de activiteit begon, zoals een kust, een woestijn of sneeuw. Tik op een waarde in het voorbeeld om die te wisselen.</string>
     <string name="share_save">Opslaan</string>
     <string name="share_share">Delen…</string>
     <string name="share_saved">Opgeslagen in Foto’s</string>

@@ -10,7 +10,7 @@ from shapely import affinity
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
-from art import HORIZON, VH, X0, X1, lin
+from art import HORIZON, VH, X0, X1, lin, solid
 from figures import taper
 
 # Loose stones and small trees stand here only: the share image never shows more of a land scene (`ShareScenePlacementTest`).
@@ -40,10 +40,11 @@ def cast(g, x, y, sun_x, length=0.9):
 NOON = 0.16  # the length of a shadow under the high sun
 
 
-def add_cast(sc, g, x, y, sun_x, length=0.9, a=0.42):
-    """Paints the shadow of [g] (`cast`), which is [length] long under the low sun and the moon and short under the high sun."""
+def add_cast(sc, g, x, y, sun_x, length=0.9, a=0.42, night=None):
+    """Paints the shadow of [g] (`cast`), which is [length] long under the low sun and the moon and short under the high sun.
+    [night]: its paint under the moon on ground without snow, which the blue of the snow would cover."""
     with sc.only('light', 'dark'):
-        sc.addp(cast(g, x, y, sun_x, length), 'cast', a, 0.6)
+        sc.add(cast(g, x, y, sun_x, length), solid(sc.P['light']['cast'], a), night or solid(sc.P['dark']['cast'], 0.6))
     with sc.only('day'):
         sc.addp(cast(g, x, y, sun_x, NOON), 'cast', a)
 
@@ -123,7 +124,7 @@ def grove(sc, draw, *each):
     shorter. That of a tree near the sun falls away from it, so that it is not in the way of the sun."""
     for x, y, h in each:
         shape = unary_union([_bough(x, y, h, *t) for t in TIERS]) if draw is spruce else bare_shape(x, y, h)
-        add_cast(sc, shape, x, y, min(sc.sun_x, x - 60) if sc.sun_x < 300 else sc.sun_x, length=0.55, a=0.42 if sc.setting == 'winter' else 0.3)
+        add_cast(sc, shape, x, y, min(sc.sun_x, x - 60) if sc.sun_x < 300 else sc.sun_x, length=0.55, a=0.42 if sc.snowy else 0.3)
         sc.loose |= {len(sc.layers) - 2, len(sc.layers) - 1}
     for tree in each:
         draw(sc, *tree)

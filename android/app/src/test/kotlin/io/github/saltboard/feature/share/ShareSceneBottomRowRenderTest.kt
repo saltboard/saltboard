@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import io.github.saltboard.core.ui.art.SceneLight
 import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.art.SportMotif
+import io.github.saltboard.core.ui.art.sceneSettings
 import io.github.saltboard.core.ui.art.sportCore
 import io.github.saltboard.core.ui.art.sportSceneParts
 import kotlin.math.abs
@@ -64,7 +65,7 @@ class ShareSceneBottomRowRenderTest {
     fun theSceneRunsIntoItsLastRowInOneColourInEveryScene() {
         val sports = PreviewSport.entries.distinctBy { SportMotif.fromTypeKey(it.typeKey) }
         val cases = sports.flatMap { sport ->
-            SceneSetting.entries.flatMap { setting ->
+            sceneSettings(checkNotNull(SportMotif.fromTypeKey(sport.typeKey))).flatMap { setting ->
                 SceneLight.entries.flatMap { light ->
                     ShareFormat.entries.flatMap { format ->
                         listOf(true, false).map { map -> Case(sport, setting, light, format, map) }
