@@ -51,7 +51,7 @@ def flex(root, joint, end):
 
 
 def person(h, hip, neck, feet, hands, knees, elbows, soles, shoulders=0.0, hips=0.0, look=0.0, build=1.0, arms=(1.0, 1.0),
-           skull=1.0):
+           skull=1.0, throat=(1.0, 1.0)):
     """A person of standing height [h].
 
     [hip] and [neck] are the ends of the spine; [feet] are the two ankles and [hands] the two hands, front first; [knees]
@@ -59,7 +59,8 @@ def person(h, hip, neck, feet, hands, knees, elbows, soles, shoulders=0.0, hips=
     its ankle, as shares of h. [shoulders] and [hips] are the half widths that show, as shares of h: about 0.1 and 0.05 when
     the chest faces the viewer, 0 from the side; the front one lies on the side of the front hand. [look] tilts the head
     from the line of the spine, in degrees. [arms]: the length that shows of an arm that also points at the viewer.
-    [skull]: the size of the head, for a figure that is drawn larger than the others."""
+    [skull]: the size of the head, for a figure that is drawn larger than the others. [throat]: the length and the width of the
+    neck."""
     sx, sy = neck[0] - hip[0], neck[1] - hip[1]
     length = math.hypot(sx, sy)
     ux, uy = sx / length, sy / length
@@ -77,8 +78,8 @@ def person(h, hip, neck, feet, hands, knees, elbows, soles, shoulders=0.0, hips=
     middle = Point((hip[0] + 0.62 * sx, hip[1] + 0.62 * sy)).buffer((0.078 + 0.45 * shoulders) * r)
     parts = [unary_union(chest + waist + [middle]).convex_hull]
     a = math.atan2(sy, sx) + math.radians(look)
-    head = (neck[0] + math.cos(a) * NECK * h, neck[1] + math.sin(a) * NECK * h)
-    parts += [Point(head).buffer(HEAD * h * skull, quad_segs=16), taper(neck, head, 0.045 * r, 0.036 * r)]
+    head = (neck[0] + math.cos(a) * NECK * throat[0] * h, neck[1] + math.sin(a) * NECK * throat[0] * h)
+    parts += [Point(head).buffer(HEAD * h * skull, quad_segs=16), taper(neck, head, 0.045 * throat[1] * r, 0.036 * throat[1] * r)]
     bent, elbow_flex, shoes = [], [], []
     for i in (0, 1):
         knee = two_bones(socket[i], feet[i], THIGH * h, SHIN * h, knees[i], 'leg %d' % i)

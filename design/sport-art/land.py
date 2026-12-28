@@ -29,11 +29,12 @@ def beside_both(sc, left, right, near, far):
     props.beside(sc, small, far, far=True)
 
 
-def add_person(sc, f, surface, soles, under=(-0.38, 0.2)):
+def add_person(sc, f, surface, soles, under=(-0.38, 0.2), slope=0.0):
     """Paints a `land_figures.Figure` with its shadow; the feet [soles] that carry it have to stand on [surface].
-    [under]: how far the shadow reaches behind and ahead of the hip, in shares of the height."""
+    [under]: how far the shadow reaches behind and ahead of the hip, in shares of the height; [slope]: how
+    steeply the ground climbs."""
     check_feet(sc, surface, soles)
-    sc.shadow(shadow(f, *under))
+    sc.shadow(shadow(f, *under, slope=slope))
     sc.figure(f.body.shape)
 
 
@@ -213,7 +214,7 @@ def mountain(sc):
     tropics, round hills in the countryside, the headland on a coast, bare rock behind the dunes in the desert."""
     k = sc.setting
     if k in ('mountains', 'winter'):
-        tops = [(X0, 100), (-250, 60), (-150, 104), (-60, 72), (40, 110), (104, 84), (160, 121), (240, 121), (326, 80), (386, 110), (440, 88),
+        tops = [(X0, 100), (-250, 60), (-150, 104), (-60, 72), (40, 110), (104, 84), (190, 115), (228, 122.5), (266, 115), (326, 80), (386, 110), (440, 88),
                 (505, 112), (600, 70), (700, 108), (800, 64), (900, 108), (X1, 80)]
         if k == 'mountains':
             settings.peaks(sc, tops, 'back1', 'back2', 17)
@@ -229,12 +230,12 @@ def mountain(sc):
                      for x, y in shade]
             sc.addp(unary_union(folds).intersection(g).intersection(settings.BEHIND), 'hill3' if key == 'hill2' else 'hill2', 0.55, 0.6)
 
-        ridge([(X0, 104), (-200, 84), (0, 106), (110, 88), (190, 100), (262, 92), (420, 104), (560, 84), (760, 104), (X1, 90)], 'hill1',
-              ((110, 90), (250, 94), (560, 86)))
-        ridge([(X0, 118), (-120, 112), (80, 122), (190, 116), (250, 92), (300, 70), (338, 64), (380, 80), (430, 104), (520, 118), (700, 108),
-               (X1, 120)], 'hill2', ((300, 72), (338, 66), (384, 84), (252, 94)))
+        ridge([(X0, 104), (-200, 84), (0, 106), (110, 88), (190, 100), (262, 98), (420, 106), (560, 84), (760, 104), (X1, 90)], 'hill1',
+              ((110, 90), (250, 101), (560, 86)))
+        ridge([(X0, 118), (-120, 112), (80, 122), (190, 116), (250, 100), (300, 82), (338, 77), (380, 88), (430, 104), (520, 118), (700, 108),
+               (X1, 120)], 'hill2', ((300, 84), (338, 79), (384, 91), (252, 101)))
         cloud = unary_union([affinity.scale(Point(x, y).buffer(1, quad_segs=16), w, d) for x, y, w, d in
-                             ((300, 82, 30, 5.5), (326, 78, 22, 7), (352, 83, 30, 5), (276, 85, 20, 3.6))])
+                             ((300, 94, 30, 5), (326, 90.5, 22, 6.4), (352, 95, 30, 4.6), (276, 97, 20, 3.4))])
         sc.addp(cloud, 'cloud', 0.92, 0.5)
     elif k == 'countryside':
         for rows, key in (([(X0, 100), (-100, 112), (60, 100), (160, 118), (240, 119), (300, 98), (350, 82), (404, 85), (480, 104), (640, 96), (X1, 110)], 'back1'),
@@ -246,17 +247,18 @@ def mountain(sc):
                 props.tree(sc, x, y, s)
     elif k == 'coast':
         settings.sea(sc, 180)
-        land = curve_through([(262, 134), (274, 131), (284, 122), (298, 116), (308, 102), (324, 96), (340, 84), (372, 77), (430, 76), (520, 84),
-                              (700, 72), (X1, 80)])
-        g = Polygon(land + [(X1, 205), (290, 205), (270, 150)]).buffer(0)
+        land = curve_through([(246, 144), (256, 135), (274, 130), (284, 121), (298, 115), (308, 101), (324, 95), (340, 84), (372, 78), (430, 77),
+                              (520, 84), (700, 74), (X1, 80)])
+        water = curve([(246, 144), (262, 146.5), (282, 150), (306, 153.5)])
+        g = Polygon(land + [(X1, 205), (306, 205)] + water[::-1]).buffer(0)
         sc.addp(g, 'back2')
-        cliff = Polygon([(262, 134), (274, 131), (284, 122), (298, 116), (308, 102), (324, 96), (328, 108), (322, 118), (326, 132), (316, 150), (300, 170),
-                         (270, 160)])
-        sc.addp(cliff.intersection(g), 'stone2')
-        sc.addp(unary_union([Polygon([(a, 142), (a + 3, 136 - b), (a + 8, 135 - b), (a + 13, 142)]) for a, b in ((244, 0), (254, 3))]), 'stone2')
-        sc.addp(stroke(curve([(238, 143), (252, 142), (264, 143.5), (272, 150), (277, 160)]), 1.7), 'foam', 0.9, 0.6)
+        face = Polygon([(200, 90), (308, 90), (324, 95), (328, 108), (322, 118), (328, 132), (320, 146), (324, 205), (200, 205)])
+        sc.addp(g.intersection(face), 'stone2')
+        stacks = [Polygon([(a, 143.5 + d), (a + 3, 137 - d), (a + 8, 136 - d), (a + 13, 144 + d)]) for a, d in ((226, 0), (237, 2))]
+        sc.addp(unary_union(stacks), 'stone2')
+        settings.foam_line(sc, [(220, 144), (234, 144.2)] + [(x, y + 0.6) for x, y in water])
     else:
-        rock = Polygon([(236, VH), (248, 106), (256, 102), (262, 90), (286, 88), (292, 97), (304, 93), (312, 70), (354, 67), (363, 78), (384, 82),
+        rock = Polygon([(236, VH), (248, 106), (256, 102), (262, 90), (286, 88), (292, 97), (304, 95), (312, 79), (354, 77), (363, 85), (384, 88),
                         (396, 103), (440, 105), (452, 96), (560, 94), (572, 108), (X1, 110), (X1, VH)]).intersection(settings.BEHIND)
         sc.addp(rock, 'back2')
         sc.addp(props.dark_side(sc, rock, 318, tilt=20).intersection(rock), 'prop', 0.55, 0.6)
@@ -270,7 +272,7 @@ def hike(k):
     settings.sky(sc, 206, 24)
     mountain(sc)
     if k == 'coast':
-        middle = fill_below(curve_through([(X0, 178), (180, 177), (252, 171), (300, 158), (340, 143), (420, 136), (600, 140), (X1, 138)]))
+        middle = fill_below(curve_through([(X0, 178), (180, 177), (252, 171), (296, 157), (312, 149.5), (340, 142), (420, 136), (600, 140), (X1, 138)]))
         sc.addp(middle, 'back1')
     else:
         hill(sc, 156, 14, 260, 5.2, 0.3)
@@ -281,7 +283,7 @@ def hike(k):
     elif k == 'coast':
         props.cairn(sc, 236, 196, 0.9)
     elif k == 'tropical':
-        props.palms(sc, (212, 186, 84, -0.1), (228, 189, 60, 0.12))
+        props.palms(sc, (210, 186, 84, -0.1), (230, 189, 60, 0.12))
     if k in BY_THE_SEA + ('countryside',):
         props.beside(sc, 402, 173, far=True)
     else:
@@ -299,17 +301,17 @@ def hike(k):
     f, pack, poles = hiker(x, y + 3.6, h, HIKE_SLOPE)
     sc.gear(poles, 'ink', 0.9, 0.85)
     sc.gear(pack, 'accent')
-    add_person(sc, f, path, f.body.shoes, under=(-0.3, 0.3))
+    add_person(sc, f, path, f.body.shoes, under=(-0.3, 0.3), slope=HIKE_SLOPE)
     return sc
 
 
 # ------------------------------------------------------------------ bike
-BIKE_AT = (278, 181, 15)  # the rear hub's x, the ground under the tyres and the wheel radius
+BIKE_AT = (278, 181, 15.4)  # the rear hub's x, the ground under the tyres and the wheel radius
 
 
 def bike(k):
     sc = LocalScene('Cycling in %s: a road bike on the road' % LABEL[k], k)
-    settings.env(sc, 148 if k in BY_THE_SEA else 150, sun_x=settings.PASS)
+    settings.env(sc, 148 if k in BY_THE_SEA else 150, sun_x=None if k == 'desert' else settings.PASS)
     if k in BY_THE_SEA:
         sc.addp(fill_below(line(161, 0.8, 90, 0.7)), 'verge')
         sc.addp(box(X0, 166.4, X1, 169), 'kerb')

@@ -8,7 +8,7 @@ the ground line gy under the tyres and the wheel radius r, and returns the shape
 import math
 
 from shapely import affinity
-from shapely.geometry import LineString, Point, Polygon, box
+from shapely.geometry import LineString, Point, box
 from shapely.ops import unary_union
 
 from figures import ground_shadow
@@ -55,9 +55,10 @@ def _rider(m, hip, neck, pedals, hands, tilt, look, build):
         heel, toe, ball = [((dx * c - dy * s), (dx * s + dy * c)) for dx, dy in ((HEEL, SOLE), (TOE, SOLE), (0.07, SOLE + FOOT))]
         feet.append((pedal[0] - ball[0] * h, pedal[1] - ball[1] * h))
         soles.append((heel, toe))
-    body = person(h, hip, neck, feet, hands, (-1, -1), (1, 1), soles, shoulders=0.015, hips=0.01, look=look, build=build)
+    body = person(h, hip, neck, feet, hands, (-1, -1), (1, 1), soles, shoulders=0.015, hips=0.01, look=look, build=build,
+                  throat=(0.84, 1.75))
     assert all(25 <= k <= 125 for k in body.knee_flex), 'the saddle does not fit the rider: %s' % (body.knee_flex,)
-    return body.shape, helmet(body.head, HEAD * h, tilt=8), unary_union(body.shoes)
+    return body.shape, helmet(body.head, HEAD * h, tilt=-4), unary_union(body.shoes)
 
 
 def road_bike(x0, gy, r, tyre=0.84):
@@ -80,12 +81,12 @@ def road_bike(x0, gy, r, tyre=0.84):
     ang, crank = math.radians(22), 0.17
     pedals = [P(0.40 + s * crank * math.cos(ang), 0.265 - s * crank * math.sin(ang)) for s in (1, -1)]
     parts = unary_union([bar, saddle, _cap(*pedals, w * 0.8), _drive(rear, bb, m), Point(front).buffer(w)])
-    rider, lid, shoes = _rider(m, P(0.22, 1.035), P(0.62, 1.37), pedals, (hood, P(0.91, 0.90)), (0, 14), -28, 0.72)
+    rider, lid, shoes = _rider(m, P(0.22, 1.035), P(0.62, 1.37), pedals, (hood, P(0.91, 0.90)), (0, 14), -12, 0.72)
     return dict(frame=frame, wheels=unary_union([_tyre(c, r, tyre) for c in (rear, front)]), parts=parts, rider=rider, helmet=lid, shoes=shoes)
 
 
 def gravel_bike(x0, gy, r):
-    """A gravel bike: `road_bike` on wider tyres (about 45 mm), with drops that flare out and a bag in the frame."""
+    """A gravel bike: `road_bike` on wider tyres (about 45 mm), with drops that flare out."""
     b = road_bike(x0, gy, r, tyre=0.76)
     m = 2 * r / 0.67
 
@@ -93,7 +94,6 @@ def gravel_bike(x0, gy, r):
         return (x0 + dx * m, gy - up * m)
 
     b['parts'] = unary_union([b['parts'], _cap(P(0.92, 0.77), P(0.89, 0.73), 0.03 * m)])
-    b['bag'] = Polygon([P(0.30, 0.79), P(0.77, 0.79), P(0.44, 0.40)]).buffer(-0.04 * m).buffer(0.02 * m)
     return b
 
 
@@ -119,7 +119,7 @@ def mtb(x0, gy, r):
     pedals = (P(0.61, 0.33), P(0.27, 0.33))
     parts = unary_union([fork, bar, seat, _cap(P(0.38, 0.60), P(0.56, 0.70), w * 1.4), _cap(*pedals, w * 0.8), _drive(rear, bb, m),
                          Point(front).buffer(w)])
-    rider, lid, shoes = _rider(m, P(0.24, 1.10), P(0.66, 1.41), pedals, (P(1.0, 1.06), P(0.98, 1.07)), (-4, 4), -32, 0.74)
+    rider, lid, shoes = _rider(m, P(0.24, 1.10), P(0.66, 1.41), pedals, (P(1.0, 1.06), P(0.98, 1.07)), (-4, 4), -16, 0.74)
     return dict(frame=frame, wheels=unary_union([_tyre(c, r, 0.74) for c in (rear, front)]), parts=parts, rider=rider, helmet=lid, shoes=shoes)
 
 
@@ -155,8 +155,6 @@ def add_bike(sc, b, frame='accent'):
     if 'trainer' in b:
         sc.gear(b['trainer'], 'ink', 0.8, 0.75)
     sc.gear(b['frame'], frame)
-    if 'bag' in b:
-        sc.gear(b['bag'], 'ink', 0.85, 0.8)
     sc.gear(b['parts'], 'ink', 0.95, 0.9)
     sc.figure(b['rider'])
     sc.gear(b['shoes'], 'deck')

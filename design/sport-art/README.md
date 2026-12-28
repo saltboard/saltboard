@@ -78,11 +78,11 @@ Every figure (share scenes, water-sport icons) follows these:
 | Pool swim | Freestyle swimmer with a cap, high-elbow recovery, kick splash behind |
 | Run, trail run, track, treadmill | Toe-off: see Stride; a 9° forward lean. On a trail with a small vest and a cap, running into the picture |
 | Walk | Heel strike: the front leg straight on its heel, the back foot rolling over the toe, the arms swinging opposite to the legs |
-| Hike | Up a slope of 12°, the front foot higher on the path, a rucksack, two poles, one planted ahead and one behind |
-| Skateboard | Rolling sideways, a foot over each truck, knees bent 45 to 95 degrees, shoulders turned, arms out |
-| Scooter | Upright behind a tall handlebar, one foot on the deck, the other swung back from the push, a helmet |
-| Inline skating | Low over the bent gliding leg, the other one stretched behind and to the side, so its wheels stand lower in the picture; cuffed boots with four wheels |
-| Cycling | Real geometry; a seated rider with the hands on the hoods, on the mountain bike standing with the hips back; helmet, shoes on the pedals, the chain on the visible right side |
+| Hike | Up a slope of 12°, the front foot higher on the path, a rucksack, two poles, one planted ahead and one behind, each in a hand that shows; the shadow climbs with the path |
+| Skateboard | Rolling sideways, a short foot across the deck over each truck, the hips over its middle, the knees bent 35 to 65 degrees towards nose and tail, shoulders turned, arms out |
+| Scooter | Upright behind a tall handlebar, one foot on the deck, the other straight behind the wheel with its toe just off the ground, a helmet |
+| Inline skating | Low over the bent gliding leg, whose four wheels all stand on the ground; the other leg stretched behind, its skate leaving the ground; cuffed boots |
+| Cycling | Real geometry; a seated rider with the hands on the hoods, on the mountain bike standing with the hips back; a short neck in line with the back, a helmet that is lower at the back, shoes on the pedals, the chain on the visible right side |
 | Strength, indoor cardio | No figure: still lifes (kettlebell and dumbbell; heartbeat line) |
 
 `preview_sports.py` renders every sport's scene with its figure (`previews/sports-{light,dark}.png`) to check these.
@@ -115,14 +115,17 @@ Every land scene is built for all six settings from the same figure at the same 
 - **Shore:** deep blue at the horizon, turquoise over the sand bank, pale at the beach, a line of foam and a strip of wet sand.
   A verge or a low wall lies between a road and the beach.
 - **Palms:** a slender curved trunk with a swollen base and long, feathered, drooping fronds, two to three times as tall as the
-  figure in a post, in uneven groups. The trunk and the heart of the crown have to be whole; the fronds may leave the picture.
+  figure in a post, in uneven groups. The trunk and the heart of the crown have to be whole; the fronds, which end in a thin point, may leave the picture.
+  Crowns do not merge: `props.palms` checks a group, and `shareScenePlacement` leaves out a palm that would cover another.
 - **Nothing floats:** what stands on the horizon goes down behind the land in front of it. `check_standing` in `art.py` fails
   generation when the sky shows under the sun, wherever the share image may put it.
 - **Light:** a scene knows where its sun stands (`sun_x`), and trees, rocks and peaks are dark on the other side
   (`props.lit`). The hills and peaks leave a gap for the sun (`PASS`). `ShareScenePlacementTest` checks that the sun stays
   on its side of the figure in an image without a map.
 - **Mountains:** snow caps and a summit flag only in the mountains and in winter; a rounded forested ridge in the tropics, hills
-  in the countryside, a headland that slopes into the water on a coast, bare rock behind the dunes in the desert.
+  in the countryside, a headland that slopes into the water on a coast, bare rock behind the dunes in the desert. A summit near
+  the figure lies at y 74 or below, so that a post shows it whole (`settings.peaks`).
+- **Foam** lies along the waterline and never climbs the rock (`settings.foam_line`).
 - **Footprints** only on sand and snow; elsewhere there is a path.
 
 ## Core and parts

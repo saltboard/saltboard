@@ -409,7 +409,8 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
     no sun.
   - **Props** (palms, trees, rocks, buoys) move sideways to the nearest free place,
     shrink to 70 % where they may, or are left out. None is cut by an edge, hidden under the panel or before the sun; only
-    the fronds of a palm may run out of the picture.
+    the fronds of a palm may run out of the picture. A prop that would cover more than a third of the width of another is
+    left out.
   - **Landmarks** (summit flag, the padel court's glass wall) stay in place: they are shown when there is room beside a core
     of at least 80 % of its size, else left out. The small trees of a row stay too, except those that something would cut.
   - The ground runs out of the picture on purpose: a court, a road, a wave, a mountain, the windows of the hall.

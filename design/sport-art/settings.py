@@ -155,6 +155,9 @@ class LocalScene(Scene):
 # Loose stones lie here only: the share image never shows more of a land scene (`ShareScenePlacementTest`).
 SEEN = (-60, 660)
 
+# What a post without a map shows around the figure of a land scene (`ShareScenePlacementTest`): a summit there is whole.
+IN_POST, TOP_OF_POST = (150, 430), 74
+
 # What stands behind the ground ends above the scene's bottom row (`art.check_bottom_row`), where the ground covers it.
 BEHIND = box(X0, -2, X1, 205)
 
@@ -183,7 +186,7 @@ def sky(sc, sun_x=None, sun_r=28):
     # The sky runs well below the horizon, so troughs in the backdrop never open a gap.
     sc.addg(box(X0, -2, X1, HORIZON + 40), 'sky', 0, HORIZON)
     sc.sun_x = sun_x
-    r = sun_r * (1.25 if sc.setting == 'desert' else 0.8 if sc.setting == 'winter' else 1.0)
+    r = sun_r * (1.15 if sc.setting == 'desert' else 0.8 if sc.setting == 'winter' else 1.0)
     sun = Point(sun_x, HORIZON + 2).buffer(r, quad_segs=24).intersection(box(X0, -2, X1, HORIZON))
     sc.addg(sun, 'sun', HORIZON - r, HORIZON)
     sc.sun(sun)
@@ -224,6 +227,14 @@ def sea(sc, y):
     sc.addp(unary_union(bank), 'foam', 0.75, 0.4)
 
 
+def foam_line(sc, waterline):
+    """The foam where the land meets the water. It lies on the water, so it may come towards the viewer only slowly: a steep line
+    would climb the rock."""
+    for (ax, ay), (bx, by) in zip(waterline, waterline[1:]):
+        assert abs(by - ay) <= 0.5 * abs(bx - ax), '%s: the foam climbs at x %.0f' % (sc.name, ax)
+    sc.addp(stroke(waterline, 1.6), 'foam', 0.9, 0.55)
+
+
 def headland(sc, y):
     """A headland on the side away from the sun: its grassy back falls to a rocky tip that slopes into the water, where the foam
     lies. It runs out of the picture, so it is background."""
@@ -240,8 +251,7 @@ def headland(sc, y):
     sc.addp(grass_.intersection(land), 'back1')
     rocks_ = unary_union([Polygon(at([(a, -7), (a + 2, b), (a + 6, b + 1), (a + 11, -7)])) for a, b in ((22, -2), (31, 0), (46, -1))])
     sc.addp(rocks_, 'stone2')
-    foam = [(300 + s * dx, HORIZON + up) for dx, up in ((14, 6.6), (30, 7.6), (50, 7.2), (74, 9.2), (120, 8.8), (200, 9.6), (760, 9.4))]
-    sc.addp(stroke(foam, 1.6), 'foam', 0.85, 0.5)
+    foam_line(sc, [(300 + s * dx, HORIZON + up) for dx, up in ((14, 6.6), (30, 7.6), (50, 7.2), (74, 9.2), (120, 8.8), (200, 9.6), (760, 9.4))])
 
 
 def dunes(sc, rows):
@@ -264,6 +274,8 @@ def peaks(sc, tops, key, shade, snow):
     """Rocky peaks through [tops] with their shaded faces and snow caps [snow] deep. Returns their summits."""
     mtn = Polygon(tops + [(X1, 205), (X0, 205)])
     summits = peaks_of(tops)
+    near = [y for x, y in summits if IN_POST[0] < x < IN_POST[1]]
+    assert min(near) >= TOP_OF_POST, '%s: a summit at y %.0f is cut by the top of the image' % (sc.name, min(near))
     sc.addp(mtn, key)
     sc.addp(rock_faces(mtn, summits, sc.sun_x), shade)
     sc.addp(snowcaps([p for p in summits for _ in (0, 1)], snow).intersection(mtn), 'snow', 0.97, 0.9)
@@ -275,8 +287,8 @@ def low_at(y, amp, lam, x=PASS):
     return line(y, amp, lam, -math.pi / 2 - 2 * math.pi * x / lam)
 
 
-# The peaks of the mountains: their tops and the valleys between them, with a wide gap at PASS.
-PEAKS = [(X0, 92), (-300, 62), (-200, 110), (-90, 60), (30, 104), (92, 68), (166, 121), (252, 122), (326, 58), (378, 92), (424, 72), (500, 112),
+# The peaks of the mountains: their tops and the valleys between them, with a saddle of two slopes under the sun.
+PEAKS = [(X0, 92), (-300, 62), (-200, 110), (-90, 60), (30, 104), (92, 78), (178, 114.5), (218, 122.5), (258, 114.5), (326, 77), (378, 100), (424, 84), (500, 112),
          (600, 64), (700, 108), (820, 60), (920, 106), (X1, 80)]
 
 

@@ -350,7 +350,7 @@ change nothing for them (`SportMotif.isIndoor`, `sceneChanges`).
 | Treadmill (`treadmill_running`, `indoor_running`, `virtual_run`) | a runner on the belt facing the console | hall |
 | Road cycling (`road_biking`, `cycling`, `e_bike_fitness`) | a road bike on the road | every setting |
 | Mountain biking (`mountain_biking`, `e_bike_mountain`) | a full-suspension bike on a rocky singletrack | every setting |
-| Gravel (`gravel_cycling`, `cyclocross`) | a gravel bike with a frame bag on a dirt road | every setting |
+| Gravel (`gravel_cycling`, `cyclocross`) | a gravel bike on a dirt road | every setting |
 | Indoor cycling (`indoor_cycling`, `virtual_ride`) | a road bike on a smart trainer | hall |
 
 No card decoration. A city setting is deliberately left out: the classifier cannot tell a city from the countryside

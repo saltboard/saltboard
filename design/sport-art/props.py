@@ -30,26 +30,26 @@ def dark_side(sc, g, x, tilt=0.0):
 # ------------------------------------------------------------------ palms
 def _frond(heart, angle, length, droop, width):
     """A feathered frond: a rib that leaves the [heart] at [angle] (degrees above the horizontal) and droops, with leaflets on
-    both sides, the lower ones longer as they hang. One closed outline with a tooth for each leaflet."""
+    both sides, the lower ones longer as they hang and all shorter towards the thin tip. One closed outline with a tooth for each leaflet."""
     r = math.radians(angle)
 
     def rib(t):
-        return (heart[0] + math.cos(r) * length * t, heart[1] - math.sin(r) * length * t + droop * length * t * t)
+        return (heart[0] + math.cos(r) * length * t, heart[1] - math.sin(r) * length * t + droop * length * (0.55 * t * t + 0.6 * t ** 3))
 
-    n = 11
+    n = 12
     sides = {1: [], -1: []}
     for i in range(n):
-        t = 0.10 + 0.86 * i / n
+        t = 0.10 + 0.90 * i / (n - 1)
         (ax, ay), (bx, by) = rib(t), rib(t + 0.02)
         ln = math.hypot(bx - ax, by - ay)
         ux, uy = (bx - ax) / ln, (by - ay) / ln
-        reach = width * math.sin(math.pi * (0.24 + 0.72 * t))
+        reach = width * math.sin(math.pi * (0.24 + 0.76 * t))
         for s in sides:
             nx, ny = -uy * s, ux * s
             hang = 1.15 if ny > 0 else 0.62
             sides[s] += [(ax + nx * reach * 0.16, ay + ny * reach * 0.16),
                          (ax + ux * reach * 0.62 + nx * reach * hang, ay + uy * reach * 0.62 + ny * reach * hang + 0.12 * reach)]
-    return Polygon([heart] + sides[1] + [rib(1.09)] + sides[-1][::-1]).buffer(0)
+    return Polygon([heart] + sides[1] + [rib(1.06)] + sides[-1][::-1]).buffer(0)
 
 
 FRONDS_BACK = ((78, 0.36, 0.30), (32, 0.43, 0.52), (152, 0.43, 0.52), (-14, 0.38, 0.42), (196, 0.38, 0.42))
@@ -79,10 +79,15 @@ def palm_shape(x, y, h, lean, seed=0):
     return trunk, crown(FRONDS_BACK), crown(FRONDS_FRONT), nuts, heart
 
 
+CROWNS_APART = 0.3  # the least distance of the hearts of two palms in a group, as a share of their heights together
+
+
 def palms(sc, *each):
     """A group of palms, each (x, y, height, lean): one prop. Their trunks and hearts have to be whole; the ends of the fronds
     may run out of the picture, as the crown of a tall palm does in a photo."""
     shapes = [palm_shape(*p, seed=i + int(p[2])) for i, p in enumerate(each)]
+    for (_, _, _, _, a), (_, _, _, _, b), p, q in zip(shapes, shapes[1:], each, each[1:]):
+        assert math.dist(a, b) >= CROWNS_APART * (p[2] + q[2]), 'two crowns merge into one'
     whole = unary_union([g for trunk, _, _, nuts, _ in shapes for g in (trunk, nuts)])
     with sc.part('Prop', whole=whole, min_scale=MIN_SCALE):
         for trunk, back, front, nuts, _ in shapes:
@@ -198,7 +203,7 @@ def beside(sc, x, y, far=False):
         if far:
             palms(sc, (x, y - 8, 62, -0.14))
         else:
-            palms(sc, (x - 9, y, 104, -0.12), (x + 11, y + 3, 78, 0.13))
+            palms(sc, (x - 13, y, 104, -0.12), (x + 16, y + 3, 78, 0.13))
         return
     rows = [(x, y - 3, 0.62)] if far else [(x + 22, y - 4, 0.68), (x - 5, y, 1.08)]
     with sc.part('Prop', min_scale=MIN_SCALE):

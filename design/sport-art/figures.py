@@ -330,9 +330,9 @@ def ice_skater(origin, h=40.0):
 
 
 def treadmill(x, gy, s=1.0):
-    """A treadmill, the runner facing right: a long low deck (belt about 1.5 m) with a roller at each end, two uprights
+    """A treadmill, the runner facing right: a long low deck (belt about 2 m, a little stretched so that a whole stride fits) with a roller at each end, two uprights
     at the front up to a console at about 1.3 m, side handrails. s = units per metre. Returns (frame, belt)."""
-    L = 1.6 * s
+    L = 2.1 * s
     deck_top = gy - 0.2 * s
     belt = box(x - L / 2, deck_top, x + L / 2, deck_top + 0.05 * s)
     base = unary_union([box(x - L / 2 - 0.05 * s, deck_top + 0.05 * s, x + L / 2 + 0.1 * s, gy - 0.03 * s)
@@ -344,5 +344,5 @@ def treadmill(x, gy, s=1.0):
     upright = _cap(up_base, top, 0.05 * s)
     console = affinity.rotate(box(top[0] - 0.22 * s, top[1] - 0.12 * s, top[0] + 0.12 * s, top[1] + 0.04 * s)
                               .buffer(0.02 * s), -18, origin=top)
-    rail = _cap((x + L / 2 - 0.18 * s, gy - 1.05 * s), (x + 0.05 * s, gy - 1.0 * s), 0.035 * s)
+    rail = _cap((x + L / 2 - 0.18 * s, gy - 1.05 * s), (x + L / 2 - 0.6 * s, gy - 1.02 * s), 0.035 * s)
     return unary_union([base, upright, console, rail]), belt

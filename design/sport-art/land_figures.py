@@ -128,18 +128,21 @@ def cap(f, brim=0.115):
 
 
 def helmet(head, r, facing=1, tilt=0.0):
-    """A cycle helmet on a head of radius [r]: longer than the head, round in front and drawn out at the back."""
+    """A cycle helmet on a head of radius [r]: a smooth shell, a little longer than the head and lower at the back."""
     cx, cy = head
-    pts = [(1.12, -0.28), (1.0, -0.72), (0.55, -1.08), (-0.1, -1.18), (-0.8, -0.98), (-1.3, -0.45), (-1.15, -0.12),
-           (-0.5, -0.3), (0.4, -0.36)]
-    g = Polygon([(cx + facing * a * r, cy + b * r) for a, b in pts]).buffer(-0.2 * r, quad_segs=8).buffer(0.32 * r, quad_segs=8)
+    shell = affinity.scale(Point(-0.1, -0.16).buffer(1, quad_segs=24), 1.26, 1.08)
+    above = Polygon([(2, -0.46), (-2, 0.18), (-2, -3), (2, -3)])
+    g = shell.intersection(above).buffer(-0.12, quad_segs=8).buffer(0.12, quad_segs=8)
+    g = affinity.translate(affinity.scale(g, facing * r, r, origin=(0, 0)), cx, cy)
     return affinity.rotate(g, tilt * facing, origin=head)
 
 
-def shadow(f, x0, x1, height=0.035):
-    """The soft flat shadow on the ground under [f], from [x0] to [x1] of its height around the hip."""
+def shadow(f, x0, x1, height=0.035, slope=0.0):
+    """The soft flat shadow on the ground under [f], from [x0] to [x1] of its height around the hip; on a path that climbs by
+    [slope] degrees in the direction of the figure it climbs too, through the toe of the back foot."""
     cx = f.body.hip[0] + f.facing * (x0 + x1) / 2 * f.h
-    return ground_shadow(cx, f.ground + 0.002 * f.h, (x1 - x0) / 2 * f.h, height * f.h)
+    toe = (f.body.shoes[1].bounds[2 if f.facing > 0 else 0], f.ground)
+    return affinity.rotate(ground_shadow(cx, f.ground + 0.002 * f.h, (x1 - x0) / 2 * f.h, height * f.h), -slope * f.facing, origin=toe)
 
 
 def trekking_pole(hand, tip):
@@ -154,7 +157,7 @@ def trekking_pole(hand, tip):
 def hiker(x, ground, h, slope, facing=1):
     """A hiker going up a [slope] (degrees), the front foot higher on it, with a rucksack and two poles, one planted ahead
     and one behind. [ground]: the height of the path under the back foot. Returns (figure, rucksack, poles)."""
-    f = posed(x, ground, h, 14, ((46, 52, -slope), (-17, 8, 16)), ((34, 62), (-34, 44)), facing, look=-4, build=0.98)
+    f = posed(x, ground, h, 14, ((46, 52, -slope), (-17, 8, 16)), ((34, 62), (-50, 20)), facing, look=-4, build=0.98)
     rise = math.tan(math.radians(slope))
 
     def path(px):
@@ -165,7 +168,8 @@ def hiker(x, ground, h, slope, facing=1):
     gap = path(f.body.feet[0][0]) - front.bounds[3]
     assert -0.02 * h < gap < 0.05 * h, 'the front foot is %.1f above the path' % gap
     ahead, behind = f.body.hands
-    tips = [(px, path(px)) for px in (ahead[0] + facing * 0.13 * h, behind[0] - facing * 0.30 * h)]
+    assert (f.body.hip[0] - behind[0]) * facing > 0.1 * h, 'the hand of the back pole is hidden behind the body'
+    tips = [(px, path(px)) for px in (ahead[0] + facing * 0.13 * h, behind[0] - facing * 0.17 * h)]
     return f, pack(f), unary_union([trekking_pole(hd, t) for hd, t in zip(f.body.hands, tips)])
 
 
@@ -183,17 +187,19 @@ def skateboard(x, gy, h):
 
 
 def skateboarder(x, gy, h):
-    """A skateboarder rolling to the right: sideways on the board with a foot over each truck, low on bent knees, the
-    shoulders turned and the arms out. Returns (person, deck, wheels)."""
+    """A skateboarder rolling to the right: sideways on the board with a foot over each truck, the hips over its
+    middle, the knees bent towards nose and tail, the shoulders turned and the arms out. Returns (person, deck, wheels)."""
     deck, wheels, top = skateboard(x, gy, h)
 
     def P(dx, up):
         return (x + dx * h, top - up * h)
 
-    soles = (((-0.03, 0.026), (0.06, 0.028)), ((-0.035, 0.026), (0.05, 0.028)))
-    body = person(h, P(-0.055, 0.40), P(0.045, 0.70), (P(0.15, 0.044), P(-0.165, 0.044)), (P(0.40, 0.62), P(-0.33, 0.71)),
-                  (-1, -1), (1, -1), soles, shoulders=0.075, hips=0.04, look=12)
-    assert all(45 <= k <= 95 for k in body.knee_flex), 'a skater bends the knees: %s' % (body.knee_flex,)
+    # The feet lie across the deck: from the side they are short.
+    soles = (((-0.026, 0.026), (0.034, 0.028)), ((-0.034, 0.028), (0.026, 0.026)))
+    body = person(h, P(0.018, 0.458), P(0.112, 0.742), (P(0.155, 0.044), P(-0.155, 0.044)), (P(0.42, 0.635), P(-0.27, 0.70)),
+                  (-1, 1), (1, -1), soles, shoulders=0.075, hips=0.04, look=8)
+    assert all(35 <= k <= 65 for k in body.knee_flex), 'a skater stands on open knees: %s' % (body.knee_flex,)
+    assert abs(body.hip[0] - x) < 0.05 * h, 'the hips are not over the middle of the board'
     x0, _, x1, _ = deck.bounds
     assert all(x0 < s.bounds[0] and s.bounds[2] < x1 for s in body.shoes), 'a foot is off the board'
     return body, deck, wheels
@@ -213,23 +219,23 @@ def inline_boot(ankle, h, turn):
 
 
 def inline_skater(x, gy, h):
-    """An inline skater pushing off: low over the bent gliding leg, the other leg stretched behind and to the side, towards the
-    viewer, so its wheels stand lower in the picture; the arms swing against the legs. Returns (person, boots, wheels)."""
-    f = posed(x, gy, h, 34, ((60, 84, 0), (-32, 7, 26)), ((48, 52), (-64, 16)), 1, look=-20)
+    """An inline skater pushing off: low over the gliding leg, whose skate stands with all its wheels on the ground under the bent
+    knee; the other leg is stretched behind and its skate leaves the ground. Returns (person, boots, wheels)."""
+    f = posed(x, gy, h, 36, ((55, 66, 0), (-44, 8, 24)), ((48, 52), (-64, 16)), 1, look=-20)
     dy = gy - 0.114 * h - f.body.feet[0][1]
-    body = f.body
-    feet = [(p[0], p[1] + dy) for p in body.feet]
-    side = (feet[1][1] - feet[0][1]) / h
-    assert 0.02 <= side <= 0.1, 'the push goes to the side: %.2f' % side
-    skates = [inline_boot(feet[0], h, 0), inline_boot(feet[1], h, 12)]
-    return (affinity.translate(body.shape, 0, dy), *(unary_union(part) for part in zip(*skates)))
+    glide, push = [inline_boot((fx, fy + dy), h, turn) for (fx, fy), turn in zip(f.body.feet, (0, 24))]
+    lift = (gy - push[1].bounds[3]) / h
+    assert all(abs(w.bounds[3] - gy) < 0.01 * h for w in glide[1].geoms), 'the gliding skate is not on the ground'
+    assert 0.0 <= lift <= 0.08, 'the pushing skate is %.2f above the ground' % lift
+    return (affinity.translate(f.body.shape, 0, dy), *(unary_union(part) for part in zip(glide, push)))
 
 
 def scooter_rider(x, gy, h):
-    """A kick scooter rolling to the right: one foot on the low deck, the other leg swung back from the push, upright behind a
+    """A kick scooter rolling to the right: one foot on the low deck, the other leg straight behind the wheel after the
+    push, upright behind a
     tall handlebar held with both hands. Returns (person, frame, wheels, helmet)."""
     r = 0.062 * h
-    rear, front = (x - 0.24 * h, gy - r), (x + 0.33 * h, gy - r)
+    rear, front = (x - 0.17 * h, gy - r), (x + 0.33 * h, gy - r)
     deck_y = gy - 0.055 * h
     head = (front[0] - 0.085 * h, gy - 0.60 * h)
     neck = (front[0] - 0.02 * h, gy - 0.16 * h)
@@ -251,11 +257,14 @@ def scooter_rider(x, gy, h):
     spine = 0.29
     a = math.radians(13)
     shoulder = (hip[0] + math.sin(a) * spine * h, hip[1] - math.cos(a) * spine * h)
-    knee_a, bend = math.radians(-20), math.radians(48)
+    knee_a, bend = math.radians(-34), math.radians(2)
     kick = (hip[0] + math.sin(knee_a) * THIGH * h + math.sin(knee_a - bend) * SHIN * h,
             hip[1] + math.cos(knee_a) * THIGH * h + math.cos(knee_a - bend) * SHIN * h)
     t = math.radians(58)
     back = tuple((dx * math.cos(t) - dy * math.sin(t), dx * math.sin(t) + dy * math.cos(t)) for dx, dy in ((HEEL, SOLE), (TOE, SOLE)))
     body = person(h, hip, shoulder, (foot, kick), ((head[0] - 0.02 * h, head[1] - 0.01 * h), (head[0] - 0.05 * h, head[1])),
                   (-1, -1), (1, 1), (((HEEL, 0.028), (TOE, 0.03)), back), shoulders=0.02, hips=0.01, look=2)
+    toe = body.shoes[1].bounds
+    assert body.knee_flex[1] <= 15 and 0.02 * h <= gy - toe[3] <= 0.1 * h, 'the pushing leg kneels'
+    assert toe[2] < rear[0] - r, 'the pushing foot is on the wheel'
     return body, frame, wheels, helmet(body.head, HEAD * h)

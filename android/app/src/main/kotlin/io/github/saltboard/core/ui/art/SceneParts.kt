@@ -70,6 +70,18 @@ data class ScenePartPlace(val dx: Float, val scale: Float) {
         box.centerX + dx + box.width / 2f * scale,
         box.bottom,
     )
+
+    /** All that is painted of [part] at this place, scaled around the middle of the foot of its box. */
+    fun ofPainted(part: ScenePart): SceneBox {
+        val x = part.box.centerX
+        val foot = part.box.bottom
+        return SceneBox(
+            x + dx + (part.painted.left - x) * scale,
+            foot + (part.painted.top - foot) * scale,
+            x + dx + (part.painted.right - x) * scale,
+            foot + (part.painted.bottom - foot) * scale,
+        )
+    }
 }
 
 /**

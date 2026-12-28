@@ -357,7 +357,7 @@ def skate(k):
     sc = FamScene('Skateboarding: a skater rolling along the promenade, low with the arms out', k)
     path_env(sc)
     sc.foreground()
-    body, deck, wheels = skateboarder(300, PATH_Y, 55)
+    body, deck, wheels = skateboarder(300, PATH_Y, 52)
     sc.shadow(ground_shadow(300, PATH_Y + 0.2, 17, 1.6))
     sc.gear(wheels, 'ink', 0.95, 0.9)
     sc.fig(body.shape)
@@ -369,8 +369,8 @@ def inline(k):
     sc = FamScene('Inline skating: a skater pushing off along the promenade', k)
     path_env(sc)
     sc.foreground()
-    body, boots, wheels = inline_skater(300, PATH_Y, 48)
-    sc.shadow(ground_shadow(293, PATH_Y + 1.6, 20, 2.2))
+    body, boots, wheels = inline_skater(300, PATH_Y, 50)
+    sc.shadow(ground_shadow(299, PATH_Y + 0.4, 21, 1.7))
     sc.fig(body)
     sc.gear(boots, 'accent3')
     sc.gear(wheels, 'ink', 0.95, 0.9)
@@ -685,7 +685,7 @@ def track(k):
     land_env(sc)
     sc.foreground()
     # infield grass and the track in its warm tartan with white lane lines
-    sc.add(box(X0, 156, X1, 166), solid('#6DB27A'), solid('#2C5238'))
+    sc.add(box(X0, 156, X1, 168), solid('#6DB27A'), solid('#2C5238'))
     tartan = box(X0, 166, X1, VH + 2)
     sc.add(tartan, lin(0, 166, 0, VH, (0, '#D8673F', 1), (1, '#B9502F', 1)),
            lin(0, 166, 0, VH, (0, '#7A3A27', 1), (1, '#5E2C1F', 1)))
@@ -702,10 +702,13 @@ def treadmill_run(k):
     hall_env(sc)
     sc.foreground()
     gy = 196
-    frame, belt = treadmill(300, gy, M)
+    frame, belt = treadmill(309, gy, M)
     sc.gear(frame, 'ink', 0.85, 0.8)
     sc.gear(belt, 'rail', 0.95, 1.0)
     f = runner(300, gy - 0.2 * M, 44)
+    post = frame.intersection(box(0, 0, 600, gy - 0.3 * M)).bounds[0]
+    knee = f.body.shoes[0].bounds[2]
+    assert post > max(f.body.hands[0][0], knee) + 0.1 * M, 'the runner hits the console'
     sc.fig(f.body.shape)
     add_shoes(sc, f)
     return sc
@@ -747,7 +750,7 @@ def mtb_ride(k):
 
 
 def gravel(k):
-    sc = FamScene('Gravel riding: a gravel bike with a frame bag on a dirt road', k)
+    sc = FamScene('Gravel riding: a gravel bike on a dirt road', k)
     land_env(sc)
     sc.foreground()
     road = box(X0, 170, X1, 189)
@@ -762,8 +765,8 @@ def gravel(k):
         blades = [Polygon([(x + d, 190.5), (x + d * 1.8, 190.5 - up), (x + d + 1.6, 190.5)])
                   for x, up in ((x + r.uniform(-9, 9), r.uniform(3, 6)) for x in range(*settings.SEEN, 26)) for d in (-2.0, 0.0, 2.0)]
         sc.addp(unary_union(blades), 'verge' if k in BY_THE_SEA else 'ground2')
-    sc.shadow(bike_shadow(276, 183, 15))
-    add_bike(sc, gravel_bike(276, 183, 15), 'accent2')
+    sc.shadow(bike_shadow(276, 183, 15.4))
+    add_bike(sc, gravel_bike(276, 183, 15.4), 'accent2')
     return sc
 
 
