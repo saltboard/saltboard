@@ -221,8 +221,12 @@
         <item>média %1$s</item>
         <item>@string/act_run_max</item>
         <item>máxima %1$s</item>
+        <item>@string/act_zones_source_default</item>
+        <item>Zonas predefinidas com frequência cardíaca máxima de %1$s batimentos por minuto</item>
         <item>@string/fitness_vo2_change_before</item>
         <item>%1$s em comparação com os %2$s dias anteriores</item>
+        <item>@string/metric_legend_usual_band</item>
+        <item>A faixa sombreada é a sua frequência cardíaca em repouso habitual (média de %1$s dias ± %2$s batimentos por minuto).</item>
         <item>@string/metric_min</item>
         <item>Mínimo</item>
         <item>@string/metric_avg</item>

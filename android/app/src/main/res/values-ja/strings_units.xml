@@ -141,6 +141,10 @@
     <string name="unit_spoken_years">%1$s 歳</string>
     <!-- TalkBack: the short labels of this language, each followed by its spoken form in whole words -->
     <string-array name="spoken_labels" tools:ignore="InconsistentArrays">
+        <item>@string/act_zones_source_default</item>
+        <item>最大心拍数、毎分 %1$s 拍に基づくデフォルトゾーン</item>
+        <item>@string/metric_legend_usual_band</item>
+        <item>網かけの帯は普段の安静時心拍数です（%1$s 日平均 ± 毎分 %2$s 拍）。</item>
         <item>@string/trends_active_kcal</item>
         <item>アクティブキロカロリー</item>
     </string-array>

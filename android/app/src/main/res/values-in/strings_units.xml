@@ -163,6 +163,8 @@
         <item>Zona bawaan dari denyut jantung maksimum %1$s denyut per menit</item>
         <item>@string/fitness_vo2_change_before</item>
         <item>%1$s dibandingkan %2$s hari sebelumnya</item>
+        <item>@string/metric_legend_usual_band</item>
+        <item>Pita berarsir adalah denyut jantung istirahat Anda yang biasa (rata-rata %1$s hari ± %2$s denyut per menit).</item>
         <item>@string/metric_min</item>
         <item>Minimum</item>
         <item>@string/metric_max</item>

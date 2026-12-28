@@ -140,6 +140,10 @@
     <string name="unit_spoken_years">%1$s세</string>
     <!-- TalkBack: the short labels of this language, each followed by its spoken form in whole words -->
     <string-array name="spoken_labels" tools:ignore="InconsistentArrays">
+        <item>@string/act_zones_source_default</item>
+        <item>최대 심박수 분당 %1$s회 기준 기본 영역</item>
+        <item>@string/metric_legend_usual_band</item>
+        <item>음영은 평소 안정 시 심박수 범위예요(%1$s일 평균 ± 분당 %2$s회).</item>
         <item>@string/trends_active_kcal</item>
         <item>활동 킬로칼로리</item>
     </string-array>

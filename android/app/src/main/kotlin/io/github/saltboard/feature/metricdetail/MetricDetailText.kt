@@ -17,6 +17,7 @@ import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.GuideNumbers
 import io.github.saltboard.core.ui.components.SaltboardCard
+import io.github.saltboard.core.ui.readInWords
 import io.github.saltboard.core.ui.signed
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import kotlin.math.abs
@@ -36,7 +37,12 @@ internal fun AboutCard(metric: DetailMetric) {
                 stringResource(R.string.metric_about_title),
                 style = MaterialTheme.typography.titleMedium,
             )
-            Text(aboutText(metric), style = MaterialTheme.typography.bodyMedium)
+            val about = aboutText(metric)
+            Text(
+                about,
+                Modifier.readInWords(about),
+                style = MaterialTheme.typography.bodyMedium,
+            )
             if (metric == DetailMetric.Sleep) {
                 Text(
                     stringResource(R.string.metric_about_sleep_need),

@@ -243,6 +243,8 @@
         <item>Default zones from a maximum heart rate of %1$s beats per minute</item>
         <item>@string/fitness_vo2_change_before</item>
         <item>%1$s compared with the %2$s days before</item>
+        <item>@string/metric_legend_usual_band</item>
+        <item>The shaded band is your usual resting heart rate (%1$s-day average ± %2$s beats per minute).</item>
         <item>@string/metric_min</item>
         <item>Minimum</item>
         <item>@string/metric_avg</item>

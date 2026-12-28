@@ -32,6 +32,7 @@ import io.github.saltboard.core.ui.components.quietRowDetailStyle
 import io.github.saltboard.core.ui.components.rowValue
 import io.github.saltboard.core.ui.components.spokenDifference
 import io.github.saltboard.core.ui.components.spokenRowValue
+import io.github.saltboard.core.ui.inWords
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.signedInt
 import io.github.saltboard.core.ui.spokenDuration
@@ -95,7 +96,7 @@ internal fun WeighInCount(state: MetricDetailUiState, count: Int) {
 
 /** [text], with [value] at its end or under it; TalkBack reads [spoken]. */
 @Composable
-private fun Fact(text: String, value: String? = null, spoken: String = text) {
+private fun Fact(text: String, value: String? = null, spoken: String = text.inWords()) {
     BesideOrBelow(
         wide = WidePart.Main,
         gap = SaltboardSpacing.xs,

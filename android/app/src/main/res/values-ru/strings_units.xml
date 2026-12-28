@@ -250,6 +250,8 @@
         <item>Дни высокой интенсивности в неделю</item>
         <item>@string/fitness_factor_average_target</item>
         <item>Среднее, число недель: %1$d, цель Garmin %2$s</item>
+        <item>@string/metric_legend_usual_band</item>
+        <item>Затенённая полоса — ваш обычный пульс покоя (среднее за %1$s дней ± %2$s удара в минуту).</item>
         <item>@string/metric_min</item>
         <item>Минимум</item>
         <item>@string/metric_avg</item>

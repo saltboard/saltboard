@@ -232,12 +232,20 @@
         <item>Zones par défaut, fréquence cardiaque maximale de %1$s battements par minute</item>
         <item>@string/fitness_factor_rhr</item>
         <item>Fréquence cardiaque au repos</item>
+        <item>@string/fitness_about_age</item>
+        <item>Estimation par Garmin de votre forme comparée à celle de personnes d’âges différents. Les montres récentes utilisent l’intensité de votre activité, la fréquence cardiaque au repos et la masse grasse ou l’IMC ; certaines autres, votre VO2 max. Considérez-la comme une tendance, pas comme une mesure.</item>
+        <item>@string/metric_why_empty_fitness_age</item>
+        <item>Garmin calcule l’âge physique à partir de votre activité, de la fréquence cardiaque au repos et de la masse grasse ou de l’IMC, sur certaines montres à partir de la VO2 max.</item>
+        <item>@string/metric_legend_usual_band</item>
+        <item>La bande ombrée est votre fréquence cardiaque au repos habituelle (moyenne sur %1$s jours ± %2$s battements par minute).</item>
         <item>@string/metric_min</item>
         <item>Minimum</item>
         <item>@string/metric_avg</item>
         <item>Moyenne</item>
         <item>@string/metric_max</item>
         <item>Maximum</item>
+        <item>@string/metric_about_heart_rate</item>
+        <item>La fréquence cardiaque au repos est votre fréquence cardiaque typique la plus basse au repos, mesurée sur la journée. Le graphique Jour montre votre fréquence cardiaque sur toute la journée.</item>
         <item>@string/today_bb_high_at</item>
         <item>Maximum %1$s à %2$s</item>
         <item>@string/today_bb_low_at</item>
@@ -246,6 +254,12 @@
         <item>Fréquence cardiaque au repos</item>
         <item>@string/today_spo2_lowest</item>
         <item>minimum %1$s %%</item>
+        <item>@string/today_insight_r1</item>
+        <item>Votre fréquence cardiaque au repos a augmenté et votre VFC est sous votre niveau habituel. Votre corps est peut-être sous tension : envisagez une journée tranquille.</item>
+        <item>@string/today_insight_r2</item>
+        <item>Votre fréquence cardiaque au repos est plus élevée que d’habitude depuis quelques jours. La chaleur, une semaine chargée ou le manque de repos peuvent jouer.</item>
+        <item>@string/trends_rhr_hot_season</item>
+        <item>Les mois chauds élèvent souvent la fréquence cardiaque au repos.</item>
         <item>@string/trends_active_kcal</item>
         <item>Kilocalories actives</item>
         <item>@string/clock_format_12h</item>

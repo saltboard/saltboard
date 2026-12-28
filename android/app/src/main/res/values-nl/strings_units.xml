@@ -192,6 +192,10 @@
         <item>gemiddeld %1$s</item>
         <item>@string/act_run_max</item>
         <item>maximaal %1$s</item>
+        <item>@string/act_zones_source_default</item>
+        <item>Standaardzones bij een maximale hartslag van %1$s slagen per minuut</item>
+        <item>@string/metric_legend_usual_band</item>
+        <item>De gekleurde band is je gebruikelijke hartslag in rust (gemiddelde van %1$s dagen ± %2$s slagen per minuut).</item>
         <item>@string/metric_min</item>
         <item>Minimum</item>
         <item>@string/metric_avg</item>

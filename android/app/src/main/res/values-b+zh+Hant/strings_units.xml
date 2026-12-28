@@ -139,6 +139,11 @@
     </plurals>
     <string name="unit_spoken_vo2max_fraction">%1$s 毫升每公斤每分鐘</string>
     <string name="unit_spoken_years">%1$s 歲</string>
-    <!-- TalkBack: this language has no short labels to say in whole words -->
-    <string-array name="spoken_labels" tools:ignore="InconsistentArrays" />
+    <!-- TalkBack: the short labels of this language, each followed by its spoken form in whole words -->
+    <string-array name="spoken_labels" tools:ignore="InconsistentArrays">
+        <item>@string/act_zones_source_default</item>
+        <item>預設區間，基於最大心率每分鐘 %1$s 次</item>
+        <item>@string/metric_legend_usual_band</item>
+        <item>陰影帶是你平時的靜止心率（%1$s 天平均 ± 每分鐘 %2$s 次）。</item>
+    </string-array>
 </resources>

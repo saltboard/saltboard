@@ -279,6 +279,9 @@
     </plurals>
     <string name="unit_spoken_vo2max_fraction">&#x200F;%1$s مليلتر لكل كيلوغرام في الدقيقة</string>
     <string name="unit_spoken_years">&#x200F;%1$s سنة</string>
-    <!-- TalkBack: this language has no short labels to say in whole words -->
-    <string-array name="spoken_labels" tools:ignore="InconsistentArrays" />
+    <!-- TalkBack: the short labels of this language, each followed by its spoken form in whole words -->
+    <string-array name="spoken_labels" tools:ignore="InconsistentArrays">
+        <item>@string/act_zones_source_default</item>
+        <item>النطاقات الافتراضية من أقصى نبض %1$s نبضة في الدقيقة</item>
+    </string-array>
 </resources>

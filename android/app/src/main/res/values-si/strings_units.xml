@@ -171,6 +171,10 @@
         <item>සාමාන්‍ය හෘද ස්පන්දනය</item>
         <item>@string/act_stat_max_hr</item>
         <item>උපරිම හෘද ස්පන්දනය</item>
+        <item>@string/act_zones_source_default</item>
+        <item>උපරිම හෘද ස්පන්දනය මිනිත්තුවට ස්පන්දන %1$s මත පදනම් වූ පෙරනිමි කලාප</item>
+        <item>@string/metric_legend_usual_band</item>
+        <item>අඳුරු කළ තීරුව ඔබේ සුපුරුදු විවේක හෘද ස්පන්දනයයි (දින %1$sක සාමාන්‍යය ± මිනිත්තුවට ස්පන්දන %2$s).</item>
         <item>@string/today_vitals_rhr</item>
         <item>@string/fitness_factor_rhr</item>
         <item>@string/trends_active_kcal</item>

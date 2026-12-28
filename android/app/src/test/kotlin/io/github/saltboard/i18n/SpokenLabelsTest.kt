@@ -14,8 +14,8 @@ import org.w3c.dom.NodeList
 
 /**
  * The pairs of a short label and its spoken form in whole words (`R.array.spoken_labels`,
- * docs/ux-i18n.md 4) in every language: every label with an abbreviation has one, and no spoken form
- * has an abbreviation. `SpokenLabelsScreensTest` checks that the screens use them.
+ * docs/ux-i18n.md 4) in every language: every text with an abbreviation has one, also a whole
+ * sentence, and no spoken form has an abbreviation or a unit symbol. `SpokenLabelsScreensTest` checks that the screens use them.
  */
 class SpokenLabelsTest {
     private val res: File = listOf(File("src/main/res"), File("app/src/main/res"))
@@ -57,27 +57,54 @@ class SpokenLabelsTest {
     }
 
     @Test
-    fun everyLabelWithAnAbbreviationHasItsSpokenForm() {
+    fun everyTextWithAnAbbreviationHasItsSpokenForm() {
         val missing = Abbreviations.BY_FOLDER.keys.flatMap { folder ->
             val spoken = pairs(folder).map { it.key }.toSet()
-            val base = strings(folder)
-            val shown = if (folder == REGIONAL_BASE) {
-                base.toList() + strings(REGIONAL).toList()
-            } else {
-                base.toList()
-            }
-            shown.filter { (key, text) ->
-                key !in spoken && isLabel(key, text) &&
+            shown(folder).filter { (key, text) ->
+                key !in spoken && !key.startsWith("unit_") && key !in NOT_READ &&
                     Abbreviations.inText(folder, text).isNotEmpty()
             }.map { (key, text) -> "$folder $key: $text" }
         }
         assertEquals("in R.array.spoken_labels", emptyList<String>(), missing)
     }
 
-    /** A sentence is no label; a unit and what TalkBack never reads need no pair. */
-    private fun isLabel(key: String, text: String): Boolean {
-        val sentence = text.endsWith('.') && text.length > LONGEST_LABEL
-        return !sentence && !key.startsWith("unit_") && key !in NOT_READ
+    /** The strings of [folder], for Portuguese also what Portugal says differently. */
+    private fun shown(folder: String): List<Pair<String, String>> {
+        val base = strings(folder).toList()
+        return if (folder == REGIONAL_BASE) base + strings(REGIONAL).toList() else base
+    }
+
+    /**
+     * A text with a value and a unit that one language reads in words is read in words wherever it
+     * has the symbol, and no spoken form has the symbol itself.
+     */
+    @Test
+    fun aValueWithAUnitIsReadAlikeInEveryLanguage() {
+        val folders = Abbreviations.BY_FOLDER.keys
+        val withUnit = folders.associateWith { folder ->
+            shown(folder).filter { (_, text) -> hasUnit(folder, text) }.map { it.first }.toSet()
+        }
+        val inWords = folders.flatMap { folder ->
+            pairs(folder).map { it.key }.filter { it in withUnit.getValue(folder) }
+        }.toSet()
+        assertTrue("$inWords", "act_zones_source_default" in inWords)
+        val missing = folders.flatMap { folder ->
+            val spoken = pairs(folder)
+            val symbols = spoken.filter { hasUnit(folder, it.spoken) }.map { it.key }
+            val unpaired =
+                (inWords intersect withUnit.getValue(folder)) - spoken.map { it.key }.toSet()
+            (unpaired + symbols).map { "$folder $it" }
+        }
+        assertEquals("reads the symbol", emptyList<String>(), missing)
+    }
+
+    /** Whether a value in [text] stands before a unit symbol of the language of [folder]. */
+    private fun hasUnit(folder: String, text: String): Boolean {
+        val strings = strings(folder)
+        return UNITS.any { unit ->
+            val symbol = Regex.escape(strings.getValue(unit))
+            Regex("""%\d\$[sd] ?$symbol(?![\p{L}\p{M}])""").containsMatchIn(text)
+        }
     }
 
     @Test
@@ -125,10 +152,10 @@ class SpokenLabelsTest {
         const val REGIONAL = "values-b+pt+PT"
         const val REGIONAL_BASE = "values-pt"
 
-        /** A text that ends in a full stop and is longer is a sentence. */
-        const val LONGEST_LABEL = 25
+        /** The symbols that stand behind a value in a text. */
+        val UNITS = listOf("unit_bpm", "unit_kcal", "unit_min")
 
-        /** Labels that are only drawn, with what TalkBack reads instead. */
+        /** Texts that are only drawn, with what TalkBack reads instead. */
         val NOT_READ = setOf(
             // The header of an activity's chart: the sentence of the chart.
             "act_chart_summary",

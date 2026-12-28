@@ -171,6 +171,10 @@
         <item>சராசரி இதயத் துடிப்பு</item>
         <item>@string/act_stat_max_hr</item>
         <item>அதிகபட்ச இதயத் துடிப்பு</item>
+        <item>@string/act_zones_source_default</item>
+        <item>அதிகபட்ச இதயத் துடிப்பு நிமிடத்துக்கு %1$s துடிப்புகள் அடிப்படையிலான இயல்புநிலை மண்டலங்கள்</item>
+        <item>@string/metric_legend_usual_band</item>
+        <item>நிழலிட்ட பட்டை உங்கள் வழமையான ஓய்வு நிலை இதயத் துடிப்பு (%1$s நாள் சராசரி ± நிமிடத்துக்கு %2$s துடிப்புகள்).</item>
         <item>@string/today_vitals_rhr</item>
         <item>@string/fitness_factor_rhr</item>
         <item>@string/trends_active_kcal</item>

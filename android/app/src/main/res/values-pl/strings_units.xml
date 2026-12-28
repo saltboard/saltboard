@@ -250,8 +250,12 @@
         <item>średnio %1$s</item>
         <item>@string/act_run_max</item>
         <item>maksymalnie %1$s</item>
+        <item>@string/act_zones_source_default</item>
+        <item>Domyślne strefy z tętna maksymalnego, w uderzeniach na minutę: %1$s</item>
         <item>@string/fitness_factor_average_target</item>
         <item>Średnia z %1$d tygodni, cel Garmina %2$s</item>
+        <item>@string/metric_legend_usual_band</item>
+        <item>Zacieniony pas to Twoje zwykłe tętno spoczynkowe (średnia z %1$s dni ± %2$s uderzenia na minutę).</item>
         <item>@string/metric_min</item>
         <item>Minimum</item>
         <item>@string/metric_avg</item>

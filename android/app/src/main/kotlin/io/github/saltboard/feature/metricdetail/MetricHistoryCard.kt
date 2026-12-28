@@ -85,7 +85,9 @@ internal fun HistoryCard(
             description = description,
             onSelect = { selected = it },
         )
-        historyLegend(metric, band)?.let { LegendText(it) }
+        historyLegend(metric, band)?.let { shown ->
+            LegendText(shown, historyLegend(metric, band, spoken = true) ?: shown)
+        }
         // Selected point + "Show day" (changes the selected date, the hero and the Day chart).
         selected?.let { i ->
             val p = points.getOrNull(i) ?: return@let
@@ -125,14 +127,18 @@ internal fun SleepScoreLine(points: List<HistoryPoint>, labels: List<String>) {
 /**
  * The History chart's legend under it: what the shaded usual [band] is, or that it is still being
  * learned (resting HR), or what HRV's and SpO2's lines are; null when there is nothing to explain.
- * Sleep draws its own [ChartLegend] ([SleepHistoryChart]).
+ * Sleep draws its own [ChartLegend] ([SleepHistoryChart]). [spoken] is TalkBack's form.
  */
 @Composable
-private fun historyLegend(metric: DetailMetric, band: ClosedFloatingPointRange<Double>?): String? {
+private fun historyLegend(
+    metric: DetailMetric,
+    band: ClosedFloatingPointRange<Double>?,
+    spoken: Boolean = false,
+): String? {
     val hrvDays = GuideNumbers.hrvAverageDays()
     return when (metric) {
         DetailMetric.HeartRate -> if (band != null) {
-            usualBandLegend()
+            usualBandLegend(spoken)
         } else {
             stringResource(R.string.metric_building_baseline)
         }

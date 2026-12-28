@@ -200,6 +200,8 @@
         <item>Standardbereiche mit einer maximalen Herzfrequenz von %1$s Schlägen pro Minute</item>
         <item>@string/fitness_vo2_change_before</item>
         <item>%1$s gegenüber den %2$s Tagen davor</item>
+        <item>@string/metric_legend_usual_band</item>
+        <item>Der schattierte Streifen ist deine übliche Ruheherzfrequenz (%1$s-Tage-Schnitt ± %2$s Schläge pro Minute).</item>
         <item>@string/metric_min</item>
         <item>Minimum</item>
         <item>@string/metric_avg</item>
