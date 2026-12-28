@@ -70,7 +70,8 @@ and one below 240 dp.
   the average speed (`2:05 /500 m`, meters in both unit systems), comes right after the distance and the time,
   which move to the front (`withSplitTile`), so a chosen lap leads with them too: rowers and the rowing machine's monitor judge a session by these three.
 - **Moving** (`movingTimeOf`): the time the average pace or speed counts (`health.md` §5), right after it on runs, walks,
-  rides and rowing, and only where it reads differently from the duration. Swims and other water sports always have it.
+  rides and rowing, and only where it reads differently from the duration. Swims and other water sports have it whenever the
+  API gives a usable one.
 - **One ⓘ rule:** an ⓘ on a tile **always** means the tile is tappable and opens its info sheet;
   a tile with nothing to explain has no ⓘ. The ⓘ is the same everywhere: 12 sp `Icons.Outlined.Info` in
   `onSurfaceVariant`, inline right after the label's last word (inline text content, so it follows the text even
@@ -487,10 +488,11 @@ image. Nothing changes in Garmin Connect: the join exists in Saltboard only (ADR
   per part and a dotted line per break, true to scale (a very short part or break stays visible; a break is never
   wider than the longest part), and under it each part's number, its value of the hero metric and its time. There is no
   clock time and no length of a break.
-- **Totals** (`outingTotals`): waves, riding time, distance, duration, calories and climb are sums, and a sum
+- **Totals** (`outingTotals`): waves, riding time, distance, duration, moving time, calories and climb are sums, and a sum
   exists only when every part has the value. Max speed, max heart rate and longest wave are the best of the parts;
   with waves, only parts with waves count for the speed. Average heart rate is weighted by duration, average speed is
-  the whole distance over the whole moving time. The longest wave is a distance, "Riding time" the active time of the FIT
+  the whole distance over the whole moving time. The moving time can be chosen as a number of the image where it reads
+  differently from the duration. The longest wave is a distance, "Riding time" the active time of the FIT
   files, as for one activity. There is no sweat line.
 - **Tracks:** one per part in its own color and line style (solid, dashed, dotted, dash and dot) with its number at the
   start, so parts differ without color too; no line crosses a break. Numbers at the same spot move side by side. Run
@@ -546,7 +548,9 @@ the phone is offline. From top to bottom:
 3. One map with every track, each with its color, line style and number at its start; no line crosses a break.
 4. The heart rate over the time of day, each part counted from its own start as on its detail, with a gap for each break
    that says how long it was. A break longer than the longest part is drawn as long as that part.
-5. A table of the parts and the whole with units. Where its columns do not fit (a large font, many parts), each number
+5. A table of the parts and the whole with units. The row "Moving", the time the average pace or speed counts, stands under
+   "Recorded" when the moving time of the whole is known and reads differently from it; a part without a stop has its whole
+   duration there. Where its columns do not fit (a large font, many parts), each number
    has a line of its own. TalkBack reads one row at a time.
 6. The break and the time from start to finish.
 7. **Share** in full width at the bottom opens the image of all parts.
