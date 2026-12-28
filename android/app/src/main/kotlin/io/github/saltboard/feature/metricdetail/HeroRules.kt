@@ -176,10 +176,7 @@ internal val MetricDetailUiState.fitnessGap: FitnessGap
     }
 
 /** The numbers in the head of the two fitness estimates. */
-internal sealed interface FitnessHeroModel {
-    /** Garmin's whole number. */
-    val number: Int
-}
+internal sealed interface FitnessHeroModel
 
 /**
  * The VO2max of the shown sport.
@@ -194,19 +191,14 @@ internal data class Vo2Hero(
     val recent: Vo2Medians?,
     val years: Vo2YearsChange?,
     val showsLastChange: Boolean,
-) : FitnessHeroModel {
-    override val number: Int get() = status.latest.rounded
-}
+) : FitnessHeroModel
 
 /** The fitness age, its [change] over the range and the ages Garmin sent with it. */
-internal data class AgeHero(override val number: Int, val change: Change?, val ages: GarminAges) :
+internal data class AgeHero(val age: Double, val change: Change?, val ages: GarminAges) :
     FitnessHeroModel
 
 /** The actual and the achievable age of a [FitnessAge]; null where Garmin sent none. */
 internal data class GarminAges(val actual: Int?, val achievable: Double?) {
-    /** [achievable] as it is written, a whole number. */
-    val achievableYears: Int? get() = achievable?.let(FitnessMath::roundHalfUp)
-
     companion object {
         fun of(age: FitnessAge?) = GarminAges(
             actual = age?.chronologicalAge?.takeIf { it > 0 },
@@ -246,7 +238,7 @@ private fun MetricDetailUiState.ageHero(): AgeHero? {
     val (_, latest) = MetricDetailMath.latestOnOrBefore(history.primary, date) ?: return null
     val window = MetricDetailMath.window(date, range)
     return AgeHero(
-        number = FitnessMath.roundHalfUp(latest),
+        age = latest,
         change = FitnessMath.fitnessAgeChange(history.primary.filterKeys { it in window }),
         ages = GarminAges.of(shownFitnessAge()),
     )

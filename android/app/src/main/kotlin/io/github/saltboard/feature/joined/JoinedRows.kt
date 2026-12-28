@@ -40,6 +40,7 @@ private val TABLE_KINDS = listOf(
     SessionMetricKind.Waves,
     SessionMetricKind.RidingTime,
     SessionMetricKind.Duration,
+    SessionMetricKind.MovingTime,
     SessionMetricKind.Distance,
     SessionMetricKind.MaxSpeed,
     SessionMetricKind.LongestWave,

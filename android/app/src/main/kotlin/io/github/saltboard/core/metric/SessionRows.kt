@@ -50,6 +50,8 @@ private fun totalOf(parts: List<ActivityListItem>): ActivityListItem {
     return parts.first().copy(
         activityName = parts.map { it.activityName }.distinct().singleOrNull(),
         duration = totals.durationSeconds,
+        // Nor the first one's: the average speed is that of all parts.
+        movingDuration = null,
         distance = totals.distanceMeters,
         averageSpeed = totals.averageSpeedMps,
         maxSpeed = totals.maxSpeedMps,

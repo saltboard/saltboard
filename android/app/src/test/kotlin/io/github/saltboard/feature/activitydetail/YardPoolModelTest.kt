@@ -42,7 +42,7 @@ class YardPoolModelTest {
     private val summary = ActivitySummary(
         distance = 274.32,
         duration = 360.0,
-        averageMovingSpeed = 0.9144,
+        averageSpeed = 0.9144,
         averageStrokeDistance = 1.8288,
     )
 

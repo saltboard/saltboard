@@ -32,10 +32,10 @@ people and never advises (`health.md` §1). It has no period to step through and
 │ Show earlier                             │
 ╰──────────────────────────────────────────╯
 ╭ Fitness age ──────╮╭ Resting HR ─────────╮
-│ 35 years          ││ 52 bpm              │
+│ 35.4 years        ││ 52 bpm              │
 │ ──○──●─────•──    ││ average of 28 days  │
 │ Actual age 41     ││ ∿∿∿∿∿∿∿∿            │
-│ Achievable 32     ││ 53           51     │
+│ Achievable 32.0   ││ 53           51     │
 ╰───────────────────╯╰─────────────────────╯
 ╭ Your watch is still getting to know you ─╮  first weeks only
 ╭ Over the last months ────────────────────╮
@@ -129,7 +129,7 @@ does not estimate it. The average of the last 14 full days with a bar for each; 
 
 | Tile | Value | Under it |
 |---|---|---|
-| Fitness age | Garmin's fitness age, `35 years` | the achievable (ring), own (large dot) and actual age (dark dot) on one scale, and both others in words; "Updated 30 Nov" and muted when it is of one of the 7 days before |
+| Fitness age | Garmin's fitness age with one decimal, `35.4 years` | the achievable (ring), own (large dot) and actual age (dark dot) on one scale, and both others in words, the achievable one with a decimal, the actual one in whole years; "Updated 30 Nov" and muted when it is of one of the 7 days before |
 | Resting HR | the mean of the last 28 full days | "average of 28 days", the course of these days, its first and last value with their days |
 | Sleep | the mean of the last 28 nights | "average of 28 nights" and a bar for each |
 

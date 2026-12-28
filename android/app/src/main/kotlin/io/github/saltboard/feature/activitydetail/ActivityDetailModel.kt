@@ -10,6 +10,7 @@ import io.github.saltboard.core.metric.HotSeason
 import io.github.saltboard.core.metric.LengthPace
 import io.github.saltboard.core.metric.PaceLength
 import io.github.saltboard.core.metric.SessionNumbers
+import io.github.saltboard.core.metric.averageSpeedMps
 import io.github.saltboard.core.metric.isOpenWater
 import io.github.saltboard.core.metric.isRowing
 import io.github.saltboard.core.metric.sessionNumbers
@@ -294,10 +295,11 @@ fun buildActivityDetailUi(
             ActivityRuns.swimUnit(activity.typeKey, runs, units),
         ),
         if (isRowing(activity.typeKey)) {
-            ActivityFormat.pacePerLength(movingSpeedOf(summary), PaceLength.Rowing500m)
+            ActivityFormat.pacePerLength(summary.averageSpeedMps, PaceLength.Rowing500m)
         } else {
             null
         },
+        movingTimeOf(summary),
     )
     val lapsUi = buildLapsUi(
         buildLapsModel(activity.typeKey, runs, units),
@@ -355,9 +357,9 @@ fun buildActivityDetailUi(
             units = units,
             elevationUnreliable = elevationUnreliable,
             bandLaps = lapWindows(lapsUi?.model?.segments.orEmpty()),
-        ),
+        )?.withAverageSpeed(summary.averageSpeedMps, units),
         expectsTrack = summary.startLatitude != null && summary.startLongitude != null,
         expectsHeartRate = (summary.averageHR ?: 0.0) > 0.0,
-        expectsSpeed = speedChart && (summary.averageSpeed ?: 0.0) > 0.0,
+        expectsSpeed = speedChart && summary.averageSpeedMps != null,
     )
 }

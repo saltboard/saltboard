@@ -91,7 +91,7 @@ object AllMetrics {
         DetailMetric.Vo2Max -> parts.vo2?.valueOrNull?.let { vo2(it, parts.today) }
 
         DetailMetric.FitnessAge -> parts.fitnessAge?.valueOrNull?.let { (age, date) ->
-            FitnessMath.fitnessAgeTile(age)?.let { MetricReading(it.age.toDouble(), date) }
+            FitnessMath.fitnessAgeTile(age)?.let { MetricReading(it.age, date) }
         }
 
         DetailMetric.Weight ->

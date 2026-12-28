@@ -58,7 +58,7 @@ class SwimDistanceTest {
     fun theShareImageAndTheDetailAgreeWithTheRow() {
         val swim = Activity(
             activityTypeDTO = ActivityType(typeKey = OPEN_WATER),
-            summaryDTO = ActivitySummary(distance = 1_850.0, averageMovingSpeed = 0.8),
+            summaryDTO = ActivitySummary(distance = 1_850.0, averageSpeed = 0.8),
         )
         val (metric, imperial) = UnitSystem.entries.map { activityMetrics(swim, null, it) }
         assertEquals("1,850 m", metric.hero?.run { "$number $unit" })

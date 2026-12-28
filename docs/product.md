@@ -207,12 +207,12 @@ Sources:
 
 | Type (`typeKey`) | Key stats (`summaryDTO`) | Charts (`details` keys) |
 |---|---|---|
-| `running` (+ `treadmill_running`) | distance, duration, avg pace (from `averageSpeed`), avg/max HR, `elevationGain`, `averageRunCadence`, `averagePower`, `calories`, `trainingEffect` | HR, pace, elevation, cadence, power |
+| `running` (+ `treadmill_running`) | distance, duration, moving time, avg pace (`health.md` §5), avg/max HR, `elevationGain`, `averageRunCadence`, `averagePower`, `calories`, `trainingEffect` | HR, pace, elevation, cadence, power |
 | `walking`, `hiking` | distance, duration, pace, `steps`, avg HR, `elevationGain`, calories | HR, elevation |
 | `open_water_swimming` | distance, duration, pace /100 m, `averageSWOLF`, `totalNumberOfStrokes`, `averageSwimCadence`, `averageTemperature`, avg HR | HR, swim cadence, speed |
 | `wakesurfing` (+ `wakeboarding_v2`) | duration, `movingDuration`, distance, `maxSpeed` (km/h), avg speed, avg/max HR, calories | HR, speed |
 | `cycling` | distance, duration, avg/max speed (km/h), `elevationGain`, avg HR, power if present | HR, speed, elevation |
-| `indoor_rowing`, `rowing_v2` | distance, duration, avg split /500 m (from `averageMovingSpeed`, meters in both unit systems), then the stats of the machine or the water sport | HR (+ speed on the water) |
+| `indoor_rowing`, `rowing_v2` | distance, duration, avg split /500 m (`health.md` §5, meters in both unit systems), then the stats of the machine or the water sport | HR (+ speed on the water) |
 | `indoor_cardio` and others | duration, avg/max HR, calories, `trainingEffect`, `steps` if > 0 | HR |
 
 **Map:**

@@ -139,7 +139,7 @@ class ScopeTalkBackTest {
             summaryDTO = ActivitySummary(
                 distance = 8_000.0,
                 duration = 2_700.0,
-                averageMovingSpeed = 2.8,
+                averageSpeed = 2.8,
             ),
         )
         val ui = buildActivityDetailUi(run, null, null, null)

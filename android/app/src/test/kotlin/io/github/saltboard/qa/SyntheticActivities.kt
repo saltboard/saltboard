@@ -43,7 +43,7 @@ data class SyntheticActivity(
         beginTimestamp = start.atZone(zone).toInstant().toEpochMilli(),
         duration = durationSeconds,
         elapsedDuration = durationSeconds + 120,
-        movingDuration = durationSeconds - 60,
+        movingDuration = if (distanceMeters == null) 0.0 else durationSeconds * MOVING_SHARE,
         distance = distanceMeters,
         calories = durationSeconds / 6,
         averageHR = 138.0.takeIf { heartRate },
@@ -79,7 +79,6 @@ data class SyntheticActivity(
                 elapsedDuration = elapsedDuration,
                 elevationGain = elevationGain,
                 averageSpeed = averageSpeed,
-                averageMovingSpeed = averageSpeed,
                 maxSpeed = maxSpeed,
                 calories = calories,
                 averageHR = averageHR,
@@ -92,8 +91,16 @@ data class SyntheticActivity(
         )
     }
 
-    private companion object {
-        val GARMIN_LOCAL: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+    companion object {
+        /**
+         * The part of the time in motion, the rest are stops: the pace of the moving time then
+         * differs visibly from that of the whole duration.
+         */
+        const val MOVING_SHARE = 0.9
+
+        private val GARMIN_LOCAL: DateTimeFormatter = DateTimeFormatter.ofPattern(
+            "yyyy-MM-dd HH:mm:ss",
+        )
     }
 }
 
@@ -140,7 +147,7 @@ enum class SyntheticActivityKind(
         "fit_walk_laps_synthetic.zip",
         strokeMeters = 2.1,
     ),
-    Cycling("road_biking", 10, "Road ride", "fit_run_laps_synthetic.zip"),
+    Cycling("road_biking", 10, "Road ride", "fit_run_charts_synthetic.zip"),
 
     /** A sport outside the app's groups; only in the data sets that name it. */
     Skiing(
@@ -195,9 +202,28 @@ fun newestKind(dataSet: QaDataSet): SyntheticActivityKind? = when (dataSet) {
 fun newestFitFixture(dataSet: QaDataSet): String? = when (dataSet) {
     QaDataSet.WalkWithIndoorLaps -> "fit_walk_indoor_synthetic.zip"
     QaDataSet.YardPoolSwim -> "fit_pool_yards_synthetic.zip"
-    QaDataSet.RoadRide -> "fit_run_charts_synthetic.zip"
     else -> null
 }
+
+/** The distance (m) and the time in motion (s) of a synthetic FIT file with a pace or speed chart. */
+internal data class FileTotals(val meters: Double, val seconds: Double) {
+    val speedMps: Double get() = meters / seconds
+}
+
+/**
+ * The totals of the file of [kind] or its own [fixture], as `make_synthetic_fit.py` writes them, so
+ * the summary of an activity agrees with its charts and laps; null where no chart shows a speed.
+ */
+internal fun fileTotals(kind: SyntheticActivityKind, fixture: String): FileTotals? =
+    if (kind == SyntheticActivityKind.OpenWater) null else FILE_TOTALS[fixture]
+
+private val FILE_TOTALS = mapOf(
+    "fit_run_laps_synthetic.zip" to FileTotals(8_040.0, 3_940.0),
+    "fit_run_charts_synthetic.zip" to FileTotals(3_420.0, 1_140.0),
+    "fit_walk_laps_synthetic.zip" to FileTotals(2_500.0, 2_000.0),
+    "fit_walk_indoor_synthetic.zip" to FileTotals(3_000.0, 2_400.0),
+    "fit_hike_synthetic.zip" to FileTotals(3_380.0, 3_380.0),
+)
 
 /** How many sessions in a row the newest day of [dataSet] has: friends take turns on the board. */
 fun newestSessions(dataSet: QaDataSet): Int = when (dataSet) {

@@ -181,9 +181,10 @@ class HeroRulesTest {
             ),
         )
         val running = vo2.fitnessHero() as Vo2Hero
-        assertEquals(42, running.number)
+        assertEquals(42, running.status.latest.rounded)
         assertFalse(running.status.stale)
-        assertEquals(45, vo2.copy(vo2Choice = Vo2Sport.Cycling).fitnessHero()!!.number)
+        val cycling = vo2.copy(vo2Choice = Vo2Sport.Cycling).fitnessHero() as Vo2Hero
+        assertEquals(45, cycling.status.latest.rounded)
         assertNull(vo2.copy(date = yesterday.minusDays(1)).fitnessHero())
     }
 
@@ -233,10 +234,9 @@ class HeroRulesTest {
             ),
         )
         val hero = age.fitnessHero() as AgeHero
-        assertEquals(34, hero.number)
+        assertEquals(33.5, hero.age, 0.0)
         assertEquals(Direction.Down, hero.change?.direction)
         assertEquals(GarminAges(40, 31.5), hero.ages)
-        assertEquals(32, hero.ages.achievableYears)
         val before = age.copy(date = sample.minusDays(1)).fitnessHero() as AgeHero
         assertEquals(GarminAges(39, null), before.ages)
         // One sample in the range has nothing to be compared with.

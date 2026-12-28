@@ -34,7 +34,7 @@ and the website.
 | Body Battery | Garmin's 0–100 estimate of your energy reserves, not a medical measurement. | integer; show high / low of the day | Mean of daily high; mean of overnight charge (the `SLEEP` events of the night ending on the day, naps excluded; a night without one is missing, not 0) | 28-day mean | ↑good (±10) |
 | SpO2 (avg) | Average blood-oxygen estimate from the wrist sensor. | %, integer | Mean | 28-day mean only | Neutral (wrist SpO2 is noisy; never color red) |
 | VO2max | Garmin's estimate of your aerobic fitness. | ml/kg/min, integer; medians 1 decimal | **Latest** value + change over the period; detail: median of 90 days against the 90 before, and yearly medians (§2.3) | His own trend, up to all years | ↑good (±1) |
-| Fitness age | Garmin's estimate of your body's age based on fitness measures. | years, integer | Latest | His previous value | ↓good (±1) |
+| Fitness age | Garmin's estimate of your body's age based on fitness measures. | years, 1 decimal | Latest | His previous value | ↓good (±1) |
 | Weight / body fat | Your most recent weigh-in. | kg, 1 decimal; % 1 decimal | Latest + mean of the period's weigh-ins | His previous month | **Neutral** (show the arrow only, no color, no judgment) |
 
 Notes:
@@ -224,12 +224,12 @@ Never generate insights from SpO2, respiration or a single HR spike.
 
 ## 5. Activity screens
 
-Common to all activities: duration, distance (if > 0), avg/max HR, active calories, **time in HR zones** (bar per zone, labeled "Z1 Warm-up … Z5 Max", using the zone boundaries in `hr_zones`), and intensity minutes. Use **moving time** for pace and speed, and show elapsed time alongside it.
+Common to all activities: duration, distance (if > 0), avg/max HR, active calories, **time in HR zones** (bar per zone, labeled "Z1 Warm-up … Z5 Max", using the zone boundaries in `hr_zones`), and intensity minutes. **One average pace and speed per activity**: the distance over the **moving time** (`movingDuration`), which the list and the details of the API both give, so every screen, the share image and TalkBack say the same (`core/metric/AverageSpeed.kt`). Where the distance or the moving time is missing or 0, or the moving time is longer than the duration (by more than the second a rounding can add), `averageSpeed` stands in for both, and no moving time is shown. The **duration** is `duration` everywhere and can hold stops, so distance over duration can be slower than the pace: the details show "Moving" beside it wherever the two times differ, and the share image and joined sessions offer it too. Rows have room for the duration only.
 
 | Type | Show | Derive / caveat |
 |---|---|---|
-| Running | Pace (min:ss /km from `averageMovingSpeed`), avg HR, cadence (steps/min), stride length, elevation gain, km splits from FIT/laps, zones | Optional **aerobic decoupling** (speed:HR ratio, 1st half ÷ 2nd half − 1) for steady runs ≥ 40 min; < 5% = "steady" |
-| Open-water swim | Distance (m; yd or mi in imperial, `ux-units.md` §1), pace **/100 m or /100 yd** (from moving speed), SWOLF, total strokes, stroke rate (spm), distance per stroke, water temp (`averageTemperature`) | GPS drifts in water: label distance "approx." Wrist HR in water is unreliable: grey out HR/zones with ⓘ "Wrist heart rate is less accurate in water" (the ⓘ opens the tile's info sheet, `ux-activity-extras.md` §1.2.1) |
+| Running | Pace (min:ss /km from the moving time), avg HR, cadence (steps/min), stride length, elevation gain, km splits from FIT/laps, zones | Optional **aerobic decoupling** (speed:HR ratio, 1st half ÷ 2nd half − 1) for steady runs ≥ 40 min; < 5% = "steady" |
+| Open-water swim | Distance (m; yd or mi in imperial, `ux-units.md` §1), pace **/100 m or /100 yd** (from the moving time), SWOLF, total strokes, stroke rate (spm), distance per stroke, water temp (`averageTemperature`) | GPS drifts in water: label distance "approx." Wrist HR in water is unreliable: grey out HR/zones with ⓘ "Wrist heart rate is less accurate in water" (the ⓘ opens the tile's info sheet, `ux-activity-extras.md` §1.2.1) |
 | Wakesurf | Session time, **ride count** (each ride is a separate ~5-min activity, so count that day's wakesurf activities, or laps if > 1), max speed (km/h) | Same HR caveat as swimming. No pace. Elevation is a sentinel (−500): hide it |
 | Walking | Steps, distance, pace, avg HR, duration | Short auto-detected walks: list them under "Other movement", not as workouts |
 | Indoor cardio | Duration, avg/max HR, zones, calories | No distance or pace |

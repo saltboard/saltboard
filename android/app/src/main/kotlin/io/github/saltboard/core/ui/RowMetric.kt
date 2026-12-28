@@ -9,6 +9,7 @@ import io.github.saltboard.R
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.LengthPace
 import io.github.saltboard.core.metric.PaceLength
+import io.github.saltboard.core.metric.averageSpeedMps
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.model.ActivityListItem
 import kotlin.math.roundToLong
@@ -67,7 +68,7 @@ internal sealed interface RowMetric {
 
 /** The key value of [item] in the list, in [units]. */
 internal fun rowMetric(item: ActivityListItem, units: UnitSystem = UnitSystem.Metric): RowMetric? =
-    rowMetric(item.typeKey, item.averageSpeed, item.maxSpeed, item.averageHR, units)
+    rowMetric(item.typeKey, item.averageSpeedMps, item.maxSpeed, item.averageHR, units)
 
 /**
  * The key value by type, in [units]: a [LengthPace] for swims (`/100 m`, `/100 yd`) and rowing (`/500 m`), pace

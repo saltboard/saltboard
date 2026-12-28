@@ -332,14 +332,14 @@ class MetricHeadStatesTest {
         val samples = mapOf(today to 33.4, today.minusDays(21) to 35.1)
         for ((garmin, line) in listOf(
             FitnessAge(chronologicalAge = 40, achievableFitnessAge = 31.5) to
-                "Actual age 40 · achievable 32 · Garmin's estimate",
+                "Actual age 40 · achievable 31.5 · Garmin's estimate",
             FitnessAge(chronologicalAge = 40) to "Actual age 40 · Garmin's estimate",
             FitnessAge(chronologicalAge = 0, achievableFitnessAge = 31.5) to "Garmin's estimate",
         )) {
             head(
                 state(DetailMetric.FitnessAge, samples).copy(fitnessAges = mapOf(today to garmin)),
-                "Fitness age, 33 years, 1.7 lower in 30 days, $line",
-                "33",
+                "Fitness age, 33.4 years, 1.7 lower in 30 days, $line",
+                "33.4",
                 "years",
                 "1.7 in 30 days",
                 line,

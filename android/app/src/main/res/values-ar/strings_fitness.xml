@@ -11,15 +11,7 @@
     <string name="fitness_unit_years">سنة</string>
     <string name="fitness_age_updated">تم التحديث %1$s</string>
     <string name="fitness_actual_age">العمر الفعلي %1$d</string>
-    <string name="fitness_achievable">القابل للتحقيق %1$d</string>
-    <plurals name="fitness_age_a11y">
-        <item quantity="zero">العمر اللياقي، %1$d سنة</item>
-        <item quantity="one">العمر اللياقي، سنة واحدة</item>
-        <item quantity="two">العمر اللياقي، سنتان</item>
-        <item quantity="few">العمر اللياقي، %1$d سنوات</item>
-        <item quantity="many">العمر اللياقي، %1$d سنة</item>
-        <item quantity="other">العمر اللياقي، %1$d سنة</item>
-    </plurals>
+    <string name="fitness_achievable">القابل للتحقيق %1$s</string>
 
     <!-- Changes: "↑ 1.7 in 90 days" (arrow drawn separately) -->
     <string name="fitness_change">&#x200F;%1$s خلال %2$s</string>
@@ -82,7 +74,7 @@
     <string name="fitness_about_vo2">تقدير Garmin لأقصى كمية أكسجين يستطيع جسمك استخدامها بأقصى جهد، لكل كيلوغرام من وزن الجسم في الدقيقة. تقدّرها ساعتك من نبض القلب أثناء الجري والمشي في الهواء الطلق (أو ركوب الدراجة مع مقياس قدرة). القيمة الأعلى تعني عمومًا لياقة أفضل؛ والأهم هو مقارنتها باتجاهك الخاص.</string>
 
     <!-- Fitness age detail -->
-    <string name="fitness_age_line">العمر الفعلي %1$d · القابل للتحقيق %2$d · تقدير Garmin</string>
+    <string name="fitness_age_line">العمر الفعلي %1$d · القابل للتحقيق %2$s · تقدير Garmin</string>
     <string name="fitness_age_line_no_achievable">العمر الفعلي %1$d · تقدير Garmin</string>
     <string name="fitness_age_line_estimate">تقدير Garmin</string>
     <string name="fitness_age_none">لا يوجد عمر لياقي من Garmin لهذا النطاق.</string>
@@ -90,7 +82,7 @@
     <string name="fitness_partial">تعذّر تحميل بعض الأسابيع</string>
     <string name="fitness_age_tooltip">&#x200F;%1$s · %2$s سنة</string>
     <string name="fitness_ref_actual">العمر الفعلي %1$d</string>
-    <string name="fitness_ref_achievable">القابل للتحقيق %1$d</string>
+    <string name="fitness_ref_achievable">القابل للتحقيق %1$s</string>
     <plurals name="fitness_age_chart_desc">
         <item quantity="zero">العمر اللياقي خلال %1$s: عدد العينات الأسبوعية %2$d، من %3$s إلى %4$s سنة.</item>
         <item quantity="one">العمر اللياقي خلال %1$s: عدد العينات الأسبوعية %2$d، من %3$s إلى %4$s سنة.</item>

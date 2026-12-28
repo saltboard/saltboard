@@ -79,7 +79,7 @@ fun spokenMetricNumber(metric: DetailMetric, number: String): String = when (met
 
     DetailMetric.Vo2Max -> spokenVo2max(number)
 
-    DetailMetric.FitnessAge -> spokenWhole(R.plurals.unit_spoken_years, number)
+    DetailMetric.FitnessAge -> stringResource(R.string.unit_spoken_years, number)
 
     DetailMetric.BodyBattery, DetailMetric.Stress, DetailMetric.Sleep, DetailMetric.Steps -> number
 }

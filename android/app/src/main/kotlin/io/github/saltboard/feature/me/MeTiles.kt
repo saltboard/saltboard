@@ -52,6 +52,7 @@ import io.github.saltboard.core.ui.components.fitnessAgeDateLine
 import io.github.saltboard.core.ui.components.fitnessAgeLines
 import io.github.saltboard.core.ui.components.fitnessAgeSpoken
 import io.github.saltboard.core.ui.components.moving
+import io.github.saltboard.core.ui.formatValue
 import io.github.saltboard.core.ui.loadingText
 import io.github.saltboard.core.ui.spokenDuration
 import io.github.saltboard.core.ui.spokenList
@@ -62,6 +63,7 @@ import io.github.saltboard.core.ui.theme.Topic
 import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import java.time.LocalDate
+import kotlin.math.abs
 
 /*
  * The tiles under the strong card of Me (docs/ux-me.md section 4): fitness age and resting heart
@@ -120,7 +122,7 @@ private fun TileRowScope.MeTileOf(
         MeTile.FitnessAge -> ValueOrSkeleton(
             tile,
             model.fitnessAge.valueOrNull,
-            FitnessAgeTile(age = 40, actualAge = 40, achievable = 40),
+            FitnessAgeTile(age = 40.0, actualAge = 40, achievable = 40.0),
             open,
         ) { age, click -> FitnessAgeTileCard(age, click) }
 
@@ -169,7 +171,7 @@ private fun TileRowScope.FitnessAgeTileCard(tile: FitnessAgeTile, onOpen: (() ->
         topic = Topic.Fitness,
         glyph = MetricGlyph.FitnessAge,
         label = tileLabel(MeTile.FitnessAge),
-        value = Format.integer(tile.age),
+        value = formatValue(DetailMetric.FitnessAge, tile.age),
         unit = stringResource(R.string.fitness_unit_years),
         spoken = fitnessAgeSpoken(tile),
         onClick = onOpen,
@@ -188,7 +190,7 @@ private fun TileRowScope.FitnessAgeTileCard(tile: FitnessAgeTile, onOpen: (() ->
  */
 @Composable
 private fun AgeScale(tile: FitnessAgeTile) {
-    val actual = tile.actualAge ?: return
+    val actual = tile.actualAge?.toDouble() ?: return
     val achievable = tile.achievable ?: return
     val fitness = SaltboardTheme.topics.of(Topic.Fitness)
     val card = fitness.block
@@ -201,15 +203,16 @@ private fun AgeScale(tile: FitnessAgeTile) {
     ) {
         val large = SCALE_HEIGHT.toPx() / 2
         val span = PlotSpan(large, size.width - large, layoutDirection == LayoutDirection.Rtl)
-        fun at(age: Int) = Offset(span.xAt((age - low).toFloat() / range), size.height / 2)
+        fun at(age: Double) = Offset(span.xAt(((age - low) / range).toFloat()), size.height / 2)
         val thick = 6.dp.toPx()
         drawLine(track, at(low), at(low + range), strokeWidth = thick, cap = StrokeCap.Round)
-        // The small marks lie on the large one, so ages that are equal all stay visible.
+        // The small marks lie on the large one, so ages that are close all stay visible.
         drawCircle(fitness.accent, large, at(tile.age))
         val ring = 4.dp.toPx()
         drawCircle(card.container, ring, at(achievable))
         drawCircle(fitness.accent, ring, at(achievable), style = Stroke(2.dp.toPx()))
-        drawCircle(card.content, if (actual == achievable) ring / 2 else ring, at(actual))
+        val covered = abs(at(actual).x - at(achievable).x) < ring
+        drawCircle(card.content, if (covered) ring / 2 else ring, at(actual))
     }
 }
 

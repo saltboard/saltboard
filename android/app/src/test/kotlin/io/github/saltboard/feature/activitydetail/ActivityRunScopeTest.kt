@@ -159,7 +159,7 @@ class ActivityRunScopeTest {
         val summary = ActivitySummary(
             distance = 8046.72,
             duration = 2400.0,
-            averageMovingSpeed = 3.0,
+            averageSpeed = 3.0,
             elevationGain = 25.0,
             strideLength = 112.0,
         )

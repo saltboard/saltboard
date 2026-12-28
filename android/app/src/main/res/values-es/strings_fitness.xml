@@ -10,12 +10,7 @@
     <string name="fitness_unit_years">años</string>
     <string name="fitness_age_updated">Actualizado %1$s</string>
     <string name="fitness_actual_age">Edad real %1$d</string>
-    <string name="fitness_achievable">Alcanzable %1$d</string>
-    <plurals name="fitness_age_a11y">
-        <item quantity="one">Edad física, %1$d año</item>
-        <item quantity="many">Edad física, %1$d de años</item>
-        <item quantity="other">Edad física, %1$d años</item>
-    </plurals>
+    <string name="fitness_achievable">Alcanzable %1$s</string>
 
     <string name="fitness_change">%1$s en %2$s</string>
     <string name="fitness_change_same">Casi igual en %1$s</string>
@@ -69,7 +64,7 @@
     </plurals>
     <string name="fitness_about_vo2">Estimación de Garmin del máximo de oxígeno que tu cuerpo puede usar a pleno esfuerzo, por kilogramo de peso y minuto. Tu reloj la calcula con la frecuencia cardiaca en carreras y caminatas al aire libre (o salidas en bici con potenciómetro). Más alto suele indicar mejor forma; compárala con tu propia tendencia.</string>
 
-    <string name="fitness_age_line">Edad real %1$d · alcanzable %2$d · estimación de Garmin</string>
+    <string name="fitness_age_line">Edad real %1$d · alcanzable %2$s · estimación de Garmin</string>
     <string name="fitness_age_line_no_achievable">Edad real %1$d · estimación de Garmin</string>
     <string name="fitness_age_line_estimate">Estimación de Garmin</string>
     <string name="fitness_age_none">Garmin no tiene edad física para este rango.</string>
@@ -77,7 +72,7 @@
     <string name="fitness_partial">Algunas semanas no se cargaron</string>
     <string name="fitness_age_tooltip">%1$s · %2$s años</string>
     <string name="fitness_ref_actual">Edad real %1$d</string>
-    <string name="fitness_ref_achievable">Alcanzable %1$d</string>
+    <string name="fitness_ref_achievable">Alcanzable %1$s</string>
     <plurals name="fitness_age_chart_desc">
         <item quantity="one">Edad física en %1$s: %2$d valor semanal, de %3$s a %4$s años.</item>
         <item quantity="many">Edad física en %1$s: %2$d de valores semanales, de %3$s a %4$s años.</item>

@@ -7,9 +7,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import io.github.saltboard.R
+import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.FitnessAgeTile
 import io.github.saltboard.core.metric.HISTORY_YEARS
@@ -18,6 +18,8 @@ import io.github.saltboard.core.stats.Direction
 import io.github.saltboard.core.stats.Tone
 import io.github.saltboard.core.ui.DateSkeleton
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.spokenMetricValue
+import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.spokenSentences
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import java.time.LocalDate
@@ -32,14 +34,17 @@ import kotlin.math.abs
 @Composable
 internal fun fitnessAgeLines(tile: FitnessAgeTile): List<String> = listOfNotNull(
     tile.actualAge?.let { stringResource(R.string.fitness_actual_age, it) },
-    tile.achievable?.let { stringResource(R.string.fitness_achievable, it) },
+    tile.achievable?.let { stringResource(R.string.fitness_achievable, Format.decimal(it)) },
 )
 
 /** What TalkBack reads for [tile]: the value, its [fitnessAgeLines], and an earlier day whole. */
 @Composable
 internal fun fitnessAgeSpoken(tile: FitnessAgeTile): String {
     val date = tile.from?.let { fitnessAgeDateLine(it, DateSkeleton.DAY_MONTH_LONG) }
-    val age = pluralStringResource(R.plurals.fitness_age_a11y, tile.age, tile.age)
+    val age = spokenParts(
+        stringResource(R.string.fitness_age),
+        spokenMetricValue(DetailMetric.FitnessAge, tile.age),
+    )
     return spokenSentences(listOf(age) + fitnessAgeLines(tile) + listOfNotNull(date))
 }
 

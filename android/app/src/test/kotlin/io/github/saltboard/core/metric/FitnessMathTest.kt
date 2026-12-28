@@ -108,11 +108,11 @@ class FitnessMathTest {
     }
 
     @Test
-    fun theFitnessAgeTileRoundsItsAgesAndNeedsAnAge() {
+    fun theFitnessAgeTileKeepsItsExactAgesAndNeedsAnAge() {
         assertNull(FitnessMath.fitnessAgeTile(null))
         assertNull(FitnessMath.fitnessAgeTile(FitnessAge(fitnessAge = 0.0)))
         assertEquals(
-            FitnessAgeTile(age = 35, actualAge = 35, achievable = 31),
+            FitnessAgeTile(age = 34.5, actualAge = 35, achievable = 30.957),
             FitnessMath.fitnessAgeTile(
                 FitnessAge(fitnessAge = 34.5, chronologicalAge = 35, achievableFitnessAge = 30.957),
             ),

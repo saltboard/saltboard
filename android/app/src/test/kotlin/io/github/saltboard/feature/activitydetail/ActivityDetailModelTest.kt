@@ -29,7 +29,7 @@ class ActivityDetailModelTest {
 
     @Test
     fun pacePerMetersFromMovingSpeed() {
-        // Real open-water swim: averageMovingSpeed 0.4730815 m/s -> 211.4 s per 100 m.
+        // Real open-water swim: 0.4730815 m/s -> 211.4 s per 100 m.
         assertEquals(
             StatValue("3:31", "/100 m", per = PaceLength.Swim100m),
             ActivityFormat.pacePerLength(0.4730815201354541, PaceLength.Swim100m),
@@ -117,8 +117,14 @@ class ActivityDetailModelTest {
     @Test
     fun wakesurfStatsHideElevationAndDimHeartRate() {
         val summary = ActivitySummary(
-            duration = 310.594, movingDuration = 227.0, distance = 745.5, maxSpeed = 5.957,
-            averageMovingSpeed = 3.284, averageHR = 99.0, maxHR = 120.0, calories = 24.0, elevationGain = -500.0,
+            duration = 310.594,
+            movingDuration = 227.0,
+            distance = 745.5,
+            maxSpeed = 5.957,
+            averageHR = 99.0,
+            maxHR = 120.0,
+            calories = 24.0,
+            elevationGain = -500.0,
         )
         val stats = statsFor(DetailKind.Wakesurf, summary)
         val labels = stats.map { it.label }

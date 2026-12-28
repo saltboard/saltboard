@@ -43,7 +43,7 @@ class ShareContentTest {
         startTimeLocal = "2031-03-05 06:41:00",
         distance = 7320.0,
         duration = 3712.0,
-        averageMovingSpeed = 1000.0 / 481.0,
+        averageSpeed = 1000.0 / 481.0,
         averageHR = 148.0,
         maxHR = 169.0,
         elevationGain = 41.0,
@@ -133,7 +133,7 @@ class ShareContentTest {
                     ActivitySummary(
                         distance = 1200.0,
                         duration = 1900.0,
-                        averageMovingSpeed = 0.89,
+                        averageSpeed = 0.89,
                     ),
                 ),
                 null,
@@ -152,7 +152,7 @@ class ShareContentTest {
             ActivityLap(it + 1, distanceMeters = 91.44, timerSeconds = 100.0, lengths = lengths)
         }
         val summary =
-            ActivitySummary(distance = 274.32, duration = 360.0, averageMovingSpeed = 0.9144)
+            ActivitySummary(distance = 274.32, duration = 360.0, averageSpeed = 0.9144)
         UnitSystem.entries.forEach { units ->
             val c = buildShareContent(
                 activity("lap_swimming", summary),

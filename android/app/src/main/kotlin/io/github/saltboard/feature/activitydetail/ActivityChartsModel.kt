@@ -113,6 +113,22 @@ data class ActivityChartsUi(
 data class ScopedCharts(val session: ActivityChartsUi, val byScope: Map<Int, ActivityChartsUi>) {
     /** Charts of scope [number] (null = whole activity); null when that lap has none. */
     fun forScope(number: Int?): ActivityChartsUi? = if (number == null) session else byScope[number]
+
+    /**
+     * The pace and the speed chart of the whole activity name its average speed [mps] (m/s), the one
+     * its stats show, instead of the average of their points; without one nothing changes.
+     */
+    fun withAverageSpeed(mps: Double?, units: UnitSystem): ScopedCharts {
+        if (mps == null) return this
+        val named = session.charts.map {
+            when (it.metric) {
+                ChartMetric.Pace -> it.copy(avg = units.paceSeconds(mps) / 60.0)
+                ChartMetric.Speed -> it.copy(avg = units.speed(mps))
+                else -> it
+            }
+        }
+        return copy(session = session.copy(charts = named))
+    }
 }
 
 /** A lap's wall-clock window (Unix epoch s) and number, for bands and lap scopes. */

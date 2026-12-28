@@ -79,7 +79,7 @@ class MeCardsFitTest(language: String) : TodayFitTest(language) {
 
     @Test
     fun theTilesAreWhole() {
-        val age = FitnessAgeTile(age = 35, actualAge = 41, achievable = 32)
+        val age = FitnessAgeTile(age = 48.8, actualAge = 41, achievable = 38.8)
         assertWhole(
             mapOf(
                 "age and heart" to { Tiles(age, sleep = null) },
@@ -118,7 +118,7 @@ class MeCardsFitTest(language: String) : TodayFitTest(language) {
             DetailMetric.Distance to 123_400.0,
             DetailMetric.Weight to 112.4,
             DetailMetric.Vo2Max to 48.0,
-            DetailMetric.FitnessAge to 35.0,
+            DetailMetric.FitnessAge to 48.8,
         )
         val day = LocalDate.of(2025, 9, 28)
         val state = AllMetricsUiState(today, values.mapValues { MetricReading(it.value, day) })

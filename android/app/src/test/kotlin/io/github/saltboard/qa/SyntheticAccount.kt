@@ -453,20 +453,37 @@ class SyntheticAccount(
         if (!hasDay(date) || daysAgo < 0 || pause) return null
         val turn = KINDS[(date.toEpochDay() / 2 % KINDS.size).toInt()]
         val kind = shown ?: newestKind(dataSet).takeIf { newest } ?: dataSet.sportOn(daysAgo, turn)
-        val duration = 1_800.0 + 3_600 * noise(date, 19)
-        // Indoor rowing at 4 m/s: a split of 2:05 /500 m.
-        val distance = when (kind) {
-            SyntheticActivityKind.Strength -> null
-            SyntheticActivityKind.LapSwimming -> dataSet.poolSwimMeters(newest)
-            SyntheticActivityKind.OpenWater -> duration * 0.85
-            SyntheticActivityKind.IndoorRowing -> duration * 4.0
-            else -> duration * 2.6
-        }
-        val id = FIRST_ACTIVITY_ID + (date.toEpochDay() - firstDay.toEpochDay())
         val fit = newestFitFixture(dataSet).takeIf { newest } ?: kind.fitFixture
+        val file = fileTotals(kind, fit)
+        // The activity a data set is about is as long as its file, any other one has its speed.
+        val whole = file?.takeIf { newest && kind == newestKind(dataSet) }
+        val moving = whole?.seconds
+            ?: ((1_800.0 + 3_600 * noise(date, 19)) * SyntheticActivity.MOVING_SHARE)
+        val duration = moving / SyntheticActivity.MOVING_SHARE
+        val distance = distanceOf(kind, moving, file, newest)
+        val id = FIRST_ACTIVITY_ID + (date.toEpochDay() - firstDay.toEpochDay())
         val usual =
             SyntheticActivity(id, kind, date.atTime(ACTIVITY_START), duration, distance, fit)
         return dataSet.unusual(daysAgo, usual)
+    }
+
+    /** Meters of an activity of [kind] with [moving] seconds in motion, at the speed of its [file]. */
+    private fun distanceOf(
+        kind: SyntheticActivityKind,
+        moving: Double,
+        file: FileTotals?,
+        newest: Boolean,
+    ): Double? = when (kind) {
+        SyntheticActivityKind.Strength -> null
+
+        SyntheticActivityKind.LapSwimming -> dataSet.poolSwimMeters(newest)
+
+        SyntheticActivityKind.OpenWater -> moving * 0.94
+
+        // A split of 2:05 /500 m.
+        SyntheticActivityKind.IndoorRowing -> moving * 4.0
+
+        else -> moving * (file?.speedMps ?: 2.9)
     }
 
     fun activity(id: Long): SyntheticActivity? = activities.firstOrNull { it.id == id }

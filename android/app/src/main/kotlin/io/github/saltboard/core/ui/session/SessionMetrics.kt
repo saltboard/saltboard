@@ -45,6 +45,9 @@ enum class SessionMetricKind {
 
     /** The time on the waves (the active time of the FIT file), not the time in the water. */
     RidingTime,
+
+    /** The time in motion, which the average pace and speed count; only where it is shorter. */
+    MovingTime,
 }
 
 /**
@@ -128,7 +131,7 @@ internal fun sessionMetrics(
     )
 }
 
-/** Distance, time, heart rate, climb and calories; each null when there is nothing to show. */
+/** Distance, times, heart rate, climb and calories; each null when there is nothing to show. */
 private fun basicMetrics(
     sport: SessionSport,
     numbers: SessionNumbers,
@@ -148,6 +151,9 @@ private fun basicMetrics(
         },
         numbers.durationSeconds.positive()
             ?.let { SessionMetric(SessionMetricKind.Duration, clock(it)) },
+        numbers.movingSeconds.positive()?.let(::clock)
+            ?.takeIf { it != numbers.durationSeconds?.let(::clock) }
+            ?.let { SessionMetric(SessionMetricKind.MovingTime, it) },
         numbers.averageHr.positive()
             ?.let {
                 SessionMetric(SessionMetricKind.AvgHr, Format.integer(it), Format.bpmSymbol())

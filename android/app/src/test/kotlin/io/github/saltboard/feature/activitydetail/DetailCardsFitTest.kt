@@ -36,7 +36,7 @@ class DetailCardsFitTest(language: String) : TodayFitTest(language) {
     private val summary = ActivitySummary(
         distance = 123_400.0,
         duration = 26 * 3_600.0 + 14 * 60 + 5,
-        averageMovingSpeed = 2.8,
+        averageSpeed = 2.8,
         maxSpeed = 11.4,
         averageHR = 158.0,
         maxHR = 187.0,

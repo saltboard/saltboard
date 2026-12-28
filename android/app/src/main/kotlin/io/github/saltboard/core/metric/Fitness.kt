@@ -51,11 +51,14 @@ data class Vo2Status(
     val stale: Boolean,
 )
 
-/** The fitness-age tile of Me. Ages are rounded half up (ux-fitness-metrics.md section 5). */
+/**
+ * The fitness-age tile of Me: the [age] and the [achievable] one as the API gives them, written with
+ * one decimal (ux-fitness-metrics.md section 5), and the actual age in whole years.
+ */
 data class FitnessAgeTile(
-    val age: Int,
+    val age: Double,
     val actualAge: Int?,
-    val achievable: Int?,
+    val achievable: Double?,
     /**
      * The earlier day the value is from, when Garmin has none for the shown day (Me,
      * [FitnessMath.AGE_LOOK_BACK_DAYS]): the tile is muted and dated, so it never reads as that
@@ -165,9 +168,9 @@ object FitnessMath {
     fun fitnessAgeTile(age: FitnessAge?, from: LocalDate? = null): FitnessAgeTile? {
         val value = age?.fitnessAge?.takeIf { it > 0.0 } ?: return null
         return FitnessAgeTile(
-            age = roundHalfUp(value),
+            age = value,
             actualAge = age.chronologicalAge?.takeIf { it > 0 },
-            achievable = age.achievableFitnessAge?.takeIf { it > 0.0 }?.let(::roundHalfUp),
+            achievable = age.achievableFitnessAge?.takeIf { it > 0.0 },
             from = from,
         )
     }

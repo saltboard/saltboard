@@ -172,7 +172,7 @@ class MePageRenderTest {
         const val DRAG_FRAMES = 20
         const val OWN_MONTHS = "You among your own months"
         const val RESTING_HR = "Resting heart rate, "
-        const val FITNESS_AGE = "Fitness age, 35 years"
+        const val FITNESS_AGE = "Fitness age, 35.4 years"
 
         /** The tab bar, and the status and gesture bars of a usual phone, in dp. */
         const val TAB_BAR_DP = 64
