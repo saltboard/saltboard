@@ -82,7 +82,7 @@ Every figure (share scenes, water-sport icons) follows these:
 - both feet are on the board and both hands on the grip they hold (`GRIP`);
 - a limb is never stretched to reach its hand or foot (`two_bones`);
 - the blade of the paddle is under water and its grip in front of the paddler's eyes;
-- arms that hang on to a boom or a rope are nearly straight (`straight`);
+- the arms of the windsurfer and the waterskier are nearly straight (`straight`);
 - the boom crosses no head, the lower tip of a hand wing is above the knees, and the swimmer's cap and the gap to the
   tow float keep their size;
 - the far shore of a lake covers the whole horizon (`check_shore`).

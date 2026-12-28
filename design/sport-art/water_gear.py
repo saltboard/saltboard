@@ -106,7 +106,7 @@ class WaterScene(Scene):
             assert off <= GRIP, '%s: the hand at %.1f, %.1f is %.1f off its grip' % ((self.name,) + tuple(hand) + (off,))
 
     def straight(self, body, most):
-        """Arms that hang on to a boom or a rope are bent by at most [most] degrees."""
+        """Fails generation when an arm of [body] is bent by more than [most] degrees."""
         assert max(body.elbow_flex) <= most, '%s: the elbows are bent by %.0f and %.0f' % ((self.name,) + body.elbow_flex)
 
     def spray(self, g, a=0.95, a_dark=0.8, behind=None):
