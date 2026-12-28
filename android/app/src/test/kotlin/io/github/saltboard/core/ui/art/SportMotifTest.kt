@@ -54,6 +54,7 @@ class SportMotifTest {
             "kayaking_v2" to SportMotif.Kayak,
             "sailing" to SportMotif.Sailing,
             "sailing_v2" to SportMotif.Sailing,
+            "sailing_race" to SportMotif.Sailing,
         )
         val gym = mapOf(
             "elliptical" to SportMotif.Elliptical,
@@ -89,17 +90,24 @@ class SportMotifTest {
 
     @Test
     fun aWordOfAnotherSportCatchesNoKeyByAccident() {
-        assertEquals(SportMotif.Padel, SportMotif.fromTypeKey("paddelball"))
-        assertEquals(SportMotif.Padel, SportMotif.fromTypeKey("paddle_tennis"))
+        listOf("padel", "paddelball", "paddle_tennis", "platform_tennis").forEach {
+            assertEquals(it, SportMotif.Padel, SportMotif.fromTypeKey(it))
+        }
         assertEquals(SportMotif.Sup, SportMotif.fromTypeKey("stand_up_paddleboarding"))
         assertEquals(SportMotif.Rowing, SportMotif.fromTypeKey("indoor_rowing"))
         assertEquals(SportMotif.Windsurf, SportMotif.fromTypeKey("windsurfing"))
         assertEquals(SportMotif.Hike, SportMotif.fromTypeKey("mountaineering"))
+        assertEquals(SportMotif.InlineSkate, SportMotif.fromTypeKey("inline_hockey"))
+        assertEquals(SportMotif.Run, SportMotif.fromTypeKey("stair_running"))
         listOf(
             "paddling",
+            "rafting",
             "whitewater_rafting_kayaking",
+            "throwing",
+            "ice_hockey",
             "parasailing",
             "american_football",
+            "flag_football",
             "disc_golf",
             "ice_climbing",
             "floor_climbing",

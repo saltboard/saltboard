@@ -375,7 +375,7 @@ of the moonlight, so that none looks like a sun.
 
 ## 8. Scene families
 
-Sports beyond the originals come in families, built once from shared parts (`design/sport-art/families.py`, `winter.py`, `courts.py`, `gym.py`, `pool.py`): an
+Sports beyond the originals come in families, built once from shared parts (`design/sport-art/families.py` lists them and their files): an
 **environment** per setting and a **foreground** per sport (figure, equipment and what it stands on). The generator
 stores each distinct part once and the app joins them (`SportArtFamilyData.kt`, `familyScene`). Every family scene
 follows the figure rules and keeps its core (§7.6) in the same place in every setting, so the share image centres it

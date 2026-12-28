@@ -141,7 +141,7 @@ enum class SportMotif(val accent: GlyphAccent) {
 
                 "surf" in k -> Surf
 
-                // Rafting shares a key with kayaking, and a raft is no kayak.
+                // A key that names rafting too may be a raft, which is no kayak.
                 "kayak" in k && "raft" !in k -> Kayak
 
                 k.startsWith("sailing") -> Sailing

@@ -365,6 +365,8 @@ class ShareScenePlacementTest {
             SportMotif.Skateboard,
             SportMotif.InlineSkate,
             SportMotif.Scooter,
+            SportMotif.Football,
+            SportMotif.Golf,
         ) + SportMotif.entries.filter { it.isWinter }
 
         /** Swimmers lie in the water. */

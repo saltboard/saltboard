@@ -853,9 +853,10 @@ of clarity. Palette: the app palette (section 7): deep blue → aqua water, whit
   wakesurf (a long wake boat + a ropeless surfer riding its wake upright), wakeboard (towed rider in the air over the wake,
   handle at the hips), surf (a surfer on a curling wave), kitesurf (a big kite high on long lines, the rider slightly in the
   air with the bar at the hips), windsurf (a sailor behind the mast on the boom), wingfoil (a rider on the foiling board
-  holding the wing up), SUP (an upright paddler), waterski (a skier leaning back on two skis). Land sports and swims have
+  holding the wing up), SUP (an upright paddler), waterski (a skier leaning back on two skis), and a rowing scull, a kayak and a
+  sailing dinghy with one person each. Land sports and swims have
   a person too: runner, trail runner, walker, hiker (backpack, pole), cyclist on a road bike, freestyle swimmer in the pool
-  and in open water, a rower on an ergometer, a lifter, a rope jumper and the players of the racket sports. People are one-colour silhouettes in the scene ink
+  and in open water, a rower on an ergometer, a lifter, a rope jumper, a climber and the players of the racket and ball games. People are one-colour silhouettes in the scene ink
   built from tapered limbs with no lumps at the joints (`design/sport-art/`); the
   runner is at toe-off, with only the back toe on the ground, and people on the ground cast a small flat shadow. The light road is a mid grey, so the dark ink keeps at least 3:1 on it in every setting. Boards point their nose where the rider travels, fins
   under the tail; equipment keeps real proportions to a person (`design/sport-art/README.md`, Figure rules).
