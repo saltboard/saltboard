@@ -23,6 +23,13 @@ def between(a, b, t):
     return tuple(p + (q - p) * t for p, q in zip(a, b))
 
 
+def add_hull(sc, hull, key):
+    """The hull in the colour [key]. It is a group of the core of its own, so that the sun may stand over it beside the person."""
+    with sc.finely():
+        sc.piece(hull, key)
+    sc.mark(hull, group='boat')
+
+
 def dipped(sc, blade, row, a=0.3):
     """Rings on the water at the [row] where a [blade] goes in, which shows through the water below it."""
     veil(sc, blade, row, a=a)
@@ -88,7 +95,7 @@ def scull():
     sc.figure(body.shape)
     sc.gear(unary_union([s for s in body.shoes]).buffer(0.1), 'accent3')
     sc.addp(stroke_line([(hip[0] - 0.09 * h, hip[1] + 0.066 * h), (hip[0] + 0.09 * h, hip[1] + 0.066 * h)], 1.6), 'rail')
-    sc.gear(hull, 'deck')
+    add_hull(sc, hull, 'deck')
     sc.addp(hull.buffer(0.3).intersection(box(X0, y - 1.6, X1, y + 4)), 'stripe')
     ball = Point(v.at(bow - 0.02, 0, 0.13)).buffer(1.5)  # the bow ball
     sc.gear(ball, 'accent2')
@@ -160,7 +167,7 @@ def kayak():
     hand, shoulder = v.at(*low_hand), (nx - math.sin(lean) * 0.035 * h, ny + math.cos(lean) * 0.035 * h)
     elbow = ik(shoulder, hand, UPPER_ARM * h, FOREARM * h, 1)
     sc.figure(unary_union([taper(shoulder, elbow, 0.042 * h, 0.034 * h), taper(elbow, hand, 0.034 * h, 0.027 * h), Point(hand).buffer(0.03 * h)]))
-    sc.gear(hull, 'accent3')
+    add_hull(sc, hull, 'accent3')
     sc.addp(stroke_line([v.at(-0.40, 0, 0.29), v.at(0.42, 0, 0.32)], 2.2), 'ink')  # the rim of the cockpit
     sc.addp(ribbon(curve([v.at(u, 0, z) for u, z in ((stern + 0.12, 0.2), (-1.2, 0.12), (0, 0.11), (1.2, 0.13), (bow - 0.25, 0.24))]), [0.8, 1.6, 1.6, 0.8]), 'deck', 0.95)
     veil(sc, hull, y + 0.5, a=0.5)
