@@ -118,7 +118,10 @@ class QaWorkflowTest {
         assertTrue(render.any { it.trim() == "VERSION_NAME=\"\$(cat ../version.txt)\"" })
     }
 
-    /** Images leave a run only as its artifact: no workflow that renders them can write (#184). */
+    /**
+     * Images leave a render only as its artifact: neither render workflow can write (#184). What
+     * publishes them, such as `readme-screenshots.yml`, has a job of its own for it.
+     */
     @Test
     fun theRenderWorkflowsCannotWriteToTheRepository() {
         listOf("qa-screenshots.yml", "qa-render.yml").forEach { name ->

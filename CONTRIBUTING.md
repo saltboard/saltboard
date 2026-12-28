@@ -101,7 +101,8 @@ paragraphs, list items, table rows, links and images, with the terms of the app 
 (`android/app/src/main/res/values-<lang>/`). `tools/check-readmes.py` compares them and checks the language line of every
 file; whether a text says the same is for the review. A translation has one line per paragraph, because Chinese and
 Japanese would show a line break as a space. The screenshots, the same in every language and each a link to its own file
-(the script checks it), are described in [docs/screenshots/README.md](docs/screenshots/README.md).
+(the script checks it), are described in [docs/screenshots/README.md](docs/screenshots/README.md); the workflow **README
+screenshots** makes them again and opens a pull request.
 
 ## Versioning
 
@@ -284,7 +285,7 @@ Studio) and JDK 21.
 | ADR dates | repo root: `grep -LE '^\*\*Date:\*\* [0-9]{4}-[0-9]{2}-[0-9]{2}$' docs/adr/[0-9]*.md` (lists ADRs without a date) | add the date line ([template](docs/adr/README.md)) |
 | Markdown (markdownlint) | repo root: `npx markdownlint-cli2 "**/*.md"` (config `.markdownlint-cli2.yaml`) | `--fix` |
 | README translations | repo root: `tools/check-readmes.py` (tests: `tools/test-check-readmes.py`) | change every file in `docs/readme/` with README.md ([README and its translations](#readme-and-its-translations)) |
-| README screenshots script | repo root: `python3 docs/screenshots/test_update.py` | |
+| README screenshots scripts | repo root: `python3 docs/screenshots/test_update.py`, `python3 docs/screenshots/test_publish.py` | |
 | Next-version script | repo root: `tools/test-next-version.sh` | |
 | Release-notes changes script | repo root: `tools/test-build-changes.sh` | |
 | QA render commit check | repo root: `tools/test-qa-render-commit-check.sh` | |

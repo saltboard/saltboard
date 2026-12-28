@@ -15,14 +15,15 @@ saltboard/
 │   └── skills/                     pr-review, security-audit, licence-audit, release, issue-triage
 ├── .github/
 │   ├── workflows/                  CI, dev build (/build), nightly, canary, release, checks, issue labels,
-│   │                               previews, focused tests, QA screenshots (callable render: qa-render.yml)
+│   │                               previews, focused tests, QA screenshots (callable render: qa-render.yml),
+│   │                               README screenshots
 │   └── ISSUE_TEMPLATE/, PULL_REQUEST_TEMPLATE.md, CODEOWNERS, labels.yml, dependabot.yml
 ├── audits/                         dated AI audit reports (audits/README.md)
 ├── privacy/                        allowed network hosts, links, dependencies, permissions and manifest components, denied SDKs
 ├── docs/                           shared specs (platform-neutral): index in docs/README.md; product.md,
 │                                   health.md, ux-*.md, setup guides, this file
 │   ├── readme/                     the README in the app's other languages
-│   ├── screenshots/                the README's screenshots, their render sets and script
+│   ├── screenshots/                the README's screenshots, their render sets and scripts
 │   └── adr/                        architecture decision records (NNNN-title.md)
 ├── fixtures/                       synthetic Personal API responses + FIT generator
 ├── design/                         icon sources, art generators
