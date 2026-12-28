@@ -318,10 +318,11 @@ class ShareScenePlacementTest {
         val bridge = painted(BRIDGE).single().bounds()
         case.parts.zip(case.place.parts).firstNotNullOfOrNull { (part, at) ->
             if (part.kind != ScenePartKind.Prop || at == null) return@firstNotNullOfOrNull null
-            // The trunk of a tree without its shadow, which lies in front of it, or the whole bench.
+            // The trunk of a tree without its shadows, each of which is there under some lights only, or
+            // the whole bench.
             val foot = part.box.bottom
             val points = part.layers.map { case.scene.layers[it] }
-                .filter { it.bounds().bottom < foot + 0.5f }
+                .filter { it.light != null && it.day != null }
                 .flatMap { it.rings().flatten() }
                 .filter { it.y >= foot - TRUNK }
             fun x(of: Float) = part.box.centerX + at.dx + (of - part.box.centerX) * at.scale
