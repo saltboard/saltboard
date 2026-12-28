@@ -95,18 +95,16 @@ jobs:
           persist-credentials: false
 
       - name: Install Pillow
-        run: |
-          set -euo pipefail
-          python3 -I -m venv "$RUNNER_TEMP/pillow"
-          "$RUNNER_TEMP/pillow/bin/python3" -I -m pip install --quiet --isolated --require-hashes \
-            --only-binary :all: --no-deps -r docs/screenshots/requirements.txt
+        run: >-
+          python3 -I -m pip install --quiet --isolated --require-hashes --only-binary :all: --no-deps
+          --target "$RUNNER_TEMP/pillow" -r docs/screenshots/requirements.txt
 
       - name: Check, convert and compare
         id: prepare
         env:
           GITHUB_TOKEN: ${{ github.token }}
           RENDERED: readme-screenshots-rendered-${{ github.run_id }}
-        run: '"$RUNNER_TEMP/pillow/bin/python3" -I docs/screenshots/publish.py prepare "$RUNNER_TEMP/images"'
+        run: python3 -I docs/screenshots/publish.py prepare "$RUNNER_TEMP/images" "$RUNNER_TEMP/pillow"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.prepare.outputs.images != ''

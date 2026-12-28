@@ -4,10 +4,12 @@
 
 """The steps of the README screenshots workflow (.github/workflows/readme-screenshots.yml) that talk to GitHub.
 
-    python3 publish.py prepare <folder>   read-only: checks and converts the images of this run's render, and writes
-                                          those that differ visibly from the ones in the repository to <folder>
-    python3 publish.py push               checks the prepared images again, commits them to a branch and opens the pull
-                                          request, or adds a commit to the open one
+    python3 publish.py prepare <folder> <Pillow's folder>
+        read-only: checks and converts the images of this run's render, and writes those that differ visibly from the
+        ones in the repository to <folder>
+    python3 publish.py push
+        checks the prepared images again, commits them to a branch and opens the pull request, or adds a commit to the
+        open one
 
 Both read artifacts of their own run only, as zips in memory: nothing is unpacked to a path that an artifact names. The
 token (GITHUB_TOKEN) goes only into the header of REST calls, never to the address an artifact is downloaded from.
@@ -313,7 +315,8 @@ def main(arguments: list[str]) -> None:
     github = GitHub(env["GITHUB_REPOSITORY"], env["GITHUB_TOKEN"], env["GITHUB_API_URL"])
     try:
         match arguments:
-            case ["prepare", folder]:
+            case ["prepare", folder, pillow]:
+                sys.path.insert(0, pillow)  # `python3 -I` takes no PYTHONPATH
                 outputs, text = prepare(github, env, pathlib.Path(folder))
                 with open(env["GITHUB_OUTPUT"], "a", encoding="utf-8") as file:
                     file.writelines(f"{key}={value}\n" for key, value in outputs.items())
