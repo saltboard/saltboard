@@ -115,54 +115,54 @@ private fun familyPartIds(motif: SportMotif, setting: SceneSetting): Pair<Int, I
             else -> 31 to 32
         }
         SportMotif.Padel -> when (setting) {
-            SceneSetting.Coast -> 40 to 39
-            SceneSetting.Countryside -> 41 to 39
+            SceneSetting.Coast -> 33 to 39
+            SceneSetting.Countryside -> 40 to 39
             SceneSetting.Winter, SceneSetting.WinterCoast -> 35 to 39
-            SceneSetting.Mountains -> 42 to 39
-            SceneSetting.Desert -> 43 to 39
+            SceneSetting.Mountains -> 41 to 39
+            SceneSetting.Desert -> 42 to 39
             else -> 38 to 39
         }
         SportMotif.Pickleball -> when (setting) {
-            SceneSetting.Coast -> 33 to 44
-            SceneSetting.Countryside -> 34 to 44
-            SceneSetting.Winter, SceneSetting.WinterCoast -> 35 to 44
-            SceneSetting.Mountains -> 36 to 44
-            SceneSetting.Desert -> 37 to 44
-            else -> 31 to 44
+            SceneSetting.Coast -> 33 to 43
+            SceneSetting.Countryside -> 34 to 43
+            SceneSetting.Winter, SceneSetting.WinterCoast -> 35 to 43
+            SceneSetting.Mountains -> 36 to 43
+            SceneSetting.Desert -> 37 to 43
+            else -> 31 to 43
         }
-        SportMotif.Badminton -> 35 to 45
-        SportMotif.TableTennis -> 35 to 46
-        SportMotif.Squash -> 47 to 48
+        SportMotif.Badminton -> 35 to 44
+        SportMotif.TableTennis -> 35 to 45
+        SportMotif.Squash -> 46 to 47
         SportMotif.Track -> when (setting) {
-            SceneSetting.Coast -> 51 to 50
-            SceneSetting.Countryside -> 52 to 50
-            SceneSetting.Winter, SceneSetting.WinterCoast -> 53 to 54
-            SceneSetting.Mountains -> 55 to 50
-            SceneSetting.Desert -> 56 to 50
-            else -> 49 to 50
+            SceneSetting.Coast -> 50 to 49
+            SceneSetting.Countryside -> 51 to 49
+            SceneSetting.Winter, SceneSetting.WinterCoast -> 52 to 53
+            SceneSetting.Mountains -> 54 to 49
+            SceneSetting.Desert -> 55 to 49
+            else -> 48 to 49
         }
         SportMotif.Mtb -> when (setting) {
-            SceneSetting.Coast -> 59 to 60
-            SceneSetting.Countryside -> 61 to 62
-            SceneSetting.Winter, SceneSetting.WinterCoast -> 63 to 64
-            SceneSetting.Mountains -> 65 to 66
-            SceneSetting.Desert -> 67 to 68
-            else -> 57 to 58
+            SceneSetting.Coast -> 58 to 59
+            SceneSetting.Countryside -> 60 to 61
+            SceneSetting.Winter, SceneSetting.WinterCoast -> 62 to 63
+            SceneSetting.Mountains -> 64 to 65
+            SceneSetting.Desert -> 66 to 67
+            else -> 56 to 57
         }
         SportMotif.Gravel -> when (setting) {
-            SceneSetting.Coast -> 51 to 70
-            SceneSetting.Countryside -> 52 to 71
-            SceneSetting.Winter, SceneSetting.WinterCoast -> 53 to 72
-            SceneSetting.Mountains -> 55 to 73
-            SceneSetting.Desert -> 56 to 74
-            else -> 49 to 69
+            SceneSetting.Coast -> 50 to 69
+            SceneSetting.Countryside -> 51 to 70
+            SceneSetting.Winter, SceneSetting.WinterCoast -> 52 to 71
+            SceneSetting.Mountains -> 54 to 72
+            SceneSetting.Desert -> 55 to 73
+            else -> 48 to 68
         }
-        SportMotif.Rowing -> 75 to 76
-        SportMotif.Cardio -> 75 to 77
-        SportMotif.Strength -> 75 to 78
-        SportMotif.Treadmill -> 75 to 79
-        SportMotif.IndoorBike -> 75 to 80
-        SportMotif.PoolSwim -> 81 to 82
+        SportMotif.Rowing -> 74 to 75
+        SportMotif.Cardio -> 74 to 76
+        SportMotif.Strength -> 74 to 77
+        SportMotif.Treadmill -> 74 to 78
+        SportMotif.IndoorBike -> 74 to 79
+        SportMotif.PoolSwim -> 80 to 81
     else -> null
 }
 
@@ -249,7 +249,6 @@ private fun familyPart(id: Int): SceneHalf = when (id) {
         79 -> part79()
         80 -> part80()
         81 -> part81()
-        82 -> part82()
     else -> error("No part $id")
 }
 
@@ -1200,7 +1199,7 @@ private fun part32() = SceneHalf(
     ),
 )
 
-/** Part 33: environment of tennis in coast (20 layers). */
+/** Part 33: environment of tennis in coast (14 layers). */
 private fun part33() = SceneHalf(
     listOf(
         L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L), G(0f, 0f, 0f, 124f, 0f to 0xFF08131EL, 0.6f to 0xFF16293CL, 1f to 0xFF383B55L)),
@@ -1215,19 +1214,11 @@ private fun part33() = SceneHalf(
         L(-420f, 150.9f, P_98f138c8, S(0xFFC9B58EL), S(0xFF3D3833L)),
         L(-420f, 152.4f, P_23a96fee, G(0f, 150f, 0f, 216f, 0f to 0xFFEEE0C4L, 1f to 0xFFD9C39CL), G(0f, 150f, 0f, 216f, 0f to 0xFF4C4640L, 1f to 0xFF35312EL)),
         L(-420.2f, 151.9f, P_ba7f1657, S(0xF2FFFFFFL), S(0xBFE8FBFFL)),
-        L(438f, 145.6f, P_895222d7, S(0xFF4E7F4AL), S(0xFF233D29L)),
-        L(447.3f, 146.9f, P_d67da812, S(0xFF6E9A5AL), S(0xFF2F4D34L)),
-        L(407.8f, 149.8f, P_ca77ae5c, S(0xFF4E7F4AL), S(0xFF233D29L)),
-        L(422.3f, 151.2f, P_9cb4e73e, S(0xFF6E9A5AL), S(0xFF2F4D34L)),
-        L(236.5f, 144.5f, P_f4497832, S(0xFF4E7F4AL), S(0xFF233D29L)),
-        L(245f, 145.9f, P_f8de0125, S(0xFF6E9A5AL), S(0xFF2F4D34L)),
         L(62.5f, 135.9f, P_685c542f, S(0xFF4E9A6BL), S(0xFF1D4A3CL)),
         L(1020f, 145f, P_da12934f, S(0xFF357A55L), S(0xFF163A30L)),
     ),
     listOf(
         sunPart(listOf(1, 3), SceneBox(168.1f, 98.0f, 223.9f, 124.0f), listOf(SceneSpan(20f, 324f))),
-        ScenePart(ScenePartKind.Prop, listOf(12, 13, 14, 15), SceneBox(385.8f, 124.6f, 458.4f, 151.2f), SceneBox(385.8f, 124.6f, 458.4f, 151.2f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(16, 17), SceneBox(225.2f, 130.2f, 255.1f, 145.9f), SceneBox(225.2f, 130.2f, 255.1f, 145.9f), 0.7f),
     ),
 )
 
@@ -1425,39 +1416,8 @@ private fun part39() = SceneHalf(
     ),
 )
 
-/** Part 40: environment of padel in coast (20 layers). */
+/** Part 40: environment of padel in countryside (28 layers). */
 private fun part40() = SceneHalf(
-    listOf(
-        L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L), G(0f, 0f, 0f, 124f, 0f to 0xFF08131EL, 0.6f to 0xFF16293CL, 1f to 0xFF383B55L)),
-        L(223.8f, 122.3f, P_52c33d9e, G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 96f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
-        L(1020f, 124f, P_3d2b6b55, G(0f, 124f, 0f, 150f, 0f to 0xFF2F6F8CL, 0.5f to 0xFF4F9AAEL, 0.8f to 0xFF8CC6CBL, 1f to 0xFFCFE6E1L), G(0f, 124f, 0f, 150f, 0f to 0xFF0C3143L, 0.5f to 0xFF164A5FL, 0.8f to 0xFF2B6474L, 1f to 0xFF4C7F88L)),
-        L(221.3f, 129.9f, P_2f242e04, S(0xCCFFB15AL), S(0x8CFF8A4AL)),
-        L(-29.2f, 138.7f, P_fbce9234, S(0xBFFFFFFFL), S(0x66E8FBFFL)),
-        L(334f, 127f, P_6b79231d, S(0xFF6F9A73L), S(0xFF223B2EL)),
-        L(392f, 109f, P_ea238225, S(0xFF8FB089L), S(0xFF2E4A3AL)),
-        L(342f, 131f, P_df16612a, S(0xFF77797AL), S(0xFF3A4046L)),
-        L(330f, 132.4f, P_db927c59, S(0xE6FFFFFFL), S(0x8CE8FBFFL)),
-        L(-420f, 150.9f, P_98f138c8, S(0xFFC9B58EL), S(0xFF3D3833L)),
-        L(-420f, 152.4f, P_23a96fee, G(0f, 150f, 0f, 216f, 0f to 0xFFEEE0C4L, 1f to 0xFFD9C39CL), G(0f, 150f, 0f, 216f, 0f to 0xFF4C4640L, 1f to 0xFF35312EL)),
-        L(-420.2f, 151.9f, P_ba7f1657, S(0xF2FFFFFFL), S(0xBFE8FBFFL)),
-        L(408f, 145.6f, P_895222d7, S(0xFF4E7F4AL), S(0xFF233D29L)),
-        L(417.3f, 146.9f, P_d67da812, S(0xFF6E9A5AL), S(0xFF2F4D34L)),
-        L(377.8f, 149.8f, P_ca77ae5c, S(0xFF4E7F4AL), S(0xFF233D29L)),
-        L(392.3f, 151.2f, P_9cb4e73e, S(0xFF6E9A5AL), S(0xFF2F4D34L)),
-        L(206.5f, 144.5f, P_f4497832, S(0xFF4E7F4AL), S(0xFF233D29L)),
-        L(215f, 145.9f, P_f8de0125, S(0xFF6E9A5AL), S(0xFF2F4D34L)),
-        L(62.5f, 135.9f, P_685c542f, S(0xFF4E9A6BL), S(0xFF1D4A3CL)),
-        L(1020f, 145f, P_da12934f, S(0xFF357A55L), S(0xFF163A30L)),
-    ),
-    listOf(
-        sunPart(listOf(1, 3), SceneBox(168.1f, 98.0f, 223.9f, 124.0f), listOf(SceneSpan(20f, 324f))),
-        ScenePart(ScenePartKind.Prop, listOf(12, 13, 14, 15), SceneBox(355.8f, 124.6f, 428.4f, 151.2f), SceneBox(355.8f, 124.6f, 428.4f, 151.2f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(16, 17), SceneBox(195.2f, 130.2f, 225.1f, 145.9f), SceneBox(195.2f, 130.2f, 225.1f, 145.9f), 0.7f),
-    ),
-)
-
-/** Part 41: environment of padel in countryside (28 layers). */
-private fun part41() = SceneHalf(
     listOf(
         L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFF3F8FAL, 0.6f to 0xFFDDEEF3L, 1f to 0xFFFBE2C8L), G(0f, 0f, 0f, 124f, 0f to 0xFF08131EL, 0.6f to 0xFF16293CL, 1f to 0xFF383B55L)),
         L(239.8f, 122.3f, P_52c33d9e, G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 96f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
@@ -1499,8 +1459,8 @@ private fun part41() = SceneHalf(
     ),
 )
 
-/** Part 42: environment of padel in mountains (18 layers). */
-private fun part42() = SceneHalf(
+/** Part 41: environment of padel in mountains (18 layers). */
+private fun part41() = SceneHalf(
     listOf(
         L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFEEF6FBL, 0.6f to 0xFFD3E8F4L, 1f to 0xFFF8DCC0L), G(0f, 0f, 0f, 124f, 0f to 0xFF07111DL, 0.6f to 0xFF132A42L, 1f to 0xFF353A55L)),
         L(239.8f, 122.3f, P_52c33d9e, G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 96f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
@@ -1528,8 +1488,8 @@ private fun part42() = SceneHalf(
     ),
 )
 
-/** Part 43: environment of padel in desert (21 layers). */
-private fun part43() = SceneHalf(
+/** Part 42: environment of padel in desert (21 layers). */
+private fun part42() = SceneHalf(
     listOf(
         L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFFFF4E2L, 0.6f to 0xFFFFDDB2L, 1f to 0xFFFFBE8EL), G(0f, 0f, 0f, 124f, 0f to 0xFF06121FL, 0.6f to 0xFF0B2A44L, 1f to 0xFF3A3352L)),
         L(472.1f, 123.9f, P_e240dcfc, G(0f, 91.8f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL), G(0f, 91.8f, 0f, 124f, 0f to 0xFFFF9A4AL, 1f to 0xFFE8505BL)),
@@ -1560,8 +1520,8 @@ private fun part43() = SceneHalf(
     ),
 )
 
-/** Part 44: foreground of pickleball in tropical (16 layers). */
-private fun part44() = SceneHalf(
+/** Part 43: foreground of pickleball in tropical (16 layers). */
+private fun part43() = SceneHalf(
     listOf(
         L(1020f, 150f, P_f4393277, G(0f, 150f, 0f, 216f, 0f to 0xFF8CC3A0L, 1f to 0xFF6BA987L), G(0f, 150f, 0f, 216f, 0f to 0xFF2F5A4BL, 1f to 0xFF24463CL)),
         L(168.6f, 175f, "l266.6,-4.7 110.5,23.7 -407.2,11.2", S(0xFF45A0AEL), S(0xFF1F5563L)),
@@ -1585,8 +1545,8 @@ private fun part44() = SceneHalf(
     ),
 )
 
-/** Part 45: foreground of badminton in tropical (16 layers). */
-private fun part45() = SceneHalf(
+/** Part 44: foreground of badminton in tropical (16 layers). */
+private fun part44() = SceneHalf(
     listOf(
         L(516.5f, 187.8f, "l-370.9,25.2 -6.7,0 15.1,-35.9 250.8,-10.2", S(0xFF3F9A78L), S(0xFF24604DL)),
         L(400.4f, 168.2f, "l0,0.4 0.1,-0.4 98,19.3 0,1.2 -331.9,22.4 -0.1,-0.8 -0.8,-0.1 3.9,-31.9 0.5,0 0,-0.5m318,8.8l-9.5,0.7 5.7,1.2 9.6,-0.7m-53.3,-10.7l-8.5,0.4 42.2,8.9 9.4,-0.6m-80.7,8l76.9,-5.1 -5.7,-1.2 -75.7,4.9m71.5,-5.8l-41.7,-8.9 -66.3,3.5 33.1,10.2m10.5,-21.3l-7.5,0.3 30.2,6.3 8.4,-0.4m-42.1,-5.7l-58.8,2.5 23.3,7.2 65.4,-3.4m-29.8,-7.2l7.5,-0.3 -1.8,-0.4 -7.5,0.3m-88.8,29.2l2.9,1.7 92.4,-6.1 -4.5,-1.4m-129.1,-16.5l36.2,21.1 89.6,-5.7 -58.5,-18.3m0.1,-1l58.1,-2.4 -1.8,-0.4 -57.6,2.4m-67.6,3.4l66.3,-2.8 -1.3,-0.4 -65.8,2.8m-71.9,30.9l0.4,2 112.5,-7.4 -2.8,-1.7m-113,-8.4l2.7,14 108.2,-6.8 -20.1,-12m-1.7,-1l-13.8,-8.2 -77.3,3.4 1.8,9.4m-2,-10.4l76,-3.3 -0.7,-0.5 -75.4,3.2m-18.8,29.3l-0.2,2.1 23.1,-1.6 -0.4,-2m-20.8,-14.6l-1.5,14.5 22.1,-1.4 -2.4,-14.1m-0.2,-1.2l-1.6,-9.4 -15.3,0.7 -1,9.6m1.2,-11.2l-0.1,0.6 15,-0.7 -0.1,-0.5", S(0xFFFFFFFFL), S(0xFFCFE0DAL)),
@@ -1610,8 +1570,8 @@ private fun part45() = SceneHalf(
     ),
 )
 
-/** Part 46: foreground of table_tennis in tropical (15 layers). */
-private fun part46() = SceneHalf(
+/** Part 45: foreground of table_tennis in tropical (15 layers). */
+private fun part45() = SceneHalf(
     listOf(
         L(213.9f, 182.3f, "l115.1,-6.6 70.1,18.3 -170.5,16.6", S(0xFFD9694FL), S(0xFF7C4138L)),
         L(260.5f, 190f, "l64.3,-4.6 29.1,10 -76.4,7", S(0x3806121FL), S(0x5906121FL)),
@@ -1634,8 +1594,8 @@ private fun part46() = SceneHalf(
     ),
 )
 
-/** Part 47: environment of squash in tropical (8 layers). */
-private fun part47() = SceneHalf(
+/** Part 46: environment of squash in tropical (8 layers). */
+private fun part46() = SceneHalf(
     listOf(
         L(1020f, -2f, "l0,220 -1440,0 0,-220", G(0f, 150f, 0f, 216f, 0f to 0xFFE9C795L, 1f to 0xFFD8AE72L), G(0f, 150f, 0f, 216f, 0f to 0xFF7A5F49L, 1f to 0xFF574333L)),
         L(322.6f, 212f, "l100.1,-19.4 0.1,0.5 -97.6,18.9m-30,0l117.1,-21.3 0,0.4 -114.3,20.9m-30.2,0l134.6,-23.2 0.1,0.5 -131.7,22.7m-30.4,0l152.6,-25 0.1,0.5 -149.6,24.5m-30.5,0l171.2,-26.7 0.1,0.5 -168,26.2m-30.7,0l190.2,-28.3 0.1,0.5 -186.9,27.8m178.8,-29.8l0.1,0.5 -206.1,29.3 -3.6,0m-27.4,0l229.4,-31.2 0.1,0.5 -225.8,30.7m-31.1,0l249.6,-32.6 0.1,0.5 -245.8,32.1m238.9,-33.9l0,0.5 -266.2,33.4 -4,0m-3.5,-2.9l267.1,-32.3 0.1,0.5 -267.2,32.3m-0.5,-3.5l261.3,-30.4 0.1,0.5 -261.3,30.4m255.3,-32.1l0,0.5 -255.7,28.8 -0.1,-0.5", S(0x99CFA468L), S(0x995F4938L)),
@@ -1651,8 +1611,8 @@ private fun part47() = SceneHalf(
     ),
 )
 
-/** Part 48: foreground of squash in tropical (8 layers). */
-private fun part48() = SceneHalf(
+/** Part 47: foreground of squash in tropical (8 layers). */
+private fun part47() = SceneHalf(
     listOf(
         L(304f, 196.5f, P_e7b46b4f, S(0x3806121FL), S(0x6606121FL)),
         L(276.3f, 172.4f, "l4.4,-5.7 0.3,-0.4 6.1,-2.6 0.8,-1.1 0.4,-0.3 0.5,-0.3 0.8,-0.2 1.1,0 0.4,-0.3 1,-1.3 0.2,-0.3 0.1,-0.4 -0.2,-1.2 0.2,-1 0.4,-1.1 0.8,-0.8 0.6,-0.4 0.6,-0.2 1.1,-0.2 0.7,0.1 0.7,0.2 0.9,0.5 0.8,0.8 0.4,1 0.2,1.1 -0.2,1.1 -0.4,1 -0.8,0.8 -0.9,0.5 -1.4,0.4 -0.4,0.4 -0.5,1 -0.2,0.4 0.1,0.5 0.5,1 0.3,0.3 4.9,2.9 6.9,1.3 0.7,0 0.4,0 0.4,0.2 0.3,0.3 0.3,0.3 0.1,0.5 -0.1,0.7 -0.4,0.5 -0.5,0.3 -0.6,0.1 -1,-0.3 -7.3,-0.8 -4.6,-2 -0.6,-0.1 -0.4,0.1 -0.3,0.3 -0.7,1.1 -1.5,2.2 -0.2,0.3 0,0.7 0.2,0.4 0.4,0.2 6.2,1.5 0.6,0.4 0.3,0.2 0.4,0.5 0.1,0.4 0.1,0.8 -0.7,10.7 0.2,0.4 0.3,0.4 3.3,1.5 0.2,0.3 0,0.3 0,0.3 -0.1,0.3 -0.4,0.3 -0.4,0.1 -6.5,0.1 -0.3,-0.1 -0.3,-0.1 -0.4,-0.5 0,-0.6 0.2,-0.3 0.9,-1.2 0.1,-0.6 -0.5,-8.3 -0.3,-0.6 -0.3,-0.3 -0.4,-0.2 -9,-1 -0.6,0.3 -7.7,6.5 -9.4,4.7 -0.3,0.3 -0.1,0.7 0.9,2.7 0.1,0.4 -0.3,0.5 -0.3,0.2 -0.5,0.1 -0.4,-0.2 -4.8,-4.8 -0.2,-0.5 0.2,-0.6 0.2,-0.3 0.4,-0.2 1.8,-0.2 0.4,-0.2 9.5,-6.4 7.5,-8.2 0.2,-0.3 0.9,-2 0.1,-0.6 -0.4,-0.6 -0.3,-0.2 -0.7,-0.1 -0.4,0.2 -2.9,3.2 -0.6,0.9 -0.4,0.3 -0.5,0.1 -0.5,0 -0.5,-0.2 -0.4,-0.4 -0.2,-0.5 0,-0.5 0.2,-0.5 0.3,-0.3", S(0xFF0B3550L), S(0xFFCFE6F2L)),
@@ -1668,8 +1628,8 @@ private fun part48() = SceneHalf(
     ),
 )
 
-/** Part 49: environment of track in tropical (23 layers). */
-private fun part49() = SceneHalf(
+/** Part 48: environment of track in tropical (23 layers). */
+private fun part48() = SceneHalf(
     listOf(
         L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFFFF6E8L, 0.6f to 0xFFFFE2C2L, 1f to 0xFFFFC9A6L), G(0f, 0f, 0f, 124f, 0f to 0xFF06121FL, 0.6f to 0xFF0B2A44L, 1f to 0xFF3A3352L)),
         L(467.9f, 124f, P_4e643fde, G(0f, 96f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL), G(0f, 96f, 0f, 124f, 0f to 0xFFFF9A4AL, 1f to 0xFFE8505BL)),
@@ -1702,8 +1662,8 @@ private fun part49() = SceneHalf(
     ),
 )
 
-/** Part 50: foreground of track in tropical (6 layers). */
-private fun part50() = SceneHalf(
+/** Part 49: foreground of track in tropical (6 layers). */
+private fun part49() = SceneHalf(
     listOf(
         L(1020f, 156f, "l0,12 -1440,0 0,-12", S(0xFF6DB27AL), S(0xFF2C5238L)),
         L(1020f, 166f, P_d381ca1d, G(0f, 166f, 0f, 216f, 0f to 0xFFD8673FL, 1f to 0xFFB9502FL), G(0f, 166f, 0f, 216f, 0f to 0xFF7A3A27L, 1f to 0xFF5E2C1FL)),
@@ -1717,8 +1677,8 @@ private fun part50() = SceneHalf(
     ),
 )
 
-/** Part 51: environment of track in coast (18 layers). */
-private fun part51() = SceneHalf(
+/** Part 50: environment of track in coast (18 layers). */
+private fun part50() = SceneHalf(
     listOf(
         L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L), G(0f, 0f, 0f, 124f, 0f to 0xFF08131EL, 0.6f to 0xFF16293CL, 1f to 0xFF383B55L)),
         L(223.8f, 122.3f, P_52c33d9e, G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 96f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
@@ -1746,8 +1706,8 @@ private fun part51() = SceneHalf(
     ),
 )
 
-/** Part 52: environment of track in countryside (26 layers). */
-private fun part52() = SceneHalf(
+/** Part 51: environment of track in countryside (26 layers). */
+private fun part51() = SceneHalf(
     listOf(
         L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFF3F8FAL, 0.6f to 0xFFDDEEF3L, 1f to 0xFFFBE2C8L), G(0f, 0f, 0f, 124f, 0f to 0xFF08131EL, 0.6f to 0xFF16293CL, 1f to 0xFF383B55L)),
         L(239.8f, 122.3f, P_52c33d9e, G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 96f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
@@ -1787,8 +1747,8 @@ private fun part52() = SceneHalf(
     ),
 )
 
-/** Part 53: environment of track in winter (10 layers). */
-private fun part53() = SceneHalf(
+/** Part 52: environment of track in winter (10 layers). */
+private fun part52() = SceneHalf(
     listOf(
         L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L), G(0f, 0f, 0f, 124f, 0f to 0xFF07101CL, 0.6f to 0xFF132540L, 1f to 0xFF2C3252L)),
         L(234.3f, 124f, P_11540fd5, G(0f, 101.6f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL), G(0f, 101.6f, 0f, 124f, 0f to 0xFFE8B080L, 1f to 0xFFB4646EL)),
@@ -1806,8 +1766,8 @@ private fun part53() = SceneHalf(
     ),
 )
 
-/** Part 54: foreground of track in winter (25 layers). */
-private fun part54() = SceneHalf(
+/** Part 53: foreground of track in winter (25 layers). */
+private fun part53() = SceneHalf(
     listOf(
         L(-420f, 163f, "l24,1.5 40,-1.8 32,1.7 8,0.1 32,-1.8 40,1.8 32,-1.8 8,0.1 32,1.7 40,-1.8 32,1.8 40,-1.8 32,1.7 8,0.1 32,-1.8 40,1.8 32,-1.8 8,0.1 32,1.7 40,-1.8 32,1.8 40,-1.8 32,1.7 8,0.1 32,-1.8 40,1.8 32,-1.8 8,0.1 32,1.7 40,-1.8 32,1.8 40,-1.8 32,1.7 8,0.1 32,-1.8 40,1.8 32,-1.8 8,0.1 32,1.7 40,-1.8 24,1.4 16,0.3 32,-1.7 32,1.7 8,0.1 32,-1.8 40,1.8 32,-1.8 8,0.1 24,1.5 16,0 0,53.7 -1440,0", S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
         L(1020f, 166f, P_d381ca1d, G(0f, 166f, 0f, 216f, 0f to 0xFFD8673FL, 1f to 0xFFB9502FL), G(0f, 166f, 0f, 216f, 0f to 0xFF7A3A27L, 1f to 0xFF5E2C1FL)),
@@ -1841,8 +1801,8 @@ private fun part54() = SceneHalf(
     ),
 )
 
-/** Part 55: environment of track in mountains (16 layers). */
-private fun part55() = SceneHalf(
+/** Part 54: environment of track in mountains (16 layers). */
+private fun part54() = SceneHalf(
     listOf(
         L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFEEF6FBL, 0.6f to 0xFFD3E8F4L, 1f to 0xFFF8DCC0L), G(0f, 0f, 0f, 124f, 0f to 0xFF07111DL, 0.6f to 0xFF132A42L, 1f to 0xFF353A55L)),
         L(239.8f, 122.3f, P_52c33d9e, G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 96f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
@@ -1868,8 +1828,8 @@ private fun part55() = SceneHalf(
     ),
 )
 
-/** Part 56: environment of track in desert (19 layers). */
-private fun part56() = SceneHalf(
+/** Part 55: environment of track in desert (19 layers). */
+private fun part55() = SceneHalf(
     listOf(
         L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFFFF4E2L, 0.6f to 0xFFFFDDB2L, 1f to 0xFFFFBE8EL), G(0f, 0f, 0f, 124f, 0f to 0xFF06121FL, 0.6f to 0xFF0B2A44L, 1f to 0xFF3A3352L)),
         L(472.1f, 123.9f, P_e240dcfc, G(0f, 91.8f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL), G(0f, 91.8f, 0f, 124f, 0f to 0xFFFF9A4AL, 1f to 0xFFE8505BL)),
@@ -1898,8 +1858,8 @@ private fun part56() = SceneHalf(
     ),
 )
 
-/** Part 57: environment of mtb in tropical (18 layers). */
-private fun part57() = SceneHalf(
+/** Part 56: environment of mtb in tropical (18 layers). */
+private fun part56() = SceneHalf(
     listOf(
         L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFFFF6E8L, 0.6f to 0xFFFFE2C2L, 1f to 0xFFFFC9A6L), G(0f, 0f, 0f, 124f, 0f to 0xFF06121FL, 0.6f to 0xFF0B2A44L, 1f to 0xFF3A3352L)),
         L(467.9f, 124f, P_4e643fde, G(0f, 96f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL), G(0f, 96f, 0f, 124f, 0f to 0xFFFF9A4AL, 1f to 0xFFE8505BL)),
@@ -1926,8 +1886,8 @@ private fun part57() = SceneHalf(
     ),
 )
 
-/** Part 58: foreground of mtb in tropical (11 layers). */
-private fun part58() = SceneHalf(
+/** Part 57: foreground of mtb in tropical (11 layers). */
+private fun part57() = SceneHalf(
     listOf(
         L(-420f, 147.9f, P_9e4c9381, S(0xFF6FB67AL), S(0xFF1F4A40L)),
         L(-421f, 162.4f, P_e3c82684, S(0xFFDDA66AL), S(0xFF8C6A4CL)),
@@ -1946,8 +1906,8 @@ private fun part58() = SceneHalf(
     ),
 )
 
-/** Part 59: environment of mtb in coast (16 layers). */
-private fun part59() = SceneHalf(
+/** Part 58: environment of mtb in coast (16 layers). */
+private fun part58() = SceneHalf(
     listOf(
         L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L), G(0f, 0f, 0f, 124f, 0f to 0xFF08131EL, 0.6f to 0xFF16293CL, 1f to 0xFF383B55L)),
         L(223.8f, 122.3f, P_52c33d9e, G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 96f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
@@ -1972,8 +1932,8 @@ private fun part59() = SceneHalf(
     ),
 )
 
-/** Part 60: foreground of mtb in coast (11 layers). */
-private fun part60() = SceneHalf(
+/** Part 59: foreground of mtb in coast (11 layers). */
+private fun part59() = SceneHalf(
     listOf(
         L(-420f, 147.9f, P_9e4c9381, S(0xFF9DB67CL), S(0xFF39452FL)),
         L(-421f, 162.4f, P_e3c82684, S(0xFFC9AC7EL), S(0xFF6B5A45L)),
@@ -1992,8 +1952,8 @@ private fun part60() = SceneHalf(
     ),
 )
 
-/** Part 61: environment of mtb in countryside (23 layers). */
-private fun part61() = SceneHalf(
+/** Part 60: environment of mtb in countryside (23 layers). */
+private fun part60() = SceneHalf(
     listOf(
         L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFF3F8FAL, 0.6f to 0xFFDDEEF3L, 1f to 0xFFFBE2C8L), G(0f, 0f, 0f, 124f, 0f to 0xFF08131EL, 0.6f to 0xFF16293CL, 1f to 0xFF383B55L)),
         L(239.8f, 122.3f, P_52c33d9e, G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 96f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
@@ -2029,8 +1989,8 @@ private fun part61() = SceneHalf(
     ),
 )
 
-/** Part 62: foreground of mtb in countryside (11 layers). */
-private fun part62() = SceneHalf(
+/** Part 61: foreground of mtb in countryside (11 layers). */
+private fun part61() = SceneHalf(
     listOf(
         L(-420f, 147.9f, P_9e4c9381, S(0xFF5E9B52L), S(0xFF173026L)),
         L(-421f, 162.4f, P_e3c82684, S(0xFFC9A070L), S(0xFF7A6046L)),
@@ -2049,8 +2009,8 @@ private fun part62() = SceneHalf(
     ),
 )
 
-/** Part 63: environment of mtb in winter (10 layers). */
-private fun part63() = SceneHalf(
+/** Part 62: environment of mtb in winter (10 layers). */
+private fun part62() = SceneHalf(
     listOf(
         L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L), G(0f, 0f, 0f, 124f, 0f to 0xFF07101CL, 0.6f to 0xFF132540L, 1f to 0xFF2C3252L)),
         L(234.3f, 124f, P_11540fd5, G(0f, 101.6f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL), G(0f, 101.6f, 0f, 124f, 0f to 0xFFE8B080L, 1f to 0xFFB4646EL)),
@@ -2068,8 +2028,8 @@ private fun part63() = SceneHalf(
     ),
 )
 
-/** Part 64: foreground of mtb in winter (24 layers). */
-private fun part64() = SceneHalf(
+/** Part 63: foreground of mtb in winter (24 layers). */
+private fun part63() = SceneHalf(
     listOf(
         L(-420f, 147.9f, P_9e4c9381, S(0xFFC9D7E6L), S(0xFF2A3F5BL)),
         L(-421f, 162.4f, P_e3c82684, S(0xFFD8E1EBL), S(0xFF374E6BL)),
@@ -2101,8 +2061,8 @@ private fun part64() = SceneHalf(
     ),
 )
 
-/** Part 65: environment of mtb in mountains (13 layers). */
-private fun part65() = SceneHalf(
+/** Part 64: environment of mtb in mountains (13 layers). */
+private fun part64() = SceneHalf(
     listOf(
         L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFEEF6FBL, 0.6f to 0xFFD3E8F4L, 1f to 0xFFF8DCC0L), G(0f, 0f, 0f, 124f, 0f to 0xFF07111DL, 0.6f to 0xFF132A42L, 1f to 0xFF353A55L)),
         L(239.8f, 122.3f, P_52c33d9e, G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 96f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
@@ -2124,8 +2084,8 @@ private fun part65() = SceneHalf(
     ),
 )
 
-/** Part 66: foreground of mtb in mountains (11 layers). */
-private fun part66() = SceneHalf(
+/** Part 65: foreground of mtb in mountains (11 layers). */
+private fun part65() = SceneHalf(
     listOf(
         L(-420f, 147.9f, P_9e4c9381, S(0xFF5C9A52L), S(0xFF173026L)),
         L(-421f, 162.4f, P_e3c82684, S(0xFFC9A070L), S(0xFF7A6046L)),
@@ -2144,8 +2104,8 @@ private fun part66() = SceneHalf(
     ),
 )
 
-/** Part 67: environment of mtb in desert (16 layers). */
-private fun part67() = SceneHalf(
+/** Part 66: environment of mtb in desert (16 layers). */
+private fun part66() = SceneHalf(
     listOf(
         L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFFFF4E2L, 0.6f to 0xFFFFDDB2L, 1f to 0xFFFFBE8EL), G(0f, 0f, 0f, 124f, 0f to 0xFF06121FL, 0.6f to 0xFF0B2A44L, 1f to 0xFF3A3352L)),
         L(472.1f, 123.9f, P_e240dcfc, G(0f, 91.8f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL), G(0f, 91.8f, 0f, 124f, 0f to 0xFFFF9A4AL, 1f to 0xFFE8505BL)),
@@ -2170,8 +2130,8 @@ private fun part67() = SceneHalf(
     ),
 )
 
-/** Part 68: foreground of mtb in desert (11 layers). */
-private fun part68() = SceneHalf(
+/** Part 67: foreground of mtb in desert (11 layers). */
+private fun part67() = SceneHalf(
     listOf(
         L(-420f, 147.9f, P_9e4c9381, S(0xFFD69552L), S(0xFF3B2B25L)),
         L(-421f, 162.4f, P_e3c82684, S(0xFFC98A4EL), S(0xFF3A2A24L)),
@@ -2190,8 +2150,8 @@ private fun part68() = SceneHalf(
     ),
 )
 
-/** Part 69: foreground of gravel in tropical (11 layers). */
-private fun part69() = SceneHalf(
+/** Part 68: foreground of gravel in tropical (11 layers). */
+private fun part68() = SceneHalf(
     listOf(
         L(1020f, 170f, P_db7b3e78, S(0xFFDDA66AL), S(0xFF8C6A4CL)),
         L(1020f, 172.9f, P_cc412375, S(0x38FBF1DEL), S(0x1A4C525CL)),
@@ -2210,8 +2170,8 @@ private fun part69() = SceneHalf(
     ),
 )
 
-/** Part 70: foreground of gravel in coast (11 layers). */
-private fun part70() = SceneHalf(
+/** Part 69: foreground of gravel in coast (11 layers). */
+private fun part69() = SceneHalf(
     listOf(
         L(1020f, 170f, P_db7b3e78, S(0xFFC9AC7EL), S(0xFF6B5A45L)),
         L(1020f, 172.9f, P_cc412375, S(0x38F1EDE3L), S(0x1A4B555CL)),
@@ -2230,8 +2190,8 @@ private fun part70() = SceneHalf(
     ),
 )
 
-/** Part 71: foreground of gravel in countryside (11 layers). */
-private fun part71() = SceneHalf(
+/** Part 70: foreground of gravel in countryside (11 layers). */
+private fun part70() = SceneHalf(
     listOf(
         L(1020f, 170f, P_db7b3e78, S(0xFFC9A070L), S(0xFF7A6046L)),
         L(1020f, 172.9f, P_cc412375, S(0x38EFE8D8L), S(0x1A4A4E4AL)),
@@ -2250,8 +2210,8 @@ private fun part71() = SceneHalf(
     ),
 )
 
-/** Part 72: foreground of gravel in winter (29 layers). */
-private fun part72() = SceneHalf(
+/** Part 71: foreground of gravel in winter (29 layers). */
+private fun part71() = SceneHalf(
     listOf(
         L(1020f, 170f, P_db7b3e78, S(0xFFD8E1EBL), S(0xFF374E6BL)),
         L(1020f, 172.9f, P_cc412375, S(0x38FFFFFFL), S(0x1A8FA8C4L)),
@@ -2289,8 +2249,8 @@ private fun part72() = SceneHalf(
     ),
 )
 
-/** Part 73: foreground of gravel in mountains (11 layers). */
-private fun part73() = SceneHalf(
+/** Part 72: foreground of gravel in mountains (11 layers). */
+private fun part72() = SceneHalf(
     listOf(
         L(1020f, 170f, P_db7b3e78, S(0xFFC9A070L), S(0xFF7A6046L)),
         L(1020f, 172.9f, P_cc412375, S(0x38EFE8D8L), S(0x1A4A4E4AL)),
@@ -2309,8 +2269,8 @@ private fun part73() = SceneHalf(
     ),
 )
 
-/** Part 74: foreground of gravel in desert (10 layers). */
-private fun part74() = SceneHalf(
+/** Part 73: foreground of gravel in desert (10 layers). */
+private fun part73() = SceneHalf(
     listOf(
         L(1020f, 170f, P_db7b3e78, S(0xFFC98A4EL), S(0xFF3A2A24L)),
         L(1020f, 172.9f, P_cc412375, S(0x38F0E2C8L), S(0x1A54483FL)),
@@ -2328,8 +2288,8 @@ private fun part74() = SceneHalf(
     ),
 )
 
-/** Part 75: environment of rowing in tropical (13 layers). */
-private fun part75() = SceneHalf(
+/** Part 74: environment of rowing in tropical (13 layers). */
+private fun part74() = SceneHalf(
     listOf(
         L(1020f, -2f, P_0a7529f5, G(0f, 20f, 0f, 152f, 0f to 0xFFFBF5EAL, 1f to 0xFFF1E4D2L), G(0f, 20f, 0f, 152f, 0f to 0xFF5B5762L, 1f to 0xFF6F6663L)),
         L(1020f, 148f, P_b2cc5451, S(0xFFD9C7B0L), S(0xFF453F45L)),
@@ -2350,8 +2310,8 @@ private fun part75() = SceneHalf(
     ),
 )
 
-/** Part 76: foreground of rowing in tropical (13 layers). */
-private fun part76() = SceneHalf(
+/** Part 75: foreground of rowing in tropical (13 layers). */
+private fun part75() = SceneHalf(
     listOf(
         L(351f, 198.6f, "l-1.1,0.4 -3.1,0.4 -11.9,0.6 -17.9,0.4 -21,0.2 -21,-0.2 -17.9,-0.4 -11.9,-0.6 -3.1,-0.4 -1.1,-0.4 1.1,-0.4 3.1,-0.4 11.9,-0.6 17.9,-0.4 21,-0.2 21,0.2 17.9,0.4 11.9,0.6 3.1,0.4", S(0x3806121FL), S(0x6606121FL)),
         L(322.7f, 176.3f, "l-6.8,-16.6 1.2,-0.5 6.8,16.6m7.5,11.4l2,-1 5.1,10.1 4.5,0 0,1.9 -22.7,0 0,-1.9 2.4,0 -7.7,-7.7 1.6,-1.6 9,9.1 -0.2,0.2 10.5,0m-82.3,-9.3l1.9,0 0,9.3 5.9,0 0,1.9 -13.6,0 0,-1.9 5.8,0", S(0xFF0B3550L), S(0xFFCFE6F2L)),
@@ -2372,8 +2332,8 @@ private fun part76() = SceneHalf(
     ),
 )
 
-/** Part 77: foreground of cardio in tropical (13 layers). */
-private fun part77() = SceneHalf(
+/** Part 76: foreground of cardio in tropical (13 layers). */
+private fun part76() = SceneHalf(
     listOf(
         L(258f, 199f, "l10,-13 68,0 10,13", S(0xFFE8505BL), S(0xFF8E3B4CL)),
         L(258f, 199f, "l88,0 0,1.6 -88,0", S(0xFFB93A47L), S(0xFF6B2C3AL)),
@@ -2395,8 +2355,8 @@ private fun part77() = SceneHalf(
     ),
 )
 
-/** Part 78: foreground of strength in tropical (24 layers). */
-private fun part78() = SceneHalf(
+/** Part 77: foreground of strength in tropical (24 layers). */
+private fun part77() = SceneHalf(
     listOf(
         L(212f, 203f, "l16,-23 144,0 16,23", S(0xFF2F4C5EL), S(0xFF1B2B38L)),
         L(263f, 203f, "l6,-23 62,0 6,23", S(0xFFE9C795L), S(0xFF7A5F47L)),
@@ -2428,8 +2388,8 @@ private fun part78() = SceneHalf(
     ),
 )
 
-/** Part 79: foreground of treadmill in tropical (5 layers). */
-private fun part79() = SceneHalf(
+/** Part 78: foreground of treadmill in tropical (5 layers). */
+private fun part78() = SceneHalf(
     listOf(
         L(342f, 196.2f, "l-0.6,0.3 -1.8,0.2 -6.7,0.5 -21.9,0.4 -21.9,-0.4 -6.7,-0.5 -1.8,-0.2 -0.6,-0.3 0.6,-0.3 1.8,-0.2 6.7,-0.5 21.9,-0.4 21.9,0.4 6.7,0.5 1.8,0.2", S(0x3806121FL), S(0x6606121FL)),
         L(322.3f, 162.6f, "l8,-2.6 0.4,0.1 0.2,0.2 1.2,3.8 0,0.3 -0.3,0.3 -2.4,0.8 0.8,4.4 0.3,0.1 0.2,0.2 -0.1,0.4 -0.2,0.1 3.6,20 0.7,-0.1 0.7,0.2 0.6,0.4 0.5,0.6 0.7,0.1 0.3,0.2 0.1,0.2 0,3 -0.2,0.3 -0.3,0.2 -55,0 -0.4,-0.2 -0.1,-0.3 0,-1.8 -0.2,-0.7 0.1,-0.8 0.2,-0.5 0.4,-0.4 0.5,-0.3 0.5,-0.2 0.6,0.1 0.7,0.3 0.4,0.3 0.3,0.5 47.8,0 0.1,-0.3 -0.2,-0.3 -3.7,-20.4 -9.1,0.7 -0.2,-0.1 -0.2,-0.2 0,-0.4 0.4,-0.2 9,-0.6 -0.8,-4.1 -4.4,1.4 -0.2,0 -0.2,-0.2 -1.3,-3.9 0,-0.3", S(0xFF0B3550L), S(0xFFCFE6F2L)),
@@ -2442,8 +2402,8 @@ private fun part79() = SceneHalf(
     ),
 )
 
-/** Part 80: foreground of indoor_bike in tropical (13 layers). */
-private fun part80() = SceneHalf(
+/** Part 79: foreground of indoor_bike in tropical (13 layers). */
+private fun part79() = SceneHalf(
     listOf(
         L(327.8f, 196.4f, "l-0.7,0.3 -2,0.2 -7.7,0.5 -25.2,0.4 -25.3,-0.4 -7.7,-0.5 -2,-0.2 -0.7,-0.3 0.7,-0.3 2,-0.2 7.7,-0.5 25.3,-0.4 25.2,0.4 7.7,0.5 2,0.2", S(0x3806121FL), S(0x6606121FL)),
         L(329.3f, 180.3f, "l0,1.4 -0.1,1.5 -0.3,1.4 -0.4,1.5 -0.6,1.3 -0.7,1.3 -0.8,1.2 -1,1.2 -1,1 -1.1,0.9 -1.3,0.9 -1.3,0.7 -1.3,0.5 -1.4,0.5 -1.5,0.2 -1.4,0.2 -1.5,0 -1.5,-0.2 -1.4,-0.2 -1.4,-0.5 -1.4,-0.5 -1.3,-0.7 -1.2,-0.9 -1.1,-0.9 -1.1,-1 -0.9,-1.2 -0.8,-1.2 -0.7,-1.3 -0.6,-1.3 -0.4,-1.5 -0.3,-1.4 -0.2,-1.5 0,-1.4 0.2,-1.5 0.3,-1.4 0.4,-1.5 0.6,-1.3 0.7,-1.3 0.8,-1.2 0.9,-1.2 1.1,-1 1.1,-0.9 1.2,-0.9 1.3,-0.7 1.4,-0.5 1.4,-0.5 1.4,-0.2 1.5,-0.2 1.5,0 1.4,0.2 1.5,0.2 1.4,0.5 1.3,0.5 1.3,0.7 1.3,0.9 1.1,0.9 1,1 1,1.2 0.8,1.2 0.7,1.3 0.6,1.3 0.4,1.5 0.3,1.4m-2.3,2.8l0,-1.2 -0.1,-1.2 -0.2,-1.3 -0.4,-1.1 -0.5,-1.2 -0.6,-1.1 -0.7,-1 -0.7,-1 -0.9,-0.8 -1,-0.8 -1,-0.7 -1.1,-0.6 -1.1,-0.5 -1.2,-0.3 -1.2,-0.3 -1.3,-0.1 -1.2,0 -1.2,0.1 -1.2,0.3 -1.2,0.3 -1.2,0.5 -1,0.6 -1.1,0.7 -0.9,0.8 -0.9,0.8 -0.8,1 -0.7,1 -0.6,1.1 -0.4,1.2 -0.4,1.1 -0.2,1.3 -0.2,1.2 0,1.2 0.2,1.2 0.2,1.3 0.4,1.1 0.4,1.2 0.6,1.1 0.7,1 0.8,1 0.9,0.8 0.9,0.8 1.1,0.7 1,0.6 1.2,0.5 1.2,0.3 1.2,0.3 1.2,0.1 1.2,0 1.3,-0.1 1.2,-0.3 1.2,-0.3 1.1,-0.5 1.1,-0.6 1,-0.7 1,-0.8 0.9,-0.8 0.7,-1 0.7,-1 0.6,-1.1 0.5,-1.2 0.4,-1.1 0.2,-1.3", S(0xFF0B3550L), S(0xFFCFE6F2L)),
@@ -2464,8 +2424,8 @@ private fun part80() = SceneHalf(
     ),
 )
 
-/** Part 81: environment of pool in tropical (18 layers). */
-private fun part81() = SceneHalf(
+/** Part 80: environment of pool in tropical (18 layers). */
+private fun part80() = SceneHalf(
     listOf(
         L(1020f, -2f, "l0,124 -1440,0 0,-124", G(0f, 0f, 0f, 122f, 0f to 0xFFF4F7F7L, 1f to 0xFFDFE8EAL), G(0f, 0f, 0f, 122f, 0f to 0xFF55606BL, 1f to 0xFF67696CL)),
         L(-5f, 106f, "l-62,0 0,-56 62,0m84,56l-62,0 0,-56 62,0m84,56l-62,0 0,-56 62,0m84,56l-62,0 0,-56 62,0m84,56l-62,0 0,-56 62,0m84,56l-62,0 0,-56 62,0m84,56l-62,0 0,-56 62,0m84,0l0,56 -62,0 0,-56m146,0l0,56 -62,0 0,-56", S(0xFFFFFFFFL), S(0xFFA39C97L)),
@@ -2491,8 +2451,8 @@ private fun part81() = SceneHalf(
     ),
 )
 
-/** Part 82: foreground of pool in tropical (24 layers). */
-private fun part82() = SceneHalf(
+/** Part 81: foreground of pool in tropical (24 layers). */
+private fun part81() = SceneHalf(
     listOf(
         L(315.3f, 125.1f, "l-1.6,-0.4 0,-12.2 1.6,0.2 4.9,-1 0,13.3", S(0xE60B3550L), S(0xE605223BL)),
         L(307.5f, 112f, "l3.6,0.5 13.7,-2.6 0,2.5 -13.7,2.7 -3.6,-0.6", S(0xFF0A5A86L), S(0xFF2C8FC0L)),

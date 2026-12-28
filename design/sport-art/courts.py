@@ -77,7 +77,8 @@ def court_env(sc, x=300):
         return
     settings.env(sc, EDGE)
     assert sc.setting not in COLD
-    beside_both(sc, x - 88, x + 92, EDGE - 1, EDGE - 3)
+    if sc.setting != 'coast':  # the dune grass is lower than the hedge
+        beside_both(sc, x - 88, x + 92, EDGE - 1, EDGE - 3)
     foot = box(X0, EDGE - 5, X1, EDGE + 1)
     leaves = unary_union([Point(px, EDGE - 11.5).buffer(3.6, quad_segs=4) for px in range(-80, 690, 5)] + [box(X0, EDGE - 11.5, X1, EDGE + 1)])
     green = ('#4E9A6B', '#1D4A3C')
