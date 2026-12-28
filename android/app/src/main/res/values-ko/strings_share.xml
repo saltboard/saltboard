@@ -15,9 +15,9 @@
     <string name="share_style_time_day">시간대에 맞춤: 낮</string>
     <string name="share_style_time_low_sun">시간대에 맞춤: 낮은 해</string>
     <string name="share_style_time_night">시간대에 맞춤: 밤</string>
+    <string name="share_style_day">낮</string>
     <string name="share_style_sunset">노을</string>
     <string name="share_style_night">밤</string>
-    <string name="share_style_lagoon">라군</string>
     <string name="share_style_match">테마에 맞춤</string>
     <string name="share_map">지도</string>
     <string name="share_map_map">지도</string>

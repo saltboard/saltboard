@@ -3,11 +3,11 @@
 
 package io.github.saltboard.qa
 
+import io.github.saltboard.core.ui.art.SceneLight
 import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.art.SkyLight
 import io.github.saltboard.feature.share.PreviewSport
 import io.github.saltboard.feature.share.ShareFormat
-import io.github.saltboard.feature.share.ShareLook
 import io.github.saltboard.feature.share.ShareMapMode
 import io.github.saltboard.feature.share.ShareOptions
 import io.github.saltboard.feature.share.ShareStyle
@@ -59,7 +59,7 @@ class QaShareTest {
     fun everyCombinationIsOneImageNamedByItsChoices() {
         val request = parse(
             "share-image",
-            "share_sport=run, share_style=sunset.night.lagoon, share_format=all, " +
+            "share_sport=run, share_style=day.sunset.night, share_format=all, " +
                 "share_scene=winter.desert, surf_art=on",
         )
         val names = request.cases().map { it.fileName }
@@ -155,13 +155,13 @@ class QaShareTest {
         assertEquals(listOf(12, 18, 22), cases.map { it.share?.hour })
         assertTrue(cases.first().fileName.endsWith("at-run-time-of-day-12h-story-map.png"))
         assertTrue(cases.all { FILE_NAME.matches(it.fileName) })
-        val looks = cases.map { case ->
+        val lights = cases.map { case ->
             val share = checkNotNull(case.share)
             val hour = checkNotNull(share.hour)
             val light = SkyLight.at(null, null, null, LocalTime.of(hour, 0))
-            share.style.look(darkTheme = false, light)
+            share.style.light(darkTheme = false, light)
         }
-        assertEquals(listOf(ShareLook.Day, ShareLook.Sunset, ShareLook.Night), looks)
+        assertEquals(listOf(SceneLight.HighSun, SceneLight.LowSun, SceneLight.Moon), lights)
         assertTrue(failure("share-image", "share_hour=24").contains("0 to 23"))
         val night = failure("share-image", "share_style=time-of-day.night, share_hour=12")
         assertTrue(night, night.contains("share_style=time-of-day"))
@@ -171,7 +171,7 @@ class QaShareTest {
     @Test
     fun badChoicesFailWithTheAllowedOnes() {
         val style = failure("share-image", "share_style=neon")
-        assertTrue(style, style.contains("all, time-of-day, sunset, night, lagoon, match-theme"))
+        assertTrue(style, style.contains("all, time-of-day, day, sunset, night, match-theme"))
         val scene = failure("share-image", "share_scene=moon")
         assertTrue(scene, scene.contains("default, tropical, coast"))
         val twice = failure("share-image", "share_style=night, share_style=sunset")

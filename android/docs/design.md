@@ -891,7 +891,7 @@ of clarity. Palette: the app palette (section 7): deep blue → aqua water, whit
   Today has a scene of its own in its end corner, `StepsBeach`: a beach with up to five footprints that repeat how near the
   goal is, generated whole and mirrored right to left (`docs/ux-art.md` §2.1).
 - **Share image backdrop:** with "Surf art" on, the story/post backdrop is the activity's own sport scene
-  (`SportArtBackdrop`, `shareScene`), painted under the light of the style (`SceneLight`: Sunset and Lagoon the low sun, Lagoon with a teal wash, Night the moon
+  (`SportArtBackdrop`, `shareScene`), painted under the light of the style (`SceneLight`: Day the high sun, Sunset the low sun, Night the moon
   with stars and lamps; Time of day a high sun, a low sun or the moon by the hour of the activity, `docs/ux-art.md` §7.7; Match theme Sunset or Night). Without a map or route the scene has the image above the
   panel, more than half of a post; with one it is under the pill, so the map and route keep priority. Without "Surf art",
   or for a sport without a scene, the generic surf backdrop stays. The figure and its gear (`sportCore`) are always whole

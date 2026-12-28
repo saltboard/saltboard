@@ -130,7 +130,13 @@ class ShareScenePlacementTest {
             (case.core.boxes + case.core.lines).map { case.place.toImage(it, width) }
         when {
             !sun.first.clearOfLand(at.dx) -> "the land hides the sun at ${sun.second}"
-            else -> before.firstOrNull(sun.second::overlaps)?.let { "$it is before ${sun.second}" }
+
+            else -> {
+                // The light of the high sun needs half its radius of free sky.
+                val clear = if (sun.first.kind == ScenePartKind.HighSun) 4.9f else 0f
+                val free = sun.second.grown(clear * case.place.scale)
+                before.firstOrNull(free::overlaps)?.let { "$it is at ${sun.second}" }
+            }
         }
     }
 

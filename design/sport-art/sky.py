@@ -9,6 +9,7 @@ A scene has all of them, each in its own light (`Scene.only`), and the app draws
 are the sun and the moon of the beach on the Steps card."""
 import math
 import random
+import zlib
 
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
@@ -52,19 +53,29 @@ def high_sun(sc, x):
         sc.sky_light('HighSun', whole, layers=2)
 
 
-def cloud(x, y, w):
-    """A soft cloud [w] wide on a flat foot at row [y]."""
-    puffs = [(-0.30, 0.10, 0.10), (-0.10, 0.17, 0.16), (0.13, 0.13, 0.13), (0.32, 0.08, 0.08)]
-    body = unary_union([Point(x + dx * w, y - up * w).buffer(r * w, quad_segs=5) for dx, up, r in puffs] + [stroke([(x - 0.44 * w, y - 0.045 * w), (x + 0.44 * w, y - 0.045 * w)], 0.09 * w)])
+# The two silhouettes of a cloud: its puffs as (place, height, radius) in shares of its width.
+PUFFS = (((-0.30, 0.10, 0.10), (-0.10, 0.17, 0.16), (0.13, 0.13, 0.13), (0.32, 0.08, 0.08)),
+         ((-0.35, 0.065, 0.07), (-0.19, 0.12, 0.10), (0.07, 0.18, 0.18), (0.27, 0.11, 0.11), (0.38, 0.06, 0.065)))
+
+
+def cloud(x, y, w, kind=0, mirrored=False):
+    """A soft cloud [w] wide on a flat foot at row [y] around [x], with one of the two silhouettes."""
+    s = -1 if mirrored else 1
+    body = unary_union([Point(x + s * dx * w, y - up * w).buffer(r * w, quad_segs=5) for dx, up, r in PUFFS[kind]]
+                       + [stroke([(x - 0.44 * w, y - 0.045 * w), (x + 0.44 * w, y - 0.045 * w)], 0.09 * w)])
     return body.buffer(0.03 * w).buffer(-0.03 * w).intersection(box(x - w, y - w, x + w, y))
 
 
-CLOUDS = ((262, 92, 46), (372, 84, 60), (196, 60, 54), (420, 44, 44), (300, 26, 50))
+# Where the clouds of a scene stand, by place and kind of scene (`clouds`), so that not every sky looks the same: `cloud` as arguments.
+CLOUDS = (((262, 92, 46), (372, 84, 60, 1), (196, 60, 54, 1, True), (420, 44, 44, 0, True), (300, 26, 50, 1)),
+          ((338, 90, 40, 1, True), (238, 81, 58), (400, 62, 50, 0, True), (180, 40, 56, 1), (330, 22, 44)),
+          ((244, 94, 38, 0, True), (348, 87, 54, 1, True), (228, 62, 46, 1), (384, 42, 60), (262, 20, 46, 1, True)),
+          ((306, 89, 48, 1), (404, 94, 34), (250, 60, 60, 0, True), (352, 38, 42, 1, True), (190, 22, 52)))
 
 
 def clouds(sc):
     """A few clouds by day. Each is a part that moves sideways to where it is whole and nothing but the land is before it, or goes."""
-    for at in CLOUDS:
+    for at in CLOUDS[zlib.crc32(sc.sky_key.encode()) % len(CLOUDS)]:
         with sc.only('day'), sc.part('Cloud'):
             sc.add(cloud(*at), solid(CLOUD, 0.8))
         sc.parts[-1]['shape'] = cloud(*at)

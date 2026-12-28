@@ -15,9 +15,9 @@
     <string name="share_style_time_day">Moment van de dag: daglicht</string>
     <string name="share_style_time_low_sun">Moment van de dag: lage zon</string>
     <string name="share_style_time_night">Moment van de dag: nacht</string>
+    <string name="share_style_day">Dag</string>
     <string name="share_style_sunset">Zonsondergang</string>
     <string name="share_style_night">Nacht</string>
-    <string name="share_style_lagoon">Lagune</string>
     <string name="share_style_match">Zoals thema</string>
     <string name="share_map">Kaart</string>
     <string name="share_map_map">Kaart</string>

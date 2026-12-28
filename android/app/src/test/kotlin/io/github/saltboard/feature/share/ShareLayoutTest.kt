@@ -3,6 +3,8 @@
 
 package io.github.saltboard.feature.share
 
+import io.github.saltboard.core.ui.art.SceneBox
+import io.github.saltboard.core.ui.art.SkyCloud
 import kotlin.math.hypot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -55,6 +57,27 @@ class ShareLayoutTest {
         val big = sharePreviewHeights(viewportDp = 680f, fontScale = 2f)
         assertTrue(big.collapsed < phone.collapsed)
         assertTrue(big.expanded < phone.expanded)
+    }
+
+    @Test
+    fun theCloudsOutsideASceneStandInFreeSky() {
+        // Above the map of a story, which begins at y 310; a post has no sky there.
+        val band = SceneBox(0f, 110f, 1080f, 280f)
+        val above = shareSkyClouds(ShareFormat.Story, mapShown = true).map { it.box }
+        assertEquals(2, above.size)
+        assertTrue("$above", above.all(band::holds) && !above[0].overlaps(above[1]))
+        assertTrue(above.none { it.centerX in 440f..640f })
+        assertEquals(emptyList<SkyCloud>(), shareSkyClouds(ShareFormat.Post, mapShown = true))
+        ShareFormat.entries.forEach { format ->
+            // Beside the sun of the generic backdrop and its light, right of the middle.
+            val horizon = shareHorizon(format, mapShown = false) * format.heightPx
+            val y = horizon - minOf(horizon / 2, 0.3f * 1080)
+            val sun = SceneBox(0.72f * 1080, y, 0.72f * 1080, y).grown(0.117f * 1080)
+            val clouds = shareSkyClouds(format, mapShown = false).map { it.box }
+            val sky = SceneBox(28f, 28f, 1052f, horizon - 100f)
+            assertTrue("$format $clouds", clouds.size >= 2 && clouds.all(sky::holds))
+            assertTrue("$format $clouds and $sun", clouds.none(sun::overlaps))
+        }
     }
 
     @Test

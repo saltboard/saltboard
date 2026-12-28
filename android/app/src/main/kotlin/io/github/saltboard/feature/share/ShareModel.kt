@@ -40,40 +40,24 @@ enum class ShareFormat(
 
 /**
  * The styles to choose from, in the order of their chips: [TimeOfDay] follows the sun of the activity
- * and [MatchTheme] the phone's theme; the others are always the same ([look]).
+ * and [MatchTheme] the phone's theme; the others are always the same ([light]).
  */
 enum class ShareStyle {
     TimeOfDay,
+    Day,
     Sunset,
     Night,
-    Lagoon,
     MatchTheme,
     ;
 
-    /** The look of an image in this style, for the phone's theme and the light of the activity. */
-    fun look(darkTheme: Boolean, timeOfDay: SceneLight): ShareLook = when (this) {
-        TimeOfDay -> when (timeOfDay) {
-            SceneLight.HighSun -> ShareLook.Day
-            SceneLight.LowSun -> ShareLook.Sunset
-            SceneLight.Moon -> ShareLook.Night
-        }
-
-        Sunset -> ShareLook.Sunset
-
-        Night -> ShareLook.Night
-
-        Lagoon -> ShareLook.Lagoon
-
-        MatchTheme -> if (darkTheme) ShareLook.Night else ShareLook.Sunset
+    /** The light of an image in this style, for the phone's theme and the light of the activity. */
+    fun light(darkTheme: Boolean, timeOfDay: SceneLight): SceneLight = when (this) {
+        TimeOfDay -> timeOfDay
+        Day -> SceneLight.HighSun
+        Sunset -> SceneLight.LowSun
+        Night -> SceneLight.Moon
+        MatchTheme -> if (darkTheme) SceneLight.Moon else SceneLight.LowSun
     }
-}
-
-/** What an image looks like: its [light], its colours ([SharePalette]) and its tint ([shareSceneTint]). */
-enum class ShareLook(val light: SceneLight) {
-    Day(SceneLight.HighSun),
-    Sunset(SceneLight.LowSun),
-    Night(SceneLight.Moon),
-    Lagoon(SceneLight.LowSun),
 }
 
 /** What the map card shows: a basemap snapshot, the route on the backdrop, or nothing. */
@@ -101,6 +85,10 @@ data class ShareOptions(
         .joinToString("|")
 
     companion object {
+        /** The style saved as [name]; "Lagoon", which a phone may still have saved, reads as Day. */
+        private fun styleOf(name: String): ShareStyle? =
+            if (name == "Lagoon") ShareStyle.Day else ShareStyle.entries.find { it.name == name }
+
         /** Parses [encode]'s text; unknown or broken parts fall back to the defaults. */
         fun decode(text: String?): ShareOptions {
             val parts = text?.split("|") ?: return ShareOptions()
@@ -108,7 +96,7 @@ data class ShareOptions(
             return ShareOptions(
                 format =
                     ShareFormat.entries.firstOrNull { it.name == parts.getOrNull(0) } ?: d.format,
-                style = ShareStyle.entries.firstOrNull { it.name == parts.getOrNull(1) } ?: d.style,
+                style = parts.getOrNull(1)?.let(::styleOf) ?: d.style,
                 mapMode =
                     ShareMapMode.entries.firstOrNull { it.name == parts.getOrNull(2) } ?: d.mapMode,
                 hideEnds = parts.getOrNull(3)?.let { it == "1" } ?: d.hideEnds,
@@ -169,19 +157,6 @@ fun shareScene(typeKey: String?, surfArt: Boolean): SportMotif? =
  */
 fun showSurfModeSwitch(scene: SportMotif?, auto: SceneSetting): Boolean =
     scene != null && sceneChanges(scene, auto)
-
-/**
- * How the sport scene is painted for a [ShareLook]: under its light; Lagoon lays a teal wash ([wash],
- * ARGB with alpha) over the scene so it keeps its brand tint.
- */
-data class ShareSceneTint(val light: SceneLight, val wash: Long?)
-
-/** The [ShareSceneTint] of [look]. */
-fun shareSceneTint(look: ShareLook): ShareSceneTint =
-    ShareSceneTint(look.light, LAGOON_SCENE_WASH.takeIf { look == ShareLook.Lagoon })
-
-/** Lagoon's wash over the scene: the lagoon aqua `#38C2C4` at 18 %. */
-const val LAGOON_SCENE_WASH = 0x2E38C2C4L
 
 /** Whether the image shows a map or route card (the same rule as `ShareCard`). */
 fun shareMapShown(mapMode: ShareMapMode, hasMapImage: Boolean, hasRoute: Boolean): Boolean =

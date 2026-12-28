@@ -523,9 +523,8 @@ fun previewModel(
     val timeOfDay = SkyLight.at(null, null, null, LocalTime.of(case.hour, 0))
     val content = (if (case.parts > 1) joinedContent(case) else singleContent(case))
         .copy(timeOfDay = timeOfDay)
-    val look = case.style.look(case.darkTheme, timeOfDay)
     val points = content.tracks.flatten()
-    val palette = SharePalette.of(look)
+    val palette = SharePalette.of(case.style.light(case.darkTheme, timeOfDay))
     val mapImage = if (case.mapMode == ShareMapMode.Map) {
         val width = case.format.widthPx - 2 * (if (case.format == ShareFormat.Story) 66 else 48)
         val camera = checkNotNull(shareMapCamera(points, width, mapHeight))
@@ -546,7 +545,6 @@ fun previewModel(
         secondary = content.metrics.take(3),
         showSweat = case.surfArt,
         scene = shareScene(sport.typeKey, surfArt = case.surfArt),
-        sceneTint = shareSceneTint(look),
         // No position in the synthetic data: without a chosen scene the automatic setting is the default one, except for
         // the snow sports, which are always snowy (docs/ux-art.md §8).
         sceneSetting = effectiveSceneSetting(

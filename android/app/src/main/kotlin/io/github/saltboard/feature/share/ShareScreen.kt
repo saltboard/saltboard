@@ -201,8 +201,7 @@ private fun ShareBody(
     val scope = rememberCoroutineScope()
     val options = state.options
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    val look = options.style.look(dark, content.timeOfDay)
-    val palette = SharePalette.of(look)
+    val palette = SharePalette.of(options.style.light(dark, content.timeOfDay))
     // Every joined session is trimmed at both of its own ends, so also at the breaks.
     val routes = remember(content.tracks, options.hideEnds) {
         content.tracks.map { trimTrack(it, options.hideEnds) }
@@ -258,7 +257,6 @@ private fun ShareBody(
         secondary = secondary,
         showSweat = surfArt,
         scene = shareScene(content.typeKey, surfArt),
-        sceneTint = shareSceneTint(look),
         sceneSetting = effectiveSceneSetting(content.sceneSetting, state.surfMode),
         showBrand = state.showBrand,
         showName = options.showName,

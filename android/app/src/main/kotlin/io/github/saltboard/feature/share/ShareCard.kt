@@ -19,7 +19,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -31,7 +30,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.art.SceneBox
 import io.github.saltboard.core.ui.art.SceneCover
-import io.github.saltboard.core.ui.art.SceneLight
 import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.art.SportArtBackdrop
 import io.github.saltboard.core.ui.art.SportMotif
@@ -66,8 +64,6 @@ class ShareCardModel(
     val showSweat: Boolean,
     /** The sport scene of the backdrop ([shareScene]); null draws the generic surf backdrop. */
     val scene: SportMotif? = null,
-    /** How [scene] is painted for the chosen style. */
-    val sceneTint: ShareSceneTint = ShareSceneTint(SceneLight.LowSun, wash = null),
     /** Where [scene] is set (docs/ux-art.md §7); tropical in "Surf mode". */
     val sceneSetting: SceneSetting = SceneSetting.Tropical,
     /** "Show Saltboard": the app icon and name in the pill; the Garmin line always stays. */
@@ -97,7 +93,6 @@ class ShareCardModel(
             secondary = secondary,
             showSweat = showSweat,
             scene = scene,
-            sceneTint = sceneTint,
             sceneSetting = sceneSetting,
             showBrand = showBrand,
             showName = showName,
@@ -221,12 +216,13 @@ private fun CardBackdrop(model: ShareCardModel, mapShown: Boolean, covers: () ->
             model.palette,
             horizon = shareHorizon(model.format, mapShown),
             covers = covers,
+            clouds = shareSkyClouds(model.format, mapShown),
             modifier = Modifier.fillMaxSize(),
         )
         return
     }
     val setting = model.sceneSetting
-    val light = model.sceneTint.light
+    val light = model.palette.light
     val currentCovers by rememberUpdatedState(covers)
     val placement by remember(scene, setting, light, model.format, mapShown) {
         val core = sportCore(scene, setting)
@@ -250,7 +246,7 @@ private fun CardBackdrop(model: ShareCardModel, mapShown: Boolean, covers: () ->
         },
         skyBehind = mapShown,
         modifier = Modifier.fillMaxSize(),
-        wash = model.sceneTint.wash?.let { Color(it) },
+        clouds = if (mapShown) shareSkyClouds(model.format, mapShown = true) else emptyList(),
         setting = setting,
     )
 }

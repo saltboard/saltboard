@@ -3,6 +3,8 @@
 
 package io.github.saltboard.feature.share
 
+import io.github.saltboard.core.ui.art.SkyCloud
+
 /*
  * Pure layout rules of the share image's attribution and of the Share screen's pinned preview
  * (docs/ux-activity-extras.md 3.1, 3.2). No Android dependencies: unit-tested on the JVM.
@@ -84,6 +86,28 @@ fun shareBottomMargin(format: ShareFormat, mapShown: Boolean): Int = when {
 fun shareHorizon(format: ShareFormat, mapShown: Boolean): Float = when (format) {
     ShareFormat.Story -> if (mapShown) 0.78f else 0.34f
     ShareFormat.Post -> if (mapShown) 0.81f else 0.42f
+}
+
+/**
+ * The clouds of the day where no scene has its own, off the middle: two small ones in the band above
+ * the map of a story, or a few beside the sun of the generic backdrop. A post has no sky above its map.
+ */
+fun shareSkyClouds(format: ShareFormat, mapShown: Boolean): List<SkyCloud> {
+    val horizon = shareHorizon(format, mapShown) * format.heightPx
+    return when {
+        !mapShown -> listOf(
+            SkyCloud(x = 230f, foot = 0.34f * horizon, width = 240f),
+            SkyCloud(x = 480f, foot = 0.60f * horizon, width = 170f),
+            SkyCloud(x = 900f, foot = 0.21f * horizon, width = 150f),
+        )
+
+        format == ShareFormat.Story -> listOf(
+            SkyCloud(x = 290f, foot = 214f, width = 230f),
+            SkyCloud(x = 720f, foot = 264f, width = 150f),
+        )
+
+        else -> emptyList()
+    }
 }
 
 private fun moreRows(parts: Int): Int = (parts - 1) / SHARE_PARTS_PER_ROW

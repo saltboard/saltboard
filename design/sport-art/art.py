@@ -257,6 +257,7 @@ def join(a, b):
 class Scene:
     def __init__(self, name, w=VW, h=VH):
         self.name, self.w, self.h = name, w, h
+        self.sky_key = name  # picks the clouds of the day (`sky.clouds`); the scenes that share an environment have the same
         self.layers = []  # (geom, {'light': paint, 'dark': paint})
         # The core of the scene: the figure and its gear, always whole in the share image. One bounding box per group
         # (figure, boat, kite, net ...), so that the sun may stand in the free space between them.

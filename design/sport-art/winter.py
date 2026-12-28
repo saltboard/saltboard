@@ -24,6 +24,7 @@ import settings
 import winter_figures as people
 from art import HORIZON, PAL, VH, X0, X1, board, by_light, lin, stroke, wave_y
 from family_scene import FamScene
+from figures import ground_shadow
 from settings import fill_below, line
 from lamps import headlamp
 from sky import lights, moon_glade
@@ -103,6 +104,7 @@ def snow_ground(sc, y):
 
 def alpine_env(sc, y=152):
     """High white peaks above a tree line."""
+    sc.sky_key += ' peaks'
     if sc.app_setting == 'tropical':
         beach_env(sc, y)
     else:
@@ -383,10 +385,13 @@ def ice_skate(k):
     sc.addp(unary_union([ribbon(curve(c), [0.3, 1.1, 0.8]) for c in cuts]), 'snow', 0.95, 0.75)
     s = people.ice_skater(x, y, LOW)
     f = s['figure']
-    # The reflection begins right under the blade that stands on the ice.
+    # By day a plain soft shadow, as under the others; else the reflection, which begins right under the blade that stands on the ice.
     mirrored = affinity.scale(unary_union([f.body.shape, *s['boots'], *s['blades']]), 1, -0.38, origin=(x, s['blades'][0].bounds[3])).simplify(0.2)
     assert mirrored.distance(s['blades'][0]) < 0.3 and mirrored.bounds[3] < 206, 'the reflection does not touch the blade'
-    sc.addp(mirrored.intersection(ice), 'cast', 0.40, 0.5)
+    with sc.only('light', 'dark'):
+        sc.addp(mirrored.intersection(ice), 'cast', 0.40, 0.5)
+    with sc.only('day'):
+        sc.addp(ground_shadow(x - 3, s['blades'][0].bounds[3] + 0.6, 24, 1.9), 'cast', 0.42)
     sc.addg(fill_below(near), 'ground', 204, VH)
     sc.addp(stroke(near, 1.4), 'snow', 1.0, 0.75)
     sc.figure(f.body.shape)

@@ -15,9 +15,9 @@
     <string name="share_style_time_day">நாளின் நேரம்: பகல் வெளிச்சம்</string>
     <string name="share_style_time_low_sun">நாளின் நேரம்: தாழ்ந்த சூரியன்</string>
     <string name="share_style_time_night">நாளின் நேரம்: இரவு</string>
+    <string name="share_style_day">பகல்</string>
     <string name="share_style_sunset">சூரிய அஸ்தமனம்</string>
     <string name="share_style_night">இரவு</string>
-    <string name="share_style_lagoon">கடற்கழி</string>
     <string name="share_style_match">தீமுக்கு ஏற்ப</string>
     <string name="share_map">வரைபடம்</string>
     <string name="share_map_map">வரைபடம்</string>

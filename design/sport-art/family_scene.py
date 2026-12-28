@@ -17,6 +17,7 @@ class FamScene(LocalScene):
     def __init__(self, name, setting, palette=None):
         super().__init__(name, palette or setting)
         self.app_setting = setting
+        self.sky_key = 'family %s' % self.setting
         self.split = None
 
     def foreground(self):

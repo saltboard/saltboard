@@ -285,7 +285,9 @@ def mountain(sc):
                (X1, 120)], 'hill2', ((300, 84), (338, 79), (384, 91), (252, 101)))
         cloud = unary_union([affinity.scale(Point(x, y).buffer(1, quad_segs=16), w, d) for x, y, w, d in
                              ((300, 94, 30, 5), (326, 90.5, 22, 6.4), (352, 95, 30, 4.6), (276, 97, 20, 3.4))])
-        sc.addp(cloud, 'cloud', 0.92, 0.5)
+        # By day the sky has clouds of its own.
+        with sc.only('light', 'dark'):
+            sc.addp(cloud, 'cloud', 0.92, 0.5)
     elif k == 'countryside':
         for rows, key in (([(X0, 100), (-100, 112), (60, 100), (160, 118), (240, 119), (300, 98), (350, 82), (404, 85), (480, 104), (640, 96), (X1, 110)], 'back1'),
                           ([(X0, 126), (0, 114), (150, 125), (250, 126), (330, 110), (420, 114), (540, 104), (700, 122), (X1, 112)], 'back2')):

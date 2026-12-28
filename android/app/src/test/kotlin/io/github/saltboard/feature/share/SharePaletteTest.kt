@@ -24,50 +24,41 @@ class SharePaletteTest {
         return max(la, lb).toDouble() / min(la, lb)
     }
 
-    private val looks = ShareLook.entries
+    private val lights = SceneLight.entries
 
     @Test
-    fun everyLookHasASkyWavesAndInk() {
-        looks.forEach { look ->
-            val p = SharePalette.of(look)
-            assertEquals("$look sky", 3, p.sky.size)
-            assertEquals("$look waves", 5, p.waves.size)
+    fun everyLightHasASkyWavesAndInk() {
+        lights.forEach { light ->
+            val p = SharePalette.of(light)
+            assertEquals("$light sky", 3, p.sky.size)
+            assertEquals("$light waves", 5, p.waves.size)
             assertTrue(p.ink != p.inkSecondary)
         }
-        looks.forEach { look ->
-            assertEquals(look.light, SharePalette.of(look).light)
-            assertEquals("$look", look == ShareLook.Night, SharePalette.of(look).darkMap)
+        lights.forEach { light ->
+            assertEquals(light, SharePalette.of(light).light)
+            assertEquals("$light", light == SceneLight.Moon, SharePalette.of(light).darkMap)
         }
     }
 
     @Test
     fun matchThemeUsesSunsetOrNight() {
         SceneLight.entries.forEach { light ->
-            assertEquals(ShareLook.Night, ShareStyle.MatchTheme.look(darkTheme = true, light))
-            assertEquals(ShareLook.Sunset, ShareStyle.MatchTheme.look(darkTheme = false, light))
+            assertEquals(SceneLight.Moon, ShareStyle.MatchTheme.light(darkTheme = true, light))
+            assertEquals(SceneLight.LowSun, ShareStyle.MatchTheme.light(darkTheme = false, light))
         }
     }
 
     @Test
-    fun timeOfDayFollowsTheLightWhateverTheTheme() {
-        listOf(true, false).forEach { dark ->
-            fun look(light: SceneLight) = ShareStyle.TimeOfDay.look(dark, light)
-            assertEquals(ShareLook.Day, look(SceneLight.HighSun))
-            assertEquals(ShareLook.Sunset, look(SceneLight.LowSun))
-            assertEquals(ShareLook.Night, look(SceneLight.Moon))
-        }
-    }
-
-    @Test
-    fun aStyleChosenByHandIsAlwaysTheSame() {
+    fun timeOfDayFollowsTheActivityAndAStyleChosenByHandIsAlwaysTheSame() {
         val byHand = mapOf(
-            ShareStyle.Sunset to ShareLook.Sunset,
-            ShareStyle.Night to ShareLook.Night,
-            ShareStyle.Lagoon to ShareLook.Lagoon,
+            ShareStyle.Day to SceneLight.HighSun,
+            ShareStyle.Sunset to SceneLight.LowSun,
+            ShareStyle.Night to SceneLight.Moon,
         )
-        byHand.forEach { (style, look) ->
-            SceneLight.entries.forEach { light ->
-                listOf(true, false).forEach { assertEquals(look, style.look(it, light)) }
+        SceneLight.entries.forEach { light ->
+            listOf(true, false).forEach { dark ->
+                assertEquals(light, ShareStyle.TimeOfDay.light(dark, light))
+                byHand.forEach { (style, own) -> assertEquals(own, style.light(dark, light)) }
             }
         }
     }
@@ -75,14 +66,14 @@ class SharePaletteTest {
     /** The parts of joined sessions: bars on the panel, tracks on their halo, numbers on both. */
     @Test
     fun everyPartIsVisibleAndItsNumberReadable() {
-        looks.forEach { look ->
-            val p = SharePalette.of(look)
-            assertEquals("$look", p.parts.all.size, p.parts.all.toSet().size)
+        lights.forEach { light ->
+            val p = SharePalette.of(light)
+            assertEquals("$light", p.parts.all.size, p.parts.all.toSet().size)
             p.parts.all.forEach { part ->
-                assertTrue("$look number", contrast(p.parts.ink, part) >= 4.5)
+                assertTrue("$light number", contrast(p.parts.ink, part) >= 4.5)
                 (p.sky + p.waves).forEach { behind ->
                     val panel = p.panel.compositeOver(behind)
-                    assertTrue("$look bar", contrast(part, panel) >= 3.0)
+                    assertTrue("$light bar", contrast(part, panel) >= 3.0)
                 }
             }
         }
@@ -91,12 +82,12 @@ class SharePaletteTest {
     /** A sport scene of any colour may lie behind the panel: black and white are the extremes. */
     @Test
     fun panelTextIsReadableOverAnyColor() {
-        looks.forEach { look ->
-            val p = SharePalette.of(look)
+        lights.forEach { light ->
+            val p = SharePalette.of(light)
             listOf(Color.Black, Color.White).forEach { behind ->
                 val panel = p.panel.compositeOver(behind)
-                assertTrue("$look ink", contrast(p.ink, panel) >= 4.5)
-                assertTrue("$look secondary ink", contrast(p.inkSecondary, panel) >= 4.5)
+                assertTrue("$light ink", contrast(p.ink, panel) >= 4.5)
+                assertTrue("$light secondary ink", contrast(p.inkSecondary, panel) >= 4.5)
             }
         }
     }

@@ -3,7 +3,6 @@
 
 package io.github.saltboard.feature.share
 
-import io.github.saltboard.core.ui.art.SceneLight
 import io.github.saltboard.core.ui.art.SportMotif
 import io.github.saltboard.core.ui.session.SessionMetricKind
 import org.junit.Assert.assertEquals
@@ -63,17 +62,6 @@ class ShareSceneTest {
         assertNull(shareScene("multi_sport", surfArt = true))
         assertNull(shareScene("resort_skiing", surfArt = false))
         assertNull(shareScene(null, surfArt = true))
-    }
-
-    @Test
-    fun sceneIsTintedPerLook() {
-        assertEquals(ShareSceneTint(SceneLight.HighSun, null), shareSceneTint(ShareLook.Day))
-        assertEquals(ShareSceneTint(SceneLight.LowSun, null), shareSceneTint(ShareLook.Sunset))
-        assertEquals(ShareSceneTint(SceneLight.Moon, null), shareSceneTint(ShareLook.Night))
-        assertEquals(
-            ShareSceneTint(SceneLight.LowSun, LAGOON_SCENE_WASH),
-            shareSceneTint(ShareLook.Lagoon),
-        )
     }
 
     @Test

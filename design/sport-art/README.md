@@ -75,7 +75,7 @@ The day costs little data: only the sky, the water, the sun and what a person ri
 `check_lights` in `sky.py`, `DaySceneTest` and `SceneReadableTest`:
 
 - the high sun stands over the place of the low one, whole over every hill, and its reflection straight under it;
-- each cloud is a part of its own (`Cloud`), so that the image can move it to free sky;
+- each cloud is a part of its own (`Cloud`), so that the image can move it to free sky; `sky.CLOUDS` has four groups of them, which `Scene.sky_key` picks from;
 - gear is painted with `sc.gear` or `sc.piece`, which give it a dark contour by day (`art.outlined`). The app and the previews draw it as a line, so it needs no shape.
   A rope or a chain is too thin for one: `sc.cord` paints it dark;
 - figure and contours keep 3:1 to what is behind them, so a colour of the ground or the water has a luminance of about 0.2 or more by day;

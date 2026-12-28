@@ -78,6 +78,7 @@ def court_env(sc, x=300, trees=0):
     if sc.app_setting == 'winter':
         hall(sc)
         return
+    sc.sky_key += ' court %d' % x
     settings.env(sc, EDGE, trees=trees)
     assert sc.setting not in COLD
     if sc.setting != 'coast':  # the dune grass is lower than the hedge
@@ -197,7 +198,7 @@ def tennis(k):
     hand = f.body.hands[1]
     add_strung(sc, strung(hand, 196, m, 0.685, 0.34, 0.26), 'accent2')
     toss = f.body.hands[0]
-    ball(sc, (toss[0] + 0.09 * m, toss[1] - 0.55 * m), m, 0.067)
+    ball(sc, (toss[0] + 0.09 * m, toss[1] - 0.86 * m), m, 0.067)
     return sc
 
 

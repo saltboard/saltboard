@@ -190,7 +190,7 @@ private class PartPlacer(
             }
         }
         parts.forEachIndexed { i, part ->
-            if (part.kind.isSkyLight) places[i]?.let { suns += it.of(part.box) }
+            if (part.kind.isSkyLight) places[i]?.let { suns += it.of(part.box).grown(part.clear) }
         }
         // Before the props: a palm may stand anywhere, a lamp lights the way.
         settle(ScenePartKind.Lamp, blocks = true) { part ->
@@ -212,7 +212,7 @@ private class PartPlacer(
                 .firstNotNullOfOrNull { scale -> nearest(part, scale, taken) }
         }
         // Last: a cloud is never behind the leaves of a palm.
-        taken += props + suns.map { it.grown(CLOUD_GAP) }
+        taken += props + suns.map { it.grown(CLOUD_GAP - HIGH_SUN_CLEAR) }
         settle(ScenePartKind.Cloud, blocks = true) { part -> nearest(part, 1f, taken) }
         return places.asList()
     }
@@ -232,6 +232,7 @@ private class PartPlacer(
                 val box = place.of(part.box)
                 val painted = part.painted.moved(place.dx)
                 isWhole(box) &&
+                    core.boxes.none(box.grown(part.clear)::overlaps) &&
                     part.clearOfLand(place.dx) &&
                     taken.none(box::overlaps) &&
                     suns.none(painted::overlaps) &&
@@ -240,11 +241,18 @@ private class PartPlacer(
             .minByOrNull { abs(it.dx) }
     }
 
+    /** The free sky (viewport units) that the light of the high sun needs around it. */
+    private val ScenePart.clear: Float
+        get() = if (kind == ScenePartKind.HighSun) HIGH_SUN_CLEAR else 0f
+
     private fun SceneBox.merges(other: SceneBox): Boolean =
         minOf(right, other.right) - maxOf(left, other.left) >
             PROP_OVERLAP * minOf(width, other.width)
 
     private companion object {
+        /** Half the radius of the high sun. */
+        const val HIGH_SUN_CLEAR = 5f
+
         /** Gap (viewport units) between a cloud and the sun, whose light fills it. */
         const val CLOUD_GAP = 12f
 

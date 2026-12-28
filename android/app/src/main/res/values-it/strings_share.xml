@@ -15,9 +15,9 @@
     <string name="share_style_time_day">Momento della giornata: luce del giorno</string>
     <string name="share_style_time_low_sun">Momento della giornata: sole basso</string>
     <string name="share_style_time_night">Momento della giornata: notte</string>
+    <string name="share_style_day">Giorno</string>
     <string name="share_style_sunset">Tramonto</string>
     <string name="share_style_night">Notte</string>
-    <string name="share_style_lagoon">Laguna</string>
     <string name="share_style_match">Come il tema</string>
     <string name="share_map">Mappa</string>
     <string name="share_map_map">Mappa</string>

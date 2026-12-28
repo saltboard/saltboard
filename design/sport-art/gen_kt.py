@@ -11,9 +11,9 @@ import land
 import scenes
 import settings
 import water_shore
-from out import KT_HELPERS, kt_core, kt_scene, path_d
+from out import KT_HELPERS, kt_core, kt_scene, path_d, shape
 from art import check_bottom_row, check_standing
-from sky import check_lights
+from sky import check_lights, cloud
 
 # SPDX header of the generated file (REUSE, CONTRIBUTING.md "Licence headers"). The year is the year the
 # file was first generated: it stays on every regeneration, never the current year or a range.
@@ -27,6 +27,7 @@ SPDX_HEADER = (
 NAMES = {'wakesurf':'Wakesurf','wakeboard':'Wakeboard','surf':'Surf','kitesurf':'Kitesurf','windsurf':'Windsurf',
  'wingfoil':'Wingfoil','foil':'Foil','sup':'Sup','waterski':'Waterski','run':'Run','trail':'Trail','walk':'Walk','hike':'Hike',
  'open_water':'OpenWater','bike':'Bike'}
+CLOUD_W = 60
 parts=[]; mx=0; total=0; cores=[]
 for k,fn in NAMES.items():
     sc=scenes.SCENES[k]()
@@ -78,12 +79,15 @@ private fun inlandWaterCore(motif: SportMotif): SceneCore? = when (motif) {
 fun sportCore(motif: SportMotif, setting: SceneSetting): SceneCore =
     (if (setting.isLake) inlandWaterCore(motif) else null) ?: sportCore(motif)
 
+/** The two silhouettes of a cloud, %d units wide on a flat foot at y 0 around x 0, for the sky outside the scenes ([drawCloud]). */
+internal val CLOUD_SHAPES: List<String> = listOf(%s)
+
 private fun sportCore(motif: SportMotif): SceneCore = when (motif) {
 %s
     else -> checkNotNull(familyCore(motif)) { "No scene for $motif" }
 }
 
-''' % (KT_HELPERS, when, '\n'.join(inland_when), '\n'.join(inland_cores), '\n'.join(cores))
+''' % (KT_HELPERS, when, '\n'.join(inland_when), '\n'.join(inland_cores), CLOUD_W, ', '.join('"M%s,%s%s"' % shape(path_d(cloud(0, 0, CLOUD_W, kind))) for kind in (0, 1)), '\n'.join(cores))
 body=hdr+'\n'.join(parts)
 import re
 # Long literals everywhere

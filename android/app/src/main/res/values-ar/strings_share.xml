@@ -15,9 +15,9 @@
     <string name="share_style_time_day">وقت اليوم: ضوء النهار</string>
     <string name="share_style_time_low_sun">وقت اليوم: شمس منخفضة</string>
     <string name="share_style_time_night">وقت اليوم: ليل</string>
+    <string name="share_style_day">نهار</string>
     <string name="share_style_sunset">غروب</string>
     <string name="share_style_night">ليل</string>
-    <string name="share_style_lagoon">بحيرة</string>
     <string name="share_style_match">مطابقة السمة</string>
     <string name="share_map">الخريطة</string>
     <string name="share_map_map">خريطة</string>

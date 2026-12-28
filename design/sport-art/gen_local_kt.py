@@ -19,9 +19,9 @@ import land
 import scenes
 import settings
 import water_shore
-from art import PAL, THEMES, check_bottom_row, check_standing
+from art import PAL, THEMES, check_bottom_row, check_standing, cloud_spans
 from out import KT_HELPERS, all_spans, kt_layer, kt_paint, kt_scene, kt_spans, path_d
-from sky import check_lights
+from sky import CLOUDS, check_lights, cloud
 
 # SPDX header of the generated file (REUSE, CONTRIBUTING.md "Licence headers"). The year is the year the
 # file was first generated: it stays on every regeneration, never the current year or a range.
@@ -79,9 +79,12 @@ def common(own, free):
 
 def shore_places(setting):
     """Kind -> the places that the far shore of [setting] leaves free for a light of the sky, and for all the clouds."""
-    spans = all_spans(water_shore.with_shore('foil', setting, {}))
-    clouds = [spans.pop(kind) for kind in list(spans) if not isinstance(kind, str)]
-    return dict(spans, Cloud=functools.reduce(common, clouds))
+    sc = water_shore.with_shore('foil', setting, {})
+    spans = {kind: free for kind, free in all_spans(sc).items() if isinstance(kind, str)}
+    first = next(p for p in sc.parts if p['kind'] == 'Cloud')
+    # Each sport has clouds of its own (sky.CLOUDS); these places suit all of them.
+    every = [dict(first, shape=g, box=g.bounds) for at in {at for row in CLOUDS for at in row} for g in (cloud(*at),)]
+    return dict(spans, Cloud=functools.reduce(common, [cloud_spans(sc, part) for part in every]))
 
 
 def argb(c):

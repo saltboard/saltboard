@@ -15,9 +15,9 @@
     <string name="share_style_time_day">දවසේ වේලාව: දවල් එළිය</string>
     <string name="share_style_time_low_sun">දවසේ වේලාව: පහත් හිරු</string>
     <string name="share_style_time_night">දවසේ වේලාව: රාත්‍රිය</string>
+    <string name="share_style_day">දවාල</string>
     <string name="share_style_sunset">හිරු බැසීම</string>
     <string name="share_style_night">රාත්‍රිය</string>
-    <string name="share_style_lagoon">කලපුව</string>
     <string name="share_style_match">තේමාව අනුව</string>
     <string name="share_map">සිතියම</string>
     <string name="share_map_map">සිතියම</string>

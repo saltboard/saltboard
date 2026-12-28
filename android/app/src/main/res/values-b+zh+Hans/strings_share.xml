@@ -16,9 +16,9 @@
     <string name="share_style_time_day">时段：白天</string>
     <string name="share_style_time_low_sun">时段：太阳低垂</string>
     <string name="share_style_time_night">时段：夜晚</string>
+    <string name="share_style_day">白天</string>
     <string name="share_style_sunset">日落</string>
     <string name="share_style_night">夜晚</string>
-    <string name="share_style_lagoon">泻湖</string>
     <string name="share_style_match">跟随主题</string>
     <string name="share_map">地图</string>
     <string name="share_map_map">地图</string>

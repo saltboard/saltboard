@@ -319,7 +319,7 @@ the parts per scene (`ArtScene.parts`); `shareScenePlacement` places them by the
 ### 7.7 Light
 
 A scene is painted under one light (`SceneLight`): the high sun of the day, the low sun of a sunrise or a sunset, or the moon. The light is a
-parameter of the scene; the share style picks it (Sunset and Lagoon the low sun, Night the moon, Time of day one of the three). Every shape has a
+parameter of the scene; the share style picks it (Day the high sun, Sunset the low sun, Night the moon, Time of day one of the three). Every shape has a
 paint for each light, or for some only: a sun; the clouds by day; the moon, the stars and the lamps at night (`Scene.only` in
 `design/sport-art/`, `ArtScene.under` in the app). The three share all shapes of the land, the people and the gear.
 
@@ -341,8 +341,9 @@ any time it is a sunset. The light is settled with the first image: a part that 
 **Day**
 
 - **Sky:** the blue of the day on the Steps card, paler over snow and hazy over the desert, with a few soft clouds that stand alone: a cloud moves to where neither
-  an edge, a hill, a palm, the sun nor the figure touches it, or goes.
-- **Sun:** high over the place of the low one, whole and clear of everything, with two short stripes of light on the water under it.
+  an edge, a hill, a palm, the sun nor the figure touches it, or goes. They have two silhouettes, also mirrored, and stand in other places in other scenes.
+  In an image with a map the sky runs in one gradient from the top to the horizon; a story has two weaker clouds above the map (`shareSkyClouds`).
+- **Sun:** high over the place of the low one, whole and clear of everything by half its radius, with two short stripes of light on the water under it.
 - **Colours:** the land keeps the bright colours of the sunset; the water is brighter, so that the dark figure stands out on it. Snow is white with light blue
   shadows, and everybody casts a short one.
 - **Contour:** what a person rides, holds or wears keeps its colours and has a thin dark line around it (`ArtPaint.Outlined`), because orange, yellow and white

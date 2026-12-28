@@ -17,9 +17,9 @@
     <string name="share_style_time_day">Período do dia: luz do dia</string>
     <string name="share_style_time_low_sun">Período do dia: sol baixo</string>
     <string name="share_style_time_night">Período do dia: noite</string>
+    <string name="share_style_day">Dia</string>
     <string name="share_style_sunset">Pôr do sol</string>
     <string name="share_style_night">Noite</string>
-    <string name="share_style_lagoon">Lagoa</string>
     <string name="share_style_match">Seguir o tema</string>
     <string name="share_map">Mapa</string>
     <string name="share_map_map">Mapa</string>

@@ -16,9 +16,9 @@
     <string name="share_style_time_day">時間帯：昼</string>
     <string name="share_style_time_low_sun">時間帯：低い太陽</string>
     <string name="share_style_time_night">時間帯：夜</string>
+    <string name="share_style_day">デイタイム</string>
     <string name="share_style_sunset">サンセット</string>
     <string name="share_style_night">ナイト</string>
-    <string name="share_style_lagoon">ラグーン</string>
     <string name="share_style_match">テーマに合わせる</string>
     <string name="share_map">地図</string>
     <string name="share_map_map">地図</string>

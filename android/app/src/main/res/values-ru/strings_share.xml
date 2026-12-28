@@ -15,9 +15,9 @@
     <string name="share_style_time_day">Время суток: день</string>
     <string name="share_style_time_low_sun">Время суток: низкое солнце</string>
     <string name="share_style_time_night">Время суток: ночь</string>
+    <string name="share_style_day">День</string>
     <string name="share_style_sunset">Закат</string>
     <string name="share_style_night">Ночь</string>
-    <string name="share_style_lagoon">Лагуна</string>
     <string name="share_style_match">Как тема</string>
     <string name="share_map">Карта</string>
     <string name="share_map_map">Карта</string>

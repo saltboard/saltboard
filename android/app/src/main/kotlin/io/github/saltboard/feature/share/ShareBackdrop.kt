@@ -18,12 +18,14 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import io.github.saltboard.core.ui.art.SceneBox
 import io.github.saltboard.core.ui.art.SceneLight
+import io.github.saltboard.core.ui.art.SkyCloud
+import io.github.saltboard.core.ui.art.drawClouds
 import io.github.saltboard.core.ui.theme.PartColors
 import kotlin.math.PI
 import kotlin.math.sin
 
 /**
- * Fixed palette of a share look (3.2): sky gradient, sun or moon, wave bands (back to front), foam,
+ * Fixed palette of a light of the image (3.2): sky gradient, sun or moon, wave bands (back to front), foam,
  * the frosted panel and its ink. Never dynamic color, so the image looks the same on every phone. Ink contrast on the panel:
  * Sunset 12.3:1, Night 14.0:1; secondary ink at least 6.7:1.
  */
@@ -45,15 +47,15 @@ data class SharePalette(
     val parts: PartColors = if (darkMap) PartColors.Dark else PartColors.Light,
 ) {
     companion object {
-        fun of(look: ShareLook): SharePalette = when (look) {
-            // Sunset with the sky and the sun of the day.
-            ShareLook.Day -> of(ShareLook.Sunset).copy(
+        fun of(light: SceneLight): SharePalette = when (light) {
+            // The colours of the low sun with the sky and the sun of the day.
+            SceneLight.HighSun -> of(SceneLight.LowSun).copy(
                 sky = listOf(Color(0xFF58B9EE), Color(0xFF93D5F6), Color(0xFFD3F0FA)),
                 disc = Color(0xFFFFE873) to Color(0xFFFFCB3D),
-                light = look.light,
+                light = light,
             )
 
-            ShareLook.Night -> SharePalette(
+            SceneLight.Moon -> SharePalette(
                 sky = listOf(Color(0xFF0A1434), Color(0xFF1A2C5E), Color(0xFF484482)),
                 disc = Color(0xFF4C5C94) to Color(0xFFF3E7C4),
                 waves = listOf(
@@ -64,32 +66,14 @@ data class SharePalette(
                     Color(0xFF0B2546),
                 ),
                 foam = Color(0x66CFF3EC),
-                light = look.light,
+                light = light,
                 panel = Color(0xD60E1C26),
                 ink = Color(0xFFF2F7F8),
                 inkSecondary = Color(0xFFB9C9D2),
                 darkMap = true,
             )
 
-            ShareLook.Lagoon -> SharePalette(
-                sky = listOf(Color(0xFFE9FFF9), Color(0xFFC4F5EA), Color(0xFF8DEBDF)),
-                disc = Color(0xFFFFE08A) to Color(0xFFFFB23F),
-                waves = listOf(
-                    Color(0xFF38C2C4),
-                    Color(0xFF1FA597),
-                    Color(0xFF0E8C7E),
-                    Color(0xFF0E7C6B),
-                    Color(0xFF00574D),
-                ),
-                foam = Color(0x99FFFFFF),
-                light = look.light,
-                panel = Color(0xE0FFFFFF),
-                ink = Color(0xFF003731),
-                inkSecondary = Color(0xFF2F5550),
-                darkMap = false,
-            )
-
-            ShareLook.Sunset -> SharePalette(
+            SceneLight.LowSun -> SharePalette(
                 sky = listOf(Color(0xFFFFF6E8), Color(0xFFFFE2C2), Color(0xFFFFC9A6)),
                 disc = Color(0xFFFFC24B) to Color(0xFFFF7A3D),
                 waves = listOf(
@@ -100,7 +84,7 @@ data class SharePalette(
                     Color(0xFF0B5A86),
                 ),
                 foam = Color(0x99FFFFFF),
-                light = look.light,
+                light = light,
                 panel = Color(0xE0FFFFFF),
                 ink = Color(0xFF0B3550),
                 inkSecondary = Color(0xFF3B5A6E),
@@ -112,7 +96,7 @@ data class SharePalette(
 
 /**
  * The surf backdrop of the share image: sky over the top [horizon] fraction, the sun sitting on the horizon,
- * layered waves with foam dashes below; by day the sun high above it, at night the moon and stars. Stars and foam stay out
+ * layered waves with foam dashes below; by day the sun high above it with [clouds], at night the moon and stars. Stars and foam stay out
  * from under the panel and the pill ([covers], read while drawing). Deterministic (no randomness), decorative only.
  */
 @Composable
@@ -120,18 +104,25 @@ fun ShareBackdrop(
     palette: SharePalette,
     horizon: Float,
     covers: () -> ShareCovers?,
+    clouds: List<SkyCloud>,
     modifier: Modifier = Modifier,
 ) {
-    Canvas(modifier) { drawBackdrop(palette, horizon, covers()) }
+    Canvas(modifier) { drawBackdrop(palette, horizon, covers(), clouds) }
 }
 
-private fun DrawScope.drawBackdrop(p: SharePalette, horizon: Float, covers: ShareCovers?) {
+private fun DrawScope.drawBackdrop(
+    p: SharePalette,
+    horizon: Float,
+    covers: ShareCovers?,
+    clouds: List<SkyCloud>,
+) {
     val texts = listOfNotNull(covers?.panel, covers?.pill)
     val w = size.width
     val h = size.height
     val horizonY = h * horizon
     drawRect(Brush.verticalGradient(p.sky, startY = 0f, endY = horizonY))
     drawSkyLight(p, horizonY, texts)
+    if (p.light == SceneLight.HighSun) drawClouds(clouds)
     // Wave bands: each a sine-topped band, darker towards the bottom.
     val bands = p.waves.size
     val waterH = h - horizonY

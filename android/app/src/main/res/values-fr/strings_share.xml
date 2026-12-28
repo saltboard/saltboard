@@ -15,9 +15,9 @@
     <string name="share_style_time_day">Moment de la journée : plein jour</string>
     <string name="share_style_time_low_sun">Moment de la journée : soleil bas</string>
     <string name="share_style_time_night">Moment de la journée : nuit</string>
+    <string name="share_style_day">Plein jour</string>
     <string name="share_style_sunset">Coucher de soleil</string>
     <string name="share_style_night">Nuit</string>
-    <string name="share_style_lagoon">Lagon</string>
     <string name="share_style_match">Selon le thème</string>
     <string name="share_map">Carte</string>
     <string name="share_map_map">Carte</string>

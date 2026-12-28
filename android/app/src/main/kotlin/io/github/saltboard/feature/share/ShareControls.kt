@@ -147,9 +147,9 @@ internal fun StyleLabel(style: ShareStyle, timeOfDay: SceneLight) {
 private fun styleName(style: ShareStyle): String = stringResource(
     when (style) {
         ShareStyle.TimeOfDay -> R.string.share_style_time
+        ShareStyle.Day -> R.string.share_style_day
         ShareStyle.Sunset -> R.string.share_style_sunset
         ShareStyle.Night -> R.string.share_style_night
-        ShareStyle.Lagoon -> R.string.share_style_lagoon
         ShareStyle.MatchTheme -> R.string.share_style_match
     },
 )

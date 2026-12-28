@@ -15,9 +15,9 @@
     <string name="share_style_time_day">Tageszeit: Tageslicht</string>
     <string name="share_style_time_low_sun">Tageszeit: tief stehende Sonne</string>
     <string name="share_style_time_night">Tageszeit: Nacht</string>
+    <string name="share_style_day">Tag</string>
     <string name="share_style_sunset">Sonnenuntergang</string>
     <string name="share_style_night">Nacht</string>
-    <string name="share_style_lagoon">Lagune</string>
     <string name="share_style_match">Wie Design</string>
     <string name="share_map">Karte</string>
     <string name="share_map_map">Karte</string>

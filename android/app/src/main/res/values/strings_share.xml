@@ -14,9 +14,9 @@
     <string name="share_style_time_day">Time of day: daylight</string>
     <string name="share_style_time_low_sun">Time of day: low sun</string>
     <string name="share_style_time_night">Time of day: night</string>
+    <string name="share_style_day">Day</string>
     <string name="share_style_sunset">Sunset</string>
     <string name="share_style_night">Night</string>
-    <string name="share_style_lagoon">Lagoon</string>
     <string name="share_style_match">Match theme</string>
     <string name="share_map">Map</string>
     <string name="share_map_map">Map</string>

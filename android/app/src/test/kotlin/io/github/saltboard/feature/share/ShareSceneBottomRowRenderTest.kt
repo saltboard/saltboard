@@ -151,7 +151,7 @@ class ShareSceneBottomRowRenderTest {
         return ShareCardModel(
             content = base.content,
             format = base.format,
-            palette = base.palette,
+            palette = SharePalette.of(case.light),
             mapMode = base.mapMode,
             routes = base.routes,
             runMarkers = base.runMarkers,
@@ -160,7 +160,6 @@ class ShareSceneBottomRowRenderTest {
             secondary = base.secondary,
             showSweat = base.showSweat,
             scene = base.scene,
-            sceneTint = ShareSceneTint(case.light, wash = null),
             sceneSetting = case.setting,
         )
     }
