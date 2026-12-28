@@ -47,9 +47,9 @@ class ShareSceneTest {
         assertEquals(listOf(PreviewSport.Wakesurf, PreviewSport.Surf), riders)
         riders.forEach { sport ->
             fun time(kind: SessionMetricKind) =
-                seconds(sport.metrics.first { it.kind == kind }.value)
+                seconds(sport.metrics.first { it.kind == kind }.number)
             val longest = time(SessionMetricKind.LongestWave)
-            val waves = sport.hero.value.toInt()
+            val waves = sport.hero.count
             val riding = time(SessionMetricKind.RidingTime)
             assertTrue("$sport: $riding s on $waves waves", riding in longest until waves * longest)
         }
