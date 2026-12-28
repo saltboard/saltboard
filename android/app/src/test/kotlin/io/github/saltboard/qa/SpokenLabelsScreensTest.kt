@@ -94,7 +94,8 @@ class SpokenLabelsScreensTest(
         val day = DayOfWeek.entries.joinToString("|", "(?:", ")") {
             Regex.escape(it.getDisplayName(TextStyle.SHORT, locale))
         }
-        return text.replace(Regex("$day\\s*–\\s*$day"), "")
+        // The spaces around the dash of a range are not the usual ones.
+        return text.replace(Regex("""$day\p{Z}*\p{Pd}\p{Z}*$day"""), "")
             .split(", ").filterNot { it.matches(Regex(day)) }.joinToString(", ")
     }
 
