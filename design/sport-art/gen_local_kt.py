@@ -19,7 +19,7 @@ import scenes
 import settings
 import water_shore
 from art import FIGURE_ALPHA, PAL, check_bottom_row, check_standing, sun_spans
-from out import kt_paint, kt_scene, path_d
+from out import KT_HELPERS, kt_layer, kt_paint, kt_scene, path_d, share_shapes
 
 # SPDX header of the generated file (REUSE, CONTRIBUTING.md "Licence headers"). The year is the year the
 # file was first generated: it stays on every regeneration, never the current year or a range.
@@ -109,8 +109,7 @@ def main():
         sun_when.append('    SceneSetting.%s -> listOf(%s)' % (SETTING[k], suns[k]))
         shore_when.append('    SceneSetting.%s -> %s()' % (SETTING[k], fn))
         parts.append('private fun %s(): List<ArtLayer> = listOf(\n%s\n)\n' % (fn, '\n'.join(
-            '    L("%s", %s, %s),' % (path_d(g), kt_paint(p['light']), kt_paint(p['dark']))
-            for g, p in water_shore.shore(k).layers if path_d(g))))
+            '    %s,' % row for row in (kt_layer(g, p) for g, p in water_shore.shore(k).layers) if row)))
     grounds = []
     for k in settings.SETTINGS:
         for theme in ('light', 'dark'):
@@ -131,12 +130,7 @@ def main():
 
 package io.github.saltboard.core.ui.art
 
-private fun L(d: String, light: ArtPaint, dark: ArtPaint) = ArtLayer(d, light, dark)
-
-private fun S(argb: Long) = ArtPaint.Solid(argb)
-
-private fun G(x0: Float, y0: Float, x1: Float, y1: Float, vararg stops: Pair<Float, Long>) = ArtPaint.Linear(x0, y0, x1, y1, stops.toList())
-
+%s
 /** The land scene of [motif] in [setting]; null for the tropical setting and for sports without local scenes. */
 internal fun localLandScene(motif: SportMotif, setting: SceneSetting): ArtScene? = when (motif to setting) {
 %s
@@ -179,8 +173,9 @@ internal fun sceneRoadColors(setting: SceneSetting, dark: Boolean): List<Long> =
 /** The scene ink a person is painted in, ARGB with its opacity: the contrast test lays it over the road. */
 internal fun sceneFigureInk(dark: Boolean): Long = if (dark) %s else %s
 
-''' % ('\n'.join(land_when), '\n'.join(water_when), '\n'.join(shore_when), water_shore.SHORE_AT,
+''' % (KT_HELPERS, '\n'.join(land_when), '\n'.join(water_when), '\n'.join(shore_when), water_shore.SHORE_AT,
        '\n'.join(sun_when), '\n'.join(grounds), '\n'.join(roads), inks[0], inks[1]) + '\n'.join(parts)
+    body = share_shapes(body)
     body = re.sub(r'0x([0-9A-F]{8})\b(?!L)', r'0x\1L', body)
     with open(KT_OUT, 'w') as f:
         f.write(SPDX_HEADER + body)

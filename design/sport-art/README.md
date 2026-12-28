@@ -18,7 +18,7 @@ Requirements: Python 3 with shapely, cairosvg and Pillow.
 | `water_gear.py` | Water, boats, boards, foil and spray, with the checks of a water scene (`WaterScene`) |
 | `water_shore.py` | The far shores of the inland waters and how they join a water scene |
 | `settings.py` | The settings: a palette, sky, backdrop and ground for each, and the water palettes |
-| `out.py` | SVG and Kotlin writers |
+| `out.py` | SVG and Kotlin writers; shapes that return are written once |
 | `gen_kt.py` | Writes `SportArtData.kt` (tropical scenes) |
 | `gen_local_kt.py` | Writes `SportArtLocalData.kt` (land scenes per setting, water paints and far shores, ground colours) |
 | `preview.py` | Phone-size header previews of the tropical scenes |
@@ -32,6 +32,11 @@ Requirements: Python 3 with shapely, cairosvg and Pillow.
         && python3 preview_sports.py previews && python3 preview_families.py previews
 
 Never edit the generated Kotlin files by hand; change the generator and run it again.
+
+**Shapes are written once.** A layer in the generated files is a place, a shape and its paints: `L(x, y, shape, …)`. The shape is
+the outline as steps from point to point, so it is the same text wherever it stands. A shape that several layers of a file draw,
+in any scene or setting, becomes one constant `P_…` that they all name (`share_shapes` in `out.py`). To keep the files small, draw a
+figure, palm or tree that returns with the same size and seed, and move it by whole tenths of a unit; a new size or seed is a new shape.
 
 ## Figure rules
 

@@ -66,13 +66,12 @@ class LocalSceneArtTest {
             assertEquals("$setting", setting.isLake, shore.isNotEmpty())
             if (!setting.isLake) return@forEach
             // The land reaches past both sides and stands higher than the waterline.
-            val points = shore.first().d.split('M', 'L', 'Z').filter { it.isNotEmpty() }
-                .map { point -> point.split(',').map(String::toFloat) }
+            val points = shore.first().rings().flatten()
             assertTrue(
                 "$setting",
-                points.minOf { it[0] } <= -400f && points.maxOf { it[0] } >= 1000f,
+                points.minOf { it.x } <= -400f && points.maxOf { it.x } >= 1000f,
             )
-            assertTrue("$setting", points.minOf { it[1] } < 110f)
+            assertTrue("$setting", points.minOf { it.y } < 110f)
             water.forEach { motif ->
                 val layers = sportArtScene(motif, setting).layers
                 assertEquals(

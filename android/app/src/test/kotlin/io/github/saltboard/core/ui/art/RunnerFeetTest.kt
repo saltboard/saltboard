@@ -3,6 +3,7 @@
 
 package io.github.saltboard.core.ui.art
 
+import androidx.compose.ui.geometry.Offset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -14,9 +15,7 @@ import org.junit.Test
  * it writes (design/sport-art/land_figures.py `check_stride`, art.py `check_feet`).
  */
 class RunnerFeetTest {
-    private data class Vertex(val x: Float, val y: Float)
-
-    private class Runner(val layers: List<ArtLayer>, val at: Int, points: List<Vertex>) {
+    private class Runner(val layers: List<ArtLayer>, val at: Int, points: List<Offset>) {
         private val middle = (points.minOf { it.x } + points.maxOf { it.x }) / 2f
         val height = points.maxOf { it.y } - points.minOf { it.y }
 
@@ -45,7 +44,7 @@ class RunnerFeetTest {
         val toe = runner.back
         // The road or path is the topmost layer under the runner that holds the toe and is no
         // higher than a path is wide: a hill or the ground reaches down to the bottom.
-        val edges = runner.layers.take(runner.at).map { crossings(rings(it.d), toe.x) }
+        val edges = runner.layers.take(runner.at).map { crossings(it.rings(), toe.x) }
         val surface = edges.lastOrNull {
             it.isNotEmpty() && toe.y in it.min()..it.max() && it.max() - it.min() in PATH_HEIGHT
         }
@@ -62,20 +61,11 @@ class RunnerFeetTest {
         val figures = layers.indices.filter { layers[it].light == ink }
         assertEquals("$motif $setting: one figure", 1, figures.size)
         val at = figures.single()
-        return Runner(layers, at, rings(layers[at].d).flatten())
+        return Runner(layers, at, layers[at].rings().flatten())
     }
 
-    /** The rings of generated path data: absolute `M`, `L` and `Z` only. */
-    private fun rings(d: String): List<List<Vertex>> =
-        d.split('Z').filter { it.isNotEmpty() }.map { ring ->
-            ring.drop(1).split('L').map { point ->
-                val (x, y) = point.split(',')
-                Vertex(x.toFloat(), y.toFloat())
-            }
-        }
-
     /** The y values where the outline of [shape] crosses the vertical line at [x]. */
-    private fun crossings(shape: List<List<Vertex>>, x: Float): List<Float> =
+    private fun crossings(shape: List<List<Offset>>, x: Float): List<Float> =
         shape.flatMap { ring ->
             ring.zip(ring.drop(1) + ring.first()).mapNotNull { (a, b) ->
                 if ((a.x <= x) == (b.x <= x)) return@mapNotNull null
