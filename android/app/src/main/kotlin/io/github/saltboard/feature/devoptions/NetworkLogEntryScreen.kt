@@ -4,24 +4,15 @@
 package io.github.saltboard.feature.devoptions
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,19 +20,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.SecureWindowEffect
-import io.github.saltboard.core.ui.components.SaltboardTopAppBar
+import io.github.saltboard.core.ui.components.SaltboardSubPage
+import io.github.saltboard.core.ui.components.SubPageColumn
 import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
-import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
-import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
-import io.github.saltboard.core.ui.translucent.withTranslucentChrome
 import io.github.saltboard.data.devlog.NetworkLogEntry
 import io.github.saltboard.data.devlog.NetworkLogEntry.Body
 import io.github.saltboard.data.devlog.NetworkLogEntry.Kind
@@ -87,42 +75,26 @@ fun NetworkLogEntryScreenContent(
     onBack: () -> Unit,
     onCopy: () -> Unit,
 ) {
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        contentWindowInsets = saltboardScaffoldInsets(),
-        topBar = {
-            SaltboardTopAppBar(
-                title = stringResource(R.string.dev_log_entry_title),
-                onBack = onBack,
-                scrollBehavior = scrollBehavior,
-                extraActions = {
-                    IconButton(onClick = onCopy, shapes = saltboardIconButtonShapes()) {
-                        Icon(
-                            Icons.Filled.ContentCopy,
-                            contentDescription = stringResource(R.string.dev_log_copy),
-                        )
-                    }
-                },
-            )
-        },
-        snackbarHost = { SnackbarHost(snackbar) },
-    ) { padding ->
-        SaltboardScreenContent(padding) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(PaddingValues(SaltboardSpacing.gutter).withTranslucentChrome()),
-                verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.cardGap),
-            ) {
-                EntryStatus(entry)
-                Text(headline(entry), style = technicalStyle(MaterialTheme.typography.bodyLarge))
-                if (entry.kind != Kind.Request) {
-                    Text(entry.target, style = technicalStyle())
-                }
-                if (entry.kind == Kind.Request) EntryBody(entry)
+    SaltboardSubPage(
+        title = stringResource(R.string.dev_log_entry_title),
+        onBack = onBack,
+        snackbar = snackbar,
+        actions = {
+            IconButton(onClick = onCopy, shapes = saltboardIconButtonShapes()) {
+                Icon(
+                    Icons.Filled.ContentCopy,
+                    contentDescription = stringResource(R.string.dev_log_copy),
+                )
             }
+        },
+    ) {
+        SubPageColumn {
+            EntryStatus(entry)
+            Text(headline(entry), style = technicalStyle(MaterialTheme.typography.bodyLarge))
+            if (entry.kind != Kind.Request) {
+                Text(entry.target, style = technicalStyle())
+            }
+            if (entry.kind == Kind.Request) EntryBody(entry)
         }
     }
 }

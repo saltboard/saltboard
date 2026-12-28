@@ -5,10 +5,7 @@ package io.github.saltboard.feature.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
@@ -17,7 +14,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.Hyphens
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.CompactLayout
+import io.github.saltboard.core.ui.components.LinkRow
 import io.github.saltboard.core.ui.components.PersonPicture
+import io.github.saltboard.core.ui.components.SegmentedGroup
 import io.github.saltboard.core.ui.components.SwitchListItem
 import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.haptics.linkOut
@@ -25,8 +24,6 @@ import io.github.saltboard.core.ui.openInBrowser
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.windowWidthDp
 import io.github.saltboard.data.auth.SessionManager
-
-private const val ACCOUNT_ROWS = 4
 
 /**
  * Settings → API key: the account the app shows, with the person's picture and the note on its
@@ -40,28 +37,28 @@ internal fun AccountGroup(
     onReplaceKey: () -> Unit,
 ) {
     SegmentedGroup {
-        KeyNote()
-        SegmentedListItem(
-            onClick = linkOut { openInBrowser(it, SessionManager.CREATE_KEY_URL) },
-            shapes = ListItemDefaults.segmentedShapes(1, ACCOUNT_ROWS),
-            trailingContent = {
-                Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null)
-            },
-        ) { Text(stringResource(R.string.login_create_key)) }
-        SegmentedListItem(
-            // Replacing the key wipes it: confirm first (same dialog as Log out).
-            onClick = onReplaceKey,
-            shapes = ListItemDefaults.segmentedShapes(2, ACCOUNT_ROWS),
-            supportingContent = { Text(stringResource(R.string.settings_replace_key_hint)) },
-        ) { Text(stringResource(R.string.settings_replace_key)) }
-        SwitchListItem(
-            title = R.string.settings_profile_picture,
-            hint = R.string.settings_profile_picture_hint,
-            checked = showPicture,
-            onCheckedChange = onShowPicture,
-            index = 3,
-            count = ACCOUNT_ROWS,
-        )
+        row { shapes -> KeyNote(shapes) }
+        row { shapes ->
+            val open = linkOut { openInBrowser(it, SessionManager.CREATE_KEY_URL) }
+            LinkRow(R.string.login_create_key, shapes, open)
+        }
+        row { shapes ->
+            SegmentedListItem(
+                // Replacing the key wipes it: confirm first (same dialog as Log out).
+                onClick = onReplaceKey,
+                shapes = shapes,
+                supportingContent = { Text(stringResource(R.string.settings_replace_key_hint)) },
+            ) { Text(stringResource(R.string.settings_replace_key)) }
+        }
+        row { shapes ->
+            SwitchListItem(
+                title = R.string.settings_profile_picture,
+                hint = R.string.settings_profile_picture_hint,
+                checked = showPicture,
+                onCheckedChange = onShowPicture,
+                shapes = shapes,
+            )
+        }
     }
 }
 
@@ -71,11 +68,11 @@ internal fun AccountGroup(
  * row is too narrow for one ("Personal-API-Schlüssel" at 200 %), it breaks at its hyphen.
  */
 @Composable
-private fun KeyNote() {
+private fun KeyNote(shapes: ListItemShapes) {
     val above = CompactLayout.tileForm(windowWidthDp(), currentFontScale()).ownRow
     val picture: @Composable () -> Unit = { PersonPicture() }
     SegmentedListItem(
-        shapes = ListItemDefaults.segmentedShapes(0, ACCOUNT_ROWS),
+        shapes = shapes,
         leadingContent = picture.takeUnless { above },
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s)) {

@@ -6,7 +6,7 @@ package io.github.saltboard.feature.settings
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,8 +21,8 @@ import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.model.ColorStyle
 
 /*
- * The settings with a few named choices as connected buttons, each item `index` of a segmented group
- * of `count`. Where a label is too long for its share of the row, the buttons stand under each
+ * The settings with a few named choices as connected buttons, each a row of a segmented group.
+ * Where a label is too long for its share of the row, the buttons stand under each
  * other: all of them stay in sight and no label is cut.
  */
 
@@ -31,9 +31,8 @@ import io.github.saltboard.data.model.ColorStyle
 internal fun UnitsRow(
     selected: UnitSystem,
     onSelect: (UnitSystem) -> Unit,
-    index: Int,
-    count: Int,
-) = ChoiceRow(R.string.settings_units_item, R.string.settings_units_hint, index, count) {
+    shapes: ListItemShapes,
+) = ChoiceRow(R.string.settings_units_item, R.string.settings_units_hint, shapes) {
     UnitSystemToggle(selected, onSelect)
 }
 
@@ -42,13 +41,11 @@ internal fun UnitsRow(
 internal fun ClockFormatRow(
     selected: ClockFormat,
     onSelect: (ClockFormat) -> Unit,
-    index: Int,
-    count: Int,
+    shapes: ListItemShapes,
 ) = ChoiceRow(
     R.string.settings_clock_format_item,
     R.string.settings_clock_format_hint,
-    index,
-    count,
+    shapes,
 ) {
     ClockFormatToggle(selected, onSelect)
 }
@@ -61,9 +58,8 @@ internal fun ClockFormatRow(
 internal fun ColorStyleRow(
     selected: ColorStyle,
     onSelect: (ColorStyle) -> Unit,
-    index: Int,
-    count: Int,
-) = ChoiceRow(R.string.settings_color_style, R.string.settings_color_style_hint, index, count) {
+    shapes: ListItemShapes,
+) = ChoiceRow(R.string.settings_color_style, R.string.settings_color_style_hint, shapes) {
     ConnectedChoiceRow(
         options = ColorStyle.entries,
         selected = selected,
@@ -79,11 +75,10 @@ internal fun ColorStyleRow(
 private fun ChoiceRow(
     @StringRes title: Int,
     @StringRes hint: Int,
-    index: Int,
-    count: Int,
+    shapes: ListItemShapes,
     buttons: @Composable () -> Unit,
 ) = SegmentedListItem(
-    shapes = ListItemDefaults.segmentedShapes(index, count),
+    shapes = shapes,
     supportingContent = {
         Column(verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s)) {
             Text(stringResource(hint))

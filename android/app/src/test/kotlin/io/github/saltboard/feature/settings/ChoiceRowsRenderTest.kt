@@ -17,6 +17,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
+import io.github.saltboard.core.ui.components.SegmentedGroup
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.units.ClockFormat
 import io.github.saltboard.core.units.UnitSystem
@@ -60,9 +61,11 @@ class ChoiceRowsRenderTest(private val language: String) {
     fun noLabelIsCut() {
         compose.showInWindows(WindowSize.PHONES) {
             Column(verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s)) {
-                UnitsRow(UnitSystem.Metric, {}, index = 0, count = 3)
-                ClockFormatRow(ClockFormat.System, {}, index = 1, count = 3)
-                ColorStyleRow(ColorStyle.Calm, {}, index = 2, count = 3)
+                SegmentedGroup {
+                    row { UnitsRow(UnitSystem.Metric, {}, it) }
+                    row { ClockFormatRow(ClockFormat.System, {}, it) }
+                    row { ColorStyleRow(ColorStyle.Calm, {}, it) }
+                }
                 LoginUnitsRow {}
                 LoginClockFormatRow {}
             }
@@ -91,7 +94,7 @@ class ChoiceRowsRenderTest(private val language: String) {
         var chosen by mutableStateOf(ColorStyle.Calm)
         val size = WindowSize(widthDp = 411, fontScale = 1f)
         compose.showInWindows(listOf(size)) {
-            ColorStyleRow(chosen, { chosen = it }, index = 0, count = 1)
+            SegmentedGroup { row { ColorStyleRow(chosen, { style -> chosen = style }, it) } }
         }
         val buttons = compose.onAllNodes(BUTTON)
         val nodes: List<SemanticsNode> = buttons.fetchSemanticsNodes()

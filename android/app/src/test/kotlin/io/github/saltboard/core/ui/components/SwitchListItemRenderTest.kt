@@ -50,8 +50,10 @@ class SwitchListItemRenderTest(private val language: String) {
 
     @Test
     fun noWordIsBroken() = assertWhole(SETTINGS.size) {
-        SETTINGS.forEachIndexed { i, (title, hint) ->
-            SwitchListItem(title, hint, i % 2 == 0, {}, i, SETTINGS.size)
+        SegmentedGroup {
+            SETTINGS.forEachIndexed { i, (title, hint) ->
+                row { SwitchListItem(title, hint, i % 2 == 0, {}, it) }
+            }
         }
     }
 
@@ -99,7 +101,11 @@ class SwitchListItemRenderTest(private val language: String) {
      */
     @Test
     fun theSwitchLeavesTheSideOnlyForLargeText() = assertSwitchLeavesTheSide {
-        SwitchListItem(R.string.surf_mode, R.string.settings_surf_mode_hint, true, {}, 0, 1)
+        SegmentedGroup {
+            row {
+                SwitchListItem(R.string.surf_mode, R.string.settings_surf_mode_hint, true, {}, it)
+            }
+        }
     }
 
     @Test

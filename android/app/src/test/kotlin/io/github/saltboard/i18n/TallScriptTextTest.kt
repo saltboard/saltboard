@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.Typography
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -123,7 +124,10 @@ class TallScriptTextTest(private val language: String) {
         compose.setContent {
             InWindow(WindowSize(360, 2f)) {
                 Box(Modifier.testTag(titles[0])) { TopAppBar(title = { Text(titles[0]) }) }
-                Box(Modifier.testTag(titles[1])) { SaltboardTopAppBar(titles[1], onBack = {}) }
+                Box(Modifier.testTag(titles[1])) {
+                    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+                    SaltboardTopAppBar(titles[1], onBack = {}, scroll)
+                }
             }
         }
         compose.waitForIdle()
