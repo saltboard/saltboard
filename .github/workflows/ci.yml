@@ -431,8 +431,8 @@ jobs:
       - name: QA render dependency store (tests)
         run: python3 tools/test-qa-render-store.py
 
-      - name: QA render compression (tests)
-        run: python3 tools/test-qa-render-png.py
+      - name: QA render WebP images (tests)
+        run: python3 tools/test-qa-render-webp.py
 
       - name: Focused tests script (tests)
         run: tools/test-run-focused-tests.py

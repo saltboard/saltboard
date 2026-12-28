@@ -31,11 +31,11 @@ After a visible change of these screens, or when asked:
    ```
 
 2. Look at every image of the evidence pull request (no placeholder, nothing cut off, the right screen) and merge it there.
-3. Convert the PNGs of its folder to the images here: WebP, 720 px wide, at most 120 kB each. This needs Pillow
+3. Convert the images of its folder to the ones here: WebP, 720 px wide, at most 120 kB each. This needs Pillow
    (`pip install pillow`):
 
    ```sh
-   docs/screenshots/update.py convert <folder with the PNGs>
+   docs/screenshots/update.py convert <that folder>
    ```
 
 4. Look at the result in the README. When an image shows something else than before, change its alternative text in

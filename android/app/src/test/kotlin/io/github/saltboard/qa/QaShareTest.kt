@@ -228,7 +228,10 @@ class QaShareTest {
     }
 
     private companion object {
-        /** The image names the QA media repository accepts (its tools/check_evidence.py). */
+        /**
+         * The image names the QA media repository accepts (its tools/check_evidence.py), with the PNG ending that
+         * `qa-render.yml` replaces by `.webp`.
+         */
         val FILE_NAME = Regex(
             "[a-z0-9-]+_[a-z0-9-]+_[a-z0-9-]+_[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*_fs[0-9]{2,3}" +
                 "_[0-9]{3,4}x[0-9]{3,4}_(?:light|dark)(?:_at-[a-z0-9]+(?:-[a-z0-9]+)*)?\\.png",

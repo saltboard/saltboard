@@ -5,9 +5,9 @@ name: QA render
 
 # The render part of the QA screenshots job (android/docs/qa-screenshots.md), callable only: the "QA screenshots"
 # workflow of this repository and the workflow of the QA media repository call it. It renders one commit of the
-# source repository with synthetic data (ScreenshotRenderTest), strips the PNG metadata chunks, compresses the PNGs
-# without loss and uploads them as an artifact of the calling run, named by the caller. It publishes nothing: a caller
-# that does has a job of its own for it, which never runs the rendered code.
+# source repository with synthetic data (ScreenshotRenderTest), turns the PNGs into lossless WebP images and
+# uploads them as an artifact of the calling run, named by the caller. It publishes nothing: a caller that does has a
+# job of its own for it, which never runs the rendered code.
 #
 # Security: read-only (`contents: read`), no secrets, no Actions cache (`cache-mode: none`), checkout by a
 # full commit SHA of the source repository only, verified after checkout. Before the checkout, the commit must be
@@ -48,7 +48,7 @@ on:
         type: string
         required: true
       artifact_name:
-        description: Name of the artifact with the PNGs (letters, digits, . _ -; at most 100)
+        description: Name of the artifact with the images (letters, digits, . _ -; at most 100)
         type: string
         required: true
       retention_days:
@@ -467,191 +467,72 @@ jobs:
           compression-level: 0 # the files are compressed already
           retention-days: ${{ inputs.retention_days }}
 
-      - name: Strip PNG metadata
-        # Drops the chunks that describe the file rather than its pixels, so identical renders are byte-identical
-        # and an image carries nothing else. A file whose chunk structure is broken (signature, IHDR first, chunk
-        # names, lengths, CRCs, IEND) fails the run; decoding the pixels is left to the consumers' validators.
+      - name: Install the WebP encoder
+        # Pillow brings its own libwebp. The version and the checksums of its files for the runner's Python (3.14) and
+        # for Python 3.13 are fixed, so the same render always gives the same bytes; pip refuses any other file.
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/webp-encoder.txt" << 'EOF'
+          pillow==13.0.0 \
+            --hash=sha256:e91c2b1cbeae768c98752e67e717e283d68dae45717b41f2d91eaee648e37b7d \
+            --hash=sha256:5f56499c1a74d2b862beb0c33b8016f99d095858455df9d21583bbbc1c15b582
+          EOF
+          python3 -I -m pip install --quiet --isolated --require-hashes --only-binary :all: --no-deps \
+            --target "$RUNNER_TEMP/webp-encoder" -r "$RUNNER_TEMP/webp-encoder.txt"
+
+      - name: Convert to WebP
+        # Every PNG becomes a lossless WebP with the same pixels, in less than half of the bytes. Only the pixels are
+        # taken over, so the file has no metadata and identical renders are byte-identical. A PNG goes only after its
+        # WebP was read back and compared; a file that is broken or of an unexpected kind fails the run.
+        # tools/test-qa-render-webp.py tests this step and the one before.
         shell: python3 -I {0}
         run: |
-          import os
-          import pathlib
-          import struct
-          import sys
-          import zlib
-
-
-          def fail(message):
-              print(f"::error::{message}")
-              sys.exit(1)
-
-          STRIPPED = {b"tEXt", b"iTXt", b"zTXt", b"eXIf", b"tIME", b"gAMA", b"iCCP"}
-          SIGNATURE = b"\x89PNG\r\n\x1a\n"
-          MAX_LENGTH = 2**31 - 1  # the PNG limit for one chunk's data
-
-
-          def strip(data):
-              if not data.startswith(SIGNATURE):
-                  raise ValueError("no PNG signature")
-              kept, offset = [SIGNATURE], len(SIGNATURE)
-              while True:
-                  if len(data) - offset < 12:
-                      raise ValueError("cut chunk or no IEND")
-                  length, kind = struct.unpack(">I4s", data[offset:offset + 8])
-                  end = offset + 12 + length
-                  if length > MAX_LENGTH or end > len(data):
-                      raise ValueError("chunk runs past the end")
-                  if not kind.isalpha():
-                      raise ValueError("chunk name is not four ASCII letters")
-                  if offset == len(SIGNATURE) and kind != b"IHDR":
-                      raise ValueError("first chunk is not IHDR")
-                  (crc,) = struct.unpack(">I", data[end - 4:end])
-                  if zlib.crc32(data[offset + 4:end - 4]) != crc:
-                      raise ValueError(f"wrong CRC in {kind.decode()}")
-                  if kind not in STRIPPED:
-                      kept.append(data[offset:end])
-                  offset = end
-                  if kind == b"IEND":
-                      return b"".join(kept)  # anything after IEND is dropped
-
-
-          out = pathlib.Path(os.environ["OUT"])
-          paths = sorted(out.glob("*.png")) if out.is_dir() else []
-          changed = 0
-          for path in paths:
-              if path.is_symlink() or not path.is_file():
-                  fail(f"{path.name} is not a regular file.")
-              data = path.read_bytes()
-              try:
-                  clean = strip(data)
-              except ValueError as error:
-                  fail(f"{path.name} is not a well-formed PNG: {error}.")
-              if clean != data:
-                  path.write_bytes(clean)
-                  changed += 1
-          print(f"Metadata stripped from {changed} of {len(paths)} PNGs.")
-
-      - name: Compress the PNGs
-        # Lossless: the same pixels in about two thirds of the bytes. Skia compresses fast and writes an alpha channel
-        # that is opaque everywhere; screens of flat colours and text get smaller with zlib's best level, no line
-        # filter and no alpha channel. The standard library is enough, so the job needs no other tool. A PNG of another
-        # kind than Skia writes stays as it is. tools/test-qa-render-png.py tests this step.
-        shell: python3 -I {0}
-        run: |
-          import itertools
           import multiprocessing
           import os
           import pathlib
-          import struct
           import sys
           import time
-          import zlib
 
-          SIGNATURE = b"\x89PNG\r\n\x1a\n"
-
-
-          def chunks(data):
-              offset = len(SIGNATURE)
-              while offset < len(data):
-                  (length,) = struct.unpack(">I", data[offset:offset + 4])
-                  yield data[offset + 4:offset + 8], data[offset + 8:offset + 8 + length]
-                  offset += 12 + length
+          sys.path.insert(0, os.path.join(os.environ["RUNNER_TEMP"], "webp-encoder"))
+          from PIL import Image
 
 
-          def chunk(kind, body):
-              return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
-
-
-          def unfilter(raw, stride, height):
-              """The lines of 4-byte pixels without their PNG line filters."""
-              low = int.from_bytes(b"\x7f" * stride)
-              lines, up = [], bytes(stride)
-              for y in range(height):
-                  start = y * (stride + 1)
-                  kind, line = raw[start], bytearray(raw[start + 1:start + 1 + stride])
-                  if kind == 1:  # Sub: a running sum per channel
-                      for c in range(4):
-                          line[c::4] = bytes(value & 255 for value in itertools.accumulate(line[c::4]))
-                  elif kind == 2:  # Up: all bytes of the line added at once, without carries between them
-                      a, b = int.from_bytes(line), int.from_bytes(up)
-                      line = (((a & low) + (b & low)) ^ ((a ^ b) & ~low)).to_bytes(stride)
-                  elif kind == 3:  # Average
-                      for i in range(stride):
-                          line[i] = (line[i] + ((line[i - 4] if i > 3 else 0) + up[i]) // 2) & 255
-                  elif kind == 4:  # Paeth
-                      for c in range(4):
-                          left = corner = 0
-                          for i in range(c, stride, 4):
-                              above = up[i]
-                              p = left + above - corner
-                              pa, pb, pc = abs(p - left), abs(p - above), abs(p - corner)
-                              best = left if pa <= pb and pa <= pc else above if pb <= pc else corner
-                              line[i] = left = (line[i] + best) & 255
-                              corner = above
-                  elif kind:
-                      raise ValueError("unknown line filter")
-                  up = bytes(line)
-                  lines.append(up)
-              return lines
-
-
-          def compress(data):
-              parts = list(chunks(data))
-              width, height, *kind = struct.unpack(">IIBBBBB", parts[0][1])
-              if kind != [8, 6, 0, 0, 0]:  # 8-bit RGBA, not interlaced
-                  return data
-              stride = 4 * width
-              size = height * (stride + 1)
-              raw = zlib.decompressobj().decompress(b"".join(body for name, body in parts if name == b"IDAT"), size + 1)
-              if len(raw) != size:
-                  raise ValueError("wrong amount of pixel data")
-              lines = unfilter(raw, stride, height)
-              opaque = all(line[3::4].count(255) == width for line in lines)
-              if opaque:
-                  kind[1] = 2  # RGB
-                  for y, line in enumerate(lines):
-                      rgb = bytearray(3 * width)
-                      for c in range(3):
-                          rgb[c::3] = line[c::4]
-                      lines[y] = bytes(rgb)
-              best = zlib.compressobj(9, zlib.DEFLATED, 15, 9)
-              pixels = best.compress(b"".join(b"\0" + line for line in lines)) + best.flush()
-              result, written = [SIGNATURE], False
-              for name, body in parts:
-                  if name == b"IHDR":
-                      body = struct.pack(">IIBBBBB", width, height, *kind)
-                  elif name == b"sBIT" and opaque:
-                      body = body[:3]
-                  elif name == b"IDAT":
-                      if written:
-                          continue
-                      body, written = pixels, True
-                  result.append(chunk(name, body))
-              smaller = b"".join(result)
-              return smaller if len(smaller) < len(data) else data
-
-
-          def compress_file(path):
-              data = path.read_bytes()
+          def convert(path):
+              """Replaces the PNG by a WebP: the sizes of both files, or what is wrong."""
+              if path.is_symlink() or not path.is_file():
+                  return "not a regular file"
+              target = path.with_suffix(".webp")
               try:
-                  smaller = compress(data)
-              except (ValueError, zlib.error) as error:
-                  return path.name, len(data), 0, str(error)
-              if smaller != data:
-                  path.write_bytes(smaller)
-              return path.name, len(data), len(smaller), None
+                  with path.open("rb") as file:
+                      if file.read(26)[24:] not in (b"\x08\x02", b"\x08\x06"):
+                          return "not a PNG with 8-bit RGB or RGBA pixels"
+                  with Image.open(path, formats=["PNG"]) as png:
+                      image = Image.frombytes(png.mode, png.size, png.tobytes())
+                      if "transparency" in png.info:
+                          return "a transparent colour"
+                  # exact: also the colours under fully transparent pixels stay.
+                  image.save(target, "WEBP", lossless=True, exact=True, method=5, quality=90)
+                  with Image.open(target, formats=["WEBP"]) as webp:
+                      if webp.size != image.size or webp.convert("RGBA").tobytes() != image.convert("RGBA").tobytes():
+                          return "the WebP has other pixels"
+              except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as error:
+                  return str(error)
+              sizes = path.stat().st_size, target.stat().st_size
+              path.unlink()
+              return sizes
 
 
           start = time.monotonic()
           paths = sorted(pathlib.Path(os.environ["OUT"]).glob("*.png"))
           with multiprocessing.get_context("fork").Pool() as pool:
-              results = pool.map(compress_file, paths, chunksize=1)
-          broken = [f"{name}: {error}" for name, _, _, error in results if error]
-          for line in broken:
-              print(f"::error::The pixels cannot be read, {line}.")
-          before, after = sum(result[1] for result in results), sum(result[2] for result in results)
-          print(f"{len(results)} PNGs: {before / 2**20:.1f} MiB before, {after / 2**20:.1f} MiB after,"
-                f" {time.monotonic() - start:.0f} s.")
-          sys.exit(bool(broken))
+              results = pool.map(convert, paths, chunksize=1)
+          problems = [(path, result) for path, result in zip(paths, results) if isinstance(result, str)]
+          for path, problem in problems:
+              print(f"::error::{path.name!a} cannot become a WebP: {problem!a}")
+          if problems:
+              sys.exit(1)
+          before, after = (sum(sizes) / 2**20 for sizes in (list(zip(*results)) or [(), ()]))
+          print(f"{len(paths)} images: {before:.1f} MiB as PNG, {after:.1f} MiB as WebP, {time.monotonic() - start:.0f} s.")
 
       - name: Summary
         if: always()
@@ -681,15 +562,15 @@ jobs:
             if [ -f "$OUT/error.txt" ]; then
               echo "**Input error:** $(cat "$OUT/error.txt")"
             else
-              pngs=$(find "$OUT" -maxdepth 1 -type f -name '*.png' 2> /dev/null | wc -l)
-              echo "$pngs PNGs in the artifact \`$ARTIFACT_NAME\`."
+              images=$(find "$OUT" -maxdepth 1 -type f -name '*.webp' 2> /dev/null | wc -l)
+              echo "$images images (lossless WebP) in the artifact \`$ARTIFACT_NAME\`."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ inputs.artifact_name }}
-          path: ${{ env.OUT }}/*.png
+          path: ${{ env.OUT }}/*.webp
           if-no-files-found: error
           retention-days: ${{ inputs.retention_days }}
 
