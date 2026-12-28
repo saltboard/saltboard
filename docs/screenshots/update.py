@@ -5,7 +5,7 @@
 """The README's screenshots from the QA screenshots job (README.md in this folder). Requires Pillow.
 
     python3 update.py request <number>   prints the request that renders the sets of sets.json (Publish evidence)
-    python3 update.py convert <folder>   writes the images of this folder from the reviewed PNGs of that run
+    python3 update.py convert <folder>   writes the images of this folder from the reviewed images of that run
 """
 import json
 import pathlib
@@ -13,7 +13,7 @@ import re
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
-RENDERED = re.compile(r"set(\d+)_.*_(light|dark)(_at-.*)?\.png")
+RENDERED = re.compile(r"set(\d+)_.*_(light|dark)(_at-.*)?\.webp")
 WIDTH = 720
 MAX_BYTES = 120_000
 
@@ -50,13 +50,13 @@ def plan(config: dict, files: list[str]) -> dict[str, str]:
 def convert(config: dict, folder: pathlib.Path) -> None:
     from PIL import Image
 
-    images = plan(config, sorted(path.name for path in folder.glob("*.png")))
+    images = plan(config, sorted(path.name for path in folder.glob("*.webp")))
     for old in HERE.glob("*.webp"):
         old.unlink()
     for name, file in images.items():
-        with Image.open(folder / file) as png:
-            size = (WIDTH, round(WIDTH * png.height / png.width))
-            image = png.convert("RGB").resize(size, Image.Resampling.LANCZOS)
+        with Image.open(folder / file) as rendered:
+            size = (WIDTH, round(WIDTH * rendered.height / rendered.width))
+            image = rendered.convert("RGB").resize(size, Image.Resampling.LANCZOS)
         image.save(HERE / name, quality=85, method=6)
         kept = (HERE / name).stat().st_size
         print(f"{name}  {size[0]}x{size[1]}  {kept // 1000} kB")

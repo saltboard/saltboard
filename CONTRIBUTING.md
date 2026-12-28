@@ -181,7 +181,7 @@ workflow: **Actions** → **QA screenshots** → **Run workflow**. Choose the sc
 languages default to every shipped one. The run renders the real app on the JVM with made-up data only, never your
 own.
 
-- **The zip**: the artifact `qa-screenshots-<run id>` at the bottom of the run's page (kept 14 days); one PNG per
+- **The zip**: the artifact `qa-screenshots-<run id>` at the bottom of the run's page (kept 14 days); one lossless WebP per
   language × font scale × window × theme, named by its choices. The job summary lists the inputs, or says which
   input was wrong and what is allowed.
 - **The share image**: the screen `share-image` renders it at its real size in chosen sports, styles, formats,
@@ -289,6 +289,7 @@ Studio) and JDK 21.
 | Release-notes changes script | repo root: `tools/test-build-changes.sh` | |
 | QA render commit check | repo root: `tools/test-qa-render-commit-check.sh` | |
 | QA render dependency store | repo root: `python3 tools/test-qa-render-store.py` | |
+| QA render WebP images | repo root: `python3 tools/test-qa-render-webp.py` | |
 | Focused tests script | repo root: `tools/test-run-focused-tests.py` | |
 | Conventional Commits check | repo root: `tools/test-commits-check.sh` | |
 | Dependency verification | repo root: `tools/check-verification-metadata.py` (tests: `tools/test-check-verification-metadata.sh`, `python3 tools/test-dependency-changes.py`) | commit the checksums ([Dependency verification](#dependency-verification)) |

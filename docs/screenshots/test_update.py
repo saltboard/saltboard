@@ -12,8 +12,8 @@ CONFIG = {
     "inputs": {"languages": "en", "system": "theme=light,dark"},
     "sets": {"today": {"screen": "today"}, "share-image": {"screen": "share-image", "system": "theme=light"}},
 }
-TODAY = "set1_today_typical-day_loaded_en_fs100_411x891_{}.png"
-SHARE = "set2_share-image_typical-day_loaded_en_fs100_1080x1920_light_at-run-sunset-story-map.png"
+TODAY = "set1_today_typical-day_loaded_en_fs100_411x891_{}.webp"
+SHARE = "set2_share-image_typical-day_loaded_en_fs100_1080x1920_light_at-run-sunset-story-map.webp"
 
 
 class UpdateTest(unittest.TestCase):
@@ -35,9 +35,9 @@ class UpdateTest(unittest.TestCase):
         light = TODAY.format("light")
         for files, message in (
             ([light], "no image for share-image"),
-            ([light, SHARE, "set3_me_typical-day_loaded_en_fs100_411x891_light.png"], "set3"),
-            ([light, SHARE, "today.png"], "today.png"),
-            ([light, light.replace(".png", "_at-end.png"), SHARE], "more than one image"),
+            ([light, SHARE, "set3_me_typical-day_loaded_en_fs100_411x891_light.webp"], "set3"),
+            ([light, SHARE, "today.webp"], "today.webp"),
+            ([light, light.replace(".webp", "_at-end.webp"), SHARE], "more than one image"),
         ):
             with self.subTest(message), self.assertRaisesRegex(ValueError, message):
                 update.plan(CONFIG, files)
