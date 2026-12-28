@@ -208,8 +208,9 @@ fun SettingsScreen(
 }
 
 /**
- * Settings → Appearance: how the app looks and what it shows. "Surf mode" (docs/ux-art.md §4) is there
- * only with [surfArt], the background scenes and playful comparisons, on; the numbers always stay.
+ * Settings → Appearance: how the app looks and what it shows. "Surf mode" (docs/ux-art.md §4) is
+ * there only with [surfArt], the background scenes and playful comparisons, on; the numbers always
+ * stay.
  */
 @Composable
 private fun AppearanceGroup(

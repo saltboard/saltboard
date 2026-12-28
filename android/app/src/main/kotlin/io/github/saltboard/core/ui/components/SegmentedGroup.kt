@@ -31,8 +31,8 @@ class SegmentedRows {
 }
 
 /**
- * An M3 Expressive segmented list (design.md §12): its [rows] 2 dp apart, the first and the last one
- * rounded more. The group counts its rows, so none of them knows its place.
+ * An M3 Expressive segmented list (design.md §12): its [rows] 2 dp apart, the first and the last
+ * one rounded more. The group counts its rows, so none of them knows its place.
  */
 @Composable
 fun SegmentedGroup(modifier: Modifier = Modifier, rows: SegmentedRows.() -> Unit) {

@@ -144,8 +144,8 @@ internal fun rememberSharePlace(activityId: Long): MutableState<ScenePlace?> =
  * of the image, format, style, map and privacy choices, and "Save image" / "Share…". The image is
  * rendered on the phone from the same composable as the preview and handed to the Android share
  * sheet as a file ([ShareActions.onExport]); nothing is uploaded. The only network use is the map
- * snapshot from the tile host the app already uses. "Surf art" comes from [LocalSurfArt]. [place] is
- * the one chosen for the scene, null for the automatic one.
+ * snapshot from the tile host the app already uses. "Surf art" comes from [LocalSurfArt]. [place]
+ * is the one chosen for the scene, null for the automatic one.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

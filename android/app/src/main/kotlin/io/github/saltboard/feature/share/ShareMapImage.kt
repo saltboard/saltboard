@@ -37,8 +37,8 @@ data class ShareMap(val image: ShareMapImage? = null, val failed: Boolean = fals
 
 /**
  * The snapshot for [card], taken again when its route, format or map style changes; empty meanwhile
- * and for a card without a map. [heightPx] is how high the card is laid out, so that the whole track
- * shows; until the first layout (null) there is nothing to take.
+ * and for a card without a map. [heightPx] is how high the card is laid out, so that the whole
+ * track shows; until the first layout (null) there is nothing to take.
  */
 @Composable
 internal fun rememberShareMap(card: ShareCardModel, heightPx: Int?): ShareMap {
