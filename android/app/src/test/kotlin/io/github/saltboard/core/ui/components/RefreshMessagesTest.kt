@@ -7,6 +7,7 @@ import android.content.Context
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.getValue
@@ -46,6 +47,9 @@ class RefreshMessagesTest {
     private var explained by mutableStateOf(false)
     private var retries = 0
 
+    /** Whether the screen is the one shown; false while another page covers it. */
+    private var onTop by mutableStateOf(true)
+
     private val accessibility
         get() = shadowOf(
             compose.activity.getSystemService(Context.ACCESSIBILITY_SERVICE)
@@ -59,13 +63,29 @@ class RefreshMessagesTest {
     }
 
     private fun show() {
-        compose.setContent {
-            SaltboardTheme(darkTheme = false, dynamicColor = false) {
-                RefreshMessages(error, offline, explained, snackbar, onRetry = { retries++ })
-                SnackbarHost(snackbar)
+        compose.runOnUiThread {
+            compose.activity.setContent {
+                SaltboardTheme(darkTheme = false, dynamicColor = false) {
+                    if (onTop) {
+                        RefreshMessages(error, offline, explained, snackbar, { retries++ })
+                        SnackbarHost(snackbar)
+                    }
+                }
             }
         }
         compose.waitForIdle()
+    }
+
+    /** A new activity over the same state, as a rotation makes it. */
+    private fun rotate() {
+        compose.activityRule.scenario.recreate()
+        turnTalkBackOn()
+        show()
+    }
+
+    private fun openAnotherPageAndReturn() {
+        change { onTop = false }
+        change { onTop = true }
     }
 
     private fun change(block: () -> Unit) {
@@ -162,6 +182,82 @@ class RefreshMessagesTest {
     fun aLostRequestWithTheConnectionBackIsAFailedRefresh() {
         show()
         change { error = GarminException.Network(IOException("reset")) }
+        assertEquals(string(R.string.error_refresh_failed), shown())
+    }
+
+    @Test
+    fun aRotationDoesNotRepeatAFailure() {
+        show()
+        change { error = GarminException.Http(500, "/x") }
+        assertEquals(string(R.string.error_refresh_failed), shown())
+        rotate()
+        assertNull(shown())
+    }
+
+    @Test
+    fun aReturnDoesNotRepeatAFailure() {
+        show()
+        change { error = GarminException.Http(500, "/x") }
+        assertEquals(string(R.string.error_refresh_failed), shown())
+        openAnotherPageAndReturn()
+        assertNull(shown())
+    }
+
+    @Test
+    fun aReturnDoesNotRepeatWhatWasOnlyHeard() {
+        explained = true
+        show()
+        change { error = GarminException.Http(500, "/x") }
+        val once = listOf(string(R.string.error_refresh_failed))
+        assertEquals(once, announced())
+        openAnotherPageAndReturn()
+        assertEquals(once, announced())
+        // Nor does it become a snackbar once the card has gone.
+        change { onTop = false }
+        change {
+            explained = false
+            onTop = true
+        }
+        assertNull(shown())
+    }
+
+    /** The line said "Offline" when it happened; back online nothing new has failed. */
+    @Test
+    fun aReturnWithTheConnectionBackIsNoFailedRefresh() {
+        show()
+        change {
+            offline = true
+            error = GarminException.Network(IOException("offline"))
+        }
+        change { onTop = false }
+        change {
+            offline = false
+            onTop = true
+        }
+        assertNull(shown())
+    }
+
+    @Test
+    fun aNewFailureIsReportedAfterARotationAndAReturn() {
+        show()
+        change { error = GarminException.Http(500, "/x") }
+        rotate()
+        openAnotherPageAndReturn()
+        assertNull(shown())
+        // The next pull fails in the same way.
+        change { error = null }
+        change { error = GarminException.Http(500, "/x") }
+        assertEquals(string(R.string.error_refresh_failed), shown())
+    }
+
+    /** A pull that is still running when the person leaves fails behind the other page. */
+    @Test
+    fun aFailureWhileAnotherPageIsOpenIsReportedOnReturn() {
+        show()
+        change { onTop = false }
+        change { error = GarminException.Http(500, "/x") }
+        assertNull(shown())
+        change { onTop = true }
         assertEquals(string(R.string.error_refresh_failed), shown())
     }
 }

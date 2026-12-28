@@ -25,8 +25,10 @@ import io.github.saltboard.qa.QaState
 import io.github.saltboard.qa.SyntheticAccount
 import io.github.saltboard.qa.SyntheticGarminRepository
 import io.github.saltboard.testing.LocaleRule
+import io.github.saltboard.testing.assertOneStep
 import io.github.saltboard.testing.settle
 import io.github.saltboard.testing.settleUntil
+import io.github.saltboard.testing.shownFrames
 import io.github.saltboard.testing.showsLoading
 import java.nio.file.Files
 import java.util.Locale
@@ -49,7 +51,7 @@ import org.robolectric.annotation.GraphicsMode
  * The colour style in the whole app: a cold start draws no frame in a style that is not the stored
  * one, however late the look settings are read, and a change in Settings applies at once. The
  * strong card of Today, by its colour, tells the style. "Translucent bars" changes at once, too, and
- * only the bars.
+ * only the bars. New colours reach a whole page in one frame.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -194,13 +196,59 @@ class ColorStyleAppTest {
         Color(compose.activity.getColor(R.color.saltboard_window_background)),
     )
 
-    private fun open(settings: String): LateLook {
+    @Test
+    fun newColoursReachSettingsInOneFrame() = assertInOneFrame(SettingsRoute)
+
+    @Test
+    fun newColoursReachAListWithAChosenRowInOneFrame() = assertInOneFrame(LanguageRoute)
+
+    @Test
+    fun newColoursReachArrangeTodayInOneFrame() = assertInOneFrame(ArrangeTodayRoute)
+
+    @Test
+    fun newColoursReachActivitiesInOneFrame() = assertInOneFrame()
+
+    @Test
+    fun newColoursReachTheTranslucentBarsInOneFrame() =
+        assertInOneFrame(settings = "use_translucent_bars=on")
+
+    /**
+     * The colours change behind a page at rest, with its rows, chips and tabs: every frame shown is
+     * the page in the old colours or the page in the new ones, to the pixel.
+     */
+    private fun assertInOneFrame(route: Any? = null, settings: String = "") {
+        val app = open(settings, route, TopLevelDestination.Activities)
+        runBlocking { app.readLook() }
+        compose.settleUntil(STEPS, "a loaded page") {
+            pixels().distinct().size > 1 && !compose.showsLoading()
+        }
+        compose.settle(STEPS)
+        val calm = checkNotNull(app.look.value)
+        val looks = listOf(
+            calm.copy(colorStyle = ColorStyle.Vivid),
+            calm.copy(colorStyle = ColorStyle.Vivid, dynamicColor = true),
+            calm.copy(dynamicColor = true),
+            calm,
+        )
+        looks.forEach { look ->
+            val before = pixels()
+            val frames = compose.shownFrames(FRAMES, { app.look.value = look }) { pixels() }
+            compose.settle(STEPS)
+            assertOneStep("$look", before, frames, pixels())
+        }
+    }
+
+    private fun open(
+        settings: String,
+        route: Any? = null,
+        tab: TopLevelDestination = TopLevelDestination.Today,
+    ): LateLook {
         val app = LateLook(compose.activity)
         AppLocale.load(app.appLanguage)
         FormatSymbols.load(compose.activity.resources)
-        runBlocking { app.applySettings(QaAppSettings.parse(settings), QaStart()) }
+        runBlocking { app.applySettings(QaAppSettings.parse(settings), QaStart(tab)) }
         compose.mainClock.autoAdvance = false
-        compose.setContent { SaltboardRoot(app) }
+        compose.setContent { SaltboardRoot(app, route) }
         return app
     }
 
@@ -218,6 +266,9 @@ class ColorStyleAppTest {
 
     private companion object {
         const val STEPS = 20
+
+        /** 160 ms, more than twice as long as a list item fades from colour to colour. */
+        const val FRAMES = 10
 
         /** Until a write in the settings must have reached the look. */
         const val WAIT_MILLIS = 10_000L
