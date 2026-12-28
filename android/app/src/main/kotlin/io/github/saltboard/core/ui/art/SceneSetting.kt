@@ -203,7 +203,7 @@ object SceneClassifier {
 
 /**
  * Whether [setting] changes [motif]'s art: the land sports get their own scenes, the water sports
- * and open water another water and far shore; indoor sports ([SportMotif.isIndoor]: the pool, the halls) and
+ * and open water the water and the horizon of the setting; indoor sports ([SportMotif.isIndoor]: the pool, the halls) and
  * the tropical setting look the same everywhere.
  */
 fun sceneChanges(motif: SportMotif, setting: SceneSetting): Boolean = when {

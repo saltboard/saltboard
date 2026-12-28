@@ -6,12 +6,13 @@ rider heights, [h] being the height of the standing rider in viewport units."""
 import math
 
 from shapely import affinity
-from shapely.geometry import LineString, Point, Polygon, box
+from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
-from art import PAL, VH, X0, X1, crest_foam, lin, place, stroke
-from water_figures import frame, line_shape, person, polygon, taper
-from water_gear import (WaterScene, add_foil, calm, chop, curve, drops, flat, hull_water, plume, ribbon, tow_boat, veil,
+from art import PAL, VH, X0, X1, lin, place, stroke
+from figures import stroke_line
+from water_figures import frame, person, polygon
+from water_gear import (WaterScene, calm, chop, curve, drops, flat, foil_board, hull_water, plume, ribbon, tow_boat, veil,
                         wake)
 
 L_, D_ = PAL['light'], PAL['dark']
@@ -88,7 +89,7 @@ def wakeboard():
     body = person(h, P(-0.13, 0.245), P(-0.235, 0.555), (P(0.17, 0.06), P(-0.19, 0.06)), (P(0.045, 0.435), P(0.045, 0.405)),
                   (1, 1), (-1, -1), soles(-1), shoulders=0.04, hips=0.03, look=-14)
     boots = body.shape.intersection(unary_union([Point(f).buffer(0.08 * h) for f in body.feet])).buffer(0.5)
-    sc.addp(line_shape(*bar, 2.2), 'accent2')
+    sc.addp(stroke_line(bar, 2.2), 'accent2')
     sc.rider(body, [bar])
     sc.addp(boots, 'accent3')
     sc.spray(drops(x + 14, y + 26, 1, 16, 16, n=10, seed=5))
@@ -189,7 +190,7 @@ def kitesurf():
            lin(kx - 50, 0, kx + 50, 0, (0, D_['accent3'], 1), (1, D_['accent'], 1)))
     cells = [Polygon([front[i], front[i + 6], rear[i + 6], rear[i]]) for i in (9, 21, 33)]
     sc.addp(put(unary_union(cells).intersection(canopy)), 'accent2', 0.95)
-    sc.addp(put(unary_union([line_shape(front[i], rear[i], 1.5) for i in (9, 15, 21, 27, 33, 39)])), 'deck', 0.9, 0.85)
+    sc.addp(put(unary_union([stroke_line([front[i], rear[i]], 1.5) for i in (9, 15, 21, 27, 33, 39)])), 'deck', 0.9, 0.85)
     sc.addp(put(ribbon(front, [1.6, 3.8, 4.4, 3.8, 1.6])), 'deck', 0.97, 0.9)
     sc.mark(put(canopy), group='kite')
     # One straight line from the feet to the head, leaning away from the pull.
@@ -204,16 +205,16 @@ def kitesurf():
     sc.addp(unary_union([stroke([a, b], 0.8) for a, b in zip(ends, tips)]), 'ink', 0.75, 0.6)
     for a, b in zip(ends, tips):
         sc.mark_line(a, b)
-    put_board = sc.board(x, y, -7, 0.8 * h, 15, twin=True)
+    sc.board(x, y, -7, 0.8 * h, 15, twin=True)
     hook = P(0.05, 0.50)
     body = person(h, P(0.0, 0.50), P(-0.03, 0.825), (P(0.075, 0.045), P(-0.105, 0.02)),
                   ((bar_mid[0] - uy * 3, bar_mid[1] + ux * 3), (bar_mid[0] + uy * 3, bar_mid[1] - ux * 3)),
                   (1, 1), (-1, -1), soles(-1), shoulders=0.03, hips=0.03, look=-12)
     sc.addp(stroke([hook, bar_mid], 1.2), 'accent2')
     sc.rider(body, [bar])
-    sc.addp(line_shape(P(0.055, 0.475), P(-0.085, 0.485), 0.07 * h), 'accent3')
-    sc.addp(line_shape(*bar, 2.0), 'accent2')
-    sc.addp(unary_union([line_shape((f[0] - 2.6, f[1] + 0.6), (f[0] + 2.4, f[1] + 0.9), 2.4) for f in body.feet]), 'accent3')
+    sc.addp(stroke_line([P(0.055, 0.475), P(-0.085, 0.485)], 0.07 * h), 'accent3')
+    sc.addp(stroke_line(bar, 2.0), 'accent2')
+    sc.addp(unary_union([stroke_line([(f[0] - 2.6, f[1] + 0.6), (f[0] + 2.4, f[1] + 0.9)], 2.4) for f in body.feet]), 'accent3')
     sc.spray(plume(x + 15, y + 2, 1, 30, 18, seed=2))
     return sc
 
@@ -242,7 +243,7 @@ def windsurf():
     sc.addp(stroke([foot, top], 2.0), 'ink', 0.95, 0.9)
     sc.mark(sail, stroke([foot, top], 2.0))
     sc.board(x, y, -3, 1.42 * h, 18, fins=True, squash=0.36)
-    sc.addp(line_shape(*boom, 1.9), 'ink', 0.95, 0.9)
+    sc.addp(stroke_line(boom, 1.9), 'ink', 0.95, 0.9)
     P = frame(x - 6, y - 1.6, h, 1)
 
     def on_boom(t):
@@ -288,12 +289,7 @@ def wingfoil():
     strut = _wing(sc, front, angle, h)
     a = math.radians(angle)
     rear = (front[0] - math.cos(a) * 0.19 * h, front[1] + math.sin(a) * 0.19 * h)
-    under = len(sc.layers)
-    put = sc.board(x, y, -4, 0.98 * h, 17, stripe='accent3', squash=0.42)
-    board_layers = sc.layers[under:]
-    del sc.layers[under:]
-    add_foil(sc, x - 5, y, surface, h)
-    sc.layers += board_layers
+    foil_board(sc, x, y, -4, 0.98 * h, 17, x - 5, surface, h)
     sc.rider(person(h, P(-0.10, 0.415), P(0.0, 0.725), (P(0.17, 0.03), P(-0.21, 0.03)), (front, rear), (-1, -1), (-1, -1),
                     soles(1), shoulders=0.055, hips=0.035, look=8), [strut])
     return sc
@@ -303,12 +299,7 @@ def foil():
     sc = WaterScene('Foil: a rider flies above the water on a short board with a foil, without a wing or a kite', 1, sun_x=440)
     calm(sc)
     h, x, y, surface = 50, 300, 153, 169
-    under = len(sc.layers)
-    sc.board(x, y, -4, 0.80 * h, 16, stripe='accent3', squash=0.42)
-    board_layers = sc.layers[under:]
-    del sc.layers[under:]
-    add_foil(sc, x - 4, y, surface, h)
-    sc.layers += board_layers
+    foil_board(sc, x, y, -4, 0.80 * h, 16, x - 4, surface, h)
     P = frame(x, y - 1.4, h, 1, -4)
     sc.rider(person(h, P(-0.07, 0.42), P(0.03, 0.735), (P(0.16, 0.03), P(-0.20, 0.03)), (P(0.42, 0.69), P(-0.31, 0.80)),
                     (-1, -1), (1, -1), soles(1), shoulders=0.075, hips=0.04, look=10))
@@ -330,8 +321,8 @@ def sup():
     # The blade is in the water beside the board, a little beyond the shaft's line.
     mid = (blade_top[0] + ux * 0.36 * h, blade_top[1] + uy * 0.36 * h)
     blade = place(affinity.scale(Point(0, 0).buffer(1, quad_segs=20), 0.075 * h, 0.17 * h), *mid, math.degrees(math.atan2(-ux, uy)) - 8)
-    shaft = line_shape(grip, (blade_top[0] + ux * 0.24 * h, blade_top[1] + uy * 0.24 * h), 1.7)
-    handle = line_shape((grip[0] - uy * 2.6, grip[1] + ux * 2.6), (grip[0] + uy * 2.6, grip[1] - ux * 2.6), 2.4)
+    shaft = stroke_line([grip, (blade_top[0] + ux * 0.24 * h, blade_top[1] + uy * 0.24 * h)], 1.7)
+    handle = stroke_line([(grip[0] - uy * 2.6, grip[1] + ux * 2.6), (grip[0] + uy * 2.6, grip[1] - ux * 2.6)], 2.4)
     sc.addp(blade, 'accent')
     assert blade.bounds[1] >= surface - 1.0, 'the blade is %.1f above the water' % (surface - blade.bounds[1])
     veil(sc, blade, surface, a=0.25)
@@ -375,7 +366,7 @@ def waterski():
     body = person(h, P(-0.21, 0.385), P(-0.30, 0.695), feet, ((waist[0] + 0.4, waist[1] - 1.2), (waist[0] + 0.4, waist[1] + 1.2)),
                   (1, 1), (-1, -1), soles(-1), shoulders=0.02, hips=0.01, look=-20)
     bar = ((waist[0], waist[1] - 4), (waist[0], waist[1] + 4))
-    sc.addp(line_shape(*bar, 2.2), 'accent2')
+    sc.addp(stroke_line(bar, 2.2), 'accent2')
     sc.rider(body, [bar])
     sc.spray(plume(x + 17, y + 1, 1, 26, 17, seed=6))
     return sc

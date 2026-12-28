@@ -83,14 +83,14 @@ def main():
             check_bottom_row(sc)
             parts.append(kt_scene(sc, fn))
             land_when.append('        SportMotif.%s to SceneSetting.%s -> %s()' % (MOTIF[m], SETTING[k], fn))
-    water_when, sun_when, shore_when, fns = [], [], [], {}
+    water_when, sun_when, shore_when, fns, suns = [], [], [], {}, {}
     for m in settings.WATER_MOTIFS:
         for k in settings.SETTINGS:
             sc = local_water(m, k)
             check_bottom_row(sc)
             if k in water_shore.SHORES:
-                sun_when.append('        SportMotif.%s to SceneSetting.%s -> listOf(%s)' % (
-                    MOTIF[m], SETTING[k], ', '.join('SceneSpan(%df, %df)' % tuple(s) for s in sun_spans(sc))))
+                spans = ', '.join('SceneSpan(%df, %df)' % tuple(s) for s in sun_spans(sc))
+                assert suns.setdefault(k, spans) == spans, '%s: other places for the sun in %s' % (m, k)
             rows = '\n'.join('        %d to (%s to %s),' % (i, kt_paint(p['light']), kt_paint(p['dark']))
                              for i, p in water_paints(m, k).items())
             if not rows:
@@ -103,6 +103,7 @@ def main():
             water_when.append('        SportMotif.%s to SceneSetting.%s -> %s()' % (MOTIF[m], SETTING[k], fns[rows]))
     for k in water_shore.SHORES:
         fn = 'shore%s' % SETTING[k]
+        sun_when.append('    SceneSetting.%s -> listOf(%s)' % (SETTING[k], suns[k]))
         shore_when.append('    SceneSetting.%s -> %s()' % (SETTING[k], fn))
         parts.append('private fun %s(): List<ArtLayer> = listOf(\n%s\n)\n' % (fn, '\n'.join(
             '    L("%s", %s, %s),' % (path_d(g), kt_paint(p['light']), kt_paint(p['dark']))
@@ -153,8 +154,8 @@ internal fun waterShore(setting: SceneSetting): List<ArtLayer> = when (setting) 
 /** Where a [waterShore] is painted among the layers of a water scene: after its sky, sun and far water. */
 internal const val WATER_SHORE_AT = %d
 
-/** The places of the sun over the [waterShore] of [setting] in [motif]'s scene. */
-internal fun waterShoreSun(motif: SportMotif, setting: SceneSetting): List<SceneSpan> = when (motif to setting) {
+/** The places of the sun over the [waterShore] of [setting], the same in every water scene (the generator checks it). */
+internal fun waterShoreSun(setting: SceneSetting): List<SceneSpan> = when (setting) {
 %s
     else -> emptyList()
 }

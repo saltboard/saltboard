@@ -11,8 +11,10 @@ the feet on the board.
 import math
 from dataclasses import dataclass
 
-from shapely.geometry import LineString, Point, Polygon
+from shapely.geometry import Point, Polygon
 from shapely.ops import unary_union
+
+from figures import ik, taper
 
 # Lengths and radii as shares of the standing height.
 THIGH, SHIN = 0.245, 0.245
@@ -32,20 +34,11 @@ class Body:
     knee_flex: tuple  # degrees each knee is bent, 0 = straight
 
 
-def taper(a, b, ra, rb):
-    """A limb: the convex hull of a circle of radius [ra] at [a] and one of radius [rb] at [b]."""
-    return unary_union([Point(a).buffer(ra, quad_segs=10), Point(b).buffer(rb, quad_segs=10)]).convex_hull
-
-
 def two_bones(root, end, l1, l2, bend, what):
-    """The middle joint of a limb from [root] to [end]; [bend] +1 or -1 is the side it bulges to (+1 = to the right of
-    the direction from root to end on the screen). A limb that would have to stretch fails generation."""
-    dx, dy = end[0] - root[0], end[1] - root[1]
-    d = math.hypot(dx, dy)
+    """The middle joint of a limb (`figures.ik`). A limb that would have to stretch fails generation."""
+    d = math.dist(root, end)
     assert abs(l1 - l2) < d <= l1 + l2 + 1e-6, '%s: %.1f long, needs %.1f' % (what, l1 + l2, d)
-    t = math.acos(min(1.0, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)))
-    a = math.atan2(dy, dx) + bend * t
-    return root[0] + l1 * math.cos(a), root[1] + l1 * math.sin(a)
+    return ik(root, end, l1, l2, bend)
 
 
 def flex(root, joint, end):
@@ -108,10 +101,6 @@ def frame(x, y, h, facing=1, rot=0.0):
         return (x + facing * fx * h, y + fy * h)
 
     return at
-
-
-def line_shape(a, b, w):
-    return LineString([a, b]).buffer(w / 2, quad_segs=8)
 
 
 def polygon(points, r=0.0):

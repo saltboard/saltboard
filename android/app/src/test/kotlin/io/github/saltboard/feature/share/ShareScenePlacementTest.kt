@@ -188,7 +188,7 @@ class ShareScenePlacementTest {
         /** Swimmers lie in the water. */
         val LYING = setOf(SportMotif.PoolSwim, SportMotif.OpenWater)
 
-        /** The whole kite or the boat, on its rope or ahead of its wave, takes room from the rider. */
+        /** The whole kite or the boat on its rope takes room from the rider. */
         val WITH_LARGE_GEAR =
             setOf(SportMotif.Kitesurf, SportMotif.Wakeboard, SportMotif.Waterski)
 

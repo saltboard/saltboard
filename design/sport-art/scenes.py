@@ -3,7 +3,7 @@
 
 """The tropical scene of every sport; those on open water are in water.py."""
 import math
-from shapely.geometry import Polygon, Point, box, LineString
+from shapely.geometry import Polygon, Point, box
 from shapely.ops import unary_union
 from shapely import affinity
 from art import *

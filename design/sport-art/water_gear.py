@@ -12,9 +12,8 @@ from shapely import affinity
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
-from art import (HORIZON, PAL, VH, X0, X1, Scene, add_sky_sea, add_swell, band, board, crest_foam, lin, place,
-                 stroke)
-from water_figures import line_shape, taper
+from art import VH, X0, X1, Scene, add_sky_sea, add_swell, band, board, place, stroke
+from figures import stroke_line, taper
 
 SUN_R = 28  # the same sun in every water scene, so that a shore leaves it whole at the same places
 GRIP = 1.6  # how far the middle of a hand may be from the middle of what it holds
@@ -227,7 +226,7 @@ def add_foil(sc, x, y, surface, h):
     shadow = affinity.scale(Point(x + t * 2, surface + 0.6).buffer(1, quad_segs=16), half * 0.8, 1.7)
     sc.addp(shadow, 'shadow', 0.2, 0.35)
     mast = Polygon([(x - 2.0, y + 1), (x + 2.0, y + 1), (x + 1.4, deep), (x - 1.4, deep)])
-    tube = line_shape((x - t * 0.32 * h, deep), (x + t * 0.27 * h, deep), 2.0)
+    tube = stroke_line([(x - t * 0.32 * h, deep), (x + t * 0.27 * h, deep)], 2.0)
     front = affinity.scale(Point(x + t * 0.2 * h, deep + 0.6).buffer(1, quad_segs=20), 0.24 * h, 0.05 * h)
     back = affinity.scale(Point(x - t * 0.31 * h, deep).buffer(1, quad_segs=16), 0.1 * h, 0.026 * h)
     foil = unary_union([mast, tube, front, back])
@@ -237,3 +236,14 @@ def add_foil(sc, x, y, surface, h):
     sc.spray(unary_union([ribbon([(x - t * 1, surface + 1), (x - t * 0.35 * h, surface + 1.6), (x - t * 0.8 * h, surface + 2)],
                                  [2.4, 1.6, 0.4]),
                           drops(x - t * 1.5, surface, -t, 0.36 * h, 0.22 * h, n=7, size=0.8, seed=8)]), behind=x + 1.5 * t)
+
+
+def foil_board(sc, x, y, rot, length, width, mast, surface, h):
+    """A board that flies at (x, y) on a foil whose mast is at x [mast]. The foil hangs from the board, so it is painted
+    before it."""
+    start = len(sc.layers)
+    sc.board(x, y, rot, length, width, stripe='accent3', squash=0.42)
+    flying = sc.layers[start:]
+    del sc.layers[start:]
+    add_foil(sc, mast, y, surface, h)
+    sc.layers += flying

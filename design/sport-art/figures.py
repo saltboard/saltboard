@@ -19,12 +19,12 @@ def _cap(a, b, w):
     return LineString([a, b]).buffer(w / 2, quad_segs=10)
 
 
-def _taper(a, b, ra, rb):
+def taper(a, b, ra, rb):
     """A tapered capsule: the convex hull of a circle of radius ra at a and one of radius rb at b."""
     return Point(a).buffer(ra, quad_segs=10).union(Point(b).buffer(rb, quad_segs=10)).convex_hull
 
 
-def _ik(root, end, l1, l2, bend):
+def ik(root, end, l1, l2, bend):
     """Middle joint of a two-bone chain from root to end; bend = +1 / -1 picks the side the joint bulges to
     (+1 = to the right of the root->end direction in screen coordinates)."""
     dx, dy = end[0] - root[0], end[1] - root[1]
@@ -80,17 +80,17 @@ def rider(hip, neck, feet, hands, h=40.0, knee_bend=(-1, -1), elbow_bend=(1, 1),
     parts.append(_cap(neck, hc, w_arm * 1.1))
     # legs
     for i, (foot, bend) in enumerate(zip(feet, knee_bend)):
-        knee = _ik(hip, foot, thigh, shin, bend)
-        parts.append(_taper(hip, knee, 0.5 * w_leg, 0.42 * w_leg))
-        parts.append(_taper(knee, foot, 0.5 * w_shin, 0.34 * w_shin))
+        knee = ik(hip, foot, thigh, shin, bend)
+        parts.append(taper(hip, knee, 0.5 * w_leg, 0.42 * w_leg))
+        parts.append(taper(knee, foot, 0.5 * w_shin, 0.34 * w_shin))
         if toes is not None:
             parts.append(foot_shape(foot, toes[i], h, build))
     # arms from the shoulder (just below the neck)
     shoulder = (neck[0] - sx / sl * w_torso * 0.25, neck[1] - sy / sl * w_torso * 0.25)
     for hand, bend in zip(hands, elbow_bend):
-        elbow = _ik(shoulder, hand, upper, fore, bend)
-        parts.append(_taper(shoulder, elbow, 0.5 * w_arm, 0.42 * w_arm))
-        parts.append(_taper(elbow, hand, 0.42 * w_arm, 0.36 * w_arm))
+        elbow = ik(shoulder, hand, upper, fore, bend)
+        parts.append(taper(shoulder, elbow, 0.5 * w_arm, 0.42 * w_arm))
+        parts.append(taper(elbow, hand, 0.42 * w_arm, 0.36 * w_arm))
     g = unary_union(parts).buffer(0.6, quad_segs=8).buffer(-0.6, quad_segs=8)
     return g.buffer(0.15, quad_segs=6).buffer(-0.15, quad_segs=6)
 

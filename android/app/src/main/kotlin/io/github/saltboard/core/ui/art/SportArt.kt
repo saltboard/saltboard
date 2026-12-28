@@ -94,16 +94,16 @@ internal fun sportArtScene(motif: SportMotif, setting: SceneSetting): ArtScene {
         paints[i]?.let { (light, dark) -> ArtLayer(layer.d, light, dark) } ?: layer
     }
     val scene = ArtScene(base.width, base.height, layers, base.parts)
-    return if (setting.isLake) scene.withShore(motif, setting) else scene
+    return if (setting.isLake) scene.withShore(setting) else scene
 }
 
-/** This water scene of [motif] with the far shore of [setting], over which the sun has its own places. */
-private fun ArtScene.withShore(motif: SportMotif, setting: SceneSetting): ArtScene {
+/** This water scene with the far shore of [setting], over which the sun has its own places. */
+private fun ArtScene.withShore(setting: SceneSetting): ArtScene {
     val shore = waterShore(setting)
     val parts = parts.map { part ->
         part.copy(
             layers = part.layers.map { if (it < WATER_SHORE_AT) it else it + shore.size },
-            spans = part.spans?.let { waterShoreSun(motif, setting) },
+            spans = part.spans?.let { waterShoreSun(setting) },
         )
     }
     val layers = layers.take(WATER_SHORE_AT) + shore + layers.drop(WATER_SHORE_AT)

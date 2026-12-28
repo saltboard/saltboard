@@ -911,8 +911,8 @@ of clarity. Palette: the app palette (section 7): deep blue → aqua water, whit
   the setting offline (`SceneSetting.kt`, Natural Earth table `SceneRegionData.kt`); "Surf mode" (Settings →
   Appearance, and a switch on the Share screen) always uses the tropical scenes. Today and the background scenes are
   unchanged.
-- **Sources:** the sport-art generator (`art.py`, `scenes.py`, `figures.py`, `settings.py`, `gen_kt.py`,
-  `gen_local_kt.py`, previews) lives in `design/sport-art/`; the region table generator is `tools/generate_scene_regions.py`; the
+- **Sources:** the sport-art generator (`art.py`, `scenes.py`, `figures.py`, `settings.py`, `water*.py`,
+  `gen_kt.py`, `gen_local_kt.py`, previews) lives in `design/sport-art/`; the region table generator is `tools/generate_scene_regions.py`; the
   background-scene generator is `design/surf-scene/surf_scene.py` (writes `SurfSceneData.kt` and
   light/dark preview sheets), that of the beach `design/surf-scene/steps_beach.py` (`StepsBeachData.kt`). Change a generator and regenerate rather than editing the data files. Check each change in
   light and dark at phone size.

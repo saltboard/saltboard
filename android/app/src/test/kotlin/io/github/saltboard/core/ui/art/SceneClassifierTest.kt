@@ -100,6 +100,16 @@ class SceneClassifierTest {
     }
 
     @Test
+    fun waterSportsRideOnALakeInlandAndOnTheSeaAtACoast() {
+        fun onLake(lat: Double, lon: Double) =
+            classify(lat, lon, "2026-06-01", motif = SportMotif.Wakesurf).isLake
+        assertTrue(onLake(52.23, 21.01)) // Warsaw, countryside
+        assertTrue(onLake(24.71, 46.68)) // Riyadh, desert
+        assertFalse(onLake(38.72, -9.14)) // Lisbon
+        assertFalse(onLake(25.20, 55.27)) // Dubai
+    }
+
+    @Test
     fun hikesStartInTheMountainsLower() {
         val date = "2026-08-01"
         assertEquals(
