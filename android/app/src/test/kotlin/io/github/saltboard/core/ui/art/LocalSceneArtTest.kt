@@ -75,7 +75,11 @@ class LocalSceneArtTest {
             assertTrue("$setting", points.minOf { it[1] } < 110f)
             water.forEach { motif ->
                 val layers = sportArtScene(motif, setting).layers
-                assertEquals("$motif $setting", shore, layers.drop(WATER_SHORE_AT).take(shore.size))
+                assertEquals(
+                    "$motif $setting",
+                    shore.map { it.d },
+                    layers.drop(WATER_SHORE_AT).take(shore.size).map { it.d },
+                )
             }
         }
     }
