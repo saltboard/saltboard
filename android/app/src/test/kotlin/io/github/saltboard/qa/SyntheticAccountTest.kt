@@ -11,11 +11,14 @@ import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.activities.IndexedActivity
 import io.github.saltboard.data.activities.SportsInUse
 import io.github.saltboard.data.fit.FitRuns
+import io.github.saltboard.feature.activitydetail.ChartMetric
+import io.github.saltboard.feature.activitydetail.buildActivityDetailUi
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
+import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -253,6 +256,42 @@ class SyntheticAccountTest {
             val top = checkNotNull(session.listItem(zone).maxSpeed)
             assertTrue("$top, ${waves.maxSpeed}", top >= checkNotNull(waves.maxSpeed))
         }
+    }
+
+    /** The average in the header of a pace or speed chart lies between its lowest and highest. */
+    @Test
+    fun theAverageOfANewestActivityLiesInTheRangeOfItsFile() {
+        val shown = QaDataSet.entries.filter { set ->
+            val account = account(set)
+            val newest = account.activities.firstOrNull() ?: return@filter false
+            val file = javaClass.classLoader?.getResource("fixtures/${newest.fitFixture}")
+                ?: return@filter false
+            val runs = FitRuns.fromFit(
+                checkNotNull(FitRuns.fitBytes(file.readBytes().inputStream())),
+            )
+            val ui = buildActivityDetailUi(account.activityModel(newest), null, null, runs)
+            val chart = ui.charts?.session?.charts
+                ?.find { it.metric == ChartMetric.Pace || it.metric == ChartMetric.Speed }
+                ?: return@filter false
+            // As written: a pace in seconds, a speed with one decimal.
+            val scale = if (chart.metric == ChartMetric.Pace) 60 else 10
+            val (low, average, high) =
+                listOf(chart.min, chart.avg, chart.max).map { (it * scale).roundToInt() }
+            assertTrue("${set.key}: $low, $average, $high", average in low..high)
+            true
+        }
+        assertTrue(
+            "$shown",
+            shown.containsAll(
+                listOf(
+                    QaDataSet.RunWithLaps,
+                    QaDataSet.RoadRide,
+                    QaDataSet.HikeWithSplits,
+                    QaDataSet.WalkWithIndoorLaps,
+                    QaDataSet.LongActivity,
+                ),
+            ),
+        )
     }
 
     /** Two or three wakesurf sessions in a row on the newest day, which the Share screen joins. */

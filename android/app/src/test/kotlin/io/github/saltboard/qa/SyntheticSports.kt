@@ -66,7 +66,8 @@ internal fun QaDataSet.unusual(daysAgo: Long, activity: SyntheticActivity): Synt
         QaDataSet.LongActivity -> activity.copy(
             name = "Walk around the whole island in one day and one night \uD83C\uDF05",
             durationSeconds = 26 * 3_600.0 + 14 * 60,
-            distanceMeters = 104_300.0,
+            // At the speed of its file.
+            distanceMeters = 106_245.0,
         )
 
         QaDataSet.NoHeartRate -> activity.copy(heartRate = false, fitFixture = NO_FILE)
