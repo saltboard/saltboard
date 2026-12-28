@@ -187,7 +187,7 @@ def tennis(k):
     floor(sc, c.area(c.half, -c.half, -5.485, 5.485), ('#CE7145', '#6A3D35'))
     lay(sc, ('#FFFFFF', '#DFD3CC'), *c.bounds(), c.along(-5.485), c.along(5.485), c.across(-c.half, -5.485, 5.485), c.across(c.half, -5.485, 5.485),
         c.across(6.40), c.across(-6.40), c.along(0, 6.40, -6.40), c.along(0, c.half, c.half - 0.25))
-    floodlights(sc, 290, 186, (218, 1), (392, -1))
+    floodlights(sc, 290, 186, (218, 1), (420, -1))
     top = net(sc, c, 1.07, 0.914, over=0.914)
     assert top(0) < top(c.wide), 'the net is not lower in the middle'
     sc.addp(c.view.line(c.place(0, 0), c.place(0, 0, 0.9), 0.05, 0.9), 'deck', 0.95)
@@ -218,7 +218,7 @@ def padel(k):
     surround(sc, (('#B9C4C6', '#9DABAF'), ('#303D4C', '#253140')))
     floor(sc, c.area(c.half, -c.half, -c.wide, near).intersection(box(X0, 0, X1, LOWEST)), ('#4C8FD6', '#1E467C'))
     lay(sc, ('#FFFFFF', '#CBD8E4'), c.across(6.95, -c.wide, near), c.across(-6.95, -c.wide, 0), c.along(0, 6.95, -6.95))
-    floodlights(sc, 310, 186, (218, 1), (392, -1))
+    floodlights(sc, 310, 186, (218, 1), (420, -1))
     v = c.view
 
     def wall(places, low, high):
@@ -283,7 +283,7 @@ def pickleball(k):
     floor(sc, c.area(c.half, -c.half, -c.wide, c.wide), ('#45A0AE', '#1A4858'))
     floor(sc, c.area(KITCHEN, -KITCHEN, -c.wide, c.wide), ('#9A8BD0', '#413870'))
     lay(sc, ('#FFFFFF', '#C9D8DC'), *c.bounds(), c.across(KITCHEN), c.across(-KITCHEN), c.along(0, c.half, KITCHEN), c.along(0, -KITCHEN, -c.half))
-    floodlights(sc, 290, 186, (218, 1), (392, -1))
+    floodlights(sc, 290, 186, (218, 1), (420, -1))
     net(sc, c, 0.914, 0.864, over=0.3)
     f = dinker(x, gy, h)
     check_behind(f, c.across(KITCHEN), 'the player stands in the kitchen')

@@ -42,7 +42,7 @@ def wakesurf():
                    (x + 20, base - 39), (x + 34, base - 39), (x + 56, base - 31), (x + 90, base - 19), (x + 140, base - 11),
                    (x + 230, base - 6), (X1, base - 5)])
     front = curve([(stern + 2, base - 9), (stern + 21, base - 4.5), (stern + 44, base + 2), (x + 20, base + 8)])
-    foot = front + [(x + 120, base + 7), (X1, base + 3)]
+    foot = front[:-1] + curve([(x + 20, base + 8), (x + 70, base + 8.4), (x + 170, base + 7), (X1, base + 3)])
     wave = Polygon(crest + foot[::-1]).buffer(0)
     shade(sc, wave, base - 36, base + 6, ('w2', 'w3', 'w3'), (0, 0.7, 1))
     hull_water(sc, stern, 172.4, 0.93)
@@ -55,7 +55,7 @@ def wakesurf():
     lip = [p for p in crest if x - 26 <= p[0] <= x + 130]
     foam = unary_union([ribbon(lip, [0.5, 1.5, 4.5, 6.0, 4.6, 3.4, 2.4, 1.6, 1.0]),
                         polygon(curve([(x + 46, base - 36.5), (x + 28, base - 41), (x + 15, base - 41), (x + 5, base - 36), (x + 1, base - 28),
-                                       (x + 7, base - 31), (x + 16, base - 34), (x + 28, base - 35), (x + 46, base - 34)]))])
+                                       (x + 7, base - 31), (x + 16, base - 34), (x + 28, base - 35), (x + 46, base - 34)]))]).buffer(14).buffer(-14)
     sc.addp(foam, 'foam', 0.95, 0.82)
     sc.mark(foam.intersection(box(X0, 0, x + 36, VH)), group='wave')
     sc.board(x, y, 7, 0.86 * h, 17, fins=True, squash=0.42)

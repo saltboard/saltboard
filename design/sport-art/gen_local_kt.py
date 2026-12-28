@@ -19,7 +19,7 @@ import scenes
 import settings
 import water_shore
 from art import PAL, check_bottom_row, check_standing
-from out import KT_HELPERS, all_spans, kt_layer, kt_paint, kt_scene, kt_spans, path_d, share_shapes
+from out import KT_HELPERS, all_spans, kt_layer, kt_paint, kt_scene, kt_spans, path_d
 from sky import check_night
 
 # SPDX header of the generated file (REUSE, CONTRIBUTING.md "Licence headers"). The year is the year the
@@ -188,7 +188,6 @@ internal fun sceneFigureInk(dark: Boolean): Long = if (dark) %s else %s
 
 ''' % (KT_HELPERS, '\n'.join(land_when), '\n'.join(water_when), '\n'.join(shore_when), shore_at,
        '\n'.join(sun_when), '\n'.join(grounds), '\n'.join(roads), inks[0], inks[1]) + '\n'.join(parts)
-    body = share_shapes(body, [os.path.join(os.path.dirname(KT_OUT), name) for name in ['SportArtData.kt']])
     body = re.sub(r'0x([0-9A-F]{8})\b(?!L)', r'0x\1L', body)
     with open(KT_OUT, 'w') as f:
         f.write(SPDX_HEADER + body)

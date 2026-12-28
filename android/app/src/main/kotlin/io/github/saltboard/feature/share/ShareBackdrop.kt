@@ -8,30 +8,33 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.rotate
 import io.github.saltboard.core.ui.art.SceneBox
 import io.github.saltboard.core.ui.theme.PartColors
 import kotlin.math.PI
 import kotlin.math.sin
 
 /**
- * Fixed palette of a share style (3.2): sky gradient, sun, wave bands (back to front), foam, the frosted panel and
+ * Fixed palette of a share style (3.2): sky gradient, sun or moon, wave bands (back to front), foam, the frosted panel and
  * its ink. Never dynamic color, so the image looks the same on every phone. Ink contrast on the panel:
  * Sunset 12.3:1, Night 14.0:1; secondary ink at least 6.7:1.
  */
 @Immutable
 data class SharePalette(
     val sky: List<Color>,
-    val sunTop: Color,
-    val sunBottom: Color,
+    /** The sun from its top to its foot, or the dark and the lit part of the moon ([night]). */
+    val disc: Pair<Color, Color>,
     val waves: List<Color>,
     val foam: Color,
-    val stars: Boolean,
+    /** Whether the moon and the stars stand in the sky instead of the sun. */
+    val night: Boolean,
     val panel: Color,
     val ink: Color,
     val inkSecondary: Color,
@@ -43,18 +46,17 @@ data class SharePalette(
     companion object {
         fun of(style: ShareStyle): SharePalette = when (style) {
             ShareStyle.Night -> SharePalette(
-                sky = listOf(Color(0xFF06121F), Color(0xFF0B2A44), Color(0xFF3A3352)),
-                sunTop = Color(0xFFFF9A4A),
-                sunBottom = Color(0xFFE8505B),
+                sky = listOf(Color(0xFF0A1434), Color(0xFF1A2C5E), Color(0xFF484482)),
+                disc = Color(0xFF4C5C94) to Color(0xFFF3E7C4),
                 waves = listOf(
-                    Color(0xFF1C6F86),
-                    Color(0xFF155F7A),
-                    Color(0xFF0E4E6C),
-                    Color(0xFF0A3F5E),
-                    Color(0xFF072F4C),
+                    Color(0xFF2B6A96),
+                    Color(0xFF1D5580),
+                    Color(0xFF17446D),
+                    Color(0xFF113459),
+                    Color(0xFF0B2546),
                 ),
                 foam = Color(0x66CFF3EC),
-                stars = true,
+                night = true,
                 panel = Color(0xD60E1C26),
                 ink = Color(0xFFF2F7F8),
                 inkSecondary = Color(0xFFB9C9D2),
@@ -63,8 +65,7 @@ data class SharePalette(
 
             ShareStyle.Lagoon -> SharePalette(
                 sky = listOf(Color(0xFFE9FFF9), Color(0xFFC4F5EA), Color(0xFF8DEBDF)),
-                sunTop = Color(0xFFFFE08A),
-                sunBottom = Color(0xFFFFB23F),
+                disc = Color(0xFFFFE08A) to Color(0xFFFFB23F),
                 waves = listOf(
                     Color(0xFF38C2C4),
                     Color(0xFF1FA597),
@@ -82,8 +83,7 @@ data class SharePalette(
 
             else -> SharePalette(
                 sky = listOf(Color(0xFFFFF6E8), Color(0xFFFFE2C2), Color(0xFFFFC9A6)),
-                sunTop = Color(0xFFFFC24B),
-                sunBottom = Color(0xFFFF7A3D),
+                disc = Color(0xFFFFC24B) to Color(0xFFFF7A3D),
                 waves = listOf(
                     Color(0xFF3CC3C4),
                     Color(0xFF1C9DB5),
@@ -104,7 +104,7 @@ data class SharePalette(
 
 /**
  * The surf backdrop of the share image: sky over the top [horizon] fraction, the sun sitting on the horizon,
- * layered waves with foam dashes below, stars at night. Stars and foam stay out from under the panel and the pill
+ * layered waves with foam dashes below; at night the moon above it and stars. Stars and foam stay out from under the panel and the pill
  * ([covers], read while drawing). Deterministic (no randomness), decorative only.
  */
 @Composable
@@ -123,20 +123,11 @@ private fun DrawScope.drawBackdrop(p: SharePalette, horizon: Float, covers: Shar
     val h = size.height
     val horizonY = h * horizon
     drawRect(Brush.verticalGradient(p.sky, startY = 0f, endY = horizonY))
-    if (p.stars) drawStars(horizonY, texts)
-    // Sun on the horizon, cut by the water.
-    val sunR = w * 0.11f
-    val sunCenter = Offset(w * 0.72f, horizonY)
-    clipRect(bottom = horizonY) {
-        drawCircle(
-            Brush.verticalGradient(
-                listOf(p.sunTop, p.sunBottom),
-                startY = horizonY - sunR,
-                endY = horizonY,
-            ),
-            sunR,
-            sunCenter,
-        )
+    if (p.night) {
+        drawStars(horizonY, texts)
+        drawMoon(p.disc, Offset(w * 0.72f, horizonY - w * 0.06f), w * 0.045f)
+    } else {
+        drawSun(p.disc, Offset(w * 0.72f, horizonY), w * 0.11f)
     }
     // Wave bands: each a sine-topped band, darker towards the bottom.
     val bands = p.waves.size
@@ -177,6 +168,47 @@ private fun DrawScope.drawBackdrop(p: SharePalette, horizon: Float, covers: Shar
         }
     }
 }
+
+/** The sun on the horizon, cut by the water. */
+private fun DrawScope.drawSun(disc: Pair<Color, Color>, center: Offset, radius: Float) =
+    clipRect(bottom = center.y) {
+        val (top, foot) = disc
+        drawCircle(
+            Brush.verticalGradient(listOf(top, foot), center.y - radius, center.y),
+            radius,
+            center,
+        )
+    }
+
+/** The moon above the horizon: a crescent like the one of the sport scenes (design/sport-art/sky.py). */
+private fun DrawScope.drawMoon(disc: Pair<Color, Color>, center: Offset, radius: Float) {
+    val (dark, lit) = disc
+    val glow = radius * MOON_GLOW
+    drawCircle(
+        Brush.radialGradient(listOf(lit.copy(alpha = 0.3f), Color.Transparent), center, glow),
+        glow,
+        center,
+    )
+    drawCircle(dark, radius, center)
+    // The outer edge is half a circle, the inner one half an ellipse on the same diameter.
+    val crescent = Path().apply {
+        arcTo(Rect(center, radius), -90f, 180f, forceMoveTo = true)
+        val inner = radius * (1 - 2 * MOON_LIT)
+        arcTo(
+            Rect(center.x - inner, center.y - radius, center.x + inner, center.y + radius),
+            90f,
+            -180f,
+            forceMoveTo = false,
+        )
+        close()
+    }
+    rotate(MOON_TILT, center) { drawPath(crescent, lit) }
+}
+
+/** How much of the moon's width is lit, how far it leans (degrees) and how many radii its light reaches. */
+private const val MOON_LIT = 0.36f
+private const val MOON_TILT = 32f
+private const val MOON_GLOW = 3f
 
 /** A fixed scatter of small stars in the upper sky, clear of the [texts]. */
 private fun DrawScope.drawStars(horizonY: Float, texts: List<SceneBox>) {

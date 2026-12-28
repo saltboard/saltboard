@@ -11,7 +11,7 @@ import land
 import scenes
 import settings
 import water_shore
-from out import KT_HELPERS, kt_core, kt_scene, path_d, share_shapes
+from out import KT_HELPERS, kt_core, kt_scene, path_d
 from art import check_bottom_row, check_standing
 from sky import check_night
 
@@ -84,7 +84,7 @@ private fun sportCore(motif: SportMotif): SceneCore = when (motif) {
 }
 
 ''' % (KT_HELPERS, when, '\n'.join(inland_when), '\n'.join(inland_cores), '\n'.join(cores))
-body=share_shapes(hdr+'\n'.join(parts))
+body=hdr+'\n'.join(parts)
 import re
 # Long literals everywhere
 body=re.sub(r'0x([0-9A-F]{8})\b', r'0x\1L', body)

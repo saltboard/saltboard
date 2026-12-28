@@ -21,8 +21,12 @@ import kotlin.math.sin
 /** An outline that turns more than this (radians) at a point has a corner there. */
 private const val CORNER = 40f / 180f * PI.toFloat()
 
-/** An edge that a curve would leave by more than this (viewport units) is a straight one. */
-private const val BULGE = 0.4f
+/** An edge that a curve would leave by more than this (viewport units) is a straight one, as on an arm. */
+private const val BULGE = 0.2f
+
+/** The same for the landscape, outlines at least [LARGE] wide, whose points are farther apart. */
+private const val LARGE_BULGE = 0.6f
+private const val LARGE = 150f
 
 /** From one point of an outline to the next one, [to]: a curve with the handles [out] and [into]. */
 internal data class OutlineStep(val out: Offset, val into: Offset, val to: Offset)
@@ -59,22 +63,27 @@ private fun tenths(text: String, start: Int, end: Int): Int {
     return if (whole.startsWith('-')) -value else value
 }
 
-/**
- * The closed curve through [points]. At each of them it has the direction of the circle through the point
- * and its two neighbours, so a circle stays one; a corner and a long straight edge stay as they are.
- */
-internal fun outlineSteps(points: List<Offset>): List<OutlineStep> {
-    val n = points.size
-    val edges = List(n) { points[(it + 1) % n] - points[it] }
-    val length = FloatArray(n) { hypot(edges[it].x, edges[it].y) }
-    val way = FloatArray(n) { atan2(edges[it].y, edges[it].x) }
-    val start = way.copyOf()
-    val end = way.copyOf()
-    for (i in 0 until n) {
-        val last = (i + n - 1) % n
+/** The edges of a closed outline through [points] and the directions (radians) of its curve. */
+private class Curve(private val points: List<Offset>) {
+    private val edges = points.indices.map { points[(it + 1) % points.size] - points[it] }
+    private val length = edges.map { hypot(it.x, it.y) }
+    private val way = edges.map { atan2(it.y, it.x) }
+    private val bulge =
+        if (points.maxOf { it.x } - points.minOf { it.x } >= LARGE) LARGE_BULGE else BULGE
+
+    /** The directions in which the curve leaves and reaches each edge, null at a corner. */
+    private val start = arrayOfNulls<Float>(points.size)
+    private val end = arrayOfNulls<Float>(points.size)
+
+    init {
+        points.indices.forEach(::turnAt)
+    }
+
+    /** At a point the curve has the direction of the circle through it and its two neighbours. */
+    private fun turnAt(i: Int) {
+        val last = (i + points.size - 1) % points.size
         val turn = halfTurn(way[i] - way[last])
-        if (length[last] == 0f || length[i] == 0f || abs(turn) > CORNER) continue
-        fun curves(angle: Float, edge: Int) = abs(angle) * length[edge] / 4 <= BULGE
+        if (length[last] == 0f || length[i] == 0f || abs(turn) > CORNER) return
         val off = turn * length[last] / (length[last] + length[i])
         val before = curves(off, last)
         val after = curves(turn - off, i)
@@ -90,15 +99,31 @@ internal fun outlineSteps(points: List<Offset>): List<OutlineStep> {
             after && curves(turn, i) -> start[i] = way[last]
         }
     }
-    return List(n) { i ->
-        fun handle(angle: Float): Offset {
-            val half = cos((angle - way[i]) / 2)
-            val reach = length[i] / (3 * half * half)
-            return Offset(cos(angle) * reach, sin(angle) * reach)
-        }
-        val to = points[(i + 1) % n]
-        OutlineStep(points[i] + handle(start[i]), to - handle(end[i]), to)
+
+    private fun curves(angle: Float, edge: Int) = abs(angle) * length[edge] / 4 <= bulge
+
+    fun step(i: Int): OutlineStep {
+        // Up to a corner the curve runs on as an arc.
+        val from = start[i] ?: end[i]?.let { 2 * way[i] - it } ?: way[i]
+        val into = end[i] ?: (2 * way[i] - from)
+        val to = points[(i + 1) % points.size]
+        return OutlineStep(points[i] + handle(from, i), to - handle(into, i), to)
     }
+
+    private fun handle(angle: Float, edge: Int): Offset {
+        val half = cos((angle - way[edge]) / 2)
+        val reach = length[edge] / (3 * half * half)
+        return Offset(cos(angle) * reach, sin(angle) * reach)
+    }
+}
+
+/**
+ * The closed curve through [points]: a circle stays one, and a corner and a long straight edge stay as
+ * they are.
+ */
+internal fun outlineSteps(points: List<Offset>): List<OutlineStep> {
+    val curve = Curve(points)
+    return points.indices.map(curve::step)
 }
 
 /** The angle [a] between -PI and PI. */

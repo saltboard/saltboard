@@ -63,12 +63,15 @@ def path_d(g):
 # The points of an outline lie on the shape that was drawn; the app joins them by curves (`core/ui/art/SceneOutline.kt`), and so
 # do the previews. The two have to agree.
 CORNER = 40.0  # degrees: an outline that turns more at a point has a corner there
-BULGE = 0.4  # units: an edge that a curve would leave by more is a straight one
+# Units: an edge that a curve would leave by more is a straight one, such as that of an arm. More for the landscape, shapes at least
+# LARGE wide, whose points are farther from each other (`settings.SIMPLIFY`).
+BULGE, LARGE, LARGE_BULGE = 0.2, 150, 0.6
 
 
 def _directions(pts):
     """For each edge of the closed ring [pts] the directions (radians) of the curve at its start and at its end, None for a corner."""
     n = len(pts)
+    bulge = LARGE_BULGE if max(x for x, _ in pts) - min(x for x, _ in pts) >= LARGE else BULGE
     edge = [(pts[(i + 1) % n][0] - pts[i][0], pts[(i + 1) % n][1] - pts[i][1]) for i in range(n)]
     length = [math.hypot(*e) for e in edge]
     way = [math.atan2(e[1], e[0]) for e in edge]
@@ -80,15 +83,16 @@ def _directions(pts):
             continue
         # The circle through the three points turns by the share of each edge on it.
         off = turn * before / (before + after)
-        a, b = abs(off) * before / 4 <= BULGE, abs(turn - off) * after / 4 <= BULGE
+        a, b = abs(off) * before / 4 <= bulge, abs(turn - off) * after / 4 <= bulge
         if a and b:
             end[i - 1] = start[i] = way[i - 1] + off
         elif a:
-            end[i - 1] = way[i] if abs(turn) * before / 4 <= BULGE else None
+            end[i - 1] = way[i] if abs(turn) * before / 4 <= bulge else None
         elif b:
-            start[i] = way[i - 1] if abs(turn) * after / 4 <= BULGE else None
-    return [(way[i] if s is None else s, way[i] if e is None else e, length[i], way[i], s is None and e is None)
-            for i, (s, e) in enumerate(zip(start, end))]
+            start[i] = way[i - 1] if abs(turn) * after / 4 <= bulge else None
+    # Up to a corner the curve runs on as an arc.
+    return [(2 * w - e if s is None else s, 2 * w - s if e is None else e, ln, w, False) if s is not None or e is not None else (w, w, ln, w, True)
+            for s, e, ln, w in zip(start, end, length, way)]
 
 
 def curved(d):
@@ -198,29 +202,35 @@ def kt_layer(g, paints):
     return '%s(%sf, %sf, "%s", %s)' % (name, _f(x), _f(y), steps, ', '.join(kt_paint(p) for p in (light, dark) if p))
 
 
-def share_layers(body):
-    """The Kotlin [body] with every layer that returns in the same place and paint, such as a figure in each setting, written once."""
-    row = re.compile(r'(?m)^( +)([LDN]\(.{60,}\)),$')
-    rows = {r: 'l_' + hashlib.sha256(r.encode()).hexdigest()[:8] for r, n in Counter(m[2] for m in row.finditer(body)).items() if n > 1}
-    assert len(set(rows.values())) == len(rows), 'two layers with one name'
-    body = row.sub(lambda m: '%s%s(),' % (m[1], rows[m[2]]) if m[2] in rows else m[0], body)
-    return body + '\n' + ''.join('private fun %s() = %s\n' % (name, r) for r, name in sorted(rows.items(), key=lambda it: it[1]))
-
-
-def share_shapes(body, earlier=()):
-    """The Kotlin [body] with every shape that several layers draw written once, as a constant that they name. The name comes
-    from the shape itself, so a new or changed shape leaves the other names alone. A constant of one of the [earlier] files, which
-    are generated first, is named instead of written again."""
-    literal = re.compile(r'"(l[-\d., lm]+)"')
-    there = {}
-    for path in earlier:
+def share(paths):
+    """Writes every shape and every layer that several scenes draw only once in the generated Kotlin files [paths]: a shape, which may
+    stand anywhere, as a constant, and a layer that returns in the same place and paint, such as a figure in each setting, as a
+    function, both in the first file that has them. The names come from the content, so a change leaves the other names alone. The
+    last writer calls it, when all files are fresh."""
+    files = {}
+    for path in paths:
         with open(path) as f:
-            there.update((s, name) for name, s in re.findall(r'const val (P_\w+) = "([^"]+)"', f.read()))
-    shared = {s: 'P_' + hashlib.sha256(s.encode()).hexdigest()[:8]
-              for s, n in Counter(literal.findall(body)).items() if n > 1 or s in there}
-    assert len(set(shared.values())) == len(shared), 'two shapes with one name'
-    body = share_layers(literal.sub(lambda m: shared.get(m[1], m[0]), body))
-    return body + '\n' + ''.join('internal const val %s = "%s"\n' % (name, s) for s, name in sorted(shared.items(), key=lambda it: it[1]) if s not in there)
+            files[path] = f.read()
+        assert 'const val P_' not in files[path], 'run the three writers one after the other (README.md)'
+    _write_once(files, r'"(l[-\d., lm]+)"', 'P_', 'internal const val %s = "%s"', '%s')
+    _write_once(files, r'(?m)(?<=^        )([LDN]\(.{60,}\))(?=,$)', 'l_', 'internal fun %s() = %s', '%s()')
+    for path, text in files.items():
+        with open(path, 'w') as f:
+            f.write(text)
+
+
+def _write_once(files, pattern, prefix, definition, use):
+    """Replaces what [pattern] finds more than once in the [files] by its name and defines it in the first file that has it."""
+    pattern = re.compile(pattern)
+    found = Counter(m[1] for text in files.values() for m in pattern.finditer(text))
+    names = {what: prefix + hashlib.sha256(what.encode()).hexdigest()[:8] for what, n in found.items() if n > 1}
+    assert len(set(names.values())) == len(names), 'two shapes with one name'
+    there = set()
+    for path, text in files.items():
+        mine = {m[1] for m in pattern.finditer(text) if m[1] in names} - there
+        there |= mine
+        text = pattern.sub(lambda m: use % names[m[1]] if m[1] in names else m[0], text)
+        files[path] = text.rstrip('\n') + '\n\n' + ''.join(definition % (names[w], w) + '\n' for w in sorted(mine, key=names.get))
 
 
 def kt_box(b):

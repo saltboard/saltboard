@@ -16,7 +16,7 @@ import re
 import families
 from art import check_bottom_row, check_standing
 from family_scene import APP_SETTINGS
-from out import KT_HELPERS, all_spans, kt_core, kt_layer, kt_part, layer_index, share_shapes
+from out import KT_HELPERS, all_spans, kt_core, kt_layer, kt_part, layer_index, share
 from sky import check_night
 
 # SPDX header of the generated file (REUSE, CONTRIBUTING.md "Licence headers"). The year is the year the
@@ -128,10 +128,10 @@ private fun familyPart(id: Int): SceneHalf = when (id) {
 
 ''' % (KT_HELPERS, '\n'.join(core_when), ', '.join('SportMotif.' + families.MOTIF[k] for k in families.FAMILY),
        '\n'.join(motif_when), part_when) + '\n'.join(fns)
-    body = share_shapes(body, [os.path.join(os.path.dirname(KT_OUT), name) for name in ['SportArtData.kt', 'SportArtLocalData.kt']])
     body = re.sub(r'0x([0-9A-F]{8})\b(?!L)', r'0x\1L', body)
     with open(KT_OUT, 'w') as f:
         f.write(SPDX_HEADER + body)
+    share([os.path.join(os.path.dirname(KT_OUT), name) for name in ('SportArtData.kt', 'SportArtLocalData.kt', 'SportArtFamilyData.kt')])
     print('wrote', os.path.normpath(KT_OUT), len(body), 'bytes,', len(parts), 'parts')
 
 

@@ -7,6 +7,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.LinearGradient
+import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -97,6 +98,8 @@ class ArtDrawingTest {
             stops = listOf(0f to 0xFF000000, 1f to 0xFFFFFFFF),
         ).brush()
         assertTrue(gradient is LinearGradient)
+        val glow = listOf(0f to 0xFFFFFFFF, 1f to 0x00FFFFFFL)
+        assertTrue(ArtPaint.Radial(5f, 6f, 20f, 4f, glow).brush() is ShaderBrush)
     }
 
     @Test
@@ -106,8 +109,8 @@ class ArtDrawingTest {
                 val scene = sportArtScene(motif, setting)
                 assertTrue(scene.layers.isNotEmpty())
                 scene.layers.forEach {
-                    it.light.brush()
-                    it.dark.brush()
+                    val brushes = SceneLight.entries.mapNotNull(it::paint).map(ArtPaint::brush)
+                    assertTrue("$motif $setting", brushes.isNotEmpty())
                 }
             }
         }

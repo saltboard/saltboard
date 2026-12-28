@@ -35,10 +35,10 @@ class SharePaletteTest {
             assertTrue(p.ink != p.inkSecondary)
         }
         val night = SharePalette.of(ShareStyle.Night)
-        assertTrue(night.stars)
+        assertTrue(night.night)
         assertTrue(night.darkMap)
         assertFalse(SharePalette.of(ShareStyle.Sunset).darkMap)
-        assertFalse(SharePalette.of(ShareStyle.Lagoon).stars)
+        assertFalse(SharePalette.of(ShareStyle.Lagoon).night)
     }
 
     @Test
