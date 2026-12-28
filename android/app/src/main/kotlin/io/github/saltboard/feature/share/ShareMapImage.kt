@@ -33,7 +33,7 @@ class ShareMapImage(val bitmap: Bitmap, val camera: MapCamera)
  * The map card's snapshot as far as it is: its [image], or that it [failed] (offline), when the
  * card shows the route alone and the options say why.
  */
-class ShareMap(val image: ShareMapImage? = null, val failed: Boolean = false)
+data class ShareMap(val image: ShareMapImage? = null, val failed: Boolean = false)
 
 /**
  * The snapshot for [card], taken again when its route, format or map style changes; empty meanwhile
