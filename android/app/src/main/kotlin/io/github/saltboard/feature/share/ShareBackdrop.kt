@@ -22,8 +22,8 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 /**
- * Fixed palette of a share style (3.2): sky gradient, sun or moon, wave bands (back to front), foam, the frosted panel and
- * its ink. Never dynamic color, so the image looks the same on every phone. Ink contrast on the panel:
+ * Fixed palette of a share style (3.2): sky gradient, sun or moon, wave bands (back to front), foam,
+ * the frosted panel and its ink. Never dynamic color, so the image looks the same on every phone. Ink contrast on the panel:
  * Sunset 12.3:1, Night 14.0:1; secondary ink at least 6.7:1.
  */
 @Immutable
@@ -104,8 +104,8 @@ data class SharePalette(
 
 /**
  * The surf backdrop of the share image: sky over the top [horizon] fraction, the sun sitting on the horizon,
- * layered waves with foam dashes below; at night the moon above it and stars. Stars and foam stay out from under the panel and the pill
- * ([covers], read while drawing). Deterministic (no randomness), decorative only.
+ * layered waves with foam dashes below; at night the moon above it and stars. Stars and foam stay out
+ * from under the panel and the pill ([covers], read while drawing). Deterministic (no randomness), decorative only.
  */
 @Composable
 fun ShareBackdrop(

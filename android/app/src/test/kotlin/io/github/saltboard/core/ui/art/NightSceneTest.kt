@@ -103,14 +103,19 @@ class NightSceneTest {
             if (inside) checkNotNull(layers[i].dark).over(under, at) else under
         }
         // A mitten may be in the beam of the headlamp, so each colour is taken as a whole.
-        pieces.groupBy { (layers[it].dark as ArtPaint.Solid).argb.toInt() }.map { (colour, same) ->
+        pieces.groupBy { (layers[it].dark as ArtPaint.Solid).argb }.map { (colour, same) ->
             val around = same.flatMap { i -> shapes[i].first.flatMap { it.around() } }
-                .filter { at ->
+                .filter { (at, _) ->
                     pieces.none { p -> shapes[p].first.any { ring -> ring.holds(at) } }
                 }
-            val clear = around.count { contrastRatio(colour, ground(it)) >= 3.0 }
-            "%08X stands out at $clear of ${around.size} points".format(colour)
-                .takeIf { around.size >= FEW && clear < around.size * MOST }
+            fun length(edges: List<Pair<Offset, Float>>) = edges.sumOf { it.second.toDouble() }
+            val whole = length(around)
+            val clear = length(
+                around.filter { (at, _) -> contrastRatio(colour.toInt(), ground(at)) >= 3.0 },
+            )
+            "%08X stands out along %.0f of %.0f units".format(colour, clear, whole).takeIf {
+                whole >= SHORT && clear < whole * (if (colour == INK) MOST_OF_INK else MOST_OF_GEAR)
+            }
         }.firstOrNull { it != null }
     }
 
@@ -124,15 +129,15 @@ class NightSceneTest {
         )
     }
 
-    /** Points a little outside this ring, along its edges. */
-    private fun List<Offset>.around(): List<Offset> = indices.mapNotNull { i ->
+    /** Points a little outside this ring, one beside each edge, with the length of the edge. */
+    private fun List<Offset>.around(): List<Pair<Offset, Float>> = indices.mapNotNull { i ->
         val a = this[i]
         val b = this[(i + 1) % size]
         val length = hypot(b.x - a.x, b.y - a.y)
         if (length < 0.4f) return@mapNotNull null
         val middle = (a + b) / 2f
         val side = Offset(b.y - a.y, a.x - b.x) / length * 0.8f
-        listOf(middle + side, middle - side).firstOrNull { !holds(it) }
+        listOf(middle + side, middle - side).firstOrNull { !holds(it) }?.let { it to length }
     }
 
     private fun List<Offset>.holds(at: Offset): Boolean {
@@ -182,12 +187,16 @@ class NightSceneTest {
         const val STAR_LAYERS = 2
 
         /** The colours of a person and of the gear (design/sport-art/art.py `PAL`). */
-        val PIECES = setOf(0xFFCFE6F2, 0xFFFF8F52, 0xFFFFC24B, 0xFFFF8A90, 0xFFEEF6F8)
+        const val INK = 0xFFCFE6F2
+        val PIECES = setOf(INK, 0xFFFF8F52, 0xFFFFC24B, 0xFFFF8A90, 0xFFEEF6F8)
 
-        /** The rest lies before the own spray, foam or board. */
-        const val MOST = 0.6f
+        /** The share of a person's outline: the rest crosses court lines, snow tracks, foam or gear. */
+        const val MOST_OF_INK = 0.8
 
-        /** A colour with fewer points than this only decorates a larger piece. */
-        const val FEW = 20
+        /** The same for gear, more of which lies before other gear, the own spray or a beam. */
+        const val MOST_OF_GEAR = 0.6
+
+        /** Viewport units: a colour with a shorter outline only decorates a larger piece. */
+        const val SHORT = 25.0
     }
 }

@@ -14,8 +14,8 @@ import kotlin.math.abs
 
 /*
  * Where the sport scene stands in the share image (docs/ux-activity-extras.md 3.2). The core (the
- * figure and its gear) is always whole, large and in the middle; the sun, the moon, palms, trees and the like
- * move to where they are whole too, or are left out. No Android dependencies: unit-tested on the JVM.
+ * figure and its gear) is always whole, large and in the middle; the sun, the moon, palms, trees and
+ * the like move to where they are whole too, or are left out. No Android dependencies: unit-tested on the JVM.
  */
 
 /** Gap (px) between the core and the text panel, the pill and the top and bottom of its rows. */
@@ -132,7 +132,10 @@ fun shareScenePlacement(
     return scene.copy(parts = PartPlacer(scene, format, mapShown, core, covers).places(parts))
 }
 
-/** Finds the places of a scene's parts, in viewport units: the light in the sky first, then the lamps and the props in their order. */
+/**
+ * Finds the places of a scene's parts, in viewport units: the light in the sky first, then the lamps and
+ * the props in their order.
+ */
 private class PartPlacer(
     scene: ScenePlacement,
     format: ShareFormat,

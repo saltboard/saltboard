@@ -28,8 +28,16 @@ private const val BULGE = 0.2f
 private const val LARGE_BULGE = 0.6f
 private const val LARGE = 150f
 
-/** From one point of an outline to the next one, [to]: a curve with the handles [out] and [into]. */
-internal data class OutlineStep(val out: Offset, val into: Offset, val to: Offset)
+/**
+ * From one point of an outline to the next one, [to]: a curve with the handles [out] and [into], or a
+ * [straight] line, on which the handles lie.
+ */
+internal data class OutlineStep(
+    val out: Offset,
+    val into: Offset,
+    val to: Offset,
+    val straight: Boolean,
+)
 
 /**
  * The rings of the outline [d] of a generated layer. It is `Mx,y`, then for each ring `l` with the steps
@@ -107,7 +115,8 @@ private class Curve(private val points: List<Offset>) {
         val from = start[i] ?: end[i]?.let { 2 * way[i] - it } ?: way[i]
         val into = end[i] ?: (2 * way[i] - from)
         val to = points[(i + 1) % points.size]
-        return OutlineStep(points[i] + handle(from, i), to - handle(into, i), to)
+        val straight = start[i] == null && end[i] == null
+        return OutlineStep(points[i] + handle(from, i), to - handle(into, i), to, straight)
     }
 
     private fun handle(angle: Float, edge: Int): Offset {
@@ -136,9 +145,17 @@ private fun halfTurn(a: Float): Float {
 internal fun sceneOutline(d: String): Path = Path().apply {
     outlineRings(d).forEach { points ->
         moveTo(points[0].x, points[0].y)
-        outlineSteps(points).forEach { (out, into, to) ->
-            cubicTo(out.x, out.y, into.x, into.y, to.x, to.y)
-        }
+        outlineSteps(points).forEach { draw(it) }
         close()
+    }
+}
+
+/** About half of the edges are straight, and a line is cheaper to draw than a curve. */
+private fun Path.draw(step: OutlineStep) {
+    val (out, into, to) = step
+    if (step.straight) {
+        lineTo(to.x, to.y)
+    } else {
+        cubicTo(out.x, out.y, into.x, into.y, to.x, to.y)
     }
 }
