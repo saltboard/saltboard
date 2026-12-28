@@ -2,7 +2,7 @@
 
 The **QA screenshots** workflow (`.github/workflows/qa-screenshots.yml`) renders a screen of the app with synthetic
 data, in a chosen state, with chosen app settings and phone settings, or [several such sets](#several-sets-in-one-run)
-in one run, and uploads the PNGs as a zip artifact. It saves the manual work of checking a screen in many languages,
+in one run, and uploads the images (lossless WebP) as a zip artifact. It saves the manual work of checking a screen in many languages,
 font sizes and settings on a phone, and it never needs the owner's own data: everything shown is made up.
 
 It never runs on its own: the owner (or an agent through the REST API) starts it when needed. The rendering itself is
@@ -61,7 +61,7 @@ glyph stands there. Nothing is loaded in either case.
 |---|---|
 | `font_scale` | 0.85 to 2.0 (2.0 = 200 %), a list makes one screenshot each |
 | `screen` | window size `WIDTHxHEIGHT` in dp, e.g. `320x640`, `360x800`, `411x914`, `600x960`, `840x1200` (tablet); a list |
-| `density` | `mdpi`, `hdpi`, `xhdpi`, `xxhdpi`, `xxxhdpi` (one); the PNG is the window size times the density |
+| `density` | `mdpi`, `hdpi`, `xhdpi`, `xxhdpi`, `xxxhdpi` (one); the image is the window size times the density |
 | `theme` | `light`, `dark`, or both |
 | `battery_saver` | `on`/`off`: Battery Saver, which the translucent bars look reads (opaque bars without blur) |
 | `reduce_transparency` | `on`/`off`: the "Reduce transparency" accessibility setting, also read by the translucent bars look |
@@ -262,7 +262,7 @@ at a position other than the top adds `_at-<position>` to its name (below).
 
 ### Share image
 
-`share-image` renders the image a shared activity becomes, one PNG per variant at the image's real size (Story
+`share-image` renders the image a shared activity becomes, one image per variant at the image's real size (Story
 1080×1920 px, Post 1080×1350 px): the app's own `ShareCard`, the composable the app captures into the file, in the app's
 theme and language. The variant is chosen with `share_*` items in `app_settings`; several values are joined with dots,
 and every combination is one image:
@@ -355,28 +355,29 @@ media repository's `README.md` and `AGENTS.md`.
 
 ## Output
 
-- The job summary lists the inputs and the number of PNGs, or the input error.
-- The artifact **`qa-screenshots-<run id>`** (a zip, kept 14 days) at the bottom of the run's page holds the PNGs,
-  named by their choices: `<screen>_<data set>_<state>_<language>_fs<font %>_<width>x<height>_<theme>.png`, e.g.
-  `week_typical-day_loaded_ar_fs200_360x800_dark.png`; a scroll position other than the top adds `_at-<position>`
-  (`week_typical-day_loaded_en_fs100_411x914_light_at-body-battery.png`, `…_at-end.png`, `…_at-1800dp.png`). Share
+- The job summary lists the inputs and the number of images, or the input error.
+- The artifact **`qa-screenshots-<run id>`** (a zip, kept 14 days) at the bottom of the run's page holds the images,
+  named by their choices: `<screen>_<data set>_<state>_<language>_fs<font %>_<width>x<height>_<theme>.webp`, e.g.
+  `week_typical-day_loaded_ar_fs200_360x800_dark.webp`; a scroll position other than the top adds `_at-<position>`
+  (`week_typical-day_loaded_en_fs100_411x914_light_at-body-battery.webp`, `…_at-end.webp`, `…_at-1800dp.webp`). Share
   choices are named there too, the sport first, then `2-parts` and `named` when chosen, the style, format and background, and the scene only when it is chosen:
-  `share-image_typical-day_loaded_en_fs100_1080x1920_light_at-run-night-story-map-winter.png`, with the image's size in px
+  `share-image_typical-day_loaded_en_fs100_1080x1920_light_at-run-night-story-map-winter.webp`, with the image's size in px
   in place of the window. In a run of [several sets](#several-sets-in-one-run) the set comes first:
-  `set2_week_typical-day_loaded_en_fs100_411x914_light.png`. The PNGs carry no metadata chunks (`tEXt`, `iTXt`, `zTXt`,
-  `eXIf`, `tIME`, `gAMA`, `iCCP`), so two identical renders give byte-identical files.
+  `set2_week_typical-day_loaded_en_fs100_411x914_light.webp`. The images are lossless WebP
+  ([below](#the-callable-render-qa-renderyml)) without metadata, so two identical renders give byte-identical files.
 
 ## The callable render (`qa-render.yml`)
 
 `.github/workflows/qa-render.yml` is the render part of the job, callable only (`on: workflow_call`). It renders one
-commit of `saltboard/saltboard`, strips the PNG metadata and uploads the PNGs as an artifact of the **calling** run.
+commit of `saltboard/saltboard`, turns the PNGs into lossless WebP images and uploads
+them as an artifact of the **calling** run.
 It publishes nothing and has no outputs: the caller knows the artifact name, because it passes it in.
 
 | Input | What | Default |
 |---|---|---|
 | `sha` | The full 40-character commit to render: reachable from a branch or tag of `saltboard/saltboard`, or the current head of one of its open pull requests (below); called from this repository, the calling run's own commit. After checkout `git rev-parse HEAD` must equal it | required |
 | `settings` | One JSON object of strings with the keys `screen`, `data_set`, `state`, `app_settings`, `languages`, `system`, `seed`, `values`, `scroll_to`, `sets` (the inputs above, same values; `sets` is a string that holds the JSON list); a missing key takes its default, an unknown key or a value that is not a string fails | required |
-| `artifact_name` | Name of the artifact with the PNGs: letters, digits, `.`, `_`, `-`, at most 100; a failed render also uploads the test reports as `<artifact_name>-reports` | required |
+| `artifact_name` | Name of the artifact with the images: letters, digits, `.`, `_`, `-`, at most 100; a failed render also uploads the test reports as `<artifact_name>-reports` | required |
 | `retention_days` | Days the artifacts are kept, 1 to 90 | `14` |
 | `dependency_store` | The [dependency store](#dependency-store): `none`; `<artifact id>@sha256:<digest>`, an artifact of the calling repository; or `write`, only for the QA media repository's store workflow | `none` |
 
@@ -409,10 +410,14 @@ jobs:
 
   Anything else is refused: a commit that exists only in a fork, an old head of a pull request, the head of a closed
   one. `tools/test-qa-render-commit-check.sh` (run by CI) tests these cases against a throwaway repository.
-- **Malformed images.** The metadata filter checks the chunk structure (signature, `IHDR` first, chunk names,
-  lengths, CRCs, `IEND`); a broken file fails the run. It runs in the job that ran the rendered code, which can
-  change the steps after it, so it is a convenience and not a check a caller can rely on: a caller that publishes the
-  artifact validates every file itself.
+- **Malformed images.** A file that cannot be read as a PNG with 8-bit RGB or RGBA pixels fails the run. The conversion
+  runs in the job that ran the rendered code, which can change the steps after it, so it is not a check a caller can rely
+  on: a caller that publishes the artifact validates every file itself.
+- **WebP.** The render writes PNGs, and two steps turn them into lossless WebP, in less than half of the bytes: every
+  pixel keeps its exact colour, so colours and contrast can be measured on the images. The encoder is Pillow with its own
+  libwebp, in a version fixed by checksum. A PNG is dropped only after its WebP was read back and has the same pixels.
+  Older commits get WebP too, because the steps belong to the workflow. `tools/test-qa-render-webp.py` (run by CI) tests
+  them.
 - **Settings.** Each settings key is passed to the render as the environment variable `QA_SCREENSHOT_<KEY>`
   (`QA_SCREENSHOT_SCREEN`, …), the variables Gradle reads (`qaScreenshotInputs` in `app/build.gradle.kts`).
   `seed=random` is replaced by a number from 1 to 999999999 before the render, which the job summary shows; the
@@ -481,7 +486,8 @@ and runs with `-PqaScreenshots`. Gradle passes the settings from the `QA_SCREENS
 4. draws the whole app as `MainActivity` does (`SaltboardRoot`), on the screen's tab (the `last_tab` and `trends_length`
    settings a cold start reads) with a detail screen pushed on top (`SaltboardApp`'s `launchRoute`); for `share-image`, only the app's `ShareCard` in
    the app's theme, from the synthetic `previewModel`;
-5. lets it load on the test's clock and saves the window as a PNG; `qa-render.yml` then strips its metadata chunks.
+5. lets it load on the test's clock and saves the window as a PNG; `qa-render.yml` then turns it into a
+   lossless WebP.
 
 An image waits about three seconds for its screen to settle, so the images are dealt out to four subclasses
 (`ScreenshotRenderTestPart1` to `…Part4`, every fourth image each), and Gradle runs each class in a process of its own
