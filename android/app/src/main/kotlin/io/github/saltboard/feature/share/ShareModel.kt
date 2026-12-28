@@ -30,25 +30,25 @@ import kotlin.math.tan
  */
 
 /**
- * Image format with the frame of its cards. Sizes in px; the story's safe zones are where Instagram
- * draws its own UI (3.2). The cards keep [sidePx] from the left and right edge and [topPx] from the
- * safe zone at the top, with [gapPx] between one and the next.
+ * Where the cards of an image stand, in px: [sidePx] from the left and right edge, [topPx] below the
+ * safe zone at the top, and [gapPx] between one and the next.
  */
+data class ShareFrame(val sidePx: Int, val topPx: Int, val gapPx: Int)
+
+/** Image format. Sizes in px; the story's safe zones are where Instagram draws its own UI (3.2). */
 enum class ShareFormat(
     val widthPx: Int,
     val heightPx: Int,
     val safeTopPx: Int,
     val safeBottomPx: Int,
-    val sidePx: Int,
-    val topPx: Int,
-    val gapPx: Int,
+    val frame: ShareFrame,
 ) {
-    Story(1080, 1920, safeTopPx = 270, safeBottomPx = 384, sidePx = 66, topPx = 40, gapPx = 30),
-    Post(1080, 1350, safeTopPx = 0, safeBottomPx = 0, sidePx = 48, topPx = 48, gapPx = 26),
+    Story(1080, 1920, 270, 384, ShareFrame(sidePx = 66, topPx = 40, gapPx = 30)),
+    Post(1080, 1350, 0, 0, ShareFrame(sidePx = 48, topPx = 48, gapPx = 26)),
     ;
 
-    /** The width of the map card, for which its snapshot is taken, and of the text panel. */
-    val cardWidthPx: Int get() = widthPx - 2 * sidePx
+    /** The width of the text panel and of the map card, whose snapshot is taken at this size. */
+    val cardWidthPx: Int get() = widthPx - 2 * frame.sidePx
 }
 
 /**

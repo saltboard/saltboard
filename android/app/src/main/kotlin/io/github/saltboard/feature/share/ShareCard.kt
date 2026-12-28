@@ -139,14 +139,14 @@ fun ShareCard(
             }
             val parts = model.content.parts.size
             CardColumn(
-                gapPx = f.gapPx,
+                gapPx = f.frame.gapPx,
                 topHeight = { room -> shareTopHeight(f, mapShown, parts, room) },
                 Modifier
                     .fillMaxSize()
                     .padding(
-                        start = f.sidePx.dp,
-                        end = f.sidePx.dp,
-                        top = (f.safeTopPx + f.topPx).dp,
+                        start = f.frame.sidePx.dp,
+                        end = f.frame.sidePx.dp,
+                        top = (f.safeTopPx + f.frame.topPx).dp,
                         bottom = f.safeBottomPx.dp,
                     ),
             ) {
