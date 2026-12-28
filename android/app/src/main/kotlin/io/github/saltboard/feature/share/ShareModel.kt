@@ -29,15 +29,26 @@ import kotlin.math.tan
  * track, the map camera and projection, and the file name. No Android dependencies: unit-tested on the JVM.
  */
 
+/**
+ * Where the cards of an image stand, in px: [sidePx] from the left and right edge, [topPx] below
+ * the safe zone at the top, and [gapPx] between one and the next.
+ */
+data class ShareFrame(val sidePx: Int, val topPx: Int, val gapPx: Int)
+
 /** Image format. Sizes in px; the story's safe zones are where Instagram draws its own UI (3.2). */
 enum class ShareFormat(
     val widthPx: Int,
     val heightPx: Int,
     val safeTopPx: Int,
     val safeBottomPx: Int,
+    val frame: ShareFrame,
 ) {
-    Story(1080, 1920, 270, 384),
-    Post(1080, 1350, 0, 0),
+    Story(1080, 1920, 270, 384, ShareFrame(sidePx = 66, topPx = 40, gapPx = 30)),
+    Post(1080, 1350, 0, 0, ShareFrame(sidePx = 48, topPx = 48, gapPx = 26)),
+    ;
+
+    /** The width of the text panel and of the map card, whose snapshot is taken at this size. */
+    val cardWidthPx: Int get() = widthPx - 2 * frame.sidePx
 }
 
 /**
@@ -186,6 +197,30 @@ const val TRIM_METERS = 200.0
 const val TRIM_SHORT_TRACK_METERS = 1000.0
 const val TRIM_SHORT_FRACTION = 0.10
 
+/** Meters cut from each end of a track of [total] meters. */
+private fun trimmedMeters(total: Double): Double =
+    if (total < TRIM_SHORT_TRACK_METERS) total * TRIM_SHORT_FRACTION else TRIM_METERS
+
+/**
+ * What of the tracks the image may show: the [routes], one for an activity and one per part for
+ * joined sessions, empty for a part without GPS, and the [runMarkers], indexes into
+ * [ShareContent.runStarts].
+ */
+data class ShownTracks(val routes: List<List<LatLon>>, val runMarkers: List<Int>)
+
+/**
+ * The tracks of [content], with [hideEnds] cut at both ends of every joined session, so also at the
+ * breaks, and without the markers near those ends.
+ */
+fun shownTracks(content: ShareContent, hideEnds: Boolean) = ShownTracks(
+    routes = content.tracks.map { trimTrack(it, hideEnds) },
+    runMarkers = markersOutsideTrim(
+        content.runStarts,
+        content.tracks.singleOrNull().orEmpty(),
+        hideEnds,
+    ),
+)
+
 /**
  * The track with its ends cut off, measured along the track: 200 m from each end, or 10% of the length for tracks
  * shorter than 1 km (3.3). The cut points are interpolated, so the result starts exactly that far in. Empty when
@@ -200,7 +235,7 @@ fun trimTrack(points: List<LatLon>, enabled: Boolean = true): List<LatLon> {
     }
     val total = cumulative.last()
     if (total <= 0.0) return emptyList()
-    val cut = if (total < TRIM_SHORT_TRACK_METERS) total * TRIM_SHORT_FRACTION else TRIM_METERS
+    val cut = trimmedMeters(total)
     val from = cut
     val to = total - cut
     if (to <= from) return emptyList()
@@ -229,7 +264,7 @@ fun markersOutsideTrim(markers: List<LatLon>, track: List<LatLon>, enabled: Bool
     if (!enabled) return markers.indices.toList()
     var total = 0.0
     for (i in 1 until track.size) total += haversineMeters(track[i - 1], track[i])
-    val cut = if (total < TRIM_SHORT_TRACK_METERS) total * TRIM_SHORT_FRACTION else TRIM_METERS
+    val cut = trimmedMeters(total)
     return markers.indices.filter { i ->
         haversineMeters(markers[i], track.first()) > cut &&
             haversineMeters(markers[i], track.last()) > cut

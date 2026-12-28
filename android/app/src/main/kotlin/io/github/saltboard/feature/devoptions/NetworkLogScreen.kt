@@ -15,26 +15,20 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.SecureWindowEffect
-import io.github.saltboard.core.ui.components.SaltboardTopAppBar
+import io.github.saltboard.core.ui.components.SaltboardSubPage
 import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
-import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
-import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
 import io.github.saltboard.core.ui.translucent.withTranslucentChrome
 import io.github.saltboard.data.devlog.NetworkLogEntry
 import io.github.saltboard.di.saltboardViewModel
@@ -80,53 +74,43 @@ fun NetworkLogScreenContent(
     onCopyAll: () -> Unit,
     onClear: () -> Unit,
 ) {
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        contentWindowInsets = saltboardScaffoldInsets(),
-        topBar = {
-            SaltboardTopAppBar(
-                title = stringResource(R.string.dev_log_title),
-                onBack = onBack,
-                scrollBehavior = scrollBehavior,
-                extraActions = {
-                    if (entries.isNotEmpty()) {
-                        IconButton(onClick = onCopyAll, shapes = saltboardIconButtonShapes()) {
-                            Icon(
-                                Icons.Filled.ContentCopy,
-                                contentDescription = stringResource(R.string.dev_log_copy_all),
-                            )
-                        }
-                        IconButton(onClick = onClear, shapes = saltboardIconButtonShapes()) {
-                            Icon(
-                                Icons.Filled.DeleteSweep,
-                                contentDescription = stringResource(R.string.dev_log_clear),
-                            )
-                        }
-                    }
-                },
-            )
+    SaltboardSubPage(
+        title = stringResource(R.string.dev_log_title),
+        onBack = onBack,
+        snackbar = snackbar,
+        actions = {
+            if (entries.isNotEmpty()) {
+                IconButton(onClick = onCopyAll, shapes = saltboardIconButtonShapes()) {
+                    Icon(
+                        Icons.Filled.ContentCopy,
+                        contentDescription = stringResource(R.string.dev_log_copy_all),
+                    )
+                }
+                IconButton(onClick = onClear, shapes = saltboardIconButtonShapes()) {
+                    Icon(
+                        Icons.Filled.DeleteSweep,
+                        contentDescription = stringResource(R.string.dev_log_clear),
+                    )
+                }
+            }
         },
-        snackbarHost = { SnackbarHost(snackbar) },
-    ) { padding ->
-        SaltboardScreenContent(padding) {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(SaltboardSpacing.gutter).withTranslucentChrome(),
-                verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-            ) {
-                if (entries.isEmpty()) {
-                    item(key = "empty") {
-                        Text(
-                            stringResource(R.string.dev_log_empty),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+    ) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(SaltboardSpacing.gutter).withTranslucentChrome(),
+            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+        ) {
+            if (entries.isEmpty()) {
+                item(key = "empty") {
+                    Text(
+                        stringResource(R.string.dev_log_empty),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
-                itemsIndexed(entries, key = { _, entry -> entry.id }) { index, entry ->
-                    NetworkLogRow(entry, index, entries.size) { onOpenEntry(entry.id) }
-                }
+            }
+            itemsIndexed(entries, key = { _, entry -> entry.id }) { index, entry ->
+                NetworkLogRow(entry, index, entries.size) { onOpenEntry(entry.id) }
             }
         }
     }

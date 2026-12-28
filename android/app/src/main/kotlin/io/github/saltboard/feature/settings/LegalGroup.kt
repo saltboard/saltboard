@@ -4,39 +4,20 @@
 package io.github.saltboard.feature.settings
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedListItem
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.components.LinkRow
+import io.github.saltboard.core.ui.components.PageRow
+import io.github.saltboard.core.ui.components.SegmentedGroup
 import io.github.saltboard.core.ui.haptics.linkOut
 import io.github.saltboard.core.ui.openInBrowser
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
-
-/** The rows of Settings → Data and privacy, top to bottom (the order of the segmented shapes). */
-private enum class LegalRow {
-    Unofficial,
-    Source,
-    Privacy,
-    PrivacyPolicy,
-    Trademarks,
-    OpenConnect,
-    Licenses,
-}
 
 /**
  * Settings → Data and privacy (AGENTS.md "Product rules", PRIVACY.md, docs/health.md): the
@@ -51,70 +32,35 @@ private enum class LegalRow {
  */
 @Composable
 internal fun LegalGroup(onOpenConnect: () -> Unit, onOpenLicenses: () -> Unit) {
-    val rows = LegalRow.entries
-    // Headline and text of a text row are one statement: read them together.
-    val textRow = Modifier.semantics(mergeDescendants = true) {}
-    val openIcon: @Composable () -> Unit = {
-        Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null)
-    }
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-    ) {
-        rows.forEachIndexed { index, row ->
-            val shapes = ListItemDefaults.segmentedShapes(index, rows.size)
-            when (row) {
-                LegalRow.Unofficial -> SegmentedListItem(
-                    shapes = shapes,
-                    modifier = textRow,
-                    supportingContent = { Text(stringResource(R.string.settings_unofficial_text)) },
-                ) { Text(stringResource(R.string.settings_unofficial_title)) }
-
-                LegalRow.Source -> SegmentedListItem(
-                    shapes = shapes,
-                    modifier = textRow,
-                    supportingContent = { Text(stringResource(R.string.settings_source_text)) },
-                ) { Text(stringResource(R.string.settings_source_title)) }
-
-                LegalRow.Privacy -> SegmentedListItem(
-                    shapes = shapes,
-                    modifier = textRow,
-                    supportingContent = { Text(stringResource(R.string.settings_privacy_text)) },
-                ) { Text(stringResource(R.string.settings_privacy_title)) }
-
-                LegalRow.PrivacyPolicy -> SegmentedListItem(
-                    onClick = linkOut { openInBrowser(it, AboutLinks.PRIVACY_POLICY_URL) },
-                    shapes = shapes,
-                    supportingContent = {
-                        Text(stringResource(R.string.settings_privacy_policy_hint))
-                    },
-                    trailingContent = openIcon,
-                ) { Text(stringResource(R.string.settings_privacy_policy)) }
-
-                LegalRow.Trademarks -> SegmentedListItem(
-                    shapes = shapes,
-                    modifier = textRow,
-                    supportingContent = { Text(stringResource(R.string.settings_trademarks_text)) },
-                ) { Text(stringResource(R.string.settings_trademarks_title)) }
-
-                LegalRow.OpenConnect -> SegmentedListItem(
-                    onClick = onOpenConnect,
-                    shapes = shapes,
-                    trailingContent = openIcon,
-                ) { Text(stringResource(R.string.settings_open_connect)) }
-
-                LegalRow.Licenses -> SegmentedListItem(
-                    onClick = onOpenLicenses,
-                    shapes = shapes,
-                    supportingContent = { Text(stringResource(R.string.settings_licenses_hint)) },
-                    trailingContent = {
-                        Icon(
-                            Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = null,
-                        )
-                    },
-                ) { Text(stringResource(R.string.settings_licenses)) }
-            }
+    SegmentedGroup {
+        row { shapes ->
+            TextRow(R.string.settings_unofficial_title, R.string.settings_unofficial_text, shapes)
+        }
+        row { shapes ->
+            TextRow(R.string.settings_source_title, R.string.settings_source_text, shapes)
+        }
+        row { shapes ->
+            TextRow(R.string.settings_privacy_title, R.string.settings_privacy_text, shapes)
+        }
+        row { shapes ->
+            LinkRow(
+                title = R.string.settings_privacy_policy,
+                hint = R.string.settings_privacy_policy_hint,
+                shapes = shapes,
+                onClick = linkOut { openInBrowser(it, AboutLinks.PRIVACY_POLICY_URL) },
+            )
+        }
+        row { shapes ->
+            TextRow(R.string.settings_trademarks_title, R.string.settings_trademarks_text, shapes)
+        }
+        row { shapes -> LinkRow(R.string.settings_open_connect, shapes, onOpenConnect) }
+        row { shapes ->
+            PageRow(
+                R.string.settings_licenses,
+                R.string.settings_licenses_hint,
+                shapes,
+                onOpenLicenses,
+            )
         }
     }
 }

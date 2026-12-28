@@ -308,3 +308,49 @@ A composable asks the rules and writes the words:
 
 A metric that does not fit (several series, its own switch) gets its own card on `HistoryFrame` and its rules in
 `HistoryRules.kt`, as Weight does.
+
+## A page of Settings
+
+Settings and every page pushed on it (`feature/settings`, `feature/devoptions`) have one frame, `SaltboardSubPage`
+(`core/ui/components`): the collapsing bar with the way back, the insets, the messages and both kinds of bars.
+`SubPageColumn` is its scrolling content; the network log puts a lazy list there instead.
+
+```kotlin
+    SaltboardSubPage(stringResource(R.string.dev_options_title), onBack) {
+        SubPageColumn {
+            SegmentedGroup {
+                row { shapes -> SwitchListItem(title = R.string.dev_options_switch, /* … */ shapes = shapes) }
+                row { shapes -> SwitchListItem(title = R.string.dev_log_extended, /* … */ shapes = shapes) }
+                row { shapes -> PageRow(R.string.dev_log_title, R.string.dev_log_open_hint, shapes, onOpenLog) }
+            }
+        }
+    }
+```
+
+- **`SegmentedGroup` counts its rows** and gives each one the `shapes` of its place. A row is added where it stands, also
+  inside an `if`; no other row changes. The block only collects rows, so texts and `linkOut` are read inside `row { … }`.
+- **Rows**: `SwitchListItem` (a setting), `PageRow` (a page of the app), `LinkRow` (leaves the app, with `linkOut`),
+  `TextRow` (one statement, `feature/settings`), `UnitsRow` and its neighbours in `ChoiceRows.kt` (a few named choices).
+  Anything else is a `SegmentedListItem` with the `shapes` it gets.
+- **Not**: an index or a number of rows in a constant, or a scaffold of its own. `ArchitectureRulesTest` (`ONE_PLACE`)
+  finds a collapsing bar of its own (`exitUntilCollapsedScrollBehavior`) and shapes by hand (`segmentedShapes`); any
+  other scaffold is for the review to find.
+
+## The share image
+
+What the image shows is decided by plain functions; the composables only draw it (`feature/share`):
+
+| Piece | File | What it does |
+|---|---|---|
+| `shownTracks` | `ShareModel.kt` | the privacy trim ("Hide start and end"): the only tracks and markers the card gets. The page keeps the result, as it goes through every point |
+| `shareCardModel` | `ShareCardModel.kt` | the activity and the choices to a `ShareCardModel`: format, light, scene, metrics, what is named |
+| `rememberShareMap`, `withMap` | `ShareMapImage.kt`, `ShareCardModel.kt` | the snapshot for that card; where it fails the card shows the route alone |
+| `ShareFrame` | `ShareModel.kt` | the margins of a format, for the card and for the size of its snapshot |
+| `ShareCard` | `ShareCard.kt` | draws the model: in the preview, in the file and in the QA renders |
+
+- **A new choice** is a property of `ShareOptions` (or of `ShareUiState`, when it is no choice per sport), one line in
+  `shareCardModel` with its case in `ShareCardModelTest`, and its control in `ShareOptionsList`.
+- **Never build a `ShareCardModel` by hand**, also not in a preview or a test (`previewModel`): it would show a card the
+  app does not make.
+- **What the person does** goes to the page as one `ShareActions`, whose defaults do nothing, so a test names only what
+  it watches.

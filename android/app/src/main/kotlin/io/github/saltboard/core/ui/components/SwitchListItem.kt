@@ -32,8 +32,8 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.windowWidthDp
 
 /**
- * A setting with a switch: the [title] string, the [hint] below it, item [index] of a segmented
- * group of [count]; it applies at once, without a restart. [SwitchListItem] of texts has the rest.
+ * A setting with a switch: the [title] string, the [hint] below it, a row of a [SegmentedGroup]
+ * with its [shapes]; it applies at once, without a restart. [SwitchListItem] of texts has the rest.
  */
 @Composable
 fun SwitchListItem(
@@ -41,14 +41,13 @@ fun SwitchListItem(
     @StringRes hint: Int,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    index: Int,
-    count: Int,
+    shapes: ListItemShapes,
 ) = SwitchListItem(
     title = stringResource(title),
     hint = stringResource(hint),
     checked = checked,
     onCheckedChange = onCheckedChange,
-    groupShapes = ListItemDefaults.segmentedShapes(index, count),
+    groupShapes = shapes,
 )
 
 /**

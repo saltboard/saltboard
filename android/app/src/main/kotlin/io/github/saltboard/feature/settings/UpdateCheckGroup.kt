@@ -3,11 +3,7 @@
 
 package io.github.saltboard.feature.settings
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
@@ -19,6 +15,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.components.SegmentedGroup
 import io.github.saltboard.core.ui.haptics.choosing
 import io.github.saltboard.data.update.UpdateCheckMode
 
@@ -29,30 +26,29 @@ import io.github.saltboard.data.update.UpdateCheckMode
  */
 @Composable
 internal fun UpdateCheckGroup(selected: UpdateCheckMode, onSelect: (UpdateCheckMode) -> Unit) {
-    val modes = UpdateCheckMode.entries
-    val count = modes.size + 1
-    Column(
-        modifier = Modifier.fillMaxWidth().selectableGroup(),
-        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-    ) {
-        modes.forEachIndexed { index, mode ->
-            val checked = mode == selected
-            val select = choosing { onSelect(mode) }
-            SegmentedListItem(
-                onClick = { if (!checked) select() },
-                shapes = ListItemDefaults.segmentedShapes(index, count),
-                modifier = Modifier.semantics {
-                    role = Role.RadioButton
-                    this.selected = checked
-                },
-                leadingContent = { RadioButton(selected = checked, onClick = null) },
-                supportingContent = { Text(stringResource(mode.hintRes())) },
-            ) { Text(stringResource(mode.labelRes())) }
+    SegmentedGroup(Modifier.selectableGroup()) {
+        UpdateCheckMode.entries.forEach { mode ->
+            row { shapes ->
+                val checked = mode == selected
+                val select = choosing { onSelect(mode) }
+                SegmentedListItem(
+                    onClick = { if (!checked) select() },
+                    shapes = shapes,
+                    modifier = Modifier.semantics {
+                        role = Role.RadioButton
+                        this.selected = checked
+                    },
+                    leadingContent = { RadioButton(selected = checked, onClick = null) },
+                    supportingContent = { Text(stringResource(mode.hintRes())) },
+                ) { Text(stringResource(mode.labelRes())) }
+            }
         }
-        SegmentedListItem(
-            shapes = ListItemDefaults.segmentedShapes(count - 1, count),
-            supportingContent = { Text(stringResource(R.string.settings_updates_privacy)) },
-        ) { Text(stringResource(R.string.settings_updates_privacy_title)) }
+        row { shapes ->
+            SegmentedListItem(
+                shapes = shapes,
+                supportingContent = { Text(stringResource(R.string.settings_updates_privacy)) },
+            ) { Text(stringResource(R.string.settings_updates_privacy_title)) }
+        }
     }
 }
 

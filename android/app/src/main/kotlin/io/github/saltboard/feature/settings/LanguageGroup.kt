@@ -4,16 +4,13 @@
 package io.github.saltboard.feature.settings
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
@@ -24,14 +21,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.components.LinkRow
+import io.github.saltboard.core.ui.components.SegmentedGroup
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 
 /** The first Android version with per-app languages (API 33), named in the Android 12 note. */
 private const val PER_APP_LANGUAGE_ANDROID_VERSION = 13
-
-/** The rows of [LanguageGroup]: App language, the AI note and the report link. */
-private const val LANGUAGE_ROWS = 3
 
 /**
  * The rows of Settings → Language (docs/ux-i18n.md 1, 1.1).
@@ -53,56 +49,60 @@ internal fun LanguageGroup(
     onOpenLanguage: () -> Unit,
     onReport: () -> Unit,
 ) {
+    SegmentedGroup {
+        row { shapes -> AppLanguageRow(shapes, current, canChoose, onOpenLanguage) }
+        row { shapes ->
+            TextRow(R.string.settings_ai_note, R.string.settings_ai_note_hint, shapes)
+        }
+        row { shapes ->
+            LinkRow(
+                title = R.string.settings_report_mistake,
+                hint = R.string.settings_report_mistake_hint,
+                shapes = shapes,
+                onClick = onReport,
+            )
+        }
+    }
+}
+
+@Composable
+private fun AppLanguageRow(
+    shapes: ListItemShapes,
+    current: AnnotatedString,
+    canChoose: Boolean,
+    onOpen: () -> Unit,
+) {
     val globe: @Composable () -> Unit = {
         Icon(Icons.Outlined.Language, contentDescription = null)
     }
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-    ) {
-        if (canChoose) {
-            SegmentedListItem(
-                onClick = onOpenLanguage,
-                shapes = ListItemDefaults.segmentedShapes(0, LANGUAGE_ROWS),
-                leadingContent = globe,
-                supportingContent = { Text(current) },
-                trailingContent = {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-                },
-            ) { Text(stringResource(R.string.settings_app_language)) }
-        } else {
-            SegmentedListItem(
-                shapes = ListItemDefaults.segmentedShapes(0, LANGUAGE_ROWS),
-                // Title, choice and note are one statement: read them together.
-                modifier = Modifier.semantics(mergeDescendants = true) {},
-                leadingContent = globe,
-                supportingContent = {
-                    Column {
-                        Text(current)
-                        Text(
-                            stringResource(
-                                R.string.settings_language_needs_android,
-                                PER_APP_LANGUAGE_ANDROID_VERSION,
-                            ),
-                        )
-                    }
-                },
-            ) { Text(stringResource(R.string.settings_app_language)) }
-        }
+    if (canChoose) {
         SegmentedListItem(
-            shapes = ListItemDefaults.segmentedShapes(1, LANGUAGE_ROWS),
-            // Headline and supporting text are one statement: read them together.
-            modifier = Modifier.semantics(mergeDescendants = true) {},
-            supportingContent = { Text(stringResource(R.string.settings_ai_note_hint)) },
-        ) { Text(stringResource(R.string.settings_ai_note)) }
-        SegmentedListItem(
-            onClick = onReport,
-            shapes = ListItemDefaults.segmentedShapes(2, LANGUAGE_ROWS),
-            supportingContent = { Text(stringResource(R.string.settings_report_mistake_hint)) },
+            onClick = onOpen,
+            shapes = shapes,
+            leadingContent = globe,
+            supportingContent = { Text(current) },
             trailingContent = {
-                Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null)
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
             },
-        ) { Text(stringResource(R.string.settings_report_mistake)) }
+        ) { Text(stringResource(R.string.settings_app_language)) }
+    } else {
+        SegmentedListItem(
+            shapes = shapes,
+            // Title, choice and note are one statement: read them together.
+            modifier = Modifier.semantics(mergeDescendants = true) {},
+            leadingContent = globe,
+            supportingContent = {
+                Column {
+                    Text(current)
+                    Text(
+                        stringResource(
+                            R.string.settings_language_needs_android,
+                            PER_APP_LANGUAGE_ANDROID_VERSION,
+                        ),
+                    )
+                }
+            },
+        ) { Text(stringResource(R.string.settings_app_language)) }
     }
 }
 

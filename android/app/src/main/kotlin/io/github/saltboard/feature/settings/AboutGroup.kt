@@ -3,11 +3,7 @@
 
 package io.github.saltboard.feature.settings
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,6 +12,9 @@ import io.github.saltboard.BuildConfig
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalAppClock
+import io.github.saltboard.core.ui.components.LinkRow
+import io.github.saltboard.core.ui.components.PageRow
+import io.github.saltboard.core.ui.components.SegmentedGroup
 import io.github.saltboard.core.ui.haptics.linkOut
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.openEmail
@@ -24,9 +23,6 @@ import java.time.Instant
 
 private const val RELEASES_URL = "https://github.com/saltboard/saltboard/releases"
 
-/** Rows of the About group. */
-private const val ABOUT_ROWS = 7
-
 /**
  * Settings → About: the version and build, the author, contributors, contact, email, releases
  * and Clear cache. Tapping the version calls [onVersionTap]: 7 taps turn on the hidden developer
@@ -34,56 +30,56 @@ private const val ABOUT_ROWS = 7
  */
 @Composable
 internal fun AboutGroup(onVersionTap: () -> Unit, onClearCache: () -> Unit) {
-    val openIcon: @Composable () -> Unit = {
-        Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null)
-    }
     SegmentedGroup {
-        // CI build time (UTC in BuildConfig), shown in the phone's time zone.
-        val builtAt = Instant.ofEpochMilli(BuildConfig.BUILD_TIME_MILLIS)
-        val zone = LocalAppClock.current.zone
-        val built = Format.buildTime(builtAt, zone, is24HourClock())
-        SegmentedListItem(
-            onClick = onVersionTap,
-            shapes = ListItemDefaults.segmentedShapes(0, ABOUT_ROWS),
-            supportingContent = {
-                Text(stringResource(R.string.settings_build, built, BuildConfig.GIT_SHA))
-            },
-        ) {
-            Text(
-                stringResource(
-                    R.string.settings_version,
-                    BuildConfig.VERSION_NAME,
-                    BuildConfig.VERSION_CODE,
-                ),
-            )
+        row { shapes -> VersionRow(shapes, onVersionTap) }
+        row { shapes ->
+            SegmentedListItem(shapes = shapes) {
+                Text(stringResource(R.string.settings_made_by, AboutLinks.AUTHOR_NAME))
+            }
         }
-        SegmentedListItem(
-            shapes = ListItemDefaults.segmentedShapes(1, ABOUT_ROWS),
-        ) { Text(stringResource(R.string.settings_made_by, AboutLinks.AUTHOR_NAME)) }
-        SegmentedListItem(
-            onClick = linkOut { openInBrowser(it, AboutLinks.CONTRIBUTORS_URL) },
-            shapes = ListItemDefaults.segmentedShapes(2, ABOUT_ROWS),
-            trailingContent = openIcon,
-        ) { Text(stringResource(R.string.settings_contributors)) }
-        SegmentedListItem(
-            onClick = linkOut { openInBrowser(it, AboutLinks.CONTACT_URL) },
-            shapes = ListItemDefaults.segmentedShapes(3, ABOUT_ROWS),
-            trailingContent = openIcon,
-        ) { Text(stringResource(R.string.settings_contact)) }
-        SegmentedListItem(
-            onClick = linkOut { openEmail(it, AboutLinks.CONTACT_EMAIL) },
-            shapes = ListItemDefaults.segmentedShapes(4, ABOUT_ROWS),
-            trailingContent = openIcon,
-        ) { Text(stringResource(R.string.settings_email)) }
-        SegmentedListItem(
-            onClick = linkOut { openInBrowser(it, RELEASES_URL) },
-            shapes = ListItemDefaults.segmentedShapes(5, ABOUT_ROWS),
-            trailingContent = openIcon,
-        ) { Text(stringResource(R.string.settings_releases)) }
-        SegmentedListItem(
-            onClick = onClearCache,
-            shapes = ListItemDefaults.segmentedShapes(6, ABOUT_ROWS),
-        ) { Text(stringResource(R.string.settings_clear_cache)) }
+        row { shapes ->
+            val open = linkOut { openInBrowser(it, AboutLinks.CONTRIBUTORS_URL) }
+            LinkRow(R.string.settings_contributors, shapes, open)
+        }
+        row { shapes ->
+            val open = linkOut { openInBrowser(it, AboutLinks.CONTACT_URL) }
+            LinkRow(R.string.settings_contact, shapes, open)
+        }
+        row { shapes ->
+            val open = linkOut { openEmail(it, AboutLinks.CONTACT_EMAIL) }
+            LinkRow(R.string.settings_email, shapes, open)
+        }
+        row { shapes ->
+            val open = linkOut { openInBrowser(it, RELEASES_URL) }
+            LinkRow(R.string.settings_releases, shapes, open)
+        }
+        row { shapes ->
+            SegmentedListItem(onClick = onClearCache, shapes = shapes) {
+                Text(stringResource(R.string.settings_clear_cache))
+            }
+        }
+    }
+}
+
+/** The version, and when and from which commit it was built, in the phone's time zone. */
+@Composable
+private fun VersionRow(shapes: ListItemShapes, onClick: () -> Unit) {
+    val builtAt = Instant.ofEpochMilli(BuildConfig.BUILD_TIME_MILLIS)
+    val built = Format.buildTime(builtAt, LocalAppClock.current.zone, is24HourClock())
+    SegmentedListItem(
+        onClick = onClick,
+        shapes = shapes,
+        supportingContent = {
+            Text(stringResource(R.string.settings_build, built, BuildConfig.GIT_SHA))
+        },
+    ) {
+        Text(
+            stringResource(
+                R.string.settings_version,
+                BuildConfig.VERSION_NAME,
+                BuildConfig.VERSION_CODE,
+            ),
+        )
     }
 }
 
@@ -96,13 +92,8 @@ internal fun DeveloperOptionsSection(shown: Boolean, onOpen: () -> Unit) {
     if (!shown) return
     SectionTitle(stringResource(R.string.dev_options_title))
     SegmentedGroup {
-        SegmentedListItem(
-            onClick = onOpen,
-            shapes = ListItemDefaults.segmentedShapes(0, 1),
-            supportingContent = { Text(stringResource(R.string.dev_options_hint)) },
-            trailingContent = {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-            },
-        ) { Text(stringResource(R.string.dev_options_title)) }
+        row { shapes ->
+            PageRow(R.string.dev_options_title, R.string.dev_options_hint, shapes, onOpen)
+        }
     }
 }

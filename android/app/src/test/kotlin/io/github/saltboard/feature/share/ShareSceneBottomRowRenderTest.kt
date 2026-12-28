@@ -149,20 +149,7 @@ class ShareSceneBottomRowRenderTest {
                 ShareStyle.Sunset,
             ),
         )
-        return ShareCardModel(
-            content = base.content,
-            format = base.format,
-            palette = SharePalette.of(case.light),
-            mapMode = base.mapMode,
-            routes = base.routes,
-            runMarkers = base.runMarkers,
-            mapImage = base.mapImage,
-            showPlace = base.showPlace,
-            secondary = base.secondary,
-            showSweat = base.showSweat,
-            scene = base.scene,
-            sceneSetting = case.setting,
-        )
+        return base.copy(palette = SharePalette.of(case.light), sceneSetting = case.setting)
     }
 
     private fun channelDistance(a: Int, b: Int): Int = listOf(0, 8, 16, 24).maxOf { shift ->

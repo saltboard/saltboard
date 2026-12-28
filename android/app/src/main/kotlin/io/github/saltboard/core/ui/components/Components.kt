@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Remove
@@ -30,17 +28,10 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarColors
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,7 +43,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -60,7 +50,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -72,13 +61,10 @@ import io.github.saltboard.core.platform.BuildChannel
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.art.LocalSurfArt
 import io.github.saltboard.core.ui.art.SurfPostcard
-import io.github.saltboard.core.ui.haptics.opening
 import io.github.saltboard.core.ui.theme.CardTone
-import io.github.saltboard.core.ui.theme.LocalSaltboardLook
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
-import io.github.saltboard.core.ui.translucent.TranslucentTopBarContainer
 import io.github.saltboard.core.ui.unitGap
 import io.github.saltboard.core.ui.unitStandsFirst
 import io.github.saltboard.data.error.GarminException
@@ -141,107 +127,6 @@ private val BuildChannel.descriptionRes: Int
         BuildChannel.Canary -> R.string.channel_canary_description
         BuildChannel.Dev -> R.string.channel_dev_description
     }
-
-/**
- * Top app bar of Settings and the screens pushed on it: optional back arrow, the channel badge always
- * visible. The main screens have their own ([SaltboardMainTopBar]).
- *
- * With a [scrollBehavior] (use `TopAppBarDefaults.exitUntilCollapsedScrollBehavior()` and pass its
- * `nestedScrollConnection` to the screen's `Modifier.nestedScroll`) it is the M3 Expressive
- * `MediumFlexibleTopAppBar`: a large title at the top that collapses to a small bar on scroll, with
- * [subtitle] (e.g. a count) and the channel badge on the subtitle line. Without one it is a small pinned bar.
- * [extraActions] are icon buttons of the screen (the network log's Copy and Clear).
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun SaltboardTopAppBar(
-    title: String,
-    onBack: (() -> Unit)? = null,
-    scrollBehavior: TopAppBarScrollBehavior? = null,
-    subtitle: String? = null,
-    extraActions: @Composable RowScope.() -> Unit = {},
-) {
-    val navigationIcon: @Composable () -> Unit = {
-        if (onBack != null) {
-            IconButton(onClick = opening(onBack), shapes = saltboardIconButtonShapes()) {
-                Icon(
-                    Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.action_back),
-                )
-            }
-        }
-    }
-    // A heading, so TalkBack users can jump to the screen's title.
-    val titleText: @Composable () -> Unit = {
-        Text(
-            title,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.semantics { heading() },
-        )
-    }
-    val subtitleLine: @Composable () -> Unit = {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
-        ) {
-            if (subtitle != null) Text(subtitle, maxLines = 1)
-            ChannelBadge()
-        }
-    }
-    if (LocalSaltboardLook.current.isTranslucentBars) {
-        // Translucent bars: the same bar, transparent, on a translucent band that content scrolls
-        // under.
-        TranslucentTopBarContainer {
-            if (scrollBehavior != null) {
-                MediumFlexibleTopAppBar(
-                    title = titleText,
-                    subtitle = subtitleLine,
-                    navigationIcon = navigationIcon,
-                    actions = extraActions,
-                    scrollBehavior = scrollBehavior,
-                    colors = translucentTopAppBarColors(),
-                )
-            } else {
-                TopAppBar(
-                    title = titleText,
-                    subtitle = subtitleLine,
-                    navigationIcon = navigationIcon,
-                    actions = extraActions,
-                    colors = translucentTopAppBarColors(),
-                )
-            }
-        }
-        return
-    }
-    if (scrollBehavior != null) {
-        MediumFlexibleTopAppBar(
-            title = titleText,
-            subtitle = subtitleLine,
-            navigationIcon = navigationIcon,
-            actions = extraActions,
-            scrollBehavior = scrollBehavior,
-        )
-    } else {
-        TopAppBar(
-            title = titleText,
-            subtitle = subtitleLine,
-            navigationIcon = navigationIcon,
-            actions = extraActions,
-        )
-    }
-}
-
-/**
- * Top app bar colors for translucent bars: no container in either scroll state; the translucent
- * band behind is the surface.
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun translucentTopAppBarColors(): TopAppBarColors = TopAppBarDefaults.topAppBarColors(
-    containerColor = Color.Transparent,
-    scrolledContainerColor = Color.Transparent,
-)
 
 /**
  * The one card surface of the app (design.md §2.1, §2.3: filled Card, the neutral card's colours,

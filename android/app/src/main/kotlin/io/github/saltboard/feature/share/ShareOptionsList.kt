@@ -42,14 +42,11 @@ internal fun ShareOptionsList(
     places: List<ScenePlace>,
     place: ScenePlace?,
     showSessionsBand: Boolean,
-    onOptions: ((ShareOptions) -> ShareOptions) -> Unit,
-    onPlace: (ScenePlace?) -> Unit,
-    onSurfMode: (Boolean) -> Unit,
-    onShowBrand: (Boolean) -> Unit,
-    sessionActions: ShareSessionActions,
+    actions: ShareActions,
     modifier: Modifier = Modifier,
 ) {
     val options = state.options
+    val onOptions = actions.onOptions
     Column(
         modifier
             .verticalScroll(rememberScrollState())
@@ -58,9 +55,9 @@ internal fun ShareOptionsList(
         verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
     ) {
         if (showSessionsBand) {
-            SessionsBand(state.sessions, parts = content.parts.size, actions = sessionActions)
+            SessionsBand(state.sessions, parts = content.parts.size, actions = actions.sessions)
         }
-        SessionsSection(state.sessions, sessionActions)
+        SessionsSection(state.sessions, actions.sessions)
         FormatChoice(formatLabels, options.format) { format ->
             onOptions { it.copy(format = format) }
         }
@@ -77,14 +74,14 @@ internal fun ShareOptionsList(
         }
         if (places.isNotEmpty()) {
             SectionLabel(stringResource(R.string.share_scene))
-            PlaceChoice(places, place, onPlace)
+            PlaceChoice(places, place, actions.onPlace)
         }
         // The Garmin line always stays (attribution rule); only icon and name go.
         SwitchListItem(
             title = stringResource(R.string.share_show_brand),
             hint = stringResource(R.string.share_show_brand_hint),
             checked = state.showBrand,
-            onCheckedChange = onShowBrand,
+            onCheckedChange = actions.onShowBrand,
         )
         // Local scenes (docs/ux-art.md §4): only for a non-surf scene.
         if (sceneChanges) {
@@ -99,7 +96,7 @@ internal fun ShareOptionsList(
                     )
                 },
                 checked = state.surfMode,
-                onCheckedChange = onSurfMode,
+                onCheckedChange = actions.onSurfMode,
                 icon = if (state.surfMode) SurferFilledIcon else SurferOutlinedIcon,
             )
         }

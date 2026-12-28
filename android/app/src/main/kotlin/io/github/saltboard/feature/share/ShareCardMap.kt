@@ -110,7 +110,7 @@ internal fun RouteOnly(model: ShareCardModel, modifier: Modifier) {
     val measurer = rememberTextMeasurer()
     Canvas(modifier) {
         val camera = MapCamera.fit(
-            model.routes.flatten(),
+            model.tracks.routes.flatten(),
             size.width.toInt(),
             size.height.toInt(),
             padding = 0.08,
@@ -130,7 +130,7 @@ private fun DrawScope.drawRoutes(
     scale: Float,
     measurer: TextMeasurer,
 ) {
-    val routes = model.routes.map { route ->
+    val routes = model.tracks.routes.map { route ->
         route.map { p -> camera.project(p).let { (x, y) -> Offset(x * scale, y * scale) } }
     }
     if (model.content.parts.isEmpty()) {
@@ -216,7 +216,7 @@ private fun DrawScope.drawRoute(
     drawCircle(Color.White, 16f, points.first())
     drawCircle(START_GREEN, 12f, points.first())
     // Wakesurf run numbers on amber discs.
-    model.runMarkers.forEach { i ->
+    model.tracks.runMarkers.forEach { i ->
         val p = model.content.runStarts.getOrNull(i) ?: return@forEach
         val (x, y) = camera.project(p)
         val center = Offset(x * scale, y * scale)
