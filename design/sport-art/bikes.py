@@ -64,7 +64,8 @@ def _rider(m, hip, neck, pedals, hands, tilt, look, build):
 
 def road_bike(x0, gy, r, tyre=0.84):
     """A road bike in real proportions (a 0.67 m wheel, 0.99 m wheelbase, 0.4 m chainstay, saddle 0.95 m and hoods 0.89 m
-    above the ground), its rider seated with the hands on the hoods. Returns dict(frame, wheels, parts, rider, helmet, shoes, mittens)."""
+    above the ground), its rider seated with the hands on the hoods. Returns dict(frame, wheels, parts, rider, helmet, shoes, mittens)
+    and where the lights are (front, rear)."""
     m = 2 * r / 0.67  # units per metre
 
     def P(dx, up):
@@ -83,7 +84,8 @@ def road_bike(x0, gy, r, tyre=0.84):
     pedals = [P(0.40 + s * crank * math.cos(ang), 0.265 - s * crank * math.sin(ang)) for s in (1, -1)]
     parts = unary_union([bar, saddle, _cap(*pedals, w * 0.8), _drive(rear, bb, m), Point(front).buffer(w)])
     people = _rider(m, P(0.22, 1.035), P(0.62, 1.37), pedals, (hood, P(0.91, 0.90)), (0, 14), -12, 0.72)
-    return dict(frame=frame, wheels=unary_union([_tyre(c, r, tyre) for c in (rear, front)]), parts=parts, **people)
+    return dict(frame=frame, wheels=unary_union([_tyre(c, r, tyre) for c in (rear, front)]), parts=parts, front=Point(P(0.99, 0.83)).buffer(0.02 * m),
+                rear=Point(P(0.165, 0.86)).buffer(0.02 * m), **people)
 
 
 def gravel_bike(x0, gy, r):
@@ -121,7 +123,8 @@ def mtb(x0, gy, r):
     parts = unary_union([fork, bar, seat, _cap(P(0.38, 0.60), P(0.56, 0.70), w * 1.4), _cap(*pedals, w * 0.8), _drive(rear, bb, m),
                          Point(front).buffer(w)])
     people = _rider(m, P(0.24, 1.10), P(0.66, 1.41), pedals, (P(1.0, 1.06), P(0.98, 1.07)), (-4, 4), -16, 0.74)
-    return dict(frame=frame, wheels=unary_union([_tyre(c, r, 0.74) for c in (rear, front)]), parts=parts, **people)
+    return dict(frame=frame, wheels=unary_union([_tyre(c, r, 0.74) for c in (rear, front)]), parts=parts, front=Point(P(1.07, 1.03)).buffer(0.02 * m),
+                rear=Point(P(0.21, 0.76)).buffer(0.02 * m), **people)
 
 
 def trainer_bike(x0, gy, r):

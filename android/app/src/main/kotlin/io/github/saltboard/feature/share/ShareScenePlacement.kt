@@ -14,8 +14,8 @@ import kotlin.math.abs
 
 /*
  * Where the sport scene stands in the share image (docs/ux-activity-extras.md 3.2). The core (the
- * figure and its gear) is always whole, large and in the middle; the sun, palms, trees and the like
- * move to where they are whole too, or are left out. No Android dependencies: unit-tested on the JVM.
+ * figure and its gear) is always whole, large and in the middle; the sun, the moon, palms, trees and
+ * the like move to where they are whole too, or are left out. No Android dependencies: unit-tested on the JVM.
  */
 
 /** Gap (px) between the core and the text panel, the pill and the top and bottom of its rows. */
@@ -48,6 +48,9 @@ private const val PART_GAP = 3f
  * palms that cover more of each other look like one.
  */
 private const val PROP_OVERLAP = 1 / 3f
+
+/** How far (viewport units) a lamp may leave its place: lamps in a row stay apart. */
+private const val LAMP_REACH = 26f
 
 /** Step (viewport units) of the search for a free place. */
 private const val SEARCH_STEP = 1f
@@ -96,7 +99,7 @@ fun shareCoreSpaces(format: ShareFormat, mapShown: Boolean, covers: ShareCovers)
  * Places a scene with [core] and [parts]: the core as large as [shareSceneScale] and its space allow,
  * near the bottom of the space and in its middle; a landmark counts as core while it costs little size,
  * and it takes the space beside the pill when it has room only there.
- * Then the sun and the props take the free places around it ([PartPlacer]).
+ * Then the sun or the moon, the lamps and the props take the free places around it ([PartPlacer]).
  */
 fun shareScenePlacement(
     format: ShareFormat,
@@ -129,7 +132,10 @@ fun shareScenePlacement(
     return scene.copy(parts = PartPlacer(scene, format, mapShown, core, covers).places(parts))
 }
 
-/** Finds the places of a scene's parts, in viewport units: the sun first, then the props in their order. */
+/**
+ * Finds the places of a scene's parts, in viewport units: the light in the sky first, then the lamps and
+ * the props in their order.
+ */
 private class PartPlacer(
     scene: ScenePlacement,
     format: ShareFormat,
@@ -156,7 +162,7 @@ private class PartPlacer(
     private val coreSpaces = shareCoreSpaces(format, mapShown, covers)
         .map { scene.toScene(it.grown(ROUNDING_PX), width) }
 
-    /** The sun, once it has its place: nothing is painted over it. */
+    /** The sun or the moon, once it has its place: nothing is painted over it. */
     private val suns = mutableListOf<SceneBox>()
 
     /** All that is painted of the props that have their place. */
@@ -178,12 +184,20 @@ private class PartPlacer(
         }
         // Beside the figure rather than right above its head, where there is room for that.
         val column = listOfNotNull(core.person?.copy(top = view.top))
-        settle(ScenePartKind.Sun, blocks = true) { part ->
-            nearest(part, 1f, taken + column) ?: nearest(part, 1f, taken)
+        IN_THE_SKY.forEach { kind ->
+            settle(kind, blocks = true) { part ->
+                nearest(part, 1f, taken + column) ?: nearest(part, 1f, taken)
+            }
         }
         parts.forEachIndexed { i, part ->
-            if (part.kind == ScenePartKind.Sun) places[i]?.let { suns += it.of(part.box) }
+            if (part.kind in IN_THE_SKY) places[i]?.let { suns += it.of(part.box) }
         }
+        // Before the props: a palm may stand anywhere, a lamp lights the way.
+        settle(ScenePartKind.Lamp, blocks = true) { part ->
+            nearest(part, 1f, taken)?.takeIf { abs(it.dx) <= LAMP_REACH }
+        }
+        val dark = parts.indices.none { parts[it].kind in LIGHTS && places[it] != null }
+        settle(ScenePartKind.Headlamp, blocks = false) { STAYS.takeIf { dark } }
         settle(ScenePartKind.Scenery, blocks = false) { part ->
             STAYS.takeIf { isWhole(part.box) && suns.none(part.box::overlaps) }
         }
@@ -227,6 +241,9 @@ private class PartPlacer(
 
     private companion object {
         val STAYS = ScenePartPlace(0f, 1f)
+
+        val IN_THE_SKY = listOf(ScenePartKind.Sun, ScenePartKind.Moon)
+        val LIGHTS = IN_THE_SKY + ScenePartKind.Lamp
 
         /** What a box that fills its space exactly may stick out by rounding. */
         const val ROUNDING_PX = 0.5f

@@ -72,7 +72,8 @@ private class BeachDrawing(val layers: List<Pair<Path, Brush>>, val footprint: B
 private fun beachDrawing(scene: BeachScene, dark: Boolean): BeachDrawing {
     val art = StepsBeachScenes.getValue(scene)
     val paints = if (dark) art.dark else art.light
-    fun drawn(layer: ArtLayer) = layer.d.toPath() to (if (dark) layer.dark else layer.light).brush()
+    fun drawn(layer: ArtLayer) =
+        layer.d.toPath() to checkNotNull(if (dark) layer.dark else layer.light).brush()
     val layers = buildList {
         add(BeachPaths.sky to paints.sky.brush())
         art.lights.mapTo(this, ::drawn)

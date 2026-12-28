@@ -4,7 +4,6 @@
 package io.github.saltboard.core.ui.art
 
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.vector.PathParser
 import kotlin.math.abs
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -15,14 +14,15 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The app draws the relative steps of the generated shapes where the generator means them: a ring
- * starts from the last point of the ring before it, and the steps add up without drifting away.
+ * starts from the last point of the ring before it, the steps add up without drifting away, and the
+ * curves between the points stay close to them.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], application = android.app.Application::class)
 class ArtOutlineTest {
     @Test
-    fun theParsedPathOfEveryLayerCoversItsRings() {
+    fun theDrawnPathOfEveryLayerCoversItsRings() {
         val layers = SportMotif.entries.flatMap { motif ->
             SceneSetting.entries.flatMap { sportArtScene(motif, it).layers }
         }.distinctBy { it.d }
@@ -35,7 +35,7 @@ class ArtOutlineTest {
                 points.maxOf { it.x },
                 points.maxOf { it.y },
             )
-            val drawn = PathParser().parsePathString(layer.d).toPath().getBounds()
+            val drawn = sceneOutline(layer.d).getBounds()
             assertTrue("$drawn, not $expected: ${layer.d.take(60)}", drawn.isNear(expected))
         }
     }
@@ -46,7 +46,7 @@ class ArtOutlineTest {
         abs(bottom - other.bottom) < TOLERANCE
 
     private companion object {
-        /** A twentieth of a unit: less than a quarter of a pixel in the largest share image. */
-        const val TOLERANCE = 0.05f
+        /** Viewport units: what a handle of a curve in the landscape may stand out by. */
+        const val TOLERANCE = 0.9f
     }
 }

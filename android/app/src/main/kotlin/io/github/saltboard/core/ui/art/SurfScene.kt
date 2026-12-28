@@ -186,7 +186,7 @@ fun SurfScene(
     val paths = remember(spec.mode) { motifPaths(spec.mode) }
     val brushes: List<Brush> = remember(spec.mode, dark, surface, primary, alphaScale) {
         if (spec.mode == SurfArtMode.Full) {
-            SurfMotifFull.map { (if (dark) it.dark else it.light).brush() }
+            SurfMotifFull.map { checkNotNull(if (dark) it.dark else it.light).brush() }
         } else {
             SurfMotifTonal.map {
                 SolidColor(Color(blendArgb(surface, primary, it.alpha * alphaScale)))

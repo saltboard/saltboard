@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.art.SceneBox
 import io.github.saltboard.core.ui.art.SceneCover
+import io.github.saltboard.core.ui.art.SceneLight
 import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.art.SportArtBackdrop
 import io.github.saltboard.core.ui.art.SportMotif
@@ -66,7 +67,7 @@ class ShareCardModel(
     /** The sport scene of the backdrop ([shareScene]); null draws the generic surf backdrop. */
     val scene: SportMotif? = null,
     /** How [scene] is painted for the chosen style. */
-    val sceneTint: ShareSceneTint = ShareSceneTint(dark = false, wash = null),
+    val sceneTint: ShareSceneTint = ShareSceneTint(SceneLight.Sun, wash = null),
     /** Where [scene] is set (docs/ux-art.md §7); tropical in "Surf mode". */
     val sceneSetting: SceneSetting = SceneSetting.Tropical,
     /** "Show Saltboard": the app icon and name in the pill; the Garmin line always stays. */
@@ -225,10 +226,11 @@ private fun CardBackdrop(model: ShareCardModel, mapShown: Boolean, covers: () ->
         return
     }
     val setting = model.sceneSetting
+    val light = model.sceneTint.light
     val currentCovers by rememberUpdatedState(covers)
-    val placement by remember(scene, setting, model.format, mapShown) {
+    val placement by remember(scene, setting, light, model.format, mapShown) {
         val core = sportCore(scene, setting)
-        val parts = sportSceneParts(scene, setting)
+        val parts = sportSceneParts(scene, setting, light)
         derivedStateOf {
             currentCovers()?.let {
                 shareScenePlacement(model.format, mapShown, core, parts, it)
@@ -239,7 +241,7 @@ private fun CardBackdrop(model: ShareCardModel, mapShown: Boolean, covers: () ->
     val pillShape = SaltboardTheme.corners.capsule
     SportArtBackdrop(
         motif = scene,
-        dark = model.sceneTint.dark,
+        light = light,
         placement = { placement },
         covers = {
             covers()?.let {

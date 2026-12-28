@@ -140,7 +140,7 @@ class LocalSceneArtTest {
                 val scene = sportArtScene(motif, setting)
                 val sun = scene.parts.single { it.kind == ScenePartKind.Sun }
                 val (disc, glint) = sun.layers
-                assertEquals("$motif $setting", 1, disc)
+                assertTrue("$motif $setting", disc < WATER_SHORE_AT)
                 assertEquals("$motif $setting", WATER_SHORE_AT + waterShore(setting).size, glint)
                 assertTrue("$motif $setting", checkNotNull(sun.spans).isNotEmpty())
             }

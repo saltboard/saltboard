@@ -24,6 +24,15 @@ enum class ScenePartKind {
     /** The sun and its reflection: moves along the horizon to where it is whole and free, or goes. */
     Sun,
 
+    /** The moon with its light in the air and on the water: has the places of the sun, higher up. */
+    Moon,
+
+    /** A street lamp or a floodlight with its light: moves sideways to where it is whole, or goes. */
+    Lamp,
+
+    /** A headlamp with its beam: stays, but only where the image has neither the moon nor a [Lamp]. */
+    Headlamp,
+
     /** A palm, tree, rock or buoy: moves sideways, shrinks to [ScenePart.minScale], or goes. */
     Prop,
 
@@ -47,7 +56,7 @@ data class SceneSpan(val from: Float, val to: Float) {
 /**
  * The [layers] (indexes) of a scene that are one part. [box] is what has to be whole and [painted] all of
  * it, which is more for a palm, whose fronds may run out of the picture. [spans] are the places where
- * no hill or peak hides the sun; null for the other parts, which stand in front of the land.
+ * no hill or peak hides the sun or the moon; null for the other parts, which stand in front of the land.
  */
 data class ScenePart(
     val kind: ScenePartKind,
@@ -64,6 +73,10 @@ data class ScenePart(
 /** The sun, whose layers are the disc and its reflection. */
 internal fun sunPart(layers: List<Int>, box: SceneBox, spans: List<SceneSpan>) =
     ScenePart(ScenePartKind.Sun, layers, box, box, minScale = 1f, spans)
+
+/** The moon, whose layers are its light in the air, the disc and its reflection. */
+internal fun moonPart(layers: List<Int>, box: SceneBox, spans: List<SceneSpan>) =
+    ScenePart(ScenePartKind.Moon, layers, box, box, minScale = 1f, spans)
 
 /** Where a part is drawn: moved by [dx] units and scaled by [scale] around the middle of its foot. */
 data class ScenePartPlace(val dx: Float, val scale: Float) {

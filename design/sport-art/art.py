@@ -7,6 +7,7 @@ Scenes are lists of filled shapes in a 600 x 216 viewport (header) or 600 x 48 (
 as SVG (previews) and as Kotlin (`SportArtData.kt`), so the previews show exactly what the app draws.
 """
 import contextlib
+import functools
 import math
 from shapely.geometry import Polygon, LineString, Point, box
 from shapely.ops import unary_union
@@ -27,9 +28,32 @@ def lin(x0, y0, x1, y1, *stops):
     return ('lin', x0, y0, x1, y1, list(stops))
 
 
+def rad(x, y, rx, ry, *stops, turn=0.0):
+    """Light around (x, y) that fades out to an oval of the half axes rx and ry, turned by [turn] degrees; stops as in `lin`."""
+    return ('rad', x, y, rx, ry, list(stops), turn)
+
+
 # ------------------------------------------------------------------ geometry helpers
 def cap(a, b, w):
     return LineString([a, b]).buffer(w / 2, quad_segs=12)
+
+
+def arc(at, start, end, n):
+    """[n] + 1 points of the curve [at](degrees) from [start] to [end]. The data holds whole tenths, and on a small circle that rounding
+    is a visible dent, so between the ends each point is the one near its place where the curve passes closest to the grid."""
+    def off(t):
+        x, y = at(t)
+        return math.hypot(x - round(x, 1), y - round(y, 1))
+
+    step = (end - start) / n
+    ts = [start] + [min((start + step * (i + d / 100) for d in range(-25, 26)), key=off) for i in range(1, n)] + [end]
+    return [tuple(round(v, 1) for v in at(t)) for t in ts]
+
+
+def disc(x, y, r):
+    """A circle that stays round in the data; its middle (x, y) lies on the grid of whole tenths."""
+    n = max(10, math.ceil(180 / math.degrees(math.acos(1 - 0.1 / r))))
+    return Polygon(arc(lambda t: (x + r * math.cos(math.radians(t)), y + r * math.sin(math.radians(t))), 0, 360, n)[:-1])
 
 
 def stroke(pts, w, round_=True):
@@ -121,56 +145,65 @@ PAL = {
         ink='#0B3550',  # dark lines: ropes, masts
         hull='#FFFFFF', hull_shade='#D5E3EA', stripe='#0A5A86', glass='#7FD6E8',
         deck='#FFFFFF', rail='#0B3550', accent='#FF7A3D', accent2='#FFC24B', accent3='#E8505B',
+        sail='#E8505B', sail2='#FF7A3D', sail3='#FFC24B',  # the cloth of a sail and a wing; at night it is dimmer where the rider stands before it (sail2)
         sand=[(0, '#F7DDB0', 1), (1, '#E9BE86', 1)], sand2='#DDAE74',
         hill1='#7FD3B8', hill2='#3FB08F', hill3='#1E8C74', snow='#FFFFFF',
         road='#7A8E9C', path='#DDA66A', dash='#FFC24B', palm='#17766A', palm2='#0F5A54', trunk='#9A6A3A', trunk2='#7A522C',
         shadow='#06121F',  # the small shadow under a figure (Scene.shadow)
     ),
     'dark': dict(
-        sky=[(0, '#06121F', 1), (0.55, '#0B2A44', 1), (1, '#3A3352', 1)],
-        sun=[(0, '#FF9A4A', 1), (1, '#E8505B', 1)],
-        sun_glint='#FF8A4A',
-        far=[(0, '#1C6F86', 1), (1, '#0E5574', 1)],
-        w1='#0D5E7E', w2='#0A4C6E', w3='#073C5E', w4='#052B4E',
-        foam='#E8FBFF', foam_a=0.62,
+        # The night: the light of the moon is blue, and what it falls on keeps little of its own colour.
+        sky=[(0, '#0A1434', 1), (0.6, '#1A2C5E', 1), (1, '#484482', 1)],
+        far=[(0, '#2B6A96', 1), (1, '#17466F', 1)],
+        w1='#1D5580', w2='#17446D', w3='#113459', w4='#0B2546',
+        foam='#CFE0F4', foam_a=0.55,
         ink='#CFE6F2',
-        hull='#E3EDF2', hull_shade='#9FB6C4', stripe='#2C8FC0', glass='#3FA9C8',
-        deck='#EEF6F8', rail='#05223B', accent='#FF8A4A', accent2='#FFC24B', accent3='#F0606A',
-        sand=[(0, '#4A3D4A', 1), (1, '#2E2734', 1)], sand2='#3B303D',
-        hill1='#1F5F5A', hill2='#174C49', hill3='#103A39', snow='#D7E9F2',
-        road='#1B2731', path='#8C6A4C', dash='#E0A63E', palm='#1F6E61', palm2='#16504A', trunk='#6B4A2E', trunk2='#543A24',
+        hull='#E3EDF2', hull_shade='#9FB6C4', stripe='#2C8FC0', glass='#2C6C94',
+        deck='#EEF6F8', rail='#05223B', accent='#FF8F52', accent2='#FFC24B', accent3='#FF8A90',
+        sail='#EE7480', sail2='#CC5A2E', sail3='#EDB04A',
+        sand=[(0, '#4C5078', 1), (1, '#33375A', 1)], sand2='#3B3F64',
+        hill1='#24506B', hill2='#1A3F58', hill3='#122F45', snow='#C4D6EE',
+        road='#232C45', path='#5C5060', dash='#C9A35A', palm='#22705F', palm2='#174F4C', trunk='#6A5346', trunk2='#4A3B3A',
         shadow='#06121F',
     ),
 }
 
 
 def opaque(paint, least=1.0):
-    """Whether [paint] covers what is behind it: its opacity is [least] or more everywhere."""
+    """Whether [paint] covers what is behind it: its opacity is [least] or more everywhere. None is a layer that is not there."""
+    if paint is None:
+        return False
     return paint[2] >= least if paint[0] == 'solid' else all(a >= least for _, _, a in paint[5])
 
 
 SEEN_THROUGH = 0.8  # a layer less opaque than this in one theme, such as a fence or haze, does not hide the sun
 
 
-def sun_spans(sc, end=None):
-    """Where the centre of the sun of [sc] may stand so that it is seen whole: from x to x, in steps of 4 units. A hill or
-    peak in front (any wide shape painted later, up to layer [end]) may rise over at most 0.4 of it and must do so evenly,
-    as at a real sunset; more on one side reads as a sun that is cut off. What one sees through
-    (`SEEN_THROUGH`) does not count."""
-    part = next((p for p in sc.parts if p['kind'] == 'Sun'), None)
+# The light that a scene is under, by the theme of its paints: what shines in the sky then, and how much of it the land may hide.
+SKY_LIGHT = {'light': ('Sun', 0.4), 'dark': ('Moon', 0.0)}
+
+
+def light_spans(sc, theme, end=None):
+    """Where the centre of the sun ([theme] 'light') or the moon ('dark') of [sc] may stand so that it is seen whole: from x to x, in
+    steps of 4 units. A hill or peak in front (any wide shape painted later, up to layer [end]) may rise over at most 0.4 of the sun and
+    must do so evenly, as at a real sunset; more on one side reads as a sun that is cut off. The moon stands higher, and nothing hides
+    it; in a scene with a lit side it also stays on its side of the figure. What one sees through (`SEEN_THROUGH`) does not count."""
+    kind, most = SKY_LIGHT[theme]
+    part = next((p for p in sc.parts if p['kind'] == kind), None)
     if part is None:
         return []
     props = {i for p in sc.parts for i in p['layers']}
     front = unary_union([g for i, (g, paints) in enumerate(sc.layers[:end])
                          if i > part['layers'][0] and i not in props and g.bounds[2] - g.bounds[0] > 300
-                         and all(opaque(p, SEEN_THROUGH) for p in paints.values())])
+                         and paints[theme] and all(p is None or opaque(p, SEEN_THROUGH) for p in paints.values())])
     x0, y0, x1, y1 = part['box']
     middle, spans = (x0 + x1) / 2, []
-    for x in range(20, 581, 4):
+    side = (20, 580) if theme == 'light' or not sc.lit else (20, 280) if middle < 300 else (320, 580)
+    for x in range(side[0], side[1] + 1, 4):
         halves = [affinity.translate(part['shape'].intersection(half), x - middle)
                   for half in (box(x0, y0, middle, y1), box(middle, y0, x1, y1))]
         left, right = [h.intersection(front).area / h.area for h in halves]
-        if max(left, right) <= 0.4 and abs(left - right) <= 0.1:
+        if max(left, right) <= most and abs(left - right) <= 0.1:
             if spans and spans[-1][1] == x - 4:
                 spans[-1][1] = x
             else:
@@ -199,6 +232,9 @@ class Scene:
         self.lines = []  # boxes along the ropes and kite lines of the core
         # What the share image may move, scale or leave out (`part`): dicts of kind, layers, box and min_scale.
         self.parts = []
+        self.theme = None  # the only light in which what is painted now is there (`only`)
+        self.lit = False  # whether what stands in the scene has a side to the light and one in the shade (land scenes)
+        self.exact = False  # whether the points of what is painted now are kept as they are (`exactly`)
         self.loose = set()  # layers of a part that need not be whole: the shadow of a tree and the snow at its foot
         self.fine = False  # whether what is painted now keeps the FINE outline
 
@@ -208,6 +244,13 @@ class Scene:
         before, self.fine = self.fine, True
         yield
         self.fine = before
+
+    @contextlib.contextmanager
+    def exactly(self):
+        """What is painted inside the block keeps all its points: round shapes whose points are chosen for the grid (`arc`)."""
+        self.exact = True
+        yield
+        self.exact = False
 
     def mark(self, *geoms, group='figure'):
         """Adds geometries to a group of the scene's core."""
@@ -232,6 +275,8 @@ class Scene:
         """Everything painted inside the block is one part of the scene that is not its core (docs/ux-art.md 7.6):
 
         - 'Prop' (palm, tree, rock, buoy): moves sideways to where it is whole, shrinks to [min_scale], or goes
+        - 'Lamp' (street lamp, floodlight): moves a little sideways to where it is whole, or goes
+        - 'Headlamp' (a lamp on the forehead and its beam): stays, only in an image without the moon and a 'Lamp'
         - 'Landmark' (summit flag, glass wall): stays where it is, and goes when there is no room for it
         - 'Scenery' (the small trees of a row): stays where it is, and goes when an edge would cut it
         - 'Window': stays, and goes when the text panel would hide a piece of it
@@ -242,25 +287,36 @@ class Scene:
             yield
         layers = list(range(n, len(self.layers)))
         bounds = whole.bounds if whole is not None else None
-        painted = unary_union([self.layers[i][0] for i in layers]).bounds
+        painted = functools.reduce(join, [self.layers[i][0].bounds for i in layers])
         if self.loose.intersection(layers) and not bounds:
-            bounds = unary_union([self.layers[i][0] for i in layers if i not in self.loose]).bounds
+            bounds = functools.reduce(join, [self.layers[i][0].bounds for i in layers if i not in self.loose])
         self.parts.append(dict(kind=kind, layers=layers, box=bounds or painted, painted=painted, min_scale=min_scale))
 
-    def sun(self, g):
-        """Marks the layer painted last as the sun [g]; `sun_layer` adds the reflection."""
-        self.parts.append(dict(kind='Sun', layers=[len(self.layers) - 1], box=g.bounds, painted=g.bounds,
-                               min_scale=1.0, shape=g))
+    @contextlib.contextmanager
+    def only(self, theme):
+        """What is painted inside the block is there in one light only: 'light' under the sun, 'dark' under the moon."""
+        assert self.theme is None, '%s: one light inside another' % self.name
+        self.theme = theme
+        yield
+        self.theme = None
 
-    def sun_layer(self):
-        """Marks the layer painted last as the sun's reflection: it stays under the sun."""
-        next(p for p in self.parts if p['kind'] == 'Sun')['layers'].append(len(self.layers) - 1)
+    def sky_light(self, kind, g, layers=1, room=None):
+        """Marks the last [layers] as the 'Sun' or the 'Moon', whose disc is [g]; `reflected` adds the reflection. [room]: what has to be
+        whole in the image, by default the disc."""
+        n = len(self.layers)
+        whole = (room or g).bounds
+        self.parts.append(dict(kind=kind, layers=list(range(n - layers, n)), box=whole, painted=whole, min_scale=1.0, shape=g))
+
+    def reflected(self, kind):
+        """Marks the layer painted last as the reflection of the 'Sun' or the 'Moon': it stays under it."""
+        next(p for p in self.parts if p['kind'] == kind)['layers'].append(len(self.layers) - 1)
 
     def add(self, g, light, dark=None):
         if g is None or g.is_empty:
             return
-        g = g.simplify(FINE if self.fine else COARSE, preserve_topology=True)
-        self.layers.append((g, {'light': light, 'dark': dark or light}))
+        if not self.exact:
+            g = g.simplify(FINE if self.fine else COARSE, preserve_topology=True)
+        self.layers.append((g, {t: paint if self.theme in (None, t) else None for t, paint in (('light', light), ('dark', dark or light))}))
 
     def addp(self, g, key, a=1.0, a_dark=None):
         """Paint from the palette key (same key in light and dark)."""
@@ -286,33 +342,6 @@ class Scene:
         self.mark(g)
 
 
-def add_sky_sea(sc, sun_x=470, sun_r=30, glint=True):
-    """Sky, sun and far sea."""
-    L, D = PAL['light'], PAL['dark']
-    sky = box(X0, -2, X1, HORIZON + 1)
-    sc.add(sky, lin(0, 0, 0, HORIZON, *L['sky']), lin(0, 0, 0, HORIZON, *D['sky']))
-    if sun_x is not None:
-        sun = Point(sun_x, HORIZON + 2).buffer(sun_r, quad_segs=24).intersection(box(X0, -2, X1, HORIZON))
-        sc.add(sun, lin(0, HORIZON - sun_r, 0, HORIZON, *[(0, L['sun'][0][1], 1), (1, L['sun'][1][1], 1)]),
-               lin(0, HORIZON - sun_r, 0, HORIZON, *[(0, D['sun'][0][1], 1), (1, D['sun'][1][1], 1)]))
-        sc.sun(sun)
-    sea = box(X0, HORIZON, X1, VH + 2)
-    sc.add(sea, lin(0, HORIZON, 0, VH, *L['far']), lin(0, HORIZON, 0, VH, *D['far']))
-    if sun_x is not None and glint:
-        add_glint(sc, sun_x, VH)
-
-
-def add_glint(sc, sun_x, bottom):
-    """The reflection of the sun on the water above row [bottom]: short horizontal dashes, shorter toward the viewer."""
-    g = []
-    for i, (dy, half) in enumerate([(5, 22), (10, 16), (15, 11), (20, 7)]):
-        if HORIZON + dy < bottom:
-            off = (-1) ** i * 3
-            g.append(stroke([(sun_x - half + off, HORIZON + dy), (sun_x + half + off, HORIZON + dy)], 1.8))
-    sc.add(unary_union(g), solid(PAL['light']['sun_glint'], 0.8), solid(PAL['dark']['sun_glint'], 0.55))
-    sc.sun_layer()
-
-
 def check_bottom_row(sc):
     """Fails generation when a layer of [sc] touches the scene's bottom row without covering it across the whole
     width. The share image stretches that row (SportArtBackdrop) down to the image's bottom, so a shape that only
@@ -328,13 +357,13 @@ def check_bottom_row(sc):
 
 def check_standing(sc):
     """Fails generation when the sky shows under something that stands on the horizon: the sun, wherever the share image may move
-    it (`sun_spans`). What is painted later has to cover the row under its flat foot."""
+    it (`light_spans`). What is painted later has to cover the row under its flat foot."""
     props = {i for p in sc.parts for i in p['layers']}
     for part in (p for p in sc.parts if p['kind'] == 'Sun'):
         x0, _, x1, y1 = part['box']
         cover = unary_union([g for i, (g, paints) in enumerate(sc.layers) if i > part['layers'][0] and i not in props
-                             and all(map(opaque, paints.values()))])
-        for a, b in sun_spans(sc):
+                             and opaque(paints['light'])])
+        for a, b in light_spans(sc, 'light'):
             row = box(a - (x1 - x0) / 2, y1, b + (x1 - x0) / 2, y1 + 0.6)
             assert row.difference(cover).area < 1e-3, '%s: the sky shows under the sun' % sc.name
 
