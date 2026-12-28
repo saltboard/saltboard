@@ -93,7 +93,6 @@ data class ActivitySummary(
     val elevationGain: Double? = null,
     val minElevation: Double? = null,
     val averageSpeed: Double? = null,
-    val averageMovingSpeed: Double? = null,
     val maxSpeed: Double? = null,
     val calories: Double? = null,
     /** Resting (BMR) part of [calories]; active calories = calories - bmrCalories. */

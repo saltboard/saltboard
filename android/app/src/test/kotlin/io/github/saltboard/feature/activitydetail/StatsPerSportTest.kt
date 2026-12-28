@@ -34,7 +34,6 @@ class StatsPerSportTest {
         distance = 10_000.0,
         duration = 3000.0,
         movingDuration = 2900.0,
-        averageMovingSpeed = 10_000.0 / 2900.0,
         maxSpeed = 5.0,
         averageHR = 150.0,
         maxHR = 178.0,

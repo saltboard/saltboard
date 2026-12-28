@@ -8,6 +8,7 @@ import io.github.saltboard.R
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.PaceLength
 import io.github.saltboard.core.metric.averageSpeedMps
+import io.github.saltboard.core.metric.movingSeconds
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.WATT_SYMBOL
 import io.github.saltboard.core.ui.art.Comparison
@@ -117,7 +118,7 @@ fun withSplitTile(
  * with the duration and the pace, which counts only this time.
  */
 fun movingTimeOf(s: ActivitySummary): StatValue? =
-    ActivityFormat.duration(s.movingDuration)?.takeIf { it != ActivityFormat.duration(s.duration) }
+    ActivityFormat.duration(s.movingSeconds)?.takeIf { it != ActivityFormat.duration(s.duration) }
 
 /** The grid's rows: [columns] tiles per row in order, the last row padded by the screen. */
 fun statRows(stats: List<StatItem>, columns: Int): List<List<StatItem>> =
@@ -345,7 +346,7 @@ fun statsFor(
                     StatValue(temperature.number, temperature.unit.symbol)
                 },
             )
-            add(R.string.act_stat_moving_time, f.duration(s.movingDuration))
+            add(R.string.act_stat_moving_time, f.duration(s.movingSeconds))
             add(R.string.act_stat_avg_hr, f.bpm(s.averageHR), dimmed = true)
             add(R.string.act_stat_max_hr, f.bpm(s.maxHR), dimmed = true)
         }
@@ -355,7 +356,7 @@ fun statsFor(
             add(R.string.act_stat_max_speed, f.speed(s.maxSpeed, units))
             add(R.string.act_stat_avg_speed, f.speed(averageSpeed, units))
             add(R.string.act_stat_distance, f.distance(s.distance, units))
-            add(R.string.act_stat_moving_time, f.duration(s.movingDuration))
+            add(R.string.act_stat_moving_time, f.duration(s.movingSeconds))
             add(R.string.act_stat_avg_hr, f.bpm(s.averageHR), dimmed = true)
             add(R.string.act_stat_max_hr, f.bpm(s.maxHR), dimmed = true)
         }

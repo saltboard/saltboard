@@ -81,7 +81,7 @@ class ShareViewModelTest {
             startTimeLocal = "2031-03-05 06:41:00",
             distance = 7320.0,
             duration = 3712.0,
-            averageMovingSpeed = 1000.0 / 481.0,
+            averageSpeed = 1000.0 / 481.0,
             averageHR = 148.0,
             maxHR = 169.0,
             elevationGain = 41.0,

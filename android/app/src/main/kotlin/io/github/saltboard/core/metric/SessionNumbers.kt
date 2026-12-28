@@ -44,7 +44,7 @@ fun sessionNumbers(activity: Activity, fit: ActivityRuns?): SessionNumbers {
     val waveSpeed = fit?.maxSpeed?.takeIf { it > 0.0 && (waves ?: 0) > 0 }
     return SessionNumbers(
         durationSeconds = s.duration,
-        movingSeconds = s.movingDuration?.takeIf { it > 0.0 },
+        movingSeconds = s.movingSeconds,
         distanceMeters = s.distance,
         averageSpeedMps = s.averageSpeedMps,
         maxSpeedMps = waveSpeed ?: s.maxSpeed,
@@ -65,7 +65,7 @@ fun sessionNumbers(activity: Activity, fit: ActivityRuns?): SessionNumbers {
 val ActivityListItem.numbers: SessionNumbers
     get() = SessionNumbers(
         durationSeconds = duration,
-        movingSeconds = movingDuration?.takeIf { it > 0.0 },
+        movingSeconds = movingSeconds,
         distanceMeters = distance,
         averageSpeedMps = averageSpeedMps,
         maxSpeedMps = maxSpeed,

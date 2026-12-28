@@ -35,7 +35,7 @@ class ShareSportsTest {
     private val summary = ActivitySummary(
         distance = 25_400.0,
         duration = 3600.0,
-        averageMovingSpeed = 7.1,
+        averageSpeed = 7.1,
         maxSpeed = 12.0,
         averageHR = 132.0,
         elevationGain = 210.0,
@@ -61,7 +61,7 @@ class ShareSportsTest {
     @Test
     fun rowingShowsTheSplitPer500m() {
         listOf("indoor_rowing", "rowing_v2").forEach { type ->
-            val c = content(type, summary.copy(distance = 5_000.0, averageMovingSpeed = 4.0))
+            val c = content(type, summary.copy(distance = 5_000.0, averageSpeed = 4.0))
             assertEquals(SessionMetricKind.Distance, c.hero?.kind)
             assertEquals(
                 listOf(
@@ -100,7 +100,7 @@ class ShareSportsTest {
         val c =
             content(
                 "open_water_swimming",
-                summary.copy(distance = 1850.0, averageMovingSpeed = 0.8),
+                summary.copy(distance = 1850.0, averageSpeed = 0.8),
             )
         assertEquals(SessionSport.OpenWater, c.sport)
         assertEquals(SessionMetric(SessionMetricKind.Distance, "1,850", "m"), c.hero)
@@ -113,7 +113,7 @@ class ShareSportsTest {
 
     @Test
     fun poolSwimWithoutIntervalsSkipsThem() {
-        val c = content("lap_swimming", summary.copy(distance = 1000.0, averageMovingSpeed = 0.9))
+        val c = content("lap_swimming", summary.copy(distance = 1000.0, averageSpeed = 0.9))
         assertEquals(SessionSport.PoolSwim, c.sport)
         assertTrue(c.metrics.none { it.kind == SessionMetricKind.Intervals })
     }

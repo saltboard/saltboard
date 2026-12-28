@@ -34,7 +34,6 @@ class DetailNumbersTest {
         distance = 8_240.0,
         duration = 2_791.0,
         movingDuration = 2_700.0,
-        averageMovingSpeed = 3.0,
         maxSpeed = 8.6,
         averageHR = 142.0,
         maxHR = 171.0,

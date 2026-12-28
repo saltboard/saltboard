@@ -96,7 +96,7 @@ private fun previewActivity(sport: PreviewSport, session: PreviewSession, start:
             duration = session.minutes * 57.0,
             elapsedDuration = session.minutes * 60.0,
             distance = session.minutes * 57.0 * 2.7,
-            averageMovingSpeed = 2.7,
+            averageSpeed = 2.7,
             maxSpeed = session.maxSpeedMps,
             averageHR = 118.0 + session.waves,
             maxHR = 150.0 + session.waves,

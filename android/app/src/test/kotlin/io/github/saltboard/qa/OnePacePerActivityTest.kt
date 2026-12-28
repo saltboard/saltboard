@@ -182,6 +182,20 @@ class OnePacePerActivityTest {
         assertEquals(listOf("50:00", "45:00", "1:35:00"), cells)
     }
 
+    /** A moving time longer than the duration is none, on no screen. */
+    @Test
+    fun aMovingTimeAboveTheDurationIsNotShown() {
+        SyntheticActivityKind.entries.filter { it != SyntheticActivityKind.Strength }.forEach {
+            val activity = details(activity(it))
+            val wrong = activity.copy(
+                summaryDTO = checkNotNull(activity.summaryDTO).copy(movingDuration = 4_000.0),
+            )
+            val ui = buildActivityDetailUi(wrong, null, null)
+            assertTrue("$it", ui.stats.none { s -> s.label == R.string.act_stat_moving_time })
+            assertEquals("$it", null, ui.metrics[SessionMetricKind.MovingTime])
+        }
+    }
+
     /** The synthetic activities have stops, so a screen that takes another speed shows it. */
     @Test
     fun theSyntheticActivitiesHaveStops() {
