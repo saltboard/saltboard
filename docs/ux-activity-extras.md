@@ -667,6 +667,8 @@ keep their own charts; the zones card is shown for the whole session only.
 - Each chart has one summary: "Pace over distance. Average 5:32 per kilometer, fastest 4:58 per kilometer, slowest
   6:40 per kilometer." (+ "Shaded bands mark every other lap."), with the scrub actions of `core/ui/chart`.
 - The fold header is one button with "Show chart"/"Hide chart" and the state "Expanded"/"Collapsed"; ≥ 56 dp tall.
+  TalkBack reads its title only while the chart is open, as the chart says the numbers, and all of them in words while
+  it is folded.
 - The zones chart: "Minutes in each heart rate zone. Most time in zone 3, 12 minutes."; each zone row is one node:
   "Zone 4, 160 to 174 beats per minute, 12 minutes, 28 percent".
 
