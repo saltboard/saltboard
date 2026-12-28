@@ -55,7 +55,7 @@ def street_lamp(sc, x, y, h=92):
     cap = Polygon([(x - 6.2, head + 1.6), (x - 3.4, head - 1.4), (x + 3.4, head - 1.4), (x + 6.2, head + 1.6)]).buffer(0.4)
     with sc.only('dark'), sc.part('Lamp', whole=post.union(cap)):
         pool(sc, x, y + 7, 40, 7.6)
-        cone(sc, x, head + 3, x, y + 7, 19, 0.36, WARM)
+        cone(sc, x, head + 3, x, y + 7, 19, 0.27, WARM)
         glow(sc, x, head + 3, 26)
         sc.add(post, solid(POST))
         sc.add(cap, solid(POST_LIT))
@@ -69,7 +69,7 @@ def floodlight(sc, x, y, h, to):
     mast = Polygon([(x - 1.3, y), (x - 0.7, head), (x + 0.7, head), (x + 1.3, y)])
     frame = unary_union([box(x - 7.6, head + dy - 0.7, x + 7.6, head + dy + 0.7) for dy in (0, 4.8)] + [box(px - 0.5, head, px + 0.5, head + 4.8) for px in (x - 5.4, x + 5.4)])
     with sc.only('dark'), sc.part('Lamp', whole=mast.union(frame.buffer(1.5))):
-        cone(sc, x, head + 2.4, x + to * 38, y + 10, 21, 0.34)
+        cone(sc, x, head + 2.4, x + to * 38, y + 10, 21, 0.28)
         glow(sc, x, head + 2.2, 30, WHITE)
         sc.add(mast, solid(POST))
         sc.add(frame, solid(POST))
