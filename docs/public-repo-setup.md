@@ -35,7 +35,7 @@ gh api -X PATCH "repos/$REPO" \
   -F web_commit_signoff_required=false
 ```
 
-Actions: read-only `GITHUB_TOKEN` by default (workflows ask for more per job), Actions may not approve PRs,
+Actions: read-only `GITHUB_TOKEN` by default (workflows ask for more per job), Actions may open PRs,
 and **workflows from fork PRs need approval for all outside contributors**:
 
 ```sh
