@@ -106,9 +106,9 @@ Every figure (share scenes, water-sport icons) follows these:
 | Cross-country skate | The two skis make a V with the tails close; the weight on the gliding ski, both poles pushing, the hands at face height |
 | Snowshoe | A wide stride, shoes 0.35 of the height long, the tail of the front one dragging, large baskets |
 | Ice skate | Low over the gliding knee, the push leg stretched with its blade on the edge, slim boots with a longer blade |
-| Indoor rowing | The end of the drive: the legs nearly straight, a slight lay-back, the handle at the lower ribs, a straight chain to the flywheel in front, the seat on its rail |
+| Indoor rowing | The end of the drive: the legs nearly straight, a slight lay-back, the handle at the lower ribs and the elbow behind the back, a straight chain to the flywheel in front, the seat on its rail |
 | Strength | A deadlift at lockout from the front: upright, arms and knees straight, the bar over the middle of the flat feet, full-size plates 0.25 of the height across |
-| Cardio | Skipping rope on a mat: one knee high, the other foot on its ball, the rope over the head |
+| Cardio | Skipping rope on a mat, the chest to the viewer: one knee high, the other foot on its ball, the rope over the head |
 | Tennis | The trophy pose of a serve behind the baseline: the free arm up to the ball, the racket arm bent behind the head, knees bent |
 | Padel | A low forehand between the glass and the service line, a solid racket with holes |
 | Pickleball | A dink, low on both knees behind the kitchen line, a solid paddle and a holed ball |
@@ -189,12 +189,14 @@ size and place that the rules of the sport give them, and everything runs to one
 
 - the server stands behind the baseline, the pickleball player behind the kitchen line, the padel player between the glass and the
   service line, which is 3 m from the glass and 6.95 m from the net (`check_behind`);
-- the net of tennis is lower in the middle;
+- the net of tennis is lower in the middle, and the mesh of the badminton net (0.76 m) hangs clear of the floor;
+- a ball is at most 2.2 times its true size and never on one of the small trees;
 - a table has four legs that all show;
-- the walls of the squash court run out of the picture or end under a ceiling that covers its whole width;
+- the walls of the squash court run out of the picture or end under a ceiling that covers its whole width, and its boards and lines end at
+  the foot of the glass right wall, which runs through the picture;
 - the bar of the lifter is over the middle of the feet, the elbows and knees are straight and the plates have their true size;
-- the rower's knees are nearly straight, the handle is at the lower ribs, the chain level and the seat on the rail;
-- the discs of a lane rope lie close together, and the end of the pool does not stop in the picture;
+- the rower's knees are nearly straight, the handle is at the lower ribs, the chain level, the elbow behind the back and the seat on the rail;
+- the discs of a lane rope lie close together, the ripples lie on the water only, and the end of the pool does not stop in the picture;
 - the ink of the figure keeps 3:1 on every wall and floor it stands before, by day and at night (`halls.check_ink`).
 
 **Rooms:** warm walls and a blue-grey floor in the gym, pale walls and light wood in the hall. The large windows show the sky of the

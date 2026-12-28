@@ -98,7 +98,8 @@ def pool(k):
         sc.addp(coloured, 'accent')
         sc.addp(white, 'hull')
     ripples = [crest_foam(row, 0.9, lam, ph, w=w, frac=0.3, x0=-60, x1=660) for row, lam, ph, w in ((149, 52, 0.4, 0.7), (196, 88, 2.2, 1.2), (207, 104, 0.6, 1.4))]
-    sc.addp(unary_union(ripples), 'foam', 0.6, 0.35)
+    # Ripples lie on the water only, not on the tiles of its edge.
+    sc.addp(unary_union(ripples).intersection(water.buffer(-1.5)), 'foam', 0.6, 0.35)
     P, _ = freestyle(sc, x, y, h, 'accent3', hand=(0.33, 0.14))
     sc.addp(unary_union([ribbon(curve([P(-0.66, 0.0), P(-0.3, 0.004), P(0.05, -0.006), P(0.30, 0.0)]), [0.6, 1.6, 1.2, 2.0, 0.6]),
                          ribbon(curve([P(-0.84, 0.0), P(-0.78, 0.022), P(-0.70, 0.03), P(-0.62, 0.0)]), [0.6, 3.6, 4.2, 0.8])]), 'foam', 0.9, 0.75)

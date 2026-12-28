@@ -38,9 +38,9 @@ def rower(x, gy, h):
     a = math.radians(LAY_BACK)
     neck = (hip[0] - math.sin(a) * SPINE * h, hip[1] - math.cos(a) * SPINE * h)
     foot = P(0.86, 0.30)
-    hand = P(0.20, 0.76)
+    hand = P(0.035, 0.725)
     body = person(h, hip, neck, (foot, (foot[0] - 0.01 * h, foot[1])), (hand, (hand[0] - 0.012 * h, hand[1] + 0.004 * h)), (-1, -1), (1, 1),
-                  (((-0.012, 0.042), (0.052, -0.085)),) * 2, shoulders=0.015, hips=0.008, look=10, build=0.98)
+                  (((-0.012, 0.042), (0.052, -0.085)),) * 2, shoulders=0.015, hips=0.008, look=10, build=0.9)
     hub = P(1.36, 0.42)
     chain_at = P(1.10, 0.66)
     wheel = Point(hub).buffer(0.27 * m, quad_segs=24)
@@ -68,7 +68,9 @@ def check_drive(body, gear, m, wheel, gy):
     (hub, chain_at) = wheel
     assert all(4 <= k <= 28 for k in body.knee_flex), 'the legs are not nearly extended: %s' % (body.knee_flex,)
     up = (body.hip[1] - body.hands[0][1]) / (SPINE * TALL * m)
-    assert 0.5 <= up <= 0.75, 'the handle is at %.2f of the back, not at the lower ribs' % up
+    assert 0.48 <= up <= 0.75, 'the handle is at %.2f of the back, not at the lower ribs' % up
+    behind = body.shape.intersection(box(body.hip[0] - TALL * m, body.hip[1] - 0.25 * m, body.hip[0], body.hip[1] - 0.10 * m)).bounds[0]
+    assert behind < body.hip[0] - 0.27 * m, 'the elbow does not show behind the back'
     assert hub[0] > body.feet[0][0], 'the flywheel is not in front'
     slope = math.degrees(math.atan2(abs(chain_at[1] - body.hands[0][1]), chain_at[0] - body.hands[0][0]))
     assert slope <= 8, 'the chain climbs by %.0f degrees' % slope
@@ -132,9 +134,9 @@ def lifter(x, gy, h):
 
 # ------------------------------------------------------------------ cardio
 def rope_jumper(x, gy, h):
-    """A rope jumper running on the spot: one knee high, the other foot on its ball, the elbows at the sides, and the rope swinging
+    """A rope jumper running on the spot, the chest turned to the viewer, as the rope is seen from the front: one knee high, the other foot on its ball, the elbows at the sides, and the rope swinging
     over the head. Returns the figure, the half of the rope behind the person and the one before, and the handles."""
-    f = posed(x, gy, h, 4, ((74, 96, 12), (-3, 10, 34)), ((14, 62), (-52, 14)), look=2)
+    f = posed(x, gy, h, 4, ((74, 96, 12), (-3, 10, 34)), ((16, 66), (-16, -66)), look=2, shoulders=0.072, hips=0.035)
     assert f.lift(0) >= 0.2 and abs(f.lift(1)) < 0.002, 'the knee is not lifted'
     (ax, ay), (bx, by) = f.body.hands
     handles = [stroke_line([(px, py), (px + d * 0.055 * h, py - 0.03 * h)], 0.026 * h) for (px, py), d in (((ax, ay), 1), ((bx, by), -1))]

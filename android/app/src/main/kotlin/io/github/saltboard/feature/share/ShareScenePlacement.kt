@@ -94,7 +94,8 @@ fun shareCoreSpaces(format: ShareFormat, mapShown: Boolean, covers: ShareCovers)
 
 /**
  * Places a scene with [core] and [parts]: the core as large as [shareSceneScale] and its space allow,
- * near the bottom of the space and in its middle; a landmark counts as core while it costs little size.
+ * near the bottom of the space and in its middle; a landmark counts as core while it costs little size,
+ * and it takes the space beside the pill when it has room only there.
  * Then the sun and the props take the free places around it ([PartPlacer]).
  */
 fun shareScenePlacement(
@@ -108,14 +109,17 @@ fun shareScenePlacement(
     fun fit(box: SceneBox, space: SceneBox) =
         minOf(max, space.height / box.height, space.width / box.width)
     val spaces = shareCoreSpaces(format, mapShown, covers)
-    val space = spaces.last().takeIf { beside ->
+    val largest = spaces.last().takeIf { beside ->
         fit(core.reach, beside) >= fit(core.reach, spaces.first()) * BESIDE_MIN_GAIN
     } ?: spaces.first()
     val withLandmarks = parts.filter { it.kind == ScenePartKind.Landmark }
         .fold(core.reach) { box, part -> box.union(part.box) }
-    val shown = withLandmarks.takeIf {
-        fit(it, space) >= fit(core.reach, space) * LANDMARK_MIN_SHARE
-    } ?: core.reach
+    // The space that has room for the landmark too, when only one has.
+    val roomy = (listOf(largest) + spaces).firstOrNull {
+        fit(withLandmarks, it) >= fit(core.reach, largest) * LANDMARK_MIN_SHARE
+    }
+    val space = roomy ?: largest
+    val shown = if (roomy != null) withLandmarks else core.reach
     val scale = fit(shown, space)
     val free = space.height - shown.height * scale
     val foot = space.bottom - minOf(free * CORE_LIFT, CORE_LIFT_MAX_PX)

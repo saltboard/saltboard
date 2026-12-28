@@ -71,13 +71,13 @@ def surround(sc, colours):
     sc.add(box(X0, EDGE, X1, VH + 2), *fade(colours, EDGE, VH))
 
 
-def court_env(sc, x=300):
+def court_env(sc, x=300, trees=0):
     """The place of an outdoor court: the land of the setting behind a clipped hedge, with its trees or palms behind that. In
-    winter the game is under a roof."""
+    winter the game is under a roof. [trees]: see `settings.backdrop`."""
     if sc.app_setting == 'winter':
         hall(sc)
         return
-    settings.env(sc, EDGE)
+    settings.env(sc, EDGE, trees=trees)
     assert sc.setting not in COLD
     if sc.setting != 'coast':  # the dune grass is lower than the hedge
         beside_both(sc, x - 88, x + 92, EDGE - 1, EDGE - 3)
@@ -88,8 +88,9 @@ def court_env(sc, x=300):
     sc.add(foot, *pair(('#357A55', '#163A30')))
 
 
-def net(sc, court, post, middle, over=0.0, group='net', mesh=0.3, near=None):
-    """The net: [post] metres high at its posts, [middle] in the middle, reaching [over] metres past the sidelines."""
+def net(sc, court, post, middle, over=0.0, group='net', near=None, deep=None):
+    """The net: [post] metres high at its posts, [middle] in the middle, reaching [over] metres past the sidelines. [deep]: the height
+    of its mesh, when it hangs clear of the floor; by default it reaches down to it."""
     ends = (-court.wide - over, court.wide + over if near is None else near)
     steps = [ends[0] + (ends[1] - ends[0]) * i / 8 for i in range(9)]
 
@@ -98,11 +99,15 @@ def net(sc, court, post, middle, over=0.0, group='net', mesh=0.3, near=None):
         return middle + (post - middle) * t
 
     v = court.view
-    body = Polygon([court.at(0, s) for s in steps] + [court.at(0, s, top(s)) for s in steps[::-1]])
-    sc.addp(body, 'ink', mesh, mesh)
+    def low(s):
+        return top(s) - deep if deep else 0.0
+
+    assert not deep or all(low(s) > 0.5 for s in steps), '%s: the mesh does not hang clear of the floor' % sc.name
+    body = Polygon([court.at(0, s, low(s)) for s in steps] + [court.at(0, s, top(s)) for s in steps[::-1]])
+    sc.addp(body, 'ink', 0.3, 0.3)
     threads = [v.line(court.place(0, ends[0] + (ends[1] - ends[0]) * i / 16), court.place(0, ends[0] + (ends[1] - ends[0]) * i / 16, 2), 0.0, 0.3)
                for i in range(1, 16)]
-    threads += [v.line(court.place(0, a, top(a) * z), court.place(0, b, top(b) * z), 0.0, 0.3) for z in (0.25, 0.5, 0.75)
+    threads += [v.line(court.place(0, a, low(a) + (top(a) - low(a)) * z), court.place(0, b, low(b) + (top(b) - low(b)) * z), 0.0, 0.3) for z in (0.25, 0.5, 0.75)
                 for a, b in zip(steps, steps[1:])]
     sc.addp(unary_union(threads).intersection(body), 'ink', 0.45, 0.4)
     tape = unary_union([v.line(court.place(0, a, top(a) - 0.03), court.place(0, b, top(b) - 0.03), 0.075, 1.0) for a, b in zip(steps, steps[1:])])
@@ -115,9 +120,9 @@ def net(sc, court, post, middle, over=0.0, group='net', mesh=0.3, near=None):
 
 
 def player(sc, f, shoes='accent'):
-    """The figure [f] with its shadow."""
-    (hx, _), h = f.body.hip, f.h
-    sc.shadow(ground_shadow(hx + 0.02 * h, f.ground + 0.01 * h, 0.36 * h, 0.032 * h))
+    """The figure [f] with its shadow, which reaches under both feet."""
+    x0, _, x1, _ = unary_union(f.body.shoes).bounds
+    sc.shadow(ground_shadow((x0 + x1) / 2, f.ground + 0.01 * f.h, (x1 - x0) / 2 + 0.06 * f.h, 0.032 * f.h))
     sc.figure(f.body.shape)
     add_shoes(sc, f, shoes)
 
@@ -139,27 +144,33 @@ def add_strung(sc, racket, colour):
     sc.gear(frame, colour)
 
 
+BALL_AT_MOST = 2.2  # how much larger than life a ball may be drawn
 OPTIC = ('#D6E93C', '#DDEB63')  # the yellow of a tennis ball
 
 
-def ball(sc, at, m, size, colours=OPTIC):
-    """A ball of [size] metres across, never smaller than an eye can find, with a thin dark edge that parts it from any sky."""
-    r = max(size * m / 2, 1.8)
+def ball(sc, at, m, size, colours=OPTIC, least=1.8):
+    """A ball of [size] metres across with a radius of [least] units or more, so that an eye can find it, but not much larger than life.
+    A thin dark edge parts it from any sky. It is never drawn on one of the small trees, which stay where they are."""
+    r = max(size * m / 2, least)
+    assert r <= BALL_AT_MOST * size * m / 2, '%s: the ball is %.1f times its size' % (sc.name, r / (size * m / 2))
+    edge = Point(at).buffer(r * 1.2, quad_segs=8)
+    for part in sc.parts:
+        assert part['kind'] != 'Scenery' or not box(*part['box']).intersects(edge), '%s: the ball is lost on a tree' % sc.name
     with sc.finely():
-        sc.addp(Point(at).buffer(r + 0.35, quad_segs=8), 'rail', 0.55)
+        sc.addp(edge, 'rail', 0.55)
         sc.add(Point(at).buffer(r, quad_segs=8), *pair(colours))
-    sc.mark(Point(at).buffer(r + 0.35))
+    sc.mark(edge)
 
 
 # ------------------------------------------------------------------ tennis
 def tennis(k):
     sc = FamScene('Tennis: a serve from behind the baseline of a clay court, the net with its lower middle beyond', k)
-    court_env(sc, 330)
+    court_env(sc, 330, trees=40)
     sc.foreground()
     x, gy, h = 262, 193, 50
     m = h / TALL
     # 23.77 x 8.23 m between the singles sidelines, the doubles ones 1.37 m farther out; the service line 6.40 m from the net.
-    c = Court(View(x, gy, m, 13, 60), 23.77, 8.23, 11.885 + 0.6, 1.3)
+    c = Court(View(x, gy, m, 13, 60), 23.77, 8.23, 11.885 + 0.9, 1.3)
     surround(sc, (('#D98A5E', '#C4714A'), ('#7A4A38', '#5F3A2E')))
     floor(sc, c.area(c.half, -c.half, -5.485, 5.485), ('#CE7145', '#8A4E37'))
     lay(sc, ('#FFFFFF', '#DFD3CC'), *c.bounds(), c.along(-5.485), c.along(5.485), c.across(-c.half, -5.485, 5.485), c.across(c.half, -5.485, 5.485),
@@ -186,14 +197,14 @@ def padel(k):
     sc = FamScene('Padel: a forehand in the glass corner of the court, the mesh fence above it and along the side', k)
     court_env(sc, 300)
     sc.foreground()
-    x, gy, h = 300, 194, 50
+    x, gy, h = 300, 194, 47
     m = h / TALL
     # 20 x 10 m; the service line 6.95 m from the net, so about 3 m from the glass.
-    c = Court(View(x, gy, m, 7.0), 20.0, 10.0, 10 - 2.35, 3.6)
+    c = Court(View(x, gy, m, 9.0, -8), 20.0, 10.0, 10 - 2.35, 3.8)
     near = c.wide - 0.1
     surround(sc, (('#B9C4C6', '#9DABAF'), ('#3C4A55', '#2D3944')))
-    floor(sc, c.area(c.half, -c.half, -c.wide, near), ('#4C8FD6', '#23508A'))
-    lay(sc, ('#FFFFFF', '#CBD8E4'), c.across(6.95, -c.wide, near), c.across(-6.95, -c.wide, near), c.along(0, 6.95, -6.95))
+    floor(sc, c.area(c.half, -c.half, -c.wide, near).intersection(box(X0, 0, X1, LOWEST)), ('#4C8FD6', '#23508A'))
+    lay(sc, ('#FFFFFF', '#CBD8E4'), c.across(6.95, -c.wide, near), c.across(-6.95, -c.wide, 0), c.along(0, 6.95, -6.95))
     v = c.view
 
     def wall(places, low, high):
@@ -274,6 +285,9 @@ def pickleball(k):
 
 
 # ------------------------------------------------------------------ badminton
+BADMINTON_MESH = 0.76  # the height of the mesh, which hangs clear of the floor
+
+
 def badminton(k):
     sc = IndoorScene('Badminton: a jump smash, the shuttle cork first over the high net', k)
     hall(sc)
@@ -285,7 +299,7 @@ def badminton(k):
     floor(sc, c.area(c.half + 0.8, -c.half - 0.8, -c.wide - 0.6, c.wide + 0.15).intersection(box(X0, 0, X1, LOWEST + 1)), ('#3F9A78', '#24604D'))
     lay(sc, ('#FFFFFF', '#CFE0DA'), *c.bounds(), c.along(c.wide - 0.46), c.along(-c.wide + 0.46), c.across(1.98), c.across(-1.98),
         c.along(0, c.half, 1.98), c.along(0, -1.98, -c.half), c.across(c.half - 0.76), c.across(-c.half + 0.76))
-    net(sc, c, 1.55, 1.524)
+    net(sc, c, 1.55, 1.524, deep=BADMINTON_MESH)
     f = smasher(x, gy - 0.26 * m, h)
     sc.shadow(ground_shadow(x, gy, 0.24 * h, 0.026 * h))
     hand = f.body.hands[0]
@@ -314,9 +328,9 @@ def table_tennis(k):
     x, gy, h = 250, 197, 56
     m = h / TALL
     v = View(x, gy, m, 6.5, 16, horizon=140)
-    u0 = 0.62  # from the player to the end of the table
+    u0 = 0.92  # from the player to the end of the table
     u1, half = u0 + TABLE, TABLE_W / 2
-    sc.add(v.area((u0 - 1.5, -2.6), (u1 + 1.6, -2.6), (u1 + 1.6, 1.05), (u0 - 1.5, 1.05)), *pair(MAT))
+    sc.add(v.area((u0 - 2.0, -2.6), (u1 + 1.4, -2.6), (u1 + 1.4, 0.98), (u0 - 2.0, 0.98)), *pair(MAT))
     check_ink(MAT)
     spot = v.area((u0, -half), (u1, -half), (u1, half), (u0, half))
     sc.addp(spot, 'shadow', 0.22, 0.35)
@@ -343,7 +357,7 @@ def table_tennis(k):
     face, handle, _ = paddle(hand, 128, m, 0.27, 0.17, 0.155)
     sc.gear(handle, 'path')
     sc.gear(face, 'accent3')
-    ball(sc, (face.centroid.x + 0.5 * m, face.centroid.y - 0.16 * m), m, 0.04, ('#FFFFFF', '#FFFFFF'))
+    ball(sc, (face.centroid.x + 0.5 * m, face.centroid.y - 0.16 * m), m, 0.04, ('#FFFFFF', '#FFFFFF'), least=0.9)
     return sc
 
 
@@ -353,51 +367,57 @@ SHORT = 5.44  # from the front wall to the short line
 
 
 def squash_court(sc, v, d, s):
-    """A white squash court seen through its open right side: the front wall with the red out line, service line and tin, the left
-    wall with its falling out line, a wooden floor and the ceiling with its lamps. The player is [d] metres from the front wall and
-    [s] from the left one. It fills the picture, so no wall ends in the air."""
-    right = 8.5  # the front wall runs out of the picture instead of ending in it
-
+    """A squash court seen through its glass right wall: the front wall with the red out line, service line and tin, the left wall with
+    its falling out line, a wooden floor and the ceiling. The player is [d] metres from the front wall and [s] from the left one.
+    The boards and lines of the floor end at the right wall, whose foot runs through the picture, and no wall ends in the air."""
     def P(front, left, z=0.0):
         return d - front, left - s, z
 
-    back = 11.0
-    assert v.at(*P(0, right))[1] < LOWEST and v.at(*P(0, right))[0] > 480 and v.at(*P(back, 0))[0] < 120, 'a wall ends in the picture'
-    wood, left_wall, front_wall = (('#E9C795', '#D8AE72'), ('#7A5F49', '#574333')), ('#E3E9EC', '#64666C'), ('#F8F9F9', '#7A7774')
-    for surface in (*zip(*wood), left_wall, front_wall):
+    back, beyond = 12.0, 11.0  # how far the court runs out of the picture behind the player, and the front wall past the right one
+    assert v.at(*P(0, beyond))[0] > 480 and v.at(*P(back, 0))[0] < 120, 'a wall ends in the picture'
+    wood, left_wall, front_wall = ('#E3BF8A', '#6A5341'), ('#CBD7DC', '#64666C'), ('#E2EAEC', '#7A7774')
+    for surface in (wood, left_wall, front_wall):
         check_ink(surface)
-    sc.add(box(X0, -2, X1, VH + 2), *fade(wood, 150, VH))
-    sc.add(unary_union([v.line(P(0, a), P(back, a), 0, 0.5) for a in [i * 0.45 for i in range(1, 14)]]).intersection(box(X0, 0, X1, LOWEST)),
-           *pair(('#CFA468', '#5F4938'), 0.6))
-    sc.add(Polygon([v.at(*P(back, 0)), v.at(*P(0, 0)), v.at(*P(0, 0, 9)), (v.at(*P(0, 0, 9))[0], -2), (X0, -2), (X0, v.at(*P(back, 0))[1])]),
-           *pair(left_wall))
-    sc.add(Polygon([v.at(*P(0, 0)), v.at(*P(0, right)), (X1, v.at(*P(0, right))[1]), (X1, -2), (v.at(*P(0, 0))[0], -2)]), *pair(front_wall))
-    # The ceiling: one dark plane over both walls, so that no wall runs up behind a map.
-    rows = [v.at(*P(back, 0, CEILING)), v.at(*P(0, 0, CEILING)), v.at(*P(0, right, CEILING))]
-    sc.add(Polygon([(X0, -2), (X0, rows[0][1])] + rows + [(X1, rows[2][1]), (X1, -2)]), *pair(('#BFCDD3', '#3E434A')))
+    # The ground outside the court, one colour down to the bottom of the picture.
+    sc.add(box(X0, -2, X1, VH + 2), *pair(('#8FA6B0', '#35424D')))
+    court_ = v.area(P(0, 0), P(0, COURT_W), P(back, COURT_W), P(back, 0))
+    assert court_.bounds[3] <= LOWEST and v.at(*P(back, COURT_W))[0] < 100, 'the floor stops in the picture'
+    sc.add(court_, *pair(wood))
+    sc.add(unary_union([v.line(P(0, a), P(back, a), 0, 0.5) for a in [i * 0.8 for i in range(1, 8)]]).intersection(court_), *pair(('#CFA468', '#594537')))
+    corner, high = v.at(*P(0, 0)), v.at(*P(0, 0, 9))
+    sc.add(Polygon([v.at(*P(back, 0)), corner, high, (high[0], -2), (X0, -2), (X0, v.at(*P(back, 0))[1])]), *pair(left_wall))
+    end = v.at(*P(0, beyond))
+    assert end[1] <= LOWEST, 'the front wall reaches the bottom of the picture'
+    sc.add(Polygon([corner, end, (X1, end[1]), (X1, -2), (corner[0], -2)]), *pair(front_wall))
+    # The ceiling: one plane over both walls, so that no wall runs up behind a map.
+    rows = [v.at(*P(back, 0, CEILING)), v.at(*P(0, 0, CEILING)), v.at(*P(0, beyond, CEILING))]
+    sc.add(Polygon([(X0, -2), (X0, rows[0][1])] + rows + [(X1, rows[2][1]), (X1, -2)]), *pair(('#A9BBC4', '#3E434A')))
     red = ('#D9483B', '#E0604F')
-    tin = v.area(P(0, 0), P(0, right), P(0, right, TIN), P(0, 0, TIN))
-    sc.add(tin, *pair(('#C9D3D8', '#54565B')))
-    lines = [v.line(P(0, 0, z), P(0, right, z), 0.05, 1.0) for z in (TIN, SERVICE, OUT)]
+    sc.add(v.area(P(0, 0), P(0, COURT_W), P(0, COURT_W, TIN), P(0, 0, TIN)), *pair(('#AFBFC7', '#54565B')))
+    lines = [v.line(P(0, 0, z), P(0, COURT_W, z), 0.05, 1.0) for z in (TIN, SERVICE, OUT)]
     lines += [v.line(P(0, 0, OUT), P(COURT_L, 0, 2.13), 0.05, 1.0)]
-    sc.add(unary_union(lines), *pair(red))
     half = COURT_W / 2
-    floor = [v.line(P(SHORT, 0), P(SHORT, COURT_W), 0.05, 1.0), v.line(P(SHORT, half), P(COURT_L, half), 0.05, 1.0),
-             v.line(P(SHORT, 1.6), P(SHORT + 1.6, 1.6), 0.05, 1.0), v.line(P(SHORT + 1.6, 0), P(SHORT + 1.6, 1.6), 0.05, 1.0)]
-    sc.add(unary_union(floor).intersection(box(X0, 0, X1, LOWEST)), *pair(red))
+    lines += [v.line(P(SHORT, 0), P(SHORT, COURT_W), 0.05, 1.0), v.line(P(SHORT, half), P(COURT_L, half), 0.05, 1.0)]
+    for side, box_ in ((0, 1.6), (COURT_W, COURT_W - 1.6)):
+        lines += [v.line(P(SHORT, box_), P(SHORT + 1.6, box_), 0.05, 1.0), v.line(P(SHORT + 1.6, side), P(SHORT + 1.6, box_), 0.05, 1.0)]
+    sc.add(unary_union(lines), *pair(red))
+    assert unary_union(lines[4:]).difference(court_.buffer(1.5)).is_empty, 'a line of the floor runs past the wall'
+    # The glass wall that the viewer looks through: its foot, its corner post at the front wall and its top rail.
+    glass = [v.line(P(0, COURT_W), P(back, COURT_W), 0.05, 1.2), v.line(P(0, COURT_W), P(0, COURT_W, CEILING), 0.05, 1.0)]
+    sc.addp(unary_union(glass), 'rail', 0.85)
     return lambda front, left, z: v.at(*P(front, left, z))
 
 
 def squash(k):
     sc = IndoorScene('Squash: a lunge in a closed white court, the small dark ball on its way to the front wall', k)
-    x, gy, h = 285, 196, 50
+    x, gy, h = 285, 190, 50
     m = h / TALL
-    at = squash_court(sc, View(x, gy, m, 12, 34), 4.6, 3.4)
+    at = squash_court(sc, View(x, gy, m, 17, 20), 4.6, 5.2)
     sc.foreground()
     f = lunger(x, gy, h)
     player(sc, f)
     add_strung(sc, strung(f.body.hands[0], 84, m, 0.685, 0.24, 0.2), 'accent')
-    ball(sc, at(1.1, 3.3, 1.05), m, 0.04, ('#0B3550', '#05223B'))
+    ball(sc, at(1.2, 4.2, 1.05), m, 0.04, ('#0B3550', '#05223B'), least=1.2)
     return sc
 
 

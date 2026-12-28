@@ -16,7 +16,6 @@ from halls import check_ink, gym, pair
 from land import add_shoes
 from land_figures import TALL, runner
 
-M = 44 / TALL  # units per metre for a runner or rider of 44 units
 
 
 def rack(sc, x, gy, m):
@@ -116,15 +115,16 @@ def treadmill_run(k):
     sc = IndoorScene('Treadmill: a runner mid-stride on the belt, facing the console', k)
     gym(sc)
     sc.foreground()
-    gy = 196
-    frame, belt = treadmill(309, gy, M)
-    sc.shadow(ground_shadow(311, gy + 0.2, 31, 1.4))
+    gy, h = 198, 55
+    m = h / TALL
+    frame, belt = treadmill(311, gy, m)
+    sc.shadow(ground_shadow(313, gy + 0.2, 39, 1.6))
     sc.gear(frame, 'ink')
     sc.gear(belt, 'rail', 0.95, 1.0)
-    f = runner(300, gy - 0.2 * M, 44)
-    post = frame.intersection(box(0, 0, 600, gy - 0.3 * M)).bounds[0]
+    f = runner(300, gy - 0.2 * m, h)
+    post = frame.intersection(box(0, 0, 600, gy - 0.3 * m)).bounds[0]
     knee = f.body.shoes[0].bounds[2]
-    assert post > max(f.body.hands[0][0], knee) + 0.1 * M, 'the runner hits the console'
+    assert post > max(f.body.hands[0][0], knee) + 0.1 * m, 'the runner hits the console'
     sc.figure(f.body.shape)
     add_shoes(sc, f)
     return sc

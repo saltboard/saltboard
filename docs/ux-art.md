@@ -364,9 +364,9 @@ sport put them; one large player and the ball.
 | Tennis (`tennis*`) | a serve from behind the baseline of a clay court, net 0.914 m in the middle and 1.07 m at the posts | outdoors |
 | Padel (`padel`, `paddelball`, `platform_tennis`, `paddle_tennis`) | a forehand in the glass corner of a blue court with a mesh fence, a solid racket with holes, net 0.88 m | outdoors |
 | Pickleball (`pickleball`) | a dink from behind the purple kitchen of an open court, net 0.86 m, a holed ball | outdoors |
-| Badminton (`badminton`) | a jump smash, the shuttle cork first, net 1.524 m | hall |
+| Badminton (`badminton`) | a jump smash, the shuttle cork first, net 1.524 m with open air under its mesh | hall |
 | Table tennis (`table_tennis`, `ping_pong`) | a player over bent knees at the end of the table, the bat in front | hall |
-| Squash (`squash`, `racquetball`) | a lunge in a closed white court with out line, service line and tin | its own court |
+| Squash (`squash`, `racquetball`) | a lunge in a closed white court with out line, service line and tin, seen through its glass side wall | its own court |
 
 Outdoor courts stand behind a hedge in the setting's environment and move into the hall in winter. The hall has pale walls, a light
 wooden floor and large windows with the sky of the style; at night its lamps shine. No wall runs up behind the map: the squash court
