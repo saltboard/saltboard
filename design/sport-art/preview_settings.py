@@ -11,6 +11,7 @@ import sys
 
 from PIL import Image, ImageDraw
 
+import land
 import scenes
 import settings
 from art import VH, VW
@@ -45,7 +46,7 @@ def sheet(rows, theme, path):
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else '/tmp/local-scenes'
     os.makedirs(out, exist_ok=True)
-    land = [[scenes.SCENES[m]()] + [settings.LAND[m](k) for k in settings.SETTINGS] for m in settings.LAND]
+    land = [[scenes.SCENES[m]()] + [land.LAND[m](k) for k in settings.SETTINGS] for m in land.LAND]
     water = [[scenes.SCENES[m]()] + [local_water(m, k) for k in settings.SETTINGS] for m in settings.WATER_MOTIFS]
     for theme in ('light', 'dark'):
         sheet(land, theme, os.path.join(out, 'local-scenes-land-%s.png' % theme))

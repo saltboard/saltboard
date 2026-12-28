@@ -18,7 +18,7 @@ import kotlin.math.floor
 enum class SceneSetting {
     Tropical,
 
-    /** A temperate coast: dune grass, a cool sea and a lighthouse, no palm. */
+    /** A temperate coast: dune grass, a cool sea and a headland, no palm. */
     Coast,
 
     /** Inland away from deserts and snow: green hills and trees (covers towns and parks too). */
@@ -30,7 +30,7 @@ enum class SceneSetting {
     /** Rocky peaks with snow caps above an alpine meadow. */
     Mountains,
 
-    /** Dunes and mesas, no sea and no palms. */
+    /** Dunes, gravel and acacias, no sea and no palms. */
     Desert,
     ;
 

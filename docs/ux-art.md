@@ -196,11 +196,15 @@ Each land sport keeps its own foreground; the setting swaps sky, backdrop, groun
 | Setting | Look | Props instead of palms |
 |---|---|---|
 | **Tropical** (default) | warm sea, sand, sunset | palms |
-| **Coast** | pale sky, soft sun, cool sea, pale dunes, a lighthouse on a headland | dune grass |
+| **Coast** | pale sky, soft sun, cool sea, pale sand, a headland that slopes into the water | dune grass |
 | **Countryside** | green rolling hills, small trees, no sea (also covers towns and parks) | round deciduous trees |
 | **Winter** | snow ground with blue shade, snowy hills with small pines, pale pink-blue sky | snowy spruces; snow banks along roads |
 | **Mountains** | grey rocky peaks with snow caps above an alpine meadow | spruces |
-| **Desert** | warm sky, a bigger sun, dunes with shaded lee sides, red mesas | rocks |
+| **Desert** | warm sky, a bigger sun, low dunes with shaded lee sides, gravel | acacias and rocks |
+
+A hike climbs what the setting has: a rocky peak under snow with a flag in the mountains and in winter, a forested ridge with
+a cloud in the tropics, round hills in the countryside, the headland on a coast, bare rock behind the dunes in the desert.
+Snow lies only in the first two. By the sea, people run, skate and ride parallel to the water, and no road ends in it.
 
 Water sports and open-water swimming keep their figures and gear; the water changes around them:
 
@@ -261,7 +265,7 @@ the art should feel right, not be a climate map; Surf mode brings the surf scene
 
 ### 7.5 Implementation (Android)
 
-- Art: `design/sport-art/` (`settings.py`, `gen_local_kt.py` → `SportArtLocalData.kt`). `sportArtScene(motif,
+- Art: `design/sport-art/` (`settings.py`, `land.py`, `gen_local_kt.py` → `SportArtLocalData.kt`). `sportArtScene(motif,
   setting)` picks the land scene, or joins a water scene with the paints and the far shore of its setting
   (`waterPaints`, `waterShore`); `SportArtBackdrop` takes a `setting`.
 - Logic: `core/ui/art/SceneSetting.kt` (`SceneSetting`, `SceneRegions`, `SceneClassifier`,
@@ -274,7 +278,7 @@ The share image shows a scene in four proportions, so a scene is not one fixed p
 
 - **the core** (`Scene.mark`, `figure`, `mark_line`): the figure and its gear, one box per group, always whole;
 - **parts** (`Scene.part`, `sun`), which the image may move or leave out: `Sun` with its reflection, `Prop` (palm, tree, rock,
-  buoy, lighthouse), `Landmark` (summit flag, glass wall), `Scenery` (the small trees of a row) and `Window` (of the hall);
+  buoy), `Landmark` (summit flag, glass wall), `Scenery` (the small trees of a row) and `Window` (of the hall);
 - where the sun may stand (`sun_spans`): a hill or peak may rise over at most 40 % of it, and evenly, as at a real sunset.
 
 Everything else is background and may run out of the picture. The generated data holds the core per sport (`sportCore`) and
@@ -314,8 +318,8 @@ Water boards keep the water scenes and palettes; land boards ride a paved promen
 | Surf, wakesurf, wakeboard, kitesurf (`kite_foiling` too), windsurf, wing foil, SUP, waterski | the original water scenes |
 | Foil (`hydrofoil`, `e_foil`, `surf_foiling`, any other `*foil*`) | a rider flying on a short foil board; a water sport |
 | Snowboard | the winter scene (§8.1) |
-| Skateboard (`skate_boarding`, `skateboarding`, `longboarding`) | a skater pushing along the promenade |
-| Inline skating (`inline_skating`, `roller_skating`) | a skater stroking along the promenade |
+| Skateboard (`skate_boarding`, `skateboarding`, `longboarding`) | a skater rolling along the promenade, low with the arms out |
+| Inline skating (`inline_skating`, `roller_skating`) | a skater pushing off along the promenade, in cuffed boots with four wheels |
 | Scooter (`scooter`, `e_scooter`) | a rider kicking a scooter along the promenade |
 
 ### 8.3 Racket and court sports
@@ -340,8 +344,8 @@ change nothing for them (`SportMotif.isIndoor`, `sceneChanges`).
 
 | Sport (Garmin `typeKey`) | Scene | Where |
 |---|---|---|
-| Road running (`running`, `street_running`) | a road bending away to the sun, the runner running along it | every setting |
-| Trail running (`trail_running`, `ultra_run`, `obstacle_run`) | a trail over the hills | every setting |
+| Road running (`running`, `street_running`) | a promenade along the shore, inland a quiet road that bends away | every setting |
+| Trail running (`trail_running`, `ultra_run`, `obstacle_run`) | a narrow path that winds into the hills | every setting |
 | Track running (`track_running`) | a runner in lane on a tartan track | every setting |
 | Treadmill (`treadmill_running`, `indoor_running`, `virtual_run`) | a runner on the belt facing the console | hall |
 | Road cycling (`road_biking`, `cycling`, `e_bike_fitness`) | a road bike on the road | every setting |

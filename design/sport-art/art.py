@@ -8,8 +8,7 @@ as SVG (previews) and as Kotlin (`SportArtData.kt`), so the previews show exactl
 """
 import contextlib
 import math
-from shapely.geometry import Polygon, MultiPolygon, LineString, Point, box
-from shapely.geometry.polygon import orient
+from shapely.geometry import Polygon, LineString, Point, box
 from shapely.ops import unary_union
 from shapely import affinity
 
@@ -109,10 +108,6 @@ def wave_y(pts, x):
     return pts[-1][1]
 
 
-def slope_deg(pts, x, dx=4):
-    return math.degrees(math.atan2(wave_y(pts, x + dx) - wave_y(pts, x - dx), 2 * dx))
-
-
 # ------------------------------------------------------------------ palette
 # "Barrel Shaka" palette (design.md 7): deep blue -> aqua water, white foam, amber -> coral sunset.
 PAL = {
@@ -128,7 +123,7 @@ PAL = {
         deck='#FFFFFF', rail='#0B3550', accent='#FF7A3D', accent2='#FFC24B', accent3='#E8505B',
         sand=[(0, '#F7DDB0', 1), (1, '#E9BE86', 1)], sand2='#DDAE74',
         hill1='#7FD3B8', hill2='#3FB08F', hill3='#1E8C74', mtn='#6E8FB4', mtn2='#4C6F96', snow='#FFFFFF',
-        road='#7A8E9C', path='#DDA66A', dash='#FFC24B', palm='#0F5C55', trunk='#9A6A3A', tile='#BDEFF0',
+        road='#7A8E9C', path='#DDA66A', dash='#FFC24B', palm='#17766A', palm2='#0F5A54', trunk='#9A6A3A', trunk2='#7A522C', tile='#BDEFF0',
         shadow='#06121F',  # the small shadow under a figure (Scene.shadow)
     ),
     'dark': dict(
@@ -143,7 +138,7 @@ PAL = {
         deck='#EEF6F8', rail='#05223B', accent='#FF8A4A', accent2='#FFC24B', accent3='#F0606A',
         sand=[(0, '#4A3D4A', 1), (1, '#2E2734', 1)], sand2='#3B303D',
         hill1='#1F5F5A', hill2='#174C49', hill3='#103A39', mtn='#2C4766', mtn2='#203752', snow='#D7E9F2',
-        road='#1B2731', path='#8C6A4C', dash='#E0A63E', palm='#1F6E61', trunk='#6B4A2E', tile='#1D5D6E',
+        road='#1B2731', path='#8C6A4C', dash='#E0A63E', palm='#1F6E61', palm2='#16504A', trunk='#6B4A2E', trunk2='#543A24', tile='#1D5D6E',
         shadow='#06121F',
     ),
 }
@@ -217,7 +212,7 @@ class Scene:
     def part(self, kind, whole=None, min_scale=1.0):
         """Everything painted inside the block is one part of the scene that is not its core (docs/ux-art.md 7.6):
 
-        - 'Prop' (palm, tree, buoy, lighthouse): moves sideways to where it is whole, shrinks to [min_scale], or goes
+        - 'Prop' (palm, tree, rock, buoy): moves sideways to where it is whole, shrinks to [min_scale], or goes
         - 'Landmark' (summit flag, glass wall): stays where it is, and goes when there is no room for it
         - 'Scenery' (the small trees of a row): stays where it is, and goes when an edge would cut it
         - 'Window': stays, and goes when the text panel would hide a piece of it
@@ -249,9 +244,14 @@ class Scene:
         self.add(g, solid(PAL['light'][key], a), solid(PAL['dark'][key], a if a_dark is None else a_dark))
 
     def shadow(self, g):
-        """The small flat shadow under a figure (runner.runner_shadow, figures.bike_shadow): part of the core, painted
+        """The small flat shadow under a figure (land_figures.shadow, bikes.bike_shadow): part of the core, painted
         before the figure. A fixed deep blue rather than the ink, which is light in the dark theme."""
         self.addp(g, 'shadow', 0.22, 0.40)
+        self.mark(g)
+
+    def gear(self, g, key, a=1.0, a_dark=None):
+        """Equipment that belongs to the core (bike, board, rucksack, racket ...)."""
+        self.addp(g, key, a, a_dark)
         self.mark(g)
 
     def figure(self, g):
@@ -274,70 +274,18 @@ def add_sky_sea(sc, sun_x=470, sun_r=30, glint=True):
     sea = box(X0, HORIZON, X1, VH + 2)
     sc.add(sea, lin(0, HORIZON, 0, VH, *L['far']), lin(0, HORIZON, 0, VH, *D['far']))
     if sun_x is not None and glint:
-        # sun glints: short horizontal dashes under the sun, shrinking toward the viewer
-        g = []
-        for i, (dy, half) in enumerate([(5, 22), (10, 16), (15, 11), (20, 7)]):
+        add_glint(sc, sun_x, VH)
+
+
+def add_glint(sc, sun_x, bottom):
+    """The reflection of the sun on the water above row [bottom]: short horizontal dashes, shorter toward the viewer."""
+    g = []
+    for i, (dy, half) in enumerate([(5, 22), (10, 16), (15, 11), (20, 7)]):
+        if HORIZON + dy < bottom:
             off = (-1) ** i * 3
             g.append(stroke([(sun_x - half + off, HORIZON + dy), (sun_x + half + off, HORIZON + dy)], 1.8))
-        sc.add(unary_union(g), solid(L['sun_glint'], 0.8), solid(D['sun_glint'], 0.55))
-        sc.sun_layer()
-
-
-# ------------------------------------------------------------------ the run scene's road
-# The run scenes (tropical and every local setting) share one road: it comes in from the left foreground and bends away
-# to a vanishing point under the sun on the right, so the side-on runner, facing right, runs along it. It stays above
-# the scene's bottom row (see `check_bottom_row`).
-RUN_SUN_X = 452
-RUN_ROAD_VP = (RUN_SUN_X, 138)
-RUN_ROAD_BEND = ((420, 170), (330, 198), (150, 198))  # the other three control points of the cubic centre line
-RUN_ROAD_Y = 198  # the near band, straight from the end of the bend out through the left edge
-RUN_ROAD_HW = 14.0  # half-width of the near band
-RUN_RUNNER = (270, 199, 44)  # the runner's feet (x, y) and height: in the near lane, clear of the kerb (`check_feet`)
-
-
-def run_road_centre(n=40):
-    """The road's centre line: (x, y, t) samples of the bend from the vanishing point (t 0) to the near band (t 1)."""
-    (x0, y0), ((x1, y1), (x2, y2), (x3, y3)) = RUN_ROAD_VP, RUN_ROAD_BEND
-    pts = []
-    for i in range(n + 1):
-        t = i / n
-        a, b, c, d = (1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3
-        pts.append((a * x0 + b * x1 + c * x2 + d * x3, a * y0 + b * y1 + c * y2 + d * y3, t))
-    return pts
-
-
-def run_road(sc, winter=False):
-    """Paints the run road on [sc]: asphalt (`road`), kerbs along both edges (`deck`; snow banks in winter) and amber
-    centre dashes (`dash`). The half-width grows along the bend's normal, 1.5 at the vanishing point to 14 on the
-    near band. Returns the asphalt, for `runner.add_runner`."""
-    mid = run_road_centre()
-    near, far = [], []
-    for i, (x, y, t) in enumerate(mid):
-        ax, ay = mid[max(i - 1, 0)][:2]
-        bx, by = mid[min(i + 1, len(mid) - 1)][:2]
-        dx, dy = bx - ax, by - ay
-        ln = math.hypot(dx, dy)
-        nx, ny = dy / ln, -dx / ln  # the normal towards the viewer (down on the near band)
-        hw = 1.5 + (RUN_ROAD_HW - 1.5) * t ** 1.3
-        near.append((x + nx * hw, y + ny * hw))
-        far.append((x - nx * hw, y - ny * hw))
-    near.append((X0, RUN_ROAD_Y + RUN_ROAD_HW))
-    far.append((X0, RUN_ROAD_Y - RUN_ROAD_HW))
-    road = Polygon(far + near[::-1]).buffer(0)
-    sc.addp(road, 'road')
-    if winter:
-        sc.addp(unary_union([stroke(near, 2.4), stroke(far, 2.4)]), 'snow', 0.95, 0.85)
-    else:
-        sc.addp(unary_union([stroke(near, 1.4), stroke(far, 1.4)]), 'deck', 0.55, 0.25)
-    xy = [(x, y) for x, y, _ in mid]
-    dashes = [stroke(xy[i:i + 2], 0.6 + 1.2 * mid[i][2]) for i in range(0, len(mid) - 1, 3)]
-    # The near band continues the bike road's pattern: 14 long every 34.
-    x = mid[-1][0] - 20
-    while x > X0:
-        dashes.append(stroke([(max(x - 14, X0), RUN_ROAD_Y), (x, RUN_ROAD_Y)], 1.8))
-        x -= 34
-    sc.addp(unary_union(dashes), 'dash', 0.95)
-    return road
+    sc.add(unary_union(g), solid(PAL['light']['sun_glint'], 0.8), solid(PAL['dark']['sun_glint'], 0.55))
+    sc.sun_layer()
 
 
 def check_bottom_row(sc):
@@ -353,14 +301,27 @@ def check_bottom_row(sc):
             sc.name, i, part.bounds[0], part.bounds[2])
 
 
+def check_standing(sc):
+    """Fails generation when the sky shows under something that stands on the horizon: the sun, wherever the share image may move
+    it (`sun_spans`). What is painted later has to cover the row under its flat foot."""
+    props = {i for p in sc.parts for i in p['layers']}
+    for part in (p for p in sc.parts if p['kind'] == 'Sun'):
+        x0, _, x1, y1 = part['box']
+        cover = unary_union([g for i, (g, paints) in enumerate(sc.layers) if i > part['layers'][0] and i not in props
+                             and all(p[2] == 1 if p[0] == 'solid' else all(a == 1 for _, _, a in p[5]) for p in paints.values())])
+        for a, b in sun_spans(sc):
+            row = box(a - (x1 - x0) / 2, y1, b + (x1 - x0) / 2, y1 + 0.6)
+            assert row.difference(cover).area < 1e-3, '%s: the sky shows under the sun' % sc.name
+
+
 FOOT_MARGIN = 2.0  # how far inside its surface a sole stands: past the kerb or snow bank (at most 1.2 wide inside)
 
 
-def check_feet(sc, surface, feet):
-    """Fails generation when a sole of [feet] (foot shapes) is not on [surface] (road, path, track) with FOOT_MARGIN to
-    its edges. The sole is the lowest 0.5 of a foot."""
+def check_feet(sc, surface, soles):
+    """Fails generation when one of the [soles], the feet that carry a figure, is not on [surface] (road, path, track) with
+    FOOT_MARGIN to its edges. The sole is the lowest 0.5 of a foot."""
     inside = surface.buffer(-FOOT_MARGIN)
-    for foot in feet:
+    for foot in soles:
         x0, _, x1, y1 = foot.bounds
         sole = foot.intersection(box(x0, y1 - 0.5, x1, y1))
         assert inside.contains(sole), '%s: the foot at x %.1f..%.1f, y %.1f is not on its surface' % (

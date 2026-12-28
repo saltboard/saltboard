@@ -12,7 +12,6 @@ import io.github.saltboard.core.ui.art.SportMotif
 import io.github.saltboard.core.ui.art.sportArtScene
 import io.github.saltboard.core.ui.art.sportCore
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -114,7 +113,7 @@ class ShareScenePlacementTest {
         val width = case.format.widthPx.toFloat()
         val at = checkNotNull(case.place.parts[case.parts.indexOf(sun.first)])
         val before = case.parts.indices.filter { case.parts[it] !== sun.first }.mapNotNull { i ->
-            // A headland is wider than its lighthouse; the other parts are all in their box.
+            // The fronds of a palm reach out of its box; the other parts are all in theirs.
             case.place.parts[i]?.let { place ->
                 val part = case.parts[i]
                 if (part.painted == part.box) place.of(part.box) else part.painted.moved(place.dx)
@@ -151,7 +150,20 @@ class ShareScenePlacementTest {
     }
 
     @Test
-    fun theSummitFlagIsShownWhereItFits() {
+    fun theSunStaysOnTheSideThatLightsTheScene() = check { case ->
+        // Trees, rocks and hills are painted with their dark side away from the sun. Under a map the
+        // free strip is so narrow that the sun may have to stand on the other side.
+        val sun = case.parts.indexOfFirst { it.kind == ScenePartKind.Sun }
+        val at = case.place.parts.getOrNull(sun)
+        if (case.map || at == null || case.motif !in LIT) return@check null
+        val drawn = case.parts[sun].box.centerX
+        val figure = case.core.reach.centerX
+        "the sun moves from $drawn to ${drawn + at.dx}, past the figure at $figure"
+            .takeIf { (drawn < figure) != (drawn + at.dx < figure) }
+    }
+
+    @Test
+    fun theSummitFlagIsShownOnHighPeaksOnly() {
         SceneSetting.entries.forEach { setting ->
             ShareFormat.entries.forEach { format ->
                 val case = Case(
@@ -162,8 +174,11 @@ class ShareScenePlacementTest {
                     tall = false,
                     rightToLeft = false,
                 )
-                val flag = case.shown().firstOrNull { it.first.kind == ScenePartKind.Landmark }
-                assertNotNull("$setting $format", flag)
+                assertEquals(
+                    "$setting $format",
+                    setting == SceneSetting.Mountains || setting == SceneSetting.Winter,
+                    case.shown().any { it.first.kind == ScenePartKind.Landmark },
+                )
             }
         }
     }
@@ -183,6 +198,21 @@ class ShareScenePlacementTest {
             (ShareFormat.Post to true) to 0.099f,
             (ShareFormat.Story to false) to 0.088f,
             (ShareFormat.Story to true) to 0.074f,
+        )
+
+        /** The sports on land, whose props and hills have a light and a dark side. */
+        val LIT = setOf(
+            SportMotif.Run,
+            SportMotif.Trail,
+            SportMotif.Walk,
+            SportMotif.Hike,
+            SportMotif.Bike,
+            SportMotif.Gravel,
+            SportMotif.Mtb,
+            SportMotif.Track,
+            SportMotif.Skateboard,
+            SportMotif.InlineSkate,
+            SportMotif.Scooter,
         )
 
         /** Swimmers lie in the water. */

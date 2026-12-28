@@ -14,7 +14,7 @@ import os
 import re
 
 import families
-from art import check_bottom_row, sun_spans
+from art import check_bottom_row, check_standing, sun_spans
 from out import kt_core, kt_paint, kt_part, layer_index, path_d
 
 # SPDX header of the generated file (REUSE, CONTRIBUTING.md "Licence headers"). The year is the year the
@@ -67,6 +67,7 @@ def main():
             sc = fn(k)
             assert sc.split is not None, key
             check_bottom_row(sc)
+            check_standing(sc)
             # The environment is shared by the sports of a family, so no foreground may hide its sun.
             assert sun_spans(sc) == sun_spans(sc, sc.split), '%s: the foreground hides the sun in %s' % (key, k)
             built.append(sc)

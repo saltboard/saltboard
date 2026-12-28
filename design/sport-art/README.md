@@ -7,14 +7,17 @@ Requirements: Python 3 with shapely, cairosvg and Pillow.
 | File | What |
 |---|---|
 | `art.py` | Palette, viewport (600 × 216), geometry helpers, the `Scene` class |
-| `scenes.py` | The tropical scene of every sport (the default); the water sports come from `water.py` |
-| `runner.py` | The runner of the running scenes, with its shadow and its feet on the surface |
-| `figures.py` | The people of the land, snow and pool scenes: riders, swimmer, walker, hiker, a road bike with its rider |
+| `scenes.py` | The tropical scene of every sport (the default), from `water.py` and `land.py`, and the pool |
+| `land.py` | The land scenes in every setting: run, trail run, walk, hike, cycling, strength, cardio, with their roads and paths |
+| `land_figures.py` | The people of the land scenes, posed by the angles of their limbs: runner, walker, hiker, skateboarder, inline skater, scooter rider |
+| `bikes.py` | The bikes with their riders: road, gravel, mountain, trainer |
+| `props.py` | Palms, trees, dune grass, acacias, rocks and signs, lit from the side of the sun |
+| `figures.py` | The people of the snow, court and pool scenes, and the geometry that all figures share |
 | `water.py` | The scenes of the water sports and open-water swimming |
-| `water_figures.py` | The people of the water scenes, posed by their joints |
+| `water_figures.py` | The people of the water scenes, posed by their joints; `person`, on which the land figures are built too |
 | `water_gear.py` | Water, boats, boards, foil and spray, with the checks of a water scene (`WaterScene`) |
 | `water_shore.py` | The far shores of the inland waters and how they join a water scene |
-| `settings.py` | The local settings: land scenes per setting, water palettes |
+| `settings.py` | The settings: a palette, sky, backdrop and ground for each, and the water palettes |
 | `out.py` | SVG and Kotlin writers |
 | `gen_kt.py` | Writes `SportArtData.kt` (tropical scenes) |
 | `gen_local_kt.py` | Writes `SportArtLocalData.kt` (land scenes per setting, water paints and far shores, ground colours) |
@@ -40,19 +43,20 @@ Every figure (share scenes, water-sport icons) follows these:
   smaller, as it is farther away), a kite is much larger than the rider and high on long lines, a windsurf mast is about
   twice the rider's height, a SUP board 1.85 and its paddle about 1.2 rider heights, a water ski about one, a kiteboard
   or wakeboard 0.8, a foil mast half a rider height, a road-bike wheel about 0.37 rider heights.
-- **People** are one-colour silhouettes in the scene ink (`figures.py`), posed by joints with two-bone IK so limbs
+- **People** are one-colour silhouettes in the scene ink, posed by joints with two-bone IK so limbs
   always connect; no faces or detail. Limbs are tapered capsules, wide at the body and narrow at the hands and feet,
-  and a closing pass rounds the joints, so the outline has no lumps.
-- **Shadow:** a figure standing on the ground (runner, cyclist) casts a small flat ellipse under it in a fixed deep
-  blue (`Scene.shadow`), part of the core.
-- **Feet:** both soles of a runner stand on the road, path or track, at least 2 units inside its edges, so clear of the
-  kerb and the snow bank. `check_feet` in `art.py` fails generation otherwise; `RunnerFeetTest` checks the generated
-  scenes. A road that rises across the figure leaves less room, so the figure stands where it is flat enough.
-- **Run road:** the road comes in from the left foreground and bends away to a vanishing point under the sun
-  (x 452) on the right, so the side-on runner, facing right, runs along it in the near lane (`run_road` in `art.py`,
-  shared by the tropical scene and every local setting). The scene does not mirror in right-to-left languages.
-- **Road:** the light road is a mid grey (`road` in `art.py` and `settings.py`), so the dark ink keeps at least 3:1 on
-  it in every setting (`LocalSceneArtTest`).
+  and a closing pass rounds the joints, so the outline has no lumps. Shoes, a cap, a helmet, a rucksack or a vest may take
+  an accent colour: they tell the sport and keep the feet readable in a small picture.
+- **Shadow:** a figure on the ground (runner, walker, hiker, cyclist, skater) casts a small flat ellipse under it in a fixed
+  deep blue (`Scene.shadow`), part of the core.
+- **Feet:** the soles that carry a figure stand on the road, path or track, at least 2 units inside its edges, so clear of the
+  kerb and the snow bank (`check_feet` in `art.py`): both of a walker and a hiker, only the back toe of a runner.
+  `RunnerFeetTest` checks the generated scenes.
+- **Stride** (`check_stride` in `land_figures.py`): a runner is at toe-off. The back leg is almost straight (at most 15 degrees
+  bent), the front thigh lifted 45 to 60 degrees with the foot clear of the ground, the elbows bent about 90 degrees, the arms
+  opposite to the legs. Both feet on the ground would be a lunge.
+- **Road:** the light road is a mid grey and the light paving a pale stone (`road`, `paving`), so the ink keeps at least 3:1 on
+  them in every setting (`LocalSceneArtTest`).
 
 | Sport | Pose |
 |---|---|
@@ -67,8 +71,13 @@ Every figure (share scenes, water-sport icons) follows these:
 | Waterski | Parallel bent legs, a foot on each ski, leaning back, straight arms, handle at the waist |
 | Open-water swim | The body in one line with the head just under the surface, one arm recovering, the other reaching ahead, a small kick; a cap no larger than the head and a bright tow float on a visible leash, half a float behind the feet |
 | Pool swim | Freestyle swimmer with a cap, high-elbow recovery, kick splash behind |
-| Run, trail run, walk, hike | Lean runner (build 0.8) mid-stride, 10° forward lean, front foot reaching ahead, back toe pushing off the ground, arms bent and swinging opposite the legs, feet shown; upright walker; hiker leaning into the slope with a pole |
-| Cycling | Real road-bike geometry, seated rider with hands on the hoods |
+| Run, trail run, track, treadmill | Toe-off: see Stride; a 9° forward lean. On a trail with a small vest and a cap, running into the picture |
+| Walk | Heel strike: the front leg straight on its heel, the back foot rolling over the toe, the arms swinging opposite to the legs |
+| Hike | Up a slope of 12°, the front foot higher on the path, a rucksack, two poles, one planted ahead and one behind |
+| Skateboard | Rolling sideways, a foot over each truck, knees bent 45 to 95 degrees, shoulders turned, arms out |
+| Scooter | Upright behind a tall handlebar, one foot on the deck, the other swung back from the push, a helmet |
+| Inline skating | Low over the bent gliding leg, the other one stretched behind and to the side, so its wheels stand lower in the picture; cuffed boots with four wheels |
+| Cycling | Real geometry; a seated rider with the hands on the hoods, on the mountain bike standing with the hips back; helmet, shoes on the pedals, the chain on the visible right side |
 | Strength, indoor cardio | No figure: still lifes (kettlebell and dumbbell; heartbeat line) |
 
 `preview_sports.py` renders every sport's scene with its figure (`previews/sports-{light,dark}.png`) to check these.
@@ -91,6 +100,26 @@ A water scene begins with the sky, the sun, the far water and the reflection of 
 same place in each (`SHORE_AT`). Its water is `flat` for the towed sports, `calm` or `chop` for the others. What is under
 water is painted whole and then covered by a thin layer of water (`veil`).
 
+## Land scenes
+
+Every land scene is built for all six settings from the same figure at the same place (`kt_core` checks it).
+
+- **Run road:** inland a quiet road without a centre line comes in from the left foreground and bends away on the right
+  (`run_road` in `land.py`), so the side-on runner, facing right, runs along it. By the sea he runs on a promenade parallel to
+  the water. No road ends in the sea. The scene does not mirror in right-to-left languages.
+- **Shore:** deep blue at the horizon, turquoise over the sand bank, pale at the beach, a line of foam and a strip of wet sand.
+  A verge or a low wall lies between a road and the beach.
+- **Palms:** a slender curved trunk with a swollen base and long, feathered, drooping fronds, two to three times as tall as the
+  figure in a post, in uneven groups. The trunk and the heart of the crown have to be whole; the fronds may leave the picture.
+- **Nothing floats:** what stands on the horizon goes down behind the land in front of it. `check_standing` in `art.py` fails
+  generation when the sky shows under the sun, wherever the share image may put it.
+- **Light:** a scene knows where its sun stands (`sun_x`), and trees, rocks and peaks are dark on the other side
+  (`props.lit`). The hills and peaks leave a gap for the sun (`PASS`). `ShareScenePlacementTest` checks that the sun stays
+  on its side of the figure in an image without a map.
+- **Mountains:** snow caps and a summit flag only in the mountains and in winter; a rounded forested ridge in the tropics, hills
+  in the countryside, a headland that slopes into the water on a coast, bare rock behind the dunes in the desert.
+- **Footprints** only on sand and snow; elsewhere there is a path.
+
 ## Core and parts
 
 The share image moves the sun and the props of a scene, so each scene says what is what (`docs/ux-art.md` §7.6):
@@ -109,5 +138,5 @@ The share image moves the sun and the props of a scene, so each scene says what 
 The share image repeats the scene's bottom row (y 215.5 to 216) down to the image's bottom edge
 (`SportArtBackdrop`). A layer either stays above that row or covers it across the whole width (`X0` to `X1`), such
 as the ground or the sea; a road, path or trail that ends in the row would continue below the scene as a column with
-a corner. The run road, the trail path and the singletrack stay at y 212 or above. `check_bottom_row` in `art.py`
+a corner. The run road, the paths and the singletrack stay at y 212 or above. `check_bottom_row` in `art.py`
 fails generation when a layer breaks the rule; `ShareSceneBottomRowRenderTest` checks the rendered share image.

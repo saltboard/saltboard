@@ -7,11 +7,12 @@
 """
 import os
 
+import land
 import scenes
 import settings
 import water_shore
 from out import kt_core, kt_scene, path_d
-from art import check_bottom_row
+from art import check_bottom_row, check_standing
 # SPDX header of the generated file (REUSE, CONTRIBUTING.md "Licence headers"). The year is the year the
 # file was first generated: it stays on every regeneration, never the current year or a range.
 # REUSE-IgnoreStart
@@ -28,7 +29,8 @@ parts=[]; mx=0; total=0; cores=[]
 for k,fn in NAMES.items():
     sc=scenes.SCENES[k]()
     check_bottom_row(sc)
-    local=[settings.LAND[k](st) for st in settings.SETTINGS] if k in settings.LAND else []
+    check_standing(sc)
+    local=[land.LAND[k](st) for st in settings.SETTINGS] if k in land.LAND else []
     cores.append('        SportMotif.%s -> %s' % (fn, kt_core([sc]+local)))
     for g,_ in sc.layers:
         n=len(path_d(g)); mx=max(mx,n); total+=n
@@ -38,6 +40,7 @@ inland_when, inland_cores = [], []
 for k, fn in water_shore.INLAND.items():
     sc = fn()
     check_bottom_row(sc)
+    check_standing(sc)
     parts.append(kt_scene(sc, 'scene%sInland' % NAMES[k]))
     inland_when.append('    SportMotif.%s -> scene%sInland()' % (NAMES[k], NAMES[k]))
     inland_cores.append('    SportMotif.%s -> %s' % (NAMES[k], kt_core([sc])))

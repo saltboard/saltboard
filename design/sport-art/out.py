@@ -38,8 +38,16 @@ def polys(g):
     return []
 
 
-def path_d(g, simplify=0.12):
-    g = g.simplify(simplify, preserve_topology=True)
+ROUND = (10, 90)  # the width of figures, wheels and props, whose round outlines are kept finer than drops and landscape
+
+
+def widest(g):
+    """The width of the widest piece of [g]."""
+    return max((p.bounds[2] - p.bounds[0] for p in polys(g) if not p.is_empty), default=0)
+
+
+def path_d(g):
+    g = g.simplify(0.05 if ROUND[0] < widest(g) < ROUND[1] else 0.12, preserve_topology=True)
     d = ''
     for p in polys(g):
         if p.is_empty:

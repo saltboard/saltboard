@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 # SPDX-License-Identifier: Apache-2.0
 
-"""The people of the water scenes (water.py): one-colour silhouettes posed by their joints.
+"""The people of the water and land scenes (water.py, land_figures.py): one-colour silhouettes posed by their joints.
 
 Unlike `figures.rider`, a `person` has shoulders and hips of their own width, since a board rider stands sideways and shows
 the chest, and feet with a heel and a toe. Every joint is given and nothing is stretched: a hand or foot that its limb
@@ -33,6 +33,7 @@ class Body:
     hands: tuple
     knee_flex: tuple  # degrees each knee is bent, 0 = straight
     elbow_flex: tuple  # the same for the elbows
+    shoes: tuple  # the shape of each foot
 
 
 def two_bones(root, end, l1, l2, bend, what):
@@ -78,21 +79,21 @@ def person(h, hip, neck, feet, hands, knees, elbows, soles, shoulders=0.0, hips=
     a = math.atan2(sy, sx) + math.radians(look)
     head = (neck[0] + math.cos(a) * NECK * h, neck[1] + math.sin(a) * NECK * h)
     parts += [Point(head).buffer(HEAD * h * skull, quad_segs=16), taper(neck, head, 0.045 * r, 0.036 * r)]
-    bent, elbow_flex = [], []
+    bent, elbow_flex, shoes = [], [], []
     for i in (0, 1):
         knee = two_bones(socket[i], feet[i], THIGH * h, SHIN * h, knees[i], 'leg %d' % i)
         bent.append(flex(socket[i], knee, feet[i]))
         parts += [taper(socket[i], knee, 0.062 * r, 0.047 * r), taper(knee, feet[i], 0.047 * r, 0.03 * r)]
         heel, toe = [(feet[i][0] + dx * h, feet[i][1] + dy * h) for dx, dy in soles[i]]
-        parts.append(unary_union([Point(feet[i]).buffer(0.03 * r), Point(heel).buffer(0.02 * r),
+        shoes.append(unary_union([Point(feet[i]).buffer(0.03 * r), Point(heel).buffer(0.02 * r),
                                   Point(toe).buffer(0.018 * r)]).convex_hull)
         elbow = two_bones(shoulder[i], hands[i], UPPER_ARM * h * arms[i], FOREARM * h * arms[i], elbows[i], 'arm %d' % i)
         elbow_flex.append(flex(shoulder[i], elbow, hands[i]))
         parts += [taper(shoulder[i], elbow, 0.041 * r, 0.032 * r), taper(elbow, hands[i], 0.032 * r, 0.025 * r),
                   Point(hands[i]).buffer(0.029 * r)]
     # A closing pass fills the notches where the limbs meet the body.
-    shape = unary_union(parts).buffer(0.022 * h, quad_segs=8).buffer(-0.022 * h, quad_segs=8)
-    return Body(shape, head, tuple(hip), tuple(feet), tuple(hands), tuple(bent), tuple(elbow_flex))
+    shape = unary_union(parts + shoes).buffer(0.022 * h, quad_segs=8).buffer(-0.022 * h, quad_segs=8)
+    return Body(shape, head, tuple(hip), tuple(feet), tuple(hands), tuple(bent), tuple(elbow_flex), tuple(shoes))
 
 
 def frame(x, y, h, facing=1, rot=0.0):

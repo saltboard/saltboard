@@ -12,23 +12,26 @@ each distinct environment and foreground once and the app joins them (SportArtFa
 - Winter sports always get snow: their environment is the alpine one in every setting except the tropical one, which
   is Surf mode's nonchalant twist (a piste running down to a tropical beach, a palm under snow, a surfboard stuck in
   the snow like a pair of skis outside a lodge).
-- Land sports (skate, inline, scooter, outdoor courts, track, gravel, MTB) take the setting's environment.
+- Land sports (skate, inline, scooter, outdoor courts, track, gravel, MTB) take the setting's environment (settings.py).
 - Indoor sports (badminton, table tennis, squash, treadmill, indoor bike) look the same everywhere.
 """
 import math
+import random
 
 from shapely import affinity
-from shapely.geometry import LineString, Point, Polygon, box
+from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
-import scenes
+import props
 import settings
 from art import HORIZON, PAL, VH, X0, X1, board, lin, solid, stroke
-from figures import bike_shadow, gravel_bike, mtb, rider, trainer_bike, treadmill
-from figures import (alpine_skier, scooter_rider, skateboarder, ski_tourer, skater, snowboarder, snowshoer,
-                     xc_classic, xc_skater)
-from runner import add_runner, runner
-from settings import LocalScene, fill_below, line, peaks_shape, pine, snowcaps
+from bikes import add_bike, bike_shadow, gravel_bike, mtb, trainer_bike, turned
+from figures import (alpine_skier, ground_shadow, ice_skater, rider, ski_tourer, snowboarder, snowshoer, treadmill, xc_classic,
+                     xc_skater)
+from land import BY_THE_SEA, add_person, add_shoes, beside_both, promenade
+from land_figures import inline_skater, runner, scooter_rider, skateboarder
+from props import pine
+from settings import LocalScene, fill_below, line, snowcaps
 
 APP_SETTINGS = ['tropical'] + settings.SETTINGS
 
@@ -52,11 +55,6 @@ class FamScene(LocalScene):
     def fig(self, g):
         """A person in the scene ink, part of the core."""
         self.figure(g)
-
-    def gear(self, g, key, a=1.0, a_dark=None):
-        """Equipment that belongs to the core (skis, board, racket ...)."""
-        self.addp(g, key, a, a_dark)
-        self.mark(g)
 
 
 # ------------------------------------------------------------------ winter environment
@@ -94,6 +92,18 @@ def board_in_snow(sc, x, y, s=1.0):
     sc.addp(affinity.scale(Point(x, y + 1).buffer(9 * s, quad_segs=12), 1, 0.3), 'ground2', 0.8, 0.8)
 
 
+def alpine_peaks():
+    """The outline of the peaks behind every snow sport, and its summits and valleys in turn."""
+    r = random.Random(7)
+    base, x, up = HORIZON + 4, X0, True
+    pts = []
+    while x < X1:
+        x += 84 * r.uniform(0.6, 1.1)
+        pts.append((x, base - (r.uniform(40, 62) if up else r.uniform(8, 22)) * 1.25))
+        up = not up
+    return Polygon([(X0, base)] + pts + [(X1 + 50, base), (X1 + 50, VH + 2), (X0, VH + 2)]).buffer(0), pts
+
+
 def winter_env(sc, ground_y=150):
     """The environment of a winter sport: alpine peaks above snowy hills, or the Surf-mode twist in the tropical
     setting. The ground is snow in both."""
@@ -118,7 +128,7 @@ def winter_env(sc, ground_y=150):
     sun = Point(140, HORIZON + 2).buffer(22, quad_segs=24).intersection(box(X0, -2, X1, HORIZON))
     sc.addg(sun, 'sun', HORIZON - 22, HORIZON)
     sc.sun(sun)
-    mtn, pk = peaks_shape(base=HORIZON + 4, seed=7, height=1.25, spacing=84)
+    mtn, pk = alpine_peaks()
     sc.addp(mtn, 'back2')
     sc.addp(mtn.intersection(unary_union([Polygon([(x, y), (x + 52, HORIZON + 6), (x + 6, HORIZON + 6)])
                                           for x, y in pk[::2]])), 'ground2')
@@ -139,7 +149,7 @@ def twist_props(sc, palm_x=178, palm_y=176, board_x=430, board_y=172, palm_s=0.9
     if sc.app_setting != 'tropical':
         return
     kind = 'Scenery' if slope else 'Prop'
-    with sc.part(kind, min_scale=scenes.PALM_MIN_SCALE):
+    with sc.part(kind, min_scale=props.MIN_SCALE):
         palm_snowy(sc, palm_x, palm_y, palm_s, lean=7)
     with sc.part(kind):
         board_in_snow(sc, board_x, board_y, board_s)
@@ -310,7 +320,7 @@ def ice_skate(k):
     sc.addp(lake.buffer(-3), 'far' if False else 'ground2', 0.55, 0.6)
     sc.addp(unary_union([stroke([(200 + 30 * j, 186 + 4 * (j % 3)), (236 + 30 * j, 188 + 4 * (j % 3))], 0.7)
                          for j in range(6)]).intersection(lake), 'snow', 0.9, 0.8)
-    body, skates = skater((300, 190), h=42)
+    body, skates = ice_skater((300, 190), h=42)
     twist_props(sc, palm_y=172, board_y=170)
     sc.fig(body)
     sc.gear(skates, 'ink', 0.95, 0.9)
@@ -318,62 +328,65 @@ def ice_skate(k):
 
 
 # ------------------------------------------------------------------ land environment (every setting)
-def land_env(sc, ground_y=150, props=((178, 160, 0.75), (430, 158, 0.65)), sun_x=440):
-    """The setting's sky, backdrop, ground and side props (palms in the tropics, dune grass, trees, snowy pines,
-    spruces or rocks elsewhere)."""
-    settings.sky(sc, sun_x, 28)
-    settings.backdrop(sc, sun_x)
-    settings.ground(sc, ground_y, wavy=False)
-    for i, (x, y, s) in enumerate(props):
-        settings.prop(sc, x, y, s, seed=i * 2)
+def land_env(sc, ground_y=150):
+    """The setting's sky, backdrop, ground and side props: a group of them, and a smaller one on the side of the sun."""
+    settings.env(sc, ground_y)
+    beside_both(sc, 196, 392, 164, 163)
 
 
-def promenade(sc, y=176):
-    """A paved path across the scene (a beach promenade in the tropics, a park path elsewhere): asphalt with a pale
-    kerb and joint lines; part of the environment, shared by the skate, inline and scooter scenes."""
-    sc.addp(box(X0, y - 8, X1, y + 12), 'road')
-    sc.addp(box(X0, y - 9.5, X1, y - 7.5), 'deck', 0.55, 0.25)
-    sc.addp(unary_union([box(x, y - 7.5, x + 0.8, y + 12) for x in range(X0, X1, 46)]), 'deck', 0.12, 0.08)
+PATH_Y = 184  # where the wheels touch the promenade
+
+
+def path_env(sc):
+    """The paved path of the skate, inline and scooter scenes: a promenade above the beach, a park path inland."""
+    land_env(sc)
+    if sc.setting in BY_THE_SEA:
+        promenade(sc, 170, 193)
+        return
     if sc.setting == 'winter':
-        sc.addp(box(X0, y - 11, X1, y - 8.5), 'snow', 0.95, 0.85)
+        sc.addp(box(X0, 168, X1, 170.5), 'snow', 0.95, 0.85)
+    sc.addp(box(X0, 170, X1, 193), 'paving')
+    sc.addp(unary_union([box(X0, 170, X1, 171.2), box(X0, 191.8, X1, 193)]), 'kerb')
+    joints = [Polygon([(x + (300 - x) * 0.18, 171), (x + (300 - x) * 0.18 + 0.7, 171), (x + 0.9, 192), (x, 192)])
+              for x in range(X0 - 60, X1 + 60, 52)]
+    sc.addp(unary_union(joints), 'stone', 0.45, 0.6)
 
 
 # ------------------------------------------------------------------ board family (land)
-PATH_Y = 180  # where the wheels touch the promenade
-
-
 def skate(k):
-    sc = FamScene('Skateboarding: a skater pushing along the promenade', k)
-    land_env(sc)
-    promenade(sc)
+    sc = FamScene('Skateboarding: a skater rolling along the promenade, low with the arms out', k)
+    path_env(sc)
     sc.foreground()
-    body, deck, trucks = skateboarder(302, PATH_Y, h=44)
-    sc.fig(body)
-    sc.gear(trucks, 'ink', 0.95, 0.9)
+    body, deck, wheels = skateboarder(300, PATH_Y, 55)
+    sc.shadow(ground_shadow(300, PATH_Y + 0.2, 17, 1.6))
+    sc.gear(wheels, 'ink', 0.95, 0.9)
+    sc.fig(body.shape)
     sc.gear(deck, 'accent')
     return sc
 
 
 def inline(k):
-    sc = FamScene('Inline skating: a skater stroking along the promenade', k)
-    land_env(sc)
-    promenade(sc)
+    sc = FamScene('Inline skating: a skater pushing off along the promenade', k)
+    path_env(sc)
     sc.foreground()
-    body, skates = skater((300, PATH_Y), h=44, wheels=True)
+    body, boots, wheels = inline_skater(300, PATH_Y, 48)
+    sc.shadow(ground_shadow(293, PATH_Y + 1.6, 20, 2.2))
     sc.fig(body)
-    sc.gear(skates, 'accent3')
+    sc.gear(boots, 'accent3')
+    sc.gear(wheels, 'ink', 0.95, 0.9)
     return sc
 
 
 def scooter(k):
     sc = FamScene('Scooter: a rider kicking a scooter along the promenade', k)
-    land_env(sc)
-    promenade(sc)
+    path_env(sc)
     sc.foreground()
-    body, frame, wheels = scooter_rider(304, PATH_Y, h=44)
-    sc.fig(body)
-    sc.gear(frame, 'accent')
+    body, frame, wheels, lid = scooter_rider(300, PATH_Y, 49)
+    sc.shadow(ground_shadow(302, PATH_Y + 0.2, 21, 1.6))
+    sc.gear(frame, 'accent2')
+    sc.fig(body.shape)
     sc.gear(wheels, 'ink', 0.95, 0.9)
+    sc.gear(lid, 'accent2')
     return sc
 
 
@@ -667,18 +680,6 @@ RACKET = {'tennis': tennis, 'padel': padel, 'pickleball': pickleball, 'badminton
 
 
 # ------------------------------------------------------------------ running and cycling
-def add_bike_parts(sc, b, frame='accent'):
-    """A bike from figures.py: wheels and parts in ink, the frame in an accent, then the rider."""
-    sc.gear(b['wheels'], 'ink', 0.95, 0.9)
-    if 'trainer' in b:
-        sc.gear(b['trainer'], 'ink', 0.8, 0.75)
-    sc.gear(b['frame'], frame)
-    if 'bag' in b:
-        sc.gear(b['bag'], 'ink', 0.85, 0.8)
-    sc.gear(b['parts'], 'ink', 0.95, 0.9)
-    sc.fig(b['rider'])
-
-
 def track(k):
     sc = FamScene('Track running: a runner in lane on the tartan of a stadium track', k)
     land_env(sc)
@@ -690,8 +691,9 @@ def track(k):
            lin(0, 166, 0, VH, (0, '#7A3A27', 1), (1, '#5E2C1F', 1)))
     sc.add(unary_union([stroke([(X0, y), (X1, y)], 0.7 + 0.12 * i) for i, y in enumerate((167, 175, 185, 197, 211))]),
            solid('#FFFFFF', 0.9), solid('#FFFFFF', 0.6))
-    sc.add(unary_union([stroke([(232, 178), (232, 183)], 1.0)]), solid('#FFFFFF', 0.9), solid('#FFFFFF', 0.6))
-    add_runner(sc, tartan, 300, 191, 46)
+    f = runner(300, 192.5, 46)
+    add_person(sc, f, tartan, f.body.shoes[1:])
+    add_shoes(sc, f, 'accent2')
     return sc
 
 
@@ -703,7 +705,9 @@ def treadmill_run(k):
     frame, belt = treadmill(300, gy, M)
     sc.gear(frame, 'ink', 0.85, 0.8)
     sc.gear(belt, 'rail', 0.95, 1.0)
-    sc.fig(runner(296, gy - 0.2 * M, 44))
+    f = runner(300, gy - 0.2 * M, 44)
+    sc.fig(f.body.shape)
+    add_shoes(sc, f)
     return sc
 
 
@@ -712,34 +716,33 @@ MTB_LOW = 204.5  # the lowest centre line of the singletrack: its edges stay abo
 
 
 def mtb_y(x):
-    """The singletrack's centre line at x: falling to the right at MTB_ANGLE, eased off smoothly (same slope where
-    it starts) so it never passes MTB_LOW."""
+    """The singletrack's centre line at x: falling to the right at MTB_ANGLE, eased off smoothly at both ends, so that it
+    never passes MTB_LOW and never climbs over the horizon."""
     y = 178 + (x - 300) * math.tan(math.radians(MTB_ANGLE))
-    knee = MTB_LOW - 6
-    return y if y <= knee else MTB_LOW - 6 * math.exp(-(y - knee) / 6)
+    low, high = MTB_LOW - 6, 162
+    if y > low:
+        return MTB_LOW - 6 * math.exp(-(y - low) / 6)
+    return y if y >= high else high - 6 * (1 - math.exp((y - high) / 6))
 
 
 def mtb_ride(k):
     sc = FamScene('Mountain biking: a rider in the attack position on a rocky singletrack', k)
-    land_env(sc)
+    settings.env(sc, 146)
+    props.beside(sc, 190 if sc.sun_x >= 300 else 372, 158)
     sc.foreground()
-    # the singletrack: a dirt ribbon falling gently to the right, with rocks along it
-    ang = MTB_ANGLE
-    t = math.tan(math.radians(ang))
-    # it levels off near the bottom (centre at most 204.5), so it stays above the scene's bottom row
-    trail = [(x, mtb_y(x)) for x in range(X0, X1 + 1, 10)]
-    sc.addp(stroke(trail, 14), 'path')
-    sc.addp(stroke([(x, y + 6) for x, y in trail], 2.2), 'ground2', 0.6, 0.7)
-    rocks = unary_union([affinity.scale(Point(x, 178 + (x - 300) * t + 4).buffer(3.2, quad_segs=6), 1.5, 0.8)
-                         for x in (196, 222, 372, 410)])
-    sc.addp(rocks, 'back2' if k != 'tropical' else 'trunk', 0.9, 0.9)
+    # The hillside that the singletrack crosses, then the track itself: a dirt ribbon that falls gently to the right.
+    trail = [(x, mtb_y(x)) for x in range(X0, X1 + 1, 6)]
+    slope = 'verge' if k in BY_THE_SEA else 'ground2'
+    sc.addp(fill_below([(x, y - 9 - 1.2 * math.sin(x / 13)) for x, y in trail]), slope)
+    sc.addp(stroke(trail, 13), 'path')
+    sc.addp(stroke([(x, y + 5.6) for x, y in trail], 1.8), 'stone2', 0.5, 0.6)
+    props.stones(sc, [(x, mtb_y(x) + dy, r) for x, dy, r in ((188, -6, 4.0), (197, -5, 2.4), (214, 6, 2.6), (356, 7, 4.4), (366, 8, 2.6),
+                                                            (398, -6, 3.0), (150, 6, 3.4), (440, 6, 3.4))])
     rx = 262
-    b = mtb(rx, 178 + (rx - 300) * t, 13.6)
-    sc.shadow(affinity.rotate(bike_shadow(rx, 178 + (rx - 300) * t, 13.6, wheel=0.74, base=1.2), ang,
-                              origin=(rx, 178 + (rx - 300) * t)))
-    for key in ('wheels', 'frame', 'parts', 'rider'):
-        b[key] = affinity.rotate(b[key], ang, origin=(rx, 178 + (rx - 300) * t))
-    add_bike_parts(sc, b, 'accent3')
+    gy = mtb_y(rx) + 1.5
+    b = turned(mtb(rx, gy, 13.6), MTB_ANGLE, (rx, gy))
+    sc.shadow(turned({'shadow': bike_shadow(rx, gy, 13.6, wheel=0.74, base=1.2)}, MTB_ANGLE, (rx, gy))['shadow'])
+    add_bike(sc, b, 'accent3')
     return sc
 
 
@@ -747,15 +750,20 @@ def gravel(k):
     sc = FamScene('Gravel riding: a gravel bike with a frame bag on a dirt road', k)
     land_env(sc)
     sc.foreground()
-    sc.addp(box(X0, 170, X1, 186), 'path')
-    import random
+    road = box(X0, 170, X1, 189)
+    sc.addp(road, 'path')
     r = random.Random(5)
-    stones = unary_union([Point(r.uniform(X0, X1), r.uniform(172, 185)).buffer(r.uniform(0.5, 1.1), quad_segs=4)
-                          for _ in range(260)])
-    sc.addp(stones, 'ground2', 0.7, 0.8)
-    sc.shadow(bike_shadow(276, 182, 15))
-    add_bike_parts(sc, gravel_bike(276, 182, 15), 'accent2')
-    sc.addp(powder(270, 180, dirx=-1, n=6, spread=16, rise=5, size=0.8, seed=9), 'path', 0.8, 0.8)
+    # Two pale wheel tracks, and loose stones between and beside them, never on a tyre.
+    sc.addp(unary_union([fill_below(line(y, 0.5, 120, y)).difference(fill_below(line(y + 3.4, 0.5, 90, y))) for y in (173, 181.4)]),
+            'kerb', 0.22, 0.1)
+    loose = [Point(r.uniform(*settings.SEEN), r.uniform(171, 188)).buffer(r.uniform(0.5, 1.1), quad_segs=1) for _ in range(130)]
+    sc.addp(unary_union([p for p in loose if not (258 < p.centroid.x < 340 and p.centroid.y < 184)]), 'stone2', 0.75, 0.8)
+    if k not in ('winter', 'desert'):
+        blades = [Polygon([(x + d, 190.5), (x + d * 1.8, 190.5 - up), (x + d + 1.6, 190.5)])
+                  for x, up in ((x + r.uniform(-9, 9), r.uniform(3, 6)) for x in range(*settings.SEEN, 26)) for d in (-2.0, 0.0, 2.0)]
+        sc.addp(unary_union(blades), 'verge' if k in BY_THE_SEA else 'ground2')
+    sc.shadow(bike_shadow(276, 183, 15))
+    add_bike(sc, gravel_bike(276, 183, 15), 'accent2')
     return sc
 
 
@@ -764,7 +772,7 @@ def indoor_bike(k):
     hall_env(sc)
     sc.foreground()
     sc.shadow(bike_shadow(270, 196, 15))
-    add_bike_parts(sc, trainer_bike(270, 196, 15))
+    add_bike(sc, trainer_bike(270, 196, 15))
     return sc
 
 

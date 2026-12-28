@@ -856,12 +856,11 @@ of clarity. Palette: the app palette (section 7): deep blue → aqua water, whit
   holding the wing up), SUP (an upright paddler), waterski (a skier leaning back on two skis). Land sports and swims have
   a person too: runner, trail runner, walker, hiker (backpack, pole), cyclist on a road bike, freestyle swimmer in the pool
   and in open water; strength and indoor cardio stay still lifes. People are one-colour silhouettes in the scene ink
-  built from tapered limbs with no lumps at the joints (`design/sport-art/figures.py`); the
-  runner is a lean figure mid-stride with visible feet, and the runner and the cyclist cast a small flat shadow on the
-  ground. The light road is a mid grey, so the dark ink keeps at least 3:1 on it in every setting. Boards point their nose where the rider travels, fins
+  built from tapered limbs with no lumps at the joints (`design/sport-art/`); the
+  runner is at toe-off, with only the back toe on the ground, and people on the ground cast a small flat shadow. The light road is a mid grey, so the dark ink keeps at least 3:1 on it in every setting. Boards point their nose where the rider travels, fins
   under the tail; equipment keeps real proportions to a person (`design/sport-art/README.md`, Figure rules).
-  Other sports: run (a road that comes in from the left foreground and bends away to the sun on the right, so the
-  side-on runner runs along it), trail run (hill trail), walk (beach with footprints), hike (peaks with a summit flag),
+  Other sports: run (a promenade parallel to the shore), trail run (a path that winds into green hills), walk (beach with
+  footprints), hike (a path up to a forested ridge),
   pool swim (lane ropes), open water (course buoys), cycling (road bike), strength (kettlebell and dumbbell on the beach),
   indoor cardio (heartbeat line over the sea). Mapping from `typeKey`: `SportMotif.fromTypeKey` (treadmill, indoor cycling and
   rowing count as indoor cardio). Each layer has a light paint (pale dawn sky, so dark status-bar icons stay readable) and a
@@ -904,14 +903,14 @@ of clarity. Palette: the app palette (section 7): deep blue → aqua water, whit
   column with a corner. The generator checks it (`check_bottom_row`) and `ShareSceneBottomRowRenderTest` checks that
   the image's last row is one colour.
 - **Local scenes (`docs/ux-art.md` §7):** the sport scenes follow where the activity started. Six settings:
-  Tropical (default, the scenes above), Coast (dune grass, cool sea, lighthouse), Countryside (green hills, trees),
-  Winter (snow, snowy spruces, pale sky), Mountains (rocky peaks, alpine meadow), Desert (dunes, mesas). Land sports
+  Tropical (default, the scenes above), Coast (dune grass, cool sea, headland), Countryside (green hills, trees),
+  Winter (snow, snowy spruces, pale sky), Mountains (rocky peaks, alpine meadow), Desert (dunes, acacias). Land sports
   get their own scene per setting (`SportArtLocalData.kt`); water sports keep their figures and gear, take a cool or
   cold palette on the sky, sun and water, and have a far shore everywhere but on a coast. `SceneClassifier` picks
   the setting offline (`SceneSetting.kt`, Natural Earth table `SceneRegionData.kt`); "Surf mode" (Settings →
   Appearance, and a switch on the Share screen) always uses the tropical scenes. Today and the background scenes are
   unchanged.
-- **Sources:** the sport-art generator (`art.py`, `scenes.py`, `figures.py`, `settings.py`, `water*.py`,
+- **Sources:** the sport-art generator (`art.py`, `scenes.py`, `land*.py`, `bikes.py`, `props.py`, `figures.py`, `settings.py`, `water*.py`,
   `gen_kt.py`, `gen_local_kt.py`, previews) lives in `design/sport-art/`; the region table generator is `tools/generate_scene_regions.py`; the
   background-scene generator is `design/surf-scene/surf_scene.py` (writes `SurfSceneData.kt` and
   light/dark preview sheets), that of the beach `design/surf-scene/steps_beach.py` (`StepsBeachData.kt`). Change a generator and regenerate rather than editing the data files. Check each change in
