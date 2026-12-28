@@ -4,11 +4,14 @@
 package io.github.saltboard.qa
 
 import io.github.saltboard.core.ui.art.SceneSetting
+import io.github.saltboard.core.ui.art.SkyLight
 import io.github.saltboard.feature.share.PreviewSport
 import io.github.saltboard.feature.share.ShareFormat
+import io.github.saltboard.feature.share.ShareLook
 import io.github.saltboard.feature.share.ShareMapMode
 import io.github.saltboard.feature.share.ShareOptions
 import io.github.saltboard.feature.share.ShareStyle
+import java.time.LocalTime
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -47,7 +50,7 @@ class QaShareTest {
             case.share,
         )
         assertEquals(
-            "share-image_typical-day_loaded_en_fs100_1080x1920_light_at-run-sunset-story-map.png",
+            "share-image_typical-day_loaded_en_fs100_1080x1920_light_at-run-time-of-day-story-map.png",
             case.fileName,
         )
     }
@@ -130,8 +133,8 @@ class QaShareTest {
         )
             .cases().map { it.fileName.substringAfter("_at-").removeSuffix(".png") }
         assertEquals(6, names.toSet().size)
-        assertTrue(names.toString(), "wakesurf-3-parts-named-sunset-story-map" in names)
-        assertTrue(names.toString(), "wakesurf-2-parts-sunset-story-map" in names)
+        assertTrue(names.toString(), "wakesurf-3-parts-named-time-of-day-story-map" in names)
+        assertTrue(names.toString(), "wakesurf-2-parts-time-of-day-story-map" in names)
         val outing = "data_set" to "two-wakesurf-sessions"
         val screen =
             parse("share-screen", "share_parts=2, share_name=on", outing).cases().single()
@@ -145,10 +148,30 @@ class QaShareTest {
         assertTrue(failure("share-image", "share_name=yes").contains("on, off"))
     }
 
+    /** The hour in the middle of the activity picks the light of "Time of day" and of no other style. */
+    @Test
+    fun theHourShowsEachLight() {
+        val cases = parse("share-image", "share_hour=12.18.22").cases()
+        assertEquals(listOf(12, 18, 22), cases.map { it.share?.hour })
+        assertTrue(cases.first().fileName.endsWith("at-run-time-of-day-12h-story-map.png"))
+        assertTrue(cases.all { FILE_NAME.matches(it.fileName) })
+        val looks = cases.map { case ->
+            val share = checkNotNull(case.share)
+            val hour = checkNotNull(share.hour)
+            val light = SkyLight.at(null, null, null, LocalTime.of(hour, 0))
+            share.style.look(darkTheme = false, light)
+        }
+        assertEquals(listOf(ShareLook.Day, ShareLook.Sunset, ShareLook.Night), looks)
+        assertTrue(failure("share-image", "share_hour=24").contains("0 to 23"))
+        val night = failure("share-image", "share_style=time-of-day.night, share_hour=12")
+        assertTrue(night, night.contains("share_style=time-of-day"))
+        assertTrue(failure("share-screen", "share_hour=12").contains("does not take"))
+    }
+
     @Test
     fun badChoicesFailWithTheAllowedOnes() {
         val style = failure("share-image", "share_style=neon")
-        assertTrue(style, style.contains("all, sunset, night, lagoon, match-theme"))
+        assertTrue(style, style.contains("all, time-of-day, sunset, night, lagoon, match-theme"))
         val scene = failure("share-image", "share_scene=moon")
         assertTrue(scene, scene.contains("default, tropical, coast"))
         val twice = failure("share-image", "share_style=night, share_style=sunset")

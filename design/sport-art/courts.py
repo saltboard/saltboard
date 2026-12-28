@@ -85,8 +85,8 @@ def court_env(sc, x=300, trees=0):
     foot = box(X0, EDGE - 5, X1, EDGE + 1)
     leaves = unary_union([Point(px, EDGE - 11.5).buffer(3.6, quad_segs=4) for px in range(-80, 690, 5)] + [box(X0, EDGE - 11.5, X1, EDGE + 1)])
     green = ('#4E9A6B', '#1D4A3C')
-    sc.add(leaves, *pair(green))
-    sc.add(foot, *pair(('#357A55', '#163A30')))
+    sc.add(leaves, *pair(green), solid('#62B07F'))
+    sc.add(foot, *pair(('#357A55', '#163A30')), solid('#4A9468'))
 
 
 def net(sc, court, post, middle, over=0.0, group='net', near=None, deep=None):
@@ -366,7 +366,7 @@ def table_tennis(k):
     mid, out = (u0 + u1) / 2, half + 0.1525
     mesh_ = v.area((mid, -out, TABLE_H), (mid, out, TABLE_H), (mid, out, TABLE_H + TT_NET), (mid, -out, TABLE_H + TT_NET))
     sc.addp(mesh_, 'rail', 0.55, 0.6)
-    sc.addp(v.line((mid, -out, TABLE_H + TT_NET), (mid, out, TABLE_H + TT_NET), 0.02, 0.9), 'deck')
+    sc.piece(v.line((mid, -out, TABLE_H + TT_NET), (mid, out, TABLE_H + TT_NET), 0.02, 0.9), 'deck')
     sc.mark(top, unary_union(legs), mesh_, group='table')
     hand = f.body.hands[0]
     face, handle, _ = paddle(hand, 128, m, 0.27, 0.17, 0.155)

@@ -66,17 +66,14 @@ class ShareSceneTest {
     }
 
     @Test
-    fun sceneIsTintedPerStyle() {
-        val sunset = ShareSceneTint(SceneLight.Sun, wash = null)
-        val night = ShareSceneTint(SceneLight.Moon, wash = null)
-        assertEquals(sunset, shareSceneTint(ShareStyle.Sunset, darkTheme = false))
-        assertEquals(night, shareSceneTint(ShareStyle.Night, darkTheme = false))
-        val lagoon = shareSceneTint(ShareStyle.Lagoon, darkTheme = true)
-        assertEquals(SceneLight.Sun, lagoon.light)
-        assertEquals(LAGOON_SCENE_WASH, lagoon.wash)
-        // Match theme follows the phone: Sunset in light, Night in dark.
-        assertEquals(sunset, shareSceneTint(ShareStyle.MatchTheme, darkTheme = false))
-        assertEquals(night, shareSceneTint(ShareStyle.MatchTheme, darkTheme = true))
+    fun sceneIsTintedPerLook() {
+        assertEquals(ShareSceneTint(SceneLight.HighSun, null), shareSceneTint(ShareLook.Day))
+        assertEquals(ShareSceneTint(SceneLight.LowSun, null), shareSceneTint(ShareLook.Sunset))
+        assertEquals(ShareSceneTint(SceneLight.Moon, null), shareSceneTint(ShareLook.Night))
+        assertEquals(
+            ShareSceneTint(SceneLight.LowSun, LAGOON_SCENE_WASH),
+            shareSceneTint(ShareLook.Lagoon),
+        )
     }
 
     @Test

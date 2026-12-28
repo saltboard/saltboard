@@ -1,18 +1,19 @@
 # SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 # SPDX-License-Identifier: Apache-2.0
 
-"""What shines in the sky of a scene and its reflection on the water: the sun by day, the moon and the stars at night.
+"""What shines in the sky of a scene and its reflection on the water: the low sun of the evening, the high sun by day with a few clouds, the
+moon and the stars at night.
 
-A scene has both, each in its own light (`Scene.only`), and the app draws the ones of the light that it asks for (docs/ux-art.md
-7.7). The moon stands above the place of the sun, so the lit sides and the shadows of a scene are right for both. It is the moon of
-the beach on the Steps card."""
+A scene has all of them, each in its own light (`Scene.only`), and the app draws the ones of the light that it asks for (docs/ux-art.md
+7.7). The high sun and the moon stand above the place of the low sun, so the lit sides of a scene are right for all of them. They
+are the sun and the moon of the beach on the Steps card."""
 import math
 import random
 
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
-from art import HORIZON, PAL, VH, X0, X1, arc, disc, lin, opaque, rad, solid, stroke
+from art import HORIZON, PAL, VH, X0, X1, arc, by_light, disc, lin, opaque, rad, solid, stroke
 
 # ------------------------------------------------------------------ the sun
 def sun_glint(sc, sun_x, bottom):
@@ -25,6 +26,48 @@ def sun_glint(sc, sun_x, bottom):
     with sc.only('light'):
         sc.add(unary_union(g), solid(PAL['light']['sun_glint'], 0.8))
         sc.reflected('Sun')
+    with sc.only('day'):
+        sc.add(stroke_rows(sun_x, bottom), solid('#FFFFFF', 0.6))
+        sc.reflected('HighSun')
+
+
+def stroke_rows(x, bottom):
+    """The stripes that a sun high over [x] lays on the water above row [bottom]: fewer and narrower than those of a low one."""
+    return unary_union([stroke([(x - half, HORIZON + dy), (x + half, HORIZON + dy)], 1.8) for dy, half in ((5, 12), (11, 7)) if HORIZON + dy < bottom])
+
+
+# ------------------------------------------------------------------ the high sun
+SUN_R = 10.0
+SUN_Y = 84.0  # so that a post, which begins at row 65 or above, shows it whole
+SUN_GLOW = 26.0
+CLOUD = '#FFFFFF'
+
+
+def high_sun(sc, x):
+    """The sun of the day over [x] with its light in the air."""
+    whole = disc(x, SUN_Y, SUN_R)
+    with sc.only('day'), sc.exactly():
+        sc.add(Point(x, SUN_Y).buffer(SUN_GLOW, quad_segs=8), rad(x, SUN_Y, SUN_GLOW, SUN_GLOW, (0.36, '#FFF6C4', 0.75), (0.6, '#FFF6C4', 0.26), (1, '#FFF6C4', 0)))
+        sc.add(whole, lin(0, SUN_Y - SUN_R, 0, SUN_Y + SUN_R, (0, '#FFE873', 1), (1, '#FFCB3D', 1)))
+        sc.sky_light('HighSun', whole, layers=2)
+
+
+def cloud(x, y, w):
+    """A soft cloud [w] wide on a flat foot at row [y]."""
+    puffs = [(-0.30, 0.10, 0.10), (-0.10, 0.17, 0.16), (0.13, 0.13, 0.13), (0.32, 0.08, 0.08)]
+    body = unary_union([Point(x + dx * w, y - up * w).buffer(r * w, quad_segs=5) for dx, up, r in puffs] + [stroke([(x - 0.44 * w, y - 0.045 * w), (x + 0.44 * w, y - 0.045 * w)], 0.09 * w)])
+    return body.buffer(0.03 * w).buffer(-0.03 * w).intersection(box(x - w, y - w, x + w, y))
+
+
+CLOUDS = ((262, 92, 46), (372, 84, 60), (196, 60, 54), (420, 44, 44), (300, 26, 50))
+
+
+def clouds(sc):
+    """A few clouds by day. Each is a part that moves sideways to where it is whole and nothing but the land is before it, or goes."""
+    for at in CLOUDS:
+        with sc.only('day'), sc.part('Cloud'):
+            sc.add(cloud(*at), solid(CLOUD, 0.8))
+        sc.parts[-1]['shape'] = cloud(*at)
 
 
 # ------------------------------------------------------------------ the moon
@@ -117,16 +160,17 @@ def lights(sc, sun, sun_paint):
     with sc.only('light'):
         sc.add(sun, sun_paint)
         sc.sky_light('Sun', sun)
+    high_sun(sc, sc.sun_x)
+    clouds(sc)
     moon(sc, sc.sun_x)
 
 
 def add_sky_sea(sc, sun_x, sun_r):
     """The sky with its lights and the far sea of a water scene. The far shore of a lake is painted after it (`shore_at`)."""
-    L, D = PAL['light'], PAL['dark']
-    sc.add(box(X0, -2, X1, HORIZON + 1), *[lin(0, 0, 0, HORIZON, *P['sky']) for P in (L, D)])
+    sc.add(box(X0, -2, X1, HORIZON + 1), *by_light(lambda P: lin(0, 0, 0, HORIZON, *P['sky'])))
     sun = Point(sun_x, HORIZON + 2).buffer(sun_r, quad_segs=24).intersection(box(X0, -2, X1, HORIZON))
-    lights(sc, sun, lin(0, HORIZON - sun_r, 0, HORIZON, *L['sun']))
-    sc.add(box(X0, HORIZON, X1, VH + 2), *[lin(0, HORIZON, 0, VH, *P['far']) for P in (L, D)])
+    lights(sc, sun, lin(0, HORIZON - sun_r, 0, HORIZON, *PAL['light']['sun']))
+    sc.add(box(X0, HORIZON, X1, VH + 2), *by_light(lambda P: lin(0, HORIZON, 0, VH, *P['far'])))
     sc.shore_at = len(sc.layers)
     sun_glint(sc, sun_x, VH)
 

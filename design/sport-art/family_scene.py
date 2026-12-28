@@ -25,7 +25,7 @@ class FamScene(LocalScene):
 
     def addt(self, g, key, a=1.0, a_dark=None):
         """A paint from the tropical palette whatever the scene's own palette (the Surf-mode twist)."""
-        self.add(g, solid(PAL['light'][key], a), solid(PAL['dark'][key], a if a_dark is None else a_dark))
+        self.add(g, solid(PAL['light'][key], a), solid(PAL['dark'][key], a if a_dark is None else a_dark), solid(PAL['day'][key], a))
 
 
 class IndoorScene(FamScene):

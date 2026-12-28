@@ -11,6 +11,10 @@
     <string name="share_format_story">قصة %1$s</string>
     <string name="share_format_post">منشور %1$s</string>
     <string name="share_style">النمط</string>
+    <string name="share_style_time">وقت اليوم</string>
+    <string name="share_style_time_day">وقت اليوم: ضوء النهار</string>
+    <string name="share_style_time_low_sun">وقت اليوم: شمس منخفضة</string>
+    <string name="share_style_time_night">وقت اليوم: ليل</string>
     <string name="share_style_sunset">غروب</string>
     <string name="share_style_night">ليل</string>
     <string name="share_style_lagoon">بحيرة</string>

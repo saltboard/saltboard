@@ -102,7 +102,7 @@ class ShareJoinedCardRenderTest {
         val scene = checkNotNull(previewModel(case).scene)
         val covers = compose.measuredCovers(CARD)
         val core = sportCore(scene, SceneSetting.Tropical)
-        val parts = sportSceneParts(scene, SceneSetting.Tropical, SceneLight.Sun)
+        val parts = sportSceneParts(scene, SceneSetting.Tropical, SceneLight.LowSun)
         val rect = shareScenePlacement(f, mapShown, core, parts, covers)
             .toImage(core.reach, f.widthPx.toFloat())
         val spaces = shareCoreSpaces(f, mapShown, covers)

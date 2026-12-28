@@ -11,6 +11,10 @@
     <string name="share_format_story">스토리 %1$s</string>
     <string name="share_format_post">게시물 %1$s</string>
     <string name="share_style">스타일</string>
+    <string name="share_style_time">시간대에 맞춤</string>
+    <string name="share_style_time_day">시간대에 맞춤: 낮</string>
+    <string name="share_style_time_low_sun">시간대에 맞춤: 낮은 해</string>
+    <string name="share_style_time_night">시간대에 맞춤: 밤</string>
     <string name="share_style_sunset">노을</string>
     <string name="share_style_night">밤</string>
     <string name="share_style_lagoon">라군</string>

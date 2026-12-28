@@ -11,6 +11,10 @@
     <string name="share_format_story">Story %1$s</string>
     <string name="share_format_post">Post %1$s</string>
     <string name="share_style">Stijl</string>
+    <string name="share_style_time">Tijd van de dag</string>
+    <string name="share_style_time_day">Tijd van de dag: daglicht</string>
+    <string name="share_style_time_low_sun">Tijd van de dag: lage zon</string>
+    <string name="share_style_time_night">Tijd van de dag: nacht</string>
     <string name="share_style_sunset">Zonsondergang</string>
     <string name="share_style_night">Nacht</string>
     <string name="share_style_lagoon">Lagune</string>

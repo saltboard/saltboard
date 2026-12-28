@@ -65,7 +65,7 @@ internal fun ShareOptionsList(
                 ChoiceChip(
                     selected = options.style == s,
                     onClick = { onOptions { it.copy(style = s) } },
-                    label = { Text(styleLabel(s)) },
+                    label = { StyleLabel(s, content.timeOfDay) },
                     canUndo = false,
                 )
             }

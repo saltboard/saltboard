@@ -11,6 +11,10 @@
     <string name="share_format_story">История %1$s</string>
     <string name="share_format_post">Пост %1$s</string>
     <string name="share_style">Стиль</string>
+    <string name="share_style_time">Время суток</string>
+    <string name="share_style_time_day">Время суток: день</string>
+    <string name="share_style_time_low_sun">Время суток: низкое солнце</string>
+    <string name="share_style_time_night">Время суток: ночь</string>
     <string name="share_style_sunset">Закат</string>
     <string name="share_style_night">Ночь</string>
     <string name="share_style_lagoon">Лагуна</string>

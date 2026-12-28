@@ -47,6 +47,11 @@ def half(sc, start, end):
     return layer_rows(sc.layers[start:end]), rows
 
 
+def light_places(sc, end=None):
+    """The places of the suns and the moon, without those of the clouds, before which a slope of the foreground may rise."""
+    return {kind: spans for kind, spans in all_spans(sc, end).items() if isinstance(kind, str)}
+
+
 def main():
     parts, part_names = {}, []
 
@@ -67,8 +72,8 @@ def main():
             check_bottom_row(sc)
             check_standing(sc)
             check_night(sc)
-            # The environment is shared by the sports of a family, so no foreground may hide its sun or moon.
-            assert all_spans(sc) == all_spans(sc, sc.split), '%s: the foreground hides the light of the sky in %s' % (key, k)
+            # The environment is shared by the sports of a family, so no foreground may hide its suns or moon.
+            assert light_places(sc) == light_places(sc, sc.split), '%s: the foreground hides the light of the sky in %s' % (key, k)
             built.append(sc)
             env = part_id(half(sc, 0, sc.split), 'environment of %s in %s' % (key, k))
             fg = part_id(half(sc, sc.split, len(sc.layers)), 'foreground of %s in %s' % (key, k))

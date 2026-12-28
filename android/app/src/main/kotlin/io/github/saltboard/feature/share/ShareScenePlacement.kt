@@ -134,7 +134,7 @@ fun shareScenePlacement(
 
 /**
  * Finds the places of a scene's parts, in viewport units: the light in the sky first, then the lamps and
- * the props in their order.
+ * the props in their order, and the clouds in the sky that is left.
  */
 private class PartPlacer(
     scene: ScenePlacement,
@@ -184,19 +184,21 @@ private class PartPlacer(
         }
         // Beside the figure rather than right above its head, where there is room for that.
         val column = listOfNotNull(core.person?.copy(top = view.top))
-        IN_THE_SKY.forEach { kind ->
+        ScenePartKind.entries.filter { it.isSkyLight }.forEach { kind ->
             settle(kind, blocks = true) { part ->
                 nearest(part, 1f, taken + column) ?: nearest(part, 1f, taken)
             }
         }
         parts.forEachIndexed { i, part ->
-            if (part.kind in IN_THE_SKY) places[i]?.let { suns += it.of(part.box) }
+            if (part.kind.isSkyLight) places[i]?.let { suns += it.of(part.box) }
         }
         // Before the props: a palm may stand anywhere, a lamp lights the way.
         settle(ScenePartKind.Lamp, blocks = true) { part ->
             nearest(part, 1f, taken)?.takeIf { abs(it.dx) <= LAMP_REACH }
         }
-        val dark = parts.indices.none { parts[it].kind in LIGHTS && places[it] != null }
+        val dark = parts.withIndex().none { (i, part) ->
+            places[i] != null && (part.kind.isSkyLight || part.kind == ScenePartKind.Lamp)
+        }
         settle(ScenePartKind.Headlamp, blocks = false) { STAYS.takeIf { dark } }
         settle(ScenePartKind.Scenery, blocks = false) { part ->
             STAYS.takeIf { isWhole(part.box) && suns.none(part.box::overlaps) }
@@ -209,6 +211,9 @@ private class PartPlacer(
                 .takeWhile { it >= part.minScale - SCALE_STEP / 2 }
                 .firstNotNullOfOrNull { scale -> nearest(part, scale, taken) }
         }
+        // Last: a cloud is never behind the leaves of a palm.
+        taken += props + suns.map { it.grown(CLOUD_GAP) }
+        settle(ScenePartKind.Cloud, blocks = true) { part -> nearest(part, 1f, taken) }
         return places.asList()
     }
 
@@ -240,10 +245,10 @@ private class PartPlacer(
             PROP_OVERLAP * minOf(width, other.width)
 
     private companion object {
-        val STAYS = ScenePartPlace(0f, 1f)
+        /** Gap (viewport units) between a cloud and the sun, whose light fills it. */
+        const val CLOUD_GAP = 12f
 
-        val IN_THE_SKY = listOf(ScenePartKind.Sun, ScenePartKind.Moon)
-        val LIGHTS = IN_THE_SKY + ScenePartKind.Lamp
+        val STAYS = ScenePartPlace(0f, 1f)
 
         /** What a box that fills its space exactly may stick out by rounding. */
         const val ROUNDING_PX = 0.5f

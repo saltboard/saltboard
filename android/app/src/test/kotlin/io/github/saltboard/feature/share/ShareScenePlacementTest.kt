@@ -34,7 +34,7 @@ class ShareScenePlacementTest {
         val map: Boolean,
         val tall: Boolean,
         val rightToLeft: Boolean,
-        val light: SceneLight = SceneLight.Sun,
+        val light: SceneLight = SceneLight.LowSun,
     ) {
         val covers = covers(format, map, if (tall) 160f else 0f, rightToLeft)
         val scene = sportArtScene(motif, setting).under(light)
@@ -117,7 +117,7 @@ class ShareScenePlacementTest {
     @Test
     fun nothingStandsBeforeTheSun() = check { case ->
         val shown = case.shown()
-        val sun = shown.firstOrNull { it.first.kind in IN_THE_SKY } ?: return@check null
+        val sun = shown.firstOrNull { it.first.kind.isSkyLight } ?: return@check null
         val width = case.format.widthPx.toFloat()
         val at = checkNotNull(case.place.parts[case.parts.indexOf(sun.first)])
         val before = case.parts.indices.filter { case.parts[it] !== sun.first }.mapNotNull { i ->
@@ -145,6 +145,30 @@ class ShareScenePlacementTest {
     }
 
     @Test
+    fun aCloudStandsAloneInTheSky() = check { case ->
+        val width = case.format.widthPx.toFloat()
+        val clouds = case.parts.indices.filter {
+            case.parts[it].kind == ScenePartKind.Cloud && case.place.parts[it] != null
+        }
+        fun box(i: Int): SceneBox {
+            val at = checkNotNull(case.place.parts[i])
+            return case.place.toImage(at.ofPainted(case.parts[i]), width)
+        }
+        clouds.firstNotNullOfOrNull { i ->
+            val before = case.parts.indices.filter { other ->
+                val kind = case.parts[other].kind
+                other != i && case.place.parts[other] != null &&
+                    (kind.isSkyLight || kind in listOf(ScenePartKind.Prop, ScenePartKind.Cloud))
+            }.map(::box) + case.core.boxes.map { case.place.toImage(it, width) }
+            val dx = checkNotNull(case.place.parts[i]).dx
+            when {
+                !case.parts[i].clearOfLand(dx) -> "a hill hides a part of cloud $i"
+                else -> before.firstOrNull(box(i)::overlaps)?.let { "cloud $i touches $it" }
+            }
+        }
+    }
+
+    @Test
     fun mostScenesKeepTheirSunAndAPropInAPost() {
         // The rules above also hold for an empty scene, so what they must leave is checked here.
         val posts = cases.filter { it.format == ShareFormat.Post && !it.map && !it.tall }
@@ -154,6 +178,9 @@ class ShareScenePlacementTest {
                 with.size.toFloat()
         }
         assertTrue("suns ${share(ScenePartKind.Sun)}", share(ScenePartKind.Sun) >= 0.5f)
+        val high = share(ScenePartKind.HighSun)
+        assertTrue("high suns $high", high >= 0.8f)
+        assertTrue("clouds ${share(ScenePartKind.Cloud)}", share(ScenePartKind.Cloud) >= 0.8f)
         assertTrue("moons ${share(ScenePartKind.Moon)}", share(ScenePartKind.Moon) >= 0.8f)
         assertTrue("lamps ${share(ScenePartKind.Lamp)}", share(ScenePartKind.Lamp) >= 0.8f)
         assertTrue("props ${share(ScenePartKind.Prop)}", share(ScenePartKind.Prop) >= 0.8f)
@@ -184,7 +211,7 @@ class ShareScenePlacementTest {
     fun theSunStaysOnTheSideThatLightsTheScene() = check { case ->
         // Trees, rocks and hills are painted with their dark side away from the sun. Under a map the
         // free strip is so narrow that the sun may have to stand on the other side.
-        val sun = case.parts.indexOfFirst { it.kind in IN_THE_SKY }
+        val sun = case.parts.indexOfFirst { it.kind.isSkyLight }
         val at = case.place.parts.getOrNull(sun)
         if (case.map || at == null || case.motif !in LIT) return@check null
         val drawn = case.parts[sun].box.centerX
@@ -278,7 +305,7 @@ class ShareScenePlacementTest {
     fun aSummitFlagThatIsWholeStaysWhenItDoesNotFitInWithTheHiker() {
         // A title on two lines makes the panel of a story this much taller.
         val covers = covers(ShareFormat.Story, map = false, extra = 100f, rightToLeft = false)
-        val scene = sportArtScene(SportMotif.Hike, SceneSetting.Mountains).under(SceneLight.Sun)
+        val scene = sportArtScene(SportMotif.Hike, SceneSetting.Mountains).under(SceneLight.LowSun)
         val core = sportCore(SportMotif.Hike, SceneSetting.Mountains)
         val place = shareScenePlacement(ShareFormat.Story, false, core, scene.parts, covers)
         val flag = scene.parts.indexOfFirst { it.kind == ScenePartKind.Landmark }
@@ -326,9 +353,6 @@ class ShareScenePlacementTest {
             SportMotif.InlineSkate,
             SportMotif.Scooter,
         ) + SportMotif.entries.filter { it.isWinter }
-
-        /** What lights a scene from the sky. */
-        val IN_THE_SKY = setOf(ScenePartKind.Sun, ScenePartKind.Moon)
 
         /** Swimmers lie in the water. */
         val LYING = setOf(SportMotif.PoolSwim, SportMotif.OpenWater)

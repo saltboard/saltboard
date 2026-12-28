@@ -67,7 +67,7 @@ class ShareCardModel(
     /** The sport scene of the backdrop ([shareScene]); null draws the generic surf backdrop. */
     val scene: SportMotif? = null,
     /** How [scene] is painted for the chosen style. */
-    val sceneTint: ShareSceneTint = ShareSceneTint(SceneLight.Sun, wash = null),
+    val sceneTint: ShareSceneTint = ShareSceneTint(SceneLight.LowSun, wash = null),
     /** Where [scene] is set (docs/ux-art.md §7); tropical in "Surf mode". */
     val sceneSetting: SceneSetting = SceneSetting.Tropical,
     /** "Show Saltboard": the app icon and name in the pill; the Garmin line always stays. */

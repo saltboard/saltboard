@@ -12,6 +12,10 @@
     <string name="share_format_story">限時動態 %1$s</string>
     <string name="share_format_post">貼文 %1$s</string>
     <string name="share_style">樣式</string>
+    <string name="share_style_time">時段</string>
+    <string name="share_style_time_day">時段：白天</string>
+    <string name="share_style_time_low_sun">時段：太陽低垂</string>
+    <string name="share_style_time_night">時段：夜晚</string>
     <string name="share_style_sunset">日落</string>
     <string name="share_style_night">夜晚</string>
     <string name="share_style_lagoon">潟湖</string>

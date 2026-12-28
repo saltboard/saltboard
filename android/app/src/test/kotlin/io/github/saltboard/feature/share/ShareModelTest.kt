@@ -89,8 +89,6 @@ class ShareModelTest {
         assertEquals(options, ShareOptions.decode(options.encode()))
         assertEquals(ShareOptions(), ShareOptions.decode(null))
         assertEquals(ShareOptions(), ShareOptions.decode("Banner|Neon|3D"))
-        assertEquals(ShareStyle.Night, ShareStyle.MatchTheme.resolve(darkTheme = true))
-        assertEquals(ShareStyle.Sunset, ShareStyle.MatchTheme.resolve(darkTheme = false))
     }
 
     /** Choices stored without the name switch keep everything else; the name stays hidden. */

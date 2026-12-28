@@ -12,6 +12,7 @@ import io.github.saltboard.core.ui.session.waveCount
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.fit.GarminProducts
 import io.github.saltboard.data.model.ActivityRuns
+import io.github.saltboard.data.model.ActivitySummary
 import io.github.saltboard.data.model.GarminProductNames
 import io.github.saltboard.data.repository.JoinedSession
 import io.github.saltboard.data.repository.PartState
@@ -74,6 +75,7 @@ fun joinedShareContent(
         deviceModel = shared(each) { it.deviceModel },
         notFromGarmin = ready.any { it.notFromGarmin },
         sweatMl = null,
+        timeOfDay = shareLight(sessions.mapNotNull { it.shareTime }, outingPlace(loaded, ready)),
         parts = sessions.mapIndexed { i, session ->
             val next = sessions.getOrNull(i + 1)?.span
             SharePart(
@@ -89,6 +91,12 @@ fun joinedShareContent(
         },
     )
 }
+
+/** Where the outing began: the start of the first of the [loaded] sessions that has a position. */
+private fun outingPlace(loaded: List<SessionLoad.Ready?>, ready: List<ShareContent>): LatLon? =
+    loaded.filterNotNull().zip(ready).firstNotNullOfOrNull { (session, content) ->
+        startPlace(session.activity.summaryDTO ?: ActivitySummary(), content.tracks.single())
+    }
 
 /** The value every part has in common; null when one differs or is not loaded. */
 private fun shared(parts: List<ShareContent?>, value: (ShareContent) -> String?): String? =

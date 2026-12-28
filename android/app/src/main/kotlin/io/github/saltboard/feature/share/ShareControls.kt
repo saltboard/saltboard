@@ -13,9 +13,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.art.SceneLight
 import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.components.ConnectedChoiceRow
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
@@ -120,9 +123,30 @@ internal fun sceneSettingLabel(setting: SceneSetting): Int = when (setting) {
     SceneSetting.Desert -> R.string.scene_setting_desert
 }
 
+/** The name of [style]; for "Time of day" TalkBack also says which light the image has ([timeOfDay]). */
 @Composable
-internal fun styleLabel(style: ShareStyle): String = stringResource(
+internal fun StyleLabel(style: ShareStyle, timeOfDay: SceneLight) {
+    val spoken = stringResource(
+        when (timeOfDay) {
+            SceneLight.HighSun -> R.string.share_style_time_day
+            SceneLight.LowSun -> R.string.share_style_time_low_sun
+            SceneLight.Moon -> R.string.share_style_time_night
+        },
+    ).takeIf { style == ShareStyle.TimeOfDay }
+    Text(
+        styleName(style),
+        modifier = if (spoken == null) {
+            Modifier
+        } else {
+            Modifier.semantics { contentDescription = spoken }
+        },
+    )
+}
+
+@Composable
+private fun styleName(style: ShareStyle): String = stringResource(
     when (style) {
+        ShareStyle.TimeOfDay -> R.string.share_style_time
         ShareStyle.Sunset -> R.string.share_style_sunset
         ShareStyle.Night -> R.string.share_style_night
         ShareStyle.Lagoon -> R.string.share_style_lagoon

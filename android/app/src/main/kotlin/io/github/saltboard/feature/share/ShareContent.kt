@@ -5,6 +5,7 @@ package io.github.saltboard.feature.share
 
 import io.github.saltboard.core.metric.SessionSport
 import io.github.saltboard.core.ui.art.SceneClassifier
+import io.github.saltboard.core.ui.art.SceneLight
 import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.art.SportMotif
 import io.github.saltboard.core.ui.session.SessionMetric
@@ -47,6 +48,8 @@ data class ShareContent(
      * phone from the start point, date and elevation; the coordinates never leave the device.
      */
     val sceneSetting: SceneSetting = SceneSetting.Tropical,
+    /** The light of the style "Time of day" ([shareLight]); the image never says the time itself. */
+    val timeOfDay: SceneLight = SceneLight.LowSun,
     /** The joined sessions, two or more; empty for one activity. */
     val parts: List<SharePart> = emptyList(),
 ) {
@@ -88,7 +91,8 @@ fun buildShareContent(
         notFromGarmin = notFromGarmin,
         sweatMl = s.waterEstimated?.takeIf { it > 0.0 },
         units = units,
-        sceneSetting = sceneSetting(activity.typeKey, s, track),
+        sceneSetting = sceneSetting(activity.typeKey, s, startPlace(s, track)),
+        timeOfDay = shareLight(listOf(s.shareTime), startPlace(s, track)),
     )
 }
 
@@ -100,15 +104,16 @@ private fun trackOf(details: ActivityDetails?, fit: ActivityRuns?): List<LatLon>
         if (p.valid == false) null else lat to lon
     }
 
-/** The start point (or the track's first point) picks the local scene, on the phone only. */
-private fun sceneSetting(typeKey: String, s: ActivitySummary, track: List<LatLon>): SceneSetting {
-    val start = s.startLatitude?.let { lat -> s.startLongitude?.let { lat to it } }
-        ?: track.firstOrNull()
-    return SceneClassifier.classify(
+/** The start point, or the track's first point; null without a position. */
+internal fun startPlace(s: ActivitySummary, track: List<LatLon>): LatLon? =
+    s.startLatitude?.let { lat -> s.startLongitude?.let { lat to it } } ?: track.firstOrNull()
+
+/** The [start] picks the local scene, on the phone only. */
+private fun sceneSetting(typeKey: String, s: ActivitySummary, start: LatLon?): SceneSetting =
+    SceneClassifier.classify(
         lat = start?.first,
         lon = start?.second,
         date = s.startLocalDateTime?.toLocalDate(),
         elevationM = s.minElevation?.takeIf { !s.elevationUnreliable },
         motif = SportMotif.fromTypeKey(typeKey),
     )
-}

@@ -10,7 +10,7 @@ from shapely import affinity
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
-from art import PAL, VH, X0, X1, disc, lin, place, solid, stroke
+from art import PAL, VH, X0, X1, by_light, disc, lin, place, solid, stroke
 from figures import stroke_line
 from water_figures import HEAD, frame, person, polygon
 from water_gear import (WaterScene, calm, chop, curve, drops, flat, foil_board, hull_water, plume, ribbon, tow_boat, veil,
@@ -26,7 +26,7 @@ def soles(facing, front=(-0.03, 0.07), back=(-0.03, 0.07)):
 
 def shade(sc, shape, y0, y1, keys, stops=(0, 0.5, 1)):
     """Fills [shape] with a vertical gradient of water colours, which the water palettes recolour."""
-    sc.add(shape, *[lin(0, y0, 0, y1, *[(o, P[k], 1) for o, k in zip(stops, keys)]) for P in (L_, D_)])
+    sc.add(shape, *by_light(lambda P: lin(0, y0, 0, y1, *[(o, P[k], 1) for o, k in zip(stops, keys)])))
 
 
 def wakesurf():
@@ -90,9 +90,9 @@ def wakeboard():
     body = person(h, P(-0.13, 0.245), P(-0.235, 0.555), (P(0.17, 0.06), P(-0.19, 0.06)), (P(0.02, 0.40), P(0.02, 0.37)),
                   (1, 1), (-1, -1), soles(-1), shoulders=0.04, hips=0.03, look=-14)
     boots = body.shape.intersection(unary_union([Point(f).buffer(0.08 * h) for f in body.feet])).buffer(0.5)
-    sc.addp(stroke_line(bar, 2.2), 'accent2')
+    sc.piece(stroke_line(bar, 2.2), 'accent2')
     sc.rider(body, [bar])
-    sc.addp(boots, 'accent3')
+    sc.piece(boots, 'accent3')
     sc.spray(drops(x + 14, y + 26, 1, 16, 16, n=10, seed=5))
     return sc
 
@@ -213,9 +213,9 @@ def kitesurf():
                   (1, 1), (-1, -1), soles(-1), shoulders=0.03, hips=0.03, look=-12)
     sc.addp(stroke([hook, bar_mid], 1.2), 'accent2')
     sc.rider(body, [bar])
-    sc.addp(stroke_line([P(0.055, 0.475), P(-0.085, 0.485)], 0.07 * h), 'accent3')
-    sc.addp(stroke_line(bar, 2.0), 'accent2')
-    sc.addp(unary_union([stroke_line([(f[0] - 2.6, f[1] + 0.6), (f[0] + 2.4, f[1] + 0.9)], 2.4) for f in body.feet]), 'accent3')
+    sc.piece(stroke_line([P(0.055, 0.475), P(-0.085, 0.485)], 0.07 * h), 'accent3')
+    sc.piece(stroke_line(bar, 2.0), 'accent2')
+    sc.piece(unary_union([stroke_line([(f[0] - 2.6, f[1] + 0.6), (f[0] + 2.4, f[1] + 0.9)], 2.4) for f in body.feet]), 'accent3')
     sc.spray(plume(x + 15, y + 2, 1, 30, 18, seed=2))
     return sc
 
@@ -330,7 +330,7 @@ def sup():
     blade = place(affinity.scale(Point(0, 0).buffer(1, quad_segs=20), 0.075 * h, 0.17 * h), *mid, math.degrees(math.atan2(-ux, uy)) - 8)
     shaft = stroke_line([grip, (blade_top[0] + ux * 0.24 * h, blade_top[1] + uy * 0.24 * h)], 1.7)
     handle = stroke_line([(grip[0] - uy * 2.6, grip[1] + ux * 2.6), (grip[0] + uy * 2.6, grip[1] - ux * 2.6)], 2.4)
-    sc.addp(blade, 'accent')
+    sc.piece(blade, 'accent')
     assert blade.bounds[1] >= surface - 1.0, 'the blade is %.1f above the water' % (surface - blade.bounds[1])
     veil(sc, blade, surface, a=0.25)
     sc.addp(unary_union([stroke([(mid[0] - r, surface + 0.6 * i), (mid[0] + r * 0.8, surface + 0.6 * i)], 1.1)
@@ -365,7 +365,7 @@ def waterski():
                       (x + dx - 0.50 * h, y + dy - 5.0), (x + dx - 0.57 * h, y + dy - 9.4)])
         g = ribbon(line, [3.0, 3.6, 3.6, 3.0, 1.4])
         sc.addp(affinity.translate(g, 0, 1.4), 'rail')
-        sc.addp(g, key)
+        sc.piece(g, key)
         sc.mark(g)
         return g
 
@@ -377,7 +377,7 @@ def waterski():
                   (1, 1), (-1, -1), soles(-1), shoulders=0.0, hips=0.01, look=-20)
     sc.straight(body, 35)
     bar = ((waist[0], waist[1] - 4), (waist[0], waist[1] + 4))
-    sc.addp(stroke_line(bar, 2.2), 'accent2')
+    sc.piece(stroke_line(bar, 2.2), 'accent2')
     sc.rider(body, [bar])
     sc.spray(plume(x + 17, y + 1, 1, 26, 17, seed=6))
     return sc
@@ -403,7 +403,7 @@ def freestyle(sc, x, y, h, colour, hand=(0.375, 0.10), leash=False):
     hx, hy = (body.head[0] - x) / h, (y - body.head[1]) / h
     cap = skull.intersection(polygon([P(hx - 0.1, hy + 0.1), P(hx + 0.1, hy + 0.1), P(hx + 0.1, hy + 0.012), P(hx - 0.1, hy - 0.034)]))
     assert cap.bounds[2] - cap.bounds[0] <= 0.14 * h, 'the cap is larger than a head'
-    sc.addp(cap, colour)
+    sc.piece(cap, colour)
     sc.addp(Point(P(hx + 0.043, hy - 0.014)).buffer(0.014 * h), 'glass')
     veil(sc, body.shape, y, key='w2', a=0.4)
     return P, body
@@ -413,9 +413,9 @@ def open_water():
     sc = WaterScene('Open-water swim: freestyle past two buoys, a bright tow float behind the swimmer', 1, sun_x=440)
     calm(sc)
     # At night the far one stands beside the path of the moon, in which it would look like a sun, and both are dim.
-    for bx, by, r, light in ((196, 150, 9, None), (410, 142, 6, 'light'), (320, 142, 6, 'dark')):
+    for bx, by, r, lights in ((196, 150, 9, None), (410, 142, 6, ('light', 'day')), (320, 142, 6, ('dark',))):
         buoy = disc(bx, by - r * 0.6, r).intersection(box(bx - r - 1, by - 3 * r, bx + r + 1, by + 1))
-        with sc.only(light) if light else contextlib.nullcontext(), sc.exactly(), sc.part('Prop'):
+        with sc.only(*lights) if lights else contextlib.nullcontext(), sc.exactly(), sc.part('Prop'):
             sc.add(buoy, solid(L_['accent']), solid('#BE6A48'))
             sc.addp(box(bx - r, by - r * 0.9, bx + r, by - r * 0.5).intersection(buoy), 'deck', 0.95, 0.65)
             sc.addp(stroke([(bx - r * 1.6, by + 1.5), (bx + r * 1.6, by + 1.5)], 1.4), 'foam', 0.8, 0.6)
@@ -424,7 +424,7 @@ def open_water():
     float_ = affinity.scale(Point(P(-1.04, 0.035)).buffer(1, quad_segs=20), 0.12 * h, 0.062 * h)
     gap = body.shape.bounds[0] - float_.bounds[2]
     assert gap >= 0.45 * (float_.bounds[2] - float_.bounds[0]), 'the float is %.1f from the feet' % gap
-    sc.addp(float_, 'accent')
+    sc.piece(float_, 'accent')
     sc.addp(box(P(-1.065, 0)[0], 0, P(-1.015, 0)[0], VH).intersection(float_), 'deck', 0.95, 0.9)
     sc.mark(float_)
     veil(sc, float_, y + 0.6, a=0.5)

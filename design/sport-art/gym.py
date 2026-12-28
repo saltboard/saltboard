@@ -43,7 +43,7 @@ def rowing(k):
     sc.gear(g['seat'], 'ink')
     sc.gear(g['rest'], 'ink')
     sc.gear(g['screen'], 'ink')
-    sc.gear(g['chain'], 'accent3')
+    sc.cord(g['chain'], 'accent3')
     sc.figure(body.shape)
     sc.gear(unary_union(body.shoes).buffer(0.1), 'accent2')
     sc.gear(g['handle'], 'accent3')
@@ -74,10 +74,10 @@ def cardio(k):
     f, (front, back), handles = rope_jumper(302, gy, h)
     check_feet(sc, mat, f.body.shoes[1:])
     sc.shadow(ground_shadow(302, gy + 0.5, 15, 1.7))
-    sc.gear(back, 'accent')
+    sc.cord(back, 'accent')
     sc.figure(f.body.shape)
     add_shoes(sc, f, 'accent2')
-    sc.gear(front, 'accent')
+    sc.cord(front, 'accent')
     sc.gear(handles, 'accent2')
     return sc
 

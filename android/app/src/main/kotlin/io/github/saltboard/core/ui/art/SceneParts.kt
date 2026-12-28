@@ -24,7 +24,10 @@ enum class ScenePartKind {
     /** The sun and its reflection: moves along the horizon to where it is whole and free, or goes. */
     Sun,
 
-    /** The moon with its light in the air and on the water: has the places of the sun, higher up. */
+    /** The sun of the day with its light in the air and on the water: like [Sun], higher up. */
+    HighSun,
+
+    /** The moon with its light in the air and on the water: has the places of the [HighSun]. */
     Moon,
 
     /** A street lamp or a floodlight with its light: moves sideways to where it is whole, or goes. */
@@ -42,8 +45,15 @@ enum class ScenePartKind {
     /** A small tree of a row: stays, and goes where something would cut it. */
     Scenery,
 
+    /** A cloud: moves sideways to where it is whole and only the land is before it, or goes. */
+    Cloud,
+
     /** The windows of the hall: may run out of the picture, but go when the panel would hide a piece. */
     Window,
+    ;
+
+    /** Whether it is what lights a scene from its sky. */
+    val isSkyLight: Boolean get() = this == Sun || this == HighSun || this == Moon
 }
 
 /** The centres x (viewport units) from [from] to [to]. */
@@ -56,7 +66,7 @@ data class SceneSpan(val from: Float, val to: Float) {
 /**
  * The [layers] (indexes) of a scene that are one part. [box] is what has to be whole and [painted] all of
  * it, which is more for a palm, whose fronds may run out of the picture. [spans] are the places where
- * no hill or peak hides the sun or the moon; null for the other parts, which stand in front of the land.
+ * no hill or peak hides the light of the sky or a cloud; null for the other parts, which stand in front of the land.
  */
 data class ScenePart(
     val kind: ScenePartKind,
@@ -73,6 +83,14 @@ data class ScenePart(
 /** The sun, whose layers are the disc and its reflection. */
 internal fun sunPart(layers: List<Int>, box: SceneBox, spans: List<SceneSpan>) =
     ScenePart(ScenePartKind.Sun, layers, box, box, minScale = 1f, spans)
+
+/** The high sun, whose layers are its light in the air, the disc and its reflection. */
+internal fun highSunPart(layers: List<Int>, box: SceneBox, spans: List<SceneSpan>) =
+    ScenePart(ScenePartKind.HighSun, layers, box, box, minScale = 1f, spans)
+
+/** A cloud, which is one layer. */
+internal fun cloudPart(layer: Int, box: SceneBox, spans: List<SceneSpan>) =
+    ScenePart(ScenePartKind.Cloud, listOf(layer), box, box, minScale = 1f, spans)
 
 /** The moon, whose layers are its light in the air, the disc and its reflection. */
 internal fun moonPart(layers: List<Int>, box: SceneBox, spans: List<SceneSpan>) =

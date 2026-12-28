@@ -7,7 +7,7 @@ from shapely import affinity
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
-from art import PAL, VH, X0, X1, disc, lin, solid, stroke
+from art import PAL, VH, X0, X1, by_light, disc, lin, solid, stroke
 from lamps import glow
 from sky import stars
 
@@ -52,8 +52,7 @@ def windows(sc, floor_y, top=WINDOW[0], sill=WINDOW[1], patches=True):
     panes = unary_union([box(m - PANE / 2, top, m + PANE / 2, sill) for m in middles])
     with sc.part('Window', whole=frames):
         sc.add(frames, *pair(('#FFFFFF', '#A39C97')))
-        sky = [PAL[t]['sky'] for t in ('light', 'dark')]
-        sc.add(panes, *[lin(0, top - 30, 0, sill, *stops) for stops in sky])
+        sc.add(panes, *by_light(lambda P: lin(0, top - 30, 0, sill, *P['sky'])))
         stars(sc, within=panes)
         # Trees far outside, so that the panes read as glass.
         crowns = unary_union([affinity.scale(Point(m + dx, sill + 3).buffer(1, quad_segs=6), w, h) for m in middles
@@ -68,7 +67,7 @@ def windows(sc, floor_y, top=WINDOW[0], sill=WINDOW[1], patches=True):
         with sc.only('dark'):
             for m in lamps:
                 glow(sc, m, lamp, 40, '#FFE2A6', 0.6)
-        with sc.only('light'), sc.exactly():
+        with sc.only('light', 'day'), sc.exactly():
             sc.add(unary_union([box(m - 0.6, 0, m + 0.6, lamp) for m in lamps]), solid('#0B3550'))
             sc.add(unary_union([disc(m, lamp, 5.2) for m in lamps]), solid('#FFFDF6'))
     # At night a lamp that is cut by the edge of the image would be a bright splinter there: it goes, and only its light stays.

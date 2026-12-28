@@ -138,7 +138,7 @@ class ShareSceneBottomRowRenderTest {
         return shareScenePlacement(case.format, case.map, core, parts, covers).bottom
     }
 
-    /** The preview model of [case] with its scene setting under the sun or the moon. */
+    /** The preview model of [case] with its scene setting under its light. */
     private fun model(case: Case): ShareCardModel {
         val base = previewModel(
             PreviewCase(

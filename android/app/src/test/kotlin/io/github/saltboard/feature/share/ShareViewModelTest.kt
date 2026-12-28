@@ -188,7 +188,7 @@ class ShareViewModelTest {
         assertNull(s.content)
         // Nothing to remember without a sport.
         vm.update { it.copy(style = ShareStyle.Lagoon) }
-        assertEquals(ShareStyle.Sunset, vm.state.value.options.style)
+        assertEquals(ShareStyle.TimeOfDay, vm.state.value.options.style)
     }
 
     @Test

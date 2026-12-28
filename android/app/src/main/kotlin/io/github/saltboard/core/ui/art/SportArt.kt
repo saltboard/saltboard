@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -32,8 +33,7 @@ import kotlin.math.sin
 
 /*
  * Sport art (design.md "Surf art"): flat vector scenes in the "Barrel Shaka" palette of the app
- * icon (deep blue -> aqua water, white foam, amber -> coral sunset), one per [SportMotif], in a
- * light and a dark variant. The geometry is generated (SportArtData.kt); this file only draws it.
+ * icon (deep blue -> aqua water, white foam, amber -> coral sunset), one per [SportMotif]. The geometry is generated (SportArtData.kt); this file only draws it.
  * A scene is painted under one [SceneLight].
  * Purely decorative: no semantics, no text on it.
  */
@@ -41,6 +41,13 @@ import kotlin.math.sin
 @Immutable
 internal sealed interface ArtPaint {
     data class Solid(val argb: Long) : ArtPaint
+
+    /**
+     * What a person rides, holds or wears by day: a bright colour, close to those of the sky, the snow
+     * and the sand, with a thin line in the ink of the figure around it ([CONTOUR]).
+     */
+    data class Outlined(val argb: Long) : ArtPaint
+
     data class Linear(
         val x0: Float,
         val y0: Float,
@@ -64,21 +71,43 @@ internal sealed interface ArtPaint {
 }
 
 /**
- * What shines on a scene. The two have their own paints, and some shapes are there under one of them
- * only: the sun, or the moon with the stars and the lamps. Which one an image takes is up to its caller.
+ * What shines on a scene. Each has its own paints, and some shapes are there under one of them only.
+ * Which one an image takes is up to its caller ([skyLight]).
  */
-enum class SceneLight { Sun, Moon }
+enum class SceneLight {
+    /** The sun high in a blue sky with a few clouds. */
+    HighSun,
+
+    /** The sun on the horizon in the colours of a sunrise or a sunset. */
+    LowSun,
+
+    /** The moon with the stars, and the lamps of the people. */
+    Moon,
+}
+
+/** The paints of a shape under the low sun, the high sun and the moon, null where it is not there. */
+@Immutable
+internal class ArtPaints(val light: ArtPaint?, val day: ArtPaint?, val dark: ArtPaint?)
 
 /**
- * One filled shape: its outline ([sceneOutline]) in the scene's viewport and its paint under the sun
- * ([light]) and under the moon ([dark]), null where the shape is not there.
+ * One filled shape: its outline ([sceneOutline]) in the scene's viewport and its paint under the low
+ * sun ([light]), the moon ([dark]) and the high sun ([day]), null where the shape is not there.
  */
 @Immutable
-internal class ArtLayer(val d: String, val light: ArtPaint?, val dark: ArtPaint?) {
+internal class ArtLayer(
+    val d: String,
+    val light: ArtPaint?,
+    val dark: ArtPaint?,
+    val day: ArtPaint? = light,
+) {
     fun paint(under: SceneLight): ArtPaint? = when (under) {
-        SceneLight.Sun -> light
+        SceneLight.HighSun -> day
+        SceneLight.LowSun -> light
         SceneLight.Moon -> dark
     }
+
+    /** This shape in other [paints]. */
+    fun painted(paints: ArtPaints) = ArtLayer(d, paints.light, paints.dark, paints.day)
 }
 
 /**
@@ -109,6 +138,9 @@ private class PreparedScene(val scene: ArtScene, light: SceneLight) {
     val paths: List<Path> = scene.layers.map { sceneOutline(it.d) }
     val brushes: List<Brush> = scene.layers.map { checkNotNull(it.paint(light)).brush() }
 
+    /** Whether each layer has a [CONTOUR]. */
+    val outlined: List<Boolean> = scene.layers.map { it.paint(light) is ArtPaint.Outlined }
+
     /** The index of the part that each layer belongs to, null for the core and the background. */
     val partOfLayer: List<Int?> = scene.layers.indices.map { layer ->
         scene.parts.indexOfFirst { layer in it.layers }.takeIf { it >= 0 }
@@ -138,14 +170,14 @@ internal fun sportArtScene(motif: SportMotif, setting: SceneSetting): ArtScene {
     val base = inland ?: sportArtScene(motif)
     val paints = waterPaints(motif, setting)
     val layers = base.layers.mapIndexed { i, layer ->
-        paints[i]?.let { (light, dark) -> ArtLayer(layer.d, light, dark) } ?: layer
+        paints[i]?.let(layer::painted) ?: layer
     }
     val scene = ArtScene(base.width, base.height, layers, base.parts)
     val shore = waterShore(setting)
     return if (shore.isEmpty()) scene else scene.withShore(shore, setting)
 }
 
-/** This water scene with the [shore] of [setting] in the distance, which leaves the sun and the moon whole. */
+/** This water scene with the [shore] of [setting] in the distance, which leaves the lights of its sky whole. */
 private fun ArtScene.withShore(shore: List<ArtLayer>, setting: SceneSetting): ArtScene {
     val parts = parts.map { part ->
         part.copy(
@@ -162,6 +194,8 @@ private fun ArtScene.withShore(shore: List<ArtLayer>, setting: SceneSetting): Ar
 /** The Compose brush of this paint (gradient coordinates in the scene's own units). */
 internal fun ArtPaint.brush(): Brush = when (this) {
     is ArtPaint.Solid -> SolidColor(Color(argb))
+
+    is ArtPaint.Outlined -> SolidColor(Color(argb))
 
     is ArtPaint.Linear -> Brush.linearGradient(
         *stops.map { (offset, argb) -> offset to Color(argb) }.toTypedArray(),
@@ -248,15 +282,20 @@ fun SportArtBackdrop(
     }
 }
 
+/** The line around an [ArtPaint.Outlined] shape (viewport units); the shape covers its inner half. */
+private val CONTOUR = Stroke(width = 1.5f, join = StrokeJoin.Round)
+
 /** All layers of the scene at [place], its parts moved to their places. */
 private fun DrawScope.drawScene(prepared: PreparedScene, place: ScenePlacement) = withTransform({
     translate(size.width / 2f - place.centerX * place.scale, place.top)
     scale(place.scale, place.scale, pivot = Offset.Zero)
 }) {
     val brushes = prepared.brushes
+    val ink = Color(sceneFigureInk(dark = false))
     prepared.paths.forEachIndexed { i, path ->
         val index = prepared.partOfLayer[i]
         if (index == null) {
+            if (prepared.outlined[i]) drawPath(path, ink, style = CONTOUR)
             drawPath(path, brushes[i])
         } else {
             val at = place.parts[index] ?: return@forEachIndexed

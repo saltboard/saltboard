@@ -17,35 +17,43 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import io.github.saltboard.core.ui.art.SceneBox
+import io.github.saltboard.core.ui.art.SceneLight
 import io.github.saltboard.core.ui.theme.PartColors
 import kotlin.math.PI
 import kotlin.math.sin
 
 /**
- * Fixed palette of a share style (3.2): sky gradient, sun or moon, wave bands (back to front), foam,
+ * Fixed palette of a share look (3.2): sky gradient, sun or moon, wave bands (back to front), foam,
  * the frosted panel and its ink. Never dynamic color, so the image looks the same on every phone. Ink contrast on the panel:
  * Sunset 12.3:1, Night 14.0:1; secondary ink at least 6.7:1.
  */
 @Immutable
 data class SharePalette(
     val sky: List<Color>,
-    /** The sun from its top to its foot, or the dark and the lit part of the moon ([night]). */
+    /** The sun from its top to its foot, or the dark and the lit part of the moon ([light]). */
     val disc: Pair<Color, Color>,
     val waves: List<Color>,
     val foam: Color,
-    /** Whether the moon and the stars stand in the sky instead of the sun. */
-    val night: Boolean,
+    /** What stands in the sky: the sun on the horizon or high above it, or the moon with the stars. */
+    val light: SceneLight,
     val panel: Color,
     val ink: Color,
     val inkSecondary: Color,
-    /** Light map style for Sunset and Lagoon, dark for Night. */
+    /** Dark map style for Night, light for the others. */
     val darkMap: Boolean,
     /** The tracks, bars and numbers of joined sessions, at least 3:1 on the panel and the maps. */
     val parts: PartColors = if (darkMap) PartColors.Dark else PartColors.Light,
 ) {
     companion object {
-        fun of(style: ShareStyle): SharePalette = when (style) {
-            ShareStyle.Night -> SharePalette(
+        fun of(look: ShareLook): SharePalette = when (look) {
+            // Sunset with the sky and the sun of the day.
+            ShareLook.Day -> of(ShareLook.Sunset).copy(
+                sky = listOf(Color(0xFF58B9EE), Color(0xFF93D5F6), Color(0xFFD3F0FA)),
+                disc = Color(0xFFFFE873) to Color(0xFFFFCB3D),
+                light = look.light,
+            )
+
+            ShareLook.Night -> SharePalette(
                 sky = listOf(Color(0xFF0A1434), Color(0xFF1A2C5E), Color(0xFF484482)),
                 disc = Color(0xFF4C5C94) to Color(0xFFF3E7C4),
                 waves = listOf(
@@ -56,14 +64,14 @@ data class SharePalette(
                     Color(0xFF0B2546),
                 ),
                 foam = Color(0x66CFF3EC),
-                night = true,
+                light = look.light,
                 panel = Color(0xD60E1C26),
                 ink = Color(0xFFF2F7F8),
                 inkSecondary = Color(0xFFB9C9D2),
                 darkMap = true,
             )
 
-            ShareStyle.Lagoon -> SharePalette(
+            ShareLook.Lagoon -> SharePalette(
                 sky = listOf(Color(0xFFE9FFF9), Color(0xFFC4F5EA), Color(0xFF8DEBDF)),
                 disc = Color(0xFFFFE08A) to Color(0xFFFFB23F),
                 waves = listOf(
@@ -74,14 +82,14 @@ data class SharePalette(
                     Color(0xFF00574D),
                 ),
                 foam = Color(0x99FFFFFF),
-                night = false,
+                light = look.light,
                 panel = Color(0xE0FFFFFF),
                 ink = Color(0xFF003731),
                 inkSecondary = Color(0xFF2F5550),
                 darkMap = false,
             )
 
-            else -> SharePalette(
+            ShareLook.Sunset -> SharePalette(
                 sky = listOf(Color(0xFFFFF6E8), Color(0xFFFFE2C2), Color(0xFFFFC9A6)),
                 disc = Color(0xFFFFC24B) to Color(0xFFFF7A3D),
                 waves = listOf(
@@ -92,7 +100,7 @@ data class SharePalette(
                     Color(0xFF0B5A86),
                 ),
                 foam = Color(0x99FFFFFF),
-                night = false,
+                light = look.light,
                 panel = Color(0xE0FFFFFF),
                 ink = Color(0xFF0B3550),
                 inkSecondary = Color(0xFF3B5A6E),
@@ -104,7 +112,7 @@ data class SharePalette(
 
 /**
  * The surf backdrop of the share image: sky over the top [horizon] fraction, the sun sitting on the horizon,
- * layered waves with foam dashes below; at night the moon above it and stars. Stars and foam stay out
+ * layered waves with foam dashes below; by day the sun high above it, at night the moon and stars. Stars and foam stay out
  * from under the panel and the pill ([covers], read while drawing). Deterministic (no randomness), decorative only.
  */
 @Composable
@@ -123,12 +131,7 @@ private fun DrawScope.drawBackdrop(p: SharePalette, horizon: Float, covers: Shar
     val h = size.height
     val horizonY = h * horizon
     drawRect(Brush.verticalGradient(p.sky, startY = 0f, endY = horizonY))
-    if (p.night) {
-        drawStars(horizonY, texts)
-        drawMoon(p.disc, Offset(w * 0.72f, horizonY - w * 0.06f), w * 0.045f)
-    } else {
-        drawSun(p.disc, Offset(w * 0.72f, horizonY), w * 0.11f)
-    }
+    drawSkyLight(p, horizonY, texts)
     // Wave bands: each a sine-topped band, darker towards the bottom.
     val bands = p.waves.size
     val waterH = h - horizonY
@@ -167,7 +170,31 @@ private fun DrawScope.drawBackdrop(p: SharePalette, horizon: Float, covers: Shar
             fx += w * 0.12f
         }
     }
-    if (p.night) drawMoonStripes(w * 0.72f, horizonY, texts)
+    when (p.light) {
+        SceneLight.Moon -> drawStripes(w * 0.72f, horizonY, texts, MOON_STRIPES, MOONLIGHT)
+        SceneLight.HighSun -> drawStripes(w * 0.72f, horizonY, texts, SUN_STRIPES, Color.White)
+        SceneLight.LowSun -> Unit
+    }
+}
+
+/** What stands in the sky, clear of the [texts]: the sun on the horizon or high up, or the moon and stars. */
+private fun DrawScope.drawSkyLight(p: SharePalette, horizonY: Float, texts: List<SceneBox>) {
+    val w = size.width
+    when (p.light) {
+        SceneLight.Moon -> {
+            drawStars(horizonY, texts)
+            drawMoon(p.disc, Offset(w * 0.72f, horizonY - w * 0.06f), w * 0.045f)
+        }
+
+        SceneLight.HighSun -> {
+            // Halfway up the sky that is free above the horizon, up to HIGH_SUN_MAX.
+            val roof = texts.filter { it.bottom < horizonY }.maxOfOrNull { it.bottom } ?: 0f
+            val up = ((horizonY - roof) / 2).coerceIn(w * 0.06f, w * HIGH_SUN_MAX)
+            drawHighSun(p.disc, Offset(w * 0.72f, horizonY - up), w * 0.045f)
+        }
+
+        SceneLight.LowSun -> drawSun(p.disc, Offset(w * 0.72f, horizonY), w * 0.11f)
+    }
 }
 
 /** The sun on the horizon, cut by the water. */
@@ -180,6 +207,35 @@ private fun DrawScope.drawSun(disc: Pair<Color, Color>, center: Offset, radius: 
             center,
         )
     }
+
+/** The sun of the day with its light in the air. */
+private fun DrawScope.drawHighSun(disc: Pair<Color, Color>, center: Offset, radius: Float) {
+    val (top, foot) = disc
+    val glow = radius * HIGH_SUN_GLOW
+    drawCircle(
+        Brush.radialGradient(
+            1 / HIGH_SUN_GLOW to SUNLIGHT.copy(alpha = 0.75f),
+            0.6f to SUNLIGHT.copy(alpha = 0.26f),
+            1f to SUNLIGHT.copy(alpha = 0f),
+            center = center,
+            radius = glow,
+        ),
+        glow,
+        center,
+    )
+    drawCircle(
+        Brush.verticalGradient(listOf(top, foot), center.y - radius, center.y + radius),
+        radius,
+        center,
+    )
+}
+
+/** How high the sun of the day stands at most, as a share of the width, and how many radii its light reaches. */
+private const val HIGH_SUN_MAX = 0.3f
+private const val HIGH_SUN_GLOW = 2.6f
+
+/** The light of the high sun in the air. */
+private val SUNLIGHT = Color(0xFFFFF6C4)
 
 /** The moon above the horizon: a crescent like the one of the sport scenes (design/sport-art/sky.py). */
 private fun DrawScope.drawMoon(disc: Pair<Color, Color>, center: Offset, radius: Float) {
@@ -233,17 +289,26 @@ private val MOON_STRIPES = listOf(
     0.147f to 0.027f,
 )
 
-/** The path of light on the water straight under the moon at [x], clear of the [texts]. */
-private fun DrawScope.drawMoonStripes(x: Float, horizonY: Float, texts: List<SceneBox>) {
+/** The same for the high sun: two short ones. */
+private val SUN_STRIPES = listOf(0.022f to 0.040f, 0.043f to 0.024f)
+
+/** The [stripes] of [light] on the water straight under the moon or the sun at [x], clear of the [texts]. */
+private fun DrawScope.drawStripes(
+    x: Float,
+    horizonY: Float,
+    texts: List<SceneBox>,
+    stripes: List<Pair<Float, Float>>,
+    light: Color,
+) {
     val thick = size.width * 0.007f
-    MOON_STRIPES.forEachIndexed { i, (below, half) ->
+    stripes.forEachIndexed { i, (below, half) ->
         val y = horizonY + below * size.width
         val middle = x + (if (i % 2 == 0) 1 else -1) * size.width * 0.005f
         val from = middle - half * size.width
         val to = middle + half * size.width
         if (texts.none(SceneBox(from, y, to, y).grown(thick)::overlaps)) {
             drawLine(
-                MOONLIGHT.copy(alpha = 0.55f),
+                light.copy(alpha = 0.55f),
                 Offset(from, y),
                 Offset(to, y),
                 strokeWidth = thick,

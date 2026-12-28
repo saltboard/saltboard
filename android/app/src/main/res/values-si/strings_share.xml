@@ -11,6 +11,10 @@
     <string name="share_format_story">ස්ටෝරි %1$s</string>
     <string name="share_format_post">පෝස්ට් %1$s</string>
     <string name="share_style">මෝස්තරය</string>
+    <string name="share_style_time">දවසේ වේලාව</string>
+    <string name="share_style_time_day">දවසේ වේලාව: දවල් එළිය</string>
+    <string name="share_style_time_low_sun">දවසේ වේලාව: පහත් හිරු</string>
+    <string name="share_style_time_night">දවසේ වේලාව: රාත්‍රිය</string>
     <string name="share_style_sunset">හිරු බැසීම</string>
     <string name="share_style_night">රාත්‍රිය</string>
     <string name="share_style_lagoon">කලපුව</string>

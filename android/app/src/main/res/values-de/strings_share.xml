@@ -11,6 +11,10 @@
     <string name="share_format_story">Story %1$s</string>
     <string name="share_format_post">Post %1$s</string>
     <string name="share_style">Stil</string>
+    <string name="share_style_time">Tageszeit</string>
+    <string name="share_style_time_day">Tageszeit: Tageslicht</string>
+    <string name="share_style_time_low_sun">Tageszeit: tief stehende Sonne</string>
+    <string name="share_style_time_night">Tageszeit: Nacht</string>
     <string name="share_style_sunset">Sonnenuntergang</string>
     <string name="share_style_night">Nacht</string>
     <string name="share_style_lagoon">Lagune</string>

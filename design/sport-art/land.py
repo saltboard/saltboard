@@ -16,7 +16,7 @@ from bikes import add_bike, bike_shadow, road_bike
 from land_figures import cap, hiker, runner, shadow, vest, walker
 from settings import LABEL, LocalScene, fill_below, line
 from lamps import beam, headlamp, spark, street_lamp
-from snow import cast
+from snow import add_cast
 from water_gear import curve, ribbon
 from winter_figures import beanie, dressed, mittens
 
@@ -49,7 +49,7 @@ def stand(sc, spot, foot, *shapes):
         sc.shadow(spot)
         return
     sc.mark(spot)
-    sc.addp(cast(unary_union(shapes), *foot, sc.sun_x), 'cast', 0.42 if sc.setting == 'winter' else 0.3, 0.6)
+    add_cast(sc, unary_union(shapes), *foot, sc.sun_x, a=0.42 if sc.setting == 'winter' else 0.3)
 
 
 def way_light(sc, f, slope=0.0, wild=True):
@@ -63,7 +63,7 @@ def warm(sc, body, h, lean, colour, hat=True):
     if sc.setting not in COLD:
         return
     with sc.finely():
-        sc.addp(unary_union([mittens(body, h)] + ([beanie(body, h, lean)] if hat else [])), colour)
+        sc.piece(unary_union([mittens(body, h)] + ([beanie(body, h, lean)] if hat else [])), colour)
 
 
 def add_shoes(sc, f, key='accent'):
@@ -170,8 +170,8 @@ def hill(sc, y, amp, lam, ph, shade=0.0):
 def green(sc):
     """In the tropical trail and hike scenes the ground is the green of the forest, not the sand of the beach."""
     if sc.setting == 'tropical':
-        for t, stops in (('light', ('#63BE86', '#2F9168')), ('dark', ('#265A63', '#193F4E'))):
-            sc.P[t] = dict(sc.P[t], ground=[(0, stops[0], 1), (1, stops[1], 1)], ground2=stops[1], path='#C9835A' if t == 'light' else '#5C5060')
+        for t, stops in (('light', ('#63BE86', '#2F9168')), ('day', ('#63BE86', '#2F9168')), ('dark', ('#265A63', '#193F4E'))):
+            sc.P[t] = dict(sc.P[t], ground=[(0, stops[0], 1), (1, stops[1], 1)], ground2=stops[1], path='#5C5060' if t == 'dark' else '#C9835A')
 
 
 def trail(k):
@@ -378,7 +378,7 @@ def ride(sc, b, spot, frame, fall=0.0):
     add_bike(sc, b, frame)
     if sc.setting in COLD:
         with sc.finely():
-            sc.addp(b['mittens'], frame)
+            sc.piece(b['mittens'], frame)
     spark(sc, *front, 1.3)
     spark(sc, *rear, 1.0, '#FF5A52')
 

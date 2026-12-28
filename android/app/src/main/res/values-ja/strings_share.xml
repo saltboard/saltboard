@@ -12,6 +12,10 @@
     <string name="share_format_story">ストーリー %1$s</string>
     <string name="share_format_post">投稿 %1$s</string>
     <string name="share_style">スタイル</string>
+    <string name="share_style_time">時間帯</string>
+    <string name="share_style_time_day">時間帯：昼</string>
+    <string name="share_style_time_low_sun">時間帯：低い太陽</string>
+    <string name="share_style_time_night">時間帯：夜</string>
     <string name="share_style_sunset">サンセット</string>
     <string name="share_style_night">ナイト</string>
     <string name="share_style_lagoon">ラグーン</string>

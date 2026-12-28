@@ -80,7 +80,7 @@ class WaterScene(Scene):
             self.addp(put(fin), 'rail')
             self.mark(put(fin), group='board')
         self.addp(rail, 'rail')
-        self.addp(self.deck, 'deck')
+        self.piece(self.deck, 'deck')
         self.mark(self.deck, rail, group='board')
         if twin:
             marks = box(-length, -width, -length * 0.4, width).union(box(length * 0.4, -width, length, width))
@@ -204,7 +204,10 @@ def tow_boat(sc, x, y, s, squat=0.0, crew=1):
     dry = box(X0, 0, X1, y + 1.5)  # the water hides the keel
     for g, key in ((tower, 'ink'), (unary_union(people), 'ink'), (platform, 'hull_shade'), (hull, 'hull'),
                    (side, 'hull_shade'), (stripe, 'stripe'), (glass, 'glass')):
-        sc.addp(put(g).intersection(dry), key, 0.95 if key == 'ink' else 1.0, 0.9 if key == 'ink' else 1.0)
+        if key == 'hull':
+            sc.piece(put(g).intersection(dry), key)
+        else:
+            sc.addp(put(g).intersection(dry), key, 0.95 if key == 'ink' else 1.0, 0.9 if key == 'ink' else 1.0)
     sc.mark(put(hull), put(tower), put(platform), group='boat')
     return put(Point(-53, -38)).coords[0]
 
