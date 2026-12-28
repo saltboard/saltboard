@@ -10,7 +10,6 @@ import io.github.saltboard.core.metric.SessionSport
 import io.github.saltboard.core.ui.art.SceneClassifier
 import io.github.saltboard.core.ui.art.SkyLight
 import io.github.saltboard.core.ui.art.SportMotif
-import io.github.saltboard.core.ui.art.effectiveSceneSetting
 import java.time.LocalDate
 import java.time.LocalTime
 import kotlin.math.cos
@@ -68,47 +67,39 @@ fun previewModel(
 ): ShareCardModel {
     val sport = case.sport
     val timeOfDay = SkyLight.at(null, null, null, LocalTime.of(case.hour, 0))
-    val content = (if (case.parts > 1) joinedContent(case) else singleContent(case))
-        .copy(timeOfDay = timeOfDay)
-    val points = content.tracks.flatten()
-    val palette = SharePalette.of(case.style.light(case.darkTheme, timeOfDay))
-    val mapImage = if (case.mapMode == ShareMapMode.Map) {
-        val width = case.format.cardWidthPx
-        val camera = checkNotNull(shareMapCamera(points, width, mapHeight))
-        ShareMapImage(syntheticMap(width, camera.heightPx, palette.darkMap), camera)
-    } else {
-        null
-    }
-    return ShareCardModel(
-        content = content,
-        format = case.format,
-        palette = palette,
-        mapMode = case.mapMode,
-        routes = content.tracks,
-        runMarkers = emptyList(),
-        mapImage = mapImage,
-        // Joined sessions as the app's own defaults show them, without the place.
-        showPlace = case.parts == 1,
-        secondary = content.metrics.take(3),
-        showSweat = case.surfArt,
-        scene = shareScene(sport.typeKey, surfArt = case.surfArt),
-        // No position in the synthetic data: without a chosen scene the automatic setting is the default one, except for
-        // the snow sports, which are always snowy (docs/ux-art.md §8).
-        sceneSetting = effectiveSceneSetting(
-            SportMotif.fromTypeKey(sport.typeKey),
-            case.scene ?: SceneClassifier.classify(
-                null,
-                null,
-                null,
-                null,
-                SportMotif.fromTypeKey(sport.typeKey),
-            ),
-            case.surfMode,
-            place = case.scene?.place,
-        ),
-        showBrand = case.showBrand,
-        showName = case.showName,
+    val motif = SportMotif.fromTypeKey(sport.typeKey)
+    val content = (if (case.parts > 1) joinedContent(case) else singleContent(case)).copy(
+        timeOfDay = timeOfDay,
+        // No position in the synthetic data: without a chosen scene the automatic setting is the default one,
+        // except for the snow sports, which are always snowy (docs/ux-art.md §8).
+        sceneSetting = case.scene ?: SceneClassifier.classify(null, null, null, null, motif),
     )
+    val points = content.tracks.flatten()
+    // The whole synthetic tracks, as with "Hide start and end" off.
+    val card = shareCardModel(
+        content,
+        ShareUiState(
+            options = ShareOptions(
+                format = case.format,
+                style = case.style,
+                mapMode = case.mapMode,
+                // Joined sessions as the app's own defaults show them, without the place.
+                showPlace = case.parts == 1,
+                showName = case.showName,
+            ),
+            surfMode = case.surfMode,
+            showBrand = case.showBrand,
+        ),
+        shownTracks(content, hideEnds = false),
+        darkTheme = case.darkTheme,
+        surfArt = case.surfArt,
+        place = case.scene?.place,
+    )
+    if (case.mapMode != ShareMapMode.Map) return card
+    val width = case.format.cardWidthPx
+    val camera = checkNotNull(shareMapCamera(points, width, mapHeight))
+    val map = syntheticMap(width, camera.heightPx, card.palette.darkMap)
+    return card.withMap(ShareMap(ShareMapImage(map, camera)))
 }
 
 /** Every motif with a scene has a preview sport (checked by ShareScenePlacementTest). */

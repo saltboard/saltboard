@@ -195,18 +195,14 @@ class ShareJoinedCardRenderTest {
             SaltboardTheme(dynamicColor = false) {
                 ShareScreenContent(
                     state = state,
-                    onClose = {},
-                    onOptions = {},
-                    onSwapMetric = {},
-                    onSurfMode = {},
-                    onShowBrand = {},
-                    onExport = { _, _ -> },
-                    onExportHandled = {},
-                    sessionActions = ShareSessionActions(
-                        onJoin = { taps += "join" },
-                        onUndo = { taps += "undo" },
-                        onRetry = { taps += "retry" },
+                    actions = ShareActions(
+                        sessions = ShareSessionActions(
+                            onJoin = { taps += "join" },
+                            onUndo = { taps += "undo" },
+                            onRetry = { taps += "retry" },
+                        ),
                     ),
+                    onClose = {},
                 )
             }
         }

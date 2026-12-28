@@ -47,13 +47,8 @@ class ShareScreenContentTest {
             SaltboardTheme(dynamicColor = false) {
                 ShareScreenContent(
                     state = ShareUiState(failed = true),
+                    actions = ShareActions(),
                     onClose = { closes++ },
-                    onOptions = {},
-                    onSwapMetric = {},
-                    onSurfMode = {},
-                    onShowBrand = {},
-                    onExport = { _, _ -> },
-                    onExportHandled = {},
                 )
             }
         }
@@ -72,15 +67,9 @@ class ShareScreenContentTest {
             SaltboardTheme(dynamicColor = false) {
                 ShareScreenContent(
                     state = state,
+                    actions = ShareActions(onPlace = { place = it }),
                     onClose = {},
-                    onOptions = {},
-                    onSwapMetric = {},
-                    onSurfMode = {},
-                    onShowBrand = {},
-                    onExport = { _, _ -> },
-                    onExportHandled = {},
                     place = place,
-                    onPlace = { place = it },
                 )
             }
         }

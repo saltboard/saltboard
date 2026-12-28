@@ -30,12 +30,9 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.art.SceneBox
 import io.github.saltboard.core.ui.art.SceneCover
-import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.art.SportArtBackdrop
-import io.github.saltboard.core.ui.art.SportMotif
 import io.github.saltboard.core.ui.art.sportCore
 import io.github.saltboard.core.ui.art.sportSceneParts
-import io.github.saltboard.core.ui.session.SessionMetric
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 
 /*
@@ -43,62 +40,6 @@ import io.github.saltboard.core.ui.theme.SaltboardTheme
  * so 1 dp = 1 sp = 1 px of the 1080 px wide PNG on every phone. The same composable is the live preview (scaled
  * down by the screen) and the rendered file.
  */
-
-/** Everything the card draws, resolved by the screen. */
-class ShareCardModel(
-    val content: ShareContent,
-    val format: ShareFormat,
-    val palette: SharePalette,
-    val mapMode: ShareMapMode,
-    /**
-     * The privacy-trimmed tracks (or the whole ones when "Hide start and end" is off): one for an
-     * activity, one per part for joined sessions, empty for a part without GPS.
-     */
-    val routes: List<List<LatLon>>,
-    /** Indexes into [ShareContent.runStarts] that may be drawn (outside the trimmed ends). */
-    val runMarkers: List<Int>,
-    val mapImage: ShareMapImage?,
-    val showPlace: Boolean,
-    val secondary: List<SessionMetric>,
-    /** The sweat line ("1,085 ml sweat" with the coconut icon), shown with "Surf art" on. */
-    val showSweat: Boolean,
-    /** The sport scene of the backdrop ([shareScene]); null draws the generic surf backdrop. */
-    val scene: SportMotif? = null,
-    /** Where [scene] is set (docs/ux-art.md §7); tropical in "Surf mode". */
-    val sceneSetting: SceneSetting = SceneSetting.Tropical,
-    /** "Show Saltboard": the app icon and name in the pill; the Garmin line always stays. */
-    val showBrand: Boolean = true,
-    /** "Show activity name": the activity's own name instead of its sport. */
-    val showName: Boolean = false,
-) {
-    val hasRoute: Boolean get() = routes.any { it.size >= 2 }
-
-    /**
-     * This card in [format], for the preview's other page while swiping. The map image is drawn for
-     * the chosen format only, so the other format shows the card without it, as it does right after
-     * switching until its own image arrives.
-     */
-    fun inFormat(format: ShareFormat): ShareCardModel = if (format == this.format) {
-        this
-    } else {
-        ShareCardModel(
-            content = content,
-            format = format,
-            palette = palette,
-            mapMode = mapMode,
-            routes = routes,
-            runMarkers = runMarkers,
-            mapImage = null,
-            showPlace = showPlace,
-            secondary = secondary,
-            showSweat = showSweat,
-            scene = scene,
-            sceneSetting = sceneSetting,
-            showBrand = showBrand,
-            showName = showName,
-        )
-    }
-}
 
 /** Test tags of the text panel and the attribution pill (the share-image previews measure them). */
 const val SHARE_PANEL_TAG = "share-panel"
@@ -133,8 +74,8 @@ fun ShareCard(
                 .clipToBounds()
                 .onGloballyPositioned { cardCoords = it },
         ) {
-            val mapShown = shareMapShown(model.mapMode, model.mapImage != null, model.hasRoute)
-            CardBackdrop(model, mapShown) {
+            val mapShown = model.mapShown
+            CardBackdrop(model) {
                 panelBox?.let { panel -> pillBox?.let { pill -> ShareCovers(panel, pill) } }
             }
             val parts = model.content.parts.size
@@ -204,7 +145,8 @@ private fun CardColumn(
  * keep their light details out from under the text ([covers], null until the first layout).
  */
 @Composable
-private fun CardBackdrop(model: ShareCardModel, mapShown: Boolean, covers: () -> ShareCovers?) {
+private fun CardBackdrop(model: ShareCardModel, covers: () -> ShareCovers?) {
+    val mapShown = model.mapShown
     val scene = model.scene
     if (scene == null) {
         ShareBackdrop(
@@ -250,11 +192,8 @@ private fun CardBackdrop(model: ShareCardModel, mapShown: Boolean, covers: () ->
  * The text panel's size: the story of joined sessions has room for a larger one without a map, as long
  * as the parts fit one row; a second row would leave no room for the scene.
  */
-private fun panelSize(model: ShareCardModel): SharePanelSize {
-    val mapShown = shareMapShown(model.mapMode, model.mapImage != null, model.hasRoute)
-    return when {
-        model.format == ShareFormat.Post -> SharePanelSize.Compact
-        !mapShown && model.content.parts.size in 1..SHARE_PARTS_PER_ROW -> SharePanelSize.Large
-        else -> SharePanelSize.Regular
-    }
+private fun panelSize(model: ShareCardModel): SharePanelSize = when {
+    model.format == ShareFormat.Post -> SharePanelSize.Compact
+    !model.mapShown && model.content.parts.size in 1..SHARE_PARTS_PER_ROW -> SharePanelSize.Large
+    else -> SharePanelSize.Regular
 }

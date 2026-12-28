@@ -5,7 +5,18 @@ package io.github.saltboard.feature.share
 
 import android.content.Context
 import android.graphics.Bitmap
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.core.graphics.createBitmap
+import io.github.saltboard.core.ui.map.LocalMapEngine
+import io.github.saltboard.core.ui.map.MapEngine
 import io.github.saltboard.core.ui.map.MapLibreSetup
 import io.github.saltboard.core.ui.map.MapStyles
 import kotlin.coroutines.resume
@@ -17,6 +28,39 @@ import org.maplibre.android.snapshotter.MapSnapshotter
 
 /** A basemap image for the map card and the camera it was taken with ([MapCamera.project] draws the route on it). */
 class ShareMapImage(val bitmap: Bitmap, val camera: MapCamera)
+
+/**
+ * The map card's snapshot as far as it is: its [image], or that it [failed] (offline), when the image
+ * shows the route alone and the options say why.
+ */
+class ShareMap(val image: ShareMapImage? = null, val failed: Boolean = false)
+
+/**
+ * The snapshot for [card], taken again when its route, format or map style changes; empty meanwhile and
+ * for a card without a map. [heightPx] is how high the card is laid out, so that the whole track shows;
+ * until the first layout (null) there is nothing to take.
+ */
+@Composable
+internal fun rememberShareMap(card: ShareCardModel, heightPx: Int?): ShareMap {
+    val context = LocalContext.current
+    val engine = LocalMapEngine.current
+    val standInArgb = MaterialTheme.colorScheme.surfaceContainerHigh.toArgb()
+    val width = card.format.cardWidthPx
+    val dark = card.palette.darkMap
+    val route = remember(card.tracks) { card.tracks.routes.flatten() }
+    var map by remember { mutableStateOf(ShareMap()) }
+    LaunchedEffect(card.mapMode, route, dark, card.format, heightPx) {
+        map = ShareMap()
+        if (card.mapMode == ShareMapMode.Map && route.size >= 2 && heightPx != null) {
+            val image = when (engine) {
+                MapEngine.MapLibre -> snapshotMap(context, route, width, heightPx, dark)
+                MapEngine.StandIn -> standInMapImage(route, width, heightPx, standInArgb)
+            }
+            map = ShareMap(image, failed = image == null)
+        }
+    }
+    return map
+}
 
 /** Extra rows rendered below the card and cropped away: MapLibre draws its own attribution there (we print ours). */
 private const val CROP_FRACTION = 0.18
@@ -83,7 +127,7 @@ fun shareMapCamera(points: List<LatLon>, widthPx: Int, heightPx: Int): MapCamera
 )
 
 /**
- * The map card's image without MapLibre ([io.github.saltboard.core.ui.map.MapEngine.StandIn]):
+ * The map card's image without MapLibre ([MapEngine.StandIn]):
  * a plain [argb] surface of the snapshot's size and camera, so the card keeps its layout and
  * draws the route as over a real snapshot. No tiles, no network. Null like [snapshotMap] without
  * at least 2 points.

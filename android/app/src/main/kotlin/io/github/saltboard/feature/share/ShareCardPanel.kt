@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
@@ -40,6 +41,7 @@ import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.activityTypeLabel
 import io.github.saltboard.core.ui.art.MetricGlyph
 import io.github.saltboard.core.ui.components.AutoSizeNumber
+import io.github.saltboard.core.ui.session.SessionMetric
 import io.github.saltboard.core.ui.session.SessionMetricKind
 import io.github.saltboard.core.ui.session.glyph
 import io.github.saltboard.core.ui.session.labelWith
@@ -83,23 +85,7 @@ internal fun TextPanel(
     ) {
         Overline(model)
         c.hero?.let { hero ->
-            val unit = metricUnit(hero)
-            val unitStyle = TextStyle(fontSize = 48.sp, color = p.ink)
-            Row(verticalAlignment = Alignment.Bottom) {
-                if (unitStandsFirst(unit)) PanelUnit("$unit ", unitStyle)
-                Text(
-                    hero.number,
-                    style = TextStyle(
-                        fontSize = size.heroPx.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = p.ink,
-                        fontFeatureSettings = "tnum",
-                    ),
-                    modifier = Modifier.alignByBaseline(),
-                    maxLines = 1,
-                )
-                if (!unitStandsFirst(unit)) PanelUnit(unitGap(unit) + unit, unitStyle)
-            }
+            PanelNumber(hero, size.heroPx, FontWeight.Bold, p.ink, unitPx = 48, unitColor = p.ink)
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             model.secondary.forEachIndexed { slot, metric ->
@@ -136,25 +122,14 @@ internal fun TextPanel(
                             minFontSize = 18.sp,
                         )
                     }
-                    val unit = metricUnit(metric)
-                    val unitStyle = TextStyle(fontSize = 26.sp, color = p.inkSecondary)
-                    Row(verticalAlignment = Alignment.Bottom) {
-                        if (unitStandsFirst(unit)) PanelUnit("$unit ", unitStyle)
-                        Text(
-                            metric.number,
-                            style = TextStyle(
-                                fontSize = 56.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = p.ink,
-                                fontFeatureSettings = "tnum",
-                            ),
-                            modifier = Modifier.alignByBaseline(),
-                            maxLines = 1,
-                        )
-                        if (unit.isNotEmpty() && !unitStandsFirst(unit)) {
-                            PanelUnit(unitGap(unit) + unit, unitStyle)
-                        }
-                    }
+                    PanelNumber(
+                        metric,
+                        56,
+                        FontWeight.SemiBold,
+                        p.ink,
+                        unitPx = 26,
+                        unitColor = p.inkSecondary,
+                    )
                 }
             }
         }
@@ -180,6 +155,37 @@ internal fun TextPanel(
                     maxLines = 1,
                 )
             }
+        }
+    }
+}
+
+/** The number of [metric] in letters of [px], with its unit on the side that the language puts it. */
+@Composable
+private fun PanelNumber(
+    metric: SessionMetric,
+    px: Int,
+    weight: FontWeight,
+    color: Color,
+    unitPx: Int,
+    unitColor: Color,
+) {
+    val unit = metricUnit(metric)
+    val unitStyle = TextStyle(fontSize = unitPx.sp, color = unitColor)
+    Row(verticalAlignment = Alignment.Bottom) {
+        if (unitStandsFirst(unit)) PanelUnit("$unit ", unitStyle)
+        Text(
+            metric.number,
+            style = TextStyle(
+                fontSize = px.sp,
+                fontWeight = weight,
+                color = color,
+                fontFeatureSettings = "tnum",
+            ),
+            modifier = Modifier.alignByBaseline(),
+            maxLines = 1,
+        )
+        if (unit.isNotEmpty() && !unitStandsFirst(unit)) {
+            PanelUnit(unitGap(unit) + unit, unitStyle)
         }
     }
 }
