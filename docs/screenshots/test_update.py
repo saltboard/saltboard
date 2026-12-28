@@ -150,6 +150,12 @@ class UpdateTest(unittest.TestCase):
         self.assertTrue(update.visible_change(old, webp(stroke, quality=85, method=6)))
         self.assertTrue(update.visible_change(old, webp(small.resize((720, 1560)))))
 
+    def test_a_slightly_different_colour_of_a_whole_screen_is_a_visible_change(self):
+        for path in update.HERE.glob("*.webp"):
+            with self.subTest(path.name):
+                darker = update._decode(path.read_bytes()).point(lambda value: max(0, value - 12))
+                self.assertTrue(update.visible_change(path.read_bytes(), webp(darker, quality=85, method=6)))
+
     def test_encoding_the_images_of_this_folder_again_is_no_visible_change(self):
         from PIL import Image
 

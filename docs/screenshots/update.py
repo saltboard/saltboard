@@ -23,11 +23,11 @@ MAX_BYTES = 120_000
 # A rendered image: a lossless WebP of a phone's window or of a share image.
 MAX_RENDERED_BYTES = 8 * 2**20
 MAX_RENDERED_SIDE = 4096
-# Two images differ visibly when the mean colour of a square of BLOCK x BLOCK pixels differs by more than this in one
-# channel (0 to 255). Another encoder version or quality moves such a mean by up to about 13, a changed stroke of a
-# digit (3 x 12 px) by about 40 or more.
-BLOCK = 4
-VISIBLE = 24
+# Two images differ visibly when the mean colour of a square of so many pixels a side differs by more than this in one
+# channel (0 to 255). Small squares find a changed stroke of a digit (3 x 12 px moves one by about 40 or more), large ones
+# a slightly different colour of a card or background. Encoding the README's images again at another quality moves a small
+# square by up to about 18 and a large one by up to about 3.
+VISIBLE = {4: 24, 32: 6}
 
 
 def read_config() -> dict:
@@ -129,8 +129,8 @@ def visible_change(old: bytes, new: bytes) -> bool:
     before, after = _decode(old), _decode(new)
     if before.size != after.size:
         return True
-    difference = ImageChops.difference(before.reduce(BLOCK), after.reduce(BLOCK))
-    return max(high for _, high in difference.getextrema()) > VISIBLE
+    return any(high > limit for side, limit in VISIBLE.items()
+               for _, high in ImageChops.difference(before.reduce(side), after.reduce(side)).getextrema())
 
 
 if __name__ == "__main__":
