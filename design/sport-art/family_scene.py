@@ -5,7 +5,7 @@
 sports on land."""
 import settings
 from art import PAL, solid
-from land import COLD, beside_both
+from land import beside_both
 from settings import LocalScene
 
 APP_SETTINGS = ['tropical'] + settings.SETTINGS
@@ -18,11 +18,6 @@ class FamScene(LocalScene):
         super().__init__(name, palette or setting)
         self.app_setting = setting
         self.sky_key = 'family %s' % self.setting
-        self.split = None
-
-    def foreground(self):
-        """Everything added from now on is the foreground (the subject and what it stands on)."""
-        self.split = len(self.layers)
 
     def addt(self, g, key, a=1.0, a_dark=None):
         """A paint from the tropical palette whatever the scene's own palette (the Surf-mode twist)."""
@@ -39,7 +34,7 @@ class IndoorScene(FamScene):
 def land_env(sc, ground_y=150):
     """The setting's sky, backdrop, ground and side props."""
     settings.env(sc, ground_y)
-    if sc.setting not in COLD:
+    if not sc.cold:
         beside_land(sc)
 
 

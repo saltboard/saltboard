@@ -5,6 +5,10 @@ package io.github.saltboard.core.ui.art
 
 import androidx.compose.ui.geometry.Offset
 
+/** The settings that [motif] has a scene for: those that the app works out and the places of the sport. */
+internal fun sceneSettings(motif: SportMotif): List<SceneSetting> =
+    SceneSetting.entries.filter { it.place == null || it in scenePlaces(motif) }
+
 /** The points of the rings of a generated sport scene layer in viewport units. */
 internal fun ArtLayer.rings(): List<List<Offset>> = outlineRings(d)
 

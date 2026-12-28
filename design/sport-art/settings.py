@@ -150,6 +150,15 @@ DAY = {
 }
 DAY['bare'] = DAY['winter']
 
+# The places that a person can choose for the image (places.py), each also in winter: with snow, or with the 'bare' palette for sports that need
+# clear ground.
+PLACES = ('city', 'forest', 'park')
+
+
+def clear(setting):
+    """The palette without lying snow for a sport that needs clear ground in [setting]; None where no snow lies anyway."""
+    return setting[:-len('winter')] + 'bare' if setting.endswith('winter') else None
+
 
 def pal(setting, theme):
     if theme == 'day':
@@ -165,9 +174,20 @@ class LocalScene(Scene):
     def __init__(self, name, setting):
         super().__init__(name)
         self.setting = setting
+        self.place = setting.split('_')[0] if setting.split('_')[0] in PLACES else None  # city, forest or park
+        self.snowy = setting.split('_')[-1] == 'winter'
+        self.bare = setting.split('_')[-1] == 'bare'
+        self.cold = self.snowy or self.bare  # people wear hats and the low sun throws long shadows
+        self.split = None  # the number of its first foreground layer (`foreground`)
         self.P = {t: pal(setting, t) for t in THEMES}
         self.lit = True
         self.sun_x = None  # where the sun and the moon are painted: what stands beside the road is lit from there
+
+    def foreground(self):
+        """Everything added from now on is the foreground (the subject and what it stands on), which the app joins with an environment that
+        several sports share (gen_family_kt.py). In a place that the person chose it has begun with the end of `places.env`, the same for all sports."""
+        if not self.place:
+            self.split = len(self.layers)
 
     def add(self, g, light, dark=None, day=None):
         if g is None or g.is_empty:
@@ -214,7 +234,7 @@ def sky(sc, sun_x=None, sun_r=28):
     sun_x = sun_side(sc.setting) if sun_x is None else sun_x
     # The sky runs well below the horizon, so troughs in the backdrop never open a gap.
     sc.addg(box(X0, -2, X1, HORIZON + 40), 'sky', 0, HORIZON)
-    r = sun_r * (1.15 if sc.setting == 'desert' else 0.8 if sc.setting in ('winter', 'bare') else 1.0)
+    r = sun_r * (1.15 if sc.setting == 'desert' else 0.8 if sc.cold else 1.0)
     sun = Point(sun_x, HORIZON + 2).buffer(r, quad_segs=24).intersection(box(X0, -2, X1, HORIZON))
     lights(sc, sun, lin(0, HORIZON - r, 0, HORIZON, *sc.P['light']['sun']))
 
@@ -389,7 +409,11 @@ def ground(sc, y, wavy=True):
 
 
 def env(sc, y, sun_x=None, wavy=False, trees=0):
-    """The sky, the backdrop and the ground from row y; [trees]: see `backdrop`."""
+    """The sky, the backdrop and the ground from row y; [trees]: see `backdrop`. A place that the person chose has one environment for all sports."""
+    if sc.place:
+        import places  # builds on this module
+        places.env(sc)
+        return
     sky(sc, sun_x)
     backdrop(sc, y, trees)
     ground(sc, y, wavy)
@@ -407,6 +431,7 @@ LABEL = {'tropical': 'the tropics', 'coast': 'a temperate coast', 'countryside':
 WATER = {'cool': 'coast', 'cold': 'winter'}
 WATER_OF_SETTING = {'coast': 'cool', 'countryside': 'cool', 'mountains': 'cool', 'winter': 'cold', 'winter_coast': 'cold', 'desert': None}
 WATER_SETTINGS = list(WATER_OF_SETTING)
+WATER_OF_SETTING.update({'city': 'cool', 'forest': 'cool', 'city_winter': 'cold', 'forest_winter': 'cold'})
 WATER_MOTIFS = ['wakesurf', 'wakeboard', 'surf', 'kitesurf', 'windsurf', 'wingfoil', 'foil', 'sup', 'waterski', 'scull', 'kayak', 'sailing', 'open_water']
 
 

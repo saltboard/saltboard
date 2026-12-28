@@ -22,6 +22,7 @@ Requirements: Python 3 with shapely, cairosvg and Pillow.
 | `water_shore.py` | The far shores of the inland waters, the snowy islands of a coast in winter, and how they join a water scene |
 | `boats.py` | The single scull, the kayak and the sailing dinghy, laid out in metres |
 | `settings.py` | The settings: a palette, sky, backdrop and ground for each, and the water palettes |
+| `places.py` | The places that a person can choose: the city, the forest and the park, with their palettes, also in winter, and the list of the sports that have them |
 | `out.py` | SVG and Kotlin writers; the curves between the points of an outline; shapes and layers that return are written once |
 | `gen_kt.py` | Writes `SportArtData.kt` (tropical scenes) |
 | `gen_local_kt.py` | Writes `SportArtLocalData.kt` (land scenes per setting, water paints and far shores, ground colours) |
@@ -43,14 +44,15 @@ Requirements: Python 3 with shapely, cairosvg and Pillow.
 | `courts.py` | The racket and court scenes, laid out in metres |
 | `ball_games.py` | Basketball, football and golf, laid out in metres |
 | `court_figures.py` | The players of the racket sports, their rackets, bats and shuttle |
-| `gen_family_kt.py` | Writes `SportArtFamilyData.kt` (each distinct environment and foreground once, joined by the app), then writes what the three files share once |
+| `gen_family_kt.py` | Writes `SportArtFamilyData.kt` (each distinct environment and foreground once, joined by the app; also those of all sports on land in the places of `places.py`), then writes what the three files share once |
+| `preview_places.py` | Every sport in the places that it has (`previews/places-*`) |
 | `preview_families.py` | Every family sport in every distinct setting (`previews/family-<family>-{light,dark}`) |
 
 Run the three writers in this order, always all three, and commit the three files together: the last one moves what the files share into
 the first file that has it, and stops when a file is not fresh.
 
     python3 gen_kt.py && python3 gen_local_kt.py && python3 gen_family_kt.py && python3 preview_settings.py previews \
-        && python3 preview_sports.py previews && python3 preview_families.py previews
+        && python3 preview_sports.py previews && python3 preview_families.py previews && python3 preview_places.py previews
 
 The sheets are half as large as they are drawn and in WebP (`save_sheet` in `out.py`), because each change of a scene writes them anew.
 
@@ -216,6 +218,22 @@ Every land scene is built for all six settings from the same figure at the same 
   the figure lies at y 74 or below, so that a post shows it whole (`settings.peaks`).
 - **Foam** lies along the waterline and never climbs the rock (`settings.foam_line`).
 - **Footprints** only on sand and snow; elsewhere there is a path.
+
+## Places
+
+The city, the forest and the park (`docs/ux-art.md` §7.8) are settings of their own: `sc.place` names the place and `sc.snowy`, `sc.bare` and `sc.cold` the season.
+
+- `places.env` paints one environment for all sports of a place, down to the bottom row: what a sport adds is its foreground. The trees at the side stand at the
+  same spots for all sports (`land.beside_both`), so that the data has them once.
+- The sky is free over `settings.PASS`, where the sun and the moon stand: low buildings in the city, far small trees in the forest and the park.
+- No near trunk stands behind a figure (`TRUNKS`), and what is far is pale by day and dark at night, so that the ink keeps 3:1 on it.
+- **Beside a skyline** the lights of the sky stand whole in a gap, `BESIDE_TOWERS` away from the high buildings (`Scene.gaps`, `light_spans`). The buildings under the street
+  lamps are low, and the skyline is open where the kayaker raises a blade.
+- **In a park** a tree or a bench stands on grass only: `on_grass` gives each the places where its foot is clear of the pond and the bridge, and the image keeps
+  it there (`ShareScenePlacementTest`).
+- The skyline is a row of plain blocks, gables and steps from a random seed: no known building, no sign and no letters.
+- The far shore of a water sport is the skyline or the forest of the same drawing (`places.shore`).
+- `places.SPORTS` and `places.IN_SNOW` say which sports have which places; a new sport on land or water gets its line there.
 
 ## Snow scenes
 

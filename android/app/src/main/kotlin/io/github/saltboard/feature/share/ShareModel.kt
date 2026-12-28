@@ -4,8 +4,10 @@
 package io.github.saltboard.feature.share
 
 import io.github.saltboard.core.ui.art.SceneLight
+import io.github.saltboard.core.ui.art.ScenePlace
 import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.art.SportMotif
+import io.github.saltboard.core.ui.art.placeSetting
 import io.github.saltboard.core.ui.art.sceneChanges
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -153,10 +155,11 @@ fun shareScene(typeKey: String?, surfArt: Boolean): SportMotif? =
 /**
  * Whether the Share screen offers the "Surf mode" switch (docs/ux-art.md §4): only when a
  * sport scene is drawn and the activity's [auto] setting gives it a non-tropical look, so the
- * switch would change the image. Shown in both states, so it can be turned off again.
+ * switch would change the image. Shown in both states, so it can be turned off again. A [place] that
+ * the person chose is the same in both, so the switch is there with the automatic one only.
  */
-fun showSurfModeSwitch(scene: SportMotif?, auto: SceneSetting): Boolean =
-    scene != null && sceneChanges(scene, auto)
+fun showSurfModeSwitch(scene: SportMotif?, auto: SceneSetting, place: ScenePlace?): Boolean =
+    scene != null && sceneChanges(scene, auto) && placeSetting(scene, auto, place) == null
 
 /** Whether the image shows a map or route card (the same rule as `ShareCard`). */
 fun shareMapShown(mapMode: ShareMapMode, hasMapImage: Boolean, hasRoute: Boolean): Boolean =

@@ -167,9 +167,10 @@ private fun prepared(motif: SportMotif, setting: SceneSetting, light: SceneLight
  * The scene of [motif] in [setting] (docs/ux-art.md §7): a family sport's scene (its environment in the
  * setting and its foreground, SportArtFamilyData.kt), a land sport's own local scene, a water sport's
  * scene with the paints and the far shore of the setting's water, or the tropical scene unchanged.
- * It holds what is there under every light ([ArtScene.under]).
+ * A place that the person chose has to be one of the sport's own ([scenePlaces]). It holds what is there under every light ([ArtScene.under]).
  */
 internal fun sportArtScene(motif: SportMotif, setting: SceneSetting): ArtScene {
+    require(setting.place == null || setting in scenePlaces(motif)) { "$motif has no $setting" }
     familyScene(motif, setting)?.let { return it }
     localLandScene(motif, setting)?.let { return it }
     if (!sceneChanges(motif, setting)) return sportArtScene(motif)

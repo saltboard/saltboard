@@ -11,17 +11,23 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performSemanticsAction
 import io.github.saltboard.core.legal.OssLicense
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.FormatSymbols
+import io.github.saltboard.core.ui.art.ScenePlace
 import io.github.saltboard.core.ui.theme.CornerStyle
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.feature.share.PLACE_CHIP_TAG
 import io.github.saltboard.feature.share.PreviewShareCard
 import io.github.saltboard.feature.share.ShareCard
 import io.github.saltboard.feature.trends.TrendsPeriod
@@ -178,6 +184,7 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
                 settle()
             }
             case.request.screen.lap?.let { QaLapSelector(compose, ::settle).select(it) }
+            case.share?.scene?.place?.let { choosePlace(it) }
             QaScroller(compose, ::settle).scrollTo(case.scroll)
         } catch (e: QaInputException) {
             // Another case can fail too, in another process as well: each adds its line, which the
@@ -187,6 +194,18 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
             throw e
         }
         return compose.onRoot()
+    }
+
+    /** Taps the chip of [place] on the Share screen, whose sport has to have it. */
+    private fun choosePlace(place: ScenePlace) {
+        val chip = compose.onAllNodesWithTag(PLACE_CHIP_TAG + place.name)
+        if (chip.fetchSemanticsNodes().isEmpty()) {
+            throw QaInputException(
+                "The Share screen offers no $place for the newest activity of this data set.",
+            )
+        }
+        chip.onFirst().performSemanticsAction(SemanticsActions.OnClick)
+        settle()
     }
 
     /**

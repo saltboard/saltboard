@@ -26,7 +26,7 @@ class LocalSceneArtTest {
     @Test
     fun everyLandSportHasItsOwnSceneInEveryLocalSetting() {
         land.forEach { motif ->
-            local.forEach { setting ->
+            local.filter { it.place == null }.forEach { setting ->
                 val scene = localLandScene(motif, setting)
                 assertNotNull("$motif in $setting", scene)
                 assertTrue(scene!!.layers.isNotEmpty())
@@ -70,7 +70,7 @@ class LocalSceneArtTest {
                 points.minOf { it.x } <= -400f && points.maxOf { it.x } >= 1000f,
             )
             assertTrue("$setting", points.minOf { it.y } < 110f)
-            water.forEach { motif ->
+            water.filter { setting in sceneSettings(it) }.forEach { motif ->
                 val layers = sportArtScene(motif, setting).layers
                 assertEquals(
                     "$motif $setting",
@@ -136,7 +136,7 @@ class LocalSceneArtTest {
     @Test
     fun theSunOfALakeKeepsItsReflectionAndHasPlacesOverTheShore() {
         water.forEach { motif ->
-            SceneSetting.entries.filter { it.isLake }.forEach { setting ->
+            sceneSettings(motif).filter { it.isLake }.forEach { setting ->
                 val scene = sportArtScene(motif, setting)
                 val sun = scene.parts.single { it.kind == ScenePartKind.Sun }
                 val (disc, glint) = sun.layers

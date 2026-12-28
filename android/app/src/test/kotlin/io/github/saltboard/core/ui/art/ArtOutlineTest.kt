@@ -24,7 +24,7 @@ class ArtOutlineTest {
     @Test
     fun theDrawnPathOfEveryLayerCoversItsRings() {
         val layers = SportMotif.entries.flatMap { motif ->
-            SceneSetting.entries.flatMap { sportArtScene(motif, it).layers }
+            sceneSettings(motif).flatMap { sportArtScene(motif, it).layers }
         }.distinctBy { it.d }
         assertTrue("shapes of several rings", layers.any { it.rings().size > 1 })
         layers.forEach { layer ->

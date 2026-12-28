@@ -4,6 +4,8 @@
 package io.github.saltboard.qa
 
 import io.github.saltboard.core.ui.art.SceneSetting
+import io.github.saltboard.core.ui.art.SportMotif
+import io.github.saltboard.core.ui.art.scenePlaces
 import io.github.saltboard.data.prefs.AppPreferences
 import io.github.saltboard.data.prefs.ShareOptionsStore
 import io.github.saltboard.feature.share.PreviewCase
@@ -21,7 +23,8 @@ import kotlinx.coroutines.flow.first
  * real size, `share-screen` the Share screen with these choices made.
  *
  * @property sport the synthetic activity; null on `share-screen`, which shows the data set's.
- * @property scene the local scene setting; null keeps the sport's own.
+ * @property scene the local scene setting or the chosen place; null keeps the sport's own. On
+ *   `share-screen` a place, whose chip is tapped; there the season is that of the activity.
  * @property parts how many joined sessions the image has; 1 is a single activity.
  * @property showName "Show activity name".
  * @property hour the hour in the middle of the activity, for the style "Time of day"; null keeps the
@@ -103,6 +106,9 @@ data class QaShare(
         /** Up to five parts: the fifth starts a second row under the strip. */
         private val PART_COUNTS = 1..5
 
+        /** The places that the Share screen has a chip for. */
+        private val CHIPS = listOf(SceneSetting.City, SceneSetting.Forest, SceneSetting.Park)
+
         private const val ALL = "all"
         private const val DEFAULT_SCENE = "default"
 
@@ -142,7 +148,7 @@ data class QaShare(
         fun variants(screen: QaScreen, choices: Map<String, String>): List<QaShare?> {
             val allowed = when (screen.kind) {
                 QaScreen.Kind.ShareImage -> KEYS
-                QaScreen.Kind.ShareScreen -> KEYS - setOf(SPORT, SCENE, HOUR)
+                QaScreen.Kind.ShareScreen -> KEYS - setOf(SPORT, HOUR)
                 in JOINING -> listOf(PARTS)
                 else -> emptyList()
             }
@@ -151,7 +157,7 @@ data class QaShare(
                 throw QaInputException(
                     "The screen ${screen.key} does not take ${unused.joinToString()}. " +
                         "share-image takes ${KEYS.joinToString()}; share-screen takes the same " +
-                        "but $SPORT, $SCENE and $HOUR; ${JOINING.joinToString { it.key }} take " +
+                        "but $SPORT and $HOUR; ${JOINING.joinToString { it.key }} take " +
                         "$PARTS.",
                 )
             }
@@ -167,7 +173,6 @@ data class QaShare(
             val styles = values(choices, STYLE, ShareStyle.entries, defaults.style)
             val formats = values(choices, FORMAT, ShareFormat.entries, defaults.format)
             val backgrounds = values(choices, BACKGROUND, ShareMapMode.entries, defaults.mapMode)
-            val scenes = scenes(choices)
             val hours = hours(choices)
             val sessions = parts(choices).flatMap { parts ->
                 names(choices).map { parts to it }
@@ -176,7 +181,7 @@ data class QaShare(
                 styles.flatMap { style ->
                     formats.flatMap { format ->
                         backgrounds.flatMap { background ->
-                            scenes.flatMap { scene ->
+                            scenes(choices, sport).flatMap { scene ->
                                 sessions.flatMap { (parts, name) ->
                                     hours.map { hour ->
                                         QaShare(
@@ -231,17 +236,30 @@ data class QaShare(
             }.distinct()
         }
 
-        /** The scene settings listed; `default` (null) keeps the sport's own, `all` is each one. */
-        private fun scenes(choices: Map<String, String>): List<SceneSetting?> {
+        /**
+         * The scene settings listed; `default` (null) keeps the sport's own, `all` is each one that
+         * [sport] has. Without a sport, on `share-screen`, they are the places to choose from.
+         */
+        private fun scenes(
+            choices: Map<String, String>,
+            sport: PreviewSport?,
+        ): List<SceneSetting?> {
             val names = choices[SCENE]?.split('.') ?: return listOf(null)
-            if (names == listOf(ALL)) return SceneSetting.entries
+            val entries = if (sport == null) CHIPS else SceneSetting.entries
+            val motif = sport?.let { SportMotif.fromTypeKey(it.typeKey) }
+            fun has(setting: SceneSetting) = sport == null || setting.place == null ||
+                (motif != null && setting in scenePlaces(motif))
+            if (names == listOf(ALL)) return entries.filter(::has)
             return names.map { name ->
-                if (name == DEFAULT_SCENE) {
-                    null
-                } else {
-                    SceneSetting.entries.firstOrNull { word(it) == name }
-                        ?: throw unknown(SCENE, name, SceneSetting.entries, DEFAULT_SCENE)
+                if (name == DEFAULT_SCENE) return@map null
+                val setting = entries.firstOrNull { word(it) == name }
+                    ?: throw unknown(SCENE, name, entries, DEFAULT_SCENE)
+                if (!has(setting)) {
+                    throw QaInputException(
+                        "$SCENE=$name: ${sport?.key} has no such place, so the app does not offer it.",
+                    )
                 }
+                setting
             }.distinct()
         }
 
@@ -345,7 +363,8 @@ data class QaShare(
                         "with theme=light."
 
                 sceneChosen && surfMode ->
-                    "surf_mode=on draws the tropical scene whatever $SCENE says; leave one out."
+                    "surf_mode=on changes only the scene of the automatic place, and that to the " +
+                        "tropical one, whatever $SCENE says; leave one out."
 
                 noArt && (sceneChosen || surfMode) ->
                     "surf_art=off draws no scene, so $SCENE and surf_mode change nothing; " +

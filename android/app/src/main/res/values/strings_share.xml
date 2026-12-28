@@ -18,6 +18,12 @@
     <string name="share_style_sunset">Sunset</string>
     <string name="share_style_night">Night</string>
     <string name="share_style_match">Match theme</string>
+    <!-- Where the scene of the image is set: the place that the app works out, or one that the person chooses; a city as a place to run or ride -->
+    <string name="share_scene">Scene</string>
+    <string name="share_scene_auto">Automatic</string>
+    <string name="share_scene_city">City</string>
+    <string name="share_scene_forest">Forest</string>
+    <string name="share_scene_park">Park</string>
     <string name="share_map">Map</string>
     <string name="share_map_map">Map</string>
     <string name="share_map_route">Route only</string>
@@ -29,7 +35,7 @@
     <string name="share_show_place">Show place name</string>
     <!-- %1$s = the place, e.g. "Dubai" -->
     <string name="share_show_place_hint">“%1$s” under the date</string>
-    <string name="share_privacy_note">The image is made on this phone and only goes where you send or save it. It shows the date, not the start time, and carries no hidden location data, but the route can show where you were, and so can the place name and the activity\'s name if you turn them on. With the style “%1$s”, its sky shows day, a low sun or night. Tap a metric on the preview to swap it.</string>
+    <string name="share_privacy_note">The image is made on this phone and only goes where you send or save it. It shows the date, not the start time, and carries no hidden location data, but the route can show where you were, and so can the place name and the activity\'s name if you turn them on. With the style “%1$s”, its sky shows day, a low sun or night. The automatic scene shows what kind of place the activity started in, such as a coast, a desert or snow. Tap a metric on the preview to swap it.</string>
     <string name="share_save">Save image</string>
     <string name="share_share">Share…</string>
     <string name="share_saved">Saved to Photos</string>

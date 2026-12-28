@@ -305,12 +305,15 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
    - **Style:** `ChoiceChip`s "Time of day" (default), "Day", "Sunset", "Night" and "Match theme" (Sunset in light, Night in dark).
      "Time of day" shows day, a low sun or night by the height of the sun in the middle of the activity (`ux-art.md` §7.7); TalkBack
      says which one ("Time of day: daylight"). A style saved for a sport stays.
+   - **Scene:** `ChoiceChip`s "Automatic" (default), "City", "Forest" and "Park", only those that the sport has, and no row for a sport
+     without any (`ux-art.md` §7.8). The choice is for this activity only: it outlives a rotation and the end of the process, and the
+     next activity begins with "Automatic" again.
    - **Map:** a `ButtonGroup` with "Map" | "Route only" | "None". Only activities with GPS have it; without GPS, the sport scene is used.
    - **Show Saltboard** `Switch` row (on by default, remembered in the app settings for every sport): the app icon and name
      in the attribution pill. Off leaves a compact frosted label with only "Data from Garmin fenix 8 Solar": the Garmin
      attribution, with the device model whenever it is known, is required on every shared image (`AGENTS.md`, Garmin brand
      guidelines) and cannot be turned off; the hint says "The Garmin attribution always stays".
-   - **Surf mode** `Switch` row, only when the local scene is not the tropical one (`ux-art.md` §4).
+   - **Surf mode** `Switch` row, only when the local scene is not the tropical one, and beside the scene "Automatic" only (`ux-art.md` §4).
    - **Privacy** `Switch` rows: "Hide start and end" (**on** by default, with the subtitle "200 m around both ends are cut off") and
      "Show activity name" and "Show place name" (both off by default).
    - **Metrics:** tap a metric on the preview to swap it from a short list of the ones this activity has.
@@ -360,7 +363,7 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   lake with a far shore for the water sports. Winter means that snow usually lies there in that month (`ux-art.md` §7.2). Worked out on the phone from the start point, date and elevation against a built-in
   Natural Earth table (no permission, no network); no GPS keeps the tropical scene. When the scene is not the tropical
   one, a "Surf mode" switch under the style chips brings the surf scene back; the choice is remembered (Settings →
-  Appearance → Surf mode) for later shares.
+  Appearance → Surf mode) for later shares. The person can choose a city, a forest or a park instead (`ux-art.md` §7.8); the app never does.
 - **Map card** (with GPS): 60 px corners (20 dp at the preview scale) and a 9 px white rim. Tiles come from the same OpenFreeMap style as the app
   via MapLibre `MapSnapshotter` (dark style for Night, light for the others). The track uses the activity color with a casing, as in
   `android/docs/design.md` §6. **Attribution "© OpenFreeMap © OpenMapTiles © OpenStreetMap" with "openstreetmap.org/copyright" on a second line is printed small on the map card** (required by the OSM and OpenMapTiles licences; the URL is the ODbL reference an image must print).

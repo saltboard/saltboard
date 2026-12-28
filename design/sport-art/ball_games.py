@@ -30,12 +30,12 @@ DULL = dict(long=(('#A5B585', '#92A476'), ('#313F3A', '#26332F')), short=('#BAC7
 
 def clear_ground(name, k):
     """A sport on grass, which nobody plays in lying snow: in winter the ground is bare."""
-    return FamScene(name, k, 'bare' if k == 'winter' else None)
+    return FamScene(name, k, settings.clear(k))
 
 
 def meadow(sc, top):
     """Grass from the line [top] down to the viewer. Returns its colours."""
-    colours = DULL if sc.setting == 'bare' else GRASS
+    colours = DULL if sc.bare else GRASS
     for row in zip(*colours['long']):
         check_ink(row)
     check_ink(colours['short'])
@@ -52,16 +52,16 @@ def on_grass(sc, f):
     """The figure [f] with its shadow, the long blue one of the winter too."""
     x0, _, x1, _ = unary_union(f.body.shoes).bounds
     spot = ground_shadow((x0 + x1) / 2, f.ground + 0.01 * f.h, (x1 - x0) / 2 + 0.04 * f.h, 0.032 * f.h)
-    stand(sc, spot, (f.body.hip[0], f.ground), f.body.shape)
+    stand(sc, spot, (f.body.hip[0], f.ground), f.body.shape, night=solid('#141C1A', 0.5))
     sc.figure(f.body.shape)
 
 
 def masts(sc, *places):
     """The floodlights at night, each (x, the side it looks to). Its light lies on the ground only where the image has room for the mast. In winter
     a game in the hall has the lamps of the hall."""
-    if sc.setting != 'winter':
+    if not sc.snowy:
         for x, to in places:
-            floodlight(sc, x, EDGE + 2, 80, to, spill=0.16)
+            floodlight(sc, x, EDGE + 2, 80, to)
 
 
 def around(u, s, r, start, end, n=20):
@@ -80,7 +80,7 @@ RING, RING_R, BOARD_W, BOARD_H = 3.05, 0.225, 1.80, 1.05  # the height of the ri
 def shooter(x, ground, h):
     """The top of a jump shot, just before the release: off the floor, the ball over the forehead, the guide hand (the first one) at its side and
     the shooting hand under it, both elbows bent and one before the other."""
-    return posed(x, ground, h, 3, ((17, 26, 44), (-13, 34, 54)), ((130, 52), (122, 70)), look=-14, shoulders=0.05, hips=0.028, waist=0.056)
+    return posed(x, ground, h, 3, ((17, 26, 44), (-13, 34, 54)), ((130, 52), (122, 70)), look=-14, shoulders=0.05, hips=0.028, waist=0.068)
 
 
 def basketball(k):
@@ -225,7 +225,7 @@ CLUB = 1.02  # a middle iron
 def swinger(x, ground, h):
     """The finish of a full swing to the right: the weight on the straight front leg, the back foot on its toes, the chest to the target and the
     hands high in front of the head."""
-    f = posed(x, ground, h, -9, ((-3, 4, 0), (-20, 40, 54)), ((118, 96), (100, 104)), look=10, shoulders=0.06, hips=0.035, waist=0.056)
+    f = posed(x, ground, h, -9, ((-3, 4, 0), (-20, 40, 54)), ((118, 96), (100, 104)), look=10, shoulders=0.06, hips=0.035, waist=0.068)
     assert f.body.knee_flex[0] <= 10 and f.legs[1][2] >= 45, 'the weight is not on the front leg'
     return f
 
@@ -238,7 +238,7 @@ def golf(k):
     x, gy, h = 250, 194, 50
     m = h / TALL
     # In winter it covers the hollows with the last snow too.
-    grass = meadow(sc, line(EDGE + (2.5 if sc.setting == 'bare' else 6), 1.6, 170, 2.0))
+    grass = meadow(sc, line(EDGE + (2.5 if sc.bare else 6), 1.6, 170, 2.0))
     # The fairway narrows on its way to the green.
     fairway = Polygon([(X0, 212), (X0, 186), (180, 179), (300, 168), (352, 161), (398, 159), (410, 163), (384, 176), (350, 194), (330, 212)]).buffer(-4).buffer(4)
     fading(sc, fairway, grass['short'])

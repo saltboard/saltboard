@@ -3,6 +3,9 @@
 
 package io.github.saltboard.feature.share
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
@@ -12,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -19,7 +23,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.art.SceneLight
+import io.github.saltboard.core.ui.art.ScenePlace
 import io.github.saltboard.core.ui.art.SceneSetting
+import io.github.saltboard.core.ui.components.ChoiceChip
 import io.github.saltboard.core.ui.components.ConnectedChoiceRow
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -116,11 +122,55 @@ internal fun SectionLabel(text: String) {
 /** Where a scene is set, as a phrase for the Surf mode hint ("snow", "the mountains"). */
 internal fun sceneSettingLabel(setting: SceneSetting): Int = when (setting) {
     SceneSetting.Tropical -> R.string.scene_setting_tropical
+
     SceneSetting.Coast -> R.string.scene_setting_coast
+
     SceneSetting.Countryside -> R.string.scene_setting_countryside
+
     SceneSetting.Winter, SceneSetting.WinterCoast -> R.string.scene_setting_winter
+
     SceneSetting.Mountains -> R.string.scene_setting_mountains
+
     SceneSetting.Desert -> R.string.scene_setting_desert
+
+    // Only a person chooses these (PlaceChoice); the hint names what the app works out.
+    SceneSetting.City, SceneSetting.Forest, SceneSetting.Park -> R.string.scene_setting_countryside
+
+    SceneSetting.CityWinter, SceneSetting.ForestWinter, SceneSetting.ParkWinter ->
+        R.string.scene_setting_winter
+}
+
+/**
+ * "Automatic | City | Forest | Park": the scene follows the activity ([selected] null) or is a place
+ * that the person chooses, one of the [places] that the sport has.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun PlaceChoice(
+    places: List<ScenePlace>,
+    selected: ScenePlace?,
+    onSelect: (ScenePlace?) -> Unit,
+) = FlowRow(horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs)) {
+    (listOf(null) + places).forEach { place ->
+        ChoiceChip(
+            selected = place == selected,
+            onClick = { onSelect(place) },
+            label = { Text(stringResource(placeLabel(place))) },
+            modifier = Modifier.testTag(PLACE_CHIP_TAG + (place?.name ?: "")),
+            canUndo = false,
+        )
+    }
+}
+
+/** The test tag of the chip of a [ScenePlace], followed by its name, and of the automatic place. */
+internal const val PLACE_CHIP_TAG = "share-place"
+
+/** The name of [place]; null is the place that the app works out from the activity. */
+private fun placeLabel(place: ScenePlace?): Int = when (place) {
+    null -> R.string.share_scene_auto
+    ScenePlace.City -> R.string.share_scene_city
+    ScenePlace.Forest -> R.string.share_scene_forest
+    ScenePlace.Park -> R.string.share_scene_park
 }
 
 /** The name of [style]; for "Time of day" TalkBack also says which light the image has ([timeOfDay]). */

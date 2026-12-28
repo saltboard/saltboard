@@ -21,7 +21,7 @@ class NightSceneTest {
     }
 
     private val cases = SportMotif.entries.flatMap { motif ->
-        SceneSetting.entries.map { Case(motif, it) }
+        sceneSettings(motif).map { Case(motif, it) }
     }
 
     private fun check(rule: (Case) -> String?) {
@@ -82,12 +82,11 @@ class NightSceneTest {
     /** An image leaves out a lamp that has no room, and then nothing may shine where it was. */
     @Test
     fun theLightOfAHallOrAPitchGoesWithItsLamp() = check { case ->
-        val pitch = case.motif == SportMotif.Football || case.motif == SportMotif.Basketball
-        if (case.outdoor && !pitch) return@check null
+        if (case.outdoor && case.motif !in FLOODLIT) return@check null
         val layers = case.night.layers
         fun shines(i: Int) = layers[i].paint(SceneLight.Moon) is ArtPaint.Radial
         val lamps = case.night.parts.filter { part ->
-            part.kind != ScenePartKind.Moon && part.layers.any(::shines)
+            part.kind !in OTHER_LIGHTS && part.layers.any(::shines)
         }
         val alone = layers.indices.filter(::shines) - case.night.parts.flatMap { it.layers }.toSet()
         when {
@@ -102,8 +101,21 @@ class NightSceneTest {
         }
     }
 
-    private companion object {
+    internal companion object {
+        /** The sports outdoors that have floodlights. */
+        val FLOODLIT = setOf(
+            SportMotif.Football,
+            SportMotif.Basketball,
+            SportMotif.Tennis,
+            SportMotif.Padel,
+            SportMotif.Pickleball,
+            SportMotif.Track,
+        )
+
         const val HORIZON = 124f
+
+        /** The parts that shine without a post. */
+        val OTHER_LIGHTS = setOf(ScenePartKind.Moon, ScenePartKind.Headlamp)
 
         /** The light in the air, the disc and its lit part; the reflection comes after them. */
         const val MOON_LAYERS = 3

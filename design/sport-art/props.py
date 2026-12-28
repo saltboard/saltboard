@@ -203,18 +203,20 @@ def beside(sc, x, y, far=False):
         return
     rows = [(x, y - 3, 0.62)] if far else [(x + 22, y - 4, 0.68), (x - 5, y, 1.08)]
     with sc.part('Prop', min_scale=MIN_SCALE):
-        if k in ('winter', 'bare'):
-            draw, size = (spruce, 70) if k == 'winter' else (bare_tree, 78)
+        if sc.cold:
+            draw, size = (spruce, 70) if sc.snowy and sc.place in (None, 'forest') else (bare_tree, 78)
             grove(sc, draw, *((px, py, size * s) for px, py, s in rows))
             return
         for i, (px, py, s) in enumerate(rows):
             if k == 'coast':
                 grass(sc, px - 6 * s, py, s * 1.1, i * 2)
                 grass(sc, px + 7 * s, py + 1.5, s * 0.85, i * 2 + 1)
-            elif k == 'countryside':
+            elif k in ('countryside', 'city', 'park'):
                 tree(sc, px, py, s * 1.15)
             elif k == 'mountains':
                 pine(sc, px, py, s)
+            elif k == 'forest':
+                pine(sc, px, py, 0.62 * s)
             elif i == len(rows) - 1:
                 acacia(sc, px, py, s * 1.25)
             else:

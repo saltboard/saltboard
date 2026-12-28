@@ -12,6 +12,7 @@ from shapely import affinity
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
+import places
 import settings
 import water
 from art import HORIZON, X0, X1
@@ -20,7 +21,7 @@ from snow import rock_bands, snowy_side
 
 # The settings whose water is a lake with a far shore, and those whose water has any land in the distance; the coast and the tropical
 # default are an open sea.
-LAKES = ['countryside', 'winter', 'mountains', 'desert']
+LAKES = ['countryside', 'winter', 'mountains', 'desert', 'city', 'city_winter', 'forest', 'forest_winter']
 SHORES = LAKES + ['winter_coast']
 
 # The scenes of the sports that need other water inland than at sea.
@@ -70,7 +71,7 @@ def tree_line(sc, tree, seed, size, gap, key='prop'):
         x += h * r.uniform(*gap) + (r.uniform(8, 26) if r.random() < 0.13 else 0)
     g = unary_union(trees)
     sc.addp(g, key)
-    if sc.setting == 'winter':
+    if sc.snowy:
         sc.addp(unary_union(white).intersection(g), 'snow', 0.95, 0.85)
     return g
 
@@ -84,7 +85,9 @@ def mirror(sc, g, key, depth, a=0.3):
 def shore(setting):
     """The far shore of [setting] as a scene of its own that holds nothing else."""
     sc = settings.LocalScene('The far shore of the water in %s' % settings.LABEL[setting], 'winter' if setting == 'winter_coast' else setting)
-    if setting == 'countryside':
+    if sc.place:
+        places.shore(sc)
+    elif setting == 'countryside':
         hills(sc, 'back1', 5, 22, 300, 0.4, 0.0)
         near = hills(sc, 'back2', 3, 12, 210, 2.0, 0.0)
         trees = tree_line(sc, leafy, 5, (7, 12), (0.9, 1.5))
@@ -151,7 +154,7 @@ def islands(sc):
 
 def check_shore(sc):
     """Fails generation when open sea shows between the land and the sky."""
-    horizon = unary_union([g for g, p in sc.layers if p['light'][2] == 1.0]).intersection(
+    horizon = unary_union([g for g, p in sc.layers if p['light'] and p['light'][2] == 1.0]).intersection(
         box(X0 + 1, HORIZON - 2, X1 - 1, HORIZON + 0.4))
     assert horizon.area > 0.999 * (X1 - X0 - 2) * 2.4, '%s: the horizon is open' % sc.name
 
@@ -164,7 +167,8 @@ def with_shore(motif, setting, paints):
     sc = copy.copy(base)
     layers = [(g, paints.get(i, p)) for i, (g, p) in enumerate(base.layers)]
     at = base.shore_at
-    far = [(g, p) for g, p in shore(setting).layers if path_d(g)]
+    land_ = shore(setting)
+    far, sc.gaps = [(g, p) for g, p in land_.layers if path_d(g)], land_.gaps
     sc.layers, sc.fronts = layers[:at] + far + layers[at:], {}
     sc.parts = [dict(p, layers=[i if i < at else i + len(far) for i in p['layers']]) for p in base.parts]
     return sc

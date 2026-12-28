@@ -274,7 +274,7 @@ and every combination is one image:
 | `share_hour` | `0` to `23`: the hour in the middle of the activity, for `share_style=time-of-day`. The synthetic activity has no position, so the fixed hours of `docs/ux-art.md` §7.7 apply: `12` is day, `18` a low sun, `22` night | `10` (day) |
 | `share_format` | `story`, `post` | `story` |
 | `share_background` | `map` (a stand-in, below), `route-only`, `none` | `map` |
-| `share_scene` | the local scene setting: `default` (the sport's own without a position: tropical, or snow for the winter sports), `tropical`, `coast`, `countryside`, `winter`, `winter-coast` (the sea in winter; on land the same as `winter`), `mountains`, `desert` | `default` |
+| `share_scene` | the local scene setting: `default` (the sport's own without a position: tropical, or snow for the winter sports), `tropical`, `coast`, `countryside`, `winter`, `winter-coast` (the sea in winter; on land the same as `winter`), `mountains`, `desert`; or a place that a person chooses, where the sport has it (`docs/ux-art.md` §7.8): `city`, `forest`, `park`, in snow `city-winter`, `forest-winter`, `park-winter`. `all` is each one that the sport has. On `share-screen` only `city`, `forest` and `park`: the job taps the chip, and the activity decides about the snow | `default` |
 | `share_parts` | `1` (a single activity) to `5` joined sessions; the fifth starts a second row | `1` |
 | `share_name` | `on`, `off`: "Show activity name" | `off` |
 
@@ -302,7 +302,7 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
   window or density other than the default, fails the run: the image has its own synthetic activity and size, so they
   would change nothing in it.
 - **Choices that hide each other** fail too: `share_hour` with a style other than `time-of-day`, `theme=dark` with a style other than `match-theme`, `surf_mode=on` with a
-  `share_scene`, and `surf_art=off` with either. Indoor sports look the same in every `share_scene`; the job does not
+  `share_scene`, and `surf_art=off` with either. A place that the sport does not have fails as well. Indoor sports look the same in every `share_scene`; the job does not
   stop that.
 - **Joined sessions** (`share_parts` above 1) are made-up sessions of the chosen sport that go through the app's own
   totals, with their own tracks and without the place name; their numbers follow the language.
@@ -312,7 +312,7 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
   on a phone.
 
 `share-screen` opens the Share screen of the data set's newest activity, with its real numbers. It takes
-`share_style` (`time-of-day` takes the light of the activity's own place and time), `share_format`, `share_background` and `share_name` as the choices made there (an activity without a
+`share_style` (`time-of-day` takes the light of the activity's own place and time), `share_format`, `share_background`, `share_name` and `share_scene` (`city`, `forest` or `park`: the chip of the row "Scene", which the sport of the newest activity has to have) as the choices made there (an activity without a
 track has no map), `share_parts` as that many of the newest sessions joined before (with `two-wakesurf-sessions` or
 `three-wakesurf-sessions`; `1` shows the offer to join them),
 and every other input as any screen. A tall window (`system=screen=411x1900`) shows the preview and all options in

@@ -90,7 +90,7 @@ def scull():
     feet = (v.at(-0.37, 0.03, 0.25), v.at(-0.37, -0.03, 0.255))
     hands = (near[0], far_hand)
     toes = ((0.03, 0.04), (0.005, -0.085))
-    body = person(h, hip, neck, feet, hands, (1, 1), (-1, -1), (toes, toes), shoulders=0.014, hips=0.0, look=-4, build=1.06, throat=(0.72, 1.1), waist=0.048)
+    body = person(h, hip, neck, feet, hands, (1, 1), (-1, -1), (toes, toes), shoulders=0.014, hips=0.0, look=-4, build=1.06, throat=(0.72, 1.1), waist=0.048, elbow_r=0.02, closing=0.009, arms=(1.0, 0.76))
     check_rower(body, neck, bow_at=v.at(bow, 0)[0], h=h)
     sc.figure(body.shape)
     sc.gear(unary_union([s for s in body.shoes]).buffer(0.1), 'accent3')

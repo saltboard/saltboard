@@ -21,6 +21,11 @@
     <string name="share_style_sunset">Pôr do sol</string>
     <string name="share_style_night">Noite</string>
     <string name="share_style_match">Seguir o tema</string>
+    <string name="share_scene">Cena</string>
+    <string name="share_scene_auto">Automático</string>
+    <string name="share_scene_city">Cidade</string>
+    <string name="share_scene_forest">Floresta</string>
+    <string name="share_scene_park">Parque</string>
     <string name="share_map">Mapa</string>
     <string name="share_map_map">Mapa</string>
     <string name="share_map_route">Só a rota</string>
@@ -30,7 +35,7 @@
     <string name="share_hide_ends_hint">%1$s m são cortados nas duas pontas</string>
     <string name="share_show_place">Mostrar nome do local</string>
     <string name="share_show_place_hint">“%1$s” abaixo da data</string>
-    <string name="share_privacy_note">A imagem é criada neste celular e só vai para onde você a enviar ou salvar. Ela mostra a data, não o horário de início, e não leva dados de localização ocultos, mas a rota pode mostrar onde você esteve, assim como o nome do local e o da atividade, se você os ativar. Com o estilo “%1$s”, o céu mostra dia, sol baixo ou noite. Toque em uma métrica na prévia para trocá-la.</string>
+    <string name="share_privacy_note">A imagem é criada neste celular e só vai para onde você a enviar ou salvar. Ela mostra a data, não o horário de início, e não leva dados de localização ocultos, mas a rota pode mostrar onde você esteve, assim como o nome do local e o da atividade, se você os ativar. Com o estilo “%1$s”, o céu mostra dia, sol baixo ou noite. A cena automática mostra em que tipo de lugar a atividade começou, como um litoral, um deserto ou a neve. Toque em uma métrica na prévia para trocá-la.</string>
     <string name="share_save">Salvar imagem</string>
     <string name="share_share">Compartilhar…</string>
     <string name="share_saved">Salva em Fotos</string>

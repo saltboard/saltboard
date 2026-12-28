@@ -19,6 +19,11 @@
     <string name="share_style_sunset">Zachód słońca</string>
     <string name="share_style_night">Noc</string>
     <string name="share_style_match">Jak motyw</string>
+    <string name="share_scene">Scena</string>
+    <string name="share_scene_auto">Automatycznie</string>
+    <string name="share_scene_city">Miasto</string>
+    <string name="share_scene_forest">Las</string>
+    <string name="share_scene_park">Park</string>
     <string name="share_map">Mapa</string>
     <string name="share_map_map">Mapa</string>
     <string name="share_map_route">Tylko trasa</string>
@@ -28,7 +33,7 @@
     <string name="share_hide_ends_hint">%1$s m wokół obu końców jest obcinane</string>
     <string name="share_show_place">Pokaż nazwę miejsca</string>
     <string name="share_show_place_hint">„%1$s” pod datą</string>
-    <string name="share_privacy_note">Obraz powstaje na tym telefonie i trafia tylko tam, gdzie go wyślesz lub zapiszesz. Pokazuje datę, nie godzinę startu, i nie zawiera ukrytych danych o lokalizacji, ale trasa może zdradzić, gdzie odbyła się aktywność, a po włączeniu także nazwa miejsca i nazwa aktywności. W stylu „%1$s” niebo pokazuje dzień, niskie słońce albo noc. Dotknij wartości na podglądzie, aby ją zamienić.</string>
+    <string name="share_privacy_note">Obraz powstaje na tym telefonie i trafia tylko tam, gdzie go wyślesz lub zapiszesz. Pokazuje datę, nie godzinę startu, i nie zawiera ukrytych danych o lokalizacji, ale trasa może zdradzić, gdzie odbyła się aktywność, a po włączeniu także nazwa miejsca i nazwa aktywności. W stylu „%1$s” niebo pokazuje dzień, niskie słońce albo noc. Automatyczna scena pokazuje rodzaj miejsca, w którym zaczęła się aktywność, na przykład wybrzeże, pustynię albo śnieg. Dotknij wartości na podglądzie, aby ją zamienić.</string>
     <string name="share_save">Zapisz obraz</string>
     <string name="share_share">Udostępnij…</string>
     <string name="share_saved">Zapisano w Zdjęciach</string>

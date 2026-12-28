@@ -95,6 +95,7 @@ fun previewModel(
         // No position in the synthetic data: without a chosen scene the automatic setting is the default one, except for
         // the snow sports, which are always snowy (docs/ux-art.md §8).
         sceneSetting = effectiveSceneSetting(
+            SportMotif.fromTypeKey(sport.typeKey),
             case.scene ?: SceneClassifier.classify(
                 null,
                 null,
@@ -103,6 +104,7 @@ fun previewModel(
                 SportMotif.fromTypeKey(sport.typeKey),
             ),
             case.surfMode,
+            place = case.scene?.place,
         ),
         showBrand = case.showBrand,
         showName = case.showName,

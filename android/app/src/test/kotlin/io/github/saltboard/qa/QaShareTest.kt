@@ -4,6 +4,7 @@
 package io.github.saltboard.qa
 
 import io.github.saltboard.core.ui.art.SceneLight
+import io.github.saltboard.core.ui.art.ScenePlace
 import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.art.SkyLight
 import io.github.saltboard.feature.share.PreviewSport
@@ -83,6 +84,10 @@ class QaShareTest {
         assertEquals(ShareFormat.entries, shares("share_format=all").map { it?.format })
         assertEquals(ShareMapMode.entries, shares("share_background=all").map { it?.background })
         assertEquals(SceneSetting.entries, shares("share_scene=all").map { it?.scene })
+        assertEquals(
+            listOf(SceneSetting.City, SceneSetting.Forest, SceneSetting.ParkWinter),
+            shares("share_scene=city.forest.park-winter").map { it?.scene },
+        )
         assertEquals(
             listOf(null, SceneSetting.Winter),
             shares("share_scene=default.winter").map { it?.scene },
@@ -168,6 +173,24 @@ class QaShareTest {
         val night = failure("share-image", "share_style=time-of-day.night, share_hour=12")
         assertTrue(night, night.contains("share_style=time-of-day"))
         assertTrue(failure("share-screen", "share_hour=12").contains("does not take"))
+    }
+
+    /** A sport takes its own places only, and the Share screen taps the chip of one. */
+    @Test
+    fun aPlaceIsOneThatTheSportHas() {
+        val tennis = parse("share-image", "share_sport=tennis, share_scene=all").cases()
+        assertTrue(tennis.any { it.share?.scene == SceneSetting.Park })
+        assertTrue(tennis.none { it.share?.scene?.place == ScenePlace.Forest })
+        val forest = failure("share-image", "share_sport=run.tennis, share_scene=forest")
+        assertTrue(forest, forest.contains("tennis has no such place"))
+        val screen = parse("share-screen", "share_scene=default.city.park").cases()
+        assertEquals(
+            listOf(null, ScenePlace.City, ScenePlace.Park),
+            screen.map { it.share?.scene?.place },
+        )
+        assertTrue(screen.all { FILE_NAME.matches(it.fileName) })
+        val winter = failure("share-screen", "share_scene=city-winter")
+        assertTrue(winter, winter.contains("default, city, forest, park"))
     }
 
     @Test

@@ -18,7 +18,7 @@ data class PreviewCase(
     val surfMode: Boolean = false,
     /** The phone's dark mode, which "Match theme" follows. */
     val darkTheme: Boolean = false,
-    /** Where the activity was; null is the setting without a position (the sport's own). */
+    /** Where the activity was, or the chosen place; null is the setting without a position (the sport's own). */
     val scene: SceneSetting? = null,
     /** "Surf art": the sport's scene; the generic backdrop without it. */
     val surfArt: Boolean = true,

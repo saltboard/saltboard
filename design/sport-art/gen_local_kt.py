@@ -16,11 +16,12 @@ import os
 import re
 
 import land
+import places
 import scenes
 import settings
 import water_shore
 from art import PAL, THEMES, check_bottom_row, check_standing, cloud_spans
-from out import KT_HELPERS, all_spans, kt_layer, kt_paint, kt_scene, kt_spans, path_d
+from out import KT_HELPERS, KT_IMPORTS, all_spans, kt_layer, kt_paint, kt_scene, kt_spans, path_d
 from sky import CLOUDS, check_lights, cloud
 
 # SPDX header of the generated file (REUSE, CONTRIBUTING.md "Licence headers"). The year is the year the
@@ -41,7 +42,7 @@ MOTIF = {'wakesurf': 'Wakesurf', 'wakeboard': 'Wakeboard', 'surf': 'Surf', 'kite
          'trail': 'Trail', 'walk': 'Walk', 'hike': 'Hike', 'open_water': 'OpenWater', 'bike': 'Bike'}
 SETTING = {'coast': 'Coast', 'countryside': 'Countryside', 'winter': 'Winter', 'mountains': 'Mountains',
            'desert': 'Desert'}
-SETTING_ALL = dict(SETTING, tropical='Tropical', winter_coast='WinterCoast')
+SETTING_ALL = dict(SETTING, tropical='Tropical', winter_coast='WinterCoast', **places.NAME)
 LAND_OF = dict({k: k for k in SETTING_ALL}, winter_coast='winter')  # a coast in winter is a place of its own for the water sports only
 
 
@@ -107,7 +108,7 @@ def main():
                           for app, of in LAND_OF.items() if of == k]
     water_when, sun_when, shore_when, fns, suns = [], [], [], {}, {}
     for m in settings.WATER_MOTIFS:
-        for k in settings.WATER_SETTINGS:
+        for k in settings.WATER_SETTINGS + places.places_of(m):
             sc = local_water(m, k)
             check_bottom_row(sc)
             check_standing(sc)
@@ -140,7 +141,7 @@ def main():
             '    %s,' % row for row in (kt_layer(g, p) for g, p in water_shore.shore(k).layers) if row)))
     (shore_at,) = {scene().shore_at for scene in (*water_shore.water.WATER_SCENES.values(), *water_shore.INLAND.values())}
     grounds = []
-    for k in settings.WATER_SETTINGS:
+    for k in settings.WATER_SETTINGS + list(places.NAME):
         for theme in ('light', 'dark'):
             p = settings.pal(LAND_OF[k], theme)
             cols = [c for _, c, _ in p['ground']] + [p['ground2']]
@@ -151,7 +152,7 @@ def main():
         for theme in ('light', 'dark'):
             p = settings.pal(LAND_OF[k], theme)
             # Small wheels take the clear path of the bare winter (families.on_wheels).
-            colours = [p['road'], p['paving']] + ([settings.pal('bare', theme)['paving']] if LAND_OF[k] == 'winter' else [])
+            colours = [p['road'], p['paving']] + ([settings.pal(settings.clear(LAND_OF[k]), theme)['paving']] if settings.clear(LAND_OF[k]) in settings.SET else [])
             roads.append('        SceneSetting.%s to %s -> listOf(%s)' % (
                 SETTING_ALL[k], 'true' if theme == 'dark' else 'false', ', '.join(map(argb, colours))))
     inks = [argb(PAL[t]['ink']) for t in ('dark', 'light')]
@@ -160,6 +161,8 @@ def main():
 @file:Suppress("ktlint", "FunctionName", "MaxLineLength", "LargeClass", "CyclomaticComplexMethod")
 
 package io.github.saltboard.core.ui.art
+
+%s
 
 %s
 private fun P(light: ArtPaint?, day: ArtPaint?, dark: ArtPaint?) = ArtPaints(light, day, dark)
@@ -206,7 +209,7 @@ internal fun sceneRoadColors(setting: SceneSetting, dark: Boolean): List<Long> =
 /** The scene ink a person is painted in, opaque ARGB: the contrast tests lay it over the road and the snow. */
 internal fun sceneFigureInk(dark: Boolean): Long = if (dark) %s else %s
 
-''' % (KT_HELPERS, '\n'.join(land_when), '\n'.join(water_when), '\n'.join(shore_when), shore_at,
+''' % (KT_IMPORTS, KT_HELPERS, '\n'.join(land_when), '\n'.join(water_when), '\n'.join(shore_when), shore_at,
        '\n'.join(sun_when), '\n'.join(grounds), '\n'.join(roads), inks[0], inks[1]) + '\n'.join(parts)
     body = re.sub(r'0x([0-9A-F]{8})\b(?!L)', r'0x\1L', body)
     with open(KT_OUT, 'w') as f:
