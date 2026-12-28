@@ -28,7 +28,7 @@ import io.github.saltboard.data.model.FitnessAge
  * @property value the number in the shown unit; null for "—".
  * @property weighIn the weigh-in [value] is from (Weight).
  * @property gap why there is no value; null while it loads.
- * @property qualifier Garmin's own word for the day. It can be there without a value.
+ * @property qualifier Garmin's own word for the [value]; none without one, where [gap] says why.
  * @property usual the comparison with the usual, where neither [gap] nor [qualifier] says more.
  */
 internal data class DayHero(
@@ -117,16 +117,16 @@ internal fun usesBaseline(metric: DetailMetric) = metric !in setOf(
 
 /**
  * Garmin's own word where one exists (health.md: trust Garmin's classifications): the [label] of
- * the night, the band of a stress [value].
+ * the night, the band of a stress [value]. A word without its value says nothing: null.
  */
 @StringRes
-internal fun qualifierRes(metric: DetailMetric, label: String?, value: Double?): Int? =
-    when (metric) {
-        DetailMetric.Hrv -> hrvRes(label) ?: R.string.hrv_building.takeIf { value != null }
-        DetailMetric.Sleep -> sleepRes(label)
-        DetailMetric.Stress -> value?.let(::stressRes)
-        else -> null
-    }
+internal fun qualifierRes(metric: DetailMetric, label: String?, value: Double?): Int? = when {
+    value == null -> null
+    metric == DetailMetric.Hrv -> hrvRes(label) ?: R.string.hrv_building
+    metric == DetailMetric.Sleep -> sleepRes(label)
+    metric == DetailMetric.Stress -> stressRes(value)
+    else -> null
+}
 
 @StringRes
 private fun hrvRes(label: String?): Int? = when (label?.uppercase()) {
@@ -160,6 +160,9 @@ internal enum class FitnessGap {
     /** The history is on its way: "—". */
     Loading,
 
+    /** Garmin could not be reached: "—" and "Offline", as for the daily metrics. */
+    Offline,
+
     /** Days of the history could not be loaded, so nobody knows: "—" and "not loaded". */
     NotLoaded,
 
@@ -171,6 +174,7 @@ internal enum class FitnessGap {
 internal val MetricDetailUiState.fitnessGap: FitnessGap
     get() = when {
         historyLoading -> FitnessGap.Loading
+        error is GarminException.Network -> FitnessGap.Offline
         historyIncomplete -> FitnessGap.NotLoaded
         else -> FitnessGap.None
     }

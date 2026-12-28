@@ -91,25 +91,25 @@ class HistoryCardStatesTest {
             "History, 6 Nov – 5 Dec",
             "No Heart rate readings in these 30 days",
             "Pick a longer range to look further back.",
-            "Min, —",
-            "Avg, —",
-            "Max, —",
+            "Minimum, —",
+            "Average, —",
+            "Maximum, —",
         )
         history(
             heartRate.copy(range = DetailRange.Y1),
             "History, Dec 2025 – Dec 2026",
             "Nothing in the last year",
-            "Min, —",
-            "Avg, —",
-            "Max, —",
+            "Minimum, —",
+            "Average, —",
+            "Maximum, —",
         )
         history(
             heartRate.failed(),
             "History, 6 Nov – 5 Dec",
             "not loaded",
-            "Min, —",
-            "Avg, —",
-            "Max, —",
+            "Minimum, —",
+            "Average, —",
+            "Maximum, —",
         )
     }
 
@@ -118,32 +118,32 @@ class HistoryCardStatesTest {
         history(
             state(DetailMetric.HeartRate, mapOf(today to 58.0, yesterday to 52.0)),
             "History, 6 Nov – 5 Dec",
-            "Heart rate, 30 points. Average 55 beats per minute, lowest 52 beats per minute, " +
+            "Heart rate, 2 points. Average 55 beats per minute, lowest 52 beats per minute, " +
                 "highest 58 beats per minute.",
             "Building your baseline",
-            "Min, 52 beats per minute",
-            "Avg, 55 beats per minute",
-            "Max, 58 beats per minute",
+            "Minimum, 52 beats per minute",
+            "Average, 55 beats per minute",
+            "Maximum, 58 beats per minute",
         )
         history(
             state(DetailMetric.HeartRate, usual(50.0) + (today to 58.0)),
             "History, 6 Nov – 5 Dec",
-            "Heart rate, 30 points. Average 50 beats per minute, lowest 50 beats per minute, " +
+            "Heart rate, 29 points. Average 50 beats per minute, lowest 50 beats per minute, " +
                 "highest 58 beats per minute. Usual range 47 to 53 beats per minute.",
             "The shaded band is your usual resting heart rate (28-day average ± 3 bpm).",
-            "Min, 50 beats per minute",
-            "Avg, 50 beats per minute",
-            "Max, 58 beats per minute",
+            "Minimum, 50 beats per minute",
+            "Average, 50 beats per minute",
+            "Maximum, 58 beats per minute",
         )
         history(
             state(DetailMetric.HeartRate, usual(50.0) + (today to 58.0)).failed(),
             "History, 6 Nov – 5 Dec",
-            "Heart rate, 30 points. Average 50 beats per minute, lowest 50 beats per minute, " +
+            "Heart rate, 29 points. Average 50 beats per minute, lowest 50 beats per minute, " +
                 "highest 58 beats per minute. Usual range 47 to 53 beats per minute.",
             "The shaded band is your usual resting heart rate (28-day average ± 3 bpm).",
-            "Min, 50 beats per minute",
-            "Avg, 50 beats per minute",
-            "Max, 58 beats per minute",
+            "Minimum, 50 beats per minute",
+            "Average, 50 beats per minute",
+            "Maximum, 58 beats per minute",
         )
     }
 
@@ -152,31 +152,31 @@ class HistoryCardStatesTest {
         history(
             state(DetailMetric.Hrv, mapOf(today to 60.0, yesterday to 50.0)),
             "History, 6 Nov – 5 Dec",
-            "HRV, 30 points. Average 55 milliseconds, lowest 50 milliseconds, highest 60 " +
+            "HRV, 2 points. Average 55 milliseconds, lowest 50 milliseconds, highest 60 " +
                 "milliseconds.",
             "The shaded band is your balanced range from Garmin. The dashed line is the 7-day " +
                 "average.",
-            "Min, 50 milliseconds",
-            "Avg, 55 milliseconds",
-            "Max, 60 milliseconds",
+            "Minimum, 50 milliseconds",
+            "Average, 55 milliseconds",
+            "Maximum, 60 milliseconds",
         )
         history(
             state(DetailMetric.Spo2, mapOf(today to 96.0, yesterday to 95.0)),
             "History, 6 Nov – 5 Dec",
-            "Blood oxygen (SpO2), 30 points. Average 96 percent, lowest 95 percent, highest 96 " +
+            "Blood oxygen (SpO2), 2 points. Average 96 percent, lowest 95 percent, highest 96 " +
                 "percent.",
             "The solid line is the daily average, the dashed line the lowest reading.",
-            "Min, 95 percent",
-            "Avg, 96 percent",
-            "Max, 96 percent",
+            "Minimum, 95 percent",
+            "Average, 96 percent",
+            "Maximum, 96 percent",
         )
         history(
             state(DetailMetric.Steps, mapOf(today to 9_000.0, yesterday to 7_000.0)),
             "History, 6 Nov – 5 Dec",
-            "Steps, 30 points. Average 8,000, lowest 7,000, highest 9,000.",
-            "Min, 7,000",
-            "Avg, 8,000",
-            "Max, 9,000",
+            "Steps, 2 points. Average 8,000, lowest 7,000, highest 9,000.",
+            "Minimum, 7,000",
+            "Average, 8,000",
+            "Maximum, 9,000",
         )
     }
 
@@ -195,19 +195,19 @@ class HistoryCardStatesTest {
             "History, 6 Nov – 5 Dec",
             "No Body Battery readings in these 30 days",
             "Pick a longer range to look further back.",
-            "Min, —",
-            "Avg, —",
-            "Max, —",
+            "Minimum, —",
+            "Average, —",
+            "Maximum, —",
         )
         history(
             charged,
             "History, 6 Nov – 5 Dec",
             "Daily range",
             "Overnight charge",
-            "Body Battery, 30 points. Average 80, lowest 80, highest 80.",
-            "Min, 80",
-            "Avg, 80",
-            "Max, 80",
+            "Body Battery, 28 points. Average 80, lowest 80, highest 80.",
+            "Minimum, 80",
+            "Average, 80",
+            "Maximum, 80",
         )
         battery = BodyBatteryView.OvernightCharge
         history(
@@ -215,19 +215,19 @@ class HistoryCardStatesTest {
             "History, 6 Nov – 5 Dec",
             "Daily range",
             "Overnight charge",
-            "Body Battery overnight charge, 30 points. Average 45, lowest 45, highest 45.",
-            "Min, 45",
-            "Avg, 45",
-            "Max, 45",
+            "Body Battery overnight charge, 28 points. Average 45, lowest 45, highest 45.",
+            "Minimum, 45",
+            "Average, 45",
+            "Maximum, 45",
         )
         // A choice from another day stays without effect where no night has a charge.
         history(
             charged.copy(history = charged.history.copy(charge = emptyMap())),
             "History, 6 Nov – 5 Dec",
-            "Body Battery, 30 points. Average 80, lowest 80, highest 80.",
-            "Min, 80",
-            "Avg, 80",
-            "Max, 80",
+            "Body Battery, 28 points. Average 80, lowest 80, highest 80.",
+            "Minimum, 80",
+            "Average, 80",
+            "Maximum, 80",
         )
     }
 
@@ -243,25 +243,25 @@ class HistoryCardStatesTest {
             "History, 6 Nov – 5 Dec",
             "No Weight readings in these 30 days",
             "Pick a longer range to look further back.",
-            "Min, —",
-            "Avg, —",
-            "Max, —",
+            "Minimum, —",
+            "Average, —",
+            "Maximum, —",
         )
         history(
             weight.copy(range = DetailRange.Y1),
             "History, Dec 2025 – Dec 2026",
             "Nothing in the last year",
-            "Min, —",
-            "Avg, —",
-            "Max, —",
+            "Minimum, —",
+            "Average, —",
+            "Maximum, —",
         )
         history(
             weight.failed(),
             "History, 6 Nov – 5 Dec",
             "not loaded",
-            "Min, —",
-            "Avg, —",
-            "Max, —",
+            "Minimum, —",
+            "Average, —",
+            "Maximum, —",
         )
     }
 
@@ -275,9 +275,9 @@ class HistoryCardStatesTest {
                 "kilograms.",
             "Weigh-ins",
             "The 14-day average line needs 3 weigh-ins within 14 days.",
-            "Min, 80.4 kilograms",
-            "Avg, 80.4 kilograms",
-            "Max, 80.4 kilograms",
+            "Minimum, 80.4 kilograms",
+            "Average, 80.4 kilograms",
+            "Maximum, 80.4 kilograms",
             "1 weigh-in",
         )
         // Of days that did not load nobody knows how many weigh-ins they have.
@@ -288,9 +288,9 @@ class HistoryCardStatesTest {
                 "kilograms.",
             "Weigh-ins",
             "The 14-day average line needs 3 weigh-ins within 14 days.",
-            "Min, 80.4 kilograms",
-            "Avg, 80.4 kilograms",
-            "Max, 80.4 kilograms",
+            "Minimum, 80.4 kilograms",
+            "Average, 80.4 kilograms",
+            "Maximum, 80.4 kilograms",
         )
     }
 
@@ -311,9 +311,9 @@ class HistoryCardStatesTest {
                 "kilograms.",
             "Weigh-ins",
             "14-day average",
-            "Min, 80.0 kilograms",
-            "Avg, 80.0 kilograms",
-            "Max, 80.0 kilograms",
+            "Minimum, 80.0 kilograms",
+            "Average, 80.0 kilograms",
+            "Maximum, 80.0 kilograms",
             "28 weigh-ins",
         )
         composition = CompositionMetric.BodyFat
@@ -325,9 +325,9 @@ class HistoryCardStatesTest {
             "Body fat, 1 point. Average 25.1%, lowest 25.1%, highest 25.1%.",
             "Weigh-ins",
             "The 14-day average line needs 3 weigh-ins within 14 days.",
-            "Min, 25.1%",
-            "Avg, 25.1%",
-            "Max, 25.1%",
+            "Minimum, 25.1%",
+            "Average, 25.1%",
+            "Maximum, 25.1%",
             "1 weigh-in",
         )
         val older = dense.history.copy(bodyFat = mapOf(today.minusDays(60) to 26.0))
@@ -339,9 +339,9 @@ class HistoryCardStatesTest {
             "No Body fat readings in these 30 days",
             "Body fat, muscle and body water come from a Garmin Index scale. Manual entries " +
                 "have weight only.",
-            "Min, —",
-            "Avg, —",
-            "Max, —",
+            "Minimum, —",
+            "Average, —",
+            "Maximum, —",
         )
     }
 
@@ -356,9 +356,9 @@ class HistoryCardStatesTest {
                 "kilograms.",
             "Weigh-ins",
             "The 14-day average line needs 3 weigh-ins within 14 days.",
-            "Min, 80.4 kilograms",
-            "Avg, 80.4 kilograms",
-            "Max, 80.4 kilograms",
+            "Minimum, 80.4 kilograms",
+            "Average, 80.4 kilograms",
+            "Maximum, 80.4 kilograms",
             "1 weigh-in",
         )
     }

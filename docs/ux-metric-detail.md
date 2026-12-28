@@ -19,7 +19,7 @@ One reusable `MetricDetailRoute(metric, date, range)`. It is pushed on the curre
 ```
 
 - **Top bar:** the one of `ux-period-navigation.md` §1, with a back arrow. ‹ › name the day they go to, and › is disabled on today.
-- **Hero status:** Garmin's qualifier where one exists (HRV status, sleep qualifier, stress band). Otherwise it is the Δ against the 28-day usual, following health.md §2.
+- **Hero status:** Garmin's qualifier where one exists (HRV status, sleep qualifier, stress band). Otherwise it is the Δ against the 28-day usual, following health.md §2. A qualifier without its value is neither shown nor read: the reason for the missing value stands alone.
 - **Range:** connected `ToggleButton`s inside the History card, right under its title (it belongs to that chart; the card stays
   with a placeholder or the empty text while a range loads or has no data), default 30D. 1Y plots weekly means. The selected date is full `primary`, and other bars are `primary` at 40%.
 - **Range selector placement** (see below): one History card holds everything the range
@@ -92,7 +92,8 @@ and Apple asks for continuity between a chart and its summary ([HIG, Charting da
   buttons still active (§ States).
 - **Day card** keeps no range control. Its header says `Day · Wed, 3 Dec`.
 - **TalkBack:** the header is a heading ("History, 4 November to 3 December"); buttons "Last 30 days, selected"; after a
-  change, the chart summary is announced (polite live region).
+  change, the chart summary is announced (polite live region). The summary counts the values, not the days: "Heart rate, 2
+  points" for a month with two readings (`historySummary`).
 
 ## Per metric
 

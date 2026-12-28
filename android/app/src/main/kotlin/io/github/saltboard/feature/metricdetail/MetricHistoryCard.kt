@@ -156,17 +156,17 @@ private fun historyDescription(
     band: ClosedFloatingPointRange<Double>?,
     seriesName: String? = null,
 ): String {
-    val stats = MetricDetailMath.stats(points.map { it.value })
+    val shown = historySummary(points)
     val name = seriesName ?: stringResource(metric.titleRes())
-    if (stats == null) return stringResource(R.string.trends_chart_desc_empty, name)
+    if (shown == null) return stringResource(R.string.trends_chart_desc_empty, name)
     val summary = pluralStringResource(
         R.plurals.metric_history_desc,
-        points.size,
+        shown.count,
         name,
-        points.size,
-        spokenMetricValue(metric, stats.avg),
-        spokenMetricValue(metric, stats.min),
-        spokenMetricValue(metric, stats.max),
+        shown.count,
+        spokenMetricValue(metric, shown.stats.avg),
+        spokenMetricValue(metric, shown.stats.min),
+        spokenMetricValue(metric, shown.stats.max),
     )
     return band?.let {
         describeUsualRange(

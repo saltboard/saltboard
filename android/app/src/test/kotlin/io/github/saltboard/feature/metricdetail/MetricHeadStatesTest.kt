@@ -173,19 +173,9 @@ class MetricHeadStatesTest {
             "—",
             "No reading for this night",
         )
-        // A word without a value is read after the reason, and drawn only while nothing else is.
-        head(
-            empty.labelled("BALANCED"),
-            "HRV, Not synced yet, Balanced",
-            "—",
-            "Not synced yet",
-        )
-        head(
-            empty.labelled("BALANCED").loading(),
-            "HRV, loading, Balanced",
-            "—",
-            "Balanced",
-        )
+        // A word without its value is neither drawn nor read.
+        head(empty.labelled("BALANCED"), "HRV, Not synced yet", "—", "Not synced yet")
+        head(empty.labelled("BALANCED").loading(), "HRV, loading", "—")
         for ((value, word) in listOf(
             25.0 to "Rest",
             26.0 to "Low",
@@ -308,9 +298,8 @@ class MetricHeadStatesTest {
         val vo2 = state(DetailMetric.Vo2Max)
         head(vo2.loading(), "VO2max, loading", "—")
         head(vo2, "VO2max, $none", none)
-        // Unlike the daily metrics, no connection reads as any other failure.
         head(vo2.failed(), "VO2max, not loaded", "—", "not loaded")
-        head(vo2.failed(offline), "VO2max, not loaded", "—", "not loaded")
+        head(vo2.failed(offline), "VO2max, Offline", "—", "Offline")
         val estimates = HistoryData(
             primary = mapOf(today.minusDays(9) to 42.2, today.minusDays(40) to 41.1),
             display = mapOf(today.minusDays(9) to 42.0, today.minusDays(40) to 41.0),
@@ -329,6 +318,7 @@ class MetricHeadStatesTest {
         head(age.loading(), "Fitness age, loading", "—")
         head(age, "Fitness age, $noAge", noAge)
         head(age.failed(), "Fitness age, not loaded", "—", "not loaded")
+        head(age.failed(offline), "Fitness age, Offline", "—", "Offline")
         val samples = mapOf(today to 33.4, today.minusDays(21) to 35.1)
         for ((garmin, line) in listOf(
             FitnessAge(chronologicalAge = 40, achievableFitnessAge = 31.5) to

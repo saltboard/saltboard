@@ -125,7 +125,7 @@ class MetricDetailTalkBackTest {
                 ),
             )
         }
-        val hero = node("1.7 higher vs the 90 days before")
+        val hero = node("1.7 higher compared with the 90 days before")
         val spoken = hero.talkBackText()
         hero.assertReadsOnly(spoken)
         assertTrue(spoken, "Typical value of the last 90 days 42.2, before 40.5" in spoken)
@@ -272,13 +272,13 @@ class MetricDetailTalkBackTest {
     @Test
     fun theHistoryTilesReadTheirUnitsInWords() {
         val history = mapOf(today to 58.0, today.minusDays(1) to 52.0)
-        assertTilesRead(DetailMetric.HeartRate, history, "Min, 52 beats per minute")
+        assertTilesRead(DetailMetric.HeartRate, history, "Minimum, 52 beats per minute")
     }
 
     @Test
     fun theSleepHistoryTilesReadTheirDurationsInWords() {
         val history = mapOf(today to 7.5, today.minusDays(1) to 6.2)
-        assertTilesRead(DetailMetric.Sleep, history, "Min, 6 hours 12 minutes")
+        assertTilesRead(DetailMetric.Sleep, history, "Minimum, 6 hours 12 minutes")
     }
 
     private fun assertTilesRead(

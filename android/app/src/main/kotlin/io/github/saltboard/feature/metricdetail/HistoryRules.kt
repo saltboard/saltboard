@@ -16,9 +16,21 @@ import io.github.saltboard.core.ui.chart.levelTicks
 import java.time.LocalDate
 
 /*
- * What the History cards of Weight, VO2max and fitness age draw: pure rules, unit-tested in
- * HistoryRulesTest. A daily metric's card draws [MetricDetailMath.series].
+ * What the History cards draw and say: pure rules, unit-tested in HistoryRulesTest. A daily metric's
+ * card draws [MetricDetailMath.series].
  */
+
+/**
+ * What TalkBack says about the chart of a daily metric: how many of its days (weeks on 1Y) have a
+ * value, and their [stats].
+ */
+internal data class HistorySummary(val count: Int, val stats: RangeStats)
+
+/** The [HistorySummary] of [points]; null when none has a value. */
+internal fun historySummary(points: List<HistoryPoint>): HistorySummary? {
+    val values = points.mapNotNull { it.value }
+    return MetricDetailMath.stats(values)?.let { HistorySummary(values.size, it) }
+}
 
 /**
  * The Weight card: one [metric] at a time.

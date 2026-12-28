@@ -38,6 +38,8 @@ import io.github.saltboard.core.ui.chart.yearLevels
 import io.github.saltboard.core.ui.components.ConnectedChoiceRow
 import io.github.saltboard.core.ui.components.SaltboardCard
 import io.github.saltboard.core.ui.components.fitnessPeriodText
+import io.github.saltboard.core.ui.readInWords
+import io.github.saltboard.core.ui.spokenLabel
 import io.github.saltboard.core.ui.spokenMetricValue
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -341,11 +343,8 @@ private fun FactorRow(factor: FitnessAgeFactor) {
     }
     val target = factor.target?.let { trimmed(it) }
     val sub = when {
-        factor.weeks != null && target != null -> stringResource(
-            R.string.fitness_factor_average_target,
-            factor.weeks,
-            target,
-        )
+        factor.weeks != null && target != null ->
+            stringResource(R.string.fitness_factor_average_target, factor.weeks, target)
 
         target != null -> stringResource(R.string.fitness_factor_target, target)
 
@@ -361,6 +360,11 @@ private fun FactorRow(factor: FitnessAgeFactor) {
 
         else -> null
     }
+    val spokenSub = if (factor.weeks != null && target != null) {
+        spokenLabel(R.string.fitness_factor_average_target, factor.weeks, target)
+    } else {
+        sub
+    }
     Row(
         Modifier.fillMaxWidth().padding(
             vertical = SaltboardSpacing.xxs,
@@ -369,10 +373,15 @@ private fun FactorRow(factor: FitnessAgeFactor) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(label, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                label,
+                Modifier.readInWords(label),
+                style = MaterialTheme.typography.bodyLarge,
+            )
             sub?.let {
                 Text(
                     it,
+                    Modifier.readInWords(it, spokenSub ?: it),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
