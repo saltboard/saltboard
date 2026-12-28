@@ -1,12 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 # SPDX-License-Identifier: Apache-2.0
 
-"""Small flat rider figures of the court and pool scenes and the geometry that all figures share.
+"""The geometry that all figures share: tapered limbs, the joint of a two-bone limb, flat shadows, and the treadmill.
 
-A rider is a one-colour silhouette built from tapered capsules (limbs), a capsule (torso) and a circle (head), posed by
-a few joints: the hip, the neck, the two feet and the two hands. Knees and elbows are solved with two-bone IK, so the limbs always
-connect whatever the pose, and the proportions stay the same in every scene. Coordinates are screen coordinates
-(y grows down). Drawn for Saltboard: no third-party art.
+Coordinates are screen coordinates (y grows down). Drawn for Saltboard: no third-party art.
 """
 import math
 

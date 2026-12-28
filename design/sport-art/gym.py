@@ -7,7 +7,7 @@ from shapely import affinity
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
-from art import X0, X1, check_feet
+from art import check_feet
 from bikes import add_bike, bike_shadow, trainer_bike
 from family_scene import IndoorScene
 from figures import ground_shadow, stroke_line, treadmill
@@ -17,7 +17,6 @@ from land import add_shoes
 from land_figures import TALL, runner
 
 M = 44 / TALL  # units per metre for a runner or rider of 44 units
-FLOOR = box(X0, 156, X1, 212)  # where feet may stand in the gym
 
 
 def rack(sc, x, gy, m):

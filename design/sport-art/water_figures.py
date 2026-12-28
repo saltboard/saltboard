@@ -1,10 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 # SPDX-License-Identifier: Apache-2.0
 
-"""The people of the water and land scenes (water.py, land_figures.py): one-colour silhouettes posed by their joints.
+"""The person that every figure is built on (water.py, land_figures.py, gym_figures.py): a one-colour silhouette posed by its joints.
 
-Unlike `figures.rider`, a `person` has shoulders and hips of their own width, since a board rider stands sideways and shows
-the chest, and feet with a heel and a toe. Every joint is given and nothing is stretched: a hand or foot that its limb
+A `person` has shoulders and hips of their own width, since a board rider stands sideways and shows the chest, and feet with a heel and a toe. Every joint is given and nothing is stretched: a hand or foot that its limb
 cannot reach fails generation. A `Body` keeps its joints, so that the scene can check that the hands are on the grip and
 the feet on the board.
 """
