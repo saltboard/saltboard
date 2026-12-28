@@ -342,7 +342,7 @@ any time it is a sunset. The light is settled with the first image: a part that 
 
 - **Sky:** the blue of the day on the Steps card, paler over snow and hazy over the desert, with a few soft clouds that stand alone: a cloud moves to where neither
   an edge, a hill, a palm, the sun nor the figure touches it, or goes. They have two silhouettes, also mirrored, and stand in other places in other scenes.
-  In an image with a map the sky runs in one gradient from the top to the horizon; a story has two weaker clouds above the map (`shareSkyClouds`).
+  The sky runs in one gradient from the top of the image to the horizon, and a story with a map has two weaker clouds above it (`shareSkyClouds`).
 - **Sun:** high over the place of the low one, whole and clear of everything by half its radius, with two short stripes of light on the water under it.
 - **Colours:** the land keeps the bright colours of the sunset; the water is brighter, so that the dark figure stands out on it. Snow is white with light blue
   shadows, and everybody casts a short one.

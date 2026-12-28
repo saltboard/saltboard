@@ -79,7 +79,7 @@ private fun inlandWaterCore(motif: SportMotif): SceneCore? = when (motif) {
 fun sportCore(motif: SportMotif, setting: SceneSetting): SceneCore =
     (if (setting.isLake) inlandWaterCore(motif) else null) ?: sportCore(motif)
 
-/** The two silhouettes of a cloud, %d units wide on a flat foot at y 0 around x 0, for the sky outside the scenes ([drawCloud]). */
+/** The two silhouettes of a cloud, %d units wide on a flat foot at y 0 around x 0, for the sky outside the scenes ([drawClouds]). */
 internal val CLOUD_SHAPES: List<String> = listOf(%s)
 
 private fun sportCore(motif: SportMotif): SceneCore = when (motif) {
