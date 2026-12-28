@@ -8,16 +8,10 @@
     <string name="fitness_card_title">Kondycja</string>
     <string name="fitness_vo2max">VO2max</string>
     <string name="fitness_age">Wiek sprawnościowy</string>
-    <string name="fitness_unit_years">lat</string>
+    <string name="fitness_unit_years">roku</string>
     <string name="fitness_age_updated">Zaktualizowano %1$s</string>
     <string name="fitness_actual_age">Wiek rzeczywisty %1$d</string>
-    <string name="fitness_achievable">Osiągalny %1$d</string>
-    <plurals name="fitness_age_a11y">
-        <item quantity="one">Wiek sprawnościowy, %1$d rok</item>
-        <item quantity="few">Wiek sprawnościowy, %1$d lata</item>
-        <item quantity="many">Wiek sprawnościowy, %1$d lat</item>
-        <item quantity="other">Wiek sprawnościowy, %1$d roku</item>
-    </plurals>
+    <string name="fitness_achievable">Osiągalny %1$s</string>
     <!-- Changes: "↑ 1,7 w ciągu 90 dni"; the fitness_period_* words are in the genitive -->
     <string name="fitness_change">%1$s w ciągu %2$s</string>
     <string name="fitness_change_same">Bez zmian w ciągu %1$s</string>
@@ -73,20 +67,20 @@
     </plurals>
     <string name="fitness_about_vo2">Szacunek Garmina, ile tlenu organizm może wykorzystać przy maksymalnym wysiłku, na kilogram masy ciała na minutę. Zegarek wylicza go z tętna podczas biegów i spacerów na zewnątrz (lub jazdy z miernikiem mocy). Wyższa wartość zwykle oznacza lepszą kondycję; porównuj ją z własnym trendem.</string>
     <!-- Fitness age detail -->
-    <string name="fitness_age_line">Wiek rzeczywisty %1$d · osiągalny %2$d · szacunek Garmina</string>
+    <string name="fitness_age_line">Wiek rzeczywisty %1$d · osiągalny %2$s · szacunek Garmina</string>
     <string name="fitness_age_line_no_achievable">Wiek rzeczywisty %1$d · szacunek Garmina</string>
     <string name="fitness_age_line_estimate">Szacunek Garmina</string>
     <string name="fitness_age_none">Brak wieku sprawnościowego od Garmina w tym zakresie.</string>
     <string name="fitness_weekly">tygodniowo · %1$s</string>
     <string name="fitness_partial">Części tygodni nie udało się wczytać</string>
-    <string name="fitness_age_tooltip">%1$s · %2$s lat</string>
+    <string name="fitness_age_tooltip">%1$s · %2$s roku</string>
     <string name="fitness_ref_actual">Wiek rzeczywisty %1$d</string>
-    <string name="fitness_ref_achievable">Osiągalny %1$d</string>
+    <string name="fitness_ref_achievable">Osiągalny %1$s</string>
     <plurals name="fitness_age_chart_desc">
-        <item quantity="one">Wiek sprawnościowy w ciągu %1$s: %2$d próbka tygodniowa, od %3$s do %4$s lat.</item>
-        <item quantity="few">Wiek sprawnościowy w ciągu %1$s: %2$d próbki tygodniowe, od %3$s do %4$s lat.</item>
-        <item quantity="many">Wiek sprawnościowy w ciągu %1$s: %2$d próbek tygodniowych, od %3$s do %4$s lat.</item>
-        <item quantity="other">Wiek sprawnościowy w ciągu %1$s: %2$d próbki tygodniowej, od %3$s do %4$s lat.</item>
+        <item quantity="one">Wiek sprawnościowy w ciągu %1$s: %2$d próbka tygodniowa, od %3$s do %4$s roku.</item>
+        <item quantity="few">Wiek sprawnościowy w ciągu %1$s: %2$d próbki tygodniowe, od %3$s do %4$s roku.</item>
+        <item quantity="many">Wiek sprawnościowy w ciągu %1$s: %2$d próbek tygodniowych, od %3$s do %4$s roku.</item>
+        <item quantity="other">Wiek sprawnościowy w ciągu %1$s: %2$d próbki tygodniowej, od %3$s do %4$s roku.</item>
     </plurals>
     <string name="fitness_factors_title">Co bierze pod uwagę Garmin</string>
     <string name="fitness_factor_vigorous_minutes">Minuty intensywne / tydzień</string>

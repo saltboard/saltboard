@@ -78,7 +78,7 @@ class AllMetricsTest {
         assertEquals(MetricReading(44.0, yesterday), readings[DetailMetric.Hrv])
         // The sport Me shows, whole.
         assertEquals(MetricReading(48.0, yesterday), readings[DetailMetric.Vo2Max])
-        assertEquals(MetricReading(35.0, yesterday), readings[DetailMetric.FitnessAge])
+        assertEquals(MetricReading(35.4, yesterday), readings[DetailMetric.FitnessAge])
         assertEquals(MetricReading(78.3, today.minusDays(9)), readings[DetailMetric.Weight])
         assertNull("not in the data", readings[DetailMetric.Spo2])
     }
@@ -146,7 +146,7 @@ class AllMetricsTest {
             DetailMetric.Distance to shown.steps.distanceMeters,
             DetailMetric.Weight to weighIns.last().weightKg,
             DetailMetric.Vo2Max to FitnessMath.vo2Estimates(estimates).last().rounded,
-            DetailMetric.FitnessAge to 35,
+            DetailMetric.FitnessAge to account.fitnessAge(today)?.fitnessAge,
         )
         assertEquals("a new metric", DetailMetric.entries.toSet(), expected.keys)
         expected.forEach { (metric, value) ->

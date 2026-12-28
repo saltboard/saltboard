@@ -70,6 +70,13 @@ class ActivityRowTalkBackTest {
         assertRowReads(run, "8:00 per mile", "/mi")
     }
 
+    /** 5 km in 25 min of motion; the other 5 min are stops. */
+    @Test
+    fun aRowReadsThePaceOfTheMovingTime() {
+        val walk = item(9, "walking", 5_000.0 / 1_800).copy(movingDuration = 1_500.0)
+        assertRowReads(walk, "5:00 per kilometer", "/km")
+    }
+
     @Test
     fun aRideRowReadsItsSpeedAndDistanceInWords() {
         assertRowReads(item(6, "cycling", 8.0), "28.8 kilometers per hour", "km")

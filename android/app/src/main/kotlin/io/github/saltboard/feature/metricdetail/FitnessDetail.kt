@@ -27,7 +27,6 @@ import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.FitnessAgeFactor
-import io.github.saltboard.core.metric.FitnessMath
 import io.github.saltboard.core.metric.UsualBand
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.ui.DateSkeleton
@@ -207,7 +206,7 @@ private fun fitnessAgeReferenceLines(state: MetricDetailUiState): List<ChartRefe
         ages.achievable?.let {
             ChartReferenceLine(
                 it,
-                stringResource(R.string.fitness_ref_achievable, FitnessMath.roundHalfUp(it)),
+                stringResource(R.string.fitness_ref_achievable, Format.decimal(it)),
                 dotted = true,
             )
         },

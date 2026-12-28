@@ -10,11 +10,7 @@
     <string name="fitness_unit_years">jaar</string>
     <string name="fitness_age_updated">Bijgewerkt %1$s</string>
     <string name="fitness_actual_age">Werkelijke leeftijd %1$d</string>
-    <string name="fitness_achievable">Haalbaar %1$d</string>
-    <plurals name="fitness_age_a11y">
-        <item quantity="one">Fitnessleeftijd, %1$d jaar</item>
-        <item quantity="other">Fitnessleeftijd, %1$d jaar</item>
-    </plurals>
+    <string name="fitness_achievable">Haalbaar %1$s</string>
 
     <string name="fitness_change">%1$s in %2$s</string>
     <string name="fitness_change_same">Ongeveer gelijk over %1$s</string>
@@ -66,7 +62,7 @@
     </plurals>
     <string name="fitness_about_vo2">Garmins schatting van de maximale hoeveelheid zuurstof die je lichaam bij volle inspanning kan gebruiken, per kilogram lichaamsgewicht per minuut. Je horloge schat dit op basis van hartslag tijdens buiten hardlopen en wandelen (of fietsen met een vermogensmeter). Hoger betekent over het algemeen fitter; vergelijk de waarde met je eigen trend.</string>
 
-    <string name="fitness_age_line">Werkelijke leeftijd %1$d · haalbaar %2$d · schatting van Garmin</string>
+    <string name="fitness_age_line">Werkelijke leeftijd %1$d · haalbaar %2$s · schatting van Garmin</string>
     <string name="fitness_age_line_no_achievable">Werkelijke leeftijd %1$d · schatting van Garmin</string>
     <string name="fitness_age_line_estimate">Schatting van Garmin</string>
     <string name="fitness_age_none">Geen fitnessleeftijd van Garmin voor deze periode.</string>
@@ -74,7 +70,7 @@
     <string name="fitness_partial">Sommige weken zijn niet geladen</string>
     <string name="fitness_age_tooltip">%1$s · %2$s jaar</string>
     <string name="fitness_ref_actual">Werkelijke leeftijd %1$d</string>
-    <string name="fitness_ref_achievable">Haalbaar %1$d</string>
+    <string name="fitness_ref_achievable">Haalbaar %1$s</string>
     <plurals name="fitness_age_chart_desc">
         <item quantity="one">Fitnessleeftijd over %1$s: %2$d weekwaarde, van %3$s tot %4$s jaar.</item>
         <item quantity="other">Fitnessleeftijd over %1$s: %2$d weekwaarden, van %3$s tot %4$s jaar.</item>

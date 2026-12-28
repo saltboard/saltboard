@@ -7,6 +7,7 @@ import androidx.annotation.StringRes
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.PaceLength
+import io.github.saltboard.core.metric.averageSpeedMps
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.WATT_SYMBOL
 import io.github.saltboard.core.ui.art.Comparison
@@ -95,20 +96,28 @@ private val SPLIT_LEADS = listOf(
 /**
  * Adds the "Avg split" tile ([split], the rowing pace per 500 m, #260) right after the distance and
  * the duration, which move to the front: rowers judge a session by these three, as the rowing
- * machine's monitor shows them. Null adds nothing.
+ * machine's monitor shows them. The [moving] time follows where [stats] do not have it. Without a
+ * split nothing changes.
  */
-fun withSplitTile(stats: List<StatItem>, split: StatValue?): List<StatItem> {
+fun withSplitTile(
+    stats: List<StatItem>,
+    split: StatValue?,
+    moving: StatValue? = null,
+): List<StatItem> {
     if (split == null) return stats
     val leads = SPLIT_LEADS.mapNotNull { label -> stats.firstOrNull { it.label == label } }
-    return leads + StatItem(R.string.act_stat_avg_split, split) + (stats - leads.toSet())
+    val rest = stats - leads.toSet()
+    val movingTile = moving?.takeIf { rest.none { it.label == R.string.act_stat_moving_time } }
+        ?.let { StatItem(R.string.act_stat_moving_time, it) }
+    return leads + StatItem(R.string.act_stat_avg_split, split) + listOfNotNull(movingTile) + rest
 }
 
 /**
- * The speed a session's paces are built from: the average moving speed, else the average speed
- * (m/s). Pauses are left out, as they say nothing about the pace.
+ * The moving time of [s] where it is shown as another time than the duration, else null. It stands
+ * with the duration and the pace, which counts only this time.
  */
-fun movingSpeedOf(s: ActivitySummary): Double? =
-    s.averageMovingSpeed?.takeIf { it > 0.0 } ?: s.averageSpeed
+fun movingTimeOf(s: ActivitySummary): StatValue? =
+    ActivityFormat.duration(s.movingDuration)?.takeIf { it != ActivityFormat.duration(s.duration) }
 
 /** The grid's rows: [columns] tiles per row in order, the last row padded by the screen. */
 fun statRows(stats: List<StatItem>, columns: Int): List<List<StatItem>> =
@@ -210,7 +219,7 @@ fun statsFor(
     ) {
         if (value != null) items += StatItem(label, value, dimmed, comparison)
     }
-    val movingSpeed = movingSpeedOf(s)
+    val averageSpeed = s.averageSpeedMps
     val water = kind.isWater
     val gainMeters = s.elevationGain?.takeIf {
         !water && it > 0.0 &&
@@ -237,7 +246,8 @@ fun statsFor(
         DetailKind.Run -> {
             add(R.string.act_stat_distance, f.distance(s.distance, units))
             add(R.string.act_stat_duration, f.duration(s.duration))
-            add(R.string.act_stat_avg_pace, f.pace(movingSpeed, units))
+            add(R.string.act_stat_avg_pace, f.pace(averageSpeed, units))
+            add(R.string.act_stat_moving_time, movingTimeOf(s))
             add(R.string.act_stat_avg_hr, f.bpm(s.averageHR))
             add(R.string.act_stat_max_hr, f.bpm(s.maxHR))
             add(
@@ -269,7 +279,8 @@ fun statsFor(
         DetailKind.Walk -> {
             add(R.string.act_stat_distance, f.distance(s.distance, units))
             add(R.string.act_stat_duration, f.duration(s.duration))
-            add(R.string.act_stat_avg_pace, f.pace(movingSpeed, units))
+            add(R.string.act_stat_avg_pace, f.pace(averageSpeed, units))
+            add(R.string.act_stat_moving_time, movingTimeOf(s))
             add(R.string.act_stat_steps, steps)
             add(R.string.act_stat_avg_hr, f.bpm(s.averageHR))
             add(
@@ -298,7 +309,7 @@ fun statsFor(
             add(R.string.act_stat_duration, f.duration(s.duration))
             add(
                 R.string.act_stat_avg_pace,
-                f.pacePerLength(movingSpeed, PaceLength.swim(swimUnit)),
+                f.pacePerLength(averageSpeed, PaceLength.swim(swimUnit)),
             )
             add(
                 R.string.act_stat_swolf,
@@ -342,7 +353,7 @@ fun statsFor(
         DetailKind.Wakesurf, DetailKind.WaterSport -> {
             add(R.string.act_stat_session_time, f.duration(s.duration))
             add(R.string.act_stat_max_speed, f.speed(s.maxSpeed, units))
-            add(R.string.act_stat_avg_speed, f.speed(movingSpeed, units))
+            add(R.string.act_stat_avg_speed, f.speed(averageSpeed, units))
             add(R.string.act_stat_distance, f.distance(s.distance, units))
             add(R.string.act_stat_moving_time, f.duration(s.movingDuration))
             add(R.string.act_stat_avg_hr, f.bpm(s.averageHR), dimmed = true)
@@ -352,7 +363,8 @@ fun statsFor(
         DetailKind.Cycling -> {
             add(R.string.act_stat_distance, f.distance(s.distance, units))
             add(R.string.act_stat_duration, f.duration(s.duration))
-            add(R.string.act_stat_avg_speed, f.speed(movingSpeed, units))
+            add(R.string.act_stat_avg_speed, f.speed(averageSpeed, units))
+            add(R.string.act_stat_moving_time, movingTimeOf(s))
             add(R.string.act_stat_max_speed, f.speed(s.maxSpeed, units))
             add(
                 R.string.act_stat_elevation_gain,

@@ -22,6 +22,7 @@ import io.github.saltboard.core.ui.components.Vo2StaleInfoButton
 import io.github.saltboard.core.ui.components.fitnessChangeText
 import io.github.saltboard.core.ui.components.vo2RecentChange
 import io.github.saltboard.core.ui.components.vo2YearsChange
+import io.github.saltboard.core.ui.formatValue
 import io.github.saltboard.core.ui.spokenList
 import io.github.saltboard.core.ui.spokenMetricNumber
 import io.github.saltboard.core.ui.titleRes
@@ -46,7 +47,7 @@ internal fun FitnessHero(state: MetricDetailUiState) {
     val hero = state.fitnessHero()
     val text = hero?.let { fitnessHeroText(it, state) }
     val missing = fitnessGapText(state.fitnessGap, metric)
-    val number = hero?.let { Format.integer(it.number) }
+    val number = hero?.let { heroNumber(it) }
     val spoken = if (text == null || number == null) {
         listOf(missing)
     } else {
@@ -81,6 +82,12 @@ internal fun FitnessHero(state: MetricDetailUiState) {
             }
         }
     }
+}
+
+/** The number of [hero]: a VO2max is whole, a fitness age has one decimal. */
+private fun heroNumber(hero: FitnessHeroModel): String = when (hero) {
+    is Vo2Hero -> Format.integer(hero.status.latest.rounded)
+    is AgeHero -> formatValue(DetailMetric.FitnessAge, hero.age)
 }
 
 /** What is read, and but for [FitnessGap.Loading] shown, without an estimate of [metric]. */
@@ -181,7 +188,7 @@ private fun vo2Lines(status: Vo2Status, sport: Vo2Sport, withLastChange: Boolean
 @Composable
 private fun ageLine(ages: GarminAges): HeroLine {
     val actual = ages.actual
-    val achievable = ages.achievableYears
+    val achievable = ages.achievable?.let { Format.decimal(it) }
     val text = when {
         actual != null && achievable != null -> stringResource(
             R.string.fitness_age_line,

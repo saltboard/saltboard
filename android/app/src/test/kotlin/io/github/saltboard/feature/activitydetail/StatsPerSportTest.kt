@@ -58,7 +58,7 @@ class StatsPerSportTest {
     private fun rowingUi(type: String) = buildActivityDetailUi(
         Activity(
             activityTypeDTO = ActivityType(typeKey = type),
-            summaryDTO = full.copy(distance = 5_000.0, averageMovingSpeed = 4.0),
+            summaryDTO = full.copy(distance = 5_000.0, movingDuration = 1_250.0),
         ),
         null,
         null,
@@ -106,6 +106,7 @@ class StatsPerSportTest {
                 R.string.act_stat_distance,
                 R.string.act_stat_duration,
                 R.string.act_stat_avg_pace,
+                R.string.act_stat_moving_time,
                 R.string.act_stat_avg_hr,
                 R.string.act_stat_max_hr,
                 R.string.act_stat_cadence,
@@ -117,12 +118,12 @@ class StatsPerSportTest {
             ),
             labels(stats),
         )
-        assertEquals(StatValue("172", "spm"), stats[5].value)
-        assertEquals(StatValue("240", "W"), stats[8].value)
-        assertEquals(StatValue("3.4"), stats[9].value)
-        assertEquals(StatValue("50", "min"), stats[10].value)
+        assertEquals(StatValue("172", "spm"), stats[6].value)
+        assertEquals(StatValue("240", "W"), stats[9].value)
+        assertEquals(StatValue("3.4"), stats[10].value)
+        assertEquals(StatValue("50", "min"), stats[11].value)
         // Elevation gain gets the playful comparison.
-        assertNotNull(stats[7].comparison)
+        assertNotNull(stats[8].comparison)
     }
 
     @Test
@@ -159,6 +160,7 @@ class StatsPerSportTest {
                 R.string.act_stat_distance,
                 R.string.act_stat_duration,
                 R.string.act_stat_avg_speed,
+                R.string.act_stat_moving_time,
                 R.string.act_stat_max_speed,
                 R.string.act_stat_elevation_gain,
                 R.string.act_stat_avg_hr,
@@ -169,8 +171,8 @@ class StatsPerSportTest {
             labels(stats),
         )
         assertEquals("mi", stats[0].value.unit)
-        assertEquals("mph", stats[3].value.unit)
-        assertEquals("ft", stats[4].value.unit)
+        assertEquals("mph", stats[4].value.unit)
+        assertEquals("ft", stats[5].value.unit)
     }
 
     @Test

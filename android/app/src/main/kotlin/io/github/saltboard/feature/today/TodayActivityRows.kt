@@ -6,6 +6,7 @@ package io.github.saltboard.feature.today
 import androidx.compose.runtime.Immutable
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.SessionRow
+import io.github.saltboard.core.metric.averageSpeedMps
 import io.github.saltboard.core.metric.sessionRows
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.Outings
@@ -71,6 +72,6 @@ internal fun activityRow(item: ActivityListItem) = ActivityRowModel(
     durationSeconds = item.duration,
     distanceMeters = item.distance?.takeIf { it > 0.0 },
     averageHr = item.averageHR?.roundToInt()?.takeIf { it > 0 },
-    averageSpeedMps = item.averageSpeed,
+    averageSpeedMps = item.averageSpeedMps,
     maxSpeedMps = item.maxSpeed,
 )

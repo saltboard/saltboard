@@ -10,12 +10,7 @@
     <string name="fitness_unit_years">anni</string>
     <string name="fitness_age_updated">Aggiornamento: %1$s</string>
     <string name="fitness_actual_age">Età reale %1$d</string>
-    <string name="fitness_achievable">Raggiungibile %1$d</string>
-    <plurals name="fitness_age_a11y">
-        <item quantity="one">Età di fitness, %1$d anno</item>
-        <item quantity="many">Età di fitness, %1$d di anni</item>
-        <item quantity="other">Età di fitness, %1$d anni</item>
-    </plurals>
+    <string name="fitness_achievable">Raggiungibile %1$s</string>
 
     <string name="fitness_change">%1$s in %2$s</string>
     <string name="fitness_change_same">Più o meno uguale in %1$s</string>
@@ -69,7 +64,7 @@
     </plurals>
     <string name="fitness_about_vo2">La stima di Garmin della quantità massima di ossigeno che il tuo corpo può usare sotto il massimo sforzo, per chilogrammo di peso corporeo al minuto. L’orologio la calcola dalla frequenza cardiaca durante corse e camminate all’aperto (o uscite in bici con un misuratore di potenza). In genere un valore più alto indica una forma migliore; confrontalo con il tuo andamento.</string>
 
-    <string name="fitness_age_line">Età reale %1$d · raggiungibile %2$d · stima di Garmin</string>
+    <string name="fitness_age_line">Età reale %1$d · raggiungibile %2$s · stima di Garmin</string>
     <string name="fitness_age_line_no_achievable">Età reale %1$d · stima di Garmin</string>
     <string name="fitness_age_line_estimate">Stima di Garmin</string>
     <string name="fitness_age_none">Nessuna età di fitness da Garmin per questo periodo.</string>
@@ -77,7 +72,7 @@
     <string name="fitness_partial">Alcune settimane non sono state caricate</string>
     <string name="fitness_age_tooltip">%1$s · %2$s anni</string>
     <string name="fitness_ref_actual">Età reale %1$d</string>
-    <string name="fitness_ref_achievable">Raggiungibile %1$d</string>
+    <string name="fitness_ref_achievable">Raggiungibile %1$s</string>
     <plurals name="fitness_age_chart_desc">
         <item quantity="one">Età di fitness in %1$s: %2$d valore settimanale, da %3$s a %4$s anni.</item>
         <item quantity="many">Età di fitness in %1$s: %2$d di valori settimanali, da %3$s a %4$s anni.</item>

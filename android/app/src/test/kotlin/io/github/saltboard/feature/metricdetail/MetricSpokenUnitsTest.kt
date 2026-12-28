@@ -50,8 +50,9 @@ class MetricSpokenUnitsTest {
         Spoken(DetailMetric.HeartRate, 55.0, "55 uderzeń na minutę"),
         Spoken(DetailMetric.Intensity, 22.0, "22 minuty"),
         Spoken(DetailMetric.Distance, 6.4, "6,4 kilometra"),
-        // The fitness age is shown and read as a whole number.
-        Spoken(DetailMetric.FitnessAge, 38.4, "38 lat"),
+        // The fitness age always has a decimal, a whole one too.
+        Spoken(DetailMetric.FitnessAge, 38.4, "38,4 roku"),
+        Spoken(DetailMetric.FitnessAge, 41.0, "41,0 roku"),
     )
 
     @Test
@@ -66,6 +67,7 @@ class MetricSpokenUnitsTest {
         Spoken(DetailMetric.Spo2, 91.0, "91 процент"),
         Spoken(DetailMetric.Spo2, 95.0, "95 процентов"),
         Spoken(DetailMetric.Distance, 6.4, "6,4 километра"),
+        Spoken(DetailMetric.FitnessAge, 38.4, "38,4 года"),
     )
 
     @Test
@@ -123,7 +125,7 @@ class MetricSpokenUnitsTest {
         Spoken(DetailMetric.Hrv, 1.0, "1밀리초"),
         Spoken(DetailMetric.HeartRate, 52.0, "분당 52회"),
         Spoken(DetailMetric.Distance, 6.4, "6.4킬로미터"),
-        Spoken(DetailMetric.FitnessAge, 38.4, "38세"),
+        Spoken(DetailMetric.FitnessAge, 38.4, "38.4세"),
     )
 
     @Test
@@ -133,7 +135,7 @@ class MetricSpokenUnitsTest {
         Spoken(DetailMetric.Hrv, 1.0, "මිලිතත්පර 1"),
         Spoken(DetailMetric.HeartRate, 52.0, "මිනිත්තුවට ස්පන්දන 52"),
         Spoken(DetailMetric.Distance, 6.4, "කිලෝමීටර 6.4"),
-        Spoken(DetailMetric.FitnessAge, 38.4, "වසර 38"),
+        Spoken(DetailMetric.FitnessAge, 38.4, "වසර 38.4"),
     )
 
     @Test
@@ -143,7 +145,7 @@ class MetricSpokenUnitsTest {
         Spoken(DetailMetric.Hrv, 1.0, "1 மில்லிவிநாடி"),
         Spoken(DetailMetric.HeartRate, 52.0, "நிமிடத்துக்கு 52 துடிப்புகள்"),
         Spoken(DetailMetric.Distance, 6.4, "6.4 கிலோமீட்டர்"),
-        Spoken(DetailMetric.FitnessAge, 38.4, "வயது 38"),
+        Spoken(DetailMetric.FitnessAge, 38.4, "வயது 38.4"),
     )
 
     /** Without a sign, and the difference in the form it has after a number alone. */

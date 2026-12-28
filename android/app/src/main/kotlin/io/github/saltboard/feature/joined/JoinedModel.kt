@@ -117,12 +117,16 @@ data class JoinedUi(
 
 /**
  * This part's own value of the kind of [like]; [NO_VALUE] without one. In sessions with [waves] a
- * part without any has no speed: it would be the boat's, above the best one of the whole.
+ * part without any has no speed: it would be the boat's, above the best one of the whole. A part
+ * without a stop moved for its whole duration.
  */
 internal fun JoinedPart.metric(like: SessionMetric, waves: Boolean): SessionMetric {
     val boat = waves && like.kind == SessionMetricKind.MaxSpeed && (numbers.waves ?: 0) == 0
     return metrics[like.kind]?.takeUnless { boat }
         ?: waveCount(0).takeIf { like.kind == SessionMetricKind.Waves && numbers.waves == 0 }
+        ?: metrics[SessionMetricKind.Duration]
+            ?.takeIf { like.kind == SessionMetricKind.MovingTime && numbers.movingSeconds != null }
+            ?.copy(kind = like.kind)
         ?: like.copy(number = NO_VALUE)
 }
 

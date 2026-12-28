@@ -138,7 +138,5 @@
         <item quantity="other">%1$s ミリリットル毎キログラム毎分</item>
     </plurals>
     <string name="unit_spoken_vo2max_fraction">%1$s ミリリットル毎キログラム毎分</string>
-    <plurals name="unit_spoken_years">
-        <item quantity="other">%1$s 歳</item>
-    </plurals>
+    <string name="unit_spoken_years">%1$s 歳</string>
 </resources>

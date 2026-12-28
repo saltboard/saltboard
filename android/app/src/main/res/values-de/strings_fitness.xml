@@ -10,11 +10,7 @@
     <string name="fitness_unit_years">Jahre</string>
     <string name="fitness_age_updated">Aktualisiert %1$s</string>
     <string name="fitness_actual_age">Tatsächlich %1$d</string>
-    <string name="fitness_achievable">Erreichbar %1$d</string>
-    <plurals name="fitness_age_a11y">
-        <item quantity="one">Fitnessalter, %1$d Jahr</item>
-        <item quantity="other">Fitnessalter, %1$d Jahre</item>
-    </plurals>
+    <string name="fitness_achievable">Erreichbar %1$s</string>
 
     <string name="fitness_change">%1$s in %2$s</string>
     <string name="fitness_change_same">Etwa gleich in %1$s</string>
@@ -66,7 +62,7 @@
     </plurals>
     <string name="fitness_about_vo2">Garmins Schätzung, wie viel Sauerstoff dein Körper bei voller Anstrengung maximal nutzen kann, pro Kilogramm Körpergewicht und Minute. Deine Uhr schätzt sie aus der Herzfrequenz bei Läufen und Spaziergängen im Freien (oder Radfahrten mit Leistungsmesser). Höher bedeutet meist fitter; vergleiche mit deinem eigenen Trend.</string>
 
-    <string name="fitness_age_line">Tatsächliches Alter %1$d · erreichbar %2$d · Garmin-Schätzung</string>
+    <string name="fitness_age_line">Tatsächliches Alter %1$d · erreichbar %2$s · Garmin-Schätzung</string>
     <string name="fitness_age_line_no_achievable">Tatsächliches Alter %1$d · Garmin-Schätzung</string>
     <string name="fitness_age_line_estimate">Garmin-Schätzung</string>
     <string name="fitness_age_none">Kein Fitnessalter von Garmin für diesen Zeitraum.</string>
@@ -74,7 +70,7 @@
     <string name="fitness_partial">Einige Wochen nicht geladen</string>
     <string name="fitness_age_tooltip">%1$s · %2$s Jahre</string>
     <string name="fitness_ref_actual">Tatsächlich %1$d</string>
-    <string name="fitness_ref_achievable">Erreichbar %1$d</string>
+    <string name="fitness_ref_achievable">Erreichbar %1$s</string>
     <plurals name="fitness_age_chart_desc">
         <item quantity="one">Fitnessalter in %1$s: %2$d Wochenwert, von %3$s bis %4$s Jahren.</item>
         <item quantity="other">Fitnessalter in %1$s: %2$d Wochenwerte, von %3$s bis %4$s Jahren.</item>

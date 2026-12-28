@@ -40,6 +40,19 @@ class ActivityChartsTest {
         zones: HrZones? = fit.hrZones,
     ) = ActivityCharts.build(typeKey, streams, zones, laps, units, elevationUnreliable)
 
+    /** The averages of the whole activity are those of its stats; a lap keeps its own. */
+    @Test
+    fun theAverageSpeedOfTheActivityIsThatOfItsCharts() {
+        val metric = UnitSystem.Metric
+        val run = build()!!.withAverageSpeed(2.5, metric)
+        val ride = build("road_biking")!!.withAverageSpeed(2.5, metric)
+        assertEquals(1000.0 / 2.5 / 60, run.session.charts.first().avg, 1e-9)
+        assertEquals(build()!!.forScope(1)!!.charts, run.forScope(1)!!.charts)
+        assertEquals(build()!!.session.charts.drop(1), run.session.charts.drop(1))
+        assertEquals(build(), build()!!.withAverageSpeed(null, metric))
+        assertEquals(9.0, ride.session.charts.first().avg, 1e-9)
+    }
+
     @Test
     fun runGetsPaceHeartRateElevationAndCadenceOverDistance() {
         val session = requireNotNull(build()).session

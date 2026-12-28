@@ -78,6 +78,7 @@ private fun SessionMetricKind.statLabels(waves: Boolean): Set<Int> = when (this)
     SessionMetricKind.MaxHr,
     SessionMetricKind.ElevGain,
     SessionMetricKind.Calories,
+    SessionMetricKind.MovingTime,
     -> setOf(label)
 
     SessionMetricKind.Intervals,

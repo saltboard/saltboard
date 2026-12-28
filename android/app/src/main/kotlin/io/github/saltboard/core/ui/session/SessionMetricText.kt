@@ -53,6 +53,7 @@ val SessionMetricKind.label: Int
         SessionMetricKind.LongestWave -> R.string.share_metric_longest_wave
         SessionMetricKind.MaxSpeed -> R.string.act_stat_max_speed
         SessionMetricKind.RidingTime -> R.string.share_metric_riding_time
+        SessionMetricKind.MovingTime -> R.string.act_stat_moving_time
     }
 
 /**
@@ -73,6 +74,7 @@ fun spokenMetric(metric: SessionMetric, numbers: SessionNumbers): String {
     val seconds = when (metric.kind) {
         SessionMetricKind.Duration -> numbers.durationSeconds
         SessionMetricKind.RidingTime -> numbers.activeSeconds
+        SessionMetricKind.MovingTime -> numbers.movingSeconds
         else -> null
     }
     if (seconds != null) return spokenActivityDuration(seconds, withSeconds = true)

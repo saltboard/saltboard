@@ -39,8 +39,8 @@ Me has the strong card of VO2max over the years and the tile of the fitness age 
   61 is). The number is muted and "No new estimate since 26 Sep" stands in place of the change. The ⓘ of the detail says why:
   "Garmin updates VO2max after outdoor runs or walks with heart rate, or rides with a power meter. How long and how hard
   they need to be depends on your watch: see its manual." (`health.md` §2.5) No nagging, no colour.
-- **Fitness age:** `fitnessAge` rounded to years, with the actual age (`chronologicalAge`) and the achievable one
-  (`achievableFitnessAge`). No colour: the comparison with the actual age is a fact, not a grade. A value of an earlier day
+- **Fitness age:** `fitnessAge` with one decimal everywhere, a whole one too (`41.0`), with the actual age
+  (`chronologicalAge`, whole years) and the achievable one (`achievableFitnessAge`, one decimal). No colour: the comparison with the actual age is a fact, not a grade. A value of an earlier day
   is muted and says `Updated 30 Nov` (`fitness_age_updated`), so it never reads as today's.
 - Their details open over 30D or longer; 7D is not offered.
 
@@ -141,9 +141,9 @@ Same screen as every metric (`ux-metric-detail.md`), with these differences:
 ```text
 ┌ ← Fitness age                  ‹  › ┐
 │ Data from Garmin · fēnix 7 Pro Solar│
-│ 34 years                            │ hero: round(fitnessAge)
+│ 34.2 years                          │ hero: fitnessAge, one decimal
 │ ↓ 1.6 in 90 days                    │ vs the first sample of the range, trendGood when down
-│ Actual age 35 · achievable 31 ·      │ plain, onSurfaceVariant
+│ Actual age 35 · achievable 31.0 ·    │ plain, onSurfaceVariant
 │   Garmin's estimate                 │
 │ ╭ History     weekly · Sep – Dec   ╮│
 │ │ [30D |✓90D | 1Y | All]           ││
@@ -162,12 +162,12 @@ Same screen as every metric (`ux-metric-detail.md`), with these differences:
 
 - **Ranges:** 30D, 90D (default), 1Y, All (3 years). There is no 7D. The range label says `weekly · Sep – Dec` because the
   points are weekly samples (§1).
-- **Hero:** `round(fitnessAge)` + `years`. The change line compares with the range's first sample, one decimal: `↓ 1.6 in
+- **Hero:** `fitnessAge` with one decimal + `years`. The change line compares with the range's first sample, one decimal: `↓ 1.6 in
   90 days` (`trendGood`), `↑ …` (`trendWarn`), `About the same` (|Δ| < 1; health.md ±1). Then a plain line: `Actual age 35 ·
-  achievable 31 · Garmin's estimate`.
+  achievable 31.0 · Garmin's estimate`.
 - **Chart:** a **step line** (2.5 dp, `seriesSteps`): the value holds between samples. Two dashed reference lines in
   `onSurfaceVariant`, each labelled at its end with the overlap-free placement from `69a55bc`: `Actual age 35`
-  (`chronologicalAge`, 4/4 dash) and `Achievable 31` (2/4 dots). The Y axis spans both lines and the data ± 1 year.
+  (`chronologicalAge`, 4/4 dash) and `Achievable 31.0` (2/4 dots). The Y axis spans both lines and the data ± 1 year.
   Tooltip: `Sun 23 Nov · 34.3 years`.
 - **What Garmin looks at:** one row per `components` entry, ordered by `priority` (missing priority last).
   - Vigorous minutes / days: the value (`vigorousMinutesAvg.value` rounded, `vigorousDaysAvg.value`) and the subline
@@ -189,7 +189,7 @@ Same screen as every metric (`ux-metric-detail.md`), with these differences:
 |---|---|---|
 | Unit shown | `ml/kg/min` | `years` |
 | Spoken unit | "millilitres per kilogram per minute" | "years" |
-| Hero | integer (`vo2MaxValue`; else round(precise)) | integer (round half up) |
+| Hero | integer (`vo2MaxValue`; else round(precise)) | one decimal |
 | Chart, tooltip, stats | one decimal (precise) | one decimal |
 | Change threshold | ±1 → "About the same" | ±1 → "About the same" |
 | Good direction | up | down |
@@ -202,7 +202,7 @@ about texts say **"Garmin's estimate"**. No Garmin or Firstbeat logos.
 
 - Card tiles: "VO2max, 42 millilitres per kilogram per minute. ‹change line›. Updated 26 November · run.
   Double-tap to view trend." (the change line reads its arrow in words: "1.7 higher in 90 days"); stale: "VO2max, 42 millilitres per kilogram per minute. No new estimate since
-  26 September." (dates read with the month spelled out) / "Fitness age, 34 years. Actual age 35, achievable 31."
+  26 September." (dates read with the month spelled out) / "Fitness age, 34.2 years. Actual age 35. Achievable 31.0."
   (an earlier day's value adds "Updated 30 November")
   The ⓘ button is its own node: "Why VO2max is not updating".
 - VO2max detail hero: "VO2max, 42 millilitres per kilogram per minute, 1.2 higher vs the 90 days before, Typical value

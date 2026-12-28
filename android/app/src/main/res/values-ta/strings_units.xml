@@ -162,8 +162,5 @@
         <item quantity="other">நிமிடத்துக்குக் கிலோகிராமுக்கு %1$s மில்லிலிட்டர்</item>
     </plurals>
     <string name="unit_spoken_vo2max_fraction">நிமிடத்துக்குக் கிலோகிராமுக்கு %1$s மில்லிலிட்டர்</string>
-    <plurals name="unit_spoken_years">
-        <item quantity="one">வயது %1$s</item>
-        <item quantity="other">வயது %1$s</item>
-    </plurals>
+    <string name="unit_spoken_years">வயது %1$s</string>
 </resources>

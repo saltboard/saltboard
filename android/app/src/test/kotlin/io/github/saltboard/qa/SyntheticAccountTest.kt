@@ -5,6 +5,7 @@ package io.github.saltboard.qa
 
 import androidx.compose.ui.input.key.type
 import io.github.saltboard.core.metric.ActivityGroup
+import io.github.saltboard.core.metric.averageSpeedMps
 import io.github.saltboard.core.metric.outingOf
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.activities.IndexedActivity
@@ -13,6 +14,7 @@ import io.github.saltboard.data.fit.FitRuns
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -224,7 +226,7 @@ class SyntheticAccountTest {
         // The rowing session has a distance, so its detail shows the split per 500 m (#260).
         val rowing = account(QaDataSet.RowingWithLaps).activities.first()
         assertEquals(SyntheticActivityKind.IndoorRowing, rowing.type)
-        assertEquals(4.0, rowing.distanceMeters!! / rowing.durationSeconds, 1e-9)
+        assertEquals(4.0, rowing.listItem(ZoneOffset.UTC).averageSpeedMps!!, 1e-9)
         assertEquals("fit_rowing_laps_synthetic.zip", rowing.type.fitFixture)
         // The walk that went indoors has a FIT file of its own; older walks keep their sport's.
         val walks = account(QaDataSet.WalkWithIndoorLaps).activities

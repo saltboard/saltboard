@@ -67,8 +67,10 @@ and one below 240 dp.
   (`clearAndSetSemantics`), so the visible number and symbol are never read after it. A pace per meters or yards is read in words:
   "Avg pace, 3:04 per 100 meters", "Avg split, 2:05 per 500 meters" (`StatValue.per`, `spokenPacePerLength`).
 - **Rowing** (`indoor_rowing` on the machine, `rowing_v2` on the water): an **Avg split** tile, the pace per 500 m from
-  the average moving speed (`2:05 /500 m`, meters in both unit systems), comes right after the distance and the time,
+  the average speed (`2:05 /500 m`, meters in both unit systems), comes right after the distance and the time,
   which move to the front (`withSplitTile`), so a chosen lap leads with them too: rowers and the rowing machine's monitor judge a session by these three.
+- **Moving** (`movingTimeOf`): the time the average pace or speed counts (`health.md` §5), right after it on runs, walks,
+  rides and rowing, and only where it reads differently from the duration. Swims and other water sports always have it.
 - **One ⓘ rule:** an ⓘ on a tile **always** means the tile is tappable and opens its info sheet;
   a tile with nothing to explain has no ⓘ. The ⓘ is the same everywhere: 12 sp `Icons.Outlined.Info` in
   `onSurfaceVariant`, inline right after the label's last word (inline text content, so it follows the text even
@@ -223,7 +225,9 @@ the lap; with animations off everything snaps.
 The first mockup round used zero-based bars of speed. Lap-to-lap differences (5–15%) then became a few pixels, and the pace axis got
 squeezed into the top. The chart is therefore **centred on the activity's average**:
 
-- **The zero line is the average pace or speed** (dashed, `onSurfaceVariant`, labelled on the right, e.g. "8:24"). Bars go **up for
+- **The zero line is the average pace or speed** of the laps (dashed, `onSurfaceVariant`, labelled on the right, e.g.
+  "8:24"): their distance over their own times, which can hold stops, so each lap is compared with like. It can be slower
+  than the activity's average pace, which counts the moving time only (`health.md` §5). Bars go **up for
   faster** and **down for slower**, labelled "▲ faster" and "▼ slower" at the top-left and bottom-left corners. This works for pace (lower is faster) and speed alike.
 - **Bar width = lap distance** (time for time-based laps such as pool rests or time intervals). A short last lap is a narrow bar,
   so its noisy pace doesn't look as important as a full lap.
@@ -615,7 +619,8 @@ survives rotation). X axis: distance from the start (km or mi) when the file has
 5. **Pace**: only while moving (on foot ≥ 0.4 m/s, on a bike ≥ 1 m/s). The axis covers the 2nd–98th percentile and
    values outside are drawn on its edge, so a few slow seconds at a crossing don't squash the chart. Ticks are clean
    steps (5, 10, 15, 20, 30, 45 s, 1, 1:30, 2, 5, 10 min). The axis is **inverted**: faster is higher.
-   The average pace is the pace of the average speed, not the average of paces.
+   The average pace of a lap is the pace of the average speed, not the average of paces. The whole activity names its one
+   average pace or speed (`health.md` §5), the same as its stats.
 6. **Cadence**: FIT `cadence` + `fractional_cadence`; on foot ×2 to steps per minute (the FIT value counts
    one foot), on a bike rpm. Zero cadence (standing) is no value.
 7. **Units** follow the units setting (`ux-units.md`): km or mi, /km or /mi, km/h or mph, m or ft.

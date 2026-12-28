@@ -43,7 +43,7 @@ data class SyntheticActivity(
         beginTimestamp = start.atZone(zone).toInstant().toEpochMilli(),
         duration = durationSeconds,
         elapsedDuration = durationSeconds + 120,
-        movingDuration = durationSeconds - 60,
+        movingDuration = if (distanceMeters == null) 0.0 else durationSeconds * MOVING_SHARE,
         distance = distanceMeters,
         calories = durationSeconds / 6,
         averageHR = 138.0.takeIf { heartRate },
@@ -79,7 +79,7 @@ data class SyntheticActivity(
                 elapsedDuration = elapsedDuration,
                 elevationGain = elevationGain,
                 averageSpeed = averageSpeed,
-                averageMovingSpeed = averageSpeed,
+                averageMovingSpeed = averageSpeed?.let { it / MOVING_SHARE },
                 maxSpeed = maxSpeed,
                 calories = calories,
                 averageHR = averageHR,
@@ -92,8 +92,16 @@ data class SyntheticActivity(
         )
     }
 
-    private companion object {
-        val GARMIN_LOCAL: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+    companion object {
+        /**
+         * The part of the time in motion, the rest are stops: the pace of the moving time then
+         * differs visibly from that of the whole duration.
+         */
+        const val MOVING_SHARE = 0.9
+
+        private val GARMIN_LOCAL: DateTimeFormatter = DateTimeFormatter.ofPattern(
+            "yyyy-MM-dd HH:mm:ss",
+        )
     }
 }
 

@@ -189,7 +189,7 @@ private fun MetricRow(
 /** A value as the list shows and TalkBack reads it. */
 private class ShownValue(val number: String, val unit: String?, val spoken: String)
 
-/** [value] of [metric] in the user's units. VO2max and fitness age are whole. */
+/** [value] of [metric] in the user's units. VO2max is whole. */
 @Composable
 private fun shownValue(metric: DetailMetric, value: Double): ShownValue {
     val units = LocalUnitSystem.current
@@ -201,7 +201,7 @@ private fun shownValue(metric: DetailMetric, value: Double): ShownValue {
     return when {
         measure != null -> ShownValue(measure.number, measure.unit.symbol, spokenMeasure(measure))
 
-        metric.isFitnessEstimate -> Format.integer(value).let {
+        metric == DetailMetric.Vo2Max -> Format.integer(value).let {
             ShownValue(it, unitOf(metric), spokenMetricNumber(metric, it))
         }
 

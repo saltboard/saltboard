@@ -200,10 +200,7 @@
     </plurals>
     <string name="unit_spoken_vo2max_fraction">%1$s millilitres per kilogram per minute</string>
     <!-- TalkBack, a fitness age (%1$s, in the locale's digits) -->
-    <plurals name="unit_spoken_years">
-        <item quantity="one">%1$s year</item>
-        <item quantity="other">%1$s years</item>
-    </plurals>
+    <string name="unit_spoken_years">%1$s years</string>
     <!-- True where a number with decimals below 2 takes the singular ("1,5 kilomètre"): spoken units
          then read it with their "one" form (docs/ux-i18n.md 4). -->
     <bool name="unit_spoken_below_two_singular">false</bool>

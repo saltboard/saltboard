@@ -26,4 +26,5 @@ val SessionMetricKind.glyph: MetricGlyph
         SessionMetricKind.LongestWave -> MetricGlyph.Distance
         SessionMetricKind.MaxSpeed -> MetricGlyph.Speed
         SessionMetricKind.RidingTime -> MetricGlyph.Duration
+        SessionMetricKind.MovingTime -> MetricGlyph.Duration
     }

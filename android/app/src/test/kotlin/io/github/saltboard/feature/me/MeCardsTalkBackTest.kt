@@ -127,7 +127,9 @@ class MeCardsTalkBackTest {
     @Test
     fun theTilesAreReadWithTheirDays() {
         val model = MeModel(
-            fitnessAge = Section.Shown(FitnessAgeTile(age = 35, actualAge = 41, achievable = 32)),
+            fitnessAge = Section.Shown(
+                FitnessAgeTile(age = 35.0, actualAge = 41, achievable = 32.25),
+            ),
             restingHr = Section.Shown(MeSamples.average(52.0, 51.0)),
             sleep = Section.Hidden,
         )
@@ -137,7 +139,8 @@ class MeCardsTalkBackTest {
             }
         }
         val (age, hr) = tiles.map { it.talkBackText() }
-        listOf("Fitness age", "35", "41", "32").forEach { assertTrue("$it: $age", it in age) }
+        listOf("Fitness age, 35.0 years", "Actual age 41", "Achievable 32.2")
+            .forEach { assertTrue("$it: $age", it in age) }
         listOf(
             "Resting heart rate, 52 beats per minute",
             "average of 28 days",

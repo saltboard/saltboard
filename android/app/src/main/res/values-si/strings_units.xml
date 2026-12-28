@@ -162,8 +162,5 @@
         <item quantity="other">කිලෝග්‍රෑමයට මිනිත්තුවට මිලිලීටර %1$s</item>
     </plurals>
     <string name="unit_spoken_vo2max_fraction">කිලෝග්‍රෑමයට මිනිත්තුවට මිලිලීටර %1$s</string>
-    <plurals name="unit_spoken_years">
-        <item quantity="one">වසර %1$s</item>
-        <item quantity="other">වසර %1$s</item>
-    </plurals>
+    <string name="unit_spoken_years">වසර %1$s</string>
 </resources>

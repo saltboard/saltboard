@@ -192,9 +192,5 @@
         <item quantity="other">%1$s millilitri per chilogrammo al minuto</item>
     </plurals>
     <string name="unit_spoken_vo2max_fraction">%1$s millilitri per chilogrammo al minuto</string>
-    <plurals name="unit_spoken_years">
-        <item quantity="one">%1$s anno</item>
-        <item quantity="many">%1$s di anni</item>
-        <item quantity="other">%1$s anni</item>
-    </plurals>
+    <string name="unit_spoken_years">%1$s anni</string>
 </resources>

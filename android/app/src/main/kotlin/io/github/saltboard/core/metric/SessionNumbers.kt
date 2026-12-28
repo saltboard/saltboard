@@ -14,8 +14,10 @@ import io.github.saltboard.data.model.ActivitySummary
  */
 data class SessionNumbers(
     val durationSeconds: Double? = null,
+    /** The part of [durationSeconds] in motion; the distance over it is [averageSpeedMps]. */
+    val movingSeconds: Double? = null,
     val distanceMeters: Double? = null,
-    /** Average speed while moving. */
+    /** The average speed of the activity ([ActivitySummary.averageSpeedMps]). */
     val averageSpeedMps: Double? = null,
     val maxSpeedMps: Double? = null,
     val averageHr: Double? = null,
@@ -42,9 +44,9 @@ fun sessionNumbers(activity: Activity, fit: ActivityRuns?): SessionNumbers {
     val waveSpeed = fit?.maxSpeed?.takeIf { it > 0.0 && (waves ?: 0) > 0 }
     return SessionNumbers(
         durationSeconds = s.duration,
+        movingSeconds = s.movingDuration?.takeIf { it > 0.0 },
         distanceMeters = s.distance,
-        averageSpeedMps = s.averageMovingSpeed?.takeIf { it > 0.0 }
-            ?: s.averageSpeed?.takeIf { it > 0.0 },
+        averageSpeedMps = s.averageSpeedMps,
         maxSpeedMps = waveSpeed ?: s.maxSpeed,
         averageHr = s.averageHR,
         maxHr = s.maxHR,
@@ -59,12 +61,13 @@ fun sessionNumbers(activity: Activity, fit: ActivityRuns?): SessionNumbers {
     )
 }
 
-/** The numbers a list knows of an activity: no waves, and the speed of the whole recording. */
+/** The numbers a list knows of an activity: no waves, and the top speed of the whole recording. */
 val ActivityListItem.numbers: SessionNumbers
     get() = SessionNumbers(
         durationSeconds = duration,
+        movingSeconds = movingDuration?.takeIf { it > 0.0 },
         distanceMeters = distance,
-        averageSpeedMps = averageSpeed?.takeIf { it > 0.0 },
+        averageSpeedMps = averageSpeedMps,
         maxSpeedMps = maxSpeed,
         averageHr = averageHR,
         maxHr = maxHR,
@@ -84,6 +87,7 @@ fun outingTotals(parts: List<SessionNumbers>): SessionNumbers {
     val longest = parts.maxByOrNull { it.longestWaveMeters ?: 0.0 }
     return SessionNumbers(
         durationSeconds = parts.sumOrNull { it.durationSeconds },
+        movingSeconds = parts.sumOrNull { it.movingSeconds },
         distanceMeters = parts.sumOrNull { it.distanceMeters },
         averageSpeedMps = averageSpeed(parts),
         maxSpeedMps = riding.mapNotNull { it.maxSpeedMps }.maxOrNull(),
