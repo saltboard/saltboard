@@ -121,23 +121,6 @@ def swimmer(x, y, s=1.0, facing=1):
     return body, cap
 
 
-def paddler(bx, by, h):
-    """A stand-up paddler on a board deck at (bx, by), facing right: standing upright, feet parallel, the top hand
-    on the T-grip and the lower hand a quarter down the shaft; the paddle is about the rider's height plus a hand,
-    its blade (angled forward) in the water ahead of the feet. Returns (rider, shaft, grip, blade_centre, angle)."""
-    k = h / 50.0
-    grip = (bx + 13 * k, by - 41 * k)
-    end = (bx + 29 * k, by + 12 * k)
-    low = (grip[0] + (end[0] - grip[0]) * 0.22, grip[1] + (end[1] - grip[1]) * 0.22)
-    body = rider(hip=(bx - 1.5 * k, by - 27.5 * k), neck=(bx + 2.5 * k, by - 45 * k),
-                 feet=((bx + 3 * k, by - 0.5 * k), (bx - 7 * k, by - 0.5 * k)), hands=(low, grip), h=h,
-                 knee_bend=(-1, -1), elbow_bend=(1, 1))
-    shaft = LineString([grip, (end[0] - (end[0] - grip[0]) * 0.18, end[1] - (end[1] - grip[1]) * 0.18)])
-    ang = math.degrees(math.atan2(end[0] - grip[0], end[1] - grip[1]))
-    blade_c = (end[0] - (end[0] - grip[0]) * 0.1, end[1] - (end[1] - grip[1]) * 0.1)
-    return body, shaft, grip, blade_c, ang
-
-
 def mirror(g, x, facing):
     return g if facing > 0 else affinity.scale(g, -1, 1, origin=(x, 0))
 

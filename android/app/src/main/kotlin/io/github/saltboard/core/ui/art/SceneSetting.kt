@@ -34,17 +34,13 @@ enum class SceneSetting {
     Desert,
     ;
 
-    /** The water palette a water sport takes here; null keeps the tropical water. */
-    val water: SceneWater?
+    /** Whether the water here is a lake or a river with a far shore instead of the open sea. */
+    val isLake: Boolean
         get() = when (this) {
-            Coast, Countryside, Mountains -> SceneWater.Cool
-            Winter -> SceneWater.Cold
-            Tropical, Desert -> null
+            Countryside, Winter, Mountains, Desert -> true
+            Tropical, Coast -> false
         }
 }
-
-/** The palette of the water scenes away from the tropics: [Cool] sea and sky, [Cold] with snow ashore. */
-enum class SceneWater { Cool, Cold }
 
 /** What lies at a grid cell of the region table. */
 enum class SceneRegion {
@@ -207,13 +203,12 @@ object SceneClassifier {
 
 /**
  * Whether [setting] changes [motif]'s art: the land sports get their own scenes, the water sports
- * and open water a water palette; indoor sports ([SportMotif.isIndoor]: the pool, the halls) and
+ * and open water another water and far shore; indoor sports ([SportMotif.isIndoor]: the pool, the halls) and
  * the tropical setting look the same everywhere.
  */
 fun sceneChanges(motif: SportMotif, setting: SceneSetting): Boolean = when {
     setting == SceneSetting.Tropical -> false
     motif.isIndoor -> false
-    motif.isWater || motif == SportMotif.OpenWater -> setting.water != null
     else -> true
 }
 

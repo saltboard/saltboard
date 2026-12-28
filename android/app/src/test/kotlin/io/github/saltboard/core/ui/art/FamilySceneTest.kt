@@ -25,7 +25,9 @@ class FamilySceneTest {
                 assertEquals(216f, scene.height)
             }
             assertNotNull(familyCore(motif))
-            assertEquals(familyCore(motif), sportCore(motif))
+            SceneSetting.entries.forEach { setting ->
+                assertEquals(familyCore(motif), sportCore(motif, setting))
+            }
         }
         SportMotif.entries.filter { it !in FAMILY_MOTIFS }.forEach {
             assertNull(it.name, familyScene(it, SceneSetting.Tropical))
@@ -62,7 +64,7 @@ class FamilySceneTest {
     @Test
     fun theCoreSitsInsideTheViewport() {
         FAMILY_MOTIFS.forEach { motif ->
-            val box = sportCore(motif).reach
+            val box = checkNotNull(familyCore(motif)).reach
             assertTrue(motif.name, box.top > 0f && box.bottom < 216f)
             assertTrue(motif.name, box.left > 60f && box.right < 540f)
             assertTrue(motif.name, box.width > 10f && box.height > 20f)

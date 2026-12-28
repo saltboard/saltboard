@@ -133,7 +133,8 @@ class ShareSceneBottomRowRenderTest {
     private fun sceneBottom(case: Case, covers: ShareCovers): Float {
         val motif = checkNotNull(SportMotif.fromTypeKey(case.sport.typeKey))
         val parts = sportSceneParts(motif, case.setting)
-        return shareScenePlacement(case.format, case.map, sportCore(motif), parts, covers).bottom
+        val core = sportCore(motif, case.setting)
+        return shareScenePlacement(case.format, case.map, core, parts, covers).bottom
     }
 
     /** The preview model of [case] with its scene setting and light or dark paints. */

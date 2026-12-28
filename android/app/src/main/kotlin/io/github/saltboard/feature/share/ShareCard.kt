@@ -227,10 +227,11 @@ private fun CardBackdrop(model: ShareCardModel, mapShown: Boolean, covers: () ->
     val setting = model.sceneSetting
     val currentCovers by rememberUpdatedState(covers)
     val placement by remember(scene, setting, model.format, mapShown) {
+        val core = sportCore(scene, setting)
         val parts = sportSceneParts(scene, setting)
         derivedStateOf {
             currentCovers()?.let {
-                shareScenePlacement(model.format, mapShown, sportCore(scene), parts, it)
+                shareScenePlacement(model.format, mapShown, core, parts, it)
             }
         }
     }

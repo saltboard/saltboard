@@ -79,23 +79,35 @@ private fun prepared(motif: SportMotif, setting: SceneSetting): PreparedScene =
     }
 
 /**
- * The scene of [motif] in [setting] (docs/ux-art.md §7): a family sport's scene (its
- * environment in the setting and its foreground, SportArtFamilyData.kt), a land sport's own local scene, a
- * water sport's tropical scene with the setting's water palette on its sky, sun, sea and beach,
- * or the tropical scene unchanged.
+ * The scene of [motif] in [setting] (docs/ux-art.md §7): a family sport's scene (its environment in the
+ * setting and its foreground, SportArtFamilyData.kt), a land sport's own local scene, a water sport's
+ * scene with the paints and the far shore of the setting's water, or the tropical scene unchanged.
  */
 internal fun sportArtScene(motif: SportMotif, setting: SceneSetting): ArtScene {
     familyScene(motif, setting)?.let { return it }
     localLandScene(motif, setting)?.let { return it }
-    val base = sportArtScene(motif)
-    val water = setting.water
-    if (water == null || !sceneChanges(motif, setting)) return base
-    val paints = waterPaints(motif, water)
-    if (paints.isEmpty()) return base
+    if (!sceneChanges(motif, setting)) return sportArtScene(motif)
+    val inland = if (setting.isLake) inlandWaterScene(motif) else null
+    val base = inland ?: sportArtScene(motif)
+    val paints = waterPaints(motif, setting)
     val layers = base.layers.mapIndexed { i, layer ->
         paints[i]?.let { (light, dark) -> ArtLayer(layer.d, light, dark) } ?: layer
     }
-    return ArtScene(base.width, base.height, layers, base.parts)
+    val scene = ArtScene(base.width, base.height, layers, base.parts)
+    return if (setting.isLake) scene.withShore(motif, setting) else scene
+}
+
+/** This water scene of [motif] with the far shore of [setting], over which the sun has its own places. */
+private fun ArtScene.withShore(motif: SportMotif, setting: SceneSetting): ArtScene {
+    val shore = waterShore(setting)
+    val parts = parts.map { part ->
+        part.copy(
+            layers = part.layers.map { if (it < WATER_SHORE_AT) it else it + shore.size },
+            spans = part.spans?.let { waterShoreSun(motif, setting) },
+        )
+    }
+    val layers = layers.take(WATER_SHORE_AT) + shore + layers.drop(WATER_SHORE_AT)
+    return ArtScene(width, height, layers, parts)
 }
 
 /** The Compose brush of this paint (gradient coordinates in the scene's own units). */

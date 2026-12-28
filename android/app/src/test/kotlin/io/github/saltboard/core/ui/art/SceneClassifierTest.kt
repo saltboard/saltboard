@@ -125,7 +125,7 @@ class SceneClassifierTest {
         assertFalse(sceneChanges(SportMotif.Walk, SceneSetting.Tropical))
         assertTrue(sceneChanges(SportMotif.Walk, SceneSetting.Winter))
         assertTrue(sceneChanges(SportMotif.Wakesurf, SceneSetting.Coast))
-        assertFalse(sceneChanges(SportMotif.Wakesurf, SceneSetting.Desert))
+        assertTrue(sceneChanges(SportMotif.Wakesurf, SceneSetting.Desert))
         assertTrue(sceneChanges(SportMotif.OpenWater, SceneSetting.Winter))
         assertFalse(sceneChanges(SportMotif.PoolSwim, SceneSetting.Winter))
     }

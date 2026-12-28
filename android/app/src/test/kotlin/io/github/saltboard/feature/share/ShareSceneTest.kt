@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.share
 
 import io.github.saltboard.core.ui.art.SportMotif
+import io.github.saltboard.core.ui.session.SessionMetricKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -36,6 +37,22 @@ class ShareSceneTest {
         }
         // Not everything looks the same.
         assertEquals(expected.size, expected.values.toSet().size)
+    }
+
+    @Test
+    fun theRidingTimeOfAPreviewFitsItsWaves() {
+        fun seconds(clock: String) =
+            clock.split(':').fold(0) { sum, part -> sum * 60 + part.toInt() }
+        val riders = PreviewSport.entries.filter { it.hero.kind == SessionMetricKind.Waves }
+        assertEquals(listOf(PreviewSport.Wakesurf, PreviewSport.Surf), riders)
+        riders.forEach { sport ->
+            fun time(kind: SessionMetricKind) =
+                seconds(sport.metrics.first { it.kind == kind }.value)
+            val longest = time(SessionMetricKind.LongestWave)
+            val waves = sport.hero.value.toInt()
+            val riding = time(SessionMetricKind.RidingTime)
+            assertTrue("$sport: $riding s on $waves waves", riding in longest until waves * longest)
+        }
     }
 
     @Test

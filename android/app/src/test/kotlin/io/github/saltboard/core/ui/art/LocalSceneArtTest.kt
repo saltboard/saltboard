@@ -23,6 +23,7 @@ class LocalSceneArtTest {
         SportMotif.Strength,
         SportMotif.Cardio,
     )
+    private val water = SportMotif.entries.filter { it.isWater } + SportMotif.OpenWater
     private val local = SceneSetting.entries - SceneSetting.Tropical
 
     @Test
@@ -48,24 +49,62 @@ class LocalSceneArtTest {
     }
 
     @Test
-    fun waterSportsKeepTheirGeometryAndTakeTheWaterPalette() {
-        val water = SportMotif.entries.filter { it.isWater } + SportMotif.OpenWater
+    fun theOpenCoastRecoloursTheWaterScenesAndKeepsTheirGeometry() {
         water.forEach { motif ->
             val base = sportArtScene(motif)
-            SceneWater.entries.forEach { palette ->
-                val paints = waterPaints(motif, palette)
-                assertTrue("$motif $palette", paints.isNotEmpty())
-                assertTrue(paints.keys.all { it in base.layers.indices })
+            val coast = sportArtScene(motif, SceneSetting.Coast)
+            assertEquals(motif.name, base.layers.map { it.d }, coast.layers.map { it.d })
+            assertNotEquals(motif.name, base.layers.map { it.light }, coast.layers.map { it.light })
+            assertEquals(motif.name, base.parts, coast.parts)
+        }
+    }
+
+    @Test
+    fun inlandWaterHasAFarShoreAcrossTheWholeHorizonAndTheSeaHasNone() {
+        SceneSetting.entries.forEach { setting ->
+            val shore = waterShore(setting)
+            assertEquals("$setting", setting.isLake, shore.isNotEmpty())
+            if (!setting.isLake) return@forEach
+            // The land reaches past both sides and stands higher than the waterline.
+            val points = shore.first().d.split('M', 'L', 'Z').filter { it.isNotEmpty() }
+                .map { point -> point.split(',').map(String::toFloat) }
+            assertTrue(
+                "$setting",
+                points.minOf { it[0] } <= -400f && points.maxOf { it[0] } >= 1000f,
+            )
+            assertTrue("$setting", points.minOf { it[1] } < 110f)
+            water.forEach { motif ->
+                val layers = sportArtScene(motif, setting).layers
+                assertEquals("$motif $setting", shore, layers.drop(WATER_SHORE_AT).take(shore.size))
             }
-            local.forEach { setting ->
+        }
+    }
+
+    @Test
+    fun theSunOfALakeKeepsItsReflectionAndHasPlacesOverTheShore() {
+        water.forEach { motif ->
+            SceneSetting.entries.filter { it.isLake }.forEach { setting ->
                 val scene = sportArtScene(motif, setting)
-                assertEquals(base.layers.map { it.d }, scene.layers.map { it.d })
-                if (setting.water == null) {
-                    assertEquals(base.layers.map { it.light }, scene.layers.map { it.light })
-                } else {
-                    assertNotEquals(base.layers.map { it.light }, scene.layers.map { it.light })
-                }
+                val sun = scene.parts.single { it.kind == ScenePartKind.Sun }
+                val (disc, glint) = sun.layers
+                assertEquals("$motif $setting", 1, disc)
+                assertEquals("$motif $setting", WATER_SHORE_AT + waterShore(setting).size, glint)
+                assertTrue("$motif $setting", checkNotNull(sun.spans).isNotEmpty())
             }
+        }
+    }
+
+    @Test
+    fun surfInlandRidesASmallerWaveThanAtSea() {
+        val sea = sportCore(SportMotif.Surf, SceneSetting.Coast)
+        val river = sportCore(SportMotif.Surf, SceneSetting.Countryside)
+        assertTrue(sea.reach.height > 1.5f * river.reach.height)
+        (water - SportMotif.Surf).forEach { motif ->
+            assertEquals(
+                motif.name,
+                sportCore(motif, SceneSetting.Coast),
+                sportCore(motif, SceneSetting.Countryside),
+            )
         }
     }
 

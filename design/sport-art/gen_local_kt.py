@@ -4,20 +4,20 @@
 """Writes SportArtLocalData.kt: the local scenes of docs/ux-art.md §7.
 
 - Land sports: one full scene per (sport, setting) from settings.py.
-- Water sports: per (sport, water palette) only the paints of the environment layers that change (layer index ->
-  light and dark paint); the app applies them to the tropical scene, so no geometry is duplicated.
+- Water sports: per (sport, setting) only the paints of the environment layers that change (layer index -> light and dark
+  paint), and per setting one far shore; the app joins them with the sport's scene, so no geometry is duplicated.
 - The ground colours of every setting, for the contrast tests.
 - The road colour of every setting and the figure ink, for the contrast test of a person on the road.
 
     python3 gen_local_kt.py
 """
-import copy
 import os
 import re
 
 import scenes
 import settings
-from art import FIGURE_ALPHA, PAL, check_bottom_row
+import water_shore
+from art import FIGURE_ALPHA, PAL, check_bottom_row, sun_spans
 from out import kt_paint, kt_scene, path_d
 
 # SPDX header of the generated file (REUSE, CONTRIBUTING.md "Licence headers"). The year is the year the
@@ -38,37 +38,35 @@ MOTIF = {'wakesurf': 'Wakesurf', 'wakeboard': 'Wakeboard', 'surf': 'Surf', 'kite
          'strength': 'Strength', 'cardio': 'Cardio'}
 SETTING = {'coast': 'Coast', 'countryside': 'Countryside', 'winter': 'Winter', 'mountains': 'Mountains',
            'desert': 'Desert'}
-WATER = {'cool': 'Cool', 'cold': 'Cold'}
 SETTING_ALL = dict(SETTING, tropical='Tropical')
 
 
-def water_overrides(motif, water):
-    """(layer index, light paint, dark paint) for every environment layer of the tropical scene, in the same order
-    as the layers the Kotlin scene keeps (empty geometries are skipped there too)."""
-    sc = scenes.SCENES[motif]()
-    maps = {t: settings.water_colours(water, t) for t in ('light', 'dark')}
-    out = []
-    i = 0
-    for g, paints in sc.layers:
-        if not path_d(g):
-            continue
-        light = settings.recolour(paints['light'], 'light', maps['light'])
-        dark = settings.recolour(paints['dark'], 'dark', maps['dark'])
-        if light is not None or dark is not None:
-            out.append((i, light or paints['light'], dark or paints['dark']))
-        i += 1
+def water_paints(motif, setting):
+    """Layer index -> light and dark paint for every environment layer of the sport's scene that the water of [setting]
+    recolours, in the order of the layers the Kotlin scene keeps (empty geometries are skipped there too)."""
+    palette = settings.WATER_OF_SETTING[setting]
+    if palette is None:
+        return {}
+    inland = water_shore.INLAND if setting in water_shore.SHORES else {}
+    sc = inland.get(motif, scenes.SCENES[motif])()
+    maps = {t: settings.water_colours(palette, t) for t in ('light', 'dark')}
+    out = {}
+    for i, (g, paints) in enumerate(sc.layers):
+        assert path_d(g), '%s: layer %d is empty' % (sc.name, i)
+        new = {t: settings.recolour(paints[t], t, maps[t]) or paints[t] for t in maps}
+        if new != paints:
+            out[i] = new
     return out
 
 
-def water_scene(motif, water):
-    """The tropical scene with the water palette applied (previews)."""
+def local_water(motif, setting):
+    """The scene of a water sport in [setting], as the app joins it."""
+    paints = water_paints(motif, setting)
+    if setting in water_shore.SHORES:
+        return water_shore.lake(motif, setting, paints)
     sc = scenes.SCENES[motif]()
-    kept = [(g, p) for g, p in sc.layers if path_d(g)]
-    for i, light, dark in water_overrides(motif, water):
-        kept[i] = (kept[i][0], {'light': light, 'dark': dark})
-    out = copy.copy(sc)
-    out.layers = kept
-    return out
+    sc.layers = [(g, paints.get(i, p)) for i, (g, p) in enumerate(sc.layers)]
+    return sc
 
 
 def argb(c):
@@ -85,15 +83,30 @@ def main():
             check_bottom_row(sc)
             parts.append(kt_scene(sc, fn))
             land_when.append('        SportMotif.%s to SceneSetting.%s -> %s()' % (MOTIF[m], SETTING[k], fn))
-    water_when = []
+    water_when, sun_when, shore_when, fns = [], [], [], {}
     for m in settings.WATER_MOTIFS:
-        for w in settings.WATER:
-            fn = 'water%s%s' % (MOTIF[m], WATER[w])
-            rows = ['        %d to (%s to %s),' % (i, kt_paint(l), kt_paint(d)) for i, l, d in water_overrides(m, w)]
-            parts.append('/** %s in the %s water palette: environment layer index -> (light, dark) paint. */\n'
-                         'private fun %s(): Map<Int, Pair<ArtPaint, ArtPaint>> = mapOf(\n%s\n)\n'
-                         % (MOTIF[m], w, fn, '\n'.join(rows)))
-            water_when.append('        SportMotif.%s to SceneWater.%s -> %s()' % (MOTIF[m], WATER[w], fn))
+        for k in settings.SETTINGS:
+            sc = local_water(m, k)
+            check_bottom_row(sc)
+            if k in water_shore.SHORES:
+                sun_when.append('        SportMotif.%s to SceneSetting.%s -> listOf(%s)' % (
+                    MOTIF[m], SETTING[k], ', '.join('SceneSpan(%df, %df)' % tuple(s) for s in sun_spans(sc))))
+            rows = '\n'.join('        %d to (%s to %s),' % (i, kt_paint(p['light']), kt_paint(p['dark']))
+                             for i, p in water_paints(m, k).items())
+            if not rows:
+                continue
+            if rows not in fns:
+                fns[rows] = 'water%s%s' % (MOTIF[m], SETTING[k])
+                parts.append('/** %s on the water of %s: environment layer index -> (light, dark) paint. */\n'
+                             'private fun %s(): Map<Int, Pair<ArtPaint, ArtPaint>> = mapOf(\n%s\n)\n'
+                             % (MOTIF[m], settings.LABEL[k], fns[rows], rows))
+            water_when.append('        SportMotif.%s to SceneSetting.%s -> %s()' % (MOTIF[m], SETTING[k], fns[rows]))
+    for k in water_shore.SHORES:
+        fn = 'shore%s' % SETTING[k]
+        shore_when.append('    SceneSetting.%s -> %s()' % (SETTING[k], fn))
+        parts.append('private fun %s(): List<ArtLayer> = listOf(\n%s\n)\n' % (fn, '\n'.join(
+            '    L("%s", %s, %s),' % (path_d(g), kt_paint(p['light']), kt_paint(p['dark']))
+            for g, p in water_shore.shore(k).layers if path_d(g))))
     grounds = []
     for k in settings.SETTINGS:
         for theme in ('light', 'dark'):
@@ -108,7 +121,7 @@ def main():
                 SETTING_ALL[k], 'true' if theme == 'dark' else 'false', argb(settings.pal(k, theme)['road'])))
     inks = ['0x%02X%sL' % (round(FIGURE_ALPHA[t] * 255), PAL[t]['ink'].lstrip('#').upper()) for t in ('dark', 'light')]
     body = '''// GENERATED by design/sport-art/gen_local_kt.py - do not edit by hand.
-// Local scenes (docs/ux-art.md §7): the land sports in each scene setting, and the water palettes.
+// Local scenes (docs/ux-art.md §7): the land sports in each scene setting, the water palettes and the far shores.
 @file:Suppress("ktlint", "FunctionName", "MaxLineLength", "LargeClass", "CyclomaticComplexMethod")
 
 package io.github.saltboard.core.ui.art
@@ -125,10 +138,25 @@ internal fun localLandScene(motif: SportMotif, setting: SceneSetting): ArtScene?
     else -> null
 }
 
-/** The paints [water] gives the environment layers of [motif]'s scene (layer index -> light, dark); empty if none. */
-internal fun waterPaints(motif: SportMotif, water: SceneWater): Map<Int, Pair<ArtPaint, ArtPaint>> = when (motif to water) {
+/** The paints that the water of [setting] gives the environment layers of [motif]'s scene (layer index -> light, dark). */
+internal fun waterPaints(motif: SportMotif, setting: SceneSetting): Map<Int, Pair<ArtPaint, ArtPaint>> = when (motif to setting) {
 %s
     else -> emptyMap()
+}
+
+/** The far shore of the lakes of [setting]; empty where the water is an open sea. */
+internal fun waterShore(setting: SceneSetting): List<ArtLayer> = when (setting) {
+%s
+    else -> emptyList()
+}
+
+/** Where a [waterShore] is painted among the layers of a water scene: after its sky, sun and far water. */
+internal const val WATER_SHORE_AT = %d
+
+/** The places of the sun over the [waterShore] of [setting] in [motif]'s scene. */
+internal fun waterShoreSun(motif: SportMotif, setting: SceneSetting): List<SceneSpan> = when (motif to setting) {
+%s
+    else -> emptyList()
 }
 
 /** The ground colours of [setting] (gradient stops, then the shade), opaque ARGB: the contrast tests read them. */
@@ -146,7 +174,8 @@ internal fun sceneRoadColor(setting: SceneSetting, dark: Boolean): Long = when (
 /** The scene ink a person is painted in, ARGB with its opacity: the contrast test lays it over the road. */
 internal fun sceneFigureInk(dark: Boolean): Long = if (dark) %s else %s
 
-''' % ('\n'.join(land_when), '\n'.join(water_when), '\n'.join(grounds), '\n'.join(roads), inks[0], inks[1]) + '\n'.join(parts)
+''' % ('\n'.join(land_when), '\n'.join(water_when), '\n'.join(shore_when), water_shore.SHORE_AT,
+       '\n'.join(sun_when), '\n'.join(grounds), '\n'.join(roads), inks[0], inks[1]) + '\n'.join(parts)
     body = re.sub(r'0x([0-9A-F]{8})\b(?!L)', r'0x\1L', body)
     with open(KT_OUT, 'w') as f:
         f.write(SPDX_HEADER + body)
