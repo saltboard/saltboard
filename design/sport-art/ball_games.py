@@ -104,7 +104,8 @@ def basketball(k):
         v.line((base, -7.5), (base, 7.5)), v.line((base, -7.5), (-7.0, -7.5)), v.line((line_u, -2.45), (line_u, 2.45)), v.line((base, -2.45), (line_u, -2.45)), v.line((base, 2.45), (line_u, 2.45)),
         chain(v, around(line_u, 0, 1.8, 90, 270)), chain(v, three),
         chain(v, around(ring, 0, 1.25, 90, 270))]), ('#FFFFFF', '#C9D4DC'))
-    masts(sc, (206, 1), (416, -1))    # The stand behind the baseline, its arm, the board and the ring.
+    masts(sc, (206, 1), (416, -1))
+    # The stand behind the baseline, its arm, the board and the ring.
     foot, board = base + 0.9, ring + 0.375
     post = unary_union([v.line((foot, 0), (foot, 0, 2.6), 0.16, 1.4), v.line((foot, 0, 2.55), (board, 0, 3.35), 0.11, 1.1), v.line((foot, 0, 2.0), (board, 0, 3.05), 0.08, 0.9)])
     sc.addp(post, 'ink')
@@ -141,7 +142,7 @@ def basketball(k):
     circle = Point(bx, by).buffer(r)
     seams = [stroke([(bx - r, by - 0.4 * r), (bx + r, by + 0.4 * r)], 0.5), stroke([(bx - 0.4 * r, by + r), (bx + 0.4 * r, by - r)], 0.5)]
     sc.addp(unary_union(seams).intersection(circle), 'rail', 0.8)
-    assert by + r < f.body.head[1] - 0.074 * h + r, 'the ball is not over the forehead'
+    assert by < f.body.head[1] - 0.074 * h, 'the ball is not over the forehead'
     assert all(40 <= e <= 80 for e in f.body.elbow_flex), 'the elbows are bent by %.0f and %.0f' % f.body.elbow_flex
     assert math.dist(guide, (bx, by)) <= r + 0.045 * h, 'the guide hand is off the ball'
     top = v.at(ring, 0, RING)[1]
@@ -194,7 +195,7 @@ def football(k):
     threads = [stroke([v.at(back, s), v.at(goal_u + 0.7, s, GOAL_H), v.at(goal_u, s, GOAL_H)], 0.4) for s in [ends[0] + GOAL_W * i / n for i in range(n + 1)]]
     threads += [stroke([v.at(back - 0.9 * t, ends[0], GOAL_H * t), v.at(back - 0.9 * t, ends[1], GOAL_H * t)], 0.4) for t in (0.2, 0.4, 0.6, 0.8)]
     threads += [stroke([v.at(goal_u, s, GOAL_H * t), v.at(back - 0.9 * t, s, GOAL_H * t)], 0.4) for t in (0.2, 0.4, 0.6, 0.8) for s in ends]
-    threads += [stroke([v.at(goal_u + d, s), v.at(goal_u + 0.7 * d / 1.6 + d * 0.0, s, GOAL_H)], 0.4) for d in (0.55, 1.1) for s in ends]
+    threads += [stroke([v.at(goal_u + d, s), v.at(goal_u + 0.7 * d / 1.6, s, GOAL_H)], 0.4) for d in (0.55, 1.1) for s in ends]
     sc.addp(unary_union(threads).intersection(mesh.buffer(0.2)), 'deck', 0.8, 0.5)
     posts = unary_union([v.line((goal_u, s), (goal_u, s, GOAL_H), 0.12, 1.8) for s in ends] + [v.line((goal_u, ends[0], GOAL_H - 0.06), (goal_u, ends[1], GOAL_H - 0.06), 0.12, 1.8)])
     sc.gear(posts, 'deck')
@@ -223,7 +224,7 @@ CLUB = 1.02  # a middle iron
 
 def swinger(x, ground, h):
     """The finish of a full swing to the right: the weight on the straight front leg, the back foot on its toes, the chest to the target and the
-    hands high beside the head."""
+    hands high in front of the head."""
     f = posed(x, ground, h, -9, ((-3, 4, 0), (-20, 40, 54)), ((118, 96), (100, 104)), look=10, shoulders=0.06, hips=0.035, waist=0.056)
     assert f.body.knee_flex[0] <= 10 and f.legs[1][2] >= 45, 'the weight is not on the front leg'
     return f

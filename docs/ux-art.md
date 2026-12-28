@@ -366,7 +366,8 @@ any time it is a sunset. The light is settled with the first image: a part that 
 
 **Readable:** by day and at night the figure and the colours of its gear keep 3:1 to what is behind them along most of their outline (a person at least 80 %,
 gear 60 %; the rest crosses court lines, snow tracks, spray or other gear), in every setting and on every pool of light. A contour counts for its shape, and
-the colour keeps 3:1 to it. At night a sail and a wing keep their colours and are deeper in the part before which the rider stands, and buoys are dim and stand clear
+the colour keeps 3:1 to it. The frames of the elliptical and the stair climber are quieter at night, so that the person is the lightest;
+their coloured parts keep the rule. At night a sail and a wing keep their colours and are deeper in the part before which the rider stands, and buoys are dim and stand clear
 of the moonlight, so that none looks like a sun.
 
 `DaySceneTest`, `NightSceneTest` and `SceneReadableTest` check these rules, `ShareScenePlacementTest` the composition under every light, `SkyLightTest` and
