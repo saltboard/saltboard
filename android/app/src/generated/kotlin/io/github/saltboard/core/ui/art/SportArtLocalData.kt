@@ -1697,8 +1697,8 @@ private fun waterOpenWaterCoast(): Map<Int, Pair<ArtPaint, ArtPaint>> = mapOf(
         6 to (S(0xFF3B8099L) to S(0xFF113D51L)),
         8 to (S(0xFF2D6B86L) to S(0xFF0C3143L)),
         10 to (S(0xFF1F5573L) to S(0xFF082535L)),
-        21 to (S(0x663B8099L) to S(0x66113D51L)),
-        24 to (S(0x803B8099L) to S(0x80113D51L)),
+        22 to (S(0x663B8099L) to S(0x66113D51L)),
+        25 to (S(0x803B8099L) to S(0x80113D51L)),
 )
 
 /** OpenWater on the water of snow: environment layer index -> (light, dark) paint. */
@@ -1710,8 +1710,8 @@ private fun waterOpenWaterWinter(): Map<Int, Pair<ArtPaint, ArtPaint>> = mapOf(
         6 to (S(0xFF5A86A2L) to S(0xFF183349L)),
         8 to (S(0xFF48728FL) to S(0xFF132A3EL)),
         10 to (S(0xFF355E7AL) to S(0xFF0E2132L)),
-        21 to (S(0x665A86A2L) to S(0x66183349L)),
-        24 to (S(0x805A86A2L) to S(0x80183349L)),
+        22 to (S(0x665A86A2L) to S(0x66183349L)),
+        25 to (S(0x805A86A2L) to S(0x80183349L)),
 )
 
 private fun shoreCountryside(): List<ArtLayer> = listOf(

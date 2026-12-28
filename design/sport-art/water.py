@@ -11,7 +11,7 @@ from shapely.ops import unary_union
 
 from art import PAL, VH, X0, X1, lin, place, stroke
 from figures import stroke_line
-from water_figures import frame, person, polygon
+from water_figures import HEAD, frame, person, polygon
 from water_gear import (WaterScene, calm, chop, curve, drops, flat, foil_board, hull_water, plume, ribbon, tow_boat, veil,
                         wake)
 
@@ -79,14 +79,14 @@ def wakeboard():
     tow = tow_boat(sc, stern, level, s, squat=1.0)
     hull_water(sc, stern, level + 1, s)
     P = frame(x, y, h, -1, -12)
-    grip = P(0.045, 0.42)
+    grip = P(0.02, 0.385)
     sc.addp(stroke([tow, grip], 0.9), 'ink', 0.85, 0.75)
     sc.mark_line(tow, grip)
     shadow = affinity.scale(Point(x + 3, level + 11).buffer(1, quad_segs=16), 19, 2.4)
     sc.shadow(shadow)
     sc.board(x, y, -12, 0.8 * h, 15, twin=True)
-    bar = (P(0.045, 0.36), P(0.055, 0.48))
-    body = person(h, P(-0.13, 0.245), P(-0.235, 0.555), (P(0.17, 0.06), P(-0.19, 0.06)), (P(0.045, 0.435), P(0.045, 0.405)),
+    bar = (P(0.02, 0.325), P(0.03, 0.445))
+    body = person(h, P(-0.13, 0.245), P(-0.235, 0.555), (P(0.17, 0.06), P(-0.19, 0.06)), (P(0.02, 0.40), P(0.02, 0.37)),
                   (1, 1), (-1, -1), soles(-1), shoulders=0.04, hips=0.03, look=-14)
     boots = body.shape.intersection(unary_union([Point(f).buffer(0.08 * h) for f in body.feet])).buffer(0.5)
     sc.addp(stroke_line(bar, 2.2), 'accent2')
@@ -114,8 +114,8 @@ def surf():
     face = Polygon(crest + [(X1, 194), (430, 193), (320, 191), (222, 192), (222, 120)]).buffer(0)
     shade(sc, face, 92, 192, ('w1', 'w2', 'w4'), (0, 0.4, 1))
     # The hollow under the lip.
-    hollow = Polygon(curve([(222, 180), (214, 152), (222, 124), (244, 108), (268, 107), (284, 118), (286, 136), (276, 156),
-                            (258, 172), (240, 181), (222, 180)]))
+    hollow = Polygon(curve([(220, 184), (206, 152), (214, 122), (238, 106), (268, 107), (284, 118), (286, 136), (276, 156),
+                            (258, 172), (240, 182), (220, 184)]))
     shade(sc, hollow, 106, 182, ('w3', 'w4', 'w3'), (0, 0.6, 1))
     # The face is drawn up into the lip.
     for k in (0, 2, 3, 4):
@@ -159,8 +159,8 @@ def surf_inland():
         a = 176 + 33 * k
         sc.addp(ribbon(curve([(a + 16, 187), (a + 3, 178), (a - 3, 167), (a - 1, 154 + abs(k - 3) * 0.8)]), [0.4, 1.4, 0.5])
                 .intersection(face), 'foam', 0.36, 0.24)
-    lip = [p for p in crest if 90 <= p[0] <= 262]
-    sc.addp(ribbon(lip, [0.8, 3.2, 5.0, 4.4, 1.2]), 'foam', 0.95, 0.82)
+    lip = [p for p in crest if 90 <= p[0] <= 290]
+    sc.addp(ribbon(lip, [0.8, 3.2, 4.8, 4.0, 2.0, 0.9, 0.3]), 'foam', 0.95, 0.82)
     sc.addp(ribbon([(p, 190 + 0.8 * math.sin(p / 19)) for p in range(X0, X1, 8)], [1.2, 2.2, 2.2, 1.2]), 'foam', 0.7, 0.5)
     _surfer(sc, x, y, 48, 6)
     sc.spray(plume(x - 17, y - 2, -1, 20, 13, seed=7))
@@ -195,7 +195,7 @@ def kitesurf():
     sc.mark(put(canopy), group='kite')
     # One straight line from the feet to the head, leaning away from the pull.
     P = frame(x, y - 1.4, h, -1, -36)
-    bar_mid = P(0.165, 0.625)
+    bar_mid = P(0.235, 0.665)
     tips = [put(Point(p)).coords[0] for p in (front[0], front[-1])]
     ux, uy = kx - bar_mid[0], ky - bar_mid[1]
     ln = math.hypot(ux, uy)
@@ -208,7 +208,7 @@ def kitesurf():
     sc.board(x, y, -7, 0.8 * h, 15, twin=True)
     hook = P(0.05, 0.50)
     body = person(h, P(0.0, 0.50), P(-0.03, 0.825), (P(0.075, 0.045), P(-0.105, 0.02)),
-                  ((bar_mid[0] - uy * 3, bar_mid[1] + ux * 3), (bar_mid[0] + uy * 3, bar_mid[1] - ux * 3)),
+                  ((bar_mid[0] - uy * 2.4, bar_mid[1] + ux * 2.4), (bar_mid[0] + uy * 2.4, bar_mid[1] - ux * 2.4)),
                   (1, 1), (-1, -1), soles(-1), shoulders=0.03, hips=0.03, look=-12)
     sc.addp(stroke([hook, bar_mid], 1.2), 'accent2')
     sc.rider(body, [bar])
@@ -222,37 +222,40 @@ def kitesurf():
 def windsurf():
     sc = WaterScene('Windsurf: hanging from the boom with straight arms, the mast raked back', 1, sun_x=440)
     chop(sc)
-    h, x, y = 48, 300, 170
-    foot = (x + 9, y - 1.5)
+    h, x, y = 56, 300, 172
+    foot = (x + 12, y - 1.5)
     rake = math.radians(8)
 
     def M(up, back=0.0):
         """A point of the rig: [up] along the mast and [back] from it, in shares of h."""
         return (foot[0] - (math.sin(rake) * up + math.cos(rake) * back) * h, foot[1] - (math.cos(rake) * up - math.sin(rake) * back) * h)
 
-    boom = (M(0.70), M(0.79, 1.02))
+    boom = (M(0.91), M(1.02, 1.02))
     top = M(2.1)
-    leech = curve([top, M(1.98, 0.22), M(1.64, 0.52), M(1.24, 0.82), M(0.79, 1.0)])
-    sail = Polygon(leech + curve([M(0.79, 1.0), M(0.48, 0.72), M(0.24, 0.36), M(0.13, 0.0)])[1:]).buffer(0.6)
+    leech = curve([top, M(1.98, 0.22), M(1.68, 0.50), M(1.36, 0.80), M(1.02, 1.0)])
+    sail = Polygon(leech + curve([M(1.02, 1.0), M(0.62, 0.72), M(0.28, 0.36), M(0.13, 0.0)])[1:]).buffer(0.6)
     sc.add(sail, *[lin(0, top[1], 0, y, (0, P['accent3'], 1), (1, P['accent'], 1)) for P in (L_, D_)])
-    sc.addp(Polygon([M(1.34, -0.1), M(1.28, 1.2), M(0.82, 1.2), M(0.82, -0.1)]).intersection(sail), 'accent2', 0.95)
-    sc.addp(Polygon([M(0.63, 0.09), M(0.68, 0.74), M(0.50, 0.62), M(0.34, 0.34), M(0.32, 0.09)]).buffer(0.8).intersection(sail),
+    sc.addp(Polygon([M(1.44, -0.1), M(1.40, 1.2), M(1.04, 1.2), M(1.02, -0.1)]).intersection(sail), 'accent2', 0.95)
+    sc.addp(Polygon([M(0.80, 0.09), M(0.84, 0.74), M(0.60, 0.58), M(0.38, 0.34), M(0.36, 0.09)]).buffer(0.8).intersection(sail),
             'glass', 0.9)
-    sc.addp(unary_union([stroke([M(u, 0), M(u - 0.02, 1.2)], 0.9) for u in (1.84, 1.6, 1.34, 1.08)]).intersection(sail),
+    sc.addp(unary_union([stroke([M(u, 0), M(u - 0.02, 1.2)], 0.9) for u in (1.84, 1.62, 1.40, 1.18)]).intersection(sail),
             'deck', 0.75, 0.6)
     sc.addp(stroke([foot, top], 2.0), 'ink', 0.95, 0.9)
     sc.mark(sail, stroke([foot, top], 2.0))
     sc.board(x, y, -3, 1.42 * h, 18, fins=True, squash=0.36)
     sc.addp(stroke_line(boom, 1.9), 'ink', 0.95, 0.9)
-    P = frame(x - 6, y - 1.6, h, 1)
+    P = frame(foot[0] - 0.06 * h, y - 1.6, h, 1)
 
     def on_boom(t):
         return (boom[0][0] + (boom[1][0] - boom[0][0]) * t, boom[0][1] + (boom[1][1] - boom[0][1]) * t)
 
-    body = person(h, P(-0.205, 0.385), P(-0.335, 0.695), (P(0.09, 0.03), P(-0.20, 0.03)), (on_boom(0.235), on_boom(0.41)),
-                  (-1, -1), (1, 1), soles(1), shoulders=0.03, hips=0.03, look=28, arms=(1.0, 0.56))
+    body = person(h, P(-0.30, 0.415), P(-0.507, 0.662), (P(0.0, 0.035), P(-0.28, 0.03)), (on_boom(0.18), on_boom(0.345)),
+                  (-1, -1), (1, 1), soles(1), shoulders=0.02, hips=0.01, look=-4, arms=(1.0, 0.85))
+    sc.straight(body, 35)
+    assert body.head[1] - HEAD * h > max(p[1] for p in boom), 'the boom crosses the head'
+    assert body.knee_flex[0] < 25, 'the front leg is bent by %.0f' % body.knee_flex[0]
     sc.rider(body, [boom])
-    sc.spray(plume(x - 24, y + 1, -1, 25, 15, seed=4))
+    sc.spray(plume(x - 28, y + 1, -1, 28, 17, seed=4))
     return sc
 
 
@@ -265,13 +268,13 @@ def _wing(sc, hold, angle, h):
         """[fwd] along the strut towards the wind, [across] towards the upper tip, in shares of h from the front hand."""
         return (hold[0] + (math.cos(a) * fwd - math.sin(a) * across) * h, hold[1] - (math.sin(a) * fwd + math.cos(a) * across) * h)
 
-    edge = curve([W(-0.52, 0.80), W(-0.12, 0.62), W(0.10, 0.34), W(0.17, 0.0), W(0.10, -0.30), W(-0.12, -0.52), W(-0.48, -0.64)])
-    back = curve([W(-0.48, -0.64), W(-0.50, -0.36), W(-0.70, 0.0), W(-0.54, 0.42), W(-0.52, 0.80)])
+    edge = curve([W(-0.50, 0.76), W(-0.12, 0.60), W(0.10, 0.33), W(0.17, 0.03), W(0.12, -0.19), W(-0.03, -0.34), W(-0.28, -0.42)])
+    back = curve([W(-0.28, -0.42), W(-0.42, -0.24), W(-0.64, 0.02), W(-0.52, 0.40), W(-0.50, 0.76)])
     cloth = Polygon(edge + back[1:-1]).buffer(0.6)
     ends = (W(-0.5, 0.9), W(0.2, -0.5))
     sc.add(cloth, *[lin(*ends[0], *ends[1], (0, P['accent2'], 1), (1, P['accent'], 1)) for P in (L_, D_)])
-    for side in (1, -1):
-        window = Polygon([W(-0.14, 0.12 * side), W(-0.10, 0.30 * side), W(-0.34, 0.32 * side), W(-0.38, 0.12 * side)])
+    for side, size in ((1, 1.0), (-1, 0.75)):
+        window = Polygon([W(-0.14, 0.12 * side), W(-0.10, 0.30 * side * size), W(-0.34, 0.32 * side * size), W(-0.38, 0.12 * side)])
         sc.addp(window.buffer(0.9), 'glass', 0.9)
     sc.addp(ribbon(edge, [1.6, 4.4, 5.4, 4.4, 1.6]), 'deck', 0.97, 0.9)
     strut = (W(0.13, 0), W(-0.62, 0))
@@ -285,13 +288,16 @@ def wingfoil():
     calm(sc)
     h, x, y, surface = 52, 300, 152, 167
     P = frame(x, y - 1.4, h, 1, -4)
-    front, angle = P(0.325, 0.73), 16
+    front, angle = P(0.335, 0.81), 20
     strut = _wing(sc, front, angle, h)
     a = math.radians(angle)
-    rear = (front[0] - math.cos(a) * 0.19 * h, front[1] + math.sin(a) * 0.19 * h)
+    rear = (front[0] - math.cos(a) * 0.2 * h, front[1] + math.sin(a) * 0.2 * h)
+    lowest = sc.core['figure'][3]
     foil_board(sc, x, y, -4, 0.98 * h, 17, x - 5, surface, h)
-    sc.rider(person(h, P(-0.10, 0.415), P(0.0, 0.725), (P(0.17, 0.03), P(-0.21, 0.03)), (front, rear), (-1, -1), (-1, -1),
-                    soles(1), shoulders=0.055, hips=0.035, look=8), [strut])
+    clear = sc.deck.bounds[1] - lowest
+    assert clear >= 0.25 * h, 'the tip of the wing is %.1f above the board, lower than the knees' % clear
+    sc.rider(person(h, P(-0.10, 0.42), P(-0.015, 0.735), (P(0.17, 0.03), P(-0.21, 0.03)), (front, rear), (-1, -1), (1, 1),
+                    soles(1), shoulders=0.05, hips=0.035, look=-4), [strut])
     return sc
 
 
@@ -307,17 +313,17 @@ def foil():
 
 
 def sup():
-    sc = WaterScene('SUP: a long board on calm water, the blade buried ahead of the feet', 1, sun_x=440)
+    sc = WaterScene('SUP: a long board on calm water, the blade buried ahead of the feet', 1, sun_x=212)
     calm(sc)
-    h, x, y = 59, 296, 168
+    h, x, y = 58, 296, 168
     sc.board(x, y, -1, 1.85 * h, 20, fins=True, pad=(-0.24, 0.10), squash=0.34)
     P = frame(x - 7, y - 1.6, h, 1)
-    grip, blade_top = P(0.30, 0.87), P(0.44, 0.03)
+    grip, blade_top = P(0.255, 0.915), P(0.395, 0.03)
     dx, dy = blade_top[0] - grip[0], blade_top[1] - grip[1]
     ln = math.hypot(dx, dy)
     ux, uy = dx / ln, dy / ln
     surface = y + 6.5
-    low = (grip[0] + ux * 0.28 * h, grip[1] + uy * 0.28 * h)
+    low = (grip[0] + ux * 0.345 * h, grip[1] + uy * 0.345 * h)
     # The blade is in the water beside the board, a little beyond the shaft's line.
     mid = (blade_top[0] + ux * 0.36 * h, blade_top[1] + uy * 0.36 * h)
     blade = place(affinity.scale(Point(0, 0).buffer(1, quad_segs=20), 0.075 * h, 0.17 * h), *mid, math.degrees(math.atan2(-ux, uy)) - 8)
@@ -330,8 +336,11 @@ def sup():
                          for i, r in enumerate((9, 5))]), 'foam', 0.85, 0.6)
     sc.addp(unary_union([shaft, handle]), 'ink', 0.95, 0.9)
     sc.mark(blade, shaft, handle)
-    sc.rider(person(h, P(-0.09, 0.48), P(0.07, 0.775), (P(0.075, 0.03), P(-0.06, 0.03)), (low, grip), (-1, -1), (1, -1),
-                    soles(1), shoulders=0.02, hips=0.02, look=14), [(grip, blade_top)])
+    body = person(h, P(-0.085, 0.48), P(0.018, 0.80), (P(0.075, 0.03), P(-0.06, 0.03)), (low, grip), (-1, -1), (1, 1),
+                  soles(1), shoulders=0.03, hips=0.02, look=-6)
+    # The upper arm passes under the chin and the hand is in front of the face, not on it.
+    assert grip[0] - body.head[0] > 0.2 * h and abs(grip[1] - body.head[1]) < 0.05 * h, 'the hand is not at the eyes'
+    sc.rider(body, [(grip, blade_top)])
     sc.spray(ribbon([(x - 0.86 * h, y + 5), (x - 1.1 * h, y + 6), (x - 1.5 * h, y + 6.5)], [1.8, 1.2, 0.4]), 0.8, 0.55)
     return sc
 
@@ -346,7 +355,7 @@ def waterski():
     tow = tow_boat(sc, stern, level, s, squat=1.0)
     hull_water(sc, stern, level + 1, s)
     P = frame(x, y - 2, h, -1)
-    waist = P(-0.02, 0.51)
+    waist = P(-0.058, 0.53)
     sc.addp(stroke([tow, waist], 0.9), 'ink', 0.85, 0.75)
     sc.mark_line(tow, waist)
 
@@ -363,8 +372,9 @@ def waterski():
     near = ski(2.5, 0.0, 'accent')
     sc.deck = unary_union([far, near])
     feet = ((x + 0.5, y - 6.0), (x + 5.0, y - 2.4))
-    body = person(h, P(-0.21, 0.385), P(-0.30, 0.695), feet, ((waist[0] + 0.4, waist[1] - 1.2), (waist[0] + 0.4, waist[1] + 1.2)),
-                  (1, 1), (-1, -1), soles(-1), shoulders=0.02, hips=0.01, look=-20)
+    body = person(h, P(-0.225, 0.41), P(-0.385, 0.69), feet, ((waist[0] + 0.4, waist[1] - 0.5), (waist[0] + 0.4, waist[1] + 0.5)),
+                  (1, 1), (-1, -1), soles(-1), shoulders=0.0, hips=0.01, look=-20)
+    sc.straight(body, 35)
     bar = ((waist[0], waist[1] - 4), (waist[0], waist[1] + 4))
     sc.addp(stroke_line(bar, 2.2), 'accent2')
     sc.rider(body, [bar])
@@ -388,23 +398,30 @@ def open_water():
 
     # The body lies just under the surface in one line with the head; one arm recovers over the water with a high elbow, the
     # other one reaches ahead below it; the feet make a small kick.
-    body = person(h, P(-0.22, -0.015), P(0.13, 0.025), (P(-0.70, 0.015), P(-0.70, -0.065)), (P(0.365, 0.085), P(0.42, -0.06)),
-                  (-1, -1), (-1, 1), (((-0.0, 0.0), (-0.085, 0.002)), ((-0.0, 0.0), (-0.085, 0.02))), look=0, build=0.92)
-    leash = curve([P(-0.24, 0.0), P(-0.40, 0.03), P(-0.60, 0.035), P(-0.80, 0.03)])
-    sc.addp(ribbon(leash, [0.8, 0.8]), 'ink', 0.8, 0.7)
+    body = person(h, P(-0.22, -0.015), P(0.13, 0.025), (P(-0.70, 0.015), P(-0.70, -0.065)), (P(0.375, 0.10), P(0.42, -0.06)),
+                  (-1, -1), (-1, 1), (((-0.0, 0.0), (-0.085, 0.002)), ((-0.0, 0.0), (-0.085, 0.02))), look=0, build=0.92, skull=0.86)
+    leash = curve([P(-0.24, 0.0), P(-0.40, 0.03), P(-0.60, 0.035), P(-0.94, 0.03)])
+    sc.addp(ribbon(leash, [1.1, 1.1]), 'ink', 0.95, 0.85)
     sc.figure(body.shape)
-    cap = Point(body.head).buffer(0.079 * h, quad_segs=16).intersection(
-        polygon([P(0.10, 0.2), P(0.40, 0.2), P(0.40, 0.0), P(0.22, -0.035), P(0.10, -0.045)]))
+    # The cap is a little longer than high, along the spine, and leaves the face free, which looks down at the waterline.
+    turn = math.degrees(math.atan2(body.head[1] - body.hip[1], body.head[0] - body.hip[0]))
+    skull = affinity.rotate(affinity.scale(Point(body.head).buffer(1, quad_segs=20), 0.068 * h, 0.058 * h), turn)
+    hx, hy = (body.head[0] - x) / h, (y - body.head[1]) / h
+    cap = skull.intersection(polygon([P(hx - 0.1, hy + 0.1), P(hx + 0.1, hy + 0.1), P(hx + 0.1, hy + 0.012), P(hx - 0.1, hy - 0.034)]))
+    assert cap.bounds[2] - cap.bounds[0] <= 0.14 * h, 'the cap is larger than a head'
     sc.addp(cap, 'accent2')
+    sc.addp(Point(P(hx + 0.043, hy - 0.014)).buffer(0.014 * h), 'glass')
     veil(sc, body.shape, y, key='w2', a=0.4)
-    float_ = affinity.scale(Point(P(-0.93, 0.035)).buffer(1, quad_segs=20), 0.135 * h, 0.066 * h)
+    float_ = affinity.scale(Point(P(-1.04, 0.035)).buffer(1, quad_segs=20), 0.12 * h, 0.062 * h)
+    gap = body.shape.bounds[0] - float_.bounds[2]
+    assert gap >= 0.45 * (float_.bounds[2] - float_.bounds[0]), 'the float is %.1f from the feet' % gap
     sc.addp(float_, 'accent')
-    sc.addp(box(P(-0.95, 0)[0], 0, P(-0.90, 0)[0], VH).intersection(float_), 'deck', 0.95, 0.9)
+    sc.addp(box(P(-1.065, 0)[0], 0, P(-1.015, 0)[0], VH).intersection(float_), 'deck', 0.95, 0.9)
     sc.mark(float_)
     veil(sc, float_, y + 0.6, a=0.5)
     sc.addp(unary_union([ribbon(curve([P(-0.62, 0.0), P(-0.3, 0.004), P(0.05, -0.006), P(0.30, 0.0)]), [0.6, 1.6, 1.2, 2.0, 0.6]),
-                         stroke([P(-1.12, -0.012), P(-0.76, -0.012)], 1.2)]), 'foam', 0.85, 0.6)
-    kick = drops(P(-0.70, 0)[0], y, -1, 0.09 * h, 0.17 * h, n=9, size=0.9, seed=12, start=40, end=120)
+                         stroke([P(-1.20, -0.012), P(-0.86, -0.012)], 1.2)]), 'foam', 0.85, 0.6)
+    kick = drops(P(-0.68, 0)[0], y - 1, -1, 0.07 * h, 0.17 * h, n=9, size=0.9, seed=12, start=40, end=120)
     sc.addp(kick, 'foam', 0.95, 0.8)
     sc.mark(kick)
     return sc

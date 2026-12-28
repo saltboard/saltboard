@@ -77,10 +77,10 @@ class WaterScene(Scene):
             at = -length / 2 + 0.07 * length
             fin = Polygon([(at, half * 0.5), (at + 5, half * 0.8), (at + 1.6, half + 5.4), (at - 1.2, half + 5.0)]).buffer(0.4)
             self.addp(put(fin), 'rail')
-            self.mark(put(fin))
+            self.mark(put(fin), group='board')
         self.addp(rail, 'rail')
         self.addp(self.deck, 'deck')
-        self.mark(self.deck, rail)
+        self.mark(self.deck, rail, group='board')
         if twin:
             marks = box(-length, -width, -length * 0.4, width).union(box(length * 0.4, -width, length, width))
         else:
@@ -105,6 +105,10 @@ class WaterScene(Scene):
             off = LineString(grip).distance(Point(hand))
             assert off <= GRIP, '%s: the hand at %.1f, %.1f is %.1f off its grip' % ((self.name,) + tuple(hand) + (off,))
 
+    def straight(self, body, most):
+        """Arms that hang on to a boom or a rope are bent by at most [most] degrees."""
+        assert max(body.elbow_flex) <= most, '%s: the elbows are bent by %.0f and %.0f' % ((self.name,) + body.elbow_flex)
+
     def spray(self, g, a=0.95, a_dark=0.8, behind=None):
         """Spray or foam that the board throws: only behind its tail, or behind [behind] (the mast of a foil)."""
         x0, _, x1, _ = g.bounds
@@ -112,7 +116,7 @@ class WaterScene(Scene):
         limit = (self.tail() + 0.16 * (self.deck.bounds[2] - self.deck.bounds[0])) if behind is None else behind * self.travel
         assert front <= limit + 1, '%s: spray at %.1f, ahead of the tail at %.1f' % (self.name, front, limit)
         self.addp(g, 'foam', a, a_dark)
-        self.mark(g)
+        self.mark(g, group='spray')
 
 
 def drops(x, y, direction, reach, rise, n=9, size=1.0, seed=0, start=20, end=70):
@@ -231,7 +235,7 @@ def add_foil(sc, x, y, surface, h):
     back = affinity.scale(Point(x - t * 0.31 * h, deep).buffer(1, quad_segs=16), 0.1 * h, 0.026 * h)
     foil = unary_union([mast, tube, front, back])
     sc.addp(foil, 'ink', 0.95, 0.9)
-    sc.mark(foil)
+    sc.mark(foil, group='foil')
     veil(sc, foil, surface + 1.2, a=0.42)
     sc.spray(unary_union([ribbon([(x - t * 1, surface + 1), (x - t * 0.35 * h, surface + 1.6), (x - t * 0.8 * h, surface + 2)],
                                  [2.4, 1.6, 0.4]),
