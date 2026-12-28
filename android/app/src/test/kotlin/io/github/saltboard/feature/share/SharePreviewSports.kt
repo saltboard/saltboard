@@ -73,7 +73,7 @@ fun previewModel(
     val points = content.tracks.flatten()
     val palette = SharePalette.of(case.style.light(case.darkTheme, timeOfDay))
     val mapImage = if (case.mapMode == ShareMapMode.Map) {
-        val width = case.format.widthPx - 2 * (if (case.format == ShareFormat.Story) 66 else 48)
+        val width = case.format.cardWidthPx
         val camera = checkNotNull(shareMapCamera(points, width, mapHeight))
         ShareMapImage(syntheticMap(width, camera.heightPx, palette.darkMap), camera)
     } else {

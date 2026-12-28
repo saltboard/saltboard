@@ -118,8 +118,6 @@ fun ShareCard(
 ) {
     CompositionLocalProvider(LocalDensity provides Density(1f, 1f)) {
         val f = model.format
-        val story = f == ShareFormat.Story
-        val side = if (story) 66 else 48
         // Where the panel and the pill are (px, in the image), measured by the layout and read while
         // drawing: the scene keeps clear of them (shareScenePlacement).
         var cardCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
@@ -141,17 +139,14 @@ fun ShareCard(
             }
             val parts = model.content.parts.size
             CardColumn(
-                gapPx = if (story) 30 else 26,
+                gapPx = f.gapPx,
                 topHeight = { room -> shareTopHeight(f, mapShown, parts, room) },
                 Modifier
                     .fillMaxSize()
                     .padding(
-                        start = side.dp,
-                        end = side.dp,
-                        top = (
-                            f.safeTopPx +
-                                if (story) 40 else 48
-                            ).dp,
+                        start = f.sidePx.dp,
+                        end = f.sidePx.dp,
+                        top = (f.safeTopPx + f.topPx).dp,
                         bottom = f.safeBottomPx.dp,
                     ),
             ) {

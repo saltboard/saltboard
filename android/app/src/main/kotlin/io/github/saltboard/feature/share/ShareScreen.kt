@@ -238,8 +238,7 @@ private fun ShareBody(
     // Map snapshot: the same tile host as the in-app map; offline -> "Route only" with a note.
     var mapImage by remember { mutableStateOf<ShareMapImage?>(null) }
     var mapFailed by remember { mutableStateOf(false) }
-    val story = options.format == ShareFormat.Story
-    val mapWidth = options.format.widthPx - 2 * (if (story) 66 else 48)
+    val mapWidth = options.format.cardWidthPx
     // As the card of each format is laid out: the snapshot is taken at that height, so that the whole
     // track shows. Until the first layout there is nothing to take.
     val mapHeights = remember { mutableStateMapOf<ShareFormat, Int>() }
