@@ -464,7 +464,7 @@ has its own machine or mat, so that they are told apart in a small picture. The 
 | Stairs (`stair_climbing`) | a stair climber with its moving steps, one foot pushing, the other one a step higher, the hands on the grips |
 | Yoga (`yoga`) | the second warrior pose on a mat |
 | Pilates (`pilates`) | the teaser on a mat: trunk and legs in a V, the arms along the legs; an exercise ball |
-| Climbing (a key with `climbing` or `bouldering`, but not ice, floors or stairs) | a boulderer on a wall with coloured holds in the sports hall, without a rope over a thick mat, one hand reaching for the next hold |
+| Climbing (a key with `climbing` or `bouldering`, but not ice, floors, stairs, outdoors or mountains) | a boulderer on a wall with coloured holds in the sports hall, without a rope over a thick mat, one hand reaching for the next hold |
 | Pool swim (`lap_swimming`) | a freestyle swimmer in a lane between ropes of discs, the tiled end with its starting blocks ahead |
 
 They look the same in every setting (`SportMotif.isIndoor`, `sceneChanges`), as do the hall sports, so the Share screen offers no Surf mode

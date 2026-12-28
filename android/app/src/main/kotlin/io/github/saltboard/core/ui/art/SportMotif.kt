@@ -233,17 +233,20 @@ enum class SportMotif(val accent: GlyphAccent) {
 
         /**
          * Ball games and climbing by the word in [k]. Football is the game with the round ball, golf
-         * the one with clubs. The climbing wall stands indoors, so ice and floors keep the generic
-         * backdrop.
+         * the one with clubs. The climbing wall stands indoors, so a key that names another place
+         * ([NO_WALL]) keeps the generic backdrop.
          */
         private fun ballGameOrWall(k: String): SportMotif? = when {
             "basketball" in k -> Basketball
             "soccer" in k || normalizedTypeKey(k) == "football" -> Football
             "golf" in k && "disc" !in k -> Golf
             "bouldering" in k -> Climbing
-            "climbing" in k && "ice" !in k && "floor" !in k -> Climbing
+            "climbing" in k && NO_WALL.none { it in k } -> Climbing
             else -> null
         }
+
+        /** Climbs that are not on a wall in a hall. */
+        private val NO_WALL = listOf("ice", "floor", "outdoor", "mountain")
     }
 }
 

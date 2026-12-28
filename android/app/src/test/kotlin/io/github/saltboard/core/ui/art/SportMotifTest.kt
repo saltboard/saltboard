@@ -111,6 +111,8 @@ class SportMotifTest {
             "disc_golf",
             "ice_climbing",
             "floor_climbing",
+            "outdoor_climbing",
+            "mountain_climbing",
         ).forEach { assertNull(it, SportMotif.fromTypeKey(it)) }
     }
 
