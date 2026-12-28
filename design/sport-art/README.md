@@ -155,7 +155,7 @@ Every figure (share scenes, water-sport icons) follows these:
 - the far shore of a lake covers the whole horizon (`check_shore`).
 
 A water scene begins with the sky, the sun, the far water and the reflection of the sun, so that a shore fits in at the
-same place in each (`SHORE_AT`). Its water is `flat` for the towed sports, `calm` or `chop` for the others. What is under
+same place in each (`shore_at`). Its water is `flat` for the towed sports, `calm` or `chop` for the others. What is under
 water is painted whole and then covered by a thin layer of water (`veil`).
 
 ## Land scenes
