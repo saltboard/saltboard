@@ -44,9 +44,9 @@ import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
 import io.github.saltboard.core.ui.translucent.withTranslucentChrome
 
 /**
- * The frame of Settings and of every page pushed on it: the large [title] that collapses on scroll, the
- * way back, the [actions] of the page as icon buttons, and its messages on [snackbar]. The [content]
- * scrolls: a [SubPageColumn], or a lazy list with the same padding.
+ * The frame of the pages of `feature/settings` and `feature/devoptions`: the large [title] that
+ * collapses on scroll, the way back, the [actions] of the page as icon buttons, and its messages on
+ * [snackbar]. The [content] scrolls: a [SubPageColumn], or a lazy list with the same padding.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -69,8 +69,8 @@ fun SaltboardSubPage(
 }
 
 /**
- * The scrolling content of a [SaltboardSubPage]: its parts one below the other, clear of the bars. A page
- * whose last part runs to the edge of the window takes no space at the [bottom].
+ * The scrolling content of a [SaltboardSubPage]: its parts one below the other, clear of the bars.
+ * A page whose last part runs to the edge of the window takes no space at the [bottom].
  */
 @Composable
 fun SubPageColumn(
@@ -95,10 +95,10 @@ fun SubPageColumn(
 }
 
 /**
- * The bar of a [SaltboardSubPage], M3 Expressive's `MediumFlexibleTopAppBar`: a large title that collapses
- * to a small bar on scroll, with the channel badge, always visible, on the subtitle line. With the
- * translucent bars it is transparent on their band, which content scrolls under. The main screens have
- * their own ([SaltboardMainTopBar]).
+ * The bar of a [SaltboardSubPage], M3 Expressive's `MediumFlexibleTopAppBar`: a large title that
+ * collapses to a small bar on scroll, with the channel badge, always visible, on the subtitle line.
+ * With the translucent bars it is transparent on their band, which content scrolls under. The main
+ * screens have their own ([SaltboardMainTopBar]).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

@@ -143,9 +143,9 @@ internal fun rememberSharePlace(activityId: Long): MutableState<ScenePlace?> =
  * The share screen from [state], without a ViewModel (previews and Compose tests): a live preview
  * of the image, format, style, map and privacy choices, and "Save image" / "Share…". The image is
  * rendered on the phone from the same composable as the preview and handed to the Android share
- * sheet as a file ([ShareActions.onExport]); nothing is uploaded. The only network use is the map snapshot from
- * the tile host the app already uses. "Surf art" comes from [LocalSurfArt]. [place] is the one chosen for
- * the scene, null for the automatic one.
+ * sheet as a file ([ShareActions.onExport]); nothing is uploaded. The only network use is the map
+ * snapshot from the tile host the app already uses. "Surf art" comes from [LocalSurfArt]. [place] is
+ * the one chosen for the scene, null for the automatic one.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -312,7 +312,7 @@ private fun ShareBody(
     }
 }
 
-/** Reports the result of an export once ([onHandled]): a message on [snackbar], or the share sheet. */
+/** Reports the result of an export once ([onHandled]): on [snackbar], or by the share sheet. */
 @Composable
 private fun ExportReport(export: ShareExport, snackbar: SnackbarHostState, onHandled: () -> Unit) {
     val context = LocalContext.current
@@ -342,8 +342,8 @@ private fun ExportReport(export: ShareExport, snackbar: SnackbarHostState, onHan
 }
 
 /**
- * The preview's layer as a software copy at the exact size of [format], as a layer can be a hardware
- * bitmap and off by a pixel after rounding; null when it cannot be drawn.
+ * The preview's layer as a software copy at the exact size of [format], as a layer can be a
+ * hardware bitmap and off by a pixel after rounding; null when it cannot be drawn.
  */
 private suspend fun GraphicsLayer.toShareBitmap(format: ShareFormat): Bitmap? = suspendRunCatching {
     val image = toImageBitmap().asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false)

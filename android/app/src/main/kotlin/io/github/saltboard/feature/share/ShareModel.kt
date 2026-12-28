@@ -30,8 +30,8 @@ import kotlin.math.tan
  */
 
 /**
- * Where the cards of an image stand, in px: [sidePx] from the left and right edge, [topPx] below the
- * safe zone at the top, and [gapPx] between one and the next.
+ * Where the cards of an image stand, in px: [sidePx] from the left and right edge, [topPx] below
+ * the safe zone at the top, and [gapPx] between one and the next.
  */
 data class ShareFrame(val sidePx: Int, val topPx: Int, val gapPx: Int)
 
@@ -202,8 +202,9 @@ private fun trimmedMeters(total: Double): Double =
     if (total < TRIM_SHORT_TRACK_METERS) total * TRIM_SHORT_FRACTION else TRIM_METERS
 
 /**
- * What of the tracks the image may show: the [routes], one for an activity and one per part for joined
- * sessions, empty for a part without GPS, and the [runMarkers], indexes into [ShareContent.runStarts].
+ * What of the tracks the image may show: the [routes], one for an activity and one per part for
+ * joined sessions, empty for a part without GPS, and the [runMarkers], indexes into
+ * [ShareContent.runStarts].
  */
 data class ShownTracks(val routes: List<List<LatLon>>, val runMarkers: List<Int>)
 

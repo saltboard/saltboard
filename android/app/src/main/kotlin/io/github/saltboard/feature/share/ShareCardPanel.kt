@@ -159,7 +159,7 @@ internal fun TextPanel(
     }
 }
 
-/** The number of [metric] in letters of [px], with its unit on the side that the language puts it. */
+/** The number of [metric] in letters of [px], its unit on the side where the language puts it. */
 @Composable
 private fun PanelNumber(
     metric: SessionMetric,

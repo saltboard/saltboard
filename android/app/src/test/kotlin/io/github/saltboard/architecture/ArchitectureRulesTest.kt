@@ -522,9 +522,9 @@ class ArchitectureRulesTest {
         )
 
         /**
-         * Calls that a shared composable makes for everybody, and the files that make them: the collapsing
-         * bar (`SaltboardSubPage`, `SaltboardMainTopBar`) and the shapes of a row (`SegmentedGroup`; the
-         * network log is a lazy list, which has no group around its rows).
+         * Calls that a shared composable makes for everybody, and the files that make them: the
+         * collapsing bar (`SaltboardSubPage`, `SaltboardMainTopBar`) and the shapes of a row
+         * (`SegmentedGroup`; the network log is a lazy list, which has no group around its rows).
          */
         val ONE_PLACE = mapOf(
             "exitUntilCollapsedScrollBehavior" to setOf(

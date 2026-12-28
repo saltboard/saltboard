@@ -56,10 +56,10 @@ data class ShareCardModel(
 }
 
 /**
- * The card of [content] with the choices of [state], still without its map ([ShareCardModel.withMap]):
- * the one place that turns options into what is drawn, for the app, the previews and the QA renders.
- * [tracks] come from [shownTracks], which a caller keeps, as it goes through every point. [place] is the
- * chosen one of the scene, null for the automatic one.
+ * The card of [content] with the choices of [state], still without its map
+ * ([ShareCardModel.withMap]): the one place that turns options into what is drawn, for the app, the
+ * previews and the QA renders. [tracks] come from [shownTracks], which a caller keeps, as it goes
+ * through every point. [place] is the chosen one of the scene, null for the automatic one.
  */
 fun shareCardModel(
     content: ShareContent,

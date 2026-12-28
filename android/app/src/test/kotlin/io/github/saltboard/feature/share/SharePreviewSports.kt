@@ -70,8 +70,8 @@ fun previewModel(
     val motif = SportMotif.fromTypeKey(sport.typeKey)
     val content = (if (case.parts > 1) joinedContent(case) else singleContent(case)).copy(
         timeOfDay = timeOfDay,
-        // No position in the synthetic data: without a chosen scene the automatic setting is the default one,
-        // except for the snow sports, which are always snowy (docs/ux-art.md §8).
+        // No position in the synthetic data: without a chosen scene the automatic setting is the
+        // default one, except for the snow sports, which are always snowy (docs/ux-art.md §8).
         sceneSetting = case.scene ?: SceneClassifier.classify(null, null, null, null, motif),
     )
     val points = content.tracks.flatten()

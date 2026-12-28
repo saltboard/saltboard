@@ -208,8 +208,8 @@ fun SettingsScreen(
 }
 
 /**
- * Settings → Appearance: how the app looks and what it shows. "Surf mode" (docs/ux-art.md §4) is there only
- * with [surfArt], the background scenes and playful comparisons, on; the numbers always stay.
+ * Settings → Appearance: how the app looks and what it shows. "Surf mode" (docs/ux-art.md §4) is there
+ * only with [surfArt], the background scenes and playful comparisons, on; the numbers always stay.
  */
 @Composable
 private fun AppearanceGroup(
@@ -282,9 +282,9 @@ private fun AppearanceGroup(
 }
 
 /**
- * "The end of the beach" (docs/ux-art.md §2): tonal, full-bleed, under the last item. With the translucent
- * bars it also fills the space behind the bottom bars: it reports its own height but draws further, over
- * the column's chrome padding.
+ * "The end of the beach" (docs/ux-art.md §2): tonal, full-bleed, under the last item. With the
+ * translucent bars it also fills the space behind the bottom bars: it reports its own height but
+ * draws further, over the column's chrome padding.
  */
 @Composable
 private fun FooterScene() {

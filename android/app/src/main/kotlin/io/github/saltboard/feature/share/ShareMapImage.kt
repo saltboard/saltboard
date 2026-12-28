@@ -30,15 +30,15 @@ import org.maplibre.android.snapshotter.MapSnapshotter
 class ShareMapImage(val bitmap: Bitmap, val camera: MapCamera)
 
 /**
- * The map card's snapshot as far as it is: its [image], or that it [failed] (offline), when the image
- * shows the route alone and the options say why.
+ * The map card's snapshot as far as it is: its [image], or that it [failed] (offline), when the
+ * card shows the route alone and the options say why.
  */
 class ShareMap(val image: ShareMapImage? = null, val failed: Boolean = false)
 
 /**
- * The snapshot for [card], taken again when its route, format or map style changes; empty meanwhile and
- * for a card without a map. [heightPx] is how high the card is laid out, so that the whole track shows;
- * until the first layout (null) there is nothing to take.
+ * The snapshot for [card], taken again when its route, format or map style changes; empty meanwhile
+ * and for a card without a map. [heightPx] is how high the card is laid out, so that the whole track
+ * shows; until the first layout (null) there is nothing to take.
  */
 @Composable
 internal fun rememberShareMap(card: ShareCardModel, heightPx: Int?): ShareMap {
