@@ -313,7 +313,7 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
      in the attribution pill. Off leaves a compact frosted label with only "Data from Garmin fenix 8 Solar": the Garmin
      attribution, with the device model whenever it is known, is required on every shared image (`AGENTS.md`, Garmin brand
      guidelines) and cannot be turned off; the hint says "The Garmin attribution always stays".
-   - **Surf mode** `Switch` row, only when the local scene is not the tropical one, and beside the place "Automatic" only (`ux-art.md` §4).
+   - **Surf mode** `Switch` row, only when the local scene is not the tropical one, and beside the scene "Automatic" only (`ux-art.md` §4).
    - **Privacy** `Switch` rows: "Hide start and end" (**on** by default, with the subtitle "200 m around both ends are cut off") and
      "Show activity name" and "Show place name" (both off by default).
    - **Metrics:** tap a metric on the preview to swap it from a short list of the ones this activity has.

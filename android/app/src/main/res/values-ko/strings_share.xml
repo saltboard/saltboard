@@ -33,7 +33,7 @@
     <string name="share_hide_ends_hint">시작과 끝 지점 주변 %1$s m 구간을 잘라내요</string>
     <string name="share_show_place">장소 이름 표시</string>
     <string name="share_show_place_hint">날짜 아래에 “%1$s” 표시</string>
-    <string name="share_privacy_note">이미지는 이 휴대전화에서 만들어지고, 직접 보내거나 저장하는 곳으로만 가요. 날짜는 표시되지만 시작 시각은 표시되지 않고 숨은 위치 데이터도 없어요. 하지만 경로를 보면 어디에 있었는지 알 수 있고, 장소 이름과 활동 이름도 켜면 마찬가지예요. “%1$s” 스타일에서는 하늘이 낮, 낮은 해, 밤 중 하나로 표시돼요. 자동 장면은 해안, 사막, 눈처럼 활동을 시작한 곳이 어떤 곳인지 보여 줘요. 미리보기에서 지표를 탭하면 바꿀 수 있어요.</string>
+    <string name="share_privacy_note">이미지는 이 휴대전화에서 만들어지고, 직접 보내거나 저장하는 곳으로만 가요. 날짜는 표시되지만 시작 시각은 표시되지 않고 숨은 위치 데이터도 없어요. 하지만 경로를 보면 어디에 있었는지 알 수 있고, 장소 이름과 활동 이름도 켜면 마찬가지예요. “%1$s” 스타일에서는 하늘이 낮, 낮은 해, 밤 중 하나로 표시돼요. 자동 장면은 활동을 시작한 곳이 어떤 곳인지(예: 해안, 사막, 눈) 보여 줘요. 미리보기에서 지표를 탭하면 바꿀 수 있어요.</string>
     <string name="share_save">이미지 저장</string>
     <string name="share_share">공유…</string>
     <string name="share_saved">사진에 저장했어요</string>
