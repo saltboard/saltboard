@@ -66,13 +66,12 @@ class LocalSceneArtTest {
             assertEquals("$setting", setting.isLake, shore.isNotEmpty())
             if (!setting.isLake) return@forEach
             // The land reaches past both sides and stands higher than the waterline.
-            val points = shore.first().d.split('M', 'L', 'Z').filter { it.isNotEmpty() }
-                .map { point -> point.split(',').map(String::toFloat) }
+            val points = shore.first().rings().flatten()
             assertTrue(
                 "$setting",
-                points.minOf { it[0] } <= -400f && points.maxOf { it[0] } >= 1000f,
+                points.minOf { it.x } <= -400f && points.maxOf { it.x } >= 1000f,
             )
-            assertTrue("$setting", points.minOf { it[1] } < 110f)
+            assertTrue("$setting", points.minOf { it.y } < 110f)
             water.forEach { motif ->
                 val layers = sportArtScene(motif, setting).layers
                 assertEquals(
@@ -141,17 +140,17 @@ class LocalSceneArtTest {
     }
 
     @Test
-    fun figureInkKeepsThreeToOneOnTheRoadInEverySetting() {
-        // A runner or cyclist on the road (#249): the ink, at its opacity, over the road colour
-        // must reach the 3:1 of a graphical object in both themes.
+    fun figureInkKeepsThreeToOneOnTheRoadAndThePavingInEverySetting() {
+        // A runner, cyclist or skater on the road or the paved path (#249): the ink, at its opacity,
+        // over their colour must reach the 3:1 of a graphical object in both themes.
         SceneSetting.entries.forEach { setting ->
             listOf(false, true).forEach { dark ->
-                val road = sceneRoadColor(setting, dark).toInt()
                 val ink = sceneFigureInk(dark).toInt()
                 val alpha = ((ink ushr 24) and 0xFF) / 255f
-                val painted = blendArgb(road, ink, alpha)
-                val ratio = contrastRatio(painted, road)
-                assertTrue("$setting dark=$dark $ratio", ratio >= 3.0)
+                sceneRoadColors(setting, dark).map(Long::toInt).forEach { road ->
+                    val ratio = contrastRatio(blendArgb(road, ink, alpha), road)
+                    assertTrue("$setting dark=$dark $ratio", ratio >= 3.0)
+                }
             }
         }
     }

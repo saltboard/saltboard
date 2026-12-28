@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 # SPDX-License-Identifier: Apache-2.0
 
-"""Small flat rider figures shared by the sport scenes (scenes.py) and the water-sport icons.
+"""Small flat rider figures of the snow, court and pool scenes and the geometry that all figures share.
 
 A rider is a one-colour silhouette built from tapered capsules (limbs), a capsule (torso) and a circle (head), posed by
 a few joints: the hip, the neck, the two feet and the two hands. Knees and elbows are solved with two-bone IK, so the limbs always
@@ -42,21 +42,13 @@ def _shin_width(h, build):
     return 0.095 * h * build
 
 
-def foot_shape(ankle, toe, h, build):
-    """The foot of a `rider` whose feet show: a capsule from the ankle to the toe."""
-    return _cap(ankle, toe, 0.8 * _shin_width(h, build))
-
-
-def rider(hip, neck, feet, hands, h=40.0, knee_bend=(-1, -1), elbow_bend=(1, 1), head_tilt=0.0, build=1.0,
-          toes=None):
+def rider(hip, neck, feet, hands, h=40.0, knee_bend=(-1, -1), elbow_bend=(1, 1), head_tilt=0.0, build=1.0):
     """A rider silhouette.
 
     hip, neck: torso joints; feet, hands: two points each (front first); the feet are the ankles. h: standing height
     (feet to the top of the head), which sets the limb lengths and widths. knee_bend / elbow_bend: IK side per limb.
     head_tilt: degrees the head leans from the neck->hip line (positive = towards +x). build: thickness of the limbs
-    and torso (1 = the sturdy silhouette of the small figures; lower for big ones such as the cyclist). toes: two toe
-    points (front first) for a figure whose feet show, such as the runner: a foot capsule from each ankle to its toe;
-    without them the shin ends in its rounded end.
+    and torso.
 
     Limbs are tapered capsules, wide at the body and narrow at the hands and feet (radii as fractions of the limb's
     width): thigh 0.5 -> 0.42, shin 0.5 -> 0.34, upper arm 0.5 -> 0.42, forearm 0.42 -> 0.36. A closing pass rounds
@@ -79,12 +71,10 @@ def rider(hip, neck, feet, hands, h=40.0, knee_bend=(-1, -1), elbow_bend=(1, 1),
     parts.append(Point(hc).buffer(head_r, quad_segs=16))
     parts.append(_cap(neck, hc, w_arm * 1.1))
     # legs
-    for i, (foot, bend) in enumerate(zip(feet, knee_bend)):
+    for foot, bend in zip(feet, knee_bend):
         knee = ik(hip, foot, thigh, shin, bend)
         parts.append(taper(hip, knee, 0.5 * w_leg, 0.42 * w_leg))
         parts.append(taper(knee, foot, 0.5 * w_shin, 0.34 * w_shin))
-        if toes is not None:
-            parts.append(foot_shape(foot, toes[i], h, build))
     # arms from the shoulder (just below the neck)
     shoulder = (neck[0] - sx / sl * w_torso * 0.25, neck[1] - sy / sl * w_torso * 0.25)
     for hand, bend in zip(hands, elbow_bend):
@@ -128,71 +118,6 @@ def mirror(g, x, facing):
 def ground_shadow(cx, cy, rx, ry):
     """A flat elliptical shadow centred at (cx, cy) with radii rx and ry."""
     return affinity.scale(Point(cx, cy).buffer(1.0, quad_segs=24), rx, ry)
-
-
-def bike_shadow(x0, gy, r, wheel=0.67, base=0.99):
-    """The small flat shadow under the wheels of a bike with its rear hub at x0, tyres on the ground line gy and wheel
-    radius r: `road_bike`, `gravel_bike` and `trainer_bike` with their defaults; `mtb` with wheel=0.74, base=1.2
-    (wheel diameter and wheelbase in metres)."""
-    m = 2 * r / wheel
-    return ground_shadow(x0 + base / 2 * m, gy + 0.4, base / 2 * m + 0.9 * r, 1.4)
-
-
-def walker(x, y, h, facing=1, lean=0.02):
-    """A walker mid-step: upright, a short stride, straight-ish legs, arms swinging a little."""
-    g = rider(hip=(x, y - 0.52 * h), neck=(x + lean * h, y - 0.85 * h),
-              feet=((x + 0.13 * h, y), (x - 0.12 * h, y - 0.01 * h)),
-              hands=((x + 0.09 * h + lean * h, y - 0.5 * h), (x - 0.07 * h, y - 0.5 * h)), h=h,
-              knee_bend=(-1, -1), elbow_bend=(1, -1))
-    return mirror(g, x, facing)
-
-
-def hiker(x, y, h, facing=1):
-    """A hiker going uphill: leaning into the slope with a backpack and a trekking pole planted ahead.
-    Returns (body, pole)."""
-    body = walker(x, y, h, 1, lean=0.08)
-    pack = affinity.rotate(box(x - 0.13 * h, y - 0.83 * h, x - 0.02 * h, y - 0.56 * h).buffer(0.03 * h), -10,
-                           origin=(x, y - 0.7 * h))
-    hand = (x + 0.17 * h, y - 0.5 * h)
-    pole = LineString([(hand[0] - 0.01 * h, hand[1] - 0.06 * h), (x + 0.27 * h, y)]).buffer(0.018 * h)
-    return mirror(unary_union([body, pack]), x, facing), mirror(pole, x, facing)
-
-
-def road_bike(x0, gy, r):
-    """A road bike with its rider, side view facing right, rear hub at x0, tyres on the ground line gy, wheel
-    radius r. Real proportions (a 0.67 m wheel, 0.99 m wheelbase, 0.4 m chainstay, saddle 0.95 m and hoods 0.89 m
-    above the ground, a 1.78 m rider seated with hands on the hoods and feet on the pedals).
-    Returns dict(frame, wheels, parts, rider)."""
-    m = 2 * r / 0.67  # units per metre
-
-    def P(dx, up):
-        return (x0 + dx * m, gy - up * m)
-
-    rear, front = P(0, 0.335), P(0.99, 0.335)
-    bb = P(0.40, 0.265)
-    seat = P(0.21, 0.90)
-    head_top, head_low = P(0.84, 0.86), P(0.86, 0.76)
-    w = 0.035 * m
-    frame = unary_union([_cap(rear, bb, w), _cap(bb, seat, w), _cap(seat, rear, w * 0.8),
-                         _cap(seat, head_top, w), _cap(head_low, bb, w * 1.1), _cap(head_top, front, w)])
-    wheels = unary_union([Point(c).buffer(r, quad_segs=24).difference(Point(c).buffer(r * 0.82, quad_segs=24))
-                          for c in (rear, front)])
-    hood = P(0.93, 0.89)
-    bar = unary_union([_cap(head_top, hood, w * 0.9), _cap(hood, P(0.95, 0.81), w * 0.9),
-                       _cap(P(0.95, 0.81), P(0.91, 0.78), w * 0.9)])
-    saddle = _cap(P(0.13, 0.955), P(0.28, 0.955), w * 1.3)
-    ang = math.radians(22)
-    crank = 0.17 * m
-    p1 = (bb[0] + crank * math.cos(ang), bb[1] + crank * math.sin(ang))
-    p2 = (bb[0] - crank * math.cos(ang), bb[1] - crank * math.sin(ang))
-    parts = unary_union([bar, saddle, _cap(p1, p2, w * 0.8), Point(bb).buffer(w * 1.6),
-                         Point(rear).buffer(w), Point(front).buffer(w)])
-    h = 1.78 * m
-    hip = P(0.22, 1.0)
-    body = rider(hip=hip, neck=(hip[0] + 0.40 * m, hip[1] - 0.36 * m), feet=(p1, p2),
-                 hands=(hood, (hood[0] - 0.02 * m, hood[1] + 0.01 * m)), h=h,
-                 knee_bend=(-1, -1), elbow_bend=(1, 1), head_tilt=-25, build=0.62)
-    return dict(frame=frame, wheels=wheels, parts=parts, rider=body)
 
 
 # ------------------------------------------------------------------ snow and board-family figures (families.py)
@@ -381,13 +306,12 @@ def snowshoer(origin, h=40.0):
     return body, unary_union([s_front, s_back]), poles
 
 
-def skater(origin, h=40.0, wheels=False):
-    """A skater stroking to the right (ice skates, or inline skates with `wheels`): low, the body leaning forward,
-    the gliding knee bent over its toes, the push leg extended behind and out with the blade (or the wheel line) on
-    its inside edge, arms swinging opposite the legs. Returns (body, skates)."""
+def ice_skater(origin, h=40.0):
+    """An ice skater stroking to the right: low, the body leaning forward, the gliding knee bent over its toes, the push leg
+    extended behind and out with the blade on its inside edge, arms swinging opposite the legs. Returns (body, skates)."""
     k = h / 40.0
     x, y = origin
-    lift = 4.0 * k if wheels else 3.2 * k
+    lift = 3.2 * k
     ff, bf = (x + 3.0 * k, y - lift), (x - 13.0 * k, y - lift + 2.2 * k)
     hip = (x - 2.5 * k, y - 18.0 * k)
     neck = (hip[0] + 9.0 * k, hip[1] - 11.4 * k)
@@ -395,166 +319,20 @@ def skater(origin, h=40.0, wheels=False):
     body = rider(hip=hip, neck=neck, feet=(ff, bf), hands=(hand_f, hand_b), h=h, knee_bend=(-1, -1),
                  elbow_bend=(1, 1), head_tilt=8)
     parts = []
-    for i, (fx, fy) in enumerate((ff, bf)):
+    for fx, fy in (ff, bf):
         boot = box(fx - 2.2 * k, fy - 1.2 * k, fx + 3.4 * k, fy + 1.2 * k).buffer(0.6 * k)
         parts.append(boot)
-        if wheels:
-            parts.append(box(fx - 2.6 * k, fy + 1.0 * k, fx + 3.8 * k, fy + 1.7 * k))
-            for j in range(4):
-                parts.append(Point(fx - 2.2 * k + j * 1.9 * k, fy + 2.9 * k).buffer(1.05 * k, quad_segs=8))
-        else:
-            parts.append(box(fx - 3.4 * k, fy + 2.4 * k, fx + 4.6 * k, fy + 3.0 * k))
-            parts.append(box(fx - 1.8 * k, fy + 1.0 * k, fx - 1.0 * k, fy + 2.6 * k))
-            parts.append(box(fx + 2.4 * k, fy + 1.0 * k, fx + 3.2 * k, fy + 2.6 * k))
+        parts.append(box(fx - 3.4 * k, fy + 2.4 * k, fx + 4.6 * k, fy + 3.0 * k))
+        parts.append(box(fx - 1.8 * k, fy + 1.0 * k, fx - 1.0 * k, fy + 2.6 * k))
+        parts.append(box(fx + 2.4 * k, fy + 1.0 * k, fx + 3.2 * k, fy + 2.6 * k))
     skates = unary_union(parts)
-    # the push foot points out and back: tilt its skate a little
     return body, skates
 
 
-def skateboard(x, gy, h=40.0, length=None):
-    """A skateboard side-on, rolling right, wheels on the ground line gy: a deck with both kicktails up, two trucks
-    and two visible wheels (about 55 mm: tiny next to a person). Deck about 0.45 of the rider's height (0.8 m), about
-    10 cm off the ground. Returns (deck, trucks_and_wheels); the deck's top-centre is (x, gy - 0.06 h)."""
-    k = h / 40.0
-    L = length or 0.45 * h
-    top = gy - 2.6 * k
-    deck = stroke_line([(x - L / 2, top - 1.6 * k), (x - L / 2 + 2.4 * k, top), (x + L / 2 - 2.4 * k, top),
-                        (x + L / 2, top - 1.6 * k)], 0.9 * k)
-    parts = []
-    for wx in (x - L * 0.32, x + L * 0.32):
-        parts.append(Polygon([(wx - 1.4 * k, top + 0.4 * k), (wx + 1.4 * k, top + 0.4 * k),
-                              (wx + 0.5 * k, gy - 1.3 * k), (wx - 0.5 * k, gy - 1.3 * k)]))
-        parts.append(Point(wx, gy - 1.25 * k).buffer(1.25 * k, quad_segs=10))
-    return deck, unary_union(parts)
-
-
-def skateboarder(x, gy, h=40.0):
-    """A skateboarder pushing, rolling right: the front foot on the board over the front bolts, the knee a little
-    bent; the back foot pushing off the ground behind the tail; upright torso leaning slightly forward, arms loose.
-    Returns (body, deck, trucks)."""
-    k = h / 40.0
-    deck, trucks = skateboard(x, gy, h)
-    top = gy - 2.6 * k
-    ff = (x + 4.0 * k, top - 0.9 * k)
-    bf = (x - 15.0 * k, gy - 0.9 * k)
-    hip = (x - 1.6 * k, gy - 21.2 * k)
-    neck = (hip[0] + 3.8 * k, hip[1] - 14.8 * k)
-    hands = ((hip[0] + 6.5 * k, hip[1] + 1.0 * k), (hip[0] - 7.0 * k, hip[1] + 0.5 * k))
-    body = rider(hip=hip, neck=neck, feet=(ff, bf), hands=hands, h=h, knee_bend=(-1, -1), elbow_bend=(1, -1),
-                 head_tilt=4)
-    return body, deck, trucks
-
-
-def scooter_rider(x, gy, h=40.0):
-    """A kick-scooter rider, rolling right: the front foot on the low deck, the back foot kicking off the ground
-    behind, both hands on the T-bar grips at about hip height (0.55 of the height above the ground), upright with a
-    slight forward lean. Wheels about 200 mm (0.11 of the height across), deck about 5 cm off the ground.
-    Returns (body, frame, wheels)."""
-    k = h / 40.0
-    r = 2.2 * k
-    rear, front = (x - 7.5 * k, gy - r), (x + 9.5 * k, gy - r)
-    deck_y = gy - 2.2 * k
-    deck = box(rear[0] + 0.5 * k, deck_y - 0.9 * k, front[0] - 2.4 * k, deck_y + 0.3 * k)
-    head = (front[0] - 2.2 * k, gy - 0.55 * h)
-    column = _cap(front, head, 1.1 * k)
-    bar = _cap((head[0] - 0.3 * k, head[1]), (head[0] + 0.3 * k, head[1] - 0.2 * k), 2.6 * k)
-    frame = unary_union([deck.buffer(0.4 * k), column, bar, _cap((front[0] - 2.4 * k, deck_y - 0.3 * k), front,
-                                                                  1.0 * k)])
-    wheels = unary_union([Point(c).buffer(r, quad_segs=12).difference(Point(c).buffer(r * 0.45, quad_segs=8))
-                          for c in (rear, front)])
-    ff = (x + 1.2 * k, deck_y - 1.5 * k)
-    bf = (x - 16.0 * k, gy - 0.9 * k)
-    hip = (x - 3.0 * k, gy - 21.0 * k)
-    neck = (hip[0] + 5.2 * k, hip[1] - 14.0 * k)
-    hands = ((head[0] - 0.4 * k, head[1] + 0.3 * k), (head[0] - 1.4 * k, head[1] + 0.6 * k))
-    body = rider(hip=hip, neck=neck, feet=(ff, bf), hands=hands, h=h, knee_bend=(-1, -1), elbow_bend=(1, 1),
-                 head_tilt=4)
-    return body, frame, wheels
-
-
-def gravel_bike(x0, gy, r):
-    """A gravel bike with its rider, facing right: road geometry (as `road_bike`) on wider tyres (about 45 mm, a
-    thicker ring), drop bars flared outwards at the bottom, a frame bag in the main triangle; the rider seated, hands
-    on the hoods. Returns dict(frame, wheels, parts, rider, bag)."""
-    b = road_bike(x0, gy, r)
-    m = 2 * r / 0.67
-
-    def P(dx, up):
-        return (x0 + dx * m, gy - up * m)
-
-    rear, front = P(0, 0.335), P(0.99, 0.335)
-    b['wheels'] = unary_union([Point(c).buffer(r, quad_segs=24).difference(Point(c).buffer(r * 0.74, quad_segs=24))
-                               for c in (rear, front)])
-    bag = Polygon([P(0.30, 0.78), P(0.74, 0.80), P(0.46, 0.40)]).buffer(-0.04 * m).buffer(0.02 * m)
-    b['parts'] = unary_union([b['parts'], _cap(P(0.95, 0.81), P(0.97, 0.76), 0.03 * m)])
-    b['bag'] = bag
-    return b
-
-
-def mtb(x0, gy, r):
-    """A full-suspension mountain bike with a rider in the attack position, facing right, on flat ground (rotate the
-    group for a slope): 29-inch wheels on wide tyres, a long wheelbase (1.2 m), a suspension fork and a rear shock, a
-    wide flat bar about 1.05 m up, the dropper saddle lowered; the rider stands on level pedals with knees and
-    elbows bent, hips back over the saddle, chest low, looking ahead. Returns dict(frame, wheels, parts, rider)."""
-    m = 2 * r / 0.74
-
-    def P(dx, up):
-        return (x0 + dx * m, gy - up * m)
-
-    w = 0.04 * m
-    rear, front = P(0, 0.37), P(1.20, 0.37)
-    bb = P(0.44, 0.33)
-    seat_top = P(0.30, 0.78)
-    head_top, head_low = P(0.98, 0.98), P(1.03, 0.86)
-    pivot = P(0.40, 0.48)
-    frame = unary_union([_cap(bb, seat_top, w), _cap(seat_top, head_top, w * 1.1), _cap(head_low, bb, w * 1.3),
-                         _cap(rear, pivot, w * 0.9), _cap(rear, bb, w * 0.9),
-                         _cap(P(0.20, 0.55), P(0.52, 0.70), w * 0.8)])
-    fork = unary_union([_cap(head_low, front, w * 1.05), _cap(P(1.01, 0.82), P(1.10, 0.55), w * 1.5)])
-    wheels = unary_union([Point(c).buffer(r, quad_segs=24).difference(Point(c).buffer(r * 0.72, quad_segs=24))
-                          for c in (rear, front)])
-    bar = unary_union([_cap(head_top, P(0.99, 1.05), w), _cap(P(0.94, 1.05), P(1.04, 1.05), w * 1.1)])
-    saddle = _cap(P(0.22, 0.83), P(0.36, 0.83), w * 1.2)
-    shock = _cap(P(0.36, 0.58), P(0.56, 0.68), w * 1.4)
-    crank = 0.17 * m
-    p1, p2 = (bb[0] + crank, bb[1]), (bb[0] - crank, bb[1])
-    parts = unary_union([fork, bar, saddle, shock, _cap(p1, p2, w * 0.8), Point(bb).buffer(w * 1.6),
-                         Point(rear).buffer(w), Point(front).buffer(w)])
-    h = 1.78 * m
-    hip = P(0.30, 1.04)
-    grip = P(1.0, 1.05)
-    body = rider(hip=hip, neck=(hip[0] + 0.42 * m, hip[1] - 0.30 * m), feet=(p1, p2),
-                 hands=(grip, (grip[0] - 0.02 * m, grip[1] + 0.01 * m)), h=h, knee_bend=(-1, -1),
-                 elbow_bend=(1, 1), head_tilt=-30, build=0.62)
-    return dict(frame=frame, wheels=wheels, parts=parts, rider=body)
-
-
-def trainer_bike(x0, gy, r):
-    """A road bike on a direct-drive smart trainer, facing right: the rear wheel taken off and the frame clamped on
-    the trainer (a flywheel housing with legs), the front wheel on a riser block; the rider seated, hands on the
-    hoods. Returns dict(frame, wheels, parts, rider, trainer)."""
-    b = road_bike(x0, gy, r)
-    m = 2 * r / 0.67
-
-    def P(dx, up):
-        return (x0 + dx * m, gy - up * m)
-
-    rear, front = P(0, 0.335), P(0.99, 0.335)
-    b['wheels'] = Point(front).buffer(r, quad_segs=24).difference(Point(front).buffer(r * 0.82, quad_segs=24))
-    unit = Point(rear).buffer(0.20 * m, quad_segs=24)
-    legs = unary_union([_cap(P(-0.05, 0.25), P(-0.30, 0.0), 0.04 * m), _cap(P(0.05, 0.25), P(0.28, 0.0), 0.04 * m),
-                        _cap(P(-0.36, 0.0), P(0.34, 0.0), 0.04 * m)])
-    cassette = Point(rear).buffer(0.07 * m, quad_segs=16)
-    riser = box(front[0] - 0.16 * m, gy - 0.05 * m, front[0] + 0.16 * m, gy).buffer(0.01 * m)
-    b['trainer'] = unary_union([unit.difference(cassette), legs, riser])
-    b['parts'] = unary_union([b['parts'], cassette])
-    return b
-
-
 def treadmill(x, gy, s=1.0):
-    """A treadmill, the runner facing right: a long low deck (belt about 1.5 m) with a roller at each end, two uprights
+    """A treadmill, the runner facing right: a long low deck (belt about 2 m, a little stretched so that a whole stride fits) with a roller at each end, two uprights
     at the front up to a console at about 1.3 m, side handrails. s = units per metre. Returns (frame, belt)."""
-    L = 1.6 * s
+    L = 2.1 * s
     deck_top = gy - 0.2 * s
     belt = box(x - L / 2, deck_top, x + L / 2, deck_top + 0.05 * s)
     base = unary_union([box(x - L / 2 - 0.05 * s, deck_top + 0.05 * s, x + L / 2 + 0.1 * s, gy - 0.03 * s)
@@ -566,5 +344,5 @@ def treadmill(x, gy, s=1.0):
     upright = _cap(up_base, top, 0.05 * s)
     console = affinity.rotate(box(top[0] - 0.22 * s, top[1] - 0.12 * s, top[0] + 0.12 * s, top[1] + 0.04 * s)
                               .buffer(0.02 * s), -18, origin=top)
-    rail = _cap((x + L / 2 - 0.18 * s, gy - 1.05 * s), (x + 0.05 * s, gy - 1.0 * s), 0.035 * s)
+    rail = _cap((x + L / 2 - 0.18 * s, gy - 1.05 * s), (x + L / 2 - 0.6 * s, gy - 1.02 * s), 0.035 * s)
     return unary_union([base, upright, console, rail]), belt

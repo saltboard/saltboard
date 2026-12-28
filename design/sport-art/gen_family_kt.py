@@ -14,8 +14,8 @@ import os
 import re
 
 import families
-from art import check_bottom_row, sun_spans
-from out import kt_core, kt_paint, kt_part, layer_index, path_d
+from art import check_bottom_row, check_standing, sun_spans
+from out import KT_HELPERS, kt_core, kt_layer, kt_part, layer_index, share_shapes
 
 # SPDX header of the generated file (REUSE, CONTRIBUTING.md "Licence headers"). The year is the year the
 # file was first generated: it stays on every regeneration, never the current year or a range.
@@ -33,12 +33,7 @@ SETTING = {'tropical': 'Tropical', 'coast': 'Coast', 'countryside': 'Countryside
 
 
 def layer_rows(layers):
-    rows = []
-    for g, paints in layers:
-        d = path_d(g)
-        if d:
-            rows.append('L("%s", %s, %s)' % (d, kt_paint(paints['light']), kt_paint(paints['dark'])))
-    return tuple(rows)
+    return tuple(row for row in (kt_layer(g, paints) for g, paints in layers) if row)
 
 
 def half(sc, start, end):
@@ -67,6 +62,7 @@ def main():
             sc = fn(k)
             assert sc.split is not None, key
             check_bottom_row(sc)
+            check_standing(sc)
             # The environment is shared by the sports of a family, so no foreground may hide its sun.
             assert sun_spans(sc) == sun_spans(sc, sc.split), '%s: the foreground hides the sun in %s' % (key, k)
             built.append(sc)
@@ -100,12 +96,7 @@ def main():
 
 package io.github.saltboard.core.ui.art
 
-private fun L(d: String, light: ArtPaint, dark: ArtPaint) = ArtLayer(d, light, dark)
-
-private fun S(argb: Long) = ArtPaint.Solid(argb)
-
-private fun G(x0: Float, y0: Float, x1: Float, y1: Float, vararg stops: Pair<Float, Long>) = ArtPaint.Linear(x0, y0, x1, y1, stops.toList())
-
+%s
 /** The scene of a family sport in [setting] (its environment, then its foreground); null for the other sports. */
 internal fun familyScene(motif: SportMotif, setting: SceneSetting): ArtScene? {
     val (environment, foreground) = familyPartIds(motif, setting) ?: return null
@@ -131,8 +122,9 @@ private fun familyPart(id: Int): SceneHalf = when (id) {
     else -> error("No part $id")
 }
 
-''' % ('\n'.join(core_when), ', '.join('SportMotif.' + families.MOTIF[k] for k in families.FAMILY),
+''' % (KT_HELPERS, '\n'.join(core_when), ', '.join('SportMotif.' + families.MOTIF[k] for k in families.FAMILY),
        '\n'.join(motif_when), part_when) + '\n'.join(fns)
+    body = share_shapes(body)
     body = re.sub(r'0x([0-9A-F]{8})\b(?!L)', r'0x\1L', body)
     with open(KT_OUT, 'w') as f:
         f.write(SPDX_HEADER + body)

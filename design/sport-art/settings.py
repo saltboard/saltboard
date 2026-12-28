@@ -1,34 +1,31 @@
 # SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 # SPDX-License-Identifier: Apache-2.0
 
-"""Local scenes (docs/ux-art.md §7): the land-sport scenes in each scene setting, and the water palettes.
+"""The settings of the land scenes (docs/ux-art.md §7) and the water palettes.
 
-The tropical scenes of scenes.py stay the default. For the other settings the land sports (run, trail, walk, hike,
-cycling, strength, cardio) keep their foreground (road, path, footprints, summit flag, bike, kettlebell, heartbeat)
-and swap the environment: sky, backdrop, ground and the side props (palms become pines, deciduous trees, dune grass
-or rocks). Water sports keep their figures and gear: the app recolours their water (WATER) and adds a far shore inland.
+A setting is a palette (SET) and an environment: `sky`, `backdrop` (what lies between the sky and the ground), `ground` and the
+side props of props.py. land.py and families.py put the sports into it. The water sports keep their figures and gear: the app
+recolours their water (WATER) and adds a far shore inland.
 
-Settings: coast (temperate coast: dune grass, cool sea, a lighthouse), countryside (green hills and trees, no sea),
-winter (snow, snowy pines, pale sky), mountains (rocky peaks with snow caps above an alpine meadow), desert (dunes
-and mesas, no sea, no palms).
+Settings: tropical (the default: a sandy shore with palms), coast (temperate: dunes with grass, a cool sea, a headland),
+countryside (green hills and trees, no sea), winter (snow, snowy pines, pale sky), mountains (rocky peaks with snow caps above an
+alpine meadow), desert (dunes, gravel and acacias, no sea, no palms).
 """
 import math
 import random
 
-from shapely import affinity
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
-import scenes
-from art import (HORIZON, PAL, RUN_RUNNER, RUN_SUN_X, VH, X0, X1, Scene, crest_foam, lin, run_road, solid, stroke,
-                 wave_pts)
-from figures import bike_shadow, hiker, road_bike, walker
-from runner import add_runner
+from art import HORIZON, PAL, VH, X0, X1, Scene, add_glint, lin, solid, stroke, wave_pts
+from out import widest
+from props import pine, tree
 
 SETTINGS = ['coast', 'countryside', 'winter', 'mountains', 'desert']
 
-# Coarser geometry than the tropical scenes: these are 35 scenes, so every path is simplified harder.
+# There are many land scenes, so their landscape is simplified harder; figures, wheels and props keep their round outlines.
 SIMPLIFY = 0.3
+WIDE = 150
 
 
 def g3(top, mid, bottom, at=0.62):
@@ -48,67 +45,80 @@ SET = {
                       far=g2('#A6D3D9', '#6FAAB9'), w1='#4E95AA', w2='#3B8099', w3='#2D6B86', w4='#1F5573',
                       ground=g2('#EEE0C4', '#D9C39C'), ground2='#CDB48A', back1='#8FB089', back2='#6F9A73',
                       prop='#6E9A5A', prop2='#4E7F4A', trunk='#8A6A48', path='#C9AC7E', print='#C7A97A',
-                      road='#7C8E9C', tower='#FFFFFF', tower2='#D9534F'),
+                      road='#7C8E9C',
+                      shore=[(0, '#2F6F8C', 1), (0.5, '#4F9AAE', 1), (0.82, '#8CC6CB', 1), (1, '#CFE6E1', 1)], wet='#C9B58E',
+                      verge='#9DB67C', paving='#D3CDBF', kerb='#F1EDE3', stone='#9A9A94', stone2='#77797A'),
         'dark': dict(sky=g3('#08131E', '#16293C', '#383B55'), sun=g2('#F0A060', '#C85A5A'), sun_glint='#D98A5A',
                      far=g2('#1D4C60', '#143D50'), w1='#164A5F', w2='#113D51', w3='#0C3143', w4='#082535',
                      ground=g2('#4C4640', '#35312E'), ground2='#2C2926', back1='#2E4A3A', back2='#223B2E',
                      prop='#2F4D34', prop2='#233D29', trunk='#5A4632', path='#6B5A45', print='#6E5D48',
-                     road='#1B2731', tower='#D8E2E8', tower2='#B0484A'),
+                     road='#1B2731',
+                     shore=[(0, '#0C3143', 1), (0.5, '#164A5F', 1), (0.82, '#2B6474', 1), (1, '#4C7F88', 1)], wet='#3D3833',
+                     verge='#39452F', paving='#2B333A', kerb='#4B555C', stone='#4C5258', stone2='#3A4046'),
     },
     'countryside': {
         'light': dict(sky=g3('#F3F8FA', '#DDEEF3', '#FBE2C8'), sun=g2('#FFD27A', '#FF9F66'),
                       ground=g2('#9FCC84', '#74B062'), ground2='#5E9B52', back1='#BCD9B0', back2='#93C287',
                       prop='#4F9A55', prop2='#3B7F45', trunk='#7A5A3C', path='#C9A070', print='#5E8E4E',
-                      road='#7C8E9C'),
+                      road='#7C8E9C',
+                      paving='#D8CDB8', kerb='#EFE8D8', stone='#A09A90', stone2='#7F7A72'),
         'dark': dict(sky=g3('#08131E', '#16293C', '#383B55'), sun=g2('#F0A060', '#C85A5A'),
                      ground=g2('#28473A', '#1D382D'), ground2='#173026', back1='#2B4560', back2='#25403A',
                      prop='#1F4A35', prop2='#173B2A', trunk='#4E3A28', path='#7A6046', print='#183225',
-                     road='#1B2731'),
+                     road='#1B2731',
+                     paving='#2F3230', kerb='#4A4E4A', stone='#50555A', stone2='#3E4348'),
     },
     'winter': {
         'light': dict(sky=g3('#EEF3F9', '#D8E4F0', '#F2D4D6'), sun=g2('#FFE0A6', '#FFB48C'), sun_glint='#F4BFA0',
                       far=g2('#B7CFDF', '#8AAEC6'), w1='#6C97B2', w2='#5A86A2', w3='#48728F', w4='#355E7A',
                       ground=g2('#FFFFFF', '#E1EAF4'), ground2='#C9D7E6', back1='#E3ECF5', back2='#C3D3E4',
                       prop='#2E5E5A', prop2='#22504C', trunk='#6B5440', path='#C6D4E3', print='#A9BED4',
-                      road='#8A9AAA', snow='#FFFFFF'),
+                      road='#8A9AAA', snow='#FFFFFF',
+                      paving='#8A9AAA', kerb='#FFFFFF', stone='#8C97A3', stone2='#6F7B88'),
         'dark': dict(sky=g3('#07101C', '#132540', '#2C3252'), sun=g2('#E8B080', '#B4646E'), sun_glint='#B88A80',
                      far=g2('#2A4A63', '#1F3D55'), w1='#1E3C55', w2='#183349', w3='#132A3E', w4='#0E2132',
                      ground=g2('#B4C4D6', '#8FA3BA'), ground2='#7A8FA8', back1='#6F86A2', back2='#58708E',
                      prop='#12302F', prop2='#0C2524', trunk='#3E3024', path='#7F93AC', print='#6E829C',
-                     road='#1B2731', snow='#C8D6E6'),
+                     road='#1B2731', snow='#C8D6E6',
+                     paving='#1B2731', kerb='#C8D6E6', stone='#55657A', stone2='#435166'),
     },
     'mountains': {
         'light': dict(sky=g3('#EEF6FB', '#D3E8F4', '#F8DCC0'), sun=g2('#FFD27A', '#FF9F66'),
                       ground=g2('#A7CF86', '#6FAE5E'), ground2='#5C9A52', back1='#8C9DB2', back2='#6A7E96',
                       prop='#2F6650', prop2='#245744', trunk='#6B5440', path='#C9A070', print='#5E8E4E',
-                      road='#7C8E9C', snow='#FFFFFF'),
+                      road='#7C8E9C', snow='#FFFFFF',
+                      paving='#D8CDB8', kerb='#EFE8D8', stone='#9BA3AD', stone2='#757F8B'),
         'dark': dict(sky=g3('#07111D', '#132A42', '#353A55'), sun=g2('#F0A060', '#C85A5A'),
                      ground=g2('#26463A', '#1C382E'), ground2='#173026', back1='#2C3F57', back2='#213249',
                      prop='#143528', prop2='#0F2C21', trunk='#3E3024', path='#7A6046', print='#183225',
-                     road='#1B2731', snow='#BFD0E2'),
+                     road='#1B2731', snow='#BFD0E2',
+                     paving='#2F3230', kerb='#4A4E4A', stone='#4F5A68', stone2='#3C4654'),
     },
     'desert': {
         'light': dict(sky=g3('#FFF4E2', '#FFDDB2', '#FFBE8E'), sun=g2('#FFC24B', '#FF7A3D'),
-                      ground=g2('#F4C98A', '#E3A963'), ground2='#D69552', back1='#EBB57A', back2='#C97A4C',
+                      ground=g2('#F4C98A', '#E3A963'), ground2='#D69552', back1='#EDBB82', back3='#E9B274', back2='#C97A4C',
                       prop='#B56C45', prop2='#97553A', trunk='#8A6A48', path='#C98A4E', print='#CF9358',
-                      road='#8F7B70'),
+                      road='#8F7B70',
+                      leaf='#8A9150', leaf2='#69723B', paving='#DCC7A6', kerb='#F0E2C8', stone='#A58B78', stone2='#7F685A'),
         'dark': dict(sky=g3('#06121F', '#0B2A44', '#3A3352'), sun=g2('#FF9A4A', '#E8505B'),
-                     ground=g2('#5E4537', '#47342C'), ground2='#3B2B25', back1='#4E3A33', back2='#3E2A28',
+                     ground=g2('#5E4537', '#47342C'), ground2='#3B2B25', back1='#55402F', back3='#584234', back2='#3E2A28',
                      prop='#4A2F2A', prop2='#3A2522', trunk='#4E3A28', path='#3A2A24', print='#3C2C25',
-                     road='#1B2731'),
+                     road='#1B2731',
+                     leaf='#3F4630', leaf2='#313824', paving='#332B27', kerb='#54483F', stone='#57483F', stone2='#443730'),
     },
 }
 
 
-# The tropical default as a setting, for the scene families (families.py) that build every setting, the tropical one
-# included, from the same environment: the tropical palette of art.py with sand, green hills and palms.
+# The tropical default: the palette of art.py with sand, green hills and palms.
 SET['tropical'] = {
     'light': dict(ground=PAL['light']['sand'], ground2=PAL['light']['sand2'], back1=PAL['light']['hill1'],
-                  back2=PAL['light']['hill2'], prop=PAL['light']['palm'], prop2=PAL['light']['palm'],
-                  print=PAL['light']['sand2']),
+                  back2=PAL['light']['hill2'], prop='#2F9A72', prop2='#1F7F63', print=PAL['light']['sand2'],
+                  shore=[(0, '#0F7FA6', 1), (0.45, '#1FAFBE', 1), (0.8, '#6FDDD2', 1), (1, '#C9F5E8', 1)], wet='#DDB47E',
+                  verge='#6FB67A', cloud='#FFF7EA', paving='#E3D3B8', kerb='#FBF1DE', stone='#A8998A', stone2='#83766B'),
     'dark': dict(ground=PAL['dark']['sand'], ground2=PAL['dark']['sand2'], back1=PAL['dark']['hill1'],
-                 back2=PAL['dark']['hill2'], prop=PAL['dark']['palm'], prop2=PAL['dark']['palm'],
-                 print=PAL['dark']['sand2']),
+                 back2=PAL['dark']['hill2'], prop='#1B5A4C', prop2='#134539', print=PAL['dark']['sand2'],
+                 shore=[(0, '#07344F', 1), (0.45, '#0D5670', 1), (0.8, '#23798A', 1), (1, '#4C9BA3', 1)], wet='#382F3B',
+                 verge='#1F4A40', cloud='#5E6C80', paving='#2C3038', kerb='#4C525C', stone='#50505A', stone2='#3E3E48'),
 }
 
 
@@ -125,11 +135,13 @@ class LocalScene(Scene):
         super().__init__(name)
         self.setting = setting
         self.P = {t: pal(setting, t) for t in ('light', 'dark')}
+        self.sun_x = None  # where the sun is painted: what stands beside the road is lit from there
 
     def add(self, g, light, dark=None):
         if g is None or g.is_empty:
             return
-        g = g.simplify(SIMPLIFY, preserve_topology=True).buffer(0)
+        if widest(g) > WIDE:
+            g = g.simplify(SIMPLIFY, preserve_topology=True).buffer(0)
         super().add(g, light, dark)
 
     def addp(self, g, key, a=1.0, a_dark=None):
@@ -140,6 +152,16 @@ class LocalScene(Scene):
         self.add(g, lin(0, y0, 0, y1, *self.P['light'][key]), lin(0, y0, 0, y1, *self.P['dark'][key]))
 
 
+# Loose stones lie here only: the share image never shows more of a land scene (`ShareScenePlacementTest`).
+SEEN = (-60, 660)
+
+# What a post without a map shows around the figure of a land scene (`ShareScenePlacementTest`): a summit there is whole.
+IN_POST, TOP_OF_POST = (150, 430), 74
+
+# What stands behind the ground ends above the scene's bottom row (`art.check_bottom_row`), where the ground covers it.
+BEHIND = box(X0, -2, X1, 205)
+
+
 def line(y, amp, lam, ph=0.0, step=8.0):
     return wave_pts(y, amp, lam, ph, step=step)
 
@@ -148,109 +170,26 @@ def fill_below(pts):
     return Polygon(pts + [(X1, VH + 2), (X0, VH + 2)])
 
 
-# ------------------------------------------------------------------ props (instead of palms)
-def pine(sc, x, y, s=1.0, snow=False):
-    """A spruce: trunk and three stacked tiers; with snow, a white cap on each tier."""
-    sc.addp(box(x - 1.6 * s, y - 8 * s, x + 1.6 * s, y), 'trunk')
-    tiers = []
-    for i, (w, top, bot) in enumerate(((18, 40, 8), (14, 52, 22), (10, 62, 36))):
-        tiers.append(Polygon([(x - w * s, y - bot * s), (x, y - top * s - 6 * s), (x + w * s, y - bot * s)]))
-    body = unary_union(tiers)
-    sc.addp(body, 'prop')
-    sc.addp(body.intersection(box(x, y - 80 * s, x + 30 * s, y)), 'prop2')
-    if snow:
-        caps = []
-        for w, top, bot in ((18, 40, 8), (14, 52, 22), (10, 62, 36)):
-            apex = (x, y - top * s - 6 * s)
-            tri = Polygon([(x - w * s, y - bot * s), apex, (x + w * s, y - bot * s)])
-            band = Polygon([(x - w * s * 0.9, y - bot * s - 1 * s), (x - w * s * 0.45, y - bot * s - 4.5 * s),
-                            (x, y - bot * s - 2 * s), (x + w * s * 0.5, y - bot * s - 5 * s),
-                            (x + w * s * 0.9, y - bot * s - 1 * s), (x + w * s, y - bot * s + 0.5),
-                            (x - w * s, y - bot * s + 0.5)])
-            caps.append(band.intersection(tri))
-            caps.append(tri.intersection(Point(apex).buffer(7 * s)))
-        sc.addp(unary_union(caps), 'snow', 0.95, 0.9)
-
-
-def tree(sc, x, y, s=1.0):
-    """A deciduous tree: trunk and a round crown of three blobs, lit from the left."""
-    sc.addp(stroke([(x, y), (x + 1 * s, y - 26 * s)], 4 * s), 'trunk')
-    crown = unary_union([Point(x - 9 * s, y - 30 * s).buffer(12 * s), Point(x + 9 * s, y - 31 * s).buffer(12 * s),
-                         Point(x, y - 44 * s).buffer(14 * s)])
-    sc.addp(crown, 'prop')
-    sc.addp(crown.intersection(box(x + 2 * s, y - 80 * s, x + 40 * s, y)), 'prop2')
-
-
-def grass(sc, x, y, s=1.0, seed=0):
-    """Marram grass on a dune: a fan of thin blades."""
-    r = random.Random(seed)
-    blades = []
-    for i in range(9):
-        a = math.radians(-60 + 120 * i / 8 + r.uniform(-6, 6))
-        ln = (16 + r.uniform(-4, 6)) * s
-        tip = (x + math.sin(a) * ln, y - math.cos(a) * ln)
-        mid = (x + math.sin(a) * ln * 0.5, y - math.cos(a) * ln * 0.55)
-        blades.append(stroke([(x, y), mid, tip], 1.6 * s))
-    sc.addp(unary_union(blades), 'prop' if seed % 2 else 'prop2')
-
-
-def rocks(sc, x, y, s=1.0):
-    big = Polygon([(x - 14 * s, y), (x - 11 * s, y - 9 * s), (x - 3 * s, y - 14 * s), (x + 6 * s, y - 10 * s),
-                   (x + 10 * s, y)]).buffer(1.2 * s)
-    small = Polygon([(x + 8 * s, y), (x + 11 * s, y - 6 * s), (x + 17 * s, y - 7 * s), (x + 20 * s, y)]).buffer(1 * s)
-    sc.addp(unary_union([big, small]), 'prop')
-    sc.addp(big.intersection(box(x - 2 * s, y - 20 * s, x + 12 * s, y)), 'prop2')
-
-
-def prop(sc, x, y, s=1.0, seed=0):
-    """The setting's side prop where the tropical scene has a palm."""
-    if sc.setting == 'tropical':
-        scenes.palm(sc, x, y, s, lean=8 if seed % 4 < 2 else -8)
-        return
-    with sc.part('Prop', min_scale=scenes.PALM_MIN_SCALE):
-        _prop(sc, x, y, s, seed)
-
-
-def _prop(sc, x, y, s, seed):
-    k = sc.setting
-    if k == 'coast':
-        grass(sc, x - 8 * s, y, s, seed)
-        grass(sc, x + 6 * s, y + 2, s * 0.8, seed + 1)
-    elif k == 'countryside':
-        tree(sc, x, y, s * 1.1)
-    elif k == 'winter':
-        pine(sc, x, y, s * 1.05, snow=True)
-    elif k == 'mountains':
-        pine(sc, x, y, s * 1.05)
-    else:
-        rocks(sc, x, y, s * 1.2)
-
-
 # ------------------------------------------------------------------ environment
-def sky(sc, sun_x=470, sun_r=30):
-    """The sky and the sun."""
+PASS = 212  # where the hills and peaks are low, so that the sun is seen between them
+
+
+def sun_side(setting):
+    """Where the sun stands beside the figure: over the sea or the dunes on the right, before it on the left where a headland
+    is on the right, and in the gap of the hills on the left."""
+    return 440 if setting in ('tropical', 'desert') else 196 if setting == 'coast' else PASS
+
+
+def sky(sc, sun_x=None, sun_r=28):
+    """The sky and the sun, whose flat foot the backdrop covers (`art.check_standing`)."""
+    sun_x = sun_side(sc.setting) if sun_x is None else sun_x
     # The sky runs well below the horizon, so troughs in the backdrop never open a gap.
     sc.addg(box(X0, -2, X1, HORIZON + 40), 'sky', 0, HORIZON)
-    if sun_x is not None:
-        k = sc.setting
-        r = sun_r * (1.25 if k == 'desert' else 0.8 if k == 'winter' else 1.0)
-        sun = Point(sun_x, HORIZON + 2).buffer(r, quad_segs=24).intersection(box(X0, -2, X1, HORIZON))
-        sc.addg(sun, 'sun', HORIZON - r, HORIZON)
-        sc.sun(sun)
-
-
-def peaks_shape(base=HORIZON + 2, seed=0, height=1.0, x0=X0, x1=X1, spacing=90):
-    r = random.Random(seed)
-    pts = [(x0, base)]
-    x = x0
-    up = True
-    while x < x1:
-        x += spacing * r.uniform(0.6, 1.1)
-        y = base - (r.uniform(40, 62) if up else r.uniform(8, 22)) * height
-        pts.append((x, y))
-        up = not up
-    pts += [(x1 + 50, base), (x1 + 50, VH + 2), (x0, VH + 2)]
-    return Polygon(pts).buffer(0), [p for p in pts[1:-3]]
+    sc.sun_x = sun_x
+    r = sun_r * (1.15 if sc.setting == 'desert' else 0.8 if sc.setting == 'winter' else 1.0)
+    sun = Point(sun_x, HORIZON + 2).buffer(r, quad_segs=24).intersection(box(X0, -2, X1, HORIZON))
+    sc.addg(sun, 'sun', HORIZON - r, HORIZON)
+    sc.sun(sun)
 
 
 def snowcaps(peaks, depth=12):
@@ -263,242 +202,158 @@ def snowcaps(peaks, depth=12):
     return unary_union(caps)
 
 
-def backdrop(sc, sun_x=None):
-    """What lies between the sky and the ground: sea, hills, snowy hills, peaks or mesas."""
+def rock_faces(mtn, tops, sun_x):
+    """The faces of the peaks [tops] that turn away from the sun, from the summit down to the foot of the mountain."""
+    s = -1 if sun_x >= tops[len(tops) // 2][0] else 1
+    faces = []
+    for x, y in tops:
+        d = VH - y
+        faces.append(Polygon([(x, y), (x - s * 0.02 * d, y + 0.16 * d), (x + s * 0.07 * d, y + 0.26 * d), (x, y + 0.40 * d),
+                              (x + s * 0.12 * d, y + 0.62 * d), (x + s * 0.12 * d, VH), (x + s * 1.3 * d, VH)]))
+    return unary_union(faces).intersection(mtn).intersection(BEHIND)
+
+
+def sea(sc, y):
+    """The sea down to a shore at row y: deep blue outside, turquoise over the sand bank, pale at the beach, with a line of
+    breakers over the bank, foam along the sand and the strip that the last wave left wet."""
+    sc.addg(box(X0, HORIZON, X1, y + 3), 'shore', HORIZON, y)
+    add_glint(sc, sc.sun_x, y - 4)
+    r = random.Random(int(y))
+    bank, x = [], X0
+    while x < X1:
+        w = r.uniform(16, 44)
+        bank.append(stroke(wave_pts(HORIZON + 0.55 * (y - HORIZON), 0.7, 40, x, x, x + w, step=4), 1.1))
+        x += w + r.uniform(14, 50)
+    sc.addp(unary_union(bank), 'foam', 0.75, 0.4)
+
+
+def foam_line(sc, waterline):
+    """The foam where the land meets the water. It lies on the water, so it may come towards the viewer only slowly: a steep line
+    would climb the rock."""
+    for (ax, ay), (bx, by) in zip(waterline, waterline[1:]):
+        assert abs(by - ay) <= 0.5 * abs(bx - ax), '%s: the foam climbs at x %.0f' % (sc.name, ax)
+    sc.addp(stroke(waterline, 1.6), 'foam', 0.9, 0.55)
+
+
+def headland(sc, y):
+    """A headland on the side away from the sun: its grassy back falls to a rocky tip that slopes into the water, where the foam
+    lies. It runs out of the picture, so it is background."""
+    s = 1 if sc.sun_x < 300 else -1
+
+    def at(points):
+        return [(300 + s * dx, HORIZON - up) for dx, up in points]
+
+    top = [(34, -3), (44, 1), (52, 7), (60, 9), (72, 17), (84, 20), (100, 27), (130, 31), (180, 34), (260, 33), (760, 40)]
+    land = Polygon(at(top + [(760, -9), (62, -9), (44, -6)])).buffer(0)
+    sc.addp(land, 'back2')
+    grass_ = Polygon(at([(66, 13), (72, 17), (84, 20), (100, 27), (130, 31), (180, 34), (260, 33), (760, 40), (760, 14), (300, 13), (200, 9),
+                         (150, 15), (118, 11), (92, 15)])).buffer(0)
+    sc.addp(grass_.intersection(land), 'back1')
+    rocks_ = unary_union([Polygon(at([(a, -7), (a + 2, b), (a + 6, b + 1), (a + 11, -7)])) for a, b in ((22, -2), (31, 0), (46, -1))])
+    sc.addp(rocks_, 'stone2')
+    foam_line(sc, [(300 + s * dx, HORIZON + up) for dx, up in ((14, 6.6), (30, 7.6), (50, 7.2), (74, 9.2), (120, 8.8), (200, 9.6), (760, 9.4))])
+
+
+def dunes(sc, rows):
+    """Dunes one behind the other, each (y, height, wave length, phase, key): one smooth crest line per row, and the lee side of
+    each crest in the shade."""
+    for y, amp, lam, ph, key in rows:
+        crest = line(y, amp, lam, ph, step=6)
+        g = fill_below(crest)
+        sc.addp(g, key)
+        s = -1 if sc.sun_x >= 300 else 1
+        lee = []
+        for n in range(-4, 8):
+            x = (math.pi / 2 + 2 * math.pi * n - ph) * lam / (2 * math.pi)
+            slope = [(0.0, -1.0), (0.035, -0.45), (0.03, 0.05), (0.075, 0.6), (0.17, 1.05), (0.32, 1.2), (0.5, 1.0)]
+            lee.append(Polygon([(x + s * u * lam, y + v * amp) for u, v in slope] + [(x + s * 0.5 * lam, y - amp - 1), (x, y - amp - 1)]))
+        sc.addp(unary_union(lee).intersection(g), 'ground2', 0.45, 0.5)
+
+
+def peaks(sc, tops, key, shade, snow):
+    """Rocky peaks through [tops] with their shaded faces and snow caps [snow] deep. Returns their summits."""
+    mtn = Polygon(tops + [(X1, 205), (X0, 205)])
+    summits = peaks_of(tops)
+    near = [y for x, y in summits if IN_POST[0] < x < IN_POST[1]]
+    assert min(near) >= TOP_OF_POST, '%s: a summit at y %.0f is cut by the top of the image' % (sc.name, min(near))
+    sc.addp(mtn, key)
+    sc.addp(rock_faces(mtn, summits, sc.sun_x), shade)
+    sc.addp(snowcaps([p for p in summits for _ in (0, 1)], snow).intersection(mtn), 'snow', 0.97, 0.9)
+    return summits
+
+
+def low_at(y, amp, lam, x=PASS):
+    """A line of hills with a hollow at [x]."""
+    return line(y, amp, lam, -math.pi / 2 - 2 * math.pi * x / lam)
+
+
+# The peaks of the mountains: their tops and the valleys between them, with a saddle of two slopes under the sun.
+PEAKS = [(X0, 92), (-300, 62), (-200, 110), (-90, 60), (30, 104), (92, 78), (178, 114.5), (218, 122.5), (258, 114.5), (326, 77), (378, 100), (424, 84), (500, 112),
+         (600, 64), (700, 108), (820, 60), (920, 106), (X1, 80)]
+
+
+def peaks_of(tops):
+    """The summits among [tops], a list of summits and valleys."""
+    return [p for a, p, b in zip(tops, tops[1:], tops[2:]) if p[1] < a[1] and p[1] < b[1]]
+
+
+def backdrop(sc, y):
+    """What lies between the sky and the ground that begins at row y: the sea, hills, snowy hills, peaks or dunes."""
     k = sc.setting
-    if k == 'tropical':
-        sc.addg(box(X0, HORIZON, X1, VH + 2), 'far', HORIZON, VH)
-        sc.addp(fill_below(line(142, 2.0, 70, 0.3)), 'w1')
-        sc.addp(crest_foam(142, 2.0, 70, 0.3, w=1.3, frac=0.3, lift=0.5), 'foam', 0.55, 0.4)
-    elif k == 'coast':
-        sc.addg(box(X0, HORIZON, X1, VH + 2), 'far', HORIZON, VH)
-        sc.addp(fill_below(line(140, 1.6, 80, 0.4)), 'w1')
-        sc.addp(crest_foam(140, 1.6, 80, 0.4, w=1.3, frac=0.3, lift=0.5), 'foam', 0.55, 0.4)
-        # A headland with a lighthouse, on the side away from the sun.
-        head = Polygon([(392, HORIZON + 1), (430, 108), (490, 102), (560, 104), (X1, 110), (X1, 150), (392, 150)])
-        lx, ly = 466, 104
-        if sun_x is not None and sun_x > 300:
-            head = affinity.scale(head, -1, 1, origin=(300, 0))
-            lx = 600 - lx
-        tower = Polygon([(lx - 5, ly), (lx - 3.4, ly - 28), (lx + 3.4, ly - 28), (lx + 5, ly)])
-        roof = Polygon([(lx - 5, ly - 34), (lx, ly - 39), (lx + 5, ly - 34)])
-        # The headland moves with its lighthouse; its far end runs out of the picture.
-        with sc.part('Prop', whole=unary_union([tower, roof])):
-            sc.addp(head, 'back2')
-            sc.addp(head.intersection(box(X0, 100, X1, 112)).buffer(0), 'back1')
-            sc.addp(tower, 'tower')
-            sc.addp(tower.intersection(unary_union([box(lx - 6, ly - 10, lx + 6, ly - 6),
-                                                    box(lx - 6, ly - 22, lx + 6, ly - 18)])), 'tower2')
-            sc.addp(box(lx - 4.4, ly - 34, lx + 4.4, ly - 28), 'ink', 0.85, 0.85)
-            sc.addp(roof, 'tower2')
+    if k in ('tropical', 'coast'):
+        sea(sc, y)
+        if k == 'coast':
+            headland(sc, y)
     elif k == 'countryside':
-        sc.addp(fill_below(line(HORIZON - 6, 8, 260, 0.6)), 'back1')
-        sc.addp(fill_below(line(HORIZON + 6, 10, 330, 2.2)), 'back2')
-        for x, y, s in ((90, HORIZON + 4, 0.32), (110, HORIZON + 5, 0.26), (520, HORIZON - 2, 0.3), (548, HORIZON, 0.24)):
+        sc.addp(fill_below(low_at(HORIZON - 7.5, 6.5, 300)), 'back1')
+        sc.addp(fill_below(low_at(HORIZON + 7, 9, 350)), 'back2')
+        for x, py, s in ((262, HORIZON + 7, 0.24), (272, HORIZON + 6, 0.32), (384, HORIZON + 1, 0.34), (399, HORIZON + 1, 0.26)):
             with sc.part('Scenery'):
-                tree(sc, x, y, s)
+                tree(sc, x, py, s)
     elif k == 'winter':
-        sc.addp(fill_below(line(HORIZON - 8, 9, 280, 0.9)), 'back2')
-        sc.addp(fill_below(line(HORIZON + 4, 7, 220, 2.6)), 'back1')
+        sc.addp(fill_below(low_at(HORIZON - 9, 8, 300)), 'back2')
+        sc.addp(fill_below(low_at(HORIZON + 5, 7, 340)), 'back1')
         for i, x in enumerate(range(60, 600, 34)):
             if 200 < x < 420:
                 continue
             with sc.part('Scenery'):
                 pine(sc, x, HORIZON + 6 + (i % 2) * 3, 0.28 + 0.04 * (i % 3), snow=True)
     elif k == 'mountains':
-        mtn, pk = peaks_shape(seed=4, height=1.15)
-        sc.addp(mtn, 'back1')
-        sc.addp(mtn.intersection(unary_union([Polygon([(x, y), (x + 60, HORIZON + 4), (x + 8, HORIZON + 4)])
-                                              for x, y in pk[::2]])), 'back2')
-        sc.addp(snowcaps(pk).intersection(mtn), 'snow', 0.95, 0.9)
+        peaks(sc, PEAKS, 'back1', 'back2', 12)
+        sc.addp(fill_below(line(HORIZON + 14, 5, 230, 1.1)), 'ground2')
     else:  # desert
-        mesa = unary_union([Polygon([(60, HORIZON + 2), (78, 92), (150, 90), (166, HORIZON + 2)]),
-                            Polygon([(470, HORIZON + 2), (486, 100), (530, 98), (548, HORIZON + 2)])])
-        sc.addp(mesa, 'back2')
-        sc.addp(mesa.intersection(box(X0, 88, X1, 98)), 'prop', 0.7, 0.7)
-        sc.addp(fill_below(line(HORIZON + 2, 6, 300, 1.2)), 'back1')
+        dunes(sc, ((HORIZON - 6, 4.5, 330, 4.33, 'back1'), (HORIZON + 8, 5, 240, 1.83, 'back3')))
 
 
 def ground(sc, y, wavy=True):
-    """The ground from row y down: sand and dune grass, meadow, snow or dunes."""
+    """The ground from row y down: a sandy shore, meadow, snow or dunes."""
     k = sc.setting
-    amp = 3.0 if wavy else 0.0
-    top = line(y, amp, 170, 0.5)
+    top = line(y, 1.5 if k in ('coast', 'tropical') else 3.0 if wavy else 0.0, 170, 0.5)
     g = fill_below(top)
+    if k in ('coast', 'tropical'):
+        sc.addp(g, 'wet')
+        sc.addg(fill_below(line(y + 4, 1.7, 210, 1.3)), 'ground', y, VH)
+        sc.addp(stroke(top, 2.0), 'foam', 0.95, 0.75)
+        return
     sc.addg(g, 'ground', y - 4, VH)
     if k == 'desert':
-        # Dune crests with a shaded lee side.
-        for yy, a, lam, ph in ((y + 16, 6, 210, 1.0), (y + 36, 7, 260, 2.6)):
-            pts = line(yy, a, lam, ph)
-            sc.addp(fill_below(pts).intersection(g), 'ground2', 0.55, 0.6)
+        r = random.Random(7)
+        gravel = [Point(r.uniform(*SEEN), r.uniform(y + 5, 211)).buffer(r.uniform(0.5, 1.1), quad_segs=1) for _ in range(110)]
+        sc.addp(fill_below(line(y + 22, 5, 260, 2.6)).intersection(g), 'ground2', 0.4, 0.5)
+        sc.addp(unary_union(gravel), 'stone2', 0.55, 0.6)
     elif k == 'winter':
         sc.addp(fill_below(line(y + 22, 4, 240, 1.4)).intersection(g), 'ground2', 0.35, 0.45)
-    elif k in ('coast', 'tropical'):
-        sc.addp(stroke(top, 2.0), 'foam', 0.9, 0.7)
-    return top
 
 
-def env(name, setting, y, sun_x=470, sun_r=30, wavy=True, props=()):
-    sc = LocalScene(name, setting)
-    sky(sc, sun_x, sun_r)
-    backdrop(sc, sun_x)
-    top = ground(sc, y, wavy)
-    for i, (x, py, s) in enumerate(props):
-        prop(sc, x, py, s, seed=i * 2)
-    return sc, top
+def env(sc, y, sun_x=None, wavy=False):
+    """The sky, the backdrop and the ground from row y."""
+    sky(sc, sun_x)
+    backdrop(sc, y)
+    ground(sc, y, wavy)
 
 
-# ------------------------------------------------------------------ land sports
-LABEL = {'coast': 'a temperate coast', 'countryside': 'the countryside', 'winter': 'snow',
+LABEL = {'tropical': 'the tropics', 'coast': 'a temperate coast', 'countryside': 'the countryside', 'winter': 'snow',
          'mountains': 'the mountains', 'desert': 'the desert'}
-
-
-def figure(sc, g):
-    """A person (figures.py) in the scene ink, as in the tropical scenes; part of the core."""
-    sc.figure(g)
-
-
-def run(k):
-    sc, _ = env('Run in %s: a road bending away to the sun' % LABEL[k], k, 138, sun_x=RUN_SUN_X, sun_r=28,
-                wavy=False)
-    road = run_road(sc, winter=k == 'winter')
-    for i, (x, y, s) in enumerate(((128, 178, 1.0), (372, 152, 0.75))):
-        prop(sc, x, y, s, seed=i * 2)
-    add_runner(sc, road, *RUN_RUNNER)
-    return sc
-
-
-def trail(k):
-    sc = LocalScene('Trail run in %s: a trail winding over the hills' % LABEL[k], k)
-    sky(sc, 440, 26)
-    backdrop(sc, 440)
-    rows = [(136, 22, 230, 0.2, 0.55), (168, 26, 300, 2.4, 0.8), (200, 20, 260, 4.1, 1.0)]
-    for y, amp, lam, ph, shade in rows:
-        pts = [(x, y - amp * (0.5 + 0.5 * math.sin(2 * math.pi * x / lam + ph)) ** 1.6) for x in range(X0, X1 + 1, 8)]
-        hill = fill_below(pts)
-        sc.addg(hill, 'ground', y - amp, VH)
-        if shade < 1:
-            sc.addp(hill, 'ground2', 1 - shade, 1 - shade)
-    path = scenes.trail_path()
-    sc.addp(path, 'path')
-    if k in ('winter', 'mountains'):
-        for x, y, s in ((170, 168, 0.8), (452, 150, 0.6)):
-            with sc.part('Prop', min_scale=scenes.PALM_MIN_SCALE):
-                pine(sc, x, y, s, snow=k == 'winter')
-    elif k == 'countryside':
-        with sc.part('Prop', min_scale=scenes.PALM_MIN_SCALE):
-            tree(sc, 170, 168, 0.8)
-    add_runner(sc, path, *scenes.TRAIL_RUNNER)
-    return sc
-
-
-def walk(k):
-    sc, top = env('Walk in %s: footprints across the ground' % LABEL[k], k, 166, sun_x=458)
-    prints = []
-    for i in range(9):
-        x = 200 + i * 26
-        y = 196 - i * 2.2 + (4 if i % 2 else -2)
-        prints.append(affinity.rotate(affinity.scale(Point(x, y).buffer(2.6, quad_segs=10), 1.7, 0.9), -6, origin=(x, y)))
-    sc.addp(unary_union(prints), 'print', 0.8, 0.9)
-    prop(sc, 150, 186, 1.1)
-    if k != 'coast':
-        prop(sc, 470, 178, 0.7, seed=3)
-    figure(sc, walker(422, 178, 44))
-    return sc
-
-
-def hike(k):
-    sc = LocalScene('Hike in %s: peaks, a zigzag trail and a flag on the summit' % LABEL[k], k)
-    sky(sc, 212, 24)
-    peaks = [(120, 124), (210, 82), (262, 108), (318, 64), (392, 114), (450, 92), (540, 124)]
-    mtn = Polygon([(X0, 126)] + peaks + [(X1, 126), (X1, VH + 2), (X0, VH + 2)])
-    rock, rock2 = ('back2', 'prop') if k == 'desert' else ('back1', 'back2')
-    sc.addp(mtn, rock)
-    shade = Polygon([(318, 64), (392, 114), (340, 126), (300, 126)]).union(
-        Polygon([(210, 82), (262, 108), (230, 126), (200, 126)]))
-    sc.addp(shade.intersection(mtn), rock2)
-    if k == 'winter':
-        caps = unary_union([Polygon([(318, 64), (346, 86), (330, 84), (316, 98), (300, 88), (290, 92)]),
-                            Polygon([(210, 82), (234, 100), (220, 98), (208, 108), (194, 98)]),
-                            Polygon([(450, 92), (466, 104), (452, 102), (440, 106)])]).buffer(0.8)
-    elif k == 'desert':
-        caps = None
-    else:
-        caps = unary_union([Polygon([(318, 64), (332, 76), (324, 74), (316, 82), (308, 75), (302, 78)]),
-                            Polygon([(210, 82), (222, 92), (214, 90), (208, 96), (200, 90)])]).buffer(0.8)
-    if caps is not None:
-        sc.addp(caps.intersection(mtn), 'snow' if 'snow' in sc.P['light'] else 'deck', 0.95, 0.9)
-    scenes.summit_flag(sc)
-    for y, amp, lam, ph in ((168, 20, 280, 1.3), (200, 16, 240, 3.0)):
-        pts = [(x, y - amp * (0.5 + 0.5 * math.sin(2 * math.pi * x / lam + ph)) ** 1.6) for x in range(X0, X1 + 1, 8)]
-        sc.addg(fill_below(pts), 'ground', y - amp, VH)
-    sc.addp(fill_below([(x, 168 - 20 * (0.5 + 0.5 * math.sin(2 * math.pi * x / 280 + 1.3)) ** 1.6)
-                        for x in range(X0, X1 + 1, 8)]).difference(
-        fill_below([(x, 200 - 16 * (0.5 + 0.5 * math.sin(2 * math.pi * x / 240 + 3.0)) ** 1.6)
-                    for x in range(X0, X1 + 1, 8)])), 'ground2', 0.45, 0.5)
-    zz = [(300, 210), (352, 194), (290, 182), (336, 170), (300, 160)]
-    sc.addp(unary_union([stroke(zz[i:i + 2], 4.2 - i * 0.6) for i in range(4)]), 'path')
-    if k in ('winter', 'mountains', 'countryside'):
-        prop(sc, 452, 196, 0.75)
-    body, pole = hiker(*scenes.HIKER, facing=-1)
-    sc.addp(pole, 'ink', 0.9, 0.85)
-    figure(sc, body)
-    return sc
-
-
-def bike(k):
-    sc, _ = env('Cycling in %s: a road bike on the road' % LABEL[k], k, 150, sun_x=212, wavy=False)
-    sc.addp(box(X0, 168, X1, 184), 'road')
-    if k == 'winter':
-        sc.addp(unary_union([box(X0, 166, X1, 169), box(X0, 183, X1, 186)]), 'snow', 0.95, 0.85)
-    sc.addp(unary_union([stroke([(x, 176), (x + 14, 176)], 2.2) for x in range(X0, X1, 34)]), 'dash', 0.9)
-    sc.shadow(bike_shadow(278, 180, 15))
-    b = road_bike(278, 180, 15)
-    sc.addp(b['wheels'], 'ink', 0.95, 0.9)
-    sc.addp(b['frame'], 'accent')
-    sc.mark(b['wheels'], b['frame'])
-    sc.addp(b['parts'], 'ink', 0.95, 0.9)
-    figure(sc, b['rider'])
-    prop(sc, 430, 166, 0.9)
-    prop(sc, 150, 164, 0.7, seed=5)
-    return sc
-
-
-def strength(k):
-    sc, _ = env('Strength in %s: a kettlebell and a dumbbell' % LABEL[k], k, 160, sun_x=196)
-    kx, ky = 262, 176
-    bell = Point(kx, ky).buffer(19, quad_segs=24).intersection(box(kx - 30, ky - 30, kx + 30, ky + 16))
-    handle = Point(kx, ky - 20).buffer(13, quad_segs=24).difference(Point(kx, ky - 20).buffer(7.5, quad_segs=24)) \
-        .difference(box(kx - 30, ky - 16, kx + 30, ky + 30))
-    sc.addp(affinity.scale(Point(kx, ky + 17).buffer(22, quad_segs=16), 1, 0.12), 'ground2', 1.0, 1.0)
-    sc.addp(unary_union([bell, handle]).buffer(0.4), 'ink', 0.92, 0.85)
-    sc.mark(bell, handle)
-    sc.addp(affinity.scale(Point(kx - 6, ky - 5).buffer(4, quad_segs=12), 0.8, 1.4), 'deck', 0.35, 0.25)
-    dx, dy = 352, 186
-    bar = stroke([(dx - 26, dy), (dx + 26, dy)], 3.2)
-    plates = unary_union([box(dx + s * 14 - 4, dy - 11, dx + s * 14 + 4, dy + 11).buffer(2) for s in (-1, 1)] +
-                         [box(dx + s * 21 - 3, dy - 8, dx + s * 21 + 3, dy + 8).buffer(1.5) for s in (-1, 1)])
-    sc.addp(bar, 'ink', 0.92, 0.85)
-    sc.addp(plates, 'accent')
-    sc.mark(plates)
-    prop(sc, 438, 178, 0.9)
-    return sc
-
-
-def cardio(k):
-    sc, _ = env('Indoor cardio in %s: a heartbeat line over the landscape' % LABEL[k], k, 156, sun_x=300)
-    y = 106
-    pts = [(X0, y), (236, y), (250, y - 5), (262, y + 4), (276, y - 24), (292, y + 14), (304, y - 6), (316, y), (X1, y)]
-    sc.addp(stroke(pts, 3.2), 'accent3', 0.95)
-    heart = unary_union([Point(-4.4, -2).buffer(5, quad_segs=12), Point(4.4, -2).buffer(5, quad_segs=12),
-                         Polygon([(-9.2, -0.5), (9.2, -0.5), (0, 10)])])
-    beat = affinity.translate(affinity.scale(heart, 1.2, 1.2, origin=(0, 0)), 356, y)
-    sc.addp(beat, 'accent3')
-    sc.mark(box(236, y - 26, 316, y + 16), beat)
-    return sc
-
-
-LAND = {'run': run, 'trail': trail, 'walk': walk, 'hike': hike, 'bike': bike, 'strength': strength, 'cardio': cardio}
 
 
 # ------------------------------------------------------------------ water palettes

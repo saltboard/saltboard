@@ -43,6 +43,12 @@ private const val BESIDE_MIN_GAIN = 1.1f
 /** Gap (viewport units) between a part and the core or another part. */
 private const val PART_GAP = 3f
 
+/**
+ * The largest share of its width that a prop may lie before or behind another one: the crowns of two
+ * palms that cover more of each other look like one.
+ */
+private const val PROP_OVERLAP = 1 / 3f
+
 /** Step (viewport units) of the search for a free place. */
 private const val SEARCH_STEP = 1f
 
@@ -145,6 +151,9 @@ private class PartPlacer(
     /** The sun, once it has its place: nothing is painted over it. */
     private val suns = mutableListOf<SceneBox>()
 
+    /** All that is painted of the props that have their place. */
+    private val props = mutableListOf<SceneBox>()
+
     fun places(parts: List<ScenePart>): List<ScenePartPlace?> {
         val places = arrayOfNulls<ScenePartPlace>(parts.size)
         val taken = (core.boxes + core.lines).map { it.grown(PART_GAP) }.toMutableList()
@@ -153,6 +162,7 @@ private class PartPlacer(
                 if (part.kind != kind) return@forEachIndexed
                 val place = find(part) ?: return@forEachIndexed
                 places[i] = place
+                if (kind == ScenePartKind.Prop) props += place.ofPainted(part)
                 if (blocks) taken += place.of(part.box).grown(PART_GAP)
             }
         settle(ScenePartKind.Landmark, blocks = true) { part -> STAYS.takeIf { isWhole(part.box) } }
@@ -195,10 +205,15 @@ private class PartPlacer(
                 isWhole(box) &&
                     part.clearOfLand(place.dx) &&
                     taken.none(box::overlaps) &&
-                    suns.none(painted::overlaps)
+                    suns.none(painted::overlaps) &&
+                    props.none { place.ofPainted(part).merges(it) }
             }
             .minByOrNull { abs(it.dx) }
     }
+
+    private fun SceneBox.merges(other: SceneBox): Boolean =
+        minOf(right, other.right) - maxOf(left, other.left) >
+            PROP_OVERLAP * minOf(width, other.width)
 
     private companion object {
         val STAYS = ScenePartPlace(0f, 1f)

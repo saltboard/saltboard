@@ -331,7 +331,7 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   with foam dashes. Sunset uses the light paints, Night the dark ones (stars, dusk), and Lagoon a teal brand variant. The palette is fixed, not
   dynamic, so the image looks the same on every phone.
 - **Backdrop per sport ("Surf art" on):** so not every image looks the same, the backdrop is the activity's own
-  sport scene (`SportArtData`: wakesurf boat wake, kite, windsurf sail, SUP, run road, trail, hike peaks, walk promenade, pool
+  sport scene (`SportArtData`: wakesurf boat wake, kite, windsurf sail, SUP, promenade run, trail, hike, beach walk, pool
   lanes, open-water buoys, cycling road, gym on the beach, cardio heartbeat; `shareScene`, mapped by `SportMotif`). Its top
   row (sky) and bottom row (sea, sand, road or hills) are stretched to the image edges, so there are no seams. Tint per
   style: Sunset the light paints, Night the dark paints, Lagoon the light paints under an 18 % lagoon-aqua wash, Match
@@ -399,7 +399,7 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   on both, as "Max speed" on the detail is the whole recording's. A label too long for its third gets smaller letters.
 
 - **Scene composition** (`shareScenePlacement`, `ux-art.md` §7.6). A scene has a **core**, the figure with its gear (boat and
-  rope, kite and lines, sail, wing, bike, net), and **parts** around it (sun, palms, trees, buoys, lighthouse, summit flag).
+  rope, kite and lines, sail, wing, bike, net), and **parts** around it (sun, palms, trees, buoys, summit flag).
   - **The core** is always whole, clear of the panel, the pill and the edges, and as large as fits, up to 4.6 px per scene
     unit without a map and 3.8 with one: a standing figure is about 15 % of the height of a post without a map. It
     stands in the middle, near the bottom of its space. With a map or route, a tall core (kite, sail) stands beside the
@@ -407,8 +407,10 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   - **The sun** moves along the horizon to the nearest place where it is whole, clear of the core and not cut off by a hill
     or a peak, preferably not right above the figure's head. Its reflection stays under it. Without such a place there is
     no sun.
-  - **Props** (palms, trees, rocks, buoys, the lighthouse with its headland) move sideways to the nearest free place,
-    shrink to 70 % where they may, or are left out. None is cut by an edge, hidden under the panel or before the sun.
+  - **Props** (palms, trees, rocks, buoys) move sideways to the nearest free place,
+    shrink to 70 % where they may, or are left out. None is cut by an edge, hidden under the panel or before the sun; only
+    the fronds of a palm may run out of the picture. A prop that would cover more than a third of the width of another is
+    left out.
   - **Landmarks** (summit flag, the padel court's glass wall) stay in place: they are shown when there is room beside a core
     of at least 80 % of its size, else left out. The small trees of a row stay too, except those that something would cut.
   - The ground runs out of the picture on purpose: a court, a road, a wave, a mountain, the windows of the hall.

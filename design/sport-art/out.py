@@ -2,7 +2,10 @@
 # SPDX-License-Identifier: Apache-2.0
 
 """Writers: SVG previews and Kotlin data."""
+import hashlib
 import io
+import re
+from collections import Counter
 from shapely.geometry import Polygon, MultiPolygon, GeometryCollection
 from shapely.geometry.polygon import orient
 import cairosvg
@@ -38,8 +41,16 @@ def polys(g):
     return []
 
 
-def path_d(g, simplify=0.12):
-    g = g.simplify(simplify, preserve_topology=True)
+ROUND = (10, 90)  # the width of figures, wheels and props, whose round outlines are kept finer than drops and landscape
+
+
+def widest(g):
+    """The width of the widest piece of [g]."""
+    return max((p.bounds[2] - p.bounds[0] for p in polys(g) if not p.is_empty), default=0)
+
+
+def path_d(g):
+    g = g.simplify(0.05 if ROUND[0] < widest(g) < ROUND[1] else 0.12, preserve_topology=True)
     d = ''
     for p in polys(g):
         if p.is_empty:
@@ -91,6 +102,52 @@ def kt_paint(p):
     return 'G(%sf, %sf, %sf, %sf, %s)' % (_f(x0), _f(y0), _f(x1), _f(y1), st)
 
 
+# The functions that the rows of each generated file are written with.
+KT_HELPERS = '''/** The outline [shape] (rings of relative steps, which the fill closes) from its first point ([x], [y]). */
+private fun L(x: Float, y: Float, shape: String, light: ArtPaint, dark: ArtPaint) = ArtLayer("M$x,$y$shape", light, dark)
+
+private fun S(argb: Long) = ArtPaint.Solid(argb)
+
+private fun G(x0: Float, y0: Float, x1: Float, y1: Float, vararg stops: Pair<Float, Long>) = ArtPaint.Linear(x0, y0, x1, y1, stops.toList())
+'''
+
+
+def shape(d):
+    """The path [d] of `path_d` as its first point and a shape that does not depend on where it stands: the steps from point
+    to point, in whole tenths so that they add up exactly, and to the first point of the next ring."""
+    rings = [[tuple(round(float(v) * 10) for v in p.split(',')) for p in ring[1:].split('L')] for ring in d.split('Z')[:-1]]
+
+    def step(a, b):
+        return '%s,%s' % (_f((b[0] - a[0]) / 10), _f((b[1] - a[1]) / 10))
+
+    steps, last = '', None
+    for ring in rings:
+        steps += ('m' + step(last, ring[0]) if last else '') + 'l' + ' '.join(map(step, ring, ring[1:]))
+        last = ring[-1]
+    x, y = rings[0][0]
+    return x / 10, y / 10, steps
+
+
+def kt_layer(g, paints):
+    """The Kotlin row of a layer; None for one without a path."""
+    d = path_d(g)
+    if not d:
+        return None
+    x, y, steps = shape(d)
+    return 'L(%sf, %sf, "%s", %s, %s)' % (_f(x), _f(y), steps, kt_paint(paints['light']), kt_paint(paints['dark']))
+
+
+def share_shapes(body):
+    """The Kotlin [body] with every shape that several layers draw written once, as a constant that they name. The name comes
+    from the shape itself, so a new or changed shape leaves the other names alone."""
+    literal = re.compile(r'"(l[-\d., lm]+)"')
+    shared = {s: 'P_' + hashlib.sha256(s.encode()).hexdigest()[:8]
+              for s, n in Counter(literal.findall(body)).items() if n > 1}
+    assert len(set(shared.values())) == len(shared), 'two shapes with one name'
+    body = literal.sub(lambda m: shared.get(m[1], m[0]), body)
+    return body + '\n' + ''.join('private const val %s = "%s"\n' % (name, s) for s, name in sorted(shared.items(), key=lambda it: it[1]))
+
+
 def kt_box(b):
     return 'SceneBox(%.1ff, %.1ff, %.1ff, %.1ff)' % tuple(b)
 
@@ -137,10 +194,9 @@ def kt_scene(sc, fn):
              '    width = %sf, height = %sf,' % (sc.w, sc.h),
              '    layers = listOf(']
     for g, paints in sc.layers:
-        d = path_d(g)
-        if not d:
-            continue
-        lines.append('        L("%s", %s, %s),' % (d, kt_paint(paints['light']), kt_paint(paints['dark'])))
+        row = kt_layer(g, paints)
+        if row:
+            lines.append('        %s,' % row)
     index = layer_index(sc)
     lines += ['    ),', '    parts = listOf(']
     lines += ['        %s,' % kt_part(p, index, sun_spans(sc)) for p in sc.parts]

@@ -24,7 +24,7 @@ enum class ScenePartKind {
     /** The sun and its reflection: moves along the horizon to where it is whole and free, or goes. */
     Sun,
 
-    /** A palm, tree, buoy or lighthouse: moves sideways, shrinks to [ScenePart.minScale], or goes. */
+    /** A palm, tree, rock or buoy: moves sideways, shrinks to [ScenePart.minScale], or goes. */
     Prop,
 
     /** The summit flag, the glass wall: stays, and goes when the picture has no room for it. */
@@ -42,8 +42,8 @@ data class SceneSpan(val from: Float, val to: Float)
 
 /**
  * The [layers] (indexes) of a scene that are one part. [box] is what has to be whole and [painted] all of
- * it, which is more for a lighthouse on its headland. [spans] are the places where no hill or peak
- * hides the sun; null for the other parts, which stand in front of the land.
+ * it, which is more for a palm, whose fronds may run out of the picture. [spans] are the places where
+ * no hill or peak hides the sun; null for the other parts, which stand in front of the land.
  */
 data class ScenePart(
     val kind: ScenePartKind,
@@ -70,6 +70,18 @@ data class ScenePartPlace(val dx: Float, val scale: Float) {
         box.centerX + dx + box.width / 2f * scale,
         box.bottom,
     )
+
+    /** All that is painted of [part] at this place, scaled around the middle of the foot of its box. */
+    fun ofPainted(part: ScenePart): SceneBox {
+        val x = part.box.centerX
+        val foot = part.box.bottom
+        return SceneBox(
+            x + dx + (part.painted.left - x) * scale,
+            foot + (part.painted.top - foot) * scale,
+            x + dx + (part.painted.right - x) * scale,
+            foot + (part.painted.bottom - foot) * scale,
+        )
+    }
 }
 
 /**

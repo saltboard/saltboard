@@ -3,16 +3,17 @@
 
 package io.github.saltboard.feature.share
 
+import androidx.compose.ui.geometry.Offset
 import io.github.saltboard.core.ui.art.SceneBox
 import io.github.saltboard.core.ui.art.ScenePart
 import io.github.saltboard.core.ui.art.ScenePartKind
 import io.github.saltboard.core.ui.art.ScenePlacement
 import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.art.SportMotif
+import io.github.saltboard.core.ui.art.rings
 import io.github.saltboard.core.ui.art.sportArtScene
 import io.github.saltboard.core.ui.art.sportCore
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -114,7 +115,7 @@ class ShareScenePlacementTest {
         val width = case.format.widthPx.toFloat()
         val at = checkNotNull(case.place.parts[case.parts.indexOf(sun.first)])
         val before = case.parts.indices.filter { case.parts[it] !== sun.first }.mapNotNull { i ->
-            // A headland is wider than its lighthouse; the other parts are all in their box.
+            // The fronds of a palm reach out of its box; the other parts are all in theirs.
             case.place.parts[i]?.let { place ->
                 val part = case.parts[i]
                 if (part.painted == part.box) place.of(part.box) else part.painted.moved(place.dx)
@@ -151,7 +152,76 @@ class ShareScenePlacementTest {
     }
 
     @Test
-    fun theSummitFlagIsShownWhereItFits() {
+    fun theSunStaysOnTheSideThatLightsTheScene() = check { case ->
+        // Trees, rocks and hills are painted with their dark side away from the sun. Under a map the
+        // free strip is so narrow that the sun may have to stand on the other side.
+        val sun = case.parts.indexOfFirst { it.kind == ScenePartKind.Sun }
+        val at = case.place.parts.getOrNull(sun)
+        if (case.map || at == null || case.motif !in LIT) return@check null
+        val drawn = case.parts[sun].box.centerX
+        val figure = case.core.reach.centerX
+        "the sun moves from $drawn to ${drawn + at.dx}, past the figure at $figure"
+            .takeIf { (drawn < figure) != (drawn + at.dx < figure) }
+    }
+
+    @Test
+    fun aLandSceneShowsNoMoreThanItsStonesCover() = check { case ->
+        // The stones and tufts of grass lie only in this width (design/sport-art/settings.py `SEEN`).
+        if (case.motif.isWater || case.motif == SportMotif.OpenWater) return@check null
+        val width = case.format.widthPx.toFloat()
+        val seen = case.place.toScene(SceneBox(0f, 0f, width, 1f), width)
+        "the image shows x ${seen.left} to ${seen.right}"
+            .takeIf { seen.left < -60f || seen.right > 660f }
+    }
+
+    @Test
+    fun aPostShowsEverySummitNearTheFigure() = check { case ->
+        // No summit there is higher (design/sport-art/settings.py `TOP_OF_POST`). A tall panel leaves
+        // room for the figure only.
+        val usual = case.format == ShareFormat.Post && !case.map && !case.tall
+        if (!usual || case.motif !in LIT) return@check null
+        val width = case.format.widthPx.toFloat()
+        val top = case.place.toScene(SceneBox(0f, 0f, width, 1f), width).top
+        "the image begins at y $top".takeIf { top > 74f }
+    }
+
+    @Test
+    fun noPropCoversMoreThanAThirdOfAnother() = check { case ->
+        // The crowns of two palms would look like one.
+        val painted = case.parts.zip(case.place.parts).mapNotNull { (part, at) ->
+            at?.takeIf { part.kind == ScenePartKind.Prop }?.ofPainted(part)
+        }
+        painted.withIndex().firstNotNullOfOrNull { (i, a) ->
+            painted.drop(i + 1).firstOrNull { b ->
+                val shared = minOf(a.right, b.right) - maxOf(a.left, b.left)
+                shared > minOf(a.width, b.width) / 3f + 0.01f
+            }?.let { "$a merges with $it" }
+        }
+    }
+
+    @Test
+    fun noLeafIsBehindTheHeadInAnImageWithoutAMap() = check { case ->
+        val person = case.core.person
+        if (case.map || person == null || case.motif !in LIT) return@check null
+        // Everyone leans forward or stands upright, so the head is not in the back half of the box.
+        val head = person.copy(
+            left = person.centerX - person.height * 0.1f,
+            bottom = person.top + person.height * 0.2f,
+        )
+        val layers = sportArtScene(case.motif, case.setting).layers
+        case.parts.zip(case.place.parts).firstNotNullOfOrNull { (part, at) ->
+            if (part.kind != ScenePartKind.Prop || at == null) return@firstNotNullOfOrNull null
+            val x = part.box.centerX
+            val foot = part.box.bottom
+            part.layers.flatMap { layers[it].rings().flatten() }.map { point ->
+                Offset(x + at.dx + (point.x - x) * at.scale, foot + (point.y - foot) * at.scale)
+            }.firstOrNull { it.x in head.left..head.right && it.y in head.top..head.bottom }
+                ?.let { "a prop at $it is behind the head $head" }
+        }
+    }
+
+    @Test
+    fun theSummitFlagIsShownOnHighPeaksOnly() {
         SceneSetting.entries.forEach { setting ->
             ShareFormat.entries.forEach { format ->
                 val case = Case(
@@ -162,8 +232,11 @@ class ShareScenePlacementTest {
                     tall = false,
                     rightToLeft = false,
                 )
-                val flag = case.shown().firstOrNull { it.first.kind == ScenePartKind.Landmark }
-                assertNotNull("$setting $format", flag)
+                assertEquals(
+                    "$setting $format",
+                    setting == SceneSetting.Mountains || setting == SceneSetting.Winter,
+                    case.shown().any { it.first.kind == ScenePartKind.Landmark },
+                )
             }
         }
     }
@@ -183,6 +256,21 @@ class ShareScenePlacementTest {
             (ShareFormat.Post to true) to 0.099f,
             (ShareFormat.Story to false) to 0.088f,
             (ShareFormat.Story to true) to 0.074f,
+        )
+
+        /** The sports on land, whose props and hills have a light and a dark side. */
+        val LIT = setOf(
+            SportMotif.Run,
+            SportMotif.Trail,
+            SportMotif.Walk,
+            SportMotif.Hike,
+            SportMotif.Bike,
+            SportMotif.Gravel,
+            SportMotif.Mtb,
+            SportMotif.Track,
+            SportMotif.Skateboard,
+            SportMotif.InlineSkate,
+            SportMotif.Scooter,
         )
 
         /** Swimmers lie in the water. */
