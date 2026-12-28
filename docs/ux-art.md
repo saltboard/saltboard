@@ -253,7 +253,7 @@ degree towards the equator.
 |---|--:|--:|--:|
 | December to February | 59° | 43° | 1800 m |
 | November | 66° | 56° | 2800 m |
-| March | 64° | 50° | 2300 m |
+| March | 60° | 45° | 2300 m |
 | April | 66° | 62° | 2800 m |
 | May to October (not south of 60° S) | no snow | no snow | |
 
@@ -261,7 +261,7 @@ degree towards the equator.
 |---|---|---|
 | January | Oslo, Helsinki, Warsaw, Moscow, Montreal, Minneapolis, Denver, Sapporo, Chamonix, Zakopane | Paris, Copenhagen, Edinburgh, Hamburg, Berlin, Milan, Vancouver, New York, Beijing |
 | November | Moscow, the Alps at 2000 m, Tromsø, Kiruna, Rovaniemi | Oslo, Helsinki, Warsaw, Zakopane, Montreal, Denver, Sapporo, Chamonix |
-| March | Moscow, Warsaw, Zakopane, Denver, the Alps at 2000 m, Tromsø, Kiruna, Rovaniemi | Oslo, Helsinki, Montreal, Chamonix, Berlin |
+| March | Oslo, Helsinki, Warsaw, Moscow, Montreal, Minneapolis, Denver, Zakopane, the Alps at 2000 m, Tromsø, Kiruna, Rovaniemi | Paris, Copenhagen, Edinburgh, Hamburg, Berlin, Milan, Chamonix, Vancouver, New York, Beijing, Sapporo |
 | April | the Alps at 2000 m, Tromsø, Kiruna, Rovaniemi | Moscow, Oslo, Helsinki, Zakopane, Chamonix |
 
 It says what is usual, not what the weather was: the app knows no weather and asks no one for it. A rule this coarse misses single
@@ -297,7 +297,7 @@ the art should feel right, not be a climate map; Surf mode brings the surf scene
 
 - Art: `design/sport-art/` (`settings.py`, `land.py`, `gen_local_kt.py` → `SportArtLocalData.kt`). `sportArtScene(motif,
   setting)` picks the land scene, or joins a water scene with the paints and the land in the distance of its setting
-  (`waterPaints`, `waterShore`); `SportArtBackdrop` takes a `setting`.
+  (`waterPaints`, `waterShore`); `SportArtBackdrop` takes a `setting` and a `light` (§7.7).
 - Logic: `core/ui/art/SceneSetting.kt` (`SceneSetting`, `SceneRegions`, `SceneClassifier`,
   `sceneChanges`, `effectiveSceneSetting`). Preference: `AppPreferences.surfMode`.
 - Tests: `SceneClassifierTest`, `LocalSceneArtTest`, `ShareLocalSceneTest`, `AppPreferencesTest`.
@@ -307,12 +307,36 @@ the art should feel right, not be a climate map; Surf mode brings the surf scene
 The share image shows a scene in four proportions, so a scene is not one fixed picture. While it draws, the generator marks:
 
 - **the core** (`Scene.mark`, `figure`, `mark_line`): the figure and its gear, one box per group, always whole;
-- **parts** (`Scene.part`, `sun`), which the image may move or leave out: `Sun` with its reflection, `Prop` (palm, tree, rock,
+- **parts** (`Scene.part`, `sky_light`), which the image may move or leave out: `Sun` or `Moon` with its reflection, `Lamp` (a street lamp or a floodlight
+  with its light), `Prop` (palm, tree, rock,
   buoy), `Landmark` (summit flag, the glass wall behind the padel player), `Scenery` (the small trees of a row) and `Window` (of the hall);
-- where the sun may stand (`sun_spans`): a hill or peak may rise over at most 40 % of it, and evenly, as at a real sunset.
+- where the sun and the moon may stand (`light_spans`): a hill or peak may rise over at most 40 % of the sun, and evenly, as at a real
+  sunset, and over nothing of the moon.
 
 Everything else is background and may run out of the picture. The generated data holds the core per sport (`sportCore`) and
 the parts per scene (`ArtScene.parts`); `shareScenePlacement` places them by the rules of `ux-activity-extras.md` §3.2.
+
+### 7.7 Light
+
+A scene is painted under one light (`SceneLight`): the sun, or the moon. The light is a parameter of the scene; the share style picks it (Sunset
+and Lagoon the sun, Night the moon). Every shape has a paint for each light, or for one only: the sun by day; the moon, the stars and the
+lamps at night (`Scene.only` in `design/sport-art/`, `ArtScene.under` in the app).
+
+- **Sky:** dark blue to violet, never black, with small stars between everything that stands in it: none on the land or the sea, at the horizon or
+  behind the text.
+- **Moon:** the crescent of the beach on the Steps card (§2.1), smaller than the sun, high enough to be whole over every hill, with a soft light in the
+  air. No star shines through its dark part. It is at the place of the sun, so the lit sides and the shadows are right for both.
+- **Moonlight** makes everything a little blue. A path of light lies on the water straight under the moon. Snow is blue, with darker tracks and shadows.
+- **Lamps** where people use them: street lamps along the promenade, the park path and the roads near people (not in the mountains and the desert, and not on
+  the beach); floodlights over tennis, padel, pickleball and the track; a headlamp for trail running, hiking, ski touring, snowshoeing and cross-country
+  skiing, and for running and walking in the mountains and the desert; a white and a red light on every bike. Water sports, downhill skiing and ice
+  skating have only the moon.
+- **Halls** are lit by their lamps; their windows show the night sky with a few stars.
+- **Readable:** the figure and the colours of its gear keep 3:1 to what is behind them along most of their outline, in every setting and on every pool of light. Sails and
+  wings are dimmer at night, because the rider stands before them.
+
+`NightSceneTest` checks these rules, `ShareScenePlacementTest` the composition under both lights. **Outlines** are curves through the points of the data
+(`SceneOutline.kt`), so a sun is round and a wave smooth in a full-size image (`SceneOutlineTest`).
 
 ## 8. Scene families
 

@@ -7,6 +7,8 @@ Requirements: Python 3 with shapely, cairosvg and Pillow.
 | File | What |
 |---|---|
 | `art.py` | Palette, viewport (600 × 216), geometry helpers, the `Scene` class |
+| `sky.py` | The sun, the moon and the stars with their reflections, and the rules of the night sky |
+| `lamps.py` | The lamps of the night: street lamps, floodlights, headlamps, the lights of a bike |
 | `scenes.py` | The tropical scene (the default) of the sports of `water.py` and `land.py` |
 | `land.py` | The land scenes in every setting: run, trail run, walk, hike, cycling, with their roads and paths |
 | `land_figures.py` | The people of the land scenes, posed by the angles of their limbs: runner, walker, hiker, skateboarder, inline skater, scooter rider |
@@ -19,7 +21,7 @@ Requirements: Python 3 with shapely, cairosvg and Pillow.
 | `water_gear.py` | Water, boats, boards, foil and spray, with the checks of a water scene (`WaterScene`) |
 | `water_shore.py` | The far shores of the inland waters, the snowy islands of a coast in winter, and how they join a water scene |
 | `settings.py` | The settings: a palette, sky, backdrop and ground for each, and the water palettes |
-| `out.py` | SVG and Kotlin writers; shapes that return are written once |
+| `out.py` | SVG and Kotlin writers; the curves between the points of an outline; shapes and layers that return are written once |
 | `gen_kt.py` | Writes `SportArtData.kt` (tropical scenes) |
 | `gen_local_kt.py` | Writes `SportArtLocalData.kt` (land scenes per setting, water paints and far shores, ground colours) |
 | `preview.py` | Phone-size header previews of the tropical scenes |
@@ -36,11 +38,11 @@ Requirements: Python 3 with shapely, cairosvg and Pillow.
 | `pool.py` | The pool: lanes, ropes of discs, the tiled end with its starting blocks, the swimmer |
 | `courts.py` | The racket and court scenes, laid out in metres |
 | `court_figures.py` | The players of the racket sports, their rackets, bats and shuttle |
-| `gen_family_kt.py` | Writes `SportArtFamilyData.kt` (each distinct environment and foreground once, joined by the app) |
+| `gen_family_kt.py` | Writes `SportArtFamilyData.kt` (each distinct environment and foreground once, joined by the app), then writes what the three files share once |
 | `preview_families.py` | Every family sport in every distinct setting (`previews/family-<family>-{light,dark}.png`) |
 
-Run the three writers in this order, and commit the three files together: a shape that an earlier file holds is named in the later
-ones. The app does not compile when a name is missing or written twice, but a later file that still holds an old drawing goes unnoticed.
+Run the three writers in this order, always all three, and commit the three files together: the last one moves what the files share into
+the first file that has it, and stops when a file is not fresh.
 
     python3 gen_kt.py && python3 gen_local_kt.py && python3 gen_family_kt.py && python3 preview_settings.py previews \
         && python3 preview_sports.py previews && python3 preview_families.py previews
@@ -48,10 +50,30 @@ ones. The app does not compile when a name is missing or written twice, but a la
 Never edit the generated Kotlin files by hand; change the generator and run it again.
 
 **Shapes are written once.** A layer in the generated files is a place, a shape and its paints: `L(x, y, shape, …)`. The shape is
-the outline as steps from point to point, so it is the same text wherever it stands. A shape that several layers of a file draw,
-in any scene or setting, becomes one constant `P_…` that they all name, also from a file that is generated later (`share_shapes` in
-`out.py`). To keep the files small, draw a
+the outline as steps from point to point, so it is the same text wherever it stands. A shape that several layers draw,
+in any scene, setting or file, becomes one constant `P_…` that they all name, and a layer that returns with the same place and paint becomes one
+function `l_…` (`share` in `out.py`). To keep the files small, draw a
 figure, palm or tree that returns with the same size and seed, and move it by whole tenths of a unit; a new size or seed is a new shape.
+
+**Outlines are curves.** The data holds points; the app and the previews join them by curves (`curved` in `out.py`, `SceneOutline.kt`), at each point
+in the direction of the circle through it and its neighbours. So a circle of a few points is round. A turn of more than 40 degrees is a corner, and an edge
+that a curve would leave by more than 0.2 units (0.6 in the landscape) is straight: an arm, a line of a court, a ridge. `SceneOutlineTest` checks the sun, the moon and
+the waves.
+
+## Night
+
+Every shape has a paint under the sun ('light') and under the moon ('dark'). What is painted in `with sc.only('dark')` is there at night only, and `only('light')`
+by day only (`docs/ux-art.md` §7.7). Rules, checked by `check_night` in `sky.py` and by `NightSceneTest`:
+
+- no sun at night, and no moon, star or lamp by day;
+- the moon stands over the place of the sun (`sun_x`), from which the scene is lit, and its reflection straight under it;
+- the stars lie right behind the lights of the sky, so that everything on the land and the sea covers them, and never in the top row, which is stretched
+  behind the text;
+- figure and gear keep 3:1 to what is behind them. A new night colour for the ground has a luminance of about 0.1 or less, one behind a rider too.
+
+A lamp is a part of its own kind (`lamps.street_lamp`, `lamps.floodlight`): its post and head have to be whole, its light may run out of the picture. A beam
+(`lamps.headlamp`, `lamps.beam`) is painted before the figure, so that it never lies on it. Soft light is a radial paint (`rad` in `art.py`), not a stack of
+circles.
 
 ## Figure rules
 
@@ -150,7 +172,7 @@ Every land scene is built for all six settings from the same figure at the same 
   Crowns do not merge: `props.palms` checks a group, and `shareScenePlacement` leaves out a palm that would cover another.
 - **Nothing floats:** what stands on the horizon goes down behind the land in front of it. `check_standing` in `art.py` fails
   generation when the sky shows under the sun, wherever the share image may put it.
-- **Light:** a scene knows where its sun stands (`sun_x`), and trees, rocks and peaks are dark on the other side
+- **Light:** a scene knows where its sun and its moon stand (`sun_x`), and trees, rocks and peaks are dark on the other side
   (`props.lit`). The hills and peaks leave a gap for the sun (`PASS`). `ShareScenePlacementTest` checks that the sun stays
   on its side of the figure in an image without a map.
 - **Mountains:** snow caps and a summit flag only in the mountains and in winter; a rounded forested ridge in the tropics, hills
@@ -214,10 +236,10 @@ The share image moves the sun and the props of a scene, so each scene says what 
 - `sc.figure`, `sc.mark(…, group=…)` and `sc.mark_line` add to the **core**, which is always whole: every person and all gear,
   splashes and shadows included. The core is the same in every setting, except for a sport with a scene of its own on inland water (`INLAND` in
   `water_shore.py`); `kt_core` in `out.py` fails generation otherwise.
-- `with sc.part(kind, …):` makes one **part** of all that is painted inside: `Prop`, `Landmark`, `Scenery` or `Window`. A new
+- `with sc.part(kind, …):` makes one **part** of all that is painted inside: `Lamp`, `Prop`, `Landmark`, `Scenery` or `Window`. A new
   palm, tree, buoy or building is always a part, and stands on ground that is level enough to move sideways; on a slope it
   is `Scenery`, which stays.
-- `sc.sun` and `sc.sun_layer` mark the sun and its reflection.
+- `sc.sky_light` and `sc.reflected` mark the sun and the moon and their reflections.
 - What is neither is background (sky, sea, ground, road, court, mountains) and has to look right cut at any place.
 
 ## Bottom-row rule

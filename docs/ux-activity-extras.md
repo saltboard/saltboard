@@ -328,13 +328,13 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
 - **Safe zones (story):** Instagram's own UI covers about the top 270 px (profile, progress bar) and the bottom 384 px (reply bar).
   Only background goes there. All content sits between them (the dashed guides in `share-formats.png`).
 - **Backdrop:** the surf scene from the sport-art palette. The sky gradient is in the top 60–70%, the sun sits on the horizon, and below come layered waves
-  with foam dashes. Sunset uses the light paints, Night the dark ones (stars, dusk), and Lagoon a teal brand variant. The palette is fixed, not
+  with foam dashes. Sunset uses the light paints, Night a crescent moon and stars over dark water, and Lagoon a teal brand variant. The palette is fixed, not
   dynamic, so the image looks the same on every phone.
 - **Backdrop per sport ("Surf art" on):** so not every image looks the same, the backdrop is the activity's own
   sport scene (`SportArtData`: wakesurf boat wake, kite, windsurf sail, SUP, promenade run, trail, hike, beach walk, pool
   lanes, open-water buoys, cycling road, gym, courts; `shareScene`, mapped by `SportMotif`). Its top
   row (sky) and bottom row (sea, sand, road or hills) are stretched to the image edges, so there are no seams. Tint per
-  style: Sunset the light paints, Night the dark paints, Lagoon the light paints under an 18 % lagoon-aqua wash, Match
+  style: Sunset and Lagoon under the sun, Lagoon with an 18 % lagoon-aqua wash, Night under the moon with stars and lamps (`ux-art.md` §7.7), Match
   theme resolving to Sunset or Night (`shareSceneTint`). With "Surf art" off, or for a sport without a scene, the generic
   backdrop above stays; its horizon is where the whole sun shows (`shareHorizon`).
 - **Proportions** (px, for a panel of the usual height; `ShareLayout.kt`):
@@ -399,14 +399,15 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   on both, as "Max speed" on the detail is the whole recording's. A label too long for its third gets smaller letters.
 
 - **Scene composition** (`shareScenePlacement`, `ux-art.md` §7.6). A scene has a **core**, the figure with its gear (boat and
-  rope, kite and lines, sail, wing, bike, net), and **parts** around it (sun, palms, trees, buoys, summit flag).
+  rope, kite and lines, sail, wing, bike, net), and **parts** around it (sun or moon, lamps, palms, trees, buoys, summit flag).
   - **The core** is always whole, clear of the panel, the pill and the edges, and as large as fits, up to 4.6 px per scene
     unit without a map and 3.8 with one: a standing figure is about 15 % of the height of a post without a map. It
     stands in the middle, near the bottom of its space. With a map or route, a tall core (kite, sail) stands beside the
     pill, where there is more height, if that makes it at least a tenth larger.
   - **The sun** moves along the horizon to the nearest place where it is whole, clear of the core and not cut off by a hill
     or a peak, preferably not right above the figure's head. Its reflection stays under it. Without such a place there is
-    no sun.
+    no sun. **The moon** follows the same rules, higher up, where no hill hides any of it.
+  - **Lamps** come next. They move at most 26 units sideways, so that those in a row stay apart, or are left out.
   - **Props** (palms, trees, rocks, buoys) move sideways to the nearest free place,
     shrink to 70 % where they may, or are left out. None is cut by an edge, hidden under the panel or before the sun; only
     the fronds of a palm may run out of the picture. A prop that would cover more than a third of the width of another is
