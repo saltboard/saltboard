@@ -95,7 +95,7 @@ class ScenePlaceTest {
             val auto = if (motif.isWinter) SceneSetting.Winter else SceneSetting.Countryside
             val looks = (scenePlaces(motif) + auto).map { setting ->
                 assertEquals("$motif $setting", sportCore(motif, auto), sportCore(motif, setting))
-                sportArtScene(motif, setting).layers.map { it.d }
+                sportArtScene(motif, setting).layers.map { it.d to it.light }
             }
             assertEquals(motif.name, looks.size, looks.distinct().size)
         }

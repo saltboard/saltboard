@@ -33,10 +33,10 @@ GROUND = 150  # the row where the ground begins in every place
 # the quay of the city; the three depths of trees and their trunks in the forest; the trees behind the lawn and the pond of the park.
 CITY = {
     'light': dict(ground=g2('#E2DCCF', '#CBC3B3'), ground2='#BDB4A3', haze='#C3D3DD', wall1='#E8CDB0', wall2='#D9B79C', wall3='#B9C6CE', roof='#A9806C',
-                  pane='#8FA9B8', quay='#A9A79F', railing='#6F8794', green='#86BC74', copse='#5FA562',
+                  pane='#8FA9B8', quay='#A9A79F', edge='#F1EDE3', railing='#6F8794', green='#86BC74', copse='#5FA562',
                   shore=[(0, '#4F9AAE', 1), (1, '#8CC6CB', 1)]),
     'dark': dict(ground=g2('#3A4260', '#2C3450'), ground2='#2A314C', haze='#26365F', wall1='#2D3357', wall2='#272D50', wall3='#222A4C', roof='#1C2444',
-                 pane='#FFD489', quay='#2F3A58', railing='#566490', green='#244A50', copse='#1F4A56',
+                 pane='#FFD489', quay='#2F3A58', edge='#465074', railing='#404D76', green='#244A50', copse='#1F4A56',
                  shore=[(0, '#1B4263', 1), (1, '#28536F', 1)]),
 }
 FOREST = {
@@ -50,7 +50,7 @@ PARK = {
     'dark': dict(far1='#23405F', far2='#1C3A52', far3='#183347', pond='#2B5A7C', bank='#1B3646', wood='#5C5060', wood2='#43394A'),
 }
 SNOWY = {
-    'city': {'light': dict(quay='#B7C2CD', green='#E8EFF6', copse='#D3DEEA', shore=[(0, '#5A86A2', 1), (1, '#8FB9CF', 1)]), 'dark': dict(quay='#3B4C75', green='#354A79', copse='#40568A', shore=[(0, '#1E4163', 1), (1, '#28547F', 1)])},
+    'city': {'light': dict(quay='#B7C2CD', green='#E8EFF6', edge='#FFFFFF', copse='#D3DEEA', shore=[(0, '#5A86A2', 1), (1, '#8FB9CF', 1)]), 'dark': dict(quay='#3B4C75', green='#354A79', edge='#45588A', copse='#40568A', shore=[(0, '#1E4163', 1), (1, '#28547F', 1)])},
     'forest': {'light': dict(far1='#DCE7F1', far2='#B9CDDD', far3='#8FAEBC', bole='#7C6656', bole2='#5F4D42', fir='#3E746C', fir2='#2D5C57', fern='#C9D7E6'),
                'dark': dict(far1='#30487A', far2='#263C69', far3='#1D3157', fern='#293C67')},
     'park': {'light': dict(far1='#DCE7F1', far2='#C3D2E1', far3='#A9BDD0', pond='#A9CFE0', bank='#C9D7E6'),
@@ -179,10 +179,10 @@ def city(sc):
 def city_ground(sc):
     """The promenade: slabs of stone from the edge of the quay to the viewer, behind a railing."""
     sc.addg(box(X0, GROUND, X1, VH + 2), 'ground', GROUND, VH)
-    sc.addp(box(X0, GROUND, X1, GROUND + 2.4), 'kerb')
+    sc.addp(box(X0, GROUND, X1, GROUND + 2.4), 'edge')
     sc.addp(box(X0, GROUND + 2.4, X1, GROUND + 3.4), 'ground2')
     sc.addp(box(X0, 160, X1, 167.4), 'green')  # the strip in which the trees of the street stand
-    sc.addp(box(X0, 159.2, X1, 160.2).union(box(X0, 167.2, X1, 168.2)), 'kerb')
+    sc.addp(box(X0, 159.2, X1, 160.2).union(box(X0, 167.2, X1, 168.2)), 'edge')
     posts = [box(x - 0.6, GROUND - 9.6, x + 0.6, GROUND + 0.4) for x in range(SEEN[0], SEEN[1], 20)]
     rails = [box(X0, GROUND - y - 0.45, X1, GROUND - y + 0.45) for y in (9.4, 6.2, 3.0)]
     for g in (rails, posts):
@@ -214,7 +214,7 @@ def wood(seed, foot, high, small, apart, clearings=(CLEARING,), firs=0.55):
         h = r.uniform(*small) + (r.uniform(*high) - r.uniform(*small)) * away
         trees.append((fir if r.random() < firs else leafy)(round(x, 1), foot, round(h, 1)))
         x += h * r.uniform(*apart)
-    return unary_union(trees)
+    return unary_union(trees).simplify(0.45)  # they are far
 
 
 def haze(sc):
@@ -257,7 +257,7 @@ def tall_trees(sc):
     """The tall trunks at the edge of the clearing, whose crowns begin high above the people: a post shows only the trunks and the lowest boughs. The
     crowns are the same shapes at each place, so that they are in the data once."""
     trunks = unary_union([g for i, (x, y, w, _) in enumerate(TRUNKS) for g in (
-        taper((x, y), (x + (0.8 if i % 2 else -0.8), 22), w / 2, 0.28 * w),
+        taper((x, y), (x + (0.8 if i % 2 else -0.8), 22), w / 2, 0.28 * w).intersection(box(x - w, 0, x + w, y + 0.6)),
         Polygon([(x - 0.85 * w, y + 0.6), (x - 0.45 * w, y - 5), (x + 0.45 * w, y - 5), (x + 0.85 * w, y + 0.6)]))])
     sc.addp(trunks, 'bole')
     sc.addp(unary_union([box(x + 0.05 * w, 20, x + w, y + 1) for x, y, w, _ in TRUNKS]).intersection(trunks), 'bole2', 0.7)

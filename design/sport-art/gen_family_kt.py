@@ -19,7 +19,7 @@ import places
 from art import check_bottom_row, check_standing
 from family_scene import APP_SETTINGS
 from gen_local_kt import MOTIF as LOCAL_MOTIF
-from out import KT_HELPERS, all_spans, kt_core, kt_layer, kt_part, layer_index, share
+from out import KT_HELPERS, KT_IMPORTS, all_spans, kt_core, kt_layer, kt_part, layer_index, share
 from sky import check_lights
 
 # SPDX header of the generated file (REUSE, CONTRIBUTING.md "Licence headers"). The year is the year the
@@ -120,6 +120,8 @@ def main():
 package io.github.saltboard.core.ui.art
 
 %s
+
+%s
 /** The scene of a family sport in [setting], or of any sport on land in a place that the person chose (its environment, then its foreground); null for the others. */
 internal fun familyScene(motif: SportMotif, setting: SceneSetting): ArtScene? {
     val (environment, foreground) = familyPartIds(motif, setting) ?: return null
@@ -151,7 +153,7 @@ private fun familyPart(id: Int): SceneHalf = when (id) {
     else -> error("No part $id")
 }
 
-''' % (KT_HELPERS, '\n'.join(place_when), '\n'.join(core_when), ', '.join('SportMotif.' + families.MOTIF[k] for k in families.FAMILY),
+''' % (KT_IMPORTS, KT_HELPERS, '\n'.join(place_when), '\n'.join(core_when), ', '.join('SportMotif.' + families.MOTIF[k] for k in families.FAMILY),
        '\n'.join(motif_when), part_when) + '\n'.join(fns)
     body = re.sub(r'0x([0-9A-F]{8})\b(?!L)', r'0x\1L', body)
     with open(KT_OUT, 'w') as f:

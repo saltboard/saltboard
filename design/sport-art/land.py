@@ -443,7 +443,7 @@ def bike(k):
     elif sc.place != 'park':
         sc.addp(unary_union([stroke([(x, 176), (x + 14, 176)], 1.5) for x in range(X0, X1, 40)]), 'dash', 0.9)
     if sc.place == 'city':
-        sc.addp(unary_union([box(X0, 166.4, X1, 168.4), box(X0, 186.6, X1, 188.6)]), 'kerb')
+        sc.addp(unary_union([box(X0, 166.4, X1, 168.4), box(X0, 186.6, X1, 188.6)]), 'edge')
     sc.addg(box(X0, 187, X1, VH + 2), 'ground', 150, VH)
     if sc.snowy:
         # After the road, on which their long shadows fall.

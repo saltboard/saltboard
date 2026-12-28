@@ -173,6 +173,8 @@ def kt_paint(p):
     return 'G(%sf, %sf, %sf, %sf, %s)' % (_f(x0), _f(y0), _f(x1), _f(y1), st)
 
 
+KT_IMPORTS = '\n'.join('import io.github.saltboard.core.ui.art.ScenePartKind.%s' % kind for kind in ('Headlamp', 'Lamp', 'Landmark', 'Prop', 'Scenery', 'Window'))
+
 # The functions that the rows of each generated file are written with.
 KT_HELPERS = '''/** The outline [shape] (rings of relative steps, which the fill closes) from its first point ([x], [y]), with its paint under the low sun, the high sun and the moon. */
 private fun A(x: Float, y: Float, shape: String, light: ArtPaint?, day: ArtPaint?, dark: ArtPaint?) = ArtLayer("M$x,$y$shape", light, dark, day)
@@ -305,7 +307,7 @@ def kt_part(part, index, spans):
     if part['kind'] == 'Cloud':
         return 'cloudPart(%s, %s, listOf(%s))' % (layers, kt_box(part['box']), kt_spans(spans[part['box']]))
     boxes = [kt_box(part['box'])] + [kt_box(part['painted'])] * (kt_box(part['painted']) != kt_box(part['box']))
-    return 'Q(ScenePartKind.%s, %sf, %s, %s)' % (part['kind'], _f(part['min_scale']), ', '.join(boxes), layers)
+    return 'Q(%s, %sf, %s, %s)' % (part['kind'], _f(part['min_scale']), ', '.join(boxes), layers)
 
 
 def kt_core(scenes_):

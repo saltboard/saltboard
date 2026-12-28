@@ -332,5 +332,4 @@ fun effectiveSceneSetting(
     auto: SceneSetting,
     surfMode: Boolean,
     place: ScenePlace?,
-): SceneSetting =
-    placeSetting(motif, auto, place) ?: if (surfMode) SceneSetting.Tropical else auto
+): SceneSetting = placeSetting(motif, auto, place) ?: if (surfMode) SceneSetting.Tropical else auto

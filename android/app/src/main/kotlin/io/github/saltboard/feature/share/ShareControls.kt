@@ -122,8 +122,11 @@ internal fun SectionLabel(text: String) {
 /** Where a scene is set, as a phrase for the Surf mode hint ("snow", "the mountains"). */
 internal fun sceneSettingLabel(setting: SceneSetting): Int = when (setting) {
     SceneSetting.Tropical -> R.string.scene_setting_tropical
+
     SceneSetting.Coast -> R.string.scene_setting_coast
+
     SceneSetting.Countryside -> R.string.scene_setting_countryside
+
     SceneSetting.Winter, SceneSetting.WinterCoast -> R.string.scene_setting_winter
 
     SceneSetting.Mountains -> R.string.scene_setting_mountains

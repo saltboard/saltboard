@@ -217,7 +217,7 @@ def padel(k):
     surround(sc, (('#B9C4C6', '#9DABAF'), ('#303D4C', '#253140')))
     floor(sc, c.area(c.half, -c.half, -c.wide, near).intersection(box(X0, 0, X1, LOWEST)), ('#4C8FD6', '#1E467C'))
     lay(sc, ('#FFFFFF', '#CBD8E4'), c.across(6.95, -c.wide, near), c.across(-6.95, -c.wide, 0), c.along(0, 6.95, -6.95))
-    floodlights(sc, (218, 1), (420, -1))
+    floodlights(sc, (186, 1), (402, -1))
     v = c.view
 
     def wall(places, low, high):

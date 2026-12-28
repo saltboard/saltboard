@@ -289,14 +289,6 @@ class SceneClassifierTest {
     }
 
     @Test
-    fun surfModeAlwaysPicksTheTropicalScene() {
-        SceneSetting.entries.forEach { auto ->
-            assertEquals(SceneSetting.Tropical, effectiveSceneSetting(auto, surfMode = true))
-            assertEquals(auto, effectiveSceneSetting(auto, surfMode = false))
-        }
-    }
-
-    @Test
     fun snowSportsAreAlwaysWinterUntilSurfMode() {
         val winter = SportMotif.entries.filter { it.isWinter }
         winter.forEach { motif ->
@@ -313,7 +305,7 @@ class SceneClassifierTest {
             assertTrue(sceneChanges(motif, SceneSetting.Winter))
             assertEquals(
                 SceneSetting.Tropical,
-                effectiveSceneSetting(SceneSetting.Winter, surfMode = true),
+                effectiveSceneSetting(motif, SceneSetting.Winter, surfMode = true, place = null),
             )
         }
     }

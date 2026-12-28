@@ -21,7 +21,7 @@ import scenes
 import settings
 import water_shore
 from art import PAL, THEMES, check_bottom_row, check_standing, cloud_spans
-from out import KT_HELPERS, all_spans, kt_layer, kt_paint, kt_scene, kt_spans, path_d
+from out import KT_HELPERS, KT_IMPORTS, all_spans, kt_layer, kt_paint, kt_scene, kt_spans, path_d
 from sky import CLOUDS, check_lights, cloud
 
 # SPDX header of the generated file (REUSE, CONTRIBUTING.md "Licence headers"). The year is the year the
@@ -163,6 +163,8 @@ def main():
 package io.github.saltboard.core.ui.art
 
 %s
+
+%s
 private fun P(light: ArtPaint?, day: ArtPaint?, dark: ArtPaint?) = ArtPaints(light, day, dark)
 
 /** The land scene of [motif] in [setting]; null for the tropical setting and for sports without local scenes. */
@@ -207,7 +209,7 @@ internal fun sceneRoadColors(setting: SceneSetting, dark: Boolean): List<Long> =
 /** The scene ink a person is painted in, opaque ARGB: the contrast tests lay it over the road and the snow. */
 internal fun sceneFigureInk(dark: Boolean): Long = if (dark) %s else %s
 
-''' % (KT_HELPERS, '\n'.join(land_when), '\n'.join(water_when), '\n'.join(shore_when), shore_at,
+''' % (KT_IMPORTS, KT_HELPERS, '\n'.join(land_when), '\n'.join(water_when), '\n'.join(shore_when), shore_at,
        '\n'.join(sun_when), '\n'.join(grounds), '\n'.join(roads), inks[0], inks[1]) + '\n'.join(parts)
     body = re.sub(r'0x([0-9A-F]{8})\b(?!L)', r'0x\1L', body)
     with open(KT_OUT, 'w') as f:

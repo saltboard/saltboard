@@ -7,6 +7,13 @@
 
 package io.github.saltboard.core.ui.art
 
+import io.github.saltboard.core.ui.art.ScenePartKind.Headlamp
+import io.github.saltboard.core.ui.art.ScenePartKind.Lamp
+import io.github.saltboard.core.ui.art.ScenePartKind.Landmark
+import io.github.saltboard.core.ui.art.ScenePartKind.Prop
+import io.github.saltboard.core.ui.art.ScenePartKind.Scenery
+import io.github.saltboard.core.ui.art.ScenePartKind.Window
+
 /** The outline [shape] (rings of relative steps, which the fill closes) from its first point ([x], [y]), with its paint under the low sun, the high sun and the moon. */
 private fun A(x: Float, y: Float, shape: String, light: ArtPaint?, day: ArtPaint?, dark: ArtPaint?) = ArtLayer("M$x,$y$shape", light, dark, day)
 
@@ -903,12 +910,12 @@ private fun sceneRun(): ArtScene = ArtScene(
         cloudPart(9, B(152.8f, 19.8f, 207.2f, 40f), listOf(V(20f, 580f))),
         cloudPart(10, B(308.7f, 7.5f, 351.3f, 22f), listOf(V(20f, 580f))),
         moonPart(listOf(11, 12, 13, 17), B(426f, 74f, 454f, 92f), listOf(V(320f, 580f))),
-        Q(ScenePartKind.Prop, 0.7f, B(147.6f, 69.7f, 207.5f, 178.2f), B(102.2f, 44.8f, 243.1f, 178.2f), 29, 30, 31, 32, 33, 34, 35, 36, 37, 38),
-        Q(ScenePartKind.Prop, 0.7f, B(338.4f, 103.2f, 352.5f, 166.2f), B(312.9f, 89.6f, 370.6f, 166.2f), 39, 40, 41, 42, 43),
-        Q(ScenePartKind.Lamp, 1f, B(209.4f, 92.2f, 222.6f, 186f), B(176f, 71f, 256f, 200.6f), 44, 45, 46, 47, 48, 49),
-        Q(ScenePartKind.Lamp, 1f, B(331.4f, 92.2f, 344.6f, 186f), B(298f, 71f, 378f, 200.6f), 50, 51, 52, 53, 54, 55),
-        Q(ScenePartKind.Headlamp, 1f, B(270.4f, 158.9f, 276.5f, 160.1f), B(275.7f, 159.1f, 368.7f, 212f), 56, 57),
-        Q(ScenePartKind.Headlamp, 1f, B(270.4f, 158.9f, 276.5f, 160.1f), B(270.4f, 154.4f, 281.2f, 164.7f), 61, 62, 63),
+        Q(Prop, 0.7f, B(147.6f, 69.7f, 207.5f, 178.2f), B(102.2f, 44.8f, 243.1f, 178.2f), 29, 30, 31, 32, 33, 34, 35, 36, 37, 38),
+        Q(Prop, 0.7f, B(338.4f, 103.2f, 352.5f, 166.2f), B(312.9f, 89.6f, 370.6f, 166.2f), 39, 40, 41, 42, 43),
+        Q(Lamp, 1f, B(209.4f, 92.2f, 222.6f, 186f), B(176f, 71f, 256f, 200.6f), 44, 45, 46, 47, 48, 49),
+        Q(Lamp, 1f, B(331.4f, 92.2f, 344.6f, 186f), B(298f, 71f, 378f, 200.6f), 50, 51, 52, 53, 54, 55),
+        Q(Headlamp, 1f, B(270.4f, 158.9f, 276.5f, 160.1f), B(275.7f, 159.1f, 368.7f, 212f), 56, 57),
+        Q(Headlamp, 1f, B(270.4f, 158.9f, 276.5f, 160.1f), B(270.4f, 154.4f, 281.2f, 164.7f), 61, 62, 63),
     ),
 )
 
@@ -977,9 +984,9 @@ private fun sceneTrail(): ArtScene = ArtScene(
         cloudPart(9, B(354.9f, 22.2f, 413.1f, 42f), listOf(V(20f, 580f))),
         cloudPart(10, B(239.7f, 3.4f, 284.3f, 20f), listOf(V(20f, 580f))),
         moonPart(listOf(11, 12, 13, 17), B(426f, 74f, 454f, 92f), listOf(V(320f, 580f))),
-        Q(ScenePartKind.Prop, 0.7f, B(197f, 101.2f, 231.7f, 170.2f), B(168.5f, 86.3f, 251.6f, 170.2f), 24, 25, 26, 27, 28, 29, 30, 31, 32, 33),
-        Q(ScenePartKind.Prop, 0.7f, B(379.5f, 158f, 406f, 172.3f), 34, 35),
-        Q(ScenePartKind.Prop, 0.7f, B(165.6f, 161.9f, 196.1f, 178.3f), 36, 37),
+        Q(Prop, 0.7f, B(197f, 101.2f, 231.7f, 170.2f), B(168.5f, 86.3f, 251.6f, 170.2f), 24, 25, 26, 27, 28, 29, 30, 31, 32, 33),
+        Q(Prop, 0.7f, B(379.5f, 158f, 406f, 172.3f), 34, 35),
+        Q(Prop, 0.7f, B(165.6f, 161.9f, 196.1f, 178.3f), 36, 37),
     ),
 )
 
@@ -1043,10 +1050,10 @@ private fun sceneWalk(): ArtScene = ArtScene(
         cloudPart(9, B(331.7f, 22.9f, 372.4f, 38f), listOf(V(20f, 580f))),
         cloudPart(10, B(164.8f, 4.8f, 215.2f, 22f), listOf(V(20f, 580f))),
         moonPart(listOf(11, 12, 13, 17), B(426f, 74f, 454f, 92f), listOf(V(320f, 580f))),
-        Q(ScenePartKind.Prop, 0.7f, B(165.6f, 74.7f, 225.5f, 183.2f), B(120.2f, 49.8f, 261.1f, 183.2f), 23, 24, 25, 26, 27, 28, 29, 30, 31, 32),
-        Q(ScenePartKind.Prop, 0.7f, B(372.4f, 101.2f, 386.5f, 164.2f), B(346.9f, 87.6f, 404.6f, 164.2f), 33, 34, 35, 36, 37),
-        Q(ScenePartKind.Headlamp, 1f, B(297.9f, 148.4f, 304.6f, 149.6f), B(303.7f, 148.6f, 405.1f, 212f), 38, 39),
-        Q(ScenePartKind.Headlamp, 1f, B(297.9f, 148.4f, 304.6f, 149.6f), B(297.9f, 143.5f, 309.6f, 154.7f), 43, 44, 45),
+        Q(Prop, 0.7f, B(165.6f, 74.7f, 225.5f, 183.2f), B(120.2f, 49.8f, 261.1f, 183.2f), 23, 24, 25, 26, 27, 28, 29, 30, 31, 32),
+        Q(Prop, 0.7f, B(372.4f, 101.2f, 386.5f, 164.2f), B(346.9f, 87.6f, 404.6f, 164.2f), 33, 34, 35, 36, 37),
+        Q(Headlamp, 1f, B(297.9f, 148.4f, 304.6f, 149.6f), B(303.7f, 148.6f, 405.1f, 212f), 38, 39),
+        Q(Headlamp, 1f, B(297.9f, 148.4f, 304.6f, 149.6f), B(297.9f, 143.5f, 309.6f, 154.7f), 43, 44, 45),
     ),
 )
 
@@ -1115,8 +1122,8 @@ private fun sceneHike(): ArtScene = ArtScene(
         cloudPart(9, B(152.8f, 19.8f, 207.2f, 40f), listOf(V(20f, 580f))),
         cloudPart(10, B(308.7f, 7.5f, 351.3f, 22f), listOf(V(20f, 580f))),
         moonPart(listOf(11, 12, 13), B(192f, 74f, 220f, 92f), listOf(V(20f, 84f), V(152f, 268f))),
-        Q(ScenePartKind.Prop, 0.7f, B(197.7f, 100.9f, 239.8f, 189.2f), B(159.9f, 80.6f, 264.6f, 189.2f), 24, 25, 26, 27, 28, 29, 30, 31, 32, 33),
-        Q(ScenePartKind.Prop, 0.7f, B(390.4f, 102.2f, 404.5f, 165.2f), B(364.9f, 88.6f, 422.6f, 165.2f), 34, 35, 36, 37, 38),
+        Q(Prop, 0.7f, B(197.7f, 100.9f, 239.8f, 189.2f), B(159.9f, 80.6f, 264.6f, 189.2f), 24, 25, 26, 27, 28, 29, 30, 31, 32, 33),
+        Q(Prop, 0.7f, B(390.4f, 102.2f, 404.5f, 165.2f), B(364.9f, 88.6f, 422.6f, 165.2f), 34, 35, 36, 37, 38),
     ),
 )
 
@@ -1179,9 +1186,9 @@ private fun sceneOpenWater(): ArtScene = ArtScene(
         cloudPart(9, B(331.7f, 22.9f, 372.4f, 38f), listOf(V(20f, 580f))),
         cloudPart(10, B(164.8f, 4.8f, 215.2f, 22f), listOf(V(20f, 580f))),
         moonPart(listOf(11, 12, 13, 25), B(426f, 74f, 454f, 92f), listOf(V(20f, 580f))),
-        Q(ScenePartKind.Prop, 1f, B(180.9f, 135.7f, 211.1f, 152.2f), 26, 27, 28),
-        Q(ScenePartKind.Prop, 1f, B(399.7f, 132.5f, 420.3f, 144.2f), 29, 30, 31),
-        Q(ScenePartKind.Prop, 1f, B(309.7f, 132.5f, 330.3f, 144.2f), 32, 33, 34),
+        Q(Prop, 1f, B(180.9f, 135.7f, 211.1f, 152.2f), 26, 27, 28),
+        Q(Prop, 1f, B(399.7f, 132.5f, 420.3f, 144.2f), 29, 30, 31),
+        Q(Prop, 1f, B(309.7f, 132.5f, 330.3f, 144.2f), 32, 33, 34),
     ),
 )
 
@@ -1266,10 +1273,10 @@ private fun sceneBike(): ArtScene = ArtScene(
         cloudPart(9, B(398.7f, 29.5f, 441.3f, 44f), listOf(V(20f, 580f))),
         cloudPart(10, B(275.8f, 8f, 324.2f, 26f), listOf(V(20f, 580f))),
         moonPart(listOf(11, 12, 13, 17), B(198f, 74f, 226f, 92f), listOf(V(20f, 280f))),
-        Q(ScenePartKind.Prop, 0.7f, B(365.6f, 59.7f, 425.5f, 168.2f), B(320.2f, 34.8f, 461.1f, 168.2f), 24, 25, 26, 27, 28, 29, 30, 31, 32, 33),
-        Q(ScenePartKind.Prop, 0.7f, B(202.4f, 94.2f, 216.5f, 157.2f), B(176.9f, 80.6f, 234.6f, 157.2f), 34, 35, 36, 37, 38),
-        Q(ScenePartKind.Lamp, 1f, B(219.4f, 74.2f, 232.6f, 168f), B(186f, 53f, 266f, 182.6f), 42, 43, 44, 45, 46, 47),
-        Q(ScenePartKind.Lamp, 1f, B(343.4f, 74.2f, 356.6f, 168f), B(310f, 53f, 390f, 182.6f), 48, 49, 50, 51, 52, 53),
+        Q(Prop, 0.7f, B(365.6f, 59.7f, 425.5f, 168.2f), B(320.2f, 34.8f, 461.1f, 168.2f), 24, 25, 26, 27, 28, 29, 30, 31, 32, 33),
+        Q(Prop, 0.7f, B(202.4f, 94.2f, 216.5f, 157.2f), B(176.9f, 80.6f, 234.6f, 157.2f), 34, 35, 36, 37, 38),
+        Q(Lamp, 1f, B(219.4f, 74.2f, 232.6f, 168f), B(186f, 53f, 266f, 182.6f), 42, 43, 44, 45, 46, 47),
+        Q(Lamp, 1f, B(343.4f, 74.2f, 356.6f, 168f), B(310f, 53f, 390f, 182.6f), 48, 49, 50, 51, 52, 53),
     ),
 )
 

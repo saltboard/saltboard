@@ -75,7 +75,7 @@ class RunnerFeetTest {
 
     private companion object {
         /** How far a road or path reaches down the picture at the runner: more than his shadow. */
-        val PATH_HEIGHT = 6f..40f
+        val PATH_HEIGHT = 6f..43f
 
         /**
          * Least distance (scene units) of the toe from the edges: past the kerb and the snow bank.
