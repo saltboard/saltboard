@@ -14,6 +14,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.Typography
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -131,21 +132,30 @@ class TallScriptTextTest(private val language: String) {
             }
         }
         compose.waitForIdle()
-        titles.forEach { title ->
+        // The bar of Settings has its title twice: the large one and the one it collapses to.
+        titles.zip(listOf(1, 2)).forEach { (title, count) ->
             val bar = compose.onNodeWithTag(title).fetchSemanticsNode()
-            val node = compose.onNode(hasText(title) and HAS_LAYOUT, useUnmergedTree = true)
-                .fetchSemanticsNode()
-            assertTrue("$title in its bar", node.isInside(bar))
-            assertNoProblems(node.textProblems(language))
-            val layout = node.textLayout()
-            val size = with(layout.layoutInput) { density.run { style.fontSize.toPx() } }
-            val paint = Paint().apply { textSize = size }
-            val ink = Rect().also { paint.getTextBounds(title, 0, title.length, it) }
-            val top = layout.getLineBaseline(0) + ink.top
-            val bottom = layout.getLineBaseline(layout.lineCount - 1) + ink.bottom
-            assertTrue("$title: $top above its box", top >= 0)
-            assertTrue("$title: $bottom below ${node.size}", bottom <= node.size.height)
+            val nodes = compose.onAllNodes(hasText(title) and HAS_LAYOUT, useUnmergedTree = true)
+                .fetchSemanticsNodes()
+            assertEquals(title, count, nodes.size)
+            nodes.forEach { node ->
+                assertTrue("$title in its bar", node.isInside(bar))
+                assertNoProblems(node.textProblems(language))
+                assertHoldsItsInk(title, node)
+            }
         }
+    }
+
+    /** The letters of [title], with the signs above and below them, lie inside [node]. */
+    private fun assertHoldsItsInk(title: String, node: SemanticsNode) {
+        val layout = node.textLayout()
+        val size = with(layout.layoutInput) { density.run { style.fontSize.toPx() } }
+        val paint = Paint().apply { textSize = size }
+        val ink = Rect().also { paint.getTextBounds(title, 0, title.length, it) }
+        val top = layout.getLineBaseline(0) + ink.top
+        val bottom = layout.getLineBaseline(layout.lineCount - 1) + ink.bottom
+        assertTrue("$title: $top above its box", top >= 0)
+        assertTrue("$title: $bottom below ${node.size}", bottom <= node.size.height)
     }
 
     /** All 30 styles of [typography]. */
