@@ -3,7 +3,12 @@
 
 package io.github.saltboard.feature.share
 
-import io.github.saltboard.core.ui.art.SceneBox
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivityDetails
 import io.github.saltboard.data.model.ActivityRun
@@ -23,6 +28,27 @@ import kotlin.math.sin
  * app's own joinedShareContent, so the totals and the strip are computed as on the phone.
  */
 
+/** The share image of [case] with its map taken at the height the card has, as on the Share screen. */
+@Composable
+internal fun PreviewShareCard(
+    case: PreviewCase,
+    modifier: Modifier = Modifier,
+    onMapHeight: (Int) -> Unit = {},
+) {
+    var mapHeight by remember(case) { mutableStateOf<Int?>(null) }
+    val model = remember(case, mapHeight) {
+        mapHeight?.let { previewModel(case, it) } ?: previewModel(case)
+    }
+    ShareCard(
+        model,
+        modifier,
+        onMapHeight = {
+            mapHeight = it
+            onMapHeight(it)
+        },
+    )
+}
+
 /** One made-up session: its length and the pause after it in minutes, and what was ridden. */
 private data class PreviewSession(
     val minutes: Long,
@@ -41,10 +67,10 @@ private val SESSIONS = listOf(
     PreviewSession(41, 0, 4, 1_265.0, 5.81, 466.0),
 )
 
-/** The first [PreviewCase.parts] sessions of the case's sport, joined. */
+/** [PreviewCase.parts] sessions of the case's sport, joined; past the last of [SESSIONS] they repeat. */
 internal fun joinedContent(case: PreviewCase): ShareContent {
     var start = LocalDateTime.of(2026, 12, 5, 7, 30)
-    val sessions = SESSIONS.take(case.parts).mapIndexed { i, session ->
+    val sessions = List(case.parts) { SESSIONS[it % SESSIONS.size] }.mapIndexed { i, session ->
         val activity = previewActivity(case.sport, session, start)
         start = start.plusMinutes(session.minutes + session.pauseMinutes)
         val runs = List(session.waves) { ActivityRun(it + 1, distanceMeters = 300.0) } +
@@ -93,14 +119,3 @@ private fun lanes(i: Int): List<GeoPoint> = (0 until 6 * LANE_POINTS).map { n ->
 private const val LANE_POINTS = 24
 
 private val GARMIN = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
-
-/** The [subject] in image pixels (left, top, right, bottom) on an image [widthPx] wide. */
-internal fun ShareScenePlacement.subjectRect(subject: SceneBox, widthPx: Int): List<Float> {
-    val dx = widthPx / 2f - centerX * scale
-    return listOf(
-        dx + subject.left * scale,
-        top + subject.top * scale,
-        dx + subject.right * scale,
-        top + subject.bottom * scale,
-    )
-}

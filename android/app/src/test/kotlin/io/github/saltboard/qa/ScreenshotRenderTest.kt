@@ -22,8 +22,8 @@ import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.core.ui.theme.CornerStyle
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.feature.share.PreviewShareCard
 import io.github.saltboard.feature.share.ShareCard
-import io.github.saltboard.feature.share.previewModel
 import io.github.saltboard.feature.trends.TrendsPeriod
 import io.github.saltboard.navigation.ActivityDetailRoute
 import io.github.saltboard.navigation.AllMetricsRoute
@@ -191,7 +191,7 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
 
     /**
      * Draws the case's share image alone, one pixel per image pixel: the app's own [ShareCard] in
-     * the app's theme, from the synthetic [previewModel].
+     * the app's theme, from synthetic data ([PreviewShareCard]).
      */
     private fun showShareImage(case: QaCase, container: QaContainer): SemanticsNodeInteraction {
         val share = checkNotNull(case.share)
@@ -199,13 +199,12 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
             share.previewCase(container.preferences, case.dark) to
                 container.preferences.useSmoothCorners.first()
         }
-        val model = previewModel(preview)
         compose.setContent {
             SaltboardTheme(
                 dynamicColor = false,
                 corners = if (smooth) CornerStyle.Smooth else CornerStyle.Circular,
             ) {
-                ShareCard(model, Modifier.testTag(SHARE_IMAGE_TAG))
+                PreviewShareCard(preview, Modifier.testTag(SHARE_IMAGE_TAG))
             }
         }
         settle(SHARE_IMAGE_STEPS)

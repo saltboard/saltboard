@@ -509,17 +509,22 @@ private fun singleContent(case: PreviewCase): ShareContent {
     )
 }
 
-/** The [ShareCardModel] of a preview case, as the Share screen would build it. */
-fun previewModel(case: PreviewCase): ShareCardModel {
+/**
+ * The [ShareCardModel] of a preview case, as the Share screen would build it, with a map for a card of
+ * [mapHeight] px ([PreviewShareCard] passes the laid out height, as the screen does).
+ */
+fun previewModel(
+    case: PreviewCase,
+    mapHeight: Int = shareMapHeight(case.format, case.parts.takeIf { it > 1 } ?: 0),
+): ShareCardModel {
     val sport = case.sport
     val content = if (case.parts > 1) joinedContent(case) else singleContent(case)
     val points = content.tracks.flatten()
     val palette = SharePalette.of(case.style.resolve(case.darkTheme))
     val mapImage = if (case.mapMode == ShareMapMode.Map) {
         val width = case.format.widthPx - 2 * (if (case.format == ShareFormat.Story) 66 else 48)
-        val height = shareMapHeight(case.format, content.parts.size)
-        val camera = MapCamera.fit(points, width, height)!!
-        ShareMapImage(syntheticMap(width, height, palette.darkMap), camera, height)
+        val camera = checkNotNull(shareMapCamera(points, width, mapHeight))
+        ShareMapImage(syntheticMap(width, camera.heightPx, palette.darkMap), camera)
     } else {
         null
     }
@@ -554,6 +559,6 @@ fun previewModel(case: PreviewCase): ShareCardModel {
     )
 }
 
-/** Every motif with a scene has a preview sport (checked by ShareSceneCompositionTest). */
+/** Every motif with a scene has a preview sport (checked by ShareScenePlacementTest). */
 val PREVIEW_MOTIFS: Set<SportMotif?>
     get() = PreviewSport.entries.map { SportMotif.fromTypeKey(it.typeKey) }.toSet()

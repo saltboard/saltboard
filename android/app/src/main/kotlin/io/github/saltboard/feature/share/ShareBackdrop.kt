@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
+import io.github.saltboard.core.ui.art.SceneBox
 import io.github.saltboard.core.ui.theme.PartColors
 import kotlin.math.PI
 import kotlin.math.sin
@@ -103,31 +104,26 @@ data class SharePalette(
 
 /**
  * The surf backdrop of the share image: sky over the top [horizon] fraction, the sun sitting on the horizon,
- * layered waves with foam dashes below, stars at night. Deterministic (no randomness), decorative only.
+ * layered waves with foam dashes below, stars at night. Stars and foam stay out from under the panel and the pill
+ * ([covers], read while drawing). Deterministic (no randomness), decorative only.
  */
 @Composable
-fun ShareBackdrop(palette: SharePalette, modifier: Modifier = Modifier, horizon: Float = 0.62f) {
-    Canvas(modifier) { drawBackdrop(palette, horizon) }
+fun ShareBackdrop(
+    palette: SharePalette,
+    horizon: Float,
+    covers: () -> ShareCovers?,
+    modifier: Modifier = Modifier,
+) {
+    Canvas(modifier) { drawBackdrop(palette, horizon, covers()) }
 }
 
-private fun DrawScope.drawBackdrop(p: SharePalette, horizon: Float) {
+private fun DrawScope.drawBackdrop(p: SharePalette, horizon: Float, covers: ShareCovers?) {
+    val texts = listOfNotNull(covers?.panel, covers?.pill)
     val w = size.width
     val h = size.height
     val horizonY = h * horizon
     drawRect(Brush.verticalGradient(p.sky, startY = 0f, endY = horizonY))
-    if (p.stars) {
-        // A fixed scatter of small stars in the upper sky.
-        for (i in 0 until 40) {
-            val x = ((i * 97 + 13) % 100) / 100f * w
-            val y = ((i * 61 + 7) % 100) / 100f * horizonY * 0.75f
-            drawCircle(
-                Color.White.copy(alpha = 0.35f + (i % 3) * 0.2f),
-                radius =
-                    w * (0.0018f + (i % 2) * 0.0012f),
-                center = Offset(x, y),
-            )
-        }
-    }
+    if (p.stars) drawStars(horizonY, texts)
     // Sun on the horizon, cut by the water.
     val sunR = w * 0.11f
     val sunCenter = Offset(w * 0.72f, horizonY)
@@ -167,14 +163,33 @@ private fun DrawScope.drawBackdrop(p: SharePalette, horizon: Float) {
         var fx = (i * 0.13f % 0.2f) * w
         while (fx < w) {
             val fy = top + amp * sin((fx / length) * 2 * PI.toFloat() + phase) + h * 0.012f
-            drawLine(
-                p.foam,
-                Offset(fx, fy),
-                Offset(fx + w * 0.035f, fy),
-                strokeWidth = h * 0.0022f,
-                cap = StrokeCap.Round,
-            )
+            val dash = SceneBox(fx, fy, fx + w * 0.035f, fy).grown(h * 0.0022f)
+            if (texts.none(dash::overlaps)) {
+                drawLine(
+                    p.foam,
+                    Offset(fx, fy),
+                    Offset(fx + w * 0.035f, fy),
+                    strokeWidth = h * 0.0022f,
+                    cap = StrokeCap.Round,
+                )
+            }
             fx += w * 0.12f
+        }
+    }
+}
+
+/** A fixed scatter of small stars in the upper sky, clear of the [texts]. */
+private fun DrawScope.drawStars(horizonY: Float, texts: List<SceneBox>) {
+    for (i in 0 until 40) {
+        val x = ((i * 97 + 13) % 100) / 100f * size.width
+        val y = ((i * 61 + 7) % 100) / 100f * horizonY * 0.75f
+        val radius = size.width * (0.0018f + (i % 2) * 0.0012f)
+        if (texts.none(SceneBox(x, y, x, y).grown(radius)::overlaps)) {
+            drawCircle(
+                Color.White.copy(alpha = 0.35f + (i % 3) * 0.2f),
+                radius = radius,
+                center = Offset(x, y),
+            )
         }
     }
 }

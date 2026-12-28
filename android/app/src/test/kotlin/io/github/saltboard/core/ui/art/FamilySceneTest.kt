@@ -24,12 +24,12 @@ class FamilySceneTest {
                 assertEquals(600f, scene.width)
                 assertEquals(216f, scene.height)
             }
-            assertNotNull(familySubjectBox(motif))
-            assertEquals(familySubjectBox(motif), sportSubject(motif))
+            assertNotNull(familyCore(motif))
+            assertEquals(familyCore(motif), sportCore(motif))
         }
         SportMotif.entries.filter { it !in FAMILY_MOTIFS }.forEach {
             assertNull(it.name, familyScene(it, SceneSetting.Tropical))
-            assertNull(it.name, familySubjectBox(it))
+            assertNull(it.name, familyCore(it))
         }
     }
 
@@ -60,9 +60,9 @@ class FamilySceneTest {
     }
 
     @Test
-    fun theSubjectSitsInsideTheViewportBand() {
+    fun theCoreSitsInsideTheViewport() {
         FAMILY_MOTIFS.forEach { motif ->
-            val box = sportSubject(motif)
+            val box = sportCore(motif).reach
             assertTrue(motif.name, box.top > 0f && box.bottom < 216f)
             assertTrue(motif.name, box.left > 60f && box.right < 540f)
             assertTrue(motif.name, box.width > 10f && box.height > 20f)

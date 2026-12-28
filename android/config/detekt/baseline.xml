@@ -48,8 +48,6 @@
     <ID>CyclomaticComplexMethod:TodayModel.kt$TodayModelBuilder$fun build( parts: TodayParts, zone: ZoneId, joins: Outings = Outings(), nowMillis: Long = Long.MAX_VALUE, ): TodayModel</ID>
     <ID>CyclomaticComplexMethod:UnitsText.kt$@Composable fun spokenMeasure(measure: Measure): String</ID>
     <ID>DestructuringDeclarationWithTooManyEntries:SemVer.kt$SemVer.Companion$val (major, minor, patch, pre) = match.destructured</ID>
-    <ID>DestructuringDeclarationWithTooManyEntries:ShareSceneBoundsRenderTest.kt$ShareSceneBoundsRenderTest$val (l, t, r, b) = place.subjectRect(subject, f.widthPx)</ID>
-    <ID>DestructuringDeclarationWithTooManyEntries:ShareSceneCompositionTest.kt$ShareSceneCompositionTest$val (l, t, r, b) = place.subjectRect(subject, format.widthPx)</ID>
     <ID>ForEachOnRange:SaltboardMonthPicker.kt$(1..12).chunked(3)</ID>
     <ID>InstanceOfCheckForException:GarminApiExecutor.kt$GarminApiExecutor$e is GarminException.Network</ID>
     <ID>InstanceOfCheckForException:GarminApiExecutor.kt$GarminApiExecutor$e is GarminException.RateLimited</ID>
@@ -64,7 +62,6 @@
     <ID>LongMethod:FitParserSyntheticTest.kt$FitParserSyntheticTest$@Test fun everyNumericBaseTypeAndItsInvalidValue()</ID>
     <ID>LongMethod:FitRuns.kt$FitRuns$private fun withRuns(base: ActivityRuns, messages: List&lt;FitParser.Message&gt;): ActivityRuns</ID>
     <ID>LongMethod:LapsModel.kt$fun buildLapsModel( typeKey: String?, fit: ActivityRuns?, units: UnitSystem = UnitSystem.Metric, ): LapsModel?</ID>
-    <ID>LongMethod:ShareBackdrop.kt$private fun DrawScope.drawBackdrop(p: SharePalette, horizon: Float)</ID>
     <ID>LongMethod:SportArt.kt$fun DrawScope.drawGlyphAccent(accent: GlyphAccent, color: Color, foam: Color)</ID>
     <ID>LongMethod:TodayModel.kt$TodayModelBuilder$fun build( parts: TodayParts, zone: ZoneId, joins: Outings = Outings(), nowMillis: Long = Long.MAX_VALUE, ): TodayModel</ID>
     <ID>LongMethod:TrendsAggregation.kt$TrendsAggregator$fun summarize(period: TrendsPeriod, parts: TrendsParts, today: LocalDate): TrendsSummary</ID>
@@ -86,7 +83,6 @@
     <ID>NestedBlockDepth:FitParser.kt$FitParser$fun parse(bytes: ByteArray): List&lt;Message&gt;</ID>
     <ID>NestedBlockDepth:FitParser.kt$FitParser$private fun readData( bytes: ByteArray, start: Int, end: Int, def: Definition, ): Pair&lt;Message, Int&gt;</ID>
     <ID>NestedBlockDepth:FitStreams.kt$FitStreams$internal fun pauses(messages: List&lt;FitParser.Message&gt;): List&lt;LongRange&gt;</ID>
-    <ID>NestedBlockDepth:ShareSceneCompositionTest.kt$ShareSceneCompositionTest$@Test fun everySubjectIsWholeAndClearOfThePanelAndPill()</ID>
     <ID>ReturnCount:ActivityExtras.kt$ActivityStreams$fun distanceAt(epochSeconds: Long): Double?</ID>
     <ID>ReturnCount:DayDataState.kt$DayDataState.Companion$fun classify(facts: DayFacts): DayDataState</ID>
     <ID>ReturnCount:FitHrZones.kt$FitHrZones$internal fun zonesFromHighs(highs: List&lt;Long?&gt;): HrZones?</ID>

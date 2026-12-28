@@ -25,7 +25,6 @@ class StandInMapImageTest {
     @Test
     fun hasTheSnapshotsSizeCameraAndColour() {
         val image = checkNotNull(standInMapImage(route, 984, 520, SURFACE))
-        assertEquals(520, image.visibleHeightPx)
         assertEquals(image.camera.widthPx, image.bitmap.width)
         assertEquals(image.camera.heightPx, image.bitmap.height)
         assertEquals(984, image.bitmap.width)
@@ -35,6 +34,32 @@ class StandInMapImageTest {
         route.forEach { p ->
             val (x, y) = image.camera.project(p)
             assertTrue(x in 0f..984f && y in 0f..520f)
+        }
+    }
+
+    /** From the lowest card of joined sessions to that of one activity; tracks long, high and small. */
+    @Test
+    fun everyTrackIsWholeAboveTheCreditWithRoomForItsNumber() {
+        val tracks = listOf(
+            route,
+            listOf(-33.050 to 68.200, -33.051 to 68.400),
+            listOf(-33.000 to 68.250, -33.200 to 68.251),
+            listOf(-33.0500 to 68.2500, -33.0501 to 68.2501),
+        )
+        // The number's disc with its halo beside the card's rim, and the credit's box.
+        val number = 26f + 9f
+        val credit = 86f
+        val cards = listOf(948, 984).flatMap { width -> (130..440 step 10).map { width to it } }
+        cards.forEach { (width, height) ->
+            val bottom = if (height >= 210) height - credit else height - 9f
+            val points = tracks.flatMap { track ->
+                track.map(checkNotNull(shareMapCamera(track, width, height))::project)
+            }
+            points.forEach { (x, y) ->
+                val what = "$width x $height: $x, $y"
+                assertTrue(what, x >= number && x <= width - number)
+                assertTrue(what, y >= number && y + 26f <= bottom)
+            }
         }
     }
 

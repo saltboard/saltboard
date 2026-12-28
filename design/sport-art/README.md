@@ -39,7 +39,7 @@ Every figure (share scenes, water-sport icons) follows these:
   always connect; no faces or detail. Limbs are tapered capsules, wide at the body and narrow at the hands and feet,
   and a closing pass rounds the joints, so the outline has no lumps.
 - **Shadow:** a figure standing on the ground (runner, cyclist) casts a small flat ellipse under it in a fixed deep
-  blue (`Scene.shadow`), part of the subject group.
+  blue (`Scene.shadow`), part of the core.
 - **Feet:** both soles of a runner stand on the road, path or track, at least 2 units inside its edges, so clear of the
   kerb and the snow bank. `check_feet` in `art.py` fails generation otherwise; `RunnerFeetTest` checks the generated
   scenes. A road that rises across the figure leaves less room, so the figure stands where it is flat enough.
@@ -65,6 +65,18 @@ Every figure (share scenes, water-sport icons) follows these:
 | Strength, indoor cardio | No figure: still lifes (kettlebell and dumbbell; heartbeat line) |
 
 `preview_sports.py` renders every sport's scene with its figure (`previews/sports-{light,dark}.png`) to check these.
+
+## Core and parts
+
+The share image moves the sun and the props of a scene, so each scene says what is what (`docs/ux-art.md` §7.6):
+
+- `sc.figure`, `sc.mark(…, group=…)` and `sc.mark_line` add to the **core**, which is always whole: every person and all gear,
+  splashes and shadows included. The core is the same in every setting; `kt_core` in `out.py` fails generation otherwise.
+- `with sc.part(kind, …):` makes one **part** of all that is painted inside: `Prop`, `Landmark`, `Scenery` or `Window`. A new
+  palm, tree, buoy or building is always a part, and stands on ground that is level enough to move sideways; on a slope it
+  is `Scenery`, which stays.
+- `sc.sun` and `sc.sun_layer` mark the sun and its reflection.
+- What is neither is background (sky, sea, ground, road, court, mountains) and has to look right cut at any place.
 
 ## Bottom-row rule
 

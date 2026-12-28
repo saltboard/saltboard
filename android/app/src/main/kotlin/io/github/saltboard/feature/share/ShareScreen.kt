@@ -29,6 +29,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -217,13 +218,16 @@ private fun ShareBody(
     var mapFailed by remember { mutableStateOf(false) }
     val story = options.format == ShareFormat.Story
     val mapWidth = options.format.widthPx - 2 * (if (story) 66 else 48)
-    val mapHeight = shareMapHeight(options.format, content.parts.size)
+    // As the card of each format is laid out: the snapshot is taken at that height, so that the whole
+    // track shows. Until the first layout there is nothing to take.
+    val mapHeights = remember { mutableStateMapOf<ShareFormat, Int>() }
+    val mapHeight = mapHeights[options.format]
     val mapEngine = LocalMapEngine.current
     val standInArgb = MaterialTheme.colorScheme.surfaceContainerHigh.toArgb()
     LaunchedEffect(options.mapMode, route, palette.darkMap, options.format, mapHeight) {
         mapImage = null
         mapFailed = false
-        if (options.mapMode == ShareMapMode.Map && route.size >= 2) {
+        if (options.mapMode == ShareMapMode.Map && route.size >= 2 && mapHeight != null) {
             val image = when (mapEngine) {
                 MapEngine.MapLibre ->
                     snapshotMap(context, route, mapWidth, mapHeight, palette.darkMap)
@@ -349,6 +353,7 @@ private fun ShareBody(
                     onExpand = { scope.launch { collapse.expand(expandSpec) } },
                     modifier = Modifier.padding(horizontal = SaltboardSpacing.gutter),
                     formatLabels = formatLabels,
+                    onMapHeight = { format, height -> mapHeights[format] = height },
                     onSwapMetric = { slot ->
                         // Without a metric to spare the tap changes nothing.
                         if (content.metrics.size > state.metricOrder.size) {

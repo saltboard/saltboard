@@ -51,8 +51,8 @@ def sheet(fam, theme, show_box=False):
             label = LABEL.get(k, k) if fam == 'winter' else k
             d.text((x * DPR, y * DPR), '%s - %s' % (key, label), fill=fg, font=font)
             body = scene_svg_body(sc, theme)
-            if show_box and sc.subject:
-                b = sc.subject
+            if show_box:
+                b = sc.reach()
                 body += '<rect x="%s" y="%s" width="%s" height="%s" fill="none" stroke="red" stroke-width="0.6"/>' % (
                     b[0], b[1], b[2] - b[0], b[3] - b[1])
             svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="%s 0 %s 216" width="%d" height="%d" '

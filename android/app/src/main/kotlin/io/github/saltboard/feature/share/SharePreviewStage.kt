@@ -60,7 +60,7 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
  * [SaltboardHorizontalPager]: a swipe springs to the other format and calls [onFormat] once it
  * settles; choosing a format elsewhere springs the pager there. Only the page of the chosen format
  * records into [layer]. The page dots below announce the format ([formatLabels], one per
- * [ShareFormat]) to TalkBack when it changes.
+ * [ShareFormat]) to TalkBack when it changes. [onMapHeight] reports each format's map height ([ShareCard]).
  */
 @Composable
 internal fun PreviewStage(
@@ -72,6 +72,7 @@ internal fun PreviewStage(
     onExpand: () -> Unit,
     formatLabels: List<String>,
     onSwapMetric: (Int) -> Unit,
+    onMapHeight: (ShareFormat, Int) -> Unit,
     onFormat: (ShareFormat) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -135,7 +136,11 @@ internal fun PreviewStage(
                                 }
                             },
                     ) {
-                        ShareCard(model.inFormat(format), onSwapMetric = onSwapMetric)
+                        ShareCard(
+                            model.inFormat(format),
+                            onSwapMetric = onSwapMetric,
+                            onMapHeight = { onMapHeight(format, it) },
+                        )
                     }
                 }
             }

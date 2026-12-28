@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -55,6 +56,10 @@ internal enum class SharePanelSize(val heroPx: Int, val gapPx: Int, val vertical
     Large(180, 30, 54),
 }
 
+/** The rounded shape of the text panel. */
+@Composable
+internal fun sharePanelShape(): Shape = SaltboardTheme.corners.shape(54.dp)
+
 /**
  * Frosted text panel: overline, hero metric, three secondary metrics, then the parts of joined
  * sessions or the optional sweat line of a single activity.
@@ -71,7 +76,7 @@ internal fun TextPanel(
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(SaltboardTheme.corners.shape(54.dp))
+            .clip(sharePanelShape())
             .background(p.panel)
             .padding(horizontal = 54.dp, vertical = size.verticalPaddingPx.dp),
         verticalArrangement = Arrangement.spacedBy(size.gapPx.dp),

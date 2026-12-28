@@ -26,7 +26,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -73,18 +72,15 @@ internal fun MapCard(model: ShareCardModel, modifier: Modifier) {
     Box(modifier.clip(shape).border(9.dp, Color.White, shape)) {
         Canvas(Modifier.fillMaxSize()) {
             val scale = size.width / bitmap.width
-            // In a card lower than the snapshot was taken for, its middle, where the tracks are.
-            val hidden = (image.visibleHeightPx * scale - size.height).coerceAtLeast(0f)
-            translate(top = -hidden / 2) {
-                drawImage(
-                    bitmap,
-                    dstSize = IntSize(size.width.toInt(), (bitmap.height * scale).toInt()),
-                )
-                drawRoutes(model, color, image.camera, scale, measurer)
-            }
+            drawImage(
+                bitmap,
+                dstSize = IntSize(size.width.toInt(), (bitmap.height * scale).toInt()),
+            )
+            drawRoutes(model, color, image.camera, scale, measurer)
             val pad = 8f
             val x = 30f
-            // The credit is Latin text: always left to right, wrapped inside the card if it gets too long.
+            // Below the tracks (shareTrackHeight). Latin text: always left to right, wrapped inside
+            // the card if it gets too long.
             val layout = measurer.measure(
                 credit,
                 TextStyle(

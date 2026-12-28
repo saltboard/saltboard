@@ -893,14 +893,12 @@ of clarity. Palette: the app palette (section 7): deep blue → aqua water, whit
   goal is, generated whole and mirrored right to left (`docs/ux-art.md` §2.1).
 - **Share image backdrop:** with "Surf art" on, the story/post backdrop is the activity's own sport scene
   (`SportArtBackdrop`, `shareScene`), tinted per style (Sunset light paints, Night dark paints, Lagoon light paints under
-  a teal wash, Match theme resolving to Sunset or Night). Without a map or route the scene sits in the empty top slot;
-  with one it moves to the bottom of the image, so the map and route keep priority. The metrics panel and the
-  attribution pill are unchanged. Without "Surf art", or for a sport without a scene, the generic surf backdrop stays.
-  The scene is placed by its subject group (`sportSubject`: figure and gear, plus the palms or local side props and
-  the walk and run scenes' sun, unioned over every local setting): whole in the free band next to the text panel and the
-  pill, centred across the image, scaled down only when it would not fit (`shareScenePlacement`,
-  `docs/ux-activity-extras.md` §3.2). The card clips to its
-  bounds, so the Share preview shows exactly what the exported PNG holds.
+  a teal wash, Match theme resolving to Sunset or Night). Without a map or route the scene has the image above the
+  panel, more than half of a post; with one it is under the pill, so the map and route keep priority. Without "Surf art",
+  or for a sport without a scene, the generic surf backdrop stays. The figure and its gear (`sportCore`) are always whole
+  and large; the sun, palms, trees and the like (`ArtScene.parts`) move to where they are whole too, or are left out
+  (`shareScenePlacement`, `docs/ux-activity-extras.md` §3.2). Behind the panel and the pill lies one plain colour of the
+  scene's ground or sky. The card clips to its bounds, so the Share preview shows exactly what the exported PNG holds.
   Below the scene the image repeats the scene's bottom row (`SportArtBackdrop`), so no shape touches that row unless
   it spans the whole width (a road, path or trail stays above it); otherwise it would continue below the scene as a
   column with a corner. The generator checks it (`check_bottom_row`) and `ShareSceneBottomRowRenderTest` checks that

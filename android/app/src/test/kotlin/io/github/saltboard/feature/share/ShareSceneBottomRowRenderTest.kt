@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.share
 
+import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,7 +16,8 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.art.SportMotif
-import io.github.saltboard.core.ui.art.sportSubject
+import io.github.saltboard.core.ui.art.sportCore
+import io.github.saltboard.core.ui.art.sportSceneParts
 import kotlin.math.abs
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -75,22 +77,21 @@ class ShareSceneBottomRowRenderTest {
         val failures = cases.mapNotNull { case ->
             compose.runOnIdle { model = model(case) }
             compose.waitForIdle()
-            // SportArtBackdrop stretches the scene's last row while the band ends above the
-            // image's height; a band that ends exactly there (the map's default band) shows that
-            // row as the image's last one, so both are checked. Only a band that runs past the
-            // bottom (a tall subject shrunk into the post's band under the map) crops the scene
-            // and shows no last row: the rule does not apply there. A story and an image without
-            // a map never crop the scene, so skipping one of them fails.
-            val bottom = sceneBottom(case)
-            if (bottom > case.format.heightPx + CROP_MARGIN_PX) {
-                if (case.format == ShareFormat.Story || !case.map) {
-                    return@mapNotNull "$case: scene bottom $bottom is past the image's bottom"
-                }
-                return@mapNotNull null
+            // SportArtBackdrop stretches the scene's last row while the scene ends above the
+            // image's height. Under a map the figure stands low, and a scene may run past the
+            // image's bottom: it shows no last row, so the rule does not apply there. An image
+            // without a map never crops the scene, so skipping one of them fails.
+            val covers = compose.measuredCovers(TAG)
+            val bottom = sceneBottom(case, covers)
+            val cropped = bottom > case.format.heightPx + CROP_MARGIN_PX
+            if (cropped && !case.map) {
+                return@mapNotNull "$case: scene bottom $bottom is past the image's bottom"
             }
-            stretched++
             val image = compose.onNodeWithTag(TAG).captureToImage().asAndroidBitmap()
             try {
+                unevenCover(image, covers)?.let { return@mapNotNull "$case: $it" }
+                if (cropped) return@mapNotNull null
+                stretched++
                 val row = IntArray(image.width)
                 image.getPixels(row, 0, image.width, 0, image.height - 1, image.width, 1)
                 val spread = row.maxOf { channelDistance(it, row[0]) }
@@ -115,19 +116,24 @@ class ShareSceneBottomRowRenderTest {
         assertTrue(checked, stretched >= cases.size / 2)
     }
 
-    /** The bottom (px) of the scene's band in the rendered image, as [ShareCard] places it. */
-    private fun sceneBottom(case: Case): Float {
-        val card = compose.onNodeWithTag(TAG).fetchSemanticsNode().boundsInRoot
-        val panel = compose.onNodeWithTag(SHARE_PANEL_TAG).fetchSemanticsNode().boundsInRoot
-        val pill = compose.onNodeWithTag(SHARE_PILL_TAG).fetchSemanticsNode().boundsInRoot
-        val band = shareFreeBand(
-            case.format,
-            case.map,
-            panel.top - card.top,
-            pill.bottom - card.top,
-        )
-        val subject = sportSubject(checkNotNull(SportMotif.fromTypeKey(case.sport.typeKey)))
-        return shareScenePlacement(case.format, case.map, subject, band).bottom
+    /**
+     * Behind the panel lies one plain colour: a column of it left of the text, which would show a
+     * foam line, a wave or a peak of the scene under the text (#412).
+     */
+    private fun unevenCover(image: Bitmap, covers: ShareCovers): String? {
+        val x = covers.panel.left.toInt() + PANEL_PADDING_PX / 2
+        val from = covers.panel.top.toInt() + PANEL_CORNER_PX
+        val colors = (from until covers.panel.bottom.toInt() - PANEL_CORNER_PX)
+            .map { image.getPixel(x, it) }
+        val line = colors.indexOfFirst { channelDistance(it, colors.first()) > TOLERANCE }
+        return "another colour at y ${from + line} of the panel".takeIf { line >= 0 }
+    }
+
+    /** The bottom (px) of the scene in the rendered image, as [ShareCard] places it. */
+    private fun sceneBottom(case: Case, covers: ShareCovers): Float {
+        val motif = checkNotNull(SportMotif.fromTypeKey(case.sport.typeKey))
+        val parts = sportSceneParts(motif, case.setting)
+        return shareScenePlacement(case.format, case.map, sportCore(motif), parts, covers).bottom
     }
 
     /** The preview model of [case] with its scene setting and light or dark paints. */
@@ -165,10 +171,14 @@ class ShareSceneBottomRowRenderTest {
         const val TAG = "share-card"
         const val TOLERANCE = 2
 
+        /** The panel's side padding, free of text, and the height its rounded corners take at most. */
+        const val PANEL_PADDING_PX = 54
+        const val PANEL_CORNER_PX = 90
+
         /** Columns beside the panel and the pill; negative ones count from the right edge. */
         val SIDE_COLUMNS_PX = listOf(2, 20, -20, -2)
 
-        /** Rounding slack (px) for a band that ends exactly at the image's bottom. */
+        /** Rounding slack (px) for a scene that ends exactly at the image's bottom. */
         const val CROP_MARGIN_PX = 0.5f
     }
 }

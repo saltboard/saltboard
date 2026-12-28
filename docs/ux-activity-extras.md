@@ -332,15 +332,27 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   dynamic, so the image looks the same on every phone.
 - **Backdrop per sport ("Surf art" on):** so not every image looks the same, the backdrop is the activity's own
   sport scene (`SportArtData`: wakesurf boat wake, kite, windsurf sail, SUP, run road, trail, hike peaks, walk promenade, pool
-  lanes, open-water buoys, cycling road, gym on the beach, cardio heartbeat; `shareScene`, mapped by `SportMotif`). The whole
-  scene is drawn 420 of its 600 viewport units wide across the 1080 px (about 555 px tall); its top row (sky) and bottom row
-  (sea, sand, road or hills) are stretched to the image edges, so there are no seams. Tint per style: Sunset the light paints,
-  Night the dark paints, Lagoon the light paints under an 18 % lagoon-aqua wash, Match theme resolving to Sunset or Night
-  (`shareSceneTint`). **The map and route keep priority:** without one the scene fills the empty top slot, its sea running
-  at least 60 px behind the panel's top edge (the whole scene, never cut at the top); with a map card or "Route only" the top stays plain sky and the scene moves to the bottom
-  of the image (`shareSceneBand`). The text panel and the attribution pill are unchanged (both frosted; the panel ink stays
-  ≥ 4.5:1 even over the darkest scene ground). With "Surf art" off, or for a sport without a scene, the generic backdrop above
-  stays.
+  lanes, open-water buoys, cycling road, gym on the beach, cardio heartbeat; `shareScene`, mapped by `SportMotif`). Its top
+  row (sky) and bottom row (sea, sand, road or hills) are stretched to the image edges, so there are no seams. Tint per
+  style: Sunset the light paints, Night the dark paints, Lagoon the light paints under an 18 % lagoon-aqua wash, Match
+  theme resolving to Sunset or Night (`shareSceneTint`). With "Surf art" off, or for a sport without a scene, the generic
+  backdrop above stays; its horizon is where the whole sun shows (`shareHorizon`).
+- **Proportions** (px, for a panel of the usual height; `ShareLayout.kt`):
+
+| Image | Map or route | Panel | Pill | Scene |
+|---|---|---|---|---|
+| Post, no map | – | 720–1168 | 1194–1302 | 0–720, 53 % of the height |
+| Post with a map or route | 48–448 | 474–922 | 948–1056 | the 294 px under the pill, and beside it |
+| Story, no map | – | 874–1358 | 1388–1496 | 0–874, the figure below the top safe zone |
+| Story with a map or route | 310–750 | 780–1264 | 1294–1402 | under the pill, the figure above the last 160 px |
+
+  A taller panel (Arabic letters, a title on two lines, joined sessions) takes its height from the scene or the map, never
+  from the text or the pill. The attribution pill of a post is above the bottom margin of 48 px, inside the 4:5 image that
+  a feed shows whole.
+
+- **Behind the text** lies one plain colour: under the panel and the pill only the stretched ground (or, with a map, the
+  sky) is drawn, so no foam, line or peak shines through under the text. The panel's inks keep at least 4.5:1 over any
+  colour behind it (unit-tested). Around them the ground of the scene (sand, water, snow) runs on to the image's edges.
 - **Local scenes and Surf mode (`ux-art.md` §7):** the scene matches where the activity started:
   tropical (default), cool coast, countryside, winter, mountains or desert for the land sports, a cool or cold water
   palette for the water sports. Worked out on the phone from the start point, date and elevation against a built-in
@@ -350,6 +362,8 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
 - **Map card** (with GPS): 60 px corners (20 dp at the preview scale) and a 9 px white rim. Tiles come from the same OpenFreeMap style as the app
   via MapLibre `MapSnapshotter` (light style for Sunset/Lagoon, dark for Night). The track uses the activity color with a casing, as in
   `android/docs/design.md` §6. **Attribution "© OpenFreeMap © OpenMapTiles © OpenStreetMap" with "openstreetmap.org/copyright" on a second line is printed small on the map card** (required by the OSM and OpenMapTiles licences; the URL is the ODbL reference an image must print).
+  The snapshot is taken at the height the card is laid out with, and the tracks are fitted into it whole, with room for
+  their numbers and above the credit (`shareMapCamera`); only in a card under 210 px may the credit cover a track.
 - **Route only:** no basemap. The track is drawn straight on the backdrop (activity color over a soft white halo). For wakesurf the wave numbers sit on amber discs. No street or coastline is visible, so the place can't be recognised.
 - **Text panel:** frosted glass, white at 88% (Sunset) or `#0E1C26` at 84% (Night), with 54 px corners. It holds:
   - "SPORT · DAY DATE" as an overline with letter spacing; with "Show activity name" the activity's name instead of
@@ -384,18 +398,24 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   A number has one name on the image and on the strong card (`labelWith`): with waves the top speed is "Fastest wave"
   on both, as "Max speed" on the detail is the whole recording's. A label too long for its third gets smaller letters.
 
-- **Scene composition:** the data panel never covers the subject, and the subject is centred. Each sport scene has a **subject group** (the figure with its boat, rope and wake crest, kite and lines,
-  sail, wing, splash or bike, and the scene's palms or local side props and the walk scene's sun, so nothing is cut off at the image edge; `sportSubject`, generated with the scenes as the union
-  over every local setting). The card measures the text panel's top and
-  the pill's bottom and gives the subject a **free band**: without a map or route the empty top slot (from the
-  format's safe top to the panel), with one the strip under the pill down to the image bottom (the story keeps its
-  last 160 px free for the reply bar). `shareScenePlacement` keeps the default band (above) when the subject fits
-  it, moves the scene when it would reach over the panel or pill, and scales it down (never below 0.75 px per unit)
-  when the subject is taller than the band: the sail, the kite and the wing in the post with a map. The group is
-  centred across the image (within 8 %, unit-tested). Wakesurf is the reference: its group fits every band at the
-  default scale, so it is only moved, never shrunk. `ShareSceneCompositionTest` checks every sport × Story/Post ×
-  map/no map against the panel and pill rows of the real card, and `ShareSceneBoundsRenderTest` against the rows it measures
-  on the rendered card.
+- **Scene composition** (`shareScenePlacement`, `ux-art.md` §7.6). A scene has a **core**, the figure with its gear (boat and
+  rope, kite and lines, sail, wing, bike, net), and **parts** around it (sun, palms, trees, buoys, lighthouse, summit flag).
+  - **The core** is always whole, clear of the panel, the pill and the edges, and as large as fits, up to 4.6 px per scene
+    unit without a map and 3.8 with one: a standing figure is about 15 % of the height of a post without a map. It
+    stands in the middle, near the bottom of its space. With a map or route, a tall core (kite, sail) stands beside the
+    pill, where there is more height, if that makes it at least a tenth larger.
+  - **The sun** moves along the horizon to the nearest place where it is whole, clear of the core and not cut off by a hill
+    or a peak, preferably not right above the figure's head. Its reflection stays under it. Without such a place there is
+    no sun.
+  - **Props** (palms, trees, rocks, buoys, the lighthouse with its headland) move sideways to the nearest free place,
+    shrink to 70 % where they may, or are left out. None is cut by an edge, hidden under the panel or before the sun.
+  - **Landmarks** (summit flag, the padel court's glass wall) stay in place: they are shown when there is room beside a core
+    of at least 80 % of its size, else left out. The small trees of a row stay too, except those that something would cut.
+  - The ground runs out of the picture on purpose: a court, a road, a wave, a mountain, the windows of the hall.
+
+  `ShareScenePlacementTest` checks these rules for every sport × scene setting × Story/Post × map/no map, with a usual and a
+  tall panel and with the pill on either side; `ShareSceneRenderTest` checks them against the rendered card, and
+  `ShareSceneBottomRowRenderTest` that the panel lies on one plain colour.
 - **Renders:** the QA screenshots job draws the real share image (the app's `ShareCard`) with synthetic data in any sport,
   format, style, background and scene (`share-image`, `android/docs/qa-screenshots.md` "Share image"). No renders are
   kept in the repository, because they would show an older image after the next change of the scenes.
@@ -459,8 +479,8 @@ image. Nothing changes in Garmin Connect: the join exists in Saltboard only (ADR
 - **Tracks:** one per part in its own color and line style (solid, dashed, dotted, dash and dot) with its number at the
   start, so parts differ without color too; no line crosses a break. Numbers at the same spot move side by side. Run
   numbers are left out. "Hide start and end" trims every part at both its ends.
-- **Sizes:** the strip makes the panel taller, so the map card is lower (`shareMapHeight`) and the pill stays above the
-  story's bottom zone. On every image the panel and the pill take the height they need first (Arabic letters are
+- **Sizes:** the strip makes the panel taller, so the map card is lower (`shareTopHeight`), but at least 280 px where the panel leaves
+  that much: the scene gives way first. The pill stays above the story's bottom zone. On every image the panel and the pill take the height they need first (Arabic letters are
   taller, a long title takes two lines) and the map card or the empty slot gives way, so the attribution is always
   whole. A story without a map has room for a larger panel. More than four parts continue on a second row.
 - **What only holds for some parts is left out:** the name (its switch is hidden then), the place and the watch model. One
