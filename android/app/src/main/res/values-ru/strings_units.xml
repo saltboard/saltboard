@@ -265,8 +265,8 @@
         <item>@string/trends_active_kcal</item>
         <item>Активные килокалории</item>
         <item>@string/clock_format_12h</item>
-        <item>%1$s часов</item>
+        <item>%1$s-часовой</item>
         <item>@string/clock_format_24h</item>
-        <item>%1$s часа</item>
+        <item>%1$s-часовой</item>
     </string-array>
 </resources>

@@ -16,6 +16,8 @@ import io.github.saltboard.testing.Abbreviations
 import io.github.saltboard.testing.ShippedLanguageRule
 import io.github.saltboard.testing.settleUntil
 import io.github.saltboard.testing.talkBackText
+import java.time.DayOfWeek
+import java.time.format.TextStyle
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -78,9 +80,22 @@ class SpokenLabelsScreensTest(
             .flatMap { root -> root.children.map { it.talkBackText() } }
             .map(Bidi::strip)
         assertTrue("$read", read.sumOf { it.length } > FEWEST_LETTERS)
-        val short = read.flatMap { it.split(", ", ". ") }
+        val short = read.map(::withoutWeekdays).flatMap { it.split(", ", ". ") }
             .filter { Abbreviations.inText(folder, it).isNotEmpty() }
         assertEquals("read as written", emptyList<String>(), short.distinct())
+    }
+
+    /**
+     * [text] without the short names of its weekdays, alone between two commas or as a range: they
+     * come from the date formats and can look like a label ("śr." is also Polish for Wednesday).
+     */
+    private fun withoutWeekdays(text: String): String {
+        val locale = QaRequest.systemLocale(language)
+        val day = DayOfWeek.entries.joinToString("|", "(?:", ")") {
+            Regex.escape(it.getDisplayName(TextStyle.SHORT, locale))
+        }
+        return text.replace(Regex("$day\\s*–\\s*$day"), "")
+            .split(", ").filterNot { it.matches(Regex(day)) }.joinToString(", ")
     }
 
     companion object {

@@ -120,7 +120,9 @@ class StatTileTalkBackTest {
             useUnmergedTree = true,
         ).fetchSemanticsNodes()
         assertEquals(tiles.size, nodes.size)
-        nodes.zip(tiles).forEach { (node, tile) -> node.assertReadsOnly("Average heart rate, ${tile.second}") }
+        nodes.zip(tiles).forEach { (node, tile) ->
+            node.assertReadsOnly("Average heart rate, ${tile.second}")
+        }
     }
 
     /** A swim's "spm" is strokes, not steps. */
