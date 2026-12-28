@@ -35,15 +35,18 @@ gh api -X PATCH "repos/$REPO" \
   -F web_commit_signoff_required=false
 ```
 
-Actions: read-only `GITHUB_TOKEN` by default (workflows ask for more per job), Actions may not approve PRs,
+Actions: read-only `GITHUB_TOKEN` by default (workflows ask for more per job), Actions may open PRs,
 and **workflows from fork PRs need approval for all outside contributors**:
 
 ```sh
 gh api -X PUT "repos/$REPO/actions/permissions/workflow" \
-  -f default_workflow_permissions=read -F can_approve_pull_request_reviews=false
+  -f default_workflow_permissions=read -F can_approve_pull_request_reviews=true
 gh api -X PUT "repos/$REPO/actions/permissions/fork-pr-contributor-approval" \
   -f approval_policy=all_external_contributors
 ```
+
+The second value lets workflows open pull requests (the release PR without a token of its own, README screenshots).
+GitHub has one switch for that and for approving; the ruleset below wants a code owner's review, which no workflow gives.
 
 (UI check: Settings → Actions → General → "Fork pull request workflows from outside collaborators" →
 "Require approval for all outside collaborators", called "…all external contributors" in newer UIs. Dev builds do
@@ -97,8 +100,8 @@ gh label list --repo "$REPO" --limit 100
 2. **Dev signing**: follow the [Dev key](../android/docs/release-signing.md#dev-key) section: generate the dev
    key, create the environment **`dev`** (deployment branches: `main` only, no required reviewers) and paste its
    three secrets `DEV_KEYSTORE_BASE64`, `DEV_KEYSTORE_PASSWORD`, `DEV_KEY_ALIAS` in the browser. No backup.
-3. **release-please token** (recommended): pull requests opened with the default `GITHUB_TOKEN` do not start
-   other workflows, so the release PR would never get its required checks. Create a fine-grained personal
+3. **release-please token** (recommended): the checks of a pull request opened with the default
+   `GITHUB_TOKEN` wait until a person approves them, after every update of the release PR. Create a fine-grained personal
    access token (or a GitHub App) limited to `saltboard/saltboard` with *Contents: read and write* and
    *Pull requests: read and write*, then:
 
@@ -106,9 +109,8 @@ gh label list --repo "$REPO" --limit 100
    gh secret set RELEASE_PLEASE_TOKEN --repo "$REPO"     # paste the token
    ```
 
-   Without it, `release.yml` falls back to `GITHUB_TOKEN`; then allow Actions to create pull requests
-   (`gh api -X PUT "repos/$REPO/actions/permissions/workflow" -f default_workflow_permissions=read
-   -F can_approve_pull_request_reviews=true`) and push an empty commit to the release PR branch to start CI.
+   Without it, `release.yml` falls back to `GITHUB_TOKEN`; then click **Approve workflows to run** on the release PR.
+   The workflow README screenshots always works this way ([docs/screenshots/README.md](screenshots/README.md)).
 4. No other secrets: the public workflows never set `ORG_GRADLE_PROJECT_fitProductNames` (FIT SDK product names
    stay out of public builds until Garmin agrees in writing).
 

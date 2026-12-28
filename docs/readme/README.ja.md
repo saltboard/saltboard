@@ -38,7 +38,7 @@ Saltboard は、**あなた自身の** Garmin Connect のデータを、より�
 <a href="../screenshots/me-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="自分：長年にわたる VO2 Max、フィットネス年齢、安静時心拍数" src="../screenshots/me-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>共有用の画像</b><br>
-<a href="../screenshots/share-image.webp"><img alt="共有用の画像：ランニングのルート、距離、タイム、ペースと、夕暮れのビーチを走る人のイラスト" src="../screenshots/share-image.webp"></a>
+<a href="../screenshots/share-image.webp"><img alt="共有用の画像：ランニングのルート、距離、タイム、ペースと、昼間のビーチを走る人のイラスト" src="../screenshots/share-image.webp"></a>
 </td>
 </tr>
 </table>

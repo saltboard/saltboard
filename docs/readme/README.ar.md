@@ -40,7 +40,7 @@
 <a href="../screenshots/me-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="أنا: VO2max على مدى السنوات والعمر اللياقي ونبض الراحة" src="../screenshots/me-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>صورة للمشاركة</b><br>
-<a href="../screenshots/share-image.webp"><img alt="صورة للمشاركة: نشاط جري مع المسار والمسافة والمدة والوتيرة، وتحتها رسم لعدّاء على شاطئ عند الغروب" src="../screenshots/share-image.webp"></a>
+<a href="../screenshots/share-image.webp"><img alt="صورة للمشاركة: نشاط جري مع المسار والمسافة والمدة والوتيرة، وتحتها رسم لعدّاء على شاطئ في النهار" src="../screenshots/share-image.webp"></a>
 </td>
 </tr>
 </table>

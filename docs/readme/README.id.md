@@ -38,7 +38,7 @@ Datanya rekaan dan bukan milik orang sungguhan. Tangkapan layar menampilkan apli
 <a href="../screenshots/me-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="Saya: VO2max dari tahun ke tahun, usia kebugaran, dan denyut jantung istirahat" src="../screenshots/me-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>Gambar untuk dibagikan</b><br>
-<a href="../screenshots/share-image.webp"><img alt="Gambar untuk dibagikan: lari dengan rute, jarak, durasi, dan pace, di atas ilustrasi pelari di pantai saat matahari terbenam" src="../screenshots/share-image.webp"></a>
+<a href="../screenshots/share-image.webp"><img alt="Gambar untuk dibagikan: lari dengan rute, jarak, durasi, dan pace, di atas ilustrasi pelari di pantai pada siang hari" src="../screenshots/share-image.webp"></a>
 </td>
 </tr>
 </table>
