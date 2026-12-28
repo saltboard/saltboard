@@ -154,14 +154,18 @@ Generation fails when one of these rules is broken:
   touring, 0.83 (the armpit) for the classic stride, 0.90 (the mouth) for skating;
 - the back ski of the classic stride lifts its tail by 4 to 16 degrees, and the skis of a skating skier make a V;
 - a snowshoe is 0.32 to 0.40 of the height long, and the prints have the size of the shoes;
-- the gliding skate stands on the ice and the pushing one above it;
+- the gliding skate stands on the ice and the pushing one above it, and the reflection begins at the standing blade;
+- the toes of a snowboarder point to the nose and to the tail, and each highback stands behind its heel;
+- a carved track runs into the tail of its ski or board, in the same direction;
+- a shadow is whole above the scene's bottom row (`snow.cast`);
 - small wheels never stand in a scene with lying snow (`path_env` in `families.py`, `LocalSceneArtTest`).
 
 The sun of the winter is low: in the snow and in the bare winter everybody casts a long blue shadow away from it, towards the viewer
 (`snow.cast`, `land.stand`). It is not part of the core. The hat and the mittens of the land scenes cover the head and the hands, so
 the core stays the same in every setting (`land.warm`).
 
-Snow lies on top of the boughs and has buried the trunk; spruces stand in uneven groups. Peaks are white from the summit to the foot,
+Snow lies on top of the boughs, and a mound that fades into the ground has buried the trunk; trees cast the same kind of shadow as
+people (`snow.grove`), painted after the road on which it falls; spruces stand in uneven groups. Peaks are white from the summit to the foot,
 blue on the side away from the sun, with bands of dark rock under the ridges.
 
 ## Core and parts

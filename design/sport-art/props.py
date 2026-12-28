@@ -10,7 +10,7 @@ from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
 from figures import taper
-from snow import bare_tree, spruce
+from snow import bare_tree, grove, spruce
 
 MIN_SCALE = 0.7  # the smallest a prop is drawn in the share image
 
@@ -203,6 +203,10 @@ def beside(sc, x, y, far=False):
         return
     rows = [(x, y - 3, 0.62)] if far else [(x + 22, y - 4, 0.68), (x - 5, y, 1.08)]
     with sc.part('Prop', min_scale=MIN_SCALE):
+        if k in ('winter', 'bare'):
+            draw, size = (spruce, 70) if k == 'winter' else (bare_tree, 78)
+            grove(sc, draw, *((px, py, size * s) for px, py, s in rows))
+            return
         for i, (px, py, s) in enumerate(rows):
             if k == 'coast':
                 grass(sc, px - 6 * s, py, s * 1.1, i * 2)
@@ -211,10 +215,6 @@ def beside(sc, x, y, far=False):
                 tree(sc, px, py, s * 1.15)
             elif k == 'mountains':
                 pine(sc, px, py, s)
-            elif k == 'winter':
-                spruce(sc, px, py, 70 * s)
-            elif k == 'bare':
-                bare_tree(sc, px, py, 78 * s)
             elif i == len(rows) - 1:
                 acacia(sc, px, py, s * 1.25)
             else:

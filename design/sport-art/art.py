@@ -144,11 +144,6 @@ PAL = {
 }
 
 
-# The opacity of a person in the scene ink (light, dark): every scene script paints figures with it, and
-# gen_local_kt.py writes it for the contrast test of a figure on the road.
-FIGURE_ALPHA = {'light': 0.95, 'dark': 0.92}
-
-
 def sun_spans(sc, end=None):
     """Where the centre of the sun of [sc] may stand so that it is seen whole: from x to x, in steps of 4 units. A hill or
     peak in front (any wide shape painted later, up to layer [end]) may rise over at most 0.4 of it and must do so evenly,
@@ -194,6 +189,7 @@ class Scene:
         self.lines = []  # boxes along the ropes and kite lines of the core
         # What the share image may move, scale or leave out (`part`): dicts of kind, layers, box and min_scale.
         self.parts = []
+        self.loose = set()  # layers of a part that need not be whole: the shadow of a tree and the snow at its foot
         self.fine = False  # whether what is painted now keeps the FINE outline
 
     @contextlib.contextmanager
@@ -230,13 +226,15 @@ class Scene:
         - 'Scenery' (the small trees of a row): stays where it is, and goes when an edge would cut it
         - 'Window': stays, and goes when the text panel would hide a piece of it
 
-        [whole] is the geometry that must be whole; by default all that is painted."""
+        [whole] is the geometry that must be whole; by default all that is painted but the [loose] layers."""
         n = len(self.layers)
         with self.finely() if kind in ('Prop', 'Landmark') else contextlib.nullcontext():
             yield
         layers = list(range(n, len(self.layers)))
         bounds = whole.bounds if whole is not None else None
         painted = unary_union([self.layers[i][0] for i in layers]).bounds
+        if self.loose.intersection(layers) and not bounds:
+            bounds = unary_union([self.layers[i][0] for i in layers if i not in self.loose]).bounds
         self.parts.append(dict(kind=kind, layers=layers, box=bounds or painted, painted=painted, min_scale=min_scale))
 
     def sun(self, g):
@@ -271,10 +269,10 @@ class Scene:
         self.mark(g)
 
     def figure(self, g):
-        """A person (figures.py) in the scene ink at FIGURE_ALPHA; part of the core."""
+        """A person in the scene ink, opaque, so that nothing behind shines through; part of the core."""
         self.person = join(self.person, g.bounds)
         with self.finely():
-            self.addp(g, 'ink', FIGURE_ALPHA['light'], FIGURE_ALPHA['dark'])
+            self.addp(g, 'ink')
         self.mark(g)
 
 

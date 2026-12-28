@@ -5,7 +5,7 @@
 sports on land."""
 import settings
 from art import PAL, solid
-from land import beside_both
+from land import COLD, beside_both
 from settings import LocalScene
 
 APP_SETTINGS = ['tropical'] + settings.SETTINGS
@@ -29,6 +29,13 @@ class FamScene(LocalScene):
 
 
 def land_env(sc, ground_y=150):
-    """The setting's sky, backdrop, ground and side props: a group of them, and a smaller one on the side of the sun."""
+    """The setting's sky, backdrop, ground and side props."""
     settings.env(sc, ground_y)
+    if sc.setting not in COLD:
+        beside_land(sc)
+
+
+def beside_land(sc):
+    """The side props: a group of them, and a smaller one on the side of the sun. In winter a scene paints them after its road, on
+    which their long shadows fall."""
     beside_both(sc, 196, 392, 164, 163)

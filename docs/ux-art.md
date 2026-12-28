@@ -252,18 +252,20 @@ degree towards the equator.
 | Months | Sea level from: air from the sea | air from the land | At 35° |
 |---|--:|--:|--:|
 | December to February | 59° | 43° | 1800 m |
-| November, March | 62° | 56° | 2300 m |
+| November | 66° | 56° | 2800 m |
+| March | 64° | 50° | 2300 m |
 | April | 66° | 62° | 2800 m |
 | May to October | no snow | no snow | |
 
-| Month | Snow | No snow |
+| Month | Snow (unit tests) | No snow |
 |---|---|---|
 | January | Oslo, Helsinki, Warsaw, Moscow, Montreal, Minneapolis, Denver, Sapporo, Chamonix, Zakopane | Paris, Copenhagen, Edinburgh, Hamburg, Berlin, Milan, Vancouver, New York, Beijing |
-| March | Moscow, Zakopane, the Alps at 2000 m, Tromsø, Kiruna, Rovaniemi | Oslo, Warsaw, Montreal, Denver, Chamonix |
+| November | Moscow, the Alps at 2000 m, Tromsø, Kiruna, Rovaniemi | Oslo, Helsinki, Warsaw, Zakopane, Montreal, Denver, Sapporo, Chamonix |
+| March | Moscow, Warsaw, Zakopane, Denver, the Alps at 2000 m, Tromsø, Kiruna, Rovaniemi | Oslo, Helsinki, Montreal, Chamonix, Berlin |
 | April | the Alps at 2000 m, Tromsø, Kiruna, Rovaniemi | Moscow, Oslo, Helsinki, Zakopane, Chamonix |
 
-It says what is usual, not what the weather was: the app knows no weather and asks no one for it. It is wrong in places that differ from
-their latitude: mild Bergen counts as snowy, and a snowy day in Berlin or Boston does not show.
+It says what is usual, not what the weather was: the app knows no weather and asks no one for it. A rule this coarse misses single
+places that differ from others at their latitude: mild Bergen counts as snowy in January, and a snowy day in Berlin or Boston does not show.
 
 Other examples (unit tests): Dubai in December → Tropical; Lisbon in July → Coast; Chamonix at 2500 m in August → Mountains; the ski
 fields above Queenstown in July → Winter; Riyadh → Desert; no GPS → Tropical. It is coarse on purpose:

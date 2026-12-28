@@ -13,6 +13,7 @@
 They look the same in every setting but the tropical one, Surf mode's twist: the snow runs down to a warm sea, with a palm
 under snow and a surfboard stuck in it like a pair of skis outside a lodge."""
 import math
+import random
 
 from shapely import affinity
 from shapely.geometry import Point, box
@@ -24,8 +25,8 @@ import winter_figures as people
 from art import HORIZON, PAL, VH, X0, X1, board, lin, stroke, wave_y
 from family_scene import FamScene
 from settings import fill_below, line
-from snow import cast, drifts, forest, spruce
-from water_gear import curve, plume, ribbon
+from snow import cast, drifts, forest, grove, spruce
+from water_gear import curve, drops, ribbon
 
 H = 45  # the height of the people
 LOW = 48  # of those who ride or skate low, so that they are as large in the picture as the others
@@ -128,11 +129,9 @@ def beside_trail(sc, big=(386, 165, 74), small=(405, 167, 46), far=(196, 161, 44
     if sc.app_setting == 'tropical':
         twist_props(sc, palm_x=190, palm_y=far[1], board_x=412, board_y=big[1])
         return
-    with sc.part('Prop', min_scale=props.MIN_SCALE):
-        spruce(sc, *big)
-        spruce(sc, *small)
-    with sc.part('Prop', min_scale=props.MIN_SCALE):
-        spruce(sc, *far)
+    for group in ((big, small), (far,)):
+        with sc.part('Prop', min_scale=props.MIN_SCALE):
+            grove(sc, spruce, *group)
 
 
 # ------------------------------------------------------------------ people
@@ -175,22 +174,38 @@ def piste(sc):
         return
     for x, h in ((368, 46), (384, 30), (150, 38)):
         with sc.part('Scenery'):
-            spruce(sc, x, wave_y(PISTE, x) + 3, h)
+            grove(sc, spruce, (x, wave_y(PISTE, x) + 3, h))
 
 
-def carved(sc, points, apart, width):
-    """The track that the edges cut into the snow: one line for each edge, along a curve through [points]."""
-    mid = curve(points, 8)
-    lines = [ribbon([(x + dx, y + dy) for x, y in mid], [0.3, width * 0.7, width]) for dx, dy in apart]
+def carved(sc, points, tails, fall, width):
+    """The track that the edges cut into the snow: a curve through [points] and on into each of the [tails], where it runs [fall]
+    degrees downhill like the ski that cuts it."""
+    c, s = math.cos(math.radians(fall)), math.sin(math.radians(fall))
+    lines = []
+    for x, y in tails:
+        dx, dy = x - tails[-1][0], y - tails[-1][1]
+        mid = curve([(px + dx, py + dy) for px, py in points] + [(x - d * c, y - d * s) for d in (18, 9, 0)], 8)
+        (ax, ay), (bx, by) = mid[-3], mid[-1]
+        assert abs(math.degrees(math.atan2(by - ay, bx - ax)) - fall) < 4, 'a track does not run into its ski'
+        lines.append(ribbon(mid, [0.3, width * 0.7, width]))
     sc.addp(unary_union(lines), 'print', 0.95, 0.95)
 
 
 def spray(sc, x, y, reach, rise, seed):
     """Snow that the edge throws up behind the tail, bright where the sun comes through. It stays low."""
-    snow = plume(x, y, -1, reach, rise, seed=seed, size=0.9)
+    r = random.Random(seed)
+    jets, bright = [], []
+    for i in range(9):
+        # Each jet leaves the edge a little farther back, rises and falls over; between them the snow behind shows through.
+        up, far = r.uniform(0.25, 1.0), r.uniform(0.62, 1.0)
+        a = x - 1.3 * i
+        path = curve([(a, y - 0.3 * i), (a - 0.45 * far * reach, y - 0.75 * up * rise), (a - 0.85 * far * reach, y - 0.8 * up * rise + 0.1 * rise)], 4)
+        (jets if i % 3 else bright).append(ribbon(path, [0.8, 1.7, 0.4]))
+    dust = drops(x - 0.35 * reach, y - 0.2 * rise, -1, 0.75 * reach, rise, n=16, size=0.62, seed=seed, start=8, end=62)
+    snow = unary_union(jets + [dust])
     sc.addp(snow, 'spray')
-    sc.mark(snow)
-    sc.addp(affinity.translate(affinity.scale(snow, 0.72, 0.62, origin=(x, y)), -2, -1.2).intersection(snow), 'snow', 0.95, 0.9)
+    sc.addp(unary_union(bright), 'snow', 0.95, 0.95)
+    sc.mark(snow, *bright)
 
 
 def alpine_ski(k):
@@ -200,12 +215,12 @@ def alpine_ski(k):
     piste(sc)
     x, y = 288, 184
     s = people.alpine_skier(x, y, H, 22)
-    carved(sc, [(206, 146), (244, 150), (264, 156), (248, 164), (218, 170), (212, 177), (238, 183), (272, 184)], ((0, 0), (5, -3.6)), 1.6)
+    carved(sc, [(200, 144), (234, 146), (248, 151), (234, 156), (214, 160), (218, 165)], s['tails'], 22, 1.6)
     shadow(sc, x + 4, y + 3, s['body'].shape, s['skis'], s['poles'])
     spray(sc, x - 8, y + 9, 34, 13, 4)
-    sc.gear(unary_union(s['poles']), 'ink', 0.95, 0.9)
+    sc.gear(unary_union(s['poles']), 'ink')
     for i in (0, 1):
-        sc.gear(s['bases'][i], 'ink', 0.95, 0.75)
+        sc.gear(s['bases'][i], 'ink')
         sc.gear(s['skis'][i], 'accent')
     sc.figure(s['body'].shape)
     sc.gear(unary_union(s['boots']), 'accent2')
@@ -220,14 +235,14 @@ def snowboard(k):
     piste(sc)
     x, y = 300, 190
     s = people.snowboarder(x, y, LOW, 13)
-    carved(sc, [(196, 158), (222, 168), (246, 178), (282, 186.5)], ((0, 0),), 3.4)
+    carved(sc, [(186, 154), (214, 163), (236, 173)], s['tails'], 13, 3.0)
     shadow(sc, x, y, s['body'].shape, s['board'])
     spray(sc, x - 10, y + 1, 36, 19, 6)
-    sc.gear(s['base'], 'ink', 0.95, 0.75)
+    sc.gear(s['base'], 'ink')
     sc.gear(s['board'], 'accent3')
     sc.figure(s['body'].shape)
     sc.gear(unary_union(s['boots']), 'accent2')
-    sc.gear(unary_union(s['binds']), 'ink', 0.95, 0.9)
+    sc.gear(unary_union(s['binds']), 'ink')
     wear(sc, s['body'], s['lean'], 'accent3', LOW)
     return sc
 
@@ -251,8 +266,8 @@ def ski_touring(k):
             'print', 0.95, 0.95)
     f = s['figure']
     shadow(sc, x + 6, y, f.body.shape, s['pack'], s['skis'])
-    sc.gear(unary_union(s['poles']), 'ink', 0.95, 0.9)
-    sc.gear(unary_union(s['skins']), 'ink', 0.95, 0.9)
+    sc.gear(unary_union(s['poles']), 'ink')
+    sc.gear(unary_union(s['skins']), 'ink')
     sc.gear(unary_union(s['skis']), 'accent2')
     sc.figure(f.body.shape)
     sc.gear(unary_union(s['boots']), 'accent3')
@@ -266,16 +281,16 @@ def xc_ski(k):
     sc = FamScene('Cross-country skiing (classic): the diagonal stride in the groomed tracks', k, 'winter')
     forest_env(sc)
     sc.foreground()
-    beside_trail(sc)
     x, y = 304, 189
     sc.addp(box(X0, y - 20, X1, y + 9), 'snow', 0.8, 0.12)
     for row in (y - 14.5, y - 11, y + 0.8, y + 5.2):
         sc.addp(box(X0, row - 0.8, X1, row + 0.8), 'print', 0.95, 0.95)
         sc.addp(box(X0, row + 0.8, X1, row + 1.5), 'snow', 1.0, 0.35)
+    beside_trail(sc)
     s = people.classic_skier(x, y, H)
     f = s['figure']
     shadow(sc, x, y, f.body.shape, s['skis'], s['poles'])
-    sc.gear(unary_union(s['poles']), 'ink', 0.95, 0.9)
+    sc.gear(unary_union(s['poles']), 'ink')
     sc.gear(unary_union(s['skis']), 'accent')
     sc.figure(f.body.shape)
     wear(sc, f.body, s['lean'])
@@ -286,7 +301,6 @@ def xc_skate(k):
     sc = FamScene('Cross-country skiing (skating): a push off the turned-out ski, both poles planted', k, 'winter')
     forest_env(sc)
     sc.foreground()
-    beside_trail(sc)
     x, y = 300, 191
     # The ribs of the groomer, wider apart towards the viewer.
     sc.addp(box(X0, y - 23, X1, y + 17), 'snow', 0.9, 0.12)
@@ -302,10 +316,11 @@ def xc_skate(k):
         at = x - 32 - 17 * i
         marks.append(ribbon([(at - 13, y - 2.5), (at + 13, y - 11)] if i % 2 else [(at - 13, y - 0.5), (at + 13, y + 9)], [0.8, 2.6, 0.8]))
     sc.addp(unary_union(marks), 'print', 1.0, 1.0)
+    beside_trail(sc)
     s = people.skate_skier(x, y, H)
     f = s['figure']
     shadow(sc, x, y, f.body.shape, s['skis'], s['poles'])
-    sc.gear(unary_union(s['poles']), 'ink', 0.95, 0.9)
+    sc.gear(unary_union(s['poles']), 'ink')
     sc.gear(unary_union(s['skis']), 'accent3')
     sc.figure(f.body.shape)
     wear(sc, f.body, s['lean'], 'accent3')
@@ -333,7 +348,7 @@ def snowshoe(k):
     sc.addp(unary_union(prints), 'print', 0.95, 0.95)
     sc.addp(unary_union(walls), 'cast', 0.75, 0.9)
     shadow(sc, x, y, f.body.shape, s['shoes'], s['poles'])
-    sc.gear(unary_union(s['poles']), 'ink', 0.95, 0.9)
+    sc.gear(unary_union(s['poles']), 'ink')
     sc.gear(unary_union(s['shoes']), 'accent')
     sc.gear(unary_union(s['webs']), 'accent2')
     sc.figure(f.body.shape)
@@ -364,12 +379,14 @@ def ice_skate(k):
     sc.addp(unary_union([ribbon(curve(c), [0.3, 1.1, 0.8]) for c in cuts]), 'snow', 0.95, 0.75)
     s = people.ice_skater(x, y, LOW)
     f = s['figure']
-    mirrored = affinity.scale(unary_union([f.body.shape, *s['boots']]), 1, -0.55, origin=(x, y + 0.6)).simplify(0.3)
+    # The reflection begins right under the blade that stands on the ice.
+    mirrored = affinity.scale(unary_union([f.body.shape, *s['boots'], *s['blades']]), 1, -0.38, origin=(x, s['blades'][0].bounds[3])).simplify(0.2)
+    assert mirrored.distance(s['blades'][0]) < 0.3 and mirrored.bounds[3] < 206, 'the reflection does not touch the blade'
     sc.addp(mirrored.intersection(ice), 'cast', 0.40, 0.5)
     sc.addg(fill_below(near), 'ground', 204, VH)
     sc.addp(stroke(near, 1.4), 'snow', 1.0, 0.75)
     sc.figure(f.body.shape)
-    sc.gear(unary_union(s['blades']), 'ink', 0.95, 0.9)
+    sc.gear(unary_union(s['blades']), 'ink')
     sc.gear(unary_union(s['boots']), 'accent3')
     wear(sc, f.body, s['lean'], 'accent3', LOW)
     return sc

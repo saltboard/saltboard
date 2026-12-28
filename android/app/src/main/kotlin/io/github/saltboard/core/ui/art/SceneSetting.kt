@@ -165,19 +165,23 @@ object SceneClassifier {
         /** December to February. */
         Winter(59.0, 43.0, 1800.0),
 
-        /** November and March. */
-        Edge(62.0, 56.0, 2300.0),
+        /** November: the ground is still warm. */
+        Early(66.0, 56.0, 2800.0),
+
+        /** March: what fell in the winter still lies. */
+        Late(64.0, 50.0, 2300.0),
 
         /** April: the far north and the high mountains. */
-        Late(66.0, 62.0, 2800.0),
+        Spring(66.0, 62.0, 2800.0),
     }
 
     /** The season of [date], half a year later in the [south]; null when there is no snow to expect. */
     private fun season(date: LocalDate, south: Boolean): SnowSeason? =
         when (if (south) (date.monthValue + 5) % 12 + 1 else date.monthValue) {
             12, 1, 2 -> SnowSeason.Winter
-            11, 3 -> SnowSeason.Edge
-            4 -> SnowSeason.Late
+            11 -> SnowSeason.Early
+            3 -> SnowSeason.Late
+            4 -> SnowSeason.Spring
             else -> null
         }
 

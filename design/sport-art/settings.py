@@ -83,7 +83,7 @@ SET = {
                      far=g2('#2A4A63', '#1F3D55'), w1='#1E3C55', w2='#183349', w3='#132A3E', w4='#0E2132',
                      ground=g2('#47607F', '#2C4260'), ground2='#2A3F5B', back1='#3A526F', back2='#2C425E',
                      prop='#0F2B2C', prop2='#0A2122', trunk='#3E3024', path='#374E6B', print='#24384F',
-                     road='#30445C', snow='#8FA8C4', peak='#6D87A6', rock='#1B2C41', cast='#16283F', spray='#8FA8C4',
+                     road='#30445C', snow='#8FA8C4', peak='#6D87A6', rock='#1B2C41', cast='#16283F', spray='#6E89A8',
                      ice=[(0, '#27506B', 1), (1, '#163850', 1)], crack='#7FA6BF',
                      paving='#30445C', kerb='#8FA8C4', stone='#55657A', stone2='#435166'),
     },

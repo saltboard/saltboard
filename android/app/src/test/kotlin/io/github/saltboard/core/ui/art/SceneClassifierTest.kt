@@ -175,10 +175,20 @@ class SceneClassifierTest {
     )
 
     @Test
-    fun inMarchSnowIsLeftInTheColdInlandTheNorthAndTheMountains() = assertSnow(
+    fun inNovemberSnowHasComeOnlyToTheFarNorthTheColdInlandAndTheHighMountains() = assertSnow(
+        "2026-11-15",
+        snowy = listOf(moscow, highAlps, tromso, kiruna, rovaniemi),
+        bare = listOf(
+            oslo, helsinki, warsaw, zakopane, montreal, minneapolis, denver, sapporo, chamonix,
+            paris, copenhagen, edinburgh, berlin,
+        ),
+    )
+
+    @Test
+    fun inMarchMoreSnowIsLeftThanNovemberBrings() = assertSnow(
         "2027-03-10",
-        snowy = listOf(moscow, zakopane, highAlps, tromso, kiruna, rovaniemi),
-        bare = listOf(oslo, warsaw, montreal, denver, paris, copenhagen, edinburgh, chamonix),
+        snowy = listOf(moscow, warsaw, zakopane, denver, highAlps, tromso, kiruna, rovaniemi),
+        bare = listOf(oslo, helsinki, montreal, paris, copenhagen, edinburgh, berlin, chamonix),
     )
 
     @Test

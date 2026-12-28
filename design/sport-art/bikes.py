@@ -152,11 +152,11 @@ def turned(b, degrees, origin):
 def add_bike(sc, b, frame='accent'):
     """Paints a bike: wheels and parts in ink, the frame and the helmet in the [frame] colour, then the rider with
     white shoes, which keep the pedalling feet readable in front of the chain."""
-    sc.gear(b['wheels'], 'ink', 0.95, 0.9)
+    sc.gear(b['wheels'], 'ink')
     if 'trainer' in b:
         sc.gear(b['trainer'], 'ink', 0.8, 0.75)
     sc.gear(b['frame'], frame)
-    sc.gear(b['parts'], 'ink', 0.95, 0.9)
+    sc.gear(b['parts'], 'ink')
     sc.figure(b['rider'])
     sc.gear(b['shoes'], 'deck')
     if 'helmet' in b:

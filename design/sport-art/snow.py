@@ -10,23 +10,29 @@ from shapely import affinity
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
-from art import HORIZON, VH, X0, X1
+from art import HORIZON, VH, X0, X1, lin
 from figures import taper
 
 # Loose stones and small trees stand here only: the share image never shows more of a land scene (`ShareScenePlacementTest`).
+LOWEST, REACH = 210, 15  # the lowest row of a shadow, above the scene's bottom row (art.check_bottom_row), and how far below the foot
+# it may end: a post shows no more before its text panel
 SEEN = (-60, 660)
 
 
 # ------------------------------------------------------------------ shadows
 def cast(g, x, y, sun_x, length=0.9):
     """The shadow of [g], which stands at (x, y), on level snow: away from the sun that lies on the horizon at [sun_x], so towards the
-    viewer. [length]: that of the shadow of something one unit high."""
+    viewer. [length]: that of the shadow of something one unit high. It lies flatter where there is little room, so that it
+    is whole."""
     dx, dy = x - sun_x, (y - HORIZON) * 0.9
     ln = math.hypot(dx, dy)
-    kx, ky = dx / ln * length, dy / ln * length * 0.72
+    low = min(LOWEST, y + REACH)
+    kx, ky = dx / ln * length, min(dy / ln * length * 0.72, (low - y) / (y - g.bounds[1]))
     # A point u above the foot lands kx * u beside it and ky * u in front of it.
     flat = affinity.affine_transform(g, [1, -kx, 0, -ky, kx * y, y + ky * y])
-    return flat.simplify(0.45).buffer(0).intersection(box(X0, 0, X1, 211.5))
+    flat = flat.simplify(0.45).buffer(0)
+    assert flat.bounds[3] <= low + 1.5, 'a shadow is cut off at the bottom'
+    return flat
 
 
 # ------------------------------------------------------------------ trees
@@ -61,11 +67,24 @@ def spruce(sc, x, y, h):
     snow = unary_union(snow)
     sc.addp(snow, 'snow')
     sc.addp(snow.intersection(shade), 'back2', 0.75, 0.6)
-    drift = Point(0, 0).buffer(1, quad_segs=6).intersection(box(-2, -2, 2, 0.35))
-    sc.addp(affinity.translate(affinity.scale(drift, 0.27 * h, 0.075 * h, origin=(0, 0)), x, y + 0.01 * h), 'snow')
+    # An uneven mound hides the foot and fades into the snow around it.
+    mound = Polygon([(x + px * h, y - up * h) for px, up in MOUND])
+    paints = [lin(0, y - 0.09 * h, 0, y + 0.05 * h, (0, c, 1), (0.45, c, 1), (1, c, 0)) for c in (sc.P['light']['snow'], sc.P['dark']['snow'])]
+    sc.add(mound, *paints)
+    sc.loose.add(len(sc.layers) - 1)
 
 
-def bare_tree(sc, x, y, h):
+MOUND = [(-0.304, -0.045), (-0.251, -0.01), (-0.205, 0.035), (-0.152, 0.05), (-0.099, 0.04), (-0.038, 0.075),
+         (0.03, 0.085), (0.084, 0.055), (0.129, 0.06), (0.19, 0.03), (0.258, -0.005), (0.319, -0.045)]  # its outline in shares of the height of the tree
+
+
+def snowy_side(x, y, h, tiers):
+    """The snow on the side of the light on a small spruce: [tiers] are (half width, foot, top) in shares of its height."""
+    return [Polygon([(x, y - top * h), (x - w * h, y - low * h), (x - 0.45 * w * h, y - (low + 0.03) * h), (x + 0.3 * w * h, y - (top - 0.42 * (top - low)) * h)])
+            for w, low, top in tiers]
+
+
+def bare_shape(x, y, h):
     """A tree without its leaves: a trunk that forks into boughs and twigs."""
     limbs = []
 
@@ -78,7 +97,23 @@ def bare_tree(sc, x, y, h):
                      r * 0.60, depth - 1)
 
     grow(x, y, 2, 0.34 * h, 0.032 * h, 3)
-    sc.addp(unary_union(limbs), 'prop')
+    return unary_union(limbs)
+
+
+def bare_tree(sc, x, y, h):
+    sc.addp(bare_shape(x, y, h), 'prop')
+
+
+def grove(sc, draw, *each):
+    """Trees in a group, each (x, y, height), after the shadows of all of them, so that none falls on a tree. [draw]: `spruce` or
+    `bare_tree`. The light is that of the people (`cast`); as the trees stand farther away, their shadows are
+    shorter. That of a tree near the sun falls away from it, so that it is not in the way of the sun."""
+    for x, y, h in each:
+        shape = unary_union([_bough(x, y, h, *t) for t in TIERS]) if draw is spruce else bare_shape(x, y, h)
+        sc.addp(cast(shape, x, y, min(sc.sun_x, x - 60) if sc.sun_x < 300 else sc.sun_x, length=0.55), 'cast', 0.42 if sc.setting == 'winter' else 0.3, 0.6)
+        sc.loose.add(len(sc.layers) - 1)
+    for tree in each:
+        draw(sc, *tree)
 
 
 def forest(sc, foot, size, seed, gap=(0.6, 1.15), clear=()):
@@ -93,9 +128,7 @@ def forest(sc, foot, size, seed, gap=(0.6, 1.15), clear=()):
             tiers = [Polygon([(x - w * h, y - low * h), (x, y - top * h), (x + w * h, y - low * h)]) for w, low, top in
                      ((0.26, 0.0, 0.62), (0.19, 0.34, 1.0))]
             trees += tiers
-            # Snow on the boughs of the side of the light.
-            white += [Polygon([(x, y - top * h), (x - w * h, y - low * h), (x - 0.45 * w * h, y - (low + 0.03) * h), (x + 0.3 * w * h, y - (top - 0.42 * (top - low)) * h)])
-                      for w, low, top in ((0.26, 0.0, 0.62), (0.19, 0.34, 1.0))]
+            white += snowy_side(x, y, h, ((0.26, 0.0, 0.62), (0.19, 0.34, 1.0)))
         x += h * r.uniform(*gap) + (r.uniform(6, 26) if r.random() < 0.16 else 0)
     trees = unary_union(trees)
     sc.addp(trees, 'prop', 0.92, 0.95)

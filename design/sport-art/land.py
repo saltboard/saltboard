@@ -336,7 +336,7 @@ def hike(k):
         props.stones(sc, [(262, 192, 2.2), (330, 200, 2.6), (339, 200.5, 1.6), (210, 198, 2.0), (384, 190, 2.4)])
     x, y, h = HIKE_AT
     f, pack, poles = hiker(x, y + 3.6, h, HIKE_SLOPE)
-    sc.gear(poles, 'ink', 0.9, 0.85)
+    sc.gear(poles, 'ink')
     sc.gear(pack, 'accent')
     add_person(sc, f, path, f.body.shoes, under=(-0.3, 0.3), slope=HIKE_SLOPE)
     warm(sc, f.body, h, 6, 'accent2')
@@ -368,7 +368,8 @@ def bike(k):
     if k in BY_THE_SEA:
         sc.addp(fill_below(line(161, 0.8, 90, 0.7)), 'verge')
         sc.addp(box(X0, 166.4, X1, 169), 'kerb')
-    beside_both(sc, 214, 396, 165, 165)
+    if k != 'winter':
+        beside_both(sc, 214, 396, 165, 165)
     sc.addp(box(X0, 168, X1, 187), 'road')
     if k == 'winter':
         wheel_tracks(sc, (173, 180))
@@ -376,6 +377,9 @@ def bike(k):
     else:
         sc.addp(unary_union([stroke([(x, 176), (x + 14, 176)], 1.5) for x in range(X0, X1, 40)]), 'dash', 0.9)
     sc.addg(box(X0, 187, X1, VH + 2), 'ground', 150, VH)
+    if k == 'winter':
+        # After the road, on which their long shadows fall.
+        beside_both(sc, 214, 396, 165, 165)
     ride(sc, road_bike(*BIKE_AT), bike_shadow(*BIKE_AT), 'accent')
     return sc
 

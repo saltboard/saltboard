@@ -51,8 +51,12 @@ def mittens(body, h):
 
 def dressed(f):
     """The figure in a winter jacket, whose hem hangs over the hips."""
-    hem = Polygon([f.back(0.3, 0.058), f.back(0.1, 0.082), f.back(-0.16, 0.112), f.back(-0.2, -0.09), f.back(0.1, -0.085),
-                   f.back(0.3, -0.07)]).buffer(0.008 * f.h, quad_segs=4)
+    # Low over the knee the jacket lies close to the back; its corners are round either way.
+    (hx, hy), (nx, ny) = f.body.hip, f.neck
+    low = math.degrees(math.atan2(abs(nx - hx), hy - ny)) > 28
+    hem = Polygon([f.back(0.3, 0.058), f.back(0.1, 0.066 if low else 0.082), f.back(-0.1 if low else -0.16, 0.05 if low else 0.112), f.back(-0.2, -0.09),
+                   f.back(0.1, -0.085), f.back(0.3, -0.07)])
+    hem = hem.buffer(-0.022 * f.h, quad_segs=5).buffer(0.03 * f.h, quad_segs=5)
     shape = f.body.shape.union(hem).buffer(0.02 * f.h, quad_segs=6).buffer(-0.02 * f.h, quad_segs=6)
     return replace(f, body=replace(f.body, shape=shape))
 
@@ -135,10 +139,11 @@ def striding(x, y, h, slope, lean, front, back, arms, apart=0.0, **pose):
     return f, lambda px: y - (px - x) * rise
 
 
-def boot(ankle, down, h, cuff=0.10, sole=0.02):
-    """A stiff boot over the foot and the lower shin. [down]: the angle of its sole; the cuff leans a little forward."""
+def boot(ankle, down, h, cuff=0.10, sole=0.02, toe=1):
+    """A stiff boot over the foot and the lower shin. [down]: the angle of its sole; the cuff leans a little forward. [toe]: 1 when it
+    points to the right, -1 to the left."""
     pts = [(-0.05, SOLE + sole), (-0.052, -0.01), (-0.03, -cuff), (0.045, -cuff - 0.008), (0.052, -0.02), (0.098, 0.008), (0.112, SOLE + sole)]
-    return Polygon([(ankle[0] + dx * h, ankle[1] + dy * h) for dx, dy in (turn(px, py, down) for px, py in pts)]).buffer(0.006 * h, quad_segs=3)
+    return Polygon([(ankle[0] + dx * h, ankle[1] + dy * h) for dx, dy in (turn(toe * px, py, down) for px, py in pts)]).buffer(0.006 * h, quad_segs=3)
 
 
 # ------------------------------------------------------------------ the sports
@@ -216,8 +221,8 @@ def ice_skate(ankle, down, h):
         dx, dy = turn(px, py, down)
         return ankle[0] + dx * h, ankle[1] + dy * h
 
-    shoe = Polygon([at(*p) for p in ((-0.048, 0.045), (-0.05, -0.02), (-0.042, -0.105), (0.04, -0.105), (0.046, -0.02), (0.098, 0.004),
-                                     (0.114, 0.045))]).buffer(0.008 * h, quad_segs=4)
+    shoe = Polygon([at(*p) for p in ((-0.052, 0.045), (-0.05, 0.012), (-0.032, -0.03), (-0.037, -0.105), (0.036, -0.105), (0.034, -0.034),
+                                     (0.056, -0.002), (0.1, 0.012), (0.114, 0.045))]).buffer(0.008 * h, quad_segs=4)
     blade = unary_union([stroke_line([at(-0.09, 0.079), at(0.13, 0.079), at(0.155, 0.064)], 0.016 * h),
                          stroke_line([at(-0.025, 0.05), at(-0.032, 0.079)], 0.02 * h), stroke_line([at(0.07, 0.05), at(0.076, 0.079)], 0.02 * h)])
     return shoe, blade
@@ -247,7 +252,7 @@ def alpine_skier(x, y, h, fall):
     """A skier in a carved turn, coming down to the right and towards the viewer: both skis parallel on their edges, the legs inclined
     into the turn with the outer one, nearer to us, almost straight, the upper body above them, the hands wide and in front, a pole in
     each. [fall]: how steep the skis run, in degrees; (x, y): the ankle of the outer boot.
-    Returns dict(body, skis, bases, boots, poles)."""
+    Returns dict(body, skis, bases, boots, poles, tails)."""
     def P(dx, up):
         return x + dx * h, y - up * h
 
@@ -259,13 +264,15 @@ def alpine_skier(x, y, h, fall):
     assert body.knee_flex[1] < body.knee_flex[0], 'the outer leg carries the turn: %s' % (body.knee_flex,)
     incline = math.degrees(math.atan2(hip[0] - outer[0], outer[1] - hip[1]))
     assert 18 <= incline <= 40, 'the legs lean by %.0f degrees' % incline
-    pairs = []
+    pairs, tails = [], []
     for ax, ay in (inner, outer):
         dx, dy = turn(0.03, SOLE + 0.03, fall)
         pairs.append(edged((ax + dx * h, ay + dy * h), fall, 0.92 * h, 0.036 * h, back=0.5))
+        tx, ty = turn(-0.45 * h, 0, fall)
+        tails.append((ax + dx * h + tx, ay + dy * h + ty))
     poles = [stick(hd, (hd[0] + dx * h, hd[1] + dy * h), h) for hd, (dx, dy) in zip(hands, (_pole(152), _pole(160)))]
     return dict(body=body, skis=[a for a, _ in pairs], bases=[b for _, b in pairs], boots=[boot(a, fall, h, cuff=0.115) for a in (inner, outer)],
-                poles=poles, lean=14)
+                poles=poles, lean=14, tails=tails)
 
 
 def _pole(angle):
@@ -276,14 +283,14 @@ def _pole(angle):
 def snowboarder(x, y, h, fall):
     """A snowboarder on the edge of the board: sideways, a foot over each binding, the knees bent over the toes, towards us, the hips
     low between the feet, the shoulders along the board, the front arm to the nose and the head turned there.
-    (x, y): the middle of the board. Returns dict(body, board, base, binds, boots)."""
+    (x, y): the middle of the board. Returns dict(body, board, base, binds, boots, tails)."""
     def P(dx, up):
         a, b = turn(dx, -up, fall)
         return x + a * h, y + b * h
 
     front, back = P(0.175, 0.075), P(-0.175, 0.075)
     hip, neck = P(-0.02, 0.375), P(0.085, 0.655)
-    soles = (tuple(turn(dx, dy, fall + 4) for dx, dy in ((-0.035, 0.028), (0.045, 0.03))), tuple(turn(dx, dy, fall - 4) for dx, dy in ((-0.045, 0.03), (0.035, 0.028))))
+    soles = (tuple(turn(dx, dy, fall + 4) for dx, dy in ((-0.035, 0.028), (0.045, 0.03))), tuple(turn(dx, dy, fall - 4) for dx, dy in ((0.035, 0.028), (-0.045, 0.03))))
     body = person(h, hip, neck, (front, back), (P(0.46, 0.56), P(-0.28, 0.66)), (-1, 1), (1, -1), soles, shoulders=0.09, hips=0.05, look=10,
                   legs=(0.86, 0.86))
     assert all(45 <= k <= 100 for k in body.knee_flex), 'a snowboarder rides on bent knees: %s' % (body.knee_flex,)
@@ -291,5 +298,10 @@ def snowboarder(x, y, h, fall):
     deck, base = edged(P(0, 0.022), fall, length, 0.04 * h, back=0.5, tip=0.05, tail=0.05)
     binds = [Polygon([P(dx - 0.055, 0.03), P(dx - 0.05, 0.05), P(dx + 0.05, 0.05), P(dx + 0.055, 0.03)]).buffer(0.008 * h) for dx in (0.175, -0.175)]
     binds += [stroke_line([P(dx - s * 0.05, 0.05), P(dx - s * 0.062, 0.17)], 0.024 * h) for dx, s in ((0.175, 1), (-0.175, -1))]
-    boots = [boot(a, fall, h, cuff=0.10) for a in (front, back)]
-    return dict(body=body, board=deck, base=base, binds=binds, boots=boots, lean=10)
+    boots = [boot(front, fall, h), boot(back, fall, h, toe=-1)]
+    # Duck stance: the toes point to the nose and to the tail, and each highback stands behind its heel.
+    for shoe, ankle, highback in zip(boots, (front, back), binds[2:]):
+        x0, _, x1, _ = shoe.bounds
+        toe = 1 if x1 - ankle[0] > ankle[0] - x0 else -1
+        assert (highback.centroid.x - ankle[0]) * toe < 0, 'a highback stands at the toes'
+    return dict(body=body, board=deck, base=base, binds=binds, boots=boots, lean=10, tails=[P(-0.40, 0.022)])

@@ -16,7 +16,7 @@ import settings
 import water
 from art import HORIZON, X0, X1
 from out import path_d
-from snow import rock_bands
+from snow import rock_bands, snowy_side
 
 # The settings whose water is a lake with a far shore, and those whose water has any land in the distance; the coast and the tropical
 # default are an open sea.
@@ -49,9 +49,11 @@ def hills(sc, key, base, amp, lam, phase, low):
     return g
 
 
+SPRUCE = ((0.24, 0.0, 0.55), (0.18, 0.3, 0.8), (0.12, 0.55, 1.0))  # half width, foot and top of each tier
+
+
 def spruce(x, y, h):
-    return unary_union([Polygon([(x - w * h, y - b * h), (x, y - t * h), (x + w * h, y - b * h)])
-                        for w, b, t in ((0.24, 0.0, 0.55), (0.18, 0.3, 0.8), (0.12, 0.55, 1.0))])
+    return unary_union([Polygon([(x - w * h, y - b * h), (x, y - t * h), (x + w * h, y - b * h)]) for w, b, t in SPRUCE])
 
 
 def leafy(x, y, h):
@@ -63,13 +65,16 @@ def leafy(x, y, h):
 def tree_line(sc, tree, seed, size, gap, key='prop'):
     """A row of trees on the shore, in groups, small in the gaps of the sun. Returns them."""
     r = random.Random(seed)
-    trees, x = [], settings.SEEN[0]
+    trees, white, x = [], [], settings.SEEN[0]
     while x < settings.SEEN[1]:
         h = r.uniform(*size) * (0.45 + 0.55 * rise(x))
         trees.append(tree(x, HORIZON + 0.6, h))
+        white += snowy_side(x, HORIZON + 0.6, h, SPRUCE)
         x += h * r.uniform(*gap) + (r.uniform(8, 26) if r.random() < 0.13 else 0)
     g = unary_union(trees)
     sc.addp(g, key)
+    if sc.setting == 'winter':
+        sc.addp(unary_union(white).intersection(g), 'snow', 0.95, 0.85)
     return g
 
 
@@ -138,8 +143,11 @@ def islands(sc):
     sc.addp(unary_union([Polygon([(x + 2, y - 2), (x + 0.02 * d, y + 0.3 * d), (x + 0.3 * d, y + 0.55 * d), (x + 0.18 * d, HORIZON + 1), (x + 3 * d, HORIZON + 1),
                                   (x + 3 * d, y - 2)]) for x, y in summits for d in (HORIZON - y,)]).intersection(rock), 'back2')
     sc.addp(rock_bands(rock, summits), 'rock', 0.85, 0.9)
-    sc.addp(unary_union([spruce(x, HORIZON - 1.4 - up, h) for x, up, h in ((58, 6, 12), (67, 5, 15), (100, 7, 13), (170, 1, 10), (312, 3, 11), (319, 4, 15), (329, 3, 9),
-                                                                           (372, 3, 14), (380, 1, 10), (548, 5, 14), (558, 5, 11), (600, 4, 13))]), 'prop')
+    trees = [(x, HORIZON - 1.4 - up, h) for x, up, h in ((58, 6, 12), (67, 5, 15), (100, 7, 13), (170, 1, 10), (312, 3, 11), (319, 4, 15), (329, 3, 9),
+                                                                           (372, 3, 14), (380, 1, 10), (548, 5, 14), (558, 5, 11), (600, 4, 13))]
+    g = unary_union([spruce(*tree) for tree in trees])
+    sc.addp(g, 'prop')
+    sc.addp(unary_union([side for tree in trees for side in snowy_side(*tree, SPRUCE)]).intersection(g), 'snow', 0.95, 0.85)
     sc.addp(rock.intersection(land(lambda x: 1.8 + 1.1 * math.sin(x / 5) * math.sin(x / 13))), 'rock')
     mirror(sc, rock, 'peak', 0.5, 0.35)
 

@@ -24,9 +24,9 @@ import settings
 from art import VH, X0, X1, lin, solid, stroke
 from bikes import add_bike, bike_shadow, gravel_bike, mtb, trainer_bike, turned
 from courts import M, RACKET, hall_env
-from family_scene import FamScene, land_env
+from family_scene import FamScene, beside_land, land_env
 from figures import ground_shadow, treadmill
-from land import BY_THE_SEA, add_person, add_shoes, promenade, ride, stand, warm
+from land import BY_THE_SEA, COLD, add_person, add_shoes, promenade, ride, stand, warm
 from land_figures import inline_skater, runner, scooter_rider, skateboarder
 from settings import fill_below, line
 from winter import SNOW
@@ -52,6 +52,8 @@ def path_env(sc):
     joints = [Polygon([(x + (300 - x) * 0.18, 171), (x + (300 - x) * 0.18 + 0.7, 171), (x + 0.9, 192), (x, 192)])
               for x in range(X0 - 60, X1 + 60, 52)]
     sc.addp(unary_union(joints), 'stone', 0.45, 0.6)
+    if sc.setting in COLD:
+        beside_land(sc)
 
 
 # ------------------------------------------------------------------ board family (land)
@@ -61,7 +63,7 @@ def skate(k):
     sc.foreground()
     body, deck, wheels = skateboarder(300, PATH_Y, 52)
     stand(sc, ground_shadow(300, PATH_Y + 0.2, 17, 1.6), (300, PATH_Y), body.shape, deck, wheels)
-    sc.gear(wheels, 'ink', 0.95, 0.9)
+    sc.gear(wheels, 'ink')
     sc.figure(body.shape)
     sc.gear(deck, 'accent')
     warm(sc, body, 52, 6, 'accent')
@@ -76,7 +78,7 @@ def inline(k):
     stand(sc, ground_shadow(299, PATH_Y + 0.4, 21, 1.7), (299, PATH_Y), body.shape, boots)
     sc.figure(body.shape)
     sc.gear(boots, 'accent3')
-    sc.gear(wheels, 'ink', 0.95, 0.9)
+    sc.gear(wheels, 'ink')
     warm(sc, body, 50, 14, 'accent3')
     return sc
 
@@ -89,7 +91,7 @@ def scooter(k):
     stand(sc, ground_shadow(302, PATH_Y + 0.2, 21, 1.6), (302, PATH_Y), body.shape, frame, wheels)
     sc.gear(frame, 'accent2')
     sc.figure(body.shape)
-    sc.gear(wheels, 'ink', 0.95, 0.9)
+    sc.gear(wheels, 'ink')
     sc.gear(lid, 'accent2')
     warm(sc, body, 49, 0, 'accent2', hat=False)
     return sc
@@ -114,6 +116,8 @@ def track(k):
            lin(0, 166, 0, VH, (0, '#7A3A27', 1), (1, '#5E2C1F', 1)))
     sc.add(unary_union([stroke([(X0, y), (X1, y)], 0.7 + 0.12 * i) for i, y in enumerate((167, 175, 185, 197, 211))]),
            solid('#FFFFFF', 0.9), solid('#FFFFFF', 0.6))
+    if k == 'winter':
+        beside_land(sc)
     f = runner(300, 192.5, 46)
     add_person(sc, f, tartan, f.body.shoes[1:])
     add_shoes(sc, f, 'accent2')
@@ -155,7 +159,9 @@ def mtb_y(x):
 def mtb_ride(k):
     sc = FamScene('Mountain biking: a rider in the attack position on a rocky singletrack', k)
     settings.env(sc, 146)
-    props.beside(sc, 190 if sc.sun_x >= 300 else 372, 158)
+    side = 190 if sc.sun_x >= 300 else 372
+    if k != 'winter':
+        props.beside(sc, side, 158)
     sc.foreground()
     # The hillside that the singletrack crosses, then the track itself: a dirt ribbon that falls gently to the right.
     trail = [(x, mtb_y(x)) for x in range(X0, X1 + 1, 6)]
@@ -165,6 +171,8 @@ def mtb_ride(k):
     sc.addp(stroke([(x, y + 5.6) for x, y in trail], 1.8), 'stone2', 0.5, 0.6)
     props.stones(sc, [(x, mtb_y(x) + dy, r) for x, dy, r in ((188, -6, 4.0), (197, -5, 2.4), (214, 6, 2.6), (356, 7, 4.4), (366, 8, 2.6),
                                                             (398, -6, 3.0), (150, 6, 3.4), (440, 6, 3.4))])
+    if k == 'winter':
+        props.beside(sc, side, 158)
     rx = 262
     gy = mtb_y(rx) + 1.5
     b = turned(mtb(rx, gy, 13.6), MTB_ANGLE, (rx, gy))
@@ -188,6 +196,8 @@ def gravel(k):
         blades = [Polygon([(x + d, 190.5), (x + d * 1.8, 190.5 - up), (x + d + 1.6, 190.5)])
                   for x, up in ((x + r.uniform(-9, 9), r.uniform(3, 6)) for x in range(*settings.SEEN, 26)) for d in (-2.0, 0.0, 2.0)]
         sc.addp(unary_union(blades), 'verge' if k in BY_THE_SEA else 'ground2')
+    if k == 'winter':
+        beside_land(sc)
     ride(sc, gravel_bike(276, 183, 15.4), bike_shadow(276, 183, 15.4), 'accent2')
     return sc
 

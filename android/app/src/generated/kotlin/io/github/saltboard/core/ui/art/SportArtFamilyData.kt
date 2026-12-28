@@ -22,8 +22,8 @@ internal fun familyScene(motif: SportMotif, setting: SceneSetting): ArtScene? {
 
 /** The core of a family sport's scene, the same in every setting; null for the other sports. */
 internal fun familyCore(motif: SportMotif): SceneCore? = when (motif) {
-        SportMotif.AlpineSki -> SceneCore(SceneBox(285.1f, 145.4f, 319.0f, 187.5f), listOf(SceneBox(243.3f, 142.5f, 319.5f, 195.5f)), listOf())
-        SportMotif.Snowboard -> SceneCore(SceneBox(289.3f, 152.0f, 329.0f, 191.3f), listOf(SceneBox(247.8f, 149.0f, 329.4f, 195.2f)), listOf())
+        SportMotif.AlpineSki -> SceneCore(SceneBox(285.1f, 145.4f, 319.0f, 187.5f), listOf(SceneBox(242.6f, 142.5f, 319.5f, 195.5f)), listOf())
+        SportMotif.Snowboard -> SceneCore(SceneBox(289.4f, 152.0f, 329.0f, 191.3f), listOf(SceneBox(252.6f, 149.0f, 329.4f, 195.2f)), listOf())
         SportMotif.SkiTouring -> SceneCore(SceneBox(273.2f, 147.3f, 306.6f, 191.0f), listOf(SceneBox(259.7f, 144.4f, 315.9f, 198.5f)), listOf())
         SportMotif.XcClassic -> SceneCore(SceneBox(285.1f, 146.8f, 325.9f, 189.0f), listOf(SceneBox(259.4f, 143.9f, 338.5f, 190.2f)), listOf())
         SportMotif.XcSkate -> SceneCore(SceneBox(290.9f, 146.2f, 319.3f, 191.0f), listOf(SceneBox(278.2f, 143.3f, 334.6f, 196.3f)), listOf())
@@ -258,16 +258,16 @@ private fun part1() = SceneHalf(
         L(392.4f, 166.2f, P_04c5465c, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
         L(400.5f, 150.4f, P_fdd11c38, S(0x800B3550L), S(0x8005223BL)),
         L(405.2f, 187f, P_13f62c1a, S(0xCCC9D7E6L), S(0xCC2A3F5BL)),
-        L(210.9f, 142.3f, P_886296a0, S(0xF2A3B9D1L), S(0xF224384FL)),
-        L(269.5f, 194.6f, "l1.6,-1.6 -23.8,-2.5 3.6,-0.2 -1,0.3 21,1.8 9.7,-2.6 2.1,-1.3 -16.1,0.9 16.6,-1.3 0.4,-0.3 -0.7,-0.2 1.2,-0.2 -22.3,1.3 49.3,-3.3 3.7,0 -1.4,0.3 -7.6,0.2 -16.3,1.1 2.3,0 -4.9,0.9 32.7,-1.7 -1.4,0.2 -7.6,0.2 -16.3,1.1 2.3,0 -3.3,0.7 4.3,0.9 -8.6,1.5 8.4,1.8 -7.6,-0.2 -10.6,1.6 -1.7,1.2 -5,0.8 -3,-0.2 3.4,-1m18.3,-3.1l-3.4,-0.7 -3.2,0.6 0.3,0.8m6.3,-2.8l-2.7,-1 -2.2,0.3 -1.7,1 2,0.4m2.2,-2.2l-2,0.1 0.9,0m-2.3,2.3l-1.5,-0.3 -1.3,0.5", S(0x6B7E9DC2L), S(0x9916283FL)),
-        L(257.3f, 177.7f, P_796c7474, S(0xFFA9C0DAL), S(0xFF8FA8C4L)),
-        L(260.7f, 183f, P_3d948bfa, S(0xF2FFFFFFL), S(0xE68FA8C4L)),
-        L(291.1f, 159.6f, P_491fd221, S(0xF20B3550L), S(0xE6CFE6F2L)),
-        L(312f, 192.1f, P_1340ac45, S(0xF20B3550L), S(0xBFCFE6F2L)),
+        L(207.5f, 140.6f, P_adb16a94, S(0xF2A3B9D1L), S(0xF224384FL)),
+        L(271.1f, 193f, "l-23.8,-2.5 3.6,-0.2 -1,0.3 21,1.8 9.7,-2.6 2.1,-1.3 -16.1,0.9 16.6,-1.3 0.4,-0.3 -0.7,-0.2 1.2,-0.2 -22.3,1.3 49.3,-3.3 3.7,0 -1.4,0.3 -7.6,0.2 -16.3,1.1 2.3,0 -4.9,0.9 32.7,-1.7 -1.4,0.2 -7.6,0.2 -16.3,1.1 2.3,0 -3.3,0.7 4.3,0.9 -8.6,1.5 8.4,1.8 -7.6,-0.2 -10.6,1.6 -1.7,1.2 -5,0.8 -3,-0.2 3.4,-1 -3.4,-0.2m18.3,-3.6l-3.2,0.6 0.3,0.8 6.3,-0.7m-2.7,-3.1l-2.2,0.3 -1.7,1 2,0.4 4.6,-0.7m-4.4,-1.4l0.9,0 1.1,-0.1m-4.9,2.1l-1.3,0.5 2.8,-0.2", S(0x6B7E9DC2L), S(0x9916283FL)),
+        L(256.1f, 179.9f, P_c1629a1d, S(0xFFA9C0DAL), S(0xFF6E89A8L)),
+        L(249.4f, 184.3f, P_53e7c831, S(0xF2FFFFFFL), S(0xF28FA8C4L)),
+        L(291.1f, 159.6f, P_491fd221, S(0xFF0B3550L), S(0xFFCFE6F2L)),
+        L(312f, 192.1f, P_1340ac45, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(312.4f, 191.1f, P_2eed86ed, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
-        L(304.3f, 195.4f, P_81a827ad, S(0xF20B3550L), S(0xBFCFE6F2L)),
+        L(304.3f, 195.4f, P_81a827ad, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(304.7f, 194.5f, P_0a02e560, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
-        L(290.8f, 159.5f, P_382890dc, S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(290.8f, 159.5f, P_382890dc, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(299.4f, 184.8f, P_e3271e07, S(0xFFFFC24BL), S(0xFFFFC24BL)),
         L(308.4f, 144.3f, P_d5e1e330, S(0xFFFFC24BL), S(0xFFFFC24BL)),
         L(302.6f, 148.6f, P_63bbd63a, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
@@ -298,45 +298,48 @@ private fun part2() = SceneHalf(
     ),
 )
 
-/** Part 3: foreground of alpine_ski in coast (31 layers). */
+/** Part 3: foreground of alpine_ski in coast (34 layers). */
 private fun part3() = SceneHalf(
     listOf(
         L(-420f, 104f, P_39b85e5c, G(0f, 124f, 0f, 216f, 0f to 0xFFFFFFFFL, 1f to 0xFFE1EAF4L), G(0f, 124f, 0f, 216f, 0f to 0xFF47607FL, 1f to 0xFF2C4260L)),
         L(117.4f, 137.3f, P_0d9f0144, S(0x80C9D7E6L), S(0x802A3F5BL)),
+        L(381.5f, 177.3f, P_7458b37b, S(0x6B7E9DC2L), S(0x9916283FL)),
         L(365f, 142.6f, P_d1566e25, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
         L(369.7f, 171.1f, P_cfbd4911, S(0xFF22504CL), S(0xFF0A2122L)),
         L(365.1f, 142.4f, P_ff8efe1c, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
         L(368f, 134.6f, P_375a5c78, S(0xBFBACDE2L), S(0x992C425EL)),
-        L(380f, 173.5f, P_88aa3bb4, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
+        L(354f, 176f, P_ba3c457c, G(0f, 169.8f, 0f, 176.2f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 169.8f, 0f, 176.2f, 0f to 0xFF8FA8C4L, 0.5f to 0xFF8FA8C4L, 1f to 0x008FA8C4L)),
+        L(392.8f, 179.5f, P_22ccd8eb, S(0x6B7E9DC2L), S(0x9916283FL)),
         L(382f, 156.9f, P_dda4b5d3, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
         L(385.1f, 175.4f, P_6229e620, S(0xFF22504CL), S(0xFF0A2122L)),
         L(382.4f, 156.5f, P_60dc2778, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
         L(384f, 151.7f, P_0fad618c, S(0xBFBACDE2L), S(0x992C425EL)),
-        L(391.8f, 177f, P_abafd45f, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
+        L(374.9f, 178.6f, P_b3d77fc4, G(0f, 174.6f, 0f, 178.8f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 174.6f, 0f, 178.8f, 0f to 0xFF8FA8C4L, 0.5f to 0xFF8FA8C4L, 1f to 0x008FA8C4L)),
+        L(161.1f, 146.9f, P_7368eb28, S(0x6B7E9DC2L), S(0x9916283FL)),
         L(147.5f, 118.2f, P_b6728663, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
         L(146.2f, 120.8f, P_61fe5896, S(0xFF22504CL), S(0xFF0A2122L)),
         L(147.6f, 118f, P_11d91b9f, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
         L(147.6f, 118f, P_13e28d9b, S(0xBFBACDE2L), S(0x992C425EL)),
-        L(159.9f, 143.6f, P_0b3d9d1d, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
-        L(210.9f, 142.3f, P_886296a0, S(0xF2A3B9D1L), S(0xF224384FL)),
-        L(324.9f, 200.1f, "l-9.9,-2.7 -42.5,-4.5 38.1,3.5 -9.4,-4.5 -7.7,-2.3 -8.1,1.7 -1.9,-0.4 8,-1.9 -4.8,-1.4 -11.5,2.4 -1.8,-0.5 25.8,-5.3 4.9,0.5 -6.2,0.4 -8.3,1.9 2.3,0 0.2,1.1 1.3,0.4 13,-2.7 6.6,-0.3 1.2,0.5 -6.2,0.4 -8.3,1.9 1.7,-0.2 1.8,1.3 11.9,1.8 1.4,0.6 0.4,1.8 21.6,3.1 -9,-0.2 1.5,1.9 -0.4,0.8 6.4,1.8 1.6,1.1 -4.4,0.2 -4.5,-1.9m-12.7,-6.5l0.1,0.6 7.2,1.8 1.4,0 0.1,-1.1m-14.8,-2.4l0.1,-0.8 -11.3,-2 6.2,2.1m4.9,0.9l-3.9,-0.5 3.4,1m-13.6,-4.6l-1.1,0.2 0.9,0", S(0x6B7E9DC2L), S(0x9916283FL)),
-        L(257.3f, 177.7f, P_796c7474, S(0xFFA9C0DAL), S(0xFF8FA8C4L)),
-        L(260.7f, 183f, P_3d948bfa, S(0xF2FFFFFFL), S(0xE68FA8C4L)),
-        L(291.1f, 159.6f, P_491fd221, S(0xF20B3550L), S(0xE6CFE6F2L)),
-        L(312f, 192.1f, P_1340ac45, S(0xF20B3550L), S(0xBFCFE6F2L)),
+        L(138.4f, 145.7f, P_020802e0, G(0f, 140.6f, 0f, 145.9f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 140.6f, 0f, 145.9f, 0f to 0xFF8FA8C4L, 0.5f to 0xFF8FA8C4L, 1f to 0x008FA8C4L)),
+        L(207.5f, 140.6f, P_adb16a94, S(0xF2A3B9D1L), S(0xF224384FL)),
+        L(315f, 197f, "l-42.5,-4.3 38.1,3.4 -9.4,-4.4 -7.7,-2.2 -8.1,1.6 -1.9,-0.4 8,-1.8 -4.8,-1.3 -11.5,2.3 -1.8,-0.5 25.8,-5.1 4.9,0.5 -6.2,0.4 -8.3,1.8 2.3,0 0.2,1 1.3,0.5 13,-2.6 6.6,-0.4 1.2,0.5 -6.2,0.4 -8.3,1.8 15.4,2.8 1.4,0.7 0.4,1.7 21.6,3 -9,-0.3 1.5,1.9 -0.4,0.7 6.4,1.8 1.6,1.1 -4.4,0.1 -4.5,-1.8 -4.8,-0.3m-7.8,-5.4l7.2,1.8 1.4,0 0.1,-1.1 -8.8,-1.3m-5.9,-1.8l-11.3,-1.9 6.2,2 5,0.7m-4,-0.4l3.4,1 0.5,-0.4m-15.2,-3.8l0.9,0 0.2,-0.2", S(0x6B7E9DC2L), S(0x9916283FL)),
+        L(256.1f, 179.9f, P_c1629a1d, S(0xFFA9C0DAL), S(0xFF6E89A8L)),
+        L(249.4f, 184.3f, P_53e7c831, S(0xF2FFFFFFL), S(0xF28FA8C4L)),
+        L(291.1f, 159.6f, P_491fd221, S(0xFF0B3550L), S(0xFFCFE6F2L)),
+        L(312f, 192.1f, P_1340ac45, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(312.4f, 191.1f, P_2eed86ed, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
-        L(304.3f, 195.4f, P_81a827ad, S(0xF20B3550L), S(0xBFCFE6F2L)),
+        L(304.3f, 195.4f, P_81a827ad, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(304.7f, 194.5f, P_0a02e560, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
-        L(290.8f, 159.5f, P_382890dc, S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(290.8f, 159.5f, P_382890dc, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(299.4f, 184.8f, P_e3271e07, S(0xFFFFC24BL), S(0xFFFFC24BL)),
         L(308.4f, 144.3f, P_d5e1e330, S(0xFFFFC24BL), S(0xFFFFC24BL)),
         L(302.6f, 148.6f, P_63bbd63a, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
         L(291.7f, 160.1f, P_b520dde9, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
     ),
     listOf(
-        ScenePart(ScenePartKind.Scenery, listOf(2, 3, 4, 5, 6), SceneBox(354.2f, 127.9f, 381.8f, 175.6f), SceneBox(354.2f, 127.9f, 381.8f, 175.6f), 1f),
-        ScenePart(ScenePartKind.Scenery, listOf(7, 8, 9, 10, 11), SceneBox(375.0f, 147.3f, 393.0f, 178.4f), SceneBox(375.0f, 147.3f, 393.0f, 178.4f), 1f),
-        ScenePart(ScenePartKind.Scenery, listOf(12, 13, 14, 15, 16), SceneBox(138.6f, 106.0f, 161.4f, 145.4f), SceneBox(138.6f, 106.0f, 161.4f, 145.4f), 1f),
+        ScenePart(ScenePartKind.Scenery, listOf(2, 3, 4, 5, 6, 7), SceneBox(354.2f, 127.9f, 381.8f, 173.4f), SceneBox(354.0f, 127.9f, 392.3f, 179.0f), 1f),
+        ScenePart(ScenePartKind.Scenery, listOf(8, 9, 10, 11, 12, 13), SceneBox(375.0f, 147.3f, 393.0f, 176.9f), SceneBox(374.9f, 147.3f, 399.9f, 180.5f), 1f),
+        ScenePart(ScenePartKind.Scenery, listOf(14, 15, 16, 17, 18, 19), SceneBox(138.6f, 106.0f, 161.4f, 143.6f), SceneBox(138.4f, 106.0f, 170.0f, 148.3f), 1f),
     ),
 )
 
@@ -353,15 +356,15 @@ private fun part4() = SceneHalf(
         L(392.4f, 166.2f, P_04c5465c, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
         L(400.5f, 150.4f, P_fdd11c38, S(0x800B3550L), S(0x8005223BL)),
         L(405.2f, 187f, P_13f62c1a, S(0xCCC9D7E6L), S(0xCC2A3F5BL)),
-        L(195.9f, 157.9f, P_3b10e969, S(0xF2A3B9D1L), S(0xF224384FL)),
-        L(274.7f, 197f, "l-10.9,1.2 15.8,-2.3 1.3,-0.8 -5.1,-1.1 10,-2.6 -13,0.5 1.1,-0.3 26.7,-1.8 23.8,-0.4 -14.8,0.9 -2.6,2.1 -11.2,1.6 -0.3,1.2 8.4,-0.8 7.5,0.5 -9.8,0.3 -11.6,1.6 -1.1,0.4 2.4,0.4 -3.7,1 -5,0.3 -0.5,-0.3 1.7,-0.8 -6,0.1m28.4,-7.9l-14.2,0.8 -9.3,2.4 4.7,0.5 14.5,-1.4", S(0x6B7E9DC2L), S(0x9916283FL)),
-        L(257.5f, 171.6f, P_bc21c812, S(0xFFA9C0DAL), S(0xFF8FA8C4L)),
-        L(264.5f, 177.8f, P_d153c27f, S(0xF2FFFFFFL), S(0xE68FA8C4L)),
-        L(297.8f, 191.2f, P_f08fa3b7, S(0xF20B3550L), S(0xBFCFE6F2L)),
+        L(185.9f, 153.9f, P_2fe46728, S(0xF2A3B9D1L), S(0xF224384FL)),
+        L(263.8f, 198.2f, "l15.8,-2.3 1.3,-0.8 -5.1,-1.1 10.1,-2.6 -13.1,0.5 1.1,-0.3 26.7,-1.8 23.8,-0.4 -14.8,0.9 -2.6,2.1 -11.2,1.6 -0.3,1.2 8.4,-0.8 7.5,0.5 -9.8,0.3 -11.6,1.6 -1.1,0.4 2.4,0.4 -3.7,1 -5,0.3 -0.5,-0.3 1.7,-0.8 -6,0.1 -3.1,-0.9m17.4,-6.2l-9.4,2.4 4.7,0.5 14.5,-1.4 4.3,-2.3", S(0x6B7E9DC2L), S(0x9916283FL)),
+        L(261.6f, 173.2f, P_38340110, S(0xFFA9C0DAL), S(0xFF6E89A8L)),
+        L(263.1f, 179.1f, P_1396b456, S(0xF2FFFFFFL), S(0xF28FA8C4L)),
+        L(297.8f, 191.2f, P_f08fa3b7, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(298.1f, 190f, P_016ab6d9, S(0xFFE8505BL), S(0xFFF0606AL)),
-        L(292.9f, 157f, P_d84f7dc1, S(0xF20B3550L), S(0xEBCFE6F2L)),
-        L(297.3f, 188.4f, P_621f0a52, S(0xFFFFC24BL), S(0xFFFFC24BL)),
-        L(297.1f, 180.8f, P_2f2f0d14, S(0xF20B3550L), S(0xE6CFE6F2L)),
+        L(292.9f, 157f, P_f523bdad, S(0xFF0B3550L), S(0xFFCFE6F2L)),
+        L(294.5f, 187.8f, P_5f90d83a, S(0xFFFFC24BL), S(0xFFFFC24BL)),
+        L(297.1f, 180.8f, P_2f2f0d14, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(317.4f, 150.4f, P_c9ab2351, S(0xFFFFC24BL), S(0xFFFFC24BL)),
         L(311.5f, 155.7f, P_3a8e6ed5, S(0xFFE8505BL), S(0xFFF0606AL)),
         L(295.8f, 155.6f, P_917717e8, S(0xFFE8505BL), S(0xFFF0606AL)),
@@ -372,43 +375,46 @@ private fun part4() = SceneHalf(
     ),
 )
 
-/** Part 5: foreground of snowboard in coast (29 layers). */
+/** Part 5: foreground of snowboard in coast (32 layers). */
 private fun part5() = SceneHalf(
     listOf(
         L(-420f, 104f, P_39b85e5c, G(0f, 124f, 0f, 216f, 0f to 0xFFFFFFFFL, 1f to 0xFFE1EAF4L), G(0f, 124f, 0f, 216f, 0f to 0xFF47607FL, 1f to 0xFF2C4260L)),
         L(117.4f, 137.3f, P_0d9f0144, S(0x80C9D7E6L), S(0x802A3F5BL)),
+        L(381.5f, 177.3f, P_7458b37b, S(0x6B7E9DC2L), S(0x9916283FL)),
         L(365f, 142.6f, P_d1566e25, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
         L(369.7f, 171.1f, P_cfbd4911, S(0xFF22504CL), S(0xFF0A2122L)),
         L(365.1f, 142.4f, P_ff8efe1c, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
         L(368f, 134.6f, P_375a5c78, S(0xBFBACDE2L), S(0x992C425EL)),
-        L(380f, 173.5f, P_88aa3bb4, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
+        L(354f, 176f, P_ba3c457c, G(0f, 169.8f, 0f, 176.2f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 169.8f, 0f, 176.2f, 0f to 0xFF8FA8C4L, 0.5f to 0xFF8FA8C4L, 1f to 0x008FA8C4L)),
+        L(392.8f, 179.5f, P_22ccd8eb, S(0x6B7E9DC2L), S(0x9916283FL)),
         L(382f, 156.9f, P_dda4b5d3, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
         L(385.1f, 175.4f, P_6229e620, S(0xFF22504CL), S(0xFF0A2122L)),
         L(382.4f, 156.5f, P_60dc2778, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
         L(384f, 151.7f, P_0fad618c, S(0xBFBACDE2L), S(0x992C425EL)),
-        L(391.8f, 177f, P_abafd45f, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
+        L(374.9f, 178.6f, P_b3d77fc4, G(0f, 174.6f, 0f, 178.8f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 174.6f, 0f, 178.8f, 0f to 0xFF8FA8C4L, 0.5f to 0xFF8FA8C4L, 1f to 0x008FA8C4L)),
+        L(161.1f, 146.9f, P_7368eb28, S(0x6B7E9DC2L), S(0x9916283FL)),
         L(147.5f, 118.2f, P_b6728663, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
         L(146.2f, 120.8f, P_61fe5896, S(0xFF22504CL), S(0xFF0A2122L)),
         L(147.6f, 118f, P_11d91b9f, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
         L(147.6f, 118f, P_13e28d9b, S(0xBFBACDE2L), S(0x992C425EL)),
-        L(159.9f, 143.6f, P_0b3d9d1d, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
-        L(195.9f, 157.9f, P_3b10e969, S(0xF2A3B9D1L), S(0xF224384FL)),
-        L(320.8f, 202.7f, "l-3,-0.9 -0.1,-2.1 1.8,-0.5 -4.9,-1.5 -12.7,-1.7 -6.7,-3.8 -1.7,-0.4 -7.2,1.2 -1.9,-0.6 1,-1.1 14,-1.6 12,-1.1 8.2,0.3 1.2,0.5 -10.5,0.2 13.4,4.3 0.5,0.6 -1.9,1.4 1,0.5 7.7,1.7 2.5,-1.3 11.1,0.8 0.5,0.5 -8.4,-0.1 -0.8,1.3 0.6,0.7 -0.6,0.5 7.2,1.4 2.5,1.4 -3.3,0.4 -7.8,-2 -3.6,0.4 -8.8,-1.3 -0.8,0.1m-14.9,-10.9l-9,1.2 7.5,3.9 7.4,0.6 5.3,-2.1", S(0x6B7E9DC2L), S(0x9916283FL)),
-        L(257.5f, 171.6f, P_bc21c812, S(0xFFA9C0DAL), S(0xFF8FA8C4L)),
-        L(264.5f, 177.8f, P_d153c27f, S(0xF2FFFFFFL), S(0xE68FA8C4L)),
-        L(297.8f, 191.2f, P_f08fa3b7, S(0xF20B3550L), S(0xBFCFE6F2L)),
+        L(138.4f, 145.7f, P_020802e0, G(0f, 140.6f, 0f, 145.9f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 140.6f, 0f, 145.9f, 0f to 0xFF8FA8C4L, 0.5f to 0xFF8FA8C4L, 1f to 0x008FA8C4L)),
+        L(185.9f, 153.9f, P_2fe46728, S(0xF2A3B9D1L), S(0xF224384FL)),
+        L(317.8f, 201.8f, "l-0.1,-2.1 1.8,-0.5 -4.9,-1.5 -12.7,-1.7 -6.7,-3.9 -1.7,-0.3 -7.2,1.2 -1.9,-0.6 1,-1.1 14,-1.6 12,-1.1 8.2,0.3 1.2,0.5 -10.5,0.2 13.4,4.3 0.5,0.6 -1.9,1.4 1,0.5 7.7,1.7 2.5,-1.3 11.1,0.8 0.5,0.5 -8.4,-0.1 -0.8,1.3 0.6,0.7 -0.6,0.5 7.2,1.4 2.5,1.4 -3.3,0.4 -7.8,-2 -3.6,0.4 -8.8,-1.3 -0.8,0.1 -0.5,1.8m-23.3,-11.5l7.4,3.9 7.4,0.6 5.3,-2.1 -11.2,-3.6", S(0x6B7E9DC2L), S(0x9916283FL)),
+        L(261.6f, 173.2f, P_38340110, S(0xFFA9C0DAL), S(0xFF6E89A8L)),
+        L(263.1f, 179.1f, P_1396b456, S(0xF2FFFFFFL), S(0xF28FA8C4L)),
+        L(297.8f, 191.2f, P_f08fa3b7, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(298.1f, 190f, P_016ab6d9, S(0xFFE8505BL), S(0xFFF0606AL)),
-        L(292.9f, 157f, P_d84f7dc1, S(0xF20B3550L), S(0xEBCFE6F2L)),
-        L(297.3f, 188.4f, P_621f0a52, S(0xFFFFC24BL), S(0xFFFFC24BL)),
-        L(297.1f, 180.8f, P_2f2f0d14, S(0xF20B3550L), S(0xE6CFE6F2L)),
+        L(292.9f, 157f, P_f523bdad, S(0xFF0B3550L), S(0xFFCFE6F2L)),
+        L(294.5f, 187.8f, P_5f90d83a, S(0xFFFFC24BL), S(0xFFFFC24BL)),
+        L(297.1f, 180.8f, P_2f2f0d14, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(317.4f, 150.4f, P_c9ab2351, S(0xFFFFC24BL), S(0xFFFFC24BL)),
         L(311.5f, 155.7f, P_3a8e6ed5, S(0xFFE8505BL), S(0xFFF0606AL)),
         L(295.8f, 155.6f, P_917717e8, S(0xFFE8505BL), S(0xFFF0606AL)),
     ),
     listOf(
-        ScenePart(ScenePartKind.Scenery, listOf(2, 3, 4, 5, 6), SceneBox(354.2f, 127.9f, 381.8f, 175.6f), SceneBox(354.2f, 127.9f, 381.8f, 175.6f), 1f),
-        ScenePart(ScenePartKind.Scenery, listOf(7, 8, 9, 10, 11), SceneBox(375.0f, 147.3f, 393.0f, 178.4f), SceneBox(375.0f, 147.3f, 393.0f, 178.4f), 1f),
-        ScenePart(ScenePartKind.Scenery, listOf(12, 13, 14, 15, 16), SceneBox(138.6f, 106.0f, 161.4f, 145.4f), SceneBox(138.6f, 106.0f, 161.4f, 145.4f), 1f),
+        ScenePart(ScenePartKind.Scenery, listOf(2, 3, 4, 5, 6, 7), SceneBox(354.2f, 127.9f, 381.8f, 173.4f), SceneBox(354.0f, 127.9f, 392.3f, 179.0f), 1f),
+        ScenePart(ScenePartKind.Scenery, listOf(8, 9, 10, 11, 12, 13), SceneBox(375.0f, 147.3f, 393.0f, 176.9f), SceneBox(374.9f, 147.3f, 399.9f, 180.5f), 1f),
+        ScenePart(ScenePartKind.Scenery, listOf(14, 15, 16, 17, 18, 19), SceneBox(138.6f, 106.0f, 161.4f, 143.6f), SceneBox(138.4f, 106.0f, 170.0f, 148.3f), 1f),
     ),
 )
 
@@ -426,11 +432,11 @@ private fun part6() = SceneHalf(
         L(374.2f, 114.8f, "l-3.4,32.4 -0.8,0 3.4,-32.5 0.4,-0.3", S(0x800B3550L), S(0x8005223BL)),
         L(378.3f, 147f, "l-0.5,0.7 -1.3,0.6 -2.1,0.4 -2.4,0.2 -2.4,-0.2 -2.1,-0.4 -1.3,-0.6 -0.5,-0.7 0.5,-0.7 1.3,-0.6 2.1,-0.4 2.4,-0.2 2.4,0.2 2.1,0.4 1.3,0.6", S(0xCCC9D7E6L), S(0xCC2A3F5BL)),
         L(197.3f, 200.8f, P_6325e857, S(0xF2A3B9D1L), S(0xF224384FL)),
-        L(254.4f, 200.4f, "l5.8,-1.5 -5.1,-0.4 4.9,-1.8 7.8,-1.7 1.9,-1 1.4,-1.9 -0.9,-0.3 5.7,-1 -11,-1.1 0.9,-0.2 25.6,2.3 11.7,1.9 -0.1,0.7 -1.8,0.2 -2,-1 -10.6,-1 -2.5,0.5 1.3,0.9 -0.6,0.3 -12.2,1.5 -3.9,1.2 14,-0.4 -0.5,0.2 -10,0.5 -9.4,1.3 -4.4,1.6m21.2,-7.5l2,-0.6 -9,-0.1 0.3,1.5 -1.5,1.4 8.3,-0.7", S(0x6B7E9DC2L), S(0x9916283FL)),
-        L(306.1f, 163.2f, P_168f0a93, S(0xF20B3550L), S(0xE6CFE6F2L)),
-        L(311.6f, 179.9f, P_c97d2e05, S(0xF20B3550L), S(0xE6CFE6F2L)),
+        L(260.2f, 198.9f, "l-5.1,-0.4 4.9,-1.8 7.8,-1.7 1.9,-1 1.4,-1.9 -0.9,-0.3 5.7,-1 -11,-1.1 0.9,-0.2 25.6,2.3 11.7,1.9 -0.1,0.7 -1.8,0.2 -2,-1 -10.6,-1 -2.5,0.5 1.3,0.9 -0.6,0.3 -12.2,1.5 -3.9,1.2 14,-0.4 -0.5,0.2 -10,0.5 -9.4,1.3 -4.4,1.6 -6,0.2m29.2,-8.3l-9,-0.1 0.3,1.5 -1.5,1.4 8.3,-0.7 -0.1,-1.5", S(0x6B7E9DC2L), S(0x9916283FL)),
+        L(306.1f, 163.2f, P_168f0a93, S(0xFF0B3550L), S(0xFFCFE6F2L)),
+        L(311.6f, 179.9f, P_c97d2e05, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(313.5f, 178.7f, P_7fd0d588, S(0xFFFFC24BL), S(0xFFFFC24BL)),
-        L(282.7f, 169.3f, P_c3f6aceb, S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(283.4f, 169.7f, P_d97d71d9, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(295f, 184.6f, P_3b7af143, S(0xFFE8505BL), S(0xFFF0606AL)),
         L(286.3f, 168.1f, P_99419a72, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
         L(294.5f, 146.1f, P_14323abb, S(0xFFFFC24BL), S(0xFFFFC24BL)),
@@ -449,11 +455,11 @@ private fun part7() = SceneHalf(
         L(-420f, 199f, "l442.8,-1.2 67.2,-0.8 40.9,-1.2 24.3,-1.4 12.9,-1.6 12.3,-3.8 21.9,-4 20.2,-4.4 47.5,-13.4 40,-13.2 50,-19.3 38.1,-13.7 20.2,-6.5 38.4,-11.1 30,-8 16.2,-3.8 59,-12.2 17.7,-2.7 25,-3.1 35.4,-3.6 52.7,-4.7 327.3,-25.3 0,178 -1440,0", G(0f, 60f, 0f, 216f, 0f to 0xFFFFFFFFL, 1f to 0xFFE1EAF4L), G(0f, 60f, 0f, 216f, 0f to 0xFF47607FL, 1f to 0xFF2C4260L)),
         L(367.6f, 167f, P_4d41b3a0, S(0x73C9D7E6L), S(0x802A3F5BL)),
         L(197.3f, 200.8f, P_6325e857, S(0xF2A3B9D1L), S(0xF224384FL)),
-        L(319.9f, 208.5f, "l-4.3,-2.6 -8.4,-0.9 -7.5,-3.4 -0.3,-0.4 1.1,-0.4 -2.7,-0.9 -1.8,-1.4 -20.7,-6.3 2.1,-0.7 -22.4,-3.4 42.1,4.4 24.6,3.5 5.1,1.5 -27.1,-3.5 0.7,0.9 9.3,2.3 0.4,0.5 -2,2.3 4.7,2.3 9.9,-0.9 2.4,0.7 -6.6,0.6 -0.8,1.6 2.2,1.9 4.6,1.6 0.6,0.6 -0.5,0.5m-33.5,-15.9l-10.6,-0.7 20.6,6.1 1.2,0 1.9,-1.2", S(0x6B7E9DC2L), S(0x9916283FL)),
-        L(306.1f, 163.2f, P_168f0a93, S(0xF20B3550L), S(0xE6CFE6F2L)),
-        L(311.6f, 179.9f, P_c97d2e05, S(0xF20B3550L), S(0xE6CFE6F2L)),
+        L(315.6f, 203.4f, "l-8.4,-0.8 -7.5,-2.8 -0.3,-0.4 1.1,-0.2 -4.5,-1.9 -20.7,-5.3 2.1,-0.6 -22.4,-2.8 42.1,3.7 24.6,2.9 5.1,1.2 -27.1,-2.9 0.7,0.7 9.3,1.9 0.4,0.5 -2,1.9 4.7,1.9 9.9,-0.8 2.4,0.7 -6.6,0.4 -0.8,1.3 2.2,1.6 4.6,1.4 0.6,0.5 -0.5,0.4 -4.7,-0.3m-39.4,-13.5l20.6,5.1 3.1,-1 -13.1,-3.5", S(0x6B7E9DC2L), S(0x9916283FL)),
+        L(306.1f, 163.2f, P_168f0a93, S(0xFF0B3550L), S(0xFFCFE6F2L)),
+        L(311.6f, 179.9f, P_c97d2e05, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(313.5f, 178.7f, P_7fd0d588, S(0xFFFFC24BL), S(0xFFFFC24BL)),
-        L(282.7f, 169.3f, P_c3f6aceb, S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(283.4f, 169.7f, P_d97d71d9, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(295f, 184.6f, P_3b7af143, S(0xFFE8505BL), S(0xFFF0606AL)),
         L(286.3f, 168.1f, P_99419a72, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
         L(294.5f, 146.1f, P_14323abb, S(0xFFFFC24BL), S(0xFFFFC24BL)),
@@ -468,14 +474,6 @@ private fun part7() = SceneHalf(
 /** Part 8: foreground of xc_ski in tropical (24 layers). */
 private fun part8() = SceneHalf(
     listOf(
-        L(205.3f, 103.2f, P_250daca8, S(0xFF9A6A3AL), S(0xFF6B4A2EL)),
-        L(202.5f, 82.8f, P_aa6012f5, S(0xFF17766AL), S(0xFF1F6E61L)),
-        L(204.7f, 98.2f, P_d56f8798, S(0xF2FFFFFFL), S(0xE68FA8C4L)),
-        L(206.7f, 102.1f, P_c8285c13, S(0xF2FFFFFFL), S(0xE68FA8C4L)),
-        L(415.2f, 166.2f, P_e46aa792, S(0xFFFFFFFFL), S(0xFFEEF6F8L)),
-        L(405.1f, 140.3f, P_bf67b546, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
-        L(415.2f, 120.6f, P_e32571ea, S(0x800B3550L), S(0x8005223BL)),
-        L(421f, 166f, P_080f532e, S(0xCCC9D7E6L), S(0xCC2A3F5BL)),
         L(1020f, 169f, P_3d2b6b55, S(0xCCFFFFFFL), S(0x1F8FA8C4L)),
         L(1020f, 173.7f, P_a9a60e79, S(0xF2A3B9D1L), S(0xF224384FL)),
         L(1020f, 175.3f, P_8ecd3f00, S(0xFFFFFFFFL), S(0x598FA8C4L)),
@@ -485,17 +483,25 @@ private fun part8() = SceneHalf(
         L(1020f, 190.6f, P_8ecd3f00, S(0xFFFFFFFFL), S(0x598FA8C4L)),
         L(1020f, 193.4f, P_a9a60e79, S(0xF2A3B9D1L), S(0xF224384FL)),
         L(1020f, 195f, P_8ecd3f00, S(0xFFFFFFFFL), S(0x598FA8C4L)),
-        L(279.7f, 197.2f, "l-6,-2 -26.4,-2.7 3.6,-0.3 -0.9,0.3 27.9,2.4 4.1,-1 0.6,-1.3 -1.5,-1.7 -1.6,-0.3 7.8,-1 -23.8,0.4 31.5,-0.9 -6.4,-0.1 1.5,-0.2 40.8,0 6,0.6 -25.1,-0.3 -4.9,0.6 -5.8,2.6 1.3,3 0.9,0 -0.9,0.5 -16.1,0.8 -3.2,0.8 -0.8,0.9 -4.2,0.7 -3.5,-0.2m25.4,-9.4l0.6,1.6 3.6,-1.8m-4.2,3.2l-8.5,1.4 -3.1,1.8 12.5,-0.3m-2,-6l-9.7,0.3 -4.3,0.9 2.8,1.3 1,1.4 10.9,-1.8 -0.6,-1.9 -1.4,0.1", S(0x6B7E9DC2L), S(0x9916283FL)),
-        L(296.8f, 163.4f, P_49c63e52, S(0xF20B3550L), S(0xE6CFE6F2L)),
+        L(205.3f, 103.2f, P_250daca8, S(0xFF9A6A3AL), S(0xFF6B4A2EL)),
+        L(202.5f, 82.8f, P_aa6012f5, S(0xFF17766AL), S(0xFF1F6E61L)),
+        L(204.7f, 98.2f, P_d56f8798, S(0xF2FFFFFFL), S(0xE68FA8C4L)),
+        L(206.7f, 102.1f, P_c8285c13, S(0xF2FFFFFFL), S(0xE68FA8C4L)),
+        L(415.2f, 166.2f, P_e46aa792, S(0xFFFFFFFFL), S(0xFFEEF6F8L)),
+        L(405.1f, 140.3f, P_bf67b546, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
+        L(415.2f, 120.6f, P_e32571ea, S(0x800B3550L), S(0x8005223BL)),
+        L(421f, 166f, P_080f532e, S(0xCCC9D7E6L), S(0xCC2A3F5BL)),
+        L(273.7f, 195.2f, "l-26.4,-2.7 3.6,-0.3 -0.9,0.3 29.3,2.8 2.4,-0.7 0.9,-2 -1.5,-1.7 -1.6,-0.3 7.8,-1 -23.8,0.4 31.5,-0.9 -6.4,-0.1 1.5,-0.2 40.8,0 6,0.6 -25.1,-0.3 -4.9,0.6 -5.8,2.6 1.3,3 0.9,0 -0.9,0.5 -16.1,0.8 -3.2,0.8 -0.8,0.9 -4.2,0.7 -3.5,-0.2 5.1,-1.6m20.9,-6.2l3.6,-1.8 -4.2,0.2m0,3l-10.7,2.2 -0.9,1 12.5,-0.3m-11.7,-5.7l-4.3,0.9 2.8,1.3 1,1.4 10.9,-1.8 -0.6,-1.9 -1.4,0.1 1.3,-0.3", S(0x6B7E9DC2L), S(0x9916283FL)),
+        L(296.8f, 163.4f, P_49c63e52, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(315.9f, 188.6f, P_bd32017f, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
-        L(295.8f, 162.9f, P_51cc69cf, S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(295.8f, 162.9f, P_602abef5, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(313.1f, 145.7f, P_4634d92d, S(0xFFFFC24BL), S(0xFFFFC24BL)),
         L(307.7f, 150.4f, P_f3d295b5, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
         L(326.4f, 161.1f, P_1425a845, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
     ),
     listOf(
-        ScenePart(ScenePartKind.Prop, listOf(0, 1, 2, 3), SceneBox(168.9f, 82.6f, 238.8f, 163.5f), SceneBox(168.9f, 82.6f, 238.8f, 163.5f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(4, 5, 6, 7), SceneBox(403.0f, 118.7f, 421.0f, 168.7f), SceneBox(403.0f, 118.7f, 421.0f, 168.7f), 1f),
+        ScenePart(ScenePartKind.Prop, listOf(9, 10, 11, 12), SceneBox(168.9f, 82.6f, 238.8f, 163.5f), SceneBox(168.9f, 82.6f, 238.8f, 163.5f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(13, 14, 15, 16), SceneBox(403.0f, 118.7f, 421.0f, 168.7f), SceneBox(403.0f, 118.7f, 421.0f, 168.7f), 1f),
     ),
 )
 
@@ -518,24 +524,9 @@ private fun part9() = SceneHalf(
     ),
 )
 
-/** Part 10: foreground of xc_ski in coast (31 layers). */
+/** Part 10: foreground of xc_ski in coast (34 layers). */
 private fun part10() = SceneHalf(
     listOf(
-        L(381.1f, 114.7f, P_3110ae52, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
-        L(388.7f, 160.4f, P_a197385d, S(0xFF22504CL), S(0xFF0A2122L)),
-        L(381.1f, 114.7f, P_0bab82a0, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
-        L(387.1f, 102.1f, P_0f6c17b8, S(0xBFBACDE2L), S(0x992C425EL)),
-        L(405.3f, 164.3f, P_e92d9668, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
-        L(402f, 135.7f, P_74647c8f, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
-        L(406.7f, 164.1f, P_3c251b61, S(0xFF22504CL), S(0xFF0A2122L)),
-        L(402f, 135.7f, P_b5c4d906, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
-        L(405.7f, 127.9f, P_a17a07c0, S(0xBFBACDE2L), S(0x992C425EL)),
-        L(417f, 166.6f, P_88aa3bb4, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
-        L(193.1f, 131.1f, P_b66ca308, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
-        L(191.7f, 134.1f, P_32aed6dc, S(0xFF22504CL), S(0xFF0A2122L)),
-        L(193.6f, 130.5f, P_c697c088, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
-        L(193.7f, 130.5f, P_4af80f86, S(0xBFBACDE2L), S(0x992C425EL)),
-        L(207.5f, 160.6f, P_fdc3f375, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
         L(1020f, 169f, P_3d2b6b55, S(0xCCFFFFFFL), S(0x1F8FA8C4L)),
         L(1020f, 173.7f, P_a9a60e79, S(0xF2A3B9D1L), S(0xF224384FL)),
         L(1020f, 175.3f, P_8ecd3f00, S(0xFFFFFFFFL), S(0x598FA8C4L)),
@@ -545,23 +536,44 @@ private fun part10() = SceneHalf(
         L(1020f, 190.6f, P_8ecd3f00, S(0xFFFFFFFFL), S(0x598FA8C4L)),
         L(1020f, 193.4f, P_a9a60e79, S(0xF2A3B9D1L), S(0xF224384FL)),
         L(1020f, 195f, P_8ecd3f00, S(0xFFFFFFFFL), S(0x598FA8C4L)),
-        L(335.1f, 201.1f, "l-20.1,-3.1 -44.8,-4.1 47.7,3.7 -2.8,-1.4 -8.6,-2 -16.7,-3.1 1.6,-1.2 -21.4,0.4 25.5,-1.2 -7.1,-0.5 46.1,0.3 5.7,1 -15.4,-0.8 -8.5,0 1.5,0.6 -5.1,-0.5 0.5,0.3 -1.6,0.5 11.4,3.8 24.9,5.2 -8.1,0.1 -2.8,0.9 8.2,3.2 -2,0.5 -4.7,-0.8m-15.4,-8.9l0.6,2 9.7,2.8 9.6,-0.6m-42,-8.7l-8,0.3 2,1.4 22.6,3.8 0.2,-1.7 -2,-0.8m-13.2,-2.9l11.4,2.3 -8.6,-2.6", S(0x6B7E9DC2L), S(0x9916283FL)),
-        L(296.8f, 163.4f, P_49c63e52, S(0xF20B3550L), S(0xE6CFE6F2L)),
+        L(408.2f, 169.1f, P_cdfb3386, S(0x6B7E9DC2L), S(0x9916283FL)),
+        L(418.8f, 169.4f, P_7755daea, S(0x6B7E9DC2L), S(0x9916283FL)),
+        L(381.1f, 114.7f, P_3110ae52, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
+        L(388.7f, 160.4f, P_a197385d, S(0xFF22504CL), S(0xFF0A2122L)),
+        L(381.1f, 114.7f, P_0bab82a0, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
+        L(387.1f, 102.1f, P_0f6c17b8, S(0xBFBACDE2L), S(0x992C425EL)),
+        L(363.5f, 168.3f, P_b7f18e52, G(0f, 158.3f, 0f, 168.7f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 158.3f, 0f, 168.7f, 0f to 0xFF8FA8C4L, 0.5f to 0xFF8FA8C4L, 1f to 0x008FA8C4L)),
+        L(402f, 135.7f, P_74647c8f, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
+        L(406.7f, 164.1f, P_3c251b61, S(0xFF22504CL), S(0xFF0A2122L)),
+        L(402f, 135.7f, P_b5c4d906, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
+        L(405.7f, 127.9f, P_a17a07c0, S(0xBFBACDE2L), S(0x992C425EL)),
+        L(391f, 169.1f, P_7f825a91, G(0f, 162.9f, 0f, 169.3f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 162.9f, 0f, 169.3f, 0f to 0xFF8FA8C4L, 0.5f to 0xFF8FA8C4L, 1f to 0x008FA8C4L)),
+        L(207.5f, 166.8f, P_2eb10bc8, S(0x6B7E9DC2L), S(0x9916283FL)),
+        L(193.1f, 131.1f, P_b66ca308, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
+        L(191.7f, 134.1f, P_32aed6dc, S(0xFF22504CL), S(0xFF0A2122L)),
+        L(193.6f, 130.5f, P_c697c088, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
+        L(193.7f, 130.5f, P_4af80f86, S(0xBFBACDE2L), S(0x992C425EL)),
+        L(182.6f, 163f, P_98c42a24, G(0f, 157f, 0f, 163.2f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 157f, 0f, 163.2f, 0f to 0xFF8FA8C4L, 0.5f to 0xFF8FA8C4L, 1f to 0x008FA8C4L)),
+        L(315f, 198f, "l-44.8,-4.1 51.7,4.2 -15.5,-3.9 -16.6,-3.1 1.6,-1.2 -21.4,0.4 25.5,-1.2 -7.1,-0.5 46.1,0.3 5.7,1 -15.4,-0.8 -8.5,0 1.5,0.6 -5.1,-0.5 0.5,0.3 -1.6,0.5 11.4,3.8 24.9,5.2 -8.1,0.1 -2.8,0.9 8.2,3.2 -2,0.5 -4.7,-0.8 -3.4,-1.8m-11.4,-5.1l9.7,2.8 9.6,-0.6 -19.9,-4.2m-30.1,-4.2l2,1.4 22.6,3.8 0.2,-1.7 -2,-0.8 -14.8,-3m13,2.4l-8.6,-2.6 -2.8,0.3", S(0x6B7E9DC2L), S(0x9916283FL)),
+        L(296.8f, 163.4f, P_49c63e52, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(315.9f, 188.6f, P_bd32017f, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
-        L(295.8f, 162.9f, P_51cc69cf, S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(295.8f, 162.9f, P_602abef5, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(313.1f, 145.7f, P_4634d92d, S(0xFFFFC24BL), S(0xFFFFC24BL)),
         L(307.7f, 150.4f, P_f3d295b5, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
         L(326.4f, 161.1f, P_1425a845, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
     ),
     listOf(
-        ScenePart(ScenePartKind.Prop, listOf(0, 1, 2, 3, 4, 5, 6, 7, 8, 9), SceneBox(363.8f, 91.0f, 418.8f, 168.7f), SceneBox(363.8f, 91.0f, 418.8f, 168.7f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(10, 11, 12, 13, 14), SceneBox(182.8f, 117.0f, 209.2f, 162.6f), SceneBox(182.8f, 117.0f, 209.2f, 162.6f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20), SceneBox(363.8f, 91.0f, 418.8f, 166.5f), SceneBox(363.5f, 91.0f, 429.8f, 171.1f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(21, 22, 23, 24, 25, 26), SceneBox(182.8f, 117.0f, 209.2f, 160.5f), SceneBox(182.6f, 117.0f, 217.2f, 169.5f), 0.7f),
     ),
 )
 
 /** Part 11: foreground of xc_skate in tropical (18 layers). */
 private fun part11() = SceneHalf(
     listOf(
+        L(1020f, 168f, P_361e7779, S(0xE6FFFFFFL), S(0x1F8FA8C4L)),
+        L(1020f, 169.8f, P_55ff0045, S(0x9EBACDE2L), S(0xBF2C425EL)),
+        L(-102.2f, 188.1f, P_cafe9d86, S(0xFFA3B9D1L), S(0xFF24384FL)),
         L(205.3f, 103.2f, P_250daca8, S(0xFF9A6A3AL), S(0xFF6B4A2EL)),
         L(202.5f, 82.8f, P_aa6012f5, S(0xFF17766AL), S(0xFF1F6E61L)),
         L(204.7f, 98.2f, P_d56f8798, S(0xF2FFFFFFL), S(0xE68FA8C4L)),
@@ -570,55 +582,55 @@ private fun part11() = SceneHalf(
         L(405.1f, 140.3f, P_bf67b546, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
         L(415.2f, 120.6f, P_e32571ea, S(0x800B3550L), S(0x8005223BL)),
         L(421f, 166f, P_080f532e, S(0xCCC9D7E6L), S(0xCC2A3F5BL)),
-        L(1020f, 168f, P_361e7779, S(0xE6FFFFFFL), S(0x1F8FA8C4L)),
-        L(1020f, 169.8f, P_55ff0045, S(0x9EBACDE2L), S(0xBF2C425EL)),
-        L(-102.2f, 188.1f, P_cafe9d86, S(0xFFA3B9D1L), S(0xFF24384FL)),
-        L(274.9f, 197.7f, "l-0.8,-0.9 4.2,-0.6 10.5,-4.1 -3.7,-0.2 4.4,-0.1 -14.7,0.2 1.3,-0.3 47.7,-1.9 -25.9,1.3 -1.9,0.7 27,0.3 5.9,0.5 -23.1,-0.3 -4.5,0.5 -4.2,2.3 -6.2,0.9 -3.1,2.4 0.6,1.3 -1.2,0.5 -2.7,0 -1.5,-1.1 -4.2,0.2 -5.4,1.9 -6.3,0.3 5.4,-1.6 -0.7,-0.4m23.8,-7.3l-3.3,2.8 1.4,-0.2 5.3,-2.6m-3.3,-0.8l-2.2,0.3 -1,0.1m2.7,0l-0.2,0 0.2,0m-3.5,0.3l-3.5,1.9 -0.4,1.5 3,-0.3 3.9,-3m-5.1,3.9l-1.8,0.2 -0.1,1.3m-0.9,-3l-1.8,0.9 1.7,0.1m-0.4,2.7l0.3,-1.8 -3.6,0.7 -1.5,1.1", S(0x6B7E9DC2L), S(0x9916283FL)),
-        L(318.7f, 152f, P_98673a16, S(0xF20B3550L), S(0xE6CFE6F2L)),
+        L(274.5f, 196.8f, "l14.3,-4.7 -3.8,-0.1 4.4,-0.6 -14.6,0.6 49,-2.2 -25.9,1.3 -1.9,0.7 27,0.3 5.9,0.5 -23.1,-0.3 -4.5,0.5 -4.2,2.3 -6.2,0.9 -3.1,2.4 0.6,1.3 -1.2,0.5 -2.7,0 -1.5,-1.1 -4.2,0.2 -5.4,1.9 -6.3,0.3 5.4,-1.6 -0.7,-0.4 3.1,-1.8m17.4,-2.7l1.4,-0.2 5.3,-2.6 -3.4,0m-2.1,-0.5l-1,0.1 3.2,-0.4m-0.7,0.4l0.2,0 0,0m-7,2.2l-0.4,1.5 3,-0.3 3.9,-3 -3,-0.1m-3.9,4.2l-0.1,1.3 1.9,-1.5m-4.6,-0.6l1.7,0.1 0.1,-1m-0.2,1.9l-3.5,0.7 -1.6,1.1 4.8,0", S(0x6B7E9DC2L), S(0x9916283FL)),
+        L(318.7f, 152f, P_98673a16, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(331.1f, 185.9f, P_b4775a4c, S(0xFFE8505BL), S(0xFFF0606AL)),
-        L(294.2f, 167.2f, P_08b4e59d, S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(294.8f, 177.4f, P_686d40d1, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(307.6f, 145.1f, P_2fa39e0e, S(0xFFFFC24BL), S(0xFFFFC24BL)),
         L(302.3f, 149.9f, P_995924e7, S(0xFFE8505BL), S(0xFFF0606AL)),
         L(319.7f, 153.2f, P_1c1baa33, S(0xFFE8505BL), S(0xFFF0606AL)),
     ),
     listOf(
-        ScenePart(ScenePartKind.Prop, listOf(0, 1, 2, 3), SceneBox(168.9f, 82.6f, 238.8f, 163.5f), SceneBox(168.9f, 82.6f, 238.8f, 163.5f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(4, 5, 6, 7), SceneBox(403.0f, 118.7f, 421.0f, 168.7f), SceneBox(403.0f, 118.7f, 421.0f, 168.7f), 1f),
+        ScenePart(ScenePartKind.Prop, listOf(3, 4, 5, 6), SceneBox(168.9f, 82.6f, 238.8f, 163.5f), SceneBox(168.9f, 82.6f, 238.8f, 163.5f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(7, 8, 9, 10), SceneBox(403.0f, 118.7f, 421.0f, 168.7f), SceneBox(403.0f, 118.7f, 421.0f, 168.7f), 1f),
     ),
 )
 
-/** Part 12: foreground of xc_skate in coast (25 layers). */
+/** Part 12: foreground of xc_skate in coast (28 layers). */
 private fun part12() = SceneHalf(
     listOf(
+        L(1020f, 168f, P_361e7779, S(0xE6FFFFFFL), S(0x1F8FA8C4L)),
+        L(1020f, 169.8f, P_55ff0045, S(0x9EBACDE2L), S(0xBF2C425EL)),
+        L(-102.2f, 188.1f, P_cafe9d86, S(0xFFA3B9D1L), S(0xFF24384FL)),
+        L(408.2f, 169.1f, P_cdfb3386, S(0x6B7E9DC2L), S(0x9916283FL)),
+        L(418.8f, 169.4f, P_7755daea, S(0x6B7E9DC2L), S(0x9916283FL)),
         L(381.1f, 114.7f, P_3110ae52, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
         L(388.7f, 160.4f, P_a197385d, S(0xFF22504CL), S(0xFF0A2122L)),
         L(381.1f, 114.7f, P_0bab82a0, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
         L(387.1f, 102.1f, P_0f6c17b8, S(0xBFBACDE2L), S(0x992C425EL)),
-        L(405.3f, 164.3f, P_e92d9668, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
+        L(363.5f, 168.3f, P_b7f18e52, G(0f, 158.3f, 0f, 168.7f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 158.3f, 0f, 168.7f, 0f to 0xFF8FA8C4L, 0.5f to 0xFF8FA8C4L, 1f to 0x008FA8C4L)),
         L(402f, 135.7f, P_74647c8f, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
         L(406.7f, 164.1f, P_3c251b61, S(0xFF22504CL), S(0xFF0A2122L)),
         L(402f, 135.7f, P_b5c4d906, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
         L(405.7f, 127.9f, P_a17a07c0, S(0xBFBACDE2L), S(0x992C425EL)),
-        L(417f, 166.6f, P_88aa3bb4, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
+        L(391f, 169.1f, P_7f825a91, G(0f, 162.9f, 0f, 169.3f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 162.9f, 0f, 169.3f, 0f to 0xFF8FA8C4L, 0.5f to 0xFF8FA8C4L, 1f to 0x008FA8C4L)),
+        L(207.5f, 166.8f, P_2eb10bc8, S(0x6B7E9DC2L), S(0x9916283FL)),
         L(193.1f, 131.1f, P_b66ca308, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
         L(191.7f, 134.1f, P_32aed6dc, S(0xFF22504CL), S(0xFF0A2122L)),
         L(193.6f, 130.5f, P_c697c088, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
         L(193.7f, 130.5f, P_4af80f86, S(0xBFBACDE2L), S(0x992C425EL)),
-        L(207.5f, 160.6f, P_fdc3f375, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
-        L(1020f, 168f, P_361e7779, S(0xE6FFFFFFL), S(0x1F8FA8C4L)),
-        L(1020f, 169.8f, P_55ff0045, S(0x9EBACDE2L), S(0xBF2C425EL)),
-        L(-102.2f, 188.1f, P_cafe9d86, S(0xFFA3B9D1L), S(0xFF24384FL)),
-        L(331.2f, 204.6f, "l-19.3,-5 1.1,-0.4 -16.9,-6.5 -5.1,-0.5 3.6,0 -2.3,-0.5 -9.9,1 -1.6,-0.4 34.8,-3.2 1.4,0.4 -18.6,1.6 3.1,1.2 28.6,0.3 9.1,0.8 0.8,0.3 -25.6,-0.7 0.5,0.3 -1.5,0.5 11.4,3.8 -1,1 24.3,6.6 -11.5,-1.8 -3.1,0.4 7.5,3.1 -3.9,0.3 -3.4,-0.9m-11.1,-6.9l-0.4,0.3 7.8,2.6 4.5,-0.1m-11.1,-3.4l-0.4,0.4 8.4,2m-28,-8.4l15.4,4.4 -11.7,-4.3m-4.6,-0.1l-3.3,-0.1 18.1,5.1 1.1,-0.4m-7.6,-0.8l3.9,1.3 2.2,0.1m-16.3,-5.8l-0.1,0.1 0.2,0m-2.1,-0.6l-0.7,0.3 1.6,0.3 0.3,-0.3", S(0x6B7E9DC2L), S(0x9916283FL)),
-        L(318.7f, 152f, P_98673a16, S(0xF20B3550L), S(0xE6CFE6F2L)),
+        L(182.6f, 163f, P_98c42a24, G(0f, 157f, 0f, 163.2f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 157f, 0f, 163.2f, 0f to 0xFF8FA8C4L, 0.5f to 0xFF8FA8C4L, 1f to 0x008FA8C4L)),
+        L(312.8f, 198.4f, "l-16.7,-5.8 -5.1,-0.4 3.7,-0.1 -2.4,-0.5 -11.5,0.6 34.8,-2.9 1.4,0.4 -18.6,1.4 3.1,1.1 28.6,0.3 9.1,0.7 0.8,0.3 -25.6,-0.7 0.5,0.3 -1.5,0.5 11.5,3.5 -1.1,0.9 24.3,6 -11.5,-1.6 -3.1,0.3 7.5,2.8 -4.8,0.2 -5,-2.2 -18.1,-4.3m9.1,-0.3l7.8,2.4 4.5,-0.1 -11.9,-2.5m0.4,-0.2l8.4,1.8 -8,-2.1m-4.6,-1.5l-11.7,-4 -3.7,0m-4.2,-0.1l18.1,4.7 1.1,-0.4 -15.9,-4.3m12.2,4.7l2.2,0.1 -6.1,-1.3m-10.3,-3.9l0.2,0 -0.1,-0.1m-2.7,-0.2l1.6,0.3 0.3,-0.3 -1.2,-0.3", S(0x6B7E9DC2L), S(0x9916283FL)),
+        L(318.7f, 152f, P_98673a16, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(331.1f, 185.9f, P_b4775a4c, S(0xFFE8505BL), S(0xFFF0606AL)),
-        L(294.2f, 167.2f, P_08b4e59d, S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(294.8f, 177.4f, P_686d40d1, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(307.6f, 145.1f, P_2fa39e0e, S(0xFFFFC24BL), S(0xFFFFC24BL)),
         L(302.3f, 149.9f, P_995924e7, S(0xFFE8505BL), S(0xFFF0606AL)),
         L(319.7f, 153.2f, P_1c1baa33, S(0xFFE8505BL), S(0xFFF0606AL)),
     ),
     listOf(
-        ScenePart(ScenePartKind.Prop, listOf(0, 1, 2, 3, 4, 5, 6, 7, 8, 9), SceneBox(363.8f, 91.0f, 418.8f, 168.7f), SceneBox(363.8f, 91.0f, 418.8f, 168.7f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(10, 11, 12, 13, 14), SceneBox(182.8f, 117.0f, 209.2f, 162.6f), SceneBox(182.8f, 117.0f, 209.2f, 162.6f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14), SceneBox(363.8f, 91.0f, 418.8f, 166.5f), SceneBox(363.5f, 91.0f, 429.8f, 171.1f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(15, 16, 17, 18, 19, 20), SceneBox(182.8f, 117.0f, 209.2f, 160.5f), SceneBox(182.6f, 117.0f, 217.2f, 169.5f), 0.7f),
     ),
 )
 
@@ -636,11 +648,11 @@ private fun part13() = SceneHalf(
         L(346.6f, 175.5f, P_86a8d701, S(0x73C9D7E6L), S(0x802A3F5BL)),
         L(157.7f, 191.4f, P_7cb02c69, S(0xF2A3B9D1L), S(0xF224384FL)),
         L(151.2f, 190.4f, P_b50f30f2, S(0xBF7E9DC2L), S(0xE616283FL)),
-        L(270f, 202f, "l0,-1.9 4,-1.9 -1.6,-4.9 -2.9,0.3 3.2,-0.9 3.6,0 -2.9,0.5 2,4.8 1.4,0.2 2.4,-0.3 3.7,-1.7 2.3,-2.2 -0.5,-0.4 1.4,-0.2 -4.6,-0.2 0.6,-0.2 16.7,-0.3 -10,1.2 -0.5,1.8 -2.2,1.7 8.8,-1 8.1,-2.7 -2.6,-0.5 0.7,-0.2 12.5,0.9 -8.9,0.5 -6.9,2.4 -12,1.7 -3.9,1.2 0.6,0.1 10.9,-0.4 31.1,-6.1 -1,-0.3 4.7,-0.3 -2.4,0.5 0.9,0.3 -1.8,-0.1 -31.9,6.5 -9.1,0.3 -9.5,1.6 -4.3,1.7 -5.9,0.2", S(0x6B7E9DC2L), S(0x9916283FL)),
-        L(314.5f, 163.9f, P_ef3d3e7c, S(0xF20B3550L), S(0xE6CFE6F2L)),
+        L(270f, 200.1f, "l4,-1.9 -1.6,-4.9 -2.9,0.3 3.2,-0.9 3.6,0 -2.9,0.5 2,4.8 1.4,0.2 6.1,-2 2.3,-2.2 -0.5,-0.4 1.4,-0.2 -4.6,-0.2 0.6,-0.2 16.7,-0.3 -10,1.2 -0.5,1.8 -2.2,1.7 8.8,-1 8.1,-2.7 -2.6,-0.5 0.7,-0.2 12.5,0.9 -8.9,0.5 -6.9,2.4 -12,1.7 -3.9,1.2 0.6,0.1 10.9,-0.4 31.1,-6.1 -1,-0.3 4.7,-0.3 -2.4,0.5 0.9,0.3 -1.8,-0.1 -31.9,6.5 -9.1,0.3 -9.5,1.6 -4.3,1.7 -5.9,0.2 5.8,-1.7", S(0x6B7E9DC2L), S(0x9916283FL)),
+        L(314.5f, 163.9f, P_ef3d3e7c, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(301.2f, 192.8f, P_c7c6c492, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
         L(304.4f, 192.4f, P_1eff447e, S(0xFFFFC24BL), S(0xFFFFC24BL)),
-        L(292.1f, 170.2f, P_134cc382, S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(292.1f, 170.2f, P_bfdc6042, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(304.3f, 147.3f, P_b3788a81, S(0xFFFFC24BL), S(0xFFFFC24BL)),
         L(299.1f, 152.2f, P_b3d866f5, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
         L(316.9f, 165.2f, P_8f68f2bd, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
@@ -651,39 +663,42 @@ private fun part13() = SceneHalf(
     ),
 )
 
-/** Part 14: foreground of snowshoe in coast (26 layers). */
+/** Part 14: foreground of snowshoe in coast (29 layers). */
 private fun part14() = SceneHalf(
     listOf(
+        L(409.4f, 183.2f, "l-24,-2.3 12.6,0.4 -29.3,-2.6 16.4,0.3 -34,-2.8 60,0 -5.8,2.5 12.4,0 -3.2,2.3 8.9,-0.1 -1.1,1.6 0.3,0.7 4.9,-0.2 5.5,3.6 -30.5,-3.6", S(0x6B7E9DC2L), S(0x9916283FL)),
+        L(421.7f, 186.2f, "l-24.4,-2.6 9.7,0.2 -20.4,-1.7 36,0 -3.4,1.5 7.5,0 -2,1.3 5.3,0 -0.4,1.3 2.9,-0.1 3.3,2.1 -18.3,-2.1", S(0x6B7E9DC2L), S(0x9916283FL)),
         L(373.4f, 108f, "l-1.6,2 -4.3,0 6,-14.3 6.5,-19.7 6.5,19.7 6,14.3 -4.7,-3.4 -1.1,1.6 3.2,6.7 9.1,15.1 -7.2,-3.6 -2.3,2.5 3.2,5.7 11.8,16.4 -9.3,-3.9 -3.4,3.3 3.8,6 14.4,17.6 -11.4,-4.2 -6,5 -9,-5 -7.8,5 -9,-5 -6.6,4.2 -10.2,0 14.4,-17.6 5.6,-8.8 -0.8,-0.5 -5.4,3.9 -8.3,0 11.8,-16.4 4.5,-8.1 -0.2,-0.1 -4.1,3.6 -6.5,0 9.1,-15.1", S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
         L(383.6f, 169.8f, "l-3.6,2.3 0,-96.1 6.5,19.7 6,14.3 -4.7,-3.4 -1.1,1.6 3.2,6.7 9.1,15.1 -7.2,-3.6 -2.3,2.5 3.2,5.7 11.8,16.4 -9.3,-3.9 -3.4,3.3 3.8,6 14.4,17.6 -11.4,-4.2 -6,5", S(0xFF22504CL), S(0xFF0A2122L)),
         L(374.5f, 106.6f, "l-0.8,1 -1.5,0.4 -0.2,-0.1 -0.9,2.1 -3.6,0 6,-14.3 6.5,-19.7 6.5,19.7 6,14.3 -4.7,-3.4 -0.2,0.2 -1.2,-2.9 -0.2,0 -1.6,-0.5 -1.3,-1.2 -0.4,-1.7 0.4,-1.7 1.1,-1.1 -2.3,-6.9 -0.6,0.2 -1.7,-0.5 -1.2,-1.2 -0.1,-0.2 -0.6,1.7 1.3,1.2 0.4,1.7 -0.4,1.7 -1.3,1.2 -1.7,0.5 -0.3,-0.1 -1.6,4.9 0.9,1 0.4,1.7 -0.4,1.7 -0.5,0.5 2.2,2.4 -0.4,0.7 0.7,0.7 0.5,1.7 -0.5,1.7 -1.2,1.2 -1.7,0.5 -0.5,-0.1 -2.9,6.2 0.3,0.3 0.4,1.7 -0.4,1.7 -1.3,1.3 -1.7,0.4 -0.3,-0.1 -1.8,2.9 -5.1,0 9.1,-15.1 3.3,-6.9m6.6,-23.5l0,0.1 0,0m7,32.7l-3.9,-8.3 -0.8,0.2 -1.7,-0.4 -0.5,-0.5 1.4,-1.7 3.7,4.1 1.5,-2.5 3.2,6.7 9.1,15.1 -7.2,-3.6 -0.1,0.1 -2.1,-3.6 -0.1,0 -1.7,-0.5 -1.2,-1.2 -0.5,-1.7 0.5,-1.7m-5.2,9.4l0.9,-0.8 1.3,1 -0.7,0.2m-14.7,16.1l-0.4,1.7 -1.3,1.2 -1.7,0.5 -0.3,-0.1 -2.9,4 -6.1,0 11.8,-16.4 4.5,-8.1 3.4,2.6 0.4,0.4 0.4,1.7 -0.4,1.7 -1.3,1.2 -1.7,0.5 -0.5,-0.1 -4.3,7.7m21.5,-1.5l-0.4,-1.7 0.4,-1.7 0.1,-0.1 -5.3,-9.4 3.9,2.9 1.5,-1.8 3.2,5.7 11.8,16.4 -8.7,-3.7 -3.1,-4.2 -0.4,-0.7 -1.7,-0.5m-8.3,5.7l0.6,-0.5 1.2,0.7 -0.5,0.1m-19,16.7l0.2,0.9 -0.5,1.7 -1.2,1.3 -1.7,0.4 -0.3,0 -4.2,5.1 -6.9,0 14.4,-17.6 5.6,-8.8 3.9,2.5 -0.1,0.1 0.1,0.2 0.5,1.7 -0.5,1.7 -1.2,1.2 -1.7,0.5 -0.5,-0.1m24.5,8.5l-1.7,-0.5 -1.2,-1.2 -0.5,-1.7 0.4,-1.3 -6.9,-10.7 5.2,3.3 1.5,-1.4 3.8,6 14.4,17.6 -9.9,-3.7 -4.5,-5.4", S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
         L(381.5f, 91f, "l-1.5,-0.4 0,-14.6 6.5,19.7 6,14.3 -4.7,-3.4 -0.2,0.2 -1.2,-2.9 -0.2,0 -1.6,-0.5 -1.3,-1.2 -0.4,-1.7 0.4,-1.7 1.1,-1.1 -2.3,-6.9m4.5,27l0.4,-0.5 -3.9,-8.3 -0.8,0.2 -1.7,-0.4 -0.5,-0.5 1.4,-1.7 3.7,4.1 1.5,-2.5 3.2,6.7 9.1,15.1 -7.2,-3.6 -0.1,0.1 -2.1,-3.6 -0.1,0 -1.7,-0.5 -1.2,-1.2 -0.5,-1.7m-3.2,8.1l-1.5,-0.4 0.9,-0.8 1.3,1m7,14.5l-1.3,-1.2 -0.4,-1.7 0.4,-1.7 0.1,-0.1 -5.3,-9.4 3.9,2.9 1.5,-1.8 3.2,5.7 11.8,16.4 -8.7,-3.7 -3.1,-4.2 -0.4,-0.7m-8.7,5.5l-1.3,-0.3 0.6,-0.5 1.2,0.7m11.5,17.1l-0.6,-1 -1.7,-0.5 -1.2,-1.2 -0.5,-1.7 0.4,-1.3 -6.9,-10.7 5.2,3.3 1.5,-1.4 3.8,6 14.4,17.6 -9.9,-3.7", S(0xBFBACDE2L), S(0x992C425EL)),
-        L(406.1f, 175.1f, "l0.9,1.9 -0.9,1.9 -1,0.7 -50.2,0 -1,-0.7 -0.9,-1.9 0.9,-1.9 2.7,-1.9 4.3,-1.5 5.6,-1.2 6.5,-0.7 7,-0.3 7,0.3 6.5,0.7 5.6,1.2 4.3,1.5", S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
+        L(349.6f, 180.5f, "l5.3,-3.5 4.6,-4.5 5.3,-1.5 5.3,1 6.1,-3.5 6.8,-1 5.4,3 4.5,-0.5 6.1,3 6.8,3.5 6.1,4", G(0f, 167f, 0f, 181f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 167f, 0f, 181f, 0f to 0xFF8FA8C4L, 0.5f to 0xFF8FA8C4L, 1f to 0x008FA8C4L)),
         L(400f, 141.2f, P_91c486d5, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
         L(406.2f, 178.3f, P_69124a98, S(0xFF22504CL), S(0xFF0A2122L)),
         L(400.7f, 140.4f, P_0bb36ffb, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
         L(404.9f, 131f, P_77caf0de, S(0xBFBACDE2L), S(0x992C425EL)),
-        L(419.6f, 181.4f, P_cfc33335, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
+        L(385.8f, 184.7f, P_a61a81c2, G(0f, 176.6f, 0f, 185f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 176.6f, 0f, 185f, 0f to 0xFF8FA8C4L, 0.5f to 0xFF8FA8C4L, 1f to 0x008FA8C4L)),
+        L(207.3f, 177.2f, "l-14,-3 7.7,0.5 -17.1,-3.3 10,0.4 -19.9,-3.5 11.6,0.5 4.1,-0.6 6.3,0.6 4.1,-0.6 5.2,0.6 5.9,-0.5 -4.6,3.2 3,0.4 4.7,-0.5 -3,3 5.6,-0.2 -1.4,3 3,-0.3 2,4.6 -17.5,-4.6", S(0x6B7E9DC2L), S(0x9916283FL)),
         L(187.9f, 125.8f, "l-1,1.3 -2.7,0 3.8,-8.9 4,-12.2 4,12.2 3.8,8.9 -3,-2.1 -0.6,1 1.9,4.1 5.7,9.4 -4.5,-2.3 -1.4,1.6 2,3.5 7.3,10.2 -5.8,-2.4 -2.1,2 2.4,3.7 8.9,11 -7.1,-2.6 -3.7,3.1 -5.6,-3.1 -4.8,3.1 -5.6,-3.1 -4.1,2.6 -6.3,0 8.9,-11 3.5,-5.4 -0.5,-0.3 -3.3,2.4 -5.2,0 7.3,-10.2 2.8,-5 -0.1,-0.1 -2.6,2.3 -4,0 5.7,-9.4", S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
         L(185.9f, 130.1f, "l2,-4.3 -1,1.3 -2.7,0 3.8,-8.9 4,-12.2 0,59.6 -2.6,1.7 -5.6,-3.1 -4.1,2.6 -6.3,0 8.9,-11 3.5,-5.4 -0.5,-0.3 -3.3,2.4 -5.2,0 7.3,-10.2 2.8,-5 -0.1,-0.1 -2.6,2.3 -4,0", S(0xFF22504CL), S(0xFF0A2122L)),
         L(188.6f, 125f, "l-0.5,0.6 -0.9,0.2 -0.2,0 -0.5,1.3 -2.3,0 3.8,-8.9 4,-12.2 4,12.2 3.8,8.9 -3,-2.1 -0.1,0.1 -0.7,-1.8 -1.2,-0.3 -0.8,-0.8 -0.2,-1 0.2,-1.1 0.7,-0.6 -1.4,-4.3 -0.4,0.1 -1,-0.3 -0.8,-0.8 0,-0.1 -0.4,1 0.8,0.8 0.3,1.1 -0.3,1 -0.8,0.8 -1,0.3 -0.3,-0.1 -1,3.1 0.6,0.6 0.3,1 -0.3,1.1 -0.3,0.3 1.3,1.5 -0.2,0.4 0.5,0.5 0.3,1 -0.3,1.1 -0.8,0.7 -1,0.3 -0.3,-0.1 -1.9,3.9 0.2,0.2 0.3,1 -0.3,1.1 -0.7,0.8 -1.1,0.3 -0.2,-0.1 -1.1,1.8 -3.2,0 5.7,-9.4 2,-4.3m4.1,-14.5l0,0 0,0m4.4,20.3l-2.5,-5.1 -0.5,0.1 -1,-0.3 -0.3,-0.3 0.8,-1 2.4,2.5 0.9,-1.5 1.9,4.1 5.7,9.4 -4.5,-2.2 -1.3,-2.2 -1.2,-0.3 -0.7,-0.8 -0.3,-1 0.3,-1.1m-3.2,5.8l0.5,-0.5 0.8,0.7 -0.4,0.1m-9.1,10l-0.3,1 -0.8,0.8 -1,0.3 -0.2,-0.1 -1.8,2.5 -3.8,0 7.3,-10.2 2.8,-5 2.4,1.9 0.3,1 -0.3,1.1 -0.8,0.7 -1.1,0.3 -0.3,-0.1 -2.7,4.8m13.4,-0.9l-0.3,-1 0.3,-1.2 -3.3,-5.8 2.4,1.8 1,-1.1 2,3.5 7.3,10.2 -5.4,-2.3 -2.2,-3 -1.1,-0.3m-5.1,3.5l0.4,-0.3 0.7,0.4 -0.3,0.1m-11.8,10.3l0.2,0.6 -0.3,1.1 -0.8,0.7 -1,0.3 -0.2,0 -2.6,3.2 -4.3,0 8.9,-11 3.5,-5.4 2.4,1.5 -0.1,0.1 0.1,0.1 0.3,1.1 -0.3,1 -0.7,0.8 -1.1,0.3 -0.3,-0.1m15.2,5.3l-1.1,-0.3 -0.7,-0.8 -0.3,-1 0.2,-0.8 -4.2,-6.7 3.2,2.1 0.9,-0.9 2.4,3.7 8.9,11 -6.2,-2.3 -2.7,-3.4", S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
         L(187.9f, 125.8f, "l0.7,-0.8 -0.5,0.6 -0.9,0.2 -0.2,0 -0.5,1.3 -2.3,0 3.8,-8.9 4,-12.2 0,9 -0.1,0 -0.8,-0.8 0,-0.1 -0.4,1 0.8,0.8 0.3,1.1 -0.3,1 -0.8,0.8 -1,0.3 -0.3,-0.1 -1,3.1 0.6,0.6 0.3,1 -0.3,1.1 -0.3,0.3 1.3,1.5 -0.2,0.4 0.5,0.5 0.3,1 -0.3,1.1 -0.8,0.7 -1,0.3 -0.3,-0.1 -1.9,3.9 0.2,0.2 0.3,1 -0.3,1.1 -0.7,0.8 -1.1,0.3 -0.2,-0.1 -1.1,1.8 -3.2,0 5.7,-9.4m-1.5,16.9l0.3,1 -0.3,1 -0.8,0.8 -1,0.3 -0.2,-0.1 -1.8,2.5 -3.8,0 7.3,-10.2 2.8,-5 2.4,1.9 0.3,1 -0.3,1.1 -0.8,0.7 -1.1,0.3 -0.3,-0.1m-1,13l-3.7,5.7 0.2,0.6 -0.3,1.1 -0.8,0.7 -1,0.3 -0.2,0 -2.6,3.2 -4.3,0 8.9,-11 3.5,-5.4 2.4,1.5 -0.1,0.1 0.1,0.1 0.3,1.1 -0.3,1 -0.7,0.8 -1.1,0.3", S(0xBFBACDE2L), S(0x992C425EL)),
-        L(208.2f, 167.4f, "l0.5,1.2 -0.5,1.2 -0.7,0.4 -31,0 -0.7,-0.4 -0.5,-1.2 0.5,-1.2 1.7,-1.1 2.7,-1 3.4,-0.7 4.1,-0.5 4.3,-0.1 4.3,0.1 4.1,0.5 3.4,0.7 2.7,1", S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
+        L(173.2f, 170.8f, "l3.2,-2.2 2.9,-2.8 3.3,-0.9 3.3,0.6 3.7,-2.2 4.3,-0.6 3.3,1.9 2.8,-0.3 8,4 3.8,2.5", G(0f, 162.4f, 0f, 171.1f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 162.4f, 0f, 171.1f, 0f to 0xFF8FA8C4L, 0.5f to 0xFF8FA8C4L, 1f to 0x008FA8C4L)),
         L(346.6f, 175.5f, P_86a8d701, S(0x73C9D7E6L), S(0x802A3F5BL)),
         L(157.7f, 191.4f, P_7cb02c69, S(0xF2A3B9D1L), S(0xF224384FL)),
         L(151.2f, 190.4f, P_b50f30f2, S(0xBF7E9DC2L), S(0xE616283FL)),
-        L(327.3f, 206.7f, "l-19,-5.3 -33.9,-7.9 -1,0.4 0.1,-0.6 -2.6,-0.7 2.8,0.5 1,-0.5 -0.1,0.7 35.3,7.6 0.9,-0.2 -22.4,-7.2 -6.5,-0.6 10.5,-0.8 4.6,0.5 0.9,0.4 -3.6,1.2 20.2,5.6 2.3,-1.5 -7.5,-3.7 -8,-1.5 16.1,0.8 2.7,0.9 -6.7,0.3 8.8,3.8 -1.3,2.5 2.1,1.2 2.7,0.7 8.6,-0.6 -7.7,-9.2 -2.8,-0.5 2.6,0.3 -0.6,-0.7 0.6,0 0.9,0.8 2.8,0.4 -2.6,-0.2 8.1,9.3 1.3,0.6 -6.9,0.3 -0.3,1.5 1.2,1.2 6.4,2.7 -2,0.4 -3.5,-0.5", S(0x6B7E9DC2L), S(0x9916283FL)),
-        L(314.5f, 163.9f, P_ef3d3e7c, S(0xF20B3550L), S(0xE6CFE6F2L)),
+        L(308.3f, 200.5f, "l-33.9,-7.1 -1,0.4 0.1,-0.6 -2.6,-0.6 3.8,0.1 -0.1,0.6 35.7,6.9 0.7,-0.3 -22.6,-6.4 -6.5,-0.6 10.5,-0.7 4.6,0.4 0.9,0.4 -3.7,1 20.3,5.1 2.3,-1.4 -7.5,-3.2 -8,-1.4 16.1,0.7 2.7,0.8 -6.7,0.3 8.8,3.4 -1.3,2.2 2,1.1 2.8,0.7 8.6,-0.5 -7.7,-8.3 -2.8,-0.5 2.6,0.2 -0.6,-0.6 0.6,0 3.7,1.1 -2.6,-0.1 8.1,8.3 1.3,0.5 -6.9,0.4 -0.3,1.3 1.2,1.1 6.4,2.4 -5.5,-0.1 -4.5,-2.2", S(0x6B7E9DC2L), S(0x9916283FL)),
+        L(314.5f, 163.9f, P_ef3d3e7c, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(301.2f, 192.8f, P_c7c6c492, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
         L(304.4f, 192.4f, P_1eff447e, S(0xFFFFC24BL), S(0xFFFFC24BL)),
-        L(292.1f, 170.2f, P_134cc382, S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(292.1f, 170.2f, P_bfdc6042, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(304.3f, 147.3f, P_b3788a81, S(0xFFFFC24BL), S(0xFFFFC24BL)),
         L(299.1f, 152.2f, P_b3d866f5, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
         L(316.9f, 165.2f, P_8f68f2bd, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
     ),
     listOf(
-        ScenePart(ScenePartKind.Prop, listOf(0, 1, 2, 3, 4, 5, 6, 7, 8, 9), SceneBox(350.0f, 76.0f, 422.0f, 184.2f), SceneBox(350.0f, 76.0f, 422.0f, 184.2f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(10, 11, 12, 13, 14), SceneBox(173.4f, 106.0f, 210.6f, 170.2f), SceneBox(173.4f, 106.0f, 210.6f, 170.2f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11), SceneBox(350.0f, 76.0f, 422.0f, 181.3f), SceneBox(349.6f, 76.0f, 435.8f, 188.2f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(12, 13, 14, 15, 16, 17), SceneBox(173.4f, 106.0f, 210.6f, 167.3f), SceneBox(173.2f, 106.0f, 220.5f, 181.5f), 0.7f),
     ),
 )
 
@@ -720,12 +735,12 @@ private fun part16() = SceneHalf(
         L(421f, 161f, P_080f532e, S(0xCCC9D7E6L), S(0xCC2A3F5BL)),
         L(214f, 172.9f, P_d5d3cb57, S(0xCC5F93AFL), S(0x997FA6BFL)),
         L(119.9f, 177.9f, P_d8972f34, S(0xF2FFFFFFL), S(0xBF8FA8C4L)),
-        L(293.8f, 204.4f, P_278b8aad, S(0x667E9DC2L), S(0x8016283FL)),
+        L(315.9f, 204.1f, P_12b43b3b, S(0x667E9DC2L), S(0x8016283FL)),
         L(-420f, 204.9f, P_f717c8b4, G(0f, 204f, 0f, 216f, 0f to 0xFFFFFFFFL, 1f to 0xFFE1EAF4L), G(0f, 204f, 0f, 216f, 0f to 0xFF47607FL, 1f to 0xFF2C4260L)),
         L(-420.1f, 205.6f, P_f54b5f2d, S(0xFFFFFFFFL), S(0xBF8FA8C4L)),
-        L(294f, 160f, P_5bd82f75, S(0xF20B3550L), S(0xEBCFE6F2L)),
-        L(279.1f, 183.1f, P_151cfa89, S(0xF20B3550L), S(0xE6CFE6F2L)),
-        L(286f, 185.8f, P_f0af8e8e, S(0xFFE8505BL), S(0xFFF0606AL)),
+        L(294f, 160f, P_8076bb02, S(0xFF0B3550L), S(0xFFCFE6F2L)),
+        L(279.1f, 183.1f, P_151cfa89, S(0xFF0B3550L), S(0xFFCFE6F2L)),
+        L(286f, 185.8f, P_7feebb13, S(0xFFE8505BL), S(0xFFF0606AL)),
         L(314.7f, 144.9f, P_1d95a8d0, S(0xFFFFC24BL), S(0xFFFFC24BL)),
         L(308.3f, 149.8f, P_14e73133, S(0xFFE8505BL), S(0xFFF0606AL)),
         L(327.6f, 160.5f, P_24269fb4, S(0xFFE8505BL), S(0xFFF0606AL)),
@@ -755,42 +770,45 @@ private fun part17() = SceneHalf(
     ),
 )
 
-/** Part 18: foreground of ice_skate in coast (29 layers). */
+/** Part 18: foreground of ice_skate in coast (32 layers). */
 private fun part18() = SceneHalf(
     listOf(
         L(1020f, 161.4f, P_2197c773, G(0f, 160f, 0f, 208f, 0f to 0xFFC4DCE8L, 1f to 0xFF8FB9CFL), G(0f, 160f, 0f, 208f, 0f to 0xFF27506BL, 1f to 0xFF163850L)),
         L(149.6f, 159.2f, P_a3d1a899, S(0x807E9DC2L), S(0x9916283FL)),
         L(148.1f, 158f, P_a3d1a899, S(0xFFFFFFFFL), S(0xBF8FA8C4L)),
+        L(406.1f, 162.9f, "l-24.7,-1.8 9.8,0.1 -20.6,-1.1 36,0 -3.2,1 7.4,0 -1.8,0.9 5.3,0 -0.3,0.9 2.9,-0.1 3.6,1.5 -18.6,-1.5", S(0x6B7E9DC2L), S(0x9916283FL)),
+        L(415.5f, 162.7f, "l-15.7,-1.1 6.3,0.1 -13.1,-0.6 22.8,0 -2.1,0.6 4.8,-0.1 -1.2,0.6 3.4,0 -0.2,0.5 4.1,0.9 -11.8,-0.9", S(0x6B7E9DC2L), S(0x9916283FL)),
         L(384f, 119.2f, P_91c486d5, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
         L(390.2f, 156.3f, P_69124a98, S(0xFF22504CL), S(0xFF0A2122L)),
         L(384.7f, 118.4f, P_0bb36ffb, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
         L(388.9f, 109f, P_77caf0de, S(0xBFBACDE2L), S(0x992C425EL)),
-        L(403.6f, 159.4f, P_cfc33335, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
+        L(369.8f, 162.7f, P_a61a81c2, G(0f, 154.6f, 0f, 163f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 154.6f, 0f, 163f, 0f to 0xFF8FA8C4L, 0.5f to 0xFF8FA8C4L, 1f to 0x008FA8C4L)),
         L(401.5f, 135.2f, P_331b732a, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
         L(405.4f, 158.6f, "l-1.4,0.9 0,-36.5 2.5,7.5 2.3,5.4 -1.9,-1.3 -0.3,0.7 1.2,2.5 3.4,5.7 -2.7,-1.3 -0.9,0.9 1.2,2.2 4.5,6.2 -3.5,-1.5 -1.3,1.3 1.4,2.2 5.5,6.7 -4.3,-1.6 -2.3,2", S(0xFF22504CL), S(0xFF0A2122L)),
         L(401.6f, 135f, P_c1aac0bd, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
         L(404.6f, 128.7f, "l-0.6,-0.2 0,-5.5 2.5,7.5 2.3,5.4 -1.9,-1.3 0,0.1 -0.5,-1.1 -0.7,-0.2 -0.4,-0.4 -0.2,-0.7 0.2,-0.6 0.4,-0.4 -0.9,-2.7m1.7,10.3l0.2,-0.2 -1.5,-3.2 -0.3,0.1 -0.7,-0.1 -0.1,-0.2 0.5,-0.7 1.4,1.6 0.6,-0.9 1.2,2.5 3.4,5.7 -2.7,-1.3 -0.8,-1.4 -0.7,-0.2 -0.5,-0.4 -0.2,-0.7m-1.2,3.1l-0.6,-0.2 0.4,-0.2 0.5,0.3m2.6,5.6l-0.5,-0.5 -0.1,-0.7 0.2,-0.6 -2,-3.6 1.4,1.1 0.6,-0.7 1.2,2.2 4.5,6.2 -3.3,-1.4 -1.3,-1.9m-3.3,2.1l-0.5,-0.1 0.2,-0.2 0.4,0.3m4.2,6.1l-0.6,-0.2 -0.5,-0.4 -0.2,-0.7 0.1,-0.5 -2.6,-4.1 2,1.3 0.6,-0.5 1.4,2.2 5.5,6.7 -3.8,-1.3", S(0xBFBACDE2L), S(0x992C425EL)),
-        L(413.9f, 160.6f, P_376155be, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
+        L(392.4f, 162.7f, P_020802e0, G(0f, 157.6f, 0f, 162.9f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 157.6f, 0f, 162.9f, 0f to 0xFF8FA8C4L, 0.5f to 0xFF8FA8C4L, 1f to 0x008FA8C4L)),
+        L(200f, 164.9f, "l-8.8,-1.6 4.8,0.2 -10.7,-1.7 6.1,0.2 -12.4,-1.9 22.8,0 -2.6,1.7 4.7,0 -1.6,1.6 3.4,-0.1 -0.7,1.5 1.9,-0.1 1.5,2.5 -11,-2.5", S(0x6B7E9DC2L), S(0x9916283FL)),
         L(187.5f, 134.2f, P_331b732a, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
         L(186.2f, 136.8f, "l1.3,-2.6 -0.6,0.7 -1.7,0 2.3,-5.4 2.5,-7.5 0,36.5 -1.6,1.1 -3.4,-2 -2.5,1.6 -3.9,0 5.5,-6.7 2.1,-3.3 -0.3,-0.2 -2,1.5 -3.2,0 4.5,-6.2 1.7,-3.1 -0.1,0 -1.6,1.3 -2.4,0", S(0xFF22504CL), S(0xFF0A2122L)),
         L(187.6f, 134f, P_c1aac0bd, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
         L(186.2f, 136.8f, "l1.4,-2.8 -0.7,0.1 -0.3,0.8 -1.4,0 2.3,-5.4 2.5,-7.5 0,5.5 -0.6,-0.5 -0.2,0.6 0.5,0.5 0.2,0.6 -0.2,0.7 -0.5,0.4 -0.6,0.2 -0.2,0 -0.6,1.9 0.4,0.3 0.1,0.7 -0.1,0.6 -0.2,0.2 0.8,0.9 -0.1,0.3 0.3,0.2 0.1,0.7 -0.1,0.6 -0.5,0.5 -0.7,0.2 -0.2,-0.1 -1.1,2.4 0.1,0.1 0.2,0.7 -0.2,0.6 -0.4,0.5 -0.7,0.2 -0.1,-0.1 -0.7,1.1 -1.9,0m2.6,4.6l0.1,0.6 -0.2,0.7 -0.4,0.4 -0.7,0.2 -0.1,0 -1.1,1.5 -2.3,0 4.5,-6.2 1.7,-3.1 1.4,1.1 0.2,0.7 -0.2,0.6 -0.4,0.5 -0.7,0.2 -0.2,-0.1m-0.6,8l-2.3,3.5 0.1,0.3 -0.1,0.7 -0.5,0.4 -0.8,0.2 -1.6,1.9 -2.6,0 5.5,-6.7 2.1,-3.3 1.5,0.9 -0.1,0.1 0.3,0.7 -0.2,0.7 -0.5,0.4 -0.6,0.2", S(0xBFBACDE2L), S(0x992C425EL)),
-        L(199.9f, 159.6f, P_376155be, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
+        L(178.4f, 161.7f, P_020802e0, G(0f, 156.6f, 0f, 161.9f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 156.6f, 0f, 161.9f, 0f to 0xFF8FA8C4L, 0.5f to 0xFF8FA8C4L, 1f to 0x008FA8C4L)),
         L(214f, 172.9f, P_d5d3cb57, S(0xCC5F93AFL), S(0x997FA6BFL)),
         L(119.9f, 177.9f, P_d8972f34, S(0xF2FFFFFFL), S(0xBF8FA8C4L)),
-        L(293.8f, 204.4f, P_278b8aad, S(0x667E9DC2L), S(0x8016283FL)),
+        L(315.9f, 204.1f, P_12b43b3b, S(0x667E9DC2L), S(0x8016283FL)),
         L(-420f, 204.9f, P_f717c8b4, G(0f, 204f, 0f, 216f, 0f to 0xFFFFFFFFL, 1f to 0xFFE1EAF4L), G(0f, 204f, 0f, 216f, 0f to 0xFF47607FL, 1f to 0xFF2C4260L)),
         L(-420.1f, 205.6f, P_f54b5f2d, S(0xFFFFFFFFL), S(0xBF8FA8C4L)),
-        L(294f, 160f, P_5bd82f75, S(0xF20B3550L), S(0xEBCFE6F2L)),
-        L(279.1f, 183.1f, P_151cfa89, S(0xF20B3550L), S(0xE6CFE6F2L)),
-        L(286f, 185.8f, P_f0af8e8e, S(0xFFE8505BL), S(0xFFF0606AL)),
+        L(294f, 160f, P_8076bb02, S(0xFF0B3550L), S(0xFFCFE6F2L)),
+        L(279.1f, 183.1f, P_151cfa89, S(0xFF0B3550L), S(0xFFCFE6F2L)),
+        L(286f, 185.8f, P_7feebb13, S(0xFFE8505BL), S(0xFFF0606AL)),
         L(314.7f, 144.9f, P_1d95a8d0, S(0xFFFFC24BL), S(0xFFFFC24BL)),
         L(308.3f, 149.8f, P_14e73133, S(0xFFE8505BL), S(0xFFF0606AL)),
         L(327.6f, 160.5f, P_24269fb4, S(0xFFE8505BL), S(0xFFF0606AL)),
     ),
     listOf(
-        ScenePart(ScenePartKind.Prop, listOf(3, 4, 5, 6, 7, 8, 9, 10, 11, 12), SceneBox(370.0f, 100.0f, 415.4f, 162.4f), SceneBox(370.0f, 100.0f, 415.4f, 162.4f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(13, 14, 15, 16, 17), SceneBox(178.6f, 122.0f, 201.4f, 161.4f), SceneBox(178.6f, 122.0f, 201.4f, 161.4f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14), SceneBox(370.0f, 100.0f, 415.4f, 160.6f), SceneBox(369.8f, 100.0f, 424.6f, 164.3f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(15, 16, 17, 18, 19, 20), SceneBox(178.6f, 122.0f, 201.4f, 159.6f), SceneBox(178.4f, 122.0f, 208.4f, 167.2f), 0.7f),
     ),
 )
 
@@ -839,8 +857,8 @@ private fun part19() = SceneHalf(
 private fun part20() = SceneHalf(
     listOf(
         L(317f, 184.2f, "l-0.3,0.3 -1,0.3 -3.7,0.5 -5.5,0.4 -6.5,0.1 -6.5,-0.1 -5.5,-0.4 -3.7,-0.5 -1,-0.3 -0.3,-0.3 0.3,-0.3 1,-0.3 3.7,-0.5 5.5,-0.4 6.5,-0.1 6.5,0.1 5.5,0.4 3.7,0.5 1,0.3", S(0x3806121FL), S(0x6606121FL)),
-        L(291.9f, 178.3f, P_5f06d737, S(0xF20B3550L), S(0xE6CFE6F2L)),
-        L(285.4f, 144f, P_2dc7dbfe, S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(291.9f, 178.3f, P_5f06d737, S(0xFF0B3550L), S(0xFFCFE6F2L)),
+        L(285.4f, 144f, P_2dc7dbfe, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(289.6f, 180.3f, P_21c72d35, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
     ),
     listOf(
@@ -928,7 +946,7 @@ private fun part22() = SceneHalf(
     ),
 )
 
-/** Part 23: environment of skate in winter (17 layers). */
+/** Part 23: environment of skate in winter (20 layers). */
 private fun part23() = SceneHalf(
     listOf(
         L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L), G(0f, 0f, 0f, 124f, 0f to 0xFF07101CL, 0.6f to 0xFF132540L, 1f to 0xFF2C3252L)),
@@ -942,12 +960,15 @@ private fun part23() = SceneHalf(
         L(-420f, 150f, P_e31ada18, G(0f, 146f, 0f, 216f, 0f to 0xFFD3CFB6L, 1f to 0xFFB5B08FL), G(0f, 146f, 0f, 216f, 0f to 0xFF37413FL, 1f to 0xFF282F30L)),
         L(1020f, 171.3f, P_b923bd77, S(0x59A8A27FL), S(0x73232A2BL)),
         L(239.2f, 154.9f, "l2.8,0.4 0.9,0.5 10.6,0.2 5.5,0.4 1.5,0.3 0.5,0.3 -0.2,0.1 6.3,0.6 1,0.3 0.4,0.3 -0.4,0.3 -1,0.3 -3.9,0.4 -5.2,0.2 -5.2,-0.2 -3.9,-0.4 -1,-0.3 -0.4,-0.3 0.1,-0.1 -9.1,-0.2 -5.5,-0.4 -1.5,-0.3 -0.5,-0.3 0.2,-0.1 -2.2,-0.4 -0.7,-0.3 -0.3,-0.3 0.3,-0.3 0.7,-0.3 2.8,-0.4 3.7,-0.2m-207.2,1.4l2.7,0.3 2.4,0.6 13.3,0 11.7,0.5 5.7,0.8 9.6,0.5 2.9,0.5 1.8,0.5 0.6,0.5 -0.6,0.5 -1.8,0.5 -6.7,0.8 -4.4,0.2 -9.4,0 -8.2,-0.5 -4,-0.8 -10.6,0 -11.7,-0.5 -9,-1.1 -2.1,-0.5 -1.3,-0.5 -0.4,-0.5 0.4,-0.5 1.3,-0.5 4.8,-0.8 6.5,-0.3m134.7,3.8l3.4,0.5 1,0.4 9,0 8.5,0.4 3.1,0.3 1.9,0.4 0.3,0.2 5.9,0.4 2.1,0.3 1.3,0.4 0.5,0.4 -0.5,0.4 -3.4,0.7 -6,0.4 -6.8,0 -6,-0.4 -2.1,-0.3 -1.6,-0.6 -11.6,-0.2 -7,-0.5 -1.9,-0.4 -0.4,-0.3 -2.7,-0.4 -1,-0.4 -0.3,-0.4 0.3,-0.4 1,-0.4 3.5,-0.5 4.7,-0.2m272.5,-3.4l2.3,0.4 0.7,0.2 0.1,0.4 9.2,0.1 4.8,0.4 1.3,0.2 0.4,0.3 -0.6,0.3 4.4,0.3 2.4,0.4 0.3,0.3 -0.3,0.3 -0.9,0.2 -3.3,0.4 -4.6,0.1 -4.5,-0.1 -4.3,-0.6 -0.3,-0.3 0.3,-0.3 -8.1,-0.1 -4.8,-0.4 -1.3,-0.2 -0.4,-0.3 0.4,-0.2 -2.1,-0.4 -0.9,-0.5 0.9,-0.5 2.4,-0.4 3.2,-0.1m-78.8,2.5l2.3,0.3 2.4,0.6 10.9,0 9.9,0.5 3.5,0.3 2.2,0.5 7.2,0.5 4,0.7 0.5,0.5 -0.5,0.5 -1.6,0.4 -5.6,0.6 -11.7,0.2 -6.9,-0.5 -2.4,-0.3 -1.6,-0.5 -8.4,0 -9.9,-0.5 -3.5,-0.3 -5.8,-1.1 -1.1,-0.4 -0.4,-0.5 0.4,-0.5 1.1,-0.4 4,-0.6 5.5,-0.3m171.7,1l2.7,0.3 2.4,0.6 13.3,0 11.7,0.5 5.7,0.8 9.6,0.5 2.9,0.5 1.8,0.5 0.6,0.5 -0.6,0.5 -1.8,0.5 -2.9,0.5 -8.2,0.5 -9.4,0 -8.2,-0.5 -4,-0.8 -10.6,0 -11.7,-0.5 -9,-1.1 -2.1,-0.5 -1.3,-0.5 -0.4,-0.5 0.4,-0.5 1.3,-0.5 4.8,-0.8 6.5,-0.3", S(0xE6FFFFFFL), S(0x998FA8C4L)),
-        L(408.7f, 114.5f, "l0.2,0 0.2,0.1 2.5,7.2 0.3,0.6 0.8,-5.3 0.2,-0.2 0.2,0.1 -0.6,6.4 3.2,5.3 0.3,-1.1 -1.4,-1.6 0,-0.2 0.1,-0.1 0.2,0 1.2,1.3 1.9,-7.8 -2.9,-6.9 0,-0.2 0.2,-0.1 0.2,0.1 2.7,5.9 2.7,-9 0.1,-0.2 0.2,0.1 0.1,0.2 -2.2,8.8 3.8,-4.3 0.3,-0.1 0.1,0.3 -4.5,5.5 -0.6,2.8 0.1,0.2 0.3,4.2 1.8,-2.2 -0.2,-6.5 0.2,0 0.2,0.1 0.4,5.5 4.8,-6.3 0.2,-0.1 0.2,0.2 0,0.2 -4.1,6 1.8,-1 0,-0.2 0.1,-0.1 0.3,0.1 1.7,-0.9 0.3,0 0,0.2 -0.1,0.2 -1.8,1 0.8,5 4.3,-6.7 0.2,-0.1 0.2,0.2 0,0.2 -3.7,6.3 3.8,-2.4 0.2,0 0.1,0.2 -0.1,0.2 -3.6,2.5 -0.9,4.6 0.5,-0.3 4.8,-3.7 0.2,0 0.2,0.2 -0.1,0.2 -4.4,3.7 3.3,-0.7 0.2,0 0,0.1 0,0.3 -4.9,1.3 -5.1,3.5 -4.7,7.9 0,15.1 -0.2,0.5 -0.3,0.4 -0.4,0.3 -0.5,0.2 -0.8,-0.1 -0.7,-0.4 -0.4,-0.7 -0.1,-0.5 1,-14.7 -5.6,-7.9 -6.3,-3 -6,-0.6 -0.2,-0.2 0.1,-0.2 0.1,0 4.4,0.2 -4.8,-4.8 -0.1,-0.2 0.2,-0.2 0.2,0.1 5,4.6 0.7,0.2 -1.8,-4.6 0.1,-0.2 0.2,-0.1 0.2,0.1 2.2,5.2 4.4,1.8 -3.1,-7.5 -5.3,-4.3 0.1,-0.3 0.3,0 4.3,3.3 -0.1,-0.4 -1.6,-7.6 0.1,-0.1 0.1,-0.1 0.2,0.1 1.9,7.4 0.3,0.6 1.2,-5.2 0.2,-0.2 0.2,0.2 -1.1,6.3 3.3,7.1 0.4,0.4 0.2,-5 -2.9,-5 0.2,-0.2 0.2,0.1 2.6,3.9 0.9,-6.8 0.1,-0.2 0.2,0 -3,-2 -0.1,-0.1 0,-0.2 0.2,-0.1 0.2,0 4.5,2.8 -0.1,-0.3 -2.2,-7.3m8.2,15.8l-1.2,11.1 3.4,-5 -0.9,-6.4 -0.6,-0.7m0.4,-0.6l0,0.1 0,-0.1m-0.8,-0.8l0.8,-0.9 -0.1,-3.4 -0.8,4.1m-8.3,0.9l2.3,-3.5 0.2,-0.1 0.2,0.2 -2.7,4.7 0,6.4 4.7,5.8 0.1,-0.6 1.8,-11.3 -3.6,-6.8 -2.4,-1.6m10.7,4l-1.4,2 0.1,0.9m5.8,-0.4l-0.6,-5.6 -2.9,1.7 -0.2,0.3 0.1,0.3 -2,4.9 1.1,5.1 0.4,-0.6m1.2,0.4l3.2,-1.9 1.2,-4.8 -0.7,0.5", S(0xFF5B4E45L), S(0xFF141C22L)),
-        L(378.6f, 91.8f, "l0.3,-0.1 0.2,0.1 0.1,0.1 3.9,11.4 0.6,1 1.2,-8.5 0.1,-0.2 0.2,-0.1 0.3,0 0.1,0.2 0.1,0.2 -1.1,9.9 5.2,8.5 0.3,-1.7 -2.2,-2.6 0,-0.3 0.2,-0.2 0.2,-0.1 0.1,0.1 2,2.1 2.9,-12.4 -4.5,-11 0,-0.3 0.1,-0.1 0.2,-0.1 0.2,0 0.1,0.2 4.3,9.4 0.3,-1.3 3.9,-13 0.3,-0.2 0.3,0 0.1,0.2 0,0.2 -3.4,13 -0.2,1 6.2,-6.9 0.2,-0.1 0.2,0 0.2,0.2 0,0.2 -7.2,8.8 -0.9,4.4 0.2,0.3 0.4,6.7 2.8,-3.6 -0.3,-9.9 0,-0.2 0.1,-0.2 0.3,0 0.2,0.1 0.1,0.2 0.7,8.7 7.5,-10 0.2,-0.1 0.2,0 0.1,0 0.2,0.2 -0.1,0.3 -6.5,9.5 3,-1.6 0,-0.2 0.1,-0.2 0.3,0 0.2,0.1 2.7,-1.4 0.2,0 0.2,0.1 0.1,0.3 -0.2,0.2 -2.8,1.7 1.2,7.8 6.8,-10.5 0.2,-0.1 0.2,0 0.2,0.2 0,0.3 -5.9,10 6.1,-3.8 0.2,0 0.2,0 0.1,0.3 -0.1,0.3 -5.8,4 -1.4,7.3 0.8,-0.5 7.7,-5.7 0.1,-0.1 0.2,0 0.2,0.3 -0.1,0.3 -7,5.8 5.2,-1 0.2,0 0.2,0.2 0,0.2 -0.1,0.2 -7.7,2.1 -8.1,5.6 -7.5,12.6 0,23.8 -0.3,0.8 -0.5,0.7 -0.7,0.5 -0.8,0.3 -0.4,0 -0.8,-0.1 -0.8,-0.4 -0.6,-0.6 -0.2,-0.4 -0.3,-0.8 0,-0.4 1.7,-23.3 -9.1,-12.6 -10,-4.8 -9.4,-0.9 -0.2,-0.1 -0.1,-0.2 0.1,-0.3 0.2,-0.1 7,0.3 -7.7,-7.5 -0.1,-0.1 0,-0.3 0.1,-0.2 0.2,0 0.3,0.1 8,7.2 1,0.4 -2.7,-7.3 0,-0.2 0,-0.2 0.4,-0.1 0.2,0.2 3.5,8.2 7.1,3 -5,-12.1 -8.2,-6.6 -0.1,-0.2 0,-0.3 0.1,-0.1 0.2,-0.1 0.2,0.1 7,5.1 -0.3,-0.6 -2.5,-11.9 0.1,-0.3 0.3,-0.1 0.1,0 0.2,0.2 2.9,11.7 0.5,1 1.9,-8.3 0.2,-0.2 0.2,-0.1 0.2,0.1 0.1,0.2 -1.8,10 5.3,11.3 0.6,0.7 0.4,-8.1 -4.6,-7.8 0,-0.2 0.2,-0.2 0.2,0 0.2,0.2 4.1,6.1 1.5,-10.8 0.1,-0.2 0.3,-0.1 -4.8,-3.2 -0.1,-0.2 0,-0.2 0.2,-0.2 0.3,0 7.3,4.6 -0.3,-0.6 -3.5,-11.6 0,-0.3m13,25.4l-1.8,17.7 5.4,-8 -1.5,-10.1 -0.9,-1.2m0.6,-0.9l0,0.1 0,-0.1m-1.4,-1.5l0.2,0.2 1.2,-1.4 -0.1,-5.5 -1.2,6.6m-12.3,-9.2l-1,10.1 0,0.5 3.7,-5.6 0.1,-0.1 0.3,0 0.1,0.1 0.1,0.2 -4.3,7.4 0.1,10.3 7.5,9.2 0,-1 0.2,-0.4 2.8,-17.5 -5.9,-10.8 -3.8,-2.6m17.1,6.3l-2.3,3.2 0.1,0.9 0.1,0.6m9.2,-0.7l-0.9,-8.9 -4.6,2.7 -0.4,0.5 0.2,0.2 0,0.3 -3.1,7.8 1.6,8.1 0.7,-0.9m1.9,0.6l5.1,-3.1 1.9,-7.6 -1.2,0.8", S(0xFF5B4E45L), S(0xFF141C22L)),
-        L(191.2f, 118.6f, "l0.2,-0.1 0.1,0.1 2.3,6.6 0.3,0.5 0.7,-4.8 0.2,-0.2 0.2,0.1 -0.6,5.8 3,4.9 0.2,-1 -1.3,-1.5 0,-0.2 0.1,-0.1 0.2,0 1.1,1.2 1.7,-7.1 -2.6,-6.5 0.2,-0.1 0.2,0.1 2.5,5.4 2.4,-8.2 0.1,-0.1 0.2,0 0.1,0.2 -2.1,8 3.5,-3.9 0.3,-0.1 0.1,0.3 -4.1,5 -0.5,2.6 0.1,0.1 0.2,3.9 1.6,-2.1 -0.2,-5.8 0.2,-0.1 0.2,0.2 0.4,5 4.3,-5.8 0.3,-0.1 0.1,0.2 0,0.1 -3.7,5.5 1.6,-0.9 0.2,-0.3 0.2,0.1 1.6,-0.8 0.2,0 0,0.2 -0.1,0.1 -1.6,1 0.7,4.5 3.9,-6 0.2,-0.1 0.2,0.1 0,0.2 -3.4,5.7 3.5,-2.2 0.2,0 0.1,0.2 -0.1,0.2 -3.3,2.3 -0.8,4.2 0.4,-0.3 4.4,-3.3 0.2,0 0.2,0.1 -0.1,0.2 -4,3.4 3,-0.7 0.2,0.2 -0.1,0.2 -4.4,1.2 -4.7,3.2 -4.3,7.2 0,13.7 -0.1,0.5 -0.3,0.4 -0.4,0.3 -0.5,0.1 -0.4,0 -0.7,-0.2 -0.5,-0.6 -0.1,-0.7 0.9,-13.4 -5.2,-7.2 -5.7,-2.8 -5.5,-0.5 -0.1,-0.2 0,-0.1 0.2,-0.1 4,0.2 -4.4,-4.3 -0.1,-0.2 0.2,-0.2 0.2,0.1 4.5,4.1 0.6,0.3 -1.6,-4.2 0.1,-0.3 0.2,0 0.1,0.1 2,4.7 4.1,1.7 -2.9,-6.9 -4.8,-3.9 0.1,-0.3 0.3,0 3.9,3 -0.1,-0.4 -1.5,-6.8 0.1,-0.2 0.2,0 0.1,0.1 1.7,6.7 0.3,0.6 1.1,-4.8 0.2,-0.2 0.2,0.2 -1,5.7 3,6.5 0.4,0.4 0.2,-4.6 -2.7,-4.5 0.2,-0.2 0.2,0.1 2.3,3.5 0.9,-6.2 0.1,-0.1 0.1,-0.1 -2.7,-1.8 -0.1,-0.3 0.2,-0.1 0.1,0 4.2,2.7 -0.1,-0.3 -2.1,-6.7m7.5,14.4l-1.1,10.1 3.2,-4.5 -0.9,-5.8 -0.5,-0.7m0.3,-0.5l0,0 0,0m-0.7,-0.8l0.7,-0.8 0,-3.1 -0.8,3.7m-7.6,0.8l2.1,-3.2 0.3,-0.1 0.1,0.2 -2.5,4.3 0.1,5.9 4.3,5.3 1.7,-10.9 -3.4,-6.2 -2.1,-1.4m9.8,3.6l-1.3,1.8 0,0.8m5.4,-0.4l-0.6,-5.1 -2.6,1.6 -0.2,0.3 0.1,0.2 -1.8,4.5 0.9,4.7 0.4,-0.5m1.1,0.3l2.9,-1.7 1.1,-4.4 -0.7,0.5", S(0xFF5B4E45L), S(0xFF141C22L)),
         L(1020f, 170f, P_05ccc735, S(0xFFD5D3CEL), S(0xFF2F3439L)),
         L(-420f, 170f, P_92a3e241, S(0xFFF1EFEAL), S(0xFF4A5157L)),
         L(-338.9f, 171f, P_5e156d31, S(0x73A09A90L), S(0x9950555AL)),
+        L(433.4f, 162.9f, "l-12.3,-1.3 5,0.8 -8.4,-0.1 2.9,-0.3 -1,-0.5 -3.5,0.1 0.6,0.4 -7.2,-0.3 11.8,-0.8 -9.2,-0.9 1.5,-0.1 37.4,2.5 -10.1,-0.1 2.3,0.3 -6.4,-0.5 12.1,1.1 -16.2,-1.2 -0.3,0.3 4.1,0.4 -4.2,-0.3m11.8,-0.1l-9.9,-0.7 -0.8,-0.1m1.8,0.1l7,0.3 1,0.1 -3.8,-0.3m-0.9,0.4l-2.9,-0.2 0.4,0.1m-0.3,0.1l-1.2,-0.1 3,0.3m-2.7,-0.4l0,0 0,0m-2,-0.1l1.5,0.1 -8.7,-0.8m4.3,1.3l1.6,-0.6 -10,-0.3 8.8,0.7 -4.6,-0.2", S(0x4C7E9DC2L), S(0x9916283FL)),
+        L(418f, 169.8f, "l-3.6,-1 -5.4,0.3 2.9,-0.3 -7.9,-0.9 -1.5,0.5 0.4,-0.6 -4.7,-0.7 0.5,1 7.3,0.8 -7.2,-0.7 3.5,1 -4.8,-1 -4.9,0.4 4.6,-0.5 -1.5,-1 -5.5,0.2 0.8,0.7 -1.9,-0.6 -5,0.6 -0.7,0 3.7,-0.7 -7.4,0 16.6,-0.4 2.2,-1 -14.6,-2 2.6,-0.1 15.8,2.1 34.4,1.6 -5.9,0 10.5,0.5 -12.3,-0.5 16.5,1.4 -13.1,-0.8 7.2,0.8 -8.4,-0.3 11.8,0.8 -13.6,-0.8 3.7,0.8 -10.2,-1.2 6.5,1 11.9,0.7 -10.3,-0.6 10.9,1.2 -12.3,-1.2 0.8,0.8 -0.7,0 -1.5,-0.9 -11.6,-1.2 -0.6,0.6 6.4,0.9 -6.6,-0.7m18.7,-0.1l-15.5,-1.5 -1.3,-0.1m2.8,0.1l11.1,0.7 1.6,0.1 -6,-0.6m-1.5,0.9l-4.6,-0.4 0.6,0.1m-0.4,0.1l-2,0 4.8,0.5m-4.3,-0.7l0,0 0,0m-3.1,-0.2l2.3,0.1 -13.7,-1.5m0,1.6l9.2,0.7 0,-0.9 -13.2,-1.5 -2.5,0.8 13.8,1.4", S(0x4C7E9DC2L), S(0x9916283FL)),
+        L(408.7f, 114.5f, "l0.2,0 0.2,0.1 2.5,7.2 0.3,0.6 0.8,-5.3 0.2,-0.2 0.2,0.1 -0.6,6.4 3.2,5.3 0.3,-1.1 -1.4,-1.6 0,-0.2 0.1,-0.1 0.2,0 1.2,1.3 1.9,-7.8 -2.9,-6.9 0,-0.2 0.2,-0.1 0.2,0.1 2.7,5.9 2.7,-9 0.1,-0.2 0.2,0.1 0.1,0.2 -2.2,8.8 3.8,-4.3 0.3,-0.1 0.1,0.3 -4.5,5.5 -0.6,2.8 0.1,0.2 0.3,4.2 1.8,-2.2 -0.2,-6.5 0.2,0 0.2,0.1 0.4,5.5 4.8,-6.3 0.2,-0.1 0.2,0.2 0,0.2 -4.1,6 1.8,-1 0,-0.2 0.1,-0.1 0.3,0.1 1.7,-0.9 0.3,0 0,0.2 -0.1,0.2 -1.8,1 0.8,5 4.3,-6.7 0.2,-0.1 0.2,0.2 0,0.2 -3.7,6.3 3.8,-2.4 0.2,0 0.1,0.2 -0.1,0.2 -3.6,2.5 -0.9,4.6 0.5,-0.3 4.8,-3.7 0.2,0 0.2,0.2 -0.1,0.2 -4.4,3.7 3.3,-0.7 0.2,0 0,0.1 0,0.3 -4.9,1.3 -5.1,3.5 -4.7,7.9 0,15.1 -0.2,0.5 -0.3,0.4 -0.4,0.3 -0.5,0.2 -0.8,-0.1 -0.7,-0.4 -0.4,-0.7 -0.1,-0.5 1,-14.7 -5.6,-7.9 -6.3,-3 -6,-0.6 -0.2,-0.2 0.1,-0.2 0.1,0 4.4,0.2 -4.8,-4.8 -0.1,-0.2 0.2,-0.2 0.2,0.1 5,4.6 0.7,0.2 -1.8,-4.6 0.1,-0.2 0.2,-0.1 0.2,0.1 2.2,5.2 4.4,1.8 -3.1,-7.5 -5.3,-4.3 0.1,-0.3 0.3,0 4.3,3.3 -0.1,-0.4 -1.6,-7.6 0.1,-0.1 0.1,-0.1 0.2,0.1 1.9,7.4 0.3,0.6 1.2,-5.2 0.2,-0.2 0.2,0.2 -1.1,6.3 3.3,7.1 0.4,0.4 0.2,-5 -2.9,-5 0.2,-0.2 0.2,0.1 2.6,3.9 0.9,-6.8 0.1,-0.2 0.2,0 -3,-2 -0.1,-0.1 0,-0.2 0.2,-0.1 0.2,0 4.5,2.8 -0.1,-0.3 -2.2,-7.3m8.2,15.8l-1.2,11.1 3.4,-5 -0.9,-6.4 -0.6,-0.7m0.4,-0.6l0,0.1 0,-0.1m-0.8,-0.8l0.8,-0.9 -0.1,-3.4 -0.8,4.1m-8.3,0.9l2.3,-3.5 0.2,-0.1 0.2,0.2 -2.7,4.7 0,6.4 4.7,5.8 0.1,-0.6 1.8,-11.3 -3.6,-6.8 -2.4,-1.6m10.7,4l-1.4,2 0.1,0.9m5.8,-0.4l-0.6,-5.6 -2.9,1.7 -0.2,0.3 0.1,0.3 -2,4.9 1.1,5.1 0.4,-0.6m1.2,0.4l3.2,-1.9 1.2,-4.8 -0.7,0.5", S(0xFF5B4E45L), S(0xFF141C22L)),
+        L(378.6f, 91.8f, "l0.3,-0.1 0.2,0.1 0.1,0.1 3.9,11.4 0.6,1 1.2,-8.5 0.1,-0.2 0.2,-0.1 0.3,0 0.1,0.2 0.1,0.2 -1.1,9.9 5.2,8.5 0.3,-1.7 -2.2,-2.6 0,-0.3 0.2,-0.2 0.2,-0.1 0.1,0.1 2,2.1 2.9,-12.4 -4.5,-11 0,-0.3 0.1,-0.1 0.2,-0.1 0.2,0 0.1,0.2 4.3,9.4 0.3,-1.3 3.9,-13 0.3,-0.2 0.3,0 0.1,0.2 0,0.2 -3.4,13 -0.2,1 6.2,-6.9 0.2,-0.1 0.2,0 0.2,0.2 0,0.2 -7.2,8.8 -0.9,4.4 0.2,0.3 0.4,6.7 2.8,-3.6 -0.3,-9.9 0,-0.2 0.1,-0.2 0.3,0 0.2,0.1 0.1,0.2 0.7,8.7 7.5,-10 0.2,-0.1 0.2,0 0.1,0 0.2,0.2 -0.1,0.3 -6.5,9.5 3,-1.6 0,-0.2 0.1,-0.2 0.3,0 0.2,0.1 2.7,-1.4 0.2,0 0.2,0.1 0.1,0.3 -0.2,0.2 -2.8,1.7 1.2,7.8 6.8,-10.5 0.2,-0.1 0.2,0 0.2,0.2 0,0.3 -5.9,10 6.1,-3.8 0.2,0 0.2,0 0.1,0.3 -0.1,0.3 -5.8,4 -1.4,7.3 0.8,-0.5 7.7,-5.7 0.1,-0.1 0.2,0 0.2,0.3 -0.1,0.3 -7,5.8 5.2,-1 0.2,0 0.2,0.2 0,0.2 -0.1,0.2 -7.7,2.1 -8.1,5.6 -7.5,12.6 0,23.8 -0.3,0.8 -0.5,0.7 -0.7,0.5 -0.8,0.3 -0.4,0 -0.8,-0.1 -0.8,-0.4 -0.6,-0.6 -0.2,-0.4 -0.3,-0.8 0,-0.4 1.7,-23.3 -9.1,-12.6 -10,-4.8 -9.4,-0.9 -0.2,-0.1 -0.1,-0.2 0.1,-0.3 0.2,-0.1 7,0.3 -7.7,-7.5 -0.1,-0.1 0,-0.3 0.1,-0.2 0.2,0 0.3,0.1 8,7.2 1,0.4 -2.7,-7.3 0,-0.2 0,-0.2 0.4,-0.1 0.2,0.2 3.5,8.2 7.1,3 -5,-12.1 -8.2,-6.6 -0.1,-0.2 0,-0.3 0.1,-0.1 0.2,-0.1 0.2,0.1 7,5.1 -0.3,-0.6 -2.5,-11.9 0.1,-0.3 0.3,-0.1 0.1,0 0.2,0.2 2.9,11.7 0.5,1 1.9,-8.3 0.2,-0.2 0.2,-0.1 0.2,0.1 0.1,0.2 -1.8,10 5.3,11.3 0.6,0.7 0.4,-8.1 -4.6,-7.8 0,-0.2 0.2,-0.2 0.2,0 0.2,0.2 4.1,6.1 1.5,-10.8 0.1,-0.2 0.3,-0.1 -4.8,-3.2 -0.1,-0.2 0,-0.2 0.2,-0.2 0.3,0 7.3,4.6 -0.3,-0.6 -3.5,-11.6 0,-0.3m13,25.4l-1.8,17.7 5.4,-8 -1.5,-10.1 -0.9,-1.2m0.6,-0.9l0,0.1 0,-0.1m-1.4,-1.5l0.2,0.2 1.2,-1.4 -0.1,-5.5 -1.2,6.6m-12.3,-9.2l-1,10.1 0,0.5 3.7,-5.6 0.1,-0.1 0.3,0 0.1,0.1 0.1,0.2 -4.3,7.4 0.1,10.3 7.5,9.2 0,-1 0.2,-0.4 2.8,-17.5 -5.9,-10.8 -3.8,-2.6m17.1,6.3l-2.3,3.2 0.1,0.9 0.1,0.6m9.2,-0.7l-0.9,-8.9 -4.6,2.7 -0.4,0.5 0.2,0.2 0,0.3 -3.1,7.8 1.6,8.1 0.7,-0.9m1.9,0.6l5.1,-3.1 1.9,-7.6 -1.2,0.8", S(0xFF5B4E45L), S(0xFF141C22L)),
+        L(211.2f, 167.8f, "l-1.3,-1.4 -3.3,0.5 1.8,-0.4 -4.2,-1.2 -1,0.7 0.4,-0.9 -2.4,-0.9 -0.1,1.3 3.9,1.1 -3.9,-0.9 1.6,1.4 -2.3,-1.4 -3,0.5 2.9,-0.7 -0.5,-1.3 -3.3,0.3 0.2,0.9 -0.8,-0.8 -3.2,0.8 2,-0.9 -4.2,0 9.7,-0.6 1.7,-1.4 -7.6,-2.6 1.5,-0.2 8.2,2.8 7.9,1.4 11.3,0.8 -3.4,0 5.8,0.6 -6.9,-0.6 8.9,2 -7.1,-1.2 3.8,1.1 -4.8,-0.3 6.5,1.1 -7.5,-1.1 1.8,0.9 -5.3,-1.5 3.3,1.3 6.6,0.9 -5.7,-0.7 5.7,1.6 -6.5,-1.6 -0.3,1 -0.5,-1.2 -6.2,-1.6 -0.6,0.9 3.4,1.1 -3.5,-0.9m8.8,-1.1l-7.1,-1.2 1.3,0.9 7.7,1.3m-7.4,-2.1l6.1,1 0.8,0.1 -3.1,-0.8m-1.3,1.2l-2.5,-0.5 0.3,0.2m-0.3,0.1l-1,-0.1 2.5,0.7m-2.2,-0.9l0,0 0,0m-7.7,-2.2l7.3,2 -2,-1.1m-2.4,2.5l1.5,-0.3 0.3,-1.1 -7,-2.1 -1.7,1 7.4,1.9 -4,-0.6", S(0x4C7E9DC2L), S(0x9916283FL)),
+        L(191.2f, 118.6f, "l0.2,-0.1 0.1,0.1 2.3,6.6 0.3,0.5 0.7,-4.8 0.2,-0.2 0.2,0.1 -0.6,5.8 3,4.9 0.2,-1 -1.3,-1.5 0,-0.2 0.1,-0.1 0.2,0 1.1,1.2 1.7,-7.1 -2.6,-6.5 0.2,-0.1 0.2,0.1 2.5,5.4 2.4,-8.2 0.1,-0.1 0.2,0 0.1,0.2 -2.1,8 3.5,-3.9 0.3,-0.1 0.1,0.3 -4.1,5 -0.5,2.6 0.1,0.1 0.2,3.9 1.6,-2.1 -0.2,-5.8 0.2,-0.1 0.2,0.2 0.4,5 4.3,-5.8 0.3,-0.1 0.1,0.2 0,0.1 -3.7,5.5 1.6,-0.9 0.2,-0.3 0.2,0.1 1.6,-0.8 0.2,0 0,0.2 -0.1,0.1 -1.6,1 0.7,4.5 3.9,-6 0.2,-0.1 0.2,0.1 0,0.2 -3.4,5.7 3.5,-2.2 0.2,0 0.1,0.2 -0.1,0.2 -3.3,2.3 -0.8,4.2 0.4,-0.3 4.4,-3.3 0.2,0 0.2,0.1 -0.1,0.2 -4,3.4 3,-0.7 0.2,0.2 -0.1,0.2 -4.4,1.2 -4.7,3.2 -4.3,7.2 0,13.7 -0.1,0.5 -0.3,0.4 -0.4,0.3 -0.5,0.1 -0.4,0 -0.7,-0.2 -0.5,-0.6 -0.1,-0.7 0.9,-13.4 -5.2,-7.2 -5.7,-2.8 -5.5,-0.5 -0.1,-0.2 0,-0.1 0.2,-0.1 4,0.2 -4.4,-4.3 -0.1,-0.2 0.2,-0.2 0.2,0.1 4.5,4.1 0.6,0.3 -1.6,-4.2 0.1,-0.3 0.2,0 0.1,0.1 2,4.7 4.1,1.7 -2.9,-6.9 -4.8,-3.9 0.1,-0.3 0.3,0 3.9,3 -0.1,-0.4 -1.5,-6.8 0.1,-0.2 0.2,0 0.1,0.1 1.7,6.7 0.3,0.6 1.1,-4.8 0.2,-0.2 0.2,0.2 -1,5.7 3,6.5 0.4,0.4 0.2,-4.6 -2.7,-4.5 0.2,-0.2 0.2,0.1 2.3,3.5 0.9,-6.2 0.1,-0.1 0.1,-0.1 -2.7,-1.8 -0.1,-0.3 0.2,-0.1 0.1,0 4.2,2.7 -0.1,-0.3 -2.1,-6.7m7.5,14.4l-1.1,10.1 3.2,-4.5 -0.9,-5.8 -0.5,-0.7m0.3,-0.5l0,0 0,0m-0.7,-0.8l0.7,-0.8 0,-3.1 -0.8,3.7m-7.6,0.8l2.1,-3.2 0.3,-0.1 0.1,0.2 -2.5,4.3 0.1,5.9 4.3,5.3 1.7,-10.9 -3.4,-6.2 -2.1,-1.4m9.8,3.6l-1.3,1.8 0,0.8m5.4,-0.4l-0.6,-5.1 -2.6,1.6 -0.2,0.3 0.1,0.2 -1.8,4.5 0.9,4.7 0.4,-0.5m1.1,0.3l2.9,-1.7 1.1,-4.4 -0.7,0.5", S(0xFF5B4E45L), S(0xFF141C22L)),
     ),
     listOf(
         sunPart(listOf(1), SceneBox(189.7f, 103.6f, 234.3f, 124.0f), listOf(SceneSpan(192f, 232f), SceneSpan(492f, 532f))),
@@ -955,17 +976,17 @@ private fun part23() = SceneHalf(
         ScenePart(ScenePartKind.Scenery, listOf(5), SceneBox(267.5f, 112.5f, 281.9f, 133.4f), SceneBox(267.5f, 112.5f, 281.9f, 133.4f), 1f),
         ScenePart(ScenePartKind.Scenery, listOf(6), SceneBox(376.1f, 101.8f, 391.2f, 123.7f), SceneBox(376.1f, 101.8f, 391.2f, 123.7f), 1f),
         ScenePart(ScenePartKind.Scenery, listOf(7), SceneBox(391.9f, 106.9f, 403.6f, 123.9f), SceneBox(391.9f, 106.9f, 403.6f, 123.9f), 1f),
-        ScenePart(ScenePartKind.Prop, listOf(11, 12), SceneBox(356.7f, 82.8f, 431.4f, 166.7f), SceneBox(356.7f, 82.8f, 431.4f, 166.7f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(13), SceneBox(178.6f, 113.4f, 211.9f, 161.5f), SceneBox(178.6f, 113.4f, 211.9f, 161.5f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(14, 15, 16, 17), SceneBox(356.7f, 82.8f, 431.4f, 166.7f), SceneBox(356.7f, 82.8f, 451.0f, 170.5f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(18, 19), SceneBox(178.6f, 113.4f, 211.9f, 161.5f), SceneBox(178.6f, 113.4f, 227.6f, 168.8f), 0.7f),
     ),
 )
 
 /** Part 24: foreground of skate in winter (5 layers). */
 private fun part24() = SceneHalf(
     listOf(
-        L(318.9f, 198.5f, "l-3.1,-0.8 9.4,-1.2 -5.6,-2 -15.9,-3.6 -7.9,-4.4 -5.2,-0.4 3.2,-0.9 -2.1,-0.9 0.4,-0.3 4.4,1.2 12.4,0 -2.1,-1 2.3,0 2.6,1 7.3,0.9 0.5,0.3 -4.4,-0.5 14.3,4.7 0.6,0.5 -1.1,2.5 0.8,0.4 7,1.8 2.8,-0.9 13.4,2.3 -10.4,-0.8 0.2,1.2 1.2,0.7 -0.9,0.7 6.6,1.4 2.4,1.2 -1.8,0.6 -4.6,-0.6 -6.4,-2.1 -4,0 -10.4,-1.8m-14.8,-12l-12.3,0 9.9,4.7 11.1,2.2 2,0 2.7,-2.2", S(0x4C7E9DC2L), S(0x9916283FL)),
-        L(291.9f, 178.3f, P_5f06d737, S(0xF20B3550L), S(0xE6CFE6F2L)),
-        L(285.4f, 144f, P_2dc7dbfe, S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(315.8f, 195.3f, "l9.4,-1 -5.6,-1.7 -15.9,-2.9 -7.9,-3.6 -5.2,-0.4 3.2,-0.7 -2.1,-0.8 0.4,-0.2 4.4,1 12.4,0 -2.1,-0.8 2.3,-0.1 9.9,1.7 0.5,0.2 -4.4,-0.4 14.3,3.8 0.6,0.4 -1.1,2.1 0.8,0.3 7,1.6 2.8,-0.8 13.4,1.9 -10.4,-0.7 0.2,1 1.2,0.6 -0.9,0.6 9,2.1 -1.8,0.5 -11,-2.2 -14.4,-1.5 -5.9,0.7m-21.2,-10.6l9.9,3.9 11.1,1.8 2,0 2.7,-1.9 -13.4,-3.8", S(0x4C7E9DC2L), S(0x9916283FL)),
+        L(291.9f, 178.3f, P_5f06d737, S(0xFF0B3550L), S(0xFFCFE6F2L)),
+        L(285.4f, 144f, P_2dc7dbfe, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(289.6f, 180.3f, P_21c72d35, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
         L(313.2f, 134.7f, "l-8.7,-0.2 -0.2,-0.3 0.1,-1.6 1.1,-2.3 1.9,-1.2 2.3,-0.1 1.9,0.9 1.4,1.7 0.5,2 -0.1,0.9m-26,6.7l0.3,0.4 0.2,0.5 0.1,0.5 -0.1,0.5 -0.2,0.5 -0.3,0.4 -0.4,0.4 -0.5,0.2 -0.5,0 -0.6,0 -0.5,-0.2 -0.4,-0.4 -0.3,-0.4 -0.2,-0.5 -0.1,-0.5 0.1,-0.5 0.2,-0.5 0.3,-0.4 0.4,-0.3 0.5,-0.3 0.6,0 0.5,0 0.5,0.3m36.3,3.7l0.3,0.4 0.2,0.5 0.1,0.5 -0.1,0.5 -0.2,0.5 -0.3,0.4 -0.4,0.3 -0.5,0.2 -0.6,0.1 -0.5,-0.1 -0.5,-0.2 -0.4,-0.3 -0.3,-0.4 -0.2,-0.5 -0.1,-0.5 0.1,-0.5 0.2,-0.5 0.3,-0.4 0.4,-0.4 0.5,-0.2 0.5,0 0.6,0 0.5,0.2", S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
     ),
@@ -1041,9 +1062,9 @@ private fun part26() = SceneHalf(
 private fun part27() = SceneHalf(
     listOf(
         L(320f, 184.4f, "l-0.4,0.3 -1.2,0.4 -4.6,0.5 -6.8,0.4 -8,0.1 -8,-0.1 -6.8,-0.4 -4.6,-0.5 -1.2,-0.4 -0.4,-0.3 0.4,-0.3 1.2,-0.4 4.6,-0.5 6.8,-0.4 8,-0.1 8,0.1 6.8,0.4 4.6,0.5 1.2,0.4", S(0x3806121FL), S(0x6606121FL)),
-        L(292.6f, 155.9f, P_e5af84bd, S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(292.6f, 155.9f, P_e5af84bd, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(277.5f, 176f, P_38ddde33, S(0xFFE8505BL), S(0xFFF0606AL)),
-        L(278.3f, 177.4f, P_613a5e83, S(0xF20B3550L), S(0xE6CFE6F2L)),
+        L(278.3f, 177.4f, P_613a5e83, S(0xFF0B3550L), S(0xFFCFE6F2L)),
     ),
     listOf(
 
@@ -1053,10 +1074,10 @@ private fun part27() = SceneHalf(
 /** Part 28: foreground of inline in winter (5 layers). */
 private fun part28() = SceneHalf(
     listOf(
-        L(343f, 199.7f, "l-6.5,-2.4 -25.2,-4.4 1.3,-0.4 -0.8,-0.5 -18.6,-3.6 -2.2,0.3 -7.8,-2.4 5.9,-0.9 2.8,1.8 24.5,4 3.9,-1.5 -13.1,-4.7 9.3,0 1,0.7 -1.8,0.4 11.1,4.2 -2.4,2.1 0.6,0.4 7.6,1.5 2.8,-1 11.8,1.1 0.4,0.3 -9,-0.2 -1.1,1.3 3.7,1.6 5.1,1.1 1.5,1", S(0x4C7E9DC2L), S(0x9916283FL)),
-        L(292.6f, 155.9f, P_e5af84bd, S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(336.5f, 196.5f, "l-25.2,-4.1 1.3,-0.5 -0.8,-0.4 -18.6,-3.4 -2.2,0.3 -7.8,-2.2 5.9,-0.9 2.8,1.7 23.9,3.8 4.5,-1.4 -13.1,-4.5 9.3,0.1 1,0.6 -1.8,0.3 11.1,4 -2.4,2 0.6,0.3 7.6,1.5 2.8,-0.9 11.8,0.9 0.4,0.4 -9,-0.3 -1.1,1.3 10.3,3.5 -4.8,0.1", S(0x4C7E9DC2L), S(0x9916283FL)),
+        L(292.6f, 155.9f, P_e5af84bd, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(277.5f, 176f, P_38ddde33, S(0xFFE8505BL), S(0xFFF0606AL)),
-        L(278.3f, 177.4f, P_613a5e83, S(0xF20B3550L), S(0xE6CFE6F2L)),
+        L(278.3f, 177.4f, P_613a5e83, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(314.2f, 142f, "l-8.3,-1.2 -0.1,-0.3 0.2,-1.5 1.4,-2.1 1.9,-0.9 2.2,0.1 1.8,1.1 1.1,1.8 0.3,1.9 -0.2,0.9m9.5,10.5l0.3,0.4 0.2,0.5 0,0.5 0,0.5 -0.2,0.5 -0.3,0.4 -0.4,0.3 -0.5,0.2 -0.5,0 -0.5,0 -0.5,-0.2 -0.4,-0.3 -0.3,-0.4 -0.2,-0.5 -0.1,-0.5 0.1,-0.5 0.2,-0.5 0.3,-0.4 0.4,-0.3 0.5,-0.2 0.5,-0.1 0.5,0.1 0.5,0.2m-29.5,4.1l0.4,0.4 0.2,0.5 0,0.5 0,0.5 -0.2,0.5 -0.4,0.4 -0.4,0.3 -0.4,0.2 -0.5,0.1 -0.5,-0.1 -0.5,-0.2 -0.4,-0.3 -0.3,-0.4 -0.2,-0.5 -0.1,-0.5 0.1,-0.5 0.2,-0.5 0.3,-0.4 0.4,-0.3 0.5,-0.2 0.5,0 0.5,0 0.4,0.2", S(0xFFE8505BL), S(0xFFF0606AL)),
     ),
     listOf(
@@ -1069,8 +1090,8 @@ private fun part29() = SceneHalf(
     listOf(
         L(323f, 184.2f, "l-0.4,0.3 -1.2,0.3 -4.6,0.5 -6.8,0.4 -8,0.1 -8,-0.1 -6.8,-0.4 -4.6,-0.5 -1.2,-0.3 -0.4,-0.3 0.4,-0.3 1.2,-0.3 4.6,-0.5 6.8,-0.4 8,-0.1 8,0.1 6.8,0.4 4.6,0.5 1.2,0.3", S(0x3806121FL), S(0x6606121FL)),
         L(312.6f, 154.5f, P_eecef8ad, S(0xFFFFC24BL), S(0xFFFFC24BL)),
-        L(301.3f, 140.3f, P_ea6157e1, S(0xF20B3550L), S(0xEBCFE6F2L)),
-        L(313f, 155.6f, P_319f7ff1, S(0xF20B3550L), S(0xE6CFE6F2L)),
+        L(301.3f, 140.3f, P_ea6157e1, S(0xFF0B3550L), S(0xFFCFE6F2L)),
+        L(313f, 155.6f, P_319f7ff1, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(299.8f, 135.6f, P_b7d41b2f, S(0xFFFFC24BL), S(0xFFFFC24BL)),
     ),
     listOf(
@@ -1081,10 +1102,10 @@ private fun part29() = SceneHalf(
 /** Part 30: foreground of scooter in winter (6 layers). */
 private fun part30() = SceneHalf(
     listOf(
-        L(322.3f, 185.8f, "l-1.4,0.2 16,8 -6,1 7.5,3.3 6.8,1.7 1.3,0.9 -6.4,-0.2 -3.4,-1.6 -30.3,-8.9 -16.2,-3 -1.3,-2.2 5.1,1.7 22.7,4.6 0.5,-0.2 -0.9,-1.5 -13.1,-4.4 -5.3,0 0.3,1.3 -5.4,-0.7 -2.6,-1.4 21.2,0.2 8.3,1.5 -5,-1.7 4.3,-0.1 3,0.9m-1.1,1.6l-10.4,-1.6 1.3,0.4 -1.5,0.8 11.6,3.5 3.5,3.5 8.1,0.1m-15.1,-8.2l-0.7,-0.4 0.8,-0.1 1.6,0.5 -1.6,-0.6 -1.6,0.1m-20.4,1.2l0.9,0.1 -0.5,-0.1m-4.5,-1.2l3.2,0.5 -1.8,-0.7", S(0x4C7E9DC2L), S(0x9916283FL)),
+        L(320.9f, 185.8f, "l16,6.9 -6,0.8 15.6,5.2 -6.4,-0.2 -3.4,-1.4 -30.3,-7.7 -16.2,-2.7 -1.3,-1.8 27.8,5.4 0.5,-0.1 -0.9,-1.4 -13.1,-3.8 -5.3,0 0.3,1.1 -5.4,-0.5 -2.6,-1.3 21.2,0.2 8.3,1.3 -5,-1.5 4.3,0 3,0.7 0.3,0.6m-11.8,-0.6l1.3,0.4 -1.5,0.7 11.6,3 3.5,3.1 8.1,0.1 -12.6,-5.9m-3.2,-1.6l0.8,-0.1 1.6,0.4 -1.6,-0.5 -1.6,0.1 1.5,0.5m-21,0.6l-0.5,-0.1 -0.4,0.1m-0.9,-0.7l-1.8,-0.5 -1.4,0.1", S(0x4C7E9DC2L), S(0x9916283FL)),
         L(312.6f, 154.5f, P_eecef8ad, S(0xFFFFC24BL), S(0xFFFFC24BL)),
-        L(301.3f, 140.3f, P_ea6157e1, S(0xF20B3550L), S(0xEBCFE6F2L)),
-        L(313f, 155.6f, P_319f7ff1, S(0xF20B3550L), S(0xE6CFE6F2L)),
+        L(301.3f, 140.3f, P_ea6157e1, S(0xFF0B3550L), S(0xFFCFE6F2L)),
+        L(313f, 155.6f, P_319f7ff1, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(299.8f, 135.6f, P_b7d41b2f, S(0xFFFFC24BL), S(0xFFFFC24BL)),
         L(312.9f, 153.6f, "l0,0.5 0,0.5 -0.2,0.5 -0.3,0.4 -0.4,0.3 -0.5,0.2 -0.7,0 -0.3,0.3 -0.5,0.1 -0.4,0.1 -0.5,-0.1 -0.5,-0.1 -0.4,-0.3 -0.3,-0.4 -0.2,-0.5 -0.1,-0.5 0.1,-0.5 0.2,-0.5 0.3,-0.4 0.4,-0.3 0.5,-0.1 0.6,-0.1 0.4,-0.2 0.4,-0.2 0.5,-0.1 0.5,0.1 0.5,0.2 0.4,0.3 0.3,0.4", S(0xFFFFC24BL), S(0xFFFFC24BL)),
     ),
@@ -1139,7 +1160,7 @@ private fun part32() = SceneHalf(
         L(334.6f, 139.8f, "l0,26.2 -0.2,0.4 -0.4,0.2 -0.4,-0.2 -0.2,-0.4 0,-26.2 0.1,-0.3 0.4,-0.2 0.5,0.1m-15.7,32.3l0,26.3 -0.2,0.5 -0.5,0.2 -0.5,-0.2 -0.2,-0.5 0,-26.2 0.1,-0.4 0.5,-0.2 0.5,0.1", S(0xE60B3550L), S(0xD9CFE6F2L)),
         L(255.2f, 125.6f, "l0.7,0.6 0.5,1 0,1.2 -0.4,1.2 -0.7,1.1 -1,0.7 -1.1,0.3 -0.9,-0.2 -0.8,-0.6 -0.4,-1 0,-1.2 0.3,-1.3 0.8,-1.1 1,-0.7 1,-0.2", S(0x59FFFFFFL), S(0x33FFFFFFL)),
         L(255f, 125f, "l0.6,0.2 0.4,0.4 0.4,0.5 0.4,0.7 0.1,0.7 0,1 -0.1,0.7 -0.3,0.7 -0.4,0.6 -0.5,0.6 -0.9,0.7 -1,0.3 -0.7,0.1 -0.5,-0.1 -4.6,9.5 -0.3,0.2 -0.3,0 -0.3,-0.3 0.1,-0.3 4.6,-9.5 -0.4,-0.4 -0.4,-0.5 -0.3,-1 0,-1.2 0.1,-0.7 0.3,-0.7 0.7,-1 0.5,-0.5 0.6,-0.4 0.6,-0.3 0.6,-0.1m1.4,0.9l-0.5,-0.3 -0.5,-0.1 -0.5,0 -0.5,0.2 -0.5,0.3 -0.5,0.3 -0.5,0.5 -0.3,0.5 -0.3,0.6 -0.2,0.7 0,0.6 0,0.6 0.2,0.5 0.2,0.5 0.3,0.4 0.4,0.3 0.4,0.1 0.5,0.1 0.5,0 0.5,-0.1 0.5,-0.3 0.5,-0.4 0.4,-0.4 0.4,-0.6 0.4,-1 0.1,-0.6 0,-0.6 -0.1,-0.6 -0.2,-0.5 -0.3,-0.4", S(0xFFE8505BL), S(0xFFF0606AL)),
-        L(236.8f, 161.9f, "l0.1,-0.4 0.7,-1.2 2.4,-7.1 0.2,-0.6 0.7,-1 0,-0.4 -0.5,-0.8 -0.2,-1.1 0,-1.1 0.4,-1 0.7,-0.9 0.9,-0.7 1,-0.3 0.7,-0.1 0.7,0.1 0.4,-0.2 0.2,-0.2 1.8,-5.2 0.3,-0.4 0.4,-0.2 0.5,0 0.3,0.1 0.4,0.3 0.2,0.3 0.1,0.3 0,0.4 -2,6.5 0.4,1.6 0,1.1 -0.4,1 -0.6,0.9 -0.1,0.3 0,0.2 0.6,1.1 0.1,0.6 0,1.1 -2.2,7 0.1,0.4 0.6,0.4 0.3,0.3 0.2,0.4 0,0.4 -0.3,0.5 -0.3,0.3 -0.6,0.2 -0.7,-0.1 -0.4,0.3 -1.4,4.3 0.1,0.3 3.5,7.2 0.2,0.6 0,0.6 -3,11 -0.3,0.5 -0.4,0.3 -0.4,0.1 -0.4,0 -0.6,-0.2 -0.4,-0.4 -0.2,-0.6 0,-0.4 0.7,-5.4 0,-0.4 -0.4,-0.2 -0.2,-0.1 -0.4,0.2 -6.2,5.4 -0.6,0.1 -0.6,-0.1 -0.5,-0.4 -0.3,-0.7 0,-0.6 0.3,-0.5 6.4,-7.1 0.1,-0.3 0,-0.3 -1.6,-6.5 -0.2,-0.2 -0.7,-0.6 -0.4,-0.4 -0.6,-1 -0.1,-0.7 0,-1.1 0.1,-0.6 1.4,-4.1", S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(236.8f, 161.9f, "l0.1,-0.4 0.7,-1.2 2.4,-7.1 0.2,-0.6 0.7,-1 0,-0.4 -0.5,-0.8 -0.2,-1.1 0,-1.1 0.4,-1 0.7,-0.9 0.9,-0.7 1,-0.3 0.7,-0.1 0.7,0.1 0.4,-0.2 0.2,-0.2 1.8,-5.2 0.3,-0.4 0.4,-0.2 0.5,0 0.3,0.1 0.4,0.3 0.2,0.3 0.1,0.3 0,0.4 -2,6.5 0.4,1.6 0,1.1 -0.4,1 -0.6,0.9 -0.1,0.3 0,0.2 0.6,1.1 0.1,0.6 0,1.1 -2.2,7 0.1,0.4 0.6,0.4 0.3,0.3 0.2,0.4 0,0.4 -0.3,0.5 -0.3,0.3 -0.6,0.2 -0.7,-0.1 -0.4,0.3 -1.4,4.3 0.1,0.3 3.5,7.2 0.2,0.6 0,0.6 -3,11 -0.3,0.5 -0.4,0.3 -0.4,0.1 -0.4,0 -0.6,-0.2 -0.4,-0.4 -0.2,-0.6 0,-0.4 0.7,-5.4 0,-0.4 -0.4,-0.2 -0.2,-0.1 -0.4,0.2 -6.2,5.4 -0.6,0.1 -0.6,-0.1 -0.5,-0.4 -0.3,-0.7 0,-0.6 0.3,-0.5 6.4,-7.1 0.1,-0.3 0,-0.3 -1.6,-6.5 -0.2,-0.2 -0.7,-0.6 -0.4,-0.4 -0.6,-1 -0.1,-0.7 0,-1.1 0.1,-0.6 1.4,-4.1", S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(259f, 124.8f, "l-0.1,0.6 -0.3,0.4 -0.5,0.4 -0.6,0.1 -0.6,-0.1 -0.5,-0.4 -0.3,-0.4 -0.1,-0.6 0.1,-0.6 0.3,-0.5 0.5,-0.3 0.6,-0.1 0.6,0.1 0.5,0.3 0.3,0.5", S(0xFFFFC24BL), S(0xFFFFC24BL)),
     ),
     listOf(
@@ -1303,7 +1324,7 @@ private fun part38() = SceneHalf(
         L(326.5f, 160.7f, "l-8,15.1 -0.3,0.2 -0.5,0 -0.2,-0.3 0,-0.4 8,-15.1 8,-16.9 0.3,-0.3 0.4,0 0.3,0.3 0,0.4", S(0xF2FFFFFFL), S(0xE6EEF6F8L)),
         L(334.6f, 143.4f, "l0,22.6 -0.2,0.4 -0.4,0.2 -0.4,-0.2 -0.2,-0.4 0,-22.5 0.1,-0.3 0.4,-0.3 0.5,0.1m-15.7,32.4l0,22.6 -0.2,0.5 -0.5,0.2 -0.5,-0.2 -0.2,-0.5 0,-22.5 0.1,-0.4 0.5,-0.3 0.5,0.1", S(0xE60B3550L), S(0xD9CFE6F2L)),
         L(284.9f, 167.8f, "l0.1,0.6 0,0.6 -0.2,0.7 -0.3,0.5 -0.4,0.6 -0.7,0.5 -0.7,0.3 -0.6,0.2 -0.8,0.1 -0.7,0 -1.1,-0.4 -0.6,-0.3 -0.4,-0.5 -0.4,-0.5 -0.2,-0.4 -4.9,0.6 -0.4,-0.1 -0.1,-0.3 0.1,-0.4 0.2,-0.2 4.9,-0.7 0.1,-0.5 0.2,-0.6 0.7,-0.9 0.9,-0.7 1.1,-0.4 0.7,-0.1 0.7,0.1 0.7,0.1 0.6,0.3 0.9,0.7 0.4,0.5m-4.4,0.1l-0.1,-0.3 -0.3,0 -0.2,0.1 -0.1,0.3 0.2,0.2 0.3,0.1 0.2,-0.2m1.4,-0.2l-0.1,-0.3 -0.3,0 -0.2,0.1 -0.1,0.3 0.2,0.2 0.3,0.1 0.2,-0.2m1.4,-0.2l-0.1,-0.3 -0.3,0 -0.2,0.1 -0.1,0.3 0.2,0.2 0.3,0.1 0.2,-0.2m-2.8,1.2l-0.1,-0.3 -0.3,0 -0.2,0.1 -0.1,0.3 0.2,0.2 0.3,0.1 0.2,-0.2m1.4,-0.2l-0.1,-0.3 -0.3,0 -0.2,0.1 -0.1,0.3 0.2,0.2 0.3,0.1 0.2,-0.2m1.4,-0.2l-0.1,-0.3 -0.3,0 -0.2,0.1 -0.1,0.3 0.2,0.2 0.3,0.1 0.2,-0.2m-2.8,1.2l-0.1,-0.3 -0.3,0 -0.2,0.1 -0.1,0.3 0.2,0.2 0.3,0.1 0.2,-0.2m1.4,-0.3l-0.2,-0.2 -0.2,0 -0.2,0.2 -0.1,0.2 0.2,0.2 0.3,0.1 0.2,-0.2m1.4,-0.3l-0.2,-0.2 -0.2,0 -0.2,0.2 -0.1,0.2 0.2,0.2 0.3,0.1 0.2,-0.2", S(0xFFE8505BL), S(0xFFF0606AL)),
-        L(264.9f, 150.5f, "l0.1,-0.7 0.2,-0.7 0.4,-0.6 0.7,-0.9 0.6,-0.4 0.7,-0.3 1.1,-0.1 0.7,0.1 0.7,0.2 1,0.5 0.5,0.6 0.4,0.5 0.2,0.7 0.2,0.7 0,0.8 -0.2,0.7 -0.2,0.7 -0.7,0.9 -0.6,0.4 -0.7,0.5 -0.3,0.2 0,1.6 -1,2.9 0,0.3 2,3.3 4.3,6.8 0.2,0.4 -0.1,0.5 -0.2,0.5 -0.5,0.3 -0.6,0 -0.5,-0.2 -0.3,-0.3 -5,-6.9 -0.4,-0.3 -0.3,0.1 -0.2,0.1 -0.1,0.2 -2.1,6 -0.1,0.2 0.2,0.4 5.1,6 0.2,0.4 0.1,0.5 0,0.7 -1,10.9 -0.1,0.4 -0.3,0.4 -0.3,0.3 -0.7,0.1 -0.5,-0.1 -0.4,-0.2 -0.3,-0.3 -0.1,-0.3 -0.1,-0.5 -0.3,-9.9 -0.1,-0.3 -0.5,-0.5 -0.5,-0.2 -0.3,0.2 -0.2,0.3 0.1,2.4 -0.2,0.6 -0.3,0.6 -8.4,7.4 -0.7,0.3 -0.6,0 -0.5,-0.3 -0.4,-0.5 -0.1,-0.6 0.1,-0.7 6.6,-7.5 0.1,-0.4 -1.3,-6.8 -1.2,-1.2 -0.5,-1 -0.1,-0.6 0,-1.2 1,-2.9 0,-0.4 -0.1,-0.2 -0.3,-0.2 -2.9,-0.1 -0.5,-0.1 -0.4,-0.3 -0.2,-0.3 -0.1,-0.3 0.1,-0.5 0.3,-0.6 0.3,-0.2 0.3,-0.1 4.3,0 0.2,-0.1 0.2,-0.2 3.2,-8.6 0.7,-1 0.5,-0.4 0.9,-0.5 0.2,-0.2", S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(264.9f, 150.5f, "l0.1,-0.7 0.2,-0.7 0.4,-0.6 0.7,-0.9 0.6,-0.4 0.7,-0.3 1.1,-0.1 0.7,0.1 0.7,0.2 1,0.5 0.5,0.6 0.4,0.5 0.2,0.7 0.2,0.7 0,0.8 -0.2,0.7 -0.2,0.7 -0.7,0.9 -0.6,0.4 -0.7,0.5 -0.3,0.2 0,1.6 -1,2.9 0,0.3 2,3.3 4.3,6.8 0.2,0.4 -0.1,0.5 -0.2,0.5 -0.5,0.3 -0.6,0 -0.5,-0.2 -0.3,-0.3 -5,-6.9 -0.4,-0.3 -0.3,0.1 -0.2,0.1 -0.1,0.2 -2.1,6 -0.1,0.2 0.2,0.4 5.1,6 0.2,0.4 0.1,0.5 0,0.7 -1,10.9 -0.1,0.4 -0.3,0.4 -0.3,0.3 -0.7,0.1 -0.5,-0.1 -0.4,-0.2 -0.3,-0.3 -0.1,-0.3 -0.1,-0.5 -0.3,-9.9 -0.1,-0.3 -0.5,-0.5 -0.5,-0.2 -0.3,0.2 -0.2,0.3 0.1,2.4 -0.2,0.6 -0.3,0.6 -8.4,7.4 -0.7,0.3 -0.6,0 -0.5,-0.3 -0.4,-0.5 -0.1,-0.6 0.1,-0.7 6.6,-7.5 0.1,-0.4 -1.3,-6.8 -1.2,-1.2 -0.5,-1 -0.1,-0.6 0,-1.2 1,-2.9 0,-0.4 -0.1,-0.2 -0.3,-0.2 -2.9,-0.1 -0.5,-0.1 -0.4,-0.3 -0.2,-0.3 -0.1,-0.3 0.1,-0.5 0.3,-0.6 0.3,-0.2 0.3,-0.1 4.3,0 0.2,-0.1 0.2,-0.2 3.2,-8.6 0.7,-1 0.5,-0.4 0.9,-0.5 0.2,-0.2", S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(290f, 168.3f, "l-0.1,0.5 -0.3,0.5 -0.5,0.3 -0.6,0.2 -0.6,-0.2 -0.5,-0.3 -0.3,-0.5 -0.1,-0.5 0.1,-0.6 0.3,-0.5 0.5,-0.3 0.6,-0.1 0.6,0.1 0.5,0.3 0.3,0.5", S(0xFFFFC24BL), S(0xFFFFC24BL)),
     ),
     listOf(
@@ -1322,7 +1343,7 @@ private fun part39() = SceneHalf(
         L(326.5f, 161.2f, "l-8,14.8 -0.3,0.3 -0.5,-0.1 -0.2,-0.3 0,-0.4 8,-14.8 8,-17.2 0.3,-0.3 0.4,0.1 0.3,0.3 0,0.4", S(0xF2FFFFFFL), S(0xE6EEF6F8L)),
         L(334.6f, 143.7f, "l0,22.3 -0.2,0.4 -0.4,0.2 -0.4,-0.2 -0.2,-0.4 0,-22.2 0.1,-0.4 0.4,-0.2 0.5,0.1m-15.7,32.3l0,22.4 -0.2,0.5 -0.5,0.2 -0.5,-0.2 -0.2,-0.5 0,-22.2 0.1,-0.5 0.5,-0.2 0.5,0.1", S(0xE60B3550L), S(0xD9CFE6F2L)),
         L(271.1f, 174.9f, "l-4.4,-1.4 -0.2,-0.4 0,-0.4 0.2,-0.2 0.4,-0.1 4.3,1.4 0.3,-0.3 0.4,-0.3 0.9,-0.3 1,-0.1 1,0.2 0.9,0.4 0.9,0.8 0.3,0.5 0.2,0.5 0,0.5 0,0.4 -0.2,0.5 -0.3,0.4 -0.7,0.5 -0.5,0.2 -0.5,0.1 -1.2,0 -1.2,-0.5 -0.8,-0.6 -0.4,-0.4 -0.2,-0.5 -0.2,-0.5", S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
-        L(250.6f, 189.3f, "l-0.5,0.1 -0.6,0 -0.4,-0.3 -0.4,-0.4 -0.2,-0.5 0,-0.4 0.3,-0.7 6.9,-6.6 0.2,-0.2 0,-0.2 -1.7,-6.5 -1.2,-1.1 -0.6,-1 -0.1,-0.6 -0.1,-1.1 0.1,-0.6 1.3,-2.9 0,-0.4 -0.2,-0.3 -0.2,-0.1 -2.6,-0.8 -0.3,-0.1 -0.4,-0.5 -0.1,-0.3 0,-0.4 0.1,-0.4 0.2,-0.3 0.3,-0.2 0.5,-0.1 3.6,0.8 0.2,0 0.3,-0.1 0.2,-0.2 3.3,-7.4 0.7,-1 0.9,-0.7 0.5,-0.3 0.7,-0.2 0.3,-0.2 0.1,-0.2 0.2,-1.1 0.2,-0.7 0.5,-0.6 0.5,-0.5 0.6,-0.4 1,-0.4 0.7,-0.1 0.8,0.1 0.7,0.2 0.6,0.4 0.6,0.4 0.5,0.6 0.3,0.6 0.2,0.7 0.1,0.8 -0.1,0.7 -0.3,1 -0.7,0.9 -0.9,0.7 -1.2,0.4 -0.2,0.2 -0.1,0.2 -0.2,1 -1.3,3.1 -0.1,0.4 5,11.4 0,0.6 -0.1,0.3 -0.2,0.3 -0.5,0.3 -0.3,0.1 -0.4,-0.1 -0.5,-0.3 -0.2,-0.3 -3.9,-7.8 -0.1,-0.2 -0.4,-0.1 -0.2,0 -0.2,0.1 -2.1,4.4 0,0.4 0.2,0.3 5.3,5.3 0.4,0.6 0.2,0.9 -0.1,0.6 -2.7,10.6 -0.3,0.6 -0.4,0.3 -0.7,0.1 -0.6,-0.1 -0.5,-0.4 -0.3,-0.7 0,-0.4 0.8,-5.9 -0.1,-0.3 -0.3,-0.3 -0.5,0 -0.2,0.1 -0.4,0.5m1.8,-2.3l0.1,-1.2 0,-0.4 -0.8,-0.6 -0.3,-0.1 -0.2,0.1 -0.3,0.2 0,0.3 0.3,1.9 0.3,0.3 0.4,0.1 0.3,-0.2", S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(250.6f, 189.3f, "l-0.5,0.1 -0.6,0 -0.4,-0.3 -0.4,-0.4 -0.2,-0.5 0,-0.4 0.3,-0.7 6.9,-6.6 0.2,-0.2 0,-0.2 -1.7,-6.5 -1.2,-1.1 -0.6,-1 -0.1,-0.6 -0.1,-1.1 0.1,-0.6 1.3,-2.9 0,-0.4 -0.2,-0.3 -0.2,-0.1 -2.6,-0.8 -0.3,-0.1 -0.4,-0.5 -0.1,-0.3 0,-0.4 0.1,-0.4 0.2,-0.3 0.3,-0.2 0.5,-0.1 3.6,0.8 0.2,0 0.3,-0.1 0.2,-0.2 3.3,-7.4 0.7,-1 0.9,-0.7 0.5,-0.3 0.7,-0.2 0.3,-0.2 0.1,-0.2 0.2,-1.1 0.2,-0.7 0.5,-0.6 0.5,-0.5 0.6,-0.4 1,-0.4 0.7,-0.1 0.8,0.1 0.7,0.2 0.6,0.4 0.6,0.4 0.5,0.6 0.3,0.6 0.2,0.7 0.1,0.8 -0.1,0.7 -0.3,1 -0.7,0.9 -0.9,0.7 -1.2,0.4 -0.2,0.2 -0.1,0.2 -0.2,1 -1.3,3.1 -0.1,0.4 5,11.4 0,0.6 -0.1,0.3 -0.2,0.3 -0.5,0.3 -0.3,0.1 -0.4,-0.1 -0.5,-0.3 -0.2,-0.3 -3.9,-7.8 -0.1,-0.2 -0.4,-0.1 -0.2,0 -0.2,0.1 -2.1,4.4 0,0.4 0.2,0.3 5.3,5.3 0.4,0.6 0.2,0.9 -0.1,0.6 -2.7,10.6 -0.3,0.6 -0.4,0.3 -0.7,0.1 -0.6,-0.1 -0.5,-0.4 -0.3,-0.7 0,-0.4 0.8,-5.9 -0.1,-0.3 -0.3,-0.3 -0.5,0 -0.2,0.1 -0.4,0.5m1.8,-2.3l0.1,-1.2 0,-0.4 -0.8,-0.6 -0.3,-0.1 -0.2,0.1 -0.3,0.2 0,0.3 0.3,1.9 0.3,0.3 0.4,0.1 0.3,-0.2", S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(315.8f, 159.4f, "l-0.1,0.7 -0.4,0.6 -0.6,0.4 -0.7,0.1 -0.7,-0.1 -0.6,-0.4 -0.4,-0.6 -0.1,-0.7 0.1,-0.6 0.4,-0.6 0.6,-0.4 0.7,-0.2 0.7,0.2 0.6,0.4 0.4,0.6", S(0xFFFFC24BL), S(0xFFFFC24BL)),
         L(313.7f, 159f, "l-0.4,0.4 -0.4,-0.3 0.4,-0.4m1.7,1l-0.3,0.4 -0.5,-0.3 0.3,-0.4m-0.1,0.9l-0.3,0.4 -0.5,-0.3 0.3,-0.4", S(0xCCFFFFFFL), S(0x99FFFFFFL)),
         L(306.1f, 161.2f, "l-29,13.4 -0.4,-0.2 0.1,-0.4 29.1,-13.3 5.5,-1.1 0.4,0.2 -0.2,0.3", S(0x99FFFFFFL), S(0x66EEF6F8L)),
@@ -1343,7 +1364,7 @@ private fun part40() = SceneHalf(
         L(334.6f, 128f, "l0,38 -0.2,0.4 -0.4,0.2 -0.4,-0.2 -0.2,-0.4 0,-37.9 0.1,-0.3 0.4,-0.3 0.5,0.1m-15.7,32.4l0,38 -0.2,0.5 -0.5,0.2 -0.5,-0.2 -0.2,-0.5 0,-37.9 0.1,-0.4 0.5,-0.3 0.5,0.1", S(0xE60B3550L), S(0xD9CFE6F2L)),
         L(274.3f, 120.9f, "l0.6,0.5 0.2,0.8 0,0.9 -0.3,0.8 -0.6,0.7 -0.8,0.4 -0.8,0.1 -0.7,-0.3 -0.5,-0.5 -0.3,-0.7 0,-0.9 0.4,-0.9 0.6,-0.6 0.8,-0.4 0.8,-0.1", S(0x59FFFFFFL), S(0x33FFFFFFL)),
         L(274.3f, 120.3f, "l0.4,0.3 0.4,0.3 0.3,0.4 0.2,0.6 0,1.1 -0.1,0.5 -0.3,0.7 -0.6,0.7 -0.9,0.5 -0.8,0.2 -0.9,-0.1 -6.3,10 -0.2,0.2 -0.4,0 -0.2,-0.3 0.1,-0.3 6.3,-10.1 -0.5,-0.7 -0.2,-0.8 0.1,-1.1 0.4,-0.8 0.5,-0.7 0.9,-0.6 0.9,-0.1 0.5,0m0.6,0.9l-0.4,-0.2 -0.3,-0.2 -0.8,0.1 -0.8,0.3 -0.6,0.6 -0.4,0.9 -0.1,0.8 0.3,0.8 0.4,0.5 0.7,0.3 0.7,0 0.8,-0.4 0.6,-0.6 0.4,-0.7 0.1,-0.8 -0.2,-0.8", S(0xFFE8505BL), S(0xFFF0606AL)),
-        L(260f, 144.6f, "l-0.3,-0.6 -0.3,-1.1 0.1,-1.1 0.3,-1 0.7,-0.9 0.9,-0.7 1,-0.4 1.1,0 0.3,-0.2 0.2,-0.3 0.9,-4.5 0.3,-0.4 0.4,-0.2 0.4,-0.1 0.4,0.1 0.3,0.1 0.3,0.3 0.1,0.3 0.1,0.4 -0.9,6.1 0.5,1.4 0,1.1 -0.2,1 -0.4,0.8 -0.1,0.3 0.1,0.3 0.6,0.8 0.4,1.1 0,1.1 -0.3,2.7 0.1,0.4 1.1,1.2 0.3,0.1 0.3,0 0.3,-0.2 3.1,-3.6 0.3,-0.3 0.6,-0.1 0.4,0.1 0.3,0.1 0.4,0.5 0.1,0.3 0,0.3 -0.3,0.6 -4.5,5.8 -0.5,0.2 -0.6,0.1 -0.6,-0.2 -0.4,-0.4 -0.3,-0.1 -0.4,0.1 -0.2,0.4 -0.7,5.9 0.1,0.3 5.3,6.3 0.4,0.6 0,0.4 0,0.6 -2.2,11.2 -0.3,0.4 -0.3,0.3 -0.7,0.1 -0.4,0 -0.4,-0.2 -0.5,-0.6 -0.1,-0.6 0.7,-9.9 -0.2,-0.4 -3.2,-3.2 -0.3,-0.1 -0.3,0 -0.3,0.2 -0.1,0.2 -1.7,5.5 -3.9,12.2 -0.2,0.4 -0.3,0.3 -0.6,0.2 -0.4,0 -0.5,-0.1 -0.4,-0.4 -0.3,-0.5 0,-0.6 2.5,-12.5 1.8,-7.9 0,-0.4 -0.4,-0.6 -0.2,-0.6 0,-1.2 1.5,-14.1 0.3,-1.1 0.4,-0.8 0,-0.3", S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(260f, 144.6f, "l-0.3,-0.6 -0.3,-1.1 0.1,-1.1 0.3,-1 0.7,-0.9 0.9,-0.7 1,-0.4 1.1,0 0.3,-0.2 0.2,-0.3 0.9,-4.5 0.3,-0.4 0.4,-0.2 0.4,-0.1 0.4,0.1 0.3,0.1 0.3,0.3 0.1,0.3 0.1,0.4 -0.9,6.1 0.5,1.4 0,1.1 -0.2,1 -0.4,0.8 -0.1,0.3 0.1,0.3 0.6,0.8 0.4,1.1 0,1.1 -0.3,2.7 0.1,0.4 1.1,1.2 0.3,0.1 0.3,0 0.3,-0.2 3.1,-3.6 0.3,-0.3 0.6,-0.1 0.4,0.1 0.3,0.1 0.4,0.5 0.1,0.3 0,0.3 -0.3,0.6 -4.5,5.8 -0.5,0.2 -0.6,0.1 -0.6,-0.2 -0.4,-0.4 -0.3,-0.1 -0.4,0.1 -0.2,0.4 -0.7,5.9 0.1,0.3 5.3,6.3 0.4,0.6 0,0.4 0,0.6 -2.2,11.2 -0.3,0.4 -0.3,0.3 -0.7,0.1 -0.4,0 -0.4,-0.2 -0.5,-0.6 -0.1,-0.6 0.7,-9.9 -0.2,-0.4 -3.2,-3.2 -0.3,-0.1 -0.3,0 -0.3,0.2 -0.1,0.2 -1.7,5.5 -3.9,12.2 -0.2,0.4 -0.3,0.3 -0.6,0.2 -0.4,0 -0.5,-0.1 -0.4,-0.4 -0.3,-0.5 0,-0.6 2.5,-12.5 1.8,-7.9 0,-0.4 -0.4,-0.6 -0.2,-0.6 0,-1.2 1.5,-14.1 0.3,-1.1 0.4,-0.8 0,-0.3", S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(271f, 194f, "l-0.7,0.7 -1.9,0.6 -3,0.4 -3.4,0.1 -3.4,-0.1 -3,-0.4 -1.9,-0.6 -0.7,-0.7 0.7,-0.7 1.9,-0.6 3,-0.4 3.4,-0.1 3.4,0.1 3,0.4 1.9,0.6", S(0x2E0B3550L), S(0x4CCFE6F2L)),
         L(275.1f, 126.2f, "l2.4,-2.9 2.4,3.2 -3.9,1.3", S(0xF2FFFFFFL), S(0xE6EEF6F8L)),
         L(276f, 127.3f, "l-0.1,0.4 -0.2,0.3 -0.4,0.2 -0.3,0.1 -0.5,-0.1 -0.2,-0.2 -0.2,-0.3 -0.1,-0.4 0.1,-0.5 0.2,-0.2 0.4,-0.3 0.3,0 0.5,0.1 0.2,0.2 0.2,0.2", S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
@@ -1363,7 +1384,7 @@ private fun part41() = SceneHalf(
         L(319.5f, 177.4f, "l0,-3.7 12,-10 0,3.7", S(0x800B3550L), S(0x80CFE6F2L)),
         L(331.7f, 164f, "l-12,10 -0.5,-0.1 0.1,-0.5 12,-10 0.5,0.1", S(0xF2FFFFFFL), S(0xE6EEF6F8L)),
         L(287.3f, 164.5f, "l0.4,0.8 0.1,0.7 -0.3,0.7 -0.5,0.6 -0.5,0.3 -0.6,0.2 -0.6,-0.1 -0.5,-0.2 -2.8,2.3 -0.3,0.1 -0.4,-0.2 -0.1,-0.3 0.1,-0.4 2.8,-2.3 -0.1,-0.5 0,-0.7 0.3,-0.5 0.4,-0.5 0.7,-0.4 0.6,-0.1 0.7,0.1", S(0xFFE8505BL), S(0xFFF0606AL)),
-        L(264.9f, 195.1f, "l-0.5,0.3 -0.6,0 -0.5,-0.1 -0.4,-0.4 -0.2,-0.4 -0.1,-0.5 0,-0.4 0.2,-0.4 6.1,-7.7 0.1,-0.3 -1.1,-7.1 -0.1,-0.2 -0.7,-0.7 -0.3,-0.5 -0.5,-1.1 0,-1.1 0.3,-1.2 6.3,-13.7 0.8,-0.9 0.5,-0.3 1.1,-0.4 0.2,-0.2 0.1,-0.2 0.1,-0.9 0.2,-0.7 0.6,-0.9 0.5,-0.6 0.6,-0.4 1,-0.3 0.8,-0.1 0.7,0.1 0.7,0.2 0.7,0.3 0.5,0.5 0.5,0.6 0.3,0.6 0.2,0.7 0.1,0.7 -0.1,0.7 -0.3,1.1 -0.7,0.9 -0.9,0.6 -1,0.4 -0.3,0.2 -0.2,1.4 -1.5,3.3 0,0.4 0.5,1.6 0.3,0.3 0.5,0.1 2.7,-0.8 0.6,-0.1 0.4,0.2 0.3,0.3 0.2,0.4 0.1,0.5 -0.2,0.5 -0.5,0.4 -3.7,1.3 -0.9,0.5 -0.8,0.1 -1.4,0.5 -0.8,0.1 -0.2,0.3 -1.4,2.9 0,0.2 0.1,0.3 4.6,6.3 0.3,0.5 0.1,0.4 0,0.6 -1.5,10.9 -0.3,0.7 -0.5,0.4 -0.6,0.1 -0.6,-0.1 -0.5,-0.4 -0.3,-0.7 0.1,-10.2 -0.1,-0.3 -0.4,-0.4 -0.5,0 -0.3,0.3 -0.1,0.3 0.2,1.4 -0.1,0.6 -0.4,0.7", S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(264.9f, 195.1f, "l-0.5,0.3 -0.6,0 -0.5,-0.1 -0.4,-0.4 -0.2,-0.4 -0.1,-0.5 0,-0.4 0.2,-0.4 6.1,-7.7 0.1,-0.3 -1.1,-7.1 -0.1,-0.2 -0.7,-0.7 -0.3,-0.5 -0.5,-1.1 0,-1.1 0.3,-1.2 6.3,-13.7 0.8,-0.9 0.5,-0.3 1.1,-0.4 0.2,-0.2 0.1,-0.2 0.1,-0.9 0.2,-0.7 0.6,-0.9 0.5,-0.6 0.6,-0.4 1,-0.3 0.8,-0.1 0.7,0.1 0.7,0.2 0.7,0.3 0.5,0.5 0.5,0.6 0.3,0.6 0.2,0.7 0.1,0.7 -0.1,0.7 -0.3,1.1 -0.7,0.9 -0.9,0.6 -1,0.4 -0.3,0.2 -0.2,1.4 -1.5,3.3 0,0.4 0.5,1.6 0.3,0.3 0.5,0.1 2.7,-0.8 0.6,-0.1 0.4,0.2 0.3,0.3 0.2,0.4 0.1,0.5 -0.2,0.5 -0.5,0.4 -3.7,1.3 -0.9,0.5 -0.8,0.1 -1.4,0.5 -0.8,0.1 -0.2,0.3 -1.4,2.9 0,0.2 0.1,0.3 4.6,6.3 0.3,0.5 0.1,0.4 0,0.6 -1.5,10.9 -0.3,0.7 -0.5,0.4 -0.6,0.1 -0.6,-0.1 -0.5,-0.4 -0.3,-0.7 0.1,-10.2 -0.1,-0.3 -0.4,-0.4 -0.5,0 -0.3,0.3 -0.1,0.3 0.2,1.4 -0.1,0.6 -0.4,0.7", S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(293.5f, 163.7f, "l-0.1,0.4 -0.2,0.3 -0.3,0.2 -0.4,0.1 -0.4,-0.1 -0.3,-0.2 -0.2,-0.3 -0.1,-0.4 0.1,-0.4 0.2,-0.3 0.3,-0.2 0.4,-0.1 0.4,0.1 0.3,0.2 0.2,0.3", S(0xFFFFFFFFL), S(0xFFEEF6F8L)),
     ),
     listOf(
@@ -1379,7 +1400,7 @@ private fun part42() = SceneHalf(
         L(374.4f, 58.4f, "l-14,26.1 -0.3,0.2 -0.3,0 -0.2,-0.3 0,-0.3 14,-26 0.3,-0.2 0.3,0m0.2,68.7l-14,26.1 -0.3,0.2 -0.3,0 -0.2,-0.3 0,-0.3 14,-26 0.3,-0.2 0.3,0", S(0xFFE25B45L), S(0xFFB4473AL)),
         L(314.1f, 183.3f, "l-0.3,0.7 -0.6,0.6 -0.9,0.4 -1,0 -1,-0.3 -0.7,-0.6 -0.5,-0.7 -0.1,-0.8 0.3,-0.7 0.7,-0.6 0.8,-0.4 1.1,0 0.9,0.3 0.8,0.6 0.4,0.7", S(0x59FFFFFFL), S(0x33FFFFFFL)),
         L(308.5f, 183f, "l-11.8,-1.7 -0.2,-0.2 -0.1,-0.3 0.1,-0.3 0.4,-0.1 11.8,1.7 0.4,-0.8 0.8,-0.5 0.9,-0.4 1.1,0 1.2,0.4 0.5,0.3 0.4,0.4 0.5,0.7 0.1,0.5 0,0.5 -0.2,0.8 -0.3,0.5 -0.3,0.3 -0.5,0.3 -0.5,0.3 -0.6,0.1 -0.6,0 -1.1,-0.2 -0.6,-0.3 -0.4,-0.3 -0.4,-0.4 -0.3,-0.4m5.2,-0.4l0.1,-0.5 -0.1,-0.3 -0.3,-0.8 -0.7,-0.6 -1,-0.3 -1,0 -0.9,0.2 -0.6,0.6 -0.4,0.7 0,0.7 0.4,0.8 0.7,0.6 0.9,0.3 0.9,0.1 0.9,-0.3 0.7,-0.5", S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
-        L(276.4f, 165.8f, "l5.6,2.6 0.4,0.1 1.6,-0.9 2.9,-4.4 0.7,-0.9 1,-0.6 0.6,-0.2 0.8,-0.1 0.3,-0.1 0.1,-0.2 0.2,-0.9 0.4,-0.6 0.5,-0.6 0.5,-0.5 0.7,-0.3 0.7,-0.2 0.7,-0.1 0.7,0.1 0.7,0.2 0.7,0.3 0.5,0.5 0.5,0.6 0.4,0.6 0.2,1.1 0,1.1 -0.4,1 -0.7,0.9 -0.5,0.5 -1,0.4 -1.1,0.2 -0.3,0.2 -0.4,1.1 -1.1,1.8 -0.1,0.4 2,3.6 4.8,8 0.2,0.6 -0.2,0.5 -0.3,0.4 -0.5,0.2 -0.6,0 -0.5,-0.3 -6.3,-9.5 -0.4,-0.3 -0.3,0 -0.3,0.3 -3.6,5.6 -0.1,0.3 0.1,0.4 4.8,5.8 7.2,9.2 0.2,0.6 0,0.4 -0.2,0.6 -0.4,0.4 -0.4,0.2 -0.6,0 -0.4,-0.1 -0.4,-0.3 -8.2,-8.2 -2.1,-2.3 -0.5,-0.2 -0.3,0.2 -0.3,0.3 0,3.6 -0.3,0.8 -0.5,0.5 -10.3,5.1 -0.5,0.1 -0.4,0 -0.5,-0.3 -0.3,-0.3 -0.2,-0.4 0,-0.6 0.1,-0.5 0.3,-0.3 8,-5.3 0.2,-0.2 0.1,-0.2 -0.6,-6.7 -0.1,-0.2 -0.5,-0.5 -0.6,-1 -0.2,-0.6 0,-1.1 0.1,-0.7 0.2,-0.5 2.6,-4.1 0.1,-0.5 -0.1,-0.2 -0.2,-0.2 -5.5,-3 -0.4,-0.2 -0.2,-0.3 -0.1,-0.5 0.1,-0.4 0.1,-0.3 0.3,-0.3 0.3,-0.2 0.4,0", S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(276.4f, 165.8f, "l5.6,2.6 0.4,0.1 1.6,-0.9 2.9,-4.4 0.7,-0.9 1,-0.6 0.6,-0.2 0.8,-0.1 0.3,-0.1 0.1,-0.2 0.2,-0.9 0.4,-0.6 0.5,-0.6 0.5,-0.5 0.7,-0.3 0.7,-0.2 0.7,-0.1 0.7,0.1 0.7,0.2 0.7,0.3 0.5,0.5 0.5,0.6 0.4,0.6 0.2,1.1 0,1.1 -0.4,1 -0.7,0.9 -0.5,0.5 -1,0.4 -1.1,0.2 -0.3,0.2 -0.4,1.1 -1.1,1.8 -0.1,0.4 2,3.6 4.8,8 0.2,0.6 -0.2,0.5 -0.3,0.4 -0.5,0.2 -0.6,0 -0.5,-0.3 -6.3,-9.5 -0.4,-0.3 -0.3,0 -0.3,0.3 -3.6,5.6 -0.1,0.3 0.1,0.4 4.8,5.8 7.2,9.2 0.2,0.6 0,0.4 -0.2,0.6 -0.4,0.4 -0.4,0.2 -0.6,0 -0.4,-0.1 -0.4,-0.3 -8.2,-8.2 -2.1,-2.3 -0.5,-0.2 -0.3,0.2 -0.3,0.3 0,3.6 -0.3,0.8 -0.5,0.5 -10.3,5.1 -0.5,0.1 -0.4,0 -0.5,-0.3 -0.3,-0.3 -0.2,-0.4 0,-0.6 0.1,-0.5 0.3,-0.3 8,-5.3 0.2,-0.2 0.1,-0.2 -0.6,-6.7 -0.1,-0.2 -0.5,-0.5 -0.6,-1 -0.2,-0.6 0,-1.1 0.1,-0.7 0.2,-0.5 2.6,-4.1 0.1,-0.5 -0.1,-0.2 -0.2,-0.2 -5.5,-3 -0.4,-0.2 -0.2,-0.3 -0.1,-0.5 0.1,-0.4 0.1,-0.3 0.3,-0.3 0.3,-0.2 0.4,0", S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(353.2f, 174f, "l-0.1,0.5 -0.3,0.3 -0.3,0.3 -0.5,0.1 -0.5,-0.1 -0.3,-0.3 -0.3,-0.3 -0.1,-0.5 0.1,-0.5 0.3,-0.3 0.3,-0.3 0.5,-0.1 0.5,0.1 0.3,0.3 0.3,0.3", S(0xFF0B3550L), S(0xFFCFE6F2L)),
     ),
     listOf(
@@ -1394,7 +1415,7 @@ private fun part43() = SceneHalf(
         L(1020f, 166f, P_d381ca1d, G(0f, 166f, 0f, 216f, 0f to 0xFFD8673FL, 1f to 0xFFB9502FL), G(0f, 166f, 0f, 216f, 0f to 0xFF7A3A27L, 1f to 0xFF5E2C1FL)),
         L(1020.3f, 211.5f, P_ffa5109f, S(0xE6FFFFFFL), S(0x99FFFFFFL)),
         L(309.2f, 192.6f, "l-0.3,0.3 -0.7,0.3 -2.9,0.5 -4.3,0.4 -5.1,0.1 -5.1,-0.1 -4.4,-0.4 -2.9,-0.5 -0.7,-0.3 -0.3,-0.3 0.3,-0.3 0.7,-0.3 2.9,-0.5 4.4,-0.4 5.1,-0.1 5.1,0.1 4.3,0.4 2.9,0.5 0.7,0.3", S(0x3806121FL), S(0x6606121FL)),
-        L(300.5f, 153.9f, "l0.4,-1.6 0.1,-0.4 -0.1,-0.3 -0.4,-0.6 -0.3,-0.7 -0.2,-1 0.2,-1 0.4,-0.8 0.4,-0.6 0.5,-0.4 0.6,-0.3 0.7,-0.2 0.6,-0.1 0.7,0.1 1,0.3 0.7,0.6 0.5,0.6 0.4,0.8 0.1,0.7 0,1 -0.3,0.9 -0.7,0.9 -1,0.7 -0.2,0.3 -0.2,0.3 -0.2,1.3 0.1,0.6 0.6,0.9 0.3,0.7 0,0.5 -0.1,2.1 0.8,2.8 0.4,0.4 0.6,0.1 4.2,-1.3 0.6,-0.4 0.5,-0.1 0.3,0 0.4,0.2 0.3,0.3 0.3,0.4 0,0.4 -0.1,0.4 -0.2,0.4 -0.3,0.3 -1,0.2 -6.3,2.6 -1.3,0.1 -0.5,0.3 -0.2,0.7 0.1,0.3 0.3,0.5 7,5.8 0.3,0.3 0.2,0.5 0.1,0.6 -0.1,0.7 -3.3,8.3 -0.1,0.4 0.1,0.4 0.4,0.5 2.5,0.9 0.2,0.4 0,0.4 -0.2,0.4 -0.5,0.2 -6,0.5 -0.5,-0.1 -0.3,-0.3 -0.1,-0.3 0,-0.4 1.2,-2 2.1,-8.3 0.1,-0.5 -0.2,-0.3 -0.3,-0.3 -5.1,-3.3 -0.3,-0.1 -0.4,0 -0.4,0.2 -0.3,0.3 -4,6.8 -6.6,8 -0.2,0.4 0.1,0.3 0.8,3.6 -0.1,0.3 -0.2,0.3 -0.4,0.1 -0.3,0 -0.4,-0.3 -3.8,-4.7 -0.2,-0.3 0.1,-0.5 0.2,-0.3 0.3,-0.3 1.3,0 0.6,-0.3 5.3,-8.4 4.3,-9.8 0,-0.7 -0.1,-0.3 -3.3,-4.3 -0.2,-0.6 0.2,-0.7 0.3,-0.4 4.3,-3.7 0.2,-0.3 0.3,-0.8 0.3,-0.6 0.6,-0.5 0.6,-0.3", S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(300.5f, 153.9f, "l0.4,-1.6 0.1,-0.4 -0.1,-0.3 -0.4,-0.6 -0.3,-0.7 -0.2,-1 0.2,-1 0.4,-0.8 0.4,-0.6 0.5,-0.4 0.6,-0.3 0.7,-0.2 0.6,-0.1 0.7,0.1 1,0.3 0.7,0.6 0.5,0.6 0.4,0.8 0.1,0.7 0,1 -0.3,0.9 -0.7,0.9 -1,0.7 -0.2,0.3 -0.2,0.3 -0.2,1.3 0.1,0.6 0.6,0.9 0.3,0.7 0,0.5 -0.1,2.1 0.8,2.8 0.4,0.4 0.6,0.1 4.2,-1.3 0.6,-0.4 0.5,-0.1 0.3,0 0.4,0.2 0.3,0.3 0.3,0.4 0,0.4 -0.1,0.4 -0.2,0.4 -0.3,0.3 -1,0.2 -6.3,2.6 -1.3,0.1 -0.5,0.3 -0.2,0.7 0.1,0.3 0.3,0.5 7,5.8 0.3,0.3 0.2,0.5 0.1,0.6 -0.1,0.7 -3.3,8.3 -0.1,0.4 0.1,0.4 0.4,0.5 2.5,0.9 0.2,0.4 0,0.4 -0.2,0.4 -0.5,0.2 -6,0.5 -0.5,-0.1 -0.3,-0.3 -0.1,-0.3 0,-0.4 1.2,-2 2.1,-8.3 0.1,-0.5 -0.2,-0.3 -0.3,-0.3 -5.1,-3.3 -0.3,-0.1 -0.4,0 -0.4,0.2 -0.3,0.3 -4,6.8 -6.6,8 -0.2,0.4 0.1,0.3 0.8,3.6 -0.1,0.3 -0.2,0.3 -0.4,0.1 -0.3,0 -0.4,-0.3 -3.8,-4.7 -0.2,-0.3 0.1,-0.5 0.2,-0.3 0.3,-0.3 1.3,0 0.6,-0.3 5.3,-8.4 4.3,-9.8 0,-0.7 -0.1,-0.3 -3.3,-4.3 -0.2,-0.6 0.2,-0.7 0.3,-0.4 4.3,-3.7 0.2,-0.3 0.3,-0.8 0.3,-0.6 0.6,-0.5 0.6,-0.3", S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(306f, 184.3f, P_6bdcaefa, S(0xFFFFC24BL), S(0xFFFFC24BL)),
     ),
     listOf(
@@ -1402,7 +1423,7 @@ private fun part43() = SceneHalf(
     ),
 )
 
-/** Part 44: environment of track in winter (25 layers). */
+/** Part 44: environment of track in winter (10 layers). */
 private fun part44() = SceneHalf(
     listOf(
         L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L), G(0f, 0f, 0f, 124f, 0f to 0xFF07101CL, 0.6f to 0xFF132540L, 1f to 0xFF2C3252L)),
@@ -1415,42 +1436,44 @@ private fun part44() = SceneHalf(
         L(63.4f, 124.6f, P_d6bdaddc, S(0xE6FFFFFFL), S(0xCC8FA8C4L)),
         L(-420f, 150f, P_e31ada18, G(0f, 146f, 0f, 216f, 0f to 0xFFFFFFFFL, 1f to 0xFFE1EAF4L), G(0f, 146f, 0f, 216f, 0f to 0xFF47607FL, 1f to 0xFF2C4260L)),
         L(1020f, 171.3f, P_b923bd77, S(0x59C9D7E6L), S(0x732A3F5BL)),
-        L(410.9f, 127.6f, P_6771c7a7, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
-        L(415.7f, 157f, P_0f843ec2, S(0xFF22504CL), S(0xFF0A2122L)),
-        L(411.4f, 127f, "l-0.4,0.4 -0.7,0.2 -0.1,0 -0.4,1 -1.7,0 2.8,-6.8 3.1,-9.4 3.1,9.4 2.8,6.8 -2.2,-1.6 -0.1,0.1 -0.6,-1.4 -0.8,-0.2 -0.6,-0.6 -0.2,-0.8 0.2,-0.8 0.5,-0.6 -1.1,-3.2 -0.3,0 -0.8,-0.2 -0.6,-0.7 -0.3,0.8 0.6,0.6 0.2,0.8 -0.2,0.8 -0.6,0.6 -0.8,0.2 -0.2,0 -0.7,2.3 0.4,0.5 0.2,0.8 -0.2,0.8 -0.2,0.3 1,1.1 -0.2,0.3 0.4,0.4 0.2,0.8 -0.2,0.8 -0.6,0.6 -0.8,0.2 -0.2,-0.1 -1.5,3 0.2,0.2 0.2,0.8 -0.2,0.8 -0.6,0.6 -0.8,0.2 -0.2,-0.1 -0.8,1.4 -2.4,0 4.3,-7.2 1.6,-3.3m3.1,-11.2l0,0.1 0,0m3.3,15.6l-1.8,-4 -0.4,0.1 -0.8,-0.2 -0.2,-0.2 0.6,-0.8 1.8,1.9 0.7,-1.2 1.5,3.2 4.3,7.2 -3.4,-1.7 -1,-1.7 -0.9,-0.2 -0.6,-0.6 -0.2,-0.8 0.2,-0.8m-2.4,4.5l0.4,-0.4 0.6,0.5 -0.3,0.1m-7,7.6l-0.2,0.8 -0.6,0.6 -0.8,0.2 -0.2,0 -1.4,1.9 -2.9,0 5.6,-7.8 2.2,-3.8 1.8,1.4 0.2,0.8 -0.2,0.8 -0.6,0.6 -0.8,0.2 -0.2,-0.1 -2.1,3.7m10.2,-0.7l-0.2,-0.8 0.3,-0.9 -2.5,-4.5 1.8,1.4 0.7,-0.8 1.6,2.7 5.6,7.8 -4.2,-1.7 -1.6,-2.4 -0.9,-0.2m-3.9,2.7l0.3,-0.3 0.5,0.4 -0.2,0m-9.1,8l0.2,0.4 -0.3,0.8 -0.5,0.6 -0.9,0.2 -0.1,0 -2,2.4 -3.3,0 6.9,-8.3 2.6,-4.2 1.9,1.2 -0.1,0 0.1,0.1 0.2,0.8 -0.2,0.8 -0.6,0.6 -0.8,0.2 -0.2,0m11.6,4l-0.8,-0.2 -0.6,-0.6 -0.2,-0.8 0.2,-0.6 -3.3,-5.1 2.5,1.6 0.7,-0.7 1.8,2.9 6.9,8.3 -4.7,-1.7 -2.2,-2.6", S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
-        L(414.7f, 119.5f, P_942ae7b5, S(0xBFBACDE2L), S(0x992C425EL)),
-        L(426.4f, 159.6f, P_244af734, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
-        L(382f, 112.6f, P_52312f02, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
-        L(389.7f, 159.3f, P_93ae5e92, S(0xFF22504CL), S(0xFF0A2122L)),
-        L(382.8f, 111.5f, P_576bccf1, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
-        L(388.1f, 99.7f, P_13e486ba, S(0xBFBACDE2L), S(0x992C425EL)),
-        L(406.7f, 163.3f, P_f8836655, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
-        L(193.1f, 130.5f, P_73bb69c5, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
-        L(191.7f, 133.5f, P_1b97d9f3, S(0xFF22504CL), S(0xFF0A2122L)),
-        L(193.3f, 130.3f, P_5adf95d3, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
-        L(193.3f, 130.3f, P_bb626d5f, S(0xBFBACDE2L), S(0x992C425EL)),
-        L(207.3f, 159.6f, P_207fc0b1, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
     ),
     listOf(
         sunPart(listOf(1), SceneBox(189.7f, 103.6f, 234.3f, 124.0f), listOf(SceneSpan(196f, 228f), SceneSpan(488f, 524f))),
-        ScenePart(ScenePartKind.Prop, listOf(10, 11, 12, 13, 14, 15, 16, 17, 18, 19), SceneBox(364.3f, 88.4f, 428.3f, 166.7f), SceneBox(364.3f, 88.4f, 428.3f, 166.7f), 0.7f),
-        ScenePart(ScenePartKind.Prop, listOf(20, 21, 22, 23, 24), SceneBox(183.0f, 116.6f, 209.0f, 161.6f), SceneBox(183.0f, 116.6f, 209.0f, 161.6f), 0.7f),
     ),
 )
 
-/** Part 45: foreground of track in winter (7 layers). */
+/** Part 45: foreground of track in winter (25 layers). */
 private fun part45() = SceneHalf(
     listOf(
         L(-420f, 163f, "l24,1.5 40,-1.8 32,1.7 8,0.1 32,-1.8 40,1.8 32,-1.8 8,0.1 32,1.7 40,-1.8 32,1.8 40,-1.8 32,1.7 8,0.1 32,-1.8 40,1.8 32,-1.8 8,0.1 32,1.7 40,-1.8 32,1.8 40,-1.8 32,1.7 8,0.1 32,-1.8 40,1.8 32,-1.8 8,0.1 32,1.7 40,-1.8 32,1.8 40,-1.8 32,1.7 8,0.1 32,-1.8 40,1.8 32,-1.8 8,0.1 32,1.7 40,-1.8 24,1.4 16,0.3 32,-1.7 32,1.7 8,0.1 32,-1.8 40,1.8 32,-1.8 8,0.1 24,1.5 16,0 0,53.7 -1440,0", S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
         L(1020f, 166f, P_d381ca1d, G(0f, 166f, 0f, 216f, 0f to 0xFFD8673FL, 1f to 0xFFB9502FL), G(0f, 166f, 0f, 216f, 0f to 0xFF7A3A27L, 1f to 0xFF5E2C1FL)),
         L(1020.3f, 211.5f, P_ffa5109f, S(0xE6FFFFFFL), S(0x99FFFFFFL)),
-        L(334.3f, 209.4f, "l-5.4,-2.5 -12.3,-2.7 -0.8,-0.5 0.1,-1.6 -0.7,-0.3 -11.5,-3.7 -14.5,-3.4 -0.2,-2.1 1.7,0.2 2.4,1.6 21.9,5.5 1.3,0.1 2.9,-1.3 -11.9,-4.4 8,0.2 0.4,0.3 -1.8,0.6 11,3.8 -2.5,2.8 13.7,1.9 -7.7,-0.1 3.7,2.8 5.7,1.6 1.7,1.2 -1.7,0.4", S(0x6B7E9DC2L), S(0x9916283FL)),
-        L(294.2f, 169.6f, "l0.1,-0.2 1.7,-2.9 0.2,-0.4 -0.1,-0.2 -0.1,-0.4 -2.5,-3.2 -0.2,-0.6 0.2,-0.6 0.3,-0.5 4.3,-3.7 0.2,-0.4 0.3,-0.8 0.3,-0.5 0.6,-0.5 0.7,-0.4 0.2,-0.3 0.6,-2 -0.1,-0.3 -0.5,-0.8 -0.2,-0.6 -0.1,-0.6 0,-0.7 0.2,-1 0.5,-0.8 0.8,-0.7 0.9,-0.4 0.6,-0.2 0.6,0 1.1,0.3 0.8,0.5 0.7,0.7 0.4,0.9 0.1,0.7 0,1 -0.3,0.9 -0.7,0.9 -1.2,0.9 -0.2,0.4 -0.2,1.4 0.1,0.6 0.6,0.8 0.3,0.7 0,0.5 0,2.2 0.7,2.7 0.5,0.4 0.4,0.1 0.3,0 4,-1.3 0.7,-0.4 0.4,-0.1 0.5,0.1 0.4,0.2 0.3,0.3 0.1,0.4 0,0.5 -0.1,0.3 -0.2,0.3 -0.3,0.3 -1.1,0.2 -6.2,2.6 -0.6,0.1 -0.4,0.3 -0.2,0.4 0,1.2 0.2,0.4 6.4,5.2 0.3,0.4 0.2,0.5 0.1,0.7 -0.1,0.6 -3.3,8.3 -0.1,0.3 0.2,0.6 0.2,0.3 2.3,0.9 0.3,0.2 0.2,0.3 0,0.3 0,0.3 -0.2,0.2 -0.5,0.2 -6,0.5 -0.4,-0.1 -0.4,-0.3 -0.1,-0.4 0,-0.4 1.1,-1.5 0.1,-0.4 2.1,-8.3 0,-0.5 -0.2,-0.4 -0.2,-0.3 -5,-3.2 -0.4,-0.1 -0.4,0 -0.3,0.1 -0.4,0.4 -4,6.8 -6.6,7.9 -0.1,0.4 0,0.4 0.8,3.3 0,0.3 -0.2,0.4 -0.4,0.3 -0.4,0 -0.4,-0.3 -3.8,-4.7 -0.2,-0.4 0.1,-0.3 0.1,-0.4 0.4,-0.2 1.4,-0.1 0.5,-0.4 5.3,-8.3 2.8,-6.4 0,-0.2 -0.2,-0.4 -0.3,-0.3 -0.6,-0.2", S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(428.4f, 162f, P_5ce153ef, S(0x6B7E9DC2L), S(0x9916283FL)),
+        L(409.7f, 168.1f, P_d84658f5, S(0x6B7E9DC2L), S(0x9916283FL)),
+        L(410.9f, 127.6f, P_6771c7a7, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
+        L(415.7f, 157f, P_0f843ec2, S(0xFF22504CL), S(0xFF0A2122L)),
+        L(411.4f, 127f, P_23954546, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
+        L(414.7f, 119.5f, P_942ae7b5, S(0xBFBACDE2L), S(0x992C425EL)),
+        L(399.5f, 162.1f, P_9e05a9c1, G(0f, 155.7f, 0f, 162.4f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 155.7f, 0f, 162.4f, 0f to 0xFF8FA8C4L, 0.5f to 0xFF8FA8C4L, 1f to 0x008FA8C4L)),
+        L(382f, 112.6f, P_52312f02, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
+        L(389.7f, 159.3f, P_93ae5e92, S(0xFF22504CL), S(0xFF0A2122L)),
+        L(382.8f, 111.5f, P_576bccf1, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
+        L(388.1f, 99.7f, P_13e486ba, S(0xBFBACDE2L), S(0x992C425EL)),
+        L(364f, 167.4f, P_db63d5b9, G(0f, 157.2f, 0f, 167.8f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 157.2f, 0f, 167.8f, 0f to 0xFF8FA8C4L, 0.5f to 0xFF8FA8C4L, 1f to 0x008FA8C4L)),
+        L(207.4f, 165.6f, P_b82d686b, S(0x6B7E9DC2L), S(0x9916283FL)),
+        L(193.1f, 130.5f, P_73bb69c5, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
+        L(191.7f, 133.5f, P_1b97d9f3, S(0xFF22504CL), S(0xFF0A2122L)),
+        L(193.3f, 130.3f, P_5adf95d3, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
+        L(193.3f, 130.3f, P_bb626d5f, S(0xBFBACDE2L), S(0x992C425EL)),
+        L(182.8f, 162f, P_1eab840d, G(0f, 156.1f, 0f, 162.2f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 156.1f, 0f, 162.2f, 0f to 0xFF8FA8C4L, 0.5f to 0xFF8FA8C4L, 1f to 0x008FA8C4L)),
+        L(328.9f, 204.9f, "l-12.3,-2.3 -0.8,-0.4 0.1,-1.3 -0.7,-0.4 -26,-6.1 -0.2,-1.8 1.7,0.1 2.4,1.4 21.9,4.8 4.2,-1 -11.9,-3.9 8,0.2 0.4,0.3 -1.8,0.4 11.1,3.5 -2.6,2.3 13.7,1.7 -7.7,-0.1 3.7,2.4 7.4,2.4 -5.2,0", S(0x6B7E9DC2L), S(0x9916283FL)),
+        L(294.9f, 169.4f, "l-0.1,-0.7 0.2,-0.5 1,-1.7 0.2,-0.4 -0.1,-0.2 -0.1,-0.4 -2.5,-3.2 -0.2,-0.5 0.1,-0.6 0.4,-0.6 4.3,-3.7 0.2,-0.4 0.3,-0.8 0.3,-0.5 0.6,-0.5 0.7,-0.4 0.2,-0.3 0.6,-2 -0.1,-0.3 -0.5,-0.8 -0.2,-0.6 -0.1,-0.6 0,-0.7 0.2,-1 0.5,-0.8 0.8,-0.7 0.9,-0.4 0.6,-0.2 0.6,0 1,0.3 0.9,0.5 0.5,0.5 0.5,0.8 0.2,1 0,1 -0.3,0.9 -0.7,0.9 -1.2,0.9 -0.2,0.4 -0.2,1.4 0.1,0.6 0.6,0.8 0.3,0.7 0,0.5 0,2.2 0.7,2.7 0.5,0.4 0.4,0.1 0.3,0 4,-1.3 0.7,-0.4 0.4,-0.1 0.5,0.1 0.4,0.2 0.3,0.3 0.1,0.4 0,0.5 -0.1,0.3 -0.2,0.3 -0.3,0.3 -1.1,0.2 -6.2,2.6 -0.6,0.1 -0.4,0.3 -0.2,0.4 0.1,1.3 0.3,0.4 6.2,5.1 0.3,0.4 0.2,0.5 0.1,0.7 -0.1,0.6 -3.3,8.3 -0.1,0.3 0.2,0.6 0.2,0.3 2.3,0.9 0.3,0.2 0.2,0.3 0,0.3 0,0.3 -0.2,0.2 -0.5,0.2 -6,0.5 -0.4,-0.1 -0.4,-0.3 -0.1,-0.4 0,-0.4 1.1,-1.5 0.1,-0.4 2.1,-8.3 0,-0.5 -0.2,-0.4 -0.2,-0.3 -5,-3.2 -0.4,-0.1 -0.4,0 -0.3,0.1 -0.4,0.4 -4,6.8 -6.6,7.9 -0.1,0.4 0,0.4 0.8,3.3 0,0.3 -0.2,0.4 -0.4,0.3 -0.4,0 -0.4,-0.3 -3.8,-4.7 -0.2,-0.4 0.1,-0.4 0.1,-0.3 0.4,-0.2 1.4,-0.1 0.5,-0.4 5.3,-8.3 2.8,-6.5 0.1,-0.4", S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(306f, 184.3f, P_6bdcaefa, S(0xFFFFC24BL), S(0xFFFFC24BL)),
         L(307.2f, 149.9f, "l-7.7,-0.2 -0.2,-0.3 0.1,-1.4 1,-2 1.7,-1.1 2,-0.1 1.7,0.8 1.3,1.5 0.4,1.7 -0.1,0.9m6.1,11l0.3,0.4 0.2,0.4 0,0.5 0,0.4 -0.2,0.5 -0.3,0.3 -0.3,0.3 -0.5,0.2 -0.4,0.1 -0.5,-0.1 -0.4,-0.2 -0.4,-0.3 -0.3,-0.3 -0.2,-0.5 0,-0.4 0,-0.5 0.2,-0.4 0.3,-0.4 0.4,-0.3 0.4,-0.2 0.5,0 0.4,0 0.5,0.2m-12.7,6.1l0.2,0.4 0.2,0.4 0.1,0.5 -0.1,0.5 -0.2,0.4 -0.2,0.4 -0.4,0.2 -0.4,0.2 -0.5,0.1 -0.5,-0.1 -0.4,-0.2 -0.4,-0.2 -0.3,-0.4 -0.1,-0.4 -0.1,-0.5 0.1,-0.5 0.1,-0.4 0.3,-0.4 0.4,-0.3 0.4,-0.1 0.5,-0.1 0.5,0.1 0.4,0.1", S(0xFFFFC24BL), S(0xFFFFC24BL)),
     ),
     listOf(
-
+        ScenePart(ScenePartKind.Prop, listOf(3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14), SceneBox(364.3f, 88.4f, 428.3f, 163.1f), SceneBox(364.0f, 88.4f, 439.8f, 170.0f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(15, 16, 17, 18, 19, 20), SceneBox(183.0f, 116.6f, 209.0f, 159.5f), SceneBox(182.8f, 116.6f, 217.0f, 168.2f), 0.7f),
     ),
 )
 
@@ -1459,7 +1482,7 @@ private fun part46() = SceneHalf(
     listOf(
         L(322.3f, 162.6f, "l8,-2.6 0.4,0.1 0.2,0.2 1.2,3.8 0,0.3 -0.3,0.3 -2.4,0.8 0.8,4.4 0.3,0.1 0.2,0.2 -0.1,0.4 -0.2,0.1 3.6,20 0.7,-0.1 0.7,0.2 0.6,0.4 0.5,0.6 0.7,0.1 0.3,0.2 0.1,0.2 0,3 -0.2,0.3 -0.3,0.2 -55,0 -0.4,-0.2 -0.1,-0.3 0,-1.8 -0.2,-0.7 0.1,-0.8 0.2,-0.5 0.4,-0.4 0.5,-0.3 0.5,-0.2 0.6,0.1 0.7,0.3 0.4,0.3 0.3,0.5 47.8,0 0.1,-0.3 -0.2,-0.3 -3.7,-20.4 -9.1,0.7 -0.2,-0.1 -0.2,-0.2 0,-0.4 0.4,-0.2 9,-0.6 -0.8,-4.1 -4.4,1.4 -0.2,0 -0.2,-0.2 -1.3,-3.9 0,-0.3", S(0xD90B3550L), S(0xCCCFE6F2L)),
         L(334.7f, 191.1f, "l0,1.2 -51.4,0 0,-1.2", S(0xF20B3550L), S(0xFF05223BL)),
-        L(300.4f, 154.2f, "l0.5,-1.5 0,-0.4 -0.1,-0.3 -0.4,-0.6 -0.2,-0.6 -0.2,-1 0.2,-0.9 0.4,-0.9 0.4,-0.5 0.5,-0.4 0.5,-0.3 0.6,-0.2 0.7,0 0.6,0 1,0.4 0.7,0.5 0.4,0.5 0.4,0.9 0.1,0.6 0,1 -0.3,0.8 -0.6,0.8 -1,0.7 -0.2,0.3 -0.2,0.3 -0.2,1.3 0.1,0.5 0.6,0.9 0.3,0.7 0,0.5 -0.1,2 0.7,2.6 0.4,0.4 0.6,0.1 4,-1.2 0.6,-0.4 0.4,-0.1 0.5,0 0.3,0.2 0.3,0.3 0.2,0.3 0,0.4 0,0.4 -0.3,0.4 -0.3,0.3 -1,0.2 -6,2.4 -1.2,0.1 -0.4,0.4 -0.3,0.6 0.2,0.5 0.2,0.3 6.7,5.5 0.3,0.3 0.2,0.5 0.1,0.6 -0.1,0.6 -3.2,8 0,0.4 0.1,0.5 0.3,0.3 2.4,0.9 0.2,0.3 0,0.5 -0.2,0.3 -0.5,0.2 -5.7,0.5 -0.4,-0.1 -0.3,-0.2 -0.2,-0.4 0,-0.3 1.2,-1.9 2,-8 0.1,-0.4 -0.2,-0.4 -0.3,-0.3 -4.8,-3.1 -0.4,-0.1 -0.4,0 -0.3,0.1 -0.3,0.3 -3.8,6.6 -6.4,7.6 -0.1,0.4 0,0.3 0.8,3.4 -0.1,0.3 -0.2,0.3 -0.3,0.1 -0.3,0 -0.4,-0.3 -3.6,-4.5 -0.2,-0.3 0,-0.4 0.2,-0.3 0.3,-0.3 1.3,0 0.5,-0.3 5.1,-8 4.1,-9.4 0.1,-0.7 -0.2,-0.3 -3.1,-4.1 -0.2,-0.6 0.2,-0.6 0.2,-0.4 4.1,-3.5 0.3,-0.3 0.2,-0.8 0.4,-0.5 0.5,-0.5 0.6,-0.3", S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(300.4f, 154.2f, "l0.5,-1.5 0,-0.4 -0.1,-0.3 -0.4,-0.6 -0.2,-0.6 -0.2,-1 0.2,-0.9 0.4,-0.9 0.4,-0.5 0.5,-0.4 0.5,-0.3 0.6,-0.2 0.7,0 0.6,0 1,0.4 0.7,0.5 0.4,0.5 0.4,0.9 0.1,0.6 0,1 -0.3,0.8 -0.6,0.8 -1,0.7 -0.2,0.3 -0.2,0.3 -0.2,1.3 0.1,0.5 0.6,0.9 0.3,0.7 0,0.5 -0.1,2 0.7,2.6 0.4,0.4 0.6,0.1 4,-1.2 0.6,-0.4 0.4,-0.1 0.5,0 0.3,0.2 0.3,0.3 0.2,0.3 0,0.4 0,0.4 -0.3,0.4 -0.3,0.3 -1,0.2 -6,2.4 -1.2,0.1 -0.4,0.4 -0.3,0.6 0.2,0.5 0.2,0.3 6.7,5.5 0.3,0.3 0.2,0.5 0.1,0.6 -0.1,0.6 -3.2,8 0,0.4 0.1,0.5 0.3,0.3 2.4,0.9 0.2,0.3 0,0.5 -0.2,0.3 -0.5,0.2 -5.7,0.5 -0.4,-0.1 -0.3,-0.2 -0.2,-0.4 0,-0.3 1.2,-1.9 2,-8 0.1,-0.4 -0.2,-0.4 -0.3,-0.3 -4.8,-3.1 -0.4,-0.1 -0.4,0 -0.3,0.1 -0.3,0.3 -3.8,6.6 -6.4,7.6 -0.1,0.4 0,0.3 0.8,3.4 -0.1,0.3 -0.2,0.3 -0.3,0.1 -0.3,0 -0.4,-0.3 -3.6,-4.5 -0.2,-0.3 0,-0.4 0.2,-0.3 0.3,-0.3 1.3,0 0.5,-0.3 5.1,-8 4.1,-9.4 0.1,-0.7 -0.2,-0.3 -3.1,-4.1 -0.2,-0.6 0.2,-0.6 0.2,-0.4 4.1,-3.5 0.3,-0.3 0.2,-0.8 0.4,-0.5 0.5,-0.5 0.6,-0.3", S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(305.7f, 183.3f, "l0.5,0.1 4.3,1.5 0.2,0.2 0.2,0.3 0,0.4 -0.1,0.3 -0.2,0.3 -0.4,0.1 -5.8,0.5 -0.5,-0.1 -0.3,-0.2 -0.2,-0.3 0,-0.4 0.1,-0.4 1.4,-1.9 0.3,-0.2m-19,1.4l2.4,0 0.5,0.2 0.4,0.4 0.1,0.4 1.1,4.3 0,0.5 -0.4,0.4 -0.5,0.1 -0.5,-0.2 -3.8,-4.7 -0.1,-0.5 0.1,-0.4 0.3,-0.4", S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
     ),
     listOf(
@@ -1503,10 +1526,10 @@ private fun part48() = SceneHalf(
         L(-420.1f, 162.5f, P_14035366, S(0x8083766BL), S(0x993E3E48L)),
         L(188f, 152f, P_3f856d11, S(0xFFA8998AL), S(0xFF50505AL)),
         L(317.6f, 182.7f, P_66b3bf58, S(0x3806121FL), S(0x6606121FL)),
-        L(277.7f, 160.8f, P_54e76bd8, S(0xF20B3550L), S(0xE6CFE6F2L)),
+        L(277.7f, 160.8f, P_54e76bd8, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(302.9f, 149.9f, P_0bb03f54, S(0xFFE8505BL), S(0xFFF0606AL)),
-        L(305.9f, 141.6f, P_0a733618, S(0xF20B3550L), S(0xE6CFE6F2L)),
-        L(273.9f, 133.4f, P_d8006845, S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(305.9f, 141.6f, P_0a733618, S(0xFF0B3550L), S(0xFFCFE6F2L)),
+        L(273.9f, 133.4f, P_d8006845, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(270f, 157.5f, P_f8b4ce0f, S(0xFFFFFFFFL), S(0xFFEEF6F8L)),
         L(293f, 120.2f, P_d15d12d2, S(0xFFE8505BL), S(0xFFF0606AL)),
     ),
@@ -1549,10 +1572,10 @@ private fun part50() = SceneHalf(
         L(-420.1f, 162.5f, P_14035366, S(0x8077797AL), S(0x993A4046L)),
         L(188f, 152f, P_3f856d11, S(0xFF9A9A94L), S(0xFF4C5258L)),
         L(317.6f, 182.7f, P_66b3bf58, S(0x3806121FL), S(0x6606121FL)),
-        L(277.7f, 160.8f, P_54e76bd8, S(0xF20B3550L), S(0xE6CFE6F2L)),
+        L(277.7f, 160.8f, P_54e76bd8, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(302.9f, 149.9f, P_0bb03f54, S(0xFFE8505BL), S(0xFFF0606AL)),
-        L(305.9f, 141.6f, P_0a733618, S(0xF20B3550L), S(0xE6CFE6F2L)),
-        L(273.9f, 133.4f, P_d8006845, S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(305.9f, 141.6f, P_0a733618, S(0xFF0B3550L), S(0xFFCFE6F2L)),
+        L(273.9f, 133.4f, P_d8006845, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(270f, 157.5f, P_f8b4ce0f, S(0xFFFFFFFFL), S(0xFFEEF6F8L)),
         L(293f, 120.2f, P_d15d12d2, S(0xFFE8505BL), S(0xFFF0606AL)),
     ),
@@ -1606,10 +1629,10 @@ private fun part52() = SceneHalf(
         L(-420.1f, 162.5f, P_14035366, S(0x807F7A72L), S(0x993E4348L)),
         L(188f, 152f, P_3f856d11, S(0xFFA09A90L), S(0xFF50555AL)),
         L(317.6f, 182.7f, P_66b3bf58, S(0x3806121FL), S(0x6606121FL)),
-        L(277.7f, 160.8f, P_54e76bd8, S(0xF20B3550L), S(0xE6CFE6F2L)),
+        L(277.7f, 160.8f, P_54e76bd8, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(302.9f, 149.9f, P_0bb03f54, S(0xFFE8505BL), S(0xFFF0606AL)),
-        L(305.9f, 141.6f, P_0a733618, S(0xF20B3550L), S(0xE6CFE6F2L)),
-        L(273.9f, 133.4f, P_d8006845, S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(305.9f, 141.6f, P_0a733618, S(0xFF0B3550L), S(0xFFCFE6F2L)),
+        L(273.9f, 133.4f, P_d8006845, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(270f, 157.5f, P_f8b4ce0f, S(0xFFFFFFFFL), S(0xFFEEF6F8L)),
         L(293f, 120.2f, P_d15d12d2, S(0xFFE8505BL), S(0xFFF0606AL)),
     ),
@@ -1618,7 +1641,7 @@ private fun part52() = SceneHalf(
     ),
 )
 
-/** Part 53: environment of mtb in winter (20 layers). */
+/** Part 53: environment of mtb in winter (10 layers). */
 private fun part53() = SceneHalf(
     listOf(
         L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L), G(0f, 0f, 0f, 124f, 0f to 0xFF07101CL, 0.6f to 0xFF132540L, 1f to 0xFF2C3252L)),
@@ -1631,41 +1654,42 @@ private fun part53() = SceneHalf(
         L(63.4f, 124.6f, P_d6bdaddc, S(0xE6FFFFFFL), S(0xCC8FA8C4L)),
         L(-420f, 146f, P_69e567be, G(0f, 142f, 0f, 216f, 0f to 0xFFFFFFFFL, 1f to 0xFFE1EAF4L), G(0f, 142f, 0f, 216f, 0f to 0xFF47607FL, 1f to 0xFF2C4260L)),
         L(1020f, 167.3f, "l0,50.7 -1440,0 0,-50.7 40,3.8 16,0.7 16,0.2 24,-1.1 64,-6 16,-0.7 16,-0.2 24,1.1 64,6 16,0.7 16,0.2 24,-1.1 64,-6 16,-0.7 16,-0.2 24,1.1 64,6 16,0.7 16,0.2 24,-1.1 64,-6 16,-0.7 16,-0.2 24,1.1 64,6 24,0.9 16,-0.2 16,-0.9 64,-6 16,-0.7 16,-0.2 24,1.1 64,6 24,0.9 16,-0.2 16,-0.9 56,-5.4 16,-1 16,-0.5 16,0.2 16,0.9 56,5.4 16,1 16,0.5 16,-0.2 16,-0.9 56,-5.4 24,-1.3 24,0", S(0x59C9D7E6L), S(0x732A3F5BL)),
-        L(390.9f, 121.6f, P_6771c7a7, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
-        L(395.7f, 151f, P_0f843ec2, S(0xFF22504CL), S(0xFF0A2122L)),
-        L(390.9f, 121.6f, P_bb1ddffe, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
-        L(394.7f, 113.5f, P_942ae7b5, S(0xBFBACDE2L), S(0x992C425EL)),
-        L(406.4f, 153.6f, P_244af734, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
-        L(362f, 106.6f, P_52312f02, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
-        L(369.7f, 153.3f, P_93ae5e92, S(0xFF22504CL), S(0xFF0A2122L)),
-        L(362.8f, 105.5f, P_576bccf1, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
-        L(368.1f, 93.7f, P_13e486ba, S(0xBFBACDE2L), S(0x992C425EL)),
-        L(386.7f, 157.3f, P_f8836655, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
     ),
     listOf(
         sunPart(listOf(1), SceneBox(189.7f, 103.6f, 234.3f, 124.0f), listOf(SceneSpan(196f, 228f), SceneSpan(488f, 524f))),
-        ScenePart(ScenePartKind.Prop, listOf(10, 11, 12, 13, 14, 15, 16, 17, 18, 19), SceneBox(344.3f, 82.4f, 408.3f, 160.7f), SceneBox(344.3f, 82.4f, 408.3f, 160.7f), 0.7f),
     ),
 )
 
-/** Part 54: foreground of mtb in winter (12 layers). */
+/** Part 54: foreground of mtb in winter (24 layers). */
 private fun part54() = SceneHalf(
     listOf(
         L(-420f, 147.9f, P_9e4c9381, S(0xFFC9D7E6L), S(0xFF2A3F5BL)),
         L(-421f, 162.4f, P_e3c82684, S(0xFFD8E1EBL), S(0xFF374E6BL)),
         L(-420.1f, 162.5f, P_14035366, S(0x806F7B88L), S(0x99435166L)),
         L(188f, 152f, P_3f856d11, S(0xFF8C97A3L), S(0xFF55657AL)),
-        L(334.1f, 201.6f, "l-25.4,-3.8 -1.3,-0.6 -2.6,-3.3 -4.7,-0.2 2.7,-0.4 -3.1,-1.8 -3.5,-0.6 -1.5,1.6 -4.5,0.6 -10.7,-1 -12.6,-3.5 -3.5,-1.9 -1,-1.8 1.2,-1.1 2.5,-0.6 9,0.2 11.4,2.3 2.2,-0.4 11.3,1.1 1.1,0.5 -1.9,0.6 26.4,4.4 -2.3,-1.6 -8.7,-1.4 -7.4,-2.1 -4.7,-2.2 -1.7,-2 1.6,-1.4 3.9,-0.6 13.8,1.4 9.5,2.8 4.9,3.1 0,1.1 -1.4,0.9 -6.9,0.6 6.3,4.2 3.4,0.6 -7.5,1.8 3.9,2 14.1,2.6 3.2,1.8 -1.7,0.7 -3.6,-0.2m-15.5,-9.9l-12.7,-0.9 -0.7,3.3 8.8,1.4 1.5,-0.1 -3.1,-2.5 8.1,-0.5m-20.3,-8.1l11.1,2.3 -5.5,-3.9 3.3,0.5 5,3.6 4.3,-0.3 1.7,-1.2 -1,-1.3 -2.8,-1.4 -8.2,-2.3 -9,-0.8 -4,1.2 1.2,1.8m20.3,7.8l-26.9,-4.5 14.9,4.3 13.1,1m-24.1,-0.9l-1.6,-0.4 2.1,1m-9.2,-5.2l3.5,2 3.9,0.4m-7.1,-0.8l1.5,0.3 -1.6,-1 -0.9,0m-0.6,-0.9l-0.9,0.1 0.6,0.3 0.9,0m-5.3,-2.3l4.6,0.2 -3.4,-0.6m2.2,2.2l0.9,-0.1 -1.6,-0.2m-0.9,-0.5l1.9,0.3 -1.4,-0.3m-0.5,4.1l0.9,-0.9 -14.4,-2.4 0,-0.5 6.6,-1.2 -4.2,-1 -9,-0.8 -2.9,0.4 -1.1,1 0.8,1.2 2.5,1.5 8.7,2.5 9,0.8m2.9,-3l-0.5,-0.1 0.5,0.1m-1.4,-0.7l0,-0.1 -0.1,0.1m-5.4,0.5l4.3,0.7 -3.9,-0.7m2.9,-2.7l0.8,0.2 0.1,-0.4m-8.1,2l6.2,-0.7 -1.4,-0.7 -6.1,1.2m4,0.9l0.1,0 0.1,0", S(0x6B7E9DC2L), S(0x9916283FL)),
-        L(277.7f, 160.8f, P_54e76bd8, S(0xF20B3550L), S(0xE6CFE6F2L)),
+        L(408.5f, 155.9f, "l-19.7,-1.2 7.8,0.1 -16.4,-0.7 28.6,0 -2.6,0.6 5.9,0 -1.4,0.6 4.3,0 -0.2,0.6 5.1,0.9 -14.8,-1", S(0x6B7E9DC2L), S(0x9916283FL)),
+        L(389.7f, 161.9f, "l-31,-2.5 12.3,0.2 -25.9,-1.5 45.4,0 -4.2,1.4 9.4,-0.1 -2.3,1.3 6.7,0 -0.4,1.2 3.7,-0.1 4.4,2 -23.3,-2", S(0x6B7E9DC2L), S(0x9916283FL)),
+        L(390.9f, 121.6f, P_6771c7a7, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
+        L(395.7f, 151f, P_0f843ec2, S(0xFF22504CL), S(0xFF0A2122L)),
+        L(390.9f, 121.6f, P_bb1ddffe, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
+        L(394.7f, 113.5f, P_942ae7b5, S(0xBFBACDE2L), S(0x992C425EL)),
+        L(379.5f, 156.1f, P_9e05a9c1, G(0f, 149.7f, 0f, 156.4f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 149.7f, 0f, 156.4f, 0f to 0xFF8FA8C4L, 0.5f to 0xFF8FA8C4L, 1f to 0x008FA8C4L)),
+        L(362f, 106.6f, P_52312f02, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
+        L(369.7f, 153.3f, P_93ae5e92, S(0xFF22504CL), S(0xFF0A2122L)),
+        L(362.8f, 105.5f, P_576bccf1, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
+        L(368.1f, 93.7f, P_13e486ba, S(0xBFBACDE2L), S(0x992C425EL)),
+        L(344f, 161.4f, P_db63d5b9, G(0f, 151.2f, 0f, 161.8f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 151.2f, 0f, 161.8f, 0f to 0xFF8FA8C4L, 0.5f to 0xFF8FA8C4L, 1f to 0x008FA8C4L)),
+        L(308.7f, 191.5f, "l-3.9,-2.5 -4.7,-0.1 2.7,-0.3 -3.1,-1.1 -3.5,-0.4 -1.5,1 -4.5,0.4 -10.7,-0.6 -12.6,-2.2 -3.5,-1.3 -1,-1.1 3.7,-1 9,0.1 11.4,1.4 2.2,-0.2 11.3,0.6 1.1,0.3 -1.9,0.5 26.4,2.8 -2.3,-1.1 -16.1,-2.2 -4.7,-1.4 -1.7,-1.2 1.3,-0.9 4.2,-0.4 13.8,0.9 9.5,1.7 4.9,2 0,0.7 -1.4,0.6 -6.9,0.4 6.3,2.6 3.4,0.4 -7.5,1.1 3.9,1.3 14.1,1.6 3.2,1.2 -5.3,0.3m-28.2,-6.9l-0.7,2.2 8.8,0.9 1.5,-0.1 -3.1,-1.5 8.1,-0.4m-9.2,-3.7l-5.5,-2.4 3.2,0.2 5.1,2.4 4.3,-0.2 1.7,-0.8 -3.3,-1.6 -8.7,-1.6 -9,-0.5 -4,0.8 1.2,1.1 3.9,1.1m-10.5,1l14.9,2.8 13.1,0.6 -1.1,-0.5m-24.6,-0.3l2.1,0.6 -2.1,-0.7m-3.6,-1.4l3.9,0.3 0,0 -7.4,-1.6m1.8,1.3l-1.6,-0.7 -0.9,0 1,0.5m-2.5,-1l0.6,0.2 0.9,0 -0.6,-0.2m-0.1,-1.1l-3.4,-0.4 -1.2,0.3m4.3,1.1l-0.8,-0.1 -0.8,-0.1 0.7,0.2m0.3,-0.3l-1.4,-0.2 -0.5,0m0.9,2l-14.5,-1.6 6.7,-1 -4.2,-0.6 -9,-0.5 -4,0.9 3.3,1.7 8.7,1.5 9,0.6m2.4,-2l0.5,0.1 0,0m-1.4,-0.5l-0.1,0 0.1,0m-1.2,0.8l-3.9,-0.4 -0.4,0m4.1,-1.6l0.1,-0.3 -0.9,0.1m-1,0.7l-1.4,-0.4 -6.1,0.8 1.3,0.1m2.8,0.5l0.1,-0.1 -0.2,0", S(0x6B7E9DC2L), S(0x9916283FL)),
+        L(277.7f, 160.8f, P_54e76bd8, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(302.9f, 149.9f, P_0bb03f54, S(0xFFE8505BL), S(0xFFF0606AL)),
-        L(305.9f, 141.6f, P_0a733618, S(0xF20B3550L), S(0xE6CFE6F2L)),
-        L(273.9f, 133.4f, P_d8006845, S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(305.9f, 141.6f, P_0a733618, S(0xFF0B3550L), S(0xFFCFE6F2L)),
+        L(273.9f, 133.4f, P_d8006845, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(270f, 157.5f, P_f8b4ce0f, S(0xFFFFFFFFL), S(0xFFEEF6F8L)),
         L(293f, 120.2f, P_d15d12d2, S(0xFFE8505BL), S(0xFFF0606AL)),
         L(305.8f, 139f, "l0.4,0.4 0.3,0.6 0.1,0.5 0,0.6 -0.2,0.6 -0.3,0.4 -0.4,0.4 -0.5,0.3 -0.6,0.2 -0.5,-0.1 -0.6,-0.1 -1.2,-0.8 -0.4,-0.4 -0.2,-0.5 -0.2,-0.6 0,-0.6 0.2,-0.5 0.3,-0.5 0.4,-0.4 0.5,-0.3 0.6,-0.1 0.6,0 0.5,0.1", S(0xFFE8505BL), S(0xFFF0606AL)),
     ),
     listOf(
-
+        ScenePart(ScenePartKind.Prop, listOf(4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15), SceneBox(344.3f, 82.4f, 408.3f, 157.1f), SceneBox(344.0f, 82.4f, 419.9f, 163.8f), 0.7f),
     ),
 )
 
@@ -1700,10 +1724,10 @@ private fun part56() = SceneHalf(
         L(-420.1f, 162.5f, P_14035366, S(0x80757F8BL), S(0x993C4654L)),
         L(188f, 152f, P_3f856d11, S(0xFF9BA3ADL), S(0xFF4F5A68L)),
         L(317.6f, 182.7f, P_66b3bf58, S(0x3806121FL), S(0x6606121FL)),
-        L(277.7f, 160.8f, P_54e76bd8, S(0xF20B3550L), S(0xE6CFE6F2L)),
+        L(277.7f, 160.8f, P_54e76bd8, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(302.9f, 149.9f, P_0bb03f54, S(0xFFE8505BL), S(0xFFF0606AL)),
-        L(305.9f, 141.6f, P_0a733618, S(0xF20B3550L), S(0xE6CFE6F2L)),
-        L(273.9f, 133.4f, P_d8006845, S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(305.9f, 141.6f, P_0a733618, S(0xFF0B3550L), S(0xFFCFE6F2L)),
+        L(273.9f, 133.4f, P_d8006845, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(270f, 157.5f, P_f8b4ce0f, S(0xFFFFFFFFL), S(0xFFEEF6F8L)),
         L(293f, 120.2f, P_d15d12d2, S(0xFFE8505BL), S(0xFFF0606AL)),
     ),
@@ -1746,10 +1770,10 @@ private fun part58() = SceneHalf(
         L(-420.1f, 162.5f, P_14035366, S(0x807F685AL), S(0x99443730L)),
         L(188f, 152f, P_3f856d11, S(0xFFA58B78L), S(0xFF57483FL)),
         L(317.6f, 182.7f, P_66b3bf58, S(0x3806121FL), S(0x6606121FL)),
-        L(277.7f, 160.8f, P_54e76bd8, S(0xF20B3550L), S(0xE6CFE6F2L)),
+        L(277.7f, 160.8f, P_54e76bd8, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(302.9f, 149.9f, P_0bb03f54, S(0xFFE8505BL), S(0xFFF0606AL)),
-        L(305.9f, 141.6f, P_0a733618, S(0xF20B3550L), S(0xE6CFE6F2L)),
-        L(273.9f, 133.4f, P_d8006845, S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(305.9f, 141.6f, P_0a733618, S(0xFF0B3550L), S(0xFFCFE6F2L)),
+        L(273.9f, 133.4f, P_d8006845, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(270f, 157.5f, P_f8b4ce0f, S(0xFFFFFFFFL), S(0xFFEEF6F8L)),
         L(293f, 120.2f, P_d15d12d2, S(0xFFE8505BL), S(0xFFF0606AL)),
     ),
@@ -1766,10 +1790,10 @@ private fun part59() = SceneHalf(
         L(78.4f, 171.6f, P_953b3208, S(0xBF83766BL), S(0xCC3E3E48L)),
         L(120.8f, 190.5f, P_bc70aba9, S(0xFF6FB67AL), S(0xFF1F4A40L)),
         L(335.4f, 183.4f, P_9d637160, S(0x3806121FL), S(0x6606121FL)),
-        L(291.3f, 166.1f, P_32affc31, S(0xF20B3550L), S(0xE6CFE6F2L)),
+        L(291.3f, 166.1f, P_32affc31, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(285.5f, 144f, P_60baee71, S(0xFFFFC24BL), S(0xFFFFC24BL)),
-        L(289.5f, 139.9f, P_a163dc9d, S(0xF20B3550L), S(0xE6CFE6F2L)),
-        L(282.1f, 133.7f, P_b2603337, S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(289.5f, 139.9f, P_a163dc9d, S(0xFF0B3550L), S(0xFFCFE6F2L)),
+        L(282.1f, 133.7f, P_b2603337, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(282.4f, 160.9f, P_de0884f1, S(0xFFFFFFFFL), S(0xFFEEF6F8L)),
         L(302f, 113f, P_b13f1c45, S(0xFFFFC24BL), S(0xFFFFC24BL)),
     ),
@@ -1786,10 +1810,10 @@ private fun part60() = SceneHalf(
         L(78.4f, 171.6f, P_953b3208, S(0xBF77797AL), S(0xCC3A4046L)),
         L(120.8f, 190.5f, P_bc70aba9, S(0xFF9DB67CL), S(0xFF39452FL)),
         L(335.4f, 183.4f, P_9d637160, S(0x3806121FL), S(0x6606121FL)),
-        L(291.3f, 166.1f, P_32affc31, S(0xF20B3550L), S(0xE6CFE6F2L)),
+        L(291.3f, 166.1f, P_32affc31, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(285.5f, 144f, P_60baee71, S(0xFFFFC24BL), S(0xFFFFC24BL)),
-        L(289.5f, 139.9f, P_a163dc9d, S(0xF20B3550L), S(0xE6CFE6F2L)),
-        L(282.1f, 133.7f, P_b2603337, S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(289.5f, 139.9f, P_a163dc9d, S(0xFF0B3550L), S(0xFFCFE6F2L)),
+        L(282.1f, 133.7f, P_b2603337, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(282.4f, 160.9f, P_de0884f1, S(0xFFFFFFFFL), S(0xFFEEF6F8L)),
         L(302f, 113f, P_b13f1c45, S(0xFFFFC24BL), S(0xFFFFC24BL)),
     ),
@@ -1806,10 +1830,10 @@ private fun part61() = SceneHalf(
         L(78.4f, 171.6f, P_953b3208, S(0xBF7F7A72L), S(0xCC3E4348L)),
         L(120.8f, 190.5f, P_bc70aba9, S(0xFF5E9B52L), S(0xFF173026L)),
         L(335.4f, 183.4f, P_9d637160, S(0x3806121FL), S(0x6606121FL)),
-        L(291.3f, 166.1f, P_32affc31, S(0xF20B3550L), S(0xE6CFE6F2L)),
+        L(291.3f, 166.1f, P_32affc31, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(285.5f, 144f, P_60baee71, S(0xFFFFC24BL), S(0xFFFFC24BL)),
-        L(289.5f, 139.9f, P_a163dc9d, S(0xF20B3550L), S(0xE6CFE6F2L)),
-        L(282.1f, 133.7f, P_b2603337, S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(289.5f, 139.9f, P_a163dc9d, S(0xFF0B3550L), S(0xFFCFE6F2L)),
+        L(282.1f, 133.7f, P_b2603337, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(282.4f, 160.9f, P_de0884f1, S(0xFFFFFFFFL), S(0xFFEEF6F8L)),
         L(302f, 113f, P_b13f1c45, S(0xFFFFC24BL), S(0xFFFFC24BL)),
     ),
@@ -1818,23 +1842,42 @@ private fun part61() = SceneHalf(
     ),
 )
 
-/** Part 62: foreground of gravel in winter (11 layers). */
+/** Part 62: foreground of gravel in winter (29 layers). */
 private fun part62() = SceneHalf(
     listOf(
         L(1020f, 170f, P_db7b3e78, S(0xFFD8E1EBL), S(0xFF374E6BL)),
         L(1020f, 172.9f, P_cc412375, S(0x38FFFFFFL), S(0x1A8FA8C4L)),
         L(78.4f, 171.6f, P_953b3208, S(0xBF6F7B88L), S(0xCC435166L)),
-        L(318.7f, 199.2f, "l-0.6,-1 -3.7,-0.6 4,-0.1 0.4,-1.2 -1.5,0 1.1,0.9 -1.3,0 -2.3,-1.3 -10.3,-2.9 -9.8,0.2 -12.2,-1.9 -10.6,-3.3 -2.6,-1.5 -0.9,-1.6 2.6,-1.5 6.6,-0.4 8.9,0.9 10.1,2.1 15,0.3 1.6,0.6 -3.5,0.9 30.6,6.1 -1.2,-0.8 -9.2,-1.4 -8.6,-2.2 -5.4,-2.3 -2,-2.1 1.7,-1.5 5.9,-0.6 17.2,2.1 9.4,2.9 4.4,2.7 -0.1,1.4 -2.3,0.9 -9.1,0.3 11.3,3.8 -5.1,2.9 1.9,1.7 2.4,1.1 16.4,3.2 3.9,2.1 -2.4,0.7 -5.5,-0.5 -13,-3.1 -29.3,-5.1m24.4,-3.8l2.1,0.1 -0.5,-0.7 -4.1,-1m-19.3,-5.5l13.3,2.7 -6.2,-4.1 3.8,0.5 -0.2,0.4 4.5,3.4 6.3,-0.2 2.4,-1.2 -1,-1.3 -3,-1.6 -10.3,-2.7 -10.6,-0.8 -3.3,0.4 -1.3,1 1.2,1.5m8.8,9.1l-0.8,2 14.6,2.7 0.7,-0.3 -3,-2.4 6.8,-1.5m-6.2,-2.3l-27,-5.2 15.5,5.2 -0.4,1.3 13.8,-0.1m-23.6,0.1l0.5,-1.3 -1.7,-0.7 -5.2,-0.9 4,2.9m-9.9,-7.1l3.7,2.6 5,0.3m-10.2,1.3l9.3,2.6 -4.1,-3 -3.4,-0.6m0,-1.1l1.2,0.2 -3.1,-2.3 -0.8,0m1.9,-0.5l-0.4,-0.2 0.2,0.2m-2.2,0.3l0.9,-0.1 -1.7,-0.3m1.1,-0.1l-0.6,-0.5 -1,0.2m0.8,-1.5l-1.9,-0.1 -1.1,0.1m0.8,5.5l1.3,-0.6 -8.8,-1.4m7,-2.6l0.9,-0.1 -1.6,-0.4m-6.9,5.4l7.4,-0.1 -15.2,-4.1 8.6,-1.5 -13.8,-2 -5,0.3 -1.9,1.1 2.6,2.3 8.1,2.6m6.3,-2.3l8.6,0 -0.8,-0.3 0.5,-0.3m-1,-1.5l0.1,0 1,-0.2m-9.6,1.9l8.3,-0.6 -2.5,-0.8 -7.7,1m4.3,1.5l0.7,0.2 0,-0.2", S(0x6B7E9DC2L), S(0x9916283FL)),
-        L(291.3f, 166.1f, P_32affc31, S(0xF20B3550L), S(0xE6CFE6F2L)),
+        L(428.4f, 162f, P_5ce153ef, S(0x6B7E9DC2L), S(0x9916283FL)),
+        L(409.7f, 168.1f, P_d84658f5, S(0x6B7E9DC2L), S(0x9916283FL)),
+        L(410.9f, 127.6f, P_6771c7a7, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
+        L(415.7f, 157f, P_0f843ec2, S(0xFF22504CL), S(0xFF0A2122L)),
+        L(411.4f, 127f, P_23954546, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
+        L(414.7f, 119.5f, P_942ae7b5, S(0xBFBACDE2L), S(0x992C425EL)),
+        L(399.5f, 162.1f, P_9e05a9c1, G(0f, 155.7f, 0f, 162.4f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 155.7f, 0f, 162.4f, 0f to 0xFF8FA8C4L, 0.5f to 0xFF8FA8C4L, 1f to 0x008FA8C4L)),
+        L(382f, 112.6f, P_52312f02, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
+        L(389.7f, 159.3f, P_93ae5e92, S(0xFF22504CL), S(0xFF0A2122L)),
+        L(382.8f, 111.5f, P_576bccf1, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
+        L(388.1f, 99.7f, P_13e486ba, S(0xBFBACDE2L), S(0x992C425EL)),
+        L(364f, 167.4f, P_db63d5b9, G(0f, 157.2f, 0f, 167.8f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 157.2f, 0f, 167.8f, 0f to 0xFF8FA8C4L, 0.5f to 0xFF8FA8C4L, 1f to 0x008FA8C4L)),
+        L(207.4f, 165.6f, P_b82d686b, S(0x6B7E9DC2L), S(0x9916283FL)),
+        L(193.1f, 130.5f, P_73bb69c5, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
+        L(191.7f, 133.5f, P_1b97d9f3, S(0xFF22504CL), S(0xFF0A2122L)),
+        L(193.3f, 130.3f, P_5adf95d3, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
+        L(193.3f, 130.3f, P_bb626d5f, S(0xBFBACDE2L), S(0x992C425EL)),
+        L(182.8f, 162f, P_1eab840d, G(0f, 156.1f, 0f, 162.2f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 156.1f, 0f, 162.2f, 0f to 0xFF8FA8C4L, 0.5f to 0xFF8FA8C4L, 1f to 0x008FA8C4L)),
+        L(363.9f, 197.7f, "l-49.5,-6.2 4,-0.1 0.4,-0.7 -1.7,0.5 -12.6,-2.4 -9.8,0.1 -12.2,-1.1 -10.6,-1.9 -3.5,-1.8 2.6,-0.9 6.6,-0.2 19,1.7 15,0.2 1.6,0.3 -3.5,0.6 30.6,3.5 -19,-2.5 -5.4,-1.4 -2,-1.2 1.7,-0.8 5.9,-0.4 17.2,1.2 9.4,1.7 4.4,1.6 -0.1,0.8 -2.3,0.5 -9.1,0.2 11.3,2.2 -5.1,1.7 1.9,1 18.8,2.4 3.9,1.3m-25.8,-6.9l2.5,0 -5,-0.9m-6,-1.6l-6.2,-2.4 3.8,0.3 4.3,2.2 6.3,-0.1 2.4,-0.7 -4,-1.7 -10.3,-1.6 -10.6,-0.5 -4.6,0.9 5.6,2m3.6,5.3l14.6,1.6 0.7,-0.2 -3,-1.4 6.8,-0.9 -18.3,-0.3m-14.9,-4l15.5,3 -0.4,0.7 13.8,0m-23.1,-0.7l-1.7,-0.4 -5.2,-0.6 4,1.7 2.4,0m-8.6,-2.6l5,0.2 -8.7,-1.7m7.8,3.9l-4.1,-1.7 -3.4,-0.3 -1.8,0.5m3,-1.1l-3.1,-1.3 -0.8,0 2.7,1.2m-1.2,-1.6l0.2,0.1 0.2,0m-1.5,0.1l-0.9,0 -0.8,-0.1 0.8,0.2m-0.3,-0.6l-1,0.1 1.6,0.2m-2.7,-1.1l-1.1,0.1 3,0m-0.9,2.8l-8.8,-0.8 7.5,1.2m0.4,-2.8l-1,-0.1 -0.6,-0.1 0.7,0.3m-0.2,2.8l-15.2,-2.4 8.6,-0.9 -13.8,-1.2 -6.9,0.9 3,1.4 7.7,1.4m14.9,-1.3l-0.8,-0.2 0.5,-0.1 -8.3,0.3m7.4,-1.2l1,-0.1 -1.1,0.1m-0.2,0.6l-2.5,-0.4 -7.7,0.5 1.9,0.2m3.1,0.8l0,-0.1 -0.7,0", S(0x6B7E9DC2L), S(0x9916283FL)),
+        L(291.3f, 166.1f, P_32affc31, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(285.5f, 144f, P_60baee71, S(0xFFFFC24BL), S(0xFFFFC24BL)),
-        L(289.5f, 139.9f, P_a163dc9d, S(0xF20B3550L), S(0xE6CFE6F2L)),
-        L(282.1f, 133.7f, P_b2603337, S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(289.5f, 139.9f, P_a163dc9d, S(0xFF0B3550L), S(0xFFCFE6F2L)),
+        L(282.1f, 133.7f, P_b2603337, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(282.4f, 160.9f, P_de0884f1, S(0xFFFFFFFFL), S(0xFFEEF6F8L)),
         L(302f, 113f, P_b13f1c45, S(0xFFFFC24BL), S(0xFFFFC24BL)),
         L(319.2f, 139.2f, "l0.3,0.2 0.6,0.3 0.6,0.4 0.5,0.6 0.2,0.7 0.1,0.7 -0.1,0.7 -0.2,0.7 -0.5,0.6 -0.6,0.4 -0.6,0.3 -0.7,0.1 -0.8,-0.1 -1.6,-0.8 -0.5,-0.4 -0.5,-0.6 -0.3,-0.7 0,-0.7 0,-0.7 0.3,-0.7 0.5,-0.5 0.5,-0.5 0.7,-0.3 0.7,-0.1 0.8,0.1", S(0xFFFFC24BL), S(0xFFFFC24BL)),
     ),
     listOf(
-
+        ScenePart(ScenePartKind.Prop, listOf(3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14), SceneBox(364.3f, 88.4f, 428.3f, 163.1f), SceneBox(364.0f, 88.4f, 439.8f, 170.0f), 0.7f),
+        ScenePart(ScenePartKind.Prop, listOf(15, 16, 17, 18, 19, 20), SceneBox(183.0f, 116.6f, 209.0f, 159.5f), SceneBox(182.8f, 116.6f, 217.0f, 168.2f), 0.7f),
     ),
 )
 
@@ -1846,10 +1889,10 @@ private fun part63() = SceneHalf(
         L(78.4f, 171.6f, P_953b3208, S(0xBF757F8BL), S(0xCC3C4654L)),
         L(120.8f, 190.5f, P_bc70aba9, S(0xFF5C9A52L), S(0xFF173026L)),
         L(335.4f, 183.4f, P_9d637160, S(0x3806121FL), S(0x6606121FL)),
-        L(291.3f, 166.1f, P_32affc31, S(0xF20B3550L), S(0xE6CFE6F2L)),
+        L(291.3f, 166.1f, P_32affc31, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(285.5f, 144f, P_60baee71, S(0xFFFFC24BL), S(0xFFFFC24BL)),
-        L(289.5f, 139.9f, P_a163dc9d, S(0xF20B3550L), S(0xE6CFE6F2L)),
-        L(282.1f, 133.7f, P_b2603337, S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(289.5f, 139.9f, P_a163dc9d, S(0xFF0B3550L), S(0xFFCFE6F2L)),
+        L(282.1f, 133.7f, P_b2603337, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(282.4f, 160.9f, P_de0884f1, S(0xFFFFFFFFL), S(0xFFEEF6F8L)),
         L(302f, 113f, P_b13f1c45, S(0xFFFFC24BL), S(0xFFFFC24BL)),
     ),
@@ -1865,10 +1908,10 @@ private fun part64() = SceneHalf(
         L(1020f, 172.9f, P_cc412375, S(0x38F0E2C8L), S(0x1A54483FL)),
         L(78.4f, 171.6f, P_953b3208, S(0xBF7F685AL), S(0xCC443730L)),
         L(335.4f, 183.4f, P_9d637160, S(0x3806121FL), S(0x6606121FL)),
-        L(291.3f, 166.1f, P_32affc31, S(0xF20B3550L), S(0xE6CFE6F2L)),
+        L(291.3f, 166.1f, P_32affc31, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(285.5f, 144f, P_60baee71, S(0xFFFFC24BL), S(0xFFFFC24BL)),
-        L(289.5f, 139.9f, P_a163dc9d, S(0xF20B3550L), S(0xE6CFE6F2L)),
-        L(282.1f, 133.7f, P_b2603337, S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(289.5f, 139.9f, P_a163dc9d, S(0xFF0B3550L), S(0xFFCFE6F2L)),
+        L(282.1f, 133.7f, P_b2603337, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(282.4f, 160.9f, P_de0884f1, S(0xFFFFFFFFL), S(0xFFEEF6F8L)),
         L(302f, 113f, P_b13f1c45, S(0xFFFFC24BL), S(0xFFFFC24BL)),
     ),
@@ -1881,11 +1924,11 @@ private fun part64() = SceneHalf(
 private fun part65() = SceneHalf(
     listOf(
         L(327.8f, 196.4f, "l-0.7,0.3 -2,0.2 -7.7,0.5 -25.2,0.4 -25.3,-0.4 -7.7,-0.5 -2,-0.2 -0.7,-0.3 0.7,-0.3 2,-0.2 7.7,-0.5 25.3,-0.4 25.2,0.4 7.7,0.5 2,0.2", S(0x3806121FL), S(0x6606121FL)),
-        L(329.3f, 180.3f, "l0,1.4 -0.1,1.5 -0.3,1.4 -0.4,1.5 -0.6,1.3 -0.7,1.3 -0.8,1.2 -1,1.2 -1,1 -1.1,0.9 -1.3,0.9 -1.3,0.7 -1.3,0.5 -1.4,0.5 -1.5,0.2 -1.4,0.2 -1.5,0 -1.5,-0.2 -1.4,-0.2 -1.4,-0.5 -1.4,-0.5 -1.3,-0.7 -1.2,-0.9 -1.1,-0.9 -1.1,-1 -0.9,-1.2 -0.8,-1.2 -0.7,-1.3 -0.6,-1.3 -0.4,-1.5 -0.3,-1.4 -0.2,-1.5 0,-1.4 0.2,-1.5 0.3,-1.4 0.4,-1.5 0.6,-1.3 0.7,-1.3 0.8,-1.2 0.9,-1.2 1.1,-1 1.1,-0.9 1.2,-0.9 1.3,-0.7 1.4,-0.5 1.4,-0.5 1.4,-0.2 1.5,-0.2 1.5,0 1.4,0.2 1.5,0.2 1.4,0.5 1.3,0.5 1.3,0.7 1.3,0.9 1.1,0.9 1,1 1,1.2 0.8,1.2 0.7,1.3 0.6,1.3 0.4,1.5 0.3,1.4m-2.3,2.8l0,-1.2 -0.1,-1.2 -0.2,-1.3 -0.4,-1.1 -0.5,-1.2 -0.6,-1.1 -0.7,-1 -0.7,-1 -0.9,-0.8 -1,-0.8 -1,-0.7 -1.1,-0.6 -1.1,-0.5 -1.2,-0.3 -1.2,-0.3 -1.3,-0.1 -1.2,0 -1.2,0.1 -1.2,0.3 -1.2,0.3 -1.2,0.5 -1,0.6 -1.1,0.7 -0.9,0.8 -0.9,0.8 -0.8,1 -0.7,1 -0.6,1.1 -0.4,1.2 -0.4,1.1 -0.2,1.3 -0.2,1.2 0,1.2 0.2,1.2 0.2,1.3 0.4,1.1 0.4,1.2 0.6,1.1 0.7,1 0.8,1 0.9,0.8 0.9,0.8 1.1,0.7 1,0.6 1.2,0.5 1.2,0.3 1.2,0.3 1.2,0.1 1.2,0 1.3,-0.1 1.2,-0.3 1.2,-0.3 1.1,-0.5 1.1,-0.6 1,-0.7 1,-0.8 0.9,-0.8 0.7,-1 0.7,-1 0.6,-1.1 0.5,-1.2 0.4,-1.1 0.2,-1.3", S(0xF20B3550L), S(0xE6CFE6F2L)),
+        L(329.3f, 180.3f, "l0,1.4 -0.1,1.5 -0.3,1.4 -0.4,1.5 -0.6,1.3 -0.7,1.3 -0.8,1.2 -1,1.2 -1,1 -1.1,0.9 -1.3,0.9 -1.3,0.7 -1.3,0.5 -1.4,0.5 -1.5,0.2 -1.4,0.2 -1.5,0 -1.5,-0.2 -1.4,-0.2 -1.4,-0.5 -1.4,-0.5 -1.3,-0.7 -1.2,-0.9 -1.1,-0.9 -1.1,-1 -0.9,-1.2 -0.8,-1.2 -0.7,-1.3 -0.6,-1.3 -0.4,-1.5 -0.3,-1.4 -0.2,-1.5 0,-1.4 0.2,-1.5 0.3,-1.4 0.4,-1.5 0.6,-1.3 0.7,-1.3 0.8,-1.2 0.9,-1.2 1.1,-1 1.1,-0.9 1.2,-0.9 1.3,-0.7 1.4,-0.5 1.4,-0.5 1.4,-0.2 1.5,-0.2 1.5,0 1.4,0.2 1.5,0.2 1.4,0.5 1.3,0.5 1.3,0.7 1.3,0.9 1.1,0.9 1,1 1,1.2 0.8,1.2 0.7,1.3 0.6,1.3 0.4,1.5 0.3,1.4m-2.3,2.8l0,-1.2 -0.1,-1.2 -0.2,-1.3 -0.4,-1.1 -0.5,-1.2 -0.6,-1.1 -0.7,-1 -0.7,-1 -0.9,-0.8 -1,-0.8 -1,-0.7 -1.1,-0.6 -1.1,-0.5 -1.2,-0.3 -1.2,-0.3 -1.3,-0.1 -1.2,0 -1.2,0.1 -1.2,0.3 -1.2,0.3 -1.2,0.5 -1,0.6 -1.1,0.7 -0.9,0.8 -0.9,0.8 -0.8,1 -0.7,1 -0.6,1.1 -0.4,1.2 -0.4,1.1 -0.2,1.3 -0.2,1.2 0,1.2 0.2,1.2 0.2,1.3 0.4,1.1 0.4,1.2 0.6,1.1 0.7,1 0.8,1 0.9,0.8 0.9,0.8 1.1,0.7 1,0.6 1.2,0.5 1.2,0.3 1.2,0.3 1.2,0.1 1.2,0 1.3,-0.1 1.2,-0.3 1.2,-0.3 1.1,-0.5 1.1,-0.6 1,-0.7 1,-0.8 0.9,-0.8 0.7,-1 0.7,-1 0.6,-1.1 0.5,-1.2 0.4,-1.1 0.2,-1.3", S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(278.9f, 179.8f, "l0.1,1.2 -0.1,1.2 -0.4,1.7 -0.5,1.1 -0.6,1 -0.7,0.9 -0.7,0.7 6.9,7.5 2.5,0 0.5,0.3 0.2,0.3 0,0.4 -0.2,0.4 -0.1,0.2 -0.6,0.2 -31.3,0 -0.4,-0.1 -0.3,-0.3 -0.2,-0.4 0,-0.4 0.2,-0.3 0.3,-0.2 0.4,-0.1 2.3,0 7.6,-7.6 -0.5,-0.6 -0.7,-0.9 -0.9,-1.6 -0.5,-1.7 -0.1,-1.1 0,-1.2 0.1,-1.1 0.3,-1.2 0.7,-1.6 1.1,-1.4 0.8,-0.8 0.9,-0.7 1,-0.6 1.1,-0.5 1.2,-0.3 1.1,-0.1 1.2,0 1.1,0.1 1.2,0.3 1.1,0.5 1,0.6 0.9,0.7 0.8,0.8 0.7,0.9 0.9,1.6 0.4,1.1m-13.5,9.9l-6.5,6.5 21.8,0 -5.9,-6.4 -1.2,0.6 -1.1,0.4 -1.1,0.2 -1.2,0.1 -1.2,-0.1 -1.1,-0.2 -1.1,-0.4m6.5,-7.7l0,-0.6 0,-0.6 -0.2,-0.6 -0.3,-0.5 -0.4,-0.5 -0.5,-0.4 -0.5,-0.3 -0.6,-0.2 -0.6,0 -0.6,0 -0.6,0.2 -0.5,0.3 -0.5,0.4 -0.4,0.5 -0.3,0.5 -0.2,0.6 0,0.6 0,0.6 0.2,0.6 0.3,0.5 0.4,0.5 0.5,0.4 0.5,0.3 0.6,0.2 0.6,0 0.6,0 0.6,-0.2 0.5,-0.3 0.5,-0.4 0.4,-0.5 0.3,-0.5m34.2,11.1l14.5,0 0.2,0.2 0.1,0.2 0,2.4 -0.1,0.2 -0.3,0.1 -14.4,0 -0.3,-0.1 -0.1,-0.3 0,-2.2 0.1,-0.3", S(0xCC0B3550L), S(0xBFCFE6F2L)),
         L(279.2f, 158f, "l-0.6,-2.3 0.1,-0.4 0.2,-0.2 0.3,-0.1 0.2,-0.1 0.5,0.2 0.2,0.3 0.7,2.2 25.7,0.2 0,-0.6 0.1,-0.4 0.3,-0.2 0.3,-0.2 0.4,-0.1 0.3,0.1 0.4,0.1 0.3,0.4 0.2,0.4 1.1,5.3 0,0.4 -0.2,0.5 5.4,17.3 0,0.3 -0.1,0.4 -0.3,0.2 -0.5,0.1 -0.3,-0.2 -0.3,-0.4 -5.2,-16.7 -20.1,20.5 -0.5,0.1 -0.4,-0.2 -0.3,-0.3 -17.2,-3 -0.3,-0.1 -0.2,-0.3 0,-0.4 0.2,-0.3 9.7,-21.7 -0.1,-0.4m0.7,1.7l-9.1,20.4 16,2.8m20,-23.9l-25.5,-0.2 6.9,23.3 19.3,-19.7", S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
-        L(282.9f, 154.2f, "l-7.2,0 -0.3,-0.1 -0.4,-0.3 -0.1,-0.2 -0.1,-0.5 0.3,-0.6 0.6,-0.3 7,0 0.6,0.3 0.1,0.3 0.2,0.4 -0.2,0.6m28.9,2l0.9,3.8 0,0.3 -0.1,0.3 -1.9,2.3 -0.3,0.2 -0.3,0 -0.3,-0.2 -0.1,-0.1 -0.2,-0.4 0.1,-0.3 1.7,-2.1 -0.7,-2.5 -3.5,1.1 -0.3,-0.1 -0.3,-0.2 -0.1,-0.3 0,-0.3 0.2,-0.3 0.3,-0.2 4.1,-1.3 0.5,0m3.8,25l0.1,0.7 -0.2,0.5 -0.4,0.5 -0.5,0.3 -0.6,0.1 -0.6,-0.2 -0.5,-0.4 -0.3,-0.5 0,-0.7 0.1,-0.5 0.4,-0.5 0.6,-0.3 0.6,-0.1 0.6,0.2 0.4,0.4m-26.5,0.2l0.9,0.3 0.6,0.4 0.6,0.6 0.3,0.5 0.4,0.7 0.2,0.8 0,0.8 -0.1,0.8 3.4,1.3 0.2,0.3 0.1,0.2 -0.1,0.3 -0.1,0.3 -0.3,0.1 -0.3,0 -3.3,-1.4 -0.7,0.8 -0.9,0.8 -1.2,0.4 -1.1,0 -0.2,0.3 -0.3,0 -17.5,-5.2 -0.3,-0.1 0,-0.3 -0.6,-0.3 -0.4,-0.5 -0.2,-0.5 -0.1,-0.4 0.1,-0.8 0.2,-0.5 0.3,-0.3 0.6,-0.5 0.8,-0.1 0.1,-0.3 0.2,0 18.3,1 0.2,0.1m-17.7,2.9l-0.5,0.2 14.6,4.3 -0.7,-0.8 -0.5,-1.1 -0.2,-1 0.1,-1.1 -3.4,-1.4 -0.2,-0.3 -0.1,-0.4 0.3,-0.3 0.5,-0.1 3.4,1.3 0.3,-0.5 0.6,-0.6 1.1,-0.6 -15.1,-0.9 0.5,0.7 0.1,0.3 0.1,0.6 -0.1,0.6 -0.1,0.3 -0.2,0.4m17.6,1.7l1.6,0.6 0,-0.9 -0.3,-1 -0.6,-0.8 -0.9,-0.5 -0.9,-0.2 -1.1,0.1 -0.9,0.5 -0.6,0.7 1.5,0.6 0.6,-0.3 0.4,0 0.4,0.1 0.5,0.4 0.3,0.3m1.2,2.2l-1.6,-0.6 -0.6,0.3 -0.4,0 -0.4,-0.1 -0.5,-0.4 -0.2,-0.4 -0.1,-0.3 -1.6,-0.7 0,1 0.3,0.9 0.6,0.8 0.7,0.5 1,0.3 0.9,-0.1 0.9,-0.3", S(0xF20B3550L), S(0xE6CFE6F2L)),
-        L(275.9f, 148f, "l0.3,-0.6 0.7,-0.9 10.9,-9.9 5.2,-3.8 1,-0.6 3,-3.2 0.3,-0.6 0.1,-0.4 0.1,-1.6 0.4,-1.2 0.5,-0.9 0.3,-0.5 0.9,-0.8 1,-0.7 1.1,-0.4 1.1,-0.2 1.2,0 1.1,0.2 1,0.5 1,0.6 0.8,0.8 0.6,0.9 0.3,0.6 0.3,1 0.1,0.7 0,1.1 -0.1,0.6 -0.1,0.6 -0.4,1 -0.7,1 -0.4,0.4 -0.9,0.7 -1.1,0.6 -1.3,0.4 -0.5,0.4 -2.3,3.6 -0.5,0.5 -1,0.7 -0.2,0.3 -0.3,0.7 0,0.7 0.5,2 1.5,4.1 0.4,0.6 8.8,6.8 1.8,0.9 0.4,0.2 0.4,0.6 0.1,0.5 -0.1,0.7 -0.2,0.5 -0.5,0.4 -0.4,0.2 -0.6,0 -0.5,-0.1 -1.1,-0.6 -0.8,-0.5 -10.1,-4.5 -0.4,-0.2 -0.3,-0.4 -0.3,-0.5 -1.8,-6 -0.4,-0.5 -0.6,-0.3 -0.7,-0.1 -0.3,0.1 -0.6,0.3 -6.6,5.1 -0.4,0.5 -0.2,0.7 0.1,0.7 0.3,0.6 9.2,10.2 0.4,0.6 0.2,0.5 0.1,0.9 -0.1,0.7 -4.7,15.6 0,0.8 0.2,0.7 0.5,0.5 4.7,2 0.3,0.2 0.3,0.4 0.1,0.4 -0.2,0.5 -0.3,0.3 -0.6,0.2 -10.4,0.1 -0.6,-0.2 -0.4,-0.4 -0.1,-0.6 0.1,-0.5 2,-2.3 0.3,-0.5 0.1,-0.3 1.8,-9.6 0,-0.4 -0.3,-0.6 -0.5,-0.5 -0.3,-0.2 -0.7,-0.1 -0.3,0.1 -0.7,0.2 -5.6,4.1 -0.5,0.4 -0.1,0.3 -0.1,0.3 0,0.7 0.2,0.6 0.2,0.3 2.8,2 0.3,0.4 0.1,0.4 -0.1,0.4 -0.2,0.4 -0.3,0.2 -0.3,0.1 -0.4,0 -10.1,-2.4 -0.5,-0.2 -0.3,-0.4 -0.1,-0.4 0,-0.3 0.1,-0.4 0.2,-0.3 3.2,-2.2 11.1,-9.7 0.5,-0.6 0.1,-0.6 0,-0.7 -0.4,-0.6 -8.4,-9.4 -0.7,-0.7 -1.2,-1.4 -0.3,-0.7 -0.2,-0.6 -0.1,-0.7", S(0xF20B3550L), S(0xEBCFE6F2L)),
+        L(282.9f, 154.2f, "l-7.2,0 -0.3,-0.1 -0.4,-0.3 -0.1,-0.2 -0.1,-0.5 0.3,-0.6 0.6,-0.3 7,0 0.6,0.3 0.1,0.3 0.2,0.4 -0.2,0.6m28.9,2l0.9,3.8 0,0.3 -0.1,0.3 -1.9,2.3 -0.3,0.2 -0.3,0 -0.3,-0.2 -0.1,-0.1 -0.2,-0.4 0.1,-0.3 1.7,-2.1 -0.7,-2.5 -3.5,1.1 -0.3,-0.1 -0.3,-0.2 -0.1,-0.3 0,-0.3 0.2,-0.3 0.3,-0.2 4.1,-1.3 0.5,0m3.8,25l0.1,0.7 -0.2,0.5 -0.4,0.5 -0.5,0.3 -0.6,0.1 -0.6,-0.2 -0.5,-0.4 -0.3,-0.5 0,-0.7 0.1,-0.5 0.4,-0.5 0.6,-0.3 0.6,-0.1 0.6,0.2 0.4,0.4m-26.5,0.2l0.9,0.3 0.6,0.4 0.6,0.6 0.3,0.5 0.4,0.7 0.2,0.8 0,0.8 -0.1,0.8 3.4,1.3 0.2,0.3 0.1,0.2 -0.1,0.3 -0.1,0.3 -0.3,0.1 -0.3,0 -3.3,-1.4 -0.7,0.8 -0.9,0.8 -1.2,0.4 -1.1,0 -0.2,0.3 -0.3,0 -17.5,-5.2 -0.3,-0.1 0,-0.3 -0.6,-0.3 -0.4,-0.5 -0.2,-0.5 -0.1,-0.4 0.1,-0.8 0.2,-0.5 0.3,-0.3 0.6,-0.5 0.8,-0.1 0.1,-0.3 0.2,0 18.3,1 0.2,0.1m-17.7,2.9l-0.5,0.2 14.6,4.3 -0.7,-0.8 -0.5,-1.1 -0.2,-1 0.1,-1.1 -3.4,-1.4 -0.2,-0.3 -0.1,-0.4 0.3,-0.3 0.5,-0.1 3.4,1.3 0.3,-0.5 0.6,-0.6 1.1,-0.6 -15.1,-0.9 0.5,0.7 0.1,0.3 0.1,0.6 -0.1,0.6 -0.1,0.3 -0.2,0.4m17.6,1.7l1.6,0.6 0,-0.9 -0.3,-1 -0.6,-0.8 -0.9,-0.5 -0.9,-0.2 -1.1,0.1 -0.9,0.5 -0.6,0.7 1.5,0.6 0.6,-0.3 0.4,0 0.4,0.1 0.5,0.4 0.3,0.3m1.2,2.2l-1.6,-0.6 -0.6,0.3 -0.4,0 -0.4,-0.1 -0.5,-0.4 -0.2,-0.4 -0.1,-0.3 -1.6,-0.7 0,1 0.3,0.9 0.6,0.8 0.7,0.5 1,0.3 0.9,-0.1 0.9,-0.3", S(0xFF0B3550L), S(0xFFCFE6F2L)),
+        L(275.9f, 148f, "l0.3,-0.6 0.7,-0.9 10.9,-9.9 5.2,-3.8 1,-0.6 3,-3.2 0.3,-0.6 0.1,-0.4 0.1,-1.6 0.4,-1.2 0.5,-0.9 0.3,-0.5 0.9,-0.8 1,-0.7 1.1,-0.4 1.1,-0.2 1.2,0 1.1,0.2 1,0.5 1,0.6 0.8,0.8 0.6,0.9 0.3,0.6 0.3,1 0.1,0.7 0,1.1 -0.1,0.6 -0.1,0.6 -0.4,1 -0.7,1 -0.4,0.4 -0.9,0.7 -1.1,0.6 -1.3,0.4 -0.5,0.4 -2.3,3.6 -0.5,0.5 -1,0.7 -0.2,0.3 -0.3,0.7 0,0.7 0.5,2 1.5,4.1 0.4,0.6 8.8,6.8 1.8,0.9 0.4,0.2 0.4,0.6 0.1,0.5 -0.1,0.7 -0.2,0.5 -0.5,0.4 -0.4,0.2 -0.6,0 -0.5,-0.1 -1.1,-0.6 -0.8,-0.5 -10.1,-4.5 -0.4,-0.2 -0.3,-0.4 -0.3,-0.5 -1.8,-6 -0.4,-0.5 -0.6,-0.3 -0.7,-0.1 -0.3,0.1 -0.6,0.3 -6.6,5.1 -0.4,0.5 -0.2,0.7 0.1,0.7 0.3,0.6 9.2,10.2 0.4,0.6 0.2,0.5 0.1,0.9 -0.1,0.7 -4.7,15.6 0,0.8 0.2,0.7 0.5,0.5 4.7,2 0.3,0.2 0.3,0.4 0.1,0.4 -0.2,0.5 -0.3,0.3 -0.6,0.2 -10.4,0.1 -0.6,-0.2 -0.4,-0.4 -0.1,-0.6 0.1,-0.5 2,-2.3 0.3,-0.5 0.1,-0.3 1.8,-9.6 0,-0.4 -0.3,-0.6 -0.5,-0.5 -0.3,-0.2 -0.7,-0.1 -0.3,0.1 -0.7,0.2 -5.6,4.1 -0.5,0.4 -0.1,0.3 -0.1,0.3 0,0.7 0.2,0.6 0.2,0.3 2.8,2 0.3,0.4 0.1,0.4 -0.1,0.4 -0.2,0.4 -0.3,0.2 -0.3,0.1 -0.4,0 -10.1,-2.4 -0.5,-0.2 -0.3,-0.4 -0.1,-0.4 0,-0.3 0.1,-0.4 0.2,-0.3 3.2,-2.2 11.1,-9.7 0.5,-0.6 0.1,-0.6 0,-0.7 -0.4,-0.6 -8.4,-9.4 -0.7,-0.7 -1.2,-1.4 -0.3,-0.7 -0.2,-0.6 -0.1,-0.7", S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(276.2f, 174.5f, "l0.7,0.1 0.4,0.2 6.5,4.8 0.2,0.3 0.2,0.4 -0.1,0.4 -0.2,0.3 -0.4,0.3 -0.6,0.1 -10.2,-2.5 -0.5,-0.2 -0.3,-0.4 0,-0.5 0,-0.4 0.3,-0.4 3.2,-2.2m13.8,6.6l0.8,0.2 7.4,3 0.4,0.3 0.1,0.4 0.1,0.4 -0.1,0.3 -0.4,0.4 -0.5,0.2 -10.5,0.1 -0.6,-0.2 -0.3,-0.3 -0.2,-0.4 0,-0.5 0.2,-0.4 2.6,-3 0.5,-0.3", S(0xFFFFFFFFL), S(0xFFEEF6F8L)),
     ),
     listOf(
@@ -1894,15 +1937,14 @@ private fun part65() = SceneHalf(
 )
 
 internal const val P_016ab6d9 = "l-15.4,-3.5 -0.4,-0.3 -2.8,-2.8 -0.3,-0.3 0,-0.4 0,-0.3 0.3,-0.3 0.3,-0.2 0.3,-0.1 0.4,0.1 0.4,0.2 19.6,6.3 9.8,2.5 4.1,0.9 3.6,0.3 3.1,-0.8 0.3,0 0.4,0.1 0.3,0.3 0.1,0.3 0,0.4 -0.1,0.3 -0.2,0.3 -0.4,0.2 -3.2,0.8 -4.1,-0.3 -4.3,-0.9 -9.9,-2.1"
+internal const val P_020802e0 = "l2.1,-1.3 1.7,-1.7 2,-0.6 2,0.4 2.4,-1.3 2.5,-0.4 2.1,1.1 1.7,-0.2 4.9,2.5 2.3,1.5"
 internal const val P_04c5465c = "l11.9,1.2 -0.5,4.8 -11.9,-1.2"
 internal const val P_05ccc735 = "l0,23 -1440,0 0,-23"
 internal const val P_063f7101 = "l0,4.4 -1440,0 0,-4.4"
 internal const val P_080f532e = "l-0.1,0.4 -0.2,0.3 -0.4,0.3 -1.2,0.6 -0.7,0.3 -1.9,0.4 -1.1,0.2 -3.4,0.2 -3.4,-0.2 -2.1,-0.4 -0.9,-0.2 -0.7,-0.3 -1.2,-0.6 -0.4,-0.3 -0.2,-0.3 -0.1,-0.4 0.1,-0.4 0.2,-0.3 0.4,-0.3 1.2,-0.6 0.7,-0.3 0.9,-0.2 2.1,-0.4 3.4,-0.2 3.4,0.2 2.1,0.4 0.9,0.2 0.7,0.3 1.2,0.6 0.4,0.3 0.2,0.3"
-internal const val P_08b4e59d = "l0.1,-0.4 3.9,-3.7 1.6,-4.5 1.8,-3.1 0.6,-0.8 1.1,-0.6 0.3,-0.3 0.2,-1.1 0,-0.5 -0.7,-1 -0.2,-0.6 -0.1,-0.7 0,-0.7 0.2,-0.9 0.3,-0.6 0.4,-0.5 0.8,-0.6 0.6,-0.2 0.7,-0.2 0.9,0.1 0.6,0.2 0.6,0.3 0.5,0.4 0.4,0.5 0.4,0.9 0.2,1 -0.1,0.6 -0.2,0.6 -0.5,0.9 -0.4,0.4 -0.6,0.5 -0.3,0.5 -0.1,2.4 0.2,0.4 0.4,0.3 3.1,0.8 0.5,0 0.5,-0.2 2.9,-2.6 0.5,-0.7 0.3,-0.2 0.4,-0.2 0.7,0 0.7,-0.6 0.6,-0.1 0.3,0 0.3,0.1 0.5,0.5 0.1,0.4 0.1,0.3 -0.1,0.4 -0.2,0.3 -0.8,0.6 -4.3,4.9 -0.4,0.3 -0.5,0.1 -0.8,0 -0.8,0.5 -0.5,0.1 -0.5,-0.1 -2.3,-0.8 -0.6,0.1 -0.3,0.2 -0.2,0.3 -0.5,1.2 -1.7,3.1 -0.3,1.8 0,0.2 0.2,0.5 6,4.6 0.5,0.5 0.3,0.6 0,0.8 -0.1,0.6 -3.9,8.1 0.1,0.6 0.2,0.3 2.2,1 0.3,0.2 0.1,0.3 0.1,0.3 -0.2,0.3 -0.2,0.3 -0.4,0.1 -5.9,0.1 -0.4,-0.2 -0.3,-0.3 -0.2,-0.4 0.1,-0.4 1.1,-1.4 0.2,-0.4 2.6,-7.7 0,-0.5 -0.1,-0.3 -0.4,-0.4 -4.2,-2.5 -0.3,-0.1 -0.4,0 -0.5,0.2 -0.2,0.4 -2.1,6.3 -3.4,8.9 0.1,0.4 0.3,0.4 2.4,1.6 0.2,0.4 -0.1,0.5 -0.3,0.3 -0.4,0.1 -5.9,-0.7 -0.3,-0.1 -0.2,-0.2 -0.2,-0.5 0.1,-0.5 1.2,-1.3 0.2,-0.4 2.4,-9.8 1.7,-8.3 -0.1,-0.4 -0.2,-0.4 -1.8,-0.9"
 internal const val P_0a02e560 = "l-3.7,-1 -3.9,-1.5 -9.2,-3.6 -11.5,-4.8 -7.7,-3.1 -0.2,-0.2 -0.2,-0.2 -0.1,-0.4 0.1,-0.3 0.2,-0.2 0.2,-0.2 0.3,-0.1 0.4,0.1 7.6,3.1 11.6,4.5 9.2,3.9 3.7,1.5 3.5,0.9 3,0 0.4,0.1 0.2,0.1 0.2,0.3 0.1,0.3 -0.1,0.3 -0.2,0.3 -0.2,0.2 -0.3,0"
 internal const val P_0a733618 = "l-0.4,0.1 -1.4,-0.2 -0.8,1.7 -0.4,0.2 -0.3,0 -0.4,-0.2 -0.1,-0.4 0,-0.4 0.5,-1.1 -0.9,-0.2 -0.3,-0.1 -0.3,-0.4 0,-0.5 0.3,-0.4 0.5,-0.2 3.8,0.7 0.4,0.2 0.2,0.5 -0.1,0.4m-25.6,5l-0.5,0 -1.9,-0.2 0.4,3.2 0,0.2 -0.2,0.2 -0.2,0 -0.2,0 -0.3,-0.1 -0.1,-0.3 -0.5,-3.4 -3.1,-0.6 -0.2,-0.1 -0.2,-0.4 0,-0.5 0.3,-0.5 0.5,-0.1 6.1,0.9 0.3,0.3 0.3,0.4 -0.1,0.6m6.1,6.1l-0.4,0.3 -7.3,2.6 -0.3,0 -0.4,-0.2 -0.3,-0.2 -0.2,-0.4 0,-0.3 0.1,-0.4 0.2,-0.2 0.2,-0.2 7.5,-2.7 0.3,0 0.3,0.1 0.3,0.1 0.2,0.3 0.1,0.3 0,0.3 -0.1,0.3m17.6,7.3l-0.2,-0.3 -0.2,-0.4 -1.6,-7.9 0.1,-0.3 0.2,-0.5 -0.1,-0.7 0.1,-0.4 0.2,-0.2 0.4,-0.2 0.4,0 0.3,0.3 0.1,0.2 0.1,0.7 0.5,0.3 0.2,0.5 1.6,7.7 0,0.6 -0.2,0.4 1.4,6.8 0.6,0.4 0.3,0.6 0.1,0.4 -0.2,0.6 -0.3,0.4 -0.5,0.3 -0.6,0.1 -0.5,-0.1 -0.5,-0.4 -0.3,-0.5 -0.1,-0.4 0.1,-0.4 0.1,-0.4 0.3,-0.3 -1.4,-6.7m-24.3,1.5l0,0.1 0.9,0.5 0.8,0.9 0.4,0.9 0.2,0.9 3,0.5 0.2,0.2 0.1,0.2 0,0.3 -0.1,0.2 -0.3,0.2 -0.2,0 -2.9,-0.5 -0.3,0.6 -0.3,0.5 -0.9,0.7 -1.1,0.5 -0.7,0 -0.5,0 -0.1,0.2 -0.2,0 -15.4,-5.7 -0.1,-0.1 -0.1,-0.2 -0.4,-0.3 -0.3,-0.4 -0.2,-0.5 0,-0.4 0.1,-0.7 0.4,-0.5 0.6,-0.3 0.6,-0.1 0.2,-0.2 0.1,0 16.2,2.3m-15.6,0.9l-0.5,0.2 12.9,4.8 -0.5,-0.5 -0.3,-0.6 -0.2,-0.6 0,-0.6 -3,-0.5 -0.3,-0.3 -0.1,-0.4 0.3,-0.3 0.3,-0.1 3,0.4 0.3,-0.6 0.5,-0.7 0.7,-0.5 0.7,-0.3 -13.6,-2 0.4,0.7 0.1,0.6 -0.2,0.7m16.5,4.2l-1.4,-0.2 -0.5,0.3 -0.5,0 -0.5,-0.2 -0.3,-0.4 -1.5,-0.3 0.2,0.7 0.5,0.7 0.6,0.6 0.7,0.2 0.7,0.1 0.8,-0.3 0.7,-0.4m-4,-2.7l1.4,0.2 0.5,-0.3 0.5,-0.1 0.5,0.3 0.4,0.4 1.4,0.2 -0.2,-0.7 -0.4,-0.7 -0.7,-0.5 -0.6,-0.3 -0.7,0 -0.8,0.2 -0.7,0.5"
 internal const val P_0acd1510 = "l80.4,-13.2 0.7,0 -81.1,13.3m123.7,-13.3l-123.7,21.8 0,-0.2 123,-21.6m-78.1,23l-0.9,0 121.7,-23 0.7,0m-69.5,23l-0.9,0 112.3,-23 0.7,0m-60.1,23l-0.9,0 103,-23 0.7,0m-50.8,23l-0.9,0 93.6,-23 0.7,0m-41.4,23l-0.9,0 84.2,-23 0.7,0m-32,23l-0.9,0 74.9,-23 0.7,0m-22.7,23l-0.9,0 65.5,-23 0.7,0m-13.3,23l-0.9,0 56.2,-23 0.7,0m-4,23l-0.9,0 46.8,-23 0.7,0m5.4,23l-0.9,0 37.4,-23 0.7,0m14.8,23l-0.9,0 28.1,-23 0.7,0m24.1,23l-0.9,0 18.7,-23 0.7,0m33.5,23l-0.9,0 9.4,-23 0.7,0m41.9,23l0,-23 0.7,0 0.2,23m52,0l-0.9,0 -9.4,-23 0.7,0m61.6,23l-0.9,0 -18.7,-23 0.7,0m70.9,23l-0.9,0 -28.1,-23 0.7,0m80.3,23l-0.9,0 -37.4,-23 0.7,0m89.6,23l-0.9,0 -46.8,-23 0.7,0m99,23l-0.9,0 -56.2,-23 0.7,0m108.4,23l-0.9,0 -65.5,-23 0.7,0m117.7,23l-0.9,0 -74.9,-23 0.7,0m127.1,23l-0.9,0 -84.2,-23 0.7,0m136.4,23l-0.9,0 -93.6,-23 0.7,0m145.8,23l-0.9,0 -103,-23 0.7,0m155.2,23l-0.9,0 -112.3,-23 0.7,0m164.5,23l-0.9,0 -121.7,-23 0.7,0m42.7,0l122.3,21.4 0,0.2 -123,-21.6"
-internal const val P_0b3d9d1d = "l0.4,0.8 -0.4,0.7 -0.4,0.3 -19,0 -0.4,-0.3 -0.4,-0.7 0.4,-0.8 1,-0.6 1.6,-0.6 4.6,-0.8 2.7,-0.1 2.7,0.1 4.6,0.8 1.6,0.6"
 internal const val P_0bab82a0 = "l0.2,-0.3 -1,0.3 -0.3,-0.1 -0.6,1.6 -2.6,0 4.4,-10.6 4.8,-14.6 4.8,14.6 4.4,10.6 -3.5,-2.6 -0.1,0.2 -0.9,-2.2 -1.3,-0.3 -1,-0.9 -0.3,-1.3 0.3,-1.2 0.8,-0.8 -1.7,-5.1 -0.4,0.1 -1.2,-0.4 -1,-0.9 0,-0.1 -0.4,1.2 0.9,0.9 0.3,1.3 -0.3,1.3 -0.9,0.9 -1.3,0.3 -0.2,-0.1 -1.3,3.7 0.7,0.7 0.4,1.2 -0.4,1.3 -0.3,0.4 -0.2,-0.2 1.8,1.9 -0.3,0.6 0.6,0.5 0.3,1.3 -0.3,1.2 -1,0.9 -1.2,0.4 -0.4,-0.1 -2.2,4.6 0.3,0.2 0.3,1.3 -0.3,1.2 -1,1 -1.2,0.3 -0.3,-0.1 -1.3,2.2 -3.8,0 6.8,-11.2m7.3,-22.5l0,0.1 0,-0.1m5.2,24.3l-2.9,-6.2 -0.6,0.2 -1.3,-0.4 -0.3,-0.3 1,-1.3 2.8,3.1 1.1,-1.8 2.3,4.9 6.8,11.2 -5.4,-2.7 0,0 -1.6,-2.6 -1.3,-0.3 -0.9,-1 -0.4,-1.2 0.4,-1.3m-3.9,7l0.7,-0.6 1,0.7 -0.5,0.2m-10.9,11.9l-0.4,1.2 -0.9,1 -1.2,0.3 -0.3,-0.1 -2.1,3 -4.5,0 8.7,-12.1 3.3,-6 2.5,1.9 0.3,0.3 0.4,1.2 -0.4,1.3 -0.9,0.9 -1.2,0.4 -0.4,-0.1 -3.2,5.7m15.9,-1.1l-0.4,-1.3 0.5,-1.3 -4,-7 2.9,2.2 1.2,-1.3 2.3,4.2 8.7,12.1 -6.4,-2.7 -2.3,-3.1 -0.3,-0.6 -1.3,-0.3m-6.1,4.2l0.5,-0.4 0.8,0.5 -0.3,0.1m-14.1,12.4l0.2,0.7 -0.4,1.2 -0.9,0.9 -1.3,0.4 -0.2,-0.1 -3.1,3.8 -5.1,0 10.7,-13 4.1,-6.5 2.9,1.8 -0.1,0.1 0.1,0.2 0.4,1.2 -0.4,1.3 -0.9,0.9 -1.3,0.3 -0.3,-0.1m18.1,6.3l-1.3,-0.3 -0.9,-0.9 -0.3,-1.3 0.2,-1 -5,-7.9 3.8,2.5 1.1,-1.1 2.8,4.5 10.7,13 -7.3,-2.7 -3.4,-4"
 internal const val P_0bb03f54 = "l-0.2,-0.3 -22.5,15.4 -0.4,0.1 -0.3,-0.1 -0.3,-0.2 -0.3,-0.3 -14.9,-3.8 -0.4,-0.2 -0.1,-0.3 0,-0.4 0.3,-0.3 0.3,-0.1 8,-5.3 5.6,-1.9 -0.2,-1.6 -0.2,-0.3 -0.1,-0.4 0.2,-0.5 0.1,-0.5 0.3,-0.3 0.3,-0.1 0.3,0.1 0.3,0.1 0.1,0.3 22.7,-5.3 -0.1,-1 0.1,-0.6 0.4,-0.5 0.4,-0.2 0.5,-0.1 0.4,0.1 0.4,0.2 0.3,0.3 0.2,0.4 1.2,6.5 -0.1,0.5 -0.2,0.4 -0.3,0.3 -0.4,0.2 -0.4,0 -0.4,0m-1.7,-4.9l-22.8,5.3 0.2,1.1 5.7,-1.9 0.5,0.1 0.2,0.3 -0.1,0.4 -0.3,0.3 -5.9,2 1.1,9.5 21.8,-15m-24.3,6l-5.2,1.8 -6,3.9 11.7,-1.3m-10.6,2.5l11.2,2.8 -0.5,-4"
 internal const val P_0bb36ffb = "l-0.5,0.6 -0.8,0.2 -0.2,-0.1 -0.6,1.3 -2.1,0 3.6,-8.6 3.9,-11.8 3.9,11.8 3.6,8.6 -2.9,-2 0,0.1 -0.8,-1.8 -1.1,-0.2 -0.7,-0.8 -0.3,-1 0.3,-1 0.6,-0.7 -1.3,-4.1 -0.4,0.1 -1,-0.3 -0.8,-0.7 0,-0.2 -0.3,1.1 0.7,0.7 0.3,1 -0.3,1 -0.7,0.8 -1,0.3 -0.3,-0.1 -0.9,3 0.5,0.5 0.3,1 -0.3,1.1 -0.3,0.3m3.2,-13.4l0,0.1 0,-0.1m-5,23.6l-0.3,1 -0.7,0.8 -1.1,0.2 -0.2,0 -1,1.7 -3.1,0 5.5,-9.1 1.9,-4.1 0.7,-0.8 1.4,1.5 -0.2,0.4 0.4,0.5 0.3,1 -0.3,1 -0.7,0.7 -1,0.3 -0.3,-0.1 -1.8,3.8 0.2,0.2m9.5,-2.9l-2.4,-5 -0.4,0.1 -1.1,-0.2 -0.2,-0.3 0.8,-1 2.2,2.4 0.9,-1.5 1.9,4 5.5,9.1 -4.4,-2.1 -1.2,-2.2 -1.1,-0.2 -0.8,-0.8 -0.2,-1 0.2,-1m-3.1,5.6l0.6,-0.5 0.8,0.6 -0.4,0.1m-8.9,9.7l-0.2,1 -0.8,0.8 -1,0.2 -0.2,0 -1.7,2.4 -3.7,0 7.1,-9.8 2.7,-4.9 2.3,1.8 0.2,1 -0.2,1 -0.8,0.8 -1,0.3 -0.3,-0.1 -2.6,4.6m12.9,-0.9l-0.3,-1 0.3,-1.1 -3.1,-5.6 2.3,1.7 0.9,-1 1.9,3.4 7.1,9.8 -5.2,-2.2 -2.1,-3 -1.1,-0.2m-4.9,3.4l0.4,-0.3 0.6,0.4 -0.2,0.1m-11.5,10l0.2,0.5 -0.3,1 -0.7,0.8 -1.1,0.3 -0.1,-0.1 -2.5,3.1 -4.2,0 8.6,-10.6 3.4,-5.2 2.3,1.4 0,0.1 0.1,0.1 0.2,1.1 -0.2,1 -0.8,0.7 -1,0.3 -0.3,-0.1m14.7,5.1l-1,-0.2 -0.8,-0.8 -0.2,-1 0.2,-0.8 -4.1,-6.4 3.1,2 0.9,-0.9 2.3,3.6 8.6,10.6 -6,-2.2 -2.6,-3.3"
@@ -1910,8 +1952,9 @@ internal const val P_0d9f0144 = "l-25.1,-5.1 -52.3,-4.9 -101.2,-4.9 -358.8,-13 0
 internal const val P_0f6c17b8 = "l-1.1,-0.3 0,-10.8 4.8,14.6 4.4,10.6 -3.5,-2.6 -0.1,0.2 -0.9,-2.2 -1.3,-0.3 -1,-0.9 -0.3,-1.3 0.3,-1.2 0.8,-0.8 -1.7,-5.1m3.4,19.9l0.3,-0.3 -2.9,-6.2 -0.6,0.2 -1.3,-0.4 -0.3,-0.3 1,-1.3 2.8,3.1 1.1,-1.8 2.3,4.9 6.8,11.2 -5.4,-2.7 0,0 -1.6,-2.6 -1.3,-0.3 -0.9,-1 -0.4,-1.2m-2.3,6l-1.2,-0.3 0.7,-0.6 1,0.7m5.1,10.8l-0.9,-0.9 -0.4,-1.3 0.5,-1.3 -4,-7 2.9,2.2 1.2,-1.3 2.3,4.2 8.7,12.1 -6.4,-2.7 -2.3,-3.1 -0.3,-0.6m-6.4,4.1l-1,-0.2 0.5,-0.4 0.8,0.5m8.5,12.7l-0.4,-0.8 -1.3,-0.3 -0.9,-0.9 -0.3,-1.3 0.2,-1 -5,-7.9 3.8,2.5 1.1,-1.1 2.8,4.5 10.7,13 -7.3,-2.7"
 internal const val P_0fad618c = "l0,-4.4 1.9,5.9 1.9,4.3 -1.5,-1 -0.4,-0.9 -0.5,-0.1 -0.4,-0.4 -0.1,-0.5 0.1,-0.5 0.3,-0.3 -0.7,-2.1m1.5,8l-1.2,-2.5 -0.9,-0.2 0.4,-0.5 1.2,1.2 0.4,-0.7 1,2 2.7,4.5 -2.2,-1.1 -0.6,-1.1 -0.6,-0.1 -0.3,-0.4 -0.2,-0.5m-1.4,2.3l0.3,-0.2 0.4,0.3m2.1,4.4l-0.4,-0.4 -0.1,-0.5 0.1,-0.6 -1.6,-2.8 1.2,0.9 0.5,-0.5 0.9,1.7 3.6,4.9 -2.7,-1.1 -1,-1.5m-3,1.6l0.2,-0.2 0.3,0.2m3.3,4.9l-0.5,-0.2 -0.4,-0.4 0,-0.9 -2.1,-3.2 1.6,1 0.4,-0.4 1.2,1.8 4.3,5.3 -3,-1.1"
 internal const val P_11d91b9f = "l-0.7,0.1 -0.3,0.8 -1.4,0 2.3,-5.4 2.5,-7.5 2.5,7.5 2.3,5.4 -1.9,-1.2 -0.5,-1.1 -0.7,-0.2 -0.4,-0.4 -0.2,-0.7 0.2,-0.6 0.4,-0.4 -0.9,-2.7 -0.9,-0.1 -0.5,-0.5 -0.2,0.6 0.5,0.5 0.2,0.6 -0.2,0.7 -0.5,0.4 -0.8,0.2 -0.6,1.9 0.4,0.3 0.1,0.7 -0.3,0.8 0.8,0.9 -0.1,0.3 0.3,0.2 0.1,0.7 -0.1,0.6 -0.5,0.5 -0.9,0.1 -1.1,2.4 0.3,0.8 -0.2,0.6 -0.4,0.5 -0.8,0.1 -0.7,1.1 -1.9,0 3.4,-5.7m3.8,-11.6l0,0.1 0,0m2.7,12.4l-1.5,-3.2 -0.3,0.1 -0.8,-0.3 0.5,-0.7 1.4,1.6 0.6,-0.9 1.2,2.5 3.4,5.7 -2.7,-1.3 -0.8,-1.4 -0.7,-0.2 -0.5,-0.4 -0.2,-0.7m-1.8,2.9l0.4,-0.2 0.5,0.3 -0.3,0.1m-5.6,6.1l-0.2,0.7 -0.4,0.4 -0.8,0.2 -1.1,1.5 -2.3,0 4.5,-6.2 1.7,-3.1 1.4,1.1 0.2,0.7 -0.2,0.6 -0.4,0.5 -0.9,0.1 -1.6,2.9m8.1,-0.5l-0.1,-0.7 0.2,-0.6 -2,-3.6 1.4,1.1 0.6,-0.7 1.2,2.2 4.5,6.2 -3.3,-1.4 -1.3,-1.9 -0.7,-0.1m-3.1,2.1l0.2,-0.2 0.4,0.3 -0.1,0m-7.3,6.4l0.1,0.3 -0.1,0.7 -0.5,0.4 -0.8,0.2 -1.6,1.9 -2.6,0 5.5,-6.7 2.1,-3.3 1.5,0.9 0.2,0.8 -0.2,0.7 -0.5,0.4 -0.8,0.2m9.3,3.2l-0.6,-0.2 -0.5,-0.4 -0.2,-0.7 0.1,-0.5 -2.6,-4.1 2,1.3 0.6,-0.5 1.4,2.2 5.5,6.7 -3.8,-1.3"
+internal const val P_12b43b3b = "l-0.5,0.3 -6.3,0 -0.2,-0.7 0.8,-0.8 -0.6,-0.5 -16.6,-2.5 -0.2,-0.4 1.3,-0.4 6.6,0.9 1.3,-0.4 -2.1,-1.2 -8.2,-3 -5,-1.4 -2.2,0.4 -1.9,-1.2 -2.8,-0.9 0.7,-0.4 -0.6,-0.2 -2.1,0.5 -0.5,-0.2 8.9,-2.3 1.8,-0.1 0.2,0.2 -3.4,0.6 0.4,0.3 1.7,-0.3 0.5,0.5 -0.1,0.3 -1.3,0.6 0,0.5 16.2,3.9 8.2,-1.7 -0.6,-1.7 -1.5,-0.1 0.2,-1.4 -0.9,-0.7 -0.1,-0.7 1.2,-0.1 -0.2,-0.4 -2.5,0 -0.2,-0.2 11,-0.1 1.4,0.5 -3.7,-0.2 -0.2,0.4 2,0.1 -0.8,0.7 -2.2,0.3 -0.9,0.5 2.5,3.5 0,0.5 -6.8,2 -0.2,0.4 4.6,2 5.9,-0.8 8.2,0.3 1,0.5 -1.2,0.5 -7.7,-0.2 -5,1 -0.4,0.4 0.5,1 2,0.7m-34.5,-11.5l3.1,-0.8 -0.4,-0.3 -3.3,0.8m32.6,-1.6l0.2,-0.4 -4.1,0 0.3,0.4"
 internal const val P_1340ac45 = "l-3.7,-1 -3.9,-1.6 -9.3,-3.5 -11.4,-4.9 -7.7,-3.1 -0.2,-0.1 -0.2,-0.3 -0.1,-0.3 0.1,-0.3 0.1,-0.3 0.3,-0.1 0.3,-0.1 0.3,0 7.7,3.1 11.6,4.5 9.1,3.9 3.8,1.6 3.5,0.9 3,0 0.3,0 0.3,0.2 0.2,0.3 0,0.3 0,0.3 -0.2,0.2 -0.3,0.2 -0.3,0.1"
-internal const val P_134cc382 = "l2.2,-6.4 3.9,-4.2 0.1,-0.3 0.4,-1.1 0.2,-0.4 0.5,-0.6 0.8,-0.5 0.2,-0.3 0.3,-1.4 0,-0.5 -0.9,-1.4 -0.3,-1 0.1,-1 0.3,-0.9 0.4,-0.6 0.5,-0.4 0.5,-0.4 0.6,-0.2 0.6,-0.1 0.7,0 0.6,0.1 0.7,0.3 0.7,0.5 0.4,0.5 0.4,0.6 0.2,0.9 -0.1,1 -0.3,0.9 -0.6,0.8 -0.7,0.6 -0.1,0.3 -0.1,0.3 0,1.9 0.9,1.3 0.1,0.5 0.1,0.9 0.2,0.3 2.6,3.4 0.4,0.4 0.4,0.1 5.3,0.4 1.1,-0.1 0.4,0.1 0.3,0.2 0.2,0.3 0.1,0.4 0,0.6 -0.2,0.5 -0.5,0.3 -0.5,0.1 -0.9,-0.2 -6.7,0.1 -0.7,-0.3 -1,-1 -0.6,-0.1 -0.3,0.1 -0.5,0.3 -0.3,1.3 0.1,3.3 0.1,0.2 5.7,5.8 0.5,0.8 0.1,0.4 0,0.6 -1.5,8.9 0.2,0.5 0.3,0.3 2.4,0.5 0.3,0.1 0.3,0.3 0,0.3 0,0.3 -0.2,0.3 -0.3,0.2 -5.8,1.5 -0.5,0 -0.4,-0.3 -0.1,-0.4 0,-0.3 0.7,-1.6 0.1,-0.5 0.3,-9.2 -0.2,-0.3 -0.2,-0.3 -4.2,-3.4 -0.3,-0.1 -0.4,-0.1 -0.6,0.2 -0.3,0.4 -2.8,6.4 -5.6,7.2 0,0.4 0.2,0.5 2,1.8 0.1,0.5 -0.2,0.4 -0.3,0.3 -0.4,0 -5.8,-1.4 -0.4,-0.2 -0.2,-0.2 0,-0.3 0.1,-0.6 1.7,-1.5 5.1,-8.8 2.1,-6.8 0,-0.5 -0.3,-0.4 -0.4,-0.2 -0.6,-0.2 -0.4,0.1 -0.7,0.5 -0.5,0.2 -0.5,0 -0.4,-0.2 -0.4,-0.4 -0.2,-0.6 0.1,-0.5"
+internal const val P_1396b456 = "l4.1,-0.9 3.8,-0.5 4.2,0.5 4.1,2.5 4.4,3.7 6.6,6.3 0.1,0.4 -0.3,0.3 -0.3,-0.1 -6.9,-5.9 -4.4,-3.5 -3.9,-2.1 -3.5,-0.8 -0.8,0.1 3.1,1.8 4,3.3 8.9,5.6 0.2,0.2 -0.1,0.4 -0.5,0.1 -4.4,-2.5 1.1,1.1 -0.1,0.4 -0.5,0.1 -4.7,-3.9 -2.3,-1.1 -3.8,-1.4 -3.5,-0.4 -3.7,0.3 -5.8,0.8 -0.1,-0.2 0.1,-0.2 5.6,-1.4 3.9,-0.6 3.8,0.1 -2.2,-1.2 -2.9,-0.5 -3.1,0.2 -4.9,0.9 -0.2,-0.1 0.1,-0.3"
 internal const val P_13e28d9b = "l-0.7,0.1 -0.3,0.8 -1.4,0 2.3,-5.4 2.5,-7.5 0,5.5 -0.6,-0.5 -0.2,0.6 0.5,0.5 0.2,0.6 -0.2,0.7 -0.5,0.4 -0.8,0.2 -0.6,1.9 0.4,0.3 0.1,0.7 -0.3,0.8 0.8,0.9 -0.1,0.3 0.3,0.2 0.1,0.7 -0.1,0.6 -0.5,0.5 -0.9,0.1 -1.1,2.4 0.3,0.8 -0.2,0.6 -0.4,0.5 -0.8,0.1 -0.7,1.1 -1.9,0 3.4,-5.7m-0.8,10.3l0.1,0.6 -0.2,0.7 -0.4,0.4 -0.8,0.2 -1.1,1.5 -2.3,0 4.5,-6.2 1.7,-3.1 1.4,1.1 0.2,0.7 -0.2,0.6 -0.4,0.5 -0.9,0.1m-0.6,8l-2.3,3.5 0.1,0.3 -0.1,0.7 -0.5,0.4 -0.8,0.2 -1.6,1.9 -2.6,0 5.5,-6.7 2.1,-3.3 1.5,0.9 0.2,0.8 -0.2,0.7 -0.5,0.4"
 internal const val P_13f62c1a = "l-0.5,0.8 -1.6,0.7 -2.3,0.5 -2.8,0.2 -2.8,-0.2 -2.3,-0.5 -1.6,-0.7 -0.5,-0.8 0.5,-0.8 1.6,-0.7 2.3,-0.5 2.8,-0.2 2.8,0.2 2.3,0.5 1.6,0.7"
 internal const val P_14035366 = "l-0.8,-1 0.9,-0.8 420,0 90,0.3 48,0.9 30.1,1.5 24,2.3 240,37.9 18,2.1 18,1.3 35.9,1.4 54,0.6 462,0.2 0.9,0.9 -0.9,0.9 -390,0 -90,-0.3 -54,-1 -30.1,-1.7 -24,-2.6 -234,-37.1 -18,-2.2 -23.9,-1.7 -42,-1.3 -60,-0.5"
@@ -1926,15 +1969,18 @@ internal const val P_1d95a8d0 = "l0,0.4 -0.2,0.4 -0.2,0.3 -0.3,0.2 -0.4,0.2 -0.4
 internal const val P_1eff447e = "l-2.5,0 2.2,-1.2 4.7,-1.8 3.9,-1.1 2.1,-0.1 1.3,0.4 0.1,0.4 -0.9,1 -2,0.9 -3.9,0.9m-24.3,1.7l-2.4,-0.7 2.5,-0.5 5,-0.4 4,0.2 2.1,0.5 1.1,0.7 0,0.5 -1.2,0.6 -2.1,0.3 -4,-0.3"
 internal const val P_2197c773 = "l0,44.8 -24,1.3 -24,-0.2 -40,-2.3 -24,-0.6 -16,0.5 -40,2.4 -16,0.3 -16,-0.4 -40,-2.3 -16,-0.5 -16,0.2 -40,2.4 -24,0.6 -16,-0.4 -40,-2.4 -16,-0.4 -16,0.3 -40,2.4 -16,0.5 -16,-0.2 -48,-2.7 -16,-0.3 -16,0.4 -40,2.4 -16,0.4 -16,-0.3 -56,-2.9 -16,0.2 -48,2.7 -16,0.3 -16,-0.4 -40,-2.3 -16,-0.5 -16,0.2 -40,2.4 -24,0.6 -16,-0.4 -40,-2.4 -16,-0.4 -16,0.3 -40,2.4 -16,0.5 -16,-0.2 -48,-2.7 -16,-0.3 -16,0.4 -40,2.4 -16,0.4 -16,-0.3 -56,-2.9 -16,0.2 -48,2.7 -16,0.3 -16,-0.4 -40,-2.3 0,-43.5 16,0.5 16,0 48,-1.9 64,2 56,-2 64,2 56,-2 64,2 56,-2 64,2 56,-2 64,2 56,-2 64,2 56,-2 64,2 56,-2 64,2 56,-2 64,2 56,-2 64,2 56,-2 64,2 56,-2 16,0.2"
 internal const val P_21c72d35 = "l-3.6,-2.4 -0.2,-0.2 0,-0.3 0,-0.3 0.2,-0.2 0.3,-0.2 0.5,0 3.4,2.3 19.6,0 3.4,-2.3 0.5,0 0.2,0.1 0.2,0.2 0.1,0.3 0,0.4 -0.3,0.3 -3.5,2.3 -0.3,0.2 -20.1,0"
+internal const val P_22ccd8eb = "l-12.2,-1.4 4.9,0.1 -10.2,-0.8 18,0 -1.7,0.7 3.7,0 -1,0.7 2.7,0 -0.2,0.7 1.4,-0.1 1.7,1.1 -9.2,-1.1"
+internal const val P_23954546 = "l-0.4,0.4 -0.7,0.2 -0.1,0 -0.4,1 -1.7,0 2.8,-6.8 3.1,-9.4 3.1,9.4 2.8,6.8 -2.2,-1.6 -0.1,0.1 -0.6,-1.4 -0.8,-0.2 -0.6,-0.6 -0.2,-0.8 0.2,-0.8 0.5,-0.6 -1.1,-3.2 -0.3,0 -0.8,-0.2 -0.6,-0.7 -0.3,0.8 0.6,0.6 0.2,0.8 -0.2,0.8 -0.6,0.6 -0.8,0.2 -0.2,0 -0.7,2.3 0.4,0.5 0.2,0.8 -0.2,0.8 -0.2,0.3 1,1.1 -0.2,0.3 0.4,0.4 0.2,0.8 -0.2,0.8 -0.6,0.6 -0.8,0.2 -0.2,-0.1 -1.5,3 0.2,0.2 0.2,0.8 -0.2,0.8 -0.6,0.6 -0.8,0.2 -0.2,-0.1 -0.8,1.4 -2.4,0 4.3,-7.2 1.6,-3.3m3.1,-11.2l0,0.1 0,0m3.3,15.6l-1.8,-4 -0.4,0.1 -0.8,-0.2 -0.2,-0.2 0.6,-0.8 1.8,1.9 0.7,-1.2 1.5,3.2 4.3,7.2 -3.4,-1.7 -1,-1.7 -0.9,-0.2 -0.6,-0.6 -0.2,-0.8 0.2,-0.8m-2.4,4.5l0.4,-0.4 0.6,0.5 -0.3,0.1m-7,7.6l-0.2,0.8 -0.6,0.6 -0.8,0.2 -0.2,0 -1.4,1.9 -2.9,0 5.6,-7.8 2.2,-3.8 1.8,1.4 0.2,0.8 -0.2,0.8 -0.6,0.6 -0.8,0.2 -0.2,-0.1 -2.1,3.7m10.2,-0.7l-0.2,-0.8 0.3,-0.9 -2.5,-4.5 1.8,1.4 0.7,-0.8 1.6,2.7 5.6,7.8 -4.2,-1.7 -1.6,-2.4 -0.9,-0.2m-3.9,2.7l0.3,-0.3 0.5,0.4 -0.2,0m-9.1,8l0.2,0.4 -0.3,0.8 -0.5,0.6 -0.9,0.2 -0.1,0 -2,2.4 -3.3,0 6.9,-8.3 2.6,-4.2 1.9,1.2 -0.1,0 0.1,0.1 0.2,0.8 -0.2,0.8 -0.6,0.6 -0.8,0.2 -0.2,0m11.6,4l-0.8,-0.2 -0.6,-0.6 -0.2,-0.8 0.2,-0.6 -3.3,-5.1 2.5,1.6 0.7,-0.7 1.8,2.9 6.9,8.3 -4.7,-1.7 -2.2,-2.6"
 internal const val P_23a96fee = "l32,0.3 56,2.5 24,0.5 24,-0.4 56,-2.5 24,-0.5 24,0.3 56,2.5 24,0.6 24,-0.3 56,-2.5 24,-0.6 24,0.3 64,2.7 24,0.4 24,-0.5 56,-2.5 24,-0.4 24,0.5 56,2.5 24,0.4 24,-0.4 56,-2.5 24,-0.5 24,0.4 56,2.5 24,0.5 24,-0.4 56,-2.5 24,-0.5 24,0.3 56,2.5 24,0.6 24,-0.3 56,-2.5 24,-0.6 32,0.5 48,2.3 24,0.6 32,-0.5 40,-1.9 0,64.7 -1440,0"
 internal const val P_24269fb4 = "l0.1,0.5 -0.1,0.5 -0.2,0.4 -0.3,0.4 -0.4,0.3 -0.4,0.2 -0.5,0 -0.5,0 -0.4,-0.2 -0.4,-0.3 -0.3,-0.4 -0.2,-0.4 -0.1,-0.5 0.1,-0.5 0.2,-0.5 0.3,-0.4 0.4,-0.2 0.4,-0.2 0.5,-0.1 0.5,0.1 0.4,0.2 0.4,0.2 0.3,0.4m-32,0.9l0,0.5 0,0.5 -0.2,0.4 -0.3,0.4 -0.4,0.3 -0.5,0.2 -0.4,0 -0.5,0 -0.5,-0.2 -0.4,-0.3 -0.3,-0.4 -0.2,-0.4 0,-0.5 0,-0.5 0.2,-0.5 0.3,-0.3 0.4,-0.3 0.5,-0.2 0.5,-0.1 0.4,0.1 0.5,0.2 0.4,0.3 0.3,0.3"
 internal const val P_250daca8 = "l-0.1,0.7 -1.8,5.2 -0.1,0.6 -1.7,5.2 -0.1,0.5 -1.6,5.2 -0.1,0.6 -1.5,5.1 0,0.6 -1.4,5.2 0,0.6 -1.3,5.1 0,0.6 -1.1,5.1 0,0.6 -0.9,5.1 0,0.6 -0.7,5.1 0,0.5 -0.5,6.2 -0.1,0.3 -0.4,0.7 -0.6,0.5 -0.7,0.3 -0.4,0.1 -0.8,-0.1 -0.7,-0.3 -0.6,-0.5 -0.2,-0.3 -0.3,-0.7 -0.1,-0.8 0.5,-5.7 0.2,-0.9 0.7,-5 0.3,-0.8 0.9,-5.1 0.2,-0.7 1.1,-5.1 0.3,-0.7 1.2,-5.1 0.3,-0.6 1.4,-5.2 0.3,-0.6 1.5,-5.1 0.3,-0.6 1.6,-5.2 0.3,-0.5 1.7,-5.2 0.3,-0.6 1.9,-5.2 0.2,-0.4 0.5,-0.4 0.5,-0.1 0.4,0 0.5,0.1 0.3,0.3 0.3,0.4"
-internal const val P_278b8aad = "l1.8,0.3 -3.2,0.2m15,-2.5l3.2,2 -10.6,0.2 -3.7,-1.3 0.7,-0.9 -0.2,-0.5 -10.6,-5 -2.5,0.7 -4.3,-3.4 7,-2.5 0.6,1.3 -1.3,1.3 0.4,0.4 15.4,5.4 1.9,-0.8 1.6,0.1 4.8,-1.6 -0.5,-2.6 -1.8,-0.2 -0.2,-4.1 8.2,-0.1 0.2,0.3 -0.8,1.2 -2.4,0.6 -0.2,1.3 2.1,4.1 0,0.6 -6.7,2.9m18.5,2.9l-9.5,-0.3 1.2,-0.2"
 internal const val P_28af41e8 = "l0.2,0 1.6,0 1.7,0.3 1.4,0.6 0.8,-0.6 0.7,-0.4 1.5,-0.7 1.6,-0.3 1.6,0 0.8,0.2 1.5,0.4 1.4,0.8 1.3,1 0.5,0.6 0.9,1.3 0.6,1.5 0.2,0.8 0.2,1.6 -0.1,0.8 -0.1,0.8 -0.4,1.4 1.2,1 1,1.1 0.7,1.3 0.4,1.4 0.1,0.7 0,1.5 -0.3,1.4 -0.4,1.1 -1.1,-0.1 -1.4,-0.3 -1.4,-0.5 -0.9,-0.6 -1.1,0.5 -0.7,0.3 -1.5,0.3 -0.8,0 -0.8,0 -1.5,-0.3 -0.7,-0.3 -0.9,-0.4 -1.3,0.9 -1.3,0.5 -1.4,0.3 -1.4,0 -1.3,-0.3 -1.3,-0.5 -0.6,-0.4 -1.1,-0.9 -0.9,-1 -0.3,-0.6 -0.6,-1.3 -0.3,-1.4 0,-1.4 0.3,-1.4 0.6,-1.3 0.3,-0.6 0.9,-1 1.2,-1 -0.4,-1.7 0,-1.7 0.3,-1.6"
 internal const val P_2dc7dbfe = "l-0.4,-0.2 -0.4,-0.5 -0.1,-0.4 0,-0.6 0.1,-0.4 0.4,-0.5 0.5,-0.2 0.4,-0.1 0.5,0.1 0.9,0.5 5.9,1.9 0.6,0 0.4,-0.2 4,-2.8 0.4,-0.3 0.3,-0.8 0.3,-0.5 0.4,-0.4 0.6,-0.3 0.7,-0.3 0.7,-0.1 0.6,0.1 1.3,0.4 0.7,-0.1 0.4,-0.5 0.7,-1.2 0.2,-0.4 0,-0.4 -0.4,-1.3 0,-0.7 0.2,-0.8 0.4,-1 0.8,-0.8 0.6,-0.5 1.1,-0.3 0.8,-0.1 0.7,0.1 0.7,0.2 0.7,0.3 0.6,0.5 0.4,0.6 0.4,0.7 0.2,0.7 0.1,0.8 -0.2,1.1 -0.5,1 -0.4,0.5 -0.6,0.5 -0.7,0.4 -0.7,0.2 -0.3,0.3 -0.4,0.7 -0.1,0.7 0.4,0.6 1.4,0.7 0.4,0.4 0.3,0.4 0.4,0.8 0.2,1.5 2.5,3.5 0.7,0.3 0.6,-0.1 4.5,-2.4 0.7,-0.5 0.4,-0.3 0.5,0 0.5,0.1 0.4,0.2 0.3,0.3 0.2,0.5 0,0.6 -0.1,0.5 -0.4,0.4 -0.4,0.3 -0.7,0.2 -6.3,4.1 -0.5,0.2 -0.8,0 -0.7,-0.3 -2.1,-2.3 -0.4,-0.3 -0.4,-0.1 -0.6,0.1 -0.5,0.5 -2.3,5 -0.1,0.7 0.3,0.6 6.6,7.1 0.4,0.7 0.2,0.7 0,0.7 -0.1,0.4 -4.4,10.8 0.1,0.6 0.5,0.9 0.2,0.4 -0.1,0.5 -0.3,0.3 -0.6,0.2 -3.3,0 -0.3,-0.1 -0.2,-0.2 -0.2,-0.3 -0.1,-0.4 0.1,-0.5 0.8,-1.6 2.6,-9.8 0,-0.4 -0.1,-0.4 -0.3,-0.4 -7.3,-6.1 -0.4,-0.3 -1,-0.2 -0.4,0.1 -0.4,0.2 -6,6 -0.2,0.4 -0.1,0.4 0.5,10.6 0.1,0.4 0.6,1.3 0,0.4 -0.1,0.3 -0.3,0.3 -0.4,0.2 -3.1,0.2 -0.6,-0.1 -0.4,-0.3 -0.2,-0.5 0.1,-0.5 0.9,-1.3 0.1,-0.4 -2.1,-11.6 0,-0.5 0.1,-0.6 0.3,-0.8 7.4,-9.5 1.1,-5.1 0,-0.5 -0.1,-0.4 -0.3,-0.3 -0.6,-0.2 -0.4,0 -1.3,0.6 -0.8,-0.1 -7.1,-2.9"
+internal const val P_2eb10bc8 = "l-10.1,-1.9 5.5,0.3 -12.4,-2.1 7.1,0.3 -14.4,-2.2 26.4,0 -3,2 5.5,-0.1 -1.9,1.9 3.9,-0.1 -0.8,1.8 2.2,-0.1 1.7,2.9 -12.7,-2.9"
 internal const val P_2eed86ed = "l-3.8,-1 -3.8,-1.5 -9.3,-3.5 -11.4,-4.9 -7.7,-3.1 -0.3,-0.2 -0.1,-0.2 -0.1,-0.3 0,-0.3 0.2,-0.3 0.3,-0.2 0.3,0 0.3,0 7.7,3.1 11.6,4.5 9.1,3.9 3.8,1.5 3.5,0.9 3,0 0.3,0.1 0.3,0.2 0.1,0.2 0.1,0.3 0,0.3 -0.2,0.3 -0.3,0.2 -0.3,0"
 internal const val P_2f2f0d14 = "l-1.9,5.7 -0.1,0.2 0,0.7 -0.2,0.2 -0.3,0.1 -5.1,-1.2 -0.2,-0.2 -0.1,-0.2 0,-0.2 0.5,-0.9 0.3,-0.1 4.3,0.9 1.8,-5.3 0.2,-0.2 0.3,0 0.3,0.1m10.8,2.7l-0.7,5.7 4.3,1 0.1,0.2 0.1,1.1 -0.1,0.2 -0.2,0.1 -0.2,0.1 -5.2,-1.2 -0.2,-0.2 0,-0.3 0.3,-0.6 -0.1,-0.3 0.8,-5.8 0.2,-0.3 0.3,-0.1 0.3,0.1"
 internal const val P_2fa39e0e = "l-0.4,0.6 -0.6,0.4 -0.4,0 -0.4,0 -0.6,-0.4 -0.4,-0.6 0,-0.4 0,-0.3 0.4,-0.7 0.6,-0.3 0.4,-0.1 0.4,0.1 0.6,0.3 0.4,0.7"
+internal const val P_2fe46728 = "l16.9,4.9 11.4,3.7 5.9,2.5 10.5,5 5.7,2.2 10.9,3.1 19.1,4.7 15.7,3.2 0.9,0.8 0.1,1.1 -0.6,0.8 -1.1,0.2 -30.8,-7.8 -11.4,-3.3 -3.4,-1.2 -5.8,-2.5 -10.4,-5.3 -5.7,-2.5 -11.2,-4 -16.6,-5.4"
 internal const val P_3110ae52 = "l-1.2,1.5 -3.1,0 4.4,-10.6 4.8,-14.6 4.8,14.6 4.4,10.6 -3.5,-2.6 -0.7,1.3 2.3,4.9 6.8,11.2 -5.4,-2.7 -1.6,1.9 2.3,4.2 8.7,12.1 -6.9,-2.9 -2.5,2.4 2.8,4.5 10.7,13 -8.4,-3.1 -4.5,3.7 -6.6,-3.7 -5.8,3.7 -6.7,-3.7 -4.9,3.1 -7.5,0 10.7,-13 4.1,-6.5 -0.6,-0.4 -4,2.9 -6.1,0 8.7,-12.1 3.3,-6 -0.1,-0.1 -3.1,2.7 -4.8,0 6.8,-11.2"
 internal const val P_319f7ff1 = "l-3.8,-0.7 -0.3,-0.2 -0.2,-0.3 -0.1,-0.4 0,-0.3 0.4,-0.5 0.5,-0.2 3.8,0.7 0.4,0.2 0.2,0.3 0.1,0.6 -0.3,0.5 -0.3,0.2m-18.8,24.6l0.1,0.6 0,0.6 -0.1,0.5 -0.3,0.6 -0.3,0.5 -0.4,0.4 -0.5,0.3 -0.5,0.3 -0.6,0.1 -0.6,0 -0.6,-0.1 -0.6,-0.3 -0.5,-0.3 -0.4,-0.4 -0.3,-0.5 -0.2,-0.6 -0.2,-0.5 0,-0.6 0.2,-0.6 0.2,-0.6 0.3,-0.5 0.4,-0.4 0.5,-0.3 0.6,-0.2 0.6,-0.2 0.6,0 0.6,0.2 0.5,0.2 0.5,0.3 0.4,0.4 0.3,0.5m-1.5,2l0.1,-0.3 0,-0.6 -0.3,-0.5 -0.4,-0.3 -0.3,-0.1 -0.6,0 -0.4,0.2 -0.4,0.5 -0.1,0.4 0.1,0.6 0.3,0.5 0.3,0.2 0.4,0.1 0.6,0 0.3,-0.2m26.7,-1.9l0.1,0.6 0,0.6 -0.1,0.5 -0.3,0.6 -0.3,0.5 -0.4,0.4 -0.5,0.3 -0.5,0.3 -0.6,0.1 -0.6,0 -0.6,-0.1 -0.6,-0.3 -0.5,-0.3 -0.4,-0.4 -0.3,-0.5 -0.2,-0.6 -0.2,-0.5 0,-0.6 0.2,-0.6 0.2,-0.6 0.3,-0.5 0.4,-0.4 0.5,-0.3 0.6,-0.2 0.6,-0.2 0.6,0 0.6,0.2 0.5,0.2 0.5,0.3 0.4,0.4 0.3,0.5m-1.5,2l0.1,-0.3 0,-0.6 -0.3,-0.5 -0.4,-0.3 -0.3,-0.1 -0.6,0 -0.4,0.2 -0.4,0.5 -0.1,0.4 0.1,0.6 0.3,0.5 0.3,0.2 0.4,0.1 0.6,0 0.3,-0.2"
 internal const val P_32aed6dc = "l1.4,-3 -0.7,0.9 -1.9,0 2.6,-6.3 2.9,-8.7 0,42.3 -1.8,1.2 -4,-2.2 -2.9,1.8 -4.5,0 6.3,-7.7 2.5,-3.9 -0.3,-0.2 -2.4,1.7 -3.7,0 5.2,-7.2 2,-3.6 -0.1,0 -1.8,1.6 -2.9,0"
@@ -1943,16 +1989,14 @@ internal const val P_331b732a = "l-0.6,0.7 -1.7,0 2.3,-5.4 2.5,-7.5 2.5,7.5 2.3,
 internal const val P_361e7779 = "l0,40 -1440,0 0,-40"
 internal const val P_36a02374 = "l26,-52 362.4,0 -26,52"
 internal const val P_375a5c78 = "l0,-6.7 3,9.1 2.8,6.6 -2.2,-1.6 -0.1,0.1 -0.6,-1.4 -0.8,-0.2 -0.6,-0.5 -0.2,-0.8 0.2,-0.8 0.5,-0.5 -1,-3.2m2.2,12.2l-1.8,-3.8 -0.4,0.1 -0.9,-0.4 0.6,-0.8 1.7,1.9 0.7,-1.2 1.4,3.1 4.2,7 -3.3,-1.7 -1,-1.6 -0.8,-0.2 -0.6,-0.6 -0.2,-0.8m-2.2,3.5l0.4,-0.3 0.7,0.5m3.2,6.6l-0.6,-0.5 -0.2,-0.8 0.2,-0.8 -2.4,-4.4 1.8,1.4 0.7,-0.8 1.5,2.6 5.4,7.5 -4,-1.7 -1.6,-2.3m-4.7,2.4l0.4,-0.2 0.5,0.3m5,7.4l-0.8,-0.2 -0.6,-0.5 -0.2,-0.8 0.2,-0.6 -3.1,-4.9 2.3,1.5 0.7,-0.7 1.8,2.8 6.6,8.1 -4.6,-1.7"
-internal const val P_376155be = "l0.4,0.8 -0.4,0.7 -0.4,0.3 -19,0 -0.4,-0.3 -0.4,-0.7 0.4,-0.8 1,-0.6 1.6,-0.6 2.2,-0.5 2.4,-0.3 2.7,-0.1 2.7,0.1 2.4,0.3 2.2,0.5 1.6,0.6"
 internal const val P_382890dc = "l3.5,-0.2 0.5,-0.2 0.3,-0.3 3.8,-6.4 0.3,-0.4 0.6,-0.5 0.7,-0.2 0.8,-0.1 1.1,0.4 0.4,-0.1 0.5,-0.4 0.2,-0.6 -0.4,-1.2 0,-1 0.2,-0.9 0.5,-0.8 0.7,-0.7 0.6,-0.3 0.9,-0.2 0.7,0 0.6,0.1 0.6,0.3 0.8,0.6 0.5,0.5 0.3,0.5 0.1,0.7 0.1,0.6 -0.1,0.9 -0.5,1 -0.6,0.7 -1,0.5 -0.3,0.5 -0.4,1.8 0,0.6 0.2,0.3 1.3,1 0.4,0.6 0.2,0.7 0.1,1.3 2.1,3.3 0.5,0.3 0.5,0 4.4,-1.5 0.7,-0.4 0.5,-0.1 0.5,0.1 0.4,0.3 0.3,0.5 0.1,0.5 -0.2,0.6 -0.5,0.4 -1,0.3 -6.1,2.5 -0.4,0.1 -0.7,-0.1 -0.4,-0.3 -2.2,-2.9 -0.3,-0.3 -0.4,-0.1 -0.3,0 -0.5,0.3 -3.4,3.7 -0.2,0.3 -0.1,0.4 0.2,0.5 4.5,7.1 0.2,0.5 0,0.4 -0.1,0.6 -0.1,0.4 -0.4,0.5 -0.5,0.3 -7.2,3.7 -0.3,0.2 -0.2,0.6 0,0.3 0.2,0.4 0.8,0.9 0.1,0.3 -0.1,0.5 -0.4,0.4 -0.5,0 -5.2,-2 -0.8,-0.7 -0.6,-0.1 -0.4,0.1 -0.3,0.3 -1.1,1.6 -0.2,0.5 0.2,0.5 1.6,1.9 0.1,0.3 0,0.4 -0.1,0.3 -0.4,0.2 -0.3,0.1 -5.4,-2.1 -0.4,-0.3 -0.1,-0.4 0.1,-0.4 0.2,-0.3 1.4,-0.8 0.3,-0.4 4.6,-8.8 1,-11.4 -0.2,-0.5 -0.5,-0.3 -1.1,-0.1 -0.9,0.2 -0.6,-0.2 -0.5,-0.4 -0.1,-0.6 0.1,-0.7 0.2,-0.3 0.3,-0.2 0.6,-0.2m5.3,20l5.9,-4.1 0.4,-0.5 0,-0.6 -0.2,-0.4 -3,-3.6 -0.5,-0.3 -0.6,0 -0.3,0.2 -0.2,0.4 -1.1,4.8 -0.3,0.6 -1.5,2.1 -0.1,0.3 0,0.6 0.4,0.5 0.5,0.1"
+internal const val P_38340110 = "l0.6,-0.1 0.4,0.3 0.1,0.5 -0.4,0.5 -0.5,0 -0.4,-0.3 -0.1,-0.5m-2.8,1.6l0.6,0 0.3,0.5 -0.4,0.5 0.2,0.5 -0.1,0.3 -0.6,0.4 -0.5,-0.2 -0.2,-0.5 0.2,-0.5 0.3,-0.2 -0.1,-0.5m5.2,1l0.5,-0.1 0.5,0.4 0.1,0.6 -0.4,0.4 -0.5,0.1 -0.6,-0.5 -0.2,0.4 -0.6,0.2 -0.7,-0.4 -0.1,-0.6 0.4,-0.5 0.8,0 0.4,0.5m-6.3,1.2l0.6,-0.1 0.4,0.3 0.1,0.6 -0.4,0.4 -0.5,0.1 -0.4,-0.3 -0.1,-0.6m-1,0.7l0.5,0 0.3,0.1 0.2,0.5 -0.1,0.3 0.6,0.4 0.1,0.6 -0.4,0.5 -0.6,0.1 -0.4,-0.4 -0.1,-0.4 0.1,-0.5 -0.3,-0.1 -0.2,-0.5m3.3,1.7l4.7,-0.9 3.7,0.1 3.4,1.4 3.8,-1 3.3,0.2 3.3,1.9 3.3,2.6 5.1,4.5 0.1,0.4 -0.5,0.3 -0.8,-0.6 -0.5,0.3 -10.4,-2.2 -3.7,-0.3 -3.4,-0.1 -9,1.1 -0.3,-0.1 0.2,-0.3 5.3,-1.3 4.4,-0.8 -4.3,-0.6 -3.3,-0.1 -8.7,1 0,-0.4 2.7,-0.7 -1.6,0.2 -0.2,-0.2 0.1,-0.2 2.9,-0.7 0,-0.2 -1.2,0.1 -0.1,-0.1 0.1,-0.2 4.3,-1.1 0.2,-0.5 0.4,-0.2 0.5,0 0.5,0.3 4,-0.6 -3.6,-0.5 -3.7,0.3 -0.3,0.4 -0.4,0.1 -0.6,-0.3 -2.7,0.4 0.4,0.2 0.2,0.5 -0.2,0.4 -0.5,0.2 -0.4,-0.2 -0.2,-0.3 0,-0.5 0.4,-0.3 -1.1,0.2 -0.2,-0.2 0.1,-0.2m20.2,-0.2l-2.5,0.3 6.9,3.1 5.8,3.1 2.6,0.7 -7.1,-5.3 -3,-1.4m-24,1.3l0.4,-0.2 0.4,0.2 0.2,0.4 -0.2,0.4 -0.4,0.2 -0.4,-0.2 -0.2,-0.4m15.1,-9.2l0.6,-0.1 0.5,0.4 0.1,0.6 -0.4,0.5 -0.6,0.1 -0.5,-0.4 -0.1,-0.6m0.3,1.3l0.6,-0.1 0.5,0.4 0.1,0.6 -0.4,0.5 -0.6,0.1 -0.5,-0.4 -0.1,-0.6"
 internal const val P_38ddde33 = "l3,-5.6 0.2,-0.2 0.4,0 4,1.8 0.2,0.2 0.1,0.4 -1.1,3.3 1.9,2 0.1,0.3 -0.1,1.5 -0.2,0.2 -0.4,0.1 -0.8,-0.3 -0.2,0.5 -6.6,-3 0.2,-0.5 -0.6,-0.2 -0.1,-0.3m27.4,4.6l0.5,-6.3 0.1,-0.3 0.4,-0.1 4.3,0 0.3,0.1 0.2,0.3 0.4,3.4 2.6,1.1 0.1,0.2 0.5,1.5 0,0.2 -0.3,0.3 -0.9,0 0,0.5 -7.2,0 0,-0.5 -0.7,0 -0.2,-0.2"
 internal const val P_39b85e5c = "l223.1,7.8 175.2,6.9 61.7,3.3 38.7,3.2 24.3,3.4 14.5,3.3 18.8,6.4 13.7,2.7 34.4,4.2 65.6,6.8 45.6,6 44.4,7 102.9,22 17.7,5.8 14.6,2.7 24.8,2.4 40,2.1 64.1,1.6 182.8,2.4 233.1,2 0,12 -1440,0"
 internal const val P_3a8e6ed5 = "l-0.2,-0.1 -0.1,-0.2 0.2,-1.5 1.1,-1.9 2,-1.1 1.9,0 1.7,0.8 1.3,1.8 0.4,1.7 -0.2,1 -0.2,0.1"
-internal const val P_3b10e969 = "l8.2,2.7 18.2,6.6 14.4,6 6.1,2.4 3.6,1.1 8.9,2.3 27.2,5.9 0.7,0.4 0.3,0.4 0.2,0.8 -0.1,0.5 -0.2,0.5 -0.6,0.5 -1.1,0.2 -22,-5.1 -14.1,-3.8 -7,-2.6 -17,-7.9 -23.7,-9.8 -2,-0.9"
 internal const val P_3b7af143 = "l-6.9,2.3 -0.3,-0.1 -1,-2.7 -0.3,-4.3 3.2,-1.5 0.3,0 1.6,3.7 2.2,0.5 0.2,0.1 1.1,1.6 0.1,0.2m-15.7,7.3l-6.5,-3.2 -0.2,-0.3 1.2,-2.6 2.8,-3.3 3.3,1.2 0.2,0.2 -1.4,3.7 1.2,1.9 0.1,0.2 -0.3,2 -0.1,0.2"
 internal const val P_3c251b61 = "l-1.7,1.1 0,-44.2 3,9.1 2.8,6.5 -2.2,-1.5 -0.5,0.7 1.4,3.1 4.2,6.9 -3.3,-1.6 -1,1.2 1.5,2.6 5.4,7.5 -4.3,-1.8 -1.6,1.5 1.8,2.8 6.6,8.1 -5.2,-2 -2.8,2.4"
 internal const val P_3d2b6b55 = "l0,29 -1440,0 0,-29"
-internal const val P_3d948bfa = "l1.5,0.1 -0.2,0.3 -0.5,0.2 -0.6,-0.2m-4.2,-0.7l0.5,0 0.3,0.4 0,0.3 -0.3,0.3 -0.5,0.1 -0.5,-0.3 0,-0.6m-4.1,2.1l0.6,0.1 0.3,0.2 0.1,0.5 -0.4,0.4 -0.6,0.1 -0.4,-0.3 0,-0.7m11,0l4.7,0.8 3.4,1.2 2.4,1.3 4.8,3.2 0,0.5 -9.8,0.4 -6.3,-0.3 -4.1,-0.4 -0.9,-0.2 -0.3,-0.2 0,-0.3 1.6,-1.3 0.2,-0.3 0,-0.3 -1.4,-0.7 -0.4,0.5 -0.7,0.1 -0.5,-0.4 0,-0.6 -0.3,-0.1 -0.7,0.4 -0.5,-0.1 -0.4,-0.5 0.2,-0.7 0.8,-0.2 0.1,-0.3 0.5,-0.4 0.8,0.3 3.5,-1.2"
 internal const val P_3e7237ac = "l0.4,0.4 3.2,0.3 1.7,0.3 3,0.7 1.4,0.5 2.4,1 0.9,0.6 0.8,0.6 0.6,0.6 0.5,0.7 0.3,0.6 0.1,0.7 -0.1,0.7 -0.3,0.6 -0.5,0.7 -0.6,0.6 -0.8,0.6 -0.9,0.6 -1.1,0.5 -1.3,0.5 -2.8,0.9 -3.3,0.6 -1.8,0.2 -3.6,0.3 -1.8,0 -1.9,0 -3.6,-0.3 -3.5,-0.5 -3,-0.7 -2.7,-1 -1.2,-0.6 -3,0 -0.8,0.6 -1.9,1.1 -1.1,0.4 -2.7,0.8 -1.5,0.3 -3.2,0.5 -3.3,0.2 -1.8,0.1 -3.4,-0.2 -3.3,-0.3 -3,-0.6 -2.7,-0.8 -2.1,-0.9 -0.9,-0.6 -0.8,-0.5 -0.5,-0.6 -0.5,-0.6 -0.2,-0.6 -0.1,-0.7 0.1,-0.6 0.2,-0.6 0.5,-0.6 0.5,-0.6 0.8,-0.5 0.9,-0.6 1,-0.5 2.4,-0.8 2.9,-0.7 2.9,-0.5 0.4,-0.9 0.5,-0.7 0.8,-0.7 1,-0.7 1.1,-0.7 1.4,-0.6 1.5,-0.6 1.6,-0.5 3.8,-0.8 2,-0.4 4.3,-0.4 4.5,-0.2 4.5,0.2 4.3,0.4 4,0.8 3.4,0.9 1.5,0.6 1.4,0.6 1.1,0.7"
 internal const val P_3f856d11 = "l2,0.3 1.5,1 0.5,1.2 -0.5,1.2 -1.5,0.9 -2,0.4 -2,-0.4 -1.5,-0.9 -0.5,-1.2 0.5,-1.2 1.5,-1m11,2.9l1.2,0.2 0.9,0.6 0.3,0.7 -0.3,0.7 -0.9,0.6 -1.2,0.2 -1.2,-0.2 -0.9,-0.6 -0.3,-0.7 0.3,-0.7 0.9,-0.6m-45.8,6.1l1.7,0.3 1.2,0.8 0.5,1 -0.5,1.1 -1.2,0.8 -1.7,0.3 -1.7,-0.3 -1.2,-0.8 -0.5,-1.1 0.5,-1 1.2,-0.8m65.7,7l1.3,0.2 1,0.6 0.3,0.8 -0.3,0.8 -1,0.6 -1.3,0.2 -1.3,-0.2 -1,-0.6 -0.3,-0.8 0.3,-0.8 1,-0.6m185.3,16.7l1.5,0.2 1.1,0.7 0.4,0.9 -0.4,1 -1.1,0.6 -1.5,0.3 -1.5,-0.3 -1.1,-0.6 -0.4,-1 0.4,-0.9 1.1,-0.7m-40.5,5.2l2.2,0.4 1.6,1 0.6,1.4 -0.6,1.3 -1.6,1 -2.2,0.4 -2.2,-0.4 -1.6,-1 -0.6,-1.3 0.6,-1.4 1.6,-1m12.2,3.3l1.3,0.3 1,0.5 0.3,0.9 -0.3,0.8 -1,0.5 -1.3,0.3 -1.3,-0.3 -1,-0.5 -0.3,-0.8 0.3,-0.9 1,-0.5m75.3,8.8l1.7,0.2 1.2,0.8 0.5,1.1 -0.5,1 -1.2,0.8 -1.7,0.3 -1.7,-0.3 -1.2,-0.8 -0.5,-1 0.5,-1.1 1.2,-0.8"
 internal const val P_43ce9733 = "l40,3.8 16,0.7 16,0.2 24,-1.1 64,-6 16,-0.7 16,-0.2 24,1.1 64,6 16,0.7 16,0.2 24,-1.1 64,-6 16,-0.7 16,-0.2 24,1.1 64,6 16,0.7 16,0.2 24,-1.1 64,-6 16,-0.7 16,-0.2 24,1.1 64,6 24,0.9 16,-0.2 16,-0.9 64,-6 16,-0.7 16,-0.2 24,1.1 64,6 24,0.9 16,-0.2 16,-0.9 56,-5.4 16,-1 16,-0.5 16,0.2 16,0.9 56,5.4 16,1 16,0.5 16,-0.2 16,-0.9 48,-4.7 24,-1.7 16,-0.5 16,0.2 16,0.9 24,2.2 0,44.7 -1440,0"
@@ -1962,37 +2006,42 @@ internal const val P_49c63e52 = "l0.4,0 0.3,0.4 0,0.4 -0.4,0.3 -34.7,9.8 0.2,0.8
 internal const val P_4aa4730b = "l8,-1 8,-0.3 8,0.7 16,2.3 8,0.6 8,-0.3 24,-3.2 8,0 24,3.1 8,0.4 8,-0.5 16,-2.4 8,-0.7 8,0.2 24,3.2 8,0.1 24,-3 8,-0.5 8,0.4 24,3.1 8,-0.1 24,-3.1 8,-0.3 8,0.7 16,2.3 8,0.6 8,-0.3 24,-3.2 8,0 24,3.1 8,0.4 8,-0.5 16,-2.4 8,-0.7 8,0.2 24,3.2 8,0.1 24,-3 8,-0.5 8,0.4 24,3.1 8,-0.1 24,-3.1 8,-0.3 8,0.7 16,2.3 8,0.6 8,-0.3 24,-3.2 8,0 24,3.1 8,0.4 8,-0.5 16,-2.4 8,-0.7 8,0.2 24,3.2 8,0.1 24,-3 8,-0.5 8,0.4 24,3.1 8,-0.1 24,-3.1 8,-0.3 8,0.7 16,2.3 8,0.6 8,-0.3 24,-3.2 8,0 24,3.1 8,0.4 8,-0.5 16,-2.4 8,-0.7 8,0.2 24,3.2 8,0.1 24,-3 8,-0.5 8,0.4 24,3.1 8,-0.1 24,-3.1 8,-0.3 8,0.7 16,2.3 8,0.6 8,-0.3 24,-3.2 8,0 24,3.1 8,0.4 8,-0.5 16,-2.4 8,-0.7 8,0.2 24,3.2 8,0.1 24,-3 8,-0.5 8,0.4 24,3.1 8,-0.1 24,-3.1 8,-0.3 8,0.7 16,2.3 0,76.8 -1440,0"
 internal const val P_4af80f86 = "l-0.1,0 -0.4,0.4 -0.6,0.2 -0.1,-0.1 -0.4,1 -1.6,0 2.6,-6.3 2.9,-8.7 0,6.4 -0.7,-0.7 -0.2,0.8 0.5,0.5 0.2,0.8 -0.2,0.7 -0.5,0.6 -0.8,0.2 -0.1,-0.1 -0.7,2.2 0.4,0.4 0.2,0.8 -0.2,0.7m-1.8,7l0.2,0.7 -0.2,0.8 -0.5,0.5 -0.8,0.2 -0.1,0 -0.8,1.3 -2.3,0 4.1,-6.7 1.4,-3 0.5,-0.6 1,1.1 -0.1,0.3 0.3,0.3 0.2,0.8 -0.2,0.7 -0.6,0.6 -0.7,0.2 -0.2,-0.1 -1.3,2.8m-1.4,8.9l0.2,0.7 -0.2,0.7 -0.5,0.6 -0.8,0.2 -0.1,-0.1 -1.3,1.8 -2.7,0 5.2,-7.2 2,-3.6 1.7,1.3 0.2,0.8 -0.2,0.7 -0.6,0.6 -0.7,0.2 -0.3,-0.1m-0.7,9.2l-2.6,4.1 0.1,0.4 -0.2,0.7 -0.5,0.6 -0.8,0.2 -0.1,0 -1.8,2.2 -3.1,0 6.3,-7.7 2.5,-3.9 1.7,1.1 0,0.1 0.2,0.8 -0.2,0.7 -0.5,0.6 -0.8,0.2"
 internal const val P_4d41b3a0 = "l2.4,0.3 1.5,0.3 0.5,0.4 -0.5,0.4 -1.5,0.3 -5.6,0.6 -8.5,0.4 -9.9,0.1 -9.9,-0.1 -8.5,-0.4 -5.6,-0.6 -1.5,-0.3 -0.5,-0.4 0.5,-0.4 1.5,-0.3 2.4,-0.3 7.2,-0.5 9.3,-0.3 15,0.1m76.4,4.4l3.1,0.4 1.9,0.4 0.7,0.5 -0.7,0.5 -1.9,0.4 -7.4,0.8 -11,0.5 -13,0.2 -13,-0.2 -11,-0.5 -7.4,-0.8 -1.9,-0.4 -0.7,-0.5 0.7,-0.5 1.9,-0.4 7.4,-0.8 17.4,-0.6 19.6,0.1m-40.1,19l2.8,0.4 1.7,0.4 0.6,0.4 -0.6,0.4 -1.7,0.4 -6.5,0.7 -9.7,0.4 -11.5,0.2 -11.5,-0.2 -9.7,-0.4 -6.5,-0.7 -1.7,-0.4 -0.6,-0.4 0.6,-0.4 1.7,-0.4 2.8,-0.4 8.2,-0.5 10.8,-0.4 17.4,0.2m-140.9,5.1l3,0.5 0.4,0.3 -0.4,0.3 -1.1,0.2 -4.4,0.5 -14.1,0.4 -14.1,-0.4 -4.4,-0.5 -1.1,-0.2 -0.4,-0.3 0.4,-0.3 1.1,-0.2 4.4,-0.5 10.2,-0.4 11.6,0.1"
-internal const val P_51cc69cf = "l5.4,-3.6 4.8,-2.7 1.3,-1.5 0.4,-0.3 0.8,-0.3 0.3,-0.2 0.2,-0.4 0.2,-1 -0.1,-0.4 -0.7,-1.1 -0.2,-0.6 -0.1,-0.7 0.2,-0.9 0.4,-0.9 0.7,-0.7 0.8,-0.5 1,-0.3 0.6,0 0.6,0.1 0.6,0.3 0.6,0.3 0.4,0.5 0.4,0.5 0.3,1 0.1,0.7 -0.1,0.6 -0.3,0.9 -0.6,0.8 -0.9,0.7 -0.3,0.5 -0.2,2.4 0,0.4 0.5,0.7 4.6,2.6 0.3,0.1 6.1,0.5 0.9,-0.1 0.6,0.2 0.3,0.4 0.2,0.6 -0.1,0.6 -0.5,0.5 -0.6,0.2 -0.9,-0.2 -6.7,0 -4.3,-1.7 -0.6,0 -0.3,0.1 -0.3,0.3 -0.5,1.1 -2.1,3 -0.7,2.7 0,0.5 4.3,6.8 0.3,0.7 0,0.5 -0.1,0.4 -3.5,8.5 0.1,0.6 0.2,0.3 2.3,1.1 0.2,0.1 0.2,0.3 0,0.4 -0.1,0.3 -0.2,0.2 -0.4,0.1 -6,0.1 -0.4,-0.1 -0.3,-0.4 -0.1,-0.4 0.1,-0.3 1.1,-1.5 0.2,-0.3 2.4,-9 -0.1,-0.3 -0.2,-0.3 -3.9,-4.7 -0.2,-0.2 -0.3,-0.2 -0.6,0 -0.3,0.3 -5.3,5.5 -7.5,5.6 -0.2,0.3 0,0.6 1.2,2.6 0,0.4 -0.3,0.4 -0.4,0.1 -0.5,-0.2 -4.7,-3.9 -0.2,-0.3 0,-0.3 0.3,-0.5 0.4,-0.2 1.5,-0.3 0.3,-0.2 7.4,-7 4.3,-6 0.1,-0.2 -0.1,-0.5 -0.3,-0.3 -0.6,-0.4 -0.1,-0.3 0.1,-0.3 0.7,-0.5 0.2,-0.4 0.1,-0.5 -0.2,-0.4 -0.4,-0.3 -0.5,0 -1.4,0.8 -0.7,0.6 -0.4,0.1 -0.5,-0.1 -0.4,-0.2 -0.2,-0.3 -0.2,-0.4 -0.1,-0.4 0.1,-0.4 0.2,-0.3 0.4,-0.3"
+internal const val P_53e7c831 = "l5.3,-1.1 3.6,-0.5 3.9,0.3 3.9,1.8 5.7,3.8 4,1.7 4.4,2.3 0.2,0.5 -0.5,0.3 -3.4,-1.4 -0.1,0.4 -0.4,0.1 -3.6,-2.2 -2.6,-0.6 -2.4,-0.3 4.9,1.4 0.3,0.5 -0.5,0.3 -7.4,-1.3 -2.6,-0.2 -2.5,0 -6.5,0.4 -0.2,-0.1 0.2,-0.2 6.4,-1.5 2.6,-0.3 2,0.4 3.2,-0.7 1.4,-0.1 -3.3,-1.9 -3.7,-1.4 -3.3,-0.6 -3.6,0.1 -5.4,0.5 -0.2,-0.1"
 internal const val P_54e76bd8 = "l-0.1,1.4 -0.3,1.3 -0.4,1.3 -0.5,1.2 -0.7,1.2 -0.7,1.1 -0.9,1 -0.9,0.9 -1.1,0.9 -1.1,0.7 -1.2,0.6 -1.2,0.5 -1.3,0.4 -1.3,0.2 -1.3,0.1 -1.4,0 -1.3,-0.1 -1.3,-0.3 -1.3,-0.4 -1.2,-0.5 -1.2,-0.7 -1.1,-0.7 -1,-0.9 -0.9,-0.9 -0.9,-1.1 -0.7,-1.1 -0.6,-1.2 -0.5,-1.2 -0.4,-1.3 -0.2,-1.3 -0.2,-1.3 0.1,-1.4 0.1,-1.3 0.3,-1.3 0.4,-1.3 0.5,-1.2 0.6,-1.2 0.8,-1.1 0.8,-1 1,-0.9 1,-0.9 1.2,-0.7 1.1,-0.6 1.3,-0.5 1.3,-0.4 1.3,-0.2 1.3,-0.1 1.3,0 1.4,0.1 1.3,0.3 1.2,0.4 1.3,0.5 1.1,0.7 1.1,0.7 1.1,0.9 0.9,0.9 0.8,1.1 0.8,1.1 0.6,1.2 0.5,1.2 0.4,1.3 0.2,1.3 0.1,1.3m-3.8,3.1l0.3,-2 -0.1,-1.9 -0.5,-1.9 -0.8,-1.8 -1.1,-1.6 -1.5,-1.4 -1.7,-1 -1.8,-0.7 -2,-0.3 -2,0.1 -1.9,0.4 -1.8,0.9 -1.6,1.1 -1.3,1.5 -1,1.7 -0.7,1.8 -0.3,2 0.1,1.9 0.4,1.9 0.8,1.8 1.2,1.6 1.5,1.4 1.6,1 1.9,0.7 1.9,0.3 2,-0.1 1.9,-0.4 1.8,-0.9 1.6,-1.1 1.4,-1.5 1,-1.7m48.1,3.3l-0.2,1.4 -0.2,1.3 -0.4,1.3 -0.6,1.2 -0.6,1.2 -0.8,1.1 -0.8,1 -1,0.9 -1,0.9 -1.1,0.7 -1.2,0.6 -1.3,0.5 -1.2,0.4 -1.3,0.2 -1.4,0.1 -1.3,0 -1.3,-0.1 -1.3,-0.3 -1.3,-0.4 -1.2,-0.5 -1.2,-0.7 -1.1,-0.7 -1,-0.9 -1,-0.9 -0.8,-1.1 -0.7,-1.1 -0.7,-1.2 -0.5,-1.2 -0.3,-1.3 -0.3,-1.3 -0.1,-1.3 0,-1.4 0.2,-1.3 0.2,-1.3 0.4,-1.3 0.6,-1.2 0.6,-1.2 0.7,-1.1 0.9,-1 1,-0.9 1,-0.9 1.1,-0.7 1.2,-0.6 1.2,-0.5 1.3,-0.4 1.3,-0.2 1.4,-0.1 1.3,0 1.3,0.1 1.3,0.3 1.3,0.4 1.2,0.5 1.2,0.7 1.1,0.7 1,0.9 1,0.9 0.8,1.1 0.7,1.1 0.6,1.2 0.5,1.2 0.4,1.3 0.3,1.3 0.1,1.3m-3.9,3.1l0.3,-2 0,-1.9 -0.5,-1.9 -0.8,-1.8 -1.2,-1.6 -1.4,-1.4 -1.7,-1 -1.9,-0.7 -1.9,-0.3 -2,0.1 -1.9,0.4 -1.8,0.9 -1.6,1.1 -1.3,1.5 -1.1,1.7 -0.6,1.8 -0.4,2 0.1,1.9 0.5,1.9 0.8,1.8 1.2,1.6 1.4,1.4 1.7,1 1.9,0.7 1.9,0.3 2,-0.1 1.9,-0.4 1.8,-0.9 1.6,-1.1 1.3,-1.5 1,-1.7"
 internal const val P_55ff0045 = "l-1440,0 0,-0.8 1440,0m0,1.9l0,0.8 -1440,0 0,-0.8m1440,2l0,0.9 -1440,0 0,-0.9m1440,2.1l0,0.9 -1440,0 0,-0.9m1440,2.1l0,1 -1440,0 0,-1m1440,2.3l0,1 -1440,0 0,-1m1440,2.4l0,1 -1440,0 0,-1m1440,2.4l0,1.1 -1440,0 0,-1.1m1440,2.6l0,1.2 -1440,0 0,-1.2m1440,2.7l0,1.2 -1440,0 0,-1.2m1440,2.8l0,1.3 -1440,0 0,-1.3m1440,3l0,1.3 -1440,0 0,-1.3m1440,3.1l0,1.3 -1440,0 0,-1.3m1440,3.2l0,1.4 -1440,0 0,-1.4m1440,3.4l0,1.4 -1440,0 0,-1.4"
-internal const val P_5bd82f75 = "l6.5,-2.7 5.8,-1.6 1.4,-1.1 1.4,-0.4 0.3,-0.5 0.3,-0.9 -0.1,-0.4 -0.5,-1 -0.2,-0.7 -0.1,-1 0.3,-1.1 0.5,-0.8 0.8,-0.7 0.9,-0.5 1.1,-0.1 0.7,0 0.6,0.2 0.6,0.4 0.5,0.4 0.5,0.5 0.3,0.6 0.3,1.1 -0.1,1 -0.2,0.7 -0.3,0.6 -0.7,0.8 -1,0.6 -0.3,0.5 -0.5,2.7 0.1,0.5 0.3,0.3 5,2.6 6.6,-0.1 1,-0.2 0.6,0.1 0.4,0.3 0.3,0.6 0,0.7 -0.4,0.5 -0.5,0.3 -0.4,0.1 -0.8,-0.1 -7,0.8 -0.6,-0.1 -4.8,-1.8 -0.6,0 -0.5,0.3 -1,1.4 -2.7,2.8 -0.4,0.6 0,0.3 0,0.5 0.3,0.4 5.9,4.2 0.5,0.4 0.3,0.6 0.1,0.7 -0.1,0.7 -2.6,9.1 -0.1,0.4 0.2,0.6 0.4,0.3 2.5,1.1 0.3,0.2 0.1,0.3 0.1,0.3 -0.1,0.3 -0.2,0.3 -0.5,0.2 -6.3,0.1 -0.4,-0.1 -0.3,-0.3 -0.2,-0.4 0,-0.5 1.1,-1.4 0.2,-0.5 1.3,-8.7 -0.1,-0.6 -0.2,-0.4 -0.3,-0.2 -4.3,-2.4 -0.5,-0.1 -0.5,0.2 -0.3,0.2 -0.3,0 -1.4,-1.3 -0.5,-0.2 -0.2,0 -0.5,0.2 -6.9,5.1 -8.2,4.8 -0.3,0.5 0,0.6 1.4,2 0.1,0.3 -0.1,0.5 -0.3,0.4 -0.4,0.1 -0.4,-0.1 -5.5,-3.1 -0.3,-0.2 -0.1,-0.4 0,-0.3 0,-0.3 0.3,-0.3 2.3,-1 8.8,-6.8 5.6,-5.3 0.2,-0.4 0,-0.6 -0.2,-0.4 -0.6,-0.6 -0.1,-0.2 0.2,-0.3 4.6,-2.5 0.3,-0.3 0.2,-0.4 -0.1,-0.5 -0.3,-0.4 -0.4,-0.2 -0.4,0.1 -5.4,1.7 -0.8,0.4 -0.7,0.1 -0.4,-0.2 -0.4,-0.3 -0.2,-0.5 -0.1,-0.5 0.2,-0.4 0.3,-0.4 0.4,-0.3"
+internal const val P_5ce153ef = "l-19.6,-1.3 7.8,0.1 -16.4,-0.7 28.6,0 -2.6,0.7 5.9,-0.1 -1.4,0.7 4.2,0 -0.2,0.6 2.3,0 2.8,1 -14.7,-1"
 internal const val P_5e156d31 = "l-140.2,21 -0.9,0m52,0l131,-21 0.7,0 -130.8,21m51.1,0l121.7,-21 0.7,0 -121.5,21m51.1,0l112.3,-21 0.7,0 -112.1,21m51.1,0l103,-21 0.7,0 -102.8,21m51.1,0l93.6,-21 0.7,0 -93.4,21m51.1,0l84.2,-21 0.7,0 -84,21m51.1,0l74.9,-21 0.7,0 -74.7,21m51.1,0l65.5,-21 0.7,0 -65.3,21m51.1,0l56.2,-21 0.7,0 -56,21m51.1,0l46.8,-21 0.7,0 -46.6,21m51.1,0l37.4,-21 0.7,0 -37.2,21m51.1,0l28.1,-21 0.7,0 -27.9,21m51.1,0l18.7,-21 0.7,0 -18.5,21m51.1,0l9.4,-21 0.7,0 -9.2,21m51.1,-21l0.7,0 0.2,21 -0.9,0m52,0l-9.4,-21 0.7,0 9.6,21m51.1,0l-18.7,-21 0.7,0 18.9,21m51.1,0l-28.1,-21 0.7,0 28.3,21m51.1,0l-37.4,-21 0.7,0 37.6,21m51.1,0l-46.8,-21 0.7,0 47,21m51.1,0l-56.2,-21 0.7,0 56.4,21m51.1,0l-65.5,-21 0.7,0 65.7,21m51.1,0l-74.9,-21 0.7,0 75.1,21m51.1,0l-84.2,-21 0.7,0 84.4,21m51.1,0l-93.6,-21 0.7,0 93.8,21m51.1,0l-103,-21 0.7,0 103.2,21m51.1,0l-112.3,-21 0.7,0 112.5,21m51.1,0l-121.7,-21 122.6,21m51.1,0l-131,-21 131.9,21"
 internal const val P_5f06d737 = "l0.8,-0.1 0.6,0.3 0.4,0.3 0.3,0.7 -0.1,0.7 -0.4,1 0.3,0.4 0.2,0.4 0,0.4 0,0.4 -0.2,0.4 -0.2,0.3 -0.6,0.4 -0.4,0.1 -0.6,-0.1 -0.6,-0.2 -0.4,-0.5 -0.2,-0.6 0,-0.4 0.1,-0.4 0.4,-0.6 -0.4,-1.2 0,-0.7 0.4,-0.7m15.8,-0.3l0.7,-0.1 0.7,0.3 0.3,0.3 0.3,0.7 0,0.7 -0.4,1 0.3,0.4 0.1,0.4 0.1,0.4 -0.1,0.4 -0.1,0.4 -0.3,0.3 -0.5,0.4 -0.4,0.1 -0.6,-0.1 -0.6,-0.2 -0.4,-0.5 -0.2,-0.6 0,-0.4 0.1,-0.4 0.4,-0.6 -0.5,-1.2 0.1,-0.7 0.4,-0.7"
+internal const val P_5f90d83a = "l-7.7,-1.8 -0.2,-0.2 0,-0.2 1.1,-1.8 0.2,-0.2 2.3,-0.7 1.2,-3.9 0.2,-0.2 3.6,1.2 0.1,0.1 0.1,0.1 0.1,4.5 -0.8,2.9m18.9,4.6l-7.5,-1.7 -0.3,-0.2 0.6,-3.1 2,-3.9 0.1,-0.2 0.2,0 3.6,0.4 0.2,0.2 -0.6,4.2 1.8,1.7 0.1,0.2 0.2,2.1 -0.1,0.2"
+internal const val P_602abef5 = "l5.4,-3.6 4.8,-2.7 1.3,-1.5 0.4,-0.3 0.8,-0.3 0.3,-0.2 0.2,-0.4 0.2,-1 -0.1,-0.4 -0.7,-1.1 -0.2,-0.6 -0.1,-0.7 0.2,-0.9 0.4,-0.9 0.7,-0.7 0.8,-0.5 1,-0.3 0.6,0 0.6,0.1 0.6,0.3 0.6,0.3 0.4,0.5 0.4,0.5 0.3,1 0.1,0.7 -0.1,0.6 -0.3,0.9 -0.6,0.8 -0.9,0.7 -0.3,0.5 -0.2,2.4 0,0.4 0.5,0.7 4.6,2.6 0.3,0.1 6.1,0.5 0.9,-0.1 0.6,0.2 0.3,0.4 0.2,0.6 -0.1,0.6 -0.5,0.5 -0.6,0.2 -0.9,-0.2 -6.7,0 -4.3,-1.7 -0.6,0 -0.3,0.1 -0.3,0.3 -0.5,1.1 -2.2,3.2 -0.1,0.7 -0.5,1.8 0,0.5 4.3,6.8 0.3,0.7 0,0.5 -0.1,0.4 -3.5,8.5 0.1,0.6 0.2,0.3 2.3,1.1 0.2,0.1 0.2,0.3 0,0.4 -0.1,0.3 -0.2,0.2 -0.4,0.1 -6,0.1 -0.4,-0.1 -0.3,-0.4 -0.1,-0.4 0.1,-0.3 1.1,-1.5 0.2,-0.3 2.4,-9 -0.1,-0.3 -0.2,-0.3 -3.9,-4.7 -0.2,-0.2 -0.3,-0.2 -0.6,0 -0.3,0.3 -5.3,5.5 -7.5,5.6 -0.2,0.3 0,0.6 1.2,2.6 0,0.4 -0.3,0.4 -0.4,0.1 -0.5,-0.2 -4.7,-3.9 -0.2,-0.3 0,-0.3 0.3,-0.5 0.4,-0.2 1.5,-0.3 0.3,-0.2 7.4,-7.1 6.3,-8.4 0.9,-2.1 0,-0.5 -0.3,-0.3 -0.5,-0.3 -0.4,0 -4,2.3 -0.7,0.6 -0.4,0.1 -0.3,0.1 -0.4,-0.1 -0.4,-0.3 -0.3,-0.4 -0.1,-0.4 0.1,-0.4 0.2,-0.4 0.3,-0.3"
 internal const val P_60dc2778 = "l-0.3,0.3 -0.5,0.1 -0.3,0.6 -1.1,0 1.9,-4.3 1.9,-5.9 1.9,5.9 1.9,4.3 -1.5,-1 -0.4,-0.9 -0.5,-0.1 -0.4,-0.4 -0.1,-0.5 0.1,-0.5 0.3,-0.3 -0.7,-2.1 -0.7,-0.1 -0.4,-0.4 -0.1,0.5 0.4,0.4 0.1,0.5 -0.1,0.5 -0.4,0.4 -0.6,0.1 -0.5,1.5 0.4,0.8 -0.1,0.5m1.4,-6.6l0,0.1 0,0m-2.5,11.7l-0.2,0.5 -0.3,0.4 -0.6,0.1 -0.6,0.9 -1.5,0 4.1,-7 0.7,0.7 -0.1,0.2 0.3,0.8 -0.1,0.5 -0.4,0.4 -0.7,0.1 -0.8,1.8m4.8,-1.3l-1.2,-2.5 -0.9,-0.2 0.4,-0.5 1.2,1.2 0.4,-0.7 1,2 2.7,4.5 -2.2,-1.1 -0.6,-1.1 -0.6,-0.1 -0.3,-0.4 -0.2,-0.5m-1.4,2.3l0.3,-0.2 0.4,0.3 -0.2,0.1m-4.4,4.8l-0.2,0.5 -0.3,0.4 -0.7,0.1 -0.8,1.2 -1.9,0 3.6,-4.9 1.3,-2.5 1.2,0.9 0.1,0.5 -0.1,0.6 -0.4,0.3 -0.7,0.1 -1.3,2.3m6.5,-0.4l-0.1,-0.5 0.1,-0.6 -1.6,-2.8 1.2,0.9 0.5,-0.5 0.9,1.7 3.6,4.9 -2.7,-1.1 -1,-1.5 -0.5,-0.1m-2.5,1.7l0.2,-0.2 0.3,0.2 -0.1,0.1m-5.7,5l-0.1,0.8 -0.4,0.3 -0.6,0.1 -1.2,1.6 -2.1,0 4.3,-5.3 1.7,-2.6 1.2,0.7 0.1,0.6 -0.1,0.5 -0.4,0.4 -0.7,0.1m7.4,2.6l-0.5,-0.2 -0.4,-0.4 0,-0.9 -2.1,-3.2 1.6,1 0.4,-0.4 1.2,1.8 4.3,5.3 -3,-1.1"
 internal const val P_613a5e83 = "l0.1,0.6 -0.1,0.4 -0.4,0.5 -0.3,0.2 -0.4,0.1 -0.6,-0.1 -0.5,-0.4 -0.2,-0.3 -0.1,-0.4 0.1,-0.6 0.2,-0.4 0.5,-0.3 0.4,-0.1 0.6,0.1 0.5,0.4m2.8,1.5l0.1,0.6 -0.1,0.4 -0.4,0.5 -0.3,0.2 -0.4,0.1 -0.6,-0.2 -0.5,-0.3 -0.2,-0.4 -0.1,-0.4 0.1,-0.6 0.2,-0.3 0.5,-0.4 0.6,0 0.4,0.1 0.5,0.3m2.8,1.5l0.1,0.4 -0.1,0.6 -0.2,0.4 -0.5,0.3 -0.4,0.1 -0.6,-0.1 -0.5,-0.4 -0.2,-0.3 -0.1,-0.6 0.1,-0.4 0.2,-0.4 0.5,-0.3 0.6,-0.1 0.4,0.1 0.5,0.4m2.8,1.5l0.1,0.4 -0.1,0.6 -0.2,0.3 -0.5,0.4 -0.6,0.1 -0.4,-0.1 -0.5,-0.4 -0.2,-0.4 -0.1,-0.4 0.1,-0.6 0.2,-0.3 0.5,-0.3 0.4,-0.1 0.6,0.1 0.5,0.4m20.3,1.2l0.3,0.5 0.1,0.4 -0.1,0.4 -0.3,0.5 -0.3,0.3 -0.6,0.1 -0.6,-0.1 -0.3,-0.3 -0.3,-0.5 -0.1,-0.4 0.1,-0.4 0.3,-0.5 0.3,-0.3 0.6,-0.1 0.6,0.1m3.2,0.3l0.3,0.5 0.1,0.4 -0.1,0.4 -0.3,0.5 -0.4,0.3 -0.5,0.1 -0.6,-0.1 -0.4,-0.3 -0.3,-0.5 0,-0.4 0,-0.4 0.3,-0.5 0.4,-0.3 0.6,-0.1 0.5,0.1m3.2,0.3l0.3,0.5 0.1,0.4 -0.1,0.4 -0.3,0.5 -0.3,0.3 -0.6,0.1 -0.6,-0.1 -0.3,-0.3 -0.3,-0.5 -0.1,-0.4 0.1,-0.4 0.3,-0.5 0.3,-0.3 0.6,-0.1 0.6,0.1m3.2,0.3l0.3,0.5 0.1,0.4 -0.1,0.4 -0.3,0.5 -0.4,0.3 -0.5,0.1 -0.6,-0.1 -0.4,-0.3 -0.3,-0.5 0,-0.4 0,-0.4 0.3,-0.5 0.4,-0.3 0.6,-0.1 0.5,0.1"
 internal const val P_61fe5896 = "l1.3,-2.6 -0.6,0.7 -1.7,0 2.3,-5.4 2.5,-7.5 0,36.5 -1.6,1.1 -3.4,-2 -2.5,1.6 -3.9,0 5.5,-6.7 2.1,-3.3 -0.3,-0.2 -2,1.5 -3.2,0 4.5,-6.2 1.7,-3.1 -1.7,1.3 -2.4,0"
-internal const val P_621f0a52 = "l-7.6,-1.7 -0.2,-0.2 0.5,-3.1 2,-3.9 0.2,-0.2 0.1,0 3.6,0.5 0.3,0.1 -0.6,4.2 1.7,1.7 0.1,0.2 0.2,2.1 -0.1,0.3m16.1,3.8l-7.5,-1.7 -0.3,-0.2 0.6,-3.1 2,-3.9 0.1,-0.2 0.2,0 3.6,0.4 0.2,0.2 -0.6,4.2 1.8,1.7 0.1,0.2 0.2,2.1 -0.1,0.2"
 internal const val P_6229e620 = "l-1.1,0.7 0,-28.8 1.9,5.9 1.9,4.3 -1.5,-1 -0.3,0.5 1,2 2.7,4.5 -2.2,-1.1 -0.6,0.8 0.9,1.7 3.6,4.9 -2.8,-1.2 -1.1,1 1.2,1.8 4.3,5.3 -3.4,-1.3 -1.8,1.5"
 internal const val P_6325e857 = "l57.3,-6.2 17,-4.1 28.2,-9 0.9,0.6 -0.5,0.8 -22.6,7.3 -10.8,3.1 -12,2.6 -65.8,7 -51.3,3.4 -113.6,1 -444.1,0.7 0,-0.8 490,-1.1 67.7,-0.9m59.6,-0.6l57.3,-6.2 17,-4.1 28.2,-9 0.9,0.6 -0.5,0.8 -22.6,7.3 -10.8,3.1 -12,2.6 -65.8,7 -51.3,3.4 -67.7,0.8 -106.6,0.4 -383.4,0.3 0,-0.6 490,-1.1 67.7,-0.9"
 internal const val P_63bbd63a = "l-0.2,-0.1 0,-0.2 0.2,-1.4 1.1,-1.7 2,-1 1.8,0.2 1.5,0.8 1.1,1.7 0.3,1.7 -0.2,0.9 -0.3,0.1"
 internal const val P_66b3bf58 = "l-0.7,0.2 -2,-0.1 -7.4,-0.7 -24,-3.4 -23.9,-4.2 -7.3,-1.6 -1.8,-0.6 -0.7,-0.3 0.7,-0.2 2,0 7.4,0.8 24,3.3 23.9,4.2 7.3,1.7 1.9,0.5"
+internal const val P_686d40d1 = "l1.7,-8.4 -0.1,-0.2 -0.2,-0.4 -0.9,-0.5 -0.2,-0.4 -0.2,-0.5 0,-0.4 0.2,-0.4 0.2,-0.3 2.9,-2.8 1.6,-4.5 1.8,-3.1 0.6,-0.8 1.1,-0.6 0.3,-0.3 0.2,-1.1 0,-0.5 -0.8,-1.4 -0.2,-0.6 -0.1,-0.7 0.1,-0.6 0.2,-0.6 0.3,-0.6 0.4,-0.5 0.5,-0.4 0.9,-0.4 0.7,-0.2 0.9,0.1 0.7,0.2 0.8,0.5 0.5,0.5 0.4,0.8 0.2,0.6 0.1,0.6 -0.1,0.7 -0.1,0.6 -0.6,0.9 -1,0.9 -0.3,0.5 -0.1,2.4 0.3,0.5 0.4,0.2 3,0.8 0.5,0 0.5,-0.2 2.9,-2.6 0.5,-0.7 0.3,-0.2 0.4,-0.2 0.7,0 0.7,-0.5 0.4,-0.2 0.6,0 0.5,0.3 0.3,0.4 0.1,0.4 -0.1,0.5 -0.2,0.3 -0.8,0.7 -4.4,5 -0.3,0.2 -0.4,0.1 -1.1,0.1 -0.6,0.4 -0.5,0.1 -0.5,-0.1 -2.3,-0.8 -0.4,0 -0.3,0.1 -0.4,0.5 -0.5,1.2 -1.8,3.4 -0.2,1.7 0.2,0.5 6,4.6 0.5,0.5 0.3,0.6 0,0.8 -0.1,0.6 -3.9,8.1 0.1,0.6 0.2,0.3 2.2,1 0.3,0.2 0.1,0.2 0.1,0.3 -0.1,0.3 -0.2,0.2 -0.2,0.2 -0.3,0.1 -5.9,0.1 -0.4,-0.1 -0.3,-0.3 -0.2,-0.4 0.1,-0.5 1.1,-1.4 0.2,-0.4 2.6,-7.7 0,-0.5 -0.1,-0.3 -0.4,-0.4 -4.2,-2.5 -0.3,-0.1 -0.4,0 -0.5,0.2 -0.2,0.4 -2.1,6.3 -3.4,8.9 0.1,0.4 0.3,0.4 2.4,1.6 0.2,0.4 -0.1,0.5 -0.3,0.3 -0.4,0.1 -5.9,-0.7 -0.3,-0.1 -0.4,-0.5 0,-0.5 0.2,-0.4 1.1,-1.1 0.2,-0.3"
 internal const val P_69124a98 = "l-2.2,1.4 0,-57.7 3.9,11.8 3.6,8.6 -2.9,-2 -0.6,0.9 1.9,4 5.5,9.1 -4.3,-2.2 -1.4,1.6 1.9,3.4 7.1,9.8 -5.6,-2.3 -2,1.9 2.3,3.6 8.6,10.6 -6.8,-2.5 -3.6,3"
 internal const val P_69e567be = "l1440,0 0,72 -1440,0"
 internal const val P_6bdcaefa = "l0.5,0.1 4.5,1.6 0.2,0.3 0.2,0.3 0,0.3 -0.1,0.3 -0.3,0.4 -0.4,0.1 -6,0.5 -0.5,-0.1 -0.3,-0.2 -0.2,-0.4 0,-0.4 0.1,-0.3 1.4,-2 0.4,-0.4m-19.9,1.6l2.5,0 0.5,0.2 0.4,0.4 0.2,0.4 1.1,4.5 -0.1,0.6 -0.3,0.4 -0.6,0.1 -0.2,-0.1 -0.3,-0.2 -3.9,-4.8 -0.2,-0.5 0.1,-0.5 0.4,-0.3"
 internal const val P_6fefd0b8 = "l0,8.3 -1440,0 0,-8.3 16,0.9 16,0.2 40,-1.6 40,1.5 16,-0.1 32,-1.4 48,1.6 48,-1.6 40,1.6 48,-1.6 40,1.6 48,-1.6 48,1.6 40,-1.6 48,1.6 48,-1.6 40,1.6 48,-1.6 40,1.6 48,-1.6 48,1.6 40,-1.6 48,1.6 40,-1.6 16,0.2 32,1.4 48,-1.6 40,1.6 48,-1.6 48,1.6 40,-1.6 48,1.6 40,-1.6 16,0.2 32,1.4 40,-1.5"
+internal const val P_7368eb28 = "l-15.4,-1.8 6.2,0.1 -12.9,-1.1 22.8,0 -2.2,1 4.7,0 -1.3,0.9 3.4,0 -0.3,0.9 1.9,0 2,1.4 -11.5,-1.4"
+internal const val P_7458b37b = "l-18.7,-2.1 7.5,0.1 -15.6,-1.3 27.6,0 -2.7,1.2 5.7,0 -1.5,1.1 4.1,-0.1 -0.3,1.1 2.2,-0.1 2.5,1.8 -14,-1.8"
 internal const val P_74647c8f = "l-0.8,0.9 -2,0 2.8,-6.5 3,-9.1 3,9.1 2.8,6.5 -2.2,-1.5 -0.5,0.7 1.4,3.1 4.2,6.9 -3.3,-1.6 -1,1.2 1.5,2.6 5.4,7.5 -4.3,-1.8 -1.6,1.5 1.8,2.8 6.6,8.1 -5.2,-2 -2.8,2.4 -4.1,-2.4 -3.6,2.4 -4.2,-2.4 -3,2 -4.7,0 6.6,-8.1 2.6,-4.1 -0.4,-0.2 -2.4,1.8 -3.9,0 5.4,-7.5 2.1,-3.8 0,0 -2,1.6 -2.9,0 4.2,-6.9"
+internal const val P_7755daea = "l-18.9,-1.5 7.5,0.1 -15.7,-0.9 27.6,0 -2.5,0.8 5.7,0 -1.4,0.8 4.1,-0.1 -0.3,0.8 2.2,0 2.7,1.2 -14.2,-1.2"
 internal const val P_77caf0de = "l-0.9,-0.3 0,-8.7 3.9,11.8 3.6,8.6 -2.9,-2 0,0.1 -0.8,-1.8 -1.1,-0.2 -0.7,-0.8 -0.3,-1 0.3,-1 0.6,-0.7 -1.3,-4.1m2.6,16.2l0.3,-0.3 -2.4,-5 -0.4,0.1 -1.1,-0.2 -0.2,-0.3 0.8,-1 2.2,2.4 0.9,-1.5 1.9,4 5.5,9.1 -4.4,-2.1 -1.2,-2.2 -1.1,-0.2 -0.8,-0.8 -0.2,-1m-1.9,4.8l-1,-0.2 0.6,-0.5 0.8,0.6m4.1,8.8l-0.7,-0.8 -0.3,-1 0.3,-1.1 -3.1,-5.6 2.3,1.7 0.9,-1 1.9,3.4 7.1,9.8 -5.2,-2.2 -2.1,-3m-5.2,3.4l-0.8,-0.2 0.4,-0.3 0.6,0.4m7,10.2l-0.4,-0.6 -1,-0.2 -0.8,-0.8 -0.2,-1 0.2,-0.8 -4.1,-6.4 3.1,2 0.9,-0.9 2.3,3.6 8.6,10.6 -6,-2.2"
-internal const val P_796c7474 = "l0.7,0.5 0.1,0.8 -0.5,0.7 -0.8,0.1 -0.7,-0.5 -0.1,-0.8 0.5,-0.7m-5.9,0.4l0.7,0.3 0.3,0.7 -0.3,0.7 -0.7,0.2 -0.7,-0.2 -0.2,-0.7 0.2,-0.7m-5.5,3.5l0.7,0.3 0.3,0.8 -0.3,0.7 -0.7,0.3 -0.8,-0.3 -0.3,-0.7 0.3,-0.8m15.6,0.1l0.8,0.4 5.2,1 3.2,1.1 1.6,0.8 3.4,2.2 6.6,5.1 0,0.8 -7.8,0.5 -5.8,0.1 -8.8,-0.4 -5.7,-0.7 -1.1,-0.3 -0.6,-0.4 0,-0.4 2.3,-2.2 0.3,-0.5 0,-0.4 -0.5,-0.4 -1.5,-0.7 -0.6,0.8 -0.8,0.1 -0.7,-0.5 -0.2,-0.6 0.1,-0.5 -0.4,-0.1 -0.4,0.5 -0.6,0.1 -0.6,-0.1 -0.6,-0.8 0,-0.6 0.3,-0.5 0.6,-0.3 0.4,0 0.2,-0.6 0.7,-0.6 0.5,0 0.6,0.4 2,-0.9 2.8,-1 1.4,-0.2 3,0"
 internal const val P_7cb02c69 = "l-5.1,-0.6 -2.9,-0.8 -4.2,0.3 -0.3,-0.1 -0.1,-0.3 0.3,-0.4 4.3,-0.3 2.9,-0.8 5.1,-0.6 4.2,-0.1 2.2,0.4 1.5,1 -0.1,1.1 -1.4,0.9 -2.3,0.4m33.7,-0.1l-5,-0.6 -3,-0.8 -4.2,0.3 -0.3,-0.1 -0.1,-0.3 0.3,-0.4 4.3,-0.3 3,-0.8 5,-0.6 4.2,-0.1 2.2,0.4 1.5,1 -0.1,1.1 -1.4,0.9 -2.3,0.4m33.7,-0.1l-5,-0.6 -3,-0.8 -4.2,0.3 -0.3,-0.1 -0.1,-0.3 0.4,-0.4 4.2,-0.3 3,-0.8 5,-0.6 4.2,-0.1 2.2,0.4 1.5,1 0,1.1 -1.5,0.9 -2.3,0.4m33.7,-0.1l-5,-0.6 -3,-0.8 -4.2,0.3 -0.3,-0.1 -0.1,-0.3 0.4,-0.4 4.2,-0.3 3,-0.8 5.1,-0.6 4.1,-0.1 2.2,0.4 1.5,1 0,1.1 -1.5,0.9 -2.2,0.4m-136.5,3.1l-5.1,-0.6 -2.9,-0.8 -4.2,0.3 -0.3,-0.1 -0.1,-0.3 0.3,-0.4 4.3,-0.3 2.9,-0.8 5.1,-0.6 4.2,-0.1 2.2,0.4 1.5,1 -0.1,1.1 -1.4,0.9 -2.3,0.4m33.7,-0.1l-5,-0.6 -3,-0.8 -4.2,0.3 -0.3,-0.1 -0.1,-0.3 0.3,-0.4 4.3,-0.3 3,-0.8 5,-0.6 4.2,-0.1 2.2,0.4 1.5,1 -0.1,1.1 -1.4,0.9 -2.3,0.4m33.7,-0.1l-5,-0.6 -3,-0.8 -4.2,0.3 -0.3,-0.1 -0.1,-0.3 0.4,-0.4 4.2,-0.3 3,-0.8 5,-0.6 4.2,-0.1 2.2,0.4 1.5,1 0,1.1 -1.5,0.9 -2.3,0.4m33.7,-0.1l-5,-0.6 -3,-0.8 -4.2,0.3 -0.3,-0.1 -0.1,-0.3 0.4,-0.4 4.2,-0.3 3,-0.8 5.1,-0.6 4.1,-0.1 2.2,0.4 1.5,1 0,1.1 -1.5,0.9 -2.3,0.4"
 internal const val P_7cc85915 = "l-7.5,0 -0.7,-1.9 -0.3,-1.9 -0.3,-4.4 0.2,-5.2 0.8,-7.8 0.7,-4.3 0.9,-3.5 1.2,-3.4 1.6,-3.3 1.9,-2.5 1.6,-0.9 1.4,1.2 1,1.9 0.6,1.8 0.9,4.6 0.3,5.3 -0.3,6.1 -1.2,9.5 -1.3,5.1"
+internal const val P_7f825a91 = "l2.5,-1.6 2.1,-2.1 2.4,-0.7 2.4,0.5 2.9,-1.6 3.1,-0.5 2.5,1.4 2,-0.3 6,3 2.8,1.9"
 internal const val P_7fd0d588 = "l-0.3,0.2 -3.5,1.9 -10.7,3.6 -0.9,1 -3.6,1.9 -4.5,1.5 -10.7,3.6 -11.2,3.5 -7.4,2.4 -0.3,0 -0.3,-0.1 -0.2,-0.2 -0.2,-0.3 0,-0.3 0.1,-0.3 0.2,-0.2 0.2,-0.2 7.4,-2.4 7.7,-2.6 -0.3,-0.2 -0.1,-0.3 0,-0.3 0,-0.3 0.2,-0.2 0.3,-0.2 7.4,-2.4 11.1,-3.8 4.4,-1.3 1,-1.2 0.3,-0.2 0.3,-0.1 0.3,0 0.3,0.2 0.2,0.2 0,0.3 8.4,-2.6 3.2,-1.8 2.2,-2.5 0.2,-0.2 0.3,-0.1 0.4,0 0.2,0.2 0.2,0.2 0.1,0.3 0,0.4 -0.2,0.2"
+internal const val P_7feebb13 = "l-6.6,-4.5 -0.2,-0.2 0.1,-0.3 1,-1.3 1.8,-1.2 1.8,-3.1 0.2,-0.1 0.3,0 2.9,2 0.2,0.2 -0.1,0.3 -1.9,2.7 0,1.6 1.4,1.8 -0.4,2 -0.2,0.1m29.1,1.6l-8,0 -0.3,-0.2 -0.1,-0.2 0.1,-1.6 0.9,-2.1 -0.3,-3.5 0.1,-0.3 0.3,-0.1 3.5,0 0.3,0.1 0.1,0.3 -0.1,3.3 0.9,1.3 2.2,0.7 0.8,1.9 -0.2,0.3"
+internal const val P_8076bb02 = "l6.5,-2.7 5.8,-1.6 1.4,-1.1 1.4,-0.4 0.3,-0.5 0.3,-0.9 -0.1,-0.4 -0.5,-1 -0.2,-0.7 -0.1,-1 0.3,-1.1 0.5,-0.8 0.8,-0.7 0.9,-0.5 1.1,-0.1 0.7,0 0.6,0.2 0.6,0.4 0.5,0.4 0.5,0.5 0.3,0.6 0.3,1.1 -0.1,1 -0.2,0.7 -0.3,0.6 -0.7,0.8 -1,0.6 -0.3,0.5 -0.5,2.7 0.1,0.5 0.3,0.3 5,2.6 6.6,-0.1 1,-0.2 0.6,0.1 0.4,0.3 0.3,0.6 0,0.7 -0.4,0.5 -0.5,0.3 -0.4,0.1 -0.8,-0.1 -7,0.8 -0.6,-0.1 -4.8,-1.8 -0.6,0 -0.5,0.3 -1,1.4 -2.9,3 -0.2,0.3 -0.1,0.5 0,0.2 0.3,0.5 6,4.3 0.5,0.4 0.3,0.6 0.1,0.7 -0.1,0.7 -2.6,9.1 -0.1,0.4 0.2,0.6 0.4,0.3 2.5,1.1 0.3,0.2 0.1,0.3 0.1,0.3 -0.1,0.3 -0.2,0.3 -0.5,0.2 -6.3,0.1 -0.4,-0.1 -0.3,-0.3 -0.2,-0.4 0,-0.5 1.1,-1.4 0.2,-0.5 1.3,-8.7 -0.1,-0.6 -0.2,-0.4 -0.3,-0.2 -4.9,-2.7 -0.4,-0.1 -0.5,0.1 -0.5,-0.1 -0.3,-0.2 -0.6,-0.6 -0.4,-0.2 -0.3,0 -0.4,0.2 -7.1,5.3 -8.2,4.8 -0.3,0.5 0,0.6 1.4,2 0.1,0.3 -0.1,0.5 -0.3,0.4 -0.4,0.1 -0.4,-0.1 -5.5,-3.1 -0.3,-0.2 -0.1,-0.4 0,-0.3 0.1,-0.4 0.2,-0.2 2.3,-1 8.9,-6.9 8.1,-7.8 0.6,-0.9 1.3,-1.6 0.2,-0.5 -0.1,-0.4 -0.3,-0.5 -0.3,-0.2 -0.6,0 -5.4,1.7 -0.8,0.4 -0.7,0.1 -0.5,-0.2 -0.3,-0.4 -0.2,-0.4 -0.1,-0.5 0.2,-0.5 0.3,-0.3 0.4,-0.3"
 internal const val P_81a827ad = "l-3.7,-0.9 -3.8,-1.6 -9.3,-3.5 -11.5,-4.9 -7.6,-3.1 -0.3,-0.2 -0.2,-0.2 0,-0.3 0,-0.3 0.2,-0.3 0.3,-0.2 0.3,0 0.3,0 7.7,3.1 11.5,4.5 9.2,3.9 3.8,1.5 3.4,1 3.1,-0.1 0.3,0.1 0.2,0.2 0.2,0.2 0.1,0.3 -0.1,0.4 -0.1,0.2 -0.3,0.2 -0.3,0.1"
 internal const val P_842d6ed5 = "l1.4,2.1 1,2.5 0.6,2.9 0.1,2.3 0.8,-1.1 2.3,-2.5 3,-2.1 3.2,-1.1 2.9,-0.3 0.6,0.5 0.1,0.5 -0.2,0.4 -0.5,0.4 -0.4,0.5 -0.4,0.4 -2.2,2.5 -4.3,4.2 1.9,-0.5 4.7,-0.3 2.8,0.2 2.4,0.5 0.8,0.4 1.5,0.2 0.9,0.6 1.3,0.3 0.9,0.7 1.3,0.4 0.7,0.8 1.4,0.5 0.3,0.3 0.1,0.3 -0.1,0.6 -0.2,0.3 -0.6,0.1 -1.5,-0.5 -0.9,0.2 -1.3,-0.3 -0.9,0.1 -1.3,-0.3 -0.8,0.2 -1.5,-0.2 -0.6,0.1 -4.2,-0.1 -5.2,0.2 3.3,2 2.2,1.8 1.7,1.7 0.5,0.8 1.2,1.2 0.4,0.9 1.1,1.2 0.3,1 1.1,1.3 0.2,1 1.3,1.6 0,0.5 -0.3,0.5 -0.5,0.2 -0.5,-0.2 -1.3,-1.5 -0.9,-0.3 -1.1,-1.3 -0.9,-0.3 -1.1,-1.2 -0.8,-0.3 -1.2,-1.1 -0.6,-0.3 -1.4,-1.1 -6.3,-4.2 -2.8,-1.5 -0.6,-0.5 -0.9,-0.3 -0.6,-0.6 -1.9,-0.5 -0.9,0.1 -1.3,-0.3 -0.8,0.1 -1.5,-0.3 -4.9,-0.3 -7.8,0 -1.5,0.2 -0.8,-0.2 -1.3,0.3 -0.9,-0.1 -1.4,0.3 -0.8,-0.2 -1.6,0.5 -0.4,-0.1 -0.3,-0.3 -0.1,-0.6 0.2,-0.5 1.6,-0.6 0.7,-0.8 1.3,-0.4 0.6,-0.5 1.6,-0.5 0.9,-0.6 1.5,-0.2 0.8,-0.4 2.4,-0.5 2.8,-0.2 4.8,0.3 -4.4,-3.5 -1.6,-1.5 -0.6,-0.3 -0.4,-0.5 -0.7,-0.3 -0.2,-0.8 0.2,-0.4 0.4,-0.3 3.1,0 3.4,0.9 3.3,1.8 2.8,2.4 -0.2,-4 0.5,-2.6 0.8,-2.4 0.5,-0.3"
 internal const val P_8532123a = "l0,25 -1440,0 0,-25"
 internal const val P_864b6490 = "l-0.2,-0.1 0,-0.2 0,-1.4 0.9,-1.9 1.9,-1.2 1.8,0 1.6,0.7 1.3,1.5 0.5,1.6 -0.1,1 -0.3,0.1"
 internal const val P_86a8d701 = "l1.4,0.5 -1.4,0.5 -3.9,0.4 -12.7,0.4 -12.7,-0.4 -3.9,-0.4 -1.4,-0.5 1.4,-0.5 3.9,-0.4 9.2,-0.3 10.4,0m-86.9,2.3l3.5,0.6 0.5,0.3 -0.5,0.3 -1.3,0.3 -5.2,0.6 -7.8,0.4 -9.2,0.1 -9.2,-0.1 -7.8,-0.4 -5.2,-0.6 -1.3,-0.3 -0.5,-0.3 0.5,-0.3 3.5,-0.6 6.7,-0.5 8.6,-0.2 13.9,0m145.7,10.4l2.8,0.4 1.7,0.4 0.6,0.4 -0.6,0.4 -1.7,0.4 -6.5,0.7 -9.7,0.4 -11.5,0.2 -11.5,-0.2 -9.7,-0.4 -6.5,-0.7 -1.7,-0.4 -0.6,-0.4 0.6,-0.4 1.7,-0.4 2.8,-0.4 8.2,-0.5 10.8,-0.4 17.4,0.2m85.5,12.8l2.2,0.6 0.8,0.5 -0.8,0.5 -2.2,0.6 -8.7,0.9 -13,0.6 -15.3,0.2 -15.3,-0.2 -13,-0.6 -8.7,-0.9 -2.2,-0.6 -0.8,-0.5 0.8,-0.5 2.2,-0.6 3.7,-0.5 11.1,-0.7 14.4,-0.4 23.1,0.1 13,0.6"
-internal const val P_886296a0 = "l23.5,2.1 14.6,1.7 10.4,2 5.6,1.5 2.1,0.8 1.5,0.8 0.8,1.1 -0.2,1.2 -1.1,1.1 -1.7,1.1 -2.2,1.1 -0.1,0.4 -0.9,1 -1.8,1.1 -4.7,2.2 -5.6,2 -6.3,1.8 -23.9,4.5 -4.5,1.5 0,0.3 0.2,0.6 0.8,0.6 1.5,0.8 5.4,1.7 7.1,1.6 7.9,1.3 7.8,0.8 4.6,0.3 25.3,0.3 0.6,0.3 0.1,0.9 -0.7,0.4 -20.3,-0.3 -9.6,-0.4 -8.1,-0.9 -11.6,-2.1 -6.5,-1.8 -2.5,-0.9 -1.8,-0.9 -1.1,-0.9 -0.4,-1.1 -2.2,1.2 -0.9,0.8 -0.5,0.8 -0.1,0.5 0.2,0.6 0.8,0.6 1.5,0.8 2.4,0.8 6.3,1.7 7.7,1.5 7.8,1.1 4,0.3 9.6,0.4 20.3,0.2 0.6,0.2 0.2,0.7 -0.2,0.5 -0.6,0.2 -15.4,-0.2 -9.9,-0.2 -8.8,-0.7 -7.8,-1.1 -7.7,-1.5 -6.5,-1.8 -2.5,-0.9 -1.7,-0.8 -1.2,-1 -0.5,-1.2 0.3,-1.3 0.7,-1 1.2,-1 3.1,-1.7 0.8,-0.9 1.1,-1 3.4,-1.8 4.9,-1.6 3.6,-0.8 20.6,-3.6 6.1,-1.7 5.7,-2 2.1,-0.9 -0.5,-0.7 -1.3,-0.8 -4.5,-1.5 -6.2,-1.5 -7.1,-1.3 -14.6,-1.9 -23.4,-2.3 -0.1,-0.2 23.5,2.1 14.6,1.7 10.4,2 5.6,1.5 2.1,0.8 1.4,0.8 0.8,1 3.3,-1.8 0.9,-0.9 0.1,-0.6 -0.5,-0.7 -1.3,-0.8 -4.5,-1.5 -6.2,-1.5 -7.1,-1.3 -14.6,-1.9 -23.4,-2.3m8.3,26.1l-1,0.7 5.8,-1.4 16.7,-2.8 7,-1.6 8.7,-2.9 4.5,-2 1.7,-1.1 -6.6,2.4 -6.2,1.8 -24,4.5 -2.7,0.8"
-internal const val P_88aa3bb4 = "l0.4,0.9 -0.4,0.9 -0.5,0.3 -23,0 -0.5,-0.3 -0.4,-0.9 0.4,-0.9 1.2,-0.9 2,-0.7 2.6,-0.5 3,-0.4 3.2,-0.1 3.2,0.1 3,0.4 2.6,0.5 2,0.7"
 internal const val P_88f2b02d = "l-0.2,0.9 -0.5,0.8 -0.7,0.5 -0.9,0.1 -0.9,-0.1 -0.7,-0.5 -0.5,-0.8 -0.2,-0.9 0.2,-0.8 0.5,-0.8 0.7,-0.5 0.9,-0.2 0.9,0.2 0.7,0.5 0.5,0.8"
 internal const val P_8ecd3f00 = "l0,0.7 -1440,0 0,-0.7"
 internal const val P_8f68f2bd = "l0,0.4 0,0.5 -0.2,0.4 -0.3,0.4 -0.3,0.3 -0.5,0.1 -0.4,0.1 -0.5,-0.1 -0.4,-0.1 -0.4,-0.3 -0.2,-0.4 -0.2,-0.4 -0.1,-0.5 0.1,-0.4 0.2,-0.4 0.2,-0.4 0.4,-0.3 0.4,-0.2 0.5,0 0.4,0 0.5,0.2 0.3,0.3 0.3,0.4m-22.2,6.1l0,0.5 0,0.5 -0.2,0.4 -0.3,0.3 -0.3,0.3 -0.5,0.2 -0.4,0.1 -0.5,-0.1 -0.4,-0.2 -0.4,-0.3 -0.2,-0.3 -0.2,-0.4 -0.1,-0.5 0.1,-0.5 0.2,-0.4 0.2,-0.3 0.4,-0.3 0.4,-0.2 0.5,-0.1 0.4,0.1 0.5,0.2 0.3,0.3 0.3,0.3"
@@ -2003,6 +2052,7 @@ internal const val P_92a3e241 = "l1440,0 0,1.2 -1440,0m0,20.6l1440,0 0,1.2 -1440
 internal const val P_92ab3624 = "l-4.3,13.9 -3.4,13.7 -1.6,9.2 -0.6,4.5 -0.4,5.4 -0.2,0.5 -0.7,0.7 -0.8,0.3 -0.7,-0.1 -0.8,-0.4 -0.6,-1 0.3,-5.3 1.7,-9.3 2.2,-9.3 2.8,-9.3 4.9,-13.8 0.4,-0.5 0.9,-0.2 0.6,0.3"
 internal const val P_953b3208 = "l0.8,-0.8 0.8,0.8 -0.8,0.8m-132.7,0l-0.6,-0.6 0.6,-0.6 0.6,0.6m120.7,1.1l-0.6,-0.6 0.6,-0.6 0.6,0.6m-81.5,4.7l-0.9,-0.9 0.9,-0.8 0.9,0.8m48.3,0.9l-0.6,-0.6 0.6,-0.6 0.6,0.6m-31.1,1.3l-0.8,-0.9 0.8,-0.9 0.9,0.9m30.2,2.2l-0.7,-0.7 0.7,-0.7 0.7,0.7m84.3,1.5l-1,-1.1 1,-1 1.1,1m-161.9,1.3l-1.1,-1.1 1.1,-1.1 1,1.1m-12.4,1.8l-0.7,-0.6 0.7,-0.7 0.7,0.7m67.5,1.4l-0.9,-0.9 0.9,-0.9 0.9,0.9m23.7,1.4l-0.1,-0.2 -0.9,0.9 -1,-1 1,-1 0.3,0.3 0.7,-0.7 0.9,0.8m-77.2,0.9l-0.6,-0.6 0.6,-0.5 0.5,0.5m61.3,0.9l-0.8,-0.7 0.8,-0.8 0.7,0.8m19.5,0.1l0.8,-0.8 0.8,0.8 -0.8,0.8m71.7,0.7l-0.8,-0.8 0.8,-0.8 0.8,0.8m-178.9,0.8l-0.7,-0.7 0.7,-0.7 0.7,0.7m15.3,1.9l-1.1,-1.1 1.1,-1.1 1.1,1.1m58.3,1.4l-1,-1 1,-1 1,1m6.3,0.9l-0.7,-0.7 0.7,-0.7 0.7,0.7m29.1,1.2l-0.6,-0.5 0.6,-0.6 0.6,0.6m-32.6,1.3l-0.8,-0.8 0.8,-0.7 0.7,0.7m36,1.2l-1,-1.1 1,-1 1.1,1m-13.2,0.8l-0.7,-0.6 0.7,-0.7 0.6,0.7m63.1,1.5l-0.5,-0.5 0.5,-0.5 0.5,0.5m-131.6,0.7l-0.5,-0.5 0.5,-0.5 0.5,0.5m106.8,1.3l-0.9,-0.9 0.9,-0.9 1,0.9m-107.4,1.1l-0.5,-0.5 0.5,-0.5 0.6,0.5m-6.6,1l-0.9,-0.8 0.9,-0.8 0.8,0.8m232.7,-15.9l0.9,-0.9 0.9,0.9 -0.9,1m3.6,-0.1l-0.5,-0.6 0.5,-0.5 0.6,0.5m17.1,2l-0.7,-0.7 0.7,-0.7 0.8,0.7m-53.4,1l-0.8,-0.9 0.8,-0.8 0.9,0.8m-46.3,1.1l-1.1,-1.1 1.1,-1.1 1.1,1.1m66.3,0.8l-0.6,-0.6 0.6,-0.6 0.5,0.6m31,1.5l-0.2,-0.3 0.8,-0.8 0.9,0.8 -1.2,1.5 -0.8,-0.8m8.1,1.8l-1.1,-1.1 1.1,-1.1 1,1.1m-29.6,2.6l-0.6,-0.7 0.6,-0.6 0.6,0.6m-43.8,1.8l-1,-0.9 1,-0.9 0.9,0.9m27.2,1.7l-1,-1 1,-0.9 0.9,0.9m-66.9,1.1l-0.6,-0.6 0.6,-0.7 0.7,0.7m20.9,1.7l-0.8,-0.8 0.8,-0.7 0.8,0.7m61.9,1l-0.8,-0.9 0.8,-0.9 0.9,0.9m-25.2,0.5l1,-0.9 0.9,0.9 -0.9,1m67.1,-0.2l-0.7,-0.6 0.7,-0.7 0.6,0.7m-56.5,1.5l-0.7,-0.6 0.7,-0.7 0.6,0.7m87.4,2l-0.9,-0.9 0.9,-0.9 0.9,0.9m-139.6,1.2l-1,-1 1,-1 1,1m-15.9,1l-1.1,-1 1.1,-1 1,1m63.1,1l-1,-0.9 1,-1 0.9,1m-37.9,1.3l-0.8,-0.8 0.8,-0.8 0.8,0.8m28.8,1.8l-0.5,-0.5 0.5,-0.5 0.5,0.5m-52.1,1.3l-0.9,-0.9 0.9,-1 1,1m9.4,-0.4l0.9,0.9 -0.9,0.9 -1.6,-1.4 0.6,-0.6 0.6,0.6m-1.3,1.7l-0.8,-0.8 0.8,-0.7 0.7,0.7m-23.5,1l-0.8,-0.8 0.8,-0.8 0.8,0.8m138.4,1.3l-1,-1 1,-1 1,1m89.9,-16.8l0.9,-0.8 0.8,0.8 -0.8,0.8m-4.9,-0.1l-0.6,-0.7 0.6,-0.6 0.7,0.6m104.8,0.9l-0.6,-0.6 0.6,-0.6 0.6,0.6m-71.2,0.8l-0.5,-0.6 0.5,-0.5 0.6,0.5m135.8,1.1l-0.6,-0.6 0.6,-0.7 0.7,0.7m-17.8,1.4l-0.8,-0.8 0.8,-0.7 0.7,0.7m-123.5,0.9l-0.5,-0.5 0.5,-0.5 0.5,0.5m80.8,1.7l-1,-1 1,-0.9 0.9,0.9m40.4,4.2l-0.9,-0.9 0.9,-0.8 0.8,0.8m-128.4,1.4l-0.6,-0.6 0.6,-0.6 0.6,0.6m120.2,1.1l-0.8,-0.8 0.8,-0.9 0.9,0.9m-61.2,0.7l-0.6,-0.6 0.6,-0.7 0.7,0.7m24.4,1.4l-0.6,-0.7 0.6,-0.6 0.7,0.6m-93.7,1.3l-1.1,-1.1 1.1,-1 1,1m107.2,1.1l-0.6,-0.6 0.6,-0.6 0.6,0.6m-5.1,1.2l0.5,-0.5 0.5,0.5 -0.5,0.6m-72.1,0.6l-0.9,-0.9 0.9,-1 1,1m28.6,0.9l-0.5,-0.5 0.5,-0.5 0.5,0.5m15.5,0.8l-0.8,-0.8 0.8,-0.7 0.8,0.7m-10.6,1.5l-0.9,-0.9 0.9,-1 1,1m-82.9,0.8l-0.7,-0.8 0.7,-0.7 0.8,0.7m31,1.9l-0.9,0.9 -1.6,-1.5 1,-1m-34.3,2l-1,-1 1,-1 1,1m-59.8,2.2l-0.6,-0.5 0.6,-0.6 0.5,0.6m184,0.6l-0.6,-0.5 0.6,-0.5 0.5,0.5m-73.1,1.5l-0.6,-0.6 0.6,-0.6 0.5,0.6m94.3,0.8l-0.6,-0.6 0.6,-0.6 0.6,0.6m-35.9,1.5l-0.9,-0.9 0.9,-0.8 0.9,0.8m-31.5,1.4l-0.6,-0.6 0.6,-0.6 0.6,0.6m121.1,-16.3l1.1,-1 1,1 -1,1.1m-21.4,0.4l-1,-1 1,-1 1,1m14.8,2.9l-0.7,-0.7 0.7,-0.6 0.6,0.6m73.7,1l-0.9,-1 0.9,-0.9 1,0.9m-61.3,0.9l-0.6,-0.6 0.6,-0.7 0.6,0.7m-21.7,1l-0.9,-0.9 0.9,-0.9 0.9,0.9m53.8,3.1l-1,-1 1,-1.1 1.1,1.1m-65.8,1.2l-1,-1 1,-1.1 1,1.1m59.1,1.3l-0.7,-0.7 0.7,-0.8 0.8,0.8m45.5,1.9l-0.8,-0.8 0.8,-0.8 0.8,0.8m-108.6,0.8l-0.7,-0.8 0.7,-0.7 0.8,0.7m93,1.9l-0.8,-0.8 0.8,-0.8 0.8,0.8m2.8,1.3l-0.9,-0.9 0.9,-0.9 0.9,0.9m-53.9,0.6l-0.5,-0.5 0.5,-0.5 0.5,0.5m15.7,1l-0.9,-0.9 0.9,-0.8 0.9,0.8m-71.8,1.5l0.8,-0.7 0.7,0.7 -0.7,0.7m2.6,0.4l-1,-1 1,-1 1,1m37.3,1.8l-1,-1.1 1,-1.1 1.1,1.1m91.4,0.8l-0.5,-0.6 0.5,-0.5 0.5,0.5m-33.7,0.8l-0.6,-0.6 0.6,-0.6 0.6,0.6m-7.6,1.5l-1.1,-1 1.1,-1.1 1,1.1m-6.2,1.3l-0.7,-0.6 0.7,-0.7 0.6,0.7m-83.9,1.1l-0.9,-0.9 0.9,-0.9 0.9,0.9m99,1.2l-0.8,-0.8 0.8,-0.7 0.7,0.7m16.6,1.6l-0.6,-0.7 0.6,-0.6 0.7,0.6m-12.1,1.1l-0.7,-0.7 0.7,-0.7 0.7,0.7m-4.6,1.2l-0.8,-0.9 0.8,-0.8 0.9,0.8m-23.5,1.2l-0.8,-0.7 0.8,-0.7 0.7,0.7m41.5,1.2l-0.8,-0.9 0.8,-0.9 0.9,0.9m-23.3,1l-0.9,-0.8 0.9,-0.9 0.9,0.9"
 internal const val P_98673a16 = "l0.4,0 0.2,0.2 0.1,0.3 0,0.3 -5.2,6.4 -15.5,28.7 0.7,0.5 0.1,0.2 0,0.2 -0.2,0.1 -0.2,0.1 -0.7,-0.4 -1,1.7 -0.2,0.1 -0.2,0 -0.2,-0.2 0,-0.2 0.9,-1.8 -0.7,-0.4 -0.1,-0.2 0,-0.2 0.2,-0.1 0.2,-0.1 0.8,0.4 12.8,-24.3 -16.4,20 0.6,0.6 0,0.2 0,0.2 -0.2,0.1 -0.2,0 -0.7,-0.5 -1.2,1.5 -0.3,0.1 -0.3,-0.2 0,-0.3 1.2,-1.6 -0.6,-0.5 -0.1,-0.2 0.1,-0.2 0.2,-0.2 0.2,0 0.7,0.6 19.4,-24.2 3.1,-5.9 0.2,-0.1 0.2,-0.1 0.4,0.1 0.1,0.2 0.1,0.4 -0.4,0.8 1.5,-1.9"
+internal const val P_98c42a24 = "l2.4,-1.6 2,-1.9 2.3,-0.7 2.3,0.4 2.7,-1.5 3,-0.4 2.4,1.3 2,-0.2 5.7,2.8 2.6,1.8"
 internal const val P_98f138c8 = "l32,0.5 56,-2.5 24,-0.4 80,3 16,-0.2 48,-2.3 24,-0.5 16,0.3 64,2.7 24,-0.4 40,-2 24,-0.6 24,0.5 48,2.3 16,0.2 80,-3 24,0.4 40,2 24,0.6 16,-0.3 64,-2.7 24,0.4 40,2 24,0.6 16,-0.2 48,-2.3 24,-0.5 16,0.3 64,2.7 24,-0.4 40,-2 24,-0.6 24,0.5 48,2.3 16,0.2 80,-3 24,0.4 40,2 24,0.6 24,-0.6 32,-1.6 0,68.7 -1440,0"
 internal const val P_99419a72 = "l-3.7,-1.5 -0.3,-0.2 -0.3,-0.5 -0.1,-0.7 0,-0.3 1.8,-7.4 0.2,-0.6 0.2,-0.2 0.5,-0.3 3,-1.5 0.6,-0.1 0.3,0 2.2,0.6 0.5,0.3 0.4,0.5 0.1,0.3 0.1,0.7 -3.6,10.3 -0.4,0.5 -0.6,0.2 -0.3,0.1"
 internal const val P_995924e7 = "l-0.2,-0.1 -0.1,-0.2 0.1,-1.4 0.9,-1.8 1.9,-1.2 1.8,-0.1 1.6,0.7 1.3,1.6 0.4,1.6 0,0.9 -0.3,0.2"
@@ -2012,13 +2062,15 @@ internal const val P_a17a07c0 = "l-0.7,-0.2 0,-6.7 3,9.1 2.8,6.5 -2.2,-1.5 -0.1,
 internal const val P_a197385d = "l-2.7,1.7 0,-71.1 4.8,14.6 4.4,10.6 -3.5,-2.6 -0.7,1.3 2.3,4.9 6.8,11.2 -5.4,-2.7 -1.6,1.9 2.3,4.2 8.7,12.1 -6.9,-2.9 -2.5,2.4 2.8,4.5 10.7,13 -8.4,-3.1 -4.5,3.7"
 internal const val P_a3d1a899 = "l8.2,-1 9.4,0 10,1.4 13.8,0.4 8.1,1 9.7,-1.4 31.3,0.2 8.9,-0.4 6.5,-1.3 9,-0.5 9,0.5 4.1,0.7 15.4,0.3 10.5,1.3 12,-0.9 11.1,0.8 16.4,0.2 7,-0.3 7.5,-1.7 9,-0.5 9.2,0.5 13.8,-0.1 16.8,1.2 6.5,-0.7 9.4,0 9.5,1.3 18.3,0.7 2.4,0 3.4,-1 8,-0.9 21.7,-0.3 20.8,0.4 4.2,-0.7 9,-0.5 9,0.5 5.6,1.1 13.9,0.3 8.5,1.1 9.3,-1.3 31.2,0.3 8.7,-0.4 6.8,-1.4 9,-0.5 12.7,1.1 10.3,0 10.3,0.7 9.9,1.3 3.4,1 0.4,0.6 -0.4,0.6 -3.4,0.9 -5.8,0.6 -27.7,-0.2 -9.7,0.6 -12.8,-1.1 -9.7,1.3 -14.6,0.4 -4.9,0.8 -9,0.5 -9,-0.5 -5.6,-1 -41.1,-0.2 -10.7,-1.6 -7.1,0.7 -13.7,0.4 -5.8,1.1 -9,0.5 -12.1,-1 -15.9,0.8 -27.7,0 -8,-1 -3.8,-1.1 -4.9,-0.2 -16.5,0.5 -4.1,0.6 -9,0.5 -11.2,-0.8 -11.3,1.2 -17.4,0.3 -11.1,0.8 -9,-0.5 -7.2,-1.6 -8.2,-0.4 -17.4,0.1 -9.2,0.5 -9,-0.5 -4.2,-0.7 -9.3,1.3 -14.3,0.3 -5.2,1 -9,0.5 -9,-0.5 -5.1,-0.9 -41.6,-0.2 -8,-0.9 -3,-0.8 -12.3,0.9 -8.4,0.1 -9.9,1.4 -9.4,0 -7,-0.8 -16.3,0.9 -15.4,-0.1 -7.6,0.3 -9,-0.4 -7.5,-1.8 -5.6,-0.2 -16.3,0.4 -12.6,1 -11.4,-0.9 -11.1,1.3 -16.6,0.3 -11.9,1 -9,-0.5 -7,-1.5 -10.2,-0.7 -2.1,-0.4 -1.7,-1.1 1.7,-1.1 2.1,-0.5 5.8,-0.5 8,0.1 12.4,-1 10.4,0.6 16.7,0.2 7.5,-0.3 7.4,-1.7 9,-0.5 9.8,0.6 13.2,-0.1 16.9,1.3 6.4,-0.6 9.4,0 9.2,1.2 17.4,0.6 3.4,0 3.6,-1.1 8,-1 21.7,-0.2"
 internal const val P_a604c4e7 = "l0,50.3 -1440,0 0,-41.2 24,-1.6 56,-6.3 24,-1.6 16,-0.3 24,1 72,7.6 16,1.1 16,0.3 16,-0.4 16,-1.1 64,-7 16,-1.1 16,-0.4 16,0.3 16,1 64,7 16,1.2 16,0.5 16,-0.2 16,-0.9 64,-7 16,-1.2 16,-0.7 16,0.2 16,0.8 72,7.6 16,1.1 16,0.3 16,-0.4 16,-1.1 64,-7 16,-1.1 16,-0.4 16,0.3 16,1 64,7 16,1.2 16,0.5 16,-0.2 16,-0.9 64,-7 16,-1.2 16,-0.7 16,0.2 16,0.8 72,7.6 16,1.1 16,0.3 16,-0.4 16,-1.1 56,-6.2 16,-1.4 24,-0.9"
+internal const val P_a61a81c2 = "l3.1,-2.1 2.8,-2.7 3.2,-0.9 3.2,0.6 3.6,-2.1 4.1,-0.6 3.2,1.8 2.7,-0.3 7.8,3.9 3.6,2.4"
 internal const val P_a75ca6e6 = "l-0.1,-0.6 1,-0.3 2.9,-0.7 2.9,-0.5 0.4,-0.9 0.5,-0.7 0.8,-0.7 1,-0.7 1.1,-0.7 1.4,-0.6 1.5,-0.6 1.6,-0.5 3.8,-0.8 4.1,-0.6 4.5,-0.3 4.4,0 2.3,0.1 4.3,0.4 4,0.8 1.8,0.4 1.6,0.5 1.5,0.6 1.4,0.6 1.1,0.7 1,0.7 0.4,0.4 3.2,0.3 1.7,0.3 1.6,0.3 2.8,0.9 2.4,1 0.9,0.6 0.8,0.6 0.6,0.6 0.5,0.7 0.3,0.6 0.1,0.7 -0.1,0.2 -1.5,0.5 -1.4,0.4 -3.3,0.6 -1.8,0.2 -3.6,0.3 -3.7,0 -3.6,-0.3 -3.5,-0.5 -1.6,-0.3 -2.8,-0.9 -1.3,-0.5 -1.2,-0.6 -3,0 -0.8,0.6 -1.9,1.1 -1.1,0.4 -2.7,0.8 -1.5,0.3 -3.2,0.5 -3.3,0.2 -3.5,0 -3.3,-0.2 -3.2,-0.5 -1.5,-0.3 -2.7,-0.8 -2.1,-0.9 -0.9,-0.6 -0.8,-0.5 -0.5,-0.6 -0.5,-0.6"
 internal const val P_a9a60e79 = "l0,1.6 -1440,0 0,-1.6"
 internal const val P_aa6012f5 = "l0.3,0.4 0.1,0.4 0.5,0.5 0.3,0.7 0.5,0.7 0.2,0.7 0.4,0.6 0.2,0.9 0.5,1 0.1,0.8 0.3,0.7 0.3,2.1 0.2,2.8 0.9,-1.3 1.5,-1.7 1.5,-1.4 2,-1.6 0.8,-0.4 1,-0.7 0.4,-0.2 0.6,-0.1 0.7,-0.5 0.4,-0.1 0.9,-0.2 0.9,-0.3 0.3,-0.1 0.7,0.1 0.4,-0.2 0.5,-0.1 0.8,0.2 0.4,-0.2 0.5,0 0.5,0.2 0.3,0.4 0.1,0.5 -0.1,0.3 -0.1,0.3 -0.3,0.3 -0.4,0.2 -0.4,0.7 -0.6,0.4 -0.4,0.6 -0.7,0.6 -0.3,0.5 -0.3,0.3 -0.6,0.5 -0.5,0.7 -0.9,0.7 -0.6,0.8 -1,0.8 -2.8,2.8 1.1,-0.1 0.7,-0.3 0.6,-0.1 3,-0.3 2.8,-0.1 3.5,0.3 0.9,0.3 2.1,0.2 0.5,0.2 0.5,0.3 1.9,0.4 0.7,0.4 0.4,0.3 1.7,0.4 0.6,0.4 0.4,0.5 1.7,0.5 0.4,0.3 0.5,0.6 1.7,0.6 0.4,0.4 0.2,0.4 0,0.4 -0.1,0.3 -0.3,0.3 -0.2,0.2 -0.5,0.1 -2,-0.6 -0.5,0.2 -0.5,0 -1.7,-0.5 -0.4,0.2 -0.7,0 -1.7,-0.3 -1,0.2 -1.8,-0.3 -0.8,0.2 -2.1,-0.2 -1,0.1 -2.1,-0.1 -3.8,0.1 -2.7,0.2 1.9,1.1 2.2,1.4 2.8,2.3 0.4,0.6 1.7,1.5 0.3,0.4 0.3,0.6 1.5,1.5 0.4,0.7 0.1,0.4 1.4,1.5 0.3,0.6 0.1,0.7 1.4,1.6 0.2,0.5 0,0.7 1.6,2 0,0.3 0,0.4 -0.1,0.3 -0.3,0.2 -0.2,0.2 -0.4,0.1 -0.3,-0.1 -0.3,-0.1 -1.7,-1.9 -0.6,-0.1 -0.4,-0.3 -1.5,-1.6 -0.4,-0.1 -0.6,-0.3 -1.5,-1.4 -0.6,-0.2 -0.3,-0.2 -1.6,-1.4 -0.7,-0.4 -1.7,-1.4 -0.9,-0.4 -1.7,-1.3 -3,-2 -1.6,-1 -0.8,-0.5 -1.6,-0.9 -0.5,-0.5 -1.3,-0.5 -0.7,-0.7 -1.2,-0.3 -0.3,-0.2 -0.5,-0.5 -0.9,-0.2 -1.4,-0.5 -0.4,0.1 -0.7,0.1 -1.7,-0.5 -1,0.2 -1.9,-0.4 -0.8,0.1 -2.1,-0.3 -1,0.1 -2.2,-0.2 -3.8,-0.1 -2,0.1 -1,-0.1 -2.2,0.2 -0.7,-0.2 -1.9,0.3 -1,-0.2 -1.7,0.3 -0.7,0 -0.4,-0.2 -1.6,0.5 -0.6,0 -0.5,-0.2 -1.9,0.6 -0.4,-0.1 -0.3,-0.1 -0.3,-0.4 -0.1,-0.3 -0.1,-0.4 0.1,-0.3 0.2,-0.3 0.5,-0.2 1.6,-0.6 0.4,-0.6 0.4,-0.3 1.7,-0.5 0.4,-0.5 0.3,-0.3 0.7,-0.2 1.3,-0.3 0.4,-0.3 0.7,-0.4 1.9,-0.4 0.6,-0.3 0.4,-0.2 2.2,-0.2 0.8,-0.3 3.5,-0.3 2.8,0.1 3.2,0.3 -1.4,-1.2 -1.1,-0.7 -0.7,-0.7 -1.1,-0.7 -0.5,-0.6 -0.8,-0.5 -0.6,-0.7 -0.9,-0.5 -0.4,-0.6 -0.8,-0.4 -0.4,-0.7 -0.6,-0.2 -0.3,-0.2 -0.2,-0.2 -0.1,-0.4 0,-0.5 0.3,-0.4 0.4,-0.3 0.6,0 0.5,0.1 0.8,-0.2 0.5,0 0.5,0.2 0.7,-0.1 0.3,0 1,0.3 0.9,0 0.4,0.1 0.8,0.4 0.7,0.1 0.4,0.1 1.1,0.7 0.8,0.2 2.3,1.5 1.6,1.2 1.9,1.7 -0.2,-2.8 0,-0.5 0.1,-0.7 -0.1,-0.9 0.2,-1 0.1,-0.9 0.2,-0.7 0,-0.7 0.4,-0.8 0.1,-0.7 0.3,-0.6 0,-0.4 0.3,-0.5 0.2,-0.2 0.5,-0.2 0.3,0"
-internal const val P_abafd45f = "l0.3,0.6 -0.3,0.6 -0.3,0.2 -15,0 -0.3,-0.2 -0.3,-0.6 0.3,-0.6 0.8,-0.5 1.3,-0.5 3.6,-0.6 2.1,-0.1 2.1,0.1 3.6,0.6 1.3,0.5"
+internal const val P_adb16a94 = "l16.3,0.5 14.4,0.9 3.5,0.4 5.6,1 2.4,0.6 3.8,1.3 1.3,0.7 0.9,0.8 0.3,0.8 -0.5,0.9 -1.1,0.7 -1.6,0.7 -4.6,1.5 -0.4,0.5 -1,0.7 -1.6,0.7 -4.2,1.3 -9.3,2.4 -10.7,1.8 1.2,0.8 1.5,0.7 5.2,1.6 28.3,6 5.7,1.4 2.9,1 3.3,1.7 8.4,3.3 0.4,0.5 -0.1,0.6 -0.4,0.4 -0.5,0 -8.5,-3.5 -3.2,-1.8 -5,-1.5 -27.5,-5.9 -7.2,-1.9 -3.9,-1.5 -1.1,-0.7 -0.8,-0.9 -4.1,0.9 -1.3,0.5 -1.2,0.9 0,0.5 1.4,1.1 1.6,0.7 5.1,1.6 28.4,5.9 5.7,1.5 2.9,0.9 3.2,1.8 8.4,3.3 0.4,0.5 0,0.5 -0.4,0.4 -0.6,0.1 -8.4,-3.5 -3.3,-1.8 -2.6,-0.9 -5.5,-1.4 -19.6,-4.1 -8.9,-2 -3.1,-0.9 -3.8,-1.5 -1.2,-0.7 -0.7,-0.9 -0.3,-0.8 0.4,-1 1.5,-1.2 1.5,-0.6 4.3,-0.9 0.3,-0.6 0.6,-0.6 1.1,-0.7 3.5,-1 14.2,-2.4 8.3,-2 -0.1,-0.1 -1.9,-1.3 -3.6,-1.4 -5,-1.2 -2.9,-0.5 -12.8,-1 -21.2,-1 -0.1,-0.3 21.3,0.8 12.8,1.1 5.6,1 4.5,1.2 3,1.4 0.9,0.7 0.2,0.4 5.9,-1.9 0.9,-0.6 0.3,-0.4 -0.2,-0.4 -0.7,-0.6 -2.8,-1.4 -4.5,-1.3 -5.5,-1 -7.8,-0.8 -26.2,-1.3m13.4,17l7.8,-1.2 5.1,-1 9.1,-2.4 3.7,-1.4 -7.4,1.8 -14.1,2.5 -2,0.5"
 internal const val P_b0adc014 = "l40,3.8 16,0.7 16,0.2 24,-1.1 64,-6 16,-0.7 16,-0.2 24,1.1 64,6 16,0.7 16,0.2 24,-1.1 64,-6 16,-0.7 16,-0.2 24,1.1 64,6 16,0.7 16,0.2 24,-1.1 64,-6 16,-0.7 16,-0.2 24,1.1 64,6 24,0.9 16,-0.2 16,-0.9 64,-6 16,-0.7 16,-0.2 24,1.1 64,6 24,0.9 16,-0.2 16,-0.9 56,-5.4 16,-1 16,-0.5 16,0.2 16,0.9 56,5.4 16,1 16,0.5 16,-0.2 16,-0.9 48,-4.7 24,-1.7 16,-0.5 16,0.2 16,0.9 24,2.2 0,42.7 -1440,0"
 internal const val P_b2603337 = "l0.2,-0.6 0.7,-0.9 11.3,-10.2 5.3,-3.9 1,-0.6 3.1,-3.3 0.2,-0.3 0.3,-0.7 0.1,-1.6 0.3,-1.2 0.6,-1 0.3,-0.5 0.9,-0.9 1,-0.6 1.1,-0.5 1.2,-0.2 1.2,0 1.1,0.2 1.1,0.5 1,0.7 0.8,0.8 0.6,0.9 0.3,0.6 0.2,0.6 0.2,1.1 0.1,0.7 -0.1,1.1 -0.2,0.6 -0.4,1 -0.7,1.1 -0.8,0.8 -0.5,0.3 -1.1,0.6 -1.4,0.5 -0.5,0.4 -2.4,3.6 -0.5,0.5 -1,0.8 -0.2,0.3 -0.3,0.7 0,0.7 0.5,2.1 1.6,4.2 0.3,0.6 9.1,7 1.8,0.9 0.4,0.2 0.4,0.6 0.2,0.6 -0.1,0.5 -0.3,0.6 -0.4,0.4 -0.5,0.2 -0.6,0.1 -0.5,-0.1 -1.1,-0.6 -0.8,-0.5 -10.4,-4.6 -0.4,-0.3 -0.4,-0.4 -0.2,-0.5 -1.9,-6.1 -0.4,-0.5 -0.6,-0.4 -0.4,-0.1 -0.7,0.1 -0.6,0.3 -6.7,5.2 -0.5,0.6 -0.2,0.7 0.1,0.7 0.4,0.7 9.4,10.4 0.4,0.6 0.2,0.6 0.2,0.8 -0.2,0.8 -4.8,16 0,0.8 0.2,0.7 0.5,0.5 4.9,2.1 0.3,0.2 0.2,0.3 0.1,0.5 -0.1,0.5 -0.4,0.4 -0.5,0.1 -10.8,0.1 -0.5,-0.1 -0.5,-0.4 -0.1,-0.7 0.1,-0.5 2,-2.3 0.2,-0.3 0.3,-0.6 1.8,-9.9 0,-0.3 -0.3,-0.7 -0.2,-0.3 -0.6,-0.3 -0.7,-0.2 -0.4,0.1 -0.6,0.3 -5.8,4.1 -0.3,0.2 -0.4,0.6 -0.1,0.6 0,0.4 0.1,0.3 0.4,0.6 2.8,2.1 0.3,0.4 0.1,0.4 0,0.4 -0.2,0.4 -0.4,0.2 -0.3,0.1 -0.4,0 -10.4,-2.5 -0.4,-0.2 -0.3,-0.3 -0.2,-0.4 0,-0.4 0.1,-0.4 0.3,-0.3 3.3,-2.3 11.4,-9.9 0.4,-0.6 0.2,-0.7 -0.1,-0.7 -0.4,-0.6 -8.5,-9.6 -0.8,-0.7 -1.2,-1.5 -0.4,-0.7 -0.2,-0.7 -0.1,-0.7"
 internal const val P_b3788a81 = "l-0.4,0.6 -0.6,0.4 -0.4,0 -0.3,0 -0.7,-0.4 -0.3,-0.6 -0.1,-0.4 0.1,-0.3 0.3,-0.7 0.7,-0.3 0.3,-0.1 0.4,0.1 0.6,0.3 0.4,0.7"
+internal const val P_b3d77fc4 = "l1.6,-1 1.4,-1.4 1.5,-0.4 1.6,0.3 1.9,-1.1 2,-0.3 1.6,0.9 1.4,-0.1 3.8,1.9 1.9,1.2"
 internal const val P_b3d866f5 = "l-0.2,-0.1 -0.1,-0.2 0.1,-1.4 0.9,-1.9 1.8,-1.2 1.8,-0.1 1.6,0.7 1.4,1.6 0.4,1.5 0,1 -0.3,0.1"
 internal const val P_b4775a4c = "l-4.3,0.6 -17.1,0.8 -12.4,0.2 -8.3,0.3 -0.2,0 -0.3,-0.2 -0.1,-0.2 -0.1,-0.2 0.1,-0.3 0.1,-0.2 0.2,-0.2 0.3,0 8.3,-0.3 12.4,-0.6 17,-0.4 3.9,-0.6 3.1,-1.2 0.2,-0.1 0.3,0.1 0.2,0.1 0.2,0.3 0,0.2 -0.1,0.3 -0.1,0.2m-17.9,11.8l-3.9,-0.6 -4.5,-1 -10.9,-2.4 -11.1,-2.7 -7.4,-1.7 -0.2,-0.1 -0.2,-0.2 -0.1,-0.3 0,-0.3 0.1,-0.2 0.2,-0.2 0.3,-0.1 0.3,0 7.4,1.7 11.1,2.4 10.8,2.7 4.5,1 3.6,0.5 2.9,0 0.3,0 0.3,0.2 0.1,0.2 0.1,0.3 -0.1,0.2 -0.1,0.3 -0.2,0.1 -0.3,0.1"
 internal const val P_b50f30f2 = "l-1.5,-0.4 -0.1,-0.7 3,-0.9 5.1,-0.6 4.1,-0.1 2.3,0.4 1.4,0.9 0.1,0.2 0,0.9 -0.9,-0.5 -2.2,-0.4 -4.2,0.1 -5.1,0.6m35.8,0.5l-1.5,-0.4 -0.1,-0.7 3.1,-0.9 5,-0.6 4.1,-0.1 2.3,0.4 1.4,0.9 0.1,0.2 0,0.9 -0.9,-0.5 -2.2,-0.4 -4.2,0.1 -5,0.6m35.7,0.5l-1.5,-0.4 -0.1,-0.7 3.1,-0.9 5,-0.6 4.1,-0.1 2.3,0.4 1.4,0.9 0.1,0.2 0,0.9 -0.9,-0.5 -2.2,-0.4 -4.2,0.1 -5,0.6m35.8,0.5l-1.6,-0.4 -0.1,-0.7 3.1,-0.9 5,-0.6 4.2,-0.1 2.2,0.4 1.4,0.9 0.1,0.2 0,0.9 -0.9,-0.5 -2.2,-0.4 -4.1,0.1 -5.1,0.6m-134.4,3.7l-1.6,-0.4 0,-0.7 3,-0.9 5.1,-0.6 4.1,-0.1 2.3,0.4 1.4,0.9 0.1,0.2 0,0.9 -0.9,-0.5 -2.2,-0.4 -4.2,0.1 -5.1,0.6m35.8,0.5l-1.5,-0.4 -0.1,-0.7 3.1,-0.9 5,-0.6 4.1,-0.1 2.3,0.4 1.4,0.9 0.1,0.2 0,0.9 -0.9,-0.5 -2.2,-0.4 -4.2,0.1 -5,0.6m35.7,0.5l-1.5,-0.4 -0.1,-0.7 3.1,-0.9 5,-0.6 4.1,-0.1 2.3,0.4 1.4,0.9 0.1,0.2 0,0.9 -0.9,-0.5 -2.2,-0.4 -4.2,0.1 -5,0.6m35.7,0.5l-1.5,-0.4 -0.1,-0.7 3.1,-0.9 5,-0.6 4.1,-0.1 2.3,0.4 1.4,0.9 0.1,0.2 0,0.9 -0.9,-0.5 -2.2,-0.4 -4.1,0.1 -5.1,0.6"
@@ -2027,14 +2079,17 @@ internal const val P_b5c4d906 = "l0.1,-0.2 -0.7,0.2 -0.1,0 -0.4,0.9 -1.7,0 2.8,-
 internal const val P_b66ca308 = "l-0.7,0.9 -1.9,0 2.6,-6.3 2.9,-8.7 2.9,8.7 2.6,6.3 -2.1,-1.5 -0.4,0.7 1.3,2.9 4.1,6.7 -3.2,-1.6 -1,1.1 1.4,2.5 5.2,7.2 -4.1,-1.7 -1.5,1.4 1.7,2.7 6.3,7.7 -5,-1.8 -2.7,2.2 -3.9,-2.2 -3.4,2.2 -4,-2.2 -2.9,1.8 -4.5,0 6.3,-7.7 2.5,-3.9 -0.3,-0.2 -2.4,1.7 -3.7,0 5.2,-7.2 2,-3.6 -0.1,0 -1.8,1.6 -2.9,0 4.1,-6.7"
 internal const val P_b6728663 = "l-0.6,0.7 -1.7,0 2.3,-5.4 2.5,-7.5 2.5,7.5 2.3,5.4 -1.9,-1.3 -0.3,0.7 1.2,2.5 3.4,5.7 -2.7,-1.3 -0.9,0.9 1.2,2.2 4.5,6.2 -3.5,-1.5 -1.3,1.3 1.4,2.2 5.5,6.7 -4.3,-1.6 -2.3,2 -3.4,-2 -3,2 -3.4,-2 -2.5,1.6 -3.9,0 5.5,-6.7 2.1,-3.3 -0.3,-0.2 -2,1.5 -3.2,0 4.5,-6.2 1.7,-3.1 -1.7,1.3 -2.4,0 3.4,-5.7"
 internal const val P_b7d41b2f = "l-0.1,-0.7 0.2,-0.8 0.3,-0.7 0.5,-0.6 0.4,-0.4 0.7,-0.5 0.8,-0.4 0.8,-0.2 0.9,-0.1 0.9,0.1 0.8,0.2 0.8,0.4 0.7,0.5 0.6,0.6 0.4,0.6 0.2,0.5 -0.1,0.4 -0.3,0.1 -8,1.3 -0.4,0"
+internal const val P_b7f18e52 = "l3.9,-2.6 3.4,-3.3 4,-1.1 3.9,0.7 4.5,-2.6 5,-0.7 4,2.2 3.3,-0.3 9.6,4.8 4.5,2.9"
+internal const val P_b82d686b = "l-10,-1.8 5.4,0.2 -12.2,-2 7,0.3 -14.2,-2.1 26,0 -2.9,1.9 5.4,-0.1 -1.9,1.8 3.9,0 -0.7,1.7 2.1,-0.1 1.7,2.8 -12.6,-2.8"
 internal const val P_b923bd77 = "l0,46.7 -1440,0 0,-46.7 40,3.8 16,0.7 16,0.2 24,-1.1 64,-6 16,-0.7 16,-0.2 24,1.1 64,6 16,0.7 16,0.2 24,-1.1 64,-6 16,-0.7 16,-0.2 24,1.1 64,6 16,0.7 16,0.2 24,-1.1 64,-6 16,-0.7 16,-0.2 24,1.1 64,6 24,0.9 16,-0.2 16,-0.9 64,-6 16,-0.7 16,-0.2 24,1.1 64,6 24,0.9 16,-0.2 16,-0.9 56,-5.4 16,-1 16,-0.5 16,0.2 16,0.9 56,5.4 16,1 16,0.5 16,-0.2 16,-0.9 56,-5.4 24,-1.3 24,0"
+internal const val P_ba3c457c = "l2.5,-1.6 2.1,-2.1 2.4,-0.7 2.4,0.5 2.9,-1.6 3.1,-0.5 2.5,1.4 2,-0.2 6,2.9 2.8,1.9"
 internal const val P_bb6f90d5 = "l32,0.5 56,-2.5 24,-0.4 80,3 16,-0.2 48,-2.3 24,-0.5 16,0.3 64,2.7 24,-0.4 40,-2 24,-0.6 24,0.5 48,2.3 16,0.2 80,-3 24,0.4 40,2 24,0.6 16,-0.3 64,-2.7 24,0.4 40,2 24,0.6 16,-0.2 48,-2.3 24,-0.5 16,0.3 64,2.7 24,-0.4 40,-2 24,-0.6 24,0.5 48,2.3 16,0.2 80,-3 24,0.4 40,2 24,0.6 24,-0.6 32,-1.6 0,72.7 -1440,0"
-internal const val P_bc21c812 = "l0.6,0.3 0.3,0.6 -0.3,0.6 -0.6,0.2 -0.6,-0.2 -0.2,-0.6 0.2,-0.6m5.6,1.5l0.8,0.3 0.4,0.8 -0.4,0.9 -0.8,0.3 -0.8,-0.3 -0.4,-0.9 0.4,-0.8m6,-0.8l0.9,0.4 0.4,0.5 -0.1,1 -0.9,0.6 0.2,0.5 2.6,0.5 3.6,1.2 3.4,1.6 1.6,1.2 3.6,3.1 7,7.5 0,0.8 -10.3,0.6 -8.5,-0.1 -7.2,-0.4 -3.8,-0.5 -1.2,-0.4 -0.5,-0.5 0,-0.7 0.4,-0.7 2,-2.4 0.3,-0.7 0,-0.7 -0.5,-0.6 -1.8,-1.1 -4.9,-2.1 1.6,-1.1 -0.7,0 -0.4,-0.3 -0.4,-0.7 0.2,-0.5 0.6,-0.5 0.8,0.1 0.5,0.6 -0.2,0.9 2.2,-1.6 2.9,-1.7 1.5,-0.6 1.5,-0.3 1.6,-0.1 0.4,-0.6 0.5,-0.3 -0.2,-0.6 0.2,-0.7 0.5,-0.5m-14.4,2.6l0.8,0.3 0.3,0.8 -0.3,0.7 -0.8,0.3 -0.7,-0.3 -0.3,-0.7 0.3,-0.8m-0.8,3.8l0.7,0.3 0.3,0.7 -0.3,0.7 -0.7,0.3 -0.8,-0.3 -0.3,-0.7 0.3,-0.7m-2.2,1.1l0.7,-0.1 0.5,0.4 0,0.6 -0.3,0.5 -0.7,0.1 -0.5,-0.4 -0.1,-0.6"
 internal const val P_bc70aba9 = "l1.6,-5.4 0,5.4m-3.6,0l0,-5.4 1.6,5.4m-3.6,0l-1.6,-5.4 3.2,5.4m20.7,0l-1.6,0 -1.6,-5.2m7.2,5.2l-1.6,0 1.6,-5.2m-3.6,5.2l0,-5.2 1.6,5.2m-132.6,0l-1.6,-5 3.2,5m0.4,0l0,-5 1.6,5m2,0l-1.6,0 1.6,-5m-18.7,5l-1.6,0 -1.6,-5m3.6,5l0,-5 1.6,5m0.4,0l1.6,-5 0,5m105.4,0l1.6,-4.4 0,4.4m-2,0l-1.6,0 0,-4.4m-0.4,4.4l-1.6,0 -1.6,-4.4m-166,4.4l-1.6,-4.1 3.2,4.1m4,0l-1.6,0 1.6,-4.1m-2,4.1l-1.6,0 0,-4.1m136.5,4.1l0,-3.7 1.6,3.7m2,0l-1.6,0 1.6,-3.7m-4,3.7l-1.6,0 -1.6,-3.7m-95.8,3.7l1.6,-3.5 0,3.5m-3.6,0l0,-3.5 1.6,3.5m-3.6,0l-1.6,-3.5 3.2,3.5m195.7,0l-1.6,0 -1.6,-3.5m-122.2,3.5l-1.6,0 1.6,-3.4m-3.6,3.4l0,-3.4 1.6,3.4m-3.6,0l-1.6,-3.4 3.2,3.4m169.9,0l-1.6,-5 3.2,5m2,0l-1.6,0 0,-5m3.6,5l-1.6,0 1.6,-5m46.8,5l-1.6,-5 3.2,5m0.4,0l0,-5 1.6,5m0.4,0l1.6,-5 0,5m151.5,0l-1.6,0 0,-4.9m-0.4,4.9l-1.6,0 -1.6,-4.9m-106.2,4.9l-1.6,-4.1 3.2,4.1m4,0l-1.6,0 1.6,-4.1m-2,4.1l-1.6,0 0,-4.1m53.8,4.1l1.6,-4 0,4m-2,0l-1.6,0 0,-4m-0.4,4l-1.6,0 -1.6,-4m-27.2,4l1.6,-4 0,4m-3.6,0l0,-4 1.6,4m-3.6,0l-1.6,-4 3.2,4m-155.2,0l-1.6,0 1.6,-3.5m-2,3.5l-1.6,0 0,-3.5m119.8,3.5l1.6,-3.4 0,3.4m-3.6,0l0,-3.4 1.6,3.4m-3.6,0l-1.6,-3.4 3.2,3.4m96.1,0l-1.6,0 -1.6,-3.4m5.2,3.4l-1.6,0 0,-3.4m2,3.4l1.6,-3.4 0,3.4m-162.5,0l0,-3.3 1.6,3.3m0.4,0l1.6,-3.3 0,3.3m-4,0l-1.6,0 -1.6,-3.3m427.7,3.3l-1.6,0 1.6,-5.7m-3.6,5.7l0,-5.7 1.6,5.7m-2,0l-1.6,0 -1.6,-5.7m-220.3,5.7l-1.6,0 1.6,-4.9m68.1,4.9l-1.6,-4.7 3.2,4.7m2,0l-1.6,0 0,-4.7m3.6,4.7l-1.6,0 1.6,-4.7m-27,4.7l-1.6,-4.6 3.2,4.6m0.4,0l0,-4.6 1.6,4.6m0.4,0l1.6,-4.6 0,4.6m130.7,0l-1.6,0 1.6,-4.4m-2,4.4l-1.6,0 0,-4.4m-2,4.4l-1.6,-4.4 3.2,4.4m-159.1,0l-1.6,-4.3 3.2,4.3m2.4,0l1.6,-4.3 0,4.3m-2,0l-1.6,0 0,-4.3m80.4,4.3l-1.6,0 1.6,-4.2m-3.6,4.2l0,-4.2 1.6,4.2m-3.6,0l-1.6,-4.2 3.2,4.2m40.7,0l-1.6,-3.1 3.2,3.1m2,0l-1.6,0 0,-3.1m3.6,3.1l-1.6,0 1.6,-3.1m-31.5,3.1l0,-3.1 1.6,3.1m2,0l-1.6,0 1.6,-3.1m-4,3.1l-1.6,0 -1.6,-3.1m91.6,3.1l-1.6,-3 3.2,3m2,0l-1.6,0 0,-3m3.6,3l-1.6,0 1.6,-3"
 internal const val P_bd32017f = "l14.1,0.1 4.2,-0.7 3.5,-1.7 0.3,0 0.2,0.1 0.2,0.2 0.1,0.3 -0.1,0.2 -0.1,0.3 -0.2,0.1 -3.4,1.8 -4.7,0.7 -18.4,0.2 -13.5,-0.2 -8.9,0 -0.3,0 -0.2,-0.2 -0.1,-0.2 -0.1,-0.2 0.1,-0.3 0.1,-0.2 0.2,-0.2 6.4,0 -5.4,-0.5 -13.3,-1.6 -8.9,-1 -0.3,0 -0.2,-0.2 -0.1,-0.2 0,-0.3 0,-0.3 0.2,-0.2 0.2,-0.1 0.3,0 8.9,0.9 13.4,1.3 17.7,2.1 4.8,-0.2 3.7,-1.4 0.3,0.1 0.2,0.1 0.1,0.3 0.1,0.2 -0.1,0.3 -0.1,0.2"
 internal const val P_bf67b546 = "l14.6,1.5 -0.6,6 -14.7,-1.6"
+internal const val P_bfdc6042 = "l2.2,-6.4 3.9,-4.2 0.1,-0.3 0.4,-1.1 0.2,-0.4 0.5,-0.6 0.8,-0.5 0.2,-0.3 0.3,-1.4 0,-0.5 -0.9,-1.4 -0.3,-1 0.1,-1 0.3,-0.9 0.4,-0.6 0.5,-0.4 0.5,-0.4 0.6,-0.2 0.6,-0.1 0.7,0 0.6,0.1 0.7,0.3 0.7,0.5 0.4,0.5 0.4,0.6 0.2,0.9 -0.1,1 -0.3,0.9 -0.6,0.8 -0.7,0.6 -0.1,0.3 -0.1,0.3 0,1.9 0.9,1.3 0.1,0.5 0.1,0.9 0.2,0.3 2.6,3.4 0.4,0.4 0.4,0.1 5.3,0.4 1.1,-0.1 0.4,0.1 0.3,0.2 0.2,0.3 0.1,0.4 0,0.6 -0.2,0.5 -0.5,0.3 -0.5,0.1 -0.9,-0.2 -6.7,0.1 -0.7,-0.3 -1,-1 -0.6,-0.1 -0.3,0.1 -0.5,0.3 -0.4,1.4 0.2,3.2 0.1,0.2 5.7,5.8 0.5,0.8 0.1,0.4 0,0.6 -1.5,8.9 0.2,0.5 0.3,0.3 2.4,0.5 0.3,0.1 0.3,0.3 0,0.3 0,0.3 -0.2,0.3 -0.3,0.2 -5.8,1.5 -0.5,0 -0.4,-0.3 -0.1,-0.4 0,-0.3 0.7,-1.6 0.1,-0.5 0.3,-9.2 -0.2,-0.3 -0.2,-0.3 -4.2,-3.4 -0.3,-0.1 -0.4,-0.1 -0.6,0.2 -0.3,0.4 -2.8,6.4 -5.6,7.2 0,0.4 0.2,0.5 2,1.8 0.1,0.5 -0.2,0.4 -0.3,0.3 -0.4,0 -5.8,-1.4 -0.4,-0.2 -0.2,-0.2 0,-0.3 0.1,-0.6 1.7,-1.5 5.1,-8.8 2.1,-6.9 0,-0.5 -0.2,-0.4 -0.5,-0.4 -0.4,-0.2 -0.4,0.1 -0.2,0 -0.6,0.7 -0.4,0.2 -0.6,0.1 -0.5,-0.2 -0.4,-0.4 -0.2,-0.6 0.1,-0.5"
+internal const val P_c1629a1d = "l0.5,-0.1 0.4,0.3 0,0.6 -0.3,0.4 -0.5,0 -0.4,-0.3 -0.1,-0.5m-4.9,0.5l0.5,0 0.3,0.3 0.1,0.4 -0.3,0.4 -0.4,0 -0.4,-0.2 -0.1,-0.5m-3.9,4l-0.7,0 0,0.7 -0.6,0.4 -0.6,-0.4 0,-0.6 -1.9,0.1 -0.2,-0.2 0.2,-0.2 5.4,-1 3.7,-0.5 3.7,0.2 1.9,0.6 0.3,-0.6 0.6,-0.3 0.7,0.3 0.2,0.6 2,-0.3 2.9,0.1 3,1.5 2.3,1.6 1.9,0.8 3,1.6 4.5,2.8 0.2,0.4 -0.5,0.3 -0.9,-0.4 -0.4,0.1 -8.7,-1.6 -3,-0.3 -3,-0.1 -7.5,0.6 -0.2,-0.2 0.1,-0.2 4.3,-1 -1.9,-0.1 -0.4,0.4 -0.5,0.1 -0.5,-0.1 -0.4,-0.5 -1.3,0 -0.7,0.4 -0.6,-0.4 -0.7,0 -9.6,0.4 -0.1,-0.2 0.2,-0.2 7.5,-1.2 0,-0.6 0.3,-0.3 0.6,0 -0.1,-0.6 0.5,-0.6 0.7,0.2 0.2,0.6 3.3,-0.8 0.2,-0.3 0,-0.4 -1.7,0 0.1,-0.2 0.7,-0.3 -3.3,-0.4 -4,0.2 0,0.5 -0.6,0.3 -0.4,-0.1m15.1,1.8l-1.9,-0.4 -0.2,0.8 -0.7,0.3 -0.7,-0.3 -0.2,-0.8 -0.6,0.1 -0.5,0.5 -0.5,0.1 -0.4,-0.1 -0.4,-0.4 -3.4,0.2 -0.3,0.3 -0.5,0.1 0.2,0.4 4.2,-0.3 3,0.4m6.5,0.7l-1.9,-0.9 -3,0.4 4,0.6m-3.5,-3.5l1.4,0 3,1 0.7,0 -2.4,-1 -2.4,-0.5m13.6,6l-0.5,-0.3 0.2,0.2m-4.8,-2.2l0.2,0.1 -0.1,0m-21,-2.4l0.6,-0.1 0.5,0.4 0.1,0.6 -0.4,0.4 -0.6,0.1 -0.5,-0.4 0,-0.5"
 internal const val P_c1aac0bd = "l-0.7,0.1 -0.3,0.8 -1.4,0 2.3,-5.4 2.5,-7.5 2.5,7.5 2.3,5.4 -1.9,-1.3 0,0.1 -0.5,-1.1 -0.7,-0.2 -0.4,-0.4 -0.2,-0.7 0.2,-0.6 0.4,-0.4 -0.9,-2.7 -0.2,0.1 -0.7,-0.2 -0.5,-0.5 -0.2,0.6 0.5,0.5 0.2,0.6 -0.2,0.7 -0.5,0.4 -0.6,0.2 -0.2,0 -0.6,1.9 0.4,0.3 0.1,0.7 -0.1,0.6 -0.2,0.2 0.8,0.9 -0.1,0.3 0.3,0.2 0.1,0.7 -0.1,0.6 -0.5,0.5 -0.7,0.2 -0.2,-0.1 -1.1,2.4 0.1,0.1 0.2,0.7 -0.2,0.6 -0.4,0.5 -0.7,0.2 -0.1,-0.1 -0.7,1.1 -1.9,0 3.4,-5.7m3.8,-11.6l0,0.1 0,0m2.7,12.4l-1.5,-3.2 -0.3,0.1 -0.7,-0.1 -0.1,-0.2 0.5,-0.7 1.4,1.6 0.6,-0.9 1.2,2.5 3.4,5.7 -2.7,-1.3 -0.8,-1.4 -0.7,-0.2 -0.5,-0.4 -0.2,-0.7 0.2,-0.6m-2,3.5l0.4,-0.2 0.5,0.3 -0.3,0.1m-5.6,6.1l-0.2,0.7 -0.4,0.4 -0.7,0.2 -0.1,0 -1.1,1.5 -2.3,0 4.5,-6.2 1.7,-3.1 1.4,1.1 0.2,0.7 -0.2,0.6 -0.4,0.5 -0.7,0.2 -0.2,-0.1 -1.6,2.9m8.1,-0.5l-0.1,-0.7 0.2,-0.6 -2,-3.6 1.4,1.1 0.6,-0.7 1.2,2.2 4.5,6.2 -3.3,-1.4 -1.3,-1.9 -0.7,-0.1m-3.1,2.1l0.2,-0.2 0.4,0.3 -0.1,0m-7.3,6.4l0.1,0.3 -0.1,0.7 -0.5,0.4 -0.8,0.2 -1.6,1.9 -2.6,0 5.5,-6.7 2.1,-3.3 1.5,0.9 -0.1,0.1 0.3,0.7 -0.2,0.7 -0.5,0.4 -0.6,0.2 -0.2,0m9.3,3.2l-0.6,-0.2 -0.5,-0.4 -0.2,-0.7 0.1,-0.5 -2.6,-4.1 2,1.3 0.6,-0.5 1.4,2.2 5.5,6.7 -3.8,-1.3"
-internal const val P_c3f6aceb = "l0.1,-0.2 1,-1.2 1.2,-4.6 2.4,-3.4 1.5,-3.4 0.5,-0.6 0.9,-0.5 0.3,-0.5 0.2,-1.2 0,-0.4 -0.9,-1.4 -0.2,-1 0,-1 0.4,-0.9 0.3,-0.5 0.5,-0.5 0.5,-0.3 0.6,-0.3 0.7,-0.1 0.6,0 0.7,0.1 0.6,0.3 0.7,0.5 0.5,0.6 0.4,0.8 0.1,0.7 -0.1,1 -0.3,0.9 -0.5,0.7 -0.8,0.7 -0.3,0.5 -0.1,2.2 0.7,1.1 0.4,1.4 3.3,3.7 0.5,0.2 5.5,0.8 0.8,-0.1 0.3,0.1 0.4,0.2 0.3,0.4 0.2,0.5 -0.1,0.5 -0.1,0.3 -0.3,0.3 -0.4,0.2 -0.3,0 -1,-0.2 -6.6,-0.4 -0.7,-0.3 -1.9,-1.7 -0.6,-0.1 -0.5,0.2 -0.3,0.4 -0.8,2.2 -0.1,3 0.3,0.4 5.8,5.5 0.3,0.5 0.1,0.5 0,0.5 -0.2,0.6 -0.4,0.6 -4.8,4.1 -0.2,0.3 0.1,0.5 0.2,0.4 0.4,0.4 0.2,0.3 -0.1,0.4 -0.2,0.3 -0.3,0.2 -5.5,1.9 -0.6,-0.1 -0.4,-0.3 -0.1,-0.5 0.9,-2.4 5.2,-5.9 0.2,-0.2 0.1,-0.4 -0.1,-0.5 -0.2,-0.3 -3.7,-2.8 -0.3,-0.1 -0.4,-0.1 -0.6,0.3 -0.2,0.2 -3.9,6.4 -6.3,7.1 -0.1,0.4 0.2,0.6 1.7,2 0.1,0.3 0,0.4 -0.2,0.3 -0.3,0.2 -0.4,0 -5.6,-2.6 -0.3,-0.3 -0.1,-0.5 0.1,-0.4 0.3,-0.2 1.4,-0.7 0.4,-0.3 5.8,-8.5 2.2,-5 -0.1,-0.4 -0.3,-0.6 -0.1,-0.3 0.2,-1.1"
 internal const val P_c697c088 = "l-0.4,0.4 -0.6,0.2 -0.1,-0.1 -0.4,1 -1.6,0 2.6,-6.3 2.9,-8.7 2.9,8.7 2.6,6.3 -2.1,-1.5 -0.1,0.1 -0.5,-1.3 -0.8,-0.2 -0.5,-0.6 -0.2,-0.7 0.2,-0.8 0.4,-0.4 -1,-3.1 -0.2,0.1 -0.8,-0.2 -0.6,-0.7 -0.2,0.8 0.5,0.5 0.2,0.8 -0.2,0.7 -0.5,0.6 -0.8,0.2 -0.1,-0.1 -0.7,2.2 0.4,0.4 0.2,0.8 -0.2,0.7 -0.2,0.2m2.3,-9.8l0,0.1 0,0m-3.7,17.2l-0.2,0.8 -0.5,0.5 -0.8,0.2 -0.1,0 -0.8,1.3 -2.3,0 4.1,-6.7 1.4,-3 0.5,-0.6 1,1.1 -0.1,0.3 0.3,0.3 0.2,0.8 -0.2,0.7 -0.6,0.6 -0.7,0.2 -0.2,-0.1 -1.3,2.8 0.1,0.1m7,-2.1l-1.7,-3.7 -0.4,0.1 -0.7,-0.2 -0.2,-0.2 0.6,-0.7 1.6,1.8 0.7,-1.1 1.3,2.9 4.1,6.7 -3.2,-1.6 -1,-1.6 -0.8,-0.2 -0.5,-0.5 -0.2,-0.8 0.2,-0.7m-2.3,4.1l0.4,-0.3 0.6,0.4 -0.3,0.1m-6.5,7.1l-0.2,0.7 -0.5,0.6 -0.8,0.2 -0.1,-0.1 -1.3,1.8 -2.7,0 5.2,-7.2 2,-3.6 1.7,1.3 0.2,0.8 -0.2,0.7 -0.6,0.6 -0.7,0.2 -0.3,-0.1 -1.9,3.4m9.5,-0.6l-0.2,-0.8 0.2,-0.8 -2.3,-4.1 1.7,1.3 0.7,-0.8 1.4,2.5 5.2,7.2 -3.9,-1.6 -1.5,-2.2 -0.8,-0.2m-3.6,2.5l0.3,-0.2 0.5,0.3 -0.2,0.1m-8.4,7.3l0.1,0.4 -0.2,0.7 -0.5,0.6 -0.8,0.2 -0.1,0 -1.8,2.2 -3.1,0 6.3,-7.7 2.5,-3.9 1.7,1.1 0,0.1 0.2,0.8 -0.2,0.7 -0.5,0.6 -0.8,0.2 -0.2,-0.1m10.8,3.8l-0.7,-0.2 -0.6,-0.6 -0.2,-0.7 0.2,-0.6 -3.1,-4.7 2.3,1.4 0.7,-0.6 1.7,2.7 6.3,7.7 -4.4,-1.6"
 internal const val P_c713a30e = "l0.1,0.5 -0.1,0.4 -0.1,0.5 -0.3,0.3 -0.4,0.3 -0.4,0.2 -0.5,0 -0.4,0 -0.4,-0.2 -0.4,-0.3 -0.3,-0.3 -0.2,-0.5 0,-0.4 0,-0.5 0.2,-0.4 0.3,-0.4 0.4,-0.2 0.4,-0.2 0.4,-0.1 0.5,0.1 0.4,0.2 0.4,0.2 0.3,0.4m-21,6.8l0,0.4 0,0.5 -0.2,0.4 -0.3,0.4 -0.4,0.3 -0.4,0.1 -0.4,0.1 -0.5,-0.1 -0.4,-0.1 -0.4,-0.3 -0.2,-0.4 -0.2,-0.4 -0.1,-0.5 0.1,-0.4 0.2,-0.4 0.2,-0.4 0.4,-0.3 0.4,-0.2 0.5,0 0.4,0 0.4,0.2 0.4,0.3 0.3,0.4"
 internal const val P_c7c6c492 = "l-0.1,-0.5 0.1,-0.2 2.6,-1.5 4.8,-1.8 4,-1.1 2.3,-0.1 1.5,0.5 0.2,0.2 0.2,0.7 0,0.2 -1.1,1.2 -2.2,1 -4,1 -5.1,0.6 -3,-0.1m-19.5,0.1l0.1,-0.5 0.2,-0.2 2.9,-0.6 5.1,-0.3 4.1,0.1 2.2,0.5 1.4,0.9 0.1,0.3 -0.1,0.8 0,0.2 -1.4,0.8 -2.4,0.3 -4.1,-0.3 -5,-0.9 -2.9,-0.9"
@@ -2044,9 +2099,8 @@ internal const val P_c9ab2351 = "l0,0.4 -0.2,0.4 -0.2,0.3 -0.3,0.2 -0.4,0.2 -0.4
 internal const val P_cafe9d86 = "l26.1,-8.5 0.5,0.3 -0.3,0.5 -26,8.5 -0.5,-0.3m34.2,-0.5l26.1,-8.5 0.5,0.3 -0.3,0.5 -26,8.5 -0.5,-0.3m34.2,-0.5l26.1,-8.5 0.5,0.3 -0.3,0.5 -26,8.5 -0.5,-0.2m34.2,-0.5l26.1,-8.6 0.5,0.3 -0.3,0.5 -26,8.5 -0.5,-0.2m34.2,-0.5l26.1,-8.6 0.5,0.3 -0.3,0.5 -26,8.5 -0.5,-0.2m34.2,-0.6l26.1,-8.5 0.5,0.3 -0.3,0.5 -26,8.5 -0.5,-0.3m-152.9,1.6l0.4,-0.1 26,9.5 0.3,0.5 -0.5,0.3 -26,-9.5 -0.3,-0.3m34.1,-0.4l0.4,-0.1 26,9.5 0.3,0.5 -0.5,0.3 -26,-9.5 -0.3,-0.3m34.2,-0.4l0.3,-0.1 26,9.5 0.3,0.5 -0.5,0.3 -26,-9.5 -0.3,-0.3m34.1,-0.4l0.4,-0.1 26,9.5 0.3,0.5 -0.5,0.3 -26,-9.5 -0.3,-0.3m34.1,-0.4l0.4,-0.1 26,9.5 0.3,0.5 -0.5,0.3 -26,-9.5 -0.3,-0.3m51.2,-2.5l26.1,-8.5 0.5,0.3 -0.3,0.5 -26,8.5 -0.5,-0.3m34.2,-0.5l26.1,-8.5 0.5,0.3 -0.3,0.5 -26,8.5 -0.5,-0.3m34.2,-0.5l26.1,-8.5 0.5,0.3 -0.3,0.5 -26,8.5 -0.5,-0.3m34.2,-0.4l26.1,-8.6 0.5,0.3 -0.3,0.5 -26,8.5 -0.5,-0.2m34.2,-0.5l26.1,-8.6 0.5,0.3 -0.3,0.5 -26,8.5 -0.5,-0.2m-152.8,1.5l0.3,-0.1 26,9.5 0.3,0.5 -0.5,0.3 -26,-9.5 -0.3,-0.3m34.1,-0.4l0.4,-0.1 26,9.5 0.3,0.5 -0.5,0.3 -26,-9.5 -0.3,-0.3m34.1,-0.4l0.4,-0.1 26,9.5 0.3,0.5 -0.5,0.3 -26,-9.5 -0.3,-0.3m34.2,-0.4l0.3,-0.1 26,9.5 0.3,0.5 -0.5,0.3 -26,-9.5 -0.3,-0.3m34.1,-0.4l0.4,-0.1 26,9.5 0.3,0.5 -0.5,0.3 -26,-9.5 -0.3,-0.3m34.1,-0.4l0.4,-0.1 26,9.5 0.3,0.5 -0.5,0.3 -26,-9.5 -0.3,-0.3"
 internal const val P_cc34ba05 = "l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m-104.6,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m38.4,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m12.4,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m12.4,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m-78.6,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m129.4,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m12.4,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m41.4,0l-2.4,0 -0.6,-5.5 1.7,3.1 1.5,-3.1m-263.2,0l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m-104.6,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m38.4,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m12.4,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m12.4,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m51.4,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m12.4,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m41.4,0l-2.4,0 -0.6,-5.5 1.7,3.1 1.5,-3.1m477.8,0l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m-78,0l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m10.6,0l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m36.6,0l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m10.6,0l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m-78,0l-2.4,0 -0.6,-5.5 1.7,3.1 1.5,-3.1m127.4,5.5l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m10.6,0l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m13.2,-5.5l-0.2,5.5 -2.4,0 -0.6,-5.5 1.7,3.1m-261.7,-3.1l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m-78.6,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m12.4,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m38.4,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m12.4,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m51.4,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m12.4,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m15.4,0l-2.4,0 -0.6,-5.5 1.7,3.1 1.5,-3.1m503.8,0l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m-78,0l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m10.6,0l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m10.6,0l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m36.6,0l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m-107,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m130,0l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m36.6,0l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m10.6,0l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m-263,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m-78.6,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m13,0l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m10.6,0l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m36.6,0l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m23.6,0l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m36.6,0l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m13.2,-5.5l-0.2,5.5 -2.4,0 -0.6,-5.5 1.7,3.1m391.3,2.4l-2.4,0 -0.6,-5.5 1.7,3.1 1.5,-3.1m143,0l-0.2,5.5 -2.4,0 -0.6,-5.5 1.7,3.1m-11.5,-3.1l-0.2,5.5 -2.4,0 -0.6,-5.5 1.7,3.1m-14.7,-3.1l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m-36.4,-5.5l-0.2,5.5 -2.4,0 -0.6,-5.5 1.7,3.1m-11.5,-3.1l-0.2,5.5 -2.4,0 -0.6,-5.5 1.7,3.1m-11.5,-3.1l-0.2,5.5 -2.4,0 -0.6,-5.5 1.7,3.1m-40.7,-3.1l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m-195.6,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m170.1,-2.4l1.5,-3.1 -0.2,5.5 -2.4,0 -0.6,-5.5m-37.3,3.1l1.5,-3.1 -0.2,5.5 -2.4,0 -0.6,-5.5m-11.3,3.1l1.5,-3.1 -0.2,5.5 -2.4,0 -0.6,-5.5m-11.3,3.1l1.5,-3.1 -0.2,5.5 -2.4,0 -0.6,-5.5m-37.3,3.1l1.5,-3.1 -0.2,5.5 -2.4,0 -0.6,-5.5m-11.3,3.1l1.5,-3.1 -0.2,5.5 -2.4,0 -0.6,-5.5m-11.3,3.1l1.5,-3.1 -0.2,5.5 -2.4,0 -0.6,-5.5"
 internal const val P_cc412375 = "l0,3.9 -16,0.1 -40,-1 -48,1 -40,-1 -48,1 -40,-1 -48,1 -48,-1 -40,1 -48,-1 -48,1 -40,-1 -48,1 -40,-1 -48,1 -48,-1 -40,1 -48,-1 -48,1 -40,-1 -48,1 -48,-1 -40,1 -48,-1 -40,1 -48,-1 -40,1 -48,-1 -48,1 -40,-1 -48,1 -48,-1 -32,0.9 0,-3.9 24,-0.4 64,1 56,-1 64,1 56,-1 64,1 56,-1 64,1 56,-1 64,1 56,-1 64,1 56,-1 64,1 56,-1 64,1 56,-1 64,1 56,-1 64,1 56,-1 56,1 64,-1 56,1m40,7.5l0,3.3 -40,1 -48,-1 -40,1 -48,-1 -40,1 -48,-1 -48,1 -48,-1 -40,1 -48,-1 -40,1 -48,-1 -40,1 -48,-1 -48,1 -48,-1 -40,1 -48,-1 -40,1 -48,-1 -40,1 -48,-1 -48,1 -48,-1 -40,1 -48,-1 -40,1 -48,-1 -40,1 -48,-1 -48,1 -48,-1 0,-3.3 48,0.9 64,-1 56,1 56,-1 64,1 56,-1 64,1 56,-1 64,1 56,-1 64,1 56,-1 64,1 56,-1 64,1 56,-1 64,1 56,-1 64,1 56,-1 64,1 56,-1 64,1"
+internal const val P_cdfb3386 = "l-30.4,-2.6 12.1,0.2 -25.3,-1.6 44.4,0 -4.1,1.5 9.2,-0.1 -2.3,1.4 6.6,-0.1 -0.4,1.3 3.5,-0.1 4.3,2.1 -22.8,-2.1"
 internal const val P_cfbd4911 = "l-1.7,1 0,-44.2 3,9.1 2.8,6.6 -2.2,-1.6 -0.5,0.7 1.4,3.1 4.2,7 -3.3,-1.7 -1,1.2 1.5,2.6 5.4,7.5 -4.3,-1.8 -1.6,1.5 1.8,2.8 6.6,8.1 -5.2,-1.9 -2.8,2.3"
-internal const val P_cfc33335 = "l0.6,1.2 -0.6,1.2 -0.6,0.4 -30,0 -0.6,-0.4 -0.6,-1.2 0.6,-1.2 1.6,-1.1 2.5,-0.9 3.4,-0.7 3.9,-0.4 4.2,-0.2 4.2,0.2 3.9,0.4 3.4,0.7 2.5,0.9"
-internal const val P_d153c27f = "l0.4,0.1 0.3,0.3 -0.3,0.6 -0.4,0 -0.4,-0.2 0,-0.5m3.9,0.8l0.6,0.1 0.4,0.4 0,0.4 -0.4,0.4 -0.8,0 -0.4,-0.4 0.1,-0.6m4.2,-0.6l0.7,0.1 0.5,0.5 -0.1,0.6 -0.6,0.4 0.1,0.3 1.9,0.3 2.5,0.7 2.5,1 1.2,0.7 2.6,2 5,4.6 0,0.5 -7.4,0.4 -6.2,-0.1 -5.1,-0.2 -3.6,-0.6 -0.4,-0.3 0,-0.4 1.7,-2 0.3,-0.4 0,-0.4 -1.7,-1.1 -3.5,-1.3 1.1,-0.7 -0.8,-0.1 -0.2,-0.3 0.1,-0.5 0.4,-0.3 0.6,0 0.4,0.4 -0.1,0.6 3.6,-2.1 2.1,-0.5 1.2,-0.1 0.3,-0.4 0.3,-0.2 0.1,-0.7m-10.2,1.3l0.6,0.1 0.3,0.4 0,0.3 -0.3,0.4 -0.6,0.1 -0.5,-0.4 0,-0.6m-0.7,2.2l0.6,0.1 0.4,0.3 0,0.4 -0.4,0.4 -0.6,0 -0.4,-0.3 -0.1,-0.5"
 internal const val P_d1566e25 = "l-0.8,1 -2,0 2.8,-6.6 3,-9.1 3,9.1 2.8,6.6 -2.2,-1.6 -0.5,0.7 1.4,3.1 4.2,7 -3.3,-1.7 -1,1.2 1.5,2.6 5.4,7.5 -4.3,-1.8 -1.6,1.5 1.8,2.8 6.6,8.1 -5.2,-1.9 -2.8,2.3 -4.1,-2.3 -3.6,2.3 -4.2,-2.3 -3,1.9 -4.7,0 6.6,-8.1 2.6,-4.1 -0.4,-0.2 -2.4,1.8 -3.9,0 5.4,-7.5 2.1,-3.7 -2,1.6 -2.9,0 4.2,-7"
 internal const val P_d15d12d2 = "l0,-0.9 0.3,-1 0.5,-0.9 0.7,-0.8 0.6,-0.5 1,-0.6 1.1,-0.3 1.1,-0.2 1.2,0 1.2,0.2 1.1,0.4 1,0.5 0.8,0.8 0.7,0.8 0.5,1 0.2,0.6 -0.1,0.5 -0.4,0.2 -10.9,0.7 -0.5,-0.1"
 internal const val P_d381ca1d = "l0,52 -1440,0 0,-52"
@@ -2055,8 +2109,8 @@ internal const val P_d56f8798 = "l2.6,-3.2 1.5,-1.7 3,-3 1.8,-1.5 0.4,-0.1 0.4,0
 internal const val P_d5d3cb57 = "l11.7,-1.8 6.3,-0.4 4.4,0.9 3.5,1.5 4.1,1 6.2,-0.2 11.8,-1.5 0.1,0.1 -0.1,0.1 -11.7,1.8 -5.5,0.4 3.9,2.3 1.7,1.8 -0.9,1.9 -3.5,2.4 -0.1,-0.3 3.1,-2.6 0.5,-1.2 -1.2,-1.5 -4.1,-2.8 -4.6,-0.9 -3.5,-1.5 -4.1,-1 -6.2,0.2 -11.8,1.5 -0.1,-0.1m138,2.9l13.8,2.1 8.3,0.6 7.5,-0.7 7.8,-1.2 8.7,-0.5 11.3,0.9 20.7,2.8 0.1,0.1 -0.1,0.1 -20.8,-2.5 -11.2,-0.8 -8.6,0.7 -7.8,1.3 -7,0.5 4.5,3.9 1.3,2.9 -2.1,2.5 -6.3,3.6 -0.1,-0.3 5.9,-3.9 1.7,-2.1 -1,-2.2 -4.4,-4.4 -8.4,-0.7 -13.7,-2.5"
 internal const val P_d5e1e330 = "l-0.4,0.6 -0.6,0.4 -0.4,0 -0.3,0 -0.6,-0.4 -0.4,-0.6 0,-0.4 0,-0.4 0.4,-0.6 0.6,-0.3 0.3,-0.1 0.4,0.1 0.6,0.3 0.4,0.6"
 internal const val P_d8006845 = "l0.5,-0.9 0.4,-0.4 0.4,-0.4 10.7,-6 4.5,-2 0.9,-0.3 0.3,-0.2 2.7,-2.2 0.3,-0.5 0.3,-1.2 0.7,-1.2 0.7,-0.8 1.1,-0.7 0.9,-0.3 0.9,-0.1 1,0 0.9,0.2 0.9,0.4 0.7,0.6 0.7,0.7 0.4,0.8 0.4,1 0.1,1.4 -0.3,1.4 -0.7,1.2 -0.6,0.7 -0.8,0.6 -0.9,0.4 -1.4,0.3 -0.5,0.2 -2.4,2.7 -0.4,0.4 -1.2,0.7 -0.3,0.5 -0.1,0.6 0.3,4.2 0.2,0.6 0.3,0.4 0.5,0.3 7.1,2.3 0.9,0.1 0.4,0.2 1,0.6 0.3,0.6 0.1,0.4 -0.1,0.4 -0.1,0.4 -0.3,0.3 -0.5,0.3 -0.6,0 -1,-0.3 -9.7,-1.2 -0.5,-0.2 -0.5,-0.4 -0.3,-0.5 -0.2,-1.3 -0.9,-4.2 -0.3,-0.5 -0.5,-0.3 -0.3,-0.1 -0.3,0 -0.5,0.1 -5.2,2.5 -0.5,0.3 -0.3,0.6 0,0.5 0,0.3 0.3,0.5 6.9,7.7 0.2,0.4 0.2,0.6 0,0.7 -0.2,0.7 -6.2,11.6 -0.2,0.5 0.1,0.6 0.3,0.5 0.2,0.2 3.4,1.8 0.2,0.2 0.2,0.4 0,0.4 -0.2,0.3 -0.3,0.3 -0.4,0 -8.6,-0.6 -0.5,-0.3 -0.4,-0.6 -0.6,-0.5 0.6,-0.1 0.5,-0.3 1.6,-1.5 0.3,-0.5 2.3,-5.5 0,-0.6 -0.3,-0.5 -0.4,-0.4 -0.5,-0.2 -0.6,0 -0.5,0.2 -6.4,4.4 -0.2,0.2 -0.3,0.5 -0.1,0.2 0,0.6 0,0.2 0.3,0.5 2.2,1.6 0.6,0.8 0.3,0.3 -0.4,0 -0.8,0.4 -0.4,0 -8.4,-1.8 -0.4,-0.2 -0.3,-0.4 0,-0.5 0.2,-0.6 2.6,-1.8 10,-8.5 0.4,-0.6 0.1,-0.6 -0.1,-0.5 -5.6,-12.2 -0.2,-1"
-internal const val P_d84f7dc1 = "l-0.2,-0.5 -0.1,-0.6 0.2,-0.4 0.3,-0.5 0.5,-0.2 0.5,-0.1 0.5,0.1 0.5,0.4 0.5,0.9 3.2,3.7 0.3,0.3 0.4,0.1 0.6,-0.1 3.4,-1.6 0.3,-0.2 0.6,-0.7 0.4,-0.5 0.6,-0.4 0.6,-0.1 0.8,-0.1 0.6,0.1 0.5,0.3 1.6,1 0.6,0.1 0.5,-0.3 1,-0.9 0.3,-0.3 0.1,-0.4 0,-1.2 0.2,-0.6 0.4,-0.7 0.6,-0.7 0.9,-0.6 0.7,-0.2 1,0 0.8,0.1 0.6,0.3 0.6,0.4 0.5,0.5 0.4,0.5 0.2,0.7 0.1,0.7 0,0.6 -0.1,0.7 -0.4,1 -0.8,0.7 -0.5,0.4 -0.6,0.3 -0.7,0.1 -0.7,0 -0.4,0.2 -0.6,0.6 -0.1,0.6 0.1,0.3 0.2,0.4 1.1,0.7 0.5,0.6 0.3,0.5 0.3,1.2 3.4,3.5 0.3,0.3 0.5,0 5.7,-0.4 1.1,-0.2 0.3,0 0.4,0.2 0.5,0.5 0.1,0.6 0,0.6 -0.4,0.5 -0.5,0.3 -0.4,0.1 -0.8,-0.1 -7.2,1.1 -0.4,-0.1 -0.4,-0.2 -3.6,-3 -0.4,-0.1 -0.4,0 -0.5,0.3 -3.8,4.3 -0.2,0.3 0,0.5 0.2,0.5 4.9,4 0.5,0.6 0.2,1 0,0.4 -0.3,0.7 -4.6,7.7 0,0.7 0.6,1.2 0.1,0.3 -0.1,0.5 -0.4,0.4 -0.3,0 -0.3,0 -3.7,-1.1 -0.5,-0.3 -0.2,-0.6 0.1,-0.3 0.2,-0.4 1.3,-0.9 0.3,-0.5 2.4,-6 0.1,-0.4 -0.2,-0.6 -0.3,-0.3 -6.4,-3.7 -2.5,-1.7 -0.4,-0.1 -0.4,0 -5.5,1.7 -0.5,0.3 -0.2,0.3 0,0.4 0.1,7 0.1,0.5 0.7,1.5 0,0.4 -0.2,0.4 -0.3,0.2 -0.4,0.1 -3.8,-0.5 -0.5,-0.1 -0.3,-0.4 -0.1,-0.4 0.1,-0.5 0.3,-0.3 1,-0.7 0.2,-0.3 0,-0.4 -1.5,-8.6 0,-0.8 0.3,-0.6 0.4,-0.6 0.6,-0.4 8.1,-3.8 0.3,-0.4 1.4,-3 0.1,-0.4 0,-0.5 -0.4,-0.5 -0.4,-0.1 -0.8,0.1 -0.5,-0.1 -0.4,-0.2 -0.3,-0.2 -4.2,-5.8"
 internal const val P_d8972f34 = "l28.8,3.9 11.3,0.8 5.5,0 11.8,-0.3 28.7,-1.8 15.1,-1.5 18.8,-2.4 0.4,0.1 0.1,0.3 -0.3,0.4 -18.9,2.5 -10.1,1.1 -21.7,1.7 -18,0.8 -11.4,-0.1 -11.4,-0.9 -16.8,-2.4 -11.8,-2m59.9,8.8l24.6,3 9.5,0.8 14.3,0.5 9.9,0 9.4,-0.4 4.3,-0.3 4.2,-0.6 8.2,-1.5 11.1,-2.9 9.4,-2.9 5.4,-2.3 9.6,-4.7 0.4,0 0.2,0.3 -0.2,0.5 -9.6,4.7 -5.5,2.3 -3,1.1 -10,3 -7.7,1.9 -8.1,1.6 -4.2,0.5 -4.5,0.4 -9.4,0.3 -9.9,-0.2 -14.3,-0.7 -14.6,-1.4 -19.4,-2.8m171.9,9.5l8.1,-1.7 10.3,-2.6 -10.5,-3.8 -3.9,-1.1 -7.8,-1.6 -18.1,-2.7 -0.1,-0.2 10.9,1.1 11.4,1.8 7.9,1.9 12.1,4.1 15.2,-4.4 7.1,-2.5 13.6,-5.3 0.3,0.3 -0.2,0.5 -13.4,5.3 -10.6,3.8 -10.2,2.9 8.1,2.7 4.9,1.4 5.1,1 5.7,0.8 13.4,1.1 28.8,1.2 0.4,0.4 -0.4,0.4 -21.8,-0.8 -13.9,-0.7 -6.6,-0.6 -5.8,-0.8 -5.2,-1.1 -4.9,-1.3 -9.7,-3.1 -12,2.9 -12.1,2.1 -13,1.3 -13,0.9 -0.1,-0.2 0.1,-0.1 21.6,-2.1m-116.2,1.7l14.9,-0.7 7.8,-0.8 10.7,-1.4 7.1,-1.1 7.8,-1.5 20.2,-4.9 0.5,0.3 -0.3,0.5 -20.2,5 -11.4,2.2 -10.5,1.6 -11.7,1 -9.3,0.4 -17.9,0.2 -19.1,-0.1 -0.2,-0.2 0.2,-0.2"
+internal const val P_d97d71d9 = "l0,-0.8 0,-0.4 0.5,-0.8 1.1,-4.4 2.4,-3.4 1.5,-3.4 0.5,-0.6 0.9,-0.5 0.3,-0.5 0.2,-1.2 0,-0.4 -0.9,-1.4 -0.2,-1 0,-0.9 0.3,-0.9 0.4,-0.6 0.5,-0.5 0.5,-0.3 0.6,-0.3 0.6,-0.1 0.7,0 0.6,0.1 0.6,0.2 0.6,0.5 0.7,0.7 0.4,0.8 0.1,0.7 -0.1,1 -0.3,0.9 -0.5,0.7 -0.8,0.7 -0.3,0.5 -0.1,2.2 0.7,1.1 0.4,1.4 3.3,3.7 0.5,0.2 5.5,0.8 0.8,-0.1 0.3,0.1 0.4,0.2 0.3,0.4 0.2,0.5 -0.1,0.5 -0.1,0.3 -0.3,0.3 -0.4,0.2 -0.3,0 -1,-0.2 -6.6,-0.4 -0.7,-0.3 -1.9,-1.7 -0.6,-0.1 -0.5,0.2 -0.3,0.4 -0.9,2.4 0.1,0.8 -0.1,2 0.3,0.4 5.8,5.5 0.3,0.5 0.1,0.5 0,0.5 -0.2,0.6 -0.4,0.6 -4.8,4.1 -0.2,0.3 0.1,0.5 0.2,0.4 0.4,0.4 0.2,0.3 -0.1,0.4 -0.2,0.3 -0.3,0.2 -5.5,1.9 -0.6,-0.1 -0.4,-0.3 -0.1,-0.5 0.9,-2.4 5.2,-5.9 0.2,-0.2 0.1,-0.4 -0.1,-0.5 -0.2,-0.3 -3.7,-2.8 -0.3,-0.1 -0.4,-0.1 -0.6,0.3 -0.2,0.2 -3.9,6.4 -6.3,7.1 -0.1,0.4 0.2,0.6 1.7,2 0.1,0.3 0,0.4 -0.2,0.3 -0.3,0.2 -0.4,0 -5.6,-2.6 -0.3,-0.4 -0.1,-0.5 0.1,-0.3 0.3,-0.2 1.4,-0.7 0.4,-0.3 5.7,-8.5 2.2,-4.8 0,-0.6 -0.3,-0.6 -0.1,-0.4 0.1,-0.4"
 internal const val P_dda4b5d3 = "l-0.5,0.6 -1.3,0 1.9,-4.3 1.9,-5.9 1.9,5.9 1.9,4.3 -1.5,-1 -0.3,0.5 1,2 2.7,4.5 -2.2,-1.1 -0.6,0.8 0.9,1.7 3.6,4.9 -2.8,-1.2 -1.1,1 1.2,1.8 4.3,5.3 -3.4,-1.3 -1.8,1.5 -2.7,-1.5 -2.4,1.5 -2.7,-1.5 -1.9,1.3 -3.1,0 4.3,-5.3 1.7,-2.6 -0.2,-0.2 -1.7,1.2 -2.5,0 3.6,-4.9 1.3,-2.5 -1.3,1.1 -1.9,0 2.7,-4.5"
 internal const val P_e32571ea = "l-4.8,45.2 -1.2,0 4.8,-45.3 0.6,-0.4"
 internal const val P_e3271e07 = "l-6.8,-2.7 -0.1,-0.2 0.9,-2.7 2.7,-4 0.1,-0.1 3.5,0.9 0.2,0.2 -1.4,4.4 1.3,1.8 0.1,0.2 -0.2,2 -0.1,0.2m-7.9,3.4l-6.7,-2.7 -0.2,-0.2 1,-2.7 2.7,-4.1 0.1,-0.1 3.4,1 0.2,0.2 -1.4,4.4 1.4,1.8 0,0.2 -0.1,2 -0.1,0.2"
@@ -2064,19 +2118,17 @@ internal const val P_e3c82684 = "l-2,-0.6 -1.6,-1.2 -1.2,-1.6 -0.7,-3 0.7,-3 1.2
 internal const val P_e4573a4a = "l32,0.3 56,2.5 24,0.5 24,-0.4 56,-2.5 24,-0.5 24,0.3 56,2.5 24,0.6 24,-0.3 56,-2.5 24,-0.6 24,0.3 64,2.7 24,0.4 24,-0.5 56,-2.5 24,-0.4 24,0.5 56,2.5 24,0.4 24,-0.4 56,-2.5 24,-0.5 24,0.4 56,2.5 24,0.5 24,-0.4 56,-2.5 24,-0.5 24,0.3 56,2.5 24,0.6 24,-0.3 56,-2.5 24,-0.6 32,0.5 48,2.3 24,0.6 32,-0.5 40,-1.9 0,68.7 -1440,0"
 internal const val P_e46aa792 = "l-0.5,0.8 -9.6,0 -0.6,-1.9 -0.4,-2.3 -0.3,-2.3 -0.1,-3.3 0.1,-3.2 0.2,-3.3 1,-9.7 0.9,-5.4 1,-4.3 0.7,-2.1 0.8,-2.1 0.9,-2.1 1.2,-2.1 1.4,-2.1 1,-1 1.8,-1.1 0.3,0.1 1.4,1.4 0.7,1.1 0.5,1.2 0.8,2.3 0.6,2.3 0.6,3.4 0.2,2.2 0.1,3.3 0,3.3 -0.3,4.3 -0.8,7.6 -0.6,4.3 -0.6,3.2 -0.8,3.2 -0.7,2.2"
 internal const val P_e5af84bd = "l5.3,-5.2 4.8,-2.7 2.2,-2.1 0.6,-0.3 0.8,-0.3 0.4,-0.2 0.3,-0.4 0.3,-1.2 -0.1,-0.3 -0.4,-0.8 -0.2,-0.7 -0.1,-0.7 0.1,-0.8 0.4,-1 0.4,-0.6 0.5,-0.5 0.6,-0.4 0.6,-0.3 0.7,-0.1 0.8,0 0.7,0.1 0.7,0.3 0.6,0.4 0.5,0.5 0.4,0.6 0.3,0.7 0.1,0.7 0,1 -0.3,0.8 -0.5,0.9 -0.5,0.5 -1,0.6 -0.4,0.5 -0.6,2.8 0.6,1.8 3.5,3.5 0.5,0.3 0.4,0.1 5.9,-0.8 0.7,-0.3 0.4,-0.1 0.5,0.1 0.5,0.3 0.3,0.5 0.1,0.6 0,0.4 -0.2,0.4 -0.4,0.4 -0.4,0.2 -0.4,0 -0.7,0 -7.4,1.6 -0.5,0 -0.4,-0.3 -3.3,-2.6 -0.4,-0.1 -0.4,0 -0.6,0.3 -3.3,4 -0.2,0.4 -0.1,0.4 0.3,0.6 6.5,5.2 0.3,0.3 0.3,0.6 0.1,0.7 0,0.5 -2.7,9.9 0,0.4 0.1,0.4 0.3,0.3 2.8,1.3 0.2,0.2 0.2,0.3 0,0.4 0,0.3 -0.3,0.3 -0.2,0.1 -0.3,0.1 -6.6,0.1 -0.4,-0.1 -0.4,-0.3 -0.2,-0.4 0.1,-0.6 1.1,-1.5 0.2,-0.5 1.1,-9.2 0,-0.4 -0.2,-0.4 -0.3,-0.3 -6.7,-4.1 -0.4,-0.1 -0.4,0 -0.5,0.2 -6.8,6.3 -7.9,5.3 -0.3,0.6 0,0.6 0.2,0.3 1.4,1.6 0.1,0.3 0,0.5 -0.4,0.5 -0.4,0.1 -0.4,0 -6,-2.6 -0.4,-0.3 -0.2,-0.3 0,-0.4 0.1,-0.4 0.2,-0.2 2.2,-1.3 8.7,-7.8 4.5,-5.3 0.1,-0.4 0,-0.4 -0.4,-0.6 -0.3,-0.2 -0.8,-0.1 -0.4,-0.1 -0.5,-0.4 -0.2,-0.5 -0.1,-0.6 0.2,-0.6 0.4,-0.3"
-internal const val P_e92d9668 = "l0.7,1.4 -0.7,1.5 -0.8,0.5 -37,0 -0.8,-0.5 -0.7,-1.5 0.7,-1.4 2,-1.3 3.2,-1.2 4.1,-0.9 4.8,-0.5 5.2,-0.2 5.2,0.2 4.8,0.5 4.1,0.9 3.2,1.2"
 internal const val P_ea6157e1 = "l0.5,-1.6 0,-0.4 0,-0.4 -0.6,-1.1 -0.1,-0.7 0,-0.7 0.2,-1 0.5,-0.9 0.5,-0.5 0.6,-0.4 0.7,-0.3 0.7,-0.2 0.7,0 0.7,0.2 0.6,0.2 0.6,0.4 0.6,0.6 0.5,0.8 0.2,0.8 0.1,1 -0.2,0.7 -0.4,1 -0.7,0.7 -1.1,0.7 -0.2,0.6 -0.3,1.4 0,0.4 0.1,0.4 0.4,0.5 0.3,0.5 0.1,0.5 0.1,0.5 -0.5,4.2 -0.6,1.9 0,0.7 0.4,0.5 0.4,0.2 4.3,1.2 0.8,0 0.4,0.1 0.3,0.2 0.3,0.3 0.2,0.4 0,0.4 -0.1,0.7 -0.5,0.5 -0.4,0.2 -0.8,0.1 -0.8,0.4 -0.7,0 -0.8,-0.5 -3.5,-1 -0.4,0 -0.3,0.2 -0.3,0.3 -0.2,0.7 0.1,0.6 4.3,9.3 0.1,0.4 0.1,0.6 -0.1,0.8 -3.2,9.1 -0.1,0.6 0.2,0.4 0.3,0.2 2.6,1.3 0.3,0.5 0,0.5 -0.3,0.4 -0.6,0.2 -6.4,0 -0.5,-0.2 -0.4,-0.4 0,-0.4 0.1,-0.4 1.1,-1.4 0.2,-0.5 2,-10 -0.1,-0.6 -2.6,-4.1 -0.5,-0.4 -0.4,-0.1 -0.5,0.1 -0.5,0.4 -2.9,5 -0.4,0.6 -7.7,7.7 -0.2,0.4 0,0.4 0.5,3.8 -0.1,0.3 -0.3,0.3 -0.4,0.1 -0.4,0 -0.4,-0.4 -3.5,-5.3 -0.2,-0.5 0.1,-0.4 0.2,-0.4 0.4,-0.2 0.3,-0.1 1.1,0.1 0.6,-0.2 6.4,-8.5 4.4,-10.1 1.3,-8.7 1.4,-4 0.3,-0.5 0.3,-0.5 0.5,-0.3 0.8,-0.5"
 internal const val P_ec5d00fd = "l-0.8,-1.2 1.1,-0.8 31.9,2.3 24,0.2 47.9,-3.1 24.1,-0.8 24.1,0.9 39.9,2.8 16,0.3 23.9,-0.9 40,-2.7 16.1,-0.4 24.1,0.9 39.9,2.8 16,0.3 23.9,-0.9 40,-2.7 16.1,-0.4 24.1,0.9 39.9,2.8 16,0.3 23.9,-0.9 40,-2.7 16.1,-0.4 24.1,0.9 39.9,2.8 16,0.3 23.9,-0.9 40,-2.7 16.1,-0.4 24.1,0.9 39.9,2.8 16,0.3 23.9,-0.9 40,-2.7 16.1,-0.4 24.1,0.9 39.9,2.8 16,0.3 23.9,-0.9 40,-2.7 16.1,-0.4 24.1,0.9 39.9,2.8 16,0.3 23.9,-0.9 40,-2.7 16.1,-0.4 24.1,0.9 39.9,2.8 16,0.3 23.9,-0.9 40,-2.7 16.1,-0.4 16,0.4 16.1,1 0.9,1.1 -1.1,0.9 -23.9,-1.3 -16,0 -15.9,0.7 -40,2.8 -16.1,0.4 -16.1,-0.4 -40,-2.7 -23.9,-0.9 -16,0.3 -39.9,2.8 -24.1,0.9 -16.1,-0.4 -40,-2.7 -23.9,-0.9 -16,0.3 -39.9,2.8 -24.1,0.9 -16.1,-0.4 -40,-2.7 -23.9,-0.9 -16,0.3 -39.9,2.8 -24.1,0.9 -16.1,-0.4 -40,-2.7 -23.9,-0.9 -16,0.3 -39.9,2.8 -24.1,0.9 -16.1,-0.4 -40,-2.7 -23.9,-0.9 -16,0.3 -39.9,2.8 -24.1,0.9 -16.1,-0.4 -40,-2.7 -23.9,-0.9 -16,0.3 -39.9,2.8 -24.1,0.9 -16.1,-0.4 -40,-2.7 -23.9,-0.9 -16,0.3 -39.9,2.8 -24.1,0.9 -16.1,-0.4 -40,-2.7 -23.9,-0.9 -23.9,0.8 -48.1,3.1 -24,-0.2"
 internal const val P_eecef8ad = "l3.1,21 0.3,0.5 -0.1,0.6 0.9,4.2 0,0.3 -0.2,0.3 -0.3,0.2 -0.3,0 -0.2,-0.1 -0.2,-0.3 -0.8,-3.6 -4.4,4.3 -0.3,0.2 -0.3,0 -17.3,0 -0.4,-0.2 -0.2,-0.3 -0.1,-0.5 0.3,-0.4 0.4,-0.2 1.6,0 -1.6,-2.9 -3.3,1.6 -0.3,0 -0.2,-0.1 -0.2,-0.3 0.2,-0.4 3.8,-1.8 0.2,0 0.3,0.2 2.1,3.7 14.4,0 5,-4.8 -3.1,-21 0.1,-0.5 0.4,-0.2 0.5,0.1"
 internal const val P_ef3d3e7c = "l0.3,0 0.4,0.2 11.1,27.2 1.8,-0.7 0.2,0 0.2,0.2 0,0.2 -0.1,0.3 -1.8,0.7 0.7,1.8 0,0.2 -0.2,0.2 -0.2,0.1 -0.2,-0.2 -0.8,-1.8 -1.8,0.7 -0.2,0 -0.2,-0.2 0,-0.2 0.1,-0.2 1.8,-0.8 -11.5,-27 0.1,-0.5m-20.7,5.8l0.4,0 0.3,0.2 0.1,0.3 -0.2,0.4 -20.1,21.4 1.4,1.4 0.1,0.2 -0.1,0.2 -0.2,0.1 -0.2,0 -1.5,-1.3 -1.3,1.4 -0.2,0.1 -0.3,-0.1 -0.1,-0.3 0.1,-0.2 1.3,-1.4 -1.4,-1.4 -0.1,-0.2 0.1,-0.2 0.2,-0.1 0.2,0 1.5,1.3 19.8,-21.7"
 internal const val P_f08fa3b7 = "l-15.3,-3.5 -0.5,-0.3 -2.8,-2.8 -0.2,-0.3 -0.1,-0.4 0.1,-0.4 0.2,-0.3 0.3,-0.2 0.4,-0.1 0.3,0.1 0.4,0.3 19.6,6.2 9.9,2.6 4,0.9 3.6,0.2 3.1,-0.7 0.4,0 0.3,0.1 0.3,0.2 0.2,0.4 0,0.3 -0.2,0.4 -0.2,0.3 -0.3,0.1 -3.3,0.8 -4.1,-0.2 -4.3,-1 -9.9,-2"
-internal const val P_f0af8e8e = "l-6.5,-4.4 -0.1,-0.2 0,-0.3 1.7,-2.7 2.6,-3.1 0.3,-0.2 0.2,0.1 3.3,2.2 0.2,0.2 -0.1,0.3 -1.9,3.3 1.3,2.3 -0.4,2.2 -0.2,0.3 -0.1,0m29.1,1.6l-7.8,0 -0.3,-0.1 -0.1,-0.3 -0.1,-3.2 0.4,-4.1 0.1,-0.2 0.3,-0.1 3.9,0 0.3,0.1 0.1,0.3 0.3,3.8 2.4,1.2 0.8,2 0.1,0.2 -0.2,0.3"
 internal const val P_f3d295b5 = "l-0.2,-0.1 0,-0.2 0,-1.4 1,-1.8 1.9,-1.2 1.8,0 1.6,0.8 1.3,1.6 0.4,1.6 -0.1,0.9 -0.3,0.1"
+internal const val P_f523bdad = "l-0.2,-0.5 -0.1,-0.6 0.2,-0.4 0.3,-0.5 0.5,-0.2 0.5,-0.1 0.5,0.1 0.5,0.4 0.5,0.9 3.2,3.7 0.3,0.3 0.4,0.1 0.6,-0.1 3.4,-1.6 0.3,-0.2 0.6,-0.7 0.4,-0.5 0.6,-0.4 0.6,-0.1 0.8,-0.1 0.6,0.1 0.5,0.3 1.6,1 0.6,0.1 0.5,-0.3 1,-0.9 0.3,-0.3 0.1,-0.4 0,-1.2 0.2,-0.6 0.4,-0.7 0.6,-0.7 0.9,-0.6 0.7,-0.2 1,0 0.8,0.1 0.6,0.3 0.6,0.4 0.5,0.5 0.4,0.5 0.2,0.7 0.1,0.7 0,0.6 -0.1,0.7 -0.4,1 -0.8,0.7 -0.5,0.4 -0.6,0.3 -0.7,0.1 -0.7,0 -0.4,0.2 -0.6,0.6 -0.1,0.6 0.1,0.3 0.2,0.4 1.1,0.7 0.5,0.6 0.3,0.5 0.3,1.2 3.4,3.5 0.3,0.3 0.5,0 5.7,-0.4 1.1,-0.2 0.3,0 0.4,0.2 0.5,0.5 0.1,0.6 0,0.6 -0.4,0.5 -0.5,0.3 -0.4,0.1 -0.8,-0.1 -7.2,1.1 -0.4,-0.1 -0.4,-0.2 -3.6,-3 -0.4,-0.1 -0.4,0 -0.5,0.3 -3.8,4.3 -0.2,0.3 0,0.5 0.2,0.5 4.9,4 0.5,0.6 0.2,1 0,0.4 -0.3,0.7 -4.6,7.7 0,0.7 0.6,1.2 0.1,0.3 -0.1,0.5 -0.4,0.4 -0.3,0 -0.3,0 -3.7,-1.1 -0.5,-0.3 -0.2,-0.6 0.1,-0.3 0.2,-0.4 1.3,-0.9 0.3,-0.5 2.4,-6 0.1,-0.4 -0.2,-0.6 -0.3,-0.3 -6.4,-3.7 -2.5,-1.7 -0.4,-0.1 -0.4,0 -5.5,1.7 -0.5,0.3 -0.2,0.3 0,0.4 0.1,6.9 0.1,0.6 0.8,1.5 0,0.4 -0.2,0.5 -0.4,0.2 -0.4,0 -3.9,-0.6 -0.4,-0.1 -0.2,-0.3 -0.1,-0.4 0.1,-0.4 1.2,-1 0.2,-0.4 0.1,-0.3 -1.6,-8.7 0,-0.8 0.3,-0.6 0.4,-0.6 0.6,-0.4 8.1,-3.8 0.3,-0.4 1.4,-3 0.1,-0.4 0,-0.5 -0.4,-0.5 -0.4,-0.1 -0.8,0.1 -0.5,-0.1 -0.4,-0.2 -0.3,-0.2 -4.2,-5.8"
 internal const val P_f54b5f2d = "l-0.6,-0.9 0.7,-0.5 40,2.3 16,0.4 16,-0.3 48,-2.7 16,-0.2 56,2.9 16,0.3 16,-0.4 40,-2.4 16,-0.4 16,0.3 48,2.7 16,0.2 16,-0.5 40,-2.4 16,-0.3 16,0.4 40,2.4 16,0.4 24,-0.6 40,-2.4 16,-0.2 16,0.5 40,2.3 16,0.4 16,-0.3 48,-2.7 16,-0.2 56,2.9 16,0.3 16,-0.4 40,-2.4 16,-0.4 16,0.3 48,2.7 16,0.2 16,-0.5 40,-2.4 16,-0.3 16,0.4 40,2.4 16,0.4 24,-0.6 40,-2.4 16,-0.2 16,0.5 40,2.3 16,0.4 16,-0.3 40,-2.4 16,-0.5 24,0.6 48,2.5 16,0 24,-1.2 0.7,0.6 -0.7,0.7 -16,1 -24,0.3 -48,-2.5 -24,-0.6 -16,0.5 -40,2.4 -16,0.3 -16,-0.4 -40,-2.3 -24,-0.5 -56,2.9 -16,0.3 -16,-0.4 -40,-2.4 -16,-0.4 -16,0.3 -48,2.7 -16,0.2 -16,-0.5 -40,-2.4 -16,-0.3 -16,0.4 -40,2.4 -16,0.4 -24,-0.6 -40,-2.4 -16,-0.2 -16,0.5 -40,2.4 -16,0.3 -16,-0.4 -40,-2.3 -16,-0.5 -16,0.2 -40,2.4 -24,0.6 -16,-0.4 -40,-2.4 -16,-0.4 -16,0.3 -48,2.7 -16,0.2 -16,-0.5 -40,-2.4 -16,-0.3 -16,0.4 -40,2.4 -16,0.4 -24,-0.6 -40,-2.4 -16,-0.2 -16,0.5 -40,2.4 -16,0.3 -16,-0.4"
 internal const val P_f5de3e33 = "l0,12 -1440,0 0,-12"
 internal const val P_f717c8b4 = "l40,2.3 16,0.4 16,-0.3 48,-2.7 16,-0.2 56,2.9 16,0.3 16,-0.4 40,-2.4 16,-0.4 16,0.3 48,2.7 16,0.2 16,-0.5 40,-2.4 16,-0.3 16,0.4 40,2.4 16,0.4 24,-0.6 40,-2.4 16,-0.2 16,0.5 40,2.3 16,0.4 16,-0.3 48,-2.7 16,-0.2 56,2.9 16,0.3 16,-0.4 40,-2.4 16,-0.4 16,0.3 48,2.7 16,0.2 16,-0.5 40,-2.4 16,-0.3 16,0.4 40,2.4 16,0.4 24,-0.6 40,-2.4 16,-0.2 16,0.5 40,2.3 16,0.4 16,-0.3 48,-2.7 16,-0.2 64,3.1 16,0 24,-1.3 0,11.8 -1440,0"
 internal const val P_f8b4ce0f = "l0.7,0.2 5.4,3.9 0.2,0.3 0.1,0.3 0,0.4 -0.2,0.3 -0.4,0.2 -0.4,0 -8.4,-1.8 -0.5,-0.2 -0.2,-0.3 -0.1,-0.4 0.1,-0.4 0.2,-0.3 2.7,-2 0.4,-0.1m12.2,2.4l0.6,0.2 5.8,3 0.3,0.3 0.1,0.3 0,0.3 -0.1,0.3 -0.3,0.3 -0.5,0.1 -8.5,-0.6 -0.5,-0.2 -0.3,-0.3 -0.1,-0.3 0,-0.4 0.2,-0.4 2.4,-2.3 0.4,-0.2"
-internal const val P_fdc3f375 = "l0.4,0.8 -0.4,0.9 -0.5,0.3 -22,0 -0.5,-0.3 -0.4,-0.9 0.4,-0.8 1.2,-0.8 1.9,-0.7 2.5,-0.5 2.8,-0.3 3.1,-0.2 3.1,0.2 2.8,0.3 2.5,0.5 1.9,0.7"
 internal const val P_fdd11c38 = "l-3.8,36.6 -1,0 3.9,-36.7 0.5,-0.3"
 internal const val P_fea2fc83 = "l16,-32 340,0 -16,32"
 internal const val P_ff8efe1c = "l-0.8,0.2 -0.4,1 -1.7,0 2.8,-6.6 3,-9.1 3,9.1 2.8,6.6 -2.2,-1.6 -0.1,0.1 -0.6,-1.4 -0.8,-0.2 -0.6,-0.5 -0.2,-0.8 0.2,-0.8 0.5,-0.5 -1,-3.2 -1.1,-0.1 -0.6,-0.7 -0.2,0.8 0.5,0.6 0.2,0.8 -0.2,0.7 -0.5,0.6 -1,0.2 -0.7,2.2 0.4,0.5 0.2,0.8 -0.2,0.7 -0.2,0.3 1,1.1 -0.2,0.3 0.3,0.3 0.2,0.8 -0.2,0.8 -0.5,0.6 -1,0.1 -1.4,2.9 0.3,0.9 -0.2,0.8 -0.5,0.6 -1,0.1 -0.8,1.4 -2.3,0 4.2,-7m4.5,-14l0,0.1 0,0m3.2,15l-1.8,-3.8 -0.4,0.1 -0.9,-0.4 0.6,-0.8 1.7,1.9 0.7,-1.2 1.4,3.1 4.2,7 -3.3,-1.7 -1,-1.6 -0.8,-0.2 -0.6,-0.6 -0.2,-0.8m-2.2,3.5l0.4,-0.3 0.7,0.5 -0.3,0m-6.8,7.4l-0.2,0.8 -0.6,0.6 -0.9,0.2 -1.4,1.8 -2.8,0 5.4,-7.5 2.1,-3.7 1.8,1.3 0.2,0.8 -0.2,0.8 -0.6,0.6 -1,0.1 -2,3.5m9.9,-0.6l-0.2,-0.8 0.2,-0.8 -2.4,-4.4 1.8,1.4 0.7,-0.8 1.5,2.6 5.4,7.5 -4,-1.7 -1.6,-2.3 -0.8,-0.2m-3.9,2.6l0.4,-0.2 0.5,0.3 -0.2,0.1m-8.8,7.7l0.1,0.4 -0.2,0.8 -0.6,0.6 -0.9,0.1 -1.9,2.4 -3.2,0 6.6,-8.1 2.6,-4.1 1.8,1.2 0.2,0.9 -0.2,0.8 -0.6,0.6 -1,0.1m11.3,3.9l-0.8,-0.2 -0.6,-0.5 -0.2,-0.8 0.2,-0.6 -3.1,-4.9 2.3,1.5 0.7,-0.7 1.8,2.8 6.6,8.1 -4.6,-1.7"
