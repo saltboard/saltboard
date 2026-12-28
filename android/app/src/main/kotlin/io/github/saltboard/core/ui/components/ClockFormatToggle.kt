@@ -8,6 +8,7 @@ import androidx.compose.ui.res.stringResource
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalSystemIs24Hour
+import io.github.saltboard.core.ui.spokenLabel
 import io.github.saltboard.core.units.ClockFormat
 import java.time.LocalTime
 
@@ -27,7 +28,7 @@ fun ClockFormatToggle(selected: ClockFormat, onSelect: (ClockFormat) -> Unit) {
         onSelect = onSelect,
         description = {
             val example = Format.timeOfDay(EXAMPLE_TIME, it.is24Hour(systemIs24Hour))
-            stringResource(R.string.clock_format_option_a11y, it.label(), example)
+            stringResource(R.string.clock_format_option_a11y, it.spokenLabel(), example)
         },
         maxLines = 1,
         wraps = true,
@@ -39,6 +40,14 @@ private fun ClockFormat.label(): String = when (this) {
     ClockFormat.System -> stringResource(R.string.clock_format_system)
     ClockFormat.TwelveHour -> stringResource(R.string.clock_format_12h, Format.digits(12))
     ClockFormat.TwentyFourHour -> stringResource(R.string.clock_format_24h, Format.digits(24))
+}
+
+/** The [label] in whole words, where a language shortens the hours. */
+@Composable
+private fun ClockFormat.spokenLabel(): String = when (this) {
+    ClockFormat.System -> label()
+    ClockFormat.TwelveHour -> spokenLabel(R.string.clock_format_12h, Format.digits(12))
+    ClockFormat.TwentyFourHour -> spokenLabel(R.string.clock_format_24h, Format.digits(24))
 }
 
 /** The time the TalkBack labels show as an example: 1:05 PM / 13:05. */

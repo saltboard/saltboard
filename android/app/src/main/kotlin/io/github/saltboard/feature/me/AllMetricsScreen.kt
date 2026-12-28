@@ -43,7 +43,9 @@ import io.github.saltboard.core.ui.components.quietRowDetailStyle
 import io.github.saltboard.core.ui.components.rememberTopBarScroll
 import io.github.saltboard.core.ui.components.scrollsTopBar
 import io.github.saltboard.core.ui.formatValue
+import io.github.saltboard.core.ui.listText
 import io.github.saltboard.core.ui.session.insideSentence
+import io.github.saltboard.core.ui.spokenList
 import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.spokenMetricNumber
 import io.github.saltboard.core.ui.spokenMetricValue
@@ -236,7 +238,8 @@ private fun readingDate(
     return if (metric == DetailMetric.HeartRate) {
         val inText = word?.let { insideSentence(it) }
             ?: if (long) day else Bidi.inSentence(day)
-        spokenParts(stringResource(R.string.fitness_factor_rhr), inText)
+        val parts = listOf(stringResource(R.string.fitness_factor_rhr), inText)
+        if (long) spokenList(parts) else listText(parts)
     } else {
         word ?: day
     }

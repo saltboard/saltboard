@@ -54,6 +54,7 @@ import io.github.saltboard.core.ui.components.quietRowDetailStyle
 import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
 import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.haptics.switching
+import io.github.saltboard.core.ui.spokenLabel
 import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -98,11 +99,26 @@ internal data class RowPlace(val position: Int, val count: Int) {
     val isLast: Boolean get() = position == count
 }
 
+/**
+ * The name of the card for TalkBack: the row of the three vitals by the names of its tiles, as its
+ * own name shortens them.
+ */
+@Composable
+private fun TodayCard.spokenName(): String = if (this == TodayCard.Vitals) {
+    spokenParts(
+        stringResource(R.string.today_vitals_rhr),
+        stringResource(R.string.today_vitals_hrv),
+        stringResource(R.string.today_vitals_stress),
+    )
+} else {
+    spokenLabel(label.name)
+}
+
 /** "Sleep, 3 of 9": how TalkBack names a row. */
 @Composable
 internal fun spokenPlace(card: TodayCard, place: RowPlace): String = stringResource(
     R.string.arrange_position,
-    stringResource(card.label.name),
+    card.spokenName(),
     Format.integer(place.position),
     Format.integer(place.count),
 )
@@ -169,7 +185,7 @@ internal fun ArrangeRow(
                     },
                 end = { Switch(checked = shown, onCheckedChange = null) },
             )
-            Handle(name, moves, handleDrag)
+            Handle(card.spokenName(), moves, handleDrag)
         }
     }
 }

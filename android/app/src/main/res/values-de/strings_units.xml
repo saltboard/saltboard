@@ -3,7 +3,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- German (de). Translated with AI (rules: docs/ux-i18n.md).
      Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="units_title">Einheiten</string>
     <string name="units_metric">Metrisch</string>
     <string name="units_imperial">Imperial</string>
@@ -168,4 +168,59 @@
     </plurals>
     <string name="unit_spoken_vo2max_fraction">%1$s Milliliter pro Kilogramm pro Minute</string>
     <string name="unit_spoken_years">%1$s Jahre</string>
+    <!-- TalkBack: the short labels of this language, each followed by its spoken form in whole words -->
+    <string-array name="spoken_labels" tools:ignore="InconsistentArrays">
+        <item>@string/act_hr_avg_max_sheet</item>
+        <item>Die durchschnittliche Herzfrequenz ist der Durchschnitt über die Aktivität, die Welle oder die Runde, die du ansiehst; die maximale Herzfrequenz ist der höchste Wert.</item>
+        <item>@string/act_hot_season_note</item>
+        <item>Lauf in der heißen Jahreszeit. Pace und Herzfrequenz sind nicht direkt mit kühleren Monaten vergleichbar.</item>
+        <item>@string/act_stat_distance_approx</item>
+        <item>Ungefähre Distanz</item>
+        <item>@string/act_stat_avg_pace</item>
+        <item>Durchschnittliche Pace</item>
+        <item>@string/act_stat_avg_split</item>
+        <item>Durchschnittlicher Split</item>
+        <item>@string/act_stat_avg_speed</item>
+        <item>Durchschnittliche Geschwindigkeit</item>
+        <item>@string/act_stat_max_speed</item>
+        <item>Maximale Geschwindigkeit</item>
+        <item>@string/act_stat_avg_hr</item>
+        <item>Durchschnittliche Herzfrequenz</item>
+        <item>@string/act_stat_max_hr</item>
+        <item>Maximale Herzfrequenz</item>
+        <item>@string/act_stat_power</item>
+        <item>Durchschnittliche Leistung</item>
+        <item>@string/act_stat_water_temp</item>
+        <item>Wassertemperatur</item>
+        <item>@string/act_run_avg</item>
+        <item>Durchschnitt %1$s</item>
+        <item>@string/act_run_max</item>
+        <item>Maximum %1$s</item>
+        <item>@string/act_zones_source_default</item>
+        <item>Standardbereiche mit einer maximalen Herzfrequenz von %1$s Schlägen pro Minute</item>
+        <item>@string/fitness_vo2_change_before</item>
+        <item>%1$s gegenüber den %2$s Tagen davor</item>
+        <item>@string/metric_min</item>
+        <item>Minimum</item>
+        <item>@string/metric_avg</item>
+        <item>Durchschnitt</item>
+        <item>@string/metric_max</item>
+        <item>Maximum</item>
+        <item>@string/today_bb_high_at</item>
+        <item>Höchstwert %1$s um %2$s</item>
+        <item>@string/today_bb_low_at</item>
+        <item>Tiefstwert %1$s um %2$s</item>
+        <item>@string/today_vitals_rhr</item>
+        <item>@string/fitness_factor_rhr</item>
+        <item>@string/trends_avg_per_night</item>
+        <item>Durchschnitt pro Nacht</item>
+        <item>@string/trends_active_kcal</item>
+        <item>Aktive Kilokalorien</item>
+        <item>@string/trends_average_score</item>
+        <item>Durchschnittliche Punktzahl %1$s</item>
+        <item>@string/clock_format_12h</item>
+        <item>%1$s Stunden</item>
+        <item>@string/clock_format_24h</item>
+        <item>%1$s Stunden</item>
+    </string-array>
 </resources>

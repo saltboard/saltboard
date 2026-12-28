@@ -12,7 +12,7 @@
 
     <string name="today_loading">Memuat hari ini</string>
     <string name="today_loading_day">Memuat hari tersebut</string>
-    <string name="today_loading_vitals">Memuat HR istirahat, HRV, dan stres</string>
+    <string name="today_loading_vitals">Memuat denyut jantung istirahat, HRV, dan stres</string>
     <string name="today_disclaimer">Saltboard menampilkan tren dari perangkat Garmin Anda, bukan saran medis. Jika Anda merasa tidak sehat, konsultasikan dengan dokter.</string>
 
     <string name="today_steps_title">Langkah</string>

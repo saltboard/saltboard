@@ -21,6 +21,7 @@ import io.github.saltboard.core.metric.Vo2YearsChange
 import io.github.saltboard.core.stats.Change
 import io.github.saltboard.core.stats.Direction
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.spokenLabel
 import io.github.saltboard.core.ui.spokenList
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
@@ -75,11 +76,12 @@ private fun recentText(change: Change, days: String, spoken: Boolean): String =
     if (change.direction == Direction.Same) {
         stringResource(R.string.fitness_vo2_change_before_same, days)
     } else {
-        stringResource(
-            R.string.fitness_vo2_change_before,
-            fitnessChangeAmount(change, spoken),
-            days,
-        )
+        val amount = fitnessChangeAmount(change, spoken)
+        if (spoken) {
+            spokenLabel(R.string.fitness_vo2_change_before, amount, days)
+        } else {
+            stringResource(R.string.fitness_vo2_change_before, amount, days)
+        }
     }
 
 @Composable

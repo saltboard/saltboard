@@ -35,6 +35,7 @@ import io.github.saltboard.core.ui.components.spokenRowValue
 import io.github.saltboard.core.ui.is24HourClock
 import io.github.saltboard.core.ui.signedInt
 import io.github.saltboard.core.ui.spokenDuration
+import io.github.saltboard.core.ui.spokenLabel
 import io.github.saltboard.core.ui.spokenList
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -149,15 +150,17 @@ private fun windowText(facts: RangeFacts, recent: String, before: String): Strin
 /** "Average score 78" with "+6" against the nights before. */
 @Composable
 private fun ScoreFact(facts: RangeFacts, score: ScoreChange) {
-    val average = stringResource(R.string.trends_average_score, Format.integer(score.recent))
+    val recent = Format.integer(score.recent)
     val before = score.before?.let {
-        windowText(facts, Format.integer(score.recent), Format.integer(it))
+        windowText(facts, recent, Format.integer(it))
     }
     val change = score.change?.takeIf { it.direction != Direction.Same }
     Fact(
-        average,
+        stringResource(R.string.trends_average_score, recent),
         value = change?.let { Bidi.isolate(signedInt(it.delta)) },
-        spoken = spokenList(listOfNotNull(average, before)),
+        spoken = spokenList(
+            listOfNotNull(spokenLabel(R.string.trends_average_score, recent), before),
+        ),
     )
 }
 

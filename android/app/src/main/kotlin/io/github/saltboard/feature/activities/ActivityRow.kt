@@ -36,6 +36,7 @@ import io.github.saltboard.core.ui.components.saltboardSharedContainer
 import io.github.saltboard.core.ui.components.startFacts
 import io.github.saltboard.core.ui.currentFontScale
 import io.github.saltboard.core.ui.is24HourClock
+import io.github.saltboard.core.ui.listText
 import io.github.saltboard.core.ui.rowDistance
 import io.github.saltboard.core.ui.rowMetric
 import io.github.saltboard.core.ui.session.sessionTitle
@@ -119,7 +120,7 @@ internal fun ActivityRow(
                 facts = listOf(
                     start?.let { startFacts(it, dated = true, is24Hour) }.orEmpty(),
                     listOfNotNull(duration?.let(::durationFact), far),
-                ).filter { it.isNotEmpty() }.map { spokenList(it) },
+                ).filter { it.isNotEmpty() }.map { listText(it) },
                 key = key,
                 quiet = tone.secondaryContent,
                 modifier = Modifier.weight(1f),

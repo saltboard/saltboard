@@ -3,7 +3,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Italian (it). Translated with AI (rules: docs/ux-i18n.md).
      Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="units_title">Unità</string>
     <string name="units_metric">Metrico</string>
     <string name="units_imperial">Imperiale</string>
@@ -193,4 +193,39 @@
     </plurals>
     <string name="unit_spoken_vo2max_fraction">%1$s millilitri per chilogrammo al minuto</string>
     <string name="unit_spoken_years">%1$s anni</string>
+    <!-- TalkBack: the short labels of this language, each followed by its spoken form in whole words -->
+    <string-array name="spoken_labels" tools:ignore="InconsistentArrays">
+        <item>@string/act_hr_avg_max_sheet</item>
+        <item>La frequenza cardiaca media è la media dell’attività, dell’onda o del lap che stai guardando; la frequenza cardiaca massima è il valore più alto.</item>
+        <item>@string/act_hot_season_note</item>
+        <item>Corsa nella stagione calda. Passo e frequenza cardiaca non sono direttamente confrontabili con i mesi più freschi.</item>
+        <item>@string/act_stat_max_speed</item>
+        <item>Velocità massima</item>
+        <item>@string/act_stat_avg_hr</item>
+        <item>Frequenza cardiaca media</item>
+        <item>@string/act_stat_max_hr</item>
+        <item>Frequenza cardiaca massima</item>
+        <item>@string/act_stat_stroke_rate</item>
+        <item>Frequenza delle bracciate</item>
+        <item>@string/act_stat_stroke_distance</item>
+        <item>Distanza per bracciata</item>
+        <item>@string/act_stat_water_temp</item>
+        <item>Temperatura dell’acqua</item>
+        <item>@string/act_run_max</item>
+        <item>massima %1$s</item>
+        <item>@string/metric_min</item>
+        <item>Minimo</item>
+        <item>@string/metric_max</item>
+        <item>Massimo</item>
+        <item>@string/metric_bb_view_range</item>
+        <item>Minimo e massimo</item>
+        <item>@string/today_bb_high_at</item>
+        <item>Massimo %1$s (%2$s)</item>
+        <item>@string/today_bb_low_at</item>
+        <item>Minimo %1$s (%2$s)</item>
+        <item>@string/today_vitals_rhr</item>
+        <item>@string/fitness_factor_rhr</item>
+        <item>@string/trends_active_kcal</item>
+        <item>Chilocalorie attive</item>
+    </string-array>
 </resources>

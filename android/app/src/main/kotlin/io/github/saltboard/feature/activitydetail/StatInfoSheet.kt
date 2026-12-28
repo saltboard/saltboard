@@ -36,6 +36,7 @@ import io.github.saltboard.core.ui.art.ComparisonUnit
 import io.github.saltboard.core.ui.art.MetricGlyph
 import io.github.saltboard.core.ui.art.MetricIcon
 import io.github.saltboard.core.ui.art.MetricIcons
+import io.github.saltboard.core.ui.readInWords
 import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.metricNumber
@@ -93,11 +94,21 @@ fun StatInfoSheet(item: StatItem, surfArt: Boolean, onDismiss: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
             ) {
                 statGlyph(item.label)?.let { StatTileIcon(it, surfArt, size = 32.dp) }
-                Text(stringResource(item.label), style = MaterialTheme.typography.titleLarge)
+                val label = stringResource(item.label)
+                Text(
+                    label,
+                    Modifier.readInWords(label),
+                    style = MaterialTheme.typography.titleLarge,
+                )
             }
             StatValueText(item, estimate = item.info == StatInfo.SweatLoss)
             infoTexts(item.info).forEach {
-                Text(stringResource(it), style = MaterialTheme.typography.bodyLarge)
+                val text = stringResource(it)
+                Text(
+                    text,
+                    Modifier.readInWords(text),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
             }
             item.comparison?.takeIf { surfArt }?.let { ComparisonBlock(it) }
         }

@@ -4,7 +4,7 @@
 <!-- Arabic (ar). Translated with AI (rules: docs/ux-i18n.md).
      Units, time format and unit symbols. Symbols are Arabic and unique (MeasureUnit.fromSymbol reads them back);
      spoken units say "one"/"two" as words (كيلومتر واحد، كيلومتران). Keep placeholders exactly as in values/. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Units setting (docs/ux-units.md) -->
     <string name="units_title">الوحدات</string>
     <string name="units_metric">مترية</string>
@@ -279,4 +279,6 @@
     </plurals>
     <string name="unit_spoken_vo2max_fraction">&#x200F;%1$s مليلتر لكل كيلوغرام في الدقيقة</string>
     <string name="unit_spoken_years">&#x200F;%1$s سنة</string>
+    <!-- TalkBack: this language has no short labels to say in whole words -->
+    <string-array name="spoken_labels" tools:ignore="InconsistentArrays" />
 </resources>

@@ -48,6 +48,7 @@ import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
 import io.github.saltboard.core.ui.components.saltboardSharedContainer
 import io.github.saltboard.core.ui.components.startFacts
 import io.github.saltboard.core.ui.is24HourClock
+import io.github.saltboard.core.ui.listText
 import io.github.saltboard.core.ui.loadingText
 import io.github.saltboard.core.ui.rowDistance
 import io.github.saltboard.core.ui.rowMetric
@@ -168,7 +169,7 @@ private fun NewestActivity(
     }
     ActivityLine(
         title = name,
-        facts = facts.filter { it.isNotEmpty() }.map { spokenList(it) },
+        facts = facts.filter { it.isNotEmpty() }.map { listText(it) },
         key = key,
         quiet = SaltboardTheme.topics.neutral.secondaryContent,
         modifier = modifier

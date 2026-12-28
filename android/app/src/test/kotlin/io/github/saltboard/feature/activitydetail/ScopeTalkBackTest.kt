@@ -122,7 +122,7 @@ class ScopeTalkBackTest {
         assertEquals(2, rows.size)
         rows[0].assertReadsOnly(
             "Wave 1, Longest, 1.20 kilometers, 2 minutes 32 seconds, " +
-                "avg 28.1 kilometers per hour, max 34.2 kilometers per hour",
+                "average 28.1 kilometers per hour, maximum 34.2 kilometers per hour",
         )
         rows[1].assertReadsOnly("Wave 2, 450 meters, 1 minute 1 second")
         assertEquals(

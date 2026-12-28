@@ -41,6 +41,7 @@ import io.github.saltboard.core.ui.components.durationText
 import io.github.saltboard.core.ui.components.viewTrendClickable
 import io.github.saltboard.core.ui.loadingText
 import io.github.saltboard.core.ui.spokenDuration
+import io.github.saltboard.core.ui.spokenLabel
 import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.spokenSentences
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -70,12 +71,15 @@ internal fun SleepCard(
     val score = sleep.meanScore?.let {
         stringResource(R.string.trends_average_score, Format.integer(it))
     }
+    val spokenScore = sleep.meanScore?.let {
+        spokenLabel(R.string.trends_average_score, Format.integer(it))
+    }
     val shortNights = shortNightsText(sleep)
     val open = LocalOpenMetric.current?.takeIf { clickable }
     val none = if (sleep.hasData) null else noNightsText(summary)
     val spoken = if (none == null) {
         spokenSentences(
-            spokenParts(title, average, spokenDuration(seconds), score),
+            spokenParts(title, average, spokenDuration(seconds), spokenScore),
             shortNights,
             spokenHighLow(summary.days, sleep.durationPerNight) { spokenDuration(it) },
         )

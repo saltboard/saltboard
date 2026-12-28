@@ -3,7 +3,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Sinhala (si). Translated with AI (rules: docs/ux-i18n.md).
      Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="units_title">ඒකක</string>
     <string name="units_metric">මෙට්‍රික්</string>
     <string name="units_imperial">ඉම්පීරියල්</string>
@@ -163,4 +163,17 @@
     </plurals>
     <string name="unit_spoken_vo2max_fraction">කිලෝග්‍රෑමයට මිනිත්තුවට මිලිලීටර %1$s</string>
     <string name="unit_spoken_years">වසර %1$s</string>
+    <!-- TalkBack: the short labels of this language, each followed by its spoken form in whole words -->
+    <string-array name="spoken_labels" tools:ignore="InconsistentArrays">
+        <item>@string/act_hr_avg_max_sheet</item>
+        <item>සාමාන්‍ය හෘද ස්පන්දනය යනු ඔබ බලන ව්‍යායාමයේ, රැල්ලේ හෝ වටයේ සාමාන්‍ය හෘද ස්පන්දනයයි; උපරිම හෘද ස්පන්දනය යනු එහි ඉහළම අගයයි.</item>
+        <item>@string/act_stat_avg_hr</item>
+        <item>සාමාන්‍ය හෘද ස්පන්දනය</item>
+        <item>@string/act_stat_max_hr</item>
+        <item>උපරිම හෘද ස්පන්දනය</item>
+        <item>@string/today_vitals_rhr</item>
+        <item>@string/fitness_factor_rhr</item>
+        <item>@string/trends_active_kcal</item>
+        <item>සක්‍රිය කිලෝකැලරි</item>
+    </string-array>
 </resources>

@@ -182,7 +182,7 @@ private fun ChangeRowItem(row: ChangeRow, onOpen: ((DetailMetric, DetailRange) -
         value = if (changed) Bidi.inSentence(differenceText(row)) else null,
         spoken = spokenList(
             listOfNotNull(
-                rowTitle(row.metric, spoken = true),
+                rowTitle(row.metric),
                 windowText(
                     row.metric,
                     spokenRowValue(row.metric, row.recent),

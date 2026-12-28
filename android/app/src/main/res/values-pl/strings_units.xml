@@ -3,7 +3,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Polish (pl). Translated with AI (rules: docs/ux-i18n.md).
      Missing keys fall back to English. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Units setting -->
     <string name="units_title">Jednostki</string>
     <string name="units_metric">Metryczne</string>
@@ -224,4 +224,47 @@
     </plurals>
     <string name="unit_spoken_vo2max_fraction">%1$s mililitra na kilogram na minutę</string>
     <string name="unit_spoken_years">%1$s roku</string>
+    <!-- TalkBack: the short labels of this language, each followed by its spoken form in whole words -->
+    <string-array name="spoken_labels" tools:ignore="InconsistentArrays">
+        <item>@string/act_hr_avg_max_sheet</item>
+        <item>Średnie tętno to średnia z oglądanej aktywności, fali lub okrążenia; maksymalne tętno to najwyższy odczyt.</item>
+        <item>@string/act_stat_distance_approx</item>
+        <item>Przybliżony dystans</item>
+        <item>@string/act_stat_avg_pace</item>
+        <item>Średnie tempo</item>
+        <item>@string/act_stat_avg_split</item>
+        <item>Średni split</item>
+        <item>@string/act_stat_avg_speed</item>
+        <item>Średnia prędkość</item>
+        <item>@string/act_stat_max_speed</item>
+        <item>Maksymalna prędkość</item>
+        <item>@string/act_stat_avg_hr</item>
+        <item>Średnie tętno</item>
+        <item>@string/act_stat_max_hr</item>
+        <item>Maksymalne tętno</item>
+        <item>@string/act_stat_power</item>
+        <item>Średnia moc</item>
+        <item>@string/act_stat_water_temp</item>
+        <item>Temperatura wody</item>
+        <item>@string/act_run_avg</item>
+        <item>średnio %1$s</item>
+        <item>@string/act_run_max</item>
+        <item>maksymalnie %1$s</item>
+        <item>@string/fitness_factor_average_target</item>
+        <item>Średnia z %1$d tygodni, cel Garmina %2$s</item>
+        <item>@string/metric_min</item>
+        <item>Minimum</item>
+        <item>@string/metric_avg</item>
+        <item>Średnia</item>
+        <item>@string/metric_max</item>
+        <item>Maksimum</item>
+        <item>@string/today_bb_high_at</item>
+        <item>Najwyżej %1$s o %2$s</item>
+        <item>@string/today_bb_low_at</item>
+        <item>Najniżej %1$s o %2$s</item>
+        <item>@string/today_vitals_rhr</item>
+        <item>@string/fitness_factor_rhr</item>
+        <item>@string/trends_active_kcal</item>
+        <item>Aktywne kilokalorie</item>
+    </string-array>
 </resources>

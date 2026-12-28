@@ -41,6 +41,7 @@ import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.activityTypeLabel
 import io.github.saltboard.core.ui.art.MetricGlyph
 import io.github.saltboard.core.ui.components.AutoSizeNumber
+import io.github.saltboard.core.ui.readInWords
 import io.github.saltboard.core.ui.session.SessionMetric
 import io.github.saltboard.core.ui.session.SessionMetricKind
 import io.github.saltboard.core.ui.session.glyph
@@ -116,9 +117,11 @@ internal fun TextPanel(
                             modifier = Modifier.size(32.dp),
                         )
                         // A long name gets smaller letters, never an ellipsis.
+                        val label = stringResource(metric.kind.labelWith(waves))
                         AutoSizeNumber(
-                            stringResource(metric.kind.labelWith(waves)),
+                            label,
                             TextStyle(fontSize = 28.sp, color = p.inkSecondary),
+                            Modifier.readInWords(label),
                             minFontSize = 18.sp,
                         )
                     }

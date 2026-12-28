@@ -33,8 +33,8 @@ import org.robolectric.annotation.Config
 
 /**
  * What TalkBack reads for a stat tile of the activity detail ([StatTile]), from the tile's node as
- * accessibility gets it (#260): a pace per meters in words, "Avg pace, 3:04 per 100 meters" and
- * "Avg split, 2:05 per 500 meters", once, and the visible symbol ("/100 m") nowhere in the tile;
+ * accessibility gets it (#260): a pace per meters in words, "Average pace, 3:04 per 100 meters" and
+ * "Average split, 2:05 per 500 meters", once, and the visible symbol ("/100 m") nowhere in the tile;
  * every other unit in words as well (#285).
  */
 @RunWith(RobolectricTestRunner::class)
@@ -55,7 +55,7 @@ class StatTileTalkBackTest {
         val pace = ActivityFormat.pacePerLength(100.0 / 184, PaceLength.Swim100m)!!
         assertTileReads(
             StatItem(R.string.act_stat_avg_pace, pace),
-            "Avg pace, 3:04 per 100 meters",
+            "Average pace, 3:04 per 100 meters",
         )
     }
 
@@ -65,7 +65,7 @@ class StatTileTalkBackTest {
         val pace = ActivityFormat.pacePerLength(91.44 / 184, PaceLength.Swim100yd)!!
         assertTileReads(
             StatItem(R.string.act_stat_avg_pace, pace),
-            "Avg pace, 3:04 per 100 yards",
+            "Average pace, 3:04 per 100 yards",
         )
     }
 
@@ -96,7 +96,7 @@ class StatTileTalkBackTest {
         val split = ActivityFormat.pacePerLength(4.0, PaceLength.Rowing500m)!!
         assertTileReads(
             StatItem(R.string.act_stat_avg_split, split),
-            "Avg split, 2:05 per 500 meters",
+            "Average split, 2:05 per 500 meters",
         )
     }
 
@@ -116,11 +116,11 @@ class StatTileTalkBackTest {
             }
         }
         val nodes = compose.onAllNodes(
-            hasContentDescription("Avg HR", substring = true),
+            hasContentDescription("Average heart rate", substring = true),
             useUnmergedTree = true,
         ).fetchSemanticsNodes()
         assertEquals(tiles.size, nodes.size)
-        nodes.zip(tiles).forEach { (node, tile) -> node.assertReadsOnly("Avg HR, ${tile.second}") }
+        nodes.zip(tiles).forEach { (node, tile) -> node.assertReadsOnly("Average heart rate, ${tile.second}") }
     }
 
     /** A swim's "spm" is strokes, not steps. */
@@ -171,14 +171,28 @@ class StatTileTalkBackTest {
         val hr = StatItem(R.string.act_stat_avg_hr, ActivityFormat.bpm(141.0)!!, dimmed = true)
         assertEquals(StatInfo.WaterHeartRate, hr.info)
         compose.setContent { MaterialTheme { StatTile(hr) } }
-        val node = tile("Avg HR")
+        val node = tile("Average heart rate")
         val click = node.config.getOrNull(SemanticsActions.OnClick)
         assertNotNull("click action", click)
         assertEquals("Show details", click!!.label)
         assertEquals(Role.Button, node.config.getOrNull(SemanticsProperties.Role))
         val spoken = node.talkBackText()
-        assertTrue(spoken, spoken.startsWith("Avg HR, 141"))
+        assertTrue(spoken, spoken.startsWith("Average heart rate, 141"))
         assertTrue(spoken, spoken.endsWith(", Wrist heart rate is less accurate in water"))
+    }
+
+    /** The sheet of a tile names it, and explains it, in whole words too. */
+    @Test
+    fun theSheetOfATileIsReadInWholeWords() {
+        val hr = StatItem(R.string.act_stat_avg_hr, ActivityFormat.bpm(141.0)!!, dimmed = true)
+        compose.setContent { MaterialTheme { StatInfoSheet(hr, surfArt = false) {} } }
+        listOf("Average heart rate", "Average heart rate is the average over").forEach {
+            val read = compose.onAllNodes(
+                hasContentDescription(it, substring = true),
+                useUnmergedTree = true,
+            ).fetchSemanticsNodes()
+            assertTrue(it, read.isNotEmpty())
+        }
     }
 
     private fun assertTileReads(item: StatItem, spoken: String) {

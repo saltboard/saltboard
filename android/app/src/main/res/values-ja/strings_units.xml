@@ -4,7 +4,7 @@
 <!-- Japanese (ja). Translated with AI (rules: docs/ux-i18n.md).
      Missing keys fall back to English. Garmin Connect Japan terms (Body Battery, 運動量, 安静時心拍数, VO2 Max);
      unit symbols stay Latin (km, kg). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="units_title">単位</string>
     <string name="units_metric">メートル法</string>
     <string name="units_imperial">ヤード・ポンド法</string>
@@ -139,4 +139,9 @@
     </plurals>
     <string name="unit_spoken_vo2max_fraction">%1$s ミリリットル毎キログラム毎分</string>
     <string name="unit_spoken_years">%1$s 歳</string>
+    <!-- TalkBack: the short labels of this language, each followed by its spoken form in whole words -->
+    <string-array name="spoken_labels" tools:ignore="InconsistentArrays">
+        <item>@string/trends_active_kcal</item>
+        <item>アクティブキロカロリー</item>
+    </string-array>
 </resources>

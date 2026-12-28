@@ -4,7 +4,7 @@
 <!-- Chinese, Traditional (zh-Hant; Taiwan usage, also Hong Kong and Macau). Translated with AI (rules: docs/ux-i18n.md).
      Missing keys fall back to English. Garmin Connect Taiwan terms
      (身體能量指數, 熱血時間, 靜止心率). Keep placeholders (%1$s, %2$d…) exactly as in values/; plurals need only "other". -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="units_title">單位</string>
     <string name="units_metric">公制</string>
     <string name="units_imperial">英制</string>
@@ -139,4 +139,6 @@
     </plurals>
     <string name="unit_spoken_vo2max_fraction">%1$s 毫升每公斤每分鐘</string>
     <string name="unit_spoken_years">%1$s 歲</string>
+    <!-- TalkBack: this language has no short labels to say in whole words -->
+    <string-array name="spoken_labels" tools:ignore="InconsistentArrays" />
 </resources>

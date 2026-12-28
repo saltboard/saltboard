@@ -26,6 +26,7 @@ import io.github.saltboard.core.ui.components.SaltboardHintActionButton
 import io.github.saltboard.core.ui.components.SaltboardHintCard
 import io.github.saltboard.core.ui.components.SaltboardHintTone
 import io.github.saltboard.core.ui.components.SaltboardRetryIcon
+import io.github.saltboard.core.ui.readInWords
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 
 /**
@@ -96,6 +97,7 @@ internal fun NoteRow(text: String) {
         )
         Text(
             text,
+            Modifier.readInWords(text),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

@@ -3,7 +3,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Dutch (nl). Translated with AI (rules: docs/ux-i18n.md).
      Terms and notes: strings.xml. Keep placeholders (%1$s, %2$d…) exactly as in values/. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="units_title">Eenheden</string>
     <string name="units_metric">Metrisch</string>
     <string name="units_imperial">Imperiaal</string>
@@ -168,4 +168,43 @@
     </plurals>
     <string name="unit_spoken_vo2max_fraction">%1$s milliliter per kilogram per minuut</string>
     <string name="unit_spoken_years">%1$s jaar</string>
+    <!-- TalkBack: the short labels of this language, each followed by its spoken form in whole words -->
+    <string-array name="spoken_labels" tools:ignore="InconsistentArrays">
+        <item>@string/act_hr_avg_max_sheet</item>
+        <item>De gemiddelde hartslag is het gemiddelde van de activiteit, golf of ronde die je bekijkt; de maximale hartslag is de hoogste waarde.</item>
+        <item>@string/act_stat_avg_pace</item>
+        <item>Gemiddeld tempo</item>
+        <item>@string/act_stat_avg_split</item>
+        <item>Gemiddelde split</item>
+        <item>@string/act_stat_avg_speed</item>
+        <item>Gemiddelde snelheid</item>
+        <item>@string/act_stat_max_speed</item>
+        <item>Maximale snelheid</item>
+        <item>@string/act_stat_avg_hr</item>
+        <item>Gemiddelde hartslag</item>
+        <item>@string/act_stat_max_hr</item>
+        <item>Maximale hartslag</item>
+        <item>@string/act_stat_power</item>
+        <item>Gemiddeld vermogen</item>
+        <item>@string/act_stat_water_temp</item>
+        <item>Watertemperatuur</item>
+        <item>@string/act_run_avg</item>
+        <item>gemiddeld %1$s</item>
+        <item>@string/act_run_max</item>
+        <item>maximaal %1$s</item>
+        <item>@string/metric_min</item>
+        <item>Minimum</item>
+        <item>@string/metric_avg</item>
+        <item>Gemiddelde</item>
+        <item>@string/metric_max</item>
+        <item>Maximum</item>
+        <item>@string/today_bb_high_at</item>
+        <item>Hoogste %1$s om %2$s</item>
+        <item>@string/today_bb_low_at</item>
+        <item>Laagste %1$s om %2$s</item>
+        <item>@string/today_vitals_rhr</item>
+        <item>@string/fitness_factor_rhr</item>
+        <item>@string/trends_active_kcal</item>
+        <item>Actieve kilocalorieën</item>
+    </string-array>
 </resources>

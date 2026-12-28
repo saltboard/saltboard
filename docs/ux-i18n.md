@@ -307,6 +307,18 @@ needs. Only names keep their digit (`VO2max`, `SpO2`).
   `unit_spoken_duration_join` (Arabic `ساعتان و5 دقائق`). A noun with its number is one string per noun
   (`act_lap_number`: Chinese `第 3 圈`, but `第 3 个间歇`). A difference is said as "more" or "less", never with a sign,
   which a screen reader may skip.
+- **Short labels are read in whole words.** A label may be short on the screen ("Avg HR", "Tętno spocz.", "Ø Pace");
+  TalkBack reads "Average heart rate", "Tętno spoczynkowe", "Durchschnittliche Pace". `R.array.spoken_labels`, next to
+  the spoken units in `strings_units.xml`, holds the pairs: a reference to the label, then its spoken form, with the
+  same placeholders. Every language has its own list, with its own short labels, and an empty one where it writes whole
+  words; without one it would read the English list. `values-b+pt+PT` takes the list of `values-pt`. `spokenList`,
+  `spokenParts`, `WholeWordsText` and `ConnectedChoiceRow` look every label up (`core/ui/SpokenLabels.kt`); a label with a
+  value in it goes through `spokenLabel`, a plain `Text` takes `Modifier.readInWords`. A text for the screen is
+  joined by `listText`, which changes nothing.
+  - Names known by their letters stay as they are: HRV (HFV, VFC, ВСР), REM, SpO2, VO2max, SWOLF. The letters are the
+    name of the value on every screen and in its explanation, and a screen reader says them as they are said.
+  - A new abbreviation goes into `testing/Abbreviations.kt`; a label with one and without a pair fails
+    `SpokenLabelsTest`.
 - Zero: in Portuguese and French CLDR "one" covers 0, so a plural reads 0 in the singular ("0 minuto"). Code
   handles 0 where it is spoken: a time that rounds to 0 minutes reads "under a minute" or "no time"
   (`spokenNoMinutes`), and spoken units read 0 with their `_fraction` text where `unit_spoken_zero_plural` is
@@ -409,6 +421,9 @@ needs. Only names keep their digit (`VO2max`, `SpO2`).
   in a string template (§3.4).
 - **`SpokenTextLanguagesTest`** and **`MetricSpokenUnitsTest`** (Robolectric): what TalkBack reads joins its parts as
   Chinese and Arabic do, and a unit has the form of its number in Polish, Russian, Arabic, French and Portuguese.
+- **`SpokenLabelsTest`** (JVM): every label with an abbreviation of its language has a spoken form in whole words with
+  the same placeholders, in every language. **`SpokenLabelsScreensTest`** (Robolectric): the screens of the app in English and
+  Polish hand no listed abbreviation to TalkBack.
 - **`ActivityRowLocaleTest`** (Robolectric): an Activities row's distances in German, Polish, French, English and
   Arabic (`1,7 km`, `1.500 m`; Arabic-Indic digits and unit symbols in Arabic), with the formatting locale and unit
   symbols loaded as `MainActivity` loads them.
@@ -436,7 +451,8 @@ needs. Only names keep their digit (`VO2max`, `SpO2`).
 2. Register: `locales_config.xml`, `AppLocale.SHIPPED`, `localeFilters` (the folder's qualifier), and the plural
    forms in `StringResourcesTest.PLURAL_FORMS` if the language is new there; its own name (`language_name_*`) and
    its place in the picker order (`LanguageNames`, §1.1).
-3. Unit symbols (§3.2) and compact durations in the language's convention; `format_thousands`.
+3. Unit symbols (§3.2) and compact durations in the language's convention; `format_thousands`; the spoken forms of its
+   short labels (`spoken_labels`, §4) and its abbreviations in `testing/Abbreviations.kt`.
 4. Font: Latin/Cyrillic/Greek keep Roboto Flex; Arabic, CJK, Sinhala and Tamil use `FontFamily.Default` for text (§2.2
    to §2.4), the last two with higher lines.
 5. Dates: no fixed pattern left for the screens it uses; ranges via `DateIntervalFormat` (CJK).

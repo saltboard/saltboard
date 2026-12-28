@@ -23,14 +23,21 @@ fun String.withSentence(sentence: String?): String = when {
 /** What ends a sentence in the shipped languages. */
 private val END_MARKS = setOf('.', '!', '?', '。', '！', '？', '؟')
 
-/** The [parts] of a card as TalkBack reads them, one after the other; null ones are left out. */
+/** [parts] on one line as the language lists them, for the screen; at least one part. */
+@Composable
+fun listText(parts: List<String>): String =
+    parts.reduce { text, next -> stringResource(R.string.list_join, text, next) }
+
+/**
+ * The [parts] of a card as TalkBack reads them, one after the other, a short label in whole words
+ * ([inWords]); null ones are left out.
+ */
 @Composable
 fun spokenParts(vararg parts: String?): String = spokenList(parts.filterNotNull())
 
 /** [spokenParts] of a list with at least one part. */
 @Composable
-fun spokenList(parts: List<String>): String =
-    parts.reduce { spoken, next -> stringResource(R.string.list_join, spoken, next) }
+fun spokenList(parts: List<String>): String = listText(parts.map { it.inWords() })
 
 /** The [sentences] of a card with a pause after each: one card, several statements. */
 @Composable

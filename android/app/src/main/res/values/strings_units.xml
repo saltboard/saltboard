@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Units setting (docs/ux-units.md) -->
     <string name="units_title">Units</string>
     <string name="units_metric">Metric</string>
@@ -204,4 +204,54 @@
     <!-- True where a number with decimals below 2 takes the singular ("1,5 kilomètre"): spoken units
          then read it with their "one" form (docs/ux-i18n.md 4). -->
     <bool name="unit_spoken_below_two_singular">false</bool>
+    <!-- TalkBack: short labels and what is read instead, in whole words; pairs of the label and its
+         spoken form, one after the other. Every language has its own list, with its own short labels;
+         an empty one where it writes whole words. Names known by their letters (HRV, REM, SpO2,
+         VO2max, SWOLF) stay as they are. SpokenLabels.kt, docs/ux-i18n.md 4. -->
+    <string-array name="spoken_labels" tools:ignore="InconsistentArrays">
+        <item>@string/act_hr_avg_max_sheet</item>
+        <item>Average heart rate is the average over the activity, wave or lap you are looking at; maximum heart rate is its highest reading.</item>
+        <item>@string/act_hot_season_note</item>
+        <item>Hot-season run. Pace and heart rate aren\'t directly comparable with cooler months.</item>
+        <item>@string/act_stat_distance_approx</item>
+        <item>Approximate distance</item>
+        <item>@string/act_stat_avg_pace</item>
+        <item>Average pace</item>
+        <item>@string/act_stat_avg_split</item>
+        <item>Average split</item>
+        <item>@string/act_stat_avg_speed</item>
+        <item>Average speed</item>
+        <item>@string/act_stat_max_speed</item>
+        <item>Maximum speed</item>
+        <item>@string/act_stat_avg_hr</item>
+        <item>Average heart rate</item>
+        <item>@string/act_stat_max_hr</item>
+        <item>Maximum heart rate</item>
+        <item>@string/act_stat_elevation_gain</item>
+        <item>Elevation gain</item>
+        <item>@string/act_stat_power</item>
+        <item>Average power</item>
+        <item>@string/act_stat_stroke_distance</item>
+        <item>Distance per stroke</item>
+        <item>@string/act_stat_water_temp</item>
+        <item>Water temperature</item>
+        <item>@string/act_run_avg</item>
+        <item>average %1$s</item>
+        <item>@string/act_run_max</item>
+        <item>maximum %1$s</item>
+        <item>@string/act_zones_source_default</item>
+        <item>Default zones from a maximum heart rate of %1$s beats per minute</item>
+        <item>@string/fitness_vo2_change_before</item>
+        <item>%1$s compared with the %2$s days before</item>
+        <item>@string/metric_min</item>
+        <item>Minimum</item>
+        <item>@string/metric_avg</item>
+        <item>Average</item>
+        <item>@string/metric_max</item>
+        <item>Maximum</item>
+        <item>@string/today_vitals_rhr</item>
+        <item>@string/fitness_factor_rhr</item>
+        <item>@string/trends_active_kcal</item>
+        <item>Active kilocalories</item>
+    </string-array>
 </resources>

@@ -222,6 +222,7 @@ private fun AgeScale(tile: FitnessAgeTile) {
  */
 @Composable
 private fun TileRowScope.RestingHrTile(average: DailyAverage, onOpen: (() -> Unit)?) {
+    val label = tileLabel(MeTile.RestingHr)
     val days = pluralStringResource(
         R.plurals.me_average_days,
         average.count,
@@ -237,12 +238,12 @@ private fun TileRowScope.RestingHrTile(average: DailyAverage, onOpen: (() -> Uni
     MetricTile(
         topic = Topic.Heart,
         glyph = MetricGlyph.HeartRate,
-        label = tileLabel(MeTile.RestingHr),
+        label = label,
         value = Format.integer(average.mean),
         unit = stringResource(R.string.unit_bpm),
         spoken = spokenList(
             listOfNotNull(
-                stringResource(R.string.fitness_factor_rhr),
+                label,
                 spokenMetricValue(DetailMetric.HeartRate, average.mean),
                 days,
                 course,

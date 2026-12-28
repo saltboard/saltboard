@@ -170,12 +170,8 @@ fun spokenDifference(row: ChangeRow): String {
 
 /** The resting heart rate has the detail of the heart rate, and its own name here. */
 @Composable
-fun rowTitle(metric: DetailMetric, spoken: Boolean = false): String = stringResource(
-    when {
-        metric != DetailMetric.HeartRate -> metric.titleRes()
-        spoken -> R.string.fitness_factor_rhr
-        else -> R.string.today_vitals_rhr
-    },
+fun rowTitle(metric: DetailMetric): String = stringResource(
+    if (metric == DetailMetric.HeartRate) R.string.today_vitals_rhr else metric.titleRes(),
 )
 
 /**
