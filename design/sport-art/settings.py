@@ -21,7 +21,7 @@ from shapely.ops import unary_union
 from art import COARSE, HORIZON, PAL, VH, X0, X1, Scene, add_glint, lin, solid, stroke, wave_pts, wave_y
 from out import widest
 from props import tree
-from snow import bare_tree, forest, snow_peaks
+from snow import SEEN, bare_tree, forest, snow_peaks
 
 SETTINGS = ['coast', 'countryside', 'winter', 'mountains', 'desert']
 
@@ -166,9 +166,6 @@ class LocalScene(Scene):
         """A vertical gradient from the palette's stop list."""
         self.add(g, lin(0, y0, 0, y1, *self.P['light'][key]), lin(0, y0, 0, y1, *self.P['dark'][key]))
 
-
-# Loose stones lie here only: the share image never shows more of a land scene (`ShareScenePlacementTest`).
-SEEN = (-60, 660)
 
 # What a post without a map shows around the figure of a land scene (`ShareScenePlacementTest`): a summit there is whole.
 IN_POST, TOP_OF_POST = (150, 430), 74

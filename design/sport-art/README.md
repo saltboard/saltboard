@@ -33,7 +33,8 @@ Requirements: Python 3 with shapely, cairosvg and Pillow.
 | `gen_family_kt.py` | Writes `SportArtFamilyData.kt` (each distinct environment and foreground once, joined by the app) |
 | `preview_families.py` | Every family sport in every distinct setting (`previews/family-<family>-{light,dark}.png`) |
 
-Run the three writers in this order: a shape that an earlier file holds is named in the later ones.
+Run the three writers in this order, and commit the three files together: a shape that an earlier file holds is named in the later
+ones. The app does not compile when a name is missing or written twice, but a later file that still holds an old drawing goes unnoticed.
 
     python3 gen_kt.py && python3 gen_local_kt.py && python3 gen_family_kt.py && python3 preview_settings.py previews \
         && python3 preview_sports.py previews && python3 preview_families.py previews

@@ -213,8 +213,11 @@ class SceneClassifierTest {
         assertTrue(share(paris) > 0.7)
         assertTrue(share(warsaw) < 0.2)
         assertEquals(1.0, SceneRegions.waterToTheWest(30.0, -40.0, 500.0), 0.0) // mid-Atlantic
-        // Next to a pole and across the date line.
-        assertTrue(SceneRegions.waterToTheWest(89.9, -179.9, 2000.0) in 0.0..1.0)
+        // From the Chatham Islands across the date line to New Zealand and the sea behind it.
+        assertTrue(SceneRegions.waterToTheWest(-44.0, -176.5, SceneClassifier.AIR_KM) in 0.7..0.95)
+        // Around the poles: the sea in the north, land in the south.
+        assertEquals(1.0, SceneRegions.waterToTheWest(90.0, 0.0, SceneClassifier.AIR_KM), 0.0)
+        assertEquals(0.0, SceneRegions.waterToTheWest(-90.0, 0.0, SceneClassifier.AIR_KM), 0.0)
     }
 
     @Test

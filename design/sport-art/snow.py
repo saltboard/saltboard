@@ -13,7 +13,8 @@ from shapely.ops import unary_union
 from art import HORIZON, VH, X0, X1
 from figures import taper
 
-SEEN = (-60, 660)  # small things in the distance are drawn here only (settings.SEEN)
+# Loose stones and small trees stand here only: the share image never shows more of a land scene (`ShareScenePlacementTest`).
+SEEN = (-60, 660)
 
 
 # ------------------------------------------------------------------ shadows
@@ -51,7 +52,7 @@ def spruce(sc, x, y, h):
     sc.addp(body.intersection(shade), 'prop2')
     snow, above = [], None
     for tier, (w, low, top) in reversed(list(zip(tiers, TIERS))):
-        lying = tier.difference(affinity.translate(affinity.scale(tier, 1.0, 1.0), 0, 0.085 * h))
+        lying = tier.difference(affinity.translate(tier, 0, 0.085 * h))
         lumps = unary_union([Point(x + px * w * h, y - (low + (1 - abs(px)) * (top - low)) * h + 0.075 * h).buffer(0.034 * h, quad_segs=3)
                              for px in (-0.62, -0.3, 0.12, 0.5)])
         lying = lying.union(lumps.intersection(tier))
@@ -80,7 +81,7 @@ def bare_tree(sc, x, y, h):
     sc.addp(unary_union(limbs), 'prop')
 
 
-def forest(sc, foot, size, seed, gap=(0.6, 1.15), clear=(), snow=True):
+def forest(sc, foot, size, seed, gap=(0.6, 1.15), clear=()):
     """A row of small spruces in uneven groups along the line [foot](x), dusted with snow: part of the background, so one shape. No tree
     stands in the ranges [clear]."""
     r = random.Random(seed)
@@ -98,8 +99,7 @@ def forest(sc, foot, size, seed, gap=(0.6, 1.15), clear=(), snow=True):
         x += h * r.uniform(*gap) + (r.uniform(6, 26) if r.random() < 0.16 else 0)
     trees = unary_union(trees)
     sc.addp(trees, 'prop', 0.92, 0.95)
-    if snow:
-        sc.addp(unary_union(white).intersection(trees), 'snow', 0.9, 0.8)
+    sc.addp(unary_union(white).intersection(trees), 'snow', 0.9, 0.8)
 
 
 # ------------------------------------------------------------------ peaks

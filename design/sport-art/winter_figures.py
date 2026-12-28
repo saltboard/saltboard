@@ -31,17 +31,17 @@ def turn(dx, dy, degrees):
 
 
 # ------------------------------------------------------------------ clothes
-def beanie(body, h, lean, facing=1):
+def beanie(body, h, lean):
     """A woollen hat pulled over the ears, on a head that leans [lean] degrees forward."""
     r = HEAD * h
     crown = Polygon([(-1.12, 0.12), (-1.14, -0.3), (-0.92, -0.85), (-0.45, -1.2), (0.05, -1.27), (0.55, -1.1), (0.95, -0.68),
                      (1.1, -0.25), (1.1, -0.02)]).buffer(0.08, quad_segs=4)
-    g = affinity.scale(crown, facing * r, r, origin=(0, 0))
-    return affinity.translate(affinity.rotate(g, lean * facing * 0.8, origin=(0, 0)), *body.head)
+    g = affinity.scale(crown, r, r, origin=(0, 0))
+    return affinity.translate(affinity.rotate(g, lean * 0.8, origin=(0, 0)), *body.head)
 
 
-def pompom(body, h, lean, facing=1):
-    dx, dy = turn(-0.08 * facing, -1.45, lean * facing * 0.8)
+def pompom(body, h, lean):
+    dx, dy = turn(-0.08, -1.45, lean * 0.8)
     return Point(body.head[0] + dx * HEAD * h, body.head[1] + dy * HEAD * h).buffer(0.42 * HEAD * h, quad_segs=6)
 
 

@@ -287,8 +287,8 @@ the art should feel right, not be a climate map; Surf mode brings the surf scene
 - Share image: the frosted text panel and attribution pill keep their ink ≥ 4.5:1 over every setting's ground colours
   (unit-tested).
 - The coordinates come from activity data already cached on the phone: no location permission, no reverse geocoding,
-  no network. The image says only "somewhere wintry", not where; the share privacy rules of `ux-activity-extras.md`
-  §3.3 apply. The Settings privacy text says the scene is worked out on the phone.
+  no network. The image says only "somewhere wintry" (for a water sport also whether by the sea or on a lake, as in summer),
+  not where; the share privacy rules of `ux-activity-extras.md` §3.3 apply. The Settings privacy text says the scene is worked out on the phone.
 
 ### 7.5 Implementation (Android)
 

@@ -128,7 +128,8 @@ object SceneRegions {
 /**
  * Picks the [SceneSetting] of an activity (docs/ux-art.md §7.2). Coarse on purpose: the phone knows
  * the place, the elevation and the month, not the weather, so [SceneSetting.Winter] means that snow
- * usually lies there then. The art should feel right, not be a climate map; "Surf mode" brings the tropical scene back at any time.
+ * usually lies there then. The art should feel right, not be a climate map; "Surf mode" brings the
+ * tropical scene back at any time.
  */
 object SceneClassifier {
     /** Above this elevation (m) the scene is the mountains. */
@@ -141,13 +142,14 @@ object SceneClassifier {
     const val TROPICAL_LAT = 30.0
 
     /**
-     * How far to the west (km) the ground decides what the air is like, and the share of water there from
-     * which the air comes from the sea. In the middle latitudes the weather comes from the west, so
-     * the winter is mild behind an ocean (Paris, Copenhagen, Seattle) and cold behind land (Warsaw,
-     * Montreal, Sapporo).
+     * How far to the west (km) the ground decides what the air is like. In the middle latitudes the
+     * weather comes from the west, so the winter is mild behind an ocean (Paris, Copenhagen,
+     * Vancouver) and cold behind land (Warsaw, Montreal, Sapporo).
      */
     const val AIR_KM = 2000.0
-    const val SEA_AIR = 1 / 3.0
+
+    /** The share of water in the [AIR_KM] to the west from which the air comes from the sea. */
+    private const val SEA_AIR = 1 / 3.0
 
     /** The latitude at which the snow lines of the sea and of the land meet. */
     private const val MEETING_LAT = 35.0
