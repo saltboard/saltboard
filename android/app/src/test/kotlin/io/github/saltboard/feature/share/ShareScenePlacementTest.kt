@@ -14,6 +14,7 @@ import io.github.saltboard.core.ui.art.rings
 import io.github.saltboard.core.ui.art.sportArtScene
 import io.github.saltboard.core.ui.art.sportCore
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -33,7 +34,7 @@ class ShareScenePlacementTest {
         val tall: Boolean,
         val rightToLeft: Boolean,
     ) {
-        val covers = covers(format, map, tall, rightToLeft)
+        val covers = covers(format, map, if (tall) 160f else 0f, rightToLeft)
         val parts = sportArtScene(motif, setting).parts
         val core = sportCore(motif, setting)
         val place = shareScenePlacement(format, map, core, parts, covers)
@@ -246,6 +247,20 @@ class ShareScenePlacementTest {
     }
 
     @Test
+    fun aSummitFlagThatIsWholeStaysWhenItDoesNotFitInWithTheHiker() {
+        // A title on two lines makes the panel of a story this much taller.
+        val covers = covers(ShareFormat.Story, map = false, extra = 100f, rightToLeft = false)
+        val scene = sportArtScene(SportMotif.Hike, SceneSetting.Mountains)
+        val core = sportCore(SportMotif.Hike, SceneSetting.Mountains)
+        val place = shareScenePlacement(ShareFormat.Story, false, core, scene.parts, covers)
+        val flag = scene.parts.indexOfFirst { it.kind == ScenePartKind.Landmark }
+        val space = shareCoreSpaces(ShareFormat.Story, false, covers).single()
+        val box = place.toImage(scene.parts[flag].box, ShareFormat.Story.widthPx.toFloat())
+        assertTrue("$box is in $space", !space.holds(box))
+        assertNotNull(place.parts[flag])
+    }
+
+    @Test
     fun padelShowsItsGlassBackWallInAnImageWithoutAMap() {
         SceneSetting.entries.forEach { setting ->
             ShareFormat.entries.forEach { format ->
@@ -304,17 +319,17 @@ class ShareScenePlacementTest {
         val WITH_LARGE_GEAR =
             setOf(SportMotif.Kitesurf, SportMotif.Wakeboard, SportMotif.Waterski)
 
-        /** Panel and pill as `ShareCard` lays them out, the panel at its measured height or 160 px more. */
+        /** Panel and pill as `ShareCard` lays them out, the panel at its measured height and [extra] px. */
         fun covers(
             format: ShareFormat,
             map: Boolean,
-            tall: Boolean,
+            extra: Float,
             rightToLeft: Boolean,
         ): ShareCovers {
             val story = format == ShareFormat.Story
             val side = if (story) 66f else 48f
             val gap = if (story) 30f else 26f
-            val height = (if (story) 484f else 448f) + (if (tall) 160f else 0f)
+            val height = (if (story) 484f else 448f) + extra
             val slotTop = format.safeTopPx + (if (story) 40f else 48f)
             val room = format.heightPx - format.safeBottomPx - slotTop -
                 height - PILL_HEIGHT - 2 * gap

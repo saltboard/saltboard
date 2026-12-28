@@ -15,7 +15,6 @@ from land_figures import SPINE, TALL, posed
 from water_figures import person
 
 
-
 def _bar(points, w):
     """A straight bar or tube through [points] with square ends."""
     return LineString(points).buffer(w / 2, cap_style='flat', join_style='mitre')
@@ -28,8 +27,8 @@ LAY_BACK = 17  # how far the rower leans back at the end of the drive, in degree
 
 def rower(x, gy, h):
     """A rower at the end of the drive on an ergometer whose flywheel is on the right: the legs nearly straight, a slight lay-back,
-    the handle at the lower ribs, the chain straight to the flywheel. [x]: under the hips. Returns the person and dict(rail, frame,
-    wheel, vent, seat, chain, handle, screen)."""
+    the handle at the lower ribs, the chain straight to the flywheel. [x]: under the hips. Returns the person and the
+    parts of the machine by name."""
     m = h / TALL
 
     def P(dx, up):
@@ -84,7 +83,8 @@ BAR_TURN = 24  # the bar is seen this many degrees from the front
 
 def lifter(x, gy, h):
     """A deadlift at lockout, seen from the front and a little from the side: upright with a neutral back, the arms straight down,
-    the bar at the upper thighs over the middle of the flat feet. Returns the person and dict(bar, plates, rims, collars, belt)."""
+    the bar at the upper thighs over the middle of the flat feet. Returns the person and the belt
+    and the pieces of the barbell by name."""
     m = h / TALL
     flat = math.radians(BAR_TURN)
 

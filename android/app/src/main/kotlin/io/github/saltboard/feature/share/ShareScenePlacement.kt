@@ -148,7 +148,7 @@ private class PartPlacer(
     )
     private val pill = scene.toScene(covers.pill.grown(SHARE_PART_MARGIN_PX), width)
 
-    /** Where the core may stand. A landmark is placed together with it, so the same room is enough. */
+    /** Where the core may stand. A landmark that is fitted in with it needs no wider gap than it. */
     private val coreSpaces = shareCoreSpaces(format, mapShown, covers)
         .map { scene.toScene(it.grown(ROUNDING_PX), width) }
 
@@ -170,7 +170,7 @@ private class PartPlacer(
                 if (blocks) taken += place.of(part.box).grown(PART_GAP)
             }
         settle(ScenePartKind.Landmark, blocks = true) { part ->
-            STAYS.takeIf { coreSpaces.any { it.holds(part.box) } }
+            STAYS.takeIf { isWhole(part.box) || coreSpaces.any { it.holds(part.box) } }
         }
         // Beside the figure rather than right above its head, where there is room for that.
         val column = listOfNotNull(core.person?.copy(top = view.top))

@@ -294,7 +294,7 @@ private fun localRunWinter(): ArtScene = ArtScene(
         L(276.9f, 161.2f, P_b8a69cd1, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
     ),
     parts = listOf(
-        sunPart(listOf(1), SceneBox(189.7f, 103.6f, 234.3f, 124.0f), listOf(SceneSpan(192f, 232f), SceneSpan(492f, 532f))),
+        sunPart(listOf(1), SceneBox(189.7f, 103.6f, 234.3f, 124.0f), listOf(SceneSpan(196f, 228f), SceneSpan(488f, 524f))),
         ScenePart(ScenePartKind.Prop, listOf(13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24), SceneBox(318.3f, 91.4f, 382.3f, 166.1f), SceneBox(318.0f, 91.4f, 393.5f, 175.6f), 0.7f),
         ScenePart(ScenePartKind.Prop, listOf(25, 26, 27, 28, 29, 30), SceneBox(163.0f, 113.6f, 189.0f, 156.5f), SceneBox(162.8f, 113.6f, 197.4f, 164.6f), 0.7f),
     ),
@@ -497,7 +497,7 @@ private fun localTrailWinter(): ArtScene = ArtScene(
         L(268.9f, 162.2f, P_b8a69cd1, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
     ),
     parts = listOf(
-        sunPart(listOf(1), SceneBox(191.3f, 105.2f, 232.7f, 124.0f), listOf(SceneSpan(192f, 232f), SceneSpan(492f, 532f))),
+        sunPart(listOf(1), SceneBox(191.3f, 105.2f, 232.7f, 124.0f), listOf(SceneSpan(196f, 228f), SceneSpan(488f, 524f))),
         ScenePart(ScenePartKind.Prop, listOf(13, 14, 15, 16, 17, 18), SceneBox(165.0f, 125.6f, 191.0f, 168.5f), SceneBox(164.8f, 125.6f, 197.8f, 178.6f), 0.7f),
         ScenePart(ScenePartKind.Prop, listOf(19, 20, 21, 22, 23, 24), SceneBox(293.0f, 116.6f, 319.0f, 159.5f), SceneBox(292.8f, 116.6f, 328.6f, 165.6f), 0.7f),
     ),
@@ -697,7 +697,7 @@ private fun localWalkWinter(): ArtScene = ArtScene(
         L(305f, 150.7f, "l-8,0.2 -0.2,-0.3 0,-1.5 1,-2.1 1.7,-1.2 2,-0.2 1.9,0.7 1.3,1.6 0.6,1.7 -0.1,1m8.4,18.2l0.3,0.4 0.2,0.4 0.1,0.5 -0.1,0.5 -0.2,0.5 -0.3,0.3 -0.3,0.3 -0.5,0.2 -0.5,0.1 -0.5,-0.1 -0.4,-0.2 -0.4,-0.3 -0.3,-0.3 -0.2,-0.5 -0.1,-0.5 0.1,-0.5 0.2,-0.4 0.3,-0.4 0.4,-0.3 0.4,-0.2 0.5,0 0.5,0 0.5,0.2m-21.3,1.9l0.3,0.4 0.2,0.5 0.1,0.4 -0.1,0.5 -0.2,0.5 -0.3,0.4 -0.4,0.3 -0.4,0.1 -0.5,0.1 -0.5,-0.1 -0.4,-0.1 -0.4,-0.3 -0.3,-0.4 -0.2,-0.5 -0.1,-0.5 0.1,-0.4 0.2,-0.5 0.3,-0.4 0.4,-0.3 0.4,-0.2 0.5,0 0.5,0 0.4,0.2", S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
     ),
     parts = listOf(
-        sunPart(listOf(1), SceneBox(189.7f, 103.6f, 234.3f, 124.0f), listOf(SceneSpan(192f, 232f), SceneSpan(492f, 532f))),
+        sunPart(listOf(1), SceneBox(189.7f, 103.6f, 234.3f, 124.0f), listOf(SceneSpan(196f, 228f), SceneSpan(488f, 524f))),
         ScenePart(ScenePartKind.Prop, listOf(11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22), SceneBox(356.3f, 104.4f, 420.3f, 179.1f), SceneBox(356.0f, 104.4f, 431.4f, 188.6f), 0.7f),
         ScenePart(ScenePartKind.Prop, listOf(23, 24, 25, 26, 27, 28), SceneBox(183.0f, 125.6f, 209.0f, 168.5f), SceneBox(182.8f, 125.6f, 215.8f, 178.6f), 0.7f),
     ),
@@ -1118,7 +1118,7 @@ private fun localBikeWinter(): ArtScene = ArtScene(
         L(321.2f, 137.2f, "l0.3,0.2 0.6,0.3 0.6,0.4 0.5,0.6 0.2,0.7 0.1,0.7 -0.1,0.7 -0.2,0.7 -0.5,0.6 -0.6,0.4 -0.6,0.3 -0.7,0.1 -0.8,-0.1 -1.6,-0.8 -0.5,-0.4 -0.5,-0.6 -0.3,-0.7 0,-0.7 0,-0.7 0.3,-0.7 0.5,-0.5 0.5,-0.5 0.7,-0.3 0.7,-0.1 0.8,0.1", S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
     ),
     parts = listOf(
-        sunPart(listOf(1), SceneBox(189.7f, 103.6f, 234.3f, 124.0f), listOf(SceneSpan(192f, 232f), SceneSpan(492f, 532f))),
+        sunPart(listOf(1), SceneBox(189.7f, 103.6f, 234.3f, 124.0f), listOf(SceneSpan(196f, 228f), SceneSpan(488f, 524f))),
         ScenePart(ScenePartKind.Prop, listOf(14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25), SceneBox(368.3f, 89.4f, 432.3f, 164.1f), SceneBox(368.0f, 89.4f, 443.8f, 171.0f), 0.7f),
         ScenePart(ScenePartKind.Prop, listOf(26, 27, 28, 29, 30, 31), SceneBox(201.0f, 118.6f, 227.0f, 161.5f), SceneBox(200.8f, 118.6f, 234.7f, 170.5f), 0.7f),
     ),

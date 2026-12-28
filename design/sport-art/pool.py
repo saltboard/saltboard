@@ -8,7 +8,7 @@ from shapely.ops import unary_union
 
 from art import VH, X0, X1, crest_foam
 from family_scene import IndoorScene
-from halls import HALL, fade, pair, windows
+from halls import HALL, check_ink, fade, pair, windows
 from land_figures import TALL
 from view import View
 from water import freestyle
@@ -34,8 +34,7 @@ def rope(v, side, start, detailed):
             k = v.metre(u, side) * r
             out[i // 5 % 2].append(Polygon([(ax, ay - k * 0.8), (ax + k * 0.3, ay - k), (bx - k * 0.3, by - k), (bx, by - k * 0.8), (bx, by + k * 0.8),
                                             (ax, ay + k * 0.8)]))
-        first = [g for g in out[0] + out[1]]
-        gaps = sorted(first, key=lambda g: g.bounds[0])
+        gaps = sorted(out[0] + out[1], key=lambda g: g.bounds[0])
         assert all(b.bounds[0] - a.bounds[2] < 0.5 * (a.bounds[2] - a.bounds[0]) for a, b in zip(gaps, gaps[1:])), 'the discs of a rope lie apart'
     else:
         step = 5 * PITCH
@@ -74,13 +73,16 @@ def pool(k):
     far_y = corner(-20, SIDE)[1]
     water = Polygon([(X0, far_y), corner(-20, SIDE), corner(END, SIDE), corner(END, near), (X1, corner(END, near)[1]), (X1, VH + 2), (X0, VH + 2)])
     assert corner(END, near)[1] < 212 and corner(END, near)[0] > 490, 'the end of the pool stops in the picture'
-    sc.add(water, *fade((('#7FDCE4', '#2BA9C6'), ('#2A8DA0', '#135E7A')), far_y, VH))
+    colours = (('#7FDCE4', '#2BA9C6'), ('#2A8DA0', '#135E7A'))
+    for row in zip(*colours):
+        check_ink(row)
+    sc.add(water, *fade(colours, far_y, VH))
     # The dark line on the bottom of every lane, seen through the water.
     marks = [v.line((-9, i * LANE, -0.25), (END - 1.4, i * LANE, -0.25), 0.25) for i in (-3, -2, -1)]
     sc.addp(unary_union(marks).intersection(water), 'w4', 0.28, 0.4)
     # The end wall: tiles above the water, and the pale edge of the deck.
     sc.add(v.area((END, SIDE), (END, near), (END, near, 0.3), (END, SIDE, 0.3)), *pair(('#3C9DB8', '#1B6680')))
-    joints = [v.line((END, SIDE, z), (END, near, z), 0.0, 0.4) for z in (0.15,)]
+    joints = [v.line((END, SIDE, 0.15), (END, near, 0.15), 0.0, 0.4)]
     joints += [v.line((END, SIDE + i * 0.4, 0), (END, SIDE + i * 0.4, 0.3), 0.0, 0.4) for i in range(1, int((near - SIDE) / 0.4))]
     sc.add(unary_union(joints), *pair(('#BFEAF0', '#5FA6B8'), 0.8))
     sc.add(v.area((END, SIDE, 0.3), (END, near, 0.3), (END + 0.35, near, 0.3), (END + 0.35, SIDE, 0.3)), *pair(('#FFFFFF', '#C9D3D6')))

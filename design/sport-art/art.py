@@ -144,20 +144,26 @@ PAL = {
 }
 
 
-def opaque(paint):
-    return paint[2] == 1 if paint[0] == 'solid' else all(a == 1 for _, _, a in paint[5])
+def opaque(paint, least=1.0):
+    """Whether [paint] covers what is behind it: its opacity is [least] or more everywhere."""
+    return paint[2] >= least if paint[0] == 'solid' else all(a >= least for _, _, a in paint[5])
+
+
+SEEN_THROUGH = 0.8  # a layer less opaque than this in one theme, such as a fence or haze, does not hide the sun
 
 
 def sun_spans(sc, end=None):
     """Where the centre of the sun of [sc] may stand so that it is seen whole: from x to x, in steps of 4 units. A hill or
     peak in front (any wide shape painted later, up to layer [end]) may rise over at most 0.4 of it and must do so evenly,
-    as at a real sunset; more on one side reads as a sun that is cut off. What one sees through, such as a fence, does not count."""
+    as at a real sunset; more on one side reads as a sun that is cut off. What one sees through
+    (`SEEN_THROUGH`) does not count."""
     part = next((p for p in sc.parts if p['kind'] == 'Sun'), None)
     if part is None:
         return []
     props = {i for p in sc.parts for i in p['layers']}
     front = unary_union([g for i, (g, paints) in enumerate(sc.layers[:end])
-                         if i > part['layers'][0] and i not in props and g.bounds[2] - g.bounds[0] > 300 and all(map(opaque, paints.values()))])
+                         if i > part['layers'][0] and i not in props and g.bounds[2] - g.bounds[0] > 300
+                         and all(opaque(p, SEEN_THROUGH) for p in paints.values())])
     x0, y0, x1, y1 = part['box']
     middle, spans = (x0 + x1) / 2, []
     for x in range(20, 581, 4):

@@ -66,6 +66,8 @@ def lay(sc, colours, *lines):
 
 def surround(sc, colours):
     """The ground around an outdoor court, from its hedge to the viewer."""
+    for row in zip(*colours):
+        check_ink(row)
     sc.add(box(X0, EDGE, X1, VH + 2), *fade(colours, EDGE, VH))
 
 
@@ -92,7 +94,7 @@ def net(sc, court, post, middle, over=0.0, group='net', mesh=0.3, near=None):
     steps = [ends[0] + (ends[1] - ends[0]) * i / 8 for i in range(9)]
 
     def top(s):
-        t = min(1.0, abs(s) / ends[0].__abs__())
+        t = min(1.0, abs(s) / abs(ends[0]))
         return middle + (post - middle) * t
 
     v = court.view
@@ -302,6 +304,7 @@ def badminton(k):
 
 # ------------------------------------------------------------------ table tennis
 TABLE, TABLE_W, TABLE_H, TT_NET = 2.74, 1.525, 0.76, 0.1525
+MAT = ('#D9694F', '#7C4138')
 
 
 def table_tennis(k):
@@ -313,7 +316,8 @@ def table_tennis(k):
     v = View(x, gy, m, 6.5, 16, horizon=140)
     u0 = 0.62  # from the player to the end of the table
     u1, half = u0 + TABLE, TABLE_W / 2
-    sc.add(v.area((u0 - 1.5, -2.6), (u1 + 1.6, -2.6), (u1 + 1.6, 1.05), (u0 - 1.5, 1.05)), *pair(('#D9694F', '#7C4138')))
+    sc.add(v.area((u0 - 1.5, -2.6), (u1 + 1.6, -2.6), (u1 + 1.6, 1.05), (u0 - 1.5, 1.05)), *pair(MAT))
+    check_ink(MAT)
     spot = v.area((u0, -half), (u1, -half), (u1, half), (u0, half))
     sc.addp(spot, 'shadow', 0.22, 0.35)
     legs = [v.line((u, s, 0), (u, s, TABLE_H - 0.04), 0.055, 1.3) for u in (u0 + 0.35, u1 - 0.35) for s in (-half + 0.18, half - 0.18)]
@@ -359,12 +363,15 @@ def squash_court(sc, v, d, s):
 
     back = 11.0
     assert v.at(*P(0, right))[1] < LOWEST and v.at(*P(0, right))[0] > 480 and v.at(*P(back, 0))[0] < 120, 'a wall ends in the picture'
-    sc.add(box(X0, -2, X1, VH + 2), *fade((('#E9C795', '#D8AE72'), ('#7A5F49', '#574333')), 150, VH))
+    wood, left_wall, front_wall = (('#E9C795', '#D8AE72'), ('#7A5F49', '#574333')), ('#E3E9EC', '#64666C'), ('#F8F9F9', '#7A7774')
+    for surface in (*zip(*wood), left_wall, front_wall):
+        check_ink(surface)
+    sc.add(box(X0, -2, X1, VH + 2), *fade(wood, 150, VH))
     sc.add(unary_union([v.line(P(0, a), P(back, a), 0, 0.5) for a in [i * 0.45 for i in range(1, 14)]]).intersection(box(X0, 0, X1, LOWEST)),
            *pair(('#CFA468', '#5F4938'), 0.6))
     sc.add(Polygon([v.at(*P(back, 0)), v.at(*P(0, 0)), v.at(*P(0, 0, 9)), (v.at(*P(0, 0, 9))[0], -2), (X0, -2), (X0, v.at(*P(back, 0))[1])]),
-           *pair(('#E3E9EC', '#64666C')))
-    sc.add(Polygon([v.at(*P(0, 0)), v.at(*P(0, right)), (X1, v.at(*P(0, right))[1]), (X1, -2), (v.at(*P(0, 0))[0], -2)]), *pair(('#F8F9F9', '#7A7774')))
+           *pair(left_wall))
+    sc.add(Polygon([v.at(*P(0, 0)), v.at(*P(0, right)), (X1, v.at(*P(0, right))[1]), (X1, -2), (v.at(*P(0, 0))[0], -2)]), *pair(front_wall))
     # The ceiling: one dark plane over both walls, so that no wall runs up behind a map.
     rows = [v.at(*P(back, 0, CEILING)), v.at(*P(0, 0, CEILING)), v.at(*P(0, right, CEILING))]
     sc.add(Polygon([(X0, -2), (X0, rows[0][1])] + rows + [(X1, rows[2][1]), (X1, -2)]), *pair(('#BFCDD3', '#3E434A')))

@@ -12,7 +12,7 @@ from bikes import add_bike, bike_shadow, trainer_bike
 from family_scene import IndoorScene
 from figures import ground_shadow, stroke_line, treadmill
 from gym_figures import dumbbell, kettlebell, lifter, rope_jumper, rower
-from halls import gym, pair
+from halls import check_ink, gym, pair
 from land import add_shoes
 from land_figures import TALL, runner
 
@@ -59,7 +59,9 @@ def cardio(k):
     gy, h = 193, 56
     m = h / TALL
     mat = Polygon([(258, 199), (346, 199), (336, 186), (268, 186)])
-    sc.add(mat, *pair(('#E8505B', '#8E3B4C')))
+    red = ('#E8505B', '#8E3B4C')
+    check_ink(red)
+    sc.add(mat, *pair(red))
     sc.add(Polygon([(258, 199), (346, 199), (346, 200.6), (258, 200.6)]), *pair(('#B93A47', '#6B2C3A')))
     with sc.part('Prop', min_scale=0.8):
         x, y = 384, 186
@@ -89,7 +91,9 @@ def strength(k):
     gy, h = 194, 60
     platform = Polygon([(212, 203), (388, 203), (372, 180), (228, 180)])
     sc.add(platform, *pair(('#2F4C5E', '#1B2B38')))
-    sc.add(Polygon([(263, 203), (337, 203), (331, 180), (269, 180)]), *pair(('#E9C795', '#7A5F47')))
+    wood = ('#E9C795', '#7A5F47')
+    check_ink(wood)
+    sc.add(Polygon([(263, 203), (337, 203), (331, 180), (269, 180)]), *pair(wood))
     rack(sc, 396, 170, 50 / TALL)
     body, g = lifter(300, gy, h)
     check_feet(sc, platform, body.shoes)
@@ -101,8 +105,7 @@ def strength(k):
     # What lies nearer to the viewer covers the rest: on the left the inner plates, on the right the outer ones.
     sc.gear(g['sleeves'], 'hull_shade')
     colours = ('accent3', 'accent2', 'stripe')
-    left = [i for i in (2, 1, 0)]
-    for s, order in ((-1, left), (1, left[::-1])):
+    for s, order in ((-1, (2, 1, 0)), (1, (0, 1, 2))):
         for i in order:
             sc.gear(g['plates'][i + (3 if s > 0 else 0)][1], colours[i])
             sc.addp(unary_union([q for j, t, q in g['rims'] + g['hubs'] if (j, t) == (i, s)]), 'rail', 0.35, 0.45)

@@ -544,7 +544,7 @@ private fun part9() = SceneHalf(
         L(-420f, 175.3f, P_b0adc014, S(0x4CC9D7E6L), S(0x662A3F5BL)),
     ),
     listOf(
-        sunPart(listOf(1), SceneBox(189.7f, 103.6f, 234.3f, 124.0f), listOf(SceneSpan(192f, 232f), SceneSpan(492f, 532f))),
+        sunPart(listOf(1), SceneBox(189.7f, 103.6f, 234.3f, 124.0f), listOf(SceneSpan(196f, 228f), SceneSpan(488f, 524f))),
     ),
 )
 
@@ -790,7 +790,7 @@ private fun part17() = SceneHalf(
         L(-420f, 173.3f, P_43ce9733, S(0x4CC9D7E6L), S(0x662A3F5BL)),
     ),
     listOf(
-        sunPart(listOf(1), SceneBox(189.7f, 103.6f, 234.3f, 124.0f), listOf(SceneSpan(192f, 232f), SceneSpan(492f, 532f))),
+        sunPart(listOf(1), SceneBox(189.7f, 103.6f, 234.3f, 124.0f), listOf(SceneSpan(196f, 228f), SceneSpan(488f, 524f))),
     ),
 )
 
@@ -1762,7 +1762,7 @@ private fun part52() = SceneHalf(
         L(1020f, 171.3f, P_b923bd77, S(0x59C9D7E6L), S(0x732A3F5BL)),
     ),
     listOf(
-        sunPart(listOf(1), SceneBox(189.7f, 103.6f, 234.3f, 124.0f), listOf(SceneSpan(192f, 232f), SceneSpan(492f, 532f))),
+        sunPart(listOf(1), SceneBox(189.7f, 103.6f, 234.3f, 124.0f), listOf(SceneSpan(196f, 228f), SceneSpan(488f, 524f))),
     ),
 )
 
@@ -2024,7 +2024,7 @@ private fun part62() = SceneHalf(
         L(1020f, 167.3f, "l0,50.7 -1440,0 0,-50.7 40,3.8 16,0.7 16,0.2 24,-1.1 64,-6 16,-0.7 16,-0.2 24,1.1 64,6 16,0.7 16,0.2 24,-1.1 64,-6 16,-0.7 16,-0.2 24,1.1 64,6 16,0.7 16,0.2 24,-1.1 64,-6 16,-0.7 16,-0.2 24,1.1 64,6 24,0.9 16,-0.2 16,-0.9 64,-6 16,-0.7 16,-0.2 24,1.1 64,6 24,0.9 16,-0.2 16,-0.9 56,-5.4 16,-1 16,-0.5 16,0.2 16,0.9 56,5.4 16,1 16,0.5 16,-0.2 16,-0.9 56,-5.4 24,-1.3 24,0", S(0x59C9D7E6L), S(0x732A3F5BL)),
     ),
     listOf(
-        sunPart(listOf(1), SceneBox(189.7f, 103.6f, 234.3f, 124.0f), listOf(SceneSpan(192f, 232f), SceneSpan(492f, 532f))),
+        sunPart(listOf(1), SceneBox(189.7f, 103.6f, 234.3f, 124.0f), listOf(SceneSpan(196f, 228f), SceneSpan(488f, 524f))),
     ),
 )
 
