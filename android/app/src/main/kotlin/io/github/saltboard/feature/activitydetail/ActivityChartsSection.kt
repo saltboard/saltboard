@@ -217,9 +217,10 @@ private fun ActivityChartCard(chart: ActivityChart, charts: ActivityChartsUi, co
                     .semantics(mergeDescendants = true) { stateDescription = stateText },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // The values stand here also while the chart is folded: read as the chart is.
+                // Folded, the header says what the chart would; open, the chart says it itself.
+                val header = if (expanded) title else spoken
                 Column(
-                    Modifier.weight(1f).clearAndSetSemantics { contentDescription = spoken },
+                    Modifier.weight(1f).clearAndSetSemantics { contentDescription = header },
                 ) {
                     Text(title, style = MaterialTheme.typography.titleMedium)
                     Text(
