@@ -17,7 +17,7 @@ import families
 from art import check_bottom_row, check_standing
 from family_scene import APP_SETTINGS
 from out import KT_HELPERS, all_spans, kt_core, kt_layer, kt_part, layer_index, share
-from sky import check_night
+from sky import check_lights
 
 # SPDX header of the generated file (REUSE, CONTRIBUTING.md "Licence headers"). The year is the year the
 # file was first generated: it stays on every regeneration, never the current year or a range.
@@ -71,7 +71,7 @@ def main():
             assert sc.split is not None, key
             check_bottom_row(sc)
             check_standing(sc)
-            check_night(sc)
+            check_lights(sc)
             # The environment is shared by the sports of a family, so no foreground may hide its suns or moon.
             assert light_places(sc) == light_places(sc, sc.split), '%s: the foreground hides the light of the sky in %s' % (key, k)
             built.append(sc)

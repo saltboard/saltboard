@@ -27,11 +27,11 @@ def sun_glint(sc, sun_x, bottom):
         sc.add(unary_union(g), solid(PAL['light']['sun_glint'], 0.8))
         sc.reflected('Sun')
     with sc.only('day'):
-        sc.add(stroke_rows(sun_x, bottom), solid('#FFFFFF', 0.6))
+        sc.add(high_glint(sun_x, bottom), solid('#FFFFFF', 0.6))
         sc.reflected('HighSun')
 
 
-def stroke_rows(x, bottom):
+def high_glint(x, bottom):
     """The stripes that a sun high over [x] lays on the water above row [bottom]: fewer and narrower than those of a low one."""
     return unary_union([stroke([(x - half, HORIZON + dy), (x + half, HORIZON + dy)], 1.8) for dy, half in ((5, 12), (11, 7)) if HORIZON + dy < bottom])
 
@@ -175,15 +175,20 @@ def add_sky_sea(sc, sun_x, sun_r):
     sun_glint(sc, sun_x, VH)
 
 
-def check_night(sc):
-    """Fails generation when the night of an outdoor scene breaks its rules: no sun, one moon where the light comes from, its reflection
+def check_lights(sc):
+    """Fails generation when the lights of an outdoor scene break their rules. By day one high sun over the low one, with its reflection straight
+    under it. At night no sun, one moon where the light comes from, its reflection
     straight under it, and the stars in the sky only, behind the land and the sea and clear of the row that is stretched."""
-    parts = {kind: [p for p in sc.parts if p['kind'] == kind] for kind in ('Sun', 'Moon')}
+    parts = {kind: [p for p in sc.parts if p['kind'] == kind] for kind in ('Sun', 'HighSun', 'Moon')}
     if not parts['Sun']:
         return
     (the_sun,), (the_moon,) = parts['Sun'], parts['Moon']
     assert all(sc.layers[i][1]['dark'] is None for i in the_sun['layers']), '%s: a sun at night' % sc.name
     assert all(sc.layers[i][1]['light'] is None for i in the_moon['layers']), '%s: a moon by day' % sc.name
+    (high,) = parts['HighSun']
+    assert all(sc.layers[i][1]['day'] is None for i in the_sun['layers']), '%s: a low sun by day' % sc.name
+    assert all(sc.layers[i][1][t] is None for i in high['layers'] for t in ('light', 'dark')), '%s: the high sun at another time' % sc.name
+    assert abs(high['shape'].centroid.x - sc.sun_x) < 0.1, '%s: the high sun is not over the low one' % sc.name
     x = the_moon['shape'].centroid.x
     assert abs(x - the_sun['shape'].centroid.x) < 0.1 and abs(x - sc.sun_x) < 0.1, '%s: two directions of light' % sc.name
     for i in the_moon['layers'][3:]:

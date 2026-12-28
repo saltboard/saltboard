@@ -21,7 +21,7 @@ import settings
 import water_shore
 from art import PAL, THEMES, check_bottom_row, check_standing
 from out import KT_HELPERS, all_spans, kt_layer, kt_paint, kt_scene, kt_spans, path_d
-from sky import check_night
+from sky import check_lights
 
 # SPDX header of the generated file (REUSE, CONTRIBUTING.md "Licence headers"). The year is the year the
 # file was first generated: it stays on every regeneration, never the current year or a range.
@@ -97,7 +97,7 @@ def main():
             sc = land.LAND[m](k)
             check_bottom_row(sc)
             check_standing(sc)
-            check_night(sc)
+            check_lights(sc)
             parts.append(kt_scene(sc, fn))
             land_when += ['        SportMotif.%s to SceneSetting.%s -> %s()' % (MOTIF[m], SETTING_ALL[app], fn)
                           for app, of in LAND_OF.items() if of == k]
@@ -107,7 +107,7 @@ def main():
             sc = local_water(m, k)
             check_bottom_row(sc)
             check_standing(sc)
-            check_night(sc)
+            check_lights(sc)
             if k in water_shore.SHORES:
                 # The app gives the lights of the sky and the clouds the places that both the sport's water and the land leave free.
                 free = suns.setdefault(k, shore_places(k))

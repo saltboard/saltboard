@@ -13,7 +13,7 @@ import settings
 import water_shore
 from out import KT_HELPERS, kt_core, kt_scene, path_d
 from art import check_bottom_row, check_standing
-from sky import check_night
+from sky import check_lights
 
 # SPDX header of the generated file (REUSE, CONTRIBUTING.md "Licence headers"). The year is the year the
 # file was first generated: it stays on every regeneration, never the current year or a range.
@@ -32,7 +32,7 @@ for k,fn in NAMES.items():
     sc=scenes.SCENES[k]()
     check_bottom_row(sc)
     check_standing(sc)
-    check_night(sc)
+    check_lights(sc)
     local=[land.LAND[k](st) for st in settings.SETTINGS] if k in land.LAND else []
     cores.append('        SportMotif.%s -> %s' % (fn, kt_core([sc]+local)))
     for g,_ in sc.layers:
@@ -44,7 +44,7 @@ for k, fn in water_shore.INLAND.items():
     sc = fn()
     check_bottom_row(sc)
     check_standing(sc)
-    check_night(sc)
+    check_lights(sc)
     parts.append(kt_scene(sc, 'scene%sInland' % NAMES[k]))
     inland_when.append('    SportMotif.%s -> scene%sInland()' % (NAMES[k], NAMES[k]))
     inland_cores.append('    SportMotif.%s -> %s' % (NAMES[k], kt_core([sc])))
