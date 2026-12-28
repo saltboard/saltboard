@@ -333,7 +333,8 @@ Settings and every page pushed on it (`feature/settings`, `feature/devoptions`) 
   `TextRow` (one statement, `feature/settings`), `UnitsRow` and its neighbours in `ChoiceRows.kt` (a few named choices).
   Anything else is a `SegmentedListItem` with the `shapes` it gets.
 - **Not**: an index or a number of rows in a constant, or a scaffold of its own. `ArchitectureRulesTest` (`ONE_PLACE`)
-  finds both.
+  finds a collapsing bar of its own (`exitUntilCollapsedScrollBehavior`) and shapes by hand (`segmentedShapes`); any
+  other scaffold is for the review to find.
 
 ## The share image
 
