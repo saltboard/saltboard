@@ -13,6 +13,7 @@ from court_figures import ahead, dinker, forehand, lunger, paddle, ready, server
 from family_scene import FamScene, IndoorScene
 from figures import ground_shadow
 from halls import check_ink, fade, hall, pair
+from lamps import WHITE, floodlight, pool
 from land import COLD, add_shoes, beside_both
 from land_figures import TALL
 from view import View
@@ -119,6 +120,17 @@ def net(sc, court, post, middle, over=0.0, group='net', near=None, deep=None):
     return top
 
 
+def floodlights(sc, x, y, *masts):
+    """At night the court is lit: a wide pool of light around the player at ([x], [y]) and [masts] behind the court, each (x, the side it
+    looks to). In winter the game is under the lamps of the hall."""
+    if sc.app_setting == 'winter':
+        return
+    with sc.only('dark'):
+        pool(sc, x, y, 165, 25, WHITE, 0.17)
+    for at, to in masts:
+        floodlight(sc, at, EDGE + 2, 80, to)
+
+
 def player(sc, f, shoes='accent'):
     """The figure [f] with its shadow, which reaches under both feet."""
     x0, _, x1, _ = unary_union(f.body.shoes).bounds
@@ -175,6 +187,7 @@ def tennis(k):
     floor(sc, c.area(c.half, -c.half, -5.485, 5.485), ('#CE7145', '#8A4E37'))
     lay(sc, ('#FFFFFF', '#DFD3CC'), *c.bounds(), c.along(-5.485), c.along(5.485), c.across(-c.half, -5.485, 5.485), c.across(c.half, -5.485, 5.485),
         c.across(6.40), c.across(-6.40), c.along(0, 6.40, -6.40), c.along(0, c.half, c.half - 0.25))
+    floodlights(sc, 290, 186, (218, 1), (392, -1))
     top = net(sc, c, 1.07, 0.914, over=0.914)
     assert top(0) < top(c.wide), 'the net is not lower in the middle'
     sc.addp(c.view.line(c.place(0, 0), c.place(0, 0, 0.9), 0.05, 0.9), 'deck', 0.95)
@@ -205,6 +218,7 @@ def padel(k):
     surround(sc, (('#B9C4C6', '#9DABAF'), ('#3C4A55', '#2D3944')))
     floor(sc, c.area(c.half, -c.half, -c.wide, near).intersection(box(X0, 0, X1, LOWEST)), ('#4C8FD6', '#23508A'))
     lay(sc, ('#FFFFFF', '#CBD8E4'), c.across(6.95, -c.wide, near), c.across(-6.95, -c.wide, 0), c.along(0, 6.95, -6.95))
+    floodlights(sc, 310, 186, (218, 1), (392, -1))
     v = c.view
 
     def wall(places, low, high):
@@ -269,6 +283,7 @@ def pickleball(k):
     floor(sc, c.area(c.half, -c.half, -c.wide, c.wide), ('#45A0AE', '#1F5563'))
     floor(sc, c.area(KITCHEN, -KITCHEN, -c.wide, c.wide), ('#9A8BD0', '#4C437C'))
     lay(sc, ('#FFFFFF', '#C9D8DC'), *c.bounds(), c.across(KITCHEN), c.across(-KITCHEN), c.along(0, c.half, KITCHEN), c.along(0, -KITCHEN, -c.half))
+    floodlights(sc, 290, 186, (218, 1), (392, -1))
     net(sc, c, 0.914, 0.864, over=0.3)
     f = dinker(x, gy, h)
     check_behind(f, c.across(KITCHEN), 'the player stands in the kitchen')
@@ -375,7 +390,7 @@ def squash_court(sc, v, d, s):
 
     back, beyond = 12.0, 11.0  # how far the court runs out of the picture behind the player, and the front wall past the right one
     assert v.at(*P(0, beyond))[0] > 480 and v.at(*P(back, 0))[0] < 120, 'a wall ends in the picture'
-    wood, left_wall, front_wall = ('#E3BF8A', '#6A5341'), ('#CBD7DC', '#64666C'), ('#E2EAEC', '#7A7774')
+    wood, left_wall, front_wall = ('#E3BF8A', '#6A5341'), ('#CBD7DC', '#4B5060'), ('#E2EAEC', '#5A5C68')
     for surface in (wood, left_wall, front_wall):
         check_ink(surface)
     # The ground outside the court, one colour down to the bottom of the picture.

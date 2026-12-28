@@ -18,9 +18,10 @@ from shapely import affinity
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
-from art import COARSE, HORIZON, PAL, VH, X0, X1, Scene, add_glint, lin, solid, stroke, wave_pts, wave_y
+from art import COARSE, HORIZON, PAL, VH, X0, X1, Scene, lin, solid, stroke, wave_pts, wave_y
 from out import widest
 from props import tree
+from sky import lights, moon_glade, sun_glint
 from snow import SEEN, bare_tree, forest, snow_peaks
 
 SETTINGS = ['coast', 'countryside', 'winter', 'mountains', 'desert']
@@ -38,8 +39,10 @@ def g2(top, bottom):
     return [(0, top, 1), (1, bottom, 1)]
 
 
+NIGHT_SKY = PAL['dark']['sky']
+
 # Per-setting paints on top of PAL (the subject paints - ink, deck, accents, road dashes - stay the same).
-# Keys: sky (3 stops), sun (2), far/w1..w4 (sea), ground (2 stops), ground2 (shade), back1/back2 (far scenery),
+# Keys: sky (3 stops), sun (2, by day), far/w1..w4 (sea), ground (2 stops), ground2 (shade), back1/back2 (far scenery),
 # prop/prop2 (foliage), trunk, path, print (footprints), road; in winter also peak and rock (white mountains), cast (the shadows on
 # the snow), spray (snow in the air), ice and crack (a frozen lake).
 SET = {
@@ -51,13 +54,13 @@ SET = {
                       road='#7C8E9C',
                       shore=[(0, '#2F6F8C', 1), (0.5, '#4F9AAE', 1), (0.82, '#8CC6CB', 1), (1, '#CFE6E1', 1)], wet='#C9B58E',
                       verge='#9DB67C', paving='#D3CDBF', kerb='#F1EDE3', stone='#9A9A94', stone2='#77797A'),
-        'dark': dict(sky=g3('#08131E', '#16293C', '#383B55'), sun=g2('#F0A060', '#C85A5A'), sun_glint='#D98A5A',
-                     far=g2('#1D4C60', '#143D50'), w1='#164A5F', w2='#113D51', w3='#0C3143', w4='#082535',
-                     ground=g2('#4C4640', '#35312E'), ground2='#2C2926', back1='#2E4A3A', back2='#223B2E',
-                     prop='#2F4D34', prop2='#233D29', trunk='#5A4632', path='#6B5A45', print='#6E5D48',
-                     road='#1B2731',
-                     shore=[(0, '#0C3143', 1), (0.5, '#164A5F', 1), (0.82, '#2B6474', 1), (1, '#4C7F88', 1)], wet='#3D3833',
-                     verge='#39452F', paving='#2B333A', kerb='#4B555C', stone='#4C5258', stone2='#3A4046'),
+        'dark': dict(sky=NIGHT_SKY,
+                     far=g2('#2F6288', '#1C4767'), w1='#24526F', w2='#1C4460', w3='#15354E', w4='#0E263B',
+                     ground=g2('#4D5270', '#363B57'), ground2='#3B405E', back1='#33526A', back2='#25405A',
+                     prop='#4C6B70', prop2='#3A5763', trunk='#55494A', path='#565470', print='#33385A',
+                     road='#232C45',
+                     shore=[(0, '#1A4566', 1), (0.5, '#27587A', 1), (0.82, '#3C7391', 1), (1, '#5F8FA8', 1)], wet='#41476A',
+                     verge='#32505A', paving='#3A4260', kerb='#6B7698', stone='#4F5874', stone2='#3B4460'),
     },
     'countryside': {
         'light': dict(sky=g3('#F3F8FA', '#DDEEF3', '#FBE2C8'), sun=g2('#FFD27A', '#FF9F66'),
@@ -65,11 +68,11 @@ SET = {
                       prop='#4F9A55', prop2='#3B7F45', trunk='#7A5A3C', path='#C9A070', print='#5E8E4E',
                       road='#7C8E9C',
                       paving='#D8CDB8', kerb='#EFE8D8', stone='#A09A90', stone2='#7F7A72'),
-        'dark': dict(sky=g3('#08131E', '#16293C', '#383B55'), sun=g2('#F0A060', '#C85A5A'),
-                     ground=g2('#28473A', '#1D382D'), ground2='#173026', back1='#2B4560', back2='#25403A',
-                     prop='#1F4A35', prop2='#173B2A', trunk='#4E3A28', path='#7A6046', print='#183225',
-                     road='#1B2731',
-                     paving='#2F3230', kerb='#4A4E4A', stone='#50555A', stone2='#3E4348'),
+        'dark': dict(sky=NIGHT_SKY,
+                     ground=g2('#2C5262', '#1D3B4C'), ground2='#1B3646', back1='#33547A', back2='#274868',
+                     prop='#1F4A56', prop2='#163848', trunk='#4A3F45', path='#565066', print='#1B3646',
+                     road='#232C45',
+                     paving='#3A4260', kerb='#6B7698', stone='#55607A', stone2='#3E4862'),
     },
     'winter': {
         'light': dict(sky=g3('#EEF3F9', '#D8E4F0', '#F2D4D6'), sun=g2('#FFE0A6', '#FFB48C'), sun_glint='#F4BFA0',
@@ -79,13 +82,13 @@ SET = {
                       road='#CBD6E1', snow='#FFFFFF', peak='#FBFDFF', rock='#5E7288', cast='#7E9DC2', spray='#A9C0DA',
                       ice=[(0, '#C4DCE8', 1), (1, '#8FB9CF', 1)], crack='#5F93AF',
                       paving='#CBD6E1', kerb='#FFFFFF', stone='#8C97A3', stone2='#6F7B88'),
-        'dark': dict(sky=g3('#07101C', '#132540', '#2C3252'), sun=g2('#E8B080', '#B4646E'), sun_glint='#B88A80',
-                     far=g2('#2A4A63', '#1F3D55'), w1='#1E3C55', w2='#183349', w3='#132A3E', w4='#0E2132',
-                     ground=g2('#47607F', '#2C4260'), ground2='#2A3F5B', back1='#3A526F', back2='#2C425E',
-                     prop='#0F2B2C', prop2='#0A2122', trunk='#3E3024', path='#374E6B', print='#24384F',
-                     road='#30445C', snow='#8FA8C4', peak='#6D87A6', rock='#1B2C41', cast='#16283F', spray='#6E89A8',
-                     ice=[(0, '#27506B', 1), (1, '#163850', 1)], crack='#7FA6BF',
-                     paving='#30445C', kerb='#8FA8C4', stone='#55657A', stone2='#435166'),
+        'dark': dict(sky=g3('#0B1638', '#1D3264', '#4A5189'),
+                     far=g2('#315A80', '#22466A'), w1='#264E74', w2='#1E4163', w3='#173351', w4='#10253F',
+                     ground=g2('#3B517E', '#2D4170'), ground2='#293C67', back1='#3F5783', back2='#2E4573',
+                     prop='#16324A', prop2='#0F2439', trunk='#3A3440', path='#3B5282', print='#20335C',
+                     road='#33487A', snow='#93AEDA', peak='#7E9ACB', rock='#22365A', cast='#1B2E58', spray='#8FABD8',
+                     ice=[(0, '#2E5F8C', 1), (1, '#1C4169', 1)], crack='#86AEDB',
+                     paving='#36486F', kerb='#93AEDA', stone='#55688F', stone2='#42547A'),
     },
     'mountains': {
         'light': dict(sky=g3('#EEF6FB', '#D3E8F4', '#F8DCC0'), sun=g2('#FFD27A', '#FF9F66'),
@@ -93,11 +96,11 @@ SET = {
                       prop='#2F6650', prop2='#245744', trunk='#6B5440', path='#C9A070', print='#5E8E4E',
                       road='#7C8E9C', snow='#FFFFFF',
                       paving='#D8CDB8', kerb='#EFE8D8', stone='#9BA3AD', stone2='#757F8B'),
-        'dark': dict(sky=g3('#07111D', '#132A42', '#353A55'), sun=g2('#F0A060', '#C85A5A'),
-                     ground=g2('#26463A', '#1C382E'), ground2='#173026', back1='#2C3F57', back2='#213249',
-                     prop='#143528', prop2='#0F2C21', trunk='#3E3024', path='#7A6046', print='#183225',
-                     road='#1B2731', snow='#BFD0E2',
-                     paving='#2F3230', kerb='#4A4E4A', stone='#4F5A68', stone2='#3C4654'),
+        'dark': dict(sky=NIGHT_SKY,
+                     ground=g2('#2B4F62', '#1C3A4C'), ground2='#1A3445', back1='#3F5684', back2='#2C4069',
+                     prop='#17394A', prop2='#102B3B', trunk='#3F3841', path='#565066', print='#1A3445',
+                     road='#232C45', snow='#B4C8EA',
+                     paving='#3A4260', kerb='#6B7698', stone='#55647F', stone2='#3F4C68'),
     },
     'desert': {
         'light': dict(sky=g3('#FFF4E2', '#FFDDB2', '#FFBE8E'), sun=g2('#FFC24B', '#FF7A3D'),
@@ -105,11 +108,11 @@ SET = {
                       prop='#B56C45', prop2='#97553A', trunk='#8A6A48', path='#C98A4E', print='#CF9358',
                       road='#8F7B70',
                       leaf='#8A9150', leaf2='#69723B', paving='#DCC7A6', kerb='#F0E2C8', stone='#A58B78', stone2='#7F685A'),
-        'dark': dict(sky=g3('#06121F', '#0B2A44', '#3A3352'), sun=g2('#FF9A4A', '#E8505B'),
-                     ground=g2('#5E4537', '#47342C'), ground2='#3B2B25', back1='#55402F', back3='#584234', back2='#3E2A28',
-                     prop='#4A2F2A', prop2='#3A2522', trunk='#4E3A28', path='#3A2A24', print='#3C2C25',
-                     road='#1B2731',
-                     leaf='#3F4630', leaf2='#313824', paving='#332B27', kerb='#54483F', stone='#57483F', stone2='#443730'),
+        'dark': dict(sky=NIGHT_SKY,
+                     ground=g2('#54506E', '#3B3956'), ground2='#403D5C', back1='#5A5680', back3='#565278', back2='#403C62',
+                     prop='#4A4368', prop2='#363254', trunk='#55494A', path='#36334F', print='#3A3757',
+                     road='#232C45',
+                     leaf='#3D5058', leaf2='#2C3E4A', paving='#3E3F5C', kerb='#726F92', stone='#5F5C7C', stone2='#474564'),
     },
 }
 
@@ -119,8 +122,8 @@ SET = {
 SET['bare'] = {
     'light': dict(SET['winter']['light'], ground=g2('#D3CFB6', '#B5B08F'), ground2='#A8A27F', back1='#CBCDBE', back2='#B4BDB9', prop='#5B4E45',
                   prop2='#77685B', paving='#D5D3CE', kerb='#F1EFEA', stone='#A09A90', stone2='#7F7A72', snow='#FFFFFF'),
-    'dark': dict(SET['winter']['dark'], ground=g2('#37413F', '#282F30'), ground2='#232A2B', back1='#2B3A48', back2='#263342', prop='#141C22',
-                 prop2='#1B252C', paving='#2F3439', kerb='#4A5157', stone='#50555A', stone2='#3E4348', snow='#8FA8C4'),
+    'dark': dict(SET['winter']['dark'], ground=g2('#474E68', '#31384F'), ground2='#2C334B', back1='#3B4C70', back2='#304163', prop='#1B2740',
+                 prop2='#27334E', paving='#3A4260', kerb='#6B7698', stone='#55607A', stone2='#3E4862', snow='#93AEDA'),
 }
 
 
@@ -131,9 +134,9 @@ SET['tropical'] = {
                   shore=[(0, '#0F7FA6', 1), (0.45, '#1FAFBE', 1), (0.8, '#6FDDD2', 1), (1, '#C9F5E8', 1)], wet='#DDB47E',
                   verge='#6FB67A', cloud='#FFF7EA', paving='#E3D3B8', kerb='#FBF1DE', stone='#A8998A', stone2='#83766B'),
     'dark': dict(ground=PAL['dark']['sand'], ground2=PAL['dark']['sand2'], back1=PAL['dark']['hill1'],
-                 back2=PAL['dark']['hill2'], prop='#1B5A4C', prop2='#134539', print=PAL['dark']['sand2'],
-                 shore=[(0, '#07344F', 1), (0.45, '#0D5670', 1), (0.8, '#23798A', 1), (1, '#4C9BA3', 1)], wet='#382F3B',
-                 verge='#1F4A40', cloud='#5E6C80', paving='#2C3038', kerb='#4C525C', stone='#50505A', stone2='#3E3E48'),
+                 back2=PAL['dark']['hill2'], prop='#235E5A', prop2='#18484C', print='#33375C',
+                 shore=[(0, '#17496F', 1), (0.45, '#1F6586', 1), (0.8, '#36829B', 1), (1, '#5C9FB2', 1)], wet='#40456A',
+                 verge='#28525A', cloud='#5A6796', paving='#3A4060', kerb='#6D7599', stone='#545B7A', stone2='#3F4664'),
 }
 
 
@@ -150,7 +153,8 @@ class LocalScene(Scene):
         super().__init__(name)
         self.setting = setting
         self.P = {t: pal(setting, t) for t in ('light', 'dark')}
-        self.sun_x = None  # where the sun is painted: what stands beside the road is lit from there
+        self.lit = True
+        self.sun_x = None  # where the sun and the moon are painted: what stands beside the road is lit from there
 
     def add(self, g, light, dark=None):
         if g is None or g.is_empty:
@@ -193,15 +197,13 @@ def sun_side(setting):
 
 
 def sky(sc, sun_x=None, sun_r=28):
-    """The sky and the sun, whose flat foot the backdrop covers (`art.check_standing`)."""
+    """The sky with the moon and the stars or the sun, whose flat foot the backdrop covers (`art.check_standing`)."""
     sun_x = sun_side(sc.setting) if sun_x is None else sun_x
     # The sky runs well below the horizon, so troughs in the backdrop never open a gap.
     sc.addg(box(X0, -2, X1, HORIZON + 40), 'sky', 0, HORIZON)
-    sc.sun_x = sun_x
     r = sun_r * (1.15 if sc.setting == 'desert' else 0.8 if sc.setting in ('winter', 'bare') else 1.0)
     sun = Point(sun_x, HORIZON + 2).buffer(r, quad_segs=24).intersection(box(X0, -2, X1, HORIZON))
-    sc.addg(sun, 'sun', HORIZON - r, HORIZON)
-    sc.sun(sun)
+    lights(sc, sun, lin(0, HORIZON - r, 0, HORIZON, *sc.P['light']['sun']))
 
 
 def snowcaps(peaks, depth=12):
@@ -229,7 +231,8 @@ def sea(sc, y):
     """The sea down to a shore at row y: deep blue outside, turquoise over the sand bank, pale at the beach, with a line of
     breakers over the bank, foam along the sand and the strip that the last wave left wet."""
     sc.addg(box(X0, HORIZON, X1, y + 3), 'shore', HORIZON, y)
-    add_glint(sc, sc.sun_x, y - 4)
+    sun_glint(sc, sc.sun_x, y - 4)
+    moon_glade(sc, y - 4)
     r = random.Random(4)
     bank, x = [], X0
     while x < X1:
@@ -398,7 +401,7 @@ def water_colours(water, theme):
     """Tropical colour -> water-palette colour for the environment paints (sky, sun, sea)."""
     t, s = PAL[theme], SET[WATER[water]][theme]
     m = {}
-    for key in ('sky', 'sun', 'far'):
+    for key in ('sky', 'sun', 'far') if theme == 'light' else ('sky', 'far'):
         for (_, ca, _), (_, cb, _) in zip(t[key], s[key]):
             m[ca.upper()] = cb.upper()
     for key in ('w1', 'w2', 'w3', 'w4'):
@@ -413,17 +416,19 @@ def env_solids(theme):
 
 
 def recolour(paint, theme, m):
-    """The paint in the water palette, or None when it is not an environment paint.
+    """The paint in the water palette, or None when it is not an environment paint or not there in this light.
 
     Environment = a vertical gradient whose stops are all sky, sun or sea colours (the sun shares its colours
     with the kite and wing accents, but those gradients run sideways or include other colours), or a solid sea band.
     """
+    if paint is None:
+        return None
     if paint[0] == 'solid':
         c = paint[1].upper()
         if c in env_solids(theme) and c in m:
             return ('solid', m[c], paint[2])
         return None
-    _, x0, y0, x1, y1, stops = paint
-    if x0 != x1 or not all(c.upper() in m for _, c, _ in stops):
+    kind, x0, y0, x1, y1, stops = paint
+    if kind != 'lin' or x0 != x1 or not all(c.upper() in m for _, c, _ in stops):
         return None
     return ('lin', x0, y0, x1, y1, [(o, m[c.upper()], a) for o, c, a in stops])

@@ -18,8 +18,9 @@ import land
 import scenes
 import settings
 import water_shore
-from art import PAL, check_bottom_row, check_standing, sun_spans
-from out import KT_HELPERS, kt_layer, kt_paint, kt_scene, path_d, share_shapes
+from art import PAL, check_bottom_row, check_standing
+from out import KT_HELPERS, all_spans, kt_layer, kt_paint, kt_scene, kt_spans, path_d, share_shapes
+from sky import check_night
 
 # SPDX header of the generated file (REUSE, CONTRIBUTING.md "Licence headers"). The year is the year the
 # file was first generated: it stays on every regeneration, never the current year or a range.
@@ -83,6 +84,7 @@ def main():
             sc = land.LAND[m](k)
             check_bottom_row(sc)
             check_standing(sc)
+            check_night(sc)
             parts.append(kt_scene(sc, fn))
             land_when += ['        SportMotif.%s to SceneSetting.%s -> %s()' % (MOTIF[m], SETTING_ALL[app], fn)
                           for app, of in LAND_OF.items() if of == k]
@@ -92,31 +94,33 @@ def main():
             sc = local_water(m, k)
             check_bottom_row(sc)
             check_standing(sc)
+            check_night(sc)
             if k in water_shore.SHORES:
-                # The app gives the sun the places that both the sport's water and the land leave free.
-                free = suns.setdefault(k, sun_spans(water_shore.with_shore('foil', k, {})))
+                # The app gives the sun and the moon the places that both the sport's water and the land leave free.
+                free = suns.setdefault(k, all_spans(water_shore.with_shore('foil', k, {})))
                 inland = water_shore.INLAND if k in water_shore.LAKES else {}
-                own = sun_spans(inland.get(m, scenes.SCENES[m])())
-                both = [[max(a, c), min(b, d)] for a, b in own for c, d in free if max(a, c) <= min(b, d)]
-                spans = sun_spans(sc)
-                assert both and all(any(a <= c and d <= b for a, b in spans) for c, d in both), '%s in %s: the sun has the places %s, not %s' % (
-                    m, k, spans, both)
+                own = all_spans(inland.get(m, scenes.SCENES[m])())
+                for kind, spans in all_spans(sc).items():
+                    both = [[max(a, c), min(b, d)] for a, b in own[kind] for c, d in free[kind] if max(a, c) <= min(b, d)]
+                    assert both and all(any(a <= c and d <= b for a, b in spans) for c, d in both), '%s in %s: the %s has the places %s, not %s' % (
+                        m, k, kind, spans, both)
             rows = '\n'.join('        %d to (%s to %s),' % (i, kt_paint(p['light']), kt_paint(p['dark']))
                              for i, p in water_paints(m, k).items())
             if not rows:
                 continue
             if rows not in fns:
                 fns[rows] = 'water%s%s' % (MOTIF[m], SETTING_ALL[k])
-                parts.append('/** %s on the water of %s: environment layer index -> (light, dark) paint. */\n'
-                             'private fun %s(): Map<Int, Pair<ArtPaint, ArtPaint>> = mapOf(\n%s\n)\n'
+                parts.append('/** %s on the water of %s: environment layer index -> (light, dark) paint, null where the layer is not there. */\n'
+                             'private fun %s(): Map<Int, Pair<ArtPaint?, ArtPaint?>> = mapOf(\n%s\n)\n'
                              % (MOTIF[m], settings.LABEL[k], fns[rows], rows))
             water_when.append('        SportMotif.%s to SceneSetting.%s -> %s()' % (MOTIF[m], SETTING_ALL[k], fns[rows]))
     for k in water_shore.SHORES:
         fn = 'shore%s' % SETTING_ALL[k]
-        sun_when.append('    SceneSetting.%s -> listOf(%s)' % (SETTING_ALL[k], ', '.join('SceneSpan(%df, %df)' % tuple(s) for s in suns[k])))
+        sun_when += ['    SceneSetting.%s to ScenePartKind.%s -> listOf(%s)' % (SETTING_ALL[k], kind, kt_spans(s)) for kind, s in suns[k].items()]
         shore_when.append('    SceneSetting.%s -> %s()' % (SETTING_ALL[k], fn))
         parts.append('private fun %s(): List<ArtLayer> = listOf(\n%s\n)\n' % (fn, '\n'.join(
             '    %s,' % row for row in (kt_layer(g, p) for g, p in water_shore.shore(k).layers) if row)))
+    (shore_at,) = {scene().shore_at for scene in (*water_shore.water.WATER_SCENES.values(), *water_shore.INLAND.values())}
     grounds = []
     for k in settings.WATER_SETTINGS:
         for theme in ('light', 'dark'):
@@ -147,7 +151,7 @@ internal fun localLandScene(motif: SportMotif, setting: SceneSetting): ArtScene?
 }
 
 /** The paints that the water of [setting] gives the environment layers of [motif]'s scene (layer index -> light, dark). */
-internal fun waterPaints(motif: SportMotif, setting: SceneSetting): Map<Int, Pair<ArtPaint, ArtPaint>> = when (motif to setting) {
+internal fun waterPaints(motif: SportMotif, setting: SceneSetting): Map<Int, Pair<ArtPaint?, ArtPaint?>> = when (motif to setting) {
 %s
     else -> emptyMap()
 }
@@ -158,11 +162,11 @@ internal fun waterShore(setting: SceneSetting): List<ArtLayer> = when (setting) 
     else -> emptyList()
 }
 
-/** Where a [waterShore] is painted among the layers of a water scene: after its sky, sun and far water. */
+/** Where a [waterShore] is painted among the layers of a water scene: after its sky with the lights and its far water. */
 internal const val WATER_SHORE_AT = %d
 
-/** The places over the [waterShore] of [setting] where the land leaves the sun whole. */
-internal fun waterShoreSun(setting: SceneSetting): List<SceneSpan> = when (setting) {
+/** The places over the [waterShore] of [setting] where the land leaves the sun or the moon ([kind]) whole. */
+internal fun waterShoreFree(setting: SceneSetting, kind: ScenePartKind): List<SceneSpan> = when (setting to kind) {
 %s
     else -> emptyList()
 }
@@ -182,7 +186,7 @@ internal fun sceneRoadColors(setting: SceneSetting, dark: Boolean): List<Long> =
 /** The scene ink a person is painted in, opaque ARGB: the contrast tests lay it over the road and the snow. */
 internal fun sceneFigureInk(dark: Boolean): Long = if (dark) %s else %s
 
-''' % (KT_HELPERS, '\n'.join(land_when), '\n'.join(water_when), '\n'.join(shore_when), water_shore.SHORE_AT,
+''' % (KT_HELPERS, '\n'.join(land_when), '\n'.join(water_when), '\n'.join(shore_when), shore_at,
        '\n'.join(sun_when), '\n'.join(grounds), '\n'.join(roads), inks[0], inks[1]) + '\n'.join(parts)
     body = share_shapes(body, [os.path.join(os.path.dirname(KT_OUT), name) for name in ['SportArtData.kt']])
     body = re.sub(r'0x([0-9A-F]{8})\b(?!L)', r'0x\1L', body)

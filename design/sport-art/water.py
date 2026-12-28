@@ -234,8 +234,8 @@ def windsurf():
     top = M(2.1)
     leech = curve([top, M(1.98, 0.22), M(1.68, 0.50), M(1.36, 0.80), M(1.02, 1.0)])
     sail = Polygon(leech + curve([M(1.02, 1.0), M(0.62, 0.72), M(0.28, 0.36), M(0.13, 0.0)])[1:]).buffer(0.6)
-    sc.add(sail, *[lin(0, top[1], 0, y, (0, P['accent3'], 1), (1, P['accent'], 1)) for P in (L_, D_)])
-    sc.addp(Polygon([M(1.44, -0.1), M(1.40, 1.2), M(1.04, 1.2), M(1.02, -0.1)]).intersection(sail), 'accent2', 0.95)
+    sc.add(sail, *[lin(0, top[1], 0, y, (0, P['sail'], 1), (1, P['sail2'], 1)) for P in (L_, D_)])
+    sc.addp(Polygon([M(1.44, -0.1), M(1.40, 1.2), M(1.04, 1.2), M(1.02, -0.1)]).intersection(sail), 'sail3', 0.95)
     sc.addp(Polygon([M(0.80, 0.09), M(0.84, 0.74), M(0.60, 0.58), M(0.38, 0.34), M(0.36, 0.09)]).buffer(0.8).intersection(sail),
             'glass', 0.9)
     sc.addp(unary_union([stroke([M(u, 0), M(u - 0.02, 1.2)], 0.9) for u in (1.84, 1.62, 1.40, 1.18)]).intersection(sail),
@@ -272,7 +272,7 @@ def _wing(sc, hold, angle, h):
     back = curve([W(-0.28, -0.42), W(-0.42, -0.24), W(-0.64, 0.02), W(-0.52, 0.40), W(-0.50, 0.76)])
     cloth = Polygon(edge + back[1:-1]).buffer(0.6)
     ends = (W(-0.5, 0.9), W(0.2, -0.5))
-    sc.add(cloth, *[lin(*ends[0], *ends[1], (0, P['accent2'], 1), (1, P['accent'], 1)) for P in (L_, D_)])
+    sc.add(cloth, *[lin(*ends[0], *ends[1], (0, P['sail3'], 1), (1, P['sail2'], 1)) for P in (L_, D_)])
     for side, size in ((1, 1.0), (-1, 0.75)):
         window = Polygon([W(-0.14, 0.12 * side), W(-0.10, 0.30 * side * size), W(-0.34, 0.32 * side * size), W(-0.38, 0.12 * side)])
         sc.addp(window.buffer(0.9), 'glass', 0.9)

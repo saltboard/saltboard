@@ -3,6 +3,7 @@
 
 package io.github.saltboard.core.ui.art
 
+import android.graphics.Matrix
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -13,6 +14,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.RadialGradientShader
+import androidx.compose.ui.graphics.Shader
+import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
@@ -22,7 +26,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
-import androidx.compose.ui.graphics.vector.PathParser
 import kotlin.math.PI
 import kotlin.math.floor
 import kotlin.math.sin
@@ -31,6 +34,7 @@ import kotlin.math.sin
  * Sport art (design.md "Surf art"): flat vector scenes in the "Barrel Shaka" palette of the app
  * icon (deep blue -> aqua water, white foam, amber -> coral sunset), one per [SportMotif], in a
  * light and a dark variant. The geometry is generated (SportArtData.kt); this file only draws it.
+ * A scene is painted under one [SceneLight].
  * Purely decorative: no semantics, no text on it.
  */
 
@@ -44,11 +48,34 @@ internal sealed interface ArtPaint {
         val y1: Float,
         val stops: List<Pair<Float, Long>>,
     ) : ArtPaint
+
+    /** Light around ([x], [y]) that fades out to an oval of the half axes [rx] and [ry]. */
+    data class Radial(
+        val x: Float,
+        val y: Float,
+        val rx: Float,
+        val ry: Float,
+        val stops: List<Pair<Float, Long>>,
+    ) : ArtPaint
 }
 
-/** One filled shape: SVG path data in the scene's viewport and its paint in light and dark. */
+/**
+ * What shines on a scene. The two have their own paints, and some shapes are there under one of them
+ * only: the sun, or the moon with the stars and the lamps. Which one an image takes is up to its caller.
+ */
+enum class SceneLight { Sun, Moon }
+
+/**
+ * One filled shape: its outline ([sceneOutline]) in the scene's viewport and its paint under the sun
+ * ([light]) and under the moon ([dark]), null where the shape is not there.
+ */
 @Immutable
-internal class ArtLayer(val d: String, val light: ArtPaint, val dark: ArtPaint)
+internal class ArtLayer(val d: String, val light: ArtPaint?, val dark: ArtPaint?) {
+    fun paint(under: SceneLight): ArtPaint? = when (under) {
+        SceneLight.Sun -> light
+        SceneLight.Moon -> dark
+    }
+}
 
 /**
  * A scene: [layers] drawn back to front in a [width] x [height] viewport, and the [parts] among them
@@ -60,28 +87,45 @@ internal class ArtScene(
     val height: Float,
     val layers: List<ArtLayer>,
     val parts: List<ScenePart>,
-)
+) {
+    /** The layers and the parts that are there under [light]. */
+    fun under(light: SceneLight): ArtScene {
+        val there = layers.indices.filter { layers[it].paint(light) != null }
+        val places = there.withIndex().associate { (place, layer) -> layer to place }
+        val shown = parts.mapNotNull { part ->
+            part.layers.mapNotNull(places::get).takeIf { it.isNotEmpty() }?.let { part.copy(layers = it) }
+        }
+        return ArtScene(width, height, there.map(layers::get), shown)
+    }
+}
 
-private class PreparedScene(val scene: ArtScene, val paths: List<Path>) {
+private class PreparedScene(val scene: ArtScene, light: SceneLight) {
+    val paths: List<Path> = scene.layers.map { sceneOutline(it.d) }
+    val brushes: List<Brush> = scene.layers.map { checkNotNull(it.paint(light)).brush() }
+
     /** The index of the part that each layer belongs to, null for the core and the background. */
     val partOfLayer: List<Int?> = scene.layers.indices.map { layer ->
         scene.parts.indexOfFirst { layer in it.layers }.takeIf { it >= 0 }
     }
 }
 
-private val preparedCache = HashMap<Pair<SportMotif, SceneSetting>, PreparedScene>()
+private val preparedCache =
+    HashMap<Triple<SportMotif, SceneSetting, SceneLight>, PreparedScene>()
 
 /** Parses a scene once per process (main thread only, like composition). */
-private fun prepared(motif: SportMotif, setting: SceneSetting): PreparedScene =
-    preparedCache.getOrPut(motif to setting) {
-        val scene = sportArtScene(motif, setting)
-        PreparedScene(scene, scene.layers.map { PathParser().parsePathString(it.d).toPath() })
-    }
+private fun prepared(
+    motif: SportMotif,
+    setting: SceneSetting,
+    light: SceneLight,
+): PreparedScene = preparedCache.getOrPut(Triple(motif, setting, light)) {
+    PreparedScene(sportArtScene(motif, setting).under(light), light)
+}
 
 /**
  * The scene of [motif] in [setting] (docs/ux-art.md §7): a family sport's scene (its environment in the
  * setting and its foreground, SportArtFamilyData.kt), a land sport's own local scene, a water sport's
  * scene with the paints and the far shore of the setting's water, or the tropical scene unchanged.
+ * It holds what is there under every light ([ArtScene.under]).
  */
 internal fun sportArtScene(motif: SportMotif, setting: SceneSetting): ArtScene {
     familyScene(motif, setting)?.let { return it }
@@ -95,15 +139,17 @@ internal fun sportArtScene(motif: SportMotif, setting: SceneSetting): ArtScene {
     }
     val scene = ArtScene(base.width, base.height, layers, base.parts)
     val shore = waterShore(setting)
-    return if (shore.isEmpty()) scene else scene.withShore(shore, waterShoreSun(setting))
+    return if (shore.isEmpty()) scene else scene.withShore(shore, setting)
 }
 
-/** This water scene with [shore] in the distance, which leaves the sun whole at the places [free]. */
-private fun ArtScene.withShore(shore: List<ArtLayer>, free: List<SceneSpan>): ArtScene {
+/** This water scene with the [shore] of [setting] in the distance, which leaves the sun and the moon whole. */
+private fun ArtScene.withShore(shore: List<ArtLayer>, setting: SceneSetting): ArtScene {
     val parts = parts.map { part ->
         part.copy(
             layers = part.layers.map { if (it < WATER_SHORE_AT) it else it + shore.size },
-            spans = part.spans?.flatMap { own -> free.mapNotNull(own::common) },
+            spans = part.spans?.flatMap { own ->
+                waterShoreFree(setting, part.kind).mapNotNull(own::common)
+            },
         )
     }
     val layers = layers.take(WATER_SHORE_AT) + shore + layers.drop(WATER_SHORE_AT)
@@ -119,11 +165,28 @@ internal fun ArtPaint.brush(): Brush = when (this) {
         start = Offset(x0, y0),
         end = Offset(x1, y1),
     )
+
+    is ArtPaint.Radial -> OvalBrush(this)
+}
+
+/** A radial gradient that is as wide and as high as its oval: Compose has round ones only. */
+private class OvalBrush(private val paint: ArtPaint.Radial) : ShaderBrush() {
+    override fun createShader(size: Size): Shader = RadialGradientShader(
+        center = Offset(paint.x, paint.y),
+        radius = paint.rx,
+        colors = paint.stops.map { Color(it.second) },
+        colorStops = paint.stops.map { it.first },
+    ).apply {
+        setLocalMatrix(Matrix().apply { setScale(1f, paint.ry / paint.rx, paint.x, paint.y) })
+    }
 }
 
 /** The parts of a scene that the share image may move or leave out (main thread only, like composition). */
-internal fun sportSceneParts(motif: SportMotif, setting: SceneSetting): List<ScenePart> =
-    prepared(motif, setting).scene.parts
+internal fun sportSceneParts(
+    motif: SportMotif,
+    setting: SceneSetting,
+    light: SceneLight,
+): List<ScenePart> = prepared(motif, setting, light).scene.parts
 
 /** A piece of the image, [box] in pixels with [shape], behind which the scene is one plain colour. */
 data class SceneCover(val box: SceneBox, val shape: Shape)
@@ -146,7 +209,7 @@ data class SceneCover(val box: SceneBox, val shape: Shape)
 @Composable
 fun SportArtBackdrop(
     motif: SportMotif,
-    dark: Boolean,
+    light: SceneLight,
     placement: () -> ScenePlacement?,
     covers: () -> List<SceneCover>,
     skyBehind: Boolean,
@@ -154,16 +217,15 @@ fun SportArtBackdrop(
     wash: Color? = null,
     setting: SceneSetting = SceneSetting.Tropical,
 ) {
-    val prepared = remember(motif, setting) { prepared(motif, setting) }
-    val brushes = remember(prepared, dark) { sceneBrushes(prepared, dark) }
+    val prepared = remember(motif, setting, light) { prepared(motif, setting, light) }
     Canvas(modifier) {
         val place = placement() ?: return@Canvas
         val seam = if (place.bottom < size.height) floor(place.bottom) else size.height
-        if (place.top > 0f) drawEdgeRow(prepared, brushes, place, sky = true, 0f..place.top + 1f)
+        if (place.top > 0f) drawEdgeRow(prepared, place, sky = true, 0f..place.top + 1f)
         if (place.bottom < size.height) {
-            drawEdgeRow(prepared, brushes, place, sky = false, seam - 1f..size.height)
+            drawEdgeRow(prepared, place, sky = false, seam - 1f..size.height)
         }
-        clipRect(bottom = seam) { drawScene(prepared, brushes, place) }
+        clipRect(bottom = seam) { drawScene(prepared, place) }
         covers().forEach { (box, shape) ->
             val outline = shape.createOutline(Size(box.width, box.height), layoutDirection, this)
             val path = Path().apply {
@@ -171,7 +233,7 @@ fun SportArtBackdrop(
                 translate(Offset(box.left, box.top))
             }
             clipPath(path) {
-                drawEdgeRow(prepared, brushes, place, skyBehind, box.top..box.bottom)
+                drawEdgeRow(prepared, place, skyBehind, box.top..box.bottom)
             }
         }
         if (wash != null) drawRect(wash)
@@ -179,14 +241,11 @@ fun SportArtBackdrop(
 }
 
 /** All layers of the scene at [place], its parts moved to their places. */
-private fun DrawScope.drawScene(
-    prepared: PreparedScene,
-    brushes: List<Brush>,
-    place: ScenePlacement,
-) = withTransform({
+private fun DrawScope.drawScene(prepared: PreparedScene, place: ScenePlacement) = withTransform({
     translate(size.width / 2f - place.centerX * place.scale, place.top)
     scale(place.scale, place.scale, pivot = Offset.Zero)
 }) {
+    val brushes = prepared.brushes
     prepared.paths.forEachIndexed { i, path ->
         val index = prepared.partOfLayer[i]
         if (index == null) {
@@ -205,7 +264,6 @@ private fun DrawScope.drawScene(
 /** The scene's top row ([sky]) or its bottom row, without its parts, stretched over the [rows] (px). */
 private fun DrawScope.drawEdgeRow(
     prepared: PreparedScene,
-    brushes: List<Brush>,
     place: ScenePlacement,
     sky: Boolean,
     rows: ClosedFloatingPointRange<Float>,
@@ -217,16 +275,13 @@ private fun DrawScope.drawEdgeRow(
         if (!sky) translate(0f, -(prepared.scene.height - SCENE_EDGE_ROW))
     }) {
         prepared.paths.forEachIndexed { i, path ->
-            if (prepared.partOfLayer[i] == null) drawPath(path, brushes[i])
+            if (prepared.partOfLayer[i] == null) drawPath(path, prepared.brushes[i])
         }
     }
 }
 
 /** Height (viewport units) of the top and bottom rows [SportArtBackdrop] stretches past the scene. */
 private const val SCENE_EDGE_ROW = 0.5f
-
-private fun sceneBrushes(p: PreparedScene, dark: Boolean): List<Brush> =
-    p.scene.layers.map { (if (dark) it.dark else it.light).brush() }
 
 /**
  * The list-row accent inside an activity glyph: a small band at the bottom of the glyph container (water, a lane rope,

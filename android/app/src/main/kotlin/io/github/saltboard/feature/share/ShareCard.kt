@@ -225,10 +225,11 @@ private fun CardBackdrop(model: ShareCardModel, mapShown: Boolean, covers: () ->
         return
     }
     val setting = model.sceneSetting
+    val light = model.sceneTint.light
     val currentCovers by rememberUpdatedState(covers)
-    val placement by remember(scene, setting, model.format, mapShown) {
+    val placement by remember(scene, setting, light, model.format, mapShown) {
         val core = sportCore(scene, setting)
-        val parts = sportSceneParts(scene, setting)
+        val parts = sportSceneParts(scene, setting, light)
         derivedStateOf {
             currentCovers()?.let {
                 shareScenePlacement(model.format, mapShown, core, parts, it)
@@ -239,7 +240,7 @@ private fun CardBackdrop(model: ShareCardModel, mapShown: Boolean, covers: () ->
     val pillShape = SaltboardTheme.corners.capsule
     SportArtBackdrop(
         motif = scene,
-        dark = model.sceneTint.dark,
+        light = light,
         placement = { placement },
         covers = {
             covers()?.let {

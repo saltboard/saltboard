@@ -1,0 +1,143 @@
+# SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+# SPDX-License-Identifier: Apache-2.0
+
+"""What shines in the sky of a scene and its reflection on the water: the sun by day, the moon and the stars at night.
+
+A scene has both, each in its own light (`Scene.only`), and the app draws the ones of the light that it asks for (docs/ux-art.md
+7.7). The moon stands above the place of the sun, so the lit sides and the shadows of a scene are right for both. It is the moon of
+the beach on the Steps card (`steps_beach.crescent`)."""
+import math
+import os
+import random
+import sys
+
+from shapely.geometry import Point, box
+from shapely.ops import unary_union
+
+from art import HORIZON, PAL, VH, X0, X1, lin, opaque, rad, solid, stroke
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'surf-scene'))
+from steps_beach import crescent  # noqa: E402
+
+# ------------------------------------------------------------------ the sun
+def sun_glint(sc, sun_x, bottom):
+    """The reflection of the sun on the water above row [bottom]: short horizontal dashes, shorter toward the viewer."""
+    g = []
+    for i, (dy, half) in enumerate([(5, 22), (10, 16), (15, 11), (20, 7)]):
+        if HORIZON + dy < bottom:
+            off = (-1) ** i * 3
+            g.append(stroke([(sun_x - half + off, HORIZON + dy), (sun_x + half + off, HORIZON + dy)], 1.8))
+    with sc.only('light'):
+        sc.add(unary_union(g), solid(PAL['light']['sun_glint'], 0.8))
+        sc.reflected('Sun')
+
+
+# ------------------------------------------------------------------ the moon
+MOON_R = 9.0  # the sun has 21 to 32
+GLOW = 36.0  # how far its light reaches in the air
+MOON_Y = 83.0  # so that a post, which begins at row 65 or above, shows it whole
+MOON = dict(disc='#F3E7C4', dark='#4C5C94', halo='#A9C1EA', glint='#DCE7F8')
+LIT, TILT = 0.36, 32  # how much of its width is lit, and how far it leans: its light comes from below the horizon
+
+
+def moon(sc, x):
+    """The moon over [x]: its light in the air, the whole disc a little lighter than the sky, so that no star shines through its dark
+    part, and the part that is lit."""
+    disc = Point(x, MOON_Y).buffer(MOON_R, quad_segs=16)
+    with sc.only('dark'), sc.finely():
+        sc.add(Point(x, MOON_Y).buffer(GLOW, quad_segs=8), rad(x, MOON_Y, GLOW, GLOW, *[(at, MOON['halo'], a) for at, a in ((0.2, 0.34), (0.45, 0.13), (1, 0))]))
+        sc.add(disc, solid(MOON['dark']))
+        sc.add(crescent(x, MOON_Y, MOON_R, LIT, TILT), solid(MOON['disc']))
+        sc.sky_light('Moon', disc, layers=3, room=box(x - 14, MOON_Y - MOON_R, x + 14, MOON_Y + MOON_R))  # the light on the water is whole too
+
+
+GLADE = ((3.5, 7), (7.5, 10), (12, 5.5), (17, 9), (23, 12), (30, 6), (38, 12.5), (47, 8), (57, 13.5), (68, 7), (79, 11))
+
+
+def moon_glade(sc, bottom):
+    """The path of light that the moon lays on the water above row [bottom], straight under it: dashes of uneven length, thicker toward
+    the viewer."""
+    x = next(p for p in sc.parts if p['kind'] == 'Moon')['shape'].centroid.x
+    dashes = [stroke([(x - half + off, HORIZON + dy), (x + half + off, HORIZON + dy)], 1.3 + dy / 60)
+              for i, (dy, half) in enumerate(GLADE) for off in ((-1) ** i * 1.6,) if HORIZON + dy < bottom - 1.5]
+    with sc.only('dark'):
+        sc.add(unary_union(dashes), lin(0, HORIZON, 0, VH, (0, MOON['glint'], 0.62), (1, MOON['glint'], 0.22)))
+        sc.reflected('Moon')
+
+
+# ------------------------------------------------------------------ the stars
+# What an image can show of the sky: an image with a map reaches far above the scene (`ShareScenePlacementTest`).
+STARS_X, STARS_TOP, STARS_LOW = (8, 506), -466, 116
+NEAR, FAR = 20, 31  # how far apart they are in the scene, and in the sky above it, which only an image with a map shows
+CLEAR_ROW = 1.6  # the top row of the scene is stretched behind the text, so no star touches it
+
+
+def star_field():
+    """(small stars, large ones): an even scatter without a pattern, sparser towards the horizon."""
+    r = random.Random(41)
+    small, large, taken = [], [], []
+    for _ in range(4000):
+        x, y = r.uniform(*STARS_X), r.uniform(STARS_TOP, STARS_LOW)
+        if abs(y) < CLEAR_ROW + 1 or y > 40 and r.random() < (y - 40) / 110 or any(math.dist((x, y), p) < (NEAR if y > 0 else FAR) for p in taken):
+            continue
+        taken.append((x, y))
+        big = len(taken) % 5 == 0
+        size = r.uniform(0.72, 0.95) if big else r.uniform(0.38, 0.62)
+        (large if big else small).append(Point(x, y).buffer(size, quad_segs=2 if big else 1))
+    return unary_union(small), unary_union(large)
+
+
+STARS = star_field()
+
+
+def stars(sc, within=None):
+    """The stars, behind everything that stands in the sky; [within]: only in this shape, such as the panes of a window."""
+    with sc.only('dark'), sc.finely():
+        for g, a in zip(STARS, (0.62, 0.9)):
+            sc.add(g if within is None else unary_union([s for s in g.geoms if within.contains(s)]),
+                   lin(0, 30, 0, STARS_LOW, (0, '#FFFFFF', a), (1, '#FFFFFF', 0.35 * a)))
+
+
+# ------------------------------------------------------------------ the whole sky
+def lights(sc, sun, sun_paint):
+    """The stars, the sun ([sun] with its [sun_paint]) and the moon over it, right after the sky and before the land. The scene is lit from
+    there (`sun_x`)."""
+    sc.sun_x = sun.centroid.x
+    stars(sc)
+    with sc.only('light'):
+        sc.add(sun, sun_paint)
+        sc.sky_light('Sun', sun)
+    moon(sc, sc.sun_x)
+
+
+def add_sky_sea(sc, sun_x, sun_r):
+    """The sky with its lights and the far sea of a water scene. The far shore of a lake is painted after it (`shore_at`)."""
+    L, D = PAL['light'], PAL['dark']
+    sc.add(box(X0, -2, X1, HORIZON + 1), *[lin(0, 0, 0, HORIZON, *P['sky']) for P in (L, D)])
+    sun = Point(sun_x, HORIZON + 2).buffer(sun_r, quad_segs=24).intersection(box(X0, -2, X1, HORIZON))
+    lights(sc, sun, lin(0, HORIZON - sun_r, 0, HORIZON, *L['sun']))
+    sc.add(box(X0, HORIZON, X1, VH + 2), *[lin(0, HORIZON, 0, VH, *P['far']) for P in (L, D)])
+    sc.shore_at = len(sc.layers)
+    sun_glint(sc, sun_x, VH)
+
+
+def check_night(sc):
+    """Fails generation when the night of an outdoor scene breaks its rules: no sun, one moon where the light comes from, its reflection
+    straight under it, and the stars in the sky only, behind the land and the sea and clear of the row that is stretched."""
+    parts = {kind: [p for p in sc.parts if p['kind'] == kind] for kind in ('Sun', 'Moon')}
+    if not parts['Sun']:
+        return
+    (the_sun,), (the_moon,) = parts['Sun'], parts['Moon']
+    assert all(sc.layers[i][1]['dark'] is None for i in the_sun['layers']), '%s: a sun at night' % sc.name
+    assert all(sc.layers[i][1]['light'] is None for i in the_moon['layers']), '%s: a moon by day' % sc.name
+    x = the_moon['shape'].centroid.x
+    assert abs(x - the_sun['shape'].centroid.x) < 0.1 and abs(x - sc.sun_x) < 0.1, '%s: two directions of light' % sc.name
+    for i in the_moon['layers'][3:]:
+        x0, y0, x1, _ = sc.layers[i][0].bounds
+        assert abs((x0 + x1) / 2 - x) < 2 and y0 > HORIZON, '%s: the reflection is not under the moon' % sc.name
+    field = [i for i, (g, _) in enumerate(sc.layers) if any(g.equals_exact(s, 0.2) for s in STARS)]
+    assert field == [1, 2], '%s: the stars are not right behind the lights of the sky' % sc.name
+    solid_land = unary_union([g for g, p in sc.layers[max(the_moon['layers'][:3]):] if opaque(p['dark'])])
+    assert box(0, HORIZON + 0.5, 600, VH).difference(solid_land).area < 1, '%s: the sky shows below the horizon' % sc.name
+    for i in field:
+        assert not sc.layers[i][0].intersects(box(X0, -CLEAR_ROW / 2, X1, CLEAR_ROW)), 'a star in the row that is stretched behind the text'

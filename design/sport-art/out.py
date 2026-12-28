@@ -4,23 +4,23 @@
 """Writers: SVG previews and Kotlin data."""
 import hashlib
 import io
+import math
 import re
 from collections import Counter
 from shapely.geometry import Polygon, MultiPolygon, GeometryCollection
 from shapely.geometry.polygon import orient
 import cairosvg
-from art import sun_spans
+from art import SKY_LIGHT, light_spans
 from PIL import Image
 
 PREC = 1
 
 
 def _ring(coords):
-    pts = list(coords)[:-1]
-    s = 'M%s,%s' % (_f(pts[0][0]), _f(pts[0][1]))
-    for x, y in pts[1:]:
-        s += 'L%s,%s' % (_f(x), _f(y))
-    return s + 'Z'
+    """A ring without the points that the rounding makes equal; nothing for one that is only a line or a dot then."""
+    pts = ['%s,%s' % (_f(x), _f(y)) for x, y in coords]
+    pts = [p for p, after in zip(pts, pts[1:]) if p != after]
+    return 'M' + 'L'.join(pts) + 'Z' if len(set(pts)) > 2 else ''
 
 
 def _f(v):
@@ -59,6 +59,54 @@ def path_d(g):
     return d
 
 
+# ------------------------------------------------------------------ curves
+# The points of an outline lie on the shape that was drawn; the app joins them by curves (`core/ui/art/SceneOutline.kt`), and so
+# do the previews. The two have to agree.
+CORNER = 40.0  # degrees: an outline that turns more at a point has a corner there
+BULGE = 0.4  # units: an edge that a curve would leave by more is a straight one
+
+
+def _directions(pts):
+    """For each edge of the closed ring [pts] the directions (radians) of the curve at its start and at its end, None for a corner."""
+    n = len(pts)
+    edge = [(pts[(i + 1) % n][0] - pts[i][0], pts[(i + 1) % n][1] - pts[i][1]) for i in range(n)]
+    length = [math.hypot(*e) for e in edge]
+    way = [math.atan2(e[1], e[0]) for e in edge]
+    start, end = [None] * n, [None] * n
+    for i in range(n):
+        before, after = length[i - 1], length[i]
+        turn = (way[i] - way[i - 1] + math.pi) % (2 * math.pi) - math.pi
+        if not before or not after or abs(turn) > math.radians(CORNER):
+            continue
+        # The circle through the three points turns by the share of each edge on it.
+        off = turn * before / (before + after)
+        a, b = abs(off) * before / 4 <= BULGE, abs(turn - off) * after / 4 <= BULGE
+        if a and b:
+            end[i - 1] = start[i] = way[i - 1] + off
+        elif a:
+            end[i - 1] = way[i] if abs(turn) * before / 4 <= BULGE else None
+        elif b:
+            start[i] = way[i - 1] if abs(turn) * after / 4 <= BULGE else None
+    return [(way[i] if s is None else s, way[i] if e is None else e, length[i], way[i], s is None and e is None)
+            for i, (s, e) in enumerate(zip(start, end))]
+
+
+def curved(d):
+    """The path [d] of `path_d` with curves through its points."""
+    out = ''
+    for ring in d.split('Z')[:-1]:
+        pts = [tuple(map(float, p.split(','))) for p in ring[1:].split('L')]
+        out += 'M%g,%g' % pts[0]
+        for (x0, y0), (x1, y1), (a, b, length, way, straight) in zip(pts, pts[1:] + pts[:1], _directions(pts)):
+            if straight:
+                out += 'L%g,%g' % (x1, y1)
+                continue
+            u, v = [length / (3 * math.cos((t - way) / 2) ** 2) for t in (a, b)]
+            out += 'C%.3f,%.3f %.3f,%.3f %g,%g' % (x0 + math.cos(a) * u, y0 + math.sin(a) * u, x1 - math.cos(b) * v, y1 - math.sin(b) * v, x1, y1)
+        out += 'Z'
+    return out
+
+
 def _hex(c):
     return c.lstrip('#').upper()
 
@@ -66,8 +114,12 @@ def _hex(c):
 def svg_paint(paint, gid, defs):
     if paint[0] == 'solid':
         return 'fill="%s" fill-opacity="%.3f"' % (paint[1], paint[2])
-    _, x0, y0, x1, y1, stops = paint
+    kind, x0, y0, x1, y1, stops = paint
     st = ''.join('<stop offset="%s" stop-color="%s" stop-opacity="%.3f"/>' % (o, c, a) for o, c, a in stops)
+    if kind == 'rad':
+        defs.append('<radialGradient id="%s" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(%s %s) scale(%s %s)">%s'
+                    '</radialGradient>' % (gid, x0, y0, x1, y1, st))
+        return 'fill="url(#%s)"' % gid
     defs.append('<linearGradient id="%s" gradientUnits="userSpaceOnUse" x1="%s" y1="%s" x2="%s" y2="%s">%s</linearGradient>'
                 % (gid, x0, y0, x1, y1, st))
     return 'fill="url(#%s)"' % gid
@@ -76,11 +128,11 @@ def svg_paint(paint, gid, defs):
 def scene_svg_body(sc, theme, prefix='g'):
     defs, body = [], []
     for i, (g, paints) in enumerate(sc.layers):
-        d = path_d(g)
+        d = path_d(g) if paints[theme] else ''
         if not d:
             continue
         attr = svg_paint(paints[theme], '%s%d%s' % (prefix, i, theme), defs)
-        body.append('<path d="%s" %s/>' % (d, attr))
+        body.append('<path d="%s" %s/>' % (curved(d), attr))
     return '<defs>%s</defs>%s' % (''.join(defs), ''.join(body))
 
 
@@ -91,21 +143,31 @@ def render_png(svg, w, h):
 
 # ------------------------------------------------------------------ Kotlin
 def kt_paint(p):
+    if p is None:
+        return 'null'
     if p[0] == 'solid':
         a = round(p[2] * 255)
         return 'S(0x%02X%s)' % (a, _hex(p[1]))
-    _, x0, y0, x1, y1, stops = p
+    kind, x0, y0, x1, y1, stops = p
     st = ', '.join('%sf to 0x%02X%s' % (_f(o) if o not in (0, 1) else int(o), round(a * 255), _hex(c)) for o, c, a in stops)
-    return 'G(%sf, %sf, %sf, %sf, %s)' % (_f(x0), _f(y0), _f(x1), _f(y1), st)
+    return '%s(%sf, %sf, %sf, %sf, %s)' % ('G' if kind == 'lin' else 'R', _f(x0), _f(y0), _f(x1), _f(y1), st)
 
 
 # The functions that the rows of each generated file are written with.
 KT_HELPERS = '''/** The outline [shape] (rings of relative steps, which the fill closes) from its first point ([x], [y]). */
 private fun L(x: Float, y: Float, shape: String, light: ArtPaint, dark: ArtPaint) = ArtLayer("M$x,$y$shape", light, dark)
 
+/** An outline that is there by day only. */
+private fun D(x: Float, y: Float, shape: String, light: ArtPaint) = ArtLayer("M$x,$y$shape", light, null)
+
+/** An outline that is there at night only. */
+private fun N(x: Float, y: Float, shape: String, dark: ArtPaint) = ArtLayer("M$x,$y$shape", null, dark)
+
 private fun S(argb: Long) = ArtPaint.Solid(argb)
 
 private fun G(x0: Float, y0: Float, x1: Float, y1: Float, vararg stops: Pair<Float, Long>) = ArtPaint.Linear(x0, y0, x1, y1, stops.toList())
+
+private fun R(x: Float, y: Float, rx: Float, ry: Float, vararg stops: Pair<Float, Long>) = ArtPaint.Radial(x, y, rx, ry, stops.toList())
 '''
 
 
@@ -131,7 +193,18 @@ def kt_layer(g, paints):
     if not d:
         return None
     x, y, steps = shape(d)
-    return 'L(%sf, %sf, "%s", %s, %s)' % (_f(x), _f(y), steps, kt_paint(paints['light']), kt_paint(paints['dark']))
+    light, dark = paints['light'], paints['dark']
+    name = 'L' if light and dark else 'D' if light else 'N'
+    return '%s(%sf, %sf, "%s", %s)' % (name, _f(x), _f(y), steps, ', '.join(kt_paint(p) for p in (light, dark) if p))
+
+
+def share_layers(body):
+    """The Kotlin [body] with every layer that returns in the same place and paint, such as a figure in each setting, written once."""
+    row = re.compile(r'(?m)^( +)([LDN]\(.{60,}\)),$')
+    rows = {r: 'l_' + hashlib.sha256(r.encode()).hexdigest()[:8] for r, n in Counter(m[2] for m in row.finditer(body)).items() if n > 1}
+    assert len(set(rows.values())) == len(rows), 'two layers with one name'
+    body = row.sub(lambda m: '%s%s(),' % (m[1], rows[m[2]]) if m[2] in rows else m[0], body)
+    return body + '\n' + ''.join('private fun %s() = %s\n' % (name, r) for r, name in sorted(rows.items(), key=lambda it: it[1]))
 
 
 def share_shapes(body, earlier=()):
@@ -146,7 +219,7 @@ def share_shapes(body, earlier=()):
     shared = {s: 'P_' + hashlib.sha256(s.encode()).hexdigest()[:8]
               for s, n in Counter(literal.findall(body)).items() if n > 1 or s in there}
     assert len(set(shared.values())) == len(shared), 'two shapes with one name'
-    body = literal.sub(lambda m: shared.get(m[1], m[0]), body)
+    body = share_layers(literal.sub(lambda m: shared.get(m[1], m[0]), body))
     return body + '\n' + ''.join('internal const val %s = "%s"\n' % (name, s) for s, name in sorted(shared.items(), key=lambda it: it[1]) if s not in there)
 
 
@@ -154,13 +227,21 @@ def kt_box(b):
     return 'SceneBox(%.1ff, %.1ff, %.1ff, %.1ff)' % tuple(b)
 
 
+def kt_spans(spans):
+    return ', '.join('SceneSpan(%df, %df)' % tuple(s) for s in spans)
+
+
+def all_spans(sc, end=None):
+    """Kind -> the places of the sun and of the moon (art.py `light_spans`)."""
+    return {kind: light_spans(sc, theme, end) for theme, (kind, _) in SKY_LIGHT.items()}
+
+
 def kt_part(part, index, spans):
     """One part of a scene (art.py `Scene.part`); [index] maps a layer to its place in the Kotlin list and [spans] are
-    those of the sun (art.py `sun_spans`)."""
+    those of the sun and of the moon by their kind (`all_spans`)."""
     layers = ', '.join(str(index[i]) for i in part['layers'] if i in index)
-    if part['kind'] == 'Sun':
-        return 'sunPart(listOf(%s), %s, listOf(%s))' % (
-            layers, kt_box(part['box']), ', '.join('SceneSpan(%df, %df)' % tuple(s) for s in spans))
+    if part['kind'] in spans:
+        return '%sPart(listOf(%s), %s, listOf(%s))' % (part['kind'].lower(), layers, kt_box(part['box']), kt_spans(spans[part['kind']]))
     return 'ScenePart(ScenePartKind.%s, listOf(%s), %s, %s, %sf)' % (
         part['kind'], layers, kt_box(part['box']), kt_box(part['painted']), _f(part['min_scale']))
 
@@ -199,8 +280,8 @@ def kt_scene(sc, fn):
         row = kt_layer(g, paints)
         if row:
             lines.append('        %s,' % row)
-    index = layer_index(sc)
+    index, spans = layer_index(sc), all_spans(sc)
     lines += ['    ),', '    parts = listOf(']
-    lines += ['        %s,' % kt_part(p, index, sun_spans(sc)) for p in sc.parts]
+    lines += ['        %s,' % kt_part(p, index, spans) for p in sc.parts]
     lines += ['    ),', ')', '']
     return '\n'.join(lines)

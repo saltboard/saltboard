@@ -12,8 +12,9 @@ from shapely import affinity
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
-from art import VH, X0, X1, Scene, add_sky_sea, add_swell, band, board, place, stroke
+from art import VH, X0, X1, Scene, add_swell, band, board, place, stroke
 from figures import stroke_line, taper
+from sky import add_sky_sea, moon_glade
 
 SUN_R = 28  # the same sun in every water scene, so that a shore leaves it whole at the same places
 GRIP = 1.6  # how far the middle of a hand may be from the middle of what it holds
@@ -50,7 +51,7 @@ class WaterScene(Scene):
         super().__init__(name)
         self.travel = travel
         self.deck = None  # the board the rider stands on
-        add_sky_sea(self, sun_x=sun_x, sun_r=SUN_R)
+        add_sky_sea(self, sun_x, SUN_R)
 
     def tail(self):
         """How far forward the tail of the board is."""
@@ -155,18 +156,21 @@ def flat(sc):
                       for x, dy, w in ((x + r.uniform(-20, 20), r.uniform(5, 15), r.uniform(10, 22))
                                        for x in range(X0, X1, 76))]
             sc.addp(unary_union(glints), 'foam', 0.32, 0.2)
+    moon_glade(sc, 206)
 
 
 def chop(sc):
     """Wind waves."""
     add_swell(sc, rows=[('w1', 146, 1.8, 58, 0.3), ('w2', 164, 2.4, 80, 1.7), ('w3', 185, 3.0, 104, 0.9),
                         ('w4', 205, 3.4, 132, 2.4)])
+    moon_glade(sc, 206)
 
 
 def calm(sc):
     """A light ripple."""
     add_swell(sc, rows=[('w1', 147, 1.1, 74, 0.3), ('w2', 166, 1.4, 98, 1.7), ('w3', 187, 1.7, 124, 0.9),
                         ('w4', 206, 2.0, 156, 2.4)])
+    moon_glade(sc, 206)
 
 
 def veil(sc, shape, surface, key='w2', a=0.45):

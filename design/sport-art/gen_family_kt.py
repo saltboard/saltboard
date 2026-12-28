@@ -14,9 +14,10 @@ import os
 import re
 
 import families
-from art import check_bottom_row, check_standing, sun_spans
+from art import check_bottom_row, check_standing
 from family_scene import APP_SETTINGS
-from out import KT_HELPERS, kt_core, kt_layer, kt_part, layer_index, share_shapes
+from out import KT_HELPERS, all_spans, kt_core, kt_layer, kt_part, layer_index, share_shapes
+from sky import check_night
 
 # SPDX header of the generated file (REUSE, CONTRIBUTING.md "Licence headers"). The year is the year the
 # file was first generated: it stays on every regeneration, never the current year or a range.
@@ -41,7 +42,7 @@ def layer_rows(layers):
 def half(sc, start, end):
     """The layers [start] to [end] of a scene (its environment or its foreground) and the parts painted there."""
     index = layer_index(sc, start, end)
-    spans = sun_spans(sc, end)
+    spans = all_spans(sc, end)
     rows = tuple(kt_part(p, index, spans) for p in sc.parts if p['layers'][0] in index)
     return layer_rows(sc.layers[start:end]), rows
 
@@ -65,8 +66,9 @@ def main():
             assert sc.split is not None, key
             check_bottom_row(sc)
             check_standing(sc)
-            # The environment is shared by the sports of a family, so no foreground may hide its sun.
-            assert sun_spans(sc) == sun_spans(sc, sc.split), '%s: the foreground hides the sun in %s' % (key, k)
+            check_night(sc)
+            # The environment is shared by the sports of a family, so no foreground may hide its sun or moon.
+            assert all_spans(sc) == all_spans(sc, sc.split), '%s: the foreground hides the light of the sky in %s' % (key, k)
             built.append(sc)
             env = part_id(half(sc, 0, sc.split), 'environment of %s in %s' % (key, k))
             fg = part_id(half(sc, sc.split, len(sc.layers)), 'foreground of %s in %s' % (key, k))
