@@ -30,7 +30,7 @@ enum class SportMotif(val accent: GlyphAccent) {
     Strength(GlyphAccent.None),
     Cardio(GlyphAccent.None),
 
-    // Winter family (families.py, docs/ux-art.md §8): always snow, and Surf mode's
+    // Winter family (winter.py, docs/ux-art.md §8): always snow, and Surf mode's
     // twist in the tropics.
     AlpineSki(GlyphAccent.Hills),
     Snowboard(GlyphAccent.Hills),
@@ -45,7 +45,7 @@ enum class SportMotif(val accent: GlyphAccent) {
     InlineSkate(GlyphAccent.Road),
     Scooter(GlyphAccent.Road),
 
-    // Racket and court sports (families.py): outdoor courts in the setting, the rest in a hall.
+    // Racket and court sports (courts.py): outdoor courts in the setting, the rest in a hall.
     Tennis(GlyphAccent.None),
     Padel(GlyphAccent.None),
     Pickleball(GlyphAccent.None),

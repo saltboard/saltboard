@@ -39,7 +39,8 @@ MOTIF = {'wakesurf': 'Wakesurf', 'wakeboard': 'Wakeboard', 'surf': 'Surf', 'kite
          'strength': 'Strength', 'cardio': 'Cardio'}
 SETTING = {'coast': 'Coast', 'countryside': 'Countryside', 'winter': 'Winter', 'mountains': 'Mountains',
            'desert': 'Desert'}
-SETTING_ALL = dict(SETTING, tropical='Tropical')
+SETTING_ALL = dict(SETTING, tropical='Tropical', winter_coast='WinterCoast')
+LAND_OF = dict({k: k for k in SETTING_ALL}, winter_coast='winter')  # a coast in winter is a place of its own for the water sports only
 
 
 def water_paints(motif, setting):
@@ -48,7 +49,7 @@ def water_paints(motif, setting):
     palette = settings.WATER_OF_SETTING[setting]
     if palette is None:
         return {}
-    inland = water_shore.INLAND if setting in water_shore.SHORES else {}
+    inland = water_shore.INLAND if setting in water_shore.LAKES else {}
     sc = inland.get(motif, scenes.SCENES[motif])()
     maps = {t: settings.water_colours(palette, t) for t in ('light', 'dark')}
     out = {}
@@ -64,7 +65,7 @@ def local_water(motif, setting):
     """The scene of a water sport in [setting], as the app joins it."""
     paints = water_paints(motif, setting)
     if setting in water_shore.SHORES:
-        return water_shore.lake(motif, setting, paints)
+        return water_shore.with_shore(motif, setting, paints)
     sc = scenes.SCENES[motif]()
     sc.layers = [(g, paints.get(i, p)) for i, (g, p) in enumerate(sc.layers)]
     return sc
@@ -84,45 +85,54 @@ def main():
             check_bottom_row(sc)
             check_standing(sc)
             parts.append(kt_scene(sc, fn))
-            land_when.append('        SportMotif.%s to SceneSetting.%s -> %s()' % (MOTIF[m], SETTING[k], fn))
+            land_when += ['        SportMotif.%s to SceneSetting.%s -> %s()' % (MOTIF[m], SETTING_ALL[app], fn)
+                          for app, of in LAND_OF.items() if of == k]
     water_when, sun_when, shore_when, fns, suns = [], [], [], {}, {}
     for m in settings.WATER_MOTIFS:
-        for k in settings.SETTINGS:
+        for k in settings.WATER_SETTINGS:
             sc = local_water(m, k)
             check_bottom_row(sc)
             check_standing(sc)
             if k in water_shore.SHORES:
-                spans = ', '.join('SceneSpan(%df, %df)' % tuple(s) for s in sun_spans(sc))
-                assert suns.setdefault(k, spans) == spans, '%s: other places for the sun in %s' % (m, k)
+                # The app gives the sun the places that both the sport's water and the land leave free.
+                free = suns.setdefault(k, sun_spans(water_shore.with_shore('foil', k, {})))
+                inland = water_shore.INLAND if k in water_shore.LAKES else {}
+                own = sun_spans(inland.get(m, scenes.SCENES[m])())
+                both = [[max(a, c), min(b, d)] for a, b in own for c, d in free if max(a, c) <= min(b, d)]
+                spans = sun_spans(sc)
+                assert both and all(any(a <= c and d <= b for a, b in spans) for c, d in both), '%s in %s: the sun has the places %s, not %s' % (
+                    m, k, spans, both)
             rows = '\n'.join('        %d to (%s to %s),' % (i, kt_paint(p['light']), kt_paint(p['dark']))
                              for i, p in water_paints(m, k).items())
             if not rows:
                 continue
             if rows not in fns:
-                fns[rows] = 'water%s%s' % (MOTIF[m], SETTING[k])
+                fns[rows] = 'water%s%s' % (MOTIF[m], SETTING_ALL[k])
                 parts.append('/** %s on the water of %s: environment layer index -> (light, dark) paint. */\n'
                              'private fun %s(): Map<Int, Pair<ArtPaint, ArtPaint>> = mapOf(\n%s\n)\n'
                              % (MOTIF[m], settings.LABEL[k], fns[rows], rows))
-            water_when.append('        SportMotif.%s to SceneSetting.%s -> %s()' % (MOTIF[m], SETTING[k], fns[rows]))
+            water_when.append('        SportMotif.%s to SceneSetting.%s -> %s()' % (MOTIF[m], SETTING_ALL[k], fns[rows]))
     for k in water_shore.SHORES:
-        fn = 'shore%s' % SETTING[k]
-        sun_when.append('    SceneSetting.%s -> listOf(%s)' % (SETTING[k], suns[k]))
-        shore_when.append('    SceneSetting.%s -> %s()' % (SETTING[k], fn))
+        fn = 'shore%s' % SETTING_ALL[k]
+        sun_when.append('    SceneSetting.%s -> listOf(%s)' % (SETTING_ALL[k], ', '.join('SceneSpan(%df, %df)' % tuple(s) for s in suns[k])))
+        shore_when.append('    SceneSetting.%s -> %s()' % (SETTING_ALL[k], fn))
         parts.append('private fun %s(): List<ArtLayer> = listOf(\n%s\n)\n' % (fn, '\n'.join(
             '    %s,' % row for row in (kt_layer(g, p) for g, p in water_shore.shore(k).layers) if row)))
     grounds = []
-    for k in settings.SETTINGS:
+    for k in settings.WATER_SETTINGS:
         for theme in ('light', 'dark'):
-            p = settings.pal(k, theme)
+            p = settings.pal(LAND_OF[k], theme)
             cols = [c for _, c, _ in p['ground']] + [p['ground2']]
             grounds.append('        SceneSetting.%s to %s -> listOf(%s)' % (
-                SETTING[k], 'true' if theme == 'dark' else 'false', ', '.join(argb(c) for c in cols)))
+                SETTING_ALL[k], 'true' if theme == 'dark' else 'false', ', '.join(argb(c) for c in cols)))
     roads = []
-    for k in ['tropical'] + settings.SETTINGS:
+    for k in SETTING_ALL:
         for theme in ('light', 'dark'):
-            p = settings.pal(k, theme)
+            p = settings.pal(LAND_OF[k], theme)
+            # Small wheels take the clear path of the bare winter (families.on_wheels).
+            colours = [p['road'], p['paving']] + ([settings.pal('bare', theme)['paving']] if LAND_OF[k] == 'winter' else [])
             roads.append('        SceneSetting.%s to %s -> listOf(%s)' % (
-                SETTING_ALL[k], 'true' if theme == 'dark' else 'false', ', '.join(argb(p[key]) for key in ('road', 'paving'))))
+                SETTING_ALL[k], 'true' if theme == 'dark' else 'false', ', '.join(map(argb, colours))))
     inks = ['0x%02X%sL' % (round(FIGURE_ALPHA[t] * 255), PAL[t]['ink'].lstrip('#').upper()) for t in ('dark', 'light')]
     body = '''// GENERATED by design/sport-art/gen_local_kt.py - do not edit by hand.
 // Local scenes (docs/ux-art.md §7): the land sports in each scene setting, the water palettes and the far shores.
@@ -143,7 +153,7 @@ internal fun waterPaints(motif: SportMotif, setting: SceneSetting): Map<Int, Pai
     else -> emptyMap()
 }
 
-/** The far shore of the lakes of [setting]; empty where the water is an open sea. */
+/** The land in the distance behind the water of [setting]; empty where nothing but the sea is seen. */
 internal fun waterShore(setting: SceneSetting): List<ArtLayer> = when (setting) {
 %s
     else -> emptyList()
@@ -152,7 +162,7 @@ internal fun waterShore(setting: SceneSetting): List<ArtLayer> = when (setting) 
 /** Where a [waterShore] is painted among the layers of a water scene: after its sky, sun and far water. */
 internal const val WATER_SHORE_AT = %d
 
-/** The places of the sun over the [waterShore] of [setting], the same in every water scene (the generator checks it). */
+/** The places over the [waterShore] of [setting] where the land leaves the sun whole. */
 internal fun waterShoreSun(setting: SceneSetting): List<SceneSpan> = when (setting) {
 %s
     else -> emptyList()
@@ -175,7 +185,7 @@ internal fun sceneFigureInk(dark: Boolean): Long = if (dark) %s else %s
 
 ''' % (KT_HELPERS, '\n'.join(land_when), '\n'.join(water_when), '\n'.join(shore_when), water_shore.SHORE_AT,
        '\n'.join(sun_when), '\n'.join(grounds), '\n'.join(roads), inks[0], inks[1]) + '\n'.join(parts)
-    body = share_shapes(body)
+    body = share_shapes(body, [os.path.join(os.path.dirname(KT_OUT), name) for name in ['SportArtData.kt']])
     body = re.sub(r'0x([0-9A-F]{8})\b(?!L)', r'0x\1L', body)
     with open(KT_OUT, 'w') as f:
         f.write(SPDX_HEADER + body)

@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 # SPDX-License-Identifier: Apache-2.0
 
-"""The far shore of the inland waters (docs/ux-art.md 7.1): a water sport away from the coast is on a lake or a river, so the
-land closes the horizon. One shore per setting stands in every water scene, right behind the water; it is low where the
-sun sets, so that the sun stays whole."""
+"""The far shores of the waters (docs/ux-art.md 7.1): a water sport away from the coast is on a lake or a river, so the land closes
+the horizon; on a coast in winter snowy islands stand in the open sea. One shore per setting stands in every water scene, right
+behind the water; it is low, or open sea, where the sun sets, so that the sun stays whole."""
 import copy
 import math
 import random
@@ -16,9 +16,12 @@ import settings
 import water
 from art import HORIZON, X0, X1
 from out import path_d
+from snow import rock_bands
 
-# The settings whose water has a far shore; the coast and the tropical default stay an open sea.
-SHORES = ['countryside', 'winter', 'mountains', 'desert']
+# The settings whose water is a lake with a far shore, and those whose water has any land in the distance; the coast and the tropical
+# default are an open sea.
+LAKES = ['countryside', 'winter', 'mountains', 'desert']
+SHORES = LAKES + ['winter_coast']
 
 # The scenes of the sports that need other water inland than at sea.
 INLAND = {'surf': water.surf_inland}
@@ -52,16 +55,16 @@ def spruce(x, y, h):
 
 
 def leafy(x, y, h):
-    return unary_union([Point(x - 0.3 * h, y - 0.38 * h).buffer(0.36 * h, quad_segs=4),
-                        Point(x + 0.3 * h, y - 0.36 * h).buffer(0.36 * h, quad_segs=4),
-                        Point(x, y - 0.64 * h).buffer(0.38 * h, quad_segs=4)])
+    return unary_union([Point(x - 0.3 * h, y - 0.38 * h).buffer(0.36 * h, quad_segs=3),
+                        Point(x + 0.3 * h, y - 0.36 * h).buffer(0.36 * h, quad_segs=3),
+                        Point(x, y - 0.64 * h).buffer(0.38 * h, quad_segs=3)])
 
 
 def tree_line(sc, tree, seed, size, gap, key='prop'):
     """A row of trees on the shore, in groups, small in the gaps of the sun. Returns them."""
     r = random.Random(seed)
-    trees, x = [], X0
-    while x < X1:
+    trees, x = [], settings.SEEN[0]
+    while x < settings.SEEN[1]:
         h = r.uniform(*size) * (0.45 + 0.55 * rise(x))
         trees.append(tree(x, HORIZON + 0.6, h))
         x += h * r.uniform(*gap) + (r.uniform(8, 26) if r.random() < 0.13 else 0)
@@ -78,17 +81,17 @@ def mirror(sc, g, key, depth, a=0.3):
 
 def shore(setting):
     """The far shore of [setting] as a scene of its own that holds nothing else."""
-    sc = settings.LocalScene('The far shore of a lake in %s' % settings.LABEL[setting], setting)
+    sc = settings.LocalScene('The far shore of the water in %s' % settings.LABEL[setting], 'winter' if setting == 'winter_coast' else setting)
     if setting == 'countryside':
         hills(sc, 'back1', 5, 22, 300, 0.4, 0.0)
         near = hills(sc, 'back2', 3, 12, 210, 2.0, 0.0)
-        trees = tree_line(sc, leafy, 5, (7, 12), (0.75, 1.25))
+        trees = tree_line(sc, leafy, 5, (7, 12), (0.9, 1.5))
         mirror(sc, near.union(trees), 'prop', 0.5)
         sc.addp(box(X0, HORIZON - 0.4, X1, HORIZON + 1.4), 'prop2')
     elif setting == 'winter':
         hills(sc, 'back2', 5, 28, 260, 0.2, 0.0)
         near = hills(sc, 'back1', 4, 14, 200, 2.4, 0.0)
-        trees = tree_line(sc, spruce, 9, (9, 16), (0.4, 1.0))
+        trees = tree_line(sc, spruce, 9, (9, 16), (0.5, 1.2))
         mirror(sc, near.union(trees), 'back2', 0.5, 0.45)
         # The snow lies down to the water, above a thin line of ice.
         sc.addp(land(lambda x: 2.4 + 0.8 * math.sin(x / 17)), 'snow')
@@ -104,9 +107,12 @@ def shore(setting):
                              for x, h in tops]).intersection(rock), 'back2')
         sc.addp(settings.snowcaps([(x, HORIZON - h) for x, h in tops for _ in (0, 1)], 15).intersection(rock), 'snow', 0.95, 0.9)
         near = hills(sc, 'ground2', 3, 9, 240, 1.0, 0.0)
-        trees = tree_line(sc, spruce, 4, (9, 16), (0.32, 0.7))
+        trees = tree_line(sc, spruce, 4, (9, 16), (0.4, 0.85))
         mirror(sc, near.union(trees), 'prop', 0.5)
         sc.addp(box(X0, HORIZON - 0.4, X1, HORIZON + 1.4), 'prop2')
+    elif setting == 'winter_coast':
+        islands(sc)
+        return sc
     else:
         far = hills(sc, 'back1', 5, 20, 280, 0.9, 0.0)
         # The lee sides of the bare hills are in shade.
@@ -118,6 +124,26 @@ def shore(setting):
     return sc
 
 
+ISLANDS = [(X0, 14), (-330, 34), (-250, 16), (-170, 30), (-90, -8), (-20, -8), (30, 14), (88, 31), (128, 20), (160, 14), (192, -8), (280, -8), (304, 12),
+           (328, 25), (350, 33), (374, 20), (390, 9), (404, -8), (486, -8), (530, 18), (572, 34), (620, 17), (680, 30), (760, -8), (860, 24), (X1, 18)]
+
+
+def islands(sc):
+    """Low rounded islands in the open sea, white with bands of dark rock and a few spruces, bare rock where they meet the water; the
+    gaps between them are open to the horizon."""
+    crest = [(x, HORIZON - h) for x, h in ISLANDS]
+    rock = Polygon([(X0, HORIZON + 40)] + water.curve(crest, 5) + [(X1, HORIZON + 40)]).buffer(0).intersection(box(X0, 0, X1, HORIZON + 1))
+    summits = [b for a, b, c in zip(crest, crest[1:], crest[2:]) if b[1] < a[1] and b[1] < c[1]]
+    sc.addp(rock, 'peak')
+    sc.addp(unary_union([Polygon([(x + 2, y - 2), (x + 0.02 * d, y + 0.3 * d), (x + 0.3 * d, y + 0.55 * d), (x + 0.18 * d, HORIZON + 1), (x + 3 * d, HORIZON + 1),
+                                  (x + 3 * d, y - 2)]) for x, y in summits for d in (HORIZON - y,)]).intersection(rock), 'back2')
+    sc.addp(rock_bands(rock, summits), 'rock', 0.85, 0.9)
+    sc.addp(unary_union([spruce(x, HORIZON - 1.4 - up, h) for x, up, h in ((58, 6, 12), (67, 5, 15), (100, 7, 13), (170, 1, 10), (312, 3, 11), (319, 4, 15), (329, 3, 9),
+                                                                           (372, 3, 14), (380, 1, 10), (548, 5, 14), (558, 5, 11), (600, 4, 13))]), 'prop')
+    sc.addp(rock.intersection(land(lambda x: 1.8 + 1.1 * math.sin(x / 5) * math.sin(x / 13))), 'rock')
+    mirror(sc, rock, 'peak', 0.5, 0.35)
+
+
 def check_shore(sc):
     """Fails generation when open sea shows between the land and the sky."""
     horizon = unary_union([g for g, p in sc.layers if p['light'][2] == 1.0]).intersection(
@@ -125,10 +151,11 @@ def check_shore(sc):
     assert horizon.area > 0.999 * (X1 - X0 - 2) * 2.4, '%s: the horizon is open' % sc.name
 
 
-def lake(motif, setting, paints):
-    """The scene of [motif] on the water of [setting], which has a far shore. [paints] maps a layer of the sport's scene to
+def with_shore(motif, setting, paints):
+    """The scene of [motif] on the water of [setting], which has land in the distance. [paints] maps a layer of the sport's scene to
     its paints in the water palette."""
-    base = INLAND.get(motif, water.WATER_SCENES[motif])()
+    base = (INLAND.get(motif) if setting in LAKES else None) or water.WATER_SCENES[motif]
+    base = base()
     sc = copy.copy(base)
     layers = [(g, paints.get(i, p)) for i, (g, p) in enumerate(base.layers)]
     assert [p['kind'] for p in base.parts][:1] == ['Sun'] and base.parts[0]['layers'] == [1, 3], base.name

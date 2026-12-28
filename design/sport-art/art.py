@@ -173,6 +173,11 @@ def sun_spans(sc, end=None):
     return spans
 
 
+# How far an outline may leave the drawn one when points are dropped: the round outlines of people, gear and props are kept finer
+# than those of the landscape, the water and its foam.
+FINE, COARSE = 0.05, 0.12
+
+
 def join(a, b):
     """The bounding box of two bounding boxes; [a] may be None."""
     return b if a is None else (min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3]))
@@ -189,6 +194,14 @@ class Scene:
         self.lines = []  # boxes along the ropes and kite lines of the core
         # What the share image may move, scale or leave out (`part`): dicts of kind, layers, box and min_scale.
         self.parts = []
+        self.fine = False  # whether what is painted now keeps the FINE outline
+
+    @contextlib.contextmanager
+    def finely(self):
+        """What is painted inside the block keeps the FINE outline."""
+        before, self.fine = self.fine, True
+        yield
+        self.fine = before
 
     def mark(self, *geoms, group='figure'):
         """Adds geometries to a group of the scene's core."""
@@ -219,7 +232,8 @@ class Scene:
 
         [whole] is the geometry that must be whole; by default all that is painted."""
         n = len(self.layers)
-        yield
+        with self.finely() if kind in ('Prop', 'Landmark') else contextlib.nullcontext():
+            yield
         layers = list(range(n, len(self.layers)))
         bounds = whole.bounds if whole is not None else None
         painted = unary_union([self.layers[i][0] for i in layers]).bounds
@@ -237,6 +251,7 @@ class Scene:
     def add(self, g, light, dark=None):
         if g is None or g.is_empty:
             return
+        g = g.simplify(FINE if self.fine else COARSE, preserve_topology=True)
         self.layers.append((g, {'light': light, 'dark': dark or light}))
 
     def addp(self, g, key, a=1.0, a_dark=None):
@@ -251,13 +266,15 @@ class Scene:
 
     def gear(self, g, key, a=1.0, a_dark=None):
         """Equipment that belongs to the core (bike, board, rucksack, racket ...)."""
-        self.addp(g, key, a, a_dark)
+        with self.finely():
+            self.addp(g, key, a, a_dark)
         self.mark(g)
 
     def figure(self, g):
         """A person (figures.py) in the scene ink at FIGURE_ALPHA; part of the core."""
         self.person = join(self.person, g.bounds)
-        self.addp(g, 'ink', FIGURE_ALPHA['light'], FIGURE_ALPHA['dark'])
+        with self.finely():
+            self.addp(g, 'ink', FIGURE_ALPHA['light'], FIGURE_ALPHA['dark'])
         self.mark(g)
 
 

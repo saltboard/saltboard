@@ -15,6 +15,7 @@ import re
 
 import families
 from art import check_bottom_row, check_standing, sun_spans
+from family_scene import APP_SETTINGS
 from out import KT_HELPERS, kt_core, kt_layer, kt_part, layer_index, share_shapes
 
 # SPDX header of the generated file (REUSE, CONTRIBUTING.md "Licence headers"). The year is the year the
@@ -28,8 +29,9 @@ SPDX_HEADER = (
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KT_OUT = os.path.join(HERE, '../../android/app/src/generated/kotlin/io/github/saltboard/core/ui/art/SportArtFamilyData.kt')
-SETTING = {'tropical': 'Tropical', 'coast': 'Coast', 'countryside': 'Countryside', 'winter': 'Winter',
-           'mountains': 'Mountains', 'desert': 'Desert'}
+# A coast in winter is a place of its own for the water sports only (settings.WATER_SETTINGS).
+SETTING = {'tropical': ['Tropical'], 'coast': ['Coast'], 'countryside': ['Countryside'], 'winter': ['Winter', 'WinterCoast'],
+           'mountains': ['Mountains'], 'desert': ['Desert']}
 
 
 def layer_rows(layers):
@@ -58,7 +60,7 @@ def main():
         motif = families.MOTIF[key]
         groups = {}
         built = []
-        for k in families.APP_SETTINGS:
+        for k in APP_SETTINGS:
             sc = fn(k)
             assert sc.split is not None, key
             check_bottom_row(sc)
@@ -79,7 +81,7 @@ def main():
             branches = []
             for (env, fg), ks in items[1:]:
                 branches.append('            %s -> %d to %d' % (
-                    ', '.join('SceneSetting.' + SETTING[k] for k in ks), env, fg))
+                    ', '.join('SceneSetting.' + name for k in ks for name in SETTING[k]), env, fg))
             (env, fg), _ = items[0]
             branches.append('            else -> %d to %d' % (env, fg))
             motif_when.append('        SportMotif.%s -> when (setting) {\n%s\n        }' % (motif, '\n'.join(branches)))
@@ -124,7 +126,7 @@ private fun familyPart(id: Int): SceneHalf = when (id) {
 
 ''' % (KT_HELPERS, '\n'.join(core_when), ', '.join('SportMotif.' + families.MOTIF[k] for k in families.FAMILY),
        '\n'.join(motif_when), part_when) + '\n'.join(fns)
-    body = share_shapes(body)
+    body = share_shapes(body, [os.path.join(os.path.dirname(KT_OUT), name) for name in ['SportArtData.kt', 'SportArtLocalData.kt']])
     body = re.sub(r'0x([0-9A-F]{8})\b(?!L)', r'0x\1L', body)
     with open(KT_OUT, 'w') as f:
         f.write(SPDX_HEADER + body)

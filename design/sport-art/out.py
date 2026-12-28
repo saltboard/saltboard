@@ -41,16 +41,13 @@ def polys(g):
     return []
 
 
-ROUND = (10, 90)  # the width of figures, wheels and props, whose round outlines are kept finer than drops and landscape
-
-
 def widest(g):
     """The width of the widest piece of [g]."""
     return max((p.bounds[2] - p.bounds[0] for p in polys(g) if not p.is_empty), default=0)
 
 
 def path_d(g):
-    g = g.simplify(0.05 if ROUND[0] < widest(g) < ROUND[1] else 0.12, preserve_topology=True)
+    """The outline of [g] as SVG path data. `Scene.add` has already dropped the points that nobody sees."""
     d = ''
     for p in polys(g):
         if p.is_empty:
@@ -137,15 +134,20 @@ def kt_layer(g, paints):
     return 'L(%sf, %sf, "%s", %s, %s)' % (_f(x), _f(y), steps, kt_paint(paints['light']), kt_paint(paints['dark']))
 
 
-def share_shapes(body):
+def share_shapes(body, earlier=()):
     """The Kotlin [body] with every shape that several layers draw written once, as a constant that they name. The name comes
-    from the shape itself, so a new or changed shape leaves the other names alone."""
+    from the shape itself, so a new or changed shape leaves the other names alone. A constant of one of the [earlier] files, which
+    are generated first, is named instead of written again."""
     literal = re.compile(r'"(l[-\d., lm]+)"')
+    there = {}
+    for path in earlier:
+        with open(path) as f:
+            there.update((s, name) for name, s in re.findall(r'const val (P_\w+) = "([^"]+)"', f.read()))
     shared = {s: 'P_' + hashlib.sha256(s.encode()).hexdigest()[:8]
-              for s, n in Counter(literal.findall(body)).items() if n > 1}
+              for s, n in Counter(literal.findall(body)).items() if n > 1 or s in there}
     assert len(set(shared.values())) == len(shared), 'two shapes with one name'
     body = literal.sub(lambda m: shared.get(m[1], m[0]), body)
-    return body + '\n' + ''.join('private const val %s = "%s"\n' % (name, s) for s, name in sorted(shared.items(), key=lambda it: it[1]))
+    return body + '\n' + ''.join('internal const val %s = "%s"\n' % (name, s) for s, name in sorted(shared.items(), key=lambda it: it[1]) if s not in there)
 
 
 def kt_box(b):

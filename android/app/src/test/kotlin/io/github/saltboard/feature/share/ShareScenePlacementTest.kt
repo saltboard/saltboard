@@ -234,7 +234,11 @@ class ShareScenePlacementTest {
                 )
                 assertEquals(
                     "$setting $format",
-                    setting == SceneSetting.Mountains || setting == SceneSetting.Winter,
+                    setting in setOf(
+                        SceneSetting.Mountains,
+                        SceneSetting.Winter,
+                        SceneSetting.WinterCoast,
+                    ),
                     case.shown().any { it.first.kind == ScenePartKind.Landmark },
                 )
             }
@@ -271,7 +275,7 @@ class ShareScenePlacementTest {
             SportMotif.Skateboard,
             SportMotif.InlineSkate,
             SportMotif.Scooter,
-        )
+        ) + SportMotif.entries.filter { it.isWinter }
 
         /** Swimmers lie in the water. */
         val LYING = setOf(SportMotif.PoolSwim, SportMotif.OpenWater)

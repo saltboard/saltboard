@@ -16,9 +16,12 @@ from art import HORIZON, VH, X0, X1, check_feet, stroke
 from bikes import add_bike, bike_shadow, road_bike
 from land_figures import cap, hiker, runner, shadow, vest, walker
 from settings import LABEL, LocalScene, fill_below, line
+from snow import cast
 from water_gear import curve, ribbon
+from winter_figures import beanie, dressed, mittens
 
 BY_THE_SEA = ('tropical', 'coast')  # the settings whose land scenes look out to the sea
+COLD = ('winter', 'bare')  # the palettes of the winter: people wear hats and the low sun throws long shadows
 
 
 def beside_both(sc, left, right, near, far):
@@ -34,8 +37,26 @@ def add_person(sc, f, surface, soles, under=(-0.38, 0.2), slope=0.0):
     [under]: how far the shadow reaches behind and ahead of the hip, in shares of the height; [slope]: how
     steeply the ground climbs."""
     check_feet(sc, surface, soles)
-    sc.shadow(shadow(f, *under, slope=slope))
-    sc.figure(f.body.shape)
+    stand(sc, shadow(f, *under, slope=slope), (f.body.hip[0], f.ground), f.body.shape)
+    sc.figure(dressed(f).body.shape if sc.setting in COLD else f.body.shape)
+
+
+def stand(sc, spot, foot, *shapes):
+    """The shadow of a figure and its gear, the [shapes] that stand at [foot]: the small flat [spot] under it, and under the low sun
+    of the winter their long blue shadow. The spot is part of the core either way, so the core is the same in every setting."""
+    if sc.setting not in COLD:
+        sc.shadow(spot)
+        return
+    sc.mark(spot)
+    sc.addp(cast(unary_union(shapes), *foot, sc.sun_x), 'cast', 0.42 if sc.setting == 'winter' else 0.3, 0.6)
+
+
+def warm(sc, body, h, lean, colour, hat=True):
+    """In winter: a woollen hat and mittens. They cover the head and the hands, so they do not change the core."""
+    if sc.setting not in COLD:
+        return
+    with sc.finely():
+        sc.addp(unary_union([mittens(body, h)] + ([beanie(body, h, lean)] if hat else [])), colour)
 
 
 def add_shoes(sc, f, key='accent'):
@@ -76,7 +97,8 @@ RUN_AT = (270, 202, 44)  # the runner's x, the ground under the toe and the heig
 
 
 def run_road(sc):
-    """A quiet road without a centre line: asphalt with pale edges (snow banks in winter). Returns the asphalt."""
+    """A quiet road without a centre line: asphalt with pale edges, in winter under a thin layer of snow with the tracks of wheels,
+    between banks. Returns the road."""
     mid = curve(RUN_ROAD)
     n = len(mid) - 1
     half = [13.0 * min(1.0, max(0.06, (y - 140) / 58)) for _, y in mid]
@@ -89,6 +111,9 @@ def run_road(sc):
         far.append((x - nx * half[i], y - ny * half[i]))
     road = Polygon(far + near[::-1]).buffer(0)
     sc.addp(road, 'road')
+    if sc.setting == 'winter':
+        tracks = [ribbon([(x + (fx - x) * t, y + (fy - y) * t) for (x, y), (fx, fy) in zip(near, far)], [4.2, 4.2, 3.8, 0.4]) for t in (0.34, 0.72)]
+        sc.addp(unary_union(tracks), 'print', 0.7, 0.8)
     edge = ('snow', 0.95, 0.85, 2.4) if sc.setting == 'winter' else ('deck', 0.6, 0.3, 1.2)
     sc.addp(unary_union([ribbon(side, [edge[3], edge[3], edge[3], 0.4]) for side in (near, far)]), *edge[:3])
     return road
@@ -107,6 +132,7 @@ def run(k):
     f = runner(x, y, h)
     add_person(sc, f, surface, f.body.shoes[1:])
     add_shoes(sc, f)
+    warm(sc, f.body, h, 6, 'accent')
     return sc
 
 
@@ -161,17 +187,28 @@ def trail(k):
     sc.addg(front, 'ground', 170, VH)
     path = bend(TRAIL_NEAR, (5.6, 5.6, 5.6, 5.6, 5.0, 4.0, 2.8)).intersection(front)
     sc.addp(path, 'path')
-    props.stones(sc, [(186, 197, 2.4), (193, 198, 1.5), (322, 205, 2.8), (331, 206, 1.7), (398, 192, 2.0), (120, 197, 2.2), (452, 200, 2.6)])
+    if k == 'winter':
+        footprints(sc, [(TRAIL_AT[0] - 26 - 13 * i, 204.2 + (1.5 if i % 2 else -1.1)) for i in range(16)]
+                   + [(290, 197.6), (303, 199.0), (315, 194.2), (328, 194.6), (339, 189.6), (351, 189.0)])
+    else:
+        props.stones(sc, [(186, 197, 2.4), (193, 198, 1.5), (322, 205, 2.8), (331, 206, 1.7), (398, 192, 2.0), (120, 197, 2.2), (452, 200, 2.6)])
     x, y, h = TRAIL_AT
     f = runner(x, y, h)
     add_person(sc, f, path, f.body.shoes[1:])
     add_shoes(sc, f)
     sc.gear(vest(f), 'accent2')
-    sc.gear(cap(f), 'accent')
+    if k != 'winter':
+        sc.gear(cap(f), 'accent')
+    warm(sc, f.body, h, 6, 'accent')
     return sc
 
 
 # ------------------------------------------------------------------ walk
+def footprints(sc, places):
+    """The prints that a person leaves in sand or snow."""
+    sc.addp(unary_union([affinity.scale(Point(p).buffer(1, quad_segs=8), 3.1, 1.0) for p in places]), 'print', 0.9, 0.9)
+
+
 WALK_AT = (300, 195, 48)
 
 
@@ -182,8 +219,7 @@ def walk(k):
     x, y, h = WALK_AT
     if sand:
         surface = box(X0, 182, X1, 212)
-        steps = [(x - 16 - 15.5 * i, y - 0.6 + (1.7 if i % 2 else -1.7)) for i in range(1, 12)]
-        sc.addp(unary_union([affinity.scale(Point(p).buffer(1, quad_segs=8), 3.1, 1.0) for p in steps]), 'print', 0.9, 0.9)
+        footprints(sc, [(x - 16 - 15.5 * i, y - 0.6 + (1.7 if i % 2 else -1.7)) for i in range(1, 12)])
     else:
         surface = bend([(X0, 197), (120, 196), (240, 194), (300, 193.5), (372, 192), (470, 187), (600, 184), (X1, 183)], (6.6, 6.4, 5.4, 4.6))
         sc.addp(surface, 'path')
@@ -192,6 +228,7 @@ def walk(k):
     f = walker(x, y, h)
     add_person(sc, f, surface, f.body.shoes, under=(-0.3, 0.3))
     add_shoes(sc, f)
+    warm(sc, f.body, h, 3, 'accent')
     return sc
 
 
@@ -216,10 +253,7 @@ def mountain(sc):
     if k in ('mountains', 'winter'):
         tops = [(X0, 100), (-250, 60), (-150, 104), (-60, 72), (40, 110), (104, 84), (190, 115), (228, 122.5), (266, 115), (326, 80), (386, 110), (440, 88),
                 (505, 112), (600, 70), (700, 108), (800, 64), (900, 108), (X1, 80)]
-        if k == 'mountains':
-            settings.peaks(sc, tops, 'back1', 'back2', 17)
-        else:
-            settings.peaks(sc, tops, 'back2', 'ground2', 24)
+        settings.peaks(sc, tops, 'back1', 'back2', 17)
         summit_flag(sc, 326, 80)
     elif k == 'tropical':
         def ridge(rows, key, shade):
@@ -296,17 +330,36 @@ def hike(k):
         sc.addg(front, 'ground', 168, VH)
     path = bend(HIKE_NEAR, (5.8, 5.8, 5.8, 5.6, 5.2, 4.4, 2.9)).intersection(front)
     sc.addp(path, 'path')
-    props.stones(sc, [(262, 192, 2.2), (330, 200, 2.6), (339, 200.5, 1.6), (210, 198, 2.0), (384, 190, 2.4)])
+    if k == 'winter':
+        footprints(sc, [(268 - 14 * i, 203.6 + min(i, 3) * 1.1 + (1.2 if i % 2 else -1.2)) for i in range(14)])
+    else:
+        props.stones(sc, [(262, 192, 2.2), (330, 200, 2.6), (339, 200.5, 1.6), (210, 198, 2.0), (384, 190, 2.4)])
     x, y, h = HIKE_AT
     f, pack, poles = hiker(x, y + 3.6, h, HIKE_SLOPE)
     sc.gear(poles, 'ink', 0.9, 0.85)
     sc.gear(pack, 'accent')
     add_person(sc, f, path, f.body.shoes, under=(-0.3, 0.3), slope=HIKE_SLOPE)
+    warm(sc, f.body, h, 6, 'accent2')
     return sc
 
 
 # ------------------------------------------------------------------ bike
 BIKE_AT = (278, 181, 15.4)  # the rear hub's x, the ground under the tyres and the wheel radius
+
+
+def wheel_tracks(sc, rows):
+    """The tracks that wheels have pressed into the thin snow of a road, along [rows]."""
+    sc.addp(unary_union([fill_below(line(y, 0.35, 130, y)).difference(fill_below(line(y + 2.8, 0.35, 90, y))) for y in rows]), 'print', 0.7, 0.8)
+
+
+def ride(sc, b, spot, frame):
+    """A bike and its rider with their shadow, in winter with mittens."""
+    x0, _, x1, y1 = b['wheels'].bounds
+    stand(sc, spot, ((x0 + x1) / 2, y1), *(b[key] for key in ('wheels', 'frame', 'parts', 'rider')))
+    add_bike(sc, b, frame)
+    if sc.setting in COLD:
+        with sc.finely():
+            sc.addp(b['mittens'], frame)
 
 
 def bike(k):
@@ -318,11 +371,12 @@ def bike(k):
     beside_both(sc, 214, 396, 165, 165)
     sc.addp(box(X0, 168, X1, 187), 'road')
     if k == 'winter':
+        wheel_tracks(sc, (173, 180))
         sc.addp(unary_union([box(X0, 166, X1, 169), box(X0, 186, X1, 189)]), 'snow', 0.95, 0.85)
-    sc.addp(unary_union([stroke([(x, 176), (x + 14, 176)], 1.5) for x in range(X0, X1, 40)]), 'dash', 0.9)
+    else:
+        sc.addp(unary_union([stroke([(x, 176), (x + 14, 176)], 1.5) for x in range(X0, X1, 40)]), 'dash', 0.9)
     sc.addg(box(X0, 187, X1, VH + 2), 'ground', 150, VH)
-    sc.shadow(bike_shadow(*BIKE_AT))
-    add_bike(sc, road_bike(*BIKE_AT))
+    ride(sc, road_bike(*BIKE_AT), bike_shadow(*BIKE_AT), 'accent')
     return sc
 
 

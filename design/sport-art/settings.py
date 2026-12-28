@@ -14,12 +14,14 @@ alpine meadow), desert (dunes, gravel and acacias, no sea, no palms).
 import math
 import random
 
+from shapely import affinity
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
-from art import HORIZON, PAL, VH, X0, X1, Scene, add_glint, lin, solid, stroke, wave_pts
+from art import COARSE, HORIZON, PAL, VH, X0, X1, Scene, add_glint, lin, solid, stroke, wave_pts, wave_y
 from out import widest
-from props import pine, tree
+from props import tree
+from snow import bare_tree, forest, snow_peaks
 
 SETTINGS = ['coast', 'countryside', 'winter', 'mountains', 'desert']
 
@@ -38,7 +40,8 @@ def g2(top, bottom):
 
 # Per-setting paints on top of PAL (the subject paints - ink, deck, accents, road dashes - stay the same).
 # Keys: sky (3 stops), sun (2), far/w1..w4 (sea), ground (2 stops), ground2 (shade), back1/back2 (far scenery),
-# prop/prop2 (foliage), trunk, path, print (footprints), road.
+# prop/prop2 (foliage), trunk, path, print (footprints), road; in winter also peak and rock (white mountains), cast (the shadows on
+# the snow), spray (snow in the air), ice and crack (a frozen lake).
 SET = {
     'coast': {
         'light': dict(sky=g3('#F3F7F8', '#DCEAF0', '#F7D9C4'), sun=g2('#FFD27A', '#FF9F66'), sun_glint='#F6B27A',
@@ -71,16 +74,18 @@ SET = {
     'winter': {
         'light': dict(sky=g3('#EEF3F9', '#D8E4F0', '#F2D4D6'), sun=g2('#FFE0A6', '#FFB48C'), sun_glint='#F4BFA0',
                       far=g2('#B7CFDF', '#8AAEC6'), w1='#6C97B2', w2='#5A86A2', w3='#48728F', w4='#355E7A',
-                      ground=g2('#FFFFFF', '#E1EAF4'), ground2='#C9D7E6', back1='#E3ECF5', back2='#C3D3E4',
-                      prop='#2E5E5A', prop2='#22504C', trunk='#6B5440', path='#C6D4E3', print='#A9BED4',
-                      road='#8A9AAA', snow='#FFFFFF',
-                      paving='#8A9AAA', kerb='#FFFFFF', stone='#8C97A3', stone2='#6F7B88'),
+                      ground=g2('#FFFFFF', '#E1EAF4'), ground2='#C9D7E6', back1='#EAF1F8', back2='#BACDE2',
+                      prop='#2E5E5A', prop2='#22504C', trunk='#6B5440', path='#D8E1EB', print='#A3B9D1',
+                      road='#CBD6E1', snow='#FFFFFF', peak='#FBFDFF', rock='#5E7288', cast='#7E9DC2', spray='#A9C0DA',
+                      ice=[(0, '#C4DCE8', 1), (1, '#8FB9CF', 1)], crack='#5F93AF',
+                      paving='#CBD6E1', kerb='#FFFFFF', stone='#8C97A3', stone2='#6F7B88'),
         'dark': dict(sky=g3('#07101C', '#132540', '#2C3252'), sun=g2('#E8B080', '#B4646E'), sun_glint='#B88A80',
                      far=g2('#2A4A63', '#1F3D55'), w1='#1E3C55', w2='#183349', w3='#132A3E', w4='#0E2132',
-                     ground=g2('#B4C4D6', '#8FA3BA'), ground2='#7A8FA8', back1='#6F86A2', back2='#58708E',
-                     prop='#12302F', prop2='#0C2524', trunk='#3E3024', path='#7F93AC', print='#6E829C',
-                     road='#1B2731', snow='#C8D6E6',
-                     paving='#1B2731', kerb='#C8D6E6', stone='#55657A', stone2='#435166'),
+                     ground=g2('#47607F', '#2C4260'), ground2='#2A3F5B', back1='#3A526F', back2='#2C425E',
+                     prop='#0F2B2C', prop2='#0A2122', trunk='#3E3024', path='#374E6B', print='#24384F',
+                     road='#30445C', snow='#8FA8C4', peak='#6D87A6', rock='#1B2C41', cast='#16283F', spray='#8FA8C4',
+                     ice=[(0, '#27506B', 1), (1, '#163850', 1)], crack='#7FA6BF',
+                     paving='#30445C', kerb='#8FA8C4', stone='#55657A', stone2='#435166'),
     },
     'mountains': {
         'light': dict(sky=g3('#EEF6FB', '#D3E8F4', '#F8DCC0'), sun=g2('#FFD27A', '#FF9F66'),
@@ -106,6 +111,16 @@ SET = {
                      road='#1B2731',
                      leaf='#3F4630', leaf2='#313824', paving='#332B27', kerb='#54483F', stone='#57483F', stone2='#443730'),
     },
+}
+
+
+# Winter without lying snow, for sports on small wheels, which need clear ground: bare trees, dull grass and a dry path under the
+# sky of the winter.
+SET['bare'] = {
+    'light': dict(SET['winter']['light'], ground=g2('#D3CFB6', '#B5B08F'), ground2='#A8A27F', back1='#CBCDBE', back2='#B4BDB9', prop='#5B4E45',
+                  prop2='#77685B', paving='#D5D3CE', kerb='#F1EFEA', stone='#A09A90', stone2='#7F7A72', snow='#FFFFFF'),
+    'dark': dict(SET['winter']['dark'], ground=g2('#37413F', '#282F30'), ground2='#232A2B', back1='#2B3A48', back2='#263342', prop='#141C22',
+                 prop2='#1B252C', paving='#2F3439', kerb='#4A5157', stone='#50555A', stone2='#3E4348', snow='#8FA8C4'),
 }
 
 
@@ -186,7 +201,7 @@ def sky(sc, sun_x=None, sun_r=28):
     # The sky runs well below the horizon, so troughs in the backdrop never open a gap.
     sc.addg(box(X0, -2, X1, HORIZON + 40), 'sky', 0, HORIZON)
     sc.sun_x = sun_x
-    r = sun_r * (1.15 if sc.setting == 'desert' else 0.8 if sc.setting == 'winter' else 1.0)
+    r = sun_r * (1.15 if sc.setting == 'desert' else 0.8 if sc.setting in ('winter', 'bare') else 1.0)
     sun = Point(sun_x, HORIZON + 2).buffer(r, quad_segs=24).intersection(box(X0, -2, X1, HORIZON))
     sc.addg(sun, 'sun', HORIZON - r, HORIZON)
     sc.sun(sun)
@@ -218,13 +233,14 @@ def sea(sc, y):
     breakers over the bank, foam along the sand and the strip that the last wave left wet."""
     sc.addg(box(X0, HORIZON, X1, y + 3), 'shore', HORIZON, y)
     add_glint(sc, sc.sun_x, y - 4)
-    r = random.Random(int(y))
+    r = random.Random(4)
     bank, x = [], X0
     while x < X1:
         w = r.uniform(16, 44)
-        bank.append(stroke(wave_pts(HORIZON + 0.55 * (y - HORIZON), 0.7, 40, x, x, x + w, step=4), 1.1))
+        bank.append(stroke(wave_pts(HORIZON, 0.7, 40, x, x, x + w, step=4), 1.1))
         x += w + r.uniform(14, 50)
-    sc.addp(unary_union(bank), 'foam', 0.75, 0.4)
+    # The same breakers on every shore, moved by whole tenths, so that they are one shape in the data.
+    sc.addp(affinity.translate(unary_union(bank).simplify(COARSE), 0, round(0.55 * (y - HORIZON), 1)), 'foam', 0.75, 0.4)
 
 
 def foam_line(sc, waterline):
@@ -271,15 +287,19 @@ def dunes(sc, rows):
 
 
 def peaks(sc, tops, key, shade, snow):
-    """Rocky peaks through [tops] with their shaded faces and snow caps [snow] deep. Returns their summits."""
+    """Peaks through [tops] with their shaded faces: in winter white to the foot (`snow_peaks`), else rock in the colours [key] and
+    [shade] with snow caps [snow] deep."""
     mtn = Polygon(tops + [(X1, 205), (X0, 205)])
     summits = peaks_of(tops)
     near = [y for x, y in summits if IN_POST[0] < x < IN_POST[1]]
     assert min(near) >= TOP_OF_POST, '%s: a summit at y %.0f is cut by the top of the image' % (sc.name, min(near))
+    faces = rock_faces(mtn, summits, sc.sun_x)
+    if sc.setting == 'winter':
+        snow_peaks(sc, tops, summits, faces)
+        return
     sc.addp(mtn, key)
-    sc.addp(rock_faces(mtn, summits, sc.sun_x), shade)
+    sc.addp(faces, shade)
     sc.addp(snowcaps([p for p in summits for _ in (0, 1)], snow).intersection(mtn), 'snow', 0.97, 0.9)
-    return summits
 
 
 def low_at(y, amp, lam, x=PASS):
@@ -310,14 +330,18 @@ def backdrop(sc, y):
         for x, py, s in ((262, HORIZON + 7, 0.24), (272, HORIZON + 6, 0.32), (384, HORIZON + 1, 0.34), (399, HORIZON + 1, 0.26)):
             with sc.part('Scenery'):
                 tree(sc, x, py, s)
-    elif k == 'winter':
-        sc.addp(fill_below(low_at(HORIZON - 9, 8, 300)), 'back2')
-        sc.addp(fill_below(low_at(HORIZON + 5, 7, 340)), 'back1')
-        for i, x in enumerate(range(60, 600, 34)):
-            if 200 < x < 420:
-                continue
-            with sc.part('Scenery'):
-                pine(sc, x, HORIZON + 6 + (i % 2) * 3, 0.28 + 0.04 * (i % 3), snow=True)
+    elif k in ('winter', 'bare'):
+        far, near = low_at(HORIZON - 9, 8, 300), low_at(HORIZON + 5, 7, 340)
+        sc.addp(fill_below(far), 'back2')
+        if k == 'winter':
+            forest(sc, lambda x: wave_y(far, x), (4, 8), 5, clear=((180, 246),))
+        sc.addp(fill_below(near), 'back1')
+        if k == 'winter':
+            forest(sc, lambda x: wave_y(near, x) + 1, (8, 15), 11, gap=(0.6, 1.3), clear=((170, 262),))
+        else:
+            for x, h in ((262, 15), (275, 21), (384, 22), (398, 17)):
+                with sc.part('Scenery'):
+                    bare_tree(sc, x, wave_y(near, x) + 1, h)
     elif k == 'mountains':
         peaks(sc, PEAKS, 'back1', 'back2', 12)
         sc.addp(fill_below(line(HORIZON + 14, 5, 230, 1.1)), 'ground2')
@@ -338,11 +362,16 @@ def ground(sc, y, wavy=True):
     sc.addg(g, 'ground', y - 4, VH)
     if k == 'desert':
         r = random.Random(7)
-        gravel = [Point(r.uniform(*SEEN), r.uniform(y + 5, 211)).buffer(r.uniform(0.5, 1.1), quad_segs=1) for _ in range(110)]
+        gravel = [Point(r.uniform(*SEEN), r.uniform(166, 211)).buffer(r.uniform(0.5, 1.1), quad_segs=1) for _ in range(110)]
         sc.addp(fill_below(line(y + 22, 5, 260, 2.6)).intersection(g), 'ground2', 0.4, 0.5)
-        sc.addp(unary_union(gravel), 'stone2', 0.55, 0.6)
-    elif k == 'winter':
+        sc.addp(unary_union(gravel), 'stone2', 0.55, 0.6)  # the same in every scene
+    elif k in ('winter', 'bare'):
         sc.addp(fill_below(line(y + 22, 4, 240, 1.4)).intersection(g), 'ground2', 0.35, 0.45)
+        if k == 'bare':
+            # What is left of the last snow, in the hollows.
+            sc.addp(unary_union([affinity.scale(Point(x + at * w, y + dy + down).buffer(1, quad_segs=6), w * part, w * 0.08) for x, dy, w in
+                                 ((40, 9, 26), (165, 12, 19), (246, 7, 15), (352, 11, 22), (430, 8, 13), (520, 12, 26))
+                                 for at, down, part in ((0, 0, 1), (0.8, 1.3, 0.7), (-0.7, -1.1, 0.5))]), 'snow', 0.9, 0.6)
 
 
 def env(sc, y, sun_x=None, wavy=False):
@@ -352,16 +381,18 @@ def env(sc, y, sun_x=None, wavy=False):
     ground(sc, y, wavy)
 
 
-LABEL = {'tropical': 'the tropics', 'coast': 'a temperate coast', 'countryside': 'the countryside', 'winter': 'snow',
+LABEL = {'tropical': 'the tropics', 'coast': 'a temperate coast', 'countryside': 'the countryside', 'winter': 'snow', 'winter_coast': 'a snowy coast', 'bare': 'a winter without snow',
          'mountains': 'the mountains', 'desert': 'the desert'}
 
 
 # ------------------------------------------------------------------ water palettes
 # Water sports keep their figures and gear; their sky, sun and water take a cooler palette away from the tropics: "cool"
 # (from the coast palette) on a temperate coast, in the countryside and in the mountains, "cold" (from the winter palette)
-# in winter. The desert keeps the tropical water. Everywhere but on a coast a far shore closes the horizon (water_shore.py).
+# in winter. The desert keeps the tropical water. Everywhere but on a coast a far shore closes the horizon (water_shore.py). A coast in
+# winter is a place of its own for the water sports: the open sea and its waves under the cold sky, with snowy islands.
 WATER = {'cool': 'coast', 'cold': 'winter'}
-WATER_OF_SETTING = {'coast': 'cool', 'countryside': 'cool', 'mountains': 'cool', 'winter': 'cold', 'desert': None}
+WATER_OF_SETTING = {'coast': 'cool', 'countryside': 'cool', 'mountains': 'cool', 'winter': 'cold', 'winter_coast': 'cold', 'desert': None}
+WATER_SETTINGS = list(WATER_OF_SETTING)
 WATER_MOTIFS = ['wakesurf', 'wakeboard', 'surf', 'kitesurf', 'windsurf', 'wingfoil', 'foil', 'sup', 'waterski', 'open_water']
 
 

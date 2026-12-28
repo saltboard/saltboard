@@ -5,6 +5,7 @@ package io.github.saltboard.core.ui.art
 
 import java.time.LocalDate
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.floor
 
 /*
@@ -27,6 +28,12 @@ enum class SceneSetting {
     /** Snow on the ground, snowy pines, a pale low sun. */
     Winter,
 
+    /**
+     * A coast in winter: for the water sports the open sea and its waves under a cold sky, with snowy
+     * islands. The sports on land have the same scene as in [Winter].
+     */
+    WinterCoast,
+
     /** Rocky peaks with snow caps above an alpine meadow. */
     Mountains,
 
@@ -38,7 +45,7 @@ enum class SceneSetting {
     val isLake: Boolean
         get() = when (this) {
             Countryside, Winter, Mountains, Desert -> true
-            Tropical, Coast -> false
+            Tropical, Coast, WinterCoast -> false
         }
 }
 
@@ -100,11 +107,28 @@ object SceneRegions {
         if (i < 0) i = -i - 2
         return SceneRegion.entries[t.classes[i].toInt()]
     }
+
+    /** The share of water in the [km] straight to the west of [lat], [lon]: from 0 (all land) to 1. */
+    fun waterToTheWest(lat: Double, lon: Double, km: Double): Double {
+        val cellKm = KM_PER_DEGREE * cos(Math.toRadians(abs(lat).coerceAtMost(MAX_LAT))) /
+            SCENE_REGION_CELLS_PER_DEGREE
+        val cells = (km / cellKm).toInt()
+        val water = (1..cells).count {
+            at(lat, lon - it.toDouble() / SCENE_REGION_CELLS_PER_DEGREE) == SceneRegion.Water
+        }
+        return water.toDouble() / cells
+    }
+
+    private const val KM_PER_DEGREE = 111.3
+
+    /** Nearer the poles the cells become so narrow that the line would go around the globe. */
+    private const val MAX_LAT = 80.0
 }
 
 /**
- * Picks the [SceneSetting] of an activity (docs/ux-art.md §7.2). Coarse on purpose: the art
- * should feel right, not be a climate map; "Surf mode" brings the tropical scene back at any time.
+ * Picks the [SceneSetting] of an activity (docs/ux-art.md §7.2). Coarse on purpose: the phone knows
+ * the place, the elevation and the month, not the weather, so [SceneSetting.Winter] means that snow
+ * usually lies there then. The art should feel right, not be a climate map; "Surf mode" brings the tropical scene back at any time.
  */
 object SceneClassifier {
     /** Above this elevation (m) the scene is the mountains. */
@@ -116,23 +140,60 @@ object SceneClassifier {
     /** Coasts nearer the equator than this (degrees) are tropical. */
     const val TROPICAL_LAT = 30.0
 
-    /** Poleward of this latitude, the deep-winter months are snowy everywhere. */
-    const val SNOW_LAT = 55.0
+    /**
+     * How far to the west (km) the ground decides what the air is like, and the share of water there from
+     * which the air comes from the sea. In the middle latitudes the weather comes from the west, so
+     * the winter is mild behind an ocean (Paris, Copenhagen, Seattle) and cold behind land (Warsaw,
+     * Montreal, Sapporo).
+     */
+    const val AIR_KM = 2000.0
+    const val SEA_AIR = 1 / 3.0
 
-    /** Inland (continental) places poleward of this latitude are snowy in deep winter. */
-    const val INLAND_SNOW_LAT = 44.0
+    /** The latitude at which the snow lines of the sea and of the land meet. */
+    private const val MEETING_LAT = 35.0
 
-    /** In the shoulder months (November and March in the north) only this far poleward. */
-    const val SHOULDER_SNOW_LAT = 60.0
+    /** How the snow line rises from [MEETING_LAT] towards the equator (m per degree). */
+    private const val RISE_TO_EQUATOR = 150.0
 
     /**
-     * Elevation (m) above which deep winter means snow: 0 m from 55° poleward, 1500 m at 35°,
-     * rising 150 m per degree towards the equator (only the high Andes or Himalaya then).
+     * When snow usually lies: poleward of [seaLat] in air from the sea and of [landLat] in air from the
+     * land down to sea level, and at [meetingM] metres at [MEETING_LAT].
      */
-    fun snowLine(absLat: Double): Double = when {
-        absLat >= SNOW_LAT -> 0.0
-        absLat >= 35.0 -> 1500.0 - 75.0 * (absLat - 35.0)
-        else -> 1500.0 + 150.0 * (35.0 - absLat)
+    private enum class SnowSeason(val seaLat: Double, val landLat: Double, val meetingM: Double) {
+        /** December to February. */
+        Winter(59.0, 43.0, 1800.0),
+
+        /** November and March. */
+        Edge(62.0, 56.0, 2300.0),
+
+        /** April: the far north and the high mountains. */
+        Late(66.0, 62.0, 2800.0),
+    }
+
+    /** The season of [date], half a year later in the [south]; null when there is no snow to expect. */
+    private fun season(date: LocalDate, south: Boolean): SnowSeason? =
+        when (if (south) (date.monthValue + 5) % 12 + 1 else date.monthValue) {
+            12, 1, 2 -> SnowSeason.Winter
+            11, 3 -> SnowSeason.Edge
+            4 -> SnowSeason.Late
+            else -> null
+        }
+
+    /**
+     * The elevation (m) above which snow usually lies at [lat], [lon] on [date]; null in the months
+     * without snow. A straight line from sea level at the latitude of the [SnowSeason] up to
+     * [MEETING_LAT], and on towards the equator, where only the highest mountains are above it.
+     */
+    fun snowLine(lat: Double, lon: Double, date: LocalDate): Double? {
+        val season = season(date, south = lat < 0) ?: return null
+        val seaAir = SceneRegions.waterToTheWest(lat, lon, AIR_KM) >= SEA_AIR
+        val zero = if (seaAir) season.seaLat else season.landLat
+        val absLat = abs(lat)
+        return when {
+            absLat >= zero -> 0.0
+            absLat >= MEETING_LAT -> season.meetingM * (zero - absLat) / (zero - MEETING_LAT)
+            else -> season.meetingM + RISE_TO_EQUATOR * (MEETING_LAT - absLat)
+        }
     }
 
     /**
@@ -157,14 +218,14 @@ object SceneClassifier {
         val region = SceneRegions.at(lat, lon)
         val absLat = abs(lat)
         val elevation = elevationM ?: 0.0
-        if (date != null &&
-            isSnowy(absLat, lat < 0, date, region, elevation)
-        ) {
-            return SceneSetting.Winter
+        val coastal = region == SceneRegion.Coast || region == SceneRegion.Water
+        // A place a little below sea level is no less snowy than the shore.
+        val snowLine = date?.let { snowLine(lat, lon, it) }
+        if (snowLine != null && elevation.coerceAtLeast(0.0) >= snowLine) {
+            return if (coastal && motif.isOnWater) SceneSetting.WinterCoast else SceneSetting.Winter
         }
         if (elevation >= MOUNTAIN_M) return SceneSetting.Mountains
         if (motif == SportMotif.Hike && elevation >= HIKE_MOUNTAIN_M) return SceneSetting.Mountains
-        val coastal = region == SceneRegion.Coast || region == SceneRegion.Water
         return when {
             coastal && absLat < TROPICAL_LAT -> SceneSetting.Tropical
             region == SceneRegion.Desert -> SceneSetting.Desert
@@ -173,32 +234,8 @@ object SceneClassifier {
         }
     }
 
-    /**
-     * Snow on the ground: deep winter (December to February in the north, June to August in the
-     * south) poleward of [SNOW_LAT], inland poleward of [INLAND_SNOW_LAT], or above the [snowLine];
-     * in the shoulder months only poleward of [SHOULDER_SNOW_LAT] or 500 m above the snow line.
-     */
-    private fun isSnowy(
-        absLat: Double,
-        south: Boolean,
-        date: LocalDate,
-        region: SceneRegion,
-        elevation: Double,
-    ): Boolean {
-        // The month as the northern hemisphere has it, so the rules read the same for both.
-        val month = if (south) (date.monthValue + 5) % 12 + 1 else date.monthValue
-        val line = snowLine(absLat)
-        return when (month) {
-            12, 1, 2 ->
-                absLat >= SNOW_LAT ||
-                    (region == SceneRegion.Inland && absLat >= INLAND_SNOW_LAT) ||
-                    elevation >= line
-
-            11, 3 -> absLat >= SHOULDER_SNOW_LAT || elevation >= line + 500.0
-
-            else -> false
-        }
-    }
+    private val SportMotif?.isOnWater: Boolean
+        get() = this != null && (isWater || this == SportMotif.OpenWater)
 }
 
 /**
