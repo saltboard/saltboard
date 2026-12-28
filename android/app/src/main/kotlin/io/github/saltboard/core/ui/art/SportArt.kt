@@ -49,7 +49,10 @@ internal sealed interface ArtPaint {
         val stops: List<Pair<Float, Long>>,
     ) : ArtPaint
 
-    /** Light around ([x], [y]) that fades out to an oval of the half axes [rx] and [ry], turned by [turn]°. */
+    /**
+     * Light around ([x], [y]) that fades out to an oval of the half axes [rx] and [ry], turned by
+     * [turn] degrees.
+     */
     data class Radial(
         val x: Float,
         val y: Float,

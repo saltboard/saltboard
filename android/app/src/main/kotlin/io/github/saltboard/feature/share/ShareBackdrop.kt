@@ -220,7 +220,10 @@ private const val MOON_GLOW = 4f
 /** The blue light of the moon in the air and on the water. */
 private val MOONLIGHT = Color(0xFFA9C1EA)
 
-/** The stripes of moonlight on the water: (how far below the horizon, half its width), shares of the width. */
+/**
+ * The stripes of moonlight on the water: how far below the horizon and half how wide, as shares of the
+ * width of the image.
+ */
 private val MOON_STRIPES = listOf(
     0.022f to 0.030f,
     0.043f to 0.044f,

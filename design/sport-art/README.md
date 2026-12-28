@@ -74,7 +74,7 @@ by day only (`docs/ux-art.md` §7.7). Rules, checked by `check_night` in `sky.py
 
 A lamp is a part of its own kind (`lamps.street_lamp`, `lamps.floodlight`): its post and head have to be whole, its light may run out of the picture. A beam
 (`lamps.headlamp`, `lamps.beam`) is painted before the figure, so that it never lies on it; a `spare` headlamp is shown only in an image without the moon and a
-lamp. Soft light is a radial paint (`rad` in `art.py`), which may be a turned oval, not a stack of circles. A cone is dark before its shape ends (`lamps.cone`), so it
+lamp (the preview sheets show every part). Soft light is a radial paint (`rad` in `art.py`), which may be a turned oval, not a stack of circles. A cone is dark before its shape ends (`lamps.cone`), so it
 has no visible edge.
 
 ## Figure rules

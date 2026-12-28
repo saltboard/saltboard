@@ -89,7 +89,7 @@ class NightSceneTest {
         val layers = case.night.layers
         val core = sportCore(case.motif, case.setting)
         val shapes = layers.map { layer -> layer.rings() to layer.bounds() }
-        val moving = case.night.parts.filter { it.kind != ScenePartKind.Lamp }.flatMap { it.layers }
+        val moving = case.night.parts.filter { it.kind !in LAMPS }.flatMap { it.layers }
         val pieces = layers.indices.filter { i ->
             val colour = (layers[i].dark as? ArtPaint.Solid)?.argb
             i !in moving && colour in PIECES &&
@@ -194,6 +194,9 @@ class NightSceneTest {
         /** The light in the air, the disc and its lit part; the reflection comes after them. */
         const val MOON_LAYERS = 3
         const val STAR_LAYERS = 2
+
+        /** The parts whose light falls on what is behind the figure. */
+        val LAMPS = setOf(ScenePartKind.Lamp, ScenePartKind.Headlamp)
 
         /** The colours of a person and of the gear (design/sport-art/art.py `PAL`). */
         const val INK = 0xFFCFE6F2
