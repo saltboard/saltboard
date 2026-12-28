@@ -38,7 +38,7 @@ De gegevens zijn verzonnen en horen bij geen enkel echt persoon. De schermafbeel
 <a href="../screenshots/me-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="Ik: VO2 max door de jaren heen, fitnessleeftijd en hartslag in rust" src="../screenshots/me-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>Afbeelding om te delen</b><br>
-<a href="../screenshots/share-image.webp"><img alt="Afbeelding om te delen: een hardlooprondje met route, afstand, duur en tempo boven een tekening van iemand die bij zonsondergang op het strand loopt" src="../screenshots/share-image.webp"></a>
+<a href="../screenshots/share-image.webp"><img alt="Afbeelding om te delen: een hardlooprondje met route, afstand, duur en tempo boven een tekening van iemand die overdag op het strand loopt" src="../screenshots/share-image.webp"></a>
 </td>
 </tr>
 </table>

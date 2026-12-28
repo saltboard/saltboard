@@ -38,7 +38,7 @@ Die Daten sind erfunden und gehören keiner echten Person. Die Screenshots zeige
 <a href="../screenshots/me-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="Ich: VO2max über die Jahre, Fitnessalter und Ruheherzfrequenz" src="../screenshots/me-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>Bild zum Teilen</b><br>
-<a href="../screenshots/share-image.webp"><img alt="Bild zum Teilen: ein Lauf mit Strecke, Distanz, Dauer und Pace, darunter die Zeichnung einer laufenden Person am Strand bei Sonnenuntergang" src="../screenshots/share-image.webp"></a>
+<a href="../screenshots/share-image.webp"><img alt="Bild zum Teilen: ein Lauf mit Strecke, Distanz, Dauer und Pace, darunter die Zeichnung einer laufenden Person am Strand bei Tag" src="../screenshots/share-image.webp"></a>
 </td>
 </tr>
 </table>

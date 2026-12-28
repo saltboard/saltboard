@@ -7,39 +7,57 @@ image with a map keeps the map credit.
 
 | Image | Shows |
 |---|---|
-| `today-light`, `today-dark` | Today |
+| `today-light`, `today-dark` | Today at 15:30, with the beach of the Steps card by day |
 | `trends-light`, `trends-dark` | Trends, a month with the calendar of the step goal |
 | `activities-light`, `activities-dark` | Activities, with a different sport every day |
 | `activity-light`, `activity-dark` | The detail of a wakesurf session; the map is the job's stand-in, without a basemap |
 | `me-light`, `me-dark` | Me, with VO2max over three years |
-| `share-image` | The image a shared run becomes (Story, Sunset); it looks the same in light and dark |
+| `share-image` | The image a shared run becomes (Story, the default style Time of day, at noon); it looks the same in light and dark |
 
 All are in English, in the app's default look, with metric units and a 24-hour clock, on a phone of 411 × 891 dp. The README
 shows the light or the dark image by the reader's theme; a tap on it opens its file here, the light one of a pair, in full size.
 
 ## Making them again
 
-After a visible change of these screens, or when asked:
+After a visible change of these screens, or whenever wanted: **Actions** → **README screenshots** → **Run workflow** on `main`,
+or
 
-1. Render the sets of [sets.json](sets.json) in one run of **Publish evidence** in the QA media repository
-   ([Destinations](../../android/docs/qa-screenshots.md#destinations)), for the pull request that will hold the new images. From the
-   repository root:
+```sh
+gh workflow run readme-screenshots.yml --repo saltboard/saltboard --ref main
+```
 
-   ```sh
-   docs/screenshots/update.py request <pull request> | gh api -X POST --input - \
-     repos/saltboard/saltboard-qa-media/actions/workflows/publish-evidence.yml/dispatches
-   ```
+The run renders the sets of [sets.json](sets.json) from `main`, converts them (WebP, 720 px wide, at most 120 kB each) and
+opens a pull request with old and new next to each other. Like every change ([AGENTS.md](../../AGENTS.md#workflow)), an update
+starts as an issue.
 
-2. Look at every image of the evidence pull request (no placeholder, nothing cut off, the right screen) and merge it there.
-3. Convert the images of its folder to the ones here: WebP, 720 px wide, at most 120 kB each. This needs Pillow
-   (`pip install pillow`):
+- **Only visible changes** are in it: an image whose picture is the same stays, also when another encoder writes other bytes.
+  Without any visible change the run opens nothing, and its summary says so. The screens show the data of the day of the
+  run, so images made on another day differ in dates and numbers although the app is the same.
+- **A pull request that is still open** gets the new images as one more commit and a comment that shows them. The run never
+  forces a push, so commits that a person added stay; when the branch changes while it runs, it stops and says so.
+- **When to start it**: Trends shows the current month, so its calendar is nearly empty in the first days of a month.
 
-   ```sh
-   docs/screenshots/update.py convert <that folder>
-   ```
+Then, on the pull request:
 
-4. Look at the result in the README. When an image shows something else than before, change its alternative text in
-   every README ([rule](../../CONTRIBUTING.md#readme-and-its-translations)).
+1. Name the issue in the description, with `Closes` or `Part of` before its number.
+2. Click **Approve workflows to run**. The checks of a pull request that a workflow opens wait for a person with write access,
+   again after every commit of a later run.
+3. Look at every image: the right screen, nothing cut off, no placeholder.
+4. When an image shows something else than before, change its alternative text in every README
+   ([rule](../../CONTRIBUTING.md#readme-and-its-translations)) and the table above, on the same branch.
+5. Tick the checklist and merge it like any other pull request.
+
+**If the run fails with "the pull request cannot be opened"**, Actions may not open pull requests: an administrator turns on
+Settings → Actions → General → Workflow permissions → **Allow GitHub Actions to create and approve pull requests**, and **Re-run
+failed jobs** opens it without rendering again. The workflow needs no secret.
 
 A screen is added or replaced in `sets.json`: a name, which is the image's file name, and the inputs in which it differs from
-`inputs`. A run holds at most nine sets.
+`inputs` (at most nine sets). Whoever removes a set deletes its images too. `time` is set there on purpose: the beach on Today
+follows the clock.
+
+## How it is safe
+
+The jobs of [readme-screenshots.yml](../../.github/workflows/readme-screenshots.yml) are kept apart: the one that runs the app's
+code has a read-only token, a second read-only one checks, decodes and converts its images as untrusted files
+([publish.py](publish.py), [update.py](update.py)), and the one that can write takes only files with a name of `sets.json`,
+the listed SHA-256 and the format of a small WebP, without decoding them.

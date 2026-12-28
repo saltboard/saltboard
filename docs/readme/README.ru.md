@@ -38,7 +38,7 @@ Saltboard — бесплатное приложение с открытым ко
 <a href="../screenshots/me-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="Я: VO2max по годам, фитнес-возраст и пульс покоя" src="../screenshots/me-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>Картинка для публикации</b><br>
-<a href="../screenshots/share-image.webp"><img alt="Картинка для публикации: пробежка с маршрутом, дистанцией, временем и темпом, ниже рисунок бегуна на пляже на закате" src="../screenshots/share-image.webp"></a>
+<a href="../screenshots/share-image.webp"><img alt="Картинка для публикации: пробежка с маршрутом, дистанцией, временем и темпом, ниже рисунок бегуна на пляже днём" src="../screenshots/share-image.webp"></a>
 </td>
 </tr>
 </table>

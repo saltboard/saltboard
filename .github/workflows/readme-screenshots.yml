@@ -1,0 +1,138 @@
+# SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+# SPDX-License-Identifier: Apache-2.0
+
+name: README screenshots
+
+# Makes the screenshots of the README again and opens a pull request with those that changed visibly, or adds a commit to
+# the open pull request of an earlier run (docs/screenshots/README.md). Started by hand on main only, without inputs.
+#
+# settings -> render -> prepare -> publish:
+# - `settings` (read-only) turns docs/screenshots/sets.json into the settings of the render.
+# - `render` (read-only, no secrets) is the callable qa-render.yml: the only job that runs the app's build and code.
+# - `prepare` (read-only) takes the rendered images as untrusted files: it checks names, number, sizes and format, decodes
+#   them with a pinned Pillow, converts them and compares them with the images in the repository. It never runs the
+#   app's code.
+# - `publish` (write) neither runs the app's code nor decodes an image. It takes the prepared images only with a name of
+#   sets.json, the listed SHA-256 and the plain container of a small WebP, and commits them through the Git Data API: to a
+#   new branch, or on top of the open pull request's branch, never with force and never to main.
+#
+# The checks of a pull request that GITHUB_TOKEN opens wait until a person with write access clicks "Approve workflows to
+# run". That click needs no permission here and no token with more rights, and the pull request needs a look anyway.
+#
+# "Re-run failed jobs" works; "Re-run all jobs" is refused, because it would render the commit of the old run.
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+# Rendered code and the job that writes share no cache with any other run.
+cache-mode: none
+
+# One run after the other, so that two never open two pull requests or write to the same one.
+concurrency:
+  group: readme-screenshots
+  cancel-in-progress: false
+
+jobs:
+  settings:
+    name: Settings
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      settings: ${{ steps.settings.outputs.settings }}
+    steps:
+      - name: Check the run
+        run: |
+          if [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::The README shows main: start the workflow on main."
+            exit 1
+          fi
+          if [ "$GITHUB_RUN_ATTEMPT" != 1 ]; then
+            echo "::error::Start a new run instead: this one would render an old commit."
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Settings
+        id: settings
+        run: |
+          set -euo pipefail
+          settings=$(python3 -I docs/screenshots/update.py settings)
+          echo "settings=$settings" >> "$GITHUB_OUTPUT"
+
+  render:
+    name: Render
+    needs: settings
+    permissions:
+      contents: read
+    uses: ./.github/workflows/qa-render.yml
+    with:
+      sha: ${{ github.sha }}
+      settings: ${{ needs.settings.outputs.settings }}
+      artifact_name: readme-screenshots-rendered-${{ github.run_id }}
+
+  prepare:
+    name: Prepare
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # the artifact of this run
+      pull-requests: read # the open pull request of an earlier run
+    outputs:
+      images: ${{ steps.prepare.outputs.images }}
+      base: ${{ steps.prepare.outputs.base }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Pillow
+        run: >-
+          python3 -I -m pip install --quiet --isolated --require-hashes --only-binary :all: --no-deps
+          --target "$RUNNER_TEMP/pillow" -r docs/screenshots/requirements.txt
+
+      - name: Check, convert and compare
+        id: prepare
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RENDERED: readme-screenshots-rendered-${{ github.run_id }}
+        run: python3 -I docs/screenshots/publish.py prepare "$RUNNER_TEMP/images" "$RUNNER_TEMP/pillow"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.prepare.outputs.images != ''
+        with:
+          name: readme-screenshots-${{ github.run_id }}
+          path: ${{ runner.temp }}/images
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: Publish
+    needs: prepare
+    if: needs.prepare.outputs.images != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # the branch of the pull request
+      pull-requests: write # the pull request and its comment
+      actions: read # the artifact of this run
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Commit and open or update the pull request
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PREPARED: readme-screenshots-${{ github.run_id }}
+          IMAGES: ${{ needs.prepare.outputs.images }}
+          BASE: ${{ needs.prepare.outputs.base }}
+        run: python3 -I docs/screenshots/publish.py push

@@ -38,7 +38,7 @@ Dane są zmyślone i nie należą do żadnej prawdziwej osoby. Zrzuty pokazują 
 <a href="../screenshots/me-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="Ja: VO2max na przestrzeni lat, wiek sprawnościowy i tętno spoczynkowe" src="../screenshots/me-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>Obraz do udostęp&shy;nienia</b><br>
-<a href="../screenshots/share-image.webp"><img alt="Obraz do udostępnienia: bieg z trasą, dystansem, czasem i tempem, a pod nimi rysunek biegacza na plaży o zachodzie słońca" src="../screenshots/share-image.webp"></a>
+<a href="../screenshots/share-image.webp"><img alt="Obraz do udostępnienia: bieg z trasą, dystansem, czasem i tempem, a pod nimi rysunek biegacza na plaży w ciągu dnia" src="../screenshots/share-image.webp"></a>
 </td>
 </tr>
 </table>

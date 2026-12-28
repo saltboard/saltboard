@@ -38,7 +38,7 @@ Saltboard என்பது **உங்கள் சொந்த** Garmin Conne
 <a href="../screenshots/me-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/me-dark.webp"><img alt="நான்: பல ஆண்டுகளின் VO2max, ஃபிட்னஸ் வயது, ஓய்வு நிலை இதயத் துடிப்பு" src="../screenshots/me-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>பகிரும் படம்</b><br>
-<a href="../screenshots/share-image.webp"><img alt="பகிரும் படம்: சூரிய அஸ்தமனக் கடற்கரையில் ஓடுபவரின் ஓவியத்தின் மேல் ஓட்டத்தின் பாதை, தூரம், நேரம், பேஸ்" src="../screenshots/share-image.webp"></a>
+<a href="../screenshots/share-image.webp"><img alt="பகிரும் படம்: பகல் நேரக் கடற்கரையில் ஓடுபவரின் ஓவியத்தின் மேல் ஓட்டத்தின் பாதை, தூரம், நேரம், பேஸ்" src="../screenshots/share-image.webp"></a>
 </td>
 </tr>
 </table>

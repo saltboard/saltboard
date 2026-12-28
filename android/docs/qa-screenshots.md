@@ -344,6 +344,7 @@ Every run produces the **artifact**; where the images go next depends on what th
 |---|---|---|
 | **Artifact** (always) | Any look at a screen | 14 days |
 | **Evidence PR in the QA media repository** | QA evidence for a PR or an issue of this repository | For good, once reviewed and merged |
+| **README screenshots PR in this repository** | The images of the README ([docs/screenshots](../../docs/screenshots/README.md#making-them-again)), from the workflow `readme-screenshots.yml`, which calls the same render | Until the next ones |
 
 The QA media repository is **[`saltboard/saltboard-qa-media`](https://github.com/saltboard/saltboard-qa-media)**; besides
 `STORE_REPOSITORY` in `qa-render.yml`, this is the one place in this repository that names it. It holds only reviewed
@@ -513,7 +514,7 @@ accepted on its own) and synthetic data for it (`SyntheticAccount`, a data set o
 - `QaJobInStepTest` fails when a route of the navigation package has no screen in the job, or when a preference key
   is declared outside `AppPreferences` in a store it does not list with a reason.
 - `QaWorkflowTest` fails when the workflow's screens, data sets or states differ from the render test's, or a
-  settings key is missing on the way to the render, or when a workflow that renders images can write to the repository.
+  settings key is missing on the way to the render, or when one of the two render workflows can write to the repository.
 
 ## Known limits
 

@@ -49,7 +49,7 @@ The data is made up; it belongs to no real person.
 <a href="docs/screenshots/me-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/me-dark.webp"><img alt="Me: VO2max over the years, fitness age and resting heart rate" src="docs/screenshots/me-light.webp"></picture></a>
 </td>
 <td align="center" valign="top" width="33%"><b>Share image</b><br>
-<a href="docs/screenshots/share-image.webp"><img alt="A share image: a run with its route, distance, duration and pace, over a drawing of a runner on a beach at sunset" src="docs/screenshots/share-image.webp"></a>
+<a href="docs/screenshots/share-image.webp"><img alt="A share image: a run with its route, distance, duration and pace, over a drawing of a runner on a beach by day" src="docs/screenshots/share-image.webp"></a>
 </td>
 </tr>
 </table>
