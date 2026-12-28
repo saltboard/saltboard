@@ -132,26 +132,24 @@ class ShareScreenContentTest {
     }
 
     /** A synthetic activity of [typeKey] in [setting], by day and without a track. */
-    private fun shareState(
-        typeKey: String,
-        setting: SceneSetting = SceneSetting.Countryside,
-    ) = ShareUiState(
-        content = ShareContent(
-            name = null,
-            typeKey = typeKey,
-            sport = SessionSport.of(typeKey),
-            date = LocalDate.of(2026, 7, 5),
-            place = null,
-            hero = SessionMetric(SessionMetricKind.Distance, "8.04", "km"),
-            metrics = emptyList(),
-            tracks = emptyList(),
-            runStarts = emptyList(),
-            deviceModel = null,
-            notFromGarmin = false,
-            sweatMl = null,
-            sceneSetting = setting,
-        ),
-    )
+    private fun shareState(typeKey: String, setting: SceneSetting = SceneSetting.Countryside) =
+        ShareUiState(
+            content = ShareContent(
+                name = null,
+                typeKey = typeKey,
+                sport = SessionSport.of(typeKey),
+                date = LocalDate.of(2026, 7, 5),
+                place = null,
+                hero = SessionMetric(SessionMetricKind.Distance, "8.04", "km"),
+                metrics = emptyList(),
+                tracks = emptyList(),
+                runStarts = emptyList(),
+                deviceModel = null,
+                notFromGarmin = false,
+                sweatMl = null,
+                sceneSetting = setting,
+            ),
+        )
 
     /** The text that goes with the image names the sport; the activity's own name only on request. */
     @Test
