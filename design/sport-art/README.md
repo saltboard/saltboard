@@ -7,15 +7,15 @@ Requirements: Python 3 with shapely, cairosvg and Pillow.
 | File | What |
 |---|---|
 | `art.py` | Palette, viewport (600 × 216), geometry helpers, the `Scene` class |
-| `scenes.py` | The tropical scene of every sport (the default), from `water.py` and `land.py`, and the pool |
-| `land.py` | The land scenes in every setting: run, trail run, walk, hike, cycling, strength, cardio, with their roads and paths |
+| `scenes.py` | The tropical scene (the default) of the sports of `water.py` and `land.py` |
+| `land.py` | The land scenes in every setting: run, trail run, walk, hike, cycling, with their roads and paths |
 | `land_figures.py` | The people of the land scenes, posed by the angles of their limbs: runner, walker, hiker, skateboarder, inline skater, scooter rider |
 | `bikes.py` | The bikes with their riders: road, gravel, mountain, trainer |
 | `props.py` | Palms, trees, dune grass, acacias, rocks and signs, lit from the side of the sun |
 | `snow.py` | What snow does to a landscape: white peaks with rock bands, spruces that carry snow, rows of small spruces, bare trees, long blue shadows |
-| `figures.py` | The people of the court and pool scenes, and the geometry that all figures share |
+| `figures.py` | The geometry that all figures share, and the treadmill |
 | `water.py` | The scenes of the water sports and open-water swimming |
-| `water_figures.py` | The people of the water scenes, posed by their joints; `person`, on which the land figures are built too |
+| `water_figures.py` | The people of the water scenes, posed by their joints; `person`, on which all other figures are built too |
 | `water_gear.py` | Water, boats, boards, foil and spray, with the checks of a water scene (`WaterScene`) |
 | `water_shore.py` | The far shores of the inland waters, the snowy islands of a coast in winter, and how they join a water scene |
 | `settings.py` | The settings: a palette, sky, backdrop and ground for each, and the water palettes |
@@ -29,7 +29,13 @@ Requirements: Python 3 with shapely, cairosvg and Pillow.
 | `families.py` | The list of the families, and the scenes of the board family and of more running and cycling |
 | `winter.py` | The snow scenes: slopes, trails and a frozen lake |
 | `winter_figures.py` | The people of the snow scenes with their skis, boards, snowshoes, skates and poles, and the winter clothes of the land scenes |
-| `courts.py` | The racket and court scenes and the sports hall |
+| `view.py` | The camera of the courts and halls: a place in metres becomes a point of the scene |
+| `halls.py` | The rooms of the indoor sports: the gym and the sports hall, with windows by day and lamps at night |
+| `gym.py` | Rowing machine, cardio, strength, treadmill and indoor bike |
+| `gym_figures.py` | The rower on the ergometer, the lifter with the barbell, the rope jumper |
+| `pool.py` | The pool: lanes, ropes of discs, the tiled end with its starting blocks, the swimmer |
+| `courts.py` | The racket and court scenes, laid out in metres |
+| `court_figures.py` | The players of the racket sports, their rackets, bats and shuttle |
 | `gen_family_kt.py` | Writes `SportArtFamilyData.kt` (each distinct environment and foreground once, joined by the app) |
 | `preview_families.py` | Every family sport in every distinct setting (`previews/family-<family>-{light,dark}.png`) |
 
@@ -85,7 +91,7 @@ Every figure (share scenes, water-sport icons) follows these:
 | SUP | A slight bend at the hips, head up, top hand on a fist-wide T-grip in front of the eyes, the other near the middle of the shaft, the blade under water ahead of the feet |
 | Waterski | Parallel bent legs, a foot on each ski, leaning back, straight arms, handle at the waist |
 | Open-water swim | The body in one line with the head just under the surface, one arm recovering, the other reaching ahead, a small kick; a cap no larger than the head and a bright tow float on a visible leash, half a float behind the feet |
-| Pool swim | Freestyle swimmer with a cap, high-elbow recovery, kick splash behind |
+| Pool swim | The body of the open-water swimmer with cap and goggles and no float, a high elbow over the head, foam at the kick |
 | Run, trail run, track, treadmill | Toe-off: see Stride; a 9° forward lean. On a trail with a small vest and a cap, running into the picture |
 | Walk | Heel strike: the front leg straight on its heel, the back foot rolling over the toe, the arms swinging opposite to the legs |
 | Hike | Up a slope of 12°, the front foot higher on the path, a rucksack, two poles, one planted ahead and one behind, each in a hand that shows; the shadow climbs with the path |
@@ -100,7 +106,15 @@ Every figure (share scenes, water-sport icons) follows these:
 | Cross-country skate | The two skis make a V with the tails close; the weight on the gliding ski, both poles pushing, the hands at face height |
 | Snowshoe | A wide stride, shoes 0.35 of the height long, the tail of the front one dragging, large baskets |
 | Ice skate | Low over the gliding knee, the push leg stretched with its blade on the edge, slim boots with a longer blade |
-| Strength, indoor cardio | No figure: still lifes (kettlebell and dumbbell; heartbeat line) |
+| Indoor rowing | The end of the drive: the legs nearly straight, a slight lay-back, the handle at the lower ribs and the elbow behind the back, a straight chain to the flywheel in front, the seat on its rail |
+| Strength | A deadlift at lockout from the front: upright, arms and knees straight, the bar over the middle of the flat feet, full-size plates 0.25 of the height across |
+| Cardio | Skipping rope on a mat, the chest to the viewer: one knee high, the other foot on its ball, the rope over the head |
+| Tennis | The trophy pose of a serve behind the baseline: the free arm up to the ball, the racket arm bent behind the head, knees bent |
+| Padel | A low forehand between the glass and the service line, a solid racket with holes |
+| Pickleball | A dink, low on both knees behind the kitchen line, a solid paddle and a holed ball |
+| Badminton | A jump smash, the arm stretched up, the shuttle ahead, cork first |
+| Table tennis | Over bent knees at the end of the table, the bat in front above the table |
+| Squash | A lunge: the front knee over the foot, the back leg stretched, the racket low in front |
 
 `preview_sports.py` renders every sport's scene with its figure (`previews/sports-{light,dark}.png`) to check these.
 
@@ -167,6 +181,31 @@ the core stays the same in every setting (`land.warm`).
 Snow lies on top of the boughs, and a mound that fades into the ground has buried the trunk; trees cast the same kind of shadow as
 people (`snow.grove`), painted after the road on which it falls; spruces stand in uneven groups. Peaks are white from the summit to the foot,
 blue on the side away from the sun, with bands of dark rock under the ridges.
+
+## Halls and courts
+
+A court is laid out in metres (`courts.Court`) and seen through a camera (`view.View`), so lines, net, walls and lane ropes have the
+size and place that the rules of the sport give them, and everything runs to one horizon. Generation fails when one of these rules is broken:
+
+- the server stands behind the baseline, the pickleball player behind the kitchen line, the padel player between the glass and the
+  service line, which is 3 m from the glass and 6.95 m from the net (`check_behind`);
+- the net of tennis is lower in the middle, and the mesh of the badminton net (0.76 m) hangs clear of the floor;
+- a ball is at most 2.2 times its true size and never on one of the small trees;
+- a table has four legs that all show;
+- the walls of the squash court run out of the picture or end under a ceiling that covers its whole width, and its boards and lines end at
+  the foot of the glass right wall, which runs through the picture;
+- the bar of the lifter is over the middle of the feet, the elbows and knees are straight and the plates have their true size;
+- the rower's knees are nearly straight, the handle is at the lower ribs, the chain level, the elbow behind the back and the seat on the rail;
+- the discs of a lane rope lie close together, the ripples lie on the water only, and the end of the pool does not stop in the picture;
+- the ink of the figure keeps 3:1 on every wall and floor it stands before, by day and at night (`halls.check_ink`).
+
+**Rooms:** warm walls and a blue-grey floor in the gym, pale walls and light wood in the hall. The large windows show the sky of the
+style and a few trees, never the sea; at night the lamps between them shine. All rooms have their windows at the same places, so the
+shapes are written once. An indoor scene is an `IndoorScene`: the same shapes and colours in every setting.
+
+**Outdoor courts** lie behind a clipped hedge, with the trees or palms of the setting behind it, and their surround runs down to the
+bottom of the picture instead of sand. Clay for tennis, blue turf and a glass corner for padel, a purple kitchen on a teal court for
+pickleball tell them apart. In winter they are in the hall.
 
 ## Core and parts
 

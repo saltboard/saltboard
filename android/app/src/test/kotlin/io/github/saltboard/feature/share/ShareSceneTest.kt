@@ -31,6 +31,7 @@ class ShareSceneTest {
             "road_biking" to SportMotif.Bike,
             "strength_training" to SportMotif.Strength,
             "indoor_cardio" to SportMotif.Cardio,
+            "indoor_rowing" to SportMotif.Rowing,
         )
         expected.forEach { (typeKey, motif) ->
             assertEquals(typeKey, motif, shareScene(typeKey, surfArt = true))

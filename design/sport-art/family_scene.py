@@ -28,6 +28,13 @@ class FamScene(LocalScene):
         self.add(g, solid(PAL['light'][key], a), solid(PAL['dark'][key], a if a_dark is None else a_dark))
 
 
+class IndoorScene(FamScene):
+    """A scene in a gym, a hall or a pool: the same shapes and colours in every setting."""
+
+    def __init__(self, name, setting):
+        super().__init__(name, setting, 'tropical')
+
+
 def land_env(sc, ground_y=150):
     """The setting's sky, backdrop, ground and side props."""
     settings.env(sc, ground_y)

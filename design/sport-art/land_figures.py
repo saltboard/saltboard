@@ -17,6 +17,7 @@ from water_figures import FOREARM, HEAD, SHIN, THIGH, UPPER_ARM, person
 
 HEEL, TOE, SOLE = -0.036, 0.095, 0.03  # of a flat foot: behind, ahead of and under the ankle, in shares of the height
 SPINE = 0.285
+TALL = 1.8  # metres: the height of a person
 FOOT = 0.018  # the radius of the toe, which is the thickness of the sole
 
 
@@ -30,7 +31,7 @@ class Figure:
     facing: int
     neck: tuple
     legs: tuple  # front leg first: thigh forward from straight down, bend of the knee, toe down, in degrees
-    arms: tuple  # front arm first: upper arm forward from straight down, bend of the elbow
+    arms: tuple  # front arm first: upper arm forward from straight down, bend of the elbow (negative = to the back)
 
     def lift(self, i):
         """How far foot [i] is above the ground, in shares of the height."""
@@ -70,7 +71,7 @@ def posed(x, ground, h, lean, legs, arms, facing=1, look=0.0, shoulders=0.02, hi
             side = (shoulders if i == 0 else -shoulders) * h * facing
             joint = (neck[0] - ux * 0.035 * h + side * abs(uy), neck[1] - uy * 0.035 * h + side * ux * facing)
             hands.append(turn(turn(joint, upper, UPPER_ARM * 0.9999), upper + bend, FOREARM * 0.9999))
-        return neck, person(h, hip, neck, feet, hands, (-facing,) * 2, (facing,) * 2, soles, shoulders=shoulders,
+        return neck, person(h, hip, neck, feet, hands, (-facing,) * 2, [facing if bend >= 0 else -facing for _, bend in arms], soles, shoulders=shoulders,
                             hips=hips, look=look * facing, build=build)
 
     _, body = build_at(ground)

@@ -41,7 +41,11 @@ class SportMotifTest {
         assertEquals(SportMotif.IndoorBike, SportMotif.fromTypeKey("indoor_cycling"))
         assertEquals(SportMotif.Strength, SportMotif.fromTypeKey("strength_training"))
         assertEquals(SportMotif.Cardio, SportMotif.fromTypeKey("indoor_cardio"))
-        assertEquals(SportMotif.Cardio, SportMotif.fromTypeKey("indoor_rowing"))
+        assertEquals(SportMotif.Rowing, SportMotif.fromTypeKey("indoor_rowing"))
+        assertNull("rowing on the water has no ergometer", SportMotif.fromTypeKey("rowing_v2"))
+        listOf("hiit", "elliptical", "stair_climbing").forEach {
+            assertEquals(it, SportMotif.Cardio, SportMotif.fromTypeKey(it))
+        }
     }
 
     @Test

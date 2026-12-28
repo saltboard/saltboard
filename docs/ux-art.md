@@ -226,7 +226,7 @@ Water sports and open-water swimming keep their figures and gear; the water chan
 A lake scene never shows a sea horizon: the land runs across the whole width, low where the sun may stand. Towed sports
 (wakesurf, wakeboard, waterski) run on flat water everywhere. Surf has a second scene for inland water, a small tidy wave
 of a river or a pool, with a core of its own; on a coast it keeps the sea wave, in winter too. `WinterCoast` is a setting of its own for
-the water only: on land it is the same as Winter. The pool swim and the hall sports look the same everywhere. Previews:
+the water only: on land it is the same as Winter. The pool, the gym and the hall sports look the same everywhere. Previews:
 `design/sport-art/previews/local-scenes-{land,water}-{light,dark}.png`.
 
 ### 7.2 Classifier
@@ -308,7 +308,7 @@ The share image shows a scene in four proportions, so a scene is not one fixed p
 
 - **the core** (`Scene.mark`, `figure`, `mark_line`): the figure and its gear, one box per group, always whole;
 - **parts** (`Scene.part`, `sun`), which the image may move or leave out: `Sun` with its reflection, `Prop` (palm, tree, rock,
-  buoy), `Landmark` (summit flag, glass wall), `Scenery` (the small trees of a row) and `Window` (of the hall);
+  buoy), `Landmark` (summit flag, the glass wall behind the padel player), `Scenery` (the small trees of a row) and `Window` (of the hall);
 - where the sun may stand (`sun_spans`): a hill or peak may rise over at most 40 % of it, and evenly, as at a real sunset.
 
 Everything else is background and may run out of the picture. The generated data holds the core per sport (`sportCore`) and
@@ -316,7 +316,7 @@ the parts per scene (`ArtScene.parts`); `shareScenePlacement` places them by the
 
 ## 8. Scene families
 
-Sports beyond the originals come in families, built once from shared parts (`design/sport-art/families.py`, `winter.py`, `courts.py`): an
+Sports beyond the originals come in families, built once from shared parts (`design/sport-art/families.py`, `winter.py`, `courts.py`, `gym.py`, `pool.py`): an
 **environment** per setting and a **foreground** per sport (figure, equipment and what it stands on). The generator
 stores each distinct part once and the app joins them (`SportArtFamilyData.kt`, `familyScene`). Every family scene
 follows the figure rules and keeps its core (§7.6) in the same place in every setting, so the share image centres it
@@ -356,21 +356,21 @@ Water boards keep the water scenes and palettes; land boards ride a paved promen
 
 ### 8.3 Racket and court sports
 
-A slightly oblique side view of the court with its lines, the net at regulation height, one player mid-shot and the
-ball.
+The court is laid out in metres and seen from the side and a little above, so its lines, net and walls are where the rules of the
+sport put them; one large player and the ball.
 
 | Sport (Garmin `typeKey`) | Scene | Where |
 |---|---|---|
-| Tennis (`tennis*`) | a serve on a blue hard court, net 0.914 m | outdoors |
-| Padel (`padel`, `paddelball`, `platform_tennis`, `paddle_tennis`) | a forehand in front of the glass back wall, net 0.88 m | outdoors |
-| Pickleball (`pickleball`) | a dink at the kitchen line, net 0.86 m, a holed ball | outdoors |
-| Badminton (`badminton`) | a jump smash, the shuttle dropping cork first, net 1.524 m | hall |
-| Table tennis (`table_tennis`, `ping_pong`) | a forehand at the end of the table | hall |
-| Squash (`squash`, `racquetball`) | a forehand drive towards the front wall | hall |
+| Tennis (`tennis*`) | a serve from behind the baseline of a clay court, net 0.914 m in the middle and 1.07 m at the posts | outdoors |
+| Padel (`padel`, `paddelball`, `platform_tennis`, `paddle_tennis`) | a forehand in the glass corner of a blue court with a mesh fence, a solid racket with holes, net 0.88 m | outdoors |
+| Pickleball (`pickleball`) | a dink from behind the purple kitchen of an open court, net 0.86 m, a holed ball | outdoors |
+| Badminton (`badminton`) | a jump smash, the shuttle cork first, net 1.524 m with open air under its mesh | hall |
+| Table tennis (`table_tennis`, `ping_pong`) | a player over bent knees at the end of the table, the bat in front | hall |
+| Squash (`squash`, `racquetball`) | a lunge in a closed white court with out line, service line and tin, seen through its glass side wall | its own court |
 
-Outdoor courts take the setting's environment and move into the hall in winter. Hall sports (and the pool) look the
-same everywhere: a pale hall with high windows that take the sky paints, and a wooden floor; the setting and Surf mode
-change nothing for them (`SportMotif.isIndoor`, `sceneChanges`).
+Outdoor courts stand behind a hedge in the setting's environment and move into the hall in winter. The hall has pale walls, a light
+wooden floor and large windows with the sky of the style; at night its lamps shine. No wall runs up behind the map: the squash court
+has a ceiling across the whole picture.
 
 ### 8.4 Running and cycling
 
@@ -379,11 +379,26 @@ change nothing for them (`SportMotif.isIndoor`, `sceneChanges`).
 | Road running (`running`, `street_running`) | a promenade along the shore, inland a quiet road that bends away | every setting |
 | Trail running (`trail_running`, `ultra_run`, `obstacle_run`) | a narrow path that winds into the hills | every setting |
 | Track running (`track_running`) | a runner in lane on a tartan track | every setting |
-| Treadmill (`treadmill_running`, `indoor_running`, `virtual_run`) | a runner on the belt facing the console | hall |
+| Treadmill (`treadmill_running`, `indoor_running`, `virtual_run`) | a runner on the belt facing the console | gym |
 | Road cycling (`road_biking`, `cycling`, `e_bike_fitness`) | a road bike on the road | every setting |
 | Mountain biking (`mountain_biking`, `e_bike_mountain`) | a full-suspension bike on a rocky singletrack | every setting |
 | Gravel (`gravel_cycling`, `cyclocross`) | a gravel bike on a dirt road | every setting |
-| Indoor cycling (`indoor_cycling`, `virtual_ride`) | a road bike on a smart trainer | hall |
+| Indoor cycling (`indoor_cycling`, `virtual_ride`) | a road bike on a smart trainer before a screen with a road | gym |
 
 No card decoration. A city setting is deliberately left out: the classifier cannot tell a city from the countryside
 without data the app does not ship.
+
+### 8.5 Gym and pool
+
+One bright room for the gym: warm walls, large windows with the sky of the style, a blue-grey floor, lamps that shine at night. Each sport
+has its own machine or mat, so that they are told apart in a small picture. The treadmill and the indoor bike (§8.4) stand in it too.
+
+| Sport (Garmin `typeKey`) | Scene |
+|---|---|
+| Indoor rowing (`indoor_rowing`) | a rower at the end of the drive on an ergometer |
+| Strength (`strength_training`) | a deadlift at lockout on a platform, a rack of dumbbells behind |
+| Cardio (`indoor_cardio`, `hiit`, `elliptical`, `stair_climbing`) | a rope jumper with one knee high on a mat, a box and a kettlebell |
+| Pool swim (`lap_swimming`) | a freestyle swimmer in a lane between ropes of discs, the tiled end with its starting blocks ahead |
+
+They look the same in every setting (`SportMotif.isIndoor`, `sceneChanges`), as do the hall sports, so the Share screen offers no Surf mode
+switch for them.

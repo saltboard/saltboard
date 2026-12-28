@@ -46,18 +46,6 @@ internal fun localLandScene(motif: SportMotif, setting: SceneSetting): ArtScene?
         SportMotif.Bike to SceneSetting.WinterCoast -> localBikeWinter()
         SportMotif.Bike to SceneSetting.Mountains -> localBikeMountains()
         SportMotif.Bike to SceneSetting.Desert -> localBikeDesert()
-        SportMotif.Strength to SceneSetting.Coast -> localStrengthCoast()
-        SportMotif.Strength to SceneSetting.Countryside -> localStrengthCountryside()
-        SportMotif.Strength to SceneSetting.Winter -> localStrengthWinter()
-        SportMotif.Strength to SceneSetting.WinterCoast -> localStrengthWinter()
-        SportMotif.Strength to SceneSetting.Mountains -> localStrengthMountains()
-        SportMotif.Strength to SceneSetting.Desert -> localStrengthDesert()
-        SportMotif.Cardio to SceneSetting.Coast -> localCardioCoast()
-        SportMotif.Cardio to SceneSetting.Countryside -> localCardioCountryside()
-        SportMotif.Cardio to SceneSetting.Winter -> localCardioWinter()
-        SportMotif.Cardio to SceneSetting.WinterCoast -> localCardioWinter()
-        SportMotif.Cardio to SceneSetting.Mountains -> localCardioMountains()
-        SportMotif.Cardio to SceneSetting.Desert -> localCardioDesert()
     else -> null
 }
 
@@ -375,7 +363,7 @@ private fun localRunDesert(): ArtScene = ArtScene(
         L(275.7f, 194.2f, P_a0fe73d2, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
     ),
     parts = listOf(
-        sunPart(listOf(1), SceneBox(407.9f, 93.8f, 472.1f, 124.0f), listOf(SceneSpan(20f, 136f), SceneSpan(232f, 272f), SceneSpan(292f, 464f), SceneSpan(564f, 580f))),
+        sunPart(listOf(1), SceneBox(407.9f, 93.8f, 472.1f, 124.0f), listOf(SceneSpan(20f, 136f), SceneSpan(232f, 272f), SceneSpan(292f, 468f), SceneSpan(564f, 580f))),
         ScenePart(ScenePartKind.Prop, listOf(11, 12, 13, 14, 15, 16, 17), SceneBox(135.9f, 112.8f, 221.0f, 179.0f), SceneBox(135.9f, 112.8f, 221.0f, 179.0f), 0.7f),
         ScenePart(ScenePartKind.Prop, listOf(18, 19, 20), SceneBox(325.9f, 120.7f, 366.9f, 158.7f), SceneBox(325.9f, 120.7f, 366.9f, 158.7f), 0.7f),
     ),
@@ -584,7 +572,7 @@ private fun localTrailDesert(): ArtScene = ArtScene(
         L(268.5f, 160.4f, P_a478e7e2, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
     ),
     parts = listOf(
-        sunPart(listOf(1), SceneBox(410.2f, 96.1f, 469.8f, 124.0f), listOf(SceneSpan(20f, 124f), SceneSpan(244f, 272f), SceneSpan(292f, 452f), SceneSpan(576f, 580f))),
+        sunPart(listOf(1), SceneBox(410.2f, 96.1f, 469.8f, 124.0f), listOf(SceneSpan(20f, 124f), SceneSpan(244f, 272f), SceneSpan(292f, 456f), SceneSpan(576f, 580f))),
         ScenePart(ScenePartKind.Prop, listOf(11, 12, 13, 14, 15, 16, 17), SceneBox(149.9f, 108.8f, 235.0f, 175.0f), SceneBox(149.9f, 108.8f, 235.0f, 175.0f), 0.7f),
     ),
 )
@@ -595,15 +583,15 @@ private fun localWalkCoast(): ArtScene = ArtScene(
     layers = listOf(
         L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L), G(0f, 0f, 0f, 124f, 0f to 0xFF08131EL, 0.6f to 0xFF16293CL, 1f to 0xFF383B55L)),
         L(223.8f, 122.3f, P_52c33d9e, G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 96f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
-        L(1020f, 124f, P_71138d40, G(0f, 124f, 0f, 160f, 0f to 0xFF2F6F8CL, 0.5f to 0xFF4F9AAEL, 0.8f to 0xFF8CC6CBL, 1f to 0xFFCFE6E1L), G(0f, 124f, 0f, 160f, 0f to 0xFF0C3143L, 0.5f to 0xFF164A5FL, 0.8f to 0xFF2B6474L, 1f to 0xFF4C7F88L)),
+        L(1020f, 124f, "l0,39 -1440,0 0,-39", G(0f, 124f, 0f, 160f, 0f to 0xFF2F6F8CL, 0.5f to 0xFF4F9AAEL, 0.8f to 0xFF8CC6CBL, 1f to 0xFFCFE6E1L), G(0f, 124f, 0f, 160f, 0f to 0xFF0C3143L, 0.5f to 0xFF164A5FL, 0.8f to 0xFF2B6474L, 1f to 0xFF4C7F88L)),
         L(221.3f, 129.9f, P_2f242e04, S(0xCCFFB15AL), S(0x8CFF8A4AL)),
         L(-29.2f, 144.2f, P_fbce9234, S(0xBFFFFFFFL), S(0x66E8FBFFL)),
         L(334f, 127f, P_6b79231d, S(0xFF6F9A73L), S(0xFF223B2EL)),
         L(392f, 109f, P_ea238225, S(0xFF8FB089L), S(0xFF2E4A3AL)),
         L(342f, 131f, P_df16612a, S(0xFF77797AL), S(0xFF3A4046L)),
         L(330f, 132.4f, P_db927c59, S(0xE6FFFFFFL), S(0x8CE8FBFFL)),
-        L(-420f, 160.9f, P_03dccd25, S(0xFFC9B58EL), S(0xFF3D3833L)),
-        L(-420f, 162.4f, P_9c2c950e, G(0f, 160f, 0f, 216f, 0f to 0xFFEEE0C4L, 1f to 0xFFD9C39CL), G(0f, 160f, 0f, 216f, 0f to 0xFF4C4640L, 1f to 0xFF35312EL)),
+        L(-420f, 160.9f, "l32,0.5 56,-2.5 24,-0.4 80,3 16,-0.2 48,-2.3 24,-0.5 16,0.3 64,2.7 24,-0.4 40,-2 24,-0.6 24,0.5 48,2.3 16,0.2 80,-3 24,0.4 40,2 24,0.6 16,-0.3 64,-2.7 24,0.4 40,2 24,0.6 16,-0.2 48,-2.3 24,-0.5 16,0.3 64,2.7 24,-0.4 40,-2 24,-0.6 24,0.5 48,2.3 16,0.2 80,-3 24,0.4 40,2 24,0.6 24,-0.6 32,-1.6 0,58.7 -1440,0", S(0xFFC9B58EL), S(0xFF3D3833L)),
+        L(-420f, 162.4f, "l32,0.3 56,2.5 24,0.5 24,-0.4 56,-2.5 24,-0.5 24,0.3 56,2.5 24,0.6 24,-0.3 56,-2.5 24,-0.6 24,0.3 64,2.7 24,0.4 24,-0.5 56,-2.5 24,-0.4 24,0.5 56,2.5 24,0.4 24,-0.4 56,-2.5 24,-0.5 24,0.4 56,2.5 24,0.5 24,-0.4 56,-2.5 24,-0.5 24,0.3 56,2.5 24,0.6 24,-0.3 56,-2.5 24,-0.6 32,0.5 48,2.3 24,0.6 32,-0.5 40,-1.9 0,54.7 -1440,0", G(0f, 160f, 0f, 216f, 0f to 0xFFEEE0C4L, 1f to 0xFFD9C39CL), G(0f, 160f, 0f, 216f, 0f to 0xFF4C4640L, 1f to 0xFF35312EL)),
         L(-420.2f, 161.9f, P_ba7f1657, S(0xF2FFFFFFL), S(0xBFE8FBFFL)),
         L(131.6f, 192.1f, P_9f99e579, S(0xE6C7A97AL), S(0xE66E5D48L)),
         L(400f, 176.6f, P_895222d7, S(0xFF4E7F4AL), S(0xFF233D29L)),
@@ -647,8 +635,8 @@ private fun localWalkCountryside(): ArtScene = ArtScene(
         L(224.1f, 188f, P_38d3d5a4, S(0xFFC9A070L), S(0xFF7A6046L)),
         L(211.9f, 183.3f, P_a207a90e, S(0xFFA09A90L), S(0xFF50555AL)),
         L(400.4f, 154.3f, P_48551f8c, S(0xFF7A5A3CL), S(0xFF4E3A28L)),
-        L(420.3f, 139.1f, P_3a1c85f2, S(0xFF4F9A55L), S(0xFF1F4A35L)),
-        L(420.1f, 138.2f, P_fd8ea026, S(0xFF3B7F45L), S(0xFF173B2AL)),
+        L(420.3f, 139.1f, "l0.1,0.8 0,1.8 -0.1,0.9 -0.5,1.5 1.4,1.1 0.5,0.6 0.9,1.3 0.4,0.7 0.4,1.6 0.2,1.6 0,0.8 -0.2,0.8 -0.4,1.5 -0.8,1.4 -0.5,0.7 -1.1,1.1 -1.3,0.9 -1.5,0.6 -1.6,0.3 -0.8,0.1 -0.8,-0.1 -1.6,-0.3 -1.5,-0.6 -1,-0.7 -1.2,0.6 -0.8,0.3 -1.7,0.4 -0.8,0 -0.8,0 -1.7,-0.4 -0.8,-0.3 -1,-0.4 -0.7,0.6 -0.7,0.4 -1.4,0.5 -1.5,0.3 -1.6,0 -0.7,-0.1 -1.5,-0.4 -1.3,-0.7 -1.2,-1 -0.5,-0.6 -0.9,-1.3 -0.3,-0.6 -0.5,-1.5 -0.1,-1.5 0.1,-1.6 0.5,-1.4 0.7,-1.4 1,-1.2 1.3,-1 -0.3,-1 -0.2,-1.8 0.2,-1.9 0.2,-0.9 0.7,-1.6 1.1,-1.6 1.3,-1.3 1.5,-1 0.8,-0.4 1.8,-0.5 1.8,-0.2 1.8,0.2 0.9,0.2 1.6,0.6 0.9,-0.7 0.7,-0.4 1.7,-0.7 1.7,-0.3 1.8,0 0.8,0.1 1.7,0.5 0.8,0.4 1.5,1 0.6,0.6 0.6,0.6 1,1.5 0.4,0.8", S(0xFF4F9A55L), S(0xFF1F4A35L)),
+        L(420.1f, 138.2f, "l0.2,0.9 0.2,1.7 -0.2,1.8 -0.5,1.5 1.4,1.1 0.5,0.6 0.9,1.3 0.4,0.7 0.4,1.6 0.2,1.6 -0.2,1.6 -0.4,1.5 -0.4,0.7 -0.9,1.4 -1.1,1.1 -1.3,0.9 -1.5,0.6 -1.6,0.3 -0.8,0.1 -0.8,-0.1 -1.6,-0.3 -1.5,-0.6 -1,-0.7 -1.2,0.6 -0.8,0.3 -1.7,0.4 -0.8,0 -0.8,0 -1.7,-0.4 -0.8,-0.3 -1,-0.4 -0.7,0.6 -1.4,0.7 -1.5,0.4 -1.6,0.2 -0.3,-0.9 -0.3,-1.5 0,-1.5 0.3,-1.5 0.6,-1.4 0.8,-1.3 1.1,-1.1 0.7,-0.5 -0.3,-1 -0.1,-1.8 0.1,-1.9 0.3,-0.9 0.7,-1.7 0.4,-0.7 0.6,-0.8 1.3,-1.3 0.7,-0.5 1.7,-0.9 1.7,-0.5 0.9,-0.2 0.9,0 1.9,0.2 0.9,0.2 1.5,0.6 0.9,-0.7 1.6,-0.8 1.7,-0.5 0.8,-0.1 1.8,0", S(0xFF3B7F45L), S(0xFF173B2AL)),
         L(370.2f, 145.5f, P_c9dfef44, S(0xFF7A5A3CL), S(0xFF4E3A28L)),
         L(401.7f, 121.3f, P_918ebedb, S(0xFF4F9A55L), S(0xFF1F4A35L)),
         L(401.4f, 120f, P_10d238d4, S(0xFF3B7F45L), S(0xFF173B2AL)),
@@ -777,7 +765,7 @@ private fun localWalkDesert(): ArtScene = ArtScene(
         L(309.5f, 190.7f, P_d81fd7b2, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
     ),
     parts = listOf(
-        sunPart(listOf(1), SceneBox(407.9f, 93.8f, 472.1f, 124.0f), listOf(SceneSpan(20f, 136f), SceneSpan(232f, 272f), SceneSpan(292f, 464f), SceneSpan(564f, 580f))),
+        sunPart(listOf(1), SceneBox(407.9f, 93.8f, 472.1f, 124.0f), listOf(SceneSpan(20f, 136f), SceneSpan(232f, 272f), SceneSpan(292f, 468f), SceneSpan(564f, 580f))),
         ScenePart(ScenePartKind.Prop, listOf(10, 11, 12, 13, 14, 15, 16), SceneBox(155.9f, 116.8f, 241.0f, 183.0f), SceneBox(155.9f, 116.8f, 241.0f, 183.0f), 0.7f),
         ScenePart(ScenePartKind.Prop, listOf(17, 18, 19), SceneBox(363.9f, 132.7f, 404.9f, 170.7f), SceneBox(363.9f, 132.7f, 404.9f, 170.7f), 0.7f),
     ),
@@ -970,10 +958,10 @@ private fun localHikeDesert(): ArtScene = ArtScene(
         L(-420f, 175.2f, P_ee79e243, S(0x1FD69552L), S(0x1F3B2B25L)),
         L(315.9f, 162.2f, P_d37a82cd, S(0xFFC98A4EL), S(0xFF3A2A24L)),
         L(428.8f, 171.4f, P_beeeef66, S(0xFFA58B78L), S(0xFF57483FL)),
-        L(429f, 171f, P_9d0c8020, S(0xFF7F685AL), S(0xFF443730L)),
+        L(429f, 171f, "l-0.2,0.4 -2.8,0 -3.3,-5.4 2.7,-0.4 0.5,0 0.3,0.3 2.7,4.8", S(0xFF7F685AL), S(0xFF443730L)),
         L(421.4f, 171.4f, P_2a9be69c, S(0xFFA58B78L), S(0xFF57483FL)),
-        L(421.5f, 171f, P_401df0c0, S(0xFF7F685AL), S(0xFF443730L)),
-        L(381.4f, 119.5f, P_3df2b8ee, S(0xFF8A6A48L), S(0xFF4E3A28L)),
+        L(421.5f, 171f, "l-0.2,0.4 -4.3,0 -6.9,-9.9 0.8,-0.6 0.3,-0.1 0.3,0 6.1,2.1 0.3,0.1 0.1,0.2 3.4,7.5", S(0xFF7F685AL), S(0xFF443730L)),
+        L(381.4f, 119.5f, "l0.4,0 0.5,0.1 0.2,0.4 0.1,0.4 -0.6,24.1 16.5,-23.3 0.5,-0.3 0.5,0 0.5,0.3 0.2,0.6 -0.2,0.5 -17.6,28.1 -0.5,19.1 -0.1,0.4 -0.4,0.8 -0.7,0.7 -0.8,0.4 -0.9,0.2 -0.5,-0.1 -0.8,-0.3 -0.8,-0.5 -0.3,-0.4 -0.4,-0.8 -0.2,-0.9 2.3,-18.6 -19,-26.7 -0.1,-0.6 0.1,-0.6 0.4,-0.2 0.5,-0.1 0.6,0.2 18.4,23.2 1.6,-25.3 0.1,-0.5", S(0xFF8A6A48L), S(0xFF4E3A28L)),
         L(400.2f, 110.7f, "l0.4,0.4 3.2,0.3 1.7,0.3 3,0.7 1.4,0.5 2.4,1 0.9,0.6 0.8,0.6 0.6,0.6 0.5,0.7 0.3,0.6 0,0.7 0,0.7 -0.3,0.6 -0.5,0.7 -0.6,0.6 -0.8,0.6 -0.9,0.6 -2.4,1 -1.4,0.5 -3,0.7 -3.5,0.5 -1.8,0.2 -3.6,0.1 -3.7,-0.1 -1.8,-0.2 -3.5,-0.5 -3,-0.7 -2.7,-1 -1.2,-0.6 -3,0 -0.8,0.6 -1.9,1.1 -2.4,0.8 -1.4,0.4 -1.5,0.3 -3.2,0.5 -3.3,0.2 -1.8,0.1 -1.7,-0.1 -3.3,-0.2 -3.2,-0.5 -2.9,-0.7 -2.4,-0.8 -1.9,-1.1 -0.8,-0.5 -0.5,-0.6 -0.5,-0.6 -0.2,-0.6 -0.1,-0.6 0.1,-0.7 0.2,-0.6 0.5,-0.6 0.5,-0.6 0.8,-0.5 0.9,-0.6 2.1,-0.9 1.3,-0.4 2.9,-0.7 2.9,-0.5 0.4,-0.9 0.5,-0.7 0.8,-0.7 1,-0.7 1.1,-0.7 1.4,-0.6 1.5,-0.6 3.4,-0.9 4,-0.8 4.3,-0.4 4.5,-0.2 4.5,0.2 4.3,0.4 4,0.8 3.4,0.9 1.5,0.6 1.4,0.6 1.1,0.7", S(0xFF8A9150L), S(0xFF3F4630L)),
         L(350.3f, 123.9f, "l-1,-0.3 0.1,-0.6 0.2,-0.6 0.5,-0.6 0.5,-0.6 0.8,-0.5 0.9,-0.6 1,-0.5 1.1,-0.4 2.7,-0.8 1.5,-0.3 2.9,-0.5 0.4,-0.9 0.5,-0.7 0.8,-0.7 1,-0.7 1.1,-0.7 1.4,-0.6 1.5,-0.6 3.4,-0.9 4,-0.8 2.1,-0.2 4.5,-0.3 4.4,0 4.5,0.3 4.1,0.6 3.8,0.8 1.6,0.5 1.5,0.6 1.4,0.6 1.1,0.7 1,0.7 0.4,0.4 3.2,0.3 3.3,0.6 2.8,0.9 0.1,0 0,0.2 0,0.7 -0.3,0.6 -0.5,0.7 -0.6,0.6 -0.8,0.6 -0.9,0.6 -2.4,1 -1.4,0.5 -3,0.7 -3.5,0.5 -1.8,0.2 -3.6,0.1 -3.7,-0.1 -3.6,-0.4 -1.7,-0.3 -3,-0.7 -2.7,-1 -1.2,-0.6 -3,0 -0.8,0.6 -0.9,0.6 -1,0.5 -2.4,0.8 -2.9,0.7 -3.2,0.5 -1.6,0.1 -1.7,0.1 -3.5,0 -3.3,-0.2 -3.2,-0.5", S(0xFF69723BL), S(0xFF313824L)),
         L(-420f, 200f, P_c06d815d, G(0f, 168f, 0f, 216f, 0f to 0xFFF4C98AL, 1f to 0xFFE3A963L), G(0f, 168f, 0f, 216f, 0f to 0xFF5E4537L, 1f to 0xFF47342CL)),
@@ -1103,7 +1091,7 @@ private fun localBikeWinter(): ArtScene = ArtScene(
         L(-420f, 166f, "l1440,0 0,3 -1440,0m0,17l1440,0 0,3 -1440,0", S(0xF2FFFFFFL), S(0xD98FA8C4L)),
         L(1020f, 187f, P_2369fa49, G(0f, 150f, 0f, 216f, 0f to 0xFFFFFFFFL, 1f to 0xFFE1EAF4L), G(0f, 150f, 0f, 216f, 0f to 0xFF47607FL, 1f to 0xFF2C4260L)),
         L(432.4f, 163f, "l-19.6,-1.2 7.8,0.1 -16.4,-0.8 28.6,0 -2.6,0.7 5.9,0 -1.4,0.6 4.2,0 -0.2,0.6 2.3,0 2.8,1 -14.7,-1", S(0x6B7E9DC2L), S(0x9916283FL)),
-        L(413.7f, 169.1f, P_d84658f5, S(0x6B7E9DC2L), S(0x9916283FL)),
+        L(413.7f, 169.1f, "l-31,-2.6 12.3,0.2 -25.9,-1.6 45.4,0 -4.2,1.4 9.4,0 -2.3,1.3 6.7,0 -0.4,1.3 3.6,-0.1 4.4,2 -23.3,-2", S(0x6B7E9DC2L), S(0x9916283FL)),
         L(414.9f, 128.6f, P_6771c7a7, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
         L(419.7f, 158f, P_0f843ec2, S(0xFF22504CL), S(0xFF0A2122L)),
         L(414.9f, 128.6f, P_bb1ddffe, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
@@ -1209,307 +1197,9 @@ private fun localBikeDesert(): ArtScene = ArtScene(
         L(304f, 111f, P_b13f1c45, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
     ),
     parts = listOf(
-        sunPart(listOf(1), SceneBox(407.9f, 93.8f, 472.1f, 124.0f), listOf(SceneSpan(20f, 136f), SceneSpan(232f, 272f), SceneSpan(292f, 464f), SceneSpan(564f, 580f))),
+        sunPart(listOf(1), SceneBox(407.9f, 93.8f, 472.1f, 124.0f), listOf(SceneSpan(20f, 136f), SceneSpan(232f, 272f), SceneSpan(292f, 468f), SceneSpan(564f, 580f))),
         ScenePart(ScenePartKind.Prop, listOf(9, 10, 11, 12, 13, 14, 15), SceneBox(173.9f, 101.8f, 259.0f, 168.0f), SceneBox(173.9f, 101.8f, 259.0f, 168.0f), 0.7f),
         ScenePart(ScenePartKind.Prop, listOf(16, 17, 18), SceneBox(375.9f, 125.7f, 416.9f, 163.7f), SceneBox(375.9f, 125.7f, 416.9f, 163.7f), 0.7f),
-    ),
-)
-
-/** Strength in a temperate coast: a kettlebell and a dumbbell (22 layers). */
-private fun localStrengthCoast(): ArtScene = ArtScene(
-    width = 600f, height = 216f,
-    layers = listOf(
-        L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L), G(0f, 0f, 0f, 124f, 0f to 0xFF08131EL, 0.6f to 0xFF16293CL, 1f to 0xFF383B55L)),
-        L(223.8f, 122.3f, P_52c33d9e, G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 96f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
-        L(1020f, 124f, P_71138d40, G(0f, 124f, 0f, 160f, 0f to 0xFF2F6F8CL, 0.5f to 0xFF4F9AAEL, 0.8f to 0xFF8CC6CBL, 1f to 0xFFCFE6E1L), G(0f, 124f, 0f, 160f, 0f to 0xFF0C3143L, 0.5f to 0xFF164A5FL, 0.8f to 0xFF2B6474L, 1f to 0xFF4C7F88L)),
-        L(221.3f, 129.9f, P_2f242e04, S(0xCCFFB15AL), S(0x8CFF8A4AL)),
-        L(-29.2f, 144.2f, P_fbce9234, S(0xBFFFFFFFL), S(0x66E8FBFFL)),
-        L(334f, 127f, P_6b79231d, S(0xFF6F9A73L), S(0xFF223B2EL)),
-        L(392f, 109f, P_ea238225, S(0xFF8FB089L), S(0xFF2E4A3AL)),
-        L(342f, 131f, P_df16612a, S(0xFF77797AL), S(0xFF3A4046L)),
-        L(330f, 132.4f, P_db927c59, S(0xE6FFFFFFL), S(0x8CE8FBFFL)),
-        L(-420f, 160.9f, P_03dccd25, S(0xFFC9B58EL), S(0xFF3D3833L)),
-        L(-420f, 162.4f, P_9c2c950e, G(0f, 160f, 0f, 216f, 0f to 0xFFEEE0C4L, 1f to 0xFFD9C39CL), G(0f, 160f, 0f, 216f, 0f to 0xFF4C4640L, 1f to 0xFF35312EL)),
-        L(-420.2f, 161.9f, P_ba7f1657, S(0xF2FFFFFFL), S(0xBFE8FBFFL)),
-        L(284f, 193f, P_8b75e7df, S(0xFFCDB48AL), S(0xFF2C2926L)),
-        L(250.5f, 160.4f, P_32e65ae5, S(0xEB0B3550L), S(0xD9CFE6F2L)),
-        L(259.2f, 171f, P_aeb0743a, S(0x59FFFFFFL), S(0x40EEF6F8L)),
-        L(380f, 198f, P_83e0241f, S(0xFFCDB48AL), S(0xFF2C2926L)),
-        L(378f, 187.6f, P_72c86de2, S(0xEB0B3550L), S(0xD9CFE6F2L)),
-        L(327.9f, 176.5f, P_cc259a08, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
-        L(454f, 174.6f, P_895222d7, S(0xFF4E7F4AL), S(0xFF233D29L)),
-        L(463.3f, 175.9f, P_d67da812, S(0xFF6E9A5AL), S(0xFF2F4D34L)),
-        L(423.8f, 178.8f, P_ca77ae5c, S(0xFF4E7F4AL), S(0xFF233D29L)),
-        L(438.3f, 180.2f, P_9cb4e73e, S(0xFF6E9A5AL), S(0xFF2F4D34L)),
-    ),
-    parts = listOf(
-        sunPart(listOf(1, 3), SceneBox(168.1f, 98.0f, 223.9f, 124.0f), listOf(SceneSpan(20f, 324f))),
-        ScenePart(ScenePartKind.Prop, listOf(18, 19, 20, 21), SceneBox(401.8f, 153.6f, 474.4f, 180.2f), SceneBox(401.8f, 153.6f, 474.4f, 180.2f), 0.7f),
-    ),
-)
-
-/** Strength in the countryside: a kettlebell and a dumbbell (29 layers). */
-private fun localStrengthCountryside(): ArtScene = ArtScene(
-    width = 600f, height = 216f,
-    layers = listOf(
-        L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFF3F8FAL, 0.6f to 0xFFDDEEF3L, 1f to 0xFFFBE2C8L), G(0f, 0f, 0f, 124f, 0f to 0xFF08131EL, 0.6f to 0xFF16293CL, 1f to 0xFF383B55L)),
-        L(223.8f, 122.3f, P_52c33d9e, G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 96f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
-        L(-420f, 121.6f, P_70393846, S(0xFFBCD9B0L), S(0xFF2B4560L)),
-        L(-420f, 134.1f, P_1609f755, S(0xFF93C287L), S(0xFF25403AL)),
-        L(260.3f, 124.3f, P_17c1c823, S(0xFF7A5A3CL), S(0xFF4E3A28L)),
-        L(266.4f, 119.7f, P_5bc91a7f, S(0xFF4F9A55L), S(0xFF1F4A35L)),
-        L(266.4f, 120.2f, P_8f6bd1c6, S(0xFF3B7F45L), S(0xFF173B2AL)),
-        L(269.7f, 121.1f, P_55d6d36c, S(0xFF7A5A3CL), S(0xFF4E3A28L)),
-        L(277.8f, 114.9f, P_1469d7be, S(0xFF4F9A55L), S(0xFF1F4A35L)),
-        L(277.9f, 115.6f, P_d95ff85c, S(0xFF3B7F45L), S(0xFF173B2AL)),
-        L(381.6f, 115.6f, P_05e741c9, S(0xFF7A5A3CL), S(0xFF4E3A28L)),
-        L(390.2f, 108.9f, P_0a8c9d69, S(0xFF4F9A55L), S(0xFF1F4A35L)),
-        L(390.3f, 109.7f, P_62626cd6, S(0xFF3B7F45L), S(0xFF173B2AL)),
-        L(397.1f, 117.8f, P_43014962, S(0xFF7A5A3CL), S(0xFF4E3A28L)),
-        L(403.8f, 112.7f, P_51aa23fb, S(0xFF4F9A55L), S(0xFF1F4A35L)),
-        L(403.8f, 113.3f, P_bed410ab, S(0xFF3B7F45L), S(0xFF173B2AL)),
-        L(-420f, 161.9f, P_2c182ebc, G(0f, 156f, 0f, 216f, 0f to 0xFF9FCC84L, 1f to 0xFF74B062L), G(0f, 156f, 0f, 216f, 0f to 0xFF28473AL, 1f to 0xFF1D382DL)),
-        L(284f, 193f, P_8b75e7df, S(0xFF5E9B52L), S(0xFF173026L)),
-        L(250.5f, 160.4f, P_32e65ae5, S(0xEB0B3550L), S(0xD9CFE6F2L)),
-        L(259.2f, 171f, P_aeb0743a, S(0x59FFFFFFL), S(0x40EEF6F8L)),
-        L(380f, 198f, P_83e0241f, S(0xFF5E9B52L), S(0xFF173026L)),
-        L(378f, 187.6f, P_72c86de2, S(0xEB0B3550L), S(0xD9CFE6F2L)),
-        L(327.9f, 176.5f, P_cc259a08, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
-        L(454.4f, 152.3f, P_48551f8c, S(0xFF7A5A3CL), S(0xFF4E3A28L)),
-        L(474.3f, 137.1f, P_3a1c85f2, S(0xFF4F9A55L), S(0xFF1F4A35L)),
-        L(474.1f, 136.2f, P_fd8ea026, S(0xFF3B7F45L), S(0xFF173B2AL)),
-        L(424.2f, 143.5f, P_c9dfef44, S(0xFF7A5A3CL), S(0xFF4E3A28L)),
-        L(455.7f, 119.3f, P_918ebedb, S(0xFF4F9A55L), S(0xFF1F4A35L)),
-        L(455.4f, 118f, P_10d238d4, S(0xFF3B7F45L), S(0xFF173B2AL)),
-    ),
-    parts = listOf(
-        sunPart(listOf(1), SceneBox(168.1f, 98.0f, 223.9f, 124.0f), listOf(SceneSpan(184f, 236f), SceneSpan(488f, 536f))),
-        ScenePart(ScenePartKind.Scenery, listOf(4, 5, 6), SceneBox(256.7f, 117.5f, 267.4f, 131.6f), SceneBox(256.7f, 117.5f, 267.4f, 131.6f), 1f),
-        ScenePart(ScenePartKind.Scenery, listOf(7, 8, 9), SceneBox(265.0f, 112.0f, 279.2f, 130.8f), SceneBox(265.0f, 112.0f, 279.2f, 130.8f), 1f),
-        ScenePart(ScenePartKind.Scenery, listOf(10, 11, 12), SceneBox(376.5f, 105.9f, 391.6f, 125.8f), SceneBox(376.5f, 105.9f, 391.6f, 125.8f), 1f),
-        ScenePart(ScenePartKind.Scenery, listOf(13, 14, 15), SceneBox(393.3f, 110.4f, 404.9f, 125.6f), SceneBox(393.3f, 110.4f, 404.9f, 125.6f), 1f),
-        ScenePart(ScenePartKind.Prop, listOf(23, 24, 25, 26, 27, 28), SceneBox(405.7f, 107.8f, 477.6f, 181.2f), SceneBox(405.7f, 107.8f, 477.6f, 181.2f), 0.7f),
-    ),
-)
-
-/** Strength in snow: a kettlebell and a dumbbell (28 layers). */
-private fun localStrengthWinter(): ArtScene = ArtScene(
-    width = 600f, height = 216f,
-    layers = listOf(
-        L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L), G(0f, 0f, 0f, 124f, 0f to 0xFF07101CL, 0.6f to 0xFF132540L, 1f to 0xFF2C3252L)),
-        L(218.3f, 124f, P_11540fd5, G(0f, 101.6f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL), G(0f, 101.6f, 0f, 124f, 0f to 0xFFE8B080L, 1f to 0xFFB4646EL)),
-        L(-420f, 121.3f, P_5c7529ee, S(0xFFBACDE2L), S(0xFF2C425EL)),
-        L(55.2f, 105.3f, P_ae847b79, S(0xEB2E5E5AL), S(0xF20F2B2CL)),
-        L(53.4f, 107.7f, P_2e40b5b6, S(0xE6FFFFFFL), S(0xCC8FA8C4L)),
-        L(-420f, 133.4f, P_f0619879, S(0xFFEAF1F8L), S(0xFF3A526FL)),
-        L(71.1f, 124.6f, P_e3ad024a, S(0xEB2E5E5AL), S(0xF20F2B2CL)),
-        L(63.4f, 124.6f, P_d6bdaddc, S(0xE6FFFFFFL), S(0xCC8FA8C4L)),
-        L(-420f, 161.9f, P_2c182ebc, G(0f, 156f, 0f, 216f, 0f to 0xFFFFFFFFL, 1f to 0xFFE1EAF4L), G(0f, 156f, 0f, 216f, 0f to 0xFF47607FL, 1f to 0xFF2C4260L)),
-        L(1020f, 181.3f, "l0,36.7 -1440,0 0,-36.7 40,3.8 16,0.7 16,0.2 24,-1.1 64,-6 16,-0.7 16,-0.2 24,1.1 64,6 16,0.7 16,0.2 24,-1.1 64,-6 16,-0.7 16,-0.2 24,1.1 64,6 16,0.7 16,0.2 24,-1.1 64,-6 16,-0.7 16,-0.2 24,1.1 64,6 24,0.9 16,-0.2 16,-0.9 64,-6 16,-0.7 16,-0.2 24,1.1 64,6 24,0.9 16,-0.2 16,-0.9 56,-5.4 16,-1 16,-0.5 16,0.2 16,0.9 56,5.4 16,1 16,0.5 16,-0.2 16,-0.9 56,-5.4 24,-1.3 24,0", S(0x59C9D7E6L), S(0x732A3F5BL)),
-        L(284f, 193f, P_8b75e7df, S(0xFFC9D7E6L), S(0xFF2A3F5BL)),
-        L(250.5f, 160.4f, P_32e65ae5, S(0xEB0B3550L), S(0xD9CFE6F2L)),
-        L(259.2f, 171f, P_aeb0743a, S(0x59FFFFFFL), S(0x40EEF6F8L)),
-        L(380f, 198f, P_83e0241f, S(0xFFC9D7E6L), S(0xFF2A3F5BL)),
-        L(378f, 187.6f, P_72c86de2, S(0xEB0B3550L), S(0xD9CFE6F2L)),
-        L(327.9f, 176.5f, P_cc259a08, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
-        L(474.4f, 176.2f, "l-19.6,-1.4 7.8,0.1 -16.4,-0.8 28.6,0 -2.6,0.7 5.9,0 -1.4,0.7 4.2,0 -0.2,0.6 2.3,0 2.8,1.1 -14.7,-1.1", S(0x6B7E9DC2L), S(0x9916283FL)),
-        L(455.7f, 182.1f, P_d84658f5, S(0x6B7E9DC2L), S(0x9916283FL)),
-        L(456.9f, 141.6f, P_6771c7a7, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
-        L(461.7f, 171f, P_0f843ec2, S(0xFF22504CL), S(0xFF0A2122L)),
-        L(456.9f, 141.6f, P_bb1ddffe, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
-        L(460.7f, 133.5f, P_942ae7b5, S(0xBFBACDE2L), S(0x992C425EL)),
-        L(445.5f, 176.1f, P_9e05a9c1, G(0f, 169.7f, 0f, 176.4f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 169.7f, 0f, 176.4f, 0f to 0xFF8FA8C4L, 0.5f to 0xFF8FA8C4L, 1f to 0x008FA8C4L)),
-        L(428f, 126.6f, P_52312f02, S(0xFF2E5E5AL), S(0xFF0F2B2CL)),
-        L(435.7f, 173.3f, P_93ae5e92, S(0xFF22504CL), S(0xFF0A2122L)),
-        L(428.8f, 125.5f, P_576bccf1, S(0xFFFFFFFFL), S(0xFF8FA8C4L)),
-        L(434.1f, 113.7f, P_13e486ba, S(0xBFBACDE2L), S(0x992C425EL)),
-        L(410f, 181.4f, P_db63d5b9, G(0f, 171.2f, 0f, 181.8f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 171.2f, 0f, 181.8f, 0f to 0xFF8FA8C4L, 0.5f to 0xFF8FA8C4L, 1f to 0x008FA8C4L)),
-    ),
-    parts = listOf(
-        sunPart(listOf(1), SceneBox(173.7f, 103.6f, 218.3f, 124.0f), listOf(SceneSpan(196f, 228f), SceneSpan(488f, 524f))),
-        ScenePart(ScenePartKind.Prop, listOf(16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27), SceneBox(410.3f, 102.4f, 474.3f, 177.1f), SceneBox(410.0f, 102.4f, 485.8f, 184.0f), 0.7f),
-    ),
-)
-
-/** Strength in the mountains: a kettlebell and a dumbbell (19 layers). */
-private fun localStrengthMountains(): ArtScene = ArtScene(
-    width = 600f, height = 216f,
-    layers = listOf(
-        L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFEEF6FBL, 0.6f to 0xFFD3E8F4L, 1f to 0xFFF8DCC0L), G(0f, 0f, 0f, 124f, 0f to 0xFF07111DL, 0.6f to 0xFF132A42L, 1f to 0xFF353A55L)),
-        L(223.8f, 122.3f, P_52c33d9e, G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 96f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
-        L(-420f, 92f, P_5cd198cf, S(0xFF8C9DB2L), S(0xFF2C3F57L)),
-        L(838.7f, 205f, P_cb22bd14, S(0xFF6A7E96L), S(0xFF213249L)),
-        L(-90f, 73.2f, P_d1d15208, S(0xF7FFFFFFL), S(0xE6BFD0E2L)),
-        L(-420f, 133.9f, P_0bc99d42, S(0xFF5C9A52L), S(0xFF173026L)),
-        L(-420f, 161.9f, P_2c182ebc, G(0f, 156f, 0f, 216f, 0f to 0xFFA7CF86L, 1f to 0xFF6FAE5EL), G(0f, 156f, 0f, 216f, 0f to 0xFF26463AL, 1f to 0xFF1C382EL)),
-        L(284f, 193f, P_8b75e7df, S(0xFF5C9A52L), S(0xFF173026L)),
-        L(250.5f, 160.4f, P_32e65ae5, S(0xEB0B3550L), S(0xD9CFE6F2L)),
-        L(259.2f, 171f, P_aeb0743a, S(0x59FFFFFFL), S(0x40EEF6F8L)),
-        L(380f, 198f, P_83e0241f, S(0xFF5C9A52L), S(0xFF173026L)),
-        L(378f, 187.6f, P_72c86de2, S(0xEB0B3550L), S(0xD9CFE6F2L)),
-        L(327.9f, 176.5f, P_cc259a08, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
-        L(461.1f, 168.6f, P_f22fac07, S(0xFF6B5440L), S(0xFF3E3024L)),
-        L(466.8f, 149.5f, P_3678c86a, S(0xFF2F6650L), S(0xFF143528L)),
-        L(460f, 127.8f, P_649eace2, S(0xFF245744L), S(0xFF0F2C21L)),
-        L(434.7f, 169.4f, P_d7693ef4, S(0xFF6B5440L), S(0xFF3E3024L)),
-        L(443.8f, 139.1f, P_6324f1b1, S(0xFF2F6650L), S(0xFF143528L)),
-        L(433f, 104.6f, P_fdff7a17, S(0xFF245744L), S(0xFF0F2C21L)),
-    ),
-    parts = listOf(
-        sunPart(listOf(1), SceneBox(168.1f, 98.0f, 223.9f, 124.0f), listOf(SceneSpan(216f, 220f))),
-        ScenePart(ScenePartKind.Prop, listOf(13, 14, 15, 16, 17, 18), SceneBox(413.6f, 104.6f, 472.2f, 178.0f), SceneBox(413.6f, 104.6f, 472.2f, 178.0f), 0.7f),
-    ),
-)
-
-/** Strength in the desert: a kettlebell and a dumbbell (22 layers). */
-private fun localStrengthDesert(): ArtScene = ArtScene(
-    width = 600f, height = 216f,
-    layers = listOf(
-        L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFFFF4E2L, 0.6f to 0xFFFFDDB2L, 1f to 0xFFFFBE8EL), G(0f, 0f, 0f, 124f, 0f to 0xFF06121FL, 0.6f to 0xFF0B2A44L, 1f to 0xFF3A3352L)),
-        L(228.1f, 123.9f, "l-64.2,0.1 0.5,-4.3 1.1,-4.1 0.8,-1.9 1.8,-3.8 1.1,-1.8 1.3,-1.7 2.7,-3.2 1.6,-1.4 3.3,-2.6 1.8,-1.1 3.8,-1.8 4,-1.4 2,-0.5 2.1,-0.3 4.2,-0.3 4.2,0.3 2.1,0.3 2,0.5 4,1.4 1.9,0.8 3.7,2.1 1.7,1.3 3.2,2.7 2.7,3.2 2.4,3.5 1,1.9 1.6,3.8 0.6,2.1 0.5,2", G(0f, 91.8f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL), G(0f, 91.8f, 0f, 124f, 0f to 0xFFFF9A4AL, 1f to 0xFFE8505BL)),
-        L(-420f, 115.7f, P_cebe04be, S(0xFFEDBB82L), S(0xFF55402FL)),
-        L(950.7f, 123.4f, "l-49.5,-0.7 -31.4,-2 -14.8,-2.5 1.6,-2.2 -11.5,-2.5 18.9,0.3 24,1.1 84,6.5 38.1,1.1m-438.9,0.2l-31.4,-2 -14.8,-2.5 1.6,-2.2 -11.5,-2.5 18.9,0.3 24,1.1 84,6.5 38.1,1.1 -59.4,0.9m-330,0l-49.5,-0.7 -31.4,-2 -14.8,-2.5 1.6,-2.2 -11.5,-2.5 18.9,0.3 24,1.1 84,6.5 38.1,1.1m-389.4,0.9l-49.5,-0.7 -31.4,-2 -14.8,-2.5 1.6,-2.2 -11.5,-2.5 18.9,0.3 24,1.1 84,6.5 38.1,1.1m-440.1,0.1l0,-6.9 66,5.3 24,1.2 20.1,0.3 -59.4,0.9", S(0x73D69552L), S(0x803B2B25L)),
-        L(-420f, 133.3f, P_d7d78185, S(0xFFE9B274L), S(0xFF584234L)),
-        L(-413.1f, 138f, "l-6.9,-0.1 0,-4.6 18,2 12,1 12,0.6 8.1,0.1 0,0m160.8,0.2l-22.8,-2.2 -10.8,-2.8 1.2,-2.4 -8.4,-2.8 15.9,0.4 12,0.9 18,1.9 30,3.8 18,1.9 12,0.8 14.1,0.3 -43.2,1m240,0l-36,-0.8 -22.8,-2.2 -10.8,-2.8 1.2,-2.4 -8.4,-2.8 15.9,0.4 12,0.9 18,1.9 30,3.8 18,1.9 12,0.8 14.1,0.3m196.8,1l-36,-0.8 -22.8,-2.2 -10.8,-2.8 1.2,-2.4 -8.4,-2.8 15.9,0.4 12,0.9 18,1.9 30,3.8 18,1.9 12,0.8 14.1,0.3m160.8,0.2l-22.8,-2.2 -10.8,-2.8 1.2,-2.4 -8.4,-2.8 15.9,0.4 12,0.9 18,1.9 30,3.8 18,1.9 12,0.8 14.1,0.3 -43.2,1m240,0l-36,-0.8 -22.8,-2.2 -10.8,-2.8 1.2,-2.4 -8.4,-2.8 15.9,0.4 12,0.9 18,1.9 30,3.8 18,1.9 12,0.8 14.1,0.3m189.9,0.9l-29.1,-0.7 -22.8,-2.2 -10.8,-2.8 1.2,-2.4 -8.4,-2.8 15.9,0.4 12,0.9 18,1.9 24,3.1", S(0x73D69552L), S(0x803B2B25L)),
-        L(-420f, 161.9f, P_2c182ebc, G(0f, 156f, 0f, 216f, 0f to 0xFFF4C98AL, 1f to 0xFFE3A963L), G(0f, 156f, 0f, 216f, 0f to 0xFF5E4537L, 1f to 0xFF47342CL)),
-        L(1020f, 177.7f, "l0,40.3 -1440,0 0,-31.2 24,-1.6 56,-6.3 24,-1.6 16,-0.3 24,1 72,7.6 16,1.1 16,0.3 16,-0.4 16,-1.1 64,-7 16,-1.1 16,-0.4 16,0.3 16,1 64,7 16,1.2 16,0.5 16,-0.2 16,-0.9 64,-7 16,-1.2 16,-0.7 16,0.2 16,0.8 72,7.6 16,1.1 16,0.3 16,-0.4 16,-1.1 64,-7 16,-1.1 16,-0.4 16,0.3 16,1 64,7 16,1.2 16,0.5 16,-0.2 16,-0.9 64,-7 16,-1.2 16,-0.7 16,0.2 16,0.8 72,7.6 16,1.1 16,0.3 16,-0.4 16,-1.1 56,-6.2 16,-1.4 24,-0.9", S(0x66D69552L), S(0x803B2B25L)),
-        L(-22.7f, 166f, P_ec172882, S(0x8C7F685AL), S(0x99443730L)),
-        L(284f, 193f, P_8b75e7df, S(0xFFD69552L), S(0xFF3B2B25L)),
-        L(250.5f, 160.4f, P_32e65ae5, S(0xEB0B3550L), S(0xD9CFE6F2L)),
-        L(259.2f, 171f, P_aeb0743a, S(0x59FFFFFFL), S(0x40EEF6F8L)),
-        L(380f, 198f, P_83e0241f, S(0xFFD69552L), S(0xFF3B2B25L)),
-        L(378f, 187.6f, P_72c86de2, S(0xEB0B3550L), S(0xD9CFE6F2L)),
-        L(327.9f, 176.5f, P_cc259a08, S(0xFFFF7A3DL), S(0xFFFF8A4AL)),
-        L(482.8f, 180.4f, P_beeeef66, S(0xFFA58B78L), S(0xFF57483FL)),
-        L(483f, 180f, P_9d0c8020, S(0xFF7F685AL), S(0xFF443730L)),
-        L(475.4f, 180.4f, P_2a9be69c, S(0xFFA58B78L), S(0xFF57483FL)),
-        L(475.5f, 180f, P_401df0c0, S(0xFF7F685AL), S(0xFF443730L)),
-        L(435.4f, 128.5f, P_3df2b8ee, S(0xFF8A6A48L), S(0xFF4E3A28L)),
-        L(454.2f, 119.7f, "l0.4,0.4 3.2,0.3 1.7,0.3 3,0.7 1.4,0.5 2.4,1 0.9,0.6 0.8,0.6 0.6,0.6 0.5,0.7 0.3,0.6 0,0.7 0,0.7 -0.3,0.6 -0.5,0.7 -0.6,0.6 -0.8,0.6 -0.9,0.6 -1.1,0.5 -1.3,0.5 -2.8,0.9 -3.3,0.6 -1.8,0.2 -1.8,0.2 -3.6,0.1 -1.9,0 -3.6,-0.3 -3.5,-0.5 -3,-0.7 -2.7,-1 -1.2,-0.6 -3,0 -0.8,0.6 -1.9,1.1 -1.1,0.4 -2.7,0.8 -1.5,0.3 -3.2,0.5 -1.6,0.1 -3.5,0.2 -3.4,-0.2 -3.3,-0.3 -3,-0.6 -2.7,-0.8 -2.1,-0.9 -0.9,-0.6 -0.8,-0.5 -0.5,-0.6 -0.5,-0.6 -0.2,-0.6 -0.1,-0.6 0.1,-0.7 0.2,-0.6 0.5,-0.6 0.5,-0.6 0.8,-0.5 0.9,-0.6 2.1,-0.9 1.3,-0.4 2.9,-0.7 2.9,-0.5 0.4,-0.9 0.5,-0.7 0.8,-0.7 1,-0.7 1.1,-0.7 1.4,-0.6 1.5,-0.6 3.4,-0.9 4,-0.8 4.3,-0.4 4.5,-0.2 4.5,0.2 4.3,0.4 4,0.8 3.4,0.9 1.5,0.6 1.4,0.6 1.1,0.7", S(0xFF8A9150L), S(0xFF3F4630L)),
-        L(404.3f, 132.9f, "l-1,-0.3 0.1,-0.6 0.2,-0.6 0.5,-0.6 0.5,-0.6 0.8,-0.5 0.9,-0.6 1,-0.5 1.1,-0.4 2.7,-0.8 1.5,-0.3 2.9,-0.5 0.4,-0.9 0.5,-0.7 0.8,-0.7 1,-0.7 1.1,-0.7 1.4,-0.6 1.5,-0.6 3.4,-0.9 4,-0.8 2.1,-0.2 4.5,-0.3 4.4,0 4.5,0.3 4.1,0.6 3.8,0.8 1.6,0.5 1.5,0.6 1.4,0.6 1.1,0.7 1,0.7 0.4,0.4 3.2,0.3 3.3,0.6 2.8,0.9 0.1,0 0,0.2 0,0.7 -0.3,0.6 -0.5,0.7 -0.6,0.6 -0.8,0.6 -0.9,0.6 -2.4,1 -2.8,0.9 -3.3,0.6 -1.8,0.2 -1.8,0.2 -3.6,0.1 -3.7,-0.1 -3.6,-0.4 -3.3,-0.6 -1.4,-0.4 -2.7,-1 -1.2,-0.6 -3,0 -0.8,0.6 -0.9,0.6 -2.1,0.9 -1.3,0.4 -2.9,0.7 -3.2,0.5 -1.6,0.1 -3.5,0.2 -3.4,-0.2 -1.6,-0.1 -3.2,-0.5", S(0xFF69723BL), S(0xFF313824L)),
-    ),
-    parts = listOf(
-        sunPart(listOf(1), SceneBox(163.9f, 93.8f, 228.1f, 124.0f), listOf(SceneSpan(20f, 136f), SceneSpan(236f, 272f), SceneSpan(288f, 468f), SceneSpan(564f, 580f))),
-        ScenePart(ScenePartKind.Prop, listOf(15, 16, 17, 18, 19, 20, 21), SceneBox(397.9f, 114.8f, 483.0f, 181.0f), SceneBox(397.9f, 114.8f, 483.0f, 181.0f), 0.7f),
-    ),
-)
-
-/** Indoor cardio in a temperate coast: a heartbeat line over the landscape (14 layers). */
-private fun localCardioCoast(): ArtScene = ArtScene(
-    width = 600f, height = 216f,
-    layers = listOf(
-        L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L), G(0f, 0f, 0f, 124f, 0f to 0xFF08131EL, 0.6f to 0xFF16293CL, 1f to 0xFF383B55L)),
-        L(327.9f, 124f, P_4e643fde, G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 96f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
-        L(1020f, 124f, "l0,35 -1440,0 0,-35", G(0f, 124f, 0f, 156f, 0f to 0xFF2F6F8CL, 0.5f to 0xFF4F9AAEL, 0.8f to 0xFF8CC6CBL, 1f to 0xFFCFE6E1L), G(0f, 124f, 0f, 156f, 0f to 0xFF0C3143L, 0.5f to 0xFF164A5FL, 0.8f to 0xFF2B6474L, 1f to 0xFF4C7F88L)),
-        L(325.3f, 129.9f, P_828485c1, S(0xCCFFB15AL), S(0x8CFF8A4AL)),
-        L(-29.2f, 142f, P_fbce9234, S(0xBFFFFFFFL), S(0x66E8FBFFL)),
-        L(266f, 127f, "l-10,3 -18,3 -698,0 0,-49 500,7 80,-1 50,3 30,4 16,7 12,3 12,8 8,2 8,6", S(0xFF6F9A73L), S(0xFF223B2EL)),
-        L(228f, 107f, "l6,4 -26,-2 -26,4 -32,-4 -50,6 -100,-4 -460,-1 0,-26 500,7 80,-1 50,3 30,4 16,7", S(0xFF8FB089L), S(0xFF2E4A3AL)),
-        L(267f, 124f, "l1.5,5.2 3.5,-4.2 4,1 2,5 -20,0 5,-8m-15,1l4,1 2,6 -11,0", S(0xFF77797AL), S(0xFF3A4046L)),
-        L(270f, 130.8f, "l16,-1 0.8,0.8 -0.8,0.8 -16,1 -20,-0.4 -24,2 -46,-0.4 -80,0.8 -560,-0.2 -0.8,-0.8 0.8,-0.8 560,0.2 80,-0.8 46,0.4 23.9,-2", S(0xE6FFFFFFL), S(0x8CE8FBFFL)),
-        L(-420f, 156.9f, "l32,0.5 56,-2.5 24,-0.4 80,3 16,-0.2 48,-2.3 24,-0.5 16,0.3 64,2.7 24,-0.4 40,-2 24,-0.6 24,0.5 48,2.3 16,0.2 80,-3 24,0.4 40,2 24,0.6 16,-0.3 64,-2.7 24,0.4 40,2 24,0.6 16,-0.2 48,-2.3 24,-0.5 16,0.3 64,2.7 24,-0.4 40,-2 24,-0.6 24,0.5 48,2.3 16,0.2 80,-3 24,0.4 40,2 24,0.6 24,-0.6 32,-1.6 0,62.7 -1440,0", S(0xFFC9B58EL), S(0xFF3D3833L)),
-        L(-420f, 158.4f, "l32,0.3 56,2.5 24,0.5 24,-0.4 56,-2.5 24,-0.5 24,0.3 56,2.5 24,0.6 24,-0.3 56,-2.5 24,-0.6 24,0.3 64,2.7 24,0.4 24,-0.5 56,-2.5 24,-0.4 24,0.5 56,2.5 24,0.4 24,-0.4 56,-2.5 24,-0.5 24,0.4 56,2.5 24,0.5 24,-0.4 56,-2.5 24,-0.5 24,0.3 56,2.5 24,0.6 24,-0.3 56,-2.5 24,-0.6 32,0.5 48,2.3 24,0.6 32,-0.5 40,-1.9 0,58.7 -1440,0", G(0f, 156f, 0f, 216f, 0f to 0xFFEEE0C4L, 1f to 0xFFD9C39CL), G(0f, 156f, 0f, 216f, 0f to 0xFF4C4640L, 1f to 0xFF35312EL)),
-        L(-420.2f, 157.9f, P_ba7f1657, S(0xF2FFFFFFL), S(0xBFE8FBFFL)),
-        L(236f, 107.6f, P_fdf2f446, S(0xF2E8505BL), S(0xF2F0606AL)),
-        L(356f, 100.8f, P_6af4875e, S(0xFFE8505BL), S(0xFFF0606AL)),
-    ),
-    parts = listOf(
-        sunPart(listOf(1, 3), SceneBox(272.1f, 98.0f, 327.9f, 124.0f), listOf(SceneSpan(272f, 276f), SceneSpan(288f, 300f), SceneSpan(320f, 580f))),
-    ),
-)
-
-/** Indoor cardio in the countryside: a heartbeat line over the landscape (19 layers). */
-private fun localCardioCountryside(): ArtScene = ArtScene(
-    width = 600f, height = 216f,
-    layers = listOf(
-        L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFF3F8FAL, 0.6f to 0xFFDDEEF3L, 1f to 0xFFFBE2C8L), G(0f, 0f, 0f, 124f, 0f to 0xFF08131EL, 0.6f to 0xFF16293CL, 1f to 0xFF383B55L)),
-        L(327.9f, 124f, P_4e643fde, G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 96f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
-        L(-420f, 121.6f, P_70393846, S(0xFFBCD9B0L), S(0xFF2B4560L)),
-        L(-420f, 134.1f, P_1609f755, S(0xFF93C287L), S(0xFF25403AL)),
-        L(260.3f, 124.3f, P_17c1c823, S(0xFF7A5A3CL), S(0xFF4E3A28L)),
-        L(266.4f, 119.7f, P_5bc91a7f, S(0xFF4F9A55L), S(0xFF1F4A35L)),
-        L(258f, 119.3f, "l0.7,0 1,0.3 1,-0.6 1.1,-0.1 1,0.3 0.7,0.5 0.7,1.4 -0.1,1.5 0.7,0.8 0.4,0.9 0,0.7 -0.2,0.8 -0.9,-0.1 -0.7,-0.4 -1.4,0.4 -1.3,-0.3 -0.9,0.5 -0.9,0 -0.7,-0.1 -0.8,-0.5 -0.6,-1 -0.1,-1 0.4,-1.1 0.7,-0.7 -0.1,-1.1", S(0xFF3B7F45L), S(0xFF173B2AL)),
-        L(269.7f, 121.1f, P_55d6d36c, S(0xFF7A5A3CL), S(0xFF4E3A28L)),
-        L(277.8f, 114.9f, P_1469d7be, S(0xFF4F9A55L), S(0xFF1F4A35L)),
-        L(266.7f, 114.4f, "l0.9,-0.1 1.3,0.4 1.4,-0.7 1.4,-0.1 1.4,0.4 0.9,0.6 0.6,0.9 0.4,1 0,1.1 -0.2,1 1,0.9 0.5,1.2 0,1 -0.3,1.1 -1.1,-0.1 -1.1,-0.6 -0.8,0.4 -1,0.2 -1.7,-0.5 -1.2,0.6 -1.3,0.2 -0.9,-0.3 -1,-0.7 -0.8,-1.3 -0.1,-1.2 0.5,-1.5 0.9,-0.9 -0.1,-1.5", S(0xFF3B7F45L), S(0xFF173B2AL)),
-        L(381.6f, 115.6f, P_05e741c9, S(0xFF7A5A3CL), S(0xFF4E3A28L)),
-        L(390.2f, 108.9f, P_0a8c9d69, S(0xFF4F9A55L), S(0xFF1F4A35L)),
-        L(390.3f, 109.7f, P_62626cd6, S(0xFF3B7F45L), S(0xFF173B2AL)),
-        L(397.1f, 117.8f, P_43014962, S(0xFF7A5A3CL), S(0xFF4E3A28L)),
-        L(403.8f, 112.7f, P_51aa23fb, S(0xFF4F9A55L), S(0xFF1F4A35L)),
-        L(403.8f, 113.3f, P_bed410ab, S(0xFF3B7F45L), S(0xFF173B2AL)),
-        L(-420f, 156f, P_81ea6d80, G(0f, 152f, 0f, 216f, 0f to 0xFF9FCC84L, 1f to 0xFF74B062L), G(0f, 152f, 0f, 216f, 0f to 0xFF28473AL, 1f to 0xFF1D382DL)),
-        L(236f, 107.6f, P_fdf2f446, S(0xF2E8505BL), S(0xF2F0606AL)),
-        L(356f, 100.8f, P_6af4875e, S(0xFFE8505BL), S(0xFFF0606AL)),
-    ),
-    parts = listOf(
-        sunPart(listOf(1), SceneBox(272.1f, 98.0f, 327.9f, 124.0f), listOf(SceneSpan(184f, 236f), SceneSpan(488f, 536f))),
-        ScenePart(ScenePartKind.Scenery, listOf(4, 5, 6), SceneBox(256.7f, 117.5f, 267.4f, 131.6f), SceneBox(256.7f, 117.5f, 267.4f, 131.6f), 1f),
-        ScenePart(ScenePartKind.Scenery, listOf(7, 8, 9), SceneBox(265.0f, 112.0f, 279.2f, 130.8f), SceneBox(265.0f, 112.0f, 279.2f, 130.8f), 1f),
-        ScenePart(ScenePartKind.Scenery, listOf(10, 11, 12), SceneBox(376.5f, 105.9f, 391.6f, 125.8f), SceneBox(376.5f, 105.9f, 391.6f, 125.8f), 1f),
-        ScenePart(ScenePartKind.Scenery, listOf(13, 14, 15), SceneBox(393.3f, 110.4f, 404.9f, 125.6f), SceneBox(393.3f, 110.4f, 404.9f, 125.6f), 1f),
-    ),
-)
-
-/** Indoor cardio in snow: a heartbeat line over the landscape (12 layers). */
-private fun localCardioWinter(): ArtScene = ArtScene(
-    width = 600f, height = 216f,
-    layers = listOf(
-        L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L), G(0f, 0f, 0f, 124f, 0f to 0xFF07101CL, 0.6f to 0xFF132540L, 1f to 0xFF2C3252L)),
-        L(322.3f, 124f, "l-44.6,0 0.7,-3.8 1.5,-4.1 2.3,-3.7 3,-3.2 3.6,-2.6 4,-1.8 2.8,-0.8 4.4,-0.4 4.4,0.4 4.2,1.3 3.8,2.1 2.4,1.8 3,3.2 2.3,3.7 1.1,2.7", G(0f, 101.6f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL), G(0f, 101.6f, 0f, 124f, 0f to 0xFFE8B080L, 1f to 0xFFB4646EL)),
-        L(-420f, 121.3f, P_5c7529ee, S(0xFFBACDE2L), S(0xFF2C425EL)),
-        L(55.2f, 105.3f, P_ae847b79, S(0xEB2E5E5AL), S(0xF20F2B2CL)),
-        L(53.4f, 107.7f, P_2e40b5b6, S(0xE6FFFFFFL), S(0xCC8FA8C4L)),
-        L(-420f, 133.4f, P_f0619879, S(0xFFEAF1F8L), S(0xFF3A526FL)),
-        L(71.1f, 124.6f, P_e3ad024a, S(0xEB2E5E5AL), S(0xF20F2B2CL)),
-        L(63.4f, 124.6f, P_d6bdaddc, S(0xE6FFFFFFL), S(0xCC8FA8C4L)),
-        L(-420f, 156f, P_81ea6d80, G(0f, 152f, 0f, 216f, 0f to 0xFFFFFFFFL, 1f to 0xFFE1EAF4L), G(0f, 152f, 0f, 216f, 0f to 0xFF47607FL, 1f to 0xFF2C4260L)),
-        L(1020f, 177.3f, "l0,40.7 -1440,0 0,-40.7 40,3.8 16,0.7 16,0.2 24,-1.1 64,-6 16,-0.7 16,-0.2 24,1.1 64,6 16,0.7 16,0.2 24,-1.1 64,-6 16,-0.7 16,-0.2 24,1.1 64,6 16,0.7 16,0.2 24,-1.1 64,-6 16,-0.7 16,-0.2 24,1.1 64,6 24,0.9 16,-0.2 16,-0.9 64,-6 16,-0.7 16,-0.2 24,1.1 64,6 24,0.9 16,-0.2 16,-0.9 56,-5.4 16,-1 16,-0.5 16,0.2 16,0.9 56,5.4 16,1 16,0.5 16,-0.2 16,-0.9 56,-5.4 24,-1.3 24,0", S(0x59C9D7E6L), S(0x732A3F5BL)),
-        L(236f, 107.6f, P_fdf2f446, S(0xF2E8505BL), S(0xF2F0606AL)),
-        L(356f, 100.8f, P_6af4875e, S(0xFFE8505BL), S(0xFFF0606AL)),
-    ),
-    parts = listOf(
-        sunPart(listOf(1), SceneBox(277.7f, 103.6f, 322.3f, 124.0f), listOf(SceneSpan(196f, 240f), SceneSpan(488f, 524f))),
-    ),
-)
-
-/** Indoor cardio in the mountains: a heartbeat line over the landscape (9 layers). */
-private fun localCardioMountains(): ArtScene = ArtScene(
-    width = 600f, height = 216f,
-    layers = listOf(
-        L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFEEF6FBL, 0.6f to 0xFFD3E8F4L, 1f to 0xFFF8DCC0L), G(0f, 0f, 0f, 124f, 0f to 0xFF07111DL, 0.6f to 0xFF132A42L, 1f to 0xFF353A55L)),
-        L(327.9f, 124f, P_4e643fde, G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L), G(0f, 96f, 0f, 124f, 0f to 0xFFF0A060L, 1f to 0xFFC85A5AL)),
-        L(-420f, 92f, P_5cd198cf, S(0xFF8C9DB2L), S(0xFF2C3F57L)),
-        L(838.7f, 205f, P_cb22bd14, S(0xFF6A7E96L), S(0xFF213249L)),
-        L(-90f, 73.2f, P_d1d15208, S(0xF7FFFFFFL), S(0xE6BFD0E2L)),
-        L(-420f, 133.9f, P_0bc99d42, S(0xFF5C9A52L), S(0xFF173026L)),
-        L(-420f, 156f, P_81ea6d80, G(0f, 152f, 0f, 216f, 0f to 0xFFA7CF86L, 1f to 0xFF6FAE5EL), G(0f, 152f, 0f, 216f, 0f to 0xFF26463AL, 1f to 0xFF1C382EL)),
-        L(236f, 107.6f, P_fdf2f446, S(0xF2E8505BL), S(0xF2F0606AL)),
-        L(356f, 100.8f, P_6af4875e, S(0xFFE8505BL), S(0xFFF0606AL)),
-    ),
-    parts = listOf(
-        sunPart(listOf(1), SceneBox(272.1f, 98.0f, 327.9f, 124.0f), listOf(SceneSpan(216f, 224f))),
-    ),
-)
-
-/** Indoor cardio in the desert: a heartbeat line over the landscape (11 layers). */
-private fun localCardioDesert(): ArtScene = ArtScene(
-    width = 600f, height = 216f,
-    layers = listOf(
-        L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFFFF4E2L, 0.6f to 0xFFFFDDB2L, 1f to 0xFFFFBE8EL), G(0f, 0f, 0f, 124f, 0f to 0xFF06121FL, 0.6f to 0xFF0B2A44L, 1f to 0xFF3A3352L)),
-        L(332.1f, 123.9f, P_e240dcfc, G(0f, 91.8f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL), G(0f, 91.8f, 0f, 124f, 0f to 0xFFFF9A4AL, 1f to 0xFFE8505BL)),
-        L(-420f, 115.7f, P_cebe04be, S(0xFFEDBB82L), S(0xFF55402FL)),
-        L(1010.1f, 122.5f, P_ca0b1a76, S(0x73D69552L), S(0x803B2B25L)),
-        L(-420f, 133.3f, P_d7d78185, S(0xFFE9B274L), S(0xFF584234L)),
-        L(-326.7f, 138f, P_0c046f76, S(0x73D69552L), S(0x803B2B25L)),
-        L(-420f, 156f, P_81ea6d80, G(0f, 152f, 0f, 216f, 0f to 0xFFF4C98AL, 1f to 0xFFE3A963L), G(0f, 152f, 0f, 216f, 0f to 0xFF5E4537L, 1f to 0xFF47342CL)),
-        L(1020f, 173.7f, "l0,44.3 -1440,0 0,-35.2 24,-1.6 56,-6.3 24,-1.6 16,-0.3 24,1 72,7.6 16,1.1 16,0.3 16,-0.4 16,-1.1 64,-7 16,-1.1 16,-0.4 16,0.3 16,1 64,7 16,1.2 16,0.5 16,-0.2 16,-0.9 64,-7 16,-1.2 16,-0.7 16,0.2 16,0.8 72,7.6 16,1.1 16,0.3 16,-0.4 16,-1.1 64,-7 16,-1.1 16,-0.4 16,0.3 16,1 64,7 16,1.2 16,0.5 16,-0.2 16,-0.9 64,-7 16,-1.2 16,-0.7 16,0.2 16,0.8 72,7.6 16,1.1 16,0.3 16,-0.4 16,-1.1 56,-6.2 16,-1.4 24,-0.9", S(0x66D69552L), S(0x803B2B25L)),
-        L(-22.7f, 166f, P_ec172882, S(0x8C7F685AL), S(0x99443730L)),
-        L(236f, 107.6f, P_fdf2f446, S(0xF2E8505BL), S(0xF2F0606AL)),
-        L(356f, 100.8f, P_6af4875e, S(0xFFE8505BL), S(0xFFF0606AL)),
-    ),
-    parts = listOf(
-        sunPart(listOf(1), SceneBox(267.9f, 93.8f, 332.1f, 124.0f), listOf(SceneSpan(20f, 96f), SceneSpan(276f, 296f), SceneSpan(328f, 428f))),
     ),
 )
 
@@ -1806,14 +1496,10 @@ internal const val P_25f91fa0 = "l-0.9,0 3.4,8.7 -1.7,0 4.2,8.6 -22.4,0 4.2,-8.6
 internal const val P_2a924128 = "l0,2 -1440,0 0,-2"
 internal const val P_2a9be69c = "l-17.4,0 -0.2,-0.2 0,-0.4 1.4,-5.4 0.2,-0.4 5.5,-4.1 0.3,-0.1 0.3,0 6.1,2.1 0.3,0.1 0.1,0.2 3.4,7.5 0.1,0.3"
 internal const val P_2c1630f8 = "l0.2,1.6 0,0.8 -0.2,0.8 -0.4,1.4 1.2,1 0.5,0.5 0.9,1.3 0.3,0.6 0.4,1.4 0.1,0.8 0,1.4 -0.3,1.5 -0.2,0.6 -0.7,1.3 -0.5,0.6 -1,1.1 -1.2,0.8 -1.4,0.5 -1.4,0.3 -0.7,0.1 -0.8,-0.1 -1.4,-0.3 -1.4,-0.5 -0.9,-0.6 -1.1,0.5 -0.7,0.3 -1.5,0.3 -0.8,0 -0.8,0 -1.5,-0.3 -0.7,-0.3 -0.9,-0.4 -1.3,0.9 -1.3,0.5 -1.4,0.3 -1.4,0 -1.3,-0.3 -1.3,-0.5 -0.6,-0.4 -0.6,-0.4 -1,-1 -0.7,-1.1 -0.6,-1.3 -0.1,-0.7 -0.2,-1.4 0.2,-1.4 0.4,-1.3 0.6,-1.3 0.9,-1 1.2,-1 -0.3,-0.9 -0.1,-1.7 0,-0.8 0.3,-1.6 0.7,-1.6 0.9,-1.4 1.2,-1.2 1.4,-0.9 1.5,-0.6 0.9,-0.3 1.6,-0.1 1.7,0.1 0.8,0.3 1.4,0.5 0.8,-0.6 0.7,-0.4 1.5,-0.6 1.6,-0.3 1.6,0 0.8,0.1 1.5,0.4 0.8,0.4 1.3,0.9 0.6,0.5 0.5,0.6 0.9,1.3 0.6,1.5"
-internal const val P_2c182ebc = "l16,1 16,0 16,-1 40,-4 24,-0.9 24,1.4 40,4 16,0.6 16,-0.4 48,-4.6 24,-1 16,0.6 48,4.6 16,0.8 24,-0.8 40,-4 24,-1.2 24,1 48,4.6 16,0.4 16,-0.6 40,-4 24,-1.4 24,0.9 40,4 24,1.1 16,-0.5 48,-4.6 16,-0.8 24,0.6 40,4 24,1.3 16,-0.4 48,-4.6 24,-1 16,0.6 48,4.6 16,0.8 24,-0.8 40,-4 24,-1.2 24,1 48,4.6 16,0.4 16,-0.6 40,-4 24,-1.4 24,0.9 40,4 24,1.1 24,-1.1 32,-3.3 0,59.4 -1440,0"
 internal const val P_2e40b5b6 = "l-1.1,0.2 1.2,-2.8 -0.7,0.2 1.5,-5.2 0.5,2.1 -0.4,1 0.5,1.9m-13.9,3.2l-1.1,0.2 1.2,-2.8 -0.7,0.2 1.5,-5.2 0.4,2.1 -0.4,1 0.6,1.9m-10.1,3.3l-1.1,0.2 1.2,-2.9 -0.7,0.2 1.5,-5.2 0.5,2.2 -0.4,1 0.6,1.9m29.3,-0.5l-1,1.8 -0.8,0.1 0.8,-2 -0.4,0.2 1,-3.6 0.3,1.5 -0.3,0.7m11.5,1.6l-1,1.7 -0.8,0.2 0.8,-1.9 -0.4,0.1 1,-3.4 0.3,1.4 -0.3,0.7m-46.9,4.5l-1.1,0.2 1.2,-2.7 -0.6,0.2 1.4,-4.9 0.4,2 -0.4,1 0.6,1.8m19.8,0.9l-0.7,0.1 0.7,-1.7 -0.4,0.1 0.9,-3.2 0.3,1.3 -0.2,0.6 0.3,1.2m48.5,3.5l-0.8,0.1 0.8,-1.9 -0.4,0.1 1,-3.5 0.3,1.5 -0.3,0.6 0.4,1.3m3,2.2l-0.8,0.2 0.9,-2.1 -0.5,0.1 1.1,-3.9 0.3,1.6 -0.3,0.8 0.5,1.4m-85,1l-0.9,1.5 -0.6,0.1 0.7,-1.6 -0.4,0.1 0.9,-3 0.2,1.2 -0.2,0.6m-29.2,4.6l-1.5,2.5 -1.1,0.2 1.2,-2.7 -0.7,0.1 1.5,-5 0.4,2.1 -0.4,1m-2.9,1l0.2,1.1 -0.2,0.5 0.3,1 -0.8,1.3 -0.6,0.1 0.6,-1.4 -0.3,0.1m-3.7,-2.9l0.3,1.4 -0.3,0.6 0.4,1.2 -1,1.6 -0.7,0.2 0.8,-1.8 -0.4,0.1m-21.7,-1.4l0.4,1.8 -0.4,0.8 0.5,1.6 -1.3,2.2 -0.9,0.2 1,-2.4 -0.6,0.1m-11,3.5l-1.1,0.2 1.2,-2.8 -0.6,0.1 1.4,-5.1 0.5,2.2 -0.4,0.9 0.5,1.9m6.8,1.7l-0.6,0.1 0.6,-1.5 -0.3,0.1 0.8,-2.7 0.2,1.2 -0.2,0.5 0.3,1m-14.2,0.7l-1.3,2.2 -0.9,0.2 1,-2.4 -0.5,0.2 1.2,-4.3 0.4,1.8 -0.4,0.8m167.6,-9.9l-1.3,2.2 -1,0.2 1.1,-2.5 -0.6,0.2 1.3,-4.5 0.4,1.9 -0.4,0.8m11.4,3.8l1.2,-4.1 0.4,1.7 -0.3,0.8 0.4,1.5 -1.2,2.1 -0.9,0.2 1,-2.3m-7.7,-3.1l0.2,1.2 -0.2,0.5 0.3,1 -0.8,1.3 -0.6,0.1 0.7,-1.5 -0.4,0.1m4.2,0.6l0.7,-2.6 0.3,1.1 -0.2,0.5 0.3,1 -0.8,1.3 -0.6,0.1 0.6,-1.5m17.2,4.1l-1.2,0.3 1.2,-2.9 -0.6,0.2 1.5,-5.2 0.4,2.2 -0.4,1 0.6,1.8m3.4,1.2l1.5,-5.1 0.5,2.1 -0.4,1 0.5,1.8 -1.5,2.6 -1.1,0.2 1.2,-2.8m141.9,1.7l-1.1,1.9 -0.8,0.2 0.8,-2.1 -0.4,0.1 1.1,-3.8 0.3,1.6 -0.3,0.7m-132.7,3.8l-0.8,0.1 0.9,-2 -0.5,0.2 1,-3.6 0.4,1.5 -0.3,0.7 0.4,1.3m8,3.2l-1.1,0.2 1.1,-2.7 -0.6,0.2 1.4,-4.9 0.5,2 -0.4,0.9 0.5,1.8m116.7,1.4l-0.6,0.2 0.7,-1.7 -0.4,0.1 0.9,-3 0.2,1.2 -0.2,0.6 0.3,1.1m-109.5,1.2l-1.5,2.5 -1.1,0.3 1.2,-2.8 -0.7,0.2 1.5,-5.1 0.4,2.1 -0.4,1m-13.1,2.6l-0.6,0.1 0.7,-1.6 -0.4,0.1 0.9,-2.9 0.2,1.2 -0.2,0.5 0.3,1.1m101.1,2l-1.3,2.1 -1,0.2 1,-2.4 -0.5,0.2 1.2,-4.3 0.4,1.8 -0.3,0.8m-91.8,-1.8l0.2,1.2 -0.2,0.6 0.3,1 -0.9,1.4 -0.6,0.2 0.7,-1.6 -0.4,0.1m10.8,0.6l-1.2,2 -0.9,0.2 1,-2.3 -0.5,0.2 1.1,-4.1 0.4,1.7 -0.3,0.8m5.1,2.6l-0.9,1.5 -0.7,0.2 0.7,-1.8 -0.4,0.2 0.9,-3.2 0.3,1.4 -0.3,0.5m73,-1.7l0.3,1.3 -0.3,0.5 0.4,1.1 -0.9,1.5 -0.7,0.2 0.7,-1.7 -0.3,0.1m112.9,-12.4l-1.1,0.2 1.2,-2.8 -0.6,0.2 1.5,-5.2 0.4,2.2 -0.4,1 0.6,1.8m-7,0.4l-1.4,2.3 -1,0.2 1.1,-2.6 -0.6,0.2 1.3,-4.7 0.4,2 -0.3,0.9m-4.7,1.9l-1.3,2.3 -1,0.2 1,-2.5 -0.5,0.2 1.3,-4.5 0.4,1.9 -0.4,0.8m22.4,3.8l-1,0.2 1,-2.4 -0.5,0.1 1.3,-4.4 0.3,1.9 -0.3,0.8 0.5,1.6m5.7,0.3l-1.3,2.2 -0.9,0.2 1,-2.4 -0.6,0.1 1.3,-4.3 0.3,1.8 -0.3,0.8m-37,1.9l1.3,-4.4 0.4,1.9 -0.4,0.8 0.5,1.6 -1.3,2.2 -0.9,0.2 1,-2.5m-6.6,-4.1l0.4,2 -0.4,0.9 0.5,1.7 -1.4,2.3 -1,0.2 1.1,-2.6 -0.6,0.2m51.2,-4.4l0.4,1.8 -0.3,0.8 0.4,1.6 -1.3,2.2 -0.9,0.1 1,-2.3 -0.5,0.1m-56.3,-3.8l0.4,1.9 -0.4,0.9 0.5,1.7 -1.3,2.4 -1.1,0.2 1.1,-2.6 -0.6,0.2m41.9,-0.9l0.8,-2.6 0.2,1.1 -0.2,0.5 0.3,1 -0.8,1.3 -0.5,0.1 0.6,-1.5m27.7,1.2l1.3,-4.4 0.4,1.9 -0.4,0.8 0.5,1.6 -1.3,2.2 -1,0.2 1,-2.4m-6,0l1,-3.6 0.3,1.5 -0.2,0.7 0.3,1.3 -1,1.8 -0.8,0.1 0.8,-1.9m-79.7,-1.5l0.4,1.6 -0.3,0.8 0.4,1.4 -1.2,2 -0.8,0.2 0.9,-2.2 -0.5,0.1m-7.2,0.6l-1.6,2.6 -1.1,0.2 1.2,-2.8 -0.7,0.1 1.6,-5.2 0.4,2.2 -0.4,1m-3.9,-0.3l0.4,1.6 -0.3,0.7 0.4,1.3 -1.1,1.9 -0.8,0.2 0.8,-2.1 -0.4,0.1m-5.7,2.7l-1,0.2 1,-2.5 -0.5,0.2 1.3,-4.6 0.4,1.9 -0.4,0.9 0.5,1.7m-8.2,3.3l-1.1,0.3 1.2,-2.9 -0.7,0.2 1.6,-5.2 0.4,2.1 -0.4,1 0.6,1.9m124.5,-4.1l-1.4,2.4 -1.1,0.2 1.2,-2.7 -0.6,0.2 1.4,-4.8 0.4,2 -0.4,0.9m-5.5,-2.4l0.4,1.7 -0.3,0.7 0.4,1.5 -1.2,2 -0.8,0.2 0.9,-2.2 -0.5,0.1m15.3,1.6l-1.3,2.2 -1,0.2 1,-2.4 -0.5,0.1 1.3,-4.4 0.3,1.8 -0.3,0.9m10.7,5.7l-0.9,0.2 1,-2.4 -0.6,0.1 1.3,-4.4 0.4,1.9 -0.3,0.8 0.4,1.6m-4.9,-0.1l-1,1.6 -0.6,0.1 0.7,-1.7 -0.4,0.1 0.9,-3.1 0.3,1.3 -0.3,0.6m10.9,2l-1.4,2.3 -1,0.2 1.1,-2.6 -0.6,0.2 1.4,-4.7 0.4,2 -0.4,0.9m8.8,5.6l-1,0.2 1,-2.4 -0.5,0.2 1.2,-4.4 0.4,1.8 -0.3,0.9 0.4,1.5m4.8,0.8l-1.3,2.2 -0.9,0.2 1,-2.4 -0.6,0.2 1.3,-4.3 0.4,1.8 -0.4,0.8m-7.6,-1.5l0.2,1.2 -0.2,0.5 0.3,1 -0.8,1.3 -0.6,0.2 0.7,-1.5 -0.4,0.1m11.9,3.1l-0.7,0.1 0.7,-1.7 -0.4,0.1 0.9,-3.3 0.3,1.4 -0.2,0.6 0.3,1.2m91.4,2.7l1.2,-4.2 0.4,1.7 -0.3,0.8 0.4,1.5 -1.2,2.1 -0.9,0.2 1,-2.3m-77.8,-0.1l0.9,-3.2 0.3,1.3 -0.3,0.6 0.4,1.2 -1,1.5 -0.6,0.2 0.7,-1.8m70,3.2l-0.7,0.2 0.8,-2 -0.5,0.1 1.1,-3.6 0.3,1.5 -0.3,0.7 0.4,1.3m-53,0.4l1,-3.6 0.3,1.5 -0.2,0.7 0.4,1.3 -1.1,1.9 -0.8,0.1 0.8,-2m54.8,-0.2l0.8,-2.9 0.2,1.2 -0.2,0.6 0.3,1 -0.8,1.5 -0.6,0.1 0.6,-1.6m-49.9,2.5l-0.7,0.2 0.8,-1.8 -0.4,0.1 0.9,-3.3 0.3,1.4 -0.3,0.6 0.4,1.2m19.5,0.5l-1,1.7 -0.7,0.2 0.8,-1.9 -0.4,0.1 0.9,-3.3 0.3,1.4 -0.2,0.6m111.7,-13.1l-1.5,2.4 -1,0.2 1.1,-2.7 -0.6,0.2 1.4,-4.8 0.4,2 -0.4,0.9m9.5,3.2l-0.7,0.1 0.8,-1.8 -0.4,0.1 0.9,-3.3 0.3,1.4 -0.3,0.6 0.4,1.2m-6.7,2.2l-0.7,0.2 0.8,-1.9 -0.4,0.1 0.9,-3.3 0.3,1.4 -0.2,0.6 0.3,1.2m-9.9,2.7l-0.8,0.2 0.9,-2.1 -0.5,0.2 1.1,-3.9 0.3,1.6 -0.3,0.8 0.4,1.3m-10.6,0.8l-1.6,2.6 -1.1,0.2 1.2,-2.8 -0.7,0.1 1.5,-5.2 0.5,2.2 -0.4,1m7.3,1.6l-1.1,2 -0.9,0.2 0.9,-2.2 -0.5,0.1 1.2,-3.9 0.3,1.7 -0.3,0.7m-11.4,3.1l-1.2,2 -0.9,0.2 0.9,-2.2 -0.4,0.2 1.1,-4 0.3,1.7 -0.3,0.7m-5.5,4.2l-0.9,0.2 1,-2.4 -0.6,0.2 1.2,-4.2 0.4,1.7 -0.3,0.8 0.4,1.6m-7.3,3.1l-0.8,0.2 0.8,-2 -0.4,0.1 1,-3.6 0.3,1.5 -0.2,0.7 0.3,1.3m-9.6,0.9l-1.5,2.5 -1.1,0.2 1.2,-2.7 -0.7,0.1 1.5,-4.9 0.4,2.1 -0.4,0.9m6.5,1.7l-1,1.7 -0.7,0.1 0.8,-1.8 -0.4,0.1 0.9,-3.2 0.3,1.4 -0.3,0.6m-10,2.3l-1.2,2.2 -1,0.1 1,-2.3 -0.5,0.1 1.2,-4.2 0.4,1.8 -0.3,0.8m-8.6,4.9l-0.9,0.2 1,-2.3 -0.6,0.1 1.3,-4.2 0.3,1.7 -0.3,0.9 0.5,1.5m4.6,-2.5l0.2,1.1 -0.2,0.5 0.3,0.9 -0.8,1.4 -0.6,0.1 0.6,-1.5 -0.3,0.1m-10.9,1l-1.2,2.1 -0.9,0.2 0.9,-2.3 -0.5,0.2 1.2,-4.2 0.4,1.8 -0.3,0.7m-3.8,-1.2l0.3,1.6 -0.3,0.6 0.4,1.3 -1,1.9 -0.8,0.1 0.8,-2 -0.4,0.2m-4.5,0.6l-1.1,1.9 -0.8,0.1 0.9,-2 -0.5,0.1 1.1,-3.7 0.3,1.5 -0.3,0.7"
-internal const val P_32e65ae5 = "l-1.2,-0.1 -0.4,-1.7 -0.3,-3.5 0.5,-2.6 0.9,-2.4 1.4,-2.3 1.8,-1.9 2.1,-1.5 2.4,-1.1 2.5,-0.6 2.7,-0.1 1.7,0.3 2.5,0.7 2.3,1.3 1.4,1 1.8,2 1,1.4 1.1,2.4 0.7,3.4 -0.1,2.6 -0.6,2.4 -0.3,0.3 -0.9,0 3.1,2.8 1.5,2 1.3,2.2 1.3,3.6 0.5,2.5 0.2,2.5 -0.4,3.8 -0.6,2.4 -1,2.4 -1.3,2.2 -1.5,2 -2.8,2.6 -1.6,1 -20.5,0 -2.5,-1.8 -2.6,-2.8 -2,-3.2 -1.3,-3.6 -0.7,-3.7 0.2,-3.8 0.8,-3.7 1.6,-3.5 2.2,-3.1m7.7,-5.4l3.1,-0.8 3.8,-0.4 3.8,0.4 3.1,0.9 0.2,-1.9 -0.2,-1.8 -0.5,-1.3 -0.8,-1.2 -0.9,-1 -1.2,-0.8 -1.2,-0.6 -1.4,-0.3 -1.4,-0.1 -1.3,0.2 -1.3,0.5 -1.2,0.8 -1,0.9 -0.8,1.2 -0.6,1.2 -0.3,1.4 -0.1,1.4"
+internal const val P_2f242e04 = "l-44.3,0 -0.6,-0.3 -0.3,-0.6 0.3,-0.6 0.6,-0.3 44,0 0.5,0.2 0.4,0.6 -0.2,0.6m-12.4,5.4l-32.3,0 -0.6,-0.3 -0.3,-0.6 0.3,-0.6 0.6,-0.3 32,0 0.5,0.2 0.4,0.6 -0.2,0.6m0.6,5.4l-22.3,0 -0.6,-0.3 -0.3,-0.6 0.3,-0.6 0.6,-0.3 22,0 0.5,0.2 0.4,0.6 -0.2,0.6m-10.4,5.4l-14.3,0 -0.6,-0.3 -0.3,-0.6 0.3,-0.6 0.6,-0.3 14,0 0.5,0.2 0.4,0.6 -0.2,0.6"
 internal const val P_3678c86a = "l-1,0 3.7,9.5 -1.8,0 4.5,9.6 -24.4,0 4.5,-9.6 -1.8,0 3.7,-9.5 -1,0 6.8,-21.7"
 internal const val P_38d3d5a4 = "l137.6,-1.4 94.3,-4.4 47.7,-1.7 42.7,-1 53.6,-0.4 420,-0.7 2.1,0.5 1.2,0.8 0.8,1.2 0.5,2.1 -0.5,2.1 -0.8,1.2 -1.2,0.8 -2.1,0.5 -325.5,0.8 -148.1,1.2 -31.5,0.8 -58.9,2.5 -73.2,4.3 -30.9,1.2 -196.4,3.9 -575.5,1.3 -3,-0.7 -1.7,-1.2 -1.6,-2.7 -0.3,-2 0.3,-2 1.6,-2.7 1.7,-1.2 3,-0.7 540,-0.9 60.9,-0.5"
-internal const val P_3a1c85f2 = "l0.1,0.8 0,1.8 -0.1,0.9 -0.5,1.5 1.4,1.1 0.5,0.6 0.9,1.3 0.4,0.7 0.4,1.6 0.2,1.6 0,0.8 -0.2,0.8 -0.4,1.5 -0.8,1.4 -0.5,0.7 -1.1,1.1 -1.3,0.9 -1.5,0.6 -1.6,0.3 -0.8,0.1 -0.8,-0.1 -1.6,-0.3 -1.5,-0.6 -1,-0.7 -1.2,0.6 -0.8,0.3 -1.7,0.4 -0.8,0 -0.8,0 -1.7,-0.4 -0.8,-0.3 -1,-0.4 -0.7,0.6 -0.7,0.4 -1.4,0.5 -1.5,0.3 -1.6,0 -0.7,-0.1 -1.5,-0.4 -1.3,-0.7 -1.2,-1 -0.5,-0.6 -0.9,-1.3 -0.3,-0.6 -0.5,-1.5 -0.1,-1.5 0.1,-1.6 0.5,-1.4 0.7,-1.4 1,-1.2 1.3,-1 -0.3,-1 -0.2,-1.8 0.2,-1.9 0.2,-0.9 0.7,-1.6 1.1,-1.6 1.3,-1.3 1.5,-1 0.8,-0.4 1.8,-0.5 1.8,-0.2 1.8,0.2 0.9,0.2 1.6,0.6 0.9,-0.7 0.7,-0.4 1.7,-0.7 1.7,-0.3 1.8,0 0.8,0.1 1.7,0.5 0.8,0.4 1.5,1 0.6,0.6 0.6,0.6 1,1.5 0.4,0.8"
-internal const val P_3df2b8ee = "l0.4,0 0.5,0.1 0.2,0.4 0.1,0.4 -0.6,24.1 16.5,-23.3 0.5,-0.3 0.5,0 0.5,0.3 0.2,0.6 -0.2,0.5 -17.6,28.1 -0.5,19.1 -0.1,0.4 -0.4,0.8 -0.7,0.7 -0.8,0.4 -0.9,0.2 -0.5,-0.1 -0.8,-0.3 -0.8,-0.5 -0.3,-0.4 -0.4,-0.8 -0.2,-0.9 2.3,-18.6 -19,-26.7 -0.1,-0.6 0.1,-0.6 0.4,-0.2 0.5,-0.1 0.6,0.2 18.4,23.2 1.6,-25.3 0.1,-0.5"
-internal const val P_401df0c0 = "l-0.2,0.4 -4.3,0 -6.9,-9.9 0.8,-0.6 0.3,-0.1 0.3,0 6.1,2.1 0.3,0.1 0.1,0.2 3.4,7.5"
 internal const val P_43014962 = "l1.6,1.8 0.1,-1 0.2,-0.2 0.4,0 0.1,0.3 0.1,1.1 1.3,-2 0.4,0.1 -1.7,3 0.1,4.2 -0.5,0.5 -0.5,0 -0.4,-0.5 0.3,-4.6 -1.6,-2.4"
 internal const val P_45f24dd4 = "l0,0.2 -0.2,0.3 -0.2,0.1 -0.3,0.1 -0.3,-0.1 -0.2,-0.1 -0.2,-0.3 0,-0.2 0,-13 0,-0.2 0.2,-0.3 0.2,-0.1 0.3,-0.1 0.3,0.1 0.2,0.1 0.2,0.3"
 internal const val P_48551f8c = "l0.3,0 0.3,0.1 4.1,5.3 0.2,-2.7 0.1,-0.3 0.4,-0.4 0.3,-0.2 0.6,0 0.5,0.2 0.3,0.4 0.1,0.3 0.1,3.4 4.1,-6 0.3,-0.1 0.3,0 0.2,0.1 0.3,0.3 -0.1,0.5 -5,8.6 0.2,12.5 -0.4,0.9 -0.4,0.4 -0.6,0.3 -0.9,0.1 -0.9,-0.4 -0.6,-0.7 -0.2,-0.6 0.9,-13.9 -4.9,-7.2 -0.1,-0.3 0.1,-0.3 0.2,-0.2"
@@ -1840,26 +1526,21 @@ internal const val P_63a211dd = "l-3.5,5.7 -3.5,0 -0.1,-0.4 0,-0.3 2.1,-4.1 0.2,
 internal const val P_649eace2 = "l6.8,21.7 -1,0 3.7,9.5 -1.8,0 4.5,9.6 -12.2,0"
 internal const val P_671cb66a = "l-9.7,-2.1 5.3,0.4 -11.9,-2.4 7,0.3 -13.9,-2.5 26,0 -3.2,2.3 5.4,-0.1 -2.1,2.1 3.8,-0.1 -1,2.1 2.2,-0.2 1.3,3.3 -12.2,-3.3"
 internal const val P_6771c7a7 = "l-0.8,1 -2,0 2.8,-6.8 3.1,-9.4 3.1,9.4 2.8,6.8 -2.2,-1.6 -0.5,0.7 1.5,3.2 4.3,7.2 -3.4,-1.7 -1.1,1.2 1.6,2.7 5.6,7.8 -4.5,-1.9 -1.6,1.6 1.8,2.9 6.9,8.3 -5.4,-2 -2.9,2.4 -4.3,-2.4 -3.7,2.4 -4.3,-2.4 -3.1,2 -4.9,0 6.9,-8.3 2.6,-4.2 -0.3,-0.3 -2.6,1.9 -4,0 5.6,-7.8 2.2,-3.8 -0.1,-0.1 -2,1.7 -3,0 4.3,-7.2"
-internal const val P_6af4875e = "l0.5,-0.9 1.1,-1.1 1.4,-0.7 2.3,-0.5 1.5,0.2 1.5,0.6 1.7,1.5 1.1,2.1 0.2,1.6 -0.3,1.8 -1,1.9 -1.1,1.1 -1,0.6 -7.9,9 -7.9,-9 -1,-0.6 -1.1,-1.1 -1,-1.9 -0.3,-1.8 0.2,-1.6 1.1,-2.1 1.7,-1.5 1.5,-0.6 1.5,-0.2 2.3,0.5 2,1.3"
 internal const val P_6b79231d = "l10,-4 8,-6 8,-2 12,-8 12,-3 16,-7 30,-4 50,-3 80,1 500,-7 0,49 -698,0 -18,-3"
 internal const val P_6efed589 = "l6.2,19.9 -0.9,0 3.4,8.7 -1.7,0 4.2,8.6 -11.2,0"
 internal const val P_70393846 = "l16,1 16,0.4 24,-0.8 24,-2.2 64,-8 24,-1.7 16,-0.3 16,0.5 24,1.9 56,7.1 24,2.4 24,1.1 16,-0.2 16,-0.9 16,-1.5 72,-8.8 16,-1.1 16,-0.5 16,0.3 24,1.7 56,7 24,2.6 24,1.3 16,0 16,-0.7 16,-1.4 72,-8.8 24,-1.7 16,-0.3 16,0.5 24,1.9 72,8.8 24,1.6 16,0.2 16,-0.6 24,-2 72,-8.8 16,-1.1 16,-0.5 16,0.3 16,0.9 24,2.5 56,7.1 24,1.8 16,0.4 16,-0.4 24,-1.8 64,-8 24,-2.1 24,-0.7 24,0.9 32,3.3 0,103.8 -1440,0"
 internal const val P_71263fa5 = "l6.2,-19.9 0,37.2 -11.2,0 4.2,-8.6 -1.7,0 3.4,-8.7"
-internal const val P_72c86de2 = "l-52,0 -1.1,-0.5 -0.5,-1.1 0.5,-1.1 1.1,-0.5 52,0 1.1,0.5 0.5,1.1 -0.5,1.1"
 internal const val P_73bb69c5 = "l-0.7,0.9 -1.8,0 2.6,-6.2 2.8,-8.6 2.8,8.6 2.6,6.2 -2,-1.5 -0.5,0.7 1.4,2.9 3.9,6.5 -3.1,-1.5 -1,1.1 1.4,2.4 5.1,7.2 -4,-1.7 -1.5,1.4 1.7,2.6 6.2,7.6 -4.9,-1.8 -2.6,2.2 -3.9,-2.2 -3.4,2.2 -3.9,-2.2 -2.9,1.8 -4.4,0 6.2,-7.6 2.5,-3.8 -0.4,-0.2 -2.3,1.7 -3.6,0 5.1,-7.2 1.9,-3.5 0,0 -1.8,1.5 -2.8,0 3.9,-6.5"
 internal const val P_7980662b = "l-47.8,0 0.7,-4.2 1.7,-4.4 2.5,-4 3.2,-3.4 3.8,-2.8 4.3,-1.9 4.6,-1.1 3.1,-0.2 4.7,0.5 4.5,1.3 2.8,1.4 3.8,2.8 3.2,3.4 2.5,4 1.7,4.4"
 internal const val P_7cb6866c = "l0.3,0 0.2,0.1 3.8,4.8 0.2,-2.4 0.1,-0.3 0.3,-0.4 0.5,-0.2 0.3,0 0.5,0.2 0.2,0.3 0.2,0.4 0.1,3.1 3.7,-5.5 0.2,-0.1 0.3,0 0.2,0.1 0.2,0.3 0,0.4 -4.6,7.9 0.2,11.4 -0.1,0.5 -0.4,0.5 -0.7,0.5 -0.9,0 -0.8,-0.3 -0.4,-0.4 -0.3,-0.8 0.8,-12.7 -4.5,-6.6 -0.1,-0.3 0.1,-0.2 0.2,-0.2"
 internal const val P_81690d2b = "l0,-0.7 0.1,-0.5 1,-1.6 0.1,-0.4 0,-0.2 -0.2,-0.4 -2.3,-3 -0.2,-0.6 0.1,-0.5 0.4,-0.5 4.1,-3.6 0.2,-0.3 0.3,-0.8 0.3,-0.4 0.5,-0.5 0.7,-0.4 0.2,-0.4 0.5,-1.8 -0.1,-0.4 -0.4,-0.7 -0.2,-0.6 -0.1,-0.6 0,-0.6 0.2,-0.9 0.5,-0.8 0.7,-0.7 0.9,-0.4 0.6,-0.1 0.6,0 0.9,0.2 0.9,0.5 0.6,0.7 0.3,0.6 0.2,0.9 0,0.9 -0.3,0.9 -0.6,0.8 -1.2,0.9 -0.2,0.4 -0.2,1.3 0.1,0.6 0.6,0.8 0.3,0.7 0,0.5 -0.1,2 0.8,2.7 0.4,0.3 0.6,0.1 3.9,-1.2 0.6,-0.4 0.5,-0.1 0.4,0 0.4,0.2 0.3,0.4 0.1,0.4 0,0.3 -0.1,0.4 -0.2,0.3 -0.3,0.3 -1,0.2 -5.9,2.4 -0.6,0.2 -0.4,0.2 -0.2,0.4 0.1,1.3 0.3,0.4 5.9,4.9 0.3,0.3 0.2,0.5 0.1,0.6 -0.1,0.6 -3.2,8.3 0.1,0.5 0.3,0.3 2.2,0.9 0.2,0.1 0.2,0.3 0,0.3 0,0.3 -0.2,0.2 -0.4,0.2 -5.8,0.5 -0.4,-0.1 -0.4,-0.3 -0.1,-0.3 0.1,-0.4 0.9,-1.5 0.2,-0.4 2,-7.9 0,-0.5 -0.2,-0.4 -0.2,-0.2 -4.8,-3.1 -0.3,-0.1 -0.4,0 -0.4,0.1 -0.3,0.4 -3.8,6.5 -6.3,7.6 -0.2,0.3 0,0.4 0.8,3.2 0,0.3 -0.2,0.4 -0.3,0.2 -0.4,0 -0.4,-0.3 -3.7,-4.5 -0.1,-0.3 0,-0.4 0.2,-0.4 0.3,-0.2 1.4,-0.1 0.5,-0.3 5,-7.9 2.7,-6.2 0.1,-0.5"
-internal const val P_81ea6d80 = "l1440,0 0,62 -1440,0"
 internal const val P_81f0c54d = "l3.3,-6.2 4.1,-3.8 0.2,-0.4 0.5,-1.1 0.3,-0.4 0.5,-0.6 0.8,-0.4 0.3,-0.3 0.3,-1.5 0.1,-0.4 -0.2,-0.3 -0.6,-1.1 -0.2,-0.6 -0.1,-0.6 0.2,-1.1 0.4,-0.9 0.5,-0.5 0.5,-0.4 0.6,-0.3 0.6,-0.2 0.7,-0.1 0.6,0.1 0.7,0.2 0.6,0.3 0.7,0.7 0.5,0.8 0.2,1 0,0.7 -0.2,0.9 -0.3,0.7 -0.5,0.5 -0.8,0.6 -0.2,0.3 -0.1,0.3 -0.2,1.9 0.1,0.4 0.5,0.5 0.3,0.7 0.1,0.5 0,0.8 0.1,0.4 2.1,3.5 0.4,0.4 0.5,0.1 5.2,-0.3 0.7,-0.2 0.4,-0.1 0.4,0.1 0.4,0.3 0.3,0.3 0.1,0.4 0,0.5 -0.2,0.4 -0.4,0.4 -0.3,0.2 -0.4,0 -0.7,0 -6.6,1 -0.5,-0.1 -0.4,-0.1 -0.4,-0.3 -0.8,-0.9 -0.4,-0.1 -0.4,0 -0.3,0.2 -0.3,0.3 -1,3.1 0,0.4 0.2,0.4 6,6.5 0.3,0.3 0.3,0.5 0.1,0.4 -0.1,0.7 -1.5,8.8 0,0.4 0.3,0.5 0.3,0.2 2.4,0.6 0.3,0.1 0.3,0.3 0,0.3 0,0.4 -0.2,0.3 -0.4,0.2 -5.9,1.3 -0.5,0 -0.4,-0.4 -0.1,-0.3 0,-0.4 0.7,-1.6 0.1,-0.4 0.4,-9.3 -0.1,-0.3 -0.3,-0.5 -4,-3.4 -0.3,-0.2 -0.4,0 -0.5,0.2 -0.3,0.3 -2.3,6.2 -4.7,8.4 0,0.6 0.2,0.3 2.3,2.1 0.1,0.4 -0.1,0.5 -0.4,0.2 -0.5,0.1 -5.8,-1.6 -0.4,-0.3 -0.3,-0.4 0.1,-0.5 0.2,-0.4 1.4,-1 0.2,-0.3 3.7,-9.6 2.6,-10.7 0.2,-1.2 0,-0.4 -0.3,-0.5 -0.3,-0.2 -0.4,-0.1 -0.6,0.2 -0.3,0.3 -1.6,2.5 -0.3,0.9 -0.4,0.4 -0.5,0.2 -0.5,0 -0.4,-0.2 -0.3,-0.3 -0.2,-0.4 -0.1,-0.4 0.1,-0.5"
 internal const val P_8201c447 = "l-51.8,0 0.8,-4.7 1.8,-4.8 2.7,-4.3 3.5,-3.7 4.1,-3 4.6,-2.1 5,-1.2 3.4,-0.2 5.1,0.5 4.8,1.5 4.5,2.4 2.7,2.1 3.5,3.7 2.7,4.3 1.8,4.8"
 internal const val P_82879a73 = "l-0.3,-0.1 -3.5,-4.6 -7.4,-3.1 -0.1,-0.2 0.2,0 5.1,1.7 -0.9,-0.5 0,-0.2 0.1,-0.1 5.2,2.2 0.2,0.2 0.4,0.7 -0.6,-1.8 -4.2,-3.6 0,-0.1 0.2,-0.1 4.6,3.3 1.1,2.6 -0.4,-2.7 -2.3,-3.8 0.1,-0.2 0.2,0.1 2.5,3.3 -0.1,-1 -1.5,-4.7 0.1,-0.2 0.1,0 2.1,4.7 0.6,4.4 0.3,-4.2 1,-4.5 0.1,-0.1 0.1,0.2 -0.1,2.2 1.3,-4 0.2,-0.1 0.1,0.2 -1.3,5.2 -0.3,4.6 0.5,-2 3.2,-3.3 0.1,0 0.1,0.1 -2.6,3.6 -0.7,3 2.7,-5 7,-4.3 0.2,0.1 -0.1,0.2 -6.5,4.5 -1.7,3.5 1.9,-2.5 8,-3.2 0.1,0.1 -0.1,0.2 -7.6,3.6 -0.3,0.5 7.6,-2.3 0.2,0 0,0.2 -7.6,2.9 -3.6,4.4 -0.2,0m-5.9,-4.4l0.7,0.9 -0.3,-0.7"
-internal const val P_83e0241f = "l-0.5,0.4 -1.6,0.5 -6.1,0.7 -9.1,0.5 -10.7,0.1 -10.7,-0.1 -9.1,-0.5 -6.1,-0.7 -1.6,-0.5 -0.5,-0.4 0.5,-0.4 1.6,-0.5 6.1,-0.7 9.1,-0.5 10.7,-0.1 10.7,0.1 9.1,0.5 6.1,0.7 1.6,0.5"
 internal const val P_85044eaa = "l1440,0 0,76 -1440,0"
 internal const val P_85fa5cdc = "l0.2,0 0.3,0.1 0.1,0.2 0.1,0.2 -0.4,13.8 9.5,-13.3 0.3,-0.2 0.3,0 0.3,0.2 0.1,0.3 -0.1,0.3 -10.2,16.1 -0.2,11 -0.3,0.7 -0.4,0.4 -0.5,0.2 -0.5,0.1 -0.8,-0.2 -0.4,-0.3 -0.4,-0.7 -0.1,-0.5 1.3,-10.7 -10.9,-15.3 -0.1,-0.3 0.1,-0.4 0.2,-0.1 0.3,-0.1 0.3,0.2 10.6,13.2 0.9,-14.5 0.2,-0.3"
 internal const val P_86ee7395 = "l14.5,-1.1 20.4,-3.3 61.8,-12.8 22.1,-5.7 -2.5,-1.4 -11.1,-4 8.2,-1.8 5.6,-0.8 3.5,1.3 3.8,2.8 1.4,1.8 0.8,2.1 0,2.2 -1.2,2.8 -3.8,3.1 -7.7,2.9 -14.1,4 -68,15.3 -17.4,3 -16.3,1.2 -81.9,1 -573.3,0 0,-11.6 573.3,0"
 internal const val P_895222d7 = "l-0.3,-0.2 -3.9,-5 -8.1,-3.4 -0.1,-0.1 0,-0.1 0.2,0 5.6,1.8 -1,-0.6 0,-0.1 0.1,-0.1 5.8,2.4 0.1,0.2 0.5,0.8 -0.7,-2 -4.5,-3.9 -0.1,-0.2 0.2,-0.1 5.1,3.6 1.2,2.9 -0.5,-3 -2.4,-4.2 0,-0.1 0.2,0 2.8,3.7 -0.1,-1.1 -1.6,-5.2 0,-0.1 0.1,-0.1 2.4,5.1 0.6,4.9 0.4,-4.6 1,-4.9 0.2,-0.1 0.1,0.1 -0.2,2.4 1.5,-4.3 0.2,-0.1 0.1,0.1 -1.4,5.8 -0.3,5 0.6,-2.2 3.4,-3.6 0.2,0 0,0.1 -2.9,4 -0.7,3.2 3,-5.5 7.6,-4.6 0.2,0 0.1,0.1 -0.1,0.2 -7.2,5 -1.9,3.7 2.1,-2.7 8.8,-3.4 0.1,0.1 0,0.1 -8.4,4 -0.4,0.5 8.4,-2.5 0.2,0.1 0,0.2 -8.3,3.1 -4,4.8 -0.2,0.1m-6.5,-4.9l0.8,1 -0.4,-0.7"
-internal const val P_8b75e7df = "l-0.4,0.5 -1.3,0.5 -4.7,0.9 -7.2,0.5 -8.4,0.2 -8.4,-0.2 -7.2,-0.5 -4.7,-0.9 -1.3,-0.5 -0.4,-0.5 0.4,-0.5 1.3,-0.5 4.7,-0.9 7.2,-0.5 8.4,-0.2 8.4,0.2 7.2,0.5 4.7,0.9 1.3,0.5"
 internal const val P_8f6bd1c6 = "l-0.2,1 0.9,0.9 0.3,1.2 -0.2,1 -0.7,1 -0.7,0.3 -0.9,0.2 -0.8,-0.1 -0.7,-0.4 -1.4,0.4 -1.3,-0.3 -0.7,0.4 -0.9,0.2 -0.2,-0.8 0.1,-0.9 0.4,-0.8 0.6,-0.5 -0.2,-0.9 0.2,-0.8 0.3,-0.8 0.6,-0.6 0.7,-0.4 0.8,-0.2 1.6,0.3 0.8,-0.5 0.8,-0.2 0.5,0"
 internal const val P_907ae273 = "l-1.6,1 0,-41.7 2.8,8.6 2.6,6.2 -2,-1.5 -0.5,0.7 1.4,2.9 3.9,6.5 -3.1,-1.5 -1,1.1 1.4,2.4 5.1,7.2 -4,-1.7 -1.5,1.4 1.7,2.6 6.2,7.6 -4.9,-1.8 -2.6,2.2"
 internal const val P_90c79dff = "l0.4,0 0.5,0.1 0.2,0.4 0.1,0.4 -0.6,24.1 16.5,-23.3 0.5,-0.3 0.5,0 0.5,0.3 0.2,0.6 -0.2,0.5 -17.6,28.1 -0.5,19.1 -0.3,0.8 -0.2,0.4 -0.7,0.7 -0.8,0.4 -0.9,0.2 -0.5,-0.1 -0.8,-0.3 -0.8,-0.5 -0.5,-0.8 -0.3,-0.8 -0.1,-0.5 2.3,-18.6 -19,-26.7 -0.1,-0.6 0.1,-0.4 0.4,-0.4 0.5,-0.1 0.6,0.2 18.4,23.2 1.6,-25.3 0.2,-0.6"
@@ -1869,7 +1550,6 @@ internal const val P_942ae7b5 = "l-0.7,-0.2 0,-6.9 3.1,9.4 2.8,6.8 -2.2,-1.6 -0.
 internal const val P_97dc69db = "l540,3 61.4,0.9 8.5,0.4 3.1,0.6 18.4,0.1 31,-0.7 29.4,-2.3 46.2,-7 36.6,-6.6 28.5,-2.6 26.9,0.2 12.2,0.8 44,4.4 16.6,1.2 17.2,0.6 15,-0.3 43.1,-3.8 25.3,-0.9 36.6,0 55.1,1.2 344.9,10.8 0,34 -1440,0"
 internal const val P_9b6d39b8 = "l12.2,-2.4 14.3,-2 2.2,-0.7 1.1,-0.8 -0.3,-0.8 -1.6,-0.9 -8,-2.8 -0.3,-0.4 0.1,-0.5 1,-0.1 3.3,0.8 5.9,1.8 1,0.7 0.9,1 0.4,1 0,0.9 -0.5,1.1 -0.7,0.7 -1.1,0.7 -1.3,0.6 -3.6,0.9 -14.5,2.4 -9.4,2.2 -4.2,1.3 2.7,1.2 4.9,1.5 16.1,2.7 16.4,4.4 0.8,0.4 0.8,1 0.3,1.2 -0.3,1.2 -0.5,0.7 -0.7,0.5 -0.8,0.3 -0.8,0 -16.2,-4.8 -16.3,-3.2 -5.3,-1.9 -2.9,-1.4 -1.3,-0.8 -1.2,-1.2 -0.5,-1.2 -0.1,-0.9 0.6,-1.4 1.8,-1.3 1.5,-0.6"
 internal const val P_9cb4e73e = "l-0.4,-0.1 -4.4,-4.4 -9.5,-3 -0.1,-0.1 0,-0.1 0.2,-0.1 9.9,2.3 2.2,2 -2,-3.4 -8.4,-4.4 -0.1,-0.2 0.1,-0.1 0.2,0 8.9,3.8 2.8,4.3 -0.7,-2.8 -4.1,-3.8 0,-0.2 0.2,0 3.4,2.4 -0.9,-2.9 -6.1,-6.5 0,-0.2 0,-0.1 0.1,0 0.2,0 6.7,6.2 2.4,6.5 -0.5,-3.7 -1.9,-5 0.1,-0.2 0.2,0.1 2.7,4.8 0.7,4.5 0.6,-6.1 1.4,-6 0.2,0 0.1,0.1 -0.7,6 -0.1,1.9 0.4,-1.9 3.2,-5.6 0.2,-0.1 0.2,0.2 -2.6,5.9 -0.3,1.8 3.8,-3.9 0.2,0 0.1,0.2 -0.7,0.9 7.9,-5.3 0.2,0.1 0.1,0.1 -0.1,0.1 -7.7,6.1 -1.7,4 1.6,-2.5 0.2,-0.2 9.3,-4.2 0.2,0 0.1,0.2 -0.1,0.1 -8.9,4.8 -1.9,3.2 6.7,-1.5 0.2,0.1 -0.1,0.2 -6.6,2.3 -2.2,3.1 -0.2,0.2 -0.3,0.1m0.7,-7.4l-0.6,2.6 2.3,-4.9"
-internal const val P_9d0c8020 = "l-0.2,0.4 -2.8,0 -3.3,-5.4 2.7,-0.4 0.5,0 0.3,0.3 2.7,4.8"
 internal const val P_9d637160 = "l-0.7,0.3 -2.1,0.2 -8,0.5 -25.8,0.4 -25.9,-0.4 -8,-0.5 -2.1,-0.2 -0.7,-0.3 0.7,-0.3 2.1,-0.2 8,-0.5 25.9,-0.4 25.8,0.4 8,0.5 2.1,0.2"
 internal const val P_9e05a9c1 = "l2.6,-1.6 2.1,-2.2 2.6,-0.7 2.5,0.5 2.9,-1.7 3.2,-0.4 2.6,1.4 2.1,-0.3 6.2,3.1 2.9,1.9"
 internal const val P_9ea59e77 = "l644.3,0.1 37.3,-0.6 41.5,-1.6 33.1,-2.6 14.1,-2 18.1,-3.7 14.1,-3.8 5.4,-2 3.6,-2.1 9.1,-6.4 13.2,-6.7 9,-3.5 14.4,-3.7 17.9,-3.3 20.8,-2.9 0.2,1.6 -10.2,1.5 -13.6,3 -17.5,5.5 -9.6,4.1 -7.3,4.7 -10.5,9.1 -7.5,9.9 -6.2,5.3 -13.7,6.8 -11.5,4.5 -20.9,5.9 -16,3 -26.7,3.1 -31,1.9 -23.7,0.7 -39.6,0.3 -630.6,-0.1"
@@ -1878,7 +1558,6 @@ internal const val P_a207a90e = "l0.3,0.7 -0.3,0.7 -0.8,0.5 -1.1,0.2 -1.1,-0.2 -
 internal const val P_a478e7e2 = "l2,0.3 0.3,0.2 0,0.4 -0.1,0.2 -0.4,0.1 -3.4,-0.4 -0.3,-0.1 -4.7,0 0.4,-1 0.6,-0.8 0.8,-0.6 0.6,-0.3 0.7,-0.1 1,0 0.9,0.4 0.8,0.6 0.5,0.5"
 internal const val P_ab561caa = "l0.1,1.5 -0.1,1.5 -0.2,1.5 -0.4,1.5 -0.5,1.4 -0.6,1.4 -0.8,1.3 -0.9,1.2 -1,1.1 -1.1,1 -1.2,0.9 -1.3,0.8 -1.4,0.6 -1.4,0.5 -1.5,0.4 -1.5,0.2 -1.5,0.1 -1.5,-0.1 -1.5,-0.2 -1.5,-0.4 -1.4,-0.5 -1.4,-0.6 -1.3,-0.8 -1.2,-0.9 -1.1,-1 -1,-1.1 -0.9,-1.2 -0.8,-1.3 -0.6,-1.4 -0.5,-1.4 -0.4,-1.5 -0.2,-1.5 -0.1,-1.5 0.1,-1.5 0.2,-1.5 0.4,-1.5 0.5,-1.4 0.6,-1.4 0.8,-1.3 0.9,-1.2 1,-1.1 1.1,-1 1.2,-0.9 1.3,-0.8 1.4,-0.6 1.4,-0.5 1.5,-0.4 1.5,-0.2 1.5,-0.1 1.5,0.1 1.5,0.2 1.5,0.4 1.4,0.5 1.4,0.6 1.3,0.8 1.2,0.9 1.1,1 1,1.1 0.9,1.2 0.8,1.3 0.6,1.4 0.5,1.4 0.4,1.5m-2.2,4.3l0,-1.3 0,-1.3 -0.2,-1.2 -0.3,-1.3 -0.4,-1.2 -0.6,-1.1 -0.6,-1.1 -0.8,-1 -0.9,-0.9 -0.9,-0.9 -1,-0.8 -1.1,-0.6 -1.1,-0.6 -1.2,-0.4 -1.3,-0.3 -1.2,-0.2 -1.3,0 -1.3,0 -1.2,0.2 -1.3,0.3 -1.2,0.4 -1.1,0.6 -1.1,0.6 -1,0.8 -0.9,0.9 -0.9,0.9 -0.8,1 -0.6,1.1 -0.6,1.1 -0.4,1.2 -0.3,1.3 -0.2,1.2 0,1.3 0,1.3 0.2,1.2 0.3,1.3 0.4,1.2 0.6,1.1 0.6,1.1 0.8,1 0.9,0.9 0.9,0.9 1,0.8 1.1,0.6 1.1,0.6 1.2,0.4 1.3,0.3 1.2,0.2 1.3,0 1.3,0 1.2,-0.2 1.3,-0.3 1.2,-0.4 1.1,-0.6 1.1,-0.6 1,-0.8 0.9,-0.9 0.9,-0.9 0.8,-1 0.6,-1.1 0.6,-1.1 0.4,-1.2 0.3,-1.3m48.1,-4l0.1,1.5 -0.1,1.5 -0.2,1.5 -0.4,1.5 -0.5,1.4 -0.6,1.4 -0.8,1.3 -0.9,1.2 -1,1.1 -1.1,1 -1.2,0.9 -1.3,0.8 -1.4,0.6 -1.4,0.5 -1.5,0.4 -1.5,0.2 -1.5,0.1 -1.5,-0.1 -1.5,-0.2 -1.5,-0.4 -1.4,-0.5 -1.3,-0.6 -1.3,-0.8 -1.3,-0.9 -1.1,-1 -1,-1.1 -0.9,-1.2 -0.8,-1.3 -0.6,-1.4 -0.5,-1.4 -0.4,-1.5 -0.2,-1.5 -0.1,-1.5 0.1,-1.5 0.2,-1.5 0.4,-1.5 0.5,-1.4 0.6,-1.4 0.8,-1.3 0.9,-1.2 1,-1.1 1.1,-1 1.3,-0.9 1.3,-0.8 1.3,-0.6 1.4,-0.5 1.5,-0.4 1.5,-0.2 1.5,-0.1 1.5,0.1 1.5,0.2 1.5,0.4 1.4,0.5 1.4,0.6 1.3,0.8 1.2,0.9 1.1,1 1,1.1 0.9,1.2 0.8,1.3 0.6,1.4 0.5,1.4 0.4,1.5m-2.2,4.3l0,-1.3 0,-1.3 -0.2,-1.2 -0.3,-1.3 -0.4,-1.2 -0.6,-1.1 -0.6,-1.1 -0.8,-1 -0.8,-0.9 -1,-0.9 -1,-0.8 -1.1,-0.6 -1.1,-0.6 -1.2,-0.4 -1.3,-0.3 -1.2,-0.2 -1.3,0 -1.3,0 -1.2,0.2 -1.2,0.3 -1.2,0.4 -1.2,0.6 -1.1,0.6 -1,0.8 -0.9,0.9 -0.9,0.9 -0.7,1 -0.7,1.1 -0.5,1.1 -0.5,1.2 -0.3,1.3 -0.2,1.2 0,1.3 0,1.3 0.2,1.2 0.3,1.3 0.5,1.2 0.5,1.1 0.7,1.1 0.7,1 0.9,0.9 0.9,0.9 1,0.8 1.1,0.6 1.2,0.6 1.2,0.4 1.2,0.3 1.2,0.2 1.3,0 1.3,0 1.2,-0.2 1.3,-0.3 1.2,-0.4 1.1,-0.6 1.1,-0.6 1,-0.8 1,-0.9 0.8,-0.9 0.8,-1 0.6,-1.1 0.6,-1.1 0.4,-1.2 0.3,-1.3"
 internal const val P_ae847b79 = "l1.2,2.6 -4.1,0 1.1,-2.6 -0.6,0 1.5,-5.2 1.5,5.2m-13,0.6l1.1,2.6 -4,0 1.1,-2.6 -0.6,0 1.5,-5.2 1.5,5.2m-9.1,0.6l1.1,2.7 -4.1,0 1.1,-2.7 -0.6,0 1.5,-5.2 1.5,5.2m29.1,-0.5l-0.4,0 0.8,1.8 -2.8,0 0.8,-1.8 -0.4,0 1,-3.6m9.7,5.7l0.8,-1.8 -0.4,0 1,-3.4 1,3.4 -0.4,0 0.7,1.8m-46.4,-0.9l1,2.5 -3.9,0 1.1,-2.5 -0.5,0 1.4,-4.9 1.4,4.9m20.1,-0.7l0.7,1.6 -2.5,0 0.7,-1.6 -0.4,0 0.9,-3.2 0.9,3.2m49.2,1.7l0.8,1.8 -2.8,0 0.8,-1.8 -0.4,0 1,-3.5 1,3.5m3.8,0.3l0.8,2 -3,0 0.8,-2 -0.4,0 1.1,-3.9 1.1,3.9m-85.1,1l-0.3,0 0.7,1.5 -2.4,0 0.6,-1.5 -0.3,0 0.9,-3m-31.8,9.1l1.1,-2.6 -0.6,0 1.5,-5 1.5,5 -0.6,0 1.1,2.6m-4.4,-0.8l0.5,1.3 -2.1,0 0.6,-1.3 -0.3,0 0.8,-2.7 0.8,2.7m-4.7,0.4l0.7,1.7 -2.6,0 0.7,-1.7 -0.3,0 0.9,-3.3 0.9,3.3m-22.7,2.9l0.9,2.3 -3.4,0 0.9,-2.3 -0.5,0 1.3,-4.3 1.2,4.3m-11.6,1l1.1,2.7 -4.1,0 1.1,-2.7 -0.5,0 1.4,-5.1 1.5,5.1m6.9,0.3l0.5,1.4 -2.1,0 0.6,-1.4 -0.3,0 0.8,-2.7 0.7,2.7m-16.8,3.1l0.9,-2.2 -0.4,0 1.2,-4.3 1.2,4.3 -0.4,0 0.9,2.2m166.7,-13.7l-0.5,0 1,2.3 -3.6,0 1,-2.3 -0.5,0 1.3,-4.5m11,8.7l0.9,-2.2 -0.5,0 1.2,-4.1 1.2,4.1 -0.4,0 0.9,2.2m-9.5,-2.7l0.6,1.4 -2.2,0 0.6,-1.4 -0.3,0 0.8,-2.7 0.8,2.7m2.3,2l0.6,-1.4 -0.3,0 0.7,-2.6 0.8,2.6 -0.3,0 0.6,1.4m15.7,0.2l-0.6,0 1.5,-5.2 1.5,5.2 -0.6,0 1.1,2.7 -4.1,0m5.6,0.9l1.1,-2.6 -0.6,0 1.5,-5.1 1.5,5.1 -0.6,0 1.1,2.6m139.8,-1l-0.4,0 0.8,2 -3,0 0.8,-2 -0.4,0 1.1,-3.8m-131.4,4.4l0.8,1.8 -2.9,0 0.8,-1.8 -0.4,0 1,-3.6 1.1,3.6m9.1,0.8l1.1,2.5 -3.9,0 1.1,-2.5 -0.6,0 1.4,-4.9 1.5,4.9m116.9,-0.2l0.7,1.6 -2.4,0 0.6,-1.6 -0.3,0 0.9,-3 0.8,3m-112.6,3.9l1.1,-2.6 -0.6,0 1.5,-5.1 1.5,5.1 -0.6,0 1.1,2.6m-14,-3.4l0.6,1.5 -2.3,0 0.6,-1.5 -0.3,0 0.9,-2.9 0.8,2.9m98.3,4.2l1,-2.2 -0.5,0 1.2,-4.3 1.3,4.3 -0.5,0 0.9,2.2m-92.9,-2.8l0.6,1.5 -2.3,0 0.6,-1.5 -0.3,0 0.9,-2.9 0.8,2.9m7,2.8l0.9,-2.1 -0.4,0 1.1,-4.1 1.2,4.1 -0.4,0 0.8,2.1m2,0.6l0.7,-1.6 -0.4,0 0.9,-3.2 0.9,3.2 -0.3,0 0.6,1.6m72.3,-1.6l0.7,1.6 -2.4,0 0.7,-1.6 -0.3,0 0.8,-3 0.9,3m113.1,-14.8l1.1,2.6 -4.1,0 1.1,-2.6 -0.5,0 1.5,-5.2 1.4,5.2m-10.2,2.7l1,-2.4 -0.5,0 1.3,-4.7 1.4,4.7 -0.5,0 1,2.4m-8.8,0.2l1,-2.3 -0.5,0 1.3,-4.5 1.3,4.5 -0.5,0 0.9,2.3m22.2,-2.4l1,2.3 -3.5,0 1,-2.3 -0.5,0 1.3,-4.4 1.2,4.4m2.8,2.6l0.9,-2.3 -0.5,0 1.3,-4.3 1.2,4.3 -0.5,0 1,2.3m-37.4,-6.5l1.3,4.4 -0.5,0 0.9,2.3 -3.4,0 0.9,-2.3 -0.5,0m-6.9,0.4l-0.5,0 1.4,-4.7 1.3,4.7 -0.5,0 1,2.4 -3.7,0m50.9,-2.5l-0.4,0 1.2,-4.3 1.3,4.3 -0.5,0 0.9,2.2 -3.4,0m-56.6,-1.3l-0.6,0 1.4,-4.7 1.3,4.7 -0.5,0 1,2.4 -3.7,0m43.2,-5.9l0.8,2.6 -0.3,0 0.6,1.4 -2.1,0 0.5,-1.4 -0.3,0m29.4,-3.3l1.3,4.4 -0.5,0 0.9,2.3 -3.5,0 1,-2.3 -0.5,0m-4.5,-3.7l1.1,3.6 -0.4,0 0.7,1.8 -2.8,0 0.8,-1.8 -0.4,0m-78.6,2.3l0.9,2.1 -3.1,0 0.8,-2.1 -0.4,0 1.1,-3.9 1.2,3.9m-12.2,3.4l1.1,-2.7 -0.6,0 1.6,-5.2 1.5,5.2 -0.6,0 1.1,2.7m-5.2,-1.3l0.8,2 -2.9,0 0.8,-2 -0.4,0 1,-3.7 1.1,3.7m-6.2,0.6l1,2.3 -3.6,0 1,-2.3 -0.5,0 1.3,-4.6 1.3,4.6m-7.1,0.8l1.1,2.7 -4.1,0 1.1,-2.7 -0.6,0 1.6,-5.2 1.5,5.2m121.1,-1.7l1.1,-2.5 -0.5,0 1.4,-4.8 1.4,4.8 -0.6,0 1.1,2.5m-6.6,-2.8l0.8,2.1 -3.1,0 0.8,-2.1 -0.4,0 1.1,-4 1.2,4m10.7,4l1,-2.3 -0.5,0 1.3,-4.4 1.2,4.4 -0.5,0 1,2.3m10.6,-0.4l0.9,2.3 -3.4,0 0.9,-2.3 -0.5,0 1.3,-4.4 1.3,4.4m-5.2,-0.1l-0.4,0 0.7,1.6 -2.4,0 0.6,-1.6 -0.3,0 0.9,-3.1m11.7,4l-0.5,0 1,2.4 -3.7,0 1,-2.4 -0.5,0 1.4,-4.7m10.3,6.5l0.9,2.2 -3.4,0 1,-2.2 -0.5,0 1.2,-4.4 1.3,4.4m1.8,3l0.9,-2.2 -0.5,0 1.3,-4.3 1.2,4.3 -0.5,0 1,2.2m-8.8,-2.6l0.6,1.4 -2.2,0 0.6,-1.4 -0.3,0 0.8,-2.8 0.8,2.8m11.4,1.6l0.7,1.6 -2.5,0 0.7,-1.6 -0.4,0 0.9,-3.3 1,3.3m90.4,4.7l0.9,-2.1 -0.5,0 1.2,-4.2 1.2,4.2 -0.4,0 0.9,2.1m-80.4,-0.8l0.6,-1.6 -0.3,0 0.9,-3.2 0.9,3.2 -0.4,0 0.7,1.6m68.3,-0.3l-0.4,0 1.1,-3.6 1,3.6 -0.4,0 0.8,1.9 -2.8,0m-51.6,0.3l0.8,-1.9 -0.4,0 1,-3.6 1.1,3.6 -0.4,0 0.8,1.9m52.4,-0.7l0.6,-1.5 -0.3,0 0.8,-2.9 0.8,2.9 -0.3,0 0.6,1.5m-50.3,-0.6l0.7,1.7 -2.6,0 0.7,-1.7 -0.3,0 0.9,-3.3 0.9,3.3m19.6,0.5l-0.4,0 0.8,1.8 -2.7,0 0.7,-1.8 -0.3,0 0.9,-3.3m109.3,-8.5l1,-2.5 -0.5,0 1.4,-4.8 1.4,4.8 -0.5,0 1,2.5m8.8,-2.8l0.7,1.7 -2.6,0 0.7,-1.7 -0.3,0 0.9,-3.3 1,3.3m-6.1,0.5l0.8,1.8 -2.7,0 0.7,-1.8 -0.3,0 0.9,-3.3 1,3.3m-9.1,0.9l0.8,1.9 -3,0 0.8,-1.9 -0.4,0 1.1,-3.9 1.1,3.9m-14,3.4l1.1,-2.7 -0.6,0 1.5,-5.2 1.6,5.2 -0.6,0 1.1,2.7m6,-3l-0.4,0 0.8,2.1 -3.1,0 0.9,-2.1 -0.5,0 1.2,-3.9m-13.5,7.7l0.9,-2 -0.4,0 1.1,-4 1.1,4 -0.4,0 0.8,2m-5.5,-1.4l0.9,2.2 -3.3,0 0.9,-2.2 -0.5,0 1.2,-4.2 1.3,4.2m-6.8,1.3l0.8,1.9 -2.9,0 0.8,-1.9 -0.4,0 1,-3.6 1.1,3.6m-9.5,0.9l-0.5,0 1.1,2.6 -4,0 1.1,-2.6 -0.6,0 1.5,-4.9m7,4.8l-0.3,0 0.7,1.7 -2.6,0 0.7,-1.7 -0.3,0 0.9,-3.2m-12.2,6.6l1,-2.2 -0.5,0 1.2,-4.2 1.2,4.2 -0.4,0 0.9,2.2m-8.7,-0.9l0.9,2.2 -3.3,0 0.9,-2.2 -0.5,0 1.3,-4.2 1.2,4.2m4.3,0l0.6,1.4 -2.1,0 0.6,-1.4 -0.3,0 0.8,-2.6 0.7,2.6m-11.7,1.2l-0.4,0 0.8,2.1 -3.2,0 0.9,-2.1 -0.5,0 1.2,-4.2m-3.1,5l0.8,1.8 -2.8,0 0.8,-1.8 -0.4,0 1,-3.7 1,3.7m-5.9,0.7l-0.4,0 0.8,1.9 -2.9,0 0.8,-1.9 -0.4,0 1.1,-3.7"
-internal const val P_aeb0743a = "l-0.4,2.8 -0.5,1.2 -0.7,0.8 -0.8,0.6 -0.8,0.2 -0.8,-0.2 -0.8,-0.6 -0.7,-0.8 -0.5,-1.2 -0.4,-2.8 0.4,-2.8 0.5,-1.2 0.7,-0.8 0.8,-0.6 0.8,-0.2 0.8,0.2 0.8,0.6 0.7,0.8 0.5,1.2"
 internal const val P_b1345f4d = "l0.2,0.9 0.2,1.7 -0.2,1.8 -0.5,1.5 1.4,1.1 0.5,0.6 0.9,1.3 0.4,0.7 0.4,1.6 0.2,1.6 -0.2,1.6 -0.4,1.5 -0.4,0.7 -0.9,1.4 -1.1,1.1 -1.3,0.9 -1.5,0.6 -1.6,0.3 -0.8,0.1 -0.8,-0.1 -1.6,-0.3 -1.5,-0.6 -1,-0.7 -1.2,0.6 -0.8,0.3 -1.7,0.4 -0.8,0 -0.8,0 -1.7,-0.4 -0.8,-0.3 -1,-0.4 -0.7,0.6 -1.4,0.7 -1.5,0.4 -1.6,0.2 -0.3,-0.9 -0.3,-1.5 0,-1.5 0.3,-1.5 0.6,-1.4 0.8,-1.3 1.1,-1.1 0.7,-0.5 -0.3,-1 -0.1,-1.8 0.1,-1.9 0.3,-0.9 0.7,-1.7 0.4,-0.7 0.6,-0.8 1.3,-1.3 1.5,-1 0.9,-0.4 1.7,-0.5 0.9,-0.2 1.9,0 0.9,0.2 0.9,0.2 1.5,0.6 0.9,-0.7 1.6,-0.8 1.7,-0.5 0.8,-0.1 1.8,0"
 internal const val P_b13f1c45 = "l-0.1,-1.1 0.2,-1.3 0.4,-1.2 0.7,-1.1 0.7,-0.8 1.1,-0.9 1.2,-0.6 1.4,-0.5 1.5,-0.2 1.5,0 1.4,0.3 1.4,0.5 1.2,0.7 1,0.9 0.8,1.1 0.4,0.8 0,0.3 -0.1,0.2 -0.2,0.2 -0.3,0.2 -13.3,3.1 -0.3,0 -0.3,-0.1 -0.2,-0.2"
 internal const val P_b6e2501e = "l-0.7,-0.2 0,-6.3 2.8,8.6 2.6,6.2 -2,-1.5 -0.1,0.1 -0.5,-1.3 -0.8,-0.2 -0.6,-0.5 -0.2,-0.8 0.2,-0.7 0.5,-0.5 -1,-3m1.9,11.7l0.2,-0.2 -1.7,-3.6 -0.3,0.1 -0.7,-0.2 -0.2,-0.2 0.6,-0.7 1.6,1.8 0.6,-1.1 1.4,2.9 3.9,6.5 -3.1,-1.5 -0.9,-1.6 -0.8,-0.1 -0.6,-0.6 -0.2,-0.7m-1.3,3.5l-0.7,-0.2 0.4,-0.3 0.6,0.4m3,6.3l-0.6,-0.5 -0.2,-0.8 0.3,-0.7 -2.3,-4.1 1.7,1.2 0.6,-0.7 1.4,2.4 5.1,7.2 -3.8,-1.6 -1.5,-2.2m-3.7,2.4l-0.6,-0.1 0.3,-0.2 0.5,0.3m4.7,6.9l-0.7,-0.1 -0.6,-0.6 -0.2,-0.7 0.2,-0.6 -3,-4.6 2.3,1.4 0.6,-0.6 1.7,2.6 6.2,7.6 -4.3,-1.6"
@@ -1901,7 +1580,6 @@ internal const val P_ca493cc2 = "l-0.3,0.3 -0.8,0.3 -3.1,0.6 -4.7,0.3 -5.5,0.2 -
 internal const val P_ca77ae5c = "l-0.3,0.1 -0.5,-0.2 -5.1,-6.8 -5.3,-2.5 -0.1,-0.3 0.1,-0.1 0.2,-0.1 3.9,1.4 -0.6,-0.8 -14.1,-6 -0.2,-0.1 0.1,-0.2 0.1,-0.1 0.1,0 14.7,5.2 0.3,0.2 2.2,2.7 1.8,0.6 0.3,0.2 1,1.7 -2.4,-7.7 -8,-7.8 -0.1,-0.3 0.2,-0.1 0.2,0 8.5,7 -2.3,-3.6 0.1,-0.2 0.1,-0.1 0.2,0 5,6.2 0.3,1.1 -0.3,-3.6 -2.3,-8.3 0.1,-0.3 0.2,0 3.4,8.3 0.6,5.3 0,-1.8 0.7,-6.2 0.3,-0.2 0.2,0.2 0.3,6.3 0.2,-1.9 3,-7.1 0.1,-0.1 0.2,0 0.1,0.1 0,0.2 -2,7.3 -0.5,6.2 3.1,-10 8.6,-8.9 0.3,-0.1 0.1,0.2 -0.1,0.2 -7.7,9.3 -2.4,8.6 2,-4 0.2,-0.2 9.7,-5.6 0.2,-0.1 0.2,0.2 -0.1,0.3 -9,6.2 -0.5,1 8.1,-3.6 0.2,0.1 0.1,0.2 -0.1,0.1 -8.3,4.8 -0.4,0.7 7.1,-2.3 0.3,0.1 0,0.2 -0.1,0.1 -7.5,3.4 -2.2,4.9 -0.3,0.3 -0.5,0.2 -0.3,-0.1m-6.5,-11l-1.2,-1.8 1.7,4.7"
 internal const val P_cab6daf8 = "l0.2,-0.6 0.7,-0.9 11.3,-10.2 5.3,-3.9 1,-0.6 3.1,-3.3 0.2,-0.3 0.3,-0.7 0.1,-1.6 0.3,-1.2 0.6,-1 0.3,-0.5 0.9,-0.9 1,-0.6 1.1,-0.5 1.2,-0.2 1.2,0 1.1,0.2 1.1,0.5 1,0.7 0.8,0.8 0.6,0.9 0.3,0.6 0.2,0.6 0.2,1.1 0.1,0.7 -0.1,1.1 -0.2,0.6 -0.4,1 -0.7,1.1 -0.8,0.8 -0.5,0.3 -1.1,0.6 -1.4,0.5 -0.5,0.4 -2.4,3.6 -0.5,0.5 -1,0.8 -0.2,0.3 -0.3,0.7 0,0.7 0.5,2.1 1.6,4.2 0.3,0.6 9.1,7 1.8,0.9 0.4,0.2 0.4,0.6 0.2,0.6 -0.1,0.5 -0.3,0.6 -0.4,0.4 -0.5,0.2 -0.6,0.1 -0.5,-0.1 -1.1,-0.6 -0.8,-0.5 -10.4,-4.6 -0.4,-0.3 -0.4,-0.4 -0.2,-0.5 -1.9,-6.1 -0.4,-0.5 -0.6,-0.4 -0.7,-0.1 -0.4,0.1 -0.6,0.3 -6.7,5.2 -0.5,0.6 -0.2,0.7 0.1,0.7 0.4,0.7 9.4,10.4 0.4,0.6 0.2,0.6 0.2,0.8 -0.2,0.8 -4.8,16 0,0.8 0.2,0.7 0.5,0.5 4.9,2.1 0.3,0.2 0.2,0.3 0.1,0.5 -0.1,0.5 -0.4,0.4 -0.5,0.1 -10.8,0.1 -0.5,-0.1 -0.5,-0.4 -0.1,-0.7 0.1,-0.5 2,-2.3 0.2,-0.3 0.3,-0.6 1.8,-9.9 0,-0.3 -0.3,-0.7 -0.2,-0.3 -0.6,-0.3 -0.7,-0.2 -0.4,0.1 -0.6,0.3 -5.8,4.1 -0.3,0.2 -0.4,0.6 -0.1,0.6 0,0.4 0.1,0.3 0.4,0.6 2.8,2.1 0.3,0.4 0.1,0.4 0,0.4 -0.2,0.4 -0.4,0.2 -0.3,0.1 -0.4,0 -10.4,-2.5 -0.4,-0.2 -0.3,-0.3 -0.2,-0.4 0,-0.4 0.1,-0.4 0.3,-0.3 3.3,-2.3 11.4,-9.9 0.4,-0.6 0.2,-0.7 -0.1,-0.7 -0.4,-0.6 -8.5,-9.6 -0.8,-0.7 -1.2,-1.5 -0.4,-0.7 -0.2,-0.7 -0.1,-0.7"
 internal const val P_cb22bd14 = "l0,-48.3 -18.7,-34.3 10.9,-21.8 -14,-15.6 3.1,-25 188.5,145m-390.3,0l0,-46.8 -18.2,-33.4 10.6,-21.3 -13.6,-15.2 3,-24.3 183.3,141m-440.6,0l0,-41.8 -16.7,-30.6 9.7,-19.5 -12.5,-13.9 2.8,-22.2 112.6,86.7 -14.6,-26.9 9.2,-18.5 -11.8,-13.2 2.6,-21.1 157.3,121m-492.1,-104.9l2.8,-22.1 165.1,127 -148.5,0 0,-41.4 -16.6,-30.4 9.7,-19.3m-173,42.8l-18.7,-34.3 10.9,-21.8 -14,-15.6 3.1,-25 188.5,145 -169.8,0m-210.2,0l0,-47.5 -18.5,-33.9 10.8,-21.6 -13.9,-15.4 3.1,-24.6 185.9,143"
-internal const val P_cc259a08 = "l4.1,0 0.2,-2.3 0.5,-0.7 0.9,-0.5 8.6,0 0.9,0.3 0.6,0.6 0.3,1.1 0,22 -0.2,0.9 -0.7,0.8 -1.1,0.3 -8.4,0 -0.9,-0.5 -0.5,-0.7 -0.2,-2.3 -4.1,0 -0.7,-0.3 -0.4,-0.4 -0.3,-0.8 0,-16.1 0.4,-1m34.9,-3.9l8.8,0.1 0.8,0.5 0.4,0.6 0.2,2.3 4.3,0 0.8,0.4 0.3,0.7 0,16.8 -0.3,0.7 -0.8,0.4 -4.3,0 -0.2,2.3 -0.4,0.6 -0.8,0.5 -8.8,0.1 -1.1,-0.5 -0.6,-0.9 -0.1,-22.8 0.6,-1.2"
 internal const val P_cebe04be = "l72,5.7 24,0.9 18,0.2 18,-0.4 24,-1.2 84,-6.4 24,-0.9 18,-0.1 36,1.4 84,6.5 24,0.9 18,0.2 18,-0.4 24,-1.2 84,-6.4 24,-0.9 18,-0.1 36,1.4 84,6.5 24,0.9 18,0.2 18,-0.4 24,-1.2 84,-6.4 36,-1 18,0.3 24,1.1 84,6.5 24,0.9 18,0.2 18,-0.4 24,-1.2 84,-6.4 36,-1 18,0.3 24,1.1 90,6.8 24,0.7 18,0 0,95.6 -1440,0"
 internal const val P_d1d15208 = "l-4.8,-4.8 -9.6,3.6 13.2,-11.5 1.2,-0.5 0.9,0.3 12.3,11.7 -7.2,-4.8m910,0l-6,6 -4.8,-4.8 -9.6,3.6 13.3,-11.6 1.1,-0.4 1,0.5 12.2,11.5m-1127.2,-2.8l-6,6 -4.8,-4.8 -9.6,3.6 13.6,-11.8 0.8,-0.2 1.1,0.5 12.1,11.5m892.8,-2.8l-6,6 -4.8,-4.8 -9.6,3.6 13.1,-11.4 1.3,-0.6 1,0.4 12.2,11.6m-281.2,8.2l-6,6 -4.8,-4.8 -9.6,3.6 12.8,-11.1 1.6,-0.9 1,0.4 12.2,11.6m-241.2,-3.8l-6,6 -4.8,-4.8 -9.6,3.6 13.3,-11.5 1.1,-0.5 1,0.4 12.2,11.6m324.8,1.2l-6,6 -4.8,-4.8 -9.6,3.6 13.4,-11.7 1,-0.3 0.9,0.3 12.3,11.7"
 internal const val P_d29610f6 = "l0.4,0 0.5,0.1 0.2,0.4 0.1,0.4 -0.6,24.1 16.5,-23.3 0.5,-0.3 0.5,0 0.5,0.3 0.2,0.6 -0.2,0.5 -17.6,28.1 -0.5,19.1 -0.3,0.8 -0.2,0.4 -0.7,0.7 -0.8,0.4 -0.9,0.2 -0.5,-0.1 -0.8,-0.3 -0.8,-0.5 -0.5,-0.8 -0.3,-0.8 -0.1,-0.5 2.3,-18.6 -19,-26.7 -0.1,-0.6 0.1,-0.6 0.5,-0.3 0.4,0 0.6,0.2 18.4,23.2 1.6,-25.3 0.2,-0.6"
@@ -1911,7 +1589,6 @@ internal const val P_d6bdaddc = "l2.2,-5.5 -1.2,0.4 2.9,-9.9 0.8,4.1 -0.7,1.9 1,
 internal const val P_d7693ef4 = "l0,8.6 -3.4,0 0,-8.6"
 internal const val P_d7d78185 = "l30,3 18,0.7 12,-0.2 24,-1.6 60,-7.1 18,-1 12,-0.1 12,0.4 18,1.4 60,7.1 18,1 12,0.1 12,-0.4 18,-1.4 60,-7.1 18,-1 12,-0.1 12,0.4 18,1.4 60,7.1 18,1 12,0.1 12,-0.4 18,-1.4 60,-7.1 18,-1 12,-0.1 12,0.4 18,1.4 60,7.1 18,1 12,0.1 12,-0.4 18,-1.4 60,-7.1 18,-1 12,-0.1 12,0.4 18,1.4 60,7.1 18,1 12,0.1 12,-0.4 18,-1.4 60,-7.1 24,-1.1 12,0.2 18,1.1 66,7.6 18,1 12,0.1 12,-0.4 18,-1.4 48,-5.9 18,-1.6 18,-0.7 18,0.4 24,2.1 30,3.8 0,84.7 -1440,0"
 internal const val P_d81fd7b2 = "l5.2,0.4 0.3,0.1 0.2,0.3 0.2,0.3 -0.1,0.4 -0.2,0.3 -0.3,0.3 -6,2.3 -0.6,0 -0.3,-0.2 -0.3,-0.3 -0.1,-0.4 0.1,-0.4 0.8,-2.5 0.5,-0.4m-20.2,-1.8l0.7,0.1 0.5,0.3 2.9,4 0.2,0.4 0,0.3 -0.1,0.4 -0.3,0.2 -0.4,0.2 -0.5,-0.1 -5.5,-3.1 -0.4,-0.3 -0.1,-0.3 -0.1,-0.4 0.1,-0.4 0.3,-0.3 2.3,-0.9"
-internal const val P_d84658f5 = "l-31,-2.6 12.3,0.2 -25.9,-1.6 45.4,0 -4.2,1.4 9.4,0 -2.3,1.3 6.7,0 -0.4,1.3 3.6,-0.1 4.4,2 -23.3,-2"
 internal const val P_d95ff85c = "l-0.2,1.3 1.1,1.3 0.4,1.6 -0.4,1.5 -0.8,1.1 -0.9,0.5 -1.3,0.2 -0.9,-0.1 -1.1,-0.6 -0.8,0.4 -1,0.2 -1.7,-0.5 -0.9,0.5 -1.3,0.3 -0.2,-1 0.1,-1.2 0.6,-1.1 0.7,-0.7 -0.2,-1.1 0.2,-1.2 0.5,-1 0.7,-0.8 1,-0.6 1.1,-0.3 1.1,0.1 1,0.3 1,-0.6 1.1,-0.2 0.7,0"
 internal const val P_db63d5b9 = "l4,-2.6 3.5,-3.4 4,-1.2 4,0.8 4.6,-2.7 5.2,-0.7 4.1,2.2 3.4,-0.3 9.7,4.9 4.6,3"
 internal const val P_db7b3e78 = "l0,19 -1440,0 0,-19"
@@ -1929,6 +1606,4 @@ internal const val P_f22fac07 = "l0,5.4 -2.2,0 0,-5.4"
 internal const val P_f4497832 = "l-0.3,-0.1 -3.5,-4.6 -7.4,-3.1 -0.1,-0.2 0.2,0 5.1,1.7 -0.9,-0.5 0,-0.2 0.1,-0.1 5.2,2.2 0.2,0.2 0.4,0.7 -0.6,-1.8 -4.2,-3.6 0,-0.1 0.2,-0.1 4.6,3.3 1.1,2.6 -0.4,-2.7 -2.3,-3.8 0.1,-0.2 0.2,0.1 2.5,3.3 -0.1,-1 -1.5,-4.7 0.1,-0.2 0.1,0 2.1,4.7 0.6,4.4 0.3,-4.2 1,-4.5 0.1,-0.1 0.1,0.2 -0.1,2.2 1.3,-4 0.2,-0.1 0.1,0.2 -1.3,5.2 -0.3,4.6 0.5,-2 3.2,-3.3 0.1,0 0.1,0.1 -2.6,3.6 -0.7,3 2.7,-5 7,-4.3 0.2,0.1 -0.1,0.2 -6.5,4.5 -1.7,3.5 1.9,-2.5 8,-3.2 0.1,0.1 -0.1,0.2 -7.6,3.6 -0.3,0.5 7.6,-2.3 0.2,0.1 0,0.1 -7.6,2.9 -3.6,4.4 -0.2,0m-5.9,-4.4l0.7,0.9 -0.3,-0.7"
 internal const val P_f8de0125 = "l-0.2,-0.1 -3.2,-2.8 -6.6,-1.9 -0.1,-0.1 0.1,-0.1 6.8,1.5 2.6,2.1 -0.9,-2.1 -3.5,-2.2 0.1,-0.2 0.1,0 3.6,1.8 -0.2,-0.5 -3.3,-2.8 0,-0.2 0.1,0 3.7,2.6 0.7,1.5 -0.7,-3 -2.5,-3.9 0,-0.1 0.1,0 3,3.7 0.3,1.2 0.8,1.3 0.3,1.7 0.2,-3.3 0.6,-3.4 0.2,0 0,0.1 -0.2,4.8 1,-1.8 0.1,-0.3 3,-3.6 0.1,0 0.1,0.1 -2.6,3.8 -0.5,2 1,-2.5 4.4,-3.6 0.2,0 0,0.2 -4.1,3.8 -1.2,3.5 0.2,-0.2 0.6,-0.3 0.5,-0.6 5.3,-1.8 0.1,0 0,0.1 -3,1.3 0.2,0.1 -0.1,0.1 -2.4,1.2 -2,2.9"
 internal const val P_fc225a74 = "l-23.7,0.7 -39.6,0.3 -630.6,-0.1 -0.6,-0.6 0.6,-0.6 644.4,0.1 49.5,-1 30.9,-1.9 26.7,-3.1 16,-2.9 14.4,-3.9 12.4,-4.3 15,-6.7 7.5,-4.9 4.7,-5 5.5,-7.5 10.6,-9.1 7.4,-4.7 9.6,-4.1 17.6,-5.4 13.6,-3 10.5,-1.3 -13.8,2.5 -10.1,2.4 -17.5,5.6 -9.5,4.1 -7.2,4.7 -10.3,9.1 -7.6,10 -6.3,5.3 -13.8,6.8 -11.5,4.5 -20.9,6 -16.1,3 -26.7,3.1m-55.3,-23.4l-39.1,0.3 -630.6,-0.1 -0.6,-0.6 0.6,-0.6 644.3,0.1 37.3,-0.6 41.5,-1.6 33,-2.6 14.1,-2 18,-3.7 14.1,-3.8 5.4,-2 12.6,-8.4 13.2,-6.6 9.2,-3.5 10.7,-2.8 14.8,-2.9 27.9,-3.8 -31.4,5.1 -11.2,2.4 -10.6,2.8 -8.9,3.6 -13.2,6.7 -8.9,6.4 -3.7,2.1 -9.7,3.2 -15.7,4 -19.3,3.4 -14.8,1.7 -25.6,1.9"
-internal const val P_fd8ea026 = "l0.2,0.9 0.2,1.7 -0.2,1.8 -0.5,1.5 1.4,1.1 0.5,0.6 0.9,1.3 0.4,0.7 0.4,1.6 0.2,1.6 -0.2,1.6 -0.4,1.5 -0.4,0.7 -0.9,1.4 -1.1,1.1 -1.3,0.9 -1.5,0.6 -1.6,0.3 -0.8,0.1 -0.8,-0.1 -1.6,-0.3 -1.5,-0.6 -1,-0.7 -1.2,0.6 -0.8,0.3 -1.7,0.4 -0.8,0 -0.8,0 -1.7,-0.4 -0.8,-0.3 -1,-0.4 -0.7,0.6 -1.4,0.7 -1.5,0.4 -1.6,0.2 -0.3,-0.9 -0.3,-1.5 0,-1.5 0.3,-1.5 0.6,-1.4 0.8,-1.3 1.1,-1.1 0.7,-0.5 -0.3,-1 -0.1,-1.8 0.1,-1.9 0.3,-0.9 0.7,-1.7 0.4,-0.7 0.6,-0.8 1.3,-1.3 0.7,-0.5 1.7,-0.9 1.7,-0.5 0.9,-0.2 0.9,0 1.9,0.2 0.9,0.2 1.5,0.6 0.9,-0.7 1.6,-0.8 1.7,-0.5 0.8,-0.1 1.8,0"
-internal const val P_fdf2f446 = "l-656,0 -1.1,-0.5 -0.5,-1.1 0.5,-1.1 1.1,-0.5 655.7,0 14.3,-5 1,0.3 10.4,7.9 13.2,-26.3 1.3,-0.9 1.6,1 14.8,35.1 10.3,-17.3 1.4,-0.8 12.4,6 703.6,0 1.1,0.5 0.5,1.1 -0.5,1.1 -1.1,0.5 -704,0 -11.4,-5.5 -11.2,18.7 -1.5,0.8 -1.4,-1 -14.6,-34.8 -12.5,24.9 -0.7,0.7 -1.7,-0.1 -11.3,-8.5"
 internal const val P_fdff7a17 = "l10.8,34.5 -1.6,0 5.9,15.1 -2.8,0 7.1,15.2 -19.4,0"

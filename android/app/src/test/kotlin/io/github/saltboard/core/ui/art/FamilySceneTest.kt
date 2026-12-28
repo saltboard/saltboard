@@ -73,19 +73,37 @@ class FamilySceneTest {
 
     @Test
     fun indoorSportsLookTheSameEverywhereAndOfferNoSwitch() {
-        SportMotif.entries.filter { it.isIndoor && it in FAMILY_MOTIFS }.forEach { motif ->
-            val base = sportArtScene(motif, SceneSetting.Tropical).layers.map { it.d }
+        val indoor = SportMotif.entries.filter { it.isIndoor }
+        assertTrue(indoor.all { it in FAMILY_MOTIFS })
+        indoor.forEach { motif ->
+            fun look(setting: SceneSetting) =
+                sportArtScene(motif, setting).layers.map { Triple(it.d, it.light, it.dark) }
+
+            val base = look(SceneSetting.Tropical)
             SceneSetting.entries.forEach { setting ->
-                assertEquals(
-                    "$motif $setting",
-                    base,
-                    sportArtScene(motif, setting).layers.map {
-                        it.d
-                    },
-                )
+                assertEquals("$motif $setting", base, look(setting))
                 assertTrue(!sceneChanges(motif, setting))
             }
         }
+    }
+
+    @Test
+    fun everyIndoorSceneShowsAPersonAndNoSunOverTheSea() {
+        SportMotif.entries.filter { it.isIndoor }.forEach { motif ->
+            assertNotNull(motif.name, checkNotNull(familyCore(motif)).person)
+            val parts = sportArtScene(motif, SceneSetting.Tropical).parts
+            assertTrue(motif.name, parts.none { it.kind == ScenePartKind.Sun })
+        }
+    }
+
+    @Test
+    fun theWallsOfTheSquashCourtEndUnderACeilingAcrossTheWholePicture() {
+        // The share image stretches the scene's top row upwards: a wall in it would run up behind the map.
+        val top = sportArtScene(SportMotif.Squash, SceneSetting.Tropical).layers
+            .map { layer -> layer.rings().flatten() }
+            .last { points -> points.any { it.y <= 0f } }
+        assertTrue(top.minOf { it.x } <= -400f && top.maxOf { it.x } >= 1000f)
+        assertTrue(top.filter { it.x <= -400f || it.x >= 1000f }.maxOf { it.y } in 20f..100f)
     }
 
     @Test

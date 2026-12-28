@@ -314,8 +314,9 @@ def peaks_of(tops):
     return [p for a, p, b in zip(tops, tops[1:], tops[2:]) if p[1] < a[1] and p[1] < b[1]]
 
 
-def backdrop(sc, y):
-    """What lies between the sky and the ground that begins at row y: the sea, hills, snowy hills, peaks or dunes."""
+def backdrop(sc, y, trees=0):
+    """What lies between the sky and the ground that begins at row y: the sea, hills, snowy hills, peaks or dunes. [trees]: how far the
+    small trees near the middle of the countryside stand from their usual place."""
     k = sc.setting
     if k in ('tropical', 'coast'):
         sea(sc, y)
@@ -324,7 +325,7 @@ def backdrop(sc, y):
     elif k == 'countryside':
         sc.addp(fill_below(low_at(HORIZON - 7.5, 6.5, 300)), 'back1')
         sc.addp(fill_below(low_at(HORIZON + 7, 9, 350)), 'back2')
-        for x, py, s in ((262, HORIZON + 7, 0.24), (272, HORIZON + 6, 0.32), (384, HORIZON + 1, 0.34), (399, HORIZON + 1, 0.26)):
+        for x, py, s in ((262 + trees, HORIZON + 7, 0.24), (272 + trees, HORIZON + 6, 0.32), (384, HORIZON + 1, 0.34), (399, HORIZON + 1, 0.26)):
             with sc.part('Scenery'):
                 tree(sc, x, py, s)
     elif k in ('winter', 'bare'):
@@ -371,10 +372,10 @@ def ground(sc, y, wavy=True):
                                  for at, down, part in ((0, 0, 1), (0.8, 1.3, 0.7), (-0.7, -1.1, 0.5))]), 'snow', 0.9, 0.6)
 
 
-def env(sc, y, sun_x=None, wavy=False):
-    """The sky, the backdrop and the ground from row y."""
+def env(sc, y, sun_x=None, wavy=False, trees=0):
+    """The sky, the backdrop and the ground from row y; [trees]: see `backdrop`."""
     sky(sc, sun_x)
-    backdrop(sc, y)
+    backdrop(sc, y, trees)
     ground(sc, y, wavy)
 
 

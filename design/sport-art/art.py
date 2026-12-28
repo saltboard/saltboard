@@ -123,7 +123,7 @@ PAL = {
         deck='#FFFFFF', rail='#0B3550', accent='#FF7A3D', accent2='#FFC24B', accent3='#E8505B',
         sand=[(0, '#F7DDB0', 1), (1, '#E9BE86', 1)], sand2='#DDAE74',
         hill1='#7FD3B8', hill2='#3FB08F', hill3='#1E8C74', snow='#FFFFFF',
-        road='#7A8E9C', path='#DDA66A', dash='#FFC24B', palm='#17766A', palm2='#0F5A54', trunk='#9A6A3A', trunk2='#7A522C', tile='#BDEFF0',
+        road='#7A8E9C', path='#DDA66A', dash='#FFC24B', palm='#17766A', palm2='#0F5A54', trunk='#9A6A3A', trunk2='#7A522C',
         shadow='#06121F',  # the small shadow under a figure (Scene.shadow)
     ),
     'dark': dict(
@@ -138,22 +138,32 @@ PAL = {
         deck='#EEF6F8', rail='#05223B', accent='#FF8A4A', accent2='#FFC24B', accent3='#F0606A',
         sand=[(0, '#4A3D4A', 1), (1, '#2E2734', 1)], sand2='#3B303D',
         hill1='#1F5F5A', hill2='#174C49', hill3='#103A39', snow='#D7E9F2',
-        road='#1B2731', path='#8C6A4C', dash='#E0A63E', palm='#1F6E61', palm2='#16504A', trunk='#6B4A2E', trunk2='#543A24', tile='#1D5D6E',
+        road='#1B2731', path='#8C6A4C', dash='#E0A63E', palm='#1F6E61', palm2='#16504A', trunk='#6B4A2E', trunk2='#543A24',
         shadow='#06121F',
     ),
 }
 
 
+def opaque(paint, least=1.0):
+    """Whether [paint] covers what is behind it: its opacity is [least] or more everywhere."""
+    return paint[2] >= least if paint[0] == 'solid' else all(a >= least for _, _, a in paint[5])
+
+
+SEEN_THROUGH = 0.8  # a layer less opaque than this in one theme, such as a fence or haze, does not hide the sun
+
+
 def sun_spans(sc, end=None):
     """Where the centre of the sun of [sc] may stand so that it is seen whole: from x to x, in steps of 4 units. A hill or
     peak in front (any wide shape painted later, up to layer [end]) may rise over at most 0.4 of it and must do so evenly,
-    as at a real sunset; more on one side reads as a sun that is cut off."""
+    as at a real sunset; more on one side reads as a sun that is cut off. What one sees through
+    (`SEEN_THROUGH`) does not count."""
     part = next((p for p in sc.parts if p['kind'] == 'Sun'), None)
     if part is None:
         return []
     props = {i for p in sc.parts for i in p['layers']}
-    front = unary_union([g for i, (g, _) in enumerate(sc.layers[:end])
-                         if i > part['layers'][0] and i not in props and g.bounds[2] - g.bounds[0] > 300])
+    front = unary_union([g for i, (g, paints) in enumerate(sc.layers[:end])
+                         if i > part['layers'][0] and i not in props and g.bounds[2] - g.bounds[0] > 300
+                         and all(opaque(p, SEEN_THROUGH) for p in paints.values())])
     x0, y0, x1, y1 = part['box']
     middle, spans = (x0 + x1) / 2, []
     for x in range(20, 581, 4):
@@ -323,7 +333,7 @@ def check_standing(sc):
     for part in (p for p in sc.parts if p['kind'] == 'Sun'):
         x0, _, x1, y1 = part['box']
         cover = unary_union([g for i, (g, paints) in enumerate(sc.layers) if i > part['layers'][0] and i not in props
-                             and all(p[2] == 1 if p[0] == 'solid' else all(a == 1 for _, _, a in p[5]) for p in paints.values())])
+                             and all(map(opaque, paints.values()))])
         for a, b in sun_spans(sc):
             row = box(a - (x1 - x0) / 2, y1, b + (x1 - x0) / 2, y1 + 0.6)
             assert row.difference(cover).area < 1e-3, '%s: the sky shows under the sun' % sc.name

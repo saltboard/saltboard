@@ -855,15 +855,15 @@ of clarity. Palette: the app palette (section 7): deep blue → aqua water, whit
   air with the bar at the hips), windsurf (a sailor behind the mast on the boom), wingfoil (a rider on the foiling board
   holding the wing up), SUP (an upright paddler), waterski (a skier leaning back on two skis). Land sports and swims have
   a person too: runner, trail runner, walker, hiker (backpack, pole), cyclist on a road bike, freestyle swimmer in the pool
-  and in open water; strength and indoor cardio stay still lifes. People are one-colour silhouettes in the scene ink
+  and in open water, a rower on an ergometer, a lifter, a rope jumper and the players of the racket sports. People are one-colour silhouettes in the scene ink
   built from tapered limbs with no lumps at the joints (`design/sport-art/`); the
   runner is at toe-off, with only the back toe on the ground, and people on the ground cast a small flat shadow. The light road is a mid grey, so the dark ink keeps at least 3:1 on it in every setting. Boards point their nose where the rider travels, fins
   under the tail; equipment keeps real proportions to a person (`design/sport-art/README.md`, Figure rules).
   Other sports: run (a promenade parallel to the shore), trail run (a path that winds into green hills), walk (beach with
   footprints), hike (a path up to a forested ridge),
-  pool swim (lane ropes), open water (course buoys), cycling (road bike), strength (kettlebell and dumbbell on the beach),
-  indoor cardio (heartbeat line over the sea). Mapping from `typeKey`: `SportMotif.fromTypeKey` (treadmill, indoor cycling and
-  rowing count as indoor cardio). Each layer has a light paint (pale dawn sky, so dark status-bar icons stay readable) and a
+  pool swim (lane ropes and starting blocks under a roof), open water (course buoys), cycling (road bike), the gym (indoor rowing,
+  strength, cardio, treadmill, indoor bike) and the courts (`docs/ux-art.md` §8). Mapping from `typeKey`: `SportMotif.fromTypeKey`
+  (HIIT, elliptical and stairs count as indoor cardio). Each layer has a light paint (pale dawn sky, so dark status-bar icons stay readable) and a
   dark one (dusk sky, light icons); the art follows light/dark but not dynamic color, like the activity colors.
 - **Where (`docs/ux-art.md` §2, §6):** on the shared image. The activity list, the detail and the joined view carry
   no scene, and art is never drawn inside stat tiles.
@@ -912,7 +912,7 @@ of clarity. Palette: the app palette (section 7): deep blue → aqua water, whit
   Appearance, and a switch on the Share screen) always uses the tropical scenes. Today and the background scenes are
   unchanged.
 - **Sources:** the sport-art generator (`art.py`, `scenes.py`, `land*.py`, `bikes.py`, `props.py`, `figures.py`, `settings.py`, `water*.py`,
-  `snow.py`, `winter*.py`, `courts.py`, `families.py`, `gen_*.py`, previews) lives in `design/sport-art/`; the region table generator is `tools/generate_scene_regions.py`; the
+  `snow.py`, `winter*.py`, `view.py`, `halls.py`, `gym*.py`, `pool.py`, `court*.py`, `families.py`, `gen_*.py`, previews) lives in `design/sport-art/`; the region table generator is `tools/generate_scene_regions.py`; the
   background-scene generator is `design/surf-scene/surf_scene.py` (writes `SurfSceneData.kt` and
   light/dark preview sheets), that of the beach `design/surf-scene/steps_beach.py` (`StepsBeachData.kt`). Change a generator and regenerate rather than editing the data files. Check each change in
   light and dark at phone size.

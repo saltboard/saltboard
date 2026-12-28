@@ -35,8 +35,7 @@ KT_OUT = os.path.join(HERE, '../../android/app/src/generated/kotlin/io/github/sa
 
 MOTIF = {'wakesurf': 'Wakesurf', 'wakeboard': 'Wakeboard', 'surf': 'Surf', 'kitesurf': 'Kitesurf',
          'windsurf': 'Windsurf', 'wingfoil': 'Wingfoil', 'foil': 'Foil', 'sup': 'Sup', 'waterski': 'Waterski', 'run': 'Run',
-         'trail': 'Trail', 'walk': 'Walk', 'hike': 'Hike', 'open_water': 'OpenWater', 'bike': 'Bike',
-         'strength': 'Strength', 'cardio': 'Cardio'}
+         'trail': 'Trail', 'walk': 'Walk', 'hike': 'Hike', 'open_water': 'OpenWater', 'bike': 'Bike'}
 SETTING = {'coast': 'Coast', 'countryside': 'Countryside', 'winter': 'Winter', 'mountains': 'Mountains',
            'desert': 'Desert'}
 SETTING_ALL = dict(SETTING, tropical='Tropical', winter_coast='WinterCoast')

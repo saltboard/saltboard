@@ -94,7 +94,8 @@ fun shareCoreSpaces(format: ShareFormat, mapShown: Boolean, covers: ShareCovers)
 
 /**
  * Places a scene with [core] and [parts]: the core as large as [shareSceneScale] and its space allow,
- * near the bottom of the space and in its middle; a landmark counts as core while it costs little size.
+ * near the bottom of the space and in its middle; a landmark counts as core while it costs little size,
+ * and it takes the space beside the pill when it has room only there.
  * Then the sun and the props take the free places around it ([PartPlacer]).
  */
 fun shareScenePlacement(
@@ -108,14 +109,17 @@ fun shareScenePlacement(
     fun fit(box: SceneBox, space: SceneBox) =
         minOf(max, space.height / box.height, space.width / box.width)
     val spaces = shareCoreSpaces(format, mapShown, covers)
-    val space = spaces.last().takeIf { beside ->
+    val largest = spaces.last().takeIf { beside ->
         fit(core.reach, beside) >= fit(core.reach, spaces.first()) * BESIDE_MIN_GAIN
     } ?: spaces.first()
     val withLandmarks = parts.filter { it.kind == ScenePartKind.Landmark }
         .fold(core.reach) { box, part -> box.union(part.box) }
-    val shown = withLandmarks.takeIf {
-        fit(it, space) >= fit(core.reach, space) * LANDMARK_MIN_SHARE
-    } ?: core.reach
+    // The space that has room for the landmark too, when only one has.
+    val roomy = (listOf(largest) + spaces).firstOrNull {
+        fit(withLandmarks, it) >= fit(core.reach, largest) * LANDMARK_MIN_SHARE
+    }
+    val space = roomy ?: largest
+    val shown = if (roomy != null) withLandmarks else core.reach
     val scale = fit(shown, space)
     val free = space.height - shown.height * scale
     val foot = space.bottom - minOf(free * CORE_LIFT, CORE_LIFT_MAX_PX)
@@ -148,6 +152,10 @@ private class PartPlacer(
     )
     private val pill = scene.toScene(covers.pill.grown(SHARE_PART_MARGIN_PX), width)
 
+    /** Where the core may stand. A landmark that is fitted in with it needs no wider gap than it. */
+    private val coreSpaces = shareCoreSpaces(format, mapShown, covers)
+        .map { scene.toScene(it.grown(ROUNDING_PX), width) }
+
     /** The sun, once it has its place: nothing is painted over it. */
     private val suns = mutableListOf<SceneBox>()
 
@@ -165,7 +173,9 @@ private class PartPlacer(
                 if (kind == ScenePartKind.Prop) props += place.ofPainted(part)
                 if (blocks) taken += place.of(part.box).grown(PART_GAP)
             }
-        settle(ScenePartKind.Landmark, blocks = true) { part -> STAYS.takeIf { isWhole(part.box) } }
+        settle(ScenePartKind.Landmark, blocks = true) { part ->
+            STAYS.takeIf { isWhole(part.box) || coreSpaces.any { it.holds(part.box) } }
+        }
         // Beside the figure rather than right above its head, where there is room for that.
         val column = listOfNotNull(core.person?.copy(top = view.top))
         settle(ScenePartKind.Sun, blocks = true) { part ->
@@ -217,5 +227,8 @@ private class PartPlacer(
 
     private companion object {
         val STAYS = ScenePartPlace(0f, 1f)
+
+        /** What a box that fills its space exactly may stick out by rounding. */
+        const val ROUNDING_PX = 0.5f
     }
 }
