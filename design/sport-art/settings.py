@@ -59,7 +59,7 @@ SET = {
                      ground=g2('#4D5270', '#363B57'), ground2='#3B405E', back1='#33526A', back2='#25405A',
                      prop='#4C6B70', prop2='#3A5763', trunk='#55494A', path='#565470', print='#33385A',
                      road='#232C45',
-                     shore=[(0, '#1A4566', 1), (0.5, '#27587A', 1), (0.82, '#3C7391', 1), (1, '#5F8FA8', 1)], wet='#41476A',
+                     shore=[(0, '#1A4566', 1), (0.5, '#225070', 1), (0.82, '#2C5B79', 1), (1, '#386883', 1)], wet='#41476A',
                      verge='#32505A', paving='#3A4260', kerb='#6B7698', stone='#4F5874', stone2='#3B4460'),
     },
     'countryside': {
@@ -87,7 +87,7 @@ SET = {
                      ground=g2('#3B517E', '#2D4170'), ground2='#293C67', back1='#3F5783', back2='#2E4573',
                      prop='#16324A', prop2='#0F2439', trunk='#3A3440', path='#3B5282', print='#20335C',
                      road='#33487A', snow='#93AEDA', peak='#7E9ACB', rock='#22365A', cast='#1B2E58', spray='#8FABD8',
-                     ice=[(0, '#2E5F8C', 1), (1, '#1C4169', 1)], crack='#86AEDB',
+                     ice=[(0, '#28547F', 1), (1, '#1C4169', 1)], crack='#86AEDB',
                      paving='#36486F', kerb='#93AEDA', stone='#55688F', stone2='#42547A'),
     },
     'mountains': {
@@ -135,7 +135,7 @@ SET['tropical'] = {
                   verge='#6FB67A', cloud='#FFF7EA', paving='#E3D3B8', kerb='#FBF1DE', stone='#A8998A', stone2='#83766B'),
     'dark': dict(ground=PAL['dark']['sand'], ground2=PAL['dark']['sand2'], back1=PAL['dark']['hill1'],
                  back2=PAL['dark']['hill2'], prop='#235E5A', prop2='#18484C', print='#33375C',
-                 shore=[(0, '#17496F', 1), (0.45, '#1F6586', 1), (0.8, '#36829B', 1), (1, '#5C9FB2', 1)], wet='#40456A',
+                 shore=[(0, '#17496F', 1), (0.45, '#1B5878', 1), (0.8, '#24627C', 1), (1, '#2F6C85', 1)], wet='#40456A',
                  verge='#28525A', cloud='#5A6796', paving='#3A4060', kerb='#6D7599', stone='#545B7A', stone2='#3F4664'),
 }
 
@@ -358,7 +358,7 @@ def ground(sc, y, wavy=True):
     if k in ('coast', 'tropical'):
         sc.addp(g, 'wet')
         sc.addg(fill_below(line(y + 4, 1.7, 210, 1.3)), 'ground', y, VH)
-        sc.addp(stroke(top, 2.0), 'foam', 0.95, 0.75)
+        sc.addp(stroke(top, 2.0), 'foam', 0.95, 0.42)
         return
     sc.addg(g, 'ground', y - 4, VH)
     if k == 'desert':

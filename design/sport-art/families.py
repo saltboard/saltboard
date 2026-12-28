@@ -125,13 +125,13 @@ def track(k):
         sc.add(box(X0, 156, X1, 168), solid('#6DB27A'), solid('#2C5238'))
     tartan = box(X0, 166, X1, VH + 2)
     sc.add(tartan, lin(0, 166, 0, VH, (0, '#D8673F', 1), (1, '#B9502F', 1)),
-           lin(0, 166, 0, VH, (0, '#7A3A27', 1), (1, '#5E2C1F', 1)))
+           lin(0, 166, 0, VH, (0, '#65342D', 1), (1, '#4E2926', 1)))
     sc.add(unary_union([stroke([(X0, y), (X1, y)], 0.7 + 0.12 * i) for i, y in enumerate((167, 175, 185, 197, 211))]),
            solid('#FFFFFF', 0.9), solid('#FFFFFF', 0.6))
     if k == 'winter':
         beside_land(sc)
     with sc.only('dark'):
-        lamp_pool(sc, 300, 190, 165, 21, WHITE, 0.17)
+        lamp_pool(sc, 300, 190, 165, 21, WHITE, 0.11)
     for x, to in ((214, 1), (386, -1)):
         floodlight(sc, x, 165, 92, to)
     f = runner(300, 192.5, 46)

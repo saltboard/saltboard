@@ -82,7 +82,7 @@ def star_field():
             continue
         taken.append((x, y))
         big = len(taken) % 5 == 0
-        size = r.uniform(0.72, 0.95) if big else r.uniform(0.38, 0.62)
+        size = r.uniform(0.8, 1.05) if big else r.uniform(0.45, 0.7)
         (large if big else small).append(Point(x, y).buffer(size, quad_segs=2 if big else 1))
     return unary_union(small), unary_union(large)
 

@@ -184,13 +184,13 @@ private fun localRunCoast(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_8339d76d(),
-        l_2f9ac4e1(),
-        l_bf584355(),
+        l_3c971388(),
+        l_e715220c(),
         l_b0466f3e(),
         l_45eefb2a(),
         N(205f, 83f, P_e998b571, S(0xFF4C5C94L)),
         N(200.8f, 75.4f, P_44560f5f, S(0xFFF3E7C4L)),
-        L(1020f, 124f, P_2369fa49, G(0f, 124f, 0f, 152f, 0f to 0xFF2F6F8CL, 0.5f to 0xFF4F9AAEL, 0.8f to 0xFF8CC6CBL, 1f to 0xFFCFE6E1L), G(0f, 124f, 0f, 152f, 0f to 0xFF1A4566L, 0.5f to 0xFF27587AL, 0.8f to 0xFF3C7391L, 1f to 0xFF5F8FA8L)),
+        L(1020f, 124f, P_2369fa49, G(0f, 124f, 0f, 152f, 0f to 0xFF2F6F8CL, 0.5f to 0xFF4F9AAEL, 0.8f to 0xFF8CC6CBL, 1f to 0xFFCFE6E1L), G(0f, 124f, 0f, 152f, 0f to 0xFF1A4566L, 0.5f to 0xFF225070L, 0.8f to 0xFF2C5B79L, 1f to 0xFF386883L)),
         D(221.3f, 129.9f, P_2f242e04, S(0xCCFFB15AL)),
         l_b5b6a9c4(),
         L(-29.2f, 139.8f, P_fbce9234, S(0xBFFFFFFFL), S(0x66CFE0F4L)),
@@ -200,7 +200,7 @@ private fun localRunCoast(): ArtScene = ArtScene(
         L(330f, 132.4f, P_db927c59, S(0xE6FFFFFFL), S(0x8CCFE0F4L)),
         L(-420f, 152.9f, "l32,0.5 56,-2.5 24,-0.4 80,3 16,-0.2 48,-2.3 24,-0.5 16,0.3 64,2.7 24,-0.4 40,-2 24,-0.6 24,0.5 48,2.3 16,0.2 80,-3 24,0.4 40,2 24,0.6 16,-0.3 64,-2.7 24,0.4 40,2 24,0.6 16,-0.2 48,-2.3 24,-0.5 16,0.3 64,2.7 24,-0.4 40,-2 24,-0.6 24,0.5 48,2.3 16,0.2 80,-3 24,0.4 40,2 24,0.6 24,-0.6 32,-1.6 0,66.7 -1440,0", S(0xFFC9B58EL), S(0xFF41476AL)),
         L(-420f, 154.4f, "l32,0.3 56,2.5 24,0.5 24,-0.4 56,-2.5 24,-0.5 24,0.3 56,2.5 24,0.6 24,-0.3 56,-2.5 24,-0.6 24,0.3 64,2.7 24,0.4 24,-0.5 56,-2.5 24,-0.4 24,0.5 56,2.5 24,0.4 24,-0.4 56,-2.5 24,-0.5 24,0.4 56,2.5 24,0.5 24,-0.4 56,-2.5 24,-0.5 24,0.3 56,2.5 24,0.6 24,-0.3 56,-2.5 24,-0.6 32,0.5 48,2.3 24,0.6 32,-0.5 40,-1.9 0,62.7 -1440,0", G(0f, 152f, 0f, 216f, 0f to 0xFFEEE0C4L, 1f to 0xFFD9C39CL), G(0f, 152f, 0f, 216f, 0f to 0xFF4D5270L, 1f to 0xFF363B57L)),
-        L(-420.2f, 153.9f, P_ba7f1657, S(0xF2FFFFFFL), S(0xBFCFE0F4L)),
+        L(-420.2f, 153.9f, P_ba7f1657, S(0xF2FFFFFFL), S(0x6BCFE0F4L)),
         L(1020f, 175.7f, "l0,8.3 -1440,0 0,-8.3 16,0.9 16,0.2 40,-1.6 40,1.5 16,-0.1 32,-1.4 48,1.6 48,-1.6 40,1.6 48,-1.6 40,1.6 48,-1.6 48,1.6 40,-1.6 48,1.6 48,-1.6 40,1.6 48,-1.6 40,1.6 48,-1.6 48,1.6 40,-1.6 48,1.6 40,-1.6 16,0.2 32,1.4 48,-1.6 40,1.6 48,-1.6 48,1.6 40,-1.6 48,1.6 40,-1.6 16,0.2 32,1.4 40,-1.5", S(0xFF9DB67CL), S(0xFF32505AL)),
         L(-121.6f, 172.5f, "l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m-104.6,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m38.4,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m12.4,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m12.4,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m-78.6,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m129.4,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m12.4,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m41.4,0l-2.4,0 -0.6,-5.5 1.7,3.1 1.5,-3.1m-263.2,0l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m-104.6,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m38.4,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m12.4,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m12.4,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m51.4,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m12.4,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m41.4,0l-2.4,0 -0.6,-5.5 1.7,3.1 1.5,-3.1m477.8,0l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m-78,0l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m10.6,0l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m36.6,0l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m10.6,0l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m-78,0l-2.4,0 -0.6,-5.5 1.7,3.1 1.5,-3.1m127.4,5.5l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m10.6,0l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m13.2,-5.5l-0.2,5.5 -2.4,0 -0.6,-5.5 1.7,3.1m-261.7,-3.1l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m-78.6,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m12.4,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m38.4,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m12.4,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m51.4,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m12.4,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m15.4,0l-2.4,0 -0.6,-5.5 1.7,3.1 1.5,-3.1m503.8,0l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m-78,0l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m10.6,0l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m10.6,0l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m36.6,0l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m-107,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m130,0l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m36.6,0l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m10.6,0l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m-263,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m-78.6,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m13,0l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m10.6,0l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m36.6,0l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m23.6,0l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m36.6,0l-0.6,-5.5 1.7,3.1 1.5,-3.1 -0.2,5.5m13.2,-5.5l-0.2,5.5 -2.4,0 -0.6,-5.5 1.7,3.1m391.3,2.4l-2.4,0 -0.6,-5.5 1.7,3.1 1.5,-3.1m143,0l-0.2,5.5 -2.4,0 -0.6,-5.5 1.7,3.1m-11.5,-3.1l-0.2,5.5 -2.4,0 -0.6,-5.5 1.7,3.1m-14.7,-3.1l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m-36.4,-5.5l-0.2,5.5 -2.4,0 -0.6,-5.5 1.7,3.1m-11.5,-3.1l-0.2,5.5 -2.4,0 -0.6,-5.5 1.7,3.1m-11.5,-3.1l-0.2,5.5 -2.4,0 -0.6,-5.5 1.7,3.1m-40.7,-3.1l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m-195.6,-5.5l1.7,3.1 1.5,-3.1 -0.2,5.5 -2.4,0m170.1,-2.4l1.5,-3.1 -0.2,5.5 -2.4,0 -0.6,-5.5m-37.3,3.1l1.5,-3.1 -0.2,5.5 -2.4,0 -0.6,-5.5m-11.3,3.1l1.5,-3.1 -0.2,5.5 -2.4,0 -0.6,-5.5m-11.3,3.1l1.5,-3.1 -0.2,5.5 -2.4,0 -0.6,-5.5m-37.3,3.1l1.5,-3.1 -0.2,5.5 -2.4,0 -0.6,-5.5m-11.3,3.1l1.5,-3.1 -0.2,5.5 -2.4,0 -0.6,-5.5m-11.3,3.1l1.5,-3.1 -0.2,5.5 -2.4,0 -0.6,-5.5", S(0xFF9DB67CL), S(0xFF32505AL)),
         L(1020f, 180f, "l0,4.4 -1440,0 0,-4.4", S(0xFF9A9A94L), S(0xFF4F5874L)),
@@ -245,8 +245,8 @@ private fun localRunCountryside(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_a4f018fc(),
-        l_2f9ac4e1(),
-        l_bf584355(),
+        l_3c971388(),
+        l_e715220c(),
         l_2931cc53(),
         l_f5837af4(),
         N(221f, 83f, P_e998b571, S(0xFF4C5C94L)),
@@ -305,8 +305,8 @@ private fun localRunWinter(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_a3706de1(),
-        l_2f9ac4e1(),
-        l_bf584355(),
+        l_3c971388(),
+        l_e715220c(),
         l_891d967c(),
         l_f5837af4(),
         N(221f, 83f, P_e998b571, S(0xFF4C5C94L)),
@@ -365,8 +365,8 @@ private fun localRunMountains(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_a155ffcb(),
-        l_2f9ac4e1(),
-        l_bf584355(),
+        l_3c971388(),
+        l_e715220c(),
         l_2931cc53(),
         l_f5837af4(),
         N(221f, 83f, P_e998b571, S(0xFF4C5C94L)),
@@ -410,8 +410,8 @@ private fun localRunDesert(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_aed88770(),
-        l_2f9ac4e1(),
-        l_bf584355(),
+        l_3c971388(),
+        l_e715220c(),
         l_d9831bb2(),
         l_6cf0d451(),
         N(449f, 83f, P_e998b571, S(0xFF4C5C94L)),
@@ -458,13 +458,13 @@ private fun localTrailCoast(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_8339d76d(),
-        l_2f9ac4e1(),
-        l_bf584355(),
+        l_3c971388(),
+        l_e715220c(),
         D(221.9f, 124f, P_8201c447, G(0f, 98f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L)),
         l_45eefb2a(),
         N(205f, 83f, P_e998b571, S(0xFF4C5C94L)),
         N(200.8f, 75.4f, P_44560f5f, S(0xFFF3E7C4L)),
-        L(1020f, 124f, "l0,29 -1440,0 0,-29", G(0f, 124f, 0f, 150f, 0f to 0xFF2F6F8CL, 0.5f to 0xFF4F9AAEL, 0.8f to 0xFF8CC6CBL, 1f to 0xFFCFE6E1L), G(0f, 124f, 0f, 150f, 0f to 0xFF1A4566L, 0.5f to 0xFF27587AL, 0.8f to 0xFF3C7391L, 1f to 0xFF5F8FA8L)),
+        L(1020f, 124f, "l0,29 -1440,0 0,-29", G(0f, 124f, 0f, 150f, 0f to 0xFF2F6F8CL, 0.5f to 0xFF4F9AAEL, 0.8f to 0xFF8CC6CBL, 1f to 0xFFCFE6E1L), G(0f, 124f, 0f, 150f, 0f to 0xFF1A4566L, 0.5f to 0xFF225070L, 0.8f to 0xFF2C5B79L, 1f to 0xFF386883L)),
         D(221.3f, 129.9f, P_2f242e04, S(0xCCFFB15AL)),
         l_b5b6a9c4(),
         L(-29.2f, 138.7f, P_fbce9234, S(0xBFFFFFFFL), S(0x66CFE0F4L)),
@@ -509,8 +509,8 @@ private fun localTrailCountryside(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_a4f018fc(),
-        l_2f9ac4e1(),
-        l_bf584355(),
+        l_3c971388(),
+        l_e715220c(),
         l_9183ce50(),
         l_f5837af4(),
         N(221f, 83f, P_e998b571, S(0xFF4C5C94L)),
@@ -572,8 +572,8 @@ private fun localTrailWinter(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_a3706de1(),
-        l_2f9ac4e1(),
-        l_bf584355(),
+        l_3c971388(),
+        l_e715220c(),
         D(232.7f, 124f, "l-41.4,0 0.6,-3.4 1.4,-3.8 2.2,-3.5 2.8,-2.9 3.3,-2.4 3.7,-1.7 4,-0.9 2.7,-0.2 4.1,0.4 3.9,1.2 2.4,1.2 3.3,2.4 1.9,1.9 2.4,3.3 1.7,3.7", G(0f, 103.2f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL)),
         l_f5837af4(),
         N(221f, 83f, P_e998b571, S(0xFF4C5C94L)),
@@ -629,8 +629,8 @@ private fun localTrailMountains(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_a155ffcb(),
-        l_2f9ac4e1(),
-        l_bf584355(),
+        l_3c971388(),
+        l_e715220c(),
         l_9183ce50(),
         l_f5837af4(),
         N(221f, 83f, P_e998b571, S(0xFF4C5C94L)),
@@ -678,8 +678,8 @@ private fun localTrailDesert(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_aed88770(),
-        l_2f9ac4e1(),
-        l_bf584355(),
+        l_3c971388(),
+        l_e715220c(),
         D(469.6f, 122.1f, "l0.2,1.9 -59.6,0 0.5,-3.8 0.4,-1.9 0.6,-1.9 1.5,-3.6 1.9,-3.4 1.2,-1.6 2.6,-2.9 1.4,-1.4 3.1,-2.4 3.4,-1.9 1.8,-0.8 3.7,-1.3 1.9,-0.4 1.9,-0.3 3.9,-0.3 3.9,0.3 1.9,0.3 3.8,1 3.6,1.5 1.7,0.9 1.7,1 3.1,2.4 2.8,2.8 1.2,1.5 1.2,1.6 1.9,3.4 1.5,3.6 0.6,1.9", G(0f, 94.1f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL)),
         l_6cf0d451(),
         N(449f, 83f, P_e998b571, S(0xFF4C5C94L)),
@@ -727,13 +727,13 @@ private fun localWalkCoast(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_8339d76d(),
-        l_2f9ac4e1(),
-        l_bf584355(),
+        l_3c971388(),
+        l_e715220c(),
         l_b0466f3e(),
         l_45eefb2a(),
         N(205f, 83f, P_e998b571, S(0xFF4C5C94L)),
         N(200.8f, 75.4f, P_44560f5f, S(0xFFF3E7C4L)),
-        L(1020f, 124f, "l0,39 -1440,0 0,-39", G(0f, 124f, 0f, 160f, 0f to 0xFF2F6F8CL, 0.5f to 0xFF4F9AAEL, 0.8f to 0xFF8CC6CBL, 1f to 0xFFCFE6E1L), G(0f, 124f, 0f, 160f, 0f to 0xFF1A4566L, 0.5f to 0xFF27587AL, 0.8f to 0xFF3C7391L, 1f to 0xFF5F8FA8L)),
+        L(1020f, 124f, "l0,39 -1440,0 0,-39", G(0f, 124f, 0f, 160f, 0f to 0xFF2F6F8CL, 0.5f to 0xFF4F9AAEL, 0.8f to 0xFF8CC6CBL, 1f to 0xFFCFE6E1L), G(0f, 124f, 0f, 160f, 0f to 0xFF1A4566L, 0.5f to 0xFF225070L, 0.8f to 0xFF2C5B79L, 1f to 0xFF386883L)),
         D(221.3f, 129.9f, P_2f242e04, S(0xCCFFB15AL)),
         N(204.8f, 128.1f, "l-14.2,0.1 -0.5,-0.2 -0.2,-0.5 0.2,-0.5 0.5,-0.2 14,0 0.4,0.2 0.3,0.4 -0.1,0.4m-0.5,4.3l-20.3,0.1 -0.5,-0.2 -0.2,-0.5 0.2,-0.5 0.5,-0.2 20,0 0.4,0.1 0.3,0.5 -0.1,0.4m-1.6,4.9l-11.3,0.1 -0.5,-0.3 -0.3,-0.5 0.3,-0.5 0.5,-0.3 11,0 0.4,0.2 0.3,0.4 0,0.4m-0.2,5.6l-18.2,0 -0.6,-0.2 -0.2,-0.6 0.2,-0.6 0.6,-0.2 18,0 0.6,0.2 0.2,0.5 -0.1,0.5m5.9,6.3l-24.4,0.1 -0.6,-0.2 -0.2,-0.6 0.2,-0.6 0.6,-0.2 24,0 0.6,0.2 0.2,0.5 -0.1,0.5m-9.5,7.4l-12.4,0.1 -0.6,-0.3 -0.3,-0.6 0.3,-0.6 0.6,-0.3 12,0 0.5,0.2 0.4,0.4 0,0.6", G(0f, 124f, 0f, 216f, 0f to 0x9EDCE7F8L, 1f to 0x38DCE7F8L)),
         L(-29.2f, 144.2f, P_fbce9234, S(0xBFFFFFFFL), S(0x66CFE0F4L)),
@@ -743,7 +743,7 @@ private fun localWalkCoast(): ArtScene = ArtScene(
         L(330f, 132.4f, P_db927c59, S(0xE6FFFFFFL), S(0x8CCFE0F4L)),
         L(-420f, 160.9f, "l32,0.5 56,-2.5 24,-0.4 80,3 16,-0.2 48,-2.3 24,-0.5 16,0.3 64,2.7 24,-0.4 40,-2 24,-0.6 24,0.5 48,2.3 16,0.2 80,-3 24,0.4 40,2 24,0.6 16,-0.3 64,-2.7 24,0.4 40,2 24,0.6 16,-0.2 48,-2.3 24,-0.5 16,0.3 64,2.7 24,-0.4 40,-2 24,-0.6 24,0.5 48,2.3 16,0.2 80,-3 24,0.4 40,2 24,0.6 24,-0.6 32,-1.6 0,58.7 -1440,0", S(0xFFC9B58EL), S(0xFF41476AL)),
         L(-420f, 162.4f, "l32,0.3 56,2.5 24,0.5 24,-0.4 56,-2.5 24,-0.5 24,0.3 56,2.5 24,0.6 24,-0.3 56,-2.5 24,-0.6 24,0.3 64,2.7 24,0.4 24,-0.5 56,-2.5 24,-0.4 24,0.5 56,2.5 24,0.4 24,-0.4 56,-2.5 24,-0.5 24,0.4 56,2.5 24,0.5 24,-0.4 56,-2.5 24,-0.5 24,0.3 56,2.5 24,0.6 24,-0.3 56,-2.5 24,-0.6 32,0.5 48,2.3 24,0.6 32,-0.5 40,-1.9 0,54.7 -1440,0", G(0f, 160f, 0f, 216f, 0f to 0xFFEEE0C4L, 1f to 0xFFD9C39CL), G(0f, 160f, 0f, 216f, 0f to 0xFF4D5270L, 1f to 0xFF363B57L)),
-        L(-420.2f, 161.9f, P_ba7f1657, S(0xF2FFFFFFL), S(0xBFCFE0F4L)),
+        L(-420.2f, 161.9f, P_ba7f1657, S(0xF2FFFFFFL), S(0x6BCFE0F4L)),
         L(131.6f, 192.1f, P_9f99e579, S(0xE6C7A97AL), S(0xE633385AL)),
         L(400f, 176.6f, P_895222d7, S(0xFF4E7F4AL), S(0xFF3A5763L)),
         L(409.3f, 177.9f, P_d67da812, S(0xFF6E9A5AL), S(0xFF4C6B70L)),
@@ -768,8 +768,8 @@ private fun localWalkCountryside(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_a4f018fc(),
-        l_2f9ac4e1(),
-        l_bf584355(),
+        l_3c971388(),
+        l_e715220c(),
         l_2931cc53(),
         l_f5837af4(),
         N(221f, 83f, P_e998b571, S(0xFF4C5C94L)),
@@ -828,8 +828,8 @@ private fun localWalkWinter(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_a3706de1(),
-        l_2f9ac4e1(),
-        l_bf584355(),
+        l_3c971388(),
+        l_e715220c(),
         l_891d967c(),
         l_f5837af4(),
         N(221f, 83f, P_e998b571, S(0xFF4C5C94L)),
@@ -886,8 +886,8 @@ private fun localWalkMountains(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_a155ffcb(),
-        l_2f9ac4e1(),
-        l_bf584355(),
+        l_3c971388(),
+        l_e715220c(),
         l_2931cc53(),
         l_f5837af4(),
         N(221f, 83f, P_e998b571, S(0xFF4C5C94L)),
@@ -931,8 +931,8 @@ private fun localWalkDesert(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_aed88770(),
-        l_2f9ac4e1(),
-        l_bf584355(),
+        l_3c971388(),
+        l_e715220c(),
         l_d9831bb2(),
         l_6cf0d451(),
         N(449f, 83f, P_e998b571, S(0xFF4C5C94L)),
@@ -978,13 +978,13 @@ private fun localHikeCoast(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_8339d76d(),
-        l_2f9ac4e1(),
-        l_bf584355(),
+        l_3c971388(),
+        l_e715220c(),
         l_e37da59a(),
         l_ad29fbb1(),
         N(215f, 83f, P_e998b571, S(0xFF4C5C94L)),
         N(210.8f, 75.4f, P_44560f5f, S(0xFFF3E7C4L)),
-        L(1020f, 124f, "l0,59 -1440,0 0,-59", G(0f, 124f, 0f, 180f, 0f to 0xFF2F6F8CL, 0.5f to 0xFF4F9AAEL, 0.8f to 0xFF8CC6CBL, 1f to 0xFFCFE6E1L), G(0f, 124f, 0f, 180f, 0f to 0xFF1A4566L, 0.5f to 0xFF27587AL, 0.8f to 0xFF3C7391L, 1f to 0xFF5F8FA8L)),
+        L(1020f, 124f, "l0,59 -1440,0 0,-59", G(0f, 124f, 0f, 180f, 0f to 0xFF2F6F8CL, 0.5f to 0xFF4F9AAEL, 0.8f to 0xFF8CC6CBL, 1f to 0xFFCFE6E1L), G(0f, 124f, 0f, 180f, 0f to 0xFF1A4566L, 0.5f to 0xFF225070L, 0.8f to 0xFF2C5B79L, 1f to 0xFF386883L)),
         D(231.3f, 129.9f, P_2f242e04, S(0xCCFFB15AL)),
         N(214.9f, 128.1f, "l-14.3,0.1 -0.5,-0.2 -0.2,-0.5 0.2,-0.5 0.5,-0.2 14,0 0.4,0.2 0.3,0.4 -0.1,0.4m-0.5,4.3l-20.3,0.1 -0.5,-0.2 -0.2,-0.5 0.2,-0.5 0.5,-0.2 20,0 0.4,0.1 0.3,0.5 -0.1,0.4m-1.6,4.9l-11.3,0.1 -0.5,-0.3 -0.3,-0.5 0.3,-0.5 0.5,-0.3 11,0 0.4,0.2 0.3,0.4 0,0.4m0,5.5l-18.4,0.1 -0.6,-0.2 -0.2,-0.6 0.2,-0.6 0.6,-0.2 18,0 0.5,0.2 0.3,0.4 -0.1,0.6m5.9,6.3l-24.4,0.1 -0.6,-0.2 -0.2,-0.6 0.2,-0.6 0.6,-0.2 24,0 0.6,0.2 0.2,0.5 -0.1,0.5m-9.5,7.4l-12.4,0.1 -0.6,-0.3 -0.3,-0.6 0.3,-0.6 0.6,-0.3 12,0 0.5,0.2 0.4,0.4 0,0.6m9.2,8.6l-25.4,0.1 -0.7,-0.3 -0.3,-0.7 0.3,-0.7 0.7,-0.3 25,0 0.6,0.2 0.3,0.5 0,0.7m-8.1,9.5l-16.5,0.1 -0.7,-0.3 -0.3,-0.7 0.3,-0.7 0.7,-0.3 16,0 0.6,0.2 0.4,0.5 0,0.6", G(0f, 124f, 0f, 216f, 0f to 0x9EDCE7F8L, 1f to 0x38DCE7F8L)),
         L(-29.2f, 155.2f, P_fbce9234, S(0xBFFFFFFFL), S(0x66CFE0F4L)),
@@ -1028,8 +1028,8 @@ private fun localHikeCountryside(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_a4f018fc(),
-        l_2f9ac4e1(),
-        l_bf584355(),
+        l_3c971388(),
+        l_e715220c(),
         l_e37da59a(),
         l_ad29fbb1(),
         N(215f, 83f, P_e998b571, S(0xFF4C5C94L)),
@@ -1090,8 +1090,8 @@ private fun localHikeWinter(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_a3706de1(),
-        l_2f9ac4e1(),
-        l_bf584355(),
+        l_3c971388(),
+        l_e715220c(),
         D(225.1f, 124f, "l-38.2,0 0.6,-3 1.3,-3.5 2,-3.2 2.5,-2.7 2,-1.6 3.4,-1.7 3.6,-1.1 3.7,-0.4 2.5,0.2 3.7,0.8 3.4,1.6 3.1,2.2 2.5,2.7 2,3.2 1.3,3.5", G(0f, 104.8f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL)),
         l_ad29fbb1(),
         N(215f, 83f, P_e998b571, S(0xFF4C5C94L)),
@@ -1146,8 +1146,8 @@ private fun localHikeMountains(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_a155ffcb(),
-        l_2f9ac4e1(),
-        l_bf584355(),
+        l_3c971388(),
+        l_e715220c(),
         l_e37da59a(),
         l_ad29fbb1(),
         N(215f, 83f, P_e998b571, S(0xFF4C5C94L)),
@@ -1195,8 +1195,8 @@ private fun localHikeDesert(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_aed88770(),
-        l_2f9ac4e1(),
-        l_bf584355(),
+        l_3c971388(),
+        l_e715220c(),
         D(233.4f, 122.4f, "l0.1,1.6 -55,0 0.8,-5.1 1.9,-5.1 2.9,-4.6 3.7,-4 2.9,-2.1 4.7,-2.6 5.2,-1.6 5.4,-0.5 5.4,0.5 3.5,1 4.9,2.2 4.4,3.1 2.6,2.6 3.1,4.4 2.2,4.9", G(0f, 96.4f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL)),
         l_ad29fbb1(),
         N(215f, 83f, P_e998b571, S(0xFF4C5C94L)),
@@ -1246,13 +1246,13 @@ private fun localBikeCoast(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_8339d76d(),
-        l_2f9ac4e1(),
-        l_bf584355(),
+        l_3c971388(),
+        l_e715220c(),
         l_2931cc53(),
         l_f5837af4(),
         N(221f, 83f, P_e998b571, S(0xFF4C5C94L)),
         N(216.8f, 75.4f, P_44560f5f, S(0xFFF3E7C4L)),
-        L(1020f, 124f, P_fbc10268, G(0f, 124f, 0f, 148f, 0f to 0xFF2F6F8CL, 0.5f to 0xFF4F9AAEL, 0.8f to 0xFF8CC6CBL, 1f to 0xFFCFE6E1L), G(0f, 124f, 0f, 148f, 0f to 0xFF1A4566L, 0.5f to 0xFF27587AL, 0.8f to 0xFF3C7391L, 1f to 0xFF5F8FA8L)),
+        L(1020f, 124f, P_fbc10268, G(0f, 124f, 0f, 148f, 0f to 0xFF2F6F8CL, 0.5f to 0xFF4F9AAEL, 0.8f to 0xFF8CC6CBL, 1f to 0xFFCFE6E1L), G(0f, 124f, 0f, 148f, 0f to 0xFF1A4566L, 0.5f to 0xFF225070L, 0.8f to 0xFF2C5B79L, 1f to 0xFF386883L)),
         D(237.1f, 129.9f, "l-44.1,0 -0.6,-0.3 -0.3,-0.6 0.3,-0.6 0.6,-0.3 44,0 0.6,0.3 0.3,0.6 -0.2,0.5m-12.4,5.4l-32.3,0 -0.6,-0.3 -0.3,-0.6 0.3,-0.6 0.6,-0.3 32,0 0.5,0.2 0.4,0.6 -0.2,0.6m0.6,5.4l-22.3,0 -0.6,-0.3 -0.3,-0.6 0.3,-0.6 0.6,-0.3 22,0 0.5,0.2 0.4,0.6 -0.2,0.6", S(0xCCFFB15AL)),
         N(220.8f, 128.1f, P_8d6f85e4, G(0f, 124f, 0f, 216f, 0f to 0x9EDCE7F8L, 1f to 0x38DCE7F8L)),
         L(-29.2f, 137.6f, P_fbce9234, S(0xBFFFFFFFL), S(0x66CFE0F4L)),
@@ -1262,7 +1262,7 @@ private fun localBikeCoast(): ArtScene = ArtScene(
         L(330f, 132.4f, P_db927c59, S(0xE6FFFFFFL), S(0x8CCFE0F4L)),
         L(-420f, 148.9f, "l32,0.5 56,-2.5 24,-0.4 80,3 16,-0.2 48,-2.3 24,-0.5 16,0.3 64,2.7 24,-0.4 40,-2 24,-0.6 24,0.5 48,2.3 16,0.2 80,-3 24,0.4 40,2 24,0.6 16,-0.3 64,-2.7 24,0.4 40,2 24,0.6 16,-0.2 48,-2.3 24,-0.5 16,0.3 64,2.7 24,-0.4 40,-2 24,-0.6 24,0.5 48,2.3 16,0.2 80,-3 24,0.4 40,2 24,0.6 24,-0.6 32,-1.6 0,70.7 -1440,0", S(0xFFC9B58EL), S(0xFF41476AL)),
         L(-420f, 150.4f, "l32,0.3 56,2.5 24,0.5 24,-0.4 56,-2.5 24,-0.5 24,0.3 56,2.5 24,0.6 24,-0.3 56,-2.5 24,-0.6 24,0.3 64,2.7 24,0.4 24,-0.5 56,-2.5 24,-0.4 24,0.5 56,2.5 24,0.4 24,-0.4 56,-2.5 24,-0.5 24,0.4 56,2.5 24,0.5 24,-0.4 56,-2.5 24,-0.5 24,0.3 56,2.5 24,0.6 24,-0.3 56,-2.5 24,-0.6 32,0.5 48,2.3 24,0.6 32,-0.5 40,-1.9 0,66.7 -1440,0", G(0f, 148f, 0f, 216f, 0f to 0xFFEEE0C4L, 1f to 0xFFD9C39CL), G(0f, 148f, 0f, 216f, 0f to 0xFF4D5270L, 1f to 0xFF363B57L)),
-        L(-420.2f, 149.9f, P_ba7f1657, S(0xF2FFFFFFL), S(0xBFCFE0F4L)),
+        L(-420.2f, 149.9f, P_ba7f1657, S(0xF2FFFFFFL), S(0x6BCFE0F4L)),
         L(-420f, 160.7f, "l16,0.9 16,0.2 40,-1.6 48,1.6 40,-1.6 48,1.6 48,-1.6 40,1.6 48,-1.6 40,1.6 48,-1.6 48,1.6 40,-1.6 48,1.6 48,-1.6 40,1.6 48,-1.6 40,1.6 48,-1.6 48,1.6 40,-1.6 48,1.6 48,-1.6 40,1.6 48,-1.6 40,1.6 48,-1.6 48,1.6 40,-1.6 48,1.6 48,-1.6 40,1.6 40,-1.5 16,0.1 8,0.3 0,57.3 -1440,0", S(0xFF9DB67CL), S(0xFF32505AL)),
         L(1020f, 166.4f, "l0,2.6 -1440,0 0,-2.6", S(0xFFF1EDE3L), S(0xFF6B7698L)),
         L(412f, 161.6f, P_895222d7, S(0xFF4E7F4AL), S(0xFF3A5763L)),
@@ -1316,8 +1316,8 @@ private fun localBikeCountryside(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_a4f018fc(),
-        l_2f9ac4e1(),
-        l_bf584355(),
+        l_3c971388(),
+        l_e715220c(),
         l_2931cc53(),
         l_f5837af4(),
         N(221f, 83f, P_e998b571, S(0xFF4C5C94L)),
@@ -1395,8 +1395,8 @@ private fun localBikeWinter(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_a3706de1(),
-        l_2f9ac4e1(),
-        l_bf584355(),
+        l_3c971388(),
+        l_e715220c(),
         l_891d967c(),
         l_f5837af4(),
         N(221f, 83f, P_e998b571, S(0xFF4C5C94L)),
@@ -1474,8 +1474,8 @@ private fun localBikeMountains(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_a155ffcb(),
-        l_2f9ac4e1(),
-        l_bf584355(),
+        l_3c971388(),
+        l_e715220c(),
         l_2931cc53(),
         l_f5837af4(),
         N(221f, 83f, P_e998b571, S(0xFF4C5C94L)),
@@ -1525,8 +1525,8 @@ private fun localBikeDesert(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_aed88770(),
-        l_2f9ac4e1(),
-        l_bf584355(),
+        l_3c971388(),
+        l_e715220c(),
         l_d9831bb2(),
         l_6cf0d451(),
         N(449f, 83f, P_e998b571, S(0xFF4C5C94L)),
@@ -1850,8 +1850,8 @@ private fun l_20c15c9a() = N(370f, 89f, P_62deb2f0, R(344f, 89f, 26f, 26f, 0f to
 private fun l_22eb6b01() = N(252f, 79f, P_62deb2f0, R(226f, 79f, 26f, 26f, 0f to 0x8CFFCB7DL, 0.3f to 0x32FFCB7DL, 1f to 0x00FFCB7DL))
 private fun l_2846891b() = N(401.2f, 195f, P_5059d1cf, R(368.8f, 195f, 32.4f, 6.5f, 0f to 0x42E9F1FFL, 1f to 0x00E9F1FFL))
 private fun l_2931cc53() = D(239.8f, 122.3f, P_52c33d9e, G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L))
-private fun l_2f9ac4e1() = N(67.5f, -459f, P_d6cc68c5, G(0f, 30f, 0f, 116f, 0f to 0x9EFFFFFFL, 1f to 0x37FFFFFFL))
 private fun l_3395761e() = N(290.1f, 141.5f, P_c10866bb, R(285.6f, 141.5f, 4.5f, 4.5f, 0f to 0xE6FF5A52L, 0.3f to 0x53FF5A52L, 1f to 0x00FF5A52L))
+private fun l_3c971388() = N(67.5f, -459f, P_a1420483, G(0f, 30f, 0f, 116f, 0f to 0x9EFFFFFFL, 1f to 0x37FFFFFFL))
 private fun l_4539dce3() = N(299.1f, 156.7f, P_c5277f05, G(299.1f, 157.3f, 361.2f, 188.4f, 0f to 0x2EE9F1FFL, 0.5f to 0x1FE9F1FFL, 1f to 0x06E9F1FFL))
 private fun l_45eefb2a() = N(232f, 83f, P_3a854a11, R(196f, 83f, 36f, 36f, 0.2f to 0x57A9C1EAL, 0.5f to 0x21A9C1EAL, 1f to 0x00A9C1EAL))
 private fun l_580800e3() = N(276f, 159f, P_91b06494, G(276f, 159.6f, 335.4f, 202f, 0f to 0x2AE9F1FFL, 0.5f to 0x1CE9F1FFL, 1f to 0x06E9F1FFL))
@@ -1881,7 +1881,6 @@ private fun l_aed88770() = L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0
 private fun l_b0466f3e() = D(223.8f, 122.3f, P_52c33d9e, G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L))
 private fun l_b3bffdac() = N(345.5f, 79f, P_509506b1, G(0f, 76f, 0f, 174f, 0f to 0x4CFFCB7DL, 0.6f to 0x12FFCB7DL, 1f to 0x00FFCB7DL))
 private fun l_b5b6a9c4() = N(204.8f, 128.1f, P_8d6f85e4, G(0f, 124f, 0f, 216f, 0f to 0x9EDCE7F8L, 1f to 0x38DCE7F8L))
-private fun l_bf584355() = N(110.2f, -448.5f, P_068f7f3f, G(0f, 30f, 0f, 116f, 0f to 0xE6FFFFFFL, 1f to 0x50FFFFFFL))
 private fun l_c24d5684() = N(299.1f, 156.7f, P_4a1b8886, G(299.1f, 157.3f, 361.2f, 188.4f, 0f to 0x2AE9F1FFL, 0.5f to 0x1CE9F1FFL, 1f to 0x06E9F1FFL))
 private fun l_c620ac5c() = N(281.2f, 159.6f, P_fbd1c74d, R(276f, 159.6f, 5.1f, 5.1f, 0f to 0xE6FFF0C9L, 0.3f to 0x53FFF0C9L, 1f to 0x00FFF0C9L))
 private fun l_c77fd8b9() = N(221.5f, 79f, P_509506b1, G(0f, 76f, 0f, 174f, 0f to 0x4CFFCB7DL, 0.6f to 0x12FFCB7DL, 1f to 0x00FFCB7DL))
@@ -1891,6 +1890,7 @@ private fun l_d17d7b6c() = N(356.9f, 192.3f, P_2a6855e4, R(327.4f, 195.9f, 29.7f
 private fun l_d1c14929() = N(323.5f, 142.2f, P_66f4ece5, G(323.5f, 142.8f, 385f, 181f, 0f to 0x2EE9F1FFL, 0.5f to 0x1FE9F1FFL, 1f to 0x06E9F1FFL))
 private fun l_d9831bb2() = D(472.1f, 123.9f, P_e240dcfc, G(0f, 91.8f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL))
 private fun l_e37da59a() = D(229.9f, 124f, P_7980662b, G(0f, 100f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L))
+private fun l_e715220c() = N(110.1f, -448.5f, P_d344ca20, G(0f, 30f, 0f, 116f, 0f to 0xE6FFFFFFL, 1f to 0x50FFFFFFL))
 private fun l_ecbc375a() = N(378f, 97f, P_62deb2f0, R(352f, 97f, 26f, 26f, 0f to 0x8CFFCB7DL, 0.3f to 0x32FFCB7DL, 1f to 0x00FFCB7DL))
 private fun l_f5837af4() = N(248f, 83f, P_3a854a11, R(212f, 83f, 36f, 36f, 0.2f to 0x57A9C1EAL, 0.5f to 0x21A9C1EAL, 1f to 0x00A9C1EAL))
 private fun l_f9cd4237() = N(309.6f, 149.1f, P_0be981ce, R(304f, 149.1f, 5.6f, 5.6f, 0f to 0xE6FFF0C9L, 0.3f to 0x53FFF0C9L, 1f to 0x00FFF0C9L))

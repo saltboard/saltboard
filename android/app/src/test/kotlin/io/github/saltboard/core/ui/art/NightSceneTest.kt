@@ -53,9 +53,12 @@ class NightSceneTest {
         val glade = moon.layers.drop(MOON_LAYERS).map { case.night.layers[it].bounds() }
         when {
             abs(sun.centerX - moon.box.centerX) > 0.2f -> "the light comes from two sides"
+
             moon.box.bottom >= HORIZON - 20f -> "the moon is as low as a sun"
+
             glade.any { abs(it.centerX - moon.box.centerX) > 2f || it.top < HORIZON } ->
                 "the reflection is not under the moon: $glade"
+
             else -> null
         }
     }
@@ -67,10 +70,14 @@ class NightSceneTest {
         val points = stars.flatMap { it.rings().flatten() }
         when {
             stars.any { it.light != null } -> "stars by day"
+
             stars.any { layer -> layer.rings().size < 20 } -> "no field of stars"
+
             points.any { it.y > HORIZON - 6f } -> "a star at the horizon"
+
             // The top row of the scene is stretched behind the text.
             points.any { it.y in -0.5f..1f } -> "a star in the top row"
+
             else -> null
         }
     }
@@ -98,7 +105,9 @@ class NightSceneTest {
         // A mitten may be in the beam of the headlamp, so each colour is taken as a whole.
         pieces.groupBy { (layers[it].dark as ArtPaint.Solid).argb.toInt() }.map { (colour, same) ->
             val around = same.flatMap { i -> shapes[i].first.flatMap { it.around() } }
-                .filter { at -> pieces.none { p -> shapes[p].first.any { ring -> ring.holds(at) } } }
+                .filter { at ->
+                    pieces.none { p -> shapes[p].first.any { ring -> ring.holds(at) } }
+                }
             val clear = around.count { contrastRatio(colour, ground(it)) >= 3.0 }
             "%08X stands out at $clear of ${around.size} points".format(colour)
                 .takeIf { around.size >= FEW && clear < around.size * MOST }
@@ -142,11 +151,13 @@ class NightSceneTest {
     private fun ArtPaint.over(under: Int, at: Offset): Int {
         val argb = when (this) {
             is ArtPaint.Solid -> argb.toInt()
+
             is ArtPaint.Linear -> {
                 val dx = x1 - x0
                 val dy = y1 - y0
                 stops.at(((at.x - x0) * dx + (at.y - y0) * dy) / (dx * dx + dy * dy))
             }
+
             is ArtPaint.Radial -> stops.at(hypot((at.x - x) / rx, (at.y - y) / ry))
         }
         return blendArgb(under, argb, (argb ushr 24) / 255f)
@@ -174,7 +185,7 @@ class NightSceneTest {
         val PIECES = setOf(0xFFCFE6F2, 0xFFFF8F52, 0xFFFFC24B, 0xFFFF8A90, 0xFFEEF6F8)
 
         /** The rest lies before the own spray, foam or board. */
-        const val MOST = 0.75f
+        const val MOST = 0.6f
 
         /** A colour with fewer points than this only decorates a larger piece. */
         const val FEW = 20

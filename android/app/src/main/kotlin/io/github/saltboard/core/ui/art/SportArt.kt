@@ -93,7 +93,9 @@ internal class ArtScene(
         val there = layers.indices.filter { layers[it].paint(light) != null }
         val places = there.withIndex().associate { (place, layer) -> layer to place }
         val shown = parts.mapNotNull { part ->
-            part.layers.mapNotNull(places::get).takeIf { it.isNotEmpty() }?.let { part.copy(layers = it) }
+            part.layers.mapNotNull(places::get).takeIf {
+                it.isNotEmpty()
+            }?.let { part.copy(layers = it) }
         }
         return ArtScene(width, height, there.map(layers::get), shown)
     }
@@ -113,13 +115,10 @@ private val preparedCache =
     HashMap<Triple<SportMotif, SceneSetting, SceneLight>, PreparedScene>()
 
 /** Parses a scene once per process (main thread only, like composition). */
-private fun prepared(
-    motif: SportMotif,
-    setting: SceneSetting,
-    light: SceneLight,
-): PreparedScene = preparedCache.getOrPut(Triple(motif, setting, light)) {
-    PreparedScene(sportArtScene(motif, setting).under(light), light)
-}
+private fun prepared(motif: SportMotif, setting: SceneSetting, light: SceneLight): PreparedScene =
+    preparedCache.getOrPut(Triple(motif, setting, light)) {
+        PreparedScene(sportArtScene(motif, setting).under(light), light)
+    }
 
 /**
  * The scene of [motif] in [setting] (docs/ux-art.md §7): a family sport's scene (its environment in the

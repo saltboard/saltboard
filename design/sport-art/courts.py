@@ -126,7 +126,7 @@ def floodlights(sc, x, y, *masts):
     if sc.app_setting == 'winter':
         return
     with sc.only('dark'):
-        pool(sc, x, y, 165, 25, WHITE, 0.17)
+        pool(sc, x, y, 165, 25, WHITE, 0.11)
     for at, to in masts:
         floodlight(sc, at, EDGE + 2, 80, to)
 
@@ -183,8 +183,8 @@ def tennis(k):
     m = h / TALL
     # 23.77 x 8.23 m between the singles sidelines, the doubles ones 1.37 m farther out; the service line 6.40 m from the net.
     c = Court(View(x, gy, m, 13, 60), 23.77, 8.23, 11.885 + 0.9, 1.3)
-    surround(sc, (('#D98A5E', '#C4714A'), ('#7A4A38', '#5F3A2E')))
-    floor(sc, c.area(c.half, -c.half, -5.485, 5.485), ('#CE7145', '#8A4E37'))
+    surround(sc, (('#D98A5E', '#C4714A'), ('#573633', '#452D2F')))
+    floor(sc, c.area(c.half, -c.half, -5.485, 5.485), ('#CE7145', '#6A3D35'))
     lay(sc, ('#FFFFFF', '#DFD3CC'), *c.bounds(), c.along(-5.485), c.along(5.485), c.across(-c.half, -5.485, 5.485), c.across(c.half, -5.485, 5.485),
         c.across(6.40), c.across(-6.40), c.along(0, 6.40, -6.40), c.along(0, c.half, c.half - 0.25))
     floodlights(sc, 290, 186, (218, 1), (392, -1))
@@ -215,8 +215,8 @@ def padel(k):
     # 20 x 10 m; the service line 6.95 m from the net, so about 3 m from the glass.
     c = Court(View(x, gy, m, 9.0, -8), 20.0, 10.0, 10 - 2.35, 3.8)
     near = c.wide - 0.1
-    surround(sc, (('#B9C4C6', '#9DABAF'), ('#3C4A55', '#2D3944')))
-    floor(sc, c.area(c.half, -c.half, -c.wide, near).intersection(box(X0, 0, X1, LOWEST)), ('#4C8FD6', '#23508A'))
+    surround(sc, (('#B9C4C6', '#9DABAF'), ('#303D4C', '#253140')))
+    floor(sc, c.area(c.half, -c.half, -c.wide, near).intersection(box(X0, 0, X1, LOWEST)), ('#4C8FD6', '#1E467C'))
     lay(sc, ('#FFFFFF', '#CBD8E4'), c.across(6.95, -c.wide, near), c.across(-6.95, -c.wide, 0), c.along(0, 6.95, -6.95))
     floodlights(sc, 310, 186, (218, 1), (392, -1))
     v = c.view
@@ -279,9 +279,9 @@ def pickleball(k):
     m = h / TALL
     # 13.41 x 6.10 m; the kitchen reaches 2.13 m from the net and has no middle line.
     c = Court(View(x, gy, m, 12, 7), 13.41, 6.10, KITCHEN + 0.75, 1.7)
-    surround(sc, (('#8CC3A0', '#6BA987'), ('#2F5A4B', '#24463C')))
-    floor(sc, c.area(c.half, -c.half, -c.wide, c.wide), ('#45A0AE', '#1F5563'))
-    floor(sc, c.area(KITCHEN, -KITCHEN, -c.wide, c.wide), ('#9A8BD0', '#4C437C'))
+    surround(sc, (('#8CC3A0', '#6BA987'), ('#254A42', '#1D3A39')))
+    floor(sc, c.area(c.half, -c.half, -c.wide, c.wide), ('#45A0AE', '#1A4858'))
+    floor(sc, c.area(KITCHEN, -KITCHEN, -c.wide, c.wide), ('#9A8BD0', '#413870'))
     lay(sc, ('#FFFFFF', '#C9D8DC'), *c.bounds(), c.across(KITCHEN), c.across(-KITCHEN), c.along(0, c.half, KITCHEN), c.along(0, -KITCHEN, -c.half))
     floodlights(sc, 290, 186, (218, 1), (392, -1))
     net(sc, c, 0.914, 0.864, over=0.3)

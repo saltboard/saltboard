@@ -287,7 +287,7 @@ def xc_ski(k):
     sc.addp(box(X0, y - 20, X1, y + 9), 'snow', 0.8, 0.04)
     for row in (y - 14.5, y - 11, y + 0.8, y + 5.2):
         sc.addp(box(X0, row - 0.8, X1, row + 0.8), 'print', 0.95, 0.95)
-        sc.addp(box(X0, row + 0.8, X1, row + 1.5), 'snow', 1.0, 0.35)
+        sc.addp(box(X0, row + 0.8, X1, row + 1.5), 'snow', 1.0, 0.18)
     beside_trail(sc)
     s = people.classic_skier(x, y, H)
     f = s['figure']
@@ -374,7 +374,7 @@ def ice_skate(k):
     heaps = unary_union([affinity.scale(Point(px, wave_y(far, px)).buffer(1, quad_segs=6), w, h) for px, w, h in
                          ((settings.SEEN[0] + 17 * i, 13 + 5 * (i * 7 % 3), 2.2 + 0.7 * (i * 5 % 3)) for i in range(43))])
     sc.addp(affinity.translate(heaps, 1.5, 1.2), 'cast', 0.5, 0.6)
-    sc.addp(heaps, 'snow', 1.0, 0.75)
+    sc.addp(heaps, 'snow', 1.0, 0.4)
     beside_trail(sc, big=(388, 160, 60), small=(404, 161, 38), far=(190, 160, 38))
     cracks = [curve([(214, 173), (232, 171), (244, 174.5), (262, 172.5)], 3), curve([(244, 174.5), (250, 179), (246, 183)], 3),
               curve([(352, 176), (374, 179), (398, 176.5), (430, 180)], 3), curve([(374, 179), (380, 186), (372, 192)], 3)]
