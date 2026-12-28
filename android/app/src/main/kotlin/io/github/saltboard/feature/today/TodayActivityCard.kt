@@ -56,7 +56,7 @@ import io.github.saltboard.core.ui.session.sessionTitle
 import io.github.saltboard.core.ui.spokenActivityDuration
 import io.github.saltboard.core.ui.spokenList
 import io.github.saltboard.core.ui.spokenMeasure
-import io.github.saltboard.core.ui.spokenParts
+import io.github.saltboard.core.ui.spokenNamed
 import io.github.saltboard.core.ui.spokenRowMetric
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -149,8 +149,7 @@ private fun NewestActivity(
         listOf(start + listOfNotNull(duration), listOfNotNull(far))
     }
     val caption = stringResource(R.string.today_latest_activity).takeIf { latest }
-    val spoken = spokenParts(
-        caption,
+    val named = spokenNamed(
         name,
         activity.start?.let { spokenList(startFacts(it, latest, is24Hour, spoken = true)) },
         // Read as shown: minutes, no seconds.
@@ -159,6 +158,7 @@ private fun NewestActivity(
         key?.let { stringResource(it.label) },
         key?.let { spokenRowMetric(it) },
     )
+    val spoken = listText(listOfNotNull(caption, named))
     // The glyph morphs to a circle while the row is pressed; the card grows into the detail.
     val interactions = remember { MutableInteractionSource() }
     val pressed by interactions.collectIsPressedAsState()

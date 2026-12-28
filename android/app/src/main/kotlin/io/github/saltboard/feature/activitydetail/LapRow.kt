@@ -39,9 +39,11 @@ import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.Measure
 import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
+import io.github.saltboard.core.ui.listText
 import io.github.saltboard.core.ui.spokenActivityDuration
 import io.github.saltboard.core.ui.spokenBpm
 import io.github.saltboard.core.ui.spokenMeasure
+import io.github.saltboard.core.ui.spokenNamed
 import io.github.saltboard.core.ui.spokenPacePerLength
 import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.spokenWatts
@@ -218,7 +220,7 @@ internal fun stepRoleName(role: SegmentRole): String = stringResource(
 @Composable
 private fun rowDescription(model: LapsModel, seg: LapSegment): String {
     val axis = model.axis
-    return spokenParts(
+    return spokenNamed(
         rowName(model, seg),
         if (seg.isFastest) stringResource(R.string.act_laps_fastest) else null,
         seg.distanceMeters?.let { model.spokenDistance(it) },
@@ -246,14 +248,17 @@ internal fun spokenPace(model: LapsModel, value: Double): String {
     }
 }
 
-/** "Lap 8"; in a workout "Interval 1, Run" for a numbered step, or only its name ("Warm-up"). */
+/**
+ * "Lap 8"; in a workout "Interval 1, Run" for a numbered step, or only its name ("Warm-up"), as the
+ * person wrote it.
+ */
 @Composable
 internal fun rowName(model: LapsModel, seg: LapSegment): String {
     if (model.columns != LapColumns.Workout) {
         return lapName(model, seg.number ?: (seg.index + 1))
     }
     val step = seg.stepName ?: stepRoleName(seg.role)
-    return spokenParts(seg.stepOrdinal?.let { lapName(model, it) }, step)
+    return listText(listOfNotNull(seg.stepOrdinal?.let { lapName(model, it) }, step))
 }
 
 /**

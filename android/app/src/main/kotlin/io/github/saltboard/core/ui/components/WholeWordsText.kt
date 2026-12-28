@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.currentFontScale
+import io.github.saltboard.core.ui.inWords
 import io.github.saltboard.core.ui.readInWords
 import java.util.Locale
 
@@ -35,6 +36,8 @@ import java.util.Locale
  * the word fits, never below its size at 100 % font. A layout that asks how narrow it can be hears
  * the width of its widest word, a hyphenated one whole. TalkBack reads a short label in whole words
  * ([readInWords]).
+ *
+ * @param words what TalkBack reads: [text] itself for a name that a person wrote.
  */
 @Composable
 fun WholeWordsText(
@@ -42,9 +45,10 @@ fun WholeWordsText(
     style: TextStyle,
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
+    words: String = text.inWords(),
 ) = BasicText(
     text = text,
-    modifier = modifier.readInWords(text).wholeHyphenatedWords(text, style),
+    modifier = modifier.readInWords(text, words).wholeHyphenatedWords(text, style),
     style = style.copy(
         color = color.takeOrElse { style.color.takeOrElse { LocalContentColor.current } },
     ),

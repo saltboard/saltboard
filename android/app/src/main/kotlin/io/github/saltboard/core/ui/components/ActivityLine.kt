@@ -62,7 +62,7 @@ internal fun ActivityLine(
             content = {
                 Column {
                     if (caption != null) FactLine(caption, quiet)
-                    WholeWordsText(title, MaterialTheme.typography.titleMedium)
+                    WholeWordsText(title, MaterialTheme.typography.titleMedium, words = title)
                 }
                 Column { facts.forEach { FactLine(it, quiet) } }
                 if (key != null) {

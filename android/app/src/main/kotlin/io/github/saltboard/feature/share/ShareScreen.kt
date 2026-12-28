@@ -61,8 +61,8 @@ import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
 import io.github.saltboard.core.ui.haptics.SaltboardHaptic
 import io.github.saltboard.core.ui.haptics.opening
 import io.github.saltboard.core.ui.haptics.perform
+import io.github.saltboard.core.ui.listText
 import io.github.saltboard.core.ui.session.SessionMetricKind
-import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.di.saltboardViewModel
 import java.time.format.DateTimeFormatter
@@ -366,7 +366,7 @@ internal fun shareSummary(content: ShareContent, showName: Boolean): String {
     val hero = content.hero?.let { valueText(it) }
     val duration = content.metrics.firstOrNull { it.kind == SessionMetricKind.Duration }?.number
         ?.takeIf { content.hero?.kind != SessionMetricKind.Duration }
-    return spokenParts(shareTitle(content, showName), hero, duration, date)
+    return listText(listOfNotNull(shareTitle(content, showName), hero, duration, date))
 }
 
 /** An aspect ratio, `9:16`, in the locale's digits (`٩:١٦`). */

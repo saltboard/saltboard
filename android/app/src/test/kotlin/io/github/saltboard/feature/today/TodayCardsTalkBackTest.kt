@@ -358,6 +358,16 @@ class TodayCardsTalkBackTest {
         assertEquals(listOf("open 1", "share 1", "day"), did)
     }
 
+    /** "Max" is the name a person gave, not the short label of a maximum. */
+    @Test
+    fun theNameOfAnActivityIsReadAsWritten() {
+        val row = TodaySamples.activity("running", ActivityGroup.Run).copy(name = "Max")
+        val actions = ActivityActions(open = {}, share = {}, openDay = {})
+        val spoken = show { ActivityCard(listOf(row), actions) }.first().talkBackText()
+        assertTrue(spoken, "Max, " in spoken)
+        assertFalse(spoken, "Maximum" in spoken)
+    }
+
     /** Joined sessions are one stop that says how many they are, and open and share as one. */
     @Test
     fun joinedSessionsAreReadAsOneRow() {
