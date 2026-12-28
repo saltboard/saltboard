@@ -20,7 +20,7 @@
     <string name="share_style_night">Ночь</string>
     <string name="share_style_match">Как тема</string>
     <string name="share_place">Место</string>
-    <string name="share_place_auto">По геопозиции</string>
+    <string name="share_place_auto">Автоматически</string>
     <string name="share_place_city">Город</string>
     <string name="share_place_forest">Лес</string>
     <string name="share_place_park">Парк</string>

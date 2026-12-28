@@ -22,7 +22,7 @@
     <string name="share_style_night">Noite</string>
     <string name="share_style_match">Seguir o tema</string>
     <string name="share_place">Lugar</string>
-    <string name="share_place_auto">Pela localização</string>
+    <string name="share_place_auto">Automático</string>
     <string name="share_place_city">Cidade</string>
     <string name="share_place_forest">Floresta</string>
     <string name="share_place_park">Parque</string>

@@ -21,7 +21,7 @@
     <string name="share_style_night">夜晚</string>
     <string name="share_style_match">跟随主题</string>
     <string name="share_place">地点</string>
-    <string name="share_place_auto">按位置</string>
+    <string name="share_place_auto">自动</string>
     <string name="share_place_city">城市</string>
     <string name="share_place_forest">森林</string>
     <string name="share_place_park">公园</string>

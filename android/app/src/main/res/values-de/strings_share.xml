@@ -20,7 +20,7 @@
     <string name="share_style_night">Nacht</string>
     <string name="share_style_match">Wie Design</string>
     <string name="share_place">Ort</string>
-    <string name="share_place_auto">Nach Standort</string>
+    <string name="share_place_auto">Automatisch</string>
     <string name="share_place_city">Stadt</string>
     <string name="share_place_forest">Wald</string>
     <string name="share_place_park">Park</string>

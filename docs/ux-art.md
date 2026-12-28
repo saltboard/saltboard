@@ -107,7 +107,7 @@ Measured with the WCAG formula on the actual pixels behind the text (WCAG failur
   where you were: snow. Turn on for the tropical surf scene, now and for later shares." On: "Tropical surf scene,
   wherever you were. Also used for later shares." Toggling updates the preview at once and writes the same
   preference. TalkBack reads the row as one switch (title, hint, state).
-- **Surf mode and a chosen place** (§7.8): Surf mode changes only what "By location" shows. A city, a forest or a park that the person
+- **Surf mode and a chosen place** (§7.8): Surf mode changes only what "Automatic" shows. A city, a forest or a park that the person
   chose stays as it is, so the switch is not there while one is chosen.
 
 ## 5. Login
@@ -379,7 +379,7 @@ of the moonlight, so that none looks like a sun.
 ### 7.8 Chosen places
 
 The app cannot tell a city, a forest or a park from the countryside, so it never picks one. On the Share screen the person can:
-the row "Place" has "By location" (what §7.2 works out, or the tropics in Surf mode) and the places that the sport has.
+the row "Place" has "Automatic" (what §7.2 works out, or the tropics in Surf mode) and the places that the sport has.
 
 | Place | Look | In snow |
 |---|---|---|
@@ -405,7 +405,7 @@ No building is a real one, and nothing is written on any.
 
 - **Season:** the place has snow when the setting that the app works out is a snowy one (§7.2), Surf mode or not. "Clear ground" is the winter without snow of
   the small wheels (§7.1), with bare trees and dull grass.
-- **Fallback:** a place that the sport does not have is not offered, and the image keeps the setting of "By location"
+- **Fallback:** a place that the sport does not have is not offered, and the image keeps the setting of "Automatic"
   (`effectiveSceneSetting`).
 - **Night:** windows are lit in the city, and street lamps stand along the paths of the city and the park; in the forest people wear a headlamp.
 - **Person and gear** are those of the sport (§7.6), and so are the rules of their size, place and light.

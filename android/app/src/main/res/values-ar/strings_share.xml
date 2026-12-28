@@ -20,7 +20,7 @@
     <string name="share_style_night">ليل</string>
     <string name="share_style_match">مطابقة السمة</string>
     <string name="share_place">المكان</string>
-    <string name="share_place_auto">حسب الموقع</string>
+    <string name="share_place_auto">تلقائي</string>
     <string name="share_place_city">مدينة</string>
     <string name="share_place_forest">غابة</string>
     <string name="share_place_park">حديقة عامة</string>

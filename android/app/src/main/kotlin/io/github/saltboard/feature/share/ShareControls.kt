@@ -141,7 +141,7 @@ internal fun sceneSettingLabel(setting: SceneSetting): Int = when (setting) {
 }
 
 /**
- * "By location | City | Forest | Park": the scene follows the activity ([selected] null) or is a place
+ * "Automatic | City | Forest | Park": the scene follows the activity ([selected] null) or is a place
  * that the person chooses, one of the [places] that the sport has.
  */
 @OptIn(ExperimentalLayoutApi::class)

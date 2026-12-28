@@ -262,6 +262,7 @@ private fun ShareBody(
     }
 
     val scene = shareScene(content.typeKey, surfArt)
+    val places = choosablePlaces(scene, content.sceneSetting)
     val secondary = state.metricOrder.mapNotNull { content.metrics.getOrNull(it) }
     val model = ShareCardModel(
         content = content,
@@ -392,8 +393,9 @@ private fun ShareBody(
                     mapFailed = mapFailed,
                     formatLabels = formatLabels,
                     sceneChanges = showSurfModeSwitch(scene, content.sceneSetting, place),
-                    places = choosablePlaces(scene, content.sceneSetting),
-                    place = place,
+                    places = places,
+                    // A part that loads later can bring snow, and with it fewer places.
+                    place = place?.takeIf { it in places },
                     showSessionsBand = !sessionsAbove,
                     onOptions = onOptions,
                     onPlace = onPlace,

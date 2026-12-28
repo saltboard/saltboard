@@ -99,6 +99,15 @@ class ShareScreenContentTest {
         state = shareState("tennis")
         chip("Park").assertExists()
         chip("Forest").assertDoesNotExist()
+        // A choice that the sport or its season does not have leaves the automatic place selected.
+        place = ScenePlace.Forest
+        chip("").assertIsSelected()
+        compose.onNodeWithText("Surf mode").assertExists()
+        state = shareState("inline_skating")
+        chip("Forest").assertIsSelected()
+        state = shareState("inline_skating", SceneSetting.Winter)
+        chip("Forest").assertDoesNotExist()
+        chip("").assertIsSelected()
         state = shareState("yoga")
         chip("").assertDoesNotExist()
         compose.onNodeWithText("Place").assertDoesNotExist()
@@ -122,8 +131,11 @@ class ShareScreenContentTest {
         compose.runOnIdle { assertNull(place) }
     }
 
-    /** A synthetic activity of [typeKey] in the countryside, by day and without a track. */
-    private fun shareState(typeKey: String) = ShareUiState(
+    /** A synthetic activity of [typeKey] in [setting], by day and without a track. */
+    private fun shareState(
+        typeKey: String,
+        setting: SceneSetting = SceneSetting.Countryside,
+    ) = ShareUiState(
         content = ShareContent(
             name = null,
             typeKey = typeKey,
@@ -137,7 +149,7 @@ class ShareScreenContentTest {
             deviceModel = null,
             notFromGarmin = false,
             sweatMl = null,
-            sceneSetting = SceneSetting.Countryside,
+            sceneSetting = setting,
         ),
     )
 

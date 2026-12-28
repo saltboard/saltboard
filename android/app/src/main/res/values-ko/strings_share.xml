@@ -20,7 +20,7 @@
     <string name="share_style_night">밤</string>
     <string name="share_style_match">테마에 맞춤</string>
     <string name="share_place">장소</string>
-    <string name="share_place_auto">위치에 맞춤</string>
+    <string name="share_place_auto">자동</string>
     <string name="share_place_city">도시</string>
     <string name="share_place_forest">숲</string>
     <string name="share_place_park">공원</string>

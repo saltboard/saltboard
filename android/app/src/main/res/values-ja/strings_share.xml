@@ -21,7 +21,7 @@
     <string name="share_style_night">ナイト</string>
     <string name="share_style_match">テーマに合わせる</string>
     <string name="share_place">場所</string>
-    <string name="share_place_auto">位置に合わせる</string>
+    <string name="share_place_auto">自動</string>
     <string name="share_place_city">街</string>
     <string name="share_place_forest">森</string>
     <string name="share_place_park">公園</string>
