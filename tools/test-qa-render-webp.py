@@ -71,7 +71,7 @@ class ConvertToWebp(unittest.TestCase):
             for name, data in files.items():
                 (out / f"{name}.png").write_bytes(data)
             result = subprocess.run([sys.executable, "-I", step], capture_output=True, text=True, check=False,
-                                    env={**os.environ, "RUNNER_TEMP": self.temp.name, "OUT": str(out)})
+                                    timeout=120, env={**os.environ, "RUNNER_TEMP": self.temp.name, "OUT": str(out)})
             rgba = {}
             for path in out.glob("*.webp"):
                 with self.image.open(path) as image:
@@ -113,6 +113,16 @@ class ConvertToWebp(unittest.TestCase):
         self.assertEqual(1, result.returncode, result.stderr)
         self.assertIn("other pixels", result.stdout)
         self.assertIn("image.png", files)
+
+    def test_a_killed_process_fails_the_run(self):
+        def killed(text):
+            start = "    if path.is_symlink()"
+            self.assertIn(start, text)
+            return text.replace(start, "    os.kill(os.getpid(), 9)\n" + start)
+
+        result, files, _ = self.convert(prepare=killed, image=png(pixels()))
+        self.assertEqual(1, result.returncode, result.stderr)
+        self.assertEqual({"image.png"}, set(files))
 
     def test_unreadable_and_unexpected_files_fail_the_run(self):
         good = png(pixels())
