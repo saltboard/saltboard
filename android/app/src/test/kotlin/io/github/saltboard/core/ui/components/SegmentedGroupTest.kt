@@ -40,13 +40,14 @@ class SegmentedGroupTest {
                 if (extra) row { drawn["extra"] = it.shape }
                 row { drawn["last"] = it.shape }
             }
+            SegmentedGroup { row { drawn["only"] = it.shape } }
         }
-        compose.runOnIdle {
-            assertEquals(expected[2], listOf(drawn["first"], drawn["last"]))
-            extra = true
-        }
-        compose.runOnIdle {
-            assertEquals(expected[3], listOf(drawn["first"], drawn["extra"], drawn["last"]))
-        }
+        fun shapes(vararg rows: String) = compose.runOnIdle { rows.map { drawn[it] } }
+        assertEquals(expected[2], shapes("first", "last"))
+        assertEquals(expected[1], shapes("only"))
+        extra = true
+        assertEquals(expected[3], shapes("first", "extra", "last"))
+        extra = false
+        assertEquals(expected[2], shapes("first", "last"))
     }
 }

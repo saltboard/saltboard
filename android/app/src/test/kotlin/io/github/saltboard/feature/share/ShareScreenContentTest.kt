@@ -103,6 +103,39 @@ class ShareScreenContentTest {
     }
 
     @Test
+    fun aSavedImageIsReportedOnce() = assertReportedOnce(ShareExport.Saved, "Saved to Photos")
+
+    @Test
+    fun aFailedImageIsReportedOnce() =
+        assertReportedOnce(ShareExport.Failed, "Couldn't create the image")
+
+    /** [export] shows [message] once, and the screen says once that it has reported it. */
+    private fun assertReportedOnce(export: ShareExport, message: String) {
+        var state by mutableStateOf(shareState("running").copy(export = export))
+        var handled = 0
+        compose.setContent {
+            SaltboardTheme(dynamicColor = false) {
+                ShareScreenContent(
+                    state = state,
+                    // As the ViewModel does.
+                    actions = ShareActions(
+                        onExportHandled = {
+                            handled++
+                            state = state.copy(export = ShareExport.Idle)
+                        },
+                    ),
+                    onClose = {},
+                )
+            }
+        }
+        compose.onNodeWithText(message).assertExists()
+        // The message is gone, and a second one would be there now.
+        compose.mainClock.advanceTimeBy(SNACKBAR_AND_A_HALF_MILLIS)
+        compose.onNodeWithText(message).assertDoesNotExist()
+        assertEquals(1, handled)
+    }
+
+    @Test
     fun theChosenPlaceOutlivesTheProcessButNotTheActivity() {
         var activityId by mutableStateOf(1L)
         var place by mutableStateOf<ScenePlace?>(null)
@@ -165,5 +198,10 @@ class ShareScreenContentTest {
         compose.waitForIdle()
         assertTrue("$texts", texts[0].startsWith("Run, 8.04 km"))
         assertTrue("$texts", texts[1].startsWith("Evening with friends, 8.04 km"))
+    }
+
+    private companion object {
+        /** A short snackbar stays for 4 s. */
+        const val SNACKBAR_AND_A_HALF_MILLIS = 6_000L
     }
 }
