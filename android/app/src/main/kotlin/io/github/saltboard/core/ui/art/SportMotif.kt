@@ -27,6 +27,9 @@ enum class SportMotif(val accent: GlyphAccent) {
     PoolSwim(GlyphAccent.Lane),
     OpenWater(GlyphAccent.Water),
     Bike(GlyphAccent.Road),
+
+    // The gym (gym.py): the same room everywhere, each sport with its own machine.
+    Rowing(GlyphAccent.None),
     Strength(GlyphAccent.None),
     Cardio(GlyphAccent.None),
 
@@ -62,12 +65,15 @@ enum class SportMotif(val accent: GlyphAccent) {
     ;
 
     /**
-     * An indoor sport: its scene is a hall that looks the same wherever the activity happened, so
-     * the scene setting (and the Surf mode switch) changes nothing.
+     * An indoor sport: its scene is a gym, hall or pool that looks the same wherever the activity
+     * happened, so the scene setting (and the Surf mode switch) changes nothing.
      */
     val isIndoor: Boolean
         get() = when (this) {
-            PoolSwim, Badminton, TableTennis, Squash, Treadmill, IndoorBike -> true
+            PoolSwim, Badminton, TableTennis, Squash, Rowing, Strength, Cardio, Treadmill,
+            IndoorBike,
+            -> true
+
             else -> false
         }
 
@@ -179,8 +185,9 @@ enum class SportMotif(val accent: GlyphAccent) {
 
                 "strength" in k -> Strength
 
-                "cardio" in k || "hiit" in k || "elliptical" in k || "stair" in k ||
-                    "indoor_row" in k -> Cardio
+                "indoor_row" in k -> Rowing
+
+                "cardio" in k || "hiit" in k || "elliptical" in k || "stair" in k -> Cardio
 
                 else -> null
             }

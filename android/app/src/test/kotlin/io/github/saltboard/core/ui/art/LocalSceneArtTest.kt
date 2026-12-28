@@ -8,7 +8,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -20,8 +19,6 @@ class LocalSceneArtTest {
         SportMotif.Walk,
         SportMotif.Hike,
         SportMotif.Bike,
-        SportMotif.Strength,
-        SportMotif.Cardio,
     )
     private val water = SportMotif.entries.filter { it.isWater } + SportMotif.OpenWater
     private val local = SceneSetting.entries - SceneSetting.Tropical
@@ -160,16 +157,6 @@ class LocalSceneArtTest {
                 motif.name,
                 sportCore(motif, SceneSetting.Coast),
                 sportCore(motif, SceneSetting.Countryside),
-            )
-        }
-    }
-
-    @Test
-    fun poolSwimLooksTheSameEverywhere() {
-        local.forEach { setting ->
-            assertSame(
-                sportArtScene(SportMotif.PoolSwim).layers.size,
-                sportArtScene(SportMotif.PoolSwim, setting).layers.size,
             )
         }
     }

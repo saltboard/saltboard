@@ -246,6 +246,26 @@ class ShareScenePlacementTest {
     }
 
     @Test
+    fun padelShowsItsGlassBackWallInAnImageWithoutAMap() {
+        SceneSetting.entries.forEach { setting ->
+            ShareFormat.entries.forEach { format ->
+                val case = Case(
+                    SportMotif.Padel,
+                    setting,
+                    format,
+                    map = false,
+                    tall = false,
+                    rightToLeft = false,
+                )
+                assertTrue(
+                    "$setting $format",
+                    case.shown().any { it.first.kind == ScenePartKind.Landmark },
+                )
+            }
+        }
+    }
+
+    @Test
     fun everySceneSportHasARenderedPreview() {
         assertEquals(SportMotif.entries.toSet(), PREVIEW_MOTIFS.filterNotNull().toSet())
     }

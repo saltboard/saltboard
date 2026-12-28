@@ -1,295 +1,395 @@
 # SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 # SPDX-License-Identifier: Apache-2.0
 
-"""The racket and court sports (docs/ux-art.md §8.3) and the sports hall, which the indoor sports share."""
-import math
-
-from shapely import affinity
+"""The racket and court sports (docs/ux-art.md §8.3). A court is laid out in metres and seen through a `view.View`, so that its lines,
+net and walls are where the rules of the sport put them. A place on a court is (metres from the net on the player's side,
+metres from the middle line to the player's right)."""
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
-from art import PAL, VH, X0, X1, lin, solid, stroke
-from family_scene import FamScene, land_env
-from figures import rider
+import settings
+from art import VH, X0, X1, solid
+from court_figures import ahead, dinker, forehand, lunger, paddle, ready, server, shuttle, smasher, strung
+from family_scene import FamScene, IndoorScene
+from figures import ground_shadow
+from halls import check_ink, fade, hall, pair
+from land import COLD, add_shoes, beside_both
+from land_figures import TALL
+from view import View
 
-M = 44 / 1.8  # units per metre for a 44-unit (1.8 m) player
-
-
-def strung(hand, angle, length, head_l, head_w):
-    """A strung racket (tennis, badminton, squash) from the grip at `hand`, pointing at `angle` (degrees, screen):
-    a handle and throat, then an oval head ring with the string bed. Returns (frame, strings)."""
-    a = math.radians(angle)
-    ux, uy = math.cos(a), math.sin(a)
-    shaft_end = (hand[0] + ux * (length - head_l), hand[1] + uy * (length - head_l))
-    centre = (hand[0] + ux * (length - head_l / 2), hand[1] + uy * (length - head_l / 2))
-    oval = affinity.rotate(affinity.scale(Point(0, 0).buffer(1, quad_segs=24), head_l / 2, head_w / 2), angle,
-                           origin=(0, 0))
-    oval = affinity.translate(oval, *centre)
-    ring = oval.difference(oval.buffer(-0.55))
-    shaft = stroke([(hand[0] - ux * 1.2, hand[1] - uy * 1.2), shaft_end], 0.9)
-    return unary_union([ring, shaft]), oval.buffer(-0.5)
+EDGE = 150  # the row where the surround of an outdoor court begins, at the foot of its hedge
+LOWEST = 212  # no line reaches the scene's bottom row (`art.check_bottom_row`)
 
 
-def paddle(hand, angle, length, head_l, head_w, holes=False):
-    """A solid paddle (padel, pickleball, table tennis): a short handle and a solid face; padel faces have holes."""
-    a = math.radians(angle)
-    ux, uy = math.cos(a), math.sin(a)
-    centre = (hand[0] + ux * (length - head_l / 2), hand[1] + uy * (length - head_l / 2))
-    face = affinity.rotate(affinity.scale(Point(0, 0).buffer(1, quad_segs=24), head_l / 2, head_w / 2), angle,
-                           origin=(0, 0))
-    face = affinity.translate(face, *centre)
-    handle = stroke([(hand[0] - ux * 1.0, hand[1] - uy * 1.0), (hand[0] + ux * (length - head_l), hand[1] + uy *
-                                                                 (length - head_l))], 1.1)
-    g = unary_union([face, handle])
-    if holes:
-        g = g.difference(unary_union([Point(centre[0] + dx, centre[1] + dy).buffer(0.35)
-                                      for dx in (-1.4, 0, 1.4) for dy in (-1.4, 0, 1.4)]))
-    return g
+class Court:
+    """A court of [length] x [width] metres around a player who stands [back] metres from the net and [side] metres right of the
+    middle line, at the point of the [view] where the figure is."""
+
+    def __init__(self, view, length, width, back, side):
+        self.view, self.half, self.wide, self.back, self.side = view, length / 2, width / 2, back, side
+
+    def place(self, d, s, z=0.0):
+        """The place [d] metres from the net (negative = beyond it) and [s] metres right of the middle line, for the `View`."""
+        return self.back - d, s - self.side, z
+
+    def at(self, d, s, z=0.0):
+        return self.view.at(*self.place(d, s, z))
+
+    def area(self, d0, d1, s0, s1):
+        return self.view.area(*[self.place(*p) for p in ((d0, s0), (d1, s0), (d1, s1), (d0, s1))])
+
+    def across(self, d, s0=None, s1=None, width=0.05):
+        """A line parallel to the net, [d] metres from it."""
+        return self.view.line(self.place(d, -self.wide if s0 is None else s0), self.place(d, self.wide if s1 is None else s1), width)
+
+    def along(self, s, d0=None, d1=None, width=0.05):
+        """A line from one end to the other, [s] metres from the middle."""
+        return self.view.line(self.place(self.half if d0 is None else d0, s), self.place(-self.half if d1 is None else d1, s), width)
+
+    def bounds(self):
+        """The baselines and the sidelines."""
+        return [self.across(self.half), self.across(-self.half), self.along(self.wide), self.along(-self.wide)]
 
 
-def ball(sc, x, y, r, key='accent2'):
-    b = Point(x, y).buffer(r, quad_segs=12)
-    sc.gear(b, key)
-    return b
+def floor(sc, g, colours):
+    """Paints a playing surface, on which the figure stands."""
+    check_ink(colours)
+    sc.add(g, *pair(colours))
 
 
-COURT_TOP, COURT_BOTTOM = 166, 198  # far and near sideline rows of the outdoor courts
-NET_X = 318  # the near net post
-DEPTH = (16, -32)  # screen offset from the near sideline to the far one (a slightly oblique view)
+def lay(sc, colours, *lines):
+    """Paints the lines of a court."""
+    g = unary_union(lines)
+    assert g.bounds[3] <= LOWEST, '%s: a line reaches row %.1f' % (sc.name, g.bounds[3])
+    sc.add(g, *pair(colours))
 
 
-def hall_env(sc):
-    """An indoor sports hall, the same in every setting: a pale wall with high windows and a wooden floor."""
-    wall = {'light': ('#E7EDF1', '#D3DDE4'), 'dark': ('#1D2731', '#16202A')}
-    sc.add(box(X0, -2, X1, 152), lin(0, 0, 0, 152, (0, wall['light'][0], 1), (1, wall['light'][1], 1)),
-           lin(0, 0, 0, 152, (0, wall['dark'][0], 1), (1, wall['dark'][1], 1)))
-    panes = unary_union([box(x, 30, x + 46, 84) for x in range(-60, 680, 78)])
-    with sc.part('Window'):
-        sc.add(panes, lin(0, 30, 0, 84, (0, PAL['light']['sky'][1][1], 1), (1, PAL['light']['sky'][2][1], 1)),
-               lin(0, 30, 0, 84, (0, PAL['dark']['sky'][1][1], 1), (1, PAL['dark']['sky'][2][1], 1)))
-        sc.add(unary_union([box(x + 22, 30, x + 24, 84) for x in range(-60, 680, 78)]), solid('#FFFFFF', 0.7),
-               solid('#3A4A58', 0.8))
-    sc.add(box(X0, 140, X1, 152), solid('#C3CED7'), solid('#26323D'))
-    sc.add(box(X0, 152, X1, VH + 2), lin(0, 152, 0, VH, (0, '#E2BE8C', 1), (1, '#C99B62', 1)),
-           lin(0, 152, 0, VH, (0, '#5A4636', 1), (1, '#45362A', 1)))
-    sc.add(unary_union([stroke([(X0, y), (X1, y)], 0.6) for y in (160, 171, 184, 199)]), solid('#B38653', 0.5),
-           solid('#2F251D', 0.6))
+def surround(sc, colours):
+    """The ground around an outdoor court, from its hedge to the viewer."""
+    sc.add(box(X0, EDGE, X1, VH + 2), *fade(colours, EDGE, VH))
 
 
-def court_env(sc):
-    """Outdoor courts in the setting's environment; in winter the game moves into the hall."""
+def court_env(sc, x=300):
+    """The place of an outdoor court: the land of the setting behind a clipped hedge, with its trees or palms behind that. In
+    winter the game is under a roof."""
     if sc.app_setting == 'winter':
-        hall_env(sc)
-    else:
-        land_env(sc)
+        hall(sc)
+        return
+    settings.env(sc, EDGE)
+    assert sc.setting not in COLD
+    beside_both(sc, x - 88, x + 92, EDGE - 1, EDGE - 3)
+    foot = box(X0, EDGE - 5, X1, EDGE + 1)
+    leaves = unary_union([Point(px, EDGE - 11.5).buffer(3.6, quad_segs=4) for px in range(-80, 690, 5)] + [box(X0, EDGE - 11.5, X1, EDGE + 1)])
+    green = ('#4E9A6B', '#1D4A3C')
+    sc.add(leaves, *pair(green))
+    sc.add(foot, *pair(('#357A55', '#163A30')))
 
 
-def court(sc, colour, line='#FFFFFF', surround=None, x0=150, x1=470, extra=()):
-    """The court surface between the sidelines, seen slightly obliquely, with its lines."""
-    dx, dy = DEPTH
-    poly = Polygon([(x0, COURT_BOTTOM), (x1, COURT_BOTTOM), (x1 + dx, COURT_TOP), (x0 + dx, COURT_TOP)])
-    if surround:
-        sc.add(poly.buffer(10, join_style=2), solid(surround[0]), solid(surround[1]))
-    sc.add(poly, solid(colour[0]), solid(colour[1]))
-    lines = [stroke([(x0, COURT_BOTTOM), (x1, COURT_BOTTOM)], 1.0), stroke([(x0 + dx, COURT_TOP), (x1 + dx, COURT_TOP)], 0.8),
-             stroke([(x0, COURT_BOTTOM), (x0 + dx, COURT_TOP)], 0.9), stroke([(x1, COURT_BOTTOM), (x1 + dx, COURT_TOP)], 0.9)]
-    for x in extra:
-        lines.append(stroke([(x, COURT_BOTTOM), (x + dx, COURT_TOP)], 0.8))
-    sc.add(unary_union(lines), solid(line, 0.95), solid(line, 0.75))
+def net(sc, court, post, middle, over=0.0, group='net', mesh=0.3, near=None):
+    """The net: [post] metres high at its posts, [middle] in the middle, reaching [over] metres past the sidelines."""
+    ends = (-court.wide - over, court.wide + over if near is None else near)
+    steps = [ends[0] + (ends[1] - ends[0]) * i / 8 for i in range(9)]
+
+    def top(s):
+        t = min(1.0, abs(s) / ends[0].__abs__())
+        return middle + (post - middle) * t
+
+    v = court.view
+    body = Polygon([court.at(0, s) for s in steps] + [court.at(0, s, top(s)) for s in steps[::-1]])
+    sc.addp(body, 'ink', mesh, mesh)
+    threads = [v.line(court.place(0, ends[0] + (ends[1] - ends[0]) * i / 16), court.place(0, ends[0] + (ends[1] - ends[0]) * i / 16, 2), 0.0, 0.3)
+               for i in range(1, 16)]
+    threads += [v.line(court.place(0, a, top(a) * z), court.place(0, b, top(b) * z), 0.0, 0.3) for z in (0.25, 0.5, 0.75)
+                for a, b in zip(steps, steps[1:])]
+    sc.addp(unary_union(threads).intersection(body), 'ink', 0.45, 0.4)
+    tape = unary_union([v.line(court.place(0, a, top(a) - 0.03), court.place(0, b, top(b) - 0.03), 0.075, 1.0) for a, b in zip(steps, steps[1:])])
+    posts = unary_union([v.line(court.place(0, s), court.place(0, s, top(s) + 0.03), 0.07, 1.2) for s in (ends[0],) + ((ends[1],) if near is None else ())])
+    sc.addp(tape, 'deck', 0.98, 0.95)
+    sc.addp(posts, 'ink')
+    if group:
+        sc.mark(posts, tape, group=group)
+    return top
 
 
-def net(sc, height_m, post_m=None, mesh=True):
-    """The net across the court: posts at both sidelines and the mesh between, `height_m` high in the middle."""
-    dx, dy = DEPTH
-    hc = height_m * M
-    hp = (post_m or height_m) * M
-    near, far = (NET_X, COURT_BOTTOM), (NET_X + dx, COURT_TOP)
-    top = [(near[0], near[1] - hp), ((near[0] + far[0]) / 2, (near[1] + far[1]) / 2 - hc), (far[0], far[1] - hp)]
-    body = Polygon([near, top[0], top[1], top[2], far])
-    sc.addp(body, 'ink', 0.25, 0.35)
-    if mesh:
-        sc.addp(unary_union([stroke([(near[0] + dx * t, near[1] + dy * t), (near[0] + dx * t, near[1] + dy * t - hc * 1.1)],
-                                    0.35) for t in [i / 10 for i in range(11)]]).intersection(body), 'ink', 0.3, 0.3)
-    tape = stroke(top, 1.1)
-    posts = unary_union([stroke([near, top[0]], 1.4), stroke([far, top[2]], 1.2)])
-    sc.addp(tape, 'deck', 0.95, 0.9)
-    sc.addp(posts, 'ink', 0.9, 0.85)
-    sc.mark(posts, tape, group='net')
+def player(sc, f, shoes='accent'):
+    """The figure [f] with its shadow."""
+    (hx, _), h = f.body.hip, f.h
+    sc.shadow(ground_shadow(hx + 0.02 * h, f.ground + 0.01 * h, 0.36 * h, 0.032 * h))
+    sc.figure(f.body.shape)
+    add_shoes(sc, f, shoes)
 
 
+def check_behind(f, line, what):
+    """Fails generation when a sole of [f] is on or past the [line], a line that runs away from the viewer on the side the player faces."""
+    for shoe in f.body.shoes:
+        x0, _, x1, y1 = shoe.bounds
+        sole = shoe.intersection(box(x0, y1 - 0.5, x1, y1))
+        (ax, ay), (bx, by) = [pick(line.exterior.coords, key=lambda p: p[1]) for pick in (min, max)]
+        at = ax + (bx - ax) * (y1 - ay) / (by - ay)
+        assert sole.bounds[2] < at and not sole.intersects(line), '%s: the foot at x %.1f..%.1f, the line at %.1f' % (what, x0, x1, at)
+
+
+def add_strung(sc, racket, colour):
+    frame, bed, strings = racket
+    sc.add(bed, solid('#FFFFFF', 0.45), solid('#FFFFFF', 0.16))
+    sc.add(strings, solid('#FFFFFF', 0.9), solid('#FFFFFF', 0.5))
+    sc.gear(frame, colour)
+
+
+OPTIC = ('#D6E93C', '#DDEB63')  # the yellow of a tennis ball
+
+
+def ball(sc, at, m, size, colours=OPTIC):
+    """A ball of [size] metres across, never smaller than an eye can find, with a thin dark edge that parts it from any sky."""
+    r = max(size * m / 2, 1.8)
+    with sc.finely():
+        sc.addp(Point(at).buffer(r + 0.35, quad_segs=8), 'rail', 0.55)
+        sc.add(Point(at).buffer(r, quad_segs=8), *pair(colours))
+    sc.mark(Point(at).buffer(r + 0.35))
+
+
+# ------------------------------------------------------------------ tennis
 def tennis(k):
-    sc = FamScene('Tennis: a serve at the baseline of a hard court, the net in front', k)
-    court_env(sc)
+    sc = FamScene('Tennis: a serve from behind the baseline of a clay court, the net with its lower middle beyond', k)
+    court_env(sc, 330)
     sc.foreground()
-    court(sc, ('#3E78B2', '#1F3F63'), surround=('#5E9C6E', '#2A4A36'), x0=120, x1=520, extra=(218, 418))
-    net(sc, 0.914, 1.07)
-    h = 44
-    x, gy = 238, 190
-    # trophy-to-contact: the racket arm straight up and a little forward, the toss arm coming down
-    hip = (x + 1.0, gy - 0.5 * h)
-    neck = (x + 5.5, gy - 0.81 * h)
-    hand = (x + 10.0, gy - 1.13 * h)
-    body = rider(hip=hip, neck=neck, feet=((x + 4, gy - 1.5), (x - 4.5, gy - 3.5)),
-                 hands=(hand, (x + 7, gy - 0.6 * h)), h=h, knee_bend=(-1, -1), elbow_bend=(1, 1), head_tilt=-14)
-    frame, strings = strung(hand, -64, 0.69 * M, 0.31 * M, 0.25 * M)
-    sc.add(strings, solid('#FFFFFF', 0.35), solid('#FFFFFF', 0.2))
-    sc.gear(frame, 'accent3')
-    sc.figure(body)
-    ball(sc, hand[0] + 9.5, hand[1] - 15.5, 1.5, 'accent2')
+    x, gy, h = 262, 193, 50
+    m = h / TALL
+    # 23.77 x 8.23 m between the singles sidelines, the doubles ones 1.37 m farther out; the service line 6.40 m from the net.
+    c = Court(View(x, gy, m, 13, 60), 23.77, 8.23, 11.885 + 0.6, 1.3)
+    surround(sc, (('#D98A5E', '#C4714A'), ('#7A4A38', '#5F3A2E')))
+    floor(sc, c.area(c.half, -c.half, -5.485, 5.485), ('#CE7145', '#8A4E37'))
+    lay(sc, ('#FFFFFF', '#DFD3CC'), *c.bounds(), c.along(-5.485), c.along(5.485), c.across(-c.half, -5.485, 5.485), c.across(c.half, -5.485, 5.485),
+        c.across(6.40), c.across(-6.40), c.along(0, 6.40, -6.40), c.along(0, c.half, c.half - 0.25))
+    top = net(sc, c, 1.07, 0.914, over=0.914)
+    assert top(0) < top(c.wide), 'the net is not lower in the middle'
+    sc.addp(c.view.line(c.place(0, 0), c.place(0, 0, 0.9), 0.05, 0.9), 'deck', 0.95)
+    f = server(x, gy, h)
+    check_behind(f, c.across(c.half), 'the server stands on the baseline')
+    player(sc, f)
+    hand = f.body.hands[1]
+    add_strung(sc, strung(hand, 196, m, 0.685, 0.34, 0.26), 'accent2')
+    toss = f.body.hands[0]
+    ball(sc, (toss[0] + 0.09 * m, toss[1] - 0.55 * m), m, 0.067)
     return sc
+
+
+# ------------------------------------------------------------------ padel
+GLASS_TO_LINE = 3.05  # from the glass to the service line
+GLASS, FENCE = 3.0, 4.0  # the height of the glass and of the mesh fence on top
 
 
 def padel(k):
-    sc = FamScene('Padel: a forehand in front of the glass back wall, the net in the middle', k)
-    court_env(sc)
+    sc = FamScene('Padel: a forehand in the glass corner of the court, the mesh fence above it and along the side', k)
+    court_env(sc, 300)
     sc.foreground()
-    dx, dy = DEPTH
-    x0, x1 = 150, 490
-    # glass back wall (3 m) with the mesh above it (to 4 m) behind the player, on the far half of the court end
-    glass = Polygon([(x0, COURT_BOTTOM), (x0 + dx, COURT_TOP), (x0 + dx, COURT_TOP - 3 * M), (x0, COURT_BOTTOM - 3 * M)])
-    mesh_ = Polygon([(x0, COURT_BOTTOM - 3 * M), (x0 + dx, COURT_TOP - 3 * M), (x0 + dx, COURT_TOP - 4 * M),
-                     (x0, COURT_BOTTOM - 4 * M)])
-    court(sc, ('#2F6DB5', '#1A3C66'), surround=('#7A8A96', '#2C3640'), x0=x0, x1=x1, extra=(236, 400))
+    x, gy, h = 300, 194, 50
+    m = h / TALL
+    # 20 x 10 m; the service line 6.95 m from the net, so about 3 m from the glass.
+    c = Court(View(x, gy, m, 7.0), 20.0, 10.0, 10 - 2.35, 3.6)
+    near = c.wide - 0.1
+    surround(sc, (('#B9C4C6', '#9DABAF'), ('#3C4A55', '#2D3944')))
+    floor(sc, c.area(c.half, -c.half, -c.wide, near), ('#4C8FD6', '#23508A'))
+    lay(sc, ('#FFFFFF', '#CBD8E4'), c.across(6.95, -c.wide, near), c.across(-6.95, -c.wide, near), c.along(0, 6.95, -6.95))
+    v = c.view
+
+    def wall(places, low, high):
+        return v.area(*[c.place(d, s, low) for d, s in places], *[c.place(d, s, high) for d, s in places[::-1]])
+
+    def fence(d0, d1, s0, s1, low, high, every=2 / 3):
+        """The wires of a mesh fence between two places, from [low] to [high]."""
+        n = round((abs(d0 - d1) + abs(s0 - s1)) / every)
+        posts = [(d0 + (d1 - d0) * i / n, s0 + (s1 - s0) * i / n) for i in range(1, n)]
+        rows = [z for z in [i * 0.6 for i in range(1, 7)] if low < z < high]
+        return [v.line(c.place(d, s, low), c.place(d, s, high), 0, 0.35) for d, s in posts] + [
+            v.line(c.place(d0, s0, z), c.place(d1, s1, z), 0, 0.35) for z in rows]
+
+    def rail(d0, d1, s0, s1, *heights):
+        return [v.line(c.place(d0, s0, z), c.place(d1, s1, z), 0.05, 0.9) for z in heights]
+
+    def post(d, s, z):
+        return v.line(c.place(d, s), c.place(d, s, z), 0.07, 1.0)
+
+    glass = (('#E4F6FA', '#9FD6E6'), 0.5, 0.22)
+    end, side = c.half, -c.wide
+    step, low_end = end - 2, end - 4  # where the glass of the side steps down, and where it ends
+    sc.add(wall([(end, side), (step, side)], 0, GLASS).union(wall([(step, side), (low_end, side)], 0, 2.0)), *pair(*glass))
+    sc.addp(unary_union(fence(end, step, side, side, GLASS, FENCE) + fence(step, low_end, side, side, 2.0, 3.0) +
+                        fence(low_end, -end, side, side, 0, 3.0)), 'ink', 0.45, 0.4)
+    sc.addp(unary_union(rail(end, step, side, side, GLASS, FENCE) + rail(step, -end, side, side, 3.0) + rail(step, low_end, side, side, 2.0) +
+                        [post(end - 2 * i, side, FENCE if i < 2 else 3.0) for i in range(11)]), 'ink', 0.95, 0.75)
+    # The wall behind the player is left out where the pill or an edge would cover a piece of it.
     with sc.part('Landmark'):
-        sc.add(glass, solid('#DDF2F7', 0.45), solid('#9FD6E6', 0.18))
-        sc.addp(unary_union([stroke([(x0, COURT_BOTTOM), (x0, COURT_BOTTOM - 4 * M)], 1.4),
-                             stroke([(x0 + dx, COURT_TOP), (x0 + dx, COURT_TOP - 4 * M)], 1.0)]), 'ink', 0.85, 0.8)
-        sc.addp(unary_union([stroke([(x0 + dx * t, COURT_BOTTOM + dy * t), (x0 + dx * t, COURT_BOTTOM + dy * t - 4 * M)],
-                                    0.3) for t in (0.25, 0.5, 0.75)] +
-                            [stroke([(x0, COURT_BOTTOM - y), (x0 + dx, COURT_TOP - y)], 0.3) for y in (78, 84, 90)]
-                            ).intersection(mesh_), 'ink', 0.5, 0.5)
-    net(sc, 0.88, 0.92)
-    h = 44
-    x, gy = 262, 190
-    hip = (x - 1, gy - 0.47 * h)
-    neck = (x + 4.0, gy - 0.79 * h)
-    hand = (x + 12, gy - 0.46 * h)
-    body = rider(hip=hip, neck=neck, feet=((x + 6, gy - 1.5), (x - 7, gy - 2.0)), hands=(hand, (x - 7, gy - 0.6 * h)),
-                 h=h, knee_bend=(-1, -1), elbow_bend=(1, -1), head_tilt=10)
-    sc.gear(paddle(hand, -8, 0.455 * M, 0.3 * M, 0.26 * M, holes=True), 'accent3')
-    sc.figure(body)
-    ball(sc, hand[0] + 14.5, hand[1] - 1.5, 1.5, 'accent2')
+        sc.add(wall([(end, near), (end, side)], 0, GLASS), *pair(*glass))
+        shine = [v.area(c.place(end, a, 0.3), c.place(end, a - 0.5, 0.3), c.place(end, a - 2.0, 2.8), c.place(end, a - 1.5, 2.8)) for a in (3.4, 0.2)]
+        sc.add(unary_union(shine), solid('#FFFFFF', 0.45), solid('#FFFFFF', 0.12))
+        sc.addp(unary_union(fence(end, end, near, side, GLASS, FENCE, 0.8)), 'ink', 0.45, 0.4)
+        sc.addp(unary_union(rail(end, end, near, side, GLASS, FENCE) + [post(end, s, FENCE) for s in (-3, -1, 1, 3, near)]), 'ink', 0.95, 0.75)
+    net(sc, c, 0.92, 0.88, near=2.2, group=None)
+    assert abs(c.half - 6.95 - GLASS_TO_LINE) < 0.01 and c.half - c.back < 3, 'the player is not between the glass and the service line'
+    f = forehand(x, gy, h)
+    check_behind(f, c.across(6.95, -c.wide, near), 'the player is past the service line')
+    player(sc, f)
+    hand = f.body.hands[0]
+    face, handle, holes = paddle(hand, 98, m, 0.455, 0.29, 0.26, holes=True)
+    sc.gear(handle, 'rail')
+    sc.gear(face, 'accent')
+    sc.addp(holes, 'rail', 0.85, 0.9)
+    ball(sc, (face.centroid.x + 0.42 * m, face.centroid.y - 0.05 * m), m, 0.065)
     return sc
+
+
+# ------------------------------------------------------------------ pickleball
+KITCHEN = 2.13
 
 
 def pickleball(k):
-    sc = FamScene('Pickleball: a dink at the kitchen line, the ball arcing over the low net', k)
-    court_env(sc)
+    sc = FamScene('Pickleball: a dink from behind the kitchen line of an open court, the holed ball over the low net', k)
+    court_env(sc, 330)
     sc.foreground()
-    kitchen = 2.13 * M
-    court(sc, ('#2E7AA8', '#1B4561'), surround=('#5FA67A', '#2A4F3A'), x0=150, x1=490,
-          extra=(NET_X - kitchen, NET_X + kitchen))
-    net(sc, 0.86, 0.91)
-    h = 44
-    x, gy = NET_X - kitchen - 10, 190
-    hip = (x, gy - 0.45 * h)
-    neck = (x + 6.0, gy - 0.75 * h)
-    hand = (x + 12, gy - 0.38 * h)
-    body = rider(hip=hip, neck=neck, feet=((x + 6, gy - 1.5), (x - 6, gy - 2.0)), hands=(hand, (x - 5, gy - 0.6 * h)),
-                 h=h, knee_bend=(-1, -1), elbow_bend=(1, -1), head_tilt=16)
-    sc.gear(paddle(hand, 18, 0.40 * M, 0.26 * M, 0.2 * M), 'accent')
-    sc.figure(body)
-    bx, by = NET_X - 4, gy - 1.25 * M
-    b = ball(sc, bx, by, 1.8, 'accent2')
-    sc.add(unary_union([Point(bx + ddx, by + ddy).buffer(0.38) for ddx, ddy in ((-0.7, -0.4), (0.6, 0.3), (0, 0.9))]),
-           solid('#FFFFFF', 0.8), solid('#FFFFFF', 0.6))
-    sc.addp(stroke([(hand[0] + 9, hand[1] + 1), (bx - 8, by + 1.5), (bx - 2.5, by + 0.4)], 0.6), 'deck', 0.6, 0.4)
-    del b
+    x, gy, h = 262, 193, 52
+    m = h / TALL
+    # 13.41 x 6.10 m; the kitchen reaches 2.13 m from the net and has no middle line.
+    c = Court(View(x, gy, m, 12, 7), 13.41, 6.10, KITCHEN + 0.75, 1.7)
+    surround(sc, (('#8CC3A0', '#6BA987'), ('#2F5A4B', '#24463C')))
+    floor(sc, c.area(c.half, -c.half, -c.wide, c.wide), ('#45A0AE', '#1F5563'))
+    floor(sc, c.area(KITCHEN, -KITCHEN, -c.wide, c.wide), ('#9A8BD0', '#4C437C'))
+    lay(sc, ('#FFFFFF', '#C9D8DC'), *c.bounds(), c.across(KITCHEN), c.across(-KITCHEN), c.along(0, c.half, KITCHEN), c.along(0, -KITCHEN, -c.half))
+    net(sc, c, 0.914, 0.864, over=0.3)
+    f = dinker(x, gy, h)
+    check_behind(f, c.across(KITCHEN), 'the player stands in the kitchen')
+    player(sc, f)
+    hand = f.body.hands[0]
+    face, handle, _ = paddle(hand, 74, m, 0.40, 0.28, 0.20)
+    sc.gear(handle, 'rail')
+    sc.gear(face, 'accent')
+    at, r = c.view.at(2.55, 0, 1.45), 0.074 * m
+    ball(sc, at, m, 2 * 0.074)
+    sc.addp(unary_union([Point(at[0] + dx * r, at[1] + dy * r).buffer(r * 0.17, quad_segs=3)
+                         for dx, dy in ((-0.45, -0.3), (0.1, -0.55), (0.5, -0.1), (0.0, 0.05), (-0.4, 0.4), (0.3, 0.5))]), 'rail', 0.75)
     return sc
 
 
+# ------------------------------------------------------------------ badminton
 def badminton(k):
-    sc = FamScene('Badminton: a jump smash under the hall lights, the shuttle above the high net', k)
-    hall_env(sc)
+    sc = IndoorScene('Badminton: a jump smash, the shuttle cork first over the high net', k)
+    hall(sc)
     sc.foreground()
-    court(sc, ('#3F8F6E', '#24503E'), x0=150, x1=490, extra=(NET_X - 1.98 * M, NET_X + 1.98 * M))
-    net(sc, 1.524, 1.55)
-    h = 44
-    x, gy = 262, 184  # airborne: feet off the floor
-    hip = (x, gy - 0.5 * h)
-    neck = (x + 1.5, gy - 0.82 * h)
-    hand = (x + 4.0, gy - 1.13 * h)
-    body = rider(hip=hip, neck=neck, feet=((x + 6, gy - 3), (x - 6, gy + 1)), hands=(hand, (x + 11, gy - 0.78 * h)),
-                 h=h, knee_bend=(-1, 1), elbow_bend=(1, 1), head_tilt=-10)
-    frame, strings = strung(hand, -58, 0.665 * M, 0.23 * M, 0.2 * M)
-    sc.add(strings, solid('#FFFFFF', 0.35), solid('#FFFFFF', 0.2))
-    sc.gear(frame, 'accent3')
-    sc.figure(body)
-    sc.addp(affinity.scale(Point(x, 194).buffer(9, quad_segs=12), 1, 0.2), 'ink', 0.18, 0.3)
-    # the shuttle comes in cork first, dropping towards the player: the cork leads (down-left), the skirt trails
-    cx, cy = hand[0] + 9, hand[1] - 7
-    cork = Point(cx, cy).buffer(1.0, quad_segs=10)
-    skirt = affinity.rotate(Polygon([(cx + 0.6, cy - 0.9), (cx + 4.2, cy - 2.2), (cx + 4.6, cy + 1.8),
-                                     (cx + 0.6, cy + 0.9)]), -30, origin=(cx, cy))
-    sc.gear(skirt, 'deck', 0.95, 0.9)
-    sc.gear(cork, 'accent')
+    x, gy, h = 262, 196, 48
+    m = h / TALL
+    # 13.40 x 6.10 m, the singles sidelines 0.46 m inside; the short service line 1.98 m from the net, the net 1.55 m at the posts.
+    c = Court(View(x, gy, m, 12, 15), 13.40, 6.10, 3.3, 1.9)
+    floor(sc, c.area(c.half + 0.8, -c.half - 0.8, -c.wide - 0.6, c.wide + 0.15).intersection(box(X0, 0, X1, LOWEST + 1)), ('#3F9A78', '#24604D'))
+    lay(sc, ('#FFFFFF', '#CFE0DA'), *c.bounds(), c.along(c.wide - 0.46), c.along(-c.wide + 0.46), c.across(1.98), c.across(-1.98),
+        c.along(0, c.half, 1.98), c.along(0, -1.98, -c.half), c.across(c.half - 0.76), c.across(-c.half + 0.76))
+    net(sc, c, 1.55, 1.524)
+    f = smasher(x, gy - 0.26 * m, h)
+    sc.shadow(ground_shadow(x, gy, 0.24 * h, 0.026 * h))
+    hand = f.body.hands[0]
+    racket = strung(hand, 158, m, 0.67, 0.25, 0.2, rim=0.02)
+    add_strung(sc, racket, 'accent')
+    sc.figure(f.body.shape)
+    add_shoes(sc, f)
+    tip = ahead(hand, 158, 0.62 * m)
+    skirt, ribs, cork = shuttle((tip[0] + 0.42 * m, tip[1] + 0.06 * m), 66, m)
+    sc.gear(skirt.buffer(0.35), 'rail')
+    sc.addp(skirt, 'hull')
+    sc.addp(ribs, 'rail', 0.6)
+    sc.gear(cork, 'accent3')
     return sc
+
+
+# ------------------------------------------------------------------ table tennis
+TABLE, TABLE_W, TABLE_H, TT_NET = 2.74, 1.525, 0.76, 0.1525
 
 
 def table_tennis(k):
-    sc = FamScene('Table tennis: a forehand at the end of the table', k)
-    hall_env(sc)
+    sc = IndoorScene('Table tennis: a player over bent knees at the end of the table, the bat in front', k)
+    hall(sc)
     sc.foreground()
-    h = 44
-    gy = 196
-    top = gy - 0.76 * M
-    tl = 2.74 * M
-    tx0 = 286
-    dx, dy = 12, -10
-    table = Polygon([(tx0, top), (tx0 + tl, top), (tx0 + tl + dx, top + dy), (tx0 + dx, top + dy)])
-    sc.add(table, solid('#1F6E8C'), solid('#174E66'))
-    sc.add(box(tx0, top, tx0 + tl, top + 1.6), solid('#16526A'), solid('#0F3A4A'))
-    sc.addp(unary_union([stroke([(tx0, top), (tx0 + tl, top)], 0.6), stroke([(tx0 + 0.5 * dx, top + 0.5 * dy),
-                                                                           (tx0 + tl + 0.5 * dx, top + 0.5 * dy)], 0.4)]),
-            'deck', 0.9, 0.8)
-    legs = unary_union([box(x, top + 1.6, x + 1.6, gy) for x in (tx0 + 6, tx0 + tl - 8)])
-    sc.addp(legs, 'ink', 0.85, 0.8)
-    nx = tx0 + tl / 2
-    netg = Polygon([(nx, top), (nx + dx, top + dy), (nx + dx, top + dy - 0.1525 * M), (nx, top - 0.1525 * M)])
-    sc.addp(netg, 'ink', 0.5, 0.5)
-    sc.addp(stroke([(nx, top - 0.1525 * M), (nx + dx, top + dy - 0.1525 * M)], 0.7), 'deck', 0.95, 0.9)
-    sc.mark(table, legs, group='table')
-    x = tx0 - 16
-    hip = (x, gy - 0.48 * h)
-    neck = (x + 6.0, gy - 0.78 * h)
-    hand = (x + 12.5, gy - 0.62 * h)
-    body = rider(hip=hip, neck=neck, feet=((x + 6, gy - 1.5), (x - 6, gy - 2.0)), hands=(hand, (x + 1, gy - 0.6 * h)),
-                 h=h, knee_bend=(-1, -1), elbow_bend=(1, -1), head_tilt=14)
-    sc.gear(paddle(hand, -40, 0.26 * M, 0.16 * M, 0.15 * M), 'accent3')
-    sc.figure(body)
-    ball(sc, hand[0] + 10, hand[1] - 5, 1.0, 'deck')
+    x, gy, h = 250, 197, 56
+    m = h / TALL
+    v = View(x, gy, m, 6.5, 16, horizon=140)
+    u0 = 0.62  # from the player to the end of the table
+    u1, half = u0 + TABLE, TABLE_W / 2
+    sc.add(v.area((u0 - 1.5, -2.6), (u1 + 1.6, -2.6), (u1 + 1.6, 1.05), (u0 - 1.5, 1.05)), *pair(('#D9694F', '#7C4138')))
+    spot = v.area((u0, -half), (u1, -half), (u1, half), (u0, half))
+    sc.addp(spot, 'shadow', 0.22, 0.35)
+    legs = [v.line((u, s, 0), (u, s, TABLE_H - 0.04), 0.055, 1.3) for u in (u0 + 0.35, u1 - 0.35) for s in (-half + 0.18, half - 0.18)]
+    assert len(legs) == 4 and all(max(a.bounds[0], b.bounds[0]) > min(a.bounds[2], b.bounds[2]) for i, a in enumerate(legs) for b in legs[i + 1:]), (
+        'the table does not show four legs')
+    sc.addp(unary_union(legs), 'ink')
+    corners = [(u0, -half), (u1, -half), (u1, half), (u0, half)]
+    top = v.area(*[(u, s, TABLE_H) for u, s in corners])
+    apron = v.area((u0, half, TABLE_H), (u1, half, TABLE_H), (u1, half, TABLE_H - 0.07), (u0, half, TABLE_H - 0.07)).union(
+        v.area((u0, -half, TABLE_H), (u0, half, TABLE_H), (u0, half, TABLE_H - 0.07), (u0, -half, TABLE_H - 0.07)))
+    f = ready(x, gy, h)
+    player(sc, f)
+    sc.gear(apron, 'stripe')
+    sc.add(top, *pair(('#1F7FA6', '#1F6E96')))
+    edges = [((u0, half), (u1, half)), ((u0, -half), (u1, -half)), ((u0, -half), (u0, half)), ((u1, -half), (u1, half)), ((u0, 0), (u1, 0))]
+    sc.addp(unary_union([v.line((*a, TABLE_H), (*b, TABLE_H), 0.02, 0.7) for a, b in edges]), 'deck', 0.95, 0.85)
+    mid, out = (u0 + u1) / 2, half + 0.1525
+    mesh_ = v.area((mid, -out, TABLE_H), (mid, out, TABLE_H), (mid, out, TABLE_H + TT_NET), (mid, -out, TABLE_H + TT_NET))
+    sc.addp(mesh_, 'rail', 0.55, 0.6)
+    sc.addp(v.line((mid, -out, TABLE_H + TT_NET), (mid, out, TABLE_H + TT_NET), 0.02, 0.9), 'deck')
+    sc.mark(top, unary_union(legs), mesh_, group='table')
+    hand = f.body.hands[0]
+    face, handle, _ = paddle(hand, 128, m, 0.27, 0.17, 0.155)
+    sc.gear(handle, 'path')
+    sc.gear(face, 'accent3')
+    ball(sc, (face.centroid.x + 0.5 * m, face.centroid.y - 0.16 * m), m, 0.04, ('#FFFFFF', '#FFFFFF'))
     return sc
 
 
+# ------------------------------------------------------------------ squash
+COURT_L, COURT_W, OUT, SERVICE, TIN, CEILING = 9.75, 6.40, 4.57, 1.78, 0.48, 5.6
+SHORT = 5.44  # from the front wall to the short line
+
+
+def squash_court(sc, v, d, s):
+    """A white squash court seen through its open right side: the front wall with the red out line, service line and tin, the left
+    wall with its falling out line, a wooden floor and the ceiling with its lamps. The player is [d] metres from the front wall and
+    [s] from the left one. It fills the picture, so no wall ends in the air."""
+    right = 8.5  # the front wall runs out of the picture instead of ending in it
+
+    def P(front, left, z=0.0):
+        return d - front, left - s, z
+
+    back = 11.0
+    assert v.at(*P(0, right))[1] < LOWEST and v.at(*P(0, right))[0] > 480 and v.at(*P(back, 0))[0] < 120, 'a wall ends in the picture'
+    sc.add(box(X0, -2, X1, VH + 2), *fade((('#E9C795', '#D8AE72'), ('#7A5F49', '#574333')), 150, VH))
+    sc.add(unary_union([v.line(P(0, a), P(back, a), 0, 0.5) for a in [i * 0.45 for i in range(1, 14)]]).intersection(box(X0, 0, X1, LOWEST)),
+           *pair(('#CFA468', '#5F4938'), 0.6))
+    sc.add(Polygon([v.at(*P(back, 0)), v.at(*P(0, 0)), v.at(*P(0, 0, 9)), (v.at(*P(0, 0, 9))[0], -2), (X0, -2), (X0, v.at(*P(back, 0))[1])]),
+           *pair(('#E3E9EC', '#64666C')))
+    sc.add(Polygon([v.at(*P(0, 0)), v.at(*P(0, right)), (X1, v.at(*P(0, right))[1]), (X1, -2), (v.at(*P(0, 0))[0], -2)]), *pair(('#F8F9F9', '#7A7774')))
+    # The ceiling: one dark plane over both walls, so that no wall runs up behind a map.
+    rows = [v.at(*P(back, 0, CEILING)), v.at(*P(0, 0, CEILING)), v.at(*P(0, right, CEILING))]
+    sc.add(Polygon([(X0, -2), (X0, rows[0][1])] + rows + [(X1, rows[2][1]), (X1, -2)]), *pair(('#BFCDD3', '#3E434A')))
+    red = ('#D9483B', '#E0604F')
+    tin = v.area(P(0, 0), P(0, right), P(0, right, TIN), P(0, 0, TIN))
+    sc.add(tin, *pair(('#C9D3D8', '#54565B')))
+    lines = [v.line(P(0, 0, z), P(0, right, z), 0.05, 1.0) for z in (TIN, SERVICE, OUT)]
+    lines += [v.line(P(0, 0, OUT), P(COURT_L, 0, 2.13), 0.05, 1.0)]
+    sc.add(unary_union(lines), *pair(red))
+    half = COURT_W / 2
+    floor = [v.line(P(SHORT, 0), P(SHORT, COURT_W), 0.05, 1.0), v.line(P(SHORT, half), P(COURT_L, half), 0.05, 1.0),
+             v.line(P(SHORT, 1.6), P(SHORT + 1.6, 1.6), 0.05, 1.0), v.line(P(SHORT + 1.6, 0), P(SHORT + 1.6, 1.6), 0.05, 1.0)]
+    sc.add(unary_union(floor).intersection(box(X0, 0, X1, LOWEST)), *pair(red))
+    return lambda front, left, z: v.at(*P(front, left, z))
+
+
 def squash(k):
-    sc = FamScene('Squash: a forehand drive towards the front wall', k)
-    hall_env(sc)
+    sc = IndoorScene('Squash: a lunge in a closed white court, the small dark ball on its way to the front wall', k)
+    x, gy, h = 285, 196, 50
+    m = h / TALL
+    at = squash_court(sc, View(x, gy, m, 12, 34), 4.6, 3.4)
     sc.foreground()
-    gy = 196
-    wx = 360
-    # the front wall: tin (0.48 m) and its board, service line (1.78 m), out line (4.57 m)
-    # it ends a little above the out line, inside the scene, so that no strip of it runs up behind the panel
-    top = 4.57 * M + 5
-    wall = Polygon([(wx, gy), (wx + 14, gy - 26), (wx + 14, gy - 26 - top), (wx, gy - top)])
-    sc.add(wall, solid('#F4F6F7'), solid('#2B3742'))
-    sc.add(Polygon([(wx, gy), (wx + 14, gy - 26), (wx + 14, gy - 26 - 0.48 * M), (wx, gy - 0.48 * M)]),
-           solid('#E25B45'), solid('#B4473A'))
-    sc.add(unary_union([stroke([(wx, gy - 1.78 * M), (wx + 14, gy - 26 - 1.78 * M)], 0.9),
-                        stroke([(wx, gy - 4.57 * M), (wx + 14, gy - 26 - 4.57 * M)], 0.9)]), solid('#E25B45'),
-           solid('#B4473A'))
-    sc.mark(box(wx, gy - 1.9 * M, wx + 14, gy), group='wall')
-    h = 44
-    x = 282
-    hip = (x, gy - 0.42 * h)
-    neck = (x + 8.0, gy - 0.7 * h)
-    hand = (x + 16, gy - 0.34 * h)
-    body = rider(hip=hip, neck=neck, feet=((x + 15, gy - 1.5), (x - 9, gy - 2.0)), hands=(hand, (x - 6, gy - 0.66 * h)),
-                 h=h, knee_bend=(-1, -1), elbow_bend=(1, -1), head_tilt=16)
-    frame, strings = strung(hand, 8, 0.686 * M, 0.25 * M, 0.21 * M)
-    sc.add(strings, solid('#FFFFFF', 0.35), solid('#FFFFFF', 0.2))
-    sc.gear(frame, 'accent')
-    sc.figure(body)
-    ball(sc, wx - 8, gy - 0.9 * M, 1.2, 'ink')
+    f = lunger(x, gy, h)
+    player(sc, f)
+    add_strung(sc, strung(f.body.hands[0], 84, m, 0.685, 0.24, 0.2), 'accent')
+    ball(sc, at(1.1, 3.3, 1.05), m, 0.04, ('#0B3550', '#05223B'))
     return sc
 
 

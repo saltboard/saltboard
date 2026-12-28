@@ -24,7 +24,7 @@ SPDX_HEADER = (
 
 NAMES = {'wakesurf':'Wakesurf','wakeboard':'Wakeboard','surf':'Surf','kitesurf':'Kitesurf','windsurf':'Windsurf',
  'wingfoil':'Wingfoil','foil':'Foil','sup':'Sup','waterski':'Waterski','run':'Run','trail':'Trail','walk':'Walk','hike':'Hike',
- 'pool':'PoolSwim','open_water':'OpenWater','bike':'Bike','strength':'Strength','cardio':'Cardio'}
+ 'open_water':'OpenWater','bike':'Bike'}
 parts=[]; mx=0; total=0; cores=[]
 for k,fn in NAMES.items():
     sc=scenes.SCENES[k]()

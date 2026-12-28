@@ -382,6 +382,32 @@ def waterski():
     return sc
 
 
+def freestyle(sc, x, y, h, colour, hand=(0.375, 0.10), leash=False):
+    """A freestyle swimmer of height [h] who swims to the right at the waterline [y], with a cap in [colour] and goggles. The body lies
+    just under the surface in one line with the head; one arm recovers over the water with a high elbow, the other one reaches ahead
+    below it; the feet make a small kick. [hand]: where the recovering hand is, (forward, up) in shares of h; [leash]: the line to a tow float. Returns the map from (forward, up) in shares of h to the
+    scene, and the body."""
+    def P(forward, up):
+        return (x + forward * h, y - up * h)
+
+    body = person(h, P(-0.22, -0.015), P(0.13, 0.025), (P(-0.70, 0.015), P(-0.70, -0.065)), (P(*hand), P(0.42, -0.06)),
+                  (-1, -1), (-1, 1), (((-0.0, 0.0), (-0.085, 0.002)), ((-0.0, 0.0), (-0.085, 0.02))), look=0, build=0.92, skull=0.86)
+    if leash:
+        line = curve([P(-0.24, 0.0), P(-0.40, 0.03), P(-0.60, 0.035), P(-0.94, 0.03)])
+        sc.addp(ribbon(line, [1.1, 1.1]), 'ink', 0.95, 0.85)
+    sc.figure(body.shape)
+    # The cap is a little longer than high, along the spine, and leaves the face free, which looks down at the waterline.
+    turn = math.degrees(math.atan2(body.head[1] - body.hip[1], body.head[0] - body.hip[0]))
+    skull = affinity.rotate(affinity.scale(Point(body.head).buffer(1, quad_segs=20), 0.068 * h, 0.058 * h), turn)
+    hx, hy = (body.head[0] - x) / h, (y - body.head[1]) / h
+    cap = skull.intersection(polygon([P(hx - 0.1, hy + 0.1), P(hx + 0.1, hy + 0.1), P(hx + 0.1, hy + 0.012), P(hx - 0.1, hy - 0.034)]))
+    assert cap.bounds[2] - cap.bounds[0] <= 0.14 * h, 'the cap is larger than a head'
+    sc.addp(cap, colour)
+    sc.addp(Point(P(hx + 0.043, hy - 0.014)).buffer(0.014 * h), 'glass')
+    veil(sc, body.shape, y, key='w2', a=0.4)
+    return P, body
+
+
 def open_water():
     sc = WaterScene('Open-water swim: freestyle past two buoys, a bright tow float behind the swimmer', 1, sun_x=440)
     calm(sc)
@@ -392,26 +418,7 @@ def open_water():
             sc.addp(box(bx - r, by - r * 0.9, bx + r, by - r * 0.5).intersection(buoy), 'deck', 0.95, 0.9)
             sc.addp(stroke([(bx - r * 1.6, by + 1.5), (bx + r * 1.6, by + 1.5)], 1.4), 'foam', 0.8, 0.6)
     h, x, y = 90, 304, 177
-
-    def P(forward, up):
-        return (x + forward * h, y - up * h)
-
-    # The body lies just under the surface in one line with the head; one arm recovers over the water with a high elbow, the
-    # other one reaches ahead below it; the feet make a small kick.
-    body = person(h, P(-0.22, -0.015), P(0.13, 0.025), (P(-0.70, 0.015), P(-0.70, -0.065)), (P(0.375, 0.10), P(0.42, -0.06)),
-                  (-1, -1), (-1, 1), (((-0.0, 0.0), (-0.085, 0.002)), ((-0.0, 0.0), (-0.085, 0.02))), look=0, build=0.92, skull=0.86)
-    leash = curve([P(-0.24, 0.0), P(-0.40, 0.03), P(-0.60, 0.035), P(-0.94, 0.03)])
-    sc.addp(ribbon(leash, [1.1, 1.1]), 'ink', 0.95, 0.85)
-    sc.figure(body.shape)
-    # The cap is a little longer than high, along the spine, and leaves the face free, which looks down at the waterline.
-    turn = math.degrees(math.atan2(body.head[1] - body.hip[1], body.head[0] - body.hip[0]))
-    skull = affinity.rotate(affinity.scale(Point(body.head).buffer(1, quad_segs=20), 0.068 * h, 0.058 * h), turn)
-    hx, hy = (body.head[0] - x) / h, (y - body.head[1]) / h
-    cap = skull.intersection(polygon([P(hx - 0.1, hy + 0.1), P(hx + 0.1, hy + 0.1), P(hx + 0.1, hy + 0.012), P(hx - 0.1, hy - 0.034)]))
-    assert cap.bounds[2] - cap.bounds[0] <= 0.14 * h, 'the cap is larger than a head'
-    sc.addp(cap, 'accent2')
-    sc.addp(Point(P(hx + 0.043, hy - 0.014)).buffer(0.014 * h), 'glass')
-    veil(sc, body.shape, y, key='w2', a=0.4)
+    P, body = freestyle(sc, x, y, h, 'accent2', leash=True)
     float_ = affinity.scale(Point(P(-1.04, 0.035)).buffer(1, quad_segs=20), 0.12 * h, 0.062 * h)
     gap = body.shape.bounds[0] - float_.bounds[2]
     assert gap >= 0.45 * (float_.bounds[2] - float_.bounds[0]), 'the float is %.1f from the feet' % gap

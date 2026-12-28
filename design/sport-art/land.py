@@ -1,8 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 # SPDX-License-Identifier: Apache-2.0
 
-"""The land scenes, each in every setting (docs/ux-art.md §7): running, trail running, walking, hiking, cycling and the still
-lifes of strength and cardio. The figure and its gear stand at the same place in every setting; the road, the plants and the
+"""The land scenes, each in every setting (docs/ux-art.md §7): running, trail running, walking, hiking and cycling. The figure and its gear stand at the same place in every setting; the road, the plants and the
 land behind them follow the setting."""
 import math
 
@@ -384,41 +383,4 @@ def bike(k):
     return sc
 
 
-# ------------------------------------------------------------------ still lifes
-def strength(k):
-    sc = LocalScene('Strength in %s: a kettlebell and a dumbbell' % LABEL[k], k)
-    settings.env(sc, 160, sun_x=196, wavy=True)
-    kx, ky = 262, 176
-    bell = Point(kx, ky).buffer(19, quad_segs=24).intersection(box(kx - 30, ky - 30, kx + 30, ky + 16))
-    ring = Point(kx, ky - 20)
-    handle = ring.buffer(13, quad_segs=24).difference(ring.buffer(7.5, quad_segs=24)).difference(box(kx - 30, ky - 16, kx + 30, ky + 30))
-    sc.addp(affinity.scale(Point(kx, ky + 17).buffer(22, quad_segs=16), 1, 0.12), 'ground2')
-    sc.addp(unary_union([bell, handle]).buffer(0.4), 'ink', 0.92, 0.85)
-    sc.mark(bell, handle)
-    sc.addp(affinity.scale(Point(kx - 6, ky - 5).buffer(4, quad_segs=12), 0.8, 1.4), 'deck', 0.35, 0.25)
-    dx, dy = 352, 186
-    sc.addp(affinity.scale(Point(dx, dy + 12).buffer(28, quad_segs=16), 1, 0.08), 'ground2')
-    plates = unary_union([box(dx + s * at - w, dy - t, dx + s * at + w, dy + t).buffer(e) for s in (-1, 1)
-                          for at, w, t, e in ((14, 4, 11, 2), (21, 3, 8, 1.5))])
-    sc.addp(stroke([(dx - 26, dy), (dx + 26, dy)], 3.2), 'ink', 0.92, 0.85)
-    sc.addp(plates, 'accent')
-    sc.mark(plates)
-    props.beside(sc, 438, 178)
-    return sc
-
-
-def cardio(k):
-    sc = LocalScene('Indoor cardio in %s: a heartbeat line over the landscape' % LABEL[k], k)
-    settings.env(sc, 156, sun_x=300)
-    y = 106
-    pts = [(X0, y), (236, y), (250, y - 5), (262, y + 4), (276, y - 24), (292, y + 14), (304, y - 6), (316, y), (X1, y)]
-    sc.addp(stroke(pts, 3.2), 'accent3', 0.95)
-    heart = unary_union([Point(-4.4, -2).buffer(5, quad_segs=12), Point(4.4, -2).buffer(5, quad_segs=12),
-                         Polygon([(-9.2, -0.5), (9.2, -0.5), (0, 10)])])
-    beat = affinity.translate(affinity.scale(heart, 1.2, 1.2, origin=(0, 0)), 356, y)
-    sc.addp(beat, 'accent3')
-    sc.mark(box(236, y - 26, 316, y + 16), beat)
-    return sc
-
-
-LAND = {'run': run, 'trail': trail, 'walk': walk, 'hike': hike, 'bike': bike, 'strength': strength, 'cardio': cardio}
+LAND = {'run': run, 'trail': trail, 'walk': walk, 'hike': hike, 'bike': bike}

@@ -144,16 +144,20 @@ PAL = {
 }
 
 
+def opaque(paint):
+    return paint[2] == 1 if paint[0] == 'solid' else all(a == 1 for _, _, a in paint[5])
+
+
 def sun_spans(sc, end=None):
     """Where the centre of the sun of [sc] may stand so that it is seen whole: from x to x, in steps of 4 units. A hill or
     peak in front (any wide shape painted later, up to layer [end]) may rise over at most 0.4 of it and must do so evenly,
-    as at a real sunset; more on one side reads as a sun that is cut off."""
+    as at a real sunset; more on one side reads as a sun that is cut off. What one sees through, such as a fence, does not count."""
     part = next((p for p in sc.parts if p['kind'] == 'Sun'), None)
     if part is None:
         return []
     props = {i for p in sc.parts for i in p['layers']}
-    front = unary_union([g for i, (g, _) in enumerate(sc.layers[:end])
-                         if i > part['layers'][0] and i not in props and g.bounds[2] - g.bounds[0] > 300])
+    front = unary_union([g for i, (g, paints) in enumerate(sc.layers[:end])
+                         if i > part['layers'][0] and i not in props and g.bounds[2] - g.bounds[0] > 300 and all(map(opaque, paints.values()))])
     x0, y0, x1, y1 = part['box']
     middle, spans = (x0 + x1) / 2, []
     for x in range(20, 581, 4):
@@ -323,7 +327,7 @@ def check_standing(sc):
     for part in (p for p in sc.parts if p['kind'] == 'Sun'):
         x0, _, x1, y1 = part['box']
         cover = unary_union([g for i, (g, paints) in enumerate(sc.layers) if i > part['layers'][0] and i not in props
-                             and all(p[2] == 1 if p[0] == 'solid' else all(a == 1 for _, _, a in p[5]) for p in paints.values())])
+                             and all(map(opaque, paints.values()))])
         for a, b in sun_spans(sc):
             row = box(a - (x1 - x0) / 2, y1, b + (x1 - x0) / 2, y1 + 0.6)
             assert row.difference(cover).area < 1e-3, '%s: the sky shows under the sun' % sc.name

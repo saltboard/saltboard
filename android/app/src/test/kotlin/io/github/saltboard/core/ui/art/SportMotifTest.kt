@@ -41,7 +41,10 @@ class SportMotifTest {
         assertEquals(SportMotif.IndoorBike, SportMotif.fromTypeKey("indoor_cycling"))
         assertEquals(SportMotif.Strength, SportMotif.fromTypeKey("strength_training"))
         assertEquals(SportMotif.Cardio, SportMotif.fromTypeKey("indoor_cardio"))
-        assertEquals(SportMotif.Cardio, SportMotif.fromTypeKey("indoor_rowing"))
+        assertEquals(SportMotif.Rowing, SportMotif.fromTypeKey("indoor_rowing"))
+        listOf("hiit", "elliptical", "stair_climbing").forEach {
+            assertEquals(it, SportMotif.Cardio, SportMotif.fromTypeKey(it))
+        }
     }
 
     @Test

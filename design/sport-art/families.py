@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 """Scene families beyond the first sports (docs/ux-art.md §8): the board family and more running and cycling scenes are here, the
-snow sports in winter.py, the racket and court sports in courts.py. `FAMILY` lists them all.
+snow sports in winter.py, the racket and court sports in courts.py, the gym in gym.py and the pool in pool.py. `FAMILY` lists them all.
 
 A family scene is built for every scene setting (`APP_SETTINGS`, the tropical default first) from shared parts: an
 environment (sky, backdrop, ground, side props) and a foreground (the subject: the figure, its equipment and what it
@@ -11,7 +11,7 @@ each distinct environment and foreground once and the app joins them (SportArtFa
 
 - Snow sports always get snow: they look the same in every setting but the tropical one, Surf mode's twist (winter.py).
 - Land sports (skate, inline, scooter, outdoor courts, track, gravel, MTB) take the setting's environment (settings.py).
-- Indoor sports (badminton, table tennis, squash, treadmill, indoor bike) look the same everywhere.
+- Indoor sports (the gym, the pool, badminton, table tennis, squash) look the same everywhere.
 """
 import math
 import random
@@ -22,12 +22,14 @@ from shapely.ops import unary_union
 import props
 import settings
 from art import VH, X0, X1, lin, solid, stroke
-from bikes import add_bike, bike_shadow, gravel_bike, mtb, trainer_bike, turned
-from courts import M, RACKET, hall_env
+from bikes import bike_shadow, gravel_bike, mtb, turned
+from courts import RACKET
 from family_scene import FamScene, beside_land, land_env
-from figures import ground_shadow, treadmill
+from figures import ground_shadow
+from gym import GYM_SCENES
 from land import BY_THE_SEA, COLD, add_person, add_shoes, promenade, ride, stand, warm
 from land_figures import inline_skater, runner, scooter_rider, skateboarder
+from pool import pool
 from settings import fill_below, line
 from winter import SNOW
 
@@ -125,23 +127,6 @@ def track(k):
     return sc
 
 
-def treadmill_run(k):
-    sc = FamScene('Treadmill: a runner mid-stride on the belt, facing the console', k)
-    hall_env(sc)
-    sc.foreground()
-    gy = 196
-    frame, belt = treadmill(309, gy, M)
-    sc.gear(frame, 'ink', 0.85, 0.8)
-    sc.gear(belt, 'rail', 0.95, 1.0)
-    f = runner(300, gy - 0.2 * M, 44)
-    post = frame.intersection(box(0, 0, 600, gy - 0.3 * M)).bounds[0]
-    knee = f.body.shoes[0].bounds[2]
-    assert post > max(f.body.hands[0][0], knee) + 0.1 * M, 'the runner hits the console'
-    sc.figure(f.body.shape)
-    add_shoes(sc, f)
-    return sc
-
-
 MTB_ANGLE = 9
 MTB_LOW = 204.5  # the lowest centre line of the singletrack: its edges stay above the scene's bottom row
 
@@ -202,17 +187,8 @@ def gravel(k):
     return sc
 
 
-def indoor_bike(k):
-    sc = FamScene('Indoor cycling: a road bike on a smart trainer in the hall', k)
-    hall_env(sc)
-    sc.foreground()
-    sc.shadow(bike_shadow(270, 196, 15))
-    add_bike(sc, trainer_bike(270, 196, 15))
-    return sc
-
-
-RUN_BIKE = {'track': track, 'treadmill': treadmill_run, 'mtb': mtb_ride, 'gravel': gravel,
-            'indoor_bike': indoor_bike}
+RUN_BIKE = {'track': track, 'mtb': mtb_ride, 'gravel': gravel}
+INDOOR = {**GYM_SCENES, 'pool': pool}
 
 # Every family scene: key -> (Kotlin motif name, family, scene function).
 FAMILY = {}
@@ -224,9 +200,12 @@ for _k, _f in RACKET.items():
     FAMILY[_k] = ('racket', _f)
 for _k, _f in RUN_BIKE.items():
     FAMILY[_k] = ('run_bike', _f)
+for _k, _f in INDOOR.items():
+    FAMILY[_k] = ('indoor', _f)
 
 MOTIF = {'alpine_ski': 'AlpineSki', 'snowboard': 'Snowboard', 'ski_touring': 'SkiTouring', 'xc_ski': 'XcClassic',
          'xc_skate': 'XcSkate', 'snowshoe': 'Snowshoe', 'ice_skate': 'IceSkate', 'skate': 'Skateboard',
          'inline': 'InlineSkate', 'scooter': 'Scooter', 'tennis': 'Tennis', 'padel': 'Padel',
          'pickleball': 'Pickleball', 'badminton': 'Badminton', 'table_tennis': 'TableTennis', 'squash': 'Squash',
-         'track': 'Track', 'treadmill': 'Treadmill', 'mtb': 'Mtb', 'gravel': 'Gravel', 'indoor_bike': 'IndoorBike'}
+         'track': 'Track', 'treadmill': 'Treadmill', 'mtb': 'Mtb', 'gravel': 'Gravel', 'indoor_bike': 'IndoorBike',
+         'rowing': 'Rowing', 'cardio': 'Cardio', 'strength': 'Strength', 'pool': 'PoolSwim'}
