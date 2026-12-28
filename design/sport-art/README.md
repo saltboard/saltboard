@@ -162,17 +162,17 @@ Every figure (share scenes, water-sport icons) follows these:
 | Badminton | A jump smash, the arm stretched up, the shuttle ahead, cork first |
 | Table tennis | Over bent knees at the end of the table, the bat in front above the table |
 | Squash | A lunge: the front knee over the foot, the back leg stretched, the racket low in front |
-| Rowing | The end of the drive, the back to the bow: the legs down, a slight lay-back, the handles at the lower ribs, the oars through rowlocks 1.6 m apart, both blades in the water behind them |
-| Kayak | Low in the boat, a paddle of 2.15 to 2.3 m: the near blade buried beside the feet, the upper hand in front of the forehead and clear of the face, the lower arm nearly straight |
+| Rowing | The end of the drive, the back to the bow: the legs down, a lay-back of 10 to 15 degrees, the handles at the lower ribs with one bent elbow past the back, the oars through rowlocks 1.6 m apart on two stays each, both blades in the water behind them |
+| Kayak | Low in a closed deck with hatches and a dark spray deck around the waist, a paddle of 2.15 to 2.3 m: the near blade buried beside the feet, the upper hand in front of the forehead and clear of the face, the lower arm nearly straight |
 | Sailing | Hiking on the windward side: the feet under the strap, the knees over the edge, the trunk out over the water, sheet and tiller in the hands; the boat heels, the boom and the jib lie to the other side, the wake starts at the stern |
-| Elliptical | Upright, both feet flat on the pedals, the knees never locked; the hand of the front foot is the back one |
+| Elliptical | Upright, both feet flat on the pedals, the knees never locked; the hand of the front foot is the back one; the machine is darker than the person at night |
 | Stairs | A foot on each of two steps in a row, the whole sole on the step, the front knee at least 20 degrees more bent, a slight lean, the hands light on the grips |
 | Yoga | The second warrior: the front knee over the ankle and bent 65 to 90 degrees, the back leg straight, the trunk upright, the arms level in one line |
 | Pilates | The teaser: balanced behind the seat bones, trunk and legs straight in a V, the toes pointed, the arms along the legs |
 | Climbing | Seen from behind: each hand and foot on a hold, the low leg straight, the other foot high with the knee turned out, one arm reaching, the hips between the feet |
-| Basketball | The release of a jump shot: off the floor, the body in one line, the shooting arm nearly straight over the head, the other hand still beside the ball |
-| Football | The backswing: the standing foot flat beside the ball with a soft knee, the kicking leg far back with a bent knee, the arms out for balance |
-| Golf | The finish: the weight on the straight front leg, the back foot on its toes, the hands high beside the head, the club down behind the back |
+| Basketball | The top of a jump shot: off the floor, a waist and two legs, the ball over the forehead, the shooting hand under it and the guide hand at its side, both elbows bent |
+| Football | The backswing: the standing foot flat right beside the ball with a soft knee, the kicking leg far back with a bent knee, the arms out for balance |
+| Golf | The finish: the weight on the straight front leg, the back foot on its toes, the hips pushed to the target, both forearms high in front of the head, the club down behind the back |
 
 `preview_sports.py` renders every sport's scene with its figure (`previews/sports-*`) to check these.
 

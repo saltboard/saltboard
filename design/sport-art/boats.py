@@ -10,7 +10,7 @@ from shapely import affinity
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
-from art import PAL, VH, X0, X1, lin, solid, stroke
+from art import PAL, X0, X1, lin, solid, stroke
 from figures import ik, stroke_line, taper
 from land_figures import SPINE, TALL
 from view import View
@@ -40,7 +40,7 @@ def dipped(sc, blade, row, a=0.3):
 # ------------------------------------------------------------------ rowing
 HULL = 6.6  # a recreational single is 6 to 8 m long
 SPREAD, INBOARD, OUTBOARD = 0.80, 0.88, 2.0  # from the middle of the boat to a rowlock; an oar of 2.88 m on both sides of it
-SWEEP = -28  # degrees that the blades are ahead of the rowlocks towards the bow; at the end of the drive they are behind them
+SWEEP = -32  # degrees that the blades are ahead of the rowlocks towards the bow; at the end of the drive they are behind them
 
 
 def scull():
@@ -67,8 +67,8 @@ def scull():
         sc.addp(shaft, 'ink')
         sc.addp(stroke_line([handle, between(handle, lock, 0.2)], 2.6), 'ink')
         sc.mark(shaft, blade)
-        post = v.at(-0.05, side * 0.18, 0.16)
-        rigger = unary_union([stroke_line([post, lock], 1.2), stroke_line([v.at(-0.45, side * 0.16, 0.16), lock], 1.0)])
+        # The rigger: two stays from the edge of the hull that meet in the rowlock, through which the oar runs.
+        rigger = unary_union([stroke_line([v.at(u, side * 0.16, 0.15), lock], 1.0) for u in (0.36, -0.36)])
         sc.addp(rigger, 'ink')
         return handle, unary_union([shaft, rigger])
 
@@ -84,13 +84,13 @@ def scull():
     keel = curve([v.at(bow, 0, 0.12), v.at(bow - 0.35, 0, -0.02), v.at(bow * 0.5, 0, -0.06), v.at(stern * 0.5, 0, -0.06), v.at(stern + 0.35, 0, -0.02), v.at(stern, 0, 0.13)])
     hull = Polygon(deck + keel[1:-1]).buffer(0.5)
     # The rower faces the stern: the feet are fixed towards it, the legs have pushed the seat to the bow, the hands are at the lower ribs.
-    hip = v.at(0.47, 0, 0.32)
-    lean = math.radians(16)
+    hip = v.at(0.485, 0, 0.32)
+    lean = math.radians(13)
     neck = (hip[0] + math.sin(lean) * SPINE * h, hip[1] - math.cos(lean) * SPINE * h)
-    feet = (v.at(-0.385, 0.03, 0.25), v.at(-0.385, -0.03, 0.255))
+    feet = (v.at(-0.37, 0.03, 0.25), v.at(-0.37, -0.03, 0.255))
     hands = (near[0], far_hand)
     toes = ((0.03, 0.04), (0.005, -0.085))
-    body = person(h, hip, neck, feet, hands, (1, 1), (-1, -1), (toes, toes), shoulders=0.0, hips=0.0, look=-8, build=1.06)
+    body = person(h, hip, neck, feet, hands, (1, 1), (-1, -1), (toes, toes), shoulders=0.014, hips=0.0, look=-4, build=1.06, throat=(0.72, 1.1), waist=0.048)
     check_rower(body, neck, bow_at=v.at(bow, 0)[0], h=h)
     sc.figure(body.shape)
     sc.gear(unary_union([s for s in body.shoes]).buffer(0.1), 'accent3')
@@ -102,6 +102,8 @@ def scull():
     veil(sc, hull, y + 0.5, a=0.5)
     _, oar_ = add_oar(1)
     sc.addp(oar_.intersection(hull), 'rail')  # dark at night too, before the white hull
+    lock = v.at(*oar(1)[1])
+    sc.addp(stroke([(lock[0] - 1.2, lock[1] - 1.7), (lock[0] - 1.0, lock[1] + 1.1), (lock[0] + 1.0, lock[1] + 1.1), (lock[0] + 1.2, lock[1] - 1.7)], 0.9), 'accent2')
     sc.figure(Point(near[0]).buffer(0.029 * h))
     return sc
 
@@ -147,12 +149,13 @@ def kayak():
     toes = ((-0.01, 0.0), (0.02, 0.0))
     body = person(h, hip, neck, (foot, foot), (v.at(*low_hand), v.at(*high_hand)), (-1, -1), (1, 1), (toes, toes), shoulders=0.05, hips=0.02,
                   look=2, build=1.0)
-    deck = curve([v.at(stern, 0, 0.34), v.at(stern + 0.25, 0, 0.27), v.at(-0.9, 0, 0.23), v.at(-0.40, 0, 0.26), v.at(0.45, 0, 0.29), v.at(1.0, 0, 0.27), v.at(bow - 0.3, 0, 0.30),
-                  v.at(bow, 0, 0.40)])
-    keel = curve([v.at(bow, 0, 0.40), v.at(bow - 0.18, 0, 0.16), v.at(bow - 0.55, 0, -0.03), v.at(0.6, 0, -0.10), v.at(-0.8, 0, -0.10), v.at(stern + 0.4, 0, -0.02), v.at(stern + 0.1, 0, 0.12),
-                  v.at(stern, 0, 0.34)])
+    # Its deck is closed and low, and only the two ends rise a little.
+    sheer = [(stern, 0.25), (stern + 0.3, 0.20), (-1.2, 0.165), (-0.5, 0.16), (0.5, 0.175), (1.2, 0.175), (bow - 0.35, 0.225), (bow, 0.30)]
+    deck = curve([v.at(u, 0, z) for u, z in sheer])
+    keel = curve([v.at(bow, 0, 0.30), v.at(bow - 0.16, 0, 0.12), v.at(bow - 0.55, 0, -0.03), v.at(0.6, 0, -0.10), v.at(-0.8, 0, -0.10), v.at(stern + 0.4, 0, -0.02), v.at(stern + 0.1, 0, 0.09),
+                  v.at(stern, 0, 0.25)])
     hull = Polygon(deck + keel[1:-1]).buffer(0.6)
-    shown = body.shape.difference(hull.union(box(X0, hip[1] + 1, X1, VH)))
+    shown = body.shape.difference(hull).intersection(unary_union([box(X0, 0, X1, hip[1] - 0.10 * h), box(X0, 0, hip[0] + 0.1 * h, hip[1] + 1)]))
     far = blade(b, a, 0.75)
     sc.gear(far, 'accent2')
     shaft = stroke_line([between(a, b, 0.16), between(b, a, 0.16)], 1.7)
@@ -167,9 +170,21 @@ def kayak():
     hand, shoulder = v.at(*low_hand), (nx - math.sin(lean) * 0.035 * h, ny + math.cos(lean) * 0.035 * h)
     elbow = ik(shoulder, hand, UPPER_ARM * h, FOREARM * h, 1)
     sc.figure(unary_union([taper(shoulder, elbow, 0.042 * h, 0.034 * h), taper(elbow, hand, 0.034 * h, 0.027 * h), Point(hand).buffer(0.03 * h)]))
+    # The spray deck closes the cockpit around the waist: a dark skirt from the raised rim up to the body, before and behind it.
+    rim, waist = 0.235, hy - 0.055 * h
+    skirt = Polygon([v.at(-0.36, 0, rim), (hx - 0.075 * h, waist), (hx + 0.085 * h, waist), v.at(0.50, 0, rim)]).buffer(0.5)
+    sc.addp(skirt, 'rail')
+    sc.addp(stroke_line([v.at(-0.38, 0, 0.215), v.at(0.52, 0, 0.23)], 3.0), 'rail')
     add_hull(sc, hull, 'accent3')
-    sc.addp(stroke_line([v.at(-0.40, 0, 0.29), v.at(0.42, 0, 0.32)], 2.2), 'ink')  # the rim of the cockpit
-    sc.addp(ribbon(curve([v.at(u, 0, z) for u, z in ((stern + 0.12, 0.2), (-1.2, 0.12), (0, 0.11), (1.2, 0.13), (bow - 0.25, 0.24))]), [0.8, 1.6, 1.6, 0.8]), 'deck', 0.95)
+    # The hull under the seam is white. On the deck two hatches and the line that runs around it.
+    seam = curve([v.at(u, 0, 0.42 * z + 0.02) for u, z in sheer])
+    sc.add(Polygon(seam + [(X1, seam[-1][1]), (X1, y + 9), (X0, y + 9), (X0, seam[0][1])]).buffer(0).intersection(hull), solid('#EDF3F6'), solid('#B4C6D6'))
+    sc.addp(stroke(seam, 0.9).intersection(hull), 'rail')
+    for u, half, z in ((-1.35, 0.17, 0.172), (1.35, 0.15, 0.182)):
+        a_, b_ = v.at(u - half, 0, z), v.at(u + half, 0, z)
+        sc.addp(stroke_line([a_, b_], 2.2), 'rail')
+    line_ = curve([v.at(u, 0, 0.72 * z + 0.02) for u, z in sheer])
+    sc.addp(stroke(line_[6:-6], 0.6).intersection(hull), 'deck', 0.9)
     veil(sc, hull, y + 0.5, a=0.5)
     sc.addp(ribbon([(v.at(bow - 0.45, 0)[0], y + 0.6), (v.at(0.4, 0)[0], y + 1.6), (v.at(stern, 0)[0], y + 1.4), (v.at(stern - 0.8, 0)[0], y + 2.4)], [2.2, 1.0, 1.4, 0.4]), 'foam', 0.85, 0.6)
     near = blade(a, b, 1.0)
@@ -224,6 +239,10 @@ def sailing():
     sc.addp(ribbon(trail, [2.0, 3.2, 1.6, 0.4]), 'foam', 0.45, 0.3)
     hull = unary_union([Point(p).buffer(0.4) for p in rim + low]).convex_hull
     sc.gear(hull, 'deck')
+    # The transom, on which the rudder hangs, is in the shade, up to the corner where the side begins.
+    corners = [at(stern, s * beam(stern), sheer(stern)) for s in (-1, 1)] + [at(stern, s * beam(stern) * 0.72, 0.0) for s in (1, -1)]
+    sc.add(Polygon(corners).intersection(hull), solid('#B9CDD8'), solid('#8FA5B8'))
+    sc.addp(stroke(corners[1:3], 0.8).intersection(hull), 'rail', 0.8)
     side_ = Polygon([at(u, beam(u), sheer(u) - 0.10) for u in us] + [at(u, beam(u), sheer(u) - 0.20) for u in us[::-1]])
     sc.addp(side_.buffer(0.1).intersection(hull), 'stripe')
     sc.add(Polygon(rim), solid('#D5E3EA'), solid('#5F7690'))

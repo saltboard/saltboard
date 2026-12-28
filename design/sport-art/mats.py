@@ -85,8 +85,9 @@ def pilates(k):
     x, gy, h = 288, 194, 78
     mat(sc, x + 0.02 * h, gy, h, ('#C9A3DE', '#55447E'))
     with sc.part('Prop', min_scale=0.8), sc.exactly():  # an exercise ball
-        sc.add(disc(404, 170, 15), *pair(('#FF7A3D', '#B9653F')))
-        sc.add(affinity.rotate(affinity.scale(Point(398.6, 163).buffer(1, quad_segs=4), 4.4, 2.2), -40), *pair(('#FFB48E', '#D58A63')))
+        sc.addp(ground_shadow(402, 186.2, 10, 1.7), 'shadow', 0.22, 0.4)
+        sc.add(disc(402, 174.4, 11.6), *pair(('#7F9CCB', '#4B6192')))
+        sc.add(affinity.rotate(affinity.scale(Point(397.6, 168.4).buffer(1, quad_segs=4), 3.5, 1.8), -40), *pair(('#B4C7E6', '#7288B6')))
     body = teaser(x, gy, h)
     sc.shadow(ground_shadow(x + 0.01 * h, gy + 0.6, 0.2 * h, 1.9))
     sc.figure(body.shape)

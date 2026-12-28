@@ -2220,8 +2220,8 @@ private fun waterKayakCoast(): Map<Int, ArtPaints> = mapOf(
         19 to P(S(0xFF3B8099L), S(0xFF459EBFL), S(0xFF1C4460L)),
         21 to P(S(0xFF2D6B86L), S(0xFF3990B2L), S(0xFF15354EL)),
         23 to P(S(0xFF1F5573L), S(0xFF3387AAL), S(0xFF0E263BL)),
-        34 to P(S(0x803B8099L), S(0x80459EBFL), S(0x801C4460L)),
-        37 to P(S(0x4C3B8099L), S(0x4C459EBFL), S(0x4C1C4460L)),
+        39 to P(S(0x803B8099L), S(0x80459EBFL), S(0x801C4460L)),
+        42 to P(S(0x4C3B8099L), S(0x4C459EBFL), S(0x4C1C4460L)),
 )
 
 /** Kayak on the water of snow: environment layer index -> its paints. */
@@ -2233,8 +2233,8 @@ private fun waterKayakWinter(): Map<Int, ArtPaints> = mapOf(
         19 to P(S(0xFF5A86A2L), S(0xFF669BBDL), S(0xFF1E4163L)),
         21 to P(S(0xFF48728FL), S(0xFF578EB1L), S(0xFF173351L)),
         23 to P(S(0xFF355E7AL), S(0xFF4E86AAL), S(0xFF10253FL)),
-        34 to P(S(0x805A86A2L), S(0x80669BBDL), S(0x801E4163L)),
-        37 to P(S(0x4C5A86A2L), S(0x4C669BBDL), S(0x4C1E4163L)),
+        39 to P(S(0x805A86A2L), S(0x80669BBDL), S(0x801E4163L)),
+        42 to P(S(0x4C5A86A2L), S(0x4C669BBDL), S(0x4C1E4163L)),
 )
 
 /** Sailing on the water of a temperate coast: environment layer index -> its paints. */
@@ -2246,9 +2246,9 @@ private fun waterSailingCoast(): Map<Int, ArtPaints> = mapOf(
         19 to P(S(0xFF3B8099L), S(0xFF459EBFL), S(0xFF1C4460L)),
         21 to P(S(0xFF2D6B86L), S(0xFF3990B2L), S(0xFF15354EL)),
         23 to P(S(0xFF1F5573L), S(0xFF3387AAL), S(0xFF0E263BL)),
-        30 to P(S(0xFF1F5573L), S(0xFF0A5A86L), S(0xFF2C8FC0L)),
-        36 to P(S(0xFF1F5573L), S(0xFF0A5A86L), S(0xFF2C8FC0L)),
-        37 to P(S(0x801F5573L), S(0x800A5A86L), S(0x802C8FC0L)),
+        32 to P(S(0xFF1F5573L), S(0xFF0A5A86L), S(0xFF2C8FC0L)),
+        38 to P(S(0xFF1F5573L), S(0xFF0A5A86L), S(0xFF2C8FC0L)),
+        39 to P(S(0x801F5573L), S(0x800A5A86L), S(0x802C8FC0L)),
 )
 
 /** Sailing on the water of snow: environment layer index -> its paints. */
@@ -2260,9 +2260,9 @@ private fun waterSailingWinter(): Map<Int, ArtPaints> = mapOf(
         19 to P(S(0xFF5A86A2L), S(0xFF669BBDL), S(0xFF1E4163L)),
         21 to P(S(0xFF48728FL), S(0xFF578EB1L), S(0xFF173351L)),
         23 to P(S(0xFF355E7AL), S(0xFF4E86AAL), S(0xFF10253FL)),
-        30 to P(S(0xFF355E7AL), S(0xFF0A5A86L), S(0xFF2C8FC0L)),
-        36 to P(S(0xFF355E7AL), S(0xFF0A5A86L), S(0xFF2C8FC0L)),
-        37 to P(S(0x80355E7AL), S(0x800A5A86L), S(0x802C8FC0L)),
+        32 to P(S(0xFF355E7AL), S(0xFF0A5A86L), S(0xFF2C8FC0L)),
+        38 to P(S(0xFF355E7AL), S(0xFF0A5A86L), S(0xFF2C8FC0L)),
+        39 to P(S(0x80355E7AL), S(0x800A5A86L), S(0x802C8FC0L)),
 )
 
 /** OpenWater on the water of a temperate coast: environment layer index -> its paints. */

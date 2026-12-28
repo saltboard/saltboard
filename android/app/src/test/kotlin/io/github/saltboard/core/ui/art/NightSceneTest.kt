@@ -79,6 +79,29 @@ class NightSceneTest {
         }
     }
 
+    /** An image leaves out a lamp that has no room, and then nothing may shine where it was. */
+    @Test
+    fun theLightOfAHallOrAPitchGoesWithItsLamp() = check { case ->
+        val pitch = case.motif == SportMotif.Football || case.motif == SportMotif.Basketball
+        if (case.outdoor && !pitch) return@check null
+        val layers = case.night.layers
+        fun shines(i: Int) = layers[i].paint(SceneLight.Moon) is ArtPaint.Radial
+        val lamps = case.night.parts.filter { part ->
+            part.kind != ScenePartKind.Moon && part.layers.any(::shines)
+        }
+        val alone = layers.indices.filter(::shines) - case.night.parts.flatMap { it.layers }.toSet()
+        when {
+            // The squash court is lit from above its ceiling.
+            lamps.isEmpty() -> "no lamp".takeIf { case.motif != SportMotif.Squash }
+
+            alone.isNotEmpty() -> "${alone.size} lights without a lamp"
+
+            lamps.any { it.layers.all(::shines) } -> "a light alone in its part"
+
+            else -> null
+        }
+    }
+
     private companion object {
         const val HORIZON = 124f
 

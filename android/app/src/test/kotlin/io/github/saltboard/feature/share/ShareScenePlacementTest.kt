@@ -221,6 +221,16 @@ class ShareScenePlacementTest {
     }
 
     @Test
+    fun aPitchInAPostHasItsFloodlightAtNight() = check { case ->
+        val pitch = case.motif == SportMotif.Football || case.motif == SportMotif.Basketball
+        val outdoor = case.parts.any { it.kind == ScenePartKind.Moon }
+        val post = case.format == ShareFormat.Post && !case.map && !case.tall
+        "no mast".takeIf {
+            pitch && outdoor && post && case.shown().none { it.first.kind == ScenePartKind.Lamp }
+        }
+    }
+
+    @Test
     fun theSunStaysOnTheSideThatLightsTheScene() = check { case ->
         // Trees, rocks and hills are painted with their dark side away from the sun. Under a map the
         // free strip is so narrow that the sun may have to stand on the other side.

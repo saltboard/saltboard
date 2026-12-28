@@ -362,7 +362,7 @@ any time it is a sunset. The light is settled with the first image: a part that 
   Where an image has room for neither a lamp nor the moon, as under a map, runners, walkers and skaters wear a headlamp too. A beam has no hard edge: it fades along its way
   and to its sides, with its pool of light over its end. Water sports, golf, downhill skiing and ice
   skating have only the moon.
-- **Halls** are lit by their lamps; their windows show the sky of the light, at night with a few stars. A lamp that the edge of the image would cut is left out.
+- **Halls** are lit by their lamps; their windows show the sky of the light, at night with a few stars. A lamp that the edge of the image would cut is left out with its light.
 
 **Readable:** by day and at night the figure and the colours of its gear keep 3:1 to what is behind them along most of their outline (a person at least 80 %,
 gear 60 %; the rest crosses court lines, snow tracks, spray or other gear), in every setting and on every pool of light. A contour counts for its shape, and
@@ -410,7 +410,7 @@ Water boards and boats keep the water scenes and palettes (`design/sport-art/wat
 | Foil (`hydrofoil`, `e_foil`, `surf_foiling`, any other `*foil*`) | a rider flying on a short foil board; a water sport |
 | Snowboard | the winter scene (§8.1) |
 | Rowing (`rowing`) | a single scull seen from the side at the end of the drive: the rower faces the stern, legs down, handles at the lower ribs, both blades in the water |
-| Kayak (`kayaking`) | a paddler deep in a sea kayak with a buoyancy aid, one blade beside the feet in the water, the other one high |
+| Kayak (`kayaking`) | a paddler with a buoyancy aid in a sea kayak, whose deck is closed by a spray deck around the waist, one blade beside the feet in the water, the other one high |
 | Sailing (`sailing`) | a dinghy seen from behind that heels away from the wind, mainsail and jib to leeward, the sailor hiking out on the windward side |
 | Skateboard (`skate_boarding`, `skateboarding`, `longboarding`) | a skater rolling along the promenade, low with the arms out |
 | Inline skating (`inline_skating`, `roller_skating`) | a skater pushing off along the promenade, in cuffed boots with four wheels |
@@ -476,9 +476,10 @@ Laid out in metres like the courts (§8.3), with one large player and what the g
 
 | Sport (key) | Scene | In winter |
 |---|---|---|
-| Basketball (with `basketball`) | a jump shot from the free-throw line at the release, a ring at 3.05 m with its net and backboard, the painted lane and the three-point line | in the hall |
-| Football (with `soccer`, or `football` alone) | the backswing of a shot beside the ball, a goal of 7.32 × 2.44 m with its net, the lines of the penalty area, stripes of mown grass | outdoors on dull grass |
+| Basketball (with `basketball`) | the top of a jump shot from the free-throw line, the ball over the forehead, a ring at 3.05 m with its net and backboard, the painted lane and the three-point line | in the hall |
+| Football (with `soccer`, or `football` alone) | the backswing of a shot beside the ball, a goal of 7.32 × 2.44 m from the side with its net, the lines of the goal area, stripes of mown grass | outdoors on dull grass |
 | Golf (with `golf`, but not disc golf) | the finish of a full swing, the ball in the air, a green with its flag behind a bunker, the fairway | outdoors on dull grass |
 
 Nobody plays football or golf in lying snow, so their winter is the one without snow of the small wheels (§7.1, the `bare` palette). Floodlights
 stand over the basketball court and the football pitch at night; golf has only the moon.
+Their light lies on the ground only in an image that has room for the mast.
