@@ -315,6 +315,11 @@ needs. Only names keep their digit (`VO2max`, `SpO2`).
   `spokenParts`, `WholeWordsText` and `ConnectedChoiceRow` look every label up (`core/ui/SpokenLabels.kt`); a label with a
   value in it goes through `spokenLabel`, a plain `Text` takes `Modifier.readInWords`. A text for the screen is
   joined by `listText`, which changes nothing.
+  - What a person wrote is read as written: an activity or a workout step called "Max" goes through `spokenNamed` or
+    `listText`, never through the pairs.
+  - A label with a value and a unit has a pair in every language as soon as it has one in any (`act_zones_source_default`,
+    `metric_legend_usual_band`): nobody hears the symbol where others hear the words. Portugal has the Brazilian pairs, so
+    their words fit both.
   - Names known by their letters stay as they are: HRV (HFV, VFC, ВСР), REM, SpO2, VO2max, SWOLF. The letters are the
     name of the value on every screen and in its explanation, and a screen reader says them as they are said.
   - A new abbreviation goes into `testing/Abbreviations.kt`; a label with one and without a pair fails

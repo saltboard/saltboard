@@ -96,7 +96,8 @@ Same screen as every metric (`ux-metric-detail.md`), with these differences:
 - **Ranges:** 30D, 90D (default), 1Y, All (3 years, and the earlier years read on request). 7D is hidden: there would
   usually be 0–2 points.
 - **All years** (All): one dot per estimate without a line between them, and the median of each calendar year as a solid
-  `onSurface` line from the first to the last estimate of that year (`yearLevels`, `ChartLevel`), on a labelled axis fitted to the data, without a filled area.
+  `onSurface` line from the first to the last estimate of that year (`yearLevels`, `ChartLevel`), on a labelled axis
+  fitted to the data, without a filled area.
   The dots show through the line, so each one is seen whole, also in a year whose estimates lie close to its median.
   Dots that would crowd (more than one per 4 dp) are 3 dp at 80 % instead of 4 dp. Each year's label stands in the middle
   of its year; where they do not fit, every second or third stays, and a year with a few weeks has none.
@@ -207,7 +208,8 @@ about texts say **"Garmin's estimate"**. No Garmin or Firstbeat logos.
   26 September." (dates read with the month spelled out) / "Fitness age, 34.2 years. Actual age 35. Achievable 31.0."
   (an earlier day's value adds "Updated 30 November")
   The ⓘ button is its own node: "Why VO2max is not updating".
-- VO2max detail hero: "VO2max, 42 millilitres per kilogram per minute, 1.2 higher compared with the 90 days before, Typical value
+- VO2max detail hero: "VO2max, 42 millilitres per kilogram per minute, 1.2 higher compared with the 90 days before,
+  Typical value
   of the last 90 days 42.0, before 40.8, Changed from 41 to 42 on 12 November, Running estimate · last updated Wed, 26 Nov"; stale: "…, No change since 1 July, No new estimate
   since 26 September". Dates in the new lines are read long (`DateSkeleton.DAY_MONTH_LONG`). While the value loads, both
   fitness heroes show "—" and read "VO2max, loading"; without a value they read the text they show, "Offline" without a
