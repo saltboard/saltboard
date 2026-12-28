@@ -163,6 +163,16 @@ class ShareScenePlacementTest {
     }
 
     @Test
+    fun aLandSceneShowsNoMoreThanItsStonesCover() = check { case ->
+        // The stones and tufts of grass lie only in this width (design/sport-art/settings.py `SEEN`).
+        if (case.motif.isWater || case.motif == SportMotif.OpenWater) return@check null
+        val width = case.format.widthPx.toFloat()
+        val seen = case.place.toScene(SceneBox(0f, 0f, width, 1f), width)
+        "the image shows x ${seen.left} to ${seen.right}"
+            .takeIf { seen.left < -60f || seen.right > 660f }
+    }
+
+    @Test
     fun theSummitFlagIsShownOnHighPeaksOnly() {
         SceneSetting.entries.forEach { setting ->
             ShareFormat.entries.forEach { format ->

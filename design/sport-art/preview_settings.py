@@ -9,7 +9,7 @@
 import os
 import sys
 
-from PIL import Image, ImageDraw
+from PIL import Image
 
 import land
 import scenes

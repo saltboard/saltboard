@@ -122,7 +122,7 @@ PAL = {
         hull='#FFFFFF', hull_shade='#D5E3EA', stripe='#0A5A86', glass='#7FD6E8',
         deck='#FFFFFF', rail='#0B3550', accent='#FF7A3D', accent2='#FFC24B', accent3='#E8505B',
         sand=[(0, '#F7DDB0', 1), (1, '#E9BE86', 1)], sand2='#DDAE74',
-        hill1='#7FD3B8', hill2='#3FB08F', hill3='#1E8C74', mtn='#6E8FB4', mtn2='#4C6F96', snow='#FFFFFF',
+        hill1='#7FD3B8', hill2='#3FB08F', hill3='#1E8C74', snow='#FFFFFF',
         road='#7A8E9C', path='#DDA66A', dash='#FFC24B', palm='#17766A', palm2='#0F5A54', trunk='#9A6A3A', trunk2='#7A522C', tile='#BDEFF0',
         shadow='#06121F',  # the small shadow under a figure (Scene.shadow)
     ),
@@ -137,7 +137,7 @@ PAL = {
         hull='#E3EDF2', hull_shade='#9FB6C4', stripe='#2C8FC0', glass='#3FA9C8',
         deck='#EEF6F8', rail='#05223B', accent='#FF8A4A', accent2='#FFC24B', accent3='#F0606A',
         sand=[(0, '#4A3D4A', 1), (1, '#2E2734', 1)], sand2='#3B303D',
-        hill1='#1F5F5A', hill2='#174C49', hill3='#103A39', mtn='#2C4766', mtn2='#203752', snow='#D7E9F2',
+        hill1='#1F5F5A', hill2='#174C49', hill3='#103A39', snow='#D7E9F2',
         road='#1B2731', path='#8C6A4C', dash='#E0A63E', palm='#1F6E61', palm2='#16504A', trunk='#6B4A2E', trunk2='#543A24', tile='#1D5D6E',
         shadow='#06121F',
     ),

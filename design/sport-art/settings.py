@@ -152,7 +152,8 @@ class LocalScene(Scene):
         self.add(g, lin(0, y0, 0, y1, *self.P['light'][key]), lin(0, y0, 0, y1, *self.P['dark'][key]))
 
 
-SEEN = (-60, 660)  # loose stones lie here only: the share image never shows more of a scene
+# Loose stones lie here only: the share image never shows more of a land scene (`ShareScenePlacementTest`).
+SEEN = (-60, 660)
 
 # What stands behind the ground ends above the scene's bottom row (`art.check_bottom_row`), where the ground covers it.
 BEHIND = box(X0, -2, X1, 205)
