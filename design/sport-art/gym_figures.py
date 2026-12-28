@@ -134,8 +134,9 @@ def lifter(x, gy, h):
 
 # ------------------------------------------------------------------ cardio
 def rope_jumper(x, gy, h):
-    """A rope jumper running on the spot, the chest turned to the viewer, as the rope is seen from the front: one knee high, the other foot on its ball, the elbows at the sides, and the rope swinging
-    over the head. Returns the figure, the half of the rope behind the person and the one before, and the handles."""
+    """A rope jumper running on the spot, the chest turned to the viewer, as the rope is seen from the front: one knee high, the other
+    foot on its ball, the elbows at the sides, and the rope swinging over the head. Returns the figure, the half of the rope behind the
+    person and the one before, and the handles."""
     f = posed(x, gy, h, 4, ((74, 96, 12), (-3, 10, 34)), ((16, 66), (-16, -66)), look=2, shoulders=0.072, hips=0.035)
     assert f.lift(0) >= 0.2 and abs(f.lift(1)) < 0.002, 'the knee is not lifted'
     (ax, ay), (bx, by) = f.body.hands

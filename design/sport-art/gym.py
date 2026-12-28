@@ -17,7 +17,6 @@ from land import add_shoes
 from land_figures import TALL, runner
 
 
-
 def rack(sc, x, gy, m):
     """A rack with three shelves of dumbbells against the wall."""
     with sc.part('Prop', min_scale=0.8):

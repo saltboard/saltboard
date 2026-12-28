@@ -412,8 +412,8 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
     the fronds of a palm may run out of the picture. A prop that would cover more than a third of the width of another is
     left out.
   - **Landmarks** (summit flag, the glass wall behind the padel player) stay in place: they are shown when there is room beside a core
-    of at least 80 % of its size, under the pill or, if only there, beside it, or when they are whole anyway, else left out. The small trees of a row stay too, except
-    those that something would cut.
+    of at least 80 % of its size, under the pill or, if only there, beside it, or when they are whole anyway, else left
+    out. The small trees of a row stay too, except those that something would cut.
   - The ground runs out of the picture on purpose: a court, a road, a wave, a mountain, the windows of the hall.
 
   `ShareScenePlacementTest` checks these rules for every sport × scene setting × Story/Post × map/no map, with a usual and a

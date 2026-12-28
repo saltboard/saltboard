@@ -98,10 +98,10 @@ def net(sc, court, post, middle, over=0.0, group='net', near=None, deep=None):
         t = min(1.0, abs(s) / abs(ends[0]))
         return middle + (post - middle) * t
 
-    v = court.view
     def low(s):
         return top(s) - deep if deep else 0.0
 
+    v = court.view
     assert not deep or all(low(s) > 0.5 for s in steps), '%s: the mesh does not hang clear of the floor' % sc.name
     body = Polygon([court.at(0, s, low(s)) for s in steps] + [court.at(0, s, top(s)) for s in steps[::-1]])
     sc.addp(body, 'ink', 0.3, 0.3)
