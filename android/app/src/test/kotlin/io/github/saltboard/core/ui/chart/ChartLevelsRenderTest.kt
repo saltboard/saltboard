@@ -7,7 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -34,7 +34,8 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The levels of a line chart (yearly medians) stay visible in the middle of hundreds of dots, which
- * keep 3:1 on the card, and a dot on or beside a level is seen whole. Light and dark.
+ * keep 3:1 on the card, and a dot on or beside a level is seen whole. Light and dark, on the
+ * neutral card of the detail and on the strong card of Me.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -47,27 +48,53 @@ class ChartLevelsRenderTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    @Test
-    fun levelsLieOverTheDotsInLight() = assertLevels(dark = false)
+    /** The colours of a chart on its card. */
+    private class Look(val dot: Color, val card: Color, val ink: ChartInk)
+
+    @Composable
+    private fun look(onMe: Boolean): Look {
+        if (!onMe) {
+            val card = SaltboardTheme.topics.neutral.container
+            return Look(SaltboardTheme.colors.seriesSteps, card, chartInk())
+        }
+        val tone = SaltboardTheme.topics.fitnessHero
+        return Look(tone.quietMark, tone.container, ChartInk.on(tone))
+    }
 
     @Test
-    fun levelsLieOverTheDotsInDark() = assertLevels(dark = true)
+    fun levelsLieOverTheDotsInLight() = assertLevels(dark = false, onMe = false)
 
     @Test
-    fun aDotAtALevelIsWholeInLight() = assertWholeDots(dark = false)
+    fun levelsLieOverTheDotsInDark() = assertLevels(dark = true, onMe = false)
 
     @Test
-    fun aDotAtALevelIsWholeInDark() = assertWholeDots(dark = true)
+    fun levelsLieOverTheDotsOnMeInLight() = assertLevels(dark = false, onMe = true)
+
+    @Test
+    fun levelsLieOverTheDotsOnMeInDark() = assertLevels(dark = true, onMe = true)
+
+    @Test
+    fun aDotAtALevelIsWholeInLight() = assertWholeDots(dark = false, onMe = false)
+
+    @Test
+    fun aDotAtALevelIsWholeInDark() = assertWholeDots(dark = true, onMe = false)
+
+    @Test
+    fun aDotAtALevelIsWholeOnMeInLight() = assertWholeDots(dark = false, onMe = true)
+
+    @Test
+    fun aDotAtALevelIsWholeOnMeInDark() = assertWholeDots(dark = true, onMe = true)
 
     /** What a dot covers without the level stays a mark with it, and never turns into the card. */
-    private fun assertWholeDots(dark: Boolean) {
+    private fun assertWholeDots(dark: Boolean, onMe: Boolean) {
         var levels by mutableStateOf(emptyList<ChartLevel>())
         var dot = Color.Unspecified
         var card = Color.Unspecified
         compose.setContent {
             SaltboardTheme(darkTheme = dark, dynamicColor = false) {
-                dot = SaltboardTheme.colors.seriesSteps
-                card = SaltboardTheme.topics.neutral.container
+                val look = look(onMe)
+                dot = look.dot
+                card = look.card
                 Column(Modifier.width(360.dp).background(card)) {
                     SaltboardLineChart(
                         x = (0 until FEW_DOTS).map { it.toDouble() },
@@ -79,6 +106,7 @@ class ChartLevelsRenderTest {
                         gapThreshold = 0.0,
                         yTicks = listOf(43.0, 45.0, 47.0),
                         levels = levels,
+                        ink = look.ink,
                     )
                 }
             }
@@ -99,15 +127,16 @@ class ChartLevelsRenderTest {
         return IntArray(image.width * image.height).also { image.readPixels(it) }
     }
 
-    private fun assertLevels(dark: Boolean) {
+    private fun assertLevels(dark: Boolean, onMe: Boolean) {
         var level = Color.Unspecified
         var dot = Color.Unspecified
         var card = Color.Unspecified
         compose.setContent {
             SaltboardTheme(darkTheme = dark, dynamicColor = false) {
-                level = MaterialTheme.colorScheme.onSurface
-                dot = SaltboardTheme.colors.seriesSteps
-                card = SaltboardTheme.topics.neutral.container
+                val look = look(onMe)
+                level = look.ink.level
+                dot = look.dot
+                card = look.card
                 Column(Modifier.width(360.dp).background(card)) {
                     SaltboardLineChart(
                         x = (0 until DOTS).map { it.toDouble() },
@@ -118,6 +147,7 @@ class ChartLevelsRenderTest {
                         showPoints = true,
                         gapThreshold = 0.0,
                         levels = listOf(ChartLevel(0.0..DOTS - 1.0, 45.0)),
+                        ink = look.ink,
                     )
                 }
             }
