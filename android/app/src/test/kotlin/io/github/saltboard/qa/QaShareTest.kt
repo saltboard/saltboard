@@ -102,6 +102,8 @@ class QaShareTest {
             PreviewSport.OpenWater,
             shares("share_sport=open-water").single()?.sport,
         )
+        val boats = listOf(PreviewSport.Scull, PreviewSport.Kayak, PreviewSport.Sailing)
+        assertEquals(boats, shares("share_sport=scull.kayak.sailing").map { it?.sport })
     }
 
     @Test

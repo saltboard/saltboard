@@ -357,10 +357,10 @@ any time it is a sunset. The light is settled with the first image: a part that 
   air. No star shines through its dark part. It is at the place of the sun, so the lit sides and the shadows are right for both.
 - **Moonlight** makes everything a little blue. A path of light lies on the water straight under the moon. Snow is blue, with darker tracks and shadows.
 - **Lamps** where people use them: street lamps along the promenade, the park path and the roads near people (not in the mountains and the desert, and not on
-  the beach); floodlights over tennis, padel, pickleball and the track; a headlamp for trail running, hiking, ski touring, snowshoeing and cross-country
+  the beach); floodlights over tennis, padel, pickleball, basketball, football and the track; a headlamp for trail running, hiking, ski touring, snowshoeing and cross-country
   skiing, and for running and walking in the mountains and the desert; a white and a red light on every bike.
   Where an image has room for neither a lamp nor the moon, as under a map, runners, walkers and skaters wear a headlamp too. A beam has no hard edge: it fades along its way
-  and to its sides, with its pool of light over its end. Water sports, downhill skiing and ice
+  and to its sides, with its pool of light over its end. Water sports, golf, downhill skiing and ice
   skating have only the moon.
 - **Halls** are lit by their lamps; their windows show the sky of the light, at night with a few stars. A lamp that the edge of the image would cut is left out.
 
@@ -402,13 +402,16 @@ the same way (the generator checks it).
 
 ### 8.2 Board family
 
-Water boards keep the water scenes and palettes; land boards ride a paved promenade in the setting's environment.
+Water boards and boats keep the water scenes and palettes (`design/sport-art/water.py`, `boats.py`); land boards ride a paved promenade in the setting's environment.
 
 | Sport (Garmin `typeKey`) | Scene |
 |---|---|
 | Surf, wakesurf, wakeboard, kitesurf (`kite_foiling` too), windsurf, wing foil, SUP, waterski | the original water scenes |
 | Foil (`hydrofoil`, `e_foil`, `surf_foiling`, any other `*foil*`) | a rider flying on a short foil board; a water sport |
 | Snowboard | the winter scene (§8.1) |
+| Rowing (`rowing`) | a single scull seen from the side at the end of the drive: the rower faces the stern, legs down, handles at the lower ribs, both blades in the water |
+| Kayak (`kayaking`) | a paddler deep in a sea kayak with a buoyancy aid, one blade beside the feet in the water, the other one high |
+| Sailing (`sailing`) | a dinghy seen from behind that heels away from the wind, mainsail and jib to leeward, the sailor hiking out on the windward side |
 | Skateboard (`skate_boarding`, `skateboarding`, `longboarding`) | a skater rolling along the promenade, low with the arms out |
 | Inline skating (`inline_skating`, `roller_skating`) | a skater pushing off along the promenade, in cuffed boots with four wheels |
 | Scooter (`scooter`, `e_scooter`) | a rider kicking a scooter along the promenade |
@@ -447,7 +450,7 @@ has a ceiling across the whole picture.
 No card decoration. A city setting is deliberately left out: the classifier cannot tell a city from the countryside
 without data the app does not ship.
 
-### 8.5 Gym and pool
+### 8.5 Gym, climbing wall and pool
 
 One bright room for the gym: warm walls, large windows with the sky of the style, a blue-grey floor, lamps that shine at night. Each sport
 has its own machine or mat, so that they are told apart in a small picture. The treadmill and the indoor bike (§8.4) stand in it too.
@@ -456,8 +459,26 @@ has its own machine or mat, so that they are told apart in a small picture. The 
 |---|---|
 | Indoor rowing (`indoor_rowing`) | a rower at the end of the drive on an ergometer |
 | Strength (`strength_training`) | a deadlift at lockout on a platform, a rack of dumbbells behind |
-| Cardio (`indoor_cardio`, `hiit`, `elliptical`, `stair_climbing`) | a rope jumper with one knee high on a mat, a box and a kettlebell |
+| Cardio (`indoor_cardio`, `hiit`) | a rope jumper with one knee high on a mat, a box and a kettlebell |
+| Elliptical (`elliptical`) | upright on the two pedals, each hand on a moving arm; the arm of the front foot is the back one |
+| Stairs (`stair_climbing`) | a stair climber with its moving steps, one foot pushing, the other one a step higher, the hands on the grips |
+| Yoga (`yoga`) | the second warrior pose on a mat |
+| Pilates (`pilates`) | the teaser on a mat: trunk and legs in a V, the arms along the legs; an exercise ball |
+| Climbing (a key with `climbing` or `bouldering`, but not ice, floors or stairs) | a boulderer on a wall with coloured holds in the sports hall, without a rope over a thick mat, one hand reaching for the next hold |
 | Pool swim (`lap_swimming`) | a freestyle swimmer in a lane between ropes of discs, the tiled end with its starting blocks ahead |
 
 They look the same in every setting (`SportMotif.isIndoor`, `sceneChanges`), as do the hall sports, so the Share screen offers no Surf mode
 switch for them.
+
+### 8.6 Other ball games
+
+Laid out in metres like the courts (§8.3), with one large player and what the game is played to.
+
+| Sport (key) | Scene | In winter |
+|---|---|---|
+| Basketball (with `basketball`) | a jump shot from the free-throw line at the release, a ring at 3.05 m with its net and backboard, the painted lane and the three-point line | in the hall |
+| Football (with `soccer`, or `football` alone) | the backswing of a shot beside the ball, a goal of 7.32 × 2.44 m with its net, the lines of the penalty area, stripes of mown grass | outdoors on dull grass |
+| Golf (with `golf`, but not disc golf) | the finish of a full swing, the ball in the air, a green with its flag behind a bunker, the fairway | outdoors on dull grass |
+
+Nobody plays football or golf in lying snow, so their winter is the one without snow of the small wheels (§7.1, the `bare` palette). Floodlights
+stand over the basketball court and the football pitch at night; golf has only the moon.

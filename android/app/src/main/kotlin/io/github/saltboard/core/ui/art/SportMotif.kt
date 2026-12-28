@@ -104,7 +104,7 @@ enum class SportMotif(val accent: GlyphAccent) {
         }
 
     /**
-     * A board or boat water sport, whose scene takes the water of the place it was in
+     * A board or boat sport, whose scene takes the water of the place it was in
      * (docs/ux-art.md §7.1). Swimming is not one of them.
      */
     val isWater: Boolean

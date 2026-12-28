@@ -20,6 +20,7 @@ Requirements: Python 3 with shapely, cairosvg and Pillow.
 | `water_figures.py` | The people of the water scenes, posed by their joints; `person`, on which all other figures are built too |
 | `water_gear.py` | Water, boats, boards, foil and spray, with the checks of a water scene (`WaterScene`) |
 | `water_shore.py` | The far shores of the inland waters, the snowy islands of a coast in winter, and how they join a water scene |
+| `boats.py` | The single scull, the kayak and the sailing dinghy, laid out in metres |
 | `settings.py` | The settings: a palette, sky, backdrop and ground for each, and the water palettes |
 | `out.py` | SVG and Kotlin writers; the curves between the points of an outline; shapes and layers that return are written once |
 | `gen_kt.py` | Writes `SportArtData.kt` (tropical scenes) |
@@ -35,11 +36,15 @@ Requirements: Python 3 with shapely, cairosvg and Pillow.
 | `halls.py` | The rooms of the indoor sports: the gym and the sports hall, with windows by day and lamps at night |
 | `gym.py` | Rowing machine, cardio, strength, treadmill and indoor bike |
 | `gym_figures.py` | The rower on the ergometer, the lifter with the barbell, the rope jumper |
+| `machines.py` | The elliptical and the stair climber |
+| `mats.py` | Yoga and pilates |
+| `climbing.py` | The bouldering wall |
 | `pool.py` | The pool: lanes, ropes of discs, the tiled end with its starting blocks, the swimmer |
 | `courts.py` | The racket and court scenes, laid out in metres |
+| `ball_games.py` | Basketball, football and golf, laid out in metres |
 | `court_figures.py` | The players of the racket sports, their rackets, bats and shuttle |
 | `gen_family_kt.py` | Writes `SportArtFamilyData.kt` (each distinct environment and foreground once, joined by the app), then writes what the three files share once |
-| `preview_families.py` | Every family sport in every distinct setting (`previews/family-<family>-{light,dark}.png`) |
+| `preview_families.py` | Every family sport in every distinct setting (`previews/family-<family>-{light,dark}`) |
 
 Run the three writers in this order, always all three, and commit the three files together: the last one moves what the files share into
 the first file that has it, and stops when a file is not fresh.
@@ -47,8 +52,7 @@ the first file that has it, and stops when a file is not fresh.
     python3 gen_kt.py && python3 gen_local_kt.py && python3 gen_family_kt.py && python3 preview_settings.py previews \
         && python3 preview_sports.py previews && python3 preview_families.py previews
 
-The sheets of the day are half as large and in WebP (`save_sheet` in `out.py`), because they are there for the colours: the shapes are in the
-sheets of the other lights.
+The sheets are half as large as they are drawn and in WebP (`save_sheet` in `out.py`), because each change of a scene writes them anew.
 
 Never edit the generated Kotlin files by hand; change the generator and run it again.
 
@@ -158,6 +162,17 @@ Every figure (share scenes, water-sport icons) follows these:
 | Badminton | A jump smash, the arm stretched up, the shuttle ahead, cork first |
 | Table tennis | Over bent knees at the end of the table, the bat in front above the table |
 | Squash | A lunge: the front knee over the foot, the back leg stretched, the racket low in front |
+| Rowing | The end of the drive, the back to the bow: the legs down, a slight lay-back, the handles at the lower ribs, the oars through rowlocks 1.6 m apart, both blades in the water behind them |
+| Kayak | Low in the boat, a paddle of 2.15 to 2.3 m: the near blade buried beside the feet, the upper hand in front of the forehead and clear of the face, the lower arm nearly straight |
+| Sailing | Hiking on the windward side: the feet under the strap, the knees over the edge, the trunk out over the water, sheet and tiller in the hands; the boat heels, the boom and the jib lie to the other side, the wake starts at the stern |
+| Elliptical | Upright, both feet flat on the pedals, the knees never locked; the hand of the front foot is the back one |
+| Stairs | A foot on each of two steps in a row, the whole sole on the step, the front knee at least 20 degrees more bent, a slight lean, the hands light on the grips |
+| Yoga | The second warrior: the front knee over the ankle and bent 65 to 90 degrees, the back leg straight, the trunk upright, the arms level in one line |
+| Pilates | The teaser: balanced behind the seat bones, trunk and legs straight in a V, the toes pointed, the arms along the legs |
+| Climbing | Seen from behind: each hand and foot on a hold, the low leg straight, the other foot high with the knee turned out, one arm reaching, the hips between the feet |
+| Basketball | The release of a jump shot: off the floor, the body in one line, the shooting arm nearly straight over the head, the other hand still beside the ball |
+| Football | The backswing: the standing foot flat beside the ball with a soft knee, the kicking leg far back with a bent knee, the arms out for balance |
+| Golf | The finish: the weight on the straight front leg, the back foot on its toes, the hands high beside the head, the club down behind the back |
 
 `preview_sports.py` renders every sport's scene with its figure (`previews/sports-*`) to check these.
 
@@ -240,7 +255,9 @@ size and place that the rules of the sport give them, and everything runs to one
 - the bar of the lifter is over the middle of the feet, the elbows and knees are straight and the plates have their true size;
 - the rower's knees are nearly straight, the handle is at the lower ribs, the chain level, the elbow behind the back and the seat on the rail;
 - the discs of a lane rope lie close together, the ripples lie on the water only, and the end of the pool does not stop in the picture;
-- the ink of the figure keeps 3:1 on every wall and floor it stands before, by day and at night (`halls.check_ink`).
+- the ink of the figure keeps 3:1 on every wall and floor it stands before, by day and at night (`halls.check_ink`);
+- the ring of basketball hangs at 3.05 m, 4.225 m from the free-throw line, and the goal of football is 7.32 × 2.44 m;
+- the pedals and steps of the machines carry both soles, and the climber hangs clear of the mat.
 
 **Rooms:** warm walls and a blue-grey floor in the gym, pale walls and light wood in the hall. The large windows show the sky of the
 light and a few trees, never the sea; at night the lamps between them shine. All rooms have their windows at the same places, so the

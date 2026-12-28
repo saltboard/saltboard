@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
 // the app (no third-party icon data). Riders follow design/sport-art/README.md, Figure rules. Tinted by the
 // caller.
 
-/** Filled 24 dp activity-type icons of the board and boat water sports (design.md 10.2). */
+/** Filled 24 dp activity-type icons of the board and towed water sports (design.md 10.2). */
 object WaterSportIcons {
     /** A ropeless wakesurfer riding right: chest up, hips back, arms out, fin at the tail. */
     val Wakesurf: ImageVector by lazy {
@@ -189,8 +189,8 @@ object WaterSportIcons {
 }
 
 /**
- * The type icon for a board or boat water sport, or null for every other motif (they keep their
- * group's Material icon). Open-water swimming is not a board sport and keeps the swimmer.
+ * The type icon for a board or towed water sport, or null for every other motif (they keep their
+ * type's Material icon): open-water swimming the swimmer, rowing the rower.
  */
 fun SportMotif.typeIcon(): ImageVector? = when (this) {
     SportMotif.Wakesurf -> WaterSportIcons.Wakesurf
