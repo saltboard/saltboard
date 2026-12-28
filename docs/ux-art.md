@@ -235,8 +235,8 @@ Pure logic, unit-tested (`SceneClassifier`). Inputs: the start point (summary `s
 the first valid track point), the local start date, the lowest believable elevation and the sport. First match wins:
 
 1. **No position** (missing, NaN or 0,0) → **Tropical**.
-2. **Winter** at or above the snow line of the place and the month (below); by the sea **WinterCoast** for the water sports. No
-   date → no winter. Snow sports are always Winter (§8.1).
+2. **Winter** at or above the snow line of the place and the month (below); by the sea **WinterCoast** for the water sports.
+   Poleward of 60° south snow lies all year; elsewhere no date → no winter. Snow sports are always Winter (§8.1).
 3. **Mountains** at 1500 m or higher, or a hike whose lowest point is at 1000 m or higher.
 4. **Tropical** on a coast (within 40 km of water) nearer the equator than 30°.
 5. **Desert** inland in a desert or arid interior.
@@ -255,7 +255,7 @@ degree towards the equator.
 | November | 66° | 56° | 2800 m |
 | March | 64° | 50° | 2300 m |
 | April | 66° | 62° | 2800 m |
-| May to October | no snow | no snow | |
+| May to October (not south of 60° S) | no snow | no snow | |
 
 | Month | Snow (unit tests) | No snow |
 |---|---|---|
@@ -265,7 +265,8 @@ degree towards the equator.
 | April | the Alps at 2000 m, Tromsø, Kiruna, Rovaniemi | Moscow, Oslo, Helsinki, Zakopane, Chamonix |
 
 It says what is usual, not what the weather was: the app knows no weather and asks no one for it. A rule this coarse misses single
-places that differ from others at their latitude: mild Bergen counts as snowy in January, and a snowy day in Berlin or Boston does not show.
+places that differ from others at their latitude: mild Bergen counts as snowy in January, Riga, where snow often lies then, counts as bare, and a snowy day in
+Berlin or Boston does not show.
 
 Other examples (unit tests): Dubai in December → Tropical; Lisbon in July → Coast; Chamonix at 2500 m in August → Mountains; the ski
 fields above Queenstown in July → Winter; Riyadh → Desert; no GPS → Tropical. It is coarse on purpose:

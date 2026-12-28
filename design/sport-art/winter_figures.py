@@ -252,7 +252,7 @@ def alpine_skier(x, y, h, fall):
     """A skier in a carved turn, coming down to the right and towards the viewer: both skis parallel on their edges, the legs inclined
     into the turn with the outer one, nearer to us, almost straight, the upper body above them, the hands wide and in front, a pole in
     each. [fall]: how steep the skis run, in degrees; (x, y): the ankle of the outer boot.
-    Returns dict(body, skis, bases, boots, poles, tails)."""
+    Returns dict(body, skis, bases, boots, poles, tails, fall)."""
     def P(dx, up):
         return x + dx * h, y - up * h
 
@@ -272,7 +272,7 @@ def alpine_skier(x, y, h, fall):
         tails.append((ax + dx * h + tx, ay + dy * h + ty))
     poles = [stick(hd, (hd[0] + dx * h, hd[1] + dy * h), h) for hd, (dx, dy) in zip(hands, (_pole(152), _pole(160)))]
     return dict(body=body, skis=[a for a, _ in pairs], bases=[b for _, b in pairs], boots=[boot(a, fall, h, cuff=0.115) for a in (inner, outer)],
-                poles=poles, lean=14, tails=tails)
+                poles=poles, lean=14, tails=tails, fall=fall)
 
 
 def _pole(angle):
@@ -283,7 +283,7 @@ def _pole(angle):
 def snowboarder(x, y, h, fall):
     """A snowboarder on the edge of the board: sideways, a foot over each binding, the knees bent over the toes, towards us, the hips
     low between the feet, the shoulders along the board, the front arm to the nose and the head turned there.
-    (x, y): the middle of the board. Returns dict(body, board, base, binds, boots, tails)."""
+    (x, y): the middle of the board. Returns dict(body, board, base, binds, boots, tails, fall)."""
     def P(dx, up):
         a, b = turn(dx, -up, fall)
         return x + a * h, y + b * h
@@ -304,4 +304,4 @@ def snowboarder(x, y, h, fall):
         x0, _, x1, _ = shoe.bounds
         toe = 1 if x1 - ankle[0] > ankle[0] - x0 else -1
         assert (highback.centroid.x - ankle[0]) * toe < 0, 'a highback stands at the toes'
-    return dict(body=body, board=deck, base=base, binds=binds, boots=boots, lean=10, tails=[P(-0.40, 0.022)])
+    return dict(body=body, board=deck, base=base, binds=binds, boots=boots, lean=10, tails=[P(-0.40, 0.022)], fall=fall)

@@ -151,6 +151,9 @@ object SceneClassifier {
     /** The share of water in the [AIR_KM] to the west from which the air comes from the sea. */
     private const val SEA_AIR = 1 / 3.0
 
+    /** Poleward of this latitude in the south, Antarctica and its islands, snow lies all year. */
+    private const val ALWAYS_SNOW_SOUTH = -60.0
+
     /** The latitude at which the snow lines of the sea and of the land meet. */
     private const val MEETING_LAT = 35.0
 
@@ -187,11 +190,19 @@ object SceneClassifier {
 
     /**
      * The elevation (m) above which snow usually lies at [lat], [lon] on [date]; null in the months
-     * without snow. A straight line from sea level at the latitude of the [SnowSeason] up to
-     * [MEETING_LAT], and on towards the equator, where only the highest mountains are above it.
+     * without snow and without a date. Poleward of [ALWAYS_SNOW_SOUTH] it lies all year.
      */
-    fun snowLine(lat: Double, lon: Double, date: LocalDate): Double? {
-        val season = season(date, south = lat < 0) ?: return null
+    fun snowLine(lat: Double, lon: Double, date: LocalDate?): Double? = when {
+        lat <= ALWAYS_SNOW_SOUTH -> 0.0
+        date == null -> null
+        else -> season(date, south = lat < 0)?.let { snowLine(lat, lon, it) }
+    }
+
+    /**
+     * A straight line from sea level at the latitude of the [season] up to [MEETING_LAT], and on
+     * towards the equator, where only the highest mountains are above it.
+     */
+    private fun snowLine(lat: Double, lon: Double, season: SnowSeason): Double {
         val seaAir = SceneRegions.waterToTheWest(lat, lon, AIR_KM) >= SEA_AIR
         val zero = if (seaAir) season.seaLat else season.landLat
         val absLat = abs(lat)
@@ -226,7 +237,7 @@ object SceneClassifier {
         val elevation = elevationM ?: 0.0
         val coastal = region == SceneRegion.Coast || region == SceneRegion.Water
         // A place a little below sea level is no less snowy than the shore.
-        val snowLine = date?.let { snowLine(lat, lon, it) }
+        val snowLine = snowLine(lat, lon, date)
         if (snowLine != null && elevation.coerceAtLeast(0.0) >= snowLine) {
             return if (coastal && motif.isOnWater) SceneSetting.WinterCoast else SceneSetting.Winter
         }

@@ -85,13 +85,6 @@ def rider(hip, neck, feet, hands, h=40.0, knee_bend=(-1, -1), elbow_bend=(1, 1),
     return g.buffer(0.15, quad_segs=6).buffer(-0.15, quad_segs=6)
 
 
-def along(origin, rot_deg, dx, dy=0.0):
-    """The point dx along and dy across a line through origin at rot_deg (screen rotation, as shapely's rotate
-    on y-down coordinates: positive turns clockwise on screen)."""
-    r = math.radians(rot_deg)
-    return (origin[0] + dx * math.cos(r) - dy * math.sin(r), origin[1] + dx * math.sin(r) + dy * math.cos(r))
-
-
 def swimmer(x, y, s=1.0, facing=1):
     """A freestyle swimmer at the waterline y, travelling towards `facing` (+1 = right): the head with the cap,
     the shoulder and back just breaking the surface, one arm recovering with a high elbow towards its entry in

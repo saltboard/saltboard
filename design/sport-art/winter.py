@@ -215,7 +215,7 @@ def alpine_ski(k):
     piste(sc)
     x, y = 288, 184
     s = people.alpine_skier(x, y, H, 22)
-    carved(sc, [(200, 144), (234, 146), (248, 151), (234, 156), (214, 160), (218, 165)], s['tails'], 22, 1.6)
+    carved(sc, [(200, 144), (234, 146), (248, 151), (234, 156), (214, 160), (218, 165)], s['tails'], s['fall'], 1.6)
     shadow(sc, x + 4, y + 3, s['body'].shape, s['skis'], s['poles'])
     spray(sc, x - 8, y + 9, 34, 13, 4)
     sc.gear(unary_union(s['poles']), 'ink')
@@ -235,7 +235,7 @@ def snowboard(k):
     piste(sc)
     x, y = 300, 190
     s = people.snowboarder(x, y, LOW, 13)
-    carved(sc, [(186, 154), (214, 163), (236, 173)], s['tails'], 13, 3.0)
+    carved(sc, [(186, 154), (214, 163), (236, 173)], s['tails'], s['fall'], 3.0)
     shadow(sc, x, y, s['body'].shape, s['board'])
     spray(sc, x - 10, y + 1, 36, 19, 6)
     sc.gear(s['base'], 'ink')

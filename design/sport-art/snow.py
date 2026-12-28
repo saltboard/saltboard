@@ -14,9 +14,11 @@ from art import HORIZON, VH, X0, X1, lin
 from figures import taper
 
 # Loose stones and small trees stand here only: the share image never shows more of a land scene (`ShareScenePlacementTest`).
-LOWEST, REACH = 210, 15  # the lowest row of a shadow, above the scene's bottom row (art.check_bottom_row), and how far below the foot
-# it may end: a post shows no more before its text panel
 SEEN = (-60, 660)
+
+# The lowest row of a shadow, above the scene's bottom row (`art.check_bottom_row`), and how far below the foot it may end: a post
+# shows no more before its text panel.
+LOWEST, REACH = 210, 15
 
 
 # ------------------------------------------------------------------ shadows

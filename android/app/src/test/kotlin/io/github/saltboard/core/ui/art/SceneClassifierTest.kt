@@ -4,6 +4,7 @@
 package io.github.saltboard.core.ui.art
 
 import java.time.LocalDate
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -199,6 +200,29 @@ class SceneClassifierTest {
             bare = listOf(moscow, oslo, helsinki, zakopane, chamonix, montreal),
         )
         assertSnow("2027-05-15", snowy = emptyList(), bare = listOf(highAlps, tromso, kiruna))
+    }
+
+    @Test
+    fun inAntarcticaSnowLiesAllYear() {
+        // The South Shetland Islands, the coast of the Ross Sea and the South Pole.
+        val south = listOf(
+            Place("King George Island", -62.2, -58.96, 10.0),
+            Place("McMurdo", -77.85, 166.67, 10.0),
+            Place("the South Pole", -90.0, 0.0, 2835.0),
+        )
+        (1..12).forEach { month ->
+            assertSnow("2026-%02d-15".format(Locale.ROOT, month), snowy = south, bare = emptyList())
+        }
+        south.forEach {
+            assertEquals(it.name, SceneSetting.Winter, classify(it.lat, it.lon, null, it.elevation))
+        }
+        // The tip of South America has a summer, and so has the far north.
+        assertSnow(
+            "2027-01-15",
+            snowy = emptyList(),
+            bare = listOf(Place("Ushuaia", -54.8, -68.3, 20.0)),
+        )
+        assertSnow("2026-07-15", snowy = emptyList(), bare = listOf(tromso))
     }
 
     @Test
