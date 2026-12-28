@@ -30,8 +30,7 @@ class SpokenLabelsTest {
             .flatMap { factory.newDocumentBuilder().parse(it).documentElement.childNodes.all() }
     }
 
-    private fun NodeList.all(): List<Element> =
-        (0 until length).mapNotNull { item(it) as? Element }
+    private fun NodeList.all(): List<Element> = (0 until length).mapNotNull { item(it) as? Element }
 
     /** The strings of [folder] by key, as the file writes them. */
     private fun strings(folder: String): Map<String, String> = elements(folder)
