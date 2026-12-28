@@ -45,6 +45,9 @@ import org.junit.Test
  * The experimental Material 3 Expressive APIs are opted into only in [EXPRESSIVE_FILES]
  * (android/AGENTS.md), so a change of such an API touches one file.
  *
+ * The frame of a page and the place of a row in its group are built once ([ONE_PLACE],
+ * android/docs/patterns.md "A page of Settings").
+ *
  * MapLibre is used only in [MAPLIBRE_FILES] (#234), which check `LocalMapEngine` or
  * `AppContainer.mapEngine` first: anywhere else a MapLibre call would crash the JVM renders and
  * tests, where its native library does not load.
@@ -221,6 +224,19 @@ class ArchitectureRulesTest {
         assertTrue(EXPRESSIVE.containsMatchIn("    @OptIn($name::class)"))
         assertTrue(EXPRESSIVE.containsMatchIn("@OptIn(ExperimentalMaterial3ExpressiveApi::class)"))
         assertFalse(EXPRESSIVE.containsMatchIn("/** Not [$name]. */\n * $name\n    // $name"))
+    }
+
+    @Test
+    fun framesAndPlacesOfRowsAreBuiltOnce() {
+        val sources = root.walkTopDown().filter { it.extension == "kt" }
+            .associate { it.relativeTo(root).invariantSeparatorsPath to it.readText() }
+        ONE_PLACE.forEach { (call, files) ->
+            assertEquals(
+                "$call only here (android/docs/patterns.md \"A page of Settings\")",
+                files,
+                sources.filterValues { "$call(" in it }.keys,
+            )
+        }
     }
 
     @Test
@@ -503,6 +519,22 @@ class ArchitectureRulesTest {
         val EXPRESSIVE = Regex(
             """^(?![ \t]*[*/]).*\bExperimentalMaterial3ExpressiveApi\b""",
             RegexOption.MULTILINE,
+        )
+
+        /**
+         * Calls that a shared composable makes for everybody, and the files that make them: the collapsing
+         * bar (`SaltboardSubPage`, `SaltboardMainTopBar`) and the shapes of a row (`SegmentedGroup`; the
+         * network log is a lazy list, which has no group around its rows).
+         */
+        val ONE_PLACE = mapOf(
+            "exitUntilCollapsedScrollBehavior" to setOf(
+                "core/ui/components/MainTopBar.kt",
+                "core/ui/components/SaltboardSubPage.kt",
+            ),
+            "segmentedShapes" to setOf(
+                "core/ui/components/SegmentedGroup.kt",
+                "feature/devoptions/NetworkLogRow.kt",
+            ),
         )
 
         /**

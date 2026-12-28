@@ -71,7 +71,8 @@ fun LanguagePickerScreen(language: AppLanguage, onBack: () -> Unit) {
 }
 
 /**
- * One radio row of a segmented group, with an optional [hint] under its [label]. The whole row is the radio button for TalkBack (role and selected state).
+ * One radio row of a segmented group, with an optional [hint] under its [label]. The whole row is the
+ * radio button for TalkBack (role and selected state).
  */
 @Composable
 private fun LanguageOption(

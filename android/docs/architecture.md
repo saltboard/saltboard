@@ -54,7 +54,7 @@ io.github.saltboard
 │       ├── theme/                       Color (fallback schemes), SaltboardColors (trend + activity group colors), LookColors (one bundle per
 │       │                                color style and theme) with CalmColors, Type, Spacing,
 │       │                                Theme, ActivityIcons
-│       ├── components/                  SaltboardMainTopBar, SaltboardTopAppBar, DataSourceLine, SaltboardStateView, SaltboardCard, numbers
+│       ├── components/                  SaltboardMainTopBar, SaltboardSubPage, SegmentedGroup, DataSourceLine, SaltboardStateView, SaltboardCard, numbers
 │       ├── translucent/                 experimental translucent bars look: backdrop blur, SaltboardScreenContent, policies (translucent-bars.md)
 │       ├── chart/SaltboardCharts               SaltboardLineChart, SaltboardColumnChart, SaltboardRangeBars, SaltboardStackedBar (Compose Canvas)
 │       ├── session/                     what the list, Today, the detail, the joined view and Share have in common for
@@ -393,7 +393,7 @@ Activity series are looked up **by key** (`ActivityDetails.KEY_*`), never by pos
 3. Screen: `XScreen(args, callbacks)` wires the ViewModel:
    `val vm = saltboardViewModel { XViewModel(it.repository) }` (use `key =` when the VM has arguments),
    `collectAsStateWithLifecycle()`, then a stateless `XScreenContent(state, callbacks)` draws it
-   (`Scaffold` + `SaltboardMainTopBar` or `SaltboardTopAppBar`, `PullToRefreshBox`), so previews and Compose tests
+   (`Scaffold` + `SaltboardMainTopBar` and `PullToRefreshBox`, or `SaltboardSubPage`), so previews and Compose tests
    need no container (Login, Share and Activity detail). App settings reach the screen through
    composition locals (`LocalSurfArt`, `LocalUnitSystem`, …) or the ViewModel, which gets their flows and
    setters from the container (`it.preferences.surfMode`, `it.preferences::setSurfMode`); a composable never
