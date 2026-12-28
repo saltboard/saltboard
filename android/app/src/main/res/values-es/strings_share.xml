@@ -19,11 +19,11 @@
     <string name="share_style_sunset">Atardecer</string>
     <string name="share_style_night">Noche</string>
     <string name="share_style_match">Según el tema</string>
-    <string name="share_place">Lugar</string>
-    <string name="share_place_auto">Automático</string>
-    <string name="share_place_city">Ciudad</string>
-    <string name="share_place_forest">Bosque</string>
-    <string name="share_place_park">Parque</string>
+    <string name="share_scene">Escena</string>
+    <string name="share_scene_auto">Automático</string>
+    <string name="share_scene_city">Ciudad</string>
+    <string name="share_scene_forest">Bosque</string>
+    <string name="share_scene_park">Parque</string>
     <string name="share_map">Mapa</string>
     <string name="share_map_map">Mapa</string>
     <string name="share_map_route">Solo ruta</string>
@@ -33,7 +33,7 @@
     <string name="share_hide_ends_hint">Se recortan %1$s m en ambos extremos</string>
     <string name="share_show_place">Mostrar el lugar</string>
     <string name="share_show_place_hint">«%1$s» debajo de la fecha</string>
-    <string name="share_privacy_note">La imagen se crea en este teléfono y solo va adonde tú la envíes o la guardes. Muestra la fecha, no la hora de inicio, y no lleva datos de ubicación ocultos, pero la ruta puede mostrar dónde estuviste, igual que el nombre del lugar y el de la actividad si los activas. Con el estilo «%1$s», el cielo muestra el día, un sol bajo o la noche. Toca un dato en la vista previa para cambiarlo.</string>
+    <string name="share_privacy_note">La imagen se crea en este teléfono y solo va adonde tú la envíes o la guardes. Muestra la fecha, no la hora de inicio, y no lleva datos de ubicación ocultos, pero la ruta puede mostrar dónde estuviste, igual que el nombre del lugar y el de la actividad si los activas. Con el estilo «%1$s», el cielo muestra el día, un sol bajo o la noche. La escena automática muestra en qué tipo de lugar empezó la actividad, como una costa, un desierto o la nieve. Toca un dato en la vista previa para cambiarlo.</string>
     <string name="share_save">Guardar imagen</string>
     <string name="share_share">Compartir…</string>
     <string name="share_saved">Guardada en Fotos</string>

@@ -99,7 +99,7 @@ Measured with the WCAG formula on the actual pixels behind the text (WCAG failur
   of `ux-activity-extras.md` §1.3 (the numbers stay); the loader and the glyph accents stay, because they are part of
   the layout.
 - **"Surf mode"**, right under it and shown only while Illustrations is on; off by default (DataStore `surf_mode`).
-  Hint: "Always tropical surf scenes in shared images. Off: the scene matches where the activity
+  Hint: "Tropical surf scenes in shared images, unless you choose another scene for one. Off: the scene matches where the activity
   started, worked out on this phone."
 - **Surf mode shortcut on the Share screen:** a full-row M3E switch with the surfer icon (outlined off, filled on)
   under the style chips, shown only when a sport scene is drawn and the automatic setting would change it
@@ -379,7 +379,7 @@ of the moonlight, so that none looks like a sun.
 ### 7.8 Chosen places
 
 The app cannot tell a city, a forest or a park from the countryside, so it never picks one. On the Share screen the person can:
-the row "Place" has "Automatic" (what §7.2 works out, or the tropics in Surf mode) and the places that the sport has.
+the row "Scene" has "Automatic" (what §7.2 works out, or the tropics in Surf mode) and the places that the sport has.
 
 | Place | Look | In snow |
 |---|---|---|

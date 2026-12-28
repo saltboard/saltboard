@@ -312,7 +312,7 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
   on a phone.
 
 `share-screen` opens the Share screen of the data set's newest activity, with its real numbers. It takes
-`share_style` (`time-of-day` takes the light of the activity's own place and time), `share_format`, `share_background`, `share_name` and `share_scene` (`city`, `forest` or `park`: the chip of the row "Place", which the sport of the newest activity has to have) as the choices made there (an activity without a
+`share_style` (`time-of-day` takes the light of the activity's own place and time), `share_format`, `share_background`, `share_name` and `share_scene` (`city`, `forest` or `park`: the chip of the row "Scene", which the sport of the newest activity has to have) as the choices made there (an activity without a
 track has no map), `share_parts` as that many of the newest sessions joined before (with `two-wakesurf-sessions` or
 `three-wakesurf-sessions`; `1` shows the offer to join them),
 and every other input as any screen. A tall window (`system=screen=411x1900`) shows the preview and all options in

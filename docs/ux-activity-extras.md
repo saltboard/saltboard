@@ -305,7 +305,7 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
    - **Style:** `ChoiceChip`s "Time of day" (default), "Day", "Sunset", "Night" and "Match theme" (Sunset in light, Night in dark).
      "Time of day" shows day, a low sun or night by the height of the sun in the middle of the activity (`ux-art.md` §7.7); TalkBack
      says which one ("Time of day: daylight"). A style saved for a sport stays.
-   - **Place:** `ChoiceChip`s "Automatic" (default), "City", "Forest" and "Park", only those that the sport has, and no row for a sport
+   - **Scene:** `ChoiceChip`s "Automatic" (default), "City", "Forest" and "Park", only those that the sport has, and no row for a sport
      without any (`ux-art.md` §7.8). The choice is for this activity only: it outlives a rotation and the end of the process, and the
      next activity begins with "Automatic" again.
    - **Map:** a `ButtonGroup` with "Map" | "Route only" | "None". Only activities with GPS have it; without GPS, the sport scene is used.

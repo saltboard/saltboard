@@ -167,10 +167,10 @@ internal const val PLACE_CHIP_TAG = "share-place"
 
 /** The name of [place]; null is the place that the app works out from the activity. */
 private fun placeLabel(place: ScenePlace?): Int = when (place) {
-    null -> R.string.share_place_auto
-    ScenePlace.City -> R.string.share_place_city
-    ScenePlace.Forest -> R.string.share_place_forest
-    ScenePlace.Park -> R.string.share_place_park
+    null -> R.string.share_scene_auto
+    ScenePlace.City -> R.string.share_scene_city
+    ScenePlace.Forest -> R.string.share_scene_forest
+    ScenePlace.Park -> R.string.share_scene_park
 }
 
 /** The name of [style]; for "Time of day" TalkBack also says which light the image has ([timeOfDay]). */

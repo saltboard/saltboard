@@ -76,7 +76,7 @@ internal fun ShareOptionsList(
             }
         }
         if (places.isNotEmpty()) {
-            SectionLabel(stringResource(R.string.share_place))
+            SectionLabel(stringResource(R.string.share_scene))
             PlaceChoice(places, place, onPlace)
         }
         // The Garmin line always stays (attribution rule); only icon and name go.

@@ -122,6 +122,10 @@ The image shows the date and never the start time. With the style "Time of day" 
 day, around sunrise or sunset, or at night. Your phone works that out itself from the place and the time of the activity;
 choose another style if the image should not tell.
 
+The drawing behind the text shows what kind of place the activity started in: a tropical or a cooler coast, the countryside, mountains, a
+desert, or a place where snow usually lies in that month. Your phone works that out itself too, from the start point, the height and the date. If
+the image should not tell, choose another scene (where the sport has one), turn on Surf mode, or turn "Illustrations" off in the settings.
+
 You can join several sessions of one day into one image. It shows their totals, the values of each part and how long the
 breaks between them were compared with the parts, never the time of day of a part. "Hide start and end" cuts the route of every
 part at both ends, so also around the breaks.

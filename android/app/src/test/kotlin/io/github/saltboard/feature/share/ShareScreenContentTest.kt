@@ -110,7 +110,7 @@ class ShareScreenContentTest {
         chip("").assertIsSelected()
         state = shareState("yoga")
         chip("").assertDoesNotExist()
-        compose.onNodeWithText("Place").assertDoesNotExist()
+        compose.onNodeWithText("Scene").assertDoesNotExist()
     }
 
     @Test

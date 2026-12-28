@@ -20,11 +20,11 @@
     <string name="share_style_sunset">Senja</string>
     <string name="share_style_night">Malam</string>
     <string name="share_style_match">Ikuti tema</string>
-    <string name="share_place">Tempat</string>
-    <string name="share_place_auto">Otomatis</string>
-    <string name="share_place_city">Kota</string>
-    <string name="share_place_forest">Hutan</string>
-    <string name="share_place_park">Taman</string>
+    <string name="share_scene">Pemandangan</string>
+    <string name="share_scene_auto">Otomatis</string>
+    <string name="share_scene_city">Kota</string>
+    <string name="share_scene_forest">Hutan</string>
+    <string name="share_scene_park">Taman</string>
     <string name="share_map">Peta</string>
     <string name="share_map_map">Peta</string>
     <string name="share_map_route">Rute saja</string>
@@ -34,7 +34,7 @@
     <string name="share_hide_ends_hint">%1$s m di sekitar kedua ujung dipotong</string>
     <string name="share_show_place">Tampilkan nama tempat</string>
     <string name="share_show_place_hint">“%1$s” di bawah tanggal</string>
-    <string name="share_privacy_note">Gambar dibuat di ponsel ini dan hanya dikirim atau disimpan ke tujuan yang Anda pilih. Gambar menampilkan tanggal, bukan waktu mulai, dan tidak berisi data lokasi tersembunyi, tetapi rute dapat menunjukkan di mana Anda berada saat itu, begitu pula nama tempat dan nama aktivitas jika Anda mengaktifkannya. Dengan gaya “%1$s”, langitnya menunjukkan siang, matahari rendah, atau malam. Ketuk metrik pada pratinjau untuk menggantinya.</string>
+    <string name="share_privacy_note">Gambar dibuat di ponsel ini dan hanya dikirim atau disimpan ke tujuan yang Anda pilih. Gambar menampilkan tanggal, bukan waktu mulai, dan tidak berisi data lokasi tersembunyi, tetapi rute dapat menunjukkan di mana Anda berada saat itu, begitu pula nama tempat dan nama aktivitas jika Anda mengaktifkannya. Dengan gaya “%1$s”, langitnya menunjukkan siang, matahari rendah, atau malam. Pemandangan otomatis menunjukkan jenis tempat aktivitas dimulai, misalnya pantai, gurun, atau salju. Ketuk metrik pada pratinjau untuk menggantinya.</string>
     <string name="share_save">Simpan gambar</string>
     <string name="share_share">Bagikan…</string>
     <string name="share_saved">Disimpan ke Galeri</string>
