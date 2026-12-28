@@ -19,12 +19,12 @@ def _cap(a, b, w):
     return LineString([a, b]).buffer(w / 2, quad_segs=10)
 
 
-def _taper(a, b, ra, rb):
+def taper(a, b, ra, rb):
     """A tapered capsule: the convex hull of a circle of radius ra at a and one of radius rb at b."""
     return Point(a).buffer(ra, quad_segs=10).union(Point(b).buffer(rb, quad_segs=10)).convex_hull
 
 
-def _ik(root, end, l1, l2, bend):
+def ik(root, end, l1, l2, bend):
     """Middle joint of a two-bone chain from root to end; bend = +1 / -1 picks the side the joint bulges to
     (+1 = to the right of the root->end direction in screen coordinates)."""
     dx, dy = end[0] - root[0], end[1] - root[1]
@@ -80,17 +80,17 @@ def rider(hip, neck, feet, hands, h=40.0, knee_bend=(-1, -1), elbow_bend=(1, 1),
     parts.append(_cap(neck, hc, w_arm * 1.1))
     # legs
     for i, (foot, bend) in enumerate(zip(feet, knee_bend)):
-        knee = _ik(hip, foot, thigh, shin, bend)
-        parts.append(_taper(hip, knee, 0.5 * w_leg, 0.42 * w_leg))
-        parts.append(_taper(knee, foot, 0.5 * w_shin, 0.34 * w_shin))
+        knee = ik(hip, foot, thigh, shin, bend)
+        parts.append(taper(hip, knee, 0.5 * w_leg, 0.42 * w_leg))
+        parts.append(taper(knee, foot, 0.5 * w_shin, 0.34 * w_shin))
         if toes is not None:
             parts.append(foot_shape(foot, toes[i], h, build))
     # arms from the shoulder (just below the neck)
     shoulder = (neck[0] - sx / sl * w_torso * 0.25, neck[1] - sy / sl * w_torso * 0.25)
     for hand, bend in zip(hands, elbow_bend):
-        elbow = _ik(shoulder, hand, upper, fore, bend)
-        parts.append(_taper(shoulder, elbow, 0.5 * w_arm, 0.42 * w_arm))
-        parts.append(_taper(elbow, hand, 0.42 * w_arm, 0.36 * w_arm))
+        elbow = ik(shoulder, hand, upper, fore, bend)
+        parts.append(taper(shoulder, elbow, 0.5 * w_arm, 0.42 * w_arm))
+        parts.append(taper(elbow, hand, 0.42 * w_arm, 0.36 * w_arm))
     g = unary_union(parts).buffer(0.6, quad_segs=8).buffer(-0.6, quad_segs=8)
     return g.buffer(0.15, quad_segs=6).buffer(-0.15, quad_segs=6)
 
@@ -119,23 +119,6 @@ def swimmer(x, y, s=1.0, facing=1):
     arm = unary_union([_cap(sh, el, 3.0 * s), _cap(el, ha, 2.7 * s), Point(ha).buffer(1.6 * s)])
     body = unary_union([head, back, arm]).intersection(box(-1e4, -1e4, 1e4, y + 0.8 * s))
     return body, cap
-
-
-def paddler(bx, by, h):
-    """A stand-up paddler on a board deck at (bx, by), facing right: standing upright, feet parallel, the top hand
-    on the T-grip and the lower hand a quarter down the shaft; the paddle is about the rider's height plus a hand,
-    its blade (angled forward) in the water ahead of the feet. Returns (rider, shaft, grip, blade_centre, angle)."""
-    k = h / 50.0
-    grip = (bx + 13 * k, by - 41 * k)
-    end = (bx + 29 * k, by + 12 * k)
-    low = (grip[0] + (end[0] - grip[0]) * 0.22, grip[1] + (end[1] - grip[1]) * 0.22)
-    body = rider(hip=(bx - 1.5 * k, by - 27.5 * k), neck=(bx + 2.5 * k, by - 45 * k),
-                 feet=((bx + 3 * k, by - 0.5 * k), (bx - 7 * k, by - 0.5 * k)), hands=(low, grip), h=h,
-                 knee_bend=(-1, -1), elbow_bend=(1, 1))
-    shaft = LineString([grip, (end[0] - (end[0] - grip[0]) * 0.18, end[1] - (end[1] - grip[1]) * 0.18)])
-    ang = math.degrees(math.atan2(end[0] - grip[0], end[1] - grip[1]))
-    blade_c = (end[0] - (end[0] - grip[0]) * 0.1, end[1] - (end[1] - grip[1]) * 0.1)
-    return body, shaft, grip, blade_c, ang
 
 
 def mirror(g, x, facing):

@@ -6,7 +6,7 @@
 The tropical scenes of scenes.py stay the default. For the other settings the land sports (run, trail, walk, hike,
 cycling, strength, cardio) keep their foreground (road, path, footprints, summit flag, bike, kettlebell, heartbeat)
 and swap the environment: sky, backdrop, ground and the side props (palms become pines, deciduous trees, dune grass
-or rocks). Water sports keep their geometry; the app recolours them with a palette map (WATER) instead.
+or rocks). Water sports keep their figures and gear: the app recolours their water (WATER) and adds a far shore inland.
 
 Settings: coast (temperate coast: dune grass, cool sea, a lighthouse), countryside (green hills and trees, no sea),
 winter (snow, snowy pines, pale sky), mountains (rocky peaks with snow caps above an alpine meadow), desert (dunes
@@ -502,36 +502,36 @@ LAND = {'run': run, 'trail': trail, 'walk': walk, 'hike': hike, 'bike': bike, 's
 
 
 # ------------------------------------------------------------------ water palettes
-# Water sports keep their geometry; their sky, sun, sea and beach take a cooler palette away from the tropics:
-# "cool" (from the coast palette) on a temperate coast, in the countryside and in the mountains (lakes), "cold"
-# (from the winter palette, snow on the shore) in winter. The desert keeps the tropical water.
+# Water sports keep their figures and gear; their sky, sun and water take a cooler palette away from the tropics: "cool"
+# (from the coast palette) on a temperate coast, in the countryside and in the mountains, "cold" (from the winter palette)
+# in winter. The desert keeps the tropical water. Everywhere but on a coast a far shore closes the horizon (water_shore.py).
 WATER = {'cool': 'coast', 'cold': 'winter'}
 WATER_OF_SETTING = {'coast': 'cool', 'countryside': 'cool', 'mountains': 'cool', 'winter': 'cold', 'desert': None}
 WATER_MOTIFS = ['wakesurf', 'wakeboard', 'surf', 'kitesurf', 'windsurf', 'wingfoil', 'foil', 'sup', 'waterski', 'open_water']
 
 
 def water_colours(water, theme):
-    """Tropical colour -> water-palette colour for the environment paints (sky, sun, sea, sand)."""
+    """Tropical colour -> water-palette colour for the environment paints (sky, sun, sea)."""
     t, s = PAL[theme], SET[WATER[water]][theme]
     m = {}
-    for key, skey in (('sky', 'sky'), ('sun', 'sun'), ('far', 'far'), ('sand', 'ground')):
-        for (_, ca, _), (_, cb, _) in zip(t[key], s[skey]):
+    for key in ('sky', 'sun', 'far'):
+        for (_, ca, _), (_, cb, _) in zip(t[key], s[key]):
             m[ca.upper()] = cb.upper()
-    for key, skey in (('w1', 'w1'), ('w2', 'w2'), ('w3', 'w3'), ('w4', 'w4'), ('sand2', 'ground2')):
-        m[t[key].upper()] = s[skey].upper()
+    for key in ('w1', 'w2', 'w3', 'w4'):
+        m[t[key].upper()] = s[key].upper()
     return m
 
 
 def env_solids(theme):
-    """Solid paints that are environment: the near-sea bands and the wet sand (never the subject's accents)."""
+    """Solid paints that are environment: the near-sea bands (never the subject's accents)."""
     t = PAL[theme]
-    return {t[k].upper() for k in ('w1', 'w2', 'w3', 'w4', 'sand2')}
+    return {t[k].upper() for k in ('w1', 'w2', 'w3', 'w4')}
 
 
 def recolour(paint, theme, m):
     """The paint in the water palette, or None when it is not an environment paint.
 
-    Environment = a vertical gradient whose stops are all sky, sun, sea or sand colours (the sun shares its colours
+    Environment = a vertical gradient whose stops are all sky, sun or sea colours (the sun shares its colours
     with the kite and wing accents, but those gradients run sideways or include other colours), or a solid sea band.
     """
     if paint[0] == 'solid':

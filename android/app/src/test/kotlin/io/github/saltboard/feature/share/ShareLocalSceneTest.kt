@@ -72,7 +72,7 @@ class ShareLocalSceneTest {
         assertFalse(showSurfModeSwitch(SportMotif.Walk, SceneSetting.Tropical))
         assertFalse(showSurfModeSwitch(null, SceneSetting.Winter))
         assertFalse(showSurfModeSwitch(SportMotif.PoolSwim, SceneSetting.Winter))
-        assertFalse(showSurfModeSwitch(SportMotif.Kitesurf, SceneSetting.Desert))
+        assertTrue(showSurfModeSwitch(SportMotif.Kitesurf, SceneSetting.Desert))
         assertTrue(showSurfModeSwitch(SportMotif.Kitesurf, SceneSetting.Coast))
     }
 }

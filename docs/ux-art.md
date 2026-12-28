@@ -202,9 +202,20 @@ Each land sport keeps its own foreground; the setting swaps sky, backdrop, groun
 | **Mountains** | grey rocky peaks with snow caps above an alpine meadow | spruces |
 | **Desert** | warm sky, a bigger sun, dunes with shaded lee sides, red mesas | rocks |
 
-Water sports and open-water swimming keep their geometry; only the water paints change: **cool** water on a coast, in
-the countryside and in the mountains, **cold** water in winter (steel-blue sea, snow on the beach), tropical water in
-the tropical and desert settings. The pool swim and the hall sports look the same everywhere. Previews:
+Water sports and open-water swimming keep their figures and gear; the water changes around them:
+
+| Setting | Water | Horizon |
+|---|---|---|
+| Tropical | warm | open sea |
+| Coast | cool | open sea |
+| Countryside | cool | far shore with trees and green hills |
+| Mountains | cool | far shore with spruces under a snow-capped peak |
+| Winter | cold | snowy far shore with spruces and white hills |
+| Desert | warm | far shore of low bare hills |
+
+A lake scene never shows a sea horizon: the land runs across the whole width, low where the sun may stand. Towed sports
+(wakesurf, wakeboard, waterski) run on flat water everywhere. Surf has a second scene for inland water, a small tidy wave
+of a river or a pool, with a core of its own. The pool swim and the hall sports look the same everywhere. Previews:
 `design/sport-art/previews/local-scenes-{land,water}-{light,dark}.png`.
 
 ### 7.2 Classifier
@@ -251,8 +262,9 @@ the art should feel right, not be a climate map; Surf mode brings the surf scene
 ### 7.5 Implementation (Android)
 
 - Art: `design/sport-art/` (`settings.py`, `gen_local_kt.py` → `SportArtLocalData.kt`). `sportArtScene(motif,
-  setting)` picks the land scene or applies the water paints; `SportArtBackdrop` takes a `setting`.
-- Logic: `core/ui/art/SceneSetting.kt` (`SceneSetting`, `SceneWater`, `SceneRegions`, `SceneClassifier`,
+  setting)` picks the land scene, or joins a water scene with the paints and the far shore of its setting
+  (`waterPaints`, `waterShore`); `SportArtBackdrop` takes a `setting`.
+- Logic: `core/ui/art/SceneSetting.kt` (`SceneSetting`, `SceneRegions`, `SceneClassifier`,
   `sceneChanges`, `effectiveSceneSetting`). Preference: `AppPreferences.surfMode`.
 - Tests: `SceneClassifierTest`, `LocalSceneArtTest`, `ShareLocalSceneTest`, `AppPreferencesTest`.
 

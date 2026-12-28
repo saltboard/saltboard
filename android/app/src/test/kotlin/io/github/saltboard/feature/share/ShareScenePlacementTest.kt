@@ -34,7 +34,8 @@ class ShareScenePlacementTest {
     ) {
         val covers = covers(format, map, tall, rightToLeft)
         val parts = sportArtScene(motif, setting).parts
-        val place = shareScenePlacement(format, map, sportCore(motif), parts, covers)
+        val core = sportCore(motif, setting)
+        val place = shareScenePlacement(format, map, core, parts, covers)
     }
 
     private val cases = SportMotif.entries.flatMap { motif ->
@@ -56,15 +57,15 @@ class ShareScenePlacementTest {
 
     @Test
     fun theCoreIsWholeAndClearOfThePanelAndThePill() = check { case ->
-        val core = case.place.toImage(sportCore(case.motif).reach, case.format.widthPx.toFloat())
+        val core = case.place.toImage(case.core.reach, case.format.widthPx.toFloat())
         val spaces = shareCoreSpaces(case.format, case.map, case.covers)
         "core $core is in none of $spaces".takeIf { spaces.none { it.grown(0.5f).holds(core) } }
     }
 
     @Test
     fun theFigureIsLarge() = check { case ->
-        val core = sportCore(case.motif)
-        val height = (core.person ?: core.reach).height * case.place.scale / case.format.heightPx
+        val height =
+            (case.core.person ?: case.core.reach).height * case.place.scale / case.format.heightPx
         val least = LEAST_HEIGHT.getValue(case.format to case.map) * when (case.motif) {
             in LYING -> 0.5f
             in WITH_LARGE_GEAR -> 0.6f
@@ -83,7 +84,7 @@ class ShareScenePlacementTest {
             tall = false,
             rightToLeft = false,
         )
-        val person = checkNotNull(sportCore(SportMotif.Run).person)
+        val person = checkNotNull(case.core.person)
         assertEquals(0.15f, person.height * case.place.scale / ShareFormat.Post.heightPx, 0.005f)
     }
 
@@ -112,7 +113,6 @@ class ShareScenePlacementTest {
         val sun = shown.firstOrNull { it.first.kind == ScenePartKind.Sun } ?: return@check null
         val width = case.format.widthPx.toFloat()
         val at = checkNotNull(case.place.parts[case.parts.indexOf(sun.first)])
-        val core = sportCore(case.motif)
         val before = case.parts.indices.filter { case.parts[it] !== sun.first }.mapNotNull { i ->
             // A headland is wider than its lighthouse; the other parts are all in their box.
             case.place.parts[i]?.let { place ->
@@ -120,7 +120,7 @@ class ShareScenePlacementTest {
                 if (part.painted == part.box) place.of(part.box) else part.painted.moved(place.dx)
             }
         }.map { case.place.toImage(it, width) } +
-            (core.boxes + core.lines).map { case.place.toImage(it, width) }
+            (case.core.boxes + case.core.lines).map { case.place.toImage(it, width) }
         when {
             !sun.first.clearOfLand(at.dx) -> "the land hides the sun at ${sun.second}"
             else -> before.firstOrNull(sun.second::overlaps)?.let { "$it is before ${sun.second}" }
@@ -131,7 +131,7 @@ class ShareScenePlacementTest {
     fun propsStandClearOfTheCoreAndOfEachOther() = check { case ->
         val width = case.format.widthPx.toFloat()
         val props = case.shown().filter { it.first.kind == ScenePartKind.Prop }.map { it.second }
-        val core = sportCore(case.motif).boxes.map { case.place.toImage(it, width) }
+        val core = case.core.boxes.map { case.place.toImage(it, width) }
         props.withIndex().firstNotNullOfOrNull { (i, prop) ->
             (core + props.drop(i + 1)).firstOrNull(prop::overlaps)?.let { "$prop is on $it" }
         }
