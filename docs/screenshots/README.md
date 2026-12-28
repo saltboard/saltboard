@@ -27,7 +27,8 @@ gh workflow run readme-screenshots.yml --repo saltboard/saltboard --ref main
 ```
 
 The run renders the sets of [sets.json](sets.json) from `main`, converts them (WebP, 720 px wide, at most 120 kB each) and
-opens a pull request with old and new next to each other. Starting it is the request, so the pull request needs no issue.
+opens a pull request with old and new next to each other. Like every change ([AGENTS.md](../../AGENTS.md#workflow)), an update
+starts as an issue.
 
 - **Only visible changes** are in it: an image whose picture is the same stays, also when another encoder writes other bytes.
   Without any visible change the run opens nothing, and its summary says so. The screens show the data of the day of the
@@ -38,12 +39,13 @@ opens a pull request with old and new next to each other. Starting it is the req
 
 Then, on the pull request:
 
-1. Click **Approve workflows to run**. The checks of a pull request that a workflow opens wait for a person with write access,
+1. Name the issue in the description, with `Closes` or `Part of` before its number.
+2. Click **Approve workflows to run**. The checks of a pull request that a workflow opens wait for a person with write access,
    again after every commit of a later run.
-2. Look at every image: the right screen, nothing cut off, no placeholder.
-3. When an image shows something else than before, change its alternative text in every README
+3. Look at every image: the right screen, nothing cut off, no placeholder.
+4. When an image shows something else than before, change its alternative text in every README
    ([rule](../../CONTRIBUTING.md#readme-and-its-translations)) and the table above, on the same branch.
-4. Tick the checklist and merge it like any other pull request.
+5. Tick the checklist and merge it like any other pull request.
 
 **If the run fails with "the pull request cannot be opened"**, Actions may not open pull requests: an administrator turns on
 Settings → Actions → General → Workflow permissions → **Allow GitHub Actions to create and approve pull requests**, and **Re-run

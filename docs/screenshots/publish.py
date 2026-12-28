@@ -250,6 +250,7 @@ review.
 ## Checklist
 
 - [x] PR title follows Conventional Commits
+- [ ] The description names the issue of this update (`AGENTS.md`: every change starts as an issue)
 - [ ] Every image looked at: the right screen, nothing cut off, no placeholder, "Data from Garmin" visible
 - [ ] Alternative texts in `README.md` and every `docs/readme/README.*.md`, and the table in `docs/screenshots/README.md`,
   still say what the images show (change them on this branch)
