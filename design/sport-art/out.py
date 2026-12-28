@@ -118,11 +118,11 @@ def _hex(c):
 def svg_paint(paint, gid, defs):
     if paint[0] == 'solid':
         return 'fill="%s" fill-opacity="%.3f"' % (paint[1], paint[2])
-    kind, x0, y0, x1, y1, stops = paint
+    kind, x0, y0, x1, y1, stops = paint[:6]
     st = ''.join('<stop offset="%s" stop-color="%s" stop-opacity="%.3f"/>' % (o, c, a) for o, c, a in stops)
     if kind == 'rad':
-        defs.append('<radialGradient id="%s" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(%s %s) scale(%s %s)">%s'
-                    '</radialGradient>' % (gid, x0, y0, x1, y1, st))
+        defs.append('<radialGradient id="%s" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(%s %s) rotate(%s) scale(%s %s)">%s'
+                    '</radialGradient>' % (gid, x0, y0, paint[6], x1, y1, st))
         return 'fill="url(#%s)"' % gid
     defs.append('<linearGradient id="%s" gradientUnits="userSpaceOnUse" x1="%s" y1="%s" x2="%s" y2="%s">%s</linearGradient>'
                 % (gid, x0, y0, x1, y1, st))
@@ -152,9 +152,11 @@ def kt_paint(p):
     if p[0] == 'solid':
         a = round(p[2] * 255)
         return 'S(0x%02X%s)' % (a, _hex(p[1]))
-    kind, x0, y0, x1, y1, stops = p
+    kind, x0, y0, x1, y1, stops = p[:6]
     st = ', '.join('%sf to 0x%02X%s' % (_f(o) if o not in (0, 1) else int(o), round(a * 255), _hex(c)) for o, c, a in stops)
-    return '%s(%sf, %sf, %sf, %sf, %s)' % ('G' if kind == 'lin' else 'R', _f(x0), _f(y0), _f(x1), _f(y1), st)
+    if kind == 'rad':
+        return 'R(%sf, %sf, %sf, %sf, %sf, %s)' % (_f(x0), _f(y0), _f(x1), _f(y1), _f(p[6]), st)
+    return 'G(%sf, %sf, %sf, %sf, %s)' % (_f(x0), _f(y0), _f(x1), _f(y1), st)
 
 
 # The functions that the rows of each generated file are written with.
@@ -171,7 +173,7 @@ private fun S(argb: Long) = ArtPaint.Solid(argb)
 
 private fun G(x0: Float, y0: Float, x1: Float, y1: Float, vararg stops: Pair<Float, Long>) = ArtPaint.Linear(x0, y0, x1, y1, stops.toList())
 
-private fun R(x: Float, y: Float, rx: Float, ry: Float, vararg stops: Pair<Float, Long>) = ArtPaint.Radial(x, y, rx, ry, stops.toList())
+private fun R(x: Float, y: Float, rx: Float, ry: Float, turn: Float, vararg stops: Pair<Float, Long>) = ArtPaint.Radial(x, y, rx, ry, turn, stops.toList())
 '''
 
 

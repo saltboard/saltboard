@@ -3,13 +3,14 @@
 
 """The scenes of the water sports: gear and poses from real proportions (README.md, Figure rules). Lengths of gear are given in
 rider heights, [h] being the height of the standing rider in viewport units."""
+import contextlib
 import math
 
 from shapely import affinity
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
-from art import PAL, VH, X0, X1, lin, place, stroke
+from art import PAL, VH, X0, X1, disc, lin, place, solid, stroke
 from figures import stroke_line
 from water_figures import HEAD, frame, person, polygon
 from water_gear import (WaterScene, calm, chop, curve, drops, flat, foil_board, hull_water, plume, ribbon, tow_boat, veil,
@@ -234,7 +235,7 @@ def windsurf():
     top = M(2.1)
     leech = curve([top, M(1.98, 0.22), M(1.68, 0.50), M(1.36, 0.80), M(1.02, 1.0)])
     sail = Polygon(leech + curve([M(1.02, 1.0), M(0.62, 0.72), M(0.28, 0.36), M(0.13, 0.0)])[1:]).buffer(0.6)
-    sc.add(sail, *[lin(0, top[1], 0, y, (0, P['sail'], 1), (1, P['sail2'], 1)) for P in (L_, D_)])
+    sc.add(sail, lin(0, top[1], 0, y, (0, L_['sail'], 1), (1, L_['sail2'], 1)), lin(0, top[1], 0, y, (0, D_['sail'], 1), (0.45, D_['sail2'], 1), (1, D_['sail2'], 1)))
     sc.addp(Polygon([M(1.44, -0.1), M(1.40, 1.2), M(1.04, 1.2), M(1.02, -0.1)]).intersection(sail), 'sail3', 0.95)
     sc.addp(Polygon([M(0.80, 0.09), M(0.84, 0.74), M(0.60, 0.58), M(0.38, 0.34), M(0.36, 0.09)]).buffer(0.8).intersection(sail),
             'glass', 0.9)
@@ -272,7 +273,7 @@ def _wing(sc, hold, angle, h):
     back = curve([W(-0.28, -0.42), W(-0.42, -0.24), W(-0.64, 0.02), W(-0.52, 0.40), W(-0.50, 0.76)])
     cloth = Polygon(edge + back[1:-1]).buffer(0.6)
     ends = (W(-0.5, 0.9), W(0.2, -0.5))
-    sc.add(cloth, *[lin(*ends[0], *ends[1], (0, P['sail3'], 1), (1, P['sail2'], 1)) for P in (L_, D_)])
+    sc.add(cloth, lin(*ends[0], *ends[1], (0, L_['sail3'], 1), (1, L_['sail2'], 1)), lin(*ends[0], *ends[1], (0.05, D_['sail3'], 1), (0.42, D_['sail2'], 1), (1, D_['sail2'], 1)))
     for side, size in ((1, 1.0), (-1, 0.75)):
         window = Polygon([W(-0.14, 0.12 * side), W(-0.10, 0.30 * side * size), W(-0.34, 0.32 * side * size), W(-0.38, 0.12 * side)])
         sc.addp(window.buffer(0.9), 'glass', 0.9)
@@ -411,11 +412,12 @@ def freestyle(sc, x, y, h, colour, hand=(0.375, 0.10), leash=False):
 def open_water():
     sc = WaterScene('Open-water swim: freestyle past two buoys, a bright tow float behind the swimmer', 1, sun_x=440)
     calm(sc)
-    for bx, by, r in ((196, 150, 9), (410, 142, 6)):
-        buoy = Point(bx, by - r * 0.6).buffer(r, quad_segs=16).intersection(box(bx - r - 1, by - 3 * r, bx + r + 1, by + 1))
-        with sc.part('Prop'):
-            sc.addp(buoy, 'accent')
-            sc.addp(box(bx - r, by - r * 0.9, bx + r, by - r * 0.5).intersection(buoy), 'deck', 0.95, 0.9)
+    # At night the far one stands beside the path of the moon, in which it would look like a sun, and both are dim.
+    for bx, by, r, light in ((196, 150, 9, None), (410, 142, 6, 'light'), (320, 142, 6, 'dark')):
+        buoy = disc(bx, by - r * 0.6, r).intersection(box(bx - r - 1, by - 3 * r, bx + r + 1, by + 1))
+        with sc.only(light) if light else contextlib.nullcontext(), sc.exactly(), sc.part('Prop'):
+            sc.add(buoy, solid(L_['accent']), solid('#BE6A48'))
+            sc.addp(box(bx - r, by - r * 0.9, bx + r, by - r * 0.5).intersection(buoy), 'deck', 0.95, 0.65)
             sc.addp(stroke([(bx - r * 1.6, by + 1.5), (bx + r * 1.6, by + 1.5)], 1.4), 'foam', 0.8, 0.6)
     h, x, y = 90, 304, 177
     P, body = freestyle(sc, x, y, h, 'accent2', leash=True)

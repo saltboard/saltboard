@@ -7,7 +7,7 @@ from shapely import affinity
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
-from art import PAL, VH, X0, X1, lin, solid, stroke
+from art import PAL, VH, X0, X1, disc, lin, solid, stroke
 from lamps import glow
 from sky import stars
 
@@ -68,8 +68,15 @@ def windows(sc, floor_y, top=WINDOW[0], sill=WINDOW[1], patches=True):
         with sc.only('dark'):
             for m in lamps:
                 glow(sc, m, lamp, 40, '#FFE2A6', 0.6)
-        sc.add(unary_union([box(m - 0.6, 0, m + 0.6, lamp) for m in lamps]), *pair(('#0B3550', '#1B2938')))
-        sc.add(unary_union([Point(m, lamp).buffer(5.2, quad_segs=6) for m in lamps]), *pair(('#FFFDF6', '#FFEFC9')))
+        with sc.only('light'), sc.exactly():
+            sc.add(unary_union([box(m - 0.6, 0, m + 0.6, lamp) for m in lamps]), solid('#0B3550'))
+            sc.add(unary_union([disc(m, lamp, 5.2) for m in lamps]), solid('#FFFDF6'))
+    # At night a lamp that is cut by the edge of the image would be a bright splinter there: it goes, and only its light stays.
+    for m in lamps:
+        globe = disc(m, lamp, 5.2)
+        with sc.only('dark'), sc.exactly(), sc.part('Scenery', whole=globe):
+            sc.add(box(m - 0.6, 0, m + 0.6, lamp), solid('#1B2938'))
+            sc.add(globe, solid('#FFEFC9'))
 
 
 def sun_on_floor(sc, middles, floor_y):

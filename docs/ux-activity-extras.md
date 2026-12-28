@@ -407,7 +407,8 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   - **The sun** moves along the horizon to the nearest place where it is whole, clear of the core and not cut off by a hill
     or a peak, preferably not right above the figure's head. Its reflection stays under it. Without such a place there is
     no sun. **The moon** follows the same rules, higher up, where no hill hides any of it.
-  - **Lamps** come next. They move at most 26 units sideways, so that those in a row stay apart, or are left out.
+  - **Lamps** come next. They move at most 26 units sideways, so that those in a row stay apart, or are left out. In an image
+    without the moon and a lamp, the figure wears a headlamp.
   - **Props** (palms, trees, rocks, buoys) move sideways to the nearest free place,
     shrink to 70 % where they may, or are left out. None is cut by an edge, hidden under the panel or before the sun; only
     the fronds of a palm may run out of the picture. A prop that would cover more than a third of the width of another is

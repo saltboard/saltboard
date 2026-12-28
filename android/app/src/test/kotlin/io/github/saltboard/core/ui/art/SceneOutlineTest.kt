@@ -24,21 +24,66 @@ class SceneOutlineTest {
     fun theSunAndTheMoonAreRound() {
         listOf(ScenePartKind.Sun to 0, ScenePartKind.Moon to 1).forEach { (kind, disc) ->
             val discs = scenes.mapNotNull { (_, _, scene) ->
-                scene.parts.firstOrNull { it.kind == kind }?.let { scene.layers[it.layers[disc]].d }
+                scene.parts.firstOrNull { it.kind == kind }?.let {
+                    scene.layers[it.layers[disc]].d to it.box
+                }
             }.distinct()
             assertTrue("$kind", discs.isNotEmpty())
-            discs.forEach { d ->
+            discs.forEach { (d, box) ->
                 val points = outlineRings(d).single()
-                val top = points.minOf { it.y }
-                val x = (points.minOf { it.x } + points.maxOf { it.x }) / 2
+                val top = box.top
+                val x = box.centerX
                 // The sun has gone down behind the horizon a little.
-                val y = if (kind == ScenePartKind.Sun) SUN_Y else (top + points.maxOf { it.y }) / 2
+                val y = if (kind == ScenePartKind.Sun) SUN_Y else (top + box.bottom) / 2
                 val round = curve(points).filter { kind == ScenePartKind.Moon || it.y < HORIZON }
                 val off = round.maxOf { abs(hypot(it.x - x, it.y - y) - (y - top)) }
                 assertTrue("$kind at $x is $off off a circle", off < ROUND)
             }
         }
     }
+
+    @Test
+    fun theCrescentHasTwoSmoothEdgesAndSharpTips() {
+        val crescents = scenes.mapNotNull { (_, _, scene) ->
+            scene.parts.firstOrNull { it.kind == ScenePartKind.Moon }?.let {
+                val middle = Offset(it.box.centerX, (it.box.top + it.box.bottom) / 2)
+                middle to outlineRings(scene.layers[it.layers[2]].d).single()
+            }
+        }.distinct()
+        assertTrue(crescents.isNotEmpty())
+        crescents.forEach { (middle, points) ->
+            // The tips are the ends of a diameter; between them half a circle and half an ellipse.
+            val (a, b) = points.flatMap { p -> points.map { p to it } }
+                .maxBy { (p, q) -> hypot(p.x - q.x, p.y - q.y) }
+            val radius = hypot(a.x - b.x, a.y - b.y) / 2
+            listOf(a, b).forEach {
+                assertEquals("a tip", MOON_R, hypot(it.x - middle.x, it.y - middle.y), 0.02f)
+            }
+            val along = (a - b) / (2 * radius)
+            val across = Offset(along.y, -along.x)
+            val lit = if (points.map { (it - middle).dot(across) }.maxBy(::abs) > 0) 1f else -1f
+            fun edge(width: Float) = (-90..90).map { t ->
+                val angle = t * PI.toFloat() / 180
+                middle + across * (lit * width * cos(angle)) + along * (MOON_R * sin(angle))
+            }
+            val whole = edge(MOON_R) + edge(MOON_R * INNER)
+            val drawn = curve(points)
+            fun List<Offset>.far(from: List<Offset>) = maxOf { p ->
+                from.minOf { hypot(p.x - it.x, p.y - it.y) }
+            }
+            // The points of either curve lie up to 0.16 apart.
+            assertTrue("off by ${drawn.far(whole)}", drawn.far(whole) < CRESCENT)
+            assertTrue("misses ${whole.far(drawn)}", whole.far(drawn) < 2 * CRESCENT)
+            val steps = outlineSteps(points)
+            val angles = points.indices.filter { points[it] != a && points[it] != b }.map { i ->
+                val last = steps[(i + steps.size - 1) % steps.size]
+                angle(points[i] - last.into, steps[i].out - points[i])
+            }
+            assertTrue("$angles", angles.all { it < VISIBLE })
+        }
+    }
+
+    private fun Offset.dot(other: Offset) = x * other.x + y * other.y
 
     @Test
     fun theWavesOfTheSeaHaveNoVisibleAngle() {
@@ -124,6 +169,13 @@ class SceneOutlineTest {
 
         /** Viewport units: about a third of a pixel at the largest scale of a share image. */
         const val ROUND = 0.08f
+
+        /** The radius of the moon and the half width of its inner edge (design/sport-art/sky.py). */
+        const val MOON_R = 9f
+        const val INNER = 0.28f
+
+        /** Viewport units: half a pixel at the largest scale, with the gaps between the points. */
+        const val CRESCENT = 0.1f
 
         /** A wave or the edge of its foam runs across most of a post. */
         const val WIDE = 150f

@@ -49,12 +49,13 @@ internal sealed interface ArtPaint {
         val stops: List<Pair<Float, Long>>,
     ) : ArtPaint
 
-    /** Light around ([x], [y]) that fades out to an oval of the half axes [rx] and [ry]. */
+    /** Light around ([x], [y]) that fades out to an oval of the half axes [rx] and [ry], turned by [turn]°. */
     data class Radial(
         val x: Float,
         val y: Float,
         val rx: Float,
         val ry: Float,
+        val turn: Float,
         val stops: List<Pair<Float, Long>>,
     ) : ArtPaint
 }
@@ -168,7 +169,7 @@ internal fun ArtPaint.brush(): Brush = when (this) {
     is ArtPaint.Radial -> OvalBrush(this)
 }
 
-/** A radial gradient that is as wide and as high as its oval: Compose has round ones only. */
+/** A radial gradient in the form of its oval: Compose has round ones only. */
 private class OvalBrush(private val paint: ArtPaint.Radial) : ShaderBrush() {
     override fun createShader(size: Size): Shader = RadialGradientShader(
         center = Offset(paint.x, paint.y),
@@ -176,7 +177,12 @@ private class OvalBrush(private val paint: ArtPaint.Radial) : ShaderBrush() {
         colors = paint.stops.map { Color(it.second) },
         colorStops = paint.stops.map { it.first },
     ).apply {
-        setLocalMatrix(Matrix().apply { setScale(1f, paint.ry / paint.rx, paint.x, paint.y) })
+        setLocalMatrix(
+            Matrix().apply {
+                setScale(1f, paint.ry / paint.rx, paint.x, paint.y)
+                postRotate(paint.turn, paint.x, paint.y)
+            },
+        )
     }
 }
 

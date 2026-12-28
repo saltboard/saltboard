@@ -160,6 +160,27 @@ class ShareScenePlacementTest {
     }
 
     @Test
+    fun aHeadlampStepsInWhereNeitherTheMoonNorALampIsShown() {
+        fun Case.has(vararg kinds: ScenePartKind) = shown().any { it.first.kind in kinds }
+        check { case ->
+            val able = case.parts.any { it.kind == ScenePartKind.Headlamp }
+            val lit = case.has(ScenePartKind.Moon, ScenePartKind.Lamp)
+            "a headlamp beside a light, or none in the dark"
+                .takeIf { able && case.has(ScenePartKind.Headlamp) == lit }
+        }
+        val run = Case(
+            SportMotif.Run,
+            SceneSetting.Tropical,
+            ShareFormat.Story,
+            map = true,
+            tall = false,
+            rightToLeft = false,
+            SceneLight.Moon,
+        )
+        assertTrue(run.has(ScenePartKind.Headlamp))
+    }
+
+    @Test
     fun theSunStaysOnTheSideThatLightsTheScene() = check { case ->
         // Trees, rocks and hills are painted with their dark side away from the sun. Under a map the
         // free strip is so narrow that the sun may have to stand on the other side.

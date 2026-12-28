@@ -28,14 +28,32 @@ def lin(x0, y0, x1, y1, *stops):
     return ('lin', x0, y0, x1, y1, list(stops))
 
 
-def rad(x, y, rx, ry, *stops):
-    """Light around (x, y) that fades out to an oval of the half axes rx and ry; stops as in `lin`."""
-    return ('rad', x, y, rx, ry, list(stops))
+def rad(x, y, rx, ry, *stops, turn=0.0):
+    """Light around (x, y) that fades out to an oval of the half axes rx and ry, turned by [turn] degrees; stops as in `lin`."""
+    return ('rad', x, y, rx, ry, list(stops), turn)
 
 
 # ------------------------------------------------------------------ geometry helpers
 def cap(a, b, w):
     return LineString([a, b]).buffer(w / 2, quad_segs=12)
+
+
+def arc(at, start, end, n):
+    """[n] + 1 points of the curve [at](degrees) from [start] to [end]. The data holds whole tenths, and on a small circle that rounding
+    is a visible dent, so between the ends each point is the one near its place where the curve passes closest to the grid."""
+    def off(t):
+        x, y = at(t)
+        return math.hypot(x - round(x, 1), y - round(y, 1))
+
+    step = (end - start) / n
+    ts = [start] + [min((start + step * (i + d / 100) for d in range(-25, 26)), key=off) for i in range(1, n)] + [end]
+    return [tuple(round(v, 1) for v in at(t)) for t in ts]
+
+
+def disc(x, y, r):
+    """A circle that stays round in the data; its middle (x, y) lies on the grid of whole tenths."""
+    n = max(10, math.ceil(180 / math.degrees(math.acos(1 - 0.1 / r))))
+    return Polygon(arc(lambda t: (x + r * math.cos(math.radians(t)), y + r * math.sin(math.radians(t))), 0, 360, n)[:-1])
 
 
 def stroke(pts, w, round_=True):
@@ -127,7 +145,7 @@ PAL = {
         ink='#0B3550',  # dark lines: ropes, masts
         hull='#FFFFFF', hull_shade='#D5E3EA', stripe='#0A5A86', glass='#7FD6E8',
         deck='#FFFFFF', rail='#0B3550', accent='#FF7A3D', accent2='#FFC24B', accent3='#E8505B',
-        sail='#E8505B', sail2='#FF7A3D', sail3='#FFC24B',  # the cloth behind a rider; at night it is dimmer than the rider
+        sail='#E8505B', sail2='#FF7A3D', sail3='#FFC24B',  # the cloth of a sail and a wing; at night it is dimmer where the rider stands before it (sail2)
         sand=[(0, '#F7DDB0', 1), (1, '#E9BE86', 1)], sand2='#DDAE74',
         hill1='#7FD3B8', hill2='#3FB08F', hill3='#1E8C74', snow='#FFFFFF',
         road='#7A8E9C', path='#DDA66A', dash='#FFC24B', palm='#17766A', palm2='#0F5A54', trunk='#9A6A3A', trunk2='#7A522C',
@@ -142,7 +160,7 @@ PAL = {
         ink='#CFE6F2',
         hull='#E3EDF2', hull_shade='#9FB6C4', stripe='#2C8FC0', glass='#2C6C94',
         deck='#EEF6F8', rail='#05223B', accent='#FF8F52', accent2='#FFC24B', accent3='#FF8A90',
-        sail='#B04A66', sail2='#A8543E', sail3='#9C6C2C',
+        sail='#EE7480', sail2='#CC5A2E', sail3='#EDB04A',
         sand=[(0, '#4C5078', 1), (1, '#33375A', 1)], sand2='#3B3F64',
         hill1='#24506B', hill2='#1A3F58', hill3='#122F45', snow='#C4D6EE',
         road='#232C45', path='#5C5060', dash='#C9A35A', palm='#22705F', palm2='#174F4C', trunk='#6A5346', trunk2='#4A3B3A',
@@ -216,6 +234,7 @@ class Scene:
         self.parts = []
         self.theme = None  # the only light in which what is painted now is there (`only`)
         self.lit = False  # whether what stands in the scene has a side to the light and one in the shade (land scenes)
+        self.exact = False  # whether the points of what is painted now are kept as they are (`exactly`)
         self.loose = set()  # layers of a part that need not be whole: the shadow of a tree and the snow at its foot
         self.fine = False  # whether what is painted now keeps the FINE outline
 
@@ -225,6 +244,13 @@ class Scene:
         before, self.fine = self.fine, True
         yield
         self.fine = before
+
+    @contextlib.contextmanager
+    def exactly(self):
+        """What is painted inside the block keeps all its points: round shapes whose points are chosen for the grid (`arc`)."""
+        self.exact = True
+        yield
+        self.exact = False
 
     def mark(self, *geoms, group='figure'):
         """Adds geometries to a group of the scene's core."""
@@ -250,6 +276,7 @@ class Scene:
 
         - 'Prop' (palm, tree, rock, buoy): moves sideways to where it is whole, shrinks to [min_scale], or goes
         - 'Lamp' (street lamp, floodlight): moves a little sideways to where it is whole, or goes
+        - 'Headlamp' (a lamp on the forehead and its beam): stays, only in an image without the moon and a 'Lamp'
         - 'Landmark' (summit flag, glass wall): stays where it is, and goes when there is no room for it
         - 'Scenery' (the small trees of a row): stays where it is, and goes when an edge would cut it
         - 'Window': stays, and goes when the text panel would hide a piece of it
@@ -287,7 +314,8 @@ class Scene:
     def add(self, g, light, dark=None):
         if g is None or g.is_empty:
             return
-        g = g.simplify(FINE if self.fine else COARSE, preserve_topology=True)
+        if not self.exact:
+            g = g.simplify(FINE if self.fine else COARSE, preserve_topology=True)
         self.layers.append((g, {t: paint if self.theme in (None, t) else None for t, paint in (('light', light), ('dark', dark or light))}))
 
     def addp(self, g, key, a=1.0, a_dark=None):

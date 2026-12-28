@@ -30,6 +30,9 @@ enum class ScenePartKind {
     /** A street lamp or a floodlight with its light: moves sideways to where it is whole, or goes. */
     Lamp,
 
+    /** A headlamp with its beam: stays, but only where the image has neither the moon nor a [Lamp]. */
+    Headlamp,
+
     /** A palm, tree, rock or buoy: moves sideways, shrinks to [ScenePart.minScale], or goes. */
     Prop,
 

@@ -6,7 +6,9 @@ package io.github.saltboard.core.ui.art
 import androidx.compose.ui.geometry.Offset
 import io.github.saltboard.core.ui.theme.contrastRatio
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.hypot
+import kotlin.math.sin
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -163,7 +165,14 @@ class NightSceneTest {
                 stops.at(((at.x - x0) * dx + (at.y - y0) * dy) / (dx * dx + dy * dy))
             }
 
-            is ArtPaint.Radial -> stops.at(hypot((at.x - x) / rx, (at.y - y) / ry))
+            is ArtPaint.Radial -> {
+                val angle = Math.toRadians(turn.toDouble())
+                val c = cos(angle).toFloat()
+                val s = sin(angle).toFloat()
+                val dx = at.x - x
+                val dy = at.y - y
+                stops.at(hypot((dx * c + dy * s) / rx, (dy * c - dx * s) / ry))
+            }
         }
         return blendArgb(under, argb, (argb ushr 24) / 255f)
     }

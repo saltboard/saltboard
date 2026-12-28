@@ -428,7 +428,7 @@ def recolour(paint, theme, m):
         if c in env_solids(theme) and c in m:
             return ('solid', m[c], paint[2])
         return None
-    kind, x0, y0, x1, y1, stops = paint
+    kind, x0, y0, x1, y1, stops = paint[:6]
     if kind != 'lin' or x0 != x1 or not all(c.upper() in m for _, c, _ in stops):
         return None
     return ('lin', x0, y0, x1, y1, [(o, m[c.upper()], a) for o, c, a in stops])

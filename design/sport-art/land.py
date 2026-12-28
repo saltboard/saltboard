@@ -3,7 +3,6 @@
 
 """The land scenes, each in every setting (docs/ux-art.md §7): running, trail running, walking, hiking and cycling. The figure and its gear stand at the same place in every setting; the road, the plants and the
 land behind them follow the setting."""
-import contextlib
 import math
 
 from shapely import affinity
@@ -54,8 +53,9 @@ def stand(sc, spot, foot, *shapes):
 
 
 def way_light(sc, f, slope=0.0, wild=True):
-    """In the [wild], where no lamp stands, a headlamp shows the way at night (`lamps.headlamp`)."""
-    return headlamp(sc, f.body, f.h, f.ground, slope) if wild else contextlib.nullcontext()
+    """In the [wild], where no lamp stands, a headlamp shows the way at night (`lamps.headlamp`); elsewhere only in an image without a
+    lamp and the moon."""
+    return headlamp(sc, f.body, f.h, f.ground, slope, spare=not wild)
 
 
 def warm(sc, body, h, lean, colour, hat=True):

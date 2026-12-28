@@ -20,7 +20,7 @@ private fun S(argb: Long) = ArtPaint.Solid(argb)
 
 private fun G(x0: Float, y0: Float, x1: Float, y1: Float, vararg stops: Pair<Float, Long>) = ArtPaint.Linear(x0, y0, x1, y1, stops.toList())
 
-private fun R(x: Float, y: Float, rx: Float, ry: Float, vararg stops: Pair<Float, Long>) = ArtPaint.Radial(x, y, rx, ry, stops.toList())
+private fun R(x: Float, y: Float, rx: Float, ry: Float, turn: Float, vararg stops: Pair<Float, Long>) = ArtPaint.Radial(x, y, rx, ry, turn, stops.toList())
 
 /** The land scene of [motif] in [setting]; null for the tropical setting and for sports without local scenes. */
 internal fun localLandScene(motif: SportMotif, setting: SceneSetting): ArtScene? = when (motif to setting) {
@@ -179,17 +179,17 @@ internal fun sceneRoadColors(setting: SceneSetting, dark: Boolean): List<Long> =
 /** The scene ink a person is painted in, opaque ARGB: the contrast tests lay it over the road and the snow. */
 internal fun sceneFigureInk(dark: Boolean): Long = if (dark) 0xFFCFE6F2L else 0xFF0B3550L
 
-/** Run in a temperate coast: along the shore (46 layers). */
+/** Run in a temperate coast: along the shore (51 layers). */
 private fun localRunCoast(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_818e2a02(),
         l_e6b25868(),
-        l_15c46e0d(),
+        l_ad5dd3b4(),
         l_b16027ed(),
-        l_c140ff2d(),
-        N(205f, 83f, P_e998b571, S(0xFF4C5C94L)),
-        N(200.8f, 75.4f, P_44560f5f, S(0xFFF3E7C4L)),
+        l_afc04ee3(),
+        N(205f, 83f, P_e500cd66, S(0xFF4C5C94L)),
+        N(201.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
         L(1020f, 124f, P_2369fa49, G(0f, 124f, 0f, 152f, 0f to 0xFF2F6F8CL, 0.5f to 0xFF4F9AAEL, 0.8f to 0xFF8CC6CBL, 1f to 0xFFCFE6E1L), G(0f, 124f, 0f, 152f, 0f to 0xFF1A4566L, 0.5f to 0xFF225070L, 0.8f to 0xFF2C5B79L, 1f to 0xFF386883L)),
         D(221.3f, 129.9f, P_2f242e04, S(0xCCFFB15AL)),
         l_e7787b93(),
@@ -214,21 +214,26 @@ private fun localRunCoast(): ArtScene = ArtScene(
         L(350.3f, 177.2f, P_9cb4e73e, S(0xFF6E9A5AL), S(0xFF4C6B70L)),
         L(172.5f, 171.5f, P_f4497832, S(0xFF4E7F4AL), S(0xFF3A5763L)),
         L(181f, 172.9f, P_f8de0125, S(0xFF6E9A5AL), S(0xFF4C6B70L)),
-        l_1f28b62d(),
-        l_2335bdf1(),
-        l_a9706edf(),
+        l_1c4d0550(),
+        l_e1591a0c(),
+        l_c3b614ea(),
         N(216.8f, 96f, P_018954cf, S(0xFF58658CL)),
         N(209.8f, 96f, P_1de273a9, S(0xFF8F9BC0L)),
         N(220.6f, 95.5f, P_b25437d8, S(0xFFFFF0C9L)),
-        l_08931265(),
-        l_fd9d5882(),
-        l_4a8a76b8(),
+        l_7f7ad407(),
+        l_5bc3e519(),
+        l_0a4e4c38(),
         N(338.8f, 96f, P_018954cf, S(0xFF58658CL)),
         N(331.8f, 96f, P_1de273a9, S(0xFF8F9BC0L)),
         N(342.6f, 95.5f, P_b25437d8, S(0xFFFFF0C9L)),
+        l_8abc4341(),
+        l_07cf7535(),
         L(278.8f, 202.1f, P_ec18a80b, S(0x3806121FL), S(0x6606121FL)),
         L(270.4f, 165f, P_4586bf78, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(275.7f, 194.2f, P_a0fe73d2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        N(276f, 160.1f, P_4eb62d46, S(0xFF2A3357L)),
+        l_b1123814(),
+        N(277.2f, 159.6f, P_a18a9ff0, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
         sunPart(listOf(3, 8), SceneBox(168.1f, 98.0f, 223.9f, 124.0f), listOf(SceneSpan(20f, 324f))),
@@ -237,20 +242,22 @@ private fun localRunCoast(): ArtScene = ArtScene(
         ScenePart(ScenePartKind.Prop, listOf(29, 30), SceneBox(161.2f, 157.2f, 191.1f, 172.9f), SceneBox(161.2f, 157.2f, 191.1f, 172.9f), 0.7f),
         ScenePart(ScenePartKind.Lamp, listOf(31, 32, 33, 34, 35, 36), SceneBox(209.4f, 92.2f, 222.6f, 186.0f), SceneBox(176.0f, 71.0f, 256.0f, 200.6f), 1f),
         ScenePart(ScenePartKind.Lamp, listOf(37, 38, 39, 40, 41, 42), SceneBox(331.4f, 92.2f, 344.6f, 186.0f), SceneBox(298.0f, 71.0f, 378.0f, 200.6f), 1f),
+        ScenePart(ScenePartKind.Headlamp, listOf(43, 44), SceneBox(270.4f, 158.9f, 276.5f, 160.1f), SceneBox(275.7f, 159.1f, 368.7f, 212.0f), 1f),
+        ScenePart(ScenePartKind.Headlamp, listOf(48, 49, 50), SceneBox(270.4f, 158.9f, 276.5f, 160.1f), SceneBox(270.4f, 154.4f, 281.2f, 164.7f), 1f),
     ),
 )
 
-/** Run in the countryside: along a quiet road that bends away (42 layers). */
+/** Run in the countryside: along a quiet road that bends away (47 layers). */
 private fun localRunCountryside(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_76df67f4(),
         l_e6b25868(),
-        l_15c46e0d(),
+        l_ad5dd3b4(),
         l_36b59e56(),
-        l_5abed0db(),
-        N(221f, 83f, P_e998b571, S(0xFF4C5C94L)),
-        N(216.8f, 75.4f, P_44560f5f, S(0xFFF3E7C4L)),
+        l_cb990f4d(),
+        N(221f, 83f, P_e500cd66, S(0xFF4C5C94L)),
+        N(217.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
         L(-420f, 121.6f, P_70393846, S(0xFFBCD9B0L), S(0xFF33547AL)),
         L(-420f, 134.1f, P_1609f755, S(0xFF93C287L), S(0xFF274868L)),
         L(260.3f, 124.3f, P_17c1c823, S(0xFF7A5A3CL), S(0xFF4A3F45L)),
@@ -277,15 +284,20 @@ private fun localRunCountryside(): ArtScene = ArtScene(
         L(170.9f, 137.2f, P_4f20cf7c, S(0xFF7A5A3CL), S(0xFF4A3F45L)),
         L(189f, 123.3f, P_2c1630f8, S(0xFF4F9A55L), S(0xFF1F4A56L)),
         L(164.3f, 122.1f, P_28af41e8, S(0xFF3B7F45L), S(0xFF163848L)),
-        l_11a3214e(),
-        l_58ea4718(),
-        l_e1eb1f08(),
+        l_032e29a8(),
+        l_bc5aba68(),
+        l_75cb1018(),
         N(344.8f, 88f, P_018954cf, S(0xFF58658CL)),
         N(337.8f, 88f, P_1de273a9, S(0xFF8F9BC0L)),
         N(348.6f, 87.5f, P_b25437d8, S(0xFFFFF0C9L)),
+        l_8abc4341(),
+        l_07cf7535(),
         L(278.8f, 202.1f, P_ec18a80b, S(0x3806121FL), S(0x6606121FL)),
         L(270.4f, 165f, P_4586bf78, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(275.7f, 194.2f, P_a0fe73d2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        N(276f, 160.1f, P_4eb62d46, S(0xFF2A3357L)),
+        l_b1123814(),
+        N(277.2f, 159.6f, P_a18a9ff0, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
         sunPart(listOf(3), SceneBox(184.1f, 98.0f, 239.9f, 124.0f), listOf(SceneSpan(184f, 236f), SceneSpan(488f, 536f))),
@@ -297,20 +309,22 @@ private fun localRunCountryside(): ArtScene = ArtScene(
         ScenePart(ScenePartKind.Prop, listOf(24, 25, 26, 27, 28, 29), SceneBox(313.7f, 96.8f, 385.6f, 170.2f), SceneBox(313.7f, 96.8f, 385.6f, 170.2f), 0.7f),
         ScenePart(ScenePartKind.Prop, listOf(30, 31, 32), SceneBox(160.3f, 116.8f, 192.0f, 158.8f), SceneBox(160.3f, 116.8f, 192.0f, 158.8f), 0.7f),
         ScenePart(ScenePartKind.Lamp, listOf(33, 34, 35, 36, 37, 38), SceneBox(337.4f, 84.2f, 350.6f, 178.0f), SceneBox(304.0f, 63.0f, 384.0f, 192.6f), 1f),
+        ScenePart(ScenePartKind.Headlamp, listOf(39, 40), SceneBox(270.4f, 158.9f, 276.5f, 160.1f), SceneBox(275.7f, 159.1f, 368.7f, 212.0f), 1f),
+        ScenePart(ScenePartKind.Headlamp, listOf(44, 45, 46), SceneBox(270.4f, 158.9f, 276.5f, 160.1f), SceneBox(270.4f, 154.4f, 281.2f, 164.7f), 1f),
     ),
 )
 
-/** Run in snow: along a quiet road that bends away (46 layers). */
+/** Run in snow: along a quiet road that bends away (51 layers). */
 private fun localRunWinter(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_fa982630(),
         l_e6b25868(),
-        l_15c46e0d(),
+        l_ad5dd3b4(),
         l_b4add2d5(),
-        l_5abed0db(),
-        N(221f, 83f, P_e998b571, S(0xFF4C5C94L)),
-        N(216.8f, 75.4f, P_5da35afd, S(0xFFF3E7C4L)),
+        l_cb990f4d(),
+        N(221f, 83f, P_e500cd66, S(0xFF4C5C94L)),
+        N(217.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
         L(-420f, 121.3f, P_5c7529ee, S(0xFFBACDE2L), S(0xFF2E4573L)),
         L(55.2f, 105.3f, P_ae847b79, S(0xEB2E5E5AL), S(0xF216324AL)),
         L(53.4f, 107.7f, P_2e40b5b6, S(0xE6FFFFFFL), S(0xCC93AEDAL)),
@@ -340,16 +354,21 @@ private fun localRunWinter(): ArtScene = ArtScene(
         L(173.3f, 127.3f, "l-0.7,0.2 -0.1,-0.1 -0.4,1 -1.5,0 2.6,-6.2 2.8,-8.6 2.8,8.6 2.6,6.2 -2,-1.5 -0.1,0.1 -0.5,-1.3 -0.8,-0.2 -0.6,-0.5 -0.2,-0.8 0.2,-0.7 0.5,-0.5 -1,-3 -0.2,0.1 -0.8,-0.2 -0.6,-0.6 -0.2,0.7 0.6,0.5 0.1,0.8 -0.1,0.7 -0.6,0.6 -0.7,0.2 -0.2,-0.1 -0.7,2.2 0.4,0.4 0.2,0.7 -0.2,0.7 -0.2,0.3 -0.1,-0.1 1,1.1 -0.1,0.3 0.3,0.3 0.2,0.8 -0.2,0.7 -0.5,0.5 -0.8,0.2 -0.2,0 -1.3,2.7 0.2,0.1 0.2,0.8 -0.2,0.7 -0.6,0.5 -0.7,0.2 -0.2,0 -0.7,1.2 -2.2,0 3.9,-6.5m7.3,1l-1.7,-3.6 -0.3,0.1 -0.7,-0.2 -0.2,-0.2 0.6,-0.7 1.6,1.8 0.6,-1.1 1.4,2.9 3.9,6.5 -3.1,-1.5 -0.9,-1.6 -0.8,-0.1 -0.6,-0.6 -0.2,-0.7 0.2,-0.8m-2.2,4.1l0.4,-0.3 0.6,0.4 -0.3,0.1m-6.4,7l-0.2,0.7 -0.6,0.6 -0.7,0.1 -0.1,0 -1.3,1.8 -2.6,0 5.1,-7.2 1.9,-3.5 1.7,1.3 0.2,0.8 -0.2,0.7 -0.6,0.5 -0.7,0.2 -0.2,0 -1.9,3.3m9.3,-0.6l-0.2,-0.8 0.3,-0.7 -2.3,-4.1 1.7,1.2 0.6,-0.7 1.4,2.4 5.1,7.2 -3.8,-1.6 -1.5,-2.2 -0.7,-0.2m-3.6,2.5l0.3,-0.2 0.5,0.3 -0.2,0m-8.3,7.3l0.1,0.4 -0.2,0.7 -0.5,0.5 -0.8,0.2 -0.1,0 -1.8,2.2 -3,0 6.2,-7.6 2.5,-3.8 1.6,1 0,0.1 0.3,0.8 -0.2,0.8 -0.6,0.5 -0.7,0.2 -0.2,-0.1m10.6,3.7l-0.7,-0.1 -0.6,-0.6 -0.2,-0.7 0.2,-0.6 -3,-4.6 2.3,1.4 0.6,-0.6 1.7,2.6 6.2,7.6 -4.3,-1.6", S(0xFFFFFFFFL), S(0xFF93AEDAL)),
         L(173.3f, 127.3f, "l-0.7,0.2 -0.1,-0.1 -0.4,1 -1.5,0 2.6,-6.2 2.8,-8.6 0,6.3 -0.7,-0.6 -0.2,0.7 0.6,0.5 0.1,0.8 -0.1,0.7 -0.6,0.6 -0.7,0.2 -0.2,-0.1 -0.7,2.2 0.4,0.4 0.2,0.7 -0.2,0.7 -0.2,0.3 -0.1,-0.1 1,1.1 -0.1,0.3 0.3,0.3 0.2,0.8 -0.2,0.7 -0.5,0.5 -0.8,0.2 -0.2,0 -1.3,2.7 0.2,0.1 0.2,0.8 -0.2,0.7 -0.6,0.5 -0.7,0.2 -0.2,0 -0.7,1.2 -2.2,0 3.9,-6.5m-1,11.8l0.2,0.7 -0.2,0.7 -0.6,0.6 -0.7,0.1 -0.1,0 -1.3,1.8 -2.6,0 5.1,-7.2 1.9,-3.5 1.7,1.3 0.2,0.8 -0.2,0.7 -0.6,0.5 -0.7,0.2 -0.2,0m-0.7,9l-2.6,4.1 0.1,0.4 -0.2,0.7 -0.5,0.5 -0.8,0.2 -0.1,0 -1.8,2.2 -3,0 6.2,-7.6 2.5,-3.8 1.6,1 0,0.1 0.3,0.8 -0.2,0.8 -0.6,0.5 -0.7,0.2", S(0xBFBACDE2L), S(0x992E4573L)),
         L(162.8f, 159f, P_1eab840d, G(0f, 153.1f, 0f, 159.2f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 153.1f, 0f, 159.2f, 0f to 0xFF93AEDAL, 0.5f to 0xFF93AEDAL, 1f to 0x0093AEDAL)),
-        l_11a3214e(),
-        l_58ea4718(),
-        l_e1eb1f08(),
+        l_032e29a8(),
+        l_bc5aba68(),
+        l_75cb1018(),
         N(344.8f, 88f, P_018954cf, S(0xFF58658CL)),
         N(337.8f, 88f, P_1de273a9, S(0xFF8F9BC0L)),
         N(348.6f, 87.5f, P_b25437d8, S(0xFFFFF0C9L)),
+        l_8abc4341(),
+        l_07cf7535(),
         L(291.6f, 208.6f, "l-10.6,-1.2 -0.7,-0.2 0.9,-0.7 -0.5,-0.2 -22.3,-3.4 1.8,-0.9 21,3.4 4.5,-0.5 -9.4,-2.1 7.3,0.1 0.5,0.1 -2,0.3 8.9,1.9 -3.5,1.2 12.3,0.9 -7.4,-0.1 2.4,1.3 5.9,1.2 -4.7,0.1", S(0x6B7E9DC2L), S(0x991B2E58L)),
         L(265.1f, 179.9f, P_81690d2b, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(275.7f, 194.2f, P_a0fe73d2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
         L(276.9f, 161.2f, P_b8a69cd1, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        N(276f, 160.1f, P_4eb62d46, S(0xFF2A3357L)),
+        l_b1123814(),
+        N(277.2f, 159.6f, P_a18a9ff0, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
         sunPart(listOf(3), SceneBox(189.7f, 103.6f, 234.3f, 124.0f), listOf(SceneSpan(196f, 228f), SceneSpan(488f, 524f))),
@@ -357,20 +376,22 @@ private fun localRunWinter(): ArtScene = ArtScene(
         ScenePart(ScenePartKind.Prop, listOf(18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29), SceneBox(318.3f, 91.4f, 382.3f, 166.1f), SceneBox(318.0f, 91.4f, 393.5f, 175.6f), 0.7f),
         ScenePart(ScenePartKind.Prop, listOf(30, 31, 32, 33, 34, 35), SceneBox(163.0f, 113.6f, 189.0f, 156.5f), SceneBox(162.8f, 113.6f, 197.4f, 164.6f), 0.7f),
         ScenePart(ScenePartKind.Lamp, listOf(36, 37, 38, 39, 40, 41), SceneBox(337.4f, 84.2f, 350.6f, 178.0f), SceneBox(304.0f, 63.0f, 384.0f, 192.6f), 1f),
+        ScenePart(ScenePartKind.Headlamp, listOf(42, 43), SceneBox(270.4f, 158.9f, 276.5f, 160.1f), SceneBox(275.7f, 159.1f, 368.7f, 212.0f), 1f),
+        ScenePart(ScenePartKind.Headlamp, listOf(48, 49, 50), SceneBox(270.4f, 158.9f, 276.5f, 160.1f), SceneBox(270.4f, 154.4f, 281.2f, 164.7f), 1f),
     ),
 )
 
-/** Run in the mountains: along a quiet road that bends away (32 layers). */
+/** Run in the mountains: along a quiet road that bends away (31 layers). */
 private fun localRunMountains(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_69edd124(),
         l_e6b25868(),
-        l_15c46e0d(),
+        l_ad5dd3b4(),
         l_36b59e56(),
-        l_5abed0db(),
-        N(221f, 83f, P_e998b571, S(0xFF4C5C94L)),
-        N(216.8f, 75.4f, P_44560f5f, S(0xFFF3E7C4L)),
+        l_cb990f4d(),
+        N(221f, 83f, P_e500cd66, S(0xFF4C5C94L)),
+        N(217.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
         L(-420f, 92f, P_5cd198cf, S(0xFF8C9DB2L), S(0xFF3F5684L)),
         L(838.7f, 205f, P_cb22bd14, S(0xFF6A7E96L), S(0xFF2C4069L)),
         L(-90f, 73.2f, P_d1d15208, S(0xF7FFFFFFL), S(0xE6B4C8EAL)),
@@ -387,14 +408,13 @@ private fun localRunMountains(): ArtScene = ArtScene(
         L(177f, 152f, P_4d8f91f4, S(0xFF6B5440L), S(0xFF3F3841L)),
         L(182.2f, 134.7f, P_25f91fa0, S(0xFF2F6650L), S(0xFF17394AL)),
         L(169.8f, 134.7f, P_71263fa5, S(0xFF245744L), S(0xFF102B3BL)),
-        l_c6f204f7(),
-        l_6a5f8c08(),
-        l_7f2fbedf(),
+        l_8abc4341(),
+        l_07cf7535(),
         L(278.8f, 202.1f, P_ec18a80b, S(0x3806121FL), S(0x6606121FL)),
         L(270.4f, 165f, P_4586bf78, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(275.7f, 194.2f, P_a0fe73d2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
         N(276f, 160.1f, P_4eb62d46, S(0xFF2A3357L)),
-        l_c35151b7(),
+        l_b1123814(),
         N(277.2f, 159.6f, P_a18a9ff0, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
@@ -405,17 +425,17 @@ private fun localRunMountains(): ArtScene = ArtScene(
     ),
 )
 
-/** Run in the desert: along a quiet road that bends away (35 layers). */
+/** Run in the desert: along a quiet road that bends away (34 layers). */
 private fun localRunDesert(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_cbe5c6c4(),
         l_e6b25868(),
-        l_15c46e0d(),
+        l_ad5dd3b4(),
         l_ea0e534e(),
-        l_5aeada3c(),
-        N(449f, 83f, P_e998b571, S(0xFF4C5C94L)),
-        N(444.8f, 75.4f, P_8062c0a3, S(0xFFF3E7C4L)),
+        l_89c3b0a4(),
+        N(449f, 83f, P_e500cd66, S(0xFF4C5C94L)),
+        N(445.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
         L(-420f, 115.7f, P_cebe04be, S(0xFFEDBB82L), S(0xFF5A5680L)),
         L(1010.1f, 122.5f, P_ca0b1a76, S(0x73D69552L), S(0x80403D5CL)),
         L(-420f, 133.3f, P_d7d78185, S(0xFFE9B274L), S(0xFF565278L)),
@@ -435,14 +455,13 @@ private fun localRunDesert(): ArtScene = ArtScene(
         L(347.4f, 128.6f, P_85fa5cdc, S(0xFF8A6A48L), S(0xFF55494AL)),
         L(358.2f, 123.5f, "l0.2,0.2 2.8,0.4 1.8,0.4 0.7,0.3 1.4,0.6 1,0.7 0.6,0.7 0.2,0.4 0,0.4 0,0.3 -0.2,0.4 -0.6,0.7 -0.5,0.4 -0.5,0.3 -1.4,0.6 -2.5,0.7 -2,0.3 -3.1,0.2 -3.2,-0.2 -1.9,-0.3 -1.8,-0.4 -1.5,-0.6 -0.7,-0.3 -1.7,0 -0.5,0.3 -1.1,0.6 -2.2,0.7 -2.7,0.5 -2.9,0.2 -1.9,-0.1 -1.9,-0.2 -2.6,-0.6 -1.4,-0.5 -1.1,-0.6 -0.7,-0.6 -0.4,-0.7 0,-0.7 0.4,-0.7 0.3,-0.4 0.9,-0.6 2,-0.8 1.7,-0.4 1.7,-0.2 0.2,-0.5 0.7,-0.9 0.6,-0.4 1.4,-0.7 1.8,-0.6 3.4,-0.7 2.4,-0.3 2.6,-0.1 2.6,0.1 2.4,0.3 2.3,0.4 2,0.6 1.7,0.6", S(0xFF8A9150L), S(0xFF3D5058L)),
         L(325.9f, 128.7f, "l0,-0.4 0.5,-0.1 1.7,-0.4 1.7,-0.3 0.2,-0.5 0.3,-0.4 1,-0.9 1.4,-0.7 1.8,-0.6 2.2,-0.5 2.4,-0.3 2.5,-0.2 2.6,0 2.5,0.2 3.5,0.5 1.1,0.3 1.8,0.6 1.4,0.7 0.8,0.7 2.8,0.3 2.5,0.7 1.4,0.6 1,0.7 0.6,0.7 0.2,0.4 0,0.4 0,0.1 -0.8,0.3 -2.8,0.6 -2,0.2 -3.2,0 -2.1,-0.1 -2.9,-0.5 -1.6,-0.5 -1.4,-0.6 -1.7,0 -0.5,0.3 -1.1,0.6 -2.2,0.7 -1.7,0.4 -1.9,0.2 -3,0 -2.8,-0.2 -1.8,-0.4 -1.5,-0.4 -1.3,-0.6 -0.9,-0.6 -0.3,-0.3", S(0xFF69723BL), S(0xFF2C3E4AL)),
-        l_c6f204f7(),
-        l_6a5f8c08(),
-        l_7f2fbedf(),
+        l_8abc4341(),
+        l_07cf7535(),
         L(278.8f, 202.1f, P_ec18a80b, S(0x3806121FL), S(0x6606121FL)),
         L(270.4f, 165f, P_4586bf78, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(275.7f, 194.2f, P_a0fe73d2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
         N(276f, 160.1f, P_4eb62d46, S(0xFF2A3357L)),
-        l_c35151b7(),
+        l_b1123814(),
         N(277.2f, 159.6f, P_a18a9ff0, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
@@ -453,17 +472,17 @@ private fun localRunDesert(): ArtScene = ArtScene(
     ),
 )
 
-/** Trail run in a temperate coast: a narrow path that winds into the hills (38 layers). */
+/** Trail run in a temperate coast: a narrow path that winds into the hills (37 layers). */
 private fun localTrailCoast(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_818e2a02(),
         l_e6b25868(),
-        l_15c46e0d(),
+        l_ad5dd3b4(),
         D(221.9f, 124f, P_8201c447, G(0f, 98f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L)),
-        l_c140ff2d(),
-        N(205f, 83f, P_e998b571, S(0xFF4C5C94L)),
-        N(200.8f, 75.4f, P_44560f5f, S(0xFFF3E7C4L)),
+        l_afc04ee3(),
+        N(205f, 83f, P_e500cd66, S(0xFF4C5C94L)),
+        N(201.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
         l_f0682380(),
         D(221.3f, 129.9f, P_2f242e04, S(0xCCFFB15AL)),
         l_e7787b93(),
@@ -484,16 +503,15 @@ private fun localTrailCoast(): ArtScene = ArtScene(
         L(-420f, 184f, P_97dc69db, G(0f, 170f, 0f, 216f, 0f to 0xFFEEE0C4L, 1f to 0xFFD9C39CL), G(0f, 170f, 0f, 216f, 0f to 0xFF4D5270L, 1f to 0xFF363B57L)),
         L(214.7f, 198.4f, P_611788a7, S(0xFFC9AC7EL), S(0xFF565470L)),
         L(399f, 190.9f, P_48f79206, S(0xFF9A9A94L), S(0xFF4F5874L)),
-        l_b57030a9(),
-        l_f090cd61(),
-        l_035fcf38(),
+        l_41055ac6(),
+        l_85ca632f(),
         L(270.8f, 203.1f, P_ec18a80b, S(0x3806121FL), S(0x6606121FL)),
         L(262.4f, 166f, P_4586bf78, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(267.7f, 195.2f, P_a0fe73d2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
         L(265.3f, 172.3f, P_250c1111, S(0xFFFFC24BL), S(0xFFFFC24BL)),
         L(268.5f, 160.4f, P_a478e7e2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
         N(268f, 161.1f, P_4eb62d46, S(0xFF2A3357L)),
-        l_7d12d72f(),
+        l_9fcaf4d6(),
         N(269.2f, 160.6f, P_a18a9ff0, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
@@ -504,17 +522,17 @@ private fun localTrailCoast(): ArtScene = ArtScene(
     ),
 )
 
-/** Trail run in the countryside: a narrow path that winds into the hills (46 layers). */
+/** Trail run in the countryside: a narrow path that winds into the hills (45 layers). */
 private fun localTrailCountryside(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_76df67f4(),
         l_e6b25868(),
-        l_15c46e0d(),
+        l_ad5dd3b4(),
         l_6770b70f(),
-        l_5abed0db(),
-        N(221f, 83f, P_e998b571, S(0xFF4C5C94L)),
-        N(216.8f, 75.4f, P_44560f5f, S(0xFFF3E7C4L)),
+        l_cb990f4d(),
+        N(221f, 83f, P_e500cd66, S(0xFF4C5C94L)),
+        N(217.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
         L(-420f, 121.6f, P_70393846, S(0xFFBCD9B0L), S(0xFF33547AL)),
         L(-420f, 134.1f, P_1609f755, S(0xFF93C287L), S(0xFF274868L)),
         L(260.3f, 124.3f, P_17c1c823, S(0xFF7A5A3CL), S(0xFF4A3F45L)),
@@ -543,16 +561,15 @@ private fun localTrailCountryside(): ArtScene = ArtScene(
         L(-420f, 184f, P_97dc69db, G(0f, 170f, 0f, 216f, 0f to 0xFF9FCC84L, 1f to 0xFF74B062L), G(0f, 170f, 0f, 216f, 0f to 0xFF2C5262L, 1f to 0xFF1D3B4CL)),
         L(214.7f, 198.4f, P_611788a7, S(0xFFC9A070L), S(0xFF565066L)),
         L(399f, 190.9f, P_48f79206, S(0xFFA09A90L), S(0xFF55607AL)),
-        l_b57030a9(),
-        l_f090cd61(),
-        l_035fcf38(),
+        l_41055ac6(),
+        l_85ca632f(),
         L(270.8f, 203.1f, P_ec18a80b, S(0x3806121FL), S(0x6606121FL)),
         L(262.4f, 166f, P_4586bf78, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(267.7f, 195.2f, P_a0fe73d2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
         L(265.3f, 172.3f, P_250c1111, S(0xFFFFC24BL), S(0xFFFFC24BL)),
         L(268.5f, 160.4f, P_a478e7e2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
         N(268f, 161.1f, P_4eb62d46, S(0xFF2A3357L)),
-        l_7d12d72f(),
+        l_9fcaf4d6(),
         N(269.2f, 160.6f, P_a18a9ff0, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
@@ -567,17 +584,17 @@ private fun localTrailCountryside(): ArtScene = ArtScene(
     ),
 )
 
-/** Trail run in snow: a narrow path that winds into the hills (44 layers). */
+/** Trail run in snow: a narrow path that winds into the hills (43 layers). */
 private fun localTrailWinter(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_fa982630(),
         l_e6b25868(),
-        l_15c46e0d(),
+        l_ad5dd3b4(),
         D(232.7f, 124f, "l-41.4,0 0.6,-3.4 1.4,-3.8 2.2,-3.5 2.8,-2.9 3.3,-2.4 3.7,-1.7 4,-0.9 2.7,-0.2 4.1,0.4 3.9,1.2 2.4,1.2 3.3,2.4 1.9,1.9 2.4,3.3 1.7,3.7", G(0f, 103.2f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL)),
-        l_5abed0db(),
-        N(221f, 83f, P_e998b571, S(0xFF4C5C94L)),
-        N(216.8f, 75.4f, P_44560f5f, S(0xFFF3E7C4L)),
+        l_cb990f4d(),
+        N(221f, 83f, P_e500cd66, S(0xFF4C5C94L)),
+        N(217.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
         L(-420f, 121.3f, P_5c7529ee, S(0xFFBACDE2L), S(0xFF2E4573L)),
         L(55.2f, 105.3f, P_ae847b79, S(0xEB2E5E5AL), S(0xF216324AL)),
         L(53.4f, 107.7f, P_2e40b5b6, S(0xE6FFFFFFL), S(0xCC93AEDAL)),
@@ -604,16 +621,15 @@ private fun localTrailWinter(): ArtScene = ArtScene(
         L(-420f, 184f, P_97dc69db, G(0f, 170f, 0f, 216f, 0f to 0xFFFFFFFFL, 1f to 0xFFE1EAF4L), G(0f, 170f, 0f, 216f, 0f to 0xFF3B517EL, 1f to 0xFF2D4170L)),
         L(214.7f, 198.4f, P_611788a7, S(0xFFD8E1EBL), S(0xFF3B5282L)),
         L(56.2f, 202.4f, "l0.8,0.5 0,0.4 -0.8,0.5 -1,0.2 -2.9,-0.1 -0.9,-0.2 -0.5,-0.6 0.5,-0.6 1.4,-0.3 1.8,-0.1m27.6,0.3l0.7,0.3 0.1,0.6 -0.8,0.5 -1,0.2 -2.9,-0.1 -1.2,-0.4 -0.2,-0.4 0.5,-0.6 1.4,-0.3 1.8,-0.1m27.6,0.3l0.7,0.3 0.1,0.6 -0.8,0.5 -1,0.2 -2.9,-0.1 -1.2,-0.4 -0.2,-0.4 0.5,-0.6 1.4,-0.3 1.8,-0.1m27.1,0.2l1.2,0.4 0.1,0.6 -0.4,0.4 -0.9,0.2 -2.3,0.2 -2,-0.4 -0.5,-0.6 0.5,-0.6 0.9,-0.2 1.7,-0.2m27.7,0.2l1.2,0.4 0.1,0.6 -0.4,0.4 -0.9,0.2 -2.3,0.2 -2,-0.4 -0.5,-0.6 0.5,-0.6 0.9,-0.2 1.7,-0.2m-114.8,2.9l0.8,0.5 0,0.4 -0.4,0.4 -1.4,0.3 -2.9,-0.1 -0.9,-0.2 -0.5,-0.6 0.5,-0.6 1.4,-0.3 1.8,-0.1m27.1,0.2l1.2,0.4 0.1,0.6 -0.4,0.4 -0.9,0.2 -2.3,0.2 -1.6,-0.3 -0.7,-0.3 -0.2,-0.4 0.2,-0.4 1.2,-0.4 1.7,-0.2m27.7,0.2l1.2,0.4 0.1,0.6 -0.4,0.4 -0.9,0.2 -2.3,0.2 -2,-0.4 -0.5,-0.6 0.2,-0.4 1.2,-0.4 1.7,-0.2m28.2,0.3l0.7,0.3 0.1,0.6 -0.8,0.5 -1,0.2 -2.9,-0.1 -1.2,-0.4 -0.2,-0.4 0.5,-0.6 1.4,-0.3 1.8,-0.1m27.1,0.2l1.2,0.4 0.1,0.6 -0.4,0.4 -0.9,0.2 -2.3,0.2 -2,-0.4 -0.5,-0.6 0.5,-0.6 0.9,-0.2 1.7,-0.2m27.7,0.2l1.2,0.4 0.1,0.6 -0.4,0.4 -0.9,0.2 -2.3,0.2 -2,-0.4 -0.5,-0.6 0.5,-0.6 0.9,-0.2 1.7,-0.2m182.2,-16.4l0.7,0.3 0.1,0.6 -0.8,0.5 -1,0.2 -2.9,-0.1 -1.2,-0.4 -0.2,-0.4 0.5,-0.6 1.4,-0.3 1.8,-0.1m-10.4,0.9l0.7,0.3 0.1,0.6 -0.8,0.5 -1,0.2 -2.9,-0.1 -1.2,-0.4 -0.2,-0.4 0.5,-0.6 1.4,-0.3 1.8,-0.1m-22.4,4.9l0.7,0.3 0.1,0.6 -0.4,0.4 -1.4,0.3 -2.9,-0.1 -1.2,-0.4 -0.2,-0.4 0.5,-0.6 1.4,-0.3 1.8,-0.1m14.1,0.6l1.2,0.4 0.1,0.6 -0.4,0.4 -0.9,0.2 -2.3,0.2 -2,-0.4 -0.5,-0.6 0.2,-0.4 1.2,-0.4 1.7,-0.2m-36.3,3.2l1.2,0.4 0.1,0.6 -0.4,0.4 -0.9,0.2 -2.3,0.2 -2,-0.4 -0.5,-0.6 0.2,-0.4 1.2,-0.4 1.7,-0.2m15.2,1.7l0.8,0.5 0,0.4 -0.8,0.5 -1,0.2 -2.9,-0.1 -1.2,-0.4 -0.2,-0.4 0.5,-0.6 1.4,-0.3 1.8,-0.1m-117.9,4.3l1.2,0.4 0.1,0.6 -0.4,0.4 -0.9,0.2 -2.3,0.2 -1.6,-0.3 -0.7,-0.3 -0.2,-0.4 0.2,-0.4 1.2,-0.4 1.7,-0.2m27.7,0.2l1.2,0.4 0.1,0.6 -0.4,0.4 -0.9,0.2 -2.3,0.2 -2,-0.4 -0.5,-0.6 0.5,-0.6 0.9,-0.2 1.7,-0.2m28.2,0.3l0.8,0.5 0,0.4 -0.4,0.4 -1.4,0.3 -2.9,-0.1 -0.9,-0.2 -0.5,-0.6 0.5,-0.6 1.4,-0.3 1.8,-0.1m-37.9,2.8l1.2,0.4 0.1,0.6 -0.4,0.4 -0.9,0.2 -2.3,0.2 -2,-0.4 -0.5,-0.6 0.5,-0.6 0.9,-0.2 1.7,-0.2m27.7,0.2l1.2,0.4 0.1,0.6 -0.4,0.4 -0.9,0.2 -2.3,0.2 -1.6,-0.3 -0.7,-0.3 -0.2,-0.4 0.2,-0.4 1.2,-0.4 1.7,-0.2", S(0xE6A3B9D1L), S(0xE620335CL)),
-        l_b57030a9(),
-        l_f090cd61(),
-        l_035fcf38(),
+        l_41055ac6(),
+        l_85ca632f(),
         L(285.5f, 209.8f, "l-14.8,-2.3 1.1,-0.6 -0.5,-0.2 -21.2,-2.9 2.4,-0.8 20.5,3.1 3.8,-0.6 -8.8,-1.8 7.4,0.1 -1.7,0.4 8.3,1.6 -3.9,1 12,0.8 -7.3,0 2,1.1 5.5,1", S(0x6B7E9DC2L), S(0x991B2E58L)),
         L(257.1f, 180.9f, P_81690d2b, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(267.7f, 195.2f, P_a0fe73d2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
         L(265.3f, 172.3f, P_250c1111, S(0xFFFFC24BL), S(0xFFFFC24BL)),
         L(268.9f, 162.2f, P_b8a69cd1, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
         N(268f, 161.1f, P_4eb62d46, S(0xFF2A3357L)),
-        l_7d12d72f(),
+        l_9fcaf4d6(),
         N(269.2f, 160.6f, P_a18a9ff0, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
@@ -624,17 +640,17 @@ private fun localTrailWinter(): ArtScene = ArtScene(
     ),
 )
 
-/** Trail run in the mountains: a narrow path that winds into the hills (36 layers). */
+/** Trail run in the mountains: a narrow path that winds into the hills (35 layers). */
 private fun localTrailMountains(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_69edd124(),
         l_e6b25868(),
-        l_15c46e0d(),
+        l_ad5dd3b4(),
         l_6770b70f(),
-        l_5abed0db(),
-        N(221f, 83f, P_e998b571, S(0xFF4C5C94L)),
-        N(216.8f, 75.4f, P_44560f5f, S(0xFFF3E7C4L)),
+        l_cb990f4d(),
+        N(221f, 83f, P_e500cd66, S(0xFF4C5C94L)),
+        N(217.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
         L(-420f, 92f, P_5cd198cf, S(0xFF8C9DB2L), S(0xFF3F5684L)),
         L(838.7f, 205f, P_cb22bd14, S(0xFF6A7E96L), S(0xFF2C4069L)),
         L(-90f, 73.2f, P_d1d15208, S(0xF7FFFFFFL), S(0xE6B4C8EAL)),
@@ -653,16 +669,15 @@ private fun localTrailMountains(): ArtScene = ArtScene(
         L(-420f, 184f, P_97dc69db, G(0f, 170f, 0f, 216f, 0f to 0xFFA7CF86L, 1f to 0xFF6FAE5EL), G(0f, 170f, 0f, 216f, 0f to 0xFF2B4F62L, 1f to 0xFF1C3A4CL)),
         L(214.7f, 198.4f, P_611788a7, S(0xFFC9A070L), S(0xFF565066L)),
         L(399f, 190.9f, P_48f79206, S(0xFF9BA3ADL), S(0xFF55647FL)),
-        l_b57030a9(),
-        l_f090cd61(),
-        l_035fcf38(),
+        l_41055ac6(),
+        l_85ca632f(),
         L(270.8f, 203.1f, P_ec18a80b, S(0x3806121FL), S(0x6606121FL)),
         L(262.4f, 166f, P_4586bf78, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(267.7f, 195.2f, P_a0fe73d2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
         L(265.3f, 172.3f, P_250c1111, S(0xFFFFC24BL), S(0xFFFFC24BL)),
         L(268.5f, 160.4f, P_a478e7e2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
         N(268f, 161.1f, P_4eb62d46, S(0xFF2A3357L)),
-        l_7d12d72f(),
+        l_9fcaf4d6(),
         N(269.2f, 160.6f, P_a18a9ff0, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
@@ -673,17 +688,17 @@ private fun localTrailMountains(): ArtScene = ArtScene(
     ),
 )
 
-/** Trail run in the desert: a narrow path that winds into the hills (37 layers). */
+/** Trail run in the desert: a narrow path that winds into the hills (36 layers). */
 private fun localTrailDesert(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_cbe5c6c4(),
         l_e6b25868(),
-        l_15c46e0d(),
+        l_ad5dd3b4(),
         D(469.6f, 122.1f, "l0.2,1.9 -59.6,0 0.5,-3.8 0.4,-1.9 0.6,-1.9 1.5,-3.6 1.9,-3.4 1.2,-1.6 2.6,-2.9 1.4,-1.4 3.1,-2.4 3.4,-1.9 1.8,-0.8 3.7,-1.3 1.9,-0.4 1.9,-0.3 3.9,-0.3 3.9,0.3 1.9,0.3 3.8,1 3.6,1.5 1.7,0.9 1.7,1 3.1,2.4 2.8,2.8 1.2,1.5 1.2,1.6 1.9,3.4 1.5,3.6 0.6,1.9", G(0f, 94.1f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL)),
-        l_5aeada3c(),
-        N(449f, 83f, P_e998b571, S(0xFF4C5C94L)),
-        N(444.8f, 75.4f, P_8062c0a3, S(0xFFF3E7C4L)),
+        l_89c3b0a4(),
+        N(449f, 83f, P_e500cd66, S(0xFF4C5C94L)),
+        N(445.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
         L(-420f, 115.7f, P_cebe04be, S(0xFFEDBB82L), S(0xFF5A5680L)),
         L(1010.1f, 122.5f, P_ca0b1a76, S(0x73D69552L), S(0x80403D5CL)),
         L(-420f, 133.3f, P_d7d78185, S(0xFFE9B274L), S(0xFF565278L)),
@@ -703,16 +718,15 @@ private fun localTrailDesert(): ArtScene = ArtScene(
         L(-420f, 184f, P_97dc69db, G(0f, 170f, 0f, 216f, 0f to 0xFFF4C98AL, 1f to 0xFFE3A963L), G(0f, 170f, 0f, 216f, 0f to 0xFF54506EL, 1f to 0xFF3B3956L)),
         L(214.7f, 198.4f, P_611788a7, S(0xFFC98A4EL), S(0xFF36334FL)),
         L(399f, 190.9f, P_48f79206, S(0xFFA58B78L), S(0xFF5F5C7CL)),
-        l_b57030a9(),
-        l_f090cd61(),
-        l_035fcf38(),
+        l_41055ac6(),
+        l_85ca632f(),
         L(270.8f, 203.1f, P_ec18a80b, S(0x3806121FL), S(0x6606121FL)),
         L(262.4f, 166f, P_4586bf78, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(267.7f, 195.2f, P_a0fe73d2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
         L(265.3f, 172.3f, P_250c1111, S(0xFFFFC24BL), S(0xFFFFC24BL)),
         L(268.5f, 160.4f, P_a478e7e2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
         N(268f, 161.1f, P_4eb62d46, S(0xFF2A3357L)),
-        l_7d12d72f(),
+        l_9fcaf4d6(),
         N(269.2f, 160.6f, P_a18a9ff0, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
@@ -722,17 +736,17 @@ private fun localTrailDesert(): ArtScene = ArtScene(
     ),
 )
 
-/** Walk in a temperate coast: footprints behind the walker (28 layers). */
+/** Walk in a temperate coast: footprints behind the walker (33 layers). */
 private fun localWalkCoast(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_818e2a02(),
         l_e6b25868(),
-        l_15c46e0d(),
+        l_ad5dd3b4(),
         l_b16027ed(),
-        l_c140ff2d(),
-        N(205f, 83f, P_e998b571, S(0xFF4C5C94L)),
-        N(200.8f, 75.4f, P_44560f5f, S(0xFFF3E7C4L)),
+        l_afc04ee3(),
+        N(205f, 83f, P_e500cd66, S(0xFF4C5C94L)),
+        N(201.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
         L(1020f, 124f, P_71138d40, G(0f, 124f, 0f, 160f, 0f to 0xFF2F6F8CL, 0.5f to 0xFF4F9AAEL, 0.8f to 0xFF8CC6CBL, 1f to 0xFFCFE6E1L), G(0f, 124f, 0f, 160f, 0f to 0xFF1A4566L, 0.5f to 0xFF225070L, 0.8f to 0xFF2C5B79L, 1f to 0xFF386883L)),
         D(221.3f, 129.9f, P_2f242e04, S(0xCCFFB15AL)),
         N(204.8f, 128.1f, "l-14.2,0.1 -0.5,-0.2 -0.2,-0.5 0.2,-0.5 0.5,-0.2 14,0 0.4,0.2 0.3,0.4 -0.1,0.4m-0.5,4.3l-20.3,0.1 -0.5,-0.2 -0.2,-0.5 0.2,-0.5 0.5,-0.2 20,0 0.4,0.1 0.3,0.5 -0.1,0.4m-1.6,4.9l-11.3,0.1 -0.5,-0.3 -0.3,-0.5 0.3,-0.5 0.5,-0.3 11,0 0.4,0.2 0.3,0.4 0,0.4m-0.2,5.6l-18.2,0 -0.6,-0.2 -0.2,-0.6 0.2,-0.6 0.6,-0.2 18,0 0.6,0.2 0.2,0.5 -0.1,0.5m5.9,6.3l-24.4,0.1 -0.6,-0.2 -0.2,-0.6 0.2,-0.6 0.6,-0.2 24,0 0.6,0.2 0.2,0.5 -0.1,0.5m-9.5,7.4l-12.4,0.1 -0.6,-0.3 -0.3,-0.6 0.3,-0.6 0.6,-0.3 12,0 0.5,0.2 0.4,0.4 0,0.6", G(0f, 124f, 0f, 216f, 0f to 0x9EDCE7F8L, 1f to 0x38DCE7F8L)),
@@ -751,29 +765,36 @@ private fun localWalkCoast(): ArtScene = ArtScene(
         L(384.3f, 182.2f, P_9cb4e73e, S(0xFF6E9A5AL), S(0xFF4C6B70L)),
         L(190.5f, 169.5f, P_f4497832, S(0xFF4E7F4AL), S(0xFF3A5763L)),
         L(199f, 170.9f, P_f8de0125, S(0xFF6E9A5AL), S(0xFF4C6B70L)),
+        l_5ada1bbc(),
+        l_be218579(),
         L(314.4f, 195.1f, P_ca493cc2, S(0x3806121FL), S(0x6606121FL)),
         L(290.1f, 170.4f, P_b86702a2, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(309.5f, 190.7f, P_d81fd7b2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        N(304f, 149.6f, P_7b5239d3, S(0xFF2A3357L)),
+        l_fd0b8f36(),
+        N(305.3f, 149.1f, P_4fc6ed3d, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
         sunPart(listOf(3, 8), SceneBox(168.1f, 98.0f, 223.9f, 124.0f), listOf(SceneSpan(20f, 324f))),
         moonPart(listOf(4, 5, 6, 9), SceneBox(182.0f, 74.0f, 210.0f, 92.0f), listOf(SceneSpan(20f, 280f))),
         ScenePart(ScenePartKind.Prop, listOf(19, 20, 21, 22), SceneBox(347.8f, 155.6f, 420.4f, 182.2f), SceneBox(347.8f, 155.6f, 420.4f, 182.2f), 0.7f),
         ScenePart(ScenePartKind.Prop, listOf(23, 24), SceneBox(179.2f, 155.2f, 209.1f, 170.9f), SceneBox(179.2f, 155.2f, 209.1f, 170.9f), 0.7f),
+        ScenePart(ScenePartKind.Headlamp, listOf(25, 26), SceneBox(297.9f, 148.4f, 304.6f, 149.6f), SceneBox(303.7f, 148.6f, 405.1f, 212.0f), 1f),
+        ScenePart(ScenePartKind.Headlamp, listOf(30, 31, 32), SceneBox(297.9f, 148.4f, 304.6f, 149.6f), SceneBox(297.9f, 143.5f, 309.6f, 154.7f), 1f),
     ),
 )
 
-/** Walk in the countryside: a country path (42 layers). */
+/** Walk in the countryside: a country path (47 layers). */
 private fun localWalkCountryside(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_76df67f4(),
         l_e6b25868(),
-        l_15c46e0d(),
+        l_ad5dd3b4(),
         l_36b59e56(),
-        l_5abed0db(),
-        N(221f, 83f, P_e998b571, S(0xFF4C5C94L)),
-        N(216.8f, 75.4f, P_44560f5f, S(0xFFF3E7C4L)),
+        l_cb990f4d(),
+        N(221f, 83f, P_e500cd66, S(0xFF4C5C94L)),
+        N(217.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
         L(-420f, 121.6f, P_70393846, S(0xFFBCD9B0L), S(0xFF33547AL)),
         L(-420f, 134.1f, P_1609f755, S(0xFF93C287L), S(0xFF274868L)),
         L(260.3f, 124.3f, P_17c1c823, S(0xFF7A5A3CL), S(0xFF4A3F45L)),
@@ -800,15 +821,20 @@ private fun localWalkCountryside(): ArtScene = ArtScene(
         L(190.9f, 149.2f, P_4f20cf7c, S(0xFF7A5A3CL), S(0xFF4A3F45L)),
         L(209f, 135.3f, P_b85371eb, S(0xFF4F9A55L), S(0xFF1F4A56L)),
         L(184.3f, 134.1f, P_556c75fd, S(0xFF3B7F45L), S(0xFF163848L)),
-        l_b8a21d34(),
-        l_f82759cf(),
-        l_3a505cb1(),
+        l_94926257(),
+        l_4e2d3e5f(),
+        l_402de8d7(),
         N(352.8f, 96f, P_018954cf, S(0xFF58658CL)),
         N(345.8f, 96f, P_1de273a9, S(0xFF8F9BC0L)),
         N(356.6f, 95.5f, P_b25437d8, S(0xFFFFF0C9L)),
+        l_5ada1bbc(),
+        l_be218579(),
         L(314.4f, 195.1f, P_ca493cc2, S(0x3806121FL), S(0x6606121FL)),
         L(290.1f, 170.4f, P_b86702a2, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(309.5f, 190.7f, P_d81fd7b2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        N(304f, 149.6f, P_7b5239d3, S(0xFF2A3357L)),
+        l_fd0b8f36(),
+        N(305.3f, 149.1f, P_4fc6ed3d, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
         sunPart(listOf(3), SceneBox(184.1f, 98.0f, 239.9f, 124.0f), listOf(SceneSpan(184f, 236f), SceneSpan(488f, 536f))),
@@ -820,20 +846,22 @@ private fun localWalkCountryside(): ArtScene = ArtScene(
         ScenePart(ScenePartKind.Prop, listOf(24, 25, 26, 27, 28, 29), SceneBox(351.7f, 109.8f, 423.6f, 183.2f), SceneBox(351.7f, 109.8f, 423.6f, 183.2f), 0.7f),
         ScenePart(ScenePartKind.Prop, listOf(30, 31, 32), SceneBox(180.3f, 128.7f, 212.0f, 170.8f), SceneBox(180.3f, 128.7f, 212.0f, 170.8f), 0.7f),
         ScenePart(ScenePartKind.Lamp, listOf(33, 34, 35, 36, 37, 38), SceneBox(345.4f, 92.2f, 358.6f, 186.0f), SceneBox(312.0f, 71.0f, 392.0f, 200.6f), 1f),
+        ScenePart(ScenePartKind.Headlamp, listOf(39, 40), SceneBox(297.9f, 148.4f, 304.6f, 149.6f), SceneBox(303.7f, 148.6f, 405.1f, 212.0f), 1f),
+        ScenePart(ScenePartKind.Headlamp, listOf(44, 45, 46), SceneBox(297.9f, 148.4f, 304.6f, 149.6f), SceneBox(297.9f, 143.5f, 309.6f, 154.7f), 1f),
     ),
 )
 
-/** Walk in snow: footprints behind the walker (44 layers). */
+/** Walk in snow: footprints behind the walker (49 layers). */
 private fun localWalkWinter(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_fa982630(),
         l_e6b25868(),
-        l_15c46e0d(),
+        l_ad5dd3b4(),
         l_b4add2d5(),
-        l_5abed0db(),
-        N(221f, 83f, P_e998b571, S(0xFF4C5C94L)),
-        N(216.8f, 75.4f, P_5da35afd, S(0xFFF3E7C4L)),
+        l_cb990f4d(),
+        N(221f, 83f, P_e500cd66, S(0xFF4C5C94L)),
+        N(217.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
         L(-420f, 121.3f, P_5c7529ee, S(0xFFBACDE2L), S(0xFF2E4573L)),
         L(55.2f, 105.3f, P_ae847b79, S(0xEB2E5E5AL), S(0xF216324AL)),
         L(53.4f, 107.7f, P_2e40b5b6, S(0xE6FFFFFFL), S(0xCC93AEDAL)),
@@ -861,16 +889,21 @@ private fun localWalkWinter(): ArtScene = ArtScene(
         L(193.3f, 139.3f, P_b0c59c91, S(0xFFFFFFFFL), S(0xFF93AEDAL)),
         L(193.3f, 139.3f, P_bb626d5f, S(0xBFBACDE2L), S(0x992E4573L)),
         L(182.8f, 171f, P_1eab840d, G(0f, 165.1f, 0f, 171.2f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 165.1f, 0f, 171.2f, 0f to 0xFF93AEDAL, 0.5f to 0xFF93AEDAL, 1f to 0x0093AEDAL)),
-        l_b8a21d34(),
-        l_f82759cf(),
-        l_3a505cb1(),
+        l_94926257(),
+        l_4e2d3e5f(),
+        l_402de8d7(),
         N(352.8f, 96f, P_018954cf, S(0xFF58658CL)),
         N(345.8f, 96f, P_1de273a9, S(0xFF8F9BC0L)),
         N(356.6f, 95.5f, P_b25437d8, S(0xFFFFF0C9L)),
+        l_5ada1bbc(),
+        l_be218579(),
         L(327.5f, 207.3f, "l-21.5,-5.3 10.5,1.6 -11.4,-4.2 -16.6,-3.3 4.4,-1 1.5,1.3 18.7,3.8 0.4,-0.2 -0.5,-1 -2.7,-3 -2.2,-0.9 9.1,0.8 0.5,0.2 -3.7,0.3 7.5,6.3 3.9,1.1 3.7,-1.4 2.6,0.3 -2.4,1.8 0.8,1.5 1.3,1.3 6.6,2.3 -6,-0.1", S(0x6B7E9DC2L), S(0x991B2E58L)),
         L(290.1f, 170.4f, "l3.3,-6.2 3.4,-4.9 0.1,-0.3 0.2,-1.3 0.3,-0.5 0.4,-0.6 0.7,-0.6 0.2,-0.3 0.3,-2.1 -0.2,-0.4 -0.5,-0.6 -0.4,-0.6 -0.2,-0.6 -0.2,-0.7 0.1,-1 0.3,-1 0.4,-0.6 0.5,-0.5 0.6,-0.4 0.6,-0.3 0.7,-0.1 0.7,0 0.7,0.2 0.6,0.2 0.6,0.4 0.7,0.8 0.3,0.6 0.3,1 0,0.7 -0.3,1 -0.5,0.9 -0.8,0.8 -0.2,0.4 -0.1,0.3 0.1,1.8 0.2,0.3 0.8,0.9 0.2,0.5 0.2,0.5 0.1,1.3 0.1,0.3 2.7,4.9 5.2,4 0.9,0.5 0.3,0.4 0.1,0.5 -0.1,0.7 -0.4,0.5 -0.6,0.2 -0.6,0 -0.4,-0.3 -0.6,-0.6 -5.1,-3.4 -0.5,-0.1 -0.3,0 -0.4,0.2 -0.3,0.4 0,0.3 0.2,1.6 0,2.7 0,0.6 0.1,0.3 2.9,7.4 3,9.8 0.4,0.4 0.4,0.2 3.2,0.2 0.3,0.1 0.3,0.2 0.1,0.4 0,0.3 -0.2,0.4 -0.3,0.2 -5.9,2.3 -0.5,0 -0.4,-0.3 -0.2,-0.3 -0.1,-0.3 0.5,-1.6 0,-0.4 -0.1,-0.3 -4.5,-9.7 -1.7,-3.2 -0.3,-0.3 -0.6,-0.2 -0.6,0.2 -0.3,0.5 -1.1,3.5 -0.3,0.6 -7.2,6.8 -0.3,0.3 -0.1,0.4 0.2,0.6 1.7,2.5 0,0.4 -0.3,0.5 -0.4,0.2 -0.5,-0.1 -5.7,-3.2 -0.2,-0.3 -0.1,-0.3 0.1,-0.4 0.1,-0.3 0.3,-0.2 1.6,-0.6 0.4,-0.3 6.5,-7.9 0.2,-0.6 1.2,-7.1 -0.2,-0.5 -0.7,-0.5 -0.4,-0.5 -0.1,-0.4 0,-0.4 0.1,-0.6 -0.1,-0.5 -0.3,-0.4 -0.5,-0.1 -0.2,0 -0.5,0.2 -1,1.6 -0.5,1 -0.4,0.4 -0.5,0.2 -0.4,-0.1 -0.4,-0.1 -0.3,-0.3 -0.2,-0.3 -0.1,-0.4 0,-0.5 0.2,-0.4", S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(309.5f, 190.7f, P_d81fd7b2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
         L(305f, 150.7f, "l-8,0.2 -0.2,-0.3 0,-1.5 1,-2.1 1.7,-1.2 2,-0.2 1.9,0.7 1.3,1.6 0.6,1.7 -0.1,1m8.4,18.2l0.3,0.4 0.2,0.4 0.1,0.5 -0.1,0.5 -0.2,0.5 -0.3,0.3 -0.3,0.3 -0.5,0.2 -0.5,0.1 -0.5,-0.1 -0.4,-0.2 -0.4,-0.3 -0.3,-0.3 -0.2,-0.5 -0.1,-0.5 0.1,-0.5 0.2,-0.4 0.3,-0.4 0.4,-0.3 0.4,-0.2 0.5,0 0.5,0 0.5,0.2m-21.3,1.9l0.3,0.4 0.2,0.5 0.1,0.4 -0.1,0.5 -0.2,0.5 -0.3,0.4 -0.4,0.3 -0.4,0.1 -0.5,0.1 -0.5,-0.1 -0.4,-0.1 -0.4,-0.3 -0.3,-0.4 -0.2,-0.5 -0.1,-0.5 0.1,-0.4 0.2,-0.5 0.3,-0.4 0.4,-0.3 0.4,-0.2 0.5,0 0.5,0 0.4,0.2", S(0xFFFF7A3DL), S(0xFFFF8F52L)),
+        N(304f, 149.6f, P_7b5239d3, S(0xFF2A3357L)),
+        l_fd0b8f36(),
+        N(305.3f, 149.1f, P_4fc6ed3d, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
         sunPart(listOf(3), SceneBox(189.7f, 103.6f, 234.3f, 124.0f), listOf(SceneSpan(196f, 228f), SceneSpan(488f, 524f))),
@@ -878,20 +911,22 @@ private fun localWalkWinter(): ArtScene = ArtScene(
         ScenePart(ScenePartKind.Prop, listOf(16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27), SceneBox(356.3f, 104.4f, 420.3f, 179.1f), SceneBox(356.0f, 104.4f, 431.4f, 188.6f), 0.7f),
         ScenePart(ScenePartKind.Prop, listOf(28, 29, 30, 31, 32, 33), SceneBox(183.0f, 125.6f, 209.0f, 168.5f), SceneBox(182.8f, 125.6f, 215.8f, 178.6f), 0.7f),
         ScenePart(ScenePartKind.Lamp, listOf(34, 35, 36, 37, 38, 39), SceneBox(345.4f, 92.2f, 358.6f, 186.0f), SceneBox(312.0f, 71.0f, 392.0f, 200.6f), 1f),
+        ScenePart(ScenePartKind.Headlamp, listOf(40, 41), SceneBox(297.9f, 148.4f, 304.6f, 149.6f), SceneBox(303.7f, 148.6f, 405.1f, 212.0f), 1f),
+        ScenePart(ScenePartKind.Headlamp, listOf(46, 47, 48), SceneBox(297.9f, 148.4f, 304.6f, 149.6f), SceneBox(297.9f, 143.5f, 309.6f, 154.7f), 1f),
     ),
 )
 
-/** Walk in the mountains: a country path (32 layers). */
+/** Walk in the mountains: a country path (31 layers). */
 private fun localWalkMountains(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_69edd124(),
         l_e6b25868(),
-        l_15c46e0d(),
+        l_ad5dd3b4(),
         l_36b59e56(),
-        l_5abed0db(),
-        N(221f, 83f, P_e998b571, S(0xFF4C5C94L)),
-        N(216.8f, 75.4f, P_44560f5f, S(0xFFF3E7C4L)),
+        l_cb990f4d(),
+        N(221f, 83f, P_e500cd66, S(0xFF4C5C94L)),
+        N(217.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
         L(-420f, 92f, P_5cd198cf, S(0xFF8C9DB2L), S(0xFF3F5684L)),
         L(838.7f, 205f, P_cb22bd14, S(0xFF6A7E96L), S(0xFF2C4069L)),
         L(-90f, 73.2f, P_d1d15208, S(0xF7FFFFFFL), S(0xE6B4C8EAL)),
@@ -908,14 +943,13 @@ private fun localWalkMountains(): ArtScene = ArtScene(
         L(197f, 164f, P_4d8f91f4, S(0xFF6B5440L), S(0xFF3F3841L)),
         L(202.2f, 146.7f, P_25f91fa0, S(0xFF2F6650L), S(0xFF17394AL)),
         L(189.8f, 146.7f, P_71263fa5, S(0xFF245744L), S(0xFF102B3BL)),
-        l_4f065fd3(),
-        l_ccf95e17(),
-        l_a9167ffe(),
+        l_5ada1bbc(),
+        l_be218579(),
         L(314.4f, 195.1f, P_ca493cc2, S(0x3806121FL), S(0x6606121FL)),
         L(290.1f, 170.4f, P_b86702a2, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(309.5f, 190.7f, P_d81fd7b2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
         N(304f, 149.6f, P_7b5239d3, S(0xFF2A3357L)),
-        l_15662ed4(),
+        l_fd0b8f36(),
         N(305.3f, 149.1f, P_4fc6ed3d, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
@@ -926,17 +960,17 @@ private fun localWalkMountains(): ArtScene = ArtScene(
     ),
 )
 
-/** Walk in the desert: footprints behind the walker (34 layers). */
+/** Walk in the desert: footprints behind the walker (33 layers). */
 private fun localWalkDesert(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_cbe5c6c4(),
         l_e6b25868(),
-        l_15c46e0d(),
+        l_ad5dd3b4(),
         l_ea0e534e(),
-        l_5aeada3c(),
-        N(449f, 83f, P_e998b571, S(0xFF4C5C94L)),
-        N(444.8f, 75.4f, P_8062c0a3, S(0xFFF3E7C4L)),
+        l_89c3b0a4(),
+        N(449f, 83f, P_e500cd66, S(0xFF4C5C94L)),
+        N(445.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
         L(-420f, 115.7f, P_cebe04be, S(0xFFEDBB82L), S(0xFF5A5680L)),
         L(1010.1f, 122.5f, P_ca0b1a76, S(0x73D69552L), S(0x80403D5CL)),
         L(-420f, 133.3f, P_d7d78185, S(0xFFE9B274L), S(0xFF565278L)),
@@ -955,14 +989,13 @@ private fun localWalkDesert(): ArtScene = ArtScene(
         L(385.4f, 140.6f, P_85fa5cdc, S(0xFF8A6A48L), S(0xFF55494AL)),
         L(396.2f, 135.5f, "l0.2,0.2 2.8,0.4 1.8,0.4 0.7,0.3 1.4,0.6 1,0.7 0.6,0.7 0.2,0.4 0,0.4 0,0.3 -0.2,0.4 -0.2,0.4 -0.9,0.7 -0.5,0.3 -1.4,0.6 -2.5,0.7 -2,0.3 -3.1,0.2 -3.2,-0.2 -1.9,-0.3 -1.8,-0.4 -1.5,-0.6 -0.7,-0.3 -1.7,0 -0.5,0.3 -1.1,0.6 -2.2,0.7 -2.7,0.5 -2.9,0.2 -2.9,-0.2 -1.8,-0.3 -1.7,-0.4 -1.4,-0.5 -1.1,-0.6 -0.7,-0.6 -0.4,-0.7 0,-0.7 0.4,-0.7 0.3,-0.4 0.9,-0.6 2,-0.8 1.7,-0.4 1.7,-0.2 0.2,-0.5 0.7,-0.9 0.6,-0.4 1.4,-0.7 0.9,-0.3 2,-0.6 2.3,-0.4 2.4,-0.3 2.6,-0.1 2.6,0.1 2.4,0.3 2.3,0.4 2,0.6 1.7,0.6", S(0xFF8A9150L), S(0xFF3D5058L)),
         L(363.9f, 140.7f, "l0,-0.4 0.5,-0.1 1.7,-0.4 1.7,-0.3 0.2,-0.5 0.3,-0.4 1,-0.9 1.4,-0.7 1.8,-0.6 2.2,-0.5 2.4,-0.3 2.5,-0.2 2.6,0 2.5,0.2 3.5,0.5 2,0.6 0.9,0.3 1.4,0.7 0.8,0.7 2.8,0.3 2.5,0.7 1.4,0.6 1,0.7 0.6,0.7 0.2,0.4 0,0.4 0,0.1 -0.8,0.3 -2.8,0.6 -2,0.2 -3.2,0 -3.1,-0.2 -1.9,-0.4 -1.6,-0.5 -1.4,-0.6 -1.7,0 -0.5,0.3 -1.1,0.6 -2.2,0.7 -2.7,0.5 -1.9,0.1 -2,0 -2.8,-0.2 -1.8,-0.4 -1.5,-0.4 -1.3,-0.6 -0.9,-0.6 -0.3,-0.3", S(0xFF69723BL), S(0xFF2C3E4AL)),
-        l_4f065fd3(),
-        l_ccf95e17(),
-        l_a9167ffe(),
+        l_5ada1bbc(),
+        l_be218579(),
         L(314.4f, 195.1f, P_ca493cc2, S(0x3806121FL), S(0x6606121FL)),
         L(290.1f, 170.4f, P_b86702a2, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(309.5f, 190.7f, P_d81fd7b2, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
         N(304f, 149.6f, P_7b5239d3, S(0xFF2A3357L)),
-        l_15662ed4(),
+        l_fd0b8f36(),
         N(305.3f, 149.1f, P_4fc6ed3d, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
@@ -973,17 +1006,17 @@ private fun localWalkDesert(): ArtScene = ArtScene(
     ),
 )
 
-/** Hike in a temperate coast: a path that narrows as it climbs (37 layers). */
+/** Hike in a temperate coast: a path that narrows as it climbs (36 layers). */
 private fun localHikeCoast(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_818e2a02(),
         l_e6b25868(),
-        l_15c46e0d(),
+        l_ad5dd3b4(),
         l_a74644ea(),
-        l_16880e0c(),
-        N(215f, 83f, P_e998b571, S(0xFF4C5C94L)),
-        N(210.8f, 75.4f, P_44560f5f, S(0xFFF3E7C4L)),
+        l_178a624a(),
+        N(215f, 83f, P_e500cd66, S(0xFF4C5C94L)),
+        N(211.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
         L(1020f, 124f, "l0,59 -1440,0 0,-59", G(0f, 124f, 0f, 180f, 0f to 0xFF2F6F8CL, 0.5f to 0xFF4F9AAEL, 0.8f to 0xFF8CC6CBL, 1f to 0xFFCFE6E1L), G(0f, 124f, 0f, 180f, 0f to 0xFF1A4566L, 0.5f to 0xFF225070L, 0.8f to 0xFF2C5B79L, 1f to 0xFF386883L)),
         D(231.3f, 129.9f, P_2f242e04, S(0xCCFFB15AL)),
         N(214.9f, 128.1f, "l-14.3,0.1 -0.5,-0.2 -0.2,-0.5 0.2,-0.5 0.5,-0.2 14,0 0.4,0.2 0.3,0.4 -0.1,0.4m-0.5,4.3l-20.3,0.1 -0.5,-0.2 -0.2,-0.5 0.2,-0.5 0.5,-0.2 20,0 0.4,0.1 0.3,0.5 -0.1,0.4m-1.6,4.9l-11.3,0.1 -0.5,-0.3 -0.3,-0.5 0.3,-0.5 0.5,-0.3 11,0 0.4,0.2 0.3,0.4 0,0.4m0,5.5l-18.4,0.1 -0.6,-0.2 -0.2,-0.6 0.2,-0.6 0.6,-0.2 18,0 0.5,0.2 0.3,0.4 -0.1,0.6m5.9,6.3l-24.4,0.1 -0.6,-0.2 -0.2,-0.6 0.2,-0.6 0.6,-0.2 24,0 0.6,0.2 0.2,0.5 -0.1,0.5m-9.5,7.4l-12.4,0.1 -0.6,-0.3 -0.3,-0.6 0.3,-0.6 0.6,-0.3 12,0 0.5,0.2 0.4,0.4 0,0.6m9.2,8.6l-25.4,0.1 -0.7,-0.3 -0.3,-0.7 0.3,-0.7 0.7,-0.3 25,0 0.6,0.2 0.3,0.5 0,0.7m-8.1,9.5l-16.5,0.1 -0.7,-0.3 -0.3,-0.7 0.3,-0.7 0.7,-0.3 16,0 0.6,0.2 0.4,0.5 0,0.6", G(0f, 124f, 0f, 216f, 0f to 0x9EDCE7F8L, 1f to 0x38DCE7F8L)),
@@ -1004,15 +1037,14 @@ private fun localHikeCoast(): ArtScene = ArtScene(
         L(-420f, 200f, P_c06d815d, S(0x4C6F9A73L), S(0x4C25405AL)),
         L(235.2f, 201.2f, P_86ee7395, S(0xFFC9AC7EL), S(0xFF565470L)),
         L(385.2f, 188.7f, P_bfa4c10a, S(0xFF9A9A94L), S(0xFF4F5874L)),
-        l_f3b038fc(),
-        l_fc42da64(),
-        l_9c4ec422(),
+        l_789b6d81(),
+        l_58b646fc(),
         L(307f, 170f, P_e5262567, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(285.8f, 175.3f, P_53f653bc, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
         L(305.4f, 198f, P_4f89e288, S(0x3806121FL), S(0x6606121FL)),
         L(283.5f, 176.3f, P_81f0c54d, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         N(299.1f, 157.9f, P_65867745, S(0xFF2A3357L)),
-        l_83262d3a(),
+        l_5a87bca0(),
         N(300.3f, 157.3f, P_3919a78e, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
@@ -1023,17 +1055,17 @@ private fun localHikeCoast(): ArtScene = ArtScene(
     ),
 )
 
-/** Hike in the countryside: a path that narrows as it climbs (45 layers). */
+/** Hike in the countryside: a path that narrows as it climbs (44 layers). */
 private fun localHikeCountryside(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_76df67f4(),
         l_e6b25868(),
-        l_15c46e0d(),
+        l_ad5dd3b4(),
         l_a74644ea(),
-        l_16880e0c(),
-        N(215f, 83f, P_e998b571, S(0xFF4C5C94L)),
-        N(210.8f, 75.4f, P_44560f5f, S(0xFFF3E7C4L)),
+        l_178a624a(),
+        N(215f, 83f, P_e500cd66, S(0xFF4C5C94L)),
+        N(211.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
         L(-420f, 100f, "l213.3,9.3 58.9,1.9 47.8,0.8 36.6,-1 30.8,-2.3 49.6,-6 21.7,-2.2 21.3,-0.5 20.4,1.5 18.1,2.9 46.7,11.2 14.8,2.4 28.9,2.4 26.7,0.5 12.5,-0.6 11.9,-1.3 11.3,-2.3 10.6,-3.3 28.9,-11.9 42.6,-15.8 8.2,-2.2 8.4,-1.5 16.9,-1 17.3,1.1 19.8,2.9 10.4,2.6 21,7.6 12.2,3.9 14.6,3.1 17.8,1.8 19.3,0 68,-6 32.3,-1.6 40.4,-0.4 55,1.2 69.4,2.4 255.6,10.4 0,108 -1440,0", S(0xFFBCD9B0L), S(0xFF33547AL)),
         L(-420f, 126f, "l284.4,-9.3 76.4,-1.9 59.2,-0.8 41.2,0.6 30.7,1.7 23.1,2.4 36,4.8 19,1.5 37.8,1.7 32.2,0.6 30,-1.3 14.4,-1.9 13.4,-2.9 25.5,-6.7 13,-2.8 13.7,-1.7 14.1,-0.3 14,0.7 45,3.5 16.9,0.1 17.8,-1.2 58.1,-7 21.4,-1.6 22.7,-0.2 22.5,1.7 70.8,11.3 30.3,3.3 36.4,1.7 47.8,-0.2 58.9,-1.4 213.3,-8.4 0,106 -1440,0", S(0xFF93C287L), S(0xFF274868L)),
         L(265.9f, 115.7f, "l1.8,2 0.1,-1.1 0.2,-0.2 0.4,0 0.2,0.3 0.1,1.3 1.5,-2.3 0.4,0.1 -1.9,3.5 0.1,4.8 -0.6,0.6 -0.7,-0.1 -0.3,-0.5 0.4,-5.3 -1.9,-2.8", S(0xFF7A5A3CL), S(0xFF4A3F45L)),
@@ -1062,15 +1094,14 @@ private fun localHikeCountryside(): ArtScene = ArtScene(
         L(-420f, 200f, P_c06d815d, G(0f, 168f, 0f, 216f, 0f to 0xFF9FCC84L, 1f to 0xFF74B062L), G(0f, 168f, 0f, 216f, 0f to 0xFF2C5262L, 1f to 0xFF1D3B4CL)),
         L(235.2f, 201.2f, P_86ee7395, S(0xFFC9A070L), S(0xFF565066L)),
         L(385.2f, 188.7f, P_bfa4c10a, S(0xFFA09A90L), S(0xFF55607AL)),
-        l_f3b038fc(),
-        l_fc42da64(),
-        l_9c4ec422(),
+        l_789b6d81(),
+        l_58b646fc(),
         L(307f, 170f, P_e5262567, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(285.8f, 175.3f, P_53f653bc, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
         L(305.4f, 198f, P_4f89e288, S(0x3806121FL), S(0x6606121FL)),
         L(283.5f, 176.3f, P_81f0c54d, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         N(299.1f, 157.9f, P_65867745, S(0xFF2A3357L)),
-        l_83262d3a(),
+        l_5a87bca0(),
         N(300.3f, 157.3f, P_3919a78e, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
@@ -1085,17 +1116,17 @@ private fun localHikeCountryside(): ArtScene = ArtScene(
     ),
 )
 
-/** Hike in snow: a path that narrows as it climbs (43 layers). */
+/** Hike in snow: a path that narrows as it climbs (42 layers). */
 private fun localHikeWinter(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_fa982630(),
         l_e6b25868(),
-        l_15c46e0d(),
+        l_ad5dd3b4(),
         D(225.1f, 124f, "l-38.2,0 0.6,-3 1.3,-3.5 2,-3.2 2.5,-2.7 2,-1.6 3.4,-1.7 3.6,-1.1 3.7,-0.4 2.5,0.2 3.7,0.8 3.4,1.6 3.1,2.2 2.5,2.7 2,3.2 1.3,3.5", G(0f, 104.8f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL)),
-        l_16880e0c(),
-        N(215f, 83f, P_e998b571, S(0xFF4C5C94L)),
-        N(210.8f, 75.4f, P_44560f5f, S(0xFFF3E7C4L)),
+        l_178a624a(),
+        N(215f, 83f, P_e500cd66, S(0xFF4C5C94L)),
+        N(211.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
         L(-420f, 100f, P_1c66da83, S(0xFFFBFDFFL), S(0xFF7E9ACBL)),
         L(818.2f, 205f, P_0b881670, S(0xFFBACDE2L), S(0xFF2E4573L)),
         L(-44.5f, 93.1f, "l-3.3,5.2 -3.8,-10.8 -2.6,3.6 -4.2,-9.7 0.1,-2 3.6,2.1 3.7,3 3.6,2.2 3.6,3.2 3.7,2.1 3.6,2.6 0,0.4 -3.8,2.4m-22.3,-13.6l-4.5,3.7 -5.4,6.5 -3.6,-2 -4.3,6.4 -4.1,-3.3 -0.1,-2.4 4.2,-1.9 4.3,-2.2 4.2,-1.3 4.3,-2.6 4.2,-2m386.5,6.9l-0.1,0.6 -4.2,6.1 -4.4,-0.8 -5.5,5.7 -4.6,-1.9 0.6,-2 4.5,-1.4 4.6,-2.5 4.6,-1.5m-196.4,10.3l-4.2,3.7 -3.5,-7.4 -5.3,1.7 -3.6,-8.4 -0.3,-1.7 8.6,6 4.3,2.2 4.3,2.9m-21.1,-8.3l-0.7,0.5 -4.3,6.1 -3.4,-0.6 -4.6,6.4 -3.5,-3.3 -0.3,-2.1 8.4,-3.1 4.2,-2.4m-165.4,14.1l-3.7,-4.2 -4.2,6.8 -3.9,-4.3 -5.6,3.7 -3.3,-3 -0.2,-1.9 4.3,-1.2 8.6,-1.1 4.4,-1.3 4.3,0 4.3,-1.6 4.3,-0.5 0.6,0.7 -4.6,1.7m30.6,8.4l-4,2.1 -4.6,-4.7 -4.2,1.2 -3.4,-4.6 -0.3,-2.1 4.2,1.7 4.1,0.5 4.2,1.2 8.3,2.9 4.2,0.7 4.6,2.2 -4,0.3 -5.6,2.2m350.7,-4.9l-4.4,-1.4 -2.8,5.8 -5,-3.8 -4.3,4 -4.8,-3.9 0.4,-1.7 4.4,0 4.3,-1.6 4.3,-0.4 8.6,-2 4.4,-0.1 0.5,0.3m-222.3,2l-4.4,2.1 -4.7,4.2 -5.7,-1.5 -5,2.5 -4.9,-2.4 0.6,-0.6 4.8,-0.9 9.5,-2.5 9.5,-1.1m-202.5,5.3l-4.5,4.9 -4.2,-3.8 -5.4,3.6 -4,-2.5 -0.3,-2 4.7,0.2 9.4,-1.6 4.7,-1.2 4.7,-0.5 -0.4,0.8m228.6,5.8l-5.3,0 -4.3,2.2 -4.7,-5.1 -3.9,2.1 -4,-4.6 -0.7,-1.4 4.6,0.5 4.6,1.8 4.5,1.2 4.6,0.9 4.6,1.7m162.5,-3.2l0.1,0.8 -5.2,3.6 -5.1,-1.1 -4.3,3.6 -5.6,-2.2 -0.1,-1.6 5,-0.4 5.1,-0.6 5,-1.6m-214,1.6l-4.9,4.4 -4.5,-2.2 -5.6,4.1 -3.6,-3.2 -0.5,-0.8 4.6,-0.4 4.6,-1.5 4.7,-0.1 4.6,-0.9m541.8,-15.8l-3.8,-7 -4,6.4 -3.5,-10.1 -3.5,3.8 -4.1,-10.5 0.3,-2.3 11.3,7.5 3.8,3.5 3.8,2.6 3.8,2.2 0.2,0.5m-27.3,-11.6l-5.4,4.3 -4.1,7.5 -4.7,-2.5 -4.6,5.7 -4,-4.3 0,-1.7 4.4,-1.4 4.4,-1.9 13.2,-6.4m-254.8,16.7l-2.2,5.4 -4.3,-8.2 -4.5,-0.1 -3.6,-7.8 0.3,-1.2 3.8,2.7 11.2,7.4 3.9,3.4m110.5,3.8l0.2,1 -4.9,3.2 -3.3,-6 -3,1.1 -4.6,-9.7 7.8,5 3.9,3m-15.3,-4.9l-3.4,6.5 -4.4,-0.9 -3.5,5.3 -4.3,-3.2 0.4,-1.3 3.8,-1.2 3.8,-2m157,4.3l-4.2,5.5 -4.6,-2.7 -3.2,3.3 -5.9,-3.1 0.7,-1.5 4.5,-1.3 4.5,-0.4 4.5,-1.4 4.4,-0.6 4.5,-1.4 9,-1.3 0.5,0.7 -5.4,2.3 -4.8,4.1m41.4,8.2l-4.4,-4.3 -4.5,5 -3.4,-7.3 -4,1.8 -4.4,-5.8 -0.6,-1.6 8.6,2.6 4.3,0.6 4.3,1.9 4.3,0.7 4.4,1.3 4.3,1.6 -0.3,0.5 -4.6,-0.1m-280.8,5.1l-3.9,-2.3 -4.1,3.7 -4.7,-6.3 -3.4,2.7 -4.2,-5.8 -0.2,-1.7 4.2,0.9 4.1,1.8 4.2,0.9 12.5,3.5 -0.8,0.6m80.6,-5.6l-4.4,1.9 -4.3,4.2 -4.5,-2.4 -3.3,4.1 -5.5,-3.2 0.8,-1.1 4.3,-1.2 4.3,-0.1 4.4,-1.7 4.3,-0.8 4.3,-0.3m125.6,0.9l-4.1,1.8 -5.1,5.4 -5.3,-3.7 -4.3,3.8 -6.2,-2.9 0.6,-1.1 4.9,-1.2 4.8,-0.7 4.9,-0.2 4.9,-1.6 4.9,-0.1m-97,8.2l-4.4,-0.3 -4.7,3.2 -4,-5.8 -3.9,2.9 -4.1,-5.5 -0.3,-1.6 4.2,1.7 12.4,3.6 4.2,0.9m-52,-1.4l-0.2,0.7 -3.2,3.8 -5.8,-1.9 -3.8,2.6 -3.7,-1.3 -0.1,-1.5 8.4,-1.5 4.2,-0.2", S(0xD95E7288L), S(0xE622365AL)),
@@ -1121,16 +1152,15 @@ private fun localHikeWinter(): ArtScene = ArtScene(
         L(-420f, 200f, P_c06d815d, G(0f, 168f, 0f, 216f, 0f to 0xFFFFFFFFL, 1f to 0xFFE1EAF4L), G(0f, 168f, 0f, 216f, 0f to 0xFF3B517EL, 1f to 0xFF2D4170L)),
         L(235.2f, 201.2f, P_86ee7395, S(0xFFD8E1EBL), S(0xFF3B5282L)),
         L(102.6f, 205.1f, "l0.5,0.6 -0.2,0.4 -1.2,0.4 -1.1,0.2 -2.8,-0.3 -0.7,-0.3 -0.2,-0.4 0.5,-0.6 2,-0.4 1.8,0.1m29,0.2l0.8,0.5 0,0.4 -0.4,0.4 -1.4,0.3 -2.9,-0.1 -1.2,-0.4 -0.2,-0.4 0.5,-0.6 1.4,-0.3 1.8,-0.1m29.6,0.3l0.8,0.5 0,0.4 -0.8,0.5 -1,0.2 -2.9,-0.1 -0.9,-0.2 -0.5,-0.6 0.5,-0.6 1.4,-0.3 1.8,-0.1m-68.4,2.7l0.7,0.3 0.1,0.6 -0.8,0.5 -1,0.2 -2.9,-0.1 -1.2,-0.4 -0.2,-0.4 0.5,-0.6 1.4,-0.3 1.8,-0.1m29.6,0.3l0.7,0.3 0.1,0.6 -0.8,0.5 -1,0.2 -2.9,-0.1 -1.2,-0.4 -0.2,-0.4 0.5,-0.6 1.4,-0.3 1.8,-0.1m29.6,0.3l0.8,0.5 0,0.4 -0.8,0.5 -1,0.2 -2.9,-0.1 -0.9,-0.2 -0.5,-0.6 0.5,-0.6 1.4,-0.3 1.8,-0.1m29.6,0.3l0.8,0.5 0,0.4 -0.4,0.4 -1.4,0.3 -2.9,-0.1 -0.9,-0.2 -0.5,-0.6 0.5,-0.6 1.4,-0.3 1.8,-0.1m100,-5.3l0.4,0.4 -0.1,0.6 -0.7,0.3 -1.6,0.3 -2.8,-0.3 -0.7,-0.3 -0.2,-0.4 0.5,-0.6 2,-0.4 1.8,0.1m-27,2.4l0.8,0.5 0,0.4 -0.4,0.4 -1.4,0.3 -2.9,-0.1 -0.9,-0.2 -0.5,-0.6 0.5,-0.6 1.4,-0.3 1.8,-0.1m-54.4,1.4l0.8,0.5 0,0.4 -0.4,0.4 -1.4,0.3 -2.9,-0.1 -1.2,-0.4 -0.2,-0.4 0.5,-0.6 1.4,-0.3 1.8,-0.1m29.6,0.3l0.8,0.5 0,0.4 -0.4,0.4 -1.4,0.3 -2.9,-0.1 -0.9,-0.2 -0.5,-0.6 0.5,-0.6 1.4,-0.3 1.8,-0.1m43.6,0.5l0.8,0.5 0,0.4 -0.4,0.4 -1.4,0.3 -2.9,-0.1 -1.2,-0.4 -0.2,-0.4 0.5,-0.6 1.4,-0.3 1.8,-0.1m-54.4,2.5l0.8,0.5 0,0.4 -0.8,0.5 -1,0.2 -2.9,-0.1 -1.2,-0.4 -0.2,-0.4 0.5,-0.6 1.4,-0.3 1.8,-0.1m29.6,0.3l0.8,0.5 0,0.4 -0.4,0.4 -1.4,0.3 -2.9,-0.1 -0.9,-0.2 -0.5,-0.6 0.5,-0.6 1.4,-0.3 1.8,-0.1", S(0xE6A3B9D1L), S(0xE620335CL)),
-        l_f3b038fc(),
-        l_fc42da64(),
-        l_9c4ec422(),
+        l_789b6d81(),
+        l_58b646fc(),
         L(307f, 170f, P_e5262567, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(285.8f, 175.3f, P_53f653bc, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
         L(320.4f, 208.6f, "l-21.1,-2.8 8.2,0.6 -25.3,-4.4 6,-0.3 0.7,0.1 -0.9,0.4 0.5,0.2 18.3,2.7 2.2,-0.7 -9.7,-2.3 8.4,0.3 0.5,0.1 -2.5,0.2 8.8,2 -1.2,1.4 16.3,0.9 -7.6,0.1 1.5,1.3 7,1.3 -5.3,0.1", S(0x6B7E9DC2L), S(0x991B2E58L)),
         L(283.5f, 176.2f, "l3.2,-6 4.2,-4 0.2,-0.3 0.5,-1.1 0.3,-0.4 0.5,-0.6 0.8,-0.4 0.2,-0.3 0.5,-1.8 -0.1,-0.3 -0.7,-1.2 -0.2,-0.6 -0.1,-0.7 0.2,-1 0.4,-0.9 0.5,-0.5 0.5,-0.4 0.6,-0.3 0.6,-0.2 0.7,-0.1 0.6,0.1 0.7,0.2 0.6,0.3 0.7,0.7 0.5,0.8 0.2,0.7 0,1 -0.2,0.9 -0.3,0.6 -0.5,0.6 -0.8,0.7 -0.2,0.3 -0.3,1.8 0,0.3 0.2,0.4 0.5,0.7 0.2,0.5 0.1,0.5 0,0.9 0.1,0.3 2.1,3.5 0.3,0.3 0.6,0.2 5.2,-0.3 0.8,-0.3 0.4,0 0.4,0.2 0.3,0.2 0.3,0.3 0.1,0.4 0,0.5 -0.2,0.4 -0.3,0.4 -0.4,0.2 -0.4,0 -0.8,0 -6.6,1 -0.4,-0.1 -0.4,-0.1 -0.4,-0.3 -0.7,-0.8 -0.4,-0.2 -0.4,0 -0.3,0.1 -0.3,0.3 -0.5,1.3 0.1,2.9 0,0.3 5.6,6 0.2,0.3 0.3,0.5 0.1,0.4 -0.1,0.7 -1.5,9.1 0.2,0.5 0.3,0.3 2.5,0.6 0.3,0.1 0.3,0.3 0,0.3 0,0.3 -0.2,0.3 -0.4,0.3 -5.9,1.3 -0.5,0 -0.4,-0.4 -0.1,-0.3 0,-0.4 0.8,-1.7 0,-0.4 0.4,-9.4 -0.2,-0.4 -0.2,-0.2 -3.9,-3.4 -0.5,-0.2 -0.4,0 -0.3,0.1 -0.4,0.4 -2.3,6.2 -4.7,8.5 0,0.4 0.3,0.5 2.2,1.9 0.1,0.5 -0.1,0.5 -0.4,0.3 -0.5,0 -5.8,-1.6 -0.4,-0.2 -0.3,-0.5 0.1,-0.5 0.2,-0.4 1.3,-0.9 0.3,-0.3 3.7,-9.7 1.9,-7.6 -0.1,-0.5 -0.1,-0.2 -0.8,-0.7 -0.3,-0.5 -0.5,-0.3 -0.2,0 -0.5,0.1 -0.6,0.7 -0.5,0.3 -0.6,0.1 -0.5,-0.2 -0.4,-0.5 -0.2,-0.6 0.1,-0.5", S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(300f, 159.1f, "l-7.7,-0.2 -0.2,-0.3 0.1,-1.4 1,-2 1.7,-1.1 2,-0.1 1.7,0.8 1.3,1.5 0.4,1.7 -0.1,0.9m8.7,12l0.2,0.3 0.2,0.5 0.1,0.4 -0.1,0.5 -0.2,0.4 -0.2,0.4 -0.4,0.3 -0.4,0.2 -0.5,0 -0.5,0 -0.4,-0.2 -0.4,-0.3 -0.3,-0.4 -0.1,-0.4 -0.1,-0.5 0.1,-0.4 0.1,-0.5 0.3,-0.3 0.4,-0.3 0.4,-0.2 0.5,-0.1 0.5,0.1 0.4,0.2m-23.1,5.7l0.3,0.4 0.1,0.4 0.1,0.5 -0.1,0.5 -0.1,0.4 -0.3,0.4 -0.4,0.3 -0.4,0.1 -0.5,0.1 -0.5,-0.1 -0.4,-0.1 -0.4,-0.3 -0.2,-0.4 -0.2,-0.4 -0.1,-0.5 0.1,-0.5 0.2,-0.4 0.2,-0.4 0.4,-0.3 0.4,-0.1 0.5,-0.1 0.5,0.1 0.4,0.1", S(0xFFFFC24BL), S(0xFFFFC24BL)),
         N(299.1f, 157.9f, P_65867745, S(0xFF2A3357L)),
-        l_83262d3a(),
+        l_5a87bca0(),
         N(300.3f, 157.3f, P_3919a78e, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
@@ -1141,17 +1171,17 @@ private fun localHikeWinter(): ArtScene = ArtScene(
     ),
 )
 
-/** Hike in the mountains: a path that narrows as it climbs (36 layers). */
+/** Hike in the mountains: a path that narrows as it climbs (35 layers). */
 private fun localHikeMountains(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_69edd124(),
         l_e6b25868(),
-        l_15c46e0d(),
+        l_ad5dd3b4(),
         l_a74644ea(),
-        l_16880e0c(),
-        N(215f, 83f, P_e998b571, S(0xFF4C5C94L)),
-        N(210.8f, 75.4f, P_44560f5f, S(0xFFF3E7C4L)),
+        l_178a624a(),
+        N(215f, 83f, P_e500cd66, S(0xFF4C5C94L)),
+        N(211.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
         L(-420f, 100f, P_1c66da83, S(0xFF8C9DB2L), S(0xFF3F5684L)),
         L(818.2f, 205f, P_0b881670, S(0xFF6A7E96L), S(0xFF2C4069L)),
         L(-250f, 78.7f, "l-6.8,-6.8 -13.6,5.1 19.6,-16.8 0.8,-0.2 1,0.4 17.7,16.6 -10.2,-6.8m1050,4l-8.5,8.5 -6.8,-6.8 -13.6,5.1 19.2,-16.5 1.2,-0.5 1,0.4 17.7,16.6m-210.2,-0.8l-8.5,8.5 -6.8,-6.8 -13.6,5.1 19.2,-16.5 1.2,-0.5 0.9,0.3 17.8,16.7m-670.2,-4.8l-8.5,8.5 -6.8,-6.8 -13.6,5.1 19.4,-16.6 1,-0.4 0.9,0.3 17.8,16.7m375.8,1.2l-8.5,8.5 -6.8,-6.8 -13.6,5.1 18.6,-15.9 1.8,-1.1 1.1,0.6 17.6,16.4m-232.2,-2.8l-8.5,8.5 -6.8,-6.8 -13.6,5.1 19.3,-16.6 1.1,-0.4 0.9,0.3 17.8,16.7m325.8,-2.8l-8.5,8.5 -6.8,-6.8 -13.6,5.1 19.3,-16.5 1.1,-0.5 0.9,0.3 17.8,16.7", S(0xF7FFFFFFL), S(0xE6B4C8EAL)),
@@ -1171,15 +1201,14 @@ private fun localHikeMountains(): ArtScene = ArtScene(
         L(-420f, 200f, P_c06d815d, G(0f, 168f, 0f, 216f, 0f to 0xFFA7CF86L, 1f to 0xFF6FAE5EL), G(0f, 168f, 0f, 216f, 0f to 0xFF2B4F62L, 1f to 0xFF1C3A4CL)),
         L(235.2f, 201.2f, P_86ee7395, S(0xFFC9A070L), S(0xFF565066L)),
         L(385.2f, 188.7f, P_bfa4c10a, S(0xFF9BA3ADL), S(0xFF55647FL)),
-        l_f3b038fc(),
-        l_fc42da64(),
-        l_9c4ec422(),
+        l_789b6d81(),
+        l_58b646fc(),
         L(307f, 170f, P_e5262567, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(285.8f, 175.3f, P_53f653bc, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
         L(305.4f, 198f, P_4f89e288, S(0x3806121FL), S(0x6606121FL)),
         L(283.5f, 176.3f, P_81f0c54d, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         N(299.1f, 157.9f, P_65867745, S(0xFF2A3357L)),
-        l_83262d3a(),
+        l_5a87bca0(),
         N(300.3f, 157.3f, P_3919a78e, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
@@ -1190,17 +1219,17 @@ private fun localHikeMountains(): ArtScene = ArtScene(
     ),
 )
 
-/** Hike in the desert: a path that narrows as it climbs (39 layers). */
+/** Hike in the desert: a path that narrows as it climbs (38 layers). */
 private fun localHikeDesert(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_cbe5c6c4(),
         l_e6b25868(),
-        l_15c46e0d(),
+        l_ad5dd3b4(),
         D(233.4f, 122.4f, "l0.1,1.6 -55,0 0.8,-5.1 1.9,-5.1 2.9,-4.6 3.7,-4 2.9,-2.1 4.7,-2.6 5.2,-1.6 5.4,-0.5 5.4,0.5 3.5,1 4.9,2.2 4.4,3.1 2.6,2.6 3.1,4.4 2.2,4.9", G(0f, 96.4f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL)),
-        l_16880e0c(),
-        N(215f, 83f, P_e998b571, S(0xFF4C5C94L)),
-        N(210.8f, 75.4f, P_44560f5f, S(0xFFF3E7C4L)),
+        l_178a624a(),
+        N(215f, 83f, P_e500cd66, S(0xFF4C5C94L)),
+        N(211.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
         L(572f, 108f, "l448,2 0,95 -782.8,0 10.8,-99 8,-4 6,-12 24,-2 6,9 12,-2 8,-16 42,-2 9,8 21,3 12,15 44,2 12,-9 108,-2", S(0xFFC97A4CL), S(0xFF403C62L)),
         L(440f, 105f, "l12,-9 66,-1.2 0,110.2 -174.8,0 -43.1,-109.4 3.9,-0.6 8,-16 42,-2 9,8 21,3 12,15", S(0x8CB56C45L), S(0x994A4368L)),
         L(247.7f, 109.1f, "l406.8,-0.7 254.3,1.1 -661.3,1.2m203.5,-14l111.2,-0.2 1.3,1.6 -114.6,0.2m-190.4,-1.2l132.6,-0.2 1.3,1.5 -134.7,0.3", S(0x7397553AL), S(0x80363254L)),
@@ -1223,15 +1252,14 @@ private fun localHikeDesert(): ArtScene = ArtScene(
         L(-420f, 200f, P_c06d815d, G(0f, 168f, 0f, 216f, 0f to 0xFFF4C98AL, 1f to 0xFFE3A963L), G(0f, 168f, 0f, 216f, 0f to 0xFF54506EL, 1f to 0xFF3B3956L)),
         L(235.2f, 201.2f, P_86ee7395, S(0xFFC98A4EL), S(0xFF36334FL)),
         L(385.2f, 188.7f, P_bfa4c10a, S(0xFFA58B78L), S(0xFF5F5C7CL)),
-        l_f3b038fc(),
-        l_fc42da64(),
-        l_9c4ec422(),
+        l_789b6d81(),
+        l_58b646fc(),
         L(307f, 170f, P_e5262567, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(285.8f, 175.3f, P_53f653bc, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
         L(305.4f, 198f, P_4f89e288, S(0x3806121FL), S(0x6606121FL)),
         L(283.5f, 176.3f, P_81f0c54d, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         N(299.1f, 157.9f, P_65867745, S(0xFF2A3357L)),
-        l_83262d3a(),
+        l_5a87bca0(),
         N(300.3f, 157.3f, P_3919a78e, S(0xFFFFF0C9L)),
     ),
     parts = listOf(
@@ -1241,17 +1269,17 @@ private fun localHikeDesert(): ArtScene = ArtScene(
     ),
 )
 
-/** Cycling in a temperate coast: a road bike on the road (55 layers). */
+/** Cycling in a temperate coast: a road bike on the road (54 layers). */
 private fun localBikeCoast(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_818e2a02(),
         l_e6b25868(),
-        l_15c46e0d(),
+        l_ad5dd3b4(),
         l_36b59e56(),
-        l_5abed0db(),
-        N(221f, 83f, P_e998b571, S(0xFF4C5C94L)),
-        N(216.8f, 75.4f, P_44560f5f, S(0xFFF3E7C4L)),
+        l_cb990f4d(),
+        N(221f, 83f, P_e500cd66, S(0xFF4C5C94L)),
+        N(217.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
         L(1020f, 124f, P_fbc10268, G(0f, 124f, 0f, 148f, 0f to 0xFF2F6F8CL, 0.5f to 0xFF4F9AAEL, 0.8f to 0xFF8CC6CBL, 1f to 0xFFCFE6E1L), G(0f, 124f, 0f, 148f, 0f to 0xFF1A4566L, 0.5f to 0xFF225070L, 0.8f to 0xFF2C5B79L, 1f to 0xFF386883L)),
         D(237.1f, 129.9f, P_bde715fc, S(0xCCFFB15AL)),
         l_5b9bc9b9(),
@@ -1274,21 +1302,20 @@ private fun localBikeCoast(): ArtScene = ArtScene(
         L(1020f, 168f, P_db7b3e78, S(0xFF7C8E9CL), S(0xFF232C45L)),
         L(-45.5f, 176.5f, P_ca3147b0, S(0xE6FFC24BL), S(0xE6C9A35AL)),
         L(1020f, 187f, P_2369fa49, G(0f, 150f, 0f, 216f, 0f to 0xFFEEE0C4L, 1f to 0xFFD9C39CL), G(0f, 150f, 0f, 216f, 0f to 0xFF4D5270L, 1f to 0xFF363B57L)),
-        l_5c19f67d(),
-        l_be9390af(),
-        l_3dc4d54a(),
+        l_dba733e5(),
+        l_05d20478(),
+        l_75ed144c(),
         N(226.8f, 78f, P_018954cf, S(0xFF58658CL)),
         N(219.8f, 78f, P_1de273a9, S(0xFF8F9BC0L)),
         N(230.6f, 77.5f, P_b25437d8, S(0xFFFFF0C9L)),
-        l_23c382ce(),
-        l_ffbbc065(),
-        l_40bf9752(),
+        l_950c039b(),
+        l_dd76cbb0(),
+        l_c58f51ff(),
         N(350.8f, 78f, P_018954cf, S(0xFF58658CL)),
         N(343.8f, 78f, P_1de273a9, S(0xFF8F9BC0L)),
         N(354.6f, 77.5f, P_b25437d8, S(0xFFFFF0C9L)),
-        l_89c4a087(),
-        l_bb61d998(),
-        l_72b3cc91(),
+        l_61394e1f(),
+        l_d45f203b(),
         L(337.4f, 181.4f, P_9d637160, S(0x3806121FL), S(0x6606121FL)),
         L(293.3f, 164.1f, P_ab561caa, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(287.5f, 142f, P_60baee71, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
@@ -1296,9 +1323,9 @@ private fun localBikeCoast(): ArtScene = ArtScene(
         L(284.1f, 131.7f, P_cab6daf8, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(284.4f, 158.9f, P_de0884f1, S(0xFFFFFFFFL), S(0xFFEEF6F8L)),
         L(304f, 111f, P_b13f1c45, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
-        l_fa30b535(),
+        l_3e028706(),
         N(324.8f, 142.8f, P_63397a81, S(0xFFFFF0C9L)),
-        l_cefa3fda(),
+        l_fe4050e6(),
         N(286.6f, 141.5f, P_8491e7d5, S(0xFFFF5A52L)),
     ),
     parts = listOf(
@@ -1311,17 +1338,17 @@ private fun localBikeCoast(): ArtScene = ArtScene(
     ),
 )
 
-/** Cycling in the countryside: a road bike on the road (60 layers). */
+/** Cycling in the countryside: a road bike on the road (59 layers). */
 private fun localBikeCountryside(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_76df67f4(),
         l_e6b25868(),
-        l_15c46e0d(),
+        l_ad5dd3b4(),
         l_36b59e56(),
-        l_5abed0db(),
-        N(221f, 83f, P_e998b571, S(0xFF4C5C94L)),
-        N(216.8f, 75.4f, P_44560f5f, S(0xFFF3E7C4L)),
+        l_cb990f4d(),
+        N(221f, 83f, P_e500cd66, S(0xFF4C5C94L)),
+        N(217.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
         L(-420f, 121.6f, P_70393846, S(0xFFBCD9B0L), S(0xFF33547AL)),
         L(-420f, 134.1f, P_1609f755, S(0xFF93C287L), S(0xFF274868L)),
         L(260.3f, 124.3f, P_17c1c823, S(0xFF7A5A3CL), S(0xFF4A3F45L)),
@@ -1349,21 +1376,20 @@ private fun localBikeCountryside(): ArtScene = ArtScene(
         L(1020f, 168f, P_db7b3e78, S(0xFF7C8E9CL), S(0xFF232C45L)),
         L(-45.5f, 176.5f, P_ca3147b0, S(0xE6FFC24BL), S(0xE6C9A35AL)),
         L(1020f, 187f, P_2369fa49, G(0f, 150f, 0f, 216f, 0f to 0xFF9FCC84L, 1f to 0xFF74B062L), G(0f, 150f, 0f, 216f, 0f to 0xFF2C5262L, 1f to 0xFF1D3B4CL)),
-        l_5c19f67d(),
-        l_be9390af(),
-        l_3dc4d54a(),
+        l_dba733e5(),
+        l_05d20478(),
+        l_75ed144c(),
         N(226.8f, 78f, P_018954cf, S(0xFF58658CL)),
         N(219.8f, 78f, P_1de273a9, S(0xFF8F9BC0L)),
         N(230.6f, 77.5f, P_b25437d8, S(0xFFFFF0C9L)),
-        l_23c382ce(),
-        l_ffbbc065(),
-        l_40bf9752(),
+        l_950c039b(),
+        l_dd76cbb0(),
+        l_c58f51ff(),
         N(350.8f, 78f, P_018954cf, S(0xFF58658CL)),
         N(343.8f, 78f, P_1de273a9, S(0xFF8F9BC0L)),
         N(354.6f, 77.5f, P_b25437d8, S(0xFFFFF0C9L)),
-        l_89c4a087(),
-        l_bb61d998(),
-        l_72b3cc91(),
+        l_61394e1f(),
+        l_d45f203b(),
         L(337.4f, 181.4f, P_9d637160, S(0x3806121FL), S(0x6606121FL)),
         L(293.3f, 164.1f, P_ab561caa, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(287.5f, 142f, P_60baee71, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
@@ -1371,9 +1397,9 @@ private fun localBikeCountryside(): ArtScene = ArtScene(
         L(284.1f, 131.7f, P_cab6daf8, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(284.4f, 158.9f, P_de0884f1, S(0xFFFFFFFFL), S(0xFFEEF6F8L)),
         L(304f, 111f, P_b13f1c45, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
-        l_fa30b535(),
+        l_3e028706(),
         N(324.8f, 142.8f, P_63397a81, S(0xFFFFF0C9L)),
-        l_cefa3fda(),
+        l_fe4050e6(),
         N(286.6f, 141.5f, P_8491e7d5, S(0xFFFF5A52L)),
     ),
     parts = listOf(
@@ -1390,17 +1416,17 @@ private fun localBikeCountryside(): ArtScene = ArtScene(
     ),
 )
 
-/** Cycling in snow: a road bike on the road (64 layers). */
+/** Cycling in snow: a road bike on the road (63 layers). */
 private fun localBikeWinter(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_fa982630(),
         l_e6b25868(),
-        l_15c46e0d(),
+        l_ad5dd3b4(),
         l_b4add2d5(),
-        l_5abed0db(),
-        N(221f, 83f, P_e998b571, S(0xFF4C5C94L)),
-        N(216.8f, 75.4f, P_5da35afd, S(0xFFF3E7C4L)),
+        l_cb990f4d(),
+        N(221f, 83f, P_e500cd66, S(0xFF4C5C94L)),
+        N(217.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
         L(-420f, 121.3f, P_5c7529ee, S(0xFFBACDE2L), S(0xFF2E4573L)),
         L(55.2f, 105.3f, P_ae847b79, S(0xEB2E5E5AL), S(0xF216324AL)),
         L(53.4f, 107.7f, P_2e40b5b6, S(0xE6FFFFFFL), S(0xCC93AEDAL)),
@@ -1431,21 +1457,20 @@ private fun localBikeWinter(): ArtScene = ArtScene(
         L(211.3f, 132.3f, P_b0c59c91, S(0xFFFFFFFFL), S(0xFF93AEDAL)),
         L(214.7f, 125.1f, P_b6e2501e, S(0xBFBACDE2L), S(0x992E4573L)),
         L(200.8f, 164f, P_1eab840d, G(0f, 158.1f, 0f, 164.2f, 0f to 0xFFFFFFFFL, 0.5f to 0xFFFFFFFFL, 1f to 0x00FFFFFFL), G(0f, 158.1f, 0f, 164.2f, 0f to 0xFF93AEDAL, 0.5f to 0xFF93AEDAL, 1f to 0x0093AEDAL)),
-        l_5c19f67d(),
-        l_be9390af(),
-        l_3dc4d54a(),
+        l_dba733e5(),
+        l_05d20478(),
+        l_75ed144c(),
         N(226.8f, 78f, P_018954cf, S(0xFF58658CL)),
         N(219.8f, 78f, P_1de273a9, S(0xFF8F9BC0L)),
         N(230.6f, 77.5f, P_b25437d8, S(0xFFFFF0C9L)),
-        l_23c382ce(),
-        l_ffbbc065(),
-        l_40bf9752(),
+        l_950c039b(),
+        l_dd76cbb0(),
+        l_c58f51ff(),
         N(350.8f, 78f, P_018954cf, S(0xFF58658CL)),
         N(343.8f, 78f, P_1de273a9, S(0xFF8F9BC0L)),
         N(354.6f, 77.5f, P_b25437d8, S(0xFFFFF0C9L)),
-        l_89c4a087(),
-        l_bb61d998(),
-        l_72b3cc91(),
+        l_61394e1f(),
+        l_d45f203b(),
         L(366.7f, 195.7f, "l-49.8,-6.2 4,-0.1 0.4,-0.7 -1.7,0.5 -12.7,-2.4 -9.9,0.1 -12.2,-1.1 -10.8,-1.9 -3.5,-1.8 2.5,-0.9 6.6,-0.2 19.1,1.7 15.1,0.2 1.6,0.3 -3.5,0.6 30.7,3.5 -19.1,-2.5 -5.4,-1.4 -2.1,-1.2 2.1,-0.9 5.4,-0.3 17.2,1.2 9.6,1.7 4.4,1.6 0,0.8 -2.2,0.5 -9.1,0.2 5.1,1.7 2.5,0 -4.9,-0.9 8.7,1.4 -5,1.7 1.9,1 19,2.4 4,1.3m-34.3,-9.2l-6.9,-2.6 3.7,0.3 5.1,2.4 7.1,-0.1 2.5,-0.8 -4.5,-1.8 -11.5,-1.7 -11.7,-0.6 -5.1,0.9 1.4,1 4.9,1.2m5,5.3l14.6,1.6 0.7,-0.2 -3.1,-1.4 6.8,-0.9 -18.4,-0.3m-15.1,-4l15.7,3 -0.4,0.7 13.9,0m-23.2,-0.7l-1.7,-0.4 -5.3,-0.6 4.1,1.7 2.5,0m-8.9,-2.6l5.1,0.2 -8.8,-1.7m8,3.9l-4.2,-1.7 -3.3,-0.3 -1.9,0.5m3,-1.1l-3.2,-1.3 -0.8,0 2.8,1.2m-1.3,-1.6l0.2,0.1 0.2,0m-1.6,0.1l-0.8,0 -0.8,-0.1 0.8,0.2m-0.4,-0.6l-0.9,0.1 1.6,0.2m-0.1,2l-10.3,-1 8.9,1.4m-0.6,-1.6l0.4,0.3 1.6,0.2 -1.5,-0.7m-1.2,-1.7l-1.1,0.1 3,0m-1.3,3.5l-16.7,-2.6 9.5,-0.9 -15.7,-1.4 -5.5,0.2 -2.1,0.7 3.5,1.6 8.5,1.5m18.1,-2.2l-1,-0.1 -0.7,-0.1 0.7,0.3m-1.8,0.7l-0.8,-0.2 1.2,-0.2 -9,0.4m7.3,-1.2l1,-0.1 -1.1,0.1m0.9,0.6l-2.7,-0.5 -8.6,0.6 2,0.2m3.1,0.8l0,-0.1 -0.7,0", S(0x6B7E9DC2L), S(0x991B2E58L)),
         L(293.3f, 164.1f, P_ab561caa, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(287.5f, 142f, P_60baee71, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
@@ -1454,9 +1479,9 @@ private fun localBikeWinter(): ArtScene = ArtScene(
         L(284.4f, 158.9f, P_de0884f1, S(0xFFFFFFFFL), S(0xFFEEF6F8L)),
         L(304f, 111f, P_b13f1c45, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
         L(321.2f, 137.2f, P_1d4d70a3, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
-        l_fa30b535(),
+        l_3e028706(),
         N(324.8f, 142.8f, P_63397a81, S(0xFFFFF0C9L)),
-        l_cefa3fda(),
+        l_fe4050e6(),
         N(286.6f, 141.5f, P_8491e7d5, S(0xFFFF5A52L)),
     ),
     parts = listOf(
@@ -1469,17 +1494,17 @@ private fun localBikeWinter(): ArtScene = ArtScene(
     ),
 )
 
-/** Cycling in the mountains: a road bike on the road (38 layers). */
+/** Cycling in the mountains: a road bike on the road (37 layers). */
 private fun localBikeMountains(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_69edd124(),
         l_e6b25868(),
-        l_15c46e0d(),
+        l_ad5dd3b4(),
         l_36b59e56(),
-        l_5abed0db(),
-        N(221f, 83f, P_e998b571, S(0xFF4C5C94L)),
-        N(216.8f, 75.4f, P_44560f5f, S(0xFFF3E7C4L)),
+        l_cb990f4d(),
+        N(221f, 83f, P_e500cd66, S(0xFF4C5C94L)),
+        N(217.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
         L(-420f, 92f, P_5cd198cf, S(0xFF8C9DB2L), S(0xFF3F5684L)),
         L(838.7f, 205f, P_cb22bd14, S(0xFF6A7E96L), S(0xFF2C4069L)),
         L(-90f, 73.2f, P_d1d15208, S(0xF7FFFFFFL), S(0xE6B4C8EAL)),
@@ -1497,9 +1522,8 @@ private fun localBikeMountains(): ArtScene = ArtScene(
         L(1020f, 168f, P_db7b3e78, S(0xFF7C8E9CL), S(0xFF232C45L)),
         L(-45.5f, 176.5f, P_ca3147b0, S(0xE6FFC24BL), S(0xE6C9A35AL)),
         L(1020f, 187f, P_2369fa49, G(0f, 150f, 0f, 216f, 0f to 0xFFA7CF86L, 1f to 0xFF6FAE5EL), G(0f, 150f, 0f, 216f, 0f to 0xFF2B4F62L, 1f to 0xFF1C3A4CL)),
-        l_89c4a087(),
-        l_bb61d998(),
-        l_72b3cc91(),
+        l_61394e1f(),
+        l_d45f203b(),
         L(337.4f, 181.4f, P_9d637160, S(0x3806121FL), S(0x6606121FL)),
         L(293.3f, 164.1f, P_ab561caa, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(287.5f, 142f, P_60baee71, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
@@ -1507,9 +1531,9 @@ private fun localBikeMountains(): ArtScene = ArtScene(
         L(284.1f, 131.7f, P_cab6daf8, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(284.4f, 158.9f, P_de0884f1, S(0xFFFFFFFFL), S(0xFFEEF6F8L)),
         L(304f, 111f, P_b13f1c45, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
-        l_fa30b535(),
+        l_3e028706(),
         N(324.8f, 142.8f, P_63397a81, S(0xFFFFF0C9L)),
-        l_cefa3fda(),
+        l_fe4050e6(),
         N(286.6f, 141.5f, P_8491e7d5, S(0xFFFF5A52L)),
     ),
     parts = listOf(
@@ -1520,17 +1544,17 @@ private fun localBikeMountains(): ArtScene = ArtScene(
     ),
 )
 
-/** Cycling in the desert: a road bike on the road (41 layers). */
+/** Cycling in the desert: a road bike on the road (40 layers). */
 private fun localBikeDesert(): ArtScene = ArtScene(
     width = 600f, height = 216f,
     layers = listOf(
         l_cbe5c6c4(),
         l_e6b25868(),
-        l_15c46e0d(),
+        l_ad5dd3b4(),
         l_ea0e534e(),
-        l_5aeada3c(),
-        N(449f, 83f, P_e998b571, S(0xFF4C5C94L)),
-        N(444.8f, 75.4f, P_8062c0a3, S(0xFFF3E7C4L)),
+        l_89c3b0a4(),
+        N(449f, 83f, P_e500cd66, S(0xFF4C5C94L)),
+        N(445.4f, 75.8f, P_cb442537, S(0xFFF3E7C4L)),
         L(-420f, 115.7f, P_cebe04be, S(0xFFEDBB82L), S(0xFF5A5680L)),
         L(1010.1f, 122.5f, P_ca0b1a76, S(0x73D69552L), S(0x80403D5CL)),
         L(-420f, 133.3f, P_d7d78185, S(0xFFE9B274L), S(0xFF565278L)),
@@ -1551,9 +1575,8 @@ private fun localBikeDesert(): ArtScene = ArtScene(
         L(1020f, 168f, P_db7b3e78, S(0xFF8F7B70L), S(0xFF232C45L)),
         L(-45.5f, 176.5f, P_ca3147b0, S(0xE6FFC24BL), S(0xE6C9A35AL)),
         L(1020f, 187f, P_2369fa49, G(0f, 150f, 0f, 216f, 0f to 0xFFF4C98AL, 1f to 0xFFE3A963L), G(0f, 150f, 0f, 216f, 0f to 0xFF54506EL, 1f to 0xFF3B3956L)),
-        l_89c4a087(),
-        l_bb61d998(),
-        l_72b3cc91(),
+        l_61394e1f(),
+        l_d45f203b(),
         L(337.4f, 181.4f, P_9d637160, S(0x3806121FL), S(0x6606121FL)),
         L(293.3f, 164.1f, P_ab561caa, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(287.5f, 142f, P_60baee71, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
@@ -1561,9 +1584,9 @@ private fun localBikeDesert(): ArtScene = ArtScene(
         L(284.1f, 131.7f, P_cab6daf8, S(0xFF0B3550L), S(0xFFCFE6F2L)),
         L(284.4f, 158.9f, P_de0884f1, S(0xFFFFFFFFL), S(0xFFEEF6F8L)),
         L(304f, 111f, P_b13f1c45, S(0xFFFF7A3DL), S(0xFFFF8F52L)),
-        l_fa30b535(),
+        l_3e028706(),
         N(324.8f, 142.8f, P_63397a81, S(0xFFFFF0C9L)),
-        l_cefa3fda(),
+        l_fe4050e6(),
         N(286.6f, 141.5f, P_8491e7d5, S(0xFFFF5A52L)),
     ),
     parts = listOf(
@@ -1781,8 +1804,8 @@ private fun waterOpenWaterCoast(): Map<Int, Pair<ArtPaint?, ArtPaint?>> = mapOf(
         11 to (S(0xFF3B8099L) to S(0xFF1C4460L)),
         13 to (S(0xFF2D6B86L) to S(0xFF15354EL)),
         15 to (S(0xFF1F5573L) to S(0xFF0E263BL)),
-        28 to (S(0x663B8099L) to S(0x661C4460L)),
-        31 to (S(0x803B8099L) to S(0x801C4460L)),
+        31 to (S(0x663B8099L) to S(0x661C4460L)),
+        34 to (S(0x803B8099L) to S(0x801C4460L)),
 )
 
 /** OpenWater on the water of snow: environment layer index -> (light, dark) paint, null where the layer is not there. */
@@ -1794,8 +1817,8 @@ private fun waterOpenWaterWinter(): Map<Int, Pair<ArtPaint?, ArtPaint?>> = mapOf
         11 to (S(0xFF5A86A2L) to S(0xFF1E4163L)),
         13 to (S(0xFF48728FL) to S(0xFF173351L)),
         15 to (S(0xFF355E7AL) to S(0xFF10253FL)),
-        28 to (S(0x665A86A2L) to S(0x661E4163L)),
-        31 to (S(0x805A86A2L) to S(0x801E4163L)),
+        31 to (S(0x665A86A2L) to S(0x661E4163L)),
+        34 to (S(0x805A86A2L) to S(0x801E4163L)),
 )
 
 private fun shoreCountryside(): List<ArtLayer> = listOf(
@@ -1850,7 +1873,6 @@ internal const val P_0a8c9d69 = "l0.1,1.2 -0.3,1 1.2,1.3 0.4,1 0,1.1 -0.6,1.6 -1
 internal const val P_0b881670 = "l0,-46.8 -18.2,-33.4 10.6,-21.3 -13.6,-15.2 3,-24.3 183.3,141m-365.8,0l0,-44.5 -17.5,-32.1 10.2,-20.4 -13.1,-14.6 2.9,-23.4 175.5,135m-433.2,0l0,-40.7 -16.3,-29.9 9.5,-19 -12.2,-13.6 2.7,-21.8 129.4,99.5 0,-12.1 -15.4,-28.2 9,-17.9 -11.6,-12.8 2.6,-20.5 152.1,117m-490.7,-99.9l2.6,-21.1 157.3,121 -141.5,0 0,-39.2 -15.8,-29 9.2,-18.5m-155.9,86.7l0,-43.7 -17.3,-31.7 10.1,-20.2 -13,-14.4 2.9,-23 172.9,133m-344.2,-48.3l-18.7,-34.3 10.9,-21.8 -14,-15.6 3.1,-25 188.5,145 -169.8,0"
 internal const val P_0bc6f08b = "l1440,0 0,66 -1440,0"
 internal const val P_0bc99d42 = "l64,7.7 16,1.1 16,0.3 24,-1.4 64,-7.6 16,-0.9 16,0 24,1.8 56,6.9 24,1.2 16,-0.3 16,-1.3 48,-6 16,-1.6 24,-0.8 24,1.3 64,7.6 24,1.1 16,-0.5 16,-1.3 56,-6.9 16,-1.1 16,-0.2 24,1.5 48,6 16,1.6 24,0.9 16,-0.6 16,-1.4 56,-6.9 24,-1.1 16,0.4 16,1.3 48,6 16,1.6 24,0.7 24,-1.4 64,-7.6 24,-1 24,1.1 56,6.9 16,1.4 16,0.6 16,-0.3 16,-1.3 48,-6 16,-1.6 24,-0.8 16,0.6 16,1.5 48,6.1 0,76.8 -1440,0"
-internal const val P_0be981ce = "l-0.1,1.1 -0.3,1.1 -0.5,0.9 -0.7,0.9 -0.8,0.7 -1,0.5 -1.1,0.3 -1.1,0.1 -1.1,-0.1 -1,-0.3 -1,-0.5 -0.8,-0.7 -0.7,-0.9 -0.6,-0.9 -0.3,-1.1 -0.1,-1.1 0.1,-1.1 0.3,-1 0.6,-1 0.7,-0.9 0.8,-0.7 1,-0.5 1,-0.3 1.1,-0.1 1.1,0.1 1.1,0.3 1,0.5 0.8,0.7 0.7,0.9 0.5,1 0.3,1"
 internal const val P_0c046f76 = "l-43.2,-1 15.9,-0.4 12,-0.9 12,-1.2 36,-4.5 12,-1.3 18,-1.4 14.1,-0.3 -8.4,2.8 1.2,2.4 -10.8,2.8 -22.8,2.2m240,0l-36,0.8 -43.2,-1 15.9,-0.4 12,-0.9 12,-1.2 36,-4.5 12,-1.3 18,-1.4 14.1,-0.3 -8.4,2.8 1.2,2.4 -10.8,2.8m217.2,2.2l-36,0.8 -43.2,-1 15.9,-0.4 12,-0.9 12,-1.2 36,-4.5 12,-1.3 18,-1.4 14.1,-0.3 -8.4,2.8 1.2,2.4 -10.8,2.8m181.2,3l-43.2,-1 15.9,-0.4 12,-0.9 12,-1.2 36,-4.5 12,-1.3 18,-1.4 14.1,-0.3 -8.4,2.8 1.2,2.4 -10.8,2.8 -22.8,2.2m240,0l-36,0.8 -43.2,-1 15.9,-0.4 12,-0.9 12,-1.2 36,-4.5 12,-1.3 18,-1.4 14.1,-0.3 -8.4,2.8 1.2,2.4 -10.8,2.8m217.2,2.2l-36,0.8 -43.2,-1 15.9,-0.4 12,-0.9 12,-1.2 36,-4.5 12,-1.3 18,-1.4 14.1,-0.3 -8.4,2.8 1.2,2.4 -10.8,2.8"
 internal const val P_0f843ec2 = "l-1.7,1.2 0,-45.8 3.1,9.4 2.8,6.8 -2.2,-1.6 -0.5,0.7 1.5,3.2 4.3,7.2 -3.4,-1.7 -1.1,1.2 1.6,2.7 5.6,7.8 -4.5,-1.9 -1.6,1.6 1.8,2.9 6.9,8.3 -5.4,-2 -2.9,2.4"
 internal const val P_10d238d4 = "l0.3,1.3 0.2,1.4 0.1,1.4 -0.1,1.4 -0.2,1.4 -0.3,1.4 -0.4,1 1.2,0.9 0.9,0.8 0.9,1 0.7,1 0.7,1.1 0.6,1.2 0.4,1.2 0.3,1.2 0.2,1.3 0,1.3 0,1.2 -0.2,1.3 -0.3,1.2 -0.4,1.2 -0.6,1.2 -0.7,1.1 -0.7,1 -0.9,1 -0.9,0.8 -1.1,0.8 -1,0.7 -1.2,0.5 -1.2,0.4 -1.3,0.3 -1.2,0.2 -1.3,0.1 -1.3,-0.1 -1.2,-0.2 -1.3,-0.3 -1.2,-0.4 -1.1,-0.5 -1.7,-1.1 -1.9,0.9 -1.2,0.5 -1.3,0.3 -1.4,0.2 -1.3,0.1 -1.3,-0.1 -1.4,-0.2 -1.3,-0.3 -1.2,-0.5 -1.6,-0.7 -1.2,0.9 -1,0.7 -1.2,0.5 -1.1,0.4 -1.2,0.3 -1.2,0.2 -1.4,0 -0.5,-1.3 -0.3,-1.2 -0.2,-1.2 0,-1.3 0,-1.2 0.2,-1.2 0.3,-1.2 0.4,-1.1 0.5,-1.1 0.6,-1.1 0.8,-0.9 0.8,-0.9 0.9,-0.9 1.1,-0.8 -0.4,-1.5 -0.2,-1.5 -0.1,-1.5 0.1,-1.4 0.2,-1.5 0.4,-1.4 0.5,-1.4 0.6,-1.3 0.7,-1.2 0.9,-1.2 1,-1.1 1.1,-1 1.1,-0.8 1.3,-0.8 1.3,-0.6 1.4,-0.5 1.4,-0.4 1.5,-0.2 1.4,-0.1 1.5,0.1 1.4,0.2 1.5,0.4 1.3,0.5 1.1,0.5 1.4,-1.1 1.2,-0.7 1.3,-0.6 1.3,-0.5 1.4,-0.3 1.4,-0.3 1.4,0 1.4,0 0.6,1.3"
@@ -1861,7 +1883,6 @@ internal const val P_17c1c823 = "l1.4,1.7 0.1,-0.9 0.2,-0.2 0.4,0 0.1,1.3 1.3,-1
 internal const val P_1c66da83 = "l170,-40 100,44 90,-32 100,38 64,-26 86,31 38,7.5 38,-7.5 60,-35 60,30 54,-22 65,24 95,-42 100,38 100,-44 100,44 120,-28 0,125 -1440,0"
 internal const val P_1d4d70a3 = "l0.3,0.2 0.6,0.3 0.6,0.4 0.5,0.6 0.2,0.7 0.1,0.7 -0.1,0.7 -0.2,0.7 -0.5,0.6 -0.6,0.4 -0.6,0.3 -0.7,0.1 -0.8,-0.1 -1.6,-0.8 -0.5,-0.4 -0.5,-0.6 -0.3,-0.7 0,-0.7 0,-0.7 0.3,-0.7 0.5,-0.5 0.5,-0.5 0.7,-0.3 0.7,-0.1 0.8,0.1"
 internal const val P_1eab840d = "l2.3,-1.6 2,-1.9 2.3,-0.7 2.3,0.5 2.7,-1.6 2.9,-0.4 2.3,1.3 2,-0.2 5.6,2.8 2.6,1.8"
-internal const val P_1eb6e5cb = "l92,46.5 -54.4,0 -37.6,-45.3"
 internal const val P_1fd22946 = "l0.1,0.8 0,1.8 -0.1,0.9 -0.5,1.5 1.4,1.1 0.5,0.6 0.9,1.3 0.4,0.7 0.4,1.6 0.2,1.6 0,0.8 -0.2,0.8 -0.4,1.5 -0.8,1.4 -0.5,0.7 -1.1,1.1 -1.3,0.9 -1.5,0.6 -1.6,0.3 -0.8,0.1 -0.8,-0.1 -1.6,-0.3 -1.5,-0.6 -1,-0.7 -1.2,0.6 -0.8,0.3 -1.7,0.4 -0.8,0 -0.8,0 -1.7,-0.4 -0.8,-0.3 -1,-0.4 -0.7,0.6 -0.7,0.4 -1.4,0.5 -1.5,0.3 -1.6,0 -0.7,-0.1 -1.5,-0.4 -1.3,-0.7 -1.2,-1 -0.5,-0.6 -0.9,-1.3 -0.3,-0.6 -0.5,-1.5 -0.1,-1.5 0.1,-1.6 0.5,-1.4 0.7,-1.4 1,-1.2 1.3,-1 -0.3,-1 -0.2,-1.8 0.2,-1.9 0.2,-0.9 0.7,-1.6 1.1,-1.6 1.3,-1.3 1.5,-1 1.7,-0.7 1.8,-0.4 0.9,0 1.8,0.2 0.9,0.2 1.6,0.6 0.9,-0.7 0.7,-0.4 1.7,-0.7 1.7,-0.3 1.8,0 0.8,0.1 1.7,0.5 0.8,0.4 1.5,1 0.6,0.6 0.6,0.6 1,1.5 0.4,0.8"
 internal const val P_25f91fa0 = "l-0.9,0 3.4,8.7 -1.7,0 4.2,8.6 -22.4,0 4.2,-8.6 -1.7,0 3.4,-8.7 -0.9,0 6.2,-19.9"
 internal const val P_28af41e8 = "l0.2,0 1.6,0 1.7,0.3 1.4,0.6 0.8,-0.6 0.7,-0.4 1.5,-0.7 1.6,-0.3 1.6,0 0.8,0.2 1.5,0.4 1.4,0.8 1.3,1 0.5,0.6 0.9,1.3 0.6,1.5 0.2,0.8 0.2,1.6 -0.1,0.8 -0.1,0.8 -0.4,1.4 1.2,1 1,1.1 0.7,1.3 0.4,1.4 0.1,0.7 0,1.5 -0.3,1.4 -0.4,1.1 -1.1,-0.1 -1.4,-0.3 -1.4,-0.5 -0.9,-0.6 -1.1,0.5 -0.7,0.3 -1.5,0.3 -0.8,0 -0.8,0 -1.5,-0.3 -0.7,-0.3 -0.9,-0.4 -1.3,0.9 -1.3,0.5 -1.4,0.3 -1.4,0 -1.3,-0.3 -1.3,-0.5 -0.6,-0.4 -1.1,-0.9 -0.9,-1 -0.3,-0.6 -0.6,-1.3 -0.3,-1.4 0,-1.4 0.3,-1.4 0.6,-1.3 0.3,-0.6 0.9,-1 1.2,-1 -0.4,-1.7 0,-1.7 0.3,-1.6"
@@ -1875,8 +1896,6 @@ internal const val P_45f24dd4 = "l0,0.2 -0.2,0.3 -0.2,0.1 -0.3,0.1 -0.3,-0.1 -0.
 internal const val P_48551f8c = "l0.3,0 0.3,0.1 4.1,5.3 0.2,-2.7 0.1,-0.3 0.4,-0.4 0.3,-0.2 0.6,0 0.5,0.2 0.3,0.4 0.1,0.3 0.1,3.4 4.1,-6 0.3,-0.1 0.3,0 0.2,0.1 0.3,0.3 -0.1,0.5 -5,8.6 0.2,12.5 -0.4,0.9 -0.4,0.4 -0.6,0.3 -0.9,0.1 -0.9,-0.4 -0.6,-0.7 -0.2,-0.6 0.9,-13.9 -4.9,-7.2 -0.1,-0.3 0.1,-0.3 0.2,-0.2"
 internal const val P_4d8f91f4 = "l0,5 -2,0 0,-5"
 internal const val P_4f20cf7c = "l0.3,0 0.2,0.1 3.8,4.8 0.2,-2.4 0.1,-0.3 0.3,-0.4 0.5,-0.2 0.3,0 0.5,0.2 0.3,0.4 0.1,0.3 0.1,3.1 3.7,-5.5 0.2,-0.1 0.3,0 0.2,0.1 0.2,0.3 0,0.4 -4.6,7.9 0.2,11.4 -0.3,0.8 -0.4,0.4 -0.5,0.3 -0.9,0 -0.8,-0.3 -0.4,-0.4 -0.3,-0.8 0.8,-12.7 -4.5,-6.6 -0.1,-0.3 0.1,-0.2 0.2,-0.2"
-internal const val P_4fc6ed3d = "l-0.1,0.5 -0.3,0.4 -0.4,0.3 -0.5,0.1 -0.4,-0.1 -0.5,-0.3 -0.2,-0.4 -0.1,-0.5 0.1,-0.5 0.2,-0.4 0.5,-0.2 0.4,-0.1 0.5,0.1 0.4,0.2 0.3,0.4"
-internal const val P_5059d1cf = "l-0.4,1 -1.2,1 -1.9,0.9 -2.7,0.9 -3.3,0.8 -3.8,0.6 -9.1,1 -10,0.3 -10,-0.3 -4.7,-0.4 -8.2,-1.2 -3.3,-0.8 -2.6,-0.9 -2,-0.9 -1.2,-1 -0.4,-1 0.4,-1 1.2,-1 2,-0.9 2.6,-0.9 3.3,-0.8 8.2,-1.2 4.7,-0.4 10,-0.3 10,0.3 4.7,0.4 8.2,1.2 3.3,0.8 2.7,0.9 1.9,0.9 1.2,1"
 internal const val P_51aa23fb = "l0,0.9 -0.2,0.8 0.9,1 0.3,1.5 -0.4,1.3 -1,0.9 -1.3,0.3 -0.8,-0.1 -0.8,-0.4 -1.5,0.4 -1.4,-0.4 -1,0.5 -1,0.1 -1.2,-0.4 -0.8,-0.9 -0.3,-0.8 0,-1 0.4,-0.9 0.8,-0.7 -0.2,-1 0.2,-0.9 0.5,-1.1 1,-0.7 1.4,-0.4 1.5,0.3 1.1,-0.6 1.4,0 0.8,0.3 0.7,0.5 0.6,0.7"
 internal const val P_52312f02 = "l-1.2,1.5 -3.2,0 4.5,-10.8 4.9,-14.9 4.9,14.9 4.5,10.8 -3.5,-2.6 -0.8,1.3 2.4,5 6.9,11.4 -5.5,-2.7 -1.7,1.9 2.4,4.3 8.9,12.4 -7,-2.9 -2.6,2.4 2.9,4.6 10.9,13.3 -8.6,-3.2 -4.6,3.8 -6.8,-3.8 -5.9,3.8 -6.8,-3.8 -5,3.2 -7.7,0 10.9,-13.3 4.2,-6.7 -0.5,-0.3 -4.1,2.9 -6.3,0 8.9,-12.4 3.4,-6.1 -0.1,-0.1 -3.2,2.7 -4.9,0 6.9,-11.4"
 internal const val P_556c75fd = "l0.2,0 1.6,0 1.7,0.3 1.4,0.6 0.8,-0.6 0.7,-0.4 1.5,-0.7 1.6,-0.3 1.6,0 1.6,0.3 1.4,0.7 0.7,0.4 1.3,1 1,1.2 0.4,0.7 0.6,1.5 0.2,0.8 0.2,1.6 -0.1,0.8 -0.1,0.8 -0.4,1.4 1.2,1 1,1.1 0.7,1.3 0.4,1.4 0.1,0.7 0,1.5 -0.3,1.4 -0.4,1.1 -1.1,-0.1 -1.4,-0.3 -1.4,-0.5 -0.9,-0.6 -1.1,0.5 -0.7,0.3 -1.5,0.3 -0.8,0 -0.8,0 -1.5,-0.3 -0.7,-0.3 -0.9,-0.4 -1.3,0.9 -1.3,0.5 -1.4,0.3 -1.4,0 -1.3,-0.3 -1.3,-0.5 -0.6,-0.4 -1.1,-0.9 -0.9,-1 -0.3,-0.6 -0.6,-1.3 -0.3,-1.4 0,-1.4 0.3,-1.4 0.6,-1.3 0.3,-0.6 0.9,-1 1.2,-1 -0.4,-1.7 0,-1.7 0.3,-1.6"
@@ -1884,7 +1903,6 @@ internal const val P_55d6d36c = "l0.2,0.1 1.7,2.1 0.2,-1.2 0.2,-0.2 0.5,0 0.2,0.
 internal const val P_5bc91a7f = "l-0.2,1.5 0.9,0.9 0.3,1.5 -0.4,1.1 -0.9,0.8 -1.2,0.3 -0.8,-0.1 -0.7,-0.4 -1.4,0.4 -1.3,-0.3 -0.9,0.5 -0.9,0 -1.1,-0.3 -0.8,-0.9 -0.3,-0.9 0.1,-0.7 0.3,-0.9 0.7,-0.7 -0.1,-0.8 0.1,-0.9 0.5,-0.9 0.9,-0.8 1.4,-0.3 1.3,0.3 1,-0.5 1.3,-0.1 1.4,0.7"
 internal const val P_5c7529ee = "l16,1.3 16,0.4 24,-1 24,-2.7 64,-9.9 24,-2.1 16,-0.3 16,0.6 24,2.3 56,8.8 24,3 24,1.3 16,-0.3 16,-1 16,-1.9 56,-8.8 16,-2.1 16,-1.3 16,-0.6 16,0.3 24,2.1 56,8.7 24,3.2 24,1.6 16,0 16,-0.9 16,-1.6 72,-11 24,-2.1 16,-0.3 16,0.6 24,2.3 56,8.8 16,2.1 24,1.9 16,0.3 16,-0.7 24,-2.5 56,-8.8 16,-2.1 16,-1.3 16,-0.6 16,0.3 16,1.2 24,3.1 56,8.8 24,2.2 16,0.4 16,-0.4 24,-2.2 56,-8.8 24,-3.1 24,-1.4 24,0.5 16,1.3 24,3.3 0,105.8 -1440,0"
 internal const val P_5cd198cf = "l120,-30 100,48 110,-50 120,44 62,-26 86,36.5 40,8 40,-8 68,-37.5 52,23 46,-16 76,28 100,-48 100,44 120,-48 100,46 100,-26 0,125 -1440,0"
-internal const val P_5da35afd = "l1.5,1.1 1.2,1.5 0.8,1.6 0.4,0.9 0.3,1.9 -0.1,1.9 -0.4,1.8 -0.9,1.7 -1.1,1.5 -1.5,1.2 -1.6,0.8 -1.8,0.6 -1.9,0.1 -1,-0.1 -1.8,-0.4 -1.7,-0.9 0.6,0.1 0.7,-0.2 1.4,-0.9 1,-1 1.1,-1.3 1.1,-1.4 1,-1.6 1,-1.6 0.8,-1.6 0.6,-1.5 0.5,-1.4 0.2,-1.6 -0.1,-0.8"
 internal const val P_62626cd6 = "l-0.3,1.4 1.2,1.3 0.4,1.7 -0.2,1.4 -1.1,1.4 -0.9,0.5 -1.3,0.3 -1.1,-0.2 -1.1,-0.5 -0.8,0.4 -1.1,0.1 -1.1,-0.1 -0.8,-0.4 -0.9,0.6 -1.3,0.3 -0.3,-1.1 0.1,-1.3 0.7,-1.2 0.7,-0.7 -0.2,-1.2 0.2,-1.2 0.5,-1 0.8,-0.9 1.1,-0.6 1.1,-0.3 1.2,0 1.1,0.4 1,-0.7 1.2,-0.3 0.7,0"
 internal const val P_6324f1b1 = "l-1.6,0 5.9,15.1 -2.8,0 7.1,15.2 -38.8,0 7.1,-15.2 -2.8,0 5.9,-15.1 -1.6,0 10.8,-34.5"
 internal const val P_63a211dd = "l-3.5,5.7 -3.5,0 -0.1,-0.4 0,-0.3 2.1,-4.1 0.2,-0.2 0.3,-0.2 4,-0.6"
@@ -1895,9 +1913,7 @@ internal const val P_6b79231d = "l10,-4 8,-6 8,-2 12,-8 12,-3 16,-7 30,-4 50,-3 
 internal const val P_6efed589 = "l6.2,19.9 -0.9,0 3.4,8.7 -1.7,0 4.2,8.6 -11.2,0"
 internal const val P_70393846 = "l16,1 16,0.4 24,-0.8 24,-2.2 64,-8 24,-1.7 16,-0.3 16,0.5 24,1.9 56,7.1 24,2.4 24,1.1 16,-0.2 16,-0.9 16,-1.5 72,-8.8 16,-1.1 16,-0.5 16,0.3 24,1.7 56,7 24,2.6 24,1.3 16,0 16,-0.7 16,-1.4 72,-8.8 24,-1.7 16,-0.3 16,0.5 24,1.9 72,8.8 24,1.6 16,0.2 16,-0.6 24,-2 72,-8.8 16,-1.1 16,-0.5 16,0.3 16,0.9 24,2.5 56,7.1 24,1.8 16,0.4 16,-0.4 24,-1.8 64,-8 24,-2.1 24,-0.7 24,0.9 32,3.3 0,103.8 -1440,0"
 internal const val P_71263fa5 = "l6.2,-19.9 0,37.2 -11.2,0 4.2,-8.6 -1.7,0 3.4,-8.7"
-internal const val P_7a368085 = "l81.2,46.5 -32.7,0 -48.5,-45.3"
 internal const val P_7a689dfc = "l-1.1,-0.3 0,-11 4.9,14.9 4.5,10.8 -3.5,-2.6 -0.2,0.2 -0.9,-2.2 -1.4,-0.4 -0.9,-0.9 -0.3,-1.3 0.3,-1.3 0.8,-0.8 -1.7,-5.2m3.4,20.4l0.3,-0.4 -3,-6.2 -0.6,0.1 -1.3,-0.3 -0.3,-0.4 1,-1.3 2.9,3.1 1.1,-1.8 2.4,5 6.9,11.4 -5.5,-2.7 -1.6,-2.7 -1.4,-0.3 -0.9,-0.9 -0.4,-1.3m-2.4,6.1l-1.1,-0.3 0.6,-0.6 1,0.8m5.3,11l-1,-1 -0.3,-1.3 0.3,-1.3 0.1,0 -4,-7.2 2.9,2.3 1.2,-1.4 2.4,4.3 8.9,12.4 -6.6,-2.8 -2.3,-3.2 -0.3,-0.5m-6.6,4.2l-1,-0.3 0.5,-0.3 0.9,0.5m8.7,12.9l-0.5,-0.8 -1.2,-0.3 -1,-0.9 -0.3,-1.3 0.2,-1 -5.1,-8.1 3.9,2.5 1.1,-1.1 2.9,4.6 10.9,13.3 -7.5,-2.8"
-internal const val P_7b5239d3 = "l-5.7,-0.2 -0.3,-0.2 -0.1,-0.4 0.2,-0.3 0.3,-0.1 5.7,0.2 0.4,0.2 0,0.4 -0.1,0.3"
 internal const val P_7cb6866c = "l0.3,0 0.2,0.1 3.8,4.8 0.2,-2.4 0.1,-0.3 0.3,-0.4 0.5,-0.2 0.3,0 0.5,0.2 0.2,0.3 0.2,0.4 0.1,3.1 3.7,-5.5 0.2,-0.1 0.3,0 0.2,0.1 0.2,0.3 0,0.4 -4.6,7.9 0.2,11.4 -0.1,0.5 -0.4,0.5 -0.7,0.5 -0.9,0 -0.8,-0.3 -0.4,-0.4 -0.3,-0.8 0.8,-12.7 -4.5,-6.6 -0.1,-0.3 0.1,-0.2 0.2,-0.2"
 internal const val P_81690d2b = "l0,-0.7 0.1,-0.5 1,-1.6 0.1,-0.4 0,-0.2 -0.2,-0.4 -2.3,-3 -0.2,-0.6 0.1,-0.5 0.4,-0.5 4.1,-3.6 0.2,-0.3 0.3,-0.8 0.3,-0.4 0.5,-0.5 0.7,-0.4 0.2,-0.4 0.5,-1.8 -0.1,-0.4 -0.4,-0.7 -0.2,-0.6 -0.1,-0.6 0,-0.6 0.2,-0.9 0.5,-0.8 0.7,-0.7 0.9,-0.4 0.6,-0.1 0.6,0 0.9,0.2 0.9,0.5 0.6,0.7 0.3,0.6 0.2,0.9 0,0.9 -0.3,0.9 -0.6,0.8 -1.2,0.9 -0.2,0.4 -0.2,1.3 0.1,0.6 0.6,0.8 0.3,0.7 0,0.5 -0.1,2 0.8,2.7 0.4,0.3 0.6,0.1 3.9,-1.2 0.6,-0.4 0.5,-0.1 0.4,0 0.4,0.2 0.3,0.4 0.1,0.4 0,0.3 -0.1,0.4 -0.2,0.3 -0.3,0.3 -1,0.2 -5.9,2.4 -0.6,0.2 -0.4,0.2 -0.2,0.4 0.1,1.3 0.3,0.4 5.9,4.9 0.3,0.3 0.2,0.5 0.1,0.6 -0.1,0.6 -3.2,8.3 0.1,0.5 0.3,0.3 2.2,0.9 0.2,0.1 0.2,0.3 0,0.3 0,0.3 -0.2,0.2 -0.4,0.2 -5.8,0.5 -0.4,-0.1 -0.4,-0.3 -0.1,-0.3 0.1,-0.4 0.9,-1.5 0.2,-0.4 2,-7.9 0,-0.5 -0.2,-0.4 -0.2,-0.2 -4.8,-3.1 -0.3,-0.1 -0.4,0 -0.4,0.1 -0.3,0.4 -3.8,6.5 -6.3,7.6 -0.2,0.3 0,0.4 0.8,3.2 0,0.3 -0.2,0.4 -0.3,0.2 -0.4,0 -0.4,-0.3 -3.7,-4.5 -0.1,-0.3 0,-0.4 0.2,-0.4 0.3,-0.2 1.4,-0.1 0.5,-0.3 5,-7.9 2.7,-6.2 0.1,-0.5"
 internal const val P_8201c447 = "l-51.8,0 0.8,-4.7 1.8,-4.8 2.7,-4.3 3.5,-3.7 4.1,-3 4.6,-2.1 5,-1.2 3.4,-0.2 5.1,0.5 4.8,1.5 4.5,2.4 2.7,2.1 3.5,3.7 2.7,4.3 1.8,4.8"
@@ -1909,14 +1925,12 @@ internal const val P_8f6bd1c6 = "l-0.2,1 0.9,0.9 0.3,1.2 -0.2,1 -0.7,1 -0.7,0.3 
 internal const val P_907ae273 = "l-1.6,1 0,-41.7 2.8,8.6 2.6,6.2 -2,-1.5 -0.5,0.7 1.4,2.9 3.9,6.5 -3.1,-1.5 -1,1.1 1.4,2.4 5.1,7.2 -4,-1.7 -1.5,1.4 1.7,2.6 6.2,7.6 -4.9,-1.8 -2.6,2.2"
 internal const val P_90c79dff = "l0.4,0 0.5,0.1 0.2,0.4 0.1,0.4 -0.6,24.1 16.5,-23.3 0.5,-0.3 0.5,0 0.5,0.3 0.2,0.6 -0.2,0.5 -17.6,28.1 -0.5,19.1 -0.3,0.8 -0.2,0.4 -0.7,0.7 -0.8,0.4 -0.9,0.2 -0.5,-0.1 -0.8,-0.3 -0.8,-0.5 -0.5,-0.8 -0.3,-0.8 -0.1,-0.5 2.3,-18.6 -19,-26.7 -0.1,-0.6 0.1,-0.4 0.4,-0.4 0.5,-0.1 0.6,0.2 18.4,23.2 1.6,-25.3 0.2,-0.6"
 internal const val P_918ebedb = "l0.2,1.4 0.1,1.4 -0.1,1.4 -0.2,1.4 -0.3,1.4 -0.4,1 1.2,0.9 0.9,0.8 0.9,1 0.7,1 0.7,1.1 0.6,1.2 0.4,1.2 0.3,1.2 0.2,1.3 0,1.3 0,1.2 -0.2,1.3 -0.3,1.2 -0.4,1.2 -0.6,1.2 -0.7,1.1 -0.7,1 -0.9,1 -0.9,0.8 -1.1,0.8 -1,0.7 -1.2,0.5 -1.2,0.4 -1.3,0.3 -1.2,0.2 -1.3,0.1 -1.3,-0.1 -1.2,-0.2 -1.3,-0.3 -1.2,-0.4 -1.1,-0.5 -1.7,-1.1 -1.9,0.9 -1.2,0.5 -1.3,0.3 -1.4,0.2 -1.3,0.1 -1.3,-0.1 -1.4,-0.2 -1.3,-0.3 -1.2,-0.5 -1.6,-0.7 -1.2,0.9 -1,0.7 -1.2,0.5 -1.1,0.4 -1.2,0.3 -1.2,0.2 -1.2,0 -1.2,0 -1.2,-0.2 -1.2,-0.3 -1.2,-0.4 -1.1,-0.5 -1,-0.7 -1,-0.7 -0.9,-0.8 -0.8,-0.9 -0.7,-1 -0.7,-1 -0.5,-1.1 -0.4,-1.2 -0.3,-1.2 -0.2,-1.2 0,-1.2 0,-1.2 0.2,-1.2 0.3,-1.2 0.4,-1.2 0.5,-1.1 0.7,-1 0.7,-1 0.8,-0.9 0.9,-0.8 1.1,-0.8 -0.4,-1.6 -0.2,-1.4 -0.1,-1.5 0.1,-1.5 0.2,-1.4 0.4,-1.4 0.5,-1.4 0.6,-1.3 0.8,-1.3 0.8,-1.2 1,-1 1.1,-1 1.2,-0.9 1.2,-0.8 1.3,-0.6 1.4,-0.5 1.4,-0.3 1.5,-0.2 1.4,-0.1 1.5,0.1 1.5,0.2 1.4,0.3 1.4,0.5 1,0.5 1.5,-1.1 1.2,-0.7 1.2,-0.6 1.3,-0.5 1.4,-0.3 1.4,-0.2 1.4,-0.1 1.4,0.1 1.4,0.2 1.3,0.3 1.4,0.5 1.2,0.6 1.2,0.7 1.2,0.9 1,0.9 0.9,1 0.9,1.2 0.7,1.2 0.6,1.2 0.5,1.4"
-internal const val P_91b06494 = "l84.4,43 -49.9,0 -34.5,-41.8"
 internal const val P_93ae5e92 = "l-2.7,1.8 0,-72.7 4.9,14.9 4.5,10.8 -3.5,-2.6 -0.8,1.3 2.4,5 6.9,11.4 -5.5,-2.7 -1.7,1.9 2.4,4.3 8.9,12.4 -7,-2.9 -2.6,2.4 2.9,4.6 10.9,13.3 -8.6,-3.2 -4.6,3.8"
 internal const val P_942ae7b5 = "l-0.7,-0.2 0,-6.9 3.1,9.4 2.8,6.8 -2.2,-1.6 -0.1,0.1 -0.6,-1.4 -0.8,-0.2 -0.6,-0.6 -0.2,-0.8 0.2,-0.8 0.5,-0.6 -1.1,-3.2m2.1,12.8l0.2,-0.2 -1.8,-4 -0.4,0.1 -0.8,-0.2 -0.2,-0.2 0.6,-0.8 1.8,1.9 0.7,-1.2 1.5,3.2 4.3,7.2 -3.4,-1.7 -1,-1.7 -0.9,-0.2 -0.6,-0.6 -0.2,-0.8m-1.5,3.9l-0.7,-0.2 0.4,-0.4 0.6,0.5m3.3,6.9l-0.6,-0.6 -0.2,-0.8 0.3,-0.9 -2.5,-4.5 1.8,1.4 0.7,-0.8 1.6,2.7 5.6,7.8 -4.2,-1.7 -1.6,-2.4m-4.2,2.6l-0.6,-0.1 0.3,-0.3 0.5,0.4m5.5,8.1l-0.3,-0.5 -0.8,-0.2 -0.6,-0.6 -0.2,-0.8 0.2,-0.6 -3.3,-5.1 2.5,1.6 0.7,-0.7 1.8,2.9 6.9,8.3 -4.7,-1.7"
 internal const val P_9cb4e73e = "l-0.4,-0.1 -4.4,-4.4 -9.5,-3 -0.1,-0.1 0,-0.1 0.2,-0.1 9.9,2.3 2.2,2 -2,-3.4 -8.4,-4.4 -0.1,-0.2 0.1,-0.1 0.2,0 8.9,3.8 2.8,4.3 -0.7,-2.8 -4.1,-3.8 0,-0.2 0.2,0 3.4,2.4 -0.9,-2.9 -6.1,-6.5 0,-0.2 0,-0.1 0.1,0 0.2,0 6.7,6.2 2.4,6.5 -0.5,-3.7 -1.9,-5 0.1,-0.2 0.2,0.1 2.7,4.8 0.7,4.5 0.6,-6.1 1.4,-6 0.2,0 0.1,0.1 -0.7,6 -0.1,1.9 0.4,-1.9 3.2,-5.6 0.2,-0.1 0.2,0.2 -2.6,5.9 -0.3,1.8 3.8,-3.9 0.2,0 0.1,0.2 -0.7,0.9 7.9,-5.3 0.2,0.1 0.1,0.1 -0.1,0.1 -7.7,6.1 -1.7,4 1.6,-2.5 0.2,-0.2 9.3,-4.2 0.2,0 0.1,0.2 -0.1,0.1 -8.9,4.8 -1.9,3.2 6.7,-1.5 0.2,0.1 -0.1,0.2 -6.6,2.3 -2.2,3.1 -0.2,0.2 -0.3,0.1m0.7,-7.4l-0.6,2.6 2.3,-4.9"
 internal const val P_9e05a9c1 = "l2.6,-1.6 2.1,-2.2 2.6,-0.7 2.5,0.5 2.9,-1.7 3.2,-0.4 2.6,1.4 2.1,-0.3 6.2,3.1 2.9,1.9"
 internal const val P_9ea59e77 = "l644.3,0.1 37.3,-0.6 41.5,-1.6 33.1,-2.6 14.1,-2 18.1,-3.7 14.1,-3.8 5.4,-2 3.6,-2.1 9.1,-6.4 13.2,-6.7 9,-3.5 14.4,-3.7 17.9,-3.3 20.8,-2.9 0.2,1.6 -10.2,1.5 -13.6,3 -17.5,5.5 -9.6,4.1 -7.3,4.7 -10.5,9.1 -7.5,9.9 -6.2,5.3 -13.7,6.8 -11.5,4.5 -20.9,5.9 -16,3 -26.7,3.1 -31,1.9 -23.7,0.7 -39.6,0.3 -630.6,-0.1"
 internal const val P_a207a90e = "l0.3,0.7 -0.3,0.7 -0.8,0.5 -1.1,0.2 -1.1,-0.2 -0.8,-0.5 -0.3,-0.7 0.3,-0.7 0.8,-0.5 1.1,-0.2 1.1,0.2m142.2,19.8l1,0.6 0.3,0.8 -0.3,0.8 -1,0.6 -1.3,0.2 -1.3,-0.2 -1,-0.6 -0.3,-0.8 0.3,-0.8 1,-0.6 1.3,-0.2m8.8,1.7l0.6,0.4 0.2,0.5 -0.2,0.5 -0.6,0.4 -0.8,0.1 -0.8,-0.1 -0.6,-0.4 -0.2,-0.5 0.2,-0.5 0.6,-0.4 0.8,-0.1"
-internal const val P_a2cf22f0 = "l74.4,43 -29.9,0 -44.5,-41.8"
 internal const val P_a604c4e7 = "l0,50.3 -1440,0 0,-41.2 24,-1.6 56,-6.3 24,-1.6 16,-0.3 24,1 72,7.6 16,1.1 16,0.3 16,-0.4 16,-1.1 64,-7 16,-1.1 16,-0.4 16,0.3 16,1 64,7 16,1.2 16,0.5 16,-0.2 16,-0.9 64,-7 16,-1.2 16,-0.7 16,0.2 16,0.8 72,7.6 16,1.1 16,0.3 16,-0.4 16,-1.1 64,-7 16,-1.1 16,-0.4 16,0.3 16,1 64,7 16,1.2 16,0.5 16,-0.2 16,-0.9 64,-7 16,-1.2 16,-0.7 16,0.2 16,0.8 72,7.6 16,1.1 16,0.3 16,-0.4 16,-1.1 56,-6.2 16,-1.4 24,-0.9"
 internal const val P_ae847b79 = "l1.2,2.6 -4.1,0 1.1,-2.6 -0.6,0 1.5,-5.2 1.5,5.2m-13,0.6l1.1,2.6 -4,0 1.1,-2.6 -0.6,0 1.5,-5.2 1.5,5.2m-9.1,0.6l1.1,2.7 -4.1,0 1.1,-2.7 -0.6,0 1.5,-5.2 1.5,5.2m29.1,-0.5l-0.4,0 0.8,1.8 -2.8,0 0.8,-1.8 -0.4,0 1,-3.6m9.7,5.7l0.8,-1.8 -0.4,0 1,-3.4 1,3.4 -0.4,0 0.7,1.8m-46.4,-0.9l1,2.5 -3.9,0 1.1,-2.5 -0.5,0 1.4,-4.9 1.4,4.9m20.1,-0.7l0.7,1.6 -2.5,0 0.7,-1.6 -0.4,0 0.9,-3.2 0.9,3.2m49.2,1.7l0.8,1.8 -2.8,0 0.8,-1.8 -0.4,0 1,-3.5 1,3.5m3.8,0.3l0.8,2 -3,0 0.8,-2 -0.4,0 1.1,-3.9 1.1,3.9m-85.1,1l-0.3,0 0.7,1.5 -2.4,0 0.6,-1.5 -0.3,0 0.9,-3m-31.8,9.1l1.1,-2.6 -0.6,0 1.5,-5 1.5,5 -0.6,0 1.1,2.6m-4.4,-0.8l0.5,1.3 -2.1,0 0.6,-1.3 -0.3,0 0.8,-2.7 0.8,2.7m-4.7,0.4l0.7,1.7 -2.6,0 0.7,-1.7 -0.3,0 0.9,-3.3 0.9,3.3m-22.7,2.9l0.9,2.3 -3.4,0 0.9,-2.3 -0.5,0 1.3,-4.3 1.2,4.3m-11.6,1l1.1,2.7 -4.1,0 1.1,-2.7 -0.5,0 1.4,-5.1 1.5,5.1m6.9,0.3l0.5,1.4 -2.1,0 0.6,-1.4 -0.3,0 0.8,-2.7 0.7,2.7m-16.8,3.1l0.9,-2.2 -0.4,0 1.2,-4.3 1.2,4.3 -0.4,0 0.9,2.2m166.7,-13.7l-0.5,0 1,2.3 -3.6,0 1,-2.3 -0.5,0 1.3,-4.5m11,8.7l0.9,-2.2 -0.5,0 1.2,-4.1 1.2,4.1 -0.4,0 0.9,2.2m-9.5,-2.7l0.6,1.4 -2.2,0 0.6,-1.4 -0.3,0 0.8,-2.7 0.8,2.7m2.3,2l0.6,-1.4 -0.3,0 0.7,-2.6 0.8,2.6 -0.3,0 0.6,1.4m15.7,0.2l-0.6,0 1.5,-5.2 1.5,5.2 -0.6,0 1.1,2.7 -4.1,0m5.6,0.9l1.1,-2.6 -0.6,0 1.5,-5.1 1.5,5.1 -0.6,0 1.1,2.6m139.8,-1l-0.4,0 0.8,2 -3,0 0.8,-2 -0.4,0 1.1,-3.8m-131.4,4.4l0.8,1.8 -2.9,0 0.8,-1.8 -0.4,0 1,-3.6 1.1,3.6m9.1,0.8l1.1,2.5 -3.9,0 1.1,-2.5 -0.6,0 1.4,-4.9 1.5,4.9m116.9,-0.2l0.7,1.6 -2.4,0 0.6,-1.6 -0.3,0 0.9,-3 0.8,3m-112.6,3.9l1.1,-2.6 -0.6,0 1.5,-5.1 1.5,5.1 -0.6,0 1.1,2.6m-14,-3.4l0.6,1.5 -2.3,0 0.6,-1.5 -0.3,0 0.9,-2.9 0.8,2.9m98.3,4.2l1,-2.2 -0.5,0 1.2,-4.3 1.3,4.3 -0.5,0 0.9,2.2m-92.9,-2.8l0.6,1.5 -2.3,0 0.6,-1.5 -0.3,0 0.9,-2.9 0.8,2.9m7,2.8l0.9,-2.1 -0.4,0 1.1,-4.1 1.2,4.1 -0.4,0 0.8,2.1m2,0.6l0.7,-1.6 -0.4,0 0.9,-3.2 0.9,3.2 -0.3,0 0.6,1.6m72.3,-1.6l0.7,1.6 -2.4,0 0.7,-1.6 -0.3,0 0.8,-3 0.9,3m113.1,-14.8l1.1,2.6 -4.1,0 1.1,-2.6 -0.5,0 1.5,-5.2 1.4,5.2m-10.2,2.7l1,-2.4 -0.5,0 1.3,-4.7 1.4,4.7 -0.5,0 1,2.4m-8.8,0.2l1,-2.3 -0.5,0 1.3,-4.5 1.3,4.5 -0.5,0 0.9,2.3m22.2,-2.4l1,2.3 -3.5,0 1,-2.3 -0.5,0 1.3,-4.4 1.2,4.4m2.8,2.6l0.9,-2.3 -0.5,0 1.3,-4.3 1.2,4.3 -0.5,0 1,2.3m-37.4,-6.5l1.3,4.4 -0.5,0 0.9,2.3 -3.4,0 0.9,-2.3 -0.5,0m-6.9,0.4l-0.5,0 1.4,-4.7 1.3,4.7 -0.5,0 1,2.4 -3.7,0m50.9,-2.5l-0.4,0 1.2,-4.3 1.3,4.3 -0.5,0 0.9,2.2 -3.4,0m-56.6,-1.3l-0.6,0 1.4,-4.7 1.3,4.7 -0.5,0 1,2.4 -3.7,0m43.2,-5.9l0.8,2.6 -0.3,0 0.6,1.4 -2.1,0 0.5,-1.4 -0.3,0m29.4,-3.3l1.3,4.4 -0.5,0 0.9,2.3 -3.5,0 1,-2.3 -0.5,0m-4.5,-3.7l1.1,3.6 -0.4,0 0.7,1.8 -2.8,0 0.8,-1.8 -0.4,0m-78.6,2.3l0.9,2.1 -3.1,0 0.8,-2.1 -0.4,0 1.1,-3.9 1.2,3.9m-12.2,3.4l1.1,-2.7 -0.6,0 1.6,-5.2 1.5,5.2 -0.6,0 1.1,2.7m-5.2,-1.3l0.8,2 -2.9,0 0.8,-2 -0.4,0 1,-3.7 1.1,3.7m-6.2,0.6l1,2.3 -3.6,0 1,-2.3 -0.5,0 1.3,-4.6 1.3,4.6m-7.1,0.8l1.1,2.7 -4.1,0 1.1,-2.7 -0.6,0 1.6,-5.2 1.5,5.2m121.1,-1.7l1.1,-2.5 -0.5,0 1.4,-4.8 1.4,4.8 -0.6,0 1.1,2.5m-6.6,-2.8l0.8,2.1 -3.1,0 0.8,-2.1 -0.4,0 1.1,-4 1.2,4m10.7,4l1,-2.3 -0.5,0 1.3,-4.4 1.2,4.4 -0.5,0 1,2.3m10.6,-0.4l0.9,2.3 -3.4,0 0.9,-2.3 -0.5,0 1.3,-4.4 1.3,4.4m-5.2,-0.1l-0.4,0 0.7,1.6 -2.4,0 0.6,-1.6 -0.3,0 0.9,-3.1m11.7,4l-0.5,0 1,2.4 -3.7,0 1,-2.4 -0.5,0 1.4,-4.7m10.3,6.5l0.9,2.2 -3.4,0 1,-2.2 -0.5,0 1.2,-4.4 1.3,4.4m1.8,3l0.9,-2.2 -0.5,0 1.3,-4.3 1.2,4.3 -0.5,0 1,2.2m-8.8,-2.6l0.6,1.4 -2.2,0 0.6,-1.4 -0.3,0 0.8,-2.8 0.8,2.8m11.4,1.6l0.7,1.6 -2.5,0 0.7,-1.6 -0.4,0 0.9,-3.3 1,3.3m90.4,4.7l0.9,-2.1 -0.5,0 1.2,-4.2 1.2,4.2 -0.4,0 0.9,2.1m-80.4,-0.8l0.6,-1.6 -0.3,0 0.9,-3.2 0.9,3.2 -0.4,0 0.7,1.6m68.3,-0.3l-0.4,0 1.1,-3.6 1,3.6 -0.4,0 0.8,1.9 -2.8,0m-51.6,0.3l0.8,-1.9 -0.4,0 1,-3.6 1.1,3.6 -0.4,0 0.8,1.9m52.4,-0.7l0.6,-1.5 -0.3,0 0.8,-2.9 0.8,2.9 -0.3,0 0.6,1.5m-50.3,-0.6l0.7,1.7 -2.6,0 0.7,-1.7 -0.3,0 0.9,-3.3 0.9,3.3m19.6,0.5l-0.4,0 0.8,1.8 -2.7,0 0.7,-1.8 -0.3,0 0.9,-3.3m109.3,-8.5l1,-2.5 -0.5,0 1.4,-4.8 1.4,4.8 -0.5,0 1,2.5m8.8,-2.8l0.7,1.7 -2.6,0 0.7,-1.7 -0.3,0 0.9,-3.3 1,3.3m-6.1,0.5l0.8,1.8 -2.7,0 0.7,-1.8 -0.3,0 0.9,-3.3 1,3.3m-9.1,0.9l0.8,1.9 -3,0 0.8,-1.9 -0.4,0 1.1,-3.9 1.1,3.9m-14,3.4l1.1,-2.7 -0.6,0 1.5,-5.2 1.6,5.2 -0.6,0 1.1,2.7m6,-3l-0.4,0 0.8,2.1 -3.1,0 0.9,-2.1 -0.5,0 1.2,-3.9m-13.5,7.7l0.9,-2 -0.4,0 1.1,-4 1.1,4 -0.4,0 0.8,2m-5.5,-1.4l0.9,2.2 -3.3,0 0.9,-2.2 -0.5,0 1.2,-4.2 1.3,4.2m-6.8,1.3l0.8,1.9 -2.9,0 0.8,-1.9 -0.4,0 1,-3.6 1.1,3.6m-9.5,0.9l-0.5,0 1.1,2.6 -4,0 1.1,-2.6 -0.6,0 1.5,-4.9m7,4.8l-0.3,0 0.7,1.7 -2.6,0 0.7,-1.7 -0.3,0 0.9,-3.2m-12.2,6.6l1,-2.2 -0.5,0 1.2,-4.2 1.2,4.2 -0.4,0 0.9,2.2m-8.7,-0.9l0.9,2.2 -3.3,0 0.9,-2.2 -0.5,0 1.3,-4.2 1.2,4.2m4.3,0l0.6,1.4 -2.1,0 0.6,-1.4 -0.3,0 0.8,-2.6 0.7,2.6m-11.7,1.2l-0.4,0 0.8,2.1 -3.2,0 0.9,-2.1 -0.5,0 1.2,-4.2m-3.1,5l0.8,1.8 -2.8,0 0.8,-1.8 -0.4,0 1,-3.7 1,3.7m-5.9,0.7l-0.4,0 0.8,1.9 -2.9,0 0.8,-1.9 -0.4,0 1.1,-3.7"
 internal const val P_b0c59c91 = "l-0.7,0.2 -0.1,-0.1 -0.4,1 -1.5,0 2.6,-6.2 2.8,-8.6 2.8,8.6 2.6,6.2 -2,-1.5 -0.1,0.1 -0.5,-1.3 -0.8,-0.2 -0.6,-0.5 -0.2,-0.8 0.2,-0.7 0.5,-0.5 -1,-3 -0.2,0.1 -0.8,-0.2 -0.6,-0.6 -0.2,0.7 0.6,0.5 0.1,0.8 -0.1,0.7 -0.6,0.6 -0.7,0.2 -0.2,-0.1 -0.7,2.2 0.4,0.4 0.2,0.7 -0.2,0.7 -0.2,0.3 0.9,1 -0.1,0.3 0.3,0.3 0.2,0.8 -0.2,0.7 -0.5,0.5 -0.8,0.2 -0.2,0 -1.3,2.7 0.2,0.1 0.2,0.8 -0.2,0.7 -0.6,0.5 -0.7,0.2 -0.2,0 -0.7,1.2 -2.2,0 3.9,-6.5m7.3,1l-1.7,-3.6 -0.3,0.1 -0.7,-0.2 -0.2,-0.2 0.6,-0.7 1.6,1.8 0.6,-1.1 1.4,2.9 3.9,6.5 -3.1,-1.5 -0.9,-1.6 -0.8,-0.1 -0.6,-0.6 -0.2,-0.7 0.2,-0.8m-2.2,4.1l0.4,-0.3 0.6,0.4 -0.3,0.1m-6.4,7l-0.2,0.7 -0.6,0.6 -0.7,0.1 -0.1,0 -1.3,1.8 -2.6,0 5.1,-7.2 1.9,-3.5 1.7,1.3 0.2,0.8 -0.2,0.7 -0.6,0.5 -0.7,0.2 -0.2,0 -1.9,3.3m9.3,-0.6l-0.2,-0.8 0.3,-0.7 -2.3,-4.1 1.7,1.2 0.6,-0.7 1.4,2.4 5.1,7.2 -3.8,-1.6 -1.5,-2.2 -0.7,-0.2m-3.6,2.5l0.3,-0.2 0.5,0.3 -0.2,0m-8.3,7.3l0.1,0.4 -0.2,0.7 -0.5,0.5 -0.8,0.2 -0.1,0 -1.8,2.2 -3,0 6.2,-7.6 2.5,-3.8 1.6,1 0,0.1 0.3,0.8 -0.2,0.8 -0.6,0.5 -0.7,0.2 -0.2,-0.1m10.6,3.7l-0.7,-0.1 -0.6,-0.6 -0.2,-0.7 0.2,-0.6 -3,-4.6 2.3,1.4 0.6,-0.6 1.7,2.6 6.2,7.6 -4.3,-1.6"
@@ -1957,42 +1971,33 @@ internal const val P_ec172882 = "l0.6,-0.6 0.5,0.6 -0.5,0.6m93.9,0.6l-0.9,-1 0.9
 internal const val P_f0619879 = "l80,-9.4 24,-1.6 24,-0.4 16,0.6 24,1.8 64,7.7 24,2.4 24,1.3 24,0 16,-0.7 24,-2.1 56,-6.9 24,-2.4 24,-1.5 16,-0.2 16,0.4 24,1.6 72,8.6 24,2.2 24,1.1 16,0 16,-0.6 24,-1.9 80,-9.4 24,-1.6 16,-0.4 24,0.6 24,1.8 64,7.7 24,2.4 24,1.3 16,0.2 16,-0.5 24,-1.7 64,-7.7 24,-2.4 24,-1.5 16,-0.2 16,0.4 24,1.6 88,10.2 24,1.5 16,0.3 16,-0.3 24,-1.5 88,-10.2 0,94 -1440,0"
 internal const val P_f22fac07 = "l0,5.4 -2.2,0 0,-5.4"
 internal const val P_f4497832 = "l-0.3,-0.1 -3.5,-4.6 -7.4,-3.1 -0.1,-0.2 0.2,0 5.1,1.7 -0.9,-0.5 0,-0.2 0.1,-0.1 5.2,2.2 0.2,0.2 0.4,0.7 -0.6,-1.8 -4.2,-3.6 0,-0.1 0.2,-0.1 4.6,3.3 1.1,2.6 -0.4,-2.7 -2.3,-3.8 0.1,-0.2 0.2,0.1 2.5,3.3 -0.1,-1 -1.5,-4.7 0.1,-0.2 0.1,0 2.1,4.7 0.6,4.4 0.3,-4.2 1,-4.5 0.1,-0.1 0.1,0.2 -0.1,2.2 1.3,-4 0.2,-0.1 0.1,0.2 -1.3,5.2 -0.3,4.6 0.5,-2 3.2,-3.3 0.1,0 0.1,0.1 -2.6,3.6 -0.7,3 2.7,-5 7,-4.3 0.2,0.1 -0.1,0.2 -6.5,4.5 -1.7,3.5 1.9,-2.5 8,-3.2 0.1,0.1 -0.1,0.2 -7.6,3.6 -0.3,0.5 7.6,-2.3 0.2,0.1 0,0.1 -7.6,2.9 -3.6,4.4 -0.2,0m-5.9,-4.4l0.7,0.9 -0.3,-0.7"
-internal const val P_f847cb74 = "l-0.3,0.9 -1.1,0.9 -1.8,0.9 -5.5,1.5 -7.5,1.1 -4.3,0.3 -9.2,0.3 -4.6,0 -8.9,-0.6 -7.5,-1.1 -5.4,-1.5 -1.8,-0.9 -1.1,-0.9 -0.4,-0.9 0.4,-0.9 1.1,-0.9 1.8,-0.9 5.4,-1.5 3.6,-0.6 8.2,-0.8 9.2,-0.3 4.7,0 8.8,0.6 7.5,1.1 5.5,1.5 1.8,0.9 1.1,0.9"
 internal const val P_f8de0125 = "l-0.2,-0.1 -3.2,-2.8 -6.6,-1.9 -0.1,-0.1 0.1,-0.1 6.8,1.5 2.6,2.1 -0.9,-2.1 -3.5,-2.2 0.1,-0.2 0.1,0 3.6,1.8 -0.2,-0.5 -3.3,-2.8 0,-0.2 0.1,0 3.7,2.6 0.7,1.5 -0.7,-3 -2.5,-3.9 0,-0.1 0.1,0 3,3.7 0.3,1.2 0.8,1.3 0.3,1.7 0.2,-3.3 0.6,-3.4 0.2,0 0,0.1 -0.2,4.8 1,-1.8 0.1,-0.3 3,-3.6 0.1,0 0.1,0.1 -2.6,3.8 -0.5,2 1,-2.5 4.4,-3.6 0.2,0 0,0.2 -4.1,3.8 -1.2,3.5 0.2,-0.2 0.6,-0.3 0.5,-0.6 5.3,-1.8 0.1,0 0,0.1 -3,1.3 0.2,0.1 -0.1,0.1 -2.4,1.2 -2,2.9"
 internal const val P_fa2f8d08 = "l-0.7,0.9 -1.8,0 2.6,-6.2 2.8,-8.6 2.8,8.6 2.6,6.2 -2,-1.5 -0.5,0.7 1.4,2.9 3.9,6.5 -3.1,-1.5 -1,1.1 1.4,2.4 5.1,7.2 -4,-1.7 -1.5,1.4 1.7,2.6 6.2,7.6 -4.9,-1.8 -2.6,2.2 -3.9,-2.2 -3.4,2.2 -3.9,-2.2 -2.9,1.8 -4.4,0 6.2,-7.6 2.5,-3.8 -0.4,-0.2 -2.3,1.7 -3.6,0 5.1,-7.2 1.9,-3.5 -1.8,1.5 -2.8,0 3.9,-6.5"
 internal const val P_fc225a74 = "l-23.7,0.7 -39.6,0.3 -630.6,-0.1 -0.6,-0.6 0.6,-0.6 644.4,0.1 49.5,-1 30.9,-1.9 26.7,-3.1 16,-2.9 14.4,-3.9 12.4,-4.3 15,-6.7 7.5,-4.9 4.7,-5 5.5,-7.5 10.6,-9.1 7.4,-4.7 9.6,-4.1 17.6,-5.4 13.6,-3 10.5,-1.3 -13.8,2.5 -10.1,2.4 -17.5,5.6 -9.5,4.1 -7.2,4.7 -10.3,9.1 -7.6,10 -6.3,5.3 -13.8,6.8 -11.5,4.5 -20.9,6 -16.1,3 -26.7,3.1m-55.3,-23.4l-39.1,0.3 -630.6,-0.1 -0.6,-0.6 0.6,-0.6 644.3,0.1 37.3,-0.6 41.5,-1.6 33,-2.6 14.1,-2 18,-3.7 14.1,-3.8 5.4,-2 12.6,-8.4 13.2,-6.6 9.2,-3.5 10.7,-2.8 14.8,-2.9 27.9,-3.8 -31.4,5.1 -11.2,2.4 -10.6,2.8 -8.9,3.6 -13.2,6.7 -8.9,6.4 -3.7,2.1 -9.7,3.2 -15.7,4 -19.3,3.4 -14.8,1.7 -25.6,1.9"
 internal const val P_fd533721 = "l-0.6,0.8 -1.1,0.3 -0.2,-0.1 -0.7,1.6 -2.6,0 4.5,-10.8 4.9,-14.9 4.9,14.9 4.5,10.8 -3.5,-2.6 -0.2,0.2 -0.9,-2.2 -1.4,-0.4 -0.9,-0.9 -0.3,-1.3 0.3,-1.3 0.8,-0.8 -1.7,-5.2 -0.5,0.1 -1.3,-0.3 -0.9,-1 0,-0.1 -0.5,1.3 1,0.9 0.3,1.3 -0.3,1.3 -0.9,0.9 -1.3,0.4 -0.3,-0.1 -1.2,3.7 0.7,0.7 0.3,1.3 -0.3,1.3 -0.4,0.4m-2.3,12.9l-0.4,1.2 -0.9,1 -1.3,0.3 -0.3,-0.1 -1.3,2.2 -3.9,0 6.9,-11.4 2.5,-5.2 0.8,-1.1 1.8,2 -0.2,0.5 0.5,0.6 0.4,1.2 -0.4,1.3 -0.9,1 -1.3,0.3 -0.4,-0.1 -2.2,4.7 0.2,0.3m12,-3.7l-3,-6.2 -0.6,0.1 -1.3,-0.3 -0.3,-0.4 1,-1.3 2.9,3.1 1.1,-1.8 2.4,5 6.9,11.4 -5.5,-2.7 -1.6,-2.7 -1.4,-0.3 -0.9,-0.9 -0.4,-1.3 0.4,-1.3m-3.9,7.1l0.6,-0.6 1,0.8 -0.5,0.1m-11.1,12.2l-0.4,1.3 -0.9,0.9 -1.3,0.3 -0.2,0 -2.2,3 -4.6,0 8.9,-12.4 3.4,-6.1 2.5,1.9 0.4,0.3 0.3,1.3 -0.3,1.3 -1,1 -1.3,0.3 -0.3,-0.1 -3.3,5.8m16.2,-1.1l-0.3,-1.3 0.3,-1.3 0.1,0 -4,-7.2 2.9,2.3 1.2,-1.4 2.4,4.3 8.9,12.4 -6.6,-2.8 -2.3,-3.2 -0.3,-0.5 -1.3,-0.3m-6.3,4.2l0.5,-0.3 0.9,0.5 -0.4,0.1m-14.4,12.6l0.2,0.7 -0.3,1.3 -1,0.9 -1.3,0.4 -0.2,-0.1 -3.1,3.9 -5.3,0 10.9,-13.3 4.2,-6.7 3,1.9 -0.1,0.1 0.1,0.1 0.4,1.3 -0.4,1.3 -0.9,1 -1.3,0.3 -0.4,-0.1m18.5,6.4l-1.2,-0.3 -1,-0.9 -0.3,-1.3 0.2,-1 -5.1,-8.1 3.9,2.5 1.1,-1.1 2.9,4.6 10.9,13.3 -7.5,-2.8 -3.4,-4.1"
 internal const val P_fdff7a17 = "l10.8,34.5 -1.6,0 5.9,15.1 -2.8,0 7.1,15.2 -19.4,0"
 
-internal fun l_11a3214e() = N(384f, 185f, P_b469bd2f, R(344f, 185f, 40f, 7.6f, 0f to 0x33FFCB7DL, 0.6f to 0x1FFFCB7DL, 1f to 0x00FFCB7DL))
-internal fun l_15662ed4() = N(309.6f, 149.1f, P_0be981ce, R(304f, 149.1f, 5.6f, 5.6f, 0f to 0xE6FFF0C9L, 0.3f to 0x53FFF0C9L, 1f to 0x00FFF0C9L))
+internal fun l_032e29a8() = N(384f, 185f, P_b469bd2f, R(344f, 185f, 40f, 7.6f, 0f, 0f to 0x33FFCB7DL, 0.6f to 0x1FFFCB7DL, 1f to 0x00FFCB7DL))
 internal fun l_1d9a2ca9() = L(-420f, 150f, P_e31ada18, G(0f, 146f, 0f, 216f, 0f to 0xFF9FCC84L, 1f to 0xFF74B062L), G(0f, 146f, 0f, 216f, 0f to 0xFF2C5262L, 1f to 0xFF1D3B4CL))
 internal fun l_20b3e350() = L(-420f, 150f, P_e31ada18, G(0f, 146f, 0f, 216f, 0f to 0xFFA7CF86L, 1f to 0xFF6FAE5EL), G(0f, 146f, 0f, 216f, 0f to 0xFF2B4F62L, 1f to 0xFF1C3A4CL))
 internal fun l_36b59e56() = D(239.8f, 122.3f, P_52c33d9e, G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L))
-internal fun l_3a505cb1() = N(378f, 97f, P_62deb2f0, R(352f, 97f, 26f, 26f, 0f to 0x8CFFCB7DL, 0.3f to 0x32FFCB7DL, 1f to 0x00FFCB7DL))
-internal fun l_4f065fd3() = N(401.2f, 195f, P_5059d1cf, R(368.8f, 195f, 32.4f, 6.5f, 0f to 0x42E9F1FFL, 1f to 0x00E9F1FFL))
-internal fun l_58ea4718() = N(339.5f, 89f, P_509506b1, G(0f, 86f, 0f, 184f, 0f to 0x4CFFCB7DL, 0.6f to 0x12FFCB7DL, 1f to 0x00FFCB7DL))
+internal fun l_402de8d7() = N(378f, 97f, P_62deb2f0, R(352f, 97f, 26f, 26f, 0f, 0f to 0x8CFFCB7DL, 0.3f to 0x32FFCB7DL, 1f to 0x00FFCB7DL))
+internal fun l_4e2d3e5f() = N(351.4f, 97f, P_af5a0a02, R(352f, 97f, 96f, 23.8f, 90f, 0f to 0x5CFFCB7DL, 0.5f to 0x30FFCB7DL, 1f to 0x00FFCB7DL))
 internal fun l_58fa6b3b() = L(-420f, 150f, P_e31ada18, G(0f, 146f, 0f, 216f, 0f to 0xFFF4C98AL, 1f to 0xFFE3A963L), G(0f, 146f, 0f, 216f, 0f to 0xFF54506EL, 1f to 0xFF3B3956L))
 internal fun l_6770b70f() = D(237.9f, 124f, P_8201c447, G(0f, 98f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L))
 internal fun l_69edd124() = L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFEEF6FBL, 0.6f to 0xFFD3E8F4L, 1f to 0xFFF8DCC0L), G(0f, 0f, 0f, 124f, 0f to 0xFF0A1434L, 0.6f to 0xFF1A2C5EL, 1f to 0xFF484482L))
-internal fun l_6a5f8c08() = N(276f, 159f, P_91b06494, G(276f, 159.6f, 335.4f, 202f, 0f to 0x2AE9F1FFL, 0.5f to 0x1CE9F1FFL, 1f to 0x06E9F1FFL))
+internal fun l_75cb1018() = N(370f, 89f, P_62deb2f0, R(344f, 89f, 26f, 26f, 0f, 0f to 0x8CFFCB7DL, 0.3f to 0x32FFCB7DL, 1f to 0x00FFCB7DL))
 internal fun l_76df67f4() = L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFF3F8FAL, 0.6f to 0xFFDDEEF3L, 1f to 0xFFFBE2C8L), G(0f, 0f, 0f, 124f, 0f to 0xFF0A1434L, 0.6f to 0xFF1A2C5EL, 1f to 0xFF484482L))
-internal fun l_7f2fbedf() = N(276f, 159f, P_a2cf22f0, G(276f, 159.6f, 335.4f, 202f, 0f to 0x2EE9F1FFL, 0.5f to 0x1FE9F1FFL, 1f to 0x06E9F1FFL))
 internal fun l_818e2a02() = L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFF3F7F8L, 0.6f to 0xFFDCEAF0L, 1f to 0xFFF7D9C4L), G(0f, 0f, 0f, 124f, 0f to 0xFF0A1434L, 0.6f to 0xFF1A2C5EL, 1f to 0xFF484482L))
+internal fun l_94926257() = N(392f, 193f, P_b469bd2f, R(352f, 193f, 40f, 7.6f, 0f, 0f to 0x33FFCB7DL, 0.6f to 0x1FFFCB7DL, 1f to 0x00FFCB7DL))
 internal fun l_a74644ea() = D(229.9f, 124f, P_7980662b, G(0f, 100f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L))
-internal fun l_a9167ffe() = N(304f, 148.5f, P_7a368085, G(304f, 149.1f, 368.8f, 195f, 0f to 0x2EE9F1FFL, 0.5f to 0x1FE9F1FFL, 1f to 0x06E9F1FFL))
+internal fun l_afc04ee3() = N(232f, 83f, P_3a854a11, R(196f, 83f, 36f, 36f, 0f, 0.2f to 0x57A9C1EAL, 0.5f to 0x21A9C1EAL, 1f to 0x00A9C1EAL))
 internal fun l_b16027ed() = D(223.8f, 122.3f, P_52c33d9e, G(0f, 96f, 0f, 124f, 0f to 0xFFFFD27AL, 1f to 0xFFFF9F66L))
 internal fun l_b4add2d5() = D(234.3f, 124f, P_11540fd5, G(0f, 101.6f, 0f, 124f, 0f to 0xFFFFE0A6L, 1f to 0xFFFFB48CL))
-internal fun l_b8a21d34() = N(392f, 193f, P_b469bd2f, R(352f, 193f, 40f, 7.6f, 0f to 0x33FFCB7DL, 0.6f to 0x1FFFCB7DL, 1f to 0x00FFCB7DL))
-internal fun l_c140ff2d() = N(232f, 83f, P_3a854a11, R(196f, 83f, 36f, 36f, 0.2f to 0x57A9C1EAL, 0.5f to 0x21A9C1EAL, 1f to 0x00A9C1EAL))
-internal fun l_c35151b7() = N(281.2f, 159.6f, P_fbd1c74d, R(276f, 159.6f, 5.1f, 5.1f, 0f to 0xE6FFF0C9L, 0.3f to 0x53FFF0C9L, 1f to 0x00FFF0C9L))
-internal fun l_c6f204f7() = N(365.1f, 202f, P_f847cb74, R(335.4f, 202f, 29.7f, 5.9f, 0f to 0x42E9F1FFL, 1f to 0x00E9F1FFL))
+internal fun l_bc5aba68() = N(343.4f, 89f, P_af5a0a02, R(344f, 89f, 96f, 23.8f, 90f, 0f to 0x5CFFCB7DL, 0.5f to 0x30FFCB7DL, 1f to 0x00FFCB7DL))
 internal fun l_cbe5c6c4() = L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFFFF4E2L, 0.6f to 0xFFFFDDB2L, 1f to 0xFFFFBE8EL), G(0f, 0f, 0f, 124f, 0f to 0xFF0A1434L, 0.6f to 0xFF1A2C5EL, 1f to 0xFF484482L))
-internal fun l_ccf95e17() = N(304f, 148.5f, P_1eb6e5cb, G(304f, 149.1f, 368.8f, 195f, 0f to 0x2AE9F1FFL, 0.5f to 0x1CE9F1FFL, 1f to 0x06E9F1FFL))
-internal fun l_e1eb1f08() = N(370f, 89f, P_62deb2f0, R(344f, 89f, 26f, 26f, 0f to 0x8CFFCB7DL, 0.3f to 0x32FFCB7DL, 1f to 0x00FFCB7DL))
 internal fun l_e7787b93() = N(204.8f, 128.1f, P_8d6f85e4, G(0f, 124f, 0f, 216f, 0f to 0x9EDCE7F8L, 1f to 0x38DCE7F8L))
 internal fun l_ea0e534e() = D(472.1f, 123.9f, P_e240dcfc, G(0f, 91.8f, 0f, 124f, 0f to 0xFFFFC24BL, 1f to 0xFFFF7A3DL))
 internal fun l_eca2c605() = L(-420f, 150f, P_e31ada18, G(0f, 146f, 0f, 216f, 0f to 0xFFFFFFFFL, 1f to 0xFFE1EAF4L), G(0f, 146f, 0f, 216f, 0f to 0xFF3B517EL, 1f to 0xFF2D4170L))
 internal fun l_f0682380() = L(1020f, 124f, P_3d2b6b55, G(0f, 124f, 0f, 150f, 0f to 0xFF2F6F8CL, 0.5f to 0xFF4F9AAEL, 0.8f to 0xFF8CC6CBL, 1f to 0xFFCFE6E1L), G(0f, 124f, 0f, 150f, 0f to 0xFF1A4566L, 0.5f to 0xFF225070L, 0.8f to 0xFF2C5B79L, 1f to 0xFF386883L))
-internal fun l_f82759cf() = N(347.5f, 97f, P_509506b1, G(0f, 94f, 0f, 192f, 0f to 0x4CFFCB7DL, 0.6f to 0x12FFCB7DL, 1f to 0x00FFCB7DL))
 internal fun l_fa982630() = L(1020f, -2f, P_1d17a137, G(0f, 0f, 0f, 124f, 0f to 0xFFEEF3F9L, 0.6f to 0xFFD8E4F0L, 1f to 0xFFF2D4D6L), G(0f, 0f, 0f, 124f, 0f to 0xFF0B1638L, 0.6f to 0xFF1D3264L, 1f to 0xFF4A5189L))

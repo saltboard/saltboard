@@ -167,6 +167,7 @@ private fun DrawScope.drawBackdrop(p: SharePalette, horizon: Float, covers: Shar
             fx += w * 0.12f
         }
     }
+    if (p.night) drawMoonStripes(w * 0.72f, horizonY, texts)
 }
 
 /** The sun on the horizon, cut by the water. */
@@ -185,7 +186,13 @@ private fun DrawScope.drawMoon(disc: Pair<Color, Color>, center: Offset, radius:
     val (dark, lit) = disc
     val glow = radius * MOON_GLOW
     drawCircle(
-        Brush.radialGradient(listOf(lit.copy(alpha = 0.3f), Color.Transparent), center, glow),
+        Brush.radialGradient(
+            0f to MOONLIGHT.copy(alpha = 0.4f),
+            0.45f to MOONLIGHT.copy(alpha = 0.13f),
+            1f to MOONLIGHT.copy(alpha = 0f),
+            center = center,
+            radius = glow,
+        ),
         glow,
         center,
     )
@@ -208,7 +215,40 @@ private fun DrawScope.drawMoon(disc: Pair<Color, Color>, center: Offset, radius:
 /** How much of the moon's width is lit, how far it leans (degrees) and how many radii its light reaches. */
 private const val MOON_LIT = 0.36f
 private const val MOON_TILT = 32f
-private const val MOON_GLOW = 3f
+private const val MOON_GLOW = 4f
+
+/** The blue light of the moon in the air and on the water. */
+private val MOONLIGHT = Color(0xFFA9C1EA)
+
+/** The stripes of moonlight on the water: (how far below the horizon, half its width), shares of the width. */
+private val MOON_STRIPES = listOf(
+    0.022f to 0.030f,
+    0.043f to 0.044f,
+    0.066f to 0.024f,
+    0.091f to 0.039f,
+    0.118f to 0.050f,
+    0.147f to 0.027f,
+)
+
+/** The path of light on the water straight under the moon at [x], clear of the [texts]. */
+private fun DrawScope.drawMoonStripes(x: Float, horizonY: Float, texts: List<SceneBox>) {
+    val thick = size.width * 0.007f
+    MOON_STRIPES.forEachIndexed { i, (below, half) ->
+        val y = horizonY + below * size.width
+        val middle = x + (if (i % 2 == 0) 1 else -1) * size.width * 0.005f
+        val from = middle - half * size.width
+        val to = middle + half * size.width
+        if (texts.none(SceneBox(from, y, to, y).grown(thick)::overlaps)) {
+            drawLine(
+                MOONLIGHT.copy(alpha = 0.55f),
+                Offset(from, y),
+                Offset(to, y),
+                strokeWidth = thick,
+                cap = StrokeCap.Round,
+            )
+        }
+    }
+}
 
 /** A fixed scatter of small stars in the upper sky, clear of the [texts]. */
 private fun DrawScope.drawStars(horizonY: Float, texts: List<SceneBox>) {

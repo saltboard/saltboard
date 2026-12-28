@@ -99,7 +99,7 @@ class ArtDrawingTest {
         ).brush()
         assertTrue(gradient is LinearGradient)
         val glow = listOf(0f to 0xFFFFFFFF, 1f to 0x00FFFFFFL)
-        assertTrue(ArtPaint.Radial(5f, 6f, 20f, 4f, glow).brush() is ShaderBrush)
+        assertTrue(ArtPaint.Radial(5f, 6f, 20f, 4f, 30f, glow).brush() is ShaderBrush)
     }
 
     @Test

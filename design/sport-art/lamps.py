@@ -12,7 +12,9 @@ from shapely import affinity
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
-from art import lin, rad, solid, stroke
+from art import X0, X1, rad, solid, stroke
+
+LOWEST = 212  # no light reaches the scene's bottom row (`art.check_bottom_row`)
 
 BULB, WARM, WHITE = '#FFF0C9', '#FFCB7D', '#E9F1FF'  # the lamp itself, the light of a street lamp, that of floodlights and headlamps
 POST, POST_LIT = '#58658C', '#8F9BC0'
@@ -32,6 +34,20 @@ def glow(sc, x, y, r, colour=WARM, a=0.55):
     sc.add(oval(x, y, r, r, 8), rad(x, y, r, r, (0, colour, a), (0.3, colour, 0.36 * a), (1, colour, 0)))
 
 
+def cone(sc, x, y, tx, ty, spread, a, colour=WHITE):
+    """The light in the air from a lamp at (x, y) towards (tx, ty). It fades along its way and towards its sides, which open by [spread]
+    degrees each, so it has no edge that one could see: it is dark before the shape ends."""
+    reach, way = math.hypot(tx - x, ty - y), math.atan2(ty - y, tx - x)
+    side = math.tan(math.radians(spread))
+
+    def at(along, across):
+        return (x + math.cos(way) * along - math.sin(way) * across, y + math.sin(way) * along + math.cos(way) * across)
+
+    end = 1.02 * reach
+    sc.add(Polygon([at(0, -0.6), at(end, -0.6 - end * side), at(end, 0.6 + end * side), at(0, 0.6)]).intersection(box(X0, 0, X1, LOWEST)),
+           rad(x, y, reach, 0.72 * reach * side, (0, colour, a), (0.5, colour, 0.52 * a), (1, colour, 0), turn=math.degrees(way)))
+
+
 def street_lamp(sc, x, y, h=92):
     """A lamp [h] high whose foot stands at (x, y) on the far side of a path, with its light on the path."""
     head = y - h
@@ -39,7 +55,7 @@ def street_lamp(sc, x, y, h=92):
     cap = Polygon([(x - 6.2, head + 1.6), (x - 3.4, head - 1.4), (x + 3.4, head - 1.4), (x + 6.2, head + 1.6)]).buffer(0.4)
     with sc.only('dark'), sc.part('Lamp', whole=post.union(cap)):
         pool(sc, x, y + 7, 40, 7.6)
-        sc.add(Polygon([(x - 4.5, head + 3), (x + 4.5, head + 3), (x + 27, y + 6), (x - 27, y + 6)]), lin(0, head, 0, y + 6, (0, WARM, 0.30), (0.6, WARM, 0.07), (1, WARM, 0.0)))
+        cone(sc, x, head + 3, x, y + 7, 19, 0.36, WARM)
         glow(sc, x, head + 3, 26)
         sc.add(post, solid(POST))
         sc.add(cap, solid(POST_LIT))
@@ -53,8 +69,7 @@ def floodlight(sc, x, y, h, to):
     mast = Polygon([(x - 1.3, y), (x - 0.7, head), (x + 0.7, head), (x + 1.3, y)])
     frame = unary_union([box(x - 7.6, head + dy - 0.7, x + 7.6, head + dy + 0.7) for dy in (0, 4.8)] + [box(px - 0.5, head, px + 0.5, head + 4.8) for px in (x - 5.4, x + 5.4)])
     with sc.only('dark'), sc.part('Lamp', whole=mast.union(frame.buffer(1.5))):
-        sc.add(Polygon([(x - to * 7, head + 2), (x + to * 7, head + 2), (x + to * 60, y + 8), (x + to * 2, y + 8)]),
-               lin(x, head, x + to * 30, y + 8, (0, WHITE, 0.26), (0.55, WHITE, 0.07), (1, WHITE, 0.0)))
+        cone(sc, x, head + 2.4, x + to * 38, y + 10, 21, 0.34)
         glow(sc, x, head + 2.2, 30, WHITE)
         sc.add(mast, solid(POST))
         sc.add(frame, solid(POST))
@@ -63,16 +78,14 @@ def floodlight(sc, x, y, h, to):
 
 def beam(sc, x, y, ahead, ground, facing=1, slope=0.0):
     """The soft cone of a lamp at (x, y) that shines down the way: it meets the ground, at row [ground] under the lamp, [ahead] units in
-    front. [slope]: how many units the ground climbs over one unit forward. Painted before the figure."""
-    far = ground - slope * ahead
-    spot = (x + facing * ahead, far)
+    front, where its pool of light lies over its end. [slope]: how many units the ground climbs over one unit forward. Painted before the
+    figure."""
+    tx, ty = x + facing * ahead, ground - slope * ahead
+    turn = -facing * math.degrees(math.atan(slope))
+    rx, ry = 0.56 * ahead, 0.13 * ahead
     with sc.only('dark'):
-        rx, ry = 0.5 * ahead, 0.1 * ahead + 0.5 * ahead * abs(slope)
-        sc.add(affinity.rotate(oval(*spot, rx, 0.1 * ahead), -facing * math.degrees(math.atan(slope)), origin=spot), rad(*spot, rx, ry, (0, WHITE, 0.26), (1, WHITE, 0)))
-        for wide, a in ((1.0, 0.11), (0.6, 0.12)):
-            near, reach = x + facing * ahead * (1 - 0.42 * wide), x + facing * ahead * (1 + 0.42 * wide)
-            cone = Polygon([(x, y - 0.6), (reach, far - slope * 0.42 * ahead * wide), (near, far + slope * 0.42 * ahead * wide), (x, y + 0.6)]).buffer(0)
-            sc.add(cone, lin(x, y, *spot, (0, WHITE, 1.5 * a), (0.45, WHITE, a), (1, WHITE, 0.2 * a)))
+        cone(sc, x, y, tx + (tx - x) * 0.08, ty + (ty - y) * 0.08, 17, 0.42)
+        sc.add(affinity.rotate(oval(tx, ty, rx, ry), turn, origin=(tx, ty)), rad(tx, ty, rx, ry, (0, WHITE, 0.3), (0.5, WHITE, 0.17), (1, WHITE, 0), turn=turn))
 
 
 def spark(sc, x, y, r, colour=BULB):
@@ -83,12 +96,19 @@ def spark(sc, x, y, r, colour=BULB):
 
 
 @contextlib.contextmanager
-def headlamp(sc, body, h, ground, slope=0.0, ahead=1.35):
+def headlamp(sc, body, h, ground, slope=0.0, ahead=1.35, spare=False):
     """A person of height [h] with a lamp on the forehead, who faces right: its cone lies behind all that is painted inside the block, the
-    lamp in front of it. [ground] and [slope]: see `beam`."""
+    lamp in front of it. [ground] and [slope]: see `beam`. [spare]: only for an image that has no room for a street lamp or the moon."""
     x, y = body.head[0] + 0.062 * h, body.head[1] - 0.026 * h
-    beam(sc, x, y, ahead * h, ground, slope=slope)
+    band = stroke([(body.head[0] - 0.055 * h, y - 0.004 * h), (x, y)], 0.022 * h)
+
+    def light():
+        return sc.part('Headlamp', whole=band) if spare else contextlib.nullcontext()
+
+    with light():
+        beam(sc, x, y, ahead * h, ground, slope=slope)
     yield
-    with sc.only('dark'), sc.finely():
-        sc.add(stroke([(body.head[0] - 0.055 * h, y - 0.004 * h), (x, y)], 0.022 * h), solid('#2A3357'))
-    spark(sc, x, y, 0.026 * h)
+    with light():
+        with sc.only('dark'), sc.finely():
+            sc.add(band, solid('#2A3357'))
+        spark(sc, x, y, 0.026 * h)

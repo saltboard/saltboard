@@ -58,7 +58,8 @@ figure, palm or tree that returns with the same size and seed, and move it by wh
 **Outlines are curves.** The data holds points; the app and the previews join them by curves (`curved` in `out.py`, `SceneOutline.kt`), at each point
 in the direction of the circle through it and its neighbours. So a circle of a few points is round. A turn of more than 40 degrees is a corner, and an edge
 that a curve would leave by more than 0.2 units (0.6 in the landscape) is straight: an arm, a line of a court, a ridge. `SceneOutlineTest` checks the sun, the moon and
-the waves.
+the waves. The data holds whole tenths, and that rounding dents a small circle with many points: `disc` and `arc` in `art.py` take few points that lie close to the
+grid, painted `with sc.exactly()`.
 
 ## Night
 
@@ -72,8 +73,9 @@ by day only (`docs/ux-art.md` §7.7). Rules, checked by `check_night` in `sky.py
 - figure and gear keep 3:1 to what is behind them. A new night colour for the ground has a luminance of about 0.1 or less, one behind a rider too.
 
 A lamp is a part of its own kind (`lamps.street_lamp`, `lamps.floodlight`): its post and head have to be whole, its light may run out of the picture. A beam
-(`lamps.headlamp`, `lamps.beam`) is painted before the figure, so that it never lies on it. Soft light is a radial paint (`rad` in `art.py`), not a stack of
-circles.
+(`lamps.headlamp`, `lamps.beam`) is painted before the figure, so that it never lies on it; a `spare` headlamp is shown only in an image without the moon and a
+lamp. Soft light is a radial paint (`rad` in `art.py`), which may be a turned oval, not a stack of circles. A cone is dark before its shape ends (`lamps.cone`), so it
+has no visible edge.
 
 ## Figure rules
 
@@ -236,7 +238,7 @@ The share image moves the sun and the props of a scene, so each scene says what 
 - `sc.figure`, `sc.mark(…, group=…)` and `sc.mark_line` add to the **core**, which is always whole: every person and all gear,
   splashes and shadows included. The core is the same in every setting, except for a sport with a scene of its own on inland water (`INLAND` in
   `water_shore.py`); `kt_core` in `out.py` fails generation otherwise.
-- `with sc.part(kind, …):` makes one **part** of all that is painted inside: `Lamp`, `Prop`, `Landmark`, `Scenery` or `Window`. A new
+- `with sc.part(kind, …):` makes one **part** of all that is painted inside: `Lamp`, `Headlamp`, `Prop`, `Landmark`, `Scenery` or `Window`. A new
   palm, tree, buoy or building is always a part, and stands on ground that is level enough to move sideways; on a slope it
   is `Scenery`, which stays.
 - `sc.sky_light` and `sc.reflected` mark the sun and the moon and their reflections.

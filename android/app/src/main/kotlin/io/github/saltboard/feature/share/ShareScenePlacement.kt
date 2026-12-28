@@ -196,6 +196,8 @@ private class PartPlacer(
         settle(ScenePartKind.Lamp, blocks = true) { part ->
             nearest(part, 1f, taken)?.takeIf { abs(it.dx) <= LAMP_REACH }
         }
+        val dark = parts.indices.none { parts[it].kind in LIGHTS && places[it] != null }
+        settle(ScenePartKind.Headlamp, blocks = false) { STAYS.takeIf { dark } }
         settle(ScenePartKind.Scenery, blocks = false) { part ->
             STAYS.takeIf { isWhole(part.box) && suns.none(part.box::overlaps) }
         }
@@ -241,6 +243,7 @@ private class PartPlacer(
         val STAYS = ScenePartPlace(0f, 1f)
 
         val IN_THE_SKY = listOf(ScenePartKind.Sun, ScenePartKind.Moon)
+        val LIGHTS = IN_THE_SKY + ScenePartKind.Lamp
 
         /** What a box that fills its space exactly may stick out by rounding. */
         const val ROUNDING_PX = 0.5f

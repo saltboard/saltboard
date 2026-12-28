@@ -308,7 +308,7 @@ The share image shows a scene in four proportions, so a scene is not one fixed p
 
 - **the core** (`Scene.mark`, `figure`, `mark_line`): the figure and its gear, one box per group, always whole;
 - **parts** (`Scene.part`, `sky_light`), which the image may move or leave out: `Sun` or `Moon` with its reflection, `Lamp` (a street lamp or a floodlight
-  with its light), `Prop` (palm, tree, rock,
+  with its light), `Headlamp` (only in an image without the moon and a `Lamp`), `Prop` (palm, tree, rock,
   buoy), `Landmark` (summit flag, the glass wall behind the padel player), `Scenery` (the small trees of a row) and `Window` (of the hall);
 - where the sun and the moon may stand (`light_spans`): a hill or peak may rise over at most 40 % of the sun, and evenly, as at a real
   sunset, and over nothing of the moon.
@@ -329,12 +329,14 @@ lamps at night (`Scene.only` in `design/sport-art/`, `ArtScene.under` in the app
 - **Moonlight** makes everything a little blue. A path of light lies on the water straight under the moon. Snow is blue, with darker tracks and shadows.
 - **Lamps** where people use them: street lamps along the promenade, the park path and the roads near people (not in the mountains and the desert, and not on
   the beach); floodlights over tennis, padel, pickleball and the track; a headlamp for trail running, hiking, ski touring, snowshoeing and cross-country
-  skiing, and for running and walking in the mountains and the desert; a white and a red light on every bike. Water sports, downhill skiing and ice
+  skiing, and for running and walking in the mountains and the desert; a white and a red light on every bike.
+  Where an image has room for neither a lamp nor the moon, as under a map, runners, walkers and skaters wear a headlamp too. A beam has no hard edge: it fades along its way
+  and to its sides, with its pool of light over its end. Water sports, downhill skiing and ice
   skating have only the moon.
-- **Halls** are lit by their lamps; their windows show the night sky with a few stars.
+- **Halls** are lit by their lamps; their windows show the night sky with a few stars. A lamp that the edge of the image would cut is left out.
 - **Readable:** the figure and the colours of its gear keep 3:1 to what is behind them along most of their outline (a person at least 80 %, gear
-  60 %; the rest crosses court lines, snow tracks, spray or other gear), in every setting and on every pool of light. Sails and
-  wings are dimmer at night, because the rider stands before them.
+  60 %; the rest crosses court lines, snow tracks, spray or other gear), in every setting and on every pool of light. A sail and
+  a wing keep their colours and are deeper in the part before which the rider stands. Buoys are dim and stand clear of the moonlight, so that none looks like a sun.
 
 `NightSceneTest` checks these rules, `ShareScenePlacementTest` the composition under both lights. **Outlines** are curves through the points of the data
 (`SceneOutline.kt`), so a sun is round and a wave smooth in a full-size image (`SceneOutlineTest`).

@@ -5,19 +5,14 @@
 
 A scene has both, each in its own light (`Scene.only`), and the app draws the ones of the light that it asks for (docs/ux-art.md
 7.7). The moon stands above the place of the sun, so the lit sides and the shadows of a scene are right for both. It is the moon of
-the beach on the Steps card (`steps_beach.crescent`)."""
+the beach on the Steps card."""
 import math
-import os
 import random
-import sys
 
-from shapely.geometry import Point, box
+from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
-from art import HORIZON, PAL, VH, X0, X1, lin, opaque, rad, solid, stroke
-
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'surf-scene'))
-from steps_beach import crescent  # noqa: E402
+from art import HORIZON, PAL, VH, X0, X1, arc, disc, lin, opaque, rad, solid, stroke
 
 # ------------------------------------------------------------------ the sun
 def sun_glint(sc, sun_x, bottom):
@@ -37,18 +32,33 @@ MOON_R = 9.0  # the sun has 21 to 32
 GLOW = 36.0  # how far its light reaches in the air
 MOON_Y = 83.0  # so that a post, which begins at row 65 or above, shows it whole
 MOON = dict(disc='#F3E7C4', dark='#4C5C94', halo='#A9C1EA', glint='#DCE7F8')
-LIT, TILT = 0.36, 32  # how much of its width is lit, and how far it leans: its light comes from below the horizon
+LIT = 0.36  # how much of its width is lit
+TILT = math.degrees(math.atan2(3, 4))  # how far it leans, as its light comes from below the horizon; so its tips lie on the grid of the data
+
+
+def crescent(x, y):
+    """The lit part of the moon at (x, y), like that of `steps_beach.crescent`: its outer edge is half a circle, its inner one half an ellipse
+    on the same diameter."""
+    c, s = math.cos(math.radians(TILT)), math.sin(math.radians(TILT))
+
+    def edge(width):
+        def at(t):
+            across, along = width * math.cos(math.radians(t)), MOON_R * math.sin(math.radians(t))
+            return x + across * c - along * s, y + across * s + along * c
+        return at
+
+    return Polygon(arc(edge(MOON_R), -90, 90, 12) + arc(edge(MOON_R * (1 - 2 * LIT)), 90, -90, 12)[1:-1])
 
 
 def moon(sc, x):
     """The moon over [x]: its light in the air, the whole disc a little lighter than the sky, so that no star shines through its dark
     part, and the part that is lit."""
-    disc = Point(x, MOON_Y).buffer(MOON_R, quad_segs=16)
-    with sc.only('dark'), sc.finely():
+    whole = disc(x, MOON_Y, MOON_R)
+    with sc.only('dark'), sc.exactly():
         sc.add(Point(x, MOON_Y).buffer(GLOW, quad_segs=8), rad(x, MOON_Y, GLOW, GLOW, *[(at, MOON['halo'], a) for at, a in ((0.2, 0.34), (0.45, 0.13), (1, 0))]))
-        sc.add(disc, solid(MOON['dark']))
-        sc.add(crescent(x, MOON_Y, MOON_R, LIT, TILT), solid(MOON['disc']))
-        sc.sky_light('Moon', disc, layers=3, room=box(x - 14, MOON_Y - MOON_R, x + 14, MOON_Y + MOON_R))  # the light on the water is whole too
+        sc.add(whole, solid(MOON['dark']))
+        sc.add(crescent(x, MOON_Y), solid(MOON['disc']))
+        sc.sky_light('Moon', whole, layers=3, room=box(x - 14, MOON_Y - MOON_R, x + 14, MOON_Y + MOON_R))  # the light on the water is whole too
 
 
 GLADE = ((3.5, 7), (7.5, 10), (12, 5.5), (17, 9), (23, 12), (30, 6), (38, 12.5), (47, 8), (57, 13.5), (68, 7), (79, 11))
@@ -83,7 +93,7 @@ def star_field():
         taken.append((x, y))
         big = len(taken) % 5 == 0
         size = r.uniform(0.8, 1.05) if big else r.uniform(0.45, 0.7)
-        (large if big else small).append(Point(x, y).buffer(size, quad_segs=2 if big else 1))
+        (large if big else small).append(Point(x, y).buffer(size, quad_segs=3 if big else 1))
     return unary_union(small), unary_union(large)
 
 
