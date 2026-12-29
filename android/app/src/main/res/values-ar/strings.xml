@@ -112,6 +112,15 @@
     <string name="settings_email">راسل المطوّر عبر البريد الإلكتروني</string>
     <string name="settings_clear_cache">مسح البيانات المحفوظة</string>
     <string name="settings_cache_cleared">تم مسح البيانات المحفوظة. تبقى الجلسات المدمجة كما هي.</string>
+    <string name="settings_clear_cache_hint">يحمّل بياناتك من Garmin من جديد. تبقى الإعدادات والجلسات المدمجة.</string>
+    <string name="settings_reset">إعادة الضبط إلى الإعدادات الافتراضية</string>
+    <string name="settings_reset_hint">يعيد ضبط كل الإعدادات ويمسح البيانات المحفوظة. يبقى تسجيل دخولك كما هو.</string>
+    <string name="settings_reset_title">إعادة الضبط إلى الإعدادات الافتراضية؟</string>
+    <string name="settings_reset_text">سيؤدي هذا إلى إعادة ضبط كل الإعدادات، بما فيها لغة التطبيق، ومسح البيانات المحفوظة التي ستُحمَّل من جديد عند الاتصال بالإنترنت. يبقى تسجيل دخولك كما هو، وتبقى الجلسات المدمجة مدمجة.</string>
+    <string name="settings_reset_weight">سيظهر وزنك من جديد.</string>
+    <string name="settings_reset_confirm">إعادة الضبط</string>
+    <string name="settings_reset_done">أُعيد ضبط الإعدادات ومُسحت البيانات المحفوظة</string>
+    <string name="settings_not_complete">لم يكتمل كل شيء. حاول مرة أخرى.</string>
     <string name="settings_log_out">تسجيل الخروج</string>
     <string name="settings_log_out_title">تسجيل الخروج؟</string>
     <string name="settings_log_out_text">سيؤدي هذا إلى إزالة مفتاح API وجميع البيانات المحفوظة ومعلومات الجلسات المدمجة من هذا الهاتف. تبقى أنشطتك في Garmin Connect.</string>

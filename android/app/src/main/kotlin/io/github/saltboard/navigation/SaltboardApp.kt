@@ -40,6 +40,7 @@ import io.github.saltboard.core.ui.translucent.rememberTranslucentQuality
 import io.github.saltboard.core.ui.windowWidthDp
 import io.github.saltboard.data.auth.AuthState
 import io.github.saltboard.data.prefs.AppPreferences
+import io.github.saltboard.data.reset.AppReset
 import io.github.saltboard.di.AppContainer
 import io.github.saltboard.feature.activities.ActivityFilterMemory
 import io.github.saltboard.feature.activities.ActivityFilterPersistence
@@ -86,8 +87,17 @@ fun SaltboardApp(container: AppContainer, launchRoute: Any? = null) {
         if (authState == AuthState.SignedOut) {
             // The next account starts on Today with no filter (it names this user's sports).
             rootTabName = TopLevelDestination.Today.name
-            showLoginAfterSignOut(container, navController)
+            showLoginAfterSignOut(container, navController, rootTab)
             trendsLength.value = TrendsPeriod.Week
+        }
+    }
+
+    ResetEffect(container.reset, signedIn) { complete ->
+        ActivityFilterMemory.clear()
+        trendsLength.value = TrendsPeriod.Week
+        if (complete) {
+            navController.startOver(TodayRoute, rootTab)
+            rootTabName = TopLevelDestination.Today.name
         }
     }
 
@@ -178,18 +188,48 @@ private fun StoreTabEffect(
     }
 }
 
+/**
+ * Calls [onReset] once after a "Reset to defaults", which starts anew what the navigation holds; a
+ * complete one leads to Today, where nothing leads back to Settings. The message about it comes
+ * after that. A sign-out in the meantime has done all of it, and Login has nothing to say about it.
+ */
+@Composable
+private fun ResetEffect(reset: AppReset, signedIn: Boolean, onReset: (complete: Boolean) -> Unit) {
+    val outcome by reset.outcome.collectAsStateWithLifecycle()
+    LaunchedEffect(outcome, signedIn) {
+        val done = outcome?.takeUnless { it.applied && signedIn } ?: return@LaunchedEffect
+        if (signedIn) {
+            onReset(done.complete)
+            reset.applied()
+        } else {
+            reset.messageShown()
+        }
+    }
+}
+
 /** Clears the signed-out account's navigation state and shows Login (once). */
 private suspend fun showLoginAfterSignOut(
     container: AppContainer,
     navController: NavHostController,
+    root: TopLevelDestination,
 ) {
     ActivityFilterMemory.clear()
     container.preferences.clearNavigationState()
     if (navController.currentDestination?.hasRoute(LoginRoute::class) != true) {
-        navController.navigate(LoginRoute) {
-            popUpTo(navController.graph.id) { inclusive = true }
-            launchSingleTop = true
-        }
+        navController.startOver(LoginRoute, root)
+    }
+}
+
+/**
+ * Opens [route] as the only screen, with nothing to go back to. The tabs that were left are
+ * forgotten too: otherwise each would come back with the data its ViewModel still holds. [root]
+ * is the tab the others are saved above ([navigateToTopLevel]), so it goes last.
+ */
+private fun NavHostController.startOver(route: Any, root: TopLevelDestination) {
+    TopLevelDestination.entries.sortedBy { it == root }.forEach { clearBackStack(it.route) }
+    navigate(route) {
+        popUpTo(graph.id) { inclusive = true }
+        launchSingleTop = true
     }
 }
 

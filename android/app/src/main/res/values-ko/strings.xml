@@ -99,6 +99,15 @@
     <string name="settings_email">관리자에게 이메일 보내기</string>
     <string name="settings_clear_cache">저장된 데이터 지우기</string>
     <string name="settings_cache_cleared">저장된 데이터를 지웠어요. 합친 세션은 그대로 유지돼요.</string>
+    <string name="settings_clear_cache_hint">Garmin에서 데이터를 다시 불러와요. 설정과 합친 세션은 그대로 유지돼요.</string>
+    <string name="settings_reset">기본값으로 재설정</string>
+    <string name="settings_reset_hint">모든 설정을 재설정하고 저장된 데이터를 지워요. 로그인은 유지돼요.</string>
+    <string name="settings_reset_title">기본값으로 재설정할까요?</string>
+    <string name="settings_reset_text">앱 언어를 포함한 모든 설정을 재설정하고 저장된 데이터를 지워요. 데이터는 온라인 상태가 되면 다시 불러와요. 로그인은 유지되고, 합친 세션도 그대로 유지돼요.</string>
+    <string name="settings_reset_weight">체중이 다시 표시돼요.</string>
+    <string name="settings_reset_confirm">재설정</string>
+    <string name="settings_reset_done">설정을 재설정하고 저장된 데이터를 지웠어요</string>
+    <string name="settings_not_complete">일부 작업을 완료하지 못했어요. 다시 시도해 주세요.</string>
     <string name="settings_log_out">로그아웃</string>
     <string name="settings_log_out_title">로그아웃할까요?</string>
     <string name="settings_log_out_text">이 휴대전화에서 API 키, 저장된 모든 데이터, 합친 세션 정보가 삭제돼요. 활동은 Garmin Connect에 그대로 남아요.</string>

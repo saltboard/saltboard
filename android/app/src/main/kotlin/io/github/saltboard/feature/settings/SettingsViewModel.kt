@@ -11,8 +11,9 @@ import io.github.saltboard.data.auth.SessionManager
 import io.github.saltboard.data.devlog.DeveloperOptions
 import io.github.saltboard.data.model.ColorStyle
 import io.github.saltboard.data.prefs.AppPreferences
-import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.repository.ProfilePicture
+import io.github.saltboard.data.reset.AppReset
+import io.github.saltboard.data.reset.ResetOutcome
 import io.github.saltboard.data.update.UpdateCheckMode
 import io.github.saltboard.data.update.UpdateChecker
 import kotlinx.coroutines.flow.SharingStarted
@@ -53,7 +54,7 @@ data class SettingsUiState(
 class SettingsViewModel(
     private val preferences: AppPreferences,
     private val session: SessionManager,
-    private val repository: GarminRepository,
+    private val reset: AppReset,
     /** Settings → Updates (ADR 0011); null hides the section (tests, store builds). */
     private val updates: UpdateChecker? = null,
     /** The hidden developer options (#224); null: the version taps do nothing (tests). */
@@ -159,16 +160,21 @@ class SettingsViewModel(
     }
 
     /**
-     * Clears the response cache and then the own picture, so no saved activity list can bring it
-     * back in between; then calls [onDone] (Settings shows a confirmation snackbar).
+     * "Clear saved data" ([AppReset.clearSavedData]); [onDone] gets whether all of it is gone
+     * (Settings shows a snackbar).
      */
-    fun clearCache(onDone: () -> Unit = {}) {
-        viewModelScope.launch {
-            repository.clearCache()
-            profilePicture?.clear()
-            onDone()
-        }
+    fun clearCache(onDone: (Boolean) -> Unit = {}) {
+        viewModelScope.launch { onDone(reset.clearSavedData()) }
     }
+
+    /** How the last "Reset to defaults" ended, until its message was shown. */
+    val resetOutcome: StateFlow<ResetOutcome?> = reset.outcome
+
+    /** "Reset to defaults": runs on when Settings closes; [resetOutcome] says how it ended. */
+    fun resetToDefaults() = reset.resetToDefaults()
+
+    /** The message about [resetOutcome] was shown. */
+    fun resetMessageShown() = reset.messageShown()
 
     /** Wipes key, token and cache; the app then shows Login (SessionManager.authState). */
     fun signOut() {

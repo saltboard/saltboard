@@ -91,6 +91,15 @@
     <string name="settings_email">寄電子郵件給開發者</string>
     <string name="settings_clear_cache">清除已儲存的資料</string>
     <string name="settings_cache_cleared">已清除儲存的資料。已合併的活動仍保持合併。</string>
+    <string name="settings_clear_cache_hint">從 Garmin 重新載入你的資料。設定和已合併的活動會保留。</string>
+    <string name="settings_reset">恢復預設設定</string>
+    <string name="settings_reset_hint">重設所有設定並清除已儲存的資料。你會保持登入狀態。</string>
+    <string name="settings_reset_title">要恢復預設設定嗎？</string>
+    <string name="settings_reset_text">這會重設所有設定（包括應用程式語言），並清除已儲存的資料；連上網路後會重新載入這些資料。你會保持登入狀態，已合併的活動仍保持合併。</string>
+    <string name="settings_reset_weight">體重會重新顯示。</string>
+    <string name="settings_reset_confirm">恢復</string>
+    <string name="settings_reset_done">已恢復預設設定，已清除儲存的資料</string>
+    <string name="settings_not_complete">部分操作未成功，請再試一次。</string>
     <string name="settings_log_out">登出</string>
     <string name="settings_log_out_title">要登出嗎？</string>
     <string name="settings_log_out_text">這會從這部手機上刪除你的 API 金鑰、所有已儲存的資料和合併活動的記錄。你的活動仍保留在 Garmin Connect 中。</string>

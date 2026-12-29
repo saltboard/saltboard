@@ -103,6 +103,15 @@
     <string name="settings_email">නඩත්තු කරන්නාට ඊමේල් යවන්න</string>
     <string name="settings_clear_cache">සුරැකි දත්ත මකන්න</string>
     <string name="settings_cache_cleared">සුරැකි දත්ත මකා දමන ලදී. එක් කළ සැසි එලෙසම පවතී.</string>
+    <string name="settings_clear_cache_hint">ඔබේ දත්ත Garmin වෙතින් නැවත පූරණය කරයි. සැකසීම් සහ එක් කළ සැසි එලෙසම පවතී.</string>
+    <string name="settings_reset">පෙරනිමි සැකසීම්වලට යළි සකසන්න</string>
+    <string name="settings_reset_hint">සියලු සැකසීම් යළි සකසා සුරැකි දත්ත මකයි. ඔබ පුරනය වී සිටියි.</string>
+    <string name="settings_reset_title">පෙරනිමි සැකසීම්වලට යළි සකසන්නද?</string>
+    <string name="settings_reset_text">මෙය යෙදුමේ භාෂාව ඇතුළු සියලු සැකසීම් යළි සකසා සුරැකි දත්ත මකයි. ඔබ සබැඳි වූ විට දත්ත නැවත පූරණය වේ. ඔබ පුරනය වී සිටින අතර එක් කළ සැසි එලෙසම පවතී.</string>
+    <string name="settings_reset_weight">ඔබේ බර නැවත පෙන්වනු ඇත.</string>
+    <string name="settings_reset_confirm">යළි සකසන්න</string>
+    <string name="settings_reset_done">සැකසීම් යළි සකසන ලදී, සුරැකි දත්ත මකා දමන ලදී</string>
+    <string name="settings_not_complete">සියල්ල සාර්ථක වූයේ නැත. නැවත උත්සාහ කරන්න.</string>
     <string name="settings_log_out">ගිණුමෙන් ඉවත් වන්න</string>
     <string name="settings_log_out_title">ගිණුමෙන් ඉවත් වන්නද?</string>
     <string name="settings_log_out_text">මෙය ඔබේ API යතුර, සුරැකි සියලු දත්ත සහ ඔබ එක් කළ සැසි මෙම දුරකථනයෙන් මකා දමයි. ඔබේ ව්‍යායාම Garmin Connect හි පවතී.</string>

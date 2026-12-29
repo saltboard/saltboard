@@ -91,6 +91,15 @@
     <string name="settings_email">開発者にメール</string>
     <string name="settings_clear_cache">保存済みのデータを消去</string>
     <string name="settings_cache_cleared">保存済みのデータを消去しました。結合したセッションはそのままです。</string>
+    <string name="settings_clear_cache_hint">Garmin からデータを読み込み直します。設定と結合したセッションは残ります。</string>
+    <string name="settings_reset">デフォルトに戻す</string>
+    <string name="settings_reset_hint">すべての設定をリセットし、保存済みのデータを消去します。サインインしたままです。</string>
+    <string name="settings_reset_title">デフォルトに戻しますか？</string>
+    <string name="settings_reset_text">アプリの言語を含むすべての設定をリセットし、保存済みのデータを消去します。データはオンラインになると再び読み込まれます。サインインしたままで、結合したセッションもそのままです。</string>
+    <string name="settings_reset_weight">体重が再び表示されます。</string>
+    <string name="settings_reset_confirm">リセット</string>
+    <string name="settings_reset_done">設定をリセットし、保存済みのデータを消去しました</string>
+    <string name="settings_not_complete">一部の処理が完了しませんでした。もう一度お試しください。</string>
     <string name="settings_log_out">ログアウト</string>
     <string name="settings_log_out_title">ログアウトしますか？</string>
     <string name="settings_log_out_text">このスマートフォンから API キー、保存済みのデータ、結合したセッションの記録がすべて削除されます。アクティビティは Garmin Connect に残ります。</string>

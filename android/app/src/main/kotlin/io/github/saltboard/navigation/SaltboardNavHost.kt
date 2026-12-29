@@ -55,6 +55,7 @@ import io.github.saltboard.feature.settings.LanguagePickerScreen
 import io.github.saltboard.feature.settings.LicenseTextScreen
 import io.github.saltboard.feature.settings.LicensesScreen
 import io.github.saltboard.feature.settings.SettingsScreen
+import io.github.saltboard.feature.settings.resetMessageSlot
 import io.github.saltboard.feature.share.ShareScreen
 import io.github.saltboard.feature.today.TodayScreen
 import io.github.saltboard.feature.trends.TrendsPeriod
@@ -213,6 +214,7 @@ internal fun SaltboardNavHost(
                         onOpenMetric = openMetric,
                         reselectSignal = reselects[TopLevelDestination.Today] ?: 0,
                         updateBanner = updateBannerSlot(LocalAppContainer.current.updates),
+                        message = resetMessageSlot(LocalAppContainer.current.reset),
                     )
                 }
                 destination<TrendsRoute>(controller) {

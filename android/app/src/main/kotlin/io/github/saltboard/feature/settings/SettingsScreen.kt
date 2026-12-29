@@ -59,7 +59,8 @@ private val SETTINGS_FOOTER_HEIGHT = 130.dp
 /**
  * SETTINGS (product.md "Settings"): key note + create/replace key and the profile picture, units, language (the app
  * language; the AI note and the report link for translations only), appearance, updates, legal,
- * about, the hidden developer options (once on), log out. [onOpenLanguage] opens the language
+ * about, clearing saved data and the reset to defaults, the hidden developer options (once on),
+ * log out. [onOpenLanguage] opens the language
  * picker, [onArrangeToday] the page that moves and hides the cards of Today,
  * [onOpenDeveloperOptions] the developer options; [appLanguage] is the app language the Language
  * section shows. Each section is a [SegmentedGroup].
@@ -78,20 +79,29 @@ fun SettingsScreen(
             SettingsViewModel(
                 it.preferences,
                 it.session,
-                it.repository,
+                it.reset,
                 it.updates,
                 it.developerOptions,
                 it.profilePicture,
             )
         }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val resetOutcome by viewModel.resetOutcome.collectAsStateWithLifecycle()
     var confirmSignOut by rememberSaveable { mutableStateOf(false) }
+    var confirmReset by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val clearedText = stringResource(R.string.settings_cache_cleared)
+    val notComplete = stringResource(R.string.settings_not_complete)
     val turnedOn = stringResource(R.string.dev_options_turned_on)
     val alreadyOn = stringResource(R.string.dev_options_already_on)
     val surfArt = LocalSurfArt.current
+    // A complete reset leads to Today, which says so.
+    ResetMessage(
+        resetOutcome?.takeUnless { it.complete },
+        snackbar,
+        viewModel::resetMessageShown,
+    )
 
     SaltboardSubPage(stringResource(R.string.settings_title), onBack, snackbar) {
         // With "Surf art" the footer scene runs to the bottom edge.
@@ -157,8 +167,12 @@ fun SettingsScreen(
                         ?.let { scope.launch { snackbar.showSnackbar(it) } }
                 },
                 onClearCache = {
-                    viewModel.clearCache { scope.launch { snackbar.showSnackbar(clearedText) } }
+                    viewModel.clearCache { complete ->
+                        val text = if (complete) clearedText else notComplete
+                        scope.launch { snackbar.showSnackbar(text) }
+                    }
                 },
+                onReset = { confirmReset = true },
             )
 
             // Hidden until the version is tapped 7 times (#224, docs/developer-options.md).
@@ -183,6 +197,16 @@ fun SettingsScreen(
         }
     }
 
+    if (confirmReset) {
+        ResetDialog(
+            weightHidden = !state.showWeight,
+            onReset = {
+                confirmReset = false
+                viewModel.resetToDefaults()
+            },
+            onDismiss = { confirmReset = false },
+        )
+    }
     if (confirmSignOut) {
         AlertDialog(
             onDismissRequest = { confirmSignOut = false },

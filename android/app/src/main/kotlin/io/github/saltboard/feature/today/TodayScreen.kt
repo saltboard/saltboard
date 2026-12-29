@@ -80,7 +80,8 @@ private const val VISIBLE_REFRESH_MILLIS = 10 * 60_000L
  *
  * The same screen is the pushed Day screen of the Month calendar: [initialDate] is the day, [onBack] shows a
  * back arrow (the nav bar is hidden there). [reselectSignal] changes when the Today tab is tapped
- * again: it jumps to today, or scrolls to the top when already there.
+ * again: it jumps to today, or scrolls to the top when already there. [message] says in the screen's
+ * snackbar what led here.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -95,6 +96,7 @@ fun TodayScreen(
     reselectSignal: Int = 0,
     onOpenMetric: (DetailMetric, LocalDate, DetailRange) -> Unit = { _, _, _ -> },
     updateBanner: (@Composable () -> Unit)? = null,
+    message: @Composable (SnackbarHostState) -> Unit = {},
 ) {
     val viewModel = saltboardViewModel(key = initialDate?.let { "day-$it" }) {
         TodayViewModel(
@@ -116,6 +118,7 @@ fun TodayScreen(
     // Prefetch the neighbouring days only while this screen is visible.
     VisibilityEffect(onVisible = viewModel::onVisible, onHidden = viewModel::onHidden)
     val snackbar = remember { SnackbarHostState() }
+    message(snackbar)
     val edits = viewModel.sessionEdits
     val notice by edits.notice.collectAsStateWithLifecycle()
     SessionNotices(notice, snackbar, edits::undo, edits::noticeShown, onOpenJoined)
