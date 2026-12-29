@@ -20,7 +20,7 @@ Garmin's official **Personal API**. No backend, no analytics, no Google services
 | JSON | kotlinx.serialization (`ignoreUnknownKeys`, lenient numbers) | 1.13.0 |
 | Storage | DataStore Preferences (+ Android Keystore AES/GCM for secrets), file cache | 1.3.0 |
 | Charts | Compose Canvas (`core/ui/chart`) | – |
-| Map | MapLibre Native Android + OpenFreeMap styles (no API key) | 13.8.0 |
+| Map | MapLibre Native Android + OpenFreeMap styles (no API key) | 13.8.1 |
 | Background | WorkManager (`work-runtime`, `FreshDataWorker`) | 2.12.0 |
 | DI | manual (`AppContainer`), no Hilt/KSP | |
 | Tests | JUnit 4 + kotlinx-coroutines-test, JVM unit tests | 4.13.2 |
