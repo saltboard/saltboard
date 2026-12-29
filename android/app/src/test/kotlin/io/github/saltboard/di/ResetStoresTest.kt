@@ -12,6 +12,8 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import io.github.saltboard.core.ui.AppLanguage
 import io.github.saltboard.core.ui.map.MapEngine
+import io.github.saltboard.data.devlog.NetworkLogEntry
+import io.github.saltboard.data.devlog.NetworkLogLevel
 import io.github.saltboard.data.update.DataStoreUpdateStore
 import io.github.saltboard.qa.PreferenceSchema
 import io.github.saltboard.testing.FakeAppLanguage
@@ -88,6 +90,10 @@ class ResetStoresTest {
         File(cache, "share/synthetic.png").writeText("image")
         val container = TestContainer()
         assertEquals("the settings are there", true, container.preferences.surfMode.first())
+        container.developerOptions.setEnabled(true)
+        container.networkLog.add(LOGGED)
+        assertEquals(NetworkLogLevel.Basic, container.networkLog.level.value)
+        assertEquals(1, container.networkLog.entries.value.size)
 
         container.reset.resetToDefaults()
         val outcome = withTimeout(WAIT_MILLIS) { container.reset.outcome.first { it != null } }
@@ -95,6 +101,8 @@ class ResetStoresTest {
         assertEquals(true, outcome?.complete)
         assertEquals("pl", outcome?.leavingLanguage)
         assertNull(language.choice())
+        assertEquals(NetworkLogLevel.Off, container.networkLog.level.value)
+        assertEquals(emptyList<NetworkLogEntry>(), container.networkLog.entries.value)
         kept.zip(before).forEach { (file, bytes) ->
             assertArrayEquals(file.name, bytes, file.readBytes())
         }
@@ -198,6 +206,14 @@ class ResetStoresTest {
     private companion object {
         const val WAIT_MILLIS = 20_000L
         const val GOES = "goes"
+
+        val LOGGED = NetworkLogEntry(
+            level = NetworkLogLevel.Basic,
+            kind = NetworkLogEntry.Kind.Request,
+            method = "GET",
+            target = "/synthetic",
+            status = 200,
+        )
 
         val MAIN = listOf(
             File("src/main/kotlin/io/github/saltboard"),

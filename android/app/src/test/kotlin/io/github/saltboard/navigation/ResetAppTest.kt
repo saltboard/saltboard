@@ -12,11 +12,13 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextInput
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.data.model.ColorStyle
@@ -50,7 +52,8 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * "Reset to defaults" in the whole app: Today opens with the defaults and nothing behind it, the
- * tabs start anew, and the message shows once, also when the language or the window changes.
+ * tabs start anew, and the message shows once, also when the language or the window changes. The
+ * tabs start anew after a sign-out, too.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -99,16 +102,38 @@ class ResetAppTest {
     /** Trends was left on an older month; its tab must not come back with it. */
     @Test
     fun aTabThatWasLeftStartsAnew() {
-        open("", QaStart(TrendsPeriod.Month))
+        openAnOlderMonth()
+        openSettings()
+        reset()
+        waitForMessage()
+        assertTrendsStartsAnew()
+    }
+
+    @Test
+    fun theTabsStartAnewAfterASignOut() {
+        val app = openAnOlderMonth()
+        openSettings()
+        runBlocking { app.container.session.signOut() }
+        waitFor(R.string.login_sign_in)
+        compose.onNode(hasSetTextAction()).performTextInput("synthetic")
+        compose.onNode(hasText(text(R.string.login_sign_in)) and hasClickAction())
+            .performSemanticsAction(SemanticsActions.OnClick)
+        compose.settleUntil(STEPS, "Today") { compose.shows(text(R.string.nav_trends)) }
+        assertTrendsStartsAnew()
+    }
+
+    private fun openAnOlderMonth(): SyntheticApp {
+        val app = open("", QaStart(TrendsPeriod.Month))
         waitFor(R.string.period_this_month)
         compose.onNode(hasClickAction() and hasContentDescription("Previous ", substring = true))
             .performClick()
         compose.settleUntil(STEPS, "an older month") {
             !compose.shows(text(R.string.period_this_month))
         }
-        openSettings()
-        reset()
-        waitForMessage()
+        return app
+    }
+
+    private fun assertTrendsStartsAnew() {
         tab(R.string.nav_trends).performClick()
         waitFor(R.string.period_this_week)
     }
@@ -156,9 +181,7 @@ class ResetAppTest {
         open("")
         // Only now: a start without the picture deletes what an earlier one left there.
         openSettings()
-        val left = File(compose.activity.filesDir, "profile-picture/left.png")
-        left.parentFile?.mkdirs()
-        left.writeText("synthetic")
+        val left = fileThatStays()
         reset()
         waitFor(R.string.settings_not_complete)
         assertFalse(compose.shows(text(R.string.settings_reset_done)))
@@ -169,6 +192,27 @@ class ResetAppTest {
         waitForMessage()
         tab(R.string.nav_today).assertIsSelected()
     }
+
+    /** Whoever has left the settings by the end of a failed reset reads it on Today, once. */
+    @Test
+    fun aFailedResetIsSaidOnTodayToo() {
+        val app = open("", QaStart())
+        compose.settleUntil(STEPS, "Today") { compose.shows(text(R.string.nav_me)) }
+        compose.settle(STEPS)
+        fileThatStays()
+        app.container.reset.resetToDefaults()
+        waitFor(R.string.settings_not_complete)
+        tab(R.string.nav_today).assertIsSelected()
+        openSettings()
+        compose.settle(2 * STEPS)
+        assertFalse("again", compose.shows(text(R.string.settings_not_complete)))
+    }
+
+    private fun fileThatStays() =
+        File(compose.activity.filesDir, "profile-picture/left.png").apply {
+            parentFile?.mkdirs()
+            writeText("synthetic")
+        }
 
     private fun assertNoMessageAfterIt(app: SyntheticApp) {
         compose.settleUntil(STEPS, "the end of the message") {
