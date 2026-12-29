@@ -7,7 +7,9 @@ belongs to a real person, and no image is ever taken on a phone. Every image kee
 **The two maps are invented**, and so are the sessions on them: a coastal town that does not exist, a wakesurf session along its
 beach and a run around its marina, drawn by the scripts in [design/town](../../design/town/README.md), which also say how to make
 them again. Distance, times, pace and speeds follow from the drawn tracks. No map data is in the pictures, so they say
-"Fictional map by Saltboard, without real map data" where the app shows the credit of its real map.
+"Fictional map by Saltboard, without any real map data" where the app shows the credit of its real map.
+Colours and widths of the drawing follow the map styles that the app uses, OpenFreeMap's `liberty` and `dark`, whose designs and
+licences (CC BY 4.0) are in [NOTICE](../../NOTICE).
 
 | Image | Shows |
 |---|---|
