@@ -107,7 +107,7 @@
     <string name="settings_reset_weight">Dein Gewicht wird wieder angezeigt.</string>
     <string name="settings_reset_confirm">Zurücksetzen</string>
     <string name="settings_reset_done">Einstellungen zurückgesetzt, gespeicherte Daten gelöscht</string>
-    <string name="settings_not_complete">Nicht alles hat geklappt. Versuche es noch einmal.</string>
+    <string name="settings_not_complete">Nicht alles hat geklappt. Versuche es erneut.</string>
     <string name="settings_log_out">Abmelden</string>
     <string name="settings_log_out_title">Abmelden?</string>
     <string name="settings_log_out_text">Dein API-Schlüssel, alle gespeicherten Daten und die Verbindungen deiner Sessions werden von diesem Telefon entfernt. Deine Aktivitäten bleiben in Garmin Connect.</string>

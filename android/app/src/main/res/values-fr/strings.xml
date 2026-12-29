@@ -106,7 +106,7 @@
     <string name="settings_reset_text">Tous les paramètres, y compris la langue de l’application, seront réinitialisés. Les données enregistrées seront effacées, puis rechargées dès que vous serez en ligne. Votre connexion au compte et vos séances réunies sont conservées.</string>
     <string name="settings_reset_weight">Votre poids sera de nouveau affiché.</string>
     <string name="settings_reset_confirm">Rétablir</string>
-    <string name="settings_reset_done">Paramètres rétablis, données enregistrées effacées</string>
+    <string name="settings_reset_done">Paramètres réinitialisés, données enregistrées effacées</string>
     <string name="settings_not_complete">Tout n’a pas fonctionné. Réessayez.</string>
     <string name="settings_log_out">Se déconnecter</string>
     <string name="settings_log_out_title">Se déconnecter ?</string>

@@ -107,12 +107,12 @@
     <string name="settings_cache_cleared">Opgeslagen gegevens gewist. Samengevoegde sessies blijven samengevoegd.</string>
     <string name="settings_clear_cache_hint">Laadt je gegevens opnieuw van Garmin. Instellingen en samengevoegde sessies blijven.</string>
     <string name="settings_reset">Standaardinstellingen herstellen</string>
-    <string name="settings_reset_hint">Herstelt alle instellingen en wist opgeslagen gegevens. Je blijft ingelogd.</string>
+    <string name="settings_reset_hint">Herstelt de standaardinstellingen en wist opgeslagen gegevens. Je blijft ingelogd.</string>
     <string name="settings_reset_title">Standaardinstellingen herstellen?</string>
-    <string name="settings_reset_text">Alle instellingen, ook de app-taal, worden hersteld. Opgeslagen gegevens worden gewist en opnieuw geladen zodra je online bent. Je blijft ingelogd en samengevoegde sessies blijven samengevoegd.</string>
+    <string name="settings_reset_text">Alle instellingen, ook de app-taal, worden teruggezet naar de standaard. Opgeslagen gegevens worden gewist en opnieuw geladen zodra je online bent. Je blijft ingelogd en samengevoegde sessies blijven samengevoegd.</string>
     <string name="settings_reset_weight">Je gewicht wordt weer getoond.</string>
     <string name="settings_reset_confirm">Herstellen</string>
-    <string name="settings_reset_done">Instellingen hersteld, opgeslagen gegevens gewist</string>
+    <string name="settings_reset_done">Standaardinstellingen hersteld, opgeslagen gegevens gewist</string>
     <string name="settings_not_complete">Niet alles is gelukt. Probeer het opnieuw.</string>
     <string name="settings_log_out">Uitloggen</string>
     <string name="settings_log_out_title">Uitloggen?</string>
