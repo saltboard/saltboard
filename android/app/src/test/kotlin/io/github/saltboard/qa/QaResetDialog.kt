@@ -11,13 +11,15 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.node.RootForTest
 import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.window.DialogWindowProvider
 import io.github.saltboard.feature.settings.RESET_ROW_TAG
@@ -30,15 +32,19 @@ import io.github.saltboard.feature.settings.RESET_ROW_TAG
  */
 class QaResetDialog(private val compose: ComposeTestRule, private val settle: (Int) -> Unit) {
     fun openAndCapture(): Bitmap {
-        compose.onNodeWithTag(RESET_ROW_TAG).performScrollTo()
+        // The row goes to the top of the page: a scroll action, as TalkBack scrolls.
+        val top = compose.onNodeWithTag(RESET_ROW_TAG).fetchSemanticsNode().positionInRoot.y
+        val page = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange) and
+            hasAnyDescendant(hasTestTag(RESET_ROW_TAG))
+        compose.onNode(page).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, top) }
         settle(STEPS)
         compose.onNodeWithTag(RESET_ROW_TAG).performSemanticsAction(SemanticsActions.OnClick)
         settle(STEPS)
-        val page = compose.onNode(isRoot() and !hasAnyDescendant(isDialog()))
+        val behind = compose.onNode(isRoot() and !hasAnyDescendant(isDialog()))
             .captureToImage().asAndroidBitmap()
         val node = compose.onNode(isDialog())
         val dialog = node.captureToImage().asAndroidBitmap()
-        val image = page.copy(Bitmap.Config.ARGB_8888, true)
+        val image = behind.copy(Bitmap.Config.ARGB_8888, true)
         Canvas(image).apply {
             drawColor(Color.argb(dim(node.fetchSemanticsNode().root), 0f, 0f, 0f))
             drawBitmap(

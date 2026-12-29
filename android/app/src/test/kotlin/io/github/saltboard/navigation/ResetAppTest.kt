@@ -154,10 +154,11 @@ class ResetAppTest {
     @Test
     fun aFailedStepSaysSoAndCanBeRepeated() {
         open("")
+        // Only now: a start without the picture deletes what an earlier one left there.
+        openSettings()
         val left = File(compose.activity.filesDir, "profile-picture/left.png")
         left.parentFile?.mkdirs()
         left.writeText("synthetic")
-        openSettings()
         reset()
         waitFor(R.string.settings_not_complete)
         assertFalse(compose.shows(text(R.string.settings_reset_done)))
