@@ -111,7 +111,7 @@ class QaMapCreditTest {
         compose.setContent {
             QaMaps {
                 CompositionLocalProvider(LocalMapEngine provides MapEngine.MapLibre) {
-                    SaltboardTheme { MapCredit(interactive = false) }
+                    SaltboardTheme(dynamicColor = false) { MapCredit(interactive = false) }
                 }
             }
         }
