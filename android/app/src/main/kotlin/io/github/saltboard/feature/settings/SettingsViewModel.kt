@@ -13,6 +13,7 @@ import io.github.saltboard.data.model.ColorStyle
 import io.github.saltboard.data.prefs.AppPreferences
 import io.github.saltboard.data.repository.ProfilePicture
 import io.github.saltboard.data.reset.AppReset
+import io.github.saltboard.data.reset.ResetMessagePlace
 import io.github.saltboard.data.reset.ResetOutcome
 import io.github.saltboard.data.update.UpdateCheckMode
 import io.github.saltboard.data.update.UpdateChecker
@@ -172,6 +173,10 @@ class SettingsViewModel(
 
     /** "Reset to defaults": runs on when Settings closes; [resetOutcome] says how it ended. */
     fun resetToDefaults() = reset.resetToDefaults()
+
+    /** Whether Settings, not Today, shows the message about [outcome]. */
+    fun mayShowResetMessage(outcome: ResetOutcome): Boolean =
+        reset.mayShow(outcome, ResetMessagePlace.Settings)
 
     /** The message about [outcome] was shown. */
     fun resetMessageShown(outcome: ResetOutcome) = reset.messageShown(outcome)

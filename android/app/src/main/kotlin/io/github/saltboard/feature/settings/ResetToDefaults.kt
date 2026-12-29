@@ -25,12 +25,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.withResumed
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.data.reset.AppReset
+import io.github.saltboard.data.reset.ResetMessagePlace
 import io.github.saltboard.data.reset.ResetOutcome
 
 /** The row "Reset to defaults", which the QA screenshots tap to show its dialog. */
@@ -94,14 +97,16 @@ internal fun ResetDialog(weightHidden: Boolean, onReset: () -> Unit, onDismiss: 
 
 /**
  * Shows once in [snackbar] how a "Reset to defaults" ended ([outcome]), then calls [onShown]. Today
- * has it for a complete reset, Settings for one that is not. While the texts on screen are still
- * in the language that goes, it waits: the activity is about to be created again. One that is
- * created again while the message shows (a rotation, too) shows it anew.
+ * has it, and Settings for a reset that is not complete, as the person is still there then; when
+ * both are on screen, [mayShow] picks one. While the texts on screen are still in the language that
+ * goes, it waits: the activity is about to be created again. One that is created again while the
+ * message shows (a rotation, too) shows it anew.
  */
 @Composable
 fun ResetMessage(
     outcome: ResetOutcome?,
     snackbar: SnackbarHostState,
+    mayShow: (ResetOutcome) -> Boolean,
     onShown: (ResetOutcome) -> Unit,
 ) {
     val activity = LocalActivity.current
@@ -114,9 +119,13 @@ fun ResetMessage(
     )
     val locales = LocalConfiguration.current.locales
     val language = AppLocale.stringsTag(List(locales.size()) { locales[it] })
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     val ready = outcome?.takeIf { it.applied && it.leavingLanguage != language }
-    LaunchedEffect(ready) {
+    LaunchedEffect(ready?.number) {
         if (ready == null) return@LaunchedEffect
+        // A screen that is on its way out would show it for a moment only.
+        lifecycle.withResumed { }
+        if (!mayShow(ready)) return@LaunchedEffect
         try {
             snackbar.showSnackbar(message)
         } finally {
@@ -125,8 +134,13 @@ fun ResetMessage(
     }
 }
 
-/** Today's place for the message of a complete reset. */
+/** Today's place for the message: a complete reset leads there, and the person may have gone there. */
 fun resetMessageSlot(reset: AppReset): @Composable (SnackbarHostState) -> Unit = { snackbar ->
     val outcome by reset.outcome.collectAsStateWithLifecycle()
-    ResetMessage(outcome?.takeIf { it.complete }, snackbar, reset::messageShown)
+    ResetMessage(
+        outcome,
+        snackbar,
+        mayShow = { reset.mayShow(it, ResetMessagePlace.Today) },
+        onShown = reset::messageShown,
+    )
 }

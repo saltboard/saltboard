@@ -181,7 +181,8 @@ session of the sport, a menu holds **Join with…** and the link.
   | Last required-update file, the pause after HTTP 429, images saved to the gallery | stay | stay | stay |
 
   Then Today opens at the top with nothing behind it and a snackbar says so once, in the new language if that changed. If
-  something could not be reset, the person stays in the settings and is asked to try again.
+  something could not be reset, the person stays in the settings and is asked to try again; Today says it when they have
+  left the settings before the reset ended.
 - **Log out**: after a confirm dialog that names the joined sessions, wipe the key, token, cache and joined sessions,
   reset the app language to Automatic, then show Login.
 - Version (with its pre-release suffix, e.g. `0.1.0-beta.1`) and build date.

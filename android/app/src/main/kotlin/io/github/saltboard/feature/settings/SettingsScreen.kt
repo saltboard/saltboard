@@ -100,7 +100,8 @@ fun SettingsScreen(
     ResetMessage(
         resetOutcome?.takeUnless { it.complete },
         snackbar,
-        viewModel::resetMessageShown,
+        mayShow = viewModel::mayShowResetMessage,
+        onShown = viewModel::resetMessageShown,
     )
 
     SaltboardSubPage(stringResource(R.string.settings_title), onBack, snackbar) {

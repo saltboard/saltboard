@@ -119,6 +119,61 @@ class AppResetTest {
         assertFalse(reset.clearSavedData())
     }
 
+    /** The map tiles can take seconds: new answers are stored meanwhile, and "done" waits. */
+    @Test
+    fun aSlowStepOutsideTheFenceHoldsUpNoWrite() = runTest {
+        val fence = SessionFence()
+        val tiles = CompletableDeferred<Unit>()
+        val slow = LocalDataWiper {
+            tiles.await()
+            log += "tiles"
+        }
+        val steps = listOf(step("data"))
+        val reset = AppReset(this, fence, steps, steps, listOf(slow)) {
+            log += "language"
+            null
+        }
+        reset.resetToDefaults()
+        val clearing = async { reset.clearSavedData() }
+        runCurrent()
+        assertTrue(fence.write(fence.generation()) { log += "new answer" })
+        assertNull("not done yet", reset.outcome.value)
+        assertFalse(clearing.isCompleted)
+
+        tiles.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(true, reset.outcome.value?.complete)
+        assertTrue(clearing.await())
+        assertEquals(listOf("data", "data", "new answer"), log.take(3))
+        assertEquals("the language comes after the tiles", 1, log.count { it == "language" })
+        assertTrue(log.indexOf("language") > log.indexOf("tiles"))
+    }
+
+    @Test
+    fun tilesThatStayMeanNotDone() = runTest {
+        val steps = listOf(step("data"))
+        broken += "tiles"
+        val reset = AppReset(this, SessionFence(), steps, steps, listOf(step("tiles")))
+        reset.resetToDefaults()
+        advanceUntilIdle()
+        assertEquals(false, reset.outcome.value?.complete)
+        assertFalse(reset.clearSavedData())
+    }
+
+    /** Settings and Today can both be on screen: the first that asks shows it, the other never. */
+    @Test
+    fun oneScreenShowsTheMessage() = runTest {
+        val reset = reset()
+        reset.resetToDefaults()
+        advanceUntilIdle()
+        val shown = checkNotNull(reset.outcome.value)
+        assertTrue(reset.mayShow(shown, ResetMessagePlace.Today))
+        assertFalse(reset.mayShow(shown, ResetMessagePlace.Settings))
+        assertTrue("after a rotation", reset.mayShow(shown, ResetMessagePlace.Today))
+        reset.messageShown(shown)
+        assertFalse(reset.mayShow(shown, ResetMessagePlace.Today))
+    }
+
     @Test
     fun oneResetRunsAtATime() = runTest {
         val mayFinish = CompletableDeferred<Unit>()

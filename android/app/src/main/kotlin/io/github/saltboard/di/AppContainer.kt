@@ -81,8 +81,8 @@ import kotlinx.coroutines.withContext
  * To add a dependency: add a `val` (lazy if expensive) and use it in the ViewModel factory.
  *
  * Open for the JVM screenshot renders (android/docs/qa-screenshots.md): they replace only what
- * reaches outside the app ([appLanguage], [preferences], [credentials], [repository], [updates],
- * [profilePicture]) and the remembered share choices ([shareOptions]) with synthetic, in-memory
+ * reaches outside the app ([appLanguage], [preferences], [credentials], [tokenManager],
+ * [repository], [updates], [profilePicture]) and the remembered share choices ([shareOptions]) with synthetic, in-memory
  * versions, draw maps without MapLibre ([mapEngine]), stop the time ([clock]) and keep everything
  * else as the app builds it.
  */
@@ -157,7 +157,7 @@ open class AppContainer(context: Context) {
         )
     }
 
-    val tokenManager: TokenManager by lazy {
+    open val tokenManager: TokenManager by lazy {
         TokenManager(
             credentials,
             HttpTokenExchanger(baseHttpClient, clock = clock, io = dispatchers.io),
@@ -373,11 +373,10 @@ open class AppContainer(context: Context) {
 
     /**
      * "Clear saved data": what Garmin sends again. The picture goes after the answers, so no saved
-     * activity list can bring it back in between.
+     * activity list can bring it back in between. [mapTiles] go after these ([AppReset]).
      */
     private val savedData: List<LocalDataWiper> = listOf(
         LocalDataWiper { repository.clearCache() },
-        mapTiles,
         LocalDataWiper { profilePicture.clear() },
         LocalDataWiper { assertEmpty(cacheDir, pictureDir) },
     )
@@ -400,7 +399,9 @@ open class AppContainer(context: Context) {
             // Every other setting in one write, so all screens change in one step.
             LocalDataWiper { preferences.reset() },
         )
-        AppReset(appScope, sessionFence, savedData, toDefaults) { resetLanguage(appLanguage) }
+        AppReset(appScope, sessionFence, savedData, toDefaults, unfenced = listOf(mapTiles)) {
+            resetLanguage(appLanguage)
+        }
     }
 
     /**

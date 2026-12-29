@@ -344,16 +344,18 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   `LocalDataWiper`s in `AppContainer` decide it: the saved data, which "Clear saved data" uses alone, and all steps of a
   reset around it.
   - *Order:* profile picture, update check and developer options off; the saved data; the other settings in one
-    DataStore write, so the look changes in one step; the app language last, because it creates the activity again.
+    DataStore write, so the look changes in one step; the map tiles; the app language last, because it creates the
+    activity again.
     Every step runs even when another fails, and can be repeated. A deletion that leaves a file counts as failed
     (`assertEmpty`), and so do map tiles that MapLibre does not confirm.
-  - *Fence:* it runs in `SessionFence.clear`, which drops the writes of everything asked for before, like the end of a
+  - *Fence:* all but the last two run in `SessionFence.clear`, which drops the writes of everything asked for before, like the end of a
     session. The joined sessions are written through `writeOwn`, which only a sign-out drops, so a join made meanwhile
-    is kept. The key and the token are in neither list.
+    is kept. The map tiles stay outside: no fenced write brings them back, and MapLibre may take up to 5 s, in which
+    no new answer could be stored. The key and the token are in neither list.
   - *Then:* `AppReset.outcome` holds how it ended until its message was shown; it lives in the process, so it outlives
     the activity. `SaltboardApp` opens Today as the only screen and forgets the saved tabs (`startOver`, also used at
-    sign-out), the filter and the length of Trends in memory. `ResetMessage` says "done" on Today, or on Settings that
-    something is left, and waits while the texts are still in the language that goes.
+    sign-out), the filter and the length of Trends in memory. `ResetMessage` says "done" on Today, and that something
+    is left on Settings or, when the person has gone there, on Today; it waits while the texts are still in the language that goes.
   - *A new key or store* fails `ResetStoresTest` until it is named there as reset or kept.
 
 ## 4. Repository API (what features call)
