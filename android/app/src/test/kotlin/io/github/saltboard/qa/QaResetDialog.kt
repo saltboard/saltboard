@@ -58,7 +58,7 @@ class QaResetDialog(private val compose: ComposeTestRule, private val settle: (I
     }
 
     /** How much the window of the dialog dims what is behind it, 0 to 1. */
-    internal fun dim(root: RootForTest?): Float {
+    private fun dim(root: RootForTest?): Float {
         val view = (root as ViewRootForTest).view
         return generateSequence<ViewParent>(view.parent) { it.parent }
             .filterIsInstance<DialogWindowProvider>()

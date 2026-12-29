@@ -165,7 +165,8 @@ With `state=offline` the parts whose FIT file is not on the phone have their pla
 **Reset to defaults.** `settings-reset` opens the settings, taps the row "Reset to defaults" as a finger would
 (`QaResetDialog`) and shows the open dialog over the dimmed page. With `show_weight=off` the dialog also says that the
 weight is shown again. It takes no `scroll_to`; where the window is too small for the text, the text scrolls and the image
-shows its beginning. The row itself is on `settings` with a tall window or an offset.
+shows its beginning. The job lays the dialog out as wide as the window; on a phone it can
+be narrower, so its margins and line breaks are for a phone to show. The row itself is on `settings` with a tall window or an offset.
 
 **Developer options.** `developer-options`, `network-log` and `network-log-entry` turn the developer options on
 (#224). The job sends no HTTP request, so the network log is filled with synthetic entries (`SyntheticNetworkLog`):

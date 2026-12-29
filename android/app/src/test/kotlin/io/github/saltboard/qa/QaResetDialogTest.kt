@@ -4,7 +4,6 @@
 package io.github.saltboard.qa
 
 import androidx.activity.ComponentActivity
-import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import io.github.saltboard.R
 import io.github.saltboard.navigation.SaltboardRoot
@@ -52,17 +51,12 @@ class QaResetDialogTest {
 
         assertTrue(compose.shows(compose.activity.getString(R.string.settings_reset_title)))
         assertEquals(411 to 914, image.width to image.height)
-        val edge = image.getColor(2, image.height / 2).luminance()
-        val shown = compose.onNode(isDialog()).fetchSemanticsNode()
-        val dim = QaResetDialog(compose, compose::settle).dim(shown.root)
-        val row = (0 until image.width step 20).map {
-            "%.2f".format(java.util.Locale.ROOT, image.getColor(it, image.height / 2).luminance())
-        }
-        assertTrue("dim $dim, dialog ${shown.boundsInRoot}, row $row", edge < DIMMED)
-        val area = (0 until image.width).count {
-            image.getColor(it, image.height / 2).luminance() > DIMMED
-        }
-        assertTrue("the dialog is $area px wide", area > image.width / 2)
+        // Down the middle: the dimmed page, the dialog, the dimmed page.
+        val column = (0 until image.height).map { image.getColor(image.width / 2, it).luminance() }
+        assertTrue("the page above: ${column.first()}", column.first() < DIMMED)
+        assertTrue("the page below: ${column.last()}", column.last() < DIMMED)
+        val dialog = column.count { it > DIMMED }
+        assertTrue("the dialog is $dialog px high", dialog in DIALOG_HEIGHT)
     }
 
     @Test
@@ -73,6 +67,9 @@ class QaResetDialogTest {
 
     private companion object {
         const val STEPS = 40
+
+        /** Two texts and two buttons; far less than the page. */
+        val DIALOG_HEIGHT = 120..500
 
         /** Between the light surface of a dialog and the same surface under the scrim. */
         const val DIMMED = 0.6f
