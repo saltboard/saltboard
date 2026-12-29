@@ -37,7 +37,8 @@ being rooted or compromised, and denial of service against Garmin through a user
   [PRIVACY.md](PRIVACY.md).
 - Every pull request goes through the `security-audit` skill (`.claude/skills/security-audit/SKILL.md`) and a CI
   check that fails on new network hosts, tracking SDKs, and dependencies or permissions outside the allowlist.
-- GitHub secret scanning with push protection, Dependabot and CodeQL are enabled.
+- GitHub secret scanning with push protection, Dependabot and CodeQL are enabled. CodeQL scans the workflows and the Python
+  scripts, not yet the Kotlin code of the app ([#453](https://github.com/saltboard/saltboard/issues/453)).
 - Release APKs are signed with a private key that is never committed ([android/docs/release-signing.md](android/docs/release-signing.md));
   release notes publish the certificate fingerprint. Dev builds of pull requests ("Saltboard Dev", a separate app
   id) use a separate dev key: only a repository admin can start one, the job that builds the PR code has no
