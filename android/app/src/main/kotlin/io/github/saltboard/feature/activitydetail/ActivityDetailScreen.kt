@@ -7,7 +7,6 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -116,9 +115,11 @@ fun ActivityDetailScreenContent(
     val errorText = state.error?.let { stringResource(it.messageRes()) }
     val retry = stringResource(R.string.action_retry)
     OncePerFailure(state.error) {
-        if (data != null && errorText != null) {
-            val result = snackbar.showSnackbar(errorText, actionLabel = retry)
-            if (result == SnackbarResult.ActionPerformed) onRefresh()
+        when {
+            // Without data the page itself says it.
+            data == null || errorText == null -> said()
+
+            else -> sayIn(snackbar, errorText, retry, onRefresh)
         }
     }
     var fullScreenMap by rememberSaveable { mutableStateOf(false) }
