@@ -26,7 +26,7 @@ saltboard/
 │   ├── screenshots/                the README's screenshots, their render sets and scripts
 │   └── adr/                        architecture decision records (NNNN-title.md)
 ├── fixtures/                       synthetic Personal API responses + FIT generator
-├── design/                         icon sources, art generators
+├── design/                         icon sources, art generators, the invented town of the README's maps
 ├── tools/                          generators and repository checks
 └── android/                        Gradle root
 │   ├── AGENTS.md, CLAUDE.md        Android rules
