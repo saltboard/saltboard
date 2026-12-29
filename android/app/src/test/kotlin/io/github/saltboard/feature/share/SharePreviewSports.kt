@@ -14,6 +14,7 @@ import io.github.saltboard.core.ui.art.SceneClassifier
 import io.github.saltboard.core.ui.art.SkyLight
 import io.github.saltboard.core.ui.art.SportMotif
 import io.github.saltboard.core.ui.map.TownMap
+import io.github.saltboard.core.ui.session.SessionMetricKind
 import io.github.saltboard.data.model.Activity
 import io.github.saltboard.data.model.ActivityDetails
 import io.github.saltboard.data.model.ActivitySummary
@@ -89,7 +90,8 @@ internal fun townRun(case: PreviewCase): ShareContent {
             duration = seconds,
             movingDuration = seconds,
             averageSpeed = metres / seconds,
-            averageHR = 152.0,
+            averageHR = case.sport.metrics.single { it.kind == SessionMetricKind.AvgHr }
+                .number.toDouble(),
             waterEstimated = seconds / 60 * SWEAT_ML_A_MINUTE,
         ),
     )
