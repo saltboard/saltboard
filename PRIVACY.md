@@ -1,6 +1,6 @@
 # Privacy
 
-Last updated: 2026-12-28.
+Last updated: 2026-12-29.
 
 Short version: **Saltboard collects nothing.** There is no Saltboard server, no account, no analytics, no
 telemetry, no ads, no crash reporting and no tracking SDK of any kind. Your Garmin data goes from Garmin to
@@ -15,13 +15,13 @@ This page describes the Android app as built from this repository. It is checked
 |---|---|---|
 | Your Personal API key and the current access token | the app's private storage (`files/datastore/saltboard_secure.preferences_pb`) | **only as ciphertext**: AES-256-GCM with a non-exportable key in the **Android Keystore**. The key is created in **StrongBox** (a separate secure chip) when the phone has one and it works, otherwise in the phone's Trusted Execution Environment (TEE). The key material never leaves that hardware; the app only asks it to encrypt or decrypt. |
 | Garmin data (daily summaries, sleep, activities, FIT files) | the app's private storage and cache | plain files readable only by Saltboard (Android app sandbox), so screens open fast and work offline. Size-limited and pruned automatically. |
-| Which sessions you joined into one, and which you chose to keep separate | the app's private storage (`files/outings.json`) | only the ids of those activities, no name, time or place. Garmin does not have this, so "Clear saved data" keeps it; signing out deletes it |
-| Your Garmin profile picture, only if you turn it on | the app's private storage (`files/profile-picture`) | a small copy that the app draws itself, without anything else the file held, and a hash of its address, not the address. Turning the setting off, "Clear saved data" and signing out delete it |
-| Settings (units, theme, filters) and how far back you loaded your VO2max history (a date) | the app's private storage | no health data; signing out forgets the filters and that date, and turns the profile picture off |
-| The app's language, if you choose one | Android's per-app language setting, kept by Android outside Saltboard's storage (also in the system's Settings → Apps → Saltboard → Language), so the backup rules below do not cover it | no personal data; reset to Automatic on sign-out |
-| Map tiles | the app's private cache | cached by the map library |
+| Which sessions you joined into one, and which you chose to keep separate | the app's private storage (`files/outings.json`) | only the ids of those activities, no name, time or place. Garmin does not have this, so "Clear saved data" and "Reset to defaults" keep it; signing out deletes it |
+| Your Garmin profile picture, only if you turn it on | the app's private storage (`files/profile-picture`) | a small copy that the app draws itself, without anything else the file held, and a hash of its address, not the address. Turning the setting off, "Clear saved data", "Reset to defaults" and signing out delete it |
+| Settings (units, theme, filters) and how far back you loaded your VO2max history (a date) | the app's private storage | no health data; signing out forgets the filters and that date, and turns the profile picture off; "Reset to defaults" resets all of them |
+| The app's language, if you choose one | Android's per-app language setting, kept by Android outside Saltboard's storage (also in the system's Settings → Apps → Saltboard → Language), so the backup rules below do not cover it | no personal data; reset to Automatic by "Reset to defaults" and on sign-out |
+| Map tiles | the app's private cache | cached by the map library; "Clear saved data", "Reset to defaults" and signing out delete them |
 | Share images you create | the app's private cache | only when you tap Share; cleaned up automatically. "Save image" instead puts a picture in your phone's gallery ([Share images](#share-images)) |
-| The network log of the developer options, only if you turn them on | the app's **memory only**: never written to storage, never in a backup | the requests to Garmin and their status; with "Extended logs" also the full request and Garmin's answer, which hold health data. Your key and token and the address of your profile picture are always hidden. Kept until you clear it, turn extended logs or the options off, sign out, or Android closes the app ([how-to](docs/developer-options.md)) |
+| The network log of the developer options, only if you turn them on | the app's **memory only**: never written to storage, never in a backup | the requests to Garmin and their status; with "Extended logs" also the full request and Garmin's answer, which hold health data. Your key and token and the address of your profile picture are always hidden. Kept until you clear it, turn extended logs or the options off, use "Reset to defaults", sign out, or Android closes the app ([how-to](docs/developer-options.md)) |
 
 - **Android backup and device-to-device transfer are off** for all of Saltboard's data
   (`allowBackup="false"` and data-extraction rules that exclude everything). Nothing goes to Google Drive or a
@@ -32,9 +32,16 @@ This page describes the Android app as built from this repository. It is checked
   memory only, and the log screens block screenshots and screen recording. If you copy the log, it goes on
   Android's clipboard, where your keyboard or a clipboard-sync feature may keep or sync it, and an extended log
   holds health data. The copy is marked as sensitive, so Android 13 and later show no preview of it, and Saltboard
-  clears the clipboard if it still holds that copy when you sign out or turn extended logs or the options off.
+  clears the clipboard if it still holds that copy when you sign out, use "Reset to defaults" or turn extended logs or
+  the options off.
 - The sign-in screen **blocks screenshots and screen recording**, asks the keyboard not to learn the key, and
   after signing in clears the clipboard if it still holds the key.
+- **Clear saved data** (Settings) deletes the saved Garmin data, your profile picture and the map tile cache. Your settings
+  and joined sessions stay, and you stay signed in.
+- **Reset to defaults** (Settings) deletes the same and the share images in the app's cache, turns the profile picture,
+  the update check and the developer options off, empties their network log, and sets every other setting and the app's
+  language back. You stay signed in: your key and token and your joined sessions stay, and so do the last
+  required-update file and the pictures you saved to the gallery.
 - **Sign out** (Settings) deletes the key, the token, all cached data, your joined sessions, your profile picture, the map tile cache, the share images in its cache, and
   the Android Keystore key itself, so any leftover ciphertext can never be decrypted again, empties the network log
   of the developer options and sets the app's language back to Automatic.
@@ -74,16 +81,16 @@ turn it on, the app shows the picture you chose in Garmin Connect in the top bar
   no key, no token, no cookies, no Garmin data and not the app's name: the request has the ordinary User-Agent of the
   networking library (`okhttp/<version>`).
 - **How often:** once, and again when Garmin names another address, or after you deleted the picture (the switch, "Clear
-  saved data"). If it cannot be loaded, the app tries again at the
+  saved data", "Reset to defaults"). If it cannot be loaded, the app tries again at the
   earliest after an hour, or after a week when the server said no, and only when it reads your activities anyway.
 - **What the app refuses:** connections without HTTPS, addresses inside your phone or your local network, also after a
   redirect, files over 2 MB and anything that is not an ordinary picture. If your phone uses a proxy, the picture is not
   loaded.
 - **What stays on your phone:** a small copy, only in the app's private storage. It is never in a shared image, a
-  notification, a log or a backup. Turning the setting off, "Clear saved data" and signing out delete it; signing out also
-  turns the setting off. Of the address the app remembers a hash. Garmin's saved answers about your activities hold the
-  address itself, with the setting on or off, like everything else Garmin sends; "Clear saved data" and signing out delete
-  them.
+  notification, a log or a backup. Turning the setting off, "Clear saved data", "Reset to defaults" and signing out delete it;
+  the last two also turn the setting off. Of the address the app remembers a hash. Garmin's saved answers about your activities hold the
+  address itself, with the setting on or off, like everything else Garmin sends; "Clear saved data", "Reset to defaults" and
+  signing out delete them.
 
 ### Updates
 

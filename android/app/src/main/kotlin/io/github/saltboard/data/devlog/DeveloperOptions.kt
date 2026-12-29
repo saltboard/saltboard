@@ -67,6 +67,16 @@ class DeveloperOptions(
     }
 
     /**
+     * "Reset to defaults": [setEnabled] off that returns when the choice is stored, or throws when
+     * it cannot be.
+     */
+    suspend fun reset() {
+        log.setLevel(NetworkLogLevel.Off)
+        clipboard.clearOwnCopy()
+        preferences.setDeveloperOptions(false)
+    }
+
+    /**
      * Switches between the extended and the basic level while the options are on; leaving the
      * extended level empties the log ([NetworkLog.setLevel]).
      */

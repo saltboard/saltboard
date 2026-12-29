@@ -328,7 +328,7 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
    (`share-flow.png`, right).
 4. Each choice (format, style, map mode, switches) is remembered per sport type for next time.
    Keyed by the share-art motif (`SportMotif`, e.g. wakesurf and kite apart; `ShareOptionsPolicy.storeKey`), cleared
-   on sign-out. **"Hide start and end" (200 m trim)** starts **off** for boat-towed water sports that start in the water
+   on sign-out and by "Reset to defaults". **"Hide start and end" (200 m trim)** starts **off** for boat-towed water sports that start in the water
    (wakesurf, wakeboard, water ski, tubing/towed: trimming hides nothing there) and **on** for everything else (kite,
    wing, windsurf, SUP, surf, open-water swim start from a shore). A saved choice always wins over the default.
 

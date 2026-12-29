@@ -12,7 +12,9 @@ import io.github.saltboard.BuildConfig
 import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.core.ui.AppLanguage
 import io.github.saltboard.core.ui.map.MapEngine
+import io.github.saltboard.data.auth.AccessToken
 import io.github.saltboard.data.auth.CredentialStore
+import io.github.saltboard.data.auth.TokenManager
 import io.github.saltboard.data.prefs.AppPreferences
 import io.github.saltboard.data.prefs.ShareOptionsStore
 import io.github.saltboard.data.repository.GarminRepository
@@ -32,7 +34,7 @@ import kotlinx.coroutines.SupervisorJob
 /**
  * The app's [AppContainer] with everything that reaches outside the app replaced: Garmin by a
  * [SyntheticGarminRepository], the key by an in-memory one (signed in unless [signedIn] is
- * false), the settings by a DataStore file of its own in [dir] (written by [applySettings]), the
+ * false) that any sign-in accepts, the settings by a DataStore file of its own in [dir] (written by [applySettings]), the
  * phone's language list by [systemLocale] (Automatic app language), the update checks by ones
  * that never reach the network, the map by its stand-in ([MapEngine.StandIn]: MapLibre's
  * native library does not run on the JVM, and no tiles are loaded), the time by [clock]
@@ -65,6 +67,9 @@ open class QaContainer(
         QaProfilePicture(preferences, appScope, hasPicture)
 
     override val credentials: CredentialStore = InMemoryCredentialStore(signedIn)
+
+    override val tokenManager: TokenManager =
+        TokenManager(credentials, { AccessToken("synthetic", Long.MAX_VALUE) }, clock = clock)
 
     override val mapEngine: MapEngine get() = MapEngine.StandIn
 

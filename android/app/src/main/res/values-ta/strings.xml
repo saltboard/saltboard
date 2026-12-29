@@ -102,6 +102,15 @@
     <string name="settings_email">பராமரிப்பாளருக்கு மின்னஞ்சல் அனுப்பு</string>
     <string name="settings_clear_cache">சேமித்த தரவை அழி</string>
     <string name="settings_cache_cleared">சேமித்த தரவு அழிக்கப்பட்டது. இணைத்த அமர்வுகள் இணைந்தே இருக்கும்.</string>
+    <string name="settings_clear_cache_hint">உங்கள் தரவை Garmin-இலிருந்து மீண்டும் ஏற்றும். அமைப்புகளும் இணைத்த அமர்வுகளும் அப்படியே இருக்கும்.</string>
+    <string name="settings_reset">இயல்புநிலைக்கு மீட்டமை</string>
+    <string name="settings_reset_hint">எல்லா அமைப்புகளையும் மீட்டமைத்து, சேமித்த தரவை அழிக்கும். நீங்கள் உள்நுழைந்தே இருப்பீர்கள்.</string>
+    <string name="settings_reset_title">இயல்புநிலைக்கு மீட்டமைக்கவா?</string>
+    <string name="settings_reset_text">இது ஆப்ஸ் மொழி உட்பட எல்லா அமைப்புகளையும் மீட்டமைத்து, சேமித்த தரவை அழிக்கும். நீங்கள் ஆன்லைனில் இருக்கும்போது தரவு மீண்டும் ஏற்றப்படும். நீங்கள் உள்நுழைந்தே இருப்பீர்கள்; இணைத்த அமர்வுகள் இணைந்தே இருக்கும்.</string>
+    <string name="settings_reset_weight">உங்கள் எடை மீண்டும் காட்டப்படும்.</string>
+    <string name="settings_reset_confirm">மீட்டமை</string>
+    <string name="settings_reset_done">அமைப்புகள் மீட்டமைக்கப்பட்டன, சேமித்த தரவு அழிக்கப்பட்டது</string>
+    <string name="settings_not_complete">அனைத்தும் வெற்றிபெறவில்லை. மீண்டும் முயலவும்.</string>
     <string name="settings_log_out">வெளியேறு</string>
     <string name="settings_log_out_title">வெளியேறவா?</string>
     <string name="settings_log_out_text">இது உங்கள் API விசை, சேமித்த தரவு அனைத்தும், நீங்கள் இணைத்த அமர்வுகள் ஆகியவற்றை இந்த மொபைலிலிருந்து அகற்றும். உங்கள் பயிற்சிகள் Garmin Connect-இல் அப்படியே இருக்கும்.</string>

@@ -55,6 +55,9 @@ class UpdateChecker(
 
     private val mutex = Mutex()
 
+    /** Held for what a release check stores and for [reset], never while the network is waited for. */
+    private val storing = Mutex()
+
     /** The setting (update channel) Off / Stable / Nightly / Canary. */
     val mode: Flow<UpdateCheckMode> = store.mode
 
@@ -80,6 +83,12 @@ class UpdateChecker(
             checkIfDue()
         }
     }
+
+    /**
+     * "Reset to defaults" ([UpdateStore.reset]). A check that is still running stores nothing
+     * afterwards ([storeReleases]). Returns when all is stored, or throws when it cannot be.
+     */
+    suspend fun reset() = storing.withLock { store.reset() }
 
     /** Hides [notice] until a newer version is recommended or available. */
     fun dismiss(notice: UpdateNotice) {
@@ -146,10 +155,10 @@ class UpdateChecker(
         val sameMode = record.releasesMode == mode.key
         val due = UpdatePolicy.isDue(record.releasesCheckedAt, record.releasesAttemptAt, now)
         if (sameMode && !due) return
-        store.update { it.copy(releasesAttemptAt = now) }
+        storeReleases(mode) { it.copy(releasesAttemptAt = now) }
         val releases = fetchReleases(mode) ?: return
         val newest = GitHubReleases.newest(releases, mode, installed)
-        store.update {
+        storeReleases(mode) {
             it.copy(
                 releasesMode = mode.key,
                 releasesCheckedAt = now,
@@ -157,6 +166,14 @@ class UpdateChecker(
                 availableUrl = newest?.url,
             )
         }
+    }
+
+    /** Stores what a check for [mode] found, unless the setting has changed meanwhile. */
+    private suspend fun storeReleases(
+        mode: UpdateCheckMode,
+        change: (UpdateRecord) -> UpdateRecord,
+    ) = storing.withLock {
+        if (store.mode.first() == mode) store.update(change)
     }
 
     /**

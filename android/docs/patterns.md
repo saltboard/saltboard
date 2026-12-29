@@ -220,6 +220,8 @@ As Trends (`feature/trends`) does it:
    waits out a swipe, loads, sets the error and then reads the neighbours from the cache.
 3. The state says that the page refreshes (`isRefreshing`) and whether the user asked for it (`isUserRefresh`: a pull, a tap
    on the attribution line, Retry). The user's refresh shows the pull-to-refresh indicator, the app's own the wavy bar.
+   A failed refresh goes to `RefreshMessages`, which says each failure once, also over a rotation and a return
+   (`OncePerFailure`); the ViewModel sets the error to null when a refresh starts and keeps no "shown" flag.
 4. When it asks again and what it prefetches: `AutoRefreshEffect` calls `refreshIfStale`, which does nothing while a load runs
    or the page is fresh. After a load the ViewModel reports the page to a `PrefetchFocusReporter`, as a `PrefetchFocus` whose
    neighbours are in `PrefetchRules` and `PrefetchPlanner` ([architecture.md](architecture.md) §10). What prefetch has
@@ -330,7 +332,7 @@ Settings and every page pushed on it (`feature/settings`, `feature/devoptions`) 
 - **`SegmentedGroup` counts its rows** and gives each one the `shapes` of its place. A row is added where it stands, also
   inside an `if`; no other row changes. The block only collects rows, so texts and `linkOut` are read inside `row { … }`.
 - **Rows**: `SwitchListItem` (a setting), `PageRow` (a page of the app), `LinkRow` (leaves the app, with `linkOut`),
-  `TextRow` (one statement, `feature/settings`), `UnitsRow` and its neighbours in `ChoiceRows.kt` (a few named choices).
+  `TextRow` (one statement, `feature/settings`), `StoredDataRow` (does something with what the app has stored, `feature/settings`), `UnitsRow` and its neighbours in `ChoiceRows.kt` (a few named choices).
   Anything else is a `SegmentedListItem` with the `shapes` it gets.
 - **Not**: an index or a number of rows in a constant, or a scaffold of its own. `ArchitectureRulesTest` (`ONE_PLACE`)
   finds a collapsing bar of its own (`exitUntilCollapsedScrollBehavior`) and shapes by hand (`segmentedShapes`); any

@@ -25,11 +25,12 @@ private const val RELEASES_URL = "https://github.com/saltboard/saltboard/release
 
 /**
  * Settings → About: the version and build, the author, contributors, contact, email, releases
- * and Clear cache. Tapping the version calls [onVersionTap]: 7 taps turn on the hidden developer
- * options (#224), as on Android.
+ * and what the app has stored: "Clear saved data" and "Reset to defaults" ([onReset] asks first).
+ * Tapping the version calls [onVersionTap]: 7 taps turn on the hidden developer options (#224), as
+ * on Android.
  */
 @Composable
-internal fun AboutGroup(onVersionTap: () -> Unit, onClearCache: () -> Unit) {
+internal fun AboutGroup(onVersionTap: () -> Unit, onClearCache: () -> Unit, onReset: () -> Unit) {
     SegmentedGroup {
         row { shapes -> VersionRow(shapes, onVersionTap) }
         row { shapes ->
@@ -54,10 +55,14 @@ internal fun AboutGroup(onVersionTap: () -> Unit, onClearCache: () -> Unit) {
             LinkRow(R.string.settings_releases, shapes, open)
         }
         row { shapes ->
-            SegmentedListItem(onClick = onClearCache, shapes = shapes) {
-                Text(stringResource(R.string.settings_clear_cache))
-            }
+            StoredDataRow(
+                R.string.settings_clear_cache,
+                R.string.settings_clear_cache_hint,
+                shapes,
+                onClick = onClearCache,
+            )
         }
+        row { shapes -> ResetRow(shapes, onReset) }
     }
 }
 

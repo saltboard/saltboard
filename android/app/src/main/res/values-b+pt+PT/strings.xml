@@ -35,6 +35,15 @@
     <string name="settings_email">Enviar e-mail ao responsável</string>
     <string name="settings_clear_cache">Limpar dados guardados</string>
     <string name="settings_cache_cleared">Dados guardados apagados. As sessões unidas continuam unidas.</string>
+    <string name="settings_clear_cache_hint">Carrega novamente os seus dados da Garmin. As definições e as sessões unidas mantêm-se.</string>
+    <string name="settings_reset">Repor predefinições</string>
+    <string name="settings_reset_hint">Repõe todas as definições e apaga os dados guardados. A sua sessão continua iniciada.</string>
+    <string name="settings_reset_title">Repor predefinições?</string>
+    <string name="settings_reset_text">Isto repõe todas as definições, incluindo o idioma da app, e apaga os dados guardados, que serão carregados novamente quando houver ligação. A sua sessão continua iniciada e as sessões unidas continuam unidas.</string>
+    <string name="settings_reset_weight">O seu peso voltará a aparecer.</string>
+    <string name="settings_reset_confirm">Repor</string>
+    <string name="settings_reset_done">Definições repostas, dados guardados apagados</string>
+    <string name="settings_not_complete">Nem tudo funcionou. Tente novamente.</string>
     <string name="settings_log_out">Terminar sessão</string>
     <string name="settings_log_out_title">Terminar sessão?</string>
     <string name="settings_log_out_text">Isto remove a sua chave da API, todos os dados guardados e as suas sessões unidas deste telemóvel. As suas atividades continuam no Garmin Connect.</string>

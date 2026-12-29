@@ -48,20 +48,21 @@ The log is about the requests to Garmin. Loading your profile picture, if you tu
   The text is plain, one line per entry. Android 13 and later show no preview of it, because it is marked as
   sensitive. Copying puts it on Android's clipboard, where your keyboard or a clipboard-sync feature may keep or
   sync it; an extended log holds health data, so check what you copied before you paste it anywhere. Saltboard
-  clears the clipboard if it still holds its copy when you sign out or turn extended logs or developer options
-  off.
+  clears the clipboard if it still holds its copy when you sign out, use "Reset to defaults" or turn extended
+  logs or developer options off.
 - **Clear** (the sweep icon at the top of the log) empties the log.
 
 ## Turn them off
 
 **Settings** → **Developer options** → switch **Use developer options** off. The section disappears from
 Settings and the log is emptied. Tap the version 7 times to turn them on again.
+**Reset to defaults** in Settings turns them off too.
 
 ## Where the log is kept
 
 Only in the app's memory on your phone. It is never written to storage, never in a backup and never sent
-anywhere by Saltboard. It is kept until you clear it, turn extended logs or developer options off, sign out, or
-Android closes the app. The log screens cannot be captured in screenshots, screen recordings or the recent apps
+anywhere by Saltboard. It is kept until you clear it, turn extended logs or developer options off, use "Reset to
+defaults", sign out, or Android closes the app. The log screens cannot be captured in screenshots, screen recordings or the recent apps
 view. If you copy it, it is on Android's clipboard, where your keyboard or a clipboard-sync feature may keep or
 sync it (see [Copy and clear](#copy-and-clear)). See [PRIVACY.md](../PRIVACY.md).
 

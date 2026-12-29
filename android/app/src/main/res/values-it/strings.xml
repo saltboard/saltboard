@@ -107,6 +107,15 @@
     <string name="settings_email">Scrivi un’email allo sviluppatore</string>
     <string name="settings_clear_cache">Cancella i dati salvati</string>
     <string name="settings_cache_cleared">Dati salvati cancellati. Le sessioni unite restano unite.</string>
+    <string name="settings_clear_cache_hint">Ricarica i tuoi dati da Garmin. Le impostazioni e le sessioni unite restano.</string>
+    <string name="settings_reset">Ripristina impostazioni predefinite</string>
+    <string name="settings_reset_hint">Ripristina le impostazioni predefinite e cancella i dati salvati. L’accesso resta attivo.</string>
+    <string name="settings_reset_title">Ripristinare le impostazioni predefinite?</string>
+    <string name="settings_reset_text">Tutte le impostazioni, compresa la lingua dell’app, tornano ai valori predefiniti. I dati salvati vengono cancellati e ricaricati quando sei online. L’accesso resta attivo e le sessioni unite restano unite.</string>
+    <string name="settings_reset_weight">Il tuo peso sarà di nuovo visibile.</string>
+    <string name="settings_reset_confirm">Ripristina</string>
+    <string name="settings_reset_done">Impostazioni predefinite ripristinate, dati salvati cancellati</string>
+    <string name="settings_not_complete">Non tutto è riuscito. Riprova.</string>
     <string name="settings_log_out">Esci</string>
     <string name="settings_log_out_title">Vuoi uscire?</string>
     <string name="settings_log_out_text">Da questo telefono vengono rimossi la tua chiave API, tutti i dati salvati e le tue sessioni unite. Le tue attività restano in Garmin Connect.</string>

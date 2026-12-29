@@ -99,6 +99,15 @@
     <string name="settings_email">Écrire au développeur</string>
     <string name="settings_clear_cache">Effacer les données enregistrées</string>
     <string name="settings_cache_cleared">Données enregistrées effacées. Les séances réunies le restent.</string>
+    <string name="settings_clear_cache_hint">Recharge vos données depuis Garmin. Les paramètres et les séances réunies restent.</string>
+    <string name="settings_reset">Rétablir les paramètres par défaut</string>
+    <string name="settings_reset_hint">Réinitialise tous les paramètres et efface les données enregistrées, sans vous déconnecter.</string>
+    <string name="settings_reset_title">Rétablir les paramètres par défaut ?</string>
+    <string name="settings_reset_text">Tous les paramètres, y compris la langue de l’application, seront réinitialisés. Les données enregistrées seront effacées, puis rechargées dès que vous serez en ligne. Votre connexion au compte et vos séances réunies sont conservées.</string>
+    <string name="settings_reset_weight">Votre poids sera de nouveau affiché.</string>
+    <string name="settings_reset_confirm">Rétablir</string>
+    <string name="settings_reset_done">Paramètres réinitialisés, données enregistrées effacées</string>
+    <string name="settings_not_complete">Tout n’a pas fonctionné. Réessayez.</string>
     <string name="settings_log_out">Se déconnecter</string>
     <string name="settings_log_out_title">Se déconnecter ?</string>
     <string name="settings_log_out_text">Votre clé API, toutes les données enregistrées et vos séances réunies seront supprimées de ce téléphone. Vos activités restent dans Garmin Connect.</string>

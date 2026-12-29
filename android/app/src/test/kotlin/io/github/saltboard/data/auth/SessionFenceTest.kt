@@ -38,6 +38,38 @@ class SessionFenceTest {
         assertEquals(listOf("wipe", "new session"), log)
     }
 
+    /** What Garmin sent before saved data was cleared is dropped; what the person made is kept. */
+    @Test
+    fun clearingDropsAnswersButNotThePersonsOwnWrites() = runTest {
+        val fence = SessionFence()
+        val log = mutableListOf<String>()
+        val asked = fence.generation()
+        val session = fence.session()
+        val mayFinish = CompletableDeferred<Unit>()
+        val clear = launch { fence.clear { mayFinish.await() } }
+        runCurrent()
+        val answer = async { fence.write(asked) { log += "old answer" } }
+        val own = async { fence.writeOwn(session) { log += "own" } }
+        runCurrent()
+        assertTrue("written while it was cleared: $log", log.isEmpty())
+        mayFinish.complete(Unit)
+        clear.join()
+        assertFalse(answer.await())
+        assertTrue(own.await())
+        assertEquals(listOf("own"), log)
+
+        fence.end { }
+        assertFalse(fence.writeOwn(session) { log += "of the last session" })
+    }
+
+    @Test
+    fun aFailingClearStillDropsOldAnswers() = runTest {
+        val fence = SessionFence()
+        val asked = fence.generation()
+        runCatching { fence.clear { throw IllegalStateException("disk") } }
+        assertFalse(fence.write(asked) { })
+    }
+
     @Test
     fun aFailingWipeStillEndsTheSession() = runTest {
         val fence = SessionFence()

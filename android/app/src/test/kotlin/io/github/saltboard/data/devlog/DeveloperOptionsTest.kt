@@ -121,6 +121,25 @@ class DeveloperOptionsTest {
         assertFalse(preferences.developerOptions.first())
     }
 
+    /** "Reset to defaults": an extended log and its copy hold health data. */
+    @Test
+    fun aResetTurnsThemOffAndLeavesNoLogOrCopy() = runBlocking {
+        val options = options()
+        options.setEnabled(true)
+        options.setExtended(true)
+        log.add(extendedEntry())
+        options.copy(log.entries.value)
+        assertEquals(1, clipboard.copies.size)
+        assertEquals(0, clipboard.clears)
+
+        options.reset()
+
+        assertEquals(NetworkLogLevel.Off, log.level.value)
+        assertTrue(log.entries.value.isEmpty())
+        assertEquals("the own copy", 1, clipboard.clears)
+        assertFalse(preferences.developerOptions.first())
+    }
+
     @Test
     fun signOutEmptiesTheLogAndEndsTheExtendedLevel() = runBlocking {
         val options = options()
