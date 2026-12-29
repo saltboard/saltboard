@@ -5,6 +5,7 @@ package io.github.saltboard.core.ui.map
 
 import android.content.Context
 import android.view.View
+import org.maplibre.android.camera.CameraUpdate
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.MapLibreMap
@@ -37,6 +38,9 @@ internal class TrackMapController(
     private var styleReady = false
     private var released = false
     private var shownAttributionMargins: IntArray? = null
+
+    /** Whether the camera glides to its new place; false jumps ("Remove animations"). */
+    var animations = true
 
     private val failListener = MapView.OnDidFailLoadingMapListener { showFallback() }
     private val layoutListener = View.OnLayoutChangeListener {
@@ -71,8 +75,11 @@ internal class TrackMapController(
 
     private fun turnToNorth() {
         if (released) return
-        map?.animateCamera(CameraUpdateFactory.bearingTo(0.0), ROTATION_EASE_MS)
+        map?.moveTo(CameraUpdateFactory.bearingTo(0.0), animate = true, ROTATION_EASE_MS)
     }
+
+    private fun MapLibreMap.moveTo(update: CameraUpdate, animate: Boolean, durationMs: Int) =
+        if (animate && animations) animateCamera(update, durationMs) else moveCamera(update)
 
     fun show(newSpec: TrackSpec) {
         if (released || newSpec == spec) return
@@ -360,7 +367,7 @@ internal class TrackMapController(
                 padding.bottom,
             )
         }.getOrNull() ?: return
-        if (animate) map.animateCamera(update, durationMs) else map.moveCamera(update)
+        map.moveTo(update, animate, durationMs)
     }
 }
 

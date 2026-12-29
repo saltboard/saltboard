@@ -35,7 +35,7 @@ class MapTurn {
     /** Turns the map back to north; the map that is drawn sets how. */
     var toNorth: () -> Unit = { bearing = 0f }
 
-    /** Whether the map is turned by more than a degree, which nobody sees. */
+    /** Whether the map is visibly turned: a degree or less nobody sees. */
     val turned: Boolean get() = bearing > 1f && bearing < 359f
 }
 

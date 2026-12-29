@@ -26,6 +26,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import io.github.saltboard.core.ui.motion.rememberAnimatorDurationScale
 import io.github.saltboard.data.model.GeoPoint
 import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
@@ -162,6 +163,7 @@ private fun MapLibreTrackMap(
         parts = parts,
     )
     val attributionMargins = attributionMargins(interactive)
+    val animations = rememberAnimatorDurationScale() != 0f
 
     val mapView = remember {
         MapLibreSetup.ensure(context)
@@ -203,6 +205,7 @@ private fun MapLibreTrackMap(
             factory = { mapView },
             modifier = Modifier.matchParentSize(),
             update = {
+                controller.animations = animations
                 controller.show(spec)
                 controller.select(selectedRun)
                 controller.selectPart(selectedPart)
