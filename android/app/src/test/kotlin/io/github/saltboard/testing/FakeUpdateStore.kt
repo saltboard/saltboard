@@ -26,4 +26,11 @@ class FakeUpdateStore(record: UpdateRecord = UpdateRecord()) : UpdateStore {
     override suspend fun setMode(mode: UpdateCheckMode) {
         modes.value = mode
     }
+
+    override suspend fun reset() {
+        modes.value = UpdateCheckMode.Off
+        records.value = records.value.let {
+            UpdateRecord(it.versionsJson, it.versionsCheckedAt, it.versionsAttemptAt)
+        }
+    }
 }

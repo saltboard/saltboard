@@ -260,6 +260,7 @@ data class QaRequest(
             )
             QaShare.checkInputs(request)
             checkState(request)
+            checkReset(request)
             checkCount(request.cases().size)
             return request
         }
@@ -274,6 +275,14 @@ data class QaRequest(
             }
             if (request.state == QaState.AfterMidnight && request.system.time != null) {
                 throw QaInputException("state=${request.state.key} has a time of its own.")
+            }
+        }
+
+        /** The dialog of `settings-reset` covers the page, so there is nothing to scroll. */
+        private fun checkReset(request: QaRequest) {
+            val scrolls = request.scrolls != listOf(QaScroll.Top)
+            if (request.screen.kind == QaScreen.Kind.SettingsReset && scrolls) {
+                throw QaInputException("screen=${request.screen.key} takes no scroll_to.")
             }
         }
 

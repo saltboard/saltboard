@@ -332,7 +332,7 @@ Settings and every page pushed on it (`feature/settings`, `feature/devoptions`) 
 - **`SegmentedGroup` counts its rows** and gives each one the `shapes` of its place. A row is added where it stands, also
   inside an `if`; no other row changes. The block only collects rows, so texts and `linkOut` are read inside `row { … }`.
 - **Rows**: `SwitchListItem` (a setting), `PageRow` (a page of the app), `LinkRow` (leaves the app, with `linkOut`),
-  `TextRow` (one statement, `feature/settings`), `UnitsRow` and its neighbours in `ChoiceRows.kt` (a few named choices).
+  `TextRow` (one statement, `feature/settings`), `StoredDataRow` (does something with what the app has stored, `feature/settings`), `UnitsRow` and its neighbours in `ChoiceRows.kt` (a few named choices).
   Anything else is a `SegmentedListItem` with the `shapes` it gets.
 - **Not**: an index or a number of rows in a constant, or a scaffold of its own. `ArchitectureRulesTest` (`ONE_PLACE`)
   finds a collapsing bar of its own (`exitUntilCollapsedScrollBehavior`) and shapes by hand (`segmentedShapes`); any

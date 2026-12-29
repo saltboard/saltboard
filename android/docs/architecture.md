@@ -67,6 +67,7 @@ io.github.saltboard
 │   ├── auth/                            CredentialStore (encrypted DataStore), KeystoreCipher, AccessToken/TokenParser,
 │   │                                    TokenManager (+HttpTokenExchanger), SessionManager (auth state, sign in/out),
 │   │                                    SessionFence + LocalDataWiper (sign-out wipe, no late writes)
+│   ├── reset/                           AppReset: "Reset to defaults" and "Clear saved data" for a person who stays signed in
 │   ├── network/                         GarminApi (Retrofit, all endpoints), GarminApiExecutor (auth, 204, 401, 429, cache),
 │   │                                    HttpClients, GarminEndpoints,
 │   │                                    NetworkLogInterceptor (the one way requests reach the NetworkLog)
@@ -135,8 +136,8 @@ Rules:
   `feature.update` and `feature.settings` also use the public API of `data.update`, and `feature.activities` that
   of `data.activities` (the activity index behind its filters), as does `feature.me`, which only reads the index that is on the
   phone; `feature.settings` and `feature.devoptions` use
-  the public API of `data.devlog` (the developer options and their network log); Today gets its update card as a
-  slot from `navigation`.
+  the public API of `data.devlog` (the developer options and their network log), and `feature.settings` that of
+  `data.reset`; Today gets its update card and the message of a reset as slots from `navigation`.
 - `core.*` never depends on `di`, `feature` or `navigation`. `core.ui` uses no `data` package except
   `data.model` and `data.error`; the pure packages `core.time`, `core.stats`, `core.metric` and `core.units`
   never use `core.ui`.
@@ -191,7 +192,7 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
     `PictureDecoder` takes PNG, JPEG and WebP by their first bytes, reads the sides first (at most 4096 px), refuses a file that is cut off and makes a square
     of at most 192 px.
   - *What is kept:* `filesDir/profile-picture/` with that square, encoded anew, and `record.json` (hashes of addresses and
-    two times). The setting, "Clear saved data" (`ProfilePicture.clear`) and sign-out (`LocalDataWiper`) delete it under the
+    two times). The setting, "Clear saved data" (`ProfilePicture.clear`), "Reset to defaults" and sign-out (`LocalDataWiper`) delete it under the
     store's lock and cancel a running load, whose result is written only while its job is active and through `SessionFence`.
   - *What shows it:* `SaltboardRoot` provides `LocalProfilePicture`; `PersonPicture` and the Me tab's icon draw it or the glyph
     in the same size, so no screen waits or moves. `OpenHostRulesTest` checks that nothing else uses any of this.
@@ -251,7 +252,7 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   split into its settled days and a live tail (yesterday + today), so refreshing the current week/month costs
   two days per endpoint. When Garmin is unreachable (offline, rate limited) the stale body is served
   (stale-while-revalidate) and `GarminRepository.syncStatus` says offline. Logout clears it.
-  The joined sessions (`filesDir/outings.json`) are the user's own data, not a cache: "Clear saved data" and the
+  The joined sessions (`filesDir/outings.json`) are the user's own data, not a cache: "Clear saved data", "Reset to defaults" and the
   pruning below never touch them (ADR 0018).
 - **Cache pruning (bounded size).** `data/cache/CacheJanitor` runs once per app start (5 s after launch, in
   `appScope`, best effort): (1) drops the range responses no request will use again
@@ -339,6 +340,23 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   never navigates: its failed request has already been reported, and its `FreshDataRefresher` waits for the
   sign-out (`awaitAuthSignOut()`) so the next app start opens Login. The reason is kept in memory only: after a
   background sign-out and a process restart, Login opens without the explanation.
+- **Reset to defaults** (`data/reset/AppReset`; what goes and what stays: `docs/product.md` §3 Settings). Two lists of
+  `LocalDataWiper`s in `AppContainer` decide it: the saved data, which "Clear saved data" uses alone, and all steps of a
+  reset around it.
+  - *Order:* profile picture, update check and developer options off; the saved data; the other settings in one
+    DataStore write, so the look changes in one step; the map tiles; the app language last, because it creates the
+    activity again.
+    Every step runs even when another fails, and can be repeated. A deletion that leaves a file counts as failed
+    (`assertEmpty`), and so do map tiles that MapLibre does not confirm.
+  - *Fence:* all but the last two run in `SessionFence.clear`, which drops the writes of everything asked for before, like the end of a
+    session. The joined sessions are written through `writeOwn`, which only a sign-out drops, so a join made meanwhile
+    is kept. The map tiles stay outside: no fenced write brings them back, and MapLibre may take up to 5 s, in which
+    no new answer could be stored. The key and the token are in neither list.
+  - *Then:* `AppReset.outcome` holds how it ended until its message was shown; it lives in the process, so it outlives
+    the activity. `SaltboardApp` opens Today as the only screen and forgets the saved tabs (`startOver`, also used at
+    sign-out), the filter and the length of Trends in memory. `ResetMessage` says "done" on Today, and that something
+    is left on Settings or, when the person has gone there, on Today; it waits while the texts are still in the language that goes.
+  - *A new key or store* fails `ResetStoresTest` until it is named there as reset or kept.
 
 ## 4. Repository API (what features call)
 
@@ -566,7 +584,7 @@ Planned structural changes are tracked as GitHub issues.
   on 31–32), which give the formatting region and the default units' region. `MainActivity` loads both into
   `AppLocale` and `FormatSymbols` on every start; a new choice recreates the activity. Sign-out resets it through a
   `LocalDataWiper` that `SessionManager` runs after the key is removed (`afterKeyRemoved`), so the recreated screen
-  is Login. Tests use `FakeAppLanguage`.
+  is Login; "Reset to defaults" resets it as its last step. Tests use `FakeAppLanguage`.
 - **Trends** (`feature/trends`): one route and one `TrendsViewModel` for both lengths (ADR 0020): its state holds the shown
   `TrendsPeriod` and range, and its memory the pages of weeks and months side by side, so `showLength` is a move to
   another range like a swipe (`TrendsPeriod.counterpart` says to which). The length the tab opens with comes from
@@ -610,7 +628,7 @@ Planned structural changes are tracked as GitHub issues.
   tonal surface (the map's fallback colour) with the track as a cased line and the start dot, projected with Web
   Mercator inside the camera padding (`standInPoints`, pure), with a selected lap's `lapMapLook` and camera, no
   basemap and no network. The Share map card gets
-  a plain image of the snapshot's size and camera (`standInMapImage`), and sign-out skips the tile cache wipe.
+  a plain image of the snapshot's size and camera (`standInMapImage`), and sign-out, "Clear saved data" and "Reset to defaults" skip the tile cache wipe.
   MapLibre is used only in the files `ArchitectureRulesTest` lists, each behind this switch.
 - **FIT files** (`data/fit/`): `FitParser` is a minimal FIT reader (header, definitions, compressed timestamps,
   developer fields skipped; no FIT SDK dependency at runtime). `ActivityRunsStore`, the app's

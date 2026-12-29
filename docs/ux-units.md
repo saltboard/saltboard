@@ -59,7 +59,7 @@ Imperial, `ux-i18n.md` §3.1):
 
 The default follows region changes until the user picks a system; the choice is then stored (DataStore
 key `units` = `metric` | `imperial`). It is not a secret and
-survives sign-out.
+survives sign-out; "Reset to defaults" removes it.
 
 ## 3. Where it is chosen
 
@@ -111,7 +111,7 @@ time in Settings) follows one setting:
 - **Time format: System | 12-hour | 24-hour**, default **System** = the phone's own 12/24-hour setting, re-read
   whenever the app comes back to the foreground, so a change in the system settings applies without a restart.
   12-hour and 24-hour override the phone for Saltboard only. Stored like the units (DataStore key
-  `clock_format` = `system` | `12h` | `24h`); not a secret, survives sign-out.
+  `clock_format` = `system` | `12h` | `24h`); not a secret, survives sign-out; "Reset to defaults" removes it.
 - **Where:** Login, a "Time [System | 12-hour | 24-hour]" connected toggle under the units toggle, System
   preselected and stored on tap; **Settings → Units**, "Time format" under "Measurement system", hint "Bedtime,
   wake-up and start times. System follows the phone's setting." Screen readers: each button is a radio button

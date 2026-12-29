@@ -7,14 +7,17 @@ import android.graphics.Bitmap
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import io.github.saltboard.core.units.ClockFormat
 import io.github.saltboard.core.units.UnitSystem
+import io.github.saltboard.data.auth.LocalDataWiper
 import io.github.saltboard.data.model.ColorStyle
 import io.github.saltboard.data.prefs.AppPreferences
 import io.github.saltboard.data.repository.ProfilePicture
 import io.github.saltboard.testing.FakeGarminRepository
 import io.github.saltboard.testing.MainDispatcherRule
+import io.github.saltboard.testing.fakeReset
 import io.github.saltboard.testing.fakeSession
 import io.github.saltboard.testing.finish
 import java.io.File
+import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -69,6 +72,16 @@ class SettingsViewModelTest {
         }
     }
 
+    private fun TestScope.settings(
+        repo: FakeGarminRepository,
+        picture: ProfilePicture? = null,
+    ): SettingsViewModel {
+        val reset = fakeReset(repo, backgroundScope, LocalDataWiper { picture?.clear() })
+        val session = fakeSession(repo, backgroundScope)
+        return SettingsViewModel(preferences, session, reset, profilePicture = picture)
+            .also { created += it }
+    }
+
     @After
     fun tearDown() {
         storeScope.cancel()
@@ -77,10 +90,7 @@ class SettingsViewModelTest {
     @Test
     fun switchesStartAtTheirDefaultsAndAreSaved() = test {
         val repo = FakeGarminRepository()
-        val vm = SettingsViewModel(preferences, fakeSession(repo, backgroundScope), repo).also {
-            created +=
-                it
-        }
+        val vm = settings(repo)
 
         // The phone's region decides the units until the user picks.
         val defaults = SettingsUiState(unitSystem = UnitSystem.Imperial)
@@ -134,16 +144,14 @@ class SettingsViewModelTest {
             }
         }
         repo.cached += "activities"
-        val session = fakeSession(repo, backgroundScope)
-        val vm = SettingsViewModel(preferences, session, repo, profilePicture = picture)
-            .also { created += it }
+        val vm = settings(repo, picture)
         assertFalse(vm.state.value.showProfilePicture)
 
         vm.setShowProfilePicture(true)
         vm.state.first { it.showProfilePicture }
-        val cleared = CompletableDeferred<Unit>()
-        vm.clearCache { cleared.complete(Unit) }
-        cleared.await()
+        val cleared = CompletableDeferred<Boolean>()
+        vm.clearCache { cleared.complete(it) }
+        assertTrue(cleared.await())
         vm.setShowProfilePicture(false)
         vm.state.first { !it.showProfilePicture }
 
@@ -154,24 +162,37 @@ class SettingsViewModelTest {
     fun clearCacheEmptiesTheCacheThenConfirms() = test {
         val repo = FakeGarminRepository()
         repo.cached += "summary/2026-12-01"
-        val vm = SettingsViewModel(preferences, fakeSession(repo, backgroundScope), repo).also {
-            created +=
-                it
-        }
-        val done = CompletableDeferred<Unit>()
+        val vm = settings(repo)
+        val done = CompletableDeferred<Boolean>()
 
-        vm.clearCache { done.complete(Unit) }
-        done.await()
+        vm.clearCache { done.complete(it) }
+        assertTrue(done.await())
 
         assertTrue(repo.cached.isEmpty())
+    }
+
+    /** What could not be cleared is not called cleared. */
+    @Test
+    fun aFailedClearIsReported() = test {
+        val picture = object : ProfilePicture {
+            override val picture = MutableStateFlow<Bitmap?>(null)
+
+            override suspend fun setShown(shown: Boolean) = Unit
+
+            override suspend fun clear() = throw IOException("disk")
+        }
+        val done = CompletableDeferred<Boolean>()
+
+        settings(FakeGarminRepository(), picture).clearCache { done.complete(it) }
+
+        assertFalse(done.await())
     }
 
     @Test
     fun signOutWipesTheCache() = test {
         val repo = FakeGarminRepository()
         repo.cached += "activity/1"
-        val session = fakeSession(repo, backgroundScope)
-        val vm = SettingsViewModel(preferences, session, repo).also { created += it }
+        val vm = settings(repo)
 
         vm.signOut()
         advanceUntilIdle()

@@ -32,6 +32,7 @@ fun garminRepository(
     cache: ResponseCache = MemoryResponseCache(),
     io: CoroutineDispatcher = Dispatchers.IO,
     ownPictureReports: () -> OwnPictureReport = { { _, _ -> } },
+    fence: SessionFence = SessionFence(),
     garmin: (Request) -> Response,
 ): DefaultGarminRepository {
     val tokens = fakeTokens()
@@ -41,7 +42,7 @@ fun garminRepository(
         .build()
     return DefaultGarminRepository(
         api = HttpClients.retrofit(client),
-        executor = GarminApiExecutor(tokens, cache, SessionFence(), clock = clock),
+        executor = GarminApiExecutor(tokens, cache, fence, clock = clock),
         cache = cache,
         clock = clock,
         io = io,

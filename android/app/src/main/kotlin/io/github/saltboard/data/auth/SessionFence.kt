@@ -17,14 +17,22 @@ import kotlinx.coroutines.sync.withLock
  * the key is gone, so even a request that started during the wipe with the old token is dropped.
  *
  * Lock order: a writer may hold its own lock (a store mutex, a per-key lock) while it calls [write];
- * the block passed to [end] must never take such a lock, or a sync waiting for the network would block
- * the sign-out.
+ * the block passed to [end] or [clear] must never take such a lock, or a sync waiting for the network
+ * would block the sign-out.
+ *
+ * Clearing data while the person stays signed in ([clear]) moves the generation on too, so no answer
+ * that was asked for before brings the old data back. What the person made themselves is not part of
+ * that data: it is stored through [writeOwn], which only the end of the session drops.
  */
 class SessionFence {
     private val lock = Mutex()
 
     @Volatile
     private var current = 0L
+
+    /** Counts the sessions that ended; unlike [current], [clear] leaves it as it is. */
+    @Volatile
+    private var ended = 0L
 
     /** The session generation now; a writer captures it when its work starts. */
     fun generation(): Long = current
@@ -42,6 +50,31 @@ class SessionFence {
         true
     }
 
+    /** The session now, for [writeOwn]. */
+    fun session(): Long = ended
+
+    /**
+     * [write] for what the person made themselves (joined sessions): it is kept when saved data is
+     * cleared, so only the end of [session] drops it.
+     */
+    suspend fun writeOwn(session: Long, block: suspend () -> Unit): Boolean = lock.withLock {
+        if (ended != session) return@withLock false
+        block()
+        true
+    }
+
+    /**
+     * Clears saved data within the session: runs [wipe] while no write can run, then moves the
+     * generation on (also when [wipe] throws), so every [write] captured before is dropped.
+     */
+    suspend fun <T> clear(wipe: suspend () -> T): T = lock.withLock {
+        try {
+            wipe()
+        } finally {
+            current++
+        }
+    }
+
     /**
      * Ends the session: runs [wipe] while no [write] can run, then moves the generation on (also when
      * [wipe] throws), so every write captured before the end is dropped.
@@ -51,6 +84,7 @@ class SessionFence {
             wipe()
         } finally {
             current++
+            ended++
         }
     }
 }

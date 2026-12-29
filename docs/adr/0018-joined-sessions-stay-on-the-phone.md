@@ -19,8 +19,8 @@ app could read; writing to Garmin is ruled out (AGENTS.md: a read-only companion
   name, time, place or number. Those come from Garmin's data when an outing is shown. `apart` holds the sessions the
   person chose to keep separate, so they are not offered again; separating a joined outing puts its sessions there too.
   Joining them by hand still works and takes them out.
-- **Outside the response cache.** "Clear saved data" and the cache janitor delete what can be loaded again; the
-  joins cannot, so both leave them alone, and the app says so after clearing.
+- **Outside the response cache.** "Clear saved data", "Reset to defaults" and the cache janitor delete what can be loaded
+  again or chosen again; the joins cannot, so all of them leave them alone, and the app says so before or after.
 - **Sign-out deletes them** like everything else, through a `LocalDataWiper` and the `SessionFence`, and the
   sign-out dialog names them. There is no backup and no export (`allowBackup="false"`).
 - **Only Garmin's 404 for an activity takes it out of its outing.** Being offline, a 429, a server error or a list
@@ -35,4 +35,4 @@ app could read; writing to Garmin is ruled out (AGENTS.md: a read-only companion
 - Signing out and in again, or a new phone, loses the joins. That is the price of keeping no copy anywhere.
 - A damaged file, or one of a newer version after a downgrade, reads as no joins.
 - Later data a person creates (notes, for example) follows the same rules: its own small file outside the cache,
-  a wiper, a line in `PRIVACY.md`, kept by "Clear saved data" and named in the sign-out dialog.
+  a wiper, a line in `PRIVACY.md`, kept by "Clear saved data" and "Reset to defaults" and named in the sign-out dialog.

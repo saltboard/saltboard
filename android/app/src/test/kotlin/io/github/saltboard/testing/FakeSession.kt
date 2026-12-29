@@ -10,19 +10,20 @@ import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.data.auth.SessionManager
 import io.github.saltboard.data.auth.TokenManager
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.reset.AppReset
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /** A [CredentialStore] in memory (fake key, no token), signed in unless [signedIn] is false. */
 class InMemoryCredentialStore(signedIn: Boolean = true) : CredentialStore {
     private var key: String? = if (signedIn) "key" else null
-    override val hasApiKey: Flow<Boolean> = MutableStateFlow(signedIn)
+    override val hasApiKey = MutableStateFlow(signedIn)
 
     override suspend fun apiKey() = key
 
     override suspend fun saveApiKey(key: String) {
         this.key = key
+        hasApiKey.value = true
     }
 
     override suspend fun token(): AccessToken? = null
@@ -33,6 +34,7 @@ class InMemoryCredentialStore(signedIn: Boolean = true) : CredentialStore {
 
     override suspend fun clear() {
         key = null
+        hasApiKey.value = false
     }
 }
 
@@ -49,3 +51,14 @@ fun fakeSession(repository: GarminRepository, scope: CoroutineScope): SessionMan
         SessionFence(),
         listOf(LocalDataWiper { repository.clearCache() }),
     )
+
+/** An [AppReset] for ViewModel tests; "Clear saved data" clears [repository]'s cache, then [also]. */
+fun fakeReset(
+    repository: GarminRepository,
+    scope: CoroutineScope,
+    vararg also: LocalDataWiper,
+): AppReset = AppReset(
+    scope,
+    SessionFence(),
+    savedData = listOf(LocalDataWiper { repository.clearCache() }, *also),
+)

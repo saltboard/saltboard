@@ -108,7 +108,7 @@ Same screen as every metric (`ux-metric-detail.md`), with these differences:
 - **Show earlier** (All, under the chart): reads one more year (13 blocks of 28 days, one request each), newest first,
   as quiet reads, after the usual history has loaded. While the screen is hidden no further request starts. The first failure, a 429 included, stops it: what arrived stays, the reason shows above the button,
   and the next tap goes on from there. The chart changes once, at the end. The oldest day read is remembered on the
-  device (`Vo2HistoryDepth`, forgotten on sign-out); the next time the years come back from the cache alone, so a settled
+  device (`Vo2HistoryDepth`, forgotten on sign-out and by "Reset to defaults"); the next time the years come back from the cache alone, so a settled
   year is never requested again. If the cache lost a part, the history ends there and "Show earlier" reads on.
 - **An empty year:** a long break looks the same as the start of the history, so an empty year does not end the search:
   the button stays, each tap reads one more year, down to 2012 (`Vo2History.OLDEST`); then it goes. Once a whole year

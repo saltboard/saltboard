@@ -66,14 +66,14 @@ class HapticRulesTest {
 
         /**
          * A tab, which clicks in its button (a drag along the bar has ticked), the start page of a
-         * QA render, the login after a sign-out, the one activity left of joined sessions, and Today
-         * after a sign-in.
+         * QA render, the login after a sign-out and Today after a reset, the one activity left of
+         * joined sessions, and Today after a sign-in.
          */
         val WITHOUT_A_TAP = listOf(
             "navigation/SaltboardApp.kt: " +
                 "launchRoute?.takeIf { signedIn }?.let { navController.navigate(it) }",
-            "navigation/SaltboardApp.kt: navController.navigate(LoginRoute) {",
             "navigation/SaltboardApp.kt: navigate(destination.route) {",
+            "navigation/SaltboardApp.kt: navigate(route) {",
             "navigation/SaltboardNavHost.kt: navController.navigate(ActivityDetailRoute(id)) {",
             "navigation/SaltboardNavHost.kt: navController.navigate(TodayRoute) {",
         )

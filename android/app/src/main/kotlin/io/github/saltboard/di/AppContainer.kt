@@ -9,6 +9,7 @@ import io.github.saltboard.core.coroutines.AppDispatchers
 import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.core.time.SystemAppClock
 import io.github.saltboard.core.ui.AppLanguage
+import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.PlatformAppLanguage
 import io.github.saltboard.core.ui.map.MapEngine
 import io.github.saltboard.core.ui.map.clearMapTileCache
@@ -23,6 +24,7 @@ import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.data.auth.SessionManager
 import io.github.saltboard.data.auth.TokenManager
 import io.github.saltboard.data.cache.CacheJanitor
+import io.github.saltboard.data.cache.CachePruning
 import io.github.saltboard.data.cache.DiskResponseCache
 import io.github.saltboard.data.cache.MemoryResponseCache
 import io.github.saltboard.data.cache.ResponseCache
@@ -54,6 +56,7 @@ import io.github.saltboard.data.repository.ProfilePicture
 import io.github.saltboard.data.repository.ShareExporter
 import io.github.saltboard.data.repository.rereadSavedActivities
 import io.github.saltboard.data.request.SyncStatusTracker
+import io.github.saltboard.data.reset.AppReset
 import io.github.saltboard.data.share.AndroidShareExporter
 import io.github.saltboard.data.share.ShareFiles
 import io.github.saltboard.data.sync.FreshDataRefresher
@@ -61,6 +64,8 @@ import io.github.saltboard.data.update.DataStoreUpdateStore
 import io.github.saltboard.data.update.OkHttpUpdateHttp
 import io.github.saltboard.data.update.UpdateChecker
 import java.io.File
+import java.io.IOException
+import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -76,8 +81,8 @@ import kotlinx.coroutines.withContext
  * To add a dependency: add a `val` (lazy if expensive) and use it in the ViewModel factory.
  *
  * Open for the JVM screenshot renders (android/docs/qa-screenshots.md): they replace only what
- * reaches outside the app ([appLanguage], [preferences], [credentials], [repository], [updates],
- * [profilePicture]) and the remembered share choices ([shareOptions]) with synthetic, in-memory
+ * reaches outside the app ([appLanguage], [preferences], [credentials], [tokenManager],
+ * [repository], [updates], [profilePicture]) and the remembered share choices ([shareOptions]) with synthetic, in-memory
  * versions, draw maps without MapLibre ([mapEngine]), stop the time ([clock]) and keep everything
  * else as the app builds it.
  */
@@ -152,7 +157,7 @@ open class AppContainer(context: Context) {
         )
     }
 
-    val tokenManager: TokenManager by lazy {
+    open val tokenManager: TokenManager by lazy {
         TokenManager(
             credentials,
             HttpTokenExchanger(baseHttpClient, clock = clock, io = dispatchers.io),
@@ -212,6 +217,8 @@ open class AppContainer(context: Context) {
 
     open val repository: GarminRepository get() = defaultRepository
 
+    private val pictureDir = File(appContext.filesDir, "profile-picture")
+
     /** Built with the first request, so not at all while the setting is off. */
     private val pictureHttp by lazy { PictureHttp(PictureHttp.client()) }
 
@@ -224,7 +231,7 @@ open class AppContainer(context: Context) {
         ProfilePictureStore(
             preferences,
             { address -> pictureHttp.load(address) },
-            File(appContext.filesDir, "profile-picture"),
+            pictureDir,
             sessionFence,
             appScope,
             io = dispatchers.io,
@@ -340,6 +347,63 @@ open class AppContainer(context: Context) {
         )
     }
 
+    /** The images made for sharing. */
+    private val shareImages = LocalDataWiper {
+        withContext(dispatchers.io) { ShareFiles.clean(appContext.cacheDir) }
+        assertEmpty(ShareFiles.directory(appContext.cacheDir))
+    }
+
+    /** The map tiles. No MapLibre without its native library, so no tile cache either. */
+    private val mapTiles = LocalDataWiper {
+        if (mapEngine == MapEngine.MapLibre && !clearMapTileCache(appContext)) {
+            throw IOException("The map tiles are still there")
+        }
+    }
+
+    /**
+     * Deleting a file reports no failure, so this does: throws when a file is left in one of
+     * [dirs]. The temporary file of a running download does not count; the download deletes it.
+     */
+    private suspend fun assertEmpty(vararg dirs: File) = withContext(dispatchers.io) {
+        val left = dirs.any { dir ->
+            dir.walk().any { it.isFile && !CachePruning.isTemp(it.name) }
+        }
+        if (left) throw IOException("Saved data is still there")
+    }
+
+    /**
+     * "Clear saved data": what Garmin sends again. The picture goes after the answers, so no saved
+     * activity list can bring it back in between. [mapTiles] go after these ([AppReset]).
+     */
+    private val savedData: List<LocalDataWiper> = listOf(
+        LocalDataWiper { repository.clearCache() },
+        LocalDataWiper { profilePicture.clear() },
+        LocalDataWiper { assertEmpty(cacheDir, pictureDir) },
+    )
+
+    /**
+     * "Reset to defaults" and "Clear saved data". The first list is the one place that decides what
+     * a reset puts back; a new store is added there, or named as kept in `ResetStoresTest`.
+     */
+    val reset: AppReset by lazy {
+        val toDefaults = listOf(
+            // First what loads or records something: off, also when the rest is cut short.
+            LocalDataWiper { profilePicture.setShown(false) },
+            LocalDataWiper { updates.reset() },
+            LocalDataWiper { developerOptions.reset() },
+        ) + savedData + listOf(
+            // The index in memory; its file is gone with the saved data.
+            activityIndex,
+            shareImages,
+            shareOptions,
+            // Every other setting in one write, so all screens change in one step.
+            LocalDataWiper { preferences.reset() },
+        )
+        AppReset(appScope, sessionFence, savedData, toDefaults, unfenced = listOf(mapTiles)) {
+            resetLanguage(appLanguage)
+        }
+    }
+
     /**
      * Every place that holds the signed-in user's data on the device; sign-out empties each one. A new
      * on-disk store adds its wiper here.
@@ -351,12 +415,8 @@ open class AppContainer(context: Context) {
             activityIndex,
             activityRuns,
             outings,
-            // Share images.
-            LocalDataWiper {
-                withContext(dispatchers.io) { ShareFiles.clean(appContext.cacheDir) }
-            },
-            // No MapLibre without its native library, so no tile cache either.
-            LocalDataWiper { if (mapEngine == MapEngine.MapLibre) clearMapTileCache(appContext) },
+            shareImages,
+            mapTiles,
             shareOptions,
             vo2HistoryDepth,
             // The own profile picture and its setting.
@@ -397,3 +457,16 @@ open class AppContainer(context: Context) {
  */
 internal fun languageWiper(language: AppLanguage): LocalDataWiper =
     LocalDataWiper { language.set(null) }
+
+/**
+ * Sets the app language back to Automatic ("Reset to defaults"). Returns the shipped tag of the
+ * language on screen when Automatic shows another one: until the activity is created again, its
+ * texts are still in that language.
+ */
+internal fun resetLanguage(language: AppLanguage): String? {
+    val chosen = language.choice() ?: return null
+    val phone = language.systemLocales()
+    language.set(null)
+    return AppLocale.stringsTag(listOf(Locale.forLanguageTag(chosen)) + phone)
+        .takeIf { it != AppLocale.stringsTag(phone) }
+}

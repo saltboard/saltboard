@@ -99,6 +99,15 @@
     <string name="settings_email">Написать автору</string>
     <string name="settings_clear_cache">Удалить сохранённые данные</string>
     <string name="settings_cache_cleared">Сохранённые данные удалены. Объединённые сессии остаются объединёнными.</string>
+    <string name="settings_clear_cache_hint">Загружает данные из Garmin заново. Настройки и объединённые сессии остаются.</string>
+    <string name="settings_reset">Сбросить настройки</string>
+    <string name="settings_reset_hint">Сбрасывает все настройки и удаляет сохранённые данные. Вы останетесь в аккаунте.</string>
+    <string name="settings_reset_title">Сбросить настройки?</string>
+    <string name="settings_reset_text">Все настройки, включая язык приложения, вернутся к исходным. Сохранённые данные будут удалены и загрузятся снова, когда появится сеть. Вы останетесь в аккаунте, а объединённые сессии останутся объединёнными.</string>
+    <string name="settings_reset_weight">Вес снова будет показан.</string>
+    <string name="settings_reset_confirm">Сбросить</string>
+    <string name="settings_reset_done">Настройки сброшены, сохранённые данные удалены</string>
+    <string name="settings_not_complete">Не всё получилось. Попробуйте снова.</string>
     <string name="settings_log_out">Выйти</string>
     <string name="settings_log_out_title">Выйти?</string>
     <string name="settings_log_out_text">Ключ API, все сохранённые данные и сведения об объединённых сессиях будут удалены с этого телефона. Ваши активности останутся в Garmin Connect.</string>

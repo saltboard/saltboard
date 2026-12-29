@@ -122,6 +122,7 @@ The app opens the tab that was open last, always at the current period, and keep
 | **Explicit request** (a future widget, notification, shortcut or deep link) | Wins over the stored tab. | The user asked for that screen. None exist yet; the policy takes the request as an input. |
 | **Back stack root** | The tab the app opened on. Back from another tab returns to it; Back on it leaves the app. After a sign-in: Today. | The tab you launch into acts as home for that session; no hidden Today underneath (it would load data for nothing). |
 | **Sign-out** | Forgets the tab, the length of Trends and the filter. | The filter names the user's own sports; the next account starts clean on Today. |
+| **Reset to defaults** | Forgets the same and opens Today as the only screen; the other tabs start anew. | The app is as after the first sign-in, and Back does not lead into the settings of before. |
 
 **Activities filters across launches:**
 

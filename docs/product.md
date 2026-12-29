@@ -158,8 +158,31 @@ session of the sport, a menu holds **Join with…** and the link.
     Your data stays in Garmin Connect." Off hides every weigh-in: the weight on Me and in the list of all metrics, the Weight row of Trends,
     the entry points of the Weight metric detail, weight in shared images, and the body fat and BMI rows of the
     fitness age detail. The fitness age itself is unaffected (it is Garmin's number).
-- **Clear saved data**: empties the cache and deletes the profile picture, which comes back with the next activity list
-  while its setting is on; joined sessions stay, and the snackbar says so (ADR 0018).
+- **Clear saved data**: empties the cache and deletes the map tiles and the profile picture, which comes back with the next
+  activity list while its setting is on; settings and joined sessions stay, and the row and the snackbar say so (ADR 0018).
+- **Reset to defaults**, under it: the app as right after the first sign-in, after a dialog that says what goes and what
+  stays, and that the weight is shown again if it is hidden. No undo. What it does is decided by one list
+  (`android/docs/architecture.md` §3 "Reset to defaults"):
+
+  | | Reset to defaults | Clear saved data | Log out |
+  |---|---|---|---|
+  | Saved answers, activity files, map tiles, profile picture | removed | removed | removed |
+  | Images made for sharing in the app's cache | removed | stay | removed |
+  | Colors, wallpaper colors, bars, corners, illustrations, Surf mode | default | stay | stay |
+  | Units, time format | automatic | stay | stay |
+  | App language | automatic | stays | automatic |
+  | Arrange Today, show weight, "Show Saltboard" on shared images | default | stay | stay |
+  | Update check | off, what it found and closed cards forgotten | stays | stays |
+  | Show my Garmin profile picture | off | stays | off |
+  | Developer options | off, log and its copy on the clipboard cleared | stay | stay on, log and its copy cleared |
+  | Share options of every sport, last tab, length of Trends, filter of the activities, how far VO2max was read | default | stay | default |
+  | Joined sessions | stay | stay | removed |
+  | API key and token | stay | stay | removed |
+  | Last required-update file, the pause after HTTP 429, images saved to the gallery | stay | stay | stay |
+
+  Then Today opens at the top with nothing behind it and a snackbar says so once, in the new language if that changed. If
+  something could not be reset, the person stays in the settings and is asked to try again; Today says it when they have
+  left the settings before the reset ended.
 - **Log out**: after a confirm dialog that names the joined sessions, wipe the key, token, cache and joined sessions,
   reset the app language to Automatic, then show Login.
 - Version (with its pre-release suffix, e.g. `0.1.0-beta.1`) and build date.

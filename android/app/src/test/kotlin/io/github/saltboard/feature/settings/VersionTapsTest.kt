@@ -12,6 +12,7 @@ import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
 import io.github.saltboard.testing.FakeLogClipboard
 import io.github.saltboard.testing.MainDispatcherRule
+import io.github.saltboard.testing.fakeReset
 import io.github.saltboard.testing.fakeSession
 import io.github.saltboard.testing.finish
 import java.io.File
@@ -75,7 +76,7 @@ class VersionTapsTest {
         val viewModel = SettingsViewModel(
             preferences,
             fakeSession(repository, storeScope),
-            repository,
+            fakeReset(repository, storeScope),
             developerOptions = options,
         )
         try {

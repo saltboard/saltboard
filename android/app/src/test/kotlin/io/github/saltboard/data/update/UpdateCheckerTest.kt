@@ -7,11 +7,13 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeUpdateStore
 import java.io.File
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -241,6 +243,45 @@ class UpdateCheckerTest {
         settle()
         assertEquals("0.3.0", store.records.value.availableVersion)
         assertTrue(checker.state.value.banner is UpdateNotice.Available)
+    }
+
+    /** A reset puts the choice and what it found back, but never lifts a required update. */
+    @Test
+    fun aResetKeepsTheRequiredUpdateOnly() = runTest {
+        val record = UpdateRecord(
+            versionsJson = versions("0.3.0"),
+            versionsCheckedAt = now,
+            versionsAttemptAt = now,
+            dismissedRecommended = "0.3.0",
+            releasesMode = UpdateCheckMode.Stable.key,
+            availableVersion = "0.4.0",
+            availableUrl = "$PAGE/tag/v0.4.0",
+            dismissedAvailable = "0.4.0",
+        )
+        val store = FakeUpdateStore(record).apply { modes.value = UpdateCheckMode.Stable }
+        val checker = backgroundScope.checker(store, FakeHttp())
+        checker.reset()
+        settle()
+        assertEquals(UpdateCheckMode.Off, store.modes.value)
+        assertEquals(UpdateRecord(versions("0.3.0"), now, now), store.records.value)
+        assertEquals("0.3.0", checker.state.value.required?.minimum)
+    }
+
+    @Test
+    fun aCheckThatOutlivesAResetStoresNothing() = runTest {
+        val record = UpdateRecord(versionsCheckedAt = now, versionsAttemptAt = now)
+        val store = FakeUpdateStore(record).apply { modes.value = UpdateCheckMode.Stable }
+        val answer = CompletableDeferred<String>()
+        val http = object : UpdateHttp {
+            override suspend fun get(url: String, accept: String, maxBytes: Long) = answer.await()
+        }
+        val checker = backgroundScope.checker(store, http)
+        val check = launch { checker.checkIfDue() }
+        settle()
+        checker.reset()
+        answer.complete("""{ "tag_name": "v0.4.0", "prerelease": false, "draft": false }""")
+        check.join()
+        assertEquals(record, store.records.value)
     }
 
     @Test

@@ -620,11 +620,11 @@ class ArchitectureRulesTest {
         )
 
         /**
-         * Features that may use the public API of data packages: `data.update`, `data.activities`
-         * and the developer options' `data.devlog` (#224).
+         * Features that may use the public API of data packages: `data.update`, `data.activities`,
+         * `data.reset` and the developer options' `data.devlog` (#224).
          */
         val PACKAGE_FEATURES = mapOf(
-            "settings" to listOf("data.update", "data.devlog"),
+            "settings" to listOf("data.update", "data.devlog", "data.reset"),
             "update" to listOf("data.update"),
             "activities" to listOf("data.activities"),
             "me" to listOf("data.activities"),
