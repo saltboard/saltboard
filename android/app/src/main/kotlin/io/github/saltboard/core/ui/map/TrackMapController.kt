@@ -192,7 +192,7 @@ internal class TrackMapController(
 
     /** Runs drawn in order (later on top), the highlighted run last, then all numbered start markers. */
     private fun addRuns(style: Style, s: TrackSpec) {
-        val ordered = s.runs.sortedBy { if (it.highlight) Int.MAX_VALUE else it.number }
+        val ordered = s.runs.inDrawingOrder()
         for (run in ordered) {
             val color = if (run.highlight) s.accentArgb else s.runArgb
             val id = run.number
@@ -262,16 +262,14 @@ internal class TrackMapController(
         )
     }
 
-    /**
-     * Session scope: transit + all runs with numbered markers. Run scope: only the selected run (activity color)
-     * with its start dot and end flag. A selected run without GPS keeps the session view.
-     * Laps: [lapMapLook].
-     */
+    /** Draws the [runMapLook] of the selected run, or with laps the [lapMapLook] of the selected lap. */
     private fun applySelection(style: Style) {
         val s = spec ?: return
-        // Laps apply their look even when no lap has a GPS point: a selected one still dims the track.
-        if (s.runs.isEmpty() && !s.runsAreLaps) return
-        val run = (trackSelection(s.runs, selected) as? TrackSelection.Segment)?.run
+        if (s.runsAreLaps) {
+            applyLapSelection(style, s, lapMapLook(s.geometry, s.runs, selected))
+            return
+        }
+        val look = runMapLook(s.runs, selected) ?: return
         fun show(layer: String, visible: Boolean) {
             style.getLayer(
                 layer,
@@ -279,34 +277,27 @@ internal class TrackMapController(
                 PropertyFactory.visibility(if (visible) Property.VISIBLE else Property.NONE),
             )
         }
-        val session = run == null
-        if (s.runsAreLaps) {
-            applyLapSelection(style, s, lapMapLook(s.geometry, s.runs, selected))
-            return
-        }
-        show(LAYER_CASING, session)
-        show(LAYER_LINE, session)
+        show(LAYER_CASING, look.session)
+        show(LAYER_LINE, look.session)
         for (r in s.runs) {
             val id = r.number
-            val visible = session || r.number == run?.number
+            val visible = look.waves.any { it.number == id }
             show("$LAYER_RUN_CASING$id", visible)
             show("$LAYER_RUN_LINE$id", visible)
-            show("$LAYER_RUN_START$id", session)
+            show("$LAYER_RUN_START$id", look.session)
             style.getLayer("$LAYER_RUN_LINE$id")?.setProperties(
-                PropertyFactory.lineColor(if (r.highlight && session) s.accentArgb else s.runArgb),
+                PropertyFactory.lineColor(if (look.accents(r)) s.accentArgb else s.runArgb),
             )
         }
-        show(LAYER_START, !session)
-        show(LAYER_END, !session)
-        if (run != null) {
-            val (startLat, startLon) = run.points.first()
-            val (endLat, endLon) = run.points.last()
+        show(LAYER_START, look.ends != null)
+        show(LAYER_END, look.ends != null)
+        look.ends?.let { (start, end) ->
             style.getSourceAs<GeoJsonSource>(
                 SOURCE_START,
-            )?.setGeoJson(Point.fromLngLat(startLon, startLat))
+            )?.setGeoJson(Point.fromLngLat(start.second, start.first))
             style.getSourceAs<GeoJsonSource>(
                 SOURCE_END,
-            )?.setGeoJson(Point.fromLngLat(endLon, endLat))
+            )?.setGeoJson(Point.fromLngLat(end.second, end.first))
         }
     }
 

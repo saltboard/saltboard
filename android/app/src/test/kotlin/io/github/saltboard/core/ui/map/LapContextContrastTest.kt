@@ -101,9 +101,10 @@ class LapContextContrastTest {
                 modifier = Modifier.size(300.dp, 200.dp),
                 backgroundColor = Color(OPAQUE or land),
                 // Lap 1 has no GPS, so only the dimmed route is drawn.
-                laps = listOf(TrackRun(number = 1, points = emptyList())),
-                selectedLap = 1,
+                runs = listOf(TrackRun(number = 1, points = emptyList())),
+                selectedRun = 1,
                 transitColor = scheme.outline,
+                runsAreLaps = true,
             )
         }
         val measured = schemes.flatMap { shown ->
