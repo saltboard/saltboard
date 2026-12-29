@@ -28,8 +28,10 @@ import androidx.compose.ui.platform.LocalView
  *
  * 1. While new colours arrive, the effects springs are snaps ([ArrivingColors]). Position, size and
  *    shape keep their springs, so a switch still moves.
- * 2. An animation, also a snap, starts one frame after the composition that asks for it. That one
- *    frame would show new colours next to old ones, so it is not drawn ([SkippedFrame]).
+ * 2. A snap is an animation, too, and starts only after the composition that asks for it: a value of
+ *    its own (`animateColorAsState`) arrives one frame later, a value of a transition (the colours of
+ *    a list item) two. Those frames would show new colours next to old ones, so they are not drawn
+ *    ([HeldFrames]).
  */
 
 /**
@@ -43,12 +45,12 @@ internal fun rememberMotionFor(scheme: ColorScheme): MotionScheme {
     val motion = remember(scheme) { ArrivingColors(MotionScheme.expressive(), start.isOver) }
     SideEffect { start.isOver = true }
     DisposableEffect(view, motion) {
-        val skipped = if (motion.arriving) SkippedFrame(view) else null
-        onDispose { skipped?.cancel() }
+        val held = if (motion.arriving) HeldFrames(view) else null
+        onDispose { held?.cancel() }
     }
     LaunchedEffect(motion) {
-        // By this frame every animation of the composition has started, and so has read its spec.
-        withFrameNanos {}
+        // By then every animation of the composition has read its spec and ended.
+        repeat(FRAMES_TO_ARRIVE) { withFrameNanos {} }
         motion.arriving = false
     }
     return motion
@@ -74,17 +76,23 @@ private class ArrivingColors(private val settled: MotionScheme, arriving: Boolea
         if (arriving) snap() else settled.slowEffectsSpec()
 }
 
+/** Frames from the composition with new colours to the last snap: that of a transition. */
+private const val FRAMES_TO_ARRIVE = 2
+
 /**
- * Keeps the window of [view] as it is for the next frame: Android asks before it draws, and after a
- * no it asks again in the frame after. It says no once, so the window can never stand still.
+ * Keeps the window of [view] as it is for [FRAMES_TO_ARRIVE] frames: Android asks before it draws a
+ * frame, and after a no it asks again in the next one. The count ends it, whatever the animations
+ * do, so the window can never stand still.
  */
-private class SkippedFrame(private val view: View) : ViewTreeObserver.OnPreDrawListener {
+private class HeldFrames(private val view: View) : ViewTreeObserver.OnPreDrawListener {
+    private var left = FRAMES_TO_ARRIVE
+
     init {
         view.viewTreeObserver.addOnPreDrawListener(this)
     }
 
     override fun onPreDraw(): Boolean {
-        cancel()
+        if (--left == 0) cancel()
         return false
     }
 

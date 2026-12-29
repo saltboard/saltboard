@@ -3,34 +3,68 @@
 
 package io.github.saltboard.testing
 
+import android.view.ViewTreeObserver
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 
+/** More frames than this without a new picture are seen as a stutter. */
+private const val MAX_HELD_FRAMES = 2
+
 /**
  * What the window shows in each of the next [count] frames after [change], read with [read]; the
- * test's clock stands still but for these frames (`mainClock.autoAdvance` is off). A frame that a
- * listener holds back before it is drawn is left out, as on a phone: the window asks its pre-draw
- * listeners between the layout and the drawing.
+ * test's clock stands still but for these frames (`mainClock.autoAdvance` is off).
+ *
+ * A frame that a pre-draw listener refuses is not shown, on a phone and so here. On a phone a
+ * refusal costs the window that frame and it asks again in the next one. Robolectric asks again at
+ * once, on the same frame of the test's clock, so refusals are counted and each one takes a frame.
  */
 fun <T> AndroidComposeTestRule<*, ComponentActivity>.shownFrames(
     count: Int,
     change: () -> Unit,
     read: () -> T,
 ): List<T> {
-    runOnUiThread(change)
-    return List(count) {
+    val draws = DrawCounter()
+    val observer = { activity.window.decorView.viewTreeObserver }
+    runOnUiThread {
+        observer().addOnPreDrawListener(draws)
+        observer().addOnDrawListener(draws)
+        change()
+    }
+    val shown = mutableListOf<T>()
+    var held = 0
+    repeat(count) {
         mainClock.advanceTimeByFrame()
-        val held = runOnUiThread {
-            activity.window.decorView.viewTreeObserver.dispatchOnPreDraw()
-        }
-        if (held) null else Frame(read())
-    }.filterNotNull().map { it.value }
+        runOnUiThread { activity.window.decorView.invalidate() }
+        waitForIdle()
+        if (held < draws.refused) held++ else shown += read()
+    }
+    runOnUiThread {
+        observer().removeOnPreDrawListener(draws)
+        observer().removeOnDrawListener(draws)
+    }
+    assertTrue("$held frames held back", held <= MAX_HELD_FRAMES)
+    return shown
 }
 
-/** A frame that was drawn, also when what was read from it is null. */
-private class Frame<T>(val value: T)
+/** Counts how often the window asked whether to draw and was [refused]. */
+private class DrawCounter :
+    ViewTreeObserver.OnPreDrawListener,
+    ViewTreeObserver.OnDrawListener {
+    private var asked = 0
+    private var drawn = 0
+    val refused get() = asked - drawn
+
+    override fun onPreDraw(): Boolean {
+        asked++
+        return true
+    }
+
+    override fun onDraw() {
+        drawn++
+    }
+}
 
 /** Every one of [frames] is [before] or [after] to the pixel, and [after] came and stayed. */
 fun assertOneStep(change: String, before: IntArray, frames: List<IntArray>, after: IntArray) {

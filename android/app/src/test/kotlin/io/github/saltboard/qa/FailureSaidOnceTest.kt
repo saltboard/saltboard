@@ -6,6 +6,9 @@ package io.github.saltboard.qa
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import io.github.saltboard.R
 import io.github.saltboard.navigation.SaltboardRoot
 import io.github.saltboard.navigation.TopLevelDestination
@@ -65,7 +68,7 @@ class FailureSaidOnceTest(private val screen: String) {
     }
 
     private fun pullAndRead() {
-        refreshShownPage(compose)
+        compose.onRoot().performTouchInput { swipeDown(startY = height * PULL_FROM) }
         compose.settleUntil(1, "$screen: $message") { compose.shows(message) }
     }
 
@@ -75,6 +78,9 @@ class FailureSaidOnceTest(private val screen: String) {
 
     companion object {
         private const val SETTLE_STEPS = 20
+
+        /** Below the top bar, as a share of the window's height. */
+        private const val PULL_FROM = 0.3f
 
         private val TABS = mapOf(
             "today" to TopLevelDestination.Today,
