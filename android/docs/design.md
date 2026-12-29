@@ -422,7 +422,8 @@ never for body text.
   reaches the whole page in one frame; only selecting fades. The theme does it for every component
   (`core/ui/theme/NewColors.kt`): while a new scheme arrives, the effects springs are snaps, and the two frames that
   the snaps take to arrive are not drawn. So every colour animation, also a hand-written one, takes an effects spec of
-  `MaterialTheme.motionScheme`: one with a spec of its own would lag behind the page.
+  `MaterialTheme.motionScheme`: one with a spec of its own would lag behind the page. A dialog or a sheet is a window of
+  its own: its colours snap as well, but it may show those two frames.
 - Number count-up runs 400 ms with `animateIntAsState(fastSpatialSpec)` and **only on first load**, never on refresh.
 - When `Settings.Global.ANIMATOR_DURATION_SCALE == 0`, all values snap. Read it only through
   `rememberAnimatorDurationScale()`, which follows the setting while the app runs.

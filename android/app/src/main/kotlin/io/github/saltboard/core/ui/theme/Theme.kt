@@ -31,7 +31,7 @@ import io.github.saltboard.data.model.ColorStyle
  * With the system's high contrast settings ([rememberMoreContrast]) cards get borders, and quiet text
  * and grid lines get stronger ([LookColors.withMoreContrast]).
  *
- * New colors reach the whole window in one frame, whatever a component animates
+ * New colors reach the whole page in one frame, whatever a component animates
  * ([rememberMotionFor]).
  *
  * This is the single theme entry point. [look] is the look of the bars (docs/translucent-bars.md),
@@ -59,15 +59,17 @@ fun SaltboardTheme(
         LookColors.of(colorStyle, darkTheme)
             .let { if (moreContrast) it.withMoreContrast() else it }
     }
-    // The same object until a colour can have changed: another one arrives as new colours.
+    // The wallpaper's colours are read anew only when they can have changed.
     val configuration = LocalConfiguration.current
-    val colorScheme = remember(colors, dynamicColor, context, configuration) {
-        when {
-            !dynamicColor -> colors.scheme
-            darkTheme -> colors.ofWallpaper(dynamicDarkColorScheme(context))
-            else -> colors.ofWallpaper(dynamicLightColorScheme(context))
-        }
-    }
+    val colorScheme = rememberSameColors(
+        remember(colors, dynamicColor, context, configuration) {
+            when {
+                !dynamicColor -> colors.scheme
+                darkTheme -> colors.ofWallpaper(dynamicDarkColorScheme(context))
+                else -> colors.ofWallpaper(dynamicLightColorScheme(context))
+            }
+        },
+    )
 
     val displayCorner = rememberDisplayCornerRadius()
     val cornerSource = SaltboardCorners.of(corners)
