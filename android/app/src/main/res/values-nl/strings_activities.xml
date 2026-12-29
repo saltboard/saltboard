@@ -52,6 +52,7 @@
 
     <string name="act_open_map">Kaart op volledig scherm openen</string>
     <string name="act_close_map">Kaart sluiten</string>
+    <string name="act_map_to_north">Kompas. Kaart weer op het noorden richten</string>
     <string name="act_session_of">Sessie %1$d van %2$d op die dag</string>
     <string name="act_water_hr_note">Hartslag aan de pols is minder nauwkeurig in het water</string>
     <string name="act_water_hr_sheet">Water en snelle armbewegingen verstoren de optische hartslagsensor van het horloge, dus de waarden in het water kunnen te laag zijn of schommelen. Een borstband die met het horloge is gekoppeld, is nauwkeuriger.</string>

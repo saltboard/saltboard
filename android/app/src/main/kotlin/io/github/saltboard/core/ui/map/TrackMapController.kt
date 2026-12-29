@@ -21,9 +21,13 @@ import org.maplibre.geojson.Point
 
 /**
  * Draws a [TrackSpec] on [mapView]: loads the style, adds the track's layers and fits the camera.
- * Falls back to a plain style if the basemap fails.
+ * Falls back to a plain style if the basemap fails. Keeps [turn] in step with the map's bearing.
  */
-internal class TrackMapController(private val context: Context, private val mapView: MapView) {
+internal class TrackMapController(
+    private val context: Context,
+    private val mapView: MapView,
+    turn: MapTurn,
+) {
     private var spec: TrackSpec? = null
     private var selected: Int? = null
     private var selectedPart: Int? = null
@@ -55,6 +59,19 @@ internal class TrackMapController(private val context: Context, private val mapV
     init {
         mapView.addOnDidFailLoadingMapListener(failListener)
         mapView.addOnLayoutChangeListener(layoutListener)
+        turn.toNorth = ::turnToNorth
+        mapView.getMapAsync { map ->
+            fun follow() {
+                turn.bearing = map.cameraPosition.bearing.toFloat()
+            }
+            map.addOnCameraMoveListener { follow() }
+            map.addOnCameraIdleListener { follow() }
+        }
+    }
+
+    private fun turnToNorth() {
+        if (released) return
+        map?.animateCamera(CameraUpdateFactory.bearingTo(0.0), ROTATION_EASE_MS)
     }
 
     fun show(newSpec: TrackSpec) {

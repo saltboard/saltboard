@@ -5,6 +5,7 @@ package io.github.saltboard.core.ui.map
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -21,6 +22,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextLayoutResult
@@ -37,6 +39,7 @@ import kotlin.math.cos
 import kotlin.math.ln
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sin
 import kotlin.math.tan
 
 /** Test tag of [TrackMapStandIn]. */
@@ -51,7 +54,8 @@ const val TRACK_MAP_STAND_IN_TAG = "track-map-stand-in"
  * the lap, or alone for a lap without GPS; with [parts] the tracks of joined sessions and their
  * numbers, all but [selectedPart] muted. No basemap, no tiles, no network: the image carries
  * no map data. [TrackMap] still draws its map credit over it, so a render shows the credit where
- * and how large the phone shows it. Decorative, like the map: the screen labels it.
+ * and how large the phone shows it. With [turn] (the full-screen map) two fingers turn it as they turn
+ * the map, and it is drawn at that bearing with upright numbers; it neither moves nor zooms. Decorative, like the map: the screen labels it.
  */
 @Composable
 fun TrackMapStandIn(
@@ -65,6 +69,7 @@ fun TrackMapStandIn(
     transitColor: Color = MaterialTheme.colorScheme.outline,
     parts: List<TrackPart> = emptyList(),
     selectedPart: Int? = null,
+    turn: MapTurn? = null,
 ) {
     val geometry = remember(track, parts) { geometryOf(track, parts) }
     val measurer = rememberTextMeasurer()
@@ -73,7 +78,18 @@ fun TrackMapStandIn(
     val bounds = cameraBounds(geometry, laps, selectedLap)
     val layoutDirection = LocalLayoutDirection.current
     val casingColor = trackCasing(dark = isSystemInDarkTheme())
-    Canvas(modifier.background(backgroundColor).testTag(TRACK_MAP_STAND_IN_TAG)) {
+    val turning = if (turn == null) {
+        Modifier
+    } else {
+        Modifier.pointerInput(turn) {
+            detectTransformGestures { _, _, _, degrees ->
+                turn.bearing = (turn.bearing - degrees).mod(360f)
+            }
+        }
+    }
+    Canvas(
+        modifier.background(backgroundColor).then(turning).testTag(TRACK_MAP_STAND_IN_TAG),
+    ) {
         val start = cameraPadding.calculateStartPadding(layoutDirection).toPx()
         val end = cameraPadding.calculateEndPadding(layoutDirection).toPx()
         val ltr = layoutDirection == LayoutDirection.Ltr
@@ -85,6 +101,7 @@ fun TrackMapStandIn(
         )
         val project = { points: List<Pair<Double, Double>> ->
             standInPoints(points, bounds, size.width, size.height, inset)
+                .turned(turn?.bearing ?: 0f, center)
         }
         path(project(geometry.points))?.let {
             val dimmed = look.trackDimmed
@@ -160,6 +177,16 @@ private fun line(width: Float, dashes: FloatArray? = null) = Stroke(
     join = StrokeJoin.Round,
     pathEffect = dashes?.let { PathEffect.dashPathEffect(it) },
 )
+
+/** These points of a north-up map around [center] as they lie with [bearing] degrees at its top. */
+private fun List<Offset>.turned(bearing: Float, center: Offset): List<Offset> {
+    if (bearing == 0f) return this
+    val angle = -bearing * PI.toFloat() / 180f
+    return map {
+        val (x, y) = it - center
+        center + Offset(x * cos(angle) - y * sin(angle), x * sin(angle) + y * cos(angle))
+    }
+}
 
 /** Pixels the stand-in keeps free on each side of the track, like the map's camera padding. */
 data class StandInInset(val left: Float, val top: Float, val right: Float, val bottom: Float)

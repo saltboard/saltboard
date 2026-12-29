@@ -68,6 +68,7 @@
     <!-- Detail: header and banners -->
     <string name="act_open_map">فتح الخريطة بملء الشاشة</string>
     <string name="act_close_map">إغلاق الخريطة</string>
+    <string name="act_map_to_north">البوصلة. أعد توجيه الخريطة نحو الشمال</string>
     <string name="act_session_of">الجلسة %1$d من %2$d في ذلك اليوم</string>
     <string name="act_water_hr_note">نبض القلب من المعصم أقل دقة في الماء</string>
     <!-- Info sheet of the Avg HR / Max HR tiles of a water sport (docs/ux-activity-extras.md 1.2.1) -->

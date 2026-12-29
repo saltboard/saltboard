@@ -58,6 +58,7 @@
     <!-- Detail: header and banners -->
     <string name="act_open_map">Open full-screen map</string>
     <string name="act_close_map">Close map</string>
+    <string name="act_map_to_north">Compass. Turn the map back to north</string>
     <string name="act_session_of">Session %1$d of %2$d that day</string>
     <string name="act_water_hr_note">Wrist heart rate is less accurate in water</string>
     <!-- Info sheet of the Avg HR / Max HR tiles of a water sport (docs/ux-activity-extras.md 1.2.1) -->

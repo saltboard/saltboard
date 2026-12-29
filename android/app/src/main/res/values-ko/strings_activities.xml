@@ -47,6 +47,7 @@
     <string name="act_filter_custom_title">날짜 선택</string>
     <string name="act_open_map">전체 화면 지도 열기</string>
     <string name="act_close_map">지도 닫기</string>
+    <string name="act_map_to_north">나침반. 지도를 다시 북쪽으로 돌리기</string>
     <string name="act_session_of">이날 세션 %2$d개 중 %1$d번째</string>
     <string name="act_water_hr_note">물에서는 손목 심박수가 덜 정확해요</string>
     <string name="act_water_hr_sheet">물과 빠른 팔 움직임은 워치의 광학 심박 센서를 방해해서, 물에서 잰 값은 너무 낮거나 들쭉날쭉할 수 있어요. 워치에 연결한 가슴 스트랩이 더 정확해요.</string>
