@@ -155,8 +155,8 @@ private fun tryStart(context: Context, intent: Intent): Boolean {
 }
 
 /**
- * Opens the user's email app with what [url] (`mailto:`) fills in. Does nothing when no email app is
- * installed: a missing app must never crash Settings.
+ * Opens the user's email app with what [url] (`mailto:`) fills in. Does nothing when no email app
+ * is installed: a missing app must never crash Settings.
  */
 fun openEmail(context: Context, url: String) {
     runCatching {
