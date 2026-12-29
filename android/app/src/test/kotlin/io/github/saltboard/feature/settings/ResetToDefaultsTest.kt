@@ -48,7 +48,7 @@ class ResetToDefaultsTest(language: String) {
     fun aRowIsOneButtonWithItsTwoTexts() {
         val done = mutableListOf<String>()
         compose.setContent {
-            SaltboardTheme {
+            SaltboardTheme(dynamicColor = false) {
                 SegmentedGroup {
                     row { shapes ->
                         StoredDataRow(
@@ -78,7 +78,7 @@ class ResetToDefaultsTest(language: String) {
         RuntimeEnvironment.setFontScale(2f)
         val done = mutableListOf<String>()
         compose.setContent {
-            SaltboardTheme {
+            SaltboardTheme(dynamicColor = false) {
                 ResetDialog(
                     weightHidden = true,
                     onReset = { done += "reset" },
@@ -98,7 +98,9 @@ class ResetToDefaultsTest(language: String) {
     @Test
     fun theWeightIsNamedOnlyWhileItIsHidden() {
         compose.setContent {
-            SaltboardTheme { ResetDialog(weightHidden = false, onReset = {}, onDismiss = {}) }
+            SaltboardTheme(dynamicColor = false) {
+                ResetDialog(weightHidden = false, onReset = {}, onDismiss = {})
+            }
         }
         compose.onNodeWithText(text(R.string.settings_reset_text)).assertExists()
         compose.onNodeWithText(text(R.string.settings_reset_weight)).assertDoesNotExist()

@@ -79,8 +79,9 @@ class ResetStoresTest {
             file("outings.json", """{"version":1,"joined":[[11,12]],"apart":[[13,14]]}"""),
         )
         val before = kept.map { it.readBytes() }
-        write("saltboard_prefs", PreferenceSchema.entries.values.associate { it.key to sample(it) })
-        write("share_options", mapOf(stringPreferencesKey("share_running") to "synthetic"))
+        val settings = PreferenceSchema.entries.values.associate { Pair(it.key, sample(it)) }
+        write("saltboard_prefs", settings)
+        write("share_options", mapOf(Pair(stringPreferencesKey("share_running"), "synthetic")))
         write("saltboard_updates", UPDATE_KEYS)
         SAVED.forEach { file(it, "{}") }
         File(cache, "share").mkdirs()
@@ -284,7 +285,7 @@ class ResetStoresTest {
                     field.isAccessible = true
                     val type = (field.genericType as ParameterizedType).actualTypeArguments.single()
                     val value: Any = if (type == Long::class.javaObjectType) 7L else "synthetic"
-                    field.get(null) as Preferences.Key<*> to value
+                    Pair(field.get(null) as Preferences.Key<*>, value)
                 }
 
         fun sample(entry: PreferenceSchema.Entry): Any = when (entry.type) {
