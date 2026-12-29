@@ -30,7 +30,8 @@ import zlib
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
-import update  # `python3 -I` leaves this folder out of the path until here
+import changes  # `python3 -I` leaves this folder out of the path until here
+import update
 
 FOLDER = "docs/screenshots"
 BOT = "github-actions[bot]"
@@ -233,6 +234,8 @@ def pull_text(env: dict[str, str], table: str) -> str:
 
 The app looks different from the screenshots in the README.
 
+{changes.EMPTY}
+
 ## Solution
 
 New images, {rendered_from(env)}. Only images with a visible change are replaced. How they are made:
@@ -240,7 +243,7 @@ New images, {rendered_from(env)}. Only images with a visible change are replaced
 
 {table}
 
-A later run of the workflow adds a commit here and a comment with its images.
+A later run of the workflow adds a commit here and a comment with its images, and renews the list under Problem.
 
 ## Tests
 
@@ -269,10 +272,15 @@ review.
 
 def push(github: GitHub, env: dict[str, str]) -> str:
     """Commits the prepared images on top of the commit they were compared with; the text for the run summary."""
-    repository, base = env["GITHUB_REPOSITORY"], env["BASE"]
+    repository, base, head = env["GITHUB_REPOSITORY"], env["BASE"], env["GITHUB_SHA"]
+    try:
+        note = changes.checked_text(env["TEXT"])
+    except ValueError as error:
+        raise Problem(str(error)) from None
+    history = changes.commits_since_images(head)
     files = checked_images(artifact(github, env["GITHUB_RUN_ID"], env["PREPARED"]), env["IMAGES"])
     pull = open_pull(github, repository)
-    if not SHA.fullmatch(base) or base != (pull["head"]["sha"] if pull else env["GITHUB_SHA"]):
+    if not SHA.fullmatch(base) or base != (pull["head"]["sha"] if pull else head):
         raise Problem("the pull request of this workflow was opened, closed or changed during the run: start a new run")
 
     old = {item["name"] for item in github.call("GET", f"contents/{FOLDER}?ref={base}")}
@@ -285,6 +293,9 @@ def push(github: GitHub, env: dict[str, str]) -> str:
     commit = github.call("POST", "git/commits", {"message": TITLE, "tree": tree["sha"], "parents": [base]})["sha"]
     table = comparison(env, list(files), old, base, commit)
 
+    def described(body: str) -> str:
+        return changes.filled(body, note, history, f"{env['GITHUB_SERVER_URL']}/{repository}", head)
+
     if pull:
         # Without force GitHub takes only a commit on top of the branch, so nobody's commit is ever lost.
         status, _ = github.send("PATCH", f"git/refs/heads/{pull['head']['ref']}", {"sha": commit, "force": False})
@@ -292,6 +303,9 @@ def push(github: GitHub, env: dict[str, str]) -> str:
             raise Problem(f"the branch of #{pull['number']} did not take the commit (HTTP {status}); if somebody pushed "
                           "to it during the run, start a new run")
         number = pull["number"]
+        status, _ = github.send("PATCH", f"pulls/{number}", {"body": described(pull["body"] or "")})
+        if status != 200:
+            print(f"::warning::The description of #{number} could not be updated (HTTP {status}).")
         status, _ = github.send("POST", f"issues/{number}/comments", {
             "body": f"New images, {rendered_from(env)}. Each one and its alternative texts need a look again.\n\n{table}"})
         if status != 201:
@@ -303,7 +317,7 @@ def push(github: GitHub, env: dict[str, str]) -> str:
     if status != 201:
         raise Problem(f"the branch {branch} cannot be created (HTTP {status})")
     status, pull = github.send("POST", "pulls", {
-        "title": TITLE, "head": branch, "base": "main", "body": pull_text(env, table)})
+        "title": TITLE, "head": branch, "base": "main", "body": described(pull_text(env, table))})
     if status != 201:
         github.send("DELETE", f"git/refs/heads/{branch}")  # this run made it a moment ago
         raise Problem(f"the pull request cannot be opened (HTTP {status}). If {SETTING} is off, an administrator turns it "

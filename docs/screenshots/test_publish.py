@@ -16,6 +16,7 @@ import unittest
 import zipfile
 from unittest import mock
 
+import changes
 import publish
 import update
 from test_update import ROOT, install_pillow, rendered
@@ -26,6 +27,7 @@ MAIN, HEAD, NEW = "a" * 40, "b" * 40, "c" * 40
 ENV = {
     "GITHUB_REPOSITORY": "o/r", "GITHUB_SERVER_URL": "https://github.com", "GITHUB_RUN_ID": "77", "GITHUB_SHA": MAIN,
     "RENDERED": "rendered", "PREPARED": "prepared",
+    "TEXT": "",
 }
 CONFIG = {
     "inputs": {"system": "theme=light"},
@@ -44,7 +46,8 @@ def zipped(files) -> bytes:
 
 
 def pull(number=5, login=publish.BOT, ref="docs/readme-screenshots-12", repo="o/r"):
-    return {"number": number, "user": {"login": login}, "head": {"ref": ref, "sha": HEAD, "repo": {"full_name": repo}}}
+    return {"number": number, "user": {"login": login}, "head": {"ref": ref, "sha": HEAD, "repo": {"full_name": repo}},
+            "body": f"By hand\n\n{changes.EMPTY}"}
 
 
 class FakeGitHub(publish.GitHub):
@@ -96,6 +99,9 @@ class PublishTest(unittest.TestCase):
         patch = mock.patch.object(update, "read_config", return_value=CONFIG)
         patch.start()
         self.addCleanup(patch.stop)
+        patch = mock.patch.object(changes, "commits_since_images", return_value=("e" * 40, ["feat: new card (#3)"]))
+        self.history = patch.start()
+        self.addCleanup(patch.stop)
 
     def prepare(self, github):
         with tempfile.TemporaryDirectory() as folder:
@@ -103,11 +109,11 @@ class PublishTest(unittest.TestCase):
             outputs, text = publish.prepare(github, ENV, out)
             return outputs, text, {path.name: path.read_bytes() for path in out.iterdir()}
 
-    def push(self, github, files=None, hashes=None, base=MAIN):
+    def push(self, github, files=None, hashes=None, base=MAIN, text=""):
         files = {NAMES[0]: self.image} if files is None else files
         github.artifacts = github.artifacts or {"prepared": zipped(files.items())}
         listed = hashes or {name: hashlib.sha256(data).hexdigest() for name, data in files.items()}
-        return publish.push(github, {**ENV, "IMAGES": json.dumps(listed), "BASE": base})
+        return publish.push(github, {**ENV, "IMAGES": json.dumps(listed), "BASE": base, "TEXT": text})
 
     def test_only_images_with_a_visible_change_are_prepared(self):
         render = {"rendered": zipped(zip(FILES, [self.rendered, self.changed, self.rendered]))}
@@ -151,7 +157,7 @@ class PublishTest(unittest.TestCase):
 
     def test_the_first_run_opens_a_pull_request_from_a_new_branch(self):
         github = FakeGitHub(images={NAMES[0]: self.image})
-        text = self.push(github, {NAMES[0]: self.image, NAMES[2]: self.image})
+        text = self.push(github, {NAMES[0]: self.image, NAMES[2]: self.image}, text="Closes #99")
         self.assertIn("Opened #9 with 2 images", text)
         self.assertIn("Approve workflows to run", text)
         self.assertEqual([{"ref": "refs/heads/docs/readme-screenshots-77", "sha": NEW}], github.written("POST", "git/refs"))
@@ -166,6 +172,12 @@ class PublishTest(unittest.TestCase):
         self.assertIn(f"/blob/{MAIN}/docs/screenshots/{NAMES[0]}?raw=true", body)
         self.assertIn(f"/blob/{NEW}/docs/screenshots/{NAMES[0]}?raw=true", body)
         self.assertIn(f"| `{NAMES[2]}` | new |", body)
+        self.history.assert_called_once_with(MAIN)
+        problem = body.split("## Solution")[0]
+        self.assertIn("\n\nCloses #99\n\n", problem)
+        self.assertIn("- `feat: new card (#3)`", problem)
+        self.assertIn(f"https://github.com/o/r/compare/{'e' * 40}...{MAIN}", problem)
+        self.assertNotIn("- [x] Every image", body)
 
     def test_the_title_passes_the_conventional_commits_check(self):
         commits = (ROOT / ".github/workflows/commits.yml").read_text(encoding="utf-8")
@@ -179,6 +191,24 @@ class PublishTest(unittest.TestCase):
                          github.written("PATCH", "git/refs/heads/docs/readme-screenshots-12"))
         self.assertEqual(1, len(github.written("POST", "issues/5/comments")))
         self.assertEqual([], github.written("POST", "git/refs") + github.written("POST", "pulls"))
+
+    def test_a_later_run_renews_the_list_and_the_text_in_the_description(self):
+        github = FakeGitHub(pulls=[pull()])
+        self.push(github, base=HEAD, text="Part of #23")
+        [body] = [body["body"] for body in github.written("PATCH", "pulls/5")]
+        self.assertTrue(body.startswith("By hand\n\n<!-- text -->\n\nPart of #23\n\n"))
+        self.assertIn("- `feat: new card (#3)`", body)
+        github = FakeGitHub(pulls=[pull()], refused={("PATCH", "pulls/5"): 422})
+        with mock.patch("builtins.print") as log:
+            self.assertIn("Added 1 images to #5", self.push(github, base=HEAD))
+        self.assertIn("::warning::The description of #5", log.call_args[0][0])
+        self.assertEqual(1, len(github.written("POST", "issues/5/comments")))
+
+    def test_a_refused_text_stops_the_run_before_anything_is_written(self):
+        github = FakeGitHub()
+        with self.assertRaisesRegex(publish.Problem, "web address"):
+            self.push(github, text="See claude.ai/code/session_1")
+        self.assertEqual([], github.writes)
 
     def test_a_branch_that_changed_during_the_run_is_left_alone(self):
         for github, base in ((FakeGitHub(pulls=[pull()]), MAIN), (FakeGitHub(), HEAD), (FakeGitHub(), "main")):
@@ -219,6 +249,14 @@ class PublishTest(unittest.TestCase):
         writers = [name for name, block in blocks.items() if re.search(r":\s*[\"']?write", block)]
         self.assertEqual(["publish"], writers)
         self.assertEqual(["python3 -I docs/screenshots/publish.py push"], re.findall(r"run: (.+)", blocks["publish"]))
+
+    def test_the_text_reaches_the_scripts_through_the_environment_and_is_checked_before_the_render(self):
+        workflow = (ROOT / ".github/workflows/readme-screenshots.yml").read_text(encoding="utf-8")
+        uses = [line.strip() for line in workflow.splitlines() if re.search(r"\$\{\{.*\b(inputs|event)\b", line)]
+        self.assertEqual(["TEXT: ${{ inputs.text }}"] * 2, uses)
+        settings, rest = workflow.split("\n  render:\n")
+        self.assertIn("run: python3 -I docs/screenshots/changes.py check\n", settings)
+        self.assertIn("fetch-depth: 0", rest.split("\n  publish:\n")[1])
 
 
 if __name__ == "__main__":

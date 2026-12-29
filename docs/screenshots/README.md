@@ -23,8 +23,11 @@ After a visible change of these screens, or whenever wanted: **Actions** → **R
 or
 
 ```sh
-gh workflow run readme-screenshots.yml --repo saltboard/saltboard --ref main
+gh workflow run readme-screenshots.yml --repo saltboard/saltboard --ref main -f text='Closes #99'
 ```
+
+**`text`** is optional: one or two sentences that stand under Problem as they are, for example `Closes #99` or `Part of #23`.
+It is one paragraph of at most 300 characters that starts with a letter or digit, without a web address or `<`.
 
 The run renders the sets of [sets.json](sets.json) from `main`, converts them (WebP, 720 px wide, at most 120 kB each) and
 opens a pull request with old and new next to each other. Like every change ([AGENTS.md](../../AGENTS.md#workflow)), an update
@@ -33,19 +36,25 @@ starts as an issue.
 - **Only visible changes** are in it: an image whose picture is the same stays, also when another encoder writes other bytes.
   Without any visible change the run opens nothing, and its summary says so. The screens show the data of the day of the
   run, so images made on another day differ in dates and numbers although the app is the same.
-- **A pull request that is still open** gets the new images as one more commit and a comment that shows them. The run never
+- **What changed in the app** stands under Problem too: every commit on `main` since the images there were last changed, in
+  one folded list for each Conventional Commits type, with a link to the comparison. The titles are inline code, so they
+  mention nobody and close no issue. Lists too long for a description keep the newest titles and say how many they leave out.
+- **A pull request that is still open** gets the new images as one more commit and a comment that shows them. Its description
+  gets the new list and, when the run has one, the new text; everything else in it stays, ticked boxes too. The run never
   forces a push, so commits that a person added stay; when the branch changes while it runs, it stops and says so.
 - **When to start it**: Trends shows the current month, so its calendar is nearly empty in the first days of a month.
 
 Then, on the pull request:
 
-1. Name the issue in the description, with `Closes` or `Part of` before its number.
+1. If `text` did not name the issue, name it in the description, with `Closes` or `Part of` before its number.
 2. Click **Approve workflows to run**. The checks of a pull request that a workflow opens wait for a person with write access,
    again after every commit of a later run.
 3. Look at every image: the right screen, nothing cut off, no placeholder.
 4. When an image shows something else than before, change its alternative text in every README
    ([rule](../../CONTRIBUTING.md#readme-and-its-translations)) and the table above, on the same branch.
-5. Tick the checklist and merge it like any other pull request.
+5. Tick the checklist and approve the pull request: the workflow opened it, so a code owner
+   ([CODEOWNERS](../../.github/CODEOWNERS)) can give the review that a merge needs, also the person who started the run.
+6. Merge it like any other pull request.
 
 **If the run fails with "the pull request cannot be opened"**, Actions may not open pull requests: an administrator turns on
 Settings → Actions → General → Workflow permissions → **Allow GitHub Actions to create and approve pull requests**, and **Re-run
@@ -60,4 +69,5 @@ follows the clock.
 The jobs of [readme-screenshots.yml](../../.github/workflows/readme-screenshots.yml) are kept apart: the one that runs the app's
 code has a read-only token, a second read-only one checks, decodes and converts its images as untrusted files
 ([publish.py](publish.py), [update.py](update.py)), and the one that can write takes only files with a name of `sets.json`,
-the listed SHA-256 and the format of a small WebP, without decoding them.
+the listed SHA-256 and the format of a small WebP, without decoding them. That last job also reads the commit titles, from its
+own checkout of `main` ([changes.py](changes.py)), so nothing in the description comes from a job that handled rendered files.
