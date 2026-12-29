@@ -36,10 +36,8 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * The dimmed route under a selected lap keeps at least 3:1 contrast (WCAG 1.4.11) with the land
  * of both basemaps and with its own casing, measured on the pixels [TrackMapStandIn] draws, which
- * uses the same look as the map (#282). The basemap colours are the opaque fills and the road
- * colours of OpenFreeMap's `liberty` and `dark` styles ([MapStyles]; `styles/<name>/style.json` in
- * github.com/hyperknot/openfreemap-styles). Light water is not in the list: `outline` reaches only
- * 2.4:1 on it, so there the white casing, 4.5:1 against the line, carries the line.
+ * uses the same look as the map (#282). Light water is not in the list ([BasemapColors]): `outline`
+ * reaches only 2.4:1 on it, so there the white casing, 4.5:1 against the line, carries the line.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -57,14 +55,7 @@ class LapContextContrastTest {
             LookColors.of(ColorStyle.Calm, dark = false).scheme,
             lightColorScheme(),
         ),
-        basemap = mapOf(
-            "land" to 0xF8F4F0,
-            "park, over land" to 0xE2ECD4,
-            "building" to 0xDCDAD6,
-            "minor road" to 0xFFFFFF,
-            "main road" to 0xFFEEAA,
-            "motorway" to 0xFFCC88,
-        ),
+        basemap = BasemapColors.LIGHT,
         casing = 0xFFFFFF,
         lineIsDarkest = true,
     )
@@ -74,14 +65,7 @@ class LapContextContrastTest {
     fun theDimmedRouteStandsOutOnTheDarkBasemap() = assertContrast(
         // The app's own colours, and Material's tone 60, which wallpaper colours use too.
         schemes = listOf(SaltboardDarkColors, darkColorScheme()),
-        basemap = mapOf(
-            "land" to 0x0C0C0C,
-            "park" to 0x202020,
-            "building" to 0x0A0A0A,
-            "water" to 0x1B1B1D,
-            "minor road" to 0x181818,
-            "main road" to 0x2A2A2A,
-        ),
+        basemap = BasemapColors.DARK,
         casing = 0x0F1514,
         lineIsDarkest = false,
     )

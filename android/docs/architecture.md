@@ -628,7 +628,9 @@ Planned structural changes are tracked as GitHub issues.
   library does not load on the JVM. With `StandIn`, `TrackMap` draws `TrackMapStandIn` in the same space: a
   tonal surface (the map's fallback colour) with the track as a cased line and the start dot, projected with Web
   Mercator inside the camera padding (`standInPoints`, pure), with the `lapMapLook` or `runMapLook` of the
-  selection, the map's number markers and its camera, no basemap and no network; on the full-screen map two
+  selection, the map's number markers and its camera, no network, and no basemap unless a test provides a drawn one
+  (`LocalStandInBasemap`: the README's invented town). The QA renders also provide their own words for the credit
+  (`LocalStandInCredit`), as their maps hold no map data; the app provides neither, and the real map ignores both; on the full-screen map two
   fingers turn it, so the compass can be tested. `MapTurn` carries the bearing from whichever map is drawn to the compass, and its tap back. The Share map card gets
   a plain image of the snapshot's size and camera (`standInMapImage`), and sign-out, "Clear saved data" and "Reset to defaults" skip the tile cache wipe.
   MapLibre is used only in the files `ArchitectureRulesTest` lists, each behind this switch.

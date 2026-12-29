@@ -167,5 +167,5 @@ Bartłomiej Krukowski — [github.com/bkrukowski](https://github.com/bkrukowski)
 
 Apache License 2.0, see [LICENSE](LICENSE). Third-party components and their licences are listed in
 [NOTICE](NOTICE) and in the app (Settings → Data and privacy → Open-source licences). Maps: © OpenFreeMap
-© OpenMapTiles © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors; screenshots that show a
-map keep this credit.
+© OpenMapTiles © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors; the maps in the screenshots
+are drawings without any map data.

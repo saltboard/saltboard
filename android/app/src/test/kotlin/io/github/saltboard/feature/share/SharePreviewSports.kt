@@ -6,12 +6,25 @@ package io.github.saltboard.feature.share
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.asAndroidBitmap
 import io.github.saltboard.core.metric.SessionSport
 import io.github.saltboard.core.ui.art.SceneClassifier
 import io.github.saltboard.core.ui.art.SkyLight
 import io.github.saltboard.core.ui.art.SportMotif
+import io.github.saltboard.core.ui.map.TownMap
+import io.github.saltboard.core.ui.session.SessionMetricKind
+import io.github.saltboard.data.model.Activity
+import io.github.saltboard.data.model.ActivityDetails
+import io.github.saltboard.data.model.ActivitySummary
+import io.github.saltboard.data.model.ActivityType
+import io.github.saltboard.data.model.GeoPoint
+import io.github.saltboard.data.model.GeoPolyline
+import io.github.saltboard.testing.InventedTown
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -46,7 +59,7 @@ private fun singleContent(case: PreviewCase): ShareContent {
         typeKey = sport.typeKey,
         sport = SessionSport.of(sport.typeKey),
         date = LocalDate.of(2026, 12, 5),
-        place = "Lagoon Bay",
+        place = PLACE,
         hero = sport.hero,
         metrics = sport.metrics,
         tracks = listOf(syntheticTrack()),
@@ -56,6 +69,41 @@ private fun singleContent(case: PreviewCase): ShareContent {
         sweatMl = 1085.0,
     )
 }
+
+/**
+ * The run around the marina of the invented town ([InventedTown]), built as the app builds a shared
+ * activity: its distance, time and pace are those of the drawn track.
+ */
+internal fun townRun(case: PreviewCase): ShareContent {
+    val town = InventedTown.instance
+    val track = town.runTrack
+    val metres = track.zipWithNext(::haversineMeters).sum()
+    val seconds = town.runSeconds.toDouble()
+    val start = LocalDate.of(2026, 12, 5).atTime(case.hour, 0)
+    val activity = Activity(
+        activityName = case.sport.title,
+        activityTypeDTO = ActivityType(typeKey = case.sport.typeKey),
+        locationName = PLACE,
+        summaryDTO = ActivitySummary(
+            startTimeLocal = GARMIN_TIME.format(start),
+            distance = metres,
+            duration = seconds,
+            movingDuration = seconds,
+            averageSpeed = metres / seconds,
+            averageHR = case.sport.metrics.single { it.kind == SessionMetricKind.AvgHr }
+                .number.toDouble(),
+            waterEstimated = seconds / 60 * SWEAT_ML_A_MINUTE,
+        ),
+    )
+    val line = GeoPolyline(polyline = track.map { (lat, lon) -> GeoPoint(lat, lon) })
+    return buildShareContent(activity, ActivityDetails(geoPolylineDTO = line), fit = null)
+        .copy(deviceModel = case.deviceModel)
+}
+
+/** A made-up name. */
+private const val PLACE = "Lagoon Bay"
+private const val SWEAT_ML_A_MINUTE = 20.0
+private val GARMIN_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
 
 /**
  * The [ShareCardModel] of a preview case, as the Share screen would build it, with a map for a card of
@@ -68,7 +116,12 @@ fun previewModel(
     val sport = case.sport
     val timeOfDay = SkyLight.at(null, null, null, LocalTime.of(case.hour, 0))
     val motif = SportMotif.fromTypeKey(sport.typeKey)
-    val content = (if (case.parts > 1) joinedContent(case) else singleContent(case)).copy(
+    val shown = when {
+        case.inTown -> townRun(case)
+        case.parts > 1 -> joinedContent(case)
+        else -> singleContent(case)
+    }
+    val content = shown.copy(
         timeOfDay = timeOfDay,
         // No position in the synthetic data: without a chosen scene the automatic setting is the
         // default one, except for the snow sports, which are always snowy (docs/ux-art.md §8).
@@ -98,7 +151,16 @@ fun previewModel(
     if (case.mapMode != ShareMapMode.Map) return card
     val width = case.format.cardWidthPx
     val camera = checkNotNull(shareMapCamera(points, width, mapHeight))
-    val map = syntheticMap(width, camera.heightPx, card.palette.darkMap)
+    val dark = card.palette.darkMap
+    val map = if (case.inTown) {
+        TownMap.image(
+            Size(camera.widthPx.toFloat(), camera.heightPx.toFloat()),
+            camera.pixelRatio.toFloat(),
+            dark,
+        ) { place -> camera.project(place).let { (x, y) -> Offset(x, y) } }.asAndroidBitmap()
+    } else {
+        syntheticMap(width, camera.heightPx, dark)
+    }
     return card.withMap(ShareMap(ShareMapImage(map, camera)))
 }
 

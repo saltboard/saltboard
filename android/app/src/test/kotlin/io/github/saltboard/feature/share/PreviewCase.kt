@@ -34,6 +34,8 @@ data class PreviewCase(
      * of the style "Time of day": the synthetic activities have no position.
      */
     val hour: Int = DEFAULT_HOUR,
+    /** The run is the one around the marina of the invented town ([townRun]), on that town's map. */
+    val inTown: Boolean = false,
 ) {
     /** What the case shows, for the messages of the tests. */
     val label: String

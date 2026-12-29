@@ -186,6 +186,7 @@ data class QaCase(
  *
  * @property set the number of the set in a run of several (from 1), null in a run of one. It
  * keeps the file names of the sets apart: settings such as `app_settings` are not in a name.
+ * @property inTown the activity is in the invented town ([QaPlace]).
  */
 data class QaRequest(
     val screen: QaScreen,
@@ -199,6 +200,7 @@ data class QaRequest(
     val scrolls: List<QaScroll> = listOf(QaScroll.Top),
     val shares: List<QaShare?> = listOf(null),
     val set: Int? = null,
+    val inTown: Boolean = false,
 ) {
     /** Names the set at the start of a message; empty in a run of one. */
     val label: String get() = set?.let { "Set $it: " }.orEmpty()
@@ -245,7 +247,8 @@ data class QaRequest(
             fun input(name: String, default: String) =
                 inputs[name]?.trim()?.takeIf { it.isNotEmpty() } ?: default
             val screen = QaScreen.parse(input("screen", "today"))
-            val (shareChoices, appSettings) = QaShare.split(input("app_settings", ""))
+            val (inTown, settings) = QaPlace.split(input("app_settings", ""))
+            val (shareChoices, appSettings) = QaShare.split(settings)
             val request = QaRequest(
                 screen = screen,
                 dataSet = QaDataSet.parse(input("data_set", QaDataSet.TypicalDay.key)),
@@ -257,8 +260,10 @@ data class QaRequest(
                 values = QaValues.parse(input("values", "")),
                 scrolls = QaScroll.parseList(input("scroll_to", "")),
                 shares = QaShare.variants(screen, shareChoices),
+                inTown = inTown,
             )
             QaShare.checkInputs(request)
+            QaPlace.check(request)
             checkState(request)
             checkCovered(request)
             checkCount(request.cases().size)

@@ -49,7 +49,8 @@ import kotlinx.serialization.json.JsonPrimitive
  * other seed gives another plausible person ([SyntheticProfile]) and other day-to-day values.
  * [values] replace computed values on every day ([QaValues]). Nothing comes from a real person: no
  * names, no locations, no GPS tracks, and activity ids are small made-up numbers
- * ([FIRST_ACTIVITY_ID] on).
+ * ([FIRST_ACTIVITY_ID] on). With [inTown] the newest activity, a wakesurf session, is the one off the
+ * invented town ([QaPlace]).
  */
 class SyntheticAccount(
     val dataSet: QaDataSet,
@@ -57,6 +58,7 @@ class SyntheticAccount(
     private val zone: ZoneId,
     private val seed: Long = 0,
     private val values: QaValues = QaValues.NONE,
+    private val inTown: Boolean = false,
 ) {
     /** The account seen at the time of [clock], the one the app under test reads too. */
     constructor(
@@ -64,7 +66,15 @@ class SyntheticAccount(
         clock: AppClock,
         seed: Long = 0,
         values: QaValues = QaValues.NONE,
-    ) : this(dataSet, clock.today().atTime(clock.localTime()), clock.zone, seed, values)
+        inTown: Boolean = false,
+    ) : this(
+        dataSet,
+        clock.today().atTime(clock.localTime()),
+        clock.zone,
+        seed,
+        values,
+        inTown,
+    )
 
     val today: LocalDate = now.toLocalDate()
 
@@ -444,6 +454,10 @@ class SyntheticAccount(
         .plusHours(newestSessions(dataSet) + 1L)
         .let { over -> if (now.isAfter(over)) today else today.minusDays(1) }
 
+    /** The FIT file of the newest activity when it is not its sport's own. */
+    private val newestFile: String? =
+        if (inTown) TOWN_SESSION_FIXTURE else newestFitFixture(dataSet)
+
     /** The activity of [date], if any (every other day); the newest is the data set's own sport. */
     private fun activityOn(date: LocalDate): SyntheticActivity? {
         val daysAgo = ChronoUnit.DAYS.between(date, newestDay)
@@ -453,7 +467,7 @@ class SyntheticAccount(
         if (!hasDay(date) || daysAgo < 0 || pause) return null
         val turn = KINDS[(date.toEpochDay() / 2 % KINDS.size).toInt()]
         val kind = shown ?: newestKind(dataSet).takeIf { newest } ?: dataSet.sportOn(daysAgo, turn)
-        val fit = newestFitFixture(dataSet).takeIf { newest } ?: kind.fitFixture
+        val fit = newestFile.takeIf { newest } ?: kind.fitFixture
         val file = fileTotals(kind, fit)
         // The activity a data set is about is as long as its file, any other one has its speed.
         val whole = file?.takeIf { newest && kind == newestKind(dataSet) }

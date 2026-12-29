@@ -12,6 +12,9 @@ device and one record per second. Run 2 has no GPS for its first 4 seconds (hear
 fit_wakesurf_part2_synthetic.zip and fit_wakesurf_part3_synthetic.zip are the next two sessions of the same outing,
 with four runs each on the same loop shifted by about a kilometer, for the share image of joined sessions.
 
+fit_wakesurf_town_synthetic.zip has the runs of the first session on a drawn track off an invented town; design/town/make.py
+writes it with `wakesurf` of this script.
+
 Messages: file_id, device_info x2, record, split, split_summary (FIT protocol 2.0, little-endian, CRCs set).
 
 Laps fixtures (docs/ux-activity-extras.md 2), all made up, in the same open-sea area:
@@ -164,7 +167,10 @@ def wakesurf_parts() -> None:
              (CENTER[0] + 0.006, CENTER[1] + 0.018))
 
 
-def wakesurf(name: str, start: int, runs: list[tuple], center: tuple[float, float] = CENTER) -> None:
+def wakesurf(name: str, start: int, runs: list[tuple], center: tuple[float, float] = CENTER,
+             track: list[tuple[float, float]] | None = None, waves: list[tuple[int, int]] | None = None) -> None:
+    """A session with the given runs on the loop around `center`, or with one position a second along `track`, whose
+    seconds `waves` are the runs (design/town)."""
     w = Writer()
     file_id = [(0, ENUM), (1, UINT16), (2, UINT16), (3, UINT32Z), (4, UINT32)]
     device_info = [(253, UINT32), (0, UINT8), (2, UINT16), (4, UINT16)]
@@ -186,14 +192,16 @@ def wakesurf(name: str, start: int, runs: list[tuple], center: tuple[float, floa
         windows.append((t, t + elapsed))
         t += elapsed + GAP
     total = t
+    if track is not None:
+        windows, total = waves, len(track) - 1
 
     w.define(2, 20, record)
     for s in range(total + 1):
         run = next((i for i, (a, b) in enumerate(windows) if a <= s <= b), None)
         base = runs[run][4] if run is not None else 85
         hr = base + s % 3
-        lat, lon = position(s, total, center)
-        no_gps = run == 1 and s < windows[1][0] + NO_GPS_SECONDS_RUN2
+        lat, lon = position(s, total, center) if track is None else track[s]
+        no_gps = track is None and run == 1 and s < windows[1][0] + NO_GPS_SECONDS_RUN2
         w.message(2, record, {253: fit_start + s, 0: None if no_gps else semicircles(lat), 1: None if no_gps else semicircles(lon), 3: hr})
 
     w.define(3, 312, split)
@@ -212,10 +220,11 @@ def wakesurf(name: str, start: int, runs: list[tuple], center: tuple[float, floa
     write_zip(name, w.file())
     for i, ((distance, elapsed, max_speed, kcal, base), (a, b)) in enumerate(zip(runs, windows)):
         hrs = [base + s % 3 for s in range(a, b + 1)]
-        gps = sum(1 for s in range(a, b + 1) if not (i == 1 and s < a + NO_GPS_SECONDS_RUN2))
+        gps = sum(1 for s in range(a, b + 1) if not (track is None and i == 1 and s < a + NO_GPS_SECONDS_RUN2))
         print(f"run {i + 1}: start {start + a} end {start + b} avgSpeed {int(round(distance / elapsed * 1000)) / 1000} "
               f"avgHr {sum(hrs) / len(hrs):.6f} maxHr {max(hrs)} points {gps}")
-    print("active", active_ms / 1000, "first lat", position(windows[0][0], total, center))
+    if track is None:
+        print("active", active_ms / 1000, "first lat", position(windows[0][0], total, center))
 
 
 def write_zip(name: str, fit: bytes) -> Path:

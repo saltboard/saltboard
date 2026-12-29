@@ -63,7 +63,11 @@ data class QaShare(
      * The preview case the image is drawn from, with the app settings that change it. No watch
      * model: screenshots show what a public build shows (ADR 0003).
      */
-    suspend fun previewCase(preferences: AppPreferences, dark: Boolean): PreviewCase = PreviewCase(
+    suspend fun previewCase(
+        preferences: AppPreferences,
+        dark: Boolean,
+        inTown: Boolean,
+    ): PreviewCase = PreviewCase(
         sport = checkNotNull(sport),
         format = format,
         mapMode = background,
@@ -77,6 +81,7 @@ data class QaShare(
         parts = parts,
         showName = showName,
         hour = hour ?: PreviewCase.DEFAULT_HOUR,
+        inTown = inTown,
     )
 
     companion object {

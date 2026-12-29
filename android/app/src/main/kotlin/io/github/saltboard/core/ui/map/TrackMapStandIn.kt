@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -60,8 +61,8 @@ const val TRACK_MAP_STAND_IN_TAG = "track-map-stand-in"
  * way between waves muted ([transitColor]), the waves with the map's own number markers, the
  * longest in [accentColor], or a chosen wave alone with its start dot and end flag; the track muted
  * under a lap, or alone for a lap without GPS; with [parts] the tracks of joined sessions and their
- * numbers, all but [selectedPart] muted. No basemap, no tiles, no network: the image carries
- * no map data. [TrackMap] still draws its map credit over it, so a render shows the credit where
+ * numbers, all but [selectedPart] muted. No tiles, no network: the image carries no map data, and
+ * no basemap unless a test provides a drawn one ([LocalStandInBasemap]). [TrackMap] still draws its map credit over it, so a render shows the credit where
  * and how large the phone shows it. With [turn] (the full-screen map) two fingers turn it as they turn
  * the map, and it is drawn at that bearing with upright numbers; it neither moves nor zooms. Decorative, like the map: the screen labels it.
  */
@@ -89,7 +90,9 @@ fun TrackMapStandIn(
     val look = lapMapLook(geometry, runs, selectedRun.takeIf { runsAreLaps })
     val bounds = cameraBounds(geometry, runs, selectedRun)
     val layoutDirection = LocalLayoutDirection.current
-    val casingColor = trackCasing(dark = isSystemInDarkTheme())
+    val dark = isSystemInDarkTheme()
+    val basemap = LocalStandInBasemap.current
+    val casingColor = trackCasing(dark)
     val colors = StandInColors(lineColor, accentColor, transitColor, casingColor)
     val turning = if (turn == null) {
         Modifier
@@ -116,6 +119,7 @@ fun TrackMapStandIn(
             standInPoints(points, bounds, size.width, size.height, inset)
                 .turned(turn?.bearing ?: 0f, center)
         }
+        basemap?.run { clipRect { drawUnder(dark, project) } }
         if (waves == null) {
             drawTrack(geometry, look, colors, project)
         } else {
