@@ -8,6 +8,7 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.getValue
@@ -16,10 +17,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.lifecycle.lifecycleScope
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.data.error.GarminException
 import java.io.IOException
+import kotlinx.coroutines.launch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Before
@@ -259,5 +262,42 @@ class RefreshMessagesTest {
         assertNull(shown())
         change { onTop = true }
         assertEquals(string(R.string.error_refresh_failed), shown())
+    }
+
+    /** The snackbar waits its turn behind another one, so nobody has read it yet. */
+    @Test
+    fun aFailureThatWaitsBehindAnotherMessageIsReportedAfterARotation() {
+        show()
+        compose.runOnUiThread {
+            compose.activity.lifecycleScope.launch {
+                snackbar.showSnackbar(JOINED, duration = SnackbarDuration.Indefinite)
+            }
+        }
+        change { error = GarminException.Http(500, "/x") }
+        assertEquals(JOINED, shown())
+        rotate()
+        assertEquals(string(R.string.error_refresh_failed), shown())
+        rotate()
+        assertNull(shown())
+    }
+
+    /** Once its turn has come it was said, however short it was on the screen. */
+    @Test
+    fun aFailureThatHadItsTurnIsNotRepeated() {
+        show()
+        compose.runOnUiThread {
+            compose.activity.lifecycleScope.launch {
+                snackbar.showSnackbar(JOINED, duration = SnackbarDuration.Indefinite)
+            }
+        }
+        change { error = GarminException.Http(500, "/x") }
+        change { snackbar.currentSnackbarData?.dismiss() }
+        assertEquals(string(R.string.error_refresh_failed), shown())
+        openAnotherPageAndReturn()
+        assertNull(shown())
+    }
+
+    private companion object {
+        const val JOINED = "Joined"
     }
 }

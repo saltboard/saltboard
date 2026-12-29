@@ -13,40 +13,52 @@ import org.robolectric.annotation.Implements
 import org.robolectric.annotation.RealObject
 import org.robolectric.shadow.api.Shadow
 
-/** More frames than this without a new picture are seen as a stutter. */
+/** More frames than this in a row without a new picture are seen as a stutter. */
 private const val MAX_HELD_FRAMES = 2
 
-/**
- * What the window shows in each of the next [count] frames after [change], read with [read]; the
- * test's clock stands still but for these frames (`mainClock.autoAdvance` is off).
- *
- * A frame that a pre-draw listener refuses is not shown, on a phone and so here. On a phone a
- * refusal costs the window that frame and it asks again in the next one. Robolectric asks again at
- * once, on the same frame of the test's clock, so refusals are counted and each one takes a frame.
- * The test class has [RefusedDraws] in its `@Config(shadows = …)`.
- */
+/** [shownFrames] after one [change]. */
 fun <T> AndroidComposeTestRule<*, ComponentActivity>.shownFrames(
     count: Int,
     change: () -> Unit,
     read: () -> T,
+): List<T> = shownFrames(count, listOf(change), read)
+
+/**
+ * What the window shows in each of the next [count] frames, read with [read], while one of
+ * [changes] after the other is made, each before a frame of its own; the test's clock stands still
+ * but for these frames (`mainClock.autoAdvance` is off).
+ *
+ * A frame that a pre-draw listener refuses is not shown, on a phone and so here, and the window may
+ * not be refused more than [MAX_HELD_FRAMES] in a row. The test class has [RefusedDraws] in its
+ * `@Config(shadows = …)`.
+ */
+fun <T> AndroidComposeTestRule<*, ComponentActivity>.shownFrames(
+    count: Int,
+    changes: List<() -> Unit>,
+    read: () -> T,
 ): List<T> {
-    val refusedBefore = RefusedDraws.count
-    runOnUiThread(change)
     val shown = mutableListOf<T>()
-    var held = 0
-    repeat(count) {
+    var heldInARow = 0
+    repeat(count) { frame ->
+        RefusedDraws.startFrame()
+        changes.getOrNull(frame)?.let { runOnUiThread(it) }
         mainClock.advanceTimeByFrame()
         runOnUiThread { activity.window.decorView.invalidate() }
         waitForIdle()
-        if (held < RefusedDraws.count - refusedBefore) held++ else shown += read()
+        if (RefusedDraws.endFrame()) heldInARow++ else heldInARow = 0
+        assertTrue("$heldInARow frames held in a row", heldInARow <= MAX_HELD_FRAMES)
+        if (heldInARow == 0) shown += read()
     }
-    assertTrue("$held frames held back", held <= MAX_HELD_FRAMES)
     return shown
 }
 
 /**
- * Counts how often a window was refused to draw: only the caller of `dispatchOnPreDraw` learns it,
- * and Robolectric's windows have no surface, so they never report a drawing.
+ * Tells whether a window was refused to draw in a frame: only the caller of `dispatchOnPreDraw`
+ * learns it, and Robolectric's windows have no surface, so they never report a drawing.
+ *
+ * On a phone a refused window asks again in the next frame. Robolectric asks again at once, on the
+ * same frame of the test's clock, so between [startFrame] and [endFrame] a refusal stands: the
+ * listeners are not asked a second time.
  */
 @Implements(ViewTreeObserver::class)
 class RefusedDraws {
@@ -55,15 +67,25 @@ class RefusedDraws {
 
     @Implementation
     fun dispatchOnPreDraw(): Boolean {
-        val refused: Boolean =
-            Shadow.directlyOn(real, ViewTreeObserver::class.java, "dispatchOnPreDraw")
-        if (refused) count++
+        if (inFrame && refused) return false
+        refused = Shadow.directlyOn(real, ViewTreeObserver::class.java, "dispatchOnPreDraw")
         return refused
     }
 
     companion object {
-        var count = 0
-            private set
+        private var inFrame = false
+        private var refused = false
+
+        fun startFrame() {
+            inFrame = true
+            refused = false
+        }
+
+        /** Whether the window was refused in this frame. */
+        fun endFrame(): Boolean {
+            inFrame = false
+            return refused
+        }
     }
 }
 

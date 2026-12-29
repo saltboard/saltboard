@@ -4,6 +4,7 @@
 package io.github.saltboard.core.ui.components
 
 import android.app.UiModeManager
+import android.content.res.Configuration
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
@@ -21,12 +22,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.captureToImage
@@ -38,6 +41,7 @@ import io.github.saltboard.data.model.ColorStyle
 import io.github.saltboard.testing.RefusedDraws
 import io.github.saltboard.testing.assertOneStep
 import io.github.saltboard.testing.shownFrames
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -69,6 +73,7 @@ class NewColorsFramesTest {
     private var dynamic by mutableStateOf(false)
     private var style by mutableStateOf(ColorStyle.Calm)
     private var chosen by mutableStateOf(true)
+    private var configuration by mutableStateOf<Configuration?>(null)
     private val focus = FocusRequester()
 
     @Test
@@ -110,6 +115,36 @@ class NewColorsFramesTest {
             style = ColorStyle.Vivid
             dynamic = true
         }
+    }
+
+    /** Each change brings new colours before the ones before it have arrived. */
+    @Test
+    fun coloursThatChangeInEveryFrameDoNotStopTheWindow() {
+        show()
+        val before = pixels(PAGE)
+        val changes = listOf(
+            { dark = true },
+            { style = ColorStyle.Vivid },
+            { dynamic = true },
+            { dark = false },
+            { style = ColorStyle.Calm },
+            { dark = true },
+        )
+        val frames = compose.shownFrames(changes.size + FRAMES, changes) { pixels(PAGE) }
+        settle()
+        assertTrue("nothing changed", !pixels(PAGE).contentEquals(before))
+        assertArrayEquals("the last colours", pixels(PAGE), frames.last())
+    }
+
+    /** Resizing the window, for example, reads the colours of the wallpaper anew. */
+    @Test
+    fun aNewConfigurationWithTheSameWallpaperHoldsNoFrame() {
+        dynamic = true
+        show()
+        val wider = Configuration(compose.activity.resources.configuration)
+        wider.screenWidthDp += 100
+        val frames = compose.shownFrames(FRAMES, { configuration = wider }) {}
+        assertEquals("frames shown", FRAMES, frames.size)
     }
 
     @Test
@@ -186,7 +221,13 @@ class NewColorsFramesTest {
     private fun show() {
         compose.mainClock.autoAdvance = false
         compose.setContent {
-            SaltboardTheme(darkTheme = dark, dynamicColor = dynamic, colorStyle = style) { Page() }
+            CompositionLocalProvider(
+                LocalConfiguration provides (configuration ?: LocalConfiguration.current),
+            ) {
+                SaltboardTheme(darkTheme = dark, dynamicColor = dynamic, colorStyle = style) {
+                    Page()
+                }
+            }
         }
         settle()
     }
