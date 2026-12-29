@@ -7,12 +7,12 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.data.model.ColorStyle
@@ -30,6 +30,9 @@ import io.github.saltboard.data.model.ColorStyle
  *
  * With the system's high contrast settings ([rememberMoreContrast]) cards get borders, and quiet text
  * and grid lines get stronger ([LookColors.withMoreContrast]).
+ *
+ * New colors reach the whole window in one frame, whatever a component animates
+ * ([rememberMotionFor]).
  *
  * This is the single theme entry point. [look] is the look of the bars (docs/translucent-bars.md),
  * published as [LocalSaltboardLook]; colors, shapes, type and motion are the same in both.
@@ -56,10 +59,14 @@ fun SaltboardTheme(
         LookColors.of(colorStyle, darkTheme)
             .let { if (moreContrast) it.withMoreContrast() else it }
     }
-    val colorScheme = when {
-        !dynamicColor -> colors.scheme
-        darkTheme -> colors.ofWallpaper(dynamicDarkColorScheme(context))
-        else -> colors.ofWallpaper(dynamicLightColorScheme(context))
+    // The same object until a colour can have changed: another one arrives as new colours.
+    val configuration = LocalConfiguration.current
+    val colorScheme = remember(colors, dynamicColor, context, configuration) {
+        when {
+            !dynamicColor -> colors.scheme
+            darkTheme -> colors.ofWallpaper(dynamicDarkColorScheme(context))
+            else -> colors.ofWallpaper(dynamicLightColorScheme(context))
+        }
     }
 
     val displayCorner = rememberDisplayCornerRadius()
@@ -78,7 +85,7 @@ fun SaltboardTheme(
     ) {
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
-            motionScheme = MotionScheme.expressive(),
+            motionScheme = rememberMotionFor(colorScheme),
             shapes = shapes,
             typography = typographyFor(Format.locale()),
             content = content,

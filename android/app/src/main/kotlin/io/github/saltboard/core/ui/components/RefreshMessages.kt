@@ -15,6 +15,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.messageRes
 import io.github.saltboard.data.error.GarminException
@@ -28,8 +30,8 @@ import io.github.saltboard.data.error.GarminException
  * - anything else (a server error, HTTP 429) while saved data stays on screen: a snackbar with
  *   Retry.
  *
- * What no snackbar shows, TalkBack still hears once when it happens: a failure behind a hint card,
- * the connection lost and the connection back.
+ * Each failure is said once ([OncePerFailure]). What no snackbar shows, TalkBack still hears when it
+ * happens: a failure behind a hint card, the connection lost and the connection back.
  *
  * @param error why the last refresh failed; null when it did not.
  * @param offline Garmin cannot be reached.
@@ -51,13 +53,12 @@ fun RefreshMessages(
         val lost = it is GarminException.Network && !offline
         stringResource(if (lost) R.string.error_refresh_failed else it.messageRes())
     }
-    // Once per failure: a connection that goes or comes back later is not a new one.
-    LaunchedEffect(error) {
+    OncePerFailure(error) {
         val inLine = error is GarminException.Network && offline
-        if (message == null || inLine) return@LaunchedEffect
+        if (message == null || inLine) return@OncePerFailure
         if (explained) {
             view.announcePolitely(message)
-            return@LaunchedEffect
+            return@OncePerFailure
         }
         val result = snackbar.showSnackbar(message, actionLabel = retryLabel)
         if (result == SnackbarResult.ActionPerformed) retry()
@@ -76,6 +77,29 @@ fun RefreshMessages(
         if (offline != saidOffline) view.announcePolitely(connection)
         saidOffline = offline
     }
+}
+
+/**
+ * Runs [say] once for each [error], the one place that decides whether a failure was reported: not
+ * again after a rotation, on returning to the screen, or when the connection goes or comes back.
+ * Every failure is an exception of its own, so the next one is reported even when it reads the same.
+ *
+ * What was said is kept where the screen's ViewModel keeps the failure itself, so both live equally
+ * long.
+ */
+@Composable
+internal fun OncePerFailure(error: GarminException?, say: suspend () -> Unit) {
+    val reported = viewModel { ReportedFailure() }
+    LaunchedEffect(error) {
+        if (error == null || error === reported.last) return@LaunchedEffect
+        reported.last = error
+        say()
+    }
+}
+
+/** The failure a screen has reported [last]. */
+private class ReportedFailure : ViewModel() {
+    var last: GarminException? = null
 }
 
 /**

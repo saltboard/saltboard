@@ -9,7 +9,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,6 +23,7 @@ import io.github.saltboard.core.ui.UiState
 import io.github.saltboard.core.ui.activityTypeLabel
 import io.github.saltboard.core.ui.art.LocalSurfArt
 import io.github.saltboard.core.ui.components.GarminSourceLabel
+import io.github.saltboard.core.ui.components.OncePerFailure
 import io.github.saltboard.core.ui.components.SaltboardStateView
 import io.github.saltboard.core.ui.components.SkeletonCards
 import io.github.saltboard.core.ui.components.stateIcon
@@ -115,7 +115,7 @@ fun ActivityDetailScreenContent(
     val data = state.data
     val errorText = state.error?.let { stringResource(it.messageRes()) }
     val retry = stringResource(R.string.action_retry)
-    LaunchedEffect(state.error) {
+    OncePerFailure(state.error) {
         if (data != null && errorText != null) {
             val result = snackbar.showSnackbar(errorText, actionLabel = retry)
             if (result == SnackbarResult.ActionPerformed) onRefresh()
