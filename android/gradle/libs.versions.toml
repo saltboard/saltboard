@@ -20,7 +20,7 @@ kotlinxSerialization = "1.13.0"
 coroutines = "1.11.0"
 okhttp = "5.5.1"
 retrofit = "3.0.0"
-maplibre = "13.8.0"
+maplibre = "13.8.1"
 junit = "4.13.2"
 # Share-image previews only (test classpath, never shipped): JVM rendering of the real ShareCard
 # (docs/code-quality-tooling.md 3).
