@@ -12,12 +12,12 @@ import io.github.saltboard.core.ui.map.TownMap
 
 /**
  * The credit of every render of the QA job: its maps, the plain surface included, hold no data of
- * the real map's sources, so naming them would be wrong. Not translated, as the real one; about as
- * long as the real one and in as many lines, so that a render shows what the credit would cover.
+ * the real map's sources, so naming them would be wrong. Not translated, as the real one. Each line
+ * is about as wide as that of the real one, so that a render shows what the credit would cover.
  */
 val FICTIONAL_CREDIT = StandInCredit(
-    onMap = "Fictional map by Saltboard, without real map data",
-    onImage = "Fictional map by Saltboard,\nwithout real map data",
+    onMap = "Fictional map by Saltboard, without any real map data",
+    onImage = "Fictional map by Saltboard, without any real map data\nPlace and route are made up",
 )
 
 /** Everything the QA job draws goes in here: its [FICTIONAL_CREDIT], and the town under the maps with [inTown]. */

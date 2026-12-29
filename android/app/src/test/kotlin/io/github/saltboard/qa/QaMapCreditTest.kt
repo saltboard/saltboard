@@ -4,16 +4,24 @@
 package io.github.saltboard.qa
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.createFontFamilyResolver
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.map.LocalMapEngine
@@ -44,7 +52,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The credit in the QA job's renders ([QaMaps]): no render names the sources of the real map, whose
- * data it does not hold, and the text there takes about the space of the real one.
+ * data it does not hold, and the text there takes the space of the real one.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -101,7 +109,7 @@ class QaMapCreditTest {
         }
         compose.waitForIdle()
         assertEquals(FICTIONAL_CREDIT.onImage, inRender)
-        assertEquals(FICTIONAL_CREDIT.onMap, inRender.replace("\n", " "))
+        assertEquals(FICTIONAL_CREDIT.onMap, inRender.lines().first())
         assertEquals(realOnImage(), inApp)
     }
 
@@ -123,23 +131,67 @@ class QaMapCreditTest {
     private fun realOnImage() =
         shareMapCredit(text(R.string.share_map_credit), text(R.string.share_map_licence))
 
+    /** Line by line: the lines of the share image are of different length. */
     @Test
-    fun theFictionalCreditTakesAboutTheSpaceOfTheRealOne() {
+    fun everyLineOfTheFictionalCreditIsAsWideAsTheRealOne() {
         val measurer = TextMeasurer(
             createFontFamilyResolver(compose.activity),
             Density(1f, 1f),
             LayoutDirection.Ltr,
         )
-        fun measure(text: String, style: TextStyle) = measurer.measure(text, style)
+        fun widths(text: String, style: TextStyle): List<Float> =
+            measurer.measure(text, style).let { layout ->
+                List(layout.lineCount) { layout.getLineRight(it) - layout.getLineLeft(it) }
+            }
+
+        fun assertClose(real: List<Float>, fictional: List<Float>) {
+            assertEquals(real.size, fictional.size)
+            real.zip(fictional).forEach { (a, b) ->
+                assertEquals("$real, $fictional", 1f, b / a, 0.05f)
+            }
+        }
+        assertClose(
+            widths(realOnImage(), shareCreditStyle),
+            widths(FICTIONAL_CREDIT.onImage, shareCreditStyle),
+        )
         // As the map writes it, at a size where the rounding of the letters does not count.
         val style = typographyFor(Locale.ENGLISH).labelSmall
             .copy(letterSpacing = 0.sp, fontSize = 200.sp, lineHeight = 240.sp)
-        val real = measure(text(R.string.share_map_credit), style).size.width
-        val fictional = measure(FICTIONAL_CREDIT.onMap, style).size.width
-        assertEquals(1f, fictional / real.toFloat(), 0.15f)
+        assertClose(
+            widths(text(R.string.share_map_credit), style),
+            widths(FICTIONAL_CREDIT.onMap, style),
+        )
+    }
 
-        val lines = measure(realOnImage(), shareCreditStyle).lineCount
-        assertEquals(lines, measure(FICTIONAL_CREDIT.onImage, shareCreditStyle).lineCount)
+    /** On the maps of `MapCreditRenderTest` and of the job's usual window, at every font scale. */
+    @Test
+    fun theFictionalCreditWrapsAsTheRealOne() {
+        val cases = listOf(320, 360, 379, 411).flatMap { width ->
+            listOf(1f, 1.15f, 1.3f, 2f).map { width to it }
+        }
+        compose.setContent {
+            SaltboardTheme(darkTheme = false, dynamicColor = false) {
+                val density = LocalDensity.current.density
+                Column {
+                    cases.forEach { (width, scale) ->
+                        CompositionLocalProvider(LocalDensity provides Density(density, scale)) {
+                            Box(Modifier.width(width.dp)) { MapCredit(interactive = false) }
+                            QaMaps {
+                                Box(Modifier.width(width.dp)) { MapCredit(interactive = false) }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        val lines = compose.onAllNodesWithTag(MAP_CREDIT_TAG).fetchSemanticsNodes().map { node ->
+            val results = mutableListOf<TextLayoutResult>()
+            node.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(results)
+            results.single().lineCount
+        }
+        assertEquals(2 * cases.size, lines.size)
+        val differing = cases.zip(lines.chunked(2)).filter { (_, two) -> two[0] != two[1] }
+        assertEquals(emptyList<Any>(), differing)
     }
 
     private companion object {
