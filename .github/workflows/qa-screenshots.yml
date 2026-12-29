@@ -55,6 +55,7 @@ on:
           - share-image
           - arrange-today
           - settings
+          - settings-reset
           - language
           - licences
           - licence-text

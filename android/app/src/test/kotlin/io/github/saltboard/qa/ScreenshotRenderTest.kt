@@ -138,7 +138,11 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
         } else {
             showScreen(case, container, launchRoute(request.screen, account))
         }
-        val image = node.captureToImage().asAndroidBitmap()
+        val image = if (request.screen.kind == QaScreen.Kind.SettingsReset) {
+            QaResetDialog(compose, ::settle).openAndCapture()
+        } else {
+            node.captureToImage().asAndroidBitmap()
+        }
         val dir = File(checkNotNull(out)).apply { mkdirs() }
         File(dir, case.fileName).outputStream().use {
             image.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, it)
@@ -391,8 +395,11 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
             QaScreen.Kind.ShareScreen,
             -> QaStart(TopLevelDestination.Activities)
 
-            QaScreen.Kind.Me, QaScreen.Kind.AllMetrics, QaScreen.Kind.Settings ->
-                QaStart(TopLevelDestination.Me)
+            QaScreen.Kind.Me,
+            QaScreen.Kind.AllMetrics,
+            QaScreen.Kind.Settings,
+            QaScreen.Kind.SettingsReset,
+            -> QaStart(TopLevelDestination.Me)
 
             else -> QaStart()
         }
@@ -439,6 +446,8 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
             QaScreen.Kind.AllMetrics to AllMetricsRoute,
             QaScreen.Kind.ArrangeToday to ArrangeTodayRoute,
             QaScreen.Kind.Settings to SettingsRoute,
+            // The render then opens the dialog (QaResetDialog).
+            QaScreen.Kind.SettingsReset to SettingsRoute,
             QaScreen.Kind.Language to LanguageRoute,
             QaScreen.Kind.Licences to LicensesRoute,
             QaScreen.Kind.DeveloperOptions to DeveloperOptionsRoute,
