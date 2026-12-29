@@ -207,7 +207,9 @@ class StandInWavesRenderTest {
 
     private companion object {
         const val WIDTH = 300f
-        const val HEIGHT = 200f
+
+        /** Tall enough to keep the map credit at 200 % font clear of the track. */
+        const val HEIGHT = 300f
         const val MARKER_RADIUS = 11
         const val RING_STEPS = 16
 
