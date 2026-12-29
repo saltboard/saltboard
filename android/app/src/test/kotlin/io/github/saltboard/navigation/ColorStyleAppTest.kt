@@ -25,6 +25,7 @@ import io.github.saltboard.qa.QaState
 import io.github.saltboard.qa.SyntheticAccount
 import io.github.saltboard.qa.SyntheticGarminRepository
 import io.github.saltboard.testing.LocaleRule
+import io.github.saltboard.testing.RefusedDraws
 import io.github.saltboard.testing.assertOneStep
 import io.github.saltboard.testing.settle
 import io.github.saltboard.testing.settleUntil
@@ -58,6 +59,7 @@ import org.robolectric.annotation.GraphicsMode
 @Config(
     sdk = [35],
     application = android.app.Application::class,
+    shadows = [RefusedDraws::class],
     qualifiers = "en-rUS-w411dp-h914dp-notnight-mdpi",
 )
 class ColorStyleAppTest {

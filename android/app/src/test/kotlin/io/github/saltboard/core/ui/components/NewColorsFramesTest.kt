@@ -35,6 +35,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.data.model.ColorStyle
+import io.github.saltboard.testing.RefusedDraws
 import io.github.saltboard.testing.assertOneStep
 import io.github.saltboard.testing.shownFrames
 import org.junit.Assert.assertEquals
@@ -57,6 +58,7 @@ import org.robolectric.annotation.GraphicsMode
 @Config(
     sdk = [35],
     application = android.app.Application::class,
+    shadows = [RefusedDraws::class],
     qualifiers = "en-rUS-w411dp-h914dp-notnight-mdpi",
 )
 class NewColorsFramesTest {

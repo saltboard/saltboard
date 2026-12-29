@@ -8,6 +8,10 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
+import org.robolectric.annotation.RealObject
+import org.robolectric.shadow.api.Shadow
 
 /** More frames than this without a new picture are seen as a stutter. */
 private const val MAX_HELD_FRAMES = 2
@@ -19,50 +23,47 @@ private const val MAX_HELD_FRAMES = 2
  * A frame that a pre-draw listener refuses is not shown, on a phone and so here. On a phone a
  * refusal costs the window that frame and it asks again in the next one. Robolectric asks again at
  * once, on the same frame of the test's clock, so refusals are counted and each one takes a frame.
+ * The test class has [RefusedDraws] in its `@Config(shadows = …)`.
  */
 fun <T> AndroidComposeTestRule<*, ComponentActivity>.shownFrames(
     count: Int,
     change: () -> Unit,
     read: () -> T,
 ): List<T> {
-    val draws = DrawCounter()
-    val observer = { activity.window.decorView.viewTreeObserver }
-    runOnUiThread {
-        observer().addOnPreDrawListener(draws)
-        observer().addOnDrawListener(draws)
-        change()
-    }
+    val refusedBefore = RefusedDraws.count
+    runOnUiThread(change)
     val shown = mutableListOf<T>()
     var held = 0
     repeat(count) {
         mainClock.advanceTimeByFrame()
         runOnUiThread { activity.window.decorView.invalidate() }
         waitForIdle()
-        if (held < draws.refused) held++ else shown += read()
-    }
-    runOnUiThread {
-        observer().removeOnPreDrawListener(draws)
-        observer().removeOnDrawListener(draws)
+        if (held < RefusedDraws.count - refusedBefore) held++ else shown += read()
     }
     assertTrue("$held frames held back", held <= MAX_HELD_FRAMES)
     return shown
 }
 
-/** Counts how often the window asked whether to draw and was [refused]. */
-private class DrawCounter :
-    ViewTreeObserver.OnPreDrawListener,
-    ViewTreeObserver.OnDrawListener {
-    private var asked = 0
-    private var drawn = 0
-    val refused get() = asked - drawn
+/**
+ * Counts how often a window was refused to draw: only the caller of `dispatchOnPreDraw` learns it,
+ * and Robolectric's windows have no surface, so they never report a drawing.
+ */
+@Implements(ViewTreeObserver::class)
+class RefusedDraws {
+    @RealObject
+    private lateinit var real: ViewTreeObserver
 
-    override fun onPreDraw(): Boolean {
-        asked++
-        return true
+    @Implementation
+    fun dispatchOnPreDraw(): Boolean {
+        val refused: Boolean =
+            Shadow.directlyOn(real, ViewTreeObserver::class.java, "dispatchOnPreDraw")
+        if (refused) count++
+        return refused
     }
 
-    override fun onDraw() {
-        drawn++
+    companion object {
+        var count = 0
+            private set
     }
 }
 
