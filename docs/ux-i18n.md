@@ -44,7 +44,7 @@ choice as supporting text: "Automatic (English)", "Automatic (Deutsch)", or the 
   choice checked, and Back returns to Settings. The choice lasts across restarts; the system keeps it.
 - **Android 12**: no picker. The row shows "Automatic (X)" with the note that choosing a language needs Android 13,
   and does not open anything.
-- **Sign-out** resets the choice to Automatic with the rest of the user's data.
+- **Sign-out** resets the choice to Automatic with the rest of the user's data, **Reset to defaults** with the other settings.
 - An unshipped or stale choice (a language the app no longer ships) counts as Automatic.
 
 ### 1.2 Regional variants: a base and overrides

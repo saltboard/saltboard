@@ -44,6 +44,7 @@ The attribution line of the other screens (`DataSourceLine`) also says how old t
 | A refresh the person asked for failed, or HTTP 429, with saved data on screen | the snackbar with Retry, once per failure: turning the phone or coming back does not repeat it; the age stays in the line |
 | Nothing to show: offline, failed, HTTP 429 | the hint card (Activities: the full-screen state); the line says only the source, and no snackbar repeats the card |
 | The key was rejected | Login, with its message |
+| Right after "Reset to defaults" | Today with its skeletons or, offline, its hint card; a snackbar says once that the settings are reset |
 
 - The age is when Saltboard fetched the data, not when the watch synced. It is settled when data arrives, when a refresh
   ends and when the screen resumes (`rememberSourceStatus`), never by the passing of time: the line does not change

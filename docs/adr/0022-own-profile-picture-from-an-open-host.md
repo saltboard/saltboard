@@ -35,8 +35,8 @@ Garmin documents neither the host nor what an account without a picture gets, an
 - **Loaded once**, again when the address in the newest list changes. After any request the next one comes at the
   earliest an hour later, and after a week for an address whose server said no; only when the app reads activities
   anyway, so there is no timer.
-- **Deleted** by the setting, "Clear saved data" and sign-out, also while it is loading. Sign-out turns the setting off:
-  the next account decides for itself.
+- **Deleted** by the setting, "Clear saved data", "Reset to defaults" and sign-out, also while it is loading. Sign-out
+  turns the setting off: the next account decides for itself. So does "Reset to defaults", as off is the default.
 - **Shown in the app only**, never in a shared image, a notification, a log or a backup. The developer options' network
   log lists the requests to Garmin, so this one is not in it, and the address is masked in the answers it keeps.
 

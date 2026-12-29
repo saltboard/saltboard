@@ -114,7 +114,7 @@ What Today is made of, and what can be done with it:
 - **Hidden is hidden:** no reminder and no replacement, also when the card had something to say.
 - **Stored** as ids in the settings (`today_order`, `today_hidden`), joined with dots, and only what differs from the default. An id that the
   app does not know is ignored, a repeated one counts once, and a card that is not named, as after an update, is shown after
-  the card it follows by default. "Clear saved data" and signing out keep it, as they keep the other settings of the look.
+  the card it follows by default. "Clear saved data" and signing out keep it, as they keep the other settings of the look; "Reset to defaults" restores it.
 
 **Requests.** A hidden card asks for nothing that no shown card needs (`DayCalls.forCards`); the prefetched days and the
 background refresh follow. Trends, Me and the details ask for their own data, whatever is hidden here.
