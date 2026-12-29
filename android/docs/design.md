@@ -418,6 +418,12 @@ never for body text.
 - Navigation: pushed screens slide in a quarter width (`defaultSpatialSpec`) and fade (`defaultEffectsSpec`); switching tabs only fades.
 - Use the **expressive** springs (`defaultSpatialSpec`, `fastSpatialSpec`) for spatial moves: goal bar fill, card expand
   and the shared-element transition from row to detail. Use `defaultEffectsSpec` for color and alpha, because it does not overshoot.
+- **New colours do not fade.** A new colour scheme (wallpaper colours, Calm and Vivid, light and dark, more contrast)
+  reaches the whole page in one frame; only selecting fades. The theme does it for every component
+  (`core/ui/theme/NewColors.kt`): while a new scheme arrives, the effects springs are snaps, and the two frames that
+  the snaps take to arrive are not drawn. So every colour animation, also a hand-written one, takes an effects spec of
+  `MaterialTheme.motionScheme`: one with a spec of its own would lag behind the page. A dialog or a sheet is a window of
+  its own: its colours snap as well, but it may show those two frames.
 - Number count-up runs 400 ms with `animateIntAsState(fastSpatialSpec)` and **only on first load**, never on refresh.
 - When `Settings.Global.ANIMATOR_DURATION_SCALE == 0`, all values snap. Read it only through
   `rememberAnimatorDurationScale()`, which follows the setting while the app runs.
@@ -496,7 +502,7 @@ never for body text.
 | Background refresh (automatic) | `SaltboardRefreshBar`: the surf wave as a 16 dp full-width bar (primary on `secondaryContainer`) under the top bar, never together with the pull indicator | custom |
 | First-load / blocking | `SaltboardContainedLoadingIndicator` (surf wave in a 48 dp `primaryContainer` circle: first load, load more); `SaltboardLoadingIndicator` (uncontained) inside buttons (Login sign-in) | custom |
 | Skeletons | `Card` with `surfaceContainerHighest` pills that do not touch, in the size of the text they stand for (`SkeletonText`, `SkeletonLine`), shimmer via `defaultEffectsSpec` alpha | custom |
-| Errors | `SnackbarHost` in scaffold: "Couldn't refresh" + "Retry" action, through `RefreshMessages` | stable |
+| Errors | `SnackbarHost` in scaffold: "Couldn't refresh" + "Retry" action, once per failure, through `RefreshMessages` | stable |
 | Attribution line with the state of the data | `DataSourceLine`: "Data from Garmin", then the age or "Offline" (`cloud_off` icon) in `onSurface`. A tap refreshes. Each state of the data is said in one place: `docs/ux-empty-states.md` §1.1 | custom |
 | Login buttons | `Button` (Sign in), `OutlinedButton` with `open_in_new` (Create a key) | stable |
 | Key field | `OutlinedTextField` (expressive `roundedShape`), `PasswordVisualTransformation`, trailing paste + visibility icons | stable |
