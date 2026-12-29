@@ -2,17 +2,23 @@
 
 The images of the [README](../../README.md) and of its [translations](../readme). They come from the QA screenshots job, which
 renders the real app with synthetic data only ([qa-screenshots.md](../../android/docs/qa-screenshots.md)): nothing in them
-belongs to a real person, and no image is ever taken on a phone. Every image keeps the line "Data from Garmin", and an
-image with a map keeps the map credit.
+belongs to a real person, and no image is ever taken on a phone. Every image keeps the line "Data from Garmin".
+
+**The two maps are invented**, and so are the sessions on them: a coastal town that does not exist, a wakesurf session along its
+beach and a run around its marina, drawn by the scripts in [design/town](../../design/town/README.md), which also say how to make
+them again. Distance, times, pace and speeds follow from the drawn tracks. No map data is in the pictures, so they say
+"Fictional map by Saltboard, without any real map data" where the app shows the credit of its real map.
+Colours and widths of the drawing follow the map styles that the app uses, OpenFreeMap's `liberty` and `dark`, whose designs and
+licences (CC BY 4.0) are in [NOTICE](../../NOTICE).
 
 | Image | Shows |
 |---|---|
 | `today-light`, `today-dark` | Today at 15:30, with the beach of the Steps card by day |
 | `trends-light`, `trends-dark` | Trends, a month with the calendar of the step goal |
 | `activities-light`, `activities-dark` | Activities, with a different sport every day |
-| `activity-light`, `activity-dark` | The detail of a wakesurf session; the map is the job's stand-in, without a basemap |
+| `activity-light`, `activity-dark` | The detail of a wakesurf session, with its waves on the map of the invented town |
 | `me-light`, `me-dark` | Me, with VO2max over three years |
-| `share-image` | The image a shared run becomes (Story, the default style Time of day, at noon); it looks the same in light and dark |
+| `share-image` | The image a shared run becomes (Story, the default style Time of day, at noon), with its route in the invented town; it looks the same in light and dark |
 
 All are in English, in the app's default look, with metric units and a 24-hour clock, on a phone of 411 × 891 dp. The README
 shows the light or the dark image by the reader's theme; a tap on it opens its file here, the light one of a pair, in full size.

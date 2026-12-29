@@ -195,6 +195,9 @@ fun newestKind(dataSet: QaDataSet): SyntheticActivityKind? = when (dataSet) {
     else -> null
 }
 
+/** The wakesurf session off the invented town ([QaPlace]): a track of its own, and the time and distance of it. */
+const val TOWN_SESSION_FIXTURE = "fit_wakesurf_town_synthetic.zip"
+
 /**
  * The FIT file of [dataSet]'s newest activity when it is not its sport's own
  * ([SyntheticActivityKind.fitFixture]); null keeps the sport's.
@@ -223,6 +226,8 @@ private val FILE_TOTALS = mapOf(
     "fit_walk_laps_synthetic.zip" to FileTotals(2_500.0, 2_000.0),
     "fit_walk_indoor_synthetic.zip" to FileTotals(3_000.0, 2_400.0),
     "fit_hike_synthetic.zip" to FileTotals(3_380.0, 3_380.0),
+    // 13:11 with the drifting between the waves.
+    TOWN_SESSION_FIXTURE to FileTotals(3_093.1, 791 * SyntheticActivity.MOVING_SHARE),
 )
 
 /** How many sessions in a row the newest day of [dataSet] has: friends take turns on the board. */

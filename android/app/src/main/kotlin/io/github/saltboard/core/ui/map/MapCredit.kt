@@ -66,7 +66,8 @@ object MapCreditDefaults {
  * is a list of Latin names whose "©" signs the bidi algorithm would move in a right-to-left
  * paragraph; its place follows the layout direction (bottom left in Arabic). It follows the font
  * scale up to [MapCreditDefaults.MAX_FONT_SCALE]. On the [interactive] full-screen map it also
- * keeps clear of the navigation bar and display cutouts.
+ * keeps clear of the navigation bar and display cutouts. A QA render, whose map
+ * holds no map data, has a text of its own there ([StandInCredit]).
  */
 @Composable
 fun MapCredit(interactive: Boolean, modifier: Modifier = Modifier) {
@@ -83,7 +84,7 @@ fun MapCredit(interactive: Boolean, modifier: Modifier = Modifier) {
     }
     CompositionLocalProvider(LocalDensity provides capped) {
         Text(
-            text = stringResource(R.string.share_map_credit),
+            text = standInCredit()?.onMap ?: stringResource(R.string.share_map_credit),
             // No letter spacing: the names are short and wide, and every dp keeps it on two lines.
             style = MaterialTheme.typography.labelSmall.copy(
                 textDirection = TextDirection.Ltr,

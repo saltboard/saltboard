@@ -8,12 +8,16 @@
     "today": { "screen": "today", "data_set": "every-sport" },
     "trends": { "screen": "month" },
     "activities": { "screen": "activities", "data_set": "every-sport" },
-    "activity": { "screen": "activity-detail", "data_set": "wakesurf-session" },
+    "activity": {
+      "screen": "activity-detail",
+      "data_set": "wakesurf-session",
+      "app_settings": "units=metric, clock_format=24h, activity_place=town"
+    },
     "me": { "screen": "me", "data_set": "vo2max-six-years" },
     "share-image": {
       "screen": "share-image",
       "system": "theme=light",
-      "app_settings": "share_sport=run, share_style=time-of-day, share_hour=12, share_format=story, share_background=map"
+      "app_settings": "share_sport=run, share_style=time-of-day, share_hour=12, share_format=story, share_background=map, activity_place=town"
     }
   }
 }

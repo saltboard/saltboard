@@ -116,6 +116,7 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
             QaClock.ofData(usual, request.state),
             seed = request.seed,
             values = request.values,
+            inTown = request.inTown,
         )
         val container = QaContainer(
             compose.activity,
@@ -181,7 +182,9 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
         container: QaContainer,
         route: Any?,
     ): SemanticsNodeInteraction {
-        compose.setContent { SaltboardRoot(container, route) }
+        compose.setContent {
+            QaMaps(case.request.inTown) { SaltboardRoot(container, route) }
+        }
         settle()
         try {
             if (case.request.state.refreshes) {
@@ -224,7 +227,7 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
     private fun showShareImage(case: QaCase, container: QaContainer): SemanticsNodeInteraction {
         val share = checkNotNull(case.share)
         val (preview, smooth) = runBlocking {
-            share.previewCase(container.preferences, case.dark) to
+            share.previewCase(container.preferences, case.dark, case.request.inTown) to
                 container.preferences.useSmoothCorners.first()
         }
         compose.setContent {
@@ -232,7 +235,7 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
                 dynamicColor = false,
                 corners = if (smooth) CornerStyle.Smooth else CornerStyle.Circular,
             ) {
-                PreviewShareCard(preview, Modifier.testTag(SHARE_IMAGE_TAG))
+                QaMaps { PreviewShareCard(preview, Modifier.testTag(SHARE_IMAGE_TAG)) }
             }
         }
         settle(SHARE_IMAGE_STEPS)

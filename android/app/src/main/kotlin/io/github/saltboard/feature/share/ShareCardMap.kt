@@ -40,6 +40,7 @@ import io.github.saltboard.R
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.map.spreadNumbers
+import io.github.saltboard.core.ui.map.standInCredit
 import io.github.saltboard.core.ui.theme.PartLines
 import io.github.saltboard.core.ui.theme.SaltboardColors
 import io.github.saltboard.core.ui.theme.SaltboardDarkExtendedColors
@@ -55,6 +56,13 @@ private val START_GREEN = Color(0xFF1A6B3C)
  * the URL openstreetmap.org/copyright to be printed (`docs/ux-activity-extras.md` §3.2).
  */
 internal fun shareMapCredit(credit: String, licence: String): String = "$credit\n$licence"
+
+/** The credit of the map card: [shareMapCredit], or that of a QA render, whose map holds no map data. */
+@Composable
+internal fun imageMapCredit(): String = standInCredit()?.onImage ?: shareMapCredit(
+    stringResource(R.string.share_map_credit),
+    stringResource(R.string.share_map_licence),
+)
 
 /** The text of [shareMapCredit]. */
 internal val shareCreditStyle = TextStyle(
@@ -75,10 +83,7 @@ internal fun MapCard(model: ShareCardModel, modifier: Modifier) {
     val shape = corners.shape(60.dp)
     val color = activityColor(model)
     val measurer = rememberTextMeasurer()
-    val credit = shareMapCredit(
-        stringResource(R.string.share_map_credit),
-        stringResource(R.string.share_map_licence),
-    )
+    val credit = imageMapCredit()
     Box(modifier.clip(shape).border(9.dp, Color.White, shape)) {
         Canvas(Modifier.fillMaxSize()) {
             val scale = size.width / bitmap.width

@@ -65,7 +65,9 @@ Map data and map style (not bundled; loaded at run time from tiles.openfreemap.o
   Tiles and the Liberty and Dark map styles, Copyright (c) 2023 Zsolt Ero: https://openfreemap.org
 * OSM Liberty, OSM Bright and Dark Matter map styles — Creative Commons Attribution 4.0
   Style designs by Maputnik (OSM Liberty), OpenMapTiles (OSM Bright, derived from Mapbox Open Styles) and
-  CARTO (Dark Matter); their code is BSD 3-Clause.
+  CARTO (Dark Matter); their code is BSD 3-Clause. The drawn town of the tests and of the screenshots (not part of
+  the app) follows the colours and widths of the Liberty and Dark styles, with the changes that
+  android/app/src/test/kotlin/io/github/saltboard/core/ui/map/TownLook.kt lists.
 * Noto Sans — SIL Open Font License 1.1
   Glyphs of the map labels, served with the map style. Copyright Google LLC / the Noto Project Authors.
 * Maki icons — CC0 1.0 (public domain)
