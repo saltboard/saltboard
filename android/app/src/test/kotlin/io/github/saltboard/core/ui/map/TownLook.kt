@@ -68,11 +68,12 @@ internal class BuildingLayer(
  * widths, line ends, zooms and the order are those of OpenFreeMap's styles `liberty` ([Light]) and
  * `dark` ([Dark]), which the app's map uses (NOTICE names their designs). It differs from them in this:
  *
- * - no names, symbols and arrows; every line join is round; no fading in between zooms under 13;
+ * - no names, symbols and arrows; every line join is round;
+ * - what the styles do only under zoom 13 is left out;
  * - light buildings stay flat from zoom 14 on, where the style draws them in 3D;
  * - no fill patterns: dark woods have the pattern's opacity in the plain colour, the light square
  *   for walkers is white;
- * - light piers have the colour of the land, as the style has none for them;
+ * - light piers have the colour of the land; the style has no layer of their own for them;
  * - the dark footbridge is a pier, as the style's path has the colour of the water.
  */
 internal class TownLook(val land: Color, val layers: List<TownLayer>) {

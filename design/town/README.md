@@ -35,8 +35,9 @@ Its colours, opacities and widths (`TownLook.kt`) are those of OpenFreeMap's sty
 uses. Their designs are OSM Liberty, OSM Bright and Dark Matter, CC BY 4.0, by the authors that [NOTICE](../../NOTICE) names. The
 drawing differs from them in this:
 
-- no names, symbols or arrows; round line joins only; no fading in between zooms under 13;
+- no names, symbols or arrows; round line joins only;
+- what the styles do only under zoom 13 is left out;
 - light buildings stay flat from zoom 14 on, where the style draws them in 3D;
 - no fill patterns: dark woods in the plain colour at the pattern's opacity, the light square for walkers in white;
-- light piers in the colour of the land, as the style has none for them;
+- light piers have the colour of the land; the style has no layer of their own for them;
 - the dark footbridge as a pier, as the style's path has the colour of the water.
