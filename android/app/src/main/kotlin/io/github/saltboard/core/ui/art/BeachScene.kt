@@ -30,12 +30,15 @@ import kotlinx.coroutines.delay
  * The scenes of the day on the beach of the steps card ([StepsBeach], docs/ux-art.md section 2.1),
  * each [from] a fixed local time until the next one. Only the phone's clock decides: the real
  * sunrise and sunset would need the location, which the app never asks for.
+ *
+ * It is the light of the moment of looking, on today and on every earlier day alike, and says
+ * nothing about the day shown: two days side by side during a swipe have one sky.
  */
 internal enum class BeachScene(val from: LocalTime) {
     /** The sun comes out of the sea in a pink and yellow sky. */
     Dawn(LocalTime.of(5, 0)),
 
-    /** The sun stands high in a clear blue sky. A day that is over shows this scene too. */
+    /** The sun stands high in a clear blue sky. */
     Day(LocalTime.of(8, 0)),
 
     /** The sun is halfway down and the light is warm. */
@@ -69,7 +72,8 @@ internal fun AppClock.millisToNextBeachScene(): Long {
 /**
  * The scene of the present time. It is read again whenever the screen resumes, when the phone's time
  * or time zone is set, and, while the screen is shown, when the next scene begins: one wait until
- * then, which ends with the screen, no polling and no alarm.
+ * then, which ends with the screen, no polling and no alarm. A screen with several pages reads it
+ * once, above them.
  */
 @Composable
 internal fun rememberBeachScene(): BeachScene {

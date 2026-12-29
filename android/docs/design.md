@@ -884,8 +884,9 @@ of clarity. Palette: the app palette (section 7): deep blue → aqua water, whit
 - **Micro-moments:** a reached goal is said in words with a check ("Goal of 8,000 met"), without confetti. Copy: "No activities yet. Time to catch a wave?", the 150-intensity-minutes insight ends
   "Nice work." No text contains an emoji: TalkBack reads its name aloud. Errors, numbers and labels stay plain.
 - **The beach of the steps card (`docs/ux-art.md` §2.1):** `StepsBeach` draws one set of shapes in five scenes of the day
-  (`BeachScene`: dawn, day, golden, dusk, night), each with colours for the light and the dark theme. Today's follows the
-  phone's clock by fixed hours (`rememberBeachScene`), a past day shows the day scene. Nothing moves.
+  (`BeachScene`: dawn, day, golden, dusk, night), each with colours for the light and the dark theme. The scene follows the
+  phone's clock by fixed hours, on today and on every earlier day alike. `rememberBeachScene` is read once, above the day
+  pager, so that all pages share one light and one wait for the clock. Nothing moves.
 - **Background art (`docs/ux-art.md` §2, §5):** `SurfScene(variant)` in `core/ui/art/SurfScene.kt` draws the island
   with a palm and two boards, the sun on the horizon and layered waves. Sky, sun, waves, foam and glint are parametric
   (`SurfSceneLayout.kt`, unit-tested); the island motif is generated into `SurfSceneData.kt`. Two modes: **full** (fixed

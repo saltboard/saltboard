@@ -18,6 +18,7 @@ import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.ui.LocalAppClock
 import io.github.saltboard.core.ui.Section
 import io.github.saltboard.core.ui.UiState
+import io.github.saltboard.core.ui.art.BeachScene
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.TodayArrangement
@@ -183,6 +184,7 @@ class TodayOrderTest {
                         state,
                         state.dayState(now),
                         now,
+                        BeachScene.Day,
                         HeroMotion(),
                         rememberLazyListState(),
                         DayActions(

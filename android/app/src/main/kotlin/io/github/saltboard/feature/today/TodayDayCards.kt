@@ -21,7 +21,6 @@ import io.github.saltboard.R
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.ui.Section
 import io.github.saltboard.core.ui.art.BeachScene
-import io.github.saltboard.core.ui.art.rememberBeachScene
 import io.github.saltboard.core.ui.components.CARD_LIST_GAP
 import io.github.saltboard.core.ui.components.DataSourceLine
 import io.github.saltboard.core.ui.components.DisclaimerLine
@@ -72,6 +71,8 @@ private class DayView(
  * arrange them and the disclaimer. Body Battery, intensity, calories and the vitals are drawn
  * without data too (docs/ux-empty-states.md section 4); a whole-day hint card of [dayState] stands
  * in for the sleep card.
+ *
+ * @param beach the light of now on the steps card, the same on every day.
  */
 @Composable
 internal fun DayCards(
@@ -79,6 +80,7 @@ internal fun DayCards(
     state: TodayUiState,
     dayState: DayDataState,
     now: LocalTime,
+    beach: BeachScene,
     motion: HeroMotion,
     listState: LazyListState,
     actions: DayActions,
@@ -97,7 +99,7 @@ internal fun DayCards(
         if (day.isToday && updateBanner != null) {
             item(key = "update") { Box(Modifier.moving(this)) { updateBanner() } }
         }
-        steps(day)
+        steps(day, beach)
         hint(day)
         activity(day)
         state.arrangement?.rows.orEmpty().forEach { row -> cards(day, row) }
@@ -108,7 +110,7 @@ internal fun DayCards(
     }
 }
 
-private fun LazyListScope.steps(day: DayView) = item(key = "hero") {
+private fun LazyListScope.steps(day: DayView, beach: BeachScene) = item(key = "hero") {
     if (DayTile.Steps in day.model.loading) {
         StepsSkeleton()
     } else {
@@ -119,8 +121,7 @@ private fun LazyListScope.steps(day: DayView) = item(key = "hero") {
             zeroDay = day.dayState.hint != null,
             syncing = day.isToday && day.state.stepsSyncing,
             motion = day.motion,
-            // A day that is over looks the same whenever it is opened.
-            beach = if (day.isToday) rememberBeachScene() else BeachScene.Day,
+            beach = beach,
         )
     }
 }

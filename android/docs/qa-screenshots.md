@@ -185,7 +185,7 @@ The screens show today's real date (UTC, the runner's time zone) at a fixed time
 `time`: today has data for every card and its activity is over, and two renders of one day with the same settings show the same values, whatever the hour.
 The synthetic account, the app's own clock and the ages in the attribution line ("as of …") all follow it (`QaClock`).
 With `time=0630` they show that time instead: the day's numbers are those of that hour, and before the morning's activity
-is over the newest one is yesterday's. The beach of the steps card on `today` changes with it (`time=0600`, `1200`, `1630`,
+is over the newest one is yesterday's. The beach of the steps card changes with it, on `today` and on `day` alike (`time=0600`, `1200`, `1630`,
 `1800` and `2200` show its five scenes, `docs/ux-art.md` §2.1).
 Only the state `after-midnight` has a time of its own and takes no `time`: 00:10 of that date for the app, 22:40 the evening before for the data.
 
