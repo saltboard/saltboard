@@ -173,6 +173,7 @@ class QaAppSettings private constructor(val values: Map<PreferenceSchema.Entry, 
         private fun keyList(): String = "App settings: " + PreferenceSchema.entries.values
             .sortedBy { it.name }
             .joinToString { "${it.name} (${it.type.name.lowercase()})" } +
-            ". On share-image and share-screen also: ${QaShare.KEYS.joinToString()}."
+            ". On share-image and share-screen also: ${QaShare.KEYS.joinToString()}. " +
+            "In the invented town: ${QaPlace.KEY}."
     }
 }
