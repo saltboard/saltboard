@@ -114,7 +114,8 @@ suspend fun snapshotMap(
 
 /**
  * The camera of a [widthPx] x [heightPx] map card's snapshot: rendered [CROP_FRACTION] taller, the
- * tracks fitted into the visible part above the credit ([shareTrackHeight]) with room for their numbers.
+ * tracks fitted into the visible part above the credit ([shareTrackHeight]), or in a low card beside it
+ * ([shareTrackLeft]), with room for their numbers.
  * Null without at least 2 points.
  */
 fun shareMapCamera(points: List<LatLon>, widthPx: Int, heightPx: Int): MapCamera? = MapCamera.fit(
@@ -122,6 +123,7 @@ fun shareMapCamera(points: List<LatLon>, widthPx: Int, heightPx: Int): MapCamera
     widthPx,
     (heightPx * (1 + CROP_FRACTION)).toInt(),
     visibleHeightPx = shareTrackHeight(heightPx),
+    hiddenLeftPx = shareTrackLeft(heightPx),
     pixelRatio = PIXEL_RATIO,
     minPaddingPx = TRACK_MARGIN_PX,
 )

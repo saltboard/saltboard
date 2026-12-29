@@ -13,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -27,20 +26,30 @@ import io.github.saltboard.core.ui.theme.SaltboardTheme
 @Composable
 fun partName(index: Int): String = stringResource(R.string.joined_part, Format.integer(index + 1))
 
-/** A piece of the line of the part at [index], in its colour and style on the map and charts. */
+/** Width of [PartSwatch] and of its line: room for two dashes, or a dash between two dots. */
+private val SWATCH_WIDTH = 26.dp
+private val SWATCH_LINE = 3.dp
+
+/**
+ * A piece of the line of the part at [index], in its colour and style on the map and charts. It
+ * holds whole dashes and dots only ([PartLines.marks]), as a cut one looks like another style.
+ */
 @Composable
 fun PartSwatch(index: Int, modifier: Modifier = Modifier) {
     val color = SaltboardTheme.parts.of(index)
-    Canvas(modifier.size(width = 18.dp, height = 12.dp)) {
-        val width = 3.dp.toPx()
-        drawLine(
-            color,
-            Offset(width / 2, size.height / 2),
-            Offset(size.width - width / 2, size.height / 2),
-            strokeWidth = width,
-            cap = StrokeCap.Round,
-            pathEffect = PartLines.intervals(index, width)?.let { PathEffect.dashPathEffect(it) },
-        )
+    Canvas(modifier.size(width = SWATCH_WIDTH, height = 12.dp)) {
+        val width = SWATCH_LINE.toPx()
+        val marks = PartLines.marks(index, size.width / width - 1)
+        val left = (size.width - marks.last().endInclusive * width) / 2
+        marks.forEach {
+            drawLine(
+                color,
+                Offset(left + it.start * width, center.y),
+                Offset(left + it.endInclusive * width, center.y),
+                strokeWidth = width,
+                cap = StrokeCap.Round,
+            )
+        }
     }
 }
 

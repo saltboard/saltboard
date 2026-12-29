@@ -61,13 +61,26 @@ private const val MIN_TRACK_PX = 40
 
 /**
  * Height (px) of the upper part of a [mapHeight] px high map card that the tracks are fitted into: all of it
- * above the credit. Only in a card too low for that it is the whole card, as a track that is whole
- * matters more than one clear of the credit.
+ * above the credit. In a card too low for that it is the whole card, and the tracks stand beside the
+ * credit ([shareTrackLeft]).
  */
 fun shareTrackHeight(mapHeight: Int): Int {
     val above = mapHeight - MAP_CREDIT_PX
     return if (above >= 2 * TRACK_MARGIN_PX + MIN_TRACK_PX) above else mapHeight
 }
+
+/**
+ * Columns (px) from the left edge of the map card that its credit takes, with room for a wider font
+ * of the phone. The credit is Latin text at the bottom left in every language.
+ */
+const val MAP_CREDIT_WIDTH_PX = 600
+
+/**
+ * Columns (px) at the left of a [mapHeight] px high map card that the tracks leave free: none where
+ * they stand above the credit, those of the credit in a card too low for that.
+ */
+fun shareTrackLeft(mapHeight: Int): Int =
+    if (shareTrackHeight(mapHeight) < mapHeight) 0 else MAP_CREDIT_WIDTH_PX
 
 /**
  * Free space (px) between the attribution pill and the bottom of the image, above the story's own
