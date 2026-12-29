@@ -7,6 +7,7 @@ import io.github.saltboard.core.coroutines.suspendRunCatching
 import io.github.saltboard.data.auth.LocalDataWiper
 import io.github.saltboard.data.auth.SessionFence
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,6 +31,8 @@ data class ResetOutcome(
     val leavingLanguage: String? = null,
     /** The navigation has forgotten its own state, and Today is open when all is done. */
     val applied: Boolean = false,
+    /** Which reset of the process it was: two that end alike are still two. */
+    val number: Int = 0,
 )
 
 /**
@@ -56,6 +59,7 @@ class AppReset(
     private val resetLanguage: () -> String? = { null },
 ) {
     private val running = AtomicBoolean(false)
+    private val started = AtomicInteger(0)
 
     private val _outcome = MutableStateFlow<ResetOutcome?>(null)
 
@@ -70,6 +74,7 @@ class AppReset(
     /** Starts the reset and returns at once; [outcome] says how it ended. One runs at a time. */
     fun resetToDefaults() {
         if (!running.compareAndSet(false, true)) return
+        val number = started.incrementAndGet()
         _outcome.value = null
         scope.launch {
             try {
@@ -77,7 +82,7 @@ class AppReset(
                 val complete = fence.clear {
                     runAll(toDefaults + LocalDataWiper { leaving = resetLanguage() })
                 }
-                _outcome.value = ResetOutcome(complete, leaving)
+                _outcome.value = ResetOutcome(complete, leaving, number = number)
             } finally {
                 running.set(false)
             }
@@ -87,10 +92,12 @@ class AppReset(
     /** The navigation has done its part of the [outcome]. */
     fun applied() = _outcome.update { it?.copy(applied = true) }
 
-    /** The person has seen the message about the [outcome]. */
-    fun messageShown() {
-        _outcome.value = null
-    }
+    /**
+     * The person has seen the message about [shown]. A later reset may have ended meanwhile; its
+     * [outcome] stays.
+     */
+    fun messageShown(shown: ResetOutcome) =
+        _outcome.update { it?.takeUnless { now -> now.number == shown.number } }
 
     /** Runs every one of [steps]; true when none failed. */
     private suspend fun runAll(steps: List<LocalDataWiper>): Boolean {

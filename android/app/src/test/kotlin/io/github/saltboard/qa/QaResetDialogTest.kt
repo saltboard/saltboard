@@ -4,6 +4,7 @@
 package io.github.saltboard.qa
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import io.github.saltboard.R
 import io.github.saltboard.navigation.SaltboardRoot
@@ -44,15 +45,20 @@ class QaResetDialogTest {
         compose.mainClock.autoAdvance = false
         val route = ScreenshotRenderTest.launchRoute(screen, app.account)
         compose.setContent { SaltboardRoot(app.container, route) }
-        val row = compose.activity.getString(R.string.settings_reset)
-        compose.settleUntil(STEPS, row) { compose.shows(row) }
+        val title = compose.activity.getString(R.string.settings_reset)
+        compose.settleUntil(STEPS, title) { compose.shows(title) }
 
         val image = QaResetDialog(compose, compose::settle).openAndCapture()
 
         assertTrue(compose.shows(compose.activity.getString(R.string.settings_reset_title)))
         assertEquals(411 to 914, image.width to image.height)
         val edge = image.getColor(2, image.height / 2).luminance()
-        assertTrue("the page is dimmed: $edge", edge < DIMMED)
+        val shown = compose.onNode(isDialog()).fetchSemanticsNode()
+        val dim = QaResetDialog(compose, compose::settle).dim(shown.root)
+        val row = (0 until image.width step 20).map {
+            "%.2f".format(java.util.Locale.ROOT, image.getColor(it, image.height / 2).luminance())
+        }
+        assertTrue("dim $dim, dialog ${shown.boundsInRoot}, row $row", edge < DIMMED)
         val area = (0 until image.width).count {
             image.getColor(it, image.height / 2).luminance() > DIMMED
         }

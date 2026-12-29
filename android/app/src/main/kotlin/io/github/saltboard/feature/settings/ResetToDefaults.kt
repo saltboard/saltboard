@@ -99,7 +99,11 @@ internal fun ResetDialog(weightHidden: Boolean, onReset: () -> Unit, onDismiss: 
  * created again while the message shows (a rotation, too) shows it anew.
  */
 @Composable
-fun ResetMessage(outcome: ResetOutcome?, snackbar: SnackbarHostState, onShown: () -> Unit) {
+fun ResetMessage(
+    outcome: ResetOutcome?,
+    snackbar: SnackbarHostState,
+    onShown: (ResetOutcome) -> Unit,
+) {
     val activity = LocalActivity.current
     val message = stringResource(
         if (outcome?.complete == false) {
@@ -110,13 +114,13 @@ fun ResetMessage(outcome: ResetOutcome?, snackbar: SnackbarHostState, onShown: (
     )
     val locales = LocalConfiguration.current.locales
     val language = AppLocale.stringsTag(List(locales.size()) { locales[it] })
-    val ready = outcome?.applied == true && outcome.leavingLanguage != language
+    val ready = outcome?.takeIf { it.applied && it.leavingLanguage != language }
     LaunchedEffect(ready) {
-        if (!ready) return@LaunchedEffect
+        if (ready == null) return@LaunchedEffect
         try {
             snackbar.showSnackbar(message)
         } finally {
-            if (activity?.isChangingConfigurations != true) onShown()
+            if (activity?.isChangingConfigurations != true) onShown(ready)
         }
     }
 }

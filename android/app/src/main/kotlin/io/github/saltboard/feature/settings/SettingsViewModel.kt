@@ -173,8 +173,8 @@ class SettingsViewModel(
     /** "Reset to defaults": runs on when Settings closes; [resetOutcome] says how it ended. */
     fun resetToDefaults() = reset.resetToDefaults()
 
-    /** The message about [resetOutcome] was shown. */
-    fun resetMessageShown() = reset.messageShown()
+    /** The message about [outcome] was shown. */
+    fun resetMessageShown(outcome: ResetOutcome) = reset.messageShown(outcome)
 
     /** Wipes key, token and cache; the app then shows Login (SessionManager.authState). */
     fun signOut() {

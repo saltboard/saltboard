@@ -202,7 +202,7 @@ private fun ResetEffect(reset: AppReset, signedIn: Boolean, onReset: (complete: 
             onReset(done.complete)
             reset.applied()
         } else {
-            reset.messageShown()
+            reset.messageShown(done)
         }
     }
 }

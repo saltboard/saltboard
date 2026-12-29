@@ -59,10 +59,12 @@ class AppResetTest {
         reset.resetToDefaults()
         advanceUntilIdle()
         assertEquals(listOf("picture", "data", "settings", "language"), log)
-        assertEquals(ResetOutcome(complete = true, leavingLanguage = "pl"), reset.outcome.value)
+        val done = ResetOutcome(complete = true, leavingLanguage = "pl", number = 1)
+        assertEquals(done, reset.outcome.value)
         reset.applied()
-        assertEquals(true, reset.outcome.value?.applied)
-        reset.messageShown()
+        val applied = checkNotNull(reset.outcome.value)
+        assertTrue(applied.applied)
+        reset.messageShown(applied)
         assertNull(reset.outcome.value)
         reset.applied()
         assertNull("nothing to apply", reset.outcome.value)
@@ -88,6 +90,23 @@ class AppResetTest {
             assertEquals(failing, true, reset.outcome.value?.complete)
             assertEquals(all, log)
         }
+    }
+
+    /** The message of the first try ends when the second one does, and must not take its outcome. */
+    @Test
+    fun theEndOfAnOlderMessageLeavesTheNewOutcome() = runTest {
+        val reset = reset()
+        broken += "data"
+        reset.resetToDefaults()
+        advanceUntilIdle()
+        val first = checkNotNull(reset.outcome.value)
+        reset.resetToDefaults()
+        advanceUntilIdle()
+        reset.messageShown(first)
+        val second = checkNotNull(reset.outcome.value)
+        assertEquals("both failed", first.complete, second.complete)
+        reset.messageShown(second)
+        assertNull(reset.outcome.value)
     }
 
     @Test
