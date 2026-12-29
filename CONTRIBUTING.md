@@ -285,7 +285,7 @@ Studio) and JDK 21.
 | ADR dates | repo root: `grep -LE '^\*\*Date:\*\* [0-9]{4}-[0-9]{2}-[0-9]{2}$' docs/adr/[0-9]*.md` (lists ADRs without a date) | add the date line ([template](docs/adr/README.md)) |
 | Markdown (markdownlint) | repo root: `npx markdownlint-cli2 "**/*.md"` (config `.markdownlint-cli2.yaml`) | `--fix` |
 | README translations | repo root: `tools/check-readmes.py` (tests: `tools/test-check-readmes.py`) | change every file in `docs/readme/` with README.md ([README and its translations](#readme-and-its-translations)) |
-| README screenshots scripts | repo root: `python3 docs/screenshots/test_update.py`, `python3 docs/screenshots/test_publish.py` | |
+| README screenshots scripts | repo root: `python3 docs/screenshots/test_update.py`, `python3 docs/screenshots/test_changes.py`, `python3 docs/screenshots/test_publish.py` | |
 | Next-version script | repo root: `tools/test-next-version.sh` | |
 | Release-notes changes script | repo root: `tools/test-build-changes.sh` | |
 | QA render commit check | repo root: `tools/test-qa-render-commit-check.sh` | |
