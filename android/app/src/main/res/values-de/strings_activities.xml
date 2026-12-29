@@ -52,6 +52,7 @@
 
     <string name="act_open_map">Karte im Vollbild öffnen</string>
     <string name="act_close_map">Karte schließen</string>
+    <string name="act_map_to_north">Kompass. Karte wieder nach Norden ausrichten</string>
     <string name="act_session_of">Session %1$d von %2$d an diesem Tag</string>
     <string name="act_water_hr_note">Die Herzfrequenz am Handgelenk ist im Wasser ungenauer</string>
     <string name="act_water_hr_sheet">Wasser und schnelle Armbewegungen stören den optischen Herzfrequenzsensor der Uhr, daher können Werte im Wasser zu niedrig sein oder springen. Ein mit der Uhr gekoppelter Brustgurt ist genauer.</string>

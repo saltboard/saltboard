@@ -695,6 +695,10 @@ the main screens' top bar and the attribution line, in every language at 320, 36
   The credit is laid out left to right in every language without letter spacing, follows the font scale up to 130 %
   (at most two lines on the narrowest header map, a 320 dp window) and grows upwards and towards the start
   (`MapCredit`).
+- **Buttons of the full-screen map** (`MapButton`): round and tonal, 48 dp to tap, 8 dp from the edges and clear of the
+  status bar, the navigation bar and cutouts. Close stands at the top start. Opposite, at the top end, the compass
+  (`MapCompass`) shows only while the map is turned: its needle points north, and a tap turns the map back. MapLibre's own
+  compass is off.
 - **Track:** the activity color at 5 dp width, with a 7 dp casing underneath (white in light mode, `#0F1514` in dark).
   Joins and caps are round. Skip `valid == false` points. Under a selected lap the whole track is the context: 3 dp in
   `outline`, never translucent, over a 5 dp casing (`TrackWidths`), at least 3:1 against both basemaps

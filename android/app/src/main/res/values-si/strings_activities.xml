@@ -50,6 +50,7 @@
     <string name="act_filter_custom_title">දින තෝරන්න</string>
     <string name="act_open_map">සිතියම සම්පූර්ණ තිරයේ විවෘත කරන්න</string>
     <string name="act_close_map">සිතියම වසන්න</string>
+    <string name="act_map_to_north">මාලිමාව. සිතියම නැවත උතුරට හරවන්න</string>
     <string name="act_session_of">එදින සැසි %2$d අතරින් %1$d</string>
     <string name="act_water_hr_note">ජලයේදී මැණික් කටුවෙන් මනින හෘද ස්පන්දනය අඩු නිරවද්‍යතාවක් දක්වයි</string>
     <string name="act_water_hr_sheet">ජලය සහ වේගවත් අත් චලන ඔරලෝසුවේ ප්‍රකාශ හෘද ස්පන්දන සංවේදකයට බාධා කරයි. එබැවින් ජලයේදී මිනුම් සැබෑ අගයට වඩා අඩු විය හැකි අතර එකවර වෙනස් විය හැක. ඔරලෝසුවට සම්බන්ධ කළ පපුවේ පළඳින පටියක් වඩා නිරවද්‍යයි.</string>

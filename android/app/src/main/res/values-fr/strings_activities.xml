@@ -55,6 +55,7 @@
 
     <string name="act_open_map">Ouvrir la carte en plein écran</string>
     <string name="act_close_map">Fermer la carte</string>
+    <string name="act_map_to_north">Boussole. Réorienter la carte vers le nord</string>
     <string name="act_session_of">Séance %1$d sur %2$d ce jour-là</string>
     <string name="act_water_hr_note">La fréquence cardiaque au poignet est moins précise dans l’eau</string>
     <string name="act_water_hr_sheet">L’eau et les mouvements rapides des bras perturbent le capteur optique de fréquence cardiaque de la montre : dans l’eau, les mesures peuvent être trop basses ou sauter. Une ceinture cardio couplée à la montre est plus précise.</string>

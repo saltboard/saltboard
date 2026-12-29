@@ -13,7 +13,8 @@ import io.github.saltboard.core.metric.DetailRange
  * metric detail opens on (null: its default) and [yesterday] that it opens on a day that is over
  * instead of today. `share-image` is no screen of the app but the image
  * it shares, drawn alone at its real size ([QaShare]). `settings-reset` is the settings with the
- * question of "Reset to defaults" open over them ([QaResetDialog]).
+ * question of "Reset to defaults" open over them ([QaResetDialog]), `activity-map` the full-screen
+ * map of the activity detail, turned ([QaFullScreenMap]).
  */
 data class QaScreen(
     val kind: Kind,
@@ -33,6 +34,7 @@ data class QaScreen(
         AllMetrics("all-metrics"),
         ActivityDetail("activity-detail"),
         ActivityDetailLap("activity-detail-lap"),
+        ActivityMap("activity-map"),
         JoinedSession("joined-session"),
         Metric("metric"),
         ShareScreen("share-screen"),

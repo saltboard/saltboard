@@ -260,7 +260,7 @@ data class QaRequest(
             )
             QaShare.checkInputs(request)
             checkState(request)
-            checkReset(request)
+            checkCovered(request)
             checkCount(request.cases().size)
             return request
         }
@@ -278,10 +278,11 @@ data class QaRequest(
             }
         }
 
-        /** The dialog of `settings-reset` covers the page, so there is nothing to scroll. */
-        private fun checkReset(request: QaRequest) {
+        /** The dialog of `settings-reset` and the full-screen map cover the page: nothing scrolls. */
+        private fun checkCovered(request: QaRequest) {
+            val covered = setOf(QaScreen.Kind.SettingsReset, QaScreen.Kind.ActivityMap)
             val scrolls = request.scrolls != listOf(QaScroll.Top)
-            if (request.screen.kind == QaScreen.Kind.SettingsReset && scrolls) {
+            if (request.screen.kind in covered && scrolls) {
                 throw QaInputException("screen=${request.screen.key} takes no scroll_to.")
             }
         }

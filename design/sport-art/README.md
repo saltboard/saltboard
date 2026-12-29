@@ -230,7 +230,7 @@ The city, the forest and the park (`docs/ux-art.md` §7.8) are settings of their
 - **Beside a skyline** the lights of the sky stand whole in a gap, `BESIDE_TOWERS` away from the high buildings (`Scene.gaps`, `light_spans`). The buildings under the street
   lamps are low, and the skyline is open where the kayaker raises a blade.
 - **In a park** a tree or a bench stands on grass only: `on_grass` gives each the places where its foot is clear of the pond and the bridge, and the image keeps
-  it there (`ShareScenePlacementTest`).
+  it there (`ShareScenePlacementTest`). The pond has ripples on open water only: under snow it is frozen.
 - The skyline is a row of plain blocks, gables and steps from a random seed: no known building, no sign and no letters.
 - The far shore of a water sport is the skyline or the forest of the same drawing (`places.shore`).
 - `places.SPORTS` and `places.IN_SNOW` say which sports have which places; a new sport on land or water gets its line there.
@@ -247,6 +247,8 @@ Generation fails when one of these rules is broken:
 - the gliding skate stands on the ice and the pushing one above it, and the reflection begins at the standing blade;
 - the toes of a snowboarder point to the nose and to the tail, and each highback stands behind its heel;
 - a carved track runs into the tail of its ski or board, in the same direction;
+- in the forest and the park the trees and the bench stand on the snow bank, clear of the ice, and no crack
+  in the ice runs over the swept snow (`check_bank`);
 - a shadow is whole above the scene's bottom row (`snow.cast`);
 - small wheels never stand in a scene with lying snow (`path_env` in `families.py`, `LocalSceneArtTest`).
 
@@ -283,7 +285,7 @@ shapes are written once. An indoor scene is an `IndoorScene`: the same shapes an
 
 **Outdoor courts** lie behind a clipped hedge, with the trees or palms of the setting behind it, and their surround runs down to the
 bottom of the picture instead of sand. Clay for tennis, blue turf and a glass corner for padel, a purple kitchen on a teal court for
-pickleball tell them apart. In winter they are in the hall.
+pickleball tell them apart. In winter they are in the hall; the hedge of the football pitch, which stays outside, has a dull green then, like the grass.
 
 ## Core and parts
 

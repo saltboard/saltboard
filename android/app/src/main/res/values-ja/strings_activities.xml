@@ -48,6 +48,7 @@
     <string name="act_filter_custom_title">日付を選択</string>
     <string name="act_open_map">全画面の地図を開く</string>
     <string name="act_close_map">地図を閉じる</string>
+    <string name="act_map_to_north">コンパス。地図を北向きに戻す</string>
     <string name="act_session_of">この日のセッション %1$d / %2$d</string>
     <string name="act_water_hr_note">水中では手首の心拍計測の精度が下がります</string>
     <string name="act_water_hr_sheet">水や速い腕の動きはウォッチの光学式心拍センサーを妨げるため、水中での計測値は低すぎたり乱れたりすることがあります。ウォッチとペアリングした胸ストラップの方が正確です。</string>

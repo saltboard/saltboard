@@ -51,6 +51,7 @@
 
     <string name="act_open_map">Buka peta layar penuh</string>
     <string name="act_close_map">Tutup peta</string>
+    <string name="act_map_to_north">Kompas. Arahkan kembali peta ke utara</string>
     <string name="act_session_of">Sesi %1$d dari %2$d hari itu</string>
     <string name="act_water_hr_note">Denyut jantung di pergelangan kurang akurat di dalam air</string>
     <string name="act_water_hr_sheet">Air dan gerakan lengan yang cepat mengganggu sensor optik denyut jantung pada jam tangan, sehingga pembacaan di dalam air bisa terlalu rendah atau melonjak-lonjak. Sabuk dada yang dipasangkan dengan jam tangan lebih akurat.</string>

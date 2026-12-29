@@ -312,13 +312,14 @@ data class MapCamera(
         /**
          * Fits [points] into the top [visibleHeightPx] of a [widthPx] x [heightPx] image with [padding] (fraction of
          * each side, at least [minPaddingPx]) left free; rows below the visible part hold the credit or are cropped
-         * away later (the map's own attribution). Null without at least 2 points.
+         * away later (the map's own attribution). The columns of [hiddenLeftPx] at the left stay free too. Null without at least 2 points.
          */
         fun fit(
             points: List<LatLon>,
             widthPx: Int,
             heightPx: Int,
             visibleHeightPx: Int = heightPx,
+            hiddenLeftPx: Int = 0,
             pixelRatio: Double = 1.0,
             padding: Double = 0.14,
             minPaddingPx: Int = 0,
@@ -331,14 +332,14 @@ data class MapCamera(
             fun usable(side: Int) =
                 (side - 2 * max(side * padding, minPaddingPx.toDouble())).coerceAtLeast(1.0) /
                     pixelRatio
-            val usableW = usable(widthPx)
+            val usableW = usable(widthPx - hiddenLeftPx)
             val usableH = usable(visibleHeightPx)
             val zoom = min(
                 log2(usableW / (dx * TILE_SIZE)),
                 log2(usableH / (dy * TILE_SIZE)),
             ).coerceIn(1.0, MAX_ZOOM)
             val worldPx = TILE_SIZE * 2.0.pow(zoom) * pixelRatio
-            val cx = (xs.max() + xs.min()) / 2
+            val cx = (xs.max() + xs.min()) / 2 - hiddenLeftPx / 2.0 / worldPx
             // Put the track's centre in the middle of the visible part, not of the whole image.
             val cy = (ys.max() + ys.min()) / 2 + (heightPx - visibleHeightPx) / 2.0 / worldPx
             return MapCamera(zoom, cx, cy, widthPx, heightPx, pixelRatio)

@@ -5,6 +5,7 @@ package io.github.saltboard.core.ui.map
 
 import android.content.Context
 import android.view.View
+import org.maplibre.android.camera.CameraUpdate
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.MapLibreMap
@@ -21,9 +22,13 @@ import org.maplibre.geojson.Point
 
 /**
  * Draws a [TrackSpec] on [mapView]: loads the style, adds the track's layers and fits the camera.
- * Falls back to a plain style if the basemap fails.
+ * Falls back to a plain style if the basemap fails. Keeps [turn] in step with the map's bearing.
  */
-internal class TrackMapController(private val context: Context, private val mapView: MapView) {
+internal class TrackMapController(
+    private val context: Context,
+    private val mapView: MapView,
+    turn: MapTurn,
+) {
     private var spec: TrackSpec? = null
     private var selected: Int? = null
     private var selectedPart: Int? = null
@@ -33,6 +38,9 @@ internal class TrackMapController(private val context: Context, private val mapV
     private var styleReady = false
     private var released = false
     private var shownAttributionMargins: IntArray? = null
+
+    /** Whether the camera glides to its new place; false jumps ("Remove animations"). */
+    var animations = true
 
     private val failListener = MapView.OnDidFailLoadingMapListener { showFallback() }
     private val layoutListener = View.OnLayoutChangeListener {
@@ -55,7 +63,23 @@ internal class TrackMapController(private val context: Context, private val mapV
     init {
         mapView.addOnDidFailLoadingMapListener(failListener)
         mapView.addOnLayoutChangeListener(layoutListener)
+        turn.toNorth = ::turnToNorth
+        mapView.getMapAsync { map ->
+            fun follow() {
+                turn.bearing = map.cameraPosition.bearing.toFloat()
+            }
+            map.addOnCameraMoveListener { follow() }
+            map.addOnCameraIdleListener { follow() }
+        }
     }
+
+    private fun turnToNorth() {
+        if (released) return
+        map?.moveTo(CameraUpdateFactory.bearingTo(0.0), animate = true, ROTATION_EASE_MS)
+    }
+
+    private fun MapLibreMap.moveTo(update: CameraUpdate, animate: Boolean, durationMs: Int) =
+        if (animate && animations) animateCamera(update, durationMs) else moveCamera(update)
 
     fun show(newSpec: TrackSpec) {
         if (released || newSpec == spec) return
@@ -343,7 +367,7 @@ internal class TrackMapController(private val context: Context, private val mapV
                 padding.bottom,
             )
         }.getOrNull() ?: return
-        if (animate) map.animateCamera(update, durationMs) else map.moveCamera(update)
+        map.moveTo(update, animate, durationMs)
     }
 }
 

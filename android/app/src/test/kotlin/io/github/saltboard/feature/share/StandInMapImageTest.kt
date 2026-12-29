@@ -3,12 +3,18 @@
 
 package io.github.saltboard.feature.share
 
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.font.createFontFamilyResolver
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
+import io.github.saltboard.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -51,16 +57,36 @@ class StandInMapImageTest {
         val credit = 86f
         val cards = listOf(948, 984).flatMap { width -> (130..440 step 10).map { width to it } }
         cards.forEach { (width, height) ->
-            val bottom = if (height >= 210) height - credit else height - 9f
+            // Above the credit, or in a low card beside it.
+            val above = height >= 210
+            val bottom = if (above) height - credit else height - 9f
+            val left = if (above) number else MAP_CREDIT_WIDTH_PX + 26f
             val points = tracks.flatMap { track ->
                 track.map(checkNotNull(shareMapCamera(track, width, height))::project)
             }
             points.forEach { (x, y) ->
                 val what = "$width x $height: $x, $y"
-                assertTrue(what, x >= number && x <= width - number)
+                assertTrue(what, x >= left && x <= width - number)
                 assertTrue(what, y >= number && y + 26f <= bottom)
             }
         }
+    }
+
+    /** The columns that a low card keeps free hold the widest line of the credit and its surface. */
+    @Test
+    fun theCreditFitsIntoItsColumns() {
+        val context = RuntimeEnvironment.getApplication()
+        val measurer = TextMeasurer(
+            createFontFamilyResolver(context),
+            Density(1f, 1f),
+            LayoutDirection.Ltr,
+        )
+        val credit = shareMapCredit(
+            context.getString(R.string.share_map_credit),
+            context.getString(R.string.share_map_licence),
+        )
+        val width = CREDIT_LEFT_PX + measurer.measure(credit, shareCreditStyle).size.width + 8f
+        assertTrue("the credit ends at $width px", width in 300f..MAP_CREDIT_WIDTH_PX.toFloat())
     }
 
     @Test

@@ -58,6 +58,7 @@
 
     <string name="act_open_map">Открыть карту на весь экран</string>
     <string name="act_close_map">Закрыть карту</string>
+    <string name="act_map_to_north">Компас. Повернуть карту на север</string>
     <string name="act_session_of">Сессия %1$d из %2$d за день</string>
     <string name="act_water_hr_note">На запястье в воде пульс измеряется менее точно</string>
     <string name="act_water_hr_sheet">Вода и быстрые движения рук мешают оптическому датчику пульса, поэтому в воде показания могут быть занижены или скакать. Нагрудный датчик, подключённый к часам, точнее.</string>

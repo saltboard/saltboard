@@ -55,6 +55,7 @@
 
     <string name="act_open_map">Apri la mappa a schermo intero</string>
     <string name="act_close_map">Chiudi la mappa</string>
+    <string name="act_map_to_north">Bussola. Orienta di nuovo la mappa verso nord</string>
     <string name="act_session_of">Sessione %1$d di %2$d della giornata</string>
     <string name="act_water_hr_note">In acqua la frequenza cardiaca al polso è meno precisa</string>
     <string name="act_water_hr_sheet">L’acqua e i movimenti rapidi delle braccia disturbano il sensore ottico di frequenza cardiaca dell’orologio, quindi in acqua i valori possono essere troppo bassi o irregolari. Una fascia cardio abbinata all’orologio è più precisa.</string>

@@ -60,6 +60,7 @@
     <!-- Detail: header and banners -->
     <string name="act_open_map">Otwórz mapę na pełnym ekranie</string>
     <string name="act_close_map">Zamknij mapę</string>
+    <string name="act_map_to_north">Kompas. Obróć mapę z powrotem na północ</string>
     <string name="act_session_of">Sesja %1$d z %2$d tego dnia</string>
     <string name="act_water_hr_note">Tętno z nadgarstka jest w wodzie mniej dokładne</string>
     <string name="act_water_hr_sheet">Woda i szybkie ruchy rąk zakłócają optyczny czujnik tętna w zegarku, więc odczyty w wodzie mogą być zaniżone lub skakać. Pas na klatkę piersiową sparowany z zegarkiem jest dokładniejszy.</string>

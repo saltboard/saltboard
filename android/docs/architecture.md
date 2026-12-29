@@ -627,7 +627,8 @@ Planned structural changes are tracked as GitHub issues.
   library does not load on the JVM. With `StandIn`, `TrackMap` draws `TrackMapStandIn` in the same space: a
   tonal surface (the map's fallback colour) with the track as a cased line and the start dot, projected with Web
   Mercator inside the camera padding (`standInPoints`, pure), with a selected lap's `lapMapLook` and camera, no
-  basemap and no network. The Share map card gets
+  basemap and no network; on the full-screen map two fingers turn it, so the compass can be tested. `MapTurn` carries the
+  bearing from whichever map is drawn to the compass, and its tap back. The Share map card gets
   a plain image of the snapshot's size and camera (`standInMapImage`), and sign-out, "Clear saved data" and "Reset to defaults" skip the tile cache wipe.
   MapLibre is used only in the files `ArchitectureRulesTest` lists, each behind this switch.
 - **FIT files** (`data/fit/`): `FitParser` is a minimal FIT reader (header, definitions, compressed timestamps,

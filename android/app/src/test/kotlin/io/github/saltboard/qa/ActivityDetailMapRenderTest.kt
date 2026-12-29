@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performSemanticsAction
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.map.MapEngine
 import io.github.saltboard.core.ui.map.TRACK_MAP_STAND_IN_TAG
@@ -76,6 +77,26 @@ class ActivityDetailMapRenderTest {
         assertNear(target.right, map.right)
         assertNear(target.bottom, map.bottom)
         assertTrue("the map is ${map.height} px tall", map.height > 200 * compose.density.density)
+    }
+
+    /** As the QA job shows it: turned, with a compass that turns it back and then goes. */
+    @Test
+    fun theTurnedFullScreenMapHasACompassBesideItsCloseButton() {
+        open(QaDataSet.RunWithLaps)
+        val openMap = compose.activity.getString(R.string.act_open_map)
+        QaFullScreenMap(compose, openMap, compose::settle).openTurned()
+        val north = compose.activity.getString(R.string.act_map_to_north)
+        val compass = compose.onNodeWithContentDescription(north)
+        val close = compose.onNodeWithContentDescription(
+            compose.activity.getString(R.string.act_close_map),
+        ).fetchSemanticsNode().touchBoundsInRoot
+        val bounds = compass.fetchSemanticsNode().touchBoundsInRoot
+        assertNear(close.top, bounds.top)
+        assertNear(close.bottom, bounds.bottom)
+
+        compass.performSemanticsAction(SemanticsActions.OnClick)
+        compose.settle(SETTLE_STEPS)
+        compose.onNodeWithContentDescription(north).assertDoesNotExist()
     }
 
     /** The chips stay under the top bar while the page scrolls, and say what is shown. */

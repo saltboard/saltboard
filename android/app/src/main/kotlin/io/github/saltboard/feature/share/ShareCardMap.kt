@@ -56,6 +56,16 @@ private val START_GREEN = Color(0xFF1A6B3C)
  */
 internal fun shareMapCredit(credit: String, licence: String): String = "$credit\n$licence"
 
+/** The text of [shareMapCredit]. */
+internal val shareCreditStyle = TextStyle(
+    fontSize = 22.sp,
+    color = Color(0xFF2A3A40),
+    textDirection = TextDirection.Ltr,
+)
+
+/** Space (px) between the left edge of the map card and the text of its credit. */
+internal const val CREDIT_LEFT_PX = 30f
+
 /** Map card: 60 px corners, a 9 px white rim, the snapshot, the route on top and the OSM credit (required). */
 @Composable
 internal fun MapCard(model: ShareCardModel, modifier: Modifier) {
@@ -78,16 +88,12 @@ internal fun MapCard(model: ShareCardModel, modifier: Modifier) {
             )
             drawRoutes(model, color, image.camera, scale, measurer)
             val pad = 8f
-            val x = 30f
-            // Below the tracks (shareTrackHeight). Latin text: always left to right, wrapped inside
+            val x = CREDIT_LEFT_PX
+            // Below the tracks (shareTrackHeight) or beside them (shareTrackLeft). Latin text: always left to right, wrapped inside
             // the card if it gets too long.
             val layout = measurer.measure(
                 credit,
-                TextStyle(
-                    fontSize = 22.sp,
-                    color = Color(0xFF2A3A40),
-                    textDirection = TextDirection.Ltr,
-                ),
+                shareCreditStyle,
                 constraints = Constraints(maxWidth = (size.width - 2 * x).toInt().coerceAtLeast(0)),
             )
             val y = size.height - layout.size.height - 30f

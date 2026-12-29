@@ -20,6 +20,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performSemanticsAction
+import io.github.saltboard.R
 import io.github.saltboard.core.legal.OssLicense
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.ui.AppLocale
@@ -188,6 +189,10 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
                 settle()
             }
             case.request.screen.lap?.let { QaLapSelector(compose, ::settle).select(it) }
+            if (case.request.screen.kind == QaScreen.Kind.ActivityMap) {
+                val open = compose.activity.getString(R.string.act_open_map)
+                QaFullScreenMap(compose, open, ::settle).openTurned()
+            }
             case.share?.scene?.place?.let { choosePlace(it) }
             QaScroller(compose, ::settle).scrollTo(case.scroll)
         } catch (e: QaInputException) {
@@ -391,6 +396,7 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
             QaScreen.Kind.Activities,
             QaScreen.Kind.ActivityDetail,
             QaScreen.Kind.ActivityDetailLap,
+            QaScreen.Kind.ActivityMap,
             QaScreen.Kind.JoinedSession,
             QaScreen.Kind.ShareScreen,
             -> QaStart(TopLevelDestination.Activities)
@@ -406,9 +412,11 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
 
         /** The screen pushed on top of [start], if the screen is not a tab itself. */
         fun launchRoute(screen: QaScreen, account: SyntheticAccount): Any? = when (screen.kind) {
-            // With a lap, the render then steps to it (QaLapSelector).
-            QaScreen.Kind.ActivityDetail, QaScreen.Kind.ActivityDetailLap ->
-                ActivityDetailRoute(newestActivity(account))
+            // The render then steps to the lap (QaLapSelector) or opens the map (QaFullScreenMap).
+            QaScreen.Kind.ActivityDetail,
+            QaScreen.Kind.ActivityDetailLap,
+            QaScreen.Kind.ActivityMap,
+            -> ActivityDetailRoute(newestActivity(account))
 
             QaScreen.Kind.JoinedSession -> JoinedRoute(newestActivity(account))
 

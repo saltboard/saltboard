@@ -84,9 +84,10 @@ def court_env(sc, x=300, trees=0):
         beside_both(sc, x - 88, x + 92, EDGE - 1, EDGE - 3, seat=False)
     foot = box(X0, EDGE - 5, X1, EDGE + 1)
     leaves = unary_union([Point(px, EDGE - 11.5).buffer(3.6, quad_segs=4) for px in range(-80, 690, 5)] + [box(X0, EDGE - 11.5, X1, EDGE + 1)])
-    green = ('#4E9A6B', '#1D4A3C')
-    sc.add(leaves, *pair(green), solid('#62B07F'))
-    sc.add(foot, *pair(('#357A55', '#163A30')), solid('#4A9468'))
+    # Each by the low sun, by night and by day: duller in winter, like the grass.
+    green, shade = (('#6F8B6A', '#1D4A3C', '#7C9A75'), ('#556F52', '#163A30', '#64815F')) if sc.bare else (('#4E9A6B', '#1D4A3C', '#62B07F'), ('#357A55', '#163A30', '#4A9468'))
+    for g, (low, night, day) in ((leaves, green), (foot, shade)):
+        sc.add(g, *pair((low, night)), solid(day))
 
 
 def net(sc, court, post, middle, over=0.0, group='net', near=None, deep=None):

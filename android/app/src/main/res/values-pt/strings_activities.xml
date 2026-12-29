@@ -60,6 +60,7 @@
 
     <string name="act_open_map">Abrir mapa em tela cheia</string>
     <string name="act_close_map">Fechar mapa</string>
+    <string name="act_map_to_north">Bússola. Voltar o mapa para o norte</string>
     <string name="act_session_of">Sessão %1$d de %2$d nesse dia</string>
     <string name="act_water_hr_note">A frequência cardíaca do pulso é menos precisa na água</string>
     <string name="act_water_hr_sheet">A água e os movimentos rápidos dos braços atrapalham o sensor óptico de frequência cardíaca do relógio, então as leituras na água podem ficar baixas demais ou oscilar. Uma cinta peitoral pareada com o relógio é mais precisa.</string>

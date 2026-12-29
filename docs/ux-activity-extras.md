@@ -373,7 +373,7 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   via MapLibre `MapSnapshotter` (dark style for Night, light for the others). The track uses the activity color with a casing, as in
   `android/docs/design.md` §6. **Attribution "© OpenFreeMap © OpenMapTiles © OpenStreetMap" with "openstreetmap.org/copyright" on a second line is printed small on the map card** (required by the OSM and OpenMapTiles licences; the URL is the ODbL reference an image must print).
   The snapshot is taken at the height the card is laid out with, and the tracks are fitted into it whole, with room for
-  their numbers and above the credit (`shareMapCamera`); only in a card under 210 px may the credit cover a track.
+  their numbers and above the credit (`shareMapCamera`); in a card under 210 px, which many joined parts lead to, they stand beside it.
 - **Route only:** no basemap. The track is drawn straight on the backdrop (activity color over a soft white halo). For wakesurf the wave numbers sit on amber discs. No street or coastline is visible, so the place can't be recognised.
 - **Text panel:** frosted glass, white at 88% (Sunset) or `#0E1C26` at 84% (Night), with 54 px corners. It holds:
   - "SPORT · DAY DATE" as an overline with letter spacing; with "Show activity name" the activity's name instead of
@@ -494,8 +494,8 @@ image. Nothing changes in Garmin Connect: the join exists in Saltboard only (ADR
   the whole distance over the whole moving time. The moving time can be chosen as a number of the image where it reads
   differently from the duration. The longest wave is a distance, "Riding time" the active time of the FIT
   files, as for one activity. There is no sweat line.
-- **Tracks:** one per part in its own color and line style (solid, dashed, dotted, dash and dot) with its number at the
-  start, so parts differ without color too; no line crosses a break. Numbers at the same spot move side by side. Run
+- **Tracks:** one per part in its own color and line style (solid, dashed, dotted, dash and dot; from the
+  fifth part on the colors repeat, each with the next style) with its number at the start, so parts differ without color too; no line crosses a break. Numbers at the same spot move side by side. Run
   numbers are left out. "Hide start and end" trims every part at both its ends.
 - **Sizes:** the strip makes the panel taller, so the map card is lower (`shareTopHeight`), but at least 280 px where the panel leaves
   that much: the scene gives way first. The pill stays above the story's bottom zone. On every image the panel and the pill take the height they need first (Arabic letters are
@@ -545,7 +545,8 @@ the phone is offline. From top to bottom:
    a part without a wave has none here.
 2. **Whole / Part 1 / Part 2** as connected buttons, which stay under the top bar while the page scrolls. A choice changes the numbers and mutes the other parts on the map
    and the chart; the places of the numbers stay. "Details of part 1" opens that activity's own detail.
-3. One map with every track, each with its color, line style and number at its start; no line crosses a break.
+3. One map with every track, each with its color, line style and number at its start; no line crosses a break. The swatch
+   of a part in the legends and the table (`PartSwatch`) shows whole dashes and dots of the same style, never a cut one.
 4. The heart rate over the time of day, each part counted from its own start as on its detail, with a gap for each break
    that says how long it was. A break longer than the longest part is drawn as long as that part.
 5. A table of the parts and the whole with units. The row "Moving", the time the average pace or speed counts, stands under

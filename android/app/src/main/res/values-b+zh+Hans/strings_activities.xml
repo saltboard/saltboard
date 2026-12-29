@@ -48,6 +48,7 @@
     <string name="act_filter_custom_title">选择日期</string>
     <string name="act_open_map">打开全屏地图</string>
     <string name="act_close_map">关闭地图</string>
+    <string name="act_map_to_north">指南针。将地图转回正北方向</string>
     <string name="act_session_of">当天第 %1$d 次（共 %2$d 次）</string>
     <string name="act_water_hr_note">腕式心率在水中准确度较低</string>
     <string name="act_water_hr_sheet">水和快速的手臂动作会干扰手表的光学心率传感器，因此水中的读数可能偏低或跳动。与手表配对的胸带更准确。</string>

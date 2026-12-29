@@ -50,6 +50,7 @@
     <string name="act_filter_custom_title">தேதிகளைத் தேர்ந்தெடுக்கவும்</string>
     <string name="act_open_map">வரைபடத்தை முழுத்திரையில் திற</string>
     <string name="act_close_map">வரைபடத்தை மூடு</string>
+    <string name="act_map_to_north">திசைகாட்டி. வரைபடத்தை மீண்டும் வடக்கு நோக்கித் திருப்பு</string>
     <string name="act_session_of">அன்றைய %2$d அமர்வுகளில் %1$d</string>
     <string name="act_water_hr_note">நீரில் மணிக்கட்டில் அளக்கும் இதயத் துடிப்பின் துல்லியம் குறைவு</string>
     <string name="act_water_hr_sheet">நீரும் வேகமான கை அசைவுகளும் வாட்ச்சின் ஒளியியல் இதயத் துடிப்பு சென்சாரைப் பாதிக்கும். எனவே நீரில் எடுக்கும் அளவீடுகள் மிகக் குறைவாகவோ, திடீரென மாறியோ இருக்கலாம். வாட்ச்சுடன் இணைத்த மார்புப் பட்டை இன்னும் துல்லியமானது.</string>

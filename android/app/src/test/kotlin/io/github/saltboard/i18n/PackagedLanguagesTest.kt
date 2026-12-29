@@ -228,9 +228,8 @@ class PackagedLanguagesTest {
         /** The app's file of MapLibre strings in its own Portuguese wording. */
         const val MAPLIBRE_FILE = "library_maplibre.xml"
 
-        /** The MapLibre strings the map can show: compass, attribution, map, no-browser error. */
+        /** The MapLibre strings the map can show: attribution, map, no-browser error. */
         val MAPLIBRE_STRINGS = setOf(
-            "maplibre_compassContentDescription",
             "maplibre_attributionsIconContentDescription",
             "maplibre_mapActionDescription",
             "maplibre_attributionErrorNoBrowser",

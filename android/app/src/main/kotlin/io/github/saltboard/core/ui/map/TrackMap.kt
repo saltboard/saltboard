@@ -26,6 +26,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import io.github.saltboard.core.ui.motion.rememberAnimatorDurationScale
 import io.github.saltboard.data.model.GeoPoint
 import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
@@ -55,6 +56,7 @@ import org.maplibre.android.maps.MapView
  * - Uses TextureView so the map can be clipped (rounded corners) by Compose.
  * - The map data credit ([MapCredit]) sits at the bottom end and MapLibre's attribution button at
  *   the bottom start, both at [MapCreditDefaults]'s margins from the map's bottom corners.
+ * - While the [interactive] map is turned, [MapCompass] stands at its top end.
  * - With [LocalMapEngine] [MapEngine.StandIn] (QA renders, Robolectric tests, previews) no MapLibre
  *   code runs: [TrackMapStandIn] fills the same space, under the same credit, so the renders show
  *   the credit's place and size, and draws the same [lapMapLook].
@@ -75,6 +77,7 @@ fun TrackMap(
     parts: List<TrackPart> = emptyList(),
     selectedPart: Int? = null,
 ) {
+    val turn = remember { MapTurn() }
     Box(modifier) {
         when (LocalMapEngine.current) {
             MapEngine.MapLibre -> MapLibreTrackMap(
@@ -91,6 +94,7 @@ fun TrackMap(
                 runsAreLaps = runsAreLaps,
                 parts = parts,
                 selectedPart = selectedPart,
+                turn = turn,
             )
 
             MapEngine.StandIn -> TrackMapStandIn(
@@ -104,9 +108,11 @@ fun TrackMap(
                 transitColor = transitColor,
                 parts = parts,
                 selectedPart = selectedPart,
+                turn = turn.takeIf { interactive },
             )
         }
         MapCredit(interactive = interactive, modifier = Modifier.align(Alignment.BottomEnd))
+        if (interactive) MapCompass(turn, Modifier.align(Alignment.TopEnd))
     }
 }
 
@@ -126,6 +132,7 @@ private fun MapLibreTrackMap(
     runsAreLaps: Boolean,
     parts: List<TrackPart>,
     selectedPart: Int?,
+    turn: MapTurn,
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -156,13 +163,14 @@ private fun MapLibreTrackMap(
         parts = parts,
     )
     val attributionMargins = attributionMargins(interactive)
+    val animations = rememberAnimatorDurationScale() != 0f
 
     val mapView = remember {
         MapLibreSetup.ensure(context)
         val options = MapLibreMapOptions.createFromAttributes(context)
             .textureMode(true)
             .logoEnabled(false)
-            .compassEnabled(interactive)
+            .compassEnabled(false)
             .attributionEnabled(true)
             .attributionGravity(Gravity.BOTTOM or Gravity.START)
             .attributionMargins(attributionMargins)
@@ -177,7 +185,7 @@ private fun MapLibreTrackMap(
             .maxZoomPreference(TrackMapDefaults.MAX_ZOOM)
         MapView(context, options).apply { onCreate(null) }
     }
-    val controller = remember(mapView) { TrackMapController(context, mapView) }
+    val controller = remember(mapView) { TrackMapController(context, mapView, turn) }
 
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(mapView) {
@@ -197,6 +205,7 @@ private fun MapLibreTrackMap(
             factory = { mapView },
             modifier = Modifier.matchParentSize(),
             update = {
+                controller.animations = animations
                 controller.show(spec)
                 controller.select(selectedRun)
                 controller.selectPart(selectedPart)

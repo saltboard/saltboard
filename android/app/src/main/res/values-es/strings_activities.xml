@@ -55,6 +55,7 @@
 
     <string name="act_open_map">Abrir mapa a pantalla completa</string>
     <string name="act_close_map">Cerrar mapa</string>
+    <string name="act_map_to_north">Brújula. Volver a orientar el mapa al norte</string>
     <string name="act_session_of">Sesión %1$d de %2$d ese día</string>
     <string name="act_water_hr_note">La frecuencia cardiaca en la muñeca es menos precisa en el agua</string>
     <string name="act_water_hr_sheet">El agua y los movimientos rápidos de los brazos alteran el sensor óptico de frecuencia cardiaca del reloj, así que las lecturas en el agua pueden ser demasiado bajas o dar saltos. Una banda de pecho vinculada al reloj es más precisa.</string>

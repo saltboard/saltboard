@@ -9,14 +9,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -32,8 +27,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import io.github.saltboard.R
-import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
 import io.github.saltboard.core.ui.haptics.opening
+import io.github.saltboard.core.ui.map.MapButton
 import io.github.saltboard.core.ui.map.TrackMap
 import io.github.saltboard.core.ui.map.TrackMapCard
 import io.github.saltboard.core.ui.map.TrackMapDefaults
@@ -149,14 +144,7 @@ internal fun FullScreenMap(
             transitColor = look.transitColor,
             runsAreLaps = look.runsAreLaps,
         )
-        FilledTonalIconButton(
-            onClick = opening(onClose),
-            shapes = saltboardIconButtonShapes(),
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .windowInsetsPadding(WindowInsets.safeDrawing)
-                .padding(SaltboardSpacing.xs),
-        ) {
+        MapButton(onClick = opening(onClose), modifier = Modifier.align(Alignment.TopStart)) {
             Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.act_close_map))
         }
     }
