@@ -25,7 +25,7 @@ The seed is fixed, so the same versions write the same bytes. Requirements: Pyth
 | `streets.py` | Local streets, roundabouts, bridges, promenades and paths |
 | `houses.py` | Buildings by district, greens, woods, the golf course, the pontoons |
 | `run.py` | The run: a loop on the promenade of both banks, from and to the square by a bridge |
-| `wakesurf.py` | The session: out of the marina, five waves 130 to 390 m off the beach, a short drift after each, and home |
+| `wakesurf.py` | The session: five waves 125 to 340 m off the beach with a short drift between them, from the start of the first to the end of the last |
 | `make.py` | The checks and the two files |
 
 After a change: run `make.py`, put the new distance of the session into `FILE_TOTALS` (`SyntheticActivities.kt`), and run

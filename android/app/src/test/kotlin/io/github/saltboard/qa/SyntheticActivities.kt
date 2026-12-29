@@ -226,8 +226,8 @@ private val FILE_TOTALS = mapOf(
     "fit_walk_laps_synthetic.zip" to FileTotals(2_500.0, 2_000.0),
     "fit_walk_indoor_synthetic.zip" to FileTotals(3_000.0, 2_400.0),
     "fit_hike_synthetic.zip" to FileTotals(3_380.0, 3_380.0),
-    // 21:03 with the drifting after each wave.
-    TOWN_SESSION_FIXTURE to FileTotals(5_243.9, 1_263 * SyntheticActivity.MOVING_SHARE),
+    // 13:11 with the drifting between the waves.
+    TOWN_SESSION_FIXTURE to FileTotals(3_093.1, 791 * SyntheticActivity.MOVING_SHARE),
 )
 
 /** How many sessions in a row the newest day of [dataSet] has: friends take turns on the board. */

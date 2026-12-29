@@ -1,13 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 # SPDX-License-Identifier: Apache-2.0
-"""The wakesurf session: a boat comes out of the marina, five waves follow the beach, and it goes home. One position a
-second, so distance, times and speeds come from the track alone."""
+"""The wakesurf session: five waves along the beach beside the marina, recorded from the start of the first one to the end of
+the last one. One position a second, so distance, times and speeds come from the track alone."""
 import math
 import sys
 from pathlib import Path
 
 import numpy as np
-from shapely.geometry import LineString, Point
+from shapely.geometry import LineString
 
 from ground import COAST
 from shapes import Noise, spline
@@ -17,12 +17,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "fixtures/fit"))
 from make_synthetic_fit import RUNS  # noqa: E402
 
 # Each wave's lane (metres off the shore line), where it starts along the shore, and its direction along it.
-LANES = [(152, 1210, -1), (138, 700, -1), (215, 410, 1), (292, 1070, -1), (370, 480, 1)]
+LANES = [(150, 1330, -1), (138, 820, -1), (205, 530, 1), (264, 1190, -1), (324, 600, 1)]
 SHORE_START = 5060  # metres along the drawn shore line that count as 0 in LANES
-# From between the heads of the breakwaters to the first wave, and back from the last one.
-WAY_OUT = [(1790, -240), (1846, -240), (1890, -285), (1878, -365), (1770, -430), (1600, -480)]
-WAY_HOME = [(1600, -610), (1800, -550), (1915, -440), (1940, -320), (1888, -225), (1805, -204)]
-TOP_SPEED = 8.6     # m/s on the way home
+WAITS = [14, 18, 28, 19]  # seconds in the water after waves 1 to 4: a tenth of the session, the rest is in motion
+# Mean and top speed (m/s) of the ways to waves 2 to 5; the long one is a ride on the boat.
+WAYS = [(3.4, 4.6), (3.4, 4.6), (4.6, 8.6), (3.4, 4.6)]
 
 shore_line = spline(COAST, 12)
 
@@ -103,23 +102,17 @@ def session():
     """The positions, one a second, and the first and last second of each wave."""
     lanes = [lane(off, start, metres, way) for (metres, *_), (off, start, way) in zip(RUNS, LANES)]
     noise = Noise(301)
-    out = LineString(spline([*WAY_OUT, *lanes[0][:4:3]], 8).coords)
-    out = LineString([*out.coords[:-1], tuple(lanes[0][3])])
-    out = LineString([*(p for p in out.coords if out.project(Point(p)) < out.project(Point(lanes[0][0]))), tuple(lanes[0][0])])
-    track, waves = ride(out.coords, round(out.length / 5), 7), []
-    waits = [0, 14, 18, 62, 20]  # seconds in the water before each wave
+    track, waves = [lanes[0][0]], []
     for k, path in enumerate(lanes):
         if k:
             h = heading(*track[-2:])
-            track += drift(track[-1], h, waits[k], noise)
+            track += drift(track[-1], h, WAITS[k - 1], noise)
             way = LineString([track[-1], *turn(track[-1], h, path[0], heading(*path[:2]), 26)])
-            track += ride(way.coords, round(way.length / 3.4), 4.6)[1:]
+            mean, top = WAYS[k - 1]
+            track += ride(way.coords, round(way.length / mean), top)[1:]
         first = len(track) - 1
         track += ride(path, RUNS[k][1], RUNS[k][2])[1:]
         waves.append((first, len(track) - 1))
-    track += drift(track[-1], heading(*track[-2:]), 22, noise)
-    home = spline([track[-1], *WAY_HOME], 8)
-    track += ride(home.coords, round(home.length / 6.2), TOP_SPEED)[1:]
     return track, waves
 
 

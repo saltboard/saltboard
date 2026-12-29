@@ -25,7 +25,7 @@ from wakesurf import wake, wave_idx  # noqa: E402
 FIXTURES = ROOT / "android/app/src/test/resources/fixtures"
 # What the maps of the pictures can show: the full-screen map around the wakesurf session at any bearing, and the map of
 # the shared run. TownMapTest holds that every camera lies in it.
-EXTRACT = Point(1116, -640).buffer(3000, quad_segs=12).union(box(-1950, -900, 2150, 1400))
+EXTRACT = Point(860, -660).buffer(1500, quad_segs=12).union(box(-2200, -720, 2280, 1100))
 # The place of (0, 0): open ocean, as for every synthetic track. One metre here is one at that latitude.
 LAT, LON = fit.CENTER
 EARTH = 6_378_137.0

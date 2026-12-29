@@ -185,7 +185,7 @@ data set and state do not change these screens.
 track, in light and dark, without names. It has two tracks, and any other use fails the run with a message:
 
 - on `activity-detail`, `activity-detail-lap-<n>` and `activity-map` with `data_set=wakesurf-session`: five waves along the
-  beach, from and to the marina;
+  beach beside the marina, from the start of the first to the end of the last;
 - on `share-image` with `share_sport=run` (the default) and one part: a loop around the marina.
 
 The numbers follow from the track: the time, distance and top speed of the session, and the distance, time and pace of the run.

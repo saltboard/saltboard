@@ -245,7 +245,7 @@ class TownMapTest {
         const val WINDOW_WIDTH = 411f
         const val PLAIN = 0xFF123456.toInt()
         const val LIGHT_SAND = 0xF7EFC3
-        const val MAX_FILE_BYTES = 48 * 1024
+        const val MAX_FILE_BYTES = 32 * 1024
 
         /** A class that would be such a map, or a composition that has one or its credit. */
         val PROVIDER = Regex(""":\s*StandInBasemap\s*\{|LocalStandIn\w+\s+provides""")

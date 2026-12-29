@@ -59,7 +59,7 @@ class TownTracksTest {
         val piers = town.pier.edges()
         val points = sessionTrack.map(town::plan)
         assertTrue(points.all { isInside(it, shore) })
-        assertTrue(points.minOf { distance(it, shore + piers) } >= HARBOUR_METRES)
+        assertTrue(points.minOf { distance(it, shore + piers) } >= PIER_METRES)
         val waves = session.runs.flatMap { it.lats.zip(it.lons) }.map(town::plan)
         assertTrue(waves.minOf { distance(it, shore) } >= SHORE_METRES)
     }
@@ -73,6 +73,14 @@ class TownTracksTest {
             assertEquals("wave ${wave.number}", 1.0, drawn / wave.distanceMeters!!, 0.005)
             assertEquals(wave.durationSeconds!!, wave.lats.size - 1.0, 0.0)
         }
+    }
+
+    /** No way to the first wave or from the last one: the map shows only what lies between waves. */
+    @Test
+    fun theRecordingGoesFromTheFirstWaveToTheLast() {
+        fun ends(track: List<LatLon>) = track.first() to track.last()
+        val waves = session.runs.map { it.lats.zip(it.lons) }
+        assertEquals(ends(sessionTrack), ends(waves.first()).first to ends(waves.last()).second)
     }
 
     /** One position a second, so the track alone gives the time, the distance and the speeds. */
@@ -90,7 +98,7 @@ class TownTracksTest {
         // In motion is faster than a drift.
         val moving = steps.count { it > DRIFT_MPS }
         assertEquals(1.0, moving / item.movingDuration!!, 0.02)
-        // The boat is fastest on its way, not on a wave.
+        // The boat is fastest on the way to a wave, not on it.
         assertTrue(session.maxSpeed!! < item.maxSpeed!!)
     }
 
@@ -120,8 +128,8 @@ class TownTracksTest {
         /** From the middle of a promenade or a road bridge to its edge, with the noise of a GPS. */
         const val WAY_METRES = 12.0
 
-        /** Least distance of the boat to piers and to the heads of the breakwaters. */
-        const val HARBOUR_METRES = 45.0
+        /** Least distance of the boat to the piers. */
+        const val PIER_METRES = 45.0
 
         /** Least distance of a wave to the shore and the breakwaters. */
         const val SHORE_METRES = 80.0
