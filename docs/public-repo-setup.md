@@ -65,14 +65,14 @@ gh api -X PATCH "repos/$REPO" --input - <<'EOF'
   "dependabot_security_updates": {"status": "enabled"}}}
 EOF
 gh api -X PUT "repos/$REPO/vulnerability-alerts"
-# CodeQL default setup (Kotlin/Java and GitHub Actions).
+# CodeQL default setup: the workflows and the Python scripts.
 gh api -X PATCH "repos/$REPO/code-scanning/default-setup" --input - <<'EOF'
-{"state": "configured", "languages": ["java-kotlin", "actions"], "query_suite": "default"}
+{"state": "configured", "languages": ["actions", "python"], "query_suite": "default"}
 EOF
 ```
 
-If CodeQL default setup cannot build the Kotlin code (no Gradle wrapper), switch Kotlin to "advanced setup"
-later; the `actions` language needs no build.
+CodeQL does not scan the Kotlin code of the app yet: the default setup cannot build it, because it takes an older Gradle than
+the project needs. That takes an advanced setup, a workflow of its own (#453).
 
 ## 4. Labels
 

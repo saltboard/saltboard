@@ -4,10 +4,14 @@
 name: README screenshots
 
 # Makes the screenshots of the README again and opens a pull request with those that changed visibly, or adds a commit to
-# the open pull request of an earlier run (docs/screenshots/README.md). Started by hand on main only, without inputs.
+# the open pull request of an earlier run (docs/screenshots/README.md). Started by hand on main only.
+#
+# The description lists the commits on main since the images were last changed. The input `text`, one or two sentences such
+# as "Closes #99", stands above that list. It reaches the scripts through the environment only and is checked before the
+# render (docs/screenshots/changes.py).
 #
 # settings -> render -> prepare -> publish:
-# - `settings` (read-only) turns docs/screenshots/sets.json into the settings of the render.
+# - `settings` (read-only) checks the text and turns docs/screenshots/sets.json into the settings of the render.
 # - `render` (read-only, no secrets) is the callable qa-render.yml: the only job that runs the app's build and code.
 # - `prepare` (read-only) takes the rendered images as untrusted files: it checks names, number, sizes and format, decodes
 #   them with a pinned Pillow, converts them and compares them with the images in the repository. It never runs the
@@ -23,6 +27,11 @@ name: README screenshots
 
 on:
   workflow_dispatch:
+    inputs:
+      text:
+        description: 'Optional: one or two sentences for the pull request, e.g. "Closes #99" (at most 300 characters)'
+        type: string
+        default: ""
 
 permissions: {}
 
@@ -58,6 +67,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Check the text
+        env:
+          TEXT: ${{ inputs.text }}
+        run: python3 -I docs/screenshots/changes.py check
 
       - name: Settings
         id: settings
@@ -128,6 +142,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0 # the list of commits since the images were last changed
+          filter: blob:none # that list needs no old file, only the commits and folders
 
       - name: Commit and open or update the pull request
         env:
@@ -135,4 +151,5 @@ jobs:
           PREPARED: readme-screenshots-${{ github.run_id }}
           IMAGES: ${{ needs.prepare.outputs.images }}
           BASE: ${{ needs.prepare.outputs.base }}
+          TEXT: ${{ inputs.text }}
         run: python3 -I docs/screenshots/publish.py push

@@ -419,6 +419,7 @@ jobs:
       - name: README screenshots scripts (tests)
         run: |
           python3 docs/screenshots/test_update.py
+          python3 docs/screenshots/test_changes.py
           python3 docs/screenshots/test_publish.py
 
       - name: Next-version script (tests)
