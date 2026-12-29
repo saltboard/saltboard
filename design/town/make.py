@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / "fixtures/fit"))
 
 import make_synthetic_fit as fit  # noqa: E402
 from ground import HALF, beach, breakwaters, golf, islet, land, piers, water  # noqa: E402
-from houses import buildings, fair, green, pitch, residential, sand, wood  # noqa: E402
+from houses import buildings, fair, green, pitch, sand, wood  # noqa: E402
 from run import foot, plaza, run, run_seconds  # noqa: E402
 from shapes import polys  # noqa: E402
 from streets import blocks, bridges, paths, prom, roads  # noqa: E402
@@ -39,7 +39,9 @@ def lat_lon(x, y):
 
 
 def check():
-    """The rules of the drawing; the numbers of the tracks. TownMapTest checks the written files again."""
+    """The rules of the drawing and the numbers of the tracks. TownTracksTest checks the two tracks again in the written
+    files (their ways, their distances to shore and piers, their numbers), TownMapTest the drawn area and the colours. Only
+    this checks the roads: that they cross water on bridges alone, that bridges end on land and that no street is loose."""
     res = {}
     br = unary_union([l.buffer(1.5) for _, l in bridges] + [foot.buffer(1.5)])
     res["roads over water off a bridge"] = sum(l.difference(br).intersection(water).length > .5 for _, l in roads)
@@ -131,11 +133,10 @@ def by_class(ways, tolerance):
 
 def export():
     boxes, other = houses()
-    land_use = unary_union(residential).buffer(4).buffer(-4)
     ways = [("promenade" if l in prom else c, l) for c, l in paths]
     town = {
         "origin": [LAT, LON], "extract": enc(EXTRACT.exterior.coords, True),
-        "park": outlines(green, 1.5), "residential": outlines([land_use], 2.5), "wood": outlines(wood, 2.5),
+        "park": outlines(green, 1.5), "wood": outlines(wood, 2.5),
         "grass": outlines([golf, *fair], 1.5), "pitch": outlines(pitch, .5), "water": outlines([water], .7),
         "sand": outlines([beach, *sand, islet.difference(islet.buffer(-13))], 1.5), "pier": outlines(piers, .3),
         "square": outlines([plaza], .5), "roads": by_class(roads + ways, .9), "bridges": by_class(bridges, .5),

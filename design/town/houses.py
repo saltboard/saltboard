@@ -17,7 +17,7 @@ from ground import (
 from shapes import blob, polys, spline
 from streets import angle, blocks, bridges, park_paths, paths, roads, thin
 
-green, wood, sand, pitch, buildings, residential = [pond_park, lake_park, head_park, cape, ne_park], [], [], [], [], []
+green, wood, sand, pitch, buildings = [pond_park, lake_park, head_park, cape, ne_park], [], [], [], []
 CLS_HALF = {"minor": 5.5, "tertiary": 9, "secondary": 9, "primary": 10, "link": 6, "motorway": 14}
 road_area = unary_union([l.buffer(CLS_HALF[c]) for c, l in roads])
 for k, (p, _) in enumerate([t for t in blocks if t[1] == "park"]): paths += [("path", l) for l in park_paths(p.buffer(-3), inner_water, 40 + k, 2)]
@@ -77,13 +77,12 @@ for i, (b, kind) in enumerate(sorted(blocks, key=lambda t: (round(t[0].centroid.
             q = rect_at((m.x + X * a_ * hi - Y * b_ * lo, m.y + Y * a_ * hi + X * b_ * lo), th, w_, d_)
             if f_.contains(q): built.append(q)
         if len(built) < 3: green.append(max(polys(b.buffer(-1).difference(road_area)), key=lambda p: p.area)); continue
-        buildings += built; residential.append(b); continue
+        buildings += built; continue
     if kind != "trade" and big.area > 3500 and pick < {"marina": .07, "old": .05, "town": .055, "villa": .05, "resort": .16}.get(kind, 0):
         green.append(big); 
         if rnd.random() < .5 and lo > 70:
             pitch.append(rect_at((big.centroid.x, big.centroid.y), angle(c.x, c.y, 0), 74, 44).intersection(big.buffer(-6)))
         continue
-    if kind in ("town", "villa", "old", "front", "resort"): residential.append(b)
     for a in lot:
         if kind == "villa":
             buildings += rows(a, (11, 18), (9, 13), (9, 17), rnd, .12, 5)

@@ -6,13 +6,11 @@ package io.github.saltboard.core.ui.map
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.PathFillType
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -26,7 +24,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * The invented town ([InventedTown]) as a map under a track, in a look near the app's two map
+ * The invented town ([InventedTown]) as a map under a track, in the look of the app's two map
  * styles ([TownLook]), without names. The plan lies flat on the map, so three of its points give
  * the camera for all others, and widths follow the zoom as on a map.
  */
@@ -51,15 +49,14 @@ object TownMap : StandInBasemap {
     private fun lines(roads: Map<String, List<List<Int>>>): Map<String, Path> =
         roads.mapValues { (_, lines) -> Path().apply { lines.forEach { add(it, close = false) } } }
 
-    /** The layers with a fill, in drawing order. */
-    private val areas: List<Pair<String, List<Path>>> by lazy {
-        listOf(
+    /** The areas by their names in [TownLook]. */
+    private val areas: Map<String, List<Path>> by lazy {
+        mapOf(
             "park" to shapes(town.park),
-            "residential" to shapes(town.residential),
             "wood" to shapes(town.wood),
             "grass" to shapes(town.grass),
             "pitch" to shapes(town.pitch),
-            WATER to shapes(town.water),
+            "water" to shapes(town.water),
             "sand" to shapes(town.sand),
             "pier" to shapes(town.pier),
             "square" to shapes(town.square),
@@ -117,65 +114,53 @@ object TownMap : StandInBasemap {
 
     /** Draws in metres of the plan; a logical pixel is [dp] metres long. */
     private fun DrawScope.drawPlan(look: TownLook, zoom: Double, dp: Float) {
-        areas.forEach { (name, shapes) ->
-            val color = if (name == WATER) look.water else look.areas[name]
-            if (color != null) shapes.forEach { drawPath(it, color) }
+        val pixel = dp / density
+        look.layers.forEach { layer ->
+            when (layer) {
+                is AreaLayer -> drawAreas(layer, pixel)
+
+                is OutlineLayer -> {
+                    val width = layer.width * dp
+                    val style = Stroke(width, pathEffect = dashes(layer.dashes, width))
+                    areas.getValue(layer.of).forEach { drawPath(it, layer.color, style = style) }
+                }
+
+                is LineLayer -> if (zoom >= layer.from) drawLines(layer, zoom, dp)
+
+                is BuildingLayer -> if (zoom >= layer.from) drawBuildings(layer, zoom, pixel)
+            }
         }
-        val pathWidth = look.path.width.at(zoom) * dp
-        val (dash, gap) = look.pathDashes
-        val dashes = PathEffect.dashPathEffect(floatArrayOf(dash * pathWidth, gap * pathWidth))
-        listOf("path", PROMENADE).mapNotNull(roads::get).forEach {
-            drawPath(it, look.path.line, style = Stroke(pathWidth, pathEffect = dashes))
+    }
+
+    private fun DrawScope.drawAreas(layer: AreaLayer, pixel: Float) =
+        areas.getValue(layer.of).forEach { area ->
+            drawPath(area, layer.color)
+            layer.edge?.let { drawPath(area, it, style = Stroke(pixel)) }
         }
-        drawRoads(roads, look, zoom, dp, StrokeCap.Round)
-        roads[FOOTBRIDGE]?.let { drawRoad(it, look.footbridge, zoom, dp, StrokeCap.Butt) }
-        drawRoads(bridges, look, zoom, dp, StrokeCap.Butt)
-        if (zoom >= look.buildingsFrom) {
-            drawPath(buildings, look.building)
-            drawPath(buildings, look.buildingEdge, style = Stroke(BUILDING_EDGE_DP * dp))
-        }
+
+    private fun DrawScope.drawBuildings(layer: BuildingLayer, zoom: Double, pixel: Float) {
+        drawPath(buildings, layer.color)
+        val shown = (zoom - layer.from).toFloat().coerceIn(0f, 1f)
+        val alpha = layer.edgeAlphaAtFirst + (1 - layer.edgeAlphaAtFirst) * shown
+        drawPath(buildings, layer.edge.copy(alpha = alpha), style = Stroke(pixel))
     }
 
-    /** All edges first, so that crossings are open. */
-    private fun DrawScope.drawRoads(
-        lines: Map<String, Path>,
-        look: TownLook,
-        zoom: Double,
-        dp: Float,
-        cap: StrokeCap,
-    ) {
-        val drawn = look.roads.mapNotNull { (name, road) -> lines[name]?.let { it to road } }
-        drawn.forEach { (line, road) -> drawEdge(line, road, zoom, dp, cap) }
-        drawn.forEach { (line, road) -> stroke(line, road.line, road.width.at(zoom) * dp, cap) }
-    }
-
-    private fun DrawScope.drawRoad(
-        line: Path,
-        road: RoadLook,
-        zoom: Double,
-        dp: Float,
-        cap: StrokeCap,
-    ) {
-        drawEdge(line, road, zoom, dp, cap)
-        stroke(line, road.line, road.width.at(zoom) * dp, cap)
-    }
-
-    private fun DrawScope.drawEdge(
-        line: Path,
-        road: RoadLook,
-        zoom: Double,
-        dp: Float,
-        cap: StrokeCap,
-    ) {
-        val width = road.edgeWidth ?: return
-        road.edge?.let { stroke(line, it, width.at(zoom) * dp, cap) }
-    }
-
-    /** Nothing at width 0, which would be a hairline. */
-    private fun DrawScope.stroke(line: Path, color: Color, width: Float, cap: StrokeCap) {
+    private fun DrawScope.drawLines(layer: LineLayer, zoom: Double, dp: Float) {
+        val width = layer.width.at(zoom) * dp
+        // A width of 0 would be a hairline.
         if (width == 0f) return
-        drawPath(line, color, style = Stroke(width, cap = cap, join = StrokeJoin.Round))
+        val style = Stroke(
+            width,
+            cap = layer.cap,
+            join = StrokeJoin.Round,
+            pathEffect = layer.dashes?.let { dashes(it, width) },
+        )
+        val lines = if (layer.bridges) bridges else roads
+        layer.of.mapNotNull(lines::get).forEach { drawPath(it, layer.color, style = style) }
     }
+
+    private fun dashes(lengths: Pair<Float, Float>, width: Float): PathEffect =
+        PathEffect.dashPathEffect(floatArrayOf(lengths.first * width, lengths.second * width))
 
     /** The map alone as an image, for the share card and the tests of the drawing. */
     fun image(
@@ -196,8 +181,6 @@ object TownMap : StandInBasemap {
 
     /** The class of the bridge for walkers. */
     const val FOOTBRIDGE = "footbridge"
-    private const val WATER = "water"
     private const val BOX_NUMBERS = 5
     private const val BOX_DEGREES = 3.0
-    private const val BUILDING_EDGE_DP = 0.5f
 }

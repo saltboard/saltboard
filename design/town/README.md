@@ -29,5 +29,14 @@ The seed is fixed, so the same versions write the same bytes. Requirements: Pyth
 | `make.py` | The checks and the two files |
 
 After a change: run `make.py`, put the new distance of the session into `FILE_TOTALS` (`SyntheticActivities.kt`), and run
-`TownMapTest` and `TownTracksTest`, which check the written files. The app's tests draw the map (`TownMap.kt`); its colours and
-widths are in `TownLook.kt`, which says which ones are those of the app's map styles and which are chosen by eye.
+`TownMapTest` and `TownTracksTest`, which check the written files. The app's tests draw the map (`TownMap.kt`).
+
+Its colours, opacities and widths (`TownLook.kt`) are those of OpenFreeMap's styles `liberty` and `dark`, the ones the app's map
+uses. Their designs are OSM Liberty, OSM Bright and Dark Matter, CC BY 4.0, by the authors that [NOTICE](../../NOTICE) names. The
+drawing differs from them in this:
+
+- no names, symbols or arrows; round line joins only; no fading in between zooms under 13;
+- light buildings stay flat from zoom 14 on, where the style draws them in 3D;
+- no fill patterns: dark woods in the plain colour at the pattern's opacity, the light square for walkers in white;
+- light piers in the colour of the land, as the style has none for them;
+- the dark footbridge as a pier, as the style's path has the colour of the water.

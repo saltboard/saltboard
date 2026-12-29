@@ -140,9 +140,9 @@ class TownMapTest {
         }
     }
 
-    /** Sea, marina, beach and park have the colours of the app's map styles, in both looks. */
+    /** Water, land, a main road on land and on a bridge and a house, in both looks. */
     @Test
-    fun landAndWaterHaveTheColoursOfTheStyles() {
+    fun theTownHasTheColoursOfTheStyles() {
         val light = BasemapColors.LIGHT
         val dark = BasemapColors.DARK
         listOf(false, true).forEach { isDark ->
@@ -152,6 +152,13 @@ class TownMapTest {
             SEA.forEach { assertEquals("$it, dark $isDark", hex(water), hex(pixel(it, isDark))) }
             assertEquals("park, dark $isDark", hex(park), hex(pixel(PARK, isDark)))
             assertEquals("beach, dark $isDark", hex(beach), hex(pixel(BEACH, isDark)))
+            val listed = if (isDark) dark else light
+            mapOf(MAIN_ROAD to "main road", BRIDGE to "main road", HOUSE to "building")
+                .forEach { (place, name) ->
+                    val color = listed.getValue(name)
+                    val what = "$name at $place, dark $isDark"
+                    assertEquals(what, hex(color), hex(pixel(place, isDark)))
+                }
         }
     }
 
@@ -220,14 +227,17 @@ class TownMapTest {
      */
     @Test
     fun theAppHasNeitherTheTownNorItsCredit() {
-        val sources = File("src").listFiles { file -> file.name != "test" }.orEmpty()
-            .flatMap { it.walk() }
-            .filter { it.isFile && it.extension in setOf("kt", "xml", "json", "txt", "html") }
+        val files = File("src").listFiles { file -> file.name != "test" }.orEmpty()
+            .flatMap { it.walk() }.filter { it.isFile }
+        assertEquals(emptyList<File>(), files.filter { TOWN_FILE.containsMatchIn(it.name) })
+        val sources =
+            files.filter { it.extension in setOf("kt", "xml", "json", "txt", "html") }
         assertTrue(sources.any { it.name == "MapCredit.kt" })
         assertTrue(sources.any { it.name == "strings_share.xml" })
         sources.forEach { file ->
             val text = file.readText()
             assertFalse(file.path, text.contains("fictional map", ignoreCase = true))
+            assertFalse(file.path, text.contains("invented_town", ignoreCase = true))
             assertFalse(file.path, PROVIDER.containsMatchIn(text))
         }
     }
@@ -247,6 +257,8 @@ class TownMapTest {
         const val LIGHT_SAND = 0xF7EFC3
         const val MAX_FILE_BYTES = 32 * 1024
 
+        val TOWN_FILE = Regex("town", RegexOption.IGNORE_CASE)
+
         /** A class that would be such a map, or a composition that has one or its credit. */
         val PROVIDER = Regex(""":\s*StandInBasemap\s*\{|LocalStandIn\w+\s+provides""")
 
@@ -254,5 +266,8 @@ class TownMapTest {
         val SEA = listOf(PlanPoint(1_500.0, -900.0), PlanPoint(600.0, 500.0))
         val BEACH = PlanPoint(-439.0, -1_133.0)
         val PARK = PlanPoint(-719.0, 693.0)
+        val MAIN_ROAD = PlanPoint(757.0, 754.0)
+        val BRIDGE = PlanPoint(262.0, 561.0)
+        val HOUSE = PlanPoint(6.0, 311.0)
     }
 }

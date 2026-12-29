@@ -36,7 +36,6 @@ data class InventedTown(
     val origin: List<Double>,
     val extract: List<Int>,
     val park: List<PlanPolygon>,
-    val residential: List<PlanPolygon>,
     val wood: List<PlanPolygon>,
     val grass: List<PlanPolygon>,
     val pitch: List<PlanPolygon>,
