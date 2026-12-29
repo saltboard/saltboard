@@ -339,7 +339,8 @@ def park_ground(sc):
                          ribbon(curve([(204, 156), (176, 157), (140, 160), (70, 161), (SEEN[0], 157)]), [3.8, 4.2, 4.6])]), 'paving')
     sc.addp(affinity.translate(POND.buffer(1.5, quad_segs=4), 0, 0.4), 'bank')
     sc.addp(POND, 'pond')
-    sc.addp(unary_union([stroke([(x, y), (x + w, y)], 0.8) for x, y, w in ((240, 159.4, 9), (221, 157.4, 8), (190, 156, 13), (184, 159.4, 10))]), 'foam', 0.6, 0.3)
+    if not sc.snowy:  # under snow the pond is frozen, without ripples
+        sc.addp(unary_union([stroke([(x, y), (x + w, y)], 0.8) for x, y, w in ((240, 159.4, 9), (221, 157.4, 8), (190, 156, 13), (184, 159.4, 10))]), 'foam', 0.6, 0.3)
     bridge(sc, *BRIDGE)
 
 
