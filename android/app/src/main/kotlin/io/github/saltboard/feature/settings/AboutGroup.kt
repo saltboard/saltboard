@@ -47,7 +47,7 @@ internal fun AboutGroup(onVersionTap: () -> Unit, onClearCache: () -> Unit, onRe
             LinkRow(R.string.settings_contact, shapes, open)
         }
         row { shapes ->
-            val open = linkOut { openEmail(it, AboutLinks.CONTACT_EMAIL) }
+            val open = linkOut { openEmail(it, AboutLinks.CONTACT_EMAIL_URL) }
             LinkRow(R.string.settings_email, shapes, open)
         }
         row { shapes ->

@@ -23,8 +23,13 @@ object AboutLinks {
     /** Everyone whose pull request was merged, as listed by GitHub (opened in the browser). */
     const val CONTRIBUTORS_URL = "https://github.com/saltboard/saltboard/graphs/contributors"
 
-    /** Maintainer email shown in Settings > About and opened in the user's email app. */
-    const val CONTACT_EMAIL = "krukowski.bartlomiej@gmail.com"
+    /**
+     * Target of "Email the maintainer", the same as in `PRIVACY.md`: the maintainer's address for
+     * Saltboard and the subject "Saltboard", a name that is not translated. The `+` of the address
+     * is written as `%2B`, so that no email app reads it as a space.
+     */
+    const val CONTACT_EMAIL_URL =
+        "mailto:krukowski.bartlomiej%2Bsaltboard@gmail.com?subject=Saltboard"
 
     /**
      * Target of Settings > Data and privacy > "Full privacy policy": `PRIVACY.md` on the main

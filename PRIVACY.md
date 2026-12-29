@@ -217,5 +217,6 @@ privately as described in [SECURITY.md](SECURITY.md).
 ## Contact
 
 Questions: open an [issue](https://github.com/saltboard/saltboard/issues) or email the maintainer at
-[krukowski.bartlomiej@gmail.com](mailto:krukowski.bartlomiej@gmail.com) (never include your key or health data).
+[krukowski.bartlomiej+saltboard@gmail.com](mailto:krukowski.bartlomiej%2Bsaltboard@gmail.com?subject=Saltboard)
+(never include your key or health data).
 Security problems: see [SECURITY.md](SECURITY.md).
