@@ -43,8 +43,8 @@ fun <T> AndroidComposeTestRule<*, ComponentActivity>.shownFrames(
         RefusedDraws.startFrame()
         changes.getOrNull(frame)?.let { runOnUiThread(it) }
         mainClock.advanceTimeByFrame()
-        runOnUiThread { activity.window.decorView.invalidate() }
         waitForIdle()
+        runOnUiThread { activity.window.decorView.viewTreeObserver.dispatchOnPreDraw() }
         if (RefusedDraws.endFrame()) heldInARow++ else heldInARow = 0
         assertTrue("$heldInARow frames held in a row", heldInARow <= MAX_HELD_FRAMES)
         if (heldInARow == 0) shown += read()
@@ -56,8 +56,9 @@ fun <T> AndroidComposeTestRule<*, ComponentActivity>.shownFrames(
  * Tells whether a window was refused to draw in a frame: only the caller of `dispatchOnPreDraw`
  * learns it, and Robolectric's windows have no surface, so they never report a drawing.
  *
- * On a phone a refused window asks again in the next frame. Robolectric asks again at once, on the
- * same frame of the test's clock, so between [startFrame] and [endFrame] a refusal stands: the
+ * On a phone a window asks once in a frame, and a refused one again in the next. Robolectric's
+ * windows ask at any time, a refused one at once, on the same frame of the test's clock. So
+ * [shownFrames] asks once itself, and between [startFrame] and [endFrame] a refusal stands: the
  * listeners are not asked a second time.
  */
 @Implements(ViewTreeObserver::class)
