@@ -16,8 +16,8 @@ import io.github.saltboard.core.ui.map.TownMap
  * long as the real one and in as many lines, so that a render shows what the credit would cover.
  */
 val FICTIONAL_CREDIT = StandInCredit(
-    onMap = "Fictional map by Saltboard, no real map data",
-    onImage = "Fictional map by Saltboard,\nno real map data",
+    onMap = "Fictional map by Saltboard, without real map data",
+    onImage = "Fictional map by Saltboard,\nwithout real map data",
 )
 
 /** Everything the QA job draws goes in here: its [FICTIONAL_CREDIT], and the town under the maps with [inTown]. */

@@ -31,7 +31,7 @@ class QaPlaceTest {
 
     @Test
     fun theSessionAndTheRunTakeTheTown() {
-        listOf("activity-detail", "activity-detail-lap-5", "activity-map").forEach { screen ->
+        listOf("activity-detail", "activity-detail-lap-4", "activity-map").forEach { screen ->
             val request =
                 parse(screen, "units=metric, activity_place=town", "wakesurf-session")
             assertTrue(screen, request.inTown)

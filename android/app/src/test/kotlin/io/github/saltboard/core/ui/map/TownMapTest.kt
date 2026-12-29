@@ -124,11 +124,11 @@ class TownMapTest {
         }
     }
 
-    /** Also of a card that is lower because the text under it is taller. */
+    /** Also of a card that is lower because the text under it is taller: down to 280 px (`shareTopHeight`). */
     @Test
     fun theMapOfTheShareCardLiesInTheDrawing() {
         ShareFormat.entries.forEach { format ->
-            (200..shareMapHeight(format) + 100 step 20).forEach { height ->
+            (280..shareMapHeight(format) step 20).forEach { height ->
                 val camera =
                     checkNotNull(shareMapCamera(town.runTrack, format.cardWidthPx, height))
                 assertDrawn(

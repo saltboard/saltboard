@@ -548,8 +548,8 @@ accepted on its own) and synthetic data for it (`SyntheticAccount`, a data set o
   (`architecture.md` §9 "Map"): where an activity's FIT file has a track, the activity detail's map header shows a
   tonal surface of the map's size with the track drawn on it, without a basemap. No tiles are fetched, so the images
   carry no map data, and none names the sources of the real map: in the place of the map credit every one says
-  "Fictional map by Saltboard, no real map data" (`QaMaps`), with or without the invented town. That text is a little
-  shorter than the real credit and takes as many lines, so its place and size at every font scale and in right to left
+  "Fictional map by Saltboard, without real map data" (`QaMaps`), with or without the invented town. That text is about
+  as long as the real credit and takes as many lines, so its place and size at every font scale and in right to left
   show in the images. The real credit is held by `MapCreditRenderTest` and `ShareMapCreditTest`. With a lap selected the stand-in draws what the map draws for it
   (`lapMapLook`): the route dimmed under the lap, or dimmed alone for a lap without GPS, fitted as the map's camera.
   Waves follow the map's rules too (`runMapLook`): the way between them dimmed, each with its number, the longest in
