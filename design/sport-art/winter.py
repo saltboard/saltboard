@@ -379,8 +379,10 @@ def snowshoe(k):
 PLACE_ICE = 169  # the far edge of the ice in the forest and the park
 
 
-def check_bank(sc, ice):
-    """Fails when a tree or a bench reaches over the edge of the [ice]; its shadow and the snow around its foot may."""
+def check_bank(sc, ice, swept, cracks):
+    """Fails when a tree or a bench reaches over the edge of the [ice] (its shadow and the snow around its foot may), or when one of the
+    [cracks] runs over the [swept] snow at the edge or its shadow."""
+    assert not cracks.intersects(swept), '%s: a crack runs over the swept snow' % sc.name
     for part in sc.parts:
         for i in part['layers'] if part['kind'] == 'Prop' else ():
             assert i in sc.loose or not sc.layers[i][0].intersects(ice), '%s: a tree or a bench stands on the ice' % sc.name
@@ -400,14 +402,17 @@ def ice_skate(k):
     # The snow that was swept off the ice lies along its edges.
     heaps = unary_union([affinity.scale(Point(px, wave_y(far, px)).buffer(1, quad_segs=6), w, h) for px, w, h in
                          ((settings.SEEN[0] + 17 * i, 13 + 5 * (i * 7 % 3), 2.2 + 0.7 * (i * 5 % 3)) for i in range(43))])
-    sc.addp(affinity.translate(heaps, 1.5, 1.2), 'cast', 0.5, 0.6)
+    heaps_cast = affinity.translate(heaps, 1.5, 1.2)
+    sc.addp(heaps_cast, 'cast', 0.5, 0.6)
     sc.addp(heaps, 'snow', 1.0, 0.24)
     beside_trail(sc, big=(388, 160, 60), small=(404, 161, 38), far=(190, 160, 38))
+    down = 6 if sc.place else 0  # the left cracks begin near the edge of the ice
+    cracks = [curve([(px, py + down) for px, py in points], 3) for points in ([(214, 173), (232, 171), (244, 174.5), (262, 172.5)], [(244, 174.5), (250, 179), (246, 183)])]
+    cracks += [curve([(352, 176), (374, 179), (398, 176.5), (430, 180)], 3), curve([(374, 179), (380, 186), (372, 192)], 3)]
+    cracks = unary_union([ribbon(c, [0.3, 0.9, 0.3]) for c in cracks])
     if sc.place:
-        check_bank(sc, ice)
-    cracks = [curve([(214, 173), (232, 171), (244, 174.5), (262, 172.5)], 3), curve([(244, 174.5), (250, 179), (246, 183)], 3),
-              curve([(352, 176), (374, 179), (398, 176.5), (430, 180)], 3), curve([(374, 179), (380, 186), (372, 192)], 3)]
-    sc.addp(unary_union([ribbon(c, [0.3, 0.9, 0.3]) for c in cracks]), 'crack', 0.8, 0.6)
+        check_bank(sc, ice, heaps.union(heaps_cast), cracks)
+    sc.addp(cracks, 'crack', 0.8, 0.6)
     cuts = [[(196, 200), (238, 199.5), (268, 196), (296, y + 0.5)], [(180, 187), (214, 191), (252, 191), (282, 184), (300, 176)],
             [(322, 200), (352, 197), (384, 189), (408, 180)], [(330, 183), (356, 187), (392, 198), (440, 201)], [(120, 178), (160, 183), (206, 181), (240, 177)]]
     sc.addp(unary_union([ribbon(curve(c), [0.3, 1.1, 0.8]) for c in cuts]), 'snow', 0.95, 0.75)

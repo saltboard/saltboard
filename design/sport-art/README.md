@@ -247,7 +247,8 @@ Generation fails when one of these rules is broken:
 - the gliding skate stands on the ice and the pushing one above it, and the reflection begins at the standing blade;
 - the toes of a snowboarder point to the nose and to the tail, and each highback stands behind its heel;
 - a carved track runs into the tail of its ski or board, in the same direction;
-- in the forest and the park the trees and the bench stand on the snow bank, clear of the ice (`check_bank`);
+- in the forest and the park the trees and the bench stand on the snow bank, clear of the ice, and no crack
+  in the ice runs over the swept snow (`check_bank`);
 - a shadow is whole above the scene's bottom row (`snow.cast`);
 - small wheels never stand in a scene with lying snow (`path_env` in `families.py`, `LocalSceneArtTest`).
 
