@@ -11,18 +11,18 @@ import androidx.activity.compose.setContent
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.lifecycle.lifecycleScope
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.data.error.GarminException
 import java.io.IOException
-import kotlinx.coroutines.launch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Before
@@ -52,6 +52,7 @@ class RefreshMessagesTest {
 
     /** Whether the screen is the one shown; false while another page covers it. */
     private var onTop by mutableStateOf(true)
+    private var joined by mutableStateOf(false)
 
     private val accessibility
         get() = shadowOf(
@@ -70,6 +71,7 @@ class RefreshMessagesTest {
             compose.activity.setContent {
                 SaltboardTheme(darkTheme = false, dynamicColor = false) {
                     if (onTop) {
+                        if (joined) JoinedNotice()
                         RefreshMessages(error, offline, explained, snackbar, { retries++ })
                         SnackbarHost(snackbar)
                     }
@@ -77,6 +79,13 @@ class RefreshMessagesTest {
             }
         }
         compose.waitForIdle()
+    }
+
+    /** Another message of the page, shown until it is dismissed. */
+    @Composable
+    private fun JoinedNotice() = LaunchedEffect(Unit) {
+        snackbar.showSnackbar(JOINED, duration = SnackbarDuration.Indefinite)
+        joined = false
     }
 
     /** A new activity over the same state, as a rotation makes it. */
@@ -267,15 +276,13 @@ class RefreshMessagesTest {
     /** The snackbar waits its turn behind another one, so nobody has read it yet. */
     @Test
     fun aFailureThatWaitsBehindAnotherMessageIsReportedAfterARotation() {
+        joined = true
         show()
-        compose.runOnUiThread {
-            compose.activity.lifecycleScope.launch {
-                snackbar.showSnackbar(JOINED, duration = SnackbarDuration.Indefinite)
-            }
-        }
         change { error = GarminException.Http(500, "/x") }
         assertEquals(JOINED, shown())
         rotate()
+        assertEquals(JOINED, shown())
+        change { snackbar.currentSnackbarData?.dismiss() }
         assertEquals(string(R.string.error_refresh_failed), shown())
         rotate()
         assertNull(shown())
@@ -284,12 +291,8 @@ class RefreshMessagesTest {
     /** Once its turn has come it was said, however short it was on the screen. */
     @Test
     fun aFailureThatHadItsTurnIsNotRepeated() {
+        joined = true
         show()
-        compose.runOnUiThread {
-            compose.activity.lifecycleScope.launch {
-                snackbar.showSnackbar(JOINED, duration = SnackbarDuration.Indefinite)
-            }
-        }
         change { error = GarminException.Http(500, "/x") }
         change { snackbar.currentSnackbarData?.dismiss() }
         assertEquals(string(R.string.error_refresh_failed), shown())

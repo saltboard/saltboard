@@ -117,7 +117,10 @@ class NewColorsFramesTest {
         }
     }
 
-    /** Each change brings new colours before the ones before it have arrived. */
+    /**
+     * Each change brings new colours before the ones before it have arrived. A fade that is under way
+     * may go on to the last ones, so the end is given more time.
+     */
     @Test
     fun coloursThatChangeInEveryFrameDoNotStopTheWindow() {
         show()
@@ -130,7 +133,7 @@ class NewColorsFramesTest {
             { style = ColorStyle.Calm },
             { dark = true },
         )
-        val frames = compose.shownFrames(changes.size + FRAMES, changes) { pixels(PAGE) }
+        val frames = compose.shownFrames(changes.size + 2 * FRAMES, changes) { pixels(PAGE) }
         settle()
         assertTrue("nothing changed", !pixels(PAGE).contentEquals(before))
         assertArrayEquals("the last colours", pixels(PAGE), frames.last())
