@@ -90,7 +90,7 @@ internal data class HeroMotion(
  * @param missing why the count is "—".
  * @param zeroDay a day without watch data: a 0 is read with its reason.
  * @param syncing the count lags behind a new activity (section 5.9).
- * @param beach the time of day in the scene.
+ * @param beach the light of the scene: that of now, whatever day the card shows.
  * @param onOpen null = not tappable (the shape of the loading card).
  */
 @Composable

@@ -38,6 +38,8 @@ import io.github.saltboard.core.ui.PeriodTitles
 import io.github.saltboard.core.ui.SourceStatus
 import io.github.saltboard.core.ui.TrackPosition
 import io.github.saltboard.core.ui.VisibilityEffect
+import io.github.saltboard.core.ui.art.BeachScene
+import io.github.saltboard.core.ui.art.rememberBeachScene
 import io.github.saltboard.core.ui.components.BarPeriod
 import io.github.saltboard.core.ui.components.BarPeriodActions
 import io.github.saltboard.core.ui.components.CARD_LIST_GAP
@@ -250,6 +252,8 @@ private fun DayPager(
 ) {
     // The goal bar fills once per day: on the first show of today, not on swipes, scroll-back or refresh.
     var filledOn by rememberSaveable { mutableStateOf("") }
+    // Above the pages: one wait for the clock serves them all, and a page has its light at once.
+    val beach = rememberBeachScene()
     val today = state.today
     fun pageOf(date: LocalDate) =
         ChronoUnit.DAYS.between(date, today).toInt().coerceIn(0, MAX_DAYS_BACK)
@@ -273,6 +277,7 @@ private fun DayPager(
             if (pageDate == state.date) {
                 DayContent(
                     state,
+                    beach,
                     pageListState,
                     scrollMemory,
                     actions,
@@ -287,6 +292,7 @@ private fun DayPager(
                 if (neighbour != null) {
                     DayContent(
                         state.neighbourPage(pageDate, neighbour),
+                        beach,
                         pageListState,
                         null,
                         actions,
@@ -310,6 +316,7 @@ private fun DayPager(
 @Composable
 private fun DayContent(
     state: TodayUiState,
+    beach: BeachScene,
     listState: LazyListState,
     scrollMemory: PagedScrollMemory?,
     actions: DayActions,
@@ -345,6 +352,7 @@ private fun DayContent(
         state,
         dayState,
         now,
+        beach,
         HeroMotion(fill, countUp),
         listState,
         actions,

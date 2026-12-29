@@ -43,7 +43,7 @@ targets.
 
 - **Scene:** the sea lies behind, about the lower 40 % is a beach with a foam edge, and the palm and the two boards stand on
   it. The round top cuts no leaf of the palm.
-- **Time of day:** today's beach follows the phone's clock through five scenes with fixed hours (`BeachScene`), in the light
+- **Time of day:** the beach follows the phone's clock through five scenes with fixed hours (`BeachScene`), in the light
   and in the dark theme alike. The real sunrise would need the location, which the app never asks for.
 
   | Scene | From | Light | Sky |
@@ -55,7 +55,10 @@ targets.
   | Night | 19:00 | a crescent moon and stars | dark blue |
 
   The scene changes in one step: when the screen is resumed, when the phone's time or time zone is set and when the next
-  scene begins while it is shown, with a single wait, no polling, alarm or animation. **A past day** always shows the day scene, so it looks the same whenever it is opened.
+  scene begins while it is shown, with a single wait for all day pages, no polling, alarm or animation.
+- **Every day has the light of now**, today and every earlier day alike. The light belongs to the moment of looking and says
+  nothing about the day shown, so going from day to day never changes it, and two days side by side during a swipe have one
+  sky. The title and the date say which day it is. Only the footprints belong to the day shown.
 - **One set of shapes:** sea, sand, palm, boards and footprints are the same paths in every scene. A scene adds its colours, its
   lights in the sky, their reflection on the water right under them and the shadows on the sand. Sun, moon and stars are whole: clear of the round
   top and of the palm, and no star stands in the dark part of the moon (`StepsSceneTest`). Beside a sun there are only a few faint stars high up at dusk.
