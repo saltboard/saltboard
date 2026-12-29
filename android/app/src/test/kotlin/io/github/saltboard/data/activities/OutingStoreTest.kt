@@ -94,6 +94,21 @@ class OutingStoreTest {
         }
     }
 
+    /** A join made while a reset or "Clear saved data" runs is the person's own work. */
+    @Test
+    fun anEditThatWaitedWhileSavedDataWasClearedIsKept() = runTest {
+        val store = store()
+        val clearing = CompletableDeferred<Unit>()
+        val clear = launch { fence.clear { clearing.await() } }
+        runCurrent()
+        val edit = launch { store.edit { it.join(listOf(1, 2)) } }
+        runCurrent()
+        clearing.complete(Unit)
+        clear.join()
+        edit.join()
+        assertEquals(listOf(listOf(1L, 2L)), store.now().joined)
+    }
+
     @Test
     fun signOutDeletesTheFileAndDropsAnEditThatWaited() = runTest {
         val store = store()

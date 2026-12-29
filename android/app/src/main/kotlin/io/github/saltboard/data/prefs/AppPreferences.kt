@@ -265,6 +265,14 @@ class AppPreferences internal constructor(
         store.edit { it.remove(KEY_VO2_HISTORY_FROM) }
     }
 
+    /**
+     * "Reset to defaults": forgets every choice in one write, so all screens change at once. A new
+     * key is reset with the rest; one that has to stay is an exception made here.
+     */
+    suspend fun reset() {
+        store.edit { it.clear() }
+    }
+
     private fun Preferences.vo2HistoryFrom(): LocalDate? =
         this[KEY_VO2_HISTORY_FROM]?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
 

@@ -30,7 +30,7 @@ import kotlinx.serialization.json.Json
  * joins stays in memory. The file lives outside the response cache: "Clear saved data" and the cache janitor
  * delete only what Garmin can send again, and nobody can send the user's own joins. Sign-out
  * deletes it ([wipe]), and an edit still waiting for its turn then writes nothing ([fence], which
- * also runs one edit at a time).
+ * also runs one edit at a time); an edit that waits while saved data is cleared is kept.
  */
 class OutingStore(
     private val file: File,
@@ -52,7 +52,7 @@ class OutingStore(
 
     override suspend fun edit(change: (Outings) -> Outings): OutingsChange {
         var done = OutingsChange(Outings(), Outings())
-        fence.write(fence.generation()) {
+        fence.writeOwn(fence.session()) {
             withContext(io) {
                 val before = read()
                 val after = change(before)

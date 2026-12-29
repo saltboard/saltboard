@@ -48,6 +48,12 @@ interface UpdateStore {
     suspend fun update(transform: (UpdateRecord) -> UpdateRecord)
 
     suspend fun setMode(mode: UpdateCheckMode)
+
+    /**
+     * "Reset to defaults": the check is off, and what it found and every closed card are forgotten.
+     * The required-update file and its times stay, so a reset never lifts a required update.
+     */
+    suspend fun reset()
 }
 
 private val Context.updatesDataStore: DataStore<Preferences> by appDataStore(
@@ -81,6 +87,12 @@ class DataStoreUpdateStore internal constructor(private val store: DataStore<Pre
         store.edit { it[KEY_MODE] = mode.key }
     }
 
+    override suspend fun reset() {
+        store.edit { prefs ->
+            (prefs.asMap().keys - KEPT_ON_RESET).forEach { prefs.remove(it) }
+        }
+    }
+
     private fun Preferences.toRecord() = UpdateRecord(
         versionsJson = this[KEY_VERSIONS_JSON],
         versionsCheckedAt = this[KEY_VERSIONS_CHECKED],
@@ -112,7 +124,7 @@ class DataStoreUpdateStore internal constructor(private val store: DataStore<Pre
         if (value == null) remove(key) else set(key, value)
     }
 
-    private companion object {
+    internal companion object {
         val KEY_MODE = stringPreferencesKey("update_check_mode")
         val KEY_VERSIONS_JSON = stringPreferencesKey("versions_json")
         val KEY_VERSIONS_CHECKED = longPreferencesKey("versions_checked_at")
@@ -124,5 +136,9 @@ class DataStoreUpdateStore internal constructor(private val store: DataStore<Pre
         val KEY_AVAILABLE_VERSION = stringPreferencesKey("available_version")
         val KEY_AVAILABLE_URL = stringPreferencesKey("available_url")
         val KEY_DISMISSED_AVAILABLE = stringPreferencesKey("dismissed_available")
+
+        /** The required-update file and when it was asked for ([reset]). */
+        val KEPT_ON_RESET: Set<Preferences.Key<*>> =
+            setOf(KEY_VERSIONS_JSON, KEY_VERSIONS_CHECKED, KEY_VERSIONS_ATTEMPT)
     }
 }

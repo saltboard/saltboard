@@ -10,6 +10,7 @@ import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.data.auth.SessionManager
 import io.github.saltboard.data.auth.TokenManager
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.reset.AppReset
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -49,3 +50,14 @@ fun fakeSession(repository: GarminRepository, scope: CoroutineScope): SessionMan
         SessionFence(),
         listOf(LocalDataWiper { repository.clearCache() }),
     )
+
+/** An [AppReset] for ViewModel tests; "Clear saved data" clears [repository]'s cache, then [also]. */
+fun fakeReset(
+    repository: GarminRepository,
+    scope: CoroutineScope,
+    vararg also: LocalDataWiper,
+): AppReset = AppReset(
+    scope,
+    SessionFence(),
+    savedData = listOf(LocalDataWiper { repository.clearCache() }, *also),
+)

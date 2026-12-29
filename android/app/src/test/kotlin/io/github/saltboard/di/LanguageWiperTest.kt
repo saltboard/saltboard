@@ -42,4 +42,18 @@ class LanguageWiperTest {
         // The key is gone first, so the recreated screen is Login, never Settings.
         assertNull(keyAtReset)
     }
+
+    /** The message of a reset waits only for texts that are about to change. */
+    @Test
+    fun aResetNamesTheLanguageThatGoes() {
+        fun reset(chosen: String?, vararg phone: String): String? {
+            val language = FakeAppLanguage(phone.toList(), chosen)
+            return resetLanguage(language).also { assertNull(language.choice()) }
+        }
+        assertEquals("pl", reset("pl", "en-US"))
+        assertEquals("zh-Hant", reset("zh-Hant", "zh-CN"))
+        assertNull("the same language", reset("pl", "da-DK", "pl-PL"))
+        assertNull("no longer shipped: the phone's language shows", reset("fi", "pl-PL"))
+        assertNull("nothing chosen", reset(null, "pl-PL"))
+    }
 }
