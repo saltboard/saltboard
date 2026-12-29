@@ -29,7 +29,7 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
 | `screen` | The screen: `today`, `week` and `month` (Trends with that length), `day` (yesterday, pushed from the Month calendar), `activities`, `activities-filtered` (the Activities list as the sports of Trends open it: the type group of the newest activity in that activity's week, Monday to Sunday), `me` (Me, with the activity index that Activities leaves on the phone), `all-metrics` (the list of all metrics, pushed from Me), `activity-detail` (the newest activity), `activity-detail-lap-<n>` (the same with lap 1 to 4 selected, below), `activity-map` (its full-screen map, turned, [below](#data-sets)), `joined-session` (the newest sessions as one, with `share_parts`; [Joined sessions](#data-sets)), `metric-<metric>` (the metric detail of today, at its default range), `metric-vo2-max-all` (VO2max of all years: the All range), `metric-body-battery-yesterday` (Body Battery of a day that is over), `share-screen` (the Share screen of the newest activity), `share-image` (the share image alone, at its real size; [Share image](#share-image)), `arrange-today` (the page that moves and hides the cards of Today), `settings`, `settings-reset` (the settings with the question of "Reset to defaults" open, [below](#data-sets)), `language`, `licences`, `licence-text` (the full text of the Apache License 2.0), `login`, `developer-options`, `network-log`, `network-log-entry` (the developer options and their network log with synthetic entries, below) | `today` |
 | `data_set` | A synthetic data set (below) | `typical-day` |
 | `state` | `loaded`, `loading`, `failed`, `offline`, `429`, `cold-start`, `after-midnight`, `old`, `refresh-failed`, `refresh-429` (below) | `loaded` |
-| `app_settings` | App settings as `key=value`, separated by commas or spaces, e.g. `use_translucent_bars=on, use_smooth_corners=off, units=imperial, clock_format=24h, surf_mode=on, show_weight=off`; on `share-image` and `share-screen` also the `share_*` choices ([Share image](#share-image)); on `today`, `activities` and `joined-session` also `share_parts` ([Joined sessions](#data-sets)) | none (the app's defaults) |
+| `app_settings` | App settings as `key=value`, separated by commas or spaces, e.g. `use_translucent_bars=on, use_smooth_corners=off, units=imperial, clock_format=24h, surf_mode=on, show_weight=off`; on `share-image` and `share-screen` also the `share_*` choices ([Share image](#share-image)); on `today`, `activities` and `joined-session` also `share_parts` ([Joined sessions](#data-sets)); for the two maps of the README `activity_place=town` ([The invented town](#the-invented-town)) | none (the app's defaults) |
 | `languages` | `all` (every shipped language), or a list of `en`, `pl`, `ar`, `ru`, `de`, `es`, `fr`, `zh-Hans`, `zh-Hant`, `ja`, `pt-BR`, `pt-PT`, `in`, `it`, `nl`, `ko`, `si`, `ta` and the pseudo-locales `en-XA`, `ar-XB`. Right to left follows the language. | `all` |
 | `system` | Phone settings as `key=value` items separated by spaces or `;`; a value may be a comma list (below) | `font_scale=1.0 screen=411x914 density=xxhdpi theme=light` |
 | `seed` | Varies the synthetic values: empty (the values the date gives), `random` (the job picks a seed and records it) or a number from `0` to `999999999` (that seed again); [Seed and values](#seed-and-values) | empty |
@@ -179,6 +179,20 @@ basic entries with every status (2xx, 404, 429, 5xx, a network error, cache deci
 extended ones, the newest an activity details 404 with a short made-up body, which `network-log-entry` opens. The
 data set and state do not change these screens.
 
+### The invented town
+
+`activity_place=town` in `app_settings` puts the activity into a coastal town that does not exist, and that town's map under its
+track, in light and dark, without names. It has two tracks, and any other use fails the run with a message:
+
+- on `activity-detail`, `activity-detail-lap-<n>` and `activity-map` with `data_set=wakesurf-session`: five waves along the
+  beach, from and to the marina;
+- on `share-image` with `share_sport=run` (the default) and one part: a loop around the marina.
+
+The numbers follow from the track: the time, distance and top speed of the session, and the distance, time and pace of the run.
+The README's pictures use it; without it every map is the plain stand-in. Its colours are near those of the app's map styles
+(`TownLook.kt` says which ones are chosen by eye), so how the real map looks stays a check on a phone. The town comes from
+[`design/town`](../../design/town/README.md) and is in the test sources only (`InventedTown`, `TownMap`).
+
 ### Time
 
 The screens show today's real date (UTC, the runner's time zone) at a fixed time, **15:42** unless `system` names another
@@ -320,7 +334,7 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
   totals, with their own tracks and without the place name; their numbers follow the language.
 - **Numbers** of a single activity are those of the synthetic activities, written as in English and in metric units; labels, units in words,
   the date and the attribution follow the language. `share-screen` shows the language's own numbers and units.
-- **The map is a stand-in**, a flat drawing with the route on it. The real basemap, which MapLibre draws, stays a check
+- **The map is a stand-in**, a flat drawing with the route on it, or [the invented town](#the-invented-town). The real basemap, which MapLibre draws, stays a check
   on a phone.
 
 `share-screen` opens the Share screen of the data set's newest activity, with its real numbers. It takes
@@ -533,13 +547,15 @@ accepted on its own) and synthetic data for it (`SyntheticAccount`, a data set o
 - **Map.** MapLibre Native cannot run on the JVM, so `QaContainer` sets the map engine to its stand-in
   (`architecture.md` §9 "Map"): where an activity's FIT file has a track, the activity detail's map header shows a
   tonal surface of the map's size with the track drawn on it, without a basemap. No tiles are fetched, so the images
-  carry no map data; the map credit is drawn over the stand-in as on the phone, so its place and size at every font
-  scale and in right to left show in the images. With a lap selected the stand-in draws what the map draws for it
+  carry no map data, and none names the sources of the real map: in the place of the map credit every one says
+  "Fictional map by Saltboard, no real map data" (`QaMaps`), with or without the invented town. That text is a little
+  shorter than the real credit and takes as many lines, so its place and size at every font scale and in right to left
+  show in the images. The real credit is held by `MapCreditRenderTest` and `ShareMapCreditTest`. With a lap selected the stand-in draws what the map draws for it
   (`lapMapLook`): the route dimmed under the lap, or dimmed alone for a lap without GPS, fitted as the map's camera.
   Waves follow the map's rules too (`runMapLook`): the way between them dimmed, each with its number, the longest in
   the accent colour; a chosen wave alone, with its start dot and end flag. A plain track and a lap have only the start dot.
   `ActivityDetailMapRenderTest` renders it in every CI run, a lap without GPS included.
-- **Share image**: its map is a stand-in too ([Share image](#share-image)); the real basemap is a check on a phone.
+- **Share image**: its map is a stand-in too, with the same words instead of the credit ([Share image](#share-image)); the real basemap is a check on a phone.
 - **Dynamic colour** ("Use wallpaper colors", off by default): the renders show the app's own colours, in the style of `color_style`;
   `use_dynamic_color=on` uses Robolectric's default system palette.
 - **Channel badge**: Me and the screens with a top bar of their own show the badge of the version in `version.txt` (BETA before
