@@ -72,3 +72,44 @@ internal fun lapMapLook(
 
     is TrackSelection.NoGps -> LapMapLook(trackDimmed = true, lap = null, ends = null)
 }
+
+/**
+ * What a map with waves (or a snow sport's runs) draws (docs/ux-activity-extras.md §7.2). [TrackMap]
+ * and [TrackMapStandIn] both draw it.
+ *
+ * @property session the whole session: the way between the [waves] muted under them, and the number
+ *   of each where it starts.
+ * @property waves the waves drawn, each cased, later ones over earlier ones.
+ * @property ends the start dot and the end flag; null = neither is drawn.
+ */
+internal data class RunMapLook(
+    val session: Boolean,
+    val waves: List<TrackRun>,
+    val ends: Pair<Pair<Double, Double>, Pair<Double, Double>>?,
+) {
+    /** Whether [wave] has the accent colour: the longest among the others, not when it is alone. */
+    fun accents(wave: TrackRun): Boolean = session && wave.highlight
+}
+
+/**
+ * The [RunMapLook] of the waves [runs] when wave [selected] (null = none) is chosen: only that wave,
+ * with its own ends; the whole session without a choice or for a wave without GPS. Null when no
+ * wave has a GPS point: the map draws the plain track.
+ */
+internal fun runMapLook(runs: List<TrackRun>, selected: Int?): RunMapLook? {
+    val drawn = runs.filter { it.points.isNotEmpty() }.inDrawingOrder()
+    if (drawn.isEmpty()) return null
+    return when (val selection = trackSelection(drawn, selected)) {
+        is TrackSelection.Segment -> RunMapLook(
+            session = false,
+            waves = listOf(selection.run),
+            ends = selection.run.points.first() to selection.run.points.last(),
+        )
+
+        else -> RunMapLook(session = true, waves = drawn, ends = null)
+    }
+}
+
+/** These runs by number, the highlighted one last, so that it lies over the others. */
+internal fun List<TrackRun>.inDrawingOrder(): List<TrackRun> =
+    sortedBy { if (it.highlight) Int.MAX_VALUE else it.number }

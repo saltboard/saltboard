@@ -3,6 +3,8 @@
 
 package io.github.saltboard.core.ui.map
 
+import android.content.Context
+import android.graphics.Bitmap
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTransformGestures
@@ -20,9 +22,12 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextLayoutResult
@@ -30,6 +35,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.round
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.theme.PartLines
 import io.github.saltboard.core.ui.theme.discInk
@@ -49,9 +55,11 @@ const val TRACK_MAP_STAND_IN_TAG = "track-map-stand-in"
  * The map's stand-in where MapLibre cannot run ([MapEngine.StandIn]): a [backgroundColor] tonal
  * surface the size [modifier] gives (so the screen lays out exactly as with the real map), with
  * the track drawn on it in plain Compose as [TrackMap] draws it (cased [lineColor] line, green
- * start dot), fitted inside [cameraPadding]. With [laps] it draws the [lapMapLook] of
- * [selectedLap] and fits [cameraBounds], as the map does: the track muted ([transitColor]) under
- * the lap, or alone for a lap without GPS; with [parts] the tracks of joined sessions and their
+ * start dot), fitted inside [cameraPadding]. With [runs] it draws their [runMapLook], or with
+ * [runsAreLaps] their [lapMapLook], for [selectedRun] and fits [cameraBounds], as the map does: the
+ * way between waves muted ([transitColor]), the waves with the map's own number markers, the
+ * longest in [accentColor], or a chosen wave alone with its start dot and end flag; the track muted
+ * under a lap, or alone for a lap without GPS; with [parts] the tracks of joined sessions and their
  * numbers, all but [selectedPart] muted. No basemap, no tiles, no network: the image carries
  * no map data. [TrackMap] still draws its map credit over it, so a render shows the credit where
  * and how large the phone shows it. With [turn] (the full-screen map) two fingers turn it as they turn
@@ -64,9 +72,11 @@ fun TrackMapStandIn(
     modifier: Modifier = Modifier,
     cameraPadding: PaddingValues = TrackMapDefaults.cameraPadding(),
     backgroundColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    laps: List<TrackRun> = emptyList(),
-    selectedLap: Int? = null,
+    runs: List<TrackRun> = emptyList(),
+    selectedRun: Int? = null,
+    accentColor: Color = lineColor,
     transitColor: Color = MaterialTheme.colorScheme.outline,
+    runsAreLaps: Boolean = false,
     parts: List<TrackPart> = emptyList(),
     selectedPart: Int? = null,
     turn: MapTurn? = null,
@@ -74,10 +84,13 @@ fun TrackMapStandIn(
     val geometry = remember(track, parts) { geometryOf(track, parts) }
     val measurer = rememberTextMeasurer()
     val numberStyle = MaterialTheme.typography.labelMedium
-    val look = lapMapLook(geometry, laps, selectedLap)
-    val bounds = cameraBounds(geometry, laps, selectedLap)
+    val context = LocalContext.current
+    val waves = if (runsAreLaps) null else runMapLook(runs, selectedRun)
+    val look = lapMapLook(geometry, runs, selectedRun.takeIf { runsAreLaps })
+    val bounds = cameraBounds(geometry, runs, selectedRun)
     val layoutDirection = LocalLayoutDirection.current
     val casingColor = trackCasing(dark = isSystemInDarkTheme())
+    val colors = StandInColors(lineColor, accentColor, transitColor, casingColor)
     val turning = if (turn == null) {
         Modifier
     } else {
@@ -103,28 +116,90 @@ fun TrackMapStandIn(
             standInPoints(points, bounds, size.width, size.height, inset)
                 .turned(turn?.bearing ?: 0f, center)
         }
-        path(project(geometry.points))?.let {
-            val dimmed = look.trackDimmed
-            val casing = if (dimmed) TrackWidths.CONTEXT_CASING else TrackWidths.CASING
-            val width = if (dimmed) TrackWidths.CONTEXT_LINE else TrackWidths.LINE
-            drawPath(it, casingColor, style = line(casing.dp.toPx()))
-            drawPath(it, if (dimmed) transitColor else lineColor, style = line(width.dp.toPx()))
-        }
-        look.lap?.let { lap ->
-            path(project(lap.points))?.let {
-                drawPath(it, casingColor, style = line(TrackWidths.CASING.dp.toPx()))
-                drawPath(it, lineColor, style = line(TrackWidths.LINE.dp.toPx()))
-            }
+        if (waves == null) {
+            drawTrack(geometry, look, colors, project)
+        } else {
+            drawWaves(geometry, waves, colors, context, project)
         }
         val drawn = parts.filter { it.hasLine }.map { it to project(it.points) }
         drawParts(drawn, selectedPart, casingColor, transitColor) { number, ink ->
             measurer.measure(Format.integer(number), numberStyle.copy(color = ink))
         }
-        look.ends?.let { (first, _) -> project(listOf(first)).firstOrNull() }?.let { first ->
-            drawCircle(Color.White, radius = 9.dp.toPx(), center = first)
-            drawCircle(Color(START_GREEN), radius = 7.dp.toPx(), center = first)
+    }
+}
+
+/** The colours of the track's lines; [casing] lies under each of them. */
+private class StandInColors(
+    val line: Color,
+    val accent: Color,
+    val transit: Color,
+    val casing: Color,
+)
+
+/** The plain track, or with a selected lap the [look] of it. */
+private fun DrawScope.drawTrack(
+    geometry: TrackGeometry,
+    look: LapMapLook,
+    colors: StandInColors,
+    project: (List<Pair<Double, Double>>) -> List<Offset>,
+) {
+    val color = if (look.trackDimmed) colors.transit else colors.line
+    drawCased(project(geometry.points), color, colors.casing, look.trackDimmed)
+    look.lap?.let { drawCased(project(it.points), colors.line, colors.casing) }
+    look.ends?.let { (start, _) -> drawStart(project(listOf(start))) }
+}
+
+/**
+ * The waves of [look] over the way between them. Their numbers and the end flag of a chosen one are
+ * the map's own images, so they do not grow with the font size.
+ */
+private fun DrawScope.drawWaves(
+    geometry: TrackGeometry,
+    look: RunMapLook,
+    colors: StandInColors,
+    context: Context,
+    project: (List<Pair<Double, Double>>) -> List<Offset>,
+) {
+    fun colorOf(wave: TrackRun) = if (look.accents(wave)) colors.accent else colors.line
+    fun drawMarker(marker: Bitmap, at: Pair<Double, Double>) {
+        val center = project(listOf(at)).firstOrNull() ?: return
+        val half = Offset(marker.width / 2f, marker.height / 2f)
+        drawImage(marker.asImageBitmap(), dstOffset = (center - half).round())
+    }
+    if (look.session) {
+        drawCased(project(geometry.points), colors.transit, colors.casing, dimmed = true)
+    }
+    look.waves.forEach { drawCased(project(it.points), colorOf(it), colors.casing) }
+    if (look.session) {
+        look.waves.forEach {
+            val marker = numberMarkerBitmap(context, it.number, colorOf(it).toArgb())
+            drawMarker(marker, it.points.first())
         }
     }
+    look.ends?.let { (start, end) ->
+        drawMarker(finishFlagBitmap(context), end)
+        drawStart(project(listOf(start)))
+    }
+}
+
+/** The green start dot on the only point of [at]. */
+private fun DrawScope.drawStart(at: List<Offset>) = at.forEach {
+    drawCircle(Color.White, radius = 9.dp.toPx(), center = it)
+    drawCircle(Color(START_GREEN), radius = 7.dp.toPx(), center = it)
+}
+
+/** The line through [points] over its [casing]; [dimmed] = thinner, as context. */
+private fun DrawScope.drawCased(
+    points: List<Offset>,
+    color: Color,
+    casing: Color,
+    dimmed: Boolean = false,
+) {
+    val path = path(points) ?: return
+    val under = if (dimmed) TrackWidths.CONTEXT_CASING else TrackWidths.CASING
+    val over = if (dimmed) TrackWidths.CONTEXT_LINE else TrackWidths.LINE
+    drawPath(path, casing, style = line(under.dp.toPx()))
+    drawPath(path, color, style = line(over.dp.toPx()))
 }
 
 /**

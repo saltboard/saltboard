@@ -536,6 +536,8 @@ accepted on its own) and synthetic data for it (`SyntheticAccount`, a data set o
   carry no map data; the map credit is drawn over the stand-in as on the phone, so its place and size at every font
   scale and in right to left show in the images. With a lap selected the stand-in draws what the map draws for it
   (`lapMapLook`): the route dimmed under the lap, or dimmed alone for a lap without GPS, fitted as the map's camera.
+  Waves follow the map's rules too (`runMapLook`): the way between them dimmed, each with its number, the longest in
+  the accent colour; a chosen wave alone, with its start dot and end flag. A plain track and a lap have only the start dot.
   `ActivityDetailMapRenderTest` renders it in every CI run, a lap without GPS included.
 - **Share image**: its map is a stand-in too ([Share image](#share-image)); the real basemap is a check on a phone.
 - **Dynamic colour** ("Use wallpaper colors", off by default): the renders show the app's own colours, in the style of `color_style`;

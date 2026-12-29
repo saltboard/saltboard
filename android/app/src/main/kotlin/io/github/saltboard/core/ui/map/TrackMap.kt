@@ -41,7 +41,7 @@ import org.maplibre.android.maps.MapView
  * - With [runs], the session track is drawn muted ([transitColor]) and each run on top in [lineColor]
  *   ([accentColor] for the highlighted one) with a numbered start marker. [selectedRun] (a run number with GPS)
  *   switches to run scope: only that run, in [lineColor], with its start dot and end flag, camera fitted to it
- *   (ux-activity-extras.md §7); a run without GPS keeps the session view. null = session
+ *   (ux-activity-extras.md §7, [runMapLook]); a run without GPS keeps the session view. null = session
  *   scope, fit to the whole track ([trackSelection], [cameraBounds]).
  * - [runsAreLaps] (laps, docs/ux-activity-extras.md 2.3): [lapMapLook]. The whole track is
  *   drawn normally and the [runs] stay hidden until one is selected; then the track is muted
@@ -59,7 +59,7 @@ import org.maplibre.android.maps.MapView
  * - While the [interactive] map is turned, [MapCompass] stands at its top end.
  * - With [LocalMapEngine] [MapEngine.StandIn] (QA renders, Robolectric tests, previews) no MapLibre
  *   code runs: [TrackMapStandIn] fills the same space, under the same credit, so the renders show
- *   the credit's place and size, and draws the same [lapMapLook].
+ *   the credit's place and size, and draws the same [lapMapLook] and [runMapLook].
  */
 @Composable
 fun TrackMap(
@@ -103,9 +103,11 @@ fun TrackMap(
                 modifier = Modifier.matchParentSize(),
                 cameraPadding = cameraPadding,
                 backgroundColor = fallbackColor,
-                laps = if (runsAreLaps) runs else emptyList(),
-                selectedLap = if (runsAreLaps) selectedRun else null,
+                runs = runs,
+                selectedRun = selectedRun,
+                accentColor = accentColor,
                 transitColor = transitColor,
+                runsAreLaps = runsAreLaps,
                 parts = parts,
                 selectedPart = selectedPart,
                 turn = turn.takeIf { interactive },

@@ -614,7 +614,8 @@ Planned structural changes are tracked as GitHub issues.
   plain-background fallback when the basemap fails. Its pure parts (`core/ui/map/TrackGeometry.kt`, JVM-tested):
   `TrackGeometry` drops invalid and (0,0) points, `cameraBounds` picks the track or the selected run,
   `trackSelection` tells a selected run or lap with GPS points from one without any, and `lapMapLook`
-  (`LapMapLook.kt`) says what a map with laps draws for it (the track plain or dimmed, the lap, the ends),
+  (`LapMapLook.kt`) says what a map with laps draws for it (the track plain or dimmed, the lap, the ends), `runMapLook`
+  beside it what a map with waves draws (the way between them, the waves, which one is accented, the numbers, the ends),
   `spreadNumbers` sets the numbers of joined sessions at the same spot apart (`TrackMapParts.kt` draws them; the
   line style of each part is `PartLines` in `core/ui/theme`),
   `fitPadding` keeps the camera padding from eating a small map, `fallbackStyleJson` builds the fallback style.
@@ -626,9 +627,9 @@ Planned structural changes are tracked as GitHub issues.
   and wherever the root is not drawn (Robolectric tests, previews: the local's default), because MapLibre's native
   library does not load on the JVM. With `StandIn`, `TrackMap` draws `TrackMapStandIn` in the same space: a
   tonal surface (the map's fallback colour) with the track as a cased line and the start dot, projected with Web
-  Mercator inside the camera padding (`standInPoints`, pure), with a selected lap's `lapMapLook` and camera, no
-  basemap and no network; on the full-screen map two fingers turn it, so the compass can be tested. `MapTurn` carries the
-  bearing from whichever map is drawn to the compass, and its tap back. The Share map card gets
+  Mercator inside the camera padding (`standInPoints`, pure), with the `lapMapLook` or `runMapLook` of the
+  selection, the map's number markers and its camera, no basemap and no network; on the full-screen map two
+  fingers turn it, so the compass can be tested. `MapTurn` carries the bearing from whichever map is drawn to the compass, and its tap back. The Share map card gets
   a plain image of the snapshot's size and camera (`standInMapImage`), and sign-out, "Clear saved data" and "Reset to defaults" skip the tile cache wipe.
   MapLibre is used only in the files `ArchitectureRulesTest` lists, each behind this switch.
 - **FIT files** (`data/fit/`): `FitParser` is a minimal FIT reader (header, definitions, compressed timestamps,
