@@ -55,8 +55,17 @@ class AboutLinksTest {
     }
 
     @Test
-    fun emailIsAPlainAddress() {
-        assertTrue(Regex("^[^@\\s]+@[^@\\s]+\\.[a-z]+$").matches(AboutLinks.CONTACT_EMAIL))
+    fun emailLinkFillsInTheAddressAndTheSubjectOnly() {
+        val url = AboutLinks.CONTACT_EMAIL_URL
+        assertTrue(url, '+' !in url)
+        assertEquals("mailto:$EMAIL?subject=Saltboard", URLDecoder.decode(url, "UTF-8"))
+    }
+
+    @Test
+    fun privacyPolicyHasTheSameEmailLink() {
+        val policy = listOf(File("../../PRIVACY.md"), File("../PRIVACY.md")).first { it.isFile }
+        val link = "[$EMAIL](${AboutLinks.CONTACT_EMAIL_URL})"
+        assertTrue(link, link in policy.readText())
     }
 
     @Test
@@ -127,5 +136,9 @@ class AboutLinksTest {
     private fun query(uri: URI): Map<String, String> = uri.rawQuery.split('&').associate { pair ->
         val (key, value) = pair.split('=', limit = 2)
         key to URLDecoder.decode(value, "UTF-8")
+    }
+
+    private companion object {
+        const val EMAIL = "krukowski.bartlomiej+saltboard@gmail.com"
     }
 }

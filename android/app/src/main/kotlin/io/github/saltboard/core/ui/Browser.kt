@@ -155,15 +155,15 @@ private fun tryStart(context: Context, intent: Intent): Boolean {
 }
 
 /**
- * Opens the user's email app with [address] filled in (`mailto:`). Does nothing when no email app is
+ * Opens the user's email app with what [url] (`mailto:`) fills in. Does nothing when no email app is
  * installed: a missing app must never crash Settings.
  */
-fun openEmail(context: Context, address: String) {
+fun openEmail(context: Context, url: String) {
     runCatching {
         context.startActivity(
             Intent(
                 Intent.ACTION_SENDTO,
-                Uri.parse("mailto:$address"),
+                Uri.parse(url),
             ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
     }
