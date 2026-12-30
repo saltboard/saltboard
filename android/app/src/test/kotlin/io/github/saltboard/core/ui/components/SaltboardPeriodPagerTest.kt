@@ -193,6 +193,7 @@ class SaltboardPeriodPagerTest {
         compose.mainClock.autoAdvance = false
         tapArrow(page = 1)
         repeat(SETTLING_FRAMES) { compose.mainClock.advanceTimeByFrame() }
+        assertEquals("a page rests still", emptyList<Int>(), restingPages(PAGES))
         tapArrow(page = 0)
         compose.mainClock.autoAdvance = true
         compose.waitForIdle()

@@ -132,6 +132,7 @@ class LanguagePickerTest {
         automatic.performClick()
         assertEquals(listOf<String?>(null), language.sets)
         automatic.performClick()
+        compose.waitForIdle()
         assertEquals(listOf<String?>(null), language.sets)
     }
 
