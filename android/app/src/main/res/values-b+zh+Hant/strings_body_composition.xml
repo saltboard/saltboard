@@ -9,7 +9,7 @@
     <string name="composition_muscle_value">肌肉 %1$s</string>
     <string name="composition_last_weigh_in">最近量體重 %1$s</string>
     <string name="composition_percent_value">%1$s%%</string>
-    <string name="composition_legend_no_line">此範圍內間隔較近的讀數太少，無法繪製 %1$s 天平均線。</string>
+    <string name="composition_legend_no_line">此範圍內日期相近的讀數太少，無法繪製 %1$s 天平均線。</string>
     <string name="composition_empty_hint">體脂率、肌肉和身體水分資料來自 Garmin Index 體重計。手動紀錄只有體重。</string>
     <string name="composition_change_title">身體組成變化</string>
     <string name="composition_fat_mass">脂肪量</string>

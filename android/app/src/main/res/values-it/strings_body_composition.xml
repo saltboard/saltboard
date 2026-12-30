@@ -9,7 +9,7 @@
     <string name="composition_muscle_value">Muscoli %1$s</string>
     <string name="composition_last_weigh_in">Ultima pesata: %1$s</string>
     <string name="composition_percent_value">%1$s%%</string>
-    <string name="composition_legend_no_line">Troppo pochi valori ravvicinati in questo periodo per una linea della media di %1$s giorni.</string>
+    <string name="composition_legend_no_line">Troppo pochi valori ravvicinati nel tempo in questo periodo per una linea della media di %1$s giorni.</string>
     <string name="composition_empty_hint">Grasso corporeo, muscoli e acqua corporea vengono da una bilancia Garmin Index. Le voci inserite a mano contengono solo il peso.</string>
     <string name="composition_change_title">Variazione della composizione corporea</string>
     <string name="composition_fat_mass">Massa grassa</string>

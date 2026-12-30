@@ -9,7 +9,7 @@
     <string name="composition_muscle_value">தசை %1$s</string>
     <string name="composition_last_weigh_in">கடைசி எடை அளவீடு %1$s</string>
     <string name="composition_percent_value">%1$s%%</string>
-    <string name="composition_legend_no_line">இந்தக் காலத்தில் %1$s நாள் சராசரிக் கோட்டுக்குப் போதுமான அளவு நெருக்கமான அளவீடுகள் இல்லை.</string>
+    <string name="composition_legend_no_line">இந்தக் காலத்தில் %1$s நாள் சராசரிக் கோட்டுக்கு, நெருங்கிய நாட்களில் எடுத்த அளவீடுகள் போதுமான எண்ணிக்கையில் இல்லை.</string>
     <string name="composition_empty_hint">உடல் கொழுப்பு, தசை, உடல் நீர் ஆகியவை Garmin Index எடைக் கருவியிலிருந்து வருகின்றன. கைமுறையாக உள்ளிட்டவற்றில் எடை மட்டுமே இருக்கும்.</string>
     <string name="composition_change_title">உடல் அமைப்பில் மாற்றம்</string>
     <string name="composition_fat_mass">கொழுப்பு எடை</string>
