@@ -101,7 +101,7 @@ group comparisons are shown. Neutral like weight: arrow + number + words, never 
 | Rule | Value |
 |---|---|
 | Readings | per day the last weigh-in with a weight; body fat only within 2–75 %, muscle only > 0 and < weight, body water only within 20–85 %; 0/null (manual entries) = not measured |
-| Chart (Weight detail) | Weight · Body fat (%) · Muscle (kg/lb) · Body water (%) switch, one metric at a time; dots = weigh-ins, solid line = 14-day mean where ≥ 3 weigh-ins fall in those 14 days |
+| Chart (Weight detail) | Weight · Body fat (%) · Muscle (kg/lb) · Body water (%) switch, one metric at a time; dots = weigh-ins, solid line = 14-day mean where ≥ 3 weigh-ins fall in those 14 days, drawn between two such means at most 14 days apart |
 | Change | mean of the first 3 vs the last 3 weigh-ins with body fat, mean dates ≥ 28 days apart; fat mass, muscle (only when all 6 have it), weight; "about the same" within ±0.5 kg (exactly 0.5 counts); Weight detail: the shown range (30D+) |
 | Recomposition line | weight about the same, fat mass lower, muscle higher |
 | Body water | shown like body fat: a percentage, neutral, no healthy range or target; BIA water moves with drinking, meals and exercise, so the About text names it as an estimate |

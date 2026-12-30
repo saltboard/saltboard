@@ -9,7 +9,7 @@
     <string name="composition_muscle_value">Muscle %1$s</string>
     <string name="composition_last_weigh_in">Dernière pesée %1$s</string>
     <string name="composition_percent_value">%1$s %%</string>
-    <string name="composition_legend_no_trend">La moyenne sur %1$s jours demande %2$s pesées en %1$s jours.</string>
+    <string name="composition_legend_no_line">Trop peu de mesures rapprochées dans le temps sur cette période pour une ligne de moyenne sur %1$s jours.</string>
     <string name="composition_empty_hint">La masse grasse, le muscle et l’eau corporelle viennent d’une balance Garmin Index. Les saisies manuelles n’ont que le poids.</string>
     <string name="composition_change_title">Évolution de la composition corporelle</string>
     <string name="composition_fat_mass">Masse grasse (kg)</string>
@@ -34,4 +34,5 @@
     <string name="composition_body_water_value">Eau corporelle %1$s %%</string>
     <string name="composition_legend_weigh_ins">Pesées</string>
     <string name="composition_legend_average">Moyenne sur %1$s jours</string>
+    <string name="composition_latest_average">Dernière moyenne sur %1$s jours : %2$s.</string>
 </resources>

@@ -3,8 +3,10 @@
 
 package io.github.saltboard.core.metric
 
+import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.model.WeightEntry
 import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 import kotlin.math.abs
 
 /*
@@ -61,8 +63,14 @@ data class CompositionChange(
             muscle?.direction == MassDirection.UP
 }
 
+/** A point of the average line: the mean [value] (kg, lb or %) of the days that end on [date]. */
+data class DailyAverage(val date: LocalDate, val value: Double)
+
 object BodyCompositionMath {
-    /** Days averaged by the trend line (the reading's own day and the 13 before). */
+    /**
+     * Days averaged by the trend line (the reading's own day and the 13 before), and the most days
+     * between two averages that it joins.
+     */
     const val TREND_DAYS = 14
 
     /** Weigh-ins the trend window needs before a trend point is drawn. */
@@ -132,6 +140,26 @@ object BodyCompositionMath {
                 day to inWindow.map { values.getValue(it) }.average()
             }
         }.toMap()
+    }
+
+    /**
+     * The average line that [window] shows of [values] (one value per weigh-in day): the averages
+     * of [trend] on its days, in stretches whose neighbours are at most [TREND_DAYS] days apart,
+     * oldest first. An average without such a neighbour is left out, because alone it is no line;
+     * without any stretch there is no line. The values before [window] count in its first averages.
+     */
+    fun trendLine(values: Map<LocalDate, Double>, window: DateRange): List<List<DailyAverage>> {
+        val stretches = mutableListOf<MutableList<DailyAverage>>()
+        trend(values).filterKeys { it in window }.toSortedMap().forEach { (day, mean) ->
+            val average = DailyAverage(day, mean)
+            val before = stretches.lastOrNull()?.last()?.date
+            if (before != null && ChronoUnit.DAYS.between(before, day) <= TREND_DAYS) {
+                stretches.last() += average
+            } else {
+                stretches += mutableListOf(average)
+            }
+        }
+        return stretches.filter { it.size >= 2 }
     }
 
     /**

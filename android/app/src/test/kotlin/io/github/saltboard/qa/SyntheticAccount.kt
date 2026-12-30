@@ -400,13 +400,16 @@ class SyntheticAccount(
         SyntheticVo2(dataSet, today, firstDay, profile.vo2Max, values[QaValue.Vo2Max], ::noise)
             .days(range)
 
-    /** A weigh-in every fourth day; one only, 2.5 years back, for [QaDataSet.WeighInYearsBack]. */
+    /**
+     * A weigh-in every fourth day; one only, 2.5 years back, for [QaDataSet.WeighInYearsBack], and
+     * the three of [THREE_WEIGH_INS_DAYS] for [QaDataSet.ThreeWeighIns].
+     */
     fun weighIns(range: DateRange): List<WeightEntry> = days(range)
         .filter {
-            if (dataSet == QaDataSet.WeighInYearsBack) {
-                it == today.minusDays(WEIGH_IN_YEARS_BACK_DAYS)
-            } else {
-                it.toEpochDay() % WEIGH_EVERY == 0L
+            when (dataSet) {
+                QaDataSet.WeighInYearsBack -> it == today.minusDays(WEIGH_IN_YEARS_BACK_DAYS)
+                QaDataSet.ThreeWeighIns -> it in threeWeighInDays
+                else -> it.toEpochDay() % WEIGH_EVERY == 0L
             }
         }
         .map {
@@ -422,6 +425,8 @@ class SyntheticAccount(
                 muscleMass = body.muscleGrams + 400 * noise(it, 22),
             )
         }
+
+    private val threeWeighInDays = THREE_WEIGH_INS_DAYS.map(today::minusDays)
 
     /** The usual weight in grams: the profile's, or the given one. */
     private val usualWeightGrams: Double =
@@ -537,6 +542,9 @@ class SyntheticAccount(
         private const val HOURS_PER_DAY = 24
         private const val WEIGH_EVERY = 4L
         private const val WEIGH_IN_YEARS_BACK_DAYS = 912L
+
+        /** Days before today: two on 7D, three within the 14 days of the latest one's average. */
+        private val THREE_WEIGH_INS_DAYS = setOf(1L, 5L, 10L)
 
         private const val GRAMS_PER_KG = 1_000.0
         private const val NIGHT_DIP = 3

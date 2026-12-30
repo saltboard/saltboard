@@ -9,7 +9,7 @@
     <string name="composition_muscle_value">Spieren %1$s</string>
     <string name="composition_last_weigh_in">Laatste weging %1$s</string>
     <string name="composition_percent_value">%1$s%%</string>
-    <string name="composition_legend_no_trend">De lijn van het %1$s-daags gemiddelde heeft %2$s wegingen binnen %1$s dagen nodig.</string>
+    <string name="composition_legend_no_line">Te weinig metingen kort na elkaar in deze periode voor een lijn van het %1$s-daags gemiddelde.</string>
     <string name="composition_empty_hint">Lichaamsvet, spieren en lichaamswater komen van een Garmin Index-weegschaal. Handmatige invoer bevat alleen het gewicht.</string>
     <string name="composition_change_title">Verandering in lichaamssamenstelling</string>
     <string name="composition_fat_mass">Vetmassa</string>
@@ -33,4 +33,5 @@
     <string name="composition_body_water_value">Lichaamswater %1$s%%</string>
     <string name="composition_legend_weigh_ins">Wegingen</string>
     <string name="composition_legend_average">%1$s-daags gemiddelde</string>
+    <string name="composition_latest_average">Laatste %1$s-daags gemiddelde: %2$s.</string>
 </resources>

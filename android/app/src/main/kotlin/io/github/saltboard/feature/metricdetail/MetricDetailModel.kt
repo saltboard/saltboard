@@ -133,10 +133,19 @@ object MetricDetailMath {
 
     /** Whether every day of [comparedWindow] was read, so nothing is compared with unknown days. */
     fun isComparedRead(state: MetricDetailUiState): Boolean =
-        comparedWindow(state.metric, state.date, state.range)?.let { window ->
-            chunks(window, state.metric.source.chunkDays, state.today)
-                .all { it.start in state.readBlocks }
-        } ?: false
+        comparedWindow(state.metric, state.date, state.range)?.let { isRead(it, state) } ?: false
+
+    /**
+     * Whether every day of [fetchWindow] was read and none is missing after a failure. Unlike
+     * [MetricDetailUiState.historyComplete] it stays true while days that are there are read again
+     * (a pull), and it is false for a day whose blocks no load has asked for yet (a swipe).
+     */
+    fun isRangeRead(state: MetricDetailUiState): Boolean = state.failedChunks == 0 &&
+        isRead(fetchWindow(state.date, state.range, state.metric), state)
+
+    private fun isRead(window: DateRange, state: MetricDetailUiState): Boolean =
+        chunks(window, state.metric.source.chunkDays, state.today)
+            .all { it.start in state.readBlocks }
 
     /**
      * The resolved dates of [window] for the History card header (docs/ux-metric-detail.md): `4 Nov – 3 Dec` up

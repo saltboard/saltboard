@@ -5,6 +5,7 @@ package io.github.saltboard.qa
 
 import androidx.compose.ui.input.key.type
 import io.github.saltboard.core.metric.ActivityGroup
+import io.github.saltboard.core.metric.BodyCompositionMath
 import io.github.saltboard.core.metric.averageSpeedMps
 import io.github.saltboard.core.metric.outingOf
 import io.github.saltboard.core.time.DateRange
@@ -228,6 +229,18 @@ class SyntheticAccountTest {
         assertEquals(1, weighIns.size)
         assertTrue(weighIns.single().calendarDate!! < "${account.today.minusYears(2)}")
         assertTrue(account(QaDataSet.TypicalDay).weighIns(year).size > 50)
+    }
+
+    @Test
+    fun threeWeighInsAreOneAverageAndNoLine() {
+        val account = account(QaDataSet.ThreeWeighIns)
+        val weighIns = account.weighIns(DateRange(account.firstDay, account.today))
+        val fat = BodyCompositionMath.readings(weighIns).associate { it.date to it.fatPercent!! }
+        assertEquals(3, fat.size)
+        val week = DateRange.lastDays(account.today, 7)
+        assertEquals(2, fat.keys.count { it in week })
+        assertEquals(1, BodyCompositionMath.trend(fat).keys.count { it in week })
+        assertTrue(BodyCompositionMath.trendLine(fat, year).isEmpty())
     }
 
     @Test

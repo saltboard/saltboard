@@ -3,9 +3,11 @@
 
 package io.github.saltboard.core.metric
 
+import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.data.model.WeightEntry
 import java.time.LocalDate
 import java.time.ZoneOffset
+import java.time.temporal.ChronoUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -89,6 +91,37 @@ class BodyCompositionTest {
         // Sparse weigher: no line at all.
         assertTrue(
             BodyCompositionMath.trend(mapOf(start to 80.0, start.plusDays(20) to 79.0)).isEmpty(),
+        )
+    }
+
+    /** The days (from [start]) of each stretch of the line that a window of [days] shows. */
+    private fun line(vararg readings: Long, days: LongRange = 0L..60L): List<List<Long>> {
+        val values = readings.associate { start.plusDays(it) to 80.0 }
+        val window = DateRange(start.plusDays(days.first), start.plusDays(days.last))
+        return BodyCompositionMath.trendLine(values, window)
+            .map { stretch -> stretch.map { ChronoUnit.DAYS.between(start, it.date) } }
+    }
+
+    @Test
+    fun aLineNeedsTwoNeighbouringAveragesInTheWindow() {
+        assertEquals(emptyList<List<Long>>(), line())
+        // Exactly three readings are one average.
+        assertEquals(emptyList<List<Long>>(), line(0, 5, 10))
+        assertEquals(listOf(listOf(10L, 12L)), line(0, 5, 10, 12))
+        // The average of day 10 is before the window; the readings there count in that of day 12.
+        assertEquals(emptyList<List<Long>>(), line(0, 5, 10, 12, days = 11L..17L))
+        assertEquals(listOf(listOf(12L, 14L)), line(0, 5, 10, 12, 14, days = 11L..17L))
+    }
+
+    @Test
+    fun aLineBreaksWhereAveragesAreMoreThanFourteenDaysApart() {
+        // Averages on day 13 and 26, then on day 13 and 28.
+        assertEquals(listOf(listOf(13L, 26L)), line(0, 1, 13, 15, 26))
+        assertEquals(emptyList<List<Long>>(), line(0, 1, 13, 15, 27, 28))
+        // Two stretches, and an average alone after them.
+        assertEquals(
+            listOf(listOf(2L, 3L), listOf(22L, 23L)),
+            line(0, 1, 2, 3, 20, 21, 22, 23, 50, 51, 52),
         )
     }
 

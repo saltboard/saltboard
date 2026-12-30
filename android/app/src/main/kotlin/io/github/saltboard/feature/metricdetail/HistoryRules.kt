@@ -7,6 +7,7 @@ import androidx.annotation.StringRes
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.BodyCompositionMath
 import io.github.saltboard.core.metric.CompositionMetric
+import io.github.saltboard.core.metric.DailyAverage
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.metric.Vo2Trend
@@ -37,19 +38,20 @@ internal fun historySummary(points: List<HistoryPoint>): HistorySummary? {
  *
  * @property choices what the switch offers; empty for a scale that measures the weight alone.
  * @property values the weigh-ins in [window], oldest first; none for an empty card.
- * @property trend the 14-day average in [window].
+ * @property line the 14-day average drawn in [window] ([BodyCompositionMath.trendLine]): the chart,
+ *   its legend and TalkBack all follow it. Empty without a line.
  */
 internal data class WeightHistory(
     val choices: List<CompositionMetric>,
     val metric: CompositionMetric,
     val window: DateRange,
     val values: Map<LocalDate, Double>,
-    val trend: Map<LocalDate, Double>,
+    val line: List<List<DailyAverage>>,
 ) {
     val stats: RangeStats? get() = MetricDetailMath.stats(values.values.toList())
 
-    /** Whether the average is a line: one day of it draws nothing. */
-    val hasTrend: Boolean get() = trend.size >= 2
+    /** The average at the end of [line]; null without one. */
+    val latestAverage: Double? get() = line.lastOrNull()?.last()?.value
 }
 
 /** The [WeightHistory] of the shown range; a [chosen] metric that was not measured gives Weight. */
@@ -63,8 +65,7 @@ internal fun MetricDetailUiState.weightHistory(chosen: CompositionMetric): Weigh
         metric = metric,
         window = window,
         values = all.filterKeys { it in window }.toSortedMap(),
-        // The weigh-ins before the window count too, so the line starts at the window's first day.
-        trend = BodyCompositionMath.trend(all).filterKeys { it in window }.toSortedMap(),
+        line = BodyCompositionMath.trendLine(all, window),
     )
 }
 

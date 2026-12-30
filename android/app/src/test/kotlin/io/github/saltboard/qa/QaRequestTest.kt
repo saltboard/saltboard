@@ -3,7 +3,9 @@
 
 package io.github.saltboard.qa
 
+import io.github.saltboard.core.metric.CompositionMetric
 import io.github.saltboard.core.metric.DetailMetric
+import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.ui.AppLocale
 import java.time.LocalTime
 import org.junit.Assert.assertEquals
@@ -56,7 +58,8 @@ class QaRequestTest {
 
     @Test
     fun metricScreensCoverEveryMetric() {
-        val metrics = QaScreen.ALL.filter { it.range == null && !it.yesterday }
+        val metrics = QaScreen.ALL
+            .filter { it.range == null && !it.yesterday && it.composition == null }
             .mapNotNull { it.metric }
         assertEquals(DetailMetric.entries, metrics)
         assertEquals(
@@ -67,6 +70,9 @@ class QaRequestTest {
         assertEquals(QaScreen.ALL.size, QaScreen.ALL.map { it.key }.toSet().size)
         assertTrue(QaScreen.parse("metric-body-battery-yesterday").yesterday)
         assertFalse(QaScreen.parse("metric-body-battery").yesterday)
+        assertEquals(DetailRange.D7, QaScreen.parse("metric-weight-d7").range)
+        val bodyFat = QaScreen.parse("metric-weight-body-fat").composition
+        assertEquals(CompositionMetric.BodyFat, bodyFat)
     }
 
     /** The other screens ask for a day, which has nothing yet: that is no state worth an image. */
