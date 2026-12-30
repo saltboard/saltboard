@@ -44,6 +44,26 @@ accepts it and `tools/check-style.sh` does the same. Not done in `.editorconfig`
 `ktlint_standard_max-line-length = disabled` there also switches off the wrapping rules that run after it, so far
 less gets wrapped. New code keeps to 100 columns; the hand pass is an issue, after which the suppression is removed.
 
+### 1.2 Kotlin compiler warnings
+
+A warning of the Kotlin compiler fails the build: `allWarningsAsErrors` in `app/build.gradle.kts`, one setting for the
+app and its tests, debug and release, locally and in CI. **Deprecations stay warnings**
+(`-Xwarning-level=DEPRECATION:warning` and `OVERRIDE_DEPRECATION`), because the updates of Compose and Kotlin bring new
+ones while the old function still works. They are listed in the job log ("w: ") whenever the code is compiled and not
+taken from the build cache.
+
+- **A result that is ignored on purpose** goes to `_`: `val _ = runCatching { … }`. First check that it is not a
+  forgotten assertion or an error nobody handles. A lambda that is only there for its side effects belongs in
+  `forEach` or a loop, not into `map`, `zipWithNext` or `fold`.
+- **`@Suppress`** only where there is no other way, on the smallest declaration, with the reason in the same line. An
+  opt-in goes on the function or class that needs it, never on the whole module.
+- **An update brings a new kind of warning** and its pull request turns red: fix the places in that pull request. When
+  they are too many for it, add `-Xwarning-level=<NAME>:warning` for that one kind next to the two for deprecations and
+  open an issue that removes it again. The compiler shows the name with `-Xrender-internal-diagnostic-names`. Never
+  switch `allWarningsAsErrors` off.
+- **An update brings deprecations**: they do not block it. Replace them in a pull request of their own, before the
+  library removes the old function.
+
 ## 2. Coverage: Kover
 
 Kover 0.9.11 works with AGP 9.5 and its built-in Kotlin (Kover 0.9.4/0.9.5 added the AGP 9 support): the

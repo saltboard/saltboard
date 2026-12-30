@@ -12,6 +12,7 @@ import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ComposeUiTestConfig
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
@@ -57,7 +58,7 @@ class AnimatorDurationScaleTest {
     val locales = LocaleRule()
 
     @get:Rule
-    val compose = createAndroidComposeRule<ComponentActivity>(SystemMotion)
+    val compose = createAndroidComposeRule<ComponentActivity>(ComposeUiTestConfig(SystemMotion))
 
     /** The speed of every animation, from the setting: what Compose does in a window of its own. */
     private object SystemMotion : MotionDurationScale {
@@ -114,10 +115,14 @@ class AnimatorDurationScaleTest {
         compose.settle(STEPS)
 
         changeInTheBackground(0f)
-        frames(1)
-        val first = window()
+        val first = List(FEW) {
+            frames(1)
+            window()
+        }
         compose.settle(STEPS)
-        assertTrue("something on Today moves, such as the goal bar", first.contentEquals(window()))
+        val rest = window()
+        val moving = first.indices.filterNot { first[it].contentEquals(rest) }
+        assertEquals("frames in which Today moves, such as the goal bar", emptyList<Int>(), moving)
         assertPagesMove(false)
         assertPillMoves(false, "Me")
 

@@ -6,7 +6,7 @@ package io.github.saltboard.feature.activitydetail
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import io.github.saltboard.core.ui.Measure
 import io.github.saltboard.core.ui.spokenDuration

@@ -21,7 +21,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onChild
 import androidx.compose.ui.test.onNodeWithTag
@@ -192,7 +192,7 @@ class SaltboardPeriodPagerTest {
         setPager()
         compose.mainClock.autoAdvance = false
         tapArrow(page = 1)
-        repeat(SETTLING_FRAMES) { compose.mainClock.advanceTimeByFrame() }
+        compose.mainClock.advanceTimeUntil { restingPages(PAGES).isEmpty() }
         tapArrow(page = 0)
         compose.mainClock.autoAdvance = true
         compose.waitForIdle()

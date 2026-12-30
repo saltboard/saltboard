@@ -7,7 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -57,6 +57,7 @@ class LoginScreenContentTest {
         compose.onNodeWithText(REJECTED).assertExists()
         compose.onNodeWithText("Sign in").performClick()
         compose.onNodeWithContentDescription("Imperial", substring = true).performClick()
+        compose.mainClock.advanceTimeByFrame()
 
         assertEquals(1, signIns)
         assertEquals(0, pastes)

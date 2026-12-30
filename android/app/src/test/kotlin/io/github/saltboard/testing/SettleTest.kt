@@ -9,7 +9,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import java.io.File
 import java.util.Collections
 import kotlin.concurrent.thread
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -50,21 +49,5 @@ class SettleTest {
         compose.settle(2)
         assertEquals(setOf(Thread.currentThread()), collectedOn)
         assertTrue("the new value is shown", compose.shows("Value 1"))
-    }
-
-    @Test
-    fun everyTestThatSettlesUsesTheRuleThatQueues() {
-        val sources = listOf(File("src/test/kotlin"), File("app/src/test/kotlin"))
-            .first { it.isDirectory }
-        val wrong = sources.walkTopDown().filter { it.extension == "kt" }.filter { file ->
-            val text = file.readText()
-            FIRST_RULE in text && SETTLE.containsMatchIn(text)
-        }
-        assertEquals(emptyList<String>(), wrong.map { it.name }.toList())
-    }
-
-    private companion object {
-        const val FIRST_RULE = "import androidx.compose.ui.test.junit4.createAndroidComposeRule\n"
-        val SETTLE = Regex("""import io\.github\.saltboard\.testing\.settle(Until)?\n""")
     }
 }

@@ -4,7 +4,7 @@
 package io.github.saltboard.feature.activitydetail
 
 import androidx.activity.ComponentActivity
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.chart.ChartLabel
 import org.junit.Assert.assertEquals
