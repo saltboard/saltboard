@@ -104,7 +104,9 @@ repository root, except `app/…` and `gradle/…`, which are inside this folder
   holds up the whole run. A test that draws the whole app waits with `testing/Settle.kt` for what it expects to
   see, never with a `Thread.sleep` long enough to be safe. Every test takes the
   compose rule of `junit4.v2`, which queues coroutines and draws only on the test's thread
-  (`SettleTest`, `TestSetupRulesTest`). Line coverage is measured by Kover (job summary of the CI runs on `main`); no gate yet (`android/docs/code-quality-tooling.md`).
+  (`SettleTest`, `TestSetupRulesTest`). Line coverage is measured by
+  Kover (job summary of the CI runs on `main`); no gate yet
+  (`android/docs/code-quality-tooling.md`).
 - UI text only in `res/values/strings*.xml` (+ the same key in every shipped `values-<lang>/`, today
   `pl`, `ar`, `ru`, `de`, `es`, `fr`, `b+zh+Hans`, `b+zh+Hant`, `ja`, `pt`, `in`, `it`, `nl`, `ko`, `si`, `ta`;
   `b+pt+PT` holds only the European Portuguese overrides of `pt`, `docs/ux-i18n.md` §1.2); numbers, dates and
