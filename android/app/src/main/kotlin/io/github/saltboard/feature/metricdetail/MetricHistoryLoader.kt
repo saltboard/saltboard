@@ -56,6 +56,9 @@ internal class MetricHistoryLoader(
      */
     private val searchAnswers = mutableMapOf<Pair<LocalDate, LocalDate>, WeighInSearchState>()
 
+    /** Weight: the days before the chunks that the average line counts. */
+    private val averageDays = AverageDaysLoader(repository, state, scope)
+
     /** Fitness age: sample dates already fetched (past days are final and cached forever). */
     private val loadedSamples = mutableSetOf<LocalDate>()
     private var historyJob: Job? = null
@@ -112,9 +115,11 @@ internal class MetricHistoryLoader(
                 for (chunk in chunks) {
                     try {
                         val fetched = repository.withDataAge { fetchChunk(chunk, refresh) }
+                        // Drawn with the chunk when they are cached, so the line does not move.
+                        val before = averageDays.cached(state.value.withChunk(chunk, fetched.value))
                         loadedChunks += chunk
                         chunkAges[chunk] = fetched.updatedAtMillis
-                        addChunk(chunk, fetched.value)
+                        addChunk(chunk, fetched.value, before)
                     } catch (e: GarminException) {
                         // A lost login: SessionManager signs out (reported by the executor).
                         if (e.requiresLogin) return@launch
@@ -133,10 +138,12 @@ internal class MetricHistoryLoader(
 
     /**
      * What waits until the chart is there: the hero's backwards search (Weight from [searchEnd],
-     * VO2max before the range's chunks), or the days the range is compared with.
+     * VO2max before the range's chunks), the days before the chunks that Weight's average line
+     * counts, or the days the range is compared with.
      */
     private fun searchOlder(searchEnd: LocalDate, refresh: Boolean) {
         searchOlderWeighIn(searchEnd, refresh)
+        averageDays.load()
         searchOlderVo2Change()
         loadComparedDays()
     }
@@ -407,16 +414,23 @@ internal class MetricHistoryLoader(
         }
     }
 
-    /** Adds the history and weigh-ins [loaded] for the days of [chunk] to the state. */
-    private fun addChunk(chunk: DateRange, loaded: Chunk) {
+    /**
+     * Adds what was [loaded] for the days of [chunk] to the state, with the days [before] it that
+     * the average line counts.
+     */
+    private fun addChunk(chunk: DateRange, loaded: Chunk, before: AverageDays? = null) {
         state.update {
-            it.copy(
-                history = it.history + loaded.history,
-                weighIns = (it.weighIns + loaded.weighIns).distinctBy { e -> e.date to e.weight },
-                readBlocks = it.readBlocks + chunk.start,
-            )
+            val next = it.withChunk(chunk, loaded)
+            if (before == null) next else next.copy(averageDays = next.averageDays + before)
         }
     }
+
+    /** This state with the history and weigh-ins [loaded] for the days of [chunk]. */
+    private fun MetricDetailUiState.withChunk(chunk: DateRange, loaded: Chunk) = copy(
+        history = history + loaded.history,
+        weighIns = (weighIns + loaded.weighIns).distinctBy { e -> e.date to e.weight },
+        readBlocks = readBlocks + chunk.start,
+    )
 
     /** Adds the fitness-age sample [age] of [date] to the history, when it has a value. */
     private fun addSample(date: LocalDate, age: FitnessAge?) {
@@ -486,9 +500,9 @@ internal class MetricHistoryLoader(
     }
 
     /**
-     * The history chunks of [date]'s window that are not loaded, from the cache alone, so the
-     * History card of that day is drawn in full during a swipe; a chunk not cached is left to the
-     * day's own load.
+     * The history chunks of [date]'s window that are not loaded, and the days before them that
+     * Weight's average line counts, from the cache alone, so the History card of that day is drawn
+     * in full during a swipe; a chunk not cached is left to the day's own load.
      */
     suspend fun peekHistory(date: LocalDate) {
         if (metric.source == HistorySource.FitnessAgeWeekly) return
@@ -509,6 +523,7 @@ internal class MetricHistoryLoader(
                 addChunk(chunk, loaded)
             }
         }
+        averageDays.peek(date)
     }
 
     /** A history load is running. */

@@ -162,6 +162,43 @@ class WeightAverageLineTest {
         assertNoLine()
     }
 
+    /** The days before a range on the first day of a block may hold the readings of a line. */
+    @Test
+    fun theTextWaitsForTheDaysBeforeTheBlock() {
+        val day = LocalDate.parse("2026-01-16")
+        val start = LocalDate.parse("2025-12-18")
+        val inRange = mapOf(start.plusDays(1) to 80.0, start.plusDays(3) to 80.0)
+        val waiting = state(inRange).page(day).copy(readBlocks = setOf(start))
+        show(waiting)
+        assertNoLine(explained = false)
+        val none = AverageDays(read = waiting.daysBeforeBlocks()!!.days().toSet())
+        show(waiting.copy(averageDays = none))
+        assertNoLine()
+        val before = mapOf(start.minusDays(4) to 83.0, start.minusDays(2) to 83.0)
+        show(waiting.copy(averageDays = none.copy(history = HistoryData(before))))
+        assertLine("81.5 kilograms")
+        // The line alone counts them.
+        compose.onAllNodesWithContentDescription("Maximum, 80.0 kilograms").assertCountEquals(1)
+        compose.onAllNodesWithContentDescription("2 weigh-ins").assertCountEquals(1)
+    }
+
+    /** One reading of a value is no line, whatever lies before the block: the text is there. */
+    @Test
+    fun theTextWaitsForNothingWithOneReading() {
+        val day = LocalDate.parse("2026-01-16")
+        val start = LocalDate.parse("2025-12-18")
+        val one = mapOf(start.plusDays(1) to 80.0)
+        show(state(one).page(day).copy(readBlocks = setOf(start)))
+        assertNoLine()
+        // Body fat measured once among more weigh-ins: the weight waits, the body fat does not.
+        val history = HistoryData(one + (start.plusDays(3) to 80.0), bodyFat = one)
+        show(state(emptyMap()).page(day).copy(history = history, readBlocks = setOf(start)))
+        assertNoLine(explained = false)
+        chosen = CompositionMetric.BodyFat
+        compose.waitForIdle()
+        assertNoLine()
+    }
+
     /** A line of the days that are there is drawn while others load. */
     @Test
     fun aLineShowsWhileOtherDaysLoad() {
