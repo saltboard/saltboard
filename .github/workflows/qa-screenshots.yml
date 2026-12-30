@@ -5,10 +5,13 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+cache-mode: none
 jobs:
   off:
+    cache-mode: read
     uses: ./.github/workflows/probe-called.yml
   "on":
+    cache-mode: read
     uses: ./.github/workflows/probe-called.yml
     with:
       cached: true
