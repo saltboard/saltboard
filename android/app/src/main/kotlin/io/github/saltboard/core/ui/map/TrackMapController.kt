@@ -5,6 +5,7 @@ package io.github.saltboard.core.ui.map
 
 import android.content.Context
 import android.view.View
+import kotlin.math.roundToInt
 import org.maplibre.android.camera.CameraUpdate
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLngBounds
@@ -348,14 +349,13 @@ internal class TrackMapController(
             mapView.post { if (!released) fitCamera(animate, durationMs) }
             return
         }
-        val padding = fitPadding(s.paddingPx, mapView.width, mapView.height)
         val update = runCatching {
             CameraUpdateFactory.newLatLngBounds(
                 LatLngBounds.from(b.north, b.east, b.south, b.west),
-                padding.left,
-                padding.top,
-                padding.right,
-                padding.bottom,
+                s.inset.left.roundToInt(),
+                s.inset.top.roundToInt(),
+                s.inset.right.roundToInt(),
+                s.inset.bottom.roundToInt(),
             )
         }.getOrNull() ?: return
         map.moveTo(update, animate, durationMs)

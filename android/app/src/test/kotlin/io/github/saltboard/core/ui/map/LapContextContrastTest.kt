@@ -82,6 +82,7 @@ class LapContextContrastTest {
             TrackMapStandIn(
                 track = ROUTE,
                 lineColor = Color(0xFF00897B),
+                inset = MapInset(left = 0f, top = 0f, right = 0f, bottom = 0f),
                 modifier = Modifier.size(300.dp, 200.dp),
                 backgroundColor = Color(OPAQUE or land),
                 // Lap 1 has no GPS, so only the dimmed route is drawn.

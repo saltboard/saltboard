@@ -8,8 +8,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -19,8 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -35,7 +31,8 @@ import org.maplibre.android.maps.MapView
  * Activity track on an OpenFreeMap basemap (MapLibre Native in an AndroidView, design.md 6).
  *
  * - Cased line in [lineColor], round joins/caps; start = green dot with a white ring, end = checkered-flag disk.
- * - Camera fitted to the track with [cameraPadding], max zoom 17, no animation on first render.
+ * - Camera fitted to the track with [cameraPadding] and above the credit ([CreditedMap]), max
+ *   zoom 17, no animation on first render.
  * - If the style cannot be loaded (offline, no cache), the track is drawn on a plain [fallbackColor] background.
  * - [interactive] = false: no gestures (header map in a scroll view); true: pan/zoom/rotate (full-screen map).
  * - With [runs], the session track is drawn muted ([transitColor]) and each run on top in [lineColor]
@@ -79,41 +76,40 @@ fun TrackMap(
 ) {
     val turn = remember { MapTurn() }
     Box(modifier) {
-        when (LocalMapEngine.current) {
-            MapEngine.MapLibre -> MapLibreTrackMap(
-                track = track,
-                lineColor = lineColor,
-                modifier = Modifier.matchParentSize(),
-                interactive = interactive,
-                cameraPadding = cameraPadding,
-                fallbackColor = fallbackColor,
-                runs = runs,
-                selectedRun = selectedRun,
-                accentColor = accentColor,
-                transitColor = transitColor,
-                runsAreLaps = runsAreLaps,
-                parts = parts,
-                selectedPart = selectedPart,
-                turn = turn,
-            )
+        CreditedMap(interactive, cameraPadding) { inset ->
+            when (LocalMapEngine.current) {
+                MapEngine.MapLibre -> MapLibreTrackMap(
+                    track = track,
+                    lineColor = lineColor,
+                    interactive = interactive,
+                    inset = inset,
+                    fallbackColor = fallbackColor,
+                    runs = runs,
+                    selectedRun = selectedRun,
+                    accentColor = accentColor,
+                    transitColor = transitColor,
+                    runsAreLaps = runsAreLaps,
+                    parts = parts,
+                    selectedPart = selectedPart,
+                    turn = turn,
+                )
 
-            MapEngine.StandIn -> TrackMapStandIn(
-                track = track,
-                lineColor = lineColor,
-                modifier = Modifier.matchParentSize(),
-                cameraPadding = cameraPadding,
-                backgroundColor = fallbackColor,
-                runs = runs,
-                selectedRun = selectedRun,
-                accentColor = accentColor,
-                transitColor = transitColor,
-                runsAreLaps = runsAreLaps,
-                parts = parts,
-                selectedPart = selectedPart,
-                turn = turn.takeIf { interactive },
-            )
+                MapEngine.StandIn -> TrackMapStandIn(
+                    track = track,
+                    lineColor = lineColor,
+                    inset = inset,
+                    backgroundColor = fallbackColor,
+                    runs = runs,
+                    selectedRun = selectedRun,
+                    accentColor = accentColor,
+                    transitColor = transitColor,
+                    runsAreLaps = runsAreLaps,
+                    parts = parts,
+                    selectedPart = selectedPart,
+                    turn = turn.takeIf { interactive },
+                )
+            }
         }
-        MapCredit(interactive = interactive, modifier = Modifier.align(Alignment.BottomEnd))
         if (interactive) MapCompass(turn, Modifier.align(Alignment.TopEnd))
     }
 }
@@ -123,9 +119,8 @@ fun TrackMap(
 private fun MapLibreTrackMap(
     track: List<GeoPoint>,
     lineColor: Color,
-    modifier: Modifier,
     interactive: Boolean,
-    cameraPadding: PaddingValues,
+    inset: MapInset,
     fallbackColor: Color,
     runs: List<TrackRun>,
     selectedRun: Int?,
@@ -137,19 +132,9 @@ private fun MapLibreTrackMap(
     turn: MapTurn,
 ) {
     val context = LocalContext.current
-    val density = LocalDensity.current
-    val layoutDirection = LocalLayoutDirection.current
     val dark = isSystemInDarkTheme()
     val geometry = remember(track, parts) { geometryOf(track, parts) }
     val casingColor = trackCasing(dark)
-    val paddingPx = with(density) {
-        intArrayOf(
-            cameraPadding.calculateStartPadding(layoutDirection).roundToPx(),
-            cameraPadding.calculateTopPadding().roundToPx(),
-            cameraPadding.calculateEndPadding(layoutDirection).roundToPx(),
-            cameraPadding.calculateBottomPadding().roundToPx(),
-        )
-    }
     val spec = TrackSpec(
         geometry = geometry,
         runs = runs.filter { it.points.isNotEmpty() },
@@ -161,7 +146,7 @@ private fun MapLibreTrackMap(
         lineArgb = lineColor.toArgb(),
         casingArgb = casingColor.toArgb(),
         fallbackArgb = fallbackColor.toArgb(),
-        paddingPx = paddingPx,
+        inset = inset,
         parts = parts,
     )
     val attributionMargins = attributionMargins(interactive)
@@ -202,7 +187,7 @@ private fun MapLibreTrackMap(
         }
     }
 
-    Box(modifier = modifier.background(fallbackColor)) {
+    Box(modifier = Modifier.background(fallbackColor)) {
         AndroidView(
             factory = { mapView },
             modifier = Modifier.matchParentSize(),

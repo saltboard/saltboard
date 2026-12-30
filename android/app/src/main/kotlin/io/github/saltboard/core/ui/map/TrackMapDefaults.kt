@@ -14,7 +14,10 @@ object MapStyles {
     const val DARK = "https://tiles.openfreemap.org/styles/dark"
 }
 
-/** Camera padding of design.md 6: 48 dp sides and top (add the status bar on top), 56 dp bottom. */
+/**
+ * Camera padding of design.md 6: 48 dp sides and top (add the status bar on top), 56 dp bottom. The
+ * bottom grows with the credit where that needs more ([CreditedMap]).
+ */
 object TrackMapDefaults {
     fun cameraPadding(extraTop: Dp = 0.dp): PaddingValues =
         PaddingValues(start = 48.dp, top = 48.dp + extraTop, end = 48.dp, bottom = 56.dp)

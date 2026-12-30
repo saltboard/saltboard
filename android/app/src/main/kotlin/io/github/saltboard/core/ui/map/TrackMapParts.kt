@@ -106,14 +106,8 @@ private fun numberOffsets(
 ): List<Offset> {
     val mapWidth = (if (width > 0) width else FALLBACK_SIDE_PX).toFloat()
     val mapHeight = (if (height > 0) height else FALLBACK_SIDE_PX).toFloat()
-    val inset = StandInInset(
-        s.paddingPx[0].toFloat(),
-        s.paddingPx[1].toFloat(),
-        s.paddingPx[2].toFloat(),
-        s.paddingPx[3].toFloat(),
-    )
     val starts = drawn.map { it.points.first() }
-    val at = standInPoints(starts, s.geometry.bounds, mapWidth, mapHeight, inset)
+    val at = standInPoints(starts, s.geometry.bounds, mapWidth, mapHeight, s.inset)
     val spread = spreadNumbers(at, mapWidth, PART_NUMBER_STEP_DP * density)
     return spread.zip(at) { to, from -> (to - from) / density }
 }
