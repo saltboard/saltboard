@@ -79,13 +79,16 @@ class StandInWavesRenderTest {
         fontScale = 2f
         val large = shot()
         for ((wave, disc) in listOf(FIRST to LINE, LONGEST to ACCENT)) {
-            val center = large.at(wave.points.first(), SESSION)
-            assertNumber(large, center, disc)
+            val center = usual.at(wave.points.first(), SESSION)
+            // The larger credit moves the track up.
+            val largeCenter = large.at(wave.points.first(), SESSION)
+            assertTrue("$largeCenter above $center", largeCenter.y < center.y)
+            assertNumber(large, largeCenter, disc)
             // The markers are images, so they are the same at every font size.
             for (y in -MARKER_RADIUS..MARKER_RADIUS) {
                 for (x in -MARKER_RADIUS..MARKER_RADIUS) {
                     val by = Offset(x.toFloat(), y.toFloat())
-                    assertEquals("$by", usual.color(center, by), large.color(center, by))
+                    assertEquals("$by", usual.color(center, by), large.color(largeCenter, by))
                 }
             }
         }
@@ -180,10 +183,16 @@ class StandInWavesRenderTest {
         val image = compose.onNodeWithTag(TRACK_MAP_STAND_IN_TAG).captureToImage()
         val pixels = IntArray(image.width * image.height)
         image.readPixels(pixels)
-        return Shot(pixels, image.width, image.height)
+        val credit = compose.onNodeWithTag(MAP_CREDIT_TAG).fetchSemanticsNode().boundsInRoot
+        return Shot(pixels, image.width, image.height, creditTop = credit.top)
     }
 
-    private class Shot(val pixels: IntArray, val width: Int, val height: Int) {
+    private class Shot(
+        val pixels: IntArray,
+        val width: Int,
+        val height: Int,
+        private val creditTop: Float,
+    ) {
         private val density = width / WIDTH
 
         fun has(color: Color): Boolean = color.toArgb() in pixels
@@ -196,9 +205,10 @@ class StandInWavesRenderTest {
 
         /** Where [place] lies with the camera fitted to [framed]. */
         fun at(place: Pair<Double, Double>, framed: List<Pair<Double, Double>>): Offset {
-            // TrackMapDefaults.cameraPadding
+            // TrackMapDefaults.cameraPadding, or the credit with MapCreditDefaults.markerRoom
             val side = 48 * density
-            val inset = StandInInset(side, side, side, 56 * density)
+            val bottom = maxOf(56 * density, height - creditTop + 12 * density)
+            val inset = MapInset(side, side, side, bottom)
             val bounds = TrackGeometry.boundsOf(framed)
             val size = width.toFloat() to height.toFloat()
             return standInPoints(listOf(place), bounds, size.first, size.second, inset).single()
@@ -207,8 +217,6 @@ class StandInWavesRenderTest {
 
     private companion object {
         const val WIDTH = 300f
-
-        /** Tall enough to keep the map credit at 200 % font clear of the track. */
         const val HEIGHT = 300f
         const val MARKER_RADIUS = 11
         const val RING_STEPS = 16
