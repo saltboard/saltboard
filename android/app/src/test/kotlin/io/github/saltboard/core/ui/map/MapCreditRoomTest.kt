@@ -98,11 +98,13 @@ class MapCreditRoomTest {
     @Test
     fun theCreditCoversNothingOfTheFullScreenMapAboveTheNavigationBar() {
         show()
+        // The insets reach a map only once it reads them, which the full-screen one does.
+        val window = WINDOWS.first()
+        draw(Case(window))
         val bar = WindowInsetsCompat.Builder()
             .setInsets(WindowInsetsCompat.Type.systemBars(), Insets.of(0, 24, 0, NAVIGATION_BAR))
             .build()
         compose.runOnIdle { ViewCompat.dispatchApplyWindowInsets(view, bar) }
-        val window = WINDOWS.first()
         val aboveBar = window.height - NAVIGATION_BAR - MapCreditDefaults.bottom.value
         assertEquals(aboveBar, draw(Case(window)).credit.bottom, 0.5f)
         assertClear(WINDOWS)
