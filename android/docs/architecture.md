@@ -765,7 +765,9 @@ Trends), because mobile data costs the user money.
    after a focus change or foreground traffic, not before every part. **Quiet reads** count as foreground:
    a quiet read (`GarminRepository.quietly`, marked by `QuietRequest`) is a screen's own background search that
    fills one line, such as the VO2max detail's last change (`ux-fitness-metrics.md` §3) or the older weigh-in
-   of the Weight detail hero and Me's weight row (`ux-metric-detail.md` "Weight", `ux-me.md` §2), or
+   of the Weight detail hero and Me's weight row (`ux-metric-detail.md` "Weight", `ux-me.md` §2), the
+   days just before the range that the Weight detail's average line counts (at most 13 days and one request: the
+   aligned bucket that the block before uses as well, so neither asks for it twice), or
    the earlier years the user asks for there with "Show earlier" (`ux-fitness-metrics.md` §3). It
    reads the cache first like any request; a request
    that goes to Garmin is counted in the foreground counter, so prefetch yields to it, and it shares prefetch's
@@ -806,7 +808,7 @@ Trends), because mobile data costs the user money.
      background traffic).
 8. **Invisible.** Prefetch never shows spinners, errors or "Updated" labels and never changes `syncStatus`;
    a failed prefetch is silent. Quiet reads never change `syncStatus` either; their screen decides what a
-   failure shows (the VO2max hero keeps what it has; Me's weight row shows its inline Retry card; the Weight
+   failure shows (the VO2max hero and Weight's average line keep what they have; Me's weight row shows its inline Retry card; the Weight
    hero says "Couldn't load weigh-ins" with
    Retry). Prefetch reuses the same parsing, so the pager shows the cached snapshot immediately.
 9. **Shown without a skeleton.** After a page loads, and when prefetch reports an item done
