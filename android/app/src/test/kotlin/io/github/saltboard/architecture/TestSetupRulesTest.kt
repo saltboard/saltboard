@@ -45,6 +45,8 @@ class TestSetupRulesTest {
             Regex("""AppLocale\.unload\(""") to setOf("LocaleRule.kt"),
             Regex("""\bDefaultGarminRepository\(""") to setOf("GarminRepositories.kt"),
             Regex("""\bPrefetcher\(""") to setOf("Prefetchers.kt"),
+            // The rule of `junit4.v2` queues coroutines as the app does (patterns.md, "Tests").
+            Regex("""junit4\.create\w*ComposeRule""") to emptySet(),
             // Folders that outlive one test: of the whole JVM, or of an app that still writes.
             Regex("""createTemp(Directory|File)\(""") to setOf(
                 "TestContext.kt",
