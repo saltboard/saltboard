@@ -17,7 +17,6 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.text.TextLayoutResult
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
@@ -26,6 +25,7 @@ import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.units.LengthUnit
 import io.github.saltboard.data.fit.FitRuns
 import io.github.saltboard.testing.ShippedLanguageRule
+import io.github.saltboard.testing.textLayout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -85,9 +85,9 @@ class PoolIntervalsRenderTest(private val language: String, private val width: I
         val text = title.text()
         // By their first characters: joiners may stand between the others (`unbroken`).
         val times = text.indexOf('×')
-        val number = title.layout()
+        val number = title.textLayout()
             .getBoundingBox(text.indexOf(distance.number.first(), times))
-        val symbol = title.layout()
+        val symbol = title.textLayout()
             .getBoundingBox(text.indexOf(distance.unit.symbol.first(), times))
         val inOrder = if (Bidi.isRtl(Format.locale())) {
             number.left >= symbol.right
@@ -134,12 +134,6 @@ class PoolIntervalsRenderTest(private val language: String, private val width: I
 
     private fun SemanticsNode.text(): String =
         config.getOrNull(SemanticsProperties.Text).orEmpty().joinToString()
-
-    private fun SemanticsNode.layout(): TextLayoutResult {
-        val layouts = mutableListOf<TextLayoutResult>()
-        config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
-        return layouts.single()
-    }
 
     companion object {
         @JvmStatic

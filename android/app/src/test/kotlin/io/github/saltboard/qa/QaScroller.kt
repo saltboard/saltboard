@@ -33,7 +33,7 @@ class QaScroller(private val compose: ComposeTestRule, private val settle: (Int)
 
             is QaScroll.Offset -> {
                 val pixels = scroll.dp * compose.density.density
-                list.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, pixels) }
+                list.performSemanticsAction(SemanticsActions.ScrollBy) { val _ = it(0f, pixels) }
             }
 
             is QaScroll.Item -> {
@@ -55,7 +55,7 @@ class QaScroller(private val compose: ComposeTestRule, private val settle: (Int)
                         "scroll_to=${scroll.key}: no card with this key on this screen in this " +
                             "state. Keys: android/docs/qa-screenshots.md.",
                     )
-                list.performSemanticsAction(SemanticsActions.ScrollToIndex) { it(index) }
+                list.performSemanticsAction(SemanticsActions.ScrollToIndex) { val _ = it(index) }
             }
         }
         settle(SETTLE_STEPS)
@@ -84,7 +84,7 @@ class QaScroller(private val compose: ComposeTestRule, private val settle: (Int)
         val chips = parts["chips"]?.takeIf { it.positionInRoot.y < part.positionInRoot.y }
         val top = list.fetchSemanticsNode().positionInRoot.y + (chips?.size?.height ?: 0)
         val pixels = part.positionInRoot.y - top
-        list.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, pixels) }
+        list.performSemanticsAction(SemanticsActions.ScrollBy) { val _ = it(0f, pixels) }
         return true
     }
 
@@ -95,7 +95,7 @@ class QaScroller(private val compose: ComposeTestRule, private val settle: (Int)
             val range = node.config[SemanticsProperties.VerticalScrollAxisRange]
             if (range.value() >= range.maxValue()) return
             val page = node.size.height.toFloat()
-            list.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, page) }
+            list.performSemanticsAction(SemanticsActions.ScrollBy) { val _ = it(0f, page) }
             settle(PAGE_STEPS)
         }
         throw QaInputException(

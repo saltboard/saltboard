@@ -20,7 +20,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.rememberDateRangePickerState
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -34,6 +33,7 @@ import io.github.saltboard.R
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.LocalAppClock
+import io.github.saltboard.core.ui.components.rememberFullSheetState
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.components.saltboardToggleButtonShapes
 import io.github.saltboard.core.ui.haptics.SaltboardHaptic
@@ -60,7 +60,7 @@ internal fun PeriodFilterSheet(
     onCustom: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberFullSheetState()
     val scope = rememberCoroutineScope()
     fun pick(period: ActivityPeriod?) {
         onPick(period)

@@ -144,7 +144,7 @@ class TrendsArrivalsTest {
             val content = vm.state.value.content
             assertEquals(repo.errors[order.first()], content.error)
             assertFalse(content.data!!.failed.any)
-            assertEquals(6_000.0, content.data!!.steps.headline!!.value, EPS)
+            assertEquals(6_000.0, content.data.steps.headline!!.value, EPS)
         }
     }
 

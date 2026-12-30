@@ -32,6 +32,7 @@ import io.github.saltboard.data.fit.FitRuns
 import io.github.saltboard.qa.QaRequest
 import io.github.saltboard.testing.ShippedLanguageRule
 import io.github.saltboard.testing.shippedLanguages
+import io.github.saltboard.testing.textLayoutOrNull
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -282,10 +283,8 @@ class RowingSplitRenderTest(private val language: String) {
         SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult),
         useUnmergedTree = true,
     ).fetchSemanticsNodes().mapNotNull { node ->
-        val layouts = mutableListOf<TextLayoutResult>()
-        node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
         val text = node.config.getOrNull(SemanticsProperties.Text).orEmpty().joinToString()
-        layouts.singleOrNull()?.let { Drawn(text, it) }
+        node.textLayoutOrNull()?.let { Drawn(text, it) }
     }
 
     companion object {

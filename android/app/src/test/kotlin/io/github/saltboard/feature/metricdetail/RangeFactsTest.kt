@@ -49,8 +49,8 @@ class RangeFactsTest {
         assertFalse(facts.nights)
         assertEquals(7, facts.days)
         assertEquals(12_000.0, facts.change!!.recent, eps)
-        assertEquals(10_000.0, facts.change!!.before, eps)
-        assertEquals(20.0, facts.change!!.change.delta, eps)
+        assertEquals(10_000.0, facts.change.before, eps)
+        assertEquals(20.0, facts.change.change.delta, eps)
     }
 
     @Test
@@ -100,7 +100,7 @@ class RangeFactsTest {
         val facts = facts(DetailMetric.Sleep, history)!!
         assertEquals(Direction.Same, facts.change!!.change.direction)
         assertEquals(80.0, facts.score!!.recent, eps)
-        assertEquals(10.0, facts.score!!.change!!.delta, eps)
+        assertEquals(10.0, facts.score.change!!.delta, eps)
         assertNull(facts(DetailMetric.Hrv, history)!!.score)
     }
 
@@ -142,8 +142,8 @@ class RangeFactsTest {
         val facts = facts(DetailMetric.Sleep, nights, compared = false)!!
         assertNull(facts.change)
         assertEquals(80.0, facts.score!!.recent, eps)
-        assertNull(facts.score!!.before)
-        assertNull(facts.score!!.change)
+        assertNull(facts.score.before)
+        assertNull(facts.score.change)
         assertFalse(facts.hotSeason)
         assertNull(facts(DetailMetric.Steps, nights, compared = false))
     }

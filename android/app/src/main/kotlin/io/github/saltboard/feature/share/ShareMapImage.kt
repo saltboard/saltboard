@@ -97,7 +97,7 @@ suspend fun snapshotMap(
         .withLogo(false)
     val snapshotter = MapSnapshotter(context.applicationContext, options)
     return suspendCancellableCoroutine { cont ->
-        cont.invokeOnCancellation { runCatching { snapshotter.cancel() } }
+        cont.invokeOnCancellation { val _ = runCatching { snapshotter.cancel() } }
         snapshotter.start(
             { snapshot ->
                 val bitmap = snapshot.bitmap

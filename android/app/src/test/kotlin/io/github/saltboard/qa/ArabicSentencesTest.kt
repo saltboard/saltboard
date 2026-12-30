@@ -13,8 +13,6 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.text.TextMeasurer
-import androidx.compose.ui.text.font.createFontFamilyResolver
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -42,6 +40,7 @@ import io.github.saltboard.testing.outOfArabicOrder
 import io.github.saltboard.testing.settle
 import io.github.saltboard.testing.settleUntil
 import io.github.saltboard.testing.textLayout
+import io.github.saltboard.testing.textMeasurer
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -181,15 +180,14 @@ class ArabicSentencesTest(region: String, private val page: Page) {
         val nodes = compose.onAllNodes(charts, useUnmergedTree = true)
         compose.runOnUiThread {
             nodes.fetchSemanticsNodes(atLeastOneRootRequired = false).forEach { node ->
-                node.config[SemanticsActions.CustomActions].first { it.label == step }.action()
+                val next =
+                    node.config[SemanticsActions.CustomActions].first { it.label == step }
+                val _ = next.action()
             }
         }
         compose.settle(steps = 2)
-        val measurer = TextMeasurer(
-            createFontFamilyResolver(compose.activity),
-            Density(compose.activity),
-            LayoutDirection.Rtl,
-        )
+        val measurer =
+            textMeasurer(compose.activity, Density(compose.activity), LayoutDirection.Rtl)
         return nodes.fetchSemanticsNodes(atLeastOneRootRequired = false)
             .mapNotNull { it.config.getOrNull(SemanticsProperties.StateDescription) }
             .map { measurer.measure(it) }

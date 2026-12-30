@@ -154,7 +154,7 @@ private class DayPlot(
      */
     fun line(): Path = Path().apply {
         moveTo(offsets.first().x, offsets.first().y)
-        offsets.zipWithNext { a, b ->
+        offsets.zipWithNext().forEach { (a, b) ->
             val middle = (a.x + b.x) / 2
             cubicTo(middle, a.y, middle, b.y, b.x, b.y)
         }

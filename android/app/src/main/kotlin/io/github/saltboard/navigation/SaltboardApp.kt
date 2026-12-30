@@ -5,7 +5,7 @@ package io.github.saltboard.navigation
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuite
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
@@ -270,7 +270,7 @@ private fun StandardShell(
     onTab: (TopLevelDestination) -> Unit,
     content: @Composable () -> Unit,
 ) {
-    val type = NavigationSuiteScaffoldDefaults.navigationSuiteType(currentWindowAdaptiveInfo())
+    val type = NavigationSuiteScaffoldDefaults.navigationSuiteType(currentWindowAdaptiveInfoV2())
     val asRail = type != NavigationSuiteType.ShortNavigationBarCompact &&
         type != NavigationSuiteType.ShortNavigationBarMedium
     TabBarShell(

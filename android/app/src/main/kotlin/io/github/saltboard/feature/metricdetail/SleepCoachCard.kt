@@ -23,7 +23,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +46,7 @@ import io.github.saltboard.core.metric.SleepTiming
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.components.SaltboardCard
+import io.github.saltboard.core.ui.components.rememberFullSheetState
 import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
 import io.github.saltboard.core.ui.components.saltboardShape
 import io.github.saltboard.core.ui.is24HourClock
@@ -256,7 +256,7 @@ private fun TimingLine(status: SleepAlignmentStatus, text: String) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SleepCoachInfoSheet(timing: SleepTiming?, is24Hour: Boolean, onDismiss: () -> Unit) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberFullSheetState()
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,

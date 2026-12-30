@@ -35,7 +35,7 @@ class SaltboardApplication : Application() {
         container.appScope.launch {
             container.session.authState.collect { state ->
                 // Never crash the app over background scheduling.
-                runCatching {
+                val _ = runCatching {
                     when (state) {
                         AuthState.SignedIn -> FreshDataWorker.schedule(this@SaltboardApplication)
                         AuthState.SignedOut -> FreshDataWorker.cancel(this@SaltboardApplication)

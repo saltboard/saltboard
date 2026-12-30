@@ -40,14 +40,12 @@ class ScreenshotPartsTest {
 
     @Test
     fun everyCaseIsInOnePart() {
-        System.setProperty(LANGUAGES, "en, pl, ar")
-        System.setProperty(SETS, """[{}, {"screen":"week"}, {"screen":"month"}]""")
-        val expected = QaSets.parse(
-            mapOf(
-                "languages" to System.getProperty(LANGUAGES),
-                "sets" to System.getProperty(SETS),
-            ),
-        ).flatMap { it.cases() }.mapIndexed { i, case -> i to case.fileName }
+        val languages = "en, pl, ar"
+        val sets = """[{}, {"screen":"week"}, {"screen":"month"}]"""
+        System.setProperty(LANGUAGES, languages)
+        System.setProperty(SETS, sets)
+        val expected = QaSets.parse(mapOf("languages" to languages, "sets" to sets))
+            .flatMap { it.cases() }.mapIndexed { i, case -> i to case.fileName }
         val cases = parts.map { it() }
         assertEquals(expected, cases.flatten().map { it[0] to it[1] }.sortedBy { it.first as Int })
         assertEquals(listOf(3, 2, 2, 2), cases.map { it.size })
@@ -62,7 +60,7 @@ class ScreenshotPartsTest {
     @Test
     fun aBadInputIsReportedOnce() {
         System.setProperty(LANGUAGES, "xx")
-        val error = assertThrows(QaInputException::class.java) { parts.first()() }
+        val error = assertThrows(QaInputException::class.java) { val _ = parts.first()() }
         assertEquals(error.message, File(folder.root, "error.txt").readText())
         assertTrue(parts.drop(1).all { it().isEmpty() })
     }

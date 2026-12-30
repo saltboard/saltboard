@@ -19,7 +19,6 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.text.TextLayoutResult
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.SourceStatus
@@ -30,6 +29,7 @@ import io.github.saltboard.testing.ShippedLanguageRule
 import io.github.saltboard.testing.WindowSize
 import io.github.saltboard.testing.shippedLanguages
 import io.github.saltboard.testing.talkBackText
+import io.github.saltboard.testing.textLayout
 import io.github.saltboard.testing.wholeBounds
 import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
@@ -143,9 +143,7 @@ class DataSourceLineRenderTest(private val language: String) {
         config.getOrNull(SemanticsProperties.Text)?.single()?.text
 
     private fun checkWhole(where: String, node: SemanticsNode) {
-        val layouts = mutableListOf<TextLayoutResult>()
-        node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
-        val layout = layouts.single()
+        val layout = node.textLayout()
         val text = layout.layoutInput.text.text
         assertFalse("$where: $text drops lines", layout.multiParagraph.didExceedMaxLines)
         assertTrue(

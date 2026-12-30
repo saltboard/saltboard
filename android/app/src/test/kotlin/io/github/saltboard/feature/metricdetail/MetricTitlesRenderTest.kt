@@ -19,8 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
@@ -47,6 +45,7 @@ import io.github.saltboard.core.ui.titleRes
 import io.github.saltboard.qa.QaRequest
 import io.github.saltboard.testing.InWindow
 import io.github.saltboard.testing.WindowSize
+import io.github.saltboard.testing.textLayout
 import java.time.LocalDate
 import java.util.Locale
 import org.junit.Assert.assertEquals
@@ -108,8 +107,8 @@ class MetricTitlesRenderTest {
         assertEquals("the three History headers", 3, headers.size)
         val stacked = headers.map { header ->
             val (titleNode, rangeNode) = header.children
-            val titleLayout = layoutOf(titleNode)
-            val rangeLayout = layoutOf(rangeNode)
+            val titleLayout = titleNode.textLayout()
+            val rangeLayout = rangeNode.textLayout()
             assertEquals(title, titleLayout.layoutInput.text.text)
             assertWholeWords(titleLayout, locale)
             assertWholeWords(rangeLayout, locale)
@@ -221,7 +220,7 @@ class MetricTitlesRenderTest {
                 hasText(bar.title) and hasAnyAncestor(hasTestTag("bar$i")),
                 useUnmergedTree = true,
             ).fetchSemanticsNodes().single()
-            val layout = layoutOf(node)
+            val layout = node.textLayout()
             val what = "${bar.language} ${bar.fontScale}: ${bar.title}"
             assertFalse("$what is cut", layout.multiParagraph.didExceedMaxLines)
             assertTrue(
@@ -273,13 +272,6 @@ class MetricTitlesRenderTest {
     }
 
     // ---------------------------------------------------------------- shared
-
-    private fun layoutOf(node: SemanticsNode): TextLayoutResult {
-        val results = mutableListOf<TextLayoutResult>()
-        node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
-        assertEquals("one text layout", 1, results.size)
-        return results.single()
-    }
 
     /** No ellipsis, no clipped height and every line break between words ([ChoiceLabelFit]). */
     private fun assertWholeWords(layout: TextLayoutResult, locale: Locale) {

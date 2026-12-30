@@ -345,7 +345,7 @@ class PrefetchPlannerTest {
         val blocks = (item as PrefetchItem.Vo2Years).blocks
         assertEquals(readFrom.minusDays(1), blocks.first().endInclusive)
         assertEquals(readFrom.minusDays(Vo2Blocks.EMPTY_YEAR_DAYS), blocks.last().start)
-        blocks.zipWithNext { newer, older ->
+        blocks.zipWithNext().forEach { (newer, older) ->
             assertEquals(newer.start.minusDays(1), older.endInclusive)
         }
         assertEquals(emptyList<PrefetchItem>(), PrefetchPlanner.plan(focus, today, metered = true))

@@ -23,6 +23,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.testing.textLayout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -123,9 +124,7 @@ class AutoSizeNumberRenderTest {
             hasAnyAncestor(hasTestTag(tag)) and
                 SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult),
         ).fetchSemanticsNode()
-        val results = mutableListOf<TextLayoutResult>()
-        node.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(results)
-        return results.single()
+        return node.textLayout()
     }
 
     /** Width (px) of the text on one line at the size it was laid out at. */

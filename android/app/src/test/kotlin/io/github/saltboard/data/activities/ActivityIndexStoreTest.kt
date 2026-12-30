@@ -79,7 +79,7 @@ class ActivityIndexStoreTest {
             ): List<ActivityListItem> = throw GarminException.RateLimited(60)
         }
         val store = store(offline)
-        runCatching { store.sync() }
+        assertTrue(runCatching { store.sync() }.isFailure)
         assertFalse(store.index.value!!.covers(LocalDate.parse("2026-11-30")))
     }
 }

@@ -161,7 +161,7 @@ class RangeRequestsTest : DefaultGarminRepositoryTestBase() {
             val cache = KeyRecorder()
             val repo = repository(cache = cache)
             // Clipped to today, 5 December.
-            call.load(repo, days("2026-11-10", "2026-12-20"), false)
+            val _ = call.load(repo, days("2026-11-10", "2026-12-20"), false)
             val parts = arrayOf(
                 "2026-10-22" to "2026-11-18",
                 "2026-11-19" to "2026-12-03",
@@ -179,7 +179,7 @@ class RangeRequestsTest : DefaultGarminRepositoryTestBase() {
             val repo = repository()
             val range = days("2026-11-10", "2026-12-05")
             suspend fun load(refresh: Boolean = false): List<String> {
-                call.load(repo, range, refresh)
+                val _ = call.load(repo, range, refresh)
                 return asked()
             }
             val all = load()
@@ -206,7 +206,7 @@ class RangeRequestsTest : DefaultGarminRepositoryTestBase() {
             val repo = repository()
             suspend fun loadAt(millis: Long): List<String> {
                 clock = millis
-                call.load(repo, days("2026-11-18", "2026-11-18"), false)
+                val _ = call.load(repo, days("2026-11-18", "2026-11-18"), false)
                 return asked()
             }
             val yesterday = call.urls("2026-11-18" to "2026-11-18")
@@ -245,11 +245,11 @@ class RangeRequestsTest : DefaultGarminRepositoryTestBase() {
             today = LocalDate.parse("2026-12-05")
             val repo = repository()
             val start = LocalDate.parse("2026-11-30")
-            call.load(repo, DateRange(start, today), false)
+            val _ = call.load(repo, DateRange(start, today), false)
             asked()
             today = today.plusDays(1)
             val read = repo.newestCached(today) { day ->
-                call.load(repo, DateRange(start, day), false)
+                val _ = call.load(repo, DateRange(start, day), false)
                 day
             }
             assertEquals(call.key, LocalDate.parse("2026-12-05"), read)

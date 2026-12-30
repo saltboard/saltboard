@@ -42,9 +42,9 @@ class ScopeSeriesSourceTest {
         val scope = requireNotNull(ui.scope(1))
         // Inside [start + 30, start + 120], x in minutes from the run start; HR 0 is no reading.
         assertEquals(listOf(0.0, 1.0, 1.5), scope.heartRate!!.x)
-        assertEquals(listOf(90.0, 110.0, 120.0), scope.heartRate!!.y)
+        assertEquals(listOf(90.0, 110.0, 120.0), scope.heartRate.y)
         assertEquals(listOf(0.0, 0.5, 1.5), scope.speed!!.x)
-        assertEquals(7.2, scope.speed!!.y.first(), 1e-9)
+        assertEquals(7.2, scope.speed.y.first(), 1e-9)
         // Bands in minutes since the streams' start, like fitHeartRateSeries.
         assertEquals(listOf(0.5..2.0), ui.chartBands)
     }

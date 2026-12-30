@@ -39,7 +39,7 @@ class ModelShapesTest {
             """,
         )
         assertEquals(2214.0, day.calories?.burnedTotal!!, 0.0)
-        assertEquals(512.0, day.calories?.burnedActive!!, 0.0)
+        assertEquals(512.0, day.calories.burnedActive!!, 0.0)
         assertEquals(31, day.stress?.avgLevel)
         assertEquals(88, day.stress?.maxLevel)
         assertEquals("BALANCED", day.stress?.qualifier)

@@ -10,6 +10,7 @@ import java.io.File
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
@@ -335,6 +336,7 @@ class UpdateCheckerTest {
  * Runs everything that is due, including the work the code under test started in `backgroundScope`
  * (`advanceUntilIdle` alone leaves background tasks waiting).
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 private fun TestScope.settle() {
     advanceUntilIdle()
     runCurrent()

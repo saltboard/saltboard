@@ -55,6 +55,7 @@ class StringResourcesTest {
     private val res: File = listOf(File("src/main/res"), File("app/src/main/res"))
         .first { it.isDirectory }
     private val sources: File = res.resolveSibling("kotlin")
+    private val buildScript: File = res.resolve("../../../build.gradle.kts")
 
     /** A `<string>` or `<plurals>`; [items] maps a plural quantity ("" for a string) to text. */
     private data class Entry(
@@ -293,9 +294,9 @@ class StringResourcesTest {
             .joinToString("\n") { it.readText() }
         val xml = res.walkTopDown().filter { it.extension == "xml" }
             .joinToString("\n") { it.readText() } +
-            File(res.parentFile, "AndroidManifest.xml").readText() +
+            res.resolveSibling("AndroidManifest.xml").readText() +
             // The launcher label reaches the manifest through a placeholder set in the build script.
-            File(res.parentFile.parentFile.parentFile, "build.gradle.kts").readText()
+            buildScript.readText()
         val unused = english.filter { e ->
             val type = if (e.kind == "string") "string" else "plurals"
             "R.$type.${e.name}" !in code && "@$type/${e.name}" !in xml
@@ -372,7 +373,7 @@ class StringResourcesTest {
         }.toSet()
         assertEquals("locales_config.xml", shipped, configured)
 
-        val gradle = File(res.parentFile.parentFile.parentFile, "build.gradle.kts").readText()
+        val gradle = buildScript.readText()
         val filters = Regex("""localeFilters \+=\s*listOf\(([^)]*)\)""").find(gradle)
             ?.groupValues?.get(1)
             ?.let { list -> QUOTED.findAll(list).map { it.groupValues[1] }.toSet() }

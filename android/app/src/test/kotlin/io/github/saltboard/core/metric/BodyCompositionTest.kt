@@ -152,7 +152,7 @@ class BodyCompositionTest {
         assertEquals(MassDirection.DOWN, change.fatMass.direction)
         assertEquals(80.2 * 0.23 - 20.0, change.fatMass.deltaKg, eps)
         assertEquals(MassDirection.UP, change.muscle!!.direction)
-        assertEquals(1.0, change.muscle!!.deltaKg, eps)
+        assertEquals(1.0, change.muscle.deltaKg, eps)
         assertEquals(MassDirection.SAME, change.weight.direction)
         assertTrue(change.isRecomposition)
     }

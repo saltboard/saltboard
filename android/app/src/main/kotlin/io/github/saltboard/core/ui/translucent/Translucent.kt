@@ -176,7 +176,7 @@ fun TranslucentBackground(shape: Shape, modifier: Modifier = Modifier) {
     val effects = remember(density, dark) { TranslucentEffectCache() }
 
     Box(modifier.clip(shape)) {
-        if (blur && backdrop != null) {
+        if (blur) {
             Box(
                 Modifier
                     .matchParentSize()

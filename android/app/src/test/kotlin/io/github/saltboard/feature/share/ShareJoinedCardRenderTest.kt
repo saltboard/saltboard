@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -24,7 +23,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.art.SceneLight
@@ -33,6 +31,7 @@ import io.github.saltboard.core.ui.art.sportCore
 import io.github.saltboard.core.ui.art.sportSceneParts
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.data.model.OutingsEdit
+import io.github.saltboard.testing.textLayout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -136,10 +135,9 @@ class ShareJoinedCardRenderTest {
         val model = previewModel(previewCase(ShareFormat.Story, ShareMapMode.Map, parts = 2))
         compose.setContent { ShareCard(model) }
         val label = compose.activity.getString(R.string.share_metric_longest_wave)
-        val layouts = mutableListOf<TextLayoutResult>()
-        compose.onNodeWithText(label, useUnmergedTree = true).fetchSemanticsNode()
-            .config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
-        assertFalse(label, layouts.single().isLineEllipsized(0))
+        val layout = compose.onNodeWithText(label, useUnmergedTree = true).fetchSemanticsNode()
+            .textLayout()
+        assertFalse(label, layout.isLineEllipsized(0))
     }
 
     @Test
@@ -157,11 +155,10 @@ class ShareJoinedCardRenderTest {
         val model = previewModel(previewCase(ShareFormat.Story, ShareMapMode.Map, parts = 1))
         compose.setContent { ShareCard(model) }
         val label = compose.activity.getString(id)
-        val layouts = mutableListOf<TextLayoutResult>()
-        compose.onNodeWithText(label, useUnmergedTree = true).fetchSemanticsNode()
-            .config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
-        assertFalse(label, layouts.single().hasVisualOverflow)
-        assertEquals(label, 1, layouts.single().lineCount)
+        val layout = compose.onNodeWithText(label, useUnmergedTree = true).fetchSemanticsNode()
+            .textLayout()
+        assertFalse(label, layout.hasVisualOverflow)
+        assertEquals(label, 1, layout.lineCount)
     }
 
     /** The words of the riding time are long in Japanese, German and French. */

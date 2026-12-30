@@ -263,7 +263,7 @@ class JoinedModelTest {
     fun aFileFromAnotherDayKeepsItsHeartRate() {
         fun off(load: SessionLoad.Ready) = load.copy(
             fit = load.fit?.copy(
-                streams = load.fit?.streams?.let {
+                streams = load.fit.streams?.let {
                     it.copy(startEpochSeconds = it.startEpochSeconds - 86_400)
                 },
             ),

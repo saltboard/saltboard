@@ -20,7 +20,7 @@ class SummaryPagesTest {
         assertTrue("$today", pages.all { it.dayCount <= GarminLimits.DAILY_SUMMARIES_DAYS })
         assertEquals("$today", months.endInclusive, pages.first().endInclusive)
         assertTrue("$today", !pages.last().start.isAfter(months.start))
-        pages.zipWithNext { newer, older ->
+        pages.zipWithNext().forEach { (newer, older) ->
             assertEquals("$today", newer.start.minusDays(1), older.endInclusive)
         }
         assertEquals(1, months.start.dayOfMonth)
@@ -31,7 +31,7 @@ class SummaryPagesTest {
     /** Within a month nothing is asked for twice, and a new month costs one or two requests. */
     @Test
     fun aNewMonthReadsOnlyTheNewestPage() {
-        days.zipWithNext { before, today ->
+        days.zipWithNext().forEach { (before, today) ->
             val new = SummaryPages.of(today) - SummaryPages.of(before).toSet()
             val limit = if (today.dayOfMonth == 1) 2 else 0
             assertTrue("$today: $new", new.size <= limit)
@@ -40,7 +40,7 @@ class SummaryPagesTest {
 
     @Test
     fun pagesOutOfUseArePrunedAndNoOther() {
-        days.zipWithNext { before, today ->
+        days.zipWithNext().forEach { (before, today) ->
             fun keys(day: LocalDate) =
                 SummaryPages.of(day).map { "p/${it.start}/${it.endInclusive}" }.toSet()
             val leftovers = SummaryPages.leftoverKeys(today, "p").toSet()

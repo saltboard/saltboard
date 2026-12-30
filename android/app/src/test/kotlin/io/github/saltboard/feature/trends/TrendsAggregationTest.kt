@@ -242,7 +242,7 @@ class TrendsAggregationTest {
         )
         assertEquals(900.0, s.intensity.total!!, eps)
         assertEquals(900.0 / (30 / 7.0), s.intensity.perWeek!!.value, eps)
-        assertFalse(s.intensity.perWeek!!.soFar)
+        assertFalse(s.intensity.perWeek.soFar)
         assertEquals(30, s.steps.headline!!.days)
     }
 
@@ -261,7 +261,7 @@ class TrendsAggregationTest {
         assertEquals(Headline(140.0, days = 6, soFar = true), on("2026-12-07").intensity.perWeek)
         val eighth = on("2026-12-08")
         assertEquals(140.0, eighth.intensity.perWeek!!.value, eps)
-        assertFalse(eighth.intensity.perWeek!!.soFar)
+        assertFalse(eighth.intensity.perWeek.soFar)
         assertEquals(160.0, eighth.intensity.total!!, eps)
         assertEquals(31, eighth.days.size)
     }

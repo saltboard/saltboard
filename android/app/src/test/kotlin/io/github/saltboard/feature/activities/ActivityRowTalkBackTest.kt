@@ -112,7 +112,7 @@ class ActivityRowTalkBackTest {
         assertTrue(announced, spoken in announced)
         assertFalse(announced, symbol in announced)
         // The name is read first, the pace after it.
-        val name = announced.indexOf(item.activityName!!)
+        val name = announced.indexOf(item.activityName)
         assertTrue(announced, name >= 0 && name < announced.indexOf(spoken))
         val texts = row.exposedTexts()
         assertFalse(texts.toString(), texts.any { symbol in it })

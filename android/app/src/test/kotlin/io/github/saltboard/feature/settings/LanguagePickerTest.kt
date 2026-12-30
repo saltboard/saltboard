@@ -7,7 +7,6 @@ import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
@@ -21,11 +20,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.intl.LocaleList
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.Bidi
 import io.github.saltboard.testing.FakeAppLanguage
+import io.github.saltboard.testing.textLayout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -201,9 +200,7 @@ class LanguagePickerTest {
     private fun text(name: String): NameText {
         val node = compose.onNodeWithText(LanguageNames.isolated(name), useUnmergedTree = true)
             .fetchSemanticsNode()
-        val layouts = mutableListOf<TextLayoutResult>()
-        node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
-        val layout = layouts.first()
+        val layout = node.textLayout()
         return NameText(
             node.boundsInRoot,
             layout.getLineLeft(0),

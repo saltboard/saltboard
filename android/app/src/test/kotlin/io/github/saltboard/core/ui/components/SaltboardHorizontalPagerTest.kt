@@ -210,7 +210,7 @@ class SaltboardHorizontalPagerTest {
         compose.waitForIdle()
         assertEquals(2f, position(), 0.001f)
         compose.onNodeWithTag(TAG).performSemanticsAction(SemanticsActions.ScrollBy) {
-            it(-WIDTH_DP, 0f)
+            val _ = it(-WIDTH_DP, 0f)
         }
         compose.waitForIdle()
         assertEquals(1, state.currentPage)

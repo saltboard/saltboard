@@ -91,7 +91,7 @@ class ActivityFilterTalkBackTest {
             "More sports",
         )
         expected.zip(chips).forEach { (spoken, chip) -> chip.assertReadsOnly(spoken) }
-        chips.forEach { it.config[SemanticsActions.OnClick].action!!() }
+        chips.forEach { val _ = it.config[SemanticsActions.OnClick].action!!() }
         assertEquals(
             listOf("Period", "sport null", "sport Walk", "sport Run", "Sports", "clear"),
             taps,

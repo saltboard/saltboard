@@ -108,7 +108,7 @@ class SyntheticProfileTest {
         assertTrue(what, checkNotNull(hrv.lastNightAvg) in 25..82)
         val baseline = checkNotNull(hrv.baseline)
         assertTrue(what, baseline.lowUpper!! < baseline.balancedLow!!)
-        assertTrue(what, baseline.balancedLow!! < baseline.balancedUpper!!)
+        assertTrue(what, baseline.balancedLow < baseline.balancedUpper!!)
     }
 
     @Test
@@ -147,7 +147,7 @@ class SyntheticProfileTest {
         val sleep = checkNotNull(account.sleep(today))
         val day = checkNotNull(account.dailySummary(today))
         assertEquals(79.0, sleep.averageSpO2Value!!, 0.0)
-        assertTrue(checkNotNull(sleep.lowestSpO2Value) <= sleep.averageSpO2Value!!)
+        assertTrue(checkNotNull(sleep.lowestSpO2Value) <= sleep.averageSpO2Value)
         assertTrue(checkNotNull(day.lowestSpo2) <= day.averageSpo2!!)
         val default = checkNotNull(account().sleep(today))
         assertEquals(95.0, default.averageSpO2Value!!, 0.0)

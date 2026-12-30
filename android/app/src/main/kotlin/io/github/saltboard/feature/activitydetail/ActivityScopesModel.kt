@@ -349,8 +349,8 @@ fun buildLapsUi(
             heartRate = if (window) {
                 series.window(
                     ActivityDetails.KEY_HEART_RATE,
-                    startMs!!,
-                    endMs!!,
+                    startMs,
+                    endMs,
                     1.0,
                     true,
                 )
@@ -362,8 +362,8 @@ fun buildLapsUi(
             ) {
                 series.window(
                     ActivityDetails.KEY_SPEED,
-                    startMs!!,
-                    endMs!!,
+                    startMs,
+                    endMs,
                     units.speed(1.0),
                     false,
                 )

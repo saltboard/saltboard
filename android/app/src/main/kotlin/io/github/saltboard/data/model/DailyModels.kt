@@ -122,11 +122,10 @@ data class BodyBatteryV2(
             .mapNotNull { it.bodyBatteryImpact }
             .takeIf { it.isNotEmpty() }
             ?.sum()
-
-    private companion object {
-        const val SLEEP_EVENT = "SLEEP"
-    }
 }
+
+/** The type of a night's event in [BodyBatteryV2.activityEvents]. */
+private const val SLEEP_EVENT = "SLEEP"
 
 /** One Body Battery event of [BodyBatteryV2.activityEvents]: its type and its impact (points). */
 @Serializable

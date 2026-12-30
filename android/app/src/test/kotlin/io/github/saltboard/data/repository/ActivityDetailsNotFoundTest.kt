@@ -132,7 +132,7 @@ class ActivityDetailsNotFoundTest {
                 repo.activityDetails(7L)
             }.exceptionOrNull() is GarminException.Http,
         )
-        runCatching { repo.activityDetails(7L) }
+        assertTrue(runCatching { repo.activityDetails(7L) }.isFailure)
         assertEquals(2, requests.size)
     }
 

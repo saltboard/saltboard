@@ -15,12 +15,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
@@ -28,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.typographyFor
 import io.github.saltboard.data.model.GeoPoint
+import io.github.saltboard.testing.textLayout
 import java.util.Locale
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
@@ -124,9 +123,7 @@ class MapCreditRenderTest {
         assertNear("$case: bottom margin", MapCreditDefaults.bottom.value, bottom)
         assertEndMargin(case, map, credit)
 
-        val results = mutableListOf<TextLayoutResult>()
-        node.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(results)
-        val layout = results.single()
+        val layout = node.textLayout()
         val text = layout.layoutInput.text.text
         assertEquals("©\u00A0OpenFreeMap ©\u00A0OpenMapTiles ©\u00A0OpenStreetMap", text)
         val direction = layout.getParagraphDirection(0)

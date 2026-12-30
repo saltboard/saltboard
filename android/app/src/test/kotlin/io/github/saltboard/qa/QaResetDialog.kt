@@ -36,7 +36,9 @@ class QaResetDialog(private val compose: ComposeTestRule, private val settle: (I
         val top = compose.onNodeWithTag(RESET_ROW_TAG).fetchSemanticsNode().positionInRoot.y
         val page = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange) and
             hasAnyDescendant(hasTestTag(RESET_ROW_TAG))
-        compose.onNode(page).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, top) }
+        compose.onNode(page).performSemanticsAction(SemanticsActions.ScrollBy) {
+            val _ = it(0f, top)
+        }
         settle(STEPS)
         compose.onNodeWithTag(RESET_ROW_TAG).performSemanticsAction(SemanticsActions.OnClick)
         settle(STEPS)

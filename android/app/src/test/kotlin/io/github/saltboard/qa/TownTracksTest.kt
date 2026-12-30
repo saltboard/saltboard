@@ -99,7 +99,7 @@ class TownTracksTest {
         val moving = steps.count { it > DRIFT_MPS }
         assertEquals(1.0, moving / item.movingDuration!!, 0.02)
         // The boat is fastest on the way to a wave, not on it.
-        assertTrue(session.maxSpeed!! < item.maxSpeed!!)
+        assertTrue(session.maxSpeed!! < item.maxSpeed)
     }
 
     @Test

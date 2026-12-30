@@ -20,7 +20,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,6 +40,7 @@ import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.activityTypeLabel
 import io.github.saltboard.core.ui.components.ChoiceChip
 import io.github.saltboard.core.ui.components.SaltboardContainedLoadingIndicator
+import io.github.saltboard.core.ui.components.rememberFullSheetState
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.haptics.choosing
 import io.github.saltboard.core.ui.sportName
@@ -67,7 +67,7 @@ internal fun SportsFilterSheet(
     onClear: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberFullSheetState()
     val hide = rememberHide(sheetState, onDismiss)
     ModalBottomSheet(
         onDismissRequest = onDismiss,

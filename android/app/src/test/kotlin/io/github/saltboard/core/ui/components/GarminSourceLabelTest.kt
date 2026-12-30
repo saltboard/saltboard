@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.testing.textLayout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -181,11 +182,7 @@ class GarminSourceLabelTest {
         ).fetchSemanticsNode()
     }
 
-    private fun layout(tag: String): TextLayoutResult {
-        val results = mutableListOf<TextLayoutResult>()
-        textNode(tag).config[SemanticsActions.GetTextLayoutResult].action!!.invoke(results)
-        return results.single()
-    }
+    private fun layout(tag: String): TextLayoutResult = textNode(tag).textLayout()
 
     /** What the screen shows. */
     private fun shownText(): String = layout(TAG).layoutInput.text.text

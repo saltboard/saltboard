@@ -21,7 +21,7 @@ class SharePaletteTest {
     private fun contrast(a: Color, b: Color): Double {
         val la = a.luminance() + 0.05
         val lb = b.luminance() + 0.05
-        return max(la, lb).toDouble() / min(la, lb)
+        return max(la, lb) / min(la, lb)
     }
 
     private val lights = SceneLight.entries

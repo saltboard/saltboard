@@ -133,9 +133,10 @@ private fun CardColumn(
     val room = constraints.maxHeight - texts.sumOf { it.height + gapPx }
     val top = measurables.first().measure(Constraints.fixed(width, topHeight(room)))
     layout(width, constraints.maxHeight) {
-        (listOf(top) + texts).fold(0) { y, placeable ->
+        var y = 0
+        for (placeable in listOf(top) + texts) {
             placeable.placeRelative(0, y)
-            y + placeable.height + gapPx
+            y += placeable.height + gapPx
         }
     }
 }

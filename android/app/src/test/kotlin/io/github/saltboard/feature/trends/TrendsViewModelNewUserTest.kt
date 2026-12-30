@@ -60,7 +60,7 @@ class TrendsViewModelNewUserTest {
                 error = null,
                 failedAny = false,
                 newUser = PeriodHint.isNewUser(
-                    state.content.data?.baselineHasData,
+                    state.content.data.baselineHasData,
                     state.anyActivityEver,
                 ),
             ),

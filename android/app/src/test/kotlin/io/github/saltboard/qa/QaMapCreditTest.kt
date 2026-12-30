@@ -10,15 +10,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
-import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.createFontFamilyResolver
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -39,6 +35,8 @@ import io.github.saltboard.navigation.TopLevelDestination
 import io.github.saltboard.testing.LocaleRule
 import io.github.saltboard.testing.settle
 import io.github.saltboard.testing.settleUntil
+import io.github.saltboard.testing.textLayout
+import io.github.saltboard.testing.textMeasurer
 import java.io.File
 import java.util.Locale
 import org.junit.Assert.assertEquals
@@ -134,11 +132,7 @@ class QaMapCreditTest {
     /** Line by line: the lines of the share image are of different length. */
     @Test
     fun everyLineOfTheFictionalCreditIsAsWideAsTheRealOne() {
-        val measurer = TextMeasurer(
-            createFontFamilyResolver(compose.activity),
-            Density(1f, 1f),
-            LayoutDirection.Ltr,
-        )
+        val measurer = textMeasurer(compose.activity, Density(1f, 1f), LayoutDirection.Ltr)
         fun widths(text: String, style: TextStyle): List<Float> =
             measurer.measure(text, style).let { layout ->
                 List(layout.lineCount) { layout.getLineRight(it) - layout.getLineLeft(it) }
@@ -184,11 +178,8 @@ class QaMapCreditTest {
                 }
             }
         }
-        val lines = compose.onAllNodesWithTag(MAP_CREDIT_TAG).fetchSemanticsNodes().map { node ->
-            val results = mutableListOf<TextLayoutResult>()
-            node.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(results)
-            results.single().lineCount
-        }
+        val lines = compose.onAllNodesWithTag(MAP_CREDIT_TAG).fetchSemanticsNodes()
+            .map { it.textLayout().lineCount }
         assertEquals(2 * cases.size, lines.size)
         val differing = cases.zip(lines.chunked(2)).filter { (_, two) -> two[0] != two[1] }
         assertEquals(emptyList<Any>(), differing)

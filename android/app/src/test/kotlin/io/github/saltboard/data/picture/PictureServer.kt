@@ -63,7 +63,7 @@ internal class PictureServer(private val answer: (List<String>, OutputStream) ->
             val connection = runCatching { socket.accept() }.getOrNull() ?: break
             thread(isDaemon = true) {
                 // The app hangs up in the middle of what it does not want.
-                runCatching {
+                val _ = runCatching {
                     connection.use {
                         val lines = it.getInputStream().bufferedReader().let { reader ->
                             generateSequence { reader.readLine()?.takeIf(String::isNotEmpty) }

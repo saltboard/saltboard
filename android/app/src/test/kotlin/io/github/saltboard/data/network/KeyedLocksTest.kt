@@ -5,6 +5,7 @@ package io.github.saltboard.data.network
 
 import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -13,6 +14,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** One lock per key while it is used, none left afterwards: the map stays as small as the work. */
+@OptIn(ExperimentalCoroutinesApi::class)
 class KeyedLocksTest {
     @Test
     fun callersOfOneKeyRunOneAfterAnotherAndTheLockIsDroppedAfterwards() = runTest {

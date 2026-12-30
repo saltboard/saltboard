@@ -5,10 +5,13 @@ package io.github.saltboard.core.ui.components
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -84,17 +87,25 @@ fun SwitchListItem(
         ) { Text(title) }
     } else {
         ListItem(
-            headlineContent = { Text(title) },
-            supportingContent = supporting,
-            leadingContent = besideStart,
-            trailingContent = besideEnd,
-            colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
             modifier = Modifier
                 .clip(MaterialTheme.shapes.large)
                 .toggleable(value = checked, role = Role.Switch, onValueChange = change),
-        )
+            leadingContent = besideStart?.let {
+                { Box(Modifier.padding(end = SaltboardSpacing.xxs)) { it() } }
+            },
+            supportingContent = supporting,
+            trailingContent = besideEnd?.let {
+                { Box(Modifier.padding(start = SaltboardSpacing.xxs)) { it() } }
+            },
+            colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
+            contentPadding = STANDALONE_PADDING,
+        ) { Text(title) }
     }
 }
+
+/** Without a tile around it, the row has a little more air than one in a group. */
+private val STANDALONE_PADDING =
+    PaddingValues(horizontal = SaltboardSpacing.m, vertical = SaltboardSpacing.s)
 
 /** The [hint]; with [below] also the line of the [icon] and the [switch] under it. */
 @Composable

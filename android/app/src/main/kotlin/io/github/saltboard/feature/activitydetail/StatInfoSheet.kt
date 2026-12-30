@@ -14,7 +14,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +35,7 @@ import io.github.saltboard.core.ui.art.ComparisonUnit
 import io.github.saltboard.core.ui.art.MetricGlyph
 import io.github.saltboard.core.ui.art.MetricIcon
 import io.github.saltboard.core.ui.art.MetricIcons
+import io.github.saltboard.core.ui.components.rememberFullSheetState
 import io.github.saltboard.core.ui.readInWords
 import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
@@ -79,7 +79,7 @@ fun StatTileIcon(glyph: MetricGlyph, surfArt: Boolean, size: Dp = 18.dp) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StatInfoSheet(item: StatItem, surfArt: Boolean, onDismiss: () -> Unit) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberFullSheetState()
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
