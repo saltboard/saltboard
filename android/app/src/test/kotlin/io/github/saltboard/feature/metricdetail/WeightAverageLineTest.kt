@@ -179,7 +179,7 @@ class WeightAverageLineTest {
         assertLine("81.5 kilograms")
         // The line alone counts them.
         compose.onAllNodesWithContentDescription("Maximum, 80.0 kilograms").assertCountEquals(1)
-        compose.onAllNodesWithText("2 weigh-ins").assertCountEquals(1)
+        compose.onAllNodesWithContentDescription("2 weigh-ins").assertCountEquals(1)
     }
 
     /** A line of the days that are there is drawn while others load. */
