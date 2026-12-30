@@ -34,7 +34,7 @@ class PrivacyTextTest {
                 val text = (0 until list.length).map { list.item(it) as Element }
                     .single { it.getAttribute("name") == name }
                     .textContent
-                file.parentFile.name to text
+                file.parentFile!!.name to text
             }
 
     @Test
