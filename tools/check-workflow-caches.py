@@ -11,7 +11,8 @@
  2. The cache of a branch holds only what the code of that branch wrote: a job that checks out another commit than
     the one its run is on (`ref` or `repository` of actions/checkout) has `cache-mode: read` or `none`.
  3. A job with `cache-mode: none` calls only workflows of this repository whose jobs all have `none`: GitHub refuses to
-    start the run otherwise, also when the job with the cache would be skipped.
+    start the run when one of them has `read`, even if that job would be skipped. The check is stricter than that: it
+    also reports a called job without the key.
  4. Every `cache-mode` has a known value (actionlint does not know the key: .github/actionlint.yaml).
 
 GitHub enforces `cache-mode` through the job's cache token, whatever runs in the job:
@@ -100,7 +101,8 @@ def other_commit(step):
 
 
 def called_with_cache(root, job):
-    """The jobs of the workflow of this repository that the job calls, without those that have `cache-mode: none`."""
+    """The jobs of the workflow of this repository that the job calls, without those that have `cache-mode: none`
+    (rule 3)."""
     local = re.fullmatch(r"(?:\./|\$/)(\.github/workflows/[^/@]+)", job.get("uses", ""))
     called = load(root / local[1]) if local and (root / local[1]).is_file() else {}
     return [name for name, inner in mapping(called.get("jobs")).items()

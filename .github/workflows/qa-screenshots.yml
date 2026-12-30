@@ -184,4 +184,5 @@ jobs:
         toJSON(inputs.seed || ''), toJSON(inputs.values || ''), toJSON(inputs.scroll_to || ''),
         toJSON(inputs.sets || '')) }}
       artifact_name: qa-screenshots-${{ github.run_id }}
-      gradle_cache: main
+      # A fork renders without the cache: qa-render.yml refuses `main` outside this repository.
+      gradle_cache: ${{ github.repository == 'saltboard/saltboard' && 'main' || 'none' }}

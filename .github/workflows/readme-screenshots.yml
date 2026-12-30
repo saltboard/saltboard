@@ -97,7 +97,8 @@ jobs:
       sha: ${{ github.sha }}
       settings: ${{ needs.settings.outputs.settings }}
       artifact_name: readme-screenshots-rendered-${{ github.run_id }}
-      gradle_cache: main
+      # A fork renders without the cache: qa-render.yml refuses `main` outside this repository.
+      gradle_cache: ${{ github.repository == 'saltboard/saltboard' && 'main' || 'none' }}
 
   prepare:
     name: Prepare

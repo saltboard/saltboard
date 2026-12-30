@@ -26,8 +26,9 @@ import time
 import unittest
 import zipfile
 
-WORKFLOW = (pathlib.Path(__file__).resolve().parent.parent / ".github/workflows/qa-render.yml").read_text("utf-8")
-WORKFLOW_CI = (pathlib.Path(__file__).resolve().parent.parent / ".github/workflows/ci.yml").read_text("utf-8")
+GITHUB = pathlib.Path(__file__).resolve().parent.parent / ".github"
+WORKFLOW = (GITHUB / "workflows/qa-render.yml").read_text("utf-8")
+WORKFLOW_CI = (GITHUB / "workflows/ci.yml").read_text("utf-8")
 JAR = b"synthetic jar"
 POM = b"<project/>"
 JAR_PATH = f"files-2.1/group.id/name/1.0/{'a' * 40}/name-1.0.jar"
@@ -324,6 +325,12 @@ class StoreTest(unittest.TestCase):
                 self.assertFalse(self.inputs(value, repository=repository, cache="main"))
         for cache in ("", "read", "main\nnone"):
             self.assertFalse(self.inputs("none", repository="saltboard/saltboard", cache=cache))
+
+    def test_a_fork_renders_without_the_cache_instead_of_being_refused(self):
+        self.assertTrue(self.inputs("none", repository="fork/saltboard", cache="none"))
+        for name in ("qa-screenshots.yml", "readme-screenshots.yml"):
+            passed = re.findall(r"^      gradle_cache: (.+)$", (GITHUB / "workflows" / name).read_text("utf-8"), re.MULTILINE)
+            self.assertEqual(passed, ["${{ github.repository == 'saltboard/saltboard' && 'main' || 'none' }}"], name)
 
     def test_a_call_of_another_repository_gets_the_job_without_a_cache(self):
         render, cached = WORKFLOW.split("\njobs:\n")[1].split("\n  render-cached:\n")

@@ -421,6 +421,7 @@ It publishes nothing and has no outputs: the caller knows the artifact name, bec
 | `artifact_name` | Name of the artifact with the images: letters, digits, `.`, `_`, `-`, at most 100; a failed render also uploads the test reports as `<artifact_name>-reports` | required |
 | `retention_days` | Days the artifacts are kept, 1 to 90 | `14` |
 | `dependency_store` | The [dependency store](#dependency-store): `none`; `<artifact id>@sha256:<digest>`, an artifact of the calling repository; or `write`, only for the QA media repository's store workflow | `none` |
+| `gradle_cache` | `main` takes the dependencies from the [Gradle cache of `main`](#dependency-store), read only; only for a call from `saltboard/saltboard` and without a dependency store, refused otherwise | `none` |
 
 A caller in another repository:
 
@@ -436,11 +437,16 @@ jobs:
       artifact_name: qa-screenshots-${{ github.run_id }}
 ```
 
-- **Security.** The job has `contents: read`, gets no secrets, uses no Actions cache (`cache-mode: none`; the
-  [dependency store](#dependency-store) is an artifact instead) and checks out only `saltboard/saltboard`, by
-  SHA. Inside a called workflow `github.*` is the caller's context, so it relies on no event, except to refuse who may
-  write a dependency store. Inputs reach the shell only through environment variables. In this repository `sha`
-  must also be the commit of the calling run (`github.sha`), so a run renders only the code of the branch it is on.
+- **Security.** The job has `contents: read`, gets no secrets, can save no Actions cache and checks out only
+  `saltboard/saltboard`, by SHA. Called from another repository it reads no cache either (`cache-mode: none`; the
+  [dependency store](#dependency-store) is an artifact instead); called from this one with `gradle_cache: main` it reads
+  the Gradle cache of `main` (`cache-mode: read`). Inside a called workflow `github.*` is the caller's context, so it
+  relies on no event, except to refuse who may write a dependency store. Inputs reach the shell only through environment
+  variables. In this repository `sha` must also be the commit of the calling run (`github.sha`), so a run renders only
+  the code of the branch it is on.
+- **The caller's `cache-mode`.** The calling job has `cache-mode: read` or leaves the key out. With `cache-mode: none`,
+  on the job or, when the job has no such key, on its workflow, GitHub does not start the run, because one of the two
+  jobs of `qa-render.yml` has `read`, even when that job would be skipped.
 - **Which commits.** Before anything of the commit is checked out, the render checks that it belongs to
   `saltboard/saltboard`, so every caller is protected. Forks share its object store, so a commit that GitHub serves
   under its name proves nothing; the render accepts only:
@@ -494,23 +500,26 @@ removes these downloads:
 - **Without it.** A missing, expired or refused store never fails a render: a warning says why, and Gradle downloads
   everything.
 
-**This repository's own renders** (**QA screenshots** and [README screenshots](../../docs/screenshots/README.md)) need no
-store: they pass `gradle_cache: main`, and `qa-render.yml` takes the dependencies from the Gradle cache that CI saves on `main`.
-The entry of the test job holds what a render resolves, Robolectric's framework included.
+**This repository's own renders** (**QA screenshots** and [README screenshots](../../docs/screenshots/README.md)) need
+no store: they pass `gradle_cache: main` (in a fork `none`, so a render there downloads everything), and `qa-render.yml`
+takes the dependencies from the Gradle cache that CI saves on `main`. The entry of the test job holds what a render
+resolves, Robolectric's framework included.
 
 - **Only for calls from this repository.** Its job `render-cached` has `cache-mode: read`, so GitHub lets nothing in it save a
   cache. Every other call runs the job `render` with `cache-mode: none`. They are two jobs with the same steps because GitHub
   accepts no expression as `cache-mode`.
 - **What it trusts.** A run sees the caches of its own branch and of `main`, and the cache of `main` holds only what builds of
   `main` wrote ([rules](release-signing.md#3-rules)). Gradle checks every dependency file against `verification-metadata.xml`.
+  The cache also holds Gradle's build cache, transforms and generated jars, which no checksum covers. They are safe to use
+  only because nothing but builds of `main` writes that cache.
 - **Without a cache** a warning says so, and Gradle downloads everything.
 
-**Why an artifact and not a cache for the QA media repository.** It renders pull requests from forks too. A cache belongs to a branch and does not say which run wrote it, and it is
-unpacked before any check. An artifact belongs to one run, so the caller can check who made it: a successful run of the
-store workflow, on `main` of its own repository, at a commit of `main`. The digest then ties the download to that
-artifact. This relies on GitHub keeping the artifacts of runs apart: that a run cannot add an artifact to another run
-is not tested here, so the caller also requires that the artifact is the only store of its run and was uploaded while
-that run went on.
+**Why an artifact and not a cache for the QA media repository.** It renders pull requests from forks too. A cache
+belongs to a branch and does not say which run wrote it, and it is unpacked before any check. An artifact belongs to one
+run, so the caller can check who made it: a successful run of the store workflow, on `main` of its own repository, at a
+commit of `main`. The digest then ties the download to that artifact. This relies on GitHub keeping the artifacts of
+runs apart: that a run cannot add an artifact to another run is not tested here, so the caller also requires that the
+artifact is the only store of its run and was uploaded while that run went on.
 
 **What the checksums do not cover.** Gradle's index has no checksums. Someone who could change it in the store could make
 Gradle take another version of a dependency, but only one whose files `verification-metadata.xml` lists; changed jars
