@@ -323,6 +323,8 @@ def run_5k() -> None:
     # Seconds per lap, and by how much its four quarters differ.
     laps = [[(p // 4 + q, 250.0) for q in (2, -1, -2, 1)] for p in (352, 344, 336, 348, 328)] + [[(78, 230.0)]]
     pieces = [(sec, dist / sec) for lap in laps for sec, dist in lap]
+    total = sum(dist for lap in laps for _, dist in lap)
+    kcal = 385  # of the whole run, shared out by distance
 
     def hr(t: int) -> int:
         # Up in the first five minutes, then slowly on.
@@ -337,9 +339,10 @@ def run_5k() -> None:
     for i, lap in enumerate(laps):
         seconds, dist = sum(sec for sec, _ in lap), sum(m for _, m in lap)
         beats = [hr(x) for x in range(t, t + seconds)]
+        burned = round(kcal * (d + dist) / total) - round(kcal * d / total)
         steps = [alt(d + x + 10) - alt(d + x) for x in range(0, int(dist), 10)]
         w.message(2, LAP, {253: fit_start + t + seconds, 254: i, 2: fit_start + t, 7: seconds * 1000, 8: seconds * 1000,
-                           9: int(round(dist * 100)), 11: 72, 13: int(round(dist / seconds * 1000)),
+                           9: int(round(dist * 100)), 11: burned, 13: int(round(dist / seconds * 1000)),
                            15: round(sum(beats) / len(beats)), 16: max(beats),
                            21: round(sum(x for x in steps if x > 0)), 22: round(-sum(x for x in steps if x < 0)),
                            23: 0, 24: 2 if i < 5 else 7})
@@ -348,6 +351,7 @@ def run_5k() -> None:
     w.define(3, 18, SESSION)
     w.message(3, SESSION, {253: fit_start + t, 5: 1, 6: 0})
     write_zip("fit_run_5k_synthetic.zip", w.file())
+    print(f"run 5k: {kcal} kcal")
     print_totals("run 5k", d, t, [alt(x) for x in range(0, int(d), 10)], [hr(x) for x in range(t + 1)])
 
 
@@ -392,7 +396,8 @@ def pool_yards() -> None:
 
 def pool_swim(name: str, day: int, length_m: float, unit: int, intervals: list[list[int]], rest: int = 30,
               strokes: int = 10) -> None:
-    """A pool swim: `intervals` = the seconds of each length, between them laps of `rest` seconds with one idle length."""
+    """A pool swim: `intervals` = the seconds of each length, between them laps of `rest` seconds, each one idle
+    length."""
     start = fictional_start(name, day)
     w, fit_start = track_writer(start)
     w.define(2, 101, LENGTH)
@@ -633,6 +638,7 @@ def ride() -> None:
     d, t, clock = 0.0, 0, 0  # t: seconds in motion; clock: with the pause
     beats: list[int] = []
     laps: list[tuple[int, int, float]] = []  # start, seconds, meters
+    top_speed = 0.0
     lap_start, lap_d = 0, 0.0
     while True:
         up = math.sin(2 * math.pi * d / hill)  # the slope: 1 is the steepest way up, -1 the steepest way down
@@ -645,6 +651,7 @@ def ride() -> None:
                                      2: altitude_raw(alt(d)), 3: bpm, 4: round(84 - 6 * up), 5: int(round(d * 100)),
                                      53: 0, 73: int(round(v * 1000))})
         beats.append(bpm)
+        top_speed = max(top_speed, v)
         if d >= total or (d >= half and not laps):
             w.message(3, EVENT, {253: fit_start + clock, 0: 0, 1: 4 if d >= total else 1})  # timer stop
             laps.append((lap_start, clock - lap_start, d - lap_d))
@@ -659,14 +666,15 @@ def ride() -> None:
     w.define(5, 19, LAP)
     for i, (at, seconds, meters) in enumerate(laps):
         w.message(5, LAP, {253: fit_start + at + seconds, 254: i, 2: fit_start + at, 7: seconds * 1000,
-                           8: seconds * 1000, 9: int(round(meters * 100)), 13: int(round(meters / seconds * 1000)), 23: 0, 24: 0})
+                           8: seconds * 1000, 9: int(round(meters * 100)), 13: int(round(meters / seconds * 1000)),
+                           23: 0, 24: 0})
     w.define(6, 216, TIME_IN_ZONE)
     w.message(6, TIME_IN_ZONE, {253: fit_start + clock, 0: 18, 1: 0, 2: zones, 6: zone_tops, 11: 190})
     w.define(7, 18, SESSION)
     w.message(7, SESSION, {253: fit_start + clock, 5: 2, 6: 7})
     write_zip("fit_ride_synthetic.zip", w.file())
     print_totals("ride", d, t, [alt(x) for x in range(0, int(d), 10)], beats)
-    print("ride: laps", laps, "zones", zones)
+    print("ride: laps", laps, "zones", zones, f"top speed {top_speed:.3f} m/s")
 
 
 if __name__ == "__main__":
