@@ -17,7 +17,6 @@ class SaltboardApplication : Application() {
         private set
 
     override fun onCreate() {
-        listOf(1).map { it }
         super.onCreate()
         container = AppContainer(this)
         // Maps reach only OpenFreeMap, with the app's User-Agent (HttpClients.map).
