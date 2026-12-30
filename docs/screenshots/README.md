@@ -20,6 +20,7 @@ licences (CC BY 4.0) are in [NOTICE](../../NOTICE).
 | `me-light`, `me-dark` | Me, with VO2max over three years |
 | `share-image` | The image a shared run becomes (Story, the default style Time of day, at noon), with its route in the invented town; it looks the same in light and dark |
 
+Today, Trends and Activities show the same made-up person, so a day has the same numbers in all three.
 All are in English, in the app's default look, with metric units and a 24-hour clock, on a phone of 411 × 891 dp. The README
 shows the light or the dark image by the reader's theme; a tap on it opens its file here, the light one of a pair, in full size.
 
