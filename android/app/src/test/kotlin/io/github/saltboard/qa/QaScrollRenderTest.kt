@@ -120,7 +120,7 @@ class QaScrollRenderTest {
     @Test
     fun theFilteredActivitiesListShowsTheNewestActivity() {
         val account = render("activities-filtered")
-        assertTrue(onScreen(account.activities.first().type.title))
+        assertTrue(onScreen(checkNotNull(account.activities.first().name)))
     }
 
     @Test
@@ -152,7 +152,7 @@ class QaScrollRenderTest {
         "week", "month" -> compose.activity.getString(R.string.today_steps_title)
         "day" -> compose.activity.getString(R.string.today_body_battery_title)
         "settings" -> compose.activity.getString(R.string.settings_units_item)
-        "activities-filtered" -> account.activities.first().type.title
+        "activities-filtered" -> checkNotNull(account.activities.first().name)
         "licence-text" -> "1. Definitions."
         else -> error("no content for $screen")
     }

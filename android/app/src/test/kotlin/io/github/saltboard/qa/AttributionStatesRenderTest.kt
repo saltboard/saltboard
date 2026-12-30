@@ -122,7 +122,7 @@ class AttributionStatesRenderTest(
         val strings = compose.activity
         return when (screen) {
             "today", "week", "month" -> strings.getString(R.string.today_steps_title)
-            "activities" -> account.activities.first().type.title
+            "activities" -> checkNotNull(account.activities.first().name)
             "me" -> strings.getString(R.string.today_vitals_rhr)
             ACTIVITY_DETAIL -> strings.getString(R.string.act_stat_avg_pace)
             else -> "Bedtime " // The night's line, metric_bed_wake.
