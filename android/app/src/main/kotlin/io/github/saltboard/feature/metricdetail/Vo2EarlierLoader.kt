@@ -89,7 +89,7 @@ internal class Vo2EarlierLoader(
                 error = part.errorOrNull
                 val history = part.valueOrNull ?: break
                 found = found + (history to block)
-                if (session != null) depth?.remember(block.start, session)
+                if (session != null) depth.remember(block.start, session)
             }
             publish(found, error)
         }

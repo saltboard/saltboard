@@ -262,7 +262,7 @@ class ActivityDetailViewModelTest {
         advanceUntilIdle()
         val state = vm.state.value
         assertTrue("the track stays", state.data!!.ui.hasTrack)
-        assertNull(state.data!!.detailsNotice)
+        assertNull(state.data.detailsNotice)
         assertEquals("the pull reports it", offline, state.error)
         assertFalse(state.isRefreshing)
     }
@@ -312,7 +312,7 @@ class ActivityDetailViewModelTest {
         val state = vm.state.value
         assertNull("a details 404 is not \"Not available for this account\"", state.error)
         assertTrue("the track stays", state.data!!.ui.hasTrack)
-        assertEquals(DetailsState.Loaded, state.data!!.detailsState)
+        assertEquals(DetailsState.Loaded, state.data.detailsState)
         assertFalse(state.isRefreshing)
     }
 

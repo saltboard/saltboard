@@ -228,6 +228,7 @@ class SessionManagerTest {
  * Runs everything that is due, including the work the code under test started in `backgroundScope`
  * (`advanceUntilIdle` alone leaves background tasks waiting).
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 private fun TestScope.settle() {
     advanceUntilIdle()
     runCurrent()

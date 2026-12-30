@@ -93,7 +93,7 @@ class ActivityRunScopeTest {
         assertTrue(scope.stats.first { it.label == R.string.act_stat_avg_hr }.dimmed)
         // Only rows inside [start, end], x in minutes from the run start.
         assertEquals(listOf(0.0, 1.0, 1.75), scope.heartRate!!.x)
-        assertEquals(listOf(90.0, 100.0, 95.0), scope.heartRate!!.y)
+        assertEquals(listOf(90.0, 100.0, 95.0), scope.heartRate.y)
         assertEquals(18.0, scope.speed!!.y.first(), 1e-9)
         assertEquals(java.time.LocalTime.of(18, 31, 17), scope.startLocal)
         assertEquals(java.time.LocalTime.of(18, 33, 2), scope.endLocal)

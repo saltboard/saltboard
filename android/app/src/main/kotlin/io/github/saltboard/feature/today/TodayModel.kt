@@ -222,7 +222,7 @@ object TodayModelBuilder {
             summaryPart == null -> Section.Loading
 
             spo2 != null -> Section.Shown(
-                Spo2Model(spo2, summary?.lowestSpo2?.positiveOrNull()),
+                Spo2Model(spo2, summary.lowestSpo2?.positiveOrNull()),
             )
 
             else -> Section.Hidden

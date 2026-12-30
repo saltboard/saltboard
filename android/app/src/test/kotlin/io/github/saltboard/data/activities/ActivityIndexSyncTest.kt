@@ -133,10 +133,10 @@ class ActivityIndexSyncTest {
         }
         assertTrue(failed.isFailure)
         assertEquals(20, progress!!.entries.size)
-        assertFalse(progress!!.complete)
+        assertFalse(progress.complete)
         // Next time the incomplete index is read to the end even though page 1 is all known.
         search.failAtOffset = null
-        val done = sync(progress!!, search)
+        val done = sync(progress, search)
         assertTrue(done.complete)
         assertEquals(25, done.entries.size)
     }

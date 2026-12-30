@@ -102,7 +102,7 @@ class TrendsComparisonTest {
         assertTrue(s.steps.todayInTotal)
         assertEquals(1_000.0, s.steps.perDay[2]!!, eps)
         assertTrue(s.changes!!.rows.all { it.change.direction == Direction.Up })
-        assertEquals(ComparedDays(DateRange(week.start, d("2026-11-24"))), s.changes!!.days)
+        assertEquals(ComparedDays(DateRange(week.start, d("2026-11-24"))), s.changes.days)
     }
 
     /** Goal days are the completed days, and today once nothing can take the goal away. */
@@ -281,7 +281,7 @@ class TrendsComparisonTest {
         val eighth = on("2026-12-08")
         val row = eighth.row(ComparedKind.Intensity)!!
         assertFalse(eighth.intensity.perWeek!!.soFar)
-        assertEquals(eighth.intensity.perWeek!!.value, row.recent, eps)
+        assertEquals(eighth.intensity.perWeek.value, row.recent, eps)
     }
 
     @Test

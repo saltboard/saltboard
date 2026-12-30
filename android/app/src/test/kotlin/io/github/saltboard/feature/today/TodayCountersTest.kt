@@ -57,7 +57,7 @@ class TodayCountersTest {
         assertEquals(55, model.level)
         assertEquals(14 + 10 / 60.0, model.levelAt!!, 1e-9)
         // The curve runs on to the level it stands under.
-        assertEquals(DayPoint(model.levelAt!!, 55.0), model.curve.last())
+        assertEquals(DayPoint(model.levelAt, 55.0), model.curve.last())
         assertEquals(3, model.curve.size)
         assertEquals(6.0, model.highAt!!, 1e-9)
         assertEquals(11.5, model.lowAt!!, 1e-9)

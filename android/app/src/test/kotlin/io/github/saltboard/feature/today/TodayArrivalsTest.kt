@@ -139,7 +139,7 @@ class TodayArrivalsTest {
             val content = vm.state.value.content
             assertEquals(repo.errors[order.first()], content.error)
             assertEquals(1_000, content.data!!.steps.count)
-            assertEquals(40, content.data!!.vitals.hrv?.lastNight)
+            assertEquals(40, content.data.vitals.hrv?.lastNight)
         }
     }
 
@@ -336,7 +336,7 @@ class TodayArrivalsTest {
         assertTrue(waiting.content.isRefreshing && waiting.isUserRefresh)
         assertNull(waiting.content.error)
         assertEquals(1_000, waiting.content.data!!.steps.count)
-        assertTrue(DayTile.Vitals in waiting.content.data!!.loading)
+        assertTrue(DayTile.Vitals in waiting.content.data.loading)
 
         repo.errors.clear()
         release(repo, slow)
