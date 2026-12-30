@@ -46,7 +46,8 @@ A language that must be set before the activity starts goes around the compose r
 - **The compose rule is the one of `androidx.compose.ui.test.junit4.v2`**. It queues coroutines until the test's clock
   runs them: `waitForIdle`, `runOnIdle` and every search for a node do that, `mainClock.advanceTimeBy` and
   `testing/Settle.kt` do it while `autoAdvance` is off. A check that something does **not** happen comes after one of
-  them, or it passes because nothing has run yet.
+  them, or it passes because nothing has run yet. The rule also starts every test in touch mode, where a button takes
+  no focus: a test of the keyboard asks for `InputMode.Keyboard` first (`KeyboardFocusTest`).
 - **`folder.root` exists only once the test runs**: a property that needs it is a getter or `by lazy`.
 - **Not**: `Dispatchers.setMain`, `AppLocale.unload` or a temporary folder by hand, a `try`/`finally` that restores the
   locale, a base class where a rule or builder does, the compose rule outside `v2`. `TestSetupRulesTest` finds the calls

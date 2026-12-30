@@ -11,8 +11,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -69,6 +72,7 @@ class ArrangeTodayTest {
     private var state by mutableStateOf(ArrangeTodayUiState(TodayArrangement.Default))
     private val arrangement: TodayArrangement get() = checkNotNull(state.arrangement)
     private val haptics = mutableListOf<HapticFeedbackType>()
+    private lateinit var inputMode: InputModeManager
 
     private fun edit(change: (TodayArrangement) -> TodayArrangement) {
         state = state.copy(arrangement = change(arrangement))
@@ -87,6 +91,7 @@ class ArrangeTodayTest {
             }
         }
         compose.setContent {
+            inputMode = LocalInputModeManager.current
             CompositionLocalProvider(LocalHapticFeedback provides recording) {
                 SaltboardTheme(darkTheme = false, dynamicColor = false) {
                     ArrangeTodayContent(state, actions, onBack = {})
@@ -102,6 +107,12 @@ class ArrangeTodayTest {
 
     private fun handle(name: String): SemanticsNodeInteraction =
         compose.onNode(hasContentDescription("Move $name") and hasClickAction())
+
+    /** As the keyboard does: in the touch mode the rule sets, no button takes the focus. */
+    private fun focusHandle(name: String) {
+        compose.runOnIdle { inputMode.requestInputMode(InputMode.Keyboard) }
+        handle(name).requestFocus()
+    }
 
     private fun button(text: String): SemanticsNodeInteraction =
         compose.onNode(hasText(text) and hasClickAction())
@@ -175,7 +186,7 @@ class ArrangeTodayTest {
         button("Move down").performClick()
         compose.waitForIdle()
         assertEquals(4, arrangement.order.indexOf(TodayCard.Sleep))
-        handle("Calories").requestFocus()
+        focusHandle("Calories")
         repeat(3) { assertTrue(act("Calories", "Move down")) }
         assertEquals(5, arrangement.order.indexOf(TodayCard.Calories))
         handle("Calories").assertIsFocused()
@@ -186,7 +197,7 @@ class ArrangeTodayTest {
     @Test
     fun theKeysOpenTheMenuAndMoveTheRow() {
         show()
-        handle("Sleep").requestFocus()
+        focusHandle("Sleep")
         handle("Sleep").performKeyInput { pressKey(Key.Enter) }
         compose.waitForIdle()
         val down = button("Move down")
