@@ -13,3 +13,8 @@ jobs:
     uses: ./.github/workflows/probe-called.yml
     with:
       cached: true
+  after:
+    needs: ["on", "off"]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "a skipped job inside a call does not skip this one"
