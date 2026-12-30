@@ -110,12 +110,11 @@ class ActivityIndexStore(
     }
 
     private suspend fun write(index: ActivityIndex) = withContext(io) {
-        runCatching {
+        val _ = runCatching {
             replaceFile(file) {
                 it.writeText(JSON.encodeToString(ActivityIndex.serializer(), index))
             }
         }
-        Unit
     }
 
     /** Sign-out: forgets the index in memory and deletes [file]. Never takes the sync lock. */

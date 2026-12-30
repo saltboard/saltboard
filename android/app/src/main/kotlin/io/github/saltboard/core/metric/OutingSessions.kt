@@ -74,7 +74,9 @@ internal fun outingsIn(sessions: List<ActivityListItem>, outings: Outings): List
         .map { it.activityId to (it.span ?: return emptyList()) }
         .sortedBy { (_, span) -> span.start }
     val found = mutableListOf(mutableListOf(sorted.first().first))
-    sorted.zipWithNext { (id, span), (nextId, next) ->
+    sorted.zipWithNext().forEach { (session, following) ->
+        val (id, span) = session
+        val (nextId, next) = following
         val resumes = span.breakBefore(next) in 0.0..OUTING_MAX_BREAK_S
         if (!resumes || outings.areApart(id, nextId)) found += mutableListOf<Long>()
         found.last() += nextId

@@ -15,7 +15,7 @@ fun openInBrowser(context: Context, url: String) {
     try {
         CustomTabsIntent.Builder().setShowTitle(true).build().launchUrl(context, uri)
     } catch (e: ActivityNotFoundException) {
-        runCatching {
+        val _ = runCatching {
             context.startActivity(
                 Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             )
@@ -159,7 +159,7 @@ private fun tryStart(context: Context, intent: Intent): Boolean {
  * is installed: a missing app must never crash Settings.
  */
 fun openEmail(context: Context, url: String) {
-    runCatching {
+    val _ = runCatching {
         context.startActivity(
             Intent(
                 Intent.ACTION_SENDTO,

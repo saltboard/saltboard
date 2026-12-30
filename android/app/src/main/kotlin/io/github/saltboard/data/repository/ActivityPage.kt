@@ -69,7 +69,9 @@ internal suspend fun GarminRepository.rereadSavedActivities(today: LocalDate) {
         (0L until DAYS_REREAD).map { back ->
             suspend { activitiesIn(DateRange.day(today.minusDays(back))) }
         } + limits.map { limit -> suspend { activities(start = 0, limit = limit) } }
-    lists.firstOrNull { !cachedOnly(it).isNullOrEmpty() }
+    for (list in lists) {
+        if (!cachedOnly(list).isNullOrEmpty()) return
+    }
 }
 
 /** How many days [rereadSavedActivities] looks back: those Today and Trends read on every start. */

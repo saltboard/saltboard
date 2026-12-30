@@ -76,7 +76,7 @@ class KeystoreCipher(private val backend: KeyBackend) : SecretCipher {
                 .getOrNull()
                 ?.takeIf { worksForGcm(it) }
             if (strongBoxKey != null) return strongBoxKey
-            runCatching { backend.delete(KEY_ALIAS) }
+            val _ = runCatching { backend.delete(KEY_ALIAS) }
         }
         return backend.generate(KEY_ALIAS, strongBox = false)
     }
@@ -102,7 +102,7 @@ class KeystoreCipher(private val backend: KeyBackend) : SecretCipher {
 
     @Synchronized
     override fun destroyKey() {
-        runCatching { backend.delete(KEY_ALIAS) }
+        val _ = runCatching { backend.delete(KEY_ALIAS) }
     }
 
     private fun seal(key: SecretKey, plain: ByteArray): ByteArray {

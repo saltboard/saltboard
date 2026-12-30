@@ -139,10 +139,10 @@ internal class TrackMapController(
             map.setMaxZoomPreference(TrackMapDefaults.MAX_ZOOM)
             map.setStyle(builder) { style ->
                 if (released || spec != s) return@setStyle
-                runCatching { addTrack(style, s) }
+                val _ = runCatching { addTrack(style, s) }
                 this.style = style
                 styleReady = true
-                runCatching { applySelection(style) }
+                val _ = runCatching { applySelection(style) }
                 showParts(style, s.parts, selectedPart)
                 fitCamera(animate = false)
             }
