@@ -15,6 +15,7 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.text.TextLayoutResult
+import io.github.saltboard.testing.textLayout
 import io.github.saltboard.testing.wholeBounds
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -44,7 +45,7 @@ internal class TabLabelChecks(
             val box = tab.wholeBounds
             assertTrue("$at: target $box", minOf(box.width, box.height) >= TARGET * density - 1f)
             val label = labelOf(tab)
-            val layout = label.layout()
+            val layout = label.textLayout()
             assertWhole(at, layout, label.wholeBounds, box, gap * density)
             val size = with(layout.layoutInput.density) {
                 layout.layoutInput.style.fontSize.toPx() / density
@@ -87,12 +88,6 @@ internal class TabLabelChecks(
             hasAnyAncestor(SemanticsMatcher("is tab ${tab.id}") { it.id == tab.id }),
         useUnmergedTree = true,
     ).fetchSemanticsNode()
-
-    private fun SemanticsNode.layout(): TextLayoutResult {
-        val results = mutableListOf<TextLayoutResult>()
-        config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
-        return results.single()
-    }
 
     companion object {
         val CONTENT_DESCRIPTION = SemanticsProperties.ContentDescription

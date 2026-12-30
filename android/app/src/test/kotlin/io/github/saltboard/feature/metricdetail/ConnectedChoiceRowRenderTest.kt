@@ -11,7 +11,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -28,6 +27,7 @@ import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.testing.textLayout
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -132,15 +132,8 @@ class ConnectedChoiceRowRenderTest {
     }
 
     /** The text layouts of the buttons labelled [label]. */
-    private fun buttonLayouts(label: String): List<TextLayoutResult> {
-        val nodes = buttonNodes(label)
-        return nodes.map { node ->
-            val results = mutableListOf<TextLayoutResult>()
-            node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
-            assertEquals("one text layout for $label", 1, results.size)
-            results.single()
-        }
-    }
+    private fun buttonLayouts(label: String): List<TextLayoutResult> =
+        buttonNodes(label).map { it.textLayout() }
 
     private fun assertWhole(label: String, layout: TextLayoutResult) {
         // Not `hasVisualOverflow`: for a plain String the semantics layout lays the paragraph out

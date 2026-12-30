@@ -3,6 +3,7 @@
 
 package io.github.saltboard.testing
 
+import android.content.Context
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -18,6 +19,11 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.font.createFontFamilyResolver
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import io.github.saltboard.core.ui.components.ChoiceLabelFit
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.qa.QaRequest
@@ -56,11 +62,23 @@ private const val ROOT = "root"
 val HAS_LAYOUT: SemanticsMatcher =
     SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult)
 
-fun SemanticsNode.textLayout(): TextLayoutResult {
+/** How this node lays out its text; fails when it has no layout or several. */
+fun SemanticsNode.textLayout(): TextLayoutResult = checkNotNull(textLayoutOrNull())
+
+/** [textLayout], or null when this node has no layout or several. */
+fun SemanticsNode.textLayoutOrNull(): TextLayoutResult? {
     val layouts = mutableListOf<TextLayoutResult>()
-    config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
-    return layouts.single()
+    val _ = config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+    return layouts.singleOrNull()
 }
+
+/** Measures texts outside a composition, in the language the test has set. */
+fun textMeasurer(context: Context, density: Density, direction: LayoutDirection) = TextMeasurer(
+    createFontFamilyResolver(context),
+    LocaleList(android.os.LocaleList.getDefault().toLanguageTags()),
+    density,
+    direction,
+)
 
 /** Whether this node lies inside [outer] on all sides. */
 fun SemanticsNode.isInside(outer: SemanticsNode): Boolean {

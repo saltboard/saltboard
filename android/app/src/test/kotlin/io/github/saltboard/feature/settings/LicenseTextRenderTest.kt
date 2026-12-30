@@ -5,16 +5,15 @@ package io.github.saltboard.feature.settings
 
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.ResolvedTextDirection
 import io.github.saltboard.R
 import io.github.saltboard.core.legal.OssLicense
+import io.github.saltboard.testing.textLayout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -54,10 +53,7 @@ class LicenseTextRenderTest {
         compose.waitUntil(timeoutMillis = 10_000) {
             compose.onAllNodesWithTag(LICENSE_BODY_TAG).fetchSemanticsNodes().isNotEmpty()
         }
-        val node = compose.onNodeWithTag(LICENSE_BODY_TAG).fetchSemanticsNode()
-        val results = mutableListOf<TextLayoutResult>()
-        node.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(results)
-        val layout = results.single()
+        val layout = compose.onNodeWithTag(LICENSE_BODY_TAG).fetchSemanticsNode().textLayout()
         val text = layout.layoutInput.text.text
 
         val heading = text.indexOf("1. Definitions.")

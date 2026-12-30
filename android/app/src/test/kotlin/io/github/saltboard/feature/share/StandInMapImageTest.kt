@@ -3,11 +3,10 @@
 
 package io.github.saltboard.feature.share
 
-import androidx.compose.ui.text.TextMeasurer
-import androidx.compose.ui.text.font.createFontFamilyResolver
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import io.github.saltboard.R
+import io.github.saltboard.testing.textMeasurer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -76,11 +75,7 @@ class StandInMapImageTest {
     @Test
     fun theCreditFitsIntoItsColumns() {
         val context = RuntimeEnvironment.getApplication()
-        val measurer = TextMeasurer(
-            createFontFamilyResolver(context),
-            Density(1f, 1f),
-            LayoutDirection.Ltr,
-        )
+        val measurer = textMeasurer(context, Density(1f, 1f), LayoutDirection.Ltr)
         val credit = shareMapCredit(
             context.getString(R.string.share_map_credit),
             context.getString(R.string.share_map_licence),

@@ -33,6 +33,7 @@ import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.qa.QaRequest
 import io.github.saltboard.testing.ShippedLanguageRule
 import io.github.saltboard.testing.shippedLanguages
+import io.github.saltboard.testing.textLayoutOrNull
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -150,10 +151,8 @@ class StatsTilesRenderTest(private val language: String) {
             SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult),
         useUnmergedTree = true,
     ).fetchSemanticsNodes().mapNotNull { node ->
-        val layouts = mutableListOf<TextLayoutResult>()
-        node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
         val text = node.config.getOrNull(SemanticsProperties.Text).orEmpty().joinToString()
-        layouts.singleOrNull()?.let { text to it }
+        node.textLayoutOrNull()?.let { text to it }
     }
 
     companion object {

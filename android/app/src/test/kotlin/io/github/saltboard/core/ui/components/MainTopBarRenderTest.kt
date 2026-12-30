@@ -34,6 +34,7 @@ import io.github.saltboard.testing.InWindow
 import io.github.saltboard.testing.ShippedLanguageRule
 import io.github.saltboard.testing.WindowSize
 import io.github.saltboard.testing.shippedLanguages
+import io.github.saltboard.testing.textLayout
 import io.github.saltboard.testing.wholeBounds
 import java.time.LocalDate
 import java.time.YearMonth
@@ -161,7 +162,7 @@ class MainTopBarRenderTest(private val language: String) {
         val most = if (name == ME) 3 else 2
         assertTrue("$where: ${texts.size} texts", texts.size in 1..most)
         texts.forEach { text ->
-            val layout = text.layout()
+            val layout = text.textLayout()
             checkWhole("$where: \"${layout.layoutInput.text}\"", text, layout)
             // Beside the picture, the badge and the settings a long month may wrap on a small phone.
             val mayWrap = name == NEW_YEAR || name == NEW_YEAR_CURRENT ||
@@ -287,12 +288,6 @@ class MainTopBarRenderTest(private val language: String) {
         box.left >= outer.left - 1f && box.right <= outer.right + 1f &&
             box.top >= outer.top - 1f && box.bottom <= outer.bottom + 1f,
     )
-
-    private fun SemanticsNode.layout(): TextLayoutResult {
-        val layouts = mutableListOf<TextLayoutResult>()
-        config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
-        return layouts.single()
-    }
 
     private fun inBar(size: WindowSize, name: String) =
         hasAnyAncestor(hasTestTag(name) and hasAnyAncestor(hasTestTag(size.toString())))

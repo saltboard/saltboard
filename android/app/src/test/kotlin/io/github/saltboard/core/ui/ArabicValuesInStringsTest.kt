@@ -4,8 +4,6 @@
 package io.github.saltboard.core.ui
 
 import android.content.Context
-import androidx.compose.ui.text.TextMeasurer
-import androidx.compose.ui.text.font.createFontFamilyResolver
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import io.github.saltboard.R
@@ -13,6 +11,7 @@ import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.testing.ArabicPhoneRule
 import io.github.saltboard.testing.assertNoProblems
 import io.github.saltboard.testing.outOfArabicOrder
+import io.github.saltboard.testing.textMeasurer
 import java.time.LocalDate
 import java.time.LocalTime
 import java.util.Locale
@@ -118,11 +117,7 @@ class ArabicValuesInStringsTest(region: String) {
         } else {
             context.getString(text.id, *values)
         }
-        val measurer = TextMeasurer(
-            createFontFamilyResolver(context),
-            Density(context),
-            LayoutDirection.Rtl,
-        )
+        val measurer = textMeasurer(context, Density(context), LayoutDirection.Rtl)
         return STARTS.flatMap { numbers ->
             val start = "${Format.integer(QUANTITY)} · ".repeat(numbers)
             measurer.measure(start + line, softWrap = false).outOfArabicOrder()
