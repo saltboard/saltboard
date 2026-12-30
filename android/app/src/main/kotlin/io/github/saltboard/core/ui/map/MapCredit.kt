@@ -145,7 +145,8 @@ internal fun CreditedMap(
             right = cameraPadding.calculateRightPadding(layoutDirection).toPx(),
             bottom = cameraPadding.calculateBottomPadding().toPx(),
         )
-        val inset = fitInset(padding, creditRoom = 0f, width.toFloat(), height.toFloat())
+        val creditRoom = credit.height + MapCreditDefaults.markerRoom.toPx()
+        val inset = fitInset(padding, creditRoom, width.toFloat(), height.toFloat())
         val drawn = subcompose(CreditedMapSlot.Map) { map(inset) }.single()
             .measure(Constraints.fixed(width, height))
         layout(width, height) {

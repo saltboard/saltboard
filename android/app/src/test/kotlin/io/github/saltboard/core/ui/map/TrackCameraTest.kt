@@ -13,7 +13,8 @@ import org.junit.Test
 /**
  * The map's pure calculations around [TrackMap] (#29): what the camera fits ([cameraBounds]), the
  * camera inset on small maps and above the credit ([fitInset]), the fallback style
- * ([fallbackStyleJson]) and the edges of [TrackGeometry] (out-of-range points, bounds at the poles and the antimeridian).
+ * ([fallbackStyleJson]) and the edges of [TrackGeometry] (out-of-range points, bounds at the poles
+ * and the antimeridian).
  */
 class TrackCameraTest {
     private val track = TrackGeometry.of(
