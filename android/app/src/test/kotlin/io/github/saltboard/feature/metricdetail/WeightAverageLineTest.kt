@@ -64,8 +64,11 @@ class WeightAverageLineTest {
 
     /** The first days of the blocks that the page of [day] needs. */
     private fun blocks(day: LocalDate, range: DetailRange = DetailRange.D30): Set<LocalDate> =
-        MetricDetailMath.chunks(MetricDetailMath.fetchWindow(day, range), 28, today)
-            .map { it.start }.toSet()
+        MetricDetailMath.chunks(
+            MetricDetailMath.fetchWindow(day, range),
+            DetailMetric.Weight.source.chunkDays,
+            today,
+        ).map { it.start }.toSet()
 
     private fun show(state: MetricDetailUiState) {
         if (shown == null) {

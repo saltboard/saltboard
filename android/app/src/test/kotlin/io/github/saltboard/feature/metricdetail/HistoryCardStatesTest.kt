@@ -72,8 +72,11 @@ class HistoryCardStatesTest {
             historyLoading = false,
             // The weight says why it has no average line once its days were read.
             readBlocks = if (metric == DetailMetric.Weight) {
-                MetricDetailMath.chunks(DateRange.lastDays(today, 60), 28, today)
-                    .map { it.start }.toSet()
+                MetricDetailMath.chunks(
+                    DateRange.lastDays(today, 60),
+                    metric.source.chunkDays,
+                    today,
+                ).map { it.start }.toSet()
             } else {
                 emptySet()
             },
