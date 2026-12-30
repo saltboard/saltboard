@@ -102,6 +102,7 @@ class KeystoreCipher(private val backend: KeyBackend) : SecretCipher {
 
     @Synchronized
     override fun destroyKey() {
+        // May fail silently: CredentialStore.clear removes the encrypted values first.
         val _ = runCatching { backend.delete(KEY_ALIAS) }
     }
 

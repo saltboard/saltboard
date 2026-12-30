@@ -63,7 +63,8 @@ val HAS_LAYOUT: SemanticsMatcher =
     SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult)
 
 /** How this node lays out its text; fails when it has no layout or several. */
-fun SemanticsNode.textLayout(): TextLayoutResult = checkNotNull(textLayoutOrNull())
+fun SemanticsNode.textLayout(): TextLayoutResult =
+    checkNotNull(textLayoutOrNull()) { "not exactly one text layout: $config" }
 
 /** [textLayout], or null when this node has no layout or several. */
 fun SemanticsNode.textLayoutOrNull(): TextLayoutResult? {
