@@ -32,7 +32,8 @@ time. Its Mode A decides the level from the changed files and lines: the **full*
 in full) when a trigger path or line matches, otherwise the **quick check**, which is never skipped. The
 trigger lists live only in that skill. Its verdict (**Approve**, **Approve with notes** or **Block**) and level
 go on the summary's audit line and its report, starting with the level and the trigger (or "none matched"),
-into the full review (section 5); a **Block** (any Critical/High) is a Blocking finding.
+into the full review (section 5); a **Block** (any Critical/High) is a Blocking finding. That includes a change that
+loosens a cache setting of CI without the owner's agreement in the issue or without `docs/ci-cache.md` (its section 2.10).
 
 ## 3. Licence audit (always, scaled)
 

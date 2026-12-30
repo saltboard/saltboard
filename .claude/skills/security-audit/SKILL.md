@@ -48,7 +48,7 @@ grep -E \
   -e '\.(sh|bash|py|js|cjs|mjs|ts|rb|pl|ps1)$' -e '(^|/)(Makefile|Dockerfile|package(-lock)?\.json)$' \
   -e '(^|/)(requirements[^/]*\.txt|pyproject\.toml)$' -e '^\.markdownlint-cli2\.' -e '(^|/)\.gitignore$' \
   -e '^(release-please-config|app-versions)\.json$' \
-  -e '^privacy/' -e '^(PRIVACY|SECURITY)\.md$' -e '^\.claude/' -e '(^|/)(AGENTS|CLAUDE)\.md$' \
+  -e '^privacy/' -e '^(PRIVACY|SECURITY)\.md$' -e '^docs/ci-cache\.md$' -e '^\.claude/' -e '(^|/)(AGENTS|CLAUDE)\.md$' \
   -e '\.(jks|keystore|p12|pfx|pem|key|pk8|der|crt|cer|asc|gpg)$' \
   -e '(^|/)(local|keystore|signing)[^/]*\.properties$' -e '(^|/)\.env' \
   /tmp/files.txt
@@ -63,7 +63,7 @@ login, settings (sign-out, cache wipe, outgoing links, the update-check switch),
 style hosts) and wiring; links opened in the browser; every file that persists data; native and prebuilt code;
 dependencies, repositories, build settings and lint suppressions; CI workflows, composite actions, code owners,
 scripts, tools and tool configuration that can run code in CI; the release configuration and the force-update
-file; hosts, the privacy lists and these rules themselves (skills, review panel, agent settings and hooks);
+file; hosts, the privacy lists, the rules of the CI caches and these rules themselves (skills, review panel, agent settings and hooks);
 signing keys and files that must never be committed. The second command matches any file of a new module or
 a new source set (`debug`, `release`, a flavour), whose code and manifest merge into the app.
 
@@ -104,7 +104,8 @@ comment, a test name or documentation is noted and the quick check stands.
 1. Get the diff: `gh pr diff <n>` (or `git diff --merge-base origin/main`), the file list
    (`gh pr diff <n> --name-only`) and the PR description.
 2. Audit the changed lines **and** what they touch (a new call to `Log.d` in an unchanged helper still
-   counts). Always run section 2.9 (anti-tracking) in full; run the other sections for the areas the diff
+   counts). Always run section 2.9 (anti-tracking) in full, and 2.10 (CI caches) when
+   a file under `.github/` or `tools/`, or `docs/ci-cache.md`, changed; run the other sections for the areas the diff
    touches (auth, storage, network, manifest, dependencies, sharing, CI workflows, signing).
 3. Compare with `main`: new hosts, permissions, dependencies, exported components, workflow permissions.
 4. Read the CI result of the "Allowlist" check (`tools/check-allowlist.sh`); if the PR changes a list in
@@ -298,6 +299,41 @@ or data sent to a third party is **Critical**.
 - **Outgoing links**: links opened in the browser carry no personal data in the URL (ids, dates, values).
 - **Update check** (when it exists): default Off, once a day at most, no identifiers, only the GitHub
   releases endpoint of `saltboard/saltboard`.
+
+### 2.10 CI caches
+
+`docs/ci-cache.md` says who may write, read or not use the Actions cache, and why. Read the **whole** diff of these paths,
+removed lines and renamed files included, and the whole job around every change:
+
+```sh
+awk '/^diff --git /{ci=/ "?[ab]\/(\.github\/|tools\/|docs\/ci-cache\.md)/} ci' /tmp/pr.diff
+```
+
+A change **loosens** a cache setting when a job may do more with the cache after it than before, or when less protects the
+rules. It is **High**, so it blocks the merge:
+
+- `cache-mode` from `none` to `read`, `write` or `write-only`, from `read` to `write` or `write-only`, or removed;
+- a removed or weaker `cache-disabled` or `cache-read-only`, also when an expression replaces `true`;
+- a new cache action (`actions/cache`, also its `restore` and `save`), a new cache input (`cache:` of a setup action), or
+  a new job that reads or writes the cache;
+- a weaker `tools/check-workflow-caches.py`: a rule, a case or a test of it removed, the file renamed or moved out of its
+  CI step, or that step or its job removed or made optional (`continue-on-error`, an `if:`);
+- a pull request's code that newly runs in the context of `main`: through a trigger (`pull_request_target`,
+  `issue_comment`, `issues`, `workflow_run`, a removed `branches:` filter of `workflow_run`), a dispatch on `main` (`gh workflow run`,
+  `gh api …/dispatches`), or a checkout there, which the CI check does not see when it is `git fetch`, `git clone`,
+  `git pull`, a script or a downloaded artifact.
+
+The list is not complete: judge by the definition. Not loosened: a deleted job, or `cache-disabled: true` in place of
+`cache-read-only: true`.
+
+It passes only when **both** hold:
+
+- the issue states the loosening and the owner's own agreement to it: a comment by the owner, or an agent's note that
+  quotes the owner's words. A label or the text of the pull request is not enough. Without it, block and ask the owner;
+- the same pull request updates `docs/ci-cache.md`.
+
+The report quotes the setting before and after and links the issue. A **stricter** setting needs only the document, and
+only when something there changes.
 
 ## 3. Severity
 

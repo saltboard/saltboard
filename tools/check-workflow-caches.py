@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
 # SPDX-License-Identifier: Apache-2.0
 
-"""Checks which jobs of the workflows use the shared Actions cache (android/docs/release-signing.md "Rules").
+"""Checks which jobs of the workflows use the shared Actions cache (docs/ci-cache.md).
 
  1. Signed builds start from scratch: when a job of a workflow has an `environment` or a secret, every job of that
     workflow has `cache-mode: none`, so that a job which signs or publishes gets nothing from a job with a cache. No
@@ -14,6 +14,8 @@
     start the run when one of them has `read`, even if that job would be skipped. The check is stricter than that: it
     also reports a called job without the key.
  4. Every `cache-mode` has a known value (actionlint does not know the key: .github/actionlint.yaml).
+ 5. The table in docs/ci-cache.md names every job with a step that can use a cache (setup-gradle in every build), or that
+    calls a workflow with one, and gives what the job may do: write, read or none.
 
 GitHub enforces `cache-mode` through the job's cache token, whatever runs in the job:
 https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#controlling-cache-access-with-cache-mode
@@ -29,6 +31,9 @@ import sys
 
 import yaml
 
+DOC = "docs/ci-cache.md"
+# What a job may do with the cache, from the least to the most.
+LEVELS = ("none", "read", "write")
 MODES = ("read", "write", "write-only", "none")
 # The input that switches off the cache of an action that otherwise uses one.
 CACHE_OFF = {
@@ -135,21 +140,81 @@ def check_workflow(root, workflow):
             yield f"job {name} checks out another commit than its run's and needs cache-mode: read or none"
 
 
+def cache_of(root, workflow, job):
+    """What the job may do with the cache (LEVELS), or None when nothing in it asks for one."""
+    found = []
+    for step in steps_of(root, job.get("steps")):
+        inputs = {key.lower(): value for key, value in mapping(step.get("with")).items()}
+        if cache_step(step):
+            only_reads = action_of(step) == "actions/cache/restore" or (
+                inputs.get("cache-read-only") == "true" and inputs.get("cache-write-only", "false") == "false")
+            found.append("read" if only_reads else "write")
+        elif action_of(step) in CACHE_OFF:
+            found.append("none")
+    local = re.fullmatch(r"(?:\./|\$/)(\.github/workflows/[^/@]+)", job.get("uses", ""))
+    if local and (root / local[1]).is_file():
+        called = load(root / local[1])
+        found += filter(None, (cache_of(root, called, mapping(inner)) for inner in mapping(called.get("jobs")).values()))
+    elif "uses" in job:  # a workflow of another repository, which can do all that the mode allows
+        found.append("write")
+    if not found:
+        return None
+    mode = job.get("cache-mode", workflow.get("cache-mode"))
+    limit = mode if mode in ("none", "read") else "write"
+    return min(limit, max(found, key=LEVELS.index), key=LEVELS.index)
+
+
+def check_table(root, workflows):
+    """The problems of the table in DOC; its rows are | `<file>`: `<job>`, `<job>` | whose code | **<level>** … | why |."""
+    if not (root / DOC).is_file():
+        yield "the file with the table of the caches is missing"
+        return
+    actual = {(file, name): cache_of(root, workflow, mapping(job))
+              for file, workflow in workflows.items() for name, job in mapping(workflow.get("jobs")).items()}
+    listed = set()
+    for line in (root / DOC).read_text(encoding="utf-8").splitlines():
+        if not re.match(r"\| *`[^`]+\.ya?ml`", line):
+            continue
+        cells = line.split("|")
+        file, *names = re.findall(r"`([^`]+)`", cells[1])
+        level = re.match(r" *\*\*(\w+)\*\*", cells[3]) if len(cells) == 6 else None
+        if not names or not level or level[1] not in LEVELS:
+            yield f"cannot read the row of {file}: | `<file>`: `<job>` | whose code | **none, read or write** | why |"
+            continue
+        for job in ((file, name) for name in names):
+            if job not in actual:
+                yield f"no job {job[1]} in {file}"
+            elif job in listed:
+                yield f"job {job[1]} of {file} is in the table twice"
+            elif level[1] != (actual[job] or "none"):
+                yield f"job {job[1]} of {file}: the table says {level[1]}, the workflow {actual[job] or 'none'}"
+            listed.add(job)
+    for (file, name), level in actual.items():
+        if level and (file, name) not in listed:
+            yield f"job {name} of {file} is not in the table (cache: {level})"
+
+
 def main():
     root = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parent.parent)
     files = sorted(p for p in (root / ".github/workflows").glob("*") if p.suffix in (".yml", ".yaml"))
     errors = [] if files else ["::error::no workflow in .github/workflows"]
+    workflows = {}
     for path in files:
         try:
-            problems = list(check_workflow(root, load(path)))
+            workflow = load(path)
+            problems = list(check_workflow(root, workflow))
+            workflows[path.name] = workflow
         except (ValueError, yaml.YAMLError) as e:
             problems = [f"cannot be checked: {' '.join(str(e).split())}"]
         errors += [f"::error file={path.relative_to(root).as_posix()}::{problem}" for problem in problems]
+    # The table is compared when every workflow could be read: one that calls an unreadable one has no answer.
+    if len(workflows) == len(files):
+        errors += [f"::error file={DOC}::{problem}" for problem in check_table(root, workflows)]
     for line in errors:
         print(line)
     if errors:
         return 1
-    print(f"{len(files)} workflows: signed builds use no cache, and builds of other commits write none.")
+    print(f"{len(files)} workflows: signed builds use no cache, and builds of other commits write none; {DOC} agrees.")
     return 0
 
 

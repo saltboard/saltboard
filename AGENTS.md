@@ -138,6 +138,8 @@ Everything is written in **English** (code, docs, commits, issues, PRs, labels).
   owner) the review result is posted as a PR comment starting with "Reviewed"; outside contributors' PRs get
   a normal approval or "changes requested".
   High/Critical security findings and missing licence entries block the merge.
+- **CI caches**: `docs/ci-cache.md` says which workflow may write, read or not use the cache. A change that loosens a
+  cache setting blocks the merge unless the owner agreed to it in the issue (`security-audit` skill, section 2.10).
 - **Feature decisions**: for a new feature or a product question, consult the review panel in
   `.claude/agents/` (product, health, legal, design, accessibility, localization, privacy, security); the
   panel decides whether and how it makes sense.

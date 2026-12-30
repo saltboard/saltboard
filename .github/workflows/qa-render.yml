@@ -26,7 +26,7 @@ name: QA render
 # store. The reasons are in android/docs/qa-screenshots.md, "Dependency store".
 #
 # A caller in the source repository can take the downloads from the Gradle cache of its main instead (`gradle_cache:
-# main`). GitHub accepts no expression as `cache-mode`, so there are two jobs with the same steps, of which one runs:
+# main`). There are two jobs with the same steps (docs/ci-cache.md says why), of which one runs:
 # `render` with `cache-mode: none`, for every call of another repository too, and `render-cached` with `cache-mode:
 # read`. Neither can save a cache. GitHub refuses to start a call from a job with `cache-mode: none`, because
 # `render-cached` asks for more, even when it would be skipped; a caller sets `read` or leaves the key out.

@@ -506,12 +506,9 @@ takes the dependencies from the Gradle cache that CI saves on `main`. The entry 
 resolves, Robolectric's framework included.
 
 - **Only for calls from this repository.** Its job `render-cached` has `cache-mode: read`, so GitHub lets nothing in it save a
-  cache. Every other call runs the job `render` with `cache-mode: none`. They are two jobs with the same steps because GitHub
-  accepts no expression as `cache-mode`.
-- **What it trusts.** A run sees the caches of its own branch and of `main`, and the cache of `main` holds only what builds of
-  `main` wrote ([rules](release-signing.md#3-rules)). Gradle checks every dependency file against `verification-metadata.xml`.
-  The cache also holds Gradle's build cache, transforms and generated jars, which no checksum covers. They are safe to use
-  only because nothing but builds of `main` writes that cache.
+  cache. Every other call runs the job `render` with `cache-mode: none`. Why they are two jobs with the same
+  steps: [ci-cache.md](../../docs/ci-cache.md#how-to-change-something).
+- **What it trusts.** That only builds of `main` write the cache of `main`: [ci-cache.md](../../docs/ci-cache.md).
 - **Without a cache** a warning says so, and Gradle downloads everything.
 
 **Why an artifact and not a cache for the QA media repository.** It renders pull requests from forks too. A cache
