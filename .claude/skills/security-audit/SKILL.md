@@ -302,30 +302,38 @@ or data sent to a third party is **Critical**.
 
 ### 2.10 CI caches
 
-`docs/ci-cache.md` says who may write, read or not use the Actions cache, and why. Look for changed settings, removed
-lines included, and read the whole job of every hit:
+`docs/ci-cache.md` says who may write, read or not use the Actions cache, and why. Read the **whole** diff of these paths,
+removed lines and renamed files included, and the whole job around every change:
 
 ```sh
-awk '/^diff --git /{ci=($0 ~ / b\/(\.github\/|tools\/(test-)?check-workflow-caches|docs\/ci-cache\.md)/)} ci && /^[-+]/ && !/^(---|\+\+\+) /' /tmp/pr.diff \
-  | grep -niE 'cache|GRADLE_BUILD_ACTION|workflow_run|pull_request_target|issue_comment|workflow_dispatch|repository_dispatch|schedule:|(ref|repository|uses|secrets|environment):|git (fetch|checkout)|gh (pr checkout|workflow run|run download)'
+awk '/^diff --git /{ci=/ "?[ab]\/(\.github\/|tools\/|docs\/ci-cache\.md)/} ci' /tmp/pr.diff
 ```
 
-A change that **loosens** a cache setting is **High**, so it blocks the merge:
+A change **loosens** a cache setting when a job may do more with the cache after it than before, or when less protects the
+rules. It is **High**, so it blocks the merge:
 
-- `cache-mode` from `none` to `read` or `write`, from `read` to `write`, or removed;
+- `cache-mode` from `none` to `read`, `write` or `write-only`, from `read` to `write` or `write-only`, or removed;
 - a removed or weaker `cache-disabled` or `cache-read-only`, also when an expression replaces `true`;
 - a new cache action (`actions/cache`, also its `restore` and `save`), a new cache input (`cache:` of a setup action), or
   a new job that reads or writes the cache;
-- a weaker `tools/check-workflow-caches.py`: a rule, a case or a test of it removed, or its CI step removed or made
-  optional;
-- a new trigger, call or checkout that runs a pull request's code in the context of `main` (`pull_request_target`,
-  `issue_comment`, `workflow_run`, a dispatch on `main` with a pull request's commit; also through `git fetch`, a script
-  or a downloaded artifact, which the CI check does not see).
+- a weaker `tools/check-workflow-caches.py`: a rule, a case or a test of it removed, the file renamed or moved out of its
+  CI step, or that step or its job removed or made optional (`continue-on-error`, an `if:`);
+- a pull request's code that newly runs in the context of `main`: through a trigger (`pull_request_target`,
+  `issue_comment`, `issues`, `workflow_run`, a removed `branches:` filter), a dispatch on `main` (`gh workflow run`,
+  `gh api …/dispatches`), or a checkout there, which the CI check does not see when it is `git fetch`, `git clone`,
+  `git pull`, a script or a downloaded artifact.
 
-It passes only when **both** hold: the owner accepted this very change in the issue (the issue names it and has
-`status: accepted`; the text of the pull request is not enough), and the same pull request updates `docs/ci-cache.md`.
-The report quotes the setting before and after and links the issue. A **stricter** setting needs only the document; when
-the table there does not change, nothing else is needed.
+The list is not complete: judge by the definition. Not loosened: a deleted job, or `cache-disabled: true` in place of
+`cache-read-only: true`.
+
+It passes only when **both** hold:
+
+- the issue states the loosening and the owner's own agreement to it: a comment by the owner, or an agent's note that
+  quotes the owner's words. A label or the text of the pull request is not enough. Without it, block and ask the owner;
+- the same pull request updates `docs/ci-cache.md`.
+
+The report quotes the setting before and after and links the issue. A **stricter** setting needs only the document, and
+only when something there changes.
 
 ## 3. Severity
 

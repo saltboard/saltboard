@@ -506,8 +506,8 @@ takes the dependencies from the Gradle cache that CI saves on `main`. The entry 
 resolves, Robolectric's framework included.
 
 - **Only for calls from this repository.** Its job `render-cached` has `cache-mode: read`, so GitHub lets nothing in it save a
-  cache. Every other call runs the job `render` with `cache-mode: none`. They are two jobs with the same steps because GitHub
-  accepts no expression as `cache-mode`.
+  cache. Every other call runs the job `render` with `cache-mode: none`. Why they are two jobs with the same
+  steps: [ci-cache.md](../../docs/ci-cache.md#how-to-change-something).
 - **What it trusts.** That only builds of `main` write the cache of `main`: [ci-cache.md](../../docs/ci-cache.md).
 - **Without a cache** a warning says so, and Gradle downloads everything.
 

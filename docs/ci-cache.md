@@ -8,8 +8,8 @@ files between runs, in a cache. A build with a cache is faster and does not ask 
 **The one danger.** A run unpacks a cache before it builds, and Gradle uses much of it without another check. If somebody
 can put a bad file into the cache of `main`, later builds of `main` and of every pull request use it.
 
-**The one rule.** Only code that is on `main` writes the cache of `main`. Code of a pull request may read it. A build that
-we sign uses no cache at all.
+**The one rule.** Only code that is on `main` writes the cache of `main`. Code of a pull request may read it. A build
+signed with the release key uses no cache at all.
 
 | Workflow: jobs | Whose code it runs | Cache | Why |
 |---|---|---|---|
@@ -66,11 +66,16 @@ These triggers also start a run on `main`: `issue_comment`, `issues`, `workflow_
 Gradle's build cache, its transformed files and its generated jars have **no checksum**. They are safe only because
 nothing but code of `main` writes them. This is why the one rule matters.
 
-### Why signed builds use none
+### Why builds signed with the release key use none
 
-People install these builds, and a phone accepts them as an update. So a signed build takes nothing from an earlier run,
-not even from one on `main`. If the cache were ever bad, the released app would not be affected. The price is a slower
-build.
+People install these builds, and a phone accepts them as an update. So such a build takes nothing from an earlier run, not
+even from one on `main`. If the cache were ever bad, the released app would not be affected. The price is a slower build.
+
+**A dev build may read the cache**, although its APK is signed too, with the dev key:
+
+- it runs code that is not merged anyway, so the cache of `main` is the safer part of it;
+- the job that builds has no secret and cannot save a cache. Another job, without a cache, signs the APK;
+- it can never update the released app: it has another key, and the signing job accepts only the package of "Saltboard Dev".
 
 ### Renders and the QA media repository
 
@@ -88,7 +93,7 @@ build.
 | Rule | Protected by |
 |---|---|
 | A branch cannot write the cache of `main` | GitHub |
-| Dev builds and renders save nothing | GitHub, through `cache-mode: read` or `none`, whatever the code in the job does |
+| Dev builds, QA renders and README renders save nothing | GitHub, through `cache-mode: read` or `none`, whatever the code in the job does |
 | A job that checks out another commit has `read` or `none` | `tools/check-workflow-caches.py` |
 | A workflow with a secret or an environment has `none` in every job, and no step asks for a cache | `tools/check-workflow-caches.py`; GitHub enforces the `none` |
 | The table above matches the workflows | `tools/check-workflow-caches.py` |
@@ -99,6 +104,7 @@ these points (the `security-audit` skill, section 2.10, has the rule and what to
 
 - code of a pull request that comes in another way than `actions/checkout`: `git fetch`, a script, an artifact, or an
   action or workflow of another repository;
+- an action that uses the cache and that the check does not know;
 - a new trigger that starts a run on `main`;
 - `cache-read-only` in `ci.yml` and `focused-tests.yml`. It is a request to `setup-gradle`, not a lock: these jobs have no
   `cache-mode`, so their code could still save for its own branch. That is fine only while they run no other code than that
@@ -130,7 +136,8 @@ these points (the `security-audit` skill, section 2.10, has the rule and what to
 **Add a workflow or a job that builds:**
 
 1. Ask whose code it runs, and on which branch the run is.
-2. Choose the least that works. A secret or an environment in the workflow: `cache-mode: none` for the whole workflow, and
+2. Choose the least that works. A new job that reads or writes the cache needs the owner's agreement in the issue, like
+   any loosened setting (below). A secret or an environment in the workflow: `cache-mode: none` for the whole workflow, and
    `cache-disabled: true` for `setup-gradle`. Another commit than the run's own: `cache-mode: read` or `none`. Anything
    else: `cache-mode: read` and `cache-read-only: true`.
 3. Let it write only if it runs on `main`, runs only code of `main` and saves something the others need. Then set
@@ -140,8 +147,9 @@ these points (the `security-audit` skill, section 2.10, has the rule and what to
 
 **Make a setting stricter:** change it and update this page.
 
-**Loosen a setting:** describe the change in an issue first. The owner has to accept it there. Update this page in the same
-pull request. Without both, the review blocks the merge.
+**Loosen a setting** (a job may do more after the change than before): describe the change in an issue first. The owner has
+to agree to it there, in words; a label is not enough. Update this page in the same pull request. Without both, the review
+blocks the merge.
 
 `cache-mode` takes no expression, so one job cannot switch between `read` and `none`. A job with `none` cannot call a
 workflow that has a job with `read`; GitHub does not start such a run.
@@ -150,8 +158,13 @@ workflow that has a job with `read`; GitHub does not start such a run.
 
 These points are known behaviour of GitHub or of `setup-gradle`. The project relies on them and has not tested them:
 
-- the caches of branches and pull requests are kept apart as described above;
-- a job with `cache-mode: read` cannot save, even when its code tries to
+- the caches of branches, pull requests and repositories are kept apart as described above;
+- which triggers start a run on `main`;
+- a job with `cache-mode: read` cannot save, and one with `none` can neither read nor save, even when its code tries to
   ([GitHub's description](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#controlling-cache-access-with-cache-mode));
 - `setup-gradle` only reads on other branches than `main` when no input says otherwise (`rtl-previews.yml`);
 - when GitHub removes entries, and that it can skip a waiting run.
+
+One point was seen in a run: GitHub refused to start
+[a workflow with `cache-mode: none`](https://github.com/saltboard/saltboard/actions/runs/52834675211) that calls one with a
+`read` job.

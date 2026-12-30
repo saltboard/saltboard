@@ -30,7 +30,7 @@ when it is the stable `X.Y.Z` (`1.1.0-nightly.20261207`). Every build sorts betw
   real app. Both keys exist only as Actions secrets (`android/docs/release-signing.md`).
 - Signed builds start from scratch: stable, nightly and canary use no shared cache (`cache-mode: none`), so what is
   signed takes nothing from earlier runs. The workflow that signs dev builds uses none either. Rules and their check:
-  `android/docs/release-signing.md` "Rules".
+  `docs/ci-cache.md`.
 - The moving nightly pointer is `nightly-latest`, not `nightly`: git cannot hold a tag `nightly` next to
   `nightly/…` tags.
 - Dev builds keep PR code and the dev key apart: `dev-build-command.yml` (`issue_comment`,
