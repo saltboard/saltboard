@@ -306,7 +306,7 @@ or data sent to a third party is **Critical**.
 lines included, and read the whole job of every hit:
 
 ```sh
-awk '/^diff --git /{ci=($0 ~ / b\/(\.github\/|tools\/check-workflow-caches|docs\/ci-cache\.md)/)} ci && /^[-+]/ && !/^(---|\+\+\+) /' /tmp/pr.diff \
+awk '/^diff --git /{ci=($0 ~ / b\/(\.github\/|tools\/(test-)?check-workflow-caches|docs\/ci-cache\.md)/)} ci && /^[-+]/ && !/^(---|\+\+\+) /' /tmp/pr.diff \
   | grep -niE 'cache|GRADLE_BUILD_ACTION|workflow_run|pull_request_target|issue_comment|workflow_dispatch|repository_dispatch|schedule:|(ref|repository|uses|secrets|environment):|git (fetch|checkout)|gh (pr checkout|workflow run|run download)'
 ```
 
