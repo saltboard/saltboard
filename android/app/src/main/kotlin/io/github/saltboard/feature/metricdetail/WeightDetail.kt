@@ -292,7 +292,7 @@ internal fun WeightHistoryCard(
                 Bidi.inSentence(compositionValueText(metric, values.getValue(d)))
         }
         WeightChart(state, shown, tooltips, onSelect = { selected = it })
-        WeightLegend(hasLine = shown.line.isNotEmpty(), rangeKnown = state.historyComplete)
+        WeightLegend(hasLine = shown.line.isNotEmpty(), rangeKnown = MetricDetailMath.isRangeRead(state))
         selected?.let { i ->
             val day = days.getOrNull(i) ?: return@let
             SelectedPointRow(tooltips[i], day, state.date, onShowDay)
@@ -355,7 +355,7 @@ private fun WeightChart(
 
 /**
  * What the Weight chart's marks are: the weigh-in dots and, when drawn ([hasLine]), the 14-day
- * average line; without one, why there is none. While days load or are missing ([rangeKnown] is
+ * average line; without one, why there is none. While days are not read yet ([rangeKnown] is
  * false) nobody knows that yet: the text is neither shown nor read, but keeps its room, so nothing
  * under it moves when it comes.
  */

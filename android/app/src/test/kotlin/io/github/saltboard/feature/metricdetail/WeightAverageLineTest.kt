@@ -59,7 +59,13 @@ class WeightAverageLineTest {
             range = range,
             history = HistoryData(primary = weights),
             historyLoading = false,
+            readBlocks = blocks(today, range),
         )
+
+    /** The first days of the blocks that the page of [day] needs. */
+    private fun blocks(day: LocalDate, range: DetailRange = DetailRange.D30): Set<LocalDate> =
+        MetricDetailMath.chunks(MetricDetailMath.fetchWindow(day, range), 28, today)
+            .map { it.start }.toSet()
 
     private fun show(state: MetricDetailUiState) {
         if (shown == null) {
@@ -120,15 +126,37 @@ class WeightAverageLineTest {
     @Test
     fun theTextWaitsForEveryDayAndKeepsItsRoom() {
         val few = state(readings(80.4, 1, 5, 10))
-        show(few.copy(historyLoading = true))
+        val partly = few.copy(readBlocks = few.readBlocks - few.readBlocks.min())
+        show(partly.copy(historyLoading = true))
         assertNoLine(explained = false)
         val loading = topOfNumbers()
-        show(few.copy(failedChunks = 1))
+        show(partly.copy(failedChunks = 1))
         assertNoLine(explained = false)
         assertEquals("failed", loading, topOfNumbers(), 0f)
         show(few)
         assertNoLine()
         assertEquals("loaded", loading, topOfNumbers(), 0f)
+    }
+
+    @Test
+    fun aPullKeepsTheText() {
+        val few = state(readings(80.4, 1, 5, 10))
+        show(few)
+        assertNoLine()
+        show(few.copy(historyLoading = true))
+        assertNoLine()
+    }
+
+    /** A swipe draws the next day from memory, before the blocks of its range are read. */
+    @Test
+    fun aDayWithUnreadBlocksSaysNothingAboutALine() {
+        val shownDay = state(emptyMap())
+        val day = shownDay.readBlocks.min()
+        val next = shownDay.copy(history = HistoryData(primary = mapOf(day to 80.4))).page(day)
+        show(next)
+        assertNoLine(explained = false)
+        show(next.copy(readBlocks = next.readBlocks + blocks(day)))
+        assertNoLine()
     }
 
     /** A line of the days that are there is drawn while others load. */

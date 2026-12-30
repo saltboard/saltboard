@@ -70,6 +70,13 @@ class HistoryCardStatesTest {
             range = DetailRange.D30,
             history = HistoryData(primary = values),
             historyLoading = false,
+            // The weight says why it has no average line once its days were read.
+            readBlocks = if (metric == DetailMetric.Weight) {
+                MetricDetailMath.chunks(DateRange.lastDays(today, 60), 28, today)
+                    .map { it.start }.toSet()
+            } else {
+                emptySet()
+            },
         )
 
     private val running = mapOf(today.minusDays(9) to 42.2, today.minusDays(20) to 41.1)
