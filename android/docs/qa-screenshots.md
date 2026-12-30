@@ -156,7 +156,7 @@ length, speed, heart rate, calories, climb, intensity minutes and time of day by
 it (a run at 5:20 to 6:20 /km, a road ride of 25 to 60 km at 24 to 29 km/h, a pool swim at 1:50 to 2:20 /100 m). On a weekday a
 sport starts in the morning after the night's sleep, in the afternoon or in the evening, at the weekend by day; the names
 of runs and walks follow the time. The newest activity takes the totals of its FIT file where the file has laps or a speed
-chart, so its page agrees with itself; today's is always in the morning, so that it is over at 15:42.
+chart, and that file's heart rate, so its page agrees with itself; today's is always in the morning, so that it is over at 15:42.
 
 **The day holds its activities.** Steps, distance on foot, floors, active calories and intensity minutes of a day are at
 least what its activities bring up to the time shown, plus a part of an everyday day; the heart rate rises and the Body

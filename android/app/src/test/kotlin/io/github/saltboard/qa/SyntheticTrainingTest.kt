@@ -6,6 +6,7 @@ package io.github.saltboard.qa
 import io.github.saltboard.core.metric.averageSpeedMps
 import io.github.saltboard.core.metric.movingSeconds
 import io.github.saltboard.core.time.DateRange
+import io.github.saltboard.data.fit.FitParser
 import io.github.saltboard.data.fit.FitRuns
 import java.time.LocalDate
 import java.time.LocalTime
@@ -28,7 +29,7 @@ class SyntheticTrainingTest {
     private fun account(set: QaDataSet, date: LocalDate, seed: Long = 0) =
         SyntheticAccount(set, date.atTime(PICTURE), zone, seed)
 
-    /** What a reader who trains takes for true: the speed (m/s), the distance (km) and the heart. */
+    /** What a reader who trains takes for true: speed (m/s), distance (km), heart and calories. */
     private class Believable(
         val speed: ClosedFloatingPointRange<Double>?,
         val km: ClosedFloatingPointRange<Double>?,
@@ -39,7 +40,7 @@ class SyntheticTrainingTest {
 
     private val believable = mapOf(
         SyntheticActivityKind.Running to
-            Believable(1_000 / 380.0..1_000 / 320.0, 4.0..12.0, 140..162, 500..800, 2.0..12.0),
+            Believable(1_000 / 380.0..1_000 / 320.0, 4.0..12.0, 140..162, 690..860, 2.0..12.0),
         SyntheticActivityKind.Walking to
             Believable(1_000 / 800.0..1_000 / 600.0, 2.0..7.0, 85..115, 200..350, 1.0..10.0),
         SyntheticActivityKind.Hiking to
@@ -75,8 +76,11 @@ class SyntheticTrainingTest {
             val what = "$activity"
             assertWithin(what, range.speed, item.averageSpeedMps)
             assertWithin(what, range.km, item.distance?.div(1_000))
-            assertTrue(what, item.averageHR!!.toInt() in range.heartRate)
-            assertTrue(what, item.maxHR!! - item.averageHR in 5.0..20.0)
+            // Some files lend a sport another one's heart rate; the test below is about them.
+            if (activity.fileHeartRate == null || activity.type in OWN_FILE) {
+                assertTrue(what, item.averageHR!!.toInt() in range.heartRate)
+                assertTrue(what, item.maxHR!! - item.averageHR in 5.0..20.0)
+            }
             val hours = item.movingSeconds?.div(3_600) ?: (activity.durationSeconds / 4_000)
             assertTrue(what, (item.calories!! / hours).toInt() in range.kcalPerHour)
             val climb = item.elevationGain?.let { it * 1_000 / item.distance!! }
@@ -256,6 +260,73 @@ class SyntheticTrainingTest {
             .forEach { assertEquals(later[it.start.toLocalDate()], it.copy(id = 0)) }
     }
 
+    /** The page of an activity shows its summary over the heart rate chart of its file. */
+    @Test
+    fun theHeartRateIsThatOfTheFile() {
+        val shown = QaDataSet.entries.map { it to account(it, year.last()) } +
+            (QaDataSet.WakesurfSession to townSession())
+        val compared = shown.filter { (set, account) ->
+            val newest = account.activities.take(newestSessions(set))
+            newest.map { compareHeartRate("$set", it) }.any { it }
+        }.map { (set, _) -> set }
+        val expected = listOf(
+            QaDataSet.RunWithLaps,
+            QaDataSet.RoadRide,
+            QaDataSet.HikeWithSplits,
+            QaDataSet.WalkWithIndoorLaps,
+            QaDataSet.StrengthWorkout,
+            QaDataSet.SkiingDay,
+            QaDataSet.OpenWaterSwim,
+            QaDataSet.ThreeWakesurfSessions,
+        )
+        assertTrue("$compared", compared.containsAll(expected))
+        val sessions = compared.count { it == QaDataSet.WakesurfSession }
+        assertEquals("with and without the town", 2, sessions)
+    }
+
+    private fun townSession() = SyntheticAccount(
+        QaDataSet.WakesurfSession,
+        year.last().atTime(PICTURE),
+        zone,
+        inTown = true,
+    )
+
+    /** Compares [activity] with the records of its file; false without a heart rate in them. */
+    private fun compareHeartRate(what: String, activity: SyntheticActivity): Boolean {
+        val beats = records(activity).mapNotNull { it[RECORD_HEART_RATE]?.toDouble() }
+        if (beats.isEmpty()) return false
+        val item = activity.listItem(zone)
+        assertEquals(what, beats.average(), item.averageHR!!, 0.6)
+        assertEquals(what, beats.max(), item.maxHR!!, 0.0)
+        return true
+    }
+
+    private fun fitBytes(activity: SyntheticActivity): ByteArray? =
+        javaClass.classLoader?.getResource("fixtures/${activity.fitFixture}")
+            ?.openStream()?.use { FitRuns.fitBytes(it) }
+
+    private fun records(activity: SyntheticActivity): List<FitParser.Message> =
+        fitBytes(activity)?.let { FitParser(setOf(RECORD)).parse(it) }.orEmpty()
+
+    @Test
+    fun theTopSpeedOfTheRideIsThatOfItsFile() {
+        val ride = account(QaDataSet.RoadRide, year.last()).activities.first()
+        val top = records(ride).mapNotNull { it[RECORD_SPEED] }.max() / 1_000.0
+        assertEquals(top, ride.listItem(zone).maxSpeed!!, 0.001)
+    }
+
+    /** The longer a lap of the run, the more it burns, and all laps burn what the run does. */
+    @Test
+    fun theLapsOfTheRunShareItsCalories() {
+        val run = account(QaDataSet.RunWithLaps, year.last()).activities.first()
+        val laps = FitRuns.fromFit(checkNotNull(fitBytes(run))).laps
+        assertEquals(run.kcal, laps.sumOf { it.calories!! }.toDouble(), 0.01)
+        laps.forEach {
+            val share = run.kcal * it.distanceMeters!! / run.distanceMeters!!
+            assertEquals("lap ${it.number}", share, it.calories!!.toDouble(), 1.0)
+        }
+    }
+
     /** The laps in the file of a newest activity add up to its distance and time in motion. */
     @Test
     fun theLapsOfTheFileAddUpToTheActivity() {
@@ -268,9 +339,7 @@ class SyntheticTrainingTest {
         )
         for (set in sets) {
             val newest = account(set, year.last()).activities.first()
-            val file = checkNotNull(javaClass.classLoader)
-                .getResource("fixtures/${newest.fitFixture}").openStream()
-            val laps = FitRuns.fromFit(checkNotNull(FitRuns.fitBytes(file))).laps
+            val laps = FitRuns.fromFit(checkNotNull(fitBytes(newest))).laps
                 .filter { (it.distanceMeters ?: 0.0) > 0 }
             val item = newest.listItem(zone)
             assertEquals("$set", item.distance!!, laps.sumOf { it.distanceMeters!! }, 2.0)
@@ -282,6 +351,14 @@ class SyntheticTrainingTest {
         /** When the pictures of the README are taken. */
         val PICTURE: LocalTime = LocalTime.of(15, 30)
         const val EPS = 1e-6
+
+        /** The FIT message of a record and two of its fields. */
+        const val RECORD = 20
+        const val RECORD_HEART_RATE = 3
+        const val RECORD_SPEED = 73
+
+        /** The sports whose file is made for them, with a believable heart rate. */
+        val OWN_FILE = setOf(SyntheticActivityKind.Running, SyntheticActivityKind.Cycling)
         val ON_FOOT = setOf(
             SyntheticActivityKind.Running,
             SyntheticActivityKind.Walking,

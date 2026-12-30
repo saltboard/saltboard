@@ -38,7 +38,7 @@ internal class SyntheticTraining(
     private val newestFile: String? =
         if (inTown) TOWN_SESSION_FIXTURE else newestFitFixture(dataSet)
 
-    /** The day of the newest activity: today once the morning's sessions are over, else yesterday. */
+    /** The day of the newest activity: today once its sessions are over, else yesterday. */
     private val newestDay: LocalDate by lazy {
         val last = sessions(usual(today, daysAgo = 0), daysAgo = 0).first()
         if (last.end().isAfter(now)) today.minusDays(1) else today
@@ -81,6 +81,7 @@ internal class SyntheticTraining(
             fitFixture = fit,
             effort = effort,
             file = file,
+            fileHeartRate = fileHeartRate(fit).takeIf { newest },
             intensity = changes.intensity(date),
         )
     }
