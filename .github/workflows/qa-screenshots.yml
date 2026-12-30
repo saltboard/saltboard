@@ -52,6 +52,8 @@ on:
           - metric-fitness-age
           - metric-vo2-max-all
           - metric-body-battery-yesterday
+          - metric-weight-d7
+          - metric-weight-body-fat
           - share-screen
           - share-image
           - arrange-today
@@ -92,6 +94,7 @@ on:
           - vo2max-uneven-years
           - resting-hr-insight
           - weigh-in-years-back
+          - three-weigh-ins
           - run-with-laps
           - wakesurf-session
           - two-wakesurf-sessions

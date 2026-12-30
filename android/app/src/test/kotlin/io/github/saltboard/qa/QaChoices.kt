@@ -3,6 +3,7 @@
 
 package io.github.saltboard.qa
 
+import io.github.saltboard.core.metric.CompositionMetric
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 
@@ -10,8 +11,9 @@ import io.github.saltboard.core.metric.DetailRange
  * The screens the "QA screenshots" workflow can render (android/docs/qa-screenshots.md). Its
  * `screen` input lists every [key]; `QaWorkflowTest` keeps the two in step. [lap] is the entry
  * of the activity detail's scope bar the render steps to ([QaLapSelector]), [range] the range a
- * metric detail opens on (null: its default) and [yesterday] that it opens on a day that is over
- * instead of today. `share-image` is no screen of the app but the image
+ * metric detail opens on (null: its default), [yesterday] that it opens on a day that is over
+ * instead of today and [composition] what the switch of the Weight detail shows (null: the weight;
+ * [QaCompositionChoice]). `share-image` is no screen of the app but the image
  * it shares, drawn alone at its real size ([QaShare]). `settings-reset` is the settings with the
  * question of "Reset to defaults" open over them ([QaResetDialog]), `activity-map` the full-screen
  * map of the activity detail, turned ([QaFullScreenMap]).
@@ -22,6 +24,7 @@ data class QaScreen(
     val lap: Int? = null,
     val range: DetailRange? = null,
     val yesterday: Boolean = false,
+    val composition: CompositionMetric? = null,
 ) {
     enum class Kind(val key: String) {
         Today("today"),
@@ -54,7 +57,7 @@ data class QaScreen(
     /**
      * The workflow's name for the screen: the kind, `metric-<metric>` for a metric detail (with
      * `-<range>` when it opens on another range than its default, `-yesterday` when it opens on
-     * that day) or `activity-detail-lap-<n>`
+     * that day, `-<value>` when the Weight detail shows another value) or `activity-detail-lap-<n>`
      * for the activity detail with its lap n selected.
      */
     val key: String
@@ -64,6 +67,7 @@ data class QaScreen(
                 kebab(it.name),
                 range?.let { r -> kebab(r.name) },
                 "yesterday".takeIf { yesterday },
+                composition?.let { c -> kebab(c.name) },
             ).joinToString("-")
         } ?: lap?.let { "${kind.key}-$it" }
             ?: kind.key
@@ -74,14 +78,16 @@ data class QaScreen(
 
         /**
          * Every screen: each kind once, the metric detail once per [DetailMetric] and once more
-         * for VO2max over all years and for Body Battery of yesterday, the activity detail with a
-         * lap selected once per lap up to [MAX_LAP].
+         * for VO2max over all years, for Body Battery of yesterday and for the weight on 7D and
+         * with body fat, the activity detail with a lap selected once per lap up to [MAX_LAP].
          */
         val ALL: List<QaScreen> = Kind.entries.flatMap { kind ->
             when (kind) {
                 Kind.Metric -> DetailMetric.entries.map { QaScreen(kind, it) } +
                     QaScreen(kind, DetailMetric.Vo2Max, range = DetailRange.All) +
-                    QaScreen(kind, DetailMetric.BodyBattery, yesterday = true)
+                    QaScreen(kind, DetailMetric.BodyBattery, yesterday = true) +
+                    QaScreen(kind, DetailMetric.Weight, range = DetailRange.D7) +
+                    QaScreen(kind, DetailMetric.Weight, composition = CompositionMetric.BodyFat)
 
                 Kind.ActivityDetailLap -> (1..MAX_LAP).map { QaScreen(kind, lap = it) }
 
@@ -182,6 +188,12 @@ enum class QaDataSet(val key: String) {
 
     /** Typical data with one weigh-in only, about two and a half years back. */
     WeighInYearsBack("weigh-in-years-back"),
+
+    /**
+     * Typical data with exactly three weigh-ins, all in the last eleven days: one 14-day average,
+     * on 7D and on every longer range, and so no average line.
+     */
+    ThreeWeighIns("three-weigh-ins"),
 
     /** Typical data; the newest activity is a run whose FIT file has laps. */
     RunWithLaps("run-with-laps"),

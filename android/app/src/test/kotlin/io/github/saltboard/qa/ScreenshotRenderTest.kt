@@ -176,7 +176,7 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
         runBlocking { container.outings.edit { it.join(ids) } }
     }
 
-    /** Draws the whole app on [route], steps to the case's lap and scroll position. */
+    /** Draws the whole app on [route], steps to the case's lap or value and scroll position. */
     private fun showScreen(
         case: QaCase,
         container: QaContainer,
@@ -192,6 +192,9 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
                 settle()
             }
             case.request.screen.lap?.let { QaLapSelector(compose, ::settle).select(it) }
+            case.request.screen.composition?.let {
+                QaCompositionChoice(compose, compose.activity, ::settle).choose(it)
+            }
             if (case.request.screen.kind == QaScreen.Kind.ActivityMap) {
                 val open = compose.activity.getString(R.string.act_open_map)
                 QaFullScreenMap(compose, open, ::settle).openTurned()
