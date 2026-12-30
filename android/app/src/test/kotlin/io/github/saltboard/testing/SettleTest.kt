@@ -47,6 +47,7 @@ class SettleTest {
         compose.settle(2)
         thread { values.value = 1 }.join()
         compose.settle(2)
+        collectedOn.map { it.name }
         assertEquals(setOf(Thread.currentThread()), collectedOn)
         assertTrue("the new value is shown", compose.shows("Value 1"))
     }
