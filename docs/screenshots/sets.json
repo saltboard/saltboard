@@ -6,7 +6,7 @@
   },
   "sets": {
     "today": { "screen": "today", "data_set": "every-sport" },
-    "trends": { "screen": "month" },
+    "trends": { "screen": "month", "data_set": "every-sport" },
     "activities": { "screen": "activities", "data_set": "every-sport" },
     "activity": {
       "screen": "activity-detail",

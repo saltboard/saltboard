@@ -66,6 +66,10 @@ class UpdateTest(unittest.TestCase):
         self.assertEqual("en", settings["languages"])
         self.assertEqual(list(CONFIG["sets"].values()), json.loads(settings["sets"]))
 
+    def test_today_trends_and_activities_show_the_same_account(self):
+        sets = json.loads((update.HERE / "sets.json").read_text(encoding="utf-8"))["sets"]
+        self.assertEqual({"every-sport"}, {sets[name].get("data_set") for name in ("today", "trends", "activities")})
+
     def test_a_set_of_one_theme_has_one_image_without_the_theme(self):
         files = [TODAY.format("dark"), TODAY.format("light"), SHARE]
         self.assertEqual(
