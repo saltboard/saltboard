@@ -457,7 +457,7 @@ jobs:
           # The version of the released app, so the images show its channel badge instead of DEV. No APK is built here.
           VERSION_NAME="$(cat ../version.txt)"
           export VERSION_NAME
-          gradle --no-daemon --stacktrace :app:testDebugUnitTest --tests '*ScreenshotRenderTest*' -PqaScreenshots
+          gradle --no-daemon --info :app:testDebugUnitTest --tests '*ScreenshotRenderTest*' -PqaScreenshots
 
       - name: Prepare the dependency store
         # What this run downloaded, from an empty Gradle home: the files with a checksum in
