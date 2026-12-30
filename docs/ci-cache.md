@@ -28,7 +28,7 @@ signed with the release key uses no cache at all.
 | `release.yml`: `apk` | that of the release tag | **none** | Signed with the release key |
 | `dev-build-sign.yml`: `sign` | none: it signs a finished APK | **none** | Holds the dev key |
 
-"Write" includes reading. A job that is not in the table does not build the app and has no step that uses a cache.
+"Write" includes reading. A job that is not in the table does not build the app and has no step that uses a cache the check knows.
 
 ## How it works
 

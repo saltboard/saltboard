@@ -319,7 +319,7 @@ rules. It is **High**, so it blocks the merge:
 - a weaker `tools/check-workflow-caches.py`: a rule, a case or a test of it removed, the file renamed or moved out of its
   CI step, or that step or its job removed or made optional (`continue-on-error`, an `if:`);
 - a pull request's code that newly runs in the context of `main`: through a trigger (`pull_request_target`,
-  `issue_comment`, `issues`, `workflow_run`, a removed `branches:` filter), a dispatch on `main` (`gh workflow run`,
+  `issue_comment`, `issues`, `workflow_run`, a removed `branches:` filter of `workflow_run`), a dispatch on `main` (`gh workflow run`,
   `gh api …/dispatches`), or a checkout there, which the CI check does not see when it is `git fetch`, `git clone`,
   `git pull`, a script or a downloaded artifact.
 
