@@ -292,7 +292,10 @@ internal fun WeightHistoryCard(
                 Bidi.inSentence(compositionValueText(metric, values.getValue(d)))
         }
         WeightChart(state, shown, tooltips, onSelect = { selected = it })
-        WeightLegend(hasLine = shown.line.isNotEmpty(), rangeKnown = MetricDetailMath.isRangeRead(state))
+        WeightLegend(
+            hasLine = shown.line.isNotEmpty(),
+            rangeKnown = MetricDetailMath.isRangeRead(state),
+        )
         selected?.let { i ->
             val day = days.getOrNull(i) ?: return@let
             SelectedPointRow(tooltips[i], day, state.date, onShowDay)
