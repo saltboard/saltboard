@@ -130,7 +130,7 @@ synthetic FIT files' tracks are made up), and activity ids are small made-up num
 | `wakesurf-session` | The newest activity is a wakesurf session |
 | `two-wakesurf-sessions` | The newest day has two wakesurf sessions 19 minutes apart, which the list, the activity detail and the Share screen offer to join. With `offline` the older one's FIT file is not on the phone, so the joined view and a joined image name a missing part |
 | `three-wakesurf-sessions` | The same with three sessions in a row |
-| `rowing-with-laps` | The newest activity is an indoor rowing session with a distance (a split of 2:05 /500 m) whose FIT file has 500 m laps |
+| `rowing-with-laps` | The newest activity is an indoor rowing session with a distance (a split of 2:03 /500 m) whose FIT file has 500 m laps |
 | `walk-with-indoor-laps` | The newest activity is a walk that went indoors, without details, so its track comes from the FIT file: 4 laps, lap 2 without any GPS point, lap 3 with only three drifting fixes |
 | `yard-pool-swim` | The newest activity is a 1,500 yd swim in a 25 yd pool: distances, pace (/100 yd), intervals and stroke distance in yards; the list row stays in meters |
 | `every-sport` | The last seven days have an activity of each of the app's sports: run, ride, pool swim, wakesurf, hike, strength, skiing |
@@ -150,6 +150,17 @@ synthetic FIT files' tracks are made up), and activity ids are small made-up num
 | `file-not-saved` | The newest activity is a wakesurf session whose FIT file is not on the phone: it is still loading, and with `offline` it fails |
 
 The FIT files are the synthetic ones of `fixtures/fit/make_synthetic_fit.py`.
+
+**Activities.** Every activity has the numbers of an ordinary active amateur: `SyntheticSportRanges` is the one table of
+length, speed, heart rate, calories, climb, intensity minutes and time of day by sport, and the date picks the values inside
+it (a run at 5:20 to 6:20 /km, a road ride of 25 to 60 km at 24 to 29 km/h, a pool swim at 1:50 to 2:20 /100 m). On a weekday a
+sport starts in the morning after the night's sleep, in the afternoon or in the evening, at the weekend by day; the names
+of runs and walks follow the time. The newest activity takes the totals of its FIT file where the file has laps or a speed
+chart, so its page agrees with itself; today's is always in the morning, so that it is over at 15:42.
+
+**The day holds its activities.** Steps, distance on foot, floors, active calories and intensity minutes of a day are at
+least what its activities bring up to the time shown, plus a part of an everyday day; the heart rate rises and the Body
+Battery falls faster during them. `SyntheticTrainingTest` checks this and the ranges.
 
 **A selected lap.** `activity-detail-lap-<n>` opens the activity detail as `activity-detail` does, then scrolls
 the row of chips to the chip of lap `n` and taps it, as a finger would (`QaLapSelector`), so lap `n` (the `n`-th split,
@@ -217,7 +228,7 @@ image of a run has the same seed; the run summary records it, and so does the me
 
 | Base value of a seed | Range | Each day adds |
 |---|---|---|
-| Steps | 3,000 to 10,000 | 0 to 6,000, a weekend day 2,500 more |
+| Steps | 3,000 to 10,000 | 0 to 6,000, a weekend day 2,500 more; a day with a long activity on foot has more |
 | Resting heart rate | 44 to 64 bpm | 0 to 3 bpm |
 | Sleep | 5 h 30 to 7 h 30 | 0 to 1 h 30 |
 | HRV (last night) | 25 to 70 ms | 0 to 12 ms; the baseline band follows |
@@ -225,7 +236,7 @@ image of a run has the same seed; the run summary records it, and so does the me
 | Weight | 62 to 105 kg | 0 to 0.8 kg; the BMI (18.6 to 31.5) follows at the same height, the body fat, water and muscle mass follow the BMI |
 
 The relations hold for every seed: the minimum heart rate is 3 bpm below the resting heart rate, the average while
-asleep 4 bpm above it, the day's maximum at least 20 bpm above it; the sleep stages (18 % deep, 55 % light, the rest
+asleep 4 bpm above it, the day's maximum at least 45 bpm above it; the sleep stages (18 % deep, 55 % light, the rest
 REM) add up to the sleep time; the day's lowest Body Battery is never above its highest. `SyntheticProfileTest` checks
 the ranges and relations for many seeds.
 
