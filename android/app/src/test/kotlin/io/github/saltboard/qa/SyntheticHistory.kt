@@ -37,10 +37,6 @@ internal val QaDataSet.hasHrv: Boolean
 /** The watch measures the blood oxygen. */
 internal val QaDataSet.hasSpo2: Boolean get() = this != QaDataSet.NoSpo2
 
-/** A pool swim of 1,500 m; 1,500 yd for the [newest] one of [QaDataSet.YardPoolSwim]. */
-internal fun QaDataSet.poolSwimMeters(newest: Boolean): Double =
-    if (newest && this == QaDataSet.YardPoolSwim) 1_371.6 else 1_500.0
-
 private const val FIVE_MONTHS = 5L
 private const val FOURTEEN_MONTHS = 14L
 

@@ -211,7 +211,7 @@ class SyntheticGarminRepositoryTest {
         val id = repo.activities(0, 1).single().activityId
         val target = File(folder.root, "run.zip")
         assertEquals(ActivityFileDownload.Saved, repo.downloadActivityFile(id, target))
-        val fixture = javaClass.classLoader!!.getResource("fixtures/fit_run_laps_synthetic.zip")!!
+        val fixture = javaClass.classLoader!!.getResource("fixtures/fit_run_5k_synthetic.zip")!!
         assertTrue(target.readBytes().contentEquals(fixture.readBytes()))
         assertEquals(ActivityFileDownload.NoFile, repo.downloadActivityFile(1L, target))
         assertNull(repo.activityDetails(id))

@@ -39,6 +39,14 @@ Laps fixtures (docs/ux-activity-extras.md 2), all made up, in the same open-sea 
 - fit_rowing_laps_synthetic.zip: an indoor rowing session (sport rowing, sub-sport indoor_rowing) without records
   or GPS, with 4 auto laps of 500 m (splits 2:08, 2:04, 2:02, 1:59; lap 4 is the fastest) and a last lap of 300 m
   in 72 s (lap_trigger distance).
+Activities of the QA screenshots (android/docs/qa-screenshots.md) with the numbers of an ordinary amateur; the totals
+printed for them are those of FILE_TOTALS in SyntheticActivities.kt:
+- fit_run_5k_synthetic.zip: a run of 5.23 km in 29:46 with 5 auto laps of 1 km (5:28 to 5:52 /km) and a last lap of
+  230 m.
+- fit_ride_synthetic.zip: a road ride of 30 km over four low hills with two laps of 15 km, a 60 s timer pause between
+  them, speed, cadence and heart rate that follow the hills, and the watch's time in zones.
+- fit_pool_1500_synthetic.zip: 1,500 m in a 25 m pool, 10 intervals of 6 lengths at about 2:00 /100 m, 22 s of rest
+  between them.
 Charts and zones fixture (docs/ux-activity-extras.md 4), made up like the others:
 - fit_run_charts_synthetic.zip: a 20-minute run at 3 m/s with a 60 s timer pause (event stop/start at 600/660 s,
   no records in between), one GPS speed spike (30 m/s at 100 s), cadence 85.5 rpm (cadence 85 + fractional 64/128),
@@ -262,8 +270,10 @@ def track_writer(start: int) -> tuple[Writer, int]:
     return w, fit_start
 
 
-def records_along(w: Writer, fit_start: int, speeds: list[tuple[int, float]], altitude) -> list[tuple[int, float]]:
-    """One record per second; `speeds` = (seconds, m/s) pieces. Returns (t, distance) per second."""
+def records_along(w: Writer, fit_start: int, speeds: list[tuple[int, float]], altitude,
+                  heart_rate=None) -> list[tuple[int, float]]:
+    """One record per second; `speeds` = (seconds, m/s) pieces, `heart_rate` = bpm by second (default: by the speed).
+    Returns (t, distance) per second."""
     w.define(1, 20, RECORD_FULL)
     out = []
     t, d = 0, 0.0
@@ -272,13 +282,15 @@ def records_along(w: Writer, fit_start: int, speeds: list[tuple[int, float]], al
             lat = CENTER[0] + d / 111_000.0
             lon = CENTER[1] + 0.002 * math.sin(d / 400.0)
             w.message(1, RECORD_FULL, {253: fit_start + t, 0: semicircles(lat), 1: semicircles(lon),
-                                       2: altitude_raw(altitude(d)), 3: 140 + int(v * 3), 5: int(round(d * 100))})
+                                       2: altitude_raw(altitude(d)),
+                                       3: heart_rate(t) if heart_rate else 140 + int(v * 3), 5: int(round(d * 100))})
             out.append((t, d))
             t += 1
             d += v
     w.message(1, RECORD_FULL, {253: fit_start + t, 0: semicircles(CENTER[0] + d / 111_000.0),
                                1: semicircles(CENTER[1] + 0.002 * math.sin(d / 400.0)),
-                               2: altitude_raw(altitude(d)), 3: 150, 5: int(round(d * 100))})
+                               2: altitude_raw(altitude(d)), 3: heart_rate(t) if heart_rate else 150,
+                               5: int(round(d * 100))})
     out.append((t, d))
     return out
 
@@ -304,6 +316,51 @@ def run_laps() -> None:
     print("run laps: paces", paces, "stub 9 s / 40 m, total", sum(paces) + 9, "s")
 
 
+def run_5k() -> None:
+    """5 auto laps of 1 km and a last one of 230 m on a gently rolling road; the pace varies within each lap."""
+    start = fictional_start("run_5k", 11)
+    w, fit_start = track_writer(start)
+    # Seconds per lap, and by how much its four quarters differ.
+    laps = [[(p // 4 + q, 250.0) for q in (2, -1, -2, 1)] for p in (352, 344, 336, 348, 328)] + [[(78, 230.0)]]
+    pieces = [(sec, dist / sec) for lap in laps for sec, dist in lap]
+    total = sum(dist for lap in laps for _, dist in lap)
+    kcal = 385  # of the whole run, shared out by distance
+
+    def hr(t: int) -> int:
+        # Up in the first five minutes, then slowly on.
+        return round(118 + 30 * min(1.0, t / 300) + 16 * t / 1786 + 2 * math.sin(t / 45))
+
+    def alt(d: float) -> float:
+        return 12 + 5 * math.sin(2 * math.pi * d / 2_000)
+
+    records_along(w, fit_start, pieces, alt, hr)
+    w.define(2, 19, LAP)
+    t, d = 0, 0.0
+    for i, lap in enumerate(laps):
+        seconds, dist = sum(sec for sec, _ in lap), sum(m for _, m in lap)
+        beats = [hr(x) for x in range(t, t + seconds)]
+        burned = round(kcal * (d + dist) / total) - round(kcal * d / total)
+        steps = [alt(d + x + 10) - alt(d + x) for x in range(0, int(dist), 10)]
+        w.message(2, LAP, {253: fit_start + t + seconds, 254: i, 2: fit_start + t, 7: seconds * 1000, 8: seconds * 1000,
+                           9: int(round(dist * 100)), 11: burned, 13: int(round(dist / seconds * 1000)),
+                           15: round(sum(beats) / len(beats)), 16: max(beats),
+                           21: round(sum(x for x in steps if x > 0)), 22: round(-sum(x for x in steps if x < 0)),
+                           23: 0, 24: 2 if i < 5 else 7})
+        t += seconds
+        d += dist
+    w.define(3, 18, SESSION)
+    w.message(3, SESSION, {253: fit_start + t, 5: 1, 6: 0})
+    write_zip("fit_run_5k_synthetic.zip", w.file())
+    print(f"run 5k: {kcal} kcal")
+    print_totals("run 5k", d, t, [alt(x) for x in range(0, int(d), 10)], [hr(x) for x in range(t + 1)])
+
+
+def print_totals(name: str, meters: float, seconds: int, altitudes: list[float], beats: list[int]) -> None:
+    climb = sum(max(0.0, b - a) for a, b in zip(altitudes, altitudes[1:]))
+    print(f"{name}: {meters:.0f} m in {seconds} s, climb {climb:.0f} m, "
+          f"heart rate {sum(beats) / len(beats):.1f}, at most {max(beats)}")
+
+
 def hike() -> None:
     """One lap, 3.38 km at 1 m/s; altitude up 100 m over the first 2 km, then down."""
     start = fictional_start("hike", 4)
@@ -326,16 +383,23 @@ def pool() -> None:
     pool_swim("pool", 6, 25.0, 0, [[26, 28, 29, 29], [26, 27, 28, 29], [25, 27, 28, 29]])
 
 
+def pool_1500() -> None:
+    """25 m pool: 10 intervals x 6 lengths, the last length faster or slower from interval to interval."""
+    last = [-3, -2, -1, 0, 0, 1, 1, 2, 1, 1]
+    pool_swim("pool_1500", 12, 25.0, 0, [[29, 30, 30, 30, 30, 31 + x] for x in last], rest=22, strokes=14)
+
+
 def pool_yards() -> None:
     """25 yd pool: 3 intervals x 4 lengths."""
     pool_swim("pool_yards", 9, 25 * 0.9144, 1, [[24, 25, 25, 26], [24, 25, 25, 25], [23, 24, 25, 25]])
 
 
-def pool_swim(name: str, day: int, length_m: float, unit: int, intervals: list[list[int]]) -> None:
-    """A pool swim: `intervals` = the seconds of each length, 30 s rest laps with one idle length between them."""
+def pool_swim(name: str, day: int, length_m: float, unit: int, intervals: list[list[int]], rest: int = 30,
+              strokes: int = 10) -> None:
+    """A pool swim: `intervals` = the seconds of each length, between them laps of `rest` seconds, each one idle
+    length."""
     start = fictional_start(name, day)
     w, fit_start = track_writer(start)
-    strokes = 10
     w.define(2, 101, LENGTH)
     w.define(3, 19, LAP)
     t = 0
@@ -352,18 +416,19 @@ def pool_swim(name: str, day: int, length_m: float, unit: int, intervals: list[l
         laps.append({253: fit_start + t, 2: fit_start + lap_start, 7: (t - lap_start) * 1000, 8: (t - lap_start) * 1000,
                      9: int(round(len(times) * length_m * 100)), 23: 0, 32: len(times), 35: first})
         if n < len(intervals) - 1:
-            w.message(2, LENGTH, {253: fit_start + t + 30, 254: length_index, 2: fit_start + t, 4: 30_000, 7: 0, 12: 0})
-            laps.append({253: fit_start + t + 30, 2: fit_start + t, 7: 30_000, 8: 30_000, 9: 0, 23: 1, 32: 1,
-                         35: length_index})
+            w.message(2, LENGTH, {253: fit_start + t + rest, 254: length_index, 2: fit_start + t, 4: rest * 1000,
+                                  7: 0, 12: 0})
+            laps.append({253: fit_start + t + rest, 2: fit_start + t, 7: rest * 1000, 8: rest * 1000, 9: 0, 23: 1,
+                         32: 1, 35: length_index})
             length_index += 1
-            t += 30
+            t += rest
     for i, lap in enumerate(laps):
         lap[254] = i
         w.message(3, LAP, lap)
     w.define(4, 18, POOL_SESSION)
     w.message(4, POOL_SESSION, {253: fit_start + t, 5: 5, 6: 17, 44: int(round(length_m * 100)), 46: unit})
     write_zip(f"fit_{name}_synthetic.zip", w.file())
-    print(f"{name}: interval times", [sum(x) for x in intervals], "swolf per length = seconds + 10")
+    print(f"{name}: interval times", [sum(x) for x in intervals], f"swolf per length = seconds + {strokes}")
 
 
 def workout() -> None:
@@ -552,9 +617,69 @@ def run_charts() -> None:
           d, "m, zones from the watch 0/300/300/240/180/120 s")
 
 
+def ride() -> None:
+    """30 km around a loop over four low hills: slower and harder uphill, a 60 s pause after 15 km."""
+    start = fictional_start("ride", 13)
+    w, fit_start = track_writer(start)
+    w.define(1, 3, USER_PROFILE)
+    w.message(1, USER_PROFILE, {8: 50, 11: 190})
+    w.define(2, 7, ZONES_TARGET)
+    w.message(2, ZONES_TARGET, {1: 188, 5: 1})
+    w.define(3, 21, EVENT)
+    w.message(3, EVENT, {253: fit_start, 0: 0, 1: 0})  # timer start
+    w.define(4, 20, RECORD_CHARTS)
+    total, half, pause, hill = 30_000.0, 15_000.0, 60, 7_500.0
+    zone_tops = [100, 120, 140, 160, 175, 190]
+    zones = [0] * len(zone_tops)
+
+    def alt(d: float) -> float:
+        return 60 - 18 * math.cos(2 * math.pi * d / hill)
+
+    d, t, clock = 0.0, 0, 0  # t: seconds in motion; clock: with the pause
+    beats: list[int] = []
+    laps: list[tuple[int, int, float]] = []  # start, seconds, meters
+    top_speed = 0.0
+    lap_start, lap_d = 0, 0.0
+    while True:
+        up = math.sin(2 * math.pi * d / hill)  # the slope: 1 is the steepest way up, -1 the steepest way down
+        v = 7.35 - 1.25 * up + 0.2 * math.sin(t / 37)
+        bpm = round(112 + 26 * min(1.0, t / 420) + 12 * up + 4 * t / 4_000)
+        turn, radius = 2 * math.pi * d / total, total / (2 * math.pi) / 111_000.0  # a loop as long as the ride
+        lat = CENTER[0] + radius * math.sin(turn)
+        lon = CENTER[1] + radius * (1 - math.cos(turn)) / math.cos(math.radians(CENTER[0]))
+        w.message(4, RECORD_CHARTS, {253: fit_start + clock, 0: semicircles(lat), 1: semicircles(lon),
+                                     2: altitude_raw(alt(d)), 3: bpm, 4: round(84 - 6 * up), 5: int(round(d * 100)),
+                                     53: 0, 73: int(round(v * 1000))})
+        beats.append(bpm)
+        top_speed = max(top_speed, v)
+        if d >= total or (d >= half and not laps):
+            w.message(3, EVENT, {253: fit_start + clock, 0: 0, 1: 4 if d >= total else 1})  # timer stop
+            laps.append((lap_start, clock - lap_start, d - lap_d))
+            if d >= total:
+                break
+            clock += pause
+            w.message(3, EVENT, {253: fit_start + clock, 0: 0, 1: 0})  # timer start (resume)
+            lap_start, lap_d = clock, d
+            continue
+        zones[next(i for i, top in enumerate(zone_tops) if bpm <= top)] += 1000
+        t, clock, d = t + 1, clock + 1, d + v
+    w.define(5, 19, LAP)
+    for i, (at, seconds, meters) in enumerate(laps):
+        w.message(5, LAP, {253: fit_start + at + seconds, 254: i, 2: fit_start + at, 7: seconds * 1000,
+                           8: seconds * 1000, 9: int(round(meters * 100)), 13: int(round(meters / seconds * 1000)),
+                           23: 0, 24: 0})
+    w.define(6, 216, TIME_IN_ZONE)
+    w.message(6, TIME_IN_ZONE, {253: fit_start + clock, 0: 18, 1: 0, 2: zones, 6: zone_tops, 11: 190})
+    w.define(7, 18, SESSION)
+    w.message(7, SESSION, {253: fit_start + clock, 5: 2, 6: 7})
+    write_zip("fit_ride_synthetic.zip", w.file())
+    print_totals("ride", d, t, [alt(x) for x in range(0, int(d), 10)], beats)
+    print("ride: laps", laps, "zones", zones, f"top speed {top_speed:.3f} m/s")
+
+
 if __name__ == "__main__":
     import sys
     names = sys.argv[1:] or ["main", "wakesurf_parts", "run_laps", "hike", "pool", "pool_yards", "workout",
-                             "rowing_laps", "walk_laps", "run_charts", "walk_indoor"]
+                             "rowing_laps", "walk_laps", "run_charts", "walk_indoor", "run_5k", "ride", "pool_1500"]
     for name in names:
         globals()[name]()

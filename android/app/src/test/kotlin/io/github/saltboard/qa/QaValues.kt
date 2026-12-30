@@ -165,7 +165,7 @@ object QaSeed {
  *
  * - [baseSteps] 3,000 to 10,000 (a day adds 0 to 6,000, a weekend day 2,500 more);
  * - [baseRestingHr] 44 to 64 bpm (a day adds 0 to 3); the minimum is 3 below, the average while
- *   asleep 4 above, the day's maximum at least 150, so resting < asleep average < maximum;
+ *   asleep 4 above, the day's maximum at least 45 above, so resting < asleep average < maximum;
  * - [baseSleepSeconds] 5 h 30 to 7 h 30 asleep (a night adds 0 to 1 h 30), stages 18 % deep,
  *   55 % light, 27 % REM, adding up to the sleep time;
  * - [baseHrvMs] 25 to 70 ms (a night adds 0 to 12), the baseline band around it;

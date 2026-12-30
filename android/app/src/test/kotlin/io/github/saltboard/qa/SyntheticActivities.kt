@@ -11,11 +11,14 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
+import kotlin.math.roundToInt
 
 /**
- * One made-up activity of a [SyntheticAccount]. No start position and no details with GPS: the
- * map draws the made-up track of its synthetic FIT file ([fitFixture], by default its sport's
- * [SyntheticActivityKind.fitFixture]), where that file has one.
+ * One made-up activity of a [SyntheticAccount]. Its heart rate, calories, climb and intensity
+ * minutes follow from the sport's [SportRanges] and the time in motion, or from its FIT file. No
+ * start position and no details with GPS: the map draws the made-up track of its synthetic FIT file
+ * ([fitFixture], by default its sport's [SyntheticActivityKind.fitFixture]), where that file has
+ * one.
  */
 data class SyntheticActivity(
     val id: Long,
@@ -24,12 +27,41 @@ data class SyntheticActivity(
     val durationSeconds: Double,
     val distanceMeters: Double?,
     val fitFixture: String = type.fitFixture,
-    val name: String? = type.title,
+    val name: String? = type.nameAt(start),
     /** False: started and stopped without a duration, a speed or a heart rate. */
     val measured: Boolean = true,
     /** False: recorded without a sensor for it. */
     val heartRate: Boolean = true,
+    /** How hard it is, 0 to 1: the place inside the sport's ranges. */
+    val effort: Double = 0.5,
+    /** The file whose totals the activity has, if it is as long as its file. */
+    val file: FileTotals? = null,
+    /** The heart rate in its file, if its page opens that file. */
+    val fileHeartRate: FileHeartRate? = null,
+    /** Factor of the intensity minutes ([SyntheticChanges.intensity]). */
+    val intensity: Double = 1.0,
 ) {
+    private val movingMinutes = durationSeconds * MOVING_SHARE / 60
+
+    val kcal: Double =
+        movingMinutes / 60 * (file?.kcalPerHour ?: type.ranges.kcalPerHour.at(effort))
+    val averageHr: Int = fileHeartRate?.average ?: type.ranges.heartRate.at(effort).roundToInt()
+    val maxHr: Int = fileHeartRate?.highest ?: (averageHr + MAX_HR_RISE)
+    val moderateMinutes: Int = minutesOf(type.ranges.moderate)
+    val vigorousMinutes: Int = minutesOf(type.ranges.vigorous)
+
+    /** Meters up; null for a sport without a climb. */
+    val climbMeters: Double? = distanceMeters?.let { meters ->
+        val perKm = file?.climbPerKm ?: type.ranges.climbPerKm?.at(effort)
+        perKm?.let { it * meters / 1_000 }
+    }
+
+    /** Meters on foot, and the steps they take: 0 for a sport that is not on foot. */
+    val footMeters: Double = distanceMeters?.takeIf { type.ranges.stepMeters != null } ?: 0.0
+    val steps: Double = type.ranges.stepMeters?.let { footMeters / it } ?: 0.0
+
+    private fun minutesOf(share: Double) = (movingMinutes * share * intensity).roundToInt()
+
     /** The activity as Garmin's activity list answers it, started in [zone]. */
     fun listItem(zone: ZoneId): ActivityListItem =
         if (measured) measuredItem(zone) else measuredItem(zone).bare()
@@ -45,14 +77,16 @@ data class SyntheticActivity(
         elapsedDuration = durationSeconds + 120,
         movingDuration = if (distanceMeters == null) 0.0 else durationSeconds * MOVING_SHARE,
         distance = distanceMeters,
-        calories = durationSeconds / 6,
-        averageHR = 138.0.takeIf { heartRate },
-        maxHR = ACTIVITY_MAX_HR.toDouble().takeIf { heartRate },
+        calories = kcal,
+        averageHR = averageHr.toDouble().takeIf { heartRate },
+        maxHR = maxHr.toDouble().takeIf { heartRate },
         averageSpeed = distanceMeters?.let { it / durationSeconds },
-        maxSpeed = distanceMeters?.let { maxOf(1.6 * it / durationSeconds, type.boatSpeed) },
-        elevationGain = distanceMeters?.let { 40.0 },
-        moderateIntensityMinutes = 20,
-        vigorousIntensityMinutes = 15,
+        maxSpeed = distanceMeters?.let {
+            file?.maxSpeed ?: maxOf(1.6 * it / durationSeconds, type.boatSpeed)
+        },
+        elevationGain = climbMeters,
+        moderateIntensityMinutes = moderateMinutes,
+        vigorousIntensityMinutes = vigorousMinutes,
     )
 
     private fun ActivityListItem.bare() = ActivityListItem(
@@ -98,6 +132,9 @@ data class SyntheticActivity(
          */
         const val MOVING_SHARE = 0.9
 
+        /** The highest heart rate of an activity over its average, bpm. */
+        private const val MAX_HR_RISE = 16
+
         private val GARMIN_LOCAL: DateTimeFormatter = DateTimeFormatter.ofPattern(
             "yyyy-MM-dd HH:mm:ss",
         )
@@ -108,7 +145,8 @@ data class SyntheticActivity(
 enum class SyntheticActivityKind(
     val typeKey: String,
     val typeId: Int,
-    val title: String,
+    /** The name; `%s` stands for the part of the day it starts in. */
+    private val title: String,
     val fitFixture: String,
     val parentTypeId: Int? = null,
     /** Meters per stroke, for swims. */
@@ -116,8 +154,8 @@ enum class SyntheticActivityKind(
     /** The top speed (m/s) between the waves, on the boat, above that of every wave of its file. */
     val boatSpeed: Double = 0.0,
 ) {
-    Running("running", 1, "Morning run", "fit_run_laps_synthetic.zip"),
-    Walking("walking", 9, "Evening walk", "fit_walk_laps_synthetic.zip"),
+    Running("running", 1, "%s run", "fit_run_5k_synthetic.zip"),
+    Walking("walking", 9, "%s walk", "fit_walk_laps_synthetic.zip"),
     Wakesurfing(
         "wakesurfing",
         244,
@@ -130,7 +168,7 @@ enum class SyntheticActivityKind(
         "lap_swimming",
         27,
         "Pool swim",
-        "fit_pool_synthetic.zip",
+        "fit_pool_1500_synthetic.zip",
         strokeMeters = 1.85,
     ),
     Strength("strength_training", 13, "Strength", "fit_workout_synthetic.zip"),
@@ -147,7 +185,7 @@ enum class SyntheticActivityKind(
         "fit_walk_laps_synthetic.zip",
         strokeMeters = 2.1,
     ),
-    Cycling("road_biking", 10, "Road ride", "fit_run_charts_synthetic.zip"),
+    Cycling("road_biking", 10, "Road ride", "fit_ride_synthetic.zip"),
 
     /** A sport outside the app's groups; only in the data sets that name it. */
     Skiing(
@@ -158,7 +196,19 @@ enum class SyntheticActivityKind(
     ),
     ;
 
+    /** The name of an activity of this sport that starts at [start]. */
+    fun nameAt(start: LocalDateTime): String = title.format(
+        when {
+            start.hour < NOON -> DayPart.Morning
+            start.hour < EVENING -> DayPart.Afternoon
+            else -> DayPart.Evening
+        },
+    )
+
     companion object {
+        private const val NOON = 12
+        private const val EVENING = 17
+
         /** The sports that take turns in every account. */
         val ROTATION = entries - OpenWater - Cycling - Skiing
     }
@@ -208,26 +258,64 @@ fun newestFitFixture(dataSet: QaDataSet): String? = when (dataSet) {
     else -> null
 }
 
-/** The distance (m) and the time in motion (s) of a synthetic FIT file with a pace or speed chart. */
-internal data class FileTotals(val meters: Double, val seconds: Double) {
-    val speedMps: Double get() = meters / seconds
+/**
+ * The distance (m) and the time in motion (s) of a synthetic FIT file, and the climb (m), calories
+ * and top speed (m/s) where its charts or laps show them.
+ */
+data class FileTotals(
+    val meters: Double,
+    val seconds: Double,
+    val climbMeters: Double? = null,
+    val kcal: Int? = null,
+    val maxSpeed: Double? = null,
+) {
+    val climbPerKm: Double? get() = climbMeters?.let { it * 1_000 / meters }
+    val kcalPerHour: Double? get() = kcal?.let { it * 3_600 / seconds }
 }
 
 /**
  * The totals of the file of [kind] or its own [fixture], as `make_synthetic_fit.py` writes them, so
- * the summary of an activity agrees with its charts and laps; null where no chart shows a speed.
+ * the summary of an activity agrees with its charts and laps; null for a file whose charts and laps
+ * show neither a speed nor a distance of the whole activity.
  */
 internal fun fileTotals(kind: SyntheticActivityKind, fixture: String): FileTotals? =
     if (kind == SyntheticActivityKind.OpenWater) null else FILE_TOTALS[fixture]
 
 private val FILE_TOTALS = mapOf(
-    "fit_run_laps_synthetic.zip" to FileTotals(8_040.0, 3_940.0),
-    "fit_run_charts_synthetic.zip" to FileTotals(3_420.0, 1_140.0),
-    "fit_walk_laps_synthetic.zip" to FileTotals(2_500.0, 2_000.0),
+    "fit_run_5k_synthetic.zip" to FileTotals(5_230.0, 1_786.0, 25.0, kcal = 385),
+    "fit_ride_synthetic.zip" to FileTotals(30_004.0, 4_142.0, 144.0, maxSpeed = 8.784),
+    "fit_pool_1500_synthetic.zip" to FileTotals(1_500.0, 1_800.0),
+    // 1,500 yd: five times the three intervals of the file.
+    "fit_pool_yards_synthetic.zip" to FileTotals(1_371.6, 1_480.0),
+    "fit_rowing_laps_synthetic.zip" to FileTotals(2_300.0, 565.0),
+    "fit_walk_laps_synthetic.zip" to FileTotals(2_500.0, 2_000.0, 10.0),
     "fit_walk_indoor_synthetic.zip" to FileTotals(3_000.0, 2_400.0),
-    "fit_hike_synthetic.zip" to FileTotals(3_380.0, 3_380.0),
+    "fit_hike_synthetic.zip" to FileTotals(3_380.0, 3_380.0, 100.0),
     // 13:11 with the drifting between the waves.
     TOWN_SESSION_FIXTURE to FileTotals(3_093.1, 791 * SyntheticActivity.MOVING_SHARE),
+)
+
+/** The average and the highest heart rate (bpm) in a synthetic FIT file. */
+data class FileHeartRate(val average: Int, val highest: Int)
+
+/**
+ * The heart rate in the records or laps of [fixture], apart from [fileTotals]: a file can have a
+ * heart rate and not be as long as the activity. Null for a file without any.
+ */
+internal fun fileHeartRate(fixture: String): FileHeartRate? = FILE_HEART_RATES[fixture]
+
+private val FILE_HEART_RATES = mapOf(
+    "fit_run_5k_synthetic.zip" to FileHeartRate(154, 166),
+    "fit_ride_synthetic.zip" to FileHeartRate(140, 153),
+    "fit_rowing_laps_synthetic.zip" to FileHeartRate(144, 160),
+    "fit_walk_laps_synthetic.zip" to FileHeartRate(100, 100),
+    "fit_walk_indoor_synthetic.zip" to FileHeartRate(100, 100),
+    "fit_hike_synthetic.zip" to FileHeartRate(143, 150),
+    "fit_workout_synthetic.zip" to FileHeartRate(148, 150),
+    "fit_wakesurf_synthetic.zip" to FileHeartRate(99, 135),
+    "fit_wakesurf_part2_synthetic.zip" to FileHeartRate(95, 123),
+    "fit_wakesurf_part3_synthetic.zip" to FileHeartRate(101, 135),
+    TOWN_SESSION_FIXTURE to FileHeartRate(104, 135),
 )
 
 /** How many sessions in a row the newest day of [dataSet] has: friends take turns on the board. */
@@ -250,6 +338,7 @@ fun SyntheticActivity.asOuting(count: Int): List<SyntheticActivity> {
             durationSeconds = minutes * 60.0,
             distanceMeters = minutes * 150.0,
             fitFixture = fixture,
+            fileHeartRate = fileHeartRate(fixture),
         )
         next = next.plusMinutes(minutes + OUTING_BREAK_MINUTES)
         session
@@ -266,6 +355,3 @@ private const val OUTING_BREAK_MINUTES = 21L
 
 /** Keeps the ids of an outing apart from the one-a-day ids of the account. */
 private const val OUTING_ID_STEP = 10_000L
-
-/** The highest heart rate of every activity, and so of its day. */
-internal const val ACTIVITY_MAX_HR = 171
