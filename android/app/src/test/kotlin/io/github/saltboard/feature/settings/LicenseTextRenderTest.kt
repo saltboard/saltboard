@@ -53,7 +53,8 @@ class LicenseTextRenderTest {
         compose.waitUntil(timeoutMillis = 10_000) {
             compose.onAllNodesWithTag(LICENSE_BODY_TAG).fetchSemanticsNodes().isNotEmpty()
         }
-        val layout = compose.onNodeWithTag(LICENSE_BODY_TAG).fetchSemanticsNode().textLayout()
+        val node = compose.onNodeWithTag(LICENSE_BODY_TAG).fetchSemanticsNode()
+        val layout = node.textLayout()
         val text = layout.layoutInput.text.text
 
         val heading = text.indexOf("1. Definitions.")
