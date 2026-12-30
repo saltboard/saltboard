@@ -43,8 +43,9 @@ import org.robolectric.annotation.GraphicsMode
  * The map credit over the map's stand-in (#109), with native text layout at the QA renders'
  * density (xxhdpi), on the map card of a 360 dp window and of the narrowest window the app
  * supports (320 dp), in English and Arabic at 100 % and 200 % font: it sits
- * [MapCreditDefaults.bottom] above the map's bottom edge and [MapCreditDefaults.side] from its end edge (the right in English, the left in
- * Arabic), reads "© OpenFreeMap © OpenMapTiles © OpenStreetMap" left to right in both languages,
+ * [MapCreditDefaults.bottom] above the map's bottom edge and [MapCreditDefaults.side] from its end
+ * edge (the right in English, the left in Arabic), reads
+ * "© OpenFreeMap © OpenMapTiles © OpenStreetMap" left to right in both languages,
  * takes at most two lines (three on the narrowest card at 200 %) and follows the font scale
  * up to [MapCreditDefaults.MAX_FONT_SCALE].
  */

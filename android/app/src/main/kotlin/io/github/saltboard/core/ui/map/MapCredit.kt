@@ -62,8 +62,8 @@ object MapCreditDefaults {
     /**
      * Largest font scale the credit follows. It is legal attribution, not reading content: at
      * 130 % it takes at most three lines on the narrowest map the app draws (the card in a 320 dp
-     * window) and two on wider ones, which leaves most of the map to the track ([CreditedMap]),
-     * and it is still larger than at the default size.
+     * window), which leaves most of the map to the track ([CreditedMap]), and it is still larger
+     * than at the default size.
      */
     const val MAX_FONT_SCALE = 1.3f
 }

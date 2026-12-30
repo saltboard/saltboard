@@ -554,7 +554,7 @@ accepted on its own) and synthetic data for it (`SyntheticAccount`, a data set o
   "Fictional map by Saltboard, without any real map data" (`QaMaps`), with or without the invented town. Each line of
   it is within 5 % of the width of the real one and wraps as that does on maps 320 to 411 dp wide (`QaMapCreditTest`), so its
   place and size at every font scale and in right to left show in the images; at a width where the two are just at a line's
-  end they can differ by a line. The real credit is held by `MapCreditRenderTest` and `ShareMapCreditTest`. With a lap selected the stand-in draws what the map draws for it
+  end they can differ by a line, and on the card of a 320 dp window at 200 % the real one has one line more. The real credit is held by `MapCreditRenderTest` and `ShareMapCreditTest`. With a lap selected the stand-in draws what the map draws for it
   (`lapMapLook`): the route dimmed under the lap, or dimmed alone for a lap without GPS, fitted as the map's camera.
   Waves follow the map's rules too (`runMapLook`): the way between them dimmed, each with its number, the longest in
   the accent colour; a chosen wave alone, with its start dot and end flag. A plain track and a lap have only the start dot.

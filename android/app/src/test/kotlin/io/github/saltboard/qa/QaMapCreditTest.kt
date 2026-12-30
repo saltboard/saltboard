@@ -163,7 +163,7 @@ class QaMapCreditTest {
         )
     }
 
-    /** On the maps of `MapCreditRenderTest` and of the job's usual window, at every font scale. */
+    /** On maps 320 to 411 dp wide, at every font scale. */
     @Test
     fun theFictionalCreditWrapsAsTheRealOne() {
         val cases = listOf(320, 360, 379, 411).flatMap { width ->
