@@ -58,8 +58,7 @@ jobs:
         # Every other job waits for this one. Only main, because the README shows main, the render reads main's cache and
         # runs only code that is on main, and the run opens a pull request against main. GitHub offers every branch in
         # "Run workflow", and a run on another branch uses the workflow file of that branch, without this step if it is
-        # removed there. So this step guards against mistakes. What protects main's cache is GitHub: a run saves caches
-        # only for its own branch, and main never restores those of another branch.
+        # removed there. So this step guards against mistakes; docs/ci-cache.md says what protects main's cache.
         run: |
           if [ "$GITHUB_REF" != refs/heads/main ]; then
             echo "::error::The README shows main: start the workflow on main."

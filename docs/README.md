@@ -51,6 +51,7 @@ repository root.
 | Doc | What |
 |---|---|
 | [repo-structure.md](repo-structure.md) | Layout of the repository |
+| [ci-cache.md](ci-cache.md) | The CI caches: which workflow may write, read or not use them, why, and how to change that |
 | [public-repo-setup.md](public-repo-setup.md) | One-time setup of the public repository (maintainers) |
 | [../PRIVACY.md](../PRIVACY.md), [../SECURITY.md](../SECURITY.md) | Privacy and security model, vulnerability reports |
 | [readme/](readme) | The README's part for people who use the app, in every shipped language ([rule](../CONTRIBUTING.md#readme-and-its-translations)) |

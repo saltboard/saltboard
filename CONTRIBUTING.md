@@ -281,7 +281,7 @@ Studio) and JDK 21.
 | SPDX years | repo root: `tools/check-spdx-years.sh [<base> [<first year for new files>]]` (tests: `tools/test-check-spdx-years.sh`) | a single year: the file's creation year ([Licence headers](#licence-headers)) |
 | Workflows (actionlint) | repo root: `actionlint` | |
 | YAML (yamllint) | repo root: `yamllint .github` (config `.yamllint.yml`) | |
-| Workflow caches | repo root: `tools/check-workflow-caches.py` (tests: `tools/test-check-workflow-caches.py`; both need PyYAML, which comes with yamllint) | a workflow with an environment or a secret: `cache-mode: none` for every job and no cache in any step ([rules](android/docs/release-signing.md#3-rules)); a job that checks out another commit: `cache-mode: read` or `none` |
+| Workflow caches | repo root: `tools/check-workflow-caches.py` (tests: `tools/test-check-workflow-caches.py`; both need PyYAML, which comes with yamllint) | a workflow with an environment or a secret: `cache-mode: none` for every job and no cache in any step; a job that checks out another commit: `cache-mode: read` or `none`; every job that builds: its row in the table ([rules](docs/ci-cache.md)) |
 | ADR dates | repo root: `grep -LE '^\*\*Date:\*\* [0-9]{4}-[0-9]{2}-[0-9]{2}$' docs/adr/[0-9]*.md` (lists ADRs without a date) | add the date line ([template](docs/adr/README.md)) |
 | Markdown (markdownlint) | repo root: `npx markdownlint-cli2 "**/*.md"` (config `.markdownlint-cli2.yaml`) | `--fix` |
 | README translations | repo root: `tools/check-readmes.py` (tests: `tools/test-check-readmes.py`) | change every file in `docs/readme/` with README.md ([README and its translations](#readme-and-its-translations)) |

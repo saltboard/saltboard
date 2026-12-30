@@ -105,12 +105,7 @@ anyone can publish a malicious "update".
 - **Signed builds start from scratch: no shared cache.** What is signed with the release key takes nothing
   from earlier runs: it is built from the reviewed commit and from dependencies whose checksums are verified
   ([CONTRIBUTING.md](../../CONTRIBUTING.md#dependency-verification)), and `setup-gradle` checks the Gradle distribution
-  against its checksum. A workflow with a job that has an environment or a secret sets
-  [`cache-mode: none`](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#controlling-cache-access-with-cache-mode)
-  for all its jobs, which GitHub enforces whatever their steps do, and `setup-gradle` gets `cache-disabled: true`.
-- **The cache of `main` holds only what builds of `main` wrote.** A job that checks out another commit has
-  `cache-mode: read` (dev builds, renders of this repository) or `none` (renders for the QA media repository).
-- CI keeps both cache rules ("Workflow caches", `tools/check-workflow-caches.py`).
+  against its checksum. How this is set and enforced, and who may use the cache otherwise: [ci-cache.md](../../docs/ci-cache.md).
 
 ## Dev key
 

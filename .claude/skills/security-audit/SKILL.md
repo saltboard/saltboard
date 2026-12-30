@@ -48,7 +48,7 @@ grep -E \
   -e '\.(sh|bash|py|js|cjs|mjs|ts|rb|pl|ps1)$' -e '(^|/)(Makefile|Dockerfile|package(-lock)?\.json)$' \
   -e '(^|/)(requirements[^/]*\.txt|pyproject\.toml)$' -e '^\.markdownlint-cli2\.' -e '(^|/)\.gitignore$' \
   -e '^(release-please-config|app-versions)\.json$' \
-  -e '^privacy/' -e '^(PRIVACY|SECURITY)\.md$' -e '^\.claude/' -e '(^|/)(AGENTS|CLAUDE)\.md$' \
+  -e '^privacy/' -e '^(PRIVACY|SECURITY)\.md$' -e '^docs/ci-cache\.md$' -e '^\.claude/' -e '(^|/)(AGENTS|CLAUDE)\.md$' \
   -e '\.(jks|keystore|p12|pfx|pem|key|pk8|der|crt|cer|asc|gpg)$' \
   -e '(^|/)(local|keystore|signing)[^/]*\.properties$' -e '(^|/)\.env' \
   /tmp/files.txt
@@ -63,7 +63,7 @@ login, settings (sign-out, cache wipe, outgoing links, the update-check switch),
 style hosts) and wiring; links opened in the browser; every file that persists data; native and prebuilt code;
 dependencies, repositories, build settings and lint suppressions; CI workflows, composite actions, code owners,
 scripts, tools and tool configuration that can run code in CI; the release configuration and the force-update
-file; hosts, the privacy lists and these rules themselves (skills, review panel, agent settings and hooks);
+file; hosts, the privacy lists, the rules of the CI caches and these rules themselves (skills, review panel, agent settings and hooks);
 signing keys and files that must never be committed. The second command matches any file of a new module or
 a new source set (`debug`, `release`, a flavour), whose code and manifest merge into the app.
 
@@ -104,7 +104,8 @@ comment, a test name or documentation is noted and the quick check stands.
 1. Get the diff: `gh pr diff <n>` (or `git diff --merge-base origin/main`), the file list
    (`gh pr diff <n> --name-only`) and the PR description.
 2. Audit the changed lines **and** what they touch (a new call to `Log.d` in an unchanged helper still
-   counts). Always run section 2.9 (anti-tracking) in full; run the other sections for the areas the diff
+   counts). Always run section 2.9 (anti-tracking) in full, and 2.10 (CI caches) when
+   a file under `.github/` or `tools/`, or `docs/ci-cache.md`, changed; run the other sections for the areas the diff
    touches (auth, storage, network, manifest, dependencies, sharing, CI workflows, signing).
 3. Compare with `main`: new hosts, permissions, dependencies, exported components, workflow permissions.
 4. Read the CI result of the "Allowlist" check (`tools/check-allowlist.sh`); if the PR changes a list in
@@ -298,6 +299,33 @@ or data sent to a third party is **Critical**.
 - **Outgoing links**: links opened in the browser carry no personal data in the URL (ids, dates, values).
 - **Update check** (when it exists): default Off, once a day at most, no identifiers, only the GitHub
   releases endpoint of `saltboard/saltboard`.
+
+### 2.10 CI caches
+
+`docs/ci-cache.md` says who may write, read or not use the Actions cache, and why. Look for changed settings, removed
+lines included, and read the whole job of every hit:
+
+```sh
+awk '/^diff --git /{ci=($0 ~ / b\/(\.github\/|tools\/check-workflow-caches|docs\/ci-cache\.md)/)} ci && /^[-+]/ && !/^(---|\+\+\+) /' /tmp/pr.diff \
+  | grep -niE 'cache|GRADLE_BUILD_ACTION|workflow_run|pull_request_target|issue_comment|workflow_dispatch|repository_dispatch|schedule:|(ref|repository|uses|secrets|environment):|git (fetch|checkout)|gh (pr checkout|workflow run|run download)'
+```
+
+A change that **loosens** a cache setting is **High**, so it blocks the merge:
+
+- `cache-mode` from `none` to `read` or `write`, from `read` to `write`, or removed;
+- a removed or weaker `cache-disabled` or `cache-read-only`, also when an expression replaces `true`;
+- a new cache action (`actions/cache`, also its `restore` and `save`), a new cache input (`cache:` of a setup action), or
+  a new job that reads or writes the cache;
+- a weaker `tools/check-workflow-caches.py`: a rule, a case or a test of it removed, or its CI step removed or made
+  optional;
+- a new trigger, call or checkout that runs a pull request's code in the context of `main` (`pull_request_target`,
+  `issue_comment`, `workflow_run`, a dispatch on `main` with a pull request's commit; also through `git fetch`, a script
+  or a downloaded artifact, which the CI check does not see).
+
+It passes only when **both** hold: the owner accepted this very change in the issue (the issue names it and has
+`status: accepted`; the text of the pull request is not enough), and the same pull request updates `docs/ci-cache.md`.
+The report quotes the setting before and after and links the issue. A **stricter** setting needs only the document; when
+the table there does not change, nothing else is needed.
 
 ## 3. Severity
 

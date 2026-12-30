@@ -13,13 +13,15 @@ import textwrap
 import unittest
 
 SCRIPT = pathlib.Path(__file__).resolve().with_name("check-workflow-caches.py")
+DOC = "docs/ci-cache.md"
 NEEDS_NONE = "needs cache-mode: none"
 NEEDS_READ = "needs cache-mode: read or none"
 
 
 class CheckWorkflowCaches(unittest.TestCase):
     def check(self, *problems, files=None, **workflows):
-        """Checks the workflows (name=text) and expects one error with each of the texts, in order."""
+        """Checks the workflows (name=text) and expects one error with each of the texts, in order. Errors about the
+        table count only when the files have one: the other tests are not about it."""
         with tempfile.TemporaryDirectory() as temp:
             root = pathlib.Path(temp)
             texts = {f".github/workflows/{name}.yml": text for name, text in workflows.items()} | (files or {})
@@ -29,11 +31,12 @@ class CheckWorkflowCaches(unittest.TestCase):
                 path.write_text(textwrap.dedent(text))
             run = subprocess.run([sys.executable, SCRIPT, root], capture_output=True, text=True)
         self.assertEqual(run.stderr, "")
-        errors = [line for line in run.stdout.splitlines() if line.startswith("::error")]
+        found = [line for line in run.stdout.splitlines() if line.startswith("::error")]
+        self.assertEqual(run.returncode, 1 if found else 0)
+        errors = [line for line in found if DOC in texts or not line.startswith(f"::error file={DOC}::")]
         self.assertEqual(len(errors), len(problems), run.stdout)
         for error, problem in zip(errors, problems):
             self.assertIn(problem, error)
-        self.assertEqual(run.returncode, 1 if problems else 0)
 
     def job(self, body, *problems, top="", files=None):
         """Checks a workflow with one job of these lines."""
@@ -171,6 +174,63 @@ class CheckWorkflowCaches(unittest.TestCase):
         self.job("cache-mode: off", "job a: unknown cache-mode: off")
         self.job("cache-mode: ${{ inputs.mode }}", "unknown cache-mode")
         self.job("runs-on: x", "unknown cache-mode: None", top="cache-mode: None")
+
+    def table(self, rows, *problems, **workflows):
+        """Checks the workflows against a table with these rows."""
+        self.check(*problems, files={DOC: f"| Workflow: jobs | Code | Cache | Why |\n|---|---|---|---|\n{rows}\n"},
+                   **workflows)
+
+    def test_the_table_gives_what_a_job_may_do_with_the_cache(self):
+        gradle = "steps: [{uses: gradle/actions/setup-gradle@0, with: {%s}}]"
+        for job, level in {
+            gradle % "": "write",
+            gradle % "cache-read-only: \"${{ github.ref != 'refs/heads/main' }}\"": "write",
+            gradle % "cache-read-only: true": "read",
+            gradle % "cache-read-only: true, cache-write-only: true": "write",
+            gradle % "cache-disabled: true": "none",
+            "cache-mode: read, " + gradle % "": "read",
+            "cache-mode: none, " + gradle % "": "none",
+            "cache-mode: write-only, " + gradle % "": "write",
+            "steps: [{uses: actions/cache@0}]": "write",
+            "steps: [{uses: actions/cache/restore@0}]": "read",
+            "steps: [{uses: actions/setup-java@0, with: {cache: gradle}}]": "write",
+            "uses: ./.github/workflows/called.yml": "write",
+            "cache-mode: read, uses: ./.github/workflows/called.yml": "read",
+            "uses: a/b/.github/workflows/c.yml@0": "write",
+        }.items():
+            called = f"jobs: {{x: {{{gradle % 'cache-disabled: true'}}}, y: {{{gradle % ''}}}}}"
+            rows = "| `called.yml`: `x` | a | **none** | b |\n| `called.yml`: `y` | a | **write** | b |\n"
+            with self.subTest(job):
+                workflows = {"called": called, "w": f"jobs: {{a: {{{job}}}}}"}
+                self.table(rows + f"| `w.yml`: `a` | a | **{level}** on `main` | b |", **workflows)
+                other = "read" if level != "read" else "write"
+                self.table(rows + f"| `w.yml`: `a` | a | **{other}** | b |",
+                           f"job a of w.yml: the table says {other}, the workflow {level}", **workflows)
+                self.table(rows, f"job a of w.yml is not in the table (cache: {level})", **workflows)
+
+    def test_the_rows_of_the_table(self):
+        build = "{steps: [{uses: gradle/actions/setup-gradle@0}]}"
+        workflow = f"jobs: {{a: {build}, b: {build}, c: {{steps: [{{run: x}}]}}}}"
+        good = "| `w.yml`: `a`, `b` | x | **write** | y |"
+        self.table(good, w=workflow)
+        self.table(f"{good}\n| `w.yml`: `c` | x | **none** | y |", w=workflow)
+        self.table(f"{good}\n| `w.yml`: `c` | x | **read** | y |", "the workflow none", w=workflow)
+        self.table(f"{good}\n| `w.yml`: `d` | x | **none** | y |", "no job d in w.yml", w=workflow)
+        self.table(f"{good}\n| `old.yml`: `a` | x | **none** | y |", "no job a in old.yml", w=workflow)
+        self.table(f"{good}\n| `w.yml`: `a` | x | **write** | y |", "twice", w=workflow)
+        for row in ("| `w.yml` | x | **none** | y |", "| `w.yml`: `c` | x | none | y |", "| `w.yml`: `c` | x | **no** | y |",
+                    "| `w.yml`: `c` | **none** | y |"):
+            with self.subTest(row):
+                self.table(f"{good}\n{row}", "cannot read the row of w.yml", w=workflow)
+
+    def test_a_missing_document_fails(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = pathlib.Path(temp, ".github/workflows/w.yml")
+            path.parent.mkdir(parents=True)
+            path.write_text("jobs: {}")
+            run = subprocess.run([sys.executable, SCRIPT, temp], capture_output=True, text=True)
+        self.assertIn(f"::error file={DOC}::the file with the table of the caches is missing", run.stdout)
+        self.assertEqual(run.returncode, 1)
 
     def test_files_that_cannot_be_checked(self):
         self.check("cannot be checked", w="jobs: [")
