@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+# SPDX-License-Identifier: Apache-2.0
+name: Probe called
+on:
+  workflow_call:
+    inputs:
+      cached:
+        type: boolean
+        default: false
+permissions:
+  contents: read
+cache-mode: none
+jobs:
+  expression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    cache-mode: ${{ inputs.cached && 'read' || 'none' }}
+    steps:
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        env:
+          GRADLE_BUILD_ACTION_CACHE_KEY_JOB: tests
+        with:
+          cache-read-only: true
+      - run: |
+          find ~/.gradle/caches/modules-2/files-2.1 -type f 2> /dev/null | wc -l
+          find ~/.gradle/caches/modules-2 -name 'android-all-instrumented*.jar' 2> /dev/null || true
