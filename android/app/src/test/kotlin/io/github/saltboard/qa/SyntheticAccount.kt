@@ -37,7 +37,6 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
-import java.time.temporal.ChronoUnit
 import kotlin.math.roundToInt
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
@@ -111,7 +110,8 @@ class SyntheticAccount(
     fun steps(date: LocalDate): Int = values.int(QaValue.Steps) ?: run {
         val weekend = if (date.dayOfWeek.value >= WEEKEND) WEEKEND_STEPS else 0
         val base = profile.baseSteps + weekend + STEP_SPREAD * noise(date, 1)
-        (base * changes.steps(date) * dayShare(date)).roundToInt()
+        val everyday = base * changes.steps(date) * dayShare(date)
+        training.total(date, everyday) { it.steps }.roundToInt()
     }
 
     fun restingHr(date: LocalDate): Int = values.int(QaValue.RestingHr) ?: run {
@@ -121,7 +121,8 @@ class SyntheticAccount(
             if (insight) RHR_RISE else 0
     }
 
-    private fun effort(date: LocalDate) = SyntheticEffort(activityOn(date), date, restingHr(date))
+    private fun effort(date: LocalDate) =
+        SyntheticEffort(training.on(date).lastOrNull(), date, restingHr(date))
 
     /** Two-minute samples up to now: lowest just after midnight, highest in the day's [effort]. */
     private fun heartRates(date: LocalDate): List<Pair<LocalDateTime, Int>> {
@@ -182,23 +183,51 @@ class SyntheticAccount(
     private fun maxStress(date: LocalDate): Int = minOf(MAX_LEVEL, stress(date) + 50)
 
     private fun moderate(date: LocalDate): Int = values.int(QaValue.IntensityModerate)
-        ?: (45 * noise(date, 8) * changes.intensity(date) * dayShare(date)).roundToInt()
+        ?: (45 * noise(date, 8) * changes.intensity(date) * dayShare(date))
+            .let { training.total(date, it) { done -> done.moderateMinutes.toDouble() } }
+            .roundToInt()
 
     private fun vigorous(date: LocalDate): Int = values.int(QaValue.IntensityVigorous)
-        ?: (25 * noise(date, 9) * changes.intensity(date) * dayShare(date)).roundToInt()
+        ?: (25 * noise(date, 9) * changes.intensity(date) * dayShare(date))
+            .let { training.total(date, it) { done -> done.vigorousMinutes.toDouble() } }
+            .roundToInt()
 
     private fun activeKcal(date: LocalDate): Double = values[QaValue.ActiveKcal]
-        ?: ((250 + 600 * noise(date, 10)) * dayShare(date))
+        ?: training.total(date, (250 + 600 * noise(date, 10)) * dayShare(date)) { it.kcal }
+
+    /** Floors of [FLOOR_M] on foot; null for a watch without a barometer. */
+    private fun floors(date: LocalDate): GoalValueV2? = changes.floors(
+        training.total(date, (3 + 10 * noise(date, 12)) * dayShare(date)) {
+            if (it.footMeters > 0) (it.climbMeters ?: 0.0) / FLOOR_M else 0.0
+        },
+    )
 
     /** SpO2 average and lowest in %: 96 and 91, or around the given average. */
     private val spo2Average: Double = values[QaValue.Spo2] ?: SPO2_AVERAGE
     private val spo2Lowest: Int = values.int(QaValue.Spo2)?.let { maxOf(0, it - 5) } ?: SPO2_LOWEST
 
-    private fun distance(date: LocalDate): Int = (steps(date) * STRIDE_M).roundToInt()
+    /** The meters of the activities on foot, and the other steps; given steps count alone. */
+    private fun distance(date: LocalDate): Int {
+        val given = values.int(QaValue.Steps) != null
+        val meters = if (given) 0.0 else training.sum(date) { it.footMeters }
+        val steps = if (given) 0.0 else training.sum(date) { it.steps }
+        return (meters + (steps(date) - steps) * STRIDE_M).roundToInt()
+    }
 
     /** The level now, or at the end of a past day. */
     private fun bodyBatteryLatest(date: LocalDate): Int = bodyBatteryLow(date).let {
         if (date == today) BB_NOW.coerceIn(it, bodyBatteryHigh(date)) else it
+    }
+
+    /** The level at [time] of [date]: up in the night, then down to [bodyBatteryLatest]. */
+    private fun bodyBatteryAt(date: LocalDate, time: LocalDateTime): Int {
+        val high = bodyBatteryHigh(date)
+        val low = bodyBatteryLow(date)
+        val nightHours = SyntheticTraining.EARLIEST.hour
+        if (time.hour < nightHours) return low + (high - low) * time.hour / nightHours
+        val end = minOf(now, date.plusDays(1).atStartOfDay())
+        val used = training.energyUsed(date, time) / training.energyUsed(date, end)
+        return high - ((high - bodyBatteryLatest(date)) * used).roundToInt()
     }
 
     // ------------------------------------------------------------------ one day
@@ -232,20 +261,25 @@ class SyntheticAccount(
             highStressPercentage = 5.0,
             averageSpo2 = spo2Average.takeIf { dataSet.hasSpo2 },
             lowestSpo2 = spo2Lowest.takeIf { dataSet.hasSpo2 },
-            floorsAscended = (12 * noise(date, 12) * dayShare(date)),
+            floorsAscended = floors(date)?.value,
             includesWellnessData = true,
             wellnessEndTimeGmt = gmt(if (date == today) now else date.plusDays(1).atStartOfDay()),
         )
     }
 
+    /** The start and the end of the night that ends on [date]. */
+    private fun fallsAsleep(date: LocalDate): LocalDateTime =
+        date.minusDays(1).atTime(BEDTIME).plusMinutes((40 * noise(date, 13)).toLong())
+
+    private fun wakesAt(date: LocalDate): LocalDateTime =
+        fallsAsleep(date).plusSeconds(sleepSeconds(date) + AWAKE_SECONDS.toLong())
+
     fun sleep(date: LocalDate): DailySleep? = date.takeIf(::hasDay)
         ?.takeIf { dataSet != QaDataSet.PartlyLoadedPeriod }
         ?.let {
-            val start = date.minusDays(
-                1,
-            ).atTime(BEDTIME).plusMinutes((40 * noise(date, 13)).toLong())
             val asleep = sleepSeconds(date)
-            val end = start.plusSeconds(asleep + AWAKE_SECONDS.toLong())
+            val start = fallsAsleep(date)
+            val end = wakesAt(date)
             val score = sleepScore(date)
             DailySleep(
                 calendarDate = "$date",
@@ -357,7 +391,7 @@ class SyntheticAccount(
                     goal = dataSet.stepGoal(date)?.toDouble(),
                     distanceInMeters = distance(date).toDouble(),
                 ),
-                floorsAscended = changes.floors(noise(date, 12)),
+                floorsAscended = floors(date),
             ),
             pulseOx = ValueStatsV2(
                 avgValue = spo2Average,
@@ -375,13 +409,12 @@ class SyntheticAccount(
     fun bodyBattery(range: DateRange): List<BodyBatteryDay> = days(range).map { date ->
         val values = (0 until (dayShare(date) * HOURS_PER_DAY).toInt()).map { hour ->
             val time = date.atStartOfDay().plusHours(hour.toLong())
-            val level = if (hour < 7) {
-                bodyBatteryLow(date) + (bodyBatteryHigh(date) - bodyBatteryLow(date)) * hour / 7
-            } else {
-                bodyBatteryHigh(date) -
-                    (bodyBatteryHigh(date) - bodyBatteryLow(date)) * (hour - 7) / 17
-            }
-            JsonArray(listOf(JsonPrimitive(epochMillis(time)), JsonPrimitive(level)))
+            JsonArray(
+                listOf(
+                    JsonPrimitive(epochMillis(time)),
+                    JsonPrimitive(bodyBatteryAt(date, time)),
+                ),
+            )
         }
         BodyBatteryDay(
             date = "$date",
@@ -442,68 +475,11 @@ class SyntheticAccount(
 
     // ------------------------------------------------------------------ activities
 
+    private val training =
+        SyntheticTraining(dataSet, now, inTown, ::hasDay, ::wakesAt, ::noise)
+
     /** Every activity, newest first. */
-    val activities: List<SyntheticActivity> by lazy {
-        generateSequence(today) { it.minusDays(1) }
-            .takeWhile(::hasDay)
-            .mapNotNull(::activityOn)
-            .flatMap {
-                val outing = newestSessions(dataSet) > 1 && it.start.toLocalDate() == newestDay
-                if (outing) it.asOuting(newestSessions(dataSet)) else listOf(it)
-            }
-            .toList()
-    }
-
-    /** The day of the newest activity: today once the morning's sessions are over, else yesterday. */
-    private val newestDay: LocalDate = today.atTime(ACTIVITY_START)
-        .plusHours(newestSessions(dataSet) + 1L)
-        .let { over -> if (now.isAfter(over)) today else today.minusDays(1) }
-
-    /** The FIT file of the newest activity when it is not its sport's own. */
-    private val newestFile: String? =
-        if (inTown) TOWN_SESSION_FIXTURE else newestFitFixture(dataSet)
-
-    /** The activity of [date], if any (every other day); the newest is the data set's own sport. */
-    private fun activityOn(date: LocalDate): SyntheticActivity? {
-        val daysAgo = ChronoUnit.DAYS.between(date, newestDay)
-        val newest = daysAgo == 0L
-        val shown = dataSet.shownSports.getOrNull(daysAgo.toInt())
-        val pause = !newest && shown == null && date.toEpochDay() % 2 != 0L
-        if (!hasDay(date) || daysAgo < 0 || pause) return null
-        val turn = KINDS[(date.toEpochDay() / 2 % KINDS.size).toInt()]
-        val kind = shown ?: newestKind(dataSet).takeIf { newest } ?: dataSet.sportOn(daysAgo, turn)
-        val fit = newestFile.takeIf { newest } ?: kind.fitFixture
-        val file = fileTotals(kind, fit)
-        // The activity a data set is about is as long as its file, any other one has its speed.
-        val whole = file?.takeIf { newest && kind == newestKind(dataSet) }
-        val moving = whole?.seconds
-            ?: ((1_800.0 + 3_600 * noise(date, 19)) * SyntheticActivity.MOVING_SHARE)
-        val duration = moving / SyntheticActivity.MOVING_SHARE
-        val distance = distanceOf(kind, moving, file, newest)
-        val id = FIRST_ACTIVITY_ID + (date.toEpochDay() - firstDay.toEpochDay())
-        val usual =
-            SyntheticActivity(id, kind, date.atTime(ACTIVITY_START), duration, distance, fit)
-        return dataSet.unusual(daysAgo, usual)
-    }
-
-    /** Meters of an activity of [kind] with [moving] seconds in motion, at the speed of its [file]. */
-    private fun distanceOf(
-        kind: SyntheticActivityKind,
-        moving: Double,
-        file: FileTotals?,
-        newest: Boolean,
-    ): Double? = when (kind) {
-        SyntheticActivityKind.Strength -> null
-
-        SyntheticActivityKind.LapSwimming -> dataSet.poolSwimMeters(newest)
-
-        SyntheticActivityKind.OpenWater -> moving * 0.94
-
-        // A split of 2:05 /500 m.
-        SyntheticActivityKind.IndoorRowing -> moving * 4.0
-
-        else -> moving * (file?.speedMps ?: 2.9)
-    }
+    val activities: List<SyntheticActivity> get() = training.all
 
     fun activity(id: Long): SyntheticActivity? = activities.firstOrNull { it.id == id }
 
@@ -523,12 +499,12 @@ class SyntheticAccount(
         /** Activity ids start here: small, obviously made-up numbers. */
         const val FIRST_ACTIVITY_ID = 1_000L
 
-        private val KINDS = SyntheticActivityKind.ROTATION
         private const val SECONDS_PER_DAY = 86_400.0
         private const val WEEKEND = 6
         private const val WEEKEND_STEPS = 2_500
         private const val STEP_SPREAD = 6_000
         private const val STRIDE_M = 0.76
+        private const val FLOOR_M = 3.0
         private const val RHR_SPREAD = 3
         private const val RHR_RISE = 8
         private const val INSIGHT_DAYS = 3L
@@ -556,7 +532,6 @@ class SyntheticAccount(
         private const val SPO2_LOWEST = 91
         private val BEDTIME: LocalTime = LocalTime.of(22, 50)
         private val WEIGH_IN_TIME: LocalTime = LocalTime.of(7, 10)
-        private val ACTIVITY_START: LocalTime = LocalTime.of(7, 30)
         private val GARMIN_GMT = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.0")
         private const val MIX_A = 6_364_136_223_846_793_005L
         private const val MIX_B = 1_442_695_040_888_963_407L

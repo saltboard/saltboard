@@ -256,7 +256,7 @@ class SyntheticAccountTest {
         // The rowing session has a distance, so its detail shows the split per 500 m (#260).
         val rowing = account(QaDataSet.RowingWithLaps).activities.first()
         assertEquals(SyntheticActivityKind.IndoorRowing, rowing.type)
-        assertEquals(4.0, rowing.listItem(ZoneOffset.UTC).averageSpeedMps!!, 1e-9)
+        assertEquals(2_300 / 565.0, rowing.listItem(ZoneOffset.UTC).averageSpeedMps!!, 1e-9)
         assertEquals("fit_rowing_laps_synthetic.zip", rowing.type.fitFixture)
         // The walk that went indoors has a FIT file of its own; older walks keep their sport's.
         val walks = account(QaDataSet.WalkWithIndoorLaps).activities

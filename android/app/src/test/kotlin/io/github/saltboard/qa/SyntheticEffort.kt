@@ -22,7 +22,7 @@ internal const val AWAKE_SPREAD = 25
 /**
  * What raises the heart rate most on a day: its activity, else a brisk walk at noon. It climbs
  * from the resting heart rate ([rest]) to [peak] in the middle, above every other awake sample
- * whatever `resting_hr` is given.
+ * whatever `resting_hr` is given, and its average is about that of the activity.
  */
 internal class SyntheticEffort(
     activity: SyntheticActivity?,
@@ -31,11 +31,16 @@ internal class SyntheticEffort(
 ) {
     private val start = activity?.start ?: date.atTime(WALK_START)
     private val samples =
+        // At least one in the middle, also in an activity of seconds.
         ((activity?.durationSeconds ?: WALK_SECONDS) / 60 / SAMPLE_MINUTES).toInt()
-    val peak: Int = maxOf(
-        if (activity != null) ACTIVITY_MAX_HR else rest + WALK_RISE,
-        rest + AWAKE_RISE + AWAKE_SPREAD,
-    )
+            .coerceAtLeast(2)
+    val peak: Int = maxOf(activity?.maxHr ?: (rest + WALK_RISE), rest + AWAKE_RISE + AWAKE_SPREAD)
+
+    /** How far the effort lies over the resting heart rate at its ends, as a share of [peak]. */
+    private val base: Double = activity?.let {
+        val average = (it.averageHr - rest).toDouble() / (peak - rest)
+        ((average - CURVE_MEAN) / (1 - CURVE_MEAN)).coerceIn(LOWEST_BASE, HIGHEST_BASE)
+    } ?: WALK_BASE
 
     fun isOver(now: LocalDateTime): Boolean =
         !now.isBefore(start.plusMinutes(samples * SAMPLE_MINUTES))
@@ -45,7 +50,7 @@ internal class SyntheticEffort(
         val i = Duration.between(start, time).toMinutes() / SAMPLE_MINUTES.toDouble()
         if (i < 0 || i >= samples) return null
         val share = sin(PI / 2 * i / (samples / 2)).pow(4)
-        return (rest + (peak - rest) * (EFFORT_BASE + (1 - EFFORT_BASE) * share)).roundToInt()
+        return (rest + (peak - rest) * (base + (1 - base) * share)).roundToInt()
     }
 
     private companion object {
@@ -53,7 +58,11 @@ internal class SyntheticEffort(
         const val WALK_SECONDS = 1_800.0
         val WALK_START: LocalTime = LocalTime.of(12, 30)
 
-        /** How far an effort lies over the resting heart rate at its ends. */
-        const val EFFORT_BASE = 0.55
+        const val WALK_BASE = 0.55
+        const val LOWEST_BASE = 0.3
+        const val HIGHEST_BASE = 0.9
+
+        /** The mean of the fourth power of a sine. */
+        const val CURVE_MEAN = 0.375
     }
 }

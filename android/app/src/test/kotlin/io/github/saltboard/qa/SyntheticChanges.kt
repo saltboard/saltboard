@@ -51,12 +51,10 @@ class SyntheticChanges(private val dataSet: QaDataSet, private val today: LocalD
     fun hrvStatus(date: LocalDate, status: String): String =
         if (changes && date.toEpochDay() % 5 == 0L) "UNBALANCED" else status
 
-    /** 3 to 13 floors by the day's [noise]; null for a watch without a barometer. */
-    fun floors(noise: Double): GoalValueV2? = if (dataSet == QaDataSet.NoFloors) {
-        null
-    } else {
-        GoalValueV2(value = 3.0 + (10 * noise).toInt(), goal = 10.0)
-    }
+    /** The day's [count] of floors; null for a watch without a barometer. */
+    fun floors(count: Double): GoalValueV2? =
+        GoalValueV2(value = kotlin.math.round(count), goal = 10.0)
+            .takeIf { dataSet != QaDataSet.NoFloors }
 
     private companion object {
         const val RECENT_WEEKS = 5
