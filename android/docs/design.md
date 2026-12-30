@@ -693,7 +693,7 @@ the main screens' top bar and the attribution line, in every language at 320, 36
   OpenMapTiles © OpenStreetMap" at the bottom end, both 8 dp above the map's bottom edge and 16 dp from its side
   edges (plus the navigation bar and cutouts on the full-screen map), so they stay at the bottom at every font size.
   The credit is laid out left to right in every language without letter spacing, follows the font scale up to 130 %
-  (at most two lines on the narrowest header map, a 320 dp window) and grows upwards and towards the start
+  (at most two lines, three on the map card of a 320 dp window) and grows upwards and towards the start
   (`MapCredit`).
 - **Buttons of the full-screen map** (`MapButton`): round and tonal, 48 dp to tap, 8 dp from the edges and clear of the
   status bar, the navigation bar and cutouts. Close stands at the top start. Opposite, at the top end, the compass
@@ -706,8 +706,9 @@ the main screens' top bar and the attribution line, in every language at 320, 36
 - **Markers:** start is a 14 dp circle filled `#1A6B3C` (`trendGood`) with a 2 dp white ring.
   End is a 16 dp checkered-flag disk (black and white). The two differ **by shape**, not only by color.
 - **Camera:** fit to bounds with padding of 48 dp on the sides and 48 dp on top plus the status-bar inset,
-  plus 56 dp at the bottom (for the rounded corner). Max zoom 17. No animation on first render.
-  A 250 ms ease applies on rotation.
+  plus 56 dp at the bottom (for the rounded corner), or the height of the credit with its margins and 12 dp for a
+  marker where that is more, so the credit covers neither the track nor a marker (`CreditedMap`); at least a quarter of
+  the height is left for the track. Max zoom 17. No animation on first render. A 250 ms ease applies on rotation.
 - If the device is offline and has no cached tiles, show the track on `surfaceContainerHigh` with no basemap. That is still useful.
 
 ## 7. App icon and name

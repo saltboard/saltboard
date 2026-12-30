@@ -618,7 +618,9 @@ Planned structural changes are tracked as GitHub issues.
   beside it what a map with waves draws (the way between them, the waves, which one is accented, the numbers, the ends),
   `spreadNumbers` sets the numbers of joined sessions at the same spot apart (`TrackMapParts.kt` draws them; the
   line style of each part is `PartLines` in `core/ui/theme`),
-  `fitPadding` keeps the camera padding from eating a small map, `fallbackStyleJson` builds the fallback style.
+  `fitInset` keeps the camera above the credit and its padding from eating a small map, `fallbackStyleJson` builds the fallback style.
+  `CreditedMap` (`MapCredit.kt`) measures the credit before it composes the map of either engine and gives the map that
+  inset, so the first fit already has the room.
   Every MapLibre use starts with `MapLibreSetup.ensure`, which routes MapLibre's HTTP through
   `HttpClients.map`: only `tiles.openfreemap.org` (style, sprites, glyphs, relief and vector tiles all come from
   it), no redirects, the app's User-Agent instead of MapLibre's, and MapLibre's HTTP log (tile URLs) off.
@@ -627,7 +629,7 @@ Planned structural changes are tracked as GitHub issues.
   and wherever the root is not drawn (Robolectric tests, previews: the local's default), because MapLibre's native
   library does not load on the JVM. With `StandIn`, `TrackMap` draws `TrackMapStandIn` in the same space: a
   tonal surface (the map's fallback colour) with the track as a cased line and the start dot, projected with Web
-  Mercator inside the camera padding (`standInPoints`, pure), with the `lapMapLook` or `runMapLook` of the
+  Mercator inside the same inset (`standInPoints`, pure), with the `lapMapLook` or `runMapLook` of the
   selection, the map's number markers and its camera, no network, and no basemap unless a test provides a drawn one
   (`LocalStandInBasemap`: the README's invented town). The QA renders also provide their own words for the credit
   (`LocalStandInCredit`), as their maps hold no map data; the app provides neither, and the real map ignores both; on the full-screen map two

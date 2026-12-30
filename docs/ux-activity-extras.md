@@ -738,7 +738,7 @@ the screen: the ✕ of the chosen chip and the first chip are the way back.
 |---|---|---|
 | Strong card | waves, "Riding time", longest wave, fastest wave | "Wave 3 of 5 · Longest", its time of day, distance, duration, speeds, heart rate |
 | Map | grey transit + all waves, numbered markers | **only wave N**, in the activity color, with its start dot and end flag |
-| Camera | fit whole track | fit wave N, same padding |
+| Camera | fit whole track above the credit | fit wave N, same padding |
 | Calories | full-width breakdown (§6) | **plain tile, total only** ("7 kcal", `split.total_calories`) |
 | HR/speed charts | whole session, with waves as 12% activity-color bands | the wave's window only, x-axis from 0:00 |
 | Waves card | list | list, row N marked |
