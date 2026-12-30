@@ -47,7 +47,7 @@ A language that must be set before the activity starts goes around the compose r
   runs them: `waitForIdle`, `runOnIdle` and every search for a node do that, `mainClock.advanceTimeBy` and
   `testing/Settle.kt` do it while `autoAdvance` is off. A check that something does **not** happen comes after one of
   them, or it passes because nothing has run yet. The rule also starts every test in touch mode, where a button takes
-  no focus: a test of the keyboard asks for `InputMode.Keyboard` first (`KeyboardFocusTest`).
+  no focus: a test of the keyboard gives it `ComposeUiTestConfig(inputMode = InputMode.Keyboard)` (`ArrangeTodayTest`).
 - **`folder.root` exists only once the test runs**: a property that needs it is a getter or `by lazy`.
 - **Not**: `Dispatchers.setMain`, `AppLocale.unload` or a temporary folder by hand, a `try`/`finally` that restores the
   locale, a base class where a rule or builder does, the compose rule outside `v2`. `TestSetupRulesTest` finds the calls
