@@ -5,7 +5,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-cache-mode: none
 jobs:
   off:
     uses: ./.github/workflows/probe-called.yml
