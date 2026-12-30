@@ -118,7 +118,7 @@ internal fun ColumnScope.LoginForm(
             singleLine = true,
             isError = fieldError != null,
             supportingText = { state.error?.let { Text(stringResource(it.messageRes())) } },
-            visualTransformation = if (keyVisible) VisualTransformation.None else PasswordVisualTransformation(),
+            visualTransformation = keyTransformation(keyVisible),
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Password,
                 imeAction = ImeAction.Done,
@@ -265,6 +265,11 @@ private fun NoPersonalizedLearning(content: @Composable () -> Unit) {
         content = content,
     )
 }
+
+/** Dots instead of the characters of the key, unless it is [visible]. */
+@Suppress("DEPRECATION") // The secure text field never lets the shown key be copied or cut.
+private fun keyTransformation(visible: Boolean): VisualTransformation =
+    if (visible) VisualTransformation.None else PasswordVisualTransformation()
 
 /** Horizontal offsets of the one-time error shake, in dp (design.md 4). */
 private val SHAKE_OFFSETS_DP = listOf(12f, -10f, 6f, -3f, 0f)

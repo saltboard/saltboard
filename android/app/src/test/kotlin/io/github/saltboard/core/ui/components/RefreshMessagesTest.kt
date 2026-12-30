@@ -110,6 +110,7 @@ class RefreshMessagesTest {
     private fun shown(): String? = snackbar.currentSnackbarData?.visuals?.message
 
     /** Every one-off announcement so far. */
+    @Suppress("DEPRECATION") // The type of the events `announcePolitely` sends.
     private fun announced(): List<String> = accessibility.sentAccessibilityEvents
         .filter { it.eventType == AccessibilityEvent.TYPE_ANNOUNCEMENT }
         .map { it.text.joinToString() }
