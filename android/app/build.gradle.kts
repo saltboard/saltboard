@@ -264,6 +264,18 @@ android {
     }
 }
 
+// A Kotlin warning fails every build of the app and its tests, locally as in CI. Deprecations stay warnings: an
+// update of Compose or Kotlin brings new ones, and what they replace still works (docs/code-quality-tooling.md 1.2).
+kotlin {
+    compilerOptions {
+        allWarningsAsErrors = true
+        freeCompilerArgs.addAll(
+            "-Xwarning-level=DEPRECATION:warning",
+            "-Xwarning-level=OVERRIDE_DEPRECATION:warning",
+        )
+    }
+}
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
