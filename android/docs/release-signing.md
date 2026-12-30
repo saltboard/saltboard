@@ -109,7 +109,7 @@ anyone can publish a malicious "update".
   [`cache-mode: none`](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#controlling-cache-access-with-cache-mode)
   for all its jobs, which GitHub enforces whatever their steps do, and `setup-gradle` gets `cache-disabled: true`.
 - **The cache of `main` holds only what builds of `main` wrote.** A job that checks out another commit has
-  `cache-mode: read` (dev builds) or `none` (QA renders).
+  `cache-mode: read` (dev builds, renders of this repository) or `none` (renders for the QA media repository).
 - CI keeps both cache rules ("Workflow caches", `tools/check-workflow-caches.py`).
 
 ## Dev key

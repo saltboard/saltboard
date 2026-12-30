@@ -10,7 +10,9 @@
     gets no cache from GitHub either.
  2. The cache of a branch holds only what the code of that branch wrote: a job that checks out another commit than
     the one its run is on (`ref` or `repository` of actions/checkout) has `cache-mode: read` or `none`.
- 3. Every `cache-mode` has a known value (actionlint does not know the key: .github/actionlint.yaml).
+ 3. A job with `cache-mode: none` calls only workflows of this repository whose jobs all have `none`: GitHub refuses to
+    start the run otherwise, also when the job with the cache would be skipped.
+ 4. Every `cache-mode` has a known value (actionlint does not know the key: .github/actionlint.yaml).
 
 GitHub enforces `cache-mode` through the job's cache token, whatever runs in the job:
 https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#controlling-cache-access-with-cache-mode
@@ -97,6 +99,14 @@ def other_commit(step):
     return action_of(step) == "actions/checkout" and bool(inputs.get("ref") or inputs.get("repository"))
 
 
+def called_with_cache(root, job):
+    """The jobs of the workflow of this repository that the job calls, without those that have `cache-mode: none`."""
+    local = re.fullmatch(r"(?:\./|\$/)(\.github/workflows/[^/@]+)", job.get("uses", ""))
+    called = load(root / local[1]) if local and (root / local[1]).is_file() else {}
+    return [name for name, inner in mapping(called.get("jobs")).items()
+            if mapping(inner).get("cache-mode", called.get("cache-mode")) != "none"]
+
+
 def check_workflow(root, workflow):
     """The problems of one workflow."""
     default = workflow.get("cache-mode")
@@ -110,6 +120,8 @@ def check_workflow(root, workflow):
         mode = job.get("cache-mode", default)
         if "cache-mode" in job and mode not in MODES:
             yield f"job {name}: unknown cache-mode: {mode}"
+        if mode == "none" and (called := called_with_cache(root, job)):
+            yield f"job {name} has cache-mode: none and calls a workflow with a cache in job {', '.join(called)}"
         steps = list(steps_of(root, job.get("steps")))
         if signed:
             why = "a job of this workflow has an environment or a secret, and signed builds start from scratch"

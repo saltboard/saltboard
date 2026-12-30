@@ -73,8 +73,9 @@ follows the clock.
 
 ## How it is safe
 
-The jobs of [readme-screenshots.yml](../../.github/workflows/readme-screenshots.yml) are kept apart: the one that runs the app's
-code has a read-only token, a second read-only one checks, decodes and converts its images as untrusted files
-([publish.py](publish.py), [update.py](update.py)), and the one that can write takes only files with a name of `sets.json`,
-the listed SHA-256 and the format of a small WebP, without decoding them. That last job also reads the commit titles, from its
-own checkout of `main` ([changes.py](changes.py)), so nothing in the description comes from a job that handled rendered files.
+The jobs of [readme-screenshots.yml](../../.github/workflows/readme-screenshots.yml) are kept apart: the one that runs the
+app's code has a read-only token and is the only one with a cache, that of `main`, which it can only read; a second read-only
+one checks, decodes and converts its images as untrusted files ([publish.py](publish.py), [update.py](update.py)), and the
+one that can write takes only files with a name of `sets.json`, the listed SHA-256 and the format of a small WebP, without
+decoding them. That last job also reads the commit titles, from its own checkout of `main` ([changes.py](changes.py)), so
+nothing in the description comes from a job that handled rendered files.

@@ -492,9 +492,20 @@ removes these downloads:
   only; anything else refuses the whole store) and keeps the downloads whose SHA-256 is in the commit's own `verification-metadata.xml`. Gradle verifies
   every file again when it uses it and downloads what is missing, for example a dependency the pull request adds.
 - **Without it.** A missing, expired or refused store never fails a render: a warning says why, and Gradle downloads
-  everything. This repository's own **QA screenshots** workflow uses none.
+  everything.
 
-**Why an artifact and not a cache.** A cache belongs to a branch and does not say which run wrote it, and it is
+**This repository's own renders** (**QA screenshots** and [README screenshots](../../docs/screenshots/README.md)) need no
+store: they pass `gradle_cache: main`, and `qa-render.yml` takes the dependencies from the Gradle cache that CI saves on `main`.
+The entry of the test job holds what a render resolves, Robolectric's framework included.
+
+- **Only for calls from this repository.** Its job `render-cached` has `cache-mode: read`, so GitHub lets nothing in it save a
+  cache. Every other call runs the job `render` with `cache-mode: none`. They are two jobs with the same steps because GitHub
+  accepts no expression as `cache-mode`.
+- **What it trusts.** A run sees the caches of its own branch and of `main`, and the cache of `main` holds only what builds of
+  `main` wrote ([rules](release-signing.md#3-rules)). Gradle checks every dependency file against `verification-metadata.xml`.
+- **Without a cache** a warning says so, and Gradle downloads everything.
+
+**Why an artifact and not a cache for the QA media repository.** It renders pull requests from forks too. A cache belongs to a branch and does not say which run wrote it, and it is
 unpacked before any check. An artifact belongs to one run, so the caller can check who made it: a successful run of the
 store workflow, on `main` of its own repository, at a commit of `main`. The digest then ties the download to that
 artifact. This relies on GitHub keeping the artifacts of runs apart: that a run cannot add an artifact to another run
@@ -586,7 +597,7 @@ accepted on its own) and synthetic data for it (`SyntheticAccount`, a data set o
 ## Security
 
 - `workflow_dispatch` only: never on pull requests or pushes; only people with write access can start it.
-- `render` calls `qa-render.yml`, which runs the checked-out code with `contents: read`, no secrets, no Gradle cache,
-  no [dependency store](#dependency-store) and `persist-credentials: false`.
+- `render` calls `qa-render.yml`, which runs the checked-out code with `contents: read`, no secrets, a Gradle cache
+  that it [can only read](#dependency-store) and `persist-credentials: false`.
 - Nothing in it can write to the repository: images leave a run only as its artifact.
 - Inputs reach the shell only through environment variables.

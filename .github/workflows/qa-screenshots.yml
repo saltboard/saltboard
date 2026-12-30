@@ -8,7 +8,8 @@ name: QA screenshots
 # per language x font scale x window x theme, or the share image in chosen variants, and uploads them as a zip artifact
 # (android/docs/qa-screenshots.md). Manual only: the owner, or an agent through the REST API, starts it from the
 # Actions tab; it renders the branch or tag chosen under "Use workflow from". Never runs on pull requests or pushes.
-# The rendering itself is the callable qa-render.yml, which the QA media repository calls too.
+# The rendering itself is the callable qa-render.yml, which the QA media repository calls too. It takes the dependencies
+# from the Gradle cache of main, which it can only read (android/docs/qa-screenshots.md, "Dependency store").
 # Security: it runs the checked-out code (Gradle) with a read-only token and no secrets, and nothing here can write to
 # the repository: images leave the run only as its artifact, and evidence goes to the QA media repository. Inputs reach
 # the shell only through environment variables. Screenshots show what a public build shows, without Garmin model names
@@ -167,6 +168,7 @@ permissions:
 jobs:
   render:
     name: Render
+    cache-mode: read
     permissions:
       contents: read
     uses: ./.github/workflows/qa-render.yml
@@ -182,3 +184,4 @@ jobs:
         toJSON(inputs.seed || ''), toJSON(inputs.values || ''), toJSON(inputs.scroll_to || ''),
         toJSON(inputs.sets || '')) }}
       artifact_name: qa-screenshots-${{ github.run_id }}
+      gradle_cache: main

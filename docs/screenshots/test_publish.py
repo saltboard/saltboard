@@ -250,6 +250,19 @@ class PublishTest(unittest.TestCase):
         self.assertEqual(["publish"], writers)
         self.assertEqual(["python3 -I docs/screenshots/publish.py push"], re.findall(r"run: (.+)", blocks["publish"]))
 
+    def test_every_job_waits_for_the_check_of_the_branch_and_only_the_render_reads_a_cache(self):
+        workflow = (ROOT / ".github/workflows/readme-screenshots.yml").read_text(encoding="utf-8")
+        head, jobs = workflow.split("\njobs:\n")
+        blocks = dict(re.findall(r"^  ([a-z]+):\n((?:    .*\n|\n)+)", jobs, re.MULTILINE))
+        needs = {name: re.findall(r"^    needs: (.+)$", block, re.MULTILINE) for name, block in blocks.items()}
+        self.assertEqual({"settings": [], "render": ["settings"], "prepare": ["render"], "publish": ["prepare"]}, needs)
+        self.assertNotRegex(jobs, r"always\(\)|cancelled\(\)|failure\(\)")
+        first = blocks["settings"].split("    steps:\n")[1].split("\n      - ")[0]
+        self.assertRegex(first, r'^      - name: Check the run\n(?s:.*)"\$GITHUB_REF" != refs/heads/main(?s:.*)exit 1')
+        self.assertIn("\ncache-mode: none\n", head)
+        cached = {name: re.findall(r"cache-mode: (.+)", block) for name, block in blocks.items() if "cache-mode" in block}
+        self.assertEqual({"render": ["read"]}, cached)
+
     def test_the_text_reaches_the_scripts_through_the_environment_and_is_checked_before_the_render(self):
         workflow = (ROOT / ".github/workflows/readme-screenshots.yml").read_text(encoding="utf-8")
         uses = [line.strip() for line in workflow.splitlines() if re.search(r"\$\{\{.*\b(inputs|event)\b", line)]
