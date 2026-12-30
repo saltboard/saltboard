@@ -6,7 +6,7 @@ package io.github.saltboard.feature.activitydetail
 import androidx.activity.ComponentActivity
 import androidx.annotation.PluralsRes
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.spokenActivityDuration
 import io.github.saltboard.core.ui.spokenWhole

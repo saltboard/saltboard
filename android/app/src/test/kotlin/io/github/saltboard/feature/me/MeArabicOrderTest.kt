@@ -5,7 +5,7 @@ package io.github.saltboard.feature.me
 
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.text.TextLayoutResult
 import io.github.saltboard.testing.HAS_LAYOUT
 import io.github.saltboard.testing.ShippedLanguageRule
