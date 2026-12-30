@@ -15,15 +15,13 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import io.github.saltboard.core.ui.components.SegmentedGroup
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.units.ClockFormat
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.model.ColorStyle
-import io.github.saltboard.feature.login.ClockFormatRow as LoginClockFormatRow
-import io.github.saltboard.feature.login.UnitsRow as LoginUnitsRow
 import io.github.saltboard.testing.HAS_LAYOUT
 import io.github.saltboard.testing.ShippedLanguageRule
 import io.github.saltboard.testing.WindowSize
@@ -42,6 +40,8 @@ import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import io.github.saltboard.feature.login.ClockFormatRow as LoginClockFormatRow
+import io.github.saltboard.feature.login.UnitsRow as LoginUnitsRow
 
 /**
  * The choices on connected buttons, in Settings (units, time format, colours) and on Login (units,

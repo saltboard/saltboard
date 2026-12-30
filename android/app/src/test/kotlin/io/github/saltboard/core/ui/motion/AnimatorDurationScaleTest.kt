@@ -12,6 +12,7 @@ import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ComposeUiTestConfig
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
@@ -57,7 +58,7 @@ class AnimatorDurationScaleTest {
     val locales = LocaleRule()
 
     @get:Rule
-    val compose = createAndroidComposeRule<ComponentActivity>(SystemMotion)
+    val compose = createAndroidComposeRule<ComponentActivity>(ComposeUiTestConfig(SystemMotion))
 
     /** The speed of every animation, from the setting: what Compose does in a window of its own. */
     private object SystemMotion : MotionDurationScale {
