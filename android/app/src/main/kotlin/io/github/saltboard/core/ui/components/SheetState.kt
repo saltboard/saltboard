@@ -9,6 +9,7 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 
+@OptIn(ExperimentalMaterial3Api::class)
 private val OPEN_OR_CLOSED = setOf(SheetValue.Hidden, SheetValue.Expanded)
 
 /** The state of a modal bottom sheet that opens in full, without a stop at half its height. */
