@@ -459,6 +459,10 @@ jobs:
           export VERSION_NAME
           gradle --no-daemon --info :app:testDebugUnitTest --tests '*ScreenshotRenderTest*' -PqaScreenshots
 
+      - name: Count the downloads
+        run: |
+          echo "after the render: $(find ~/.gradle/caches/modules-2/files-2.1 -type f | wc -l) files"
+
       - name: Prepare the dependency store
         # What this run downloaded, from an empty Gradle home: the files with a checksum in
         # android/gradle/verification-metadata.xml and Gradle's index of them; locks and everything else stay behind.
