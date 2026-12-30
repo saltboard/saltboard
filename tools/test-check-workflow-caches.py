@@ -154,6 +154,19 @@ class CheckWorkflowCaches(unittest.TestCase):
                 self.job(f"cache-mode: read\n{step}")
                 self.job(step, top="cache-mode: none")
 
+    def test_a_job_without_a_cache_calls_no_workflow_with_one(self):
+        call = "uses: ./.github/workflows/b.yml"
+        for called, problems in {
+            "cache-mode: none\njobs: {x: {}, y: {}}": [],
+            "cache-mode: none\njobs: {x: {}, y: {cache-mode: read}}": ["calls a workflow with a cache in job y"],
+            "jobs: {x: {}, y: {cache-mode: none}}": ["calls a workflow with a cache in job x"],
+        }.items():
+            files = {".github/workflows/b.yml": called}
+            with self.subTest(called):
+                self.job(call, *problems, top="cache-mode: none", files=files)
+                self.job(f"cache-mode: read\n{call}", top="cache-mode: none", files=files)
+                self.job(call, files=files)
+
     def test_unknown_values(self):
         self.job("cache-mode: off", "job a: unknown cache-mode: off")
         self.job("cache-mode: ${{ inputs.mode }}", "unknown cache-mode")

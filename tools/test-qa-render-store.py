@@ -26,7 +26,9 @@ import time
 import unittest
 import zipfile
 
-WORKFLOW = (pathlib.Path(__file__).resolve().parent.parent / ".github/workflows/qa-render.yml").read_text("utf-8")
+GITHUB = pathlib.Path(__file__).resolve().parent.parent / ".github"
+WORKFLOW = (GITHUB / "workflows/qa-render.yml").read_text("utf-8")
+WORKFLOW_CI = (GITHUB / "workflows/ci.yml").read_text("utf-8")
 JAR = b"synthetic jar"
 POM = b"<project/>"
 JAR_PATH = f"files-2.1/group.id/name/1.0/{'a' * 40}/name-1.0.jar"
@@ -287,9 +289,9 @@ class StoreTest(unittest.TestCase):
         self.assertEqual((self.root / "output").read_text(), f"name=dependencies-9.6.1-{digest}\n")
 
     def inputs(self, store, repository="saltboard/saltboard-qa-media", ref="refs/heads/main", event="schedule",
-               settings="{}"):
+               settings="{}", cache="none"):
         env = {"SHA": "a" * 40, "SETTINGS": settings, "ARTIFACT_NAME": "name", "RETENTION_DAYS": "1",
-               "DEPENDENCY_STORE": store, "GITHUB_REPOSITORY": repository, "GITHUB_REF": ref, "GITHUB_SHA": "a" * 40,
+               "DEPENDENCY_STORE": store, "GRADLE_CACHE": cache, "GITHUB_REPOSITORY": repository, "GITHUB_REF": ref, "GITHUB_SHA": "a" * 40,
                "GITHUB_EVENT_NAME": event, "GITHUB_OUTPUT": str(self.root / "output"), "PATH": os.environ["PATH"]}
         for name in ("SOURCE_REPOSITORY", "STORE_REPOSITORY", "SETTINGS_KEYS"):
             env[name] = re.search(rf"^  {name}: (.+)$", WORKFLOW, re.MULTILINE)[1]
@@ -313,6 +315,34 @@ class StoreTest(unittest.TestCase):
                       f"7@sha256:{'0' * 64}\nwrite", "write "):
             with self.subTest(store):
                 self.assertFalse(self.inputs(store))
+
+    def test_only_the_source_repository_renders_with_its_gradle_cache(self):
+        store = f"7@sha256:{'0' * 64}"
+        self.assertTrue(self.inputs("none", repository="saltboard/saltboard", cache="main"))
+        self.assertFalse(self.inputs(store, repository="saltboard/saltboard", cache="main"))
+        for repository in ("saltboard/saltboard-qa-media", "fork/saltboard"):
+            for value in ("none", store, "write"):
+                self.assertFalse(self.inputs(value, repository=repository, cache="main"))
+        for cache in ("", "read", "main\nnone"):
+            self.assertFalse(self.inputs("none", repository="saltboard/saltboard", cache=cache))
+
+    def test_a_fork_renders_without_the_cache_instead_of_being_refused(self):
+        self.assertTrue(self.inputs("none", repository="fork/saltboard", cache="none"))
+        for name in ("qa-screenshots.yml", "readme-screenshots.yml"):
+            passed = re.findall(r"^      gradle_cache: (.+)$", (GITHUB / "workflows" / name).read_text("utf-8"), re.MULTILINE)
+            self.assertEqual(passed, ["${{ github.repository == 'saltboard/saltboard' && 'main' || 'none' }}"], name)
+
+    def test_a_call_of_another_repository_gets_the_job_without_a_cache(self):
+        render, cached = WORKFLOW.split("\njobs:\n")[1].split("\n  render-cached:\n")
+        condition = "inputs.gradle_cache == 'main' && github.repository == 'saltboard/saltboard'"
+        self.assertIn(f"\n    if: ${{{{ !({condition}) }}}}\n", render)
+        self.assertIn(f"\n    if: {condition}\n", cached)
+        self.assertIn("\ncache-mode: none\n", WORKFLOW)
+        self.assertNotIn("cache-mode", render)
+        self.assertIn("\n    cache-mode: read\n", cached)
+        self.assertIn("GRADLE_BUILD_ACTION_CACHE_KEY_JOB: tests\n", render)
+        self.assertIn("\n  tests:\n", WORKFLOW_CI, "the job whose cache entry the render takes")
+        self.assertIn("cache-disabled: ${{ github.job != 'render-cached' }}\n          cache-read-only: true\n", render)
 
     def test_the_sets_setting(self):
         def accepts(sets):

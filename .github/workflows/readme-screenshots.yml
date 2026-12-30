@@ -12,7 +12,8 @@ name: README screenshots
 #
 # settings -> render -> prepare -> publish:
 # - `settings` (read-only) checks the text and turns docs/screenshots/sets.json into the settings of the render.
-# - `render` (read-only, no secrets) is the callable qa-render.yml: the only job that runs the app's build and code.
+# - `render` (read-only, no secrets) is the callable qa-render.yml: the only job that runs the app's build and code, and
+#   the only one with a cache: it takes the dependencies from the Gradle cache of main and cannot save one.
 # - `prepare` (read-only) takes the rendered images as untrusted files: it checks names, number, sizes and format, decodes
 #   them with a pinned Pillow, converts them and compares them with the images in the repository. It never runs the
 #   app's code.
@@ -35,7 +36,7 @@ on:
 
 permissions: {}
 
-# Rendered code and the job that writes share no cache with any other run.
+# Only `render` reads a cache; the jobs that check and write have none.
 cache-mode: none
 
 # One run after the other, so that two never open two pull requests or write to the same one.
@@ -54,6 +55,11 @@ jobs:
       settings: ${{ steps.settings.outputs.settings }}
     steps:
       - name: Check the run
+        # Every other job waits for this one. Only main, because the README shows main, the render reads main's cache and
+        # runs only code that is on main, and the run opens a pull request against main. GitHub offers every branch in
+        # "Run workflow", and a run on another branch uses the workflow file of that branch, without this step if it is
+        # removed there. So this step guards against mistakes. What protects main's cache is GitHub: a run saves caches
+        # only for its own branch, and main never restores those of another branch.
         run: |
           if [ "$GITHUB_REF" != refs/heads/main ]; then
             echo "::error::The README shows main: start the workflow on main."
@@ -83,6 +89,7 @@ jobs:
   render:
     name: Render
     needs: settings
+    cache-mode: read
     permissions:
       contents: read
     uses: ./.github/workflows/qa-render.yml
@@ -90,6 +97,8 @@ jobs:
       sha: ${{ github.sha }}
       settings: ${{ needs.settings.outputs.settings }}
       artifact_name: readme-screenshots-rendered-${{ github.run_id }}
+      # A fork renders without the cache: qa-render.yml refuses `main` outside this repository.
+      gradle_cache: ${{ github.repository == 'saltboard/saltboard' && 'main' || 'none' }}
 
   prepare:
     name: Prepare
