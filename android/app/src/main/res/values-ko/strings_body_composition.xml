@@ -9,7 +9,7 @@
     <string name="composition_muscle_value">근육량 %1$s</string>
     <string name="composition_last_weigh_in">마지막 체중 측정 %1$s</string>
     <string name="composition_percent_value">%1$s%%</string>
-    <string name="composition_legend_no_trend">%1$s일 평균선은 %1$s일 안에 체중을 %2$s번 이상 측정해야 표시돼요.</string>
+    <string name="composition_legend_no_line">이 기간에는 간격이 가까운 측정값이 너무 적어 %1$s일 평균선을 표시할 수 없어요.</string>
     <string name="composition_empty_hint">체지방률, 근육량, 체수분은 Garmin Index 체중계에서 가져와요. 직접 입력한 기록에는 체중만 있어요.</string>
     <string name="composition_change_title">체성분 변화</string>
     <string name="composition_fat_mass">체지방량</string>
@@ -32,4 +32,5 @@
     <string name="composition_body_water_value">체수분 %1$s%%</string>
     <string name="composition_legend_weigh_ins">체중 측정</string>
     <string name="composition_legend_average">%1$s일 평균</string>
+    <string name="composition_latest_average">가장 최근의 %1$s일 평균: %2$s.</string>
 </resources>

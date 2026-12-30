@@ -274,7 +274,7 @@ class HistoryCardStatesTest {
             "Weight, 1 point. Average 80.4 kilograms, lowest 80.4 kilograms, highest 80.4 " +
                 "kilograms.",
             "Weigh-ins",
-            "The 14-day average line needs 3 weigh-ins within 14 days.",
+            "Too few readings close together in this range for a 14-day average line.",
             "Minimum, 80.4 kilograms",
             "Average, 80.4 kilograms",
             "Maximum, 80.4 kilograms",
@@ -287,7 +287,6 @@ class HistoryCardStatesTest {
             "Weight, 1 point. Average 80.4 kilograms, lowest 80.4 kilograms, highest 80.4 " +
                 "kilograms.",
             "Weigh-ins",
-            "The 14-day average line needs 3 weigh-ins within 14 days.",
             "Minimum, 80.4 kilograms",
             "Average, 80.4 kilograms",
             "Maximum, 80.4 kilograms",
@@ -308,7 +307,7 @@ class HistoryCardStatesTest {
             "Weight",
             "Body fat",
             "Weight, 28 points. Average 80.0 kilograms, lowest 80.0 kilograms, highest 80.0 " +
-                "kilograms.",
+                "kilograms. Latest 14-day average: 80.0 kilograms.",
             "Weigh-ins",
             "14-day average",
             "Minimum, 80.0 kilograms",
@@ -324,7 +323,7 @@ class HistoryCardStatesTest {
             "Body fat",
             "Body fat, 1 point. Average 25.1%, lowest 25.1%, highest 25.1%.",
             "Weigh-ins",
-            "The 14-day average line needs 3 weigh-ins within 14 days.",
+            "Too few readings close together in this range for a 14-day average line.",
             "Minimum, 25.1%",
             "Average, 25.1%",
             "Maximum, 25.1%",
@@ -355,7 +354,7 @@ class HistoryCardStatesTest {
             "Weight, 1 point. Average 80.4 kilograms, lowest 80.4 kilograms, highest 80.4 " +
                 "kilograms.",
             "Weigh-ins",
-            "The 14-day average line needs 3 weigh-ins within 14 days.",
+            "Too few readings close together in this range for a 14-day average line.",
             "Minimum, 80.4 kilograms",
             "Average, 80.4 kilograms",
             "Maximum, 80.4 kilograms",

@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.metricdetail
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -59,6 +61,7 @@ import io.github.saltboard.core.ui.signed
 import io.github.saltboard.core.ui.spokenList
 import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.spokenParts
+import io.github.saltboard.core.ui.spokenSentences
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -233,7 +236,7 @@ private fun compositionLabel(metric: CompositionMetric): String = stringResource
 /**
  * Weight History card (§E.3): range selector, the composition switch (only when the scale measured
  * body fat, muscle or body water), one metric at a time on a day axis — dots for weigh-ins, a
- * solid 14-day average line where 3+ weigh-ins fall in 14 days, readable however dense the
+ * solid 14-day average line ([WeightHistory.line]), readable however dense the
  * weigh-ins are (#136) — its legend, then min / avg / max of the metric's weigh-ins in the
  * range. [chosen] is the switch's choice, held by the screen so every day of the pager shows the
  * same metric; [onChoose] changes it.
@@ -289,7 +292,7 @@ internal fun WeightHistoryCard(
                 Bidi.inSentence(compositionValueText(metric, values.getValue(d)))
         }
         WeightChart(state, shown, tooltips, onSelect = { selected = it })
-        WeightLegend(shown.hasTrend)
+        WeightLegend(hasLine = shown.line.isNotEmpty(), rangeKnown = state.historyComplete)
         selected?.let { i ->
             val day = days.getOrNull(i) ?: return@let
             SelectedPointRow(tooltips[i], day, state.date, onShowDay)
@@ -297,7 +300,10 @@ internal fun WeightHistoryCard(
     }
 }
 
-/** The weigh-ins of [shown] as dots and their average as a line, on a day axis. */
+/**
+ * The weigh-ins of [shown] as dots and their average as a line, on a day axis. TalkBack reads the
+ * latest average after the summary when the line is drawn.
+ */
 @Composable
 private fun WeightChart(
     state: MetricDetailUiState,
@@ -306,8 +312,16 @@ private fun WeightChart(
     onSelect: (Int?) -> Unit,
 ) {
     val window = shown.window
+    val averages = shown.line.flatten()
+    val latest = shown.latestAverage?.let {
+        stringResource(
+            R.string.composition_latest_average,
+            Format.integer(BodyCompositionMath.TREND_DAYS),
+            spokenCompositionValue(shown.metric, it),
+        )
+    }
     val description = shown.stats?.let { stats ->
-        pluralStringResource(
+        val summary = pluralStringResource(
             R.plurals.metric_history_desc,
             shown.values.size,
             compositionLabel(shown.metric),
@@ -316,6 +330,7 @@ private fun WeightChart(
             spokenCompositionValue(shown.metric, stats.min),
             spokenCompositionValue(shown.metric, stats.max),
         )
+        spokenSentences(summary, latest)
     }
     SaltboardLineChart(
         x = shown.values.keys.map { MetricDetailMath.dayIndex(window, it).toDouble() },
@@ -327,8 +342,9 @@ private fun WeightChart(
         // Dots only: single weigh-ins are noisy (§E.2); the trend is the joined line.
         gapThreshold = 0.0,
         showPoints = true,
-        secondaryX = shown.trend.keys.map { MetricDetailMath.dayIndex(window, it).toDouble() },
-        secondaryY = shown.trend.values.toList(),
+        secondaryX = averages.map { MetricDetailMath.dayIndex(window, it.date).toDouble() },
+        secondaryY = averages.map { it.value },
+        // The stretches of the line are further apart than this, so it breaks between them.
         secondaryGapThreshold = BodyCompositionMath.TREND_DAYS.toDouble(),
         secondarySolid = true,
         tooltip = { i -> tooltips.getOrElse(i) { "" } },
@@ -338,11 +354,13 @@ private fun WeightChart(
 }
 
 /**
- * What the Weight chart's marks are: the weigh-in dots and, when drawn, the 14-day average line;
- * without one, why there is none.
+ * What the Weight chart's marks are: the weigh-in dots and, when drawn ([hasLine]), the 14-day
+ * average line; without one, why there is none. While days load or are missing ([rangeKnown] is
+ * false) nobody knows that yet: the text is neither shown nor read, but keeps its room, so nothing
+ * under it moves when it comes.
  */
 @Composable
-private fun WeightLegend(hasTrend: Boolean) {
+private fun WeightLegend(hasLine: Boolean, rangeKnown: Boolean) {
     ChartLegend(
         listOfNotNull(
             ChartLegendItem(
@@ -356,17 +374,18 @@ private fun WeightLegend(hasTrend: Boolean) {
                     R.string.composition_legend_average,
                     Format.integer(BodyCompositionMath.TREND_DAYS),
                 ),
-            ).takeIf { hasTrend },
+            ).takeIf { hasLine },
         ),
     )
-    if (!hasTrend) {
-        LegendText(
-            stringResource(
-                R.string.composition_legend_no_trend,
-                Format.integer(BodyCompositionMath.TREND_DAYS),
-                Format.integer(BodyCompositionMath.TREND_MIN_WEIGH_INS),
-            ),
-        )
+    if (!hasLine) {
+        Box(if (rangeKnown) Modifier else Modifier.alpha(0f).clearAndSetSemantics {}) {
+            LegendText(
+                stringResource(
+                    R.string.composition_legend_no_line,
+                    Format.integer(BodyCompositionMath.TREND_DAYS),
+                ),
+            )
+        }
     }
 }
 

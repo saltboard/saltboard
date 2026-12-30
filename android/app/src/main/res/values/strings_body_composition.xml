@@ -8,8 +8,8 @@
     <string name="composition_muscle_value">Muscle %1$s</string>
     <string name="composition_last_weigh_in">Last weigh-in %1$s</string>
     <string name="composition_percent_value">%1$s%%</string>
-    <!-- %1$s = 14 and %2$s = 3, always; the noun after it takes the form of that number (Arabic يومًا for 11–99, أيام for 3–10; Polish and Russian their own forms). -->
-    <string name="composition_legend_no_trend">The %1$s-day average line needs %2$s weigh-ins within %1$s days.</string>
+    <!-- %1$s = 14, always, as in the two strings about the average below; the noun after it takes the form of that number (Arabic يومًا for 11–99; Polish and Russian their own forms). -->
+    <string name="composition_legend_no_line">Too few readings close together in this range for a %1$s-day average line.</string>
     <string name="composition_empty_hint">Body fat, muscle and body water come from a Garmin Index scale. Manual entries have weight only.</string>
     <string name="composition_change_title">Body composition change</string>
     <string name="composition_fat_mass">Fat mass</string>
@@ -37,4 +37,6 @@
     <string name="composition_legend_weigh_ins">Weigh-ins</string>
     <!-- %1$s = 14, always; the noun after it takes the form of that number (Arabic يومًا for 11–99, أيام for 3–10; Polish and Russian their own forms). -->
     <string name="composition_legend_average">%1$s-day average</string>
+    <!-- TalkBack, after the summary of the chart; %1$s = 14, %2$s = "80.4 kilograms" or "25.1%". -->
+    <string name="composition_latest_average">Latest %1$s-day average: %2$s.</string>
 </resources>

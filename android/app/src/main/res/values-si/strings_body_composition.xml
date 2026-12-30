@@ -9,7 +9,7 @@
     <string name="composition_muscle_value">මාංශ පේශි %1$s</string>
     <string name="composition_last_weigh_in">අවසන් බර කිරීම %1$s</string>
     <string name="composition_percent_value">%1$s%%</string>
-    <string name="composition_legend_no_trend">දින %1$sක සාමාන්‍ය රේඛාවට දින %1$sක් තුළ බර කිරීම් %2$sක් අවශ්‍යයි.</string>
+    <string name="composition_legend_no_line">මෙම කාලය තුළ එකිනෙකට ආසන්න මිනුම් දින %1$sක සාමාන්‍ය රේඛාවකට ප්‍රමාණවත් නැත.</string>
     <string name="composition_empty_hint">ශරීර මේදය, මාංශ පේශි සහ ශරීර ජලය ලැබෙන්නේ Garmin Index තරාදියකිනි. අතින් ඇතුළත් කළ ඒවායේ ඇත්තේ බර පමණි.</string>
     <string name="composition_change_title">ශරීර සංයුතියේ වෙනස</string>
     <string name="composition_fat_mass">මේද ස්කන්ධය</string>
@@ -33,4 +33,5 @@
     <string name="composition_body_water_value">ශරීර ජලය %1$s%%</string>
     <string name="composition_legend_weigh_ins">බර කිරීම්</string>
     <string name="composition_legend_average">දින %1$sක සාමාන්‍යය</string>
+    <string name="composition_latest_average">නවතම දින %1$sක සාමාන්‍යය: %2$s.</string>
 </resources>

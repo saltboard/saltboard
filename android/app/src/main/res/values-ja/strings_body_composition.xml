@@ -9,7 +9,7 @@
     <string name="composition_muscle_value">筋肉 %1$s</string>
     <string name="composition_last_weigh_in">最終計測 %1$s</string>
     <string name="composition_percent_value">%1$s%%</string>
-    <string name="composition_legend_no_trend">%1$s日平均線には%1$s日間に%2$s回の計測が必要です。</string>
+    <string name="composition_legend_no_line">この期間は間隔の近い計測が少ないため、%1$s日平均線を表示できません。</string>
     <string name="composition_empty_hint">体脂肪率・筋肉・体水分率は Garmin Index 体重計から取得されます。手動入力は体重のみです。</string>
     <string name="composition_change_title">体組成の変化</string>
     <string name="composition_fat_mass">脂肪量</string>
@@ -32,4 +32,5 @@
     <string name="composition_body_water_value">体水分率 %1$s%%</string>
     <string name="composition_legend_weigh_ins">計測</string>
     <string name="composition_legend_average">%1$s日平均</string>
+    <string name="composition_latest_average">最新の%1$s日平均は%2$sです。</string>
 </resources>

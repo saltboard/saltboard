@@ -59,8 +59,8 @@ class HistoryRulesTest {
             .weightHistory(CompositionMetric.Weight)
         assertEquals(30, shown.values.size)
         assertEquals(shown.window.start, shown.values.keys.first())
-        assertEquals(shown.window.start, shown.trend.keys.first())
-        assertTrue(shown.hasTrend)
+        assertEquals(shown.window.start, shown.line.single().first().date)
+        assertEquals(80.0, shown.latestAverage!!, 0.0)
     }
 
     @Test
@@ -69,7 +69,8 @@ class HistoryRulesTest {
         val shown = state(DetailMetric.Weight, older).weightHistory(CompositionMetric.Weight)
         assertTrue(shown.values.isEmpty())
         assertNull(shown.stats)
-        assertFalse(shown.hasTrend)
+        assertTrue(shown.line.isEmpty())
+        assertNull(shown.latestAverage)
     }
 
     /** Days, and on 1Y weeks, without a value are gaps in the chart and not points. */
