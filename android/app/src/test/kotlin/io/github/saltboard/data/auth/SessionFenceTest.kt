@@ -66,7 +66,7 @@ class SessionFenceTest {
     fun aFailingClearStillDropsOldAnswers() = runTest {
         val fence = SessionFence()
         val asked = fence.generation()
-        runCatching { fence.clear { throw IllegalStateException("disk") } }
+        assertTrue(runCatching { fence.clear { throw IllegalStateException("disk") } }.isFailure)
         assertFalse(fence.write(asked) { })
     }
 
@@ -74,7 +74,7 @@ class SessionFenceTest {
     fun aFailingWipeStillEndsTheSession() = runTest {
         val fence = SessionFence()
         val started = fence.generation()
-        runCatching { fence.end { throw IllegalStateException("disk") } }
+        assertTrue(runCatching { fence.end { throw IllegalStateException("disk") } }.isFailure)
         assertFalse(fence.isCurrent(started))
     }
 

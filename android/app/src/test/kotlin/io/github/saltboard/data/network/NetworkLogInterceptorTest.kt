@@ -186,8 +186,11 @@ class NetworkLogInterceptorTest {
             .newBuilder()
             .addInterceptor(transport(mutableListOf(), 401, """{"error":"bad key $API_KEY"}"""))
             .build()
-        runCatching { runBlocking { HttpTokenExchanger(client, clock).exchange(API_KEY) } }
+        val exchange = runCatching {
+            runBlocking { HttpTokenExchanger(client, clock).exchange(API_KEY) }
+        }
 
+        assertTrue(exchange.isFailure)
         assertEquals(401, log.entries.value.single().status)
         assertNoSecret()
     }

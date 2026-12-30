@@ -32,7 +32,7 @@ class QaLapSelector(private val compose: ComposeTestRule, private val settle: (I
             throw QaInputException("Lap $lap: the activity has only $laps laps.")
         }
         compose.onNodeWithTag(SCOPE_CHIPS_TAG)
-            .performSemanticsAction(SemanticsActions.ScrollToIndex) { it(place(lap)) }
+            .performSemanticsAction(SemanticsActions.ScrollToIndex) { val _ = it(place(lap)) }
         settle(STEP_SETTLE)
         compose.onNodeWithTag("$SCOPE_CHIPS_TAG$lap")
             .performSemanticsAction(SemanticsActions.OnClick)

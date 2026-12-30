@@ -69,7 +69,7 @@ object TownMap : StandInBasemap {
             town.buildings.forEach { rings -> rings.forEach { add(it, close = true) } }
             var x = 0
             var y = 0
-            town.boxes.chunked(BOX_NUMBERS) { box ->
+            town.boxes.chunked(BOX_NUMBERS).forEach { box ->
                 x += box[0]
                 y += box[1]
                 addBox(Offset(x.toFloat(), y.toFloat()), box[2] / 2f, box[3] / 2f, box[4])

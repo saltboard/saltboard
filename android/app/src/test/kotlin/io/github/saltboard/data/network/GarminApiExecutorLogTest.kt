@@ -63,9 +63,10 @@ class GarminApiExecutorLogTest {
     @Test
     fun aFailedLoadIsLoggedWithItsStatus() = runTest {
         val executor = executor()
-        runCatching {
+        val load = runCatching {
             executor.getRaw("hrv/2026-12-01", FRESH, refresh = false) { httpError(500) }
         }
+        assertTrue(load.isFailure)
         val entry = log.entries.value.single()
         assertEquals(Kind.LoadFailed, entry.kind)
         assertEquals("Http 500", entry.detail)

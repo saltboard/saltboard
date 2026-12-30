@@ -90,7 +90,7 @@ class ScopeTalkBackTest {
         val labels = chips.map { it.config[SemanticsActions.OnClick].label }
         assertEquals(listOf(null, null, "Show the whole activity", null), labels)
         chips.forEach { chip ->
-            compose.runOnUiThread { chip.config[SemanticsActions.OnClick].action!!.invoke() }
+            compose.runOnUiThread { val _ = chip.config[SemanticsActions.OnClick].action!!() }
         }
         assertEquals(listOf(null, 1, null, 3), chosen)
     }

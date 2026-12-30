@@ -57,7 +57,7 @@ class DotPlotTest {
         assertEquals(ltr.sorted(), ltr)
         val rtl = centres(values, rtl = true).centres.map { it.x }
         assertEquals(rtl.sortedDescending(), rtl)
-        ltr.zip(rtl) { a, b -> assertTrue(abs(a + b - width) < 0.01) }
+        ltr.zip(rtl).forEach { (a, b) -> assertTrue(abs(a + b - width) < 0.01) }
     }
 
     /** Its line comes from above, so nothing stands on it. */

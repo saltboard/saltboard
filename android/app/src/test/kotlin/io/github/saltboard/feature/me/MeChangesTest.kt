@@ -219,13 +219,13 @@ class MeChangesTest {
             val (recent, before) = dates.partition { it.isAfter(today.minusDays(90)) }
             assertTrue("$today: $dates", recent.size in 3..4 && before.size in 3..4)
         }
-        days.zipWithNext { yesterday, today ->
+        days.zipWithNext().forEach { (yesterday, today) ->
             val new = FitnessMath.comparedSampleDates(today) -
                 FitnessMath.comparedSampleDates(yesterday).toSet()
             assertTrue("$today: $new", new.isEmpty() || new == listOf(yesterday))
         }
         val all = days.flatMap(FitnessMath::comparedSampleDates).distinct().sorted()
-        all.zipWithNext { a, b -> assertEquals(28, ChronoUnit.DAYS.between(a, b)) }
+        all.zipWithNext().forEach { (a, b) -> assertEquals(28, ChronoUnit.DAYS.between(a, b)) }
     }
 
     // ------------------------------------------------------------------ days that count

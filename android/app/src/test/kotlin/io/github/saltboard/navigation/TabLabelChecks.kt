@@ -54,7 +54,7 @@ internal class TabLabelChecks(
             size
         }
         assertEquals("$where: one size, $sizes", sizes.max(), sizes.min(), TOLERANCE)
-        tabs.zipWithNext { a, b ->
+        tabs.zipWithNext().forEach { (a, b) ->
             val overlap = a.wholeBounds.deflate(1f).overlaps(b.wholeBounds.deflate(1f))
             assertTrue("$where: ${a.wholeBounds} over ${b.wholeBounds}", !overlap)
         }

@@ -180,7 +180,9 @@ class ArabicSentencesTest(region: String, private val page: Page) {
         val nodes = compose.onAllNodes(charts, useUnmergedTree = true)
         compose.runOnUiThread {
             nodes.fetchSemanticsNodes(atLeastOneRootRequired = false).forEach { node ->
-                node.config[SemanticsActions.CustomActions].first { it.label == step }.action()
+                val next =
+                    node.config[SemanticsActions.CustomActions].first { it.label == step }
+                val _ = next.action()
             }
         }
         compose.settle(steps = 2)

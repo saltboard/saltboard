@@ -60,7 +60,7 @@ class ScreenshotPartsTest {
     @Test
     fun aBadInputIsReportedOnce() {
         System.setProperty(LANGUAGES, "xx")
-        val error = assertThrows(QaInputException::class.java) { parts.first()() }
+        val error = assertThrows(QaInputException::class.java) { val _ = parts.first()() }
         assertEquals(error.message, File(folder.root, "error.txt").readText())
         assertTrue(parts.drop(1).all { it().isEmpty() })
     }

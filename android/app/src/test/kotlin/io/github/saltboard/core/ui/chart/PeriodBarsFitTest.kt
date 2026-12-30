@@ -81,7 +81,8 @@ class PeriodBarsFitTest {
         val spots = steps.indices.map { plot.textSpot(it) }
         val shown = spots.count { it != null }
         assertEquals(name, if (plot.showsValues) steps.count { it != null } else 0, shown)
-        spots.filterNotNull().zipWithNext { a, b -> assertTrue(name, a.right <= b.left) }
+        spots.filterNotNull().zipWithNext()
+            .forEach { (a, b) -> assertTrue(name, a.right <= b.left) }
         spots.filterNotNull().forEach { spot ->
             val struck = plot.linePieces(GAP).filter { it.run.y in spot.top..spot.bottom }
             assertTrue(name, struck.none { it.from < spot.right && it.to > spot.left })
