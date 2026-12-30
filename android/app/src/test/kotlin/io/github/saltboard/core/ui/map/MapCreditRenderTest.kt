@@ -41,11 +41,13 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The map credit over the map's stand-in (#109), with native text layout at the QA renders'
- * density (xxhdpi), on the activity header map's full width of a 360 dp window and of the
- * narrowest window the app supports (320 dp), in English and Arabic at 100 % and 200 % font: it sits [MapCreditDefaults.bottom] above the map's
- * bottom edge and [MapCreditDefaults.side] from its end edge (the right in English, the left in
- * Arabic), reads "© OpenFreeMap © OpenMapTiles © OpenStreetMap" left to right in both languages,
- * takes at most two lines and follows the font scale up to [MapCreditDefaults.MAX_FONT_SCALE].
+ * density (xxhdpi), on the map card of a 360 dp window and of the narrowest window the app
+ * supports (320 dp), in English and Arabic at 100 % and 200 % font: it sits
+ * [MapCreditDefaults.bottom] above the map's bottom edge and [MapCreditDefaults.side] from its end
+ * edge (the right in English, the left in Arabic), reads
+ * "© OpenFreeMap © OpenMapTiles © OpenStreetMap" left to right in both languages,
+ * takes at most two lines (three on the narrowest card at 200 %) and follows the font scale
+ * up to [MapCreditDefaults.MAX_FONT_SCALE].
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -139,7 +141,8 @@ class MapCreditRenderTest {
             assertTrue("$case: \"©\" at $at before its name", sign.right <= name.left)
             at = text.indexOf('©', at + 1)
         }
-        assertTrue("$case: ${layout.lineCount} lines", layout.lineCount <= 2)
+        val most = if (case.widthDp == NARROWEST && case.fontScale > 1f) 3 else 2
+        assertTrue("$case: ${layout.lineCount} lines", layout.lineCount <= most)
         val scale = minOf(case.fontScale, MapCreditDefaults.MAX_FONT_SCALE)
         assertEquals("$case: font scale", scale, layout.layoutInput.density.fontScale)
         return layout.getLineBottom(0) - layout.getLineTop(0)
@@ -154,11 +157,14 @@ class MapCreditRenderTest {
         assertTrue("$message: $actual, expected $expected", abs(expected - actual) < 0.5f)
 
     private companion object {
-        /** Height of each map (dp): about the activity detail's header on a small phone. */
+        /** Height of each map (dp): about that of the map card. */
         const val MAP_HEIGHT = 240
 
-        /** The header map's full width on a 360 dp window and on the narrowest one (dp). */
-        val MAP_WIDTHS = listOf(360, 320)
+        /** Width of the map card in the narrowest window (dp). */
+        const val NARROWEST = 288
+
+        /** Width of the map card in a 360 dp window and in the narrowest one (dp). */
+        val MAP_WIDTHS = listOf(328, NARROWEST)
 
         val TRACK = listOf(
             GeoPoint(lat = -33.060, lon = 68.250),

@@ -89,14 +89,16 @@ class TownMapTest {
         width: Float,
         height: Float,
         padding: PaddingValues,
+        creditRoom: Float = 0f,
     ): (Pair<Double, Double>) -> Offset {
         val bounds = TrackGeometry.boundsOf(points)
-        val inset = StandInInset(
+        val free = MapInset(
             padding.calculateLeftPadding(LayoutDirection.Ltr).value,
             padding.calculateTopPadding().value,
             padding.calculateRightPadding(LayoutDirection.Ltr).value,
             padding.calculateBottomPadding().value,
         )
+        val inset = fitInset(free, creditRoom, width, height)
         return { standInPoints(listOf(it), bounds, width, height, inset).single() }
     }
 
@@ -105,8 +107,10 @@ class TownMapTest {
         val waves = session.runs.map { "wave ${it.number}" to it.lats.zip(it.lons) }
         (waves + ("session" to track)).forEach { (what, points) ->
             val padding = TrackMapDefaults.cameraPadding()
-            val project = camera(points, CARD_WIDTH, CARD_HEIGHT, padding)
-            assertDrawn(what, CARD_WIDTH, CARD_HEIGHT, project = project)
+            listOf(0f, LARGE_CREDIT_ROOM).forEach { room ->
+                val project = camera(points, CARD_WIDTH, CARD_HEIGHT, padding, room)
+                assertDrawn("$what, credit $room", CARD_WIDTH, CARD_HEIGHT, project = project)
+            }
         }
     }
 
@@ -253,6 +257,9 @@ class TownMapTest {
         const val CARD_WIDTH = 379f
         const val CARD_HEIGHT = 260f
         const val WINDOW_WIDTH = 411f
+
+        /** Room for a credit of two lines at its largest font, with a marker above it. */
+        const val LARGE_CREDIT_ROOM = 66f
         const val PLAIN = 0xFF123456.toInt()
         const val LIGHT_SAND = 0xF7EFC3
         const val MAX_FILE_BYTES = 32 * 1024

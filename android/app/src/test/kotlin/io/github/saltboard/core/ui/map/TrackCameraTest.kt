@@ -12,8 +12,9 @@ import org.junit.Test
 
 /**
  * The map's pure calculations around [TrackMap] (#29): what the camera fits ([cameraBounds]), the
- * camera padding on small maps ([fitPadding]), the fallback style ([fallbackStyleJson]) and the
- * edges of [TrackGeometry] (out-of-range points, bounds at the poles and the antimeridian).
+ * camera inset on small maps and above the credit ([fitInset]), the fallback style
+ * ([fallbackStyleJson]) and the edges of [TrackGeometry] (out-of-range points, bounds at the poles
+ * and the antimeridian).
  */
 class TrackCameraTest {
     private val track = TrackGeometry.of(
@@ -77,21 +78,40 @@ class TrackCameraTest {
 
     @Test
     fun thePaddingStaysWhenTheMapIsLarge() {
-        val padding = intArrayOf(144, 144, 144, 168)
+        val padding = MapInset(left = 144f, top = 144f, right = 144f, bottom = 168f)
+        assertEquals(padding, fitInset(padding, creditRoom = 0f, width = 1080f, height = 1200f))
+        // Padding that already covers the credit does not grow.
+        assertEquals(padding, fitInset(padding, creditRoom = 168f, width = 1080f, height = 1200f))
+    }
+
+    @Test
+    fun aHigherCreditTakesTheBottomInsteadOfThePadding() {
+        val padding = MapInset(left = 144f, top = 144f, right = 144f, bottom = 168f)
+        // More than a quarter of the height, which is the most the padding alone may take.
         assertEquals(
-            FitPadding(left = 144, top = 144, right = 144, bottom = 168),
-            fitPadding(padding, width = 1080, height = 1200),
+            padding.copy(bottom = 258f),
+            fitInset(padding, creditRoom = 258f, width = 1080f, height = 780f),
         )
     }
 
     @Test
     fun thePaddingNeverEatsASmallMap() {
-        val padding = intArrayOf(144, 300, 144, 168)
+        val padding = MapInset(left = 144f, top = 300f, right = 144f, bottom = 168f)
         // Sides at most a third of the width, top half and bottom a quarter of the height.
         assertEquals(
-            FitPadding(left = 100, top = 200, right = 100, bottom = 100),
-            fitPadding(padding, width = 300, height = 400),
+            MapInset(left = 100f, top = 200f, right = 100f, bottom = 100f),
+            fitInset(padding, creditRoom = 0f, width = 300f, height = 400f),
         )
+    }
+
+    @Test
+    fun aVeryLowMapKeepsAQuarterOfItsHeightForTheTrack() {
+        val padding = MapInset(left = 48f, top = 48f, right = 48f, bottom = 56f)
+        for (height in listOf(120f, 80f, 40f)) {
+            val inset = fitInset(padding, creditRoom = 90f, width = 300f, height = height)
+            assertEquals("$height", height / 2, inset.bottom, 0.01f)
+            assertTrue("$height: $inset", height - inset.top - inset.bottom >= height / 4 - 0.01f)
+        }
     }
 
     @Test

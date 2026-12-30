@@ -7,6 +7,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import io.github.saltboard.data.model.GeoPoint
 import kotlin.math.max
+import kotlin.math.min
 
 /** Bounding box of a track in degrees. */
 data class TrackBounds(val north: Double, val east: Double, val south: Double, val west: Double)
@@ -113,20 +114,25 @@ internal fun cameraBounds(
     else -> geometry.bounds
 }
 
-/** Camera padding of a map, one value per side (px). */
-internal data class FitPadding(val left: Int, val top: Int, val right: Int, val bottom: Int)
+/** Pixels a map keeps free between each of its sides and what its camera fits. */
+data class MapInset(val left: Float, val top: Float, val right: Float, val bottom: Float)
 
 /**
- * The camera padding on a map [width] × [height] px: [paddingPx] (left, top, right, bottom px),
- * each side at most a third of the width, the top at most half and the bottom at most a quarter of
- * the height, so the padding never eats the whole view (small maps, landscape).
+ * The camera's inset on a map [width] × [height] px, one rule for MapLibre and the stand-in: the
+ * [padding], each side at most a third of the width, the top at most half and the bottom at most a
+ * quarter of the height, so it never eats a small map. The bottom is at least [creditRoom], what
+ * the credit and a marker above it need, up to half the height. The top gives way to it, so a
+ * quarter of the height is always left for the track.
  */
-internal fun fitPadding(paddingPx: IntArray, width: Int, height: Int): FitPadding = FitPadding(
-    left = paddingPx[0].coerceAtMost(width / 3),
-    top = paddingPx[1].coerceAtMost(height / 2),
-    right = paddingPx[2].coerceAtMost(width / 3),
-    bottom = paddingPx[3].coerceAtMost(height / 4),
-)
+internal fun fitInset(padding: MapInset, creditRoom: Float, width: Float, height: Float): MapInset {
+    val bottom = max(min(padding.bottom, height / 4), min(creditRoom, height / 2))
+    return MapInset(
+        left = min(padding.left, width / 3),
+        top = minOf(padding.top, height / 2, height * 3 / 4 - bottom),
+        right = min(padding.right, width / 3),
+        bottom = bottom,
+    )
+}
 
 /** A minimal style with only a background: used when the basemap cannot be loaded. */
 internal fun fallbackStyleJson(argb: Int): String {
@@ -147,19 +153,9 @@ internal data class TrackSpec(
     val lineArgb: Int,
     val casingArgb: Int,
     val fallbackArgb: Int,
-    val paddingPx: IntArray,
+    val inset: MapInset,
     val parts: List<TrackPart> = emptyList(),
-) {
-    override fun equals(other: Any?): Boolean = other is TrackSpec &&
-        geometry == other.geometry && runs == other.runs && runsAreLaps == other.runsAreLaps &&
-        runArgb == other.runArgb && accentArgb == other.accentArgb &&
-        transitArgb == other.transitArgb && dark == other.dark && lineArgb == other.lineArgb &&
-        casingArgb == other.casingArgb && fallbackArgb == other.fallbackArgb &&
-        parts == other.parts && paddingPx.contentEquals(other.paddingPx)
-
-    override fun hashCode(): Int =
-        listOf(geometry, runs, runsAreLaps, runArgb, accentArgb, transitArgb, dark, lineArgb, casingArgb, fallbackArgb, paddingPx.contentHashCode(), parts).hashCode()
-}
+)
 
 /**
  * The centers of the parts' numbers for tracks that begin at [starts], on a map [width] px wide,

@@ -10,7 +10,7 @@ import org.junit.Test
 
 /** The stand-in map's projection ([standInPoints]): north up, west left, fitted and centred. */
 class TrackMapStandInTest {
-    private val inset = StandInInset(left = 10f, top = 20f, right = 10f, bottom = 30f)
+    private val inset = MapInset(left = 10f, top = 20f, right = 10f, bottom = 30f)
 
     /** A made-up L-shaped track at sea: north, then east. */
     private val geometry = TrackGeometry.of(
