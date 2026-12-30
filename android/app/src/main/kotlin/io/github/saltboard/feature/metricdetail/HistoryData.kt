@@ -93,7 +93,11 @@ fun HistoryData.scaled(factor: Double): HistoryData {
  */
 fun MetricDetailUiState.inUnits(units: UnitSystem): MetricDetailUiState {
     val factor = metric.displayFactor(units)
-    return if (factor == 1.0) this else copy(history = history.scaled(factor))
+    if (factor == 1.0) return this
+    return copy(
+        history = history.scaled(factor),
+        averageDays = averageDays.copy(history = averageDays.history.scaled(factor)),
+    )
 }
 
 /**

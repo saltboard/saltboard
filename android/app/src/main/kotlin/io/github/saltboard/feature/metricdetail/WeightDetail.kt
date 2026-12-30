@@ -249,7 +249,14 @@ internal fun WeightHistoryCard(
     onRange: (DetailRange) -> Unit,
     onShowDay: (LocalDate) -> Unit,
 ) {
-    val shown = remember(state.history, state.date, state.range, chosen) {
+    val shown = remember(
+        state.history,
+        state.averageDays,
+        state.readBlocks,
+        state.date,
+        state.range,
+        chosen,
+    ) {
         state.weightHistory(chosen)
     }
     val metric = shown.metric
@@ -294,7 +301,7 @@ internal fun WeightHistoryCard(
         WeightChart(state, shown, tooltips, onSelect = { selected = it })
         WeightLegend(
             hasLine = shown.line.isNotEmpty(),
-            rangeKnown = MetricDetailMath.isRangeRead(state),
+            averageKnown = state.isAverageRead,
         )
         selected?.let { i ->
             val day = days.getOrNull(i) ?: return@let
@@ -358,12 +365,12 @@ private fun WeightChart(
 
 /**
  * What the Weight chart's marks are: the weigh-in dots and, when drawn ([hasLine]), the 14-day
- * average line; without one, why there is none. While days are not read yet ([rangeKnown] is
- * false) nobody knows that yet: the text is neither shown nor read, but keeps its room, so nothing
- * under it moves when it comes.
+ * average line; without one, why there is none. While days that it counts are not read
+ * ([averageKnown] is false) nobody knows that yet: the text is neither shown nor read, but keeps
+ * its room, so nothing under it moves when it comes.
  */
 @Composable
-private fun WeightLegend(hasLine: Boolean, rangeKnown: Boolean) {
+private fun WeightLegend(hasLine: Boolean, averageKnown: Boolean) {
     ChartLegend(
         listOfNotNull(
             ChartLegendItem(
@@ -381,7 +388,7 @@ private fun WeightLegend(hasLine: Boolean, rangeKnown: Boolean) {
         ),
     )
     if (!hasLine) {
-        Box(if (rangeKnown) Modifier else Modifier.alpha(0f).clearAndSetSemantics {}) {
+        Box(if (averageKnown) Modifier else Modifier.alpha(0f).clearAndSetSemantics {}) {
             LegendText(
                 stringResource(
                     R.string.composition_legend_no_line,

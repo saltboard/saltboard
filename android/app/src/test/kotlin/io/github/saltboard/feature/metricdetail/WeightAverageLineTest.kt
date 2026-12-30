@@ -162,6 +162,26 @@ class WeightAverageLineTest {
         assertNoLine()
     }
 
+    /** The days before a range on the first day of a block may hold the readings of a line. */
+    @Test
+    fun theTextWaitsForTheDaysBeforeTheBlock() {
+        val day = LocalDate.parse("2026-01-16")
+        val start = LocalDate.parse("2025-12-18")
+        val inRange = mapOf(start.plusDays(1) to 80.0, start.plusDays(3) to 80.0)
+        val waiting = state(inRange).page(day).copy(readBlocks = setOf(start))
+        show(waiting)
+        assertNoLine(explained = false)
+        val none = AverageDays(read = waiting.daysBeforeBlocks()!!.days().toSet())
+        show(waiting.copy(averageDays = none))
+        assertNoLine()
+        val before = mapOf(start.minusDays(4) to 83.0, start.minusDays(2) to 83.0)
+        show(waiting.copy(averageDays = none.copy(history = HistoryData(before))))
+        assertLine("81.5 kilograms")
+        // The line alone counts them.
+        compose.onAllNodesWithContentDescription("Maximum, 80.0 kilograms").assertCountEquals(1)
+        compose.onAllNodesWithText("2 weigh-ins").assertCountEquals(1)
+    }
+
     /** A line of the days that are there is drawn while others load. */
     @Test
     fun aLineShowsWhileOtherDaysLoad() {

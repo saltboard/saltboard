@@ -65,7 +65,7 @@ internal fun MetricDetailUiState.weightHistory(chosen: CompositionMetric): Weigh
         metric = metric,
         window = window,
         values = all.filterKeys { it in window }.toSortedMap(),
-        line = BodyCompositionMath.trendLine(all, window),
+        line = BodyCompositionMath.trendLine(averagedValues(metric), window),
     )
 }
 

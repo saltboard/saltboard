@@ -74,6 +74,8 @@ data class MetricDetailUiState(
      * before [date] from it ([MetricDetailMath.heroWeighIn]). Empty for other metrics.
      */
     val weighIns: List<WeightEntry> = emptyList(),
+    /** Weight: the days before the loaded blocks, for the average line alone. */
+    val averageDays: AverageDays = AverageDays(),
     /** Weight: the hero's backwards search for a weigh-in older than the loaded days. */
     val weighInSearch: WeighInSearchState = WeighInSearchState.Idle,
     val historyLoading: Boolean = true,
