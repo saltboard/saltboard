@@ -115,10 +115,14 @@ class AnimatorDurationScaleTest {
         compose.settle(STEPS)
 
         changeInTheBackground(0f)
-        frames(1)
-        val first = window()
+        val first = List(FEW) {
+            frames(1)
+            window()
+        }
         compose.settle(STEPS)
-        assertTrue("something on Today moves, such as the goal bar", first.contentEquals(window()))
+        val rest = window()
+        val moving = first.indices.filterNot { first[it].contentEquals(rest) }
+        assertEquals("frames in which Today moves, such as the goal bar", emptyList<Int>(), moving)
         assertPagesMove(false)
         assertPillMoves(false, "Me")
 

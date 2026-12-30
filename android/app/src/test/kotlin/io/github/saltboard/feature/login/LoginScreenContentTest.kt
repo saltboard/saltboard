@@ -57,6 +57,7 @@ class LoginScreenContentTest {
         compose.onNodeWithText(REJECTED).assertExists()
         compose.onNodeWithText("Sign in").performClick()
         compose.onNodeWithContentDescription("Imperial", substring = true).performClick()
+        compose.mainClock.advanceTimeByFrame()
 
         assertEquals(1, signIns)
         assertEquals(0, pastes)

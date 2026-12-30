@@ -72,6 +72,7 @@ class LegalGroupTest {
             .performScrollTo()
             .assertHasClickAction()
             .performClick()
+        compose.waitForIdle()
         val started = shadowOf(compose.activity).nextStartedActivity
         assertEquals(Uri.parse(AboutLinks.PRIVACY_POLICY_URL), started.data)
         assertNull(shadowOf(compose.activity).nextStartedActivity)
@@ -118,6 +119,7 @@ class LegalGroupTest {
         compose.onNodeWithText(string(R.string.settings_licenses))
             .performScrollTo()
             .performClick()
+        compose.waitForIdle()
         assertNull(shadowOf(compose.activity).nextStartedActivity)
         assertEquals(1, connect)
         assertEquals(1, licenses)

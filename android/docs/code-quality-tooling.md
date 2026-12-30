@@ -53,7 +53,7 @@ ones while the old function still works. They are listed in the job log ("w: ") 
 taken from the build cache.
 
 - **A result that is ignored on purpose** goes to `_`: `val _ = runCatching { … }`. First check that it is not a
-  forgotten assertion or an error nobody handles. A lambda that is only there for its side effects belongs into
+  forgotten assertion or an error nobody handles. A lambda that is only there for its side effects belongs in
   `forEach` or a loop, not into `map`, `zipWithNext` or `fold`.
 - **`@Suppress`** only where there is no other way, on the smallest declaration, with the reason in the same line. An
   opt-in goes on the function or class that needs it, never on the whole module.

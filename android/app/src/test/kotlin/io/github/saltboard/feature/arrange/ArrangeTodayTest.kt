@@ -65,7 +65,7 @@ class ArrangeTodayTest {
     @get:Rule
     val locales = LocaleRule(phone = "en-GB")
 
-    /** In touch mode no button takes the focus, in the menu's own window neither. */
+    /** In touch mode no button takes the focus, not even in the menu's own window. */
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>(
         ComposeUiTestConfig(inputMode = InputMode.Keyboard),
