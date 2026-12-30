@@ -276,7 +276,7 @@ Studio) and JDK 21.
 | Test summary script | repo root: `tools/test-summarize-tests.py` | |
 | Android Lint | `gradle lintRelease` (report: `app/build/reports/lint-results-release.html`) | fix the issue; existing issues are in `app/lint-baseline.xml` |
 | detekt (static analysis) | `gradle detekt` (config `config/detekt/detekt.yml`, baseline `config/detekt/baseline.xml`) | fix the finding; regenerate the baseline only for a reviewed reason: `gradle detektBaseline` |
-| Build | `gradle assembleDebug` | |
+| Build | `gradle assembleDebug` | a Kotlin warning fails it, except a deprecation: `android/docs/code-quality-tooling.md` 1.2 |
 | Licence headers (REUSE) | repo root: `reuse lint` (`pip install reuse`) | add the SPDX header, or an annotation in `REUSE.toml` ([Licence headers](#licence-headers)) |
 | SPDX years | repo root: `tools/check-spdx-years.sh [<base> [<first year for new files>]]` (tests: `tools/test-check-spdx-years.sh`) | a single year: the file's creation year ([Licence headers](#licence-headers)) |
 | Workflows (actionlint) | repo root: `actionlint` | |

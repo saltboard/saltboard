@@ -22,6 +22,8 @@ repository root, except `app/…` and `gradle/…`, which are inside this folder
   (`android_studio` code style, `.editorconfig`) in CI: `gradle spotlessCheck` must pass; fix with
   `gradle spotlessApply`, never by hand against the tool (`android/docs/code-quality-tooling.md`). ktlint cannot
   wrap comments and string literals: keep those within 100 columns yourself (older lines over 100 are a TODO).
+- A Kotlin compiler warning fails the build, except deprecations; a result ignored on purpose goes to `val _`
+  (`android/docs/code-quality-tooling.md` 1.2).
 - **KDoc** on every public and internal declaration that is not self-evident, per the guide's
   "Documentation" section: a summary fragment first, `[Symbol]` links, units and ranges for numbers, and
   *why* for non-obvious decisions. Composables document their parameters when they are not obvious.
@@ -100,8 +102,8 @@ repository root, except `app/…` and `gradle/…`, which are inside this folder
   synthetic (`fixtures/`, copied into `app/src/test/resources/fixtures/`). Test classes run in up to four parallel
   processes (`app/build.gradle.kts`): no fixed ports or shared files, and a class that takes over half a minute
   holds up the whole run. A test that draws the whole app waits with `testing/Settle.kt` for what it expects to
-  see, never with a `Thread.sleep` long enough to be safe, and takes the compose rule of `junit4.v2`, which draws
-  only on the test's thread (`SettleTest`). Line coverage is measured by
+  see, never with a `Thread.sleep` long enough to be safe. Every test takes the compose rule of `junit4.v2`, which
+  queues coroutines and draws only on the test's thread (`SettleTest`, `TestSetupRulesTest`). Line coverage is measured by
   Kover (job summary of the CI runs on `main`); no gate yet (`android/docs/code-quality-tooling.md`).
 - UI text only in `res/values/strings*.xml` (+ the same key in every shipped `values-<lang>/`, today
   `pl`, `ar`, `ru`, `de`, `es`, `fr`, `b+zh+Hans`, `b+zh+Hant`, `ja`, `pt`, `in`, `it`, `nl`, `ko`, `si`, `ta`;

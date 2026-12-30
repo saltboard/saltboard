@@ -43,10 +43,14 @@ A language that must be set before the activity starts goes around the compose r
 
 - **End work in `@After`**: it runs before the rules put things back, so scopes and ViewModels (`finish()`) end there
   while the main dispatcher and the folder still exist.
+- **The compose rule is the one of `androidx.compose.ui.test.junit4.v2`**. It queues coroutines until the test's clock
+  runs them: `waitForIdle`, `runOnIdle` and every search for a node do that, `mainClock.advanceTimeBy` and
+  `testing/Settle.kt` do it while `autoAdvance` is off. A check that something does **not** happen comes after one of
+  them, or it passes because nothing has run yet.
 - **`folder.root` exists only once the test runs**: a property that needs it is a getter or `by lazy`.
 - **Not**: `Dispatchers.setMain`, `AppLocale.unload` or a temporary folder by hand, a `try`/`finally` that restores the
-  locale, a base class where a rule or builder does. `TestSetupRulesTest` finds the calls made by hand and a locale
-  change without its rule, and lists the few exceptions.
+  locale, a base class where a rule or builder does, the compose rule outside `v2`. `TestSetupRulesTest` finds the calls
+  made by hand, the old compose rule and a locale change without its rule, and lists the few exceptions.
 - A setup that only one class needs stays in that class.
 
 ## A new Garmin request
