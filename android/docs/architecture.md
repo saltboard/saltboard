@@ -808,9 +808,8 @@ Trends), because mobile data costs the user money.
      background traffic).
 8. **Invisible.** Prefetch never shows spinners, errors or "Updated" labels and never changes `syncStatus`;
    a failed prefetch is silent. Quiet reads never change `syncStatus` either; their screen decides what a
-   failure shows (the VO2max hero and Weight's average line keep what they have; Me's weight row shows its inline Retry card; the Weight
-   hero says "Couldn't load weigh-ins" with
-   Retry). Prefetch reuses the same parsing, so the pager shows the cached snapshot immediately.
+   failure shows (the VO2max hero and Weight's average line keep what they have; Me's weight row shows its inline
+   Retry card; the Weight hero says "Couldn't load weigh-ins" with Retry). Prefetch reuses the same parsing, so the pager shows the cached snapshot immediately.
 9. **Shown without a skeleton.** After a page loads, and when prefetch reports an item done
    (`PrefetchFocusSink.completed`), the screen builds the neighbouring pages from the cache alone
    (`GarminRepository.cachedOnly`: stale entries included, never the network, null on a miss). Each part is read

@@ -34,16 +34,21 @@ data class AverageDays(
 }
 
 /**
- * The days before the blocks of the shown range that its averages count, at most
+ * The days before the blocks of the shown range that its averages of [value] count, at most
  * [BodyCompositionMath.TREND_DAYS] − 1: from the first day that the average of the range's first
- * weigh-in covers to the day before the blocks. Null when there are none, when the block that
- * holds them was read, and for every other metric.
+ * weigh-in with the value covers to the day before the blocks. Every weigh-in has a weight, so the
+ * days of the weight hold those of the other values. Null when there are none, when the block that
+ * holds them was read, when the range has fewer than two such weigh-ins, which are never a line,
+ * and for every other metric.
  */
-internal fun MetricDetailUiState.daysBeforeBlocks(): DateRange? {
+internal fun MetricDetailUiState.daysBeforeBlocks(
+    value: CompositionMetric = CompositionMetric.Weight,
+): DateRange? {
     if (metric != DetailMetric.Weight) return null
     val shown = MetricDetailMath.window(date, range)
-    val first = history.primary.keys.filter { it in shown }.minOrNull() ?: return null
-    val from = DateRange.lastDays(first, BodyCompositionMath.TREND_DAYS).start
+    val weighIns = MetricDetailMath.compositionValues(history, value).keys.filter { it in shown }
+    if (weighIns.size < 2) return null
+    val from = DateRange.lastDays(weighIns.min(), BodyCompositionMath.TREND_DAYS).start
     val blocks = MetricDetailMath.fetchWindow(date, range, metric)
         .let { MetricDetailMath.chunks(it, metric.source.chunkDays, today) }
     val start = blocks.minOf { it.start }
@@ -55,20 +60,23 @@ internal fun MetricDetailUiState.daysBeforeBlocks(): DateRange? {
 }
 
 /** [daysBeforeBlocks] while they are not all read; else null. */
-internal fun MetricDetailUiState.unreadAverageDays(): DateRange? =
-    daysBeforeBlocks()?.takeUnless { averageDays.read.containsAll(it.days()) }
+internal fun MetricDetailUiState.unreadAverageDays(
+    value: CompositionMetric = CompositionMetric.Weight,
+): DateRange? = daysBeforeBlocks(value)
+    ?.takeUnless { averageDays.read.containsAll(it.days()) }
 
 /**
- * Whether every day that the average line of the range counts was read. Only then is a missing
- * line one that the weigh-ins do not give.
+ * Whether every day that the average line of [value] in the range counts was read. Only then is a
+ * missing line one that the weigh-ins do not give.
  */
-internal val MetricDetailUiState.isAverageRead: Boolean
-    get() = MetricDetailMath.isRangeRead(this) && unreadAverageDays() == null
+internal fun MetricDetailUiState.isAverageRead(
+    value: CompositionMetric = CompositionMetric.Weight,
+): Boolean = MetricDetailMath.isRangeRead(this) && unreadAverageDays(value) == null
 
 /** The values of [metric] that the average line counts: the history and [daysBeforeBlocks]. */
 internal fun MetricDetailUiState.averagedValues(metric: CompositionMetric): Map<LocalDate, Double> {
     val values = MetricDetailMath.compositionValues(history, metric)
-    val before = daysBeforeBlocks() ?: return values
+    val before = daysBeforeBlocks(metric) ?: return values
     return values + MetricDetailMath.compositionValues(averageDays.history, metric)
         .filterKeys { it in before }
 }

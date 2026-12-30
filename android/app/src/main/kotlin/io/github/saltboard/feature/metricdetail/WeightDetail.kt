@@ -301,7 +301,7 @@ internal fun WeightHistoryCard(
         WeightChart(state, shown, tooltips, onSelect = { selected = it })
         WeightLegend(
             hasLine = shown.line.isNotEmpty(),
-            averageKnown = state.isAverageRead,
+            averageKnown = state.isAverageRead(metric),
         )
         selected?.let { i ->
             val day = days.getOrNull(i) ?: return@let

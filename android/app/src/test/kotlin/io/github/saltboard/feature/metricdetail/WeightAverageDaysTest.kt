@@ -12,6 +12,7 @@ import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.WeightEntry
 import io.github.saltboard.data.repository.GarminRepository
 import io.github.saltboard.data.request.CacheOnlyRequest
+import io.github.saltboard.data.request.QuietRequest
 import io.github.saltboard.testing.FakeClock
 import io.github.saltboard.testing.FakeGarminRepository
 import io.github.saltboard.testing.MainDispatcherRule
@@ -65,8 +66,14 @@ class WeightAverageDaysTest {
         GarminRepository by fake {
         val asked = mutableListOf<DateRange>()
 
+        /** For each of [asked], whether it was a quiet read. */
+        val quiet = mutableListOf<Boolean>()
+
         override suspend fun weighIns(range: DateRange, refresh: Boolean): List<WeightEntry> {
-            if (currentCoroutineContext()[CacheOnlyRequest] == null) asked += range
+            if (currentCoroutineContext()[CacheOnlyRequest] == null) {
+                asked += range
+                quiet += currentCoroutineContext()[QuietRequest] != null
+            }
             return fake.weighIns(range, refresh)
         }
     }
@@ -100,9 +107,10 @@ class WeightAverageDaysTest {
             state.value
         }
         assertEquals(listOf(blockKey, beforeKey), repo.fake.network)
+        assertEquals(listOf(true), repo.quiet)
         assertEquals((4 * 83.0 + 80.0) / 5, state.averages().getValue(block), 1e-9)
         assertEquals(4, state.averages().size)
-        assertTrue(state.isAverageRead)
+        assertTrue(state.isAverageRead())
         // Everything else stays on the range.
         assertEquals((0L..3L).map { block.plusDays(it) }, state.shown().values.keys.toList())
         assertEquals(RangeStats(80.0, 80.0, 80.0), state.shown().stats)
@@ -120,17 +128,22 @@ class WeightAverageDaysTest {
     @Test
     fun onlyTheMissingDaysAreRead() = runTest(dispatcher) {
         // The first weigh-in on the sixth day: its average starts eight days before the block.
-        val later = Repo().apply { fake.weights = listOf(weighIn(block.plusDays(5), 80.0)) }
+        val later = Repo().apply {
+            fake.weights = listOf(5L, 20L).map { weighIn(block.plusDays(it), 80.0) }
+        }
         viewModel(later)
         advanceUntilIdle()
         assertEquals(listOf(DateRange(block.minusDays(8), block.minusDays(1))), later.asked)
-        // From the 14th day on every average lies in the block; without a weigh-in there is none.
-        for (weights in listOf(listOf(weighIn(block.plusDays(13), 80.0)), emptyList())) {
-            val none = Repo().apply { fake.weights = weights }
+        // From the 14th day on every average lies in the block; fewer than two weigh-ins are no
+        // line, whatever lies before them, so that is known at once.
+        for (days in listOf(listOf(13L, 14L), listOf(0L), emptyList())) {
+            val none = Repo().apply {
+                fake.weights = days.map { weighIn(block.plusDays(it), 80.0) }
+            }
             val vm = viewModel(none)
             advanceUntilIdle()
             assertEquals(emptyList<DateRange>(), none.asked)
-            assertTrue(vm.state.value.isAverageRead)
+            assertTrue(vm.state.value.isAverageRead())
         }
     }
 
@@ -166,14 +179,14 @@ class WeightAverageDaysTest {
             assertFalse(state.historyLoading)
             assertTrue(MetricDetailMath.isRangeRead(state))
             // Nobody knows whether the weigh-ins give a line, so no text says that they do not.
-            assertFalse(state.isAverageRead)
+            assertFalse(state.isAverageRead())
 
             // The next load tries once more.
             repo.fake.errors.clear()
             vm.refresh()
             advanceUntilIdle()
             assertEquals(2, repo.asked.size)
-            assertTrue(vm.state.value.isAverageRead)
+            assertTrue(vm.state.value.isAverageRead())
             // Settled days: a later pull does not read them again.
             vm.refresh()
             advanceUntilIdle()
@@ -192,7 +205,7 @@ class WeightAverageDaysTest {
         assertFalse(vm.state.value.revalidating)
         assertEquals(4, vm.state.value.shown().values.size)
         assertEquals(2, vm.state.value.averages().size)
-        assertFalse(vm.state.value.isAverageRead)
+        assertFalse(vm.state.value.isAverageRead())
         gate.complete(Unit)
         advanceUntilIdle()
         assertEquals(4, vm.state.value.averages().size)
@@ -250,7 +263,7 @@ class WeightAverageDaysTest {
         advanceUntilIdle()
         assertEquals(1, repo.asked.size)
         vm.showDate(tomorrow)
-        assertTrue(vm.state.value.isAverageRead)
+        assertTrue(vm.state.value.isAverageRead())
         advanceUntilIdle()
         assertEquals(1, repo.asked.size)
         // The day before needs the block before itself.
@@ -267,7 +280,7 @@ class WeightAverageDaysTest {
             val vm = MetricDetailViewModel(metric, today, DetailRange.D30, repo, clock = clock)
             advanceUntilIdle()
             assertEquals("$metric", emptyList<DateRange>(), repo.asked)
-            val values = HistoryData(mapOf(block to 1.0))
+            val values = HistoryData(mapOf(block to 1.0, block.plusDays(1) to 1.0))
             assertNull(vm.state.value.copy(history = values).daysBeforeBlocks())
         }
     }
