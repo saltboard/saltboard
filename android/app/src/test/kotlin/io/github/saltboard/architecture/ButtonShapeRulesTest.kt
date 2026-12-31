@@ -15,7 +15,8 @@ import org.junit.Test
  *
  * It reads the source as text. It does not see a pill with a fixed radius a little below half its
  * height, a shape that reaches a button through a wrapper of its own, or what Material draws inside
- * its own components.
+ * its own components. It rejects every floating action button: the app has none, so there are no
+ * shapes for one in [SOURCE].
  */
 class ButtonShapeRulesTest {
     private val root: File = listOf(File("src/main/kotlin"), File("app/src/main/kotlin"))

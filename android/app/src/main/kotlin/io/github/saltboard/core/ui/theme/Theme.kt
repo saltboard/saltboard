@@ -40,7 +40,7 @@ import io.github.saltboard.data.model.ColorStyle
  *
  * [corners] is the corner style ("Smooth corners (experimental)", #42): the shape scale is passed
  * through [SaltboardCorners.follow] and [LocalSaltboardCorners] is provided, so every rounded
- * corner follows it. [CornerStyle.Circular] leaves the scale untouched.
+ * rectangle follows it; fully rounded elements have round ends in both styles.
  *
  * [colorStyle], [look] and [corners] default to the app's defaults (calm colors, translucent
  * bars, smooth corners), so previews show what a fresh install shows.

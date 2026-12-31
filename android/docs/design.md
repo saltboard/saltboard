@@ -374,13 +374,15 @@ never for body text.
   `saltboardIconButtonShapes()`, `saltboardToggleButtonShapes()`, `saltboardConnectedButtonShapes(index, count)` in
   `core/ui/components/ComponentShapes.kt`: the M3E defaults, always with circular corners) so they morph on press or check.
 - **Round ends or smooth corners: by shape, not by size** (ADR 0024). A corner radius of half the shorter side is a
-  half circle, always. A smaller radius follows "Smooth corners".
+  half circle, always. A smaller radius follows "Smooth corners", whose smoothing fades out over the last tenth before
+  that half, so a radius that grows into a half circle (the press morph of a settings row) never jumps.
   - **Fully rounded, always round ends:** buttons, icon buttons, toggles, pill labels, badges, skeleton lines, bars and
     tracks with round ends, the floating tab bar with its lens (concentric, so the lens's inset is even all the way round),
     the round top of the beach on the steps card. On such an element smooth long sides make the ends look pointed and the
     middle thick.
   - **Rounded rectangles, follow the setting:** cards, tiles, sheets, dialogs, menus, the map, filter chips, tooltips,
-    chart bars whose corners are smaller than half their width.
+    chart bars whose corners are smaller than half their width. A low row whose radius reaches half its height is fully
+    round, by the rule: a 64 dp row on a phone with a display corner of 48 dp or more.
   - **Mixed shapes**, such as an option at the end of a connected toggle or the first part of a stacked bar, have a half
     circle outside and their small corners inside.
   - **One kind of corner per element**, through press, selection and the morph between them. Material morphs only between

@@ -152,9 +152,9 @@ session of the sport, a menu holds **Join with…** and the link.
   the same; `android/docs/design.md` §2.1), use wallpaper colors (page, bars and buttons), Illustrations and Surf mode (`ux-art.md` §4), **Arrange Today** (`ux-home.md`
   §4.1), show weight, Translucent bars
   (experimental, on by default: a floating tab bar and top bars that the content shows through,
-  `android/docs/translucent-bars.md`; off gives the standard Material 3 bars), Smooth corners (experimental, on by default: every
-  rounded corner drawn with continuous curvature, same radii, except the floating tab bar, which always has circular
-  ends; `android/docs/design.md` §2.3). A stored choice is kept.
+  `android/docs/translucent-bars.md`; off gives the standard Material 3 bars), Smooth corners (experimental, on by default: the
+  corners of rounded rectangles drawn with continuous curvature, same radii; fully rounded elements such as buttons, toggles
+  and the floating tab bar always have round ends; `android/docs/design.md` §2.3). A stored choice is kept.
   - **Show weight** (default on, DataStore `show_weight`), supporting text "Hides weigh-ins everywhere in Saltboard.
     Your data stays in Garmin Connect." Off hides every weigh-in: the weight on Me and in the list of all metrics, the Weight row of Trends,
     the entry points of the Weight metric detail, weight in shared images, and the body fat and BMI rows of the

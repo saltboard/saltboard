@@ -35,7 +35,8 @@ class SaltboardCornersTest {
             circular.shape(28.dp, 28.dp, 0.dp, 0.dp),
         )
         assertEquals(RoundedCornerShape(percent = 50), SaltboardCorners.Full)
-        assertSame(scale, circular.follow(scale))
+        assertEquals(scale, circular.follow(scale))
+        assertEquals(scale, circular.follow(smooth.follow(scale)))
         assertSame(CircleShape, circular.follow(CircleShape))
         assertEquals(RoundedCornerShape(4.dp), scale.extraSmall)
         assertEquals(RoundedCornerShape(24.dp), scale.large)

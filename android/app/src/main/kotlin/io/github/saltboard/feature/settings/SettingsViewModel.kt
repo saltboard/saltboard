@@ -34,7 +34,7 @@ data class SettingsUiState(
     val colorStyle: ColorStyle = AppPreferences.DEFAULT_COLOR_STYLE,
     val useDynamicColor: Boolean = AppPreferences.DEFAULT_DYNAMIC_COLOR,
     val useTranslucentBars: Boolean = AppPreferences.DEFAULT_TRANSLUCENT_BARS,
-    /** "Smooth corners (experimental)" (#42): continuous-curvature corners everywhere. */
+    /** "Smooth corners (experimental)" (#42): continuous curvature on rounded rectangles. */
     val useSmoothCorners: Boolean = AppPreferences.DEFAULT_SMOOTH_CORNERS,
     /** "Surf mode": always the tropical surf scenes (docs/ux-art.md §4). */
     val surfMode: Boolean = false,

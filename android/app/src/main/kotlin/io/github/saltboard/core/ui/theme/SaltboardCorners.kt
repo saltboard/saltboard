@@ -89,20 +89,16 @@ class SaltboardCorners private constructor(val style: CornerStyle) {
     }
 
     /** Every step of [shapes] in this style ([follow]). */
-    fun follow(shapes: Shapes): Shapes = if (!isSmooth) {
-        shapes
-    } else {
-        Shapes(
-            extraSmall = followCorners(shapes.extraSmall),
-            small = followCorners(shapes.small),
-            medium = followCorners(shapes.medium),
-            large = followCorners(shapes.large),
-            extraLarge = followCorners(shapes.extraLarge),
-            largeIncreased = followCorners(shapes.largeIncreased),
-            extraLargeIncreased = followCorners(shapes.extraLargeIncreased),
-            extraExtraLarge = followCorners(shapes.extraExtraLarge),
-        )
-    }
+    fun follow(shapes: Shapes): Shapes = Shapes(
+        extraSmall = followCorners(shapes.extraSmall),
+        small = followCorners(shapes.small),
+        medium = followCorners(shapes.medium),
+        large = followCorners(shapes.large),
+        extraLarge = followCorners(shapes.extraLarge),
+        largeIncreased = followCorners(shapes.largeIncreased),
+        extraLargeIncreased = followCorners(shapes.extraLargeIncreased),
+        extraExtraLarge = followCorners(shapes.extraExtraLarge),
+    )
 
     private fun followCorners(source: CornerBasedShape): CornerBasedShape =
         if ((source is SmoothCornerShape) == isSmooth) {

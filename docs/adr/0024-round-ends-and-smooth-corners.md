@@ -14,7 +14,8 @@ and the other fully rounded elements did not match it (#492).
 ## Decision
 
 - **The shape decides, not the size.** A corner radius of half the shorter side is a half circle, whatever "Smooth
-  corners" says. A smaller radius follows the setting.
+  corners" says. A smaller radius follows the setting; the smoothing fades out just before the half, so that a radius
+  that grows in a morph never jumps.
 - A **mixed shape**, such as an option at the end of a toggle, has a half circle outside and its small corners inside.
 - An element keeps **one kind of corner** while it is pressed, selected and between those states: the small steps of a
   button or toggle are circular, too.

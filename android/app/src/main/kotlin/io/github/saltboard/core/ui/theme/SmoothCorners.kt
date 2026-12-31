@@ -18,7 +18,9 @@ import androidx.graphics.shapes.RoundedPolygon
  * both corners, the library first gives up smoothing and only then radius.
  *
  * A corner of half the shorter side or more is a circular arc without smoothing: a pill has half
- * circles at its ends, and the round end of a bar with small inner corners is one, too.
+ * circles at its ends, and the round end of a bar with small inner corners is one, too. Over the
+ * last tenth before that half the smoothing fades out, so an outline whose radius grows into a
+ * half circle (the press morph of a settings row) never jumps.
  *
  * Building a polygon allocates, so outlines are cached by size and radii ([outline]): a shape is
  * built once per size it is drawn at, not once per frame.
@@ -102,14 +104,15 @@ internal object SmoothCorners {
         smoothing: Float,
     ): FloatArray {
         if (width <= 0f || height <= 0f) return FloatArray(0)
-        val fullyRounded = minOf(width, height) / 2 - FULL_TOLERANCE
+        val half = minOf(width, height) / 2
         val polygon = RoundedPolygon(
             vertices = floatArrayOf(0f, 0f, width, 0f, width, height, 0f, height),
             perVertexRounding = radii.map { r ->
-                when {
-                    r <= 0f -> CornerRounding.Unrounded
-                    r >= fullyRounded -> CornerRounding(r)
-                    else -> CornerRounding(r, smoothing)
+                if (r <= 0f) {
+                    CornerRounding.Unrounded
+                } else {
+                    val left = (half - FULL_TOLERANCE - r) / (half * FADE)
+                    CornerRounding(r, smoothing * left.coerceIn(0f, 1f))
                 }
             },
             centerX = width / 2,
@@ -133,6 +136,9 @@ internal object SmoothCorners {
 
     /** A radius this close (px) to half the shorter side is that half, up to pixel rounding. */
     private const val FULL_TOLERANCE = 0.5f
+
+    /** The share of half the shorter side over which the smoothing fades out before it. */
+    private const val FADE = 0.1f
 
     private const val LOAD_FACTOR = 0.75f
 
