@@ -41,8 +41,11 @@ is the floating tab bar (`FloatingTabBar`).
 
 Not done (by design or platform limits): refraction and specular highlights (a 3D bevel is at odds with M3E), adaptive light/dark flipping of small bars by the content's brightness (the tint follows the app
 theme, which keeps the label colours fixed), a search tab or accessory in the tab bar,
-translucent chrome over the activity map (MapLibre renders into a `SurfaceView` that cannot be sampled; the detail screen keeps
-its M3E header), and inset partial sheets.
+and inset partial sheets.
+
+**The map of an activity** scrolls under the translucent top bar like every other card. MapLibre draws into a `TextureView`
+(`TrackMap`), which is drawn with the page and so is part of the recorded content; a `SurfaceView` would not be. The renders
+show a stand-in in its place, so the real map under the bar is a check on a phone.
 
 ## 3. Legibility and accessibility
 
@@ -104,7 +107,7 @@ the wrappers return the exact M3E defaults.
 
 ## 5. Device checklist
 
-Today, Trends, Activities, metric detail and Settings in light and dark, dynamic colour on and off: cards
+Today, Trends, Activities, an activity with a map, metric detail and Settings in light and dark, dynamic colour on and off: cards
 visibly blur under the top bar and the tab bar, which look like one material: white milk (light) / smoky glass (dark, no
 white haze); colours under both show clearly, text only as a smudge that leaves the title, the subtitle and the labels
 easy to read; the tab bar's thin, quiet edge and soft shadow set it apart from light and dark cards; the selected tab has an opaque `primary`

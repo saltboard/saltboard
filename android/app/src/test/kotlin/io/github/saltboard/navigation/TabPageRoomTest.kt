@@ -42,8 +42,7 @@ import org.robolectric.shadows.ShadowLooper
  * A screen opens over a tab and goes back, by the back button and by the back gesture: in every
  * frame the page under it keeps its height, its scroll place and the room at its end, while the tab
  * bar leaves and returns (the page is scrolled to its end, where a change of the room would move
- * it). With each tab bar, on a phone and in a wide window, where the
- * standard one is a rail.
+ * it). With each tab bar, on a phone and in a wide window, where the standard one is a rail.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

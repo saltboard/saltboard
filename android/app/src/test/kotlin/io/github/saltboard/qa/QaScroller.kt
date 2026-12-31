@@ -64,10 +64,21 @@ class QaScroller(private val compose: ComposeTestRule, private val settle: (Int)
     /**
      * Scrolls [list], a page of cards that are all composed ([pagePart]), until the part [key]
      * stands at its top, clear of the top bar the page runs on behind and of the chips where they
-     * stay there. False when the page has no parts; a
-     * part it does not show fails.
+     * stay there. With large text the bar leaves on the way and takes its height from the scroll,
+     * so the way is measured again. False when the page has no parts; a part it does not show
+     * fails.
      */
     private fun scrollToPart(list: SemanticsNodeInteraction, key: String): Boolean {
+        repeat(PART_SCROLLS) {
+            val pixels = wayToPart(list, key) ?: return false
+            list.performSemanticsAction(SemanticsActions.ScrollBy) { val _ = it(0f, pixels) }
+            settle(PAGE_STEPS)
+        }
+        return true
+    }
+
+    /** How far (px) the part [key] is from its place now; null when the page has no parts. */
+    private fun wayToPart(list: SemanticsNodeInteraction, key: String): Float? {
         val parts = compose.onAllNodes(
             SemanticsMatcher("a part of a page") {
                 it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith(PAGE_PART_TAG) == true
@@ -76,21 +87,18 @@ class QaScroller(private val compose: ComposeTestRule, private val settle: (Int)
         ).fetchSemanticsNodes().associateBy {
             it.config[SemanticsProperties.TestTag].removePrefix(PAGE_PART_TAG)
         }
-        if (parts.isEmpty()) return false
+        if (parts.isEmpty()) return null
         // A part without anything to show has no height.
         val part = parts[key]?.takeIf { it.size.height > 0 } ?: throw QaInputException(
             "scroll_to=$key: no part with this key on this screen in this state. Parts here: " +
                 "${parts.keys.joinToString()}.",
         )
         val chips = parts["chips"]?.takeIf { it.positionInRoot.y < part.positionInRoot.y }
-        // Where the first line of the page stands before any scroll.
+        // Where the first line of the page stands when it is not scrolled.
         val page = list.fetchSemanticsNode()
         val scrolled = page.config[SemanticsProperties.VerticalScrollAxisRange].value()
         val firstLine = page.children.minOf { it.positionInRoot.y } + scrolled
-        val top = firstLine + (chips?.size?.height ?: 0)
-        val pixels = part.positionInRoot.y - top
-        list.performSemanticsAction(SemanticsActions.ScrollBy) { val _ = it(0f, pixels) }
-        return true
+        return part.positionInRoot.y - firstLine - (chips?.size?.height ?: 0)
     }
 
     /** Scrolls [list] a window's height at a time until it reaches its end. */
@@ -133,6 +141,9 @@ class QaScroller(private val compose: ComposeTestRule, private val settle: (Int)
 
         /** Steps of settling after each page on the way to the end: the scroll animation. */
         const val PAGE_STEPS = 20
+
+        /** The way to a part, and what the leaving top bar took from it. */
+        const val PART_SCROLLS = 2
 
         /** At most this many pages to the end of a list. */
         const val MAX_PAGES = 60

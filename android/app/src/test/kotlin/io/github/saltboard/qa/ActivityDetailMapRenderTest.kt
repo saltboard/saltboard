@@ -121,6 +121,16 @@ class ActivityDetailMapRenderTest {
     @Test
     fun aPartIsClearOfTheStandardTopBar() = assertPartIsClear("use_translucent_bars=off")
 
+    @Test
+    @Config(fontScale = 2f)
+    fun aPartIsClearOfTheTranslucentTopBarThatLeaves() =
+        assertPartIsClear("use_translucent_bars=on")
+
+    @Test
+    @Config(fontScale = 2f)
+    fun aPartIsClearOfTheStandardTopBarThatLeaves() =
+        assertPartIsClear("use_translucent_bars=off")
+
     /** A part that a render scrolls to stands right under the chips, which stay in sight. */
     private fun assertPartIsClear(settings: String) {
         open(QaDataSet.RoadRide, settings)

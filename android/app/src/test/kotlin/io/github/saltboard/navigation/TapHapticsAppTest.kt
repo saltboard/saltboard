@@ -111,9 +111,17 @@ class TapHapticsAppTest {
         tap("a dialog", hasText("Replace key"), SILENT)
     }
 
-    private fun open(start: QaStart) {
+    @Test
+    fun theTabsOfTheStandardBarAnswerTheSame() {
+        open(QaStart(), "use_translucent_bars=off")
+        tap("another tab", tab("Activities"), CLICK)
+        tap("the same tab", tab("Activities"), SILENT)
+        tap("Today again", tab("Today"), CLICK)
+    }
+
+    private fun open(start: QaStart, settings: String = "") {
         val app = SyntheticApp(compose.activity)
-        app.applySettings(start)
+        app.applySettings(start, settings)
         compose.mainClock.autoAdvance = false
         compose.setContent {
             CompositionLocalProvider(LocalHapticFeedback provides haptics) {

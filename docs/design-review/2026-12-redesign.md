@@ -53,6 +53,7 @@ doing over the years).
 - **Bars.** The top bar is one row: the title opens the picker, the date stands under it, then the arrows. "Updated"
   joins the attribution line, and only when the data is older than 30 minutes. The standard M3E tab bar is the
   default, the translucent bar an option; all four labels always show and the bar never slides away.
+  (Which bar is the default today: [ADR 0023](../adr/0023-translucent-bars-by-default.md).)
 - **Today.** Steps as the hero with a plain progress bar; the day's newest activity directly under it, with a share
   button; Body Battery and intensity; calories; sleep with its insight line ("Last 7 nights: …"); resting heart rate,
   HRV and stress; the heart rate of the day; quiet rows for blood oxygen and weight. VO2max moves to Me; a row

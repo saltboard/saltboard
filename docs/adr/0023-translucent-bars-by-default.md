@@ -15,7 +15,7 @@ exists to show and its switch changed more than the bars. None of those reasons 
 - **Only the bars**: corners, sheets and colours are the same in both looks.
 
 The top bars and the tab bar also share one material now (#432), which holds the contrast of every text on it and turns
-opaque when the system asks for less transparency or more contrast. The owner prefers this look (#491).
+opaque when the system asks for less transparency or more contrast. With the reasons gone, this look is the default again (#491).
 
 ## Decision
 
@@ -25,8 +25,10 @@ opaque when the system asks for less transparency or more contrast. The owner pr
 - **The standard Material 3 Expressive bars stay as the other choice** (the wide rail on large windows), complete and
   tested. For everything except the bars, Material 3 Expressive is the reference design.
 - The switch keeps its name, "Translucent bars (experimental)".
-- The rest of 0019 stays in force: the tabs always in view, whole labels, a look that changes only the bars, and
-  contrast over every content.
+- The rest of 0019 stays in force: the tabs always in view, whole labels, a look that changes only the bars, and labels
+  and a pill that hold their contrast over every content. The one exception is the **edge of the floating bar**: 0019 asks
+  for `outline`, and it is a quieter line between `outline` and `outlineVariant`, a decoration that needs no 3:1; only an
+  opaque bar with the system's high contrast settings has the `outline` edge (`android/docs/translucent-bars.md` §2, §3).
 
 ## Consequences
 

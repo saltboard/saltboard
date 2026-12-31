@@ -20,4 +20,4 @@ enum class SaltboardLook {
     val isTranslucentBars: Boolean get() = this == TranslucentBars
 }
 
-val LocalSaltboardLook = staticCompositionLocalOf { SaltboardLook.Expressive }
+val LocalSaltboardLook = staticCompositionLocalOf { SaltboardLook.TranslucentBars }
