@@ -21,6 +21,8 @@ licences (CC BY 4.0) are in [NOTICE](../../NOTICE).
 | `share-image` | The image a shared run becomes (Story, the default style Time of day, at noon), with its route in the invented town; it looks the same in light and dark |
 
 Today, Trends and Activities show the same made-up person, so a day has the same numbers in all three.
+**The day** is the third-last one of the month before the run: a run in January 2027 shows 29 December 2026, one in March 2027
+shows 26 February 2027. The calendar of Trends is nearly full then, with today's ring and two days to come.
 All images are in English, in the app's default look, with metric units and a 24-hour clock, on a phone of 411 × 891 dp. The README
 shows the light or the dark image by the reader's theme; a tap on it opens its file here, the light one of a pair, in full size.
 
@@ -41,15 +43,15 @@ opens a pull request with old and new next to each other. Like every change ([AG
 starts as an issue.
 
 - **Only visible changes** are in it: an image whose picture is the same stays, also when another encoder writes other bytes.
-  Without any visible change the run opens nothing, and its summary says so. The screens show the data of the day of the
-  run, so images made on another day differ in dates and numbers although the app is the same.
+  Without any visible change the run opens nothing, and its summary says so. Every run of a month (UTC) shows the same day,
+  so its images differ only when the app does; the first run of another month changes the dates and numbers in all of them.
+  The pull request names the day.
 - **What changed in the app** stands under Problem too: every commit on `main` since the images there were last changed, in
   one folded list for each Conventional Commits type, with a link to the comparison. The titles are inline code, so they
   mention nobody and close no issue. Lists too long for a description keep the newest titles and say how many they leave out.
 - **A pull request that is still open** gets the new images as one more commit and a comment that shows them. Its description
   gets the new list and, when the run has one, the new text; everything else in it stays, ticked boxes too. The run never
   forces a push, so commits that a person added stay; when the branch changes while it runs, it stops and says so.
-- **When to start it**: Trends shows the current month, so its calendar is nearly empty in the first days of a month.
 
 Then, on the pull request:
 
@@ -69,7 +71,7 @@ failed jobs** opens it without rendering again. The workflow needs no secret.
 
 A screen is added or replaced in `sets.json`: a name, which is the image's file name, and the inputs in which it differs from
 `inputs` (at most nine sets). Whoever removes a set deletes its images too. `time` is set there on purpose: the beach on Today
-follows the clock.
+follows the clock. The date is not: the workflow adds it to every set ([update.py](update.py)).
 
 ## How it is safe
 

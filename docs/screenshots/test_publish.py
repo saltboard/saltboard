@@ -27,7 +27,7 @@ MAIN, HEAD, NEW = "a" * 40, "b" * 40, "c" * 40
 ENV = {
     "GITHUB_REPOSITORY": "o/r", "GITHUB_SERVER_URL": "https://github.com", "GITHUB_RUN_ID": "77", "GITHUB_SHA": MAIN,
     "RENDERED": "rendered", "PREPARED": "prepared",
-    "TEXT": "",
+    "TEXT": "", "DAY": "2026-12-29",
 }
 CONFIG = {
     "inputs": {"system": "theme=light"},
@@ -178,6 +178,7 @@ class PublishTest(unittest.TestCase):
         self.assertIn("- `feat: new card (#3)`", problem)
         self.assertIn(f"https://github.com/o/r/compare/{'e' * 40}...{MAIN}", problem)
         self.assertNotIn("- [x] Every image", body)
+        self.assertIn("as on 29 December 2026", body.split("## Solution")[1].split("## Tests")[0])
 
     def test_the_title_passes_the_conventional_commits_check(self):
         commits = (ROOT / ".github/workflows/commits.yml").read_text(encoding="utf-8")
@@ -189,7 +190,8 @@ class PublishTest(unittest.TestCase):
         self.assertEqual([[HEAD]], [commit["parents"] for commit in github.written("POST", "git/commits")])
         self.assertEqual([{"sha": NEW, "force": False}],
                          github.written("PATCH", "git/refs/heads/docs/readme-screenshots-12"))
-        self.assertEqual(1, len(github.written("POST", "issues/5/comments")))
+        [comment] = github.written("POST", "issues/5/comments")
+        self.assertIn("as on 29 December 2026", comment["body"])
         self.assertEqual([], github.written("POST", "git/refs") + github.written("POST", "pulls"))
 
     def test_a_later_run_renews_the_list_and_the_text_in_the_description(self):
@@ -255,13 +257,21 @@ class PublishTest(unittest.TestCase):
         head, jobs = workflow.split("\njobs:\n")
         blocks = dict(re.findall(r"^  ([a-z]+):\n((?:    .*\n|\n)+)", jobs, re.MULTILINE))
         needs = {name: re.findall(r"^    needs: (.+)$", block, re.MULTILINE) for name, block in blocks.items()}
-        self.assertEqual({"settings": [], "render": ["settings"], "prepare": ["render"], "publish": ["prepare"]}, needs)
+        self.assertEqual({"settings": [], "render": ["settings"], "prepare": ["render"], "publish": ["[settings, prepare]"]}, needs)
         self.assertNotRegex(jobs, r"always\(\)|cancelled\(\)|failure\(\)")
         first = blocks["settings"].split("    steps:\n")[1].split("\n      - ")[0]
         self.assertRegex(first, r'^      - name: Check the run\n(?s:.*)"\$GITHUB_REF" != refs/heads/main(?s:.*)exit 1')
         self.assertIn("\ncache-mode: none\n", head)
         cached = {name: re.findall(r"cache-mode: (.+)", block) for name, block in blocks.items() if "cache-mode" in block}
         self.assertEqual({"render": ["read"]}, cached)
+
+    def test_the_day_is_worked_out_once_for_the_render_and_the_description(self):
+        workflow = (ROOT / ".github/workflows/readme-screenshots.yml").read_text(encoding="utf-8")
+        self.assertEqual(1, workflow.count("update.py day"))
+        settings, publishing = workflow.split("\n  render:\n")[0], workflow.split("\n  publish:\n")[1]
+        self.assertIn('update.py settings "$day"', settings)
+        self.assertIn("day: ${{ steps.settings.outputs.day }}", settings)
+        self.assertIn("DAY: ${{ needs.settings.outputs.day }}", publishing)
 
     def test_the_text_reaches_the_scripts_through_the_environment_and_is_checked_before_the_render(self):
         workflow = (ROOT / ".github/workflows/readme-screenshots.yml").read_text(encoding="utf-8")
