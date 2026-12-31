@@ -10,7 +10,6 @@
     <ID>ComplexCondition:LapsModel.kt$(pool || workout) &amp;&amp; firstWorkDistance != null &amp;&amp; firstWorkDistance &gt; 0.0 &amp;&amp; workSegments.all { abs((it.distanceMeters ?: 0.0) - firstWorkDistance) &lt;= firstWorkDistance * UNIFORM_TOLERANCE }</ID>
     <ID>ComplexCondition:MetricDetailViewModel.kt$MetricDetailViewModel$s.historyLoading || s.dayLoading || quietHistory || quietDay</ID>
     <ID>ComplexCondition:PredictiveBackFrame.kt$controller.active &amp;&amp; id == controller.outgoingId &amp;&amp; seekingOut &amp;&amp; !controller.confirmed</ID>
-    <ID>ComplexCondition:SceneSetting.kt$SceneClassifier$lat == null || lon == null || lat.isNaN() || lon.isNaN()</ID>
     <ID>ComplexCondition:TimePatterns.kt$start &gt; 0 &amp;&amp; !pattern[start - 1].isLetter() &amp;&amp; pattern[start - 1] != '\'' &amp;&amp; !pattern[start - 1].isWhitespace()</ID>
     <ID>CyclomaticComplexMethod:ActivitiesScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun ActivitiesScreen( onOpenActivity: (Long) -&gt; Unit, onOpenJoined: (Long) -&gt; Unit, filter: ActivityFilter? = null, onBack: (() -&gt; Unit)? = null, )</ID>
     <ID>CyclomaticComplexMethod:ActivityChartsModel.kt$ActivityCharts$private fun buildScope( plan: ChartPlan, streams: ActivityStreams, fromEpoch: Long?, units: UnitSystem, elevationUnreliable: Boolean, laps: List&lt;LapWindow&gt;, zones: HrZonesUi?, ): ActivityChartsUi?</ID>
@@ -38,7 +37,6 @@
     <ID>CyclomaticComplexMethod:SaltboardNavHost.kt$@Composable internal fun SaltboardNavHost( navController: NavHostController, startDestination: Any, reselects: Map&lt;TopLevelDestination, Int&gt;, trendsLength: MutableState&lt;TrendsPeriod&gt;, )</ID>
     <ID>CyclomaticComplexMethod:SceneSetting.kt$SceneClassifier$fun classify( lat: Double?, lon: Double?, date: LocalDate?, elevationM: Double?, motif: SportMotif?, ): SceneSetting</ID>
     <ID>CyclomaticComplexMethod:ScopeBar.kt$@Composable private fun scopeWords(set: ScopeSet): ScopeWords</ID>
-    <ID>CyclomaticComplexMethod:SessionSport.kt$SessionSport.Companion$fun of(typeKey: String?): SessionSport</ID>
     <ID>CyclomaticComplexMethod:SportMotif.kt$SportMotif.Companion$fun fromTypeKey(typeKey: String?): SportMotif?</ID>
     <ID>CyclomaticComplexMethod:StatGlyphs.kt$fun statGlyph(@StringRes label: Int): MetricGlyph?</ID>
     <ID>CyclomaticComplexMethod:SurfScene.kt$@Composable fun SurfScene( variant: SurfSceneVariant, modifier: Modifier = Modifier, horizon: Float = variant.spec.horizon, palmHeight: Dp? = null, entrance: SurfEntrance? = null, )</ID>
@@ -85,10 +83,8 @@
     <ID>ReturnCount:DayDataState.kt$DayDataState.Companion$fun classify(facts: DayFacts): DayDataState</ID>
     <ID>ReturnCount:FitHrZones.kt$FitHrZones$internal fun zonesFromHighs(highs: List&lt;Long?&gt;): HrZones?</ID>
     <ID>ReturnCount:GarminProductNaming.kt$GarminProductNaming$fun displayName(code: String): String?</ID>
-    <ID>ReturnCount:KeyClipboard.kt$AndroidKeyClipboard$override fun clearIfHolds(key: String): Boolean</ID>
     <ID>ReturnCount:PeriodHint.kt$PeriodHint.Companion$fun classify( hasSummary: Boolean, isEmpty: Boolean, isCurrent: Boolean, loading: Boolean, error: GarminException?, failedAny: Boolean, newUser: Boolean = false, settled: Boolean = true, ): PeriodHint?</ID>
     <ID>ReturnCount:SceneSetting.kt$SceneClassifier$fun classify( lat: Double?, lon: Double?, date: LocalDate?, elevationM: Double?, motif: SportMotif?, ): SceneSetting</ID>
-    <ID>ReturnCount:SportArt.kt$internal fun sportArtScene(motif: SportMotif, setting: SceneSetting): ArtScene</ID>
     <ID>ReturnCount:TrackMapController.kt$TrackMapController$private fun fitCamera(animate: Boolean, durationMs: Int = ROTATION_EASE_MS)</ID>
     <ID>SpreadOperator:SportArt.kt$( *stops.map { (offset, argb) -&gt; offset to Color(argb) }.toTypedArray(), start = Offset(x0, y0), end = Offset(x1, y1), )</ID>
     <ID>SwallowedException:ActivitiesViewModel.kt$ActivitiesViewModel$e: Exception</ID>
@@ -97,13 +93,10 @@
     <ID>SwallowedException:CacheJanitor.kt$CacheJanitor$e: Exception</ID>
     <ID>SwallowedException:CacheOnly.kt$e: Exception</ID>
     <ID>SwallowedException:DefaultGarminRepositoryActivitiesTest.kt$DefaultGarminRepositoryActivitiesTest$e: GarminException.Network</ID>
-    <ID>SwallowedException:DefaultGarminRepositoryTest.kt$DefaultGarminRepositoryTest$e: IllegalArgumentException</ID>
     <ID>SwallowedException:GarminApiExecutor.kt$GarminApiExecutor$e: Exception</ID>
     <ID>SwallowedException:LoginViewModel.kt$LoginViewModel$e: Exception</ID>
     <ID>SwallowedException:MapTileCache.kt$e: Exception</ID>
-    <ID>SwallowedException:Prefetcher.kt$Prefetcher$e: BudgetSpent</ID>
     <ID>SwallowedException:Prefetcher.kt$Prefetcher$e: Exception</ID>
-    <ID>SwallowedException:Prefetcher.kt$Prefetcher$e: Superseded</ID>
     <ID>SwallowedException:SessionManager.kt$SessionManager$e: Exception</ID>
     <ID>SwallowedException:ShareFiles.kt$ShareFiles$e: Exception</ID>
     <ID>SwallowedException:ShareScreen.kt$e: ActivityNotFoundException</ID>
