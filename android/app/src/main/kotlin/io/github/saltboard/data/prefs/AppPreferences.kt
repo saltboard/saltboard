@@ -172,7 +172,8 @@ class AppPreferences internal constructor(
 
     /**
      * "Arrange Today" (docs/ux-home.md section 4.1): the order of its cards and the hidden ones.
-     * The default until the person changes something; what is still as in the default is not stored.
+     * The default until the person changes something; what is still as in the default is not
+     * stored.
      */
     val todayArrangement: Flow<TodayArrangement> =
         store.data.map { it.todayArrangement() }.distinctUntilChanged()

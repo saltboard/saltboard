@@ -24,13 +24,15 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 
 /**
- * The local type/year index of all activities ([ActivityIndex]), kept in [file] and refreshed incrementally through
- * [GarminRepository.activities] (so page responses go through the shared response cache, its 5-minute freshness for
- * the open-ended list, in-flight dedupe and rate-limit handling).
+ * The local type/year index of all activities ([ActivityIndex]), kept in [file] and refreshed
+ * incrementally through [GarminRepository.activities] (so page responses go through the shared
+ * response cache, its 5-minute freshness for the open-ended list, in-flight dedupe and rate-limit
+ * handling).
  *
- * One instance per process (`AppContainer.activityIndex`): the Activities tab and the filtered lists pushed from
- * Trends shares it, and syncs never run twice at once. Sign-out empties it ([wipe]); a sync that started before
- * the sign-out neither saves nor publishes its pages afterwards ([fence]).
+ * One instance per process (`AppContainer.activityIndex`): the Activities tab and the filtered
+ * lists pushed from Trends shares it, and syncs never run twice at once. Sign-out empties it
+ * ([wipe]); a sync that started before the sign-out neither saves nor publishes its pages
+ * afterwards ([fence]).
  *
  * @param io runs the disk work; tests pass their own dispatcher so nothing runs on a real thread.
  */
@@ -44,7 +46,10 @@ class ActivityIndexStore(
     private val mutex = Mutex()
     private val _index = MutableStateFlow<ActivityIndex?>(null)
 
-    /** The index as last read or synced; null until [load] (or [sync]) ran, or when nothing is cached yet. */
+    /**
+     * The index as last read or synced; null until [load] (or [sync]) ran, or when nothing is
+     * cached yet.
+     */
     val index: StateFlow<ActivityIndex?> = _index.asStateFlow()
 
     /** Reads the cached index from disk (cheap after the first call). */
@@ -53,9 +58,10 @@ class ActivityIndexStore(
     }
 
     /**
-     * Brings the index up to date: one request when nothing new happened, more for new activities, the whole
-     * history (pages of 100) the first time. [refresh] bypasses the response cache (pull-to-refresh).
-     * Progress is published to [index] and saved even when a page fails; the failure is rethrown.
+     * Brings the index up to date: one request when nothing new happened, more for new activities,
+     * the whole history (pages of 100) the first time. [refresh] bypasses the response cache
+     * (pull-to-refresh). Progress is published to [index] and saved even when a page fails; the
+     * failure is rethrown.
      */
     suspend fun sync(refresh: Boolean = false) {
         mutex.withLock {

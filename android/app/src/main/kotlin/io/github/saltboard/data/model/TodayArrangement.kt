@@ -43,9 +43,9 @@ data class TodayArrangement(
     val shown: List<TodayCard> get() = order.filter { it !in hidden }
 
     /**
-     * The rows of the page: two halves that follow each other share one, any other card has its own.
-     * Only the arrangement decides, never what a day has data for, so a card keeps its size from
-     * day to day and while the page loads.
+     * The rows of the page: two halves that follow each other share one, any other card has its
+     * own. Only the arrangement decides, never what a day has data for, so a card keeps its size
+     * from day to day and while the page loads.
      */
     val rows: List<List<TodayCard>>
         get() = shown.fold(emptyList()) { rows, card ->

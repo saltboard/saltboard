@@ -28,22 +28,24 @@ data class MaxMetValue(
 // ---------------------------------------------------------------- Fitness age
 
 /**
- * `GET /fitnessage-service/fitnessage/v2/{date}`: Garmin's fitness age (decimal years) and what it is based on.
- * One day per call (there is no range endpoint).
+ * `GET /fitnessage-service/fitnessage/v2/{date}`: Garmin's fitness age (decimal years) and what it
+ * is based on. One day per call (there is no range endpoint).
  */
 @Serializable
 data class FitnessAge(
     val fitnessAge: Double? = null,
     val chronologicalAge: GInt? = null,
     val achievableFitnessAge: Double? = null,
-    /** Inputs by Garmin's key: `rhr`, `vigorousMinutesAvg`, `vigorousDaysAvg`, `bodyFat` or `bmi`. */
+    /**
+     * Inputs by Garmin's key: `rhr`, `vigorousMinutesAvg`, `vigorousDaysAvg`, `bodyFat` or `bmi`.
+     */
     val components: Map<String, FitnessAgeComponent>? = null,
 )
 
 /**
- * One input of [FitnessAge]. [value] is in the component's unit (bpm, minutes or days per week, % body fat, BMI);
- * [targetValue] is Garmin's target. [priority] orders the components (1 = first); [numOfWeeksForIm] is the averaging
- * window of the vigorous-activity inputs.
+ * One input of [FitnessAge]. [value] is in the component's unit (bpm, minutes or days per week, %
+ * body fat, BMI); [targetValue] is Garmin's target. [priority] orders the components (1 = first);
+ * [numOfWeeksForIm] is the averaging window of the vigorous-activity inputs.
  */
 @Serializable
 data class FitnessAgeComponent(

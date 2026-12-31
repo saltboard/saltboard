@@ -75,7 +75,10 @@ data class DailySummary(
         ).maxOrNull()
 }
 
-/** One day of `GET /usersummary-service/v2/dailysummaries?startDate&endDate` (wrapped in `{"data": [...]}`). */
+/**
+ * One day of `GET /usersummary-service/v2/dailysummaries?startDate&endDate` (wrapped in
+ * `{"data": [...]}`).
+ */
 @Serializable
 data class DailySummaryV2(
     val calendarDate: String? = null,

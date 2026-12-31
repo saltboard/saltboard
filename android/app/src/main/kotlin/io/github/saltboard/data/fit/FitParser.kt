@@ -4,14 +4,16 @@
 package io.github.saltboard.data.fit
 
 /**
- * Minimal reader for Garmin FIT files (FIT protocol 1.0/2.0): file header, definition and data messages,
- * compressed-timestamp headers and developer fields (skipped). It decodes the first value of each numeric
- * field and every string field of the messages in [wanted] and nothing else; arrays are skipped.
+ * Minimal reader for Garmin FIT files (FIT protocol 1.0/2.0): file header, definition and data
+ * messages, compressed-timestamp headers and developer fields (skipped). It decodes the first value
+ * of each numeric field and every string field of the messages in [wanted] and nothing else; arrays
+ * are skipped.
  *
  * Values are RAW (no scale/offset applied) and absent when the field holds the FIT "invalid" value.
  * Field 253 (timestamp) is also filled in for compressed-timestamp messages.
  *
- * Reference: FIT protocol (developer.garmin.com/fit/protocol). Pure Kotlin, unit-tested on a real file.
+ * Reference: FIT protocol (developer.garmin.com/fit/protocol). Pure Kotlin, unit-tested on a real
+ * file.
  */
 class FitParser(
     private val wanted: Set<Int>,
@@ -24,8 +26,9 @@ class FitParser(
 ) {
 
     /**
-     * A decoded data message: global message number, raw numeric field values by field number and the
-     * string fields (UTF-8, cut at the first NUL; empty strings are absent), e.g. `workout_step.wkt_step_name`.
+     * A decoded data message: global message number, raw numeric field values by field number and
+     * the string fields (UTF-8, cut at the first NUL; empty strings are absent), e.g.
+     * `workout_step.wkt_step_name`.
      */
     data class Message(
         val global: Int,
@@ -225,7 +228,8 @@ class FitParser(
     private fun decode(bytes: ByteArray, pos: Int, field: FieldDef, bigEndian: Boolean): Long? {
         val type = field.baseType and 0x1F
         val width = widthOf(type) ?: return null // string (0x07) and unknown types
-        if (field.size < width || type == 0x08 || type == 0x09 || type == 0x0D) return null // floats/bytes not needed
+        // floats/bytes not needed
+        if (field.size < width || type == 0x08 || type == 0x09 || type == 0x0D) return null
         val raw = readUInt(bytes, pos, width, bigEndian)
         return when (type) {
             0x00, 0x02 -> raw.takeIf { it != 0xFFL }
@@ -250,7 +254,9 @@ class FitParser(
         /** FIT base type `string` (0x07). */
         private const val STRING_TYPE = 0x07
 
-        /** Unsigned little/big-endian integer of [width] bytes (width 8 wraps into the sign bit). */
+        /**
+         * Unsigned little/big-endian integer of [width] bytes (width 8 wraps into the sign bit).
+         */
         internal fun readUInt(bytes: ByteArray, pos: Int, width: Int, bigEndian: Boolean): Long {
             var value = 0L
             for (i in 0 until width) {

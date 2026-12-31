@@ -190,8 +190,8 @@ class TwoLevelResponseCache(
 /** How fresh a cached response has to be to be served without a request. */
 sealed interface Freshness {
     /**
-     * Data of the days up to [lastDate] (a day, or a range ending on [lastDate]): live while the newest
-     * day can still change, final (cached for good) once that day has settled.
+     * Data of the days up to [lastDate] (a day, or a range ending on [lastDate]): live while the
+     * newest day can still change, final (cached for good) once that day has settled.
      */
     data class Days(val lastDate: LocalDate) : Freshness
 
@@ -201,12 +201,14 @@ sealed interface Freshness {
 
 /**
  * Staleness by data age, which drives the smart auto-refresh:
- * - **today** (and ranges ending today or later) is live: stale after [TODAY_MAX_AGE_MILLIS] (5 min);
+ * - **today** (and ranges ending today or later) is live: stale after [TODAY_MAX_AGE_MILLIS] (5
+ *   min);
  * - **yesterday** keeps changing until noon (sleep, HRV and Body Battery are finalised late):
  *   stale after [YESTERDAY_MAX_AGE_MILLIS] (30 min) until [SETTLE_TIME] local time;
  * - **older days** never change: a response stored after its newest day settled is final and never
- *   refetched (only pull-to-refresh, `refresh = true`, bypasses the cache). A response stored before the
- *   day settled is fetched once more after it settled, so the final version is the one kept.
+ *   refetched (only pull-to-refresh, `refresh = true`, bypasses the cache). A response stored
+ *   before the day settled is fetched once more after it settled, so the final version is the one
+ *   kept.
  */
 object CachePolicy {
     const val TODAY_MAX_AGE_MILLIS = 5 * 60_000L
@@ -226,11 +228,17 @@ object CachePolicy {
 
     fun isSettled(date: LocalDate, now: LocalDateTime): Boolean = !now.isBefore(settledAt(date))
 
-    /** Max age of data whose newest day [lastDate] has not settled yet (today, or yesterday before noon). */
+    /**
+     * Max age of data whose newest day [lastDate] has not settled yet (today, or yesterday before
+     * noon).
+     */
     fun liveMaxAgeMillis(lastDate: LocalDate, now: LocalDateTime): Long =
         if (lastDate.isBefore(now.toLocalDate())) YESTERDAY_MAX_AGE_MILLIS else TODAY_MAX_AGE_MILLIS
 
-    /** True when a response stored at [storedAtMillis] can never change any more (cache it for good). */
+    /**
+     * True when a response stored at [storedAtMillis] can never change any more (cache it for
+     * good).
+     */
     fun isFinal(storedAtMillis: Long, freshness: Freshness, zone: ZoneId): Boolean =
         freshness is Freshness.Days &&
             isSettled(freshness.lastDate, localTime(storedAtMillis, zone))

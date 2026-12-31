@@ -22,7 +22,8 @@ object FitRuns {
 
     /**
      * FIT `split_type` values that mark an active "run" segment (FIT profile `split_type`):
-     * surf_active 11, windsurf_active 23, ski_run_split 30. Interval/climb splits of workouts are not runs.
+     * surf_active 11, windsurf_active 23, ski_run_split 30. Interval/climb splits of workouts are
+     * not runs.
      */
     val ACTIVE_SPLIT_TYPES = setOf(11, 23, 30)
 
@@ -42,8 +43,8 @@ object FitRuns {
     ) + FitStreams.MESSAGES + FitHrZones.MESSAGES
 
     /**
-     * Extracts runs, laps, per-km splits, the elevation profile and the recording device from FIT bytes
-     * (one pass; records are needed for the tracks, heart rate and computed splits).
+     * Extracts runs, laps, per-km splits, the elevation profile and the recording device from FIT
+     * bytes (one pass; records are needed for the tracks, heart rate and computed splits).
      */
     fun fromFit(bytes: ByteArray): ActivityRuns =
         fromMessages(FitParser(WANTED, FitHrZones.ARRAYS).parse(bytes))
@@ -103,7 +104,9 @@ object FitRuns {
         }
     }
 
-    /** [base] plus the runs (active splits) and their summary; [base] unchanged when there are none. */
+    /**
+     * [base] plus the runs (active splits) and their summary; [base] unchanged when there are none.
+     */
     private fun withRuns(base: ActivityRuns, messages: List<FitParser.Message>): ActivityRuns {
         val splits = messages.filter { isActiveSplit(it) }
         if (splits.isEmpty()) return base

@@ -37,7 +37,8 @@ const val EARLIER_CUT_DAYS = 7L
  * - `null` / empty list = Garmin has no data for that day/period.
  * - Range functions accept any length; they split the range to respect Garmin's limits
  *   and merge the results (sorted by date, oldest first). Ranges are clipped to today.
- * - Results are cached (memory + disk). `refresh = true` bypasses the cache lookup (pull-to-refresh).
+ * - Results are cached (memory + disk). `refresh = true` bypasses the cache lookup
+ *   (pull-to-refresh).
  */
 interface GarminRepository {
     // ---------------------------------------------------------------- one day
@@ -112,24 +113,28 @@ interface GarminRepository {
     /** Drops all cached responses (logout, "clear cache"). */
     suspend fun clearCache()
 
-    // ---------------------------------------------------------------- freshness (smart auto-refresh)
+    // ----------------------------------------------------------- freshness (smart auto-refresh)
 
-    /** Whether Garmin was reachable on the last request (offline → screens show "Offline · saved 14:05"). */
+    /**
+     * Whether Garmin was reachable on the last request (offline → screens show "Offline · saved
+     * 14:05").
+     */
     val syncStatus: StateFlow<SyncStatus>
 
     /**
-     * Runs [block] (calls to this repository) and returns its value with the fetch time of the oldest live
-     * data it used (null when everything it used is final). Screens show it as "as of 14:05" and pass it
-     * to [isStale] to decide whether to refresh on resume.
+     * Runs [block] (calls to this repository) and returns its value with the fetch time of the
+     * oldest live data it used (null when everything it used is final). Screens show it as "as of
+     * 14:05" and pass it to [isStale] to decide whether to refresh on resume.
      */
     suspend fun <T> withDataAge(block: suspend () -> T): Fetched<T>
 
     /**
-     * Runs [block] (calls to this repository) answered only from the cache, stale entries included, and
-     * never from Garmin: its value, or null when anything it needed is not cached. Screens use it to show a
-     * swiped-to day or period at once (prefetched or seen before) instead of a skeleton; combined with
-     * [withDataAge] they learn whether the cached data is stale and needs a refresh behind it. [block] should
-     * return a non-null value, or a complete result cannot be told from a miss.
+     * Runs [block] (calls to this repository) answered only from the cache, stale entries included,
+     * and never from Garmin: its value, or null when anything it needed is not cached. Screens use
+     * it to show a swiped-to day or period at once (prefetched or seen before) instead of a
+     * skeleton; combined with [withDataAge] they learn whether the cached data is stale and needs a
+     * refresh behind it. [block] should return a non-null value, or a complete result cannot be
+     * told from a miss.
      */
     suspend fun <T> cachedOnly(block: suspend () -> T): T? = runCacheOnly(block = block)
 
@@ -139,8 +144,8 @@ interface GarminRepository {
      * under its date: a range up to today has another key every day, while the one of yesterday is
      * still there. [block] gets the day it is to read; every range inside ends with that day.
      *
-     * Only for a screen that names the age or the day of what it shows. A hit may be days old, so it
-     * never means that there is nothing to fetch.
+     * Only for a screen that names the age or the day of what it shows. A hit may be days old, so
+     * it never means that there is nothing to fetch.
      */
     suspend fun <T> newestCached(today: LocalDate, block: suspend (LocalDate) -> T): T? =
         (0L..EARLIER_CUT_DAYS).firstNotNullOfOrNull { back ->
@@ -156,8 +161,9 @@ interface GarminRepository {
     suspend fun <T> quietly(block: suspend () -> T): T = withContext(QuietRequest()) { block() }
 
     /**
-     * True when data fetched at [updatedAtMillis] whose newest day is [lastDate] should be refetched now
-     * (today after 5 min, yesterday after 30 min until noon, never for settled days). Null = final data.
+     * True when data fetched at [updatedAtMillis] whose newest day is [lastDate] should be
+     * refetched now (today after 5 min, yesterday after 30 min until noon, never for settled days).
+     * Null = final data.
      */
     fun isStale(updatedAtMillis: Long?, lastDate: LocalDate): Boolean
 }

@@ -37,7 +37,10 @@ data class DailySleep(
     val score: Int? get() = sleepScores?.overall?.value
     val scoreQualifier: String? get() = sleepScores?.overall?.qualifierKey
 
-    /** True when the payload holds an actual night (Garmin returns an object with nulls for nights without data). */
+    /**
+     * True when the payload holds an actual night (Garmin returns an object with nulls for nights
+     * without data).
+     */
     val hasData: Boolean get() = (sleepTimeSeconds ?: 0) > 0
 }
 

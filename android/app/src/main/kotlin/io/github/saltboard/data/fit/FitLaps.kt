@@ -10,9 +10,10 @@ import io.github.saltboard.data.model.SwimLength
 import kotlin.math.abs
 
 /**
- * Laps, pool lengths, workout steps, computed per-km splits and the elevation profile from the FIT messages
- * (`lap` 19, `length` 101, `workout_step` 27, `record` 20, `session` 18). Field numbers follow the FIT SDK
- * profile; raw values are scaled here (time /1000 s, distance /100 m, speed /1000 m/s, altitude /5 - 500 m).
+ * Laps, pool lengths, workout steps, computed per-km splits and the elevation profile from the FIT
+ * messages (`lap` 19, `length` 101, `workout_step` 27, `record` 20, `session` 18). Field numbers
+ * follow the FIT SDK profile; raw values are scaled here (time /1000 s, distance /100 m, speed
+ * /1000 m/s, altitude /5 - 500 m).
  */
 object FitLaps {
     const val MESG_LAP = 19
@@ -351,8 +352,8 @@ object FitLaps {
     }
 
     /**
-     * Lengths of [lap]: by `first_length_index` + `num_lengths` when the lap names them, else the lengths that
-     * start inside the lap's time window. Numbered 1..n within the lap.
+     * Lengths of [lap]: by `first_length_index` + `num_lengths` when the lap names them, else the
+     * lengths that start inside the lap's time window. Numbered 1..n within the lap.
      */
     private fun lapLengths(
         lap: FitParser.Message,
@@ -471,7 +472,10 @@ object FitLaps {
         return Math.round(up).toInt() to Math.round(down).toInt()
     }
 
-    /** Altitude against distance, evenly thinned to at most [PROFILE_POINTS] points; null without altitude. */
+    /**
+     * Altitude against distance, evenly thinned to at most [PROFILE_POINTS] points; null without
+     * altitude.
+     */
     internal fun elevationProfile(samples: List<Sample>): ElevationProfile? {
         val points = samples.filter { it.distance != null && it.altitude != null }
         if (points.size < 2) return null

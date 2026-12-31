@@ -12,8 +12,8 @@ import java.time.LocalDate
  * ([GarminLimits.DAILY_SUMMARIES_DAYS]).
  *
  * The pages are aligned to fixed days, so a page keeps its cache key and, once its last day has
- * settled, is never read again. Only the newest one grows: it ends with the last completed month and
- * is read once more after each month. Its earlier cuts are cache leftovers ([leftoverKeys]).
+ * settled, is never read again. Only the newest one grows: it ends with the last completed month
+ * and is read once more after each month. Its earlier cuts are cache leftovers ([leftoverKeys]).
  */
 object SummaryPages {
     const val DAYS = GarminLimits.DAILY_SUMMARIES_DAYS

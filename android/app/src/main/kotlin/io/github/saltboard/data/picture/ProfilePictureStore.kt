@@ -32,20 +32,20 @@ import kotlinx.serialization.Serializable
 
 /**
  * The own Garmin profile picture on the phone (ADR 0022, android/docs/architecture.md §3 "Profile
- * picture"): loaded once from the address in Garmin's activity lists, kept in [dir], and loaded again
- * only when that address changes. While the setting is off, which is the default, it reads and asks
- * for nothing.
+ * picture"): loaded once from the address in Garmin's activity lists, kept in [dir], and loaded
+ * again only when that address changes. While the setting is off, which is the default, it reads
+ * and asks for nothing.
  *
  * What is kept is a picture of the app's own making ([PictureDecoder]), so nothing else a file from
  * the internet may hold stays on the phone, and a [PictureRecord] without the address.
  *
  * Turning the setting off, "Clear saved data" and sign-out delete both and end a running load. Its
- * result cannot come back: it is written under the same [lock], only while its own job is active, and
- * through the session [fence]. The lock is never held while the network is waited for. Sign-out also
- * turns the setting off, so the next account decides for itself.
+ * result cannot come back: it is written under the same [lock], only while its own job is active,
+ * and through the session [fence]. The lock is never held while the network is waited for. Sign-out
+ * also turns the setting off, so the next account decides for itself.
  *
- * @param reread reads the activity lists that are saved on the phone again, never asking Garmin, so a
- *   picture appears as soon as the setting is turned on.
+ * @param reread reads the activity lists that are saved on the phone again, never asking Garmin, so
+ *   a picture appears as soon as the setting is turned on.
  */
 class ProfilePictureStore(
     private val preferences: AppPreferences,
@@ -76,10 +76,10 @@ class ProfilePictureStore(
     }
 
     /**
-     * What an activity list that Garmin sent at [fetchedAt] says about the picture: called for every
-     * list the app reads, from Garmin or saved. Returns at once. [session] is the fence's generation
-     * from before the list was asked for: a list of an account that has signed out since then says
-     * nothing about the next one.
+     * What an activity list that Garmin sent at [fetchedAt] says about the picture: called for
+     * every list the app reads, from Garmin or saved. Returns at once. [session] is the fence's
+     * generation from before the list was asked for: a list of an account that has signed out since
+     * then says nothing about the next one.
      */
     fun offer(own: OwnPicture, fetchedAt: Long, session: Long) {
         scope.launch(io) {
@@ -241,8 +241,8 @@ internal data class PictureRecord(
 ) {
     /**
      * Whether [address] may be asked for at [now]: at the earliest an hour after the last request,
-     * and a week after it when the answer for this address was no. An address is only looked at when
-     * the app reads activities, so nothing runs for this alone.
+     * and a week after it when the answer for this address was no. An address is only looked at
+     * when the app reads activities, so nothing runs for this alone.
      */
     fun mayAsk(address: PictureAddress, now: Long): Boolean {
         val wait = if (address.fingerprint == refused) WAIT_AFTER_NO else WAIT

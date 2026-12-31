@@ -12,13 +12,15 @@ import kotlin.math.min
 
 /**
  * Makes the small square picture the app shows out of a file from the internet. Only a PNG, JPEG or
- * WebP file gets as far as Android's decoder, by its first bytes and not by what the server calls it,
- * and only with sides of at most [MAX_SIDE] pixels, which are read before any pixel. Everything else,
- * and a file the decoder cannot read to its end, is no picture. Of an animation it takes the first
- * frame.
+ * WebP file gets as far as Android's decoder, by its first bytes and not by what the server calls
+ * it, and only with sides of at most [MAX_SIDE] pixels, which are read before any pixel. Everything
+ * else, and a file the decoder cannot read to its end, is no picture. Of an animation it takes the
+ * first frame.
  */
 internal object PictureDecoder {
-    /** The side of the picture that is kept, px: 40 dp on the densest screens, and a little more. */
+    /**
+     * The side of the picture that is kept, px: 40 dp on the densest screens, and a little more.
+     */
     const val SIDE = 192
 
     /** The longest side a file may have, px. */
@@ -44,7 +46,8 @@ internal object PictureDecoder {
         size >= at + mark.size && mark.indices.all { this[at + it] == mark[it] }
 
     private fun middle(file: ByteArray): Bitmap {
-        // ImageDecoder throws for a file that is cut off; BitmapFactory would fill the rest with grey.
+        // ImageDecoder throws for a file that is cut off; BitmapFactory would fill the rest with
+        // grey.
         val source = ImageDecoder.createSource(ByteBuffer.wrap(file))
         val read = ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
             val sides = info.size

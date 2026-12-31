@@ -65,7 +65,9 @@ interface KeyBackend {
  */
 class KeystoreCipher(private val backend: KeyBackend) : SecretCipher {
 
-    /** The current key, created on first use: StrongBox when available and working, else the TEE. */
+    /**
+     * The current key, created on first use: StrongBox when available and working, else the TEE.
+     */
     @Synchronized
     private fun currentKey(): SecretKey {
         backend.existingKey(KEY_ALIAS)?.let { return it }
@@ -81,7 +83,9 @@ class KeystoreCipher(private val backend: KeyBackend) : SecretCipher {
         return backend.generate(KEY_ALIAS, strongBox = false)
     }
 
-    /** Round trip with a throw-away value: a key that cannot encrypt must never guard the secret. */
+    /**
+     * Round trip with a throw-away value: a key that cannot encrypt must never guard the secret.
+     */
     private fun worksForGcm(key: SecretKey): Boolean = runCatching {
         val probe = "probe".toByteArray(Charsets.UTF_8)
         open(key, seal(key, probe)).contentEquals(probe)

@@ -55,7 +55,9 @@ class UpdateChecker(
 
     private val mutex = Mutex()
 
-    /** Held for what a release check stores and for [reset], never while the network is waited for. */
+    /**
+     * Held for what a release check stores and for [reset], never while the network is waited for.
+     */
     private val storing = Mutex()
 
     /** The setting (update channel) Off / Stable / Nightly / Canary. */

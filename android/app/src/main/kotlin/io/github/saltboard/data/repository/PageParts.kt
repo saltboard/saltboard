@@ -31,8 +31,9 @@ open class PartSlot<S : PageParts<S, K>, K, T>(
     fun isLoadedIn(parts: S): Boolean = parts.read() is Part.Loaded
 
     /**
-     * [parts] with [fetched] in this place. A failure never replaces a value: the card keeps it with
-     * its age, so the page stays stale and the next refresh asks again (architecture.md section 3).
+     * [parts] with [fetched] in this place. A failure never replaces a value: the card keeps it
+     * with its age, so the page stays stale and the next refresh asks again (architecture.md
+     * section 3).
      */
     fun merge(parts: S, fetched: Fetched<Part<T>>): S {
         if (fetched.value is Part.Failed && isLoadedIn(parts)) return parts
@@ -61,7 +62,9 @@ class PartArrival<S> internal constructor(
     /** [parts] with this one, by the rule of [PartSlot.merge]. */
     fun into(parts: S): S = merge(parts)
 
-    /** [parts] with this one if it is still pending there: neither a value nor a failure gives way. */
+    /**
+     * [parts] with this one if it is still pending there: neither a value nor a failure gives way.
+     */
     fun intoGap(parts: S): S = if (isMissingIn(parts)) merge(parts) else parts
 }
 
@@ -72,8 +75,8 @@ abstract class PartRequest<S : PageParts<S, K>, K, T>(
     write: S.(Part<T>) -> S,
 ) : PartSlot<S, K, T>(key, read, write) {
     /**
-     * Loads the part for the page of [parts]: its result (failures captured) and the age of its live
-     * data, where that counts for the page.
+     * Loads the part for the page of [parts]: its result (failures captured) and the age of its
+     * live data, where that counts for the page.
      */
     abstract suspend fun load(
         repository: GarminRepository,
@@ -86,9 +89,9 @@ abstract class PartRequest<S : PageParts<S, K>, K, T>(
         arrival(load(repository, parts, refresh))
 
     /**
-     * The part from the cache alone (stale entries included, never the network); null when it is not
-     * cached or cannot be read: only the network load decides that a card failed (architecture.md
-     * section 10.2 rule 9).
+     * The part from the cache alone (stale entries included, never the network); null when it is
+     * not cached or cannot be read: only the network load decides that a card failed
+     * (architecture.md section 10.2 rule 9).
      */
     suspend fun peek(repository: GarminRepository, parts: S): PartArrival<S>? =
         repository.cachedOnly { load(repository, parts, refresh = false) }

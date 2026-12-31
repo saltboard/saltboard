@@ -84,7 +84,10 @@ data class IndexedKey(val index: GInt? = null, val key: String? = null)
 
 // ---------------------------------------------------------------- Body Battery
 
-/** Item of `GET /wellness-service/wellness/bodyBattery/reports/daily?startDate&endDate` (max 31 days). */
+/**
+ * Item of `GET /wellness-service/wellness/bodyBattery/reports/daily?startDate&endDate` (max 31
+ * days).
+ */
 @Serializable
 data class BodyBatteryDay(
     val date: String? = null,

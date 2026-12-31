@@ -23,7 +23,10 @@ data class ActivityType(
     val parentTypeId: GInt? = null,
 )
 
-/** Item of `GET /activitylist-service/activities/search/activities?start&limit&startDate&endDate&activityType`. */
+/**
+ * Item of `GET
+ * /activitylist-service/activities/search/activities?start&limit&startDate&endDate&activityType`.
+ */
 @Serializable
 data class ActivityListItem(
     /**
@@ -75,13 +78,16 @@ data class Activity(
 }
 
 /**
- * `metadataDTO` of an activity. The Personal API gives only the device maker (`GARMIN`), no model and no
- * `deviceId`; the model is in the FIT file.
+ * `metadataDTO` of an activity. The Personal API gives only the device maker (`GARMIN`), no model
+ * and no `deviceId`; the model is in the FIT file.
  */
 @Serializable
 data class ActivityMetadata(val manufacturer: String? = null)
 
-/** `summaryDTO` of an activity: the key stats. Swim fields only exist for swims, power for power meters, etc. */
+/**
+ * `summaryDTO` of an activity: the key stats. Swim fields only exist for swims, power for power
+ * meters, etc.
+ */
 @Serializable
 data class ActivitySummary(
     val startTimeLocal: String? = null,

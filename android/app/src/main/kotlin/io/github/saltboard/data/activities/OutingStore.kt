@@ -27,10 +27,11 @@ import kotlinx.serialization.json.Json
 
 /**
  * [OutingRepository] in one small JSON [file], read again after every change, so no copy of the
- * joins stays in memory. The file lives outside the response cache: "Clear saved data" and the cache janitor
- * delete only what Garmin can send again, and nobody can send the user's own joins. Sign-out
- * deletes it ([wipe]), and an edit still waiting for its turn then writes nothing ([fence], which
- * also runs one edit at a time); an edit that waits while saved data is cleared is kept.
+ * joins stays in memory. The file lives outside the response cache: "Clear saved data" and the
+ * cache janitor delete only what Garmin can send again, and nobody can send the user's own joins.
+ * Sign-out deletes it ([wipe]), and an edit still waiting for its turn then writes nothing
+ * ([fence], which also runs one edit at a time); an edit that waits while saved data is cleared is
+ * kept.
  */
 class OutingStore(
     private val file: File,

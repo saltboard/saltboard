@@ -75,11 +75,11 @@ fun interface PrefetchTarget {
 /**
  * The same calls as the screens: [DayCalls] for a day (the parts and the 28-day context that the
  * shown cards of Today read) and for a metric detail's day part (one call), and
- * [PeriodCalls] for a week or month (the period's parts and baseline and what its comparison period is
- * compared by), so a prefetched page can be shown from the cache alone; one call
- * per block of the VO2max years of Me, and what its other cards need of the past.
- * Through the normal repository and executor: the cache answers settled data for free, and the
- * executor's per-key lock joins a running foreground request.
+ * [PeriodCalls] for a week or month (the period's parts and baseline and what its comparison period
+ * is compared by), so a prefetched page can be shown from the cache alone; one call per block of
+ * the VO2max years of Me, and what its other cards need of the past. Through the normal repository
+ * and executor: the cache answers settled data for free, and the executor's per-key lock joins a
+ * running foreground request.
  */
 class RepositoryPrefetchTarget(private val repository: GarminRepository) : PrefetchTarget {
     override fun parts(item: PrefetchItem): List<PrefetchPart> = when (item) {

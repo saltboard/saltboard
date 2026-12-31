@@ -43,14 +43,15 @@ import retrofit2.Response
  * Runs one Garmin call with:
  * - a valid bearer token (exchanged on demand; on 401 the token is re-exchanged once),
  * - `204` / empty / `null` bodies mapped to "no data" (null),
- * - `429` handled with Retry-After (or exponential) backoff, at most [maxRateLimitRetries] times, and a shared
- *   cooldown afterwards so other requests do not hammer Garmin either; a Retry-After longer than a request
- *   may wait (60 s) starts the cooldown at once instead of retrying before Garmin allows it,
+ * - `429` handled with Retry-After (or exponential) backoff, at most [maxRateLimitRetries] times,
+ *   and a shared cooldown afterwards so other requests do not hammer Garmin either; a Retry-After
+ *   longer than a request may wait (60 s) starts the cooldown at once instead of retrying before
+ *   Garmin allows it,
  * - a cache lookup/store around it ([cacheKey] + [Freshness], see [CachePolicy]); the store goes
  *   through [fence], so a response that arrives after a sign-out is not cached,
  * - in-flight deduplication: concurrent requests for the same key make one call,
- * - stale-while-revalidate fallback: when Garmin cannot be reached (offline, rate limited) the stale cached
- *   body is served instead of failing, and [status] says so,
+ * - stale-while-revalidate fallback: when Garmin cannot be reached (offline, rate limited) the
+ *   stale cached body is served instead of failing, and [status] says so,
  * - auth failures reported once, here: every error that needs a new login
  *   ([GarminException.requiresLogin]: key rejected by the token exchange, 401 after a re-exchange,
  *   no key) goes to [onAuthFailure] (`SessionManager.reportAuthFailure`) before it is thrown.
@@ -171,7 +172,8 @@ class GarminApiExecutor(
         call: suspend () -> Response<ResponseBody>,
     ): String? {
         currentCoroutineContext()[CacheOnlyRequest]?.let { cacheOnly ->
-            // A peek (GarminRepository.cachedOnly): the cached body, stale or not, never the network.
+            // A peek (GarminRepository.cachedOnly): the cached body, stale or not, never the
+            // network.
             val entry = cachedOrNull(cacheKey) ?: run {
                 cacheOnly.onMiss()
                 throw GarminException.Network(IOException("Not cached"))
@@ -187,7 +189,8 @@ class GarminApiExecutor(
         }
         return locks.withLock(cacheKey) {
             val cached = cachedOrNull(cacheKey)
-            // Dedupe: a request for this key finished while we waited for the lock; reuse its response.
+            // Dedupe: a request for this key finished while we waited for the lock; reuse its
+            // response.
             if (cached != null &&
                 cached.storedAtMillis >= requestedAt
             ) {
@@ -248,7 +251,9 @@ class GarminApiExecutor(
         return entry.body
     }
 
-    /** Tells a [DataAgeCollector] (if the caller installed one) how old the live data it gets is. */
+    /**
+     * Tells a [DataAgeCollector] (if the caller installed one) how old the live data it gets is.
+     */
     private suspend fun reportAge(storedAtMillis: Long, freshness: Freshness) {
         val collector = currentCoroutineContext()[DataAgeCollector] ?: return
         collector.reportFetch(storedAtMillis)
@@ -260,7 +265,10 @@ class GarminApiExecutor(
         collector.report(storedAtMillis)
     }
 
-    /** Uncached call returning the open response (for streaming downloads). Caller must close the body. */
+    /**
+     * Uncached call returning the open response (for streaming downloads). Caller must close the
+     * body.
+     */
     suspend fun stream(name: String, call: suspend () -> Response<ResponseBody>): ResponseBody? =
         execute(name, call) { response -> response.body() }
 
@@ -462,7 +470,10 @@ class GarminApiExecutor(
         /** Cooldown after the retries are used up and Garmin sent no Retry-After. */
         const val GIVE_UP_COOLDOWN_SECONDS = 300L
 
-        /** Cooldown after a prefetch 429 without Retry-After: prefetch stops, the screens keep working. */
+        /**
+         * Cooldown after a prefetch 429 without Retry-After: prefetch stops, the screens keep
+         * working.
+         */
         const val PREFETCH_COOLDOWN_SECONDS = 60L
     }
 }

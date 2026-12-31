@@ -135,9 +135,10 @@ internal class BearerTokenInterceptor(private val host: String, private val toke
 }
 
 /**
- * Debug builds only (added when `debugLogging = BuildConfig.DEBUG`): logs method, path template, status and
- * time. Never headers (bearer token), bodies (key exchange) or query strings, and the path is redacted:
- * ids, dates and key-like segments are replaced, so no personal value or secret reaches logcat.
+ * Debug builds only (added when `debugLogging = BuildConfig.DEBUG`): logs method, path template,
+ * status and time. Never headers (bearer token), bodies (key exchange) or query strings, and the
+ * path is redacted: ids, dates and key-like segments are replaced, so no personal value or secret
+ * reaches logcat.
  */
 internal class SafeLoggingInterceptor : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {

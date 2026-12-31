@@ -113,7 +113,9 @@ class SessionGroup(
     suspend fun cachedDay(): LocalDate? =
         repository.cachedActivity(openedId)?.startLocalDateTime?.toLocalDate()
 
-    /** The day's activities from the phone, so an offer is there at once and moves nothing later. */
+    /**
+     * The day's activities from the phone, so an offer is there at once and moves nothing later.
+     */
     suspend fun peekDay(day: LocalDate) {
         sameDay = repository.cachedActivitiesOn(day)
         onChange()

@@ -67,14 +67,14 @@ class SessionManager(
 
     /**
      * Signs out: runs every [LocalDataWiper] (each one, even when another throws), then removes the
-     * key and the token (always, also when a wiper failed), all inside [SessionFence.end]. No fenced
-     * write runs meanwhile, and every write that started before the key was gone is dropped, so the
-     * signed-out account's data cannot reappear on the device. A user sign-out and an auth sign-out
-     * never interleave (the fence serializes them).
+     * key and the token (always, also when a wiper failed), all inside [SessionFence.end]. No
+     * fenced write runs meanwhile, and every write that started before the key was gone is dropped,
+     * so the signed-out account's data cannot reappear on the device. A user sign-out and an auth
+     * sign-out never interleave (the fence serializes them).
      *
-     * Non-cancellable: wiping the key navigates to Login, which cancels the calling ViewModel's scope;
-     * the data must already be gone by then (privacy). Wiper failures are ignored so the key is always
-     * removed; a failing key removal is thrown.
+     * Non-cancellable: wiping the key navigates to Login, which cancels the calling ViewModel's
+     * scope; the data must already be gone by then (privacy). Wiper failures are ignored so the key
+     * is always removed; a failing key removal is thrown.
      */
     suspend fun signOut() = withContext(NonCancellable) {
         fence.end {
