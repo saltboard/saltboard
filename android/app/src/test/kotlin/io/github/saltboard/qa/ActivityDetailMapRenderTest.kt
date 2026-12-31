@@ -128,8 +128,7 @@ class ActivityDetailMapRenderTest {
 
     @Test
     @Config(fontScale = 2f)
-    fun aPartIsClearOfTheStandardTopBarThatLeaves() =
-        assertPartIsClear("use_translucent_bars=off")
+    fun aPartIsClearOfTheStandardTopBarThatLeaves() = assertPartIsClear("use_translucent_bars=off")
 
     /** A part that a render scrolls to stands right under the chips, which stay in sight. */
     private fun assertPartIsClear(settings: String) {
