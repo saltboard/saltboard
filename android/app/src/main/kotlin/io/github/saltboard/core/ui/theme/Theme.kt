@@ -118,7 +118,7 @@ object SaltboardTheme {
         @Composable get() =
             lines.cardBorder?.let { BorderStroke(it, MaterialTheme.colorScheme.outline) }
 
-    /** Shortcut: `SaltboardTheme.corners.capsule`, the one source of rounded shapes. */
+    /** Shortcut: `SaltboardTheme.corners.shape(8.dp)`, the corners in the person's style. */
     val corners: SaltboardCorners
         @Composable get() = LocalSaltboardCorners.current
 }

@@ -3,10 +3,10 @@
 
 package io.github.saltboard.core.ui.theme
 
-import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.sqrt
 import org.junit.After
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertSame
@@ -16,7 +16,7 @@ import org.junit.Test
 
 /**
  * The smooth-corner geometry (#42, android/docs/design.md §2.3 "Smooth corners"): radius and
- * smoothing as specified, capsules and circles kept, and outlines cached by size.
+ * smoothing as specified, half circles for fully rounded ends, and outlines cached by size.
  */
 class SmoothCornersTest {
     @Before
@@ -89,14 +89,36 @@ class SmoothCornersTest {
     }
 
     @Test
-    fun aCapsuleKeepsRoundEnds() {
-        // Around the centre line the end is the circular arc of the capsule's half height; only
-        // where it meets the long sides does it ease in.
+    fun aPillHasHalfCirclesAtItsEnds() {
+        // Also with a radius that falls short of half the height by a part of a pixel.
+        for (r in listOf(H / 2, H / 2 - 0.4f)) {
+            val circular = SmoothCorners.outline(W, H, RectRadii(r), smoothing = 0f)
+            assertArrayEquals(circular, SmoothCorners.outline(W, H, RectRadii(r)), 0f)
+        }
         val r = H / 2
-        val end = points(SmoothCorners.outline(W, H, RectRadii(r)))
-            .filter { (x, y) -> x < r && abs(y - r) <= r / 3 }
+        val end = points(SmoothCorners.outline(W, H, RectRadii(r))).filter { (x, _) -> x < r - 1 }
         assertTrue(end.isNotEmpty())
-        end.forEach { (x, y) -> assertEquals(r, hypot(r - x, r - y), 0.005f * r) }
+        end.forEach { (x, y) -> assertEquals(r, hypot(r - x, r - y), ARC_TOLERANCE) }
+    }
+
+    @Test
+    fun aRoundEndKeepsItsHalfCircleBesideSmallSmoothCorners() {
+        val r = H / 2
+        val small = 20f
+        val outline = SmoothCorners.outline(W, H, RectRadii(r, small, small, r))
+        points(outline).filter { (x, _) -> x < r - 1 }.forEach { (x, y) ->
+            assertEquals(r, hypot(r - x, r - y), ARC_TOLERANCE)
+        }
+        // The small corner already bends one radius from its vertex: it is smooth.
+        assertTrue(topEdgeAt(outline, W - small) > 0.02f * small)
+    }
+
+    @Test
+    fun aCornerBelowHalfTheShorterSideIsSmooth() {
+        val r = 0.45f * H
+        val circular = SmoothCorners.outline(W, H, RectRadii(r), smoothing = 0f)
+        val smooth = SmoothCorners.outline(W, H, RectRadii(r))
+        assertTrue(topEdgeAt(smooth, 0.75f * r) - topEdgeAt(circular, 0.75f * r) > 0.02f * r)
     }
 
     @Test

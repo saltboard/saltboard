@@ -34,7 +34,7 @@ class SaltboardCornersTest {
             RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
             circular.shape(28.dp, 28.dp, 0.dp, 0.dp),
         )
-        assertEquals(RoundedCornerShape(percent = 50), circular.capsule)
+        assertEquals(RoundedCornerShape(percent = 50), SaltboardCorners.Full)
         assertSame(scale, circular.follow(scale))
         assertSame(CircleShape, circular.follow(CircleShape))
         assertEquals(RoundedCornerShape(4.dp), scale.extraSmall)
@@ -64,9 +64,8 @@ class SaltboardCornersTest {
 
     @Test
     fun followRebuildsRoundedShapesAndLeavesOthers() {
-        val pill = smooth.follow(CircleShape)
-        assertTrue(pill is SmoothCornerShape)
-        assertEquals(smooth.capsule, pill)
+        assertEquals(smooth.shape(8.dp), smooth.follow(RoundedCornerShape(8.dp)))
+        assertEquals(RoundedCornerShape(8.dp), circular.follow(smooth.shape(8.dp)))
         assertSame(RectangleShape, smooth.follow(RectangleShape))
         val already = smooth.shape(8.dp)
         assertSame(already, smooth.follow(already))
@@ -79,13 +78,12 @@ class SaltboardCornersTest {
             bottomEnd = CornerSize(0.dp),
         )
         assertEquals(smooth.shape(28.dp, 28.dp, 0.dp, 0.dp), sheet)
-        val halfway = smooth.capsule.lerp(smooth.shape(8.dp), 0.5f)
+        val halfway = smooth.shape(20.dp).lerp(smooth.shape(8.dp), 0.5f)
         assertTrue(halfway is SmoothCornerShape)
         val size = Size(100f, 40f)
         val density = Density(1f)
-        // 50 % of 40 px is 20 px; halfway to 8 px is 14 px.
         assertEquals(14f, (halfway as SmoothCornerShape).topStart.toPx(size, density), 0.001f)
-        assertNull(smooth.capsule.lerp(RoundedCornerShape(8.dp), 0.5f))
+        assertNull(smooth.shape(20.dp).lerp(RoundedCornerShape(8.dp), 0.5f))
     }
 
     @Test

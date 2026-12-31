@@ -139,7 +139,7 @@ fun SaltboardHintCard(
                     Box(
                         Modifier
                             .size(HINT_ICON_CIRCLE)
-                            .clip(SaltboardCorners.Circle)
+                            .clip(SaltboardCorners.Full)
                             .background(circle),
                         contentAlignment = Alignment.Center,
                     ) {

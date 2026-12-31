@@ -27,6 +27,7 @@ import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.art.MetricGlyph
 import io.github.saltboard.core.ui.theme.CardTone
+import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.Topic
@@ -125,7 +126,7 @@ fun TileRowScope.MetricTileSkeleton(label: String, unit: String?, status: List<S
             Box(
                 Modifier
                     .size(TopicBadgeSize)
-                    .clip(SaltboardTheme.corners.capsule)
+                    .clip(SaltboardCorners.Full)
                     .background(block),
             )
             if (!form.titleBelow) SkeletonText(label, title)
@@ -140,7 +141,7 @@ fun TileRowScope.MetricTileSkeleton(label: String, unit: String?, status: List<S
                 Modifier
                     .matchParentSize()
                     .padding(vertical = SKELETON_LINE_INSET)
-                    .clip(SaltboardTheme.corners.capsule)
+                    .clip(SaltboardCorners.Full)
                     .background(block),
             )
         }

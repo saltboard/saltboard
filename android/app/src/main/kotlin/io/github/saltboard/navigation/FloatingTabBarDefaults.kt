@@ -26,21 +26,11 @@ internal object FloatingTabBarDefaults {
     private val PillPadding = 8.dp
 
     /**
-     * The corners of the bar: its capsule (with its shadow, edge and clip), the
-     * selection lens and each tab's pill. Always circular ends, whatever the corner style
-     * ("Smooth corners" in Settings, android/docs/design.md §2.3): on a capsule only 64 dp tall
-     * the smooth outline eases the long sides into the ends, so the middle of the bar reads thick
-     * and the lens's 4 dp inset from the rim looks uneven at the ends. With circular ends the
-     * lens's ends are concentric with the bar's and the inset is the same all the way round
-     * (#272).
+     * The bar: a capsule at its least height, with round ends as every fully rounded element
+     * (android/docs/design.md §2.3), so the lens's ends are concentric with the bar's. A taller bar
+     * keeps this radius, so its ends leave the labels the same room.
      */
-    val Corners: SaltboardCorners = SaltboardCorners.Circular
-
-    /**
-     * The bar: a capsule at its least height. A taller bar keeps this radius, so its ends leave the
-     * labels the same room.
-     */
-    val BarShape: CornerBasedShape = Corners.shape(MinHeight / 2)
+    val BarShape: CornerBasedShape = SaltboardCorners.Circular.shape(MinHeight / 2)
 
     /** Gap between the bar and the navigation bar (gesture handle). */
     val BottomGap = 8.dp
@@ -55,7 +45,7 @@ internal object FloatingTabBarDefaults {
     val PillRadius = MinHeight / 2 - InnerPadding
 
     /** Each tab's own area, as the selection pill lies on it. */
-    val PillShape: CornerBasedShape = Corners.shape(PillRadius)
+    val PillShape: CornerBasedShape = SaltboardCorners.Circular.shape(PillRadius)
 
     /**
      * Width of the bar's edge (`TranslucentMaterial.edgeColor`), over the material.

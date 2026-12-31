@@ -160,7 +160,7 @@ internal fun PreviewStage(
                 Box(
                     Modifier
                         .size(8.dp)
-                        .clip(SaltboardCorners.Circle)
+                        .clip(SaltboardCorners.Full)
                         .background(
                             if (entry ==
                                 f

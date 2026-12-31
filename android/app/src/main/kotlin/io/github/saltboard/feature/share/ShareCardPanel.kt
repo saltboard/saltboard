@@ -48,6 +48,7 @@ import io.github.saltboard.core.ui.session.glyph
 import io.github.saltboard.core.ui.session.labelWith
 import io.github.saltboard.core.ui.session.metricUnit
 import io.github.saltboard.core.ui.session.sessionTitle
+import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.unitGap
 import io.github.saltboard.core.ui.unitStandsFirst
@@ -274,7 +275,7 @@ internal fun AttributionPill(model: ShareCardModel) {
             style = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.Medium, color = p.ink),
             modifier = Modifier
                 .wrapContentWidth()
-                .clip(SaltboardTheme.corners.capsule)
+                .clip(SaltboardCorners.Full)
                 .background(p.panel)
                 .padding(
                     horizontal = PILL_TEXT_ONLY_HORIZONTAL_PX.dp,
@@ -286,7 +287,7 @@ internal fun AttributionPill(model: ShareCardModel) {
     Row(
         Modifier
             .wrapContentWidth()
-            .clip(SaltboardTheme.corners.capsule)
+            .clip(SaltboardCorners.Full)
             .background(p.panel)
             .padding(
                 start = pillIconStartPadding().dp,

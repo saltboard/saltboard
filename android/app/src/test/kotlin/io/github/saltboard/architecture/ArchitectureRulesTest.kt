@@ -574,7 +574,7 @@ class ArchitectureRulesTest {
             Path().apply { addRoundRect(RoundRect(rect)) }
             val outline = Outline.Rounded(roundRect)
             corners.fillRoundRect(this, color, radius = 4f)
-            Modifier.clip(SaltboardTheme.corners.capsule)
+            Modifier.clip(SaltboardCorners.Full)
             val radius = rememberDisplayCornerRadius()
             """.trimIndent()
 

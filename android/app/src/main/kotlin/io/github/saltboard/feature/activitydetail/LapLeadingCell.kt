@@ -82,7 +82,7 @@ internal fun NumberDisc(number: Int, color: Color) {
         maxLines = 1,
         softWrap = false,
         modifier = Modifier
-            .clip(SaltboardCorners.Circle)
+            .clip(SaltboardCorners.Full)
             .background(color)
             .layout { measurable, _ ->
                 val text = measurable.measure(Constraints())

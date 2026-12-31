@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.haptics.opening
+import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.cardBorder
@@ -105,7 +106,7 @@ private fun FullScreenSign(modifier: Modifier) {
         modifier
             .padding(SaltboardSpacing.s)
             .size(40.dp)
-            .clip(SaltboardTheme.corners.capsule)
+            .clip(SaltboardCorners.Full)
             .background(MaterialTheme.colorScheme.secondaryContainer),
         contentAlignment = Alignment.Center,
     ) {

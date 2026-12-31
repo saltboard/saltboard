@@ -22,11 +22,9 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.theme.CornerStyle
-import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -36,7 +34,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The floating tab bar always has circular ends (#272, android/docs/design.md §2.3): with "Smooth
+ * The floating tab bar always has round ends (#272, android/docs/design.md §2.3): with "Smooth
  * corners" on, the capsule, its shadow and clip, and the selection lens draw exactly as with the
  * setting off. Rendered at xxhdpi over black, where the milky capsule's
  * edge and the lens's edge show clearly, so a smooth outline (up to about 1 dp off the circular
@@ -52,11 +50,6 @@ import org.robolectric.annotation.GraphicsMode
 class FloatingTabBarShapeTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
-
-    @Test
-    fun theBarUsesCircularEnds() {
-        assertSame(SaltboardCorners.Circular, FloatingTabBarDefaults.Corners)
-    }
 
     @Test
     fun smoothCornersDrawTheBarAsCircularCornersDo() {

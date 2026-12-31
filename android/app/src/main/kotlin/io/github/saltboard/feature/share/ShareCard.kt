@@ -33,7 +33,7 @@ import io.github.saltboard.core.ui.art.SceneCover
 import io.github.saltboard.core.ui.art.SportArtBackdrop
 import io.github.saltboard.core.ui.art.sportCore
 import io.github.saltboard.core.ui.art.sportSceneParts
-import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.core.ui.theme.SaltboardCorners
 
 /*
  * The share image (docs/ux-activity-extras.md 3.2), laid out in image pixels: the content runs with
@@ -173,7 +173,7 @@ private fun CardBackdrop(model: ShareCardModel, covers: () -> ShareCovers?) {
         }
     }
     val panelShape = sharePanelShape()
-    val pillShape = SaltboardTheme.corners.capsule
+    val pillShape = SaltboardCorners.Full
     SportArtBackdrop(
         motif = scene,
         light = light,

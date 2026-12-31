@@ -16,6 +16,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.translucent.LensSpan
 import io.github.saltboard.core.ui.translucent.SelectionLens
 import kotlinx.coroutines.coroutineScope
@@ -153,5 +154,5 @@ internal fun DrawScope.drawLens(start: Float, width: Float, fill: Color) {
     val lensSize = Size(width, size.height)
     val radius =
         minOf(FloatingTabBarDefaults.PillRadius.toPx(), lensSize.width / 2, lensSize.height / 2)
-    FloatingTabBarDefaults.Corners.fillRoundRect(this, fill, Offset(start, 0f), lensSize, radius)
+    SaltboardCorners.Circular.fillRoundRect(this, fill, Offset(start, 0f), lensSize, radius)
 }
