@@ -24,8 +24,8 @@ data class ActivityType(
 )
 
 /**
- * Item of `GET
- * /activitylist-service/activities/search/activities?start&limit&startDate&endDate&activityType`.
+ * Item of `GET`
+ * `/activitylist-service/activities/search/activities?start&limit&startDate&endDate&activityType`.
  */
 @Serializable
 data class ActivityListItem(

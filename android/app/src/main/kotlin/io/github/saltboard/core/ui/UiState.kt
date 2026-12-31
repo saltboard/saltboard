@@ -14,7 +14,8 @@ import io.github.saltboard.data.error.GarminException
  * - first load:  `UiState(isLoading = true)` -> skeletons
  * - loaded:      `UiState(data = x)`
  * - refreshing:  `UiState(data = x, isRefreshing = true)` -> thin progress bar
- * - error: `UiState(data = x or null, error = e)` -> snackbar (with data) or error view (without)
+ * - error:       `UiState(data = x or null, error = e)` -> snackbar (with data) or error view
+ *   (without)
  */
 data class UiState<out T>(
     val data: T? = null,
