@@ -28,7 +28,7 @@ MAX_RENDERED_SIDE = 4096
 # Two images differ visibly when the mean colour of a square of so many pixels a side differs by more than this in one
 # channel (0 to 255). Small squares find a changed stroke of a digit (3 x 12 px moves one by about 40 or more), large ones
 # a slightly different colour of a card or background. Encoding the README's images again at another quality moves a small
-# square by up to about 25 and a large one by up to about 3.
+# square by up to about 27 and a large one by up to about 4.
 VISIBLE = {4: 30, 32: 6}
 
 
