@@ -58,8 +58,8 @@ internal object FloatingTabBarDefaults {
     val PillShape: CornerBasedShape = Corners.shape(PillRadius)
 
     /**
-     * Width of the bar's edge (`TranslucentMaterial.edgeColor`), over the material. `Modifier.border`
-     * rounds it up to whole pixels, so it is never thinner than one.
+     * Width of the bar's edge (`TranslucentMaterial.edgeColor`), over the material.
+     * `Modifier.border` rounds it up to whole pixels, so it is never thinner than one.
      */
     val EdgeWidth = 0.5.dp
 

@@ -14,9 +14,9 @@ import io.github.saltboard.core.ui.components.LocalProfilePicture
 import io.github.saltboard.core.ui.components.PersonTabPicture
 
 /**
- * The icon of [destination] in every tab bar and rail, filled when [selected]; on Me the own profile
- * picture where there is one, with a ring in [pictureRing] unless that is null. Decorative: the tab's
- * label is its name.
+ * The icon of [destination] in every tab bar and rail, filled when [selected]; on Me the own
+ * profile picture where there is one, with a ring in [pictureRing] unless that is null. Decorative:
+ * the tab's label is its name.
  */
 @Composable
 internal fun TabIcon(

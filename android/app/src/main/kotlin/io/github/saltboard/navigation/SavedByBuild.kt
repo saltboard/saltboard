@@ -7,10 +7,10 @@ import android.os.Bundle
 import io.github.saltboard.BuildConfig
 
 /**
- * Marks the activity's saved state with the build that saved it. A back stack names its screens, and
- * the navigation library stops the app when one of them does not exist: a state saved by another
- * build may hold such a screen. Android normally drops the state when it installs an update; where
- * one survives, the app takes it as a cold start ([LaunchPolicy]).
+ * Marks the activity's saved state with the build that saved it. A back stack names its screens,
+ * and the navigation library stops the app when one of them does not exist: a state saved by
+ * another build may hold such a screen. Android normally drops the state when it installs an
+ * update; where one survives, the app takes it as a cold start ([LaunchPolicy]).
  */
 internal object SavedByBuild {
     private const val KEY = "io.github.saltboard.saved_by_build"

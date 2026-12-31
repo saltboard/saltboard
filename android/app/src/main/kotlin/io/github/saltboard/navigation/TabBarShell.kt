@@ -30,11 +30,11 @@ import io.github.saltboard.core.ui.translucent.LocalTabBarInsets
 import kotlin.math.roundToInt
 
 /*
- * The shell around the NavHost, the same for both looks: the screens fill the window and the tab bar
- * lies over them, at the bottom, or at the start as a rail. The tabs keep its place free themselves
- * ([TabBarInsets], [SaltboardDestinationFrame]), the screens pushed on them do not. So a page never changes its
- * size or its padding when a detail opens over it or goes back, also under a back gesture: only the
- * bar moves.
+ * The shell around the NavHost, the same for both looks: the screens fill the window and the tab
+ * bar lies over them, at the bottom, or at the start as a rail. The tabs keep its place free
+ * themselves ([TabBarInsets], [SaltboardDestinationFrame]), the screens pushed on them do not. So a
+ * page never changes its size or its padding when a detail opens over it or goes back, also under a
+ * back gesture: only the bar moves.
  */
 
 /**
@@ -65,8 +65,8 @@ internal class TabBarInsets : WindowInsets {
 }
 
 /**
- * Draws [content] over the whole window and [bar] over it. With a keyboard the focus goes through a rail
- * first and through a bar at the bottom last.
+ * Draws [content] over the whole window and [bar] over it. With a keyboard the focus goes through a
+ * rail first and through a bar at the bottom last.
  *
  * @param shown whether the bar is there: on the tabs, not on pushed screens; null until the first
  *   screen is known, so an app that opens on a tab does not animate its bar in. A bar that is not
@@ -115,8 +115,9 @@ internal fun TabBarShell(
             }
             // Half its own depth away while it fades, towards the edge it stands on.
             val shift = (1f - arrival) / 2f
-            // The Tab key goes from one to the next in the order they are placed: the rail before the
-            // page, as it stands at its start, the bar at the bottom after it. Drawn over it both.
+            // The Tab key goes from one to the next in the order they are placed: the rail before
+            // the page, as it stands at its start, the bar at the bottom after it. Drawn over it
+            // both.
             if (asRail) {
                 val x = -(barPlaceable.width * shift).roundToInt()
                 barPlaceable.placeRelativeWithLayer(x, 0, zIndex = 1f) { alpha = opacity }

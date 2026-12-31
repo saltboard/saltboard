@@ -45,12 +45,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /*
- * M3 predictive back for pushed screens (design.md §2.4). System back is never intercepted: the NavHost
- * keeps handling the gesture (it pops on commit and keeps the previous screen composed beneath), and
- * [PredictiveBackController] only *observes* the gesture through the activity's NavigationEventDispatcher.
- * The NavHost's predictive transitions are "keep" / "none" for pushed screens, so the look comes from here:
- * [SaltboardDestinationFrame] draws the outgoing screen as a shrinking, rounded card and dims the screen beneath
- * (math in `PredictiveBackTransform`).
+ * M3 predictive back for pushed screens (design.md §2.4). System back is never intercepted: the
+ * NavHost keeps handling the gesture (it pops on commit and keeps the previous screen composed
+ * beneath), and [PredictiveBackController] only *observes* the gesture through the activity's
+ * NavigationEventDispatcher. The NavHost's predictive transitions are "keep" / "none" for pushed
+ * screens, so the look comes from here: [SaltboardDestinationFrame] draws the outgoing screen as a
+ * shrinking, rounded card and dims the screen beneath (math in `PredictiveBackTransform`).
  */
 
 /** Material's margin between the predictive-back card and the screen edge. */
@@ -70,8 +70,8 @@ internal class PredictiveBackController {
         private set
 
     /**
-     * The NavHost is really animating the outgoing screen (a sheet or an in-screen overlay can take the same
-     * gesture; then nothing here is drawn).
+     * The NavHost is really animating the outgoing screen (a sheet or an in-screen overlay can take
+     * the same gesture; then nothing here is drawn).
      */
     var confirmed by mutableStateOf(false)
         private set
@@ -120,8 +120,8 @@ internal class PredictiveBackController {
     }
 
     /**
-     * One back gesture event. Starts tracking when the top of [navController]'s stack is a pushed screen
-     * (tabs keep the NavHost's cross-fade).
+     * One back gesture event. Starts tracking when the top of [navController]'s stack is a pushed
+     * screen (tabs keep the NavHost's cross-fade).
      */
     suspend fun onGesture(event: NavigationEvent, navController: NavHostController) {
         if (!active) {
@@ -142,9 +142,9 @@ internal class PredictiveBackController {
     }
 
     /**
-     * The gesture ended. If the NavHost popped the outgoing screen (commit), the card keeps moving and fades
-     * out, then waits for the NavHost to remove it; otherwise (cancel) the progress springs back to 0
-     * with the fast (bouncy) spatial spring.
+     * The gesture ended. If the NavHost popped the outgoing screen (commit), the card keeps moving
+     * and fades out, then waits for the NavHost to remove it; otherwise (cancel) the progress
+     * springs back to 0 with the fast (bouncy) spatial spring.
      */
     suspend fun onIdle(navController: NavHostController, motion: MotionScheme) {
         if (!active) return
@@ -188,9 +188,9 @@ private fun Int.toSwipeEdge(): SwipeEdge = when (this) {
  * ([TabBarShell]), and draws the predictive-back card (outgoing pushed
  * screen) or the dimmed parallax layer (the screen beneath) while [controller] tracks a gesture.
  *
- * Pushed screens also register a transition animation that does nothing visible but lasts the default
- * spatial spring: the NavHost removes the outgoing screen only when its transition ends, so the post-commit
- * exit has time to play.
+ * Pushed screens also register a transition animation that does nothing visible but lasts the
+ * default spatial spring: the NavHost removes the outgoing screen only when its transition ends, so
+ * the post-commit exit has time to play.
  */
 @Composable
 internal fun AnimatedContentScope.SaltboardDestinationFrame(
@@ -282,8 +282,8 @@ internal fun AnimatedContentScope.SaltboardDestinationFrame(
 
 /**
  * The place the tab bar takes over the screen of [entry]: on a tab, null on a pushed screen. By the
- * kind of screen, not by whether the bar is drawn, so the room of a tab under an arriving or leaving
- * detail never changes.
+ * kind of screen, not by whether the bar is drawn, so the room of a tab under an arriving or
+ * leaving detail never changes.
  */
 @Composable
 private fun tabBarRoom(entry: NavBackStackEntry): WindowInsets? =

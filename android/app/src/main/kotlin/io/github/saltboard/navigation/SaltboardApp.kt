@@ -115,7 +115,8 @@ fun SaltboardApp(container: AppContainer, launchRoute: Any? = null) {
     val barTab = currentTopLevel ?: tabBelow
     val barShown = backStackEntry?.let { currentTopLevel != null }
 
-    // Tapping the selected tab again: each screen jumps to its current period, or scrolls to the top.
+    // Tapping the selected tab again: each screen jumps to its current period, or scrolls to the
+    // top.
     val reselects = remember { mutableStateMapOf<TopLevelDestination, Int>() }
 
     val onTab: (TopLevelDestination) -> Unit = { destination ->
@@ -125,8 +126,8 @@ fun SaltboardApp(container: AppContainer, launchRoute: Any? = null) {
             navController.navigateToTopLevel(destination, rootTab)
         }
     }
-    // One NavHost, moved (not recreated) when the look changes at runtime, so the back stack and screen state
-    // survive switching translucent bars on or off in Settings.
+    // One NavHost, moved (not recreated) when the look changes at runtime, so the back stack and
+    // screen state survive switching translucent bars on or off in Settings.
     val navHost =
         remember(navController) {
             movableContentOf {
@@ -143,8 +144,8 @@ fun SaltboardApp(container: AppContainer, launchRoute: Any? = null) {
 
 /**
  * The name of the tab the app opens on; null until the stored state is read. The tab is saved with
- * the activity, so a recreation (rotation, process death) builds the same graph as the back stack it
- * restores; only a cold start reads the stored tab, and with it the stored length of Trends into
+ * the activity, so a recreation (rotation, process death) builds the same graph as the back stack
+ * it restores; only a cold start reads the stored tab, and with it the stored length of Trends into
  * [trendsLength].
  */
 @Composable

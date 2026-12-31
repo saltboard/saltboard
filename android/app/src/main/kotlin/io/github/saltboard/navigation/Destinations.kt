@@ -13,7 +13,10 @@ import io.github.saltboard.feature.devoptions.DeveloperOptionsScreen
 import io.github.saltboard.feature.devoptions.NetworkLogEntryScreen
 import io.github.saltboard.feature.devoptions.NetworkLogScreen
 
-/** A `composable<T>` destination inside [SaltboardDestinationFrame] (predictive-back card, shared-element scope). */
+/**
+ * A `composable<T>` destination inside [SaltboardDestinationFrame] (predictive-back card,
+ * shared-element scope).
+ */
 internal inline fun <reified T : Any> NavGraphBuilder.destination(
     controller: PredictiveBackController,
     noinline content: @Composable (NavBackStackEntry) -> Unit,

@@ -65,15 +65,17 @@ data class ShareRoute(val activityId: Long)
 data class DayRoute(val date: String)
 
 /**
- * Metric detail (docs/ux-metric-detail.md): [metric] is a `DetailMetric` name, [date] ISO `YYYY-MM-DD`,
- * [range] a `DetailRange` name. Pushed on the current tab's stack; the nav bar is hidden.
+ * Metric detail (docs/ux-metric-detail.md): [metric] is a `DetailMetric` name, [date] ISO
+ * `YYYY-MM-DD`, [range] a `DetailRange` name. Pushed on the current tab's stack; the nav bar is
+ * hidden.
  */
 @Serializable
 data class MetricDetailRoute(val metric: String, val date: String, val range: String)
 
 /**
- * Activities list filtered to a type group ([group] = `ActivityGroup` name) and a date range (ISO dates),
- * pushed from the sports and the activity time of Trends and from Me on the current tab's stack. Null = no such filter.
+ * Activities list filtered to a type group ([group] = `ActivityGroup` name) and a date range (ISO
+ * dates), pushed from the sports and the activity time of Trends and from Me on the current tab's
+ * stack. Null = no such filter.
  */
 @Serializable
 data class FilteredActivitiesRoute(val group: String?, val start: String?, val end: String?)
@@ -114,8 +116,8 @@ data class NetworkLogEntryRoute(val entryId: Long)
 
 /**
  * Destinations of the navigation bar/rail (product.md: Today, Trends, Activities, Me).
- * M3E nav items change the icon style with the pill indicator: [selectedIcon] (filled) when selected,
- * [icon] (outlined) otherwise.
+ * M3E nav items change the icon style with the pill indicator: [selectedIcon] (filled) when
+ * selected, [icon] (outlined) otherwise.
  */
 enum class TopLevelDestination(
     val route: Any,

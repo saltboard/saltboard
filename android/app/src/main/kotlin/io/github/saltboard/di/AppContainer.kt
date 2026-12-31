@@ -76,15 +76,16 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
 
 /**
- * Manual dependency injection: one instance per process, created in [io.github.saltboard.SaltboardApplication].
- * ViewModels get their dependencies from here via `saltboardViewModel { container -> ... }`.
- * To add a dependency: add a `val` (lazy if expensive) and use it in the ViewModel factory.
+ * Manual dependency injection: one instance per process, created in
+ * [io.github.saltboard.SaltboardApplication]. ViewModels get their dependencies from here via
+ * `saltboardViewModel { container -> ... }`. To add a dependency: add a `val` (lazy if expensive)
+ * and use it in the ViewModel factory.
  *
  * Open for the JVM screenshot renders (android/docs/qa-screenshots.md): they replace only what
  * reaches outside the app ([appLanguage], [preferences], [credentials], [tokenManager],
- * [repository], [updates], [profilePicture]) and the remembered share choices ([shareOptions]) with synthetic, in-memory
- * versions, draw maps without MapLibre ([mapEngine]), stop the time ([clock]) and keep everything
- * else as the app builds it.
+ * [repository], [updates], [profilePicture]) and the remembered share choices ([shareOptions]) with
+ * synthetic, in-memory versions, draw maps without MapLibre ([mapEngine]), stop the time ([clock])
+ * and keep everything else as the app builds it.
  */
 open class AppContainer(context: Context) {
     private val appContext = context.applicationContext
@@ -171,8 +172,8 @@ open class AppContainer(context: Context) {
     private val cacheDir = File(appContext.filesDir, "garmin-cache")
 
     /**
-     * Ends the session on sign-out: every cache and store write goes through it, so work that started
-     * before the sign-out writes nothing afterwards ([SessionFence]).
+     * Ends the session on sign-out: every cache and store write goes through it, so work that
+     * started before the sign-out writes nothing afterwards ([SessionFence]).
      */
     private val sessionFence = SessionFence()
 
@@ -305,8 +306,9 @@ open class AppContainer(context: Context) {
     }
 
     /**
-     * Prefetch around what the user looks at (android/docs/architecture.md section 10): one low-priority request
-     * at a time on IO, gated by the executor's foreground requests and 429 cooldown.
+     * Prefetch around what the user looks at (android/docs/architecture.md section 10): one
+     * low-priority request at a time on IO, gated by the executor's foreground requests and 429
+     * cooldown.
      */
     val prefetcher: Prefetcher by lazy {
         val gate = object : PrefetchGate {
@@ -405,8 +407,8 @@ open class AppContainer(context: Context) {
     }
 
     /**
-     * Every place that holds the signed-in user's data on the device; sign-out empties each one. A new
-     * on-disk store adds its wiper here.
+     * Every place that holds the signed-in user's data on the device; sign-out empties each one. A
+     * new on-disk store adds its wiper here.
      */
     private val localDataWipers: List<LocalDataWiper> by lazy {
         listOf(

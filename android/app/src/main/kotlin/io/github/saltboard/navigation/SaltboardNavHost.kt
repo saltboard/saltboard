@@ -69,7 +69,8 @@ import kotlinx.coroutines.withContext
 
 /**
  * The NavHost inside a `SharedTransitionLayout` (container transforms), with the expressive
- * push / pop transitions and the M3 predictive-back card for pushed screens ([PredictiveBackController]).
+ * push / pop transitions and the M3 predictive-back card for pushed screens
+ * ([PredictiveBackController]).
  *
  * @param reselects how often each tab was tapped while it was shown.
  * @param trendsLength the length Trends opens with; the screen writes the user's choice back.
@@ -101,8 +102,8 @@ internal fun SaltboardNavHost(
         taps.open(FilteredActivitiesRoute(null, "$day", "$day"))
     }
     // Motion from the expressive motion scheme: pushed screens slide in a quarter width and fade;
-    // switching tabs only fades; an activity row grows into its detail screen (container transform), so
-    // those two only cross-fade and leave the movement to the shared bounds.
+    // switching tabs only fades; an activity row grows into its detail screen (container
+    // transform), so those two only cross-fade and leave the movement to the shared bounds.
     val motion = MaterialTheme.motionScheme
     val slide = motion.defaultSpatialSpec<IntOffset>()
     val fade = motion.defaultEffectsSpec<Float>()
@@ -117,8 +118,9 @@ internal fun SaltboardNavHost(
             (from.isActivity() && !to.hasRoute(ShareRoute::class))
     }
 
-    // Predictive back (design.md §2.4): the NavHost handles the gesture; the controller observes it and the
-    // destination frames draw the M3 card. Off with "Remove animations" (the pop then just happens).
+    // Predictive back (design.md §2.4): the NavHost handles the gesture; the controller observes it
+    // and the destination frames draw the M3 card. Off with "Remove animations" (the pop then just
+    // happens).
     val controller = remember { PredictiveBackController() }
     val dispatcher = LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher
     val customBack = dispatcher != null && rememberAnimatorDurationScale() != 0f
@@ -152,7 +154,8 @@ internal fun SaltboardNavHost(
             NavHost(
                 navController = navController,
                 startDestination = startDestination,
-                // The strip a parallax-shifted screen beneath the back card leaves free shows the surface.
+                // The strip a parallax-shifted screen beneath the back card leaves free shows the
+                // surface.
                 modifier = Modifier.background(MaterialTheme.colorScheme.surface),
                 enterTransition = {
                     when {
@@ -178,8 +181,9 @@ internal fun SaltboardNavHost(
                         else -> slideOutHorizontally(slide) { it / 4 } + fadeOut(fade)
                     }
                 },
-                // Pushed screens: the previous screen stays put beneath and the outgoing one is kept as is;
-                // SaltboardDestinationFrame draws the card. Tabs cross-fade with the gesture.
+                // Pushed screens: the previous screen stays put beneath and the outgoing one is
+                // kept as is; SaltboardDestinationFrame draws the card. Tabs cross-fade with the
+                // gesture.
                 predictivePopEnterTransition = { _ ->
                     when {
                         tabSwitch() -> fadeIn(fade)
