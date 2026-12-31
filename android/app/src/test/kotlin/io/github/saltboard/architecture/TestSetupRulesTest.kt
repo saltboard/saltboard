@@ -66,7 +66,9 @@ class TestSetupRulesTest {
         )
         val LOCALE_RULE = Regex("""\b(LocaleRule|ShippedLanguageRule|ArabicPhoneRule)\(""")
 
-        /** The synthetic app itself, and the render job, whose phone's settings are its own rule. */
+        /**
+         * The synthetic app itself, and the render job, whose phone's settings are its own rule.
+         */
         val OWN_LOCALE = setOf("SyntheticApp.kt", "ScreenshotRenderTest.kt")
     }
 }

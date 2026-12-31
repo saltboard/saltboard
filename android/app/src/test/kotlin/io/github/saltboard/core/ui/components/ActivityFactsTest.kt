@@ -14,8 +14,8 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * The start time and the duration of an activity on Today and in the list (#354): the duration is in
- * hours and minutes, so beside a 12-hour start time it never reads like a 24-hour time of day,
+ * The start time and the duration of an activity on Today and in the list (#354): the duration is
+ * in hours and minutes, so beside a 12-hour start time it never reads like a 24-hour time of day,
  * and neither breaks across lines. Synthetic values.
  */
 class ActivityFactsTest {

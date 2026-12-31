@@ -23,8 +23,10 @@ class TodayInsightsTest {
         stress: List<Int?> = listOf(30, 30, 30),
         stressBase: Double? = 30.0,
         activities: List<InsightActivity> = emptyList(),
-    ) =
-        InsightInput(rhr, rhrBase, hrvStatus, hrvLastNight, hrvLow, sleep, sleep7, stress, stressBase, activities)
+    ) = InsightInput(
+        rhr, rhrBase, hrvStatus, hrvLastNight, hrvLow, sleep, sleep7, stress, stressBase,
+        activities,
+    )
 
     private fun rules(i: InsightInput) = TodayInsights.allFiring(i).map { it.rule }.toSet()
 

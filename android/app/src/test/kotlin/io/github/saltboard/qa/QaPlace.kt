@@ -6,10 +6,10 @@ package io.github.saltboard.qa
 import io.github.saltboard.feature.share.PreviewSport
 
 /**
- * The item `activity_place=town` of the `app_settings` input (android/docs/qa-screenshots.md, "The invented
- * town"): the wakesurf session or the shared run takes place in the invented town, with its drawn
- * track, the numbers of that track and the town's map under it. Without it every map is the plain
- * stand-in.
+ * The item `activity_place=town` of the `app_settings` input (android/docs/qa-screenshots.md, "The
+ * invented town"): the wakesurf session or the shared run takes place in the invented town, with
+ * its drawn track, the numbers of that track and the town's map under it. Without it every map is
+ * the plain stand-in.
  */
 object QaPlace {
     const val KEY = "activity_place"

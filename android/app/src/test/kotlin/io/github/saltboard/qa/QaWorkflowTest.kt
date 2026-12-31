@@ -112,7 +112,10 @@ class QaWorkflowTest {
         assertEquals(listOf(sdk), config?.sdk?.toList())
     }
 
-    /** The images show the badge of the released app, not DEV; only this job, never a Gradle property, sets it. */
+    /**
+     * The images show the badge of the released app, not DEV; only this job, never a Gradle
+     * property, sets it.
+     */
     @Test
     fun theRenderHasTheVersionOfTheReleasedApp() {
         assertTrue(render.any { it.trim() == "VERSION_NAME=\"\$(cat ../version.txt)\"" })

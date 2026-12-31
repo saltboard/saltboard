@@ -76,7 +76,9 @@ internal fun QaDataSet.unusual(daysAgo: Long, activity: SyntheticActivity): Synt
     }
 }
 
-/** The newest days of [QaDataSet.UnusualActivities], each as in the data set of that activity alone. */
+/**
+ * The newest days of [QaDataSet.UnusualActivities], each as in the data set of that activity alone.
+ */
 private val UNUSUAL =
     mapOf(0L to QaDataSet.BareActivity, 1L to QaDataSet.ShortActivity, 2L to QaDataSet.LongActivity)
 

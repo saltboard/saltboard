@@ -23,8 +23,8 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * The stats grid per sport (docs/ux-activity-extras.md §1.2.1): which tiles each kind shows and in what
- * order, with every optional tile filled from a synthetic summary.
+ * The stats grid per sport (docs/ux-activity-extras.md §1.2.1): which tiles each kind shows and in
+ * what order, with every optional tile filled from a synthetic summary.
  */
 class StatsPerSportTest {
     @get:Rule

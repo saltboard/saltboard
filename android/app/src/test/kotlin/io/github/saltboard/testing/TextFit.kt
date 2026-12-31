@@ -30,9 +30,9 @@ import io.github.saltboard.qa.QaRequest
 import org.junit.Assert.assertEquals
 
 /*
- * What the tests need that say no text of a card is ever cut: cards in windows of several widths and
- * font sizes in one composition, and the check of each text in the real fonts. The language comes
- * from [ShippedLanguageRule].
+ * What the tests need that say no text of a card is ever cut: cards in windows of several widths
+ * and font sizes in one composition, and the check of each text in the real fonts. The language
+ * comes from [ShippedLanguageRule].
  */
 
 /** Any node inside this window of [showInWindows]. */
@@ -89,8 +89,8 @@ fun SemanticsNode.isInside(outer: SemanticsNode): Boolean {
 }
 
 /**
- * What keeps this text from showing whole, empty when nothing does: every line and its full width in
- * the text's own size, broken only between the words of [language].
+ * What keeps this text from showing whole, empty when nothing does: every line and its full width
+ * in the text's own size, broken only between the words of [language].
  */
 fun SemanticsNode.textProblems(language: String): List<String> {
     val layout = textLayout()

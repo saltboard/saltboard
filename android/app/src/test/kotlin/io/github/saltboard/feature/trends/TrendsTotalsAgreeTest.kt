@@ -57,7 +57,9 @@ class TrendsTotalsAgreeTest {
         }
     }
 
-    /** An activity of 1 h 24 min 45 s is "1h 24m" in the list, on its tile and in the comparison. */
+    /**
+     * An activity of 1 h 24 min 45 s is "1h 24m" in the list, on its tile and in the comparison.
+     */
     @Test
     fun theActivityTimeCountsFullMinutesLikeTheList() {
         val seconds = 5_085.0

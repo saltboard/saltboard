@@ -38,7 +38,8 @@ class ArtDrawingTest {
                 "toString" -> "RecordingCanvas"
 
                 else -> {
-                    // Methods taking inline classes (Offset) have mangled names: drawCircle-9KIMszo.
+                    // Methods taking inline classes (Offset) have mangled names:
+                    // drawCircle-9KIMszo.
                     calls += method.name.substringBefore('-')
                     null
                 }

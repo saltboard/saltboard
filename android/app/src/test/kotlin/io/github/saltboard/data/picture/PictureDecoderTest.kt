@@ -17,7 +17,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** What of a file from the internet becomes a picture ([PictureDecoder]), with Android's decoder. */
+/**
+ * What of a file from the internet becomes a picture ([PictureDecoder]), with Android's decoder.
+ */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], application = android.app.Application::class)

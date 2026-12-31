@@ -99,7 +99,9 @@ class TodayViewModelNavigationTest {
         assertEquals(oldest, vm.state.value.date)
     }
 
-    /** An arrow after a swipe takes the swiped-to day over and leaves it: nothing is asked for it. */
+    /**
+     * An arrow after a swipe takes the swiped-to day over and leaves it: nothing is asked for it.
+     */
     @Test
     fun aDayTakenOverAndLeftAtOnceCostsNoRequests() = runTest(dispatcher) {
         val repo = FakeGarminRepository()

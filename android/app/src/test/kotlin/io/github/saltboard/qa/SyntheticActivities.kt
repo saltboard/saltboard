@@ -177,7 +177,10 @@ enum class SyntheticActivityKind(
     /** A rowing machine session: indoor, without GPS, with 500 m laps in its FIT file. */
     IndoorRowing("indoor_rowing", 160, "Indoor rowing", "fit_rowing_laps_synthetic.zip"),
 
-    /** Only in the data sets that name it, as the two after it ([newestKind], [shownSports], [sportOn]). */
+    /**
+     * Only in the data sets that name it, as the two after it ([newestKind], [shownSports],
+     * [sportOn]).
+     */
     OpenWater(
         "open_water_swimming",
         28,
@@ -245,7 +248,10 @@ fun newestKind(dataSet: QaDataSet): SyntheticActivityKind? = when (dataSet) {
     else -> null
 }
 
-/** The wakesurf session off the invented town ([QaPlace]): a track of its own, and the time and distance of it. */
+/**
+ * The wakesurf session off the invented town ([QaPlace]): a track of its own, and the time and
+ * distance of it.
+ */
 const val TOWN_SESSION_FIXTURE = "fit_wakesurf_town_synthetic.zip"
 
 /**

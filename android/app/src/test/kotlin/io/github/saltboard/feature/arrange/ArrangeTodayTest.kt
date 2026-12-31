@@ -52,8 +52,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * The page "Arrange Today" (docs/ux-home.md section 4.1): what TalkBack reads, the four ways to move
- * a row, the switch, and the way back to the default. At mdpi 1 px is 1 dp.
+ * The page "Arrange Today" (docs/ux-home.md section 4.1): what TalkBack reads, the four ways to
+ * move a row, the switch, and the way back to the default. At mdpi 1 px is 1 dp.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(
@@ -186,7 +186,9 @@ class ArrangeTodayTest {
         handle("Calories").assertIsFocused()
     }
 
-    /** With the keys alone. The menu is a window of its own, which gets the keys while it is open. */
+    /**
+     * With the keys alone. The menu is a window of its own, which gets the keys while it is open.
+     */
     @OptIn(ExperimentalTestApi::class)
     @Test
     fun theKeysOpenTheMenuAndMoveTheRow() {

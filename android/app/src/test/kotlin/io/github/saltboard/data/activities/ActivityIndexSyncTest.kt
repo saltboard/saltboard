@@ -87,7 +87,8 @@ class ActivityIndexSyncTest {
     fun newActivitiesAreAddedIncrementally() {
         val search = FakeSearch((1L..25L).map { act(it) }, pageSize = 10)
         val built = sync(ActivityIndex(), search)
-        // 12 new activities: more than a page, so the second page (with known ones) ends the refresh.
+        // 12 new activities: more than a page, so the second page (with known ones) ends the
+        // refresh.
         search.server = search.server + (26L..37L).map { act(it, "wakesurfing") }
         search.requests = 0
         val updated = sync(built, search)

@@ -11,9 +11,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Chart streams from the synthetic FIT file fit_run_charts_synthetic.zip (fixtures/fit/make_synthetic_fit.py
- * `run_charts`: 20 min at 3 m/s, a 60 s timer pause at 600-660 s, a 30 m/s GPS spike at 100 s, cadence 85.5)
- * and the pure steps on made-up values.
+ * Chart streams from the synthetic FIT file fit_run_charts_synthetic.zip
+ * (fixtures/fit/make_synthetic_fit.py `run_charts`: 20 min at 3 m/s, a 60 s timer pause at 600-660
+ * s, a 30 m/s GPS spike at 100 s, cadence 85.5) and the pure steps on made-up values.
  */
 class FitStreamsTest {
     private fun parse(name: String): ActivityRuns {

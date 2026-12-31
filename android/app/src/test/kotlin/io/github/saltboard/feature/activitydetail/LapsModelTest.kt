@@ -21,8 +21,9 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * Lap segmentation per sport (docs/ux-activity-extras.md 2): stub rule, column choice, pool rests, workout steps
- * and the diverging chart. Uses the synthetic FIT files of fixtures/fit/make_synthetic_fit.py.
+ * Lap segmentation per sport (docs/ux-activity-extras.md 2): stub rule, column choice, pool rests,
+ * workout steps and the diverging chart. Uses the synthetic FIT files of
+ * fixtures/fit/make_synthetic_fit.py.
  */
 class LapsModelTest {
     @get:Rule
@@ -68,7 +69,8 @@ class LapsModelTest {
     fun chartSpanComesFromFullLapsOnly() {
         val model = buildLapsModel("running", fit("fit_run_laps_synthetic.zip"))!!
         val chart = lapChart(model)!!
-        // Largest full-lap difference is lap 6 (8:44, +34 s): rounded up to 45 s/km. The stub does not count.
+        // Largest full-lap difference is lap 6 (8:44, +34 s): rounded up to 45 s/km. The stub does
+        // not count.
         assertEquals(45.0, chart.span, 1e-9)
         assertEquals(29.05, chart.bars[7].delta!!, 0.01) // up = faster
         assertTrue(chart.bars[5].delta!! < 0)
@@ -304,8 +306,9 @@ class LapsModelTest {
             utcOffsetSeconds = 0L,
         )!!
         val hr = requireNotNull(ui.scopes.first().heartRate)
-        // The fixture records 100 bpm throughout; lap 1 is its first 800 s. Each stream point sits at
-        // the middle of its bucket (5 s for this 2,120 s walk), so the first is 2 s into the lap.
+        // The fixture records 100 bpm throughout; lap 1 is its first 800 s. Each stream point sits
+        // at the middle of its bucket (5 s for this 2,120 s walk), so the first is 2 s into the
+        // lap.
         assertTrue(hr.y.size >= 2)
         assertTrue(hr.y.all { it == 100.0 })
         assertEquals(2 / 60.0, hr.x.first(), 1e-9)

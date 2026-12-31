@@ -18,8 +18,8 @@ import org.junit.Test
 
 /**
  * The topic colours (android/docs/design.md §2.1), Calm and Vivid, light and dark: every pair that
- * is drawn on each other keeps its WCAG contrast, and what a colour-blind person cannot tell apart by colour is known and
- * differs in the badge's shape.
+ * is drawn on each other keeps its WCAG contrast, and what a colour-blind person cannot tell apart
+ * by colour is known and differs in the badge's shape.
  */
 class TopicColorsTest {
     /** "Calm light" and so on. */
@@ -104,7 +104,9 @@ class TopicColorsTest {
         assertContrast(3.0, filled, colors.heroTrack, "$name filled part on the empty one")
     }
 
-    /** Calm has less colour to lead the eye, so its large numbers and buttons have more contrast. */
+    /**
+     * Calm has less colour to lead the eye, so its large numbers and buttons have more contrast.
+     */
     @Test
     fun theNumbersAndButtonsOfCalmHaveMoreContrast() = ofStyle(ColorStyle.Calm).forEach { look ->
         val heroes = ActivityGroup.entries.map { look.topics.heroOf(it) } +

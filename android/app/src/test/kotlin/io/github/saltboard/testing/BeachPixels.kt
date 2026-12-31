@@ -29,8 +29,8 @@ internal fun Bitmap.count(paint: ArtPaint, from: Int = 0, to: Int = width): Int 
 }
 
 /**
- * The scenes of the steps card's beach, in the light theme, whose water nearest to the sand, a plain
- * area, is between the columns [from] and [to].
+ * The scenes of the steps card's beach, in the light theme, whose water nearest to the sand, a
+ * plain area, is between the columns [from] and [to].
  */
 internal fun Bitmap.beachScenes(from: Int = 0, to: Int = width): List<BeachScene> =
     BeachScene.entries.filter { scene ->

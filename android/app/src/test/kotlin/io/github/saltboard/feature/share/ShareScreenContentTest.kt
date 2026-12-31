@@ -58,7 +58,9 @@ class ShareScreenContentTest {
         assertEquals(1, closes)
     }
 
-    /** The row offers what the sport has, and "Surf mode" stands beside the automatic place only. */
+    /**
+     * The row offers what the sport has, and "Surf mode" stands beside the automatic place only.
+     */
     @Test
     fun aRunChoosesItsPlaceAndTennisItsOwn() {
         var state by mutableStateOf(shareState("running"))
@@ -173,7 +175,9 @@ class ShareScreenContentTest {
             ),
         )
 
-    /** The text that goes with the image names the sport; the activity's own name only on request. */
+    /**
+     * The text that goes with the image names the sport; the activity's own name only on request.
+     */
     @Test
     fun theTextWithTheImageNamesTheSport() {
         val content = ShareContent(

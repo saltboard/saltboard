@@ -34,13 +34,13 @@ import kotlinx.coroutines.SupervisorJob
 /**
  * The app's [AppContainer] with everything that reaches outside the app replaced: Garmin by a
  * [SyntheticGarminRepository], the key by an in-memory one (signed in unless [signedIn] is
- * false) that any sign-in accepts, the settings by a DataStore file of its own in [dir] (written by [applySettings]), the
- * phone's language list by [systemLocale] (Automatic app language), the update checks by ones
- * that never reach the network, the map by its stand-in ([MapEngine.StandIn]: MapLibre's
- * native library does not run on the JVM, and no tiles are loaded), the time by [clock]
+ * false) that any sign-in accepts, the settings by a DataStore file of its own in [dir] (written by
+ * [applySettings]), the phone's language list by [systemLocale] (Automatic app language), the
+ * update checks by ones that never reach the network, the map by its stand-in ([MapEngine.StandIn]:
+ * MapLibre's native library does not run on the JVM, and no tiles are loaded), the time by [clock]
  * ([QaClock]), the own profile picture by a drawn one ([QaProfilePicture]), and the Share screen's
- * remembered choices by those of [share]. Everything else (caches, prefetch, FIT extras, session) is
- * the app's own.
+ * remembered choices by those of [share]. Everything else (caches, prefetch, FIT extras, session)
+ * is the app's own.
  */
 open class QaContainer(
     context: Context,

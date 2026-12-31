@@ -13,7 +13,8 @@ import org.junit.Test
 
 /**
  * A part that failed with nothing cached is unknown, not empty (#144): its cards show their own
- * failure, never 0 or "no readings", and nothing compares with a failed comparison part. Synthetic pages of [TrendsSamples].
+ * failure, never 0 or "no readings", and nothing compares with a failed comparison part. Synthetic
+ * pages of [TrendsSamples].
  */
 class TrendsFailedPartsTest {
     private val week = TrendsSamples.closedWeek

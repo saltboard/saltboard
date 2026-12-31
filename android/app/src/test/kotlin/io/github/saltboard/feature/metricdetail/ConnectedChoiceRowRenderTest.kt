@@ -41,10 +41,11 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The History card's connected button groups on a 360 dp phone (the card between the screen's
- * gutters) in German and French, at 100 % and 200 % font, and in Arabic at 200 %: every label of the range buttons, the
- * Weight metric switch and Body Battery's switch is laid out whole, with no ellipsis and no line
- * that ends inside a word. The font scale is linear here (28 sp labels at 200 %), larger than
- * Android 14's non-linear scale, so a pass here holds on a phone too. Synthetic values.
+ * gutters) in German and French, at 100 % and 200 % font, and in Arabic at 200 %: every label of
+ * the range buttons, the Weight metric switch and Body Battery's switch is laid out whole, with no
+ * ellipsis and no line that ends inside a word. The font scale is linear here (28 sp labels at 200
+ * %), larger than Android 14's non-linear scale, so a pass here holds on a phone too. Synthetic
+ * values.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

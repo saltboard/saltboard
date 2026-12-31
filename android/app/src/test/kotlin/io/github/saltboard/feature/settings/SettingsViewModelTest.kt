@@ -62,7 +62,9 @@ class SettingsViewModelTest {
 
     private val created = mutableListOf<SettingsViewModel>()
 
-    /** Runs [body], then ends every ViewModel it made (their DataStore work runs on real threads). */
+    /**
+     * Runs [body], then ends every ViewModel it made (their DataStore work runs on real threads).
+     */
     private fun test(body: suspend TestScope.() -> Unit) = runTest(dispatcher) {
         try {
             body()

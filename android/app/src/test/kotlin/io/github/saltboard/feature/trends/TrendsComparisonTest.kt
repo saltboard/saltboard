@@ -180,7 +180,9 @@ class TrendsComparisonTest {
         assertTrue(s.restingHr.usualPending)
     }
 
-    /** Three rows at most, those that moved most against their own threshold, in the card's order. */
+    /**
+     * Three rows at most, those that moved most against their own threshold, in the card's order.
+     */
     @Test
     fun theCardNamesTheThreeStrongestChanges() {
         fun compared(now: Double, then: Double) = Compared(now, then, ComparedDays(week))

@@ -42,8 +42,8 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * The Trends tab in the whole app: its two lengths are one page that changes in place, so TalkBack
  * keeps its focus on the button that was tapped; the length is kept over a tab change and for the
- * next start; a rotation keeps the length and the period, the end of the process the length; and the
- * tab names of a build with a tab for each length open Trends with it.
+ * next start; a rotation keeps the length and the period, the end of the process the length; and
+ * the tab names of a build with a tab for each length open Trends with it.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

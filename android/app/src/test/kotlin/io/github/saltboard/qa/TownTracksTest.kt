@@ -27,8 +27,8 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * The two drawn tracks of the invented town: each keeps to its place on the map, and the numbers the
- * pictures show are those of the track.
+ * The two drawn tracks of the invented town: each keeps to its place on the map, and the numbers
+ * the pictures show are those of the track.
  */
 class TownTracksTest {
     @get:Rule
@@ -75,7 +75,9 @@ class TownTracksTest {
         }
     }
 
-    /** No way to the first wave or from the last one: the map shows only what lies between waves. */
+    /**
+     * No way to the first wave or from the last one: the map shows only what lies between waves.
+     */
     @Test
     fun theRecordingGoesFromTheFirstWaveToTheLast() {
         fun ends(track: List<LatLon>) = track.first() to track.last()

@@ -139,7 +139,10 @@ class TodayViewModelPrefetchTest {
         assertTrue(repo.network.contains("summary/$far"))
     }
 
-    /** The real prefetcher over [repo], in virtual time ([busy] foreground requests keep it waiting). */
+    /**
+     * The real prefetcher over [repo], in virtual time ([busy] foreground requests keep it
+     * waiting).
+     */
     private fun TestScope.prefetcher(
         repo: FakeGarminRepository,
         busy: Int = 0,

@@ -30,12 +30,12 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * Every data screen shows the attribution line under its title in every state the QA job renders
- * (#191): loading, failed, offline, rate limited, old data and an empty account. The whole app is drawn as
- * the job draws it ([SaltboardRoot] over a [QaContainer]), first in the state, then loaded; the
- * line is there once (one TalkBack node) and keeps its height, and on the screens whose title does
- * not depend on the data also its place, so nothing jumps when the data arrives. Native text
- * layout at the QA density, as the job renders: the line's real width and wrapping count. That a
- * late device model keeps the line's height is `GarminSourceLabelTest`'s job.
+ * (#191): loading, failed, offline, rate limited, old data and an empty account. The whole app is
+ * drawn as the job draws it ([SaltboardRoot] over a [QaContainer]), first in the state, then
+ * loaded; the line is there once (one TalkBack node) and keeps its height, and on the screens whose
+ * title does not depend on the data also its place, so nothing jumps when the data arrives. Native
+ * text layout at the QA density, as the job renders: the line's real width and wrapping count. That
+ * a late device model keeps the line's height is `GarminSourceLabelTest`'s job.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

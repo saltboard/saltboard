@@ -41,9 +41,9 @@ import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowLooper
 
 /**
- * The beach on the steps card has the light of now on every day (docs/ux-art.md section 2.1), in the
- * whole app: on Today, on the days before it and on the day opened from Trends, also while two days
- * stand side by side during a swipe and when the phone's clock moves on under an open day.
+ * The beach on the steps card has the light of now on every day (docs/ux-art.md section 2.1), in
+ * the whole app: on Today, on the days before it and on the day opened from Trends, also while two
+ * days stand side by side during a swipe and when the phone's clock moves on under an open day.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

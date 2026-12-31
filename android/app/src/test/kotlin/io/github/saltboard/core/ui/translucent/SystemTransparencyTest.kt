@@ -25,9 +25,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
 
 /**
- * [rememberTranslucentQuality] follows Battery Saver, reduced transparency and the contrast without a
- * change of the lifecycle (#418), as from the quick settings, and stops listening when it leaves the
- * composition.
+ * [rememberTranslucentQuality] follows Battery Saver, reduced transparency and the contrast without
+ * a change of the lifecycle (#418), as from the quick settings, and stops listening when it leaves
+ * the composition.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = android.app.Application::class)

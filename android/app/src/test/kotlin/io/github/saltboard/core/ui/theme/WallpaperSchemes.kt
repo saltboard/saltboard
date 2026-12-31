@@ -12,7 +12,9 @@ import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
 
-/** The hues of [wallpaperScheme] that stand for every wallpaper, in degrees; null for a grey one. */
+/**
+ * The hues of [wallpaperScheme] that stand for every wallpaper, in degrees; null for a grey one.
+ */
 internal val WALLPAPER_HUES: List<Int?> = (0 until 360 step 30).toList() + null
 
 /**

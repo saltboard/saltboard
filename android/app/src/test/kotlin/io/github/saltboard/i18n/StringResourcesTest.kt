@@ -295,7 +295,8 @@ class StringResourcesTest {
         val xml = res.walkTopDown().filter { it.extension == "xml" }
             .joinToString("\n") { it.readText() } +
             res.resolveSibling("AndroidManifest.xml").readText() +
-            // The launcher label reaches the manifest through a placeholder set in the build script.
+            // The launcher label reaches the manifest through a placeholder set in the build
+            // script.
             buildScript.readText()
         val unused = english.filter { e ->
             val type = if (e.kind == "string") "string" else "plurals"

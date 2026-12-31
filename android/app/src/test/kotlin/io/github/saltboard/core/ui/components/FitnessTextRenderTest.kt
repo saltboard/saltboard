@@ -46,7 +46,8 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * What Me and the VO2max detail share about the fitness estimates (docs/ux-fitness-metrics.md): a
- * change drawn with its arrow and read in words, and the button that says why VO2max is not updating.
+ * change drawn with its arrow and read in words, and the button that says why VO2max is not
+ * updating.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

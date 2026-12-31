@@ -44,7 +44,10 @@ class ScenePlaceTest {
         assertTrue(choosablePlaces(null, SceneSetting.Coast).isEmpty())
     }
 
-    /** The scene of [motif] with a choice of [place], for every setting and with Surf mode on and off. */
+    /**
+     * The scene of [motif] with a choice of [place], for every setting and with Surf mode on and
+     * off.
+     */
     private fun checkChoice(motif: SportMotif, place: ScenePlace) = automatic.forEach { auto ->
         listOf(false to auto, true to SceneSetting.Tropical).forEach { (surfMode, without) ->
             val label = "$motif $auto surfMode=$surfMode $place"

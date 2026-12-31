@@ -58,7 +58,9 @@ class DirectionWordsRenderTest {
         listOf(1f, 2f).map { Case(direction, it) }
     }
 
-    /** The columns of the word and of the label on one side of the zero line, from the start edge. */
+    /**
+     * The columns of the word and of the label on one side of the zero line, from the start edge.
+     */
     private class Side(val word: IntRange?, val label: IntRange?, val width: Int)
 
     /** Eight laps, the one at [index] with a label and [value]; the others near the average. */

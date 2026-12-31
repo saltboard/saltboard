@@ -12,8 +12,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Naming rules and the generated-table format. All fixtures are synthetic: made-up ids and code names
- * shaped like the FIT SDK's `GarminProduct` constants, never the SDK's own table.
+ * Naming rules and the generated-table format. All fixtures are synthetic: made-up ids and code
+ * names shaped like the FIT SDK's `GarminProduct` constants, never the SDK's own table.
  */
 class GarminProductsTest {
     private fun name(code: String) = GarminProductNaming.displayName(code)

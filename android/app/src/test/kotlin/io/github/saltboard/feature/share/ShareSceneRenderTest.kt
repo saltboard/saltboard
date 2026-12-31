@@ -26,9 +26,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Renders the real [ShareCard] for every sport scene × Story / Post × with / without a map and checks,
- * with the panel and the pill it really measures, the layout of the image and that the core of the
- * scene and the parts around it are whole and clear of the panel and the pill
+ * Renders the real [ShareCard] for every sport scene × Story / Post × with / without a map and
+ * checks, with the panel and the pill it really measures, the layout of the image and that the core
+ * of the scene and the parts around it are whole and clear of the panel and the pill
  * ([ShareScenePlacementTest] checks every rule for every scene setting).
  */
 @RunWith(RobolectricTestRunner::class)

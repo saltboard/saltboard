@@ -20,7 +20,9 @@ import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** Each kind of activity has the parts that its renders scroll to (android/docs/qa-screenshots.md). */
+/**
+ * Each kind of activity has the parts that its renders scroll to (android/docs/qa-screenshots.md).
+ */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @Config(
     sdk = [35],

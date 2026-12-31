@@ -26,8 +26,8 @@ import io.github.saltboard.feature.settings.RESET_ROW_TAG
 
 /**
  * Opens the question of "Reset to defaults" on the settings the way a finger does, and draws what
- * the phone shows. A dialog is a window of its own, which no capture of the page holds: the image is
- * the page, dimmed as much as the dialog's window asks for, with the dialog in the middle.
+ * the phone shows. A dialog is a window of its own, which no capture of the page holds: the image
+ * is the page, dimmed as much as the dialog's window asks for, with the dialog in the middle.
  * [settle] lets the screen settle for a number of its steps (the test's clock).
  */
 class QaResetDialog(private val compose: ComposeTestRule, private val settle: (Int) -> Unit) {

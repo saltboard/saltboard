@@ -160,7 +160,9 @@ class SceneReadableTest {
             SceneLight.Moon to setOf(0xFFCFE6F2, 0xFFFF8F52, 0xFFFFC24B, 0xFFFF8A90, 0xFFEEF6F8),
         )
 
-        /** The share of a person's outline: the rest crosses court lines, snow tracks, foam or gear. */
+        /**
+         * The share of a person's outline: the rest crosses court lines, snow tracks, foam or gear.
+         */
         const val MOST_OF_INK = 0.8
 
         /** The same for gear, more of which lies before other gear, the own spray or a beam. */

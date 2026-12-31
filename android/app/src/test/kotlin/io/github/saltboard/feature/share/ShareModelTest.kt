@@ -10,7 +10,10 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Privacy trimming, camera fit, options and file naming of the share image (docs/ux-activity-extras.md 3). */
+/**
+ * Privacy trimming, camera fit, options and file naming of the share image
+ * (docs/ux-activity-extras.md 3).
+ */
 class ShareModelTest {
     /** A straight made-up track due north in the open sea: one point every ~11.1 m. */
     private fun line(meters: Int): List<LatLon> = (0..meters / 10).map {

@@ -10,7 +10,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class OpenSourceNoticesTest {
-    /** `* <name> — <licence>` lines of the repository's NOTICE (unit tests run in the app module). */
+    /**
+     * `* <name> — <licence>` lines of the repository's NOTICE (unit tests run in the app module).
+     */
     private fun noticeEntries(): Set<Pair<String, String>> {
         val notice = File("../../NOTICE")
         assertTrue("NOTICE not found at ${notice.absolutePath}", notice.isFile)

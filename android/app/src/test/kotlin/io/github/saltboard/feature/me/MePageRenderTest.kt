@@ -41,8 +41,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Me in the whole app on a usual phone: what its first screen holds, what it shows at night, and what
- * a finger does on the dots of the own months.
+ * Me in the whole app on a usual phone: what its first screen holds, what it shows at night, and
+ * what a finger does on the dots of the own months.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -120,7 +120,9 @@ class MePageRenderTest {
         assertTrue("no value is one of today", cards(", Today").isEmpty())
     }
 
-    /** A tap and a drag along the dots name the month under the finger; up and down is the page's. */
+    /**
+     * A tap and a drag along the dots name the month under the finger; up and down is the page's.
+     */
     @Test
     fun theDotsNameAMonthAndLeaveThePageItsScroll() {
         open(QaState.Loaded, dataSet = QaDataSet.ChangingMonths)

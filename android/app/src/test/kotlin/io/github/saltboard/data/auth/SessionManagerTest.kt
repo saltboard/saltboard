@@ -28,9 +28,9 @@ import org.junit.Test
 import retrofit2.Response
 
 /**
- * Sign-out runs every local data wiper (each one, even when another fails) and then removes the key. Auth
- * failures reported by the data layer sign out once (deduplicated) and tell
- * Login why (architecture.md, "Auth and session").
+ * Sign-out runs every local data wiper (each one, even when another fails) and then removes the
+ * key. Auth failures reported by the data layer sign out once (deduplicated) and tell Login why
+ * (architecture.md, "Auth and session").
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SessionManagerTest {

@@ -36,8 +36,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * What TalkBack reads on Today's cards (#278): each card, tile and row once, with units in words and nothing the card
- * shows left out, and each still opens its detail. Synthetic values.
+ * What TalkBack reads on Today's cards (#278): each card, tile and row once, with units in words
+ * and nothing the card shows left out, and each still opens its detail. Synthetic values.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(

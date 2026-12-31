@@ -28,7 +28,9 @@ import kotlin.math.sin
  * app's own joinedShareContent, so the totals and the strip are computed as on the phone.
  */
 
-/** The share image of [case] with its map taken at the height the card has, as on the Share screen. */
+/**
+ * The share image of [case] with its map taken at the height the card has, as on the Share screen.
+ */
 @Composable
 internal fun PreviewShareCard(
     case: PreviewCase,
@@ -67,7 +69,10 @@ private val SESSIONS = listOf(
     PreviewSession(41, 0, 4, 1_265.0, 5.81, 466.0),
 )
 
-/** [PreviewCase.parts] sessions of the case's sport, joined; past the last of [SESSIONS] they repeat. */
+/**
+ * [PreviewCase.parts] sessions of the case's sport, joined; past the last of [SESSIONS] they
+ * repeat.
+ */
 internal fun joinedContent(case: PreviewCase): ShareContent {
     var start = LocalDateTime.of(2026, 12, 5, 7, 30)
     val sessions = List(case.parts) { SESSIONS[it % SESSIONS.size] }.mapIndexed { i, session ->

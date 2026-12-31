@@ -41,7 +41,8 @@ class ShareLocalSceneTest {
 
     @Test
     fun unreliableElevationIsIgnored() {
-        // -500 m is the watch's "no altitude"; it must not count as sea level evidence or mountains.
+        // -500 m is the watch's "no altitude"; it must not count as sea level evidence or
+        // mountains.
         val c = buildShareContent(
             walk(
                 ActivitySummary(

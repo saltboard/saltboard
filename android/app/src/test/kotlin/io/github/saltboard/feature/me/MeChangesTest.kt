@@ -210,7 +210,9 @@ class MeChangesTest {
         assertNull(changes(ages(34.6, 35.6, recent + 2)).group(DetailMetric.FitnessAge))
     }
 
-    /** Enough values in both halves on every day, from fixed days: one new request in four weeks. */
+    /**
+     * Enough values in both halves on every day, from fixed days: one new request in four weeks.
+     */
     @Test
     fun theComparedFitnessAgesAreFewAndFixed() {
         val days = (0L..400L).map { monday.plusDays(it) }

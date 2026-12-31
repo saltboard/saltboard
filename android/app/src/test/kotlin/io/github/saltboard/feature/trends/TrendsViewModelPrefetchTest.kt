@@ -203,7 +203,8 @@ class TrendsViewModelPrefetchTest {
             val stop = period.rangeForPage(10, today)
             assertEquals(stop, vm.state.value.range)
             assertNotNull(vm.state.value.content.data)
-            // Passed over and not next to the first or the last period (or their comparison periods).
+            // Passed over and not next to the first or the last period (or their comparison
+            // periods).
             val passed = (3..8).map { period.rangeForPage(it, today).toString() }
             val asked = repo.network.filter { k -> passed.any { it in k } }
             assertTrue("$period swiped past were fetched: $asked", asked.isEmpty())
@@ -330,7 +331,10 @@ class TrendsViewModelPrefetchTest {
         assertTrue(prefetcher.queuedKeys.isEmpty())
     }
 
-    /** A load that ends after the user left the tab must not take the prefetch focus of the shown screen. */
+    /**
+     * A load that ends after the user left the tab must not take the prefetch focus of the shown
+     * screen.
+     */
     @Test
     fun hiddenScreenDoesNotTakeThePrefetchFocus() = runTest(dispatcher) {
         val repo = FakeGarminRepository()

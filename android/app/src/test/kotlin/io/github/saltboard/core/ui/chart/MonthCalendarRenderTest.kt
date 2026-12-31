@@ -38,8 +38,8 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The month calendar: each day up to today is one TalkBack stop that opens the day, at least 48 dp
- * high; the weekday initials and the days to come are not read (#161). The rows follow the month, also
- * at 200 % font on a narrow phone, where the numbers stay inside their days.
+ * high; the weekday initials and the days to come are not read (#161). The rows follow the month,
+ * also at 200 % font on a narrow phone, where the numbers stay inside their days.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

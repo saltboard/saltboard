@@ -325,7 +325,9 @@ class MeCardsTalkBackTest {
         )
     }
 
-    /** Every metric opens its own detail, and reads its latest value in words where there is one. */
+    /**
+     * Every metric opens its own detail, and reads its latest value in words where there is one.
+     */
     @Test
     fun everyMetricIsOneRowThatOpensItsDetail() {
         val yesterday = MeSamples.today.minusDays(1)

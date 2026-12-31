@@ -52,8 +52,8 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * The top bar in every shipped language at 320, 360 and 411 dp and 100, 130 and 200 % font, in the
  * real fonts, over every kind of period: title and date are whole, on one line each at 100 %, no
- * word breaks inside, the buttons keep their place and size, and the bar has one form and height for
- * every period of a kind, so a step to another one moves nothing.
+ * word breaks inside, the buttons keep their place and size, and the bar has one form and height
+ * for every period of a kind, so a step to another one moves nothing.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -164,7 +164,8 @@ class MainTopBarRenderTest(private val language: String) {
         texts.forEach { text ->
             val layout = text.textLayout()
             checkWhole("$where: \"${layout.layoutInput.text}\"", text, layout)
-            // Beside the picture, the badge and the settings a long month may wrap on a small phone.
+            // Beside the picture, the badge and the settings a long month may wrap on a small
+            // phone.
             val mayWrap = name == NEW_YEAR || name == NEW_YEAR_CURRENT ||
                 (name == ME && size.widthDp < 360)
             if (size.fontScale == 1f && !mayWrap) {

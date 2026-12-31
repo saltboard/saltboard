@@ -66,7 +66,9 @@ class ScrollHapticPolicyTest {
         assertEquals(emptyList<SaltboardHaptic>(), scroll(4.5f, 5f))
     }
 
-    /** An arrow tapped while a swipe settles: the tap has clicked, the pages it turns are silent. */
+    /**
+     * An arrow tapped while a swipe settles: the tap has clicked, the pages it turns are silent.
+     */
     @Test
     fun aProgrammaticMoveEndsTheSwipesGesture() {
         start()

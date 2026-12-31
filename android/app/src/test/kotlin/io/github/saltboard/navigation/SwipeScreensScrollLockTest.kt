@@ -38,9 +38,10 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The whole app on Today, Trends in both lengths and a metric detail with a synthetic account (as the QA screenshots job
- * renders it): after a sideways wiggle on the screen's first page, which pulls past its end, the
- * page's cards still scroll up and down, and so do those of an older page (#147).
+ * The whole app on Today, Trends in both lengths and a metric detail with a synthetic account (as
+ * the QA screenshots job renders it): after a sideways wiggle on the screen's first page, which
+ * pulls past its end, the page's cards still scroll up and down, and so do those of an older page
+ * (#147).
  *
  * [LingeringStretchFactory] stands in for a phone's stretch that does not settle, which
  * Robolectric cannot show, and which the pager never takes (`PagerWiggleScrollLockTest` has the

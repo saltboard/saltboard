@@ -26,7 +26,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
-/** "Clear saved data" with the app's own list and files, as [AppContainer] puts them on the disk. */
+/**
+ * "Clear saved data" with the app's own list and files, as [AppContainer] puts them on the disk.
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = android.app.Application::class)
 class ClearSavedDataTest {

@@ -27,8 +27,8 @@ import kotlinx.coroutines.flow.first
  *   `share-screen` a place, whose chip is tapped; there the season is that of the activity.
  * @property parts how many joined sessions the image has; 1 is a single activity.
  * @property showName "Show activity name".
- * @property hour the hour in the middle of the activity, for the style "Time of day"; null keeps the
- *   default of the synthetic activities.
+ * @property hour the hour in the middle of the activity, for the style "Time of day"; null keeps
+ *   the default of the synthetic activities.
  * @property image false on the other screens that show joined sessions: only [parts] counts there,
  *   and like any app setting it is not in the file name.
  */
@@ -117,7 +117,9 @@ data class QaShare(
         private const val ALL = "all"
         private const val DEFAULT_SCENE = "default"
 
-        /** `MatchTheme` → `match-theme`; a sport by its preview key, `open_water` → `open-water`. */
+        /**
+         * `MatchTheme` → `match-theme`; a sport by its preview key, `open_water` → `open-water`.
+         */
         private fun word(choice: Enum<*>): String = if (choice is PreviewSport) {
             choice.key.replace(
                 '_',

@@ -28,7 +28,8 @@ class ActivityFacetsTest {
         distanceM: Double? = 1000.0,
     ) = dates.map { IndexedActivity(nextId++, type, it, durationS, distanceM) }
 
-    // His history: lots of walks, summer wakesurf, a few runs, one pool swim, one hike; nothing else.
+    // His history: lots of walks, summer wakesurf, a few runs, one pool swim, one hike; nothing
+    // else.
     private val history =
         entries("walking", List(6) { "2026-11-0${it + 1}" } + List(4) { "2025-03-1$it" }) +
             entries(

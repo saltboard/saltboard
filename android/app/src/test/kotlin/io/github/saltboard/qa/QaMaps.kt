@@ -20,7 +20,10 @@ val FICTIONAL_CREDIT = StandInCredit(
     onImage = "Fictional map by Saltboard, without any real map data\nPlace and route are made up",
 )
 
-/** Everything the QA job draws goes in here: its [FICTIONAL_CREDIT], and the town under the maps with [inTown]. */
+/**
+ * Everything the QA job draws goes in here: its [FICTIONAL_CREDIT], and the town under the maps
+ * with [inTown].
+ */
 @Composable
 fun QaMaps(inTown: Boolean = false, content: @Composable () -> Unit) {
     CompositionLocalProvider(

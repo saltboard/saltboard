@@ -20,9 +20,9 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * Chinese, Japanese and Korean on the JVM (docs/ux-i18n.md 2.3, 3.1, 3.3): which script a Chinese locale
- * is shown in, the range fallback, and the CJK type scale. ICU's own range output is checked on
- * Robolectric's real ICU by `CjkResourcesTest`.
+ * Chinese, Japanese and Korean on the JVM (docs/ux-i18n.md 2.3, 3.1, 3.3): which script a Chinese
+ * locale is shown in, the range fallback, and the CJK type scale. ICU's own range output is checked
+ * on Robolectric's real ICU by `CjkResourcesTest`.
  */
 class CjkFormatTest {
     @get:Rule

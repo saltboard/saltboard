@@ -53,7 +53,8 @@ class PrivacyTextTest {
         texts.forEach { (folder, text) ->
             assertTrue("$folder: OpenFreeMap", "OpenFreeMap" in text)
             assertTrue("$folder: GitHub", "GitHub" in text)
-            // OpenFreeMap and GitHub both see the IP address, and so does the server of the picture.
+            // OpenFreeMap and GitHub both see the IP address, and so does the server of the
+            // picture.
             assertTrue("$folder: IP address", Regex("\\bIP\\b").findAll(text).count() >= 3)
         }
     }

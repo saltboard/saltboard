@@ -63,8 +63,9 @@ import org.robolectric.annotation.GraphicsMode
  * Titles on a 360 dp phone (#218): the History card header in German and French at 100 % and
  * 200 % font never breaks a word (the range moves under the title when both do not fit on one
  * line), and the top bar shows every metric's title whole in all 12 shipped languages at 100 % and
- * 200 % font, on as many lines as it needs, without an ellipsis. Word boundaries are [ChoiceLabelFit]'s. The font scale is linear (larger
- * than Android 14's non-linear scale), so a pass here holds on a phone too. Synthetic values.
+ * 200 % font, on as many lines as it needs, without an ellipsis. Word boundaries are
+ * [ChoiceLabelFit]'s. The font scale is linear (larger than Android 14's non-linear scale), so a
+ * pass here holds on a phone too. Synthetic values.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @RunWith(RobolectricTestRunner::class)

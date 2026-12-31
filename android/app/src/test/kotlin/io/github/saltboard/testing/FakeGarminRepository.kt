@@ -34,12 +34,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 
 /**
- * In-memory [GarminRepository] for ViewModel and prefetch tests. Every call is identified by a key made of
- * its name and arguments, like a cache key. A key not yet in [cached] is a "network request": it is recorded
- * in [network] and then cached. Inside [GarminRepository.cachedOnly] a key that is not cached is a miss
- * (recorded in [misses]), as in the real executor. All data is empty (nulls and empty lists) except
- * the weigh-ins set in [weights] and [weightPrevious] and the [answers] a test sets by key. A test can
- * also hold a request ([held]), fail it ([errors]) and give an answer an age ([ageOf]).
+ * In-memory [GarminRepository] for ViewModel and prefetch tests. Every call is identified by a key
+ * made of its name and arguments, like a cache key. A key not yet in [cached] is a "network
+ * request": it is recorded in [network] and then cached. Inside [GarminRepository.cachedOnly] a key
+ * that is not cached is a miss (recorded in [misses]), as in the real executor. All data is empty
+ * (nulls and empty lists) except the weigh-ins set in [weights] and [weightPrevious] and the
+ * [answers] a test sets by key. A test can also hold a request ([held]), fail it ([errors]) and
+ * give an answer an age ([ageOf]).
  */
 class FakeGarminRepository : GarminRepository {
     /** Keys answered from the cache. */

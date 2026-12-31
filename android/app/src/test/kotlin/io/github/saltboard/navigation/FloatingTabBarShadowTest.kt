@@ -36,8 +36,8 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The floating tab bar's shadow (#43, android/docs/translucent-bars.md "Shadow"): soft, visible
- * all around the capsule (above, at the sides and below). Rendered over white in the light theme (1 px = 1 dp), where the old elevation shadow
- * disappeared.
+ * all around the capsule (above, at the sides and below). Rendered over white in the light theme (1
+ * px = 1 dp), where the old elevation shadow disappeared.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

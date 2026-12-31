@@ -31,8 +31,8 @@ import org.robolectric.annotation.Config
 /**
  * TalkBack reads no abbreviated label on any screen with values ([Abbreviations]): each one goes
  * through its spoken form (`SpokenLabels.kt`), also inside the sentence of a card. The whole app is
- * drawn as the QA job draws it, in a window that holds a whole page, in English and in Polish, whose
- * labels are shortened in other places. That every language has the spoken forms is
+ * drawn as the QA job draws it, in a window that holds a whole page, in English and in Polish,
+ * whose labels are shortened in other places. That every language has the spoken forms is
  * `SpokenLabelsTest`'s job.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)

@@ -47,8 +47,8 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The whole app with a keyboard (#342): the Tab key goes through the top bar, the page and the tab
- * bar, on a wide window through the rail first, and no item it stops at is under a bar, the chips of
- * an activity or the header of a month, forwards and backwards.
+ * bar, on a wide window through the rail first, and no item it stops at is under a bar, the chips
+ * of an activity or the header of a month, forwards and backwards.
  */
 @OptIn(ExperimentalTestApi::class, ExperimentalComposeUiApi::class)
 @RunWith(RobolectricTestRunner::class)

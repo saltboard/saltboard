@@ -113,7 +113,8 @@ class StepsSceneTest {
         val size = with(density) { StepsSceneSize.toSize() }
         val area = Region(0, 0, size.width.toInt(), size.height.toInt())
         listOf(SaltboardCorners.Circular, SaltboardCorners.Smooth).forEach { corners ->
-            // The window is symmetrical, so it cuts the mirrored scene of a right-to-left language alike.
+            // The window is symmetrical, so it cuts the mirrored scene of a right-to-left language
+            // alike.
             val outline = stepsSceneWindow(corners)
                 .createOutline(size, LayoutDirection.Ltr, density)
             val path = Path().apply { addOutline(outline) }.asAndroidPath()

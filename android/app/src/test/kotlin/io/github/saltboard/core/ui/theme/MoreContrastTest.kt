@@ -32,8 +32,9 @@ import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowLooper
 
 /**
- * The theme follows the system's high contrast settings while the app is open (#368): "High contrast
- * text" and the contrast of Android 14, from "Medium" on. Without them it is the look it was.
+ * The theme follows the system's high contrast settings while the app is open (#368): "High
+ * contrast text" and the contrast of Android 14, from "Medium" on. Without them it is the look it
+ * was.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

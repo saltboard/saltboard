@@ -9,10 +9,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The road runner and the trail runner are at toe-off in every scene setting, read from the generated
- * geometry: only the toe of the back foot is on the ground, inside the road, path or promenade
- * (#271), and the front foot is clear of it (#412). The generator holds the same rules for the shapes
- * it writes (design/sport-art/land_figures.py `check_stride`, art.py `check_feet`).
+ * The road runner and the trail runner are at toe-off in every scene setting, read from the
+ * generated geometry: only the toe of the back foot is on the ground, inside the road, path or
+ * promenade (#271), and the front foot is clear of it (#412). The generator holds the same rules
+ * for the shapes it writes (design/sport-art/land_figures.py `check_stride`, art.py `check_feet`).
  */
 class RunnerFeetTest {
     private class Runner(val layers: List<ArtLayer>, val at: Int, points: List<Offset>) {

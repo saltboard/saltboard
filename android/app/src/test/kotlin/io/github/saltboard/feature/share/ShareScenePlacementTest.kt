@@ -26,14 +26,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The rules of the share image's composition (docs/ux-activity-extras.md 3.2) for every sport in every
- * scene setting, as Story and Post, with and without a map: the core is whole and large, the sun is
- * whole or absent, and no prop is cut or hidden. The panel and the pill are where the card lays them
- * out ([ShareSceneRenderTest] checks the same rules against the rendered card), for a usual panel, a
- * tall one, and a pill on the right as in Arabic.
+ * The rules of the share image's composition (docs/ux-activity-extras.md 3.2) for every sport in
+ * every scene setting, as Story and Post, with and without a map: the core is whole and large, the
+ * sun is whole or absent, and no prop is cut or hidden. The panel and the pill are where the card
+ * lays them out ([ShareSceneRenderTest] checks the same rules against the rendered card), for a
+ * usual panel, a tall one, and a pill on the right as in Arabic.
  */
 class ShareScenePlacementTest {
-    /** [scene] is what is there under [light]; the cases of one sport and setting share its layers. */
+    /**
+     * [scene] is what is there under [light]; the cases of one sport and setting share its layers.
+     */
     private class Case(
         val motif: SportMotif,
         val setting: SceneSetting,
@@ -237,8 +239,8 @@ class ShareScenePlacementTest {
 
     @Test
     fun theSunStaysOnTheSideThatLightsTheScene() = check { case ->
-        // Trees, rocks and hills are painted with their dark side away from the sun. Under a map the
-        // free strip is so narrow that the sun may have to stand on the other side.
+        // Trees, rocks and hills are painted with their dark side away from the sun. Under a map
+        // the free strip is so narrow that the sun may have to stand on the other side.
         val sun = case.parts.indexOfFirst { it.kind.isSkyLight }
         val at = case.place.parts.getOrNull(sun)
         if (case.map || at == null || case.motif !in LIT) return@check null
@@ -250,7 +252,8 @@ class ShareScenePlacementTest {
 
     @Test
     fun aLandSceneShowsNoMoreThanItsStonesCover() = check { case ->
-        // The stones and tufts of grass lie only in this width (design/sport-art/settings.py `SEEN`).
+        // The stones and tufts of grass lie only in this width (design/sport-art/settings.py
+        // `SEEN`).
         if (case.motif.isWater || case.motif == SportMotif.OpenWater) return@check null
         val width = case.format.widthPx.toFloat()
         val seen = case.place.toScene(SceneBox(0f, 0f, width, 1f), width)
@@ -260,8 +263,8 @@ class ShareScenePlacementTest {
 
     @Test
     fun aPostShowsEverySummitNearTheFigure() = check { case ->
-        // No summit there is higher (design/sport-art/settings.py `TOP_OF_POST`). A tall panel leaves
-        // room for the figure only.
+        // No summit there is higher (design/sport-art/settings.py `TOP_OF_POST`). A tall panel
+        // leaves room for the figure only.
         val usual = case.format == ShareFormat.Post && !case.map && !case.tall
         if (!usual || case.motif !in LIT) return@check null
         val width = case.format.widthPx.toFloat()
@@ -318,8 +321,8 @@ class ShareScenePlacementTest {
         val bridge = painted(BRIDGE).single().bounds()
         case.parts.zip(case.place.parts).firstNotNullOfOrNull { (part, at) ->
             if (part.kind != ScenePartKind.Prop || at == null) return@firstNotNullOfOrNull null
-            // The trunk of a tree without its shadows, each of which is there under some lights only, or
-            // the whole bench.
+            // The trunk of a tree without its shadows, each of which is there under some lights
+            // only, or the whole bench.
             val foot = part.box.bottom
             val points = part.layers.map { case.scene.layers[it] }
                 .filter { it.light != null && it.day != null }
@@ -451,7 +454,10 @@ class ShareScenePlacementTest {
             SportMotif.Sailing,
         )
 
-        /** Panel and pill as `ShareCard` lays them out, the panel at its measured height and [extra] px. */
+        /**
+         * Panel and pill as `ShareCard` lays them out, the panel at its measured height and [extra]
+         * px.
+         */
         fun covers(
             format: ShareFormat,
             map: Boolean,
@@ -479,7 +485,9 @@ class ShareScenePlacementTest {
     }
 }
 
-/** The parts of a scene that [place] shows, with their boxes in pixels of an image [widthPx] wide. */
+/**
+ * The parts of a scene that [place] shows, with their boxes in pixels of an image [widthPx] wide.
+ */
 internal fun shownParts(
     parts: List<ScenePart>,
     place: ScenePlacement,

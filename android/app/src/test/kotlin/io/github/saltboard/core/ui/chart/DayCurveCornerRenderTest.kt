@@ -151,7 +151,9 @@ class DayCurveCornerRenderTest {
     fun aLowPointBeforeAHighEndIsInsideTheRoundCorner() =
         assertEndsInsideTheCard(DayPoint(22.5, 20.0), DayPoint(24.0, 60.0))
 
-    /** A day that is still open keeps its scale: 15 of 24 hours are at five eighths of the width. */
+    /**
+     * A day that is still open keeps its scale: 15 of 24 hours are at five eighths of the width.
+     */
     @Test
     fun anOpenDayHasTheWholeWidth() = looks.forEach { look ->
         val day = curve(look, DayPoint(0.0, 50.0), DayPoint(6.0, 80.0), DayPoint(15.0, 20.0))

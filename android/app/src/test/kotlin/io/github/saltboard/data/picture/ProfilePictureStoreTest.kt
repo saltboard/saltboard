@@ -45,8 +45,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * [ProfilePictureStore]: when the picture is asked for, what is kept, and that nothing is left after
- * the switch, "Clear saved data" and sign-out, also while a load is running.
+ * [ProfilePictureStore]: when the picture is asked for, what is kept, and that nothing is left
+ * after the switch, "Clear saved data" and sign-out, also while a load is running.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

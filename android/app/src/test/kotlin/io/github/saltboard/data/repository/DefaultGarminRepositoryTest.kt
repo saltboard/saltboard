@@ -330,7 +330,9 @@ class DefaultGarminRepositoryTest : DefaultGarminRepositoryTestBase() {
         assertEquals(0, requests.size)
     }
 
-    /** The own months: a whole page in one request, kept for good, also where Garmin has nothing. */
+    /**
+     * The own months: a whole page in one request, kept for good, also where Garmin has nothing.
+     */
     @Test
     fun aPageOfDailySummariesIsOneRequestOnce() = runBlocking {
         val pages = SummaryPages.of(today)

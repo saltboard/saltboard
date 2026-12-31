@@ -96,8 +96,8 @@ class SwitchListItemRenderTest(private val language: String) {
             .sortedBy { it.positionInRoot.y }
 
     /**
-     * The switch stands beside the text while there is room, and the title keeps its line. Either way
-     * the row is one stop for TalkBack, high enough to tap.
+     * The switch stands beside the text while there is room, and the title keeps its line. Either
+     * way the row is one stop for TalkBack, high enough to tap.
      */
     @Test
     fun theSwitchLeavesTheSideOnlyForLargeText() = assertSwitchLeavesTheSide {

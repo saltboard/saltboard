@@ -70,7 +70,9 @@ class PagePartsTest {
         assertEquals(Page(name = Part.Failed(busy)), later)
     }
 
-    /** Parts that arrive together do not undo each other: each goes into what is on hand by then. */
+    /**
+     * Parts that arrive together do not undo each other: each goes into what is on hand by then.
+     */
     @Test
     fun anArrivalGoesIntoThePartsOnHandByThen() = runTest {
         val asked = Page()

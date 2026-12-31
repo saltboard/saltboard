@@ -53,7 +53,9 @@ class SwimDistanceTest {
         assertEquals("2,000 yd", Bidi.strip(long.text))
     }
 
-    /** The row, the detail and the share image name the same distance, the last two more exactly. */
+    /**
+     * The row, the detail and the share image name the same distance, the last two more exactly.
+     */
     @Test
     fun theShareImageAndTheDetailAgreeWithTheRow() {
         val swim = Activity(

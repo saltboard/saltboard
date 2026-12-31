@@ -52,7 +52,9 @@ fun fakeSession(repository: GarminRepository, scope: CoroutineScope): SessionMan
         listOf(LocalDataWiper { repository.clearCache() }),
     )
 
-/** An [AppReset] for ViewModel tests; "Clear saved data" clears [repository]'s cache, then [also]. */
+/**
+ * An [AppReset] for ViewModel tests; "Clear saved data" clears [repository]'s cache, then [also].
+ */
 fun fakeReset(
     repository: GarminRepository,
     scope: CoroutineScope,
