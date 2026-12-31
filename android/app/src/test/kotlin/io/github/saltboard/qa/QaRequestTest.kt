@@ -7,6 +7,7 @@ import io.github.saltboard.core.metric.CompositionMetric
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.ui.AppLocale
+import java.time.LocalDate
 import java.time.LocalTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -134,6 +135,40 @@ class QaRequestTest {
         val message =
             failure("screen" to "me", "state" to "after-midnight", "system" to "time=0630")
         assertTrue(message, message.contains("a time of its own"))
+    }
+
+    @Test
+    fun theDateIsADayUpToTheDayOfTheRun() {
+        assertNull(parse().system.date)
+        val today = LocalDate.of(2027, 1, 5)
+        fun date(text: String) = QaSystemSettings.parse("time=1530 date=$text", today).date
+        for (day in listOf("2017-01-01", "2024-02-29", "2026-12-29", "2027-01-05")) {
+            assertEquals(LocalDate.parse(day), date(day))
+        }
+        val refused = listOf(
+            "2027-01-06",
+            "2016-12-31",
+            "2026-02-29",
+            "2026-13-01",
+            "20261229",
+            "29.12.2026",
+            "today",
+            "2026-12-28,2026-12-29",
+        )
+        for (day in refused) {
+            val message = assertThrows(QaInputException::class.java) { date(day) }.message.orEmpty()
+            assertTrue(message, message.startsWith("date=$day: expected YYYY-MM-DD, 2017-01-01"))
+            assertTrue(message, message.contains("to 2027-01-05"))
+        }
+    }
+
+    /** Two days of one screen are two sets, as with the time: the name keeps its known parts. */
+    @Test
+    fun theDateIsNotInTheFileName() {
+        val names = listOf("", "date=2026-11-28").map { system ->
+            parse("languages" to "en", "system" to system).cases().single().fileName
+        }
+        assertEquals(names.first(), names.last())
     }
 
     @Test

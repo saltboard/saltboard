@@ -4,11 +4,13 @@
 
 """The README's screenshots (README.md in this folder): what the render makes, and how its files become the images here.
 
-    python3 update.py settings   prints the settings that render sets.json (`settings` of qa-render.yml)
+    python3 update.py day              prints the day that the images of a run started now show, YYYY-MM-DD
+    python3 update.py settings <day>   prints the settings that render sets.json on that day (`settings` of qa-render.yml)
 
 publish.py uses the rest. Only `convert` and `visible_change` need Pillow; everything else is the standard library, so
 the job that writes checks the images without decoding them.
 """
+import datetime
 import io
 import json
 import pathlib
@@ -34,9 +36,19 @@ def read_config() -> dict:
     return json.loads((HERE / "sets.json").read_text(encoding="utf-8"))
 
 
-def settings(config: dict) -> dict[str, str]:
-    """The settings of one render with every set, in the order of sets.json."""
-    return {**config["inputs"], "sets": json.dumps(list(config["sets"].values()))}
+def shown_day(run: datetime.date) -> datetime.date:
+    """The third-last day of the month before the run. The calendar of Trends is nearly full then and still has days to
+    come, and every run of a month shows the same day, so its images differ only when the app does."""
+    return run.replace(day=1) - datetime.timedelta(days=3)
+
+
+def settings(config: dict, day: datetime.date) -> dict[str, str]:
+    """The settings of one render with every set, in the order of sets.json, all of them on `day`. A set with a `system`
+    of its own replaces the shared one as a whole, so the date is added to both."""
+    def dated(inputs: dict[str, str]) -> dict[str, str]:
+        return {**inputs, "system": f"{inputs['system']} date={day}"} if "system" in inputs else inputs
+
+    return {**dated(config["inputs"]), "sets": json.dumps([dated(inputs) for inputs in config["sets"].values()])}
 
 
 def images(config: dict) -> dict[tuple[int, str], str]:
@@ -134,6 +146,10 @@ def visible_change(old: bytes, new: bytes) -> bool:
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] != ["settings"]:
-        sys.exit(__doc__)
-    print(json.dumps(settings(read_config())))
+    match sys.argv[1:]:
+        case ["day"]:
+            print(shown_day(datetime.datetime.now(datetime.UTC).date()))
+        case ["settings", day]:
+            print(json.dumps(settings(read_config(), datetime.date.fromisoformat(day))))
+        case _:
+            sys.exit(__doc__)

@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.share
 
 import io.github.saltboard.core.ui.art.SceneSetting
+import java.time.LocalDate
 
 /**
  * One share image with synthetic data ([previewModel]), for the tests of the image and the QA
@@ -41,6 +42,8 @@ data class PreviewCase(
      * The run is the one around the marina of the invented town ([townRun]), on that town's map.
      */
     val inTown: Boolean = false,
+    /** The day of the activity, or of all joined sessions. */
+    val date: LocalDate = DEFAULT_DATE,
 ) {
     /** What the case shows, for the messages of the tests. */
     val label: String
@@ -58,5 +61,6 @@ data class PreviewCase(
     companion object {
         /** In the morning, by daylight. */
         const val DEFAULT_HOUR = 10
+        val DEFAULT_DATE: LocalDate = LocalDate.of(2026, 12, 5)
     }
 }

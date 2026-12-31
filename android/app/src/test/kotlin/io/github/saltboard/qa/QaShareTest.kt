@@ -3,15 +3,21 @@
 
 package io.github.saltboard.qa
 
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import io.github.saltboard.core.ui.art.SceneLight
 import io.github.saltboard.core.ui.art.ScenePlace
 import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.art.SkyLight
+import io.github.saltboard.data.prefs.AppPreferences
+import io.github.saltboard.feature.share.PreviewCase
 import io.github.saltboard.feature.share.PreviewSport
 import io.github.saltboard.feature.share.ShareFormat
 import io.github.saltboard.feature.share.ShareMapMode
 import io.github.saltboard.feature.share.ShareOptions
 import io.github.saltboard.feature.share.ShareStyle
+import io.github.saltboard.feature.share.previewContent
+import java.io.File
+import java.time.LocalDate
 import java.time.LocalTime
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -19,10 +25,15 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 /** The share choices of the "QA screenshots" job: lists, file names and clear failures. */
 class QaShareTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
     private fun parse(screen: String, settings: String, vararg inputs: Pair<String, String>) =
         QaRequest.parse(
             mapOf("screen" to screen, "app_settings" to settings, "languages" to "en") + inputs,
@@ -246,6 +257,7 @@ class QaShareTest {
             "scroll_to" to "end",
             "system" to "font_scale=2.0",
             "system" to "screen=360x800",
+            "system" to "date=2026-11-28 time=1530",
         ).forEach {
             val message = failure("share-image", "", it)
             assertTrue(message, message.contains(it.first))
@@ -257,6 +269,23 @@ class QaShareTest {
             "system" to "font_scale=1.0 screen=411x914 density=xxhdpi theme=light,dark",
         )
         assertEquals(listOf(false, true), dark.cases().map { it.dark })
+    }
+
+    /** One activity, joined sessions and the run in the invented town all follow the date. */
+    @Test
+    fun theDateIsTheDayOfTheSharedActivity() {
+        val preferences = AppPreferences(
+            PreferenceDataStoreFactory.create { File(folder.root, "qa.preferences_pb") },
+        ) { "US" }
+        for (settings in listOf("", "share_parts=3", "activity_place=town")) {
+            val days = listOf("", "date=2024-02-29").map { system ->
+                val case = parse("share-image", settings, "system" to system).cases().single()
+                val share = checkNotNull(case.share)
+                previewContent(runBlocking { share.previewCase(preferences, case) }).date
+            }
+            val expected = listOf(PreviewCase.DEFAULT_DATE, LocalDate.of(2024, 2, 29))
+            assertEquals(settings, expected, days)
+        }
     }
 
     @Test

@@ -15,6 +15,7 @@ Both read artifacts of their own run only, as zips in memory: nothing is unpacke
 token (GITHUB_TOKEN) goes only into the header of REST calls, never to the address an artifact is downloaded from.
 """
 import base64
+import datetime
 import hashlib
 import io
 import json
@@ -225,7 +226,8 @@ def comparison(env: dict[str, str], names: list[str], old: set[str], before: str
 
 def rendered_from(env: dict[str, str]) -> str:
     run = f"{env['GITHUB_SERVER_URL']}/{env['GITHUB_REPOSITORY']}/actions/runs/{env['GITHUB_RUN_ID']}"
-    return f"rendered from {env['GITHUB_SHA']} with synthetic data only ([run]({run}))"
+    day = datetime.date.fromisoformat(env["DAY"])
+    return f"rendered from {env['GITHUB_SHA']} with synthetic data only, as on {day.day} {day:%B %Y} ([run]({run}))"
 
 
 def pull_text(env: dict[str, str], table: str) -> str:

@@ -4,6 +4,7 @@
 package io.github.saltboard.qa
 
 import androidx.compose.ui.input.key.type
+import io.github.saltboard.core.metric.Vo2Blocks
 import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.core.time.DateRange
 import io.github.saltboard.core.time.SystemAppClock
@@ -22,17 +23,42 @@ class QaClockTest {
     @Test
     fun aRenderShowsTheRealDateAtTheFixedTime() {
         val before = SystemAppClock.today()
-        val clock = QaClock.ofToday(QaDataSet.TypicalDay)
+        val clock = QaClock.ofRender(QaDataSet.TypicalDay)
         assertTrue(clock.today() in before..SystemAppClock.today())
         assertEquals(LocalTime.of(15, 42), clock.localTime())
         assertEquals(SystemAppClock.zone, clock.zone)
+    }
+
+    @Test
+    fun aRenderCanShowAnotherDay() {
+        val date = LocalDate.of(2026, 11, 28)
+        val clock = QaClock.ofRender(QaDataSet.TypicalDay, date = date)
+        assertEquals(date, clock.today())
+        assertEquals(LocalTime.of(15, 42), clock.localTime())
+        val early = QaClock.ofRender(QaDataSet.TypicalDay, LocalTime.of(6, 30), date)
+        assertEquals(date.atTime(6, 30), early.today().atTime(early.localTime()))
+        // The day a data set is about is the one near the chosen date.
+        val monday = QaClock.ofRender(QaDataSet.FirstDayOfWeek, date = date)
+        assertEquals(LocalDate.of(2026, 11, 23), monday.today())
+    }
+
+    /** The first `date` keeps every data set inside the years that the app reads. */
+    @Test
+    fun noDataIsOlderThanTheAppReads() {
+        val day = QaSystemSettings.EARLIEST_DATE
+        for (dataSet in QaDataSet.entries) {
+            val account = SyntheticAccount(dataSet, QaClock.ofRender(dataSet, date = day))
+            val before = DateRange(day.minusYears(10), Vo2Blocks.OLDEST.minusDays(1))
+            assertTrue(dataSet.key, account.maxMetrics(before).isEmpty())
+            assertFalse(dataSet.key, account.firstDay.isBefore(Vo2Blocks.OLDEST))
+        }
     }
 
     /** At any time of day the account has the day's numbers so far and no activity to come. */
     @Test
     fun aRenderCanShowAnotherTimeOfDay() = runTest {
         for (time in listOf(LocalTime.MIDNIGHT, LocalTime.of(6, 30), LocalTime.of(23, 59))) {
-            val clock = QaClock.ofToday(QaDataSet.TypicalDay, time)
+            val clock = QaClock.ofRender(QaDataSet.TypicalDay, time)
             assertEquals(time, clock.localTime())
             val account = SyntheticAccount(QaDataSet.TypicalDay, clock)
             assertEquals(clock.nowMillis(), account.nowMillis)
@@ -48,7 +74,9 @@ class QaClockTest {
     fun theAccountAndTheAgeOfItsDataFollowTheClock() = runTest {
         for (clock in listOf(
             QaClock.Test,
-            QaClock.ofToday(QaDataSet.TypicalDay),
+            QaClock.ofRender(QaDataSet.TypicalDay),
+            QaClock.ofRender(QaDataSet.TypicalDay, date = LocalDate.of(2024, 2, 29)),
+            QaClock.ofRender(QaDataSet.TypicalDay, date = QaSystemSettings.EARLIEST_DATE),
         )) {
             assertFollows(clock)
         }

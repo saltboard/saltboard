@@ -22,7 +22,6 @@ import io.github.saltboard.data.model.ActivityType
 import io.github.saltboard.data.model.GeoPoint
 import io.github.saltboard.data.model.GeoPolyline
 import io.github.saltboard.testing.InventedTown
-import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import kotlin.math.cos
@@ -58,7 +57,7 @@ private fun singleContent(case: PreviewCase): ShareContent {
         name = sport.title,
         typeKey = sport.typeKey,
         sport = SessionSport.of(sport.typeKey),
-        date = LocalDate.of(2026, 12, 5),
+        date = case.date,
         place = PLACE,
         hero = sport.hero,
         metrics = sport.metrics,
@@ -79,7 +78,7 @@ internal fun townRun(case: PreviewCase): ShareContent {
     val track = town.runTrack
     val metres = track.zipWithNext(::haversineMeters).sum()
     val seconds = town.runSeconds.toDouble()
-    val start = LocalDate.of(2026, 12, 5).atTime(case.hour, 0)
+    val start = case.date.atTime(case.hour, 0)
     val activity = Activity(
         activityName = case.sport.title,
         activityTypeDTO = ActivityType(typeKey = case.sport.typeKey),
@@ -105,6 +104,13 @@ private const val PLACE = "Lagoon Bay"
 private const val SWEAT_ML_A_MINUTE = 20.0
 private val GARMIN_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
 
+/** What the image of [case] tells: one activity, joined ones or the run in the invented town. */
+internal fun previewContent(case: PreviewCase): ShareContent = when {
+    case.inTown -> townRun(case)
+    case.parts > 1 -> joinedContent(case)
+    else -> singleContent(case)
+}
+
 /**
  * The [ShareCardModel] of a preview case, as the Share screen would build it, with a map for a card
  * of [mapHeight] px ([PreviewShareCard] passes the laid out height, as the screen does).
@@ -116,12 +122,7 @@ fun previewModel(
     val sport = case.sport
     val timeOfDay = SkyLight.at(null, null, null, LocalTime.of(case.hour, 0))
     val motif = SportMotif.fromTypeKey(sport.typeKey)
-    val shown = when {
-        case.inTown -> townRun(case)
-        case.parts > 1 -> joinedContent(case)
-        else -> singleContent(case)
-    }
-    val content = shown.copy(
+    val content = previewContent(case).copy(
         timeOfDay = timeOfDay,
         // No position in the synthetic data: without a chosen scene the automatic setting is the
         // default one, except for the snow sports, which are always snowy (docs/ux-art.md §8).
