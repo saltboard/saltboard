@@ -48,12 +48,12 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * "Smooth corners" on real components (#42, android/docs/design.md §2.3), drawn black on white at
- * 6 px per dp: rounded rectangles (a card with the theme's `large` corners, a canvas drawing through
- * [SaltboardCorners.fillRoundRect] as in charts, a block with one corner right to left) are smooth
- * with the option on, and fully rounded elements (a button, a pill, a canvas drawing) are circular
- * with it on and off. Near each top-left corner a pixel lies between the circular arc and the
- * smooth curve, which bends earlier, up to about 3 % of the radius inside the arc: white where the
- * corner is smooth, black where it is circular.
+ * 6 px per dp. Rounded rectangles are smooth with the option on: a card with the theme's `large`
+ * corners, a drawing through [SaltboardCorners.fillRoundRect] as in charts and a block with one
+ * corner right to left. Fully rounded elements are circular with it on and off: a button, a pill
+ * and a drawing. Near each top-left corner a pixel lies between the circular arc and the smooth
+ * curve, which bends earlier, up to about 3 % of the radius inside the arc: white where the corner
+ * is smooth, black where it is circular.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

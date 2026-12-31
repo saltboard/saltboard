@@ -44,6 +44,9 @@ repository root, except `app/…` and `gradle/…`, which are inside this folder
   (`MaterialTheme.motionScheme`) and emphasized typography — no plain M3 or custom look-alikes.
 - Rounded corners come only from `MaterialTheme.shapes` or `SaltboardTheme.corners` (`SaltboardCorners`), so they follow
   the corner style (`android/docs/design.md` §2.3); `ArchitectureRulesTest` enforces it.
+- Fully rounded elements (buttons, toggles, pills, bars with round ends) always have round ends; only rounded rectangles
+  follow "Smooth corners". Buttons and toggles take their shapes from `ComponentShapes.kt`, a pill is
+  `SaltboardCorners.Full` (`android/docs/design.md` §2.3; `ButtonShapeRulesTest`).
 - Experimental M3E APIs are opted into **only** in `core/ui/components/SaltboardExpressive.kt` and, for the type scale,
   `core/ui/theme/TypeRoles.kt` (`ArchitectureRulesTest`); everything else calls the wrappers there. Design rules: `android/docs/design.md`; verified API names:
   `android/docs/design.md` §12.

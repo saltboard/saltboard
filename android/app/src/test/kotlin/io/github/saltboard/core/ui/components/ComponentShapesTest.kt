@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.theme.CornerStyle
 import io.github.saltboard.core.ui.theme.SaltboardTheme
-import org.junit.Assert.assertArrayEquals
+import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -120,8 +120,8 @@ class ComponentShapesTest {
         val pressing = sameInBothStyles("while the press morphs")
         compose.mainClock.advanceTimeBy(SETTLED)
         val pressed = sameInBothStyles("pressed")
-        assertFalse("no morph", rest.contentEquals(pressed))
-        assertFalse("jumped", pressing.contentEquals(pressed) || pressing.contentEquals(rest))
+        assertTrue("no morph", differing(rest, pressed) > 0)
+        assertTrue("jumped", differing(pressing, rest) > 0 && differing(pressing, pressed) > 0)
         presses.tryEmit(PressInteraction.Release(press))
         selected = 1
         compose.mainClock.advanceTimeBy(MID_MORPH)
@@ -183,8 +183,16 @@ class ComponentShapesTest {
     /** The pixels of the controls, the same in both styles [moment]. */
     private fun sameInBothStyles(moment: String): IntArray {
         val (circular, smooth) = CornerStyle.entries.map { pixels(it.name) }
-        assertArrayEquals(moment, circular, smooth)
+        assertEquals(circular.size, smooth.size)
+        assertEquals("pixels changed by smooth corners $moment", 0, differing(circular, smooth))
         return smooth
+    }
+
+    /** How many pixels differ by more than [CHANNEL_TOLERANCE] in any colour channel. */
+    private fun differing(a: IntArray, b: IntArray): Int = a.indices.count { i ->
+        listOf(16, 8, 0).any { shift ->
+            abs((a[i] shr shift and 0xFF) - (b[i] shr shift and 0xFF)) > CHANNEL_TOLERANCE
+        }
     }
 
     private fun pixels(tag: String): IntArray {
@@ -198,6 +206,9 @@ class ComponentShapesTest {
         const val OPTIONS = 3
         const val LEADING = "leading"
         const val WHITE = 0xFFFFFFFF.toInt()
+
+        /** The same edge is blended a little differently at another place of the window. */
+        const val CHANNEL_TOLERANCE = 24
 
         /** A few frames into the spring of a press, in ms. */
         const val MID_MORPH = 48L
