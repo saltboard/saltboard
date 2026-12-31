@@ -88,9 +88,8 @@ fun spokenMetricNumber(metric: DetailMetric, number: String): String = when (met
 fun formatValue(metric: DetailMetric, value: Double): String = when (metric) {
     DetailMetric.Sleep -> Format.duration(value * 3600)
 
-    DetailMetric.Distance, DetailMetric.Weight, DetailMetric.Vo2Max, DetailMetric.FitnessAge -> Format.decimal(
-        value,
-    )
+    DetailMetric.Distance, DetailMetric.Weight, DetailMetric.Vo2Max, DetailMetric.FitnessAge ->
+        Format.decimal(value)
 
     else -> Format.integer(value)
 }

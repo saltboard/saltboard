@@ -111,7 +111,9 @@ class MeModelTest {
         assertNotNull(vo2(read(*more.toTypedArray())).history)
     }
 
-    /** A year read from its middle has no typical value; the chart still starts at its first dot. */
+    /**
+     * A year read from its middle has no typical value; the chart still starts at its first dot.
+     */
     @Test
     fun theFirstYearHasDotsAndNoTypicalValueYet() {
         val first = LocalDate.parse("2026-01-20")
@@ -301,7 +303,9 @@ class MeModelTest {
 
     // ------------------------------------------------------------------ since, failures
 
-    /** "Since" needs a history that is known to its start: the oldest day on the phone is not it. */
+    /**
+     * "Since" needs a history that is known to its start: the oldest day on the phone is not it.
+     */
     @Test
     fun theFirstDayShowsOnlyWhereItIsKnown() {
         fun index(complete: Boolean) = ActivityIndex(

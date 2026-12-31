@@ -14,8 +14,9 @@ import io.github.saltboard.core.ui.components.saltboardIconButtonShapes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 
 /**
- * A round button in a corner of the full-screen map, where [modifier] aligns it: clear of the system
- * bars and the camera cutout, so all of them stand in one line and look alike. [content] is its icon.
+ * A round button in a corner of the full-screen map, where [modifier] aligns it: clear of the
+ * system bars and the camera cutout, so all of them stand in one line and look alike. [content] is
+ * its icon.
  */
 @Composable
 fun MapButton(

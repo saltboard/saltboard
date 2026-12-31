@@ -10,10 +10,10 @@ import android.os.BatteryManager
 import android.os.PowerManager
 
 /**
- * [PrefetchConditions] from the platform (architecture.md section 10.2, rule 7): prefetch is off when offline,
- * in Battery Saver, with Data Saver on, at 15 % battery or less while not charging, or at a severe thermal
- * status; a metered network (not temporarily unmetered) shrinks its radius. Uses ACCESS_NETWORK_STATE,
- * which the app already declares.
+ * [PrefetchConditions] from the platform (architecture.md section 10.2, rule 7): prefetch is off
+ * when offline, in Battery Saver, with Data Saver on, at 15 % battery or less while not charging,
+ * or at a severe thermal status; a metered network (not temporarily unmetered) shrinks its radius.
+ * Uses ACCESS_NETWORK_STATE, which the app already declares.
  */
 class AndroidPrefetchConditions(context: Context) : PrefetchConditions {
     private val appContext = context.applicationContext
@@ -24,7 +24,8 @@ class AndroidPrefetchConditions(context: Context) : PrefetchConditions {
     override fun current(): PrefetchState {
         val caps = connectivity?.activeNetwork?.let { connectivity.getNetworkCapabilities(it) }
         val online = caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
-        // A temporarily unmetered network (e.g. an unmetered 5G plan) counts as unmetered, as Android advises.
+        // A temporarily unmetered network (e.g. an unmetered 5G plan) counts as unmetered, as
+        // Android advises.
         val unmetered = caps != null &&
             (
                 caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) ||

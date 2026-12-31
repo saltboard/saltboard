@@ -238,7 +238,9 @@ internal fun rangeStatsTiles(
     }
 }
 
-/** What a line, a band or a dash of the chart means, in the quiet text under it; read as [words]. */
+/**
+ * What a line, a band or a dash of the chart means, in the quiet text under it; read as [words].
+ */
 @Composable
 internal fun LegendText(text: String, words: String = text.inWords()) {
     Text(

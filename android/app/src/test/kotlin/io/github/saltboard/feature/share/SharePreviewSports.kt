@@ -106,8 +106,8 @@ private const val SWEAT_ML_A_MINUTE = 20.0
 private val GARMIN_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
 
 /**
- * The [ShareCardModel] of a preview case, as the Share screen would build it, with a map for a card of
- * [mapHeight] px ([PreviewShareCard] passes the laid out height, as the screen does).
+ * The [ShareCardModel] of a preview case, as the Share screen would build it, with a map for a card
+ * of [mapHeight] px ([PreviewShareCard] passes the laid out height, as the screen does).
  */
 fun previewModel(
     case: PreviewCase,

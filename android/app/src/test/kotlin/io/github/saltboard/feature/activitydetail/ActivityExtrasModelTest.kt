@@ -20,7 +20,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
-/** Sweat loss, comparisons on stat tiles and lap scopes in the detail model (docs/ux-activity-extras.md). */
+/**
+ * Sweat loss, comparisons on stat tiles and lap scopes in the detail model
+ * (docs/ux-activity-extras.md).
+ */
 class ActivityExtrasModelTest {
     @get:Rule
     val locales = LocaleRule(Locale.US)

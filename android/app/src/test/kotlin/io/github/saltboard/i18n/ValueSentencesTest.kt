@@ -26,8 +26,8 @@ import org.robolectric.annotation.Config
 
 /**
  * A time in the 12-hour clock ends in a full stop in some languages and regions ("3:42 p. m."), and
- * so does a date with a short month ("5 déc.") or a Russian year ("2026 г."), so no text sets one of
- * its own right behind it. In every shipped language, and in regions that write the marker with
+ * so does a date with a short month ("5 déc.") or a Russian year ("2026 г."), so no text sets one
+ * of its own right behind it. In every shipped language, and in regions that write the marker with
  * full stops where the language's own does not.
  */
 @RunWith(RobolectricTestRunner::class)

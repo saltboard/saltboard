@@ -40,8 +40,8 @@ fun spokenParts(vararg parts: String?): String = spokenList(parts.filterNotNull(
 fun spokenList(parts: List<String>): String = listText(parts.map { it.inWords() })
 
 /**
- * [name], which a person wrote, then the [parts] as [spokenParts] reads them. The name is read as it
- * is: an activity called "Max" is no maximum.
+ * [name], which a person wrote, then the [parts] as [spokenParts] reads them. The name is read as
+ * it is: an activity called "Max" is no maximum.
  */
 @Composable
 fun spokenNamed(name: String, vararg parts: String?): String =

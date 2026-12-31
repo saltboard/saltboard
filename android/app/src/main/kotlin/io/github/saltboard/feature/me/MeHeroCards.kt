@@ -127,7 +127,8 @@ internal fun Vo2Card(
                     shapes = saltboardButtonShapes(),
                     contentPadding = PaddingValues(horizontal = TEXT_BUTTON_PADDING),
                     colors = ButtonDefaults.textButtonColors(contentColor = tone.content),
-                    // Its text starts where the texts above it do; the touch area reaches further out.
+                    // Its text starts where the texts above it do; the touch area reaches further
+                    // out.
                     modifier = Modifier.offset(x = -TEXT_BUTTON_PADDING)
                         .heightIn(min = SaltboardSizes.minTouchTarget),
                 ) {
@@ -164,9 +165,9 @@ private fun ChangeText(change: FitnessChange, tone: CardTone) {
 }
 
 /**
- * The estimates of [history] as dots, the typical values of its years as lines, what is what, and the
- * values of the years. The lines are what counts, so they have the text colour and the many dots
- * the quieter one.
+ * The estimates of [history] as dots, the typical values of its years as lines, what is what, and
+ * the values of the years. The lines are what counts, so they have the text colour and the many
+ * dots the quieter one.
  */
 @Composable
 private fun Vo2Chart(history: Vo2Years, tone: CardTone) {

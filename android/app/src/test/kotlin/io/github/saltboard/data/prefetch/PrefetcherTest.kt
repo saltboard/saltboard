@@ -42,8 +42,8 @@ class PrefetcherTest {
     private val focusDay = LocalDate.parse("2026-11-20")
 
     /**
-     * Fake repository side: each part is a "request" unless its key is cached; records what was fetched. A
-     * request takes [requestMillis] of virtual time, a cache hit none.
+     * Fake repository side: each part is a "request" unless its key is cached; records what was
+     * fetched. A request takes [requestMillis] of virtual time, a cache hit none.
      */
     private class FakeTarget(val partsPerItem: Int = 2, val requestMillis: Long = 1_000L) :
         PrefetchTarget {
@@ -182,7 +182,8 @@ class PrefetcherTest {
         val p = prefetcher(target)
         p.focus(PrefetchFocus.Day(focusDay))
         settle()
-        // Day −1 (2 parts) loaded, then the 429 on day +1 dropped everything else; nothing is retried.
+        // Day −1 (2 parts) loaded, then the 429 on day +1 dropped everything else; nothing is
+        // retried.
         assertEquals(2, target.fetched.size)
         assertTrue(p.queuedKeys.isEmpty())
     }
@@ -220,7 +221,8 @@ class PrefetcherTest {
         val other = PrefetchFocus.Day(LocalDate.parse("2026-10-01"))
         p.focus(PrefetchFocus.Day(focusDay))
         p.focus(other)
-        // The screen that reported the old focus leaves after the new one took over: nothing changes.
+        // The screen that reported the old focus leaves after the new one took over: nothing
+        // changes.
         p.clearFocus(PrefetchFocus.Day(focusDay))
         assertTrue(p.queuedKeys.isNotEmpty())
         p.clearFocus(other)
@@ -273,7 +275,9 @@ class PrefetcherTest {
         assertEquals(listOf("period/$previous/1"), target.fetched)
     }
 
-    /** Trends opens on the current week at once after Today: the warmed week comes after the days. */
+    /**
+     * Trends opens on the current week at once after Today: the warmed week comes after the days.
+     */
     @Test
     fun todayWarmsTheCurrentWeekAfterTheDays() = runTest {
         val target = FakeTarget(partsPerItem = 30)
@@ -342,7 +346,10 @@ class PrefetcherTest {
         assertTrue(target.fetched.any { it.startsWith("period/") })
     }
 
-    /** A swipe starts: the queue is dropped at once (only the part in flight finishes) until the next focus. */
+    /**
+     * A swipe starts: the queue is dropped at once (only the part in flight finishes) until the
+     * next focus.
+     */
     @Test
     fun pauseDropsTheQueueUntilTheNextFocus() = runTest {
         val target = FakeTarget()

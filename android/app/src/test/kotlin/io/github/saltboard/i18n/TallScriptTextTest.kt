@@ -50,8 +50,8 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * Sinhala and Tamil in the real system fonts (docs/ux-i18n.md 2.4): every letter of the strings has
- * a glyph, and the lines of every text style are high enough for the vowel signs above and below the
- * letters, so those of two lines never touch, nor the edge of a top bar.
+ * a glyph, and the lines of every text style are high enough for the vowel signs above and below
+ * the letters, so those of two lines never touch, nor the edge of a top bar.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -116,7 +116,9 @@ class TallScriptTextTest(private val language: String) {
         }
     }
 
-    /** The bar of the Share screen, whose title has two lines, and that of Settings, with its badge. */
+    /**
+     * The bar of the Share screen, whose title has two lines, and that of Settings, with its badge.
+     */
     @OptIn(ExperimentalMaterial3Api::class)
     @Test
     fun aTopBarHoldsTheSignsOfItsTitleAt200PercentFont() {

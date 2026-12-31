@@ -84,19 +84,23 @@ import io.github.saltboard.core.ui.translucent.LocalTranslucentChrome
  *
  * This file and `core/ui/theme/TypeRoles.kt` are the only ones that opt into
  * ExperimentalMaterial3ExpressiveApi (`ArchitectureRulesTest`). Here: the pull-to-refresh
- * loading-indicator colors, MaterialShapes, RoundedPolygon.toShape, Morph.toPath; the M3E menu wrappers live
- * here too so a menu API change also touches one file. Screens call these wrappers instead, so an API
- * change in material3 touches one file (design.md checklist 16).
+ * loading-indicator colors, MaterialShapes, RoundedPolygon.toShape, Morph.toPath; the M3E menu
+ * wrappers live here too so a menu API change also touches one file. Screens call these wrappers
+ * instead, so an API change in material3 touches one file (design.md checklist 16).
  *
- * Loading is the app's own "board riding a wave" animation (SurfWave, design.md "Surf art") in the M3E loading
- * indicator slots: same sizes, containers and colors as LoadingIndicator / ContainedLoadingIndicator / the pull-to-refresh
- * LoadingIndicator / LinearWavyProgressIndicator, motion from MaterialTheme.motionScheme, indeterminate progress
- * semantics, a still frame with "Remove animations".
+ * Loading is the app's own "board riding a wave" animation (SurfWave, design.md "Surf art") in the
+ * M3E loading indicator slots: same sizes, containers and colors as LoadingIndicator /
+ * ContainedLoadingIndicator / the pull-to-refresh LoadingIndicator / LinearWavyProgressIndicator,
+ * motion from MaterialTheme.motionScheme, indeterminate progress semantics, a still frame with
+ * "Remove animations".
  */
 
 // ---------------------------------------------------------------- loading
 
-/** Uncontained loading indicator (a board riding a wave, 48 dp by default). Use inside buttons and small inline slots. */
+/**
+ * Uncontained loading indicator (a board riding a wave, 48 dp by default). Use inside buttons and
+ * small inline slots.
+ */
 @Composable
 fun SaltboardLoadingIndicator(modifier: Modifier = Modifier, color: Color = Color.Unspecified) {
     SurfWave(
@@ -105,7 +109,10 @@ fun SaltboardLoadingIndicator(modifier: Modifier = Modifier, color: Color = Colo
     )
 }
 
-/** Contained loading indicator (the wave in a 48 dp primaryContainer circle): first load of a screen and "load more" rows. */
+/**
+ * Contained loading indicator (the wave in a 48 dp primaryContainer circle): first load of a screen
+ * and "load more" rows.
+ */
 @Composable
 fun SaltboardContainedLoadingIndicator(modifier: Modifier = Modifier) {
     Box(
@@ -124,7 +131,8 @@ fun SaltboardContainedLoadingIndicator(modifier: Modifier = Modifier) {
  * Pull-to-refresh with the M3E morphing-shape indicator. Fires one
  * `GestureThresholdActivate` haptic when the pull crosses the refresh threshold.
  *
- * @param indicatorTopPadding pushes the indicator down, e.g. below a map drawn under the status bar.
+ * @param indicatorTopPadding pushes the indicator down, e.g. below a map drawn under the status
+ *   bar.
  * @param topBarScroll a top bar that leaves with the content ([rememberTopBarScroll]): a drag down
  *   at the top of the list brings it back first and pulls after that.
  */
@@ -151,8 +159,9 @@ fun SaltboardPullToRefreshBox(
         modifier = modifier,
         state = state,
         indicator = {
-            // The M3E pull-to-refresh container (IndicatorBox: follows the pull, elevation, clip) as a 56 x 40 dp pill,
-            // with the wave inside: pulling raises the wave and the board, refreshing rides it.
+            // The M3E pull-to-refresh container (IndicatorBox: follows the pull, elevation, clip)
+            // as a 56 x 40 dp pill, with the wave inside: pulling raises the wave and the board,
+            // refreshing rides it.
             PullToRefreshDefaults.IndicatorBox(
                 state = state,
                 isRefreshing = isRefreshing,
@@ -199,9 +208,10 @@ fun SaltboardPullToRefreshBox(
 }
 
 /**
- * Background refresh bar: a board riding a full-width wavy line (the LinearWavyProgressIndicator slot and
- * colors: primary on a secondaryContainer track) under the top bar while cached data is shown and the network request runs. Not for user pulls (those show the pull-to-refresh indicator only). Fades with
- * the motion scheme's effects spec.
+ * Background refresh bar: a board riding a full-width wavy line (the LinearWavyProgressIndicator
+ * slot and colors: primary on a secondaryContainer track) under the top bar while cached data is
+ * shown and the network request runs. Not for user pulls (those show the pull-to-refresh indicator
+ * only). Fades with the motion scheme's effects spec.
  */
 @Composable
 fun SaltboardRefreshBar(visible: Boolean, modifier: Modifier = Modifier) {
@@ -246,9 +256,9 @@ fun saltboardShape(shape: SaltboardShape): Shape = when (shape) {
 
 /**
  * Activity type glyph: the type icon in its activity color on a 16% tint of it, clipped to
- * `Cookie9Sided`. The same glyph on Today, Activities and Activity detail. While [pressed] the cookie
- * morphs into a circle (`Morph` of the two `MaterialShapes`, the motion scheme's fast spatial spring) and
- * back on release; with "Remove animations" it snaps.
+ * `Cookie9Sided`. The same glyph on Today, Activities and Activity detail. While [pressed] the
+ * cookie morphs into a circle (`Morph` of the two `MaterialShapes`, the motion scheme's fast
+ * spatial spring) and back on release; with "Remove animations" it snaps.
  *
  * @param contentDescription null when the row already reads the activity type.
  * @param motif adds the sport's small surf-art accent at the bottom (water, lane rope, hills or
@@ -306,9 +316,9 @@ fun ActivityGlyph(
 }
 
 /**
- * [morph] at [progress] (0 = start shape, 1 = end shape) as a [Shape]. `MaterialShapes` are normalized to a
- * unit square, so the path is scaled to the layout size. The spring may overshoot slightly past 0..1; the
- * morph is clamped there.
+ * [morph] at [progress] (0 = start shape, 1 = end shape) as a [Shape]. `MaterialShapes` are
+ * normalized to a unit square, so the path is scaled to the layout size. The spring may overshoot
+ * slightly past 0..1; the morph is clamped there.
  */
 private class MorphShape(private val morph: Morph, private val progress: Float) : Shape {
     override fun createOutline(
@@ -346,13 +356,17 @@ fun SaltboardStateIcon(icon: ImageVector, modifier: Modifier = Modifier) {
 
 // ---------------------------------------------------------------- menus
 
-/** One entry of [SaltboardOverflowMenu]: [label] with a leading [icon]; the menu closes before [onClick] runs. */
+/**
+ * One entry of [SaltboardOverflowMenu]: [label] with a leading [icon]; the menu closes before
+ * [onClick] runs.
+ */
 data class SaltboardMenuItem(val label: String, val icon: ImageVector, val onClick: () -> Unit)
 
 /**
  * Overflow menu in the M3E style: the expressive menu popup with one rounded group
- * (`MenuDefaults.groupShape`) whose items take the segmented item shapes (`MenuDefaults.itemShape`), so
- * the first and last items follow the group's large corners. Anchor it next to the button that opens it.
+ * (`MenuDefaults.groupShape`) whose items take the segmented item shapes
+ * (`MenuDefaults.itemShape`), so the first and last items follow the group's large corners. Anchor
+ * it next to the button that opens it.
  */
 @Composable
 fun SaltboardOverflowMenu(

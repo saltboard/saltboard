@@ -9,7 +9,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Which sports are over ([SportsInUse]): neutral, and never a word about a break in all of them. */
+/**
+ * Which sports are over ([SportsInUse]): neutral, and never a word about a break in all of them.
+ */
 class SportsInUseTest {
     private val today = LocalDate.of(2026, 12, 24)
     private var nextId = 1L

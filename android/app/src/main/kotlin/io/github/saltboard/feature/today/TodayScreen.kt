@@ -76,14 +76,15 @@ private const val VISIBLE_REFRESH_MILLIS = 10 * 60_000L
 
 /**
  * TODAY (product.md "Today", docs/ux-period-navigation.md): the top bar (its title opens the
- * picker, ‹ › change the day), a day pager (swipe right for earlier days), pull-to-refresh, and the cards as
- * the person arranged them ([onArrange] opens the page for it). Each card loads on its own: its skeleton until its parts arrive, hidden when they have
- * no data, an inline Retry when they failed (android/docs/architecture.md section 3).
+ * picker, ‹ › change the day), a day pager (swipe right for earlier days), pull-to-refresh, and the
+ * cards as the person arranged them ([onArrange] opens the page for it). Each card loads on its
+ * own: its skeleton until its parts arrive, hidden when they have no data, an inline Retry when
+ * they failed (android/docs/architecture.md section 3).
  *
- * The same screen is the pushed Day screen of the Month calendar: [initialDate] is the day, [onBack] shows a
- * back arrow (the nav bar is hidden there). [reselectSignal] changes when the Today tab is tapped
- * again: it jumps to today, or scrolls to the top when already there. [message] says in the screen's
- * snackbar what led here.
+ * The same screen is the pushed Day screen of the Month calendar: [initialDate] is the day,
+ * [onBack] shows a back arrow (the nav bar is hidden there). [reselectSignal] changes when the
+ * Today tab is tapped again: it jumps to today, or scrolls to the top when already there. [message]
+ * says in the screen's snackbar what led here.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -211,8 +212,9 @@ fun TodayScreen(
                 // The update card (ADR 0011) only on the Today tab, never on a pushed day.
                 updateBanner = if (onBack == null) updateBanner else null,
             )
-            // One refresh indicator at a time: a user pull shows the pull-to-refresh indicator only,
-            // a refresh of shown data started by the app shows the wavy bar under the top bar.
+            // One refresh indicator at a time: a user pull shows the pull-to-refresh indicator
+            // only, a refresh of shown data started by the app shows the wavy bar under the top
+            // bar.
             SaltboardRefreshBar(
                 visible = state.content.isRefreshing && !state.isUserRefresh,
                 modifier = Modifier.align(Alignment.TopCenter),
@@ -250,7 +252,8 @@ private fun DayPager(
     onShowPage: (Int) -> Unit,
     updateBanner: (@Composable () -> Unit)? = null,
 ) {
-    // The goal bar fills once per day: on the first show of today, not on swipes, scroll-back or refresh.
+    // The goal bar fills once per day: on the first show of today, not on swipes, scroll-back or
+    // refresh.
     var filledOn by rememberSaveable { mutableStateOf("") }
     // Above the pages: one wait for the clock serves them all, and a page has its light at once.
     val beach = rememberBeachScene()
@@ -286,8 +289,8 @@ private fun DayPager(
                     updateBanner = updateBanner,
                 )
             } else {
-                // A neighbouring day already built (prefetched or seen before) is drawn during the swipe;
-                // only a day with nothing cached shows the skeleton.
+                // A neighbouring day already built (prefetched or seen before) is drawn during the
+                // swipe; only a day with nothing cached shows the skeleton.
                 val neighbour = state.neighbours[pageDate]
                 if (neighbour != null) {
                     DayContent(

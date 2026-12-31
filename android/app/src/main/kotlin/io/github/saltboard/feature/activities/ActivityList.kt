@@ -112,7 +112,8 @@ internal fun ActivityList(
             if (state.isLoadingMore) {
                 item(key = "loading-more", contentType = "footer") { LoadingMore() }
             }
-            // After the last page: the end line and the tonal "end of the beach" (docs/ux-art.md §2).
+            // After the last page: the end line and the tonal "end of the beach" (docs/ux-art.md
+            // §2).
             if (state.endReached && !state.isLoadingMore) {
                 item(key = END_KEY, contentType = "end") {
                     ListEnd(
@@ -282,7 +283,9 @@ private fun LoadingMore() {
     }
 }
 
-/** The list while its first page loads: the header of a month and rows in the size they will have. */
+/**
+ * The list while its first page loads: the header of a month and rows in the size they will have.
+ */
 @Composable
 internal fun ActivityListSkeleton() {
     val label = loadingText(stringResource(R.string.nav_activities))

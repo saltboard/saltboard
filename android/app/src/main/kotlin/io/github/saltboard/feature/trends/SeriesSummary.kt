@@ -12,8 +12,8 @@ data class SeriesSummary(
 ) {
     companion object {
         /**
-         * The summary of [values], one per day of [days]; null when fewer than two days have a value,
-         * as one day is neither high nor low.
+         * The summary of [values], one per day of [days]; null when fewer than two days have a
+         * value, as one day is neither high nor low.
          */
         fun of(days: List<LocalDate>, values: List<Double?>): SeriesSummary? {
             val known = days.zip(values).mapNotNull { (day, value) -> value?.let { it to day } }

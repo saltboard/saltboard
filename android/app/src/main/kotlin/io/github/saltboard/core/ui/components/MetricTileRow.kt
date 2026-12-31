@@ -30,8 +30,8 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.windowWidthDp
 
 /**
- * What the tiles of one [MetricTileRow] or [MetricTilePair] share. The tiles of a pair have the room
- * for a [large] badge and number.
+ * What the tiles of one [MetricTileRow] or [MetricTilePair] share. The tiles of a pair have the
+ * room for a [large] badge and number.
  */
 class TileRowScope internal constructor(
     internal val form: TileForm,
@@ -81,10 +81,10 @@ fun MetricTileRow(modifier: Modifier = Modifier, content: @Composable TileRowSco
 }
 
 /**
- * [MetricTileRow] for two tiles, each half as wide as the screen. The labels stand beside the badges
- * while the widest of [labels] fits there on one line, else both go under them ([CompactLayout.pairForm]),
- * so the numbers of the two always line up and no metric name is ever cut or broken. One label is one
- * tile, which then has the whole width ([CompactLayout.aloneForm]).
+ * [MetricTileRow] for two tiles, each half as wide as the screen. The labels stand beside the
+ * badges while the widest of [labels] fits there on one line, else both go under them
+ * ([CompactLayout.pairForm]), so the numbers of the two always line up and no metric name is ever
+ * cut or broken. One label is one tile, which then has the whole width ([CompactLayout.aloneForm]).
  */
 @Composable
 fun MetricTilePair(

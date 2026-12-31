@@ -12,8 +12,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Laps, pool lengths, workout steps and computed per-km splits from the synthetic FIT files written by
- * fixtures/fit/make_synthetic_fit.py (made-up activities in the open sea).
+ * Laps, pool lengths, workout steps and computed per-km splits from the synthetic FIT files written
+ * by fixtures/fit/make_synthetic_fit.py (made-up activities in the open sea).
  */
 class FitLapsTest {
     private fun parse(name: String): ActivityRuns {

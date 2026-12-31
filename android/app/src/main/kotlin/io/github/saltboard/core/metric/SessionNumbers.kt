@@ -120,7 +120,9 @@ fun outingBests(parts: List<SessionNumbers>): OutingBests {
 private fun waveTotal(parts: List<SessionNumbers>): Int? =
     parts.sumOrNull { it.waves?.toDouble() }?.toInt()
 
-/** Whether [part] counts for the speed of an outing with [waves]: with waves, only one with some. */
+/**
+ * Whether [part] counts for the speed of an outing with [waves]: with waves, only one with some.
+ */
 private fun rides(part: SessionNumbers, waves: Int?): Boolean =
     (waves ?: 0) == 0 || (part.waves ?: 0) > 0
 

@@ -131,8 +131,8 @@ private val BuildChannel.descriptionRes: Int
 /**
  * The one card surface of the app (design.md §2.1, §2.3: filled Card, the neutral card's colours,
  * large shape). Every screen uses this so Today, Trends, detail and Settings look the same.
- * [tone] fills it with a topic's block or the hero's colour, within the colour budget (§1). It has a
- * border with the system's high contrast settings, as every card drawn elsewhere has.
+ * [tone] fills it with a topic's block or the hero's colour, within the colour budget (§1). It has
+ * a border with the system's high contrast settings, as every card drawn elsewhere has.
  */
 @Composable
 fun SaltboardCard(
@@ -153,7 +153,10 @@ fun SaltboardCard(
     )
 }
 
-/** First load without cache: 3 skeleton cards (design.md 4). Highest blocks show on the neutral card. */
+/**
+ * First load without cache: 3 skeleton cards (design.md 4). Highest blocks show on the neutral
+ * card.
+ */
 @Composable
 fun SkeletonCards(modifier: Modifier = Modifier) {
     val block = MaterialTheme.colorScheme.surfaceContainerHighest
@@ -175,12 +178,13 @@ fun SkeletonCards(modifier: Modifier = Modifier) {
 }
 
 /**
- * Empty / error state used on every screen: the icon in an expressive shape container ([SaltboardStateIcon]),
- * bodyLarge text and an optional button that morphs on press.
+ * Empty / error state used on every screen: the icon in an expressive shape container
+ * ([SaltboardStateIcon]), bodyLarge text and an optional button that morphs on press.
  * Fills the width; wrap it in a full-size centered Box for a full-screen state.
  *
- * @param postcard true for empty states (no data, filtered list, first sync): with "Surf art" on, the surf postcard
- *   replaces the icon (docs/ux-art.md §2). Errors keep the icon (they stay plain).
+ * @param postcard true for empty states (no data, filtered list, first sync): with "Surf art" on,
+ *   the surf postcard replaces the icon (docs/ux-art.md §2). Errors keep the icon (they stay
+ *   plain).
  */
 @Composable
 fun SaltboardStateView(
@@ -216,8 +220,8 @@ fun GarminException?.stateIcon(): ImageVector =
 /**
  * Number in [numberStyle] followed by a smaller, regular-weight unit in [unitColor]
  * (design.md 2.2).
- * The number span carries no absolute size: render it with `style = numberStyle`, so auto-size can shrink it.
- * The unit is sized relative to the number, so it shrinks with it.
+ * The number span carries no absolute size: render it with `style = numberStyle`, so auto-size can
+ * shrink it. The unit is sized relative to the number, so it shrinks with it.
  */
 @Composable
 fun numberWithUnit(
@@ -285,8 +289,8 @@ private fun unitSpan(numberStyle: TextStyle, unitStyle: TextStyle): SpanStyle {
 }
 
 /**
- * A hero or tile number that never truncates (design.md 8): one line, shrinking step by step down to
- * [minFontSize] when the text does not fit (large font scales, narrow tiles).
+ * A hero or tile number that never truncates (design.md 8): one line, shrinking step by step down
+ * to [minFontSize] when the text does not fit (large font scales, narrow tiles).
  */
 @Composable
 fun AutoSizeNumber(
@@ -335,9 +339,9 @@ internal data class AutoSizeRange(val min: TextUnit, val max: TextUnit) {
 enum class ChangeDirection { Up, Down, Same }
 
 /**
- * Arrow icon + "signed number · Word", in one color (health.md 6: never color alone). The single change
- * indicator of the app, so the same delta looks and reads the same everywhere. The icon grows with the
- * font and stands at the first line of a [text] that takes several.
+ * Arrow icon + "signed number · Word", in one color (health.md 6: never color alone). The single
+ * change indicator of the app, so the same delta looks and reads the same everywhere. The icon
+ * grows with the font and stands at the first line of a [text] that takes several.
  */
 @Composable
 fun ChangeIndicator(

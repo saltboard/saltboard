@@ -160,7 +160,9 @@ class ShareSceneBottomRowRenderTest {
         const val TAG = "share-card"
         const val TOLERANCE = 2
 
-        /** The panel's side padding, free of text, and the height its rounded corners take at most. */
+        /**
+         * The panel's side padding, free of text, and the height its rounded corners take at most.
+         */
         const val PANEL_PADDING_PX = 54
         const val PANEL_CORNER_PX = 90
 

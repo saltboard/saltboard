@@ -17,7 +17,10 @@ import kotlin.math.floor
 
 /** The backdrop family of a sport scene. [Tropical] is the default surf look (palms, warm sea). */
 enum class SceneSetting(
-    /** The place that a person chose for the image; null for the settings that [SceneClassifier] picks. */
+    /**
+     * The place that a person chose for the image; null for the settings that [SceneClassifier]
+     * picks.
+     */
     val place: ScenePlace? = null,
 ) {
     Tropical,
@@ -32,8 +35,8 @@ enum class SceneSetting(
     Winter,
 
     /**
-     * A coast in winter: for the water sports the open sea and its waves under a cold sky, with snowy
-     * islands. The sports on land have the same scene as in [Winter].
+     * A coast in winter: for the water sports the open sea and its waves under a cold sky, with
+     * snowy islands. The sports on land have the same scene as in [Winter].
      */
     WinterCoast,
 
@@ -71,9 +74,9 @@ enum class SceneSetting(
 }
 
 /**
- * A place that a person can choose for the image instead of the one that [SceneClassifier] works out
- * (docs/ux-art.md §7.8). The app never picks one: it cannot tell a city, a forest or a park from the
- * countryside.
+ * A place that a person can choose for the image instead of the one that [SceneClassifier] works
+ * out (docs/ux-art.md §7.8). The app never picks one: it cannot tell a city, a forest or a park
+ * from the countryside.
  */
 enum class ScenePlace {
     /** A promenade by a river with a skyline on the other bank. */
@@ -101,7 +104,10 @@ enum class SceneRegion {
     Desert,
 }
 
-/** Lookup in the generated region grid ([SceneRegionRuns]): decoded once into run starts and classes. */
+/**
+ * Lookup in the generated region grid ([SceneRegionRuns]): decoded once into run starts and
+ * classes.
+ */
 object SceneRegions {
     private const val COLUMNS = 360 * SCENE_REGION_CELLS_PER_DEGREE
     private const val ROWS = 180 * SCENE_REGION_CELLS_PER_DEGREE
@@ -145,7 +151,9 @@ object SceneRegions {
         return SceneRegion.entries[t.classes[i].toInt()]
     }
 
-    /** The share of water in the [km] straight to the west of [lat], [lon]: from 0 (all land) to 1. */
+    /**
+     * The share of water in the [km] straight to the west of [lat], [lon]: from 0 (all land) to 1.
+     */
     fun waterToTheWest(lat: Double, lon: Double, km: Double): Double {
         val cellKm = KM_PER_DEGREE * cos(Math.toRadians(abs(lat).coerceAtMost(MAX_LAT))) /
             SCENE_REGION_CELLS_PER_DEGREE
@@ -198,8 +206,8 @@ object SceneClassifier {
     private const val RISE_TO_EQUATOR = 150.0
 
     /**
-     * When snow usually lies: poleward of [seaLat] in air from the sea and of [landLat] in air from the
-     * land down to sea level, and at [meetingM] metres at [MEETING_LAT].
+     * When snow usually lies: poleward of [seaLat] in air from the sea and of [landLat] in air from
+     * the land down to sea level, and at [meetingM] metres at [MEETING_LAT].
      */
     private enum class SnowSeason(val seaLat: Double, val landLat: Double, val meetingM: Double) {
         /** December to February. */
@@ -215,7 +223,9 @@ object SceneClassifier {
         Spring(66.0, 62.0, 2800.0),
     }
 
-    /** The season of [date], half a year later in the [south]; null when there is no snow to expect. */
+    /**
+     * The season of [date], half a year later in the [south]; null when there is no snow to expect.
+     */
     private fun season(date: LocalDate, south: Boolean): SnowSeason? =
         when (if (south) (date.monthValue + 5) % 12 + 1 else date.monthValue) {
             12, 1, 2 -> SnowSeason.Winter
@@ -299,8 +309,8 @@ object SceneClassifier {
 
 /**
  * Whether [setting] changes [motif]'s art: the land sports get their own scenes, the water sports
- * and open water the water and the horizon of the setting; indoor sports ([SportMotif.isIndoor]: the gym, the pool, the halls) and
- * the tropical setting look the same everywhere.
+ * and open water the water and the horizon of the setting; indoor sports ([SportMotif.isIndoor]:
+ * the gym, the pool, the halls) and the tropical setting look the same everywhere.
  */
 fun sceneChanges(motif: SportMotif, setting: SceneSetting): Boolean = when {
     setting == SceneSetting.Tropical -> false
@@ -324,8 +334,8 @@ fun choosablePlaces(motif: SportMotif?, auto: SceneSetting): List<ScenePlace> =
     ScenePlace.entries.filter { placeSetting(motif, auto, it) != null }
 
 /**
- * The setting the art of [motif] uses: the [place] that the person chose, where the sport has it; else
- * the tropical scene in "Surf mode" and the [auto] one without it.
+ * The setting the art of [motif] uses: the [place] that the person chose, where the sport has it;
+ * else the tropical scene in "Surf mode" and the [auto] one without it.
  */
 fun effectiveSceneSetting(
     motif: SportMotif?,

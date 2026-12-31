@@ -116,7 +116,9 @@ class PeriodComparison(
     private fun List<Double?>.whereKnown(other: List<Double?>): List<Double?> =
         mapIndexed { i, value -> value.takeIf { i > other.lastIndex || other[i] != null } }
 
-    /** At least half of the days, as everywhere two times are compared (docs/health.md section 2). */
+    /**
+     * At least half of the days, as everywhere two times are compared (docs/health.md section 2).
+     */
     private fun List<Double?>.isEnough(): Boolean = 2 * count { it != null } >= size
 }
 

@@ -85,8 +85,8 @@ private fun percentText(delta: Double): String = unbroken(
 
 /**
  * "Mon–Tue: 34% less than the week before": the [change] of [days], completed days of the shown
- * period, against the same days of the period before. A period that is over and was worn whole names
- * no days. One whole sentence per case, so every language orders its words itself.
+ * period, against the same days of the period before. A period that is over and was worn whole
+ * names no days. One whole sentence per case, so every language orders its words itself.
  */
 @Composable
 internal fun comparisonSentence(
@@ -143,7 +143,9 @@ internal fun samePeriodSentence(days: ComparedDays, summary: TrendsSummary): Str
     }
 }
 
-/** "1 of 2 full days at goal", or null without a goal or a day to count ([StepsStats.daysAtGoal]). */
+/**
+ * "1 of 2 full days at goal", or null without a goal or a day to count ([StepsStats.daysAtGoal]).
+ */
 @Composable
 internal fun daysAtGoalText(steps: StepsStats, isComplete: Boolean): String? {
     if (steps.goalDays == 0) return null

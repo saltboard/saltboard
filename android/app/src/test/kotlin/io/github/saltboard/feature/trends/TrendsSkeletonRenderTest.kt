@@ -198,7 +198,10 @@ class TrendsSkeletonRenderTest {
         const val REAL = "real"
         const val SKELETON = "skeleton"
 
-        /** The cards whose skeleton has a fixed number of lines; the sports have as many as there are. */
+        /**
+         * The cards whose skeleton has a fixed number of lines; the sports have as many as there
+         * are.
+         */
         val SKELETONS = listOf(
             TrendsCard.Steps,
             TrendsCard.OnFoot,

@@ -14,7 +14,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The curves between the points of a scene's outlines: nobody sees a corner in a full-size image. */
+/**
+ * The curves between the points of a scene's outlines: nobody sees a corner in a full-size image.
+ */
 class SceneOutlineTest {
     private val scenes = SportMotif.entries.flatMap { motif ->
         sceneSettings(motif).map { Triple(motif, it, sportArtScene(motif, it)) }
@@ -170,7 +172,9 @@ class SceneOutlineTest {
         /** Viewport units: about a third of a pixel at the largest scale of a share image. */
         const val ROUND = 0.08f
 
-        /** The radius of the moon and the half width of its inner edge (design/sport-art/sky.py). */
+        /**
+         * The radius of the moon and the half width of its inner edge (design/sport-art/sky.py).
+         */
         const val MOON_R = 9f
         const val INNER = 0.28f
 

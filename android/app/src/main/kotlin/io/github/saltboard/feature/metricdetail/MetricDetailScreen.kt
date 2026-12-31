@@ -76,11 +76,12 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
 /**
- * METRIC DETAIL (docs/ux-metric-detail.md): hero value with Garmin's qualifier or the change vs usual, the Day
- * chart (intraday), the History card (a 7D/30D/90D/1Y range selector under its title, then the chart ending on
- * the selected date with a "Show day" action), min/avg/max of the range and an explanation. Pushed on the current tab's stack.
- * The days page through the shared period pager ([SaltboardPeriodPager], as Today): a swipe, the
- * arrows and the picker change the day; the neighbouring days are drawn from memory and the cache.
+ * METRIC DETAIL (docs/ux-metric-detail.md): hero value with Garmin's qualifier or the change vs
+ * usual, the Day chart (intraday), the History card (a 7D/30D/90D/1Y range selector under its
+ * title, then the chart ending on the selected date with a "Show day" action), min/avg/max of the
+ * range and an explanation. Pushed on the current tab's stack. The days page through the shared
+ * period pager ([SaltboardPeriodPager], as Today): a swipe, the arrows and the picker change the
+ * day; the neighbouring days are drawn from memory and the cache.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -332,8 +333,8 @@ private fun LazyListScope.historyItems(
     showWeight: Boolean,
 ) {
     val metric = state.metric
-    // The range selector, the chart and the range's stats live in one History card (ux-metric-detail.md), so the
-    // card stays (loading / empty) when a range has no values.
+    // The range selector, the chart and the range's stats live in one History card
+    // (ux-metric-detail.md), so the card stays (loading / empty) when a range has no values.
     if (metric.isFitnessEstimate) {
         item(key = "history") {
             FitnessHistoryCard(

@@ -46,10 +46,11 @@ fun translucentQuality(
 
 /**
  * The one place that decides how see-through and how blurred the bars are. The top bars and the
- * floating tab bar are on the screen together and share this material, in both themes: a change here
- * changes them all. Never give one bar a value of its own (BarMaterialRulesTest). After changing a
- * number, run TranslucentMaterialTest, which names the limits (the contrast of the subtitle, the tab
- * labels and the pill), and update docs/translucent-bars.md ("Change the material").
+ * floating tab bar are on the screen together and share this material, in both themes: a change
+ * here changes them all. Never give one bar a value of its own (BarMaterialRulesTest). After
+ * changing a number, run TranslucentMaterialTest, which names the limits (the contrast of the
+ * subtitle, the tab labels and the pill), and update docs/translucent-bars.md ("Change the
+ * material").
  *
  * The numbers are kept out of the composables so that the contrast can be tested. Only
  * [TranslucentBackground] draws with them.
@@ -62,8 +63,8 @@ fun translucentQuality(
  */
 object TranslucentMaterial {
     /**
-     * Blur radius of the backdrop, dp (Android's blur radius; converted to px): text behind a bar is
-     * a smudge that does not compete with the bar's own.
+     * Blur radius of the backdrop, dp (Android's blur radius; converted to px): text behind a bar
+     * is a smudge that does not compete with the bar's own.
      */
     const val BLUR_RADIUS_DP = 30f
 
@@ -72,8 +73,8 @@ object TranslucentMaterial {
 
     /**
      * The share of the brightness range that the content keeps. The light theme lifts it by the
-     * rest, so white stays white; the dark theme does not, so black stays black. It keeps a subtitle
-     * at least 4.51:1 from the bar over every content; at 0.75 Calm's falls to 4.47:1.
+     * rest, so white stays white; the dark theme does not, so black stays black. It keeps a
+     * subtitle at least 4.51:1 from the bar over every content; at 0.75 Calm's falls to 4.47:1.
      */
     const val BAND = 0.74f
 

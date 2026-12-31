@@ -103,7 +103,8 @@ data class ActivityTotals(
 
         /**
          * Active calories: total minus the resting (BMR) part. Null when a value is missing or
-         * invalid (resting <= 0, resting > total, active <= 0), never coerced to 0 (ux-activity-extras.md §6).
+         * invalid (resting <= 0, resting > total, active <= 0), never coerced to 0
+         * (ux-activity-extras.md §6).
          */
         fun activeCalories(total: Double?, bmr: Double?): Double? {
             if (total == null || bmr == null) return null

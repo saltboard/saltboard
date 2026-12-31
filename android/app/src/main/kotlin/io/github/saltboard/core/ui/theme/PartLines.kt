@@ -31,8 +31,8 @@ object PartLines {
 
     /**
      * The marks of a piece of the line of the part at [index], each from its start to its end in
-     * multiples of the line's width: as many whole dashes and dots as fit into [length], or all of it
-     * for a solid line. Round caps reach half a width further on both sides.
+     * multiples of the line's width: as many whole dashes and dots as fit into [length], or all of
+     * it for a solid line. Round caps reach half a width further on both sides.
      */
     fun marks(index: Int, length: Float): List<ClosedFloatingPointRange<Float>> {
         val dashes = dashes(index) ?: return listOf(0f..length)

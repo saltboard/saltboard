@@ -117,9 +117,10 @@ private fun momentText(moment: LocalDateTime, sameDay: Boolean): String {
 }
 
 /**
- * Smart auto-refresh trigger: calls [onRefreshIfStale] every time the screen becomes visible (app back in the
- * foreground, screen on, tab switch, back from a pushed screen) and then every [periodicMillis] while it stays
- * visible (null = only on resume). The callback decides whether anything is stale.
+ * Smart auto-refresh trigger: calls [onRefreshIfStale] every time the screen becomes visible (app
+ * back in the foreground, screen on, tab switch, back from a pushed screen) and then every
+ * [periodicMillis] while it stays visible (null = only on resume). The callback decides whether
+ * anything is stale.
  */
 @Composable
 fun AutoRefreshEffect(periodicMillis: Long? = null, onRefreshIfStale: () -> Unit) {

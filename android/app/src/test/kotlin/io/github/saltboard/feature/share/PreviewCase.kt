@@ -18,7 +18,10 @@ data class PreviewCase(
     val surfMode: Boolean = false,
     /** The phone's dark mode, which "Match theme" follows. */
     val darkTheme: Boolean = false,
-    /** Where the activity was, or the chosen place; null is the setting without a position (the sport's own). */
+    /**
+     * Where the activity was, or the chosen place; null is the setting without a position (the
+     * sport's own).
+     */
     val scene: SceneSetting? = null,
     /** "Surf art": the sport's scene; the generic backdrop without it. */
     val surfArt: Boolean = true,
@@ -30,11 +33,13 @@ data class PreviewCase(
     /** "Show activity name". */
     val showName: Boolean = false,
     /**
-     * The hour (0 to 23) in the middle of the activity on the clock of its place, which picks the light
-     * of the style "Time of day": the synthetic activities have no position.
+     * The hour (0 to 23) in the middle of the activity on the clock of its place, which picks the
+     * light of the style "Time of day": the synthetic activities have no position.
      */
     val hour: Int = DEFAULT_HOUR,
-    /** The run is the one around the marina of the invented town ([townRun]), on that town's map. */
+    /**
+     * The run is the one around the marina of the invented town ([townRun]), on that town's map.
+     */
     val inTown: Boolean = false,
 ) {
     /** What the case shows, for the messages of the tests. */

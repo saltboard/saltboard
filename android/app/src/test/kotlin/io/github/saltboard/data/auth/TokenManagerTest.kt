@@ -14,7 +14,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 
-/** Where [TokenManager] takes a token from, when it exchanges the key again, sign-in and sign-out. */
+/**
+ * Where [TokenManager] takes a token from, when it exchanges the key again, sign-in and sign-out.
+ */
 class TokenManagerTest {
     private var now = 1_000_000_000L
     private var exchanges = 0

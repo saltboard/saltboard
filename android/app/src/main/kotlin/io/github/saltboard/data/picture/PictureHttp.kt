@@ -41,12 +41,13 @@ sealed interface PictureAnswer {
  * fixed list of hosts (`privacy/hosts.txt`, ADR 0022). Only a [PictureAddress] gets in, and only
  * `ProfilePictureStore` holds one, while the setting is on.
  *
- * The [client] ([client]) is its own and shares nothing with the Garmin clients: no key or token, no
- * cookies, no cache, no log. The request names neither the app nor the person: it has OkHttp's
+ * The [client] ([client]) is its own and shares nothing with the Garmin clients: no key or token,
+ * no cookies, no cache, no log. The request names neither the app nor the person: it has OkHttp's
  * ordinary User-Agent, the accepted types and nothing else.
  *
- * Every redirect, at most [MAX_REDIRECTS], is checked like the first address. The file is read up to
- * [MAX_BYTES], whatever length the server claims, and everything together ends after [totalMillis].
+ * Every redirect, at most [MAX_REDIRECTS], is checked like the first address. The file is read up
+ * to [MAX_BYTES], whatever length the server claims, and everything together ends after
+ * [totalMillis].
  *
  * A phone that sends its traffic through a proxy does not load the picture: the app could not see
  * which address the proxy connects to, and going around it would undo the person's choice.

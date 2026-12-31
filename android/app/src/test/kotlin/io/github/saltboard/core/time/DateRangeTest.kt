@@ -61,7 +61,8 @@ class DateRangeTest {
         val b = DateRange(d("2026-11-04"), d("2026-12-02"))
         val ca = a.alignedChunks(28)
         val cb = b.alignedChunks(28)
-        // Every bucket is 28 days, starts on an epoch-day multiple of 28 and the buckets cover the range.
+        // Every bucket is 28 days, starts on an epoch-day multiple of 28 and the buckets cover the
+        // range.
         (ca + cb).forEach {
             assertEquals(0L, Math.floorMod(it.start.toEpochDay(), 28L))
             assertEquals(27L, it.endInclusive.toEpochDay() - it.start.toEpochDay())

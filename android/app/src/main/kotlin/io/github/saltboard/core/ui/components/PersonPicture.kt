@@ -65,7 +65,8 @@ fun PersonPicture(modifier: Modifier = Modifier) {
 /**
  * The own profile [picture] as the icon of the Me tab, [size] like every other icon. The pill and
  * the label say whether the tab is selected, as for every other tab. A [ring], where there is one,
- * lifts the picture off a strong pill; it lies inside [size], so nothing moves when it comes or goes.
+ * lifts the picture off a strong pill; it lies inside [size], so nothing moves when it comes or
+ * goes.
  */
 @Composable
 fun PersonTabPicture(picture: ImageBitmap, size: Dp, ring: Color?) {

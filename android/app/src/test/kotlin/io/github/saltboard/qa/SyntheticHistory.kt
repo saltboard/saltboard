@@ -50,7 +50,9 @@ private const val NINE_DAYS = 9L
 private const val THREE_WEEKS = 20L
 private const val HISTORY_YEARS = 3L
 
-/** The day the account is seen on in a render of [today]: the first and the last day of a period. */
+/**
+ * The day the account is seen on in a render of [today]: the first and the last day of a period.
+ */
 internal fun QaDataSet.seenOn(today: LocalDate): LocalDate = when (this) {
     QaDataSet.FirstDayOfWeek -> DateRange.isoWeek(today).start
 

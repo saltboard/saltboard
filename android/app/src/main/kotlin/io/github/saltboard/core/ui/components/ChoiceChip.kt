@@ -12,7 +12,8 @@ import io.github.saltboard.core.ui.haptics.choosing
  * A [FilterChip] that is a choice: a tap that changes it ticks (android/docs/design.md §8). A chip
  * that opens a sheet is a plain [FilterChip].
  *
- * @param canUndo a tap on the [selected] chip takes the choice back; without it, it changes nothing.
+ * @param canUndo a tap on the [selected] chip takes the choice back; without it, it changes
+ *   nothing.
  */
 @Composable
 fun ChoiceChip(

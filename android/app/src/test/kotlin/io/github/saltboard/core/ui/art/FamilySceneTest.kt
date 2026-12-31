@@ -99,7 +99,8 @@ class FamilySceneTest {
 
     @Test
     fun theWallsOfTheSquashCourtEndUnderACeilingAcrossTheWholePicture() {
-        // The share image stretches the scene's top row upwards: a wall in it would run up behind the map.
+        // The share image stretches the scene's top row upwards: a wall in it would run up behind
+        // the map.
         val top = sportArtScene(SportMotif.Squash, SceneSetting.Tropical).layers
             .map { layer -> layer.rings().flatten() }
             .last { points -> points.any { it.y <= 0f } }

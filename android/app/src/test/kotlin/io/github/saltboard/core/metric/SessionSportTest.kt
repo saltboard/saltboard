@@ -6,7 +6,10 @@ package io.github.saltboard.core.metric
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Which numbers a sport leads with, on its detail and on the shared image (docs/ux-activity-extras.md 3.2). */
+/**
+ * Which numbers a sport leads with, on its detail and on the shared image
+ * (docs/ux-activity-extras.md 3.2).
+ */
 class SessionSportTest {
     private fun assertSport(expected: SessionSport, vararg types: String) =
         types.forEach { assertEquals(it, expected, SessionSport.of(it)) }

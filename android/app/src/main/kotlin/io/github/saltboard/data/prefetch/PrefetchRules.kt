@@ -13,9 +13,9 @@ import io.github.saltboard.data.repository.PrefetchFocus
  *
  * The goal: when the app opens, everything near what the user will look at is
  * loaded before they swipe. Today warms, in order: the neighbouring days, the current and previous
- * week, the current and previous month; Trends prefetches the neighbours of the shown period and the
- * period of its other length; a metric detail prefetches the one request of its neighbouring days;
- * Me the rest of the usual years of VO2max and the past its other cards need.
+ * week, the current and previous month; Trends prefetches the neighbours of the shown period and
+ * the period of its other length; a metric detail prefetches the one request of its neighbouring
+ * days; Me the rest of the usual years of VO2max and the past its other cards need.
  * There is no request budget: the key is the user's own, no rate limit is known,
  * settled data is cached for good (the warm-up costs its requests once), and any HTTP 429 stops all
  * prefetch until the shared cooldown ends.

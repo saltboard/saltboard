@@ -175,8 +175,8 @@ fun rowTitle(metric: DetailMetric): String = stringResource(
 )
 
 /**
- * Glyph, [title] over [detail], and [value] at the end where there is one ([MetricListRow]). Without
- * a [metric] the row is about the time of the activities.
+ * Glyph, [title] over [detail], and [value] at the end where there is one ([MetricListRow]).
+ * Without a [metric] the row is about the time of the activities.
  */
 @Composable
 fun MetricTextRow(

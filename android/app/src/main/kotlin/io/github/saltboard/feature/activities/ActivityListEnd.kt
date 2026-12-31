@@ -88,10 +88,10 @@ internal fun ListEnd(oldest: YearMonth?, filtered: Boolean, minHeightPx: Int, bl
 
 /**
  * Minimum height (px) of the end-of-list item so that a short list fills its viewport: the
- * viewport minus the list's [paddingPx] and every other item, when all items are laid out (the first
- * visible is item 0 and every item is visible). 0 for a list longer than the viewport, where the
- * item keeps its natural height and scrolls after the last row. [visible] holds (is the end item,
- * size px) for each visible item.
+ * viewport minus the list's [paddingPx] and every other item, when all items are laid out (the
+ * first visible is item 0 and every item is visible). 0 for a list longer than the viewport, where
+ * the item keeps its natural height and scrolls after the last row. [visible] holds (is the end
+ * item, size px) for each visible item.
  */
 internal fun listEndMinHeightPx(
     viewportPx: Int,

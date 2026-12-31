@@ -18,8 +18,9 @@ import org.junit.Test
 
 /**
  * Parses trimmed Personal API responses (src/test/resources/fixtures, from fixtures/personal-api).
- * Real response shapes with synthetic values from `tools/generate_fixtures.py` (`android/docs/architecture.md` §6):
- * an invented person in March 2031, fake ids, made-up GPS loops.
+ * Real response shapes with synthetic values from `tools/generate_fixtures.py`
+ * (`android/docs/architecture.md` §6): an invented person in March 2031, fake ids, made-up GPS
+ * loops.
  */
 class ModelParsingTest {
 

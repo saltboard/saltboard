@@ -124,10 +124,10 @@ fun SaltboardHorizontalPager(
 }
 
 /**
- * Leaves a page out of the layout while none of it is [inSight], which keeps the keyboard's focus on
- * the shown page: a pager lays out its next page when the focus is on the last item, so the Tab key
- * would go on to the day before and never reach the tab bar. The other pages have the arrows of the
- * top bar.
+ * Leaves a page out of the layout while none of it is [inSight], which keeps the keyboard's focus
+ * on the shown page: a pager lays out its next page when the focus is on the last item, so the Tab
+ * key would go on to the day before and never reach the tab bar. The other pages have the arrows of
+ * the top bar.
  */
 private fun Modifier.placedWhile(inSight: State<Boolean>): Modifier =
     layout { measurable, constraints ->

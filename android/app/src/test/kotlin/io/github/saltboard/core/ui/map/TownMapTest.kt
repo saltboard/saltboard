@@ -128,7 +128,10 @@ class TownMapTest {
         }
     }
 
-    /** Also of a card that is lower because the text under it is taller: down to 280 px (`shareTopHeight`). */
+    /**
+     * Also of a card that is lower because the text under it is taller: down to 280 px
+     * (`shareTopHeight`).
+     */
     @Test
     fun theMapOfTheShareCardLiesInTheDrawing() {
         ShareFormat.entries.forEach { format ->
@@ -226,8 +229,8 @@ class TownMapTest {
     }
 
     /**
-     * The app always names the sources of its map: neither the credit of the renders nor a map under
-     * the stand-in exists in what it is built from.
+     * The app always names the sources of its map: neither the credit of the renders nor a map
+     * under the stand-in exists in what it is built from.
      */
     @Test
     fun theAppHasNeitherTheTownNorItsCredit() {

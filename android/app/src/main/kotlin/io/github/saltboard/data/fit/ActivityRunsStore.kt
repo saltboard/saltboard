@@ -23,10 +23,10 @@ import kotlinx.coroutines.withContext
 /**
  * The app's [ActivityExtrasRepository]: the FIT extras of an activity, read from its original FIT
  * file (downloaded through [GarminRepository.downloadActivityFile]). The parsed result is cached as
- * JSON in [dir] forever (a recorded activity never changes). One instance per process (`AppContainer.activityRuns`). Sign-out
- * deletes [dir] ([wipe]); a download that started before the sign-out is not cached afterwards
- * ([fence]). The cache janitor keeps [dir] within its size budget
- * (`CachePruning.FIT_EXTRAS_MAX_BYTES`); an evicted activity is simply downloaded again when
+ * JSON in [dir] forever (a recorded activity never changes). One instance per process
+ * (`AppContainer.activityRuns`). Sign-out deletes [dir] ([wipe]); a download that started before
+ * the sign-out is not cached afterwards ([fence]). The cache janitor keeps [dir] within its size
+ * budget (`CachePruning.FIT_EXTRAS_MAX_BYTES`); an evicted activity is simply downloaded again when
  * opened.
  */
 class ActivityRunsStore(
@@ -88,8 +88,8 @@ class ActivityRunsStore(
     }
 
     /**
-     * Keeps [runs] in [file]. They are read already, so when that fails (a full disk) they are shown
-     * all the same, and the next opening downloads them again.
+     * Keeps [runs] in [file]. They are read already, so when that fails (a full disk) they are
+     * shown all the same, and the next opening downloads them again.
      */
     private fun store(file: File, runs: ActivityRuns) {
         val temp = File(dir, file.name + ".tmp")

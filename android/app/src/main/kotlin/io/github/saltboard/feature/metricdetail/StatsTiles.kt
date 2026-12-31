@@ -34,9 +34,9 @@ import io.github.saltboard.core.ui.theme.metricNumber
 internal data class StatsTile(val label: String, val value: String, val spoken: String = value)
 
 /**
- * Stats tiles (label over value) on the inner grey of the neutral card, inside a History card: equal shares of one
- * row, or below each other at the full width when a share is too narrow for a value with its unit
- * or for a whole word of a label (200 % font on a small phone).
+ * Stats tiles (label over value) on the inner grey of the neutral card, inside a History card:
+ * equal shares of one row, or below each other at the full width when a share is too narrow for a
+ * value with its unit or for a whole word of a label (200 % font on a small phone).
  */
 @Composable
 internal fun StatsTiles(tiles: List<StatsTile>) {

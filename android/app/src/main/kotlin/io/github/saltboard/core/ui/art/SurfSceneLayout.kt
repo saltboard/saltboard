@@ -10,9 +10,9 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /*
- * Pure layout and colour rules of the surf scenes (docs/ux-art.md), kept out of the drawing code so they can be
- * unit-tested. Lengths are in dp unless a name says px. The generator (design/surf-scene/surf_scene.py)
- * mirrors these numbers in its previews; keep both in step.
+ * Pure layout and colour rules of the surf scenes (docs/ux-art.md), kept out of the drawing code so
+ * they can be unit-tested. Lengths are in dp unless a name says px. The generator
+ * (design/surf-scene/surf_scene.py) mirrors these numbers in its previews; keep both in step.
  */
 
 /** How a scene is painted (ux-art.md §1). */
@@ -26,7 +26,10 @@ enum class SurfArtMode {
 
 /** The scene placements (ux-art.md §2), each with its own composition. */
 enum class SurfSceneVariant(internal val spec: SurfSceneSpec) {
-    /** Login, full-bleed above the sheet: horizon at 79 %, sun centre-left, island and a 130 dp palm at 80 %. */
+    /**
+     * Login, full-bleed above the sheet: horizon at 79 %, sun centre-left, island and a 130 dp palm
+     * at 80 %.
+     */
     Login(
         SurfSceneSpec(
             SurfArtMode.Full,
@@ -111,7 +114,9 @@ internal data class SurfSceneSpec(
 /** Highest alpha of `primary` any tonal pixel may have (ux-art.md §3). */
 const val TONAL_ALPHA_CAP = 0.16f
 
-/** Contrast limits of the strongest tonal pixel against `surface`: 1.3:1 in light, 1.4:1 in dark. */
+/**
+ * Contrast limits of the strongest tonal pixel against `surface`: 1.3:1 in light, 1.4:1 in dark.
+ */
 const val TONAL_CONTRAST_LIMIT_LIGHT = 1.3f
 const val TONAL_CONTRAST_LIMIT_DARK = 1.4f
 
@@ -125,8 +130,8 @@ const val LOGIN_PALM_TEXT_GAP_DP = 24f
 internal const val MIN_PALM_DP = 24f
 
 /**
- * Palm height that keeps the whole motif inside the box: at most [wantedDp], and its leaf tips at least
- * [PALM_TOP_GAP_DP] under the top. 0 when there is no room for [MIN_PALM_DP].
+ * Palm height that keeps the whole motif inside the box: at most [wantedDp], and its leaf tips at
+ * least [PALM_TOP_GAP_DP] under the top. 0 when there is no room for [MIN_PALM_DP].
  */
 fun fitPalm(wantedDp: Float, horizonDp: Float, motifTop: Float = SURF_MOTIF_TOP): Float {
     val room = (horizonDp - PALM_TOP_GAP_DP) / motifTop
@@ -135,8 +140,9 @@ fun fitPalm(wantedDp: Float, horizonDp: Float, motifTop: Float = SURF_MOTIF_TOP)
 }
 
 /**
- * Login palm height: the spec's 130 dp, scaled down (never moved up) so its top stays [LOGIN_PALM_TEXT_GAP_DP] below
- * the tagline baseline at [textBottomDp] (ux-art.md §5.1, §5.3). 0 hides it on very short screens.
+ * Login palm height: the spec's 130 dp, scaled down (never moved up) so its top stays
+ * [LOGIN_PALM_TEXT_GAP_DP] below the tagline baseline at [textBottomDp] (ux-art.md §5.1, §5.3). 0
+ * hides it on very short screens.
  */
 fun loginPalmHeight(
     maxDp: Float,
@@ -149,7 +155,10 @@ fun loginPalmHeight(
     return if (palm < MIN_PALM_DP) 0f else palm
 }
 
-/** Sun radius: 12 % of the width for full scenes (smaller when the sky is short), as in the generator. */
+/**
+ * Sun radius: 12 % of the width for full scenes (smaller when the sky is short), as in the
+ * generator.
+ */
 internal fun fullSunRadius(widthDp: Float, horizonDp: Float): Float = min(
     widthDp * 0.12f,
     horizonDp * 0.45f,
@@ -164,7 +173,9 @@ internal fun tonalSunRadius(widthDp: Float, heightDp: Float): Float = min(
 /** One wave band: its line's baseline [y], amplitude, wavelength (dp) and phase (radians). */
 internal data class WaveBand(val y: Float, val amp: Float, val lambda: Float, val phase: Float)
 
-/** Five layered sea bands of full scenes, from the horizon down to the bottom (as in the generator). */
+/**
+ * Five layered sea bands of full scenes, from the horizon down to the bottom (as in the generator).
+ */
 internal fun fullWaveBands(horizonDp: Float, heightDp: Float): List<WaveBand> =
     (0 until 5).map { i ->
         WaveBand(horizonDp + i * (heightDp - horizonDp) / 5.5f, 2f + i, 90f + 30f * i, i * 1.3f)
@@ -175,7 +186,10 @@ internal fun tonalWaveBands(horizonDp: Float): List<WaveBand> = (0 until 3).map 
     WaveBand(horizonDp + 12f * i, 2.5f, 110f + 30f * i, i.toFloat())
 }
 
-/** Wave line of [band] from 10 dp before 0 to 10 dp past [widthDp], every 4 dp: x0, y0, x1, y1, ... (dp). */
+/**
+ * Wave line of [band] from 10 dp before 0 to 10 dp past [widthDp], every 4 dp: x0, y0, x1, y1, ...
+ * (dp).
+ */
 internal fun waveLine(band: WaveBand, widthDp: Float, stepDp: Float = 4f): FloatArray {
     val n = ((widthDp + 20f) / stepDp).toInt() + 1
     val out = FloatArray(n * 2)
@@ -200,7 +214,10 @@ internal val SURF_STARS: List<Pair<Float, Float>> = listOf(
 
 // ---------------------------------------------------------------- tonal colours
 
-/** [over] composited at [alpha] (0..1) over the opaque [base], in sRGB like alpha blending; returns opaque ARGB. */
+/**
+ * [over] composited at [alpha] (0..1) over the opaque [base], in sRGB like alpha blending; returns
+ * opaque ARGB.
+ */
 fun blendArgb(base: Int, over: Int, alpha: Float): Int {
     fun ch(c: Int, shift: Int) = (c shr shift) and 0xFF
     fun mix(shift: Int) = (
@@ -213,9 +230,10 @@ fun blendArgb(base: Int, over: Int, alpha: Float): Int {
 }
 
 /**
- * Factor (0..1) for every tonal alpha so the strongest pixel ([TONAL_ALPHA_CAP] of [primary] over [surface]) stays
- * within the contrast limit (1.3:1 light, 1.4:1 dark). 1 for the fallback scheme; below 1 only when a wallpaper scheme
- * has a very strong `primary` (ux-art.md §3: re-check at runtime and scale the alpha down).
+ * Factor (0..1) for every tonal alpha so the strongest pixel ([TONAL_ALPHA_CAP] of [primary] over
+ * [surface]) stays within the contrast limit (1.3:1 light, 1.4:1 dark). 1 for the fallback scheme;
+ * below 1 only when a wallpaper scheme has a very strong `primary` (ux-art.md §3: re-check at
+ * runtime and scale the alpha down).
  */
 fun tonalAlphaScale(primary: Int, surface: Int, dark: Boolean): Float {
     val limit = if (dark) TONAL_CONTRAST_LIMIT_DARK else TONAL_CONTRAST_LIMIT_LIGHT

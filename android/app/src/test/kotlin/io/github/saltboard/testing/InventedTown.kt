@@ -58,7 +58,10 @@ data class InventedTown(
         points(run).map { (x, y) -> latLon(x / DECIMETRES, y / DECIMETRES) }
     }
 
-    /** Latitude and longitude of a point: the plan is flat on a Mercator map, as the map's camera is. */
+    /**
+     * Latitude and longitude of a point: the plan is flat on a Mercator map, as the map's camera
+     * is.
+     */
     fun latLon(x: Double, y: Double): Pair<Double, Double> {
         val north = asinh(tan(latitude)) + y / metresPerRadian
         return Math.toDegrees(atan(sinh(north))) to
@@ -72,7 +75,10 @@ data class InventedTown(
         return PlanPoint(east * metresPerRadian, north * metresPerRadian)
     }
 
-    /** The zoom of a map with 512 px tiles that draws a metre of the plan [pixelsPerMetre] logical pixels long. */
+    /**
+     * The zoom of a map with 512 px tiles that draws a metre of the plan [pixelsPerMetre] logical
+     * pixels long.
+     */
     fun zoom(pixelsPerMetre: Double): Double =
         log2(pixelsPerMetre * 2 * PI * metresPerRadian / TILE_PX)
 

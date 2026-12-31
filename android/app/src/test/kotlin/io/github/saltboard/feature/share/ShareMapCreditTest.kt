@@ -11,8 +11,8 @@ import org.w3c.dom.Element
 
 /**
  * The map credit printed on share images (`docs/ux-activity-extras.md` §3.2): the OpenFreeMap,
- * OpenMapTiles and OpenStreetMap credits plus the ODbL reference openstreetmap.org/copyright, which an
- * image must print because it cannot carry a link.
+ * OpenMapTiles and OpenStreetMap credits plus the ODbL reference openstreetmap.org/copyright, which
+ * an image must print because it cannot carry a link.
  */
 class ShareMapCreditTest {
     private val strings: File = listOf(File("src/main/res"), File("app/src/main/res"))

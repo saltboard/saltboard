@@ -41,9 +41,9 @@ import io.github.saltboard.core.ui.theme.Topic
 
 /**
  * The heart rate of the day (docs/ux-home.md section 5.7): the last value with its time while the
- * day runs, the lowest and the highest, and the course over 24 hours on a bpm scale with the resting
- * heart rate as a dashed line. TalkBack reads all of it as the chart's text and can step through the
- * chart's points.
+ * day runs, the lowest and the highest, and the course over 24 hours on a bpm scale with the
+ * resting heart rate as a dashed line. TalkBack reads all of it as the chart's text and can step
+ * through the chart's points.
  *
  * @param onOpen null = not tappable (the shape of the loading card).
  */

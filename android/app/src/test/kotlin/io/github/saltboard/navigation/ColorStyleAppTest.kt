@@ -51,8 +51,8 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * The colour style in the whole app: a cold start draws no frame in a style that is not the stored
  * one, however late the look settings are read, and a change in Settings applies at once. The
- * strong card of Today, by its colour, tells the style. "Translucent bars" changes at once, too, and
- * only the bars. New colours reach a whole page in one frame.
+ * strong card of Today, by its colour, tells the style. "Translucent bars" changes at once, too,
+ * and only the bars. New colours reach a whole page in one frame.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

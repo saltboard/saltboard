@@ -63,7 +63,9 @@ internal fun LapsModel.imperial(metric: Int, imperial: Int): Int = if (units ==
 internal fun axisText(axis: LapAxis, value: Double): String =
     if (axis == LapAxis.Speed) Format.decimal(value) else ActivityFormat.minutesSeconds(value)
 
-/** The laps card. The bar and the row of the [selected] lap are marked (null = the whole activity). */
+/**
+ * The laps card. The bar and the row of the [selected] lap are marked (null = the whole activity).
+ */
 @Composable
 fun LapsCard(
     laps: LapsUi,
@@ -248,7 +250,9 @@ private fun LapChart(model: LapsModel, chart: LapChartModel, color: Color, selec
     )
 }
 
-/** The bars of [chart]; the [selected] lap, or without one the fastest, stands out and is labelled. */
+/**
+ * The bars of [chart]; the [selected] lap, or without one the fastest, stands out and is labelled.
+ */
 private fun lapBars(model: LapsModel, chart: LapChartModel, selected: Int?): List<DivergingBar> {
     val axis = model.axis
     return chart.bars.map { bar ->

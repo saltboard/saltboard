@@ -400,8 +400,8 @@ private fun TileBars(values: List<Double?>, color: Color) = SmallBars(
 
 /**
  * The bars of a tile: the days of a week, or the calendar weeks of a month, each its own slot, also
- * the ones without a value. A week of the month is the average of its days ([averaged]), as the first
- * and the last one are short, or the sum of what was done in it.
+ * the ones without a value. A week of the month is the average of its days ([averaged]), as the
+ * first and the last one are short, or the sum of what was done in it.
  */
 internal fun slots(
     summary: TrendsSummary,

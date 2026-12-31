@@ -70,14 +70,17 @@ class DefaultGarminRepository(
 
     companion object {
         /**
-         * Cache bucket size for range calls: small enough to keep payloads light, aligned for stable
-         * keys. No request may ask for more days than Garmin takes: 28 is the longest HRV and VO2max
-         * range a real call has confirmed; sleep and Body Battery take 31, daily summaries and
-         * weight 365.
+         * Cache bucket size for range calls: small enough to keep payloads light, aligned for
+         * stable keys. No request may ask for more days than Garmin takes: 28 is the longest HRV
+         * and VO2max range a real call has confirmed; sleep and Body Battery take 31, daily
+         * summaries and weight 365.
          */
         const val BUCKET_DAYS = 28
 
-        /** Days at the end of a range that are requested on their own: yesterday and today (still changing). */
+        /**
+         * Days at the end of a range that are requested on their own: yesterday and today (still
+         * changing).
+         */
         const val LIVE_DAYS = 2L
 
         /** Cache key prefix of [weighInBlock]: one key per aligned search block. */
@@ -88,12 +91,13 @@ class DefaultGarminRepository(
 
         /**
          * The requests that cover [clipped] (already clipped to [today]): epoch-aligned buckets of
-         * [BUCKET_DAYS] days, so overlapping ranges share cache keys, cut at today. The bucket holding
-         * today is split into its settled days (fetched once, then final) and a live tail of
-         * yesterday + today, so the frequent refreshes of the current week/month fetch only those
-         * two days ("rebuild from the day cache + today").
-         * Parts that do not overlap [clipped] are skipped: a closed week in the bucket holding today must not
-         * fetch the live tail, or its (unused) live data would make the screen say "Updated just now".
+         * [BUCKET_DAYS] days, so overlapping ranges share cache keys, cut at today. The bucket
+         * holding today is split into its settled days (fetched once, then final) and a live tail
+         * of yesterday + today, so the frequent refreshes of the current week/month fetch only
+         * those two days ("rebuild from the day cache + today").
+         * Parts that do not overlap [clipped] are skipped: a closed week in the bucket holding
+         * today must not fetch the live tail, or its (unused) live data would make the screen say
+         * "Updated just now".
          */
         fun requestRanges(clipped: DateRange, today: LocalDate): List<DateRange> {
             val liveStart = today.minusDays(LIVE_DAYS - 1)
@@ -135,9 +139,9 @@ class DefaultGarminRepository(
     ): List<T> = rows(call, range, refresh).distinctBy(call.dateOf)
 
     /**
-     * The answers to the [requestRanges] parts of [clipped] (already clipped to today), oldest first
-     * (null = no body), asked one after the other to be gentle with rate limits. Their rows are not
-     * filtered: buckets are wider than [clipped], so a caller can read what lies before it.
+     * The answers to the [requestRanges] parts of [clipped] (already clipped to today), oldest
+     * first (null = no body), asked one after the other to be gentle with rate limits. Their rows
+     * are not filtered: buckets are wider than [clipped], so a caller can read what lies before it.
      */
     private suspend fun <R, T> parts(
         call: RangeCall<R, T>,

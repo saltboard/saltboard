@@ -22,14 +22,14 @@ import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 
 /*
- * Tappable affordance of cards, tiles and rows that open a metric's trend (docs/ux-metric-detail.md):
- * ripple clipped to the element's shape, one merged TalkBack node with the click label "View trend",
- * and a chevron after the title or label.
+ * Tappable affordance of cards, tiles and rows that open a metric's trend
+ * (docs/ux-metric-detail.md): ripple clipped to the element's shape, one merged TalkBack node with
+ * the click label "View trend", and a chevron after the title or label.
  */
 
 /**
- * Makes the element open its trend, or what [clickLabel] says; a no-op when [onClick] is null. Apply
- * before padding.
+ * Makes the element open its trend, or what [clickLabel] says; a no-op when [onClick] is null.
+ * Apply before padding.
  */
 @Composable
 fun Modifier.viewTrendClickable(

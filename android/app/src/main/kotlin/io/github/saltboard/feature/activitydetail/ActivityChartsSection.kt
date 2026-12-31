@@ -311,7 +311,9 @@ private fun LineFor(
     )
 }
 
-/** The labels of a time axis of [minutes] ([xAxisLabels]); in hours from [HOURS_FROM_MINUTES] on. */
+/**
+ * The labels of a time axis of [minutes] ([xAxisLabels]); in hours from [HOURS_FROM_MINUTES] on.
+ */
 @Composable
 internal fun timeAxisLabels(minutes: Double): List<ChartLabel> {
     val inHours = minutes >= HOURS_FROM_MINUTES

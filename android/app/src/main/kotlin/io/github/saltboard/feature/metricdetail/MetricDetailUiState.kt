@@ -21,7 +21,9 @@ import java.time.temporal.ChronoUnit
 import kotlin.math.ceil
 import kotlin.math.floor
 
-/** Intraday chart of the selected day ("Day" card). Hours are local hours since the day's midnight. */
+/**
+ * Intraday chart of the selected day ("Day" card). Hours are local hours since the day's midnight.
+ */
 sealed interface DayChart {
     data class Line(
         val hours: List<Double>,
@@ -95,7 +97,9 @@ data class MetricDetailUiState(
     val refreshError: GarminException? = null,
     /** Body Battery: the level of today that Today shows; null while there is none on the phone. */
     val batteryNow: BatteryNow? = null,
-    /** Fitness age: Garmin's full response per sampled date (components, actual and achievable age). */
+    /**
+     * Fitness age: Garmin's full response per sampled date (components, actual and achievable age).
+     */
     val fitnessAges: Map<LocalDate, FitnessAge> = emptyMap(),
     /** VO2max: the sport the user picked; null until then. The screen shows [vo2Sport]. */
     val vo2Choice: Vo2Sport? = null,

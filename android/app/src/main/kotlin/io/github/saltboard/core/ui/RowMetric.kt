@@ -15,8 +15,8 @@ import io.github.saltboard.data.model.ActivityListItem
 import kotlin.math.roundToLong
 
 /*
- * The one key value of an activity in a list (Activities, Today): which one its sport has, how it is
- * written and how TalkBack reads it.
+ * The one key value of an activity in a list (Activities, Today): which one its sport has, how it
+ * is written and how TalkBack reads it.
  */
 
 /** Seconds -> `m:ss`, rounding whole seconds first. */
@@ -71,10 +71,10 @@ internal fun rowMetric(item: ActivityListItem, units: UnitSystem = UnitSystem.Me
     rowMetric(item.typeKey, item.averageSpeedMps, item.maxSpeed, item.averageHR, units)
 
 /**
- * The key value by type, in [units]: a [LengthPace] for swims (`/100 m`, `/100 yd`) and rowing (`/500 m`), pace
- * for runs and walks, max speed for water sports ([ActivityGroup.WaterSports]) and average speed for
- * rides, otherwise average HR (indoor cardio machines, and a swim or rowing session without a
- * speed). Speeds in m/s. Null when not available.
+ * The key value by type, in [units]: a [LengthPace] for swims (`/100 m`, `/100 yd`) and rowing
+ * (`/500 m`), pace for runs and walks, max speed for water sports ([ActivityGroup.WaterSports]) and
+ * average speed for rides, otherwise average HR (indoor cardio machines, and a swim or rowing
+ * session without a speed). Speeds in m/s. Null when not available.
  */
 internal fun rowMetric(
     typeKey: String,

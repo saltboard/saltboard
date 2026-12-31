@@ -13,10 +13,10 @@ import kotlinx.coroutines.runBlocking
 
 /**
  * The whole app with synthetic data for a test that draws it as the QA job does: signed in, on a
- * phone set to [phone], at the time of [clock], or of the [state] on that day; the data stays that of
- * the moment the app is made, also when a test moves the [clock] on. A test
- * draws `SaltboardRoot` over [container] and reads from [account] what the screens show. A [seed]
- * other than 0 is another made-up person ([SyntheticProfile]); [inTown] puts the wakesurf session off the
+ * phone set to [phone], at the time of [clock], or of the [state] on that day; the data stays that
+ * of the moment the app is made, also when a test moves the [clock] on. A test draws
+ * `SaltboardRoot` over [container] and reads from [account] what the screens show. A [seed] other
+ * than 0 is another made-up person ([SyntheticProfile]); [inTown] puts the wakesurf session off the
  * invented town ([QaPlace]).
  */
 class SyntheticApp(

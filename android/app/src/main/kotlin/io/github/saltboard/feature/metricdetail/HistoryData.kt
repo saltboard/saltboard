@@ -20,7 +20,9 @@ data class HistoryData(
     val bandHigh: Map<LocalDate, Double> = emptyMap(),
     /** Goal per day (steps goal, sleep need in hours). */
     val goal: Map<LocalDate, Double> = emptyMap(),
-    /** Garmin's whole number for the day, when it differs from [primary] (VO2max: integer value). */
+    /**
+     * Garmin's whole number for the day, when it differs from [primary] (VO2max: integer value).
+     */
     val display: Map<LocalDate, Double> = emptyMap(),
     /** Garmin's whole number for [secondary] (VO2max: the cycling integer value). */
     val secondaryDisplay: Map<LocalDate, Double> = emptyMap(),
@@ -101,14 +103,17 @@ fun MetricDetailUiState.inUnits(units: UnitSystem): MetricDetailUiState {
 }
 
 /**
- * A sparse level series on a day axis (VO2max estimates, fitness-age samples): [points] are (day index from the
- * window start, value) inside the window, oldest first. [carryFrom] is where the dashed "no new estimate since"
- * segment starts (index, value), drawn to the window end; null when the last point is the window's last day.
+ * A sparse level series on a day axis (VO2max estimates, fitness-age samples): [points] are (day
+ * index from the window start, value) inside the window, oldest first. [carryFrom] is where the
+ * dashed "no new estimate since" segment starts (index, value), drawn to the window end; null when
+ * the last point is the window's last day.
  */
 data class LevelSeries(
     val points: List<Pair<Int, Double>>,
     val carryFrom: Pair<Int, Double>?,
-    /** True when the window has no point of its own and only an older value is carried across it. */
+    /**
+     * True when the window has no point of its own and only an older value is carried across it.
+     */
     val onlyCarried: Boolean,
 )
 

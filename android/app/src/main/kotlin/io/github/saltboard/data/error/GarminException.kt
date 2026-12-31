@@ -57,7 +57,9 @@ sealed class GarminException(message: String, cause: Throwable? = null) :
         val path: String = SafePath.redact(rawPath)
     }
 
-    /** Anything else (Keystore, disk I/O, programming errors): never crash, show a generic message. */
+    /**
+     * Anything else (Keystore, disk I/O, programming errors): never crash, show a generic message.
+     */
     class Unexpected(cause: Throwable) :
         GarminException("Unexpected error: ${cause.javaClass.simpleName}", cause)
 

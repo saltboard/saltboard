@@ -118,8 +118,8 @@ class NewColorsFramesTest {
     }
 
     /**
-     * Each change brings new colours before the ones before it have arrived. A fade that is under way
-     * may go on to the last ones, so the end is given more time.
+     * Each change brings new colours before the ones before it have arrived. A fade that is under
+     * way may go on to the last ones, so the end is given more time.
      */
     @Test
     fun coloursThatChangeInEveryFrameDoNotStopTheWindow() {

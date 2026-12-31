@@ -34,8 +34,8 @@ import org.robolectric.annotation.Config
 /**
  * What TalkBack reads for a stat tile of the activity detail ([StatTile]), from the tile's node as
  * accessibility gets it (#260): a pace per meters in words, "Average pace, 3:04 per 100 meters" and
- * "Average split, 2:05 per 500 meters", once, and the visible symbol ("/100 m") nowhere in the tile;
- * every other unit in words as well (#285).
+ * "Average split, 2:05 per 500 meters", once, and the visible symbol ("/100 m") nowhere in the
+ * tile; every other unit in words as well (#285).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(

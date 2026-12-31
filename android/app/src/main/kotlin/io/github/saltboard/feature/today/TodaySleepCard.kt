@@ -61,9 +61,9 @@ import java.time.LocalTime
 
 /**
  * The night on the purple block (docs/ux-home.md section 5.5): the time asleep, Garmin's word and
- * score in a chip, the stages as a bar (totals, not chronology) that adds up to the time asleep, and
- * one line of an insight rule when it says something. On today's evening Garmin's sleep need for
- * tonight stands last; the need of the shown night is in the Sleep detail, which a tap opens.
+ * score in a chip, the stages as a bar (totals, not chronology) that adds up to the time asleep,
+ * and one line of an insight rule when it says something. On today's evening Garmin's sleep need
+ * for tonight stands last; the need of the shown night is in the Sleep detail, which a tap opens.
  *
  * @param isToday false names an earlier night "that night".
  * @param onOpen null = not tappable (the shape of the loading card).

@@ -30,8 +30,8 @@ data class RunRow(
 )
 
 /**
- * The waves of a water sport or the runs of a snow sport (both FIT "runs", [noun]): one row each and
- * the segments for the map.
+ * The waves of a water sport or the runs of a snow sport (both FIT "runs", [noun]): one row each
+ * and the segments for the map.
  */
 data class RunsUi(
     val rows: List<RunRow>,
@@ -39,9 +39,15 @@ data class RunsUi(
     val noun: ScopeNoun = ScopeNoun.Wave,
     /** Their totals where the strong card has none: the longest run and the active time. */
     val totals: List<StatItem> = emptyList(),
-    /** One entry per run, in run order: what the screen shows in that run's scope (ux-activity-extras.md §7). */
+    /**
+     * One entry per run, in run order: what the screen shows in that run's scope
+     * (ux-activity-extras.md §7).
+     */
     val scopes: List<RunScope> = emptyList(),
-    /** Each run's time range on the session HR/speed charts, in elapsed minutes (see [runChartBands]). */
+    /**
+     * Each run's time range on the session HR/speed charts, in elapsed minutes (see
+     * [runChartBands]).
+     */
     val chartBands: List<ClosedFloatingPointRange<Double>> = emptyList(),
 ) {
     val count: Int get() = rows.size
@@ -59,8 +65,9 @@ data class RunBands(val ranges: List<ClosedFloatingPointRange<Double>>, val noun
 }
 
 /**
- * Everything scoped to one run: its stats grid (Distance, Duration, Avg/Max speed, Avg/Max HR, Calories as a
- * plain total), its HR/speed charts (x from 0 = run start) and its local start/end time.
+ * Everything scoped to one run: its stats grid (Distance, Duration, Avg/Max speed, Avg/Max HR,
+ * Calories as a plain total), its HR/speed charts (x from 0 = run start) and its local start/end
+ * time.
  */
 data class RunScope(
     val number: Int,
@@ -86,10 +93,11 @@ data class RunScope(
 }
 
 /**
- * What one scope entry is called: a wave, the run of a snow sport, a lap, a computed km split or an interval.
- * [noGps] is the note shown when the selected entry has no track ("No GPS for this lap"), [mapOf]
- * the map's label ("Map of lap 3") and [noRoute] its label when the entry has no GPS point, so
- * the map draws no route for it ("No route on the map for lap 3"); a walk never talks about "runs".
+ * What one scope entry is called: a wave, the run of a snow sport, a lap, a computed km split or an
+ * interval. [noGps] is the note shown when the selected entry has no track ("No GPS for this lap"),
+ * [mapOf] the map's label ("Map of lap 3") and [noRoute] its label when the entry has no GPS point,
+ * so the map draws no route for it ("No route on the map for lap 3"); a walk never talks about
+ * "runs".
  */
 enum class ScopeNoun(
     @param:StringRes val noGps: Int,
@@ -139,8 +147,9 @@ enum class WholeNoun(@param:StringRes val mapOf: Int) {
 }
 
 /**
- * The scope bar's entries (ux-activity-extras.md §7, reused for laps in docs/ux-activity-extras.md 2.3): one [RunScope]
- * per selectable run or lap. [RunScope.isLongest] marks the starred entry (longest run, fastest lap).
+ * The scope bar's entries (ux-activity-extras.md §7, reused for laps in docs/ux-activity-extras.md
+ * 2.3): one [RunScope] per selectable run or lap. [RunScope.isLongest] marks the starred entry
+ * (longest run, fastest lap).
  */
 data class ScopeSet(val noun: ScopeNoun, val whole: WholeNoun, val entries: List<RunScope>) {
     val count: Int get() = entries.size
@@ -148,8 +157,8 @@ data class ScopeSet(val noun: ScopeNoun, val whole: WholeNoun, val entries: List
 }
 
 /**
- * The laps card and its scopes: [model] (segments, columns, chart), one [RunScope] per selectable segment and the
- * segments' tracks for the map (drawn only in lap scope).
+ * The laps card and its scopes: [model] (segments, columns, chart), one [RunScope] per selectable
+ * segment and the segments' tracks for the map (drawn only in lap scope).
  */
 data class LapsUi(val model: LapsModel, val scopes: List<RunScope>, val mapRuns: List<TrackRun>)
 
@@ -166,7 +175,9 @@ data class ChartSeries(val x: List<Double>, val y: List<Double>) {
         get() = if (x.size < 2) 1.0 else maxOf(1.0, 3 * (x.last() - x.first()) / (x.size - 1))
 }
 
-/** The waves, or the runs of a sport without [water], from the FIT file; null when there are none. */
+/**
+ * The waves, or the runs of a sport without [water], from the FIT file; null when there are none.
+ */
 fun buildRunsUi(
     runs: ActivityRuns?,
     details: ActivityDetails? = null,
@@ -212,7 +223,9 @@ fun buildRunsUi(
     )
 }
 
-/** What the strong card says of waves, for the runs of a snow sport: it leads with other numbers. */
+/**
+ * What the strong card says of waves, for the runs of a snow sport: it leads with other numbers.
+ */
 private fun runTotals(runs: ActivityRuns, units: UnitSystem): List<StatItem> = listOfNotNull(
     ActivityFormat.distance(runs.longest?.distanceMeters, units)
         ?.let { StatItem(R.string.act_stat_longest_run, it) },
@@ -220,7 +233,10 @@ private fun runTotals(runs: ActivityRuns, units: UnitSystem): List<StatItem> = l
         ?.let { StatItem(R.string.act_stat_active_time, it) },
 )
 
-/** What the screen shows while the wave [run] is chosen: its numbers, its part of the charts, its time. */
+/**
+ * What the screen shows while the wave [run] is chosen: its numbers, its part of the charts, its
+ * time.
+ */
 private fun runScope(
     run: ActivityRun,
     stats: List<StatItem>,
@@ -255,12 +271,13 @@ private fun localTime(epochSeconds: Long?, utcOffsetSeconds: Long?): LocalTime? 
 }
 
 /**
- * Time ranges of the runs on the session charts, whose x is elapsed minutes ([heartRateSeries], [speedSeries]).
- * A run's epoch window is mapped to elapsed time through the details rows that carry both a timestamp and the
- * elapsed duration: the last row at or before the instant, plus the wall-clock time since that row. Without
- * such rows (no details on Garmin, #225) the charts come from the FIT streams ([fitHeartRateSeries],
- * [fitSpeedSeries]), whose x is minutes since the streams' start, and the bands use the same.
- * Runs without a start or end are skipped; empty when neither the details nor the streams have a time base.
+ * Time ranges of the runs on the session charts, whose x is elapsed minutes ([heartRateSeries],
+ * [speedSeries]). A run's epoch window is mapped to elapsed time through the details rows that
+ * carry both a timestamp and the elapsed duration: the last row at or before the instant, plus the
+ * wall-clock time since that row. Without such rows (no details on Garmin, #225) the charts come
+ * from the FIT streams ([fitHeartRateSeries], [fitSpeedSeries]), whose x is minutes since the
+ * streams' start, and the bands use the same. Runs without a start or end are skipped; empty when
+ * neither the details nor the streams have a time base.
  */
 fun runChartBands(
     runs: ActivityRuns?,
@@ -291,7 +308,10 @@ fun runChartBands(
     }
 }
 
-/** Stats grid of one run (ux-activity-extras.md §7): calories are the split total only (splits have no BMR). */
+/**
+ * Stats grid of one run (ux-activity-extras.md §7): calories are the split total only (splits have
+ * no BMR).
+ */
 fun runStats(
     run: ActivityRun,
     water: Boolean,
@@ -316,9 +336,9 @@ fun runStats(
 }
 
 /**
- * Laps card with one scope per selectable segment (docs/ux-activity-extras.md 2.3): its stats, its HR (and, when
- * the activity has a speed chart, speed) window from [series] (the details, else the FIT streams), its track and
- * local start/end time.
+ * Laps card with one scope per selectable segment (docs/ux-activity-extras.md 2.3): its stats, its
+ * HR (and, when the activity has a speed chart, speed) window from [series] (the details, else the
+ * FIT streams), its track and local start/end time.
  */
 fun buildLapsUi(
     model: LapsModel?,
@@ -379,8 +399,8 @@ fun buildLapsUi(
 }
 
 /**
- * How far a lap went, as the whole activity says it: a swim in its own unit ([swimDistance]), rowing
- * in meters, everything else in the user's units. Null without a distance.
+ * How far a lap went, as the whole activity says it: a swim in its own unit ([swimDistance]),
+ * rowing in meters, everything else in the user's units. Null without a distance.
  */
 internal fun LapsModel.lapLength(meters: Double?): StatValue? = when (sport) {
     LapSport.PoolSwim, LapSport.OpenWater ->
@@ -395,8 +415,9 @@ internal fun LapsModel.lapLength(meters: Double?): StatValue? = when (sport) {
 private val LapsModel.swimUnit: LengthUnit get() = axis.per?.unit ?: LengthUnit.Meters
 
 /**
- * Stats grid of one lap (docs/ux-activity-extras.md 2.3): Distance, Time, Pace (or Speed), Avg/Max HR, then
- * Elev. gain, Avg power or SWOLF, and the lap's calories as a plain total (laps have no BMR split).
+ * Stats grid of one lap (docs/ux-activity-extras.md 2.3): Distance, Time, Pace (or Speed), Avg/Max
+ * HR, then Elev. gain, Avg power or SWOLF, and the lap's calories as a plain total (laps have no
+ * BMR split).
  */
 fun lapStats(
     seg: LapSegment,
@@ -454,8 +475,8 @@ fun lapStats(
 }
 
 /**
- * [yKey] of the details rows whose `directTimestamp` (epoch ms) lies in [startMs]..[endMs], against minutes since
- * [startMs]. Null when fewer than 2 points.
+ * [yKey] of the details rows whose `directTimestamp` (epoch ms) lies in [startMs]..[endMs], against
+ * minutes since [startMs]. Null when fewer than 2 points.
  */
 fun windowSeries(
     details: ActivityDetails?,
@@ -480,7 +501,10 @@ internal fun inWindow(
     positiveOnly: Boolean,
 ) = epochMs >= startMs && epochMs <= endMs && (if (positiveOnly) y > 0.0 else y >= 0.0)
 
-/** (epoch ms, value) [pairs] as a chart in minutes since [startMs], values times [scale]; null below 2 points. */
+/**
+ * (epoch ms, value) [pairs] as a chart in minutes since [startMs], values times [scale]; null below
+ * 2 points.
+ */
 internal fun windowChart(
     pairs: List<Pair<Double, Double>>,
     startMs: Long,
@@ -496,8 +520,8 @@ internal fun windowChart(
 }
 
 /**
- * Where the heart-rate and speed windows of a run or lap scope come from: the details' rows, else the same
- * window of the FIT streams of [fit] (no details on Garmin, #225).
+ * Where the heart-rate and speed windows of a run or lap scope come from: the details' rows, else
+ * the same window of the FIT streams of [fit] (no details on Garmin, #225).
  */
 class ScopeSeriesSource(private val details: ActivityDetails?, private val fit: ActivityRuns?) {
     /** [windowSeries] of the details, else [fitWindowSeries]; null when neither has 2 points. */

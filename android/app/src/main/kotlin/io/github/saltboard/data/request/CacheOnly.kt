@@ -11,9 +11,9 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.withContext
 
 /**
- * Marks the repository calls made inside it as cache-only (`GarminRepository.cachedOnly`): each one is
- * answered from the cache, stale or not, and never goes to Garmin. A call whose key is not cached fails and
- * sets [missed], so the caller knows the result is incomplete.
+ * Marks the repository calls made inside it as cache-only (`GarminRepository.cachedOnly`): each one
+ * is answered from the cache, stale or not, and never goes to Garmin. A call whose key is not
+ * cached fails and sets [missed], so the caller knows the result is incomplete.
  *
  * @property asOf the day that stands for today in every range, so the calls find what was cached on
  *   that day (`GarminRepository.newestCached`); null = today.
@@ -33,8 +33,8 @@ class CacheOnlyRequest(val asOf: LocalDate? = null) : AbstractCoroutineContextEl
 }
 
 /**
- * Runs [block] with a [CacheOnlyRequest]: its value when every call was answered from the cache, null when
- * any call missed it or [block] failed. A read inside another one keeps its day ([asOf]).
+ * Runs [block] with a [CacheOnlyRequest]: its value when every call was answered from the cache,
+ * null when any call missed it or [block] failed. A read inside another one keeps its day ([asOf]).
  */
 suspend fun <T> runCacheOnly(asOf: LocalDate? = null, block: suspend () -> T): T? {
     val request = CacheOnlyRequest(asOf ?: currentCoroutineContext()[CacheOnlyRequest]?.asOf)

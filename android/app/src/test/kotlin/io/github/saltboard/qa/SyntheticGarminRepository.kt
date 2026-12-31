@@ -133,9 +133,8 @@ class SyntheticGarminRepository(
         state == QaState.RefreshRateLimited && refresh ->
             GarminException.RateLimited(COOL_DOWN_SECONDS)
 
-        state == QaState.AfterMidnight || (state == QaState.Offline && slow) -> GarminException.Network(
-            IOException("offline"),
-        )
+        state == QaState.AfterMidnight || (state == QaState.Offline && slow) ->
+            GarminException.Network(IOException("offline"))
 
         else -> null
     }

@@ -81,8 +81,8 @@ fun HeaderDetail(text: String, modifier: Modifier = Modifier) =
     WholeWordsText(text, MaterialTheme.typography.bodyMedium.tabularNumbers(), modifier)
 
 /**
- * [CardHeader] of a card as wide as the screen: a large badge, a larger title, and always a chevron,
- * as such a card opens its metric. With very large text the title stands under the badge.
+ * [CardHeader] of a card as wide as the screen: a large badge, a larger title, and always a
+ * chevron, as such a card opens its metric. With very large text the title stands under the badge.
  */
 @Composable
 fun WideCardHeader(

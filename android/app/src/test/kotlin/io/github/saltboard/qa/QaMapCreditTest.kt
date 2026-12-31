@@ -87,7 +87,9 @@ class QaMapCreditTest {
         assertEquals(List(2) { FICTIONAL_CREDIT.onMap }, credits())
     }
 
-    /** Every composition of the render test goes through [QaMaps], so no screen can miss the credit. */
+    /**
+     * Every composition of the render test goes through [QaMaps], so no screen can miss the credit.
+     */
     @Test
     fun theJobDrawsNothingOutsideOfQaMaps() {
         val folder = File("src/test/kotlin/io/github/saltboard/qa")

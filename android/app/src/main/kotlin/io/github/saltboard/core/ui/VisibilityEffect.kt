@@ -12,9 +12,10 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 
 /**
- * Calls [onVisible] when the screen starts (app in the foreground, screen shown) and [onHidden] when it stops or
- * leaves the composition (tab switch, pushed screen, app in the background). Prefetch uses it, so nothing is
- * fetched for a screen nobody looks at (android/docs/architecture.md section 10.2, rule 7).
+ * Calls [onVisible] when the screen starts (app in the foreground, screen shown) and [onHidden]
+ * when it stops or leaves the composition (tab switch, pushed screen, app in the background).
+ * Prefetch uses it, so nothing is fetched for a screen nobody looks at
+ * (android/docs/architecture.md section 10.2, rule 7).
  */
 @Composable
 fun VisibilityEffect(onVisible: () -> Unit, onHidden: () -> Unit) {

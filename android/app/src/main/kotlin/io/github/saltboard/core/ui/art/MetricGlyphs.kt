@@ -14,12 +14,15 @@ import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.metric.DetailMetric
 
 /*
- * The surf-art metric icon family (android/docs/design.md section 10.1): which glyph each metric gets,
- * and the one composable that draws it. The art is generated into MetricIcons.kt by
+ * The surf-art metric icon family (android/docs/design.md section 10.1): which glyph each metric
+ * gets, and the one composable that draws it. The art is generated into MetricIcons.kt by
  * tools/generate_metric_icons.py.
  */
 
-/** The icon of each metric with a detail screen: the same glyph on Home, in Trends and in the detail hero. */
+/**
+ * The icon of each metric with a detail screen: the same glyph on Home, in Trends and in the detail
+ * hero.
+ */
 val DetailMetric.glyph: MetricGlyph
     get() = when (this) {
         DetailMetric.HeartRate -> MetricGlyph.HeartRate

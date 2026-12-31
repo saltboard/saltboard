@@ -40,7 +40,9 @@ object FitStreams {
     /** A sample further than this many robust deviations from its neighbours' median is a spike. */
     private const val SPIKE_SIGMAS = 3.0
 
-    /** ... and further than this (m/s) in absolute terms, so steady speeds keep their small noise. */
+    /**
+     * ... and further than this (m/s) in absolute terms, so steady speeds keep their small noise.
+     */
     private const val SPIKE_MIN_DELTA_MPS = 1.0
 
     /** Smoothing half-windows (s) after resampling. */
@@ -122,7 +124,9 @@ object FitStreams {
         )
     }
 
-    /** Seconds per point so that [durationSeconds] gives at most [MAX_POINTS] points (at least 1). */
+    /**
+     * Seconds per point so that [durationSeconds] gives at most [MAX_POINTS] points (at least 1).
+     */
     internal fun stepFor(durationSeconds: Long): Int =
         maxOf(1, ceil((durationSeconds + 1).toDouble() / MAX_POINTS).toInt())
 

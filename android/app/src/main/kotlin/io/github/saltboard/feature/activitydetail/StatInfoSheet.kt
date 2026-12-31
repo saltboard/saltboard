@@ -50,7 +50,10 @@ import io.github.saltboard.core.ui.unitStandsFirst
  * either inline, so every tile in a row keeps the same height.
  */
 
-/** Light or dark paints for the fixed-palette coconut (does not follow dynamic color, like sport art). */
+/**
+ * Light or dark paints for the fixed-palette coconut (does not follow dynamic color, like sport
+ * art).
+ */
 @Composable
 private fun isDarkSurface(): Boolean = MaterialTheme.colorScheme.surface.luminance() < 0.5f
 

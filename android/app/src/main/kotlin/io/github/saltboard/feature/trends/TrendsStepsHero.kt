@@ -61,10 +61,10 @@ import java.time.LocalDate
 
 /**
  * The steps, the one strong card of Trends (docs/ux-trends.md section 2): the average of the
- * completed days, how many of them reached the goal, one sentence against the same days of the period
- * before, the total, and the days as bars (a week) or as a calendar (a month). On the first day the
- * number is today's own. The card opens the steps, each day opens the day ([onOpenDay]); TalkBack
- * reads the card and then day by day.
+ * completed days, how many of them reached the goal, one sentence against the same days of the
+ * period before, the total, and the days as bars (a week) or as a calendar (a month). On the first
+ * day the number is today's own. The card opens the steps, each day opens the day ([onOpenDay]);
+ * TalkBack reads the card and then day by day.
  */
 @Composable
 internal fun StepsHero(
@@ -114,7 +114,9 @@ internal fun StepsHero(
     }
 }
 
-/** Without a step or an activity every day would be an empty mark, and the card says it in words. */
+/**
+ * Without a step or an activity every day would be an empty mark, and the card says it in words.
+ */
 private val TrendsSummary.hasDaysToShow: Boolean
     get() = steps.headline != null || activities.activeDays.isNotEmpty()
 

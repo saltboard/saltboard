@@ -51,7 +51,8 @@ class QaShareTest {
             case.share,
         )
         assertEquals(
-            "share-image_typical-day_loaded_en_fs100_1080x1920_light_at-run-time-of-day-story-map.png",
+            "share-image_typical-day_loaded_en_fs100_1080x1920_light_" +
+                "at-run-time-of-day-story-map.png",
             case.fileName,
         )
     }
@@ -155,7 +156,10 @@ class QaShareTest {
         assertTrue(failure("share-image", "share_name=yes").contains("on, off"))
     }
 
-    /** The hour in the middle of the activity picks the light of "Time of day" and of no other style. */
+    /**
+     * The hour in the middle of the activity picks the light of "Time of day" and of no other
+     * style.
+     */
     @Test
     fun theHourShowsEachLight() {
         val cases = parse("share-image", "share_hour=12.18.22").cases()
@@ -277,8 +281,8 @@ class QaShareTest {
 
     private companion object {
         /**
-         * The image names the QA media repository accepts (its tools/check_evidence.py), with the PNG ending that
-         * `qa-render.yml` replaces by `.webp`.
+         * The image names the QA media repository accepts (its tools/check_evidence.py), with the
+         * PNG ending that `qa-render.yml` replaces by `.webp`.
          */
         val FILE_NAME = Regex(
             "[a-z0-9-]+_[a-z0-9-]+_[a-z0-9-]+_[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*_fs[0-9]{2,3}" +

@@ -14,7 +14,8 @@ import io.github.saltboard.data.error.GarminException
  * - first load:  `UiState(isLoading = true)` -> skeletons
  * - loaded:      `UiState(data = x)`
  * - refreshing:  `UiState(data = x, isRefreshing = true)` -> thin progress bar
- * - error:       `UiState(data = x or null, error = e)` -> snackbar (with data) or error view (without)
+ * - error:       `UiState(data = x or null, error = e)` -> snackbar (with data) or error view
+ *   (without)
  */
 data class UiState<out T>(
     val data: T? = null,
@@ -29,14 +30,25 @@ data class UiState<out T>(
 @StringRes
 fun GarminException.messageRes(): Int = when (this) {
     is GarminException.Network -> R.string.error_offline
+
     is GarminException.RateLimited -> R.string.error_rate_limited
-    is GarminException.InvalidApiKey, is GarminException.Unauthorized, is GarminException.NoApiKey -> R.string.error_key_rejected
+
+    is GarminException.InvalidApiKey,
+    is GarminException.Unauthorized,
+    is GarminException.NoApiKey,
+    -> R.string.error_key_rejected
+
     is GarminException.NotFound -> R.string.error_not_available
+
     is GarminException.Parse -> R.string.error_unexpected_response
+
     is GarminException.Http, is GarminException.Unexpected -> R.string.error_refresh_failed
 }
 
-/** Message for a full-screen error, shown only when there is no cached data (never promises saved data). */
+/**
+ * Message for a full-screen error, shown only when there is no cached data (never promises saved
+ * data).
+ */
 @StringRes
 fun GarminException.fullScreenMessageRes(): Int =
     if (this is GarminException.Network) R.string.error_offline_no_data else messageRes()

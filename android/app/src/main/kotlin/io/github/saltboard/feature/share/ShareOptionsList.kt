@@ -28,8 +28,9 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
  * Everything the user can choose about the image, in one scrolling list under the preview (3.1):
  * sessions, format, style, map and what the image gives away. [mapFailed] explains a map that
  * could not be loaded; [sceneChanges] says whether "Surf mode" would change the image;
- * [places] are the ones to choose from beside the automatic one ([place] null), empty without a row for
- * them; [showSessionsBand] puts the [SessionsBand] first, where it has no room above the preview.
+ * [places] are the ones to choose from beside the automatic one ([place] null), empty without a row
+ * for them; [showSessionsBand] puts the [SessionsBand] first, where it has no room above the
+ * preview.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

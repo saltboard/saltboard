@@ -47,12 +47,14 @@ import java.time.ZoneOffset
 import java.time.format.TextStyle
 
 /*
- * Period pickers (docs/ux-period-navigation.md section 3). Both block future dates and anything before [min].
+ * Period pickers (docs/ux-period-navigation.md section 3). Both block future dates and anything
+ * before [min].
  */
 
 /**
  * Month picker: a year row "‹ 2026 ›" and a 3×4 grid of months. A tap applies the month at once.
- * Months are M3E ToggleButtons (the selected one is checked and morphs); future months and months before [min] are disabled.
+ * Months are M3E ToggleButtons (the selected one is checked and morphs); future months and months
+ * before [min] are disabled.
  */
 @Composable
 fun SaltboardMonthPicker(
@@ -123,7 +125,8 @@ fun SaltboardMonthPicker(
                                 Modifier.weight(1f).heightIn(min = 48.dp),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                // M3E toggle: round when unchecked, morphs to a rounded square when checked.
+                                // M3E toggle: round when unchecked, morphs to a rounded square when
+                                // checked.
                                 ToggleButton(
                                     checked = isSelected,
                                     onCheckedChange = { onPick(month) },

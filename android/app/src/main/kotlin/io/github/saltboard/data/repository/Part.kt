@@ -21,7 +21,10 @@ inline fun <T, R> Part<T>.map(transform: (T) -> R): Part<R> = when (this) {
     is Part.Failed -> this
 }
 
-/** Runs [block] and captures any exception as [Part.Failed] (non-Garmin ones as Unexpected). Cancellation is rethrown. */
+/**
+ * Runs [block] and captures any exception as [Part.Failed] (non-Garmin ones as Unexpected).
+ * Cancellation is rethrown.
+ */
 suspend fun <T> loadPart(block: suspend () -> T): Part<T> = try {
     Part.Loaded(block())
 } catch (e: CancellationException) {

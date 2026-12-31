@@ -10,24 +10,29 @@ import kotlin.math.min
 import kotlin.math.sign
 
 /*
- * Material 3 predictive back for full-screen surfaces (design.md §2.4 "Predictive back"), as pure math so it
- * can be unit-tested. The composables in `navigation/PredictiveBackFrame.kt` feed it the gesture and draw
- * the result with `graphicsLayer`.
+ * Material 3 predictive back for full-screen surfaces (design.md §2.4 "Predictive back"), as pure
+ * math so it can be unit-tested. The composables in `navigation/PredictiveBackFrame.kt` feed it the
+ * gesture and draw the result with `graphicsLayer`.
  *
- * While the back gesture is dragged the outgoing screen becomes a card: it scales down to 90 %, moves away
- * from the edge the swipe started at (keeping an 8 dp margin), follows the finger up or down by at most
- * 24 dp and rounds its corners to the extra-large shape. The screen beneath is dimmed and slides in from a
- * small parallax offset. After the gesture commits the card keeps going and fades out; after a cancel the
- * gesture progress springs back to 0. The numbers are the ones Material 3 uses for the search bar's
- * predictive back (`SearchBar.kt` in material3).
+ * While the back gesture is dragged the outgoing screen becomes a card: it scales down to 90 %,
+ * moves away from the edge the swipe started at (keeping an 8 dp margin), follows the finger up or
+ * down by at most 24 dp and rounds its corners to the extra-large shape. The screen beneath is
+ * dimmed and slides in from a small parallax offset. After the gesture commits the card keeps going
+ * and fades out; after a cancel the gesture progress springs back to 0. The numbers are the ones
+ * Material 3 uses for the search bar's predictive back (`SearchBar.kt` in material3).
  */
 
-/** Edge the back swipe started at, as reported by the system. [None] for 3-button or keyboard back. */
+/**
+ * Edge the back swipe started at, as reported by the system. [None] for 3-button or keyboard back.
+ */
 enum class SwipeEdge { Left, Right, None }
 
 /** The look of the outgoing (or beneath) screen for one frame of a predictive-back gesture. */
 data class PredictiveBackFrame(
-    /** Uniform scale around the centre, 0.9..1 (slightly above 1 during the cancel spring's overshoot). */
+    /**
+     * Uniform scale around the centre, 0.9..1 (slightly above 1 during the cancel spring's
+     * overshoot).
+     */
     val scale: Float = 1f,
     /** Horizontal move in px, positive = to the right. Physical, not mirrored in RTL. */
     val translationX: Float = 0f,
@@ -52,10 +57,15 @@ object PredictiveBackTransform {
     /** Extra shrink of the card while it leaves after a commit (so it ends at 90 % × 95 %). */
     const val COMMIT_EXTRA_SHRINK = 0.05f
 
-    /** Extra horizontal travel of the card while it leaves after a commit, as a fraction of the width. */
+    /**
+     * Extra horizontal travel of the card while it leaves after a commit, as a fraction of the
+     * width.
+     */
     const val COMMIT_TRAVEL_FRACTION = 0.1f
 
-    /** Parallax of the screen beneath: it starts this fraction of the width toward the swipe edge. */
+    /**
+     * Parallax of the screen beneath: it starts this fraction of the width toward the swipe edge.
+     */
     const val BENEATH_PARALLAX_FRACTION = 0.04f
 
     /** Strongest dimming of the screen beneath while the card is held (Material scrim at 20 %). */
@@ -65,8 +75,9 @@ object PredictiveBackTransform {
     private val Easing = CubicBezierEasing(0.1f, 0.1f, 0f, 1f)
 
     /**
-     * Eased gesture progress. [progress] is the system's 0..1 back progress; values below 0 (the overshoot
-     * of the cancel spring) pass through linearly so the card can bounce slightly past full size.
+     * Eased gesture progress. [progress] is the system's 0..1 back progress; values below 0 (the
+     * overshoot of the cancel spring) pass through linearly so the card can bounce slightly past
+     * full size.
      */
     fun ease(progress: Float): Float = if (progress <=
         0f
@@ -80,7 +91,8 @@ object PredictiveBackTransform {
      * The outgoing screen.
      *
      * @param progress gesture progress, 0..1 (may dip below 0 while springing back after a cancel).
-     * @param commit how far the post-commit exit has run, 0..1 (spatial spring, may overshoot 1 a little).
+     * @param commit how far the post-commit exit has run, 0..1 (spatial spring, may overshoot 1 a
+     *   little).
      * @param fade how far the post-commit fade has run, 0..1.
      * @param edge the edge the swipe started at; the card moves away from it.
      * @param width screen width in px.
@@ -120,8 +132,8 @@ object PredictiveBackTransform {
     }
 
     /**
-     * The screen beneath: it slides from a small parallax offset toward its place and is dimmed while the
-     * card is held; both settle as the commit runs.
+     * The screen beneath: it slides from a small parallax offset toward its place and is dimmed
+     * while the card is held; both settle as the commit runs.
      *
      * @param progress gesture progress, 0..1.
      * @param commit how far the post-commit settle has run, 0..1.
@@ -144,9 +156,9 @@ object PredictiveBackTransform {
     }
 
     /**
-     * Vertical follow (Material's search-bar rule): the card moves with the finger by the share of the
-     * screen height the finger travelled, at most [maxOffsetY] and never closer than [minMargin] to the
-     * top or bottom edge of the scaled card's free space.
+     * Vertical follow (Material's search-bar rule): the card moves with the finger by the share of
+     * the screen height the finger travelled, at most [maxOffsetY] and never closer than
+     * [minMargin] to the top or bottom edge of the scaled card's free space.
      */
     private fun offsetY(
         scale: Float,
@@ -162,7 +174,10 @@ object PredictiveBackTransform {
         return sign(touchDeltaY) * limit * yProgress
     }
 
-    /** +1 when the card moves right (swipe from the left edge), -1 for the right edge, 0 without an edge. */
+    /**
+     * +1 when the card moves right (swipe from the left edge), -1 for the right edge, 0 without an
+     * edge.
+     */
     private fun SwipeEdge.direction(): Float = when (this) {
         SwipeEdge.Left -> 1f
         SwipeEdge.Right -> -1f

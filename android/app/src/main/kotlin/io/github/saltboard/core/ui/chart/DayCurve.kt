@@ -43,10 +43,10 @@ data class DayMark(val point: DayPoint, val text: String)
 data class DayCurveColors(val line: Color, val fill: Color, val ink: Color)
 
 /**
- * The course of a level over one day as the crest of a filled shape: midnight to midnight across the
- * whole width, a dot at the last point and a dotted line for the rest of the day. No axis and no
- * gestures: the number stands over it, and the metric's detail has the full chart. Drawn from paths
- * that are built once per size. Give it a height; the card says in words what it shows.
+ * The course of a level over one day as the crest of a filled shape: midnight to midnight across
+ * the whole width, a dot at the last point and a dotted line for the rest of the day. No axis and
+ * no gestures: the number stands over it, and the metric's detail has the full chart. Drawn from
+ * paths that are built once per size. Give it a height; the card says in words what it shows.
  *
  * It lies along the bottom of a card with the theme's `large` corners. A day that runs up to the
  * end is drawn as much narrower as its line and dot need to stay clear of the round corner; the
@@ -140,7 +140,9 @@ private class DayPlot(
         return Offset(x, heightOf(point))
     }
 
-    /** How far from the card's side the middle of a dot at the height [y] is clear of its corner. */
+    /**
+     * How far from the card's side the middle of a dot at the height [y] is clear of its corner.
+     */
     private fun sideRoom(y: Float): Float {
         val below = y - (size.height - corner)
         val reach = corner - dot - gap

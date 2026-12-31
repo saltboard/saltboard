@@ -48,8 +48,9 @@ import java.time.ZoneOffset
 import kotlinx.coroutines.launch
 
 /**
- * Period sheet: M3E `ToggleButton`s (the checked one morphs) for Any time, the quick periods and every year he has
- * data for (with counts for the selected types), plus "Custom range…". A choice applies and closes.
+ * Period sheet: M3E `ToggleButton`s (the checked one morphs) for Any time, the quick periods and
+ * every year he has data for (with counts for the selected types), plus "Custom range…". A choice
+ * applies and closes.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -139,8 +140,9 @@ internal fun PeriodFilterSheet(
 }
 
 /**
- * Custom period: the M3 date range picker in a dialog, days up to today. Opens on [current] (or the last 30 days
- * shown from this month); the earliest selectable year is [minYear] (his first activity).
+ * Custom period: the M3 date range picker in a dialog, days up to today. Opens on [current] (or the
+ * last 30 days shown from this month); the earliest selectable year is [minYear] (his first
+ * activity).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

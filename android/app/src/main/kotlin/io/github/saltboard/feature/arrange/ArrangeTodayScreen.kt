@@ -74,8 +74,8 @@ internal class ArrangeActions(
 )
 
 /**
- * ARRANGE TODAY (docs/ux-home.md section 4.1): the order of Today's cards and which of them show, as
- * one list. The steps and the day's activity stand first and are named as fixed.
+ * ARRANGE TODAY (docs/ux-home.md section 4.1): the order of Today's cards and which of them show,
+ * as one list. The steps and the day's activity stand first and are named as fixed.
  */
 @Composable
 fun ArrangeTodayScreen(onBack: () -> Unit) {

@@ -32,17 +32,25 @@ over the ktlint-gradle plugin because one plugin can also format `*.gradle.kts` 
   in blame; locally `git config blame.ignoreRevsFile .git-blame-ignore-revs`). With no local Android toolchain,
   a whole-tree reformat is produced by CI (`spotlessApply`) and committed from its output.
 
-### 1.1 Long lines: what ktlint cannot wrap
+### 1.1 Long lines
 
-ktlint wraps code at 100 columns, but not comments, string literals and some long expressions (conditions,
-`when` branches, call chains on one line). Lines over 100 columns that it leaves (mostly comments) are
-allowed: their lint is **suppressed in Spotless**
-(`suppressLintsFor { step = "ktlint"; shortCode = "standard:max-line-length" }`), so CI is green while the
-rest of the style is enforced. In a file with such a line, though, Spotless enforces nothing else of ktlint's
-formatting: a step that reports a finding, a suppressed one included, leaves the file as it is, so `spotlessCheck`
-accepts it and `tools/check-style.sh` does the same. Not done in `.editorconfig` on purpose:
-`ktlint_standard_max-line-length = disabled` there also switches off the wrapping rules that run after it, so far
-less gets wrapped. New code keeps to 100 columns; the hand pass is an issue, after which the suppression is removed.
+No Kotlin line is longer than 100 columns. Two rules hold this together:
+
+- **ktlint** (`standard:max-line-length`) wraps code where it can and reports the rest, but accepts comments on lines of
+  their own and a string literal alone on its line. A finding also stops Spotless and `tools/check-style.sh` from
+  comparing the rest of that file's formatting, so it is fixed first.
+- **detekt** (`MaxLineLength` in `config/detekt/detekt.yml`) reports what ktlint accepts: comments, KDoc and string
+  literals.
+
+Wrap a finding by hand: code at arguments, operators and call chains, a long literal as `"…" +` with the rest on the next
+line, and a comment behind code goes above it.
+
+**Not checked**, so keep these within 100 columns yourself where it is possible:
+
+- comments and lone string literals in `*.gradle.kts` files, which detekt does not read (ktlint checks their code);
+- a comment line that ends with a URL;
+- the lines of a multi-line raw string, except its last one;
+- `import` and `package` lines.
 
 ### 1.2 Kotlin compiler warnings
 

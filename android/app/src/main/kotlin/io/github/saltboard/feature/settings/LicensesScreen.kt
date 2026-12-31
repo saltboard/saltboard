@@ -47,8 +47,9 @@ import kotlinx.coroutines.withContext
 
 /**
  * Open-source licences (Settings → Data and privacy): the third-party components the app ships or
- * shows ([OpenSourceNotices]), as M3 Expressive segmented lists like Settings. A component whose licence text ships
- * in the app opens [LicenseTextScreen]; the others open their licence page in the browser.
+ * shows ([OpenSourceNotices]), as M3 Expressive segmented lists like Settings. A component whose
+ * licence text ships in the app opens [LicenseTextScreen]; the others open their licence page in
+ * the browser.
  */
 @Composable
 fun LicensesScreen(onBack: () -> Unit, onOpenLicense: (OssLicense) -> Unit) {

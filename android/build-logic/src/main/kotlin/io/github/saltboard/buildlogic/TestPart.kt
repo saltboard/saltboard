@@ -3,12 +3,15 @@
 
 package io.github.saltboard.buildlogic
 
-/** One of several parts of the unit tests, from 1 to [count]: `-PtestPart=2/4` runs the second of four. */
+/**
+ * One of several parts of the unit tests, from 1 to [count]: `-PtestPart=2/4` runs the second of
+ * four.
+ */
 data class TestPart(val number: Int, val count: Int) {
     /**
-     * Whether the class file at [path] (`io/github/…/LoginViewModelTest.class`) belongs to this part. Only the
-     * path decides, so every class belongs to exactly one part on every machine, and a new class needs no entry
-     * anywhere. A nested class goes with its outer class.
+     * Whether the class file at [path] (`io/github/…/LoginViewModelTest.class`) belongs to this
+     * part. Only the path decides, so every class belongs to exactly one part on every machine, and
+     * a new class needs no entry anywhere. A nested class goes with its outer class.
      */
     operator fun contains(path: String): Boolean {
         val name = path.removeSuffix(".class").substringBefore('$')

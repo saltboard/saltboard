@@ -69,7 +69,9 @@ data class Outings(
         return copy(joined = joinedBefore, apart = apartBefore).takeIf { inOneGroupEach }
     }
 
-    /** [now] with the groups of [after] that are not in [before] swapped back; null without them. */
+    /**
+     * [now] with the groups of [after] that are not in [before] swapped back; null without them.
+     */
     private fun undone(
         now: List<List<Long>>,
         before: List<List<Long>>,

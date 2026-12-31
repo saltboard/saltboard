@@ -47,8 +47,8 @@ abstract class TodayFitTest(private val language: String) {
     val rules: RuleChain = RuleChain.outerRule(ShippedLanguageRule(language)).around(compose)
 
     /**
-     * Shows [cards] (name to card) in every size: no text is cut, breaks inside a word or leaves its
-     * card. [skeletons] stand for cards of the same name and must have their height.
+     * Shows [cards] (name to card) in every size: no text is cut, breaks inside a word or leaves
+     * its card. [skeletons] stand for cards of the same name and must have their height.
      */
     internal fun assertWhole(
         cards: Map<String, @Composable () -> Unit>,

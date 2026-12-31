@@ -10,12 +10,15 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 
-/** The app's [AppContainer], provided at the root of the composition (`navigation/SaltboardRoot`). */
+/**
+ * The app's [AppContainer], provided at the root of the composition (`navigation/SaltboardRoot`).
+ */
 val LocalAppContainer =
     staticCompositionLocalOf<AppContainer> { error("AppContainer not provided") }
 
 /**
- * Creates (or returns) a ViewModel scoped to the current NavBackStackEntry, built from the container:
+ * Creates (or returns) a ViewModel scoped to the current NavBackStackEntry, built from the
+ * container:
  * ```
  * val vm = saltboardViewModel { TodayViewModel(it.repository) }
  * ```

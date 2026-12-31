@@ -197,7 +197,10 @@ private fun FitnessChart(
     )
 }
 
-/** Dashed "Actual age" and dotted "Achievable" lines from the newest sample on or before the shown date. */
+/**
+ * Dashed "Actual age" and dotted "Achievable" lines from the newest sample on or before the shown
+ * date.
+ */
 @Composable
 private fun fitnessAgeReferenceLines(state: MetricDetailUiState): List<ChartReferenceLine> {
     val ages = GarminAges.of(state.shownFitnessAge())
@@ -296,7 +299,10 @@ internal fun SportToggle(selected: Vo2Sport, onSelect: (Vo2Sport) -> Unit) = Con
     wraps = true,
 )
 
-/** "What Garmin looks at": Garmin's fitness-age inputs by priority, values only, no colour (section 4). */
+/**
+ * "What Garmin looks at": Garmin's fitness-age inputs by priority, values only, no colour (section
+ * 4).
+ */
 @Composable
 internal fun FitnessFactorsCard(factors: List<FitnessAgeFactor>) {
     SaltboardCard {

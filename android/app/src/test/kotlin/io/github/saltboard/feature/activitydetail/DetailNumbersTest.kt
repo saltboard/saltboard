@@ -161,7 +161,9 @@ class DetailNumbersTest {
         }
     }
 
-    /** The boat's top speed is a number of its own beside the fastest wave, and so is the session. */
+    /**
+     * The boat's top speed is a number of its own beside the fastest wave, and so is the session.
+     */
     @Test
     fun withWavesTheSpeedOfTheWholeRecordingStays() {
         val numbers = ui("wakesurfing", fit = waves).detailNumbers(null)
@@ -178,7 +180,9 @@ class DetailNumbersTest {
         assertEquals(row.number to row.unit, longest.number to longest.unit)
     }
 
-    /** The boat's speed is "Max speed" on the detail, so the best one on a wave is not, anywhere. */
+    /**
+     * The boat's speed is "Max speed" on the detail, so the best one on a wave is not, anywhere.
+     */
     @Test
     fun theFastestWaveHasItsOwnName() {
         val speed = SessionMetricKind.MaxSpeed

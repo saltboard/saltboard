@@ -7,7 +7,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import kotlin.math.pow
 
-/** The width (dp) of a line at some zooms; between them it grows as in a map style, by powers of [base]. */
+/**
+ * The width (dp) of a line at some zooms; between them it grows as in a map style, by powers of
+ * [base].
+ */
 internal class ZoomWidth(private val base: Double, private vararg val stops: Pair<Double, Double>) {
     fun at(zoom: Double): Float {
         val next = stops.indexOfFirst { zoom <= it.first }
@@ -27,7 +30,10 @@ internal class ZoomWidth(private val base: Double, private vararg val stops: Pai
     }
 }
 
-/** One step of drawing the town, named after the style's own layer; [of] are layers or classes of the plan. */
+/**
+ * One step of drawing the town, named after the style's own layer; [of] are layers or classes of
+ * the plan.
+ */
 internal sealed interface TownLayer
 
 /** Areas in [color]; [edge] is a line of one pixel around them. */
@@ -42,8 +48,8 @@ internal class OutlineLayer(
 ) : TownLayer
 
 /**
- * Roads or paths as a line [width] wide, from the zoom [from] on. [dashes] are dash and gap in widths
- * of the line. With [bridges] only what crosses water.
+ * Roads or paths as a line [width] wide, from the zoom [from] on. [dashes] are dash and gap in
+ * widths of the line. With [bridges] only what crosses water.
  */
 internal class LineLayer(
     val of: List<String>,
@@ -55,7 +61,10 @@ internal class LineLayer(
     val bridges: Boolean = false,
 ) : TownLayer
 
-/** The buildings from the zoom [from] on, with an edge of one pixel that is all there one zoom later. */
+/**
+ * The buildings from the zoom [from] on, with an edge of one pixel that is all there one zoom
+ * later.
+ */
 internal class BuildingLayer(
     val color: Color,
     val edge: Color,
@@ -66,7 +75,8 @@ internal class BuildingLayer(
 /**
  * How [TownMap] looks: the [land] and the [layers] over it, in drawing order. Colours, opacities,
  * widths, line ends, zooms and the order are those of OpenFreeMap's styles `liberty` ([Light]) and
- * `dark` ([Dark]), which the app's map uses (NOTICE names their designs). It differs from them in this:
+ * `dark` ([Dark]), which the app's map uses (NOTICE names their designs). It differs from them in
+ * this:
  *
  * - no names, symbols and arrows; every line join is round;
  * - what the styles do only under zoom 13 is left out;

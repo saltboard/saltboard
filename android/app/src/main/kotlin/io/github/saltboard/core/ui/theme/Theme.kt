@@ -20,16 +20,17 @@ import io.github.saltboard.data.model.ColorStyle
 /**
  * App theme: Material 3 Expressive (expressive motion scheme, stable in material3 1.5.0), dynamic
  * color when [dynamicColor] is on (always available: minSdk 35), otherwise the app's own Lagoon
- * schemes. Explicit [saltboardShapes] and [SaltboardTypography]. Extended colors (trend, data series, activity)
- * via [LocalSaltboardColors] and topic colors via [LocalSaltboardTopicColors]; they never follow
- * dynamic color, so cards, rings and charts keep their colors (design.md §2.1, §12).
+ * schemes. Explicit [saltboardShapes] and [SaltboardTypography]. Extended colors (trend, data
+ * series, activity) via [LocalSaltboardColors] and topic colors via [LocalSaltboardTopicColors];
+ * they never follow dynamic color, so cards, rings and charts keep their colors (design.md §2.1,
+ * §12).
  *
  * [colorStyle] picks one bundle of all these colors ([LookColors]); with [dynamicColor] the page,
  * bars and buttons follow the wallpaper in either style, in Calm with less saturated buttons
  * ([LookColors.ofWallpaper]).
  *
- * With the system's high contrast settings ([rememberMoreContrast]) cards get borders, and quiet text
- * and grid lines get stronger ([LookColors.withMoreContrast]).
+ * With the system's high contrast settings ([rememberMoreContrast]) cards get borders, and quiet
+ * text and grid lines get stronger ([LookColors.withMoreContrast]).
  *
  * New colors reach the whole page in one frame, whatever a component animates
  * ([rememberMotionFor]).

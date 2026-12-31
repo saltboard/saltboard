@@ -13,10 +13,11 @@ import androidx.compose.ui.semantics.stateDescription
 import io.github.saltboard.R
 
 /**
- * TalkBack's way through the [count] values of a chart, which a finger scrubs: the actions "Previous
- * point" and "Next point" move the marker, and the chart's state is the [text] of the [current]
- * value (null: none is marked). The first step goes to the first or the last value, and a step past
- * an end stays there. [onStep] gets the index to mark. A chart without values has no steps.
+ * TalkBack's way through the [count] values of a chart, which a finger scrubs: the actions
+ * "Previous point" and "Next point" move the marker, and the chart's state is the [text] of the
+ * [current] value (null: none is marked). The first step goes to the first or the last value, and a
+ * step past an end stays there. [onStep] gets the index to mark. A chart without values has no
+ * steps.
  */
 @Composable
 internal fun Modifier.chartSteps(

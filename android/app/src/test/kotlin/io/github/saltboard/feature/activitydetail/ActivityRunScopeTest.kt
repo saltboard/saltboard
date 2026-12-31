@@ -29,8 +29,9 @@ class ActivityRunScopeTest {
     fun runScopeHasRunStatsChartsAndLocalTimes() {
         val start = 1_930_228_277L // 2031-03-02T14:31:17Z
         val run = ActivityRun(
-            number = 1, startEpochSeconds = start, endEpochSeconds = start + 105, timerSeconds = 115.0,
-            distanceMeters = 512.34, avgSpeed = 4.412, maxSpeed = 6.183, calories = 9, avgHr = 97.62, maxHr = 104,
+            number = 1, startEpochSeconds = start, endEpochSeconds = start + 105,
+            timerSeconds = 115.0, distanceMeters = 512.34, avgSpeed = 4.412, maxSpeed = 6.183,
+            calories = 9, avgHr = 97.62, maxHr = 104,
             lats = listOf(-33.04, -33.05), lons = listOf(68.26, 68.25),
         )
         val other = run.copy(

@@ -64,7 +64,9 @@ class MeCardsFitTest(language: String) : TodayFitTest(language) {
         ),
     )
 
-    /** The card holds the texts of every metric, in the room of the longest, and all four choices. */
+    /**
+     * The card holds the texts of every metric, in the room of the longest, and all four choices.
+     */
     @Test
     fun theOwnMonthsAreWhole() = assertWhole(
         mapOf(

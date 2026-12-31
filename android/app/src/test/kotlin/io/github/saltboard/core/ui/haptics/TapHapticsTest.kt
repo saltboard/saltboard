@@ -42,7 +42,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** One feedback where a tap changes something, none where it does not (android/docs/design.md §8). */
+/**
+ * One feedback where a tap changes something, none where it does not (android/docs/design.md §8).
+ */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(

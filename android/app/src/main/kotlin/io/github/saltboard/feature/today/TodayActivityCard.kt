@@ -73,10 +73,10 @@ internal data class ActivityActions(
 )
 
 /**
- * The day's activity directly under the steps (docs/ux-home.md section 5.2): the newest one with its
- * sport's key value and a share button, then "+2 more" to the list of the day. TalkBack stops on the
- * activity, on Share and on "+2 more". Joined sessions are one row with their totals; it opens and
- * shares them together.
+ * The day's activity directly under the steps (docs/ux-home.md section 5.2): the newest one with
+ * its sport's key value and a share button, then "+2 more" to the list of the day. TalkBack stops
+ * on the activity, on Share and on "+2 more". Joined sessions are one row with their totals; it
+ * opens and shares them together.
  *
  * @param rows newest first, at least one.
  * @param latest today without an activity: [rows] holds the newest one of an earlier day, which the

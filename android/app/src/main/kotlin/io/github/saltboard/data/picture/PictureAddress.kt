@@ -18,8 +18,8 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
  * redirect of such an address ([redirect]); both pass the same check.
  *
  * It must be HTTPS on port 443, without user info, and name its host: a bare IP address, a name
- * without a dot and a `.local` name belong to a phone or a local network. What a name resolves to is
- * checked when it is connected to ([PublicDns]).
+ * without a dot and a `.local` name belong to a phone or a local network. What a name resolves to
+ * is checked when it is connected to ([PublicDns]).
  *
  * The address is account data, so [toString] does not tell it.
  */
@@ -75,8 +75,9 @@ class OwnPicture(val address: PictureAddress?) {
          * Null when it says nothing about one: a list without rows, or rows that do not all belong
          * to the same person, as then nobody could tell whose picture it is.
          *
-         * Garmin does not document what an account without a picture gets, so a missing field, null,
-         * an empty text and anything that is no address the app may load all mean "no picture".
+         * Garmin does not document what an account without a picture gets, so a missing field,
+         * null, an empty text and anything that is no address the app may load all mean "no
+         * picture".
          */
         fun of(list: JsonElement): OwnPicture? {
             val rows = (list as? JsonArray)?.mapNotNull { it as? JsonObject }.orEmpty()

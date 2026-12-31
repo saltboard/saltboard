@@ -18,7 +18,8 @@ import org.junit.Test
 
 /**
  * Synthetic wakesurf FIT (fixtures/fit/make_synthetic_fit.py): a fenix 8 "recording" 5 surf_active
- * splits (plus one interval split that is not a run) on 2 Mar 2031, on a made-up loop in the open sea.
+ * splits (plus one interval split that is not a run) on 2 Mar 2031, on a made-up loop in the open
+ * sea.
  */
 class FitRunsTest {
     private fun download(): ByteArray =
@@ -122,7 +123,8 @@ class FitRunsTest {
     @Test
     fun noActiveSplitsGiveEmptyRuns() {
         val empty = FitRuns.fromMessages(
-            listOf(FitParser.Message(FitRuns.MESG_SPLIT, mapOf(0 to 3L, 3 to 100_000L))), // interval_active: not a run
+            // interval_active: not a run
+            listOf(FitParser.Message(FitRuns.MESG_SPLIT, mapOf(0 to 3L, 3 to 100_000L))),
         )
         assertEquals(0, empty.count)
         assertNull(empty.longest)
@@ -150,7 +152,8 @@ class FitRunsTest {
         val device = "\"device\":{\"manufacturer\":1,\"product\":4536}"
         val stored = """{"runs":[{"number":1,"distanceMeters":412.35,"lats":[],"lons":[]}],
             "splitType":11,$device,"laps":[],"kmSplits":[],"mileSplits":[],"poolLengthMeters":22.86,
-            "poolUnit":"Yards","altitudeUnreliable":false,"trackLats":[],"trackLons":[],"version":9}"""
+            "poolUnit":"Yards","altitudeUnreliable":false,"trackLats":[],"trackLons":[],""" +
+            "\"version\":9}"
         val runs = ActivityRuns(
             runs = listOf(ActivityRun(number = 1, distanceMeters = 412.35)),
             splitType = 11,
@@ -178,8 +181,9 @@ class FitRunsTest {
 
     @Test
     fun cacheWithoutVersionIsStale() {
-        // Written by builds before the device existed: GarminJson skipped the default version, so no key and no
-        // device. It decoded as the current version and the model never showed; it must be re-read from the FIT.
+        // Written by builds before the device existed: GarminJson skipped the default version, so
+        // no key and no device. It decoded as the current version and the model never showed; it
+        // must be re-read from the FIT.
         val old = GarminJson.encodeToString(ActivityRuns.serializer(), runs().copy(device = null))
         assertTrue(!old.contains("\"version\""))
         assertNull(ActivityRuns.decodeCache(old))

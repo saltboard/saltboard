@@ -11,9 +11,9 @@ import io.github.saltboard.data.repository.PrefetchItem
 import java.time.LocalDate
 
 /*
- * Prefetch (android/docs/architecture.md section 10): what to load around what the user looks at, so swiping to
- * the next day, or opening Trends, shows data at once. Pure planning here, by PrefetchRules (unit-tested
- * in PrefetchPlannerTest); the queue and gates live in Prefetcher.
+ * Prefetch (android/docs/architecture.md section 10): what to load around what the user looks at,
+ * so swiping to the next day, or opening Trends, shows data at once. Pure planning here, by
+ * PrefetchRules (unit-tested in PrefetchPlannerTest); the queue and gates live in Prefetcher.
  */
 
 object PrefetchPlanner {

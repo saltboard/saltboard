@@ -14,11 +14,13 @@ import java.time.YearMonth
 
 /*
  * The chips, the filter options and the totals of the activity list, built from the user's own
- * history (the local activity index), unit-tested on the JVM: only sports, types and years they have
- * activities for, with the numbers of the chosen period.
+ * history (the local activity index), unit-tested on the JVM: only sports, types and years they
+ * have activities for, with the numbers of the chosen period.
  */
 
-/** A Garmin type he did, e.g. `wakesurfing` → "Wakesurf · 142" (name: `core.ui.activityTypeLabel`). */
+/**
+ * A Garmin type he did, e.g. `wakesurfing` → "Wakesurf · 142" (name: `core.ui.activityTypeLabel`).
+ */
 data class TypeOption(val type: String, val count: Int)
 
 /** A sport of the person's with its activities in the period. */
@@ -66,7 +68,10 @@ data class ActivityFacets(
 /** Types with fewer activities than this (in the period) go under "More". */
 const val RARE_BELOW = 3
 
-/** Activities of [entries] within [range] (all when null). Entries without a date only count without a period. */
+/**
+ * Activities of [entries] within [range] (all when null). Entries without a date only count without
+ * a period.
+ */
 fun inRange(entries: List<IndexedActivity>, range: DateRange?): List<IndexedActivity> {
     if (range == null) return entries
     return entries.filter { e -> e.localDate?.let { it in range } ?: false }
@@ -195,18 +200,21 @@ private class FacetsBuilder(
     private fun readBackTo(day: LocalDate): Boolean = oldestRead?.isBefore(day.minusDays(1)) == true
 }
 
-/** What to send to the search for a filter: a date range (null = open-ended), or nothing because nothing matches. */
+/**
+ * What to send to the search for a filter: a date range (null = open-ended), or nothing because
+ * nothing matches.
+ */
 sealed interface RequestRange {
     data class Range(val range: DateRange?) : RequestRange
     data object None : RequestRange
 }
 
 /**
- * The date range to send to the search for [filter], narrowed with a complete index: it starts at the oldest
- * matching activity, so a seasonal type (wakesurf) does not page through years of walks. For a sport that is
- * over ([SportsInUse.from]) it ends at the newest one: the list is read newest first and a load stops after
- * some pages without a match, so what came since would leave it empty. Returns [RequestRange.None] when the
- * index proves nothing matches.
+ * The date range to send to the search for [filter], narrowed with a complete index: it starts at
+ * the oldest matching activity, so a seasonal type (wakesurf) does not page through years of walks.
+ * For a sport that is over ([SportsInUse.from]) it ends at the newest one: the list is read newest
+ * first and a load stops after some pages without a match, so what came since would leave it empty.
+ * Returns [RequestRange.None] when the index proves nothing matches.
  */
 fun requestRange(
     filter: ActivityFilter,
@@ -233,7 +241,8 @@ fun requestRange(
 
         isOver -> RequestRange.Range(DateRange(oldest, newest))
 
-        // Open end: one day past today, so an activity started "tomorrow" in another time zone still shows.
+        // Open end: one day past today, so an activity started "tomorrow" in another time zone
+        // still shows.
         earliestOverall != null && oldest.isAfter(
             earliestOverall,
         ) -> RequestRange.Range(DateRange(oldest, maxOf(today.plusDays(1), oldest)))

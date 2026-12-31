@@ -48,18 +48,22 @@ import kotlinx.coroutines.launch
 
 /*
  * Surf art (docs/ux-art.md): background scenes - island with a palm and two boards, the sun on the
- * horizon, layered waves. Sky, sun and waves are parametric (they stretch with the box); the island motif is generated
- * (SurfSceneData.kt). Paths are built once per size in drawWithCache; no bitmaps. Always decorative: cleared from
- * semantics, never under a control. Placements read [LocalSurfArt] ("Surf art" in Settings).
+ * horizon, layered waves. Sky, sun and waves are parametric (they stretch with the box); the island
+ * motif is generated (SurfSceneData.kt). Paths are built once per size in drawWithCache; no
+ * bitmaps. Always decorative: cleared from semantics, never under a control. Placements read
+ * [LocalSurfArt] ("Surf art" in Settings).
  */
 
-/** One tonal motif shape: path data in motif units and its alpha of `primary` (≤ [TONAL_ALPHA_CAP]). */
+/**
+ * One tonal motif shape: path data in motif units and its alpha of `primary` (≤ [TONAL_ALPHA_CAP]).
+ */
 @Immutable
 internal class TonalLayer(val d: String, val alpha: Float)
 
 /**
- * The fixed full-mode palette (ARGB): three sky stops (top, 60 %, horizon), the sun's top and bottom, five sea bands
- * from the horizon down, the foam dashes, and whether the sky has stars (dark/dusk only).
+ * The fixed full-mode palette (ARGB): three sky stops (top, 60 %, horizon), the sun's top and
+ * bottom, five sea bands from the horizon down, the foam dashes, and whether the sky has stars
+ * (dark/dusk only).
  */
 @Immutable
 internal class SurfPalette(
@@ -71,15 +75,15 @@ internal class SurfPalette(
 )
 
 /**
- * The "Surf art" setting (ux-art.md §4), provided once by the activity from the stored preference; true by
- * default. Every round-2 placement checks it, so `core.ui` never reads preferences itself.
+ * The "Surf art" setting (ux-art.md §4), provided once by the activity from the stored preference;
+ * true by default. Every round-2 placement checks it, so `core.ui` never reads preferences itself.
  */
 val LocalSurfArt = compositionLocalOf { true }
 
 /**
- * The Login entrance (ux-art.md §5.4): the sun rises 16 dp (slow spatial spring), the five wave layers settle
- * from +8 dp with a 40 ms stagger, and the sheet slides up 24 dp and fades in. Values run 0 → 1 (springs may
- * overshoot slightly). Create with [rememberSurfEntrance].
+ * The Login entrance (ux-art.md §5.4): the sun rises 16 dp (slow spatial spring), the five wave
+ * layers settle from +8 dp with a 40 ms stagger, and the sheet slides up 24 dp and fades in. Values
+ * run 0 → 1 (springs may overshoot slightly). Create with [rememberSurfEntrance].
  */
 @Stable
 class SurfEntrance internal constructor(start: Float) {
@@ -94,7 +98,9 @@ class SurfEntrance internal constructor(start: Float) {
     /** Sheet alpha (0..1). */
     val sheetAlpha: Float get() = sheetFade.value.coerceIn(0f, 1f)
 
-    /** Runs the entrance once; with [animate] false (reduced motion) everything snaps into place. */
+    /**
+     * Runs the entrance once; with [animate] false (reduced motion) everything snaps into place.
+     */
     internal suspend fun play(motion: MotionScheme, animate: Boolean) = coroutineScope {
         if (!animate) {
             sun.snapTo(1f)
@@ -126,8 +132,8 @@ class SurfEntrance internal constructor(start: Float) {
 }
 
 /**
- * The entrance, played once per screen (not again after a rotation). With "Remove animations" (animator duration
- * scale 0) it snaps.
+ * The entrance, played once per screen (not again after a rotation). With "Remove animations"
+ * (animator duration scale 0) it snaps.
  */
 @Composable
 fun rememberSurfEntrance(): SurfEntrance {
@@ -165,8 +171,10 @@ private fun motifPaths(mode: SurfArtMode): List<Path> = motifCache.getOrPut(mode
  * A surf scene filling [modifier]'s size (give it one, e.g. `fillMaxWidth().height(64.dp)`).
  *
  * @param variant the placement; its [SurfSceneVariant.mode] decides full palette or tonal.
- * @param horizon horizon as a fraction of the height; the variant's own by default (Login animates it).
- * @param palmHeight palm height; by default the variant's, shrunk to fit ([fitPalm]). 0 dp hides the motif.
+ * @param horizon horizon as a fraction of the height; the variant's own by default (Login animates
+ *   it).
+ * @param palmHeight palm height; by default the variant's, shrunk to fit ([fitPalm]). 0 dp hides
+ *   the motif.
  * @param entrance the Login entrance offsets; null draws everything in place.
  */
 @Composable
@@ -318,7 +326,8 @@ fun SurfScene(
                     }
                     val sunR = tonalSunRadius(w / dp, h / dp) * dp
                     onDrawBehind {
-                        // Opaque blends instead of alpha: overlapping shapes never add up past the cap.
+                        // Opaque blends instead of alpha: overlapping shapes never add up past the
+                        // cap.
                         drawCircle(sunColor, sunR, Offset(sunX, hz))
                         bands.forEachIndexed { i, fill -> drawPath(fill, seaColors[i]) }
                         if (motifScale > 0f) {
@@ -334,8 +343,8 @@ fun SurfScene(
 }
 
 /**
- * The empty-state postcard (ux-art.md §2): the full scene in a 300 x 160 dp card with `extraLarge` corners
- * (narrower on small screens). Replaces the outline state icon when "Surf art" is on.
+ * The empty-state postcard (ux-art.md §2): the full scene in a 300 x 160 dp card with `extraLarge`
+ * corners (narrower on small screens). Replaces the outline state icon when "Surf art" is on.
  */
 @Composable
 fun SurfPostcard(modifier: Modifier = Modifier) {
@@ -350,8 +359,9 @@ fun SurfPostcard(modifier: Modifier = Modifier) {
 }
 
 /**
- * Widens the element by [bleed] on both sides (it is measured wider and placed [bleed] earlier) so art can reach the
- * screen edges from inside a list with horizontal content padding. Needs a bounded max width.
+ * Widens the element by [bleed] on both sides (it is measured wider and placed [bleed] earlier) so
+ * art can reach the screen edges from inside a list with horizontal content padding. Needs a
+ * bounded max width.
  */
 fun Modifier.bleedHorizontally(bleed: Dp): Modifier = layout { measurable, constraints ->
     val extra = bleed.roundToPx()

@@ -51,14 +51,16 @@ class CachePolicyTest {
     fun yesterdayIsFreshForThirtyMinutesUntilNoon() {
         assertTrue(fresh("2026-12-03T08:00:00", yesterday, now = "2026-12-03T08:29:00"))
         assertFalse(fresh("2026-12-03T08:00:00", yesterday, now = "2026-12-03T08:31:00"))
-        // Fetched at 11:50: still fresh at 11:59, but noon finalises the day, so it is fetched once more.
+        // Fetched at 11:50: still fresh at 11:59, but noon finalises the day, so it is fetched once
+        // more.
         assertTrue(fresh("2026-12-03T11:50:00", yesterday, now = "2026-12-03T11:59:00"))
         assertFalse(fresh("2026-12-03T11:50:00", yesterday, now = "2026-12-03T12:00:00"))
     }
 
     @Test
     fun yesterdayFetchedLateYesterdayIsStaleThisMorning() {
-        // Stored on its own day (as "today"): this morning yesterday's max age is 30 min, long over.
+        // Stored on its own day (as "today"): this morning yesterday's max age is 30 min, long
+        // over.
         assertFalse(fresh("2026-12-02T23:50:00", yesterday, now = "2026-12-03T07:00:00"))
     }
 
@@ -66,7 +68,8 @@ class CachePolicyTest {
     fun settledDaysAreCachedForGood() {
         assertTrue(CachePolicy.isSettled(yesterday, LocalDateTime.parse("2026-12-03T12:00:00")))
         assertFalse(CachePolicy.isSettled(yesterday, LocalDateTime.parse("2026-12-03T11:59:59")))
-        // Stored after noon of the next day: final, never refetched (only a pull bypasses the cache).
+        // Stored after noon of the next day: final, never refetched (only a pull bypasses the
+        // cache).
         assertTrue(fresh("2026-12-03T12:00:00", yesterday, now = "2030-01-01T00:00:00"))
         assertTrue(fresh("2026-12-03T09:00:00", today.minusDays(5), now = "2027-06-01T00:00:00"))
         assertTrue(CachePolicy.isFinal(at("2026-12-03T12:00:00"), Freshness.Days(yesterday), zone))

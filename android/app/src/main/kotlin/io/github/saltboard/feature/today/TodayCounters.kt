@@ -24,9 +24,9 @@ import kotlin.math.roundToInt
 enum class DayTile { Steps, BodyBattery, Intensity, Calories, Vitals }
 
 /**
- * The tiles whose parts have not all settled. On a day without watch data the counters also wait for
- * the parts of the hint ([TodayModel.hintReady]): the reason of a missing value follows the day's
- * state.
+ * The tiles whose parts have not all settled. On a day without watch data the counters also wait
+ * for the parts of the hint ([TodayModel.hintReady]): the reason of a missing value follows the
+ * day's state.
  */
 internal fun TodayModelBuilder.loadingTiles(parts: TodayParts, undecided: Boolean): Set<DayTile> {
     val goalKnown = (parts.summary?.valueOrNull?.dailyStepGoal ?: 0) > 0

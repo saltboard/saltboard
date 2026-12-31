@@ -36,8 +36,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Which cards a day shows, in which order (docs/ux-home.md section 4, docs/ux-empty-states.md section
- * 4), by the first words TalkBack reads of each. Synthetic values.
+ * Which cards a day shows, in which order (docs/ux-home.md section 4, docs/ux-empty-states.md
+ * section 4), by the first words TalkBack reads of each. Synthetic values.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(

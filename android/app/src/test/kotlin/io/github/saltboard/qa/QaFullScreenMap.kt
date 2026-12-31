@@ -30,8 +30,8 @@ class QaFullScreenMap(
         }
         if (compose.onAllNodes(card).fetchSemanticsNodes().isEmpty()) {
             throw QaInputException(
-                "The newest activity has no track, so no full-screen map. Choose a data set whose " +
-                    "newest activity has one (run-with-laps, wakesurf-session).",
+                "The newest activity has no track, so no full-screen map. Choose a data set " +
+                    "whose newest activity has one (run-with-laps, wakesurf-session).",
             )
         }
         compose.onNode(card).performSemanticsAction(SemanticsActions.OnClick)

@@ -119,7 +119,8 @@ internal fun FloatingTabBar(
         val dark = colors.surface.luminance() < 0.5f
         val shape = FloatingTabBarDefaults.BarShape
         // With the system's high contrast settings the strong edge that cards have, too. It reaches
-        // 3:1 only against an opaque bar, which these settings make it (rememberTranslucentQuality).
+        // 3:1 only against an opaque bar, which these settings make it
+        // (rememberTranslucentQuality).
         val strongEdge = SaltboardTheme.cardBorder
         val edge = strongEdge ?: BorderStroke(
             FloatingTabBarDefaults.EdgeWidth,

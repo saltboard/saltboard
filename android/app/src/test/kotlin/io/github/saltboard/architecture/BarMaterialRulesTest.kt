@@ -58,7 +58,8 @@ class BarMaterialRulesTest {
 
         /** The numbers of the material (its edge is the tab bar's own) and every way to blur. */
         val MATERIAL = Regex(
-            """\bTranslucentMaterial\.(?!edgeColor\b)|\bcreateBlurEffect\b|\bBlurEffect\(|\.blur\(""",
+            """\bTranslucentMaterial\.(?!edgeColor\b)|\bcreateBlurEffect\b|""" +
+                """\bBlurEffect\(|\.blur\(""",
         )
         val BACKGROUND = Regex("""fun TranslucentBackground\(([^)]*)\)""")
         val PARAMETER = Regex("""(\w+)\s*:""")

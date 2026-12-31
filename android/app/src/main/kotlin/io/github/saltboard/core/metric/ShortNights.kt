@@ -16,8 +16,8 @@ object ShortNights {
     private const val MIN_SHORT = 3
 
     /**
-     * Whether a night of [seconds] asleep is under seven hours, in the whole minutes it is shown in:
-     * one of 6:59:40 reads "7h 00m" and is not short.
+     * Whether a night of [seconds] asleep is under seven hours, in the whole minutes it is shown
+     * in: one of 6:59:40 reads "7h 00m" and is not short.
      */
     fun isShort(seconds: Double): Boolean =
         MetricChange.wholeMinutes(seconds) < TrendMath.SHORT_NIGHT_SECONDS

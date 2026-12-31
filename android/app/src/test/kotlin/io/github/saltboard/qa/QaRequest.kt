@@ -19,8 +19,8 @@ import java.util.Locale
  * @property darkThemes false = light, true = dark.
  * @property batterySaver Battery Saver on (the translucent bars look then drops its blur).
  * @property reduceTransparency the "Reduce transparency" accessibility setting (the same).
- * @property contrast the system's contrast ([CONTRASTS]): from medium on the app has borders on cards
- *   and stronger quiet text and grid lines.
+ * @property contrast the system's contrast ([CONTRASTS]): from medium on the app has borders on
+ *   cards and stronger quiet text and grid lines.
  * @property time the time of day the screens show; null = the usual one of [QaClock].
  */
 data class QaSystemSettings(
@@ -283,7 +283,9 @@ data class QaRequest(
             }
         }
 
-        /** The dialog of `settings-reset` and the full-screen map cover the page: nothing scrolls. */
+        /**
+         * The dialog of `settings-reset` and the full-screen map cover the page: nothing scrolls.
+         */
         private fun checkCovered(request: QaRequest) {
             val covered = setOf(QaScreen.Kind.SettingsReset, QaScreen.Kind.ActivityMap)
             val scrolls = request.scrolls != listOf(QaScroll.Top)

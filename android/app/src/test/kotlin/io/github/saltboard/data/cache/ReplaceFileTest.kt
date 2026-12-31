@@ -42,7 +42,9 @@ class ReplaceFileTest {
         assertEquals("old", file.readText())
     }
 
-    /** An empty folder in the file's place refuses the rename, as some file systems do for a file. */
+    /**
+     * An empty folder in the file's place refuses the rename, as some file systems do for a file.
+     */
     @Test
     fun whereTheRenameFailsTheOldFileGoesFirst() {
         file.mkdirs()

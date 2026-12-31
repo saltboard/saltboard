@@ -83,7 +83,8 @@ fun SaltboardStackedBar(
                 val usable = size.width - gap * (parts.size - 1)
                 val inner = if (steps) 4.dp.toPx() else 2.dp.toPx()
                 val end = if (steps) inner else size.height / 2
-                // Segments follow the reading direction: the first one at the start edge (right in RTL).
+                // Segments follow the reading direction: the first one at the start edge (right in
+                // RTL).
                 val rtl = layoutDirection == LayoutDirection.Rtl
                 var offset = 0f
                 parts.mapIndexed { i, segment ->

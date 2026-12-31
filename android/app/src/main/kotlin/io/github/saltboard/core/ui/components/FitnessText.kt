@@ -54,9 +54,9 @@ internal fun fitnessAgeDateLine(day: LocalDate, skeleton: String): String =
     stringResource(R.string.fitness_age_updated, Format.date(day, skeleton))
 
 /**
- * A change as arrow + text in the trend colour ([Tone.Good] green, [Tone.Attention] amber, neutral grey);
- * the text always carries the number and the period, so colour is never the only cue. On a coloured
- * card, and where a change is not judged, it takes the card's own [color].
+ * A change as arrow + text in the trend colour ([Tone.Good] green, [Tone.Attention] amber, neutral
+ * grey); the text always carries the number and the period, so colour is never the only cue. On a
+ * coloured card, and where a change is not judged, it takes the card's own [color].
  */
 @Composable
 fun ChangeLine(change: Change, text: String, modifier: Modifier = Modifier, color: Color? = null) {
@@ -92,8 +92,8 @@ fun fitnessPeriodText(range: DetailRange): String = when (range) {
 }
 
 /**
- * "1.7 in 90 days" / "About the same over 90 days" for a change over [range] (one decimal, the arrow is drawn by
- * [ChangeLine]). [spoken] writes it for TalkBack: "1.7 higher in 90 days".
+ * "1.7 in 90 days" / "About the same over 90 days" for a change over [range] (one decimal, the
+ * arrow is drawn by [ChangeLine]). [spoken] writes it for TalkBack: "1.7 higher in 90 days".
  */
 @Composable
 fun fitnessChangeText(change: Change, range: DetailRange, spoken: Boolean = false): String {

@@ -51,8 +51,9 @@ enum class SessionMetricKind {
 }
 
 /**
- * A formatted metric: [number] and its unit symbol ("km", "/km", "bpm"). Words (e.g. "waves") are chosen by the
- * screen from the kind, so [unit] is empty for them. [count] carries the plural quantity for those.
+ * A formatted metric: [number] and its unit symbol ("km", "/km", "bpm"). Words (e.g. "waves") are
+ * chosen by the screen from the kind, so [unit] is empty for them. [count] carries the plural
+ * quantity for those.
  */
 data class SessionMetric(
     val kind: SessionMetricKind,

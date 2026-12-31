@@ -17,7 +17,10 @@ internal object BasemapColors {
         "motorway" to 0xFFCC88,
     )
 
-    /** The water of `liberty`, apart from [LIGHT]: a muted line keeps 3:1 only over its casing there. */
+    /**
+     * The water of `liberty`, apart from [LIGHT]: a muted line keeps 3:1 only over its casing
+     * there.
+     */
     const val LIGHT_WATER = 0x9EBDFF
 
     val DARK = mapOf(

@@ -39,8 +39,8 @@ data class DayInsights(
 data class InsightActivity(val group: ActivityGroup, val startLocal: LocalDateTime?)
 
 /**
- * Inputs for one day. Lists of "recent" values are ordered oldest first and END with the day itself;
- * null = no data that day (missing is not zero).
+ * Inputs for one day. Lists of "recent" values are ordered oldest first and END with the day
+ * itself; null = no data that day (missing is not zero).
  */
 data class InsightInput(
     /** Resting HR of the last 3 days (oldest first, the day itself last). */

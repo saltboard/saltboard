@@ -130,8 +130,8 @@ enum class QaDataSet(val key: String) {
     FourteenMonths("fourteen-months"),
 
     /**
-     * Three years in which the last weeks differ ([SyntheticChanges]): every group of "Over the last
-     * months", both references, 36 own months.
+     * Three years in which the last weeks differ ([SyntheticChanges]): every group of "Over the
+     * last months", both references, 36 own months.
      */
     ChangingMonths("changing-months"),
 
@@ -236,8 +236,8 @@ enum class QaDataSet(val key: String) {
     OneSport("one-sport"),
 
     /**
-     * Typical data, but the last time in the gym was five months ago and the last ride 16 months ago:
-     * both wait under "More sports" and stand under "Not recently" on Me.
+     * Typical data, but the last time in the gym was five months ago and the last ride 16 months
+     * ago: both wait under "More sports" and stand under "Not recently" on Me.
      */
     PastSports("past-sports"),
 

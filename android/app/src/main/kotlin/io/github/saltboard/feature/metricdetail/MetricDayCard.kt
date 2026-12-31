@@ -39,8 +39,8 @@ import io.github.saltboard.core.ui.titleRes
 import io.github.saltboard.core.ui.unitOf
 
 /**
- * Data color of [metric]: the fixed series tokens, never dynamic secondary/tertiary, matching the Today
- * rings (intensity amber, Body Battery blue, everything else the brand teal).
+ * Data color of [metric]: the fixed series tokens, never dynamic secondary/tertiary, matching the
+ * Today rings (intensity amber, Body Battery blue, everything else the brand teal).
  */
 @Composable
 internal fun seriesColor(metric: DetailMetric): Color = when (metric) {

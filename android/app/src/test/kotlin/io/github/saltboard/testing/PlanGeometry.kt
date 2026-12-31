@@ -13,7 +13,10 @@ fun sides(points: List<PlanPoint>, closed: Boolean): List<Pair<PlanPoint, PlanPo
 fun List<PlanPolygon>.edges(): List<Pair<PlanPoint, PlanPoint>> =
     flatten().flatMap { sides(InventedTown.points(it), closed = true) }
 
-/** Whether [p] lies in the polygon with these [sides] (holes included): an odd number of them is east of it. */
+/**
+ * Whether [p] lies in the polygon with these [sides] (holes included): an odd number of them is
+ * east of it.
+ */
 fun isInside(p: PlanPoint, sides: List<Pair<PlanPoint, PlanPoint>>): Boolean =
     sides.count { (a, b) ->
         (a.y > p.y) != (b.y > p.y) && p.x < a.x + (p.y - a.y) / (b.y - a.y) * (b.x - a.x)

@@ -140,7 +140,8 @@ class HistoryCardStatesTest {
             "History, 6 Nov – 5 Dec",
             "Heart rate, 29 points. Average 50 beats per minute, lowest 50 beats per minute, " +
                 "highest 58 beats per minute. Usual range 47 to 53 beats per minute.",
-            "The shaded band is your usual resting heart rate (28-day average ± 3 beats per minute).",
+            "The shaded band is your usual resting heart rate " +
+                "(28-day average ± 3 beats per minute).",
             "Minimum, 50 beats per minute",
             "Average, 50 beats per minute",
             "Maximum, 58 beats per minute",
@@ -150,7 +151,8 @@ class HistoryCardStatesTest {
             "History, 6 Nov – 5 Dec",
             "Heart rate, 29 points. Average 50 beats per minute, lowest 50 beats per minute, " +
                 "highest 58 beats per minute. Usual range 47 to 53 beats per minute.",
-            "The shaded band is your usual resting heart rate (28-day average ± 3 beats per minute).",
+            "The shaded band is your usual resting heart rate " +
+                "(28-day average ± 3 beats per minute).",
             "Minimum, 50 beats per minute",
             "Average, 50 beats per minute",
             "Maximum, 58 beats per minute",

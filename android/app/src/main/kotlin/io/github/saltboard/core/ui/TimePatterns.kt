@@ -92,8 +92,8 @@ internal fun withoutMinutes(pattern: String): String {
 }
 
 /**
- * The formatter of [pattern] in [locale], in Tamil with the narrow day period (`மு.ப 7:30`): the usual
- * one (`முற்பகல்`) is wider than a time, and a pattern has no letter for the narrow one.
+ * The formatter of [pattern] in [locale], in Tamil with the narrow day period (`மு.ப 7:30`): the
+ * usual one (`முற்பகல்`) is wider than a time, and a pattern has no letter for the narrow one.
  */
 internal fun patternFormatter(pattern: String, locale: Locale): DateTimeFormatter {
     val at = markerIndex(pattern)

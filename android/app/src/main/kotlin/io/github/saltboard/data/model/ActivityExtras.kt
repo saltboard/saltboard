@@ -36,8 +36,8 @@ sealed interface FitFileResult {
 
 /**
  * "Runs" inside one activity: the active segments the watch records as FIT `split` messages
- * (e.g. each wave ridden in a wakesurf session, `split_type = surf_active`). The Personal API JSON does
- * not contain them, the FIT file does.
+ * (e.g. each wave ridden in a wakesurf session, `split_type = surf_active`). The Personal API JSON
+ * does not contain them, the FIT file does.
  *
  * Units: seconds, meters, m/s, degrees; times are Unix epoch seconds.
  */
@@ -65,11 +65,11 @@ data class ActivityRun(
 }
 
 /**
- * Everything the app reads from an activity's original FIT file (the Personal API JSON has none of it): the
- * "runs" (active `split`s), the laps with pool lengths and workout step names, per-km and
+ * Everything the app reads from an activity's original FIT file (the Personal API JSON has none of
+ * it): the "runs" (active `split`s), the laps with pool lengths and workout step names, per-km and
  * per-mile splits computed from the records when the watch recorded fewer than 2 laps, the
- * elevation profile, the chart streams, the heart-rate zones and the recording device.
- * Parsed once per activity and cached as JSON ([encodeCache]); bump [FORMAT_VERSION] when this shape changes.
+ * elevation profile, the chart streams, the heart-rate zones and the recording device. Parsed once
+ * per activity and cached as JSON ([encodeCache]); bump [FORMAT_VERSION] when this shape changes.
  */
 @Serializable
 data class ActivityRuns(
@@ -80,7 +80,10 @@ data class ActivityRuns(
     val activeSeconds: Double? = null,
     /** `split_summary.max_speed`, else the max of the runs. */
     val maxSpeed: Double? = null,
-    /** Device that recorded the FIT file (for the "Data from Garmin [model]" attribution); null if not named. */
+    /**
+     * Device that recorded the FIT file (for the "Data from Garmin [model]" attribution); null if
+     * not named.
+     */
     val device: FitDevice? = null,
     /** FIT `lap` messages in order (docs/ux-activity-extras.md 2). */
     val laps: List<ActivityLap> = emptyList(),
@@ -163,9 +166,9 @@ data class ActivityRuns(
         }
 
         /**
-         * Cache format: like [GarminJson] but writing default values too. [GarminJson] skips defaults,
-         * and [version] is always the default, so without this it would never reach the file and
-         * [decodeCache] could not tell versions apart.
+         * Cache format: like [GarminJson] but writing default values too. [GarminJson] skips
+         * defaults, and [version] is always the default, so without this it would never reach the
+         * file and [decodeCache] could not tell versions apart.
          */
         private val CacheJson = Json(GarminJson) { encodeDefaults = true }
 
@@ -195,9 +198,9 @@ data class ActivityRuns(
 }
 
 /**
- * One pool length inside a lap (FIT `length`, docs/ux-activity-extras.md 2.1). [active] = false is an idle
- * length (rest at the wall). Units: seconds; [stroke] is the FIT `swim_stroke` enum (0 freestyle, 1 backstroke,
- * 2 breaststroke, 3 butterfly, 4 drill, 5 mixed, 6 IM).
+ * One pool length inside a lap (FIT `length`, docs/ux-activity-extras.md 2.1). [active] = false is
+ * an idle length (rest at the wall). Units: seconds; [stroke] is the FIT `swim_stroke` enum (0
+ * freestyle, 1 backstroke, 2 breaststroke, 3 butterfly, 4 drill, 5 mixed, 6 IM).
  */
 @Serializable
 data class SwimLength(
@@ -218,12 +221,14 @@ data class SwimLength(
 
 /**
  * A lap of an activity: a FIT `lap` message, or a per-km split computed from the `record` stream
- * ([ActivityRuns.kmSplits]). Units: seconds, meters, m/s, bpm, W, kcal; times are Unix epoch seconds.
+ * ([ActivityRuns.kmSplits]). Units: seconds, meters, m/s, bpm, W, kcal; times are Unix epoch
+ * seconds.
  *
- * [trigger] is the FIT `lap_trigger` (0 manual, 1 time, 2 distance, 3..6 position, 7 session end) and
- * [intensity] the FIT `intensity` (0 active, 1 rest, 2 warm-up, 3 cool-down, 4 recovery, 5 interval).
- * [stepIndex]/[stepName] link the lap to its structured-workout step (FIT `workout_step`).
- * [lats]/[lons] are the lap's track from the FIT `record` positions (parallel lists, may be empty).
+ * [trigger] is the FIT `lap_trigger` (0 manual, 1 time, 2 distance, 3..6 position, 7 session end)
+ * and [intensity] the FIT `intensity` (0 active, 1 rest, 2 warm-up, 3 cool-down, 4 recovery, 5
+ * interval). [stepIndex]/[stepName] link the lap to its structured-workout step (FIT
+ * `workout_step`). [lats]/[lons] are the lap's track from the FIT `record` positions (parallel
+ * lists, may be empty).
  */
 @Serializable
 data class ActivityLap(
@@ -273,8 +278,8 @@ data class ActivityLap(
 }
 
 /**
- * Altitude against distance along the activity, downsampled for the lap chart's background (hike, trail run).
- * Parallel lists: meters from the start and meters above sea level.
+ * Altitude against distance along the activity, downsampled for the lap chart's background (hike,
+ * trail run). Parallel lists: meters from the start and meters above sea level.
  */
 @Serializable
 data class ElevationProfile(
@@ -328,7 +333,9 @@ data class ActivityStreams(
         return distanceMeters[before]!! + f * (distanceMeters[after]!! - distanceMeters[before]!!)
     }
 
-    /** The points from [fromEpoch] to [toEpoch] (inclusive), with the same start; empty when none. */
+    /**
+     * The points from [fromEpoch] to [toEpoch] (inclusive), with the same start; empty when none.
+     */
     fun window(fromEpoch: Long, toEpoch: Long): ActivityStreams {
         val from = fromEpoch - startEpochSeconds
         val to = toEpoch - startEpochSeconds

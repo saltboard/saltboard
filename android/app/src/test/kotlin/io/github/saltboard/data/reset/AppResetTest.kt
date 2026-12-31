@@ -92,7 +92,9 @@ class AppResetTest {
         }
     }
 
-    /** The message of the first try ends when the second one does, and must not take its outcome. */
+    /**
+     * The message of the first try ends when the second one does, and must not take its outcome.
+     */
     @Test
     fun theEndOfAnOlderMessageLeavesTheNewOutcome() = runTest {
         val reset = reset()

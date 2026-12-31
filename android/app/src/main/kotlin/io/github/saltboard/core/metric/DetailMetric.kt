@@ -10,7 +10,9 @@ import io.github.saltboard.core.stats.Polarity
  * (Today, Trends), the navigation route and feature/metricdetail.
  */
 
-/** Where a metric's daily history comes from (each source has its own maximum range per request). */
+/**
+ * Where a metric's daily history comes from (each source has its own maximum range per request).
+ */
 enum class HistorySource(val chunkDays: Int) {
     /**
      * `v2/dailysummaries`; Garmin allows 365 days, the app fetches quarters so a short range stays
@@ -31,15 +33,15 @@ enum class HistorySource(val chunkDays: Int) {
     MaxMet(28),
 
     /**
-     * `fitnessage/v2/{date}`: one day per call, so history is sampled weekly (ux-fitness-metrics.md section 1);
-     * [chunkDays] is the sampling step.
+     * `fitnessage/v2/{date}`: one day per call, so history is sampled weekly (ux-fitness-metrics.md
+     * section 1); [chunkDays] is the sampling step.
      */
     FitnessAgeWeekly(7),
 }
 
 /**
- * How the History card draws a metric. [Points] = values on the days they exist joined by a line (weight,
- * VO2max); [StepLine] = a value that holds between samples (fitness age).
+ * How the History card draws a metric. [Points] = values on the days they exist joined by a line
+ * (weight, VO2max); [StepLine] = a value that holds between samples (fitness age).
  */
 enum class HistoryChart { Line, Bars, RangeBars, Points, StepLine }
 
@@ -50,11 +52,14 @@ enum class DetailMetric(
     val polarity: Polarity,
     /**
      * "About the same" threshold for a change (health.md section 2), in the unit of the metric's
-     * history: sleep in hours, percent with [percentChange]. One rule for the detail, Trends and Me.
+     * history: sleep in hours, percent with [percentChange]. One rule for the detail, Trends and
+     * Me.
      */
     val threshold: Double,
     val percentChange: Boolean = false,
-    /** 1Y plots weekly totals instead of weekly means (intensity minutes, health.md: weekly total). */
+    /**
+     * 1Y plots weekly totals instead of weekly means (intensity minutes, health.md: weekly total).
+     */
     val weeklyTotal: Boolean = false,
 ) {
     HeartRate(HistorySource.DailySummaries, HistoryChart.Line, Polarity.LowerIsBetter, 3.0),
@@ -107,14 +112,19 @@ enum class DetailMetric(
     ;
 
     /**
-     * The ranges offered in the History card (docs/ux-metric-detail.md "Range selector placement"): VO2max and
-     * fitness age change weekly at most, so they skip 7D and add All (3 years); the rest offer 7D..1Y.
+     * The ranges offered in the History card (docs/ux-metric-detail.md "Range selector placement"):
+     * VO2max and fitness age change weekly at most, so they skip 7D and add All (3 years); the rest
+     * offer 7D..1Y.
      */
     val ranges: List<DetailRange>
         get() = if (isFitnessEstimate) FITNESS_RANGES else DAILY_RANGES
 
-    /** Range shown when the screen opens without a valid one: 90D for the fitness estimates, 30D otherwise. */
-    val defaultRange: DetailRange get() = if (isFitnessEstimate) DetailRange.D90 else DetailRange.D30
+    /**
+     * Range shown when the screen opens without a valid one: 90D for the fitness estimates, 30D
+     * otherwise.
+     */
+    val defaultRange: DetailRange
+        get() = if (isFitnessEstimate) DetailRange.D90 else DetailRange.D30
 
     /** True for Garmin's slow-moving fitness estimates (no Day chart, no 7D, an All range). */
     val isFitnessEstimate: Boolean get() = this == Vo2Max || this == FitnessAge
@@ -140,7 +150,10 @@ enum class DetailMetric(
 /** Years of history the app keeps ([DetailRange.All]; product.md history limit). */
 const val HISTORY_YEARS = 3
 
-/** History ranges of the metric detail screen; [days] counts the shown days ending on the selected date. */
+/**
+ * History ranges of the metric detail screen; [days] counts the shown days ending on the selected
+ * date.
+ */
 enum class DetailRange(val days: Int) {
     D7(7),
     D30(30),

@@ -493,8 +493,8 @@ class ArchitectureRulesTest {
         )
 
         /**
-         * The packages of `core.ui` from the lowest to the highest; "" is `core.ui` itself. Each uses
-         * only itself and those before it.
+         * The packages of `core.ui` from the lowest to the highest; "" is `core.ui` itself. Each
+         * uses only itself and those before it.
          */
         val UI_LAYERS = listOf(
             "",
@@ -606,7 +606,8 @@ class ArchitectureRulesTest {
         /**
          * Types outside [FEATURE_ALLOWED] that every feature may use (android/docs/architecture.md
          * §2): the ViewModel factory, the session API, the settings and share-option stores, how
-         * far back VO2max was read, the cache freshness rules and the device model names of the attribution.
+         * far back VO2max was read, the cache freshness rules and the device model names of the
+         * attribution.
          */
         val FEATURE_PUBLIC_TYPES = setOf(
             "di.saltboardViewModel",

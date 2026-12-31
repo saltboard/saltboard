@@ -6,10 +6,10 @@ package io.github.saltboard.core.ui
 /**
  * [value], a formatted number with its unit, with its parts held together in a sentence: on one
  * line and in their order ([Bidi.inSentence]). No-break spaces do that where words are parted by
- * spaces; Chinese, Japanese and Korean lines may end between any two characters ("1時 / 間11分"), so there
- * a joiner without a width stands between all of them. One stands after a slash, too,
- * where a line may end in any language ("km/ / h"), and with a plain space behind a Sinhala letter,
- * as the no-break space of Noto Sans Sinhala is far wider ("පැ 1 මිනි 19"). For the eye only: TalkBack
+ * spaces; Chinese, Japanese and Korean lines may end between any two characters ("1時 / 間11分"), so
+ * there a joiner without a width stands between all of them. One stands after a slash, too, where a
+ * line may end in any language ("km/ / h"), and with a plain space behind a Sinhala letter, as the
+ * no-break space of Noto Sans Sinhala is far wider ("පැ 1 මිනි 19"). For the eye only: TalkBack
  * reads the plain value.
  */
 fun unbroken(value: String): String {
@@ -21,9 +21,9 @@ fun unbroken(value: String): String {
 
 /**
  * [label], which ends in a unit with a slash, with that unit held together as by [unbroken]: a
- * header "Pace /100 yd" may only break before "/100 yd". A line never ends before a slash of its own
- * accord, not even after a space, so a space without a width stands there and allows it. Unchanged
- * without a slash.
+ * header "Pace /100 yd" may only break before "/100 yd". A line never ends before a slash of its
+ * own accord, not even after a space, so a space without a width stands there and allows it.
+ * Unchanged without a slash.
  */
 fun unbrokenUnit(label: String): String {
     val slash = label.indexOf('/')

@@ -35,16 +35,16 @@ import kotlin.math.ceil
 import kotlin.math.floor
 
 /*
- * Pure logic of the metric detail screen (docs/ux-metric-detail.md), unit-tested in MetricDetailModelTest:
- * metric configuration, ranges, aligned fetch chunks, the history series (1Y = weekly means), min/avg/max,
- * the 28-day baseline and the hero change.
+ * Pure logic of the metric detail screen (docs/ux-metric-detail.md), unit-tested in
+ * MetricDetailModelTest: metric configuration, ranges, aligned fetch chunks, the history series (1Y
+ * = weekly means), min/avg/max, the 28-day baseline and the hero change.
  */
 
 /**
  * The Weight hero's weigh-in ([MetricDetailMath.heroWeighIn]): its own day, [weight] and [muscle]
  * in the shown unit (kg or lb), body fat and body water in percent (null when the scale did not
- * measure them), its [change] against the weigh-in before it, and whether it is out of date for the selected day ([WeighInAge]: muted, with the
- * history icon).
+ * measure them), its [change] against the weigh-in before it, and whether it is out of date for the
+ * selected day ([WeighInAge]: muted, with the history icon).
  */
 data class HeroWeighIn(
     val date: LocalDate,
@@ -104,8 +104,9 @@ object MetricDetailMath {
         DateRange.lastDays(date, range.days)
 
     /**
-     * Days to fetch: the window plus the 28 baseline days before the selected date. VO2max fetches one extra
-     * 28-day block before the window instead: the value before the range starts its line and its change.
+     * Days to fetch: the window plus the 28 baseline days before the selected date. VO2max fetches
+     * one extra 28-day block before the window instead: the value before the range starts its line
+     * and its change.
      */
     fun fetchWindow(date: LocalDate, range: DetailRange, metric: DetailMetric? = null): DateRange {
         val shown = window(date, range)
@@ -148,9 +149,10 @@ object MetricDetailMath {
             .all { it.start in state.readBlocks }
 
     /**
-     * The resolved dates of [window] for the History card header (docs/ux-metric-detail.md): `4 Nov – 3 Dec` up
-     * to 90 days, `Dec 2025 – Dec 2026` for 1Y and All. With [monthsOnly] (weekly samples) short ranges read
-     * `Sep – Dec`. The year is added to short ranges that cross a year boundary.
+     * The resolved dates of [window] for the History card header (docs/ux-metric-detail.md):
+     * `4 Nov – 3 Dec` up to 90 days, `Dec 2025 – Dec 2026` for 1Y and All. With [monthsOnly]
+     * (weekly samples) short ranges read `Sep – Dec`. The year is added to short ranges that cross
+     * a year boundary.
      */
     fun rangeLabel(
         window: DateRange,
@@ -173,8 +175,9 @@ object MetricDetailMath {
 
     /**
      * The [values] of a sparse level metric inside [window] plus its dashed carry-forward
-     * (ux-fitness-metrics.md section 3): from the last value in the window, or from the latest value before the
-     * window when it has none, to the window end. Null when there is nothing on or before the window end.
+     * (ux-fitness-metrics.md section 3): from the last value in the window, or from the latest
+     * value before the window when it has none, to the window end. Null when there is nothing on or
+     * before the window end.
      */
     fun levelSeries(values: Map<LocalDate, Double>, window: DateRange): LevelSeries? {
         val inside = values.filterKeys { it in window }.toSortedMap()
@@ -190,8 +193,9 @@ object MetricDetailMath {
     }
 
     /**
-     * X labels of a day-axis chart over [window]: every 7th day counted back from the end (≤ 30 days), month
-     * starts (90 days), quarter starts (1Y) or the middle of each year (All, [yearLabels]).
+     * X labels of a day-axis chart over [window]: every 7th day counted back from the end (≤ 30
+     * days), month starts (90 days), quarter starts (1Y) or the middle of each year (All,
+     * [yearLabels]).
      */
     fun dayAxisLabels(
         window: DateRange,
@@ -227,8 +231,9 @@ object MetricDetailMath {
     }
 
     /**
-     * Fetch chunks covering [window], aligned to fixed blocks of [chunkDays] (epoch-day multiples) so that
-     * the same request (and cache key) is reused when the date or range changes. Newest first; clipped to [today].
+     * Fetch chunks covering [window], aligned to fixed blocks of [chunkDays] (epoch-day multiples)
+     * so that the same request (and cache key) is reused when the date or range changes. Newest
+     * first; clipped to [today].
      */
     fun chunks(window: DateRange, chunkDays: Int, today: LocalDate): List<DateRange> {
         val first = Math.floorDiv(window.start.toEpochDay(), chunkDays.toLong())
@@ -246,7 +251,10 @@ object MetricDetailMath {
         return RangeStats(valid.min(), valid.average(), valid.max())
     }
 
-    /** 28-day mean of the days before [date]; null below 14 valid days (health.md: baseline validity). */
+    /**
+     * 28-day mean of the days before [date]; null below 14 valid days (health.md: baseline
+     * validity).
+     */
     fun baseline(values: Map<LocalDate, Double>, date: LocalDate): Baseline? {
         val days = (1..TrendMath.BASELINE_DAYS).mapNotNull { values[date.minusDays(it.toLong())] }
         val mean = TrendMath.baseline(days) ?: return null
@@ -340,8 +348,9 @@ object MetricDetailMath {
         )
 
     /**
-     * The plotted series for [range] ending on [date]: one point per day, or for 1Y one point per ISO week
-     * (mean of the valid days, or the total for [DetailMetric.weeklyTotal]). Weeks are clipped to the window.
+     * The plotted series for [range] ending on [date]: one point per day, or for 1Y one point per
+     * ISO week (mean of the valid days, or the total for [DetailMetric.weeklyTotal]). Weeks are
+     * clipped to the window.
      */
     fun series(
         metric: DetailMetric,
@@ -406,9 +415,9 @@ object MetricDetailMath {
     /**
      * The weigh-in the Weight hero shows: the latest on or before [date] among the loaded
      * [weighIns] (with the weigh-in Garmin names before each chunk and the one the backwards search
-     * found), picked by [LatestWeighIn]. The hero labels its own day ("Last weigh-in 14 Jan"), never
-     * the selected day, so an older weigh-in never reads as that day's. [factor] converts kg to the
-     * shown unit.
+     * found), picked by [LatestWeighIn]. The hero labels its own day ("Last weigh-in 14 Jan"),
+     * never the selected day, so an older weigh-in never reads as that day's. [factor] converts kg
+     * to the shown unit.
      */
     fun heroWeighIn(
         weighIns: List<WeightEntry>,
@@ -429,7 +438,9 @@ object MetricDetailMath {
         )
     }
 
-    /** [entry] against the weigh-in [before] it; null without one. A change below 0.1 kg is none. */
+    /**
+     * [entry] against the weigh-in [before] it; null without one. A change below 0.1 kg is none.
+     */
     private fun weighInChange(
         entry: WeightEntry,
         before: WeightEntry?,

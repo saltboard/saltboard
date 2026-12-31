@@ -24,16 +24,16 @@ import androidx.compose.ui.platform.LocalView
 
 /*
  * New colours reach a whole page in one frame (android/docs/design.md §2.4). List items, tabs
- * and other components of Material fade from colour to colour with the effects springs of the motion
- * scheme. That is meant for selecting, but a component cannot tell a new selection from a new colour
- * scheme, so the theme does it for all of them:
+ * and other components of Material fade from colour to colour with the effects springs of the
+ * motion scheme. That is meant for selecting, but a component cannot tell a new selection from a
+ * new colour scheme, so the theme does it for all of them:
  *
  * 1. While new colours arrive, the effects springs are snaps ([ArrivingColors]). Position, size and
  *    shape keep their springs, so a switch still moves.
- * 2. A snap is an animation, too, and starts only after the composition that asks for it: a value of
- *    its own (`animateColorAsState`) arrives one frame later, a value of a transition (the colours of
- *    a list item) two. Those frames would show new colours next to old ones, so they are not drawn
- *    ([HeldFrames]).
+ * 2. A snap is an animation, too, and starts only after the composition that asks for it: a value
+ *    of its own (`animateColorAsState`) arrives one frame later, a value of a transition (the
+ *    colours of a list item) two. Those frames would show new colours next to old ones, so they are
+ *    not drawn ([HeldFrames]).
  *
  * The frames are held in the window of the page. A dialog or a sheet is a window of its own: its
  * colours snap, too, but it may show the two frames that they take.
@@ -112,7 +112,9 @@ private class HeldFrames(private val view: View) : ViewTreeObserver.OnPreDrawLis
         return true
     }
 
-    /** A view that has moved to another window has another observer, which took the listeners over. */
+    /**
+     * A view that has moved to another window has another observer, which took the listeners over.
+     */
     fun cancel() {
         val registered = observer ?: return
         val current = if (registered.isAlive) registered else view.viewTreeObserver

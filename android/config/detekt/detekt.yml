@@ -33,8 +33,11 @@ style:
     # remaining literals are documented in place. Tests and previews are excluded anyway.
     active: false
   MaxLineLength:
-    # ktlint/Spotless own the line length (100, see .editorconfig).
-    active: false
+    # ktlint reports long code (100 columns, .editorconfig) but no comment on a line of its own: this rule
+    # holds comments and KDoc to the same limit. What may still be longer: docs/code-quality-tooling.md 1.1.
+    active: true
+    maxLineLength: 100
+    excludeCommentStatements: false
   UnusedImports:
     active: true
   WildcardImport:

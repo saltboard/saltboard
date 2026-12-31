@@ -68,9 +68,9 @@ import java.time.LocalTime
 internal data class PairDay(val isToday: Boolean, val now: LocalTime)
 
 /**
- * Body Battery now, on the blue block, with the day's curve along its bottom edge, and the intensity
- * minutes of the week against the goal, in the order of [cards]; one of them alone is a card as wide
- * as the page. Each tile loads on its own ([loading]).
+ * Body Battery now, on the blue block, with the day's curve along its bottom edge, and the
+ * intensity minutes of the week against the goal, in the order of [cards]; one of them alone is a
+ * card as wide as the page. Each tile loads on its own ([loading]).
  */
 @Composable
 internal fun EnergyAndIntensityRow(

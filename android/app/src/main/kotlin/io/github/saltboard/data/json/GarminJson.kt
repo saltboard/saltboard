@@ -58,7 +58,10 @@ fun <T> Json.decodeGarmin(deserializer: DeserializationStrategy<T>, body: String
     return decodeFromJsonElement(deserializer, unwrapped)
 }
 
-/** Reads a number that Garmin sometimes sends as `10075`, sometimes as `10075.0` (or a numeric string). */
+/**
+ * Reads a number that Garmin sometimes sends as `10075`, sometimes as `10075.0` (or a numeric
+ * string).
+ */
 private fun JsonPrimitive.lenientLong(): Long {
     longOrNull?.let { return it }
     doubleOrNull?.let { return it.roundToLong() }

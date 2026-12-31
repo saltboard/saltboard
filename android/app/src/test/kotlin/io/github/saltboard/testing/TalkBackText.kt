@@ -18,9 +18,9 @@ import org.junit.Assert.assertTrue
  * the children of a `clearAndSetSemantics` node are not exposed.
  *
  * The node comes from the unmerged tree (`useUnmergedTree = true`), so its `config` is its own
- * properties only. The parts are joined with ", ". A test that a visible symbol never reaches TalkBack also checks
- * [exposedTexts], since TalkBack's choice between a node's text and its content description can
- * differ by version.
+ * properties only. The parts are joined with ", ". A test that a visible symbol never reaches
+ * TalkBack also checks [exposedTexts], since TalkBack's choice between a node's text and its
+ * content description can differ by version.
  */
 fun SemanticsNode.talkBackText(): String {
     val description = config.getOrNull(SemanticsProperties.ContentDescription)?.firstOrNull()

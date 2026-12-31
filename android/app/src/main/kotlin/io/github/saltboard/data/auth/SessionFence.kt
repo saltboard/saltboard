@@ -10,19 +10,20 @@ import kotlinx.coroutines.sync.withLock
  * Keeps a signed-out account's data from coming back: work that started in one session must not
  * write to the device after that session ended ("Sign out wipes everything", PRIVACY.md).
  *
- * The fence counts sessions in a generation. A writer reads [generation] when its work starts (before
- * the request, download or sync that produces the data) and stores the result through [write], which
- * drops it when the generation has moved on. [SessionManager.signOut] wipes inside [end]: it holds the
- * same lock as [write], so no write interleaves with the wipe, and it moves the generation on only after
- * the key is gone, so even a request that started during the wipe with the old token is dropped.
+ * The fence counts sessions in a generation. A writer reads [generation] when its work starts
+ * (before the request, download or sync that produces the data) and stores the result through
+ * [write], which drops it when the generation has moved on. [SessionManager.signOut] wipes inside
+ * [end]: it holds the same lock as [write], so no write interleaves with the wipe, and it moves the
+ * generation on only after the key is gone, so even a request that started during the wipe with the
+ * old token is dropped.
  *
- * Lock order: a writer may hold its own lock (a store mutex, a per-key lock) while it calls [write];
- * the block passed to [end] or [clear] must never take such a lock, or a sync waiting for the network
- * would block the sign-out.
+ * Lock order: a writer may hold its own lock (a store mutex, a per-key lock) while it calls
+ * [write]; the block passed to [end] or [clear] must never take such a lock, or a sync waiting for
+ * the network would block the sign-out.
  *
- * Clearing data while the person stays signed in ([clear]) moves the generation on too, so no answer
- * that was asked for before brings the old data back. What the person made themselves is not part of
- * that data: it is stored through [writeOwn], which only the end of the session drops.
+ * Clearing data while the person stays signed in ([clear]) moves the generation on too, so no
+ * answer that was asked for before brings the old data back. What the person made themselves is not
+ * part of that data: it is stored through [writeOwn], which only the end of the session drops.
  */
 class SessionFence {
     private val lock = Mutex()
@@ -76,8 +77,8 @@ class SessionFence {
     }
 
     /**
-     * Ends the session: runs [wipe] while no [write] can run, then moves the generation on (also when
-     * [wipe] throws), so every write captured before the end is dropped.
+     * Ends the session: runs [wipe] while no [write] can run, then moves the generation on (also
+     * when [wipe] throws), so every write captured before the end is dropped.
      */
     suspend fun <T> end(wipe: suspend () -> T): T = lock.withLock {
         try {

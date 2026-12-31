@@ -100,7 +100,10 @@ object Format {
         }
     }
 
-    /** `7h`, the unit right behind its [number], or `පැ 7` where it stands first ([unitStandsFirst]). */
+    /**
+     * `7h`, the unit right behind its [number], or `පැ 7` where it stands first
+     * ([unitStandsFirst]).
+     */
     private fun compact(number: String, unit: String): String =
         if (unitStandsFirst(unit)) "$unit $number" else number + unit
 
@@ -113,7 +116,9 @@ object Format {
         return if (h > 0) "%d:%02d:%02d".format(locale(), h, m, s) else minutesSeconds(total)
     }
 
-    /** Whole seconds -> `m:ss` (`5:32`, `75:04`): paces and short splits, in the locale's digits. */
+    /**
+     * Whole seconds -> `m:ss` (`5:32`, `75:04`): paces and short splits, in the locale's digits.
+     */
     fun minutesSeconds(totalSeconds: Long): String =
         "%d:%02d".format(locale(), totalSeconds / 60, totalSeconds % 60)
 
@@ -197,8 +202,9 @@ object Format {
 
     /**
      * Rewrites the hour fields of a date/time [pattern] (quoted literals untouched) to 24-hour
-     * `HH` without a day-period marker, or to 12-hour `h` with one (when missing, appended, or where
-     * the language has it: [LEADING_PERIOD]). A pattern already in the wanted cycle is returned as is.
+     * `HH` without a day-period marker, or to 12-hour `h` with one (when missing, appended, or
+     * where the language has it: [LEADING_PERIOD]). A pattern already in the wanted cycle is
+     * returned as is.
      */
     internal fun withHourCycle(pattern: String, is24Hour: Boolean): String {
         val fields = unquoted(pattern)

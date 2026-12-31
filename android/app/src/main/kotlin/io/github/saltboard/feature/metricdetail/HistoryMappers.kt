@@ -109,7 +109,10 @@ object HistoryMappers {
         )
     }
 
-    /** Sleep: primary = hours asleep, secondary = score, labels = Garmin qualifier, goal = sleep need (hours). */
+    /**
+     * Sleep: primary = hours asleep, secondary = score, labels = Garmin qualifier, goal = sleep
+     * need (hours).
+     */
     fun fromSleep(nights: List<DailySleep>): HistoryData {
         val primary = mutableMapOf<LocalDate, Double>()
         val secondary = mutableMapOf<LocalDate, Double>()

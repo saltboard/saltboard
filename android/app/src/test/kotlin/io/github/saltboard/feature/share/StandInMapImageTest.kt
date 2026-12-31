@@ -42,7 +42,9 @@ class StandInMapImageTest {
         }
     }
 
-    /** From the lowest card of joined sessions to that of one activity; tracks long, high and small. */
+    /**
+     * From the lowest card of joined sessions to that of one activity; tracks long, high and small.
+     */
     @Test
     fun everyTrackIsWholeAboveTheCreditWithRoomForItsNumber() {
         val tracks = listOf(
@@ -71,7 +73,9 @@ class StandInMapImageTest {
         }
     }
 
-    /** The columns that a low card keeps free hold the widest line of the credit and its surface. */
+    /**
+     * The columns that a low card keeps free hold the widest line of the credit and its surface.
+     */
     @Test
     fun theCreditFitsIntoItsColumns() {
         val context = RuntimeEnvironment.getApplication()

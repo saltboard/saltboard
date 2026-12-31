@@ -49,7 +49,10 @@ enum class TrendsPeriod {
         Month -> ChronoUnit.MONTHS.between(YearMonth.from(range.start), YearMonth.from(today))
     }.toInt()
 
-    /** Last page: the period containing the day 3 years ago (product.md: "Prev/next works for 3 years back"). */
+    /**
+     * Last page: the period containing the day 3 years ago (product.md: "Prev/next works for 3
+     * years back").
+     */
     fun maxPage(today: LocalDate): Int = pageOf(rangeContaining(minDate(today)), today)
 
     fun rangeForPage(page: Int, today: LocalDate): DateRange =

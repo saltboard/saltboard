@@ -50,9 +50,10 @@ sealed interface ActivityPeriod {
 }
 
 /**
- * Filter of the Activities list: type groups and/or Garmin types (multi-select, an activity matches when its group
- * or its type is selected) and a [period]. The period's date range goes to the search endpoint
- * (`startDate`/`endDate`); types are matched on the client, because one group spans several Garmin type keys.
+ * Filter of the Activities list: type groups and/or Garmin types (multi-select, an activity matches
+ * when its group or its type is selected) and a [period]. The period's date range goes to the
+ * search endpoint (`startDate`/`endDate`); types are matched on the client, because one group spans
+ * several Garmin type keys.
  *
  * Trends opens the list of its period, of one group or of all.
  */

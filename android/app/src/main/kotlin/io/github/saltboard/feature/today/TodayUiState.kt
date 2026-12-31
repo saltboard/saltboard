@@ -22,19 +22,26 @@ data class TodayUiState(
     val today: LocalDate,
     val content: UiState<TodayModel> = UiState(isLoading = true),
     /**
-     * True while a refresh the user asked for (pull, Retry) runs: the screen then shows only the pull-to-refresh
-     * indicator. Other refreshes of shown data (cache on screen, network in flight) show the wavy bar.
+     * True while a refresh the user asked for (pull, Retry) runs: the screen then shows only the
+     * pull-to-refresh indicator. Other refreshes of shown data (cache on screen, network in flight)
+     * show the wavy bar.
      */
     val isUserRefresh: Boolean = false,
-    /** When the live data on screen was fetched from Garmin; null when it is final (settled day) or unknown. */
+    /**
+     * When the live data on screen was fetched from Garmin; null when it is final (settled day) or
+     * unknown.
+     */
     val updatedAtMillis: Long? = null,
-    /** Garmin could not be reached on the last request: the attribution line says "Offline · saved 14:05". */
+    /**
+     * Garmin could not be reached on the last request: the attribution line says "Offline · saved
+     * 14:05".
+     */
     val offline: Boolean = false,
     /** Today without activities: the newest activity of any day (docs/ux-home.md section 5.2). */
     val latestActivity: LatestActivity? = null,
     /**
-     * The days next to [date] whose models are already built (shown before, or read from the cache after
-     * prefetch): the pager draws them during a swipe instead of a skeleton.
+     * The days next to [date] whose models are already built (shown before, or read from the cache
+     * after prefetch): the pager draws them during a swipe instead of a skeleton.
      */
     val neighbours: Map<LocalDate, TodayModel> = emptyMap(),
     /**
@@ -70,7 +77,9 @@ data class TodayUiState(
     /** The fetch time behind "as of 14:05": only on today, the live day. */
     val shownUpdatedAtMillis: Long? get() = updatedAtMillis.takeIf { isToday }
 
-    /** Whether the row of the activity [id] stands for joined sessions, which have their own view. */
+    /**
+     * Whether the row of the activity [id] stands for joined sessions, which have their own view.
+     */
     fun isJoined(id: Long): Boolean {
         val rows = (content.data?.activities as? Section.Shown)?.value.orEmpty()
         return (rows + listOfNotNull(latestActivity?.row)).any { it.id == id && it.parts > 1 }
@@ -102,7 +111,10 @@ data class TodayUiState(
         )
     }
 
-    /** The state of the neighbouring page of [day], drawn with its [model] while the user swipes to it. */
+    /**
+     * The state of the neighbouring page of [day], drawn with its [model] while the user swipes to
+     * it.
+     */
     fun neighbourPage(day: LocalDate, model: TodayModel): TodayUiState = copy(
         date = day,
         content = UiState(data = model),

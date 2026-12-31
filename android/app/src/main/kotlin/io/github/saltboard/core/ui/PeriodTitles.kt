@@ -13,10 +13,11 @@ import java.time.YearMonth
 import java.util.Locale
 
 /*
- * The two lines of the top bar and the names of days, weeks and months (docs/ux-period-navigation.md
- * section 1). Pure functions so that they are unit-tested (PeriodTitlesTest). Written through CLDR
- * skeletons and ICU's interval format (docs/ux-i18n.md 3.3); the examples are British English (the
- * JVM fallback): `Dec 1 – 7` in American English, `12月1日～7日` in Japanese.
+ * The two lines of the top bar and the names of days, weeks and months
+ * (docs/ux-period-navigation.md section 1). Pure functions so that they are unit-tested
+ * (PeriodTitlesTest). Written through CLDR skeletons and ICU's interval format (docs/ux-i18n.md
+ * 3.3); the examples are British English (the JVM fallback): `Dec 1 – 7` in American English,
+ * `12月1日～7日` in Japanese.
  *
  *                 Title             Second line
  *   Day           "Today"           "Wednesday, 23 Dec"   ("Yesterday" too)
@@ -45,7 +46,10 @@ enum class PeriodKind(val words: List<RelativePeriod>) {
     Month(listOf(RelativePeriod.ThisMonth, RelativePeriod.LastMonth)),
 }
 
-/** [relative] is set for today/yesterday (the screen shows a word); [date] is always the formatted date. */
+/**
+ * [relative] is set for today/yesterday (the screen shows a word); [date] is always the formatted
+ * date.
+ */
 data class DayTitle(val relative: RelativePeriod?, val date: String)
 
 /**

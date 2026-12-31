@@ -4,9 +4,10 @@
 package io.github.saltboard.core.ui.art
 
 /*
- * What a sport scene is made of, for the share image (docs/ux-art.md 7.6): the core, which is always
- * whole, and the parts around it, which move, shrink or go. The generators in design/sport-art/ mark
- * both while they draw; everything else in a scene is background and may run out of the picture.
+ * What a sport scene is made of, for the share image (docs/ux-art.md 7.6): the core, which is
+ * always whole, and the parts around it, which move, shrink or go. The generators in
+ * design/sport-art/ mark both while they draw; everything else in a scene is background and may run
+ * out of the picture.
  */
 
 /**
@@ -21,7 +22,9 @@ data class SceneCore(val person: SceneBox?, val boxes: List<SceneBox>, val lines
 
 /** How a part of a scene gives way in the share image. */
 enum class ScenePartKind {
-    /** The sun and its reflection: moves along the horizon to where it is whole and free, or goes. */
+    /**
+     * The sun and its reflection: moves along the horizon to where it is whole and free, or goes.
+     */
     Sun,
 
     /** The sun of the day with its light in the air and on the water: like [Sun], higher up. */
@@ -30,10 +33,14 @@ enum class ScenePartKind {
     /** The moon with its light in the air and on the water: has the places of the [HighSun]. */
     Moon,
 
-    /** A street lamp or a floodlight with its light: moves sideways to where it is whole, or goes. */
+    /**
+     * A street lamp or a floodlight with its light: moves sideways to where it is whole, or goes.
+     */
     Lamp,
 
-    /** A headlamp with its beam: stays, but only where the image has neither the moon nor a [Lamp]. */
+    /**
+     * A headlamp with its beam: stays, but only where the image has neither the moon nor a [Lamp].
+     */
     Headlamp,
 
     /** A palm, tree, rock or buoy: moves sideways, shrinks to [ScenePart.minScale], or goes. */
@@ -48,7 +55,10 @@ enum class ScenePartKind {
     /** A cloud: moves sideways to where it is whole and only the land is before it, or goes. */
     Cloud,
 
-    /** The windows of the hall: may run out of the picture, but go when the panel would hide a piece. */
+    /**
+     * The windows of the hall: may run out of the picture, but go when the panel would hide a
+     * piece.
+     */
     Window,
     ;
 
@@ -64,9 +74,10 @@ data class SceneSpan(val from: Float, val to: Float) {
 }
 
 /**
- * The [layers] (indexes) of a scene that are one part. [box] is what has to be whole and [painted] all of
- * it, which is more for a palm, whose fronds may run out of the picture. [spans] are the places where
- * no hill or peak hides the light of the sky or a cloud; null for the other parts, which stand in front of the land.
+ * The [layers] (indexes) of a scene that are one part. [box] is what has to be whole and [painted]
+ * all of it, which is more for a palm, whose fronds may run out of the picture. [spans] are the
+ * places where no hill or peak hides the light of the sky or a cloud; null for the other parts,
+ * which stand in front of the land.
  */
 data class ScenePart(
     val kind: ScenePartKind,
@@ -96,7 +107,9 @@ internal fun cloudPart(layer: Int, box: SceneBox, spans: List<SceneSpan>) =
 internal fun moonPart(layers: List<Int>, box: SceneBox, spans: List<SceneSpan>) =
     ScenePart(ScenePartKind.Moon, layers, box, box, minScale = 1f, spans)
 
-/** Where a part is drawn: moved by [dx] units and scaled by [scale] around the middle of its foot. */
+/**
+ * Where a part is drawn: moved by [dx] units and scaled by [scale] around the middle of its foot.
+ */
 data class ScenePartPlace(val dx: Float, val scale: Float) {
     /** The [box] of the part at this place. */
     fun of(box: SceneBox) = SceneBox(
@@ -106,7 +119,9 @@ data class ScenePartPlace(val dx: Float, val scale: Float) {
         box.bottom,
     )
 
-    /** All that is painted of [part] at this place, scaled around the middle of the foot of its box. */
+    /**
+     * All that is painted of [part] at this place, scaled around the middle of the foot of its box.
+     */
     fun ofPainted(part: ScenePart): SceneBox {
         val x = part.box.centerX
         val foot = part.box.bottom
@@ -120,9 +135,9 @@ data class ScenePartPlace(val dx: Float, val scale: Float) {
 }
 
 /**
- * Where a scene is drawn in the share image: the whole viewport fills the rows [top]..[bottom] (px),
- * the scene x [centerX] (units) lies in the middle of the image, and [parts] holds the place of each
- * [ArtScene.parts], null for one that is left out.
+ * Where a scene is drawn in the share image: the whole viewport fills the rows [top]..[bottom]
+ * (px), the scene x [centerX] (units) lies in the middle of the image, and [parts] holds the place
+ * of each [ArtScene.parts], null for one that is left out.
  */
 data class ScenePlacement(
     val top: Float,

@@ -37,9 +37,10 @@ data class ChartPart(
 data class ChartPause(val range: ClosedFloatingPointRange<Double>, val seconds: Double)
 
 /**
- * Line chart of a heart rate in [parts] recorded one after the other: a line per part in its own [color] and line
- * style, never across a [pauses], which has a dotted base line with its [pauseLabel] where that
- * fits. The frame, the scrub marker and the TalkBack steps are those of [SaltboardLineChart].
+ * Line chart of a heart rate in [parts] recorded one after the other: a line per part in its own
+ * [color] and line style, never across a [pauses], which has a dotted base line with its
+ * [pauseLabel] where that fits. The frame, the scrub marker and the TalkBack steps are those of
+ * [SaltboardLineChart].
  *
  * @param length of the axis, which starts at 0.
  * @param gap points of a part further apart than this break its line (the watch was paused).

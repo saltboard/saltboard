@@ -7,8 +7,8 @@ import android.graphics.Bitmap
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * The own Garmin profile picture ("Show my Garmin profile picture", off by default, ADR 0022). It is
- * for the app's own screens only: never for a shared image or a notification.
+ * The own Garmin profile picture ("Show my Garmin profile picture", off by default, ADR 0022). It
+ * is for the app's own screens only: never for a shared image or a notification.
  */
 interface ProfilePicture {
     /** A small square picture; null while there is none to show, whatever the reason. */

@@ -276,7 +276,7 @@ class TrendsAggregationTest {
         )
     }
 
-    // ------------------------------------------------------------ empty states (ux-empty-states.md 5)
+    // ------------------------------------------------------- empty states (ux-empty-states.md 5)
 
     @Test
     fun aZeroStepDayIsATickNotADataDay() {

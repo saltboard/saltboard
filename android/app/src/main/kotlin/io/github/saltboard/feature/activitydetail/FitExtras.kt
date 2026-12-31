@@ -13,13 +13,18 @@ import io.github.saltboard.data.error.GarminException
  * them out.
  */
 sealed interface FitExtrasState {
-    /** Not asked yet, or the download is running. Nothing is shown; the sections appear when it is read. */
+    /**
+     * Not asked yet, or the download is running. Nothing is shown; the sections appear when it is
+     * read.
+     */
     data object Loading : FitExtrasState
 
     /** Read: runs, laps and the device come from it (any of them may legitimately be empty). */
     data object Loaded : FitExtrasState
 
-    /** Garmin has no original file for this activity (entered by hand, imported, 404/204). Final. */
+    /**
+     * Garmin has no original file for this activity (entered by hand, imported, 404/204). Final.
+     */
     data object NoFile : FitExtrasState
 
     /** Not a FIT file the app can read. Final: downloading again gives the same bytes. */
@@ -32,13 +37,18 @@ sealed interface FitExtrasState {
     data class Failed(val error: GarminException, val retrying: Boolean = false) : FitExtrasState
 
     companion object {
-        /** The state for a failed download: a missing file is final, anything else can be retried. */
+        /**
+         * The state for a failed download: a missing file is final, anything else can be retried.
+         */
         fun of(error: GarminException): FitExtrasState =
             if (error is GarminException.NotFound) NoFile else Failed(error)
     }
 }
 
-/** What the missing sections are called in the notice, by sport: wakesurf "Waves", running "Laps", ... */
+/**
+ * What the missing sections are called in the notice, by sport: wakesurf "Waves", running "Laps",
+ * ...
+ */
 enum class FitSubject {
     /** Wakesurf and other water sports with rides inside one activity. */
     Runs,

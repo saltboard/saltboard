@@ -99,7 +99,9 @@ private fun DetailRange.longRes(): Int = when (this) {
     DetailRange.All -> R.string.metric_range_all_long
 }
 
-/** X labels: day initials (7D), every 7th day (30D), month starts (90D), quarter starts (1Y weeks). */
+/**
+ * X labels: day initials (7D), every 7th day (30D), month starts (90D), quarter starts (1Y weeks).
+ */
 internal fun pointLabels(points: List<HistoryPoint>, range: DetailRange): List<String> {
     val locale = Format.locale()
     return points.mapIndexed { i, p ->

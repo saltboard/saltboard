@@ -26,8 +26,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The strong card of the activity detail, the table of the waves and the headers of the tables in every language, on phones of
- * 320, 360 and 411 dp and at 100, 130 and 200 % font: no text is cut or broken inside a word.
+ * The strong card of the activity detail, the table of the waves and the headers of the tables in
+ * every language, on phones of 320, 360 and 411 dp and at 100, 130 and 200 % font: no text is cut
+ * or broken inside a word.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -84,7 +85,9 @@ class DetailCardsFitTest(language: String) : TodayFitTest(language) {
         )
     }
 
-    /** Titles and headers with a unit: the table of the laps in both systems, and of joined parts. */
+    /**
+     * Titles and headers with a unit: the table of the laps in both systems, and of joined parts.
+     */
     @Test
     fun theHeadersKeepTheirUnits() {
         val laps = (1..3).map {

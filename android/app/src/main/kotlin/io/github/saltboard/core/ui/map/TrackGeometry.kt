@@ -19,7 +19,10 @@ data class TrackGeometry(val points: List<Pair<Double, Double>>, val bounds: Tra
     val end: Pair<Double, Double>? get() = points.lastOrNull()
 
     companion object {
-        /** Smallest span (degrees, about 50 m) the camera is fitted to, so a near-stationary track is not zoomed in absurdly. */
+        /**
+         * Smallest span (degrees, about 50 m) the camera is fitted to, so a near-stationary track
+         * is not zoomed in absurdly.
+         */
         const val MIN_SPAN_DEGREES = 0.0005
 
         fun of(track: List<GeoPoint>): TrackGeometry {
@@ -43,7 +46,10 @@ data class TrackGeometry(val points: List<Pair<Double, Double>>, val bounds: Tra
         fun validPoints(lats: List<Double>, lons: List<Double>): List<Pair<Double, Double>> =
             of(lats.zip(lons) { lat, lon -> GeoPoint(lat = lat, lon = lon) }).points
 
-        /** Bounds of [points], widened symmetrically to at least [minSpan] degrees in each direction. Null when empty. */
+        /**
+         * Bounds of [points], widened symmetrically to at least [minSpan] degrees in each
+         * direction. Null when empty.
+         */
         fun boundsOf(
             points: List<Pair<Double, Double>>,
             minSpan: Double = MIN_SPAN_DEGREES,
@@ -72,8 +78,9 @@ data class TrackGeometry(val points: List<Pair<Double, Double>>, val bounds: Tra
 }
 
 /**
- * One active segment ("run", e.g. a wave ridden while wakesurfing) drawn on top of the muted session track.
- * [number] is shown in its start marker; [highlight] = the longest run, drawn in the accent color.
+ * One active segment ("run", e.g. a wave ridden while wakesurfing) drawn on top of the muted
+ * session track. [number] is shown in its start marker; [highlight] = the longest run, drawn in the
+ * accent color.
  */
 data class TrackRun(
     val number: Int,

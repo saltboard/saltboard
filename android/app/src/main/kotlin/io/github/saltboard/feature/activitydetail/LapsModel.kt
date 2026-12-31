@@ -15,9 +15,10 @@ import kotlin.math.abs
 import kotlin.math.ceil
 
 /*
- * Laps, splits and intervals of an activity (docs/ux-activity-extras.md 2): which segments a sport shows, the
- * table columns, the "fastest" and stub rules and the diverging-bar chart. Pure Kotlin without Android or R, so it
- * is unit-tested on the JVM. Units: meters, seconds, m/s; chart values in the axis unit ([LapAxis]).
+ * Laps, splits and intervals of an activity (docs/ux-activity-extras.md 2): which segments a sport
+ * shows, the table columns, the "fastest" and stub rules and the diverging-bar chart. Pure Kotlin
+ * without Android or R, so it is unit-tested on the JVM. Units: meters, seconds, m/s; chart values
+ * in the axis unit ([LapAxis]).
  */
 
 /** Sport family that decides the segments (docs/ux-activity-extras.md 2.2). */
@@ -35,7 +36,10 @@ enum class LapSport {
     ;
 
     companion object {
-        /** Maps a Garmin `typeKey` (e.g. `trail_running`, `lap_swimming`, `virtual_ride`) to its family. */
+        /**
+         * Maps a Garmin `typeKey` (e.g. `trail_running`, `lap_swimming`, `virtual_ride`) to its
+         * family.
+         */
         fun of(typeKey: String?): LapSport {
             val k = typeKey.orEmpty().lowercase()
             return when {
@@ -119,9 +123,10 @@ enum class SegmentRole {
 data class LengthRow(val number: Int, val seconds: Double?, val stroke: Int?, val swolf: Int?)
 
 /**
- * One row of the laps card. [number] is the selectable ordinal (chips "1".."n", scope "Lap 3 of 9"); null for
- * rows that cannot be selected (pool rests, non-work workout steps). [stepOrdinal] counts work steps for
- * "1 · Run". [vsAverage] = lap value - average in the axis unit (negative = faster for paces).
+ * One row of the laps card. [number] is the selectable ordinal (chips "1".."n", scope "Lap 3 of
+ * 9"); null for rows that cannot be selected (pool rests, non-work workout steps). [stepOrdinal]
+ * counts work steps for "1 · Run". [vsAverage] = lap value - average in the axis unit (negative =
+ * faster for paces).
  */
 data class LapSegment(
     val index: Int,
@@ -152,11 +157,11 @@ data class LapSegment(
 }
 
 /**
- * The laps card of an activity. [averageSpeed] (m/s) is the zero line of the chart; [autoLapMeters] is set for
- * uniform auto laps ("Auto lap every 1 km"); [computed] = per-km (or per-mile) splits from GPS,
- * not laps from the watch; [repeatMeters] = the common distance of all work intervals
- * ("6 × 100 m") or null. [units] is the unit system of the pace or speed axis and the computed
- * split length (docs/ux-units.md 4).
+ * The laps card of an activity. [averageSpeed] (m/s) is the zero line of the chart; [autoLapMeters]
+ * is set for uniform auto laps ("Auto lap every 1 km"); [computed] = per-km (or per-mile) splits
+ * from GPS, not laps from the watch; [repeatMeters] = the common distance of all work intervals ("6
+ * × 100 m") or null. [units] is the unit system of the pace or speed axis and the computed split
+ * length (docs/ux-units.md 4).
  */
 data class LapsModel(
     val sport: LapSport,
@@ -182,13 +187,19 @@ data class LapsModel(
     val averageValue: Double? get() = axis.of(averageSpeed, units)
 }
 
-/** Segments under 50% of the median lap distance are stubs: drawn dashed, never "Fastest", not setting the span. */
+/**
+ * Segments under 50% of the median lap distance are stubs: drawn dashed, never "Fastest", not
+ * setting the span.
+ */
 const val STUB_FRACTION = 0.5
 
 /** Laps of the same distance within this fraction count as uniform auto laps. */
 private const val UNIFORM_TOLERANCE = 0.01
 
-/** Every lap of a structured workout carries one of these FIT intensities besides active (0) / interval (5). */
+/**
+ * Every lap of a structured workout carries one of these FIT intensities besides active (0) /
+ * interval (5).
+ */
 private val STEP_INTENSITIES = setOf(1, 2, 3, 4)
 
 private fun roleOf(intensity: Int?): SegmentRole = when (intensity) {
@@ -199,13 +210,17 @@ private fun roleOf(intensity: Int?): SegmentRole = when (intensity) {
     else -> SegmentRole.Work
 }
 
-/** A structured workout: laps linked to workout steps, or carrying warm-up/rest/recovery/cool-down intensities. */
+/**
+ * A structured workout: laps linked to workout steps, or carrying warm-up/rest/recovery/cool-down
+ * intensities.
+ */
 fun isWorkout(laps: List<ActivityLap>): Boolean =
     laps.any { it.stepIndex != null } || laps.any { it.intensity in STEP_INTENSITIES }
 
 /**
- * The laps card for an activity of [typeKey], or null when the sport shows none (docs/ux-activity-extras.md 2.2):
- * activities with wakesurf runs (they have their own card), sports without laps, or fewer than 2 segments.
+ * The laps card for an activity of [typeKey], or null when the sport shows none
+ * (docs/ux-activity-extras.md 2.2): activities with wakesurf runs (they have their own card),
+ * sports without laps, or fewer than 2 segments.
  */
 fun buildLapsModel(
     typeKey: String?,
@@ -405,8 +420,9 @@ private fun rawSegment(
 }
 
 /**
- * The common distance (m) when every lap but the last has the same distance (auto lap), else null. Needs at
- * least 2 laps before the last one, so two manual laps of chance-equal length do not count.
+ * The common distance (m) when every lap but the last has the same distance (auto lap), else null.
+ * Needs at least 2 laps before the last one, so two manual laps of chance-equal length do not
+ * count.
  */
 fun uniformLapDistance(segments: List<LapSegment>): Double? {
     if (segments.size < 3) return null
@@ -417,9 +433,9 @@ fun uniformLapDistance(segments: List<LapSegment>): Double? {
 }
 
 /**
- * One bar of the lap chart. [weight] is its share of the width (lap distance, or time without a distance);
- * [delta] is how much faster than the average it was, in the axis unit (positive = up = faster), not clipped.
- * [restTick] = a pool rest, drawn as a tick on the zero line without width.
+ * One bar of the lap chart. [weight] is its share of the width (lap distance, or time without a
+ * distance); [delta] is how much faster than the average it was, in the axis unit (positive = up =
+ * faster), not clipped. [restTick] = a pool rest, drawn as a tick on the zero line without width.
  */
 data class LapBar(
     val segmentIndex: Int,
@@ -440,9 +456,9 @@ data class LapChartModel(val bars: List<LapBar>, val average: Double, val span: 
 }
 
 /**
- * Chart of [model] (docs/ux-activity-extras.md 2.4): bars go up for faster than the average and down for slower;
- * the span is the largest |delta| of the full work laps rounded up to [LapAxis.spanStep] (at least one step).
- * Null without an average.
+ * Chart of [model] (docs/ux-activity-extras.md 2.4): bars go up for faster than the average and
+ * down for slower; the span is the largest |delta| of the full work laps rounded up to
+ * [LapAxis.spanStep] (at least one step). Null without an average.
  */
 fun lapChart(model: LapsModel): LapChartModel? {
     val average = model.averageValue ?: return null

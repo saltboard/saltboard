@@ -62,9 +62,9 @@ class QaScroller(private val compose: ComposeTestRule, private val settle: (Int)
     }
 
     /**
-     * Scrolls [list], a page of cards that are all composed ([pagePart]), until the part [key] stands
-     * at its top, under the chips where they stay there. False when the page has no parts; a part it
-     * does not show fails.
+     * Scrolls [list], a page of cards that are all composed ([pagePart]), until the part [key]
+     * stands at its top, under the chips where they stay there. False when the page has no parts; a
+     * part it does not show fails.
      */
     private fun scrollToPart(list: SemanticsNodeInteraction, key: String): Boolean {
         val parts = compose.onAllNodes(
@@ -99,8 +99,8 @@ class QaScroller(private val compose: ComposeTestRule, private val settle: (Int)
             settle(PAGE_STEPS)
         }
         throw QaInputException(
-            "scroll_to=end: this list is longer than $MAX_PAGES windows; choose a shorter data set " +
-                "(five-months).",
+            "scroll_to=end: this list is longer than $MAX_PAGES windows; choose a shorter data " +
+                "set (five-months).",
         )
     }
 

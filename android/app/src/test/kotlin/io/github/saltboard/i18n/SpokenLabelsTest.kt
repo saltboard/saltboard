@@ -15,7 +15,8 @@ import org.w3c.dom.NodeList
 /**
  * The pairs of a short label and its spoken form in whole words (`R.array.spoken_labels`,
  * docs/ux-i18n.md 4) in every language: every text with an abbreviation has one, also a whole
- * sentence, and no spoken form has an abbreviation or a unit symbol. `SpokenLabelsScreensTest` checks that the screens use them.
+ * sentence, and no spoken form has an abbreviation or a unit symbol. `SpokenLabelsScreensTest`
+ * checks that the screens use them.
  */
 class SpokenLabelsTest {
     private val res: File = listOf(File("src/main/res"), File("app/src/main/res"))

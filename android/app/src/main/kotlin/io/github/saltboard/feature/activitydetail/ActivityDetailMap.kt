@@ -38,8 +38,9 @@ import io.github.saltboard.core.ui.theme.SaltboardTheme
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
- * The track among the cards, with the entry of [scope] shown on it; while the details load, or after
- * they failed ([DetailsLayout], [failure]), the same place without it, so nothing moves when it comes.
+ * The track among the cards, with the entry of [scope] shown on it; while the details load, or
+ * after they failed ([DetailsLayout], [failure]), the same place without it, so nothing moves when
+ * it comes.
  */
 @Composable
 internal fun DetailMap(
@@ -52,8 +53,8 @@ internal fun DetailMap(
     modifier: Modifier = Modifier,
 ) {
     val noun = scopes?.noun ?: ScopeNoun.Wave
-    // "Map of the whole walk", or the selected entry's; one without GPS says so, as the map draws no
-    // route for it (#274).
+    // "Map of the whole walk", or the selected entry's; one without GPS says so, as the map draws
+    // no route for it (#274).
     val label = when {
         ui.hasTrack -> scope?.let { stringResource(noun.mapLabel(it), it.number) }
             ?: stringResource(ui.whole.mapOf)
@@ -93,9 +94,9 @@ internal class DetailMapLook(
 )
 
 /**
- * Interactive full-screen route (pan, zoom, rotate). Back or the close button returns to the detail.
- * While the back gesture is dragged the map shrinks to 90% and rounds its corners to `extraLarge`
- * (predictive-back preview for an in-screen overlay).
+ * Interactive full-screen route (pan, zoom, rotate). Back or the close button returns to the
+ * detail. While the back gesture is dragged the map shrinks to 90% and rounds its corners to
+ * `extraLarge` (predictive-back preview for an in-screen overlay).
  */
 @Composable
 internal fun FullScreenMap(

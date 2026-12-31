@@ -19,7 +19,10 @@ object FitDevices {
     private const val DEVICE_INFO_PRODUCT = 4
     private const val DEVICE_INDEX_CREATOR = 0L
 
-    /** The recording device, or null when the file names none. Needs [MESG_FILE_ID] and [MESG_DEVICE_INFO]. */
+    /**
+     * The recording device, or null when the file names none. Needs [MESG_FILE_ID] and
+     * [MESG_DEVICE_INFO].
+     */
     fun fromMessages(messages: List<FitParser.Message>): FitDevice? {
         val fileId = messages.firstOrNull { it.global == MESG_FILE_ID }
         val creator = messages.firstOrNull {

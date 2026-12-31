@@ -15,7 +15,10 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** A cache-only peek (GarminRepository.cachedOnly) serves the cache, stale or not, and never calls Garmin. */
+/**
+ * A cache-only peek (GarminRepository.cachedOnly) serves the cache, stale or not, and never calls
+ * Garmin.
+ */
 class CacheOnlyExecutorTest {
     private val day = LocalDate.parse("2026-12-03")
 

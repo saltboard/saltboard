@@ -13,8 +13,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Heart-rate zones: the watch's `time_in_zone` totals from fit_run_charts_synthetic.zip (array fields), the
- * `hr_zone` messages, default %-of-max zones and counting from records, all on made-up values.
+ * Heart-rate zones: the watch's `time_in_zone` totals from fit_run_charts_synthetic.zip (array
+ * fields), the `hr_zone` messages, default %-of-max zones and counting from records, all on made-up
+ * values.
  */
 class FitHrZonesTest {
     private fun parse(name: String): ActivityRuns {

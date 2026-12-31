@@ -56,8 +56,8 @@ import java.time.Instant
 import kotlinx.coroutines.delay
 
 /**
- * The look of a [SaltboardHintCard]'s leading icon: [Info] (secondaryContainer) for a calm situation,
- * [Neutral] (surfaceContainerHighest) for errors and factual notes.
+ * The look of a [SaltboardHintCard]'s leading icon: [Info] (secondaryContainer) for a calm
+ * situation, [Neutral] (surfaceContainerHighest) for errors and factual notes.
  */
 enum class SaltboardHintTone { Info, Neutral }
 
@@ -81,11 +81,12 @@ private const val FULL_WIDTH_BUTTON_FONT_SCALE = 1.5f
  * TalkBack reads title, body and caption as one heading node, with a pause after each; the action
  * stays its own node.
  *
- * @param tone [SaltboardHintTone.Info] (secondaryContainer circle) or [SaltboardHintTone.Neutral] (neutral
- *   circle).
+ * @param tone [SaltboardHintTone.Info] (secondaryContainer circle) or [SaltboardHintTone.Neutral]
+ *   (neutral circle).
  * @param postcard true for the Welcome card: with "Surf art" on, an 84 dp band of the surf postcard
  *   is drawn across the card's top, the text below it.
- * @param action the button row, usually [SaltboardOpenGarminConnectButton] or [SaltboardHintActionButton].
+ * @param action the button row, usually [SaltboardOpenGarminConnectButton] or
+ *   [SaltboardHintActionButton].
  */
 @Composable
 fun SaltboardHintCard(

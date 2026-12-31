@@ -118,8 +118,8 @@ internal fun TrendsPage(
 }
 
 /**
- * The list state of a page that has no cards yet. It starts at the top, or where [page] stands while
- * the length choice is in view there, so the choice stays under the finger that changed it.
+ * The list state of a page that has no cards yet. It starts at the top, or where [page] stands
+ * while the length choice is in view there, so the choice stays under the finger that changed it.
  */
 @Composable
 private fun rememberLoadingListState(page: LazyListState): LazyListState = remember {
@@ -165,9 +165,9 @@ private fun LazyListScope.headItems(
 
 /**
  * The period's cards. With a hint card (the whole period has no data) the hint sits under the head
- * and the cards keep their frames with "—" and the reason (docs/ux-empty-states.md section 5). A card
- * whose part failed says so, or is left out under a hint card that says the period could not be
- * loaded ([TrendsSummary.shows]).
+ * and the cards keep their frames with "—" and the reason (docs/ux-empty-states.md section 5). A
+ * card whose part failed says so, or is left out under a hint card that says the period could not
+ * be loaded ([TrendsSummary.shows]).
  */
 private fun LazyListScope.trendsContent(
     summary: TrendsSummary,

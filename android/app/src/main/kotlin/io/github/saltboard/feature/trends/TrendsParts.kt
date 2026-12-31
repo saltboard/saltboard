@@ -71,8 +71,8 @@ data class PeriodParts(
 
 /**
  * The parts of one page of Trends as they arrive: the shown period ([current]), its comparison
- * period ([previous]) and the 28-day [baseline]. A part is null while its request is pending, else its
- * result.
+ * period ([previous]) and the 28-day [baseline]. A part is null while its request is pending, else
+ * its result.
  */
 data class TrendsParts(
     val current: PeriodParts,

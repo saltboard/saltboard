@@ -27,8 +27,8 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * Every Arabic text that takes a value with letters, drawn on one line, alone and after other
  * numbers, with Arabic-Indic and with Latin digits: with [Bidi.inSentence] it always keeps its
- * reading order, and with the isolate a formatted value has on its own it does not, so the marks are
- * what holds it. Which numbers stand before the value decides whether Android draws an isolate
+ * reading order, and with the isolate a formatted value has on its own it does not, so the marks
+ * are what holds it. Which numbers stand before the value decides whether Android draws an isolate
  * wrongly, hence the different starts.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)

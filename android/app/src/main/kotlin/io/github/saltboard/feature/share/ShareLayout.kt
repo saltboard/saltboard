@@ -28,9 +28,9 @@ fun shareMapHeight(format: ShareFormat, parts: Int = 0): Int {
 }
 
 /**
- * Height (px) of the empty slot above the text panel without a map or route, where the scene shows: in
- * the post more than half of the image is the scene. A taller panel (joined sessions, Arabic letters, a
- * title on two lines) takes its height from the slot ([shareTopHeight]).
+ * Height (px) of the empty slot above the text panel without a map or route, where the scene shows:
+ * in the post more than half of the image is the scene. A taller panel (joined sessions, Arabic
+ * letters, a title on two lines) takes its height from the slot ([shareTopHeight]).
  */
 fun shareSlotHeight(format: ShareFormat): Int = if (format == ShareFormat.Story) 534 else 646
 
@@ -38,10 +38,10 @@ fun shareSlotHeight(format: ShareFormat): Int = if (format == ShareFormat.Story)
 private const val MIN_MAP_PX = 280
 
 /**
- * Height (px) of what stands above the text panel, the map or route card or the empty slot, when the
- * panel and the pill leave it [room] px (without the story's bottom zone). The scene under the pill keeps
- * its space ([shareBottomMargin]) as long as the card is at least [MIN_MAP_PX] high; below that the scene
- * gives way first and the card last. The panel and the pill never do.
+ * Height (px) of what stands above the text panel, the map or route card or the empty slot, when
+ * the panel and the pill leave it [room] px (without the story's bottom zone). The scene under the
+ * pill keeps its space ([shareBottomMargin]) as long as the card is at least [MIN_MAP_PX] high;
+ * below that the scene gives way first and the card last. The panel and the pill never do.
  */
 fun shareTopHeight(format: ShareFormat, mapShown: Boolean, parts: Int, room: Int): Int {
     val free = room - shareBottomMargin(format, mapShown)
@@ -53,16 +53,18 @@ fun shareTopHeight(format: ShareFormat, mapShown: Boolean, parts: Int, room: Int
 /** Rows (px) at the bottom of the map card that its credit of two lines takes. */
 private const val MAP_CREDIT_PX = 90
 
-/** Space (px) around the tracks on the map card: a part's number (26 px) and the card's rim (9 px). */
+/**
+ * Space (px) around the tracks on the map card: a part's number (26 px) and the card's rim (9 px).
+ */
 const val TRACK_MARGIN_PX = 40
 
 /** The lowest rows (px) for tracks between their margins; with less they would be a dot. */
 private const val MIN_TRACK_PX = 40
 
 /**
- * Height (px) of the upper part of a [mapHeight] px high map card that the tracks are fitted into: all of it
- * above the credit. In a card too low for that it is the whole card, and the tracks stand beside the
- * credit ([shareTrackLeft]).
+ * Height (px) of the upper part of a [mapHeight] px high map card that the tracks are fitted into:
+ * all of it above the credit. In a card too low for that it is the whole card, and the tracks stand
+ * beside the credit ([shareTrackLeft]).
  */
 fun shareTrackHeight(mapHeight: Int): Int {
     val above = mapHeight - MAP_CREDIT_PX
@@ -93,8 +95,9 @@ fun shareBottomMargin(format: ShareFormat, mapShown: Boolean): Int = when {
 }
 
 /**
- * Where the horizon of the generic backdrop is, as a share of the image's height: high enough that the
- * whole sun stands above the text panel, or, with a map or route, low enough that it stands under it.
+ * Where the horizon of the generic backdrop is, as a share of the image's height: high enough that
+ * the whole sun stands above the text panel, or, with a map or route, low enough that it stands
+ * under it.
  */
 fun shareHorizon(format: ShareFormat, mapShown: Boolean): Float = when (format) {
     ShareFormat.Story -> if (mapShown) 0.78f else 0.34f
@@ -102,8 +105,9 @@ fun shareHorizon(format: ShareFormat, mapShown: Boolean): Float = when (format) 
 }
 
 /**
- * The clouds of the day where no scene has its own, off the middle: two small ones in the band above
- * the map of a story, or a few beside the sun of the generic backdrop. A post has no sky above its map.
+ * The clouds of the day where no scene has its own, off the middle: two small ones in the band
+ * above the map of a story, or a few beside the sun of the generic backdrop. A post has no sky
+ * above its map.
  */
 fun shareSkyClouds(format: ShareFormat, mapShown: Boolean): List<SkyCloud> {
     val horizon = shareHorizon(format, mapShown) * format.heightPx
@@ -134,7 +138,9 @@ const val PILL_ICON_PX = 72f
 /** Corner radius of the app icon's rounded square (px). */
 const val PILL_ICON_CORNER_PX = 20f
 
-/** Horizontal padding of the attribution-only label (no icon): its text sits on a fully round pill. */
+/**
+ * Horizontal padding of the attribution-only label (no icon): its text sits on a fully round pill.
+ */
 const val PILL_TEXT_ONLY_HORIZONTAL_PX = 40f
 
 /**
@@ -177,7 +183,9 @@ sealed interface ShareSource {
  */
 data class ShareAttribution(val showBrand: Boolean, val source: ShareSource)
 
-/** Preview heights (dp) of the Share screen: full size at rest, and collapsed while options scroll. */
+/**
+ * Preview heights (dp) of the Share screen: full size at rest, and collapsed while options scroll.
+ */
 data class SharePreviewHeights(val expanded: Float, val collapsed: Float) {
     /** How far (dp) the options must scroll to collapse the preview. */
     val range: Float get() = expanded - collapsed

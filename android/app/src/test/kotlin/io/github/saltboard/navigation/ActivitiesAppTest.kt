@@ -50,8 +50,8 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The activity list in the whole app: what a sport's chip shows and where the list starts then, the
- * lists that "Not recently" on Me and "+1 more" on Today lead to and the way back to the same place,
- * and a name with an emoji in the list and in the detail.
+ * lists that "Not recently" on Me and "+1 more" on Today lead to and the way back to the same
+ * place, and a name with an emoji in the list and in the detail.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

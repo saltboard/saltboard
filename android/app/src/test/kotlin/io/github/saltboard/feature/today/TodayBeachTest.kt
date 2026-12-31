@@ -38,9 +38,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The beach on the steps card of a day's page: its light is the given one on today and on a past day
- * alike, its footprints are those of the day, and it is only a picture. `BeachOnEveryDayTest` checks
- * where the light comes from.
+ * The beach on the steps card of a day's page: its light is the given one on today and on a past
+ * day alike, its footprints are those of the day, and it is only a picture. `BeachOnEveryDayTest`
+ * checks where the light comes from.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

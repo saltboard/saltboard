@@ -161,7 +161,9 @@ private fun ChartCardFrame(
 /** Runs shaded on a session chart: 12% of the activity color (ux-activity-extras.md §7). */
 private const val RUN_BAND_ALPHA = 0.12f
 
-/** Legend under the chart title when runs are shaded, so the bands are not explained by color alone. */
+/**
+ * Legend under the chart title when runs are shaded, so the bands are not explained by color alone.
+ */
 @Composable
 private fun runBandsNote(runBands: RunBands): String? = when {
     runBands.isEmpty -> null

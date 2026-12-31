@@ -52,8 +52,8 @@ import io.github.saltboard.core.ui.unbroken
 
 /**
  * The nights on the purple block (docs/ux-trends.md section 5): the average night with the average
- * score, how many were under seven hours, and a bar per night from zero with the seven-hour line. A night is over once the watch has sent
- * it, so the last one always counts.
+ * score, how many were under seven hours, and a bar per night from zero with the seven-hour line. A
+ * night is over once the watch has sent it, so the last one always counts.
  */
 @Composable
 internal fun SleepCard(

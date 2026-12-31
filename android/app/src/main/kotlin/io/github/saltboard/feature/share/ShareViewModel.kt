@@ -31,12 +31,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * Loads one activity for sharing, with the sessions it is joined with ([outings]), from the same caches as the
- * detail screen ([SessionGroup]) and keeps the options, remembered per sport. Every session loads on its own: the
- * image appears with the opened one and each other part follows. The screen renders the image; [export] hands it
- * over through [exporter] in [viewModelScope], so a rotation does not cancel a save. Nothing is uploaded.
- * "Surf mode" and "Show Saltboard" are app settings: read from their flows into the state and written through
- * their setters.
+ * Loads one activity for sharing, with the sessions it is joined with ([outings]), from the same
+ * caches as the detail screen ([SessionGroup]) and keeps the options, remembered per sport. Every
+ * session loads on its own: the image appears with the opened one and each other part follows. The
+ * screen renders the image; [export] hands it over through [exporter] in [viewModelScope], so a
+ * rotation does not cancel a save. Nothing is uploaded. "Surf mode" and "Show Saltboard" are app
+ * settings: read from their flows into the state and written through their setters.
  */
 class ShareViewModel(
     private val activityId: Long,
@@ -147,8 +147,8 @@ class ShareViewModel(
     }
 
     /**
-     * [content] with the light that the image of these sessions began with: a part whose time is known
-     * only when it has loaded does not change the sky that is shown.
+     * [content] with the light that the image of these sessions began with: a part whose time is
+     * known only when it has loaded does not change the sky that is shown.
      */
     private fun settled(content: ShareContent): ShareContent {
         val ids = group.ids.toSet()
@@ -238,7 +238,9 @@ class ShareViewModel(
         viewModelScope.launch { saveShowBrand(on) }
     }
 
-    /** Replaces the secondary metric in [slot] (0..2) with the next metric that is not shown yet. */
+    /**
+     * Replaces the secondary metric in [slot] (0..2) with the next metric that is not shown yet.
+     */
     fun swapMetric(slot: Int) {
         _state.update { s ->
             val available = s.content?.metrics?.size ?: return@update s

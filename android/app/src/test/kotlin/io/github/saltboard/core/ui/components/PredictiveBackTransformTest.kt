@@ -7,7 +7,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The M3 predictive-back card math ([PredictiveBackTransform]): progress → scale, move, corners, fade. */
+/**
+ * The M3 predictive-back card math ([PredictiveBackTransform]): progress → scale, move, corners,
+ * fade.
+ */
 class PredictiveBackTransformTest {
     private val width = 1080f
     private val height = 2400f

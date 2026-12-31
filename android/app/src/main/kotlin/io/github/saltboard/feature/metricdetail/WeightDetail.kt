@@ -78,9 +78,9 @@ import kotlin.math.abs
 
 /**
  * Under the Weight hero: "Last weigh-in 14 Jan" (the weigh-in's own day, never the selected day;
- * its year when not this year), its change against the one before it and that weigh-in's "Body fat 25.1 % · Muscle 41.6 kg · Body water
- * 55.2 %" when the scale measured them. [spoken] writes them for TalkBack: the month spelled out
- * and the mass in words ("41.6 kilograms").
+ * its year when not this year), its change against the one before it and that weigh-in's "Body fat
+ * 25.1 % · Muscle 41.6 kg · Body water 55.2 %" when the scale measured them. [spoken] writes them
+ * for TalkBack: the month spelled out and the mass in words ("41.6 kilograms").
  */
 @Composable
 internal fun weightHeroLines(

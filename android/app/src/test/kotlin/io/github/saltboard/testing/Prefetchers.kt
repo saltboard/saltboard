@@ -28,8 +28,8 @@ class FakePrefetchGate(busy: Int = 0, var coolingDown: Boolean = false) : Prefet
 }
 
 /**
- * The real [Prefetcher] over [target] in the test's virtual time, with the app's [rules] and, unless
- * [state] says otherwise, on Wi-Fi. It works in `backgroundScope`, so [settle] lets it run.
+ * The real [Prefetcher] over [target] in the test's virtual time, with the app's [rules] and,
+ * unless [state] says otherwise, on Wi-Fi. It works in `backgroundScope`, so [settle] lets it run.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 fun TestScope.testPrefetcher(

@@ -134,7 +134,9 @@ fun ResetMessage(
     }
 }
 
-/** Today's place for the message: a complete reset leads there, and the person may have gone there. */
+/**
+ * Today's place for the message: a complete reset leads there, and the person may have gone there.
+ */
 fun resetMessageSlot(reset: AppReset): @Composable (SnackbarHostState) -> Unit = { snackbar ->
     val outcome by reset.outcome.collectAsStateWithLifecycle()
     ResetMessage(

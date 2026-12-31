@@ -9,9 +9,10 @@ package io.github.saltboard.data.fit
  *
  * Only naming rules live here, written for Saltboard: brand prefixes, words to drop (regions, case
  * sizes, variants) and spelling fixes. The code names themselves come from Garmin's FIT SDK at
- * build time and only in builds that opt in ([GarminProducts], `docs/adr/0003-fit-product-names-at-build-time.md`). Watches, bike computers and dive/golf wearables are named; everything else
- * (sensors, handhelds, unknown brands) returns null, and the attribution falls back to plain
- * "Garmin".
+ * build time and only in builds that opt in ([GarminProducts],
+ * `docs/adr/0003-fit-product-names-at-build-time.md`). Watches, bike computers and dive/golf
+ * wearables are named; everything else (sensors, handhelds, unknown brands) returns null, and the
+ * attribution falls back to plain "Garmin".
  */
 object GarminProductNaming {
     /**

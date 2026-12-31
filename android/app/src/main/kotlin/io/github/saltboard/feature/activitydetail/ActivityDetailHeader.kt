@@ -31,9 +31,9 @@ import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.startCased
 
 /**
- * The button at the end of the top bar: the same activity in Garmin Connect (companion role: the app
- * if it is installed, else the website). While the day has other sessions it can be joined with, a
- * menu takes its place, with "Join with…" and Garmin Connect.
+ * The button at the end of the top bar: the same activity in Garmin Connect (companion role: the
+ * app if it is installed, else the website). While the day has other sessions it can be joined
+ * with, a menu takes its place, with "Join with…" and Garmin Connect.
  */
 @Composable
 internal fun DetailMenu(joining: DetailJoining, onOpenInConnect: () -> Unit) {

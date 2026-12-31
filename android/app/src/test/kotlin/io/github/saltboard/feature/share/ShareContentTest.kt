@@ -26,7 +26,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
-/** Hero and secondary metrics per sport and the attribution of the share image (docs/ux-activity-extras.md 3.2). */
+/**
+ * Hero and secondary metrics per sport and the attribution of the share image
+ * (docs/ux-activity-extras.md 3.2).
+ */
 class ShareContentTest {
     @get:Rule
     val locales = LocaleRule(Locale.US)

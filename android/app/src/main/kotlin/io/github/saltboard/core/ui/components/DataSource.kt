@@ -25,19 +25,19 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
 /**
  * Data-source attribution (AGENTS.md "Product rules", docs/product.md "Attributed") of one recorded
  * item; a screen with live data shows [DataSourceLine]:
- * "Data from Garmin [device model]", or "Data from Garmin" when the model is not known (yet). Shown in
- * plain text right under a screen's title in every state of the screen (loaded, loading, offline,
- * failed, empty; docs/ux-empty-states.md section 1), never only in a tooltip or footnote (Garmin API
- * Brand Guidelines). No Garmin logo, only the name.
+ * "Data from Garmin [device model]", or "Data from Garmin" when the model is not known (yet). Shown
+ * in plain text right under a screen's title in every state of the screen (loaded, loading,
+ * offline, failed, empty; docs/ux-empty-states.md section 1), never only in a tooltip or footnote
+ * (Garmin API Brand Guidelines). No Garmin logo, only the name.
  *
  * The line never waits for the network: until the model is known it says "Data from Garmin", the
  * source being known from the start. It keeps the lines of that text, so a model that arrives later
- * (from the FIT file) never moves what is below (#191). A model that does not fit those lines leaves
- * the screen at "Data from Garmin", whole and never cut; TalkBack still reads the line with the
- * model, once.
+ * (from the FIT file) never moves what is below (#191). A model that does not fit those lines
+ * leaves the screen at "Data from Garmin", whole and never cut; TalkBack still reads the line with
+ * the model, once.
  *
- * [viaConnectOnly] = the item was recorded by a non-Garmin device or entered by hand, so it is attributed to
- * Garmin Connect (where it came from) rather than to a Garmin device.
+ * [viaConnectOnly] = the item was recorded by a non-Garmin device or entered by hand, so it is
+ * attributed to Garmin Connect (where it came from) rather than to a Garmin device.
  */
 @Composable
 fun GarminSourceLabel(

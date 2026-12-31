@@ -35,8 +35,9 @@ object GarminConnectLinks {
 }
 
 /**
- * Opens [url] in the Garmin Connect app when it is installed and handles the link, otherwise in the browser.
- * `startActivity` with an explicit package needs no `<queries>` entry (package visibility only filters lookups).
+ * Opens [url] in the Garmin Connect app when it is installed and handles the link, otherwise in the
+ * browser. `startActivity` with an explicit package needs no `<queries>` entry (package visibility
+ * only filters lookups).
  */
 fun openInGarminConnect(context: Context, url: String) {
     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
@@ -89,10 +90,10 @@ private const val GARMIN_CONNECT_MODERN_URL = "https://connect.garmin.com/modern
 
 /**
  * The order in which [openGarminConnectApp] tries to open Garmin Connect: the installed app's
- * launcher when [appInstalled] (so an installed app is never sent to Google Play), then a Connect link handed to the app (the way the per-activity button opens
- * it), then, when [preferStore], the Play Store app and its web page, and finally the Connect
- * website. Without [preferStore] (Settings: "the app when installed, otherwise the website") the
- * store is skipped.
+ * launcher when [appInstalled] (so an installed app is never sent to Google Play), then a Connect
+ * link handed to the app (the way the per-activity button opens it), then, when [preferStore], the
+ * Play Store app and its web page, and finally the Connect website. Without [preferStore]
+ * (Settings: "the app when installed, otherwise the website") the store is skipped.
  */
 fun garminConnectTargets(
     appInstalled: Boolean,

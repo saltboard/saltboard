@@ -57,8 +57,8 @@ enum class BuildChannel(val id: String) {
         }
 
         /**
-         * The channel shown for this app: [Dev] for a dev build ([devBuild], `BuildConfig.DEV_BUILD`)
-         * whatever its name, else [of] the [versionName].
+         * The channel shown for this app: [Dev] for a dev build ([devBuild],
+         * `BuildConfig.DEV_BUILD`) whatever its name, else [of] the [versionName].
          */
         fun ofApp(versionName: String?, devBuild: Boolean): BuildChannel? =
             if (devBuild) Dev else of(versionName)

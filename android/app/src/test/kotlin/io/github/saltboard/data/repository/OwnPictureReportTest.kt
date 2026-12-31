@@ -12,8 +12,8 @@ import org.junit.Test
 
 /**
  * Where the own profile picture's address comes from: the newest page of the account's own activity
- * lists, from Garmin or saved, with the time Garmin sent it; never from an activity's own answer, and
- * never with a request of its own.
+ * lists, from Garmin or saved, with the time Garmin sent it; never from an activity's own answer,
+ * and never with a request of its own.
  */
 class OwnPictureReportTest : DefaultGarminRepositoryTestBase() {
     private val told = mutableListOf<Pair<String?, Long>>()

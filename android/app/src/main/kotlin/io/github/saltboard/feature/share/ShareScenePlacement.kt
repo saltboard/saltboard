@@ -14,8 +14,9 @@ import kotlin.math.abs
 
 /*
  * Where the sport scene stands in the share image (docs/ux-activity-extras.md 3.2). The core (the
- * figure and its gear) is always whole, large and in the middle; the sun, the moon, palms, trees and
- * the like move to where they are whole too, or are left out. No Android dependencies: unit-tested on the JVM.
+ * figure and its gear) is always whole, large and in the middle; the sun, the moon, palms, trees
+ * and the like move to where they are whole too, or are left out. No Android dependencies:
+ * unit-tested on the JVM.
  */
 
 /** Gap (px) between the core and the text panel, the pill and the top and bottom of its rows. */
@@ -30,22 +31,27 @@ const val SHARE_PART_MARGIN_PX = 28f
 /** Rows at the bottom of the story the core keeps clear of (Instagram's reply bar). */
 const val SHARE_STORY_CORE_BOTTOM_RESERVE_PX = 160f
 
-/** The free height that goes under the core, at most [CORE_LIFT_MAX_PX]; the rest is sky above it. */
+/**
+ * The free height that goes under the core, at most [CORE_LIFT_MAX_PX]; the rest is sky above it.
+ */
 private const val CORE_LIFT = 0.25f
 private const val CORE_LIFT_MAX_PX = 64f
 
 /** A landmark (summit flag, glass wall) may cost the core this share of its size, not more. */
 private const val LANDMARK_MIN_SHARE = 0.8f
 
-/** The core leaves the strip under the pill for the space beside it when that makes it this much larger. */
+/**
+ * The core leaves the strip under the pill for the space beside it when that makes it this much
+ * larger.
+ */
 private const val BESIDE_MIN_GAIN = 1.1f
 
 /** Gap (viewport units) between a part and the core or another part. */
 private const val PART_GAP = 3f
 
 /**
- * The largest share of its width that a prop may lie before or behind another one: the crowns of two
- * palms that cover more of each other look like one.
+ * The largest share of its width that a prop may lie before or behind another one: the crowns of
+ * two palms that cover more of each other look like one.
  */
 private const val PROP_OVERLAP = 1 / 3f
 
@@ -63,16 +69,16 @@ data class ShareCovers(val panel: SceneBox, val pill: SceneBox)
 
 /**
  * The largest scale (px per viewport unit) of the scene: a standing person is 44 units tall, so
- * about 15 % of a post without a map. Beside a map the free strip is low, and a figure as tall as the
- * strip would leave no ground and no sky.
+ * about 15 % of a post without a map. Beside a map the free strip is low, and a figure as tall as
+ * the strip would leave no ground and no sky.
  */
 fun shareSceneScale(mapShown: Boolean): Float = if (mapShown) 3.8f else 4.6f
 
 /**
- * The free rectangles (px) where the core may stand, the usual one first. Without a map or route it is
- * the space above the panel, from the format's safe top down. With one it is the strip under the pill
- * (in the story down to the app's reply bar), or the space beside the pill, which is higher and suits a
- * kite or a sail.
+ * The free rectangles (px) where the core may stand, the usual one first. Without a map or route it
+ * is the space above the panel, from the format's safe top down. With one it is the strip under the
+ * pill (in the story down to the app's reply bar), or the space beside the pill, which is higher
+ * and suits a kite or a sail.
  */
 fun shareCoreSpaces(format: ShareFormat, mapShown: Boolean, covers: ShareCovers): List<SceneBox> {
     val left = SHARE_CORE_SIDE_MARGIN_PX
@@ -96,9 +102,9 @@ fun shareCoreSpaces(format: ShareFormat, mapShown: Boolean, covers: ShareCovers)
 }
 
 /**
- * Places a scene with [core] and [parts]: the core as large as [shareSceneScale] and its space allow,
- * near the bottom of the space and in its middle; a landmark counts as core while it costs little size,
- * and it takes the space beside the pill when it has room only there.
+ * Places a scene with [core] and [parts]: the core as large as [shareSceneScale] and its space
+ * allow, near the bottom of the space and in its middle; a landmark counts as core while it costs
+ * little size, and it takes the space beside the pill when it has room only there.
  * Then the sun or the moon, the lamps and the props take the free places around it ([PartPlacer]).
  */
 fun shareScenePlacement(
@@ -133,8 +139,8 @@ fun shareScenePlacement(
 }
 
 /**
- * Finds the places of a scene's parts, in viewport units: the light in the sky first, then the lamps and
- * the props in their order, and the clouds in the sky that is left.
+ * Finds the places of a scene's parts, in viewport units: the light in the sky first, then the
+ * lamps and the props in their order, and the clouds in the sky that is left.
  */
 private class PartPlacer(
     scene: ScenePlacement,
@@ -158,7 +164,9 @@ private class PartPlacer(
     )
     private val pill = scene.toScene(covers.pill.grown(SHARE_PART_MARGIN_PX), width)
 
-    /** Where the core may stand. A landmark that is fitted in with it needs no wider gap than it. */
+    /**
+     * Where the core may stand. A landmark that is fitted in with it needs no wider gap than it.
+     */
     private val coreSpaces = shareCoreSpaces(format, mapShown, covers)
         .map { scene.toScene(it.grown(ROUNDING_PX), width) }
 
@@ -221,7 +229,10 @@ private class PartPlacer(
     private fun isWhole(box: SceneBox): Boolean =
         view.holds(box) && !box.overlaps(panel) && !box.overlaps(pill)
 
-    /** The place closest to where [part] is drawn that is whole and clear of [taken]; null when none is. */
+    /**
+     * The place closest to where [part] is drawn that is whole and clear of [taken]; null when none
+     * is.
+     */
     private fun nearest(part: ScenePart, scale: Float, taken: List<SceneBox>): ScenePartPlace? {
         val half = part.box.width / 2f * scale
         val from = view.left + half - part.box.centerX

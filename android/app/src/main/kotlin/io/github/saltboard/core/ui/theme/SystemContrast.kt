@@ -24,9 +24,9 @@ import androidx.compose.ui.platform.LocalContext
 internal const val MEDIUM_CONTRAST = 0.5f
 
 /**
- * Whether the person asks the system for more contrast: Android's "High contrast text" is on, or its
- * contrast (Android 14 and later) is at least [MEDIUM_CONTRAST]. Follows both while the app is open;
- * neither needs a permission.
+ * Whether the person asks the system for more contrast: Android's "High contrast text" is on, or
+ * its contrast (Android 14 and later) is at least [MEDIUM_CONTRAST]. Follows both while the app is
+ * open; neither needs a permission.
  */
 @Composable
 internal fun rememberMoreContrast(): Boolean {

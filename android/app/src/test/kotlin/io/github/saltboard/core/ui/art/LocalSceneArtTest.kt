@@ -194,8 +194,8 @@ class LocalSceneArtTest {
 
     @Test
     fun figureInkKeepsThreeToOneOnTheRoadAndThePavingInEverySetting() {
-        // A runner, cyclist or skater on the road or the paved path (#249): the ink, at its opacity,
-        // over their colour must reach the 3:1 of a graphical object in both themes.
+        // A runner, cyclist or skater on the road or the paved path (#249): the ink, at its
+        // opacity, over their colour must reach the 3:1 of a graphical object in both themes.
         SceneSetting.entries.forEach { setting ->
             listOf(false, true).forEach { dark ->
                 val ink = sceneFigureInk(dark).toInt()

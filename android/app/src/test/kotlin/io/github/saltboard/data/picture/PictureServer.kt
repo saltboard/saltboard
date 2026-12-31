@@ -25,9 +25,9 @@ import okhttp3.OkHttpClient
 
 /**
  * An HTTPS server on this machine that stands in for the whole internet: [client] is the app's own
- * picture client, whose every connection ends here whatever address and port 443 it is meant for. So
- * the names, the addresses they resolve to ([dns]) and every check stay as in the app. It speaks for
- * the hosts of [HOSTS] with a certificate made for this test.
+ * picture client, whose every connection ends here whatever address and port 443 it is meant for.
+ * So the names, the addresses they resolve to ([dns]) and every check stay as in the app. It speaks
+ * for the hosts of [HOSTS] with a certificate made for this test.
  *
  * @param answer writes the whole response to a request, given as its lines.
  */

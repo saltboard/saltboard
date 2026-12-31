@@ -148,7 +148,9 @@ internal fun ActivityFilterBar(
     }
 }
 
-/** "Run 1h 27m": a sport ([group], null for every sport) and its time; TalkBack reads it in words. */
+/**
+ * "Run 1h 27m": a sport ([group], null for every sport) and its time; TalkBack reads it in words.
+ */
 @Composable
 private fun SportChip(
     name: String,

@@ -20,7 +20,9 @@ val ActivityListItem.averageSpeedMps: Double?
 val ActivitySummary.averageSpeedMps: Double?
     get() = averageSpeedOf(distance, movingSeconds, averageSpeed)
 
-/** The moving time of an activity in a list, never above its duration; null without a usable one. */
+/**
+ * The moving time of an activity in a list, never above its duration; null without a usable one.
+ */
 val ActivityListItem.movingSeconds: Double?
     get() = usableMovingTime(movingDuration, duration)
 

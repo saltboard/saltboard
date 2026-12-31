@@ -58,8 +58,8 @@ private class DayView(
     val missing: MissingReason = missingReason(dayState, state.isToday)
 
     /**
-     * Without data and without a cache the cards that failed stay hidden: the one hint card says why
-     * and has the one Retry.
+     * Without data and without a cache the cards that failed stay hidden: the one hint card says
+     * why and has the one Retry.
      */
     fun <T> shown(section: Section<T>): Section<T> =
         if (dayState.isUnreachable && section is Section.Failed) Section.Hidden else section
@@ -289,8 +289,8 @@ private fun LazyListScope.sleep(day: DayView) {
 }
 
 /**
- * Blood oxygen. It has no skeleton: a device may not measure it, and it arrives with the summary that
- * most cards around it wait for.
+ * Blood oxygen. It has no skeleton: a device may not measure it, and it arrives with the summary
+ * that most cards around it wait for.
  */
 private fun LazyListScope.spo2(day: DayView) = cardSection(
     TodayCard.Spo2.id,

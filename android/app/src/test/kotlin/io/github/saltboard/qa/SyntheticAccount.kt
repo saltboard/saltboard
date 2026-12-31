@@ -48,8 +48,8 @@ import kotlinx.serialization.json.JsonPrimitive
  * other seed gives another plausible person ([SyntheticProfile]) and other day-to-day values.
  * [values] replace computed values on every day ([QaValues]). Nothing comes from a real person: no
  * names, no locations, no GPS tracks, and activity ids are small made-up numbers
- * ([FIRST_ACTIVITY_ID] on). With [inTown] the newest activity, a wakesurf session, is the one off the
- * invented town ([QaPlace]).
+ * ([FIRST_ACTIVITY_ID] on). With [inTown] the newest activity, a wakesurf session, is the one off
+ * the invented town ([QaPlace]).
  */
 class SyntheticAccount(
     val dataSet: QaDataSet,

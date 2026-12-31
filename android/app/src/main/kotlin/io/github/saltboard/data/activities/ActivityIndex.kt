@@ -12,8 +12,8 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 
 /**
- * One activity in the local type/year index: just enough to list the user's own types and years, count them
- * and sum time, distance and active kcal, without downloading the list again.
+ * One activity in the local type/year index: just enough to list the user's own types and years,
+ * count them and sum time, distance and active kcal, without downloading the list again.
  */
 @Serializable
 data class IndexedActivity(
@@ -52,8 +52,8 @@ data class IndexedActivity(
 }
 
 /**
- * Every activity of the account (newest first), cached on disk and refreshed incrementally: only the newest
- * pages are fetched until a known activity shows up ([ActivityIndexSync]).
+ * Every activity of the account (newest first), cached on disk and refreshed incrementally: only
+ * the newest pages are fetched until a known activity shows up ([ActivityIndexSync]).
  *
  * @property complete the whole history has been read once (the oldest page was reached).
  * @property readOn the day (`YYYY-MM-DD`) on which Garmin gave the pages of the last refresh that
@@ -86,11 +86,13 @@ data class ActivityIndex(
 }
 
 /**
- * Incremental refresh of an [ActivityIndex] from the newest-first activity search (pure logic, unit-tested).
+ * Incremental refresh of an [ActivityIndex] from the newest-first activity search (pure logic,
+ * unit-tested).
  *
- * - Pages are read from offset 0. Every activity read is inserted or updated (renames, type changes).
- * - Once the index is [ActivityIndex.complete], reading stops at the first page that holds an already known
- *   activity, so a normal refresh costs one request.
+ * - Pages are read from offset 0. Every activity read is inserted or updated (renames, type
+ *   changes).
+ * - Once the index is [ActivityIndex.complete], reading stops at the first page that holds an
+ *   already known activity, so a normal refresh costs one request.
  * - The first page also drops known activities newer than its oldest row that are no longer listed
  *   (deleted on Garmin recently).
  * - An incomplete index (first build, or a build that was interrupted) is read to the end.
@@ -103,9 +105,9 @@ object ActivityIndexSync {
     const val MAX_PAGES = 200
 
     /**
-     * Runs one refresh. [fetch] returns the page at an offset (newest first); [onProgress] gets the index after
-     * every page, so a first build can show counts while it runs. Exceptions of [fetch] propagate; the last
-     * [onProgress] value is the progress made until then.
+     * Runs one refresh. [fetch] returns the page at an offset (newest first); [onProgress] gets the
+     * index after every page, so a first build can show counts while it runs. Exceptions of [fetch]
+     * propagate; the last [onProgress] value is the progress made until then.
      */
     suspend fun sync(
         index: ActivityIndex,
@@ -136,9 +138,9 @@ object ActivityIndexSync {
     }
 
     /**
-     * Known activities that the first page should list but does not (deleted on Garmin). With a full page only
-     * activities strictly newer than its oldest row are checked (same-day rows may sit on the next page); when the
-     * first page is also the last, everything not on it is gone.
+     * Known activities that the first page should list but does not (deleted on Garmin). With a
+     * full page only activities strictly newer than its oldest row are checked (same-day rows may
+     * sit on the next page); when the first page is also the last, everything not on it is gone.
      */
     internal fun dropDeleted(
         entries: List<IndexedActivity>,
@@ -156,7 +158,10 @@ object ActivityIndexSync {
         }
     }
 
-    /** Replaces entries with the same id, adds new ones, keeps the result newest first (date, then id). */
+    /**
+     * Replaces entries with the same id, adds new ones, keeps the result newest first (date, then
+     * id).
+     */
     internal fun upsert(
         entries: List<IndexedActivity>,
         fresh: List<IndexedActivity>,

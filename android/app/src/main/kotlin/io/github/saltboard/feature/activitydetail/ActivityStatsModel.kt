@@ -29,10 +29,11 @@ data class StatValue(val number: String, val unit: String = "", val per: PaceLen
 internal const val CADENCE_SYMBOL = "spm"
 
 /**
- * One tile of the stats grid. [dimmed] = shown greyed out with a caveat (wrist HR in water, unreliable elevation).
- * [comparison] = the playful comparison ("≈ 1½ palms", docs/ux-activity-extras.md 1.4), shown in the tile's info
- * sheet when the "Surf art" setting is on, never inside the tile (tiles keep one height).
- * [info] = what else the info sheet explains; a dimmed tile gets its caveat ([StatInfo.forDimmed]).
+ * One tile of the stats grid. [dimmed] = shown greyed out with a caveat (wrist HR in water,
+ * unreliable elevation). [comparison] = the playful comparison ("≈ 1½ palms",
+ * docs/ux-activity-extras.md 1.4), shown in the tile's info sheet when the "Surf art" setting is
+ * on, never inside the tile (tiles keep one height). [info] = what else the info sheet explains; a
+ * dimmed tile gets its caveat ([StatInfo.forDimmed]).
  */
 data class StatItem(
     @param:StringRes val label: Int,
@@ -42,16 +43,19 @@ data class StatItem(
     val info: StatInfo? = StatInfo.forDimmed(label, dimmed),
 ) {
     /**
-     * Whether the tile shows an ⓘ and opens its info sheet on tap (docs/ux-activity-extras.md 1.2.1: an ⓘ always
-     * means "tap for details", a tile without one has nothing to explain): always for [info], for a [comparison]
-     * only with Surf art on.
+     * Whether the tile shows an ⓘ and opens its info sheet on tap (docs/ux-activity-extras.md
+     * 1.2.1: an ⓘ always means "tap for details", a tile without one has nothing to explain):
+     * always for [info], for a [comparison] only with Surf art on.
      */
     fun hasInfoSheet(surfArt: Boolean): Boolean = info != null || (surfArt && comparison != null)
 }
 
 /** What a stat tile's info sheet explains besides a comparison. */
 enum class StatInfo {
-    /** Garmin's sweat-loss estimate: "Garmin estimate" and how to read it (docs/ux-activity-extras.md 1.2). */
+    /**
+     * Garmin's sweat-loss estimate: "Garmin estimate" and how to read it
+     * (docs/ux-activity-extras.md 1.2).
+     */
     SweatLoss,
 
     /** Wrist heart rate in water: why it is less accurate and what Avg / Max mean (health.md 5). */
@@ -62,7 +66,10 @@ enum class StatInfo {
     ;
 
     companion object {
-        /** The caveat of a [dimmed] tile: elevation gain or heart rate in water; none when not dimmed. */
+        /**
+         * The caveat of a [dimmed] tile: elevation gain or heart rate in water; none when not
+         * dimmed.
+         */
         fun forDimmed(@StringRes label: Int, dimmed: Boolean): StatInfo? = when {
             !dimmed -> null
             label == R.string.act_stat_elevation_gain -> UnreliableElevation
@@ -72,8 +79,9 @@ enum class StatInfo {
 }
 
 /**
- * Adds the sweat-loss tile ([ml] of Garmin's estimate, in [units]) to the session stats: right after the
- * Intensity tile when there is one (so it shares its row), else at the end. Missing or 0 adds nothing.
+ * Adds the sweat-loss tile ([ml] of Garmin's estimate, in [units]) to the session stats: right
+ * after the Intensity tile when there is one (so it shares its row), else at the end. Missing or 0
+ * adds nothing.
  */
 fun withSweatLossTile(stats: List<StatItem>, ml: Double?, units: UnitSystem): List<StatItem> {
     if (ml == null || ml <= 0.0) return stats
@@ -156,9 +164,10 @@ enum class DetailKind {
 }
 
 /**
- * Calories of an activity as displayed (ux-activity-extras.md §6): [total] = [active] + [resting], from Garmin's `calories`
- * and `bmrCalories`. Rounded so the parts always add up to the shown total: active = round(total) - round(resting).
- * [active]/[resting] are null when the split is not valid; the screen then shows a plain Calories tile.
+ * Calories of an activity as displayed (ux-activity-extras.md §6): [total] = [active] + [resting],
+ * from Garmin's `calories` and `bmrCalories`. Rounded so the parts always add up to the shown
+ * total: active = round(total) - round(resting). [active]/[resting] are null when the split is not
+ * valid; the screen then shows a plain Calories tile.
  */
 data class CaloriesBreakdown(val total: Long, val active: Long?, val resting: Long?) {
     val hasParts: Boolean get() = active != null && resting != null
@@ -181,8 +190,8 @@ data class CaloriesBreakdown(val total: Long, val active: Long?, val resting: Lo
 }
 
 /**
- * The stats grid always ends with calories: a plain 1/3 "Calories" tile when there is no valid split
- * (the full-width breakdown tile is drawn by the screen otherwise). No tile without a total.
+ * The stats grid always ends with calories: a plain 1/3 "Calories" tile when there is no valid
+ * split (the full-width breakdown tile is drawn by the screen otherwise). No tile without a total.
  */
 fun withCaloriesTile(stats: List<StatItem>, calories: CaloriesBreakdown?): List<StatItem> =
     if (calories == null || calories.hasParts) {
@@ -196,11 +205,11 @@ fun withCaloriesTile(stats: List<StatItem>, calories: CaloriesBreakdown?): List<
     }
 
 /**
- * Per-type stats grid (product.md 5, health.md 5). Missing values are dropped, never shown as "–". Elevation gain
- * of runs, walks, hikes and rides carries a palm comparison, the distance of an [openWater] swim a pool-length one
- * (docs/ux-activity-extras.md 1.4). With [elevationUnreliable] the gain is dimmed and gets no comparison:
- * it is Garmin's value, but built on invalid altitude. A swim's distance, pace and stroke distance
- * are in [swimUnit] ([ActivityRuns.swimUnit]).
+ * Per-type stats grid (product.md 5, health.md 5). Missing values are dropped, never shown as "–".
+ * Elevation gain of runs, walks, hikes and rides carries a palm comparison, the distance of an
+ * [openWater] swim a pool-length one (docs/ux-activity-extras.md 1.4). With [elevationUnreliable]
+ * the gain is dimmed and gets no comparison: it is Garmin's value, but built on invalid altitude. A
+ * swim's distance, pace and stroke distance are in [swimUnit] ([ActivityRuns.swimUnit]).
  */
 fun statsFor(
     kind: DetailKind,

@@ -41,7 +41,9 @@ import kotlinx.coroutines.withContext
 class TodayViewModel(
     private val repository: GarminRepository,
     private val outings: OutingRepository,
-    /** The day to open (pushed Day screen from the Month calendar); null = today. Clamped to today. */
+    /**
+     * The day to open (pushed Day screen from the Month calendar); null = today. Clamped to today.
+     */
     initialDate: LocalDate? = null,
     /** Today's date, now and the time zone (a fake clock in tests). */
     private val clock: AppClock = SystemAppClock,
@@ -182,9 +184,10 @@ class TodayViewModel(
     fun refresh() = load(refresh = true)
 
     /**
-     * Smart auto-refresh: called when the screen becomes visible (app back in the foreground, screen on, tab
-     * switch) and every 10 minutes while it stays visible. Refetches only stale data, keeping the shown numbers
-     * on screen (stale-while-revalidate, wavy bar only). After midnight, a screen that showed today moves on.
+     * Smart auto-refresh: called when the screen becomes visible (app back in the foreground,
+     * screen on, tab switch) and every 10 minutes while it stays visible. Refetches only stale
+     * data, keeping the shown numbers on screen (stale-while-revalidate, wavy bar only). After
+     * midnight, a screen that showed today moves on.
      */
     fun refreshIfStale() {
         val current = _state.value
@@ -225,8 +228,8 @@ class TodayViewModel(
             )
         }
         publishNeighbours()
-        // Moving on: nothing is prefetched around the day being left (or the days swiped past); the focus
-        // moves to the new day once it has settled and loaded.
+        // Moving on: nothing is prefetched around the day being left (or the days swiped past); the
+        // focus moves to the new day once it has settled and loaded.
         focus.pause()
         load(refresh = false)
     }
@@ -273,8 +276,8 @@ class TodayViewModel(
             }
             val loaded = parts[date]
             // A pull or Retry reports what failed; an automatic refresh keeps the cached values
-            // quietly (the attribution line shows how old they are), and a first load reports the cards
-            // that failed without a cached value.
+            // quietly (the attribution line shows how old they are), and a first load reports the
+            // cards that failed without a cached value.
             val unreachable = repository.syncStatus.value.unreachableError(clock.nowMillis())
             val error = when {
                 refresh -> failures.entries.firstOrNull { it.key !in TodayParts.SILENT }?.value
@@ -303,7 +306,9 @@ class TodayViewModel(
         }
     }
 
-    /** True when every [wanted] part of [date] is in memory: nothing more to read from the cache. */
+    /**
+     * True when every [wanted] part of [date] is in memory: nothing more to read from the cache.
+     */
     private fun complete(date: LocalDate): Boolean = parts[date].allSettled
 
     /**
@@ -358,7 +363,9 @@ class TodayViewModel(
         }
     }
 
-    /** Reads the days next to [date] from the cache (no requests) when they are not in memory yet. */
+    /**
+     * Reads the days next to [date] from the cache (no requests) when they are not in memory yet.
+     */
     private fun preloadNeighbours(date: LocalDate) {
         neighboursJob?.cancel()
         neighboursJob = viewModelScope.launch {
@@ -368,7 +375,9 @@ class TodayViewModel(
         }
     }
 
-    /** Prefetch finished [date]: if it is the shown day or next to it, read it from the cache now. */
+    /**
+     * Prefetch finished [date]: if it is the shown day or next to it, read it from the cache now.
+     */
     private suspend fun onPrefetched(date: LocalDate) {
         val shown = _state.value.date
         if (complete(date) || date !in shown.minusDays(1)..shown.plusDays(1)) return

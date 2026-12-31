@@ -59,8 +59,8 @@ class RequestRangesTest {
 
     @Test
     fun closedWeekInTheCurrentBucketDoesNotFetchTheLiveTail() {
-        // 23–29 Nov shares the bucket 19 Nov – 16 Dec with today (3 Dec): only its settled part is requested,
-        // so no live data is used and the week shows no "Updated just now".
+        // 23–29 Nov shares the bucket 19 Nov – 16 Dec with today (3 Dec): only its settled part is
+        // requested, so no live data is used and the week shows no "Updated just now".
         val parts = ranges(DateRange(d("2026-11-23"), d("2026-11-29")))
         assertEquals(listOf(DateRange(d("2026-11-19"), d("2026-12-01"))), parts)
     }

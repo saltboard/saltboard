@@ -295,7 +295,8 @@ class StringResourcesTest {
         val xml = res.walkTopDown().filter { it.extension == "xml" }
             .joinToString("\n") { it.readText() } +
             res.resolveSibling("AndroidManifest.xml").readText() +
-            // The launcher label reaches the manifest through a placeholder set in the build script.
+            // The launcher label reaches the manifest through a placeholder set in the build
+            // script.
             buildScript.readText()
         val unused = english.filter { e ->
             val type = if (e.kind == "string") "string" else "plurals"
@@ -513,7 +514,8 @@ class StringResourcesTest {
 
         /** "alle %1$s", "il %1$s", "dell’%1$s": an article that depends on the number behind it. */
         val ITALIAN_ARTICLE = Regex(
-            """(?<!\p{L})((il?|la|le|gli|(a|da|de|ne|su)(l|i|gli|lla|lle))\s+|(l|(a|da|de|ne|su)ll)’)%""",
+            """(?<!\p{L})((il?|la|le|gli|(a|da|de|ne|su)(l|i|gli|lla|lle))\s+|""" +
+                """(l|(a|da|de|ne|su)ll)’)%""",
             RegexOption.IGNORE_CASE,
         )
 
@@ -528,7 +530,8 @@ class StringResourcesTest {
 
         /** "%1$s-க்கு", "%1$s இல்": a case ending on a value whose last sound is unknown. */
         val TAMIL_ENDING = Regex(
-            """%(\d+\$)?[sd](%%)?["”’)]*[\s-]?(ஐ|ஐத்|க்கு|க்குக்|இல்|இன்|ஆல்|உடன்|இடம்|இலிருந்து)(?!\p{IsTamil})""",
+            """%(\d+\$)?[sd](%%)?["”’)]*[\s-]?""" +
+                """(ஐ|ஐத்|க்கு|க்குக்|இல்|இன்|ஆல்|உடன்|இடம்|இலிருந்து)(?!\p{IsTamil})""",
         )
 
         val QUOTED = Regex("\"([^\"]+)\"")
@@ -545,7 +548,8 @@ class StringResourcesTest {
 
         /** Phrases of a text that guesses how Garmin works. A few typical ones, not every guess. */
         val GARMIN_GUESS = Regex(
-            """Garmin Connect (rounds|calculates|counts|updates)|Garmin doesn\\?'t publish|do(es)? not update (it|VO2max)\b""",
+            """Garmin Connect (rounds|calculates|counts|updates)|Garmin doesn\\?'t publish|""" +
+                """do(es)? not update (it|VO2max)\b""",
         )
 
         val PSEUDO_LOCALES = setOf("en-rXA", "ar-rXB")

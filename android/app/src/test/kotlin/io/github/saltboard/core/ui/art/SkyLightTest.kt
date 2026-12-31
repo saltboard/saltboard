@@ -9,7 +9,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The height of the sun and the light it makes (docs/ux-art.md 7.7). Towns stand for their latitude. */
+/**
+ * The height of the sun and the light it makes (docs/ux-art.md 7.7). Towns stand for their
+ * latitude.
+ */
 class SkyLightTest {
     private fun height(lat: Double, lon: Double, at: String) =
         SkyLight.sunHeight(lat, lon, Instant.parse(at))

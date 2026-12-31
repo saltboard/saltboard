@@ -48,7 +48,9 @@ object MetricChange {
         return change?.let { ChangeRow(metric, recent, before, it) }
     }
 
-    /** [value] as [metric] shows it: whole, sleep (seconds) in whole minutes, distance in tenths. */
+    /**
+     * [value] as [metric] shows it: whole, sleep (seconds) in whole minutes, distance in tenths.
+     */
     fun shown(metric: DetailMetric, value: Double): Double = when (metric) {
         DetailMetric.Sleep -> wholeMinutes(value)
         DetailMetric.Distance -> tenths(value)

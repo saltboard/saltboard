@@ -142,7 +142,9 @@ class AppPreferencesTest {
         assertEquals(ColorStyle.Vivid, open().colorStyle.first())
     }
 
-    /** What an installation that never stored a look setting shows, and one that stored them all. */
+    /**
+     * What an installation that never stored a look setting shows, and one that stored them all.
+     */
     @Test
     fun theLookHoldsEveryStoredChoice() = runBlocking {
         val first = open()
