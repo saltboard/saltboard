@@ -67,8 +67,8 @@ object TrendMath {
     }
 
     /**
-     * Change of [current] against [reference]. Within [threshold] it is "about the same" and uncolored.
-     * With [percent] the delta and the threshold are percentages of [reference].
+     * Change of [current] against [reference]. Within [threshold] it is "about the same" and
+     * uncolored. With [percent] the delta and the threshold are percentages of [reference].
      */
     fun change(
         current: Double?,

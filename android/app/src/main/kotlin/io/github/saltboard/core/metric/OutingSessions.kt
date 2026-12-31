@@ -40,7 +40,9 @@ val ActivityListItem.span: SessionSpan? get() = SessionSpan.of(startTimeGMT, ela
 
 val ActivitySummary.span: SessionSpan? get() = SessionSpan.of(startTimeGMT, elapsedDuration)
 
-/** The [activities] of the same sport that started on the same local day as [id], itself included. */
+/**
+ * The [activities] of the same sport that started on the same local day as [id], itself included.
+ */
 fun sameSportThatDay(id: Long, activities: List<ActivityListItem>): List<ActivityListItem> {
     val opened = activities.firstOrNull { it.activityId == id } ?: return emptyList()
     val day = opened.startLocalDateTime?.toLocalDate() ?: return emptyList()

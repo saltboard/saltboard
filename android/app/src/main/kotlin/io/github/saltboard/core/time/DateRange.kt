@@ -42,7 +42,10 @@ data class DateRange(val start: LocalDate, val endInclusive: LocalDate) {
         return chunks
     }
 
-    /** Same range clipped so that it does not extend past [max] (e.g. today). Null if fully after it. */
+    /**
+     * Same range clipped so that it does not extend past [max] (e.g. today). Null if fully after
+     * it.
+     */
     fun clipTo(max: LocalDate): DateRange? = when {
         start.isAfter(max) -> null
         endInclusive.isAfter(max) -> DateRange(start, max)

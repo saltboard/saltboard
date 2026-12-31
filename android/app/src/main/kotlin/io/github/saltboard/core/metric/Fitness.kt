@@ -16,16 +16,20 @@ import java.time.temporal.TemporalAdjusters
 import kotlin.math.floor
 
 /*
- * Garmin's fitness estimates, VO2max and fitness age (docs/ux-fitness-metrics.md): the shared "Fitness" card of
- * Today and Trends and the pure logic of their detail screens. Unit-tested in FitnessMathTest.
+ * Garmin's fitness estimates, VO2max and fitness age (docs/ux-fitness-metrics.md): the shared
+ * "Fitness" card of Today and Trends and the pure logic of their detail screens. Unit-tested in
+ * FitnessMathTest.
  */
 
-/** Which Garmin estimate a VO2max value is: `generic` (runs and walks) or `cycling` (rides with power). */
+/**
+ * Which Garmin estimate a VO2max value is: `generic` (runs and walks) or `cycling` (rides with
+ * power).
+ */
 enum class Vo2Sport { Running, Cycling }
 
 /**
- * One VO2max estimate. [precise] is `vo2MaxPreciseValue` (one decimal, for charts and changes); [rounded] is
- * Garmin's own integer `vo2MaxValue` (for heroes and tiles).
+ * One VO2max estimate. [precise] is `vo2MaxPreciseValue` (one decimal, for charts and changes);
+ * [rounded] is Garmin's own integer `vo2MaxValue` (for heroes and tiles).
  */
 data class Vo2Estimate(
     val date: LocalDate,
@@ -52,8 +56,8 @@ data class Vo2Status(
 )
 
 /**
- * The fitness-age tile of Me: the [age] and the [achievable] one as the API gives them, written with
- * one decimal (ux-fitness-metrics.md section 5), and the actual age in whole years.
+ * The fitness-age tile of Me: the [age] and the [achievable] one as the API gives them, written
+ * with one decimal (ux-fitness-metrics.md section 5), and the actual age in whole years.
  */
 data class FitnessAgeTile(
     val age: Double,
@@ -71,7 +75,10 @@ data class FitnessAgeTile(
 data class FitnessAgeFactor(
     val kind: Kind,
     val value: Double,
-    /** Garmin's target; always null for body fat and BMI (health.md: body composition is never judged). */
+    /**
+     * Garmin's target; always null for body fat and BMI (health.md: body composition is never
+     * judged).
+     */
     val target: Double?,
     /** Averaging window of the vigorous-activity inputs (weeks). */
     val weeks: Int?,
@@ -122,7 +129,10 @@ object FitnessMath {
      */
     const val AGE_SAMPLE_WEEKS = 4
 
-    /** VO2max estimates of [days] for [sport], oldest first, one per date; non-positive values are dropped. */
+    /**
+     * VO2max estimates of [days] for [sport], oldest first, one per date; non-positive values are
+     * dropped.
+     */
     fun vo2Estimates(days: List<MaxMetDay>, sport: Vo2Sport = Vo2Sport.Running): List<Vo2Estimate> =
         days.mapNotNull { day ->
             val value =
@@ -176,8 +186,9 @@ object FitnessMath {
     }
 
     /**
-     * Dates of the weekly fitness-age samples of [window], newest first: its last day, then every Sunday back to
-     * its start (ux-fitness-metrics.md section 1). Past days are cached forever, so a range is fetched once.
+     * Dates of the weekly fitness-age samples of [window], newest first: its last day, then every
+     * Sunday back to its start (ux-fitness-metrics.md section 1). Past days are cached forever, so
+     * a range is fetched once.
      */
     fun weeklySampleDates(window: DateRange): List<LocalDate> {
         val out = mutableListOf(window.endInclusive)
@@ -202,8 +213,8 @@ object FitnessMath {
             .filter { sunday -> sunday.toEpochDay() / DAYS_A_WEEK % AGE_SAMPLE_WEEKS == 0L }
 
     /**
-     * Fitness-age change of the newest sample against the first sample of the range (detail hero). Lower is
-     * better. Null with fewer than two samples.
+     * Fitness-age change of the newest sample against the first sample of the range (detail hero).
+     * Lower is better. Null with fewer than two samples.
      */
     fun fitnessAgeChange(samples: Map<LocalDate, Double>): Change? {
         if (samples.size < 2) return null
@@ -213,9 +224,9 @@ object FitnessMath {
     }
 
     /**
-     * "What Garmin looks at": the known components of [age], ordered by Garmin's priority (missing last, then a
-     * fixed order). Body fat and BMI never carry a target, and are left out without [showWeight]
-     * (the "Show weight" setting).
+     * "What Garmin looks at": the known components of [age], ordered by Garmin's priority (missing
+     * last, then a fixed order). Body fat and BMI never carry a target, and are left out without
+     * [showWeight] (the "Show weight" setting).
      */
     fun factors(age: FitnessAge?, showWeight: Boolean): List<FitnessAgeFactor> {
         val components = age?.components.orEmpty()
@@ -247,6 +258,9 @@ object FitnessMath {
 
     private const val DAYS_A_WEEK = 7
 
-    /** Round half up (34.5 -> 35), the rounding the spec asks for; [Math.round] would do the same for positives. */
+    /**
+     * Round half up (34.5 -> 35), the rounding the spec asks for; [Math.round] would do the same
+     * for positives.
+     */
     fun roundHalfUp(value: Double): Int = floor(value + 0.5).toInt()
 }

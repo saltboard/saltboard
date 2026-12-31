@@ -93,9 +93,9 @@ data class SleepCoach(
 
 /**
  * Pure Sleep coach logic. The minute fields of the API (`recommendedBedtime*Mins`,
- * `optimalSleepWindow*Mins`, `lastSleepMidpointMins`) are read as minutes after **local midnight** of the
- * night's wake-up day: negative = the evening before (−170 = 21:10), and values past 1,440 wrap
- * to the next day (docs/ux-sleep-coach.md §1).
+ * `optimalSleepWindow*Mins`, `lastSleepMidpointMins`) are read as minutes after **local midnight**
+ * of the night's wake-up day: negative = the evening before (−170 = 21:10), and values past 1,440
+ * wrap to the next day (docs/ux-sleep-coach.md §1).
  */
 object SleepCoachMath {
     private const val MINUTES_PER_DAY = 24 * 60

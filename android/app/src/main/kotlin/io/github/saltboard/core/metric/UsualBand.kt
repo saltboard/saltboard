@@ -29,7 +29,9 @@ object UsualBand {
     fun around(mean: Double?, threshold: Double): ClosedFloatingPointRange<Double>? =
         mean?.let { (it - threshold)..(it + threshold) }
 
-    /** Garmin's balanced range [low]..[high]; null when a bound is missing or the range is empty. */
+    /**
+     * Garmin's balanced range [low]..[high]; null when a bound is missing or the range is empty.
+     */
     fun balanced(low: Double?, high: Double?): ClosedFloatingPointRange<Double>? =
         if (low != null && high != null && high > low) low..high else null
 

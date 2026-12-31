@@ -6,10 +6,11 @@ package io.github.saltboard.core.legal
 import io.github.saltboard.data.fit.GarminProducts
 
 /**
- * Licence texts and links of the third-party components Saltboard ships or shows. One entry per text: a
- * licence whose text carries a component's copyright line (BSD, MIT, the bundled font's OFL) has its own
- * entry with the text in `assets/licenses/`, so the screen can open it offline. Entries without an asset
- * open [url] in the browser (components only used at run time, or licences without a copyright line).
+ * Licence texts and links of the third-party components Saltboard ships or shows. One entry per
+ * text: a licence whose text carries a component's copyright line (BSD, MIT, the bundled font's
+ * OFL) has its own entry with the text in `assets/licenses/`, so the screen can open it offline.
+ * Entries without an asset open [url] in the browser (components only used at run time, or licences
+ * without a copyright line).
  */
 enum class OssLicense(val title: String, val asset: String?, val url: String) {
     Apache2(
@@ -50,7 +51,9 @@ enum class OssLicense(val title: String, val asset: String?, val url: String) {
         "https://openfontlicense.org",
     ),
 
-    /** The OFL of a font that is not bundled (the map labels' glyphs, loaded with the map style). */
+    /**
+     * The OFL of a font that is not bundled (the map labels' glyphs, loaded with the map style).
+     */
     Ofl11Web("SIL Open Font License 1.1", null, "https://openfontlicense.org"),
     Odbl(
         "Open Database License (ODbL) 1.0",
@@ -79,8 +82,8 @@ enum class OssLicense(val title: String, val asset: String?, val url: String) {
     ),
 
     /**
-     * Garmin's FIT SDK licence, the "Flexible and Interoperable Data Transfer (FIT) Protocol License
-     * Agreement": not an open-source licence (see NOTICE).
+     * Garmin's FIT SDK licence, the "Flexible and Interoperable Data Transfer (FIT) Protocol
+     * License Agreement": not an open-source licence (see NOTICE).
      */
     FitProtocol(
         "FIT Protocol License Agreement",
@@ -98,10 +101,10 @@ data class OssComponent(
 )
 
 /**
- * Everything the app ships or shows, in the order of the screen and of NOTICE. A static list (no Gradle
- * licence plugin), checked against NOTICE by `OpenSourceNoticesTest`; the inventory itself comes from
- * the licence-audit skill (`.claude/skills/licence-audit/SKILL.md`) and CI's resolved release runtime
- * classpath.
+ * Everything the app ships or shows, in the order of the screen and of NOTICE. A static list (no
+ * Gradle licence plugin), checked against NOTICE by `OpenSourceNoticesTest`; the inventory itself
+ * comes from the licence-audit skill (`.claude/skills/licence-audit/SKILL.md`) and CI's resolved
+ * release runtime classpath.
  */
 object OpenSourceNotices {
     /** Libraries and the font compiled into the APK (resolved release runtime classpath). */
