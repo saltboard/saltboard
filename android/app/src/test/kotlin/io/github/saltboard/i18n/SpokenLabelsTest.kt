@@ -22,6 +22,9 @@ class SpokenLabelsTest {
     private val res: File = listOf(File("src/main/res"), File("app/src/main/res"))
         .first { it.isDirectory }
 
+    /** Each folder is read once, because a test asks for its strings with every text. */
+    private val stringsByFolder = mutableMapOf<String, Map<String, String>>()
+
     private class LabelPair(val key: String, val spoken: String)
 
     private fun elements(folder: String): List<Element> {
@@ -34,9 +37,11 @@ class SpokenLabelsTest {
     private fun NodeList.all(): List<Element> = (0 until length).mapNotNull { item(it) as? Element }
 
     /** The strings of [folder] by key, as the file writes them. */
-    private fun strings(folder: String): Map<String, String> = elements(folder)
-        .filter { it.tagName == "string" }
-        .associate { it.getAttribute("name") to it.textContent }
+    private fun strings(folder: String): Map<String, String> = stringsByFolder.getOrPut(folder) {
+        elements(folder)
+            .filter { it.tagName == "string" }
+            .associate { it.getAttribute("name") to it.textContent }
+    }
 
     private fun pairs(folder: String): List<LabelPair> {
         val array = elements(folder).single { it.getAttribute("name") == "spoken_labels" }

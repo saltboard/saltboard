@@ -93,7 +93,7 @@ even from one on `main`. If the cache were ever bad, the released app would not 
 | Rule | Protected by |
 |---|---|
 | A branch cannot write the cache of `main` | GitHub |
-| Dev builds, QA renders and README renders save nothing | GitHub, through `cache-mode: read` or `none`, whatever the code in the job does |
+| Dev builds, focused tests, QA renders, README renders and the `build` job of `ci.yml` save nothing | GitHub, through `cache-mode: read` or `none`, whatever the code in the job does |
 | A job that checks out another commit has `read` or `none` | `tools/check-workflow-caches.py` |
 | A workflow with a secret or an environment has `none` in every job, and no step asks for a cache | `tools/check-workflow-caches.py`; GitHub enforces the `none` |
 | The table above matches the workflows | `tools/check-workflow-caches.py` |
@@ -106,9 +106,9 @@ these points (the `security-audit` skill, section 2.10, has the rule and what to
   action or workflow of another repository;
 - an action that uses the cache and that the check does not know;
 - a new trigger that starts a run on `main`;
-- `cache-read-only` in `ci.yml` and `focused-tests.yml`. It is a request to `setup-gradle`, not a lock: these jobs have no
-  `cache-mode`, so their code could still save for its own branch. That is fine only while they run no other code than that
-  of their branch;
+- `cache-read-only` in the jobs `lint` and `tests` of `ci.yml`, which save on `main` only. It is a request to
+  `setup-gradle`, not a lock: these jobs have no `cache-mode`, so their code could still save for its own branch. That is
+  fine only while they run no other code than that of their branch;
 - the condition behind "write on `main`": the check compares only the first word of the cell;
 - the check itself: a pull request runs its own version of it;
 - everything that is merged: from then on it is code of `main` and may write the cache.

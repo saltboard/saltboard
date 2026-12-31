@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+# SPDX-License-Identifier: Apache-2.0
+
+# Commits that only change the formatting (android/docs/code-quality-tooling.md, 1).
+
+# The 100-column limit for Kotlin (#496)
+9849002a5becb91675312cadcf7b0a85e0031f36
