@@ -13,17 +13,19 @@ plugins {
     id("saltboard.garmin-product-codes")
 }
 
-// Version (docs/release-signing.md, .github/workflows/): versionName is VERSION_NAME from CI: the release
-// ("0.1.0-beta.1", "1.0.0") or a build from tools/next-version.sh --build ("0.1.0-beta.1.nightly.<YYYYMMDD>",
-// "….canary.<run>", "….dev.pr<N>.<k>"; docs/glossary.md). Without it (local builds, CI test builds) it is
-// version.txt at the repository root (maintained by release-please) plus a "dev.local" identifier, so a
-// build that is not a published APK never looks like a release and shows the DEV badge (BuildChannel.kt). The QA
-// screenshots job makes no APK and shows what a public build shows, so it sets version.txt itself (qa-render.yml).
-// versionCode: VERSION_CODE (the number of commits, so builds of later commits always install over earlier
-// ones). The jobs that build an APK to install set these variables and GIT_SHA, the commit (signed-apk/action.yml,
-// dev-build.yml). In every other build they stay unset and the version code is 1, the commit "local": a value
-// that differs from run to run, such as GITHUB_SHA, would change BuildConfig and with it the key of everything
-// compiled against it, so the build cache would never have a match.
+// Version (docs/release-signing.md, .github/workflows/): versionName is VERSION_NAME from CI: the
+// release ("0.1.0-beta.1", "1.0.0") or a build from tools/next-version.sh --build
+// ("0.1.0-beta.1.nightly.<YYYYMMDD>", "….canary.<run>", "….dev.pr<N>.<k>"; docs/glossary.md).
+// Without it (local builds, CI test builds) it is version.txt at the repository root (maintained by
+// release-please) plus a "dev.local" identifier, so a build that is not a published APK never looks
+// like a release and shows the DEV badge (BuildChannel.kt). The QA screenshots job makes no APK and
+// shows what a public build shows, so it sets version.txt itself (qa-render.yml).
+// versionCode: VERSION_CODE (the number of commits, so builds of later commits always install over
+// earlier ones). The jobs that build an APK to install set these variables and GIT_SHA, the commit
+// (signed-apk/action.yml, dev-build.yml). In every other build they stay unset and the version code
+// is 1, the commit "local": a value that differs from run to run, such as GITHUB_SHA, would change
+// BuildConfig and with it the key of everything compiled against it, so the build cache would never
+// have a match.
 val versionFile = rootProject.file("../version.txt")
 val appVersionName: String =
     providers.environmentVariable("VERSION_NAME").orNull?.takeIf { it.isNotBlank() }
@@ -33,23 +35,23 @@ val appVersionName: String =
 val appVersionCode: Int =
     providers.environmentVariable("VERSION_CODE").orNull?.toIntOrNull() ?: 1
 
-// Dev builds (-PprBuild=true, .github/workflows/dev-build.yml, on demand by a "/build" PR comment): an
-// APK with the applicationId suffix ".dev" and launcher label "Saltboard Dev", so it installs next to
-// the real app and never sees its data. BuildConfig.DEV_BUILD = true: no update check, no force update
-// and no Updates setting (ADR 0012). "/build" makes assembleRelease -PprBuild=true: not debuggable and
-// shrunk by R8, so it feels like the real app and `run-as` cannot read its data; "/build debug" makes
-// assembleDebug -PprBuild=true, debuggable, for diagnosing problems (docs/glossary.md "Dev build").
-// Both are UNSIGNED: the job that runs PR code has no secrets, and a separate trusted job
-// (dev-build-sign.yml) signs the APK with the stable dev key, so consecutive dev builds install over
-// each other (docs/release-signing.md "Dev key").
+// Dev builds (-PprBuild=true, .github/workflows/dev-build.yml, on demand by a "/build" PR comment):
+// an APK with the applicationId suffix ".dev" and launcher label "Saltboard Dev", so it installs
+// next to the real app and never sees its data. BuildConfig.DEV_BUILD = true: no update check, no
+// force update and no Updates setting (ADR 0012). "/build" makes assembleRelease -PprBuild=true:
+// not debuggable and shrunk by R8, so it feels like the real app and `run-as` cannot read its data;
+// "/build debug" makes assembleDebug -PprBuild=true, debuggable, for diagnosing problems
+// (docs/glossary.md "Dev build"). Both are UNSIGNED: the job that runs PR code has no secrets, and
+// a separate trusted job (dev-build-sign.yml) signs the APK with the stable dev key, so consecutive
+// dev builds install over each other (docs/release-signing.md "Dev key").
 val prBuild: Boolean = providers.gradleProperty("prBuild").orNull?.toBoolean() ?: false
 val gitSha: String = providers.environmentVariable("GIT_SHA").orNull?.take(7) ?: "local"
 
-// Release signing (docs/release-signing.md): the key lives only in GitHub Actions secrets. CI sets these
-// four environment variables for the release build; no key and no password is ever committed.
+// Release signing (docs/release-signing.md): the key lives only in GitHub Actions secrets. CI sets
+// these four environment variables for the release build; no key and no password is ever committed.
 // All four or none: a partial set is a configuration error. With none, the release APK is unsigned
-// (local builds); debug builds use the machine's default Android debug key, dev builds (-PprBuild) are
-// unsigned and fail to configure if any of the four is set.
+// (local builds); debug builds use the machine's default Android debug key, dev builds (-PprBuild)
+// are unsigned and fail to configure if any of the four is set.
 val privateSigningKeys =
     listOf(
         "SIGNING_STORE_FILE",
@@ -73,8 +75,9 @@ val privateSigning: Map<String, String>? = run {
     }
 }
 
-// An APK with the release key is an update on people's phones, so it never ships with the default values above:
-// the build fails when CI did not pass one of them (a git command that failed, a shallow checkout).
+// An APK with the release key is an update on people's phones, so it never ships with the default
+// values above: the build fails when CI did not pass one of them (a git command that failed, a
+// shallow checkout).
 val hasOwnVersion = gitSha.matches(Regex("[0-9a-f]{7}")) &&
     appVersionCode > 1 &&
     !appVersionName.endsWith(".local")
@@ -83,10 +86,10 @@ check(privateSigning == null || hasOwnVersion) {
         "commit '$gitSha', version code $appVersionCode and version '$appVersionName'"
 }
 
-// Build time (epoch millis, UTC), set once per CI job (nightly, canary, release and dev builds). Read from
-// the environment instead of the clock, so it stays the same across configurations: a value that
-// changes on every configuration would invalidate the configuration cache and recompile BuildConfig.
-// Local builds show 0 (1970) next to the "local" commit.
+// Build time (epoch millis, UTC), set once per CI job (nightly, canary, release and dev builds).
+// Read from the environment instead of the clock, so it stays the same across configurations: a
+// value that changes on every configuration would invalidate the configuration cache and recompile
+// BuildConfig. Local builds show 0 (1970) next to the "local" commit.
 // Distribution channel (ADR 0011): which update page app-versions.json points this build at, and
 // whether the optional GitHub update check exists. "github" (the default) for the APKs on GitHub
 // Releases; a future store build passes -PdistributionChannel=play or =fdroid (or becomes a
@@ -100,12 +103,13 @@ check(distributionChannel in setOf("github", "play", "fdroid")) {
 val buildTimeMillis: Long =
     providers.environmentVariable("BUILD_TIME_MILLIS").orNull?.toLongOrNull() ?: 0L
 
-// Generated art and tables (tools/, design/) live in src/generated/kotlin, apart from the hand-written
-// code: Spotless and detekt leave that folder out and Kover leaves its classes out (generatedKotlinClasses),
-// so each tool has one exclude that never drifts from the files. Regenerate those files instead of editing
-// them. GarminProductCodes is generated into build/ by generateGarminProductCodes
-// (saltboard.garmin-product-codes in build-logic/: Garmin model names, opt-in with -PfitProductNames=true,
-// see NOTICE and docs/adr/0003-fit-product-names-at-build-time.md).
+// Generated art and tables (tools/, design/) live in src/generated/kotlin, apart from the
+// hand-written code: Spotless and detekt leave that folder out and Kover leaves its classes out
+// (generatedKotlinClasses), so each tool has one exclude that never drifts from the files.
+// Regenerate those files instead of editing them. GarminProductCodes is generated into build/ by
+// generateGarminProductCodes (saltboard.garmin-product-codes in build-logic/: Garmin model names,
+// opt-in with -PfitProductNames=true, see NOTICE and
+// docs/adr/0003-fit-product-names-at-build-time.md).
 val generatedKotlinDir = "src/generated/kotlin"
 val generateGarminProductCodes = tasks.named<GenerateGarminProductCodes>(
     "generateGarminProductCodes",
@@ -135,8 +139,9 @@ android {
 
     defaultConfig {
         applicationId = "io.github.saltboard"
-        // Android 12+ (ADR 0009): dynamic colour, RenderEffect blur and the splash screen are all API 31.
-        // Anything newer needs a version check; Android Lint's NewApi (never baselined, ci.yml) guards it.
+        // Android 12+ (ADR 0009): dynamic colour, RenderEffect blur and the splash screen are all
+        // API 31. Anything newer needs a version check; Android Lint's NewApi (never baselined,
+        // ci.yml) guards it.
         minSdk = 31
         targetSdk = 37
         versionCode = appVersionCode
@@ -152,7 +157,8 @@ android {
             abiFilters += "arm64-v8a"
         }
         buildConfigField("String", "GIT_SHA", "\"$gitSha\"")
-        // Build time as epoch milliseconds (UTC); Settings → About shows it in the phone's time zone.
+        // Build time as epoch milliseconds (UTC); Settings → About shows it in the phone's time
+        // zone.
         buildConfigField("long", "BUILD_TIME_MILLIS", "${buildTimeMillis}L")
         // Update page and update check per distribution channel (ADR 0011).
         buildConfigField("String", "UPDATE_CHANNEL", "\"$distributionChannel\"")
@@ -201,10 +207,10 @@ android {
 
     buildTypes {
         getByName("debug") {
-            // Default Android debug key (per machine / per CI run) for local debug builds. Dev builds
-            // (-PprBuild) are never updates of the release app: own applicationId suffix, and no signing
-            // config here, so the APK comes out unsigned (app-debug-unsigned.apk) and only the trusted
-            // dev-build-sign.yml job signs it with the dev key.
+            // Default Android debug key (per machine / per CI run) for local debug builds. Dev
+            // builds (-PprBuild) are never updates of the release app: own applicationId suffix,
+            // and no signing config here, so the APK comes out unsigned (app-debug-unsigned.apk)
+            // and only the trusted dev-build-sign.yml job signs it with the dev key.
             // Pseudo-locales en-XA and ar-XB (docs/ux-i18n.md 6): Developer options → Languages.
             isPseudoLocalesEnabled = true
             if (prBuild) {
@@ -213,12 +219,12 @@ android {
         }
         getByName("release") {
             // Nightly and stable releases ship this build: not debuggable, no HTTP logging
-            // (BuildConfig.DEBUG = false). Signed with the release key from the Actions secrets, unsigned
-            // without it (docs/release-signing.md). R8 shrinks code and resources;
-            // keep rules and why: proguard-rules.pro. The mapping file is a CI
-            // artifact, to read stack traces from the phone.
-            // With -PprBuild this is the default dev build: the same build with the ".dev" id and label,
-            // unsigned (the release signing config never exists then, see privateSigning).
+            // (BuildConfig.DEBUG = false). Signed with the release key from the Actions secrets,
+            // unsigned without it (docs/release-signing.md). R8 shrinks code and resources; keep
+            // rules and why: proguard-rules.pro. The mapping file is a CI artifact, to read stack
+            // traces from the phone.
+            // With -PprBuild this is the default dev build: the same build with the ".dev" id and
+            // label, unsigned (the release signing config never exists then, see privateSigning).
             isMinifyEnabled = true
             isShrinkResources = true
             signingConfig = signingConfigs.findByName("release")
@@ -240,15 +246,15 @@ android {
     }
 
     lint {
-        // Lint runs as its own CI check (`gradle lintRelease`, .github/workflows/ci.yml), not inside
-        // assembleRelease. Accepted existing issues are listed in the baseline; every new warning
-        // fails. The baseline is created by the first run (AGP writes it and fails once).
+        // Lint runs as its own CI check (`gradle lintRelease`, .github/workflows/ci.yml), not
+        // inside assembleRelease. Accepted existing issues are listed in the baseline; every new
+        // warning fails. The baseline is created by the first run (AGP writes it and fails once).
         checkReleaseBuilds = false
         baseline = file("lint-baseline.xml")
         warningsAsErrors = true
         abortOnError = true
-        // "A newer version is available" checks would fail PRs whenever a library releases; Dependabot
-        // handles versions.
+        // "A newer version is available" checks would fail PRs whenever a library releases;
+        // Dependabot handles versions.
         disable += setOf(
             "GradleDependency",
             "NewerVersionAvailable",
@@ -305,21 +311,22 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
-    // The app's composables rendered on the JVM with Robolectric's native graphics. Test classpath only, nothing
-    // ships (code-quality-tooling.md section 3).
+    // The app's composables rendered on the JVM with Robolectric's native graphics. Test classpath
+    // only, nothing ships (code-quality-tooling.md section 3).
     testImplementation(libs.robolectric)
     testImplementation(platform(libs.compose.bom))
     testImplementation(libs.compose.ui.test.junit4)
     debugImplementation(libs.compose.ui.test.manifest)
 }
 
-// Robolectric's Android framework jars (#209): resolved by Gradle, so dependency verification checks
-// their SHA-256 (CONTRIBUTING.md "Dependency verification"), and handed to Robolectric as a local
-// directory (robolectric.dependency.dir), so it never downloads them itself. A test on an SDK level
-// that is not listed here fails with "Path is not a file": add its jar to the version catalog.
-// One configuration per SDK level: in one configuration Gradle would keep only the highest version
-// of the module. The QA screenshots (-PqaScreenshots) run on one level only (QaWorkflowTest compares it with
-// ScreenshotRenderTest), so a render downloads, and its dependency store holds, no other jar.
+// Robolectric's Android framework jars (#209): resolved by Gradle, so dependency verification
+// checks their SHA-256 (CONTRIBUTING.md "Dependency verification"), and handed to Robolectric as a
+// local directory (robolectric.dependency.dir), so it never downloads them itself. A test on an SDK
+// level that is not listed here fails with "Path is not a file": add its jar to the version
+// catalog. One configuration per SDK level: in one configuration Gradle would keep only the highest
+// version of the module. The QA screenshots (-PqaScreenshots) run on one level only (QaWorkflowTest
+// compares it with ScreenshotRenderTest), so a render downloads, and its dependency store holds, no
+// other jar.
 val qaScreenshotsSdk = 35
 val robolectricAndroidAll: List<Configuration> =
     mapOf(
@@ -339,9 +346,9 @@ val robolectricJars = tasks.register<Sync>("robolectricJars") {
     into(robolectricJarDir)
 }
 
-// Line coverage of the JVM unit tests (Kover runs testDebugUnitTest itself). Measured only, no gate yet:
-// docs/code-quality-tooling.md section 2 and 4. -Pcoverage=false runs the tests without Kover, which makes them
-// about a quarter faster (CI on pull requests).
+// Line coverage of the JVM unit tests (Kover runs testDebugUnitTest itself). Measured only, no gate
+// yet: docs/code-quality-tooling.md section 2 and 4. -Pcoverage=false runs the tests without Kover,
+// which makes them about a quarter faster (CI on pull requests).
 val coverage = providers.gradleProperty("coverage").orNull?.toBooleanStrict() ?: true
 kover {
     currentProject {
@@ -352,7 +359,8 @@ kover {
     reports {
         filters {
             excludes {
-                // UI is not unit-tested (no instrumented tests in CI); logic lives in models/ViewModels.
+                // UI is not unit-tested (no instrumented tests in CI); logic lives in
+                // models/ViewModels.
                 annotatedBy(
                     "androidx.compose.runtime.Composable",
                     "androidx.compose.ui.tooling.preview.Preview",
@@ -371,12 +379,13 @@ kover {
     }
 }
 
-// Unit tests. Builds run only in CI: print why a test failed (message and stack trace) in the job log.
-// The RTL previews render every chart in the ar-XB pseudo-locale only on request (`gradle :app:testDebugUnitTest
-// --tests '*RtlPreviewRenderTest*' -PrtlPreviews`, the "RTL previews" workflow), never in the normal unit-test run.
-// The QA screenshots (ScreenshotRenderTest, android/docs/qa-screenshots.md) render a chosen screen with synthetic
-// data only with -PqaScreenshots, from the "QA screenshots" workflow; their choices come from the
-// QA_SCREENSHOT_* environment variables (the workflow inputs) and are passed on as system properties.
+// Unit tests. Builds run only in CI: print why a test failed (message and stack trace) in the job
+// log. The RTL previews render every chart in the ar-XB pseudo-locale only on request (`gradle
+// :app:testDebugUnitTest --tests '*RtlPreviewRenderTest*' -PrtlPreviews`, the "RTL previews"
+// workflow), never in the normal unit-test run. The QA screenshots (ScreenshotRenderTest,
+// android/docs/qa-screenshots.md) render a chosen screen with synthetic data only with
+// -PqaScreenshots, from the "QA screenshots" workflow; their choices come from the QA_SCREENSHOT_*
+// environment variables (the workflow inputs) and are passed on as system properties.
 val rtlPreviews = project.hasProperty("rtlPreviews")
 val qaScreenshots = project.hasProperty("qaScreenshots")
 // Screenshots show exactly what a public build shows: "Data from Garmin" without a watch model
@@ -396,11 +405,13 @@ val qaScreenshotInputs = listOf(
     "SCROLL_TO",
     "SETS",
 )
-// -PtestPart=2/4 runs the second of four parts of the test classes (the parallel jobs of ci.yml); without it all run.
+// -PtestPart=2/4 runs the second of four parts of the test classes (the parallel jobs of ci.yml);
+// without it all run.
 val testPart = providers.gradleProperty("testPart").orNull?.let(TestPart::of)
 tasks.withType<Test>().configureEach {
-    // The tests always run: some read files that Gradle does not know as inputs (NOTICE, PRIVACY.md, privacy/,
-    // the QA workflows), so a result from the build cache, or taken as up to date, could hide a failure.
+    // The tests always run: some read files that Gradle does not know as inputs (NOTICE,
+    // PRIVACY.md, privacy/, the QA workflows), so a result from the build cache, or taken as up to
+    // date, could hide a failure.
     outputs.upToDateWhen { false }
     outputs.doNotCacheIf("the tests read files that are not declared as inputs") { true }
     // The jars are an input: the tests depend on the sync and rerun when a jar changes.
@@ -436,20 +447,23 @@ tasks.withType<Test>().configureEach {
     if (rtlPreviews || qaScreenshots) {
         systemProperty("robolectric.graphicsMode", "NATIVE")
         systemProperty("robolectric.pixelCopyRenderMode", "hardware")
-        // The QA screenshots are split into four classes (ScreenshotRenderTest.PARTS), one process each; a
-        // machine with fewer than four cores gets fewer processes, because Gradle never starts more than it
-        // has workers. They share the 16 GB of a CI runner with the Gradle and Kotlin daemons.
+        // The QA screenshots are split into four classes (ScreenshotRenderTest.PARTS), one process
+        // each; a machine with fewer than four cores gets fewer processes, because Gradle never
+        // starts more than it has workers. They share the 16 GB of a CI runner with the Gradle and
+        // Kotlin daemons.
         maxParallelForks = if (qaScreenshots) 4 else 1
         maxHeapSize = if (qaScreenshots) "2g" else "4g"
     } else {
         // The test classes are spread over parallel processes, one per core. At most four: with the
         // Gradle and Kotlin daemons (gradle.properties) they fit into the 16 GB of a CI runner. A
-        // class stays in one process, and each process loads Robolectric's Android framework itself.
+        // class stays in one process, and each process loads Robolectric's Android framework
+        // itself.
         maxParallelForks = Runtime.getRuntime().availableProcessors().coerceIn(1, 4)
         maxHeapSize = "512m"
-        // A process lives for a few minutes and mostly runs new code, so the JVM's quick compiler alone (C1) is about
-        // 30 % faster than with the optimizing one. Alone it gets a code cache of only 48 MB by default, which Compose
-        // and Robolectric fill: the JVM then stops compiling and the tests crawl.
+        // A process lives for a few minutes and mostly runs new code, so the JVM's quick compiler
+        // alone (C1) is about 30 % faster than with the optimizing one. Alone it gets a code cache
+        // of only 48 MB by default, which Compose and Robolectric fill: the JVM then stops
+        // compiling and the tests crawl.
         jvmArgs("-XX:TieredStopAtLevel=1", "-XX:ReservedCodeCacheSize=256m")
     }
 }

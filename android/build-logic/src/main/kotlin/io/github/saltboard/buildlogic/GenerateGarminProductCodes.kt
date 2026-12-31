@@ -82,7 +82,9 @@ abstract class GenerateGarminProductCodes : DefaultTask() {
     }
 
     private companion object {
-        /** Fewer products than this means the SDK changed shape: fail instead of shipping a stub. */
+        /**
+         * Fewer products than this means the SDK changed shape: fail instead of shipping a stub.
+         */
         const val MIN_PRODUCTS = 100
 
         /** Products per string literal, so each literal stays under the 64 KB class file limit. */

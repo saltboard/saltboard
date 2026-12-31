@@ -14,10 +14,11 @@ import org.gradle.api.artifacts.VersionCatalogsExtension
  *
  * Opt in with -PfitProductNames=true, only for a local build for a maintainer's own device. Such an
  * APK is never released, uploaded as an artifact or shared (FIT Protocol License Agreement §2(c),
- * docs/adr/0003-fit-product-names-at-build-time.md), and no workflow sets the property. Then the task
- * reads the product ids and code names from Garmin's FIT SDK (com.garmin:fit, FIT Protocol License
- * Agreement) at build time. Off by default: nothing is downloaded, the table is empty and the app
- * shows plain "Data from Garmin". The SDK is never a runtime dependency and no table is committed.
+ * docs/adr/0003-fit-product-names-at-build-time.md), and no workflow sets the property. Then the
+ * task reads the product ids and code names from Garmin's FIT SDK (com.garmin:fit, FIT Protocol
+ * License Agreement) at build time. Off by default: nothing is downloaded, the table is empty and
+ * the app shows plain "Data from Garmin". The SDK is never a runtime dependency and no table is
+ * committed.
  */
 class GarminProductCodesPlugin : Plugin<Project> {
     override fun apply(project: Project) {
