@@ -66,7 +66,7 @@ glyph stands there. Nothing is loaded in either case.
 | `battery_saver` | `on`/`off`: Battery Saver, which the translucent bars look reads (opaque bars without blur) |
 | `reduce_transparency` | `on`/`off`: the "Reduce transparency" accessibility setting, also read by the translucent bars look |
 | `time` | the time of day, four digits from `0000` to `2359` (one), e.g. `0630`; without it 15:42 ([Time](#time)). It is not in the file name, so several times are [several sets](#several-sets-in-one-run) |
-| `date` | the day the screens show, `YYYY-MM-DD` (one), from `2017-01-01` to the day of the run in UTC, e.g. `2026-12-29`; without it the day of the run ([Time](#time)). It is not in the file name either; the run summary shows it in `system`. **Publish evidence** in the QA media repository does not take it |
+| `date` | the day the screens show, `YYYY-MM-DD` (one), from `2017-01-01` to the day of the run in UTC, e.g. `2026-12-29`; without it the day of the run ([Time](#time)). It is not in the file name either; the run summary shows it in `system` |
 | `contrast` | `standard`, `medium` or `high` (one): the system's contrast. From `medium` on the app gives cards a border and stronger quiet text and grid lines ([`design.md`](design.md) §2.1), and the translucent bars are opaque. It is not in the file name, so both looks of a screen are [two sets](#several-sets-in-one-run) |
 
 Every combination of language × font scale × window × theme × share choice × scroll position is one screenshot; a run
