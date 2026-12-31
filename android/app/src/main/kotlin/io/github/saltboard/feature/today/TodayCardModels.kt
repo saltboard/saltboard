@@ -20,8 +20,8 @@ data class CaloriesModel(val total: Int, val active: Int?, val resting: Int?) {
 }
 
 /**
- * The steps card (docs/ux-home.md section 5.1). [count] and [distanceMeters] are counters: 0 when the
- * day loaded without data, null only when it did not load, so the card shows "—" with a reason
+ * The steps card (docs/ux-home.md section 5.1). [count] and [distanceMeters] are counters: 0 when
+ * the day loaded without data, null only when it did not load, so the card shows "—" with a reason
  * (docs/ux-empty-states.md section 2).
  */
 data class StepsModel(
@@ -72,7 +72,9 @@ data class IntensityModel(
 data class BodyBatteryModel(
     /** Garmin's latest level of the day. */
     val level: Int? = null,
-    /** When [level] was measured: how far the watch's data reaches. Null when Garmin does not say. */
+    /**
+     * When [level] was measured: how far the watch's data reaches. Null when Garmin does not say.
+     */
     val levelAt: Double? = null,
     val high: Int? = null,
     /** When the level was at [high]; null when none of the few points Garmin sends is that high. */
@@ -106,7 +108,10 @@ data class SleepModel(
     /** Wall-clock bedtime and wake time (from Garmin's `*Local` timestamps). */
     val bedtime: LocalTime? = null,
     val wake: LocalTime? = null,
-    /** Garmin's sleep need for the coming night in minutes (`nextSleepNeed.actual`), the evening "Tonight" line. */
+    /**
+     * Garmin's sleep need for the coming night in minutes (`nextSleepNeed.actual`), the evening
+     * "Tonight" line.
+     */
     val tonightNeedMinutes: Int? = null,
     /** Garmin's suggested bedtime for the coming night (`nextSleepNeed`), on the "Tonight" line. */
     val tonightBedtime: ClockWindow? = null,
@@ -156,7 +161,9 @@ data class StressTile(
         }
 }
 
-/** The vitals row above the fold: resting HR, HRV and stress tiles (docs/ux-home.md section 5.6). */
+/**
+ * The vitals row above the fold: resting HR, HRV and stress tiles (docs/ux-home.md section 5.6).
+ */
 data class VitalsModel(
     val restingHr: Int?,
     val restingHrTrend: Trend?,
@@ -182,5 +189,7 @@ data class HeartRateModel(
     val resting: Int?,
 )
 
-/** A VO2max estimate of the shown day itself (docs/ux-home.md section 5.8): Garmin's whole number. */
+/**
+ * A VO2max estimate of the shown day itself (docs/ux-home.md section 5.8): Garmin's whole number.
+ */
 data class NewVo2Model(val value: Int, val sport: Vo2Sport)

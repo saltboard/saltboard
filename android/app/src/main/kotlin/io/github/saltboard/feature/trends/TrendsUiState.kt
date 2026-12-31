@@ -19,13 +19,15 @@ data class TrendsUiState(
      * screen, network in flight) show the wavy bar.
      */
     val isUserRefresh: Boolean = false,
-    /** When the live data of the period (its last two days) was fetched; null for closed periods. */
+    /**
+     * When the live data of the period (its last two days) was fetched; null for closed periods.
+     */
     val updatedAtMillis: Long? = null,
     /** Garmin could not be reached on the last request ("Offline · saved 14:05"). */
     val offline: Boolean = false,
     /**
-     * The periods next to [range] whose summaries are already built (shown before, or read from the cache
-     * after prefetch): the pager draws them during a swipe instead of a skeleton.
+     * The periods next to [range] whose summaries are already built (shown before, or read from the
+     * cache after prefetch): the pager draws them during a swipe instead of a skeleton.
      */
     val neighbours: Map<DateRange, TrendsSummary> = emptyMap(),
     /** When Garmin's 429 cool-down ends (epoch millis); 0 = none. The rate-limit hint names it. */

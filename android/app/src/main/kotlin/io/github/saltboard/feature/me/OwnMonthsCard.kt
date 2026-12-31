@@ -73,8 +73,8 @@ import kotlin.math.floor
  */
 
 /**
- * What the card says and draws of one series: the sentence, a label per dot, shown and [spoken], and
- * the dots of [data], counted in [unit].
+ * What the card says and draws of one series: the sentence, a label per dot, shown and [spoken],
+ * and the dots of [data], counted in [unit].
  */
 private class MonthTexts(
     val sentence: String,
@@ -286,7 +286,9 @@ internal fun monthSentence(series: MonthSeries): String {
     }
 }
 
-/** "November": alone and at the start of a line, so in the form and with the letter it has there. */
+/**
+ * "November": alone and at the start of a line, so in the form and with the letter it has there.
+ */
 private fun monthName(month: LocalDate): String =
     startCased(Format.monthName(month.month, TextStyle.FULL_STANDALONE))
 
@@ -339,7 +341,9 @@ private fun monthNumber(metric: MonthMetric, value: Double): String = when (metr
         Bidi.inSentence(Format.longDistanceMeasure(value, LocalUnitSystem.current).text)
 }
 
-/** "9,803 steps a day" for TalkBack, a phrase of the language; the distance with its unit in words. */
+/**
+ * "9,803 steps a day" for TalkBack, a phrase of the language; the distance with its unit in words.
+ */
 @Composable
 private fun spokenMonthValue(metric: MonthMetric, value: Double): String = when (metric) {
     MonthMetric.Steps ->

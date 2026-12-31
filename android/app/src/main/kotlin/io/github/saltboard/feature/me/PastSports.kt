@@ -38,11 +38,11 @@ import java.time.LocalDate
 
 /**
  * The sports that are over on [today] ([SportsInUse]), as far as the phone knows them without
- * asking Garmin: from an [index] that was read to its end, and the lists of the days since then that
- * are in the cache. Empty when one of those days is not known, as the sport could be back, and with
- * an index older than [MAX_DAYS_SINCE] days. An index of today is enough by itself, but a list of
- * today in the cache can hold an activity recorded after it was read. Garmin's leftovers ("Other")
- * are no sport by name.
+ * asking Garmin: from an [index] that was read to its end, and the lists of the days since then
+ * that are in the cache. Empty when one of those days is not known, as the sport could be back, and
+ * with an index older than [MAX_DAYS_SINCE] days. An index of today is enough by itself, but a list
+ * of today in the cache can hold an activity recorded after it was read. Garmin's leftovers
+ * ("Other") are no sport by name.
  */
 internal suspend fun GarminRepository.pastSports(
     index: ActivityIndex?,

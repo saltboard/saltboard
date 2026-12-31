@@ -21,11 +21,11 @@ import java.time.LocalDate
 
 /**
  * What the History card says in words under the numbers of 7D and 30D
- * (docs/ux-metric-detail.md "Facts of the range"). Every property is null when there is too little to
- * say it.
+ * (docs/ux-metric-detail.md "Facts of the range"). Every property is null when there is too little
+ * to say it.
  *
- * @property change the last [days] full days (nights for a metric of the night) against as many before
- *   them; the intensity minutes as sums, everything else as averages.
+ * @property change the last [days] full days (nights for a metric of the night) against as many
+ *   before them; the intensity minutes as sums, everything else as averages.
  * @property nights [change] counts nights, the last one included.
  * @property score the average sleep score of the same nights.
  * @property shortNights how many of the last seven nights were short, when that rule speaks
@@ -52,10 +52,14 @@ data class RangeFacts(
         /** The range itself and the days before it. */
         const val WINDOWS = 2
 
-        /** Ranges of a week and a month: a longer one is a trend of its own, which the chart shows. */
+        /**
+         * Ranges of a week and a month: a longer one is a trend of its own, which the chart shows.
+         */
         fun shownFor(range: DetailRange): Boolean = range.days <= DetailRange.D30.days
 
-        /** The weigh-ins compare single readings, and the fitness estimates have rules of their own. */
+        /**
+         * The weigh-ins compare single readings, and the fitness estimates have rules of their own.
+         */
         fun compares(metric: DetailMetric, range: DetailRange): Boolean =
             shownFor(range) && metric != DetailMetric.Weight && !metric.isFitnessEstimate
 

@@ -57,10 +57,10 @@ import java.time.YearMonth
 /**
  * TRENDS (product.md "Trends", docs/ux-period-navigation.md): one week or one month, with the
  * choice between the two under the attribution line. The top bar (title opens the picker, ‹ ›
- * change the period), a reversed pager (swipe right for older periods), the steps as the strong card
- * (a day opens [onOpenDay]), four tiles, the comparison with the period before, the sports, sleep,
- * recovery and the weight. Tapping the selected tab again ([reselectSignal] changes) jumps to the current period, or
- * scrolls to the top.
+ * change the period), a reversed pager (swipe right for older periods), the steps as the strong
+ * card (a day opens [onOpenDay]), four tiles, the comparison with the period before, the sports,
+ * sleep, recovery and the weight. Tapping the selected tab again ([reselectSignal] changes) jumps
+ * to the current period, or scrolls to the top.
  *
  * @param length the length to open with; the screen's own choice counts from then on.
  * @param onLength the user chose another length: the app opens Trends with it next time.

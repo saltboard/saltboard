@@ -27,8 +27,8 @@ import io.github.saltboard.data.repository.ScreenRequests
 import java.time.LocalDate
 
 /*
- * What Me shows (docs/ux-me.md), built from the parts that have arrived. Pure Kotlin; unit-tested in
- * MeModelTest.
+ * What Me shows (docs/ux-me.md), built from the parts that have arrived. Pure Kotlin; unit-tested
+ * in MeModelTest.
  */
 
 /**
@@ -350,10 +350,10 @@ object MeModelBuilder {
     }
 
     /**
-     * The first day with data: the earliest activity, VO2max estimate or day of the last weeks. Null
-     * unless it is known, as the earliest day on the phone would pass for the first of all, and
-     * Garmin is not asked for it: the activity index must have been read to its end, and where the
-     * first day lies within the last weeks, days without data must have been seen before it. A
+     * The first day with data: the earliest activity, VO2max estimate or day of the last weeks.
+     * Null unless it is known, as the earliest day on the phone would pass for the first of all,
+     * and Garmin is not asked for it: the activity index must have been read to its end, and where
+     * the first day lies within the last weeks, days without data must have been seen before it. A
      * first estimate proves nothing: there can be days without any before it.
      */
     internal fun since(parts: MeParts): LocalDate? {

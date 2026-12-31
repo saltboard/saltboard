@@ -53,17 +53,19 @@ import io.github.saltboard.core.ui.translucent.LocalTranslucentChrome
 import io.github.saltboard.di.saltboardViewModel
 import kotlinx.coroutines.launch
 
-/** Height of the Settings footer scene (docs/ux-art.md §2), without the space behind the bottom bars. */
+/**
+ * Height of the Settings footer scene (docs/ux-art.md §2), without the space behind the bottom
+ * bars.
+ */
 private val SETTINGS_FOOTER_HEIGHT = 130.dp
 
 /**
- * SETTINGS (product.md "Settings"): key note + create/replace key and the profile picture, units, language (the app
- * language; the AI note and the report link for translations only), appearance, updates, legal,
- * about, clearing saved data and the reset to defaults, the hidden developer options (once on),
- * log out. [onOpenLanguage] opens the language
- * picker, [onArrangeToday] the page that moves and hides the cards of Today,
- * [onOpenDeveloperOptions] the developer options; [appLanguage] is the app language the Language
- * section shows. Each section is a [SegmentedGroup].
+ * SETTINGS (product.md "Settings"): key note + create/replace key and the profile picture, units,
+ * language (the app language; the AI note and the report link for translations only), appearance,
+ * updates, legal, about, clearing saved data and the reset to defaults, the hidden developer
+ * options (once on), log out. [onOpenLanguage] opens the language picker, [onArrangeToday] the page
+ * that moves and hides the cards of Today, [onOpenDeveloperOptions] the developer options;
+ * [appLanguage] is the app language the Language section shows. Each section is a [SegmentedGroup].
  */
 @Composable
 fun SettingsScreen(

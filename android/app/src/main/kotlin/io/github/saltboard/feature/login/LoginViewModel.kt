@@ -20,7 +20,8 @@ import kotlinx.coroutines.launch
 /**
  * Login screen state. [key] lives only here (never in saved state) and is cleared after sign-in.
  *
- * @property clipboardCleared true after a sign-in that removed the pasted key from the clipboard (the screen says so).
+ * @property clipboardCleared true after a sign-in that removed the pasted key from the clipboard
+ *   (the screen says so).
  */
 data class LoginUiState(
     val key: String = "",
@@ -31,17 +32,17 @@ data class LoginUiState(
 ) {
     /** Never prints the key (security audit: no secrets in `toString()`). */
     override fun toString(): String =
-        "LoginUiState(key=${if (key.isEmpty()) "" else "<redacted>"}, isSigningIn=$isSigningIn, error=$error, " +
-            "signedIn=$signedIn, clipboardCleared=$clipboardCleared)"
+        "LoginUiState(key=${if (key.isEmpty()) "" else "<redacted>"}, isSigningIn=$isSigningIn, " +
+            "error=$error, signedIn=$signedIn, clipboardCleared=$clipboardCleared)"
 }
 
 enum class LoginError { Empty, Rejected, Offline, RateLimited, Other, SessionExpired }
 
 /**
- * Signs in with a Personal API key. [clipboard] is used for the Paste button and, after a successful sign-in, to clear
- * the clipboard when it still holds the key. The units and time format chosen on Login are stored
- * as soon as they are tapped (docs/ux-units.md 3, 6), through [saveUnitSystem] and
- * [saveClockFormat].
+ * Signs in with a Personal API key. [clipboard] is used for the Paste button and, after a
+ * successful sign-in, to clear the clipboard when it still holds the key. The units and time format
+ * chosen on Login are stored as soon as they are tapped (docs/ux-units.md 3, 6), through
+ * [saveUnitSystem] and [saveClockFormat].
  */
 class LoginViewModel(
     private val session: SessionManager,
@@ -74,12 +75,18 @@ class LoginViewModel(
         viewModelScope.launch { saveClockFormat(format) }
     }
 
-    /** The Paste button: puts the clipboard text into the field (nothing happens when the clipboard is empty). */
+    /**
+     * The Paste button: puts the clipboard text into the field (nothing happens when the clipboard
+     * is empty).
+     */
     fun pasteFromClipboard() {
         clipboard.readText()?.let(::onKeyChange)
     }
 
-    /** Validates the key by exchanging it for a token; on success it is stored and [LoginUiState.signedIn] becomes true. */
+    /**
+     * Validates the key by exchanging it for a token; on success it is stored and
+     * [LoginUiState.signedIn] becomes true.
+     */
     fun signIn() {
         val key = _state.value.key.trim()
         if (key.isEmpty()) {

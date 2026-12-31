@@ -143,7 +143,11 @@ internal fun ColumnScope.LoginForm(
                         Icon(
                             if (keyVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
                             contentDescription = stringResource(
-                                if (keyVisible) R.string.login_hide_key else R.string.login_show_key,
+                                if (keyVisible) {
+                                    R.string.login_hide_key
+                                } else {
+                                    R.string.login_show_key
+                                },
                             ),
                         )
                     }

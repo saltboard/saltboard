@@ -15,10 +15,10 @@ import io.github.saltboard.core.ui.components.WeightRow
 import java.time.LocalDate
 
 /**
- * The cards of a period in their order (docs/ux-trends.md section 1), each an item of the page's list
- * with its [key] (the `scroll_to` names of android/docs/qa-screenshots.md) and the [inputs] it reads.
- * A card shows its own skeleton while they load and its own failure when they failed with nothing
- * cached (android/docs/architecture.md section 3 "Per-card loading").
+ * The cards of a period in their order (docs/ux-trends.md section 1), each an item of the page's
+ * list with its [key] (the `scroll_to` names of android/docs/qa-screenshots.md) and the [inputs] it
+ * reads. A card shows its own skeleton while they load and its own failure when they failed with
+ * nothing cached (android/docs/architecture.md section 3 "Per-card loading").
  */
 internal enum class TrendsCard(val key: String, val inputs: List<TrendsInput>) {
     Steps("steps", listOf(TrendsInput.Days)),
@@ -43,8 +43,9 @@ internal fun TrendsSummary.showsSkeleton(input: TrendsInput): Boolean =
     input in pending || (isEmpty && !hintReady)
 
 /**
- * Whether [card] has a place in the list. Under a hint card that says the period could not be loaded
- * ([unreachable]) a card whose part failed has only a failure of its own to add, so it is left out.
+ * Whether [card] has a place in the list. Under a hint card that says the period could not be
+ * loaded ([unreachable]) a card whose part failed has only a failure of its own to add, so it is
+ * left out.
  */
 internal fun TrendsSummary.shows(card: TrendsCard, unreachable: Boolean): Boolean {
     if (unreachable && card.inputs.any { failed.any(it) }) return false
@@ -55,7 +56,8 @@ internal fun TrendsSummary.shows(card: TrendsCard, unreachable: Boolean): Boolea
             showsSkeleton(TrendsInput.Activities) || failed.any(TrendsInput.Activities) ||
                 activities.byType.isNotEmpty()
 
-        // No skeleton: most weeks have no weigh-in, and a row that goes again is worse than one that comes.
+        // No skeleton: most weeks have no weigh-in, and a row that goes again is worse than one
+        // that comes.
         TrendsCard.Weight -> weight != null || (failed.any(TrendsInput.Weight) && hintReady)
 
         else -> true

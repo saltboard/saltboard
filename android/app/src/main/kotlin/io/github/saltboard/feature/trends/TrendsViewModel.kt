@@ -179,8 +179,8 @@ class TrendsViewModel(
             )
         }
         publishNeighbours()
-        // Moving on: nothing is prefetched around the period being left (or the ones swiped past); the focus
-        // moves to the new period once it has settled and loaded.
+        // Moving on: nothing is prefetched around the period being left (or the ones swiped past);
+        // the focus moves to the new period once it has settled and loaded.
         focus.pause()
         load(refresh = false, debounce = true)
     }
@@ -296,7 +296,10 @@ class TrendsViewModel(
         _state.update { if (found == null) it else it.copy(anyActivityEver = found) }
     }
 
-    /** True when data of [range] fetched at [updatedAt] should be refetched (only its live days can be). */
+    /**
+     * True when data of [range] fetched at [updatedAt] should be refetched (only its live days can
+     * be).
+     */
     private fun isStale(range: DateRange, updatedAt: Long?): Boolean {
         val today = clock.today()
         val lastDate = if (range.endInclusive.isAfter(today)) today else range.endInclusive
@@ -329,7 +332,10 @@ class TrendsViewModel(
         }
     }
 
-    /** Reads the periods [nearby] [range] from the cache (no requests) when they are not in memory yet. */
+    /**
+     * Reads the periods [nearby] [range] from the cache (no requests) when they are not in memory
+     * yet.
+     */
     private fun preloadNearby(range: DateRange) {
         neighboursJob?.cancel()
         neighboursJob = viewModelScope.launch {
@@ -340,8 +346,8 @@ class TrendsViewModel(
     }
 
     /**
-     * Prefetch finished [range]: if it is the shown period or [nearby], read the parts not in memory
-     * yet from the cache now.
+     * Prefetch finished [range]: if it is the shown period or [nearby], read the parts not in
+     * memory yet from the cache now.
      */
     private suspend fun onPrefetched(range: DateRange) {
         val shown = _state.value.range
@@ -365,7 +371,10 @@ class TrendsViewModel(
     /** The screen or the app went away: no prefetch from the background. */
     fun onHidden() = focus.onHidden()
 
-    /** A pull that was answered from the cache because Garmin was unreachable still tells the user why. */
+    /**
+     * A pull that was answered from the cache because Garmin was unreachable still tells the user
+     * why.
+     */
     private fun unreachableError(): GarminException? =
         repository.syncStatus.value.unreachableError(clock.nowMillis())
 

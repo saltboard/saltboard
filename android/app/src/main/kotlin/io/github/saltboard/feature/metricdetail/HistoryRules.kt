@@ -17,8 +17,8 @@ import io.github.saltboard.core.ui.chart.levelTicks
 import java.time.LocalDate
 
 /*
- * What the History cards draw and say: pure rules, unit-tested in HistoryRulesTest. A daily metric's
- * card draws [MetricDetailMath.series].
+ * What the History cards draw and say: pure rules, unit-tested in HistoryRulesTest. A daily
+ * metric's card draws [MetricDetailMath.series].
  */
 
 /**

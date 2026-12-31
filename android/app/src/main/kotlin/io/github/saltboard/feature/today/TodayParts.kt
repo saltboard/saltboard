@@ -49,8 +49,8 @@ enum class DayPart {
  * result; a card is built once every part it reads has settled ([settled]).
  *
  * @property wanted the parts the shown cards read ([TodayRequests.wantedBy]). Another one is never
- *   asked for, so nothing waits for it, its age says nothing about the page and its failure is none;
- *   what is on hand of it is kept for the day its card is shown again.
+ *   asked for, so nothing waits for it, its age says nothing about the page and its failure is
+ *   none; what is on hand of it is kept for the day its card is shown again.
  */
 data class TodayParts(
     val date: LocalDate,
@@ -129,7 +129,9 @@ class DayRequest<T> internal constructor(
     }
 }
 
-/** The requests behind Today's cards, one per [DayPart], each through its shared [DayCalls] call. */
+/**
+ * The requests behind Today's cards, one per [DayPart], each through its shared [DayCalls] call.
+ */
 object TodayRequests {
     val summary: DayRequest<DailySummary?> =
         DayRequest(DayPart.Summary, DayCalls.summary, { summary }) { copy(summary = it) }

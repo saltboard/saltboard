@@ -64,8 +64,8 @@ internal class MetricHistoryLoader(
     private var historyJob: Job? = null
 
     /**
-     * What is read apart from the history load, one per metric: the backwards search for the hero of
-     * Weight and VO2max, and the compared days of the others.
+     * What is read apart from the history load, one per metric: the backwards search for the hero
+     * of Weight and VO2max, and the compared days of the others.
      */
     private var searchJob: Job? = null
 
@@ -362,9 +362,9 @@ internal class MetricHistoryLoader(
     }
 
     /**
-     * Fitness age history (ux-fitness-metrics.md section 1): one request per weekly sample, newest first, one at
-     * a time, drawn as they arrive. A 429 stops the fill (the chart keeps what loaded, plus a Retry
-     * note when a sample is missing). Failures count as in [loadHistory].
+     * Fitness age history (ux-fitness-metrics.md section 1): one request per weekly sample, newest
+     * first, one at a time, drawn as they arrive. A 429 stops the fill (the chart keeps what
+     * loaded, plus a Retry note when a sample is missing). Failures count as in [loadHistory].
      */
     private fun loadFitnessAgeSamples(refresh: Boolean, quiet: Boolean) {
         historyJob?.cancel()

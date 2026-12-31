@@ -63,9 +63,9 @@ internal fun AccountGroup(
 }
 
 /**
- * The person's picture beside the note on the key; above it below the effective width at which other
- * cards stop sharing a row, so that long words keep room for all their letters. Where even the whole
- * row is too narrow for one ("Personal-API-Schlüssel" at 200 %), it breaks at its hyphen.
+ * The person's picture beside the note on the key; above it below the effective width at which
+ * other cards stop sharing a row, so that long words keep room for all their letters. Where even
+ * the whole row is too narrow for one ("Personal-API-Schlüssel" at 200 %), it breaks at its hyphen.
  */
 @Composable
 private fun KeyNote(shapes: ListItemShapes) {

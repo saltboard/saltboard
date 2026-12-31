@@ -96,9 +96,9 @@ class MeLoader(private val repository: GarminRepository, private val vo2Depth: V
         repository.sleepSummaries(ScreenRequests.comparedBefore(today))
 
     /**
-     * The person's own months ([SummaryPages]), newest page first and no further than a page without
-     * any worn day: nothing older is expected then. The newest page can be as short as a month, so
-     * it ends the reading only when it holds every month that the card could name.
+     * The person's own months ([SummaryPages]), newest page first and no further than a page
+     * without any worn day: nothing older is expected then. The newest page can be as short as a
+     * month, so it ends the reading only when it holds every month that the card could name.
      */
     suspend fun months(today: LocalDate): MonthsRead {
         val shown = SummaryPages.months(today)

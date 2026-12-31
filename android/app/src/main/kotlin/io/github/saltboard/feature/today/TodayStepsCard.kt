@@ -241,8 +241,8 @@ private fun GoalLine(steps: StepsModel, missing: MissingReason, syncing: Boolean
 }
 
 /**
- * The bar's progress: with [play] it fills once from empty to the first [target]; later changes, and
- * a card that scrolls back into view, are shown at once.
+ * The bar's progress: with [play] it fills once from empty to the first [target]; later changes,
+ * and a card that scrolls back into view, are shown at once.
  */
 @Composable
 private fun rememberFill(target: Float, play: Boolean): Animatable<Float, AnimationVector1D> {
@@ -291,7 +291,10 @@ internal fun StepsSkeleton(modifier: Modifier = Modifier) {
     }
 }
 
-/** The scene's window of [StepsSceneSize]: straight sides under a round top, in the style of [corners]. */
+/**
+ * The scene's window of [StepsSceneSize]: straight sides under a round top, in the style of
+ * [corners].
+ */
 internal fun stepsSceneWindow(corners: SaltboardCorners): Shape = (StepsSceneSize.width / 2).let {
     corners.shape(topStart = it, topEnd = it, bottomEnd = 0.dp, bottomStart = 0.dp)
 }

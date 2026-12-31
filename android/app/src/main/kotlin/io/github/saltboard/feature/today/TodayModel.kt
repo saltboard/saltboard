@@ -364,10 +364,10 @@ object TodayModelBuilder {
     )
 
     /**
-     * Calories of the day (docs/ux-home.md section 5.4, ux-activity-extras.md §6 arithmetic): total = active + resting
-     * (BMR) when both exist, else Garmin's total; resting = round(total) − round(active), so the parts add up to
-     * the shown total. No bar (parts null) when resting is missing or 0, active is negative or resting exceeds the
-     * total. Null without any total.
+     * Calories of the day (docs/ux-home.md section 5.4, ux-activity-extras.md §6 arithmetic): total
+     * = active + resting (BMR) when both exist, else Garmin's total; resting = round(total) −
+     * round(active), so the parts add up to the shown total. No bar (parts null) when resting is
+     * missing or 0, active is negative or resting exceeds the total. Null without any total.
      */
     fun calories(active: Double?, resting: Double?, total: Double?): CaloriesModel? {
         val sum = if (active != null && resting != null) active + resting else total
@@ -389,13 +389,16 @@ object TodayModelBuilder {
     }
 
     /**
-     * The evening "Tonight: Garmin sleep need" line (ux-home.md section 5.5, D6): on today only, from 18:00 local
-     * until midnight.
+     * The evening "Tonight: Garmin sleep need" line (ux-home.md section 5.5, D6): on today only,
+     * from 18:00 local until midnight.
      */
     fun showTonightLine(isToday: Boolean, now: LocalTime): Boolean =
         isToday && now.hour >= TONIGHT_FROM_HOUR
 
-    /** Garmin's `*Local` sleep timestamps are epoch millis already shifted to local time: read them as UTC. */
+    /**
+     * Garmin's `*Local` sleep timestamps are epoch millis already shifted to local time: read them
+     * as UTC.
+     */
     private fun wallClock(millis: Long?): LocalTime? =
         millis?.let { Instant.ofEpochMilli(it).atOffset(ZoneOffset.UTC).toLocalTime() }
 

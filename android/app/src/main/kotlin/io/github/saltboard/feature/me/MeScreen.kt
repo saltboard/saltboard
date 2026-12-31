@@ -79,8 +79,9 @@ internal class MeActions(
  * ME (docs/ux-me.md): how the person is doing over the years. VO2max with its chart, fitness age
  * and resting heart rate, what the last weeks changed, what lies below a reference, the last month
  * among the person's own, the weight, the way to every metric, the sports of earlier times, and in
- * the first weeks what the watch still has to learn. The settings and the build's channel are in its top bar, and only
- * there. Tapping the selected tab again ([reselectSignal] changes) scrolls to the top.
+ * the first weeks what the watch still has to learn. The settings and the build's channel are in
+ * its top bar, and only there. Tapping the selected tab again ([reselectSignal] changes) scrolls to
+ * the top.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

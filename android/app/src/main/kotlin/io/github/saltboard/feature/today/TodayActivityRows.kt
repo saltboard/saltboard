@@ -50,7 +50,9 @@ internal fun activityRows(items: List<ActivityListItem>, joins: Outings): List<A
     }
 }
 
-/** The [latest] activity of any day as a row; that of joined sessions when the phone knows that day. */
+/**
+ * The [latest] activity of any day as a row; that of joined sessions when the phone knows that day.
+ */
 internal suspend fun GarminRepository.latestActivity(
     latest: ActivityListItem,
     joins: Outings,

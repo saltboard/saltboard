@@ -54,8 +54,8 @@ import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.withSentence
 
 /**
- * The day's calories, one low neutral card (docs/ux-home.md section 5.4): the total, and at its side
- * (under it where both do not fit) a bar of the active and the resting part. Always drawn: an
+ * The day's calories, one low neutral card (docs/ux-home.md section 5.4): the total, and at its
+ * side (under it where both do not fit) a bar of the active and the resting part. Always drawn: an
  * unknown value shows "—" without a bar (docs/ux-empty-states.md section 4).
  *
  * @param caption why the parts are missing or only resting.
@@ -201,9 +201,9 @@ private fun CaloriesParts(calories: CaloriesModel) {
 }
 
 /**
- * The legend of a bar of two parts, given as swatch, text, swatch, text. While both texts fit on one
- * line each stands under its end of the bar and needs no swatch, which leaves the card low; else they
- * stand one under the other, each behind its swatch.
+ * The legend of a bar of two parts, given as swatch, text, swatch, text. While both texts fit on
+ * one line each stands under its end of the bar and needs no swatch, which leaves the card low;
+ * else they stand one under the other, each behind its swatch.
  */
 private object PartsLegend : MeasurePolicy {
     override fun IntrinsicMeasureScope.maxIntrinsicWidth(

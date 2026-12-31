@@ -25,8 +25,9 @@ fun clipHoldsKey(clipText: CharSequence?, key: String): Boolean {
 }
 
 /**
- * [KeyClipboard] on [SensitiveClipboard]. Reading the clip happens only on the Paste tap and once after a successful
- * sign-in (Android may show its "pasted from your clipboard" notice then); the key is never copied by the app.
+ * [KeyClipboard] on [SensitiveClipboard]. Reading the clip happens only on the Paste tap and once
+ * after a successful sign-in (Android may show its "pasted from your clipboard" notice then); the
+ * key is never copied by the app.
  */
 class AndroidKeyClipboard(context: Context) : KeyClipboard {
     private val clipboard = SensitiveClipboard(context)

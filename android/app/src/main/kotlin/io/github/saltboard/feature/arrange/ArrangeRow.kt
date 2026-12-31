@@ -243,8 +243,8 @@ internal fun StepsBadge() =
 internal fun ActivityBadge() = ActivityGlyph(ActivityGroup.WaterSports, size = TopicBadgeLargeSize)
 
 /**
- * Badge, name over its [note], and what stands at the [end]. In a window that is narrow for its text
- * the name has the whole width under the badge.
+ * Badge, name over its [note], and what stands at the [end]. In a window that is narrow for its
+ * text the name has the whole width under the badge.
  */
 @Composable
 private fun CardLine(

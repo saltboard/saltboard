@@ -178,8 +178,9 @@ private const val HEADER_FRACTION = 0.52f
 private val FORM_MAX_WIDTH = 480.dp
 
 /**
- * Compact phone layout: scene behind a header of 52 % of [screenHeight] (250 dp with the keyboard open, animated with
- * the spatial spec), the sheet below. The sheet moves up with the keyboard, so the field and Sign in stay visible.
+ * Compact phone layout: scene behind a header of 52 % of [screenHeight] (250 dp with the keyboard
+ * open, animated with the spatial spec), the sheet below. The sheet moves up with the keyboard, so
+ * the field and Sign in stay visible.
  */
 @Composable
 private fun CompactLogin(
@@ -239,7 +240,10 @@ private fun CompactLogin(
     }
 }
 
-/** Landscape / wide layout: the scene fills the leading pane (text-safe zone at its top), the form the trailing one. */
+/**
+ * Landscape / wide layout: the scene fills the leading pane (text-safe zone at its top), the form
+ * the trailing one.
+ */
 @Composable
 private fun TwoPaneLogin(entrance: SurfEntrance, form: @Composable ColumnScope.() -> Unit) {
     val density = LocalDensity.current
@@ -293,7 +297,10 @@ private fun TwoPaneLogin(entrance: SurfEntrance, form: @Composable ColumnScope.(
     }
 }
 
-/** The `surface` sheet with 32 dp top corners (`extraLargeIncreased`); it slides up 24 dp and fades in once. */
+/**
+ * The `surface` sheet with 32 dp top corners (`extraLargeIncreased`); it slides up 24 dp and fades
+ * in once.
+ */
 @Composable
 private fun LoginSheet(
     entrance: SurfEntrance,
@@ -328,16 +335,20 @@ private fun LoginSheet(
     }
 }
 
-/** Scene ink for the text-safe zone (5.1): fixed colours with ≥ 7:1 on every sky stop, not `onSurface`. */
+/**
+ * Scene ink for the text-safe zone (5.1): fixed colours with ≥ 7:1 on every sky stop, not
+ * `onSurface`.
+ */
 private val WORDMARK_INK_LIGHT = Color(0xFF0B3550)
 private val WORDMARK_INK_DARK = Color(0xFFF2F7F8)
 private val TAGLINE_INK_LIGHT = Color(0xFF2E4A5C)
 private val TAGLINE_INK_DARK = Color(0xFFC9D9E2)
 
 /**
- * Icon, wordmark (a heading, auto-sized down to `headlineLarge` at large font scales) and tagline on the sky; with
- * [compact] (keyboard open) a 48 dp icon and the wordmark in `headlineMedium`, cross-faded with the effects spec.
- * [onTextBottom] reports the tagline's bottom (px, in the root) for the palm's 24 dp rule.
+ * Icon, wordmark (a heading, auto-sized down to `headlineLarge` at large font scales) and tagline
+ * on the sky; with [compact] (keyboard open) a 48 dp icon and the wordmark in `headlineMedium`,
+ * cross-faded with the effects spec. [onTextBottom] reports the tagline's bottom (px, in the root)
+ * for the palm's 24 dp rule.
  */
 @Composable
 private fun LoginHeader(compact: Boolean, onTextBottom: (Float) -> Unit) {

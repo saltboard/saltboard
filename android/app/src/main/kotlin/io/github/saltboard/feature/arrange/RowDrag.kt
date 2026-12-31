@@ -38,7 +38,9 @@ internal class RowDrag(
     /** The page's own: a row that leaves the window must not take its spring with it. */
     private val scope: CoroutineScope,
 ) {
-    /** The rows from the top: the stored order, or what it becomes when the lifted row is let go. */
+    /**
+     * The rows from the top: the stored order, or what it becomes when the lifted row is let go.
+     */
     var order by mutableStateOf(stored)
         private set
 
@@ -185,8 +187,8 @@ internal fun RowDragEffect(drag: RowDrag, list: LazyListState, onPass: () -> Uni
 }
 
 /**
- * Waits until the list has laid out what changed before the call: what waits for a frame runs before
- * the layout of that frame.
+ * Waits until the list has laid out what changed before the call: what waits for a frame runs
+ * before the layout of that frame.
  */
 internal suspend fun awaitLayout() = repeat(2) { withFrameNanos { } }
 

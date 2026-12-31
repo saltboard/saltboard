@@ -22,7 +22,9 @@ data class MetricReading(val value: Double, val date: LocalDate)
 /** Today's own [summary] of [date], which can be the last day that was read. */
 data class DatedSummary(val summary: DailySummary, val date: LocalDate)
 
-/** The list of all metrics (docs/ux-me.md section 8). Pure Kotlin; unit-tested in AllMetricsTest. */
+/**
+ * The list of all metrics (docs/ux-me.md section 8). Pure Kotlin; unit-tested in AllMetricsTest.
+ */
 object AllMetrics {
     /** The topics in the order of the list. */
     private val TOPICS = listOf(
