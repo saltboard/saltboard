@@ -20,8 +20,8 @@ repository root, except `app/…` and `gradle/…`, which are inside this folder
   (4-space indent, 100-column limit, trailing commas, no wildcard imports, `lowerCamelCase` functions,
   `UpperCamelCase` composables, constants `SCREAMING_SNAKE_CASE`), enforced by Spotless + ktlint
   (`android_studio` code style, `.editorconfig`) in CI: `gradle spotlessCheck` must pass; fix with
-  `gradle spotlessApply`, never by hand against the tool (`android/docs/code-quality-tooling.md`). ktlint cannot
-  wrap comments and string literals: keep those within 100 columns yourself (older lines over 100 are a TODO).
+  `gradle spotlessApply`, never by hand against the tool (`android/docs/code-quality-tooling.md`). ktlint
+  neither wraps nor reports long comments and KDoc: keep those within 100 columns yourself (1.1 there).
 - A Kotlin compiler warning fails the build, except deprecations; a result ignored on purpose goes to `val _`
   (`android/docs/code-quality-tooling.md` 1.2).
 - **KDoc** on every public and internal declaration that is not self-evident, per the guide's

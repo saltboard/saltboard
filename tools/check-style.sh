@@ -113,16 +113,13 @@ if [ -s "$work/style" ]; then
     cat "$work/ktlint" "$work/ktlint-errors" >&2
     exit 2
   fi
-  # Long lines in Kotlin sources are accepted (suppressLintsFor in android/build.gradle.kts).
-  grep -vE '^[^ ]+\.kt:.*\(standard:max-line-length\)$' "$work/unfixed" > "$work/reported" || true
-  if [ -s "$work/reported" ]; then
+  if [ -s "$work/unfixed" ]; then
     echo "ktlint (fix by hand):"
-    sed 's|^|android/|' "$work/reported"
+    sed 's|^|android/|' "$work/unfixed"
     fail=1
   fi
   while IFS= read -r file; do
-    # Spotless drops the formatting of a file in which ktlint leaves any finding, an accepted long line included,
-    # so CI does not compare that file.
+    # Spotless drops the formatting of a file in which ktlint leaves a finding, so CI does not compare that file.
     if ! cut -d : -f 1 "$work/unfixed" | grep -qxF -- "$file" \
       && ! diff -u --label "android/$file" --label "android/$file (formatted)" \
         "android/$file" "$work/copy/$file"; then

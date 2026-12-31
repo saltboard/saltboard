@@ -9,13 +9,15 @@ plugins {
 }
 
 // Kotlin style: ktlint (android_studio code style, settings in .editorconfig) through Spotless.
-// CI runs `spotlessCheck`; developers run `gradle spotlessApply`. Plan: docs/code-quality-tooling.md.
+// CI runs `spotlessCheck`; developers run `gradle spotlessApply`. Plan:
+// docs/code-quality-tooling.md.
 // SPDX licence header (REUSE) of every Kotlin source and build script: `spotlessApply` adds it,
 // `spotlessCheck` requires it (CONTRIBUTING.md "Licence headers"). Generated Kotlin
 // (app/src/generated/kotlin, excluded below) gets it from its generator.
-// The year is the file's creation year and never changes: `$YEAR` puts the current year into a new file's
-// header and accepts the single year an existing header already has, which `updateYearWithLatest(false)`
-// keeps as it is (tools/check-spdx-years.sh rejects ranges and implausible years).
+// The year is the file's creation year and never changes: `$YEAR` puts the current year into a new
+// file's header and accepts the single year an existing header already has, which
+// `updateYearWithLatest(false)` keeps as it is (tools/check-spdx-years.sh rejects ranges and
+// implausible years).
 // REUSE-IgnoreStart
 val spdxHeader = listOf(
     "// SPDX-FileCopyrightText: \$YEAR Bartłomiej Krukowski and the Saltboard contributors",
@@ -30,15 +32,6 @@ spotless {
         licenseHeader(spdxHeader).updateYearWithLatest(false)
         ktlint(libs.versions.ktlint.get())
             .setEditorConfigPath(rootProject.file(".editorconfig"))
-        // ktlint wraps code at 100 columns but cannot wrap comments, string literals and some long
-        // expressions: about 1,700 such lines exceed it. Their lint is
-        // suppressed here (not in .editorconfig: disabling the rule there also turns off the wrapping
-        // rules that depend on it) until those lines are wrapped by hand (#27). New code keeps to
-        // 100 columns.
-        suppressLintsFor {
-            step = "ktlint"
-            shortCode = "standard:max-line-length"
-        }
     }
     kotlinGradle {
         target("*.gradle.kts", "app/*.gradle.kts", "build-logic/*.gradle.kts")
@@ -52,12 +45,12 @@ spotless {
     }
 }
 
-// Static analysis with detekt (CONTRIBUTING.md): the CLI on a separate configuration, so the build plugins
-// are untouched. Input: the hand-written Kotlin (app/src/main, app/src/test and build-logic); generated
-// Kotlin (app/src/generated/kotlin) is not an input: regenerate it instead of fixing it. Config:
-// config/detekt/detekt.yml on top of detekt's defaults. Accepted existing findings are listed in
-// config/detekt/baseline.xml (`gradle detektBaseline` writes it; CI creates it on the first run if it is
-// missing); every new finding fails `gradle detekt`.
+// Static analysis with detekt (CONTRIBUTING.md): the CLI on a separate configuration, so the build
+// plugins are untouched. Input: the hand-written Kotlin (app/src/main, app/src/test and
+// build-logic); generated Kotlin (app/src/generated/kotlin) is not an input: regenerate it instead
+// of fixing it. Config: config/detekt/detekt.yml on top of detekt's defaults. Accepted existing
+// findings are listed in config/detekt/baseline.xml (`gradle detektBaseline` writes it; CI creates
+// it on the first run if it is missing); every new finding fails `gradle detekt`.
 val detektCli: Configuration by configurations.creating {
     isCanBeConsumed = false
 }

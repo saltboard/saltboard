@@ -32,17 +32,19 @@ over the ktlint-gradle plugin because one plugin can also format `*.gradle.kts` 
   in blame; locally `git config blame.ignoreRevsFile .git-blame-ignore-revs`). With no local Android toolchain,
   a whole-tree reformat is produced by CI (`spotlessApply`) and committed from its output.
 
-### 1.1 Long lines: what ktlint cannot wrap
+### 1.1 Long lines
 
-ktlint wraps code at 100 columns, but not comments, string literals and some long expressions (conditions,
-`when` branches, call chains on one line). Lines over 100 columns that it leaves (mostly comments) are
-allowed: their lint is **suppressed in Spotless**
-(`suppressLintsFor { step = "ktlint"; shortCode = "standard:max-line-length" }`), so CI is green while the
-rest of the style is enforced. In a file with such a line, though, Spotless enforces nothing else of ktlint's
-formatting: a step that reports a finding, a suppressed one included, leaves the file as it is, so `spotlessCheck`
-accepts it and `tools/check-style.sh` does the same. Not done in `.editorconfig` on purpose:
-`ktlint_standard_max-line-length = disabled` there also switches off the wrapping rules that run after it, so far
-less gets wrapped. New code keeps to 100 columns; the hand pass is an issue, after which the suppression is removed.
+No Kotlin line is longer than 100 columns. ktlint wraps what it can and reports the rest
+(`standard:max-line-length`): wrap those by hand, at arguments, operators and call chains. A finding also stops
+Spotless and `tools/check-style.sh` from comparing the rest of that file's formatting, so it is fixed first.
+
+ktlint accepts these longer lines:
+
+- **a string literal alone on its line** and the lines of a multi-line raw string: leave them whole when a break would
+  change the text or make it harder to search for;
+- **`import` and `package` lines**;
+- **comments and KDoc on lines of their own**: ktlint says nothing, but they are wrapped at 100 columns by hand like
+  the code. A comment behind code counts as code: when the line gets too long, the comment goes above it.
 
 ### 1.2 Kotlin compiler warnings
 

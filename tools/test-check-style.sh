@@ -62,7 +62,8 @@ cp "$root/android/.editorconfig" android/
 cp -r "$root/android/config/detekt" android/config/
 src=android/app/src/main/kotlin/io/github/saltboard
 mkdir -p "$src"
-long="fun long(a: Int) = a // $(printf 'long%.0s' $(seq 25))"
+words="$(printf 'long %.0s' $(seq 25))"
+long="fun long(a: Int) = a // ${words% }"
 kotlin Old.kt 'fun old( ) = 1'
 git init -q
 git config user.name test
@@ -94,11 +95,12 @@ kotlin New.kt 'import java.io.*
 fun new(name: String) = File(name)'
 check "a finding ktlint cannot fix fails" 1 "New.kt:6:1: Wildcard import" "$base"
 
-# As in CI: Spotless accepts a long line and then leaves the whole file as it is.
-kotlin New.kt "$long
+kotlin New.kt "$long"
+check "a line over 100 columns fails" 1 "Exceeded max line length (100)" "$base"
 
-fun new( a: Int) = a"
-check "a file with an accepted long line is not compared" 0 "no findings in 1 files" "$base"
+kotlin New.kt "// ${words% }
+fun new(a: Int) = a"
+check "a long comment line is not a finding of ktlint" 0 "no findings in 1 files" "$base"
 
 kotlin New.kt 'fun new(a: Int) = when {
     a > 1 -> throw Exception("a")
