@@ -74,8 +74,8 @@ internal fun lapMapLook(
 }
 
 /**
- * What a map with waves (or a snow sport's runs) draws (docs/ux-activity-extras.md §7.2). [TrackMap]
- * and [TrackMapStandIn] both draw it.
+ * What a map with waves (or a snow sport's runs) draws (docs/ux-activity-extras.md §7.2).
+ * [TrackMap] and [TrackMapStandIn] both draw it.
  *
  * @property session the whole session: the way between the [waves] muted under them, and the number
  *   of each where it starts.
@@ -92,9 +92,9 @@ internal data class RunMapLook(
 }
 
 /**
- * The [RunMapLook] of the waves [runs] when wave [selected] (null = none) is chosen: only that wave,
- * with its own ends; the whole session without a choice or for a wave without GPS. Null when no
- * wave has a GPS point: the map draws the plain track.
+ * The [RunMapLook] of the waves [runs] when wave [selected] (null = none) is chosen: only that
+ * wave, with its own ends; the whole session without a choice or for a wave without GPS. Null when
+ * no wave has a GPS point: the map draws the plain track.
  */
 internal fun runMapLook(runs: List<TrackRun>, selected: Int?): RunMapLook? {
     val drawn = runs.filter { it.points.isNotEmpty() }.inDrawingOrder()

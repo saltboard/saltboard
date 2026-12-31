@@ -9,8 +9,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.DrawScope
 
 /**
- * A drawn map under the track of [TrackMapStandIn], for renders that show more than its plain surface.
- * The app has none: the tests that draw such a picture bring their own ([LocalStandInBasemap]).
+ * A drawn map under the track of [TrackMapStandIn], for renders that show more than its plain
+ * surface. The app has none: the tests that draw such a picture bring their own
+ * ([LocalStandInBasemap]).
  */
 interface StandInBasemap {
     /**
@@ -32,7 +33,9 @@ class StandInCredit(val onMap: String, val onImage: String)
 /** The [StandInCredit] of the QA renders; null, the real credit, unless a test provides one. */
 val LocalStandInCredit = staticCompositionLocalOf<StandInCredit?> { null }
 
-/** The credit to show instead of the real one; always null with the real map ([MapEngine.MapLibre]). */
+/**
+ * The credit to show instead of the real one; always null with the real map ([MapEngine.MapLibre]).
+ */
 @Composable
 internal fun standInCredit(): StandInCredit? =
     LocalStandInCredit.current.takeIf { LocalMapEngine.current == MapEngine.StandIn }

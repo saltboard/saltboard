@@ -70,10 +70,10 @@ internal fun AppClock.millisToNextBeachScene(): Long {
 }
 
 /**
- * The scene of the present time. It is read again whenever the screen resumes, when the phone's time
- * or time zone is set, and, while the screen is shown, when the next scene begins: one wait until
- * then, which ends with the screen, no polling and no alarm. A screen with several pages reads it
- * once, above them.
+ * The scene of the present time. It is read again whenever the screen resumes, when the phone's
+ * time or time zone is set, and, while the screen is shown, when the next scene begins: one wait
+ * until then, which ends with the screen, no polling and no alarm. A screen with several pages
+ * reads it once, above them.
  */
 @Composable
 internal fun rememberBeachScene(): BeachScene {

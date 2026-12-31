@@ -9,8 +9,8 @@ import io.github.saltboard.core.units.UnitSystem
 import kotlin.math.roundToInt
 
 /**
- * Playful comparison units (docs/ux-activity-extras.md 1.4). Each is an honest, familiar unit of the same kind as
- * the value: [amount] is one unit in the value's own unit (m).
+ * Playful comparison units (docs/ux-activity-extras.md 1.4). Each is an honest, familiar unit of
+ * the same kind as the value: [amount] is one unit in the value's own unit (m).
  */
 enum class ComparisonUnit(val amount: Double) {
     /** Elevation gain: a tall coconut palm is about 25 m. */
@@ -32,9 +32,9 @@ enum class ComparisonUnit(val amount: Double) {
 }
 
 /**
- * A value expressed in [unit]s, rounded per docs/ux-activity-extras.md 1.3: to the nearest quarter below 2 units,
- * the nearest half from 2 to 10, a whole number above 10. [quarters] is the rounded amount in quarter units
- * (13 = 3¼). Always shown after the plain number, never instead of it.
+ * A value expressed in [unit]s, rounded per docs/ux-activity-extras.md 1.3: to the nearest quarter
+ * below 2 units, the nearest half from 2 to 10, a whole number above 10. [quarters] is the rounded
+ * amount in quarter units (13 = 3¼). Always shown after the plain number, never instead of it.
  */
 data class Comparison(val unit: ComparisonUnit, val quarters: Int) {
     /** The rounded amount, e.g. 3.25. */
@@ -67,8 +67,8 @@ data class Comparison(val unit: ComparisonUnit, val quarters: Int) {
         private val FRACTIONS = listOf("", "¼", "½", "¾")
 
         /**
-         * [amount] (in the unit's own unit) as a comparison, or null when missing or below half a unit
-         * (10 m of climbing shows just "10 m").
+         * [amount] (in the unit's own unit) as a comparison, or null when missing or below half a
+         * unit (10 m of climbing shows just "10 m").
          */
         fun of(amount: Double?, unit: ComparisonUnit): Comparison? {
             val units = (amount ?: return null) / unit.amount

@@ -16,7 +16,9 @@ import java.util.Locale
  * unchanged, so English and Polish strings (and their tests) carry no invisible characters.
  */
 object Bidi {
-    /** U+2068 FIRST STRONG ISOLATE: starts an isolate whose direction is its first strong letter. */
+    /**
+     * U+2068 FIRST STRONG ISOLATE: starts an isolate whose direction is its first strong letter.
+     */
     const val FSI: Char = '⁨'
 
     /** U+2069 POP DIRECTIONAL ISOLATE: ends the isolate. */

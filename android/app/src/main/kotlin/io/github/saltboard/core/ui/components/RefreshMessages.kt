@@ -36,8 +36,8 @@ import kotlinx.coroutines.launch
  * - anything else (a server error, HTTP 429) while saved data stays on screen: a snackbar with
  *   Retry.
  *
- * Each failure is said once ([OncePerFailure]). What no snackbar shows, TalkBack still hears when it
- * happens: a failure behind a hint card, the connection lost and the connection back.
+ * Each failure is said once ([OncePerFailure]). What no snackbar shows, TalkBack still hears when
+ * it happens: a failure behind a hint card, the connection lost and the connection back.
  *
  * @param error why the last refresh failed; null when it did not.
  * @param offline Garmin cannot be reached.

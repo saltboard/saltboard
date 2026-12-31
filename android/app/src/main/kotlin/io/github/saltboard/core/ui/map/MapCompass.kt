@@ -26,7 +26,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.R
 
-/** How far the full-screen map is turned. The map that is drawn writes it, [MapCompass] shows it. */
+/**
+ * How far the full-screen map is turned. The map that is drawn writes it, [MapCompass] shows it.
+ */
 @Stable
 class MapTurn {
     /** The direction at the top of the map in degrees clockwise from north, 0 to 360. */
@@ -41,8 +43,8 @@ class MapTurn {
 
 /**
  * The compass at the top end of the full-screen map, opposite the close button ([MapButton]): its
- * needle points north, and a tap turns the map back there. Only while the map is turned. It stands in
- * for MapLibre's own compass, which knows neither the system bars nor right to left.
+ * needle points north, and a tap turns the map back there. Only while the map is turned. It stands
+ * in for MapLibre's own compass, which knows neither the system bars nor right to left.
  */
 @Composable
 internal fun MapCompass(turn: MapTurn, modifier: Modifier = Modifier) {

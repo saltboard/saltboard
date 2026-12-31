@@ -16,9 +16,9 @@ private const val CLEAR_TIMEOUT_MS = 5_000L
 
 /**
  * Deletes MapLibre's ambient tile cache: the cached tiles around past activities would
- * otherwise show where the user trained after sign-out, "Clear saved data" or "Reset to defaults". Runs on the
- * main thread (OfflineManager is UI-thread only), waits at most [CLEAR_TIMEOUT_MS] and never throws.
- * Returns whether MapLibre says that the tiles are gone.
+ * otherwise show where the user trained after sign-out, "Clear saved data" or "Reset to defaults".
+ * Runs on the main thread (OfflineManager is UI-thread only), waits at most [CLEAR_TIMEOUT_MS] and
+ * never throws. Returns whether MapLibre says that the tiles are gone.
  */
 suspend fun clearMapTileCache(context: Context): Boolean {
     val appContext = context.applicationContext

@@ -21,9 +21,10 @@ import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * App font: Roboto Flex (variable, SIL Open Font License 1.1), bundled in `res/font/roboto_flex.ttf`
- * so it works offline (design.md 2.2). Source: github.com/google/fonts `ofl/robotoflex`
- * (`RobotoFlex[opsz,slnt,wdth,wght].ttf`); the license text ships in `assets/licenses/roboto_flex_OFL.txt`.
+ * App font: Roboto Flex (variable, SIL Open Font License 1.1), bundled in
+ * `res/font/roboto_flex.ttf` so it works offline (design.md 2.2). Source: github.com/google/fonts
+ * `ofl/robotoflex` (`RobotoFlex[opsz,slnt,wdth,wght].ttf`); the license text ships in
+ * `assets/licenses/roboto_flex_OFL.txt`.
  *
  * One variable file serves every weight: each [Font] entry sets the `wght` axis explicitly.
  */
@@ -50,16 +51,16 @@ val SaltboardTypography: Typography = Typography(fontFamily = SaltboardFontFamil
 
 /**
  * The same type scale in the system font, for languages Roboto Flex has no glyphs for (Arabic,
- * Chinese, Japanese, Korean, Sinhala, Tamil): a whole line in one family (Noto Naskh/Sans Arabic, Noto
- * Sans CJK, …) instead of the letters falling back next to Roboto Flex digits and Latin names
+ * Chinese, Japanese, Korean, Sinhala, Tamil): a whole line in one family (Noto Naskh/Sans Arabic,
+ * Noto Sans CJK, …) instead of the letters falling back next to Roboto Flex digits and Latin names
  * (ux-i18n.md 2.2, 2.3, 2.4).
  */
 val SaltboardSystemTypography: Typography = Typography(fontFamily = FontFamily.Default)
 
 /**
- * [SaltboardSystemTypography] for Sinhala and Tamil, whose vowel signs stand far above and below the
- * letters ("ක්‍රි", "ணூ"): no line is lower than [TALL_LINE] of its letters, so the signs of two
- * lines never touch, in the largest sizes either (ux-i18n.md 2.4).
+ * [SaltboardSystemTypography] for Sinhala and Tamil, whose vowel signs stand far above and below
+ * the letters ("ක්‍රි", "ணூ"): no line is lower than [TALL_LINE] of its letters, so the signs of
+ * two lines never touch, in the largest sizes either (ux-i18n.md 2.4).
  */
 val SaltboardTallTypography: Typography = SaltboardSystemTypography.mapRoles(
     heading = TextStyle::withTallLine,
@@ -84,7 +85,10 @@ private val SYSTEM_FONT_LANGUAGES =
 /** Languages with vowel signs far above and below the letters ([SaltboardTallTypography]). */
 private val TALL_LANGUAGES = setOf("si", "ta")
 
-/** Chinese, Japanese and Korean: text whose lines may end between any two characters ([cjkTypography]). */
+/**
+ * Chinese, Japanese and Korean: text whose lines may end between any two characters
+ * ([cjkTypography]).
+ */
 private val CJK_LANGUAGES = setOf("zh", "ja", "ko")
 
 /** Languages whose line breaker can keep phrases together (Android 13+: Japanese; 15+: Korean). */
@@ -116,8 +120,8 @@ private val CJK_TYPOGRAPHY = ConcurrentHashMap<String, Typography>()
  * - strict line breaking (no line starts with `。`, `、`, `）` or a small kana), balanced lines for
  *   headings and titles, and in Japanese phrase-based breaks for headings and labels, so a short
  *   label never splits inside a word;
- * - Korean has spaces, so phrase-based breaks, which end a line only there, hold for all of its text
- *   (Android 15+; an older version may end a line between two syllables).
+ * - Korean has spaces, so phrase-based breaks, which end a line only there, hold for all of its
+ *   text (Android 15+; an older version may end a line between two syllables).
  */
 internal fun cjkTypography(locale: Locale): Typography {
     val textLocale = LocaleList(cjkTextLocale(locale).toLanguageTag())
@@ -175,9 +179,10 @@ fun TextStyle.tabularNumbers(): TextStyle = copy(fontFeatureSettings = "tnum")
 
 /**
  * Hero/metric number style: the **emphasized** role of the same size (M3 Expressive), tabular
- * figures and weight 600 (design.md 2.2). Use with displayMedium (Today hero), displaySmall (card hero),
- * headlineMedium (totals) or headlineSmall (tiles); callers keep writing `typography.displaySmall.metricNumber()`.
- * A style that matches no role (e.g. already customised) keeps its own metrics and only gets `tnum` + 600.
+ * figures and weight 600 (design.md 2.2). Use with displayMedium (Today hero), displaySmall (card
+ * hero), headlineMedium (totals) or headlineSmall (tiles); callers keep writing
+ * `typography.displaySmall.metricNumber()`. A style that matches no role (e.g. already customised)
+ * keeps its own metrics and only gets `tnum` + 600.
  */
 fun TextStyle.metricNumber(): TextStyle {
     val emphasized = emphasizedRoles.firstOrNull { (base, _) -> base.fontSize == fontSize }?.second

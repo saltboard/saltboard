@@ -8,8 +8,8 @@ import androidx.compose.runtime.Immutable
 import io.github.saltboard.data.model.ColorStyle
 
 /**
- * Every colour that depends on the [ColorStyle], for one theme. [SaltboardTheme] picks one bundle and
- * hands its parts out, so no screen, chart or component asks which style is on.
+ * Every colour that depends on the [ColorStyle], for one theme. [SaltboardTheme] picks one bundle
+ * and hands its parts out, so no screen, chart or component asks which style is on.
  *
  * @property scheme the page, bars and buttons, unless they follow the wallpaper.
  * @property lines the edges of cards and the grid lines of charts.

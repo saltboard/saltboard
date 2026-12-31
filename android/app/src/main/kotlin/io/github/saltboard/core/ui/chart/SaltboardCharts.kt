@@ -63,8 +63,9 @@ data class ChartReferenceLine(
 )
 
 /**
- * A value that holds over [xRange] (X units), such as the median of a year. The chart draws only its
- * line: a number would lie on the points around it, so the card writes the values under the chart.
+ * A value that holds over [xRange] (X units), such as the median of a year. The chart draws only
+ * its line: a number would lie on the points around it, so the card writes the values under the
+ * chart.
  */
 @Immutable
 data class ChartLevel(val xRange: ClosedFloatingPointRange<Double>, val value: Double)
@@ -74,8 +75,8 @@ data class ChartLevel(val xRange: ClosedFloatingPointRange<Double>, val value: D
 /**
  * Line chart of [y] against [x] (e.g. HR over elapsed minutes). [x] must be ascending.
  *
- * @param color line color; defaults to `SaltboardTheme.colors.seriesSteps` (pass the activity color on
- *   activity charts).
+ * @param color line color; defaults to `SaltboardTheme.colors.seriesSteps` (pass the activity color
+ *   on activity charts).
  * @param areaFill gradient fill 20% -> 0% under the line (design.md: HR charts only).
  * @param xRange fixed X range (e.g. 0..24 h); defaults to the data range.
  * @param xLabels X axis labels; when null, 3-4 clean values of the X range are shown.

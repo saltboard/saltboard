@@ -13,15 +13,18 @@ import kotlin.math.hypot
 import kotlin.math.sin
 
 /*
- * The outlines of the sport scenes. The data holds the points of each shape; between them the outline
- * is a curve, so a sun is round and a wave smooth in an image 1080 px wide without more points.
- * `curved` in design/sport-art/out.py draws the same curves for the previews.
+ * The outlines of the sport scenes. The data holds the points of each shape; between them the
+ * outline is a curve, so a sun is round and a wave smooth in an image 1080 px wide without more
+ * points. `curved` in design/sport-art/out.py draws the same curves for the previews.
  */
 
 /** An outline that turns more than this (radians) at a point has a corner there. */
 private const val CORNER = 40f / 180f * PI.toFloat()
 
-/** An edge that a curve would leave by more than this (viewport units) is a straight one, as on an arm. */
+/**
+ * An edge that a curve would leave by more than this (viewport units) is a straight one, as on an
+ * arm.
+ */
 private const val BULGE = 0.2f
 
 /** The same for the landscape, outlines at least [LARGE] wide, whose points are farther apart. */
@@ -29,8 +32,8 @@ private const val LARGE_BULGE = 0.6f
 private const val LARGE = 150f
 
 /**
- * From one point of an outline to the next one, [to]: a curve with the handles [out] and [into], or a
- * [straight] line, on which the handles lie.
+ * From one point of an outline to the next one, [to]: a curve with the handles [out] and [into], or
+ * a [straight] line, on which the handles lie.
  */
 internal data class OutlineStep(
     val out: Offset,
@@ -40,9 +43,9 @@ internal data class OutlineStep(
 )
 
 /**
- * The rings of the outline [d] of a generated layer. It is `Mx,y`, then for each ring `l` with the steps
- * from point to point, and `m` with the step to the next ring (design/sport-art/out.py `shape`). The
- * numbers are whole tenths, which are added up as such.
+ * The rings of the outline [d] of a generated layer. It is `Mx,y`, then for each ring `l` with the
+ * steps from point to point, and `m` with the step to the next ring (design/sport-art/out.py
+ * `shape`). The numbers are whole tenths, which are added up as such.
  */
 internal fun outlineRings(d: String): List<List<Offset>> {
     var x = 0
@@ -127,8 +130,8 @@ private class Curve(private val points: List<Offset>) {
 }
 
 /**
- * The closed curve through [points]: a circle stays one, and a corner and a long straight edge stay as
- * they are.
+ * The closed curve through [points]: a circle stays one, and a corner and a long straight edge stay
+ * as they are.
  */
 internal fun outlineSteps(points: List<Offset>): List<OutlineStep> {
     val curve = Curve(points)

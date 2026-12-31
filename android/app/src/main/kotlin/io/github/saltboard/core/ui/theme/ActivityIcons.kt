@@ -16,7 +16,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.metric.isRowing
 
-/** Icon of an activity group (design.md 2.1 "Activity colors"; always shown with the group color). */
+/**
+ * Icon of an activity group (design.md 2.1 "Activity colors"; always shown with the group color).
+ */
 fun ActivityGroup.icon(): ImageVector = when (this) {
     ActivityGroup.Run -> Icons.AutoMirrored.Filled.DirectionsRun
     ActivityGroup.Bike -> Icons.AutoMirrored.Filled.DirectionsBike

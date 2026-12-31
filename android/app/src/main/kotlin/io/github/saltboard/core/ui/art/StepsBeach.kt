@@ -66,7 +66,9 @@ private object BeachPaths {
 
 private fun String.toPath(): Path = PathParser().parsePathString(this).toPath()
 
-/** A scene in one theme, ready to draw: the layers back to front and the colour of the footprints. */
+/**
+ * A scene in one theme, ready to draw: the layers back to front and the colour of the footprints.
+ */
 private class BeachDrawing(val layers: List<Pair<Path, Brush>>, val footprint: Brush)
 
 private fun beachDrawing(scene: BeachScene, dark: Boolean): BeachDrawing {

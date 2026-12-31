@@ -19,8 +19,9 @@ import androidx.compose.ui.layout.ContentScale
 /*
  * M3E container transform between screens (design.md §2.4): a list row grows into the screen it
  * opens and shrinks back into it on the way back. The navigation layer provides the scopes below
- * (`navigation/SaltboardNavHost.kt`); screens only tag the two containers with [saltboardSharedContainer] and the same key.
- * Without the scopes (previews, tests) the modifier does nothing.
+ * (`navigation/SaltboardNavHost.kt`); screens only tag the two containers with
+ * [saltboardSharedContainer] and the same key. Without the scopes (previews, tests) the modifier
+ * does nothing.
  */
 
 /** The `SharedTransitionLayout` around the NavHost; null outside it. */
@@ -30,8 +31,8 @@ val LocalSaltboardSharedTransitionScope = staticCompositionLocalOf<SharedTransit
 val LocalSaltboardNavAnimatedVisibilityScope = compositionLocalOf<AnimatedVisibilityScope?> { null }
 
 /**
- * False while a predictive back gesture drives the screen transition: the outgoing screen then shrinks as a
- * card (`PredictiveBackTransform`) instead of folding back into its row.
+ * False while a predictive back gesture drives the screen transition: the outgoing screen then
+ * shrinks as a card (`PredictiveBackTransform`) instead of folding back into its row.
  */
 val LocalSaltboardSharedTransitionsEnabled = compositionLocalOf { true }
 
@@ -40,9 +41,9 @@ fun activityContainerKey(activityId: Long): Any = "activity-container-$activityI
 
 /**
  * Marks this layout as one end of a container transform with [key]. The bounds move with the motion
- * scheme's default spatial spring; the content is laid out at its own size and scaled into the moving
- * bounds (top-aligned, filling the width), so a full screen is never re-measured at row size. While the
- * transition runs the container is clipped to [shape].
+ * scheme's default spatial spring; the content is laid out at its own size and scaled into the
+ * moving bounds (top-aligned, filling the width), so a full screen is never re-measured at row
+ * size. While the transition runs the container is clipped to [shape].
  */
 @Composable
 fun Modifier.saltboardSharedContainer(

@@ -117,7 +117,10 @@ enum class SportMotif(val accent: GlyphAccent) {
         }
 
     companion object {
-        /** Maps a Garmin `typeKey` (e.g. `wakesurfing`, `kiteboarding_v2`, `trail_running`) to its motif; null = no art. */
+        /**
+         * Maps a Garmin `typeKey` (e.g. `wakesurfing`, `kiteboarding_v2`, `trail_running`) to its
+         * motif; null = no art.
+         */
         fun fromTypeKey(typeKey: String?): SportMotif? {
             val k = typeKey.orEmpty().lowercase()
             return when {
@@ -175,7 +178,8 @@ enum class SportMotif(val accent: GlyphAccent) {
                 // Racket sports: table tennis before tennis; paddle tennis is padel's family.
                 "table_tennis" in k || "ping_pong" in k -> TableTennis
 
-                "padel" in k || "paddelball" in k || "platform_tennis" in k || "paddle_tennis" in k ->
+                "padel" in k || "paddelball" in k ||
+                    "platform_tennis" in k || "paddle_tennis" in k ->
                     Padel
 
                 "pickleball" in k -> Pickleball
@@ -204,7 +208,8 @@ enum class SportMotif(val accent: GlyphAccent) {
 
                 "indoor_cycl" in k || "virtual_ride" in k || "indoor_bik" in k -> IndoorBike
 
-                "mountain_bik" in k || "e_bike_mountain" in k || "mtb" in k || "downhill_bik" in k -> Mtb
+                "mountain_bik" in k || "e_bike_mountain" in k ||
+                    "mtb" in k || "downhill_bik" in k -> Mtb
 
                 "gravel" in k || "cyclocross" in k -> Gravel
 
@@ -232,9 +237,9 @@ enum class SportMotif(val accent: GlyphAccent) {
         }
 
         /**
-         * Ball games and climbing by the word in [k]. Football is the game with the round ball, golf
-         * the one with clubs. The climbing wall stands indoors, so a key that names another place
-         * ([NO_WALL]) keeps the generic backdrop.
+         * Ball games and climbing by the word in [k]. Football is the game with the round ball,
+         * golf the one with clubs. The climbing wall stands indoors, so a key that names another
+         * place ([NO_WALL]) keeps the generic backdrop.
          */
         private fun ballGameOrWall(k: String): SportMotif? = when {
             "basketball" in k -> Basketball

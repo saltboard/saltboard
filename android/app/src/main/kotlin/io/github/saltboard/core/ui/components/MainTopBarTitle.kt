@@ -143,7 +143,8 @@ internal fun BarTitleBlock(
             },
         verticalArrangement = Arrangement.Center,
     ) {
-        // A title that had to get smaller keeps the height of the full size: no step moves the page.
+        // A title that had to get smaller keeps the height of the full size: no step moves the
+        // page.
         val fullLine = with(LocalDensity.current) { fullTitle(text.title).height.toDp() }
         Row(
             Modifier

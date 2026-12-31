@@ -30,16 +30,20 @@ import org.maplibre.android.maps.MapView
 /**
  * Activity track on an OpenFreeMap basemap (MapLibre Native in an AndroidView, design.md 6).
  *
- * - Cased line in [lineColor], round joins/caps; start = green dot with a white ring, end = checkered-flag disk.
+ * - Cased line in [lineColor], round joins/caps; start = green dot with a white ring, end =
+ *   checkered-flag disk.
  * - Camera fitted to the track with [cameraPadding] and above the credit ([CreditedMap]), max
  *   zoom 17, no animation on first render.
- * - If the style cannot be loaded (offline, no cache), the track is drawn on a plain [fallbackColor] background.
- * - [interactive] = false: no gestures (header map in a scroll view); true: pan/zoom/rotate (full-screen map).
- * - With [runs], the session track is drawn muted ([transitColor]) and each run on top in [lineColor]
- *   ([accentColor] for the highlighted one) with a numbered start marker. [selectedRun] (a run number with GPS)
- *   switches to run scope: only that run, in [lineColor], with its start dot and end flag, camera fitted to it
- *   (ux-activity-extras.md §7, [runMapLook]); a run without GPS keeps the session view. null = session
- *   scope, fit to the whole track ([trackSelection], [cameraBounds]).
+ * - If the style cannot be loaded (offline, no cache), the track is drawn on a plain
+ *   [fallbackColor] background.
+ * - [interactive] = false: no gestures (header map in a scroll view); true: pan/zoom/rotate
+ *   (full-screen map).
+ * - With [runs], the session track is drawn muted ([transitColor]) and each run on top in
+ *   [lineColor] ([accentColor] for the highlighted one) with a numbered start marker. [selectedRun]
+ *   (a run number with GPS) switches to run scope: only that run, in [lineColor], with its start
+ *   dot and end flag, camera fitted to it (ux-activity-extras.md §7, [runMapLook]); a run without
+ *   GPS keeps the session view. null = session scope, fit to the whole track ([trackSelection],
+ *   [cameraBounds]).
  * - [runsAreLaps] (laps, docs/ux-activity-extras.md 2.3): [lapMapLook]. The whole track is
  *   drawn normally and the [runs] stay hidden until one is selected; then the track is muted
  *   ([transitColor], thinner) under the selected lap, which gets its own start dot and end flag

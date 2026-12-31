@@ -33,8 +33,9 @@ import kotlin.math.sin
 
 /*
  * Sport art (design.md "Surf art"): flat vector scenes in the "Barrel Shaka" palette of the app
- * icon (deep blue -> aqua water, white foam, amber -> coral sunset), one per [SportMotif]. The geometry is generated (SportArtData.kt); this file only draws it.
- * A scene is painted under one [SceneLight].
+ * icon (deep blue -> aqua water, white foam, amber -> coral sunset), one per [SportMotif]. The
+ * geometry is generated (SportArtData.kt); this file only draws it. A scene is painted under one
+ * [SceneLight].
  * Purely decorative: no semantics, no text on it.
  */
 
@@ -43,8 +44,8 @@ internal sealed interface ArtPaint {
     data class Solid(val argb: Long) : ArtPaint
 
     /**
-     * What a person rides, holds or wears by day: a bright colour, close to those of the sky, the snow
-     * and the sand, with a thin line in the ink of the figure around it ([CONTOUR]).
+     * What a person rides, holds or wears by day: a bright colour, close to those of the sky, the
+     * snow and the sand, with a thin line in the ink of the figure around it ([CONTOUR]).
      */
     data class Outlined(val argb: Long) : ArtPaint
 
@@ -71,8 +72,8 @@ internal sealed interface ArtPaint {
 }
 
 /**
- * What shines on a scene. Each has its own paints, and some shapes are there under one of them only.
- * Which one an image takes is up to its caller ([skyLight]).
+ * What shines on a scene. Each has its own paints, and some shapes are there under one of them
+ * only. Which one an image takes is up to its caller ([skyLight]).
  */
 enum class SceneLight {
     /** The sun high in a blue sky with a few clouds. */
@@ -85,13 +86,15 @@ enum class SceneLight {
     Moon,
 }
 
-/** The paints of a shape under the low sun, the high sun and the moon, null where it is not there. */
+/**
+ * The paints of a shape under the low sun, the high sun and the moon, null where it is not there.
+ */
 @Immutable
 internal class ArtPaints(val light: ArtPaint?, val day: ArtPaint?, val dark: ArtPaint?)
 
 /**
- * One filled shape: its outline ([sceneOutline]) in the scene's viewport and its paint under the low
- * sun ([light]), the moon ([dark]) and the high sun ([day]), null where the shape is not there.
+ * One filled shape: its outline ([sceneOutline]) in the scene's viewport and its paint under the
+ * low sun ([light]), the moon ([dark]) and the high sun ([day]), null where the shape is not there.
  */
 @Immutable
 internal class ArtLayer(
@@ -111,8 +114,8 @@ internal class ArtLayer(
 }
 
 /**
- * A scene: [layers] drawn back to front in a [width] x [height] viewport, and the [parts] among them
- * that the share image may move or leave out. Shapes reach far past the sides.
+ * A scene: [layers] drawn back to front in a [width] x [height] viewport, and the [parts] among
+ * them that the share image may move or leave out. Shapes reach far past the sides.
  */
 @Immutable
 internal class ArtScene(
@@ -142,8 +145,8 @@ private class PreparedScene(val scene: ArtScene, light: SceneLight) {
     val outlined: List<Boolean> = scene.layers.map { it.paint(light) is ArtPaint.Outlined }
 
     /**
-     * The sky of the day, the first layer of a scene outdoors; null in a hall and under another light.
-     * Above the scene its colours go on to the top of the image.
+     * The sky of the day, the first layer of a scene outdoors; null in a hall and under another
+     * light. Above the scene its colours go on to the top of the image.
      */
     val openSky: ArtPaint.Linear? = scene.layers.first().paint(light)
         .takeIf { scene.parts.any { it.kind == ScenePartKind.HighSun } } as? ArtPaint.Linear
@@ -164,10 +167,11 @@ private fun prepared(motif: SportMotif, setting: SceneSetting, light: SceneLight
     }
 
 /**
- * The scene of [motif] in [setting] (docs/ux-art.md §7): a family sport's scene (its environment in the
- * setting and its foreground, SportArtFamilyData.kt), a land sport's own local scene, a water sport's
- * scene with the paints and the far shore of the setting's water, or the tropical scene unchanged.
- * A place that the person chose has to be one of the sport's own ([scenePlaces]). It holds what is there under every light ([ArtScene.under]).
+ * The scene of [motif] in [setting] (docs/ux-art.md §7): a family sport's scene (its environment in
+ * the setting and its foreground, SportArtFamilyData.kt), a land sport's own local scene, a water
+ * sport's scene with the paints and the far shore of the setting's water, or the tropical scene
+ * unchanged. A place that the person chose has to be one of the sport's own ([scenePlaces]). It
+ * holds what is there under every light ([ArtScene.under]).
  */
 internal fun sportArtScene(motif: SportMotif, setting: SceneSetting): ArtScene {
     require(setting.place == null || setting in scenePlaces(motif)) { "$motif has no $setting" }
@@ -185,7 +189,10 @@ internal fun sportArtScene(motif: SportMotif, setting: SceneSetting): ArtScene {
     return if (shore.isEmpty()) scene else scene.withShore(shore, setting)
 }
 
-/** This water scene with the [shore] of [setting] in the distance, which leaves the lights of its sky whole. */
+/**
+ * This water scene with the [shore] of [setting] in the distance, which leaves the lights of its
+ * sky whole.
+ */
 private fun ArtScene.withShore(shore: List<ArtLayer>, setting: SceneSetting): ArtScene {
     val parts = parts.map { part ->
         part.copy(
@@ -231,30 +238,35 @@ private class OvalBrush(private val paint: ArtPaint.Radial) : ShaderBrush() {
     }
 }
 
-/** The parts of a scene that the share image may move or leave out (main thread only, like composition). */
+/**
+ * The parts of a scene that the share image may move or leave out (main thread only, like
+ * composition).
+ */
 internal fun sportSceneParts(
     motif: SportMotif,
     setting: SceneSetting,
     light: SceneLight,
 ): List<ScenePart> = prepared(motif, setting, light).scene.parts
 
-/** A piece of the image, [box] in pixels with [shape], behind which the scene is one plain colour. */
+/**
+ * A piece of the image, [box] in pixels with [shape], behind which the scene is one plain colour.
+ */
 data class SceneCover(val box: SceneBox, val shape: Shape)
 
 /**
- * The scene of [motif] as a full backdrop (the share image, docs/ux-activity-extras.md 3.2). The whole
- * viewport fills the rows of [placement] at its scale, and each of the scene's parts stands where the
- * placement puts it or is left out. Above the scene its top row (sky) and below it its bottom row
- * (sea, sand, road or hills) are stretched to the edges, so the backdrop has no seams for any scene.
- * The scene is cut at a whole pixel row above its bottom: the layers end together a little below the
- * viewport, and there the anti-aliased edge of each would let the layers behind it show through as a
- * hairline.
+ * The scene of [motif] as a full backdrop (the share image, docs/ux-activity-extras.md 3.2). The
+ * whole viewport fills the rows of [placement] at its scale, and each of the scene's parts stands
+ * where the placement puts it or is left out. Above the scene its top row (sky) and below it its
+ * bottom row (sea, sand, road or hills) are stretched to the edges, so the backdrop has no seams
+ * for any scene. The scene is cut at a whole pixel row above its bottom: the layers end together a
+ * little below the viewport, and there the anti-aliased edge of each would let the layers behind it
+ * show through as a hairline.
  *
- * Behind [covers] (the text panel and the pill) lies only the stretched sky ([skyBehind]) or ground, so
- * that no foam, line or peak shines through under the text. By day the sky runs from the top of the
- * image to the horizon, with [clouds] above the scene. [setting] picks the local scene (docs/ux-art.md §7). [placement] and [covers] are read
- * while drawing, when the panel and the pill have their places. Decorative: draws nothing for screen
- * readers.
+ * Behind [covers] (the text panel and the pill) lies only the stretched sky ([skyBehind]) or
+ * ground, so that no foam, line or peak shines through under the text. By day the sky runs from the
+ * top of the image to the horizon, with [clouds] above the scene. [setting] picks the local scene
+ * (docs/ux-art.md §7). [placement] and [covers] are read while drawing, when the panel and the pill
+ * have their places. Decorative: draws nothing for screen readers.
  */
 @Composable
 fun SportArtBackdrop(
@@ -295,7 +307,9 @@ fun SportArtBackdrop(
     }
 }
 
-/** The line around an [ArtPaint.Outlined] shape (viewport units); the shape covers its inner half. */
+/**
+ * The line around an [ArtPaint.Outlined] shape (viewport units); the shape covers its inner half.
+ */
 private val CONTOUR = Stroke(width = 1.5f, join = StrokeJoin.Round)
 
 /** The [sky] of the scene at [place], stretched up to the top of the image. */
@@ -329,7 +343,9 @@ private fun DrawScope.drawScene(prepared: PreparedScene, place: ScenePlacement, 
         }
     }
 
-/** The scene's top row ([sky]) or its bottom row, without its parts, stretched over the [rows] (px). */
+/**
+ * The scene's top row ([sky]) or its bottom row, without its parts, stretched over the [rows] (px).
+ */
 private fun DrawScope.drawEdgeRow(
     prepared: PreparedScene,
     place: ScenePlacement,
@@ -348,13 +364,15 @@ private fun DrawScope.drawEdgeRow(
     }
 }
 
-/** Height (viewport units) of the top and bottom rows [SportArtBackdrop] stretches past the scene. */
+/**
+ * Height (viewport units) of the top and bottom rows [SportArtBackdrop] stretches past the scene.
+ */
 private const val SCENE_EDGE_ROW = 0.5f
 
 /**
- * The list-row accent inside an activity glyph: a small band at the bottom of the glyph container (water, a lane rope,
- * hills or a road) in the activity [color]. It stays below the icon (which spans 25-75% of the height), so the icon
- * keeps its contrast.
+ * The list-row accent inside an activity glyph: a small band at the bottom of the glyph container
+ * (water, a lane rope, hills or a road) in the activity [color]. It stays below the icon (which
+ * spans 25-75% of the height), so the icon keeps its contrast.
  */
 fun DrawScope.drawGlyphAccent(accent: GlyphAccent, color: Color, foam: Color) {
     val w = size.width

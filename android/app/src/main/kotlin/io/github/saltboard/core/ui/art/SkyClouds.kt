@@ -9,7 +9,10 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
 
-/** A cloud of the day in pixels of the image: [width] wide around [x], its flat foot at the row [foot]. */
+/**
+ * A cloud of the day in pixels of the image: [width] wide around [x], its flat foot at the row
+ * [foot].
+ */
 data class SkyCloud(val x: Float, val foot: Float, val width: Float) {
     /** All that is painted of it. */
     val box: SceneBox
@@ -19,8 +22,8 @@ data class SkyCloud(val x: Float, val foot: Float, val width: Float) {
 private val cloudPaths: List<Path> by lazy { CLOUD_SHAPES.map(::sceneOutline) }
 
 /**
- * The [clouds] where no scene draws its own: above the map, and in the generic backdrop. They have the
- * two silhouettes of the clouds of the scenes in turn and are a little weaker.
+ * The [clouds] where no scene draws its own: above the map, and in the generic backdrop. They have
+ * the two silhouettes of the clouds of the scenes in turn and are a little weaker.
  */
 internal fun DrawScope.drawClouds(clouds: List<SkyCloud>) = clouds.forEachIndexed { i, cloud ->
     withTransform({

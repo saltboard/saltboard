@@ -202,7 +202,9 @@ internal class BarPlot(
     private val textWidth: Float = (texts.sizes.maxOfOrNull { it?.width ?: 0f } ?: 0f)
         .let { if (it > 0) it + 2 * texts.side else 0f }
 
-    /** One rule for the whole chart: a day without its number would look like a day without data. */
+    /**
+     * One rule for the whole chart: a day without its number would look like a day without data.
+     */
     val showsValues: Boolean = textWidth > 0 && textWidth <= slot - texts.gap
 
     /** The bars grow for their values, down to a narrow gap. */
@@ -223,9 +225,9 @@ internal class BarPlot(
     }
 
     /**
-     * Where the value of the day at [index] stands: at the top of its bar, under the line where that
-     * would cross it, or on top of a bar too low for it. Null without a value, and on every day when
-     * one of them does not fit.
+     * Where the value of the day at [index] stands: at the top of its bar, under the line where
+     * that would cross it, or on top of a bar too low for it. Null without a value, and on every
+     * day when one of them does not fit.
      */
     fun textSpot(index: Int): Rect? {
         val bar = bar(index)
@@ -267,7 +269,8 @@ internal class BarPlot(
 
     /**
      * The line in the parts it is drawn in. Over a bar it takes the colour of the bar's text, so it
-     * is seen there too, and it leaves out a value that stands in its way. A step has a [gap] in px.
+     * is seen there too, and it leaves out a value that stands in its way. A step has a [gap] in
+     * px.
      */
     fun linePieces(gap: Float): List<LinePiece> = lineRuns(gap).flatMap { (run, days) ->
         val pieces = mutableListOf<LinePiece>()

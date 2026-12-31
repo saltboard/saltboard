@@ -42,8 +42,8 @@ fun cardListPadding(): PaddingValues = PaddingValues(
 
 /**
  * One card of the list at [key]: its skeleton while it loads ([loading]; null: nothing), "Couldn't
- * load" with Retry when its own request failed, nothing without data. It takes its place with a fade
- * and the cards under it move, so nothing jumps.
+ * load" with Retry when its own request failed, nothing without data. It takes its place with a
+ * fade and the cards under it move, so nothing jumps.
  */
 fun <T> LazyListScope.cardSection(
     key: String,

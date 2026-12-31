@@ -40,7 +40,8 @@ import io.github.saltboard.core.ui.theme.metricNumber
  * @param onClick null = not tappable (the shape of a loading tile).
  * @param muted draws the number in the quieter text colour: there is no value ("—").
  * @param tone the card: neutral, or the topic's block within the colour budget.
- * @param footer a small chart along the bottom edge, as wide as the card; it brings its own padding.
+ * @param footer a small chart along the bottom edge, as wide as the card; it brings its own
+ *   padding.
  * @param status what the number means: the [StatusLine]s under it.
  */
 @Composable

@@ -30,13 +30,18 @@ import kotlin.math.sin
 import kotlinx.coroutines.isActive
 
 /*
- * The app's loading animation (design.md "Surf art"): a small board riding a wavy line. The wave travels steadily;
- * the board surfs back and forth along it on the motion scheme's slow spatial spring, tilting with the wave's slope.
- * Used only through the wrappers in SaltboardExpressive.kt (SaltboardLoadingIndicator, SaltboardContainedLoadingIndicator, SaltboardRefreshBar,
- * the pull-to-refresh indicator). With "Remove animations" (animator duration scale 0) it shows a still frame.
+ * The app's loading animation (design.md "Surf art"): a small board riding a wavy line. The wave
+ * travels steadily; the board surfs back and forth along it on the motion scheme's slow spatial
+ * spring, tilting with the wave's slope. Used only through the wrappers in SaltboardExpressive.kt
+ * (SaltboardLoadingIndicator, SaltboardContainedLoadingIndicator, SaltboardRefreshBar, the
+ * pull-to-refresh indicator). With "Remove animations" (animator duration scale 0) it shows a still
+ * frame.
  */
 
-/** Shape of the animation: [Bar] spans a full width (background refresh), [Compact] fits a square slot. */
+/**
+ * Shape of the animation: [Bar] spans a full width (background refresh), [Compact] fits a square
+ * slot.
+ */
 enum class SurfWaveStyle { Bar, Compact }
 
 private const val WAVE_PERIOD_MS = 1_400L
@@ -47,8 +52,9 @@ private const val TWO_PI = (2 * PI).toFloat()
  *
  * @param color the board and (for [SurfWaveStyle.Bar]) the stretch of wave behind it.
  * @param trackColor the rest of the wave line.
- * @param progress null = indeterminate (animated, indeterminate progress semantics); otherwise a pull fraction
- *   (0..1 raises the wave and the board, above 1 the wave starts to roll). The caller sets semantics then.
+ * @param progress null = indeterminate (animated, indeterminate progress semantics); otherwise a
+ *   pull fraction (0..1 raises the wave and the board, above 1 the wave starts to roll). The caller
+ *   sets semantics then.
  */
 @Composable
 fun SurfWave(
@@ -91,7 +97,10 @@ fun SurfWave(
     }
 }
 
-/** Draws one frame. [phase] in radians, [boardX] 0..1 of the width, [amount] 0..1 of the full wave height. */
+/**
+ * Draws one frame. [phase] in radians, [boardX] 0..1 of the width, [amount] 0..1 of the full wave
+ * height.
+ */
 fun DrawScope.drawSurfWave(
     style: SurfWaveStyle,
     phase: Float,
@@ -141,7 +150,8 @@ fun DrawScope.drawSurfWave(
     // The board: a rounded tail, a pointed nose, tilted with the wave under it.
     val dx = 1.dp.toPx()
     val angle = atan2(waveY(bxPx + dx) - waveY(bxPx - dx), 2 * dx)
-    // Rest the board on the wave: the lowest centre height at which no point of its underside touches the line.
+    // Rest the board on the wave: the lowest centre height at which no point of its underside
+    // touches the line.
     val clearance = stroke / 2 + gap + boardThick / 2
     var by = Float.MAX_VALUE
     for (i in -4..4) {

@@ -27,8 +27,9 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
 
 /*
- * The changes of VO2max in words and the values of its years (docs/ux-fitness-metrics.md section 3),
- * the same on Me and in the detail: medians against medians, which the app calls typical values.
+ * The changes of VO2max in words and the values of its years (docs/ux-fitness-metrics.md section
+ * 3), the same on Me and in the detail: medians against medians, which the app calls typical
+ * values.
  */
 
 /**
@@ -101,9 +102,9 @@ private fun yearsText(change: Change, first: String, last: String, spoken: Boole
 fun vo2YearText(year: Vo2Year): String = Format.digits(year.year.toLong())
 
 /**
- * Under a chart of all years: "Typical value per year", then each year with its value, the values in
- * the card's text colour and the rest in its [quiet] one. The card says it to TalkBack in one text
- * ([vo2YearsText]), so the caller clears the texts of the list.
+ * Under a chart of all years: "Typical value per year", then each year with its value, the values
+ * in the card's text colour and the rest in its [quiet] one. The card says it to TalkBack in one
+ * text ([vo2YearsText]), so the caller clears the texts of the list.
  */
 @Composable
 fun Vo2YearList(

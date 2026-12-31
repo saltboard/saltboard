@@ -103,7 +103,9 @@ data class SaltboardTopicColors(
      * Its badge takes the text colour; its bars and days are in [DataTones].
      */
     val hero: CardTone,
-    /** The strong card of Me: VO2max. As [hero], in the colour of fitness; never both on a screen. */
+    /**
+     * The strong card of Me: VO2max. As [hero], in the colour of fitness; never both on a screen.
+     */
     val fitnessHero: CardTone,
     val data: DataTones,
     private val topics: Map<Topic, TopicColors>,
@@ -115,7 +117,9 @@ data class SaltboardTopicColors(
 
     fun of(topic: Topic): TopicColors = topics.getValue(topic)
 
-    /** The card of an activity of [sport] in the activity list, where the colour names the sport. */
+    /**
+     * The card of an activity of [sport] in the activity list, where the colour names the sport.
+     */
     fun of(sport: ActivityGroup): CardTone = sports.getValue(sport)
 
     /** The strong card of the screen of one activity of [sport], or of joined ones. */

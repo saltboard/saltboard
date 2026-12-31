@@ -34,9 +34,9 @@ import io.github.saltboard.core.ui.theme.cardBorder
 private val MAP_HEIGHT = 260.dp
 
 /**
- * The place of a [TrackMap] among the cards of a page, always of one size: the [map], or while there
- * is none a quiet surface with [placeholder], an icon for a map that did not load. The map takes no
- * gestures, so the page scrolls over it.
+ * The place of a [TrackMap] among the cards of a page, always of one size: the [map], or while
+ * there is none a quiet surface with [placeholder], an icon for a map that did not load. The map
+ * takes no gestures, so the page scrolls over it.
  *
  * @param label what TalkBack reads for the map, or for its loading.
  * @param onOpen opens the map in full screen; a sign in the corner says so. Null for a map that has

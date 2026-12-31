@@ -11,10 +11,10 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * Which light a scene has at a place and a time (docs/ux-art.md 7.7), worked out on the phone. Up to
- * 6 degrees above the horizon photographers call the light of the sun golden, and at 6 degrees below it
- * the civil twilight ends: between the two the sky has the colours of a sunrise or a sunset, above
- * them it is day and below them night.
+ * Which light a scene has at a place and a time (docs/ux-art.md 7.7), worked out on the phone. Up
+ * to 6 degrees above the horizon photographers call the light of the sun golden, and at 6 degrees
+ * below it the civil twilight ends: between the two the sky has the colours of a sunrise or a
+ * sunset, above them it is day and below them night.
  */
 object SkyLight {
     /** From this height of the sun (degrees) on it is day. */
@@ -31,9 +31,9 @@ object SkyLight {
     }
 
     /**
-     * The light at [lat], [lon] at the moment [at]. Without a place ([SceneClassifier.isPlace]) or a
-     * moment the local [clock] decides by the fixed hours of the beach on the Steps card, and without
-     * a clock it is a sunset.
+     * The light at [lat], [lon] at the moment [at]. Without a place ([SceneClassifier.isPlace]) or
+     * a moment the local [clock] decides by the fixed hours of the beach on the Steps card, and
+     * without a clock it is a sunset.
      */
     fun at(lat: Double?, lon: Double?, at: Instant?, clock: LocalTime?): SceneLight = when {
         at != null && lat != null && lon != null && SceneClassifier.isPlace(lat, lon) ->
@@ -45,10 +45,11 @@ object SkyLight {
     }
 
     /**
-     * How high the middle of the sun stands over the horizon at [lat], [lon] (degrees, north and east
-     * positive) at the moment [at]: degrees, negative below the horizon. The low-precision formulas of
-     * the Astronomical Almanac, right to about 0.01 degrees for the sun itself between 1950 and 2050; what
-     * the air bends (0.6 degrees at the horizon, 0.15 at 6 degrees) is left out.
+     * How high the middle of the sun stands over the horizon at [lat], [lon] (degrees, north and
+     * east positive) at the moment [at]: degrees, negative below the horizon. The low-precision
+     * formulas of the Astronomical Almanac, right to about 0.01 degrees for the sun itself between
+     * 1950 and 2050; what the air bends (0.6 degrees at the horizon, 0.15 at 6 degrees) is left
+     * out.
      */
     fun sunHeight(lat: Double, lon: Double, at: Instant): Double {
         val days = (at.toEpochMilli() - NOON_2000_MILLIS) / MILLIS_PER_DAY

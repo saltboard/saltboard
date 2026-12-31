@@ -53,8 +53,8 @@ data class PlotSpan(val left: Float, val right: Float, val rtl: Boolean) {
 
     companion object {
         /**
-         * The plot of a canvas [totalWidth] px wide that leaves [axisWidth] px for the value axis on
-         * the end side and keeps at least [minPlotWidth] px for the plot.
+         * The plot of a canvas [totalWidth] px wide that leaves [axisWidth] px for the value axis
+         * on the end side and keeps at least [minPlotWidth] px for the plot.
          */
         fun of(
             totalWidth: Float,

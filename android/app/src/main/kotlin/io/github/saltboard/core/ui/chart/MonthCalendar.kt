@@ -144,7 +144,9 @@ private fun numberStyle(side: Dp): TextStyle {
     return style.copy(fontSize = size, lineHeight = size, letterSpacing = 0.sp)
 }
 
-/** The style of the weekdays: all smaller where one is wider than its [cell] (Tamil "வெ" at 200 %). */
+/**
+ * The style of the weekdays: all smaller where one is wider than its [cell] (Tamil "வெ" at 200 %).
+ */
 @Composable
 private fun weekdayStyle(names: List<String>, cell: Dp): TextStyle {
     val style = MaterialTheme.typography.labelMedium
@@ -204,7 +206,8 @@ private fun DayCell(
         future -> tone.secondaryContent
         else -> tone.content
     }
-    // Read once, in words. A day to come has nothing to say, and would say it as a part of the card.
+    // Read once, in words. A day to come has nothing to say, and would say it as a part of the
+    // card.
     val opens = if (onOpen != null) {
         Modifier.clip(frame)
             .clickable(onClickLabel = label, role = Role.Button) { onOpen(day.date) }

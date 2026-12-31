@@ -238,10 +238,10 @@ private fun translucentRenderEffect(blurPx: Float, matrix: FloatArray): RenderEf
  * The content area of a screen's Scaffold. Expressive look:
  * `Box(Modifier.fillMaxSize().padding(padding))`, but on a tab the content runs on behind the tab
  * bar, so nothing under a detail that opens or closes changes its size while the bar leaves or
- * returns; the lists get the bar's place as [LocalTranslucentChrome]. Translucent bars: content fills the whole window
- * so it scrolls under the top bar and the floating tab bar, is recorded as a backdrop source, and the
- * top/bottom [padding] is handed to the lists as [LocalTranslucentChrome]. In both looks a focused item
- * stays clear of what the content runs on behind ([ClearOfBars]).
+ * returns; the lists get the bar's place as [LocalTranslucentChrome]. Translucent bars: content
+ * fills the whole window so it scrolls under the top bar and the floating tab bar, is recorded as a
+ * backdrop source, and the top/bottom [padding] is handed to the lists as [LocalTranslucentChrome].
+ * In both looks a focused item stays clear of what the content runs on behind ([ClearOfBars]).
  */
 @Composable
 fun SaltboardScreenContent(

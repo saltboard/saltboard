@@ -316,7 +316,8 @@ internal fun rememberRefLineStyle(): RefLineStyle {
     val measurer = rememberTextMeasurer()
     val color = MaterialTheme.colorScheme.onSurfaceVariant
     val textStyle = MaterialTheme.typography.labelSmall.copy(color = color)
-    // SaltboardCard's container, slightly see-through so the bar under the label still reads as a bar.
+    // SaltboardCard's container, slightly see-through so the bar under the label still reads as a
+    // bar.
     val chip = SaltboardTheme.topics.neutral.container.copy(alpha = REF_LABEL_CHIP_ALPHA)
     val corners = SaltboardTheme.corners
     return remember(measurer, color, textStyle, chip, corners) {
@@ -332,7 +333,10 @@ private val REF_LABEL_PAD_H = 4.dp
 
 private val REF_LABEL_PAD_V = 1.dp
 
-/** Draws [lines], then their labels placed by [placeReferenceLabels] so that close lines' labels never overlap. */
+/**
+ * Draws [lines], then their labels placed by [placeReferenceLabels] so that close lines' labels
+ * never overlap.
+ */
 internal fun DrawScope.drawReferenceLines(
     lines: List<ChartReferenceLine>,
     plot: Rect,

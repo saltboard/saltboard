@@ -57,9 +57,11 @@ const val TRACK_MAP_STAND_IN_TAG = "track-map-stand-in"
  * longest in [accentColor], or a chosen wave alone with its start dot and end flag; the track muted
  * under a lap, or alone for a lap without GPS; with [parts] the tracks of joined sessions and their
  * numbers, all but [selectedPart] muted. No tiles, no network: the image carries no map data, and
- * no basemap unless a test provides a drawn one ([LocalStandInBasemap]). [TrackMap] still draws its map credit over it, so a render shows the credit where
- * and how large the phone shows it. With [turn] (the full-screen map) two fingers turn it as they turn
- * the map, and it is drawn at that bearing with upright numbers; it neither moves nor zooms. Decorative, like the map: the screen labels it.
+ * no basemap unless a test provides a drawn one ([LocalStandInBasemap]). [TrackMap] still draws its
+ * map credit over it, so a render shows the credit where and how large the phone shows it. With
+ * [turn] (the full-screen map) two fingers turn it as they turn the map, and it is drawn at that
+ * bearing with upright numbers; it neither moves nor zooms. Decorative, like the map: the screen
+ * labels it.
  */
 @Composable
 fun TrackMapStandIn(

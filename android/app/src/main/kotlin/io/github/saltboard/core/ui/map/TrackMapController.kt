@@ -57,7 +57,8 @@ internal class TrackMapController(
         ->
         val oldWidth = oldRight - oldLeft
         val resized = (right - left) != oldWidth || (bottom - top) != (oldBottom - oldTop)
-        // Re-fit on rotation/resize only; the first layout is handled by fitCamera(animate = false).
+        // Re-fit on rotation/resize only; the first layout is handled by fitCamera(animate =
+        // false).
         if (resized && styleReady && oldWidth > 0) fitCamera(animate = true)
     }
 
@@ -89,7 +90,9 @@ internal class TrackMapController(
         load(Style.Builder().fromUri(if (newSpec.dark) MapStyles.DARK else MapStyles.LIGHT))
     }
 
-    /** Highlights run [number] (null = none) without reloading the style, and fits the camera to it. */
+    /**
+     * Highlights run [number] (null = none) without reloading the style, and fits the camera to it.
+     */
     fun select(number: Int?) {
         if (released || number == selected) return
         selected = number
@@ -187,11 +190,15 @@ internal class TrackMapController(
             )
         }
         if (s.runs.isNotEmpty()) addRuns(style, s)
-        // Start dot + end flag: of the session without runs, of the selected run in run scope (see applySelection).
+        // Start dot + end flag: of the session without runs, of the selected run in run scope (see
+        // applySelection).
         addStartEnd(style, s)
     }
 
-    /** Runs drawn in order (later on top), the highlighted run last, then all numbered start markers. */
+    /**
+     * Runs drawn in order (later on top), the highlighted run last, then all numbered start
+     * markers.
+     */
     private fun addRuns(style: Style, s: TrackSpec) {
         val ordered = s.runs.inDrawingOrder()
         for (run in ordered) {
@@ -263,7 +270,10 @@ internal class TrackMapController(
         )
     }
 
-    /** Draws the [runMapLook] of the selected run, or with laps the [lapMapLook] of the selected lap. */
+    /**
+     * Draws the [runMapLook] of the selected run, or with laps the [lapMapLook] of the selected
+     * lap.
+     */
     private fun applySelection(style: Style) {
         val s = spec ?: return
         if (s.runsAreLaps) {
@@ -302,7 +312,10 @@ internal class TrackMapController(
         }
     }
 
-    /** Draws [look]: the track plain or dimmed as context, the lap on top, the start dot and end flag. */
+    /**
+     * Draws [look]: the track plain or dimmed as context, the lap on top, the start dot and end
+     * flag.
+     */
     private fun applyLapSelection(style: Style, s: TrackSpec, look: LapMapLook) {
         fun show(layer: String, visible: Boolean) {
             style.getLayer(

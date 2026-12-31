@@ -38,9 +38,9 @@ import kotlin.math.roundToLong
 /**
  * An activity as one line of a card or list, the same on Today and in the activity list: its
  * [glyph], the [title] over the [facts] (start, duration, distance), and the [key] value of its
- * sport with the value's name at the end. Built from the width that text really has: with large text
- * the value goes under the facts where it does not fit beside them, with very large text every item
- * has the whole width: the glyph, the title, each line of the facts, the value and its name.
+ * sport with the value's name at the end. Built from the width that text really has: with large
+ * text the value goes under the facts where it does not fit beside them, with very large text every
+ * item has the whole width: the glyph, the title, each line of the facts, the value and its name.
  *
  * @param facts one line of text each.
  * @param quiet the card's quieter text colour, for the facts and units.
@@ -126,7 +126,9 @@ private data class ActivityTextPolicy(private val onePerLine: Boolean) : Measure
         }
     }
 
-    /** [value] at the end, in the middle of title and facts, or of the facts under a title [over]. */
+    /**
+     * [value] at the end, in the middle of title and facts, or of the facts under a title [over].
+     */
     private fun MeasureScope.placeBeside(
         width: Int,
         title: Placeable,

@@ -67,10 +67,10 @@ enum class DivergingBarStyle {
 }
 
 /**
- * One bar: [weight] is its share of the width (distance or time); [value] is how far above (positive = better,
- * e.g. faster) or below the zero line it is, in the chart unit; null = no bar. [number] is printed under the
- * bar when it is at least 12 dp wide; [directLabel] (e.g. "★ 7:41") sits at its tip; [tooltip] shows while
- * scrubbing.
+ * One bar: [weight] is its share of the width (distance or time); [value] is how far above
+ * (positive = better, e.g. faster) or below the zero line it is, in the chart unit; null = no bar.
+ * [number] is printed under the bar when it is at least 12 dp wide; [directLabel] (e.g. "★ 7:41")
+ * sits at its tip; [tooltip] shows while scrubbing.
  */
 @Immutable
 data class DivergingBar(
@@ -87,13 +87,15 @@ data class DivergingBar(
 data class ChartBackdrop(val x: List<Float>, val y: List<Float>)
 
 /**
- * Bars that grow up and down from a centred zero line (the average), with three gridlines: +[span], zero, -[span]
- * (design.md 5). Bar width follows [DivergingBar.weight]; a bar that leaves the span ends in a point at its edge. Labels: [upLabel] and
- * [downLabel] at the top and bottom start corners, clear of the direct labels ([directionWordX]), [topAxis]/[zeroAxis]/[bottomAxis] at the end edge; in RTL
- * the bars run right → left ([PlotSpan]).
+ * Bars that grow up and down from a centred zero line (the average), with three gridlines: +[span],
+ * zero, -[span] (design.md 5). Bar width follows [DivergingBar.weight]; a bar that leaves the span
+ * ends in a point at its edge. Labels: [upLabel] and [downLabel] at the top and bottom start
+ * corners, clear of the direct labels ([directionWordX]), [topAxis]/[zeroAxis]/[bottomAxis] at the
+ * end edge; in RTL the bars run right → left ([PlotSpan]).
  *
- * A tap shows a bar's tooltip for a moment, a horizontal drag scrubs with it; each newly marked bar ticks.
- * [description] is the TalkBack summary; its actions step through the tooltips ([chartSteps]).
+ * A tap shows a bar's tooltip for a moment, a horizontal drag scrubs with it; each newly marked bar
+ * ticks. [description] is the TalkBack summary; its actions step through the tooltips
+ * ([chartSteps]).
  */
 @Composable
 fun SaltboardDivergingBarChart(
@@ -373,8 +375,8 @@ fun SaltboardDivergingBarChart(
 
 /**
  * The left x of a direction word of [size] at the height [top] that keeps [gap] px from the direct
- * [labels] of the bars: in the start corner, else in the end corner, as far from the value axis; null
- * where neither has room, as a word under a label reads as neither.
+ * [labels] of the bars: in the start corner, else in the end corner, as far from the value axis;
+ * null where neither has room, as a word under a label reads as neither.
  */
 private fun directionWordX(
     size: Size,

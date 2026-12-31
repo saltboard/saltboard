@@ -133,7 +133,8 @@ object CompactLayout {
 }
 
 /**
- * The form of a tile in a row of three ([CompactLayout.tileForm]) or two ([CompactLayout.pairForm]).
+ * The form of a tile in a row of three ([CompactLayout.tileForm]) or two
+ * ([CompactLayout.pairForm]).
  *
  * @param ownRow the tile takes the full width; the tiles stand one under the other.
  * @param titleBelow the label is under the badge, not next to it.
