@@ -53,7 +53,7 @@ class TabBarsRenderTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun theStandardBarStaysAndCoversNothing() = checkEveryTab(settings = "")
+    fun theStandardBarStaysAndCoversNothing() = checkEveryTab("use_translucent_bars=off")
 
     @Test
     fun theTranslucentBarStaysAndCoversNothing() = checkEveryTab("use_translucent_bars=on")

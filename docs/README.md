@@ -41,7 +41,7 @@ repository root.
 | [architecture.md](../android/docs/architecture.md) | Stack, packages, data flow, cache, prefetch and data loading |
 | [patterns.md](../android/docs/patterns.md) | One way to do what several places need, with examples: tests, a Garmin request, the data layer, the parts of a screen, a new card |
 | [design.md](../android/docs/design.md) | Design system: Material 3 Expressive tokens, components, verified M3E APIs |
-| [translucent-bars.md](../android/docs/translucent-bars.md) | The experimental translucent bars look |
+| [translucent-bars.md](../android/docs/translucent-bars.md) | The translucent bars, the default look of the bars (experimental) |
 | [code-quality-tooling.md](../android/docs/code-quality-tooling.md) | ktlint, Kover, rendering the app in tests |
 | [qa-screenshots.md](../android/docs/qa-screenshots.md) | The QA screenshots workflow: any screen with synthetic data, state and settings; its callable render and destinations |
 | [release-signing.md](../android/docs/release-signing.md) | Release key, secrets, rotation |

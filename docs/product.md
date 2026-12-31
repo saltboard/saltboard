@@ -45,7 +45,8 @@ activity, including the track on a map.
 
 ### Navigation
 
-The Material 3 navigation suite (short bar on phones, wide rail on large screens) with
+A floating tab bar, or with Translucent bars off the Material 3 navigation suite (short bar on phones, wide rail on
+large screens), with
 **Today · Trends · Activities · Me** ([ADR 0020](adr/0020-one-trends-tab.md), [ADR 0021](adr/0021-me-tab.md)). Slow
 signals (VO2max, HRV, resting HR, sleep regularity, weight and body composition) sit on Trends, on Me and in the metric
 details, compared with the person's own usual. Settings is a gear in the top bar of Me. Activity detail is pushed
@@ -150,8 +151,8 @@ session of the sport, a menu holds **Join with…** and the link.
 - **Appearance:** Colors (Calm, the default, or Vivid: how strong the colours of cards and charts are; shared images stay
   the same; `android/docs/design.md` §2.1), use wallpaper colors (page, bars and buttons), Illustrations and Surf mode (`ux-art.md` §4), **Arrange Today** (`ux-home.md`
   §4.1), show weight, Translucent bars
-  (experimental, off by default: a floating tab bar and top bars that the content shows through,
-  `android/docs/translucent-bars.md`), Smooth corners (experimental, on by default: every
+  (experimental, on by default: a floating tab bar and top bars that the content shows through,
+  `android/docs/translucent-bars.md`; off gives the standard Material 3 bars), Smooth corners (experimental, on by default: every
   rounded corner drawn with continuous curvature, same radii, except the floating tab bar, which always has circular
   ends; `android/docs/design.md` §2.3). A stored choice is kept.
   - **Show weight** (default on, DataStore `show_weight`), supporting text "Hides weigh-ins everywhere in Saltboard.

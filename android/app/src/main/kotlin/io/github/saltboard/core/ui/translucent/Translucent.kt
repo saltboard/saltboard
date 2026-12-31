@@ -56,8 +56,8 @@ import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.theme.LocalSaltboardLook
 
 /*
- * Translucent bars (experimental look, docs/translucent-bars.md). A backdrop blur without a
- * library:
+ * Translucent bars (the default look of the bars, docs/translucent-bars.md). A backdrop blur
+ * without a library:
  *
  * - Screen content is a backdrop *source* ([SaltboardScreenContent]): it records its drawing into
  *   a GraphicsLayer and registers it in the shell's [TranslucentBackdrop], tagged with the

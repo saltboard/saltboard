@@ -6,11 +6,11 @@ package io.github.saltboard.core.ui.theme
 import androidx.compose.runtime.staticCompositionLocalOf
 
 /**
- * The look of the app's bars. [Expressive] (Material 3 Expressive) is the default and the
- * reference design; [TranslucentBars] is the experimental option from Settings
- * (docs/translucent-bars.md): a floating tab bar and top bars that the content shows through,
- * blurred. It changes nothing but the bars. Read it with [LocalSaltboardLook]; the shell and the
- * top bars switch on it.
+ * The look of the app's bars. [TranslucentBars], the default (docs/translucent-bars.md), is a
+ * floating tab bar and top bars that the content shows through, blurred; [Expressive] is the
+ * standard bars of Material 3 Expressive, for whoever turns "Translucent bars" off in Settings.
+ * Nothing but the bars differs: for everything else Material 3 Expressive is the reference design
+ * in both. Read it with [LocalSaltboardLook]; the shell and the top bars switch on it.
  */
 enum class SaltboardLook {
     Expressive,
@@ -20,4 +20,4 @@ enum class SaltboardLook {
     val isTranslucentBars: Boolean get() = this == TranslucentBars
 }
 
-val LocalSaltboardLook = staticCompositionLocalOf { SaltboardLook.Expressive }
+val LocalSaltboardLook = staticCompositionLocalOf { SaltboardLook.TranslucentBars }

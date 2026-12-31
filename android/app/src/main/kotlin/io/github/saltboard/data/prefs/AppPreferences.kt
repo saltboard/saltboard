@@ -89,8 +89,8 @@ class AppPreferences internal constructor(
     }
 
     /**
-     * Experimental "Translucent bars" look (docs/translucent-bars.md). Off by default
-     * ([DEFAULT_TRANSLUCENT_BARS]); only a stored choice turns it on, and it is kept.
+     * Experimental "Translucent bars" look (docs/translucent-bars.md). On by default
+     * ([DEFAULT_TRANSLUCENT_BARS]); only a stored choice counts, on or off, and it is kept.
      */
     val useTranslucentBars: Flow<Boolean> =
         store.data.map { it[KEY_TRANSLUCENT_BARS] ?: DEFAULT_TRANSLUCENT_BARS }
@@ -284,7 +284,7 @@ class AppPreferences internal constructor(
          */
         val DEFAULT_COLOR_STYLE = ColorStyle.Calm
         const val DEFAULT_DYNAMIC_COLOR = false
-        const val DEFAULT_TRANSLUCENT_BARS = false
+        const val DEFAULT_TRANSLUCENT_BARS = true
         const val DEFAULT_SMOOTH_CORNERS = true
 
         val KEY_COLOR_STYLE = stringPreferencesKey("color_style")

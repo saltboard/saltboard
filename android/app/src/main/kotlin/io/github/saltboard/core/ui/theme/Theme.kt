@@ -42,15 +42,15 @@ import io.github.saltboard.data.model.ColorStyle
  * through [SaltboardCorners.follow] and [LocalSaltboardCorners] is provided, so every rounded
  * corner follows it. [CornerStyle.Circular] leaves the scale untouched.
  *
- * [colorStyle], [look] and [corners] default to the app's defaults (calm colors, standard bars,
- * smooth corners), so previews show what a fresh install shows.
+ * [colorStyle], [look] and [corners] default to the app's defaults (calm colors, translucent
+ * bars, smooth corners), so previews show what a fresh install shows.
  */
 @Composable
 fun SaltboardTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean,
     colorStyle: ColorStyle = ColorStyle.Calm,
-    look: SaltboardLook = SaltboardLook.Expressive,
+    look: SaltboardLook = SaltboardLook.TranslucentBars,
     corners: CornerStyle = CornerStyle.Smooth,
     content: @Composable () -> Unit,
 ) {

@@ -75,14 +75,14 @@ class QaAppSettingsTest {
     @Test
     fun settingsAreParsedAndWritten() {
         val settings = QaAppSettings.parse(
-            "use_translucent_bars=on, units=imperial clock_format=24h,show_weight=OFF",
+            "use_translucent_bars=off, units=imperial clock_format=24h,show_weight=OFF",
         )
-        assertEquals(true, settings["use_translucent_bars"])
+        assertEquals(false, settings["use_translucent_bars"])
         assertEquals("imperial", settings["units"])
         assertEquals(false, settings["show_weight"])
         val preferences = mutablePreferencesOf()
         settings.applyTo(preferences)
-        assertEquals(true, preferences[booleanPreferencesKey("use_translucent_bars")])
+        assertEquals(false, preferences[booleanPreferencesKey("use_translucent_bars")])
         assertEquals("24h", preferences[stringPreferencesKey("clock_format")])
         assertEquals(false, preferences[booleanPreferencesKey("show_weight")])
     }
@@ -140,10 +140,10 @@ class QaAppSettingsTest {
     @Test
     fun experimentalLooksFollowTheAppDefaultsAndCanBeSwitched() {
         val defaults = renderedWith("") { useTranslucentBars.first() to useSmoothCorners.first() }
-        assertEquals(false to true, defaults)
-        val switched = renderedWith("use_translucent_bars=on, use_smooth_corners=off") {
+        assertEquals(true to true, defaults)
+        val switched = renderedWith("use_translucent_bars=off, use_smooth_corners=off") {
             useTranslucentBars.first() to useSmoothCorners.first()
         }
-        assertEquals(true to false, switched)
+        assertEquals(false to false, switched)
     }
 }

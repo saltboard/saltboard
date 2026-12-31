@@ -62,9 +62,10 @@ class MePageRenderTest {
         state: QaState,
         route: Any? = null,
         dataSet: QaDataSet = QaDataSet.TypicalDay,
+        settings: String = "",
     ) {
         val app = SyntheticApp(compose.activity, dataSet, state)
-        app.applySettings(QaStart(TopLevelDestination.Me))
+        app.applySettings(QaStart(TopLevelDestination.Me), settings)
         compose.mainClock.autoAdvance = false
         compose.setContent { SaltboardRoot(app.container, route) }
     }
@@ -78,15 +79,22 @@ class MePageRenderTest {
      * bars of the system, which the test's window has not got.
      */
     @Test
-    fun theTilesAreWholeOnTheFirstScreen() {
-        open(QaState.Loaded)
+    fun theTilesAreWholeOnTheFirstScreen() =
+        assertTilesAreWhole("use_translucent_bars=on", FLOATING_TAB_BAR_DP)
+
+    @Test
+    fun theTilesAreWholeAboveTheStandardTabBar() =
+        assertTilesAreWhole("use_translucent_bars=off", STANDARD_TAB_BAR_DP)
+
+    private fun assertTilesAreWhole(settings: String, tabBarDp: Int) {
+        open(QaState.Loaded, settings = settings)
         compose.settleUntil(SETTLE_STEPS, "the tiles of Me") {
             compose.shows("Dots are estimates", substring = true) &&
                 cards(RESTING_HR).isNotEmpty() && cards(FITNESS_AGE).isNotEmpty()
         }
         val window = compose.onRoot().fetchSemanticsNode().boundsInRoot
         val density = compose.density.density
-        val free = window.height / density - TAB_BAR_DP - SYSTEM_BARS_DP
+        val free = window.height / density - tabBarDp - SYSTEM_BARS_DP
         for (name in listOf(RESTING_HR, FITNESS_AGE)) {
             val bottom = cards(name).minOf { it.boundsInRoot.bottom } / density
             assertTrue("$name ends at $bottom dp of $free", bottom <= free)
@@ -176,8 +184,11 @@ class MePageRenderTest {
         const val RESTING_HR = "Resting heart rate, "
         const val FITNESS_AGE = "Fitness age, 35.4 years"
 
-        /** The tab bar, and the status and gesture bars of a usual phone, in dp. */
-        const val TAB_BAR_DP = 64
+        /** The tab bars, the floating one with its gap to the gesture bar, in dp. */
+        const val STANDARD_TAB_BAR_DP = 64
+        const val FLOATING_TAB_BAR_DP = 72
+
+        /** The status and gesture bars of a usual phone, in dp. */
         const val SYSTEM_BARS_DP = 60
     }
 }

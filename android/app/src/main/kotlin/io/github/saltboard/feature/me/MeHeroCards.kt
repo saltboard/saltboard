@@ -297,9 +297,9 @@ private val TEXT_BUTTON_PADDING = 12.dp
 
 /**
  * Lower than the chart of the detail: the tiles under the card are whole on the first screen of a
- * phone, below its status bar and above the tab bar.
+ * phone, below its status bar and above either tab bar.
  */
-private val VO2_CHART_HEIGHT = 100.dp
+private val VO2_CHART_HEIGHT = 96.dp
 
 /** The height of the bars of the steps. */
 private val BARS_HEIGHT = 72.dp

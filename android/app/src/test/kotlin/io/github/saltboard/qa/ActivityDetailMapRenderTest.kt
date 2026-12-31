@@ -20,6 +20,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.map.MapEngine
 import io.github.saltboard.core.ui.map.TRACK_MAP_STAND_IN_TAG
+import io.github.saltboard.core.ui.session.PAGE_PART_TAG
 import io.github.saltboard.di.AppContainer
 import io.github.saltboard.feature.activitydetail.SCOPE_CHIPS_TAG
 import io.github.saltboard.navigation.ActivityDetailRoute
@@ -114,6 +115,32 @@ class ActivityDetailMapRenderTest {
         compose.onNodeWithTag("${SCOPE_CHIPS_TAG}3").assertIsNotSelected()
     }
 
+    @Test
+    fun aPartIsClearOfTheTranslucentTopBar() = assertPartIsClear("use_translucent_bars=on")
+
+    @Test
+    fun aPartIsClearOfTheStandardTopBar() = assertPartIsClear("use_translucent_bars=off")
+
+    @Test
+    @Config(fontScale = 2f)
+    fun aPartIsClearOfTheTranslucentTopBarThatLeaves() =
+        assertPartIsClear("use_translucent_bars=on")
+
+    @Test
+    @Config(fontScale = 2f)
+    fun aPartIsClearOfTheStandardTopBarThatLeaves() = assertPartIsClear("use_translucent_bars=off")
+
+    /** A part that a render scrolls to stands right under the chips, which stay in sight. */
+    private fun assertPartIsClear(settings: String) {
+        open(QaDataSet.RoadRide, settings)
+        QaScroller(compose, compose::settle).scrollTo(QaScroll.parse("charts"))
+        val chips = compose.onNodeWithTag(SCOPE_CHIPS_TAG).fetchSemanticsNode().boundsInRoot
+        val charts = compose.onNodeWithTag("${PAGE_PART_TAG}charts", useUnmergedTree = true)
+            .fetchSemanticsNode().positionInRoot.y
+        val gap = (charts - chips.bottom) / compose.density.density
+        assertTrue("$gap dp under the chips", gap in -1f..MOST_GAP_DP)
+    }
+
     /** Every part of the page can be scrolled to, for the renders. */
     @Test
     fun thePartsOfThePageHaveKeys() {
@@ -193,9 +220,9 @@ class ActivityDetailMapRenderTest {
     }
 
     /** Draws the detail of [dataSet]'s newest activity as the QA job does, and lets it load. */
-    private fun open(dataSet: QaDataSet) {
+    private fun open(dataSet: QaDataSet, settings: String = "") {
         val app = SyntheticApp(compose.activity, dataSet)
-        app.applySettings(QaStart(TopLevelDestination.Activities))
+        app.applySettings(QaStart(TopLevelDestination.Activities), settings)
         val route = ActivityDetailRoute(app.account.activities.first().id)
         compose.mainClock.autoAdvance = false
         compose.setContent { SaltboardRoot(app.container, route) }
@@ -230,5 +257,8 @@ class ActivityDetailMapRenderTest {
 
     private companion object {
         const val SETTLE_STEPS = 60
+
+        /** The first line of the page stands so far under the top bar, or less. */
+        const val MOST_GAP_DP = 8f
     }
 }

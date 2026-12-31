@@ -101,7 +101,7 @@ class SettingsViewModelTest {
 
         vm.setColorStyle(ColorStyle.Vivid)
         vm.setUseDynamicColor(false)
-        vm.setUseTranslucentBars(true)
+        vm.setUseTranslucentBars(false)
         vm.setUseSmoothCorners(false)
         vm.setSurfArt(false)
         vm.setSurfMode(true)
@@ -112,7 +112,7 @@ class SettingsViewModelTest {
         val saved = SettingsUiState(
             colorStyle = ColorStyle.Vivid,
             useDynamicColor = false,
-            useTranslucentBars = true,
+            useTranslucentBars = false,
             useSmoothCorners = false,
             surfMode = true,
             showWeight = false,
@@ -122,7 +122,7 @@ class SettingsViewModelTest {
         assertEquals(saved, vm.state.first { it == saved })
         assertEquals(ColorStyle.Vivid, preferences.colorStyle.first())
         assertFalse(preferences.useDynamicColor.first())
-        assertTrue(preferences.useTranslucentBars.first())
+        assertFalse(preferences.useTranslucentBars.first())
         assertFalse(preferences.useSmoothCorners.first())
         assertFalse(preferences.surfArt.first())
         assertEquals(ClockFormat.TwentyFourHour, preferences.clockFormat.first())

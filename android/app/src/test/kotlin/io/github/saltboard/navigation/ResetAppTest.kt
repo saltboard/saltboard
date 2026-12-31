@@ -75,7 +75,7 @@ class ResetAppTest {
     @Test
     fun todayOpensWithTheDefaultsAndNothingBehindIt() {
         val app = open(
-            "color_style=vivid,use_translucent_bars=on,show_weight=off,today_hidden=sleep," +
+            "color_style=vivid,use_translucent_bars=off,show_weight=off,today_hidden=sleep," +
                 "clock_format=24h,units=metric",
         )
         val sports = ActivityFilter(types = setOf("running"))
@@ -90,7 +90,7 @@ class ResetAppTest {
         with(app.container.preferences) {
             runBlocking {
                 assertEquals(ColorStyle.Calm, colorStyle.first())
-                assertFalse(useTranslucentBars.first())
+                assertTrue(useTranslucentBars.first())
                 assertTrue(showWeight.first())
                 assertEquals(TodayArrangement.Default, todayArrangement.first())
             }

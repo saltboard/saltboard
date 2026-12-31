@@ -1,7 +1,8 @@
 # Translucent bars (experimental look)
 
-An experimental look of the bars, off by default (Settings → Appearance → "Translucent bars (experimental)"; ADR 0019).
-Material 3 Expressive is the default and the reference design (`design.md`); with the switch off nothing below is active.
+The default look of the bars, marked experimental, with a switch to turn it off (Settings → Appearance → "Translucent bars
+(experimental)"; ADR 0023). With the switch off the app has the standard Material 3 Expressive bars, which are complete and
+tested too, and nothing below is active. For everything except the bars Material 3 Expressive is the reference design (`design.md`).
 The switch is stored in DataStore (`AppPreferences.useTranslucentBars`, key `use_translucent_bars`): only a stored choice
 counts, on or off, and nothing is written for a person who never chose. It applies at once and changes two things and
 nothing else: the bottom tab bar floats above the content, translucent and blurred, and the top bars are translucent too,
@@ -34,14 +35,17 @@ is the floating tab bar (`FloatingTabBar`).
 | Translucent material | One material for the top bars and the floating tab bar, in both themes. The content under a bar is redrawn from the recorded content layers into the element's own backdrop `GraphicsLayer`, which carries a `RenderEffect` chain: blur 30 dp, saturation ×1.6 and a luminosity band that keeps 74 % of the content's brightness range (26–100 % of white in light, 0–74 % in dark), narrowed only as far as section 3 needs it. A milky `surface` tint of 65 % lies on top, so about 26 % of the content shows through: its colours show clearly and its text is a smudge. Flat: no highlight or refraction. The bars differ in their shape, and in the edge and shadow of the tab bar | `TranslucentBackground`, `TranslucentMaterial` |
 | Edge | A line of 0.5 dp, rounded up to whole pixels and so never below 1 px, 65 % of the way from `outline` to `outlineVariant` (in Calm about `#9CA6A3` in light and `#586260` in dark). It is decoration: labels, icons and the pill say what the tabs are, so it does not reach 3:1. The same with blur and without. With "High contrast text" or increased contrast (Android 14, from "Medium" on) it is the 1 dp `outline` that cards get then, too (design.md §2.1), and the bar is opaque, so that this edge reaches 3:1 | `FloatingTabBarDefaults.EdgeWidth`, `TranslucentMaterial.edgeColor`, `SaltboardTheme.cardBorder` |
 | Shadow | The floating capsule casts a soft drop shadow visible all around it (above and at the sides too), as M3's floating elements (floating toolbar, FAB: elevation level 3) pair two shadows: **ambient** blur 24 dp, offset 4 dp down, black at 18 % (light) / 40 % (dark), and **key** blur 4 dp, offset 1 dp down, black at 10 % / 24 %. Light theme: clearly visible over light content; dark theme: subtle, the capsule's tonal contrast does most of the separation. The same without blur; no bevel or sheen. Drop shadows with fixed colours (`Modifier.dropShadow`), not an elevation shadow: the platform scales an elevation shadow's colours by the theme's `ambientShadowAlpha` / `spotShadowAlpha` (about 4 % and 19 %) and casts it mostly below the element, so a soft one disappears over a light screen. The capsule is opaque to its shadow, through the backdrop copy with blur and through the tint without, so the shadow never shows under the labels | `FloatingTabBarDefaults.ambientShadow`, `keyShadow` |
-| Reduced transparency | Opaque: plain `surface` without blur, in both bars, with the same lens, edge and shadow. Without blur even a faint trace of the content would be sharp and shade the titles and the names of the tabs. Used with Battery Saver, One UI "Reduce transparency and blur", "High contrast text" or increased contrast (Android 14, from "Medium" on); the bars listen to all of them while they are shown, and only then, so a switch in the quick settings takes effect at once, in both directions. **Not** gated on cross-window blur (`WindowManager.isCrossWindowBlurEnabled`): that is about blurring other windows behind ours, and some devices (One UI) report it off. The material is an in-app `RenderEffect`, which every hardware-rendered window draws | `translucentQuality`, `rememberTranslucentQuality` |
+| Reduced transparency | Opaque: plain `surface` without blur, in both bars, with the same lens, edge and shadow. Without blur even a faint trace of the content would be sharp and shade the titles and the names of the tabs. Used with Battery Saver, One UI "Reduce transparency and blur", "High contrast text" or increased contrast (Android 14, from "Medium" on); the bars listen to all of them while they are shown, and only then, so a switch in the quick settings takes effect at once, in both directions. **Not** gated on cross-window blur (`WindowManager.isCrossWindowBlurEnabled`): that is about blurring other windows behind ours, and some devices (One UI) report it off. The material is an in-app `RenderEffect`, which every hardware-rendered window draws and every supported Android version has (API 31 is the `minSdk`, ADR 0009) | `translucentQuality`, `rememberTranslucentQuality` |
 | Corners | The bar, its shadow, edge and clip, the lens and the tabs' press ripple always have circular ends, whatever "Smooth corners" says (design.md §2.3), because on a 64 dp capsule the smooth outline makes the middle of the bar read thick and the lens's 4 dp inset from the rim look uneven at the ends; with circular ends the lens stays concentric with the bar | `FloatingTabBarDefaults.Corners`, `FloatingTabBarShapeTest` |
 | Content layer | Unchanged: cards stay solid M3E surfaces, charts, data colours, activity colours, sport art and the surf wave are untouched (nothing translucent in the content layer) | – |
 
 Not done (by design or platform limits): refraction and specular highlights (a 3D bevel is at odds with M3E), adaptive light/dark flipping of small bars by the content's brightness (the tint follows the app
 theme, which keeps the label colours fixed), a search tab or accessory in the tab bar,
-translucent chrome over the activity map (MapLibre renders into a `SurfaceView` that cannot be sampled; the detail screen keeps
-its M3E header), and inset partial sheets.
+and inset partial sheets.
+
+**The map of an activity** scrolls under the translucent top bar like every other card. MapLibre draws into a `TextureView`
+(`TrackMap`), which is drawn with the page and so is part of the recorded content; a `SurfaceView` would not be. The renders
+show a stand-in in its place, so the real map under the bar is a check on a phone.
 
 ## 3. Legibility and accessibility
 
@@ -103,7 +107,7 @@ the wrappers return the exact M3E defaults.
 
 ## 5. Device checklist
 
-Today, Trends, Activities, metric detail and Settings in light and dark, dynamic colour on and off: cards
+Today, Trends, Activities, an activity with a map, metric detail and Settings in light and dark, dynamic colour on and off: cards
 visibly blur under the top bar and the tab bar, which look like one material: white milk (light) / smoky glass (dark, no
 white haze); colours under both show clearly, text only as a smudge that leaves the title, the subtitle and the labels
 easy to read; the tab bar's thin, quiet edge and soft shadow set it apart from light and dark cards; the selected tab has an opaque `primary`
