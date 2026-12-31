@@ -11,7 +11,8 @@ name: README screenshots
 # render (docs/screenshots/changes.py).
 #
 # settings -> render -> prepare -> publish:
-# - `settings` (read-only) checks the text and turns docs/screenshots/sets.json into the settings of the render.
+# - `settings` (read-only) checks the text, works out the day that the images show, the third-last one of the month before,
+#   and turns docs/screenshots/sets.json into the settings of the render. Only here, so a run over midnight has one day.
 # - `render` (read-only, no secrets) is the callable qa-render.yml: the only job that runs the app's build and code, and
 #   the only one with a cache: it takes the dependencies from the Gradle cache of main and cannot save one.
 # - `prepare` (read-only) takes the rendered images as untrusted files: it checks names, number, sizes and format, decodes
@@ -53,6 +54,7 @@ jobs:
       contents: read
     outputs:
       settings: ${{ steps.settings.outputs.settings }}
+      day: ${{ steps.settings.outputs.day }}
     steps:
       - name: Check the run
         # Every other job waits for this one. Only main, because the README shows main, the render reads main's cache and
@@ -82,8 +84,12 @@ jobs:
         id: settings
         run: |
           set -euo pipefail
-          settings=$(python3 -I docs/screenshots/update.py settings)
-          echo "settings=$settings" >> "$GITHUB_OUTPUT"
+          day=$(python3 -I docs/screenshots/update.py day)
+          settings=$(python3 -I docs/screenshots/update.py settings "$day")
+          {
+            echo "day=$day"
+            echo "settings=$settings"
+          } >> "$GITHUB_OUTPUT"
 
   render:
     name: Render
@@ -138,7 +144,7 @@ jobs:
 
   publish:
     name: Publish
-    needs: prepare
+    needs: [settings, prepare]
     if: needs.prepare.outputs.images != ''
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -159,5 +165,6 @@ jobs:
           PREPARED: readme-screenshots-${{ github.run_id }}
           IMAGES: ${{ needs.prepare.outputs.images }}
           BASE: ${{ needs.prepare.outputs.base }}
+          DAY: ${{ needs.settings.outputs.day }}
           TEXT: ${{ inputs.text }}
         run: python3 -I docs/screenshots/publish.py push

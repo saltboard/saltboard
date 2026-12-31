@@ -74,7 +74,7 @@ private val SESSIONS = listOf(
  * repeat.
  */
 internal fun joinedContent(case: PreviewCase): ShareContent {
-    var start = LocalDateTime.of(2026, 12, 5, 7, 30)
+    var start = case.date.atTime(7, 30)
     val sessions = List(case.parts) { SESSIONS[it % SESSIONS.size] }.mapIndexed { i, session ->
         val activity = previewActivity(case.sport, session, start)
         start = start.plusMinutes(session.minutes + session.pauseMinutes)

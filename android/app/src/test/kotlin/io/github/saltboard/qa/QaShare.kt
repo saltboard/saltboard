@@ -60,20 +60,16 @@ data class QaShare(
     val size: QaWindow get() = QaWindow(format.widthPx, format.heightPx)
 
     /**
-     * The preview case the image is drawn from, with the app settings that change it. No watch
-     * model: screenshots show what a public build shows (ADR 0003).
+     * The preview case that the image of [case] is drawn from, with the app settings that change
+     * it. No watch model: screenshots show what a public build shows (ADR 0003).
      */
-    suspend fun previewCase(
-        preferences: AppPreferences,
-        dark: Boolean,
-        inTown: Boolean,
-    ): PreviewCase = PreviewCase(
+    suspend fun previewCase(preferences: AppPreferences, case: QaCase): PreviewCase = PreviewCase(
         sport = checkNotNull(sport),
         format = format,
         mapMode = background,
         style = style,
         surfMode = preferences.surfMode.first(),
-        darkTheme = dark,
+        darkTheme = case.dark,
         scene = scene,
         surfArt = preferences.surfArt.first(),
         showBrand = preferences.shareShowBrand.first(),
@@ -81,7 +77,8 @@ data class QaShare(
         parts = parts,
         showName = showName,
         hour = hour ?: PreviewCase.DEFAULT_HOUR,
-        inTown = inTown,
+        inTown = case.request.inTown,
+        date = case.request.system.date ?: PreviewCase.DEFAULT_DATE,
     )
 
     companion object {
@@ -316,14 +313,14 @@ data class QaShare(
         fun checkInputs(request: QaRequest) {
             checkParts(request)
             if (request.screen.kind != QaScreen.Kind.ShareImage) return
-            val phone = request.system.copy(darkThemes = QaSystemSettings().darkThemes)
+            val phone = request.system.copy(darkThemes = QaSystemSettings().darkThemes, date = null)
             val unused = listOfNotNull(
                 "data_set".takeIf { request.dataSet != QaDataSet.TypicalDay },
                 "state".takeIf { request.state != QaState.Loaded },
                 "seed".takeIf { request.seed != 0L },
                 "values".takeIf { request.values != QaValues.NONE },
                 "scroll_to".takeIf { request.scrolls != listOf(QaScroll.Top) },
-                "system (all but theme)".takeIf { phone != QaSystemSettings() },
+                "system (all but theme and date)".takeIf { phone != QaSystemSettings() },
             ) + (request.appSettings.values.keys.map { it.name } - IMAGE_SETTINGS)
             if (unused.isNotEmpty()) {
                 throw QaInputException(

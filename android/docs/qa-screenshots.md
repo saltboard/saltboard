@@ -66,6 +66,7 @@ glyph stands there. Nothing is loaded in either case.
 | `battery_saver` | `on`/`off`: Battery Saver, which the translucent bars look reads (opaque bars without blur) |
 | `reduce_transparency` | `on`/`off`: the "Reduce transparency" accessibility setting, also read by the translucent bars look |
 | `time` | the time of day, four digits from `0000` to `2359` (one), e.g. `0630`; without it 15:42 ([Time](#time)). It is not in the file name, so several times are [several sets](#several-sets-in-one-run) |
+| `date` | the day the screens show, `YYYY-MM-DD` (one), from `2017-01-01` to the day of the run in UTC, e.g. `2026-12-29`; without it the day of the run ([Time](#time)). It is not in the file name either; the run summary shows it in `system`. **Publish evidence** in the QA media repository does not take it |
 | `contrast` | `standard`, `medium` or `high` (one): the system's contrast. From `medium` on the app gives cards a border and stronger quiet text and grid lines ([`design.md`](design.md) §2.1), and the translucent bars are opaque. It is not in the file name, so both looks of a screen are [two sets](#several-sets-in-one-run) |
 
 Every combination of language × font scale × window × theme × share choice × scroll position is one screenshot; a run
@@ -95,7 +96,7 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
 
 ### Data sets
 
-All values are computed from the date and the seed, relative to the day of the run, so the screens always show recent
+All values are computed from the date and the seed, relative to the day of the run (or `date`), so the screens always show recent
 data; the same day and seed always give the same numbers ([Seed and values](#seed-and-values)). The app shows 15:42 (or `time`) of
 that day (or of the day a data set is about), whenever the job runs ([Time](#time)). Nothing comes from a real person: no names, no places, no real GPS tracks (the
 synthetic FIT files' tracks are made up), and activity ids are small made-up numbers.
@@ -215,6 +216,12 @@ The synthetic account, the app's own clock and the ages in the attribution line 
 With `time=0630` they show that time instead: the day's numbers are those of that hour, and before the morning's activity
 is over the newest one is yesterday's. The beach of the steps card changes with it, on `today` and on `day` alike (`time=0600`, `1200`, `1630`,
 `1800` and `2200` show its five scenes, `docs/ux-art.md` §2.1).
+With `date=2026-11-28` they show that day instead, at 15:42 or `time`: the data, the app's clock, the ages and the day of
+`share-image` (5 December 2026 without `date`) are all of that day, and nothing after it exists. Two renders with the same
+`date`, `time` and settings show the same, whatever the day of the run. A data set about a day (`first-day-of-week`,
+`six-row-month`) counts back from that date as it does from today. A date after the day of the run or before 1 January 2017
+fails the run: from that day on the longest history of a data set (`vo2max-six-years`) lies within the years that the app
+reads, which start in 2012.
 Only the state `after-midnight` has a time of its own and takes no `time`: 00:10 of that date for the app, 22:40 the evening before for the data.
 
 ### Seed and values
@@ -340,7 +347,7 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
 - **App settings** that change the image work too: `surf_mode` (the tropical scene), `surf_art`, `share_show_brand`,
   `use_smooth_corners`. Any other app setting, and any `data_set`, `state`, `seed`, `values`, `scroll_to`, font scale,
   window or density other than the default, fails the run: the image has its own synthetic activity and size, so they
-  would change nothing in it.
+  would change nothing in it. `date` is the day of that activity.
 - **Choices that hide each other** fail too: `share_hour` with a style other than `time-of-day`, `theme=dark` with a style other than `match-theme`, `surf_mode=on` with a
   `share_scene`, and `surf_art=off` with either. A place that the sport does not have fails as well. Indoor sports look the same in every `share_scene`; the job does not
   stop that.
@@ -538,8 +545,8 @@ and runs with `-PqaScreenshots`. Gradle passes the settings from the `QA_SCREENS
    transparency and contrast before the activity starts;
 3. builds the app's own `AppContainer` with only what reaches outside the app replaced (`QaContainer`): Garmin by
    `SyntheticGarminRepository` over a `SyntheticAccount`, the key by an in-memory one, the settings by a DataStore of
-   their own with the chosen settings written under their real keys, the app's clock by one that stands still at 15:42
-   ([Time](#time)), the update checks by ones without network, the
+   their own with the chosen settings written under their real keys, the app's clock by one that stands still
+   at 15:42 of the day shown ([Time](#time)), the update checks by ones without network, the
    map by its stand-in (Known limits), the Share screen's remembered choices by the `share_*` ones;
 4. draws the whole app as `MainActivity` does (`SaltboardRoot`), on the screen's tab (the `last_tab` and `trends_length`
    settings a cold start reads) with a detail screen pushed on top (`SaltboardApp`'s `launchRoute`); for `share-image`, only the app's `ShareCard` in
@@ -595,8 +602,8 @@ accepted on its own) and synthetic data for it (`SyntheticAccount`, a data set o
   1.0.0), as the released app does, not the DEV badge of other local and CI builds.
 - **One window**: the screenshot is what fits in the window; `scroll_to` shows the parts below it
   ([Scroll positions](#scroll-positions)).
-- **Today** is the day of the run (UTC), so the dates and the values of today change from day to day; the time is
-  15:42 unless `time` says otherwise ([Time](#time)).
+- **Today** is the day of the run (UTC) unless `date` names another, so without it the dates and the values of today change
+  from day to day; the time is 15:42 unless `time` says otherwise ([Time](#time)).
 - The update channel lives in a store of its own and is not an app setting here.
 - Haptics, scrolling feel, real TalkBack and performance stay manual checks on a phone.
 

@@ -4,6 +4,7 @@
 
 """Tests of update.py: the settings of the render, which rendered file becomes which image, what a file has to be and
 when two images differ. Installs the Pillow of requirements.txt (from PyPI) into a temporary folder."""
+import datetime
 import io
 import json
 import pathlib
@@ -62,9 +63,39 @@ def rendered(**options) -> bytes:
 
 class UpdateTest(unittest.TestCase):
     def test_the_settings_have_the_shared_inputs_and_every_set_in_order(self):
-        settings = update.settings(CONFIG)
+        settings = update.settings(CONFIG, datetime.date(2026, 12, 29))
         self.assertEqual("en", settings["languages"])
-        self.assertEqual(list(CONFIG["sets"].values()), json.loads(settings["sets"]))
+        self.assertEqual("theme=light,dark date=2026-12-29", settings["system"])
+        self.assertEqual([{"screen": "today"}, {"screen": "share-image", "system": "theme=light date=2026-12-29"}],
+                         json.loads(settings["sets"]))
+
+    def test_every_image_of_sets_json_shows_the_day(self):
+        settings = update.settings(update.read_config(), datetime.date(2026, 12, 29))
+        for inputs in json.loads(settings["sets"]):
+            with self.subTest(inputs["screen"]):
+                self.assertEqual(1, {**settings, **inputs}["system"].split().count("date=2026-12-29"))
+
+    def test_every_run_of_a_month_shows_the_third_last_day_of_the_month_before(self):
+        for year, month, shown in (
+            (2027, 1, "2026-12-29"), (2027, 3, "2027-02-26"), (2028, 3, "2028-02-27"), (2027, 5, "2027-04-28"),
+            (2027, 7, "2027-06-28"), (2027, 8, "2027-07-29"), (2027, 12, "2027-11-28"),
+        ):
+            run = datetime.date(year, month, 1)
+            while run.month == month:
+                with self.subTest(run=str(run)):
+                    self.assertEqual(shown, str(update.shown_day(run)))
+                run += datetime.timedelta(days=1)
+
+    def test_the_script_prints_the_day_and_the_settings_of_a_day(self):
+        def printed(*arguments: str) -> str:
+            return subprocess.run([sys.executable, "-I", str(update.HERE / "update.py"), *arguments], check=True,
+                                  stdout=subprocess.PIPE, text=True).stdout
+
+        before = datetime.datetime.now(datetime.UTC).date()
+        day = datetime.date.fromisoformat(printed("day").strip())
+        after = datetime.datetime.now(datetime.UTC).date()
+        self.assertIn(day, (update.shown_day(before), update.shown_day(after)))
+        self.assertEqual(update.settings(update.read_config(), day), json.loads(printed("settings", str(day))))
 
     def test_today_trends_and_activities_show_the_same_account(self):
         sets = json.loads((update.HERE / "sets.json").read_text(encoding="utf-8"))["sets"]

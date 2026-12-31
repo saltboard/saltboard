@@ -109,7 +109,7 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
         val case = checkNotNull(case)
         val request = case.request
         val locale = QaRequest.systemLocale(case.language)
-        val usual = QaClock.ofToday(request.dataSet, request.system.time)
+        val usual = QaClock.ofRender(request.dataSet, request.system.time, request.system.date)
         val clock = QaClock.inState(usual, request.state)
         val account = SyntheticAccount(
             request.dataSet,
@@ -230,7 +230,7 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
     private fun showShareImage(case: QaCase, container: QaContainer): SemanticsNodeInteraction {
         val share = checkNotNull(case.share)
         val (preview, smooth) = runBlocking {
-            share.previewCase(container.preferences, case.dark, case.request.inTown) to
+            share.previewCase(container.preferences, case) to
                 container.preferences.useSmoothCorners.first()
         }
         compose.setContent {

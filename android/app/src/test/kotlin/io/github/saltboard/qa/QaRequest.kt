@@ -3,8 +3,12 @@
 
 package io.github.saltboard.qa
 
+import io.github.saltboard.core.metric.Vo2Blocks
 import io.github.saltboard.core.ui.AppLocale
+import java.time.DateTimeException
+import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -22,6 +26,7 @@ import java.util.Locale
  * @property contrast the system's contrast ([CONTRASTS]): from medium on the app has borders on
  *   cards and stronger quiet text and grid lines.
  * @property time the time of day the screens show; null = the usual one of [QaClock].
+ * @property date the day the screens show ([QaClock.ofRender]); null = the day of the run.
  */
 data class QaSystemSettings(
     val fontScales: List<Float> = listOf(1f),
@@ -32,6 +37,7 @@ data class QaSystemSettings(
     val reduceTransparency: Boolean = false,
     val contrast: Float = 0f,
     val time: LocalTime? = null,
+    val date: LocalDate? = null,
 ) {
     companion object {
         val DENSITIES = mapOf(
@@ -50,13 +56,24 @@ data class QaSystemSettings(
         private val THEMES = mapOf("light" to false, "dark" to true)
         private const val KEYS =
             "font_scale, screen (WIDTHxHEIGHT in dp), density, theme, battery_saver, " +
-                "reduce_transparency, contrast, time (HHMM)"
+                "reduce_transparency, contrast, time (HHMM), date (YYYY-MM-DD)"
 
         /** Four digits: the inputs of Publish evidence take no colon in a value. */
         private val TIME = Regex("([01][0-9]|2[0-3])[0-5][0-9]")
         private val TIME_FORMAT = DateTimeFormatter.ofPattern("HHmm", Locale.ROOT)
 
-        fun parse(text: String): QaSystemSettings {
+        /**
+         * The first `date`: from this day on, the longest history of a data set
+         * ([QaDataSet.Vo2MaxSixYears], from March five calendar years back) lies within the years
+         * that the app reads ([Vo2Blocks.OLDEST]).
+         */
+        val EARLIEST_DATE: LocalDate = LocalDate.of(2017, 1, 1)
+
+        /** Reads the `system` input; a `date` after [today], the day of the run in UTC, fails. */
+        fun parse(
+            text: String,
+            today: LocalDate = LocalDate.now(ZoneOffset.UTC),
+        ): QaSystemSettings {
             var settings = QaSystemSettings()
             text.split(';', ' ', '\n', '\t').map { it.trim() }.filter { it.isNotEmpty() }.forEach {
                 val key = it.substringBefore('=', "").trim()
@@ -65,7 +82,11 @@ data class QaSystemSettings(
                 if (key.isEmpty() || values.isEmpty()) {
                     throw QaInputException("System setting '$it' is not key=value. Keys: $KEYS")
                 }
-                settings = settings.withSetting(key, values)
+                settings = if (key == "date") {
+                    settings.copy(date = date(values, today))
+                } else {
+                    settings.withSetting(key, values)
+                }
             }
             return settings
         }
@@ -103,6 +124,15 @@ data class QaSystemSettings(
         private fun time(values: List<String>): LocalTime =
             values.singleOrNull()?.takeIf(TIME::matches)?.let { LocalTime.parse(it, TIME_FORMAT) }
                 ?: bad("time", values)
+
+        private fun date(values: List<String>, today: LocalDate): LocalDate = try {
+            values.singleOrNull()?.let(LocalDate::parse)?.takeIf { it in EARLIEST_DATE..today }
+        } catch (_: DateTimeException) {
+            null
+        } ?: throw QaInputException(
+            "date=${values.joinToString(",")}: expected YYYY-MM-DD, $EARLIEST_DATE to $today, " +
+                "the day of the run in UTC (one value).",
+        )
 
         private fun bad(key: String, values: List<String>): Nothing {
             val allowed = when (key) {
