@@ -47,8 +47,7 @@ line, and a comment behind code goes above it.
 
 **Not checked**, so keep these within 100 columns yourself where it is possible:
 
-- comments and lone string literals in `*.gradle.kts` files and in the tests of `build-logic`, which detekt does not
-  read (ktlint checks their code);
+- comments and lone string literals in `*.gradle.kts` files, which detekt does not read (ktlint checks their code);
 - a comment line that ends with a URL;
 - the lines of a multi-line raw string, except its last one;
 - `import` and `package` lines.
